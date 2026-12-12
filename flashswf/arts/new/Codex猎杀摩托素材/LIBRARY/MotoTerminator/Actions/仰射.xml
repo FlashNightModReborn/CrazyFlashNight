@@ -1,0 +1,2403 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="MotoTerminator/Actions/仰射" itemID="6cfd4d05-77476c2c">
+  <timeline>
+    <DOMTimeline name="仰射">
+      <layers>
+        <DOMLayer name="VFX_Front" color="#F04A61">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/VFX/vfx_laser_sweep" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.549246244" b="-0.028784776" c="0.046055641" d="0.878793991" tx="107.0" ty="-126.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="0.6200"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/VFX/vfx_laser_sweep" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.545640498" b="-0.069111843" c="0.110578948" d="0.873024797" tx="104.128" ty="-133.953"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="0.6800"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/VFX/vfx_laser_sweep" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.527350854" b="-0.15620844" c="0.249933503" d="0.843761367" tx="97.566" ty="-147.934"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="0.7400"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/VFX/vfx_laser_sweep" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.495253634" b="-0.239215046" c="0.382744074" d="0.792405814" tx="85.736" ty="-168.514"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="0.8000"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/VFX/vfx_laser_sweep" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.476313972" b="-0.275" c="0.44" d="0.762102355" tx="74.14" ty="-186.069"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="0.8600"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/VFX/vfx_laser_sweep" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.471442015" b="-0.283270941" c="0.453233506" d="0.754307225" tx="67.779" ty="-194.45"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="0.9200"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/VFX/vfx_laser_sweep" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.466426453" b="-0.291455595" c="0.466328953" d="0.746282325" tx="66.464" ty="-196.093"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="0.9800"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/VFX/vfx_muzzle_flash_a" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="1.13570601" b="-0.709667879" c="0.595205318" d="0.952527622" tx="32.615" ty="-143.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/VFX/vfx_muzzle_flash_a" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="1.13570601" b="-0.709667879" c="0.595205318" d="0.952527622" tx="29.615" ty="-143.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/VFX/vfx_muzzle_flash_a" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="1.13570601" b="-0.709667879" c="0.595205318" d="0.952527622" tx="27.615" ty="-143.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="18" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="20" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="21" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="22" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="23" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="debris_pipe" color="#FF9A37">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="18" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="20" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="21" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="22" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="23" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="debris_wheel_shard" color="#FF9A37">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="18" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="20" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="21" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="22" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="23" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="debris_fairing" color="#FF9A37">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="18" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="20" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="21" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="22" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="23" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="gun_near" color="#2DA9CD">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="1.0" b="0.0" c="0.0" d="1.0" tx="-24.0" ty="-68.0"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.996306544" b="-0.085867753" c="0.085867753" d="0.996306544" tx="-24.739690882" ty="-70.616862257"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.96998215" b="-0.243176127" c="0.243176127" d="0.96998215" tx="-26.570228993" ty="-75.762890743"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.945518576" b="-0.325568154" c="0.325568154" d="0.945518576" tx="-30.17614594" ty="-83.762103393"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.924742975" b="-0.380592211" c="0.380592211" d="0.924742975" tx="-33.944056438" ty="-91.53723527"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.87773531" b="-0.479145829" c="0.479145829" d="0.87773531" tx="-36.07874497" ty="-95.294155108"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.848048096" b="-0.529919264" c="0.529919264" d="0.848048096" tx="-36.525239317" ty="-96.034162022"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.848048096" b="-0.529919264" c="0.529919264" d="0.848048096" tx="-46.677756084" ty="-94.052749896"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.848048096" b="-0.529919264" c="0.529919264" d="0.848048096" tx="-57.71785344" ty="-88.026746577"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.848048096" b="-0.529919264" c="0.529919264" d="0.848048096" tx="-43.765479797" ty="-92.584565701"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.848048096" b="-0.529919264" c="0.529919264" d="0.848048096" tx="-49.677756084" ty="-94.052749896"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.848048096" b="-0.529919264" c="0.529919264" d="0.848048096" tx="-60.71785344" ty="-88.026746577"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.848048096" b="-0.529919264" c="0.529919264" d="0.848048096" tx="-45.765479797" ty="-92.584565701"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.848048096" b="-0.529919264" c="0.529919264" d="0.848048096" tx="-51.677756084" ty="-94.052749896"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.848048096" b="-0.529919264" c="0.529919264" d="0.848048096" tx="-62.71785344" ty="-88.026746577"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.883459181" b="-0.468508137" c="0.468508137" d="0.883459181" tx="-49.056021229" ty="-91.407739336"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.945518576" b="-0.325568154" c="0.325568154" d="0.945518576" tx="-38.355573647" ty="-88.466882892"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.984617746" b="-0.174722333" c="0.174722333" d="0.984617746" tx="-31.245934196" ty="-79.529709197"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="18" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.994521895" b="-0.104528463" c="0.104528463" d="0.994521895" tx="-26.4160198" ty="-72.690480651"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999679788" b="0.025304573" c="-0.025304573" d="0.999679788" tx="-24.49840637" ty="-64.613713988"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="20" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999262916" b="0.038387809" c="-0.038387809" d="0.999262916" tx="-24.750066176" ty="-63.13604909"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="21" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.99993565" b="0.011344397" c="-0.011344397" d="0.99993565" tx="-24.225343542" ty="-65.173552518"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="22" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999984404" b="-0.005585025" c="0.005585025" d="0.999984404" tx="-23.887925196" ty="-68.416271338"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="23" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="1.0" b="0.0" c="0.0" d="1.0" tx="-24.0" ty="-68.0"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="wheel_blur_front" color="#2DA9CD">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="18" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="20" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="21" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="22" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="23" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="wheel_front" color="#2DA9CD">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_front" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="1.0" b="0.0" c="0.0" d="1.0" tx="121.1" ty="-48.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_front" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999742609" b="-0.022687334" c="0.022687334" d="0.999742609" tx="120.948968354" ty="-56.292597184"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_front" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.997684279" b="-0.068015291" c="0.068015291" d="0.997684279" tx="119.762750212" ty="-71.636245993"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_front" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.99074784" b="-0.135715572" c="0.135715572" d="0.99074784" tx="115.786557729" ty="-94.954026276"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_front" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.981460297" b="-0.191665554" c="0.191665554" d="0.981460297" tx="110.487774724" ty="-115.408057359"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_front" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.975630377" b="-0.219420526" c="0.219420526" d="0.975630377" tx="107.174388457" ty="-125.442285456"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_front" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.974370065" b="-0.224951054" c="0.224951054" d="0.974370065" tx="106.45935074" ty="-127.431247976"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_front" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.97175543" b="-0.235990219" c="0.235990219" d="0.97175543" tx="99.977342503" ty="-130.590075423"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_front" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.970126596" b="-0.242599231" c="0.242599231" d="0.970126596" tx="97.055052427" ty="-131.352744309"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_front" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.974370065" b="-0.224951054" c="0.224951054" d="0.974370065" tx="103.45935074" ty="-126.631247976"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_front" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.97175543" b="-0.235990219" c="0.235990219" d="0.97175543" tx="96.977342503" ty="-130.590075423"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_front" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.970126596" b="-0.242599231" c="0.242599231" d="0.970126596" tx="94.055052427" ty="-131.352744309"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_front" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.974370065" b="-0.224951054" c="0.224951054" d="0.974370065" tx="101.45935074" ty="-126.631247976"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_front" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.97175543" b="-0.235990219" c="0.235990219" d="0.97175543" tx="94.977342503" ty="-130.590075423"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_front" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.970126596" b="-0.242599231" c="0.242599231" d="0.970126596" tx="92.055052427" ty="-131.352744309"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_front" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.976859298" b="-0.213882938" c="0.213882938" d="0.976859298" tx="98.872042195" ty="-122.647158867"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_front" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.985556059" b="-0.169349504" c="0.169349504" d="0.985556059" tx="106.821353223" ty="-107.282565306"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_front" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.994792142" b="-0.101924456" c="0.101924456" d="0.994792142" tx="115.102472646" ty="-83.067196267"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="18" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_front" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999166134" b="-0.040829352" c="0.040829352" d="0.999166134" tx="119.615794573" ty="-62.439666503"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_front" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="1.0" b="0.0" c="0.0" d="1.0" tx="121.1" ty="-48.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="20" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_front" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="1.0" b="0.0" c="0.0" d="1.0" tx="121.1" ty="-48.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="21" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_front" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="1.0" b="0.0" c="0.0" d="1.0" tx="121.1" ty="-48.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="22" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_front" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="1.0" b="0.0" c="0.0" d="1.0" tx="121.1" ty="-48.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="23" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_front" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="1.0" b="0.0" c="0.0" d="1.0" tx="121.1" ty="-48.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="wheel_blur_rear" color="#2DA9CD">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="18" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="20" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="21" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="22" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="23" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="wheel_rear" color="#2DA9CD">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_rear" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="1.0" b="0.0" c="0.0" d="1.0" tx="-121.1" ty="-48.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_rear" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="1.0" b="0.0" c="0.0" d="1.0" tx="-121.1" ty="-48.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_rear" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="1.0" b="0.0" c="0.0" d="1.0" tx="-121.1" ty="-48.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_rear" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="1.0" b="0.0" c="0.0" d="1.0" tx="-121.1" ty="-48.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_rear" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="1.0" b="0.0" c="0.0" d="1.0" tx="-121.1" ty="-48.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_rear" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="1.0" b="0.0" c="0.0" d="1.0" tx="-121.1" ty="-48.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_rear" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="1.0" b="0.0" c="0.0" d="1.0" tx="-121.1" ty="-48.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_rear" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.994690644" b="-0.102910267" c="0.102910267" d="0.994690644" tx="-126.1" ty="-48.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_rear" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.989602509" b="-0.143829326" c="0.143829326" d="0.989602509" tx="-128.1" ty="-48.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_rear" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.998087548" b="-0.061816233" c="0.061816233" d="0.998087548" tx="-124.1" ty="-48.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_rear" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.986426821" b="-0.164201484" c="0.164201484" d="0.986426821" tx="-129.1" ty="-48.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_rear" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.978818954" b="-0.204727759" c="0.204727759" d="0.978818954" tx="-131.1" ty="-48.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_rear" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.994690644" b="-0.102910267" c="0.102910267" d="0.994690644" tx="-126.1" ty="-48.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_rear" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.978818954" b="-0.204727759" c="0.204727759" d="0.978818954" tx="-131.1" ty="-48.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_rear" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.969546842" b="-0.244905943" c="0.244905943" d="0.969546842" tx="-133.1" ty="-48.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_rear" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.982831793" b="-0.184503839" c="0.184503839" d="0.982831793" tx="-130.1" ty="-48.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_rear" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.992357507" b="-0.123396025" c="0.123396025" d="0.992357507" tx="-127.1" ty="-48.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_rear" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.998087548" b="-0.061816233" c="0.061816233" d="0.998087548" tx="-124.1" ty="-48.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="18" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_rear" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999787445" b="-0.020617096" c="0.020617096" d="0.999787445" tx="-122.1" ty="-48.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_rear" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="1.0" b="0.0" c="0.0" d="1.0" tx="-121.1" ty="-48.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="20" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_rear" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="1.0" b="0.0" c="0.0" d="1.0" tx="-121.1" ty="-48.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="21" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_rear" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="1.0" b="0.0" c="0.0" d="1.0" tx="-121.1" ty="-48.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="22" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_rear" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="1.0" b="0.0" c="0.0" d="1.0" tx="-121.1" ty="-48.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="23" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/wheel_rear" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="1.0" b="0.0" c="0.0" d="1.0" tx="-121.1" ty="-48.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="chassis" color="#2DA9CD">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/chassis" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="1.0" b="0.0" c="0.0" d="1.0" tx="0.0" ty="0.0"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/chassis" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999390827" b="-0.034899497" c="0.034899497" d="0.999390827" tx="1.618854742" ty="-3.49587394"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/chassis" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.994521895" b="-0.104528463" c="0.104528463" d="0.994521895" tx="4.406231998" ty="-10.644084976"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/chassis" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.978147601" b="-0.207911691" c="0.207911691" d="0.978147601" tx="7.437391454" ty="-22.237947122"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/chassis" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.956304756" b="-0.292371705" c="0.292371705" d="0.956304756" tx="8.888533626" ty="-33.525432778"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/chassis" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.942641491" b="-0.333806859" c="0.333806859" d="0.942641491" tx="9.243517244" ty="-39.205898335"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/chassis" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.939692621" b="-0.342020143" c="0.342020143" d="0.939692621" tx="9.284753328" ty="-40.343547249"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/chassis" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.933580426" b="-0.35836795" c="0.35836795" d="0.933580426" tx="4.337435202" ty="-41.819708005"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/chassis" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.929776486" b="-0.368124553" c="0.368124553" d="0.929776486" tx="2.349973246" ty="-41.585723765"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/chassis" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.939692621" b="-0.342020143" c="0.342020143" d="0.939692621" tx="6.284753328" ty="-39.543547249"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/chassis" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.933580426" b="-0.35836795" c="0.35836795" d="0.933580426" tx="1.337435202" ty="-41.819708005"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/chassis" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.929776486" b="-0.368124553" c="0.368124553" d="0.929776486" tx="-0.650026754" ty="-41.585723765"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/chassis" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.939692621" b="-0.342020143" c="0.342020143" d="0.939692621" tx="4.284753328" ty="-39.543547249"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/chassis" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.933580426" b="-0.35836795" c="0.35836795" d="0.933580426" tx="-0.662564798" ty="-41.819708005"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/chassis" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.929776486" b="-0.368124553" c="0.368124553" d="0.929776486" tx="-2.650026754" ty="-41.585723765"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/chassis" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.945518576" b="-0.325568154" c="0.325568154" d="0.945518576" tx="0.192354996" ty="-37.268652588"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/chassis" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.965925826" b="-0.258819045" c="0.258819045" d="0.965925826" tx="2.426341251" ty="-28.995583787"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/chassis" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.987688341" b="-0.156434465" c="0.156434465" d="0.987688341" tx="3.096129601" ty="-16.121329198"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="18" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/chassis" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.998026728" b="-0.06279052" c="0.06279052" d="0.998026728" tx="1.80637701" ty="-6.331635586"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/chassis" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999679788" b="0.025304573" c="-0.025304573" d="0.999679788" tx="-2.226802412" ty="3.971821346"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="20" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/chassis" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999262916" b="0.038387809" c="-0.038387809" d="0.999262916" tx="-3.3781272" ty="5.735136644"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="21" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/chassis" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.99993565" b="0.011344397" c="-0.011344397" d="0.99993565" tx="-0.998306918" ty="3.094337223"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="22" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/chassis" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999984404" b="-0.005585025" c="0.005585025" d="0.999984404" tx="0.491482162" ty="-0.551372481"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="23" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/chassis" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="1.0" b="0.0" c="0.0" d="1.0" tx="0.0" ty="0.0"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="VFX_Mid" color="#F04A61">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/VFX/vfx_exhaust_idle" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.83" b="0.0" c="0.0" d="0.5515" tx="-164.0" ty="-118.0"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="0.9300"/>
+                  </color>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/VFX/vfx_boost_flame_a" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.35" b="0.0" c="0.0" d="0.308" tx="-164.0" ty="-118.0"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/VFX/vfx_exhaust_idle" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.829494386" b="0.028966582" c="0.02071647" d="0.593242096" tx="-166.399" ty="-115.7"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="0.9300"/>
+                  </color>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/VFX/vfx_boost_flame_a" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.494883532" b="-0.017281714" c="0.015207908" d="0.435497508" tx="-166.399" ty="-115.7"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/VFX/vfx_exhaust_idle" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.825453173" b="0.086758625" c="0.070221834" d="0.668116126" tx="-171.03" ty="-110.855"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="0.9300"/>
+                  </color>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/VFX/vfx_boost_flame_a" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.760625079" b="-0.079944917" c="0.070351527" d="0.66935007" tx="-171.03" ty="-110.855"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/VFX/vfx_exhaust_idle" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.811862509" b="0.172566703" c="0.148428156" d="0.698299572" tx="-177.512" ty="-103.562"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="0.9300"/>
+                  </color>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/VFX/vfx_boost_flame_a" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.890114317" b="-0.189199639" c="0.166495682" d="0.783300599" tx="-177.512" ty="-103.562"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/VFX/vfx_exhaust_idle" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.793732947" b="0.242668515" c="0.200151172" d="0.654664985" tx="-182.445" ty="-98.42"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="0.9300"/>
+                  </color>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/VFX/vfx_boost_flame_a" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.773544291" b="-0.236496223" c="0.208116677" d="0.680718977" tx="-182.445" ty="-98.42"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/VFX/vfx_exhaust_idle" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.782392438" b="0.277059693" c="0.21033912" d="0.593979351" tx="-184.739" ty="-95.693"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="0.9300"/>
+                  </color>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/VFX/vfx_boost_flame_a" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.585485104" b="-0.207331149" c="0.182451411" d="0.515226891" tx="-184.739" ty="-95.693"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/VFX/vfx_exhaust_idle" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.779944875" b="0.283876719" c="0.205485702" d="0.564567327" tx="-185.183" ty="-95.136"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="0.9300"/>
+                  </color>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/VFX/vfx_boost_flame_a" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.488640163" b="-0.177850475" c="0.156508418" d="0.430003343" tx="-185.183" ty="-95.136"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/VFX/vfx_muzzle_flash_b" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="1.863840106" b="-1.164656559" c="0.535271449" d="0.856613382" tx="31.661" ty="-149.844"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/VFX/vfx_muzzle_flash_b" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="1.863840106" b="-1.164656559" c="0.535271449" d="0.856613382" tx="28.661" ty="-149.844"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/VFX/vfx_muzzle_flash_b" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="1.863840106" b="-1.164656559" c="0.535271449" d="0.856613382" tx="26.661" ty="-149.844"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="18" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="20" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="21" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="22" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="23" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="gun_far" color="#2DA9CD">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="1.0" b="0.0" c="0.0" d="1.0" tx="-24.0" ty="-68.0"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.996306544" b="-0.085867753" c="0.085867753" d="0.996306544" tx="-24.739690882" ty="-70.616862257"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.96998215" b="-0.243176127" c="0.243176127" d="0.96998215" tx="-26.570228993" ty="-75.762890743"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.945518576" b="-0.325568154" c="0.325568154" d="0.945518576" tx="-30.17614594" ty="-83.762103393"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.924742975" b="-0.380592211" c="0.380592211" d="0.924742975" tx="-33.944056438" ty="-91.53723527"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.87773531" b="-0.479145829" c="0.479145829" d="0.87773531" tx="-36.07874497" ty="-95.294155108"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.848048096" b="-0.529919264" c="0.529919264" d="0.848048096" tx="-36.525239317" ty="-96.034162022"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.848048096" b="-0.529919264" c="0.529919264" d="0.848048096" tx="-46.677756084" ty="-94.052749896"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.848048096" b="-0.529919264" c="0.529919264" d="0.848048096" tx="-57.71785344" ty="-88.026746577"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.848048096" b="-0.529919264" c="0.529919264" d="0.848048096" tx="-43.765479797" ty="-92.584565701"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.848048096" b="-0.529919264" c="0.529919264" d="0.848048096" tx="-49.677756084" ty="-94.052749896"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.848048096" b="-0.529919264" c="0.529919264" d="0.848048096" tx="-60.71785344" ty="-88.026746577"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.848048096" b="-0.529919264" c="0.529919264" d="0.848048096" tx="-45.765479797" ty="-92.584565701"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.848048096" b="-0.529919264" c="0.529919264" d="0.848048096" tx="-51.677756084" ty="-94.052749896"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.848048096" b="-0.529919264" c="0.529919264" d="0.848048096" tx="-62.71785344" ty="-88.026746577"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.883459181" b="-0.468508137" c="0.468508137" d="0.883459181" tx="-49.056021229" ty="-91.407739336"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.945518576" b="-0.325568154" c="0.325568154" d="0.945518576" tx="-38.355573647" ty="-88.466882892"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.984617746" b="-0.174722333" c="0.174722333" d="0.984617746" tx="-31.245934196" ty="-79.529709197"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="18" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.994521895" b="-0.104528463" c="0.104528463" d="0.994521895" tx="-26.4160198" ty="-72.690480651"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999679788" b="0.025304573" c="-0.025304573" d="0.999679788" tx="-24.49840637" ty="-64.613713988"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="20" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999262916" b="0.038387809" c="-0.038387809" d="0.999262916" tx="-24.750066176" ty="-63.13604909"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="21" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.99993565" b="0.011344397" c="-0.011344397" d="0.99993565" tx="-24.225343542" ty="-65.173552518"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="22" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999984404" b="-0.005585025" c="0.005585025" d="0.999984404" tx="-23.887925196" ty="-68.416271338"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="23" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="1.0" b="0.0" c="0.0" d="1.0" tx="-24.0" ty="-68.0"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="VFX_Back" color="#F04A61">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="18" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/VFX/vfx_tire_smoke" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.38" b="0.0" c="0.0" d="0.3496" tx="121.1" ty="0.0"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="0.7200"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="20" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/VFX/vfx_tire_smoke" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.5" b="0.0" c="0.0" d="0.46" tx="121.1" ty="0.0"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="0.5400"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="21" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/VFX/vfx_tire_smoke" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.62" b="0.0" c="0.0" d="0.5704" tx="121.1" ty="0.0"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="0.3600"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="22" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/VFX/vfx_tire_smoke" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.74" b="0.0" c="0.0" d="0.6808" tx="121.1" ty="0.0"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="0.1800"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="23" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

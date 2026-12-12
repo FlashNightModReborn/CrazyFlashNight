@@ -1,0 +1,3961 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="SkynetHeavy/Actions/hk_aerial/高速巡航" itemID="6cfa0412-3c36083e">
+  <timeline>
+    <DOMTimeline name="高速巡航">
+      <layers>
+        <DOMLayer name="VFX_Front" color="#FF7047">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.367732305" b="0.721715285" c="-1.348271072" d="0.686978424" tx="40.27" ty="-419.97"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.363443111" b="0.723884732" c="-1.436481847" d="0.721219012" tx="42.19" ty="-417.99"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.365841601" b="0.722675531" c="-1.251296642" d="0.633446611" tx="44.28" ty="-418.41"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.36609384" b="0.722547784" c="-1.381912403" d="0.700174616" tx="45.84" ty="-417.33"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.368865518" b="0.721136762" c="-1.408102506" d="0.720252368" tx="46.99" ty="-417.88"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.373012827" b="0.7190003" c="-1.239876072" d="0.643239897" tx="47.56" ty="-420.53"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.368865518" b="0.721136762" c="-1.408102506" d="0.720252368" tx="46.99" ty="-420.94"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.36609384" b="0.722547784" c="-1.381912403" d="0.700174616" tx="45.84" ty="-422.27"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.365841601" b="0.722675531" c="-1.251296642" d="0.633446611" tx="44.28" ty="-423.36"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.363443111" b="0.723884732" c="-1.436481847" d="0.721219012" tx="42.19" ty="-421.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.367732305" b="0.721715285" c="-1.348271072" d="0.686978424" tx="40.27" ty="-419.97"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.37200855" b="0.719520423" c="-1.260520209" d="0.651717839" tx="38.34" ty="-418.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.369620489" b="0.720750091" c="-1.444973112" d="0.741021991" tx="36.26" ty="-416.59"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.369368877" b="0.720879069" c="-1.314696904" d="0.673633261" tx="34.69" ty="-417.67"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.366598184" b="0.722292027" c="-1.288338731" d="0.6538943" tx="33.55" ty="-419.01"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.362432023" b="0.724391489" c="-1.457368358" d="0.729159536" tx="32.97" ty="-419.41"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.366598184" b="0.722292027" c="-1.288338731" d="0.6538943" tx="33.55" ty="-422.06"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.369368877" b="0.720879069" c="-1.314696904" d="0.673633261" tx="34.69" ty="-422.62"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="18" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.369620489" b="0.720750091" c="-1.444973112" d="0.741021991" tx="36.26" ty="-421.53"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.37200855" b="0.719520423" c="-1.260520209" d="0.651717839" tx="38.34" ty="-421.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="thruster_near_outer" color="#43AEE6">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_near_outer" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.4539905" b="0.891006524" c="-0.891006524" d="0.4539905" tx="169.46136368" ty="-485.800473031"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_near_outer" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.448695198" b="0.893684854" c="-0.893684854" d="0.448695198" tx="171.776009699" ty="-483.053241362"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_near_outer" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.451656297" b="0.892192014" c="-0.892192014" d="0.451656297" tx="173.64309927" ty="-483.901826675"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_near_outer" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.451967703" b="0.892034302" c="-0.892034302" d="0.451967703" tx="175.182791731" ty="-482.862014011"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_near_outer" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.455389529" b="0.890292299" c="-0.890292299" d="0.455389529" tx="176.078121653" ty="-483.913107604"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_near_outer" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.460509663" b="0.887654691" c="-0.887654691" d="0.460509663" tx="176.269834457" ty="-487.30556002"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_near_outer" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.455389529" b="0.890292299" c="-0.890292299" d="0.455389529" tx="176.078121653" ty="-486.969590916"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_near_outer" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.451967703" b="0.892034302" c="-0.892034302" d="0.451967703" tx="175.182791731" ty="-487.807507896"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_near_outer" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.451656297" b="0.892192014" c="-0.892192014" d="0.451656297" tx="173.64309927" ty="-488.84732056"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_near_outer" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.448695198" b="0.893684854" c="-0.893684854" d="0.448695198" tx="171.776009699" ty="-486.109724673"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_near_outer" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.4539905" b="0.891006524" c="-0.891006524" d="0.4539905" tx="169.46136368" ty="-485.800473031"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_near_outer" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.459269815" b="0.888296818" c="-0.888296818" d="0.459269815" tx="167.143567397" ty="-485.490312858"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_near_outer" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.456321591" b="0.889814928" c="-0.889814928" d="0.456321591" tx="165.279014931" ty="-482.753448667"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_near_outer" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.456010959" b="0.88997416" c="-0.88997416" d="0.456010959" tx="163.739475078" ty="-483.793305344"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_near_outer" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.45259035" b="0.891718551" c="-0.891718551" d="0.45259035" tx="162.844384969" ty="-484.631291485"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_near_outer" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.447446942" b="0.89431048" c="-0.89431048" d="0.447446942" tx="162.64808576" ty="-484.293999672"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_near_outer" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.45259035" b="0.891718551" c="-0.891718551" d="0.45259035" tx="162.844384969" ty="-487.687774797"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_near_outer" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.456010959" b="0.88997416" c="-0.88997416" d="0.456010959" tx="163.739475078" ty="-488.738799229"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="18" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_near_outer" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.456321591" b="0.889814928" c="-0.889814928" d="0.456321591" tx="165.279014931" ty="-487.698942552"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_near_outer" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.459269815" b="0.888296818" c="-0.888296818" d="0.459269815" tx="167.143567397" ty="-488.54679617"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="jet_plume_near_outer" color="#43AEE6">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.4539905" b="0.891006524" c="-1.051387699" d="0.53570879" tx="40.265417672" ty="-419.971850568"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.448695198" b="0.893684854" c="-1.105544816" d="0.555064404" tx="42.191705807" ty="-417.99243761"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.451656297" b="0.892192014" c="-1.021321538" d="0.517025816" tx="44.275257276" ty="-418.411663614"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.451967703" b="0.892034302" c="-1.021140999" d="0.517382293" tx="45.837817998" ty="-417.326697044"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.455389529" b="0.890292299" c="-1.10134801" d="0.563345715" tx="46.985738351" ty="-417.88162592"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.460509663" b="0.887654691" c="-1.047432535" d="0.543401402" tx="47.559904259" ty="-420.531658917"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.455389529" b="0.890292299" c="-0.999741815" d="0.511373573" tx="46.985738351" ty="-420.938109232"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.451967703" b="0.892034302" c="-1.084059952" d="0.549261487" tx="45.837817998" ty="-422.272190929"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.451656297" b="0.892192014" c="-1.084251615" d="0.548883045" tx="44.275257276" ty="-423.357157498"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.448695198" b="0.893684854" c="-1.00355144" d="0.503856264" tx="42.191705807" ty="-421.048920922"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.4539905" b="0.891006524" c="-1.051387699" d="0.53570879" tx="40.265417672" ty="-419.971850568"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.459269815" b="0.888296818" c="-1.098879474" d="0.568145874" tx="38.340528738" ty="-418.896189752"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.456321591" b="0.889814928" c="-1.018600409" d="0.522366331" tx="36.255850405" ty="-416.586817987"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.456010959" b="0.88997416" c="-1.018782687" d="0.522010741" tx="34.693221901" ty="-417.671716274"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.45259035" b="0.891718551" c="-1.103112375" d="0.559882954" tx="33.545195034" ty="-419.00569067"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.447446942" b="0.89431048" c="-1.055286366" d="0.527987391" tx="32.973066194" ty="-419.414193103"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.45259035" b="0.891718551" c="-1.001343406" d="0.508230273" tx="33.545195034" ty="-422.062173982"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.456010959" b="0.88997416" c="-1.08155633" d="0.554175123" tx="34.693221901" ty="-422.617210159"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="18" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.456321591" b="0.889814928" c="-1.08136282" d="0.554552623" tx="36.255850405" ty="-421.532311872"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.459269815" b="0.888296818" c="-0.997501017" d="0.515730888" tx="38.340528738" ty="-421.952673064"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="thruster_near_inner" color="#43AEE6">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_near_inner" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.4539905" b="0.891006524" c="-0.891006524" d="0.4539905" tx="165.67157723" ty="-473.205334339"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_near_inner" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.448695198" b="0.893684854" c="-0.893684854" d="0.448695198" tx="167.911549356" ty="-470.480813344"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_near_inner" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.451656297" b="0.892192014" c="-0.892192014" d="0.451656297" tx="169.820351849" ty="-471.316652773"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_near_inner" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.451967703" b="0.892034302" c="-0.892034302" d="0.451967703" tx="171.364437598" ty="-470.275506485"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_near_inner" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.455389529" b="0.890292299" c="-0.890292299" d="0.455389529" tx="172.308124268" ty="-471.312031471"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_near_inner" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.460509663" b="0.887654691" c="-0.887654691" d="0.460509663" tx="172.57247619" ty="-474.682979386"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_near_inner" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.455389529" b="0.890292299" c="-0.890292299" d="0.455389529" tx="172.308124268" ty="-474.368514782"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_near_inner" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.451967703" b="0.892034302" c="-0.892034302" d="0.451967703" tx="171.364437598" ty="-475.221000369"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_near_inner" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.451656297" b="0.892192014" c="-0.892192014" d="0.451656297" tx="169.820351849" ty="-476.262146658"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_near_inner" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.448695198" b="0.893684854" c="-0.893684854" d="0.448695198" tx="167.911549356" ty="-473.537296656"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_near_inner" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.4539905" b="0.891006524" c="-0.891006524" d="0.4539905" tx="165.67157723" ty="-473.205334339"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_near_inner" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.459269815" b="0.888296818" c="-0.888296818" d="0.459269815" tx="163.428588292" ty="-472.872907014"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_near_inner" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.456321591" b="0.889814928" c="-0.889814928" d="0.456321591" tx="161.522215427" ty="-470.148431512"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_near_inner" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.456010959" b="0.88997416" c="-0.88997416" d="0.456010959" tx="159.978275821" ty="-471.189600327"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_near_inner" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.45259035" b="0.891718551" c="-0.891718551" d="0.45259035" tx="159.034818805" ty="-472.042121312"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_near_inner" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.447446942" b="0.89431048" c="-0.89431048" d="0.447446942" tx="158.766074769" ty="-471.726979712"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_near_inner" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.45259035" b="0.891718551" c="-0.891718551" d="0.45259035" tx="159.034818805" ty="-475.098604624"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_near_inner" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.456010959" b="0.88997416" c="-0.88997416" d="0.456010959" tx="159.978275821" ty="-476.135094212"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="18" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_near_inner" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.456321591" b="0.889814928" c="-0.889814928" d="0.456321591" tx="161.522215427" ty="-475.093925397"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_near_inner" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.459269815" b="0.888296818" c="-0.888296818" d="0.459269815" tx="163.428588292" ty="-475.929390326"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="jet_plume_near_inner" color="#43AEE6">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.4539905" b="0.891006524" c="-1.051387699" d="0.53570879" tx="45.385696464" ty="-411.916616874"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.448695198" b="0.893684854" c="-1.105544816" d="0.555064404" tx="47.264094008" ty="-409.906961576"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.451656297" b="0.892192014" c="-1.021321538" d="0.517025816" tx="49.374429993" ty="-410.343052681"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.451967703" b="0.892034302" c="-1.021140999" d="0.517382293" tx="50.93980688" ty="-409.25986655"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.455389529" b="0.890292299" c="-1.10134801" d="0.563345715" tx="52.118663952" ty="-409.834445076"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.460509663" b="0.887654691" c="-1.047432535" d="0.543401402" tx="52.739092902" ty="-412.514174912"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.455389529" b="0.890292299" c="-0.999741815" d="0.511373573" tx="52.118663952" ty="-412.890928388"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.451967703" b="0.892034302" c="-1.084059952" d="0.549261487" tx="50.93980688" ty="-414.205360435"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.451656297" b="0.892192014" c="-1.084251615" d="0.548883045" tx="49.374429993" ty="-415.288546566"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.448695198" b="0.893684854" c="-1.00355144" d="0.503856264" tx="47.264094008" ty="-412.963444888"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.4539905" b="0.891006524" c="-1.051387699" d="0.53570879" tx="45.385696464" ty="-411.916616874"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.459269815" b="0.888296818" c="-1.098879474" d="0.568145874" tx="43.508517817" ty="-410.871482053"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.456321591" b="0.889814928" c="-1.018600409" d="0.522366331" tx="41.397200178" ty="-408.545016741"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.456010959" b="0.88997416" c="-1.018782687" d="0.522010741" tx="39.831764243" ty="-409.628120848"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.45259035" b="0.891718551" c="-1.103112375" d="0.559882954" tx="38.652814383" ty="-410.942424001"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.447446942" b="0.89431048" c="-1.055286366" d="0.527987391" tx="38.034160001" ty="-411.321642562"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.45259035" b="0.891718551" c="-1.001343406" d="0.508230273" tx="38.652814383" ty="-413.998907313"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.456010959" b="0.88997416" c="-1.08155633" d="0.554175123" tx="39.831764243" ty="-414.573614733"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="18" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.456321591" b="0.889814928" c="-1.08136282" d="0.554552623" tx="41.397200178" ty="-413.490510625"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.459269815" b="0.888296818" c="-0.997501017" d="0.515730888" tx="43.508517817" ty="-413.927965365"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="claw_near" color="#43AEE6">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/claw_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.809016994" b="0.587785252" c="-0.587785252" d="0.809016994" tx="428.922266004" ty="-320.077691963"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/claw_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.805514783" b="0.592575679" c="-0.592575679" d="0.805514783" tx="430.248930731" ty="-315.793715195"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/claw_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.807475405" b="0.589901237" c="-0.589901237" d="0.807475405" tx="432.669251706" ty="-317.500347252"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/claw_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.807681271" b="0.589619339" c="-0.589619339" d="0.807681271" tx="434.267013459" ty="-316.550961908"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/claw_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.809939287" b="0.586513727" c="-0.586513727" d="0.809939287" tx="435.79902051" ty="-318.598091053"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/claw_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.813303911" b="0.581839109" c="-0.581839109" d="0.813303911" tx="436.938566365" ty="-323.489162166"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/claw_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.809939287" b="0.586513727" c="-0.586513727" d="0.809939287" tx="435.79902051" ty="-321.654574365"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/claw_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.807681271" b="0.589619339" c="-0.589619339" d="0.807681271" tx="434.267013459" ty="-321.496455793"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/claw_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.807475405" b="0.589901237" c="-0.589901237" d="0.807475405" tx="432.669251706" ty="-322.445841137"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/claw_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.805514783" b="0.592575679" c="-0.592575679" d="0.805514783" tx="430.248930731" ty="-318.850198507"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/claw_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.809016994" b="0.587785252" c="-0.587785252" d="0.809016994" tx="428.922266004" ty="-320.077691963"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/claw_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.812490718" b="0.582974128" c="-0.582974128" d="0.812490718" tx="427.583314444" ty="-321.310112597"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/claw_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.810553038" b="0.585665239" c="-0.585665239" d="0.810553038" tx="425.172888829" ty="-317.7105018"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/claw_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.810348553" b="0.58594814" c="-0.58594814" d="0.810348553" tx="423.575722286" ty="-318.659648457"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/claw_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.808092706" b="0.589055328" c="-0.589055328" d="0.808092706" tx="422.044650568" ty="-318.501154805"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/claw_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.804686606" b="0.593699811" c="-0.593699811" d="0.804686606" tx="420.88721656" ty="-316.673740383"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/claw_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.808092706" b="0.589055328" c="-0.589055328" d="0.808092706" tx="422.044650568" ty="-321.557638117"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/claw_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.810348553" b="0.58594814" c="-0.58594814" d="0.810348553" tx="423.575722286" ty="-323.605142342"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="18" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/claw_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.810553038" b="0.585665239" c="-0.585665239" d="0.810553038" tx="425.172888829" ty="-322.655995685"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/claw_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.812490718" b="0.582974128" c="-0.582974128" d="0.812490718" tx="427.583314444" ty="-324.366595909"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="nose_gun" color="#43AEE6">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/nose_gun" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.965925826" b="0.258819045" c="-0.258819045" d="0.965925826" tx="485.303320474" ty="-340.429023537"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/nose_gun" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.964372965" b="0.264546374" c="-0.264546374" d="0.964372965" tx="486.749759033" ty="-335.810118498"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/nose_gun" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.96524493" b="0.261346943" c="-0.261346943" d="0.96524493" tx="489.103392562" ty="-337.704003997"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/nose_gun" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.965336099" b="0.261009993" c="-0.261009993" d="0.965336099" tx="490.694098471" ty="-336.774316652"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/nose_gun" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.966331186" b="0.257301454" c="-0.257301454" d="0.966331186" tx="492.148037639" ty="-339.037960636"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/nose_gun" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.9677971" b="0.251731549" c="-0.251731549" d="0.9677971" tx="493.168924321" ty="-344.253237972"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/nose_gun" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.966331186" b="0.257301454" c="-0.257301454" d="0.966331186" tx="492.148037639" ty="-342.094443948"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/nose_gun" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.965336099" b="0.261009993" c="-0.261009993" d="0.965336099" tx="490.694098471" ty="-341.719810537"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/nose_gun" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.96524493" b="0.261346943" c="-0.261346943" d="0.96524493" tx="489.103392562" ty="-342.649497881"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/nose_gun" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.964372965" b="0.264546374" c="-0.264546374" d="0.964372965" tx="486.749759033" ty="-338.86660181"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/nose_gun" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.965925826" b="0.258819045" c="-0.258819045" d="0.965925826" tx="485.303320474" ty="-340.429023537"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/nose_gun" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.967444674" b="0.253082603" c="-0.253082603" d="0.967444674" tx="483.842609699" ty="-341.995655797"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/nose_gun" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.966600102" b="0.256289373" c="-0.256289373" d="0.966600102" tx="481.500470483" ty="-338.209368718"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/nose_gun" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.966510581" b="0.256626765" c="-0.256626765" d="0.966510581" tx="479.910455964" ty="-339.138852092"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/nose_gun" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.965518083" b="0.260335998" c="-0.260335998" d="0.965518083" tx="478.457603264" ty="-338.763898155"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/nose_gun" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.964002649" b="0.265892634" c="-0.265892634" d="0.964002649" tx="477.415937948" ty="-336.611234161"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/nose_gun" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.965518083" b="0.260335998" c="-0.260335998" d="0.965518083" tx="478.457603264" ty="-341.820381467"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/nose_gun" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.966510581" b="0.256626765" c="-0.256626765" d="0.966510581" tx="479.910455964" ty="-344.084345976"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="18" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/nose_gun" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.966600102" b="0.256289373" c="-0.256289373" d="0.966600102" tx="481.500470483" ty="-343.154862603"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/nose_gun" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.967444674" b="0.253082603" c="-0.253082603" d="0.967444674" tx="483.842609699" ty="-345.052139109"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="VFX_Mid" color="#FF7047">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.42675107" b="0.837546133" c="-1.389970178" d="0.70822518" tx="45.39" ty="-411.92"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.421773486" b="0.840063763" c="-1.480909121" d="0.743524754" tx="47.26" ty="-409.91"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.424556919" b="0.838660493" c="-1.289996538" d="0.653037744" tx="49.37" ty="-410.34"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.424849641" b="0.838512244" c="-1.424651962" d="0.721829501" tx="50.94" ty="-409.26"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.428066157" b="0.836874761" c="-1.451652068" d="0.742528215" tx="52.12" ty="-409.83"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.432879083" b="0.83439541" c="-1.278222755" d="0.663133914" tx="52.74" ty="-412.51"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.428066157" b="0.836874761" c="-1.451652068" d="0.742528215" tx="52.12" ty="-412.89"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.424849641" b="0.838512244" c="-1.424651962" d="0.721829501" tx="50.94" ty="-414.21"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.424556919" b="0.838660493" c="-1.289996538" d="0.653037744" tx="49.37" ty="-415.29"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.421773486" b="0.840063763" c="-1.480909121" d="0.743524754" tx="47.26" ty="-412.96"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.42675107" b="0.837546133" c="-1.389970178" d="0.70822518" tx="45.39" ty="-411.92"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.431713626" b="0.834999009" c="-1.29950537" d="0.67187406" tx="43.51" ty="-410.87"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.428942295" b="0.836426032" c="-1.489663002" d="0.763940197" tx="41.4" ty="-408.55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.428650302" b="0.83657571" c="-1.355357633" d="0.69446728" tx="39.83" ty="-409.63"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.425434929" b="0.838215438" c="-1.328184258" d="0.674117835" tx="38.65" ty="-410.94"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.420600125" b="0.840651851" c="-1.502441606" d="0.751710862" tx="38.03" ty="-411.32"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.425434929" b="0.838215438" c="-1.328184258" d="0.674117835" tx="38.65" ty="-414.0"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.428650302" b="0.83657571" c="-1.355357633" d="0.69446728" tx="39.83" ty="-414.57"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="18" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.428942295" b="0.836426032" c="-1.489663002" d="0.763940197" tx="41.4" ty="-413.49"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.431713626" b="0.834999009" c="-1.29950537" d="0.67187406" tx="43.51" ty="-413.93"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="fuselage" color="#43AEE6">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/fuselage" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.990268069" b="0.139173101" c="-0.139173101" d="0.990268069" tx="-43.756837807" ty="-154.24806608"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/fuselage" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.989424768" b="0.145046985" c="-0.145046985" d="0.989424768" tx="-43.405897731" ty="-152.771926851"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/fuselage" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.989900321" b="0.141765137" c="-0.141765137" d="0.989900321" tx="-40.44237271" ty="-152.908759244"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/fuselage" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.989949746" b="0.141419588" c="-0.141419588" d="0.989949746" tx="-38.787128831" ty="-151.794236819"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/fuselage" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.99048546" b="0.13761742" c="-0.13761742" d="0.99048546" tx="-36.619015696" ty="-152.026187459"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/fuselage" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.991261646" b="0.131910383" c="-0.131910383" d="0.991261646" tx="-34.512254152" ty="-154.19910388"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/fuselage" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.99048546" b="0.13761742" c="-0.13761742" d="0.99048546" tx="-36.619015696" ty="-155.082670771"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/fuselage" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.989949746" b="0.141419588" c="-0.141419588" d="0.989949746" tx="-38.787128831" ty="-156.739730704"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/fuselage" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.989900321" b="0.141765137" c="-0.141765137" d="0.989900321" tx="-40.44237271" ty="-157.854253129"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/fuselage" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.989424768" b="0.145046985" c="-0.145046985" d="0.989424768" tx="-43.405897731" ty="-155.828410163"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/fuselage" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.990268069" b="0.139173101" c="-0.139173101" d="0.990268069" tx="-43.756837807" ty="-154.24806608"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/fuselage" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.991076498" b="0.133294316" c="-0.133294316" d="0.991076498" tx="-44.103419949" ty="-152.678488644"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/fuselage" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.990629029" b="0.136580111" c="-0.136580111" d="0.990629029" tx="-47.070454688" ty="-150.643974619"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/fuselage" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.990581293" b="0.136925898" c="-0.136925898" d="0.990581293" tx="-48.725909678" ty="-151.757975476"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/fuselage" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.990048235" b="0.140728438" c="-0.140728438" d="0.990048235" tx="-50.894354559" ty="-153.414215801"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/fuselage" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.98922128" b="0.146428341" c="-0.146428341" d="0.98922128" tx="-52.994771478" ty="-154.313457636"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/fuselage" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.990048235" b="0.140728438" c="-0.140728438" d="0.990048235" tx="-50.894354559" ty="-156.470699112"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/fuselage" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.990581293" b="0.136925898" c="-0.136925898" d="0.990581293" tx="-48.725909678" ty="-156.703469361"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="18" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/fuselage" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.990629029" b="0.136580111" c="-0.136580111" d="0.990629029" tx="-47.070454688" ty="-155.589468504"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/fuselage" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.991076498" b="0.133294316" c="-0.133294316" d="0.991076498" tx="-44.103419949" ty="-155.734971956"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="claw_far" color="#43AEE6">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/claw_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.809016994" b="0.587785252" c="-0.587785252" d="0.809016994" tx="431.89307021" ty="-319.66017266"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/claw_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.805514783" b="0.592575679" c="-0.592575679" d="0.805514783" tx="433.217205035" ty="-315.35857424"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/claw_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.807475405" b="0.589901237" c="-0.589901237" d="0.807475405" tx="435.63895267" ty="-317.075051842"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/claw_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.807681271" b="0.589619339" c="-0.589619339" d="0.807681271" tx="437.236862698" ty="-316.126703145"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/claw_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.809939287" b="0.586513727" c="-0.586513727" d="0.809939287" tx="438.770476889" ty="-318.185238792"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/claw_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.813303911" b="0.581839109" c="-0.581839109" d="0.813303911" tx="439.912351303" ty="-323.093431018"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/claw_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.809939287" b="0.586513727" c="-0.586513727" d="0.809939287" tx="438.770476889" ty="-321.241722104"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/claw_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.807681271" b="0.589619339" c="-0.589619339" d="0.807681271" tx="437.236862698" ty="-321.072197029"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/claw_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.807475405" b="0.589901237" c="-0.589901237" d="0.807475405" tx="435.63895267" ty="-322.020545727"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/claw_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.805514783" b="0.592575679" c="-0.592575679" d="0.805514783" tx="433.217205035" ty="-318.415057552"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/claw_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.809016994" b="0.587785252" c="-0.587785252" d="0.809016994" tx="431.89307021" ty="-319.66017266"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/claw_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.812490718" b="0.582974128" c="-0.582974128" d="0.812490718" tx="430.556543939" ty="-320.910229649"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/claw_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.810553038" b="0.585665239" c="-0.585665239" d="0.810553038" tx="428.144775916" ty="-317.300761467"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/claw_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.810348553" b="0.58594814" c="-0.58594814" d="0.810348553" tx="426.547466166" ty="-318.248870764"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/claw_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.808092706" b="0.589055328" c="-0.589055328" d="0.808092706" tx="425.014795271" ty="-318.078969491"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/claw_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.804686606" b="0.593699811" c="-0.593699811" d="0.804686606" tx="423.8548804" ty="-316.234455361"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/claw_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.808092706" b="0.589055328" c="-0.589055328" d="0.808092706" tx="425.014795271" ty="-321.135452803"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/claw_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.810348553" b="0.58594814" c="-0.58594814" d="0.810348553" tx="426.547466166" ty="-323.194364649"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="18" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/claw_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.810553038" b="0.585665239" c="-0.585665239" d="0.810553038" tx="428.144775916" ty="-322.246255351"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/claw_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.812490718" b="0.582974128" c="-0.582974128" d="0.812490718" tx="430.556543939" ty="-323.966712961"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="thruster_far" color="#43AEE6">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.4539905" b="0.891006524" c="-0.891006524" d="0.4539905" tx="168.749441813" ty="-487.920182269"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.448695198" b="0.893684854" c="-0.893684854" d="0.448695198" tx="171.076678901" ty="-485.177137883"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.451656297" b="0.892192014" c="-0.892192014" d="0.451656297" tx="172.936729222" ty="-486.023392455"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.451967703" b="0.892034302" c="-0.892034302" d="0.451967703" tx="174.475681161" ty="-484.983333091"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.455389529" b="0.890292299" c="-0.890292299" d="0.455389529" tx="175.362871035" ty="-486.031695943"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.460509663" b="0.887654691" c="-0.887654691" d="0.460509663" tx="175.542393577" ty="-489.419993694"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.455389529" b="0.890292299" c="-0.890292299" d="0.455389529" tx="175.362871035" ty="-489.088179255"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.451967703" b="0.892034302" c="-0.892034302" d="0.451967703" tx="174.475681161" ty="-489.928826976"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.451656297" b="0.892192014" c="-0.892192014" d="0.451656297" tx="172.936729222" ty="-490.968886339"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.448695198" b="0.893684854" c="-0.893684854" d="0.448695198" tx="171.076678901" ty="-488.233621195"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.4539905" b="0.891006524" c="-0.891006524" d="0.4539905" tx="168.749441813" ty="-487.920182269"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.459269815" b="0.888296818" c="-0.888296818" d="0.459269815" tx="166.419079531" ty="-487.605760171"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.456321591" b="0.889814928" c="-0.889814928" d="0.456321591" tx="164.561546125" ty="-484.871286837"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.456010959" b="0.88997416" c="-0.88997416" d="0.456010959" tx="163.02274558" ty="-485.911393828"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.45259035" b="0.891718551" c="-0.891718551" d="0.45259035" tx="162.13579361" ty="-486.752116392"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.447446942" b="0.89431048" c="-0.89431048" d="0.447446942" tx="161.951721162" ty="-486.418870573"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.45259035" b="0.891718551" c="-0.891718551" d="0.45259035" tx="162.13579361" ty="-489.808599704"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.456010959" b="0.88997416" c="-0.88997416" d="0.456010959" tx="163.02274558" ty="-490.856887713"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="18" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.456321591" b="0.889814928" c="-0.889814928" d="0.456321591" tx="164.561546125" ty="-489.816780722"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/thruster_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.459269815" b="0.888296818" c="-0.888296818" d="0.459269815" tx="166.419079531" ty="-490.662243483"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="jet_plume_far" color="#43AEE6">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.4539905" b="0.891006524" c="-1.051387699" d="0.53570879" tx="48.463561047" ty="-426.631464804"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.448695198" b="0.893684854" c="-1.105544816" d="0.555064404" tx="50.429223553" ty="-424.603286115"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.451656297" b="0.892192014" c="-1.021321538" d="0.517025816" tx="52.490807366" ty="-425.049792363"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.451967703" b="0.892034302" c="-1.021140999" d="0.517382293" tx="54.051050443" ty="-423.967693157"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.455389529" b="0.890292299" c="-1.10134801" d="0.563345715" tx="55.173410719" ty="-424.554109548"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.460509663" b="0.887654691" c="-1.047432535" d="0.543401402" tx="55.709010289" ty="-427.25118922"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.455389529" b="0.890292299" c="-0.999741815" d="0.511373573" tx="55.173410719" ty="-427.61059286"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.451967703" b="0.892034302" c="-1.084059952" d="0.549261487" tx="54.051050443" ty="-428.913187041"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.451656297" b="0.892192014" c="-1.084251615" d="0.548883045" tx="52.490807366" ty="-429.995286247"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.448695198" b="0.893684854" c="-1.00355144" d="0.503856264" tx="50.429223553" ty="-427.659769427"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.4539905" b="0.891006524" c="-1.051387699" d="0.53570879" tx="48.463561047" ty="-426.631464804"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.459269815" b="0.888296818" c="-1.098879474" d="0.568145874" tx="46.499009055" ty="-425.60433521"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.456321591" b="0.889814928" c="-1.018600409" d="0.522366331" tx="44.436530876" ty="-423.267872065"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.456010959" b="0.88997416" c="-1.018782687" d="0.522010741" tx="42.876234002" ty="-424.349914349"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.45259035" b="0.891718551" c="-1.103112375" d="0.559882954" tx="41.753789189" ty="-425.652419082"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.447446942" b="0.89431048" c="-1.055286366" d="0.527987391" tx="41.219806393" ty="-426.013533422"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.45259035" b="0.891718551" c="-1.001343406" d="0.508230273" tx="41.753789189" ty="-428.708902393"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.456010959" b="0.88997416" c="-1.08155633" d="0.554175123" tx="42.876234002" ty="-429.295408234"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="18" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.456321591" b="0.889814928" c="-1.08136282" d="0.554552623" tx="44.436530876" ty="-428.21336595"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_aerial/jet_plume" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.459269815" b="0.888296818" c="-0.997501017" d="0.515730888" tx="46.499009055" ty="-428.660818522"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="VFX_Back" color="#FF7047">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.476690025" b="0.93555685" c="-1.25097316" d="0.637402662" tx="48.46" ty="-426.63"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.471129958" b="0.938369097" c="-1.332818209" d="0.669172279" tx="50.43" ty="-424.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.474239112" b="0.936801614" c="-1.160996884" d="0.587733969" tx="52.49" ty="-425.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.474566088" b="0.936636017" c="-1.282186765" d="0.649646551" tx="54.05" ty="-423.97"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.478159005" b="0.934806914" c="-1.306486861" d="0.668275393" tx="55.17" ty="-424.55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.483535146" b="0.932037426" c="-1.15040048" d="0.596820523" tx="55.71" ty="-427.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.478159005" b="0.934806914" c="-1.306486861" d="0.668275393" tx="55.17" ty="-427.61"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.474566088" b="0.936636017" c="-1.282186765" d="0.649646551" tx="54.05" ty="-428.91"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.474239112" b="0.936801614" c="-1.160996884" d="0.587733969" tx="52.49" ty="-430.0"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.471129958" b="0.938369097" c="-1.332818209" d="0.669172279" tx="50.43" ty="-427.66"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.476690025" b="0.93555685" c="-1.25097316" d="0.637402662" tx="48.46" ty="-426.63"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.482233305" b="0.932711659" c="-1.169554833" d="0.604686654" tx="46.5" ty="-425.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.47913767" b="0.934305674" c="-1.340696701" d="0.687546177" tx="44.44" ty="-423.27"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.478811507" b="0.934472868" c="-1.219821869" d="0.625020552" tx="42.88" ty="-424.35"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.475219868" b="0.936304479" c="-1.195365833" d="0.606706051" tx="41.75" ty="-425.65"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.469819289" b="0.939026004" c="-1.352197445" d="0.676539776" tx="41.22" ty="-426.01"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.475219868" b="0.936304479" c="-1.195365833" d="0.606706051" tx="41.75" ty="-428.71"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.478811507" b="0.934472868" c="-1.219821869" d="0.625020552" tx="42.88" ty="-429.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="18" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.47913767" b="0.934305674" c="-1.340696701" d="0.687546177" tx="44.44" ty="-428.21"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/VFX/vfx_jet_overdrive" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.482233305" b="0.932711659" c="-1.169554833" d="0.604686654" tx="46.5" ty="-428.66"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

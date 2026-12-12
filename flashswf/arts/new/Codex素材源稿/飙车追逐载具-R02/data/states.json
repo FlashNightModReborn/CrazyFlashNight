@@ -1,0 +1,738 @@
+{
+  "states": {
+    "van": [
+      {
+        "id": "idle_scale",
+        "name": "静止（暗底 + 175cm 人模比例）",
+        "bg": "#181c22",
+        "scaleRef": true,
+        "layers": [
+          {
+            "part": "far_wheels",
+            "guide": false
+          },
+          {
+            "part": "body",
+            "guide": false
+          },
+          {
+            "part": "window_grate",
+            "guide": false
+          },
+          {
+            "part": "wheel_rear",
+            "tx": -171.4,
+            "ty": -40.2
+          },
+          {
+            "part": "wheel_front",
+            "tx": 193.6,
+            "ty": -40.2
+          }
+        ]
+      },
+      {
+        "id": "chase_cruise",
+        "name": "飙车巡航（车身颠簸 + 轮辐高速模糊）",
+        "bg": "#dce4e9",
+        "scaleRef": false,
+        "layers": [
+          {
+            "part": "far_wheels",
+            "guide": false
+          },
+          {
+            "part": "body",
+            "ty": -6.0,
+            "rot": -1.2,
+            "guide": false
+          },
+          {
+            "part": "window_grate",
+            "ty": -6.0,
+            "rot": -1.2,
+            "guide": false
+          },
+          {
+            "part": "wheel_rear",
+            "tx": -171.4,
+            "ty": -40.2,
+            "rot": 48,
+            "opacity": 0.25
+          },
+          {
+            "part": "wheel_blur",
+            "tx": -171.4,
+            "ty": -40.2,
+            "opacity": 0.92
+          },
+          {
+            "part": "wheel_front",
+            "tx": 193.6,
+            "ty": -40.2,
+            "rot": 48,
+            "opacity": 0.25
+          },
+          {
+            "part": "wheel_blur",
+            "tx": 193.6,
+            "ty": -40.2,
+            "opacity": 0.92
+          }
+        ]
+      },
+      {
+        "id": "spin_guides",
+        "name": "轮轴自转 + 枢轴校验（浅底）",
+        "bg": "#dce4e9",
+        "scaleRef": false,
+        "guides": true,
+        "layers": [
+          {
+            "part": "far_wheels",
+            "guide": false
+          },
+          {
+            "part": "body",
+            "guide": true
+          },
+          {
+            "part": "window_grate",
+            "guide": false
+          },
+          {
+            "part": "wheel_rear",
+            "tx": -171.4,
+            "ty": -40.2,
+            "rot": 135
+          },
+          {
+            "part": "wheel_front",
+            "tx": 193.6,
+            "ty": -40.2,
+            "rot": 135
+          }
+        ]
+      }
+    ],
+    "bus": [
+      {
+        "id": "idle_scale",
+        "name": "静止（暗底 + 175cm 人模比例）",
+        "bg": "#181c22",
+        "scaleRef": true,
+        "layers": [
+          {
+            "part": "far_wheels",
+            "guide": false
+          },
+          {
+            "part": "body",
+            "guide": false
+          },
+          {
+            "part": "wheel_rear",
+            "tx": -373.7,
+            "ty": -65.4
+          },
+          {
+            "part": "wheel_front",
+            "tx": 525.2,
+            "ty": -63.9
+          },
+          {
+            "part": "rear_skirt_overlay",
+            "guide": false
+          }
+        ]
+      },
+      {
+        "id": "chase_cruise",
+        "name": "飙车巡航（后裙遮轮 + 颠簸 + 模糊环）",
+        "bg": "#dce4e9",
+        "scaleRef": false,
+        "layers": [
+          {
+            "part": "far_wheels",
+            "guide": false
+          },
+          {
+            "part": "body",
+            "ty": -7.5,
+            "rot": -0.8,
+            "guide": false
+          },
+          {
+            "part": "wheel_rear",
+            "tx": -373.7,
+            "ty": -65.4,
+            "rot": 70,
+            "opacity": 0.25
+          },
+          {
+            "part": "wheel_blur",
+            "tx": -373.7,
+            "ty": -65.4,
+            "opacity": 0.92
+          },
+          {
+            "part": "wheel_front",
+            "tx": 525.2,
+            "ty": -63.9,
+            "rot": 70,
+            "opacity": 0.25
+          },
+          {
+            "part": "wheel_blur",
+            "tx": 525.2,
+            "ty": -63.9,
+            "opacity": 0.92
+          },
+          {
+            "part": "rear_skirt_overlay",
+            "ty": -7.5,
+            "rot": -0.8,
+            "guide": false
+          }
+        ]
+      },
+      {
+        "id": "spin_guides",
+        "name": "135° 自转 + 枢轴校验（浅底）",
+        "bg": "#dce4e9",
+        "scaleRef": false,
+        "guides": true,
+        "layers": [
+          {
+            "part": "far_wheels",
+            "guide": false
+          },
+          {
+            "part": "body",
+            "guide": true
+          },
+          {
+            "part": "wheel_rear",
+            "tx": -373.7,
+            "ty": -65.4,
+            "rot": 135
+          },
+          {
+            "part": "wheel_front",
+            "tx": 525.2,
+            "ty": -63.9,
+            "rot": 135
+          },
+          {
+            "part": "rear_skirt_overlay",
+            "guide": false
+          }
+        ]
+      }
+    ],
+    "car1": [
+      {
+        "id": "idle_scale",
+        "name": "静止平射（暗底 + 175cm 人模）",
+        "bg": "#181c22",
+        "scaleRef": true,
+        "layers": [
+          {
+            "part": "far_wheels",
+            "guide": false
+          },
+          {
+            "part": "body",
+            "guide": false
+          },
+          {
+            "part": "wheel_rear",
+            "tx": -158.1,
+            "ty": -44.7
+          },
+          {
+            "part": "wheel_front",
+            "tx": 193.0,
+            "ty": -44.7
+          },
+          {
+            "part": "rear_skirt_overlay",
+            "guide": false
+          },
+          {
+            "part": "turret_rack",
+            "guide": false
+          },
+          {
+            "part": "turret_gun",
+            "tx": -68.0,
+            "ty": -216.0
+          }
+        ]
+      },
+      {
+        "id": "chase_fire",
+        "name": "飙车仰射（轮模糊 + 机枪抬升 -18°）",
+        "bg": "#dce4e9",
+        "scaleRef": false,
+        "layers": [
+          {
+            "part": "far_wheels",
+            "guide": false
+          },
+          {
+            "part": "body",
+            "ty": -5.5,
+            "rot": -1.4,
+            "guide": false
+          },
+          {
+            "part": "wheel_rear",
+            "tx": -158.1,
+            "ty": -44.7,
+            "rot": 60,
+            "opacity": 0.25
+          },
+          {
+            "part": "wheel_blur",
+            "tx": -158.1,
+            "ty": -44.7,
+            "opacity": 0.92
+          },
+          {
+            "part": "wheel_front",
+            "tx": 193.0,
+            "ty": -44.7,
+            "rot": 60,
+            "opacity": 0.25
+          },
+          {
+            "part": "wheel_blur",
+            "tx": 193.0,
+            "ty": -44.7,
+            "opacity": 0.92
+          },
+          {
+            "part": "rear_skirt_overlay",
+            "ty": -5.5,
+            "rot": -1.4,
+            "guide": false
+          },
+          {
+            "part": "turret_rack",
+            "ty": -5.5,
+            "rot": -1.4,
+            "guide": false
+          },
+          {
+            "part": "turret_gun",
+            "tx": -68.0,
+            "ty": -221.5,
+            "rot": -18.0
+          }
+        ]
+      },
+      {
+        "id": "spin_guides",
+        "name": "轮转 + 枪架俯射 + 枢轴校验",
+        "bg": "#dce4e9",
+        "scaleRef": false,
+        "guides": true,
+        "layers": [
+          {
+            "part": "far_wheels",
+            "guide": false
+          },
+          {
+            "part": "body",
+            "guide": true
+          },
+          {
+            "part": "wheel_rear",
+            "tx": -158.1,
+            "ty": -44.7,
+            "rot": 120
+          },
+          {
+            "part": "wheel_front",
+            "tx": 193.0,
+            "ty": -44.7,
+            "rot": 120
+          },
+          {
+            "part": "rear_skirt_overlay",
+            "guide": false
+          },
+          {
+            "part": "turret_rack",
+            "guide": false
+          },
+          {
+            "part": "turret_gun",
+            "tx": -68.0,
+            "ty": -216.0,
+            "rot": 10.0
+          }
+        ]
+      }
+    ],
+    "car2": [
+      {
+        "id": "idle_scale",
+        "name": "静止平射（暗底 + 175cm 人模）",
+        "bg": "#181c22",
+        "scaleRef": true,
+        "layers": [
+          {
+            "part": "far_wheels",
+            "guide": false
+          },
+          {
+            "part": "body",
+            "guide": false
+          },
+          {
+            "part": "wheel_rear",
+            "tx": -176.2,
+            "ty": -49.1
+          },
+          {
+            "part": "wheel_front",
+            "tx": 175.8,
+            "ty": -49.1
+          },
+          {
+            "part": "turret_ring",
+            "guide": false
+          },
+          {
+            "part": "turret_gun",
+            "tx": -20.0,
+            "ty": -238.0
+          }
+        ]
+      },
+      {
+        "id": "chase_fire",
+        "name": "飙车仰射（轮模糊 + 机枪抬升 -20°）",
+        "bg": "#dce4e9",
+        "scaleRef": false,
+        "layers": [
+          {
+            "part": "far_wheels",
+            "guide": false
+          },
+          {
+            "part": "body",
+            "ty": -6.0,
+            "rot": -1.5,
+            "guide": false
+          },
+          {
+            "part": "wheel_rear",
+            "tx": -176.2,
+            "ty": -49.1,
+            "rot": 55,
+            "opacity": 0.25
+          },
+          {
+            "part": "wheel_blur",
+            "tx": -176.2,
+            "ty": -49.1,
+            "opacity": 0.92
+          },
+          {
+            "part": "wheel_front",
+            "tx": 175.8,
+            "ty": -49.1,
+            "rot": 55,
+            "opacity": 0.25
+          },
+          {
+            "part": "wheel_blur",
+            "tx": 175.8,
+            "ty": -49.1,
+            "opacity": 0.92
+          },
+          {
+            "part": "turret_ring",
+            "ty": -6.0,
+            "rot": -1.5,
+            "guide": false
+          },
+          {
+            "part": "turret_gun",
+            "tx": -20.0,
+            "ty": -244.0,
+            "rot": -20.0
+          }
+        ]
+      },
+      {
+        "id": "spin_guides",
+        "name": "轮转 + 枪架俯射 + 枢轴校验",
+        "bg": "#dce4e9",
+        "scaleRef": false,
+        "guides": true,
+        "layers": [
+          {
+            "part": "far_wheels",
+            "guide": false
+          },
+          {
+            "part": "body",
+            "guide": true
+          },
+          {
+            "part": "wheel_rear",
+            "tx": -176.2,
+            "ty": -49.1,
+            "rot": 140
+          },
+          {
+            "part": "wheel_front",
+            "tx": 175.8,
+            "ty": -49.1,
+            "rot": 140
+          },
+          {
+            "part": "turret_ring",
+            "guide": false
+          },
+          {
+            "part": "turret_gun",
+            "tx": -20.0,
+            "ty": -238.0,
+            "rot": 12.0
+          }
+        ]
+      }
+    ],
+    "car3": [
+      {
+        "id": "idle_scale",
+        "name": "静止平射（暗底 + 175cm 人模）",
+        "bg": "#181c22",
+        "scaleRef": true,
+        "layers": [
+          {
+            "part": "far_wheels",
+            "guide": false
+          },
+          {
+            "part": "chassis",
+            "guide": false
+          },
+          {
+            "part": "wheel_rear",
+            "tx": -139.5,
+            "ty": -45.7
+          },
+          {
+            "part": "wheel_front",
+            "tx": 170.3,
+            "ty": -40.2
+          },
+          {
+            "part": "turret_ring",
+            "guide": false
+          },
+          {
+            "part": "turret_gun",
+            "tx": -120.0,
+            "ty": -206.0
+          }
+        ]
+      },
+      {
+        "id": "chase_fire",
+        "name": "高速越野飞跳（仰头 + 轮模糊 + 压枪）",
+        "bg": "#dce4e9",
+        "scaleRef": false,
+        "layers": [
+          {
+            "part": "far_wheels",
+            "guide": false
+          },
+          {
+            "part": "chassis",
+            "ty": -8.0,
+            "rot": -3.0,
+            "guide": false
+          },
+          {
+            "part": "wheel_rear",
+            "tx": -139.5,
+            "ty": -45.7,
+            "rot": 80,
+            "opacity": 0.25
+          },
+          {
+            "part": "wheel_blur",
+            "tx": -139.5,
+            "ty": -45.7,
+            "sx": 1.05,
+            "sy": 1.05,
+            "opacity": 0.92
+          },
+          {
+            "part": "wheel_front",
+            "tx": 170.3,
+            "ty": -46.0,
+            "rot": 80,
+            "opacity": 0.25
+          },
+          {
+            "part": "wheel_blur",
+            "tx": 170.3,
+            "ty": -46.0,
+            "sx": 0.96,
+            "sy": 0.96,
+            "opacity": 0.92
+          },
+          {
+            "part": "turret_ring",
+            "ty": -8.0,
+            "rot": -3.0,
+            "guide": false
+          },
+          {
+            "part": "turret_gun",
+            "tx": -120.0,
+            "ty": -214.0,
+            "rot": -15.0
+          }
+        ]
+      },
+      {
+        "id": "spin_guides",
+        "name": "轮转 + 防滚架镂空 + 枢轴校验",
+        "bg": "#dce4e9",
+        "scaleRef": false,
+        "guides": true,
+        "layers": [
+          {
+            "part": "far_wheels",
+            "guide": false
+          },
+          {
+            "part": "chassis",
+            "guide": true
+          },
+          {
+            "part": "wheel_rear",
+            "tx": -139.5,
+            "ty": -45.7,
+            "rot": 110
+          },
+          {
+            "part": "wheel_front",
+            "tx": 170.3,
+            "ty": -40.2,
+            "rot": 110
+          },
+          {
+            "part": "turret_ring",
+            "guide": false
+          },
+          {
+            "part": "turret_gun",
+            "tx": -120.0,
+            "ty": -206.0,
+            "rot": 10.0
+          }
+        ]
+      }
+    ],
+    "helicopter": [
+      {
+        "id": "parked_scale",
+        "name": "停机（暗底 + 175cm 人模 + 相位0°）",
+        "bg": "#181c22",
+        "scaleRef": true,
+        "layers": [
+          {
+            "part": "fuselage",
+            "guide": false
+          },
+          {
+            "part": "cockpit_glass",
+            "guide": false
+          },
+          {
+            "part": "main_rotor_p0",
+            "tx": 144.0,
+            "ty": -398.0
+          },
+          {
+            "part": "tail_rotor",
+            "tx": -721.0,
+            "ty": -388.0
+          }
+        ]
+      },
+      {
+        "id": "chase_flight",
+        "name": "低空前倾追逐（俯冲 +8° + 旋翼高速模糊盘）",
+        "bg": "#dce4e9",
+        "scaleRef": false,
+        "layers": [
+          {
+            "tx": 0,
+            "ty": -42,
+            "rot": 8.0,
+            "guide": false,
+            "children": [
+              {
+                "part": "fuselage",
+                "guide": false
+              },
+              {
+                "part": "cockpit_glass",
+                "guide": false
+              },
+              {
+                "part": "main_rotor_blur",
+                "tx": 144.0,
+                "ty": -398.0
+              },
+              {
+                "part": "tail_rotor_blur",
+                "tx": -721.0,
+                "ty": -388.0
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "rotor_p1_guides",
+        "name": "慢转相位 45° + 桨毂枢轴校验",
+        "bg": "#dce4e9",
+        "scaleRef": false,
+        "guides": true,
+        "layers": [
+          {
+            "part": "fuselage",
+            "guide": true
+          },
+          {
+            "part": "cockpit_glass",
+            "guide": false
+          },
+          {
+            "part": "main_rotor_p1",
+            "tx": 144.0,
+            "ty": -398.0
+          },
+          {
+            "part": "tail_rotor",
+            "tx": -721.0,
+            "ty": -388.0,
+            "rot": 45
+          }
+        ]
+      }
+    ]
+  }
+}

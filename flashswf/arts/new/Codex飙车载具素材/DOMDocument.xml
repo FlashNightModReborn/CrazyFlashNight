@@ -1,0 +1,133 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMDocument xmlns="http://ns.adobe.com/xfl/2008/" width="1024" height="576" frameRate="30" xflVersion="2.2" creatorInfo="Adobe Flash Professional CS6" platform="Windows" majorVersion="12" buildNumber="481" versionInfo="Saved by Adobe Flash Windows 12.0 build 481" backgroundColor="#333333">
+  <folders>
+    <DOMFolderItem name="ChaseVehicles" itemID="6cfd0a30-6b5a0d63"/>
+    <DOMFolderItem name="ChaseVehicles/bus" itemID="6cfd0a30-1b1e4963"/>
+    <DOMFolderItem name="ChaseVehicles/bus/MC" itemID="6cfd0a30-7543c51c"/>
+    <DOMFolderItem name="ChaseVehicles/car1" itemID="6cfd0a30-3332454f"/>
+    <DOMFolderItem name="ChaseVehicles/car1/MC" itemID="6cfd0a30-64de904c"/>
+    <DOMFolderItem name="ChaseVehicles/car2" itemID="6cfd0a30-79fb7c58"/>
+    <DOMFolderItem name="ChaseVehicles/car2/MC" itemID="6cfd0a30-78f73eec"/>
+    <DOMFolderItem name="ChaseVehicles/car3" itemID="6cfd0a30-0ea2347c"/>
+    <DOMFolderItem name="ChaseVehicles/car3/MC" itemID="6cfd0a30-09097f88"/>
+    <DOMFolderItem name="ChaseVehicles/helicopter" itemID="6cfd0a30-0f7a49b6"/>
+    <DOMFolderItem name="ChaseVehicles/helicopter/MC" itemID="6cfd0a30-7ca80cdf"/>
+    <DOMFolderItem name="ChaseVehicles/van" itemID="6cfd0a30-7deb184b"/>
+    <DOMFolderItem name="ChaseVehicles/van/MC" itemID="6cfd0a30-4cb42095"/>
+  </folders>
+  <media/>
+  <symbols>
+    <Include href="ChaseVehicles/bus/MC/body.xml" itemID="6cfd0a30-581d16f7" loadImmediate="false"/>
+    <Include href="ChaseVehicles/bus/MC/far_wheels.xml" itemID="6cfd0a30-64b41f1e" loadImmediate="false"/>
+    <Include href="ChaseVehicles/bus/MC/rear_skirt_overlay.xml" itemID="6cfd0a30-6c519540" loadImmediate="false"/>
+    <Include href="ChaseVehicles/bus/MC/wheel_blur.xml" itemID="6cfd0a30-0315f0db" loadImmediate="false"/>
+    <Include href="ChaseVehicles/bus/MC/wheel_front.xml" itemID="6cfd0a30-63d52fde" loadImmediate="false"/>
+    <Include href="ChaseVehicles/bus/MC/wheel_rear.xml" itemID="6cfd0a30-2cfcd7c2" loadImmediate="false"/>
+    <Include href="ChaseVehicles/bus/body.xml" itemID="6cfd0a30-5020b242" loadImmediate="false"/>
+    <Include href="ChaseVehicles/bus/far_wheels.xml" itemID="6cfd0a30-74ec27c2" loadImmediate="false"/>
+    <Include href="ChaseVehicles/bus/rear_skirt_overlay.xml" itemID="6cfd0a30-65834657" loadImmediate="false"/>
+    <Include href="ChaseVehicles/bus/wheel_blur.xml" itemID="6cfd0a30-44bf1d04" loadImmediate="false"/>
+    <Include href="ChaseVehicles/bus/wheel_front.xml" itemID="6cfd0a30-6bd277f5" loadImmediate="false"/>
+    <Include href="ChaseVehicles/bus/wheel_rear.xml" itemID="6cfd0a30-0dffe436" loadImmediate="false"/>
+    <Include href="ChaseVehicles/car1/MC/body.xml" itemID="6cfd0a30-7811f456" loadImmediate="false"/>
+    <Include href="ChaseVehicles/car1/MC/far_wheels.xml" itemID="6cfd0a30-293e6245" loadImmediate="false"/>
+    <Include href="ChaseVehicles/car1/MC/rear_skirt_overlay.xml" itemID="6cfd0a30-150dc6c9" loadImmediate="false"/>
+    <Include href="ChaseVehicles/car1/MC/turret_gun.xml" itemID="6cfd0a30-0bb72cc1" loadImmediate="false"/>
+    <Include href="ChaseVehicles/car1/MC/turret_rack.xml" itemID="6cfd0a30-106b96da" loadImmediate="false"/>
+    <Include href="ChaseVehicles/car1/MC/wheel_blur.xml" itemID="6cfd0a30-52966282" loadImmediate="false"/>
+    <Include href="ChaseVehicles/car1/MC/wheel_front.xml" itemID="6cfd0a30-78aff27b" loadImmediate="false"/>
+    <Include href="ChaseVehicles/car1/MC/wheel_rear.xml" itemID="6cfd0a30-29ff8551" loadImmediate="false"/>
+    <Include href="ChaseVehicles/car1/body.xml" itemID="6cfd0a30-23c5f485" loadImmediate="false"/>
+    <Include href="ChaseVehicles/car1/far_wheels.xml" itemID="6cfd0a30-7c3fd77e" loadImmediate="false"/>
+    <Include href="ChaseVehicles/car1/rear_skirt_overlay.xml" itemID="6cfd0a30-775c9a7a" loadImmediate="false"/>
+    <Include href="ChaseVehicles/car1/turret_gun.xml" itemID="6cfd0a30-7ae98a07" loadImmediate="false"/>
+    <Include href="ChaseVehicles/car1/turret_rack.xml" itemID="6cfd0a30-2ba5d0cb" loadImmediate="false"/>
+    <Include href="ChaseVehicles/car1/wheel_blur.xml" itemID="6cfd0a30-6b877429" loadImmediate="false"/>
+    <Include href="ChaseVehicles/car1/wheel_front.xml" itemID="6cfd0a30-16765f54" loadImmediate="false"/>
+    <Include href="ChaseVehicles/car1/wheel_rear.xml" itemID="6cfd0a30-1122f57c" loadImmediate="false"/>
+    <Include href="ChaseVehicles/car2/MC/body.xml" itemID="6cfd0a30-4a8c1d16" loadImmediate="false"/>
+    <Include href="ChaseVehicles/car2/MC/far_wheels.xml" itemID="6cfd0a30-66ec192f" loadImmediate="false"/>
+    <Include href="ChaseVehicles/car2/MC/turret_gun.xml" itemID="6cfd0a30-0115bbf1" loadImmediate="false"/>
+    <Include href="ChaseVehicles/car2/MC/turret_ring.xml" itemID="6cfd0a30-4e8fc92a" loadImmediate="false"/>
+    <Include href="ChaseVehicles/car2/MC/wheel_blur.xml" itemID="6cfd0a30-6b090860" loadImmediate="false"/>
+    <Include href="ChaseVehicles/car2/MC/wheel_front.xml" itemID="6cfd0a30-3dc4329f" loadImmediate="false"/>
+    <Include href="ChaseVehicles/car2/MC/wheel_rear.xml" itemID="6cfd0a30-44b7c8c5" loadImmediate="false"/>
+    <Include href="ChaseVehicles/car2/body.xml" itemID="6cfd0a30-56c7a062" loadImmediate="false"/>
+    <Include href="ChaseVehicles/car2/far_wheels.xml" itemID="6cfd0a30-56b31830" loadImmediate="false"/>
+    <Include href="ChaseVehicles/car2/turret_gun.xml" itemID="6cfd0a30-2f908c7c" loadImmediate="false"/>
+    <Include href="ChaseVehicles/car2/turret_ring.xml" itemID="6cfd0a30-0d7c7b57" loadImmediate="false"/>
+    <Include href="ChaseVehicles/car2/wheel_blur.xml" itemID="6cfd0a30-2ffc1776" loadImmediate="false"/>
+    <Include href="ChaseVehicles/car2/wheel_front.xml" itemID="6cfd0a30-27fb3953" loadImmediate="false"/>
+    <Include href="ChaseVehicles/car2/wheel_rear.xml" itemID="6cfd0a30-5a3c8845" loadImmediate="false"/>
+    <Include href="ChaseVehicles/car3/MC/chassis.xml" itemID="6cfd0a30-4ab05c7a" loadImmediate="false"/>
+    <Include href="ChaseVehicles/car3/MC/far_wheels.xml" itemID="6cfd0a30-7cfad42f" loadImmediate="false"/>
+    <Include href="ChaseVehicles/car3/MC/turret_gun.xml" itemID="6cfd0a30-30825728" loadImmediate="false"/>
+    <Include href="ChaseVehicles/car3/MC/turret_ring.xml" itemID="6cfd0a30-32593d46" loadImmediate="false"/>
+    <Include href="ChaseVehicles/car3/MC/wheel_blur.xml" itemID="6cfd0a30-27f36a36" loadImmediate="false"/>
+    <Include href="ChaseVehicles/car3/MC/wheel_front.xml" itemID="6cfd0a30-71e0fbd4" loadImmediate="false"/>
+    <Include href="ChaseVehicles/car3/MC/wheel_rear.xml" itemID="6cfd0a30-27824cd7" loadImmediate="false"/>
+    <Include href="ChaseVehicles/car3/chassis.xml" itemID="6cfd0a30-7fe14471" loadImmediate="false"/>
+    <Include href="ChaseVehicles/car3/far_wheels.xml" itemID="6cfd0a30-1a948f78" loadImmediate="false"/>
+    <Include href="ChaseVehicles/car3/turret_gun.xml" itemID="6cfd0a30-0fee2f38" loadImmediate="false"/>
+    <Include href="ChaseVehicles/car3/turret_ring.xml" itemID="6cfd0a30-26b9fc2c" loadImmediate="false"/>
+    <Include href="ChaseVehicles/car3/wheel_blur.xml" itemID="6cfd0a30-3e17bfa7" loadImmediate="false"/>
+    <Include href="ChaseVehicles/car3/wheel_front.xml" itemID="6cfd0a30-37944d20" loadImmediate="false"/>
+    <Include href="ChaseVehicles/car3/wheel_rear.xml" itemID="6cfd0a30-3eba0440" loadImmediate="false"/>
+    <Include href="ChaseVehicles/helicopter/MC/cockpit_glass.xml" itemID="6cfd0a30-50aa5f47" loadImmediate="false"/>
+    <Include href="ChaseVehicles/helicopter/MC/fuselage.xml" itemID="6cfd0a30-1480ad99" loadImmediate="false"/>
+    <Include href="ChaseVehicles/helicopter/MC/main_rotor.xml" itemID="6cfd0a30-13df71f2" loadImmediate="false"/>
+    <Include href="ChaseVehicles/helicopter/MC/tail_rotor.xml" itemID="6cfd0a30-5b64c92b" loadImmediate="false"/>
+    <Include href="ChaseVehicles/helicopter/cockpit_glass.xml" itemID="6cfd0a30-2c99059d" loadImmediate="false"/>
+    <Include href="ChaseVehicles/helicopter/fuselage.xml" itemID="6cfd0a30-4ab65472" loadImmediate="false"/>
+    <Include href="ChaseVehicles/helicopter/main_rotor_blur.xml" itemID="6cfd0a30-7126b1f4" loadImmediate="false"/>
+    <Include href="ChaseVehicles/helicopter/main_rotor_p0.xml" itemID="6cfd0a30-55d7552f" loadImmediate="false"/>
+    <Include href="ChaseVehicles/helicopter/main_rotor_p1.xml" itemID="6cfd0a30-35c574ab" loadImmediate="false"/>
+    <Include href="ChaseVehicles/helicopter/main_rotor_p2.xml" itemID="6cfd0a30-156b486f" loadImmediate="false"/>
+    <Include href="ChaseVehicles/helicopter/main_rotor_p3.xml" itemID="6cfd0a30-5718e58c" loadImmediate="false"/>
+    <Include href="ChaseVehicles/helicopter/tail_rotor.xml" itemID="6cfd0a30-6390e502" loadImmediate="false"/>
+    <Include href="ChaseVehicles/helicopter/tail_rotor_blur.xml" itemID="6cfd0a30-5867f899" loadImmediate="false"/>
+    <Include href="ChaseVehicles/van/MC/body_group.xml" itemID="6cfd0a30-5c3b9f6e" loadImmediate="false"/>
+    <Include href="ChaseVehicles/van/MC/far_wheels.xml" itemID="6cfd0a30-5b5907fd" loadImmediate="false"/>
+    <Include href="ChaseVehicles/van/MC/wheel_blur.xml" itemID="6cfd0a30-0e89fa7b" loadImmediate="false"/>
+    <Include href="ChaseVehicles/van/MC/wheel_front.xml" itemID="6cfd0a30-2eff8928" loadImmediate="false"/>
+    <Include href="ChaseVehicles/van/MC/wheel_rear.xml" itemID="6cfd0a30-59de7d5d" loadImmediate="false"/>
+    <Include href="ChaseVehicles/van/body.xml" itemID="6cfd0a30-3838c9ca" loadImmediate="false"/>
+    <Include href="ChaseVehicles/van/far_wheels.xml" itemID="6cfd0a30-4ab70011" loadImmediate="false"/>
+    <Include href="ChaseVehicles/van/wheel_blur.xml" itemID="6cfd0a30-5071f253" loadImmediate="false"/>
+    <Include href="ChaseVehicles/van/wheel_front.xml" itemID="6cfd0a30-1fd16971" loadImmediate="false"/>
+    <Include href="ChaseVehicles/van/wheel_rear.xml" itemID="6cfd0a30-3feb643e" loadImmediate="false"/>
+    <Include href="ChaseVehicles/van/window_grate.xml" itemID="6cfd0a30-75e764f9" loadImmediate="false"/>
+    <Include href="Codex飙车载具素材.xml" itemID="6cfd0a30-483595eb" loadImmediate="false"/>
+    <Include href="载具-休伊武装直升机.xml" itemID="6cfd0a30-02881bd8" loadImmediate="false"/>
+    <Include href="载具-军绿突击越野车.xml" itemID="6cfd0a30-75744c5b" loadImmediate="false"/>
+    <Include href="载具-废土装甲校车.xml" itemID="6cfd0a30-2150ec6e" loadImmediate="false"/>
+    <Include href="载具-废土装甲面包车.xml" itemID="6cfd0a30-0e409eea" loadImmediate="false"/>
+    <Include href="载具-武装机枪皮卡.xml" itemID="6cfd0a30-57c182e0" loadImmediate="false"/>
+    <Include href="载具-重装SUV机枪车.xml" itemID="6cfd0a30-5c95bfb3" loadImmediate="false"/>
+  </symbols>
+  <timelines>
+    <DOMTimeline name="场景 1">
+      <layers>
+        <DOMLayer name="共享入口" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[stop();]]></script>
+              </Actionscript>
+              <elements>
+                <DOMSymbolInstance libraryItemName="Codex飙车载具素材">
+                  <matrix>
+                    <Matrix/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timelines>
+</DOMDocument>

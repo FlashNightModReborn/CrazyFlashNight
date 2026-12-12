@@ -1,0 +1,359 @@
+{
+  "units": [
+    {
+      "id": "mototerminator",
+      "name": "终结者猎杀摩托 Mototerminator",
+      "pxPerMeter": 100.0,
+      "groundY": 0.0,
+      "viewBox": [
+        -330,
+        -255,
+        550,
+        290
+      ],
+      "warnUnitShapes": 1100,
+      "maxUnitShapes": 1800,
+      "scaleRef": {
+        "svg": "reference/t600_r02_scale_ref.svg",
+        "x": -250,
+        "y": 0,
+        "scale": 1.0
+      },
+      "notes": "3.39m 公路飙车追逐战敌方高速猎杀单位（100 px/m 与 6 款飙车载具 1:1 同尺，左侧站 220cm T-600 R02 对标画风）；前后轮自转+模糊环、左右双侧等离子炮可独立俯仰后坐。",
+      "parts": [
+        {
+          "id": "gun_far",
+          "role": "远侧等离子炮（车身背面，原点在炮座耳轴 (-24, -68)）",
+          "viewBox": [
+            -65,
+            -35,
+            165,
+            70
+          ],
+          "maxShapes": 160,
+          "maxFills": 10,
+          "warnShapes": 75
+        },
+        {
+          "id": "chassis",
+          "role": "黑铁机械摩托主体车架+前叉+液压悬架+红眼光学头（不含前后轮与双炮）",
+          "viewBox": [
+            -195,
+            -190,
+            390,
+            205
+          ],
+          "maxShapes": 700,
+          "maxFills": 16,
+          "warnShapes": 350
+        },
+        {
+          "id": "wheel_rear",
+          "role": "后轮完整圆形（含镂空辐条与制动盘，原点在轮轴 (-121.1, -48.5)）",
+          "viewBox": [
+            -62,
+            -62,
+            124,
+            124
+          ],
+          "maxShapes": 200,
+          "maxFills": 10,
+          "warnShapes": 90
+        },
+        {
+          "id": "wheel_front",
+          "role": "前轮完整圆形（原点在轮轴 (121.1, -48.6)）",
+          "viewBox": [
+            -62,
+            -62,
+            124,
+            124
+          ],
+          "maxShapes": 200,
+          "maxFills": 10,
+          "warnShapes": 90
+        },
+        {
+          "id": "wheel_blur",
+          "role": "高速追车共享轮辐模糊环（R=48.6，原点在轮轴中心）",
+          "viewBox": [
+            -62,
+            -62,
+            124,
+            124
+          ],
+          "maxShapes": 80,
+          "maxFills": 8,
+          "warnShapes": 36
+        },
+        {
+          "id": "gun_near",
+          "role": "近侧等离子炮（原点在炮座耳轴 (-24, -68)，支持俯仰与后坐）",
+          "viewBox": [
+            -65,
+            -35,
+            165,
+            70
+          ],
+          "maxShapes": 180,
+          "maxFills": 10,
+          "warnShapes": 80
+        }
+      ]
+    },
+    {
+      "id": "hk_tank",
+      "name": "天网猎杀者重型坦克 HK-Tank",
+      "pxPerMeter": 50.0,
+      "groundY": 0.0,
+      "viewBox": [
+        -690,
+        -590,
+        1280,
+        640
+      ],
+      "warnUnitShapes": 1600,
+      "maxUnitShapes": 2400,
+      "scaleRef": {
+        "svg": "reference/t600_r02_scale_ref.svg",
+        "x": -610,
+        "y": 0,
+        "scale": 0.5
+      },
+      "notes": "19.2m 地图摆件与过场演出超重型坦克（50 px/m，左侧站 0.5x 的 220cm T-600 R02 凸显巨兽体量）；8 块独立机械总成（车体/炮塔/近远双等离子炮/前后 4 组履带舱）全部支持过场动画演出。",
+      "parts": [
+        {
+          "id": "tread_front_far",
+          "role": "远侧前三角重型履带舱（50 px/m，原点在整车接地中心 (0,0)）",
+          "viewBox": [
+            -550,
+            -570,
+            1100,
+            595
+          ],
+          "maxShapes": 300,
+          "maxFills": 12,
+          "warnShapes": 140
+        },
+        {
+          "id": "tread_rear_far",
+          "role": "远侧后长履带舱（原点 (0,0)）",
+          "viewBox": [
+            -550,
+            -570,
+            1100,
+            595
+          ],
+          "maxShapes": 300,
+          "maxFills": 12,
+          "warnShapes": 140
+        },
+        {
+          "id": "gun_far",
+          "role": "远侧重型双联等离子炮舱（原点在炮塔耳轴 (90, -402)，支持俯仰 -10°..+25°）",
+          "viewBox": [
+            -190,
+            -140,
+            440,
+            260
+          ],
+          "maxShapes": 260,
+          "maxFills": 12,
+          "warnShapes": 120
+        },
+        {
+          "id": "hull",
+          "role": "猎杀者重装甲主车体与悬架连臂（不含四履带与炮塔）",
+          "viewBox": [
+            -550,
+            -570,
+            1100,
+            595
+          ],
+          "maxShapes": 650,
+          "maxFills": 16,
+          "warnShapes": 320
+        },
+        {
+          "id": "turret",
+          "role": "上层可动主炮塔+红眼光学传感器阵列（原点在炮塔座圈中心 (110, -280)）",
+          "viewBox": [
+            -260,
+            -280,
+            520,
+            310
+          ],
+          "maxShapes": 450,
+          "maxFills": 16,
+          "warnShapes": 220
+        },
+        {
+          "id": "gun_near",
+          "role": "近侧重型双联等离子炮舱（原点在炮塔耳轴 (90, -402)，支持独立俯仰与后坐）",
+          "viewBox": [
+            -190,
+            -140,
+            440,
+            260
+          ],
+          "maxShapes": 280,
+          "maxFills": 14,
+          "warnShapes": 130
+        },
+        {
+          "id": "tread_rear_near",
+          "role": "近侧后长履带舱（含精细履带板与负重轮，原点 (0,0)）",
+          "viewBox": [
+            -550,
+            -570,
+            1100,
+            595
+          ],
+          "maxShapes": 360,
+          "maxFills": 14,
+          "warnShapes": 180
+        },
+        {
+          "id": "tread_front_near",
+          "role": "近侧前三角重型履带舱（含精细履带板与护甲，原点 (0,0)）",
+          "viewBox": [
+            -550,
+            -570,
+            1100,
+            595
+          ],
+          "maxShapes": 360,
+          "maxFills": 14,
+          "warnShapes": 180
+        }
+      ]
+    },
+    {
+      "id": "hk_aerial",
+      "name": "天网猎杀者空中战机 HK-Aerial",
+      "pxPerMeter": 50.0,
+      "groundY": 0.0,
+      "viewBox": [
+        -760,
+        -690,
+        1460,
+        750
+      ],
+      "warnUnitShapes": 1600,
+      "maxUnitShapes": 2400,
+      "scaleRef": {
+        "svg": "reference/t600_r02_scale_ref.svg",
+        "x": -680,
+        "y": 0,
+        "scale": 0.5
+      },
+      "notes": "21.7m VTOL 空中猎杀机（50 px/m，地图摆件与过场/公路追逐高空演出母版）；4 组独立倾转涡喷舱可从悬停 0° 旋转至前飞 60°，双机腹抓爪与机首炮可独立摆动。",
+      "parts": [
+        {
+          "id": "thruster_far",
+          "role": "远侧双联 VTOL 倾转涡喷发动机舱（原点在翼轴转枢 (164, -360)）",
+          "viewBox": [
+            -140,
+            -190,
+            280,
+            380
+          ],
+          "maxShapes": 320,
+          "maxFills": 12,
+          "warnShapes": 160
+        },
+        {
+          "id": "claw_far",
+          "role": "远侧机腹机械抓爪（原点在机腹铰链 (448, -230)）",
+          "viewBox": [
+            -120,
+            -40,
+            240,
+            275
+          ],
+          "maxShapes": 260,
+          "maxFills": 12,
+          "warnShapes": 120
+        },
+        {
+          "id": "fuselage",
+          "role": "掠翼重装机身+V型双垂尾+后腹吊舱+翼根（不含四引擎与抓爪）",
+          "viewBox": [
+            -600,
+            -560,
+            1200,
+            580
+          ],
+          "maxShapes": 750,
+          "maxFills": 16,
+          "warnShapes": 380
+        },
+        {
+          "id": "nose_gun",
+          "role": "机首下颌等离子炮与红眼侦测头（原点在机首炮枢 (498, -258)）",
+          "viewBox": [
+            -75,
+            -55,
+            175,
+            115
+          ],
+          "maxShapes": 180,
+          "maxFills": 12,
+          "warnShapes": 85
+        },
+        {
+          "id": "claw_near",
+          "role": "近侧机腹机械抓爪（原点在机腹铰链 (445, -230)，支持抓取摆动）",
+          "viewBox": [
+            -120,
+            -40,
+            240,
+            275
+          ],
+          "maxShapes": 280,
+          "maxFills": 12,
+          "warnShapes": 130
+        },
+        {
+          "id": "thruster_near_inner",
+          "role": "近侧内翼 VTOL 倾转涡喷舱（原点在翼轴转枢 (163, -345)）",
+          "viewBox": [
+            -135,
+            -185,
+            270,
+            370
+          ],
+          "maxShapes": 280,
+          "maxFills": 12,
+          "warnShapes": 140
+        },
+        {
+          "id": "thruster_near_outer",
+          "role": "近侧外翼 VTOL 倾转涡喷舱（原点在翼轴转枢 (165, -358)，最贴近镜头）",
+          "viewBox": [
+            -135,
+            -195,
+            270,
+            390
+          ],
+          "maxShapes": 300,
+          "maxFills": 14,
+          "warnShapes": 150
+        },
+        {
+          "id": "jet_plume",
+          "role": "纯矢量半透明蓝白 VTOL 涡喷尾焰（原点在喷口中心 (0,0)，随发动机舱一起倾转）",
+          "viewBox": [
+            -65,
+            -15,
+            130,
+            180
+          ],
+          "maxShapes": 50,
+          "maxFills": 6,
+          "warnShapes": 20
+        }
+      ]
+    }
+  ]
+}

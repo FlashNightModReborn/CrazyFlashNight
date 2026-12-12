@@ -1,0 +1,701 @@
+{
+  "units": [
+    {
+      "id": "van",
+      "name": "装甲面包车 Van",
+      "pxPerMeter": 100.0,
+      "groundY": 0.0,
+      "viewBox": [
+        -430,
+        -295,
+        760,
+        325
+      ],
+      "warnUnitShapes": 1100,
+      "maxUnitShapes": 1800,
+      "scaleRef": {
+        "svg": "reference/human_scale_175cm.svg",
+        "x": -355,
+        "y": 0,
+        "scale": 1.0
+      },
+      "notes": "5.75m 废土焊补装甲面包车；含可自转前后轮+模糊环与带 Alpha 通道的焊铁丝防弹窗网。",
+      "parts": [
+        {
+          "id": "far_wheels",
+          "role": "远侧前后轮（车身底层露出）",
+          "viewBox": [
+            -320,
+            -120,
+            640,
+            140
+          ],
+          "maxShapes": 200,
+          "maxFills": 10,
+          "warnShapes": 90
+        },
+        {
+          "id": "body",
+          "role": "焊补装甲车体+车顶炮环+暗色轮拱内腔（不含窗网与车轮）",
+          "viewBox": [
+            -320,
+            -275,
+            640,
+            290
+          ],
+          "maxShapes": 750,
+          "maxFills": 20,
+          "warnShapes": 380
+        },
+        {
+          "id": "window_grate",
+          "role": "前风挡/侧窗半透明玻璃+t0231铁丝防护网",
+          "viewBox": [
+            -320,
+            -275,
+            640,
+            290
+          ],
+          "maxShapes": 240,
+          "maxFills": 10,
+          "warnShapes": 120
+        },
+        {
+          "id": "wheel_rear",
+          "role": "近侧后轮完整圆形（原点在轮轴中心，严禁被轮眉裁切）",
+          "viewBox": [
+            -55,
+            -55,
+            110,
+            110
+          ],
+          "maxShapes": 180,
+          "maxFills": 10,
+          "warnShapes": 80
+        },
+        {
+          "id": "wheel_front",
+          "role": "近侧前轮完整圆形（原点在轮轴中心）",
+          "viewBox": [
+            -55,
+            -55,
+            110,
+            110
+          ],
+          "maxShapes": 180,
+          "maxFills": 10,
+          "warnShapes": 80
+        },
+        {
+          "id": "wheel_blur",
+          "role": "高速巡航共享轮辐模糊环（R=40.2，原点在轮轴中心）",
+          "viewBox": [
+            -55,
+            -55,
+            110,
+            110
+          ],
+          "maxShapes": 80,
+          "maxFills": 8,
+          "warnShapes": 36
+        }
+      ]
+    },
+    {
+      "id": "bus",
+      "name": "废土装甲校车 Bus",
+      "pxPerMeter": 100.0,
+      "groundY": 0.0,
+      "viewBox": [
+        -790,
+        -470,
+        1480,
+        505
+      ],
+      "warnUnitShapes": 1400,
+      "maxUnitShapes": 2200,
+      "scaleRef": {
+        "svg": "reference/human_scale_175cm.svg",
+        "x": -710,
+        "y": 0,
+        "scale": 1.0
+      },
+      "notes": "12.65m 重装运兵校车；后轮被侧裙装甲遮挡上部，因此设独立 rear_skirt_overlay 盖在旋转后轮之上避免裁轮穿帮。",
+      "parts": [
+        {
+          "id": "far_wheels",
+          "role": "远侧前后轮",
+          "viewBox": [
+            -670,
+            -160,
+            1340,
+            180
+          ],
+          "maxShapes": 200,
+          "maxFills": 10,
+          "warnShapes": 90
+        },
+        {
+          "id": "body",
+          "role": "装甲校车主体+车头+栅栏窗+暗色内腔与轮拱",
+          "viewBox": [
+            -670,
+            -450,
+            1340,
+            470
+          ],
+          "maxShapes": 950,
+          "maxFills": 22,
+          "warnShapes": 480
+        },
+        {
+          "id": "wheel_rear",
+          "role": "近侧后轮完整圆形（原点在轮轴，不可裁切）",
+          "viewBox": [
+            -80,
+            -80,
+            160,
+            160
+          ],
+          "maxShapes": 200,
+          "maxFills": 10,
+          "warnShapes": 90
+        },
+        {
+          "id": "wheel_front",
+          "role": "近侧前轮完整圆形（原点在轮轴）",
+          "viewBox": [
+            -80,
+            -80,
+            160,
+            160
+          ],
+          "maxShapes": 200,
+          "maxFills": 10,
+          "warnShapes": 90
+        },
+        {
+          "id": "rear_skirt_overlay",
+          "role": "盖在近侧后轮上缘的装甲侧裙贴片（随车身颠簸，遮挡后轮顶部）",
+          "viewBox": [
+            -670,
+            -450,
+            1340,
+            470
+          ],
+          "maxShapes": 160,
+          "maxFills": 10,
+          "warnShapes": 70
+        },
+        {
+          "id": "wheel_blur",
+          "role": "高速巡航共享轮辐模糊环（R=64，原点在轮轴中心）",
+          "viewBox": [
+            -80,
+            -80,
+            160,
+            160
+          ],
+          "maxShapes": 80,
+          "maxFills": 8,
+          "warnShapes": 36
+        }
+      ]
+    },
+    {
+      "id": "car1",
+      "name": "重装 SUV 机枪车 Car 1",
+      "pxPerMeter": 100.0,
+      "groundY": 0.0,
+      "viewBox": [
+        -455,
+        -310,
+        810,
+        340
+      ],
+      "warnUnitShapes": 1200,
+      "maxUnitShapes": 1900,
+      "scaleRef": {
+        "svg": "reference/human_scale_175cm.svg",
+        "x": -380,
+        "y": 0,
+        "scale": 1.0
+      },
+      "notes": "6.17m 重甲 SUV 突击车；后轮带装甲挡板（独立 rear_skirt_overlay）+ 车顶独立俯仰机枪塔。",
+      "parts": [
+        {
+          "id": "far_wheels",
+          "role": "远侧前后轮",
+          "viewBox": [
+            -340,
+            -125,
+            680,
+            145
+          ],
+          "maxShapes": 200,
+          "maxFills": 10,
+          "warnShapes": 90
+        },
+        {
+          "id": "body",
+          "role": "重装 SUV 车身+四门+防撞杠+百叶装甲风挡+暗色轮拱",
+          "viewBox": [
+            -340,
+            -275,
+            680,
+            290
+          ],
+          "maxShapes": 750,
+          "maxFills": 20,
+          "warnShapes": 380
+        },
+        {
+          "id": "wheel_rear",
+          "role": "近侧后轮完整圆形（原点在轮轴）",
+          "viewBox": [
+            -60,
+            -60,
+            120,
+            120
+          ],
+          "maxShapes": 180,
+          "maxFills": 10,
+          "warnShapes": 80
+        },
+        {
+          "id": "wheel_front",
+          "role": "近侧前轮完整圆形（原点在轮轴）",
+          "viewBox": [
+            -60,
+            -60,
+            120,
+            120
+          ],
+          "maxShapes": 180,
+          "maxFills": 10,
+          "warnShapes": 80
+        },
+        {
+          "id": "rear_skirt_overlay",
+          "role": "盖在近侧后轮上缘的装甲后翼子板贴片",
+          "viewBox": [
+            -340,
+            -275,
+            680,
+            290
+          ],
+          "maxShapes": 140,
+          "maxFills": 10,
+          "warnShapes": 60
+        },
+        {
+          "id": "wheel_blur",
+          "role": "高速巡航共享轮辐模糊环（R=44.7）",
+          "viewBox": [
+            -60,
+            -60,
+            120,
+            120
+          ],
+          "maxShapes": 80,
+          "maxFills": 8,
+          "warnShapes": 36
+        },
+        {
+          "id": "turret_rack",
+          "role": "车顶后部炮环与装甲围栏（独立层，可拆除变纯运兵 SUV）",
+          "viewBox": [
+            -340,
+            -275,
+            680,
+            290
+          ],
+          "maxShapes": 240,
+          "maxFills": 12,
+          "warnShapes": 110
+        },
+        {
+          "id": "turret_gun",
+          "role": "车顶重机枪（原点在枪架耳轴，支持俯仰 -15°..+25° 与后坐）",
+          "viewBox": [
+            -95,
+            -45,
+            220,
+            85
+          ],
+          "maxShapes": 240,
+          "maxFills": 12,
+          "warnShapes": 110
+        }
+      ]
+    },
+    {
+      "id": "car2",
+      "name": "武装机枪皮卡 Car 2",
+      "pxPerMeter": 100.0,
+      "groundY": 0.0,
+      "viewBox": [
+        -440,
+        -320,
+        770,
+        350
+      ],
+      "warnUnitShapes": 1200,
+      "maxUnitShapes": 1900,
+      "scaleRef": {
+        "svg": "reference/human_scale_175cm.svg",
+        "x": -365,
+        "y": 0,
+        "scale": 1.0
+      },
+      "notes": "5.77m 废土武装皮卡（Technical）；敞开轮拱+货斗炮环+独立俯仰重机枪。",
+      "parts": [
+        {
+          "id": "far_wheels",
+          "role": "远侧前后轮",
+          "viewBox": [
+            -320,
+            -130,
+            640,
+            150
+          ],
+          "maxShapes": 200,
+          "maxFills": 10,
+          "warnShapes": 90
+        },
+        {
+          "id": "body",
+          "role": "装甲皮卡车体+前杠装甲+车门+货斗+暗色轮拱",
+          "viewBox": [
+            -320,
+            -280,
+            640,
+            295
+          ],
+          "maxShapes": 750,
+          "maxFills": 20,
+          "warnShapes": 380
+        },
+        {
+          "id": "wheel_rear",
+          "role": "近侧后轮完整圆形（原点在轮轴）",
+          "viewBox": [
+            -64,
+            -64,
+            128,
+            128
+          ],
+          "maxShapes": 180,
+          "maxFills": 10,
+          "warnShapes": 80
+        },
+        {
+          "id": "wheel_front",
+          "role": "近侧前轮完整圆形（原点在轮轴）",
+          "viewBox": [
+            -64,
+            -64,
+            128,
+            128
+          ],
+          "maxShapes": 180,
+          "maxFills": 10,
+          "warnShapes": 80
+        },
+        {
+          "id": "wheel_blur",
+          "role": "高速巡航共享轮辐模糊环（R=49.1）",
+          "viewBox": [
+            -64,
+            -64,
+            128,
+            128
+          ],
+          "maxShapes": 80,
+          "maxFills": 8,
+          "warnShapes": 36
+        },
+        {
+          "id": "turret_ring",
+          "role": "货斗高架装甲炮环（独立层，可拆除变普通废土皮卡）",
+          "viewBox": [
+            -320,
+            -280,
+            640,
+            295
+          ],
+          "maxShapes": 200,
+          "maxFills": 12,
+          "warnShapes": 90
+        },
+        {
+          "id": "turret_gun",
+          "role": "货斗重机枪（原点在枪架耳轴，支持俯仰与后坐）",
+          "viewBox": [
+            -80,
+            -45,
+            225,
+            85
+          ],
+          "maxShapes": 240,
+          "maxFills": 12,
+          "warnShapes": 110
+        }
+      ]
+    },
+    {
+      "id": "car3",
+      "name": "军绿突击越野车 Buggy Car 3",
+      "pxPerMeter": 100.0,
+      "groundY": 0.0,
+      "viewBox": [
+        -375,
+        -300,
+        650,
+        330
+      ],
+      "warnUnitShapes": 1150,
+      "maxUnitShapes": 1850,
+      "scaleRef": {
+        "svg": "reference/human_scale_175cm.svg",
+        "x": -305,
+        "y": 0,
+        "scale": 1.0
+      },
+      "notes": "4.49m 开放防滚架军绿沙漠突击车；内部钢管镂空必须保留背景透空，独立大后轮/小前轮+后置机枪。",
+      "parts": [
+        {
+          "id": "far_wheels",
+          "role": "远侧前后轮",
+          "viewBox": [
+            -260,
+            -120,
+            520,
+            140
+          ],
+          "maxShapes": 200,
+          "maxFills": 10,
+          "warnShapes": 90
+        },
+        {
+          "id": "chassis",
+          "role": "开放防滚架车体+军绿装甲底盆+双座+前灯架（内部镂空）",
+          "viewBox": [
+            -260,
+            -265,
+            520,
+            280
+          ],
+          "maxShapes": 750,
+          "maxFills": 20,
+          "warnShapes": 380
+        },
+        {
+          "id": "wheel_rear",
+          "role": "近侧大后轮（R=44.1，原点在轮轴）",
+          "viewBox": [
+            -60,
+            -60,
+            120,
+            120
+          ],
+          "maxShapes": 180,
+          "maxFills": 10,
+          "warnShapes": 80
+        },
+        {
+          "id": "wheel_front",
+          "role": "近侧前轮（R=40.2，原点在轮轴）",
+          "viewBox": [
+            -55,
+            -55,
+            110,
+            110
+          ],
+          "maxShapes": 180,
+          "maxFills": 10,
+          "warnShapes": 80
+        },
+        {
+          "id": "wheel_blur",
+          "role": "高速巡航共享轮辐模糊环（R=42，前轮0.95x/后轮1.05x复用）",
+          "viewBox": [
+            -58,
+            -58,
+            116,
+            116
+          ],
+          "maxShapes": 80,
+          "maxFills": 8,
+          "warnShapes": 36
+        },
+        {
+          "id": "turret_ring",
+          "role": "后部架顶炮环与炮盾",
+          "viewBox": [
+            -260,
+            -265,
+            520,
+            280
+          ],
+          "maxShapes": 200,
+          "maxFills": 12,
+          "warnShapes": 90
+        },
+        {
+          "id": "turret_gun",
+          "role": "后置重机枪（原点在耳轴，支持俯仰与后坐）",
+          "viewBox": [
+            -90,
+            -50,
+            195,
+            95
+          ],
+          "maxShapes": 240,
+          "maxFills": 12,
+          "warnShapes": 110
+        }
+      ]
+    },
+    {
+      "id": "helicopter",
+      "name": "UH-1 休伊武装直升机",
+      "pxPerMeter": 100.0,
+      "groundY": 0.0,
+      "viewBox": [
+        -980,
+        -610,
+        1920,
+        665
+      ],
+      "warnUnitShapes": 1400,
+      "maxUnitShapes": 2200,
+      "scaleRef": {
+        "svg": "reference/human_scale_175cm.svg",
+        "x": -900,
+        "y": 0,
+        "scale": 1.0
+      },
+      "notes": "17.1m 军绿 UH-1 休伊；主旋翼含 4 个真 3D 透视相位 (0°/45°/90°/135°) + 高速模糊盘，尾桨含静态件 + 模糊盘，杜绝 2D 平面硬转穿帮。",
+      "parts": [
+        {
+          "id": "fuselage",
+          "role": "休伊机身+尾梁+起落架滑橇+暗色机舱内饰（不含旋翼与玻璃）",
+          "viewBox": [
+            -800,
+            -455,
+            1380,
+            475
+          ],
+          "maxShapes": 900,
+          "maxFills": 20,
+          "warnShapes": 460
+        },
+        {
+          "id": "cockpit_glass",
+          "role": "半透明座舱挡风与下颚观察窗（fill-opacity 约 0.42）",
+          "viewBox": [
+            -800,
+            -455,
+            1380,
+            475
+          ],
+          "maxShapes": 160,
+          "maxFills": 10,
+          "warnShapes": 70
+        },
+        {
+          "id": "main_rotor_p0",
+          "role": "主旋翼 3D 相位 0°（桨叶沿机身纵轴，原点在旋翼桨毂 (0,0)）",
+          "viewBox": [
+            -760,
+            -85,
+            1520,
+            170
+          ],
+          "maxShapes": 160,
+          "maxFills": 10,
+          "warnShapes": 70
+        },
+        {
+          "id": "main_rotor_p1",
+          "role": "主旋翼 3D 相位 45°（斜向透视缩短，原点在桨毂）",
+          "viewBox": [
+            -760,
+            -85,
+            1520,
+            170
+          ],
+          "maxShapes": 160,
+          "maxFills": 10,
+          "warnShapes": 70
+        },
+        {
+          "id": "main_rotor_p2",
+          "role": "主旋翼 3D 相位 90°（垂直屏幕近大远小，原点在桨毂）",
+          "viewBox": [
+            -760,
+            -85,
+            1520,
+            170
+          ],
+          "maxShapes": 160,
+          "maxFills": 10,
+          "warnShapes": 70
+        },
+        {
+          "id": "main_rotor_p3",
+          "role": "主旋翼 3D 相位 135°（反向斜透视，原点在桨毂）",
+          "viewBox": [
+            -760,
+            -85,
+            1520,
+            170
+          ],
+          "maxShapes": 160,
+          "maxFills": 10,
+          "warnShapes": 70
+        },
+        {
+          "id": "main_rotor_blur",
+          "role": "高速飞行主旋翼半透明透视模糊盘（原点在桨毂）",
+          "viewBox": [
+            -760,
+            -85,
+            1520,
+            170
+          ],
+          "maxShapes": 90,
+          "maxFills": 8,
+          "warnShapes": 40
+        },
+        {
+          "id": "tail_rotor",
+          "role": "尾桨静态两叶件（原点在尾桨轴心）",
+          "viewBox": [
+            -155,
+            -155,
+            310,
+            310
+          ],
+          "maxShapes": 120,
+          "maxFills": 10,
+          "warnShapes": 55
+        },
+        {
+          "id": "tail_rotor_blur",
+          "role": "尾桨高速半透明模糊圆盘（原点在尾桨轴心）",
+          "viewBox": [
+            -155,
+            -155,
+            310,
+            310
+          ],
+          "maxShapes": 60,
+          "maxFills": 8,
+          "warnShapes": 30
+        }
+      ]
+    }
+  ]
+}

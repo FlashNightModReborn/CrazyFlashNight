@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="CyborgBandit/可拆义肢/装扮-义体盗贼-上臂" itemID="6cfd0610-1649197e" linkageExportForAS="true" linkageIdentifier="装扮-义体盗贼-上臂">
+  <timeline>
+    <DOMTimeline name="装扮-义体盗贼-上臂">
+      <layers>
+        <DOMLayer name="上臂" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="CyborgBandit/素体/素体-s004" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

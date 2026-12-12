@@ -1,0 +1,1808 @@
+{
+  "schema": "mototerminator.combat-events.v1",
+  "fps": 30,
+  "action_count": 21,
+  "total_frames": 520,
+  "frame_base": 1,
+  "coordinates": "Local px, +X right, +Y down. hitbox [left,top,right,bottom], muzzle [x,y,degrees].",
+  "treadmill": "Only speed_table moves subtract frame_dx from every tx and event x. Ground shift = -(lap * cycle_dx + frame_dx[i] - frame_dx[0]).",
+  "speed_table": {
+    "空手行走": {
+      "cycle_dx": 152.36,
+      "speed_px_per_sec": 190.45,
+      "frame_count": 24,
+      "frame_dx": [
+        0.0,
+        5.685285586,
+        11.713717673,
+        18.230483092,
+        25.100707575,
+        31.990884276,
+        38.566123497,
+        44.687550943,
+        50.494040909,
+        56.320483092,
+        62.50038434,
+        69.16861892,
+        76.18,
+        83.19138108,
+        89.85961566,
+        96.039516908,
+        101.865959091,
+        107.672449057,
+        113.793876503,
+        120.369115724,
+        127.259292425,
+        134.129516908,
+        140.646282327,
+        146.674714414
+      ],
+      "rolling": {
+        "wheel_rear": {
+          "radius_px": 48.5,
+          "turns": 0.5,
+          "max_step_error_px": 2.4126e-08,
+          "wrap_error_px": -0.007243699
+        },
+        "wheel_front": {
+          "radius_px": 48.6,
+          "turns": 0.5,
+          "max_step_error_px": 2.4786e-08,
+          "wrap_error_px": -0.321402965
+        }
+      }
+    },
+    "空手跑": {
+      "cycle_dx": 305.0,
+      "speed_px_per_sec": 571.875,
+      "frame_count": 16,
+      "frame_dx": [
+        -5.372271479,
+        13.533251959,
+        31.975277514,
+        51.297800675,
+        71.153699078,
+        90.246585883,
+        109.390206796,
+        128.732241122,
+        147.127728521,
+        165.523525581,
+        184.865354764,
+        204.008936499,
+        223.101810986,
+        242.957842865,
+        262.280600646,
+        280.722222244
+      ],
+      "rolling": {
+        "wheel_rear": {
+          "radius_px": 48.5,
+          "turns": 1.0,
+          "max_step_error_px": 2.6041e-08,
+          "wrap_error_px": 0.2655126
+        },
+        "wheel_front": {
+          "radius_px": 48.6,
+          "turns": 1.0,
+          "max_step_error_px": 2.604e-08,
+          "wrap_error_px": -0.36280593
+        }
+      }
+    },
+    "行驶扫射": {
+      "cycle_dx": 457.0,
+      "speed_px_per_sec": 571.25,
+      "frame_count": 24,
+      "frame_dx": [
+        -0.737218452,
+        18.857360032,
+        39.096998145,
+        58.384386595,
+        76.535279127,
+        94.62469951,
+        113.512781548,
+        133.107360032,
+        153.346998145,
+        172.634386595,
+        190.785279127,
+        208.87469951,
+        227.762781548,
+        247.357360032,
+        267.596998145,
+        286.884386595,
+        305.035279127,
+        323.12469951,
+        342.012781548,
+        361.607360032,
+        381.846998145,
+        401.134386595,
+        419.285279127,
+        437.37469951
+      ],
+      "rolling": {
+        "wheel_rear": {
+          "radius_px": 48.5,
+          "turns": 1.5,
+          "max_step_error_px": 2.6041e-08,
+          "wrap_error_px": -0.101731098
+        },
+        "wheel_front": {
+          "radius_px": 48.6,
+          "turns": 1.5,
+          "max_step_error_px": 2.604e-08,
+          "wrap_error_px": -1.044208895
+        }
+      }
+    }
+  },
+  "event_count": 100,
+  "event_counts": {
+    "telegraph": 7,
+    "sound": 8,
+    "shockwave": 10,
+    "shake": 25,
+    "recovery_window": 17,
+    "fire": 12,
+    "melee_hit": 17,
+    "super_armor_start": 2,
+    "super_armor_end": 2
+  },
+  "groups": [
+    {
+      "id": "A",
+      "title": "机动与登场",
+      "actions": [
+        "空手站立",
+        "空手行走",
+        "空手跑",
+        "空手跳",
+        "躲闪",
+        "登场",
+        "拾取"
+      ],
+      "action_count": 7,
+      "frame_count": 178
+    },
+    {
+      "id": "B",
+      "title": "火控与特技",
+      "actions": [
+        "平射",
+        "行驶扫射",
+        "仰射",
+        "近战",
+        "空手攻击",
+        "氮气冲锋",
+        "旋轮突袭"
+      ],
+      "action_count": 7,
+      "frame_count": 178
+    },
+    {
+      "id": "C",
+      "title": "受创与撞毁",
+      "actions": [
+        "被击",
+        "击倒",
+        "倒地",
+        "起身",
+        "被投",
+        "血腥死",
+        "爆裂死"
+      ],
+      "action_count": 7,
+      "frame_count": 164
+    }
+  ],
+  "actions": {
+    "空手站立": {
+      "label": "空手站立",
+      "category": "locomotion",
+      "loop": true,
+      "summary": "双轮锁地，车架随三次轰油起伏，双炮交错扫视。",
+      "fps": 30,
+      "group": "A",
+      "showcase_frame": 5,
+      "symbol": "MotoTerminator/Actions/空手站立",
+      "frame_count": 30,
+      "events": [],
+      "instances": {
+        "omitted": 60,
+        "vfx": 36,
+        "vfx_alpha": 36,
+        "parts": 150
+      }
+    },
+    "空手行走": {
+      "label": "空手行走",
+      "category": "locomotion",
+      "loop": true,
+      "summary": "低速巡航，双轮滚过半圈，炮口平稳追踪。",
+      "fps": 30,
+      "cycle_dx": 152.36,
+      "speed_px_per_sec": 190.45,
+      "group": "A",
+      "showcase_frame": 9,
+      "symbol": "MotoTerminator/Actions/空手行走",
+      "frame_count": 24,
+      "events": [],
+      "instances": {
+        "omitted": 48,
+        "vfx": 48,
+        "vfx_alpha": 48,
+        "parts": 120
+      }
+    },
+    "空手跑": {
+      "label": "空手跑",
+      "category": "locomotion",
+      "loop": true,
+      "summary": "压低车头疾驰，后胎卷烟，双相尾焰逐帧交替。",
+      "fps": 30,
+      "cycle_dx": 305.0,
+      "speed_px_per_sec": 571.875,
+      "group": "A",
+      "showcase_frame": 4,
+      "symbol": "MotoTerminator/Actions/空手跑",
+      "frame_count": 16,
+      "events": [],
+      "instances": {
+        "omitted": 0,
+        "vfx": 64,
+        "parts": 112,
+        "vfx_alpha": 32,
+        "parts_alpha": 64
+      }
+    },
+    "空手跳": {
+      "label": "空手跳",
+      "category": "locomotion",
+      "loop": false,
+      "summary": "后簧蓄力弹射，腾空拉平，俯冲砸地后回弹。",
+      "fps": 30,
+      "group": "A",
+      "showcase_frame": 7,
+      "symbol": "MotoTerminator/Actions/空手跳",
+      "frame_count": 28,
+      "events": [
+        {
+          "frame": 1,
+          "type": "telegraph",
+          "duration_frames": 6,
+          "name": "jump_charge"
+        },
+        {
+          "frame": 7,
+          "type": "sound",
+          "name": "jump_boost"
+        },
+        {
+          "frame": 19,
+          "type": "shockwave",
+          "hitbox": [
+            -228,
+            -48,
+            228,
+            0
+          ]
+        },
+        {
+          "frame": 19,
+          "type": "shake",
+          "amplitude": 8,
+          "duration_frames": 7
+        },
+        {
+          "frame": 19,
+          "type": "sound",
+          "name": "jump_land"
+        }
+      ],
+      "instances": {
+        "omitted": 20,
+        "vfx": 57,
+        "vfx_alpha": 26,
+        "parts": 176,
+        "parts_alpha": 72
+      }
+    },
+    "躲闪": {
+      "label": "躲闪",
+      "category": "locomotion",
+      "loop": false,
+      "summary": "前叉急压，抱死后滑，后轮咬地抬头抢回原位。",
+      "fps": 30,
+      "group": "A",
+      "showcase_frame": 5,
+      "symbol": "MotoTerminator/Actions/躲闪",
+      "frame_count": 20,
+      "events": [
+        {
+          "frame": 1,
+          "type": "sound",
+          "name": "brake_skid"
+        },
+        {
+          "frame": 14,
+          "type": "sound",
+          "name": "tire_bite"
+        }
+      ],
+      "instances": {
+        "omitted": 30,
+        "vfx": 65,
+        "vfx_alpha": 47,
+        "parts": 110,
+        "parts_alpha": 20
+      }
+    },
+    "登场": {
+      "label": "登场",
+      "category": "locomotion",
+      "loop": false,
+      "summary": "仰头空降，后轮先着地，前轮拍地锁死，烧胎后红眼扫锁。",
+      "fps": 30,
+      "group": "A",
+      "showcase_frame": 28,
+      "symbol": "MotoTerminator/Actions/登场",
+      "frame_count": 32,
+      "events": [
+        {
+          "frame": 8,
+          "type": "shockwave",
+          "hitbox": [
+            -248,
+            -30,
+            6,
+            0
+          ]
+        },
+        {
+          "frame": 8,
+          "type": "shake",
+          "amplitude": 5,
+          "duration_frames": 5
+        },
+        {
+          "frame": 8,
+          "type": "sound",
+          "name": "drop_rear"
+        },
+        {
+          "frame": 11,
+          "type": "shockwave",
+          "hitbox": [
+            -98,
+            -60,
+            340,
+            0
+          ]
+        },
+        {
+          "frame": 11,
+          "type": "shake",
+          "amplitude": 10,
+          "duration_frames": 8
+        },
+        {
+          "frame": 11,
+          "type": "sound",
+          "name": "drop_front"
+        },
+        {
+          "frame": 14,
+          "type": "sound",
+          "name": "burnout"
+        },
+        {
+          "frame": 26,
+          "type": "telegraph",
+          "name": "optic_lock",
+          "duration_frames": 6
+        },
+        {
+          "frame": 31,
+          "type": "sound",
+          "name": "target_lock"
+        }
+      ],
+      "instances": {
+        "omitted": 49,
+        "vfx": 82,
+        "parts": 175,
+        "vfx_alpha": 54,
+        "parts_alpha": 30
+      }
+    },
+    "拾取": {
+      "label": "拾取",
+      "category": "locomotion",
+      "loop": true,
+      "summary": "过热喘息，悬挂下沉，炮口垂落，排气断续带出电火花。",
+      "fps": 30,
+      "aliases": [
+        "过热喘息"
+      ],
+      "group": "A",
+      "showcase_frame": 11,
+      "symbol": "MotoTerminator/Actions/拾取",
+      "frame_count": 28,
+      "events": [
+        {
+          "frame": 1,
+          "type": "recovery_window",
+          "duration_frames": 28,
+          "name": "overheat"
+        }
+      ],
+      "instances": {
+        "omitted": 56,
+        "vfx": 35,
+        "vfx_alpha": 35,
+        "parts": 140
+      }
+    },
+    "平射": {
+      "label": "平射",
+      "category": "combat",
+      "loop": true,
+      "summary": "双轮压稳，近炮与远炮相隔八帧点射。炮管退至行程底端后复进。",
+      "fps": 30,
+      "group": "B",
+      "showcase_frame": 3,
+      "symbol": "MotoTerminator/Actions/平射",
+      "frame_count": 16,
+      "events": [
+        {
+          "frame": 3,
+          "type": "fire",
+          "gun": "gun_near",
+          "muzzle": [
+            62.439,
+            -63.717,
+            0.0
+          ]
+        },
+        {
+          "frame": 11,
+          "type": "fire",
+          "gun": "gun_far",
+          "muzzle": [
+            64.939,
+            -69.517,
+            0.0
+          ]
+        }
+      ],
+      "instances": {
+        "omitted": 32,
+        "parts": 80,
+        "vfx": 2
+      }
+    },
+    "行驶扫射": {
+      "label": "行驶扫射",
+      "category": "combat",
+      "loop": true,
+      "summary": "每周期推进 457 px，双炮从 −12° 扫到 +4°，交错打出四束等离子。",
+      "fps": 30,
+      "cycle_dx": 457.0,
+      "speed_px_per_sec": 571.25,
+      "group": "B",
+      "showcase_frame": 3,
+      "symbol": "MotoTerminator/Actions/行驶扫射",
+      "frame_count": 24,
+      "events": [
+        {
+          "frame": 3,
+          "type": "fire",
+          "gun": "gun_near",
+          "muzzle": [
+            62.273001855,
+            -81.629,
+            -12.0
+          ]
+        },
+        {
+          "frame": 9,
+          "type": "fire",
+          "gun": "gun_far",
+          "muzzle": [
+            65.021001855,
+            -82.803,
+            -8.0
+          ]
+        },
+        {
+          "frame": 15,
+          "type": "fire",
+          "gun": "gun_near",
+          "muzzle": [
+            64.002001855,
+            -59.317,
+            4.0
+          ]
+        },
+        {
+          "frame": 21,
+          "type": "fire",
+          "gun": "gun_far",
+          "muzzle": [
+            66.718001855,
+            -70.125,
+            0.0
+          ]
+        }
+      ],
+      "instances": {
+        "omitted": 0,
+        "vfx": 100,
+        "vfx_alpha": 72,
+        "parts": 168,
+        "parts_alpha": 96
+      }
+    },
+    "仰射": {
+      "label": "仰射",
+      "category": "combat",
+      "loop": false,
+      "summary": "后轮咬地，红眼上扫。车头仰起 20°，双炮锁定 −32°，连续齐射三轮。",
+      "fps": 30,
+      "group": "B",
+      "showcase_frame": 8,
+      "symbol": "MotoTerminator/Actions/仰射",
+      "frame_count": 24,
+      "events": [
+        {
+          "frame": 1,
+          "type": "telegraph",
+          "duration_frames": 7
+        },
+        {
+          "frame": 8,
+          "type": "fire",
+          "gun": "gun_far",
+          "muzzle": [
+            31.661,
+            -149.844,
+            -32.0
+          ]
+        },
+        {
+          "frame": 8,
+          "type": "fire",
+          "gun": "gun_near",
+          "muzzle": [
+            32.615,
+            -143.6,
+            -32.0
+          ]
+        },
+        {
+          "frame": 11,
+          "type": "fire",
+          "gun": "gun_far",
+          "muzzle": [
+            28.661,
+            -149.844,
+            -32.0
+          ]
+        },
+        {
+          "frame": 11,
+          "type": "fire",
+          "gun": "gun_near",
+          "muzzle": [
+            29.615,
+            -143.6,
+            -32.0
+          ]
+        },
+        {
+          "frame": 14,
+          "type": "fire",
+          "gun": "gun_far",
+          "muzzle": [
+            26.661,
+            -149.844,
+            -32.0
+          ]
+        },
+        {
+          "frame": 14,
+          "type": "fire",
+          "gun": "gun_near",
+          "muzzle": [
+            27.615,
+            -143.6,
+            -32.0
+          ]
+        }
+      ],
+      "instances": {
+        "omitted": 48,
+        "vfx": 31,
+        "vfx_alpha": 18,
+        "parts": 120
+      }
+    },
+    "近战": {
+      "label": "近战",
+      "category": "combat",
+      "loop": false,
+      "summary": "后胎烧转，人立至 44°。前轮带弧光劈落，触地瞬间压沉前叉。",
+      "fps": 30,
+      "group": "B",
+      "showcase_frame": 13,
+      "symbol": "MotoTerminator/Actions/近战",
+      "frame_count": 26,
+      "events": [
+        {
+          "frame": 1,
+          "type": "telegraph",
+          "duration_frames": 10
+        },
+        {
+          "frame": 14,
+          "type": "melee_hit",
+          "hitbox": [
+            35,
+            -150,
+            210,
+            8
+          ]
+        },
+        {
+          "frame": 14,
+          "type": "shake",
+          "amplitude": 10,
+          "duration_frames": 5
+        },
+        {
+          "frame": 16,
+          "type": "recovery_window"
+        },
+        {
+          "frame": 17,
+          "type": "recovery_window"
+        },
+        {
+          "frame": 18,
+          "type": "recovery_window"
+        },
+        {
+          "frame": 19,
+          "type": "recovery_window"
+        },
+        {
+          "frame": 20,
+          "type": "recovery_window"
+        }
+      ],
+      "instances": {
+        "omitted": 36,
+        "vfx": 47,
+        "vfx_alpha": 33,
+        "parts": 146,
+        "parts_alpha": 32
+      }
+    },
+    "空手攻击": {
+      "label": "空手攻击",
+      "category": "combat",
+      "loop": false,
+      "summary": "前刹锁死，后轮扬起 38°。飞轮横扫四帧，车尾拍地回弹。",
+      "fps": 30,
+      "group": "B",
+      "showcase_frame": 11,
+      "symbol": "MotoTerminator/Actions/空手攻击",
+      "frame_count": 28,
+      "events": [
+        {
+          "frame": 1,
+          "type": "telegraph",
+          "duration_frames": 9
+        },
+        {
+          "frame": 11,
+          "type": "melee_hit",
+          "hitbox": [
+            -175,
+            -195,
+            130,
+            8
+          ]
+        },
+        {
+          "frame": 12,
+          "type": "melee_hit",
+          "hitbox": [
+            -175,
+            -195,
+            130,
+            8
+          ]
+        },
+        {
+          "frame": 13,
+          "type": "melee_hit",
+          "hitbox": [
+            -175,
+            -195,
+            130,
+            8
+          ]
+        },
+        {
+          "frame": 14,
+          "type": "melee_hit",
+          "hitbox": [
+            -175,
+            -195,
+            130,
+            8
+          ]
+        },
+        {
+          "frame": 16,
+          "type": "shake",
+          "amplitude": 9,
+          "duration_frames": 5
+        }
+      ],
+      "instances": {
+        "omitted": 37,
+        "vfx": 36,
+        "vfx_alpha": 21,
+        "parts": 159,
+        "parts_alpha": 38
+      }
+    },
+    "氮气冲锋": {
+      "label": "氮气冲锋",
+      "category": "combat",
+      "loop": false,
+      "summary": "烧胎锁定，喷口全开。车身前冲 52 px，连续十二帧撞击后双轮抱死。",
+      "fps": 30,
+      "group": "B",
+      "showcase_frame": 16,
+      "symbol": "MotoTerminator/Actions/氮气冲锋",
+      "frame_count": 32,
+      "events": [
+        {
+          "frame": 1,
+          "type": "telegraph",
+          "duration_frames": 10
+        },
+        {
+          "frame": 1,
+          "type": "super_armor_start"
+        },
+        {
+          "frame": 11,
+          "type": "melee_hit",
+          "hitbox": [
+            -105,
+            -165,
+            215,
+            6
+          ]
+        },
+        {
+          "frame": 11,
+          "type": "shake",
+          "amplitude": 9,
+          "duration_frames": 1
+        },
+        {
+          "frame": 12,
+          "type": "melee_hit",
+          "hitbox": [
+            -105,
+            -165,
+            215,
+            6
+          ]
+        },
+        {
+          "frame": 12,
+          "type": "shake",
+          "amplitude": 2,
+          "duration_frames": 1
+        },
+        {
+          "frame": 13,
+          "type": "melee_hit",
+          "hitbox": [
+            -105,
+            -165,
+            215,
+            6
+          ]
+        },
+        {
+          "frame": 13,
+          "type": "shake",
+          "amplitude": 3,
+          "duration_frames": 1
+        },
+        {
+          "frame": 14,
+          "type": "melee_hit",
+          "hitbox": [
+            -105,
+            -165,
+            215,
+            6
+          ]
+        },
+        {
+          "frame": 14,
+          "type": "shake",
+          "amplitude": 2,
+          "duration_frames": 1
+        },
+        {
+          "frame": 15,
+          "type": "melee_hit",
+          "hitbox": [
+            -105,
+            -165,
+            215,
+            6
+          ]
+        },
+        {
+          "frame": 15,
+          "type": "shake",
+          "amplitude": 3,
+          "duration_frames": 1
+        },
+        {
+          "frame": 16,
+          "type": "melee_hit",
+          "hitbox": [
+            -105,
+            -165,
+            215,
+            6
+          ]
+        },
+        {
+          "frame": 16,
+          "type": "shake",
+          "amplitude": 2,
+          "duration_frames": 1
+        },
+        {
+          "frame": 17,
+          "type": "melee_hit",
+          "hitbox": [
+            -105,
+            -165,
+            215,
+            6
+          ]
+        },
+        {
+          "frame": 17,
+          "type": "shake",
+          "amplitude": 3,
+          "duration_frames": 1
+        },
+        {
+          "frame": 18,
+          "type": "melee_hit",
+          "hitbox": [
+            -105,
+            -165,
+            215,
+            6
+          ]
+        },
+        {
+          "frame": 18,
+          "type": "shake",
+          "amplitude": 2,
+          "duration_frames": 1
+        },
+        {
+          "frame": 19,
+          "type": "melee_hit",
+          "hitbox": [
+            -105,
+            -165,
+            215,
+            6
+          ]
+        },
+        {
+          "frame": 19,
+          "type": "shake",
+          "amplitude": 3,
+          "duration_frames": 1
+        },
+        {
+          "frame": 20,
+          "type": "melee_hit",
+          "hitbox": [
+            -105,
+            -165,
+            215,
+            6
+          ]
+        },
+        {
+          "frame": 20,
+          "type": "shake",
+          "amplitude": 2,
+          "duration_frames": 1
+        },
+        {
+          "frame": 21,
+          "type": "melee_hit",
+          "hitbox": [
+            -105,
+            -165,
+            215,
+            6
+          ]
+        },
+        {
+          "frame": 21,
+          "type": "shake",
+          "amplitude": 3,
+          "duration_frames": 1
+        },
+        {
+          "frame": 22,
+          "type": "melee_hit",
+          "hitbox": [
+            -105,
+            -165,
+            215,
+            6
+          ]
+        },
+        {
+          "frame": 22,
+          "type": "shake",
+          "amplitude": 2,
+          "duration_frames": 1
+        },
+        {
+          "frame": 23,
+          "type": "super_armor_end"
+        },
+        {
+          "frame": 24,
+          "type": "recovery_window"
+        },
+        {
+          "frame": 25,
+          "type": "recovery_window"
+        },
+        {
+          "frame": 26,
+          "type": "recovery_window"
+        },
+        {
+          "frame": 27,
+          "type": "recovery_window"
+        },
+        {
+          "frame": 28,
+          "type": "recovery_window"
+        },
+        {
+          "frame": 29,
+          "type": "recovery_window"
+        }
+      ],
+      "instances": {
+        "omitted": 30,
+        "vfx": 94,
+        "vfx_alpha": 38,
+        "parts": 194,
+        "parts_alpha": 68
+      }
+    },
+    "旋轮突袭": {
+      "label": "旋轮突袭",
+      "category": "combat",
+      "loop": false,
+      "summary": "压簧起跳，腾空 145 px 完成 360° 前空翻。双轮同时砸地，震波向两侧扩散。",
+      "fps": 30,
+      "group": "B",
+      "showcase_frame": 12,
+      "symbol": "MotoTerminator/Actions/旋轮突袭",
+      "frame_count": 28,
+      "events": [
+        {
+          "frame": 1,
+          "type": "telegraph",
+          "duration_frames": 5
+        },
+        {
+          "frame": 1,
+          "type": "super_armor_start"
+        },
+        {
+          "frame": 19,
+          "type": "shockwave",
+          "hitbox": [
+            -190,
+            -95,
+            190,
+            10
+          ]
+        },
+        {
+          "frame": 19,
+          "type": "shake",
+          "amplitude": 13,
+          "duration_frames": 1
+        },
+        {
+          "frame": 20,
+          "type": "shockwave",
+          "hitbox": [
+            -190,
+            -95,
+            190,
+            10
+          ]
+        },
+        {
+          "frame": 20,
+          "type": "shake",
+          "amplitude": 9,
+          "duration_frames": 1
+        },
+        {
+          "frame": 21,
+          "type": "shockwave",
+          "hitbox": [
+            -190,
+            -95,
+            190,
+            10
+          ]
+        },
+        {
+          "frame": 21,
+          "type": "shake",
+          "amplitude": 6,
+          "duration_frames": 1
+        },
+        {
+          "frame": 22,
+          "type": "shockwave",
+          "hitbox": [
+            -190,
+            -95,
+            190,
+            10
+          ]
+        },
+        {
+          "frame": 22,
+          "type": "shake",
+          "amplitude": 3,
+          "duration_frames": 1
+        },
+        {
+          "frame": 22,
+          "type": "recovery_window"
+        },
+        {
+          "frame": 23,
+          "type": "super_armor_end"
+        },
+        {
+          "frame": 23,
+          "type": "recovery_window"
+        },
+        {
+          "frame": 24,
+          "type": "recovery_window"
+        },
+        {
+          "frame": 25,
+          "type": "recovery_window"
+        },
+        {
+          "frame": 26,
+          "type": "recovery_window"
+        }
+      ],
+      "instances": {
+        "omitted": 24,
+        "vfx": 57,
+        "vfx_alpha": 44,
+        "parts": 172,
+        "parts_alpha": 64
+      }
+    },
+    "被击": {
+      "label": "被击",
+      "category": "reaction",
+      "loop": false,
+      "summary": "前叉吃力下沉，车头受震挑起，后簧压紧后回稳。",
+      "fps": 30,
+      "group": "C",
+      "showcase_frame": 2,
+      "symbol": "MotoTerminator/Actions/被击",
+      "frame_count": 12,
+      "events": [],
+      "instances": {
+        "omitted": 24,
+        "parts": 60,
+        "vfx": 5,
+        "vfx_alpha": 2
+      }
+    },
+    "击倒": {
+      "label": "击倒",
+      "category": "reaction",
+      "loop": false,
+      "summary": "重击掀起车头，后轮抢先着地，底甲擦出火星，短弹后瘫倒。",
+      "fps": 30,
+      "group": "C",
+      "showcase_frame": 8,
+      "symbol": "MotoTerminator/Actions/击倒",
+      "frame_count": 24,
+      "events": [
+        {
+          "frame": 13,
+          "type": "shake",
+          "strength": 9
+        }
+      ],
+      "instances": {
+        "omitted": 18,
+        "vfx": 15,
+        "vfx_alpha": 7,
+        "parts": 150,
+        "parts_alpha": 60
+      }
+    },
+    "倒地": {
+      "label": "倒地",
+      "category": "reaction",
+      "loop": true,
+      "summary": "前叉塌陷，后轮两次痉挛空转，排气管断续失火。",
+      "fps": 30,
+      "group": "C",
+      "showcase_frame": 6,
+      "symbol": "MotoTerminator/Actions/倒地",
+      "frame_count": 18,
+      "events": [],
+      "instances": {
+        "omitted": 22,
+        "vfx": 14,
+        "vfx_alpha": 14,
+        "parts": 104,
+        "parts_alpha": 28
+      }
+    },
+    "起身": {
+      "label": "起身",
+      "category": "reaction",
+      "loop": false,
+      "summary": "后轮咬地，尾喷加力，陀螺扶正车架，前轮落地后双炮重新锁定。",
+      "fps": 30,
+      "group": "C",
+      "showcase_frame": 8,
+      "symbol": "MotoTerminator/Actions/起身",
+      "frame_count": 24,
+      "events": [],
+      "instances": {
+        "omitted": 34,
+        "vfx": 26,
+        "vfx_alpha": 21,
+        "parts": 134,
+        "parts_alpha": 28
+      }
+    },
+    "被投": {
+      "label": "被投",
+      "category": "reaction",
+      "loop": true,
+      "summary": "车架悬空摇摆，双轮异速空转，尾喷短促喘振。",
+      "fps": 30,
+      "group": "C",
+      "showcase_frame": 9,
+      "symbol": "MotoTerminator/Actions/被投",
+      "frame_count": 16,
+      "events": [],
+      "instances": {
+        "omitted": 0,
+        "vfx": 7,
+        "vfx_alpha": 5,
+        "parts": 112,
+        "parts_alpha": 64
+      }
+    },
+    "血腥死": {
+      "label": "血腥死",
+      "category": "reaction",
+      "loop": false,
+      "summary": "前罩爆燃，整车向后翻扣。三块残片弹开，后轮耗尽余速。",
+      "fps": 30,
+      "group": "C",
+      "showcase_frame": 17,
+      "symbol": "MotoTerminator/Actions/血腥死",
+      "frame_count": 34,
+      "events": [
+        {
+          "frame": 17,
+          "type": "shake",
+          "strength": 12
+        },
+        {
+          "frame": 17,
+          "type": "shockwave",
+          "hitbox": [
+            -261.8,
+            -60.32,
+            143.8,
+            0
+          ]
+        }
+      ],
+      "instances": {
+        "omitted": 18,
+        "vfx": 39,
+        "vfx_alpha": 29,
+        "parts": 220,
+        "parts_alpha": 100,
+        "debris": 91
+      }
+    },
+    "爆裂死": {
+      "label": "爆裂死",
+      "category": "reaction",
+      "loop": false,
+      "summary": "核心殉爆撕裂前轮，冲击掀起车架向前翻砸，残片四散，余烟消退。",
+      "fps": 30,
+      "group": "C",
+      "showcase_frame": 14,
+      "symbol": "MotoTerminator/Actions/爆裂死",
+      "frame_count": 36,
+      "events": [
+        {
+          "frame": 10,
+          "type": "shake",
+          "strength": 16
+        },
+        {
+          "frame": 10,
+          "type": "shockwave",
+          "hitbox": [
+            -269.1,
+            -80.04,
+            269.1,
+            0
+          ]
+        },
+        {
+          "frame": 19,
+          "type": "shake",
+          "strength": 11
+        },
+        {
+          "frame": 19,
+          "type": "shockwave",
+          "hitbox": [
+            -195.3,
+            -54.52,
+            171.3,
+            0
+          ]
+        }
+      ],
+      "instances": {
+        "omitted": 80,
+        "vfx": 67,
+        "vfx_alpha": 55,
+        "parts": 172,
+        "parts_alpha": 36,
+        "debris": 80
+      }
+    }
+  },
+  "root": {
+    "name": "敌人-终结者猎杀摩托",
+    "anchor": "Codex猎杀摩托素材",
+    "url": "flashswf/arts/new/Codex猎杀摩托素材.swf",
+    "states": [
+      {
+        "label": "空手站立",
+        "frame": 2,
+        "duration": 8,
+        "symbol": "MotoTerminator/Actions/空手站立"
+      },
+      {
+        "label": "空手行走",
+        "frame": 10,
+        "duration": 8,
+        "symbol": "MotoTerminator/Actions/空手行走"
+      },
+      {
+        "label": "空手跑",
+        "frame": 18,
+        "duration": 8,
+        "symbol": "MotoTerminator/Actions/空手跑"
+      },
+      {
+        "label": "空手跳",
+        "frame": 26,
+        "duration": 8,
+        "symbol": "MotoTerminator/Actions/空手跳"
+      },
+      {
+        "label": "空手攻击",
+        "frame": 34,
+        "duration": 8,
+        "symbol": "MotoTerminator/Actions/空手攻击"
+      },
+      {
+        "label": "近战",
+        "frame": 42,
+        "duration": 8,
+        "symbol": "MotoTerminator/Actions/近战"
+      },
+      {
+        "label": "拾取",
+        "frame": 50,
+        "duration": 8,
+        "symbol": "MotoTerminator/Actions/拾取"
+      },
+      {
+        "label": "躲闪",
+        "frame": 58,
+        "duration": 8,
+        "symbol": "MotoTerminator/Actions/躲闪"
+      },
+      {
+        "label": "被击",
+        "frame": 66,
+        "duration": 8,
+        "symbol": "MotoTerminator/Actions/被击"
+      },
+      {
+        "label": "击倒",
+        "frame": 74,
+        "duration": 8,
+        "symbol": "MotoTerminator/Actions/击倒"
+      },
+      {
+        "label": "倒地",
+        "frame": 82,
+        "duration": 8,
+        "symbol": "MotoTerminator/Actions/倒地"
+      },
+      {
+        "label": "被投",
+        "frame": 90,
+        "duration": 8,
+        "symbol": "MotoTerminator/Actions/被投"
+      },
+      {
+        "label": "血腥死",
+        "frame": 98,
+        "duration": 8,
+        "symbol": "MotoTerminator/Actions/血腥死"
+      },
+      {
+        "label": "消失",
+        "frame": 106,
+        "duration": 8,
+        "symbol": null
+      },
+      {
+        "label": "登场",
+        "frame": 114,
+        "duration": 8,
+        "symbol": "MotoTerminator/Actions/登场"
+      },
+      {
+        "label": "过热喘息",
+        "frame": 122,
+        "duration": 8,
+        "symbol": "MotoTerminator/Actions/拾取"
+      },
+      {
+        "label": "平射",
+        "frame": 130,
+        "duration": 8,
+        "symbol": "MotoTerminator/Actions/平射"
+      },
+      {
+        "label": "行驶扫射",
+        "frame": 138,
+        "duration": 8,
+        "symbol": "MotoTerminator/Actions/行驶扫射"
+      },
+      {
+        "label": "仰射",
+        "frame": 146,
+        "duration": 8,
+        "symbol": "MotoTerminator/Actions/仰射"
+      },
+      {
+        "label": "氮气冲锋",
+        "frame": 154,
+        "duration": 8,
+        "symbol": "MotoTerminator/Actions/氮气冲锋"
+      },
+      {
+        "label": "旋轮突袭",
+        "frame": 162,
+        "duration": 8,
+        "symbol": "MotoTerminator/Actions/旋轮突袭"
+      },
+      {
+        "label": "起身",
+        "frame": 170,
+        "duration": 8,
+        "symbol": "MotoTerminator/Actions/起身"
+      },
+      {
+        "label": "爆裂死",
+        "frame": 178,
+        "duration": 8,
+        "symbol": "MotoTerminator/Actions/爆裂死"
+      }
+    ]
+  },
+  "xfl": {
+    "symbols": 44,
+    "graphics": 21,
+    "movie_clips": 23,
+    "unique_item_ids": 49,
+    "shapes": 825,
+    "edges": 2033,
+    "segments": 14497,
+    "fill_paints": 800,
+    "stroke_paints": 69,
+    "wheel_holes": 29,
+    "fill_alpha": 121,
+    "stroke_alpha": 1,
+    "per_graphic": {
+      "gun_far": {
+        "shapes": 7,
+        "edges": 107,
+        "segments": 814,
+        "fill_paints": 5,
+        "fill_alpha": 0,
+        "stroke_paints": 2,
+        "stroke_alpha": 0
+      },
+      "chassis": {
+        "shapes": 10,
+        "edges": 872,
+        "segments": 6183,
+        "fill_paints": 8,
+        "fill_alpha": 0,
+        "stroke_paints": 2,
+        "stroke_alpha": 0
+      },
+      "wheel_rear": {
+        "shapes": 22,
+        "edges": 82,
+        "segments": 642,
+        "wheel_holes": 12,
+        "fill_paints": 14,
+        "fill_alpha": 0,
+        "stroke_paints": 8,
+        "stroke_alpha": 0
+      },
+      "wheel_blur": {
+        "shapes": 15,
+        "edges": 24,
+        "segments": 352,
+        "wheel_holes": 5,
+        "fill_paints": 12,
+        "fill_alpha": 9,
+        "stroke_paints": 3,
+        "stroke_alpha": 1
+      },
+      "wheel_front": {
+        "shapes": 22,
+        "edges": 82,
+        "segments": 642,
+        "wheel_holes": 12,
+        "fill_paints": 14,
+        "fill_alpha": 0,
+        "stroke_paints": 8,
+        "stroke_alpha": 0
+      },
+      "gun_near": {
+        "shapes": 7,
+        "edges": 124,
+        "segments": 963,
+        "fill_paints": 5,
+        "fill_alpha": 0,
+        "stroke_paints": 2,
+        "stroke_alpha": 0
+      },
+      "debris_fairing": {
+        "shapes": 53,
+        "edges": 53,
+        "segments": 347,
+        "fill_paints": 53,
+        "fill_alpha": 0,
+        "stroke_paints": 7,
+        "stroke_alpha": 0
+      },
+      "debris_wheel_shard": {
+        "shapes": 65,
+        "edges": 65,
+        "segments": 389,
+        "fill_paints": 65,
+        "fill_alpha": 0,
+        "stroke_paints": 16,
+        "stroke_alpha": 0
+      },
+      "debris_pipe": {
+        "shapes": 63,
+        "edges": 63,
+        "segments": 421,
+        "fill_paints": 63,
+        "fill_alpha": 0,
+        "stroke_paints": 21,
+        "stroke_alpha": 0
+      },
+      "vfx_exhaust_idle": {
+        "shapes": 26,
+        "edges": 26,
+        "segments": 148,
+        "fill_paints": 26,
+        "fill_alpha": 9
+      },
+      "vfx_boost_flame_a": {
+        "shapes": 54,
+        "edges": 54,
+        "segments": 453,
+        "fill_paints": 54,
+        "fill_alpha": 10
+      },
+      "vfx_boost_flame_b": {
+        "shapes": 54,
+        "edges": 54,
+        "segments": 453,
+        "fill_paints": 54,
+        "fill_alpha": 10
+      },
+      "vfx_tire_smoke": {
+        "shapes": 55,
+        "edges": 55,
+        "segments": 359,
+        "fill_paints": 55,
+        "fill_alpha": 27
+      },
+      "vfx_tire_sparks": {
+        "shapes": 72,
+        "edges": 72,
+        "segments": 336,
+        "fill_paints": 72,
+        "fill_alpha": 2
+      },
+      "vfx_speed_lines": {
+        "shapes": 42,
+        "edges": 42,
+        "segments": 170,
+        "fill_paints": 42,
+        "fill_alpha": 27
+      },
+      "vfx_wheel_slam_arc": {
+        "shapes": 33,
+        "edges": 33,
+        "segments": 162,
+        "fill_paints": 33,
+        "fill_alpha": 2
+      },
+      "vfx_muzzle_flash_a": {
+        "shapes": 22,
+        "edges": 22,
+        "segments": 195,
+        "fill_paints": 22,
+        "fill_alpha": 4
+      },
+      "vfx_muzzle_flash_b": {
+        "shapes": 25,
+        "edges": 25,
+        "segments": 208,
+        "fill_paints": 25,
+        "fill_alpha": 4
+      },
+      "vfx_laser_sweep": {
+        "shapes": 28,
+        "edges": 28,
+        "segments": 166,
+        "fill_paints": 28,
+        "fill_alpha": 4
+      },
+      "vfx_ground_shock": {
+        "shapes": 75,
+        "edges": 75,
+        "segments": 512,
+        "fill_paints": 75,
+        "fill_alpha": 11
+      },
+      "vfx_crash_explosion": {
+        "shapes": 75,
+        "edges": 75,
+        "segments": 582,
+        "fill_paints": 75,
+        "fill_alpha": 2
+      }
+    },
+    "action_instances": {
+      "omitted": 666,
+      "vfx": 927,
+      "vfx_alpha": 637,
+      "parts": 2974,
+      "parts_alpha": 800,
+      "debris": 171
+    }
+  },
+  "kinematics": {
+    "A": {
+      "actions": 7,
+      "frames": 178,
+      "max_rigid_scale_error": 5.948961323554158e-10,
+      "max_wheel_ground_penetration_px": 0.0,
+      "vfx_slots_used": [
+        "vfx_boost_flame_a",
+        "vfx_boost_flame_b",
+        "vfx_exhaust_idle",
+        "vfx_ground_shock",
+        "vfx_laser_sweep",
+        "vfx_speed_lines",
+        "vfx_tire_smoke",
+        "vfx_tire_sparks"
+      ],
+      "debris_slots_used": []
+    },
+    "B": {
+      "actions": 7,
+      "frames": 178,
+      "max_rigid_scale_error": 6.076480429939579e-10,
+      "max_wheel_ground_penetration_px": 0.0,
+      "vfx_slots_used": [
+        "vfx_boost_flame_a",
+        "vfx_boost_flame_b",
+        "vfx_exhaust_idle",
+        "vfx_ground_shock",
+        "vfx_laser_sweep",
+        "vfx_muzzle_flash_a",
+        "vfx_muzzle_flash_b",
+        "vfx_speed_lines",
+        "vfx_tire_smoke",
+        "vfx_tire_sparks",
+        "vfx_wheel_slam_arc"
+      ],
+      "debris_slots_used": []
+    },
+    "C": {
+      "actions": 7,
+      "frames": 164,
+      "max_rigid_scale_error": 6.076480429939579e-10,
+      "max_wheel_ground_penetration_px": 0.0,
+      "vfx_slots_used": [
+        "vfx_boost_flame_a",
+        "vfx_boost_flame_b",
+        "vfx_crash_explosion",
+        "vfx_exhaust_idle",
+        "vfx_ground_shock",
+        "vfx_tire_smoke",
+        "vfx_tire_sparks"
+      ],
+      "debris_slots_used": [
+        "debris_fairing",
+        "debris_pipe",
+        "debris_wheel_shard"
+      ]
+    }
+  },
+  "sha256": {
+    "inputs_relative_to_repo": {
+      "flashswf/arts/new/Codex素材源稿/天网重型机械-R01/data/parts.json": "386c8e55f0ba77c5dc6261613919acb9373c598c609aeba5dbd399ef8e9fe70b",
+      "flashswf/arts/new/Codex素材源稿/天网重型机械-R01/parts/mototerminator/chassis.svg": "ff6520a23e7857b78af2d01b0a77bd78300d40592895f98131ed04c2b064fda2",
+      "flashswf/arts/new/Codex素材源稿/天网重型机械-R01/parts/mototerminator/gun_far.svg": "b30c00073813c58a27f66b31b0c936b7c6c17f720330d37883122d2d6a06c645",
+      "flashswf/arts/new/Codex素材源稿/天网重型机械-R01/parts/mototerminator/gun_near.svg": "bad7049d979cb4043928f29e660272a7e883740fcc5dea8bb6e5e1037bd09933",
+      "flashswf/arts/new/Codex素材源稿/天网重型机械-R01/parts/mototerminator/wheel_blur.svg": "2f277ee5391831a98865d332fe7d30cfd7846acd8a4555828c399665d3748c57",
+      "flashswf/arts/new/Codex素材源稿/天网重型机械-R01/parts/mototerminator/wheel_front.svg": "3be0bcadc0ebc2ddf3c1f5c33c765eb6b988e9152e9224fff29a29f8924d2567",
+      "flashswf/arts/new/Codex素材源稿/天网重型机械-R01/parts/mototerminator/wheel_rear.svg": "80c77d55aac6881b43662309cee1d922fc58184e445cf5008ba498f88aa0a535",
+      "flashswf/arts/things1/DOMDocument.xml": "f461f2055e5ed8d10d6e81eceda7dba6069158559fdeb0c8cb6a192d9cadc933",
+      "flashswf/arts/things1/MobileSettings.xml": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "flashswf/arts/things1/PublishSettings.xml": "b5d07afdc5d5dfce834f5a58c0f6b9bfe97986aed2cb3a9287890e538441822a",
+      "flashswf/arts/things1/things1.xfl": "29ac2e403620428ee4130686b456aefb0cc6d45e3be6e9c3191af906c1301f38",
+      "scripts/tools/xfl/legacy_mouse.py": "0b8ffd8f56caaf8a763edd750a9ff354bba88867946b1253d05fb9e4059ac566",
+      "tmp/astra-sprint-20261212/a3-vehicles-xfl/chase_svg.py": "1d947bceae339e575b62063f6ca9d497ffa6d11dacd5a0fe270282882bf89fd5",
+      "tmp/astra-sprint-20261212/a5-spider-monster-xfl/human_scale_175cm.svg": "520d35ac50387bb1f1956e0ebe80ae8e97f54ce862685a564a71750b30f1af7d",
+      "tmp/astra-sprint-20261212/moto-w4/m1-moto-vfx/out/debris_parts/debris_fairing.svg": "80f6e4208fba5663b069a6c538cd72c2e2f2225509d9b1681b0b7c485c45905b",
+      "tmp/astra-sprint-20261212/moto-w4/m1-moto-vfx/out/debris_parts/debris_pipe.svg": "f630c3263589c4ff5ea6a3fdd906230a2a9ee8dcf8fccbe4a295d36cd4ea167a",
+      "tmp/astra-sprint-20261212/moto-w4/m1-moto-vfx/out/debris_parts/debris_wheel_shard.svg": "b53030bd60f7ea54d5bd7974be939745f7a24ad29b589d4ec88dde38e683cffc",
+      "tmp/astra-sprint-20261212/moto-w4/m1-moto-vfx/out/vfx_parts/vfx_boost_flame_a.svg": "cffb00a5e4ab6df26529d912260ac1988a7931597cf93f84b9b7bb3a81c1fa03",
+      "tmp/astra-sprint-20261212/moto-w4/m1-moto-vfx/out/vfx_parts/vfx_boost_flame_b.svg": "d75d5479d2b5ea09187dc8771e142ae2e929449b6811cc96059dd3841e9afb74",
+      "tmp/astra-sprint-20261212/moto-w4/m1-moto-vfx/out/vfx_parts/vfx_crash_explosion.svg": "0c6b60eef6c7262ba2f6e6dc44d1768107547dc4d0ac5ec713364d90121c6821",
+      "tmp/astra-sprint-20261212/moto-w4/m1-moto-vfx/out/vfx_parts/vfx_exhaust_idle.svg": "f93d15847f3e60d1f00e49d6cab8c167f841b5e6ca697e32b4048c25db3a78ab",
+      "tmp/astra-sprint-20261212/moto-w4/m1-moto-vfx/out/vfx_parts/vfx_ground_shock.svg": "9f48c0c014f4abc3fc008c14e6348dbc2aaf2ff19f5baea1972b7bca45eb4c86",
+      "tmp/astra-sprint-20261212/moto-w4/m1-moto-vfx/out/vfx_parts/vfx_laser_sweep.svg": "835acf432e27c366edb23ef8e4cec1542554a49c51a16452464b8739245dcef2",
+      "tmp/astra-sprint-20261212/moto-w4/m1-moto-vfx/out/vfx_parts/vfx_muzzle_flash_a.svg": "1fc47c5fb6ffacb18730d780741ea63c867ebc616ab3a286802c6c83210b2f4b",
+      "tmp/astra-sprint-20261212/moto-w4/m1-moto-vfx/out/vfx_parts/vfx_muzzle_flash_b.svg": "6f45f67f9fdcd6627de94a766261be4c02c59f86084e5ba3432cd71a978381f2",
+      "tmp/astra-sprint-20261212/moto-w4/m1-moto-vfx/out/vfx_parts/vfx_speed_lines.svg": "35285ba8644dbaf150621324d964903182a245ca37717f6dbc564665d438750e",
+      "tmp/astra-sprint-20261212/moto-w4/m1-moto-vfx/out/vfx_parts/vfx_tire_smoke.svg": "214565e934471d4aad492bc57c60a84e4b2fa02a93a9ee424ecd06760bffb9b8",
+      "tmp/astra-sprint-20261212/moto-w4/m1-moto-vfx/out/vfx_parts/vfx_tire_sparks.svg": "91d45f02e868e13994ed0ed556609034e8610e4d89225af7eb40b97c03ff4143",
+      "tmp/astra-sprint-20261212/moto-w4/m1-moto-vfx/out/vfx_parts/vfx_wheel_slam_arc.svg": "7a9394b6ea0f3cdd47c5ec9c1dd7ef87a28b691b67e4207a262709554a599cf3",
+      "tmp/astra-sprint-20261212/moto-w4/m2-moto-locomotion/out/pack_a_actions.json": "494194105ecf1e3f8d04ab39da2718c34d2cfadf1cc33310023857e7544b7fa0",
+      "tmp/astra-sprint-20261212/moto-w4/m3-moto-combat/out/pack_b_actions.json": "bbd55208a88acccc5f30d08f6c3f6922e24b388f33883417055af27d72dfc7b7",
+      "tmp/astra-sprint-20261212/moto-w4/m4-moto-reactions/out/pack_c_actions.json": "0078430d51754c92ca6ad25ca93418d1cf69e8910b5befb943ac79c42838938f",
+      "tmp/astra-sprint-20261212/moto-w4/m5-moto-assembler/build_moto_monster_xfl.py": "988a610aa4815c17f12c4a6501fe9ad0fb3a5baebbf9f6ee244f3ff61a15c426",
+      "tmp/astra-sprint-20261212/moto-w4/m5-moto-assembler/preview.template.html": "4aeac2576f19b5b5b9e179496ade3c8abd39eeb42f55c62c89b181a4d864c602",
+      "tmp/astra-sprint-20261212/moto-w4/m5-moto-assembler/verify_moto_showcase.cjs": "0cb2a3faa3dbef204783f50604f1919c55c121b4112233204d1470e23f98b26c",
+      "tmp/astra-sprint-20261212/moto-w4/shared/moto_rig_core.py": "6e7162748f70514faeb6f038e09f94f1ac00debe5d2b5ff563589e9eb673fe57",
+      "tools/cf6-audio/build.py": "2cfe16d9b5ea45f3c5dbd8ec47499c5c989ec5fa8537b06dac919992cadfff44",
+      "tools/cf6-zombie-assets/build.py": "2434a6ba4ba0e18b5089f0fce55c2790373d7076699fb0bb8a2ff7d17a1c8f98",
+      "tools/t600-assets/build.py": "697aa0a09d7d92c415e58a9e4b3b96accec26ebc446dda8729fff6b4cce3be3c",
+      "tools/tesla-map-assets/native_vector/svg_to_xfl_legacy.py": "b356afef8b5b423ae758516ba6fd247bfe1418e149fce6b163c94fbaf7a59655"
+    },
+    "outputs_relative_to_out": {
+      "Codex猎杀摩托素材/Codex猎杀摩托素材.xfl": "29ac2e403620428ee4130686b456aefb0cc6d45e3be6e9c3191af906c1301f38",
+      "Codex猎杀摩托素材/DOMDocument.xml": "b48fa657b309b5eecd066e63cbaedd5f761c81c4ac5d35032eb7d1c1c7e32ba3",
+      "Codex猎杀摩托素材/LIBRARY/Codex猎杀摩托素材.xml": "0ffd88275d3b8e5379e9bda85d8601b76aca453872ea6ed4e669823e51517873",
+      "Codex猎杀摩托素材/LIBRARY/MotoTerminator/Actions/仰射.xml": "7dbb8ab7066e11670b1e87746a16e440634e64fb32b6e1cf21aa1162a66d49d0",
+      "Codex猎杀摩托素材/LIBRARY/MotoTerminator/Actions/倒地.xml": "866404525b21b3bc5dfbd59ef570cd3948b34675525e25737a3a4e97b98e1ad8",
+      "Codex猎杀摩托素材/LIBRARY/MotoTerminator/Actions/击倒.xml": "d338ab278952f5127a97f3e554106ab49c34683ea263492a5ba8821eadc10cf9",
+      "Codex猎杀摩托素材/LIBRARY/MotoTerminator/Actions/平射.xml": "375448134d49eb7662debe99933346db9af8d4058f61b787e17e5e79a77425df",
+      "Codex猎杀摩托素材/LIBRARY/MotoTerminator/Actions/拾取.xml": "d3254a86382487b198bdcfe7ce0a50da466ab67b17a46c7d0361228804c73dfa",
+      "Codex猎杀摩托素材/LIBRARY/MotoTerminator/Actions/旋轮突袭.xml": "c9a3756d5bb6bc17a65cc477e99adfd698bffab91a2a36d9e364148ed44840f7",
+      "Codex猎杀摩托素材/LIBRARY/MotoTerminator/Actions/氮气冲锋.xml": "b45d28deadcccbf5b0ed165fa295974b37c3010b0393608d2a7a340f58a44160",
+      "Codex猎杀摩托素材/LIBRARY/MotoTerminator/Actions/爆裂死.xml": "9976c667c92955ebe9c144bbcd87f1c908f50a9f31e293585dee422381b3438a",
+      "Codex猎杀摩托素材/LIBRARY/MotoTerminator/Actions/登场.xml": "674473981d63c3349ce9211b791a86c9affed1e12c44864b00725efa770ae4ff",
+      "Codex猎杀摩托素材/LIBRARY/MotoTerminator/Actions/空手攻击.xml": "6cc8cb4f313c6ec8a0360783cbe7968e5106d5983f85b1c0d5ee71788670e9de",
+      "Codex猎杀摩托素材/LIBRARY/MotoTerminator/Actions/空手站立.xml": "ffcdb172d743884a67e0f2293790b5bf378b6db1dafca43ce89bcbead7994554",
+      "Codex猎杀摩托素材/LIBRARY/MotoTerminator/Actions/空手行走.xml": "2fa15d6570d3c88ee78198c21cc410bd31ca296bf8f95c6039b6b47c8579d38d",
+      "Codex猎杀摩托素材/LIBRARY/MotoTerminator/Actions/空手跑.xml": "d22bd2ea0ae902f07638fa2c02ba54ce27bbb51ae8c372fee311ac8f6793c69f",
+      "Codex猎杀摩托素材/LIBRARY/MotoTerminator/Actions/空手跳.xml": "6162c48bdc86a77bce53c5e3e4d80cb0167841c9c086958de23385fb79bc1d5a",
+      "Codex猎杀摩托素材/LIBRARY/MotoTerminator/Actions/血腥死.xml": "cef6783ca03a737a8a1a1a5697e25bae2f24c27a91004fa2bc5a4cbdec3c621b",
+      "Codex猎杀摩托素材/LIBRARY/MotoTerminator/Actions/行驶扫射.xml": "f7c9ee9370e2889b579b7e108b6d0c716c267275ffd44803da125ce7c8382ebe",
+      "Codex猎杀摩托素材/LIBRARY/MotoTerminator/Actions/被击.xml": "b5dadcf7cbc41e45d96324e5209bf7f93b12d7c30d8255d9ef0a4515b321362a",
+      "Codex猎杀摩托素材/LIBRARY/MotoTerminator/Actions/被投.xml": "8495320e003555bedf9ee5f2df8e26070de001fa2a078621ce6042715fbdc89e",
+      "Codex猎杀摩托素材/LIBRARY/MotoTerminator/Actions/起身.xml": "8b57f2b7726ad3d8e635e4157cf059f69aab6f4606f7e096eb24ba91d8550530",
+      "Codex猎杀摩托素材/LIBRARY/MotoTerminator/Actions/躲闪.xml": "1ff27c4e8b6e0e76a72b4861573e2574fe3994d1db82b380f2ee89e8b215a45c",
+      "Codex猎杀摩托素材/LIBRARY/MotoTerminator/Actions/近战.xml": "f718a8edee5e0318fd6318233eca3aa6dbe5badcec13fa5d3aace89f6b7a14f1",
+      "Codex猎杀摩托素材/LIBRARY/MotoTerminator/Debris/debris_fairing.xml": "6ef962c375dc69985190220738fd1e4418eda9c43b343ab76fcb5a281d212de3",
+      "Codex猎杀摩托素材/LIBRARY/MotoTerminator/Debris/debris_pipe.xml": "9db48366d67a713f0f88a9df713cb72cb8a1ec360a89f9bc987fb634ca367ca8",
+      "Codex猎杀摩托素材/LIBRARY/MotoTerminator/Debris/debris_wheel_shard.xml": "b795d71be6c2eafcf977321e9d3b18e8a64240bec99bd4bfefbc87721943662d",
+      "Codex猎杀摩托素材/LIBRARY/MotoTerminator/Parts/chassis.xml": "7f754edd85e23468c0e49c574e26d854d45a8f70f8d05b8f9207ec944cf1c0e9",
+      "Codex猎杀摩托素材/LIBRARY/MotoTerminator/Parts/gun_far.xml": "a2b6a972b4eec54fbabd98b24a9c32f8a399d197672f6d0e451d43700a74fb89",
+      "Codex猎杀摩托素材/LIBRARY/MotoTerminator/Parts/gun_near.xml": "22e5f22a644a9ff7aaff459efb86e76adbcf9e3dede408f51728617892bd8817",
+      "Codex猎杀摩托素材/LIBRARY/MotoTerminator/Parts/wheel_blur.xml": "b0a2c2ad273175dba3851af8f3a60a7f677551ef22a3c1cb9f4081e018ed8a28",
+      "Codex猎杀摩托素材/LIBRARY/MotoTerminator/Parts/wheel_front.xml": "acf6e37bba7cbfd8df3c3df0c0ebc4359e5fb291e0180f26d482a0c3743b3ac8",
+      "Codex猎杀摩托素材/LIBRARY/MotoTerminator/Parts/wheel_rear.xml": "0fb7f517fbbbb48dc092e831b51bba65278b2ca3fcebd2ef66f3d12e872e2d96",
+      "Codex猎杀摩托素材/LIBRARY/MotoTerminator/VFX/vfx_boost_flame_a.xml": "fce01bbc32a06f0b3385b5c06ddf859af3507875c97f3d000a5e6dd4806361b1",
+      "Codex猎杀摩托素材/LIBRARY/MotoTerminator/VFX/vfx_boost_flame_b.xml": "7df6d80207fc5e4832c776e7199a8292499083cc7f67d7cac7c526f800aa4bfe",
+      "Codex猎杀摩托素材/LIBRARY/MotoTerminator/VFX/vfx_crash_explosion.xml": "51c577a20a877c622a26d65f81765341fe0cd212096f9ce1da5e09f4ab698955",
+      "Codex猎杀摩托素材/LIBRARY/MotoTerminator/VFX/vfx_exhaust_idle.xml": "f28f57558e3e4cc99626873bd94a34d9cdf0a5f49040e84d54a49ec9f5b85088",
+      "Codex猎杀摩托素材/LIBRARY/MotoTerminator/VFX/vfx_ground_shock.xml": "d6eb40a83d147969c7e04cb10ac3565c95455027c76e61890adecfd5cbb4c97e",
+      "Codex猎杀摩托素材/LIBRARY/MotoTerminator/VFX/vfx_laser_sweep.xml": "63fe12fa0156da11421b90496207a052faa0e2dcd0800d32be6225d9c5890fb1",
+      "Codex猎杀摩托素材/LIBRARY/MotoTerminator/VFX/vfx_muzzle_flash_a.xml": "ba63bcc146eb78427c0d733898747fd6ea37458f11aca3575c23242983fc805d",
+      "Codex猎杀摩托素材/LIBRARY/MotoTerminator/VFX/vfx_muzzle_flash_b.xml": "1b60baa361274ed553f0174192dc13e574dee4345963cf10185dbc21ed7db76c",
+      "Codex猎杀摩托素材/LIBRARY/MotoTerminator/VFX/vfx_speed_lines.xml": "5a18343c257da00fd50448a5ad17ab526095cd72c839f8fd73420d905cbce7ba",
+      "Codex猎杀摩托素材/LIBRARY/MotoTerminator/VFX/vfx_tire_smoke.xml": "580b39a3c51146519390931e193753c91ec0a539cbdc4824543f73286e15c39b",
+      "Codex猎杀摩托素材/LIBRARY/MotoTerminator/VFX/vfx_tire_sparks.xml": "9704a8d111e76630183d0da03fe24424f1278d0a43813f9fb67ee40470afcb6f",
+      "Codex猎杀摩托素材/LIBRARY/MotoTerminator/VFX/vfx_wheel_slam_arc.xml": "11c09c38dc090d68bb7cfe47786ec80278624dbc799930e52ecc4d7935f9f03a",
+      "Codex猎杀摩托素材/LIBRARY/敌人-终结者猎杀摩托.xml": "b44b4474a30addacb66c6c72080cb5054d5b9b8545786565c2bb41ef10525452",
+      "Codex猎杀摩托素材/MobileSettings.xml": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "Codex猎杀摩托素材/PublishSettings.xml": "c71aff43774dbccf5f66133b6affd3ab8ef2c5eb11d05f893e29dd809d634f80",
+      "moto_21moves_showcase.png": "eeda2ee86667b62fcbae3f7a5b1515498d9e54ce2cb3efd394e53282c319a906",
+      "moto_anim_preview.html": "ffc28c45521f88b93a7f7916116bd4d9d68da0f8c6544a576b74802e6a181ed6"
+    },
+    "manifest_digest": "SHA256SUMS"
+  }
+}

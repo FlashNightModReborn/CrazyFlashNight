@@ -1,0 +1,1125 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="SkynetHeavy/VFX/vfx_armor_hit" itemID="6cfa0412-01e45fce" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="vfx_armor_hit">
+      <layers>
+        <DOMLayer name="62 #FFFFFF" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFFFFF"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!280 0[280 -116 198 -198[116 -280 0 -280[-116 -280 -198 -198[-280 -116 -280 0[-280 116 -198 198[-116 280 0 280[116 280 198 198[280 116 280 0" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="61 #FFFFFF" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFFFFF"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!694 604|226 -16|551 -634|-16 -226|-694 -604|-226 16|-551 634|16 226|694 604" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="60 #FFFFFF" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFFFFF"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!1347 -189|153 -203|-142 -1010|-203 -153|-1347 189|-153 203|142 1010|203 153|1347 -189" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="59 #FFED88" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFED88"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!935 16|260 -47|899 -327|216 -105|622 -374|218 -188|823 -946|122 -234|267 -931|35 -237|21 -594|-52 -283|-422 -1099|-131 -229|-377 -501|-175 -165|-847 -593|-256 -133|-698 -268|-262 -30|-1171 123|-231 65|-543 242|-251 141|-921 621|-173 200|-351 660|-73 229|-83 521|-7 288|104 1183|65 256|338 836|124 205|402 496|220 186|886 533|243 103|486 139|238 33|935 16" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="58 #FFBC36" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFBC36"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!1275 22|325 -59|1226 -446|270 -131|849 -510|273 -235|1122 -1291|152 -293|364 -1269|44 -297|28 -810|-65 -354|-575 -1498|-163 -287|-515 -683|-218 -206|-1155 -809|-319 -166|-952 -366|-328 -37|-1596 168|-289 81|-740 329|-314 177|-1256 847|-216 250|-479 901|-91 286|-113 711|-9 360|141 1614|81 320|461 1140|155 257|548 676|275 232|1209 726|304 128|663 190|297 41|1275 22" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="57 #FF7918" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FF7918"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!44 139|-252 -296[-570 -517 -725 -394[-998 -561 -1269 -487[-821 -452 -727 -188[-715 108 44 139" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="56 #FF7918" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FF7918"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-66 -131|299 254[653 423 788 278[1087 401 1347 287[893 320 756 75[697 -217 -66 -131" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="55 #FF7918" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FF7918"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!141 -19|-317 190[-567 453 -464 619[-657 848 -615 1115[-531 700 -263 653[28 690 141 -19" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="54 #FF7918" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FF7918"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-150 28|357 -230[653 -541 565 -725[796 -994 785 -1295[645 -819 358 -754[56 -782 -150 28" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="53 #FF7918" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FF7918"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-85 132|85 -436[69 -889 -124 -962[-155 -1336 -379 -1555[-135 -1093 -290 -832[-522 -631 -85 132" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="52 #FF9D39" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FF9D39"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!1732 -1000|1853 -1070|1896 -1165|1747 -1114|1732 -1000" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="51 #342733" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#342733"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!1732 -1000|1904 -982|1990 -1114|1896 -1165|1747 -1114|1732 -1000" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="50 #FF9D39" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FF9D39"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!140 -1995|146 -2095|115 -2157|90 -2049|140 -1995" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="49 #342733" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#342733"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!140 -1995|206 -2091|171 -2193|115 -2157|90 -2049|140 -1995" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="48 #FF9D39" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FF9D39"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-1071 -1371|-1157 -1481|-1259 -1509|-1189 -1368|-1071 -1371" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="47 #342733" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#342733"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-1071 -1371|-1075 -1546|-1219 -1611|-1259 -1509|-1189 -1368|-1071 -1371" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="46 #FF9D39" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FF9D39"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-1753 -153|-1873 -164|-1950 -111|-1821 -70|-1753 -153" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="45 #342733" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#342733"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-1753 -153|-1864 -262|-1990 -204|-1950 -111|-1821 -70|-1753 -153" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="44 #FF9D39" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FF9D39"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-1840 1241|-1940 1309|-1953 1418|-1820 1379|-1840 1241" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="43 #342733" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#342733"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-1840 1241|-2018 1193|-2063 1341|-1953 1418|-1820 1379|-1840 1241" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="42 #FF9D39" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FF9D39"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-645 1680|-695 1811|-628 1927|-525 1802|-645 1680" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="41 #342733" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#342733"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-645 1680|-857 1749|-794 1923|-628 1927|-525 1802|-645 1680" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="40 #FF9D39" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FF9D39"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!989 1784|1037 1872|1111 1900|1080 1791|989 1784" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="39 #342733" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#342733"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!989 1784|963 1913|1064 1971|1111 1900|1080 1791|989 1784" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="38 #FF9D39" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FF9D39"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!1606 616|1736 667|1840 631|1709 542|1606 616" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="37 #342733" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#342733"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!1606 616|1694 777|1854 750|1840 631|1709 542|1606 616" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="36 #FFFFFF" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFFFFF"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!117 -25|833 -157|1854 -394|825 -195|117 -25" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="35 #FFBC36" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFBC36"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!117 -25|920 -149|2152 -457|901 -239|117 -25" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="34 #F44116" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#F44116"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!98 -21|816 -90|2289 -487|782 -250|98 -21" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="33 #FFFFFF" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFFFFF"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!91 -79|703 -585|1553 -1350|677 -615|91 -79" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="32 #FFBC36" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFBC36"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!91 -79|788 -624|1802 -1566|728 -694|91 -79" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="31 #F44116" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#F44116"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!75 -66|1124 -868|1917 -1666|1016 -992|75 -66" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="30 #FFFFFF" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFFFFF"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!43 -112|306 -741|639 -1664|269 -755|43 -112" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="29 #FFBC36" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFBC36"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!43 -112|358 -805|741 -1931|272 -838|43 -112" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="28 #F44116" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#F44116"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!36 -93|519 -1123|788 -2054|366 -1181|36 -93" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="27 #FFFFFF" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFFFFF"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-51 -109|-357 -813|-842 -1806|-393 -796|-51 -109" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="26 #FFBC36" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFBC36"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-51 -109|-370 -903|-977 -2096|-454 -864|-51 -109" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="25 #F44116" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#F44116"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-42 -91|-507 -1280|-1040 -2230|-655 -1211|-42 -91" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="24 #FFFFFF" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFFFFF"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-101 -65|-700 -478|-1590 -1032|-722 -445|-101 -65" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="23 #FFBC36" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFBC36"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-101 -65|-756 -546|-1845 -1198|-806 -469|-101 -65" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="22 #F44116" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#F44116"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-84 -54|-1054 -782|-1962 -1274|-1143 -644|-84 -54" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="21 #FFFFFF" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFFFFF"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-117 -27|-602 -159|-1310 -302|-611 -121|-117 -27" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="20 #FFBC36" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFBC36"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-117 -27|-654 -198|-1520 -351|-675 -109|-117 -27" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="19 #F44116" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#F44116"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-97 -22|-900 -292|-1617 -373|-937 -132|-97 -22" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="18 #FFFFFF" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFFFFF"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-117 25|-833 157|-1854 394|-825 195|-117 25" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="17 #FFBC36" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFBC36"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-117 25|-920 149|-2152 457|-901 239|-117 25" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="16 #F44116" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#F44116"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-98 21|-816 90|-2289 487|-782 250|-98 21" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="15 #FFFFFF" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFFFFF"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-71 97|-475 621|-1019 1402|-443 644|-71 97" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="14 #FFBC36" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFBC36"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-71 97|-541 667|-1182 1627|-467 721|-71 97" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="13 #F44116" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#F44116"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-59 81|-509 561|-1258 1731|-376 657|-59 81" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="12 #FFFFFF" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFFFFF"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!27 117|116 591|292 1263|155 582|27 117" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="11 #FFBC36" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFBC36"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!27 117|104 653|338 1465|193 633|27 117" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="10 #F44116" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#F44116"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!22 97|125 905|360 1559|285 868|22 97" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="09 #FFFFFF" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFFFFF"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!93 76|600 511|1360 1101|625 481|93 76" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="08 #FFBC36" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFBC36"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!93 76|643 580|1578 1278|701 509|93 76" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="07 #F44116" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#F44116"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!78 63|891 827|1679 1359|994 699|78 63" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="06 #FFFFFF" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFFFFF"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!119 15|806 119|1801 221|811 80|119 15" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="05 #FFBC36" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFBC36"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!119 15|882 155|2090 257|893 63|119 15" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="04 #F44116" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#F44116"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!99 12|1236 234|2223 273|1256 72|99 12" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="03 #F44116" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#F44116"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!1700 30|390 -71|1635 -595|324 -157|1131 -680|327 -282|1496 -1721|183 -351|485 -1692|53 -356|38 -1079|-78 -425|-767 -1998|-196 -344|-686 -910|-262 -247|-1540 -1078|-383 -199|-1270 -487|-394 -44|-2128 224|-347 98|-987 439|-376 212|-1675 1130|-259 299|-638 1201|-110 343|-150 948|-11 432|188 2152|97 384|614 1521|186 308|730 901|330 279|1611 968|365 154|884 254|357 49|1700 30" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="02 #FF7918" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FF7918" alpha="0.390"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!700 0[700 -265 495 -453[290 -640 0 -640[-290 -640 -495 -453[-700 -265 -700 0[-700 265 -495 453[-290 640 0 640[290 640 495 453[700 265 700 0" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="01 #F44116" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#F44116" alpha="0.160"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!1000 0[1000 -356 707 -608[414 -860 0 -860[-414 -860 -707 -608[-1000 -356 -1000 0[-1000 356 -707 608[-414 860 0 860[414 860 707 608[1000 356 1000 0" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

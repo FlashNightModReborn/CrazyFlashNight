@@ -1,0 +1,513 @@
+{
+  "states": {
+    "mototerminator": [
+      {
+        "id": "idle_scale",
+        "name": "静止（暗底 + 220cm T-600 R02 对标）",
+        "bg": "#181c22",
+        "scaleRef": true,
+        "layers": [
+          {
+            "part": "gun_far",
+            "tx": -24.0,
+            "ty": -68.0
+          },
+          {
+            "part": "chassis",
+            "guide": false
+          },
+          {
+            "part": "wheel_rear",
+            "tx": -121.1,
+            "ty": -48.5
+          },
+          {
+            "part": "wheel_front",
+            "tx": 121.1,
+            "ty": -48.6
+          },
+          {
+            "part": "gun_near",
+            "tx": -24.0,
+            "ty": -68.0
+          }
+        ]
+      },
+      {
+        "id": "chase_fire",
+        "name": "高速飙车追击开火（前倾 + 轮模糊 + 双炮仰射）",
+        "bg": "#dce4e9",
+        "scaleRef": false,
+        "layers": [
+          {
+            "part": "gun_far",
+            "tx": -30.0,
+            "ty": -74.0,
+            "rot": -8.0
+          },
+          {
+            "part": "chassis",
+            "ty": -5.0,
+            "rot": 2.5,
+            "guide": false
+          },
+          {
+            "part": "wheel_rear",
+            "tx": -121.1,
+            "ty": -48.5,
+            "rot": 70,
+            "opacity": 0.25
+          },
+          {
+            "part": "wheel_blur",
+            "tx": -121.1,
+            "ty": -48.5,
+            "opacity": 0.92
+          },
+          {
+            "part": "wheel_front",
+            "tx": 121.1,
+            "ty": -48.6,
+            "rot": 70,
+            "opacity": 0.25
+          },
+          {
+            "part": "wheel_blur",
+            "tx": 121.1,
+            "ty": -48.6,
+            "opacity": 0.92
+          },
+          {
+            "part": "gun_near",
+            "tx": -30.0,
+            "ty": -74.0,
+            "rot": -8.0
+          }
+        ]
+      },
+      {
+        "id": "spin_guides",
+        "name": "轮轴自转 + 炮座枢轴校验（浅底）",
+        "bg": "#dce4e9",
+        "scaleRef": false,
+        "guides": true,
+        "layers": [
+          {
+            "part": "gun_far",
+            "tx": -24.0,
+            "ty": -68.0,
+            "rot": 8.0
+          },
+          {
+            "part": "chassis",
+            "guide": true
+          },
+          {
+            "part": "wheel_rear",
+            "tx": -121.1,
+            "ty": -48.5,
+            "rot": 135
+          },
+          {
+            "part": "wheel_front",
+            "tx": 121.1,
+            "ty": -48.6,
+            "rot": 135
+          },
+          {
+            "part": "gun_near",
+            "tx": -24.0,
+            "ty": -68.0,
+            "rot": 8.0
+          }
+        ]
+      }
+    ],
+    "hk_tank": [
+      {
+        "id": "idle_scale",
+        "name": "平射部署（暗底 + 220cm T-600 巨兽尺比）",
+        "bg": "#181c22",
+        "scaleRef": true,
+        "layers": [
+          {
+            "part": "tread_front_far",
+            "guide": false
+          },
+          {
+            "part": "tread_rear_far",
+            "guide": false
+          },
+          {
+            "part": "gun_far",
+            "tx": 90.0,
+            "ty": -402.0
+          },
+          {
+            "part": "hull",
+            "guide": false
+          },
+          {
+            "part": "turret",
+            "tx": 110.0,
+            "ty": -280.0
+          },
+          {
+            "part": "gun_near",
+            "tx": 90.0,
+            "ty": -402.0
+          },
+          {
+            "part": "tread_rear_near",
+            "guide": false
+          },
+          {
+            "part": "tread_front_near",
+            "guide": false
+          }
+        ]
+      },
+      {
+        "id": "cutscene_salvo",
+        "name": "过场齐射仰炮（双炮抬升 -22° + 车体后坐起伏）",
+        "bg": "#dce4e9",
+        "scaleRef": false,
+        "layers": [
+          {
+            "part": "tread_front_far",
+            "guide": false
+          },
+          {
+            "part": "tread_rear_far",
+            "guide": false
+          },
+          {
+            "tx": -12.0,
+            "ty": -8.0,
+            "rot": -2.2,
+            "guide": false,
+            "children": [
+              {
+                "part": "gun_far",
+                "tx": 90.0,
+                "ty": -402.0,
+                "rot": -22.0
+              },
+              {
+                "part": "hull",
+                "guide": false
+              },
+              {
+                "part": "turret",
+                "tx": 110.0,
+                "ty": -280.0
+              },
+              {
+                "part": "gun_near",
+                "tx": 90.0,
+                "ty": -402.0,
+                "rot": -22.0
+              }
+            ]
+          },
+          {
+            "part": "tread_rear_near",
+            "guide": false
+          },
+          {
+            "part": "tread_front_near",
+            "guide": false
+          }
+        ]
+      },
+      {
+        "id": "pivots_guides",
+        "name": "炮塔/双炮枢轴校验（浅底 + 俯射 +10°）",
+        "bg": "#dce4e9",
+        "scaleRef": false,
+        "guides": true,
+        "layers": [
+          {
+            "part": "tread_front_far",
+            "guide": false
+          },
+          {
+            "part": "tread_rear_far",
+            "guide": false
+          },
+          {
+            "part": "gun_far",
+            "tx": 90.0,
+            "ty": -402.0,
+            "rot": 10.0
+          },
+          {
+            "part": "hull",
+            "guide": true
+          },
+          {
+            "part": "turret",
+            "tx": 110.0,
+            "ty": -280.0
+          },
+          {
+            "part": "gun_near",
+            "tx": 90.0,
+            "ty": -402.0,
+            "rot": 10.0
+          },
+          {
+            "part": "tread_rear_near",
+            "guide": false
+          },
+          {
+            "part": "tread_front_near",
+            "guide": false
+          }
+        ]
+      }
+    ],
+    "hk_aerial": [
+      {
+        "id": "hover_scale",
+        "name": "悬停压制（暗底 + T-600 巨兽尺比 + 垂直尾焰）",
+        "bg": "#181c22",
+        "scaleRef": true,
+        "layers": [
+          {
+            "tx": 0,
+            "ty": -140,
+            "guide": false,
+            "children": [
+              {
+                "tx": 164.0,
+                "ty": -360.0,
+                "guide": false,
+                "children": [
+                  {
+                    "part": "jet_plume",
+                    "tx": 0,
+                    "ty": 135,
+                    "guide": false
+                  },
+                  {
+                    "part": "thruster_far",
+                    "guide": false
+                  }
+                ]
+              },
+              {
+                "part": "claw_far",
+                "tx": 448.0,
+                "ty": -230.0,
+                "guide": false
+              },
+              {
+                "part": "fuselage",
+                "guide": false
+              },
+              {
+                "part": "nose_gun",
+                "tx": 498.0,
+                "ty": -258.0,
+                "rot": 18.0,
+                "guide": false
+              },
+              {
+                "part": "claw_near",
+                "tx": 445.0,
+                "ty": -230.0,
+                "guide": false
+              },
+              {
+                "tx": 163.0,
+                "ty": -345.0,
+                "guide": false,
+                "children": [
+                  {
+                    "part": "jet_plume",
+                    "tx": 0,
+                    "ty": 135,
+                    "guide": false
+                  },
+                  {
+                    "part": "thruster_near_inner",
+                    "guide": false
+                  }
+                ]
+              },
+              {
+                "tx": 165.0,
+                "ty": -358.0,
+                "guide": false,
+                "children": [
+                  {
+                    "part": "jet_plume",
+                    "tx": 0,
+                    "ty": 145,
+                    "guide": false
+                  },
+                  {
+                    "part": "thruster_near_outer",
+                    "guide": false
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "cruise_strafe",
+        "name": "过场前飞扫射（涡喷 +55° + 收爪压鼻）",
+        "bg": "#dce4e9",
+        "scaleRef": false,
+        "layers": [
+          {
+            "tx": 0,
+            "ty": -140,
+            "rot": 9.0,
+            "guide": false,
+            "children": [
+              {
+                "tx": 164.0,
+                "ty": -360.0,
+                "rot": 55.0,
+                "guide": false,
+                "children": [
+                  {
+                    "part": "jet_plume",
+                    "tx": 0,
+                    "ty": 135,
+                    "guide": false
+                  },
+                  {
+                    "part": "thruster_far",
+                    "guide": false
+                  }
+                ]
+              },
+              {
+                "part": "claw_far",
+                "tx": 448.0,
+                "ty": -230.0,
+                "rot": 28.0,
+                "guide": false
+              },
+              {
+                "part": "fuselage",
+                "guide": false
+              },
+              {
+                "part": "nose_gun",
+                "tx": 498.0,
+                "ty": -258.0,
+                "rot": 12.0,
+                "guide": false
+              },
+              {
+                "part": "claw_near",
+                "tx": 445.0,
+                "ty": -230.0,
+                "rot": 22.0,
+                "guide": false
+              },
+              {
+                "tx": 163.0,
+                "ty": -345.0,
+                "rot": 55.0,
+                "guide": false,
+                "children": [
+                  {
+                    "part": "jet_plume",
+                    "tx": 0,
+                    "ty": 135,
+                    "guide": false
+                  },
+                  {
+                    "part": "thruster_near_inner",
+                    "guide": false
+                  }
+                ]
+              },
+              {
+                "tx": 165.0,
+                "ty": -358.0,
+                "rot": 55.0,
+                "guide": false,
+                "children": [
+                  {
+                    "part": "jet_plume",
+                    "tx": 0,
+                    "ty": 145,
+                    "guide": false
+                  },
+                  {
+                    "part": "thruster_near_outer",
+                    "guide": false
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "pivots_guides",
+        "name": "四涡喷倾转轴 + 机腹抓爪枢轴校验（浅底）",
+        "bg": "#dce4e9",
+        "scaleRef": false,
+        "guides": true,
+        "layers": [
+          {
+            "tx": 0,
+            "ty": -120,
+            "guide": false,
+            "children": [
+              {
+                "part": "thruster_far",
+                "tx": 164.0,
+                "ty": -360.0,
+                "rot": 25.0
+              },
+              {
+                "part": "claw_far",
+                "tx": 448.0,
+                "ty": -230.0,
+                "rot": -15.0
+              },
+              {
+                "part": "fuselage",
+                "guide": true
+              },
+              {
+                "part": "nose_gun",
+                "tx": 498.0,
+                "ty": -258.0,
+                "rot": 10.0
+              },
+              {
+                "part": "claw_near",
+                "tx": 445.0,
+                "ty": -230.0,
+                "rot": 15.0
+              },
+              {
+                "part": "thruster_near_inner",
+                "tx": 163.0,
+                "ty": -345.0,
+                "rot": 25.0
+              },
+              {
+                "part": "thruster_near_outer",
+                "tx": 165.0,
+                "ty": -358.0,
+                "rot": 25.0
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

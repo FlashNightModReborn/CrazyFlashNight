@@ -1,0 +1,82 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMDocument xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" frameRate="30" currentTimeline="1" xflVersion="2.2" creatorInfo="Adobe Flash Professional CS6" platform="Windows" versionInfo="Saved by Adobe Flash Windows 12.0 build 481" majorVersion="12" buildNumber="481" gridVisible="true" rulerVisible="true" nextSceneIdentifier="2" playOptionsPlayLoop="false" playOptionsPlayPages="false" playOptionsPlayFrameActions="false" autoSaveHasPrompted="true">
+  <folders>
+    <DOMFolderItem name="MotoTerminator" itemID="6cfd4d05-261966e1"/>
+    <DOMFolderItem name="MotoTerminator/Actions" itemID="6cfd4d05-4446b2ad"/>
+    <DOMFolderItem name="MotoTerminator/Debris" itemID="6cfd4d05-4589a0e2"/>
+    <DOMFolderItem name="MotoTerminator/Parts" itemID="6cfd4d05-3b280a6a"/>
+    <DOMFolderItem name="MotoTerminator/VFX" itemID="6cfd4d05-5e9d9815"/>
+  </folders>
+  <media/>
+  <symbols>
+    <Include href="Codex猎杀摩托素材.xml" itemID="6cfd4d05-17812eb6" loadImmediate="false"/>
+    <Include href="MotoTerminator/Actions/仰射.xml" itemID="6cfd4d05-77476c2c" loadImmediate="false"/>
+    <Include href="MotoTerminator/Actions/倒地.xml" itemID="6cfd4d05-6174b7a2" loadImmediate="false"/>
+    <Include href="MotoTerminator/Actions/击倒.xml" itemID="6cfd4d05-1ad1ec1d" loadImmediate="false"/>
+    <Include href="MotoTerminator/Actions/平射.xml" itemID="6cfd4d05-2162914d" loadImmediate="false"/>
+    <Include href="MotoTerminator/Actions/拾取.xml" itemID="6cfd4d05-5f7299d1" loadImmediate="false"/>
+    <Include href="MotoTerminator/Actions/旋轮突袭.xml" itemID="6cfd4d05-78a85894" loadImmediate="false"/>
+    <Include href="MotoTerminator/Actions/氮气冲锋.xml" itemID="6cfd4d05-24555bdb" loadImmediate="false"/>
+    <Include href="MotoTerminator/Actions/爆裂死.xml" itemID="6cfd4d05-4bec8687" loadImmediate="false"/>
+    <Include href="MotoTerminator/Actions/登场.xml" itemID="6cfd4d05-69b4a281" loadImmediate="false"/>
+    <Include href="MotoTerminator/Actions/空手攻击.xml" itemID="6cfd4d05-1867af3a" loadImmediate="false"/>
+    <Include href="MotoTerminator/Actions/空手站立.xml" itemID="6cfd4d05-0d9dcd6b" loadImmediate="false"/>
+    <Include href="MotoTerminator/Actions/空手行走.xml" itemID="6cfd4d05-14dff920" loadImmediate="false"/>
+    <Include href="MotoTerminator/Actions/空手跑.xml" itemID="6cfd4d05-7f68e982" loadImmediate="false"/>
+    <Include href="MotoTerminator/Actions/空手跳.xml" itemID="6cfd4d05-2e2c00a8" loadImmediate="false"/>
+    <Include href="MotoTerminator/Actions/血腥死.xml" itemID="6cfd4d05-27cff87e" loadImmediate="false"/>
+    <Include href="MotoTerminator/Actions/行驶扫射.xml" itemID="6cfd4d05-75586586" loadImmediate="false"/>
+    <Include href="MotoTerminator/Actions/被击.xml" itemID="6cfd4d05-7738d6c7" loadImmediate="false"/>
+    <Include href="MotoTerminator/Actions/被投.xml" itemID="6cfd4d05-4e141288" loadImmediate="false"/>
+    <Include href="MotoTerminator/Actions/起身.xml" itemID="6cfd4d05-007010aa" loadImmediate="false"/>
+    <Include href="MotoTerminator/Actions/躲闪.xml" itemID="6cfd4d05-0fef1c83" loadImmediate="false"/>
+    <Include href="MotoTerminator/Actions/近战.xml" itemID="6cfd4d05-0dfe0f6b" loadImmediate="false"/>
+    <Include href="MotoTerminator/Debris/debris_fairing.xml" itemID="6cfd4d05-28e2cdc7" loadImmediate="false"/>
+    <Include href="MotoTerminator/Debris/debris_pipe.xml" itemID="6cfd4d05-5e694e44" loadImmediate="false"/>
+    <Include href="MotoTerminator/Debris/debris_wheel_shard.xml" itemID="6cfd4d05-7267567f" loadImmediate="false"/>
+    <Include href="MotoTerminator/Parts/chassis.xml" itemID="6cfd4d05-231540aa" loadImmediate="false"/>
+    <Include href="MotoTerminator/Parts/gun_far.xml" itemID="6cfd4d05-567562e3" loadImmediate="false"/>
+    <Include href="MotoTerminator/Parts/gun_near.xml" itemID="6cfd4d05-4828e0dd" loadImmediate="false"/>
+    <Include href="MotoTerminator/Parts/wheel_blur.xml" itemID="6cfd4d05-2da1a3a1" loadImmediate="false"/>
+    <Include href="MotoTerminator/Parts/wheel_front.xml" itemID="6cfd4d05-472f6fc0" loadImmediate="false"/>
+    <Include href="MotoTerminator/Parts/wheel_rear.xml" itemID="6cfd4d05-55dda540" loadImmediate="false"/>
+    <Include href="MotoTerminator/VFX/vfx_boost_flame_a.xml" itemID="6cfd4d05-2fef367c" loadImmediate="false"/>
+    <Include href="MotoTerminator/VFX/vfx_boost_flame_b.xml" itemID="6cfd4d05-1914f9c9" loadImmediate="false"/>
+    <Include href="MotoTerminator/VFX/vfx_crash_explosion.xml" itemID="6cfd4d05-7756b339" loadImmediate="false"/>
+    <Include href="MotoTerminator/VFX/vfx_exhaust_idle.xml" itemID="6cfd4d05-04f57a55" loadImmediate="false"/>
+    <Include href="MotoTerminator/VFX/vfx_ground_shock.xml" itemID="6cfd4d05-00ec553f" loadImmediate="false"/>
+    <Include href="MotoTerminator/VFX/vfx_laser_sweep.xml" itemID="6cfd4d05-2b2df847" loadImmediate="false"/>
+    <Include href="MotoTerminator/VFX/vfx_muzzle_flash_a.xml" itemID="6cfd4d05-6d9085f2" loadImmediate="false"/>
+    <Include href="MotoTerminator/VFX/vfx_muzzle_flash_b.xml" itemID="6cfd4d05-763a865a" loadImmediate="false"/>
+    <Include href="MotoTerminator/VFX/vfx_speed_lines.xml" itemID="6cfd4d05-568f076c" loadImmediate="false"/>
+    <Include href="MotoTerminator/VFX/vfx_tire_smoke.xml" itemID="6cfd4d05-3c7ad23b" loadImmediate="false"/>
+    <Include href="MotoTerminator/VFX/vfx_tire_sparks.xml" itemID="6cfd4d05-40940e75" loadImmediate="false"/>
+    <Include href="MotoTerminator/VFX/vfx_wheel_slam_arc.xml" itemID="6cfd4d05-441e0674" loadImmediate="false"/>
+    <Include href="敌人-终结者猎杀摩托.xml" itemID="6cfd4d05-2de506db" loadImmediate="false"/>
+  </symbols>
+  <timelines>
+    <DOMTimeline name="场景 1">
+      <layers>
+        <DOMLayer name="共享入口" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[stop();]]></script>
+              </Actionscript>
+              <elements>
+                <DOMSymbolInstance libraryItemName="Codex猎杀摩托素材">
+                  <matrix>
+                    <Matrix/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timelines>
+</DOMDocument>

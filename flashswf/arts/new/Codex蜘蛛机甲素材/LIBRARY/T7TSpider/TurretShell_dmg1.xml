@@ -1,0 +1,64 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="T7TSpider/TurretShell_dmg1" itemID="6cfd0717-3cc14c21">
+  <timeline>
+    <DOMTimeline name="TurretShell_dmg1">
+      <layers>
+        <DOMLayer name="外壳" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728" name="dmg1" labelType="name">
+              <Actionscript>
+                <script><![CDATA[stop();]]></script>
+              </Actionscript>
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/turret_dmg1" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728" name="intact" labelType="name">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/turret_intact" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728" name="dmg2" labelType="name">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/turret_dmg2" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728" name="wreck" labelType="name">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/turret_wreck" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

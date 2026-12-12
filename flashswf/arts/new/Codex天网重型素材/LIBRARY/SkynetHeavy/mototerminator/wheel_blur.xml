@@ -1,0 +1,300 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="SkynetHeavy/mototerminator/wheel_blur" itemID="6cfa0412-1acaf3ec" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="wheel_blur">
+      <layers>
+        <DOMLayer name="15 描边 1.2" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isDrawingObject="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="1.2" scaleMode="normal" caps="none" joints="miter">
+                        <fill>
+                          <SolidColor color="#000000"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!0 -972[193 -972 372 -898[550 -824 687 -687[824 -550 898 -372[972 -193 972 0[972 193 898 372[824 550 687 687[550 824 372 898[193 972 0 972[-193 972 -372 898[-550 824 -687 687[-824 550 -898 372[-972 193 -972 0[-972 -193 -898 -372[-824 -550 -687 -687[-550 -824 -372 -898[-193 -972 0 -972" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="14 描边 0.85" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isDrawingObject="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="0.85" scaleMode="normal" caps="none" joints="miter">
+                        <fill>
+                          <SolidColor color="#000000"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!0 -230[46 -230 88 -212[130 -195 163 -163[195 -130 212 -88[230 -46 230 0[230 46 212 88[195 130 163 163[130 195 88 212[46 230 0 230[-46 230 -88 212[-130 195 -163 163[-195 130 -212 88[-230 46 -230 0[-230 -46 -212 -88[-195 -130 -163 -163[-130 -195 -88 -212[-46 -230 0 -230" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="13 描边 0.85" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isDrawingObject="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="0.85" scaleMode="normal" caps="none" joints="miter">
+                        <fill>
+                          <SolidColor color="#000000" alpha="0.75"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!0 -736[146 -736 282 -680[417 -624 520 -520[624 -417 680 -282[736 -146 736 0[736 146 680 282[624 417 520 520[417 624 282 680[146 736 0 736[-146 736 -282 680[-417 624 -520 520[-624 417 -680 282[-736 146 -736 0[-736 -146 -680 -282[-624 -417 -520 -520[-417 -624 -282 -680[-146 -736 0 -736" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="12 色块 #b4bcc4" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#B4BCC4"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!0 -76[-31 -76 -54 -54[-76 -31 -76 0[-76 31 -54 54[-31 76 0 76[31 76 54 54[76 31 76 0[76 -31 54 -54[31 -76 0 -76" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="11 色块 #545b63" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#545B63"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!0 -148[-29 -148 -57 -137[-84 -125 -105 -105[-125 -84 -137 -57[-148 -29 -148 0[-148 29 -137 57[-125 84 -105 105[-84 125 -57 137[-29 148 0 148[29 148 57 137[84 125 105 105[125 84 137 57[148 29 148 0[148 -29 137 -57[125 -84 105 -105[84 -125 57 -137[29 -148 0 -148" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="10 色块 #2f343a" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#2F343A"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!0 -230[-46 -230 -88 -212[-130 -195 -163 -163[-195 -130 -212 -88[-230 -46 -230 0[-230 46 -212 88[-195 130 -163 163[-130 195 -88 212[-46 230 0 230[46 230 88 212[130 195 163 163[195 130 212 88[230 46 230 0[230 -46 212 -88[195 -130 163 -163[130 -195 88 -212[46 -230 0 -230" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="09 色块 #545b63" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#545B63" alpha="0.45"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-541 -773|-489 -698[-365 -784 -220 -823[-75 -862 74 -849[224 -835 360 -772[496 -708 602 -602|668 -668[550 -785 399 -856[248 -926 82 -940[-83 -955 -244 -912[-405 -868 -541 -773" fillStyle0="1"/>
+                    <Edge edges="!541 773|489 698[365 784 220 823[75 862 -74 849[-224 835 -360 772[-496 708 -602 602|-668 668[-550 785 -399 856[-248 926 -82 940[83 955 244 912[405 868 541 773" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="08 色块 #b4bcc4" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#B4BCC4" alpha="0.42"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!476 -275|355 -205[392 -140 404 -67[416 7 402 81[387 154 348 217|466 291[519 206 539 108[559 10 543 -89[526 -188 476 -275" fillStyle0="1"/>
+                    <Edge edges="!-476 275|-355 205[-392 140 -404 67[-416 -7 -402 -81[-387 -154 -348 -217|-466 -291[-519 -206 -539 -108[-559 -10 -543 89[-526 188 -476 275" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="07 色块 #7e8690" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#7E8690" alpha="0.48"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-421 -421|-247 -247[-201 -294 -141 -320[-81 -347 -15 -350[50 -352 113 -331[175 -310 225 -268|383 -457[297 -528 192 -564[86 -600 -26 -595[-138 -590 -240 -546[-342 -500 -421 -421" fillStyle0="1"/>
+                    <Edge edges="!421 421|247 247[201 294 141 320[81 347 15 350[-50 352 -113 331[-175 310 -225 268|-383 457[-297 528 -192 564[-86 600 26 595[138 590 240 546[342 500 421 421" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="06 色块 #b4bcc4" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#B4BCC4" alpha="0.65"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-570 -399|-524 -367[-459 -459 -367 -524[-275 -589 -166 -618[-57 -647 56 -637[168 -627 270 -580[373 -532 453 -452[532 -373 580 -270|631 -294[579 -405 492 -492[405 -579 294 -631[183 -683 61 -693[-62 -704 -180 -672[-299 -640 -399 -570[-500 -500 -570 -399" fillStyle0="1"/>
+                    <Edge edges="!570 399|524 367[459 459 367 524[275 589 166 618[57 647 -56 637[-168 627 -270 580[-373 532 -453 452[-532 373 -580 270|-631 294[-579 405 -492 492[-405 579 -294 631[-183 683 -61 693[62 704 180 672[299 640 399 570[500 500 570 399" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="05 色块 #545b63" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#545B63" alpha="0.44"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!0 -490[-97 -490 -188 -453[-277 -415 -346 -346[-415 -277 -453 -188[-490 -97 -490 0[-490 97 -453 188[-415 277 -346 346[-277 415 -188 453[-97 490 0 490[97 490 188 453[277 415 346 346[415 277 453 188[490 97 490 0[490 -97 453 -188[415 -277 346 -346[277 -415 188 -453[97 -490 0 -490" fillStyle0="1"/>
+                    <Edge edges="!0 -284[56 -284 109 -262[161 -241 201 -201[241 -161 262 -109[284 -56 284 0[284 56 262 109[241 161 201 201[161 241 109 262[56 284 0 284[-56 284 -109 262[-161 241 -201 201[-241 161 -262 109[-284 56 -284 0[-284 -56 -262 -109[-241 -161 -201 -201[-161 -241 -109 -262[-56 -284 0 -284" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="04 色块 #2f343a" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#2F343A" alpha="0.34"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!0 -628[-125 -628 -240 -580[-356 -532 -444 -444[-532 -356 -580 -240[-628 -125 -628 0[-628 125 -580 240[-532 356 -444 444[-356 532 -240 580[-125 628 0 628[125 628 240 580[356 532 444 444[532 356 580 240[628 125 628 0[628 -125 580 -240[532 -356 444 -444[356 -532 240 -580[125 -628 0 -628" fillStyle0="1"/>
+                    <Edge edges="!0 -228[45 -228 87 -211[129 -193 161 -161[193 -129 211 -87[228 -45 228 0[228 45 211 87[193 129 161 161[129 193 87 211[45 228 0 228[-45 228 -87 211[-129 193 -161 161[-193 129 -211 87[-228 45 -228 0[-228 -45 -211 -87[-193 -129 -161 -161[-129 -193 -87 -211[-45 -228 0 -228" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="03 色块 #545b63" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#545B63" alpha="0.86"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!0 -736[-146 -736 -282 -680[-417 -624 -520 -520[-624 -417 -680 -282[-736 -146 -736 0[-736 146 -680 282[-624 417 -520 520[-417 624 -282 680[-146 736 0 736[146 736 282 680[417 624 520 520[624 417 680 282[736 146 736 0[736 -146 680 -282[624 -417 520 -520[417 -624 282 -680[146 -736 0 -736" fillStyle0="1"/>
+                    <Edge edges="!0 -628[125 -628 240 -580[356 -532 444 -444[532 -356 580 -240[628 -125 628 0[628 125 580 240[532 356 444 444[356 532 240 580[125 628 0 628[-125 628 -240 580[-356 532 -444 444[-532 356 -580 240[-628 125 -628 0[-628 -125 -580 -240[-532 -356 -444 -444[-356 -532 -240 -580[-125 -628 0 -628" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="02 色块 #2f343a" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#2F343A" alpha="0.72"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!0 -892[-177 -892 -341 -824[-505 -756 -631 -631[-756 -505 -824 -341[-892 -177 -892 0[-892 177 -824 341[-756 505 -631 631[-505 756 -341 824[-177 892 0 892[177 892 341 824[505 756 631 631[756 505 824 341[892 177 892 0[892 -177 824 -341[756 -505 631 -631[505 -756 341 -824[177 -892 0 -892" fillStyle0="1"/>
+                    <Edge edges="!0 -744[148 -744 285 -687[421 -630 526 -526[630 -421 687 -285[744 -148 744 0[744 148 687 285[630 421 526 526[421 630 285 687[148 744 0 744[-148 744 -285 687[-421 630 -526 526[-630 421 -687 285[-744 148 -744 0[-744 -148 -687 -285[-630 -421 -526 -526[-421 -630 -285 -687[-148 -744 0 -744" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="01 色块 #16191d" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#16191D" alpha="0.88"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!0 -972[-193 -972 -372 -898[-550 -824 -687 -687[-824 -550 -898 -372[-972 -193 -972 0[-972 193 -898 372[-824 550 -687 687[-550 824 -372 898[-193 972 0 972[193 972 372 898[550 824 687 687[824 550 898 372[972 193 972 0[972 -193 898 -372[824 -550 687 -687[550 -824 372 -898[193 -972 0 -972" fillStyle0="1"/>
+                    <Edge edges="!0 -736[146 -736 282 -680[417 -624 520 -520[624 -417 680 -282[736 -146 736 0[736 146 680 282[624 417 520 520[417 624 282 680[146 736 0 736[-146 736 -282 680[-417 624 -520 520[-624 417 -680 282[-736 146 -736 0[-736 -146 -680 -282[-624 -417 -520 -520[-417 -624 -282 -680[-146 -736 0 -736" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

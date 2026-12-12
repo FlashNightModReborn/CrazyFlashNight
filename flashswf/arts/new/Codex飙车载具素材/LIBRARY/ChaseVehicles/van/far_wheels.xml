@@ -1,0 +1,94 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="ChaseVehicles/van/far_wheels" itemID="6cfd0a30-4ab70011" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="far_wheels">
+      <layers>
+        <DOMLayer name="笔画 004" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="1.35" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#000000"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!-3460 -1940|-3400 -1940|-3128 -1884|-2858 -1716|-2682 -1458|-2622 -1172|-2682 -882|-2872 -618|-3128 -456|-3400 -406|-3446 -400|-3724 -456|-3998 -630|-4172 -876|-4232 -1168|-4172 -1464|-3998 -1712|-3732 -1884|-3460 -1940" strokeStyle="1"/>
+                    <Edge edges="!3840 -1940|3900 -1940|4172 -1884|4428 -1722|4612 -1472|4674 -1186|4672 -1148|4618 -888|4446 -636|4172 -456|3894 -406|3854 -400|3576 -456|3304 -624|3128 -876|3066 -1166|3128 -1464|3312 -1722|3568 -1884|3840 -1940" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 003" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="0.9" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#000000"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!3756 -1370|3976 -1376" strokeStyle="1"/>
+                    <Edge edges="!-4204 -1136|-4148 -1424|-3976 -1664|-3724 -1828|-3444 -1884|-3390 -1882|-3124 -1828|-2884 -1676|-2706 -1430|-2644 -1150" strokeStyle="1"/>
+                    <Edge edges="!3096 -1130|3152 -1424|3324 -1668|3576 -1828|3856 -1884|3944 -1876|4176 -1828|4416 -1676|4592 -1430|4656 -1156" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 002" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#2C313A"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-3460 -1940|-3732 -1884|-3998 -1712|-4172 -1464|-4232 -1168|-4172 -876|-3998 -630|-3724 -456|-3446 -400|-3400 -406|-3128 -456|-2872 -618|-2682 -882|-2622 -1172|-2682 -1458|-2858 -1716|-3128 -1884|-3400 -1940|-3460 -1940" fillStyle0="1"/>
+                    <Edge edges="!3840 -1940|3568 -1884|3312 -1722|3128 -1464|3066 -1166|3128 -876|3304 -624|3576 -456|3854 -400|3894 -406|4172 -456|4446 -636|4618 -888|4672 -1148|4674 -1186|4612 -1472|4428 -1722|4172 -1884|3900 -1940|3840 -1940" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 001" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#15181D"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-3460 -1940|-3732 -1884|-3998 -1712|-4172 -1464|-4232 -1168|-4172 -876|-3998 -630|-3724 -456|-3446 -400|-3400 -406|-3128 -456|-2872 -618|-2682 -882|-2622 -1172|-2682 -1458|-2858 -1716|-3128 -1884|-3400 -1940|-3460 -1940" fillStyle0="1"/>
+                    <Edge edges="!3840 -1940|3568 -1884|3312 -1722|3128 -1464|3066 -1166|3128 -876|3304 -624|3576 -456|3854 -400|3894 -406|4172 -456|4446 -636|4618 -888|4672 -1148|4674 -1186|4612 -1472|4428 -1722|4172 -1884|3900 -1940|3840 -1940" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

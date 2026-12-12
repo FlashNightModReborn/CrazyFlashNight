@@ -1,0 +1,59 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="CyborgBandit/共用/共用-元件383" itemID="6cfd0610-1af831a9" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="共用-元件383">
+      <layers>
+        <DOMLayer name="Layer 1" color="#4F4FFF" current="true" isSelected="true">
+          <frames>
+            <DOMFrame index="0" motionTweenScale="false" keyMode="8192">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#ABACAE"/>
+                    </FillStyle>
+                    <FillStyle index="2">
+                      <SolidColor color="#4E4F51"/>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke scaleMode="normal">
+                        <fill>
+                          <SolidColor/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge fillStyle1="1" strokeStyle="1" edges="!1275 -150|1277 -152!1277 -152|1292 -162"/>
+                    <Edge fillStyle1="2" strokeStyle="1" edges="!1292 -162[1309 -170 1325 -158!1325 -158|1409 -25!1409 -25|1411 -18!1411 -18|1408 -6"/>
+                    <Edge strokeStyle="1" edges="!1408 -6|1409 -6"/>
+                    <Edge fillStyle1="2" strokeStyle="1" edges="!1409 -6|1513 163!1513 163|1510 177!1510 177[1502 186 1487 183!1487 183|1364 15"/>
+                    <Edge strokeStyle="1" edges="!1364 15|1365 17!1365 17|1364 17"/>
+                    <Edge fillStyle1="2" strokeStyle="1" edges="!1364 17|1357 16!1357 16|1350 13!1350 13|1347 10!1347 10|1265 -116!1265 -116[1256 -131 1275 -150"/>
+                    <Edge fillStyle0="1" fillStyle1="2" edges="!1275 -150|1365 -16"/>
+                    <Edge fillStyle0="1" fillStyle1="1" strokeStyle="1" edges="!1365 -16|1366 -17!1366 -17|1380 -25"/>
+                    <Edge fillStyle0="1" fillStyle1="2" edges="!1380 -25|1292 -162"/>
+                    <Edge fillStyle0="1" fillStyle1="1" strokeStyle="1" edges="!1375 -1[1382 -7 1391 -8"/>
+                    <Edge fillStyle0="2" fillStyle1="1" edges="!1391 -8|1392 -5!1392 -5|1393 -5!1393 -5|1496 155!1496 155|1495 157!1495 157|1494 159!1494 159|1487 160!1487 160|1485 160!1485 160|1384 8!1384 8|1379 3!1379 3|1376 0"/>
+                    <Edge fillStyle1="1" edges="!1376 0|1375 -1"/>
+                    <Edge fillStyle0="2" fillStyle1="2" strokeStyle="1" edges="!1375 -1[1364 10 1364 15"/>
+                    <Edge fillStyle1="2" edges="!1364 15|1364 17"/>
+                    <Edge fillStyle0="2" fillStyle1="1" edges="!1380 -25|1391 -8"/>
+                    <Edge fillStyle0="2" fillStyle1="2" strokeStyle="1" edges="!1391 -8|1408 -5"/>
+                    <Edge fillStyle0="2" strokeStyle="1" edges="!1408 -5|1408 -6"/>
+                    <Edge fillStyle1="2" edges="!1408 -5|1409 -6"/>
+                    <Edge fillStyle0="2" fillStyle1="2" strokeStyle="1" edges="!1380 -25[1395 -30 1411 -18"/>
+                    <Edge fillStyle0="2" fillStyle1="1" edges="!1375 -1|1365 -16"/>
+                    <Edge fillStyle0="2" fillStyle1="2" strokeStyle="1" edges="!1365 -16[1344 2 1357 16"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

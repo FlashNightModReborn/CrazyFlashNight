@@ -1,0 +1,63 @@
+{
+  "pack": "天网重型机械-R01",
+  "base_zip": "ts-skynet-heavy-return-r01 (1).zip",
+  "optimization": "Astra A4 HK-Tank interior-only locked-junction RDP 0.95px (38,003 -> 29,919 Flash segments, pixel-identical 2x alpha)",
+  "target_xfl": "flashswf/arts/new/Codex天网重型素材/Codex天网重型素材.xfl",
+  "anchor": "Codex天网重型素材",
+  "exports": [
+    "载具-终结者猎杀摩托",
+    "摆件-天网猎杀者坦克",
+    "摆件-天网猎杀者战机"
+  ],
+  "built_date": "2026-12-12",
+  "cutscene_upgrade_w5": {
+    "date": "2026-12-12",
+    "worker_model": "gpt-6.3-astra (effort=xhigh)",
+    "xfl_target": "flashswf/arts/new/Codex天网重型素材/Codex天网重型素材.xfl",
+    "frame_rate": 30,
+    "hk_tank_cutscenes": {
+      "count": 8,
+      "frames": 240,
+      "events": 111
+    },
+    "hk_aerial_cutscenes": {
+      "count": 8,
+      "frames": 234,
+      "events": 22
+    },
+    "vfx_parts": 10,
+    "vfx_shapes": 513,
+    "vfx_edge_segments": 4004,
+    "cutscene_events_sha256": "c91fcfe1858cc38c88919463ffac78b622e772b50bdfeb5877c7a88defc33ddb",
+    "backward_compat": "Frame 1 static props + Mototerminator unchanged (52/55 R01 files byte-identical)"
+  },
+  "articulated_treads_upgrade_w6": {
+    "date": "2026-12-12",
+    "worker_model": "gpt-6.3-astra (effort=xhigh)",
+    "workers": [
+      "T1-FrontTreads",
+      "T2-RearTreads",
+      "T3-TankTrackAssembler"
+    ],
+    "xfl_target": "flashswf/arts/new/Codex天网重型素材/Codex天网重型素材.xfl",
+    "frame_rate": 30,
+    "split_tread_svgs": 40,
+    "shared_wheel_svgs": 4,
+    "spinning_wheels_total": 20,
+    "belt_phases": 8,
+    "pitch_px": 32.46312408709453,
+    "march_speed_px_per_frame": 4.057890510886816,
+    "hk_tank_peak_segments_with_vfx": {
+      "before_w5": 34243,
+      "after_w6": 28234
+    },
+    "hk_tank_body_segments": {
+      "before_w5": 29919,
+      "after_w6": "23856-23926"
+    },
+    "symbols_total": 117,
+    "backward_compat": "Frame 1 static prop keeps 8 original named instances with upgraded W6 mc_tread_* assemblies; HK-Aerial, 10 VFX & Mototerminator unchanged"
+  },
+  "evidence_release": "https://github.com/FlashNightModReborn/cf7-evidence/releases/tag/ts-cyborg-assets-preview-20261212-v1",
+  "contract_doc": "docs/终结者与义体独立素材库-资产清单与接入契约-2026-12-12.md"
+}

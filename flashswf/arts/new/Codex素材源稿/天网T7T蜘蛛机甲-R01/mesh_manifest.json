@@ -1,0 +1,438 @@
+{
+  "convention": {
+    "units": "100 OBJ units = 1 meter (identical to T-600 Endo H=231.4)",
+    "axes_obj_y_up": "Front=+X (facing RIGHT), Up=+Y (Feet on Ground Y=0), Near=+Z, Far=-Z",
+    "axes_blender_default_import": "Front=+X (Right), Up=+Z (Ground Z=0), Near=-Y",
+    "authoring_scale": "100 px/m (1.0 SVG px = 1.0 OBJ unit; exact 1:1 scale match with T-800 175cm & T-600 220cm!)",
+    "camera_spec": "Combat Monster Slight 3/4 Side-Ortho: yaw=-14 deg (front turned slightly toward viewer so far legs & far cannon peek clearly), pitch=10 deg",
+    "cleaned_notes": "Stripped floating side debris (Duplicate01 & Material03 low fragments) and extracted the 3 stacked battle-damage turret shells into aligned separate OBJs sharing exact neck bottom Y=76.8!"
+  },
+  "projected_2d_pivots_100px_per_m": {
+    "ground_shift_svg_y": 20.93,
+    "chassis_center": [
+      -4.05,
+      -103.38
+    ],
+    "turret_neck_pivot": [
+      -17.27,
+      -97.31
+    ],
+    "gun_near_pivot": [
+      -22.36,
+      -132.53
+    ],
+    "gun_far_pivot": [
+      2.76,
+      -149.88
+    ],
+    "legs": {
+      "front_near": {
+        "hip": [
+          33.5,
+          -57.62
+        ],
+        "knee": [
+          51.66,
+          -102.88
+        ],
+        "foot": [
+          77.03,
+          -0.0
+        ],
+        "knee_local": [
+          18.16,
+          -45.26
+        ],
+        "foot_local": [
+          25.37,
+          102.88
+        ]
+      },
+      "rear_near": {
+        "hip": [
+          -46.99,
+          -62.29
+        ],
+        "knee": [
+          -75.35,
+          -108.31
+        ],
+        "foot": [
+          -123.0,
+          -9.84
+        ],
+        "knee_local": [
+          -28.36,
+          -46.02
+        ],
+        "foot_local": [
+          -47.65,
+          98.47
+        ]
+      },
+      "front_far": {
+        "hip": [
+          48.59,
+          -68.14
+        ],
+        "knee": [
+          76.95,
+          -125.52
+        ],
+        "foot": [
+          124.59,
+          -33.13
+        ],
+        "knee_local": [
+          28.36,
+          -57.38
+        ],
+        "foot_local": [
+          47.64,
+          92.39
+        ]
+      },
+      "rear_far": {
+        "hip": [
+          -35.09,
+          -70.58
+        ],
+        "knee": [
+          -44.77,
+          -129.61
+        ],
+        "foot": [
+          -78.63,
+          -40.75
+        ],
+        "knee_local": [
+          -9.68,
+          -59.03
+        ],
+        "foot_local": [
+          -33.86,
+          88.86
+        ]
+      }
+    }
+  },
+  "models": {
+    "t7t_spider_intact": {
+      "slug": "t7t_spider_intact",
+      "obj": "t7t_spider_intact.obj",
+      "mtl": "t7t_spider_intact.mtl",
+      "vertices": 1751,
+      "faces": 3000,
+      "bbox_min": [
+        -107.28,
+        0.0,
+        -108.22
+      ],
+      "bbox_max": [
+        107.28,
+        175.83,
+        108.22
+      ],
+      "size": [
+        214.56,
+        175.83,
+        216.44
+      ],
+      "materials": {
+        "mesh0223mat": "t7t_spider_mesh0223mat_diffuse.png"
+      },
+      "groups": {
+        "spider_chassis_core": {
+          "material": "mesh0223mat",
+          "faces": 514,
+          "bbox_min": [
+            -54.8,
+            40.64,
+            -50.26
+          ],
+          "bbox_max": [
+            46.58,
+            126.63,
+            50.92
+          ],
+          "size": [
+            101.38,
+            85.99,
+            101.18
+          ]
+        },
+        "spider_gun_far": {
+          "material": "mesh0223mat",
+          "faces": 376,
+          "bbox_min": [
+            -73.6,
+            85.31,
+            -78.53
+          ],
+          "bbox_max": [
+            53.5,
+            158.07,
+            -24.45
+          ],
+          "size": [
+            127.1,
+            72.76,
+            54.08
+          ]
+        },
+        "spider_gun_near": {
+          "material": "mesh0223mat",
+          "faces": 376,
+          "bbox_min": [
+            -73.7,
+            85.32,
+            24.45
+          ],
+          "bbox_max": [
+            53.4,
+            158.07,
+            78.53
+          ],
+          "size": [
+            127.1,
+            72.75,
+            54.08
+          ]
+        },
+        "spider_leg_front_far": {
+          "material": "mesh0223mat",
+          "faces": 237,
+          "bbox_min": [
+            30.6,
+            0.0,
+            -108.22
+          ],
+          "bbox_max": [
+            107.28,
+            96.91,
+            -31.23
+          ],
+          "size": [
+            76.68,
+            96.91,
+            76.99
+          ]
+        },
+        "spider_leg_front_near": {
+          "material": "mesh0223mat",
+          "faces": 237,
+          "bbox_min": [
+            30.6,
+            0.0,
+            31.23
+          ],
+          "bbox_max": [
+            107.28,
+            96.91,
+            108.22
+          ],
+          "size": [
+            76.68,
+            96.91,
+            76.99
+          ]
+        },
+        "spider_leg_rear_far": {
+          "material": "mesh0223mat",
+          "faces": 237,
+          "bbox_min": [
+            -107.28,
+            0.0,
+            -101.58
+          ],
+          "bbox_max": [
+            -30.6,
+            96.91,
+            -24.59
+          ],
+          "size": [
+            76.68,
+            96.91,
+            76.99
+          ]
+        },
+        "spider_leg_rear_near": {
+          "material": "mesh0223mat",
+          "faces": 237,
+          "bbox_min": [
+            -107.28,
+            0.0,
+            24.59
+          ],
+          "bbox_max": [
+            -30.6,
+            96.91,
+            101.58
+          ],
+          "size": [
+            76.68,
+            96.91,
+            76.99
+          ]
+        },
+        "spider_turret_intact": {
+          "material": "mesh0223mat",
+          "faces": 786,
+          "bbox_min": [
+            -85.38,
+            76.8,
+            -94.27
+          ],
+          "bbox_max": [
+            49.84,
+            175.83,
+            94.27
+          ],
+          "size": [
+            135.22,
+            99.03,
+            188.54
+          ]
+        }
+      }
+    },
+    "t7t_spider_turret_dmg1": {
+      "slug": "t7t_spider_turret_dmg1",
+      "obj": "t7t_spider_turret_dmg1.obj",
+      "mtl": "t7t_spider_turret_dmg1.mtl",
+      "vertices": 1228,
+      "faces": 2110,
+      "bbox_min": [
+        -85.31,
+        76.8,
+        -96.12
+      ],
+      "bbox_max": [
+        49.78,
+        197.58,
+        96.12
+      ],
+      "size": [
+        135.09,
+        120.78,
+        192.24
+      ],
+      "materials": {
+        "mesh0223mat": "t7t_spider_mesh0223mat_diffuse.png"
+      },
+      "groups": {
+        "t7t_spider_turret_dmg1": {
+          "material": "mesh0223mat",
+          "faces": 2110,
+          "bbox_min": [
+            -85.31,
+            76.8,
+            -96.12
+          ],
+          "bbox_max": [
+            49.78,
+            197.58,
+            96.12
+          ],
+          "size": [
+            135.09,
+            120.78,
+            192.24
+          ]
+        }
+      }
+    },
+    "t7t_spider_turret_dmg2": {
+      "slug": "t7t_spider_turret_dmg2",
+      "obj": "t7t_spider_turret_dmg2.obj",
+      "mtl": "t7t_spider_turret_dmg2.mtl",
+      "vertices": 2988,
+      "faces": 1934,
+      "bbox_min": [
+        -85.57,
+        76.8,
+        -95.66
+      ],
+      "bbox_max": [
+        50.03,
+        201.48,
+        95.66
+      ],
+      "size": [
+        135.6,
+        124.68,
+        191.32
+      ],
+      "materials": {
+        "mesh0223mat": "t7t_spider_mesh0223mat_diffuse.png"
+      },
+      "groups": {
+        "t7t_spider_turret_dmg2": {
+          "material": "mesh0223mat",
+          "faces": 1934,
+          "bbox_min": [
+            -85.57,
+            76.8,
+            -95.66
+          ],
+          "bbox_max": [
+            50.03,
+            201.48,
+            95.66
+          ],
+          "size": [
+            135.6,
+            124.68,
+            191.32
+          ]
+        }
+      }
+    },
+    "t7t_spider_turret_wreck": {
+      "slug": "t7t_spider_turret_wreck",
+      "obj": "t7t_spider_turret_wreck.obj",
+      "mtl": "t7t_spider_turret_wreck.mtl",
+      "vertices": 1227,
+      "faces": 2142,
+      "bbox_min": [
+        -80.64,
+        76.8,
+        -93.24
+      ],
+      "bbox_max": [
+        45.11,
+        219.7,
+        93.24
+      ],
+      "size": [
+        125.75,
+        142.9,
+        186.48
+      ],
+      "materials": {
+        "mesh0223mat": "t7t_spider_mesh0223mat_diffuse.png"
+      },
+      "groups": {
+        "t7t_spider_turret_wreck": {
+          "material": "mesh0223mat",
+          "faces": 2142,
+          "bbox_min": [
+            -80.64,
+            76.8,
+            -93.24
+          ],
+          "bbox_max": [
+            45.11,
+            219.7,
+            93.24
+          ],
+          "size": [
+            125.75,
+            142.9,
+            186.48
+          ]
+        }
+      }
+    }
+  }
+}
