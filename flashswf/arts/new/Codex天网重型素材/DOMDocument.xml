@@ -1,0 +1,164 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMDocument xmlns="http://ns.adobe.com/xfl/2008/" width="1024" height="576" frameRate="30" xflVersion="2.2" creatorInfo="Adobe Flash Professional CS6" platform="Windows" majorVersion="12" buildNumber="481" versionInfo="Saved by Adobe Flash Windows 12.0 build 481" backgroundColor="#333333">
+  <folders>
+    <DOMFolderItem name="SkynetHeavy" itemID="6cfa0412-34a5538a"/>
+    <DOMFolderItem name="SkynetHeavy/hk_aerial" itemID="6cfa0412-1b74f38f"/>
+    <DOMFolderItem name="SkynetHeavy/hk_tank" itemID="6cfa0412-7e71bfdb"/>
+    <DOMFolderItem name="SkynetHeavy/mototerminator" itemID="6cfa0412-01121fbb"/>
+    <DOMFolderItem name="SkynetHeavy/rig" itemID="6cfa0412-6b9191ec"/>
+    <DOMFolderItem name="SkynetHeavy/rig/hk_aerial" itemID="6cfa0412-12cd012b"/>
+    <DOMFolderItem name="SkynetHeavy/rig/hk_tank" itemID="6cfa0412-3d20bdf1"/>
+    <DOMFolderItem name="SkynetHeavy/rig/mototerminator" itemID="6cfa0412-1534ee4a"/>
+    <DOMFolderItem name="SkynetHeavy/Actions" itemID="6cfa0412-42cabcea"/>
+    <DOMFolderItem name="SkynetHeavy/Actions/hk_aerial" itemID="6cfa0412-1cd0fdd5"/>
+    <DOMFolderItem name="SkynetHeavy/Actions/hk_tank" itemID="6cfa0412-010b090b"/>
+    <DOMFolderItem name="SkynetHeavy/VFX" itemID="6cfa0412-32b4d98c"/>
+    <DOMFolderItem name="SkynetHeavy/hk_tank/cutscenes" itemID="6cfa0412-171f11e3"/>
+    <DOMFolderItem name="SkynetHeavy/hk_tank/treads" itemID="6cfa0412-3a6f5982"/>
+  </folders>
+  <media/>
+  <symbols>
+    <Include href="Codex天网重型素材.xml" itemID="6cfa0412-417c323f" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_aerial/claw_far.xml" itemID="6cfa0412-32983bd0" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_aerial/claw_near.xml" itemID="6cfa0412-6bd58f0d" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_aerial/fuselage.xml" itemID="6cfa0412-4264d619" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_aerial/jet_plume.xml" itemID="6cfa0412-10585f7d" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_aerial/nose_gun.xml" itemID="6cfa0412-4985a8e0" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_aerial/thruster_far.xml" itemID="6cfa0412-59164c6b" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_aerial/thruster_near_inner.xml" itemID="6cfa0412-01f591ac" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_aerial/thruster_near_outer.xml" itemID="6cfa0412-2d457a9b" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/gun_far.xml" itemID="6cfa0412-1589b210" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/gun_near.xml" itemID="6cfa0412-03ef70e1" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/hull.xml" itemID="6cfa0412-1ccacb8f" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/turret.xml" itemID="6cfa0412-44290378" loadImmediate="false"/>
+    <Include href="SkynetHeavy/mototerminator/chassis.xml" itemID="6cfa0412-06814b59" loadImmediate="false"/>
+    <Include href="SkynetHeavy/mototerminator/gun_far.xml" itemID="6cfa0412-2da73f26" loadImmediate="false"/>
+    <Include href="SkynetHeavy/mototerminator/gun_near.xml" itemID="6cfa0412-767da29d" loadImmediate="false"/>
+    <Include href="SkynetHeavy/mototerminator/wheel_blur.xml" itemID="6cfa0412-1acaf3ec" loadImmediate="false"/>
+    <Include href="SkynetHeavy/mototerminator/wheel_front.xml" itemID="6cfa0412-4bbb2000" loadImmediate="false"/>
+    <Include href="SkynetHeavy/mototerminator/wheel_rear.xml" itemID="6cfa0412-450cce8e" loadImmediate="false"/>
+    <Include href="SkynetHeavy/rig/hk_aerial/claw_far_mc.xml" itemID="6cfa0412-4b014424" loadImmediate="false"/>
+    <Include href="SkynetHeavy/rig/hk_aerial/claw_near_mc.xml" itemID="6cfa0412-254a14aa" loadImmediate="false"/>
+    <Include href="SkynetHeavy/rig/hk_aerial/fuselage_mc.xml" itemID="6cfa0412-0350c779" loadImmediate="false"/>
+    <Include href="SkynetHeavy/rig/hk_aerial/jet_plume_mc.xml" itemID="6cfa0412-37f2066b" loadImmediate="false"/>
+    <Include href="SkynetHeavy/rig/hk_aerial/nose_gun_mc.xml" itemID="6cfa0412-123c4c6b" loadImmediate="false"/>
+    <Include href="SkynetHeavy/rig/hk_aerial/thruster_far_mc.xml" itemID="6cfa0412-3add9a60" loadImmediate="false"/>
+    <Include href="SkynetHeavy/rig/hk_aerial/thruster_far_unit_mc.xml" itemID="6cfa0412-7cb213b1" loadImmediate="false"/>
+    <Include href="SkynetHeavy/rig/hk_aerial/thruster_near_inner_mc.xml" itemID="6cfa0412-5eaae0ac" loadImmediate="false"/>
+    <Include href="SkynetHeavy/rig/hk_aerial/thruster_near_inner_unit_mc.xml" itemID="6cfa0412-487b98ff" loadImmediate="false"/>
+    <Include href="SkynetHeavy/rig/hk_aerial/thruster_near_outer_mc.xml" itemID="6cfa0412-70c436a4" loadImmediate="false"/>
+    <Include href="SkynetHeavy/rig/hk_aerial/thruster_near_outer_unit_mc.xml" itemID="6cfa0412-39367488" loadImmediate="false"/>
+    <Include href="SkynetHeavy/rig/hk_tank/gun_far_mc.xml" itemID="6cfa0412-40a0604c" loadImmediate="false"/>
+    <Include href="SkynetHeavy/rig/hk_tank/gun_near_mc.xml" itemID="6cfa0412-72cfd7dd" loadImmediate="false"/>
+    <Include href="SkynetHeavy/rig/hk_tank/hull_mc.xml" itemID="6cfa0412-21be779e" loadImmediate="false"/>
+    <Include href="SkynetHeavy/rig/hk_tank/turret_mc.xml" itemID="6cfa0412-497e3d65" loadImmediate="false"/>
+    <Include href="SkynetHeavy/rig/mototerminator/chassis_mc.xml" itemID="6cfa0412-45459ccb" loadImmediate="false"/>
+    <Include href="SkynetHeavy/rig/mototerminator/gun_far_mc.xml" itemID="6cfa0412-4f24e0f4" loadImmediate="false"/>
+    <Include href="SkynetHeavy/rig/mototerminator/gun_near_mc.xml" itemID="6cfa0412-08f36835" loadImmediate="false"/>
+    <Include href="SkynetHeavy/rig/mototerminator/wheel_blur_mc.xml" itemID="6cfa0412-1a0cf29e" loadImmediate="false"/>
+    <Include href="SkynetHeavy/rig/mototerminator/wheel_front_mc.xml" itemID="6cfa0412-44a46e3f" loadImmediate="false"/>
+    <Include href="SkynetHeavy/rig/mototerminator/wheel_rear_mc.xml" itemID="6cfa0412-4332fc76" loadImmediate="false"/>
+    <Include href="摆件-天网猎杀者坦克.xml" itemID="6cfa0412-0fc5de2f" loadImmediate="false"/>
+    <Include href="摆件-天网猎杀者战机.xml" itemID="6cfa0412-122de2f3" loadImmediate="false"/>
+    <Include href="载具-终结者猎杀摩托.xml" itemID="6cfa0412-60f791c7" loadImmediate="false"/>
+    <Include href="SkynetHeavy/Actions/hk_aerial/俯冲轰炸.xml" itemID="6cfa0412-269f1fb5" loadImmediate="false"/>
+    <Include href="SkynetHeavy/Actions/hk_aerial/倾转加速.xml" itemID="6cfa0412-4e595c4d" loadImmediate="false"/>
+    <Include href="SkynetHeavy/Actions/hk_aerial/受损失衡.xml" itemID="6cfa0412-48d826cf" loadImmediate="false"/>
+    <Include href="SkynetHeavy/Actions/hk_aerial/坠毁殉爆.xml" itemID="6cfa0412-3e08b0cb" loadImmediate="false"/>
+    <Include href="SkynetHeavy/Actions/hk_aerial/悬停警戒.xml" itemID="6cfa0412-00528707" loadImmediate="false"/>
+    <Include href="SkynetHeavy/Actions/hk_aerial/机首扫射.xml" itemID="6cfa0412-421f0ac8" loadImmediate="false"/>
+    <Include href="SkynetHeavy/Actions/hk_aerial/猎爪抓捕.xml" itemID="6cfa0412-319ca4c6" loadImmediate="false"/>
+    <Include href="SkynetHeavy/Actions/hk_aerial/高速巡航.xml" itemID="6cfa0412-3c36083e" loadImmediate="false"/>
+    <Include href="SkynetHeavy/VFX/vfx_armor_hit.xml" itemID="6cfa0412-01e45fce" loadImmediate="false"/>
+    <Include href="SkynetHeavy/VFX/vfx_colossus_boom.xml" itemID="6cfa0412-38e1a27b" loadImmediate="false"/>
+    <Include href="SkynetHeavy/VFX/vfx_heavy_muzzle_a.xml" itemID="6cfa0412-39562457" loadImmediate="false"/>
+    <Include href="SkynetHeavy/VFX/vfx_heavy_muzzle_b.xml" itemID="6cfa0412-255b3b31" loadImmediate="false"/>
+    <Include href="SkynetHeavy/VFX/vfx_hover_wash.xml" itemID="6cfa0412-03f483f3" loadImmediate="false"/>
+    <Include href="SkynetHeavy/VFX/vfx_jet_overdrive.xml" itemID="6cfa0412-2377f209" loadImmediate="false"/>
+    <Include href="SkynetHeavy/VFX/vfx_searchlight_cone.xml" itemID="6cfa0412-22855179" loadImmediate="false"/>
+    <Include href="SkynetHeavy/VFX/vfx_siege_beam.xml" itemID="6cfa0412-3672d969" loadImmediate="false"/>
+    <Include href="SkynetHeavy/VFX/vfx_siege_charge.xml" itemID="6cfa0412-05a5c365" loadImmediate="false"/>
+    <Include href="SkynetHeavy/VFX/vfx_tread_dust.xml" itemID="6cfa0412-0a4eb483" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/cutscenes/仰射防空.xml" itemID="6cfa0412-7185771d" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/cutscenes/俯射清场.xml" itemID="6cfa0412-14bf9089" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/cutscenes/受创震荡.xml" itemID="6cfa0412-0db8bc40" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/cutscenes/巡航待机.xml" itemID="6cfa0412-546c8369" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/cutscenes/平射齐射.xml" itemID="6cfa0412-25d82c0b" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/cutscenes/战损瘫痪与殉爆.xml" itemID="6cfa0412-3c5a89f9" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/cutscenes/过载双光束.xml" itemID="6cfa0412-5f3369c1" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/cutscenes/重装甲行进.xml" itemID="6cfa0412-43f0c65f" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/mc_tread_front_far.xml" itemID="6cfa0412-5a68446b" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/mc_tread_front_near.xml" itemID="6cfa0412-122c09c8" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/mc_tread_rear_far.xml" itemID="6cfa0412-3cb28af5" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/mc_tread_rear_near.xml" itemID="6cfa0412-6b974dca" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/treads/tread_front_far_armor.xml" itemID="6cfa0412-369cff4d" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/treads/tread_front_far_backing.xml" itemID="6cfa0412-65dff4c3" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/treads/tread_front_far_belt_p0.xml" itemID="6cfa0412-00ca9546" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/treads/tread_front_far_belt_p1.xml" itemID="6cfa0412-69928a9f" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/treads/tread_front_far_belt_p2.xml" itemID="6cfa0412-5c489dd9" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/treads/tread_front_far_belt_p3.xml" itemID="6cfa0412-220d9993" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/treads/tread_front_far_belt_p4.xml" itemID="6cfa0412-1da5d45f" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/treads/tread_front_far_belt_p5.xml" itemID="6cfa0412-566e017c" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/treads/tread_front_far_belt_p6.xml" itemID="6cfa0412-57893e7b" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/treads/tread_front_far_belt_p7.xml" itemID="6cfa0412-4a3ef7b8" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/treads/tread_front_near_armor.xml" itemID="6cfa0412-5ea7e3ba" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/treads/tread_front_near_backing.xml" itemID="6cfa0412-1cfa3ff8" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/treads/tread_front_near_belt_p0.xml" itemID="6cfa0412-4e443ce3" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/treads/tread_front_near_belt_p1.xml" itemID="6cfa0412-29bce0b3" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/treads/tread_front_near_belt_p2.xml" itemID="6cfa0412-0129770b" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/treads/tread_front_near_belt_p3.xml" itemID="6cfa0412-1a1e0b00" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/treads/tread_front_near_belt_p4.xml" itemID="6cfa0412-10bd7cd6" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/treads/tread_front_near_belt_p5.xml" itemID="6cfa0412-35115914" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/treads/tread_front_near_belt_p6.xml" itemID="6cfa0412-7176c7b3" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/treads/tread_front_near_belt_p7.xml" itemID="6cfa0412-23bdb729" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/treads/tread_rear_far_armor.xml" itemID="6cfa0412-67d711f0" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/treads/tread_rear_far_backing.xml" itemID="6cfa0412-6b326d33" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/treads/tread_rear_far_belt_p0.xml" itemID="6cfa0412-7acd1e9a" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/treads/tread_rear_far_belt_p1.xml" itemID="6cfa0412-0803c4fa" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/treads/tread_rear_far_belt_p2.xml" itemID="6cfa0412-2822f7a0" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/treads/tread_rear_far_belt_p3.xml" itemID="6cfa0412-41b80731" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/treads/tread_rear_far_belt_p4.xml" itemID="6cfa0412-6a295d4b" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/treads/tread_rear_far_belt_p5.xml" itemID="6cfa0412-7de308ec" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/treads/tread_rear_far_belt_p6.xml" itemID="6cfa0412-4cd21b8d" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/treads/tread_rear_far_belt_p7.xml" itemID="6cfa0412-6a219ac1" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/treads/tread_rear_near_armor.xml" itemID="6cfa0412-3f3f12ae" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/treads/tread_rear_near_backing.xml" itemID="6cfa0412-369bd5f9" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/treads/tread_rear_near_belt_p0.xml" itemID="6cfa0412-61479ceb" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/treads/tread_rear_near_belt_p1.xml" itemID="6cfa0412-565acd69" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/treads/tread_rear_near_belt_p2.xml" itemID="6cfa0412-341b255e" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/treads/tread_rear_near_belt_p3.xml" itemID="6cfa0412-065a0983" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/treads/tread_rear_near_belt_p4.xml" itemID="6cfa0412-0ce17632" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/treads/tread_rear_near_belt_p5.xml" itemID="6cfa0412-1c85b654" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/treads/tread_rear_near_belt_p6.xml" itemID="6cfa0412-786a210d" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/treads/tread_rear_near_belt_p7.xml" itemID="6cfa0412-7b325982" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/wheel_road_far.xml" itemID="6cfa0412-7b305164" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/wheel_road_near.xml" itemID="6cfa0412-48466283" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/wheel_sprocket_far.xml" itemID="6cfa0412-436d8fd8" loadImmediate="false"/>
+    <Include href="SkynetHeavy/hk_tank/wheel_sprocket_near.xml" itemID="6cfa0412-57afb482" loadImmediate="false"/>
+  </symbols>
+  <timelines>
+    <DOMTimeline name="场景 1">
+      <layers>
+        <DOMLayer name="共享入口" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[stop();]]></script>
+              </Actionscript>
+              <elements>
+                <DOMSymbolInstance libraryItemName="Codex天网重型素材">
+                  <matrix>
+                    <Matrix/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timelines>
+</DOMDocument>

@@ -1,0 +1,2902 @@
+{
+  "schema": "t7t.combat-events.v1",
+  "fps": 30,
+  "action_count": 30,
+  "total_frames": 810,
+  "frame_base": 1,
+  "coordinates": "Local px, +X right, +Y down. hitbox [left,top,right,bottom], muzzle [x,y,degrees].",
+  "event_count": 156,
+  "event_counts": {
+    "sound": 22,
+    "telegraph": 15,
+    "shockwave": 4,
+    "shake": 36,
+    "recovery_window": 15,
+    "fire": 18,
+    "super_armor_start": 4,
+    "super_armor_end": 4,
+    "melee_hit": 37,
+    "armor_break": 1
+  },
+  "groups": [
+    {
+      "id": "A",
+      "title": "机动与登场",
+      "actions": [
+        "空手站立",
+        "空手行走",
+        "空手跑",
+        "空手跳",
+        "躲闪",
+        "登场"
+      ]
+    },
+    {
+      "id": "B",
+      "title": "等离子火控",
+      "actions": [
+        "平射",
+        "仰射",
+        "扇形扫射",
+        "蓄能重炮",
+        "散热破绽"
+      ]
+    },
+    {
+      "id": "C",
+      "title": "近战与反绕背",
+      "actions": [
+        "近战",
+        "空手攻击",
+        "震地重压",
+        "冲撞扑击",
+        "扫尾甩击"
+      ]
+    },
+    {
+      "id": "D",
+      "title": "受击破甲与死亡",
+      "actions": [
+        "被击",
+        "破甲硬直",
+        "击倒",
+        "倒地",
+        "起身",
+        "被投",
+        "血腥死",
+        "爆裂死"
+      ]
+    },
+    {
+      "id": "E",
+      "title": "红警恐怖机器人",
+      "actions": [
+        "静电停滞射线",
+        "扑跃锁钳",
+        "电锯钻切",
+        "电磁脉冲波",
+        "潜伏暴起",
+        "连环急跃"
+      ]
+    }
+  ],
+  "actions": {
+    "空手站立": {
+      "label": "空手站立",
+      "aliases": [],
+      "category": "locomotion",
+      "symbol": "T7TSpider/Actions/空手站立",
+      "fps": 30,
+      "frame_count": 30,
+      "loop": true,
+      "showcase_frame": 10,
+      "shell_keys": [
+        {
+          "frame": 1,
+          "shell": "intact"
+        }
+      ],
+      "events": [],
+      "instances": {
+        "body_instances": 360
+      }
+    },
+    "空手行走": {
+      "label": "空手行走",
+      "aliases": [],
+      "category": "locomotion",
+      "symbol": "T7TSpider/Actions/空手行走",
+      "fps": 30,
+      "frame_count": 30,
+      "loop": true,
+      "showcase_frame": 7,
+      "shell_keys": [
+        {
+          "frame": 1,
+          "shell": "intact"
+        }
+      ],
+      "events": [
+        {
+          "frame": 1,
+          "type": "sound",
+          "name": "stride",
+          "feet": [
+            "rear_near",
+            "front_far"
+          ]
+        },
+        {
+          "frame": 16,
+          "type": "sound",
+          "name": "stride",
+          "feet": [
+            "front_near",
+            "rear_far"
+          ]
+        }
+      ],
+      "instances": {
+        "body_instances": 360
+      }
+    },
+    "空手跑": {
+      "label": "空手跑",
+      "aliases": [],
+      "category": "locomotion",
+      "symbol": "T7TSpider/Actions/空手跑",
+      "fps": 30,
+      "frame_count": 18,
+      "loop": true,
+      "showcase_frame": 5,
+      "shell_keys": [
+        {
+          "frame": 1,
+          "shell": "intact"
+        }
+      ],
+      "events": [
+        {
+          "frame": 1,
+          "type": "sound",
+          "name": "stride_heavy",
+          "feet": [
+            "rear_near",
+            "front_far"
+          ]
+        },
+        {
+          "frame": 10,
+          "type": "sound",
+          "name": "stride_heavy",
+          "feet": [
+            "front_near",
+            "rear_far"
+          ]
+        }
+      ],
+      "instances": {
+        "body_instances": 216
+      }
+    },
+    "空手跳": {
+      "label": "空手跳",
+      "aliases": [],
+      "category": "locomotion",
+      "symbol": "T7TSpider/Actions/空手跳",
+      "fps": 30,
+      "frame_count": 28,
+      "loop": false,
+      "showcase_frame": 14,
+      "shell_keys": [
+        {
+          "frame": 1,
+          "shell": "intact"
+        }
+      ],
+      "events": [
+        {
+          "frame": 1,
+          "type": "telegraph",
+          "duration_frames": 6
+        },
+        {
+          "frame": 7,
+          "type": "sound",
+          "name": "hydraulic_launch"
+        },
+        {
+          "frame": 20,
+          "type": "shockwave",
+          "hitbox": [
+            -126,
+            -38,
+            126,
+            0
+          ]
+        },
+        {
+          "frame": 20,
+          "type": "shake",
+          "amplitude": 4,
+          "duration_frames": 4
+        },
+        {
+          "frame": 20,
+          "type": "sound",
+          "name": "jump_land"
+        },
+        {
+          "frame": 22,
+          "type": "recovery_window",
+          "duration_frames": 6
+        }
+      ],
+      "instances": {
+        "body_instances": 336,
+        "alpha_multipliers": 14,
+        "vfx_instances": 14,
+        "back": 6,
+        "mid": 8
+      }
+    },
+    "躲闪": {
+      "label": "躲闪",
+      "aliases": [],
+      "category": "locomotion",
+      "symbol": "T7TSpider/Actions/躲闪",
+      "fps": 30,
+      "frame_count": 18,
+      "loop": false,
+      "showcase_frame": 13,
+      "shell_keys": [
+        {
+          "frame": 1,
+          "shell": "intact"
+        }
+      ],
+      "events": [
+        {
+          "frame": 3,
+          "type": "sound",
+          "name": "hydraulic_kick"
+        },
+        {
+          "frame": 12,
+          "type": "sound",
+          "name": "claw_brake"
+        },
+        {
+          "frame": 14,
+          "type": "recovery_window",
+          "duration_frames": 4
+        }
+      ],
+      "instances": {
+        "body_instances": 216,
+        "alpha_multipliers": 6,
+        "vfx_instances": 6,
+        "mid": 6
+      }
+    },
+    "登场": {
+      "label": "登场",
+      "aliases": [],
+      "category": "locomotion",
+      "symbol": "T7TSpider/Actions/登场",
+      "fps": 30,
+      "frame_count": 32,
+      "loop": false,
+      "showcase_frame": 29,
+      "shell_keys": [
+        {
+          "frame": 1,
+          "shell": "intact"
+        }
+      ],
+      "events": [
+        {
+          "frame": 8,
+          "type": "shockwave",
+          "hitbox": [
+            -215,
+            -65,
+            215,
+            0
+          ]
+        },
+        {
+          "frame": 8,
+          "type": "shake",
+          "amplitude": 9,
+          "duration_frames": 8
+        },
+        {
+          "frame": 8,
+          "type": "sound",
+          "name": "drop_impact"
+        },
+        {
+          "frame": 11,
+          "type": "recovery_window",
+          "duration_frames": 16
+        },
+        {
+          "frame": 19,
+          "type": "sound",
+          "name": "servo_unlock",
+          "gun": "gun_far"
+        },
+        {
+          "frame": 22,
+          "type": "sound",
+          "name": "servo_unlock",
+          "gun": "gun_near"
+        },
+        {
+          "frame": 27,
+          "type": "telegraph",
+          "duration_frames": 5
+        },
+        {
+          "frame": 27,
+          "type": "sound",
+          "name": "optic_lock"
+        }
+      ],
+      "instances": {
+        "body_instances": 384,
+        "alpha_multipliers": 27,
+        "vfx_instances": 28,
+        "back": 10,
+        "mid": 13,
+        "front": 5
+      }
+    },
+    "平射": {
+      "label": "平射",
+      "aliases": [],
+      "category": "ranged",
+      "symbol": "T7TSpider/Actions/平射",
+      "fps": 30,
+      "frame_count": 16,
+      "loop": true,
+      "showcase_frame": 3,
+      "shell_keys": [
+        {
+          "frame": 1,
+          "shell": "intact"
+        }
+      ],
+      "events": [
+        {
+          "frame": 3,
+          "type": "fire",
+          "gun": "gun_near",
+          "muzzle": [
+            22.062,
+            -103.043,
+            0.0
+          ]
+        },
+        {
+          "frame": 3,
+          "type": "shake",
+          "intensity": 0.32
+        },
+        {
+          "frame": 11,
+          "type": "fire",
+          "gun": "gun_far",
+          "muzzle": [
+            52.702,
+            -124.117,
+            0.0
+          ]
+        },
+        {
+          "frame": 11,
+          "type": "shake",
+          "intensity": 0.32
+        }
+      ],
+      "instances": {
+        "body_instances": 192,
+        "vfx_instances": 2,
+        "front": 1,
+        "mid": 1
+      }
+    },
+    "仰射": {
+      "label": "仰射",
+      "aliases": [],
+      "category": "ranged",
+      "symbol": "T7TSpider/Actions/仰射",
+      "fps": 30,
+      "frame_count": 22,
+      "loop": false,
+      "showcase_frame": 8,
+      "shell_keys": [
+        {
+          "frame": 1,
+          "shell": "intact"
+        }
+      ],
+      "events": [
+        {
+          "frame": 4,
+          "type": "telegraph",
+          "duration_frames": 4
+        },
+        {
+          "frame": 8,
+          "type": "fire",
+          "gun": "gun_near",
+          "muzzle": [
+            9.94,
+            -129.65,
+            -30.0
+          ]
+        },
+        {
+          "frame": 8,
+          "type": "fire",
+          "gun": "gun_far",
+          "muzzle": [
+            32.66,
+            -160.835,
+            -30.0
+          ]
+        },
+        {
+          "frame": 8,
+          "type": "shake",
+          "intensity": 0.65
+        },
+        {
+          "frame": 12,
+          "type": "fire",
+          "gun": "gun_near",
+          "muzzle": [
+            7.513,
+            -128.219,
+            -30.0
+          ]
+        },
+        {
+          "frame": 12,
+          "type": "fire",
+          "gun": "gun_far",
+          "muzzle": [
+            29.487,
+            -160.102,
+            -30.0
+          ]
+        },
+        {
+          "frame": 12,
+          "type": "shake",
+          "intensity": 0.65
+        }
+      ],
+      "instances": {
+        "body_instances": 264,
+        "alpha_multipliers": 8,
+        "vfx_instances": 12,
+        "mid": 6,
+        "front": 6
+      }
+    },
+    "扇形扫射": {
+      "label": "扇形扫射",
+      "aliases": [],
+      "category": "ranged",
+      "symbol": "T7TSpider/Actions/扇形扫射",
+      "fps": 30,
+      "frame_count": 34,
+      "loop": false,
+      "showcase_frame": 9,
+      "shell_keys": [
+        {
+          "frame": 1,
+          "shell": "intact"
+        }
+      ],
+      "events": [
+        {
+          "frame": 3,
+          "type": "telegraph",
+          "duration_frames": 5
+        },
+        {
+          "frame": 9,
+          "type": "fire",
+          "gun": "gun_near",
+          "muzzle": [
+            17.648,
+            -120.31,
+            -23.189
+          ]
+        },
+        {
+          "frame": 12,
+          "type": "fire",
+          "gun": "gun_far",
+          "muzzle": [
+            45.059,
+            -143.748,
+            -18.664
+          ]
+        },
+        {
+          "frame": 15,
+          "type": "fire",
+          "gun": "gun_near",
+          "muzzle": [
+            21.209,
+            -110.913,
+            -11.999
+          ]
+        },
+        {
+          "frame": 18,
+          "type": "fire",
+          "gun": "gun_far",
+          "muzzle": [
+            51.235,
+            -127.591,
+            -4.477
+          ]
+        },
+        {
+          "frame": 21,
+          "type": "fire",
+          "gun": "gun_near",
+          "muzzle": [
+            23.039,
+            -98.287,
+            2.617
+          ]
+        },
+        {
+          "frame": 24,
+          "type": "fire",
+          "gun": "gun_far",
+          "muzzle": [
+            56.507,
+            -111.901,
+            7.998
+          ]
+        }
+      ],
+      "instances": {
+        "body_instances": 408,
+        "alpha_multipliers": 17,
+        "vfx_instances": 23,
+        "mid": 8,
+        "front": 15
+      }
+    },
+    "蓄能重炮": {
+      "label": "蓄能重炮",
+      "aliases": [],
+      "category": "ranged",
+      "symbol": "T7TSpider/Actions/蓄能重炮",
+      "fps": 30,
+      "frame_count": 46,
+      "loop": false,
+      "showcase_frame": 21,
+      "shell_keys": [
+        {
+          "frame": 1,
+          "shell": "intact"
+        }
+      ],
+      "events": [
+        {
+          "frame": 1,
+          "type": "super_armor_start"
+        },
+        {
+          "frame": 9,
+          "type": "telegraph",
+          "duration_frames": 12
+        },
+        {
+          "frame": 21,
+          "type": "fire",
+          "gun": "both",
+          "muzzle": [
+            16.734,
+            -107.171,
+            -0.149
+          ],
+          "duration_frames": 10
+        },
+        {
+          "frame": 21,
+          "type": "shake",
+          "gun": "both",
+          "muzzle": [
+            16.734,
+            -107.171,
+            -0.149
+          ],
+          "intensity": 1.0
+        },
+        {
+          "frame": 22,
+          "type": "shake",
+          "gun": "both",
+          "muzzle": [
+            13.587,
+            -104.057,
+            -0.9135
+          ],
+          "intensity": 0.726
+        },
+        {
+          "frame": 23,
+          "type": "shake",
+          "gun": "both",
+          "muzzle": [
+            18.4195,
+            -105.2425,
+            -0.6335
+          ],
+          "intensity": 0.539
+        },
+        {
+          "frame": 24,
+          "type": "shake",
+          "gun": "both",
+          "muzzle": [
+            20.109,
+            -106.0135,
+            -0.4425
+          ],
+          "intensity": 0.878
+        },
+        {
+          "frame": 25,
+          "type": "shake",
+          "gun": "both",
+          "muzzle": [
+            25.482,
+            -107.189,
+            -0.148
+          ],
+          "intensity": 0.64
+        },
+        {
+          "frame": 26,
+          "type": "shake",
+          "gun": "both",
+          "muzzle": [
+            26.631,
+            -107.2825,
+            -0.125
+          ],
+          "intensity": 0.467
+        },
+        {
+          "frame": 27,
+          "type": "shake",
+          "gun": "both",
+          "muzzle": [
+            21.4555,
+            -106.1955,
+            -0.399
+          ],
+          "intensity": 0.834
+        },
+        {
+          "frame": 28,
+          "type": "shake",
+          "gun": "both",
+          "muzzle": [
+            23.3695,
+            -106.43,
+            -0.3425
+          ],
+          "intensity": 0.59
+        },
+        {
+          "frame": 29,
+          "type": "shake",
+          "gun": "both",
+          "muzzle": [
+            21.2175,
+            -106.6725,
+            -0.277
+          ],
+          "intensity": 0.914
+        },
+        {
+          "frame": 30,
+          "type": "shake",
+          "gun": "both",
+          "muzzle": [
+            28.318,
+            -108.499,
+            0.193
+          ],
+          "intensity": 0.366
+        },
+        {
+          "frame": 31,
+          "type": "super_armor_end"
+        },
+        {
+          "frame": 31,
+          "type": "recovery_window",
+          "duration_frames": 10
+        }
+      ],
+      "instances": {
+        "body_instances": 552,
+        "alpha_multipliers": 56,
+        "vfx_instances": 68,
+        "mid": 12,
+        "front": 46,
+        "back": 10
+      }
+    },
+    "散热破绽": {
+      "label": "拾取",
+      "aliases": [
+        "散热破绽"
+      ],
+      "category": "ranged",
+      "symbol": "T7TSpider/Actions/散热破绽",
+      "fps": 30,
+      "frame_count": 30,
+      "loop": true,
+      "showcase_frame": 5,
+      "shell_keys": [
+        {
+          "frame": 1,
+          "shell": "intact"
+        }
+      ],
+      "events": [],
+      "instances": {
+        "body_instances": 390,
+        "alpha_multipliers": 30,
+        "vfx_instances": 33,
+        "front": 33
+      }
+    },
+    "近战": {
+      "label": "近战",
+      "aliases": [],
+      "category": "melee",
+      "symbol": "T7TSpider/Actions/近战",
+      "fps": 30,
+      "frame_count": 28,
+      "loop": false,
+      "showcase_frame": 8,
+      "shell_keys": [
+        {
+          "frame": 1,
+          "shell": "intact"
+        }
+      ],
+      "events": [
+        {
+          "frame": 5,
+          "type": "telegraph",
+          "duration_frames": 2
+        },
+        {
+          "frame": 7,
+          "type": "melee_hit",
+          "hitbox": [
+            49,
+            -221,
+            144,
+            -103
+          ],
+          "hit_id": 1
+        },
+        {
+          "frame": 8,
+          "type": "melee_hit",
+          "hitbox": [
+            49,
+            -185,
+            173,
+            -78
+          ],
+          "hit_id": 1
+        },
+        {
+          "frame": 9,
+          "type": "melee_hit",
+          "hitbox": [
+            56,
+            -116,
+            175,
+            -35
+          ],
+          "hit_id": 1
+        },
+        {
+          "frame": 18,
+          "type": "melee_hit",
+          "hitbox": [
+            73,
+            -212,
+            199,
+            -117
+          ],
+          "hit_id": 2
+        },
+        {
+          "frame": 19,
+          "type": "melee_hit",
+          "hitbox": [
+            92,
+            -176,
+            225,
+            -82
+          ],
+          "hit_id": 2
+        },
+        {
+          "frame": 20,
+          "type": "melee_hit",
+          "hitbox": [
+            106,
+            -122,
+            225,
+            -63
+          ],
+          "hit_id": 2
+        },
+        {
+          "frame": 23,
+          "type": "recovery_window",
+          "duration_frames": 6
+        }
+      ],
+      "instances": {
+        "body_instances": 336,
+        "alpha_multipliers": 16,
+        "vfx_instances": 16,
+        "front": 8,
+        "mid": 8
+      }
+    },
+    "空手攻击": {
+      "label": "空手攻击",
+      "aliases": [],
+      "category": "melee",
+      "symbol": "T7TSpider/Actions/空手攻击",
+      "fps": 30,
+      "frame_count": 26,
+      "loop": false,
+      "showcase_frame": 14,
+      "shell_keys": [
+        {
+          "frame": 1,
+          "shell": "intact"
+        }
+      ],
+      "events": [
+        {
+          "frame": 7,
+          "type": "telegraph",
+          "duration_frames": 4
+        },
+        {
+          "frame": 14,
+          "type": "melee_hit",
+          "hitbox": [
+            42,
+            -96,
+            227,
+            9
+          ],
+          "hit_id": 1
+        },
+        {
+          "frame": 14,
+          "type": "shake",
+          "strength": 7,
+          "duration_frames": 5
+        },
+        {
+          "frame": 15,
+          "type": "recovery_window",
+          "duration_frames": 4
+        }
+      ],
+      "instances": {
+        "body_instances": 312,
+        "vfx_instances": 11,
+        "front": 11,
+        "alpha_multipliers": 10
+      }
+    },
+    "震地重压": {
+      "label": "震地重压",
+      "aliases": [],
+      "category": "melee",
+      "symbol": "T7TSpider/Actions/震地重压",
+      "fps": 30,
+      "frame_count": 36,
+      "loop": false,
+      "showcase_frame": 23,
+      "shell_keys": [
+        {
+          "frame": 1,
+          "shell": "intact"
+        }
+      ],
+      "events": [
+        {
+          "frame": 3,
+          "type": "telegraph",
+          "duration_frames": 6
+        },
+        {
+          "frame": 5,
+          "type": "super_armor_start"
+        },
+        {
+          "frame": 21,
+          "type": "shockwave",
+          "hitbox": [
+            -195,
+            -75,
+            195,
+            12
+          ]
+        },
+        {
+          "frame": 21,
+          "type": "shake",
+          "strength": 10,
+          "duration_frames": 7
+        },
+        {
+          "frame": 24,
+          "type": "super_armor_end"
+        },
+        {
+          "frame": 25,
+          "type": "recovery_window",
+          "duration_frames": 12
+        }
+      ],
+      "instances": {
+        "body_instances": 432,
+        "alpha_multipliers": 15,
+        "vfx_instances": 16,
+        "back": 4,
+        "mid": 7,
+        "front": 5
+      }
+    },
+    "冲撞扑击": {
+      "label": "冲撞扑击",
+      "aliases": [],
+      "category": "melee",
+      "symbol": "T7TSpider/Actions/冲撞扑击",
+      "fps": 30,
+      "frame_count": 30,
+      "loop": false,
+      "showcase_frame": 16,
+      "shell_keys": [
+        {
+          "frame": 1,
+          "shell": "intact"
+        }
+      ],
+      "events": [
+        {
+          "frame": 5,
+          "type": "telegraph",
+          "duration_frames": 5
+        },
+        {
+          "frame": 8,
+          "type": "super_armor_start"
+        },
+        {
+          "frame": 11,
+          "type": "melee_hit",
+          "hitbox": [
+            40,
+            -134,
+            208,
+            0
+          ],
+          "hit_id": 1
+        },
+        {
+          "frame": 12,
+          "type": "melee_hit",
+          "hitbox": [
+            52,
+            -144,
+            222,
+            0
+          ],
+          "hit_id": 1
+        },
+        {
+          "frame": 13,
+          "type": "melee_hit",
+          "hitbox": [
+            57,
+            -148,
+            227,
+            0
+          ],
+          "hit_id": 1
+        },
+        {
+          "frame": 14,
+          "type": "melee_hit",
+          "hitbox": [
+            55,
+            -140,
+            225,
+            0
+          ],
+          "hit_id": 1
+        },
+        {
+          "frame": 15,
+          "type": "melee_hit",
+          "hitbox": [
+            56,
+            -142,
+            228,
+            0
+          ],
+          "hit_id": 1
+        },
+        {
+          "frame": 16,
+          "type": "melee_hit",
+          "hitbox": [
+            58,
+            -144,
+            230,
+            0
+          ],
+          "hit_id": 1
+        },
+        {
+          "frame": 17,
+          "type": "melee_hit",
+          "hitbox": [
+            54,
+            -139,
+            225,
+            0
+          ],
+          "hit_id": 1
+        },
+        {
+          "frame": 18,
+          "type": "melee_hit",
+          "hitbox": [
+            56,
+            -146,
+            225,
+            0
+          ],
+          "hit_id": 1
+        },
+        {
+          "frame": 19,
+          "type": "melee_hit",
+          "hitbox": [
+            58,
+            -152,
+            226,
+            0
+          ],
+          "hit_id": 1
+        },
+        {
+          "frame": 20,
+          "type": "melee_hit",
+          "hitbox": [
+            58,
+            -144,
+            222,
+            0
+          ],
+          "hit_id": 1
+        },
+        {
+          "frame": 21,
+          "type": "super_armor_end"
+        },
+        {
+          "frame": 22,
+          "type": "recovery_window",
+          "duration_frames": 9
+        }
+      ],
+      "instances": {
+        "body_instances": 360,
+        "alpha_multipliers": 29,
+        "vfx_instances": 29,
+        "front": 9,
+        "back": 20
+      }
+    },
+    "扫尾甩击": {
+      "label": "扫尾甩击",
+      "aliases": [],
+      "category": "melee",
+      "symbol": "T7TSpider/Actions/扫尾甩击",
+      "fps": 30,
+      "frame_count": 22,
+      "loop": false,
+      "showcase_frame": 10,
+      "shell_keys": [
+        {
+          "frame": 1,
+          "shell": "intact"
+        }
+      ],
+      "events": [
+        {
+          "frame": 4,
+          "type": "telegraph",
+          "duration_frames": 3
+        },
+        {
+          "frame": 7,
+          "type": "melee_hit",
+          "hitbox": [
+            -210,
+            -140,
+            -35,
+            -5
+          ],
+          "hit_id": 1
+        },
+        {
+          "frame": 8,
+          "type": "melee_hit",
+          "hitbox": [
+            -210,
+            -140,
+            -35,
+            -5
+          ],
+          "hit_id": 1
+        },
+        {
+          "frame": 9,
+          "type": "melee_hit",
+          "hitbox": [
+            -210,
+            -140,
+            -35,
+            -5
+          ],
+          "hit_id": 1
+        },
+        {
+          "frame": 10,
+          "type": "melee_hit",
+          "hitbox": [
+            -210,
+            -140,
+            -35,
+            -5
+          ],
+          "hit_id": 1
+        },
+        {
+          "frame": 11,
+          "type": "melee_hit",
+          "hitbox": [
+            -210,
+            -140,
+            -35,
+            -5
+          ],
+          "hit_id": 1
+        },
+        {
+          "frame": 17,
+          "type": "recovery_window",
+          "duration_frames": 6
+        }
+      ],
+      "instances": {
+        "body_instances": 264,
+        "alpha_multipliers": 10,
+        "vfx_instances": 10,
+        "mid": 6,
+        "front": 4
+      }
+    },
+    "被击": {
+      "label": "被击",
+      "aliases": [],
+      "category": "reaction",
+      "symbol": "T7TSpider/Actions/被击",
+      "fps": 30,
+      "frame_count": 12,
+      "loop": false,
+      "showcase_frame": 2,
+      "shell_keys": [
+        {
+          "frame": 1,
+          "shell": "intact"
+        }
+      ],
+      "events": [
+        {
+          "frame": 8,
+          "type": "recovery_window",
+          "duration_frames": 4
+        }
+      ],
+      "instances": {
+        "body_instances": 144,
+        "vfx_instances": 4,
+        "front": 4,
+        "alpha_multipliers": 3
+      }
+    },
+    "破甲硬直": {
+      "label": "破甲硬直",
+      "aliases": [],
+      "category": "reaction",
+      "symbol": "T7TSpider/Actions/破甲硬直",
+      "fps": 30,
+      "frame_count": 24,
+      "loop": false,
+      "showcase_frame": 6,
+      "shell_keys": [
+        {
+          "frame": 1,
+          "shell": "intact"
+        },
+        {
+          "frame": 5,
+          "shell": "dmg1"
+        }
+      ],
+      "events": [
+        {
+          "frame": 5,
+          "type": "armor_break",
+          "from": "intact",
+          "to": "dmg1"
+        },
+        {
+          "frame": 5,
+          "type": "shake",
+          "amplitude_px": 6,
+          "duration_frames": 5
+        },
+        {
+          "frame": 12,
+          "type": "recovery_window",
+          "duration_frames": 8
+        }
+      ],
+      "instances": {
+        "body_instances": 288,
+        "vfx_instances": 33,
+        "front": 33,
+        "alpha_multipliers": 28
+      }
+    },
+    "击倒": {
+      "label": "击倒",
+      "aliases": [],
+      "category": "reaction",
+      "symbol": "T7TSpider/Actions/击倒",
+      "fps": 30,
+      "frame_count": 24,
+      "loop": false,
+      "showcase_frame": 14,
+      "shell_keys": [
+        {
+          "frame": 1,
+          "shell": "intact"
+        }
+      ],
+      "events": [
+        {
+          "frame": 14,
+          "type": "shake",
+          "amplitude_px": 9,
+          "duration_frames": 6
+        }
+      ],
+      "instances": {
+        "body_instances": 288,
+        "vfx_instances": 17,
+        "front": 13,
+        "alpha_multipliers": 14,
+        "back": 4
+      }
+    },
+    "倒地": {
+      "label": "倒地",
+      "aliases": [],
+      "category": "reaction",
+      "symbol": "T7TSpider/Actions/倒地",
+      "fps": 30,
+      "frame_count": 18,
+      "loop": true,
+      "showcase_frame": 5,
+      "shell_keys": [
+        {
+          "frame": 1,
+          "shell": "intact"
+        }
+      ],
+      "events": [],
+      "instances": {
+        "body_instances": 216,
+        "vfx_instances": 5,
+        "front": 5,
+        "alpha_multipliers": 3
+      }
+    },
+    "起身": {
+      "label": "起身",
+      "aliases": [],
+      "category": "reaction",
+      "symbol": "T7TSpider/Actions/起身",
+      "fps": 30,
+      "frame_count": 24,
+      "loop": false,
+      "showcase_frame": 9,
+      "shell_keys": [
+        {
+          "frame": 1,
+          "shell": "intact"
+        }
+      ],
+      "events": [
+        {
+          "frame": 19,
+          "type": "recovery_window",
+          "duration_frames": 5
+        }
+      ],
+      "instances": {
+        "body_instances": 288,
+        "vfx_instances": 16,
+        "front": 12,
+        "alpha_multipliers": 13,
+        "back": 4
+      }
+    },
+    "被投": {
+      "label": "被投",
+      "aliases": [],
+      "category": "reaction",
+      "symbol": "T7TSpider/Actions/被投",
+      "fps": 30,
+      "frame_count": 16,
+      "loop": true,
+      "showcase_frame": 5,
+      "shell_keys": [
+        {
+          "frame": 1,
+          "shell": "intact"
+        }
+      ],
+      "events": [],
+      "instances": {
+        "body_instances": 192
+      }
+    },
+    "血腥死": {
+      "label": "血腥死",
+      "aliases": [],
+      "category": "reaction",
+      "symbol": "T7TSpider/Actions/血腥死",
+      "fps": 30,
+      "frame_count": 32,
+      "loop": false,
+      "showcase_frame": 8,
+      "shell_keys": [
+        {
+          "frame": 1,
+          "shell": "dmg2"
+        },
+        {
+          "frame": 5,
+          "shell": "wreck"
+        }
+      ],
+      "events": [
+        {
+          "frame": 15,
+          "type": "shake",
+          "amplitude_px": 5,
+          "duration_frames": 4
+        }
+      ],
+      "instances": {
+        "body_instances": 468,
+        "vfx_instances": 34,
+        "front": 26,
+        "alpha_multipliers": 30,
+        "back": 8
+      }
+    },
+    "爆裂死": {
+      "label": "爆裂死",
+      "aliases": [],
+      "category": "reaction",
+      "symbol": "T7TSpider/Actions/爆裂死",
+      "fps": 30,
+      "frame_count": 36,
+      "loop": false,
+      "showcase_frame": 14,
+      "shell_keys": [
+        {
+          "frame": 1,
+          "shell": "dmg2"
+        },
+        {
+          "frame": 11,
+          "shell": "wreck"
+        }
+      ],
+      "events": [
+        {
+          "frame": 1,
+          "type": "telegraph",
+          "duration_frames": 10
+        },
+        {
+          "frame": 11,
+          "type": "shake",
+          "amplitude_px": 15,
+          "duration_frames": 9
+        },
+        {
+          "frame": 20,
+          "type": "shake",
+          "amplitude_px": 7,
+          "duration_frames": 4
+        }
+      ],
+      "instances": {
+        "body_instances": 510,
+        "vfx_instances": 90,
+        "front": 74,
+        "alpha_multipliers": 73,
+        "back": 16
+      }
+    },
+    "静电停滞射线": {
+      "label": "静电停滞射线",
+      "aliases": [],
+      "category": "ra3",
+      "symbol": "T7TSpider/Actions/静电停滞射线",
+      "fps": 30,
+      "frame_count": 38,
+      "loop": false,
+      "showcase_frame": 18,
+      "shell_keys": [
+        {
+          "frame": 1,
+          "shell": "intact"
+        }
+      ],
+      "events": [
+        {
+          "frame": 1,
+          "type": "telegraph",
+          "duration_frames": 10
+        },
+        {
+          "frame": 11,
+          "type": "fire",
+          "gun": "optic",
+          "muzzle": [
+            52.613,
+            -126.0,
+            0
+          ],
+          "extra": {
+            "effect": "stasis_root",
+            "hitbox": [
+              70,
+              -165,
+              510,
+              -20
+            ]
+          }
+        },
+        {
+          "frame": 12,
+          "type": "melee_hit",
+          "hitbox": [
+            70,
+            -165,
+            510,
+            -20
+          ],
+          "tag": "stasis_root"
+        },
+        {
+          "frame": 15,
+          "type": "fire",
+          "gun": "optic",
+          "muzzle": [
+            56.313,
+            -126.0,
+            0
+          ],
+          "extra": {
+            "effect": "stasis_root",
+            "hitbox": [
+              70,
+              -165,
+              510,
+              -20
+            ]
+          }
+        },
+        {
+          "frame": 18,
+          "type": "melee_hit",
+          "hitbox": [
+            70,
+            -165,
+            510,
+            -20
+          ],
+          "tag": "stasis_root"
+        },
+        {
+          "frame": 19,
+          "type": "fire",
+          "gun": "optic",
+          "muzzle": [
+            56.313,
+            -126.0,
+            0
+          ],
+          "extra": {
+            "effect": "stasis_root",
+            "hitbox": [
+              70,
+              -165,
+              510,
+              -20
+            ]
+          }
+        },
+        {
+          "frame": 23,
+          "type": "fire",
+          "gun": "optic",
+          "muzzle": [
+            56.313,
+            -126.0,
+            0
+          ],
+          "extra": {
+            "effect": "stasis_root",
+            "hitbox": [
+              70,
+              -165,
+              510,
+              -20
+            ]
+          }
+        },
+        {
+          "frame": 24,
+          "type": "melee_hit",
+          "hitbox": [
+            70,
+            -165,
+            510,
+            -20
+          ],
+          "tag": "stasis_root"
+        },
+        {
+          "frame": 27,
+          "type": "fire",
+          "gun": "optic",
+          "muzzle": [
+            56.313,
+            -126.0,
+            0
+          ],
+          "extra": {
+            "effect": "stasis_root",
+            "hitbox": [
+              70,
+              -165,
+              510,
+              -20
+            ]
+          }
+        },
+        {
+          "frame": 29,
+          "type": "recovery_window",
+          "duration_frames": 6
+        }
+      ],
+      "instances": {
+        "body_instances": 456,
+        "alpha_multipliers": 36,
+        "vfx_instances": 47,
+        "front": 47
+      }
+    },
+    "扑跃锁钳": {
+      "label": "扑跃锁钳",
+      "aliases": [],
+      "category": "ra3",
+      "symbol": "T7TSpider/Actions/扑跃锁钳",
+      "fps": 30,
+      "frame_count": 32,
+      "loop": false,
+      "showcase_frame": 13,
+      "shell_keys": [
+        {
+          "frame": 1,
+          "shell": "intact"
+        }
+      ],
+      "events": [
+        {
+          "frame": 1,
+          "type": "telegraph",
+          "duration_frames": 7
+        },
+        {
+          "frame": 8,
+          "type": "sound",
+          "name": "hydraulic_launch"
+        },
+        {
+          "frame": 18,
+          "type": "melee_hit",
+          "hitbox": [
+            15,
+            -110,
+            200,
+            8
+          ],
+          "hit_id": 1
+        },
+        {
+          "frame": 18,
+          "type": "shake",
+          "strength": 9,
+          "duration_frames": 1
+        },
+        {
+          "frame": 19,
+          "type": "melee_hit",
+          "hitbox": [
+            15,
+            -110,
+            200,
+            8
+          ],
+          "hit_id": 1
+        },
+        {
+          "frame": 19,
+          "type": "shake",
+          "strength": 5,
+          "duration_frames": 1
+        },
+        {
+          "frame": 20,
+          "type": "melee_hit",
+          "hitbox": [
+            15,
+            -110,
+            200,
+            8
+          ],
+          "hit_id": 1
+        },
+        {
+          "frame": 20,
+          "type": "shake",
+          "strength": 3,
+          "duration_frames": 1
+        },
+        {
+          "frame": 23,
+          "type": "recovery_window",
+          "duration_frames": 5
+        }
+      ],
+      "instances": {
+        "body_instances": 384,
+        "alpha_multipliers": 39,
+        "vfx_instances": 41,
+        "front": 12,
+        "back": 26,
+        "mid": 3
+      }
+    },
+    "电锯钻切": {
+      "label": "电锯钻切",
+      "aliases": [],
+      "category": "ra3",
+      "symbol": "T7TSpider/Actions/电锯钻切",
+      "fps": 30,
+      "frame_count": 24,
+      "loop": true,
+      "showcase_frame": 7,
+      "shell_keys": [
+        {
+          "frame": 1,
+          "shell": "intact"
+        }
+      ],
+      "events": [
+        {
+          "frame": 3,
+          "type": "melee_hit",
+          "hitbox": [
+            35,
+            -125,
+            168,
+            6
+          ],
+          "hit_id": 1
+        },
+        {
+          "frame": 3,
+          "type": "shake",
+          "strength": 3,
+          "duration_frames": 2
+        },
+        {
+          "frame": 3,
+          "type": "sound",
+          "name": "saw_cut"
+        },
+        {
+          "frame": 7,
+          "type": "melee_hit",
+          "hitbox": [
+            35,
+            -125,
+            168,
+            6
+          ],
+          "hit_id": 2
+        },
+        {
+          "frame": 7,
+          "type": "shake",
+          "strength": 2,
+          "duration_frames": 2
+        },
+        {
+          "frame": 7,
+          "type": "sound",
+          "name": "saw_cut"
+        },
+        {
+          "frame": 11,
+          "type": "melee_hit",
+          "hitbox": [
+            35,
+            -125,
+            168,
+            6
+          ],
+          "hit_id": 3
+        },
+        {
+          "frame": 11,
+          "type": "shake",
+          "strength": 3,
+          "duration_frames": 2
+        },
+        {
+          "frame": 11,
+          "type": "sound",
+          "name": "saw_cut"
+        },
+        {
+          "frame": 15,
+          "type": "melee_hit",
+          "hitbox": [
+            35,
+            -125,
+            168,
+            6
+          ],
+          "hit_id": 4
+        },
+        {
+          "frame": 15,
+          "type": "shake",
+          "strength": 2,
+          "duration_frames": 2
+        },
+        {
+          "frame": 15,
+          "type": "sound",
+          "name": "saw_cut"
+        },
+        {
+          "frame": 19,
+          "type": "melee_hit",
+          "hitbox": [
+            35,
+            -125,
+            168,
+            6
+          ],
+          "hit_id": 5
+        },
+        {
+          "frame": 19,
+          "type": "shake",
+          "strength": 3,
+          "duration_frames": 2
+        },
+        {
+          "frame": 19,
+          "type": "sound",
+          "name": "saw_cut"
+        },
+        {
+          "frame": 23,
+          "type": "melee_hit",
+          "hitbox": [
+            35,
+            -125,
+            168,
+            6
+          ],
+          "hit_id": 6
+        },
+        {
+          "frame": 23,
+          "type": "shake",
+          "strength": 2,
+          "duration_frames": 2
+        },
+        {
+          "frame": 23,
+          "type": "sound",
+          "name": "saw_cut"
+        }
+      ],
+      "instances": {
+        "body_instances": 288,
+        "vfx_instances": 50,
+        "front": 50,
+        "alpha_multipliers": 20
+      }
+    },
+    "电磁脉冲波": {
+      "label": "电磁脉冲波",
+      "aliases": [],
+      "category": "ra3",
+      "symbol": "T7TSpider/Actions/电磁脉冲波",
+      "fps": 30,
+      "frame_count": 34,
+      "loop": false,
+      "showcase_frame": 15,
+      "shell_keys": [
+        {
+          "frame": 1,
+          "shell": "intact"
+        }
+      ],
+      "events": [
+        {
+          "frame": 1,
+          "type": "super_armor_start"
+        },
+        {
+          "frame": 1,
+          "type": "telegraph",
+          "duration_frames": 11
+        },
+        {
+          "frame": 12,
+          "type": "shockwave",
+          "hitbox": [
+            -230,
+            -170,
+            230,
+            15
+          ],
+          "tag": "emp_disable",
+          "duration_frames": 8
+        },
+        {
+          "frame": 12,
+          "type": "shake",
+          "strength": 10,
+          "duration_frames": 7
+        },
+        {
+          "frame": 20,
+          "type": "super_armor_end"
+        },
+        {
+          "frame": 20,
+          "type": "recovery_window",
+          "duration_frames": 8
+        }
+      ],
+      "instances": {
+        "body_instances": 408,
+        "alpha_multipliers": 45,
+        "vfx_instances": 47,
+        "front": 39,
+        "back": 8
+      }
+    },
+    "潜伏暴起": {
+      "label": "潜伏暴起",
+      "aliases": [],
+      "category": "ra3",
+      "symbol": "T7TSpider/Actions/潜伏暴起",
+      "fps": 30,
+      "frame_count": 28,
+      "loop": false,
+      "showcase_frame": 14,
+      "shell_keys": [
+        {
+          "frame": 1,
+          "shell": "intact"
+        }
+      ],
+      "events": [
+        {
+          "frame": 8,
+          "type": "telegraph",
+          "duration_frames": 3
+        },
+        {
+          "frame": 13,
+          "type": "melee_hit",
+          "hitbox": [
+            10,
+            -145,
+            175,
+            -5
+          ],
+          "hit_id": 1
+        },
+        {
+          "frame": 13,
+          "type": "shake",
+          "strength": 5,
+          "duration_frames": 1
+        },
+        {
+          "frame": 14,
+          "type": "melee_hit",
+          "hitbox": [
+            10,
+            -145,
+            175,
+            -5
+          ],
+          "hit_id": 1
+        },
+        {
+          "frame": 14,
+          "type": "shake",
+          "strength": 7,
+          "duration_frames": 1
+        },
+        {
+          "frame": 15,
+          "type": "melee_hit",
+          "hitbox": [
+            10,
+            -145,
+            175,
+            -5
+          ],
+          "hit_id": 1
+        },
+        {
+          "frame": 15,
+          "type": "shake",
+          "strength": 4,
+          "duration_frames": 1
+        },
+        {
+          "frame": 19,
+          "type": "sound",
+          "name": "jump_land"
+        }
+      ],
+      "instances": {
+        "body_instances": 336,
+        "alpha_multipliers": 31,
+        "vfx_instances": 32,
+        "front": 14,
+        "back": 16,
+        "mid": 2
+      }
+    },
+    "连环急跃": {
+      "label": "连环急跃",
+      "aliases": [],
+      "category": "ra3",
+      "symbol": "T7TSpider/Actions/连环急跃",
+      "fps": 30,
+      "frame_count": 22,
+      "loop": false,
+      "showcase_frame": 14,
+      "shell_keys": [
+        {
+          "frame": 1,
+          "shell": "intact"
+        }
+      ],
+      "events": [
+        {
+          "frame": 10,
+          "type": "sound",
+          "name": "jump_land"
+        },
+        {
+          "frame": 18,
+          "type": "sound",
+          "name": "claw_brake"
+        }
+      ],
+      "instances": {
+        "body_instances": 264,
+        "alpha_multipliers": 25,
+        "vfx_instances": 25,
+        "back": 21,
+        "front": 4
+      }
+    }
+  },
+  "root": {
+    "name": "敌人-天网T7T蜘蛛机甲",
+    "anchor": "Codex蜘蛛机甲素材",
+    "url": "flashswf/arts/new/Codex蜘蛛机甲素材.swf",
+    "states": [
+      {
+        "label": "空手站立",
+        "frame": 2,
+        "duration": 8,
+        "symbol": "T7TSpider/Actions/空手站立"
+      },
+      {
+        "label": "空手行走",
+        "frame": 10,
+        "duration": 8,
+        "symbol": "T7TSpider/Actions/空手行走"
+      },
+      {
+        "label": "空手跑",
+        "frame": 18,
+        "duration": 8,
+        "symbol": "T7TSpider/Actions/空手跑"
+      },
+      {
+        "label": "空手跳",
+        "frame": 26,
+        "duration": 8,
+        "symbol": "T7TSpider/Actions/空手跳"
+      },
+      {
+        "label": "空手攻击",
+        "frame": 34,
+        "duration": 8,
+        "symbol": "T7TSpider/Actions/空手攻击"
+      },
+      {
+        "label": "近战",
+        "frame": 42,
+        "duration": 8,
+        "symbol": "T7TSpider/Actions/近战"
+      },
+      {
+        "label": "拾取",
+        "frame": 50,
+        "duration": 8,
+        "symbol": "T7TSpider/Actions/散热破绽"
+      },
+      {
+        "label": "躲闪",
+        "frame": 58,
+        "duration": 8,
+        "symbol": "T7TSpider/Actions/躲闪"
+      },
+      {
+        "label": "被击",
+        "frame": 66,
+        "duration": 8,
+        "symbol": "T7TSpider/Actions/被击"
+      },
+      {
+        "label": "击倒",
+        "frame": 74,
+        "duration": 8,
+        "symbol": "T7TSpider/Actions/击倒"
+      },
+      {
+        "label": "倒地",
+        "frame": 82,
+        "duration": 8,
+        "symbol": "T7TSpider/Actions/倒地"
+      },
+      {
+        "label": "被投",
+        "frame": 90,
+        "duration": 8,
+        "symbol": "T7TSpider/Actions/被投"
+      },
+      {
+        "label": "血腥死",
+        "frame": 98,
+        "duration": 8,
+        "symbol": "T7TSpider/Actions/血腥死"
+      },
+      {
+        "label": "消失",
+        "frame": 106,
+        "duration": 8,
+        "symbol": null
+      },
+      {
+        "label": "登场",
+        "frame": 114,
+        "duration": 8,
+        "symbol": "T7TSpider/Actions/登场"
+      },
+      {
+        "label": "平射",
+        "frame": 122,
+        "duration": 8,
+        "symbol": "T7TSpider/Actions/平射"
+      },
+      {
+        "label": "仰射",
+        "frame": 130,
+        "duration": 8,
+        "symbol": "T7TSpider/Actions/仰射"
+      },
+      {
+        "label": "扇形扫射",
+        "frame": 138,
+        "duration": 8,
+        "symbol": "T7TSpider/Actions/扇形扫射"
+      },
+      {
+        "label": "蓄能重炮",
+        "frame": 146,
+        "duration": 8,
+        "symbol": "T7TSpider/Actions/蓄能重炮"
+      },
+      {
+        "label": "散热破绽",
+        "frame": 154,
+        "duration": 8,
+        "symbol": "T7TSpider/Actions/散热破绽"
+      },
+      {
+        "label": "震地重压",
+        "frame": 162,
+        "duration": 8,
+        "symbol": "T7TSpider/Actions/震地重压"
+      },
+      {
+        "label": "冲撞扑击",
+        "frame": 170,
+        "duration": 8,
+        "symbol": "T7TSpider/Actions/冲撞扑击"
+      },
+      {
+        "label": "扫尾甩击",
+        "frame": 178,
+        "duration": 8,
+        "symbol": "T7TSpider/Actions/扫尾甩击"
+      },
+      {
+        "label": "破甲硬直",
+        "frame": 186,
+        "duration": 8,
+        "symbol": "T7TSpider/Actions/破甲硬直"
+      },
+      {
+        "label": "起身",
+        "frame": 194,
+        "duration": 8,
+        "symbol": "T7TSpider/Actions/起身"
+      },
+      {
+        "label": "爆裂死",
+        "frame": 202,
+        "duration": 8,
+        "symbol": "T7TSpider/Actions/爆裂死"
+      },
+      {
+        "label": "静电停滞射线",
+        "frame": 210,
+        "duration": 8,
+        "symbol": "T7TSpider/Actions/静电停滞射线"
+      },
+      {
+        "label": "扑跃锁钳",
+        "frame": 218,
+        "duration": 8,
+        "symbol": "T7TSpider/Actions/扑跃锁钳"
+      },
+      {
+        "label": "电锯钻切",
+        "frame": 226,
+        "duration": 8,
+        "symbol": "T7TSpider/Actions/电锯钻切"
+      },
+      {
+        "label": "电磁脉冲波",
+        "frame": 234,
+        "duration": 8,
+        "symbol": "T7TSpider/Actions/电磁脉冲波"
+      },
+      {
+        "label": "潜伏暴起",
+        "frame": 242,
+        "duration": 8,
+        "symbol": "T7TSpider/Actions/潜伏暴起"
+      },
+      {
+        "label": "连环急跃",
+        "frame": 250,
+        "duration": 8,
+        "symbol": "T7TSpider/Actions/连环急跃"
+      },
+      {
+        "label": "破甲1",
+        "frame": 258,
+        "duration": 8,
+        "symbol": "T7TSpider/Checks/破甲1"
+      },
+      {
+        "label": "破甲2",
+        "frame": 266,
+        "duration": 8,
+        "symbol": "T7TSpider/Checks/破甲2"
+      },
+      {
+        "label": "残骸",
+        "frame": 274,
+        "duration": 8,
+        "symbol": "T7TSpider/Checks/残骸"
+      }
+    ]
+  },
+  "xfl": {
+    "symbols": 77,
+    "graphics": 38,
+    "movie_clips": 39,
+    "unique_item_ids": 82,
+    "shapes": 1714,
+    "segments": 29222,
+    "segment_budget": 30000,
+    "segments_remaining": 778,
+    "body": {
+      "shapes": 628,
+      "edges": 4306,
+      "segments": 19109,
+      "fill_paints": 578,
+      "fill_alpha": 0,
+      "stroke_paints": 50,
+      "stroke_alpha": 0
+    },
+    "vfx": {
+      "shapes": 1086,
+      "edges": 1141,
+      "segments": 10113,
+      "fill_paints": 1086,
+      "fill_alpha": 436
+    },
+    "vfx_by_pack": {
+      "B1": {
+        "shapes": 678,
+        "edges": 678,
+        "segments": 5814,
+        "fill_paints": 678,
+        "fill_alpha": 344
+      },
+      "C1": {
+        "shapes": 408,
+        "edges": 463,
+        "segments": 4299,
+        "fill_paints": 408,
+        "fill_alpha": 92
+      }
+    },
+    "action_instances": {
+      "body_instances": 9912,
+      "alpha_multipliers": 598,
+      "vfx_instances": 709,
+      "back": 153,
+      "mid": 80,
+      "front": 476
+    },
+    "per_graphic": {
+      "leg_rear_far_upper": {
+        "shapes": 32,
+        "edges": 130,
+        "segments": 844,
+        "fill_paints": 29,
+        "fill_alpha": 0,
+        "stroke_paints": 3,
+        "stroke_alpha": 0
+      },
+      "leg_rear_far_lower": {
+        "shapes": 26,
+        "edges": 177,
+        "segments": 721,
+        "fill_paints": 23,
+        "fill_alpha": 0,
+        "stroke_paints": 3,
+        "stroke_alpha": 0
+      },
+      "leg_front_far_upper": {
+        "shapes": 32,
+        "edges": 104,
+        "segments": 824,
+        "fill_paints": 29,
+        "fill_alpha": 0,
+        "stroke_paints": 3,
+        "stroke_alpha": 0
+      },
+      "leg_front_far_lower": {
+        "shapes": 32,
+        "edges": 192,
+        "segments": 808,
+        "fill_paints": 29,
+        "fill_alpha": 0,
+        "stroke_paints": 3,
+        "stroke_alpha": 0
+      },
+      "gun_far": {
+        "shapes": 26,
+        "edges": 193,
+        "segments": 947,
+        "fill_paints": 23,
+        "fill_alpha": 0,
+        "stroke_paints": 3,
+        "stroke_alpha": 0
+      },
+      "chassis_core": {
+        "shapes": 47,
+        "edges": 397,
+        "segments": 1764,
+        "fill_paints": 44,
+        "fill_alpha": 0,
+        "stroke_paints": 3,
+        "stroke_alpha": 0
+      },
+      "turret_intact": {
+        "shapes": 40,
+        "edges": 301,
+        "segments": 1330,
+        "fill_paints": 38,
+        "fill_alpha": 0,
+        "stroke_paints": 2,
+        "stroke_alpha": 0
+      },
+      "turret_dmg1": {
+        "shapes": 49,
+        "edges": 392,
+        "segments": 1780,
+        "fill_paints": 46,
+        "fill_alpha": 0,
+        "stroke_paints": 3,
+        "stroke_alpha": 0
+      },
+      "turret_dmg2": {
+        "shapes": 72,
+        "edges": 861,
+        "segments": 2783,
+        "fill_paints": 70,
+        "fill_alpha": 0,
+        "stroke_paints": 2,
+        "stroke_alpha": 0
+      },
+      "turret_wreck": {
+        "shapes": 52,
+        "edges": 425,
+        "segments": 1825,
+        "fill_paints": 50,
+        "fill_alpha": 0,
+        "stroke_paints": 2,
+        "stroke_alpha": 0
+      },
+      "gun_near": {
+        "shapes": 31,
+        "edges": 203,
+        "segments": 1100,
+        "fill_paints": 28,
+        "fill_alpha": 0,
+        "stroke_paints": 3,
+        "stroke_alpha": 0
+      },
+      "leg_rear_near_upper": {
+        "shapes": 30,
+        "edges": 112,
+        "segments": 658,
+        "fill_paints": 27,
+        "fill_alpha": 0,
+        "stroke_paints": 3,
+        "stroke_alpha": 0
+      },
+      "leg_rear_near_lower": {
+        "shapes": 32,
+        "edges": 232,
+        "segments": 872,
+        "fill_paints": 29,
+        "fill_alpha": 0,
+        "stroke_paints": 3,
+        "stroke_alpha": 0
+      },
+      "leg_front_near_upper": {
+        "shapes": 29,
+        "edges": 133,
+        "segments": 745,
+        "fill_paints": 26,
+        "fill_alpha": 0,
+        "stroke_paints": 3,
+        "stroke_alpha": 0
+      },
+      "leg_front_near_lower": {
+        "shapes": 32,
+        "edges": 208,
+        "segments": 843,
+        "fill_paints": 29,
+        "fill_alpha": 0,
+        "stroke_paints": 3,
+        "stroke_alpha": 0
+      },
+      "debris_plate": {
+        "shapes": 18,
+        "edges": 41,
+        "segments": 359,
+        "fill_paints": 15,
+        "fill_alpha": 0,
+        "stroke_paints": 3,
+        "stroke_alpha": 0
+      },
+      "debris_leg": {
+        "shapes": 21,
+        "edges": 73,
+        "segments": 460,
+        "fill_paints": 18,
+        "fill_alpha": 0,
+        "stroke_paints": 3,
+        "stroke_alpha": 0
+      },
+      "debris_coil": {
+        "shapes": 27,
+        "edges": 132,
+        "segments": 446,
+        "fill_paints": 25,
+        "fill_alpha": 0,
+        "stroke_paints": 2,
+        "stroke_alpha": 0
+      },
+      "vfx_laser_sight": {
+        "shapes": 23,
+        "edges": 23,
+        "segments": 172,
+        "fill_paints": 23,
+        "fill_alpha": 13
+      },
+      "vfx_muzzle_flash_a": {
+        "shapes": 19,
+        "edges": 19,
+        "segments": 178,
+        "fill_paints": 19,
+        "fill_alpha": 9
+      },
+      "vfx_muzzle_flash_b": {
+        "shapes": 24,
+        "edges": 24,
+        "segments": 233,
+        "fill_paints": 24,
+        "fill_alpha": 11
+      },
+      "vfx_charge_orb_1": {
+        "shapes": 28,
+        "edges": 28,
+        "segments": 255,
+        "fill_paints": 28,
+        "fill_alpha": 14
+      },
+      "vfx_charge_orb_2": {
+        "shapes": 48,
+        "edges": 48,
+        "segments": 474,
+        "fill_paints": 48,
+        "fill_alpha": 24
+      },
+      "vfx_charge_orb_3": {
+        "shapes": 75,
+        "edges": 75,
+        "segments": 638,
+        "fill_paints": 75,
+        "fill_alpha": 49
+      },
+      "vfx_plasma_beam": {
+        "shapes": 66,
+        "edges": 66,
+        "segments": 857,
+        "fill_paints": 66,
+        "fill_alpha": 51
+      },
+      "vfx_claw_slash": {
+        "shapes": 28,
+        "edges": 28,
+        "segments": 130,
+        "fill_paints": 28,
+        "fill_alpha": 3
+      },
+      "vfx_shockwave_ring": {
+        "shapes": 58,
+        "edges": 58,
+        "segments": 608,
+        "fill_paints": 58,
+        "fill_alpha": 55
+      },
+      "vfx_dust_burst": {
+        "shapes": 73,
+        "edges": 73,
+        "segments": 414,
+        "fill_paints": 73,
+        "fill_alpha": 37
+      },
+      "vfx_armor_sparks": {
+        "shapes": 70,
+        "edges": 70,
+        "segments": 392,
+        "fill_paints": 70,
+        "fill_alpha": 25
+      },
+      "vfx_vent_steam": {
+        "shapes": 23,
+        "edges": 23,
+        "segments": 181,
+        "fill_paints": 23,
+        "fill_alpha": 22
+      },
+      "vfx_core_explosion_1": {
+        "shapes": 68,
+        "edges": 68,
+        "segments": 830,
+        "fill_paints": 68,
+        "fill_alpha": 21
+      },
+      "vfx_core_explosion_2": {
+        "shapes": 75,
+        "edges": 75,
+        "segments": 452,
+        "fill_paints": 75,
+        "fill_alpha": 10
+      },
+      "vfx_stasis_beam": {
+        "shapes": 71,
+        "edges": 71,
+        "segments": 922,
+        "fill_paints": 71,
+        "fill_alpha": 20
+      },
+      "vfx_cutting_saw_a": {
+        "shapes": 75,
+        "edges": 89,
+        "segments": 819,
+        "fill_paints": 75,
+        "fill_alpha": 12
+      },
+      "vfx_cutting_saw_b": {
+        "shapes": 75,
+        "edges": 89,
+        "segments": 819,
+        "fill_paints": 75,
+        "fill_alpha": 12
+      },
+      "vfx_weld_sparks": {
+        "shapes": 75,
+        "edges": 97,
+        "segments": 505,
+        "fill_paints": 75,
+        "fill_alpha": 6
+      },
+      "vfx_emp_pulse": {
+        "shapes": 74,
+        "edges": 79,
+        "segments": 1019,
+        "fill_paints": 74,
+        "fill_alpha": 27
+      },
+      "vfx_pounce_trail": {
+        "shapes": 38,
+        "edges": 38,
+        "segments": 215,
+        "fill_paints": 38,
+        "fill_alpha": 15
+      }
+    }
+  },
+  "vfx_alpha": {
+    "fill_opacity_matched": 436,
+    "stroke_opacity_matched": 0,
+    "solid_channels_checked": 1086,
+    "instances_checked": 709,
+    "multipliers_matched": 598,
+    "omitted_at_or_above_0_999": 111,
+    "mismatches": 0,
+    "multiplier_format": ".4f",
+    "synthetic_fill_stroke_test": "pass"
+  },
+  "kinematics": {
+    "A": {
+      "actions": 6,
+      "frames": 156,
+      "knee_checks": 624,
+      "max_knee_error": 7.07104327562741e-10,
+      "max_hip_error": 3.320512653291668e-08,
+      "max_bone_scale_error": 6.626821313915343e-10,
+      "vfx_slots_used": [
+        "vfx_dust_burst",
+        "vfx_laser_sight",
+        "vfx_shockwave_ring"
+      ]
+    },
+    "B": {
+      "actions": 5,
+      "frames": 148,
+      "knee_checks": 592,
+      "max_knee_error": 7.070993032490232e-10,
+      "max_hip_error": 3.2429476565283834e-08,
+      "max_bone_scale_error": 6.388969353565699e-10,
+      "vfx_slots_used": [
+        "vfx_armor_sparks",
+        "vfx_charge_orb_1",
+        "vfx_charge_orb_2",
+        "vfx_charge_orb_3",
+        "vfx_dust_burst",
+        "vfx_laser_sight",
+        "vfx_muzzle_flash_a",
+        "vfx_muzzle_flash_b",
+        "vfx_plasma_beam",
+        "vfx_vent_steam"
+      ]
+    },
+    "C": {
+      "actions": 5,
+      "frames": 142,
+      "knee_checks": 568,
+      "max_knee_error": 7.070993032490232e-10,
+      "max_hip_error": 3.186024721252291e-08,
+      "max_bone_scale_error": 6.814873110272401e-10,
+      "vfx_slots_used": [
+        "vfx_claw_slash",
+        "vfx_dust_burst",
+        "vfx_laser_sight",
+        "vfx_shockwave_ring"
+      ]
+    },
+    "D": {
+      "actions": 8,
+      "frames": 186,
+      "knee_checks": 744,
+      "max_knee_error": 7.070993032490232e-10,
+      "max_hip_error": 3.842781766548095e-08,
+      "max_bone_scale_error": 6.993305934344107e-10,
+      "vfx_slots_used": [
+        "vfx_armor_sparks",
+        "vfx_charge_orb_3",
+        "vfx_core_explosion_1",
+        "vfx_core_explosion_2",
+        "vfx_dust_burst",
+        "vfx_shockwave_ring",
+        "vfx_vent_steam"
+      ]
+    },
+    "E": {
+      "actions": 6,
+      "frames": 178,
+      "knee_checks": 712,
+      "max_knee_error": 7.070993032490232e-10,
+      "max_hip_error": 3.2429482099735516e-08,
+      "max_bone_scale_error": 6.355120873990927e-10,
+      "vfx_slots_used": [
+        "vfx_armor_sparks",
+        "vfx_charge_orb_1",
+        "vfx_charge_orb_2",
+        "vfx_claw_slash",
+        "vfx_cutting_saw_a",
+        "vfx_cutting_saw_b",
+        "vfx_dust_burst",
+        "vfx_emp_pulse",
+        "vfx_laser_sight",
+        "vfx_pounce_trail",
+        "vfx_shockwave_ring",
+        "vfx_stasis_beam",
+        "vfx_vent_steam",
+        "vfx_weld_sparks"
+      ]
+    }
+  },
+  "sha256": {
+    "inputs_relative_to_repo": {
+      "flashswf/arts/new/Codex大机器人素材/Codex大机器人素材.xfl": "1b60d9e4b9422b2ecbbd23e9eeb20b66ed6cefbe8646cf45e03d0c6a1a1c580c",
+      "flashswf/arts/new/Codex大机器人素材/DOMDocument.xml": "55d167f73162384333e723c3cc0d49ee7e00997c41168fa1c976bfc19beeaf3a",
+      "flashswf/arts/new/Codex大机器人素材/MobileSettings.xml": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "flashswf/arts/new/Codex大机器人素材/PublishSettings.xml": "ef814310dfe3b4bb931042986327214bc48107f362f4c68a5b901b3c7a336d37",
+      "flashswf/arts/new/Codex素材源稿/天网T7T蜘蛛机甲-R01/data/parts.json": "ce4dc2e5839c99e365f3ef71b4a07c51cf79119204289c477fd195bd4f4d7c97",
+      "flashswf/arts/new/Codex素材源稿/天网T7T蜘蛛机甲-R01/data/states.json": "bef526bb9ca37907705b30fd4f3c94608b105d3c77c12bda1280203b5fc3ec1a",
+      "flashswf/arts/new/Codex素材源稿/天网T7T蜘蛛机甲-R01/mesh_manifest.json": "60273916e638a8a0a6472f03055240eb3ef2481def96b82f4136b47dbad17677",
+      "flashswf/arts/new/Codex素材源稿/天网T7T蜘蛛机甲-R01/parts/t7t_spider/chassis_core.svg": "404cd47482a12c37c40ac9cf43a666cbce2cfa2e1214783749a5782b356e5413",
+      "flashswf/arts/new/Codex素材源稿/天网T7T蜘蛛机甲-R01/parts/t7t_spider/debris_coil.svg": "0d2ed349341dcb9b66564c932e02b49eff460453022d144135fbbc3c991fc3e7",
+      "flashswf/arts/new/Codex素材源稿/天网T7T蜘蛛机甲-R01/parts/t7t_spider/debris_leg.svg": "292e246bf510a0da0e6efc0a50fe4cf758f2f3bea9a57a895208a9888ab6ca3e",
+      "flashswf/arts/new/Codex素材源稿/天网T7T蜘蛛机甲-R01/parts/t7t_spider/debris_plate.svg": "b31f135fa8fb0b445b816088be153e5e8625b19faad1adf83f84ee0dbe536bde",
+      "flashswf/arts/new/Codex素材源稿/天网T7T蜘蛛机甲-R01/parts/t7t_spider/gun_far.svg": "12930bd14d00e33a4045d94eeb559f3d29a4660c8c1e1f542bd4b77ce03650ff",
+      "flashswf/arts/new/Codex素材源稿/天网T7T蜘蛛机甲-R01/parts/t7t_spider/gun_near.svg": "6594ccc5f82b0fa2433242ce0850773bb4435211bb48fe053e1e45a3e4cc1098",
+      "flashswf/arts/new/Codex素材源稿/天网T7T蜘蛛机甲-R01/parts/t7t_spider/leg_front_far_lower.svg": "f3eac9ca26819c07f708c8f735f1c91221cee45b210ec5612fe1dcf7957d9ed6",
+      "flashswf/arts/new/Codex素材源稿/天网T7T蜘蛛机甲-R01/parts/t7t_spider/leg_front_far_upper.svg": "9d1f3cfb517ee8dce6a9b5e8717a6509be8c990eeb048fab2b96b4bbbc40abe2",
+      "flashswf/arts/new/Codex素材源稿/天网T7T蜘蛛机甲-R01/parts/t7t_spider/leg_front_near_lower.svg": "98812b7ecd5b61f66c7512375d30e1ca1c1f4bb592c4c50b15277c564c0bdd6a",
+      "flashswf/arts/new/Codex素材源稿/天网T7T蜘蛛机甲-R01/parts/t7t_spider/leg_front_near_upper.svg": "3dbe33adb2cc88ad3e40ea1587cce320ede779a6aa74232a894997797cc6e3a1",
+      "flashswf/arts/new/Codex素材源稿/天网T7T蜘蛛机甲-R01/parts/t7t_spider/leg_rear_far_lower.svg": "cf513feaee65df58189c8030dbef449dd2a2fb5174877cf40bb4fdb7254f27b9",
+      "flashswf/arts/new/Codex素材源稿/天网T7T蜘蛛机甲-R01/parts/t7t_spider/leg_rear_far_upper.svg": "0313c4148ca6753b04c3071595e3bc64b6b5f8209605bc762356ffd48a608e7c",
+      "flashswf/arts/new/Codex素材源稿/天网T7T蜘蛛机甲-R01/parts/t7t_spider/leg_rear_near_lower.svg": "9bc5041ff9560217649206d3b953447d294060c1e9bd35a8aed7f722df8e9612",
+      "flashswf/arts/new/Codex素材源稿/天网T7T蜘蛛机甲-R01/parts/t7t_spider/leg_rear_near_upper.svg": "a2034472418bbf2fea0fa7b56b859c9398bad59c0fc05b65276151fb2e79f2cf",
+      "flashswf/arts/new/Codex素材源稿/天网T7T蜘蛛机甲-R01/parts/t7t_spider/turret_dmg1.svg": "1eded83ebac43ea65c2142e315cf0783ec9deecf0949958b07888286abc15400",
+      "flashswf/arts/new/Codex素材源稿/天网T7T蜘蛛机甲-R01/parts/t7t_spider/turret_dmg2.svg": "75dd8c677edf17917eb3e54be835168d207e175949d822e6a411cd5c8983088f",
+      "flashswf/arts/new/Codex素材源稿/天网T7T蜘蛛机甲-R01/parts/t7t_spider/turret_intact.svg": "5e89687d2c6c6533c0f7790fcb1307f121b2a7f2dc85b8455b771b91d9671b3e",
+      "flashswf/arts/new/Codex素材源稿/天网T7T蜘蛛机甲-R01/parts/t7t_spider/turret_wreck.svg": "446552b7411d9101ee79535545123d5c4480408ea3c37b6dd44c1b37d0522fc2",
+      "flashswf/arts/things1/PublishSettings.xml": "b5d07afdc5d5dfce834f5a58c0f6b9bfe97986aed2cb3a9287890e538441822a",
+      "scripts/tools/xfl/legacy_mouse.py": "0b8ffd8f56caaf8a763edd750a9ff354bba88867946b1253d05fb9e4059ac566",
+      "tmp/astra-sprint-20261212/a3-vehicles-xfl/chase_svg.py": "1d947bceae339e575b62063f6ca9d497ffa6d11dacd5a0fe270282882bf89fd5",
+      "tmp/astra-sprint-20261212/a5-spider-monster-xfl/human_scale_175cm.svg": "520d35ac50387bb1f1956e0ebe80ae8e97f54ce862685a564a71750b30f1af7d",
+      "tmp/astra-sprint-20261212/spider-w2/b1-spider-vfx/out/vfx_parts/vfx_armor_sparks.svg": "56de76af1b841d1d9ede2e649513a20e74242a9641d94062ea8203e715a9ebad",
+      "tmp/astra-sprint-20261212/spider-w2/b1-spider-vfx/out/vfx_parts/vfx_charge_orb_1.svg": "c793b5597f297363a09d0b00838d3a432360b78e3f9ee10bfecef3daf4a3b123",
+      "tmp/astra-sprint-20261212/spider-w2/b1-spider-vfx/out/vfx_parts/vfx_charge_orb_2.svg": "8584100f610fa4122751f4d25b061be9cbb17cee3873018e81d118396dc103c4",
+      "tmp/astra-sprint-20261212/spider-w2/b1-spider-vfx/out/vfx_parts/vfx_charge_orb_3.svg": "2e51e6a2634f886e4b57b977b7d7a995e47449b78e20d2f0000c98a8d1cdcfb5",
+      "tmp/astra-sprint-20261212/spider-w2/b1-spider-vfx/out/vfx_parts/vfx_claw_slash.svg": "58959b2505bda16045051cbb3a58520d1d9b52c307790d13077bfa259ace760a",
+      "tmp/astra-sprint-20261212/spider-w2/b1-spider-vfx/out/vfx_parts/vfx_core_explosion_1.svg": "deb7e8f66648027b7a17a453d0f6375272ba32fc451ccad2f9c783e8bed0af49",
+      "tmp/astra-sprint-20261212/spider-w2/b1-spider-vfx/out/vfx_parts/vfx_core_explosion_2.svg": "8dfcb523021eebd92f0838df651934b6bb8e4246c29a33b2ad44daced39aef0f",
+      "tmp/astra-sprint-20261212/spider-w2/b1-spider-vfx/out/vfx_parts/vfx_dust_burst.svg": "229abc415504c7de0d121be4f034e8689f6e3eec408dc8a032b964809d0d425f",
+      "tmp/astra-sprint-20261212/spider-w2/b1-spider-vfx/out/vfx_parts/vfx_laser_sight.svg": "d66829444c1fe07d2cc4f21a749928741b5df96a813734d71b93a03dc683e5ce",
+      "tmp/astra-sprint-20261212/spider-w2/b1-spider-vfx/out/vfx_parts/vfx_muzzle_flash_a.svg": "da94a508e3ac9cd9e3b3f29708872ffd33b0618be164272a9e28df550e33f472",
+      "tmp/astra-sprint-20261212/spider-w2/b1-spider-vfx/out/vfx_parts/vfx_muzzle_flash_b.svg": "7c0d54b6d44fca3bf109429643183f7132018e1ff434f74227efef7eaa33c201",
+      "tmp/astra-sprint-20261212/spider-w2/b1-spider-vfx/out/vfx_parts/vfx_plasma_beam.svg": "02b209a54ee8ba77fa9d09089e8340423c7d5e928c1e93fbbb3c9a9a4f489551",
+      "tmp/astra-sprint-20261212/spider-w2/b1-spider-vfx/out/vfx_parts/vfx_shockwave_ring.svg": "562d1deb989cfa5067fc13d5553d0aa9044e84bf2033577d07c3fa666f63cc92",
+      "tmp/astra-sprint-20261212/spider-w2/b1-spider-vfx/out/vfx_parts/vfx_vent_steam.svg": "6811699a39a919b28ab7fcf3d05e4bd72fa536c0abdd7b057fa97f2831bbdf81",
+      "tmp/astra-sprint-20261212/spider-w2/b2-spider-locomotion/out/pack_a_actions.json": "30466a8f3a66fdcd80a8d2682ba4e209385af432b3e6311e104e0a67a2610c75",
+      "tmp/astra-sprint-20261212/spider-w2/b3-spider-ranged/out/pack_b_actions.json": "3482ca8e9aec64d76c228f3cb53f4f93051a8f1fb635cd86b582afb428b453ac",
+      "tmp/astra-sprint-20261212/spider-w2/b4-spider-melee/out/pack_c_actions.json": "2eca07c3d38fe6386c3e551a3e033e8b8067a494ad4bd94fa55d8a9daf5c4242",
+      "tmp/astra-sprint-20261212/spider-w2/b5-spider-reactions/out/pack_d_actions.json": "9b28bf001c0152b2e274a92405055cd658cc4a5c3d88890aa98910f05179d699",
+      "tmp/astra-sprint-20261212/spider-w2/b6-spider-assembler/build_t7t_spider_mega_xfl.py": "2c576e26fc18a54bfe204ce82d8df488fafbac6fc7e08f55b7f4d759c2b07208",
+      "tmp/astra-sprint-20261212/spider-w2/b6-spider-assembler/preview.template.html": "8a2e47db3faa7603792cbaf236a2962105f0e7801a55177fa283b388caca721e",
+      "tmp/astra-sprint-20261212/spider-w2/b6-spider-assembler/verify_showcase.cjs": "3fcf5a4cbd283d0e3ff78e2579d12caa5136d8420ad1ce3931a424231f1109ad",
+      "tmp/astra-sprint-20261212/spider-w2/c1-ra3-vfx/out/vfx_parts/vfx_cutting_saw_a.svg": "d27afb3d01c4e0412a81aca063d1832ecc71c34a458ec01b894bcaac7674c61b",
+      "tmp/astra-sprint-20261212/spider-w2/c1-ra3-vfx/out/vfx_parts/vfx_cutting_saw_b.svg": "2780c8f8983af35bdbf13d7b804cf045edfcdabc3cd531c73edc38796ad7590b",
+      "tmp/astra-sprint-20261212/spider-w2/c1-ra3-vfx/out/vfx_parts/vfx_emp_pulse.svg": "504dc9289c0f1ebaba9e2889823a0b20d2eba456fd3b2ea7ca6d6eb5a41f7048",
+      "tmp/astra-sprint-20261212/spider-w2/c1-ra3-vfx/out/vfx_parts/vfx_pounce_trail.svg": "5d0daab7bef226481bb1e0594b7b1b7d5eced7c579fb30cf5658cceab3e75ee3",
+      "tmp/astra-sprint-20261212/spider-w2/c1-ra3-vfx/out/vfx_parts/vfx_stasis_beam.svg": "df8a627c6dae0b30c887206efb3fae78e90e47ba3e49d924f86cc08a65ce9d1f",
+      "tmp/astra-sprint-20261212/spider-w2/c1-ra3-vfx/out/vfx_parts/vfx_weld_sparks.svg": "655d07fc7528fcf5b2e0aa572813bf8d50ca69862371b12c6bdde95572f11e59",
+      "tmp/astra-sprint-20261212/spider-w2/c2-ra3-actions/out/pack_e_ra3_actions.json": "4d70e9395bb8d0140009ddb207676297b1caaa5a909fb0d097745694ea549473",
+      "tmp/astra-sprint-20261212/spider-w2/shared/spider_rig_core.py": "239b50744bd88837c786a2192cc41ef9827730ede033236b656bd7f99d4e98d6",
+      "tools/cf6-audio/build.py": "2cfe16d9b5ea45f3c5dbd8ec47499c5c989ec5fa8537b06dac919992cadfff44",
+      "tools/cf6-zombie-assets/build.py": "2434a6ba4ba0e18b5089f0fce55c2790373d7076699fb0bb8a2ff7d17a1c8f98",
+      "tools/t600-assets/build.py": "697aa0a09d7d92c415e58a9e4b3b96accec26ebc446dda8729fff6b4cce3be3c",
+      "tools/tesla-map-assets/native_vector/svg_to_xfl_legacy.py": "b356afef8b5b423ae758516ba6fd247bfe1418e149fce6b163c94fbaf7a59655"
+    },
+    "outputs_relative_to_out": {
+      "Codex蜘蛛机甲素材/Codex蜘蛛机甲素材.xfl": "1b60d9e4b9422b2ecbbd23e9eeb20b66ed6cefbe8646cf45e03d0c6a1a1c580c",
+      "Codex蜘蛛机甲素材/DOMDocument.xml": "1b37971e6f14f1208cd5082fda0859e9b211996adb5a894a9f83ba29ca7b195c",
+      "Codex蜘蛛机甲素材/LIBRARY/Codex蜘蛛机甲素材.xml": "ef33b3155e9778c005ca7efbdccfbd45c3c0ed6b5f2f4e5f6ea028b7c87858f5",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Actions/仰射.xml": "5172406a8896a825dfd43433249e8f2e418de7dcdcf1dcfbb2e6a5e73344d829",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Actions/倒地.xml": "21bb2bbdb66dd5b9d79e010b0694c148c34fe6bf91f41aee156e5b069c0a576a",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Actions/冲撞扑击.xml": "7cdad84ac9896a5ddb2009e3c11b431dc5bea84f8fdb42609269816908b0e7f3",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Actions/击倒.xml": "2b681f30b78fad88a86b4235aea5043df81c86d7ca4551ce2f299cc1573cff79",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Actions/平射.xml": "00a1c130c4ae812150ba2625e72c4228a0c98c5d88ae94b8a4244655aa49520c",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Actions/扇形扫射.xml": "ac22e970edfd1196cef70e5f54f4321baffe05dff58a23ac206a0b6581e0b9f9",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Actions/扑跃锁钳.xml": "7c22f08b006228b67684ace9c5b4da7d73151520ebd6969ba6d4c6aa38ebfd32",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Actions/扫尾甩击.xml": "833f78899776779cc26d5a17ee421cf4f6e7c90df6f1e8126b905a289b5dafa2",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Actions/散热破绽.xml": "870bce5ae734fb01ae79a6fce7fe5853072617e9cf62d1392967a8ecabe6aa13",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Actions/潜伏暴起.xml": "9cce6b67b93389123fce5c4506d60a7d91d7c88e63c0b9fda99c547d602d22ed",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Actions/爆裂死.xml": "5c090d135600688b5cfd13fced3b53370de57abcc5887437511b07567a250fa4",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Actions/电磁脉冲波.xml": "7d9567bd140aded13413b3e9d557571a7ab8ddcbba54e53ec231c6902fdc6d1e",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Actions/电锯钻切.xml": "4d92b1f2b0d8e371ea1e8425e3d50de3a304a5f91fa1a08d98b3ec989c83bce8",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Actions/登场.xml": "b2e8fb5231bb0f07969409b4cccf07a19b49aa684ea7447f86c6fee08fccaf66",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Actions/破甲硬直.xml": "02074602eef1e9c05f18ef85c168d4131e1c677dedccaa5f4f6ff3a373c44e84",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Actions/空手攻击.xml": "87115357aebad30002eb081dd787e81632a1c4d1ce20afa5e652be0d2e2b4614",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Actions/空手站立.xml": "6dc37b24798e91fbebe69fbd4b1816915b283427d728da5979a0ecb551a63122",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Actions/空手行走.xml": "534e24e22e4dded1611784552216a568333e49aa1a01f69ff2d24dff78016f7d",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Actions/空手跑.xml": "c3fb7181f1fc0c1b874c38cebc1ce6e623b012590d329e98d616170edce29f3b",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Actions/空手跳.xml": "b55ed87910a4f07f2c9909a68422f132fca7643956bb1a260f6ccaa2ea3900a0",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Actions/蓄能重炮.xml": "47bd83537391428decac262c9a7d1668b15d7b3e5422f6bd780f124590d89e11",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Actions/血腥死.xml": "4c9dcad72f74f61c58d544ee5634453ef2a371c8a74ea00cc6a89462650f891a",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Actions/被击.xml": "9a8a68b25169e2db390623619b837b41885dfd8fddf68bcf07ca0ee597a6c84b",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Actions/被投.xml": "c42304460f6d0fb08b6208fb2577f958b1d1c13c6817c7f065fe29a3bae03147",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Actions/起身.xml": "930e8886e382e932ce666ddd8c62dc3588fac985e2197cefd58fae4d2dddd7e0",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Actions/躲闪.xml": "8cc31612aaa012a837f67886ee2195b7dc710d4007eaf863df5bb7ce8d8f1158",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Actions/近战.xml": "92bbc8138220f1d1698bd776f9ae84e3129f45b317933289a60432d30df7f548",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Actions/连环急跃.xml": "b7eaff9fb3f993c146ad4b028253a0116fad10dc238b90be36ff6a39c91a5c1b",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Actions/震地重压.xml": "d2fb7c0d7eefddcf3f17f2c84c787628bbdd30755d0f1302b0ab2bb55e8e23fa",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Actions/静电停滞射线.xml": "63692e813ab3814e187f136cfc1595b856b53fbfd0460d56a11c7462617840cc",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Checks/残骸.xml": "a1526f36b79f4961113ae64b2b57635f3d8e62e9101512a93b15b7a705403e91",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Checks/破甲1.xml": "9d9154e4b61337b32db04ef5db2856515005551063adf4c5f59368869eac30b1",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Checks/破甲2.xml": "c8752e6f71f8e64653594d23ec1701e9f3c81ffd28a5bda0a34c80c4b29cab29",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Parts/chassis_core.xml": "4c87eea56b33c1d7f8e1c7e16497b4b0a4072ddc35c6c7e8d13efc89c682de90",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Parts/debris_coil.xml": "f89b88da779a25799fc899238a2e9541c7eb997150dfc8d9f17c57953604fc95",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Parts/debris_leg.xml": "19b9525fb43d5b85d404b541e9cc76ada3fc5b7dc8211e371a8e0b144cced888",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Parts/debris_plate.xml": "edf122d9437cc0ed2526a0bcd7e17187ca3c9667b4d5b16c6d829906eaed2ffa",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Parts/gun_far.xml": "9b57f404523dff39bb10cad4cf12b06ad6f90f44eef0cfaedc50238425c83388",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Parts/gun_near.xml": "248126a07d1fb1fa44592b4d0b7a9cf44da0473ab4c57fdeaaee626f133b5aff",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Parts/leg_front_far_lower.xml": "2622d49292efc71f49b5f1e58ce5e596112f8c396e098a207e786210c1684ec8",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Parts/leg_front_far_upper.xml": "f382a15ec7bdea41ea0bcb7b30fd6b4fb518940d01e1c1ef638db0c9a3c55ea4",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Parts/leg_front_near_lower.xml": "9cf351faf38459b26dcb0daec1e29aaee4d99aa9d0a7e401cb7895e36ba0e19b",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Parts/leg_front_near_upper.xml": "d1ca4a6fda021a9e0ca090db7fbb97035c6570138f287ecc07f787e90a9f361a",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Parts/leg_rear_far_lower.xml": "e573c7d25dc8ce5a6d5aa6144adb0cf3895759ec8a96dd96321923432db88d66",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Parts/leg_rear_far_upper.xml": "862dc551924325ef4a00ee0dc123039cc66975ec466fd8d27b0e525637a849b1",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Parts/leg_rear_near_lower.xml": "39f7614c121d0678045bd23c4025fee9a224a876bc98eb699e467008897f87ec",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Parts/leg_rear_near_upper.xml": "2786aa5bf670a45dc1b70e2b4c05b3bfa747c41f8f2838fece84a7f2ee7527ca",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Parts/turret_dmg1.xml": "dc7a1928552964dad06f80d4f4a0a7e7f4f3264f6b1a5bb0cab0c77eb9596b2c",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Parts/turret_dmg2.xml": "2f1356d66988972a18762a2e301e5c038e8902fa58c0dc33ef062b66c65c49d8",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Parts/turret_intact.xml": "56222b18a059f7f2d257fd74b2b6a5bfb97c01e09237e2e8ed89defd3bb1360d",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/Parts/turret_wreck.xml": "6e53e10825a45eadd263a877117e1c1442d8f0238c5658f35cf2ace504515971",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/TurretShell.xml": "1293e7bbff04f4538923abf1493fbc8baaaa9a1086125acf37ef7aac2e01e9d8",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/TurretShell_dmg1.xml": "c89829bc75003b7794ab0d97713a10b3f4a46fe8b45bc13fae9e3508e6b8bee4",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/TurretShell_dmg2.xml": "8733dc22645828d1db0e011c53299df555165c177b2fe9cd87d258f4ef6477eb",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/TurretShell_wreck.xml": "e5d82a00690b1636e08faddac5cb490fa6adaf32a3b7a238201725a0a6e8065c",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/VFX/vfx_armor_sparks.xml": "e9bf7deaf04fc390f8b311f00427ceaf2558f2a1f87a544d5f1d22bc7d12667a",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/VFX/vfx_charge_orb_1.xml": "24bc0f365444bbc722c85ede93f29008acf6f2a25251456ed87e1a17874d8aa4",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/VFX/vfx_charge_orb_2.xml": "233a0cfaf559fbe845ce95f87f8c3dc9754f409de67dfef1f431c3104a065f25",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/VFX/vfx_charge_orb_3.xml": "1c68d2a18e06f302359260dec88a0df2450d52fc711ae2e173fa461ecd115ef8",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/VFX/vfx_claw_slash.xml": "42dbaea5f92b445e45b03fbaff39eb78a41c3d449fddcd8a7261167ca4008a05",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/VFX/vfx_core_explosion_1.xml": "c403c054613e9dea76aab53c9f7f5ca4f17616d2e15c8d82c234e340ca3b6f8e",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/VFX/vfx_core_explosion_2.xml": "bf20b67586772fd5f3e635c4bacaa1035e7f10acf2a6049ddfe9f331d157b337",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/VFX/vfx_cutting_saw_a.xml": "3d883cf33da8aac0ad409f7e5a41bd6062664d2dd28c2078f7c4ee208e3c0db4",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/VFX/vfx_cutting_saw_b.xml": "e8a176afdd898b3763868b9cc8d39907fc14bd922746fd046e95dec8a4850161",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/VFX/vfx_dust_burst.xml": "e24f0a667435fcf40abfe9ebcc82a70d0325a2d76940d9aa7ef387aae9a08dc2",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/VFX/vfx_emp_pulse.xml": "8fba8c48b473ba6ab65880d843cfe27a4f6e62c5fbfaedb58b467806bf4d6bef",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/VFX/vfx_laser_sight.xml": "6186c389e0057713c55f1f78d7fa18a90476d8ecb90700e1fdb0ec85a2098b9d",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/VFX/vfx_muzzle_flash_a.xml": "17bef9e3fc7ea1d67de4fa385990aeee5184fa492f70190a569ec95d8bb4f285",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/VFX/vfx_muzzle_flash_b.xml": "1fa495b3073df008ba3fbcc681a55be50aa6a4335d06d35d3e0f6f1657036970",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/VFX/vfx_plasma_beam.xml": "924419b21849a7e165a0351fbdf66c0218bb6a1729482ddbb8518bdb9504e995",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/VFX/vfx_pounce_trail.xml": "f4e5fc2a645146f09b60adac75116a67da889e6f93319eb6ece81622489303d6",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/VFX/vfx_shockwave_ring.xml": "bdbfdd60364b95b55611d91de61e2606847e208192d6132cc7028800dc4c26a0",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/VFX/vfx_stasis_beam.xml": "4ae386adadb093939c32b1f2c63d23ad22adb66ec7f040c3c93d3ec2ab22f01b",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/VFX/vfx_vent_steam.xml": "ecff1c83ae8219831869edda1cc50487234bece8ad489d3c6758a6fc33a4ed26",
+      "Codex蜘蛛机甲素材/LIBRARY/T7TSpider/VFX/vfx_weld_sparks.xml": "bf13e14ff9868ac761a986c516b928ae8a3a70b16b119d333ad87299ebcc39e3",
+      "Codex蜘蛛机甲素材/LIBRARY/敌人-天网T7T蜘蛛机甲.xml": "43dcf5e720b35fe9056c6c27d8b7a331601262afe0f5067d411c4a15e9eef198",
+      "Codex蜘蛛机甲素材/MobileSettings.xml": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "Codex蜘蛛机甲素材/PublishSettings.xml": "401c73cfd349f2e362dd7cb3e5acd4a204fe42caf9b3292483d30ad9adbd59c6",
+      "spider_30moves_showcase.png": "bcf8d4b205b244698c8cb22137bb780245f32dd03055b29075e1606899952574",
+      "spider_anim_preview.html": "1888cb612d6d819129156f71875c4572e09dfb11fab0ac01f88cf664af9a7dd0"
+    },
+    "manifest_digest": "SHA256SUMS"
+  }
+}

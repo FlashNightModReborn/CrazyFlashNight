@@ -1,0 +1,261 @@
+{
+  "units": [
+    {
+      "id": "t7t_spider",
+      "name": "天网 T7-T 四足蜘蛛机甲",
+      "pxPerMeter": 100.0,
+      "groundY": 0.0,
+      "viewBox": [
+        -295,
+        -245,
+        500,
+        275
+      ],
+      "warnUnitShapes": 1400,
+      "maxUnitShapes": 2200,
+      "scaleRef": {
+        "svg": "reference/human_scale_175cm.svg",
+        "x": -225,
+        "y": 0,
+        "scale": 1.0
+      },
+      "notes": "2.15m×1.76m 战斗怪物（100 px/m 与 175cm 原版 T-800 1:1 同框对比）；四足双段髋/膝分层动画骨架 + 完好/轻损/重损/击毁四阶炮塔壳 + 3 枚死亡残片。",
+      "parts": [
+        {
+          "id": "leg_rear_far_upper",
+          "role": "远侧后腿股节（原点在髋关节，带圆头阶梯轴承补口，色调压暗半档）",
+          "viewBox": [
+            -44,
+            -93,
+            78,
+            127
+          ],
+          "maxShapes": 180,
+          "maxFills": 10,
+          "warnShapes": 85
+        },
+        {
+          "id": "leg_rear_far_lower",
+          "role": "远侧后腿胫节+足尖（原点在膝关节，带圆头阶梯轴承补口）",
+          "viewBox": [
+            -68,
+            -34,
+            102,
+            157
+          ],
+          "maxShapes": 180,
+          "maxFills": 10,
+          "warnShapes": 85
+        },
+        {
+          "id": "leg_front_far_upper",
+          "role": "远侧前腿股节（原点在髋关节，带圆头阶梯轴承补口）",
+          "viewBox": [
+            -34,
+            -91,
+            96,
+            125
+          ],
+          "maxShapes": 180,
+          "maxFills": 10,
+          "warnShapes": 85
+        },
+        {
+          "id": "leg_front_far_lower",
+          "role": "远侧前腿胫节+足尖（原点在膝关节，带圆头阶梯轴承补口）",
+          "viewBox": [
+            -34,
+            -34,
+            116,
+            160
+          ],
+          "maxShapes": 180,
+          "maxFills": 10,
+          "warnShapes": 85
+        },
+        {
+          "id": "gun_far",
+          "role": "远侧等离子炮臂（原点在炮枢，支持俯仰 -28°..+15°）",
+          "viewBox": [
+            -90,
+            -50,
+            195,
+            100
+          ],
+          "maxShapes": 200,
+          "maxFills": 10,
+          "warnShapes": 95
+        },
+        {
+          "id": "chassis_core",
+          "role": "中央机械底盘与四髋关节座（原点在底盘质心）",
+          "viewBox": [
+            -95,
+            -75,
+            190,
+            145
+          ],
+          "maxShapes": 300,
+          "maxFills": 12,
+          "warnShapes": 140
+        },
+        {
+          "id": "turret_intact",
+          "role": "完好主炮塔流线甲壳+红眼光学狭缝（原点在炮颈枢轴）",
+          "viewBox": [
+            -115,
+            -155,
+            225,
+            185
+          ],
+          "maxShapes": 380,
+          "maxFills": 14,
+          "warnShapes": 180
+        },
+        {
+          "id": "turret_dmg1",
+          "role": "一阶轻损炮塔甲壳（对应 t7t_spider_turret_dmg1.obj，同原点无缝替换）",
+          "viewBox": [
+            -115,
+            -155,
+            225,
+            185
+          ],
+          "maxShapes": 420,
+          "maxFills": 14,
+          "warnShapes": 210
+        },
+        {
+          "id": "turret_dmg2",
+          "role": "二阶重损炮塔甲壳（对应 t7t_spider_turret_dmg2.obj，爆甲露机械内构）",
+          "viewBox": [
+            -115,
+            -155,
+            225,
+            185
+          ],
+          "maxShapes": 450,
+          "maxFills": 14,
+          "warnShapes": 220
+        },
+        {
+          "id": "turret_wreck",
+          "role": "击毁炸裂炮塔甲壳（对应 t7t_spider_turret_wreck.obj，死亡/战场残骸态）",
+          "viewBox": [
+            -115,
+            -155,
+            225,
+            185
+          ],
+          "maxShapes": 460,
+          "maxFills": 14,
+          "warnShapes": 230
+        },
+        {
+          "id": "gun_near",
+          "role": "近侧等离子炮臂（原点在炮枢，支持俯仰与开火后坐）",
+          "viewBox": [
+            -90,
+            -50,
+            195,
+            100
+          ],
+          "maxShapes": 220,
+          "maxFills": 12,
+          "warnShapes": 100
+        },
+        {
+          "id": "leg_rear_near_upper",
+          "role": "近侧后腿股节（原点在髋关节，带圆头阶梯轴承补口与液压杆）",
+          "viewBox": [
+            -62,
+            -80,
+            96,
+            114
+          ],
+          "maxShapes": 200,
+          "maxFills": 12,
+          "warnShapes": 95
+        },
+        {
+          "id": "leg_rear_near_lower",
+          "role": "近侧后腿胫节+足尖（原点在膝关节，带圆头阶梯轴承补口）",
+          "viewBox": [
+            -82,
+            -34,
+            116,
+            166
+          ],
+          "maxShapes": 200,
+          "maxFills": 12,
+          "warnShapes": 95
+        },
+        {
+          "id": "leg_front_near_upper",
+          "role": "近侧前腿股节（原点在髋关节，带圆头阶梯轴承补口与液压杆）",
+          "viewBox": [
+            -34,
+            -79,
+            86,
+            113
+          ],
+          "maxShapes": 200,
+          "maxFills": 12,
+          "warnShapes": 95
+        },
+        {
+          "id": "leg_front_near_lower",
+          "role": "近侧前腿胫节+足尖（原点在膝关节，带圆头阶梯轴承补口）",
+          "viewBox": [
+            -34,
+            -34,
+            93,
+            171
+          ],
+          "maxShapes": 200,
+          "maxFills": 12,
+          "warnShapes": 95
+        },
+        {
+          "id": "debris_plate",
+          "role": "死亡散落黑铁甲壳碎板（原点在质心）",
+          "viewBox": [
+            -45,
+            -35,
+            90,
+            70
+          ],
+          "maxShapes": 90,
+          "maxFills": 8,
+          "warnShapes": 40
+        },
+        {
+          "id": "debris_leg",
+          "role": "死亡断落机械蜘蛛腿节（原点在质心）",
+          "viewBox": [
+            -45,
+            -35,
+            90,
+            70
+          ],
+          "maxShapes": 90,
+          "maxFills": 8,
+          "warnShapes": 40
+        },
+        {
+          "id": "debris_coil",
+          "role": "死亡崩出液压缸/伺服核心（原点在质心）",
+          "viewBox": [
+            -35,
+            -35,
+            70,
+            70
+          ],
+          "maxShapes": 90,
+          "maxFills": 8,
+          "warnShapes": 40
+        }
+      ]
+    }
+  ]
+}

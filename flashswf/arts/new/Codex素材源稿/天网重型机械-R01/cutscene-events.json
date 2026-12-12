@@ -1,0 +1,3327 @@
+{
+  "schemaVersion": 2,
+  "anchor": "Codex天网重型素材",
+  "url": "flashswf/arts/new/Codex天网重型素材.swf",
+  "fps": 30,
+  "pxPerMeter": 50,
+  "actionCount": 16,
+  "frameCount": 474,
+  "instances": 12374,
+  "vfxInstances": 1394,
+  "eventCount": 133,
+  "eventTypes": {
+    "telegraph": 39,
+    "fire": 17,
+    "shake": 54,
+    "shockwave": 9,
+    "hit": 8,
+    "explosion": 4,
+    "sound": 1,
+    "grab": 1
+  },
+  "units": {
+    "hk_tank": {
+      "linkage": "摆件-天网猎杀者坦克",
+      "layersBackToFront": [
+        "VFX_Back",
+        "tread_front_far.backing",
+        "tread_front_far.belt",
+        "tread_front_far.road_1",
+        "tread_front_far.road_2",
+        "tread_front_far.road_3",
+        "tread_front_far.road_4",
+        "tread_front_far.sprocket",
+        "tread_front_far.armor",
+        "tread_rear_far.backing",
+        "tread_rear_far.belt",
+        "tread_rear_far.road_1",
+        "tread_rear_far.road_2",
+        "tread_rear_far.road_3",
+        "tread_rear_far.road_4",
+        "tread_rear_far.sprocket_1",
+        "tread_rear_far.armor",
+        "gun_far",
+        "VFX_Mid",
+        "hull",
+        "turret",
+        "gun_near",
+        "tread_rear_near.backing",
+        "tread_rear_near.belt",
+        "tread_rear_near.road_1",
+        "tread_rear_near.road_2",
+        "tread_rear_near.road_3",
+        "tread_rear_near.road_4",
+        "tread_rear_near.sprocket_1",
+        "tread_rear_near.armor",
+        "tread_front_near.backing",
+        "tread_front_near.belt",
+        "tread_front_near.road_1",
+        "tread_front_near.road_2",
+        "tread_front_near.road_3",
+        "tread_front_near.road_4",
+        "tread_front_near.sprocket",
+        "tread_front_near.armor",
+        "VFX_Front"
+      ],
+      "actions": {
+        "巡航待机": {
+          "label": "巡航待机",
+          "sourceLabel": "巡航待机",
+          "symbol": "SkynetHeavy/hk_tank/cutscenes/巡航待机",
+          "selectorFrame": 2,
+          "duration": 30,
+          "fps": 30,
+          "loop": true,
+          "summary": "炮塔缓沉，红色光锥沿废墟往返巡扫。",
+          "events": [],
+          "instances": 1140,
+          "vfxInstances": 60,
+          "visibleEdgeSegments": [
+            24574,
+            24574,
+            24574,
+            24574,
+            24574,
+            24574,
+            24574,
+            24574,
+            24574,
+            24574,
+            24574,
+            24574,
+            24574,
+            24574,
+            24574,
+            24574,
+            24574,
+            24574,
+            24574,
+            24574,
+            24574,
+            24574,
+            24574,
+            24574,
+            24574,
+            24574,
+            24574,
+            24574,
+            24574,
+            24574
+          ],
+          "peakEdgeSegments": 24574,
+          "peakFrame": 1,
+          "scroll_px_per_frame": 0.0,
+          "w5VisibleEdgeSegments": [
+            30637,
+            30637,
+            30637,
+            30637,
+            30637,
+            30637,
+            30637,
+            30637,
+            30637,
+            30637,
+            30637,
+            30637,
+            30637,
+            30637,
+            30637,
+            30637,
+            30637,
+            30637,
+            30637,
+            30637,
+            30637,
+            30637,
+            30637,
+            30637,
+            30637,
+            30637,
+            30637,
+            30637,
+            30637,
+            30637
+          ]
+        },
+        "重装甲行进": {
+          "label": "重装甲行进",
+          "sourceLabel": "重装甲行进",
+          "symbol": "SkynetHeavy/hk_tank/cutscenes/重装甲行进",
+          "selectorFrame": 10,
+          "duration": 24,
+          "fps": 30,
+          "loop": true,
+          "summary": "四组履带错拍越障，车体起伏，炮塔反向调平。",
+          "events": [],
+          "instances": 990,
+          "vfxInstances": 126,
+          "visibleEdgeSegments": [
+            25720,
+            25732,
+            25790,
+            26156,
+            26156,
+            25766,
+            25770,
+            25736,
+            25720,
+            25732,
+            25790,
+            26156,
+            26156,
+            25766,
+            25770,
+            25736,
+            25720,
+            25732,
+            25790,
+            26156,
+            26156,
+            25766,
+            25770,
+            25736
+          ],
+          "peakEdgeSegments": 26156,
+          "peakFrame": 4,
+          "scroll_px_per_frame": 4.057890510886816,
+          "w5VisibleEdgeSegments": [
+            31783,
+            31783,
+            31783,
+            32165,
+            32165,
+            31783,
+            31783,
+            31783,
+            31783,
+            31783,
+            31783,
+            32165,
+            32165,
+            31783,
+            31783,
+            31783,
+            31783,
+            31783,
+            31783,
+            32165,
+            32165,
+            31783,
+            31783,
+            31783
+          ],
+          "bottomShoeTrace": {
+            "tread_front_near": {
+              "firstShoe": [
+                342.093,
+                -2.1
+              ],
+              "maxLocalStepErrorPx": 0.0008905108867995892,
+              "maxProjectedStepErrorPx": 1.4723616970537794
+            },
+            "tread_rear_near": {
+              "firstShoe": [
+                -281.73699999999997,
+                -2.75
+              ],
+              "maxLocalStepErrorPx": 0.0008905108868564326,
+              "maxProjectedStepErrorPx": 1.3087886637662134
+            },
+            "tread_front_far": {
+              "firstShoe": [
+                360.093,
+                -14.6
+              ],
+              "maxLocalStepErrorPx": 0.0008905108867995892,
+              "maxProjectedStepErrorPx": 1.4338661751647894
+            },
+            "tread_rear_far": {
+              "firstShoe": [
+                -267.687,
+                -15.35
+              ],
+              "maxLocalStepErrorPx": 0.0008905108867995892,
+              "maxProjectedStepErrorPx": 1.2703379250252649
+            }
+          }
+        },
+        "平射齐射": {
+          "label": "平射齐射",
+          "sourceLabel": "平射齐射",
+          "symbol": "SkynetHeavy/hk_tank/cutscenes/平射齐射",
+          "selectorFrame": 18,
+          "duration": 26,
+          "fps": 30,
+          "loop": false,
+          "summary": "近侧首击、远侧接力、四管补射，液压缓冲回正。",
+          "events": [
+            {
+              "frame": 1,
+              "event": {
+                "type": "telegraph",
+                "progress": 0.1667
+              }
+            },
+            {
+              "frame": 2,
+              "event": {
+                "type": "telegraph",
+                "progress": 0.3333
+              }
+            },
+            {
+              "frame": 3,
+              "event": {
+                "type": "telegraph",
+                "progress": 0.5
+              }
+            },
+            {
+              "frame": 4,
+              "event": {
+                "type": "telegraph",
+                "progress": 0.6667
+              }
+            },
+            {
+              "frame": 5,
+              "event": {
+                "type": "telegraph",
+                "progress": 0.8333
+              }
+            },
+            {
+              "frame": 6,
+              "event": {
+                "type": "telegraph",
+                "progress": 1.0
+              }
+            },
+            {
+              "frame": 7,
+              "event": {
+                "type": "fire",
+                "guns": [
+                  "gun_near"
+                ]
+              }
+            },
+            {
+              "frame": 7,
+              "event": {
+                "type": "shake",
+                "strength": 0.83,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 8,
+              "event": {
+                "type": "shake",
+                "strength": 0.44,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 12,
+              "event": {
+                "type": "fire",
+                "guns": [
+                  "gun_far"
+                ]
+              }
+            },
+            {
+              "frame": 12,
+              "event": {
+                "type": "shake",
+                "strength": 0.83,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 13,
+              "event": {
+                "type": "shake",
+                "strength": 0.44,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 15,
+              "event": {
+                "type": "fire",
+                "guns": [
+                  "gun_far",
+                  "gun_near"
+                ]
+              }
+            },
+            {
+              "frame": 15,
+              "event": {
+                "type": "shake",
+                "strength": 1,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 15,
+              "event": {
+                "type": "shockwave"
+              }
+            },
+            {
+              "frame": 16,
+              "event": {
+                "type": "shake",
+                "strength": 0.44,
+                "duration": 1
+              }
+            }
+          ],
+          "instances": 1051,
+          "vfxInstances": 115,
+          "visibleEdgeSegments": [
+            24574,
+            24574,
+            24574,
+            24574,
+            24574,
+            24574,
+            25408,
+            25790,
+            25338,
+            25338,
+            25338,
+            26168,
+            26550,
+            25338,
+            27020,
+            27402,
+            26534,
+            26500,
+            25736,
+            25736,
+            25736,
+            24956,
+            24574,
+            24574,
+            24574,
+            24574
+          ],
+          "peakEdgeSegments": 27402,
+          "peakFrame": 16,
+          "scroll_px_per_frame": 0.0,
+          "w5VisibleEdgeSegments": [
+            30637,
+            30637,
+            30637,
+            30637,
+            30637,
+            30637,
+            31455,
+            31837,
+            31401,
+            31401,
+            31401,
+            32215,
+            32597,
+            31401,
+            33033,
+            33415,
+            32547,
+            32547,
+            31783,
+            31783,
+            31783,
+            31019,
+            30637,
+            30637,
+            30637,
+            30637
+          ]
+        },
+        "仰射防空": {
+          "label": "仰射防空",
+          "sourceLabel": "仰射防空",
+          "symbol": "SkynetHeavy/hk_tank/cutscenes/仰射防空",
+          "selectorFrame": 26,
+          "duration": 30,
+          "fps": 30,
+          "loop": false,
+          "summary": "双炮抬至 −22°，两次齐射把悬架压至低位。",
+          "events": [
+            {
+              "frame": 1,
+              "event": {
+                "type": "telegraph",
+                "progress": 0.1111
+              }
+            },
+            {
+              "frame": 2,
+              "event": {
+                "type": "telegraph",
+                "progress": 0.2222
+              }
+            },
+            {
+              "frame": 3,
+              "event": {
+                "type": "telegraph",
+                "progress": 0.3333
+              }
+            },
+            {
+              "frame": 4,
+              "event": {
+                "type": "telegraph",
+                "progress": 0.4444
+              }
+            },
+            {
+              "frame": 5,
+              "event": {
+                "type": "telegraph",
+                "progress": 0.5556
+              }
+            },
+            {
+              "frame": 6,
+              "event": {
+                "type": "telegraph",
+                "progress": 0.6667
+              }
+            },
+            {
+              "frame": 7,
+              "event": {
+                "type": "telegraph",
+                "progress": 0.7778
+              }
+            },
+            {
+              "frame": 8,
+              "event": {
+                "type": "telegraph",
+                "progress": 0.8889
+              }
+            },
+            {
+              "frame": 9,
+              "event": {
+                "type": "telegraph",
+                "progress": 1.0
+              }
+            },
+            {
+              "frame": 10,
+              "event": {
+                "type": "fire",
+                "guns": [
+                  "gun_far",
+                  "gun_near"
+                ]
+              }
+            },
+            {
+              "frame": 10,
+              "event": {
+                "type": "shake",
+                "strength": 1,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 10,
+              "event": {
+                "type": "shockwave"
+              }
+            },
+            {
+              "frame": 11,
+              "event": {
+                "type": "shake",
+                "strength": 0.44,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 15,
+              "event": {
+                "type": "fire",
+                "guns": [
+                  "gun_far",
+                  "gun_near"
+                ]
+              }
+            },
+            {
+              "frame": 15,
+              "event": {
+                "type": "shake",
+                "strength": 1,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 15,
+              "event": {
+                "type": "shockwave"
+              }
+            },
+            {
+              "frame": 16,
+              "event": {
+                "type": "shake",
+                "strength": 0.44,
+                "duration": 1
+              }
+            }
+          ],
+          "instances": 1190,
+          "vfxInstances": 110,
+          "visibleEdgeSegments": [
+            24574,
+            24574,
+            24574,
+            24574,
+            24574,
+            24574,
+            24574,
+            24574,
+            24574,
+            25874,
+            26222,
+            25354,
+            25338,
+            25338,
+            27020,
+            27368,
+            25736,
+            25736,
+            25736,
+            25736,
+            25736,
+            24972,
+            24574,
+            24574,
+            24574,
+            24574,
+            24574,
+            24574,
+            24574,
+            24574
+          ],
+          "peakEdgeSegments": 27368,
+          "peakFrame": 16,
+          "scroll_px_per_frame": 0.0,
+          "w5VisibleEdgeSegments": [
+            30637,
+            30637,
+            30637,
+            30637,
+            30637,
+            30637,
+            30637,
+            30637,
+            30637,
+            31887,
+            32269,
+            31401,
+            31401,
+            31401,
+            33033,
+            33415,
+            31783,
+            31783,
+            31783,
+            31783,
+            31783,
+            31019,
+            30637,
+            30637,
+            30637,
+            30637,
+            30637,
+            30637,
+            30637,
+            30637
+          ]
+        },
+        "俯射清场": {
+          "label": "俯射清场",
+          "sourceLabel": "俯射清场",
+          "symbol": "SkynetHeavy/hk_tank/cutscenes/俯射清场",
+          "selectorFrame": 34,
+          "duration": 28,
+          "fps": 30,
+          "loop": false,
+          "summary": "炮口下压 12°，三次交替低射扫过车前地面。",
+          "events": [
+            {
+              "frame": 1,
+              "event": {
+                "type": "telegraph",
+                "progress": 0.125
+              }
+            },
+            {
+              "frame": 2,
+              "event": {
+                "type": "telegraph",
+                "progress": 0.25
+              }
+            },
+            {
+              "frame": 3,
+              "event": {
+                "type": "telegraph",
+                "progress": 0.375
+              }
+            },
+            {
+              "frame": 4,
+              "event": {
+                "type": "telegraph",
+                "progress": 0.5
+              }
+            },
+            {
+              "frame": 5,
+              "event": {
+                "type": "telegraph",
+                "progress": 0.625
+              }
+            },
+            {
+              "frame": 6,
+              "event": {
+                "type": "telegraph",
+                "progress": 0.75
+              }
+            },
+            {
+              "frame": 7,
+              "event": {
+                "type": "telegraph",
+                "progress": 0.875
+              }
+            },
+            {
+              "frame": 8,
+              "event": {
+                "type": "telegraph",
+                "progress": 1.0
+              }
+            },
+            {
+              "frame": 9,
+              "event": {
+                "type": "fire",
+                "guns": [
+                  "gun_near"
+                ]
+              }
+            },
+            {
+              "frame": 9,
+              "event": {
+                "type": "shake",
+                "strength": 0.83,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 10,
+              "event": {
+                "type": "shake",
+                "strength": 0.44,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 13,
+              "event": {
+                "type": "fire",
+                "guns": [
+                  "gun_far"
+                ]
+              }
+            },
+            {
+              "frame": 13,
+              "event": {
+                "type": "shake",
+                "strength": 0.83,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 14,
+              "event": {
+                "type": "shake",
+                "strength": 0.44,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 17,
+              "event": {
+                "type": "fire",
+                "guns": [
+                  "gun_near"
+                ]
+              }
+            },
+            {
+              "frame": 17,
+              "event": {
+                "type": "shake",
+                "strength": 0.83,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 18,
+              "event": {
+                "type": "shake",
+                "strength": 0.44,
+                "duration": 1
+              }
+            }
+          ],
+          "instances": 1109,
+          "vfxInstances": 101,
+          "visibleEdgeSegments": [
+            24574,
+            24574,
+            24574,
+            24574,
+            24574,
+            24574,
+            24574,
+            24574,
+            25831,
+            25797,
+            25345,
+            24956,
+            26209,
+            26175,
+            25727,
+            25338,
+            26213,
+            26179,
+            25743,
+            25354,
+            24972,
+            24972,
+            24956,
+            24956,
+            24574,
+            24574,
+            24574,
+            24574
+          ],
+          "peakEdgeSegments": 26213,
+          "peakFrame": 17,
+          "scroll_px_per_frame": 0.0,
+          "w5VisibleEdgeSegments": [
+            30637,
+            30637,
+            30637,
+            30637,
+            30637,
+            30637,
+            30637,
+            30637,
+            31844,
+            31844,
+            31408,
+            31019,
+            32222,
+            32222,
+            31790,
+            31401,
+            32226,
+            32226,
+            31790,
+            31401,
+            31019,
+            31019,
+            31019,
+            31019,
+            30637,
+            30637,
+            30637,
+            30637
+          ]
+        },
+        "过载双光束": {
+          "label": "过载双光束",
+          "sourceLabel": "过载双光束",
+          "symbol": "SkynetHeavy/hk_tank/cutscenes/过载双光束",
+          "selectorFrame": 42,
+          "duration": 44,
+          "fps": 30,
+          "loop": false,
+          "summary": "四口依次聚能，两道光柱持续十四帧，断束后失压低垂。",
+          "events": [
+            {
+              "frame": 1,
+              "event": {
+                "type": "telegraph",
+                "progress": 0.0714
+              }
+            },
+            {
+              "frame": 2,
+              "event": {
+                "type": "telegraph",
+                "progress": 0.1429
+              }
+            },
+            {
+              "frame": 3,
+              "event": {
+                "type": "telegraph",
+                "progress": 0.2143
+              }
+            },
+            {
+              "frame": 4,
+              "event": {
+                "type": "telegraph",
+                "progress": 0.2857
+              }
+            },
+            {
+              "frame": 5,
+              "event": {
+                "type": "telegraph",
+                "progress": 0.3571
+              }
+            },
+            {
+              "frame": 6,
+              "event": {
+                "type": "telegraph",
+                "progress": 0.4286
+              }
+            },
+            {
+              "frame": 7,
+              "event": {
+                "type": "telegraph",
+                "progress": 0.5
+              }
+            },
+            {
+              "frame": 8,
+              "event": {
+                "type": "telegraph",
+                "progress": 0.5714
+              }
+            },
+            {
+              "frame": 9,
+              "event": {
+                "type": "telegraph",
+                "progress": 0.6429
+              }
+            },
+            {
+              "frame": 10,
+              "event": {
+                "type": "telegraph",
+                "progress": 0.7143
+              }
+            },
+            {
+              "frame": 11,
+              "event": {
+                "type": "telegraph",
+                "progress": 0.7857
+              }
+            },
+            {
+              "frame": 12,
+              "event": {
+                "type": "telegraph",
+                "progress": 0.8571
+              }
+            },
+            {
+              "frame": 13,
+              "event": {
+                "type": "telegraph",
+                "progress": 0.9286
+              }
+            },
+            {
+              "frame": 14,
+              "event": {
+                "type": "telegraph",
+                "progress": 1.0
+              }
+            },
+            {
+              "frame": 15,
+              "event": {
+                "type": "fire",
+                "guns": [
+                  "gun_far",
+                  "gun_near"
+                ],
+                "duration": 14
+              }
+            },
+            {
+              "frame": 15,
+              "event": {
+                "type": "shockwave"
+              }
+            },
+            {
+              "frame": 15,
+              "event": {
+                "type": "shake",
+                "strength": 1,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 16,
+              "event": {
+                "type": "shake",
+                "strength": 0.897,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 17,
+              "event": {
+                "type": "shake",
+                "strength": 0.782,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 18,
+              "event": {
+                "type": "shake",
+                "strength": 0.564,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 19,
+              "event": {
+                "type": "shake",
+                "strength": 0.604,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 20,
+              "event": {
+                "type": "shake",
+                "strength": 0.836,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 21,
+              "event": {
+                "type": "shake",
+                "strength": 0.876,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 22,
+              "event": {
+                "type": "shake",
+                "strength": 0.658,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 23,
+              "event": {
+                "type": "shake",
+                "strength": 0.543,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 24,
+              "event": {
+                "type": "shake",
+                "strength": 0.72,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 25,
+              "event": {
+                "type": "shake",
+                "strength": 0.897,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 26,
+              "event": {
+                "type": "shake",
+                "strength": 0.782,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 27,
+              "event": {
+                "type": "shake",
+                "strength": 0.564,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 28,
+              "event": {
+                "type": "shake",
+                "strength": 0.604,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 29,
+              "event": {
+                "type": "shockwave",
+                "strength": 0.4
+              }
+            }
+          ],
+          "instances": 1836,
+          "vfxInstances": 252,
+          "visibleEdgeSegments": [
+            25006,
+            25395,
+            25438,
+            26259,
+            26648,
+            26302,
+            27080,
+            27080,
+            26302,
+            27080,
+            27080,
+            26302,
+            27080,
+            27858,
+            26652,
+            26652,
+            26652,
+            26668,
+            27432,
+            27466,
+            27466,
+            27466,
+            28226,
+            27844,
+            27470,
+            27470,
+            28234,
+            27852,
+            25438,
+            25438,
+            26156,
+            25766,
+            25384,
+            25388,
+            25388,
+            25006,
+            24590,
+            24590,
+            24574,
+            24574,
+            24574,
+            24574,
+            24574,
+            24574
+          ],
+          "peakEdgeSegments": 28234,
+          "peakFrame": 27,
+          "scroll_px_per_frame": 0.0,
+          "w5VisibleEdgeSegments": [
+            31069,
+            31458,
+            31501,
+            32322,
+            32711,
+            32365,
+            33143,
+            33143,
+            32365,
+            33143,
+            33143,
+            32365,
+            33143,
+            33921,
+            32715,
+            32715,
+            32715,
+            32715,
+            33479,
+            33479,
+            33479,
+            33479,
+            34243,
+            33861,
+            33479,
+            33479,
+            34243,
+            33861,
+            31447,
+            31447,
+            32165,
+            31783,
+            31401,
+            31401,
+            31401,
+            31019,
+            30637,
+            30637,
+            30637,
+            30637,
+            30637,
+            30637,
+            30637,
+            30637
+          ]
+        },
+        "受创震荡": {
+          "label": "受创震荡",
+          "sourceLabel": "受创震荡",
+          "symbol": "SkynetHeavy/hk_tank/cutscenes/受创震荡",
+          "selectorFrame": 50,
+          "duration": 18,
+          "fps": 30,
+          "loop": false,
+          "summary": "前甲连遭重击，车头翘起卸力，前履带砸地扬尘。",
+          "events": [
+            {
+              "frame": 2,
+              "event": {
+                "type": "hit",
+                "part": "turret"
+              }
+            },
+            {
+              "frame": 2,
+              "event": {
+                "type": "shake",
+                "strength": 1,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 3,
+              "event": {
+                "type": "shake",
+                "strength": 0.62,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 4,
+              "event": {
+                "type": "hit",
+                "part": "hull"
+              }
+            },
+            {
+              "frame": 4,
+              "event": {
+                "type": "shake",
+                "strength": 0.47,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 9,
+              "event": {
+                "type": "shockwave"
+              }
+            },
+            {
+              "frame": 9,
+              "event": {
+                "type": "shake",
+                "strength": 0.78,
+                "duration": 1
+              }
+            }
+          ],
+          "instances": 697,
+          "vfxInstances": 49,
+          "visibleEdgeSegments": [
+            24574,
+            24677,
+            24677,
+            25066,
+            25066,
+            25066,
+            24677,
+            23906,
+            24670,
+            24670,
+            25388,
+            25388,
+            25388,
+            25354,
+            25354,
+            24956,
+            24956,
+            24574
+          ],
+          "peakEdgeSegments": 25388,
+          "peakFrame": 11,
+          "scroll_px_per_frame": 0.0,
+          "w5VisibleEdgeSegments": [
+            30637,
+            30690,
+            30690,
+            31079,
+            31079,
+            31079,
+            30690,
+            29919,
+            30683,
+            30683,
+            31401,
+            31401,
+            31401,
+            31401,
+            31401,
+            31019,
+            31019,
+            30637
+          ]
+        },
+        "战损瘫痪与殉爆": {
+          "label": "战损瘫痪与殉爆",
+          "sourceLabel": "战损瘫痪与殉爆",
+          "symbol": "SkynetHeavy/hk_tank/cutscenes/战损瘫痪与殉爆",
+          "selectorFrame": 58,
+          "duration": 40,
+          "fps": 30,
+          "loop": false,
+          "summary": "炮塔、前甲、弹药库接连起爆，座圈塌陷，双炮垂落。",
+          "events": [
+            {
+              "frame": 3,
+              "event": {
+                "type": "hit",
+                "part": "turret"
+              }
+            },
+            {
+              "frame": 3,
+              "event": {
+                "type": "shake",
+                "strength": 0.64,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 7,
+              "event": {
+                "type": "hit",
+                "part": "hull"
+              }
+            },
+            {
+              "frame": 7,
+              "event": {
+                "type": "shake",
+                "strength": 0.82,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 11,
+              "event": {
+                "type": "hit",
+                "part": "hull"
+              }
+            },
+            {
+              "frame": 11,
+              "event": {
+                "type": "shake",
+                "strength": 1,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 11,
+              "event": {
+                "type": "explosion",
+                "part": "hull"
+              }
+            },
+            {
+              "frame": 15,
+              "event": {
+                "type": "explosion",
+                "part": "turret"
+              }
+            },
+            {
+              "frame": 15,
+              "event": {
+                "type": "shockwave"
+              }
+            },
+            {
+              "frame": 15,
+              "event": {
+                "type": "shake",
+                "strength": 1.0,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 16,
+              "event": {
+                "type": "shake",
+                "strength": 0.985,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 17,
+              "event": {
+                "type": "shake",
+                "strength": 0.945,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 18,
+              "event": {
+                "type": "shake",
+                "strength": 0.882,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 19,
+              "event": {
+                "type": "shake",
+                "strength": 0.804,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 20,
+              "event": {
+                "type": "shake",
+                "strength": 0.713,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 21,
+              "event": {
+                "type": "shake",
+                "strength": 0.615,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 22,
+              "event": {
+                "type": "shake",
+                "strength": 0.515,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 23,
+              "event": {
+                "type": "shake",
+                "strength": 0.417,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 24,
+              "event": {
+                "type": "shake",
+                "strength": 0.326,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 25,
+              "event": {
+                "type": "shake",
+                "strength": 0.248,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 26,
+              "event": {
+                "type": "shake",
+                "strength": 0.185,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 27,
+              "event": {
+                "type": "shake",
+                "strength": 0.145,
+                "duration": 1
+              }
+            },
+            {
+              "frame": 28,
+              "event": {
+                "type": "shake",
+                "strength": 0.13,
+                "duration": 1
+              }
+            }
+          ],
+          "instances": 1565,
+          "vfxInstances": 125,
+          "visibleEdgeSegments": [
+            24574,
+            24586,
+            24315,
+            25033,
+            25033,
+            24299,
+            24688,
+            25017,
+            24299,
+            25017,
+            25062,
+            24673,
+            24677,
+            24677,
+            26252,
+            26252,
+            25863,
+            25863,
+            26245,
+            26245,
+            26245,
+            26245,
+            27438,
+            27438,
+            27438,
+            26674,
+            26674,
+            26674,
+            25863,
+            25481,
+            25481,
+            25481,
+            25099,
+            24717,
+            24717,
+            24717,
+            24717,
+            24717,
+            24717,
+            23906
+          ],
+          "peakEdgeSegments": 27438,
+          "peakFrame": 23,
+          "scroll_px_per_frame": 0.0,
+          "w5VisibleEdgeSegments": [
+            30637,
+            30637,
+            30308,
+            31026,
+            31026,
+            30308,
+            30697,
+            31026,
+            30308,
+            31026,
+            31079,
+            30690,
+            30690,
+            30690,
+            32265,
+            32265,
+            31876,
+            31876,
+            32258,
+            32258,
+            32258,
+            32258,
+            33451,
+            33451,
+            33451,
+            32687,
+            32687,
+            32687,
+            31876,
+            31494,
+            31494,
+            31494,
+            31112,
+            30730,
+            30730,
+            30730,
+            30730,
+            30730,
+            30730,
+            29919
+          ]
+        }
+      },
+      "frameCount": 240,
+      "eventCount": 111,
+      "peakEdgeSegments": 28234,
+      "w5PeakEdgeSegments": 34243,
+      "bodyEdgeSegments": [
+        23856,
+        23926
+      ],
+      "w5BodyEdgeSegments": 29919,
+      "staticWrappers": {
+        "tread_front_far": "SkynetHeavy/hk_tank/mc_tread_front_far",
+        "tread_rear_far": "SkynetHeavy/hk_tank/mc_tread_rear_far",
+        "tread_rear_near": "SkynetHeavy/hk_tank/mc_tread_rear_near",
+        "tread_front_near": "SkynetHeavy/hk_tank/mc_tread_front_near"
+      },
+      "motionData": "hk_tank_actions_w6.json"
+    },
+    "hk_aerial": {
+      "linkage": "摆件-天网猎杀者战机",
+      "layersBackToFront": [
+        "VFX_Back",
+        "jet_plume_far",
+        "thruster_far",
+        "claw_far",
+        "fuselage",
+        "VFX_Mid",
+        "nose_gun",
+        "claw_near",
+        "jet_plume_near_inner",
+        "thruster_near_inner",
+        "jet_plume_near_outer",
+        "thruster_near_outer",
+        "VFX_Front"
+      ],
+      "actions": {
+        "悬停警戒": {
+          "label": "悬停警戒",
+          "sourceLabel": "hover_alert",
+          "symbol": "SkynetHeavy/Actions/hk_aerial/悬停警戒",
+          "selectorFrame": 2,
+          "duration": 30,
+          "fps": 30,
+          "loop": true,
+          "summary": "垂直悬停，红白光锥缓扫废墟，机首随光束微调。",
+          "events": [],
+          "instances": 330,
+          "vfxInstances": 30,
+          "visibleEdgeSegments": [
+            24719,
+            24719,
+            24719,
+            24719,
+            24719,
+            24719,
+            24719,
+            24719,
+            24719,
+            24719,
+            24719,
+            24719,
+            24719,
+            24719,
+            24719,
+            24719,
+            24719,
+            24719,
+            24719,
+            24719,
+            24719,
+            24719,
+            24719,
+            24719,
+            24719,
+            24719,
+            24719,
+            24719,
+            24719,
+            24719
+          ],
+          "peakEdgeSegments": 24719,
+          "peakFrame": 1
+        },
+        "高速巡航": {
+          "label": "高速巡航",
+          "sourceLabel": "cruise",
+          "symbol": "SkynetHeavy/Actions/hk_aerial/高速巡航",
+          "selectorFrame": 10,
+          "duration": 20,
+          "fps": 30,
+          "loop": true,
+          "summary": "三组喷口锁定 55°，双爪后收，蓝白尾焰随气流震颤。",
+          "events": [],
+          "instances": 260,
+          "vfxInstances": 60,
+          "visibleEdgeSegments": [
+            25035,
+            25035,
+            25035,
+            25035,
+            25035,
+            25035,
+            25035,
+            25035,
+            25035,
+            25035,
+            25035,
+            25035,
+            25035,
+            25035,
+            25035,
+            25035,
+            25035,
+            25035,
+            25035,
+            25035
+          ],
+          "peakEdgeSegments": 25035,
+          "peakFrame": 1
+        },
+        "倾转加速": {
+          "label": "倾转加速",
+          "sourceLabel": "vtol_accel",
+          "symbol": "SkynetHeavy/Actions/hk_aerial/倾转加速",
+          "selectorFrame": 18,
+          "duration": 32,
+          "fps": 30,
+          "loop": false,
+          "summary": "尘浪铺开，机腹下沉半拍，涡喷联动倾转后压鼻加速。",
+          "events": [
+            {
+              "frame": 10,
+              "event": {
+                "type": "sound",
+                "cue": "jet_ignition"
+              }
+            }
+          ],
+          "instances": 409,
+          "vfxInstances": 89,
+          "visibleEdgeSegments": [
+            24824,
+            24824,
+            24824,
+            24824,
+            24824,
+            24824,
+            24824,
+            24824,
+            24824,
+            25499,
+            25499,
+            25499,
+            25499,
+            25499,
+            25499,
+            25499,
+            25499,
+            25499,
+            25499,
+            25499,
+            25035,
+            25035,
+            25035,
+            25035,
+            25035,
+            25035,
+            25035,
+            25035,
+            25035,
+            25035,
+            25035,
+            25035
+          ],
+          "peakEdgeSegments": 25499,
+          "peakFrame": 10
+        },
+        "机首扫射": {
+          "label": "机首扫射",
+          "sourceLabel": "nose_strafe",
+          "symbol": "SkynetHeavy/Actions/hk_aerial/机首扫射",
+          "selectorFrame": 26,
+          "duration": 28,
+          "fps": 30,
+          "loop": false,
+          "summary": "探照灯定点，双管交替向下扫射五次，机身随反冲微抬。",
+          "events": [
+            {
+              "frame": 1,
+              "event": {
+                "type": "telegraph",
+                "slot": "searchlight",
+                "target": [
+                  1020,
+                  0
+                ],
+                "frames": 6
+              }
+            },
+            {
+              "frame": 7,
+              "event": {
+                "type": "fire",
+                "slot": "nose_gun",
+                "barrel": 0,
+                "muzzle": [
+                  527.19,
+                  -367.13,
+                  9.23
+                ]
+              }
+            },
+            {
+              "frame": 10,
+              "event": {
+                "type": "fire",
+                "slot": "nose_gun",
+                "barrel": 1,
+                "muzzle": [
+                  526.44,
+                  -368.28,
+                  12.76
+                ]
+              }
+            },
+            {
+              "frame": 13,
+              "event": {
+                "type": "fire",
+                "slot": "nose_gun",
+                "barrel": 0,
+                "muzzle": [
+                  533.98,
+                  -362.09,
+                  21.7
+                ]
+              }
+            },
+            {
+              "frame": 16,
+              "event": {
+                "type": "fire",
+                "slot": "nose_gun",
+                "barrel": 1,
+                "muzzle": [
+                  531.25,
+                  -354.29,
+                  30.64
+                ]
+              }
+            },
+            {
+              "frame": 19,
+              "event": {
+                "type": "fire",
+                "slot": "nose_gun",
+                "barrel": 0,
+                "muzzle": [
+                  540.57,
+                  -351.69,
+                  34.7
+                ]
+              }
+            }
+          ],
+          "instances": 311,
+          "vfxInstances": 31,
+          "visibleEdgeSegments": [
+            24719,
+            24719,
+            24719,
+            24719,
+            24719,
+            24719,
+            24937,
+            24719,
+            24719,
+            24935,
+            24719,
+            24719,
+            24937,
+            24719,
+            24719,
+            24935,
+            24719,
+            24719,
+            24937,
+            24719,
+            24719,
+            24719,
+            24719,
+            24719,
+            24719,
+            24719,
+            24360,
+            24360
+          ],
+          "peakEdgeSegments": 24937,
+          "peakFrame": 7
+        },
+        "俯冲轰炸": {
+          "label": "俯冲轰炸",
+          "sourceLabel": "dive_bomb",
+          "symbol": "SkynetHeavy/Actions/hk_aerial/俯冲轰炸",
+          "selectorFrame": 34,
+          "duration": 34,
+          "fps": 30,
+          "loop": false,
+          "summary": "高位压鼻，机首与腹舱三轮齐射，过载光束掠地后急拉升。",
+          "events": [
+            {
+              "frame": 12,
+              "event": {
+                "type": "fire",
+                "slot": "nose_gun",
+                "barrel": 0,
+                "muzzle": [
+                  428.06,
+                  -424.17,
+                  24.74
+                ],
+                "belly_muzzle": [
+                  197.83,
+                  -405.64,
+                  46.74
+                ],
+                "beam": false
+              }
+            },
+            {
+              "frame": 15,
+              "event": {
+                "type": "fire",
+                "slot": "nose_gun",
+                "barrel": 1,
+                "muzzle": [
+                  431.92,
+                  -284.4,
+                  33.76
+                ],
+                "belly_muzzle": [
+                  205.53,
+                  -313.93,
+                  59.26
+                ],
+                "beam": true
+              }
+            },
+            {
+              "frame": 18,
+              "event": {
+                "type": "fire",
+                "slot": "nose_gun",
+                "barrel": 0,
+                "muzzle": [
+                  457.33,
+                  -193.61,
+                  37.0
+                ],
+                "belly_muzzle": [
+                  228.37,
+                  -247.61,
+                  66.0
+                ],
+                "beam": false
+              }
+            },
+            {
+              "frame": 22,
+              "event": {
+                "type": "shockwave",
+                "position": [
+                  -130,
+                  0
+                ]
+              }
+            }
+          ],
+          "instances": 436,
+          "vfxInstances": 96,
+          "visibleEdgeSegments": [
+            24360,
+            24360,
+            24360,
+            24360,
+            24360,
+            24360,
+            24360,
+            24360,
+            25035,
+            25035,
+            25035,
+            25469,
+            25467,
+            25467,
+            25977,
+            25035,
+            25035,
+            25933,
+            25499,
+            25499,
+            25499,
+            25499,
+            25499,
+            25499,
+            25499,
+            25499,
+            25499,
+            25499,
+            25499,
+            25499,
+            25499,
+            25499,
+            24360,
+            24360
+          ],
+          "peakEdgeSegments": 25977,
+          "peakFrame": 15
+        },
+        "猎爪抓捕": {
+          "label": "猎爪抓捕",
+          "sourceLabel": "claw_grab",
+          "symbol": "SkynetHeavy/Actions/hk_aerial/猎爪抓捕",
+          "selectorFrame": 42,
+          "duration": 32,
+          "fps": 30,
+          "loop": false,
+          "summary": "双爪错开逼近地面，顿挫合钳锁紧，垂直加力升空。",
+          "events": [
+            {
+              "frame": 3,
+              "event": {
+                "type": "telegraph",
+                "slot": "claw_near",
+                "target": [
+                  403,
+                  0
+                ],
+                "frames": 10
+              }
+            },
+            {
+              "frame": 13,
+              "event": {
+                "type": "grab",
+                "position": [
+                  383.81,
+                  -4.91
+                ],
+                "tips": [
+                  [
+                    339.17,
+                    -6.86
+                  ],
+                  [
+                    428.44,
+                    -2.96
+                  ]
+                ]
+              }
+            },
+            {
+              "frame": 13,
+              "event": {
+                "type": "shake",
+                "strength": 5,
+                "frames": 4
+              }
+            }
+          ],
+          "instances": 392,
+          "vfxInstances": 72,
+          "visibleEdgeSegments": [
+            24824,
+            24824,
+            24824,
+            24824,
+            24824,
+            24824,
+            24824,
+            24824,
+            24824,
+            24824,
+            24824,
+            24824,
+            25602,
+            24824,
+            24824,
+            24824,
+            24824,
+            24824,
+            25499,
+            25499,
+            25499,
+            25499,
+            25499,
+            25499,
+            25499,
+            25499,
+            25499,
+            25499,
+            25499,
+            25499,
+            25499,
+            24360
+          ],
+          "peakEdgeSegments": 25602,
+          "peakFrame": 13
+        },
+        "受损失衡": {
+          "label": "受损失衡",
+          "sourceLabel": "engine_hit",
+          "symbol": "SkynetHeavy/Actions/hk_aerial/受损失衡",
+          "selectorFrame": 50,
+          "duration": 18,
+          "fps": 30,
+          "loop": false,
+          "summary": "外侧引擎中弹，远近喷口失步，机身反摆后恢复平衡。",
+          "events": [
+            {
+              "frame": 2,
+              "event": {
+                "type": "hit",
+                "slot": "thruster_near_outer",
+                "position": [
+                  184.93,
+                  -542.58
+                ]
+              }
+            },
+            {
+              "frame": 2,
+              "event": {
+                "type": "shake",
+                "strength": 4,
+                "frames": 5
+              }
+            }
+          ],
+          "instances": 187,
+          "vfxInstances": 7,
+          "visibleEdgeSegments": [
+            24360,
+            24749,
+            24749,
+            24749,
+            24749,
+            24749,
+            24749,
+            24749,
+            24360,
+            24360,
+            24360,
+            24360,
+            24360,
+            24360,
+            24360,
+            24360,
+            24360,
+            24360
+          ],
+          "peakEdgeSegments": 24749,
+          "peakFrame": 2
+        },
+        "坠毁殉爆": {
+          "label": "坠毁殉爆",
+          "sourceLabel": "crash",
+          "symbol": "SkynetHeavy/Actions/hk_aerial/坠毁殉爆",
+          "selectorFrame": 58,
+          "duration": 40,
+          "fps": 30,
+          "loop": false,
+          "summary": "引擎连爆熄火，机鼻触地，核心与前舱先后殉爆，残骸斜插废墟。",
+          "events": [
+            {
+              "frame": 2,
+              "event": {
+                "type": "hit",
+                "slot": "thruster_near_outer",
+                "position": [
+                  86.22,
+                  -564.95
+                ]
+              }
+            },
+            {
+              "frame": 7,
+              "event": {
+                "type": "hit",
+                "slot": "thruster_near_inner",
+                "position": [
+                  133.78,
+                  -496.4
+                ]
+              }
+            },
+            {
+              "frame": 16,
+              "event": {
+                "type": "explosion",
+                "position": [
+                  113,
+                  -260
+                ],
+                "slot": "fuselage"
+              }
+            },
+            {
+              "frame": 16,
+              "event": {
+                "type": "shake",
+                "strength": 16,
+                "frames": 11
+              }
+            },
+            {
+              "frame": 16,
+              "event": {
+                "type": "shockwave",
+                "position": [
+                  364,
+                  0
+                ]
+              }
+            },
+            {
+              "frame": 19,
+              "event": {
+                "type": "explosion",
+                "position": [
+                  445.0,
+                  -128.0
+                ],
+                "slot": "fuselage"
+              }
+            }
+          ],
+          "instances": 471,
+          "vfxInstances": 71,
+          "visibleEdgeSegments": [
+            24360,
+            24749,
+            24749,
+            24749,
+            24749,
+            24749,
+            24749,
+            24749,
+            24749,
+            24749,
+            24749,
+            24749,
+            24360,
+            24360,
+            24186,
+            25461,
+            25461,
+            25461,
+            26272,
+            26272,
+            26272,
+            26272,
+            26272,
+            26272,
+            26272,
+            26272,
+            26272,
+            26272,
+            26272,
+            26272,
+            26272,
+            26272,
+            26272,
+            26272,
+            25808,
+            24997,
+            24997,
+            24997,
+            24997,
+            24186
+          ],
+          "peakEdgeSegments": 26272,
+          "peakFrame": 19
+        }
+      },
+      "frameCount": 234,
+      "eventCount": 22,
+      "peakEdgeSegments": 26272
+    }
+  },
+  "library": {
+    "symbols": 117,
+    "graphicCount": 72,
+    "movieClips": 45,
+    "folders": 14,
+    "uniqueItemIDs": 131,
+    "reachable": 117,
+    "maxItemIDSuffix": "7e71bfdb",
+    "exports": {
+      "Codex天网重型素材": "Codex天网重型素材",
+      "摆件-天网猎杀者坦克": "摆件-天网猎杀者坦克",
+      "摆件-天网猎杀者战机": "摆件-天网猎杀者战机",
+      "载具-终结者猎杀摩托": "载具-终结者猎杀摩托"
+    },
+    "allGraphics": {
+      "fills": 6479,
+      "strokes": 2742,
+      "shapes": 6530,
+      "edges": 12499,
+      "edgeSegments": 83994,
+      "gradients": 0,
+      "masks": 0,
+      "alphaPaints": 144
+    },
+    "vfx": {
+      "fills": 513,
+      "strokes": 0,
+      "shapes": 513,
+      "edges": 513,
+      "edgeSegments": 4004,
+      "gradients": 0,
+      "masks": 0,
+      "alphaPaints": 124
+    },
+    "graphics": {
+      "SkynetHeavy/hk_aerial/claw_far": {
+        "fills": 5,
+        "strokes": 2,
+        "shapes": 7,
+        "edges": 420,
+        "edgeSegments": 2921,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_aerial/claw_near": {
+        "fills": 5,
+        "strokes": 2,
+        "shapes": 7,
+        "edges": 435,
+        "edgeSegments": 3191,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_aerial/fuselage": {
+        "fills": 8,
+        "strokes": 2,
+        "shapes": 10,
+        "edges": 1346,
+        "edgeSegments": 9139,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_aerial/jet_plume": {
+        "fills": 10,
+        "strokes": 0,
+        "shapes": 10,
+        "edges": 11,
+        "edgeSegments": 58,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 10
+      },
+      "SkynetHeavy/hk_aerial/nose_gun": {
+        "fills": 8,
+        "strokes": 2,
+        "shapes": 10,
+        "edges": 94,
+        "edgeSegments": 745,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_aerial/thruster_far": {
+        "fills": 5,
+        "strokes": 2,
+        "shapes": 7,
+        "edges": 297,
+        "edgeSegments": 2656,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_aerial/thruster_near_inner": {
+        "fills": 5,
+        "strokes": 2,
+        "shapes": 7,
+        "edges": 260,
+        "edgeSegments": 2249,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_aerial/thruster_near_outer": {
+        "fills": 5,
+        "strokes": 2,
+        "shapes": 7,
+        "edges": 364,
+        "edgeSegments": 3285,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/gun_far": {
+        "fills": 5,
+        "strokes": 2,
+        "shapes": 7,
+        "edges": 326,
+        "edgeSegments": 2575,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/gun_near": {
+        "fills": 5,
+        "strokes": 2,
+        "shapes": 7,
+        "edges": 323,
+        "edgeSegments": 2524,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/hull": {
+        "fills": 7,
+        "strokes": 2,
+        "shapes": 9,
+        "edges": 538,
+        "edgeSegments": 4702,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/turret": {
+        "fills": 8,
+        "strokes": 2,
+        "shapes": 10,
+        "edges": 344,
+        "edgeSegments": 2623,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/mototerminator/chassis": {
+        "fills": 8,
+        "strokes": 2,
+        "shapes": 10,
+        "edges": 872,
+        "edgeSegments": 6183,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/mototerminator/gun_far": {
+        "fills": 5,
+        "strokes": 2,
+        "shapes": 7,
+        "edges": 107,
+        "edgeSegments": 814,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/mototerminator/gun_near": {
+        "fills": 5,
+        "strokes": 2,
+        "shapes": 7,
+        "edges": 124,
+        "edgeSegments": 963,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/mototerminator/wheel_blur": {
+        "fills": 12,
+        "strokes": 3,
+        "shapes": 15,
+        "edges": 24,
+        "edgeSegments": 332,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 10
+      },
+      "SkynetHeavy/mototerminator/wheel_front": {
+        "fills": 14,
+        "strokes": 8,
+        "shapes": 22,
+        "edges": 82,
+        "edgeSegments": 628,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/mototerminator/wheel_rear": {
+        "fills": 14,
+        "strokes": 8,
+        "shapes": 22,
+        "edges": 82,
+        "edgeSegments": 628,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/VFX/vfx_armor_hit": {
+        "fills": 62,
+        "strokes": 0,
+        "shapes": 62,
+        "edges": 62,
+        "edgeSegments": 389,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 2
+      },
+      "SkynetHeavy/VFX/vfx_colossus_boom": {
+        "fills": 65,
+        "strokes": 0,
+        "shapes": 65,
+        "edges": 65,
+        "edgeSegments": 811,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/VFX/vfx_heavy_muzzle_a": {
+        "fills": 29,
+        "strokes": 0,
+        "shapes": 29,
+        "edges": 29,
+        "edgeSegments": 218,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 6
+      },
+      "SkynetHeavy/VFX/vfx_heavy_muzzle_b": {
+        "fills": 30,
+        "strokes": 0,
+        "shapes": 30,
+        "edges": 30,
+        "edgeSegments": 216,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 8
+      },
+      "SkynetHeavy/VFX/vfx_hover_wash": {
+        "fills": 65,
+        "strokes": 0,
+        "shapes": 65,
+        "edges": 65,
+        "edgeSegments": 464,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 16
+      },
+      "SkynetHeavy/VFX/vfx_jet_overdrive": {
+        "fills": 37,
+        "strokes": 0,
+        "shapes": 37,
+        "edges": 37,
+        "edgeSegments": 225,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 10
+      },
+      "SkynetHeavy/VFX/vfx_searchlight_cone": {
+        "fills": 60,
+        "strokes": 0,
+        "shapes": 60,
+        "edges": 60,
+        "edgeSegments": 359,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 60
+      },
+      "SkynetHeavy/VFX/vfx_siege_beam": {
+        "fills": 49,
+        "strokes": 0,
+        "shapes": 49,
+        "edges": 49,
+        "edgeSegments": 508,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 16
+      },
+      "SkynetHeavy/VFX/vfx_siege_charge": {
+        "fills": 54,
+        "strokes": 0,
+        "shapes": 54,
+        "edges": 54,
+        "edgeSegments": 432,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 3
+      },
+      "SkynetHeavy/VFX/vfx_tread_dust": {
+        "fills": 62,
+        "strokes": 0,
+        "shapes": 62,
+        "edges": 62,
+        "edgeSegments": 382,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 3
+      },
+      "SkynetHeavy/hk_tank/treads/tread_front_far_armor": {
+        "fills": 35,
+        "strokes": 24,
+        "shapes": 35,
+        "edges": 35,
+        "edgeSegments": 268,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/treads/tread_front_far_backing": {
+        "fills": 7,
+        "strokes": 2,
+        "shapes": 7,
+        "edges": 7,
+        "edgeSegments": 77,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/treads/tread_front_far_belt_p0": {
+        "fills": 147,
+        "strokes": 84,
+        "shapes": 147,
+        "edges": 150,
+        "edgeSegments": 845,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/treads/tread_front_far_belt_p1": {
+        "fills": 147,
+        "strokes": 84,
+        "shapes": 147,
+        "edges": 150,
+        "edgeSegments": 845,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/treads/tread_front_far_belt_p2": {
+        "fills": 152,
+        "strokes": 86,
+        "shapes": 152,
+        "edges": 155,
+        "edgeSegments": 866,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/treads/tread_front_far_belt_p3": {
+        "fills": 152,
+        "strokes": 86,
+        "shapes": 152,
+        "edges": 155,
+        "edgeSegments": 866,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/treads/tread_front_far_belt_p4": {
+        "fills": 152,
+        "strokes": 86,
+        "shapes": 152,
+        "edges": 155,
+        "edgeSegments": 866,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/treads/tread_front_far_belt_p5": {
+        "fills": 152,
+        "strokes": 86,
+        "shapes": 152,
+        "edges": 155,
+        "edgeSegments": 866,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/treads/tread_front_far_belt_p6": {
+        "fills": 152,
+        "strokes": 86,
+        "shapes": 152,
+        "edges": 155,
+        "edgeSegments": 866,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/treads/tread_front_far_belt_p7": {
+        "fills": 147,
+        "strokes": 84,
+        "shapes": 147,
+        "edges": 150,
+        "edgeSegments": 845,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/treads/tread_front_near_armor": {
+        "fills": 37,
+        "strokes": 26,
+        "shapes": 41,
+        "edges": 46,
+        "edgeSegments": 311,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/treads/tread_front_near_backing": {
+        "fills": 7,
+        "strokes": 2,
+        "shapes": 7,
+        "edges": 7,
+        "edgeSegments": 77,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/treads/tread_front_near_belt_p0": {
+        "fills": 147,
+        "strokes": 84,
+        "shapes": 147,
+        "edges": 150,
+        "edgeSegments": 845,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/treads/tread_front_near_belt_p1": {
+        "fills": 147,
+        "strokes": 84,
+        "shapes": 147,
+        "edges": 150,
+        "edgeSegments": 845,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/treads/tread_front_near_belt_p2": {
+        "fills": 152,
+        "strokes": 86,
+        "shapes": 152,
+        "edges": 155,
+        "edgeSegments": 866,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/treads/tread_front_near_belt_p3": {
+        "fills": 152,
+        "strokes": 86,
+        "shapes": 152,
+        "edges": 155,
+        "edgeSegments": 866,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/treads/tread_front_near_belt_p4": {
+        "fills": 152,
+        "strokes": 86,
+        "shapes": 152,
+        "edges": 155,
+        "edgeSegments": 866,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/treads/tread_front_near_belt_p5": {
+        "fills": 152,
+        "strokes": 86,
+        "shapes": 152,
+        "edges": 155,
+        "edgeSegments": 866,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/treads/tread_front_near_belt_p6": {
+        "fills": 152,
+        "strokes": 86,
+        "shapes": 152,
+        "edges": 155,
+        "edgeSegments": 866,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/treads/tread_front_near_belt_p7": {
+        "fills": 147,
+        "strokes": 84,
+        "shapes": 147,
+        "edges": 150,
+        "edgeSegments": 845,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/treads/tread_rear_far_armor": {
+        "fills": 27,
+        "strokes": 12,
+        "shapes": 27,
+        "edges": 27,
+        "edgeSegments": 201,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/treads/tread_rear_far_backing": {
+        "fills": 19,
+        "strokes": 10,
+        "shapes": 19,
+        "edges": 19,
+        "edgeSegments": 121,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/treads/tread_rear_far_belt_p0": {
+        "fills": 194,
+        "strokes": 73,
+        "shapes": 194,
+        "edges": 197,
+        "edgeSegments": 1079,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/treads/tread_rear_far_belt_p1": {
+        "fills": 195,
+        "strokes": 72,
+        "shapes": 195,
+        "edges": 198,
+        "edgeSegments": 1085,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/treads/tread_rear_far_belt_p2": {
+        "fills": 197,
+        "strokes": 72,
+        "shapes": 197,
+        "edges": 200,
+        "edgeSegments": 1093,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/treads/tread_rear_far_belt_p3": {
+        "fills": 195,
+        "strokes": 72,
+        "shapes": 195,
+        "edges": 198,
+        "edgeSegments": 1085,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/treads/tread_rear_far_belt_p4": {
+        "fills": 195,
+        "strokes": 72,
+        "shapes": 195,
+        "edges": 198,
+        "edgeSegments": 1085,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/treads/tread_rear_far_belt_p5": {
+        "fills": 194,
+        "strokes": 72,
+        "shapes": 194,
+        "edges": 197,
+        "edgeSegments": 1081,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/treads/tread_rear_far_belt_p6": {
+        "fills": 195,
+        "strokes": 73,
+        "shapes": 195,
+        "edges": 198,
+        "edgeSegments": 1083,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/treads/tread_rear_far_belt_p7": {
+        "fills": 196,
+        "strokes": 73,
+        "shapes": 196,
+        "edges": 199,
+        "edgeSegments": 1087,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/treads/tread_rear_near_armor": {
+        "fills": 38,
+        "strokes": 20,
+        "shapes": 38,
+        "edges": 38,
+        "edgeSegments": 293,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/treads/tread_rear_near_backing": {
+        "fills": 18,
+        "strokes": 9,
+        "shapes": 18,
+        "edges": 18,
+        "edgeSegments": 116,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/treads/tread_rear_near_belt_p0": {
+        "fills": 194,
+        "strokes": 73,
+        "shapes": 194,
+        "edges": 197,
+        "edgeSegments": 1079,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/treads/tread_rear_near_belt_p1": {
+        "fills": 195,
+        "strokes": 72,
+        "shapes": 195,
+        "edges": 198,
+        "edgeSegments": 1085,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/treads/tread_rear_near_belt_p2": {
+        "fills": 197,
+        "strokes": 72,
+        "shapes": 197,
+        "edges": 200,
+        "edgeSegments": 1093,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/treads/tread_rear_near_belt_p3": {
+        "fills": 195,
+        "strokes": 72,
+        "shapes": 195,
+        "edges": 198,
+        "edgeSegments": 1085,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/treads/tread_rear_near_belt_p4": {
+        "fills": 195,
+        "strokes": 72,
+        "shapes": 195,
+        "edges": 198,
+        "edgeSegments": 1085,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/treads/tread_rear_near_belt_p5": {
+        "fills": 194,
+        "strokes": 72,
+        "shapes": 194,
+        "edges": 197,
+        "edgeSegments": 1081,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/treads/tread_rear_near_belt_p6": {
+        "fills": 195,
+        "strokes": 73,
+        "shapes": 195,
+        "edges": 198,
+        "edgeSegments": 1083,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/treads/tread_rear_near_belt_p7": {
+        "fills": 196,
+        "strokes": 73,
+        "shapes": 196,
+        "edges": 199,
+        "edgeSegments": 1087,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/wheel_road_far": {
+        "fills": 30,
+        "strokes": 17,
+        "shapes": 30,
+        "edges": 30,
+        "edgeSegments": 306,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/wheel_road_near": {
+        "fills": 30,
+        "strokes": 17,
+        "shapes": 30,
+        "edges": 30,
+        "edgeSegments": 306,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/wheel_sprocket_far": {
+        "fills": 30,
+        "strokes": 17,
+        "shapes": 30,
+        "edges": 30,
+        "edgeSegments": 306,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      },
+      "SkynetHeavy/hk_tank/wheel_sprocket_near": {
+        "fills": 30,
+        "strokes": 17,
+        "shapes": 30,
+        "edges": 30,
+        "edgeSegments": 306,
+        "gradients": 0,
+        "masks": 0,
+        "alphaPaints": 0
+      }
+    }
+  },
+  "frameBase": 1,
+  "selectorStride": 8,
+  "staticFrame": 1,
+  "counting": "Graphic counts once per library. Per frame: | and [ commands summed over instances with alpha > 0, including repeated and occluded parts.",
+  "playback": "Parent stops on selection. Child MovieClips are scriptless. Consumers enforce single plays using loop and duration.",
+  "inputsSha256": {
+    "flashswf/arts/new/Codex素材源稿/天网重型机械-R01/parts/hk_aerial/claw_far.svg": "f5068e6610874b847fba21999c6ce9547aa4dc493557ea19a1fa8c3be517f470",
+    "flashswf/arts/new/Codex素材源稿/天网重型机械-R01/parts/hk_aerial/claw_near.svg": "3acb8665b794fc02124ee2a25a2c372e58f95a3b6bfda0b957cbfc6608a1dae4",
+    "flashswf/arts/new/Codex素材源稿/天网重型机械-R01/parts/hk_aerial/fuselage.svg": "ebe79ca0927782a332574ff718f5142fb6a5b088d31c41c6ec2e0e1a5233e49c",
+    "flashswf/arts/new/Codex素材源稿/天网重型机械-R01/parts/hk_aerial/jet_plume.svg": "781475d5ee446117f5d80773b1ceaa56152339fd236e07fcc8ce1b24e34f40a5",
+    "flashswf/arts/new/Codex素材源稿/天网重型机械-R01/parts/hk_aerial/nose_gun.svg": "f489f6193eacb2e9d0a0f97908cbd3ae1c12ebdf1986bdab45b7de3f775157c4",
+    "flashswf/arts/new/Codex素材源稿/天网重型机械-R01/parts/hk_aerial/thruster_far.svg": "166da3b27fcec1cd60657e3925c6c968d5911c68bc7dfcf8fd2a2ce28e2aab90",
+    "flashswf/arts/new/Codex素材源稿/天网重型机械-R01/parts/hk_aerial/thruster_near_inner.svg": "e3d72fbabee8f7f52280026f6f153b75c31fb78c9b894e65d099f80ffa4f4c8f",
+    "flashswf/arts/new/Codex素材源稿/天网重型机械-R01/parts/hk_aerial/thruster_near_outer.svg": "a55241c7f48233023b53b6f068094afc860e655e1d3036ecd1de1ae502d9efac",
+    "flashswf/arts/new/Codex素材源稿/天网重型机械-R01/parts/hk_tank/gun_far.svg": "33ee63f1785cfca2823f6bc5a008044cca5778338d7bb8420cad4eaeda3df74e",
+    "flashswf/arts/new/Codex素材源稿/天网重型机械-R01/parts/hk_tank/gun_near.svg": "b45c6bfdde88ef8992245043dbb57238c601d62434c5ca57029a0bdbbf29e18f",
+    "flashswf/arts/new/Codex素材源稿/天网重型机械-R01/parts/hk_tank/hull.svg": "40b3c97ffdc91c47481a32f0e119ff42f427173368ae98954e5a9ad6145f3ea9",
+    "flashswf/arts/new/Codex素材源稿/天网重型机械-R01/parts/hk_tank/tread_front_far.svg": "c57816677031f293a166b50cae279deb9c5c3bc0e33aef3cefb18a6cf2fc8cf3",
+    "flashswf/arts/new/Codex素材源稿/天网重型机械-R01/parts/hk_tank/tread_front_near.svg": "dcb420dda5502197ff7c55be9f950d907a51e7a1764c27c6aa11e4001788e798",
+    "flashswf/arts/new/Codex素材源稿/天网重型机械-R01/parts/hk_tank/tread_rear_far.svg": "d812e858474e492d586ca5137c950e1d52b50f7df8dc4d220dbef49811509e03",
+    "flashswf/arts/new/Codex素材源稿/天网重型机械-R01/parts/hk_tank/tread_rear_near.svg": "963433f9fc4c5e4a8dede7f1b92d35052bf6d3b3fe8d047de0e325acd8ed2dd3",
+    "flashswf/arts/new/Codex素材源稿/天网重型机械-R01/parts/hk_tank/turret.svg": "ca47c8055305100c2b6142e66d8befd5efe5d261486dcc2401fe7745ed6f7529",
+    "flashswf/arts/new/Codex素材源稿/天网重型机械-R01/parts/mototerminator/chassis.svg": "ff6520a23e7857b78af2d01b0a77bd78300d40592895f98131ed04c2b064fda2",
+    "flashswf/arts/new/Codex素材源稿/天网重型机械-R01/parts/mototerminator/gun_far.svg": "b30c00073813c58a27f66b31b0c936b7c6c17f720330d37883122d2d6a06c645",
+    "flashswf/arts/new/Codex素材源稿/天网重型机械-R01/parts/mototerminator/gun_near.svg": "bad7049d979cb4043928f29e660272a7e883740fcc5dea8bb6e5e1037bd09933",
+    "flashswf/arts/new/Codex素材源稿/天网重型机械-R01/parts/mototerminator/wheel_blur.svg": "2f277ee5391831a98865d332fe7d30cfd7846acd8a4555828c399665d3748c57",
+    "flashswf/arts/new/Codex素材源稿/天网重型机械-R01/parts/mototerminator/wheel_front.svg": "3be0bcadc0ebc2ddf3c1f5c33c765eb6b988e9152e9224fff29a29f8924d2567",
+    "flashswf/arts/new/Codex素材源稿/天网重型机械-R01/parts/mototerminator/wheel_rear.svg": "80c77d55aac6881b43662309cee1d922fc58184e445cf5008ba498f88aa0a535",
+    "flashswf/arts/things1/PublishSettings.xml": "b5d07afdc5d5dfce834f5a58c0f6b9bfe97986aed2cb3a9287890e538441822a",
+    "tmp/astra-sprint-20261212/a3-vehicles-xfl/chase_svg.py": "1d947bceae339e575b62063f6ca9d497ffa6d11dacd5a0fe270282882bf89fd5",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/build_skynet_heavy_xfl.py": "49d6d61d203ce96d3a2be241ae0d90a2e03ef0475fc3b170cb0dcf6a7c6e8232",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/input_data/parts.json": "386c8e55f0ba77c5dc6261613919acb9373c598c609aeba5dbd399ef8e9fe70b",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/input_data/states.json": "cc5512dbbf10d4ace3c198d5a942dc27246c4942ae5cd5226272f3a18fcf063b",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/Codex天网重型素材.xfl": "1b60d9e4b9422b2ecbbd23e9eeb20b66ed6cefbe8646cf45e03d0c6a1a1c580c",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/DOMDocument.xml": "84c4cad8be4956b2009969ee35b06f5bc596eb218594cd05e0be9441c991ad29",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/Codex天网重型素材.xml": "7e5872851b80ff8eec4002bea379267a64f18876a8d26c36a5a0dde8ae016cc3",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/hk_aerial/claw_far.xml": "4d15d277bf3c0e315e7e454fbc9557b51f8cd903391c0f2478e23c1f6db92c06",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/hk_aerial/claw_near.xml": "60af6a4b52090f6476c1c6a1d34db76805774a6c686597199401ccfff039e79c",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/hk_aerial/fuselage.xml": "53e62693fb73e55818e7c05925f43d4e100213fde49766c6a3ea17a05939fabc",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/hk_aerial/jet_plume.xml": "5d1b49bdd34aed3c8a8a27cc3deebea67139657afde4a57b3b68832f1f454bd4",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/hk_aerial/nose_gun.xml": "dc0d35ad2ed27bd918b6384120c596c09f043a1f0b110a7a91e6848ec1a5a053",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/hk_aerial/thruster_far.xml": "664c40e3dab654452914c3d88db7898a4cd0c33b5a7321cc85dbbbad72278af4",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/hk_aerial/thruster_near_inner.xml": "5164ce98e8f251008970be9dcef70215f1a0446f91fe433d118586e9ec55495e",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/hk_aerial/thruster_near_outer.xml": "9e410c75368dc4a79f39437df0af15b6e8865b715c2c536495511ea8d35dc3bf",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/gun_far.xml": "1a1641bfa013699567213939ff2acf23442ecd54192088dc3c731fe339697f73",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/gun_near.xml": "469ed27aa4c2690aabbb5ddc59d1304863fbaa4340147ae85ec387669e633cbc",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/hull.xml": "4b726da796beac56e6b3bc2f849ea30e99b7f743395b06850441de3563774c84",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/tread_front_far.xml": "341611a6d9fafcc7e4153865882c4fbac5b63cefc553da07025a6d762d128c0b",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/tread_front_near.xml": "e02e827c4c2fceadb5702c80c5135f6e91166285a827eae31761d80b6254c306",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/tread_rear_far.xml": "7836fa55760f7afe3d295a8af2a7563edbc34ab639a82aa35410c9eee97c35aa",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/tread_rear_near.xml": "bba6689b026f5a0d5e4677edfeb05fa0e30784308dbd7c4fd5293332730a6309",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/turret.xml": "bb51097fbf55c6ae243d127f20e0923764dfa9830e7429c57f15ac733ff91f52",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/mototerminator/chassis.xml": "7f199fa5a5976dc8d5c4471597b3a11e5744dcabcfc4e6e015cfd0e9b8f44c0d",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/mototerminator/gun_far.xml": "ddc8db4ee7ab546580f9aa0c9afb3907d01d2cc7c1e5e0490f23b54b4957a1f6",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/mototerminator/gun_near.xml": "52e418e1888d7df00dec39dc7ab12273cafdc6eb3af086a0821c2ed7f467e201",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/mototerminator/wheel_blur.xml": "05106878a6d02887aec1350c24a11ff29ab5323b4f654dbd586007c64575e07c",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/mototerminator/wheel_front.xml": "7c9bae6150b1f411b3114e188bb8c031f814086eec6a8df026a8558e2cedd4b1",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/mototerminator/wheel_rear.xml": "0ebb01d3e4667e269eec3913fdbcbd95e3914d461641e84e8d0a81601332e3ff",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/rig/hk_aerial/claw_far_mc.xml": "9145381129d2d8c7713e8a6456f8ca90ba6cf200d07f82cc8f87596bc327dc66",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/rig/hk_aerial/claw_near_mc.xml": "55eeb93de521bfdf1aa20786cba64e3d46460b949ef006c5d9086c7c53edbf31",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/rig/hk_aerial/fuselage_mc.xml": "7361f47f0839c74f01538ad1c0b1b58ac0ea76ecf00428b8bc444863a8f4d74f",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/rig/hk_aerial/jet_plume_mc.xml": "4b3726ab4c6753698078b83b2164f6d79530fb90d2b000ba0686a6fcf7ea0906",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/rig/hk_aerial/nose_gun_mc.xml": "822bc05814564524c29c5cde8504f2fb1b58cbd4ade19dec756fb042ee523e57",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/rig/hk_aerial/thruster_far_mc.xml": "ee530cacf50b8d9d4670f8822ebbc18f578ab3b803ebe091a41b9c78165561fd",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/rig/hk_aerial/thruster_far_unit_mc.xml": "17ca599c1c56f1e06fb6063b4ee5f477914859dbc774aee955e42cdfccfc72d3",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/rig/hk_aerial/thruster_near_inner_mc.xml": "7ef24dd8ba367ad87e483d084854eecf1bbbeac9aa9df6a19636bf7ad58111f2",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/rig/hk_aerial/thruster_near_inner_unit_mc.xml": "981d7257ee8480e161d840995223e78ebf55e402c9e9956c3a3d04ed70394240",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/rig/hk_aerial/thruster_near_outer_mc.xml": "797af55c64d304f252bdf7cc2b5fa5aa74c341fde2ce31300f8bb200f5ece4ea",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/rig/hk_aerial/thruster_near_outer_unit_mc.xml": "be772099c433a9ad06ea708d3cc8e2be22d268d964f94aed884c0d2fee786777",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/rig/hk_tank/gun_far_mc.xml": "5be87b3f1bef44a3aa708c9506833608e1c32c6c6647c74bcbf6a102537eba2d",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/rig/hk_tank/gun_near_mc.xml": "083c8dd34d245e477a369a100f4977094c74950d9dc34591cf4573d61629abec",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/rig/hk_tank/hull_mc.xml": "820d5d57d70fa487bcaf2c8c153a110c664965e0a96fdb67aba46f3e1079ac61",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/rig/hk_tank/tread_front_far_mc.xml": "26ffc58d78d605d2eb64cd741550257dc547dfafa84fc72a70e732441f7fe70a",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/rig/hk_tank/tread_front_near_mc.xml": "0e830c03568e7224f5297a83f50932467688673d4c5d7db8dc420e409b36c382",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/rig/hk_tank/tread_rear_far_mc.xml": "c0033bf9f1b01f74d54355149e221ffbba02ebae09bd6433809425a640b11fc1",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/rig/hk_tank/tread_rear_near_mc.xml": "1c013694a0f24dbbc254aab33b551776aa9730b1504ea97a67a40c462fc7a83d",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/rig/hk_tank/turret_mc.xml": "83bbbe024818aeb4f9579da8cb5dd293a3dfc0ffa21e1c21e5f40269ad59f830",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/rig/mototerminator/chassis_mc.xml": "e9493042417dd89f13c9e8dfecf9c90632bb9bd7646caffcbe0a8f5bdb0739cd",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/rig/mototerminator/gun_far_mc.xml": "73c67bf9d9059b8a90ff49ee924a40b16e9f913cf52d22fd06ede202cfa70cfd",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/rig/mototerminator/gun_near_mc.xml": "844559831bfbe02074b952de6e00b17b95caf2fbea65b32290bc62c35c508da4",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/rig/mototerminator/wheel_blur_mc.xml": "f4280a7a6f03e3c253aea16575a949ae526968ff3f7d3c0c6bd9293b36fd2c83",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/rig/mototerminator/wheel_front_mc.xml": "9d521675f51e323abf5308f99ef4070585e28a38e3f3154e3f91fa378dcd3532",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/SkynetHeavy/rig/mototerminator/wheel_rear_mc.xml": "b140e8b6443f52d65594ca08ae2e552846c30a80e56fc40ac9142066fa32332b",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/摆件-天网猎杀者坦克.xml": "ba897f0d06094537021eb38f26474c07f3860b88633a0f9785b7cdf5921c59c5",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/摆件-天网猎杀者战机.xml": "ed1e1d09f32644456f42a51ce4122c68f1dff19898e5962aca3d8b8baa84de0f",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/LIBRARY/载具-终结者猎杀摩托.xml": "1c438685f255eacddf6f134b838548f4218f68a2f24d9e6917cb26171846a5c1",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/MobileSettings.xml": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/out/Codex天网重型素材/PublishSettings.xml": "dc797cf70dd02a22aa6ce3698862e96a531c66e0a6f05d4faaa54335602d1209",
+    "tmp/astra-sprint-20261212/a4-skynet-heavy-xfl/preview.py": "88de71899d88b69b7233b9d84d924e7f6a5c4a4c34508a78f81b1002525bb732",
+    "tmp/astra-sprint-20261212/a5-spider-monster-xfl/human_scale_175cm.svg": "520d35ac50387bb1f1956e0ebe80ae8e97f54ce862685a564a71750b30f1af7d",
+    "tmp/astra-sprint-20261212/hk-w5/h1-hk-vfx/out/vfx_parts/vfx_armor_hit.svg": "02995afb28cd76b8f20d663334375fd2ad08e93e9a0517987c00e55690b8c6a8",
+    "tmp/astra-sprint-20261212/hk-w5/h1-hk-vfx/out/vfx_parts/vfx_colossus_boom.svg": "20e6ace5106ce3883103c2a32d4f9884e4e331b68ffa00bc5e7a7c96dbc9b724",
+    "tmp/astra-sprint-20261212/hk-w5/h1-hk-vfx/out/vfx_parts/vfx_heavy_muzzle_a.svg": "2b6f0e9198725d12b898ade57d8dba9ae9bc9bc7ca3697339d381d0e21201f80",
+    "tmp/astra-sprint-20261212/hk-w5/h1-hk-vfx/out/vfx_parts/vfx_heavy_muzzle_b.svg": "2ab538861f3570dfd755ad231f269ccca148da065102152542d441469cd36fa2",
+    "tmp/astra-sprint-20261212/hk-w5/h1-hk-vfx/out/vfx_parts/vfx_hover_wash.svg": "acfafe5e9260f467164f69529e31c24bb8d5a8ae4a595f060244106ac33f0d02",
+    "tmp/astra-sprint-20261212/hk-w5/h1-hk-vfx/out/vfx_parts/vfx_jet_overdrive.svg": "e3e987f3ecc35a321f1c6c5d31134a8d07d46bb38fe67c2a56a6680976044122",
+    "tmp/astra-sprint-20261212/hk-w5/h1-hk-vfx/out/vfx_parts/vfx_searchlight_cone.svg": "0a0ced3d7b2c7d3feba685f3dd3ef8913cc45af42194b04a45ea250d1806ead7",
+    "tmp/astra-sprint-20261212/hk-w5/h1-hk-vfx/out/vfx_parts/vfx_siege_beam.svg": "ed9460258ab5298f0f511cc38458ce9e99841970928bad1b676f3f3020d3217a",
+    "tmp/astra-sprint-20261212/hk-w5/h1-hk-vfx/out/vfx_parts/vfx_siege_charge.svg": "ffe1dad8d12eb53116db47052e414a9c4b6ede371832e1dd156e1be45b30b6e4",
+    "tmp/astra-sprint-20261212/hk-w5/h1-hk-vfx/out/vfx_parts/vfx_tread_dust.svg": "b19e52557baf6a44af83b56202a1eaa77a8bebf0bb2bf374a1b0bc75f676cd82",
+    "tmp/astra-sprint-20261212/hk-w5/h2-hk-tank-anim/out/hk_tank_actions.json": "b7dd3e6ab8eb0136ebe93f379a4c317dfb86c85feb5420163a7ef9b4c4ce30ff",
+    "tmp/astra-sprint-20261212/hk-w5/h3-hk-aerial-anim/out/hk_aerial_actions.json": "5f05d675d681073ff4a802e15617d3ea5a728ac174ee9aec9215b8af07cbe8a8",
+    "tmp/astra-sprint-20261212/hk-w5/h4-hk-assembler/build_hk_cutscenes_xfl.py": "4bee3805cf1dd1bcb5191d31887c6e6c38148cf1e2919c7bc33022565a7b703f",
+    "tmp/astra-sprint-20261212/hk-w5/h4-hk-assembler/hk_preview.html.in": "3d32a98900cb728bde15b62b967fd6fa54f2c60403a8b43e93e7d9098f657905",
+    "tmp/astra-sprint-20261212/hk-w5/h4-hk-assembler/verify_hk_showcase.cjs": "4030fdd48e3245816d8af90b64edb754a7d23e7c8d413581368bd044222c9531",
+    "tmp/astra-sprint-20261212/hk-w5/shared/hk_rig_core.py": "eb4c3f1135148e6d7cb23581ef8e21f6966cfa9da0ddcaf0760fbb62ce1b4c0b",
+    "tmp/astra-sprint-20261212/tk-w6/shared/merged_tread_parts/tread_front_far/armor_front.svg": "702cf4767c03256037d0a0bad81e923aee0fdad1bf27a75f4dab878374463bda",
+    "tmp/astra-sprint-20261212/tk-w6/shared/merged_tread_parts/tread_front_far/belt_p0.svg": "56f7e13889bca51f385f37d8fa82dde0ee40a898ce7d6bd093ba91ff18faf95e",
+    "tmp/astra-sprint-20261212/tk-w6/shared/merged_tread_parts/tread_front_far/belt_p1.svg": "38a0bb5c2ec2d29033b919d8b58dedf8ae220635cdb70b56b99f4a07adb8b33c",
+    "tmp/astra-sprint-20261212/tk-w6/shared/merged_tread_parts/tread_front_far/belt_p2.svg": "7419d79b73d4e2a0dad844a4b86b908fe0d3932629dcb35d4f9d6378e0bffbdf",
+    "tmp/astra-sprint-20261212/tk-w6/shared/merged_tread_parts/tread_front_far/belt_p3.svg": "45886cafc914412d79192b67c0b8888cb7fbb0eb34c7c47bc7396c14b2a104db",
+    "tmp/astra-sprint-20261212/tk-w6/shared/merged_tread_parts/tread_front_far/belt_p4.svg": "86b26586b6905c6189e7818503e1e406fa8c92ae2c3973ba28674f4afd7fb969",
+    "tmp/astra-sprint-20261212/tk-w6/shared/merged_tread_parts/tread_front_far/belt_p5.svg": "f7df92a94f5ac3777a41cf5f809848ac27f255865b7141798124ce02c0991496",
+    "tmp/astra-sprint-20261212/tk-w6/shared/merged_tread_parts/tread_front_far/belt_p6.svg": "df464d2a1104d3a4b3e06965aa521a1704757b82aae20d265567e970cd7dd03b",
+    "tmp/astra-sprint-20261212/tk-w6/shared/merged_tread_parts/tread_front_far/belt_p7.svg": "3a1737956802b02a87c6934124392b7dbd3862e6ad575dcea16e825d2e53dd20",
+    "tmp/astra-sprint-20261212/tk-w6/shared/merged_tread_parts/tread_front_far/pod_backing.svg": "567fc995217aafccfa690ba15569c2916d7efcfafc0ae9158d63044f6b7d6fdb",
+    "tmp/astra-sprint-20261212/tk-w6/shared/merged_tread_parts/tread_front_near/armor_front.svg": "4c0c4dfc133a6fb7da757abdd637905dbad58b48f0556d6096d14d294eda02c6",
+    "tmp/astra-sprint-20261212/tk-w6/shared/merged_tread_parts/tread_front_near/belt_p0.svg": "5ddd2be0b07c568d56217f7eb70a2f0079f73d1a9b4a4e8b5c33703bdffd6100",
+    "tmp/astra-sprint-20261212/tk-w6/shared/merged_tread_parts/tread_front_near/belt_p1.svg": "92789b3a97c10a6896daf6ab86edfcd2832df5c768ed2e5a630c2f59479b0907",
+    "tmp/astra-sprint-20261212/tk-w6/shared/merged_tread_parts/tread_front_near/belt_p2.svg": "04c636fea8089e40a62a730354f54c0900bd4bef2853e6848df07a71f27b7181",
+    "tmp/astra-sprint-20261212/tk-w6/shared/merged_tread_parts/tread_front_near/belt_p3.svg": "353886833350871944040cc2bff751782e658f559ba3b248ed06f4a51d458c84",
+    "tmp/astra-sprint-20261212/tk-w6/shared/merged_tread_parts/tread_front_near/belt_p4.svg": "b3cb443f3271b5d9173c0ada217a697b497c712cf2738df6aef49184e07e4e54",
+    "tmp/astra-sprint-20261212/tk-w6/shared/merged_tread_parts/tread_front_near/belt_p5.svg": "d7d66d19dcc8b13674a168fb5f8f3088868e00970f860e536b1fbe06b731d82a",
+    "tmp/astra-sprint-20261212/tk-w6/shared/merged_tread_parts/tread_front_near/belt_p6.svg": "bebceca267350f4c4f4a10b3d418847cde94257d2a51dd7f27434e4678c834ec",
+    "tmp/astra-sprint-20261212/tk-w6/shared/merged_tread_parts/tread_front_near/belt_p7.svg": "2289ecfe0f9ac9706a00d18d9fd5f371db03deb3ff0c97b99a14342ef460051b",
+    "tmp/astra-sprint-20261212/tk-w6/shared/merged_tread_parts/tread_front_near/pod_backing.svg": "64e90cdadda97f5e70856814e3f3df8f314abfede9c83d77880a43e80a0d4d6d",
+    "tmp/astra-sprint-20261212/tk-w6/shared/merged_tread_parts/tread_rear_far/armor_front.svg": "419cdc796e3981bd1b2d960792626f205edb3dde7707ecdf7ae7a85fd4762791",
+    "tmp/astra-sprint-20261212/tk-w6/shared/merged_tread_parts/tread_rear_far/belt_p0.svg": "b3a35b825c5728f6be9ed8c60d7f70e3c5ac82a8c8b0f068bbe37987b9582df2",
+    "tmp/astra-sprint-20261212/tk-w6/shared/merged_tread_parts/tread_rear_far/belt_p1.svg": "97daae7c6b38ce1bfa67cf9a59c7cb6910d1807382c67fb176d23b647e08efd5",
+    "tmp/astra-sprint-20261212/tk-w6/shared/merged_tread_parts/tread_rear_far/belt_p2.svg": "e1d2f4a091629b26e172f54db22e8b07748808535a69600b2e25d987c445e6ad",
+    "tmp/astra-sprint-20261212/tk-w6/shared/merged_tread_parts/tread_rear_far/belt_p3.svg": "ffd0f457ce316dd1f06391fa6eb77670e3285985abcaf63c736a1d78e16ac071",
+    "tmp/astra-sprint-20261212/tk-w6/shared/merged_tread_parts/tread_rear_far/belt_p4.svg": "4bd4dfad638653f7c834b4a4fd79d3d0f232a522995a2115613cbafa35ba9bca",
+    "tmp/astra-sprint-20261212/tk-w6/shared/merged_tread_parts/tread_rear_far/belt_p5.svg": "c033b1b63f89d37d373ec666482ea7e2cbbf2c5c129ceb061d4c8f91c1bdb68f",
+    "tmp/astra-sprint-20261212/tk-w6/shared/merged_tread_parts/tread_rear_far/belt_p6.svg": "68a7904b1a48ab14e80faf20735ddf741fed38451359009e329c87a7a5b2f338",
+    "tmp/astra-sprint-20261212/tk-w6/shared/merged_tread_parts/tread_rear_far/belt_p7.svg": "365ea6a4872e96243b2a55bb9f2662974b92700a9653e6dd85c23c0307e01e02",
+    "tmp/astra-sprint-20261212/tk-w6/shared/merged_tread_parts/tread_rear_far/pod_backing.svg": "b678be55048fe2de9dd9505ef9532da4bd85cb2c88e96c15c1cb1caa09cf8e87",
+    "tmp/astra-sprint-20261212/tk-w6/shared/merged_tread_parts/tread_rear_near/armor_front.svg": "42b10d6988086702811a7af415792cdc38d0e6471a44e4c3d32a113086f34eed",
+    "tmp/astra-sprint-20261212/tk-w6/shared/merged_tread_parts/tread_rear_near/belt_p0.svg": "bea763281ebf91948ccb855a0806b63838bdce754f51cad33849ed88ec6c99aa",
+    "tmp/astra-sprint-20261212/tk-w6/shared/merged_tread_parts/tread_rear_near/belt_p1.svg": "50904e03edd6a152d35fc8766b97d8cf85612ee948a28e645d043e91c05487c8",
+    "tmp/astra-sprint-20261212/tk-w6/shared/merged_tread_parts/tread_rear_near/belt_p2.svg": "774ecf52b6d789e1a78d8b26f4c47c72f8a2499736ae16eb33f134809ba91659",
+    "tmp/astra-sprint-20261212/tk-w6/shared/merged_tread_parts/tread_rear_near/belt_p3.svg": "83db731342d4825810596462bed445e675460932bda471721ac02a178febab96",
+    "tmp/astra-sprint-20261212/tk-w6/shared/merged_tread_parts/tread_rear_near/belt_p4.svg": "9ba7687e38fbfa45817c0220d96390361c3e04543364fda6991514dd97ef0fe2",
+    "tmp/astra-sprint-20261212/tk-w6/shared/merged_tread_parts/tread_rear_near/belt_p5.svg": "26b62035108242a98b6783d135c01af80cfdea6b52850d59477b68e22fcc714c",
+    "tmp/astra-sprint-20261212/tk-w6/shared/merged_tread_parts/tread_rear_near/belt_p6.svg": "f8631800318356af271415b96b2fbf12cef32b0b9d524632163c3928aab1854f",
+    "tmp/astra-sprint-20261212/tk-w6/shared/merged_tread_parts/tread_rear_near/belt_p7.svg": "84815ea92ee7ad61dab92dce2aa14d8a4c56a74f2e1c250729d55400bef4ef53",
+    "tmp/astra-sprint-20261212/tk-w6/shared/merged_tread_parts/tread_rear_near/pod_backing.svg": "d0a6f3214741ece51c19e62451f7db5025cc3ab255cac287a945f0f837387052",
+    "tmp/astra-sprint-20261212/tk-w6/shared/merged_treads_manifest.json": "dff8296cf284e33e491de6d60a628f4a47244398c2880df2663c9ad31c8b3195",
+    "tmp/astra-sprint-20261212/tk-w6/shared/tread_spec.py": "f41503a2a0920aea2b5a0a55bd79b95821fd951f2e0dbcbd4ab178c4eb1b62d7",
+    "tmp/astra-sprint-20261212/tk-w6/shared/wheels/wheel_road_far.svg": "3f40a1b37fe3551b76e7c3eed7b7fa3a3c91f261db9f5d77b3be98b1e540c4fa",
+    "tmp/astra-sprint-20261212/tk-w6/shared/wheels/wheel_road_near.svg": "e3be7c8b9c7e35cf89adb82fda43ae4dc3296f34a7a7dcb2aa310e756bed2219",
+    "tmp/astra-sprint-20261212/tk-w6/shared/wheels/wheel_sprocket_far.svg": "d6faededca05ad54b666b3b7dc4ffa16dcc1c56e619b707214c5bb6827f35d4f",
+    "tmp/astra-sprint-20261212/tk-w6/shared/wheels/wheel_sprocket_near.svg": "2a806b97dc0e764454ec5ce36b4bbb6eccda52020586cfb812ba89b85c199b10",
+    "tmp/astra-sprint-20261212/tk-w6/t3-tank-track-assembler/build_hk_cutscenes_w6.py": "f8892a8682cd11a72db561237bb9f816033004daecb480854501e988c70958c2",
+    "tmp/astra-sprint-20261212/tk-w6/t3-tank-track-assembler/hk_preview.html.in": "5ae74299f92075fe7a67cc962d98d6f3877df7274b4f696dcc224e4f2d39edbc",
+    "tmp/astra-sprint-20261212/tk-w6/t3-tank-track-assembler/verify_hk_showcase.cjs": "7b88a8d424c5898c39abfd00abc381be499d739f27ad42ad582054f88f559dc1",
+    "tools/cf6-zombie-assets/build.py": "2434a6ba4ba0e18b5089f0fce55c2790373d7076699fb0bb8a2ff7d17a1c8f98",
+    "tools/linkage_scanner/scan_linkage.py": "38c7431df8d3e199a38aa00a97fc745b48646db64af96ed5147e5eed54d962bf",
+    "tools/t600-assets/build.py": "697aa0a09d7d92c415e58a9e4b3b96accec26ebc446dda8729fff6b4cce3be3c",
+    "tools/tesla-map-assets/native_vector/svg_to_xfl_legacy.py": "b356afef8b5b423ae758516ba6fd247bfe1418e149fce6b163c94fbaf7a59655"
+  },
+  "outputsSha256": {
+    "Codex天网重型素材/Codex天网重型素材.xfl": "1b60d9e4b9422b2ecbbd23e9eeb20b66ed6cefbe8646cf45e03d0c6a1a1c580c",
+    "Codex天网重型素材/DOMDocument.xml": "18d03fcc97efb6b4d75d9bd403c13a2fe17017ff48d1657dbe760b105cf1fe51",
+    "Codex天网重型素材/LIBRARY/Codex天网重型素材.xml": "7e5872851b80ff8eec4002bea379267a64f18876a8d26c36a5a0dde8ae016cc3",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/Actions/hk_aerial/俯冲轰炸.xml": "0bdba59822702c2db5c54c5d2fa246626ca07999c7719adf2442985ede223452",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/Actions/hk_aerial/倾转加速.xml": "96794ff27aa98fa336e427531a853216695e5ccd4df1af06b9d7aa3a51b51d1a",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/Actions/hk_aerial/受损失衡.xml": "3bb3d74aafcaed8cb3d0359e3dc72dff8275b56c1d2dd5c433e25502da133f5e",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/Actions/hk_aerial/坠毁殉爆.xml": "0a1ad3839bb7db79f73f5e67fcb8fff32e12ed002f5f91022e680c7a56130fa4",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/Actions/hk_aerial/悬停警戒.xml": "b76d4f58872363d338fe61d3e26557fce7c47c8b57d9979115020ef37f96a8ad",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/Actions/hk_aerial/机首扫射.xml": "8c17570f9fa73dd449346ca28327afb5539052a9b1104235b9b763a23dee74ab",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/Actions/hk_aerial/猎爪抓捕.xml": "26348ffe02821ced14bc84b9e813f2e3f1baf1bea51152049a58166a3e6de9f8",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/Actions/hk_aerial/高速巡航.xml": "c3d87d84e7ca6aea946dfd9231ab718b1584b232604909ef19cb2a18f8c36d0a",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/VFX/vfx_armor_hit.xml": "521ffdd7c43ef57457cef361b2770e386ab671faaf7d2cd7609499ffae7d6e24",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/VFX/vfx_colossus_boom.xml": "a22f9b916a9257016f57fa88b5fb933a03d442542a66897868736edf2ef1be4d",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/VFX/vfx_heavy_muzzle_a.xml": "0e09a43ac3cd31a1e8e48ceec4117058b09711158d8c3f3ce370209d83b97f42",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/VFX/vfx_heavy_muzzle_b.xml": "8b8990b8004d49fc34ff5d3cdce1cefd8ba6a46301b3d43233b7c605ead516a5",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/VFX/vfx_hover_wash.xml": "f7a0f9ac90fe2541497ee980c3ac77414823f061576d77b9c6463406e015d31a",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/VFX/vfx_jet_overdrive.xml": "8140dc7c3a3095b7582330e70e96c83f1ac3b67c7d2755d1891735318ce42ff2",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/VFX/vfx_searchlight_cone.xml": "92c514144eaaa9b67516a5104603b22ba03d9978ae3c0e6adb2111cd8cbce119",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/VFX/vfx_siege_beam.xml": "87e9de52eb8cfc0967cf09ab1573c2589e012c18edc38600e03eb093c71699dc",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/VFX/vfx_siege_charge.xml": "22d8f86ae3aa9cae31eacb45b0ecad4776792afa323a9063a23b57d2ca608d11",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/VFX/vfx_tread_dust.xml": "af8654b6977512771f05528318c761e812a409f7b470b75c4e2aa2f0623c5e70",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_aerial/claw_far.xml": "4d15d277bf3c0e315e7e454fbc9557b51f8cd903391c0f2478e23c1f6db92c06",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_aerial/claw_near.xml": "60af6a4b52090f6476c1c6a1d34db76805774a6c686597199401ccfff039e79c",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_aerial/fuselage.xml": "53e62693fb73e55818e7c05925f43d4e100213fde49766c6a3ea17a05939fabc",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_aerial/jet_plume.xml": "5d1b49bdd34aed3c8a8a27cc3deebea67139657afde4a57b3b68832f1f454bd4",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_aerial/nose_gun.xml": "dc0d35ad2ed27bd918b6384120c596c09f043a1f0b110a7a91e6848ec1a5a053",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_aerial/thruster_far.xml": "664c40e3dab654452914c3d88db7898a4cd0c33b5a7321cc85dbbbad72278af4",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_aerial/thruster_near_inner.xml": "5164ce98e8f251008970be9dcef70215f1a0446f91fe433d118586e9ec55495e",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_aerial/thruster_near_outer.xml": "9e410c75368dc4a79f39437df0af15b6e8865b715c2c536495511ea8d35dc3bf",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/cutscenes/仰射防空.xml": "0c75e12bb132497a07127af3d77db7b823058bbddbaed001b86527a954e195e6",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/cutscenes/俯射清场.xml": "7ae684c06e52c875e9a747869e99e551d40d992206474a5279160b5be3922283",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/cutscenes/受创震荡.xml": "631334c82975571547669b9577a17eaca193685d8ebb3237b9d14caea0025656",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/cutscenes/巡航待机.xml": "f87fee5582363087cbc802ca88f581cd1b38ca560bfc18cc6d37ad22221b3a26",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/cutscenes/平射齐射.xml": "7950df0b5f1de0e181a2fca8c8d6267422ea9da11db5ffc2f22f4d117ef50d58",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/cutscenes/战损瘫痪与殉爆.xml": "5a6759f133ecf91ba500ff6b3a70bf80a1d32a6359f96201a21bbd219e7a9d0f",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/cutscenes/过载双光束.xml": "f3492acdc7417db5d2a9c3dcf8e66980e7401044f7837e3265c45e594f3c5c36",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/cutscenes/重装甲行进.xml": "7ef5e990d10e543fbc553cb006c773060b6f6614596cd3ec6112fa20105de6cb",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/gun_far.xml": "1a1641bfa013699567213939ff2acf23442ecd54192088dc3c731fe339697f73",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/gun_near.xml": "469ed27aa4c2690aabbb5ddc59d1304863fbaa4340147ae85ec387669e633cbc",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/hull.xml": "4b726da796beac56e6b3bc2f849ea30e99b7f743395b06850441de3563774c84",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/mc_tread_front_far.xml": "d9c3bd0c0767893e66792a32389826266b5e55768581dccda12bd10a2c9b2aec",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/mc_tread_front_near.xml": "e1770f7ed028087a8c815033ea85ca11d1b767bf8fb308f614cea2272ab0d38e",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/mc_tread_rear_far.xml": "1fd03787632aa6da4be6ab4f5210c8bcadce5d948ccfdec0760cba4a177033ce",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/mc_tread_rear_near.xml": "28f1d0c55b6e6dc5ca1175680c52113cd8f2462232e35c7f243c4a7dfb132f4f",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/treads/tread_front_far_armor.xml": "16633563ddc9676057d833298a23d1d1f0f62aa93f72b6032f9fade898c80f55",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/treads/tread_front_far_backing.xml": "46121c909c3aee3bf742d11b71b521c973351435dfb41c82e1764a505669841d",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/treads/tread_front_far_belt_p0.xml": "29a09340146ec68c64e7a3b74e304fe381fb43b5cf36cf0b0b14057c8782d3a6",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/treads/tread_front_far_belt_p1.xml": "c54d091b2b0f46ebcf3b4adf75b2ef47f58ebcc476fad6615f4a5f000433abb2",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/treads/tread_front_far_belt_p2.xml": "ba15aae22f899aaa8abcce4ba8a48169a10d161997afc4d1fe8c750fcd058d37",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/treads/tread_front_far_belt_p3.xml": "a90f0758e496ce45e6453f578fd95f94033e8e8d77f29855efc4d9ce9c2e0bed",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/treads/tread_front_far_belt_p4.xml": "3ea6cd091e80e38166a333395211ed23524dbb3572f4876e3d5668c39bd4bea4",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/treads/tread_front_far_belt_p5.xml": "0f831cce3e51862c1dfcc99451f124816c449eca0ae7f7379cc6293ab3aa26ee",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/treads/tread_front_far_belt_p6.xml": "e35df593c39a30bf8751011001c0aa1c256ab6e1829876b2cb19535d125eef92",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/treads/tread_front_far_belt_p7.xml": "55e2817e9db5a24b5ea85895f43ec3805a5fcfd3a8046c93bdede126b085246c",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/treads/tread_front_near_armor.xml": "68c99204b22fab5ea63652867e20b7dc91f2441f234f88e76ec026a8c00411f8",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/treads/tread_front_near_backing.xml": "f3bf3536c74c882166e5d7d832909658606010f2784256060e15b79ccb73168f",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/treads/tread_front_near_belt_p0.xml": "a4a826ab3986b6db34903855563aa1f2dc4ac930051d3123f8e63f79b1958353",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/treads/tread_front_near_belt_p1.xml": "c41a0bb6f00a59db215c6e7c3ef6ba50abbfea2fd82eef17853419988594ec40",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/treads/tread_front_near_belt_p2.xml": "a1839ac885f97b3294a8ac855bf225d49011620ddbf79a9be686b136e96b5bfa",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/treads/tread_front_near_belt_p3.xml": "2c46d8485ae3ee445160318c5d75e0825d5f803d04725a2dfaea1930c8a56cae",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/treads/tread_front_near_belt_p4.xml": "5c0d8cc9ef47db8dbc9d14f55144a078ab041ccaac3e800de14f0dda2256852a",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/treads/tread_front_near_belt_p5.xml": "476f3fdd521efbbdf70efc7a7e9425aa0b7597653b3e6086073186e320ed7437",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/treads/tread_front_near_belt_p6.xml": "985f0dc156807347a8dcfa6e15fdc33754d816773de42094c8c54f876579fa16",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/treads/tread_front_near_belt_p7.xml": "8fe9b033c02260921f4a06d13cd3c016dab9354f6ecdfa18830ed951fb7e53d4",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/treads/tread_rear_far_armor.xml": "001e6f3fddab76011f952d26d7e52852d6e7f556f2946a344222e2f1085a622c",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/treads/tread_rear_far_backing.xml": "e3e71b198e955473606100312c9051636901b4a02fcff981bfb130e1793d7d9a",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/treads/tread_rear_far_belt_p0.xml": "d7913aefa1ed1dcc7a045d3c59ec64023de263aafe98e1cb3821ae5aefdbc92a",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/treads/tread_rear_far_belt_p1.xml": "53b8a37cda3f8742f17fbec869a0fc97dc19263a7ab81a7a272a491bfe2acb11",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/treads/tread_rear_far_belt_p2.xml": "f69a4f0d2bd1a64f322c7b47f2f3f44738261e9f8a28157dc02a1f641ec76a55",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/treads/tread_rear_far_belt_p3.xml": "045a497b7a935027b6963ac92aee007b25a58e35991d8253569842a82fe56a37",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/treads/tread_rear_far_belt_p4.xml": "74b3d6c6d7500a7908f4319d4be4e40b32514841c69081452cfd92c4e76ff62c",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/treads/tread_rear_far_belt_p5.xml": "d82044c960f4ad27d3b774eac24520a594912d8067a12e2c335ae367a3ef0abc",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/treads/tread_rear_far_belt_p6.xml": "3655f7d342f1b8f321cbf57eaa29de2fe488258299e472da527c32581ba79cd4",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/treads/tread_rear_far_belt_p7.xml": "f18c78da7ce100020ba7674fbaf88fde83695c89f4aea06ce8cc5515daa17f90",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/treads/tread_rear_near_armor.xml": "51fdfbe7256fd0bb73e80d85402599db9fa9f98ec8e06614cb62ce52c31c98f8",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/treads/tread_rear_near_backing.xml": "9fe05d5f147247877e36fe7dc70ce943677ef0a5bb7116ec6dc55b168c99471e",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/treads/tread_rear_near_belt_p0.xml": "3b5a51d3902bd4d32c607776eea44c917331809cefe941a30530dd415af1d2df",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/treads/tread_rear_near_belt_p1.xml": "70fa659f2e6b0c794bcd0c714f478685ef36645cad10ac6d3234ba6575b204df",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/treads/tread_rear_near_belt_p2.xml": "32631b59f51801f4351d9efedf496e10299b4eef9c53c1dce407e25789d40e7b",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/treads/tread_rear_near_belt_p3.xml": "b9d274a406c698909705496b8b60be53ce19f932eb8ffedf76f5cd2a7132f4d8",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/treads/tread_rear_near_belt_p4.xml": "a5a85acf6fcd68dd7bc338f5d1bbc940448f9d0fd54e9e442fc320484d42f0d8",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/treads/tread_rear_near_belt_p5.xml": "5fd6dd12a21c6e21739b9185f8aeceb55f82d0821ce93d3c2b4c6c31c377ca7c",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/treads/tread_rear_near_belt_p6.xml": "2069cdfad9c14eeca0e5e0ff12e9a084ebec258d1a7d8f35443f9655d3244753",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/treads/tread_rear_near_belt_p7.xml": "696d16a7d5d3a2aac22e019a27a84f24faf3eee4ffe4a8b6f782cfcaee36b947",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/turret.xml": "bb51097fbf55c6ae243d127f20e0923764dfa9830e7429c57f15ac733ff91f52",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/wheel_road_far.xml": "e02b73bd9ada3ffee45f84e09f5a105aa6ef945152a83292d46c96e6bc709373",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/wheel_road_near.xml": "0e97ffd0c7615458ae95c242343a242e57c642db3a818a1c22b3304660a3a785",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/wheel_sprocket_far.xml": "b8833ffe01e58a75d67b06065962dd4ec1fd6f5d5eb9e2407a36e6266b6edd27",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/hk_tank/wheel_sprocket_near.xml": "f24115a96d56654d6bac211527df0f2cc194911d0051a60c13054606df16b9c6",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/mototerminator/chassis.xml": "7f199fa5a5976dc8d5c4471597b3a11e5744dcabcfc4e6e015cfd0e9b8f44c0d",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/mototerminator/gun_far.xml": "ddc8db4ee7ab546580f9aa0c9afb3907d01d2cc7c1e5e0490f23b54b4957a1f6",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/mototerminator/gun_near.xml": "52e418e1888d7df00dec39dc7ab12273cafdc6eb3af086a0821c2ed7f467e201",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/mototerminator/wheel_blur.xml": "05106878a6d02887aec1350c24a11ff29ab5323b4f654dbd586007c64575e07c",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/mototerminator/wheel_front.xml": "7c9bae6150b1f411b3114e188bb8c031f814086eec6a8df026a8558e2cedd4b1",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/mototerminator/wheel_rear.xml": "0ebb01d3e4667e269eec3913fdbcbd95e3914d461641e84e8d0a81601332e3ff",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/rig/hk_aerial/claw_far_mc.xml": "9145381129d2d8c7713e8a6456f8ca90ba6cf200d07f82cc8f87596bc327dc66",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/rig/hk_aerial/claw_near_mc.xml": "55eeb93de521bfdf1aa20786cba64e3d46460b949ef006c5d9086c7c53edbf31",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/rig/hk_aerial/fuselage_mc.xml": "7361f47f0839c74f01538ad1c0b1b58ac0ea76ecf00428b8bc444863a8f4d74f",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/rig/hk_aerial/jet_plume_mc.xml": "4b3726ab4c6753698078b83b2164f6d79530fb90d2b000ba0686a6fcf7ea0906",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/rig/hk_aerial/nose_gun_mc.xml": "822bc05814564524c29c5cde8504f2fb1b58cbd4ade19dec756fb042ee523e57",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/rig/hk_aerial/thruster_far_mc.xml": "ee530cacf50b8d9d4670f8822ebbc18f578ab3b803ebe091a41b9c78165561fd",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/rig/hk_aerial/thruster_far_unit_mc.xml": "17ca599c1c56f1e06fb6063b4ee5f477914859dbc774aee955e42cdfccfc72d3",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/rig/hk_aerial/thruster_near_inner_mc.xml": "7ef24dd8ba367ad87e483d084854eecf1bbbeac9aa9df6a19636bf7ad58111f2",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/rig/hk_aerial/thruster_near_inner_unit_mc.xml": "981d7257ee8480e161d840995223e78ebf55e402c9e9956c3a3d04ed70394240",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/rig/hk_aerial/thruster_near_outer_mc.xml": "797af55c64d304f252bdf7cc2b5fa5aa74c341fde2ce31300f8bb200f5ece4ea",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/rig/hk_aerial/thruster_near_outer_unit_mc.xml": "be772099c433a9ad06ea708d3cc8e2be22d268d964f94aed884c0d2fee786777",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/rig/hk_tank/gun_far_mc.xml": "5be87b3f1bef44a3aa708c9506833608e1c32c6c6647c74bcbf6a102537eba2d",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/rig/hk_tank/gun_near_mc.xml": "083c8dd34d245e477a369a100f4977094c74950d9dc34591cf4573d61629abec",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/rig/hk_tank/hull_mc.xml": "820d5d57d70fa487bcaf2c8c153a110c664965e0a96fdb67aba46f3e1079ac61",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/rig/hk_tank/turret_mc.xml": "83bbbe024818aeb4f9579da8cb5dd293a3dfc0ffa21e1c21e5f40269ad59f830",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/rig/mototerminator/chassis_mc.xml": "e9493042417dd89f13c9e8dfecf9c90632bb9bd7646caffcbe0a8f5bdb0739cd",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/rig/mototerminator/gun_far_mc.xml": "73c67bf9d9059b8a90ff49ee924a40b16e9f913cf52d22fd06ede202cfa70cfd",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/rig/mototerminator/gun_near_mc.xml": "844559831bfbe02074b952de6e00b17b95caf2fbea65b32290bc62c35c508da4",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/rig/mototerminator/wheel_blur_mc.xml": "f4280a7a6f03e3c253aea16575a949ae526968ff3f7d3c0c6bd9293b36fd2c83",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/rig/mototerminator/wheel_front_mc.xml": "9d521675f51e323abf5308f99ef4070585e28a38e3f3154e3f91fa378dcd3532",
+    "Codex天网重型素材/LIBRARY/SkynetHeavy/rig/mototerminator/wheel_rear_mc.xml": "b140e8b6443f52d65594ca08ae2e552846c30a80e56fc40ac9142066fa32332b",
+    "Codex天网重型素材/LIBRARY/摆件-天网猎杀者坦克.xml": "54184266ce28c9c9afcd8a7a5fbda3d06ad14b59d736317d4344a13e4a2f4534",
+    "Codex天网重型素材/LIBRARY/摆件-天网猎杀者战机.xml": "a2edf040d81faa5e1b0dd91eb3007981d940818d1715df5c76c365e8c37b1ab0",
+    "Codex天网重型素材/LIBRARY/载具-终结者猎杀摩托.xml": "1c438685f255eacddf6f134b838548f4218f68a2f24d9e6917cb26171846a5c1",
+    "Codex天网重型素材/MobileSettings.xml": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Codex天网重型素材/PublishSettings.xml": "dc797cf70dd02a22aa6ce3698862e96a531c66e0a6f05d4faaa54335602d1209",
+    "hk_16scenes_showcase.png": "3491e7b65f9034a7a00c201b4001bdc69649b32ffdfa6794082122cecd75c38b",
+    "hk_cutscenes_preview.html": "0cc584cc847425d7581414425ef329372e79a4e4775867a1460ffe0790fab04e",
+    "hk_tank_actions_w6.json": "f90953f06383a15527491264c998e1883a6330d8ac43dc9c4a4568aaa4df8fbf",
+    "hk_tank_treads_motion_strip.png": "3af3c2682121634bc145f3488c768715c20c60ee70b7908815c8d65f769e47d7"
+  },
+  "hashScope": "Inputs relative to repository. Outputs relative to out/ except this manifest."
+}

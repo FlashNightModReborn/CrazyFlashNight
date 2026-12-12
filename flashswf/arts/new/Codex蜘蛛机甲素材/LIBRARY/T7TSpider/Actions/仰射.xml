@@ -1,0 +1,3777 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="T7TSpider/Actions/仰射" itemID="6cfd0717-2e73e7d5">
+  <timeline>
+    <DOMTimeline name="仰射">
+      <layers>
+        <DOMLayer name="VFX_Front" color="#D65699">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/VFX/vfx_laser_sight" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.346649991" b="-0.098660819" c="0.230968968" d="0.811521656" tx="35.758" ty="-126.794"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="0.5581"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/VFX/vfx_laser_sight" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.376968654" b="-0.1600137" c="0.367287261" d="0.865274562" tx="32.057" ty="-133.835"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="0.7300"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/VFX/vfx_laser_sight" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.406158187" b="-0.213020838" c="0.481308211" d="0.917690835" tx="29.845" ty="-137.997"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="0.9019"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/VFX/vfx_laser_sight" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.41651698" b="-0.24047619" c="0.54" d="0.935307436" tx="27.748" ty="-139.339"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="0.9800"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/VFX/vfx_muzzle_flash_a" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.840044642" b="-0.485" c="0.285" d="0.49363448" tx="9.94" ty="-129.65"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/VFX/vfx_muzzle_flash_a" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="1.021909976" b="-0.59" c="0.285" d="0.49363448" tx="7.513" ty="-128.219"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="18" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="20" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="21" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="debris_coil" color="#ED9630">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="18" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="20" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="21" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="debris_leg" color="#ED9630">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="18" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="20" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="21" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="debris_plate" color="#ED9630">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="18" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="20" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="21" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="leg_front_near_lower" color="#5167C1">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_near_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999723673" b="-0.023506985" c="0.023506985" d="0.999723673" tx="49.248611781" ty="-103.774462723"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_near_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.996406772" b="-0.084696778" c="0.084696778" d="0.996406772" tx="43.037555675" ty="-102.272544274"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_near_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.998814735" b="-0.048673663" c="0.048673663" d="0.998814735" tx="46.682523716" ty="-103.1214144"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_near_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999931397" b="0.011713292" c="-0.011713292" d="0.999931397" tx="52.866803925" ty="-104.577914753"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_near_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.998533645" b="0.054134653" c="-0.054134653" d="0.998533645" tx="57.266574543" ty="-105.374582389"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_near_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.997503586" b="0.070615839" c="-0.070615839" d="0.997503586" tx="58.988291515" ty="-105.633544701"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_near_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.996939599" b="0.078175678" c="-0.078175678" d="0.996939599" tx="59.780356102" ty="-105.742831239"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_near_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999643259" b="0.026708697" c="-0.026708697" d="0.999643259" tx="54.416841257" ty="-104.880904248"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_near_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999983183" b="0.005799481" c="-0.005799481" d="0.999983183" tx="52.257077236" ty="-104.452003737"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_near_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999286215" b="0.037776455" c="-0.037776455" d="0.999286215" tx="55.56455036" ty="-105.089547276"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_near_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.997468484" b="0.071109943" c="-0.071109943" d="0.997468484" tx="59.040015476" ty="-105.64087011"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_near_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999718705" b="0.023717291" c="-0.023717291" d="0.999718705" tx="54.107171371" ty="-104.822326306"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_near_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999996581" b="0.002614937" c="-0.002614937" d="0.999996581" tx="51.929111487" ty="-104.382697557"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_near_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999812011" b="0.019389226" c="-0.019389226" d="0.999812011" tx="53.659532887" ty="-104.735928395"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_near_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999587147" b="0.028732123" c="-0.028732123" d="0.999587147" tx="54.626434851" ty="-104.919999849"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_near_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999999763" b="0.000688099" c="-0.000688099" d="0.999999763" tx="51.730797636" ty="-104.340251882"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_near_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.9990854" b="-0.042759361" c="0.042759361" d="0.9990854" tx="47.284120374" ty="-103.280807201"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_near_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.99606721" b="-0.088600864" c="0.088600864" d="0.99606721" tx="42.644517957" ty="-102.173762982"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="18" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_near_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.993950753" b="-0.109826689" c="0.109826689" d="0.993950753" tx="40.514499654" ty="-101.608728615"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_near_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.996423112" b="-0.084504325" c="0.084504325" d="0.996423112" tx="43.056940661" ty="-102.277371798"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="20" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_near_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999093191" b="-0.042576942" c="0.042576942" d="0.999093191" tx="47.302689962" ty="-103.285665527"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="21" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_near_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999723673" b="-0.023506985" c="0.023506985" d="0.999723673" tx="49.248611781" ty="-103.774462723"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="leg_front_near_upper" color="#5167C1">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_near_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.998609304" b="-0.052720574" c="0.052720574" d="0.998609304" tx="33.5" ty="-57.62"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_near_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.980878147" b="-0.194622868" c="0.194622868" d="0.980878147" tx="34.033439531" ty="-54.343648058"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_near_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.992119323" b="-0.125296642" c="0.125296642" d="0.992119323" tx="34.336562827" ty="-55.942706822"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_near_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.9999892" b="-0.004647508" c="0.004647508" d="0.9999892" tx="34.917346265" ty="-59.234004816"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_near_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.996599141" b="0.082402384" c="-0.082402384" d="0.996599141" tx="35.438802243" ty="-61.764932561"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_near_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.993951359" b="0.109821204" c="-0.109821204" d="0.993951359" tx="35.967627143" ty="-62.641659257"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_near_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.99242069" b="0.122886833" c="-0.122886833" d="0.99242069" tx="36.19613831" ty="-63.057495697"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_near_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.995111119" b="0.098761635" c="-0.098761635" d="0.995111119" tx="31.875671736" ty="-61.635686294"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_near_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.997377887" b="0.072369542" c="-0.072369542" d="0.997377887" tx="30.869249337" ty="-60.624911454"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_near_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.996385828" b="0.084942819" c="-0.084942819" d="0.996385828" tx="33.625671736" ty="-61.535686294"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_near_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.994768068" b="0.102159148" c="-0.102159148" d="0.994768068" tx="36.351304323" ty="-62.47287748"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_near_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.995135912" b="0.098511504" c="-0.098511504" d="0.995135912" tx="31.576872538" ty="-61.571443842"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_near_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.996770933" b="0.080297613" c="-0.080297613" d="0.996770933" tx="30.193481379" ty="-60.727049781"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_near_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.995636121" b="0.093320491" c="-0.093320491" d="0.995636121" tx="31.355095507" ty="-61.368137675"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_near_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.996825385" b="0.07961879" c="-0.07961879" d="0.996825385" tx="32.920539424" ty="-61.24956015"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_near_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999999664" b="0.000819353" c="-0.000819353" d="0.999999664" tx="33.533719821" ty="-59.09514654"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_near_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.995027708" b="-0.099598495" c="0.099598495" d="0.995027708" tx="33.72224508" ty="-56.437144468"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_near_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.980917803" b="-0.194422898" c="0.194422898" d="0.980917803" tx="33.630631018" ty="-54.246703391"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="18" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_near_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.97182823" b="-0.235690246" c="0.235690246" d="0.97182823" tx="33.533439531" ty="-53.343648058"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_near_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.982958975" b="-0.183825064" c="0.183825064" d="0.982958975" tx="33.526328072" ty="-54.450385427"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="20" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_near_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.995506244" b="-0.094695924" c="0.094695924" d="0.995506244" tx="33.510234091" ty="-56.509374944"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="21" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_near_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.998609304" b="-0.052720574" c="0.052720574" d="0.998609304" tx="33.5" ty="-57.62"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="leg_rear_near_lower" color="#5167C1">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_near_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999827673" b="0.018564045" c="-0.018564045" d="0.999827673" tx="-73.530209806" ty="-109.382964064"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_near_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.99925417" b="0.038614806" c="-0.038614806" d="0.99925417" tx="-71.583138809" ty="-108.499637066"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_near_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.998915121" b="0.046568035" c="-0.046568035" d="0.998915121" tx="-70.816140115" ty="-108.138126847"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_near_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.997954927" b="0.063921541" c="-0.063921541" d="0.997954927" tx="-69.153093562" ty="-107.327335075"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_near_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.996678457" b="0.081437421" c="-0.081437421" d="0.996678457" tx="-67.489128715" ty="-106.478289126"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_near_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.995348911" b="0.096335583" c="-0.096335583" d="0.995348911" tx="-66.085459491" ty="-105.731796158"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_near_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.993878978" b="0.11047433" c="-0.11047433" d="0.993878978" tx="-64.76325941" ty="-105.002580391"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_near_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.991996309" b="0.126266869" c="-0.126266869" d="0.991996309" tx="-63.297877223" ty="-104.164037284"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_near_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.986550173" b="0.16345873" c="-0.16345873" d="0.986550173" tx="-59.895103098" ty="-102.088208155"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_near_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.990992753" b="0.133915506" c="-0.133915506" d="0.990992753" tx="-62.592535431" ty="-103.748758678"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_near_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.993974771" b="0.109609103" c="-0.109609103" d="0.993974771" tx="-64.843893772" ty="-105.047787813"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_near_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.991328212" b="0.131409196" c="-0.131409196" d="0.991328212" tx="-62.823347177" ty="-103.885497241"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_near_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.98547565" b="0.169816794" c="-0.169816794" d="0.98547565" tx="-59.320225608" ty="-101.719018395"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_near_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.989813538" b="0.142369803" c="-0.142369803" d="0.989813538" tx="-61.81623042" ty="-103.28275577"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_near_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.993889555" b="0.11037913" c="-0.11037913" d="0.993889555" tx="-64.772129776" ty="-105.007558117"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_near_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.995632524" b="0.093358857" c="-0.093358857" d="0.995632524" tx="-66.365063548" ty="-105.882741824"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_near_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.99738794" b="0.072230856" c="-0.072230856" d="0.99738794" tx="-68.361892303" ty="-106.92840596"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_near_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.998534167" b="0.054125018" c="-0.054125018" d="0.998534167" tx="-70.0901564" ty="-107.788759916"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="18" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_near_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.998919793" b="0.04646769" c="-0.04646769" d="0.998919793" tx="-70.825798447" ty="-108.142727373"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_near_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999234327" b="0.039124915" c="-0.039124915" d="0.999234327" tx="-71.533853911" ty="-108.476640226"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="20" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_near_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999670005" b="0.025688151" c="-0.025688151" d="0.999670005" tx="-72.836212036" ty="-109.073715492"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="21" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_near_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999827673" b="0.018564045" c="-0.018564045" d="0.999827673" tx="-73.530209806" ty="-109.382964064"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="leg_rear_near_upper" color="#5167C1">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_near_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999236364" b="0.03907287" c="-0.03907287" d="0.999236364" tx="-46.99" ty="-62.29"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_near_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.997793569" b="0.066392729" c="-0.066392729" d="0.997793569" tx="-46.341106581" ty="-60.698279226"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_near_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.996865838" b="0.079110687" c="-0.079110687" d="0.996865838" tx="-46.185698765" ty="-60.018781899"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_near_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.994635381" b="0.103443023" c="-0.103443023" d="0.994635381" tx="-45.705682075" ty="-58.620570709"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_near_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.99226211" b="0.124160803" c="-0.124160803" d="0.99226211" tx="-45.062455429" ty="-57.293186451"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_near_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.990282169" b="0.139072734" c="-0.139072734" d="0.990282169" tx="-44.401184397" ty="-56.214908004"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_near_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.987430252" b="0.158055361" c="-0.158055361" d="0.987430252" tx="-44.033445177" ty="-55.078590156"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_near_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.963965243" b="0.266028213" c="-0.266028213" d="0.963965243" tx="-48.202441294" ty="-52.25779668"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_near_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.940010393" b="0.341145807" c="-0.341145807" d="0.940010393" tx="-48.935938391" ty="-49.154034783"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_near_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.969138656" b="0.246516257" c="-0.246516257" d="0.969138656" tx="-46.452441294" ty="-52.15779668"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_near_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.987960708" b="0.154705006" c="-0.154705006" d="0.987960708" tx="-43.944852469" ty="-55.194402061"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_near_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.960173389" b="0.279404838" c="-0.279404838" d="0.960173389" tx="-48.45104051" ty="-51.774396674"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_near_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.932411654" b="0.36139799" c="-0.36139799" d="0.932411654" tx="-49.5085666" ty="-48.560187082"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_near_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.953850836" b="0.30028084" c="-0.30028084" d="0.953850836" tx="-48.583944968" ty="-50.870575675"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_near_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.974931372" b="0.222505773" c="-0.222505773" d="0.974931372" tx="-47.36279174" ty="-53.830952655"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_near_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.982741748" b="0.184982856" c="-0.184982856" d="0.982741748" tx="-47.007418608" ty="-55.410852785"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_near_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.989653054" b="0.14348112" c="-0.14348112" d="0.989653054" tx="-46.898332834" ty="-57.315447852"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_near_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.994174168" b="0.107785542" c="-0.107785542" d="0.994174168" tx="-46.855667638" ty="-58.980066734"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="18" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_near_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.995718659" b="0.092435665" c="-0.092435665" d="0.995718659" tx="-46.841106581" ty="-59.698279226"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_near_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.996901702" b="0.078657463" c="-0.078657463" d="0.996901702" tx="-46.88153809" ty="-60.368498249"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="20" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_near_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.998596644" b="0.052959812" c="-0.052959812" d="0.998596644" tx="-46.95322176" ty="-61.616357667"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="21" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_near_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999236364" b="0.03907287" c="-0.03907287" d="0.999236364" tx="-46.99" ty="-62.29"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="gun_near" color="#5167C1">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="1.0" b="0.0" c="0.0" d="1.0" tx="-22.36" ty="-132.53"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999657325" b="-0.026176948" c="0.026176948" d="0.999657325" tx="-20.6151258" ty="-130.359560288"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.992263836" b="-0.124147009" c="0.124147009" d="0.992263836" tx="-22.830500543" ty="-130.315285708"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.961803778" b="-0.273739828" c="0.273739828" d="0.961803778" tx="-27.315221279" ty="-129.94896672"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.920504853" b="-0.390731128" c="0.390731128" d="0.920504853" tx="-30.920979112" ty="-129.15513137"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.885590034" b="-0.464467751" c="0.464467751" d="0.885590034" tx="-32.541840606" ty="-128.199769869"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.866025404" b="-0.5" c="0.5" d="0.866025404" tx="-34.189851884" ty="-127.019186807"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.866025404" b="-0.5" c="0.5" d="0.866025404" tx="-51.997900515" ty="-117.329902033"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.838670568" b="-0.544639035" c="0.544639035" d="0.838670568" tx="-51.171461232" ty="-115.849553209"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.852640164" b="-0.522498565" c="0.522498565" d="0.852640164" tx="-40.135317033" ty="-122.954472429"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.866025404" b="-0.5" c="0.5" d="0.866025404" tx="-33.186880998" ty="-127.165066325"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.866025404" b="-0.5" c="0.5" d="0.866025404" tx="-54.424971296" ty="-115.89914411"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.833885822" b="-0.551936985" c="0.551936985" d="0.833885822" tx="-53.970955579" ty="-114.223349455"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.853751322" b="-0.520680977" c="0.520680977" d="0.853751322" tx="-46.747902258" ty="-119.752693633"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.891006524" b="-0.4539905" c="0.4539905" d="0.891006524" tx="-38.582358833" ty="-124.922924439"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.940568464" b="-0.33960413" c="0.33960413" d="0.940568464" tx="-31.807084779" ty="-127.266030013"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.984825576" b="-0.17354707" c="0.17354707" d="0.984825576" tx="-26.912200759" ty="-128.35743166"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.99975689" b="-0.022049036" c="0.022049036" d="0.99975689" tx="-22.424264252" ty="-129.163233032"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="18" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999048222" b="0.043619387" c="-0.043619387" d="0.999048222" tx="-20.560524789" ty="-129.429361695"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999477725" b="0.032315285" c="-0.032315285" d="0.999477725" tx="-21.027915017" ty="-130.235304703"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="20" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999936016" b="0.011312078" c="-0.011312078" d="0.999936016" tx="-21.894337925" ty="-131.728201468"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="21" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/gun_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="1.0" b="0.0" c="0.0" d="1.0" tx="-22.36" ty="-132.53"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="turret" color="#E24E53">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/TurretShell" name="turret">
+                  <matrix>
+                    <Matrix a="1.0" b="0.0" c="0.0" d="1.0" tx="-17.27" ty="-97.31"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/TurretShell" name="turret">
+                  <matrix>
+                    <Matrix a="0.999945169" b="0.010471784" c="-0.010471784" d="0.999945169" tx="-15.894221124" ty="-95.088190042"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/TurretShell" name="turret">
+                  <matrix>
+                    <Matrix a="0.999582383" b="-0.028897391" c="0.028897391" d="0.999582383" tx="-16.724860117" ty="-95.257081889"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/TurretShell" name="turret">
+                  <matrix>
+                    <Matrix a="0.993809629" b="-0.111096446" c="0.111096446" d="0.993809629" tx="-18.343913426" ty="-95.512472482"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/TurretShell" name="turret">
+                  <matrix>
+                    <Matrix a="0.983254908" b="-0.182235525" c="0.182235525" d="0.983254908" tx="-19.497876424" ty="-95.45247235"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/TurretShell" name="turret">
+                  <matrix>
+                    <Matrix a="0.975123353" b="-0.221662913" c="0.221662913" d="0.975123353" tx="-19.771494933" ty="-94.984189619"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/TurretShell" name="turret">
+                  <matrix>
+                    <Matrix a="0.965925826" b="-0.258819045" c="0.258819045" d="0.965925826" tx="-20.15768266" ty="-94.316668145"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/TurretShell" name="turret">
+                  <matrix>
+                    <Matrix a="0.951056516" b="-0.309016994" c="0.309016994" d="0.951056516" tx="-25.015114056" ty="-91.90658803"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/TurretShell" name="turret">
+                  <matrix>
+                    <Matrix a="0.939692621" b="-0.342020143" c="0.342020143" d="0.939692621" tx="-26.794441233" ty="-89.39621295"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/TurretShell" name="turret">
+                  <matrix>
+                    <Matrix a="0.956304756" b="-0.292371705" c="0.292371705" d="0.956304756" tx="-23.265114056" ty="-91.80658803"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/TurretShell" name="turret">
+                  <matrix>
+                    <Matrix a="0.970295726" b="-0.241921896" c="0.241921896" d="0.970295726" tx="-19.727586588" ty="-94.222633294"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/TurretShell" name="turret">
+                  <matrix>
+                    <Matrix a="0.939692621" b="-0.342020143" c="0.342020143" d="0.939692621" tx="-25.471630756" ty="-91.544052536"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/TurretShell" name="turret">
+                  <matrix>
+                    <Matrix a="0.927183855" b="-0.374606593" c="0.374606593" d="0.927183855" tx="-27.719087318" ty="-88.994051511"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/TurretShell" name="turret">
+                  <matrix>
+                    <Matrix a="0.942951487" b="-0.332930164" c="0.332930164" d="0.942951487" tx="-25.95372222" ty="-90.839961689"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/TurretShell" name="turret">
+                  <matrix>
+                    <Matrix a="0.965925826" b="-0.258819045" c="0.258819045" d="0.965925826" tx="-23.213679823" ty="-92.901391527"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/TurretShell" name="turret">
+                  <matrix>
+                    <Matrix a="0.983910767" b="-0.178660579" c="0.178660579" d="0.983910767" tx="-21.070894454" ty="-93.318312669"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/TurretShell" name="turret">
+                  <matrix>
+                    <Matrix a="0.996409774" b="-0.084661453" c="0.084661453" d="0.996409774" tx="-18.858698636" ty="-93.694806203"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/TurretShell" name="turret">
+                  <matrix>
+                    <Matrix a="0.999979364" b="-0.006424234" c="0.006424234" d="0.999979364" tx="-17.108107772" ty="-93.976659168"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="18" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/TurretShell" name="turret">
+                  <matrix>
+                    <Matrix a="0.999657325" b="0.026176948" c="-0.026176948" d="0.999657325" tx="-16.394221124" ty="-94.088190042"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/TurretShell" name="turret">
+                  <matrix>
+                    <Matrix a="0.99981197" b="0.019391332" c="-0.019391332" d="0.99981197" tx="-16.621834793" ty="-94.923225225"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="20" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/TurretShell" name="turret">
+                  <matrix>
+                    <Matrix a="0.999976966" b="0.006787339" c="-0.006787339" d="0.999976966" tx="-17.043505264" ty="-96.474465176"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="21" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/TurretShell" name="turret">
+                  <matrix>
+                    <Matrix a="1.0" b="0.0" c="0.0" d="1.0" tx="-17.27" ty="-97.31"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="chassis_core" color="#E24E53">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/chassis_core" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="1.0" b="0.0" c="0.0" d="1.0" tx="-4.05" ty="-103.38"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/chassis_core" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999780683" b="0.02094242" c="-0.02094242" d="0.999780683" tx="-2.55" ty="-100.88"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/chassis_core" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999972787" b="-0.007377287" c="0.007377287" d="0.999972787" tx="-3.55" ty="-101.424444444"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/chassis_core" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.997851504" b="-0.065516221" c="0.065516221" d="0.997851504" tx="-5.55" ty="-102.435555556"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/chassis_core" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.993571856" b="-0.113203214" c="0.113203214" d="0.993571856" tx="-7.05" ty="-102.98"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/chassis_core" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.990527379" b="-0.13731537" c="0.13731537" d="0.990527379" tx="-7.510227273" ty="-102.812"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/chassis_core" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.987688341" b="-0.156434465" c="0.156434465" d="0.987688341" tx="-8.05" ty="-102.38"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/chassis_core" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.984807753" b="-0.173648178" c="0.173648178" d="0.984807753" tx="-13.05" ty="-100.18"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/chassis_core" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.979924705" b="-0.199367934" c="0.199367934" d="0.979924705" tx="-15.05" ty="-97.98"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/chassis_core" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.984807753" b="-0.173648178" c="0.173648178" d="0.984807753" tx="-11.3" ty="-100.08"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/chassis_core" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.989015863" b="-0.147809411" c="0.147809411" d="0.989015863" tx="-7.55" ty="-102.18"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/chassis_core" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.983885038" b="-0.178802215" c="0.178802215" d="0.983885038" tx="-13.55" ty="-99.88"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/chassis_core" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.978147601" b="-0.207911691" c="0.207911691" d="0.978147601" tx="-16.05" ty="-97.68"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/chassis_core" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.98228134" b="-0.187412298" c="0.187412298" d="0.98228134" tx="-14.105555556" ty="-99.28"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/chassis_core" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.988756381" b="-0.149535343" c="0.149535343" d="0.988756381" tx="-11.05" ty="-100.88"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/chassis_core" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.994631383" b="-0.103481455" c="0.103481455" d="0.994631383" tx="-8.55" ty="-100.72375"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/chassis_core" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.998892845" b="-0.047043436" c="0.047043436" d="0.998892845" tx="-5.938888889" ty="-100.38"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/chassis_core" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.99999969" b="0.000787238" c="-0.000787238" d="0.99999969" tx="-3.883333333" ty="-100.03625"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="18" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/chassis_core" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999780683" b="0.02094242" c="-0.02094242" d="0.999780683" tx="-3.05" ty="-99.88"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/chassis_core" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.99987966" b="0.015513415" c="-0.015513415" d="0.99987966" tx="-3.309259259" ty="-100.787407407"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="20" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/chassis_core" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999985258" b="0.005429887" c="-0.005429887" d="0.999985258" tx="-3.790740741" ty="-102.472592593"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="21" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/chassis_core" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="1.0" b="0.0" c="0.0" d="1.0" tx="-4.05" ty="-103.38"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="VFX_Mid" color="#D65699">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/VFX/vfx_laser_sight" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.346649991" b="-0.098660819" c="0.230968968" d="0.811521656" tx="62.921" ty="-152.057"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="0.5581"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/VFX/vfx_laser_sight" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.376968654" b="-0.1600137" c="0.367287261" d="0.865274562" tx="57.042" ty="-161.172"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="0.7300"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/VFX/vfx_laser_sight" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.406158187" b="-0.213020838" c="0.481308211" d="0.917690835" tx="53.465" ty="-166.446"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="0.9019"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/VFX/vfx_laser_sight" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.41651698" b="-0.24047619" c="0.54" d="0.935307436" tx="50.249" ty="-168.677"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="0.9800"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/VFX/vfx_muzzle_flash_b" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="1.342339376" b="-0.775" c="0.305" d="0.528275496" tx="32.66" ty="-160.835"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/VFX/vfx_muzzle_flash_b" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="1.541525219" b="-0.89" c="0.305" d="0.528275496" tx="29.487" ty="-160.102"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="18" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="20" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="21" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="gun_far" color="#409BBA">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="1.0" b="0.0" c="0.0" d="1.0" tx="2.76" ty="-149.88"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999657325" b="-0.026176948" c="0.026176948" d="0.999657325" tx="4.685182309" ty="-147.44555776"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.992263836" b="-0.124147009" c="0.124147009" d="0.992263836" tx="1.777639197" ty="-148.383942507"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.961803778" b="-0.273739828" c="0.273739828" d="0.961803778" tx="-4.278246731" ty="-149.982306522"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.920504853" b="-0.390731128" c="0.390731128" d="0.920504853" tx="-9.383402201" ty="-150.792360416"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.885590034" b="-0.464467751" c="0.464467751" d="0.885590034" tx="-11.892593535" ty="-150.686332421"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.866025404" b="-0.5" c="0.5" d="0.866025404" tx="-14.41630556" ty="-150.279534306"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.866025404" b="-0.5" c="0.5" d="0.866025404" tx="-32.005222746" ty="-142.438239489"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.838670568" b="-0.544639035" c="0.544639035" d="0.838670568" tx="-32.51918752" ty="-141.381993851"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.852640164" b="-0.522498565" c="0.522498565" d="0.852640164" tx="-20.963904198" ty="-147.026586794"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.866025404" b="-0.5" c="0.5" d="0.866025404" tx="-13.010397242" ty="-150.076775193"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.866025404" b="-0.5" c="0.5" d="0.866025404" tx="-35.177775914" ty="-141.704357081"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.833885822" b="-0.551936985" c="0.551936985" d="0.833885822" tx="-36.095469979" ty="-140.437625039"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.853751322" b="-0.520680977" c="0.520680977" d="0.853751322" tx="-28.28236089" ty="-144.814550269"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.891006524" b="-0.4539905" c="0.4539905" d="0.891006524" tx="-18.635066237" ty="-148.271800086"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.940568464" b="-0.33960413" c="0.33960413" d="0.940568464" tx="-10.2643717" ty="-148.798346447"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.984825576" b="-0.17354707" c="0.17354707" d="0.984825576" tx="-3.351263435" ty="-147.771836942"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.99975689" b="-0.022049036" c="0.022049036" d="0.99975689" tx="2.583756925" ty="-146.674251758"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="18" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999048222" b="0.043619387" c="-0.043619387" d="0.999048222" tx="5.005037268" ty="-146.115851342"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999477725" b="0.032315285" c="-0.032315285" d="0.999477725" tx="4.423801287" ty="-147.094932136"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="20" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999936016" b="0.011312078" c="-0.011312078" d="0.999936016" tx="3.342843794" ty="-148.907303857"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="21" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/gun_far" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="1.0" b="0.0" c="0.0" d="1.0" tx="2.76" ty="-149.88"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="leg_front_far_lower" color="#409BBA">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_far_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999942321" b="-0.0107403" c="0.0107403" d="0.999942321" tx="75.960451464" ty="-125.998554985"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_far_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.998760222" b="-0.049779713" c="0.049779713" d="0.998760222" tx="72.409915373" ty="-124.249201523"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_far_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999683943" b="-0.025139879" c="0.025139879" d="0.999683943" tx="74.642383492" ty="-125.369795045"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_far_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999743641" b="0.022641848" c="-0.022641848" d="0.999743641" tx="79.054093262" ty="-127.382167815"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_far_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.998350659" b="0.057410475" c="-0.057410475" d="0.998350659" tx="82.332728426" ty="-128.713181733"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_far_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.997431957" b="0.071620465" c="-0.071620465" d="0.997431957" tx="83.68935635" ty="-129.224745943"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_far_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.996913994" b="0.078501517" c="-0.078501517" d="0.996913994" tx="84.349772495" ty="-129.465683141"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_far_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999338714" b="0.036361172" c="-0.036361172" d="0.999338714" tx="80.340912405" ty="-127.920802563"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_far_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999781606" b="0.020898322" c="-0.020898322" d="0.999781606" tx="78.89120022" ty="-127.312463219"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_far_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.998903118" b="0.046824797" c="-0.046824797" d="0.998903118" tx="81.328398475" ty="-128.319851508"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_far_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.997332215" b="0.072996247" c="-0.072996247" d="0.997332215" tx="83.821216555" ty="-129.273272697"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_far_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999422259" b="0.033987469" c="-0.033987469" d="0.999422259" tx="80.117625811" ty="-127.82886004"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_far_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999841521" b="0.017802583" c="-0.017802583" d="0.999841521" tx="78.602330571" ty="-127.188002456"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_far_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999522789" b="0.030890038" c="-0.030890038" d="0.999522789" tx="79.826664942" ty="-127.70809707"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_far_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999274157" b="0.038094072" c="-0.038094072" d="0.999274157" tx="80.504090412" ty="-127.987593457"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_far_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.99986958" b="0.016150045" c="-0.016150045" d="0.99986958" tx="78.448315889" ty="-127.121199363"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_far_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999839348" b="-0.017924232" c="0.017924232" d="0.999839348" tx="75.301633647" ty="-125.687273924"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_far_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.998741772" b="-0.050148501" c="0.050148501" d="0.998741772" tx="72.376721958" ty="-124.232000348"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="18" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_far_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.99792312" b="-0.064416194" c="0.064416194" d="0.99792312" tx="71.097530404" ty="-123.556786261"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_far_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.998741518" b="-0.050153567" c="0.050153567" d="0.998741518" tx="72.376266032" ty="-124.231764015"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="20" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_far_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.9997047" b="-0.024300461" c="0.024300461" d="0.9997047" tx="74.718948504" ty="-125.406976893"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="21" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_far_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999942321" b="-0.0107403" c="0.0107403" d="0.999942321" tx="75.960451464" ty="-125.998554985"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="leg_front_far_upper" color="#409BBA">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_far_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999852539" b="-0.017172648" c="0.017172648" d="0.999852539" tx="48.59" ty="-68.14"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_far_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.995924807" b="-0.09018746" c="0.09018746" d="0.995924807" tx="49.340444301" ty="-64.545319732"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_far_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.998607857" b="-0.052747969" c="0.052747969" d="0.998607857" tx="49.348543129" ty="-66.573743809"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_far_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999695011" b="0.024695851" c="-0.024695851" d="0.999695011" tx="49.28569482" ty="-70.720042418"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_far_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.996447125" b="0.084220708" c="-0.084220708" d="0.996447125" tx="49.240903736" ty="-73.925544979"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_far_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.994489493" b="0.104836297" c="-0.104836297" d="0.994489493" tx="49.470127607" ty="-75.134096218"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_far_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.993096053" b="0.117304002" c="-0.117304002" d="0.993096053" tx="49.454664797" ty="-75.808573117"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_far_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.991870167" b="0.127253966" c="-0.127253966" d="0.991870167" tx="44.9096419" ty="-74.616214856"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_far_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.992104732" b="0.125412122" c="-0.125412122" d="0.992104732" tx="43.55896246" ty="-73.942181477"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_far_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.993581408" b="0.113119342" c="-0.113119342" d="0.993581408" tx="46.6596419" ty="-74.516214856"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_far_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.994716832" b="0.102656823" c="-0.102656823" d="0.994716832" tx="49.720598696" ty="-75.107768377"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_far_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.991523299" b="0.12992901" c="-0.12992901" d="0.991523299" tx="44.542698458" ty="-74.620039867"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_far_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.990873195" b="0.1347973" c="-0.1347973" d="0.990873195" tx="42.766497687" ty="-74.154549955"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_far_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.991411568" b="0.130778831" c="-0.130778831" d="0.991411568" tx="44.206143551" ty="-74.529788945"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_far_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.994456297" b="0.105150722" c="-0.105150722" d="0.994456297" tx="46.267761401" ty="-73.907765611"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_far_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.998920995" b="0.046441861" c="-0.046441861" d="0.998920995" tx="47.454082487" ty="-71.120203848"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_far_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999722724" b="-0.023547298" c="0.023547298" d="0.999722724" tx="48.300641154" ty="-67.65538265"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_far_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.996753178" b="-0.080517711" c="0.080517711" d="0.996753178" tx="48.728908087" ty="-64.75482071"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="18" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_far_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.994609125" b="-0.103695167" c="0.103695167" d="0.994609125" tx="48.840444301" ty="-63.545319732"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_far_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.99668616" b="-0.081343094" c="0.081343094" d="0.99668616" tx="48.777713268" ty="-64.735022008"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="20" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_far_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999213109" b="-0.039663111" c="0.039663111" d="0.999213109" tx="48.657134042" ty="-66.947282871"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="21" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_front_far_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999852539" b="-0.017172648" c="0.017172648" d="0.999852539" tx="48.59" ty="-68.14"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="leg_rear_far_lower" color="#409BBA">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_far_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999583558" b="0.02885673" c="-0.02885673" d="0.999583558" tx="-42.21989166" ty="-129.971985541"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_far_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.996947338" b="0.078076925" c="-0.078076925" d="0.996947338" tx="-37.935447593" ty="-128.443264041"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_far_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.996182229" b="0.087298151" c="-0.087298151" d="0.996182229" tx="-37.141956062" ty="-128.149442422"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_far_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.994214016" b="0.107417362" c="-0.107417362" d="0.994214016" tx="-35.420806595" ty="-127.48166862"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_far_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.991526593" b="0.129903872" c="-0.129903872" d="0.991526593" tx="-33.513651466" ty="-126.691752128"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_far_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.988256859" b="0.152801771" c="-0.152801771" d="0.988256859" tx="-31.589657382" ty="-125.839747669"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_far_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.983827791" b="0.179116941" c="-0.179116941" d="0.983827791" tx="-29.401259644" ty="-124.800604525"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_far_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.957079815" b="0.289824477" c="-0.289824477" d="0.957079815" tx="-20.469474438" ty="-119.703873337"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_far_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.911543116" b="0.411204508" c="-0.411204508" d="0.911543116" tx="-11.225517483" ty="-112.66742792"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_far_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.96104441" b="0.276393996" c="-0.276393996" d="0.96104441" tx="-21.528665745" ty="-120.386485564"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_far_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.984014683" b="0.17808735" c="-0.17808735" d="0.984014683" tx="-29.48642089" ty="-124.842476814"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_far_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.95100949" b="0.30916169" c="-0.30916169" d="0.95100949" tx="-18.956710868" ty="-118.688694736"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_far_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.895450081" b="0.445161941" c="-0.445161941" d="0.895450081" tx="-8.752970232" ty="-110.399255828"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_far_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.939480154" b="0.342603328" c="-0.342603328" d="0.939480154" tx="-16.37547031" ty="-116.840900421"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_far_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.972261316" b="0.233897273" c="-0.233897273" d="0.972261316" tx="-24.925120167" ty="-122.427760838"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_far_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.981027271" b="0.193869785" c="-0.193869785" d="0.981027271" tx="-28.185147552" ty="-124.189670564"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_far_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.988318673" b="0.152401443" c="-0.152401443" d="0.988318673" tx="-31.623137532" ty="-125.855058701"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_far_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.992881593" b="0.119105594" c="-0.119105594" d="0.992881593" tx="-34.427306175" ty="-127.076839183"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="18" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_far_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.994429079" b="0.105407817" c="-0.105407817" d="0.994429079" tx="-35.592092807" ty="-127.550017812"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_far_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.996419797" b="0.084543411" c="-0.084543411" d="0.996419797" tx="-37.378698191" ty="-128.23802324"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="20" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_far_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.998917841" b="0.046509649" c="-0.046509649" d="0.998917841" tx="-40.673794478" ty="-129.391148902"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="21" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_far_lower" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999583558" b="0.02885673" c="-0.02885673" d="0.999583558" tx="-42.21989166" ty="-129.971985541"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="leg_rear_far_upper" color="#409BBA">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_far_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999072997" b="0.043048195" c="-0.043048195" d="0.999072997" tx="-35.09" ty="-70.58"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_far_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.994881135" b="0.101052102" c="-0.101052102" d="0.994881135" tx="-34.270103787" ty="-68.737246295"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_far_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.993302694" b="0.115541154" c="-0.115541154" d="0.993302694" tx="-34.347180305" ty="-68.396346024"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_far_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.989499621" b="0.144535463" c="-0.144535463" d="0.989499621" tx="-34.374378645" ty="-67.672402711"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_far_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.984963425" b="0.172762993" c="-0.172762993" d="0.984963425" tx="-34.177404989" ty="-66.877015378"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_far_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.980324347" b="0.197393449" c="-0.197393449" d="0.980324347" tx="-33.752252998" ty="-66.060432879"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_far_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.973116879" b="0.230311831" c="-0.230311831" d="0.973116879" tx="-33.576795639" ty="-65.128096634"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_far_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.896666071" b="0.442707531" c="-0.442707531" d="0.896666071" tx="-37.922772426" ty="-62.488266266"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_far_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.799682182" b="0.600423524" c="-0.600423524" d="0.799682182" tx="-38.927594583" ty="-59.650089004"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_far_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.917176295" b="0.398481674" c="-0.398481674" d="0.917176295" tx="-36.172772426" ty="-62.388266266"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_far_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.974114976" b="0.226053122" c="-0.226053122" d="0.974114976" tx="-33.400903714" ty="-65.15227556"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_far_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.882097548" b="0.471066785" c="-0.471066785" d="0.882097548" tx="-38.225078922" ty="-62.058549999"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_far_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.762140026" b="0.647412219" c="-0.647412219" d="0.762140026" tx="-39.592198068" ty="-59.143179813"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_far_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.857466812" b="0.514539275" c="-0.514539275" d="0.857466812" tx="-38.448444973" ty="-61.243894327"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_far_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.934836173" b="0.355079329" c="-0.355079329" d="0.934836173" tx="-36.836238803" ty="-63.807213641"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_far_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.957078776" b="0.289827908" c="-0.289827908" d="0.957078776" tx="-36.02916641" ty="-64.887776267"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_far_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.974627914" b="0.223831251" c="-0.223831251" d="0.974627914" tx="-35.401498071" ty="-66.156086428"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_far_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.985370539" b="0.170425644" c="-0.170425644" d="0.985370539" tx="-34.949145123" ty="-67.260696032"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="18" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_far_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.988950292" b="0.148247498" c="-0.148247498" d="0.988950292" tx="-34.770103787" ty="-67.737246295"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_far_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.99276964" b="0.120035166" c="-0.120035166" d="0.99276964" tx="-34.854363925" ty="-68.472890984"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="20" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_far_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.997710212" b="0.06763381" c="-0.06763381" d="0.997710212" tx="-35.00838343" ty="-69.841619807"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="21" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="T7TSpider/Parts/leg_rear_far_upper" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.999072997" b="0.043048195" c="-0.043048195" d="0.999072997" tx="-35.09" ty="-70.58"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="VFX_Back" color="#D65699">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="7" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="8" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="9" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="10" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="11" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="12" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="14" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="16" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="18" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="19" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="20" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="21" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

@@ -1,0 +1,564 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="ChaseVehicles/car3/turret_gun" itemID="6cfd0a30-0fee2f38" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="turret_gun">
+      <layers>
+        <DOMLayer name="笔画 023" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="1.25" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#000000"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!740 -464|734 -480|696 -480|700 -466|740 -464" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 022" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="1.25" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#000000"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!30 -524|216 -516|216 -536|220 -580|376 -584|384 -576|390 -550|440 -550|464 -570|484 -560|476 -596|484 -636|486 -774|508 -774|496 -760|496 -630|496 -550|504 -536|480 -520|500 -516|516 -516|540 -524|600 -524|604 -516|648 -514|656 -490|740 -496|794 -498|800 -460|804 -310|794 -236|652 -244|670 -230|670 -180|660 -164|316 -164|296 -164|296 -144|266 -136|234 -170|76 -190|4 -200|0 -26|-514 -26|-520 -96|-520 -260|-564 -264|-630 -264|-1090 -270|-1160 -256|-1376 -260|-1384 -266|-1384 -304|-1384 -358|-1334 -364|-1170 -370|-1104 -356|-560 -360|-530 -360|-510 -360|-480 -364|-534 -366|-536 -390|-584 -392|-584 -444|-504 -450|-496 -456|-484 -504|-356 -564|30 -524" strokeStyle="1"/>
+                    <Edge edges="!696 -256|740 -256|738 -268|724 -270|696 -268|696 -256" strokeStyle="1"/>
+                    <Edge edges="!710 -444|700 -450|676 -376|692 -364|684 -330|710 -330|724 -328|724 -300|734 -286|736 -316|734 -414|710 -444" strokeStyle="1"/>
+                    <Edge edges="!736 -450|720 -444|734 -442|736 -450" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 021" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="0.9" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#000000"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!-222 -282|-218 -308" strokeStyle="1"/>
+                    <Edge edges="!-222 -282|-288 -288" strokeStyle="1"/>
+                    <Edge edges="!-288 -288|-218 -308" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 020" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="0.9" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#000000"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!58 -422|62 -462" strokeStyle="1"/>
+                    <Edge edges="!-512 -278|-388 -282" strokeStyle="1"/>
+                    <Edge edges="!-388 -282|-288 -288" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 019" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="0.9" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#000000"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!-228 -362|-226 -422|-188 -426|-184 -368|-228 -362" strokeStyle="1"/>
+                    <Edge edges="!188 -462|212 -458|242 -472|232 -488|188 -482" strokeStyle="1"/>
+                    <Edge edges="!-78 -282|-2 -238|8 -218" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 018" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="0.9" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#000000"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!-12 -278|78 -242|268 -216|280 -208|288 -182" strokeStyle="1"/>
+                    <Edge edges="!8 -338|32 -336|48 -322" strokeStyle="1"/>
+                    <Edge edges="!238 -502|462 -502" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 017" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="0.9" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#000000"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!58 -342|648 -342" strokeStyle="1"/>
+                    <Edge edges="!58 -342|48 -322" strokeStyle="1"/>
+                    <Edge edges="!-12 -278|-78 -288" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 016" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="0.9" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#000000"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!-138 -318|-82 -288" strokeStyle="1"/>
+                    <Edge edges="!22 -462|42 -482" strokeStyle="1"/>
+                    <Edge edges="!58 -342|58 -422" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 015" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="0.9" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#000000"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!-192 -318|-218 -308" strokeStyle="1"/>
+                    <Edge edges="!-148 -318|-148 -282" strokeStyle="1"/>
+                    <Edge edges="!-138 -318|-122 -342|8 -342" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 014" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="0.9" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#000000"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!78 -492|68 -502|-18 -502|-232 -488|-352 -522" strokeStyle="1"/>
+                    <Edge edges="!-352 -522|-472 -462" strokeStyle="1"/>
+                    <Edge edges="!-192 -318|-172 -330|-148 -318" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 013" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="0.9" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#000000"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!652 -312|648 -342" strokeStyle="1"/>
+                    <Edge edges="!652 -312|708 -308" strokeStyle="1"/>
+                    <Edge edges="!652 -312|648 -282" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 012" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="0.9" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#000000"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!-82 -282|-148 -282" strokeStyle="1"/>
+                    <Edge edges="!32 -292|48 -322" strokeStyle="1"/>
+                    <Edge edges="!32 -292|48 -282|648 -282" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 011" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="0.9" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#000000"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!138 -482|138 -464|188 -462" strokeStyle="1"/>
+                    <Edge edges="!-532 -408|-518 -426|-472 -428" strokeStyle="1"/>
+                    <Edge edges="!-318 -538|-228 -512|-52 -512" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 010" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="0.9" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#000000"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!652 -432|648 -342" strokeStyle="1"/>
+                    <Edge edges="!138 -482|78 -492" strokeStyle="1"/>
+                    <Edge edges="!138 -482|188 -482" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 009" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="0.9" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#000000"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!12 -292|-12 -278" strokeStyle="1"/>
+                    <Edge edges="!652 -432|652 -458" strokeStyle="1"/>
+                    <Edge edges="!652 -432|588 -432|578 -448|592 -472|628 -472|652 -458" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 008" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="0.9" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#000000"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!-472 -382|-472 -428" strokeStyle="1"/>
+                    <Edge edges="!-472 -338|-458 -322|-392 -320|-388 -282" strokeStyle="1"/>
+                    <Edge edges="!12 -292|-2 -312|8 -338" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 007" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="0.9" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#000000"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!-192 -282|-192 -318" strokeStyle="1"/>
+                    <Edge edges="!-192 -282|-222 -282" strokeStyle="1"/>
+                    <Edge edges="!-192 -282|-148 -282" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 006" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="0.9" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#000000"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!22 -428|22 -462" strokeStyle="1"/>
+                    <Edge edges="!22 -428|58 -422" strokeStyle="1"/>
+                    <Edge edges="!22 -428|8 -342" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 005" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#5D6775"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!30 -524|44 -524|36 -516|-234 -516|-348 -552|-356 -564|-484 -504|-496 -456|-504 -450|-498 -442|-506 -432|-534 -428|-536 -390|-534 -366|-480 -364|-476 -350|-236 -344|-228 -364|-196 -364|-186 -370|-184 -396|-186 -424|-230 -424|-228 -482|-170 -440|-60 -444|24 -494|38 -486|22 -474|20 -444|24 -436|50 -430|60 -444|62 -488|104 -476|136 -490|174 -490|188 -504|198 -494|188 -486|204 -468|238 -462|198 -426|116 -394|96 -378|96 -362|130 -350|412 -348|92 -338|80 -330|86 -306|130 -290|634 -286|634 -344|468 -348|650 -344|650 -410|592 -438|624 -442|640 -470|668 -464|670 -456|700 -450|710 -444|720 -444|736 -450|750 -440|744 -290|740 -256|696 -256|660 -256|650 -264|636 -276|416 -276|316 -270|296 -256|366 -186|670 -180|670 -230|652 -244|794 -236|804 -310|800 -460|794 -472|774 -474|740 -464|700 -466|696 -480|700 -490|740 -496|656 -490|648 -514|604 -516|604 -506|530 -504|516 -516|500 -516|490 -506|404 -504|266 -502|220 -506|216 -516|30 -524" fillStyle0="1"/>
+                    <Edge edges="!-520 -96|-514 -26|0 -26|4 -200|4 -230|-10 -244|-90 -284|-130 -284|-504 -284|-520 -260|-520 -96" fillStyle0="1"/>
+                    <Edge edges="!220 -580|216 -536|284 -512|370 -520|406 -540|444 -536|480 -520|504 -536|496 -550|482 -552|484 -560|464 -570|440 -550|390 -550|384 -576|236 -570|220 -580" fillStyle0="1"/>
+                    <Edge edges="!496 -630|496 -760|508 -774|486 -774|484 -636|496 -630" fillStyle0="1"/>
+                    <Edge edges="!100 -240|66 -228|76 -190|234 -170|266 -136|296 -144|296 -164|268 -218|100 -240" fillStyle0="1"/>
+                    <Edge edges="!-560 -360|-1104 -356|-1170 -370|-1334 -364|-1384 -358|-1384 -304|-1370 -290|-1270 -284|-1096 -296|-764 -296|-646 -310|-606 -326|-594 -348|-558 -352|-560 -360" fillStyle0="1"/>
+                    <Edge edges="!-276 -460|-296 -450|-370 -450|-444 -464|-276 -460" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 004" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#414954"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!216 -516|220 -506|266 -502|404 -504|416 -524|440 -526|444 -536|406 -540|370 -520|284 -512|216 -536|216 -516" fillStyle0="1"/>
+                    <Edge edges="!800 -460|794 -498|740 -496|700 -490|696 -480|734 -480|740 -464|774 -474|794 -472|800 -460" fillStyle0="1"/>
+                    <Edge edges="!76 -190|66 -228|100 -240|10 -264|-4 -264|-10 -244|4 -230|4 -200|76 -190" fillStyle0="1"/>
+                    <Edge edges="!484 -636|476 -596|484 -560|482 -552|496 -550|496 -630|484 -636" fillStyle0="1"/>
+                    <Edge edges="!20 -444|22 -474|38 -486|24 -494|-60 -444|20 -444" fillStyle0="1"/>
+                    <Edge edges="!736 -450|734 -442|720 -444|710 -444|734 -414|736 -316|744 -290|750 -440|736 -450" fillStyle0="1"/>
+                    <Edge edges="!-230 -424|-224 -434|-170 -440|-228 -482|-230 -424" fillStyle0="1"/>
+                    <Edge edges="!60 -444|76 -458|114 -456|136 -464|212 -456|174 -440|86 -434|58 -348|54 -362|26 -362|12 -388|0 -344|6 -302|34 -304|40 -286|122 -284|92 -274|110 -260|264 -234|294 -208|316 -164|660 -164|670 -180|366 -186|296 -256|316 -270|416 -276|636 -276|650 -264|650 -280|650 -320|650 -344|468 -348|634 -344|634 -286|130 -290|86 -306|80 -330|92 -338|412 -348|130 -350|96 -362|96 -378|116 -394|198 -426|238 -462|204 -468|188 -486|198 -494|188 -504|174 -490|136 -490|104 -476|62 -488|60 -444" fillStyle0="1"/>
+                    <Edge edges="!724 -300|724 -328|710 -330|680 -320|670 -306|686 -292|724 -300" fillStyle0="1"/>
+                    <Edge edges="!-536 -390|-534 -428|-506 -432|-498 -442|-504 -450|-584 -444|-584 -392|-536 -390" fillStyle0="1"/>
+                    <Edge edges="!-476 -350|-474 -332|-460 -324|-246 -326|-236 -344|-476 -350" fillStyle0="1"/>
+                    <Edge edges="!-560 -360|-558 -352|-594 -348|-606 -326|-646 -310|-764 -296|-1096 -296|-1270 -284|-1370 -290|-1384 -304|-1384 -266|-1376 -260|-1160 -256|-1090 -270|-630 -264|-558 -294|-530 -360|-560 -360" fillStyle0="1"/>
+                    <Edge edges="!516 -516|530 -504|604 -506|604 -516|600 -524|540 -524|516 -516" fillStyle0="1"/>
+                    <Edge edges="!650 -410|650 -450|670 -456|668 -464|640 -470|624 -442|592 -438|650 -410" fillStyle0="1"/>
+                    <Edge edges="!-444 -464|-370 -450|-296 -450|-276 -460|-444 -464" fillStyle0="1"/>
+                    <Edge edges="!-50 -410|-114 -394|-140 -370|-124 -352|-98 -348|-112 -342|-80 -320|-30 -300|-16 -310|-2 -378|-12 -398|-50 -410" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 003" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#2B313A"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-530 -360|-558 -294|-630 -264|-564 -264|-532 -276|-496 -346|-510 -360|-530 -360" fillStyle0="1"/>
+                    <Edge edges="!384 -576|376 -584|220 -580|236 -570|384 -576" fillStyle0="1"/>
+                    <Edge edges="!-356 -564|-348 -552|-234 -516|36 -516|44 -524|30 -524|-356 -564" fillStyle0="1"/>
+                    <Edge edges="!744 -290|736 -316|734 -286|724 -300|686 -292|670 -306|680 -320|650 -320|650 -280|724 -270|738 -268|740 -256|744 -290" fillStyle0="1"/>
+                    <Edge edges="!-10 -244|-4 -264|10 -264|100 -240|268 -218|296 -164|316 -164|294 -208|264 -234|110 -260|92 -274|122 -284|40 -286|34 -304|6 -302|0 -344|12 -388|26 -362|54 -362|58 -348|86 -434|174 -440|212 -456|136 -464|114 -456|76 -458|60 -444|50 -430|24 -436|10 -416|-44 -424|-170 -390|-184 -396|-186 -370|-196 -364|-168 -342|-202 -326|-224 -292|-144 -298|-130 -284|-90 -284|-10 -244" fillStyle0="1"/>
+                    <Edge edges="!444 -536|440 -526|416 -524|404 -504|490 -506|500 -516|480 -520|444 -536" fillStyle0="1"/>
+                    <Edge edges="!684 -330|692 -364|676 -376|674 -388|668 -378|662 -382|660 -350|684 -330" fillStyle0="1"/>
+                    <Edge edges="!-80 -320|-112 -342|-98 -348|-124 -352|-140 -370|-114 -394|-50 -410|-12 -398|-2 -378|-16 -310|-30 -300|-80 -320" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 002" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#1B2026"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-510 -360|-496 -346|-532 -276|-564 -264|-520 -260|-504 -284|-130 -284|-144 -298|-224 -292|-202 -326|-168 -342|-196 -364|-228 -364|-236 -344|-246 -326|-460 -324|-474 -332|-476 -350|-480 -364|-510 -360" fillStyle0="1"/>
+                    <Edge edges="!696 -256|696 -268|724 -270|650 -280|650 -264|660 -256|696 -256" fillStyle0="1"/>
+                    <Edge edges="!670 -456|650 -450|650 -410|650 -344|650 -320|680 -320|710 -330|684 -330|660 -350|662 -382|668 -378|674 -388|676 -376|700 -450|670 -456" fillStyle0="1"/>
+                    <Edge edges="!-60 -444|-170 -440|-224 -434|-230 -424|-186 -424|-184 -396|-170 -390|-44 -424|10 -416|24 -436|20 -444|-60 -444" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 001" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#15181D"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!30 -524|-356 -564|-484 -504|-496 -456|-504 -450|-584 -444|-584 -392|-536 -390|-534 -366|-480 -364|-510 -360|-530 -360|-560 -360|-1104 -356|-1170 -370|-1334 -364|-1384 -358|-1384 -304|-1384 -266|-1376 -260|-1160 -256|-1090 -270|-630 -264|-564 -264|-520 -260|-520 -96|-514 -26|0 -26|4 -200|76 -190|234 -170|266 -136|296 -144|296 -164|316 -164|660 -164|670 -180|670 -230|652 -244|794 -236|804 -310|800 -460|794 -498|740 -496|656 -490|648 -514|604 -516|600 -524|540 -524|516 -516|500 -516|480 -520|504 -536|496 -550|496 -630|496 -760|508 -774|486 -774|484 -636|476 -596|484 -560|464 -570|440 -550|390 -550|384 -576|376 -584|220 -580|216 -536|216 -516|30 -524" fillStyle0="1"/>
+                    <Edge edges="!696 -256|696 -268|724 -270|738 -268|740 -256|696 -256" fillStyle0="1"/>
+                    <Edge edges="!710 -444|734 -414|736 -316|734 -286|724 -300|724 -328|710 -330|684 -330|692 -364|676 -376|700 -450|710 -444" fillStyle0="1"/>
+                    <Edge edges="!740 -464|700 -466|696 -480|734 -480|740 -464" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

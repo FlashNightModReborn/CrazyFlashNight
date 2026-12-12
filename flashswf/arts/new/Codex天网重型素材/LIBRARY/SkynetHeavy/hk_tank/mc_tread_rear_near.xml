@@ -1,0 +1,161 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="SkynetHeavy/hk_tank/mc_tread_rear_near" itemID="6cfa0412-6b974dca">
+  <timeline>
+    <DOMTimeline name="mc_tread_rear_near">
+      <layers>
+        <DOMLayer name="tread_rear_near.armor" color="#43AEE6">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_tank/treads/tread_rear_near_armor" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="1" b="0" c="0" d="1" tx="0" ty="0"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="tread_rear_near.sprocket_1" color="#43AEE6">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_tank/wheel_sprocket_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.8466492022880752" b="0.685603005730173" c="-0.685603005730173" d="0.8466492022880752" tx="-212.76" ty="-116.4"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="tread_rear_near.road_4" color="#43AEE6">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_tank/wheel_road_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="1.0199761108038174" b="0.1433482939888674" c="-0.1433482939888674" d="1.0199761108038174" tx="-181.14" ty="-50.96"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="tread_rear_near.road_3" color="#43AEE6">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_tank/wheel_road_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.7327984178142513" b="0.7076552062796065" c="-0.7076552062796065" d="0.7327984178142513" tx="-266.86" ty="-53.58"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="tread_rear_near.road_2" color="#43AEE6">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_tank/wheel_road_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.9243082027708661" b="0.45081523237009363" c="-0.45081523237009363" d="0.9243082027708661" tx="-353.84" ty="-57.16"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="tread_rear_near.road_1" color="#43AEE6">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_tank/wheel_road_near" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="1.0201132922220364" b="0.2168317739086026" c="-0.2168317739086026" d="1.0201132922220364" tx="-442.55" ty="-61.19"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="tread_rear_near.belt" color="#43AEE6">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_tank/treads/tread_rear_near_belt_p0" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="1" b="0" c="0" d="1" tx="0" ty="0"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="tread_rear_near.backing" color="#43AEE6">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="SkynetHeavy/hk_tank/treads/tread_rear_near_backing" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="1" b="0" c="0" d="1" tx="0" ty="0"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="1.0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

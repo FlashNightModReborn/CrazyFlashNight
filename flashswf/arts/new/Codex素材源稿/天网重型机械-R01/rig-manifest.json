@@ -1,0 +1,2293 @@
+{
+  "anchor": "Codex天网重型素材",
+  "url": "flashswf/arts/new/Codex天网重型素材.swf",
+  "schemaVersion": 1,
+  "scope": "offline XFL source, no CS6 execution",
+  "coordinates": "px, +x right, +y down, pivots in parent, FX local to named MC, rest rotation 0 degrees",
+  "muzzleNote": "Artwork-based estimates only. The kit has no authored muzzle metadata.",
+  "counting": "FillStyle / StrokeStyle / DOMShape / Edge records / line | and quadratic [ commands. Library counts each graphic once. State counts expand repeated visible parts.",
+  "budget": {
+    "edgeSegments": 30000,
+    "referenceWidthPx": 240,
+    "method": "RDP on canonical shared chains. Freeze all strokes, substrate, accents and junctions."
+  },
+  "comparison": "librsvg 2x, Lanczos fit, larger per-channel error on dark/light backgrounds, MAE over foreground RGB, P99 of max-channel error. XFL checks use reconstructed paths.",
+  "inputsSha256": {
+    "preview.py": "88de71899d88b69b7233b9d84d924e7f6a5c4a4c34508a78f81b1002525bb732",
+    "build_skynet_heavy_xfl.py": "49d6d61d203ce96d3a2be241ae0d90a2e03ef0475fc3b170cb0dcf6a7c6e8232",
+    "input_data/parts.json": "386c8e55f0ba77c5dc6261613919acb9373c598c609aeba5dbd399ef8e9fe70b",
+    "input_data/states.json": "cc5512dbbf10d4ace3c198d5a942dc27246c4942ae5cd5226272f3a18fcf063b",
+    "input_data/seeds.json": "5fa50f369cf954608eb8cace3f923482a6e33459c8269375616d6b69071eaa7b",
+    "tools/tesla-map-assets/native_vector/svg_to_xfl_legacy.py": "b356afef8b5b423ae758516ba6fd247bfe1418e149fce6b163c94fbaf7a59655",
+    "tools/cf6-zombie-assets/build.py": "2434a6ba4ba0e18b5089f0fce55c2790373d7076699fb0bb8a2ff7d17a1c8f98",
+    "tools/t600-assets/build.py": "697aa0a09d7d92c415e58a9e4b3b96accec26ebc446dda8729fff6b4cce3be3c",
+    "flashswf/arts/things1/PublishSettings.xml": "b5d07afdc5d5dfce834f5a58c0f6b9bfe97986aed2cb3a9287890e538441822a",
+    "flashswf/arts/new/Codex大机器人素材/PublishSettings.xml": "ef814310dfe3b4bb931042986327214bc48107f362f4c68a5b901b3c7a336d37",
+    "flashswf/arts/new/Codex大机器人素材/DOMDocument.xml": "55d167f73162384333e723c3cc0d49ee7e00997c41168fa1c976bfc19beeaf3a",
+    "flashswf/arts/new/Codex大机器人素材/Codex大机器人素材.xfl": "1b60d9e4b9422b2ecbbd23e9eeb20b66ed6cefbe8646cf45e03d0c6a1a1c580c",
+    "flashswf/arts/new/Codex大机器人素材/MobileSettings.xml": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "xfl": {
+    "symbols": 51,
+    "graphics": 22,
+    "movieClips": 29,
+    "folders": 8,
+    "uniqueItemIDs": 59,
+    "maxItemIDSuffix": "7e71bfdb",
+    "includes": 51,
+    "reachable": 51,
+    "bytes": 1410469,
+    "flash": {
+      "fills": 154,
+      "strokes": 55,
+      "shapes": 209,
+      "edges": 8552,
+      "edgeSegments": 63711,
+      "gradients": 0,
+      "masks": 0
+    },
+    "treeSha256": "f63043341ddc9ecc9d575e4b10c796cb80aa34497fd03e7e6f2f863252ba183d"
+  },
+  "diffBoardSha256": "7cc05c5c0f224938dd191ba1b0a96be406149edb71ae47b12a2852a411fdf962",
+  "units": {
+    "mototerminator": {
+      "parts": {
+        "gun_far": {
+          "symbol": "SkynetHeavy/mototerminator/gun_far",
+          "viewBox": [
+            -65,
+            -35,
+            165,
+            70
+          ],
+          "before": {
+            "svgBytes": 11210,
+            "sha256": "b30c00073813c58a27f66b31b0c936b7c6c17f720330d37883122d2d6a06c645",
+            "flash": {
+              "fills": 5,
+              "strokes": 2,
+              "shapes": 7,
+              "edges": 107,
+              "edgeSegments": 814,
+              "gradients": 0,
+              "masks": 0
+            },
+            "graphicXmlBytes": 18249
+          },
+          "after": {
+            "svgBytes": 11210,
+            "sha256": "b30c00073813c58a27f66b31b0c936b7c6c17f720330d37883122d2d6a06c645",
+            "flash": {
+              "fills": 5,
+              "strokes": 2,
+              "shapes": 7,
+              "edges": 107,
+              "edgeSegments": 814,
+              "gradients": 0,
+              "masks": 0
+            },
+            "graphicXmlBytes": 18249
+          },
+          "xflReconstruction2x": {
+            "width": 252,
+            "height": 77,
+            "foregroundPixels": 13600,
+            "changedPixels": 0,
+            "meanAbsRGB": 0.0,
+            "maxAbsRGB": 0,
+            "p99AbsRGB": 0,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          }
+        },
+        "chassis": {
+          "symbol": "SkynetHeavy/mototerminator/chassis",
+          "viewBox": [
+            -195,
+            -190,
+            390,
+            205
+          ],
+          "before": {
+            "svgBytes": 99033,
+            "sha256": "ff6520a23e7857b78af2d01b0a77bd78300d40592895f98131ed04c2b064fda2",
+            "flash": {
+              "fills": 8,
+              "strokes": 2,
+              "shapes": 10,
+              "edges": 872,
+              "edgeSegments": 6183,
+              "gradients": 0,
+              "masks": 0
+            },
+            "graphicXmlBytes": 128530
+          },
+          "after": {
+            "svgBytes": 99033,
+            "sha256": "ff6520a23e7857b78af2d01b0a77bd78300d40592895f98131ed04c2b064fda2",
+            "flash": {
+              "fills": 8,
+              "strokes": 2,
+              "shapes": 10,
+              "edges": 872,
+              "edgeSegments": 6183,
+              "gradients": 0,
+              "masks": 0
+            },
+            "graphicXmlBytes": 128530
+          },
+          "xflReconstruction2x": {
+            "width": 653,
+            "height": 328,
+            "foregroundPixels": 137121,
+            "changedPixels": 1,
+            "meanAbsRGB": 1e-05,
+            "maxAbsRGB": 2,
+            "p99AbsRGB": 0,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          }
+        },
+        "wheel_rear": {
+          "symbol": "SkynetHeavy/mototerminator/wheel_rear",
+          "viewBox": [
+            -62,
+            -62,
+            124,
+            124
+          ],
+          "before": {
+            "svgBytes": 5835,
+            "sha256": "80c77d55aac6881b43662309cee1d922fc58184e445cf5008ba498f88aa0a535",
+            "flash": {
+              "fills": 14,
+              "strokes": 8,
+              "shapes": 22,
+              "edges": 82,
+              "edgeSegments": 628,
+              "gradients": 0,
+              "masks": 0
+            },
+            "graphicXmlBytes": 28131
+          },
+          "after": {
+            "svgBytes": 5835,
+            "sha256": "80c77d55aac6881b43662309cee1d922fc58184e445cf5008ba498f88aa0a535",
+            "flash": {
+              "fills": 14,
+              "strokes": 8,
+              "shapes": 22,
+              "edges": 82,
+              "edgeSegments": 628,
+              "gradients": 0,
+              "masks": 0
+            },
+            "graphicXmlBytes": 28131
+          },
+          "xflReconstruction2x": {
+            "width": 198,
+            "height": 198,
+            "foregroundPixels": 27849,
+            "changedPixels": 7801,
+            "meanAbsRGB": 0.56584,
+            "maxAbsRGB": 24,
+            "p99AbsRGB": 8,
+            "alphaLossPixels": 1097,
+            "newHoles": 0
+          }
+        },
+        "wheel_front": {
+          "symbol": "SkynetHeavy/mototerminator/wheel_front",
+          "viewBox": [
+            -62,
+            -62,
+            124,
+            124
+          ],
+          "before": {
+            "svgBytes": 5886,
+            "sha256": "3be0bcadc0ebc2ddf3c1f5c33c765eb6b988e9152e9224fff29a29f8924d2567",
+            "flash": {
+              "fills": 14,
+              "strokes": 8,
+              "shapes": 22,
+              "edges": 82,
+              "edgeSegments": 628,
+              "gradients": 0,
+              "masks": 0
+            },
+            "graphicXmlBytes": 28133
+          },
+          "after": {
+            "svgBytes": 5886,
+            "sha256": "3be0bcadc0ebc2ddf3c1f5c33c765eb6b988e9152e9224fff29a29f8924d2567",
+            "flash": {
+              "fills": 14,
+              "strokes": 8,
+              "shapes": 22,
+              "edges": 82,
+              "edgeSegments": 628,
+              "gradients": 0,
+              "masks": 0
+            },
+            "graphicXmlBytes": 28133
+          },
+          "xflReconstruction2x": {
+            "width": 198,
+            "height": 198,
+            "foregroundPixels": 27395,
+            "changedPixels": 7713,
+            "meanAbsRGB": 0.56095,
+            "maxAbsRGB": 22,
+            "p99AbsRGB": 8,
+            "alphaLossPixels": 1060,
+            "newHoles": 0
+          }
+        },
+        "wheel_blur": {
+          "symbol": "SkynetHeavy/mototerminator/wheel_blur",
+          "viewBox": [
+            -62,
+            -62,
+            124,
+            124
+          ],
+          "before": {
+            "svgBytes": 2497,
+            "sha256": "2f277ee5391831a98865d332fe7d30cfd7846acd8a4555828c399665d3748c57",
+            "flash": {
+              "fills": 12,
+              "strokes": 3,
+              "shapes": 15,
+              "edges": 24,
+              "edgeSegments": 332,
+              "gradients": 0,
+              "masks": 0
+            },
+            "graphicXmlBytes": 16360
+          },
+          "after": {
+            "svgBytes": 2497,
+            "sha256": "2f277ee5391831a98865d332fe7d30cfd7846acd8a4555828c399665d3748c57",
+            "flash": {
+              "fills": 12,
+              "strokes": 3,
+              "shapes": 15,
+              "edges": 24,
+              "edgeSegments": 332,
+              "gradients": 0,
+              "masks": 0
+            },
+            "graphicXmlBytes": 16360
+          },
+          "translucentSolidColors": [
+            {
+              "paint": "fill",
+              "color": "#16191D",
+              "alpha": "0.88"
+            },
+            {
+              "paint": "fill",
+              "color": "#2F343A",
+              "alpha": "0.72"
+            },
+            {
+              "paint": "fill",
+              "color": "#545B63",
+              "alpha": "0.86"
+            },
+            {
+              "paint": "fill",
+              "color": "#2F343A",
+              "alpha": "0.34"
+            },
+            {
+              "paint": "fill",
+              "color": "#545B63",
+              "alpha": "0.44"
+            },
+            {
+              "paint": "fill",
+              "color": "#B4BCC4",
+              "alpha": "0.65"
+            },
+            {
+              "paint": "fill",
+              "color": "#7E8690",
+              "alpha": "0.48"
+            },
+            {
+              "paint": "fill",
+              "color": "#B4BCC4",
+              "alpha": "0.42"
+            },
+            {
+              "paint": "fill",
+              "color": "#545B63",
+              "alpha": "0.45"
+            },
+            {
+              "paint": "stroke",
+              "color": "#000000",
+              "alpha": "0.75"
+            }
+          ],
+          "xflReconstruction2x": {
+            "width": 198,
+            "height": 198,
+            "foregroundPixels": 30787,
+            "changedPixels": 5449,
+            "meanAbsRGB": 0.31745,
+            "maxAbsRGB": 22,
+            "p99AbsRGB": 6,
+            "alphaLossPixels": 1869,
+            "newHoles": 0
+          }
+        },
+        "gun_near": {
+          "symbol": "SkynetHeavy/mototerminator/gun_near",
+          "viewBox": [
+            -65,
+            -35,
+            165,
+            70
+          ],
+          "before": {
+            "svgBytes": 12963,
+            "sha256": "bad7049d979cb4043928f29e660272a7e883740fcc5dea8bb6e5e1037bd09933",
+            "flash": {
+              "fills": 5,
+              "strokes": 2,
+              "shapes": 7,
+              "edges": 124,
+              "edgeSegments": 963,
+              "gradients": 0,
+              "masks": 0
+            },
+            "graphicXmlBytes": 20438
+          },
+          "after": {
+            "svgBytes": 12963,
+            "sha256": "bad7049d979cb4043928f29e660272a7e883740fcc5dea8bb6e5e1037bd09933",
+            "flash": {
+              "fills": 5,
+              "strokes": 2,
+              "shapes": 7,
+              "edges": 124,
+              "edgeSegments": 963,
+              "gradients": 0,
+              "masks": 0
+            },
+            "graphicXmlBytes": 20438
+          },
+          "xflReconstruction2x": {
+            "width": 252,
+            "height": 76,
+            "foregroundPixels": 13985,
+            "changedPixels": 0,
+            "meanAbsRGB": 0.0,
+            "maxAbsRGB": 0,
+            "p99AbsRGB": 0,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          }
+        }
+      },
+      "rdpTolerancePx": 0,
+      "before": {
+        "svgBytes": 137424,
+        "graphicXmlBytes": 239841,
+        "library": {
+          "fills": 58,
+          "strokes": 25,
+          "shapes": 83,
+          "edges": 1291,
+          "edgeSegments": 9548,
+          "gradients": 0,
+          "masks": 0
+        },
+        "states": {
+          "idle_scale": {
+            "fills": 46,
+            "strokes": 22,
+            "shapes": 68,
+            "edges": 1267,
+            "edgeSegments": 9216,
+            "gradients": 0,
+            "masks": 0
+          },
+          "chase_fire": {
+            "fills": 70,
+            "strokes": 28,
+            "shapes": 98,
+            "edges": 1315,
+            "edgeSegments": 9880,
+            "gradients": 0,
+            "masks": 0
+          },
+          "spin_guides": {
+            "fills": 46,
+            "strokes": 22,
+            "shapes": 68,
+            "edges": 1267,
+            "edgeSegments": 9216,
+            "gradients": 0,
+            "masks": 0
+          }
+        },
+        "peakEdgeSegments": 9880
+      },
+      "after": {
+        "svgBytes": 137424,
+        "graphicXmlBytes": 239841,
+        "library": {
+          "fills": 58,
+          "strokes": 25,
+          "shapes": 83,
+          "edges": 1291,
+          "edgeSegments": 9548,
+          "gradients": 0,
+          "masks": 0
+        },
+        "states": {
+          "idle_scale": {
+            "fills": 46,
+            "strokes": 22,
+            "shapes": 68,
+            "edges": 1267,
+            "edgeSegments": 9216,
+            "gradients": 0,
+            "masks": 0
+          },
+          "chase_fire": {
+            "fills": 70,
+            "strokes": 28,
+            "shapes": 98,
+            "edges": 1315,
+            "edgeSegments": 9880,
+            "gradients": 0,
+            "masks": 0
+          },
+          "spin_guides": {
+            "fills": 46,
+            "strokes": 22,
+            "shapes": 68,
+            "edges": 1267,
+            "edgeSegments": 9216,
+            "gradients": 0,
+            "masks": 0
+          }
+        },
+        "peakEdgeSegments": 9880
+      },
+      "linkage": "载具-终结者猎杀摩托",
+      "pxPerMeter": 100.0,
+      "origin": [
+        0,
+        0
+      ],
+      "childrenBackToFront": [
+        {
+          "name": "gun_far",
+          "pivot": [
+            -24,
+            -68
+          ],
+          "alpha": 1,
+          "rotation": 0,
+          "muzzleSource": "estimated_from_artwork",
+          "muzzlesLocal": [
+            [
+              96,
+              -9.625
+            ],
+            [
+              96,
+              -1.625
+            ]
+          ],
+          "muzzlesAtRest": [
+            [
+              72,
+              -77.625
+            ],
+            [
+              72,
+              -69.625
+            ]
+          ],
+          "symbol": "SkynetHeavy/rig/mototerminator/gun_far_mc"
+        },
+        {
+          "name": "chassis",
+          "pivot": [
+            0,
+            0
+          ],
+          "alpha": 1,
+          "rotation": 0,
+          "symbol": "SkynetHeavy/rig/mototerminator/chassis_mc"
+        },
+        {
+          "name": "wheel_rear",
+          "pivot": [
+            -121.1,
+            -48.5
+          ],
+          "alpha": 1,
+          "rotation": 0,
+          "symbol": "SkynetHeavy/rig/mototerminator/wheel_rear_mc"
+        },
+        {
+          "name": "wheel_front",
+          "pivot": [
+            121.1,
+            -48.6
+          ],
+          "alpha": 1,
+          "rotation": 0,
+          "symbol": "SkynetHeavy/rig/mototerminator/wheel_front_mc"
+        },
+        {
+          "name": "wheel_blur_rear",
+          "pivot": [
+            -121.1,
+            -48.5
+          ],
+          "alpha": 0,
+          "rotation": 0,
+          "symbol": "SkynetHeavy/rig/mototerminator/wheel_blur_mc"
+        },
+        {
+          "name": "wheel_blur_front",
+          "pivot": [
+            121.1,
+            -48.6
+          ],
+          "alpha": 0,
+          "rotation": 0,
+          "symbol": "SkynetHeavy/rig/mototerminator/wheel_blur_mc"
+        },
+        {
+          "name": "gun_near",
+          "pivot": [
+            -24,
+            -68
+          ],
+          "alpha": 1,
+          "rotation": 0,
+          "muzzleSource": "estimated_from_artwork",
+          "muzzlesLocal": [
+            [
+              93.5,
+              -4.125
+            ],
+            [
+              93.5,
+              3.875
+            ]
+          ],
+          "muzzlesAtRest": [
+            [
+              69.5,
+              -72.125
+            ],
+            [
+              69.5,
+              -64.125
+            ]
+          ],
+          "symbol": "SkynetHeavy/rig/mototerminator/gun_near_mc"
+        }
+      ],
+      "renderDiff": {
+        "idle_scale": {
+          "alphaIdentical2x": true,
+          "width2x": 682,
+          "native": {
+            "width": 341,
+            "height": 172,
+            "foregroundPixels": 42130,
+            "changedPixels": 0,
+            "meanAbsRGB": 0.0,
+            "maxAbsRGB": 0,
+            "p99AbsRGB": 0,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          },
+          "display240": {
+            "width": 240,
+            "height": 121,
+            "foregroundPixels": 21160,
+            "changedPixels": 0,
+            "meanAbsRGB": 0.0,
+            "maxAbsRGB": 0,
+            "p99AbsRGB": 0,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          },
+          "detail480": {
+            "width": 480,
+            "height": 242,
+            "foregroundPixels": 82497,
+            "changedPixels": 0,
+            "meanAbsRGB": 0.0,
+            "maxAbsRGB": 0,
+            "p99AbsRGB": 0,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          }
+        },
+        "chase_fire": {
+          "alphaIdentical2x": true,
+          "width2x": 682,
+          "native": {
+            "width": 341,
+            "height": 174,
+            "foregroundPixels": 42818,
+            "changedPixels": 0,
+            "meanAbsRGB": 0.0,
+            "maxAbsRGB": 0,
+            "p99AbsRGB": 0,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          },
+          "display240": {
+            "width": 240,
+            "height": 123,
+            "foregroundPixels": 21572,
+            "changedPixels": 0,
+            "meanAbsRGB": 0.0,
+            "maxAbsRGB": 0,
+            "p99AbsRGB": 0,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          },
+          "detail480": {
+            "width": 480,
+            "height": 246,
+            "foregroundPixels": 84296,
+            "changedPixels": 0,
+            "meanAbsRGB": 0.0,
+            "maxAbsRGB": 0,
+            "p99AbsRGB": 0,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          }
+        },
+        "spin_guides": {
+          "alphaIdentical2x": true,
+          "width2x": 682,
+          "native": {
+            "width": 341,
+            "height": 172,
+            "foregroundPixels": 42103,
+            "changedPixels": 0,
+            "meanAbsRGB": 0.0,
+            "maxAbsRGB": 0,
+            "p99AbsRGB": 0,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          },
+          "display240": {
+            "width": 240,
+            "height": 121,
+            "foregroundPixels": 21147,
+            "changedPixels": 0,
+            "meanAbsRGB": 0.0,
+            "maxAbsRGB": 0,
+            "p99AbsRGB": 0,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          },
+          "detail480": {
+            "width": 480,
+            "height": 242,
+            "foregroundPixels": 82426,
+            "changedPixels": 0,
+            "meanAbsRGB": 0.0,
+            "maxAbsRGB": 0,
+            "p99AbsRGB": 0,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          }
+        }
+      }
+    },
+    "hk_tank": {
+      "parts": {
+        "tread_front_far": {
+          "symbol": "SkynetHeavy/hk_tank/tread_front_far",
+          "viewBox": [
+            -550,
+            -570,
+            1100,
+            595
+          ],
+          "before": {
+            "svgBytes": 81671,
+            "sha256": "35bba82c1a085fcb83b37f15409ba179a05c7c9db82e878bfd7daee1d7d67d88",
+            "flash": {
+              "fills": 5,
+              "strokes": 2,
+              "shapes": 7,
+              "edges": 595,
+              "edgeSegments": 4916,
+              "gradients": 0,
+              "masks": 0
+            },
+            "graphicXmlBytes": 95787
+          },
+          "maxRdpErrorPx": 0.95,
+          "after": {
+            "svgBytes": 69050,
+            "sha256": "c57816677031f293a166b50cae279deb9c5c3bc0e33aef3cefb18a6cf2fc8cf3",
+            "flash": {
+              "fills": 5,
+              "strokes": 2,
+              "shapes": 7,
+              "edges": 595,
+              "edgeSegments": 4093,
+              "gradients": 0,
+              "masks": 0
+            },
+            "graphicXmlBytes": 86801
+          },
+          "xflReconstruction2x": {
+            "width": 773,
+            "height": 553,
+            "foregroundPixels": 304027,
+            "changedPixels": 11,
+            "meanAbsRGB": 5e-05,
+            "maxAbsRGB": 3,
+            "p99AbsRGB": 0,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          },
+          "rdpAlphaIdentical2x": true
+        },
+        "tread_rear_far": {
+          "symbol": "SkynetHeavy/hk_tank/tread_rear_far",
+          "viewBox": [
+            -550,
+            -570,
+            1100,
+            595
+          ],
+          "before": {
+            "svgBytes": 81225,
+            "sha256": "db38527e0103ce2e6158cad1af76766ea597ac6c468019ddf589b18001d649af",
+            "flash": {
+              "fills": 5,
+              "strokes": 2,
+              "shapes": 7,
+              "edges": 560,
+              "edgeSegments": 4567,
+              "gradients": 0,
+              "masks": 0
+            },
+            "graphicXmlBytes": 94822
+          },
+          "maxRdpErrorPx": 0.94907159,
+          "after": {
+            "svgBytes": 69721,
+            "sha256": "d812e858474e492d586ca5137c950e1d52b50f7df8dc4d220dbef49811509e03",
+            "flash": {
+              "fills": 5,
+              "strokes": 2,
+              "shapes": 7,
+              "edges": 560,
+              "edgeSegments": 3858,
+              "gradients": 0,
+              "masks": 0
+            },
+            "graphicXmlBytes": 86381
+          },
+          "xflReconstruction2x": {
+            "width": 897,
+            "height": 365,
+            "foregroundPixels": 227273,
+            "changedPixels": 13,
+            "meanAbsRGB": 0.0001,
+            "maxAbsRGB": 5,
+            "p99AbsRGB": 0,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          },
+          "rdpAlphaIdentical2x": true
+        },
+        "gun_far": {
+          "symbol": "SkynetHeavy/hk_tank/gun_far",
+          "viewBox": [
+            -190,
+            -140,
+            440,
+            260
+          ],
+          "before": {
+            "svgBytes": 49926,
+            "sha256": "bc9cedd74118d99ea3fa567083ddf38b2b942c55352313b884c553f8a5d618e4",
+            "flash": {
+              "fills": 5,
+              "strokes": 2,
+              "shapes": 7,
+              "edges": 326,
+              "edgeSegments": 3420,
+              "gradients": 0,
+              "masks": 0
+            },
+            "graphicXmlBytes": 57458
+          },
+          "maxRdpErrorPx": 0.94511246,
+          "after": {
+            "svgBytes": 38389,
+            "sha256": "33ee63f1785cfca2823f6bc5a008044cca5778338d7bb8420cad4eaeda3df74e",
+            "flash": {
+              "fills": 5,
+              "strokes": 2,
+              "shapes": 7,
+              "edges": 326,
+              "edgeSegments": 2575,
+              "gradients": 0,
+              "masks": 0
+            },
+            "graphicXmlBytes": 49335
+          },
+          "xflReconstruction2x": {
+            "width": 722,
+            "height": 382,
+            "foregroundPixels": 170290,
+            "changedPixels": 13,
+            "meanAbsRGB": 0.00016,
+            "maxAbsRGB": 4,
+            "p99AbsRGB": 0,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          },
+          "rdpAlphaIdentical2x": true
+        },
+        "hull": {
+          "symbol": "SkynetHeavy/hk_tank/hull",
+          "viewBox": [
+            -550,
+            -570,
+            1100,
+            595
+          ],
+          "before": {
+            "svgBytes": 107640,
+            "sha256": "9b3e1d835481a160b8c98eac2fe6d6f9c9547c136a0c5a301662d4fe8a4ff040",
+            "flash": {
+              "fills": 7,
+              "strokes": 2,
+              "shapes": 9,
+              "edges": 538,
+              "edgeSegments": 6473,
+              "gradients": 0,
+              "masks": 0
+            },
+            "graphicXmlBytes": 113081
+          },
+          "maxRdpErrorPx": 0.94902244,
+          "after": {
+            "svgBytes": 79840,
+            "sha256": "40b3c97ffdc91c47481a32f0e119ff42f427173368ae98954e5a9ad6145f3ea9",
+            "flash": {
+              "fills": 7,
+              "strokes": 2,
+              "shapes": 9,
+              "edges": 538,
+              "edgeSegments": 4702,
+              "gradients": 0,
+              "masks": 0
+            },
+            "graphicXmlBytes": 93170
+          },
+          "xflReconstruction2x": {
+            "width": 1403,
+            "height": 579,
+            "foregroundPixels": 598090,
+            "changedPixels": 9,
+            "meanAbsRGB": 3e-05,
+            "maxAbsRGB": 5,
+            "p99AbsRGB": 0,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          },
+          "rdpAlphaIdentical2x": true
+        },
+        "turret": {
+          "symbol": "SkynetHeavy/hk_tank/turret",
+          "viewBox": [
+            -260,
+            -280,
+            520,
+            310
+          ],
+          "before": {
+            "svgBytes": 57265,
+            "sha256": "9627da6982f1abc0b308af9107e50f8044f3fe4adf4bd0db70da2acf3913908b",
+            "flash": {
+              "fills": 8,
+              "strokes": 2,
+              "shapes": 10,
+              "edges": 344,
+              "edgeSegments": 3554,
+              "gradients": 0,
+              "masks": 0
+            },
+            "graphicXmlBytes": 66460
+          },
+          "maxRdpErrorPx": 0.94564889,
+          "after": {
+            "svgBytes": 43345,
+            "sha256": "ca47c8055305100c2b6142e66d8befd5efe5d261486dcc2401fe7745ed6f7529",
+            "flash": {
+              "fills": 8,
+              "strokes": 2,
+              "shapes": 10,
+              "edges": 344,
+              "edgeSegments": 2623,
+              "gradients": 0,
+              "masks": 0
+            },
+            "graphicXmlBytes": 56388
+          },
+          "xflReconstruction2x": {
+            "width": 692,
+            "height": 564,
+            "foregroundPixels": 277545,
+            "changedPixels": 9,
+            "meanAbsRGB": 0.00011,
+            "maxAbsRGB": 7,
+            "p99AbsRGB": 0,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          },
+          "rdpAlphaIdentical2x": true
+        },
+        "gun_near": {
+          "symbol": "SkynetHeavy/hk_tank/gun_near",
+          "viewBox": [
+            -190,
+            -140,
+            440,
+            260
+          ],
+          "before": {
+            "svgBytes": 46798,
+            "sha256": "e6bb90917d161c2dbc649367562daa5157e1754e83f7fab897c09a03c72a5f44",
+            "flash": {
+              "fills": 5,
+              "strokes": 2,
+              "shapes": 7,
+              "edges": 323,
+              "edgeSegments": 3165,
+              "gradients": 0,
+              "masks": 0
+            },
+            "graphicXmlBytes": 55483
+          },
+          "maxRdpErrorPx": 0.94174191,
+          "after": {
+            "svgBytes": 38051,
+            "sha256": "b45c6bfdde88ef8992245043dbb57238c601d62434c5ca57029a0bdbbf29e18f",
+            "flash": {
+              "fills": 5,
+              "strokes": 2,
+              "shapes": 7,
+              "edges": 323,
+              "edgeSegments": 2524,
+              "gradients": 0,
+              "masks": 0
+            },
+            "graphicXmlBytes": 49295
+          },
+          "xflReconstruction2x": {
+            "width": 721,
+            "height": 408,
+            "foregroundPixels": 180591,
+            "changedPixels": 12,
+            "meanAbsRGB": 0.0002,
+            "maxAbsRGB": 8,
+            "p99AbsRGB": 0,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          },
+          "rdpAlphaIdentical2x": true
+        },
+        "tread_rear_near": {
+          "symbol": "SkynetHeavy/hk_tank/tread_rear_near",
+          "viewBox": [
+            -550,
+            -570,
+            1100,
+            595
+          ],
+          "before": {
+            "svgBytes": 103346,
+            "sha256": "76baca11fd1929684479e2716ed3b0f4cebd8be4b36795068b7531f6794ab088",
+            "flash": {
+              "fills": 5,
+              "strokes": 2,
+              "shapes": 7,
+              "edges": 660,
+              "edgeSegments": 5990,
+              "gradients": 0,
+              "masks": 0
+            },
+            "graphicXmlBytes": 116901
+          },
+          "maxRdpErrorPx": 0.95,
+          "after": {
+            "svgBytes": 82299,
+            "sha256": "963433f9fc4c5e4a8dede7f1b92d35052bf6d3b3fe8d047de0e325acd8ed2dd3",
+            "flash": {
+              "fills": 5,
+              "strokes": 2,
+              "shapes": 7,
+              "edges": 660,
+              "edgeSegments": 4680,
+              "gradients": 0,
+              "masks": 0
+            },
+            "graphicXmlBytes": 101608
+          },
+          "xflReconstruction2x": {
+            "width": 841,
+            "height": 365,
+            "foregroundPixels": 217660,
+            "changedPixels": 19,
+            "meanAbsRGB": 8e-05,
+            "maxAbsRGB": 4,
+            "p99AbsRGB": 0,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          },
+          "rdpAlphaIdentical2x": true
+        },
+        "tread_front_near": {
+          "symbol": "SkynetHeavy/hk_tank/tread_front_near",
+          "viewBox": [
+            -550,
+            -570,
+            1100,
+            595
+          ],
+          "before": {
+            "svgBytes": 97455,
+            "sha256": "65cc8cd668137ba89c47dfa6f924feeb333690c9af35f22eddfd521eacbc5010",
+            "flash": {
+              "fills": 5,
+              "strokes": 2,
+              "shapes": 7,
+              "edges": 688,
+              "edgeSegments": 5918,
+              "gradients": 0,
+              "masks": 0
+            },
+            "graphicXmlBytes": 111385
+          },
+          "maxRdpErrorPx": 0.9416913,
+          "after": {
+            "svgBytes": 81397,
+            "sha256": "dcb420dda5502197ff7c55be9f950d907a51e7a1764c27c6aa11e4001788e798",
+            "flash": {
+              "fills": 5,
+              "strokes": 2,
+              "shapes": 7,
+              "edges": 688,
+              "edgeSegments": 4864,
+              "gradients": 0,
+              "masks": 0
+            },
+            "graphicXmlBytes": 100103
+          },
+          "xflReconstruction2x": {
+            "width": 759,
+            "height": 562,
+            "foregroundPixels": 305646,
+            "changedPixels": 1,
+            "meanAbsRGB": 1e-05,
+            "maxAbsRGB": 2,
+            "p99AbsRGB": 0,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          },
+          "rdpAlphaIdentical2x": true
+        }
+      },
+      "rdpTolerancePx": 0.95,
+      "before": {
+        "svgBytes": 625326,
+        "graphicXmlBytes": 711377,
+        "library": {
+          "fills": 45,
+          "strokes": 16,
+          "shapes": 61,
+          "edges": 4034,
+          "edgeSegments": 38003,
+          "gradients": 0,
+          "masks": 0
+        },
+        "states": {
+          "idle_scale": {
+            "fills": 45,
+            "strokes": 16,
+            "shapes": 61,
+            "edges": 4034,
+            "edgeSegments": 38003,
+            "gradients": 0,
+            "masks": 0
+          },
+          "cutscene_salvo": {
+            "fills": 45,
+            "strokes": 16,
+            "shapes": 61,
+            "edges": 4034,
+            "edgeSegments": 38003,
+            "gradients": 0,
+            "masks": 0
+          },
+          "pivots_guides": {
+            "fills": 45,
+            "strokes": 16,
+            "shapes": 61,
+            "edges": 4034,
+            "edgeSegments": 38003,
+            "gradients": 0,
+            "masks": 0
+          }
+        },
+        "peakEdgeSegments": 38003
+      },
+      "after": {
+        "svgBytes": 502092,
+        "graphicXmlBytes": 623081,
+        "library": {
+          "fills": 45,
+          "strokes": 16,
+          "shapes": 61,
+          "edges": 4034,
+          "edgeSegments": 29919,
+          "gradients": 0,
+          "masks": 0
+        },
+        "states": {
+          "idle_scale": {
+            "fills": 45,
+            "strokes": 16,
+            "shapes": 61,
+            "edges": 4034,
+            "edgeSegments": 29919,
+            "gradients": 0,
+            "masks": 0
+          },
+          "cutscene_salvo": {
+            "fills": 45,
+            "strokes": 16,
+            "shapes": 61,
+            "edges": 4034,
+            "edgeSegments": 29919,
+            "gradients": 0,
+            "masks": 0
+          },
+          "pivots_guides": {
+            "fills": 45,
+            "strokes": 16,
+            "shapes": 61,
+            "edges": 4034,
+            "edgeSegments": 29919,
+            "gradients": 0,
+            "masks": 0
+          }
+        },
+        "peakEdgeSegments": 29919
+      },
+      "linkage": "摆件-天网猎杀者坦克",
+      "pxPerMeter": 50.0,
+      "origin": [
+        0,
+        0
+      ],
+      "childrenBackToFront": [
+        {
+          "name": "tread_front_far",
+          "pivot": [
+            0,
+            0
+          ],
+          "alpha": 1,
+          "rotation": 0,
+          "symbol": "SkynetHeavy/rig/hk_tank/tread_front_far_mc"
+        },
+        {
+          "name": "tread_rear_far",
+          "pivot": [
+            0,
+            0
+          ],
+          "alpha": 1,
+          "rotation": 0,
+          "symbol": "SkynetHeavy/rig/hk_tank/tread_rear_far_mc"
+        },
+        {
+          "name": "gun_far",
+          "pivot": [
+            90,
+            -402
+          ],
+          "alpha": 1,
+          "rotation": 0,
+          "muzzleSource": "estimated_from_artwork",
+          "muzzlesLocal": [
+            [
+              213.5,
+              41.55
+            ],
+            [
+              204.5,
+              48.75
+            ]
+          ],
+          "muzzlesAtRest": [
+            [
+              303.5,
+              -360.45
+            ],
+            [
+              294.5,
+              -353.25
+            ]
+          ],
+          "symbol": "SkynetHeavy/rig/hk_tank/gun_far_mc"
+        },
+        {
+          "name": "hull",
+          "pivot": [
+            0,
+            0
+          ],
+          "alpha": 1,
+          "rotation": 0,
+          "symbol": "SkynetHeavy/rig/hk_tank/hull_mc"
+        },
+        {
+          "name": "turret",
+          "pivot": [
+            110,
+            -280
+          ],
+          "alpha": 1,
+          "rotation": 0,
+          "symbol": "SkynetHeavy/rig/hk_tank/turret_mc"
+        },
+        {
+          "name": "gun_near",
+          "pivot": [
+            90,
+            -402
+          ],
+          "alpha": 1,
+          "rotation": 0,
+          "muzzleSource": "estimated_from_artwork",
+          "muzzlesLocal": [
+            [
+              195.5,
+              55.5
+            ],
+            [
+              186.5,
+              63
+            ]
+          ],
+          "muzzlesAtRest": [
+            [
+              285.5,
+              -346.5
+            ],
+            [
+              276.5,
+              -339
+            ]
+          ],
+          "symbol": "SkynetHeavy/rig/hk_tank/gun_near_mc"
+        },
+        {
+          "name": "tread_rear_near",
+          "pivot": [
+            0,
+            0
+          ],
+          "alpha": 1,
+          "rotation": 0,
+          "symbol": "SkynetHeavy/rig/hk_tank/tread_rear_near_mc"
+        },
+        {
+          "name": "tread_front_near",
+          "pivot": [
+            0,
+            0
+          ],
+          "alpha": 1,
+          "rotation": 0,
+          "symbol": "SkynetHeavy/rig/hk_tank/tread_front_near_mc"
+        }
+      ],
+      "renderDiff": {
+        "idle_scale": {
+          "alphaIdentical2x": true,
+          "width2x": 1990,
+          "native": {
+            "width": 995,
+            "height": 545,
+            "foregroundPixels": 295472,
+            "changedPixels": 39672,
+            "meanAbsRGB": 0.49251,
+            "maxAbsRGB": 63,
+            "p99AbsRGB": 14,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          },
+          "display240": {
+            "width": 240,
+            "height": 131,
+            "foregroundPixels": 17803,
+            "changedPixels": 5897,
+            "meanAbsRGB": 0.41564,
+            "maxAbsRGB": 16,
+            "p99AbsRGB": 5,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          },
+          "detail480": {
+            "width": 480,
+            "height": 263,
+            "foregroundPixels": 69810,
+            "changedPixels": 15724,
+            "meanAbsRGB": 0.474,
+            "maxAbsRGB": 28,
+            "p99AbsRGB": 9,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          }
+        },
+        "cutscene_salvo": {
+          "alphaIdentical2x": true,
+          "width2x": 1990,
+          "native": {
+            "width": 995,
+            "height": 554,
+            "foregroundPixels": 303058,
+            "changedPixels": 39952,
+            "meanAbsRGB": 0.49287,
+            "maxAbsRGB": 63,
+            "p99AbsRGB": 14,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          },
+          "display240": {
+            "width": 240,
+            "height": 134,
+            "foregroundPixels": 18389,
+            "changedPixels": 6164,
+            "meanAbsRGB": 0.42168,
+            "maxAbsRGB": 12,
+            "p99AbsRGB": 5,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          },
+          "detail480": {
+            "width": 480,
+            "height": 267,
+            "foregroundPixels": 71537,
+            "changedPixels": 16208,
+            "meanAbsRGB": 0.47669,
+            "maxAbsRGB": 31,
+            "p99AbsRGB": 9,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          }
+        },
+        "pivots_guides": {
+          "alphaIdentical2x": true,
+          "width2x": 1990,
+          "native": {
+            "width": 995,
+            "height": 545,
+            "foregroundPixels": 295582,
+            "changedPixels": 39512,
+            "meanAbsRGB": 0.49045,
+            "maxAbsRGB": 63,
+            "p99AbsRGB": 14,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          },
+          "display240": {
+            "width": 240,
+            "height": 131,
+            "foregroundPixels": 17792,
+            "changedPixels": 5901,
+            "meanAbsRGB": 0.41549,
+            "maxAbsRGB": 16,
+            "p99AbsRGB": 5,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          },
+          "detail480": {
+            "width": 480,
+            "height": 263,
+            "foregroundPixels": 69835,
+            "changedPixels": 15718,
+            "meanAbsRGB": 0.47291,
+            "maxAbsRGB": 28,
+            "p99AbsRGB": 9,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          }
+        }
+      }
+    },
+    "hk_aerial": {
+      "parts": {
+        "thruster_far": {
+          "symbol": "SkynetHeavy/hk_aerial/thruster_far",
+          "viewBox": [
+            -140,
+            -190,
+            280,
+            380
+          ],
+          "before": {
+            "svgBytes": 40283,
+            "sha256": "166da3b27fcec1cd60657e3925c6c968d5911c68bc7dfcf8fd2a2ce28e2aab90",
+            "flash": {
+              "fills": 5,
+              "strokes": 2,
+              "shapes": 7,
+              "edges": 297,
+              "edgeSegments": 2656,
+              "gradients": 0,
+              "masks": 0
+            },
+            "graphicXmlBytes": 48963
+          },
+          "after": {
+            "svgBytes": 40283,
+            "sha256": "166da3b27fcec1cd60657e3925c6c968d5911c68bc7dfcf8fd2a2ce28e2aab90",
+            "flash": {
+              "fills": 5,
+              "strokes": 2,
+              "shapes": 7,
+              "edges": 297,
+              "edgeSegments": 2656,
+              "gradients": 0,
+              "masks": 0
+            },
+            "graphicXmlBytes": 48963
+          },
+          "xflReconstruction2x": {
+            "width": 373,
+            "height": 639,
+            "foregroundPixels": 170396,
+            "changedPixels": 0,
+            "meanAbsRGB": 0.0,
+            "maxAbsRGB": 0,
+            "p99AbsRGB": 0,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          }
+        },
+        "claw_far": {
+          "symbol": "SkynetHeavy/hk_aerial/claw_far",
+          "viewBox": [
+            -120,
+            -40,
+            240,
+            275
+          ],
+          "before": {
+            "svgBytes": 42865,
+            "sha256": "f5068e6610874b847fba21999c6ce9547aa4dc493557ea19a1fa8c3be517f470",
+            "flash": {
+              "fills": 5,
+              "strokes": 2,
+              "shapes": 7,
+              "edges": 420,
+              "edgeSegments": 2921,
+              "gradients": 0,
+              "masks": 0
+            },
+            "graphicXmlBytes": 58079
+          },
+          "after": {
+            "svgBytes": 42865,
+            "sha256": "f5068e6610874b847fba21999c6ce9547aa4dc493557ea19a1fa8c3be517f470",
+            "flash": {
+              "fills": 5,
+              "strokes": 2,
+              "shapes": 7,
+              "edges": 420,
+              "edgeSegments": 2921,
+              "gradients": 0,
+              "masks": 0
+            },
+            "graphicXmlBytes": 58079
+          },
+          "xflReconstruction2x": {
+            "width": 302,
+            "height": 460,
+            "foregroundPixels": 40696,
+            "changedPixels": 4,
+            "meanAbsRGB": 0.0001,
+            "maxAbsRGB": 3,
+            "p99AbsRGB": 0,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          }
+        },
+        "fuselage": {
+          "symbol": "SkynetHeavy/hk_aerial/fuselage",
+          "viewBox": [
+            -600,
+            -560,
+            1200,
+            580
+          ],
+          "before": {
+            "svgBytes": 160532,
+            "sha256": "ebe79ca0927782a332574ff718f5142fb6a5b088d31c41c6ec2e0e1a5233e49c",
+            "flash": {
+              "fills": 8,
+              "strokes": 2,
+              "shapes": 10,
+              "edges": 1346,
+              "edgeSegments": 9139,
+              "gradients": 0,
+              "masks": 0
+            },
+            "graphicXmlBytes": 194576
+          },
+          "after": {
+            "svgBytes": 160532,
+            "sha256": "ebe79ca0927782a332574ff718f5142fb6a5b088d31c41c6ec2e0e1a5233e49c",
+            "flash": {
+              "fills": 8,
+              "strokes": 2,
+              "shapes": 10,
+              "edges": 1346,
+              "edgeSegments": 9139,
+              "gradients": 0,
+              "masks": 0
+            },
+            "graphicXmlBytes": 194576
+          },
+          "xflReconstruction2x": {
+            "width": 2224,
+            "height": 626,
+            "foregroundPixels": 566280,
+            "changedPixels": 14,
+            "meanAbsRGB": 5e-05,
+            "maxAbsRGB": 5,
+            "p99AbsRGB": 0,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          }
+        },
+        "nose_gun": {
+          "symbol": "SkynetHeavy/hk_aerial/nose_gun",
+          "viewBox": [
+            -75,
+            -55,
+            175,
+            115
+          ],
+          "before": {
+            "svgBytes": 10536,
+            "sha256": "f489f6193eacb2e9d0a0f97908cbd3ae1c12ebdf1986bdab45b7de3f775157c4",
+            "flash": {
+              "fills": 8,
+              "strokes": 2,
+              "shapes": 10,
+              "edges": 94,
+              "edgeSegments": 745,
+              "gradients": 0,
+              "masks": 0
+            },
+            "graphicXmlBytes": 18201
+          },
+          "after": {
+            "svgBytes": 10536,
+            "sha256": "f489f6193eacb2e9d0a0f97908cbd3ae1c12ebdf1986bdab45b7de3f775157c4",
+            "flash": {
+              "fills": 8,
+              "strokes": 2,
+              "shapes": 10,
+              "edges": 94,
+              "edgeSegments": 745,
+              "gradients": 0,
+              "masks": 0
+            },
+            "graphicXmlBytes": 18201
+          },
+          "xflReconstruction2x": {
+            "width": 172,
+            "height": 107,
+            "foregroundPixels": 9944,
+            "changedPixels": 9,
+            "meanAbsRGB": 0.0007,
+            "maxAbsRGB": 1,
+            "p99AbsRGB": 0,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          }
+        },
+        "claw_near": {
+          "symbol": "SkynetHeavy/hk_aerial/claw_near",
+          "viewBox": [
+            -120,
+            -40,
+            240,
+            275
+          ],
+          "before": {
+            "svgBytes": 46852,
+            "sha256": "3acb8665b794fc02124ee2a25a2c372e58f95a3b6bfda0b957cbfc6608a1dae4",
+            "flash": {
+              "fills": 5,
+              "strokes": 2,
+              "shapes": 7,
+              "edges": 435,
+              "edgeSegments": 3191,
+              "gradients": 0,
+              "masks": 0
+            },
+            "graphicXmlBytes": 62253
+          },
+          "after": {
+            "svgBytes": 46852,
+            "sha256": "3acb8665b794fc02124ee2a25a2c372e58f95a3b6bfda0b957cbfc6608a1dae4",
+            "flash": {
+              "fills": 5,
+              "strokes": 2,
+              "shapes": 7,
+              "edges": 435,
+              "edgeSegments": 3191,
+              "gradients": 0,
+              "masks": 0
+            },
+            "graphicXmlBytes": 62253
+          },
+          "xflReconstruction2x": {
+            "width": 303,
+            "height": 509,
+            "foregroundPixels": 41818,
+            "changedPixels": 4,
+            "meanAbsRGB": 9e-05,
+            "maxAbsRGB": 1,
+            "p99AbsRGB": 0,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          }
+        },
+        "thruster_near_inner": {
+          "symbol": "SkynetHeavy/hk_aerial/thruster_near_inner",
+          "viewBox": [
+            -135,
+            -185,
+            270,
+            370
+          ],
+          "before": {
+            "svgBytes": 33067,
+            "sha256": "e3d72fbabee8f7f52280026f6f153b75c31fb78c9b894e65d099f80ffa4f4c8f",
+            "flash": {
+              "fills": 5,
+              "strokes": 2,
+              "shapes": 7,
+              "edges": 260,
+              "edgeSegments": 2249,
+              "gradients": 0,
+              "masks": 0
+            },
+            "graphicXmlBytes": 42238
+          },
+          "after": {
+            "svgBytes": 33067,
+            "sha256": "e3d72fbabee8f7f52280026f6f153b75c31fb78c9b894e65d099f80ffa4f4c8f",
+            "flash": {
+              "fills": 5,
+              "strokes": 2,
+              "shapes": 7,
+              "edges": 260,
+              "edgeSegments": 2249,
+              "gradients": 0,
+              "masks": 0
+            },
+            "graphicXmlBytes": 42238
+          },
+          "xflReconstruction2x": {
+            "width": 285,
+            "height": 561,
+            "foregroundPixels": 125676,
+            "changedPixels": 2,
+            "meanAbsRGB": 1e-05,
+            "maxAbsRGB": 1,
+            "p99AbsRGB": 0,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          }
+        },
+        "thruster_near_outer": {
+          "symbol": "SkynetHeavy/hk_aerial/thruster_near_outer",
+          "viewBox": [
+            -135,
+            -195,
+            270,
+            390
+          ],
+          "before": {
+            "svgBytes": 48006,
+            "sha256": "a55241c7f48233023b53b6f068094afc860e655e1d3036ecd1de1ae502d9efac",
+            "flash": {
+              "fills": 5,
+              "strokes": 2,
+              "shapes": 7,
+              "edges": 364,
+              "edgeSegments": 3285,
+              "gradients": 0,
+              "masks": 0
+            },
+            "graphicXmlBytes": 59127
+          },
+          "after": {
+            "svgBytes": 48006,
+            "sha256": "a55241c7f48233023b53b6f068094afc860e655e1d3036ecd1de1ae502d9efac",
+            "flash": {
+              "fills": 5,
+              "strokes": 2,
+              "shapes": 7,
+              "edges": 364,
+              "edgeSegments": 3285,
+              "gradients": 0,
+              "masks": 0
+            },
+            "graphicXmlBytes": 59127
+          },
+          "xflReconstruction2x": {
+            "width": 342,
+            "height": 616,
+            "foregroundPixels": 143139,
+            "changedPixels": 0,
+            "meanAbsRGB": 0.0,
+            "maxAbsRGB": 0,
+            "p99AbsRGB": 0,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          }
+        },
+        "jet_plume": {
+          "symbol": "SkynetHeavy/hk_aerial/jet_plume",
+          "viewBox": [
+            -65,
+            -15,
+            130,
+            180
+          ],
+          "before": {
+            "svgBytes": 1077,
+            "sha256": "781475d5ee446117f5d80773b1ceaa56152339fd236e07fcc8ce1b24e34f40a5",
+            "flash": {
+              "fills": 10,
+              "strokes": 0,
+              "shapes": 10,
+              "edges": 11,
+              "edgeSegments": 58,
+              "gradients": 0,
+              "masks": 0
+            },
+            "graphicXmlBytes": 7168
+          },
+          "after": {
+            "svgBytes": 1077,
+            "sha256": "781475d5ee446117f5d80773b1ceaa56152339fd236e07fcc8ce1b24e34f40a5",
+            "flash": {
+              "fills": 10,
+              "strokes": 0,
+              "shapes": 10,
+              "edges": 11,
+              "edgeSegments": 58,
+              "gradients": 0,
+              "masks": 0
+            },
+            "graphicXmlBytes": 7168
+          },
+          "translucentSolidColors": [
+            {
+              "paint": "fill",
+              "color": "#38BDF8",
+              "alpha": "0.24"
+            },
+            {
+              "paint": "fill",
+              "color": "#38BDF8",
+              "alpha": "0.38"
+            },
+            {
+              "paint": "fill",
+              "color": "#38BDF8",
+              "alpha": "0.38"
+            },
+            {
+              "paint": "fill",
+              "color": "#BAE6FD",
+              "alpha": "0.62"
+            },
+            {
+              "paint": "fill",
+              "color": "#BAE6FD",
+              "alpha": "0.62"
+            },
+            {
+              "paint": "fill",
+              "color": "#BAE6FD",
+              "alpha": "0.62"
+            },
+            {
+              "paint": "fill",
+              "color": "#BAE6FD",
+              "alpha": "0.52"
+            },
+            {
+              "paint": "fill",
+              "color": "#FFFFFF",
+              "alpha": "0.80"
+            },
+            {
+              "paint": "fill",
+              "color": "#FFFFFF",
+              "alpha": "0.72"
+            },
+            {
+              "paint": "fill",
+              "color": "#FFFFFF",
+              "alpha": "0.65"
+            }
+          ],
+          "xflReconstruction2x": {
+            "width": 168,
+            "height": 356,
+            "foregroundPixels": 38520,
+            "changedPixels": 0,
+            "meanAbsRGB": 0.0,
+            "maxAbsRGB": 0,
+            "p99AbsRGB": 0,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          }
+        }
+      },
+      "rdpTolerancePx": 0,
+      "before": {
+        "svgBytes": 383218,
+        "graphicXmlBytes": 490605,
+        "library": {
+          "fills": 51,
+          "strokes": 14,
+          "shapes": 65,
+          "edges": 3227,
+          "edgeSegments": 24244,
+          "gradients": 0,
+          "masks": 0
+        },
+        "states": {
+          "hover_scale": {
+            "fills": 71,
+            "strokes": 14,
+            "shapes": 85,
+            "edges": 3249,
+            "edgeSegments": 24360,
+            "gradients": 0,
+            "masks": 0
+          },
+          "cruise_strafe": {
+            "fills": 71,
+            "strokes": 14,
+            "shapes": 85,
+            "edges": 3249,
+            "edgeSegments": 24360,
+            "gradients": 0,
+            "masks": 0
+          },
+          "pivots_guides": {
+            "fills": 41,
+            "strokes": 14,
+            "shapes": 55,
+            "edges": 3216,
+            "edgeSegments": 24186,
+            "gradients": 0,
+            "masks": 0
+          }
+        },
+        "peakEdgeSegments": 24360
+      },
+      "after": {
+        "svgBytes": 383218,
+        "graphicXmlBytes": 490605,
+        "library": {
+          "fills": 51,
+          "strokes": 14,
+          "shapes": 65,
+          "edges": 3227,
+          "edgeSegments": 24244,
+          "gradients": 0,
+          "masks": 0
+        },
+        "states": {
+          "hover_scale": {
+            "fills": 71,
+            "strokes": 14,
+            "shapes": 85,
+            "edges": 3249,
+            "edgeSegments": 24360,
+            "gradients": 0,
+            "masks": 0
+          },
+          "cruise_strafe": {
+            "fills": 71,
+            "strokes": 14,
+            "shapes": 85,
+            "edges": 3249,
+            "edgeSegments": 24360,
+            "gradients": 0,
+            "masks": 0
+          },
+          "pivots_guides": {
+            "fills": 41,
+            "strokes": 14,
+            "shapes": 55,
+            "edges": 3216,
+            "edgeSegments": 24186,
+            "gradients": 0,
+            "masks": 0
+          }
+        },
+        "peakEdgeSegments": 24360
+      },
+      "linkage": "摆件-天网猎杀者战机",
+      "pxPerMeter": 50.0,
+      "origin": [
+        0,
+        0
+      ],
+      "childrenBackToFront": [
+        {
+          "name": "thruster_far_unit",
+          "pivot": [
+            164,
+            -360
+          ],
+          "alpha": 1,
+          "rotation": 0,
+          "tiltDegrees": [
+            0,
+            55
+          ],
+          "children": [
+            {
+              "name": "jet_plume",
+              "pivot": [
+                0,
+                135
+              ],
+              "symbol": "SkynetHeavy/rig/hk_aerial/jet_plume_mc"
+            },
+            {
+              "name": "thruster_far",
+              "pivot": [
+                0,
+                0
+              ],
+              "symbol": "SkynetHeavy/rig/hk_aerial/thruster_far_mc"
+            }
+          ],
+          "plumeLocal": [
+            0,
+            135
+          ],
+          "plumeAtRest": [
+            164,
+            -225
+          ],
+          "plumeAt55": [
+            53.414474,
+            -282.567181
+          ],
+          "symbol": "SkynetHeavy/rig/hk_aerial/thruster_far_unit_mc"
+        },
+        {
+          "name": "claw_far",
+          "pivot": [
+            448,
+            -230
+          ],
+          "alpha": 1,
+          "rotation": 0,
+          "symbol": "SkynetHeavy/rig/hk_aerial/claw_far_mc"
+        },
+        {
+          "name": "fuselage",
+          "pivot": [
+            0,
+            0
+          ],
+          "alpha": 1,
+          "rotation": 0,
+          "symbol": "SkynetHeavy/rig/hk_aerial/fuselage_mc"
+        },
+        {
+          "name": "nose_gun",
+          "pivot": [
+            498,
+            -258
+          ],
+          "alpha": 1,
+          "rotation": 0,
+          "muzzleSource": "estimated_from_artwork",
+          "muzzlesLocal": [
+            [
+              62,
+              10.625
+            ],
+            [
+              58,
+              13.5
+            ]
+          ],
+          "muzzlesAtRest": [
+            [
+              560,
+              -247.375
+            ],
+            [
+              556,
+              -244.5
+            ]
+          ],
+          "symbol": "SkynetHeavy/rig/hk_aerial/nose_gun_mc"
+        },
+        {
+          "name": "claw_near",
+          "pivot": [
+            445,
+            -230
+          ],
+          "alpha": 1,
+          "rotation": 0,
+          "symbol": "SkynetHeavy/rig/hk_aerial/claw_near_mc"
+        },
+        {
+          "name": "thruster_near_inner_unit",
+          "pivot": [
+            163,
+            -345
+          ],
+          "alpha": 1,
+          "rotation": 0,
+          "tiltDegrees": [
+            0,
+            55
+          ],
+          "children": [
+            {
+              "name": "jet_plume",
+              "pivot": [
+                0,
+                135
+              ],
+              "symbol": "SkynetHeavy/rig/hk_aerial/jet_plume_mc"
+            },
+            {
+              "name": "thruster_near_inner",
+              "pivot": [
+                0,
+                0
+              ],
+              "symbol": "SkynetHeavy/rig/hk_aerial/thruster_near_inner_mc"
+            }
+          ],
+          "plumeLocal": [
+            0,
+            135
+          ],
+          "plumeAtRest": [
+            163,
+            -210
+          ],
+          "plumeAt55": [
+            52.414474,
+            -267.567181
+          ],
+          "symbol": "SkynetHeavy/rig/hk_aerial/thruster_near_inner_unit_mc"
+        },
+        {
+          "name": "thruster_near_outer_unit",
+          "pivot": [
+            165,
+            -358
+          ],
+          "alpha": 1,
+          "rotation": 0,
+          "tiltDegrees": [
+            0,
+            55
+          ],
+          "children": [
+            {
+              "name": "jet_plume",
+              "pivot": [
+                0,
+                145
+              ],
+              "symbol": "SkynetHeavy/rig/hk_aerial/jet_plume_mc"
+            },
+            {
+              "name": "thruster_near_outer",
+              "pivot": [
+                0,
+                0
+              ],
+              "symbol": "SkynetHeavy/rig/hk_aerial/thruster_near_outer_mc"
+            }
+          ],
+          "plumeLocal": [
+            0,
+            145
+          ],
+          "plumeAtRest": [
+            165,
+            -213
+          ],
+          "plumeAt55": [
+            46.222954,
+            -274.831417
+          ],
+          "symbol": "SkynetHeavy/rig/hk_aerial/thruster_near_outer_unit_mc"
+        }
+      ],
+      "renderDiff": {
+        "hover_scale": {
+          "alphaIdentical2x": true,
+          "width2x": 2239,
+          "native": {
+            "width": 1120,
+            "height": 520,
+            "foregroundPixels": 180188,
+            "changedPixels": 0,
+            "meanAbsRGB": 0.0,
+            "maxAbsRGB": 0,
+            "p99AbsRGB": 0,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          },
+          "display240": {
+            "width": 240,
+            "height": 111,
+            "foregroundPixels": 9350,
+            "changedPixels": 0,
+            "meanAbsRGB": 0.0,
+            "maxAbsRGB": 0,
+            "p99AbsRGB": 0,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          },
+          "detail480": {
+            "width": 480,
+            "height": 223,
+            "foregroundPixels": 34869,
+            "changedPixels": 0,
+            "meanAbsRGB": 0.0,
+            "maxAbsRGB": 0,
+            "p99AbsRGB": 0,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          }
+        },
+        "cruise_strafe": {
+          "alphaIdentical2x": true,
+          "width2x": 2159,
+          "native": {
+            "width": 1080,
+            "height": 588,
+            "foregroundPixels": 174099,
+            "changedPixels": 0,
+            "meanAbsRGB": 0.0,
+            "maxAbsRGB": 0,
+            "p99AbsRGB": 0,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          },
+          "display240": {
+            "width": 240,
+            "height": 131,
+            "foregroundPixels": 9687,
+            "changedPixels": 0,
+            "meanAbsRGB": 0.0,
+            "maxAbsRGB": 0,
+            "p99AbsRGB": 0,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          },
+          "detail480": {
+            "width": 480,
+            "height": 261,
+            "foregroundPixels": 35937,
+            "changedPixels": 0,
+            "meanAbsRGB": 0.0,
+            "maxAbsRGB": 0,
+            "p99AbsRGB": 0,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          }
+        },
+        "pivots_guides": {
+          "alphaIdentical2x": true,
+          "width2x": 2245,
+          "native": {
+            "width": 1122,
+            "height": 502,
+            "foregroundPixels": 175662,
+            "changedPixels": 0,
+            "meanAbsRGB": 0.0,
+            "maxAbsRGB": 0,
+            "p99AbsRGB": 0,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          },
+          "display240": {
+            "width": 240,
+            "height": 107,
+            "foregroundPixels": 9106,
+            "changedPixels": 0,
+            "meanAbsRGB": 0.0,
+            "maxAbsRGB": 0,
+            "p99AbsRGB": 0,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          },
+          "detail480": {
+            "width": 480,
+            "height": 215,
+            "foregroundPixels": 33941,
+            "changedPixels": 0,
+            "meanAbsRGB": 0.0,
+            "maxAbsRGB": 0,
+            "p99AbsRGB": 0,
+            "alphaLossPixels": 0,
+            "newHoles": 0
+          }
+        }
+      }
+    }
+  }
+}

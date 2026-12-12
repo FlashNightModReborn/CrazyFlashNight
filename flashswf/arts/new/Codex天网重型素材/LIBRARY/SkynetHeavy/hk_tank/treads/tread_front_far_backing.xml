@@ -1,0 +1,153 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="SkynetHeavy/hk_tank/treads/tread_front_far_backing" itemID="6cfa0412-65dff4c3" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="tread_front_far_backing">
+      <layers>
+        <DOMLayer name="007 #16191D" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#16191D"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!7380 -710|7880 -670|7780 -750|7680 -750|7640 -810|7560 -790|7580 -850|7520 -770|7460 -790|7380 -710" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="006 #16191D" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#16191D"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!5760 -750|6260 -710|6160 -790|6060 -790|6020 -850|5940 -830|5960 -890|5900 -810|5840 -830|5760 -750" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="005 #16191D" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#16191D"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!4140 -830|4640 -790|4540 -870|4440 -870|4400 -930|4320 -910|4340 -970|4280 -890|4220 -910|4140 -830" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="004 #2F343A" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#2F343A"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!4080 -1010|4340 -930|5100 -910|6120 -890|6320 -870|7020 -850|7960 -830|7640 -890|6320 -910|6180 -950|6120 -930|4720 -970|4620 -1030|4540 -990|4080 -1010" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="003 #16191D" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#16191D"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!3320 -1390|4500 -1190|7260 -1070|8240 -1230|8340 -1810|6300 -3550|4060 -2810|3320 -1390" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="002 #2F343A" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#2F343A"/>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="1" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#000000"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!3020 -1570|3380 -1010|4680 -830|8120 -710|8740 -850|8940 -1790|8220 -2170|5820 -4410|4240 -3550|3020 -1570" fillStyle0="1" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="001 #16191D" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#16191D"/>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="1.25" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#000000"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!4430 -462|8630 -462[8795 -462 8947 -526[9098 -591 9213 -709[9327 -828 9386 -982[9445 -1136 9440 -1301[9434 -1465 9364 -1615[9294 -1764 9172 -1874|5650 -5041[5540 -5139 5403 -5192[5266 -5244 5119 -5244[4972 -5244 4835 -5191[4698 -5138 4589 -5039[4480 -4941 4413 -4810|2893 -1808[2826 -1676 2813 -1529[2800 -1382 2842 -1240[2884 -1099 2976 -983[3067 -867 3195 -793[3477 -630 3791 -546[4105 -462 4430 -462" fillStyle0="1" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

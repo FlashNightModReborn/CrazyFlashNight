@@ -1,0 +1,423 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="T7TSpider/VFX/vfx_laser_sight" itemID="6cfd0717-21686426" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="vfx_laser_sight">
+      <layers>
+        <DOMLayer name="笔画 23" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FF1F3D" alpha="0.86"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!8040 100|8003 82|7660 60|8001 110|8040 100" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 22" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FF1F3D" alpha="0.86"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!8040 -100|8001 -110|7660 -60|8003 -82|8040 -100" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 21" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FF1F3D" alpha="0.86"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!260 100|321 110|860 60|319 82|260 100" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 20" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FF1F3D" alpha="0.86"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!260 -100|319 -82|860 -60|321 -110|260 -100" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 19" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FF1F3D"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!8446 -215|8440 -189[8476 -178 8505 -156[8535 -135 8556 -105[8578 -76 8589 -40|8615 -46[8606 -88 8582 -123[8558 -158 8523 -182[8488 -206 8446 -215" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 18" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FF1F3D"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!8185 -46|8211 -40[8222 -76 8244 -105[8265 -135 8295 -156[8324 -178 8360 -189|8354 -215[8312 -206 8277 -182[8242 -158 8218 -123[8194 -88 8185 -46" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 17" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FF1F3D"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!8354 215|8360 189[8324 178 8295 156[8265 135 8244 105[8222 76 8211 40|8185 46[8194 88 8218 123[8242 158 8277 182[8312 206 8354 215" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 16" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FF1F3D"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!8615 46|8589 40[8578 76 8556 105[8535 135 8505 156[8476 178 8440 189|8446 215[8488 206 8523 182[8558 158 8582 123[8606 88 8615 46" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 15" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFFFFF"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!8436 0[8436 -10 8431 -18[8426 -26 8418 -31[8410 -36 8400 -36[8390 -36 8382 -31[8374 -26 8369 -18[8364 -10 8364 0[8364 10 8369 18[8374 26 8382 31[8390 36 8400 36[8410 36 8418 31[8426 26 8431 18[8436 10 8436 0" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 14" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFF0F2"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!8180 0|8372 28|8400 180|8428 28|8600 0|8428 -28|8400 -180|8372 -28|8180 0" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 13" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FF1F3D" alpha="0.95"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!7960 0|8328 72|8400 320|8472 72|8660 0|8472 -72|8400 -320|8328 -72|7960 0" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 12" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FF1F3D" alpha="0.65"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!8530 0[8530 -35 8512 -65[8495 -95 8465 -112[8435 -130 8400 -130[8365 -130 8335 -112[8305 -95 8288 -65[8270 -35 8270 0[8270 35 8288 65[8305 95 8335 112[8365 130 8400 130[8435 130 8465 112[8495 95 8512 65[8530 35 8530 0" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 11" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FF1F3D" alpha="0.18"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!8580 0[8580 -68 8556 -126[8532 -184 8490 -218[8448 -252 8400 -252[8352 -252 8310 -218[8268 -184 8244 -126[8220 -68 8220 0[8220 68 8244 126[8268 184 8310 218[8352 252 8400 252[8448 252 8490 218[8532 184 8556 126[8580 68 8580 0" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 10" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFFFFF"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!36 0[36 -10 31 -18[26 -26 18 -31[10 -36 0 -36[-10 -36 -18 -31[-26 -26 -31 -18[-36 -10 -36 0[-36 10 -31 18[-26 26 -18 31[-10 36 0 36[10 36 18 31[26 26 31 18[36 10 36 0" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 09" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFF0F2"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-80 0|-28 28|0 260|28 28|560 0|28 -28|0 -260|-28 -28|-80 0" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 08" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FF1F3D" alpha="0.95"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-100 0|-72 72|0 440|72 72|980 0|72 -72|0 -440|-72 -72|-100 0" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 07" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FF1F3D" alpha="0.65"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!84 0[84 -22 72 -42[61 -61 42 -72[22 -84 0 -84[-22 -84 -42 -72[-61 -61 -72 -42[-84 -22 -84 0[-84 22 -72 42[-61 61 -42 72[-22 84 0 84[22 84 42 72[61 61 72 42[84 22 84 0" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 06" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FF1F3D" alpha="0.18"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!116 0[116 -44 100 -81[85 -119 58 -141[31 -162 0 -162[-31 -162 -58 -141[-85 -119 -100 -81[-116 -44 -116 0[-116 44 -100 81[-85 119 -58 141[-31 162 0 162[31 162 58 141[85 119 100 81[116 44 116 0" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 05" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFF0F2"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!0 -8|0 8|8400 8|8400 -8|0 -8" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 04" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FF1F3D"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!0 -23|0 23|8400 23|8400 -23|0 -23" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 03" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FF1F3D" alpha="0.51"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!0 -42|0 42|8400 42|8400 -42|0 -42" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 02" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#B80D28" alpha="0.24"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!0 -68|0 68|8400 68|8400 -68|0 -68" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="笔画 01" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#B80D28" alpha="0.12"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!0 -130|0 130|8400 130|8400 -130|0 -130" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

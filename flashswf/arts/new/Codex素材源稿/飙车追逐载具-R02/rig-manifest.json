@@ -1,0 +1,1882 @@
+{
+  "schema": "chase-vehicles.rig.v1",
+  "anchor": "Codex飙车载具素材",
+  "linkageURL": "flashswf/arts/new/Codex飙车载具素材.swf",
+  "units": {
+    "van": {
+      "export": "载具-废土装甲面包车",
+      "authoringPxPerMeter": 100.0,
+      "gameRootScale": 0.83,
+      "groundY": 0.0,
+      "mounts": {
+        "far_wheels": {
+          "tx": 0,
+          "ty": 0,
+          "sx": 1,
+          "sy": 1,
+          "alpha": 1,
+          "symbol": "ChaseVehicles/van/MC/far_wheels"
+        },
+        "body_group": {
+          "tx": 0,
+          "ty": 0,
+          "sx": 1,
+          "sy": 1,
+          "alpha": 1,
+          "symbol": "ChaseVehicles/van/MC/body_group"
+        },
+        "wheel_rear": {
+          "tx": -171.4,
+          "ty": -40.2,
+          "sx": 1,
+          "sy": 1,
+          "alpha": 1,
+          "symbol": "ChaseVehicles/van/MC/wheel_rear"
+        },
+        "wheel_front": {
+          "tx": 193.6,
+          "ty": -40.2,
+          "sx": 1,
+          "sy": 1,
+          "alpha": 1,
+          "symbol": "ChaseVehicles/van/MC/wheel_front"
+        },
+        "wheel_blur_rear": {
+          "tx": -171.4,
+          "ty": -40.2,
+          "sx": 1,
+          "sy": 1,
+          "alpha": 0,
+          "symbol": "ChaseVehicles/van/MC/wheel_blur"
+        },
+        "wheel_blur_front": {
+          "tx": 193.6,
+          "ty": -40.2,
+          "sx": 1,
+          "sy": 1,
+          "alpha": 0,
+          "symbol": "ChaseVehicles/van/MC/wheel_blur"
+        }
+      },
+      "wheels": {
+        "wheel_rear": {
+          "radiusPx": 40.2,
+          "circumferencePx": 252.58404934861937,
+          "axlePx": [
+            -171.4,
+            -40.2
+          ]
+        },
+        "wheel_front": {
+          "radiusPx": 40.2,
+          "circumferencePx": 252.58404934861937,
+          "axlePx": [
+            193.6,
+            -40.2
+          ]
+        }
+      },
+      "wheelbasePx": 365.0,
+      "bottomToTop": [
+        "far_wheels",
+        "body_group",
+        "wheel_rear",
+        "wheel_front",
+        "wheel_blur_rear",
+        "wheel_blur_front"
+      ],
+      "parts": {
+        "far_wheels": {
+          "symbol": "ChaseVehicles/van/far_wheels",
+          "svgSha256": "38437f67507561708a1560db8e582d0b21144da4b83de1d8e2f57526e4c2cd07",
+          "complexity": {
+            "fills": 2,
+            "strokes": 2,
+            "shapes": 4,
+            "edgeSegments": 130,
+            "instances": 0,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 0,
+            "alphaStrokes": 0
+          }
+        },
+        "body": {
+          "symbol": "ChaseVehicles/van/body",
+          "svgSha256": "dc17c553c78537e8a08d7fd1f45f285184bc6c12c22ee640a262f9923c655b3e",
+          "complexity": {
+            "fills": 11,
+            "strokes": 120,
+            "shapes": 131,
+            "edgeSegments": 5182,
+            "instances": 0,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 0,
+            "alphaStrokes": 0
+          }
+        },
+        "window_grate": {
+          "symbol": "ChaseVehicles/van/window_grate",
+          "svgSha256": "065a6482fc45cfa11323991363402be8933e5d870a045e253fba215917f3072b",
+          "complexity": {
+            "fills": 2,
+            "strokes": 40,
+            "shapes": 42,
+            "edgeSegments": 542,
+            "instances": 0,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 2,
+            "alphaStrokes": 0
+          }
+        },
+        "wheel_rear": {
+          "symbol": "ChaseVehicles/van/wheel_rear",
+          "svgSha256": "77423a66a1f235de2f7ddec8db151cbf3942c2cca031eeb19d23ce34556758eb",
+          "complexity": {
+            "fills": 54,
+            "strokes": 0,
+            "shapes": 54,
+            "edgeSegments": 1080,
+            "instances": 0,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 0,
+            "alphaStrokes": 0
+          }
+        },
+        "wheel_front": {
+          "symbol": "ChaseVehicles/van/wheel_front",
+          "svgSha256": "4cc09145be3ea7c6c9373510332e89abb05cae964afcdf949d27ea8fd5ed976e",
+          "complexity": {
+            "fills": 54,
+            "strokes": 0,
+            "shapes": 54,
+            "edgeSegments": 1084,
+            "instances": 0,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 0,
+            "alphaStrokes": 0
+          }
+        },
+        "wheel_blur": {
+          "symbol": "ChaseVehicles/van/wheel_blur",
+          "svgSha256": "b24f064d74c1e40ba7af193258e4e73cf0f9a4de3383fb1603a0cbb8892d73a4",
+          "complexity": {
+            "fills": 15,
+            "strokes": 5,
+            "shapes": 18,
+            "edgeSegments": 228,
+            "instances": 0,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 12,
+            "alphaStrokes": 2
+          }
+        }
+      },
+      "complexity": {
+        "stored": {
+          "fills": 138,
+          "strokes": 167,
+          "shapes": 303,
+          "edgeSegments": 8246,
+          "instances": 12,
+          "gradients": 0,
+          "masks": 0,
+          "alphaFills": 14,
+          "alphaStrokes": 2,
+          "symbols": 12
+        },
+        "visible": {
+          "idle_scale": {
+            "fills": 123,
+            "strokes": 162,
+            "shapes": 285,
+            "edgeSegments": 8018,
+            "instances": 9,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 2,
+            "alphaStrokes": 0
+          },
+          "chase_cruise": {
+            "fills": 153,
+            "strokes": 172,
+            "shapes": 321,
+            "edgeSegments": 8474,
+            "instances": 13,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 26,
+            "alphaStrokes": 4
+          },
+          "spin_guides": {
+            "fills": 123,
+            "strokes": 162,
+            "shapes": 285,
+            "edgeSegments": 8018,
+            "instances": 9,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 2,
+            "alphaStrokes": 0
+          }
+        },
+        "peak": {
+          "fills": 153,
+          "strokes": 172,
+          "shapes": 321,
+          "edgeSegments": 8474,
+          "instances": 13,
+          "gradients": 0,
+          "masks": 0,
+          "alphaFills": 26,
+          "alphaStrokes": 4
+        },
+        "review": [],
+        "storedReview": [],
+        "aboveEdgeTarget": false
+      }
+    },
+    "bus": {
+      "export": "载具-废土装甲校车",
+      "authoringPxPerMeter": 100.0,
+      "gameRootScale": 0.83,
+      "groundY": 0.0,
+      "mounts": {
+        "far_wheels": {
+          "tx": 0,
+          "ty": 0,
+          "sx": 1,
+          "sy": 1,
+          "alpha": 1,
+          "symbol": "ChaseVehicles/bus/MC/far_wheels"
+        },
+        "body": {
+          "tx": 0,
+          "ty": 0,
+          "sx": 1,
+          "sy": 1,
+          "alpha": 1,
+          "symbol": "ChaseVehicles/bus/MC/body"
+        },
+        "wheel_rear": {
+          "tx": -373.7,
+          "ty": -65.4,
+          "sx": 1,
+          "sy": 1,
+          "alpha": 1,
+          "symbol": "ChaseVehicles/bus/MC/wheel_rear"
+        },
+        "wheel_front": {
+          "tx": 525.2,
+          "ty": -63.9,
+          "sx": 1,
+          "sy": 1,
+          "alpha": 1,
+          "symbol": "ChaseVehicles/bus/MC/wheel_front"
+        },
+        "wheel_blur_rear": {
+          "tx": -373.7,
+          "ty": -65.4,
+          "sx": 1,
+          "sy": 1,
+          "alpha": 0,
+          "symbol": "ChaseVehicles/bus/MC/wheel_blur"
+        },
+        "wheel_blur_front": {
+          "tx": 525.2,
+          "ty": -63.9,
+          "sx": 1,
+          "sy": 1,
+          "alpha": 0,
+          "symbol": "ChaseVehicles/bus/MC/wheel_blur"
+        },
+        "rear_skirt_overlay": {
+          "tx": 0,
+          "ty": 0,
+          "sx": 1,
+          "sy": 1,
+          "alpha": 1,
+          "symbol": "ChaseVehicles/bus/MC/rear_skirt_overlay"
+        }
+      },
+      "wheels": {
+        "wheel_rear": {
+          "radiusPx": 64.3,
+          "circumferencePx": 404.0088152516474,
+          "axlePx": [
+            -373.7,
+            -65.4
+          ]
+        },
+        "wheel_front": {
+          "radiusPx": 63.9,
+          "circumferencePx": 401.4955411287755,
+          "axlePx": [
+            525.2,
+            -63.9
+          ]
+        }
+      },
+      "wheelbasePx": 898.9,
+      "bottomToTop": [
+        "far_wheels",
+        "body",
+        "wheel_rear",
+        "wheel_front",
+        "wheel_blur_rear",
+        "wheel_blur_front",
+        "rear_skirt_overlay"
+      ],
+      "parts": {
+        "far_wheels": {
+          "symbol": "ChaseVehicles/bus/far_wheels",
+          "svgSha256": "e797fc9f7b05a59d0837385246fb033f9e699f0df026c6dda2393daadcde3c25",
+          "complexity": {
+            "fills": 2,
+            "strokes": 10,
+            "shapes": 12,
+            "edgeSegments": 212,
+            "instances": 0,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 0,
+            "alphaStrokes": 0
+          }
+        },
+        "body": {
+          "symbol": "ChaseVehicles/bus/body",
+          "svgSha256": "06e3f741bb148357772878dc4bd45fe612232c94c36a96a91b07248fcf84864f",
+          "complexity": {
+            "fills": 9,
+            "strokes": 156,
+            "shapes": 165,
+            "edgeSegments": 11212,
+            "instances": 0,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 0,
+            "alphaStrokes": 0
+          }
+        },
+        "wheel_rear": {
+          "symbol": "ChaseVehicles/bus/wheel_rear",
+          "svgSha256": "9940f03313f63e7372debeec7e02db7d9ececcfbade3c34d67cd72881e7267da",
+          "complexity": {
+            "fills": 62,
+            "strokes": 0,
+            "shapes": 62,
+            "edgeSegments": 1452,
+            "instances": 0,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 0,
+            "alphaStrokes": 0
+          }
+        },
+        "wheel_front": {
+          "symbol": "ChaseVehicles/bus/wheel_front",
+          "svgSha256": "d3daffb80334754cfc8857b4f7a270be427b3987fd22335a0937f8720f82520f",
+          "complexity": {
+            "fills": 62,
+            "strokes": 0,
+            "shapes": 62,
+            "edgeSegments": 1456,
+            "instances": 0,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 0,
+            "alphaStrokes": 0
+          }
+        },
+        "rear_skirt_overlay": {
+          "symbol": "ChaseVehicles/bus/rear_skirt_overlay",
+          "svgSha256": "2f1a66c997bc3821f947526038532ad44064aeafec14e0eab57d6d24f002ff8c",
+          "complexity": {
+            "fills": 5,
+            "strokes": 2,
+            "shapes": 7,
+            "edgeSegments": 329,
+            "instances": 0,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 0,
+            "alphaStrokes": 0
+          }
+        },
+        "wheel_blur": {
+          "symbol": "ChaseVehicles/bus/wheel_blur",
+          "svgSha256": "c82889beb7c73233d574fb78bb5153f43596c7a32069a4a11357557ed0016358",
+          "complexity": {
+            "fills": 15,
+            "strokes": 5,
+            "shapes": 18,
+            "edgeSegments": 260,
+            "instances": 0,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 12,
+            "alphaStrokes": 2
+          }
+        }
+      },
+      "complexity": {
+        "stored": {
+          "fills": 155,
+          "strokes": 173,
+          "shapes": 326,
+          "edgeSegments": 14921,
+          "instances": 13,
+          "gradients": 0,
+          "masks": 0,
+          "alphaFills": 12,
+          "alphaStrokes": 2,
+          "symbols": 13
+        },
+        "visible": {
+          "idle_scale": {
+            "fills": 140,
+            "strokes": 168,
+            "shapes": 308,
+            "edgeSegments": 14661,
+            "instances": 10,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 0,
+            "alphaStrokes": 0
+          },
+          "chase_cruise": {
+            "fills": 170,
+            "strokes": 178,
+            "shapes": 344,
+            "edgeSegments": 15181,
+            "instances": 14,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 24,
+            "alphaStrokes": 4
+          },
+          "spin_guides": {
+            "fills": 140,
+            "strokes": 168,
+            "shapes": 308,
+            "edgeSegments": 14661,
+            "instances": 10,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 0,
+            "alphaStrokes": 0
+          }
+        },
+        "peak": {
+          "fills": 170,
+          "strokes": 178,
+          "shapes": 344,
+          "edgeSegments": 15181,
+          "instances": 14,
+          "gradients": 0,
+          "masks": 0,
+          "alphaFills": 24,
+          "alphaStrokes": 4
+        },
+        "review": [],
+        "storedReview": [],
+        "aboveEdgeTarget": false
+      }
+    },
+    "car1": {
+      "export": "载具-重装SUV机枪车",
+      "authoringPxPerMeter": 100.0,
+      "gameRootScale": 0.83,
+      "groundY": 0.0,
+      "mounts": {
+        "far_wheels": {
+          "tx": 0,
+          "ty": 0,
+          "sx": 1,
+          "sy": 1,
+          "alpha": 1,
+          "symbol": "ChaseVehicles/car1/MC/far_wheels"
+        },
+        "body": {
+          "tx": 0,
+          "ty": 0,
+          "sx": 1,
+          "sy": 1,
+          "alpha": 1,
+          "symbol": "ChaseVehicles/car1/MC/body"
+        },
+        "wheel_rear": {
+          "tx": -158.1,
+          "ty": -44.7,
+          "sx": 1,
+          "sy": 1,
+          "alpha": 1,
+          "symbol": "ChaseVehicles/car1/MC/wheel_rear"
+        },
+        "wheel_front": {
+          "tx": 193.0,
+          "ty": -44.7,
+          "sx": 1,
+          "sy": 1,
+          "alpha": 1,
+          "symbol": "ChaseVehicles/car1/MC/wheel_front"
+        },
+        "wheel_blur_rear": {
+          "tx": -158.1,
+          "ty": -44.7,
+          "sx": 1,
+          "sy": 1,
+          "alpha": 0,
+          "symbol": "ChaseVehicles/car1/MC/wheel_blur"
+        },
+        "wheel_blur_front": {
+          "tx": 193.0,
+          "ty": -44.7,
+          "sx": 1,
+          "sy": 1,
+          "alpha": 0,
+          "symbol": "ChaseVehicles/car1/MC/wheel_blur"
+        },
+        "rear_skirt_overlay": {
+          "tx": 0,
+          "ty": 0,
+          "sx": 1,
+          "sy": 1,
+          "alpha": 1,
+          "symbol": "ChaseVehicles/car1/MC/rear_skirt_overlay"
+        },
+        "turret_rack": {
+          "tx": 0,
+          "ty": 0,
+          "sx": 1,
+          "sy": 1,
+          "alpha": 1,
+          "symbol": "ChaseVehicles/car1/MC/turret_rack"
+        },
+        "turret_gun": {
+          "tx": -68.0,
+          "ty": -216.0,
+          "sx": 1,
+          "sy": 1,
+          "alpha": 1,
+          "symbol": "ChaseVehicles/car1/MC/turret_gun"
+        }
+      },
+      "wheels": {
+        "wheel_rear": {
+          "radiusPx": 44.7,
+          "circumferencePx": 280.85838323092753,
+          "axlePx": [
+            -158.1,
+            -44.7
+          ]
+        },
+        "wheel_front": {
+          "radiusPx": 44.7,
+          "circumferencePx": 280.85838323092753,
+          "axlePx": [
+            193.0,
+            -44.7
+          ]
+        }
+      },
+      "wheelbasePx": 351.1,
+      "turret": {
+        "pivotPx": [
+          -68.0,
+          -216.0
+        ],
+        "estimatedMuzzleLocalPx": [
+          102.2,
+          -16.35
+        ],
+        "estimateMethod": "outer fill endpoint span midpoint in turret_gun local art"
+      },
+      "bottomToTop": [
+        "far_wheels",
+        "body",
+        "wheel_rear",
+        "wheel_front",
+        "wheel_blur_rear",
+        "wheel_blur_front",
+        "rear_skirt_overlay",
+        "turret_rack",
+        "turret_gun"
+      ],
+      "parts": {
+        "far_wheels": {
+          "symbol": "ChaseVehicles/car1/far_wheels",
+          "svgSha256": "506cd9a6350a19e44ab06a7e6a01b35ca5a89778ae5148f88146f208a90a9f1e",
+          "complexity": {
+            "fills": 3,
+            "strokes": 13,
+            "shapes": 16,
+            "edgeSegments": 269,
+            "instances": 0,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 0,
+            "alphaStrokes": 0
+          }
+        },
+        "body": {
+          "symbol": "ChaseVehicles/car1/body",
+          "svgSha256": "b7c0d82aa59f2d5875597e8653f3525a4b8edf406d081f6e6b08085ecdd20ef7",
+          "complexity": {
+            "fills": 11,
+            "strokes": 253,
+            "shapes": 264,
+            "edgeSegments": 7831,
+            "instances": 0,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 0,
+            "alphaStrokes": 0
+          }
+        },
+        "wheel_rear": {
+          "symbol": "ChaseVehicles/car1/wheel_rear",
+          "svgSha256": "6a1dd4bff8baa17c817bf4091cbbe9382605e4d7db0a47b86cb0128f010c1eb5",
+          "complexity": {
+            "fills": 62,
+            "strokes": 0,
+            "shapes": 62,
+            "edgeSegments": 1296,
+            "instances": 0,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 0,
+            "alphaStrokes": 0
+          }
+        },
+        "wheel_front": {
+          "symbol": "ChaseVehicles/car1/wheel_front",
+          "svgSha256": "5204c0ea3ba8c3d948911e1d4d2bf0efa5c24917acad9a7532a15ad789604f12",
+          "complexity": {
+            "fills": 62,
+            "strokes": 0,
+            "shapes": 62,
+            "edgeSegments": 1300,
+            "instances": 0,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 0,
+            "alphaStrokes": 0
+          }
+        },
+        "rear_skirt_overlay": {
+          "symbol": "ChaseVehicles/car1/rear_skirt_overlay",
+          "svgSha256": "a9a7b8a5a3b8b22f007023ef8d2e3d8cf9f0071861e381d2971abce364788967",
+          "complexity": {
+            "fills": 7,
+            "strokes": 3,
+            "shapes": 10,
+            "edgeSegments": 466,
+            "instances": 0,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 0,
+            "alphaStrokes": 0
+          }
+        },
+        "wheel_blur": {
+          "symbol": "ChaseVehicles/car1/wheel_blur",
+          "svgSha256": "aa146b53206027319131656ad43e726807b93da2ae75194d8964aea307d457e7",
+          "complexity": {
+            "fills": 15,
+            "strokes": 5,
+            "shapes": 18,
+            "edgeSegments": 228,
+            "instances": 0,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 12,
+            "alphaStrokes": 2
+          }
+        },
+        "turret_rack": {
+          "symbol": "ChaseVehicles/car1/turret_rack",
+          "svgSha256": "84cafad036eaef1eb53cd31fec2b3acc6a0b402023a15a37d02dcf50f23c4f58",
+          "complexity": {
+            "fills": 4,
+            "strokes": 32,
+            "shapes": 36,
+            "edgeSegments": 578,
+            "instances": 0,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 0,
+            "alphaStrokes": 0
+          }
+        },
+        "turret_gun": {
+          "symbol": "ChaseVehicles/car1/turret_gun",
+          "svgSha256": "f43f3758754812901fd147d11405c41e0426be798711a586db8c26130c5f9b33",
+          "complexity": {
+            "fills": 4,
+            "strokes": 27,
+            "shapes": 31,
+            "edgeSegments": 669,
+            "instances": 0,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 0,
+            "alphaStrokes": 0
+          }
+        }
+      },
+      "complexity": {
+        "stored": {
+          "fills": 168,
+          "strokes": 333,
+          "shapes": 499,
+          "edgeSegments": 12637,
+          "instances": 17,
+          "gradients": 0,
+          "masks": 0,
+          "alphaFills": 12,
+          "alphaStrokes": 2,
+          "symbols": 17
+        },
+        "visible": {
+          "idle_scale": {
+            "fills": 153,
+            "strokes": 328,
+            "shapes": 481,
+            "edgeSegments": 12409,
+            "instances": 14,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 0,
+            "alphaStrokes": 0
+          },
+          "chase_fire": {
+            "fills": 183,
+            "strokes": 338,
+            "shapes": 517,
+            "edgeSegments": 12865,
+            "instances": 18,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 24,
+            "alphaStrokes": 4
+          },
+          "spin_guides": {
+            "fills": 153,
+            "strokes": 328,
+            "shapes": 481,
+            "edgeSegments": 12409,
+            "instances": 14,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 0,
+            "alphaStrokes": 0
+          }
+        },
+        "peak": {
+          "fills": 183,
+          "strokes": 338,
+          "shapes": 517,
+          "edgeSegments": 12865,
+          "instances": 18,
+          "gradients": 0,
+          "masks": 0,
+          "alphaFills": 24,
+          "alphaStrokes": 4
+        },
+        "review": [],
+        "storedReview": [],
+        "aboveEdgeTarget": false
+      }
+    },
+    "car2": {
+      "export": "载具-武装机枪皮卡",
+      "authoringPxPerMeter": 100.0,
+      "gameRootScale": 0.83,
+      "groundY": 0.0,
+      "mounts": {
+        "far_wheels": {
+          "tx": 0,
+          "ty": 0,
+          "sx": 1,
+          "sy": 1,
+          "alpha": 1,
+          "symbol": "ChaseVehicles/car2/MC/far_wheels"
+        },
+        "body": {
+          "tx": 0,
+          "ty": 0,
+          "sx": 1,
+          "sy": 1,
+          "alpha": 1,
+          "symbol": "ChaseVehicles/car2/MC/body"
+        },
+        "wheel_rear": {
+          "tx": -176.2,
+          "ty": -49.1,
+          "sx": 1,
+          "sy": 1,
+          "alpha": 1,
+          "symbol": "ChaseVehicles/car2/MC/wheel_rear"
+        },
+        "wheel_front": {
+          "tx": 175.8,
+          "ty": -49.1,
+          "sx": 1,
+          "sy": 1,
+          "alpha": 1,
+          "symbol": "ChaseVehicles/car2/MC/wheel_front"
+        },
+        "wheel_blur_rear": {
+          "tx": -176.2,
+          "ty": -49.1,
+          "sx": 1,
+          "sy": 1,
+          "alpha": 0,
+          "symbol": "ChaseVehicles/car2/MC/wheel_blur"
+        },
+        "wheel_blur_front": {
+          "tx": 175.8,
+          "ty": -49.1,
+          "sx": 1,
+          "sy": 1,
+          "alpha": 0,
+          "symbol": "ChaseVehicles/car2/MC/wheel_blur"
+        },
+        "turret_ring": {
+          "tx": 0,
+          "ty": 0,
+          "sx": 1,
+          "sy": 1,
+          "alpha": 1,
+          "symbol": "ChaseVehicles/car2/MC/turret_ring"
+        },
+        "turret_gun": {
+          "tx": -20.0,
+          "ty": -238.0,
+          "sx": 1,
+          "sy": 1,
+          "alpha": 1,
+          "symbol": "ChaseVehicles/car2/MC/turret_gun"
+        }
+      },
+      "wheels": {
+        "wheel_rear": {
+          "radiusPx": 49.1,
+          "circumferencePx": 308.5043985825177,
+          "axlePx": [
+            -176.2,
+            -49.1
+          ]
+        },
+        "wheel_front": {
+          "radiusPx": 49.1,
+          "circumferencePx": 308.5043985825177,
+          "axlePx": [
+            175.8,
+            -49.1
+          ]
+        }
+      },
+      "wheelbasePx": 352.0,
+      "turret": {
+        "pivotPx": [
+          -20.0,
+          -238.0
+        ],
+        "estimatedMuzzleLocalPx": [
+          139.0,
+          -19.75
+        ],
+        "estimateMethod": "outer fill endpoint span midpoint in turret_gun local art"
+      },
+      "bottomToTop": [
+        "far_wheels",
+        "body",
+        "wheel_rear",
+        "wheel_front",
+        "wheel_blur_rear",
+        "wheel_blur_front",
+        "turret_ring",
+        "turret_gun"
+      ],
+      "parts": {
+        "far_wheels": {
+          "symbol": "ChaseVehicles/car2/far_wheels",
+          "svgSha256": "87e95434213acba25c1e7967b68071b8a2fde0a25f54d49677dc994e58b685e9",
+          "complexity": {
+            "fills": 3,
+            "strokes": 4,
+            "shapes": 7,
+            "edgeSegments": 156,
+            "instances": 0,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 0,
+            "alphaStrokes": 0
+          }
+        },
+        "body": {
+          "symbol": "ChaseVehicles/car2/body",
+          "svgSha256": "0e6efb8bb832f833e0bbf5586a56d96711d34092c203fbf2e599616cc975fd3b",
+          "complexity": {
+            "fills": 11,
+            "strokes": 143,
+            "shapes": 154,
+            "edgeSegments": 6547,
+            "instances": 0,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 0,
+            "alphaStrokes": 0
+          }
+        },
+        "wheel_rear": {
+          "symbol": "ChaseVehicles/car2/wheel_rear",
+          "svgSha256": "15e1d4230d6029c492e232f50b651dc4674230669d7d37fad76d57c008371740",
+          "complexity": {
+            "fills": 55,
+            "strokes": 0,
+            "shapes": 55,
+            "edgeSegments": 1172,
+            "instances": 0,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 0,
+            "alphaStrokes": 0
+          }
+        },
+        "wheel_front": {
+          "symbol": "ChaseVehicles/car2/wheel_front",
+          "svgSha256": "f588616ce14e8d1ffa19984d877a77dcb2ac5eeaa2079ccb1b5cbf82880d9898",
+          "complexity": {
+            "fills": 55,
+            "strokes": 0,
+            "shapes": 55,
+            "edgeSegments": 1176,
+            "instances": 0,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 0,
+            "alphaStrokes": 0
+          }
+        },
+        "wheel_blur": {
+          "symbol": "ChaseVehicles/car2/wheel_blur",
+          "svgSha256": "b1f9230016ca0aa7e772786959746f97588f32b9a61f426bff18e757aa35704d",
+          "complexity": {
+            "fills": 15,
+            "strokes": 5,
+            "shapes": 18,
+            "edgeSegments": 228,
+            "instances": 0,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 12,
+            "alphaStrokes": 2
+          }
+        },
+        "turret_ring": {
+          "symbol": "ChaseVehicles/car2/turret_ring",
+          "svgSha256": "7cd421226c660aeeef0cbd88da72b24aaabf60d09a376703388d0ae8ec664c31",
+          "complexity": {
+            "fills": 5,
+            "strokes": 25,
+            "shapes": 30,
+            "edgeSegments": 710,
+            "instances": 0,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 0,
+            "alphaStrokes": 0
+          }
+        },
+        "turret_gun": {
+          "symbol": "ChaseVehicles/car2/turret_gun",
+          "svgSha256": "db84dd31364ef5a99602f75d283f2b2aa00eb235c5719fcdd9d1691961e33b7c",
+          "complexity": {
+            "fills": 5,
+            "strokes": 28,
+            "shapes": 33,
+            "edgeSegments": 1005,
+            "instances": 0,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 0,
+            "alphaStrokes": 0
+          }
+        }
+      },
+      "complexity": {
+        "stored": {
+          "fills": 149,
+          "strokes": 205,
+          "shapes": 352,
+          "edgeSegments": 10994,
+          "instances": 15,
+          "gradients": 0,
+          "masks": 0,
+          "alphaFills": 12,
+          "alphaStrokes": 2,
+          "symbols": 15
+        },
+        "visible": {
+          "idle_scale": {
+            "fills": 134,
+            "strokes": 200,
+            "shapes": 334,
+            "edgeSegments": 10766,
+            "instances": 12,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 0,
+            "alphaStrokes": 0
+          },
+          "chase_fire": {
+            "fills": 164,
+            "strokes": 210,
+            "shapes": 370,
+            "edgeSegments": 11222,
+            "instances": 16,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 24,
+            "alphaStrokes": 4
+          },
+          "spin_guides": {
+            "fills": 134,
+            "strokes": 200,
+            "shapes": 334,
+            "edgeSegments": 10766,
+            "instances": 12,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 0,
+            "alphaStrokes": 0
+          }
+        },
+        "peak": {
+          "fills": 164,
+          "strokes": 210,
+          "shapes": 370,
+          "edgeSegments": 11222,
+          "instances": 16,
+          "gradients": 0,
+          "masks": 0,
+          "alphaFills": 24,
+          "alphaStrokes": 4
+        },
+        "review": [],
+        "storedReview": [],
+        "aboveEdgeTarget": false
+      }
+    },
+    "car3": {
+      "export": "载具-军绿突击越野车",
+      "authoringPxPerMeter": 100.0,
+      "gameRootScale": 0.83,
+      "groundY": 0.0,
+      "mounts": {
+        "far_wheels": {
+          "tx": 0,
+          "ty": 0,
+          "sx": 1,
+          "sy": 1,
+          "alpha": 1,
+          "symbol": "ChaseVehicles/car3/MC/far_wheels"
+        },
+        "chassis": {
+          "tx": 0,
+          "ty": 0,
+          "sx": 1,
+          "sy": 1,
+          "alpha": 1,
+          "symbol": "ChaseVehicles/car3/MC/chassis"
+        },
+        "wheel_rear": {
+          "tx": -139.5,
+          "ty": -45.7,
+          "sx": 1,
+          "sy": 1,
+          "alpha": 1,
+          "symbol": "ChaseVehicles/car3/MC/wheel_rear"
+        },
+        "wheel_front": {
+          "tx": 170.3,
+          "ty": -40.2,
+          "sx": 1,
+          "sy": 1,
+          "alpha": 1,
+          "symbol": "ChaseVehicles/car3/MC/wheel_front"
+        },
+        "wheel_blur_rear": {
+          "tx": -139.5,
+          "ty": -45.7,
+          "sx": 1.05,
+          "sy": 1.05,
+          "alpha": 0,
+          "symbol": "ChaseVehicles/car3/MC/wheel_blur"
+        },
+        "wheel_blur_front": {
+          "tx": 170.3,
+          "ty": -40.2,
+          "sx": 0.96,
+          "sy": 0.96,
+          "alpha": 0,
+          "symbol": "ChaseVehicles/car3/MC/wheel_blur"
+        },
+        "turret_ring": {
+          "tx": 0,
+          "ty": 0,
+          "sx": 1,
+          "sy": 1,
+          "alpha": 1,
+          "symbol": "ChaseVehicles/car3/MC/turret_ring"
+        },
+        "turret_gun": {
+          "tx": -120.0,
+          "ty": -206.0,
+          "sx": 1,
+          "sy": 1,
+          "alpha": 1,
+          "symbol": "ChaseVehicles/car3/MC/turret_gun"
+        }
+      },
+      "wheels": {
+        "wheel_rear": {
+          "radiusPx": 44.1,
+          "circumferencePx": 277.08847204661976,
+          "axlePx": [
+            -139.5,
+            -45.7
+          ]
+        },
+        "wheel_front": {
+          "radiusPx": 40.2,
+          "circumferencePx": 252.58404934861937,
+          "axlePx": [
+            170.3,
+            -40.2
+          ]
+        }
+      },
+      "wheelbasePx": 309.8,
+      "turret": {
+        "pivotPx": [
+          -120.0,
+          -206.0
+        ],
+        "estimatedMuzzleLocalPx": [
+          -69.2,
+          -15.6
+        ],
+        "estimateMethod": "outer fill endpoint span midpoint in turret_gun local art"
+      },
+      "bottomToTop": [
+        "far_wheels",
+        "chassis",
+        "wheel_rear",
+        "wheel_front",
+        "wheel_blur_rear",
+        "wheel_blur_front",
+        "turret_ring",
+        "turret_gun"
+      ],
+      "parts": {
+        "far_wheels": {
+          "symbol": "ChaseVehicles/car3/far_wheels",
+          "svgSha256": "d1f2a7997c2ef68d4b89636eecf7b098bc36df0f7dae4a34b8ec86b5e27f9f6d",
+          "complexity": {
+            "fills": 3,
+            "strokes": 11,
+            "shapes": 14,
+            "edgeSegments": 252,
+            "instances": 0,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 0,
+            "alphaStrokes": 0
+          }
+        },
+        "chassis": {
+          "symbol": "ChaseVehicles/car3/chassis",
+          "svgSha256": "4b85dffd2d4e2c5a0a19d476c835ca17094fe9d90f982849cbebab7a80aa0033",
+          "complexity": {
+            "fills": 32,
+            "strokes": 273,
+            "shapes": 305,
+            "edgeSegments": 6284,
+            "instances": 0,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 0,
+            "alphaStrokes": 0
+          }
+        },
+        "wheel_rear": {
+          "symbol": "ChaseVehicles/car3/wheel_rear",
+          "svgSha256": "759ce5e74c1f438c7bc98fd4a943c09e3adc2534df35f7d57d8d5d7665c85fbd",
+          "complexity": {
+            "fills": 54,
+            "strokes": 0,
+            "shapes": 54,
+            "edgeSegments": 1124,
+            "instances": 0,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 0,
+            "alphaStrokes": 0
+          }
+        },
+        "wheel_front": {
+          "symbol": "ChaseVehicles/car3/wheel_front",
+          "svgSha256": "d1e7b5e651ec156127082035ddc1799b59e8b7d3bc2c58d2371578b5016f0945",
+          "complexity": {
+            "fills": 54,
+            "strokes": 0,
+            "shapes": 54,
+            "edgeSegments": 1128,
+            "instances": 0,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 0,
+            "alphaStrokes": 0
+          }
+        },
+        "wheel_blur": {
+          "symbol": "ChaseVehicles/car3/wheel_blur",
+          "svgSha256": "b2060e434a2cdf9b6b406ad50c2e0a060dc093738688640695362bb9ac83f088",
+          "complexity": {
+            "fills": 15,
+            "strokes": 5,
+            "shapes": 18,
+            "edgeSegments": 228,
+            "instances": 0,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 12,
+            "alphaStrokes": 2
+          }
+        },
+        "turret_ring": {
+          "symbol": "ChaseVehicles/car3/turret_ring",
+          "svgSha256": "2350f7b63a4d5dc9b873ac9aecf9c815c48113efefa8462406f2093d273519fa",
+          "complexity": {
+            "fills": 5,
+            "strokes": 31,
+            "shapes": 36,
+            "edgeSegments": 943,
+            "instances": 0,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 0,
+            "alphaStrokes": 0
+          }
+        },
+        "turret_gun": {
+          "symbol": "ChaseVehicles/car3/turret_gun",
+          "svgSha256": "f0ebbdaf9019c3f1c6e86ba4255706bd5fc701f37db6f866383f34668ee0c0b9",
+          "complexity": {
+            "fills": 5,
+            "strokes": 18,
+            "shapes": 23,
+            "edgeSegments": 728,
+            "instances": 0,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 0,
+            "alphaStrokes": 0
+          }
+        }
+      },
+      "complexity": {
+        "stored": {
+          "fills": 168,
+          "strokes": 338,
+          "shapes": 504,
+          "edgeSegments": 10687,
+          "instances": 15,
+          "gradients": 0,
+          "masks": 0,
+          "alphaFills": 12,
+          "alphaStrokes": 2,
+          "symbols": 15
+        },
+        "visible": {
+          "idle_scale": {
+            "fills": 153,
+            "strokes": 333,
+            "shapes": 486,
+            "edgeSegments": 10459,
+            "instances": 12,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 0,
+            "alphaStrokes": 0
+          },
+          "chase_fire": {
+            "fills": 183,
+            "strokes": 343,
+            "shapes": 522,
+            "edgeSegments": 10915,
+            "instances": 16,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 24,
+            "alphaStrokes": 4
+          },
+          "spin_guides": {
+            "fills": 153,
+            "strokes": 333,
+            "shapes": 486,
+            "edgeSegments": 10459,
+            "instances": 12,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 0,
+            "alphaStrokes": 0
+          }
+        },
+        "peak": {
+          "fills": 183,
+          "strokes": 343,
+          "shapes": 522,
+          "edgeSegments": 10915,
+          "instances": 16,
+          "gradients": 0,
+          "masks": 0,
+          "alphaFills": 24,
+          "alphaStrokes": 4
+        },
+        "review": [],
+        "storedReview": [],
+        "aboveEdgeTarget": false
+      }
+    },
+    "helicopter": {
+      "export": "载具-休伊武装直升机",
+      "authoringPxPerMeter": 100.0,
+      "gameRootScale": 0.83,
+      "groundY": 0.0,
+      "mounts": {
+        "fuselage": {
+          "tx": 0,
+          "ty": 0,
+          "sx": 1,
+          "sy": 1,
+          "alpha": 1,
+          "symbol": "ChaseVehicles/helicopter/MC/fuselage"
+        },
+        "cockpit_glass": {
+          "tx": 0,
+          "ty": 0,
+          "sx": 1,
+          "sy": 1,
+          "alpha": 1,
+          "symbol": "ChaseVehicles/helicopter/MC/cockpit_glass"
+        },
+        "main_rotor": {
+          "tx": 144.0,
+          "ty": -398.0,
+          "sx": 1,
+          "sy": 1,
+          "alpha": 1,
+          "symbol": "ChaseVehicles/helicopter/MC/main_rotor"
+        },
+        "tail_rotor": {
+          "tx": -721.0,
+          "ty": -388.0,
+          "sx": 1,
+          "sy": 1,
+          "alpha": 1,
+          "symbol": "ChaseVehicles/helicopter/MC/tail_rotor"
+        }
+      },
+      "wheels": {},
+      "rotors": {
+        "main_rotor": {
+          "p0": "main_rotor_p0",
+          "p1": "main_rotor_p1",
+          "p2": "main_rotor_p2",
+          "p3": "main_rotor_p3",
+          "blur": "main_rotor_blur"
+        },
+        "tail_rotor": {
+          "static": "tail_rotor",
+          "blur": "tail_rotor_blur"
+        }
+      },
+      "bottomToTop": [
+        "fuselage",
+        "cockpit_glass",
+        "main_rotor",
+        "tail_rotor"
+      ],
+      "parts": {
+        "fuselage": {
+          "symbol": "ChaseVehicles/helicopter/fuselage",
+          "svgSha256": "1785579a34ff724773f87bd93e010bb1037414516b185fb7cda85dd94106fa5c",
+          "complexity": {
+            "fills": 9,
+            "strokes": 163,
+            "shapes": 172,
+            "edgeSegments": 9410,
+            "instances": 0,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 0,
+            "alphaStrokes": 0
+          }
+        },
+        "cockpit_glass": {
+          "symbol": "ChaseVehicles/helicopter/cockpit_glass",
+          "svgSha256": "123e3e41da765019dcf16ca04dbf4a46bc1aba6333c92ce435e2671c421dde3c",
+          "complexity": {
+            "fills": 3,
+            "strokes": 3,
+            "shapes": 6,
+            "edgeSegments": 487,
+            "instances": 0,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 3,
+            "alphaStrokes": 0
+          }
+        },
+        "main_rotor_p0": {
+          "symbol": "ChaseVehicles/helicopter/main_rotor_p0",
+          "svgSha256": "8eee7f0ee20f8d794e46c6c5351672b1d8e2776cc4a04d456beec5ed2ac88a13",
+          "complexity": {
+            "fills": 7,
+            "strokes": 38,
+            "shapes": 45,
+            "edgeSegments": 2860,
+            "instances": 0,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 0,
+            "alphaStrokes": 0
+          }
+        },
+        "main_rotor_p1": {
+          "symbol": "ChaseVehicles/helicopter/main_rotor_p1",
+          "svgSha256": "642d6726821dedc28d8b0953ccee22915e261c5e1b7c6c3cfd5338eb1c5bdf4b",
+          "complexity": {
+            "fills": 6,
+            "strokes": 37,
+            "shapes": 43,
+            "edgeSegments": 2691,
+            "instances": 0,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 0,
+            "alphaStrokes": 0
+          }
+        },
+        "main_rotor_p2": {
+          "symbol": "ChaseVehicles/helicopter/main_rotor_p2",
+          "svgSha256": "6c6537f32ddb23dc71549a264e9bfcc5e2ef2322bda0507bd3cb6a94c7f08488",
+          "complexity": {
+            "fills": 6,
+            "strokes": 41,
+            "shapes": 47,
+            "edgeSegments": 1558,
+            "instances": 0,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 0,
+            "alphaStrokes": 0
+          }
+        },
+        "main_rotor_p3": {
+          "symbol": "ChaseVehicles/helicopter/main_rotor_p3",
+          "svgSha256": "3f7ef859bb491f6bc5c8ca6436def9fca6df666bce47f24e454922b27c0578b3",
+          "complexity": {
+            "fills": 7,
+            "strokes": 38,
+            "shapes": 45,
+            "edgeSegments": 2103,
+            "instances": 0,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 0,
+            "alphaStrokes": 0
+          }
+        },
+        "main_rotor_blur": {
+          "symbol": "ChaseVehicles/helicopter/main_rotor_blur",
+          "svgSha256": "0d92e59e648f06c087d6cdd26a3a955a918ae13ac90368e56c0c682cf6756b26",
+          "complexity": {
+            "fills": 11,
+            "strokes": 13,
+            "shapes": 24,
+            "edgeSegments": 1141,
+            "instances": 0,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 6,
+            "alphaStrokes": 1
+          }
+        },
+        "tail_rotor": {
+          "symbol": "ChaseVehicles/helicopter/tail_rotor",
+          "svgSha256": "88a10ca56ea278a287d6a58b2d6d59c9704f9066f90aae3edd849ebbc0a81ea4",
+          "complexity": {
+            "fills": 6,
+            "strokes": 7,
+            "shapes": 13,
+            "edgeSegments": 390,
+            "instances": 0,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 0,
+            "alphaStrokes": 0
+          }
+        },
+        "tail_rotor_blur": {
+          "symbol": "ChaseVehicles/helicopter/tail_rotor_blur",
+          "svgSha256": "10deceeff58010af67bc8fd51f0235ca27a456fa75d983423e1a09289629e29d",
+          "complexity": {
+            "fills": 9,
+            "strokes": 3,
+            "shapes": 10,
+            "edgeSegments": 208,
+            "instances": 0,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 6,
+            "alphaStrokes": 1
+          }
+        }
+      },
+      "complexity": {
+        "stored": {
+          "fills": 64,
+          "strokes": 343,
+          "shapes": 405,
+          "edgeSegments": 20848,
+          "instances": 13,
+          "gradients": 0,
+          "masks": 0,
+          "alphaFills": 15,
+          "alphaStrokes": 2,
+          "symbols": 14
+        },
+        "visible": {
+          "parked_scale": {
+            "fills": 25,
+            "strokes": 211,
+            "shapes": 236,
+            "edgeSegments": 13147,
+            "instances": 8,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 3,
+            "alphaStrokes": 0
+          },
+          "chase_flight": {
+            "fills": 32,
+            "strokes": 182,
+            "shapes": 212,
+            "edgeSegments": 11246,
+            "instances": 8,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 15,
+            "alphaStrokes": 2
+          },
+          "rotor_p1_guides": {
+            "fills": 24,
+            "strokes": 210,
+            "shapes": 234,
+            "edgeSegments": 12978,
+            "instances": 8,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 3,
+            "alphaStrokes": 0
+          },
+          "p0+static": {
+            "fills": 25,
+            "strokes": 211,
+            "shapes": 236,
+            "edgeSegments": 13147,
+            "instances": 8,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 3,
+            "alphaStrokes": 0
+          },
+          "p0+blur": {
+            "fills": 28,
+            "strokes": 207,
+            "shapes": 233,
+            "edgeSegments": 12965,
+            "instances": 8,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 9,
+            "alphaStrokes": 1
+          },
+          "p1+static": {
+            "fills": 24,
+            "strokes": 210,
+            "shapes": 234,
+            "edgeSegments": 12978,
+            "instances": 8,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 3,
+            "alphaStrokes": 0
+          },
+          "p1+blur": {
+            "fills": 27,
+            "strokes": 206,
+            "shapes": 231,
+            "edgeSegments": 12796,
+            "instances": 8,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 9,
+            "alphaStrokes": 1
+          },
+          "p2+static": {
+            "fills": 24,
+            "strokes": 214,
+            "shapes": 238,
+            "edgeSegments": 11845,
+            "instances": 8,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 3,
+            "alphaStrokes": 0
+          },
+          "p2+blur": {
+            "fills": 27,
+            "strokes": 210,
+            "shapes": 235,
+            "edgeSegments": 11663,
+            "instances": 8,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 9,
+            "alphaStrokes": 1
+          },
+          "p3+static": {
+            "fills": 25,
+            "strokes": 211,
+            "shapes": 236,
+            "edgeSegments": 12390,
+            "instances": 8,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 3,
+            "alphaStrokes": 0
+          },
+          "p3+blur": {
+            "fills": 28,
+            "strokes": 207,
+            "shapes": 233,
+            "edgeSegments": 12208,
+            "instances": 8,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 9,
+            "alphaStrokes": 1
+          },
+          "blur+static": {
+            "fills": 29,
+            "strokes": 186,
+            "shapes": 215,
+            "edgeSegments": 11428,
+            "instances": 8,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 9,
+            "alphaStrokes": 1
+          },
+          "blur+blur": {
+            "fills": 32,
+            "strokes": 182,
+            "shapes": 212,
+            "edgeSegments": 11246,
+            "instances": 8,
+            "gradients": 0,
+            "masks": 0,
+            "alphaFills": 15,
+            "alphaStrokes": 2
+          }
+        },
+        "peak": {
+          "fills": 32,
+          "strokes": 214,
+          "shapes": 238,
+          "edgeSegments": 13147,
+          "instances": 8,
+          "gradients": 0,
+          "masks": 0,
+          "alphaFills": 15,
+          "alphaStrokes": 2
+        },
+        "review": [],
+        "storedReview": [],
+        "aboveEdgeTarget": false
+      }
+    }
+  },
+  "inputsSha256": {
+    "input_data/parts.json": "bfaebfd68db19627173f2c4ef1616abf59c2d3650cae6696df5e34213c8733d0",
+    "input_data/states.json": "818419cddf27f17f40518fb205193bb2bd0190a0ed96c5580078b9eaf6b7d67f",
+    "build_chase_vehicles_xfl.py": "46f534f2f4800f0bfe09a9a9d8799502f9de853e2f38e76f1fa2e8f2caaa11f3",
+    "chase_svg.py": "1d947bceae339e575b62063f6ca9d497ffa6d11dacd5a0fe270282882bf89fd5",
+    "tools/tesla-map-assets/native_vector/svg_to_xfl_legacy.py": "b356afef8b5b423ae758516ba6fd247bfe1418e149fce6b163c94fbaf7a59655",
+    "tools/t600-assets/build.py": "697aa0a09d7d92c415e58a9e4b3b96accec26ebc446dda8729fff6b4cce3be3c",
+    "tools/cf6-zombie-assets/build.py": "2434a6ba4ba0e18b5089f0fce55c2790373d7076699fb0bb8a2ff7d17a1c8f98",
+    "flashswf/arts/new/Codex素材源稿/磁暴坦克G08/experience/载具复杂度预算-试行.md": "582921574601580a9007e2d3364a34608b1e0b946a556d1e6c03caf00050f28d"
+  },
+  "budget": {
+    "profile": "T01",
+    "referenceWidthPx": 240,
+    "referenceVehicles": 20,
+    "normalFillRange": [
+      200,
+      500
+    ],
+    "complexTankFillRange": [
+      800,
+      1500
+    ],
+    "edgeSegmentTarget": 30000,
+    "reviewAbove": {
+      "fills": 2000,
+      "shapes": 2000,
+      "edgeSegments": 50000
+    },
+    "storedReviewAbove": {
+      "fills": 20000,
+      "shapes": 20000,
+      "symbols": 500
+    },
+    "storedTargets": {
+      "fills": 10000,
+      "shapes": 10000,
+      "symbols": 300
+    },
+    "counts": "FillStyle, StrokeStyle, DOMShape, line + quadratic. Visible excludes zero-alpha slots and root."
+  },
+  "library": {
+    "stored": {
+      "fills": 842,
+      "strokes": 1559,
+      "shapes": 2389,
+      "edgeSegments": 78333,
+      "instances": 92,
+      "gradients": 0,
+      "masks": 0,
+      "alphaFills": 77,
+      "alphaStrokes": 12,
+      "symbols": 87
+    },
+    "review": [],
+    "singleGraphicWrappers": 34,
+    "qualitativeReview": "Named MovieClip controls require single-graphic wrappers. Check CS6 editing cost.",
+    "sha256": {
+      "Codex飙车载具素材.xfl": "1b60d9e4b9422b2ecbbd23e9eeb20b66ed6cefbe8646cf45e03d0c6a1a1c580c",
+      "DOMDocument.xml": "1f4b84235ca997c2c0d87fd888d8b44168da9cde614659faa3bbc651139b7957",
+      "LIBRARY/ChaseVehicles/bus/MC/body.xml": "2c230574f0357aba89564869e6ceb57e15fd82085273a3052a6fac3635a518ce",
+      "LIBRARY/ChaseVehicles/bus/MC/far_wheels.xml": "b3d2f176938224d1533e22671a6d55610bab614b03dd48979cd7ba50a4058d23",
+      "LIBRARY/ChaseVehicles/bus/MC/rear_skirt_overlay.xml": "418abc081f2f3bb8c3b242e460d8dffb2ef2eb4d7a6f8fc974ea4392f76e7ca5",
+      "LIBRARY/ChaseVehicles/bus/MC/wheel_blur.xml": "47f7c7165dca49960305b4de75f1880ad98a135652527cba6ae777462a28c31f",
+      "LIBRARY/ChaseVehicles/bus/MC/wheel_front.xml": "e1dc75e392ed670b301ecb343dc4b4109bb21e173374711d418b9d3cc3d89ff8",
+      "LIBRARY/ChaseVehicles/bus/MC/wheel_rear.xml": "5704f4d8e77fa2f1ca5c6e1281d2db66498623713bc022f1f57172fb44da887d",
+      "LIBRARY/ChaseVehicles/bus/body.xml": "bfba9b74662cb83ff90d8db0921ad10fefdcb73f40206c8e1232df8d57ae2424",
+      "LIBRARY/ChaseVehicles/bus/far_wheels.xml": "d37dc5c7128248451895f008db33412ba219b64784a2addf21c2479867a5b436",
+      "LIBRARY/ChaseVehicles/bus/rear_skirt_overlay.xml": "1bca14232ea413350d5920fef132282ce6d356aa3b67c4bb3275ecd86f65b662",
+      "LIBRARY/ChaseVehicles/bus/wheel_blur.xml": "48400932f3938721d349889254db8f35ab1d1d0c7a1b53b3abea1a5c7ab9b1e6",
+      "LIBRARY/ChaseVehicles/bus/wheel_front.xml": "c748fb7b44d3c200467f70c7d42c1afe06db6c430a5d3bae470a434049fecbe3",
+      "LIBRARY/ChaseVehicles/bus/wheel_rear.xml": "b53fabaa7789b154e3088b0e4f54305a2cd551b8af8f923791b2f77f82e1d2b0",
+      "LIBRARY/ChaseVehicles/car1/MC/body.xml": "de35f43f82b17d4c9950ed8b1fd086c4933e55bde4c14e68a370522e0252cef8",
+      "LIBRARY/ChaseVehicles/car1/MC/far_wheels.xml": "3907a5dca88c35dfed5e0572d0f1d7b98a456a1d0f2f7e79582e22a575737427",
+      "LIBRARY/ChaseVehicles/car1/MC/rear_skirt_overlay.xml": "3eecdaa20a4a2300dc6b9844b8f52cda8d5fa2e274bae31e814ba1262b627828",
+      "LIBRARY/ChaseVehicles/car1/MC/turret_gun.xml": "98069c5f43665b18b26420dd93712407e4bde627874214fcfd1d0e4c5c55f161",
+      "LIBRARY/ChaseVehicles/car1/MC/turret_rack.xml": "8dbe8b46b8f7cb8b83f38477763a0f804a0a8168e3110143a99033b94169dac4",
+      "LIBRARY/ChaseVehicles/car1/MC/wheel_blur.xml": "567c4d9ddb3c9ee8faace4dbdee9c020249daa5b1d72b921eb72f6a848db90a5",
+      "LIBRARY/ChaseVehicles/car1/MC/wheel_front.xml": "d645160879c04110cb9d87e0f01794745e6c7ab4961670bb280a3a516f4fb96a",
+      "LIBRARY/ChaseVehicles/car1/MC/wheel_rear.xml": "618d0798d3849857ea1ebba61261522bb4b231ac661b5e93d29b328e28fc561e",
+      "LIBRARY/ChaseVehicles/car1/body.xml": "95d4e086823f21f7d423430e53adb07affee60066c844c83099ab341e4ea7a6b",
+      "LIBRARY/ChaseVehicles/car1/far_wheels.xml": "c31163f15477bc64370e8fe19e55a0fe90a9ccaaca0f08aadf435e0f8b81e2df",
+      "LIBRARY/ChaseVehicles/car1/rear_skirt_overlay.xml": "fc82724070e78c794d578b6d6f6598db4d4ef501fffd0557efb0f09b69d7fb5c",
+      "LIBRARY/ChaseVehicles/car1/turret_gun.xml": "e51e4b0a75b3fedd47118f5a1528cc85118e8787679516ace139d4e75110c13c",
+      "LIBRARY/ChaseVehicles/car1/turret_rack.xml": "50389348757873bcbdacd53bb303ae8c25c920e653684f40cdf12bdbebcacc80",
+      "LIBRARY/ChaseVehicles/car1/wheel_blur.xml": "743e1ed914d86f83d896362c98f025211a7f4acbe3fdf8b7650d89548091318c",
+      "LIBRARY/ChaseVehicles/car1/wheel_front.xml": "5f9aa7665483e2cd016551c34a5448c51d7ac2e5093995e0cd59e6fc136b11b8",
+      "LIBRARY/ChaseVehicles/car1/wheel_rear.xml": "b5a20f627e714e20ee9754f3d4f580a2dac7531212c4e1a1ff6648a85ca62bc3",
+      "LIBRARY/ChaseVehicles/car2/MC/body.xml": "75854a934f687c3d2afe9c05852ce5136038a5dc258aabfa64ca2576262c940f",
+      "LIBRARY/ChaseVehicles/car2/MC/far_wheels.xml": "5ccd1c90f984d2e8ad403748df41b9870a4d74055bb56d7c5c0c4146d56a074b",
+      "LIBRARY/ChaseVehicles/car2/MC/turret_gun.xml": "b299678008376774ddf667a4bee69aa2a9015ad17310c3324ef0fc945a9546ec",
+      "LIBRARY/ChaseVehicles/car2/MC/turret_ring.xml": "c01b7f189444c6001501a491dcdd16ccbb57fa410691d010dfd526de589d75ab",
+      "LIBRARY/ChaseVehicles/car2/MC/wheel_blur.xml": "8f32c39be47302b05f643f049f2184a99c9607f5c3b8ff292f5df6b3db67f439",
+      "LIBRARY/ChaseVehicles/car2/MC/wheel_front.xml": "9bf4bc36fa9b53ce5f5f0b5be92a6192237281eae599115336bf213f62df0b00",
+      "LIBRARY/ChaseVehicles/car2/MC/wheel_rear.xml": "3a1b7880b901fe7bfd8fb260ada0a33382174ca84e6d7509a7a573643ba05cc2",
+      "LIBRARY/ChaseVehicles/car2/body.xml": "cc9066caacb239e4f843fb1f5e54ec354448c866ab7966e6baf296ac2d1d178b",
+      "LIBRARY/ChaseVehicles/car2/far_wheels.xml": "5a84cf0281903db0434364afb40d75105d543ad4e7c3a2586a9579edfb492e97",
+      "LIBRARY/ChaseVehicles/car2/turret_gun.xml": "3f96f6a991049fcc4c2e0e9ae5a872c47f460e0dc1e70e1d896d7787ca76a778",
+      "LIBRARY/ChaseVehicles/car2/turret_ring.xml": "aca49b8c9cac4e5e592b80ca5e3b49e670508c5c474b71fe07ff357a53c58050",
+      "LIBRARY/ChaseVehicles/car2/wheel_blur.xml": "55e671fef4ababe370ad09771b6358b0411b076d44081a6826bcdb61e4ebce76",
+      "LIBRARY/ChaseVehicles/car2/wheel_front.xml": "1188ea8f79115829a4b17e5ad3383772c44ab02869990359c931cdee1d9e5e57",
+      "LIBRARY/ChaseVehicles/car2/wheel_rear.xml": "e39db6610c01f5c3aab803567cdfc645cbf85c55d42f1d93a209935ee9c714d4",
+      "LIBRARY/ChaseVehicles/car3/MC/chassis.xml": "7c50fce25315ada4c2fe28eba7dc1ac09c28af411ddfb80f28e9bce4deae5eb3",
+      "LIBRARY/ChaseVehicles/car3/MC/far_wheels.xml": "577c4e1863275b234561f19df2778ef71a4c668b9e6bd7326ceaf90cc8e96b06",
+      "LIBRARY/ChaseVehicles/car3/MC/turret_gun.xml": "96f3012bf6cf2ab695ca25c1fa052be0cc0d3f6d2d832d49e0c1bae01a3d13e9",
+      "LIBRARY/ChaseVehicles/car3/MC/turret_ring.xml": "7332a53d4f432bd34e0b892074b29e309938d9a44d95ebc60bc681e81c4a20a0",
+      "LIBRARY/ChaseVehicles/car3/MC/wheel_blur.xml": "e553e3f6958a801df02beca56002afe9a130f554d14f48737cb8b06cbf0df3d2",
+      "LIBRARY/ChaseVehicles/car3/MC/wheel_front.xml": "8782395950f0aa8c60c6f40d440a9130a838e6e0c114bcac0117930dd22a1e88",
+      "LIBRARY/ChaseVehicles/car3/MC/wheel_rear.xml": "a783fb49389997868b0b1a9e81d9ae6216dd0d1663d63d6892f27f3d6a0c082d",
+      "LIBRARY/ChaseVehicles/car3/chassis.xml": "cff8603c366f2341927d42b35ca9af9dc74506023e172ec7536d988ee2c156c1",
+      "LIBRARY/ChaseVehicles/car3/far_wheels.xml": "36a0a0436bea47f29fc76d83d40a9061d14c85e413659ac0cb31b80109e0ca0c",
+      "LIBRARY/ChaseVehicles/car3/turret_gun.xml": "cf2aee79f26411488528ace9da047b572a6f09d643d728d967ba616a807b0c69",
+      "LIBRARY/ChaseVehicles/car3/turret_ring.xml": "2aef00ad77f955d5372963ea80f620c5429962b74d4aa3fc9e3870d49c936247",
+      "LIBRARY/ChaseVehicles/car3/wheel_blur.xml": "ecd8f147bc64a21cb4e3ba536be586ab181f547db7a284de1b3d8485795530e3",
+      "LIBRARY/ChaseVehicles/car3/wheel_front.xml": "1242aaacd10220bb7cbde4af0de4e2de71e949453f8ad31692498232c17f5624",
+      "LIBRARY/ChaseVehicles/car3/wheel_rear.xml": "c0a3134b3fa66964e283237bd955af3f3d51fa46765259378de158678e29efbe",
+      "LIBRARY/ChaseVehicles/helicopter/MC/cockpit_glass.xml": "d55caf5d6e0e3a19b1fe3304f0de4d7bb19220ed7a1350e5dd85c8b834283b2d",
+      "LIBRARY/ChaseVehicles/helicopter/MC/fuselage.xml": "08b5c3bb083de709fce757e493267c206e100a2125da81329b85b18f7dabf51e",
+      "LIBRARY/ChaseVehicles/helicopter/MC/main_rotor.xml": "6adea2472e2c2a7e0c47420e036791f96946281bb47fe78078d3450513cf3c9c",
+      "LIBRARY/ChaseVehicles/helicopter/MC/tail_rotor.xml": "472171e9cc5720eccb3591ea5c44e513b6937cd7f7e84c26f88c38af274959ce",
+      "LIBRARY/ChaseVehicles/helicopter/cockpit_glass.xml": "5eb745c7dfc70de30a9c7b507dffed4851909d714e06983f27bcde2303a15edd",
+      "LIBRARY/ChaseVehicles/helicopter/fuselage.xml": "699f0a64d4d9cba3576c744671a181b7a00e3af0a814399355401400db680a7d",
+      "LIBRARY/ChaseVehicles/helicopter/main_rotor_blur.xml": "00df91781b7f84a0be6aa11a22530f3f2fddfc4a237e9d7c232eae4cd5faada3",
+      "LIBRARY/ChaseVehicles/helicopter/main_rotor_p0.xml": "ebcaea3bd50ce22be3b5afe5d8c07dee90ddd6a07ad7300be6849ed69b142f21",
+      "LIBRARY/ChaseVehicles/helicopter/main_rotor_p1.xml": "d6af7464f6ec9ab123fa1e2acf28f9c16434bcffdbe4acc9e9354fe2431e4031",
+      "LIBRARY/ChaseVehicles/helicopter/main_rotor_p2.xml": "aaa09ac209b83bff28e276a866d6291b320880f70654f249ef530ddb4c5d93f3",
+      "LIBRARY/ChaseVehicles/helicopter/main_rotor_p3.xml": "18846ad1da4f360935d311400103785cf57fee1c21b99dc97f9145218edcd91c",
+      "LIBRARY/ChaseVehicles/helicopter/tail_rotor.xml": "42f419da895ca6dd6b37ae5720e6ee057e511d47540d2f87341a59a4aa2d9e2a",
+      "LIBRARY/ChaseVehicles/helicopter/tail_rotor_blur.xml": "54a1dd50e2c2ac1c6e1d4098fec8cccc6b551c4de944219c38d4192e34ac0e05",
+      "LIBRARY/ChaseVehicles/van/MC/body_group.xml": "51652a234fee63399cc3db7855407ab29e5b2411ea1c88f4a4f8183a3972df63",
+      "LIBRARY/ChaseVehicles/van/MC/far_wheels.xml": "9b1ca3d8f0f0aef4c9dc5639709bed32ae284d9e6989d00eaeba55a3a89f5a37",
+      "LIBRARY/ChaseVehicles/van/MC/wheel_blur.xml": "07f2ad2a90da3d33c054eba2c03b0f62a0e9cc7f8ebc268b3e0c26ba310bdd7b",
+      "LIBRARY/ChaseVehicles/van/MC/wheel_front.xml": "3f74d2451fce42e939f3a1c4d942fac323753470dd189ad3b4a1e7d1752eb905",
+      "LIBRARY/ChaseVehicles/van/MC/wheel_rear.xml": "78883d5af4718eaf709ba62a2eccd8dd7f289376452933ad9dbe008b598198dd",
+      "LIBRARY/ChaseVehicles/van/body.xml": "58c89df6cba17cc8ee63dbcb0ca7fb965f3912c83fe4e25c9f42ba3852da088f",
+      "LIBRARY/ChaseVehicles/van/far_wheels.xml": "dbff45fd8663487666692162375a72a2dd306732095d5db8ec99dd17e0286f5f",
+      "LIBRARY/ChaseVehicles/van/wheel_blur.xml": "22388f16bf5217e2bbbe72e0bf9536502366a8dbac703693559239e5cd1cbdad",
+      "LIBRARY/ChaseVehicles/van/wheel_front.xml": "9932ff4e4590906779ee91024f2c8d651fb73d46f6309d0215a2c26d2a21e698",
+      "LIBRARY/ChaseVehicles/van/wheel_rear.xml": "ef8c88dfb44f1d7d0790aeb97f09ead823b24ff1e87600f0b78a785e4e28d8c5",
+      "LIBRARY/ChaseVehicles/van/window_grate.xml": "20332c385fc42bfa0393e3a9f73f280bc17355565848abd99d1257a9835e1b20",
+      "LIBRARY/Codex飙车载具素材.xml": "6d852399158678370e2e5e21bc429d38e096b2e4ab37303b392b356b13c68027",
+      "LIBRARY/载具-休伊武装直升机.xml": "eb7736fdac25dbd476500b607a1d7d11c01150f173b42dad21d30c696fd94c46",
+      "LIBRARY/载具-军绿突击越野车.xml": "2b754b89a9d99cbaa2577f6c33c040098911f44efbd2001809ca2d9010268a66",
+      "LIBRARY/载具-废土装甲校车.xml": "727ab382af43114272ca9f116a5acab72f8777a33566d68cb27b3a96f3d51c22",
+      "LIBRARY/载具-废土装甲面包车.xml": "d096e7a23843185fe113d7644898d4e716b6d34759bacf7e522152d65a475c03",
+      "LIBRARY/载具-武装机枪皮卡.xml": "074ef5eb1daefde6677cfe1cca01c2b1bd19990b6f1ee0203a93e0ec510cfa47",
+      "LIBRARY/载具-重装SUV机枪车.xml": "6e029a956c49309bf1fae0492464b737a5d7f4db189f1a3b654cd4c48f295689",
+      "MobileSettings.xml": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "PublishSettings.xml": "8f75b87689c247c10c8aedf51beb6064372aff00dca278fc1327e10d8ce8982a"
+    }
+  }
+}

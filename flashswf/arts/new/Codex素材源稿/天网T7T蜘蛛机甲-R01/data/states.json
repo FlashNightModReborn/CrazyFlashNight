@@ -1,0 +1,803 @@
+{
+  "states": {
+    "t7t_spider": [
+      {
+        "id": "idle_scale",
+        "name": "1. 待机站姿（暗底 1x + 175cm T-800 同框）",
+        "bg": "#181c22",
+        "scaleRef": true,
+        "guides": false,
+        "layers": [
+          {
+            "tx": 0.0,
+            "ty": 0.0,
+            "rot": 0.0,
+            "guide": false,
+            "children": [
+              {
+                "part": "leg_rear_far_upper",
+                "tx": -35.09,
+                "ty": -70.58,
+                "rot": 0.0,
+                "children": [
+                  {
+                    "part": "leg_rear_far_lower",
+                    "tx": -9.68,
+                    "ty": -59.03,
+                    "rot": 0.0
+                  }
+                ]
+              },
+              {
+                "part": "leg_front_far_upper",
+                "tx": 48.59,
+                "ty": -68.14,
+                "rot": 0.0,
+                "children": [
+                  {
+                    "part": "leg_front_far_lower",
+                    "tx": 28.36,
+                    "ty": -57.38,
+                    "rot": 0.0
+                  }
+                ]
+              },
+              {
+                "part": "gun_far",
+                "tx": 2.76,
+                "ty": -149.88,
+                "rot": 0.0
+              },
+              {
+                "part": "chassis_core",
+                "tx": -4.05,
+                "ty": -103.38,
+                "guide": false
+              },
+              {
+                "part": "turret_intact",
+                "tx": -17.27,
+                "ty": -97.31,
+                "rot": 0.0
+              },
+              {
+                "part": "gun_near",
+                "tx": -22.36,
+                "ty": -132.53,
+                "rot": 0.0
+              },
+              {
+                "part": "leg_rear_near_upper",
+                "tx": -46.99,
+                "ty": -62.29,
+                "rot": 0.0,
+                "children": [
+                  {
+                    "part": "leg_rear_near_lower",
+                    "tx": -28.36,
+                    "ty": -46.02,
+                    "rot": 0.0
+                  }
+                ]
+              },
+              {
+                "part": "leg_front_near_upper",
+                "tx": 33.5,
+                "ty": -57.62,
+                "rot": 0.0,
+                "children": [
+                  {
+                    "part": "leg_front_near_lower",
+                    "tx": 18.16,
+                    "ty": -45.26,
+                    "rot": 0.0
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "walk_a",
+        "name": "2. 四足行进 · 相位 A（前近+后远抬腿前迈）",
+        "bg": "#dce4e9",
+        "scaleRef": false,
+        "guides": false,
+        "layers": [
+          {
+            "tx": 0.0,
+            "ty": -4.0,
+            "rot": 2.5,
+            "guide": false,
+            "children": [
+              {
+                "part": "leg_rear_far_upper",
+                "tx": -35.09,
+                "ty": -70.58,
+                "rot": 20,
+                "children": [
+                  {
+                    "part": "leg_rear_far_lower",
+                    "tx": -9.68,
+                    "ty": -59.03,
+                    "rot": -16
+                  }
+                ]
+              },
+              {
+                "part": "leg_front_far_upper",
+                "tx": 48.59,
+                "ty": -68.14,
+                "rot": 14,
+                "children": [
+                  {
+                    "part": "leg_front_far_lower",
+                    "tx": 28.36,
+                    "ty": -57.38,
+                    "rot": -12
+                  }
+                ]
+              },
+              {
+                "part": "gun_far",
+                "tx": 2.76,
+                "ty": -149.88,
+                "rot": 0.0
+              },
+              {
+                "part": "chassis_core",
+                "tx": -4.05,
+                "ty": -103.38,
+                "guide": false
+              },
+              {
+                "part": "turret_intact",
+                "tx": -17.27,
+                "ty": -97.31,
+                "rot": 0.0
+              },
+              {
+                "part": "gun_near",
+                "tx": -22.36,
+                "ty": -132.53,
+                "rot": 0.0
+              },
+              {
+                "part": "leg_rear_near_upper",
+                "tx": -46.99,
+                "ty": -62.29,
+                "rot": -12,
+                "children": [
+                  {
+                    "part": "leg_rear_near_lower",
+                    "tx": -28.36,
+                    "ty": -46.02,
+                    "rot": 10
+                  }
+                ]
+              },
+              {
+                "part": "leg_front_near_upper",
+                "tx": 33.5,
+                "ty": -57.62,
+                "rot": -22,
+                "children": [
+                  {
+                    "part": "leg_front_near_lower",
+                    "tx": 18.16,
+                    "ty": -45.26,
+                    "rot": 18
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "walk_b",
+        "name": "3. 四足行进 · 相位 B（后近+前远抬腿前迈）",
+        "bg": "#dce4e9",
+        "scaleRef": false,
+        "guides": false,
+        "layers": [
+          {
+            "tx": 0.0,
+            "ty": -4.0,
+            "rot": -2.0,
+            "guide": false,
+            "children": [
+              {
+                "part": "leg_rear_far_upper",
+                "tx": -35.09,
+                "ty": -70.58,
+                "rot": -18,
+                "children": [
+                  {
+                    "part": "leg_rear_far_lower",
+                    "tx": -9.68,
+                    "ty": -59.03,
+                    "rot": 15
+                  }
+                ]
+              },
+              {
+                "part": "leg_front_far_upper",
+                "tx": 48.59,
+                "ty": -68.14,
+                "rot": -20,
+                "children": [
+                  {
+                    "part": "leg_front_far_lower",
+                    "tx": 28.36,
+                    "ty": -57.38,
+                    "rot": 18
+                  }
+                ]
+              },
+              {
+                "part": "gun_far",
+                "tx": 2.76,
+                "ty": -149.88,
+                "rot": 0.0
+              },
+              {
+                "part": "chassis_core",
+                "tx": -4.05,
+                "ty": -103.38,
+                "guide": false
+              },
+              {
+                "part": "turret_intact",
+                "tx": -17.27,
+                "ty": -97.31,
+                "rot": 0.0
+              },
+              {
+                "part": "gun_near",
+                "tx": -22.36,
+                "ty": -132.53,
+                "rot": 0.0
+              },
+              {
+                "part": "leg_rear_near_upper",
+                "tx": -46.99,
+                "ty": -62.29,
+                "rot": 24,
+                "children": [
+                  {
+                    "part": "leg_rear_near_lower",
+                    "tx": -28.36,
+                    "ty": -46.02,
+                    "rot": -22
+                  }
+                ]
+              },
+              {
+                "part": "leg_front_near_upper",
+                "tx": 33.5,
+                "ty": -57.62,
+                "rot": 16,
+                "children": [
+                  {
+                    "part": "leg_front_near_lower",
+                    "tx": 18.16,
+                    "ty": -45.26,
+                    "rot": -14
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "aim_fire_level",
+        "name": "4. 伏身双炮平射（压低重心 + 双炮后坐）",
+        "bg": "#181c22",
+        "scaleRef": false,
+        "guides": false,
+        "layers": [
+          {
+            "tx": 0.0,
+            "ty": 12.0,
+            "rot": 3.0,
+            "guide": false,
+            "children": [
+              {
+                "part": "leg_rear_far_upper",
+                "tx": -35.09,
+                "ty": -70.58,
+                "rot": 12,
+                "children": [
+                  {
+                    "part": "leg_rear_far_lower",
+                    "tx": -9.68,
+                    "ty": -59.03,
+                    "rot": -12
+                  }
+                ]
+              },
+              {
+                "part": "leg_front_far_upper",
+                "tx": 48.59,
+                "ty": -68.14,
+                "rot": -12,
+                "children": [
+                  {
+                    "part": "leg_front_far_lower",
+                    "tx": 28.36,
+                    "ty": -57.38,
+                    "rot": 12
+                  }
+                ]
+              },
+              {
+                "part": "gun_far",
+                "tx": -5.24,
+                "ty": -149.88,
+                "rot": 0.0
+              },
+              {
+                "part": "chassis_core",
+                "tx": -4.05,
+                "ty": -103.38,
+                "guide": false
+              },
+              {
+                "part": "turret_intact",
+                "tx": -17.27,
+                "ty": -97.31,
+                "rot": 0.0
+              },
+              {
+                "part": "gun_near",
+                "tx": -30.36,
+                "ty": -132.53,
+                "rot": 0.0
+              },
+              {
+                "part": "leg_rear_near_upper",
+                "tx": -46.99,
+                "ty": -62.29,
+                "rot": 14,
+                "children": [
+                  {
+                    "part": "leg_rear_near_lower",
+                    "tx": -28.36,
+                    "ty": -46.02,
+                    "rot": -14
+                  }
+                ]
+              },
+              {
+                "part": "leg_front_near_upper",
+                "tx": 33.5,
+                "ty": -57.62,
+                "rot": -14,
+                "children": [
+                  {
+                    "part": "leg_front_near_lower",
+                    "tx": 18.16,
+                    "ty": -45.26,
+                    "rot": 14
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "aim_fire_up",
+        "name": "5. 对空仰射（炮塔后仰 + 双炮抬升 -26°）",
+        "bg": "#dce4e9",
+        "scaleRef": false,
+        "guides": false,
+        "layers": [
+          {
+            "tx": 0.0,
+            "ty": 6.0,
+            "rot": -5.0,
+            "guide": false,
+            "children": [
+              {
+                "part": "leg_rear_far_upper",
+                "tx": -35.09,
+                "ty": -70.58,
+                "rot": 14,
+                "children": [
+                  {
+                    "part": "leg_rear_far_lower",
+                    "tx": -9.68,
+                    "ty": -59.03,
+                    "rot": -16
+                  }
+                ]
+              },
+              {
+                "part": "leg_front_far_upper",
+                "tx": 48.59,
+                "ty": -68.14,
+                "rot": -8,
+                "children": [
+                  {
+                    "part": "leg_front_far_lower",
+                    "tx": 28.36,
+                    "ty": -57.38,
+                    "rot": 10
+                  }
+                ]
+              },
+              {
+                "part": "gun_far",
+                "tx": 2.76,
+                "ty": -149.88,
+                "rot": -26.0
+              },
+              {
+                "part": "chassis_core",
+                "tx": -4.05,
+                "ty": -103.38,
+                "guide": false
+              },
+              {
+                "part": "turret_intact",
+                "tx": -17.27,
+                "ty": -97.31,
+                "rot": -6.0
+              },
+              {
+                "part": "gun_near",
+                "tx": -22.36,
+                "ty": -132.53,
+                "rot": -26.0
+              },
+              {
+                "part": "leg_rear_near_upper",
+                "tx": -46.99,
+                "ty": -62.29,
+                "rot": 16,
+                "children": [
+                  {
+                    "part": "leg_rear_near_lower",
+                    "tx": -28.36,
+                    "ty": -46.02,
+                    "rot": -18
+                  }
+                ]
+              },
+              {
+                "part": "leg_front_near_upper",
+                "tx": 33.5,
+                "ty": -57.62,
+                "rot": -10,
+                "children": [
+                  {
+                    "part": "leg_front_near_lower",
+                    "tx": 18.16,
+                    "ty": -45.26,
+                    "rot": 12
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "hit_dmg1",
+        "name": "6. 受击破甲 · 阶段 1（替换 turret_dmg1 轻损壳）",
+        "bg": "#dce4e9",
+        "scaleRef": false,
+        "guides": false,
+        "layers": [
+          {
+            "tx": 0.0,
+            "ty": -3.0,
+            "rot": -8.0,
+            "guide": false,
+            "children": [
+              {
+                "part": "leg_rear_far_upper",
+                "tx": -35.09,
+                "ty": -70.58,
+                "rot": 12,
+                "children": [
+                  {
+                    "part": "leg_rear_far_lower",
+                    "tx": -9.68,
+                    "ty": -59.03,
+                    "rot": -12
+                  }
+                ]
+              },
+              {
+                "part": "leg_front_far_upper",
+                "tx": 48.59,
+                "ty": -68.14,
+                "rot": -14,
+                "children": [
+                  {
+                    "part": "leg_front_far_lower",
+                    "tx": 28.36,
+                    "ty": -57.38,
+                    "rot": 16
+                  }
+                ]
+              },
+              {
+                "part": "gun_far",
+                "tx": 2.76,
+                "ty": -149.88,
+                "rot": -12.0
+              },
+              {
+                "part": "chassis_core",
+                "tx": -4.05,
+                "ty": -103.38,
+                "guide": false
+              },
+              {
+                "part": "turret_dmg1",
+                "tx": -17.27,
+                "ty": -97.31,
+                "rot": -6.0
+              },
+              {
+                "part": "gun_near",
+                "tx": -22.36,
+                "ty": -132.53,
+                "rot": -12.0
+              },
+              {
+                "part": "leg_rear_near_upper",
+                "tx": -46.99,
+                "ty": -62.29,
+                "rot": 10,
+                "children": [
+                  {
+                    "part": "leg_rear_near_lower",
+                    "tx": -28.36,
+                    "ty": -46.02,
+                    "rot": -10
+                  }
+                ]
+              },
+              {
+                "part": "leg_front_near_upper",
+                "tx": 33.5,
+                "ty": -57.62,
+                "rot": -18,
+                "children": [
+                  {
+                    "part": "leg_front_near_lower",
+                    "tx": 18.16,
+                    "ty": -45.26,
+                    "rot": 22
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "heavy_dmg2",
+        "name": "7. 重损蹒跚 · 阶段 2（替换 turret_dmg2 爆甲壳）",
+        "bg": "#181c22",
+        "scaleRef": false,
+        "guides": false,
+        "layers": [
+          {
+            "tx": 0.0,
+            "ty": 14.0,
+            "rot": 7.0,
+            "guide": false,
+            "children": [
+              {
+                "part": "leg_rear_far_upper",
+                "tx": -35.09,
+                "ty": -70.58,
+                "rot": 16,
+                "children": [
+                  {
+                    "part": "leg_rear_far_lower",
+                    "tx": -9.68,
+                    "ty": -59.03,
+                    "rot": -18
+                  }
+                ]
+              },
+              {
+                "part": "leg_front_far_upper",
+                "tx": 48.59,
+                "ty": -68.14,
+                "rot": -12,
+                "children": [
+                  {
+                    "part": "leg_front_far_lower",
+                    "tx": 28.36,
+                    "ty": -57.38,
+                    "rot": 14
+                  }
+                ]
+              },
+              {
+                "part": "gun_far",
+                "tx": 2.76,
+                "ty": -149.88,
+                "rot": 14.0
+              },
+              {
+                "part": "chassis_core",
+                "tx": -4.05,
+                "ty": -103.38,
+                "guide": false
+              },
+              {
+                "part": "turret_dmg2",
+                "tx": -17.27,
+                "ty": -97.31,
+                "rot": 5.0
+              },
+              {
+                "part": "gun_near",
+                "tx": -22.36,
+                "ty": -132.53,
+                "rot": 14.0
+              },
+              {
+                "part": "leg_rear_near_upper",
+                "tx": -46.99,
+                "ty": -62.29,
+                "rot": 20,
+                "children": [
+                  {
+                    "part": "leg_rear_near_lower",
+                    "tx": -28.36,
+                    "ty": -46.02,
+                    "rot": -24
+                  }
+                ]
+              },
+              {
+                "part": "leg_front_near_upper",
+                "tx": 33.5,
+                "ty": -57.62,
+                "rot": -18,
+                "children": [
+                  {
+                    "part": "leg_front_near_lower",
+                    "tx": 18.16,
+                    "ty": -45.26,
+                    "rot": 24
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "death_wreck",
+        "name": "8. 击毁趴窝 + 残片散落 + 关节枢轴校验",
+        "bg": "#dce4e9",
+        "scaleRef": false,
+        "guides": true,
+        "layers": [
+          {
+            "tx": 0.0,
+            "ty": 46.0,
+            "rot": 9.0,
+            "guide": false,
+            "children": [
+              {
+                "part": "leg_rear_far_upper",
+                "tx": -35.09,
+                "ty": -70.58,
+                "rot": 32,
+                "children": [
+                  {
+                    "part": "leg_rear_far_lower",
+                    "tx": -9.68,
+                    "ty": -59.03,
+                    "rot": -38
+                  }
+                ]
+              },
+              {
+                "part": "leg_front_far_upper",
+                "tx": 48.59,
+                "ty": -68.14,
+                "rot": -30,
+                "children": [
+                  {
+                    "part": "leg_front_far_lower",
+                    "tx": 28.36,
+                    "ty": -57.38,
+                    "rot": 36
+                  }
+                ]
+              },
+              {
+                "part": "gun_far",
+                "tx": 2.76,
+                "ty": -149.88,
+                "rot": 24.0
+              },
+              {
+                "part": "chassis_core",
+                "tx": -4.05,
+                "ty": -103.38,
+                "guide": false
+              },
+              {
+                "part": "turret_wreck",
+                "tx": -17.27,
+                "ty": -97.31,
+                "rot": 10.0
+              },
+              {
+                "part": "gun_near",
+                "tx": -22.36,
+                "ty": -132.53,
+                "rot": 24.0
+              },
+              {
+                "part": "leg_rear_near_upper",
+                "tx": -46.99,
+                "ty": -62.29,
+                "rot": 38,
+                "children": [
+                  {
+                    "part": "leg_rear_near_lower",
+                    "tx": -28.36,
+                    "ty": -46.02,
+                    "rot": -44
+                  }
+                ]
+              },
+              {
+                "part": "leg_front_near_upper",
+                "tx": 33.5,
+                "ty": -57.62,
+                "rot": -36,
+                "children": [
+                  {
+                    "part": "leg_front_near_lower",
+                    "tx": 18.16,
+                    "ty": -45.26,
+                    "rot": 42
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "part": "debris_plate",
+            "tx": -125,
+            "ty": -18,
+            "rot": -28,
+            "guide": false
+          },
+          {
+            "part": "debris_leg",
+            "tx": 132,
+            "ty": -14,
+            "rot": 22,
+            "guide": false
+          },
+          {
+            "part": "debris_coil",
+            "tx": 18,
+            "ty": -12,
+            "rot": -15,
+            "guide": false
+          }
+        ]
+      }
+    ]
+  }
+}
