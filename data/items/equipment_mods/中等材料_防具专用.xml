@@ -34,8 +34,23 @@
                 <defence>9</defence>
             </percentage>
         </stats>
-        <description>复合防护材料,增加生命值与防御力。</description>
+        <description>统合规格复合防护内衬,增加生命值与防御力。暗处会顺着外甲接缝渗出微弱的静电泄放冷光,照亮周身轮廓。</description>
         <tag>内衬层</tag>
+        <lifecycle>
+            <attr_equipmentEmissive>
+                <skillInteraction>independent</skillInteraction>
+                <init>
+                    <initRoutines>装备自发光初始化</initRoutines>
+                    <initParam>
+                        <group>body</group>
+                        <radius>215</radius>
+                        <energy>0.75</energy>
+                        <color>9225944</color>
+                        <channel>mod_sand_leather</channel>
+                    </initParam>
+                </init>
+            </attr_equipmentEmissive>
+        </lifecycle>
     </mod>
 
     <mod>

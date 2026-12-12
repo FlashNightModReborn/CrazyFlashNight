@@ -24,6 +24,22 @@
         </skillSwitch>
         <description>嵌入战术芯片的骷髅头挂饰,提供闪避数据支持并赋予滑步技能。</description>
         <tag>挂饰</tag>
+        <lifecycle>
+            <attr_equipmentEmissive>
+                <skillInteraction>independent</skillInteraction>
+                <init>
+                    <initRoutines>装备自发光初始化</initRoutines>
+                    <initParam>
+                        <group>auto</group>
+                        <radius>165</radius>
+                        <energy>0.72</energy>
+                        <color>8186080</color>
+                        <channel>mod_bone_skull</channel>
+                    </initParam>
+                </init>
+                <cycle><cycleRoutines>装备自发光周期</cycleRoutines></cycle>
+            </attr_equipmentEmissive>
+        </lifecycle>
     </mod>
 
     <mod>

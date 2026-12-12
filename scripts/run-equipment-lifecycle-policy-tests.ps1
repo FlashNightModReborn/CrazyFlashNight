@@ -12,7 +12,7 @@ $focusedRun = @{
         'scripts\类定义\org\flashNight\arki\item\equipment\TagManager.as'
     )
     ExpectedTracePatterns = @(
-        '(?m)^EquipmentLifecyclePolicyTest Tests Passed: 28\r?$',
+        '(?m)^EquipmentLifecyclePolicyTest Tests Passed: 32\r?$',
         '(?m)^EquipmentLifecyclePolicyTest Tests Failed: 0\r?$'
     )
     SuccessSummary = '独立插件生命周期：准入、进阶合成、模板保护、移除与重排'

@@ -82,7 +82,8 @@ class org.flashNight.arki.render.EquipmentLightBridge {
             || energy < 0 || energy > 2 || color < 0 || color > 16777215
             || lightColor < 0 || lightColor > 16777215 || nearRadius < 0 || nearRadius > 320
             || nearEnergy < 0 || nearEnergy > 2 || ((nearRadius == 0) != (nearEnergy == 0))
-            || (kind != 1 && nearRadius != 0) || (radial && role != "body" && role != "blade")
+            || (kind != 1 && nearRadius != 0) || (radial && role != "body" && role != "blade" && role != "gun")
+            || (role == "gun" && ref.装备类型 != "长枪" && ref.装备类型 != "手枪" && ref.装备类型 != "手枪2")
             || (role == "headlamp" && ref.装备类型 != "头部装备")) return false;
         ref.equipmentLight = {owner:ref, actor:actor, equipment:actor[ref.装备类型],
             actorIdentity:actor.__equipmentLightIdentity, worldIdentity:world.__equipmentLightIdentity,
@@ -206,6 +207,20 @@ class org.flashNight.arki.render.EquipmentLightBridge {
         if (context ? (!context.alive || !context.visible) : (!(actor.hp > 0) || !actor._visible)) return false;
         if (entry.kind == 0) {
             if (entry.role == "body") return true;
+            if (entry.role == "gun") {
+                var gunMode:String = context ? context.mode : actor.攻击模式;
+                var gunHeld:Boolean = entry.slot == "长枪" ? gunMode == "长枪"
+                    : (entry.slot == "手枪" || entry.slot == "手枪2")
+                      && (gunMode == "手枪" || gunMode == "手枪2" || gunMode == "双枪");
+                if (!gunHeld) return false;
+                var gunNode:MovieClip = actor[entry.slot + "_引用"];
+                var gunShown:Boolean = !!gunNode._parent;
+                while (gunNode && gunNode !== actor) {
+                    if (!gunNode._visible) { gunShown = false; break; }
+                    gunNode = gunNode._parent;
+                }
+                return gunShown && gunNode === actor;
+            }
             if (context && context.bladeChecked == serial) return context.bladeVisible;
             var node:MovieClip = actor[entry.slot + "_引用"];
             var shown:Boolean = !!node._parent;
@@ -281,7 +296,7 @@ class org.flashNight.arki.render.EquipmentLightBridge {
         peers.push(entry); entry.peers = peers; entry.context = context;
         entry.id = ++nextId; entry.scene = scene;
         if (entry.kind == 0) {
-            var groupKey:String = entry.shieldId == undefined ? entry.role : "shield";
+            var groupKey:String = entry.shieldId != undefined ? "shield" : (entry.role == "gun" ? "blade" : entry.role);
             var group:Object = context.groups[groupKey];
             if (!group) {
                 group = {id:++nextId, actor:actor, context:context, kind:0, role:entry.role,
@@ -330,14 +345,20 @@ class org.flashNight.arki.render.EquipmentLightBridge {
         var entry:Object = ref.equipmentLight;
         if (!valid(entry) || entry.kind != 0 || !drawn(entry) || !(strength > 0) || !isFinite(strength)
             || !visible(entry.actor) || !ensureEntry(entry)) { hide(ref); return false; }
-        if (entry.role == "blade") {
+        if (entry.role == "blade" || entry.role == "gun") {
             var weapon:MovieClip = entry.actor[entry.slot + "_引用"];
             if (!weapon._parent || !visible(weapon) || !anchor._parent) { hide(ref); return false; }
             var center:Object = anchor.__equipmentLightCenter;
             if (!center || center.frame != anchor._currentframe) {
                 var rect:Object = anchor.getRect(anchor);
-                center = {x:(rect.xMin + rect.xMax) * 0.5,y:(rect.yMin + rect.yMax) * 0.5};
-                if (!isFinite(center.x + center.y)) center = {x:0,y:0};
+                if (!isFinite(rect.xMin + rect.xMax + rect.yMin + rect.yMax)
+                    || rect.xMin > rect.xMax || rect.yMin > rect.yMax
+                    || Math.abs(rect.xMin) > 100000 || Math.abs(rect.xMax) > 100000
+                    || Math.abs(rect.yMin) > 100000 || Math.abs(rect.yMax) > 100000) {
+                    center = {x:0,y:0};
+                } else {
+                    center = {x:(rect.xMin + rect.xMax) * 0.5,y:(rect.yMin + rect.yMax) * 0.5};
+                }
                 center.frame = anchor._currentframe; anchor.__equipmentLightCenter = center;
             }
             var point:Object = entry.origin;
@@ -412,7 +433,7 @@ class org.flashNight.arki.render.EquipmentLightBridge {
         var age:Number = now - entry.trailTick;
         if (entry.role == "blade" && age > -1 && age < 4) energy *= 1 + 0.18 * (1 - age * 0.25);
         if (group.build != serial) {
-            group.build = serial; group.sum = 0; group.peak = 0; group.length = 0; group.suppressed = false;
+            group.build = serial; group.sum = 0; group.peak = 0; group.dominantPriority = -1; group.length = 0; group.suppressed = false;
             if (entry.role == "body") {
                 var point:Object = group.origin; point.x = 0; point.y = 0;
                 entry.actor.localToGlobal(point); _root.gameworld.globalToLocal(point);
@@ -420,12 +441,15 @@ class org.flashNight.arki.render.EquipmentLightBridge {
             }
         }
         group.sum += energy;
-        if (energy > group.peak || (energy == group.peak && entry.id < group.dominant)) {
-            group.peak = energy; group.dominant = entry.id;
+        if (energy > group.peak || (energy == group.peak && (entry.priority > group.dominantPriority
+            || (entry.priority == group.dominantPriority && entry.id < group.dominant)))) {
+            group.peak = energy; group.dominant = entry.id; group.dominantPriority = entry.priority;
             group.r = entry.r; group.g = entry.g; group.b = entry.b;
             if (entry.role == "blade") {
                 group.x = age == 0 ? entry.trailX : entry.x;
                 group.y = age == 0 ? entry.trailY : entry.y;
+            } else if (entry.role == "gun") {
+                group.x = entry.x; group.y = entry.y;
             }
         }
         if (entry.length > group.length) group.length = entry.length;
@@ -440,7 +464,8 @@ class org.flashNight.arki.render.EquipmentLightBridge {
                 if (entry.eligible != serial) continue;
                 var energy:Number = entry.energy * entry.strength;
                 sum += energy; if (entry.length > extent) extent = entry.length;
-                if (!dominant || energy > peak || (energy == peak && entry.id < dominant.id)) { peak = energy; dominant = entry; }
+                if (!dominant || energy > peak || (energy == peak && (entry.priority > dominant.priority
+                    || (entry.priority == dominant.priority && entry.id < dominant.id)))) { peak = energy; dominant = entry; }
             }
             group.bodyRadius = extent; group.bodyEnergy = Math.min(2,peak + Math.min(peak*0.25,(sum-peak)*0.12));
             group.bodyR = dominant.r; group.bodyG = dominant.g; group.bodyB = dominant.b; group.dirty = false;
@@ -484,7 +509,7 @@ class org.flashNight.arki.render.EquipmentLightBridge {
         if (hasBody && hasBlade && compatible(body,blade)) {
             var dx:Number = blade.x - body.x, dy:Number = blade.y - body.y;
             var cover:Number = Math.sqrt(dx*dx + dy*dy) + blade.length;
-            if (cover < body.length * 1.15 && cover < 200) {
+            if (cover < body.length * 1.15 && cover <= 320) {
                 body.length = Math.max(body.length,cover);
                 body.energy = Math.min(radialPeak, body.energy + blade.energy);
                 blade.suppressed = true;

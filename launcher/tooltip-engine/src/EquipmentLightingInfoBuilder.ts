@@ -12,12 +12,16 @@ namespace TooltipEngine {
             "兵器激活期间照亮近处，失活或收起后熄灭。",
             "兵器激活窗口内照亮近处，窗口结束或收起后熄灭。"
         ];
+        const bodyUses: { [key: string]: boolean } = {
+            头部装备: true, 上装装备: true, 手部装备: true, 下装装备: true, 脚部装备: true
+        };
         export function build(ctx: Context, item?: any, mods?: any[], standaloneMod?: boolean): any[] {
             var life: any = item.lifecycle;
             var result: any[] = [];
             if (!life || Array.isArray(life) || as2NotEqual(typeof life, "object"))
                 return result;
-            var body: boolean = false, headlamp: boolean = false, torch: boolean = false, laser: boolean = false;
+            var body: boolean = false, gun: boolean = false, autoBodyWeapon: boolean = false, autoBladeGun: boolean = false;
+            var headlamp: boolean = false, torch: boolean = false, laser: boolean = false;
             var blades: any[] = [], baseBonus: number = 0, electricBonus: number = 0, activeBonus: number = 0;
             var electric: boolean = false, tagsRead: boolean = false;
             for (var key of as2Keys(life)) {
@@ -36,6 +40,31 @@ namespace TooltipEngine {
                         for (var bi: number = 0; as2Less(bi, bladeOrder.length); bi++)
                             if (as2Equal(bladeOrder[bi], adapter))
                                 blades[bi] = true;
+                    }
+                    else if (as2Equal(param.group, "gun"))
+                        gun = true;
+                    else if (as2Equal(param.group, "auto")) {
+                        var useTokens: string[] = typeof item.use === "string" ? item.use.split(",") : [];
+                        var hasBody: boolean = false, hasBlade: boolean = false, hasGun: boolean = false;
+                        for (var ui: number = 0; as2Less(ui, useTokens.length); ui++) {
+                            var token: string = useTokens[ui].trim();
+                            if (bodyUses[token])
+                                hasBody = true;
+                            else if (as2Equal(token, "刀"))
+                                hasBlade = true;
+                            else if (as2Equal(token, "长枪") || as2Equal(token, "手枪"))
+                                hasGun = true;
+                        }
+                        if (hasBody && (hasBlade || hasGun))
+                            autoBodyWeapon = true;
+                        else if (hasBlade && hasGun)
+                            autoBladeGun = true;
+                        else if (hasBody)
+                            body = true;
+                        else if (hasBlade)
+                            blades[0] = true;
+                        else if (hasGun)
+                            gun = true;
                     }
                 }
                 else if (as2Equal(routine, "枪械激光初始化")) {
@@ -71,12 +100,18 @@ namespace TooltipEngine {
             }
             if (body)
                 result.push("穿戴时持续照亮自身周围，多件发光防具共同提供近身照明。<BR>");
+            if (autoBodyWeapon)
+                result.push("安装于防具时穿戴持续照亮自身周围；安装于武器时持用照亮近处，收起后熄灭。<BR>");
             if (headlamp)
                 result.push("穿戴时持续提供近身补光与前方照明，不受持用武器限制。<BR>");
             for (var i: number = 0; as2Less(i, bladeOrder.length); i++) {
                 if (blades[i])
                     result.push(bladeText[i], "<BR>");
             }
+            if (autoBladeGun)
+                result.push("持用兵器或持枪时照亮近处，收起后熄灭。<BR>");
+            if (gun)
+                result.push("持枪时照亮近处，收枪后熄灭。<BR>");
             if (torch)
                 result.push("持枪开灯时提供近身补光与前方照明；移动、换弹时保持，收枪后熄灭。<BR>");
             if (laser)

@@ -310,8 +310,8 @@
           <initParam>
             <group>blade</group>
             <adapter>vocalist</adapter>
-            <radius>125</radius>
-            <energy>0.88</energy>
+            <radius>240</radius>
+            <energy>1.06</energy>
             <color>16746608</color>
           </initParam>
         </init>
@@ -1102,8 +1102,8 @@
           <initParam>
             <group>blade</group>
             <adapter>libra</adapter>
-            <radius>125</radius>
-            <energy>0.88</energy>
+            <radius>240</radius>
+            <energy>1.06</energy>
             <color>8367103</color>
           </initParam>
         </init>
@@ -1173,8 +1173,8 @@
           <initRoutines>装备自发光初始化</initRoutines>
           <initParam>
             <group>blade</group>
-            <radius>115</radius>
-            <energy>0.64</energy>
+            <radius>210</radius>
+            <energy>0.82</energy>
             <color>16766090</color>
           </initParam>
         </init>
@@ -1269,8 +1269,8 @@
           <initParam>
             <group>blade</group>
             <adapter>blood</adapter>
-            <radius>135</radius>
-            <energy>0.99</energy>
+            <radius>255</radius>
+            <energy>1.16</energy>
             <color>16732779</color>
           </initParam>
         </init>
@@ -1399,8 +1399,8 @@
           <initRoutines>装备自发光初始化</initRoutines>
           <initParam>
             <group>blade</group>
-            <radius>110</radius>
-            <energy>0.53</energy>
+            <radius>200</radius>
+            <energy>0.74</energy>
             <color>16765048</color>
           </initParam>
         </init>

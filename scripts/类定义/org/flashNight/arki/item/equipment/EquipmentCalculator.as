@@ -88,7 +88,7 @@ class org.flashNight.arki.item.equipment.EquipmentCalculator {
 
         // Compose after tier replacement and before the no-mod fast path, so removal
         // also retires old projected attrs. Skill/slot rules remain separate.
-        var lifecycle:Object = EquipmentLifecyclePolicy.merge(itemData.lifecycle, activeMods, modRegistry);
+        var lifecycle:Object = EquipmentLifecyclePolicy.merge(itemData.lifecycle, activeMods, modRegistry, itemData.use);
         if (lifecycle != undefined) itemData.lifecycle = lifecycle;
         else delete itemData.lifecycle;
 

@@ -86,6 +86,23 @@ class org.flashNight.arki.item.equipment.EquipmentLifecyclePolicyTest {
             check(calc.lifecycle.attr_0 == undefined && calc.lifecycle.attr_tier != undefined && count(calc.lifecycle) == 3,
                 "进阶覆盖之后再合成插件");
             check(data.data_test != null && count(data.data_test.lifecycle) == 1, "进阶模板保持原样");
+            var autoGlow:Object = {name:"通用自发光测试", use:"上装装备,刀,长枪", lifecycle:{
+                attr_equipmentEmissive:{skillInteraction:"independent",
+                    init:{initRoutines:"装备自发光初始化", initParam:{group:"auto", radius:245, energy:1, color:13166335, channel:"mod_auto_test"}},
+                    cycle:{cycleRoutines:"装备自发光周期"}}}};
+            ModRegistry.loadModData([light, other, old, skill, bad, autoGlow]);
+            registry = ModRegistry.getModDict();
+            var armorMerged:Object = EquipmentLifecyclePolicy.merge(undefined, ["通用自发光测试"], registry, "上装装备");
+            var armorAttr:Object = fromMod(armorMerged, "通用自发光测试");
+            check(armorAttr.init.initParam.group == "body" && armorAttr.cycle == undefined, "auto自发光安装到防具转为静默body并剥离周期");
+            var bladeMerged:Object = EquipmentLifecyclePolicy.merge(undefined, ["通用自发光测试"], registry, "刀");
+            var bladeAttr:Object = fromMod(bladeMerged, "通用自发光测试");
+            check(bladeAttr.init.initParam.group == "blade" && bladeAttr.cycle.cycleRoutines == "装备自发光周期", "auto自发光安装到刀转为blade并保留周期");
+            var gunMerged:Object = EquipmentLifecyclePolicy.merge(undefined, ["通用自发光测试"], registry, "长枪");
+            var gunAttr:Object = fromMod(gunMerged, "通用自发光测试");
+            check(gunAttr.init.initParam.group == "gun" && gunAttr.cycle.cycleRoutines == "装备自发光周期", "auto自发光安装到长枪转为gun并保留周期");
+            check(autoGlow.lifecycle.attr_equipmentEmissive.init.initParam.group == "auto"
+                && autoGlow.lifecycle.attr_equipmentEmissive.cycle != undefined, "auto特化不污染插件原模板");
         } catch (error:Error) { check(false, "意外异常 " + error); }
         if (oldMods.length > 0) ModRegistry.loadModData(oldMods);
         trace("EquipmentLifecyclePolicyTest Tests Passed: " + passed);

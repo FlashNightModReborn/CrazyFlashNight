@@ -61,6 +61,28 @@ class EmissiveConfigTests(unittest.TestCase):
         item.find("lifecycle").append(ET.fromstring(ET.tostring(item.find("lifecycle/attr_light"))))
         self.assertTrue(inspect_item(item)[0])
 
+    def mod_fixture(self, group="auto", use="头部装备,刀,长枪,手枪", channel="mod_test", include_cycle=True):
+        ch_xml = f"<channel>{channel}</channel>" if channel else ""
+        cyc_xml = "<cycle><cycleRoutines>装备自发光周期</cycleRoutines></cycle>" if include_cycle else ""
+        return ET.fromstring(f"""<mod><name>fixture_mod</name><use>{use}</use><lifecycle>
+          <attr_equipmentEmissive><skillInteraction>independent</skillInteraction>
+          <init><initRoutines>装备自发光初始化</initRoutines><initParam>
+          <group>{group}</group><radius>200</radius><energy>0.8</energy>
+          <color>13166335</color>{ch_xml}</initParam></init>{cyc_xml}</attr_equipmentEmissive>
+        </lifecycle></mod>""")
+
+    def test_valid_mod_body_auto_and_gun(self):
+        self.assertFalse(inspect_item(self.mod_fixture("body", "头部装备,上装装备,手部装备,下装装备,脚部装备", "mod_body", False))[0])
+        self.assertFalse(inspect_item(self.mod_fixture("auto", "头部装备,上装装备,刀,长枪,手枪", "mod_uni", True))[0])
+        self.assertFalse(inspect_item(self.mod_fixture("auto", "刀,长枪", "mod_hilt", True))[0])
+        self.assertFalse(inspect_item(self.fixture("gun", "长枪"))[0])
+
+    def test_mod_requires_channel_and_weapon_auto_requires_cycle(self):
+        self.assertTrue(inspect_item(self.mod_fixture("body", "头部装备", "", False))[0])
+        self.assertTrue(inspect_item(self.mod_fixture("auto", "头部装备,刀", "mod_no_cyc", False))[0])
+        self.assertTrue(inspect_item(self.fixture("auto", "头部装备"))[0])
+        self.assertTrue(inspect_item(self.fixture("gun", "刀"))[0])
+
 
 if __name__ == "__main__":
     unittest.main()

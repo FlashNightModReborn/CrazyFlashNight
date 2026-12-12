@@ -16,13 +16,18 @@ ADAPTERS = {
     "lion": "光刀狮子初始化", "capricorn": "光刃摩羯初始化",
 }
 BODY_USES = {"头部装备", "上装装备", "手部装备", "下装装备", "脚部装备"}
+GUN_USES = {"长枪", "手枪"}
+VALID_EMISSIVE_USES = BODY_USES | {"刀"} | GUN_USES
+GROUPS = ("body", "blade", "gun", "auto")
 PARAMS = {"group", "adapter", "radius", "energy", "color", "anchor", "channel"}
 
 
 def inspect_item(item, path="fixture"):
     errors, bindings = [], []
+    is_mod = item.tag == "mod"
     name = item.findtext("name", "")
-    use = item.findtext("use", "")
+    raw_use = item.findtext("use", "") or ""
+    uses = [u.strip() for u in raw_use.split(",") if u.strip()]
     for life in item.iter("lifecycle"):
         count = 0
         callbacks = {n.text for n in life.iter("initRoutines")}
@@ -47,16 +52,35 @@ def inspect_item(item, path="fixture"):
                 fail("unknown parameters: " + ",".join(sorted(set(values) - PARAMS)))
             group = values.get("group")
             adapter = values.get("adapter", "static")
-            if group not in {"body", "blade"}:
-                fail("group must be body or blade")
-            elif group == "body" and (use not in BODY_USES or adapter != "static"):
-                fail("body contributions require a body equipment slot and static adapter")
-            elif group == "blade" and use != "刀":
-                fail("blade contributions require use=刀")
-            if group == "blade" and cycle != "装备自发光周期":
-                fail("dynamic blades require the emissive cycle")
-            if group == "body" and cycle not in (None, "装备自发光周期"):
-                fail("body contribution has an unrelated cycle")
+            if group not in GROUPS:
+                fail("group must be body, blade, gun, or auto")
+            elif group == "body":
+                if not uses or not all(u in BODY_USES for u in uses) or adapter != "static":
+                    fail("body contributions require body equipment slots and static adapter")
+                if cycle not in (None, "装备自发光周期"):
+                    fail("body contribution has an unrelated cycle")
+            elif group == "blade":
+                if uses != ["刀"]:
+                    fail("blade contributions require use=刀")
+                if cycle != "装备自发光周期":
+                    fail("dynamic blades require the emissive cycle")
+            elif group == "gun":
+                if not uses or not all(u in GUN_USES for u in uses) or adapter != "static":
+                    fail("gun contributions require firearm slots and static adapter")
+                if cycle != "装备自发光周期":
+                    fail("gun contributions require the emissive cycle")
+            elif group == "auto":
+                if not is_mod:
+                    fail("group=auto is only valid on equipment mods")
+                if adapter != "static":
+                    fail("group=auto requires static adapter")
+                if not uses or not all(u in VALID_EMISSIVE_USES for u in uses):
+                    fail("group=auto requires valid body/blade/gun slots")
+                needs_cycle = any(u == "刀" or u in GUN_USES for u in uses)
+                if needs_cycle and cycle != "装备自发光周期":
+                    fail("weapon-capable group=auto mods require the emissive cycle")
+                elif not needs_cycle and cycle not in (None, "装备自发光周期"):
+                    fail("body-only group=auto mod has an unrelated cycle")
             if adapter not in ADAPTERS:
                 fail("unknown state adapter")
             elif ADAPTERS[adapter] and ADAPTERS[adapter] not in callbacks:
@@ -71,7 +95,16 @@ def inspect_item(item, path="fixture"):
             for key in ("anchor", "channel"):
                 if key in values and (not values[key] or any(c in values[key] for c in ";,|\r\n")):
                     fail(f"invalid {key}")
-            bindings.append({"name": name, "path": path, "group": group, "adapter": adapter, "params": values})
+            if is_mod and not values.get("channel"):
+                fail("mod emissive contributions must declare an explicit channel")
+            bindings.append({
+                "name": name,
+                "source": "mod" if is_mod else "item",
+                "path": path,
+                "group": group,
+                "adapter": adapter,
+                "params": values,
+            })
         if count > 1:
             errors.append(f"{path}: {name}: duplicate emissive contribution in one lifecycle")
     return errors, bindings
@@ -89,6 +122,20 @@ def scan(root=ROOT):
             found_errors, found_bindings = inspect_item(item, path)
             errors.extend(found_errors)
             bindings.extend(found_bindings)
+    seen_mod_channels = {}
+    for entry in ET.parse(root / "data/items/equipment_mods/list.xml").getroot().findall("items"):
+        path = "data/items/equipment_mods/" + entry.text.strip()
+        for mod in ET.parse(root / path).getroot().findall("mod"):
+            found_errors, found_bindings = inspect_item(mod, path)
+            errors.extend(found_errors)
+            bindings.extend(found_bindings)
+            for b in found_bindings:
+                ch = b["params"].get("channel")
+                if ch:
+                    if ch in seen_mod_channels:
+                        errors.append(f"{path}: {b['name']}: duplicate mod channel '{ch}' (already used by {seen_mod_channels[ch]})")
+                    else:
+                        seen_mod_channels[ch] = b["name"]
     return errors, bindings
 
 
@@ -97,9 +144,14 @@ def main():
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
     errors, bindings = scan()
-    result = {"valid": not errors, "bindings": len(bindings),
-              "groups": {g: sum(b["group"] == g for b in bindings) for g in ("body", "blade")},
-              "adapters": {a: sum(b["adapter"] == a for b in bindings) for a in ADAPTERS}, "errors": errors}
+    result = {
+        "valid": not errors,
+        "bindings": len(bindings),
+        "sources": {s: sum(b["source"] == s for b in bindings) for s in ("item", "mod")},
+        "groups": {g: sum(b["group"] == g for b in bindings) for g in GROUPS},
+        "adapters": {a: sum(b["adapter"] == a for b in bindings) for a in ADAPTERS},
+        "errors": errors,
+    }
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:

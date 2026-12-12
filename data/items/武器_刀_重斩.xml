@@ -54,8 +54,8 @@
           <initParam>
             <group>blade</group>
             <adapter>lion</adapter>
-            <radius>125</radius>
-            <energy>0.8</energy>
+            <radius>235</radius>
+            <energy>1.00</energy>
             <color>16759925</color>
           </initParam>
         </init>
@@ -443,8 +443,8 @@
           <initRoutines>装备自发光初始化</initRoutines>
           <initParam>
             <group>blade</group>
-            <radius>130</radius>
-            <energy>0.8</energy>
+            <radius>245</radius>
+            <energy>1.02</energy>
             <color>9341183</color>
           </initParam>
         </init>
@@ -1006,8 +1006,8 @@
           <initRoutines>装备自发光初始化</initRoutines>
           <initParam>
             <group>blade</group>
-            <radius>130</radius>
-            <energy>0.72</energy>
+            <radius>240</radius>
+            <energy>0.94</energy>
             <color>8776447</color>
           </initParam>
         </init>
