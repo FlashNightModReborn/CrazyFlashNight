@@ -23,7 +23,7 @@ $focusedRun=@{
         'scripts/类定义/org/flashNight/arki/item/equipment/ModRegistry.as',
         'scripts/类定义/org/flashNight/arki/item/EquipmentTuningServiceTest.as')
     ExpectedTracePatterns=@(
-        '(?m)^=== ToughnessVulnerabilityPipelineTest result: passed=197 failed=0 ===\r?$',
+        '(?m)^=== ToughnessVulnerabilityPipelineTest result: passed=238 failed=0 ===\r?$',
         '(?m)^=== GrayGooShotgunEtchTest result: passed=22 failed=0 ===\r?$',
         '(?s)\A(?!.*✗).*\z',
         '(?m)^✓ #208 灰蛊完整档位覆盖与契约审计测试通过\r?$',

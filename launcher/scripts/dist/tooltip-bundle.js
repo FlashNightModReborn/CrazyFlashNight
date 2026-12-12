@@ -116,15 +116,23 @@ var TooltipEngine;
     (function (CriticalBlockBuilder) {
         function build(ctx, result, baseItem, item, data, equipData) {
             var critData = equipData ? equipData : data;
-            if (!critData.criticalhit) {
-                return;
+            if (critData.criticalhit) {
+                var criticalhit = critData.criticalhit;
+                if (!TooltipEngine.as2IsNaN(TooltipEngine.as2Number(criticalhit))) {
+                    result.push("<FONT COLOR='", TooltipEngine.TooltipConstants.COL_CRIT, "'>", TooltipEngine.TooltipConstants.LBL_CRIT, "：</FONT><FONT COLOR='", TooltipEngine.TooltipConstants.COL_CRIT, "'>", criticalhit, TooltipEngine.TooltipConstants.SUF_PERCENT, TooltipEngine.TooltipConstants.TIP_CRIT_CHANCE, "</FONT><BR>");
+                }
+                else if (criticalhit === TooltipEngine.TooltipConstants.TIP_CRIT_FULL_HP) {
+                    result.push("<FONT COLOR='", TooltipEngine.TooltipConstants.COL_CRIT, "'>", TooltipEngine.TooltipConstants.LBL_CRIT, "：", TooltipEngine.TooltipConstants.TIP_CRIT_FULL_HP_DESC, "</FONT><BR>");
+                }
             }
-            var criticalhit = critData.criticalhit;
-            if (!TooltipEngine.as2IsNaN(TooltipEngine.as2Number(criticalhit))) {
-                result.push("<FONT COLOR='", TooltipEngine.TooltipConstants.COL_CRIT, "'>", TooltipEngine.TooltipConstants.LBL_CRIT, "：</FONT><FONT COLOR='", TooltipEngine.TooltipConstants.COL_CRIT, "'>", criticalhit, TooltipEngine.TooltipConstants.SUF_PERCENT, TooltipEngine.TooltipConstants.TIP_CRIT_CHANCE, "</FONT><BR>");
-            }
-            else if (criticalhit === TooltipEngine.TooltipConstants.TIP_CRIT_FULL_HP) {
-                result.push("<FONT COLOR='", TooltipEngine.TooltipConstants.COL_CRIT, "'>", TooltipEngine.TooltipConstants.LBL_CRIT, "：", TooltipEngine.TooltipConstants.TIP_CRIT_FULL_HP_DESC, "</FONT><BR>");
+            if (TooltipEngine.as2NotEqual(critData.critShieldDrainBonus, undefined)) {
+                var bonus = TooltipEngine.as2Number(critData.critShieldDrainBonus);
+                if (!TooltipEngine.as2IsNaN(bonus) && TooltipEngine.as2Greater(bonus, 0)) {
+                    var clamped = TooltipEngine.as2Greater(bonus, 1) ? 1 : bonus;
+                    var extraPct = Math.round(clamped * 100);
+                    var totalMult = Math.round((1 + clamped) * 100) / 100;
+                    result.push("<FONT COLOR='", TooltipEngine.TooltipConstants.COL_CRIT, "'>暴击破盾：</FONT><FONT COLOR='", TooltipEngine.TooltipConstants.COL_HL, "'>额外消耗 ", extraPct, "% 护盾容量（总计 ", totalMult, "×）</FONT><BR>");
+                }
             }
         }
         CriticalBlockBuilder.build = build;
@@ -3083,6 +3091,7 @@ var TooltipEngine;
         TooltipConstants.LBL_SCOPE_WEAPON_TYPE = "武器子类";
         TooltipConstants.LBL_HIT_BEHAVIOR = "命中行为标记";
         TooltipConstants.LBL_GRAY_GOO_BEHAVIOR = "灰蛊蚀刻";
+        TooltipConstants.LBL_RAY_FOCUS_BEHAVIOR = "聚束渐进易伤";
         TooltipConstants.LBL_MARK_DURATION = "命中维持";
         TooltipConstants.LBL_BREAK_EXTEND = "破韧续时";
         TooltipConstants.LBL_MAX_DURATION = "持续上限";
@@ -3248,6 +3257,7 @@ var TooltipEngine;
             toughness: "韧性加成",
             lazymiss: "高危回避",
             criticalhit: "<FONT COLOR='" + TooltipConstants.COL_CRIT + "'>数值暴击率</FONT>",
+            critShieldDrainBonus: "<FONT COLOR='" + TooltipConstants.COL_CRIT + "'>暴击破盾效率</FONT>",
             poison: "<FONT COLOR='" + TooltipConstants.COL_POISON + "'>剧毒性</FONT>",
             vampirism: "<FONT COLOR='" + TooltipConstants.COL_VAMP + "'>吸血</FONT>",
             rout: "<FONT COLOR='" + TooltipConstants.COL_ROUT + "'>击溃</FONT>",
@@ -3281,6 +3291,7 @@ var TooltipEngine;
             toughness: 33,
             lazymiss: 34,
             criticalhit: 40.5,
+            critShieldDrainBonus: 40.7,
             poison: 41,
             vampirism: 42,
             rout: 43,
@@ -4342,7 +4353,7 @@ var TooltipEngine;
                         continue;
                     if (TooltipEngine.as2Equal(key, "impact"))
                         continue;
-                    if (TooltipEngine.as2Equal(key, "criticalhit"))
+                    if (TooltipEngine.as2Equal(key, "criticalhit") || TooltipEngine.as2Equal(key, "critShieldDrainBonus"))
                         continue;
                     result.push(indent);
                     TooltipEngine.TooltipFormatter.statLine(result, "add", key, statsObj.flat[key], null);
@@ -4370,12 +4381,21 @@ var TooltipEngine;
                         result.push(indent, "<FONT COLOR='", TooltipEngine.TooltipConstants.COL_CRIT, "'>数值暴击率", critSign, critAbs, TooltipEngine.TooltipConstants.SUF_PERCENT, "</FONT><BR>");
                     }
                 }
+                if (TooltipEngine.as2NotEqual(statsObj.flat.critShieldDrainBonus, undefined)) {
+                    var flatDrain = TooltipEngine.as2Number(statsObj.flat.critShieldDrainBonus);
+                    if (!TooltipEngine.as2IsNaN(flatDrain) && TooltipEngine.as2NotEqual(flatDrain, 0)) {
+                        var drainPct = Math.round(flatDrain * 100);
+                        var drainSign = TooltipEngine.as2Greater(drainPct, 0) ? " + " : " - ";
+                        var drainAbs = TooltipEngine.as2Less(drainPct, 0) ? -drainPct : drainPct;
+                        result.push(indent, "<FONT COLOR='", TooltipEngine.TooltipConstants.COL_CRIT, "'>暴击破盾额外消耗", drainSign, drainAbs, TooltipEngine.TooltipConstants.SUF_PERCENT, "</FONT><BR>");
+                    }
+                }
             }
             if (statsObj.override) {
                 var sortedList = TooltipEngine.TooltipTextBuilder.getSortedAttrList(ctx, statsObj.override);
                 for (var i = 0; TooltipEngine.as2Less(i, sortedList.length); i++) {
                     var key = sortedList[i];
-                    if (TooltipEngine.as2Equal(key, "damagetype") || TooltipEngine.as2Equal(key, "magictype") || TooltipEngine.as2Equal(key, "criticalhit") || TooltipEngine.as2Equal(key, "silence") || TooltipEngine.as2Equal(key, "slay") || TooltipEngine.as2Equal(key, "actiontype") || TooltipEngine.as2Equal(key, "singleshoot") || TooltipEngine.as2Equal(key, "reloadType") || TooltipEngine.as2Equal(key, "impact") || TooltipEngine.as2Equal(key, "bullet") || TooltipEngine.as2Equal(key, "bulletrename") || TooltipEngine.as2Equal(key, "split") || TooltipEngine.as2Equal(key, "hitBehavior"))
+                    if (TooltipEngine.as2Equal(key, "damagetype") || TooltipEngine.as2Equal(key, "magictype") || TooltipEngine.as2Equal(key, "criticalhit") || TooltipEngine.as2Equal(key, "critShieldDrainBonus") || TooltipEngine.as2Equal(key, "ammoConversion") || TooltipEngine.as2Equal(key, "silence") || TooltipEngine.as2Equal(key, "slay") || TooltipEngine.as2Equal(key, "actiontype") || TooltipEngine.as2Equal(key, "singleshoot") || TooltipEngine.as2Equal(key, "reloadType") || TooltipEngine.as2Equal(key, "impact") || TooltipEngine.as2Equal(key, "bullet") || TooltipEngine.as2Equal(key, "bulletrename") || TooltipEngine.as2Equal(key, "split") || TooltipEngine.as2Equal(key, "hitBehavior"))
                         continue;
                     result.push(indent);
                     TooltipEngine.TooltipFormatter.statLine(result, "override", key, statsObj.override[key], null);
@@ -4393,7 +4413,7 @@ var TooltipEngine;
                 var sortedList = TooltipEngine.TooltipTextBuilder.getSortedAttrList(ctx, statsObj.merge);
                 for (var i = 0; TooltipEngine.as2Less(i, sortedList.length); i++) {
                     var key = sortedList[i];
-                    if (TooltipEngine.as2Equal(key, "magicdefence") || TooltipEngine.as2Equal(key, "skillmultipliers") || TooltipEngine.as2Equal(key, "hitBehavior") || TooltipEngine.as2Equal(key, "switchstrike") || TooltipEngine.as2Equal(key, "overload") || TooltipEngine.as2Equal(key, "criticalhit"))
+                    if (TooltipEngine.as2Equal(key, "magicdefence") || TooltipEngine.as2Equal(key, "skillmultipliers") || TooltipEngine.as2Equal(key, "hitBehavior") || TooltipEngine.as2Equal(key, "switchstrike") || TooltipEngine.as2Equal(key, "overload") || TooltipEngine.as2Equal(key, "criticalhit") || TooltipEngine.as2Equal(key, "critShieldDrainBonus"))
                         continue;
                     result.push(indent);
                     TooltipEngine.TooltipFormatter.statLine(result, "merge", key, statsObj.merge[key], null);
@@ -4418,6 +4438,15 @@ var TooltipEngine;
             if (statsObj.override) {
                 if (statsObj.override.criticalhit) {
                     result.push(indent, TooltipEngine.TooltipTextBuilder.quickBuildCriticalHit(ctx, statsObj.override.criticalhit));
+                }
+                if (TooltipEngine.as2NotEqual(statsObj.override.critShieldDrainBonus, undefined)) {
+                    var ovDrainRaw = TooltipEngine.as2Number(statsObj.override.critShieldDrainBonus);
+                    if (!TooltipEngine.as2IsNaN(ovDrainRaw)) {
+                        var ovDrainClamped = TooltipEngine.as2Less(ovDrainRaw, 0) ? 0 : (TooltipEngine.as2Greater(ovDrainRaw, 1) ? 1 : ovDrainRaw);
+                        var ovDrainTotal = Math.round((1 + ovDrainClamped) * 100) / 100;
+                        var ovDrainPct = Math.round(ovDrainClamped * 100);
+                        result.push(indent, "<FONT COLOR='", TooltipEngine.TooltipConstants.COL_HL, "'>", TooltipEngine.TooltipConstants.TAG_OVERRIDE, " </FONT><FONT COLOR='", TooltipEngine.TooltipConstants.COL_CRIT, "'>暴击破盾效率</FONT> → ", ovDrainTotal, "×（额外 +", ovDrainPct, "% 护盾消耗）<BR>");
+                    }
                 }
                 if (statsObj.override.magicdefence) {
                     result.push(indent, TooltipEngine.TooltipTextBuilder.quickBuildMagicDefence(ctx, statsObj.override.magicdefence, TooltipEngine.TooltipConstants.TXT_OVERRIDE));
@@ -4451,6 +4480,9 @@ var TooltipEngine;
                 if (statsObj.override.ammoConversion === "slug") {
                     result.push(indent, TooltipEngine.TooltipConstants.LBL_BULLET_TYPE, " → 独头弹<BR>", indent, "独头基础威力 = 单丸基础威力 × 原弹丸数 ÷ 4<BR>", indent, TooltipEngine.TooltipConstants.LBL_PELLET_COUNT, " → 1<BR>", indent, "基础弹速至少为 80，再计入弹速配件<BR>");
                 }
+                else if (statsObj.override.ammoConversion === "focusSingle") {
+                    result.push(indent, TooltipEngine.TooltipConstants.LBL_BULLET_TYPE, " → 聚能独芯弹（放弃穿刺，转为单目标实弹）<BR>");
+                }
                 if (statsObj.override.bullet || statsObj.override.bulletrename) {
                     var bulletDisplay = statsObj.override.bulletrename
                         ? statsObj.override.bulletrename
@@ -4476,6 +4508,15 @@ var TooltipEngine;
                     }
                     else if (mergeCritRaw === TooltipEngine.TooltipConstants.TIP_CRIT_FULL_HP) {
                         result.push(indent, "<FONT COLOR='", TooltipEngine.TooltipConstants.COL_INFO, "'>", TooltipEngine.TooltipConstants.TAG_MERGE, "</FONT> ", TooltipEngine.TooltipTextBuilder.quickBuildCriticalHit(ctx, mergeCritRaw));
+                    }
+                }
+                if (TooltipEngine.as2NotEqual(statsObj.merge.critShieldDrainBonus, undefined)) {
+                    var mergeDrainRaw = TooltipEngine.as2Number(statsObj.merge.critShieldDrainBonus);
+                    if (!TooltipEngine.as2IsNaN(mergeDrainRaw) && TooltipEngine.as2Greater(mergeDrainRaw, 0)) {
+                        var mergeDrainClamped = TooltipEngine.as2Greater(mergeDrainRaw, 1) ? 1 : mergeDrainRaw;
+                        var mergeDrainTotal = Math.round((1 + mergeDrainClamped) * 100) / 100;
+                        var mergeDrainPct = Math.round(mergeDrainClamped * 100);
+                        result.push(indent, "<FONT COLOR='", TooltipEngine.TooltipConstants.COL_INFO, "'>", TooltipEngine.TooltipConstants.TAG_MERGE, "</FONT> <FONT COLOR='", TooltipEngine.TooltipConstants.COL_CRIT, "'>暴击破盾效率</FONT> → 保底 ", mergeDrainTotal, "×（额外 +", mergeDrainPct, "% 护盾消耗）<BR>");
                     }
                 }
                 if (statsObj.merge.magicdefence) {
@@ -4540,6 +4581,8 @@ var TooltipEngine;
                 return "";
             if (isGrayGooEtchBehavior(ctx, behavior))
                 return buildGrayGooEtchSummary(ctx, behavior);
+            if (isProgressiveVulnerabilityOnly(ctx, behavior))
+                return buildProgressiveVulnerabilitySummary(ctx, behavior);
             if (isGrayGooBehavior(ctx, behavior))
                 return buildGrayGooSummary(ctx, behavior);
             var parts = [];
@@ -4587,6 +4630,10 @@ var TooltipEngine;
                 return;
             if (isGrayGooEtchBehavior(ctx, behavior)) {
                 appendGrayGooEtchBehavior(ctx, result, indent, behavior);
+                return;
+            }
+            if (isProgressiveVulnerabilityOnly(ctx, behavior)) {
+                appendProgressiveVulnerabilityBehavior(ctx, result, indent, behavior);
                 return;
             }
             if (isGrayGooBehavior(ctx, behavior)) {
@@ -4658,6 +4705,56 @@ var TooltipEngine;
             if (TooltipEngine.as2Greater(summary.length, 0))
                 result.push(indent, "  ", summary, "<BR>");
             result.push(indent, "  蚀刻未引爆期间不叠加不刷新；目标提前阵亡不触发<BR>");
+        }
+        function isProgressiveVulnerabilityOnly(ctx, behavior) {
+            if (!behavior)
+                return false;
+            if (TooltipEngine.as2NotEqual(String(behavior.type), "toughnessVulnerabilityPrimer"))
+                return false;
+            var crumble = TooltipEngine.as2Number(behavior.crumblePerMilestone);
+            var execMax = TooltipEngine.as2Number(behavior.executeAtMax);
+            return !TooltipEngine.as2Greater(crumble, 0) && !TooltipEngine.as2Greater(execMax, 0);
+        }
+        function buildProgressiveVulnerabilitySummary(ctx, behavior) {
+            var parts = [];
+            if (TooltipEngine.as2NotEqual(behavior.maxStacks, undefined)) {
+                var maxSt = TooltipEngine.as2Number(behavior.maxStacks);
+                var dmgPer = TooltipEngine.as2Number(behavior.damagePerStack);
+                var summaryText = "聚束易伤：上限" + maxSt + "层";
+                if (!TooltipEngine.as2IsNaN(dmgPer) && TooltipEngine.as2Greater(dmgPer, 0)) {
+                    var maxPct = Math.round(maxSt * dmgPer * 1000) / 10;
+                    summaryText += "，每层+" + formatPercent(ctx, dmgPer) + "（最高+" + maxPct + "%）";
+                }
+                parts.push(summaryText);
+            }
+            if (TooltipEngine.as2NotEqual(behavior.decayDelay, undefined)) {
+                parts.push("停火" + formatFramesAsSeconds(ctx, behavior.decayDelay) + "后衰减");
+            }
+            return parts.join("，");
+        }
+        function appendProgressiveVulnerabilityBehavior(ctx, result, indent, behavior) {
+            result.push(indent, "<FONT COLOR='", TooltipEngine.TooltipConstants.COL_USE_SWITCH, "'>", TooltipEngine.TooltipConstants.LBL_RAY_FOCUS_BEHAVIOR, "</FONT><BR>");
+            var maxSt = TooltipEngine.as2Number(behavior.maxStacks);
+            var dmgPer = TooltipEngine.as2Number(behavior.damagePerStack);
+            var overview = [];
+            if (!TooltipEngine.as2IsNaN(maxSt))
+                overview.push("上限" + maxSt + "层");
+            if (!TooltipEngine.as2IsNaN(dmgPer) && TooltipEngine.as2Greater(dmgPer, 0)) {
+                var maxPct = !TooltipEngine.as2IsNaN(maxSt) ? (Math.round(maxSt * dmgPer * 1000) / 10) : 0;
+                overview.push("每层+" + formatPercent(ctx, dmgPer) + (TooltipEngine.as2Greater(maxPct, 0) ? "（最高+" + maxPct + "%）" : ""));
+            }
+            if (TooltipEngine.as2Greater(overview.length, 0))
+                result.push(indent, "  ", overview.join("，"), "<BR>");
+            var timing = [];
+            if (TooltipEngine.as2NotEqual(behavior.hitStacks, undefined))
+                timing.push(TooltipEngine.TooltipConstants.LBL_HIT_STACKS + " " + behavior.hitStacks + "层");
+            if (TooltipEngine.as2NotEqual(behavior.decayDelay, undefined))
+                timing.push(TooltipEngine.TooltipConstants.LBL_DECAY_DELAY + " " + formatFramesAsSeconds(ctx, behavior.decayDelay));
+            if (TooltipEngine.as2NotEqual(behavior.decayInterval, undefined))
+                timing.push(TooltipEngine.TooltipConstants.LBL_DECAY_INTERVAL + " " + formatFramesAsSeconds(ctx, behavior.decayInterval));
+            if (TooltipEngine.as2Greater(timing.length, 0))
+                result.push(indent, "  ", timing.join("；"), "<BR>");
+            result.push(indent, "  与灰蛊等同类易伤取最高值，不叠乘<BR>");
         }
         function isGrayGooBehavior(ctx, behavior) {
             return TooltipEngine.as2Equal(String(behavior.type), "grayGooPrimer") || TooltipEngine.as2NotEqual(behavior.hitStacks, undefined) || TooltipEngine.as2NotEqual(behavior.crumblePerMilestone, undefined) || TooltipEngine.as2NotEqual(behavior.executeAtMax, undefined);

@@ -1613,6 +1613,7 @@ class org.flashNight.arki.item.equipment.EquipmentTestSuite {
         result += testEquipmentCalculator_QualifiedHandgunHitBehavior();
         result += testEquipmentCalculator_GrayGooCompleteProfileContract();
         result += testEquipmentCalculator_GunShieldProfile();
+        result += testEquipmentCalculator_CritShieldDrainAndFocusSingle();
 
         return result;
     }
@@ -2026,6 +2027,89 @@ class org.flashNight.arki.item.equipment.EquipmentTestSuite {
             : "✗ 切手技形态配置测试失败（长枪=" + baseLonggun.子弹威力 + "/" +
               baseLonggun.击倒率 + "，挂环=" + ringLonggun.子弹威力 + "/" +
               ringLonggun.击倒率 + "，刀/踢=" + blade.子弹威力 + "/" + kick.子弹威力 + "）\n";
+    }
+
+    /**
+     * P1 暴击破盾增益钳制 + P2 聚能独芯弹转换回归：
+     * - critShieldDrainBonus 归一化钳制在 [0, 1.0]
+     * - focusSingle 仅转换长枪非射线单弹丸穿刺枪械，忽略普通弹/联弹霰弹/手枪
+     */
+    private static function testEquipmentCalculator_CritShieldDrainAndFocusSingle():String {
+        EquipmentConfigManager.loadConfig({levelStatList: [1, 1.0], decimalPropDict: {}});
+
+        ModRegistry.loadModData([
+            {name: "测试烈性火药_盾", use: "长枪", stats: {merge: {critShieldDrainBonus: 0.8}}},
+            {name: "测试超限破盾_盾", use: "长枪", stats: {merge: {critShieldDrainBonus: 2.5}}},
+            {name: "测试负值破盾_盾", use: "长枪", stats: {merge: {critShieldDrainBonus: -0.5}}},
+            {name: "测试聚能独芯_改", use: "长枪,手枪", stats: {lockOverride: {ammoConversion: "focusSingle"}}}
+        ]);
+
+        var registry:Object = {
+            测试烈性火药_盾: ModRegistry.getModData("测试烈性火药_盾"),
+            测试超限破盾_盾: ModRegistry.getModData("测试超限破盾_盾"),
+            测试负值破盾_盾: ModRegistry.getModData("测试负值破盾_盾"),
+            测试聚能独芯_改: ModRegistry.getModData("测试聚能独芯_改")
+        };
+        var cfg:Object = EquipmentConfigManager.getFullConfig();
+
+        var resDrain:Object = EquipmentCalculator.calculatePure(
+            {name: "测试步枪", use: "长枪", data: {power: 100}},
+            {level: 1, mods: ["测试烈性火药_盾"]}, cfg, registry);
+        if (Math.abs(Number(resDrain.data.critShieldDrainBonus) - 0.8) > 0.001) {
+            return "✗ critShieldDrainBonus 0.8 合并失败（actual=" + resDrain.data.critShieldDrainBonus + "）\n";
+        }
+
+        var resClampMax:Object = EquipmentCalculator.calculatePure(
+            {name: "测试步枪", use: "长枪", data: {power: 100}},
+            {level: 1, mods: ["测试超限破盾_盾"]}, cfg, registry);
+        if (resClampMax.data.critShieldDrainBonus !== 1.0) {
+            return "✗ critShieldDrainBonus 上限钳制失败（actual=" + resClampMax.data.critShieldDrainBonus + "，期望 1）\n";
+        }
+
+        var resClampMin:Object = EquipmentCalculator.calculatePure(
+            {name: "测试步枪", use: "长枪", data: {power: 100}},
+            {level: 1, mods: ["测试负值破盾_盾"]}, cfg, registry);
+        if (resClampMin.data.critShieldDrainBonus !== 0) {
+            return "✗ critShieldDrainBonus 下限钳制失败（actual=" + resClampMin.data.critShieldDrainBonus + "，期望 0）\n";
+        }
+
+        var resFocus:Object = EquipmentCalculator.calculatePure(
+            {name: "穿刺狙击枪", use: "长枪", weapontype: "狙击步枪", data: {power: 100, bullet: "穿刺子弹", split: 1}},
+            {level: 1, mods: ["测试聚能独芯_改"]}, cfg, registry);
+        if (resFocus.data.bullet != "精制普通子弹" || resFocus.data.bulletrename != "聚能独芯弹" || resFocus.data.split !== 1) {
+            return "✗ focusSingle 合格穿刺长枪转换失败（bullet=" + resFocus.data.bullet +
+                   ", rename=" + resFocus.data.bulletrename + ", split=" + resFocus.data.split + "）\n";
+        }
+
+        var resNormal:Object = EquipmentCalculator.calculatePure(
+            {name: "普通狙击枪", use: "长枪", weapontype: "狙击步枪", data: {power: 100, bullet: "普通子弹", split: 1}},
+            {level: 1, mods: ["测试聚能独芯_改"]}, cfg, registry);
+        if (resNormal.data.bullet != "普通子弹" || resNormal.data.bulletrename != undefined) {
+            return "✗ focusSingle 不应转换普通子弹长枪\n";
+        }
+
+        var resRayName:Object = EquipmentCalculator.calculatePure(
+            {name: "射线步枪", use: "长枪", weapontype: "能量枪", data: {power: 100, bullet: "磁暴射线", split: 1}},
+            {level: 1, mods: ["测试聚能独芯_改"]}, cfg, registry);
+        if (resRayName.data.bullet != "磁暴射线" || resRayName.data.bulletrename != undefined) {
+            return "✗ focusSingle 不应转换射线弹长枪\n";
+        }
+
+        var resMulti:Object = EquipmentCalculator.calculatePure(
+            {name: "穿刺霰弹", use: "长枪", weapontype: "霰弹枪", data: {power: 100, bullet: "穿刺子弹", split: 4}},
+            {level: 1, mods: ["测试聚能独芯_改"]}, cfg, registry);
+        if (resMulti.data.bullet != "穿刺子弹" || resMulti.data.split !== 4 || resMulti.data.bulletrename != undefined) {
+            return "✗ focusSingle 不应转换多弹丸穿刺长枪\n";
+        }
+
+        var resPistol:Object = EquipmentCalculator.calculatePure(
+            {name: "穿刺手枪", use: "手枪", weapontype: "手枪", data: {power: 100, bullet: "穿刺子弹", split: 1}},
+            {level: 1, mods: ["测试聚能独芯_改"]}, cfg, registry);
+        if (resPistol.data.bullet != "穿刺子弹" || resPistol.data.bulletrename != undefined) {
+            return "✗ focusSingle 不应转换手枪\n";
+        }
+
+        return "✓ 暴击破盾增益与聚能独芯转换测试通过\n";
     }
 
     /**

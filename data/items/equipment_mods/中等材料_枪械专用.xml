@@ -35,8 +35,12 @@
                 <accuracy>-10</accuracy>  <!-- 命中期望伤害: -2.62% -->
                 <diffusion>5</diffusion>
             </flat>
+            <merge>
+                <critShieldDrainBonus>0.8</critShieldDrainBonus>
+            </merge>
         </stats>
-        <description>高能量火药,数值暴击率增加30个百分点,但精准度降低10点、扩散增加5点。</description>
+        <description>高能量火药,数值暴击率增加30个百分点,但精准度降低10点、扩散增加5点。
+        暴击命中护盾时额外消耗相当于被吸收伤害80%的护盾容量（总计1.8倍耗盾，不增加穿透后的生命伤害）。</description>
         <tag>弹药</tag>
     </mod>
 
@@ -103,7 +107,8 @@
             </useSwitch>
         </stats>
         <description>消除枪口火光与射击声,大幅降低被敌人察觉的风险。
-        附加收割残血敌人的能力；用于近战型长枪时可回收惯性能量并提供电力。</description>
+        附加收割残血敌人的能力；用于近战型长枪时可回收惯性能量并提供电力。
+        装备于狙击步枪/反器材武器时，可将通用战技「潜行瞄准」强化为2.2倍战术暴击并延长持续窗口。</description>
     </mod>
 
     <mod>

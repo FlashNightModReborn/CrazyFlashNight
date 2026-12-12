@@ -242,8 +242,8 @@ class org.flashNight.arki.item.equipment.ClosedModPolicyTest {
         var sniper = itemFor(ItemUtil.itemDataDict.Sniper);
         sniper.value.tier = "墨冰";
         var scenarios:Array = [
-            {mods:[barrel,scope], damage:"破击", element:"精英", refund:15, power:2434},
-            {mods:[scope,barrel], damage:"物理", refund:25, power:2633},
+            {mods:[barrel,scope], damage:"破击", element:"精英", refund:15, power:2139},
+            {mods:[scope,barrel], damage:"物理", refund:25, power:2314},
             {mods:[barrel,coating], damage:"破击", element:"毒", refund:0},
             {mods:[coating,barrel], damage:"物理", refund:25},
             {mods:[scope,ray,coating], damage:"破击", element:"毒", refund:0, bullet:"热能射线"},

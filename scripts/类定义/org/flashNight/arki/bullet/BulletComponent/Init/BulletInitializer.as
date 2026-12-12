@@ -298,12 +298,23 @@ class org.flashNight.arki.bullet.BulletComponent.Init.BulletInitializer {
             if (!Obj.暴击 && shooter.暴击) {
                 Obj.暴击 = shooter.暴击;
             }
+            if (Obj.critShieldDrainBonus === undefined && shooter.暴击破盾 != undefined) {
+                var shooterDrain:Number = Number(shooter.暴击破盾);
+                if (isFinite(shooterDrain)) {
+                    Obj.critShieldDrainBonus = shooterDrain;
+                }
+            }
         }
         // 暴击率加成（药剂/酒水 buff 写入 shooter.暴击率）：与子弹既有暴击判定并行，
         // 统一委托 CritResolver 合成为非连乘判定（取较高倍率）
         var critRateBonus:Number = Number(shooter.暴击率);
         if (critRateBonus > 0) {
             Obj.暴击 = CritResolver.composeWithBonusRate(Obj.暴击, critRateBonus);
+        }
+        // 池 B 战术暴击（如潜行瞄准）：与常规池仅取较高倍率，严禁连乘
+        var tacticalMult:Number = Number(Obj.__tacticalCritMult);
+        if (tacticalMult > 1 && isFinite(tacticalMult)) {
+            Obj.暴击 = CritResolver.composeTacticalCrit(Obj.暴击, tacticalMult);
         }
     }
     

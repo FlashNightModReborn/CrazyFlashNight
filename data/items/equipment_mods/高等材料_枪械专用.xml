@@ -140,6 +140,7 @@
         </stats>
         <description>消除枪口火光与射击声,远距离狙击不惊动目标。
         强化收割残血敌人的能力。
+        装备于狙击步枪/反器材武器时，可将通用战技「潜行瞄准」强化为2.2倍战术暴击并延长持续窗口。
         在NOAH结构支持下额外提升威力。</description>
     </mod>
 
@@ -666,6 +667,21 @@
                 <damagetype>魔法</damagetype>
                 <magictype>电</magictype>
                 <impact>100</impact>
+                <hitBehavior>
+                    <type>toughnessVulnerabilityPrimer</type>
+                    <stackGroup>grayGooVulnerability</stackGroup>
+                    <profileId>singleRayFocus</profileId>
+                    <decayDelay>90</decayDelay>
+                    <decayInterval>15</decayInterval>
+                    <maxStacks>12</maxStacks>
+                    <hitStacks>1</hitStacks>
+                    <breakStacks>1</breakStacks>
+                    <milestoneInterval>12</milestoneInterval>
+                    <damagePerStack>0.015</damagePerStack>
+                    <crumblePerMilestone>0</crumblePerMilestone>
+                    <executeAtMax>0</executeAtMax>
+                    <sameSourceOnly>true</sameSourceOnly>
+                </hitBehavior>
             </override>
             <percentage>
                 <power>9</power>
@@ -687,7 +703,8 @@
             </bulletSwitch>
         </stats>
         <description>微型化特斯拉电弧模块,将完整线圈组压缩至弹药尺寸。
-        受限于微型电容储能,仅能维持单目标低压电弧,无法形成连锁。</description>
+        受限于微型电容储能,仅能维持单目标低压电弧,无法形成连锁。
+        持续命中单目标叠加聚束易伤，最多12层每层+1.5%易伤（最高+18%），停火3秒后逐层衰减，与灰蛊等同类易伤取最高值不叠乘。</description>
         <tag>弹药</tag>
     </mod>
     <mod>
@@ -742,6 +759,21 @@
                 <damagetype>魔法</damagetype>
                 <magictype>波</magictype>
                 <impact>100</impact>
+                <hitBehavior>
+                    <type>toughnessVulnerabilityPrimer</type>
+                    <stackGroup>grayGooVulnerability</stackGroup>
+                    <profileId>singleRayFocus</profileId>
+                    <decayDelay>90</decayDelay>
+                    <decayInterval>15</decayInterval>
+                    <maxStacks>12</maxStacks>
+                    <hitStacks>1</hitStacks>
+                    <breakStacks>1</breakStacks>
+                    <milestoneInterval>12</milestoneInterval>
+                    <damagePerStack>0.015</damagePerStack>
+                    <crumblePerMilestone>0</crumblePerMilestone>
+                    <executeAtMax>0</executeAtMax>
+                    <sameSourceOnly>true</sameSourceOnly>
+                </hitBehavior>
             </override>
             <percentage>
                 <power>9</power>
@@ -763,7 +795,8 @@
             </bulletSwitch>
         </stats>
         <description>便携式折射棱镜组,利用弹药化学能激发光束。
-        受限于枪管空间无法容纳完整棱镜阵列,仅输出单目标散焦光束。</description>
+        受限于枪管空间无法容纳完整棱镜阵列,仅输出单目标散焦光束。
+        持续命中单目标叠加聚束易伤，最多12层每层+1.5%易伤（最高+18%），停火3秒后逐层衰减，与灰蛊等同类易伤取最高值不叠乘。</description>
         <tag>弹药</tag>
     </mod>
     <mod>
@@ -816,6 +849,21 @@
                 <damagetype>魔法</damagetype>
                 <magictype>波</magictype>
                 <impact>100</impact>
+                <hitBehavior>
+                    <type>toughnessVulnerabilityPrimer</type>
+                    <stackGroup>grayGooVulnerability</stackGroup>
+                    <profileId>singleRayFocus</profileId>
+                    <decayDelay>90</decayDelay>
+                    <decayInterval>15</decayInterval>
+                    <maxStacks>12</maxStacks>
+                    <hitStacks>1</hitStacks>
+                    <breakStacks>1</breakStacks>
+                    <milestoneInterval>12</milestoneInterval>
+                    <damagePerStack>0.015</damagePerStack>
+                    <crumblePerMilestone>0</crumblePerMilestone>
+                    <executeAtMax>0</executeAtMax>
+                    <sameSourceOnly>true</sameSourceOnly>
+                </hitBehavior>
             </override>
             <percentage>
                 <interval>50</interval>
@@ -838,7 +886,8 @@
             </bulletSwitch>
         </stats>
         <description>便携式辉光谐振腔,化学能驱动的荧光激发器。
-        腔体谐振条件不佳,仅能输出暗金色单目标光束。</description>
+        腔体谐振条件不佳,仅能输出暗金色单目标光束。
+        持续命中单目标叠加聚束易伤，最多12层每层+1.5%易伤（最高+18%），停火3秒后逐层衰减，与灰蛊等同类易伤取最高值不叠乘。</description>
         <tag>弹药</tag>
     </mod>
     <mod>
@@ -895,6 +944,21 @@
                 <damagetype>魔法</damagetype>
                 <magictype>波</magictype>
                 <impact>100</impact>
+                <hitBehavior>
+                    <type>toughnessVulnerabilityPrimer</type>
+                    <stackGroup>grayGooVulnerability</stackGroup>
+                    <profileId>singleRayFocus</profileId>
+                    <decayDelay>90</decayDelay>
+                    <decayInterval>15</decayInterval>
+                    <maxStacks>12</maxStacks>
+                    <hitStacks>1</hitStacks>
+                    <breakStacks>1</breakStacks>
+                    <milestoneInterval>12</milestoneInterval>
+                    <damagePerStack>0.015</damagePerStack>
+                    <crumblePerMilestone>0</crumblePerMilestone>
+                    <executeAtMax>0</executeAtMax>
+                    <sameSourceOnly>true</sameSourceOnly>
+                </hitBehavior>
             </override>
             <percentage>
                 <power>9</power>
@@ -916,7 +980,8 @@
             </bulletSwitch>
         </stats>
         <description>便携式双频棱栅模块,化学能驱动的多波段发射器。
-        受限口径仅能安装双层棱栅,无法触发完整色散连锁与分裂。</description>
+        受限口径仅能安装双层棱栅,无法触发完整色散连锁与分裂。
+        持续命中单目标叠加聚束易伤，最多12层每层+1.5%易伤（最高+18%），停火3秒后逐层衰减，与灰蛊等同类易伤取最高值不叠乘。</description>
         <tag>弹药</tag>
     </mod>
     <mod>
@@ -969,6 +1034,21 @@
                 <damagetype>魔法</damagetype>
                 <magictype>波</magictype>
                 <impact>100</impact>
+                <hitBehavior>
+                    <type>toughnessVulnerabilityPrimer</type>
+                    <stackGroup>grayGooVulnerability</stackGroup>
+                    <profileId>singleRayFocus</profileId>
+                    <decayDelay>90</decayDelay>
+                    <decayInterval>15</decayInterval>
+                    <maxStacks>12</maxStacks>
+                    <hitStacks>1</hitStacks>
+                    <breakStacks>1</breakStacks>
+                    <milestoneInterval>12</milestoneInterval>
+                    <damagePerStack>0.015</damagePerStack>
+                    <crumblePerMilestone>0</crumblePerMilestone>
+                    <executeAtMax>0</executeAtMax>
+                    <sameSourceOnly>true</sameSourceOnly>
+                </hitBehavior>
             </override>
             <percentage>
                 <power>5</power>
@@ -998,7 +1078,8 @@
         </stats>
         <description>便携式谐振编织器,化学能驱动的多频干涉模块。
         枪管长度不足以容纳完整干涉腔,仅输出三色编织光束,无法形成穿透连锁。
-        在电力结构支持下,先结算原生暴击与其他固定加成;数值暴击率不足30%时补足至30%,不会直接增加30个百分点。</description>
+        在电力结构支持下,先结算原生暴击与其他固定加成;数值暴击率不足30%时补足至30%,不会直接增加30个百分点。
+        持续命中单目标叠加聚束易伤，最多12层每层+1.5%易伤（最高+18%），停火3秒后逐层衰减，与灰蛊等同类易伤取最高值不叠乘。</description>
         <tag>弹药</tag>
     </mod>
     <mod>
@@ -1057,6 +1138,21 @@
                 <damagetype>破击</damagetype>
                 <magictype>热</magictype>
                 <impact>100</impact>
+                <hitBehavior>
+                    <type>toughnessVulnerabilityPrimer</type>
+                    <stackGroup>grayGooVulnerability</stackGroup>
+                    <profileId>singleRayFocus</profileId>
+                    <decayDelay>90</decayDelay>
+                    <decayInterval>15</decayInterval>
+                    <maxStacks>12</maxStacks>
+                    <hitStacks>1</hitStacks>
+                    <breakStacks>1</breakStacks>
+                    <milestoneInterval>12</milestoneInterval>
+                    <damagePerStack>0.015</damagePerStack>
+                    <crumblePerMilestone>0</crumblePerMilestone>
+                    <executeAtMax>0</executeAtMax>
+                    <sameSourceOnly>true</sameSourceOnly>
+                </hitBehavior>
             </override>
             <percentage>
                 <power>14</power>
@@ -1075,7 +1171,8 @@
             </bulletSwitch>
         </stats>
         <description>便携式热辐射聚焦器,化学能驱动的红外激发模块。
-        仅能输出低频远红外,能量被目标表面大量吸收,无法贯穿。</description>
+        仅能输出低频远红外,能量被目标表面大量吸收,无法贯穿。
+        持续命中单目标叠加聚束易伤，最多12层每层+1.5%易伤（最高+18%），停火3秒后逐层衰减，与灰蛊等同类易伤取最高值不叠乘。</description>
         <tag>弹药</tag>
     </mod>
     <mod>
@@ -1133,6 +1230,21 @@
                 <damagetype>魔法</damagetype>
                 <magictype>波</magictype>
                 <impact>100</impact>
+                <hitBehavior>
+                    <type>toughnessVulnerabilityPrimer</type>
+                    <stackGroup>grayGooVulnerability</stackGroup>
+                    <profileId>singleRayFocus</profileId>
+                    <decayDelay>90</decayDelay>
+                    <decayInterval>15</decayInterval>
+                    <maxStacks>12</maxStacks>
+                    <hitStacks>1</hitStacks>
+                    <breakStacks>1</breakStacks>
+                    <milestoneInterval>12</milestoneInterval>
+                    <damagePerStack>0.015</damagePerStack>
+                    <crumblePerMilestone>0</crumblePerMilestone>
+                    <executeAtMax>0</executeAtMax>
+                    <sameSourceOnly>true</sameSourceOnly>
+                </hitBehavior>
             </override>
             <percentage>
                 <power>5</power>
@@ -1153,7 +1265,8 @@
             </bulletSwitch>
         </stats>
         <description>便携式涡旋发生器,化学能驱动的磁约束螺旋模块。
-        单级超导线圈磁约束场强度不足,仅输出淡蓝色单目标螺旋。</description>
+        单级超导线圈磁约束场强度不足,仅输出淡蓝色单目标螺旋。
+        持续命中单目标叠加聚束易伤，最多12层每层+1.5%易伤（最高+18%），停火3秒后逐层衰减，与灰蛊等同类易伤取最高值不叠乘。</description>
         <tag>弹药</tag>
     </mod>
     <mod>
@@ -1205,6 +1318,21 @@
                 <damagetype>魔法</damagetype>
                 <magictype>波</magictype>
                 <impact>100</impact>
+                <hitBehavior>
+                    <type>toughnessVulnerabilityPrimer</type>
+                    <stackGroup>grayGooVulnerability</stackGroup>
+                    <profileId>singleRayFocus</profileId>
+                    <decayDelay>90</decayDelay>
+                    <decayInterval>15</decayInterval>
+                    <maxStacks>12</maxStacks>
+                    <hitStacks>1</hitStacks>
+                    <breakStacks>1</breakStacks>
+                    <milestoneInterval>12</milestoneInterval>
+                    <damagePerStack>0.015</damagePerStack>
+                    <crumblePerMilestone>0</crumblePerMilestone>
+                    <executeAtMax>0</executeAtMax>
+                    <sameSourceOnly>true</sameSourceOnly>
+                </hitBehavior>
             </override>
             <multiplier>
                 <power>6</power>
@@ -1223,7 +1351,8 @@
             </bulletSwitch>
         </stats>
         <description>便携式波能聚焦器,化学能驱动的定向能量模块。
-        蓄能不足,仅输出纤细单目标光矛,穿透深度有限。</description>
+        蓄能不足,仅输出纤细单目标光矛,穿透深度有限。
+        持续命中单目标叠加聚束易伤，最多12层每层+1.5%易伤（最高+18%），停火3秒后逐层衰减，与灰蛊等同类易伤取最高值不叠乘。</description>
         <tag>弹药</tag>
     </mod>
     <mod>
@@ -1276,6 +1405,21 @@
                 <damagetype>魔法</damagetype>
                 <magictype>能</magictype>
                 <impact>100</impact>
+                <hitBehavior>
+                    <type>toughnessVulnerabilityPrimer</type>
+                    <stackGroup>grayGooVulnerability</stackGroup>
+                    <profileId>singleRayFocus</profileId>
+                    <decayDelay>90</decayDelay>
+                    <decayInterval>15</decayInterval>
+                    <maxStacks>12</maxStacks>
+                    <hitStacks>1</hitStacks>
+                    <breakStacks>1</breakStacks>
+                    <milestoneInterval>12</milestoneInterval>
+                    <damagePerStack>0.015</damagePerStack>
+                    <crumblePerMilestone>0</crumblePerMilestone>
+                    <executeAtMax>0</executeAtMax>
+                    <sameSourceOnly>true</sameSourceOnly>
+                </hitBehavior>
             </override>
             <percentage>
                 <power>2</power>
@@ -1297,7 +1441,8 @@
                 </bullet>
             </bulletSwitch>
         </stats>
-        <description>便携式等离子约束环,化学能驱动的等离子激发模块，输出稀薄单目标等离子束。</description>
+        <description>便携式等离子约束环,化学能驱动的等离子激发模块，输出稀薄单目标等离子束。
+        持续命中单目标叠加聚束易伤，最多12层每层+1.5%易伤（最高+18%），停火3秒后逐层衰减，与灰蛊等同类易伤取最高值不叠乘。</description>
         <tag>弹药</tag>
     </mod>
     <mod>

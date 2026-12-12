@@ -61,7 +61,16 @@ class org.flashNight.arki.component.Damage.CritDamageHandle extends BaseDamageHa
             ? critFn(bullet)
             : CritResolver.evaluateFallback(critFn, bullet);
         if (mult > 1) {
-            bullet.__critShieldPower = bullet.子弹威力 * mult;
+            var shieldPow:Number = bullet.子弹威力 * mult;
+            if (bullet.是否为敌人 !== true && shooter != null && bullet.__huofengFinalPower !== true) {
+                var dmgBonus:Number = (bullet.__huofengDamageSnapshot != undefined)
+                    ? Number(bullet.__huofengDamageSnapshot)
+                    : (shooter.伤害加成 | 0);
+                if (dmgBonus > 0 && isFinite(dmgBonus)) {
+                    shieldPow += dmgBonus * CritResolver.CRIT_SHIELD_POWER_BONUS_RATIO;
+                }
+            }
+            bullet.__critShieldPower = shieldPow;
             bullet.破坏力 *= mult;
             if (result != null) {
                 result._efFlags |= 64; // EF_CRIT (bit 6)

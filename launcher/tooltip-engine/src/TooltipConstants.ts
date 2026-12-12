@@ -120,6 +120,7 @@ namespace TooltipEngine {
         export const LBL_SCOPE_WEAPON_TYPE: string = "武器子类";
         export const LBL_HIT_BEHAVIOR: string = "命中行为标记";
         export const LBL_GRAY_GOO_BEHAVIOR: string = "灰蛊蚀刻";
+        export const LBL_RAY_FOCUS_BEHAVIOR: string = "聚束渐进易伤";
         export const LBL_MARK_DURATION: string = "命中维持";
         export const LBL_BREAK_EXTEND: string = "破韧续时";
         export const LBL_MAX_DURATION: string = "持续上限";
@@ -285,6 +286,7 @@ namespace TooltipEngine {
             toughness: "韧性加成",
             lazymiss: "高危回避",
             criticalhit: "<FONT COLOR='" + COL_CRIT + "'>数值暴击率</FONT>",
+            critShieldDrainBonus: "<FONT COLOR='" + COL_CRIT + "'>暴击破盾效率</FONT>",
             poison: "<FONT COLOR='" + COL_POISON + "'>剧毒性</FONT>",
             vampirism: "<FONT COLOR='" + COL_VAMP + "'>吸血</FONT>",
             rout: "<FONT COLOR='" + COL_ROUT + "'>击溃</FONT>",
@@ -318,6 +320,7 @@ namespace TooltipEngine {
             toughness: 33,
             lazymiss: 34,
             criticalhit: 40.5,
+            critShieldDrainBonus: 40.7,
             poison: 41,
             vampirism: 42,
             rout: 43,

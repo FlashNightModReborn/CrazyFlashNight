@@ -12,6 +12,8 @@ $focusedRun=@{
         'scripts/类定义/org/flashNight/arki/component/Buff/BuffManager.as'
         'scripts/类定义/org/flashNight/arki/component/Damage/DamageCalculator.as'
         'scripts/类定义/org/flashNight/arki/unit/Action/Regeneration/HealApplier.as'
+        'scripts/类定义/org/flashNight/arki/unit/Action/Skill/StealthSnipeSkill.as'
+        'scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Init/BulletInitializer.as'
     )
     ExpectedTracePatterns=@('(?m)^HuofengStandardDamage Complete\r?$','(?m)^\[HuofengContractTest\] [1-9][0-9]* passed, 0 failed\r?$','(?m)^HuofengContractTest Complete\r?$')
     SuccessSummary='Huofeng native damage pipeline, typed heat labels, read-only Buff status, HP and paid revival contracts'

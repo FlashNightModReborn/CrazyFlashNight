@@ -2,6 +2,9 @@
 import org.flashNight.arki.component.Shield.Shield;
 import org.flashNight.arki.component.StatHandler.*;
 import org.flashNight.naki.RandomNumberEngine.PinkNoiseEngine;
+import org.flashNight.arki.unit.Action.Skill.StealthSnipeSkill;
+import org.flashNight.arki.component.Buff.BuffManager;
+import org.flashNight.arki.bullet.BulletComponent.Init.BulletInitializer;
 
 /**
  * DamageHandlersTest - 各伤害处理器的单元测试与管线性能基准
@@ -94,6 +97,7 @@ class org.flashNight.arki.component.Damage.DamageHandlersTest {
         test_Crit_盾强定向穿透();
         test_Crit_护盾容量额外削减与安全边界();
         test_CritResolver_规范化与非连乘合成();
+        test_StealthSnipeSkill_全契约();
 
         test_DodgeState_默认路径();
         test_DodgeState_跳弹();
@@ -244,6 +248,33 @@ class org.flashNight.arki.component.Damage.DamageHandlersTest {
         LifeStealDamageHandle.getInstance().handleBulletDamage(stealPassBullet, stealPassShooter, stealPassTarget, null, stealPassRes);
         assertEq(120, stealPassShooter.hp, "Crit盾强-吸血: 120>100允许按原公式吸血");
         assertTrue((stealPassRes._efFlags & 32) != 0, "Crit盾强-吸血: 置位EF_LIFESTEAL");
+
+        // 玩家侧 0.25*伤害加成 计入暴击盾强穿透门槛，敌方不享受该补偿
+        var bonusCritFn:Function = function():Number { return 1.5; };
+        var shield700:Object = {getStrength: function():Number { return 700; }};
+
+        var bonusShooter:Object = {hp:100, hp满血值:500, 伤害加成:1000};
+        var bonusBullet:Object = {破坏力:360, 子弹威力:360, 暴击:bonusCritFn, 吸血:20};
+        var bonusTarget:Object = {hp:300, 损伤值:100, shield:shield700};
+        var bonusRes:DamageResult = freshResult();
+        CritDamageHandle.getInstance().handleBulletDamage(bonusBullet, bonusShooter, bonusTarget, null, bonusRes);
+        assertFloatEq(790, bonusBullet.__critShieldPower, 0.01, "Crit盾强补偿: 玩家 360*1.5 + 1000*0.25 = 790");
+        assertFloatEq(790, CritResolver.shieldPower(bonusBullet), 0.01, "Crit盾强补偿: CritResolver.shieldPower 返回 790");
+        LifeStealDamageHandle.getInstance().handleBulletDamage(bonusBullet, bonusShooter, bonusTarget, null, bonusRes);
+        assertEq(120, bonusShooter.hp, "Crit盾强补偿: 790>700允许玩家吸血穿透");
+
+        var enemyShooter:Object = {hp:100, hp满血值:500, 伤害加成:1000, 是否为敌人:true};
+        var enemyBullet:Object = {破坏力:360, 子弹威力:360, 暴击:bonusCritFn, 吸血:20, 是否为敌人:true};
+        var enemyTarget:Object = {hp:300, 损伤值:100, shield:shield700};
+        var enemyRes:DamageResult = freshResult();
+        CritDamageHandle.getInstance().handleBulletDamage(enemyBullet, enemyShooter, enemyTarget, null, enemyRes);
+        assertFloatEq(540, enemyBullet.__critShieldPower, 0.01, "Crit盾强补偿: 敌方仅 360*1.5 = 540");
+        LifeStealDamageHandle.getInstance().handleBulletDamage(enemyBullet, enemyShooter, enemyTarget, null, enemyRes);
+        assertEq(100, enemyShooter.hp, "Crit盾强补偿: 敌方 540<=700 被盾强阻挡");
+
+        var hfSnapshotBullet:Object = {破坏力:360, 子弹威力:360, 暴击:bonusCritFn, __huofengFinalPower:true};
+        CritDamageHandle.getInstance().handleBulletDamage(hfSnapshotBullet, bonusShooter, null, null, freshResult());
+        assertFloatEq(540, hfSnapshotBullet.__critShieldPower, 0.01, "Crit盾强补偿: 火凤终值子弹不重复叠加0.25*伤害加成");
     }
 
     private static function test_Crit_护盾容量额外削减与安全边界():Void {
@@ -379,7 +410,139 @@ class org.flashNight.arki.component.Damage.DamageHandlersTest {
         assertFloatEq(2.5, composedCustom({}), 0.01, "CritResolver兼容legacy高倍率: 保留2.5");
         assertFloatEq(36, CritResolver.combinedRate(20, 20), 0.01, "CritResolver合成概率: 20%+20%=36%");
         assertFloatEq(79.3, CritResolver.combinedRate(70, 31), 0.01, "CritResolver合成概率: 70%+30%*31%=79.3%");
+
+        var fullHpBullet:Object = {hitTarget: {hp: 100, hp满血值: 100}};
+        var tacOnly:Function = CritResolver.composeTacticalCrit(null, 2.2);
+        assertFloatEq(2.2, tacOnly({}), 0.01, "composeTacticalCrit: 无基础暴击时返回战术倍率2.2");
+        var tacVsFull18:Function = CritResolver.composeTacticalCrit("满血暴击", 1.8);
+        assertFloatEq(1.8, tacVsFull18(fullHpBullet), 0.01, "composeTacticalCrit: 满血1.5 vs 1.8 取大 1.8");
+        var tacVsFull22:Function = CritResolver.composeTacticalCrit("满血暴击", 2.2);
+        assertFloatEq(2.2, tacVsFull22(fullHpBullet), 0.01, "composeTacticalCrit: 满血1.5 vs 2.2 取大 2.2");
+        var tacVsHigh:Function = CritResolver.composeTacticalCrit(function():Number { return 2.5; }, 2.2);
+        assertFloatEq(2.5, tacVsHigh({}), 0.01, "composeTacticalCrit: 高倍率2.5保留2.5不降档不连乘");
+        var tacNoop:Function = CritResolver.composeTacticalCrit("满血暴击", 1.0);
+        assertFloatEq(1.5, tacNoop(fullHpBullet), 0.01, "composeTacticalCrit: 无效战术倍率保留满血暴击1.5");
+
         _root.成功率 = oldSuccessRate;
+    }
+
+    private static function test_StealthSnipeSkill_全契约():Void {
+        var oldSuccessRate = _root.成功率;
+        var hadSkills:Boolean = (_root.主动战技函数 != undefined);
+        var hadLongGunSkills:Boolean = (hadSkills && _root.主动战技函数.长枪 != undefined);
+        var oldStealthHandler = hadLongGunSkills ? _root.主动战技函数.长枪.潜行瞄准 : undefined;
+
+        StealthSnipeSkill.install(_root);
+        assertTrue(_root.主动战技函数.长枪.潜行瞄准 != null, "StealthSnipe: install 注册战技处理器");
+
+        // 1. 敌方隔离：禁释放、禁消费加成
+        var enemy:Object = {hp: 100, 是否为敌人: true, 攻击模式: "长枪"};
+        assertTrue(!StealthSnipeSkill.canRelease(enemy), "StealthSnipe: 敌方禁止释放");
+        assertTrue(!StealthSnipeSkill.release(enemy), "StealthSnipe: 敌方 release 返回 false");
+
+        // 2. 非消音长枪 180f 窗口 & 开火立即破隐（1.8x）
+        var unsilShooter:Object = {hp: 500, hp满血值: 500, 攻击模式: "长枪"};
+        unsilShooter.buffManager = new BuffManager(unsilShooter, null);
+        assertTrue(StealthSnipeSkill.canRelease(unsilShooter), "StealthSnipe: 玩家长枪可释放");
+        assertTrue(StealthSnipeSkill.release(unsilShooter), "StealthSnipe: 非消音长枪释放成功");
+        assertTrue(StealthSnipeSkill.isActive(unsilShooter), "StealthSnipe: 释放后进入激活态");
+        unsilShooter.buffManager.update(179);
+        assertTrue(StealthSnipeSkill.isActive(unsilShooter), "StealthSnipe: 非消音窗口第179帧仍激活");
+        unsilShooter.buffManager.update(1);
+        assertTrue(!StealthSnipeSkill.isActive(unsilShooter), "StealthSnipe: 非消音窗口第180帧到期失活");
+
+        assertTrue(StealthSnipeSkill.release(unsilShooter), "StealthSnipe: 窗口过期后可再次释放");
+        var bUnsil1:Object = {霰弹值: 1};
+        assertTrue(unsilShooter.__stealthSnipeBuff.consumeOnShot(unsilShooter, "长枪", bUnsil1), "StealthSnipe: 非消音首射写入战术倍率");
+        assertFloatEq(1.8, bUnsil1.__tacticalCritMult, 0.01, "StealthSnipe: 非消音首射倍率 1.8");
+        assertTrue(!StealthSnipeSkill.isActive(unsilShooter), "StealthSnipe: 开火立即破隐");
+        assertTrue(unsilShooter.buffManager.getBuffById(StealthSnipeSkill.BUFF_ID) == null, "StealthSnipe: 破隐后移除Buff");
+
+        // 3. 消音长枪 240f 窗口 & 首射 2.2x、第二发无加成
+        var silShooter:Object = {hp: 500, hp满血值: 500, 攻击模式: "长枪", 长枪消音策略: {策略: "消音"}};
+        silShooter.buffManager = new BuffManager(silShooter, null);
+        assertTrue(StealthSnipeSkill.release(silShooter), "StealthSnipe: 消音长枪释放成功");
+        silShooter.buffManager.update(239);
+        assertTrue(StealthSnipeSkill.isActive(silShooter), "StealthSnipe: 消音窗口第239帧仍激活");
+        silShooter.buffManager.update(1);
+        assertTrue(!StealthSnipeSkill.isActive(silShooter), "StealthSnipe: 消音窗口第240帧到期失活");
+
+        assertTrue(StealthSnipeSkill.release(silShooter), "StealthSnipe: 消音重新进入潜行");
+        var buffRef:StealthSnipeSkill = silShooter.__stealthSnipeBuff;
+        var bSil1:Object = {霰弹值: 1};
+        assertTrue(buffRef.consumeOnShot(silShooter, "长枪", bSil1), "StealthSnipe: 消音首射命中战术倍率");
+        assertFloatEq(2.2, bSil1.__tacticalCritMult, 0.01, "StealthSnipe: 消音长枪倍率 2.2");
+        var bSil2:Object = {霰弹值: 1};
+        assertTrue(!buffRef.consumeOnShot(silShooter, "长枪", bSil2), "StealthSnipe: 已破隐第二发不再触发");
+        assertTrue(bSil2.__tacticalCritMult == undefined, "StealthSnipe: 第二发不写入 __tacticalCritMult");
+
+        // 4. 多弹丸 / 联弹仅破隐不享加成
+        assertTrue(StealthSnipeSkill.release(silShooter), "StealthSnipe: 多弹丸前重新潜行");
+        var bMulti:Object = {霰弹值: 6};
+        assertTrue(!silShooter.__stealthSnipeBuff.consumeOnShot(silShooter, "长枪", bMulti), "StealthSnipe: 多弹丸禁止享受战术暴击");
+        assertTrue(bMulti.__tacticalCritMult == undefined, "StealthSnipe: 多弹丸不写 __tacticalCritMult");
+        assertTrue(!StealthSnipeSkill.isActive(silShooter), "StealthSnipe: 多弹丸仍立即破隐");
+
+        // 5. 双持/切枪按实际开火槽位判消音策略：手枪2 无消音、手枪 有消音
+        var dualShooter:Object = {hp: 500, hp满血值: 500, 攻击模式: "长枪", 手枪消音策略: {策略: "消音"}};
+        dualShooter.buffManager = new BuffManager(dualShooter, null);
+        assertTrue(StealthSnipeSkill.release(dualShooter), "StealthSnipe: 双持槽位测试释放1");
+        var bOffHand:Object = {霰弹值: 1};
+        assertTrue(!dualShooter.__stealthSnipeBuff.consumeOnShot(dualShooter, "手枪2", bOffHand), "StealthSnipe: 无消音手枪2开火仅破隐无加成");
+        assertTrue(bOffHand.__tacticalCritMult == undefined, "StealthSnipe: 手枪2不继承主手消音策略");
+        assertTrue(!StealthSnipeSkill.isActive(dualShooter), "StealthSnipe: 副手开火同样破隐");
+
+        assertTrue(StealthSnipeSkill.release(dualShooter), "StealthSnipe: 双持槽位测试释放2");
+        var bMainHand:Object = {霰弹值: 1};
+        assertTrue(dualShooter.__stealthSnipeBuff.consumeOnShot(dualShooter, "手枪", bMainHand), "StealthSnipe: 消音手枪槽位触发1.8x加成");
+        assertFloatEq(1.8, bMainHand.__tacticalCritMult, 0.01, "StealthSnipe: 消音手枪战术倍率 1.8");
+
+        // 6. 端到端 BulletInitializer.inheritShooterAttributes + 模板还原契约（禁连乘 3.3 / 4.95）
+        _root.成功率 = function(rate:Number):Boolean { return true; };
+        var e2eShooter:Object = {hp: 500, hp满血值: 500, 攻击模式: "长枪", 长枪消音策略: {策略: "消音"}, 暴击率: 100};
+        e2eShooter.buffManager = new BuffManager(e2eShooter, null);
+        assertTrue(StealthSnipeSkill.release(e2eShooter), "StealthSnipe-E2E: 进入消音潜行");
+
+        var tpl:Object = {slotWeaponProjected: true, __slotBaseCrit: "满血暴击", 暴击: "满血暴击", 霰弹值: 1};
+        var savedTplCrit = tpl.暴击;
+        var applied:Boolean = e2eShooter.__stealthSnipeBuff.consumeOnShot(e2eShooter, "长枪", tpl);
+        assertTrue(applied, "StealthSnipe-E2E: 首射派发写入战术倍率");
+        var spawned1:Object = {
+            slotWeaponProjected: tpl.slotWeaponProjected,
+            __slotBaseCrit: tpl.__slotBaseCrit,
+            暴击: tpl.暴击,
+            __tacticalCritMult: tpl.__tacticalCritMult
+        };
+        if (applied) {
+            tpl.暴击 = savedTplCrit;
+            delete tpl.__tacticalCritMult;
+        }
+        BulletInitializer.inheritShooterAttributes(spawned1, e2eShooter);
+        assertFloatEq(2.2, spawned1.暴击({hitTarget: {hp: 100, hp满血值: 100}}), 0.01, "StealthSnipe-E2E: 消音2.2 + 满血1.5 + 100%暴击率 取 max=2.2");
+        assertTrue(tpl.__tacticalCritMult == undefined && tpl.暴击 == "满血暴击", "StealthSnipe-E2E: 可复用发射模板已还原无污染");
+
+        var spawned2:Object = {
+            slotWeaponProjected: tpl.slotWeaponProjected,
+            __slotBaseCrit: tpl.__slotBaseCrit,
+            暴击: tpl.暴击
+        };
+        BulletInitializer.inheritShooterAttributes(spawned2, e2eShooter);
+        assertFloatEq(1.5, spawned2.暴击({hitTarget: {hp: 100, hp满血值: 100}}), 0.01, "StealthSnipe-E2E: 次发脱离潜行回落池A 1.5");
+
+        StealthSnipeSkill.clear(unsilShooter);
+        StealthSnipeSkill.clear(silShooter);
+        StealthSnipeSkill.clear(dualShooter);
+        StealthSnipeSkill.clear(e2eShooter);
+        _root.成功率 = oldSuccessRate;
+        if (!hadSkills) {
+            delete _root.主动战技函数;
+        } else if (!hadLongGunSkills) {
+            delete _root.主动战技函数.长枪;
+        } else if (oldStealthHandler === undefined) {
+            delete _root.主动战技函数.长枪.潜行瞄准;
+        } else {
+            _root.主动战技函数.长枪.潜行瞄准 = oldStealthHandler;
+        }
     }
 
     // ==================== DodgeStateDamageHandle ====================

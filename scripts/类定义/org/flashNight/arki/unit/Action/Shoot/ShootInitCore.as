@@ -688,6 +688,13 @@ class org.flashNight.arki.unit.Action.Shoot.ShootInitCore {
         if (weaponData.bullethit != undefined) bulletProps.击中地图效果 = weaponData.bullethit;
         if (weaponData.targethit != undefined) bulletProps.击中后子弹的效果 = weaponData.targethit;
         bulletProps.hitBehavior = weaponData.hitBehavior;
+        if (weaponData.critShieldDrainBonus != undefined && isFinite(Number(weaponData.critShieldDrainBonus))) {
+            bulletProps.critShieldDrainBonus = Number(weaponData.critShieldDrainBonus);
+        } else if (parentRef[weaponType + "暴击破盾"] != undefined && isFinite(Number(parentRef[weaponType + "暴击破盾"]))) {
+            bulletProps.critShieldDrainBonus = Number(parentRef[weaponType + "暴击破盾"]);
+        } else {
+            delete bulletProps.critShieldDrainBonus;
+        }
 
         // 纸娃娃槽的策略在装备投影时创建。旧单位或普通射击的显式参数走模板冷路径。
         var silence:Function = parentRef[weaponType + "消音策略"];

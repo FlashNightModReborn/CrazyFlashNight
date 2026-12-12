@@ -8,6 +8,7 @@ import org.flashNight.arki.item.equipment.EquipmentConfigManager;
 import org.flashNight.arki.item.equipment.EquipmentLifecyclePolicy;
 import org.flashNight.arki.item.equipment.RifleDamageConversion;
 import org.flashNight.arki.component.Damage.CritResolver;
+import org.flashNight.arki.bullet.BulletComponent.Type.BulletTypeUtil;
 import org.flashNight.arki.item.ItemUtil;
 
 /** 
@@ -67,8 +68,9 @@ class org.flashNight.arki.item.equipment.EquipmentCalculator {
         delete data.damageTypeAuthoritative;
         delete data.rifleDamageConversion;
 
-        // Capture the host's pellet count after tier replacement, before any accessory operators.
+        // Capture the host's pellet count and bullet type after tier replacement, before any accessory operators.
         var originalPellets:Number = data.split;
+        var originalBullet:String = (data.bullet != undefined) ? String(data.bullet) : "";
         var nativeSlug:Boolean = itemData.slugForm != undefined && value.slugMode === true;
         var activeMods:Array = itemData.name == "G1111"
             ? ModRegistry.activeMods(itemData.name, value.mods, modRegistry) : value.mods;
@@ -136,6 +138,17 @@ class org.flashNight.arki.item.equipment.EquipmentCalculator {
                 data.criticalhit = critCeiling;
             }
         }
+        // 暴击破盾额外耗盾比例统一钳制在 [0, CritResolver.MAX_CRIT_SHIELD_BURN]
+        if (data.critShieldDrainBonus != undefined) {
+            var drainNum:Number = Number(data.critShieldDrainBonus);
+            if (!isFinite(drainNum) || drainNum < 0) {
+                data.critShieldDrainBonus = 0;
+            } else if (drainNum > CritResolver.MAX_CRIT_SHIELD_BURN) {
+                data.critShieldDrainBonus = CritResolver.MAX_CRIT_SHIELD_BURN;
+            } else {
+                data.critShieldDrainBonus = drainNum;
+            }
+        }
         if (modifiers.rifleDamageConversion) data.rifleDamageConversion = modifiers.rifleDamageConversion;
         if (modifiers.rifleDamageConversion.authoritative === true
                 || (modifiers.quartzPhysicalLock && data.damagetype == "物理")) {
@@ -144,6 +157,17 @@ class org.flashNight.arki.item.equipment.EquipmentCalculator {
         }
 
         if (foldSlug) applySlugProjectile(itemData, nativeSlug);
+        var foldFocusSingle:Boolean = (modifiers.lockOverrider.ammoConversion == "focusSingle") &&
+            itemData.use == "长枪" &&
+            originalBullet.length > 0 &&
+            BulletTypeUtil.isPierce(originalBullet) &&
+            !BulletTypeUtil.isRay(originalBullet) &&
+            !(originalPellets > 1);
+        if (foldFocusSingle) {
+            data.bullet = "精制普通子弹";
+            data.bulletrename = "聚能独芯弹";
+            data.split = 1;
+        }
 
         // Step 5: 替换特殊槽。长枪副武器与普通战技互斥，由 TagManager 在安装时把关。
         if (modifiers.subweapon) {

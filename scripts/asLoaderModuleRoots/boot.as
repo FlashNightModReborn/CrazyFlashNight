@@ -364,6 +364,7 @@ org.flashNight.arki.unit.UnitAI.Custom.FormerSheriffController;
 org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.EquipmentLightController;
 org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.EquipmentLightDefense;
 org.flashNight.arki.unit.Action.Skill.SheriffShieldRush;
+org.flashNight.arki.unit.Action.Skill.StealthSnipeSkill;
 org.flashNight.arki.unit.Action.Melee.SwitchStrikeCore;
 org.flashNight.arki.unit.UnitAI.behavior.LegacyUnarmedSkillChance;
 org.flashNight.arki.unit.Action.Skill.IchimonjiMovement;

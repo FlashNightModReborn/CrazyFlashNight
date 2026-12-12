@@ -194,6 +194,7 @@ test('crit equipment mods render flat and merge criticalhit entries cleanly', ()
 
     const powder = modHtml('烈性火药');
     assert.ok(powder.includes('数值暴击率 + 30%'), powder);
+    assert.ok(powder.includes('[合并]') && powder.includes('暴击破盾效率') && powder.includes('保底 1.8×'), powder);
 
     const laser = modHtml('镭射瞄准具');
     assert.ok(laser.includes('数值暴击率 + 10%'), laser);
@@ -207,4 +208,27 @@ test('crit equipment mods render flat and merge criticalhit entries cleanly', ()
 
     const matrixRail = modHtml('矩锁多点挂槽板');
     assert.ok(matrixRail.includes('【可覆盖设定】') && matrixRail.includes('10%概率造成1.5倍伤害'), matrixRail);
+});
+
+test('single-target ray vulnerability and focusSingle/critShieldDrain render cleanly', () => {
+    const modHtml = (name) => E.ModStatBuilder.build(context(production, { registeredModName: name }), name).join('');
+
+    for (const rayName of ['磁暴射线弹', '谐振波射线弹', '热能射线弹']) {
+        const html = modHtml(rayName);
+        assert.ok(html.includes('聚束渐进易伤'), rayName);
+        assert.ok(html.includes('上限12层') && html.includes('1.5%') && html.includes('18%'), rayName);
+        assert.ok(!html.includes('灰蛊蚀刻'), rayName + ': must not mislabel progressive ray vulnerability as gray goo');
+    }
+
+    const enhancedThermal = modHtml('热能射线弹-强化');
+    assert.ok(!enhancedThermal.includes('聚束渐进易伤'), 'launcher enhanced rays keep AoE role');
+
+    const critLines = [];
+    E.CriticalBlockBuilder.build(context(), critLines, null, {}, { criticalhit: 30, critShieldDrainBonus: 0.8 }, null);
+    const critHtml = critLines.join('');
+    assert.ok(critHtml.includes('30%') && critHtml.includes('暴击破盾') && critHtml.includes('1.8×'), critHtml);
+
+    const focusLines = [];
+    E.UseSwitchStatsBuilder.buildStatBlock(context(), focusLines, { lockOverride: { ammoConversion: 'focusSingle' } }, '');
+    assert.ok(focusLines.join('').includes('聚能独芯弹'), focusLines.join(''));
 });

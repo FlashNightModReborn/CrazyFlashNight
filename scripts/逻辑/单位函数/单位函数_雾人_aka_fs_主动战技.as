@@ -1959,3 +1959,6 @@ org.flashNight.arki.unit.Action.Skill.SheriffShieldRush.install(_root);
 
 // 摇滚女皇只注册已开放的五个玩家默认战技。
 org.flashNight.arki.unit.Action.Skill.RockQueenBattleSkill.install(_root);
+
+// 狙击步枪 / 反器材武器通用潜行战术战技（池 B 非连乘暴击）。
+org.flashNight.arki.unit.Action.Skill.StealthSnipeSkill.install(_root);

@@ -36,8 +36,12 @@ class org.flashNight.arki.item.equipment.RifleDamageConversion {
         var merge:Object = stats.merge;
         var soft:Object = stats.softOverride;
         var lock:Object = stats.lockOverride;
-        if (pair.hitBehavior !== undefined || merge.hitBehavior !== undefined
-                || soft.hitBehavior !== undefined || lock.hitBehavior !== undefined
+        var unreviewedHitBehavior:Boolean =
+            (pair.hitBehavior !== undefined && !reviewedRayFocusHitBehavior(state, mod, pair, rayWriter))
+            || merge.hitBehavior !== undefined
+            || soft.hitBehavior !== undefined
+            || lock.hitBehavior !== undefined;
+        if (unreviewedHitBehavior
                 || (pair.bullet !== undefined && !reviewedBullet(state, mod.name, pair.bullet, "override"))
                 || (merge.bullet !== undefined && !reviewedBullet(state, mod.name, merge.bullet, "merge"))
                 || soft.bullet !== undefined || lock.bullet !== undefined) {
@@ -129,6 +133,17 @@ class org.flashNight.arki.item.equipment.RifleDamageConversion {
         var proof:Object = state.projectileProof[modName];
         return proof != undefined && proof.operator == operatorName && proof.bullet == bullet
             && (proof.ray === true) == BulletTypeUtil.isRay(bullet);
+    }
+
+    private static function reviewedRayFocusHitBehavior(state:Object, mod:Object, pair:Object, rayWriter:Boolean):Boolean {
+        if (!rayWriter || pair == null || pair.hitBehavior == undefined) return false;
+        if (pair.bullet === undefined || !reviewedBullet(state, mod.name, pair.bullet, "override")) return false;
+        var hb:Object = pair.hitBehavior;
+        return typeof hb == "object"
+            && hb.type == "toughnessVulnerabilityPrimer"
+            && hb.profileId == "singleRayFocus"
+            && !(Number(hb.crumblePerMilestone) > 0)
+            && !(Number(hb.executeAtMax) > 0);
     }
 
     private static function completePair(fields:Object):Boolean {

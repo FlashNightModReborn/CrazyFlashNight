@@ -178,6 +178,15 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponFireCore {
         // 只冻结真实发射槽/枪口/物件的表现身份；不更改命中、弹药或随机数。
         RayVisualBridge.captureShot(owner, weaponType, muzzlePosition, bulletProps, firedWeapon);
 
+        // 潜行瞄准一击（池 B）：在子弹派发瞬间消费状态并写入临时战术暴击倍率，发送后立即还原可复用模板。
+        var stealthHook:Object = owner.__stealthSnipeBuff;
+        var stealthApplied:Boolean = false;
+        var prevCritForStealth:Object;
+        if (stealthHook != null && typeof stealthHook.consumeOnShot == "function") {
+            prevCritForStealth = bulletProps.暴击;
+            stealthApplied = (stealthHook.consumeOnShot(owner, weaponType, bulletProps) === true);
+        }
+
         // 只为需要击杀归属的枪盖戳。可复用的发射模板在派发后还原。
         var trackKills:Boolean = shotBinding != null && shotBinding.killStamp != null && GunLifecycleBinding.isLive(shotBinding);
         var previousSource:Object;
@@ -189,6 +198,16 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponFireCore {
             receipt.rounds = 0;
             _root.子弹区域shoot传递(bulletProps, receipt);
         } else _root.子弹区域shoot传递(bulletProps);
+        if (stealthApplied) {
+            delete bulletProps.__tacticalCritMult;
+            if (bulletProps.slotWeaponProjected === true) {
+                bulletProps.暴击 = bulletProps.__slotBaseCrit;
+            } else if (prevCritForStealth === undefined) {
+                delete bulletProps.暴击;
+            } else {
+                bulletProps.暴击 = prevCritForStealth;
+            }
+        }
         if (trackKills) {
             if (previousSource == undefined) delete bulletProps.gunLifecycleSource;
             else bulletProps.gunLifecycleSource = previousSource;

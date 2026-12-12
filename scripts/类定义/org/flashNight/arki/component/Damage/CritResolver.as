@@ -25,6 +25,9 @@ class org.flashNight.arki.component.Damage.CritResolver {
     /** 暴击额外耗盾比例硬上限（1.0 => 总耗盾效率最高 2.0x） */
     public static var MAX_CRIT_SHIELD_BURN:Number = 1.0;
 
+    /** 玩家侧暴击计入有效盾强穿透门槛时的角色伤害加成折算系数 */
+    public static var CRIT_SHIELD_POWER_BONUS_RATIO:Number = 0.25;
+
     /** 共享无暴击函数（供 createLogic 兼容调用懒初始化返回，规避 AS2 静态字段闭包初始化限制） */
     private static var _noopCrit:Function;
 
@@ -99,6 +102,29 @@ class org.flashNight.arki.component.Damage.CritResolver {
             return makeRateCrit(bonusRate, DEFAULT_MULTIPLIER);
         }
         return makeBonusComposedCrit(baseFn, bonusRate, DEFAULT_MULTIPLIER);
+    }
+
+    /**
+     * 将子弹既有暴击判定（池 A / 外源酒水 / legacy）与战术爆发暴击倍率（池 B，如潜行瞄准）合成为非连乘判定。
+     * 同次命中取 max(baseMult, tacticalMult)，绝不连乘。
+     */
+    public static function composeTacticalCrit(baseCrit:Object, tacticalMult:Number):Function {
+        if (!(tacticalMult > 1) || !isFinite(tacticalMult)) {
+            return fromConfig(baseCrit);
+        }
+        var baseFn:Function = fromConfig(baseCrit);
+        if (baseFn == null) {
+            return function(当前子弹:Object):Number {
+                return tacticalMult;
+            };
+        }
+        return function(当前子弹:Object):Number {
+            var baseMult:Number = Number(baseFn(当前子弹));
+            if (!(baseMult > 0) || !isFinite(baseMult)) {
+                baseMult = 1.0;
+            }
+            return (baseMult > tacticalMult) ? baseMult : tacticalMult;
+        };
     }
 
     /**

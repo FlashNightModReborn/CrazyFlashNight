@@ -203,7 +203,7 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer {
     private static var persistentInputKeys:Array = ["_name","等级","hp基本满血值","mp基本满血值","基本空手攻击力",
         "空手攻击力_min","空手攻击力_max","基本防御力","体重","基础命中率","基础韧性系数","基础躲闪率",
         "是否为敌人","兵种","_yscale","攻击模式","装备投影含模板魔法抗性"];
-    private static var weaponValueSuffixes:Array = ["伤害类型","魔法伤害属性","毒","吸血","击溃","命中加成","暴击","斩杀","消音","消音策略"];
+    private static var weaponValueSuffixes:Array = ["伤害类型","魔法伤害属性","毒","吸血","击溃","命中加成","暴击","暴击破盾","斩杀","消音","消音策略"];
     private static var projectionFaultForTests:Function;
     public static function _setProjectionFaultForTests(value:Function):Void { projectionFaultForTests=value; }
 
@@ -354,6 +354,7 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer {
         c.击溃 = (c.基础击溃 ? Number(c.基础击溃) : 0) + (c[modeKey + "击溃"] ? Number(c[modeKey + "击溃"]) : 0);
         c.命中加成 = (c.基础命中加成 ? Number(c.基础命中加成) : 0) + (c[modeKey + "命中加成"] ? Number(c[modeKey + "命中加成"]) : 0);
         c.暴击 = c[modeKey + "暴击"] ? c[modeKey + "暴击"] : undefined;
+        c.暴击破盾 = c[modeKey + "暴击破盾"];
         c.斩杀 = (c.基础斩杀 ? Number(c.基础斩杀) : 0) + (c[modeKey + "斩杀"] ? Number(c[modeKey + "斩杀"]) : 0);
         if (typeof c.根据模式重新读取武器加成 == "function") {
             c.根据模式重新读取武器加成(c.攻击模式);
@@ -663,7 +664,7 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer {
         var mode:String=String(target.攻击模式);
         var slots:Array=mode=="双枪" ? ["手枪","手枪2"] : [mode];
         var init:Object=org.flashNight.arki.unit.Action.Shoot.ShootInitCore;
-        var statKeys:Array=["子弹威力","命中率","击倒率","伤害类型","魔法伤害属性","毒","吸血","血量上限击溃","暴击","__slotBaseCrit","slotWeaponProjected","damageTypeAuthoritative","斩杀","移动子弹散射度"];
+        var statKeys:Array=["子弹威力","命中率","击倒率","伤害类型","魔法伤害属性","毒","吸血","血量上限击溃","暴击","critShieldDrainBonus","__slotBaseCrit","slotWeaponProjected","damageTypeAuthoritative","斩杀","移动子弹散射度"];
         var modeKeys:Array=["霰弹值","子弹散射度","站立子弹散射度","声音","发射效果","子弹种类","ammoCost","子弹速度","击中地图效果","Z轴攻击范围","击中后子弹的效果"];
         for(var i:Number=0;i<slots.length;i++) {
             var slot:String=slots[i];
@@ -1043,6 +1044,7 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer {
         target.击溃 = (target.基础击溃 ? Number(target.基础击溃) : 0) + (target[modeKey + "击溃"] ? Number(target[modeKey + "击溃"]) : 0);
         target.命中加成 = (target.基础命中加成 ? Number(target.基础命中加成) : 0) + (target[modeKey + "命中加成"] ? Number(target[modeKey + "命中加成"]) : 0);
         target.暴击 = target[modeKey + "暴击"] ? target[modeKey + "暴击"] : undefined;
+        target.暴击破盾 = target[modeKey + "暴击破盾"];
         target.斩杀 = (target.基础斩杀 ? Number(target.基础斩杀) : 0) + (target[modeKey + "斩杀"] ? Number(target[modeKey + "斩杀"]) : 0);
 
         if (typeof target.根据模式重新读取武器加成 == "function") {
@@ -1190,6 +1192,8 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer {
             target[prefix + "击溃"] = data.rout ? data.rout : 0;
             target[prefix + "命中加成"] = data.accuracy ? data.accuracy : 0;
             target[prefix + "暴击"] = CritResolver.fromConfig(data.criticalhit);
+            target[prefix + "暴击破盾"] = (data.critShieldDrainBonus != undefined && isFinite(Number(data.critShieldDrainBonus)))
+                ? Number(data.critShieldDrainBonus) : undefined;
             target[prefix + "斩杀"] = data.slay ? data.slay : 0;
             // 处理消音属性
             target[prefix + "消音"] = data.silence ? data.silence : null;
@@ -1223,6 +1227,7 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer {
         target[prefix + "击溃"] = 0;
         target[prefix + "命中加成"] = 0;
         target[prefix + "暴击"] = null;
+        target[prefix + "暴击破盾"] = undefined;
         target[prefix + "斩杀"] = 0;
         if (hasSilence) {
             target[prefix + "消音"] = null;
@@ -1405,7 +1410,17 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer {
                 }
                 return;
             }
-            target.装载主动战技(data.skill, skillType);
+            var skillToLoad:Object = data.skill;
+            if (equipType == "长枪" && (!skillToLoad || !skillToLoad.skillname) && target.是否为敌人 !== true
+                    && (data.weapontype == "狙击步枪" || data.weapontype == "反器材武器")) {
+                skillToLoad = {
+                    skillname: "潜行瞄准",
+                    cd: 12000,
+                    mp: 35,
+                    description: "进入潜行瞄准状态：下一次单发狙击射击获得1.8倍战术暴击（装备消声器时强化为2.2倍并延长窗口，与满血暴击取较高倍率不连乘）；开火瞬间立即破隐。"
+                };
+            }
+            target.装载主动战技(skillToLoad, skillType);
         }
     }
 
