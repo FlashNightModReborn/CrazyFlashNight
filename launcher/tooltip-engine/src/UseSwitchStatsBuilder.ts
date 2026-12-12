@@ -288,7 +288,7 @@ namespace TooltipEngine {
                     if (!as2IsNaN(mergeCritNum) && as2Greater(mergeCritNum, 0)) {
                         result.push(indent, "<FONT COLOR='", TooltipConstants.COL_INFO, "'>", TooltipConstants.TAG_MERGE, "</FONT> <FONT COLOR='", TooltipConstants.COL_CRIT, "'>数值暴击率</FONT> → 保底 ", mergeCritNum, TooltipConstants.SUF_PERCENT, "（不足补足，不叠加）<BR>");
                     }
-                    else if (mergeCritRaw === TooltipConstants.TIP_CRIT_FULL_HP) {
+                    else if (TooltipTextBuilder.isFullHpCritConfig(mergeCritRaw)) {
                         result.push(indent, "<FONT COLOR='", TooltipConstants.COL_INFO, "'>", TooltipConstants.TAG_MERGE, "</FONT> ", TooltipTextBuilder.quickBuildCriticalHit(ctx, mergeCritRaw));
                     }
                 }

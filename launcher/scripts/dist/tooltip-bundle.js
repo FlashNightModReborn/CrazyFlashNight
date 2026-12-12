@@ -117,12 +117,9 @@ var TooltipEngine;
         function build(ctx, result, baseItem, item, data, equipData) {
             var critData = equipData ? equipData : data;
             if (critData.criticalhit) {
-                var criticalhit = critData.criticalhit;
-                if (!TooltipEngine.as2IsNaN(TooltipEngine.as2Number(criticalhit))) {
-                    result.push("<FONT COLOR='", TooltipEngine.TooltipConstants.COL_CRIT, "'>", TooltipEngine.TooltipConstants.LBL_CRIT, "：</FONT><FONT COLOR='", TooltipEngine.TooltipConstants.COL_CRIT, "'>", criticalhit, TooltipEngine.TooltipConstants.SUF_PERCENT, TooltipEngine.TooltipConstants.TIP_CRIT_CHANCE, "</FONT><BR>");
-                }
-                else if (criticalhit === TooltipEngine.TooltipConstants.TIP_CRIT_FULL_HP) {
-                    result.push("<FONT COLOR='", TooltipEngine.TooltipConstants.COL_CRIT, "'>", TooltipEngine.TooltipConstants.LBL_CRIT, "：", TooltipEngine.TooltipConstants.TIP_CRIT_FULL_HP_DESC, "</FONT><BR>");
+                var critLine = TooltipEngine.TooltipTextBuilder.quickBuildCriticalHit(ctx, critData.criticalhit);
+                if (critLine) {
+                    result.push(critLine);
                 }
             }
             if (TooltipEngine.as2NotEqual(critData.critShieldDrainBonus, undefined)) {
@@ -3899,11 +3896,22 @@ var TooltipEngine;
             return result;
         }
         TooltipTextBuilder.buildEquipmentTagInfo = buildEquipmentTagInfo;
+        function isFullHpCritConfig(criticalhit) {
+            return criticalhit === TooltipEngine.TooltipConstants.TIP_CRIT_FULL_HP
+                || (criticalhit != null && typeof criticalhit === "object"
+                    && (criticalhit.cond === "fullHp" || criticalhit.cond === TooltipEngine.TooltipConstants.TIP_CRIT_FULL_HP));
+        }
+        TooltipTextBuilder.isFullHpCritConfig = isFullHpCritConfig;
         function quickBuildCriticalHit(ctx, criticalhit) {
+            if (isFullHpCritConfig(criticalhit)) {
+                var fallbackChance = (typeof criticalhit === "object") ? TooltipEngine.as2Number(criticalhit.chance) : NaN;
+                if (!TooltipEngine.as2IsNaN(fallbackChance) && TooltipEngine.as2Greater(fallbackChance, 0)) {
+                    return "<FONT COLOR='" + TooltipEngine.TooltipConstants.COL_CRIT + "'>" + TooltipEngine.TooltipConstants.LBL_CRIT + "：" + TooltipEngine.TooltipConstants.TIP_CRIT_FULL_HP_DESC + "（非满血 " + fallbackChance + TooltipEngine.TooltipConstants.SUF_PERCENT + " 暴击）</FONT><BR>";
+                }
+                return "<FONT COLOR='" + TooltipEngine.TooltipConstants.COL_CRIT + "'>" + TooltipEngine.TooltipConstants.LBL_CRIT + "：" + TooltipEngine.TooltipConstants.TIP_CRIT_FULL_HP_DESC + "</FONT><BR>";
+            }
             if (!TooltipEngine.as2IsNaN(TooltipEngine.as2Number(criticalhit)))
                 return "<FONT COLOR='" + TooltipEngine.TooltipConstants.COL_CRIT + "'>" + TooltipEngine.TooltipConstants.LBL_CRIT + "：</FONT><FONT COLOR='" + TooltipEngine.TooltipConstants.COL_CRIT + "'>" + criticalhit + TooltipEngine.TooltipConstants.SUF_PERCENT + TooltipEngine.TooltipConstants.TIP_CRIT_CHANCE + "</FONT><BR>";
-            else if (criticalhit === TooltipEngine.TooltipConstants.TIP_CRIT_FULL_HP)
-                return "<FONT COLOR='" + TooltipEngine.TooltipConstants.COL_CRIT + "'>" + TooltipEngine.TooltipConstants.LBL_CRIT + "：" + TooltipEngine.TooltipConstants.TIP_CRIT_FULL_HP_DESC + "</FONT><BR>";
             return "";
         }
         TooltipTextBuilder.quickBuildCriticalHit = quickBuildCriticalHit;
@@ -4507,7 +4515,7 @@ var TooltipEngine;
                     if (!TooltipEngine.as2IsNaN(mergeCritNum) && TooltipEngine.as2Greater(mergeCritNum, 0)) {
                         result.push(indent, "<FONT COLOR='", TooltipEngine.TooltipConstants.COL_INFO, "'>", TooltipEngine.TooltipConstants.TAG_MERGE, "</FONT> <FONT COLOR='", TooltipEngine.TooltipConstants.COL_CRIT, "'>数值暴击率</FONT> → 保底 ", mergeCritNum, TooltipEngine.TooltipConstants.SUF_PERCENT, "（不足补足，不叠加）<BR>");
                     }
-                    else if (mergeCritRaw === TooltipEngine.TooltipConstants.TIP_CRIT_FULL_HP) {
+                    else if (TooltipEngine.TooltipTextBuilder.isFullHpCritConfig(mergeCritRaw)) {
                         result.push(indent, "<FONT COLOR='", TooltipEngine.TooltipConstants.COL_INFO, "'>", TooltipEngine.TooltipConstants.TAG_MERGE, "</FONT> ", TooltipEngine.TooltipTextBuilder.quickBuildCriticalHit(ctx, mergeCritRaw));
                     }
                 }

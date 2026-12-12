@@ -54,11 +54,12 @@ class org.flashNight.arki.component.Damage.CritResolver {
             if (!(mult > 1) || !isFinite(mult)) {
                 mult = DEFAULT_MULTIPLIER;
             }
-            if (critValue.cond == "fullHp" || critValue.cond == "满血暴击") {
-                return makeFullHpCrit(mult);
-            }
             var chance:Number = Number(critValue.chance);
-            if (isFinite(chance) && chance > 0) {
+            var hasChance:Boolean = isFinite(chance) && chance > 0;
+            if (critValue.cond == "fullHp" || critValue.cond == "满血暴击") {
+                return hasChance ? makeFullHpWithFallbackCrit(chance, mult) : makeFullHpCrit(mult);
+            }
+            if (hasChance) {
                 return makeRateCrit(chance, mult);
             }
             return null;
@@ -146,15 +147,19 @@ class org.flashNight.arki.component.Damage.CritResolver {
             if (!(mult > 1) || !isFinite(mult)) {
                 mult = DEFAULT_MULTIPLIER;
             }
+            var chance:Number = Number(critValue.chance);
+            var hasChance:Boolean = isFinite(chance) && chance > 0;
             if (critValue.cond == "fullHp" || critValue.cond == "满血暴击") {
                 var objTarget:Object = bullet.hitTarget;
                 if (objTarget != null && objTarget.hp > 0 && objTarget.hp满血值 > 0 && objTarget.hp >= objTarget.hp满血值) {
                     return mult;
                 }
+                if (hasChance) {
+                    return _root.成功率(chance) ? mult : 1.0;
+                }
                 return 1.0;
             }
-            var chance:Number = Number(critValue.chance);
-            if (isFinite(chance) && chance > 0) {
+            if (hasChance) {
                 return _root.成功率(chance) ? mult : 1.0;
             }
             return 1.0;
@@ -222,6 +227,16 @@ class org.flashNight.arki.component.Damage.CritResolver {
                 return mult;
             }
             return 1.0;
+        };
+    }
+
+    private static function makeFullHpWithFallbackCrit(rate:Number, mult:Number):Function {
+        return function(当前子弹:Object):Number {
+            var target:Object = 当前子弹.hitTarget;
+            if (target != null && target.hp > 0 && target.hp满血值 > 0 && target.hp >= target.hp满血值) {
+                return mult;
+            }
+            return _root.成功率(rate) ? mult : 1.0;
         };
     }
 

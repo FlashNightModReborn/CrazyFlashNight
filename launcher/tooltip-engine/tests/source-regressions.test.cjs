@@ -228,6 +228,16 @@ test('single-target ray vulnerability and focusSingle/critShieldDrain render cle
     const critHtml = critLines.join('');
     assert.ok(critHtml.includes('30%') && critHtml.includes('暴击破盾') && critHtml.includes('1.8×'), critHtml);
 
+    const compositeFullHpLines = [];
+    E.CriticalBlockBuilder.build(context(), compositeFullHpLines, null, {}, { criticalhit: { cond: 'fullHp', chance: 30 } }, null);
+    const compositeFullHpHtml = compositeFullHpLines.join('');
+    assert.ok(compositeFullHpHtml.includes('满血敌人') && compositeFullHpHtml.includes('非满血 30% 暴击'), compositeFullHpHtml);
+
+    const pureObjFullHp = E.TooltipTextBuilder.quickBuildCriticalHit(context(), { cond: 'fullHp' });
+    assert.ok(pureObjFullHp.includes('满血敌人') && !pureObjFullHp.includes('非满血'), pureObjFullHp);
+    const compositeQuick = E.TooltipTextBuilder.quickBuildCriticalHit(context(), { cond: 'fullHp', chance: 45 });
+    assert.ok(compositeQuick.includes('满血敌人') && compositeQuick.includes('非满血 45% 暴击'), compositeQuick);
+
     const focusLines = [];
     E.UseSwitchStatsBuilder.buildStatBlock(context(), focusLines, { lockOverride: { ammoConversion: 'focusSingle' } }, '');
     assert.ok(focusLines.join('').includes('聚能独芯弹'), focusLines.join(''));

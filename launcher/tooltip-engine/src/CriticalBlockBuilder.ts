@@ -5,12 +5,9 @@ namespace TooltipEngine {
         export function build(ctx: Context, result?: any[], baseItem?: Instance, item?: any, data?: any, equipData?: any): void {
             var critData: any = equipData ? equipData : data;
             if (critData.criticalhit) {
-                var criticalhit: any = critData.criticalhit;
-                if (!as2IsNaN(as2Number(criticalhit))) {
-                    result.push("<FONT COLOR='", TooltipConstants.COL_CRIT, "'>", TooltipConstants.LBL_CRIT, "：</FONT><FONT COLOR='", TooltipConstants.COL_CRIT, "'>", criticalhit, TooltipConstants.SUF_PERCENT, TooltipConstants.TIP_CRIT_CHANCE, "</FONT><BR>");
-                }
-                else if (criticalhit === TooltipConstants.TIP_CRIT_FULL_HP) {
-                    result.push("<FONT COLOR='", TooltipConstants.COL_CRIT, "'>", TooltipConstants.LBL_CRIT, "：", TooltipConstants.TIP_CRIT_FULL_HP_DESC, "</FONT><BR>");
+                var critLine: string = TooltipTextBuilder.quickBuildCriticalHit(ctx, critData.criticalhit);
+                if (critLine) {
+                    result.push(critLine);
                 }
             }
             if (as2NotEqual(critData.critShieldDrainBonus, undefined)) {

@@ -294,7 +294,7 @@ class org.flashNight.arki.component.Damage.DamageHandlersTest {
         assertFloatEq(120, emptyBullet.破坏力, 0.01, "空盾不压制: 空护盾允许暴击");
         assertTrue((emptyRes._efFlags & 64) != 0, "空盾不压制: 空护盾置位EF_CRIT");
 
-        // 6) 毒暴单发互斥：已暴击的该发不结算纳米毒素、不置位EF_TOXIC、不扣近战淬毒、不触发毒返；未暴击则正常结算
+        // 6) 毒暴互不阻塞：暴击体系暂时不应影响毒体系，已暴击且穿透盾强时仍正常结算纳米毒素、置位EF_TOXIC、扣减淬毒与毒返
         var mutexShooter:Object = {淬毒:100};
         var returnCalled:Number = 0;
         var mutexTarget:Object = {
@@ -308,27 +308,29 @@ class org.flashNight.arki.component.Damage.DamageHandlersTest {
         var critToxicRes:DamageResult = freshResult();
         CritDamageHandle.getInstance().handleBulletDamage(critToxicBullet, mutexShooter, mutexTarget, null, critToxicRes);
         NanoToxicDamageHandle.getInstance().handleBulletDamage(critToxicBullet, mutexShooter, mutexTarget, null, critToxicRes);
-        assertFloatEq(150, critToxicBullet.破坏力, 0.01, "毒暴互斥: 暴击正常生效");
-        assertTrue((critToxicRes._efFlags & 64) != 0, "毒暴互斥: 置位EF_CRIT");
-        assertFloatEq(50, mutexTarget.损伤值, 0.01, "毒暴互斥: 暴击命中不叠加纳米毒素伤害");
-        assertTrue((critToxicRes._efFlags & 2) == 0, "毒暴互斥: 暴击命中不置位EF_TOXIC");
-        assertEq(100, mutexShooter.淬毒, "毒暴互斥: 暴击命中不消耗近战淬毒");
-        assertEq(0, returnCalled, "毒暴互斥: 暴击命中不触发毒返函数");
-        assertTrue(mutexTarget.淬毒 == undefined, "毒暴互斥: 暴击命中不写入目标毒返淬毒值");
+        assertFloatEq(150, critToxicBullet.破坏力, 0.01, "毒暴并行: 暴击正常生效");
+        assertTrue((critToxicRes._efFlags & 64) != 0, "毒暴并行: 置位EF_CRIT");
+        assertFloatEq(80, mutexTarget.损伤值, 0.01, "毒暴并行: 暴击命中仍正常叠加纳米毒素伤害(50+100*0.3=80)");
+        assertTrue((critToxicRes._efFlags & 2) != 0, "毒暴并行: 暴击命中正常置位EF_TOXIC");
+        assertEq(90, mutexShooter.淬毒, "毒暴并行: 暴击命中正常消耗近战淬毒10");
+        assertEq(1, returnCalled, "毒暴并行: 暴击命中正常触发毒返函数");
+        assertFloatEq(15, mutexTarget.淬毒, 0.01, "毒暴并行: 暴击命中正常写入目标毒返淬毒值(30*0.5=15)");
 
         var nonCritToxicBullet:Object = {
             破坏力:100, 子弹威力:999, 暴击:noCritFn,
             nanoToxic:100, flags:1, additionalEffectDamage:0, nanoToxicDecay:10
         };
         var nonCritToxicRes:DamageResult = freshResult();
+        mutexTarget.损伤值 = 50;
+        delete mutexTarget.淬毒;
         CritDamageHandle.getInstance().handleBulletDamage(nonCritToxicBullet, mutexShooter, mutexTarget, null, nonCritToxicRes);
         NanoToxicDamageHandle.getInstance().handleBulletDamage(nonCritToxicBullet, mutexShooter, mutexTarget, null, nonCritToxicRes);
-        assertTrue((nonCritToxicRes._efFlags & 64) == 0, "毒暴互斥-非暴击对照: 未置位EF_CRIT");
-        assertFloatEq(80, mutexTarget.损伤值, 0.01, "毒暴互斥-非暴击对照: 未暴击正常结算毒伤(50+100*0.3=80)");
-        assertTrue((nonCritToxicRes._efFlags & 2) != 0, "毒暴互斥-非暴击对照: 正常置位EF_TOXIC");
-        assertEq(90, mutexShooter.淬毒, "毒暴互斥-非暴击对照: 正常扣除近战淬毒10");
-        assertEq(1, returnCalled, "毒暴互斥-非暴击对照: 正常触发毒返函数");
-        assertFloatEq(15, mutexTarget.淬毒, 0.01, "毒暴互斥-非暴击对照: 正常写入目标淬毒毒返值(30*0.5=15)");
+        assertTrue((nonCritToxicRes._efFlags & 64) == 0, "毒暴并行-非暴击对照: 未置位EF_CRIT");
+        assertFloatEq(80, mutexTarget.损伤值, 0.01, "毒暴并行-非暴击对照: 未暴击正常结算毒伤(50+100*0.3=80)");
+        assertTrue((nonCritToxicRes._efFlags & 2) != 0, "毒暴并行-非暴击对照: 正常置位EF_TOXIC");
+        assertEq(80, mutexShooter.淬毒, "毒暴并行-非暴击对照: 正常扣除近战淬毒10");
+        assertEq(2, returnCalled, "毒暴并行-非暴击对照: 正常触发毒返函数");
+        assertFloatEq(15, mutexTarget.淬毒, 0.01, "毒暴并行-非暴击对照: 正常写入目标淬毒毒返值(30*0.5=15)");
     }
 
     private static function test_Crit_护盾容量额外削减与安全边界():Void {
@@ -601,7 +603,36 @@ class org.flashNight.arki.component.Damage.DamageHandlersTest {
         assertFloatEq(1.75, structFn({hitTarget: {hp: 100, hp满血值: 100}}), 0.01, "CritResolver结构对象: 自定义倍率1.75");
 
         var oldSuccessRate = _root.成功率;
-        _root.成功率 = function(rate:Number):Boolean { return rate >= 25; };
+        var rollCalls:Number = 0;
+        _root.成功率 = function(rate:Number):Boolean {
+            rollCalls++;
+            return rate >= 25;
+        };
+        var hybridCfg:Object = {cond: "fullHp", chance: 30};
+        var hybridFn:Function = CritResolver.fromConfig(hybridCfg);
+        assertFloatEq(1.5, hybridFn({hitTarget: {hp: 500, hp满血值: 500}}), 0.01,
+            "CritResolver复合满血: 目标满血优先触发1.5");
+        assertEq(0, rollCalls, "CritResolver复合满血: 满血命中不消耗概率判定");
+        assertFloatEq(1.5, hybridFn({hitTarget: {hp: 300, hp满血值: 500}}), 0.01,
+            "CritResolver复合满血: 非满血走30%概率兜底命中1.5");
+        assertEq(1, rollCalls, "CritResolver复合满血: 非满血调用概率判定一次");
+
+        var hybridLowFn:Function = CritResolver.fromConfig({cond: "fullHp", chance: 20});
+        assertFloatEq(1.0, hybridLowFn({hitTarget: {hp: 300, hp满血值: 500}}), 0.01,
+            "CritResolver复合满血: 非满血未中兜底概率返回1.0");
+        assertFloatEq(1.5, CritResolver.evaluateFallback(hybridCfg, {hitTarget: {hp: 500, hp满血值: 500}}), 0.01,
+            "CritResolver冷路径复合满血: 满血返回1.5");
+        assertFloatEq(1.5, CritResolver.evaluateFallback(hybridCfg, {hitTarget: {hp: 250, hp满血值: 500}}), 0.01,
+            "CritResolver冷路径复合满血: 非满血走30%兜底返回1.5");
+        assertFloatEq(1.0, CritResolver.evaluateFallback({cond: "fullHp", chance: 20}, {hitTarget: {hp: 250, hp满血值: 500}}), 0.01,
+            "CritResolver冷路径复合满血: 非满血20%未中返回1.0");
+
+        var hybridComposed:Function = CritResolver.composeWithBonusRate({cond: "fullHp", chance: 20}, 30);
+        assertFloatEq(1.5, hybridComposed({hitTarget: {hp: 500, hp满血值: 500}}), 0.01,
+            "CritResolver复合满血+酒水: 满血维持1.5不连乘");
+        assertFloatEq(1.5, hybridComposed({hitTarget: {hp: 400, hp满血值: 500}}), 0.01,
+            "CritResolver复合满血+酒水: 非满血20%失手仍可由30%酒水补出1.5");
+
         var composedHigh:Function = CritResolver.composeWithBonusRate(fullHpFn, 30);
         assertFloatEq(1.5, composedHigh({hitTarget: {hp: 500, hp满血值: 500}}), 0.01,
             "CritResolver非连乘: 满血1.5与加成不连乘, 保持1.5");

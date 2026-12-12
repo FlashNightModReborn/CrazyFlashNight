@@ -1923,13 +1923,19 @@ class org.flashNight.arki.item.equipment.EquipmentTestSuite {
         ModRegistry.loadModData([
             {name: "测试加暴击瞄具", use: "长枪,手枪", stats: {flat: {criticalhit: 20}}},
             {name: "测试加暴击弹药", use: "长枪,手枪", stats: {flat: {criticalhit: 30}}},
-            {name: "测试保底暴击弹药", use: "长枪,手枪", stats: {merge: {criticalhit: 30}}}
+            {name: "测试大加暴击弹药", use: "长枪,手枪", stats: {flat: {criticalhit: 50}}},
+            {name: "测试减暴击挂件", use: "长枪,手枪", stats: {flat: {criticalhit: -20}}},
+            {name: "测试保底暴击弹药", use: "长枪,手枪", stats: {merge: {criticalhit: 30}}},
+            {name: "测试满血合并挂件", use: "长枪,手枪", stats: {merge: {criticalhit: "满血暴击"}}}
         ]);
 
         var registry:Object = {
             测试加暴击瞄具: ModRegistry.getModData("测试加暴击瞄具"),
             测试加暴击弹药: ModRegistry.getModData("测试加暴击弹药"),
-            测试保底暴击弹药: ModRegistry.getModData("测试保底暴击弹药")
+            测试大加暴击弹药: ModRegistry.getModData("测试大加暴击弹药"),
+            测试减暴击挂件: ModRegistry.getModData("测试减暴击挂件"),
+            测试保底暴击弹药: ModRegistry.getModData("测试保底暴击弹药"),
+            测试满血合并挂件: ModRegistry.getModData("测试满血合并挂件")
         };
         var cfg:Object = EquipmentConfigManager.getFullConfig();
 
@@ -1957,6 +1963,18 @@ class org.flashNight.arki.item.equipment.EquipmentTestSuite {
         var mergedFullHp:Object = EquipmentCalculator.calculatePure(
             {name: "满血保底枪", use: "长枪", data: {criticalhit: "满血暴击"}},
             {level: 1, mods: ["测试保底暴击弹药"]}, cfg, registry);
+        var hybridFloor:Object = EquipmentCalculator.calculatePure(
+            {name: "满血狙", use: "长枪", data: {criticalhit: "满血暴击"}},
+            {level: 1, mods: ["测试加暴击瞄具", "测试保底暴击弹药"]}, cfg, registry);
+        var hybridCapped:Object = EquipmentCalculator.calculatePure(
+            {name: "满血狙", use: "长枪", data: {criticalhit: "满血暴击"}},
+            {level: 1, mods: ["测试大加暴击弹药", "测试加暴击弹药"]}, cfg, registry);
+        var hybridZeroed:Object = EquipmentCalculator.calculatePure(
+            {name: "满血狙", use: "长枪", data: {criticalhit: "满血暴击"}},
+            {level: 1, mods: ["测试加暴击瞄具", "测试减暴击挂件"]}, cfg, registry);
+        var rateMergedFullHp:Object = EquipmentCalculator.calculatePure(
+            {name: "原生20加算枪", use: "长枪", data: {criticalhit: 20}},
+            {level: 1, mods: ["测试满血合并挂件"]}, cfg, registry);
 
         var strNumProp:Object = {criticalhit: "40"};
         PropertyOperators.merge(strNumProp, {criticalhit: 30});
@@ -1971,11 +1989,20 @@ class org.flashNight.arki.item.equipment.EquipmentTestSuite {
         var passed:Boolean = (
             stacked.data.criticalhit === 60 &&
             capped.data.criticalhit === 70 &&
-            fullHpGun.data.criticalhit === "满血暴击" &&
+            typeof fullHpGun.data.criticalhit == "object" &&
+            fullHpGun.data.criticalhit.cond === "fullHp" && fullHpGun.data.criticalhit.chance === 20 &&
             nativeHigh.data.criticalhit === 80 &&
             mergedHigh.data.criticalhit === 40 &&
             mergedFloor.data.criticalhit === 30 && flatDifference.data.criticalhit === 40 &&
-            mergedFullHp.data.criticalhit === "满血暴击" &&
+            typeof mergedFullHp.data.criticalhit == "object" &&
+            mergedFullHp.data.criticalhit.cond === "fullHp" && mergedFullHp.data.criticalhit.chance === 30 &&
+            typeof hybridFloor.data.criticalhit == "object" &&
+            hybridFloor.data.criticalhit.cond === "fullHp" && hybridFloor.data.criticalhit.chance === 30 &&
+            typeof hybridCapped.data.criticalhit == "object" &&
+            hybridCapped.data.criticalhit.cond === "fullHp" && hybridCapped.data.criticalhit.chance === 70 &&
+            hybridZeroed.data.criticalhit === "满血暴击" &&
+            typeof rateMergedFullHp.data.criticalhit == "object" &&
+            rateMergedFullHp.data.criticalhit.cond === "fullHp" && rateMergedFullHp.data.criticalhit.chance === 20 &&
             strNumProp.criticalhit === 40 &&
             emptyProp.criticalhit === 30 &&
             nullProp.criticalhit === 30 &&
@@ -1985,10 +2012,16 @@ class org.flashNight.arki.item.equipment.EquipmentTestSuite {
         return passed
             ? "✓ 暴击加算、merge保底与上限约束测试通过\n"
             : "✗ 暴击加算、merge保底与上限约束测试失败（60=" + stacked.data.criticalhit +
-              "，cap70=" + capped.data.criticalhit + "，fullHp=" + fullHpGun.data.criticalhit +
+              "，cap70=" + capped.data.criticalhit +
+              "，fullHpChance=" + fullHpGun.data.criticalhit.chance +
               "，native80=" + nativeHigh.data.criticalhit + "，merge40=" + mergedHigh.data.criticalhit +
               "，mergeFloor30=" + mergedFloor.data.criticalhit + "，flat40=" + flatDifference.data.criticalhit +
-              "，mergeFullHp=" + mergedFullHp.data.criticalhit + "，strNum=" + strNumProp.criticalhit +
+              "，mergeFullHpChance=" + mergedFullHp.data.criticalhit.chance +
+              "，hybridFloor=" + hybridFloor.data.criticalhit.chance +
+              "，hybridCapped=" + hybridCapped.data.criticalhit.chance +
+              "，hybridZeroed=" + hybridZeroed.data.criticalhit +
+              "，rateMergedFullHp=" + rateMergedFullHp.data.criticalhit.chance +
+              "，strNum=" + strNumProp.criticalhit +
               "，empty=" + emptyProp.criticalhit + "，null=" + nullProp.criticalhit +
               "，fnPreserved=" + (fnProp.criticalhit === customCritFn) + "）\n";
     }

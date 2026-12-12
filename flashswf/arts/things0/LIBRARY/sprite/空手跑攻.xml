@@ -1500,12 +1500,29 @@ _parent.play();
 			子弹属性.招式倍率 = 1.5 + Math.floor(_parent.蓄力 / 10);
 		}
 	}
-	子弹属性.子弹威力 *= 子弹属性.招式倍率;
+	var 总段数 = Math.max(1, Math.round(子弹属性.霰弹值 * 子弹属性.招式倍率));
+	this.__spawnFrame = _parent._currentframe;
+	if (总段数 > 16) {
+		var 首段数 = Math.ceil(总段数 / 2);
+		this.__splitRemain = 总段数 - 首段数;
+		this.__splitPower = 子弹属性.子弹威力;
+		this.__splitZ = 子弹属性.Z轴攻击范围;
+		this.__splitImpact = 子弹属性.击倒率;
+		this.__splitKnockH = 20;
+		子弹属性.霰弹值 = 首段数;
+		子弹属性.最小霰弹值 = Math.max(1, Math.round(首段数 * 0.6));
+		子弹属性.水平击退速度 = 0;
+		子弹属性.垂直击退速度 = 0;
+	} else {
+		this.__splitRemain = 0;
+		子弹属性.霰弹值 = 总段数;
+		子弹属性.最小霰弹值 = Math.max(1, Math.round(总段数 * 0.6));
+		子弹属性.水平击退速度 = 20;
+	}
 	子弹属性.击中时触发函数 = function()
 		{
 			_root.gameworld[this.发射者名].攻击目标 = this.hitTarget._name;
 		};
-	子弹属性.水平击退速度 = 20;
 	
 	//非常用
 	/*
@@ -1531,7 +1548,29 @@ _parent.play();
 	*/
 	_root.子弹区域shoot传递(子弹属性);
 }
-]]></script>
+onClipEvent(enterFrame){
+	if (this.__splitRemain > 0 && _parent._currentframe != this.__spawnFrame) {
+		var remain = this.__splitRemain;
+		this.__splitRemain = 0;
+		var 子弹属性2 = _root.子弹属性初始化(this);
+		子弹属性2.声音 = "";
+		子弹属性2.霰弹值 = remain;
+		子弹属性2.最小霰弹值 = Math.max(1, Math.round(remain * 0.6));
+		子弹属性2.子弹散射度 = 0;
+		子弹属性2.子弹种类 = "近战联弹";
+		子弹属性2.子弹威力 = this.__splitPower;
+		子弹属性2.子弹速度 = 0;
+		子弹属性2.Z轴攻击范围 = this.__splitZ;
+		子弹属性2.击倒率 = this.__splitImpact;
+		子弹属性2.水平击退速度 = this.__splitKnockH;
+		子弹属性2.击中时触发函数 = function()
+			{
+				_root.gameworld[this.发射者名].攻击目标 = this.hitTarget._name;
+			};
+		子弹属性2.区域定位area = this.area;
+		_root.子弹区域shoot传递(子弹属性2);
+	}
+}]]></script>
                   </Actionscript>
                 </DOMSymbolInstance>
               </elements>
@@ -1578,12 +1617,29 @@ _parent.play();
 			子弹属性.招式倍率 = 2.5 + Math.floor(_parent.蓄力 / 10);
 		}
 	}
-	子弹属性.子弹威力 *= 子弹属性.招式倍率;
+	var 总段数 = Math.max(1, Math.round(子弹属性.霰弹值 * 子弹属性.招式倍率));
+	this.__spawnFrame = _parent._currentframe;
+	if (总段数 > 16) {
+		var 首段数 = Math.ceil(总段数 / 2);
+		this.__splitRemain = 总段数 - 首段数;
+		this.__splitPower = 子弹属性.子弹威力;
+		this.__splitZ = 子弹属性.Z轴攻击范围;
+		this.__splitImpact = 子弹属性.击倒率;
+		this.__splitKnockH = 25;
+		子弹属性.霰弹值 = 首段数;
+		子弹属性.最小霰弹值 = Math.max(1, Math.round(首段数 * 0.6));
+		子弹属性.水平击退速度 = 0;
+		子弹属性.垂直击退速度 = 0;
+	} else {
+		this.__splitRemain = 0;
+		子弹属性.霰弹值 = 总段数;
+		子弹属性.最小霰弹值 = Math.max(1, Math.round(总段数 * 0.6));
+		子弹属性.水平击退速度 = 25;
+	}
 	子弹属性.击中时触发函数 = function()
 		{
 			_root.gameworld[this.发射者名].攻击目标 = this.hitTarget._name;
 		};
-	子弹属性.水平击退速度 = 25;
 	
 	//非常用
 	/*
@@ -1609,7 +1665,29 @@ _parent.play();
 	*/
 	_root.子弹区域shoot传递(子弹属性);
 }
-]]></script>
+onClipEvent(enterFrame){
+	if (this.__splitRemain > 0 && _parent._currentframe != this.__spawnFrame) {
+		var remain = this.__splitRemain;
+		this.__splitRemain = 0;
+		var 子弹属性2 = _root.子弹属性初始化(this);
+		子弹属性2.声音 = "";
+		子弹属性2.霰弹值 = remain;
+		子弹属性2.最小霰弹值 = Math.max(1, Math.round(remain * 0.6));
+		子弹属性2.子弹散射度 = 0;
+		子弹属性2.子弹种类 = "近战联弹";
+		子弹属性2.子弹威力 = this.__splitPower;
+		子弹属性2.子弹速度 = 0;
+		子弹属性2.Z轴攻击范围 = this.__splitZ;
+		子弹属性2.击倒率 = this.__splitImpact;
+		子弹属性2.水平击退速度 = this.__splitKnockH;
+		子弹属性2.击中时触发函数 = function()
+			{
+				_root.gameworld[this.发射者名].攻击目标 = this.hitTarget._name;
+			};
+		子弹属性2.区域定位area = this.area;
+		_root.子弹区域shoot传递(子弹属性2);
+	}
+}]]></script>
                   </Actionscript>
                 </DOMSymbolInstance>
               </elements>
@@ -1657,8 +1735,25 @@ _parent.play();
 			子弹属性.招式倍率 = 2.5 + Math.floor(_parent.蓄力 / 10);
 		}
 	}
-	子弹属性.子弹威力 *= 子弹属性.招式倍率;
-	子弹属性.水平击退速度 = 20;
+	var 总段数 = Math.max(1, Math.round(子弹属性.霰弹值 * 子弹属性.招式倍率));
+	this.__spawnFrame = _parent._currentframe;
+	if (总段数 > 16) {
+		var 首段数 = Math.ceil(总段数 / 2);
+		this.__splitRemain = 总段数 - 首段数;
+		this.__splitPower = 子弹属性.子弹威力;
+		this.__splitZ = 子弹属性.Z轴攻击范围;
+		this.__splitImpact = 子弹属性.击倒率;
+		this.__splitKnockH = 20;
+		子弹属性.霰弹值 = 首段数;
+		子弹属性.最小霰弹值 = Math.max(1, Math.round(首段数 * 0.6));
+		子弹属性.水平击退速度 = 0;
+		子弹属性.垂直击退速度 = 0;
+	} else {
+		this.__splitRemain = 0;
+		子弹属性.霰弹值 = 总段数;
+		子弹属性.最小霰弹值 = Math.max(1, Math.round(总段数 * 0.6));
+		子弹属性.水平击退速度 = 20;
+	}
 	
 	//非常用
 	/*
@@ -1684,7 +1779,25 @@ _parent.play();
 	*/
 	_root.子弹区域shoot传递(子弹属性);
 }
-]]></script>
+onClipEvent(enterFrame){
+	if (this.__splitRemain > 0 && _parent._currentframe != this.__spawnFrame) {
+		var remain = this.__splitRemain;
+		this.__splitRemain = 0;
+		var 子弹属性2 = _root.子弹属性初始化(this);
+		子弹属性2.声音 = "";
+		子弹属性2.霰弹值 = remain;
+		子弹属性2.最小霰弹值 = Math.max(1, Math.round(remain * 0.6));
+		子弹属性2.子弹散射度 = 0;
+		子弹属性2.子弹种类 = "近战联弹";
+		子弹属性2.子弹威力 = this.__splitPower;
+		子弹属性2.子弹速度 = 0;
+		子弹属性2.Z轴攻击范围 = this.__splitZ;
+		子弹属性2.击倒率 = this.__splitImpact;
+		子弹属性2.水平击退速度 = this.__splitKnockH;
+		子弹属性2.区域定位area = this.area;
+		_root.子弹区域shoot传递(子弹属性2);
+	}
+}]]></script>
                   </Actionscript>
                 </DOMSymbolInstance>
               </elements>
@@ -1692,7 +1805,7 @@ _parent.play();
             <DOMFrame index="42" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="43" keyMode="9728">
+            <DOMFrame index="43" duration="2" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="怪物通用模板/新近战子弹定位元件/近战子弹定位用 副本" centerPoint3DX="54" centerPoint3DY="44.7">
                   <matrix>
@@ -1735,8 +1848,26 @@ _parent.play();
 			子弹属性.招式倍率 = 3.5 + Math.floor(_parent.蓄力 / 10);
 		}
 	}
-	子弹属性.子弹威力 *= 子弹属性.招式倍率;
-	子弹属性.水平击退速度 = 32;
+	var 总段数 = Math.max(1, Math.round(子弹属性.霰弹值 * 子弹属性.招式倍率));
+	this.__spawnFrame = _parent._currentframe;
+	if (总段数 > 16) {
+		var 首段数 = Math.ceil(总段数 / 2);
+		this.__splitRemain = 总段数 - 首段数;
+		this.__splitPower = 子弹属性.子弹威力;
+		this.__splitZ = 子弹属性.Z轴攻击范围;
+		this.__splitImpact = 子弹属性.击倒率;
+		this.__splitKnockH = 32;
+		this.__splitCharge = 子弹属性.蓄力值;
+		子弹属性.霰弹值 = 首段数;
+		子弹属性.最小霰弹值 = Math.max(1, Math.round(首段数 * 0.6));
+		子弹属性.水平击退速度 = 0;
+		子弹属性.垂直击退速度 = 0;
+	} else {
+		this.__splitRemain = 0;
+		子弹属性.霰弹值 = 总段数;
+		子弹属性.最小霰弹值 = Math.max(1, Math.round(总段数 * 0.6));
+		子弹属性.水平击退速度 = 32;
+	}
 	
 	//非常用
 	/*
@@ -1762,12 +1893,31 @@ _parent.play();
 	*/
 	_root.子弹区域shoot传递(子弹属性);
 }
-]]></script>
+onClipEvent(enterFrame){
+	if (this.__splitRemain > 0 && _parent._currentframe != this.__spawnFrame) {
+		var remain = this.__splitRemain;
+		this.__splitRemain = 0;
+		var 子弹属性2 = _root.子弹属性初始化(this);
+		子弹属性2.声音 = "";
+		子弹属性2.霰弹值 = remain;
+		子弹属性2.最小霰弹值 = Math.max(1, Math.round(remain * 0.6));
+		子弹属性2.子弹散射度 = 0;
+		子弹属性2.子弹种类 = "近战联弹";
+		子弹属性2.子弹威力 = this.__splitPower;
+		子弹属性2.子弹速度 = 0;
+		子弹属性2.Z轴攻击范围 = this.__splitZ;
+		子弹属性2.击倒率 = this.__splitImpact;
+		子弹属性2.水平击退速度 = this.__splitKnockH;
+		子弹属性2.蓄力值 = this.__splitCharge;
+		子弹属性2.区域定位area = this.area;
+		_root.子弹区域shoot传递(子弹属性2);
+	}
+}]]></script>
                   </Actionscript>
                 </DOMSymbolInstance>
               </elements>
             </DOMFrame>
-            <DOMFrame index="44" duration="6" keyMode="9728">
+            <DOMFrame index="45" duration="5" keyMode="9728">
               <elements/>
             </DOMFrame>
             <DOMFrame index="50" duration="12" keyMode="9728">
@@ -3590,9 +3740,8 @@ _parent.play();
 	
 	//以下部分只需要更改需要更改的属性,其余部分可注释掉
 	子弹属性.声音 = "";
-	子弹属性.霰弹值 = 1;
 	子弹属性.子弹散射度 = 0;
-	子弹属性.子弹种类 = "近战子弹";
+	子弹属性.子弹种类 = "近战联弹";
 	子弹属性.子弹威力 =  _parent._parent.空手攻击力 * 1;
 	if (_parent._parent.被动技能.拳脚攻击 && _parent._parent.被动技能.拳脚攻击.启用)
 	{
@@ -3607,7 +3756,8 @@ _parent.play();
 	
 	子弹属性.水平击退速度 = 16;
 	子弹属性.垂直击退速度 = 8;
-	子弹属性.子弹威力 *= _root.随机浮点(1,2);
+	子弹属性.霰弹值 = Math.round(_root.随机浮点(1,2));
+	子弹属性.最小霰弹值 = Math.max(1, Math.round(子弹属性.霰弹值 * 0.6));
 	子弹属性.击中后子弹的效果 = "斩打命中特效";
 	//非常用
 	/*
@@ -3654,9 +3804,8 @@ _parent.play();
 	
 	//以下部分只需要更改需要更改的属性,其余部分可注释掉
 	子弹属性.声音 = "";
-	子弹属性.霰弹值 = 1;
 	子弹属性.子弹散射度 = 0;
-	子弹属性.子弹种类 = "近战子弹";
+	子弹属性.子弹种类 = "近战联弹";
 	子弹属性.子弹威力 =  _parent._parent.空手攻击力 * 1;
 	if (_parent._parent.被动技能.拳脚攻击 && _parent._parent.被动技能.拳脚攻击.启用)
 	{
@@ -3671,7 +3820,8 @@ _parent.play();
 	
 	子弹属性.水平击退速度 = 16;
 	子弹属性.垂直击退速度 = 8;
-	子弹属性.子弹威力 *= _root.随机浮点(1,3);
+	子弹属性.霰弹值 = Math.round(_root.随机浮点(1,3));
+	子弹属性.最小霰弹值 = Math.max(1, Math.round(子弹属性.霰弹值 * 0.6));
 	子弹属性.击中后子弹的效果 = "斩打命中特效";
 	//非常用
 	/*
@@ -3718,9 +3868,8 @@ _parent.play();
 	
 	//以下部分只需要更改需要更改的属性,其余部分可注释掉
 	子弹属性.声音 = "";
-	子弹属性.霰弹值 = 1;
 	子弹属性.子弹散射度 = 0;
-	子弹属性.子弹种类 = "近战子弹";
+	子弹属性.子弹种类 = "近战联弹";
 	子弹属性.子弹威力 =  _parent._parent.空手攻击力 * 1;
 	if (_parent._parent.被动技能.拳脚攻击 && _parent._parent.被动技能.拳脚攻击.启用)
 	{
@@ -3735,7 +3884,8 @@ _parent.play();
 	
 	子弹属性.水平击退速度 = 16;
 	子弹属性.垂直击退速度 = 8;
-	子弹属性.子弹威力 *= _root.随机浮点(1,4);
+	子弹属性.霰弹值 = Math.round(_root.随机浮点(1,4));
+	子弹属性.最小霰弹值 = Math.max(1, Math.round(子弹属性.霰弹值 * 0.6));
 	子弹属性.击中后子弹的效果 = "斩打命中特效";
 	//非常用
 	/*
@@ -3782,9 +3932,8 @@ _parent.play();
 	
 	//以下部分只需要更改需要更改的属性,其余部分可注释掉
 	子弹属性.声音 = "";
-	子弹属性.霰弹值 = 1;
 	子弹属性.子弹散射度 = 0;
-	子弹属性.子弹种类 = "近战子弹";
+	子弹属性.子弹种类 = "近战联弹";
 	子弹属性.子弹威力 =  _parent._parent.空手攻击力 * 1.5;
 	if (_parent._parent.被动技能.拳脚攻击 && _parent._parent.被动技能.拳脚攻击.启用)
 	{
@@ -3799,7 +3948,8 @@ _parent.play();
 	
 	子弹属性.水平击退速度 = 16;
 	子弹属性.垂直击退速度 = 8;
-	子弹属性.子弹威力 *= _root.随机浮点(1,5);
+	子弹属性.霰弹值 = Math.round(_root.随机浮点(1,5));
+	子弹属性.最小霰弹值 = Math.max(1, Math.round(子弹属性.霰弹值 * 0.6));
 	子弹属性.击中后子弹的效果 = "斩打命中特效";
 	//非常用
 	/*

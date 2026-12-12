@@ -131,11 +131,17 @@ class org.flashNight.arki.item.equipment.EquipmentCalculator {
         }
         applyOperatorsInOrder(data, baseMultiplier, modifiers);
         // 装备侧数值暴击率封顶：既允许正常加法叠高，又限制在总期望护栏内，不倒砍原生高暴击宿主。
+        // 复合满血暴击 {cond: "fullHp", chance: N} 的概率兜底部分同样受此上限约束。
+        var critCeiling:Number = (isFinite(baseCriticalNum) && baseCriticalNum > CritResolver.MAX_EQUIP_CRIT_RATE)
+            ? baseCriticalNum : CritResolver.MAX_EQUIP_CRIT_RATE;
         if (typeof data.criticalhit == "number" && isFinite(data.criticalhit)) {
-            var critCeiling:Number = (isFinite(baseCriticalNum) && baseCriticalNum > CritResolver.MAX_EQUIP_CRIT_RATE)
-                ? baseCriticalNum : CritResolver.MAX_EQUIP_CRIT_RATE;
             if (data.criticalhit > critCeiling) {
                 data.criticalhit = critCeiling;
+            }
+        } else if (typeof data.criticalhit == "object" && data.criticalhit != null) {
+            var fallbackChance:Number = Number(data.criticalhit.chance);
+            if (isFinite(fallbackChance) && fallbackChance > critCeiling) {
+                data.criticalhit.chance = critCeiling;
             }
         }
         // 暴击破盾额外耗盾比例统一钳制在 [0, CritResolver.MAX_CRIT_SHIELD_BURN]

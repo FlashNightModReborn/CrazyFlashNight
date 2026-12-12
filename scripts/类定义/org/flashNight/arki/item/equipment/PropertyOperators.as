@@ -41,6 +41,15 @@ class org.flashNight.arki.item.equipment.PropertyOperators {
             var addVal:Number = Number(addProp[key]);
             if (isNaN(addVal)) continue;
 
+            if (key == "criticalhit" && isFullHpCrit(prop[key])) {
+                var nextChance:Number = extractFullHpChance(prop[key]) + addVal;
+                prop[key] = makeFullHpCritResult(
+                    nextChance,
+                    (typeof prop[key] == "object") ? prop[key] : null
+                );
+                continue;
+            }
+
             if (prop[key] !== undefined) {
                 if (typeof prop[key] == "number") {
                     prop[key] += addVal;
@@ -245,6 +254,36 @@ class org.flashNight.arki.item.equipment.PropertyOperators {
                 continue;
             }
 
+            // 特殊规则：criticalhit 的“满血暴击”与概率保底先后共存（不满足满血时按概率兜底）
+            if (key == "criticalhit" && (isFullHpCrit(propVal) || isFullHpCrit(mergeVal))) {
+                if (typeof propVal == "function") {
+                    continue;
+                }
+                var tpl:Object = (typeof propVal == "object" && propVal != null && propVal.mult != undefined)
+                    ? propVal
+                    : ((typeof mergeVal == "object" && mergeVal != null && mergeVal.mult != undefined) ? mergeVal : null);
+                if (isFullHpCrit(propVal) && isFullHpCrit(mergeVal)) {
+                    var c1:Number = extractFullHpChance(propVal);
+                    var c2:Number = extractFullHpChance(mergeVal);
+                    var bothC:Number = (c1 < 0 || c2 < 0) ? Math.min(c1, c2) : Math.max(c1, c2);
+                    prop[key] = makeFullHpCritResult(bothC, tpl);
+                    continue;
+                }
+                var fullVal = isFullHpCrit(propVal) ? propVal : mergeVal;
+                var otherVal = isFullHpCrit(propVal) ? mergeVal : propVal;
+                var otherNum:Number = parseFiniteNumeric(otherVal);
+                if (!isNaN(otherNum)) {
+                    var baseC:Number = extractFullHpChance(fullVal);
+                    var resolvedC:Number = (baseC != 0)
+                        ? ((otherNum < 0 || baseC < 0) ? Math.min(baseC, otherNum) : Math.max(baseC, otherNum))
+                        : ((otherNum > 0) ? otherNum : 0);
+                    prop[key] = makeFullHpCritResult(resolvedC, tpl);
+                } else {
+                    prop[key] = makeFullHpCritResult(extractFullHpChance(fullVal), tpl);
+                }
+                continue;
+            }
+
             // 情况2：两个都是对象（且不是null），递归合并
             if (typeof mergeVal == "object" && mergeVal != null &&
                 typeof propVal == "object" && propVal != null) {
@@ -389,6 +428,41 @@ class org.flashNight.arki.item.equipment.PropertyOperators {
         var n:Number = (t | 0);
         var result:Number = dec ? (n * 0.1) : n;
         return (result == 0) ? 0 : result;
+    }
+
+    private static function isFullHpCrit(val):Boolean {
+        return val === "满血暴击"
+            || (typeof val == "object" && val != null && (val.cond == "fullHp" || val.cond == "满血暴击"));
+    }
+
+    private static function extractFullHpChance(val):Number {
+        if (typeof val == "object" && val != null && val.chance != undefined) {
+            var n:Number = Number(val.chance);
+            if (!isNaN(n) && isFinite(n)) return n;
+        }
+        return 0;
+    }
+
+    private static function parseFiniteNumeric(val):Number {
+        if (typeof val == "number") {
+            return (!isNaN(val) && isFinite(val)) ? val : Number.NaN;
+        }
+        if (typeof val == "string" && val != "") {
+            var n:Number = Number(val);
+            if (!isNaN(n) && isFinite(n)) return n;
+        }
+        return Number.NaN;
+    }
+
+    private static function makeFullHpCritResult(chance:Number, template:Object):Object {
+        var hasCustomMult:Boolean = (template != null && template.mult != undefined && isFinite(Number(template.mult)));
+        if (!(chance > 0) || !isFinite(chance)) {
+            return hasCustomMult ? {cond: "fullHp", mult: template.mult} : "满血暴击";
+        }
+        if (hasCustomMult) {
+            return {cond: "fullHp", chance: chance, mult: template.mult};
+        }
+        return {cond: "fullHp", chance: chance};
     }
 
 }

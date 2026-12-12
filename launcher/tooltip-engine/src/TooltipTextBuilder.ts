@@ -363,11 +363,21 @@ namespace TooltipEngine {
             }
             return result;
         }
+        export function isFullHpCritConfig(criticalhit: any): boolean {
+            return criticalhit === TooltipConstants.TIP_CRIT_FULL_HP
+                || (criticalhit != null && typeof criticalhit === "object"
+                    && (criticalhit.cond === "fullHp" || criticalhit.cond === TooltipConstants.TIP_CRIT_FULL_HP));
+        }
         export function quickBuildCriticalHit(ctx: Context, criticalhit?: any): string {
+            if (isFullHpCritConfig(criticalhit)) {
+                var fallbackChance: number = (typeof criticalhit === "object") ? as2Number(criticalhit.chance) : NaN;
+                if (!as2IsNaN(fallbackChance) && as2Greater(fallbackChance, 0)) {
+                    return "<FONT COLOR='" + TooltipConstants.COL_CRIT + "'>" + TooltipConstants.LBL_CRIT + "：" + TooltipConstants.TIP_CRIT_FULL_HP_DESC + "（非满血 " + fallbackChance + TooltipConstants.SUF_PERCENT + " 暴击）</FONT><BR>";
+                }
+                return "<FONT COLOR='" + TooltipConstants.COL_CRIT + "'>" + TooltipConstants.LBL_CRIT + "：" + TooltipConstants.TIP_CRIT_FULL_HP_DESC + "</FONT><BR>";
+            }
             if (!as2IsNaN(as2Number(criticalhit)))
                 return "<FONT COLOR='" + TooltipConstants.COL_CRIT + "'>" + TooltipConstants.LBL_CRIT + "：</FONT><FONT COLOR='" + TooltipConstants.COL_CRIT + "'>" + criticalhit + TooltipConstants.SUF_PERCENT + TooltipConstants.TIP_CRIT_CHANCE + "</FONT><BR>";
-            else if (criticalhit === TooltipConstants.TIP_CRIT_FULL_HP)
-                return "<FONT COLOR='" + TooltipConstants.COL_CRIT + "'>" + TooltipConstants.LBL_CRIT + "：" + TooltipConstants.TIP_CRIT_FULL_HP_DESC + "</FONT><BR>";
             return "";
         }
         export function quickBuildMagicDefence(ctx: Context, magicdefence?: any, operationType?: string): string {
