@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 11.5 63 84.9" stroke-linejoin="round" stroke-linecap="round">
+  <title>特种兵-488</title>
+  <defs>
+    <radialGradient id="helm" cx=".32" cy=".26" r=".72">
+      <stop offset="0" stop-color="#585E67"/>
+      <stop offset=".57" stop-color="#30363D"/>
+      <stop offset="1" stop-color="#181A1E"/>
+    </radialGradient>
+    <linearGradient id="strip" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#444D53"/>
+      <stop offset="0.32" stop-color="#A1ADAF"/>
+      <stop offset="0.55" stop-color="#D0D1C5"/>
+      <stop offset="1" stop-color="#526069"/>
+    </linearGradient>
+    <linearGradient id="jaw" x1="0" y1="0" x2=".17" y2="1">
+      <stop offset="0" stop-color="#444E51"/>
+      <stop offset="0.28" stop-color="#A5AFAC"/>
+      <stop offset="0.69" stop-color="#737E80"/>
+      <stop offset="1" stop-color="#404C51"/>
+    </linearGradient>
+    <radialGradient id="eye" cx=".38" cy=".27" r=".79">
+      <stop offset="0" stop-color="#FF5B44"/>
+      <stop offset=".57" stop-color="#D2141E"/>
+      <stop offset="1" stop-color="#7C0814"/>
+    </radialGradient>
+  </defs>
+  <path fill="url(#helm)" d="M4 64Q-2 39 10 23Q22 8 41 14Q54 18 60 36L60 59L62 83Q61 89 52 90Q46 99 32 94Q13 85 1 72L1 65Z" stroke="#0A090B" stroke-width="2.2"/>
+  <path fill="#1C2025" d="M5 45Q10 32 30 35L41 54L54 48L59 57Q41 80 18 71Q9 69 5 64Z"/>
+  <path fill="none" d="M6 39Q14 20 27 18" stroke="#737B80" stroke-width="1.15"/>
+  <path fill="url(#strip)" d="M25 13Q36 27 40 52L52 50Q53 27 39 14Q32 12 25 13Z" stroke="#0A090B" stroke-width="1.6"/>
+  <path fill="none" d="M29 19Q36 18 44 21M32 24Q38 23 47 26M35 30L49 32M38 36L51 38M40 42L51 44" stroke="#0A090B" stroke-width="1.1"/>
+  <path fill="url(#jaw)" d="M5 67Q20 62 40 50L41 54L10 71Z" stroke="#0A090B" stroke-width="1.5"/>
+  <path fill="#293034" d="M12 70Q26 74 36 60L50 58L60 66L58 82Q51 94 34 92L18 82Z" stroke="#0A090B" stroke-width="1.7"/>
+  <path fill="url(#strip)" d="M26 70L34 64L47 62Q53 61 56 67L49 76L29 79Z" stroke="#0A090B" stroke-width="1.8"/>
+  <path fill="none" d="M34 68L36 74M47 66L49 72M24 79Q35 92 49 87" stroke="#0A090B" stroke-width="1.1"/>
+  <path fill="url(#jaw)" d="M1 67Q13 74 27 72Q40 75 54 70L55 79Q43 87 29 85Q13 82 1 71Z" stroke="#0A090B" stroke-width="1.7"/>
+  <path fill="none" d="M27 74L28 84M29 76Q37 78 49 74" stroke="#E0E3D8" stroke-width="1"/>
+  <ellipse fill="url(#strip)" cx="54" cy="78" rx="8.5" ry="10" stroke="#0A090B" stroke-width="1.7"/>
+  <ellipse fill="#192225" cx="55" cy="78" rx="5.9" ry="7" stroke="#0A090B" stroke-width="1.1"/>
+  <path fill="none" d="M52 76L56 75M52 80L57 79" stroke="#526361" stroke-width="1.15"/>
+  <path fill="#101417" d="M13 36Q28 36 37 42L41 51L25 58Q13 54 12 45Z" stroke="#0A090B" stroke-width="1.9"/>
+  <path fill="url(#eye)" d="M17 39Q28 39 35 44L38 50L25 55Q11 48 17 39Z" stroke="#0A090B" stroke-width="1.25"/>
+  <path fill="#16191B" d="M53 40Q61 35 61 44Q63 53 55 57L51 51Z" stroke="#0A090B" stroke-width="1.5"/>
+  <path fill="url(#eye)" d="M55 41Q60 38 60 44Q61 51 55 54L53 51Z" stroke="#0A090B" stroke-width="1"/>
+  <path fill="none" d="M17 44Q18 40 23 41M56 43L58 42" stroke="#FFAC8A" stroke-width="1.45"/>
+  <path fill="none" d="M12 34Q25 32 37 40M51 39L59 37" stroke="#545E5D" stroke-width="1.5"/>
+  <path fill="#8C7444" d="M7 46L9 45L10 51L7 53Z"/>
+  <path fill="#757F80" d="M41 53L50 52L51 56L41 57Z" stroke="#0A090B" stroke-width="1.5"/>
+</svg>

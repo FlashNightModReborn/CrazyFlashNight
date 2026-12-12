@@ -6,11 +6,281 @@
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="Antigravity/1627-头部母版-遮罩0" symbolType="graphic" loop="loop">
-                  <transformationPoint>
-                    <Point/>
-                  </transformationPoint>
-                </DOMSymbolInstance>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#301722"/>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="2.55" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#111312"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!3104 2517[2944 2877 3064 3157[3084 3337 3004 3517[3124 3457 3204 3317[3384 3817 3284 4257[3424 4137 3464 3937|3524 4297[3624 4217 3684 4057|3744 4197[3864 3977 3864 3617|4264 3457[4484 3737 4324 4117[4424 4057 4484 3937|4484 4177[4664 3877 4544 3517[4444 3317 4504 3137[4704 2737 4544 2377[4504 1997 4204 1977[3884 1877 3584 2057[3224 2077 3104 2517" fillStyle0="1" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#1B141D"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!3124 2937[3164 3217 3344 3317[3284 3637 3404 3797|3444 3537[3504 3837 3564 4097|3664 3817|3704 3917[3904 3537 4264 3377[4444 3517 4444 3877[4524 3657 4404 3237|4444 2897|3504 2777|3124 2937" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#85917A"/>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="2.3" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#111312"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!3464 2617|3404 3117|3564 3397|3804 3637[3904 3797 4104 3817[4364 3617 4384 3117[4504 2957 4404 2777|4404 2577[4424 2317 4144 2197|3964 2297[3504 2217 3464 2617" fillStyle0="1" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#465248"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!3464 2577[3444 3257 3644 3437[3824 3717 4044 3757[3804 3577 3864 3397[3724 3337 3764 3277[3584 3197 3564 2977[3544 2677 3684 2577[3884 2537 4124 2337[3664 2277 3464 2577" fillStyle0="1"/>
+                    <Edge edges="!4244 2397[4464 2657 4284 2817|4144 3017[4124 3177 4264 3237[4204 3117 4344 3057[4444 2957 4384 2677|4244 2397" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#ADB39A"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!3624 2657|3624 2697[3784 2657 3904 2717[3984 2797 4164 2757[4164 2637 4224 2517[4184 2417 4084 2397[3884 2597 3624 2657" fillStyle0="1"/>
+                    <Edge edges="!3624 3017[3704 3137 3824 3177[3784 3097 3944 3097|3624 3017" fillStyle0="1"/>
+                    <Edge edges="!3984 3617[4004 3717 4104 3737|4204 3637[4104 3677 3984 3617" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#60705F"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!3784 2637[3984 2697 4084 2817|4164 2497[4104 2577 4064 2757[3944 2657 3784 2637" fillStyle0="1"/>
+                    <Edge edges="!4004 2997[4024 3157 3884 3237|4004 3257|4104 3157|4004 2997" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#384638"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!3544 2777[3564 3017 3664 3057[3884 3157 3984 3017|3984 2877[3744 2737 3544 2777" fillStyle0="1"/>
+                    <Edge edges="!4124 2897[4184 3097 4324 3057[4444 2997 4404 2797[4284 2737 4124 2897" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#1B211D"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!3564 2817[3624 3057 3844 3037[3944 3017 3964 2917[3724 2797 3564 2817" fillStyle0="1"/>
+                    <Edge edges="!4144 2937[4184 2997 4244 3017[4364 3037 4404 2837[4264 2797 4144 2937" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#111312"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!3524 2717|3624 2777|3584 2837|3784 2817[3884 2857 4004 2877[3764 2677 3524 2717" fillStyle0="1"/>
+                    <Edge edges="!4124 2897[4304 2757 4424 2797|4384 2737[4264 2677 4124 2897" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#B8BC8F"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!3644 2877[3684 2957 3784 2957[3884 2977 3924 2937[3744 2857 3644 2877" fillStyle0="1"/>
+                    <Edge edges="!4204 2937|4264 2957[4344 2957 4344 2857|4204 2937" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#1B211D"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!3824 2897|3824 2957|3864 2957|3884 2917|3824 2897" fillStyle0="1"/>
+                    <Edge edges="!4284 2877|4284 2937|4304 2937|4324 2877|4284 2877" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#212822"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!4044 2897|4064 3137[3964 3137 3964 3217|4024 3177|4124 3197|4184 3117[4124 3057 4044 2897" fillStyle0="1"/>
+                    <Edge edges="!4184 3217|4324 3317[4224 3177 4344 3157[4284 3137 4184 3217" fillStyle0="1"/>
+                    <Edge edges="!3664 3077[3724 3157 3824 3157[3764 3177 3664 3077" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#C2C6A8"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!4044 2917|4044 3097|4084 3117|4124 3077|4044 2917" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#542427"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!3564 3177[3664 3437 3864 3477[3944 3577 4084 3617[4224 3597 4304 3417|4284 3357[4144 3237 3964 3317[3884 3357 3744 3217|3764 3277[3684 3197 3564 3177" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#793738"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!3584 3197[3664 3377 3744 3397|3724 3357|3844 3397|3804 3317[3644 3257 3584 3197" fillStyle0="1"/>
+                    <Edge edges="!4024 3577|4024 3757|4044 3657[4104 3677 4204 3557[4124 3637 4024 3577" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#291A20"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!3784 3317[3864 3437 3944 3437[4004 3497 4104 3517[4204 3517 4244 3377[4144 3277 4024 3317[3904 3377 3784 3317" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#AAA88C"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!3924 3377|3984 3417|4044 3417|4064 3337[4004 3377 3924 3377" fillStyle0="1"/>
+                    <Edge edges="!4124 3337|4144 3417|4204 3377|4124 3337" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#994B45"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!4004 3537[4124 3597 4184 3537[4084 3517 4004 3537" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#542427"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!4244 2517|4184 2657|4224 2617|4204 2797[4224 2757 4284 2617[4264 2557 4324 2397|4244 2517" fillStyle0="1"/>
+                    <Edge edges="!3824 3037|3804 3197[3864 3117 3824 3037" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#4C2029"/>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="2.3" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#181319"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!3044 2757|3224 2777[3144 3037 3304 3237[3324 3637 3624 3997|3544 3577[3644 3717 3764 3777|3644 3457|3744 3477[3564 3377 3524 3157[3424 2677 3824 2497|3704 2617[4004 2597 4164 2337[4544 2457 4444 3117[4644 2737 4544 2457[4604 2077 4224 1997[3924 1857 3564 2097[3224 2097 3044 2757" fillStyle0="1" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#301722"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!3064 2717|3224 2757[3164 3037 3284 3217[3364 3637 3624 3937|3544 3617|3584 3637|3444 3317|3504 3577[3324 3297 3324 2877|3384 3017[3364 2477 3744 2237[3204 2397 3064 2717" fillStyle0="1"/>
+                    <Edge edges="!3964 2517|4164 2337[4444 2457 4484 2857[4484 2337 4164 2197[4104 2377 3964 2517" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#71303A"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!3144 2597[3284 2397 3404 2337|3284 2417[3324 2297 3564 2177[3264 2217 3144 2597" fillStyle0="1"/>
+                    <Edge edges="!3624 2157|3624 2217[3804 2097 3984 2117|3904 2097[4124 2057 4284 2117[3944 1897 3624 2157" fillStyle0="1"/>
+                    <Edge edges="!3384 2717[3244 3057 3484 3297[3324 2937 3384 2717" fillStyle0="1"/>
+                    <Edge edges="!4304 2137[4444 2277 4484 2537[4504 2197 4304 2137" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#361821"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!3804 2537[3864 2597 3724 2797[3904 2697 3984 2417|3804 2537" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
               </elements>
             </DOMFrame>
           </frames>

@@ -45,3 +45,54 @@ for part in (Path(__file__).resolve().parents[2] / 'flashswf/arts/new/Codex素�
     assert stats['shapes'] > 0 and stats['masks'] == 2
     assert all(not root.findall('.//x:BitmapFill', NS) for root in symbols.values())
 print('Wings vectors: default ellipse, affine transform, stroke, opacity, rejection and twelve source parts passed')
+
+# Compare editable shapes in the actual project, not compressed SWF bytes.
+import build
+
+parts = build.build_parts()
+assert len(parts) == len(build.PART_IDS) == 12
+count = 0
+for name, root in parts.items():
+    assert (build.OWNER / 'LIBRARY' / (name + '.xml')).read_bytes() == build.native.xml_bytes(root)
+    assert not root.xpath('.//x:BitmapFill | .//x:DOMSymbolInstance | .//x:DOMLayer[@layerType="mask"]', namespaces=NS)
+    for edge in root.findall('.//x:Edge', NS):
+        commands = edge.get('edges', '')
+        count += commands.count('|') + commands.count('[')
+old_count = sum(NativePart(build.ARCHIVE / 'parts' / f'{cid}.svg', 'old/' + str(cid), (0, 0)).build()[1]['segments']
+                for cid in build.PART_IDS)
+assert 0 < count < old_count
+print(f'Wings R5: 12 native parts, 0 masks, {count} segments (R3: {old_count})')
+
+variant = build.bent_knee()
+assert (build.OWNER / 'LIBRARY' / (build.KNEE_NAME + '.xml')).read_bytes() == build.native.xml_bytes(variant)
+assert not variant.xpath('.//x:BitmapFill | .//x:DOMSymbolInstance | .//x:DOMLayer[@layerType="mask"]', namespaces=NS)
+combo = E.parse(str(build.OWNER / 'LIBRARY' / (build.PREFIX + 'CF7/' + build.COMBO + '.xml')))
+held = []
+for instance in combo.findall('.//x:DOMSymbolInstance', NS):
+    if instance.get('libraryItemName') != build.KNEE_NAME:
+        continue
+    frame = instance.getparent().getparent()
+    assert not frame.get('tweenType') and instance.get('symbolType') == 'graphic'
+    held.append((frame.getparent().getparent().get('name'), int(frame.get('index')) + 1,
+                 int(frame.get('duration', '1'))))
+assert held == [('Layer 64', 9, 15), ('Layer 48', 24, 6), ('Layer 32', 30, 3), ('Layer 18', 45, 3)]
+print('Wings support leg: 4 held keys, 27 frames, no tween replacements')
+
+# The four-step walk owns its own art. A direct reference to the retired
+# head mask or an implicit playhead on the torso changes the pose in CS6.
+walk = build.walk_symbols(build.OWNER)
+torso = build.PREFIX + '分件/848-走姿'
+head = build.PREFIX + '分件/854'
+frames = walk[torso].findall('.//x:DOMLayer/x:frames/x:DOMFrame', NS)
+assert [int(f.get('index')) for f in frames] == list(range(20))
+assert all(f.findall('x:elements/x:DOMShape', NS) for f in frames)
+for index, frame in enumerate(walk[build.WALK_SYMBOL].findall('.//x:DOMFrame', NS)):
+    placements = frame.findall('x:elements/x:DOMSymbolInstance', NS)
+    names = [p.get('libraryItemName') for p in placements]
+    assert names.count(head) == 1 and names.count(torso) == 1
+    assert set(build.WALK_PARTS) <= set(names)
+    body = placements[names.index(torso)]
+    assert body.get('loop') == 'single frame' and int(body.get('firstFrame')) == index % 20
+    assert build.KNEE_NAME not in names
+assert not any(row['path'].endswith('/' + build.WALK + '.xml') for row in build.build_symbols()[2])
+print('Wings walk: 40 frames, 17 placements per frame, 2 x 20 torso keys, direct head')

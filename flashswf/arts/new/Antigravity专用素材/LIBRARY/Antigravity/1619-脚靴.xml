@@ -6,11 +6,72 @@
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="Antigravity/1619-脚靴-遮罩0" symbolType="graphic" loop="loop">
-                  <transformationPoint>
-                    <Point/>
-                  </transformationPoint>
-                </DOMSymbolInstance>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#262631"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-200 -40|-240 220[-440 480 -340 740[-260 780 -220 880|-160 1220|-80 1200|-100 900[-60 700 80 840|180 1040|360 1300[640 1460 920 1360[960 1000 680 860|380 560|220 260|200 -20[-40 -140 -200 -40" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="2.95" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#111312"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!-240 220[-440 480 -340 740[-260 780 -220 880|-160 1220|-80 1200|-100 900[-60 700 80 840|180 1040|360 1300[640 1460 920 1360[960 1000 680 860|380 560|220 260" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#151620"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-260 220|-340 680|-180 780[80 680 220 980|340 1220[500 1440 900 1340|900 1240|740 1160|360 760|60 620|0 360|-260 220" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#3C3E4B"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-240 360|-120 500|220 640|80 420|-80 300|-240 360" fillStyle0="1"/>
+                    <Edge edges="!300 780|380 980|620 1040|880 1220[740 880 300 780" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#696A71"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!460 880|620 980|760 1080[680 920 460 880" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#0F131B"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-280 180|-280 260|-20 280|220 380|200 300|40 240|-280 180" fillStyle0="1"/>
+                    <Edge edges="!260 920|360 940|580 920|460 880|260 920" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
               </elements>
             </DOMFrame>
           </frames>

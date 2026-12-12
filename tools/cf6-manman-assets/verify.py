@@ -5,10 +5,10 @@ import json
 import struct
 import subprocess
 import sys
-import zipfile
 import zlib
 from lxml import etree as E
 import build
+import art_r4
 
 
 def linkage_records(path):
@@ -62,8 +62,13 @@ def main():
     parser.add_argument('--runtime-root', type=Path, default=build.ROOT,
         help='Owned frozen combat checkout; the tested Manman SWF must match the editable source checkout')
     args = parser.parse_args()
-    build.check()
+    art_r4.check()
     subprocess.run([sys.executable, '-X', 'utf8', '-B', str(build.HERE / 'balance.py')], check=True)
+    print(json.dumps({'ok': True, **readback(args.runtime_root)}, ensure_ascii=False))
+
+
+def readback(runtime_root=build.ROOT):
+    """Inspect an existing SWF and its shared mount. No formula or freshness claim."""
     relative = 'flashswf/arts/new/' + build.ANCHOR + '.swf'
     swf = build.ROOT / relative
     exports, imports = linkage_records(swf)
@@ -75,26 +80,27 @@ def main():
     source_map = E.parse(str(build.ROOT / 'data/items/asset_source_map.xml')).getroot()
     matching = [r for r in source_map if r.get('id') == build.LINKAGE]
     assert len(matching) == 1 and matching[0].get('swf') == relative
-    with zipfile.ZipFile(build.ROOT / 'flashswf/arts/things-new.fla') as archive:
-        declaration = E.fromstring(archive.read('LIBRARY/' + build.ANCHOR + '.xml'))
-        assert declaration.get('linkageImportForRS') == 'true'
-        assert declaration.get('linkageURL') == relative
-        entry = E.fromstring(archive.read('LIBRARY/things-new.xml'))
-        instances = entry.findall('.//x:DOMFrame[@index="3"]//x:DOMSymbolInstance', build.NS)
-        assert sum(r.get('libraryItemName') == build.ANCHOR for r in instances) == 1
+    # CS6 may write a nonstandard ZIP central directory. Read and CRC-check local entries.
+    archive = build.read_fla_members(build.ROOT / 'flashswf/arts/things-new.fla')
+    declaration = E.fromstring(archive['LIBRARY/' + build.ANCHOR + '.xml'])
+    assert declaration.get('linkageImportForRS') == 'true'
+    assert declaration.get('linkageURL') == relative
+    entry = E.fromstring(archive['LIBRARY/things-new.xml'])
+    instances = entry.findall('.//x:DOMFrame[@index="3"]//x:DOMSymbolInstance', build.NS)
+    assert sum(r.get('libraryItemName') == build.ANCHOR for r in instances) == 1
     for path in [build.HERE / 'ManmanAI.as', build.ROOT / 'scripts/类定义/org/flashNight/arki/unit/Action/Melee/Cf6ManmanAssetTest.as']:
         assert path.read_bytes().startswith(b'\xef\xbb\xbf'), 'AS2 file must retain UTF-8 BOM: ' + str(path)
     scanner = build.module('manman_swfscan', build.ROOT / 'tools/swf-audit/swfscan.py')
     pixels = scanner.scan(swf)
     assert pixels['bitmaps'] == 0 and pixels['shapes'] > 0
-    runtime_root = args.runtime_root.resolve()
+    runtime_root = runtime_root.resolve()
     assert build.sha(runtime_root / relative) == build.sha(swf), 'Frozen combat asset differs from the source checkout'
     subprocess.run(['node', str(build.ROOT / 'tools/audit-as2-class-embedding.js'), '--root', str(runtime_root),
         '--swf', relative], cwd=build.ROOT, check=True)
-    print(json.dumps({'ok': True, 'sourceSwf': relative, 'sha256': build.sha(swf),
+    return {'sourceSwf': relative, 'sha256': build.sha(swf),
         'bytes': pixels['bytes'], 'shapes': pixels['shapes'], 'sprites': pixels['sprites'],
         'bitmaps': pixels['bitmaps'], 'exports': exports, 'sharedImport': matching[0].get('swf'),
-        'runtimeOwnershipRoot': str(runtime_root)}, ensure_ascii=False))
+        'runtimeOwnershipRoot': str(runtime_root)}
 
 
 if __name__ == '__main__':

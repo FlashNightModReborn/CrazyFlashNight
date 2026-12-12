@@ -3,18 +3,55 @@
   <timeline>
     <DOMTimeline name="585">
       <layers>
-        <DOMLayer name="R3原生矢量" color="#9A5E59">
+        <DOMLayer name="R4原生矢量" color="#9A5E59">
           <frames>
             <DOMFrame index="0" duration="1" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="Codex/光头保安/分件/585-遮罩0" symbolType="graphic" loop="single frame" firstFrame="0">
-                  <matrix>
-                    <Matrix a="1" b="0" c="0" d="1" tx="0" ty="0"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point/>
-                  </transformationPoint>
-                </DOMSymbolInstance>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#22242C"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-880 -380[-940 340 -680 500[-340 780 320 580[780 640 840 220|800 -340|280 -500[-240 -440 -880 -380" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#383B46"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-720 -200|-720 120[-720 560 -280 600|420 580[740 460 720 -80|320 -320|-720 -200" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#12141B"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!40 -240[160 200 60 500[320 0 40 -240" fillStyle0="1"/>
+                    <Edge edges="!80 480|260 540[320 440 560 300|80 480" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="2.6" scaleMode="normal" caps="round" joints="round">
+                        <fill>
+                          <SolidColor color="#0C0D12"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!-860 120|-880 -380[-240 -440 280 -500|800 -340|840 160" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
               </elements>
             </DOMFrame>
           </frames>

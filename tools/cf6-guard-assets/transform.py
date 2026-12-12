@@ -4,7 +4,6 @@ import copy
 import hashlib
 import json
 from lxml import etree as E
-from clipped_vector import ClippedPart
 
 ROOT = Path(__file__).resolve().parents[2]
 ARCHIVE = ROOT/'flashswf/arts/new/Codex素材源稿/CF6光头保安-变身-R2'
@@ -61,9 +60,9 @@ def add_parts(build,result,parts,stats):
             if ref:child.set('libraryItemName',rename[ref])
         result[name]=item
     for row in current:parts[row['id']]=rename[row['name']]
-    for cid in (880,882,883,884,885,886):
+    for cid in build.TORN_CROPS:
         name=build.PREFIX+'变身/撕裂衣服/'+str(cid)
-        converted,report=ClippedPart(ARCHIVE/'transition-parts'/(str(cid)+'.svg'),name,(0,0)).build()
+        converted,report=build.fragment_part(cid)
         for key,item in converted.items():
             if key in result:assert native.xml_bytes(result[key])==native.xml_bytes(item), key
         result.update(converted);parts[cid]=name;stats.append({'id':cid,**report})

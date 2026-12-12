@@ -3,18 +3,209 @@
   <timeline>
     <DOMTimeline name="848">
       <layers>
-        <DOMLayer name="R3原生矢量" color="#9A5E59">
+        <DOMLayer name="R5原生矢量" color="#9A5E59">
           <frames>
             <DOMFrame index="0" duration="1" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="Codex/Wings/分件/848-遮罩0" symbolType="graphic" loop="single frame" firstFrame="0">
-                  <matrix>
-                    <Matrix a="1" b="0" c="0" d="1" tx="0" ty="0"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point/>
-                  </transformationPoint>
-                </DOMSymbolInstance>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#365A82"/>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="2.5" scaleMode="normal" caps="none" joints="round">
+                        <fill>
+                          <SolidColor color="#070B11"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!20 -3500|-40 -3080|-220 -2900|-720 -2800[-980 -2760 -1040 -2300[-1120 -1740 -780 -1160[-380 -360 -760 -120|-1140 -240|-1320 -140|-1320 320|-1240 420|-1220 800|-760 780|-720 340[140 480 780 360|840 800|1240 760|1260 400|1380 260|1360 -80|1240 -220|900 -160[740 -780 1080 -1440[1420 -1780 1260 -2100[1160 -2300 1120 -2620[1100 -2800 560 -3080|480 -3360[560 -3700 280 -3640[100 -3680 20 -3500" fillStyle0="1" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#B29AB7"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!60 -3480|-20 -3040|540 -3060|460 -3300|440 -3580[180 -3700 60 -3480" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#E1D0E1"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!280 -3580|360 -3120|460 -3120|440 -3560|280 -3580" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#223A59"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-1000 -2360[-1080 -1900 -800 -1200[-560 -880 -600 -140[-300 -540 -360 -980|-180 -1220[-120 -1060 -220 -400[-300 40 -600 280|720 180|500 -340|640 -220[340 -720 480 -1040|880 -1300[680 -960 820 -780[900 -1040 1220 -1760[780 -1440 420 -1900[460 -1760 100 -1620[-700 -1280 -1000 -2360" fillStyle0="1"/>
+                    <Edge edges="!-600 -2740[20 -2800 400 -2260[540 -2760 1000 -2680[900 -2880 420 -3080[-320 -3160 -600 -2740" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#45698E"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-480 -2380|-460 -2040|-240 -2280|-300 -2200[-180 -2460 120 -2320[-200 -2600 -480 -2380" fillStyle0="1"/>
+                    <Edge edges="!900 -2480|1060 -2060|1120 -2020[1080 -2360 900 -2480" fillStyle0="1"/>
+                    <Edge edges="!-460 -1100|-420 -440[-300 -1080 -460 -1100" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#0D1A30"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-480 -1760[-120 -1460 260 -1740[-120 -1560 -480 -1760" fillStyle0="1"/>
+                    <Edge edges="!260 -1600|460 -1720[600 -1580 940 -1600[620 -1620 440 -1920[460 -1780 260 -1600" fillStyle0="1"/>
+                    <Edge edges="!-640 -1380|-540 -1000|-460 -1100|-640 -1380" fillStyle0="1"/>
+                    <Edge edges="!620 -220|720 -200[780 -300 820 -460[720 -300 620 -220" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#0A1120"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-180 -3060|-60 -2800|-160 -2280[80 -2220 440 -1960|800 -2360|640 -2780|600 -3100[240 -2940 -180 -3060" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#435672"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-100 -3020|-100 -2960[260 -2860 540 -2960|540 -3040[200 -2940 -100 -3020" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#BCA6C9"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-80 -2340|440 -2060|740 -2380[600 -2680 340 -2640[140 -2660 -80 -2340" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#E2D2EB"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!60 -2360|360 -2220|300 -2360[400 -2300 440 -2100|680 -2380[640 -2500 440 -2580[240 -2620 60 -2360" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#070B12"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!200 -2800|220 -2600[360 -2460 460 -2660[480 -2900 200 -2800" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#88A7B9"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!280 -2740[300 -2580 400 -2660[400 -2760 280 -2740" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#101B30"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!360 -2020[160 -640 320 380|420 360[240 -760 460 -1980|360 -2020" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#8199B6"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!380 -1880[240 -700 360 -280[280 -960 380 -1880" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#192437"/>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="2.3" scaleMode="normal" caps="none" joints="round">
+                        <fill>
+                          <SolidColor color="#090F1B"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!-1260 -100|-1280 260|-1220 400|-1180 760|-800 720|-780 420|-820 380|-800 0|-880 -140|-1160 -180|-1260 -100" fillStyle0="1" strokeStyle="1"/>
+                    <Edge edges="!940 -100|860 360|880 760|1220 720|1240 380|1340 300|1340 -40|1200 -180|940 -100" fillStyle0="1" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#415569"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-1240 -80|-1220 220|-1080 300|-880 200|-880 -60|-1140 -140|-1240 -80" fillStyle0="1"/>
+                    <Edge edges="!1000 -80|960 160|1080 280|1280 200|1300 -20|1200 -140|1000 -80" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#75889D"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-1200 -80|-1120 -60|-920 -60|-1140 -120|-1200 -80" fillStyle0="1"/>
+                    <Edge edges="!1020 -80|1080 -60|1260 -80|1220 -120|1020 -80" fillStyle0="1"/>
+                    <Edge edges="!-1100 180|-1100 260|-1020 260|-1020 180|-1100 180" fillStyle0="1"/>
+                    <Edge edges="!1080 180|1100 240|1180 220|1180 160|1080 180" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
               </elements>
             </DOMFrame>
           </frames>

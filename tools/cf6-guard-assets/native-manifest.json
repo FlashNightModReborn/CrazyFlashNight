@@ -2,11 +2,12 @@
   "schema": "cf6-guard.native-import.v1",
   "owner": "flashswf/arts/new/Codex光头保安素材",
   "approvedInput": "flashswf/arts/new/Codex素材源稿/CF6光头保安-R2",
-  "nativeSymbolCount": 187,
+  "artInput": "flashswf/arts/new/Codex素材源稿/CF6光头保安-R4",
+  "nativeSymbolCount": 99,
   "buildInputs": [
     {
       "path": "tools/cf6-guard-assets/build.py",
-      "sha256": "ed85ee0b01d3a32f0f3968e3e80a0634a5e7fba4f1bee3b2908b63155c6d71d2"
+      "sha256": "e5d0fa86a5a63fc693147e98c04986b7b4002d38b8142a683589ab7a591032a5"
     },
     {
       "path": "tools/cf6-guard-assets/vector.py",
@@ -22,7 +23,7 @@
     },
     {
       "path": "tools/cf6-guard-assets/transform.py",
-      "sha256": "b12e1ccb4639537858883b64179c7d48bba15d89ae51545e2db374596a74127f"
+      "sha256": "d03cac290126b1787895e62658e7b7ccb8070425f44642d65b0e4c061b4a8802"
     },
     {
       "path": "tools/cf6-guard-assets/GuardAI.as",
@@ -46,11 +47,11 @@
     },
     {
       "path": "tools/cf6-manman-assets/build.py",
-      "sha256": "2dee3ca844fd0a42ab5578d107969cd3a0085c140ced2a0c5335a82eb4443765"
+      "sha256": "5a7818a32b333fc7fae2c805e515e55e2b7fa40bd393cd9adf38b7f6a1ff54f4"
     },
     {
       "path": "tools/cf6-zombie-assets/build.py",
-      "sha256": "adfe79a3bef3b74a21f75d4749d2cca08013f87e9fd47dcd1e7b51a1fedbdfe9"
+      "sha256": "2434a6ba4ba0e18b5089f0fce55c2790373d7076699fb0bb8a2ff7d17a1c8f98"
     },
     {
       "path": "tools/gamma-echo-assets/build.py",
@@ -317,76 +318,152 @@
       "sha256": "af681e9a7d8d98e8ef5a626ce47c60e92eae4d79615f25e5baf552135f05f827"
     },
     {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6光头保安-R4/parts/582.svg",
+      "sha256": "d57214ed1e4708a7fe4f6498d2901e4eeee6fd30b2210952f2a82549c6dec0a1"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6光头保安-R4/parts/583.svg",
+      "sha256": "b5aa7e18d0a64398d92641fbd78410aa73c87646626d9e9e6422d848fc59c831"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6光头保安-R4/parts/584.svg",
+      "sha256": "b1bae5c18fe7e96cb282e521d5a1d260531b23790234d14e68a1d9bcc512173a"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6光头保安-R4/parts/585.svg",
+      "sha256": "38f3a00dff7b2f0fedd9be9025d6e8b1a149935c61ed63fdcf056d0dc8f19c31"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6光头保安-R4/parts/586.svg",
+      "sha256": "8ec8ba98918311dfdf548424c0738b9c3124b42031dc7dbb2f187ec04a8ae6b4"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6光头保安-R4/parts/587.svg",
+      "sha256": "1e9f4313eb0b7ffe067dfcbc11d17914879fec69d41da9f082ef303e090a6812"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6光头保安-R4/parts/588.svg",
+      "sha256": "4580a34cffe8d3178791ea2e96928be6dda1afa1da3eb185b730f917645a786c"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6光头保安-R4/parts/589.svg",
+      "sha256": "1f6ccc3702128f688fbd9d0fda1d0aa4699e8c337b5ae5d65cd32bd82af82a75"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6光头保安-R4/parts/590.svg",
+      "sha256": "17aa53a3970fe5446cbb8d0b64e7be23cdf559ddaee4a08be588c4367b395e49"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6光头保安-R4/parts/594.svg",
+      "sha256": "d14214e0bce7e6271577e06980f57928dc0cd6a36d9b1b9e6e5970aaf3b4bc8d"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6光头保安-R4/fragments/601.svg",
+      "sha256": "308919112a745175ca62d39abbf8f4ff31885d0db679911defbce9daa2f45834"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6光头保安-R4/fragments/602.svg",
+      "sha256": "0887b41beaf84f0a2cd8a999740a1409297499234e198ebcdace916379bb6118"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6光头保安-R4/fragments/603.svg",
+      "sha256": "164688ed31a439fb49f6507d42acc1d39549a678c4f3a86b2e0abb938d0b70e8"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6光头保安-R4/fragments/880.svg",
+      "sha256": "4bcb78e71e2d56d96b5c32b6826e83af67ed4a1392d7c24ea1a714fea1c3ea5d"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6光头保安-R4/fragments/882.svg",
+      "sha256": "6ddeaa0a5daba77db8ec0f9456ae47d1f9429c8ab88a3c14964b9e08b46e7941"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6光头保安-R4/fragments/883.svg",
+      "sha256": "84176d8d25d7b3dd3a599f34b9a245ae807e24674fd0003d14b3cab8833441f6"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6光头保安-R4/fragments/884.svg",
+      "sha256": "8565348cfbd8e751971ecc28e8979bbac8e78fc5f2c6bd8fefaa5542dd4004ee"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6光头保安-R4/fragments/885.svg",
+      "sha256": "6899f9970bc95e452be6bc8632b73b07ba708799dd5306b76d5cc126d7989e3d"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6光头保安-R4/fragments/886.svg",
+      "sha256": "8c2b4a03ac0c261f3c956972beed532a446856a9e5cb9d445fe13d73b1c4625a"
+    },
+    {
       "path": "scripts/逻辑/单位函数/单位函数_lsy_敌人模板迁移.as",
       "lineEndingNormalization": "lf",
-      "sha256": "d716ad07d8ec14996925e5b7409bbaf32dda2648c85c1907b984e00587fd0bee"
+      "sha256": "06d57cbbf6ba6787bbcfa8529d9ea24a7316ae5cda293db4212fe57d3238c6fe"
     },
     {
       "path": "scripts/逻辑/战斗系统/战斗系统_fs_lsy_aka_重写子弹生成逻辑.as",
       "lineEndingNormalization": "lf",
-      "sha256": "42bcbfbb54acbe9f0a7095b0f59fdd7e7d817f9959a77a291214f224ca65c35b"
+      "sha256": "9dfedd31716ed5d3a945c23607a4739c1aaa3efac155a7fec671e2b93ceb2525"
     }
   ],
   "parts": [
     {
       "id": 582,
-      "shapes": 17,
-      "segments": 415,
-      "masks": 3
+      "shapes": 5,
+      "segments": 42,
+      "masks": 0
     },
     {
       "id": 583,
-      "shapes": 15,
-      "segments": 478,
-      "masks": 3
+      "shapes": 6,
+      "segments": 40,
+      "masks": 0
     },
     {
       "id": 584,
-      "shapes": 12,
-      "segments": 301,
-      "masks": 3
+      "shapes": 6,
+      "segments": 32,
+      "masks": 0
     },
     {
       "id": 585,
-      "shapes": 11,
-      "segments": 302,
-      "masks": 3
+      "shapes": 4,
+      "segments": 21,
+      "masks": 0
     },
     {
       "id": 586,
-      "shapes": 11,
-      "segments": 402,
-      "masks": 3
+      "shapes": 6,
+      "segments": 30,
+      "masks": 0
     },
     {
       "id": 587,
-      "shapes": 26,
-      "segments": 494,
-      "masks": 3
+      "shapes": 6,
+      "segments": 87,
+      "masks": 0
     },
     {
       "id": 588,
-      "shapes": 12,
-      "segments": 300,
-      "masks": 3
+      "shapes": 8,
+      "segments": 39,
+      "masks": 0
     },
     {
       "id": 589,
-      "shapes": 39,
-      "segments": 537,
-      "masks": 2
+      "shapes": 15,
+      "segments": 137,
+      "masks": 0
     },
     {
       "id": 590,
-      "shapes": 26,
-      "segments": 257,
-      "masks": 2
+      "shapes": 10,
+      "segments": 97,
+      "masks": 0
     },
     {
       "id": 594,
-      "shapes": 18,
-      "segments": 351,
-      "masks": 3
+      "shapes": 6,
+      "segments": 69,
+      "masks": 0
     },
     {
       "id": 600,
@@ -396,21 +473,21 @@
     },
     {
       "id": 601,
-      "shapes": 178,
-      "segments": 3758,
-      "masks": 1
+      "shapes": 8,
+      "segments": 104,
+      "masks": 0
     },
     {
       "id": 602,
-      "shapes": 178,
-      "segments": 3762,
-      "masks": 1
+      "shapes": 10,
+      "segments": 344,
+      "masks": 0
     },
     {
       "id": 603,
-      "shapes": 178,
-      "segments": 3759,
-      "masks": 1
+      "shapes": 10,
+      "segments": 258,
+      "masks": 0
     },
     {
       "id": 604,
@@ -456,75 +533,39 @@
     },
     {
       "id": 880,
-      "shapes": 39,
-      "segments": 1528,
-      "masks": 0,
-      "offlineClip": {
-        "expandedPaints": 1114,
-        "clipScopes": 77,
-        "tolerance": 0.0025,
-        "method": "Windows WPF vector intersection; native fill contours and original paint matrices"
-      }
+      "shapes": 28,
+      "segments": 441,
+      "masks": 0
     },
     {
       "id": 882,
-      "shapes": 243,
-      "segments": 14317,
-      "masks": 0,
-      "offlineClip": {
-        "expandedPaints": 3975,
-        "clipScopes": 275,
-        "tolerance": 0.0025,
-        "method": "Windows WPF vector intersection; native fill contours and original paint matrices"
-      }
+      "shapes": 145,
+      "segments": 4621,
+      "masks": 0
     },
     {
       "id": 883,
-      "shapes": 293,
-      "segments": 12400,
-      "masks": 0,
-      "offlineClip": {
-        "expandedPaints": 8427,
-        "clipScopes": 583,
-        "tolerance": 0.0025,
-        "method": "Windows WPF vector intersection; native fill contours and original paint matrices"
-      }
+      "shapes": 226,
+      "segments": 4427,
+      "masks": 0
     },
     {
       "id": 884,
-      "shapes": 100,
-      "segments": 2988,
-      "masks": 0,
-      "offlineClip": {
-        "expandedPaints": 3816,
-        "clipScopes": 264,
-        "tolerance": 0.0025,
-        "method": "Windows WPF vector intersection; native fill contours and original paint matrices"
-      }
+      "shapes": 92,
+      "segments": 1136,
+      "masks": 0
     },
     {
       "id": 885,
-      "shapes": 117,
-      "segments": 4551,
-      "masks": 0,
-      "offlineClip": {
-        "expandedPaints": 4452,
-        "clipScopes": 308,
-        "tolerance": 0.0025,
-        "method": "Windows WPF vector intersection; native fill contours and original paint matrices"
-      }
+      "shapes": 93,
+      "segments": 1789,
+      "masks": 0
     },
     {
       "id": 886,
-      "shapes": 218,
-      "segments": 9739,
-      "masks": 0,
-      "offlineClip": {
-        "expandedPaints": 6519,
-        "clipScopes": 451,
-        "tolerance": 0.0025,
-        "method": "Windows WPF vector intersection; native fill contours and original paint matrices"
-      }
+      "shapes": 143,
+      "segments": 2996,
+      "masks": 0
     }
   ],
   "groundShift": -11.777058410644528,
@@ -788,479 +829,54 @@
       "bytes": 1232
     },
     {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/125a1f529bcab90d.xml",
-      "sha256": "f1be4b7d5685d136747677cd0cb2600bd52c9b3d75d755e6372be50f3d814c4d",
-      "bytes": 5029
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/125a1f529bcab90d-遮罩0.xml",
-      "sha256": "613f29fef816520bb78eeac4b5c6b1b9810c975677e4e473ea140880871583cf",
-      "bytes": 16077
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/125a1f529bcab90d-遮罩1.xml",
-      "sha256": "5b462da96078d787827b031575017a7152a8077958cf2fc991747afcccbb07f7",
-      "bytes": 26825
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/125a1f529bcab90d-遮罩10.xml",
-      "sha256": "651ed6b4af54a3aaea81b137915ed34092cd6614dd1bb0572af1af5b9b327bc7",
-      "bytes": 2629
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/125a1f529bcab90d-遮罩11.xml",
-      "sha256": "95f4edc60ac36415b55a0298a13093e7f988fa97273e41dbca0759eac97922a8",
-      "bytes": 7764
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/125a1f529bcab90d-遮罩12.xml",
-      "sha256": "0cc23b0ff51b66f6794dbdfa69524a5c32f42dea2ba8ff50f19658102c94b695",
-      "bytes": 2699
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/125a1f529bcab90d-遮罩13.xml",
-      "sha256": "2402d0e51707a599be2c275449382cc387572367f702dbcf35f7c97419014b83",
-      "bytes": 11671
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/125a1f529bcab90d-遮罩14.xml",
-      "sha256": "9a4ca26a0fdbcb0127aa16d9853a90ff08e337ac08e01bd4f5d2da50e1b84ef8",
-      "bytes": 2799
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/125a1f529bcab90d-遮罩15.xml",
-      "sha256": "6655ab9d3634951703d5a24971f770159039baf61d58da08d076da94b270b83d",
-      "bytes": 16183
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/125a1f529bcab90d-遮罩16.xml",
-      "sha256": "a20f853a1ed9bcd7bdb1ce77beaee987f09916599f7bf63647e31b52fc12550d",
-      "bytes": 2599
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/125a1f529bcab90d-遮罩17.xml",
-      "sha256": "929f1ebf951b997e66068576d12fd8489015a685b49e1668aaed1d972d9eefb9",
-      "bytes": 11111
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/125a1f529bcab90d-遮罩2.xml",
-      "sha256": "2c821c416e51406337172daf73c7a6b74513d0bb82e9de77fcf28a352ba3dc47",
-      "bytes": 2549
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/125a1f529bcab90d-遮罩3.xml",
-      "sha256": "08a6def56109e30533e2677b5cb856d72cc213c449f31c3f2de02f31990ebf81",
-      "bytes": 7764
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/125a1f529bcab90d-遮罩4.xml",
-      "sha256": "3ce56eeb403fd9628e0b6b6d54ad17e218c029e0f528b3007afb8befa78a40ff",
-      "bytes": 2986
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/125a1f529bcab90d-遮罩5.xml",
-      "sha256": "e365420367e9b0158c3b2ba62b72a36dcfaf51e86386decc2ddbc89eebf60d88",
-      "bytes": 10589
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/125a1f529bcab90d-遮罩6.xml",
-      "sha256": "a36be7bd25a022861f4b2b85fe099e7ce4a846c82dc944e45090a00837e5b517",
-      "bytes": 2772
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/125a1f529bcab90d-遮罩7.xml",
-      "sha256": "d562d5de449d2a1f7e7a115e25487551de6bcf4d7eb9078f4be5989497d60517",
-      "bytes": 6953
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/125a1f529bcab90d-遮罩8.xml",
-      "sha256": "35ff4d2c793c56683470bf52187d70faa02bfe8edbb12c4365db44a9833dc795",
-      "bytes": 2976
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/125a1f529bcab90d-遮罩9.xml",
-      "sha256": "46d504eeabe57b98cd7438949a0852e2269fbc4841fe5f722a44de3bea4709a4",
-      "bytes": 7875
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/d48e8ce542122a09.xml",
-      "sha256": "40e80236fa1ba8f48a14efe04831fb4a5d9a186977fc54ecd4c887882d29124c",
-      "bytes": 5029
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/d48e8ce542122a09-遮罩0.xml",
-      "sha256": "4811b1cbb92d27b5742807d8ad36247a26ab817c910ced432f932cd6cfdccb43",
-      "bytes": 16077
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/d48e8ce542122a09-遮罩1.xml",
-      "sha256": "ed7d4aeec2fe335e966400e6beec26d8c01987c8b8e99ef26f540ae0148f0062",
-      "bytes": 26825
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/d48e8ce542122a09-遮罩10.xml",
-      "sha256": "5b68ec906aab7ec9d87d67ebab102081b2ff7c4e348e37b5f755e53b358f076c",
-      "bytes": 2629
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/d48e8ce542122a09-遮罩11.xml",
-      "sha256": "b290863b6357a0efc7db8cd93f892be600fc3f7169c3a6642cf1c7bf9b027347",
-      "bytes": 7764
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/d48e8ce542122a09-遮罩12.xml",
-      "sha256": "5ffef6386c340be0a11e376337793df65f37dc38b740bb60a6a0cf496c7fa17c",
-      "bytes": 2699
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/d48e8ce542122a09-遮罩13.xml",
-      "sha256": "52d6f2499682f82b39ded6ee0966b5964930e5af55a75ba85096cc5b933afc36",
-      "bytes": 11671
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/d48e8ce542122a09-遮罩14.xml",
-      "sha256": "0f4d1e39f356b7270639bbf2731a6d76a6419c9c2ffea070b60016a6ea6282ae",
-      "bytes": 2799
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/d48e8ce542122a09-遮罩15.xml",
-      "sha256": "7dcce7e44b24668b5439de848b7aecea01bebd8086a8fd47b903e46f248ed1c2",
-      "bytes": 16183
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/d48e8ce542122a09-遮罩16.xml",
-      "sha256": "71e422be452232a200fc710214aee9288f251df92e96548568275d2622ae63c7",
-      "bytes": 2599
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/d48e8ce542122a09-遮罩17.xml",
-      "sha256": "15b9f92b22e5aa6065889e5f031dfecb0157176140709046a912a593d87351b3",
-      "bytes": 11111
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/d48e8ce542122a09-遮罩2.xml",
-      "sha256": "e8995dedf129a11151b3084b7c35d79daa5f383a5b8c1010097c0a1a694f9738",
-      "bytes": 2549
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/d48e8ce542122a09-遮罩3.xml",
-      "sha256": "aaaf6afdc08c1ed89d6c3f0a346fcbc58d9f0d9836fc994a703d0808e58f3a86",
-      "bytes": 7764
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/d48e8ce542122a09-遮罩4.xml",
-      "sha256": "03d5e1aee919852d64281fa4b6e67a4db5c9cca60d6ee07e4d515eebdc35b0e3",
-      "bytes": 2986
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/d48e8ce542122a09-遮罩5.xml",
-      "sha256": "114d3dcff1557c64e18ed6229263510d9a5193a463197d5fe77f150fe3eced4b",
-      "bytes": 10589
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/d48e8ce542122a09-遮罩6.xml",
-      "sha256": "cfd4f8e426f0050c3db46271bf4709c11a3b47115dfb17e3a87e61e430d27f99",
-      "bytes": 2772
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/d48e8ce542122a09-遮罩7.xml",
-      "sha256": "1f3840a67f109ab9f47ca6283590fb01f0210773251c011a69fce18dae893a57",
-      "bytes": 6953
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/d48e8ce542122a09-遮罩8.xml",
-      "sha256": "9e127c56ccf6be536bff9c218cc144231ab94f967b76c9275e31f9fc97401a4d",
-      "bytes": 2976
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/d48e8ce542122a09-遮罩9.xml",
-      "sha256": "ce8ef00ff63a1e17601a44833d2afb337d9ac30584cf1b41d32d330598c45240",
-      "bytes": 7875
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/fa6667a9ef0692df.xml",
-      "sha256": "97f2617c41e6a718c148b581e4f385f93ea0e33e18633a007f497daea460228b",
-      "bytes": 5029
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/fa6667a9ef0692df-遮罩0.xml",
-      "sha256": "18e610e34a3622e8c22a98289258ccb4a830f107f5a0e0b7552a748bc087e9bf",
-      "bytes": 16077
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/fa6667a9ef0692df-遮罩1.xml",
-      "sha256": "1f453be3e1aa0acc18cffb4b37a905246b047cbc6cc3624a7d646256a71be33f",
-      "bytes": 26825
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/fa6667a9ef0692df-遮罩10.xml",
-      "sha256": "28bfbc65607a7d90081bddb04cef6c4edb38ba7231e7db38eba9a89356618705",
-      "bytes": 2629
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/fa6667a9ef0692df-遮罩11.xml",
-      "sha256": "67fd5872615a6a3837a9b0a6341e0322d7083b85b47ec3bc74221295053fa38b",
-      "bytes": 7764
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/fa6667a9ef0692df-遮罩12.xml",
-      "sha256": "be43d202abbeb5d2bb46df72e0548f8582c881f56ad6fac0ea2a8b77daaa4e2c",
-      "bytes": 2699
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/fa6667a9ef0692df-遮罩13.xml",
-      "sha256": "cbdb4138649b04e42b14d6714f7b9228b11b43436b35b99b1d42f055e06db8ba",
-      "bytes": 11671
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/fa6667a9ef0692df-遮罩14.xml",
-      "sha256": "8050bb819d9f1c0f17b3e19c5afdb268210d0b2167d4a981f347ded023b92da1",
-      "bytes": 2799
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/fa6667a9ef0692df-遮罩15.xml",
-      "sha256": "f949ea87e724b53a7e2ecf9530faddee1d982f3fa38b12add128bc5735674097",
-      "bytes": 16183
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/fa6667a9ef0692df-遮罩16.xml",
-      "sha256": "abe99fc2d5a360c700499c9f77705c37a4656e41dfa62c499c49e110f29c7f82",
-      "bytes": 2599
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/fa6667a9ef0692df-遮罩17.xml",
-      "sha256": "76dc6b95a9fc2ebad98f3a7c6a597ba12f2510be9860989b190ddbf4d5ec2bdf",
-      "bytes": 11111
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/fa6667a9ef0692df-遮罩2.xml",
-      "sha256": "6e9138563c6bdfeb0de641882818077fa5a269314859bc30f9eea2fae585d561",
-      "bytes": 2549
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/fa6667a9ef0692df-遮罩3.xml",
-      "sha256": "b95f7fbe8781c8ccf3c3557f8a95e90992938f38a4d017104544f2d904906003",
-      "bytes": 7764
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/fa6667a9ef0692df-遮罩4.xml",
-      "sha256": "994dadc58726d70e335138d351b7b5f08f9743eacdc6dbb9af402218e0662b77",
-      "bytes": 2986
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/fa6667a9ef0692df-遮罩5.xml",
-      "sha256": "56ae25b7f923038ad7652913098087649f70aec9829b82a51a93d5a84fcb5ea7",
-      "bytes": 10589
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/fa6667a9ef0692df-遮罩6.xml",
-      "sha256": "c240c7ec1dff9585b56609207297e277f65edfb41a70ad3a47e6b95fbb0e7ba5",
-      "bytes": 2772
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/fa6667a9ef0692df-遮罩7.xml",
-      "sha256": "2750a04cef00763bad9ec88bca8c0410ba3c7ee7b508d0fc6cc8e4ae916a6435",
-      "bytes": 6953
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/fa6667a9ef0692df-遮罩8.xml",
-      "sha256": "c18253d29a7926e34c3fc0dd1a3675c82809d3d36821bccd071f18dfb12972df",
-      "bytes": 2976
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/共用矢量图集/fa6667a9ef0692df-遮罩9.xml",
-      "sha256": "b50cf880f43c8424519b181e096de5d2dbb9c74708257751bd2063ec233c24fd",
-      "bytes": 7875
-    },
-    {
       "path": "LIBRARY/Codex/光头保安/分件/582.xml",
-      "sha256": "4ab49111207943b7413a35a179854ada971d4bada1ca8b6381411e9d09960009",
-      "bytes": 971
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/分件/582-遮罩0.xml",
-      "sha256": "69324e2a088869e9cc15fce1a1e0f36bab6cff2c0dcdd8b7f36e223019f5c575",
-      "bytes": 1789
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/分件/582-遮罩1.xml",
-      "sha256": "cdc9478cd300c8c6deebb3ad2b067ffea41d7efe3f54a2e229a74779ee4bd263",
-      "bytes": 2493
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/分件/582-遮罩2.xml",
-      "sha256": "4d3ebf527c7f9fb818be4feca4005ec16db82eaf5c4b0b2913a0f6a66ede7e1a",
-      "bytes": 10911
+      "sha256": "b9805371958dd7ac3ab78a2145d5facb390d3f08971a8c0e28dd350cb7883b6c",
+      "bytes": 3055
     },
     {
       "path": "LIBRARY/Codex/光头保安/分件/583.xml",
-      "sha256": "165d84a8346944f7e33ee8da0f008ac480c323682da00bc5ba32bc4d574ba114",
-      "bytes": 971
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/分件/583-遮罩0.xml",
-      "sha256": "3c84545e55cff279f7ebe68a5fab78b48cc0f9176a047894ed93480d8cb6e4fe",
-      "bytes": 1753
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/分件/583-遮罩1.xml",
-      "sha256": "0ce60abc40eb78d6ac3f27c45a0992047be9637a74db06712dbf2c98bebcabe6",
-      "bytes": 2828
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/分件/583-遮罩2.xml",
-      "sha256": "0c28071637ce80944b2b59f8751ce78396b1cef1dc0a20c4f0b04f96cece7f44",
-      "bytes": 10203
+      "sha256": "6ec0257eafa01fa81df8f9765840552f19bb73dfe88eaa3a2c841fb26f5cba32",
+      "bytes": 3685
     },
     {
       "path": "LIBRARY/Codex/光头保安/分件/584.xml",
-      "sha256": "aa6544d899e2983ae52681e493a5d7bbd1d8684654a5f86aa15c7d6a5de7d02d",
-      "bytes": 971
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/分件/584-遮罩0.xml",
-      "sha256": "983f607048451a9f6829b9038760fd9ba8479195728b1f6316378815b2b503af",
-      "bytes": 1721
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/分件/584-遮罩1.xml",
-      "sha256": "2940d3abd3c1557a55aba92904aa41646f52148c91993aa70cdd1129c5cd595e",
-      "bytes": 2440
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/分件/584-遮罩2.xml",
-      "sha256": "eed3add32e731614266337703ec783ebd00451bee27e9c2f961d065611d33719",
-      "bytes": 7510
+      "sha256": "00681e19d482162eb91e5f3c0119053d788630da3a5280ea4bbc57f10f3e1347",
+      "bytes": 3627
     },
     {
       "path": "LIBRARY/Codex/光头保安/分件/585.xml",
-      "sha256": "8c3851cd35743f1b0dddd42f429f7e6ccfe7fbc3f1ec4fa52a12d82f7ef518be",
-      "bytes": 971
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/分件/585-遮罩0.xml",
-      "sha256": "01822b848de82660e849ca6e8107fd21b85a7687a933f0ab8a6313b0298d5501",
-      "bytes": 1774
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/分件/585-遮罩1.xml",
-      "sha256": "33ae2e3ec76f6341a8dc39bf19ad5a49401a6153b331b28bbc1e11b99d59593d",
-      "bytes": 2623
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/分件/585-遮罩2.xml",
-      "sha256": "c4f67bb75933004c0b34c44e5b54fd47f1de95bb8ac1d02042fa71786fac96c9",
-      "bytes": 6700
+      "sha256": "699bcddc2363d37037ef45a5290e572f10cbca237fa1259193cde46a01517c67",
+      "bytes": 2575
     },
     {
       "path": "LIBRARY/Codex/光头保安/分件/586.xml",
-      "sha256": "10f9be6eb8b8fbd75165a3e59040885e1da22b9e3b19673c2a1e86fa5d496855",
-      "bytes": 971
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/分件/586-遮罩0.xml",
-      "sha256": "1390b0ae58f74acc8998ff9f41738977bcad3da38a8da82bf08b525bfc735e05",
-      "bytes": 1785
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/分件/586-遮罩1.xml",
-      "sha256": "bed43f05992acf8a32fbc002f927ecfecb973a392c543ddf6b5f5e140d6dd459",
-      "bytes": 2821
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/分件/586-遮罩2.xml",
-      "sha256": "5237c3eba255d286ba2ab3e134b2968333220aac316e4e3f5d3e779b4366fd46",
-      "bytes": 7554
+      "sha256": "ba5c0883a04a5ac1dacbc53db43f6d456c61ca19842dd05bd3d8c0274b81710b",
+      "bytes": 3518
     },
     {
       "path": "LIBRARY/Codex/光头保安/分件/587.xml",
-      "sha256": "6b57aebd0b0018e9130311462e540ac61504f4016c82af2187e230370c4b216c",
-      "bytes": 971
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/分件/587-遮罩0.xml",
-      "sha256": "02510ef09811dda17f949c9a2d75db32e7e4dce0056f8e119abd2018548c47b1",
-      "bytes": 1742
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/分件/587-遮罩1.xml",
-      "sha256": "74f32269642dba7f8db252367afe454c30acdb9f20f6df08b599b099c12b64da",
-      "bytes": 2584
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/分件/587-遮罩2.xml",
-      "sha256": "a2a7895977a899cfa5ce2b8f5d5a9fb3d2bc2643b923f7389bfb6574b7d69531",
-      "bytes": 15122
+      "sha256": "814119611c7cd601f319b4a37b751fdde5d1776133fe5498093499511ac5cdcc",
+      "bytes": 4288
     },
     {
       "path": "LIBRARY/Codex/光头保安/分件/588.xml",
-      "sha256": "2b0b4c8f7627ce795eb47410b2a27a84973ddf61f8df8d5587ccd43250be9f77",
-      "bytes": 971
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/分件/588-遮罩0.xml",
-      "sha256": "38ba62a4a949f0b372f06d7d832bc59bb681b5016cf6e4b4480db93d1f4fda15",
-      "bytes": 1746
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/分件/588-遮罩1.xml",
-      "sha256": "6e25c49b91c7c060fe445b582b049480562df7539916cdf10f441b2a609f0ebb",
-      "bytes": 2480
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/分件/588-遮罩2.xml",
-      "sha256": "34052274cc0147327b89646a3e17ab1ec31aa4f413b4a0d571cfb0327d1e13a2",
-      "bytes": 7436
+      "sha256": "7b7c2d669192ef00820e23948a5aca16048143c57710aae7a42f68868451a080",
+      "bytes": 4402
     },
     {
       "path": "LIBRARY/Codex/光头保安/分件/589.xml",
-      "sha256": "d89c96e67ee2b84e70e63290282f7712c37f54c8308239d6de4d25a81f826349",
-      "bytes": 971
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/分件/589-遮罩0.xml",
-      "sha256": "88349980c5f3dd28e90b37bcce013054d6945e2d69dbabbf204847abea1ca2e0",
-      "bytes": 1899
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/分件/589-遮罩1.xml",
-      "sha256": "a75a1da761d08f6f117f90236c6ace09a498e8fe670e2aa5a3c77090c79506a4",
-      "bytes": 27212
+      "sha256": "d177ebce3bd863a9d220410ee2e8e3633b8fd9e28b346f95641d8e740182422a",
+      "bytes": 10743
     },
     {
       "path": "LIBRARY/Codex/光头保安/分件/590.xml",
-      "sha256": "28e6f71b6e16e254f7dda499fa6f9329f5473855d30ac60e3a951f6a21b5adb1",
-      "bytes": 971
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/分件/590-遮罩0.xml",
-      "sha256": "05cfc3d2173e2ef8f3294b2d61ea9d20f2c9fb03f25771e8a3a5ced14b0381c9",
-      "bytes": 1760
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/分件/590-遮罩1.xml",
-      "sha256": "1d1e6c9dc8e5936b965b34479bebfbcca243676d09929f3d63eaeda556ea7e31",
-      "bytes": 15811
+      "sha256": "410f4fd9259b76aebe664ab1a9646d74fe23ab7ec2f98d9847efd88f2ceae054",
+      "bytes": 7002
     },
     {
       "path": "LIBRARY/Codex/光头保安/分件/594.xml",
-      "sha256": "94c73f319e02f426ce4c3fbcfa394ced25d355a263af0e9b8eb7985d4b34ade4",
-      "bytes": 971
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/分件/594-遮罩0.xml",
-      "sha256": "e67bf95a2eff6e4abf68c10017f543af638563621d3f994805d50560fa0da3c1",
-      "bytes": 1759
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/分件/594-遮罩1.xml",
-      "sha256": "c72ab0dc4c5f4eee60d09a09ebe8408e99a58b9c2b3e7c42c179d3679222cecf",
-      "bytes": 2393
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/分件/594-遮罩2.xml",
-      "sha256": "3707cc9db1294e87e4e5eaa77383fa8da7ae16d6080f08ca0e2fdf2536b6d589",
-      "bytes": 10406
+      "sha256": "dad39a5552ac9217f60f8242b89fd69053bc6e6e122ae635047f0b63de84d4cd",
+      "bytes": 3803
     },
     {
       "path": "LIBRARY/Codex/光头保安/分件/600.xml",
@@ -1269,33 +885,18 @@
     },
     {
       "path": "LIBRARY/Codex/光头保安/分件/601.xml",
-      "sha256": "476f634773f78f21fcc48033dfb666c447b2a462c25010bd7a1535d4ae1e18d3",
-      "bytes": 971
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/分件/601-遮罩0.xml",
-      "sha256": "882ff7d7854080d8c1ec26a7da2d9b1f5e34ce13141a5090d6e86b5380e740c0",
-      "bytes": 1771
+      "sha256": "31846c6078fe7de07b5cdd45bfb4eef42c31845be86ebdc332651f1c6003ffcf",
+      "bytes": 4682
     },
     {
       "path": "LIBRARY/Codex/光头保安/分件/602.xml",
-      "sha256": "3cadcd29dcb94c00f5740fbc46ca9cb1e8747dac291b1b61fb8621a3d5998442",
-      "bytes": 971
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/分件/602-遮罩0.xml",
-      "sha256": "b750f4ecfe0298f753ee9c1b4170ca75544954f04ae21410c0248ea12b7f397c",
-      "bytes": 1810
+      "sha256": "8cd4a8ce22d54ede60f618233ea999e580a21db1ca3e0255e967a1cbe72c42a0",
+      "bytes": 7527
     },
     {
       "path": "LIBRARY/Codex/光头保安/分件/603.xml",
-      "sha256": "f577540b5b98bf9f0cfa465c12505af5c798bf800b4ae513f1d6cf21f71361e3",
-      "bytes": 971
-    },
-    {
-      "path": "LIBRARY/Codex/光头保安/分件/603-遮罩0.xml",
-      "sha256": "c1e63871db32064f567a86a4a451bf8c399ad4c961a59b07ec77536e296a6a38",
-      "bytes": 1789
+      "sha256": "c52e7de19537e4e10a3ef749707785d8fc923fcda82e52671b76cc0da2a37c5f",
+      "bytes": 7029
     },
     {
       "path": "LIBRARY/Codex/光头保安/分件/604.xml",
@@ -1394,33 +995,33 @@
     },
     {
       "path": "LIBRARY/Codex/光头保安/变身/撕裂衣服/880.xml",
-      "sha256": "5f1d09fa6da15ba39990aace70e300aed8002e3367403c3001554a2be06520a6",
-      "bytes": 36281
+      "sha256": "651801f15c49cb0cd335bd7055d377a544596d36681312c74c1578e29976e51a",
+      "bytes": 18154
     },
     {
       "path": "LIBRARY/Codex/光头保安/变身/撕裂衣服/882.xml",
-      "sha256": "b2ffa039e7aaf406a8d89980a0ba6f35513ff57aa8a0279c8846c4ca74e35250",
-      "bytes": 234659
+      "sha256": "194983ab430480fa6733c123906559d4fcd47cdad503cb7413f049bb47479826",
+      "bytes": 107230
     },
     {
       "path": "LIBRARY/Codex/光头保安/变身/撕裂衣服/883.xml",
-      "sha256": "f1820576b1512eff2697cb412063283b4496996dda7f01a6aaf90f259910c847",
-      "bytes": 232159
+      "sha256": "b35a9c0d7d8faa33e1cec7883f6f65c88b4700f16e7ae19f31b0bb1cee9bbecf",
+      "bytes": 132078
     },
     {
       "path": "LIBRARY/Codex/光头保安/变身/撕裂衣服/884.xml",
-      "sha256": "62383d1e26c9281a1b3cef4b3e3ddef12f4c61a5154487b458090aa1de5ca6bf",
-      "bytes": 69009
+      "sha256": "4e19be21945a0ea5f45dcfa7f6bca3492b51f71ede0fb7fb6c94ceabc65f06a1",
+      "bytes": 47660
     },
     {
       "path": "LIBRARY/Codex/光头保安/变身/撕裂衣服/885.xml",
-      "sha256": "389a37eafe4a4712909da974c81e93e923056273aba8278d651af9f6a1f409e1",
-      "bytes": 85061
+      "sha256": "8f4106fbaf35e9a334bb5ac73269988c7e518718a8870c37739d7258340023b3",
+      "bytes": 51700
     },
     {
       "path": "LIBRARY/Codex/光头保安/变身/撕裂衣服/886.xml",
-      "sha256": "8f0096f7b3502cd814050cf18e93ce036331135b751ad6069644a0a38f95d892",
-      "bytes": 174386
+      "sha256": "a5426f3ae0d180734e419d29e6376cce8c8091fc99fef80be8c3ccd73139fab5",
+      "bytes": 83694
     },
     {
       "path": "LIBRARY/Codex/光头保安/变身/现役暴君/分件/上臂.xml",
@@ -1656,8 +1257,8 @@
   "projectFiles": [
     {
       "path": "DOMDocument.xml",
-      "sha256": "ea9f3cd84810e3c5851fd342db19e3e657aa73bfa3a6071920e76cc60565ae43",
-      "bytes": 25288
+      "sha256": "6fb6097ef19dc02e67bf50fe69bb12271b5e383e5066910174ecfb07371ae272",
+      "bytes": 13826
     },
     {
       "path": "Codex光头保安素材.xfl",

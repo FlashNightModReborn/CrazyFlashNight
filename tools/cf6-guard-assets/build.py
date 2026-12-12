@@ -1,4 +1,4 @@
-"""CF6 bald guard R2 humanoid, native vectors and a fixed CF7 shotgun."""
+"""CF6 bald guard R4 humanoid on the existing animated R2 rig."""
 from pathlib import Path
 import argparse
 import copy
@@ -13,6 +13,11 @@ from lxml import etree as E
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 ARCHIVE = ROOT/'flashswf/arts/new/Codex素材源稿/CF6光头保安-R2'
+ART = ARCHIVE.with_name('CF6光头保安-R4')
+LIVE_IDS = (*range(582,591),594)
+DEATH_CROPS = (601,602,603)
+TORN_CROPS = (880,882,883,884,885,886)
+FRAGMENTS = DEATH_CROPS+TORN_CROPS
 OWNER = ROOT/'flashswf/arts/new/Codex光头保安素材'
 ANCHOR = 'Codex光头保安素材'
 LINKAGE = '敌人-CF6光头保安'
@@ -71,7 +76,53 @@ def ground_shift(timeline):
         candidates.extend(b*(x-237.7)+d*(y-97.4)+ty+OFFSETS[595][1] for x,y in points)
     if len(candidates)!=2*len(points):
         raise ValueError('Expected two standing shoes')
+    # Check both new shoe outlines after twip quantization. The R2 calibration
+    # stays authoritative for the body matrix and the fall/landing poses.
+    shoe,_=body_part(582)
+    geo=vector.wings.geo
+    edges=shoe[PREFIX+'分件/582'].findall('.//x:Edge',NS)
+    segments=[seg for edge in edges for seg in geo.segments(edge.get('edges'))]
+    transformed=[tuple(geo.point(row['matrix'],p) for p in seg)
+                 for row in timeline['595'][0].values() if row['id']==582 for seg in segments]
+    sole=geo.bounds(transformed)[3]+OFFSETS[595][1]
+    if abs(sole-max(candidates))>0.025:
+        raise ValueError('R4 shoe moved off the R2 contact plane')
     return -max(candidates)
+
+
+def body_part(cid):
+    name=PREFIX+'分件/'+str(cid)
+    source=ART/'parts'/f'{cid}.svg'
+    original=ARCHIVE/'parts'/source.name
+    if E.parse(str(source),PARSER).getroot().get('viewBox')!=E.parse(str(original),PARSER).getroot().get('viewBox'):
+        raise ValueError(f'Guard part {cid} registration changed')
+    parts,report=vector.NativePart(source,name,(0,0)).build()
+    if set(parts)!={name} or report['masks'] or not report['shapes']:
+        raise ValueError(f'Guard part {cid} needs one unmasked native drawing')
+    parts[name].find('.//x:DOMLayer',NS).set('name','R4原生矢量')
+    return parts,report
+
+
+def fragment_part(cid):
+    """Standalone R4 drawings on the original break-apart pivots."""
+    if cid not in FRAGMENTS:
+        raise ValueError('Unknown guard fragment '+str(cid))
+    death=cid in DEATH_CROPS
+    name=PREFIX+('分件/' if death else '变身/撕裂衣服/')+str(cid)
+    source=ART/'fragments'/f'{cid}.svg'
+    archive=(ARCHIVE/'death-parts' if death else transform.ARCHIVE/'transition-parts')/source.name
+    old=E.parse(str(archive),PARSER).getroot()
+    svg=E.parse(str(source),PARSER).getroot()
+    if any(svg.get(k)!=old.get(k) for k in ('viewBox','width','height')):
+        raise ValueError('Guard fragment registration changed: '+str(cid))
+    if any(E.QName(e).localname not in ('svg','title','defs','linearGradient','stop','path')
+           for e in svg.iter() if isinstance(e.tag,str)):
+        raise ValueError('Guard fragment must be standalone vector paths: '+str(cid))
+    parts,report=vector.NativePart(source,name,(0,0)).build()
+    if set(parts)!={name} or report['masks'] or not report['shapes'] or not report['segments']:
+        raise ValueError('Empty or masked guard fragment: '+str(cid))
+    parts[name].find('.//x:DOMLayer',NS).set('name','R4离线裁切')
+    return parts,report
 
 
 def build_inputs():
@@ -83,6 +134,8 @@ def build_inputs():
         ROOT/'flashswf/arts/new/Codex黑仔素材/PublishSettings.xml']
     paths += [native.THINGS1/(old+'.xml') for old in sorted(H)]
     paths += transform.input_paths()
+    paths += [ART/'parts'/f'{cid}.svg' for cid in LIVE_IDS]
+    paths += [ART/'fragments'/f'{cid}.svg' for cid in FRAGMENTS]
     paths += [ROOT/'scripts/逻辑/单位函数/单位函数_lsy_敌人模板迁移.as',
               ROOT/'scripts/逻辑/战斗系统/战斗系统_fs_lsy_aka_重写子弹生成逻辑.as']
     rows=[]
@@ -171,7 +224,12 @@ def build_symbols():
     vector.NativePart.shared_references={}
     for cid in sorted(required):
         name=PREFIX+'分件/'+str(cid)
-        converted,report=vector.NativePart(ARCHIVE/assets[cid]['file'],name,(0,0)).build()
+        if cid in LIVE_IDS:
+            converted,report=body_part(cid)
+        elif cid in DEATH_CROPS:
+            converted,report=fragment_part(cid)
+        else:
+            converted,report=vector.NativePart(ARCHIVE/assets[cid]['file'],name,(0,0)).build()
         for key,item in converted.items():
             if key in result and native.xml_bytes(result[key])!=native.xml_bytes(item):
                 raise ValueError('Conflicting vector atlas: '+key)
@@ -326,20 +384,36 @@ _root.敌人函数.配置音效("人类",this);
     return result,root_name,stats,shift,phase_manifest
 
 
-def import_assets():
+def import_assets(retired_root=None):
     native.guard_overwrite_allowed(False)
+    if retired_root is None:
+        retired_root=ROOT/'tmp/cf6-guard-retired-generated'
     symbols,root_name,stats,shift,phase_manifest=build_symbols()
     native.guard_overwrite_allowed(False)
     # Only retire byte-identical former generated files. Preserve them outside
     # the live XFL before reducing the library closure; never remove user edits.
     old_manifest=json.loads((HERE/'native-manifest.json').read_text('utf8'))
     retained={'LIBRARY/'+name+'.xml' for name in symbols}|{'LIBRARY/'+ANCHOR+'.xml'}
+    # The R4 migration retires only the exact old death-mask / atlas helpers.
+    # Refuse unknown or hand-adjusted drawings even if someone updated the receipt.
+    retired={row['path']:row['sha256'] for row in old_manifest['outputs'] if row['path'] not in retained}
+    if retired:
+        expected={}
+        for cid in DEATH_CROPS:
+            key=PREFIX+'分件/'+str(cid)
+            archive=ARCHIVE/'death-parts'/f'{cid}.svg'
+            generated,_=vector.NativePart(archive,key,(0,0)).build()
+            for name,tree in generated.items():
+                if name!=key:
+                    expected['LIBRARY/'+name+'.xml']=hashlib.sha256(native.xml_bytes(tree)).hexdigest()
+        if retired!=expected:
+            raise ValueError('Unexpected retirement set or modified death helpers')
     for row in old_manifest['outputs']:
         if row['path'] in retained:continue
         source=(OWNER/row['path']).resolve()
         source.relative_to((OWNER/'LIBRARY').resolve())
         assert sha(source)==row['sha256']
-        destination=ROOT/'tmp/cf6-guard-retired-generated'/row['sha256']/row['path']
+        destination=retired_root/row['sha256']/row['path']
         destination.parent.mkdir(parents=True,exist_ok=True)
         if destination.exists():assert sha(destination)==row['sha256'];source.unlink()
         else:source.rename(destination)
@@ -355,7 +429,8 @@ def import_assets():
     row=next(row for row in outputs if row['path']=='LIBRARY/'+ANCHOR+'.xml')
     row.update(sha256=sha(anchor_path),bytes=anchor_path.stat().st_size)
     manifest={'schema':native.MANIFEST_SCHEMA,'owner':OWNER.relative_to(ROOT).as_posix(),
-        'approvedInput':ARCHIVE.relative_to(ROOT).as_posix(),'nativeSymbolCount':len(outputs),
+        'approvedInput':ARCHIVE.relative_to(ROOT).as_posix(),'artInput':ART.relative_to(ROOT).as_posix(),
+        'nativeSymbolCount':len(outputs),
         'buildInputs':build_inputs(),'parts':stats,'groundShift':shift,
         'sourceOffsets':{str(k):v for k,v in OFFSETS.items()},'sourceRoot':888,'transformationIncluded':True,'transformation':phase_manifest,
         'variants':[{'linkage':LINKAGE,'unitId':468,'defaultTransform':False},
@@ -367,7 +442,6 @@ def import_assets():
         'projectFiles':[{'path':p,'sha256':sha(OWNER/p),'bytes':(OWNER/p).stat().st_size} for p in native.PROJECT_FILES]}
     manifest['audio']=audio_receipt
     (HERE/'native-manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n','utf8',newline='\n')
-    common.mount_shared_library()
     print(json.dumps({'symbols':len(outputs),'linkage':LINKAGE,'groundShift':shift},ensure_ascii=False))
 
 
@@ -377,9 +451,26 @@ def check():
     manifest=json.loads((HERE/'native-manifest.json').read_text('utf8'))
     audio.check(manifest,OWNER)
     errors=native.workspace_identity_failures(manifest)
+    if manifest.get('artInput')!=ART.relative_to(ROOT).as_posix():
+        errors.append('Unexpected guard artwork revision')
+    if {p.name for p in (ART/'parts').glob('*.svg')}!={f'{cid}.svg' for cid in LIVE_IDS}:
+        errors.append('Unexpected guard body input set')
+    if {p.name for p in (ART/'fragments').glob('*.svg')}!={f'{cid}.svg' for cid in FRAGMENTS}:
+        errors.append('Unexpected guard fragment input set')
+    for cid in LIVE_IDS+FRAGMENTS:
+        parts,report=body_part(cid) if cid in LIVE_IDS else fragment_part(cid)
+        name,tree=next(iter(parts.items()))
+        if native.xml_bytes(tree)!=(OWNER/'LIBRARY'/(name+'.xml')).read_bytes():
+            errors.append('Drawing differs from registered SVG: '+name)
+        if {'id':cid,**report} not in manifest['parts']:
+            errors.append('Part statistics changed: '+name)
+    if ground_shift(json.loads((ARCHIVE/'reference/timelines.json').read_text('utf8')))!=manifest['groundShift']:
+        errors.append('Guard ground shift changed')
     if manifest['buildInputs']!=build_inputs():
         errors.append('Generator inputs changed; guarded regeneration required')
     includes={i.get('href') for i in E.parse(str(OWNER/'DOMDocument.xml')).findall('x:symbols/x:Include',NS)}
+    if includes!={r['path'][8:] for r in manifest['outputs']}:
+        errors.append('Guard DOMDocument Include set differs from manifest')
     masks=0
     for row in manifest['outputs']:
         tree=E.parse(str(OWNER/row['path']),PARSER)

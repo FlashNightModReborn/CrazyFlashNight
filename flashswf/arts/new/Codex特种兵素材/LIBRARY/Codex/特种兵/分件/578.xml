@@ -3,58 +3,1251 @@
   <timeline>
     <DOMTimeline name="578">
       <layers>
-        <DOMLayer name="R3原生矢量" color="#9A5E59">
+        <DOMLayer name="图集预裁切" color="#9A5E59">
           <frames>
             <DOMFrame index="0" duration="1" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="Codex/特种兵/分件/578-遮罩0" symbolType="graphic" loop="single frame" firstFrame="0">
-                  <matrix>
-                    <Matrix a="1" b="0" c="0" d="1" tx="0" ty="0"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point/>
-                  </transformationPoint>
-                </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="Codex/特种兵/分件/578-遮罩1" symbolType="graphic" loop="single frame" firstFrame="0">
-                  <matrix>
-                    <Matrix a="1" b="0" c="0" d="1" tx="0" ty="0"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point/>
-                  </transformationPoint>
-                </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="Codex/特种兵/分件/578-遮罩2" symbolType="graphic" loop="single frame" firstFrame="0">
-                  <matrix>
-                    <Matrix a="1" b="0" c="0" d="1" tx="0" ty="0"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point/>
-                  </transformationPoint>
-                </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="Codex/特种兵/分件/578-遮罩3" symbolType="graphic" loop="single frame" firstFrame="0">
-                  <matrix>
-                    <Matrix a="1" b="0" c="0" d="1" tx="0" ty="0"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point/>
-                  </transformationPoint>
-                </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="Codex/特种兵/分件/578-遮罩4" symbolType="graphic" loop="single frame" firstFrame="0">
-                  <matrix>
-                    <Matrix a="1" b="0" c="0" d="1" tx="0" ty="0"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point/>
-                  </transformationPoint>
-                </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="Codex/特种兵/分件/578-遮罩5" symbolType="graphic" loop="single frame" firstFrame="0">
-                  <matrix>
-                    <Matrix a="1" b="0" c="0" d="1" tx="0" ty="0"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point/>
-                  </transformationPoint>
-                </DOMSymbolInstance>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="pad">
+                        <matrix>
+                          <Matrix a="-0.00903093936" b="0.0055061302" c="-0.00859861674" d="-0.0141031148" tx="81.7580014" ty="-10.4285605"/>
+                        </matrix>
+                        <GradientEntry color="#191E22" ratio="0"/>
+                        <GradientEntry color="#3D4242" ratio="0.45"/>
+                        <GradientEntry color="#353C40" ratio="0.62"/>
+                        <GradientEntry color="#24292A" ratio="1"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1542 -152|1545 -154|1549 -157|1553 -160|1557 -164|1567 -171|1575 -178|1549 -293|1506 -262|1490 -288|1521 -310|1367 -318|1370 -311|1374 -304|1378 -298|1382 -291|1386 -285|1390 -279|1394 -273|1397 -267|1401 -261|1499 -157|1502 -154|1504 -153|1507 -151|1509 -150|1512 -148|1514 -147|1517 -147|1520 -146|1522 -146|1525 -146|1528 -147|1530 -147|1533 -148|1536 -149|1539 -150|1542 -152"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#0A090B"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1508 -260|1549 -290|1548 -296|1507 -266|1494 -287|1525 -310|1516 -310|1488 -290|1488 -289|1487 -288|1487 -287|1488 -286|1503 -260|1504 -260|1505 -259|1506 -259|1507 -259|1508 -260"/>
+                    <Edge fillStyle0="1" edges="!1552 -155|1555 -158|1559 -161|1569 -169|1576 -175|1574 -182|1565 -174|1555 -166|1551 -162|1548 -159|1544 -156|1540 -154|1537 -152|1533 -151|1530 -150|1526 -149|1523 -149|1520 -149|1517 -150|1514 -151|1511 -152|1507 -154|1504 -156|1501 -159|1404 -263|1399 -269|1395 -276|1390 -283|1386 -290|1382 -297|1377 -305|1373 -313|1370 -318|1363 -318|1364 -318|1368 -310|1372 -302|1376 -294|1381 -287|1385 -280|1390 -273|1394 -266|1399 -259|1497 -155|1497 -154|1501 -151|1504 -149|1508 -147|1512 -145|1515 -144|1519 -143|1523 -143|1527 -143|1531 -144|1535 -145|1537 -146|1552 -155"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <RadialGradient focalPointRatio="0">
+                        <matrix>
+                          <Matrix a="-0.0117373234" b="0.00715620249" c="-0.0124493104" d="-0.0204188719" tx="77.3168325" ty="-18.8150257"/>
+                        </matrix>
+                        <GradientEntry color="#45505A" ratio="0"/>
+                        <GradientEntry color="#333D44" ratio="0.57"/>
+                        <GradientEntry color="#20262C" ratio="1"/>
+                      </RadialGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1540 -164|1561 -180|1573 -189|1549 -293|1506 -262|1490 -288|1521 -310|1386 -317|1394 -303|1407 -283|1420 -262|1434 -242|1448 -222|1452 -217|1455 -212|1459 -208|1462 -204|1466 -200|1469 -196|1473 -193|1476 -189|1479 -186|1482 -183|1486 -180|1489 -177|1492 -175|1495 -173|1498 -171|1500 -169|1503 -167|1506 -165|1509 -164|1512 -163|1514 -162|1517 -161|1519 -161|1522 -160|1524 -160|1527 -160|1529 -160|1531 -161|1533 -161|1536 -162|1538 -163|1540 -164"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#0A090B"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1507 -260|1549 -291|1548 -295|1506 -265|1493 -287|1524 -310|1517 -310|1489 -289|1488 -289|1488 -288|1488 -287|1504 -261|1505 -260|1506 -260|1507 -260"/>
+                    <Edge fillStyle0="1" edges="!1541 -163|1563 -179|1573 -186|1572 -191|1560 -182|1539 -166|1537 -165|1535 -164|1533 -163|1531 -163|1529 -162|1527 -162|1524 -162|1522 -162|1520 -163|1517 -163|1515 -164|1512 -165|1510 -166|1507 -167|1504 -169|1502 -170|1499 -172|1496 -174|1493 -176|1490 -179|1487 -182|1484 -184|1481 -187|1477 -191|1474 -194|1471 -197|1467 -201|1464 -205|1461 -209|1457 -214|1453 -218|1450 -223|1436 -243|1422 -263|1409 -284|1396 -304|1388 -317|1383 -317|1392 -302|1405 -281|1419 -261|1432 -241|1447 -221|1450 -216|1454 -211|1457 -207|1461 -203|1464 -199|1468 -195|1471 -191|1474 -188|1478 -184|1481 -181|1484 -178|1487 -176|1490 -173|1493 -171|1496 -169|1499 -167|1502 -165|1505 -164|1508 -162|1511 -161|1514 -160|1516 -159|1519 -159|1522 -158|1524 -158|1527 -158|1529 -158|1532 -159|1534 -159|1536 -160|1539 -161|1541 -163"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="pad">
+                        <matrix>
+                          <Matrix a="-0.00680629065" b="0.00414977014" c="-0.00107586633" d="-0.00176459387" tx="81.4573935" ty="-10.6544531"/>
+                        </matrix>
+                        <GradientEntry color="#373B3B" ratio="0"/>
+                        <GradientEntry color="#676B68" ratio="0.3"/>
+                        <GradientEntry color="#525753" ratio="0.6"/>
+                        <GradientEntry color="#343737" ratio="1"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1542 -160|1555 -171|1567 -181|1573 -186|1562 -237|1505 -194|1505 -166|1508 -164|1510 -162|1513 -161|1515 -160|1518 -158|1520 -158|1522 -157|1525 -157|1527 -156|1529 -156|1532 -156|1534 -157|1536 -157|1538 -158|1540 -159|1542 -160"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#0A090B"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1543 -159|1544 -159|1556 -169|1569 -179|1574 -184|1573 -188|1566 -182|1554 -172|1541 -162|1539 -161|1537 -160|1536 -159|1533 -159|1531 -158|1529 -158|1527 -158|1525 -158|1523 -159|1521 -159|1518 -160|1516 -161|1514 -163|1511 -164|1509 -165|1507 -167|1507 -193|1562 -235|1561 -239|1504 -195|1503 -195|1503 -194|1503 -166|1503 -165|1504 -164|1507 -162|1509 -161|1512 -159|1514 -158|1517 -157|1519 -156|1522 -155|1525 -155|1527 -154|1529 -154|1532 -154|1534 -155|1537 -155|1539 -156|1541 -157|1543 -159"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#8B9591"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1540 -165|1549 -173|1559 -180|1569 -188|1572 -191|1571 -194|1567 -191|1557 -183|1547 -175|1538 -168|1537 -167|1537 -166|1537 -165|1538 -165|1539 -165|1540 -165"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#232829"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1506 -201|1497 -213|1488 -225|1478 -238|1469 -250|1460 -263|1452 -276|1443 -288|1434 -301|1426 -315|1416 -315|1422 -306|1432 -292|1442 -279|1452 -265|1462 -252|1473 -239|1484 -226|1495 -213|1506 -201"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#697374"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1517 -211|1534 -223|1550 -234|1560 -242|1560 -245|1549 -237|1532 -225|1515 -214|1515 -213|1515 -212|1515 -211|1516 -211|1517 -211"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#23292A"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1509 -225|1519 -231|1529 -238|1539 -244|1549 -251|1557 -257|1549 -293|1506 -262|1490 -288|1521 -310|1490 -312|1488 -311|1472 -297|1456 -283|1509 -225"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#0A090B"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1507 -260|1549 -290|1548 -295|1507 -265|1493 -287|1524 -310|1517 -310|1489 -290|1488 -289|1488 -288|1488 -287|1488 -286|1504 -261|1504 -260|1505 -260|1506 -260|1507 -260"/>
+                    <Edge fillStyle0="1" edges="!1510 -223|1518 -228|1526 -233|1535 -238|1543 -244|1551 -249|1558 -254|1556 -259|1548 -253|1540 -248|1532 -242|1524 -237|1516 -232|1509 -228|1460 -283|1474 -295|1490 -309|1493 -312|1486 -312|1470 -299|1454 -285|1454 -284|1454 -283|1454 -282|1507 -223|1508 -223|1508 -222|1509 -222|1510 -223"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#111617"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1507 -241|1553 -273|1549 -293|1506 -262|1490 -288|1521 -310|1506 -311|1471 -287|1507 -241"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#0A090B"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1507 -261|1549 -291|1548 -294|1506 -264|1492 -287|1523 -310|1518 -310|1489 -289|1489 -288|1489 -287|1505 -261|1506 -261|1507 -261"/>
+                    <Edge fillStyle0="1" edges="!1508 -240|1554 -272|1553 -275|1508 -243|1473 -286|1508 -311|1503 -311|1470 -288|1470 -287|1470 -286|1506 -240|1507 -240|1507 -239|1508 -239|1508 -240"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#555F5C"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1508 -245|1553 -276|1551 -284|1504 -250|1508 -245"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#89908A"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1528 -240|1556 -261|1555 -263|1526 -243|1526 -242|1526 -241|1526 -240|1527 -240|1528 -240"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#5F6663"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1456 -301|1457 -302|1458 -302|1458 -303|1458 -304|1458 -305|1458 -306|1458 -307|1457 -307|1456 -308|1455 -309|1454 -309|1453 -309|1452 -308|1451 -308|1451 -307|1450 -306|1450 -305|1450 -304|1451 -304|1451 -303|1452 -302|1452 -301|1453 -301|1454 -301|1455 -301|1456 -301"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#0A090B"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1456 -302|1455 -302|1454 -302|1453 -302|1452 -303|1451 -304|1451 -305|1451 -306|1452 -307|1453 -307|1453 -308|1454 -308|1455 -308|1456 -307|1457 -306|1457 -305|1457 -304|1457 -303|1456 -302"/>
+                    <Edge fillStyle0="1" edges="!1457 -301|1458 -301|1458 -302|1459 -303|1459 -304|1459 -305|1459 -306|1458 -307|1458 -308|1457 -309|1456 -309|1455 -310|1454 -310|1453 -309|1452 -309|1451 -308|1450 -308|1450 -307|1449 -306|1449 -305|1449 -304|1450 -303|1450 -302|1451 -301|1452 -301|1452 -300|1453 -300|1454 -300|1455 -300|1456 -300|1457 -300|1457 -301"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="pad">
+                        <matrix>
+                          <Matrix a="0.00562093901" b="-0.00540760708" c="0.00844475867" d="0.00877790725" tx="-13.7995106" ty="-20.5326973"/>
+                        </matrix>
+                        <GradientEntry color="#191E22" ratio="0"/>
+                        <GradientEntry color="#3D4242" ratio="0.45"/>
+                        <GradientEntry color="#353C40" ratio="0.62"/>
+                        <GradientEntry color="#24292A" ratio="1"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-237 -443|-238 -441|-248 -429|-259 -416|-270 -403|-281 -390|-292 -378|-304 -365|-316 -352|-328 -339|-329 -337|-330 -335|-330 -333|-331 -331|-331 -330|-232 -320|-217 -332|-223 -338|-200 -364|-237 -443"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#0A090B"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-201 -366|-225 -340|-225 -339|-225 -338|-225 -337|-219 -330|-215 -333|-220 -338|-199 -362|-201 -366"/>
+                    <Edge fillStyle0="1" edges="!-238 -445|-240 -443|-246 -435|-252 -428|-258 -421|-264 -414|-270 -406|-276 -399|-282 -392|-289 -385|-295 -377|-302 -370|-309 -363|-315 -355|-322 -348|-329 -340|-330 -340|-331 -338|-331 -336|-332 -335|-333 -333|-333 -331|-333 -330|-329 -330|-328 -330|-328 -332|-328 -333|-327 -335|-327 -336|-326 -337|-319 -345|-312 -352|-305 -360|-299 -367|-292 -374|-285 -382|-279 -389|-273 -396|-266 -404|-260 -411|-254 -418|-248 -425|-242 -433|-237 -440|-236 -441|-238 -445"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <RadialGradient focalPointRatio="0">
+                        <matrix>
+                          <Matrix a="0.0073054171" b="-0.00702815404" c="0.0122265505" d="0.0127088921" tx="-9.26158871" ty="-15.205444"/>
+                        </matrix>
+                        <GradientEntry color="#45505A" ratio="0"/>
+                        <GradientEntry color="#333D44" ratio="0.57"/>
+                        <GradientEntry color="#20262C" ratio="1"/>
+                      </RadialGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-234 -436|-241 -428|-251 -416|-261 -405|-271 -393|-281 -381|-291 -370|-302 -358|-312 -346|-323 -334|-320 -329|-232 -320|-217 -332|-223 -338|-200 -364|-234 -436"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#0A090B"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-201 -365|-224 -339|-225 -339|-225 -338|-225 -337|-224 -337|-218 -331|-216 -333|-221 -338|-199 -362|-201 -365"/>
+                    <Edge fillStyle0="1" edges="!-234 -437|-242 -429|-255 -413|-269 -398|-282 -382|-296 -367|-310 -351|-324 -335|-324 -334|-324 -333|-322 -329|-318 -329|-321 -334|-308 -349|-294 -365|-280 -380|-266 -396|-253 -411|-239 -427|-233 -434|-234 -437"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="pad">
+                        <matrix>
+                          <Matrix a="0.00423629737" b="-0.00407551685" c="0.00105661548" d="0.00109829932" tx="-13.5469928" ty="-20.4181406"/>
+                        </matrix>
+                        <GradientEntry color="#373B3B" ratio="0"/>
+                        <GradientEntry color="#676B68" ratio="0.3"/>
+                        <GradientEntry color="#525753" ratio="0.6"/>
+                        <GradientEntry color="#343737" ratio="1"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-235 -438|-239 -432|-244 -425|-250 -419|-255 -412|-260 -405|-265 -399|-270 -392|-276 -386|-281 -380|-286 -374|-291 -368|-295 -362|-300 -356|-305 -350|-310 -344|-315 -339|-319 -333|-323 -329|-294 -326|-292 -327|-288 -328|-285 -329|-281 -331|-277 -333|-218 -402|-235 -438"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#0A090B"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-219 -404|-278 -334|-281 -333|-284 -331|-287 -330|-290 -329|-292 -328|-295 -328|-298 -327|-299 -327|-290 -326|-289 -326|-286 -328|-283 -329|-280 -330|-277 -332|-276 -332|-217 -401|-219 -404"/>
+                    <Edge fillStyle0="1" edges="!-235 -439|-240 -433|-247 -424|-254 -415|-261 -406|-268 -398|-275 -389|-282 -381|-288 -373|-295 -365|-301 -357|-308 -349|-314 -342|-320 -334|-324 -330|-321 -329|-318 -332|-312 -340|-306 -347|-299 -355|-293 -363|-286 -371|-279 -379|-273 -387|-266 -396|-259 -404|-252 -413|-245 -422|-238 -431|-234 -436|-235 -439"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#8B9591"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-233 -434|-238 -429|-244 -422|-250 -414|-256 -407|-262 -399|-269 -392|-275 -384|-282 -376|-289 -369|-295 -361|-302 -353|-309 -345|-316 -337|-316 -336|-317 -336|-316 -335|-315 -335|-314 -335|-307 -343|-300 -351|-293 -359|-287 -367|-280 -375|-273 -382|-267 -390|-260 -398|-254 -405|-248 -412|-242 -420|-236 -427|-232 -432|-233 -434"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#32383B"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-293 -326|-276 -325|-280 -330|-285 -329|-289 -327|-293 -326"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#0A090B"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-297 -327|-289 -326|-284 -327|-281 -329|-278 -325|-275 -324|-279 -331|-280 -332|-281 -332|-285 -330|-289 -328|-294 -327|-297 -327"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#161A1A"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-271 -336|-271 -335|-271 -334|-263 -323|-259 -323|-260 -324|-269 -336|-270 -336|-271 -336"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#697374"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-217 -399|-221 -395|-230 -384|-239 -373|-248 -362|-257 -351|-266 -341|-266 -340|-265 -339|-264 -339|-255 -350|-247 -361|-238 -371|-228 -382|-219 -393|-216 -397|-217 -399"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#23292A"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-212 -389|-218 -382|-224 -375|-230 -368|-235 -361|-241 -354|-247 -347|-252 -340|-257 -332|-248 -322|-232 -320|-217 -332|-223 -338|-200 -364|-212 -389"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#0A090B"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-201 -366|-224 -339|-225 -339|-225 -338|-225 -337|-224 -337|-218 -331|-216 -333|-221 -338|-199 -362|-201 -366"/>
+                    <Edge fillStyle0="1" edges="!-213 -391|-214 -390|-218 -384|-223 -379|-228 -373|-232 -368|-237 -362|-241 -357|-246 -351|-250 -345|-254 -339|-259 -333|-259 -332|-259 -331|-251 -322|-246 -321|-255 -333|-252 -337|-247 -343|-243 -349|-239 -354|-234 -360|-230 -366|-225 -371|-220 -377|-216 -382|-211 -387|-213 -391"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#111617"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-206 -377|-247 -332|-237 -320|-232 -320|-217 -332|-223 -338|-200 -364|-206 -377"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#0A090B"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-201 -365|-224 -339|-224 -338|-224 -337|-218 -331|-216 -332|-222 -338|-200 -363|-201 -365"/>
+                    <Edge fillStyle0="1" edges="!-207 -378|-248 -333|-248 -332|-248 -331|-238 -321|-235 -320|-246 -332|-206 -376|-207 -378"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#555F5C"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-206 -376|-244 -334|-237 -332|-203 -370|-206 -376"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#89908A"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-211 -386|-244 -349|-244 -348|-243 -348|-242 -348|-210 -384|-211 -386"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="pad">
+                        <matrix>
+                          <Matrix a="-0.00424678437" b="-0.00464699055" c="0.00725694622" d="-0.00663196652" tx="-140.528198" ty="-22.8745215"/>
+                        </matrix>
+                        <GradientEntry color="#191E22" ratio="0"/>
+                        <GradientEntry color="#3D4242" ratio="0.45"/>
+                        <GradientEntry color="#353C40" ratio="0.62"/>
+                        <GradientEntry color="#24292A" ratio="1"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-2730 -417|-2729 -417|-2662 -455|-2658 -458|-2653 -462|-2649 -465|-2646 -469|-2642 -472|-2639 -476|-2636 -479|-2633 -483|-2605 -516|-2660 -563|-2733 -525|-2743 -517|-2737 -511|-2745 -504|-2735 -491|-2742 -439|-2730 -417"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#0A090B"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-2744 -502|-2736 -510|-2735 -511|-2735 -512|-2736 -512|-2736 -513|-2742 -518|-2745 -516|-2740 -511|-2746 -505|-2744 -502"/>
+                    <Edge fillStyle0="1" edges="!-2729 -415|-2728 -416|-2661 -453|-2656 -457|-2652 -460|-2652 -461|-2643 -469|-2641 -471|-2638 -475|-2635 -478|-2632 -482|-2604 -515|-2606 -517|-2635 -484|-2637 -481|-2640 -477|-2643 -473|-2647 -470|-2650 -467|-2654 -463|-2659 -460|-2663 -456|-2730 -419|-2731 -418|-2729 -415"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <RadialGradient focalPointRatio="0">
+                        <matrix>
+                          <Matrix a="-0.005519457" b="-0.00603959662" c="0.0105068035" d="-0.00960194092" tx="-136.136148" ty="-26.4256895"/>
+                        </matrix>
+                        <GradientEntry color="#45505A" ratio="0"/>
+                        <GradientEntry color="#333D44" ratio="0.57"/>
+                        <GradientEntry color="#20262C" ratio="1"/>
+                      </RadialGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-2735 -427|-2727 -432|-2719 -437|-2712 -442|-2704 -447|-2696 -453|-2689 -458|-2682 -463|-2674 -469|-2667 -475|-2660 -481|-2653 -486|-2646 -492|-2639 -499|-2632 -505|-2625 -511|-2619 -518|-2613 -523|-2660 -563|-2733 -525|-2743 -517|-2737 -511|-2745 -504|-2735 -491|-2742 -439|-2735 -427"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#0A090B"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-2744 -503|-2736 -510|-2736 -511|-2736 -512|-2742 -518|-2744 -516|-2739 -511|-2746 -505|-2744 -503"/>
+                    <Edge fillStyle0="1" edges="!-2735 -426|-2734 -426|-2727 -431|-2719 -435|-2712 -440|-2705 -445|-2698 -450|-2691 -455|-2684 -460|-2677 -465|-2670 -471|-2663 -476|-2657 -482|-2650 -487|-2643 -493|-2637 -499|-2630 -505|-2624 -511|-2618 -517|-2612 -522|-2614 -524|-2619 -518|-2626 -512|-2632 -506|-2639 -501|-2645 -495|-2652 -489|-2658 -484|-2665 -478|-2672 -473|-2679 -467|-2685 -462|-2692 -457|-2699 -452|-2706 -447|-2714 -442|-2721 -437|-2728 -433|-2735 -428|-2736 -428|-2735 -426"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#0A090B"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-2741 -437|-2741 -438|-2742 -441|-2742 -439|-2741 -437"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#8B9591"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-2721 -437|-2721 -436|-2720 -436|-2719 -436|-2715 -439|-2710 -442|-2706 -445|-2701 -448|-2696 -451|-2692 -454|-2687 -458|-2683 -461|-2679 -464|-2674 -467|-2670 -471|-2666 -474|-2662 -478|-2657 -481|-2653 -485|-2649 -489|-2645 -492|-2641 -496|-2637 -500|-2633 -504|-2629 -508|-2626 -512|-2622 -516|-2618 -520|-2615 -524|-2616 -525|-2620 -522|-2623 -517|-2627 -513|-2631 -509|-2635 -506|-2639 -502|-2643 -498|-2647 -494|-2651 -490|-2655 -487|-2659 -483|-2663 -479|-2667 -476|-2671 -473|-2676 -469|-2680 -466|-2684 -462|-2689 -459|-2693 -456|-2698 -453|-2702 -450|-2707 -447|-2711 -444|-2716 -441|-2721 -438|-2721 -437"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#32383B"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-2735 -426|-2729 -429|-2722 -434|-2715 -439|-2708 -444|-2701 -449|-2694 -455|-2687 -460|-2680 -466|-2673 -472|-2666 -478|-2659 -484|-2652 -490|-2645 -497|-2638 -504|-2631 -510|-2624 -517|-2617 -525|-2616 -525|-2633 -540|-2638 -536|-2643 -531|-2649 -525|-2655 -520|-2660 -515|-2666 -510|-2672 -505|-2678 -500|-2684 -495|-2690 -491|-2696 -486|-2703 -481|-2709 -477|-2715 -472|-2722 -468|-2728 -464|-2735 -460|-2740 -456|-2742 -439|-2735 -426"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#0A090B"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-2740 -455|-2734 -459|-2729 -462|-2723 -466|-2718 -470|-2712 -473|-2707 -477|-2702 -481|-2696 -485|-2691 -489|-2686 -493|-2681 -497|-2676 -501|-2671 -505|-2666 -509|-2661 -513|-2656 -517|-2651 -522|-2646 -526|-2642 -531|-2637 -535|-2632 -539|-2634 -541|-2638 -537|-2643 -532|-2648 -528|-2653 -523|-2657 -519|-2662 -515|-2667 -511|-2672 -506|-2677 -502|-2682 -498|-2687 -494|-2692 -490|-2698 -486|-2703 -483|-2708 -479|-2713 -475|-2719 -471|-2724 -468|-2730 -464|-2735 -460|-2739 -458|-2740 -455"/>
+                    <Edge fillStyle0="1" edges="!-2741 -437|-2741 -438|-2742 -442|-2742 -439|-2741 -437"/>
+                    <Edge fillStyle0="1" edges="!-2734 -425|-2729 -428|-2723 -432|-2717 -437|-2711 -441|-2705 -445|-2699 -450|-2693 -454|-2687 -459|-2681 -464|-2675 -468|-2670 -473|-2664 -479|-2658 -484|-2652 -489|-2646 -495|-2640 -500|-2634 -506|-2628 -512|-2622 -518|-2616 -524|-2615 -525|-2617 -526|-2618 -525|-2624 -519|-2630 -513|-2636 -508|-2641 -502|-2647 -496|-2653 -491|-2659 -485|-2665 -480|-2671 -475|-2677 -470|-2683 -465|-2689 -460|-2695 -456|-2700 -451|-2706 -447|-2712 -443|-2718 -438|-2724 -434|-2730 -430|-2735 -427|-2734 -425"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#22272A"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-2722 -443|-2716 -447|-2710 -452|-2704 -456|-2699 -461|-2693 -465|-2687 -470|-2681 -475|-2675 -480|-2670 -485|-2664 -490|-2658 -496|-2652 -501|-2646 -507|-2640 -513|-2634 -519|-2628 -525|-2622 -531|-2628 -536|-2634 -530|-2640 -524|-2646 -519|-2651 -513|-2657 -508|-2663 -503|-2668 -498|-2674 -493|-2679 -488|-2685 -484|-2690 -479|-2696 -474|-2701 -470|-2707 -466|-2712 -462|-2718 -458|-2723 -454|-2722 -443"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#161A1A"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-2738 -467|-2729 -474|-2720 -481|-2710 -488|-2700 -496|-2690 -504|-2680 -513|-2670 -521|-2660 -530|-2650 -540|-2642 -548|-2644 -549|-2652 -541|-2662 -532|-2672 -523|-2682 -514|-2691 -506|-2701 -498|-2711 -490|-2721 -482|-2731 -475|-2738 -470|-2738 -467"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#697374"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-2714 -493|-2713 -493|-2685 -514|-2685 -515|-2685 -516|-2686 -516|-2687 -516|-2714 -495|-2714 -494|-2714 -493"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#23292A"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-2737 -479|-2709 -502|-2719 -511|-2729 -521|-2733 -525|-2743 -517|-2737 -511|-2745 -504|-2735 -491|-2737 -479"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#0A090B"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-2744 -503|-2736 -510|-2736 -511|-2736 -512|-2742 -518|-2744 -516|-2739 -511|-2746 -505|-2744 -503"/>
+                    <Edge fillStyle0="1" edges="!-2737 -477|-2708 -501|-2708 -502|-2708 -503|-2718 -512|-2728 -522|-2732 -526|-2733 -525|-2734 -524|-2729 -520|-2720 -510|-2711 -502|-2736 -482|-2737 -477"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#111617"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-2735 -489|-2720 -501|-2740 -520|-2743 -517|-2737 -511|-2745 -504|-2735 -491|-2735 -489"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#0A090B"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-2745 -503|-2736 -511|-2736 -512|-2743 -518|-2744 -516|-2738 -511|-2746 -505|-2745 -503"/>
+                    <Edge fillStyle0="1" edges="!-2735 -487|-2720 -501|-2719 -501|-2719 -502|-2720 -502|-2739 -520|-2740 -519|-2722 -501|-2735 -490|-2735 -487"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#89908A"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-2737 -522|-2719 -505|-2718 -505|-2717 -505|-2717 -506|-2736 -523|-2737 -522"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#3D4645"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-2718 -525|-2706 -516|-2703 -518|-2701 -520|-2698 -522|-2695 -524|-2692 -526|-2689 -528|-2686 -531|-2683 -533|-2680 -536|-2676 -538|-2673 -541|-2670 -544|-2667 -546|-2663 -549|-2660 -552|-2657 -556|-2654 -558|-2660 -563|-2675 -555|-2676 -555|-2681 -550|-2686 -546|-2692 -542|-2697 -538|-2702 -535|-2708 -531|-2713 -528|-2718 -525"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#656F72"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-2690 -480|-2689 -480|-2663 -503|-2663 -504|-2663 -505|-2664 -505|-2665 -505|-2690 -481|-2691 -481|-2691 -480|-2690 -480"/>
+                    <Edge fillStyle0="1" edges="!-2686 -476|-2686 -475|-2685 -475|-2685 -476|-2664 -495|-2663 -496|-2664 -496|-2664 -497|-2665 -497|-2686 -477|-2687 -477|-2687 -476|-2686 -476"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#B98539"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-2703 -466|-2693 -463|-2686 -469|-2696 -471|-2703 -466"/>
+                    <Edge fillStyle0="1" edges="!-2719 -453|-2709 -451|-2698 -460|-2708 -462|-2719 -453"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#242423"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-2693 -543|-2685 -550|-2694 -545|-2693 -543"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#5F6663"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-2708 -510|-2707 -510|-2706 -510|-2705 -510|-2705 -511|-2704 -511|-2704 -512|-2704 -513|-2705 -514|-2706 -514|-2707 -514|-2708 -514|-2708 -513|-2709 -513|-2709 -512|-2709 -511|-2708 -510"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#0A090B"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-2708 -511|-2708 -512|-2708 -513|-2707 -513|-2707 -514|-2706 -514|-2705 -513|-2705 -512|-2705 -511|-2706 -510|-2707 -510|-2708 -510|-2708 -511"/>
+                    <Edge fillStyle0="1" edges="!-2709 -510|-2708 -510|-2708 -509|-2707 -509|-2706 -509|-2705 -509|-2705 -510|-2704 -510|-2704 -511|-2704 -512|-2704 -513|-2704 -514|-2705 -514|-2705 -515|-2706 -515|-2707 -515|-2708 -514|-2709 -514|-2709 -513|-2709 -512|-2709 -511|-2709 -510"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#737267"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-2736 -454|-2736 -453|-2735 -453|-2729 -455|-2729 -456|-2729 -457|-2730 -457|-2736 -455|-2736 -454"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="pad">
+                        <matrix>
+                          <Matrix a="-0.00745052421" b="0.0004318723" c="-0.000674430907" d="-0.0116350685" tx="79.2888228" ty="34.6650656"/>
+                        </matrix>
+                        <GradientEntry color="#191E22" ratio="0"/>
+                        <GradientEntry color="#3D4242" ratio="0.45"/>
+                        <GradientEntry color="#353C40" ratio="0.62"/>
+                        <GradientEntry color="#24292A" ratio="1"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1548 592|1576 588|1580 587|1582 571|1583 562|1584 552|1585 543|1587 534|1588 525|1590 515|1592 506|1594 497|1462 444|1459 480|1458 487|1457 493|1457 499|1456 505|1456 511|1456 517|1455 523|1455 529|1455 535|1548 592"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#0A090B"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1457 536|1457 535|1457 529|1457 522|1458 516|1458 509|1459 502|1459 495|1460 488|1461 481|1464 445|1460 443|1457 480|1456 487|1455 495|1454 502|1454 509|1453 515|1453 522|1453 529|1453 534|1457 536"/>
+                    <Edge fillStyle0="1" edges="!1550 593|1580 587|1580 585|1546 590|1550 593"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <RadialGradient focalPointRatio="0">
+                        <matrix>
+                          <Matrix a="-0.00968329079" b="0.000561295413" c="-0.00097645935" d="-0.0168455676" tx="79.3062323" ty="27.9692301"/>
+                        </matrix>
+                        <GradientEntry color="#45505A" ratio="0"/>
+                        <GradientEntry color="#333D44" ratio="0.57"/>
+                        <GradientEntry color="#20262C" ratio="1"/>
+                      </RadialGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1548 592|1576 588|1580 587|1582 571|1583 562|1584 552|1585 543|1587 534|1588 525|1590 515|1592 506|1594 497|1467 446|1466 456|1466 466|1465 476|1465 486|1465 497|1465 507|1465 517|1466 528|1466 538|1466 542|1548 592"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#0A090B"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1468 543|1468 538|1467 521|1467 505|1467 489|1467 472|1467 456|1468 446|1465 445|1465 456|1464 472|1464 489|1464 505|1464 521|1465 538|1465 541|1468 543"/>
+                    <Edge fillStyle0="1" edges="!1550 593|1580 587|1580 586|1546 591|1550 593"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#232829"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1491 557|1490 555|1490 544|1489 533|1489 522|1488 511|1488 500|1488 489|1488 478|1488 468|1488 454|1482 452|1482 456|1482 469|1481 481|1481 493|1481 505|1482 517|1482 529|1483 541|1484 552|1484 553|1491 557"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#23292A"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1548 592|1576 588|1580 587|1582 572|1574 573|1558 575|1543 578|1530 581|1548 592"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#0A090B"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1532 582|1543 580|1558 577|1574 575|1582 573|1582 571|1582 570|1573 571|1558 574|1543 576|1528 579|1532 582"/>
+                    <Edge fillStyle0="1" edges="!1550 593|1580 587|1580 585|1546 591|1550 593"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#111617"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1548 592|1576 588|1580 587|1581 581|1539 587|1548 592"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#0A090B"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1541 587|1581 582|1581 580|1538 586|1541 587"/>
+                    <Edge fillStyle0="1" edges="!1550 593|1555 592|1580 587|1580 586|1547 591|1550 593"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#89908A"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1537 584|1581 578|1581 576|1536 582|1535 583|1536 583|1536 584|1537 584"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#242423"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1543 545|1556 520|1566 538|1574 519|1587 531|1583 519|1589 520|1590 515|1592 506|1594 497|1519 467|1518 470|1517 474|1517 477|1517 481|1516 485|1516 489|1516 493|1516 497|1516 501|1508 526|1523 519|1521 537|1539 527|1543 545"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#A58B42"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1545 533|1556 514|1566 529|1574 510|1586 518|1582 495|1522 504|1514 520|1529 516|1527 528|1541 518|1545 533"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#CEB76B"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1520 510|1582 501|1582 498|1522 507|1520 510"/>
+                    <Edge fillStyle0="1" edges="!1566 526|1568 513|1562 514|1566 526"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#813839"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1522 498|1576 490|1525 469|1525 472|1524 478|1523 484|1522 491|1522 498"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#5D2229"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1522 498|1552 493|1554 481|1525 469|1525 472|1524 478|1523 484|1522 491|1522 498"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#AC6451"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1558 493|1576 490|1569 487|1558 493"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#C2C6A9"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1551 481|1554 481|1551 480|1551 481"/>
+                    <Edge fillStyle0="1" edges="!1509 490|1548 482|1549 479|1541 475|1539 476|1539 475|1528 470|1527 477|1512 481|1509 490"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#352E2A"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1539 477|1542 476|1540 475|1539 475|1538 474|1538 476|1538 477|1539 477"/>
+                    <Edge fillStyle0="1" edges="!1551 482|1556 482|1553 480|1552 480|1551 480|1550 481|1550 482|1551 482"/>
+                    <Edge fillStyle0="1" edges="!1510 491|1548 482|1549 482|1550 479|1548 478|1547 481|1511 489|1513 481|1527 478|1527 477|1528 471|1527 470|1526 476|1512 480|1511 480|1509 490|1509 491|1510 491"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="pad">
+                        <matrix>
+                          <Matrix a="-0.00718070406" b="0.000123747562" c="-0.000193249672" d="-0.0112137054" tx="88.9674757" ty="67.9618501"/>
+                        </matrix>
+                        <GradientEntry color="#191E22" ratio="0"/>
+                        <GradientEntry color="#3D4242" ratio="0.45"/>
+                        <GradientEntry color="#353C40" ratio="0.62"/>
+                        <GradientEntry color="#24292A" ratio="1"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1792 1170|1786 995|1706 1004|1703 1005|1701 1005|1699 1006|1697 1007|1695 1008|1693 1010|1691 1011|1689 1013|1688 1015|1686 1016|1685 1018|1684 1021|1683 1023|1682 1026|1681 1028|1680 1031|1670 1115|1792 1170"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#0A090B"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1672 1116|1682 1031|1683 1029|1683 1026|1684 1024|1686 1022|1687 1020|1688 1018|1689 1016|1691 1014|1692 1013|1694 1011|1696 1010|1698 1009|1700 1008|1702 1007|1704 1007|1706 1006|1786 997|1786 993|1705 1002|1703 1003|1700 1004|1698 1004|1696 1005|1694 1007|1692 1008|1690 1010|1688 1011|1686 1013|1685 1015|1683 1017|1682 1020|1681 1022|1680 1025|1679 1028|1678 1030|1678 1031|1668 1114|1672 1116"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <RadialGradient focalPointRatio="0">
+                        <matrix>
+                          <Matrix a="-0.00933261118" b="0.000160832123" c="-0.000279792114" d="-0.0162355067" tx="89.2461929" ty="61.5243705"/>
+                        </matrix>
+                        <GradientEntry color="#45505A" ratio="0"/>
+                        <GradientEntry color="#333D44" ratio="0.57"/>
+                        <GradientEntry color="#20262C" ratio="1"/>
+                      </RadialGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1792 1170|1786 999|1784 1000|1774 1001|1765 1002|1755 1003|1746 1005|1736 1006|1726 1008|1716 1009|1706 1011|1704 1012|1702 1013|1700 1014|1698 1015|1697 1016|1695 1018|1694 1019|1693 1021|1692 1023|1691 1024|1690 1026|1689 1028|1688 1030|1687 1033|1687 1035|1687 1037|1685 1046|1683 1056|1681 1065|1680 1074|1678 1083|1677 1093|1676 1102|1675 1111|1674 1117|1792 1170"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#0A090B"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1676 1117|1676 1112|1678 1097|1680 1082|1682 1067|1685 1052|1688 1038|1688 1035|1689 1033|1689 1031|1690 1029|1691 1027|1692 1025|1693 1023|1694 1022|1695 1020|1696 1019|1698 1017|1699 1016|1701 1015|1703 1014|1704 1013|1706 1012|1714 1011|1722 1010|1730 1008|1738 1007|1746 1006|1754 1005|1761 1004|1769 1003|1777 1002|1784 1001|1786 1001|1786 998|1784 998|1776 999|1769 1000|1761 1001|1753 1002|1746 1003|1738 1004|1730 1006|1722 1007|1714 1008|1706 1009|1705 1010|1703 1010|1701 1012|1699 1013|1698 1014|1696 1015|1694 1017|1693 1018|1692 1020|1690 1022|1689 1024|1688 1026|1688 1028|1687 1030|1686 1032|1686 1035|1685 1037|1682 1052|1680 1066|1677 1081|1675 1096|1673 1111|1673 1116|1676 1117"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#232829"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1695 1126|1695 1124|1696 1110|1697 1096|1698 1092|1698 1088|1698 1083|1699 1079|1700 1075|1700 1071|1701 1068|1703 1064|1704 1061|1705 1057|1707 1054|1708 1051|1710 1048|1712 1045|1714 1042|1716 1039|1718 1037|1721 1034|1723 1032|1726 1030|1729 1028|1732 1026|1735 1024|1738 1022|1741 1021|1745 1019|1748 1018|1752 1017|1756 1016|1760 1015|1764 1014|1768 1013|1706 1024|1703 1036|1701 1048|1698 1059|1696 1071|1694 1083|1693 1095|1691 1106|1690 1118|1689 1123|1695 1126"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#161A1A"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1697 1055|1698 1054|1698 1051|1699 1048|1699 1045|1700 1042|1701 1040|1701 1038|1702 1036|1703 1034|1704 1032|1705 1030|1706 1029|1707 1028|1709 1027|1710 1026|1711 1026|1713 1025|1787 1016|1787 1014|1712 1023|1711 1023|1709 1024|1707 1025|1706 1026|1704 1027|1703 1029|1702 1031|1701 1033|1700 1035|1699 1037|1698 1039|1698 1042|1697 1044|1696 1047|1696 1050|1695 1054|1696 1054|1696 1055|1697 1055"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#697374"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1739 1018|1787 1012|1787 1010|1739 1016|1738 1016|1738 1017|1738 1018|1739 1018"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#202628"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1788 1046|1787 1034|1755 1036|1769 1046|1788 1046"/>
+                    <Edge fillStyle0="1" edges="!1701 1123|1702 1115|1703 1107|1705 1100|1706 1093|1707 1087|1709 1080|1710 1074|1712 1068|1713 1063|1715 1057|1717 1052|1718 1047|1720 1043|1722 1038|1724 1034|1726 1030|1706 1047|1701 1123"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#242423"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1792 1170|1790 1118|1790 1116|1788 1114|1787 1111|1786 1108|1784 1106|1783 1104|1781 1102|1779 1100|1777 1098|1775 1096|1773 1095|1771 1093|1769 1092|1767 1090|1764 1089|1761 1088|1759 1088|1756 1089|1752 1091|1749 1093|1747 1096|1744 1098|1741 1101|1739 1104|1737 1107|1734 1110|1732 1114|1731 1117|1729 1121|1727 1125|1726 1129|1725 1134|1724 1138|1724 1139|1792 1170"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#813839"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1777 1163|1786 1162|1786 1159|1786 1156|1786 1152|1786 1149|1785 1146|1785 1143|1785 1140|1784 1138|1784 1135|1783 1132|1783 1130|1782 1127|1781 1125|1781 1123|1780 1120|1779 1118|1778 1116|1777 1114|1776 1113|1775 1111|1774 1109|1773 1107|1772 1106|1771 1105|1769 1103|1768 1102|1767 1101|1765 1100|1764 1099|1762 1098|1761 1097|1759 1096|1757 1098|1754 1100|1752 1102|1750 1104|1748 1106|1746 1108|1744 1110|1742 1113|1740 1116|1739 1118|1737 1121|1736 1125|1734 1128|1733 1131|1732 1135|1731 1138|1730 1142|1777 1163"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#5D2229"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1757 1154|1768 1105|1759 1096|1757 1098|1754 1100|1752 1102|1750 1104|1748 1106|1746 1108|1744 1110|1742 1113|1740 1116|1739 1118|1737 1121|1736 1125|1734 1128|1733 1131|1732 1135|1731 1138|1730 1142|1757 1154"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#AC6451"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1777 1163|1783 1162|1783 1159|1782 1156|1782 1153|1782 1150|1781 1148|1781 1145|1780 1143|1780 1141|1780 1139|1779 1137|1779 1135|1778 1133|1778 1132|1778 1130|1777 1129|1777 1128|1777 1157|1770 1160|1777 1163"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#C2C6A9"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1743 1148|1748 1120|1736 1123|1732 1143|1743 1148"/>
+                    <Edge fillStyle0="1" edges="!1752 1152|1754 1146|1744 1148|1752 1152"/>
+                    <Edge fillStyle0="1" edges="!1757 1154|1789 1151|1791 1137|1790 1116|1762 1119|1760 1128|1783 1125|1780 1142|1757 1145|1755 1153|1757 1154"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#352E2A"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1753 1152|1755 1146|1755 1145|1754 1145|1744 1147|1749 1120|1749 1119|1748 1119|1736 1122|1735 1123|1731 1143|1733 1143|1737 1123|1747 1121|1742 1147|1743 1148|1744 1148|1745 1149|1753 1147|1751 1152|1753 1152"/>
+                    <Edge fillStyle0="1" edges="!1758 1155|1789 1151|1790 1151|1791 1141|1791 1132|1788 1150|1755 1153|1758 1146|1780 1143|1781 1143|1781 1142|1783 1125|1783 1124|1761 1127|1763 1120|1790 1117|1790 1116|1762 1118|1762 1119|1759 1128|1759 1129|1760 1129|1782 1126|1779 1141|1757 1145|1756 1145|1754 1153|1755 1153|1758 1155"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#5F6663"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1713 1066|1714 1066|1715 1066|1715 1065|1716 1064|1716 1063|1716 1062|1715 1062|1715 1061|1714 1061|1713 1060|1713 1061|1712 1061|1711 1061|1711 1062|1711 1063|1711 1064|1711 1065|1712 1066|1713 1066"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#0A090B"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1713 1065|1712 1065|1711 1064|1711 1063|1711 1062|1712 1062|1712 1061|1713 1061|1714 1061|1715 1062|1715 1063|1715 1064|1715 1065|1714 1065|1713 1065"/>
+                    <Edge fillStyle0="1" edges="!1713 1067|1714 1067|1715 1066|1716 1066|1716 1065|1716 1064|1716 1063|1716 1062|1716 1061|1715 1060|1714 1060|1713 1060|1712 1060|1711 1060|1711 1061|1710 1061|1710 1062|1710 1063|1710 1064|1710 1065|1711 1065|1711 1066|1712 1066|1713 1067"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#737267"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!1723 1048|1723 1047|1733 1041|1733 1040|1733 1039|1732 1039|1722 1046|1722 1047|1722 1048|1723 1048"/>
+                    <Edge fillStyle0="1" edges="!1710 1051|1717 1048|1717 1047|1717 1046|1716 1046|1709 1049|1709 1050|1709 1051|1710 1051"/>
+                    <Edge fillStyle0="1" edges="!1713 1067|1714 1067|1720 1061|1721 1060|1720 1059|1719 1059|1713 1066|1712 1066|1712 1067|1713 1067"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="pad">
+                        <matrix>
+                          <Matrix a="-0.00465216401" b="-0.00378077948" c="0.00590423266" d="-0.00726502532" tx="-107.226851" ty="63.7918132"/>
+                        </matrix>
+                        <GradientEntry color="#191E22" ratio="0"/>
+                        <GradientEntry color="#3D4242" ratio="0.45"/>
+                        <GradientEntry color="#353C40" ratio="0.62"/>
+                        <GradientEntry color="#24292A" ratio="1"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-2032 1163|-2017 1154|-1959 1191|-1902 1101|-1901 1098|-1901 1096|-1901 1093|-1901 1091|-1902 1088|-1902 1085|-1903 1083|-1905 1080|-1906 1078|-1908 1075|-1910 1073|-1913 1070|-1915 1067|-1918 1065|-1921 1062|-1925 1059|-1944 1047|-2034 1161|-2032 1163"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#0A090B"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-1960 1191|-1958 1192|-1900 1102|-1900 1101|-1899 1098|-1899 1096|-1899 1093|-1899 1090|-1900 1088|-1901 1085|-1902 1082|-1903 1079|-1905 1077|-1907 1074|-1909 1071|-1911 1069|-1914 1066|-1917 1063|-1920 1061|-1924 1058|-1943 1045|-1945 1048|-1926 1061|-1922 1063|-1919 1066|-1916 1069|-1914 1071|-1911 1074|-1909 1076|-1908 1079|-1906 1081|-1905 1084|-1904 1086|-1903 1088|-1903 1091|-1903 1093|-1903 1095|-1903 1098|-1903 1100|-1960 1191"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <RadialGradient focalPointRatio="0">
+                        <matrix>
+                          <Matrix a="-0.00604632046" b="-0.00491380018" c="0.0085483081" d="-0.0105185006" tx="-103.588556" ty="59.8306121"/>
+                        </matrix>
+                        <GradientEntry color="#45505A" ratio="0"/>
+                        <GradientEntry color="#333D44" ratio="0.57"/>
+                        <GradientEntry color="#20262C" ratio="1"/>
+                      </RadialGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-2032 1163|-2017 1154|-1967 1186|-1960 1176|-1952 1165|-1945 1155|-1938 1144|-1931 1133|-1925 1122|-1918 1111|-1912 1100|-1911 1098|-1910 1096|-1910 1094|-1910 1092|-1910 1090|-1910 1088|-1910 1086|-1910 1084|-1911 1082|-1911 1080|-1912 1078|-1913 1076|-1914 1075|-1916 1073|-1917 1071|-1919 1069|-1925 1065|-1931 1061|-1937 1056|-1943 1052|-1946 1050|-2034 1161|-2032 1163"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#0A090B"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-1968 1185|-1966 1187|-1966 1186|-1961 1180|-1956 1173|-1951 1166|-1946 1159|-1942 1152|-1937 1145|-1932 1137|-1928 1130|-1924 1123|-1919 1115|-1915 1108|-1911 1100|-1910 1100|-1910 1098|-1909 1096|-1909 1094|-1909 1092|-1908 1090|-1909 1088|-1909 1086|-1909 1084|-1910 1082|-1910 1080|-1911 1078|-1912 1076|-1913 1074|-1915 1072|-1916 1070|-1918 1068|-1923 1065|-1928 1061|-1933 1058|-1938 1055|-1943 1051|-1946 1049|-1947 1051|-1944 1053|-1939 1057|-1934 1060|-1929 1063|-1924 1067|-1919 1070|-1918 1072|-1917 1074|-1915 1075|-1914 1077|-1913 1079|-1913 1081|-1912 1082|-1911 1084|-1911 1086|-1911 1088|-1911 1090|-1911 1092|-1911 1094|-1911 1095|-1912 1097|-1913 1099|-1917 1107|-1921 1114|-1926 1122|-1930 1129|-1934 1136|-1939 1143|-1944 1151|-1948 1158|-1953 1165|-1958 1171|-1963 1178|-1968 1185"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#8B9591"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-1971 1184|-1969 1185|-1966 1181|-1963 1176|-1961 1172|-1958 1167|-1955 1162|-1953 1158|-1950 1153|-1950 1152|-1951 1152|-1952 1152|-1954 1157|-1957 1161|-1960 1166|-1962 1171|-1965 1175|-1968 1180|-1971 1184"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#32383B"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-1989 1172|-1971 1184|-1967 1179|-1961 1170|-1955 1162|-1949 1153|-1944 1144|-1938 1135|-1932 1126|-1926 1116|-1921 1106|-1919 1103|-1918 1101|-1917 1098|-1916 1095|-1915 1093|-1914 1090|-1914 1088|-1914 1086|-1913 1084|-1914 1082|-1914 1080|-1914 1078|-1915 1077|-1916 1076|-1917 1074|-1918 1073|-1929 1064|-1930 1067|-1930 1071|-1931 1074|-1932 1077|-1934 1080|-1935 1084|-1936 1087|-1938 1091|-1939 1094|-1941 1098|-1943 1102|-1945 1106|-1947 1110|-1949 1113|-1952 1118|-1954 1122|-1958 1128|-1962 1134|-1965 1139|-1969 1145|-1973 1151|-1977 1157|-1981 1162|-1985 1168|-1989 1172"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#0A090B"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-1989 1172|-1988 1173|-1984 1169|-1981 1164|-1977 1159|-1974 1153|-1970 1148|-1967 1143|-1963 1138|-1960 1133|-1957 1127|-1953 1122|-1951 1118|-1948 1114|-1946 1110|-1944 1106|-1942 1102|-1940 1098|-1939 1095|-1937 1091|-1935 1088|-1934 1084|-1933 1081|-1931 1077|-1930 1074|-1929 1071|-1929 1068|-1928 1066|-1919 1074|-1918 1075|-1917 1076|-1916 1077|-1915 1079|-1915 1080|-1915 1082|-1914 1084|-1915 1086|-1915 1088|-1915 1090|-1916 1092|-1917 1095|-1918 1097|-1919 1100|-1920 1103|-1922 1106|-1926 1114|-1931 1121|-1935 1129|-1940 1136|-1944 1143|-1949 1151|-1954 1158|-1958 1165|-1963 1172|-1968 1178|-1971 1183|-1970 1185|-1966 1179|-1961 1173|-1957 1166|-1952 1159|-1947 1152|-1943 1145|-1938 1137|-1933 1130|-1929 1122|-1924 1115|-1920 1107|-1918 1104|-1917 1101|-1916 1098|-1915 1095|-1914 1093|-1913 1090|-1913 1088|-1912 1086|-1912 1084|-1913 1082|-1913 1080|-1913 1078|-1914 1076|-1915 1075|-1916 1074|-1918 1072|-1928 1064|-1929 1063|-1929 1064|-1930 1064|-1931 1067|-1931 1070|-1932 1073|-1933 1077|-1935 1080|-1936 1083|-1937 1087|-1939 1090|-1940 1094|-1942 1098|-1944 1101|-1946 1105|-1948 1109|-1950 1113|-1953 1117|-1955 1121|-1958 1126|-1962 1132|-1965 1137|-1968 1142|-1972 1147|-1975 1152|-1979 1157|-1982 1162|-1986 1167|-1989 1172"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#22272A"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-1983 1176|-1977 1180|-1975 1176|-1970 1169|-1965 1162|-1960 1155|-1956 1148|-1951 1141|-1946 1133|-1942 1126|-1937 1118|-1933 1100|-1939 1110|-1945 1119|-1951 1128|-1957 1138|-1963 1146|-1969 1155|-1975 1164|-1981 1172|-1983 1176"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#161A1A"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-1999 1165|-1998 1167|-1997 1166|-1989 1155|-1981 1144|-1973 1132|-1965 1121|-1957 1109|-1955 1107|-1954 1105|-1953 1103|-1952 1101|-1950 1100|-1949 1098|-1948 1096|-1947 1095|-1946 1093|-1945 1092|-1945 1090|-1944 1089|-1943 1087|-1942 1086|-1942 1085|-1941 1083|-1941 1082|-1940 1081|-1940 1080|-1939 1079|-1939 1078|-1939 1077|-1939 1076|-1938 1075|-1938 1074|-1938 1073|-1938 1072|-1938 1071|-1939 1070|-1939 1069|-1954 1059|-1955 1061|-1941 1070|-1941 1071|-1940 1071|-1940 1072|-1940 1073|-1940 1074|-1940 1075|-1941 1075|-1941 1076|-1941 1077|-1941 1078|-1942 1079|-1942 1080|-1942 1081|-1943 1082|-1944 1084|-1944 1085|-1945 1086|-1946 1088|-1946 1089|-1947 1091|-1948 1092|-1949 1094|-1950 1095|-1951 1097|-1952 1099|-1953 1100|-1954 1102|-1956 1104|-1957 1106|-1958 1108|-1966 1120|-1974 1131|-1982 1143|-1990 1154|-1999 1164|-1999 1165"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#697374"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-1953 1058|-1941 1066|-1941 1067|-1940 1067|-1940 1066|-1940 1065|-1952 1057|-1953 1058"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#3D4645"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-2026 1159|-2017 1154|-2010 1158|-2008 1155|-2004 1149|-1999 1144|-1995 1137|-1990 1131|-1986 1125|-1981 1118|-1976 1111|-1972 1104|-1970 1101|-1968 1099|-1967 1096|-1966 1094|-1965 1092|-1964 1090|-1963 1088|-1963 1086|-1962 1084|-1962 1082|-1962 1080|-1962 1078|-1962 1076|-1962 1075|-1963 1073|-1963 1072|-1967 1078|-1971 1084|-1975 1090|-1979 1096|-1982 1102|-1986 1108|-1990 1113|-1994 1119|-1998 1124|-2002 1129|-2005 1134|-2009 1139|-2013 1144|-2017 1149|-2021 1154|-2025 1158|-2026 1159"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#202628"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-1954 1104|-1953 1081|-1964 1072|-1970 1080|-1959 1089|-1954 1104"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#242423"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-2032 1163|-2013 1139|-2012 1137|-2011 1134|-2010 1132|-2009 1129|-2008 1128|-2034 1161|-2032 1163"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#C2C6A9"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-2017 1139|-2004 1128|-2007 1127|-2017 1139"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#352E2A"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-2019 1142|-2004 1129|-2004 1128|-2006 1126|-2007 1127|-2005 1128|-2015 1137|-2019 1142"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#5F6663"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-1964 1099|-1963 1099|-1962 1099|-1961 1099|-1961 1098|-1960 1098|-1960 1097|-1960 1096|-1961 1096|-1961 1095|-1962 1095|-1963 1095|-1964 1095|-1964 1096|-1965 1097|-1965 1098|-1964 1099"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#0A090B"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-1964 1099|-1964 1098|-1964 1097|-1964 1096|-1963 1096|-1963 1095|-1962 1095|-1962 1096|-1961 1096|-1961 1097|-1961 1098|-1962 1099|-1963 1099|-1964 1099"/>
+                    <Edge fillStyle0="1" edges="!-1964 1099|-1964 1100|-1963 1100|-1962 1100|-1961 1100|-1961 1099|-1960 1099|-1960 1098|-1960 1097|-1960 1096|-1960 1095|-1961 1095|-1962 1094|-1963 1094|-1964 1095|-1965 1095|-1965 1096|-1965 1097|-1965 1098|-1965 1099|-1964 1099"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#737267"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-1976 1101|-1966 1102|-1965 1102|-1965 1101|-1966 1101|-1976 1100|-1977 1100|-1976 1101"/>
+                  </edges>
+                </DOMShape>
               </elements>
             </DOMFrame>
           </frames>

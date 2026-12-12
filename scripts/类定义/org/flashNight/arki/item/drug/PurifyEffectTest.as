@@ -926,8 +926,9 @@ class org.flashNight.arki.item.drug.PurifyEffectTest {
         equal(5, milkPurify.value, "P01 奶的真实净化值");
         equal(50, potionPurify.value, "P01 净化药剂的真实净化值");
         equal(undefined, potionPurify.clearDebuffs, "P17 净化药剂无 clearDebuffs");
-        check(typeof potion.description == "string" && potion.description.indexOf("地形伤害") < 0,
-            "P17 净化药剂描述无地形伤害");
+        // 净化地图效果已按原文还原：描述必须包含「减少永久型地形伤害」
+        check(typeof potion.description == "string" && potion.description.indexOf("地形伤害") >= 0,
+            "P17 净化药剂描述含地形伤害");
         equal(15, kitPurify.value, "P17 药箱基础净化值");
         equal("group", kitPurify.target, "P17 药箱净化面向群体");
         equal(1500, kitHeal.hp, "P17 药箱基础治疗量");
@@ -1237,9 +1238,10 @@ class org.flashNight.arki.item.drug.PurifyEffectTest {
             equal(136, remaining(first.buffManager, id), "P21 A/B/A 再次净化 A");
             equal(600, remaining(second.buffManager, id), "P21 A 不影响已使用的 B");
             equal(frame, _root.帧计时器.当前帧数, "P21 全部发生在同一帧");
-            equal(0, terrain.reads, "P21 净化未读取地形系数");
-            equal(0, terrain.writes, "P21 净化未写入地形系数");
-            equal(0.72, _root.地形伤害系数, "P21 地形值原样保留");
+            // 净化地图效果：每次施放衰减一次全局地形伤害系数（单调下调，不低于渐近下限）
+            check(terrain.writes > 0, "P21 净化写入地形系数");
+            check(terrain.value < 0.72 && terrain.value >= 0.0899,
+                "P21 地形系数被下调且不低于下限");
         } finally {
             delete _root.地形伤害系数;
             if (previous !== undefined) _root.地形伤害系数 = previous;

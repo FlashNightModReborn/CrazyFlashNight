@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 274.45 69 42.55" stroke-linejoin="round" stroke-linecap="round">
+  <title>教官-493</title>
+  <defs>
+    <radialGradient id="cloth" cx=".35" cy=".3" r=".76">
+      <stop offset="0" stop-color="#716C61"/>
+      <stop offset=".57" stop-color="#45443E"/>
+      <stop offset="1" stop-color="#282A2A"/>
+    </radialGradient>
+    <radialGradient id="armor" cx=".35" cy=".3" r=".76">
+      <stop offset="0" stop-color="#828478"/>
+      <stop offset=".57" stop-color="#4E504A"/>
+      <stop offset="1" stop-color="#252625"/>
+    </radialGradient>
+  </defs>
+  <g transform="translate(18.3 295.35)">
+    <path fill="url(#armor)" d="M-8 -5L-4 -13L9 -14Q19 -24 28 -16L48 -11L47 -5L43 -2L39 17Q29 23 11 18L-8 8Z" stroke="#0A090B" stroke-width="2.5"/>
+    <path fill="none" d="M2 -11Q-3 1 5 14M7 -10Q3 4 11 12" stroke="#0A090B" stroke-width="1.7"/>
+    <path fill="none" d="M29 -13Q37 0 30 12M33 1L43 -1M34 9L40 8" stroke="#0A090B" stroke-width="1.7"/>
+    <path fill="none" d="M12 -12Q18 -17 23 -15" stroke="#9D9884" stroke-width="1.3"/>
+  </g>
+</svg>

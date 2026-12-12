@@ -5,7 +5,6 @@ import json
 import struct
 import subprocess
 import sys
-import zipfile
 import zlib
 from lxml import etree as E
 import build
@@ -142,13 +141,14 @@ def main():
     for link in (build.LINKAGE,build.TRANSFORM_LINKAGE):
         matching = [r for r in source_map if r.get('id') == link]
         assert len(matching) == 1 and matching[0].get('swf') == relative
-    with zipfile.ZipFile(build.ROOT / 'flashswf/arts/things-new.fla') as archive:
-        declaration = E.fromstring(archive.read('LIBRARY/' + build.ANCHOR + '.xml'))
-        assert declaration.get('linkageImportForRS') == 'true'
-        assert declaration.get('linkageURL') == relative
-        entry = E.fromstring(archive.read('LIBRARY/things-new.xml'))
-        instances = entry.findall('.//x:DOMFrame[@index="3"]//x:DOMSymbolInstance', build.NS)
-        assert sum(r.get('libraryItemName') == build.ANCHOR for r in instances) == 1
+    # CS6 may write a nonstandard ZIP central directory. Read and CRC-check local entries.
+    archive = build.common.read_fla_members(build.ROOT / 'flashswf/arts/things-new.fla')
+    declaration = E.fromstring(archive['LIBRARY/' + build.ANCHOR + '.xml'])
+    assert declaration.get('linkageImportForRS') == 'true'
+    assert declaration.get('linkageURL') == relative
+    entry = E.fromstring(archive['LIBRARY/things-new.xml'])
+    instances = entry.findall('.//x:DOMFrame[@index="3"]//x:DOMSymbolInstance', build.NS)
+    assert sum(r.get('libraryItemName') == build.ANCHOR for r in instances) == 1
     for path in [build.HERE / 'GuardAI.as', build.HERE / 'GuardTransform.as', build.ROOT / 'scripts/类定义/org/flashNight/arki/unit/Action/Melee/Cf6GuardAssetTest.as']:
         assert path.read_bytes().startswith(b'\xef\xbb\xbf'), 'AS2 file must retain UTF-8 BOM: ' + str(path)
     scanner = build.module('manman_swfscan', build.ROOT / 'tools/swf-audit/swfscan.py')

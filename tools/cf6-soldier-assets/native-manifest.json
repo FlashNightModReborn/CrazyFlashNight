@@ -2,7 +2,59 @@
   "schema": "cf6-soldier.native-import.v1",
   "owner": "flashswf/arts/new/Codex特种兵素材",
   "approvedInput": "flashswf/arts/new/Codex素材源稿/CF6特种兵-R3",
-  "nativeSymbolCount": 544,
+  "nativeSymbolCount": 259,
+  "r11Art": {
+    "source": "flashswf/arts/new/Codex素材源稿/CF6特种兵-R11",
+    "redrawnParts": [
+      485,
+      486,
+      487,
+      488,
+      490,
+      491,
+      493,
+      494,
+      495,
+      496,
+      497,
+      561
+    ],
+    "roles": [
+      "特种兵",
+      "教官"
+    ],
+    "precutParts": [
+      508,
+      509,
+      510,
+      511,
+      512,
+      514,
+      515,
+      516,
+      522,
+      524,
+      526,
+      528,
+      530,
+      532,
+      534,
+      536,
+      542,
+      544,
+      565,
+      566,
+      567,
+      568,
+      569,
+      570,
+      571,
+      572,
+      575,
+      577,
+      578
+    ]
+  },
   "shieldInput": "flashswf/arts/new/Codex素材源稿/CF6特种兵-持盾-R4",
   "shieldRoot": 580,
   "phaseLinkages": {
@@ -19,7 +71,7 @@
   "buildInputs": [
     {
       "path": "tools/cf6-soldier-assets/build.py",
-      "sha256": "48fa061aac6404f285e3e2b5fcca46114acb2e893be0d956222eae1fd00d1fee"
+      "sha256": "7869fa401b41647534138c588117aa3a793de2fc9858d11fde2db8089807a1b7"
     },
     {
       "path": "tools/cf6-soldier-assets/vector.py",
@@ -43,11 +95,11 @@
     },
     {
       "path": "tools/cf6-manman-assets/build.py",
-      "sha256": "2dee3ca844fd0a42ab5578d107969cd3a0085c140ced2a0c5335a82eb4443765"
+      "sha256": "5a7818a32b333fc7fae2c805e515e55e2b7fa40bd393cd9adf38b7f6a1ff54f4"
     },
     {
       "path": "tools/cf6-zombie-assets/build.py",
-      "sha256": "adfe79a3bef3b74a21f75d4749d2cca08013f87e9fd47dcd1e7b51a1fedbdfe9"
+      "sha256": "2434a6ba4ba0e18b5089f0fce55c2790373d7076699fb0bb8a2ff7d17a1c8f98"
     },
     {
       "path": "tools/gamma-echo-assets/build.py",
@@ -124,12 +176,12 @@
     {
       "path": "scripts/逻辑/单位函数/单位函数_lsy_主角射击函数.as",
       "lineEndingNormalization": "lf",
-      "sha256": "b27fd797020a60fd9982cf086e6d18497919ab2c75b52ce98f00acfbeb23fb54"
+      "sha256": "4c777404d9593a2f1b702cc1c1a30224a48bfd3ee618780a9971688acf035868"
     },
     {
       "path": "scripts/逻辑/单位函数/单位函数_lsy_敌人特殊函数.as",
       "lineEndingNormalization": "lf",
-      "sha256": "6b729b1e8381dec764455a900320cb90120b079205671d8aaf188bcb272dc63c"
+      "sha256": "dfef9ceefce91cd51baae99337f2e84334988da62813712a94e8dec3e0e1c6c2"
     },
     {
       "path": "scripts/逻辑/单位函数/单位函数_fs_装备引用配置.as",
@@ -139,12 +191,12 @@
     {
       "path": "scripts/逻辑/单位函数/单位函数_lsy_敌人模板迁移.as",
       "lineEndingNormalization": "lf",
-      "sha256": "d716ad07d8ec14996925e5b7409bbaf32dda2648c85c1907b984e00587fd0bee"
+      "sha256": "06d57cbbf6ba6787bbcfa8529d9ea24a7316ae5cda293db4212fe57d3238c6fe"
     },
     {
       "path": "scripts/逻辑/单位函数/单位函数_lsy_主角技能.as",
       "lineEndingNormalization": "lf",
-      "sha256": "b094863c9790d172ccbcdcc7e668f30f476e87e46ec69d47daf200981607bbf3"
+      "sha256": "d86c32712fe3c55f6f20d5832d18e2b79588a5846cba122c58fb79a1b709eec3"
     },
     {
       "path": "flashswf/arts/new/Codex素材源稿/CF6特种兵-持盾-R4/archive-origin.json",
@@ -164,7 +216,7 @@
     },
     {
       "path": "data/items/武器_手枪_大威力手枪.xml",
-      "sha256": "3dc6050b2198ae5edcae71cf42e1f6b464a709e07433255919d0a909f4016a8c"
+      "sha256": "b361d82356552dc46d90d447976fdfedb66be5cbb26a2d12f459307a26f6a1a1"
     },
     {
       "path": "flashswf/arts/new/偷吃屑鱼坟头贡品/LIBRARY/枪-手枪-FR506.xml",
@@ -1199,14 +1251,130 @@
       "sha256": "1c98fb5f54f2509d57aefcb33dfb6e26d3a15ad1d3296b86b4cb92b4fd211142"
     },
     {
+      "path": "tools/cf6-soldier-assets/plating.py",
+      "sha256": "e07dbc1076bbfb43b4b9cb120a1c66d938e89a341e285df5f380045ea5a1f4e8"
+    },
+    {
+      "path": "tools/cf6-soldier-assets/atlas_clip.py",
+      "sha256": "48fc2d81da029d21a1435faf6a51b5ba0adf90ed00e5f57ad2c22f52fe2897d8"
+    },
+    {
+      "path": "tools/cf6-guard-assets/clip-vectors.ps1",
+      "sha256": "7c4bb63a7005e35435ca440687b58a3c10f0219a0dfd73617cacc74e8e3665c9"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6特种兵-R11/特种兵-485.svg",
+      "sha256": "eef1402c08d1ef4149e2c982011ec05a5b2447bdd2479e41311c7e4b0908e54f"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6特种兵-R11/特种兵-486.svg",
+      "sha256": "5dcb75d27c8a72321f7bc39b0b7fd316c3617bfa14d4c196c9a360d72bc6facf"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6特种兵-R11/特种兵-487.svg",
+      "sha256": "2d1c4fe4e49e9d1793851cec399b938f5bd5dd7250ea29c0004c32910a9ba3b5"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6特种兵-R11/特种兵-488.svg",
+      "sha256": "5b5797dedd487dc9ff5e918d16f5a3b98892201863bed4b253fa8ff52d8cb203"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6特种兵-R11/特种兵-490.svg",
+      "sha256": "344d36d0076c2263b8390cb5237e4d7be9dc888ccf8e7e4c408b305218537b44"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6特种兵-R11/特种兵-491.svg",
+      "sha256": "86bcbb7badcc3cdcfad3ee3b1f199bfa827f017883a21ca1dbae8e4124c0295f"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6特种兵-R11/特种兵-493.svg",
+      "sha256": "768b1ebfb87f7c54070298c680e4ec4db743145063d61bfdaf3a3154089187a6"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6特种兵-R11/特种兵-494.svg",
+      "sha256": "ca95f39a3d1a63a91204aaac7e8c0c1ee91eaf288f6cd96591e0147a26790998"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6特种兵-R11/特种兵-495.svg",
+      "sha256": "cec1a8e3222e92b2da1c349888f63b05b3acdf7141d9066c85aef5e4324d1f2c"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6特种兵-R11/特种兵-496.svg",
+      "sha256": "a6b108611022fcfaabdd06c3453b943c5c8cf6941a746054f8c593e7b3aef5a4"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6特种兵-R11/特种兵-497.svg",
+      "sha256": "91a27f24bf83824d829309b2b5703f0c68f54b176b32991dd1d6dc4c6a926748"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6特种兵-R11/特种兵-561.svg",
+      "sha256": "fff076dc74ca4648fa48b46a0bd2e60002a858f55e33bda7b56143106380b6ac"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6特种兵-R11/教官-485.svg",
+      "sha256": "34579f6b8421e039282cb93921d76427a1826446b3c5d1cb7e2411e41380f95b"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6特种兵-R11/教官-486.svg",
+      "sha256": "4e0a750a0d6a0da9c37a29f15d183ae278ded7f159556a01cb6dcd81bc0514fd"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6特种兵-R11/教官-487.svg",
+      "sha256": "6fbb17e3f7a48d3d3e5003dd1992781079177d2ea34fc31a9079781dca968592"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6特种兵-R11/教官-488.svg",
+      "sha256": "0d2a295a0ba74da656bcfb312d00029b63c49123fde59ad210392ed04dc9d931"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6特种兵-R11/教官-490.svg",
+      "sha256": "9038f91780226c6886571fcf0211afce85d165b4b4206324fa62fd3e73083279"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6特种兵-R11/教官-491.svg",
+      "sha256": "3c53efa3ab444f812ab418254ce17b5a2ae0bbf442a28266394a9627a35fe0f9"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6特种兵-R11/教官-493.svg",
+      "sha256": "57650a89cb742484909ef9e977c509b753c7a3dee27411a3d7f1929875a05236"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6特种兵-R11/教官-494.svg",
+      "sha256": "c6ed4e8d33a3a44effe99e5ac9a4f6eaa3de89220c7a13c7e32c92fde6783e5e"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6特种兵-R11/教官-495.svg",
+      "sha256": "a7898e7276b734491c1931a0f3dbaa4de4585e1c52b76fdb7c58af3b8b0e4e9b"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6特种兵-R11/教官-496.svg",
+      "sha256": "7fdae0262bfac3a4ac12189ab8479f611e610a86f856d7908f61f9c1395595e4"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6特种兵-R11/教官-497.svg",
+      "sha256": "89bfca670724cb92224d80d1f61667f13bd701826f7127558384abbc6cbaae48"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6特种兵-R11/教官-561.svg",
+      "sha256": "20dad9d25ad722dbbbdc287091c623b88e4541314e8a6914db4ecbdc3c7b2227"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6特种兵-R11/特种兵-489.svg",
+      "sha256": "66061a611a65ee0b3f5551b4ff560cdbe08fd7f5cf409348179ac860380df33f"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6特种兵-R11/教官-489.svg",
+      "sha256": "184ba21357d9987a8384eada509bbc13dc981c0a3280418b6eaee3531ed82062"
+    },
+    {
       "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootCore.as",
       "lineEndingNormalization": "lf",
-      "sha256": "82d80d85b04e180c9b1458c8a6c3cbea0645827ef875975c406defe0e8b4b6b9"
+      "sha256": "13ce56402aed434d96df75a571d580c1fefd1928395a1cb0bb4e074f2a8102d0"
     },
     {
       "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Initializer/EventComponent/FireEventComponent.as",
       "lineEndingNormalization": "lf",
-      "sha256": "fbe92775dd08d73ca56e711666895773d2da5b84d14c4e077ff102d9296ba63f"
+      "sha256": "e9d4168920c2750323c148740279378eeb6a5c4b16ed984427bf0ccb6444a8d7"
     }
   ],
   "parts": [
@@ -1218,123 +1386,123 @@
     },
     {
       "id": 485,
-      "shapes": 36,
-      "segments": 531,
-      "masks": 2
+      "shapes": 13,
+      "segments": 52,
+      "masks": 0
     },
     {
       "id": 486,
-      "shapes": 20,
-      "segments": 386,
-      "masks": 2
+      "shapes": 9,
+      "segments": 44,
+      "masks": 0
     },
     {
       "id": 487,
-      "shapes": 84,
-      "segments": 619,
-      "masks": 2
+      "shapes": 28,
+      "segments": 117,
+      "masks": 0
     },
     {
       "id": 488,
-      "shapes": 74,
-      "segments": 451,
-      "masks": 2
+      "shapes": 22,
+      "segments": 102,
+      "masks": 0
     },
     {
       "id": 489,
       "shapes": 46,
-      "segments": 849,
+      "segments": 864,
       "masks": 8
     },
     {
       "id": 490,
-      "shapes": 23,
-      "segments": 488,
-      "masks": 2
+      "shapes": 4,
+      "segments": 19,
+      "masks": 0
     },
     {
       "id": 491,
-      "shapes": 23,
-      "segments": 368,
-      "masks": 2
+      "shapes": 7,
+      "segments": 41,
+      "masks": 0
     },
     {
       "id": 493,
-      "shapes": 16,
-      "segments": 446,
-      "masks": 2
+      "shapes": 4,
+      "segments": 16,
+      "masks": 0
     },
     {
       "id": 494,
-      "shapes": 34,
-      "segments": 437,
-      "masks": 2
+      "shapes": 14,
+      "segments": 54,
+      "masks": 0
     },
     {
       "id": 495,
-      "shapes": 21,
-      "segments": 373,
-      "masks": 2
+      "shapes": 9,
+      "segments": 40,
+      "masks": 0
     },
     {
       "id": 496,
-      "shapes": 15,
-      "segments": 272,
-      "masks": 2
+      "shapes": 6,
+      "segments": 36,
+      "masks": 0
     },
     {
       "id": 497,
-      "shapes": 24,
-      "segments": 363,
-      "masks": 2
+      "shapes": 10,
+      "segments": 56,
+      "masks": 0
     },
     {
       "id": 508,
-      "shapes": 447,
-      "segments": 5461,
-      "masks": 1
+      "shapes": 17,
+      "segments": 989,
+      "masks": 0
     },
     {
       "id": 509,
-      "shapes": 1,
-      "segments": 23,
-      "masks": 1
+      "shapes": 17,
+      "segments": 989,
+      "masks": 0
     },
     {
       "id": 510,
-      "shapes": 1,
-      "segments": 23,
-      "masks": 1
+      "shapes": 17,
+      "segments": 995,
+      "masks": 0
     },
     {
       "id": 511,
-      "shapes": 1,
-      "segments": 23,
-      "masks": 1
+      "shapes": 17,
+      "segments": 991,
+      "masks": 0
     },
     {
       "id": 512,
-      "shapes": 1,
-      "segments": 23,
-      "masks": 1
+      "shapes": 17,
+      "segments": 991,
+      "masks": 0
     },
     {
       "id": 514,
-      "shapes": 1,
-      "segments": 23,
-      "masks": 1
+      "shapes": 17,
+      "segments": 991,
+      "masks": 0
     },
     {
       "id": 515,
-      "shapes": 1,
-      "segments": 23,
-      "masks": 1
+      "shapes": 17,
+      "segments": 989,
+      "masks": 0
     },
     {
       "id": 516,
-      "shapes": 1,
-      "segments": 23,
-      "masks": 1
+      "shapes": 17,
+      "segments": 989,
+      "masks": 0
     },
     {
       "id": 521,
@@ -1344,9 +1512,9 @@
     },
     {
       "id": 522,
-      "shapes": 6,
-      "segments": 88,
-      "masks": 5
+      "shapes": 80,
+      "segments": 3563,
+      "masks": 0
     },
     {
       "id": 523,
@@ -1356,9 +1524,9 @@
     },
     {
       "id": 524,
-      "shapes": 12,
-      "segments": 159,
-      "masks": 12
+      "shapes": 87,
+      "segments": 2929,
+      "masks": 0
     },
     {
       "id": 525,
@@ -1368,9 +1536,9 @@
     },
     {
       "id": 526,
-      "shapes": 6,
-      "segments": 78,
-      "masks": 6
+      "shapes": 48,
+      "segments": 2101,
+      "masks": 0
     },
     {
       "id": 527,
@@ -1380,9 +1548,9 @@
     },
     {
       "id": 528,
-      "shapes": 4,
-      "segments": 66,
-      "masks": 4
+      "shapes": 42,
+      "segments": 2070,
+      "masks": 0
     },
     {
       "id": 529,
@@ -1392,9 +1560,9 @@
     },
     {
       "id": 530,
-      "shapes": 4,
-      "segments": 75,
-      "masks": 4
+      "shapes": 42,
+      "segments": 2040,
+      "masks": 0
     },
     {
       "id": 531,
@@ -1404,9 +1572,9 @@
     },
     {
       "id": 532,
-      "shapes": 4,
-      "segments": 75,
-      "masks": 4
+      "shapes": 42,
+      "segments": 2064,
+      "masks": 0
     },
     {
       "id": 533,
@@ -1416,9 +1584,9 @@
     },
     {
       "id": 534,
-      "shapes": 3,
-      "segments": 71,
-      "masks": 3
+      "shapes": 40,
+      "segments": 2059,
+      "masks": 0
     },
     {
       "id": 535,
@@ -1428,9 +1596,9 @@
     },
     {
       "id": 536,
-      "shapes": 4,
-      "segments": 239,
-      "masks": 3
+      "shapes": 41,
+      "segments": 2227,
+      "masks": 0
     },
     {
       "id": 537,
@@ -1464,9 +1632,9 @@
     },
     {
       "id": 542,
-      "shapes": 4,
-      "segments": 197,
-      "masks": 3
+      "shapes": 41,
+      "segments": 2185,
+      "masks": 0
     },
     {
       "id": 543,
@@ -1476,9 +1644,9 @@
     },
     {
       "id": 544,
-      "shapes": 4,
-      "segments": 142,
-      "masks": 3
+      "shapes": 41,
+      "segments": 2130,
+      "masks": 0
     },
     {
       "id": 545,
@@ -1560,75 +1728,75 @@
     },
     {
       "id": 561,
-      "shapes": 41,
-      "segments": 328,
-      "masks": 2
+      "shapes": 29,
+      "segments": 179,
+      "masks": 0
     },
     {
       "id": 565,
-      "shapes": 1,
-      "segments": 23,
-      "masks": 1
+      "shapes": 17,
+      "segments": 989,
+      "masks": 0
     },
     {
       "id": 566,
-      "shapes": 1,
-      "segments": 23,
-      "masks": 1
+      "shapes": 17,
+      "segments": 989,
+      "masks": 0
     },
     {
       "id": 567,
-      "shapes": 1,
-      "segments": 23,
-      "masks": 1
+      "shapes": 17,
+      "segments": 995,
+      "masks": 0
     },
     {
       "id": 568,
-      "shapes": 1,
-      "segments": 23,
-      "masks": 1
+      "shapes": 17,
+      "segments": 991,
+      "masks": 0
     },
     {
       "id": 569,
-      "shapes": 1,
-      "segments": 23,
-      "masks": 1
+      "shapes": 17,
+      "segments": 991,
+      "masks": 0
     },
     {
       "id": 570,
-      "shapes": 1,
-      "segments": 23,
-      "masks": 1
+      "shapes": 17,
+      "segments": 991,
+      "masks": 0
     },
     {
       "id": 571,
-      "shapes": 1,
-      "segments": 23,
-      "masks": 1
+      "shapes": 17,
+      "segments": 989,
+      "masks": 0
     },
     {
       "id": 572,
-      "shapes": 1,
-      "segments": 23,
-      "masks": 1
+      "shapes": 17,
+      "segments": 989,
+      "masks": 0
     },
     {
       "id": 575,
-      "shapes": 46,
-      "segments": 357,
-      "masks": 6
+      "shapes": 111,
+      "segments": 3253,
+      "masks": 0
     },
     {
       "id": 577,
-      "shapes": 6,
-      "segments": 33,
-      "masks": 6
+      "shapes": 111,
+      "segments": 3168,
+      "masks": 0
     },
     {
       "id": 578,
-      "shapes": 6,
-      "segments": 33,
-      "masks": 6
+      "shapes": 110,
+      "segments": 2841,
+      "masks": 0
     }
   ],
   "groundShift": -12.500106811523438,
@@ -1759,7 +1927,7 @@
       "匕首刺击",
       "持盾匕首刺击/挥盾"
     ],
-    "meleeInputsSha256": "2385130823bb5e152efff6b31cf439f6ca0140daf77d30ab1f234665c17a0c6c"
+    "meleeInputsSha256": "9d42f08804c792431aa288ff73d54a32a4f712a6e8a6aeec51a1d31b97e8c60e"
   },
   "tacticalProfiles": {
     "schema": "cf6-tactical-profiles.v1",
@@ -2108,256 +2276,6 @@
   "weaponHolderPath": "man.枪.枪.装扮",
   "outputs": [
     {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_814d5bf409cd792c.xml",
-      "sha256": "34098158b10834425336d8f624bc456418af2293b0d94cb6ed96cac244bc8bd1",
-      "bytes": 6381
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_814d5bf409cd792c-遮罩0.xml",
-      "sha256": "fbb34eaf97a295fc671c303b6b94da3642777a7108be838df00943d92868a7fa",
-      "bytes": 18014
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_814d5bf409cd792c-遮罩1.xml",
-      "sha256": "fda33c623090813c03e9bd4dab488aa281826d78c8d97aac1266509a867fb543",
-      "bytes": 2133
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_814d5bf409cd792c-遮罩10.xml",
-      "sha256": "03633efe6a5a766db80aa2faeaa49c1b93d3f54731a4f044bf12455266ae93c8",
-      "bytes": 2208
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_814d5bf409cd792c-遮罩11.xml",
-      "sha256": "813166f235b5e01f05033d7c472f7e5557200e0817e67ae3976d68c13360774c",
-      "bytes": 19208
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_814d5bf409cd792c-遮罩12.xml",
-      "sha256": "e2ef73847d9cc88650c3080e1c3204eca8930efd37e15109a94eefa1a47d85b6",
-      "bytes": 2385
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_814d5bf409cd792c-遮罩13.xml",
-      "sha256": "db3abf124df6ecb2b193fa593f873fc6113ddc35ce5f9c1ddf9417d744c503f5",
-      "bytes": 14673
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_814d5bf409cd792c-遮罩14.xml",
-      "sha256": "86e4448651400a929f455418a3d0bffdbdb896e595349ab81aa8c7eae6e38d7d",
-      "bytes": 2256
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_814d5bf409cd792c-遮罩15.xml",
-      "sha256": "cc4187da1d5ea08c8f33e7bf364cedc53ea247f0f4c01a20c9082cf8cccd936a",
-      "bytes": 26251
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_814d5bf409cd792c-遮罩16.xml",
-      "sha256": "4a3ec5348d816ebc3ae1e530cdc137da0e435f5faa0b8ec2cf2640235232c6a1",
-      "bytes": 2198
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_814d5bf409cd792c-遮罩17.xml",
-      "sha256": "9a3ebed7429f1cd9c81090c0d5c6197d75df25646dccb4c843bbfeb44a61b1a9",
-      "bytes": 18014
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_814d5bf409cd792c-遮罩18.xml",
-      "sha256": "a9cea6d157bd835e0b59775b4350e2650783f6be1f746a294f3f88697419ed7a",
-      "bytes": 2188
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_814d5bf409cd792c-遮罩19.xml",
-      "sha256": "71fb99f79057d9d616639de6dd7dd53da128bb0661f8303f1027d3b0a85c04bc",
-      "bytes": 13136
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_814d5bf409cd792c-遮罩2.xml",
-      "sha256": "2cd06203903febf5b6700083f493cb06fcb1043005e545166aa8e195117e7721",
-      "bytes": 26747
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_814d5bf409cd792c-遮罩20.xml",
-      "sha256": "25738c50409aa7ef4673e460cfdd53770d89708af7dcfcbe2a92209c2cd9c71c",
-      "bytes": 2262
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_814d5bf409cd792c-遮罩21.xml",
-      "sha256": "61c8a2da824f840740adadb90b7742d104c34d4ee2d65a5f07becfdb9ec93c1b",
-      "bytes": 20540
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_814d5bf409cd792c-遮罩3.xml",
-      "sha256": "db6a8adcb4546cfae8475952c039941a751b388b454f276d1659f06f89870e25",
-      "bytes": 2277
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_814d5bf409cd792c-遮罩4.xml",
-      "sha256": "98cf191d0ee367ddc154e38de6f4b79f9454ad908d5cdb5ccce958e093e1fe6e",
-      "bytes": 17580
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_814d5bf409cd792c-遮罩5.xml",
-      "sha256": "161f8d70dfbfcc299af5dbea57285d8803e1a64c08de427b3fd08009976781ac",
-      "bytes": 62522
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_814d5bf409cd792c-遮罩6.xml",
-      "sha256": "d3dee449bc5ce2d14e386644fff1c18ae8f73e9937938ad75aff07e3005b117b",
-      "bytes": 53966
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_814d5bf409cd792c-遮罩7.xml",
-      "sha256": "b3b86cbd8881d8650e4e2abb65fb87b069d2b5d657a45e18750db807d9c48b48",
-      "bytes": 43215
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_814d5bf409cd792c-遮罩8.xml",
-      "sha256": "ee73a5d8f04ef09d3cae04e5f3ec564353f67c145a858a870b73f372dee470c4",
-      "bytes": 2225
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_814d5bf409cd792c-遮罩9.xml",
-      "sha256": "bb538c29ef56a62c11831d92635e6ff2ceed16313fbf87e2edcf7393fcb7054b",
-      "bytes": 21971
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_bbd0b1d76245cca6.xml",
-      "sha256": "5e1a5fb9a96f9981abc3d89561df5075520f1caacb9bcb7cd51cb248592e1d3f",
-      "bytes": 6381
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_bbd0b1d76245cca6-遮罩0.xml",
-      "sha256": "152dc15f8ab601e7d96d3146a3c06cb9798363b00a9c0b596d4dec505d35ea7a",
-      "bytes": 18014
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_bbd0b1d76245cca6-遮罩1.xml",
-      "sha256": "6b6e7a7d5c884e79a568457434d9e3678a04bf20a2cc7d9a10534521c9ce1124",
-      "bytes": 2133
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_bbd0b1d76245cca6-遮罩10.xml",
-      "sha256": "4ec12d3868d608a16cbbc2658e26850dcf1a54aeadae26d55b91cdb72d6e3a1a",
-      "bytes": 2208
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_bbd0b1d76245cca6-遮罩11.xml",
-      "sha256": "5f9973794f2fd329ded1c4aa9e9814d10b69576626579719bca1f2be618c5549",
-      "bytes": 27317
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_bbd0b1d76245cca6-遮罩12.xml",
-      "sha256": "ca82bd76229114aa28d86fa8bffe4a21d7d9c123692b33aa4b40046d9091b2ee",
-      "bytes": 2385
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_bbd0b1d76245cca6-遮罩13.xml",
-      "sha256": "26d2f8c23c9b1dfc5400f99d3776e87105162717235c59632f5910a5c69e65f9",
-      "bytes": 14673
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_bbd0b1d76245cca6-遮罩14.xml",
-      "sha256": "c006edd5415946237199762f3a796e759492b460a64b6d17c5d4fcfd1578954c",
-      "bytes": 2256
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_bbd0b1d76245cca6-遮罩15.xml",
-      "sha256": "9edb53b7b98d5fbe4d970dde6107c2e1decd197ba6366a0d447740d218466833",
-      "bytes": 26251
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_bbd0b1d76245cca6-遮罩16.xml",
-      "sha256": "271ecc03ebdd25632bb2d8c5a96bd21c99e2f9068341c171725620c63c24f7d2",
-      "bytes": 2198
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_bbd0b1d76245cca6-遮罩17.xml",
-      "sha256": "3b8cef6592f8669509474858ea053a63f52ec222440ae8537ef96158d467a411",
-      "bytes": 22606
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_bbd0b1d76245cca6-遮罩18.xml",
-      "sha256": "7ee00769ff41031437077b156d32d6d3085079696c044cd46ec4ac38b33a1c49",
-      "bytes": 2188
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_bbd0b1d76245cca6-遮罩19.xml",
-      "sha256": "d34e57fb63aec4dfaa6effd968a61eaa2541dd2e5361b91a540fc85c0eb2ff2c",
-      "bytes": 13136
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_bbd0b1d76245cca6-遮罩2.xml",
-      "sha256": "e262ee59b57a7287d10159fc2ddae23e0e092627664c0f18073cfa6ac0643619",
-      "bytes": 30339
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_bbd0b1d76245cca6-遮罩20.xml",
-      "sha256": "549de449f5acf7e7bbb6242dc00c5814694c964c1ef7fa78f3e0697b25681d19",
-      "bytes": 2262
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_bbd0b1d76245cca6-遮罩21.xml",
-      "sha256": "a303889cf087848764e46a36591adbd8e5147b0371eb80f122e04edba4a84b0e",
-      "bytes": 21586
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_bbd0b1d76245cca6-遮罩3.xml",
-      "sha256": "d351b6f49e32783288ff8542ebfafbe6f0701da9fd296d3f288145a89c9876e9",
-      "bytes": 2277
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_bbd0b1d76245cca6-遮罩4.xml",
-      "sha256": "0e31e09f16f230dc59dc2c09421df199a07dc684655a913b9e21786a6f894ee5",
-      "bytes": 20390
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_bbd0b1d76245cca6-遮罩5.xml",
-      "sha256": "6bbef9658e005869fe40326355f9a1a4647c7e4908e3e5dfd0e6359750171e4f",
-      "bytes": 75033
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_bbd0b1d76245cca6-遮罩6.xml",
-      "sha256": "2ad804643c7ab1ee9d48164991415dedfb35cde6ab8b256184dd19c5d8f40c62",
-      "bytes": 65928
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_bbd0b1d76245cca6-遮罩7.xml",
-      "sha256": "693059d8dc84cdae7edffab7bed41ecc79c91eb10fd3d0e48ac94c5365b99f65",
-      "bytes": 43215
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_bbd0b1d76245cca6-遮罩8.xml",
-      "sha256": "e83776a140f15617bc13679eec8da9d1240fa8005c05795768f2786b1ebd16d2",
-      "bytes": 2225
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_bbd0b1d76245cca6-遮罩9.xml",
-      "sha256": "f75d51c5b0de7c4127b171ca11c63c528bdb416c85682c43337bc5a6f51e1e27",
-      "bytes": 21971
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_c2e4d69ab74c4121.xml",
-      "sha256": "ff9bdeb2290105700cfdeb27d0e726f46d6803591f25f4e87a0588c27b2181c9",
-      "bytes": 1047
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_c2e4d69ab74c4121-遮罩0.xml",
-      "sha256": "b8955096907d4e23984848a9feec39957d74ea60bbf5f3466b41cdab73f36e20",
-      "bytes": 23592
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_f1436835be501f4e.xml",
-      "sha256": "0807f838bbe8895623ea662e1160a5a01336423ff178f0dc6a8a57ac4d602532",
-      "bytes": 1047
-    },
-    {
-      "path": "LIBRARY/Codex/教官/共用矢量图集/教官_f1436835be501f4e-遮罩0.xml",
-      "sha256": "b08bd165a0b0e378a99c9ab2dececedceef91dac595748271f6d6bbe5942732a",
-      "bytes": 28031
-    },
-    {
       "path": "LIBRARY/Codex/教官/分件/教官_484.xml",
       "sha256": "f0947c429f3a8e174c4eea63827af6eb96aec2ff65c72830040bf4fc37f30833",
       "bytes": 980
@@ -2374,63 +2292,23 @@
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_485.xml",
-      "sha256": "20c5853739fe71d6990c2f9bfd6c16180df471aee93282d7b1be4a0807bc8bd4",
-      "bytes": 980
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_485-遮罩0.xml",
-      "sha256": "e10227f01c7d68389d284285794347b39c9cfd732952d728d94f5dd8bef3e31b",
-      "bytes": 2046
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_485-遮罩1.xml",
-      "sha256": "42df4f14d5061ae5bd45ed8e5891ad31e17ccfed88a86a9e855299ba6a9005ff",
-      "bytes": 29986
+      "sha256": "3d68aad4bf29b5952d105f6b11a42ee422c8e8cf51f757339434fa6ea26ce963",
+      "bytes": 9496
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_486.xml",
-      "sha256": "80c6022cc3c962eefbdf6baea671adf513f257ab18259fd285dcf39e7b5bbfd8",
-      "bytes": 980
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_486-遮罩0.xml",
-      "sha256": "59716291e48bd8ae4df0c5a6d2171baffa238a3ddba70882d8cdfaeb2704e533",
-      "bytes": 2202
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_486-遮罩1.xml",
-      "sha256": "ef43986e8a7776cc33cd6c907f5afd8ce9be18d29d2ca115f79881ec794bb47a",
-      "bytes": 20026
+      "sha256": "715b8a9795be4ace1677c74e23cd469cb6000af8792e87819c42a2343e9bf070",
+      "bytes": 6147
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_487.xml",
-      "sha256": "855d5de1c8b198258a18943a2ece5a8799df2c08e6c840de806b39161bbe68bd",
-      "bytes": 12213
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_487-遮罩0.xml",
-      "sha256": "866a4b86e880317da6566a82d0b6d22cc6dfbcdfa8545310b3c406da16e00cf8",
-      "bytes": 1775
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_487-遮罩1.xml",
-      "sha256": "57a03816c391826f48cb23a54470aa1553160e544720f34edf0a74514e9dfdfb",
-      "bytes": 64261
+      "sha256": "5e0a5d1fea2ed63d29925e48a8276d38f061f0061adabc1ce19dcba7ca91ddd0",
+      "bytes": 22146
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_488.xml",
-      "sha256": "2b5f6e08a52d6d7c7fa1d3678582d097a67cc5c98a3687a256cfdc78fd44a937",
-      "bytes": 19937
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_488-遮罩0.xml",
-      "sha256": "6b8717cfe6ebad8a2d8e32d2c01dd3b7bbbe369e8bfe48fe9107df2518cfc1a8",
-      "bytes": 2170
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_488-遮罩1.xml",
-      "sha256": "658d8c726cbc11901539d0f0fe949fcf4eca360c304c9eafdde52f153b33af3d",
-      "bytes": 47017
+      "sha256": "6187a050eca13a259bd757d9a2c62d5f1250ddc24793f178a272e1b7f1da7722",
+      "bytes": 29811
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_489.xml",
@@ -2449,8 +2327,8 @@
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_489-空枪套前景-遮罩1.xml",
-      "sha256": "3cf98d09e9a3a8aaea564425f147d30c127c3cb63082c4e8532daedeadfcd6de",
-      "bytes": 17948
+      "sha256": "4f9726d0b8a5c59a3cd0612517ec6caa6d8ed6ca1f2e86dfaec7c1e8e0d8312f",
+      "bytes": 14585
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_489-腰部投掷物.xml",
@@ -2479,193 +2357,83 @@
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_489-腰部衣料-遮罩1.xml",
-      "sha256": "4a5a327f61ece7bb9a2cff9bce56c74d36b112ae2801cf4a0c31359f44e47ceb",
-      "bytes": 6325
+      "sha256": "d210470b2f569b3e2915897f2591f32a9a6827346c8ef2d499f0cab29a150e98",
+      "bytes": 5510
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_490.xml",
-      "sha256": "3e7e1e8384b3af5dbb6ed60879e48e9326622d398ae200757f0fa6386a69122b",
-      "bytes": 980
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_490-遮罩0.xml",
-      "sha256": "213c87034e5589aff128f2c26d64f2c9cdf8bf2a425df0c8f9d8f68ee9bf2fb4",
-      "bytes": 2088
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_490-遮罩1.xml",
-      "sha256": "83d88a8dded7d6967ede45bebac4f012e6de68713f747b470f25e9efe06e5dd4",
-      "bytes": 20789
+      "sha256": "5fc44815b38dd67ca8430ae337c80c44ef881880c8e6dc9b0faeb440269017de",
+      "bytes": 3957
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_491.xml",
-      "sha256": "e58743096b7c261f6e9df0d80c101bcabe3bfbf9c027da48b96c9aad3f0b0a43",
-      "bytes": 980
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_491-遮罩0.xml",
-      "sha256": "787cc5fffe0a5c84a3bc5dcab29a3aeee338bd1022e050c04f9958e242bf45d5",
-      "bytes": 2095
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_491-遮罩1.xml",
-      "sha256": "c9c30955c702c94fcd9bf140ba28d0a7388ce86a7c40c4581ed79617523a81ca",
-      "bytes": 26658
+      "sha256": "09d05f32eff1651681f79a47fe8e18d0f452fec3f6799dc8d94d897fbd7e4def",
+      "bytes": 5319
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_493.xml",
-      "sha256": "4afb4c138d862142f61c7d6c7f0f17253d455172bb5842c6d714c6087380dfe1",
-      "bytes": 980
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_493-遮罩0.xml",
-      "sha256": "3730f02dbccfa8aa88bed9fe868bbeae160f23ca9c2636d65ed1e0ede7d0e3b3",
-      "bytes": 2265
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_493-遮罩1.xml",
-      "sha256": "94416fc1911191d376041141bc08934f63dbd81cd93f301aed87ff640967a85a",
-      "bytes": 14068
+      "sha256": "0654239ce2ee6b2bfb2635f8d1ff5af00874ad925197b3f1fde6da306f935029",
+      "bytes": 3872
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_494.xml",
-      "sha256": "c23c15fde8148be7c285348e6d322b16d89110004a42f7fadcc0b97037b59cc4",
-      "bytes": 980
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_494-遮罩0.xml",
-      "sha256": "8e0b9c57399852fe8ce5822f5a80c3a69e5ae6fe21261c5f5658fd1114c593a0",
-      "bytes": 2165
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_494-遮罩1.xml",
-      "sha256": "7a0c0c31b4a7a987af35e74e3ce7bde5259717052aa0eaa161357e360dd93628",
-      "bytes": 25693
+      "sha256": "1d42440a461c4b851ac12109ec08537b9f2b59969830a34fcbc179d7a2950009",
+      "bytes": 8652
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_495.xml",
-      "sha256": "37c3bdac70c44b76cee24fa5002ca0f2055d96321f7b36886e9b0122fa2968ea",
-      "bytes": 980
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_495-遮罩0.xml",
-      "sha256": "74b7b263d592f0735a15f31a55f83eaff4ed4f555aefbed336847ee59a3b695a",
-      "bytes": 2098
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_495-遮罩1.xml",
-      "sha256": "ce0a44e3408223768fa4f1f4c19fc72256fa3506d906d09eda1d20d525052a39",
-      "bytes": 21967
+      "sha256": "7ac62cc4f54464e08864ca62a02b6329b715efa558736244bb52d8a6f203ddeb",
+      "bytes": 6950
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_496.xml",
-      "sha256": "b51c706da6bb42a660a51d985eab0855d4811e432b18025cd98a3762d624e349",
-      "bytes": 980
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_496-遮罩0.xml",
-      "sha256": "d34662357f0cd8f0fbf8fac38ac2dd9a2d9b4a7f5cac7005eb3265bd303d5204",
-      "bytes": 2060
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_496-遮罩1.xml",
-      "sha256": "746ca62d6d05fe14121aafd325534bcf4a63be42664d6529a129738117968738",
-      "bytes": 12516
+      "sha256": "e151da9fda33fbe1273697853b3f3ae9fed33d70e27265b4876e2e051d0ae403",
+      "bytes": 3846
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_497.xml",
-      "sha256": "016f9d1e3700f5b0383e098eee78bc914c392b9bbd2da0eb0fe7baeba11306b2",
-      "bytes": 980
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_497-遮罩0.xml",
-      "sha256": "aa5c9ea28dc28766ddfb41e93965144682c594bd4ebb7fea6c2c9db67f50aa9a",
-      "bytes": 2169
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_497-遮罩1.xml",
-      "sha256": "b6ffc79e8ad5eedd7719297394599e98ba6eac2e46ea6aa4d473d4e21bc251d5",
-      "bytes": 21189
+      "sha256": "abd7ad0e443f3d38dbae0a461ee7ba306a6d0ac5daffb30a7c261e8f8e05477c",
+      "bytes": 6228
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_508.xml",
-      "sha256": "39d719fde964dcd02a4591b7a1e86fabd7b61873fcde7b87865c49637afbacc3",
-      "bytes": 980
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_508-遮罩0.xml",
-      "sha256": "955d8bb91008639d8430cb9437e1f565567b2722a401bebf183ab6dfd391b6f3",
-      "bytes": 2030
+      "sha256": "d4b755590cdefb048e87c242f9407835193c1166cc8e9f39e0578cc3d4a5af0e",
+      "bytes": 21202
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_509.xml",
-      "sha256": "85d38899b194674bcc79502842ff709eaf0e0817baf61e23d081a04ff2d6510c",
-      "bytes": 980
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_509-遮罩0.xml",
-      "sha256": "bce94e9dfc206b3570f24ee9424c6de91e3c68650d82cf0d6ce885d827b612d2",
-      "bytes": 2030
+      "sha256": "76ec6bb48adbdea28dd72dc88246f10360811085d89607da18262356c33a3f95",
+      "bytes": 21202
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_510.xml",
-      "sha256": "bfcf2418448101e61d35ff437fcd20de2726c6bc6dafe290b46d60c79f794f1f",
-      "bytes": 980
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_510-遮罩0.xml",
-      "sha256": "b75345190f864772d1952ef6766e5cbbd07682f79a86e003d6e994afd4bcfca3",
-      "bytes": 2048
+      "sha256": "b5f84b2e7d49f43e0c5dc7c5de1f51f00ebc22f5afc71627affa1677ba0131be",
+      "bytes": 21057
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_511.xml",
-      "sha256": "a280f6488948079ad0011ff85ead3271c47e42de77eba4fa1e965a36e7d5c021",
-      "bytes": 980
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_511-遮罩0.xml",
-      "sha256": "af4ad5c0ae8bde48c1e45e635a74520953f50cac10163e8f62039cf8bcfb25e9",
-      "bytes": 2010
+      "sha256": "8485d41c8541bbbd1735810bcc8a45d827179f1c2df4f6e68724e8f934e643e9",
+      "bytes": 20408
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_512.xml",
-      "sha256": "bdff5cfd66cb8a2e21b8263fa31a3aa73d9468f13dc68498030e057ee93a1460",
-      "bytes": 980
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_512-遮罩0.xml",
-      "sha256": "99bf6ae1f78cda7c2c1a5579197809cbefbbba30fd5958c4e4f924152653965d",
-      "bytes": 2010
+      "sha256": "179e711001e00f9b6cd8034905b869c3306da5578e4526043f6c5cc7d4dfd77d",
+      "bytes": 20408
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_514.xml",
-      "sha256": "d9acf3b06e545604a69293996ee3ffc1a643a29f5a5ff873406c3dca435157f8",
-      "bytes": 980
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_514-遮罩0.xml",
-      "sha256": "baf2df10678828fe112058c913b5afdb2aaaa6e269aaf1bf91fb43eb8b943faf",
-      "bytes": 2010
+      "sha256": "d0623bb724a4840493a92fa2648bba4c4dd8fea2bb8c0f141c014cf430aef8fc",
+      "bytes": 20408
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_515.xml",
-      "sha256": "c5696ca72cfa9821b8e93213e5c61eef2a0ac479b1bbc42547e5587eda45333d",
-      "bytes": 980
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_515-遮罩0.xml",
-      "sha256": "6f736d0cfe665b2be11606d44dbcbe54a68cfed2c63c4e2ce4770ab7613f8e99",
-      "bytes": 2030
+      "sha256": "73c119e5731147d78df522c98b45be0d6693271e42276be8c75b411f2950338e",
+      "bytes": 21202
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_516.xml",
-      "sha256": "b6a39a8a32090833d7ddb8d674a8e0ce75edcdd177242e218eea70ccdb85b067",
-      "bytes": 980
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_516-遮罩0.xml",
-      "sha256": "5b24c1e0436e00b32dcd410c89611986e2a73288c03b828a53009542e6d2f1da",
-      "bytes": 2030
+      "sha256": "e761b5426f005e4eb7cd7406fcea3bef0ab807dc6fa2880117c6889449fef05d",
+      "bytes": 21202
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_521.xml",
@@ -2674,33 +2442,8 @@
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_522.xml",
-      "sha256": "f8f04b9c1e286fd2237f510c8950f21b5bc73a4f45e1867e88f1d61047d3308d",
-      "bytes": 3274
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_522-遮罩0.xml",
-      "sha256": "92f426d1419d2d2ca1a3481be6af6158fa700dbb4b4cc5483ce0d5115b841618",
-      "bytes": 1860
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_522-遮罩1.xml",
-      "sha256": "e9c892ea1a374e0b70704a9a0a6dde14b2c68baaadd1134466e72089eb231b58",
-      "bytes": 2040
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_522-遮罩2.xml",
-      "sha256": "23f13f765b3dad60026c8a10aecfd094a534c2e68c108fe9830cca13ca8d9f53",
-      "bytes": 2032
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_522-遮罩3.xml",
-      "sha256": "fb162725be24bf403e9b8040e5f385a281132e3607ef120beebbaaf2b6e63417",
-      "bytes": 1982
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_522-遮罩4.xml",
-      "sha256": "72159b123907b9f352a702d7d7568168af026659169deb4a192e0ef98f2ceebe",
-      "bytes": 2113
+      "sha256": "ca270ae965b18bdeb164ceb88862e479b7a361dc5b2890b88cb31b59ea018bfe",
+      "bytes": 115667
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_523.xml",
@@ -2709,68 +2452,8 @@
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_524.xml",
-      "sha256": "2a19b4656680bc31ff3b4c74d972565a7d082cc592d206e1e4adebd30237769f",
-      "bytes": 5591
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_524-遮罩0.xml",
-      "sha256": "9db47e4f831d6d0bffb4d237aa97053ca541b9c14370c9bbc3fc032aa81e2ef2",
-      "bytes": 2176
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_524-遮罩1.xml",
-      "sha256": "0faec859801fa82253a69d0fad780584c56e36a4b44649d1249f4539b05f8ddd",
-      "bytes": 1812
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_524-遮罩10.xml",
-      "sha256": "2dfd699a32b22e35090e0b5ff26006e8d46ef5cfd2ca0516837f3d783cbf3d78",
-      "bytes": 1790
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_524-遮罩11.xml",
-      "sha256": "cbaacdc54115fd3f9d88b1669329026e7b968a068d8d80a67cebb49d379232f9",
-      "bytes": 2021
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_524-遮罩2.xml",
-      "sha256": "bd0e06180253613752c05524cb0852332c040856a3f8962927e7334a66679c6a",
-      "bytes": 1812
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_524-遮罩3.xml",
-      "sha256": "310c8120eaaeb25a3a78da3f8328aeb1fa4d10288c02e73bff65ad2c6792d9bf",
-      "bytes": 1947
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_524-遮罩4.xml",
-      "sha256": "c3399e07882943e9961acdf94db68da6d522a72fbd983f01c44196e524060636",
-      "bytes": 1921
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_524-遮罩5.xml",
-      "sha256": "f0c7234a5ff64585370169c64fc35f7deccf9406ccf8a8bd988d79be564065f4",
-      "bytes": 2033
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_524-遮罩6.xml",
-      "sha256": "f9e38979579f38a4e94c02a05d2ffbd72afabc20bc5706d7645762d03034f9a8",
-      "bytes": 2186
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_524-遮罩7.xml",
-      "sha256": "95da17b1fa3c37124b56e072b58c48b9f7b47512df0733b5ef96830879085fd3",
-      "bytes": 1895
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_524-遮罩8.xml",
-      "sha256": "7c656f955a9b7204ae92a758937748654c2a928d1719adab56c7e1d898f71ba0",
-      "bytes": 1901
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_524-遮罩9.xml",
-      "sha256": "1f1b620e405d5300dc09d4ede2c49816805891312d7c3f900353dcba448cff45",
-      "bytes": 1828
+      "sha256": "ab0506740859ad3320a533f0e20abe422f4e0e0a9a306c5bb706af08039452e7",
+      "bytes": 126517
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_525.xml",
@@ -2779,38 +2462,8 @@
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_526.xml",
-      "sha256": "c1acd8236ffe77d4fb0e16ea3a2081359c5d22d7f901806261eed4989f602988",
-      "bytes": 3075
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_526-遮罩0.xml",
-      "sha256": "bac94ac0446a803d03338dc9d96701f275a81f98879431aa287041f268c45d30",
-      "bytes": 1801
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_526-遮罩1.xml",
-      "sha256": "0194c61f487fff69480f0ab18cc992d43a9b267ba76f1a5dfb383b621d82e3d0",
-      "bytes": 1813
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_526-遮罩2.xml",
-      "sha256": "c4eeefb5967145fd9e5fd4075a0d8efd6fde4b5355d297868458f500c8e8445b",
-      "bytes": 1829
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_526-遮罩3.xml",
-      "sha256": "8d9b97667ab33d2f891edb92380d5fea6b7ae8af71955597e3a059c4b2a3ac7d",
-      "bytes": 1901
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_526-遮罩4.xml",
-      "sha256": "862fbf291a7aeb28eb709ad4cfd77cc0ad092f2325ea2e589d93fc88845ad78a",
-      "bytes": 2212
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_526-遮罩5.xml",
-      "sha256": "b23fab0f1738ddd097409eaba73f68ab781f19fafe6277de0e3720eba61b6eba",
-      "bytes": 1995
+      "sha256": "04597483e1097eed334144d084d25cfce5766c279beeed03e638633a12e3a10e",
+      "bytes": 67597
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_527.xml",
@@ -2819,28 +2472,8 @@
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_528.xml",
-      "sha256": "cc84337c0329a776b2cddd0d81e36986a57637bf431324dcbc13c26b1e2705a7",
-      "bytes": 2237
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_528-遮罩0.xml",
-      "sha256": "99de929adb7af60f1605254da684f96424512cc02ca5f67fa333cd14f4595b3c",
-      "bytes": 1801
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_528-遮罩1.xml",
-      "sha256": "3fe72d2e2dd8bae3000ce01b444706fafa8b509c1c2e5cd510da8fc798c52883",
-      "bytes": 1978
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_528-遮罩2.xml",
-      "sha256": "00dd44946c87caad6426426cfa674016a6ae3e7ac7b5407c0266bebf2f84a52e",
-      "bytes": 1884
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_528-遮罩3.xml",
-      "sha256": "6ecaab30fd07401c5821a56805c5bd825d8eb310cb017969ea2b5a8e1d371224",
-      "bytes": 2174
+      "sha256": "b2a9ba0349795a189e652bd7fdb4b4bab8c92441518047592c79efc2c5e6ef11",
+      "bytes": 58703
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_529.xml",
@@ -2849,28 +2482,8 @@
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_530.xml",
-      "sha256": "7527bee9e99029cd5aac69b3ffe51e9b0343ee163e889cc265e97d259db57977",
-      "bytes": 2237
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_530-遮罩0.xml",
-      "sha256": "947d18711f6268ff661225db1835deb4a351db0ad53ad8d600c25566a99c9d24",
-      "bytes": 1801
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_530-遮罩1.xml",
-      "sha256": "e26a0d584b2de38be3cab9fddf513ad97ee1b971219542c5409a127d4ebe37ed",
-      "bytes": 2124
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_530-遮罩2.xml",
-      "sha256": "79e2cc1a490bab86e5010bad4e971351fd9e6fb62e0144afb95a9217f24f67b2",
-      "bytes": 2036
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_530-遮罩3.xml",
-      "sha256": "0ea5adc47551d7a0c476ce6f280443ee0026ba46a7a40a8a5ef5240c2db5fba5",
-      "bytes": 1876
+      "sha256": "00966c23fb99e55727c666be6093bbcd77d66faa293f53b443ccb335f1436ac9",
+      "bytes": 57708
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_531.xml",
@@ -2879,28 +2492,8 @@
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_532.xml",
-      "sha256": "a6c689ee01f7fbc9b749d433046ee89e956c631db76a31e38b54d8102fd67a2e",
-      "bytes": 2237
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_532-遮罩0.xml",
-      "sha256": "e2dca0dc8ffbfed75697f175a7cfdf200d2555e2d13858296a004b9befa21188",
-      "bytes": 1801
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_532-遮罩1.xml",
-      "sha256": "442d8aa5577ebad266cc0cb674e72ab5ce83c901172bd72c1a227c7ffeca8c44",
-      "bytes": 2053
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_532-遮罩2.xml",
-      "sha256": "013de7342dda828e711e7ce9b62074bfcfc739d85d5b0eaba535f23b5a20b17c",
-      "bytes": 2145
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_532-遮罩3.xml",
-      "sha256": "506e7cad59dd4680174d1ddb089abff6ad11b5cad52418d42983ca1ff8f05f7e",
-      "bytes": 1886
+      "sha256": "4a6b174a743a280eaa321f3a1a27d6078588c2d1cefd1d5adb39d4139abbda69",
+      "bytes": 58787
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_533.xml",
@@ -2909,23 +2502,8 @@
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_534.xml",
-      "sha256": "8a9883a02d758826811b220796ea24b08d49f4c6e04e10e5c7c57d29e3b651f9",
-      "bytes": 1818
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_534-遮罩0.xml",
-      "sha256": "dc63ff3594b9ce9742e1e7b88abea69d4107ee761683a639e3657e236403bfa5",
-      "bytes": 2053
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_534-遮罩1.xml",
-      "sha256": "be76684e7646b0f58b8f698355a19ca35fe24b05225666727a92738c671685e7",
-      "bytes": 2168
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_534-遮罩2.xml",
-      "sha256": "d9fb17cfa6b761a0f7aa480592753abb27f370ef61765fbb8cace3d87411b69c",
-      "bytes": 1886
+      "sha256": "8ea341c2199f94e7ce8b85c1ef4df7d7cb12060fbbadd5b16036012bb6d79715",
+      "bytes": 52281
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_535.xml",
@@ -2934,23 +2512,8 @@
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_536.xml",
-      "sha256": "44230a83af74954609d12f53199895eabf1272b0942ddc13cb3cf10b2a0ffc8a",
-      "bytes": 5708
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_536-遮罩0.xml",
-      "sha256": "7bc7f61c762bbb8cf1f63314075c2b047348c662d5d2379b8e82af63c3408ca9",
-      "bytes": 2053
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_536-遮罩1.xml",
-      "sha256": "8c318f836de43b722c4ee8faa674e9b9a8bcf3f7a3ede62327ebf6a672851e5e",
-      "bytes": 2168
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_536-遮罩2.xml",
-      "sha256": "5497412ae5bd2e0b9eb5c4b426281c0c94d132e4b28e96cc6680146e222cb625",
-      "bytes": 1886
+      "sha256": "f722024c17127fcc4c271daf3fcb71750e0072fdb48f46179141247c8c78ab6b",
+      "bytes": 56171
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_537.xml",
@@ -2979,23 +2542,8 @@
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_542.xml",
-      "sha256": "4cd8dd71d92ba489b0a8ca18b5af7f8256bb58402c700b1f4364f5eed1b4f310",
-      "bytes": 4722
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_542-遮罩0.xml",
-      "sha256": "2823714ca83db30464b93b97c6c77dc04a615443fd5eedf335837fa4396d4367",
-      "bytes": 2053
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_542-遮罩1.xml",
-      "sha256": "c2b5ea5c0a4371347e49def24cff667fc6f69081116764700ad2c06c30842be0",
-      "bytes": 2168
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_542-遮罩2.xml",
-      "sha256": "e48a93cbb57e6b158234845f94f925f2a654060261e6c0cc21d0c89685d78cd5",
-      "bytes": 1886
+      "sha256": "947df61826cb577a9a4499230e97fdde6c48f40e8881f3607526f12ffcccf952",
+      "bytes": 55185
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_543.xml",
@@ -3004,23 +2552,8 @@
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_544.xml",
-      "sha256": "a606563e021106d1d88b55f0d59e60c0e3a1de9073e42a5b72b7daa322aee018",
-      "bytes": 3556
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_544-遮罩0.xml",
-      "sha256": "63a440e724464fff8f8651a6e2c944bfbdad9fd83aaeec3c48547564066575ed",
-      "bytes": 2053
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_544-遮罩1.xml",
-      "sha256": "86c193da628d3a98f341bc72abed902a7040132cc05bda35ee1c336d3c7c6338",
-      "bytes": 2168
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_544-遮罩2.xml",
-      "sha256": "b857a9a70912a999263a7e24ed333f1e364e06b5241f8b9bd4ebd6d19ca094cf",
-      "bytes": 1886
+      "sha256": "e668ef3fccef1574a4a177d0bf854449055d366803f7e4b5c9be139223d8582b",
+      "bytes": 54019
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_545.xml",
@@ -3089,203 +2622,63 @@
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_561.xml",
-      "sha256": "baeb4ee13dcc938ad54b679f1e36bbf9b9a9f33c90216a265075e573c88a9d53",
-      "bytes": 980
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_561-遮罩0.xml",
-      "sha256": "cc49e7114f7a258f08cd87194fac110b5a8460d4215a19b71ab006a6eb1d04a1",
-      "bytes": 1726
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_561-遮罩1.xml",
-      "sha256": "2c2c4635e801b1c8086d0978aa91cd1b6c29b83f8e0b1211708d955ffda76151",
-      "bytes": 27892
+      "sha256": "7d09d1ea39b4f1e15eced673f74f5ba5d0860a62c1664aa5ad9e32b86a67782a",
+      "bytes": 25718
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_565.xml",
-      "sha256": "8e07c63a87eba8f5a40026df51497436a43ef395551e659dfb7df63314e3815d",
-      "bytes": 980
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_565-遮罩0.xml",
-      "sha256": "d4cb03fa1099e40f52d53f33d19cb5ad8f367a0a95d72973b78adc9dd44f7955",
-      "bytes": 2030
+      "sha256": "6e02144dc78f4ad411a8d5191978107f63b1a40e07b69a8816a10df6fa9b4b81",
+      "bytes": 21202
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_566.xml",
-      "sha256": "ef4bd29328c36199823873a9778bba835ae831f0ef78f0519ffe5976fa58519b",
-      "bytes": 980
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_566-遮罩0.xml",
-      "sha256": "dd69443a5cf70c17a52f2c5978bc9c1eadcd8d817fd15c841a968294553828fc",
-      "bytes": 2030
+      "sha256": "464142b3bf02a12156587575e981b40a6596b30e411638600214a50b5043299b",
+      "bytes": 21202
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_567.xml",
-      "sha256": "1bbf7220c99c8a061cbb8300ad791d8a2d31d710f193d7d3029282dd68d22dbe",
-      "bytes": 980
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_567-遮罩0.xml",
-      "sha256": "8953c0837545164ab2bb82345fbaa51d704bc5c939e5a70e0df49a66966705d3",
-      "bytes": 2048
+      "sha256": "05f395a84deaa0e6fa1a52b8461c314543724854958176ab4a2bd0ad9214ad77",
+      "bytes": 21057
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_568.xml",
-      "sha256": "505177c697c8d586aa8632fdeb642e31202782a3fc61fa27225f5f51316ed630",
-      "bytes": 980
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_568-遮罩0.xml",
-      "sha256": "60449ac7194600cc92bcead149b9040f0f4aa523be4ae0dfd0a2f62851729c6c",
-      "bytes": 2010
+      "sha256": "7f791dfc08828ed1b49399b2fbce73de2a58425cde543f1a2d55200c9981aaf4",
+      "bytes": 20408
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_569.xml",
-      "sha256": "ac6563a8b45554b44dcc4784807c3be6decbac04ce1ea35ef9ad6d649656cb25",
-      "bytes": 980
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_569-遮罩0.xml",
-      "sha256": "f3b09c8ef6ba85d8483a04004914b5515536cedf2e89f19944681d0c704758f7",
-      "bytes": 2010
+      "sha256": "2d1cb900a07c38261b86c1db52f6d0bd80ef763205b5e7d55679453d35743b6e",
+      "bytes": 20408
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_570.xml",
-      "sha256": "d376669d12f0a4a48a643af017013f25d53ed6cf075af76ee8aa9e4e0cdc8929",
-      "bytes": 980
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_570-遮罩0.xml",
-      "sha256": "675af2952abb41bf2ac2b65c824c5999391de501e423acb2e33325a192d5fee7",
-      "bytes": 2010
+      "sha256": "77ab4f620f248a61fb1d0386277d6dda5ded7967234710da29682bf1fb8efa47",
+      "bytes": 20408
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_571.xml",
-      "sha256": "2636c7f9532be726d22bcf605e527d071121521e67636151d34e6d154d06f62e",
-      "bytes": 980
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_571-遮罩0.xml",
-      "sha256": "99027da68753e1cb1d7cbb636b5e6161004c334a7cfb5e79df356732fe420fdf",
-      "bytes": 2030
+      "sha256": "135a315e4c6334c0f1c148296eff2f67a7da4697455850544c79af298b68f90f",
+      "bytes": 21202
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_572.xml",
-      "sha256": "47c645da2efbb2d8f0a8ffa421e81d62f135c1e0379480fe1b89d3b92e33832a",
-      "bytes": 980
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_572-遮罩0.xml",
-      "sha256": "4a8031f2811545789d6e8e33585a4f5ed0b4d460cf867792789563eb4b6373a5",
-      "bytes": 2030
+      "sha256": "db52106e1ad6a8e8b90464a6993fb5490803f856ba4c2680565f7e0b29b56d41",
+      "bytes": 21202
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_575.xml",
-      "sha256": "41fcbf4200843ffc94fc75cb290e2596f4de2c4b52923532394182b915b045d0",
-      "bytes": 3075
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_575-遮罩0.xml",
-      "sha256": "abe826abd261bc87b09f3d6d18aac671c2ef6acfb2f724faeeb6f76b514b1f30",
-      "bytes": 1786
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_575-遮罩1.xml",
-      "sha256": "0e08ed9abda2082d773dc9c432cc16dd745050d407ced8375e522bd82b1772fb",
-      "bytes": 1803
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_575-遮罩2.xml",
-      "sha256": "1077e9e8d4e13b921b5bfd89c1b48647f2ef8423535453925aee866501edb294",
-      "bytes": 1841
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_575-遮罩3.xml",
-      "sha256": "3864724f902d1510c5ca2f26b78d4505a171ddf565e741104a2249345096ad3e",
-      "bytes": 1807
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_575-遮罩4.xml",
-      "sha256": "c76cb7bd2b25f8b8c71e2df4a47d7b6a02382c189d775af5d96314008a25963c",
-      "bytes": 1785
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_575-遮罩5.xml",
-      "sha256": "49e7182e8fd906890e758eb9dc489cb06fd7b65cf2160a2d8bf99214a579fdf1",
-      "bytes": 1811
+      "sha256": "34edd1d1f29b283d18208813d99024a6fdd59e5641725b31d1298e19815296c2",
+      "bytes": 89541
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_577.xml",
-      "sha256": "ab2f14bbcc608dfd60111a372b379430e9c8ec4e549ec1d136d2efc408bb3f3d",
-      "bytes": 3075
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_577-遮罩0.xml",
-      "sha256": "e0d3f12cab320fd0ec88d25c2e8f6a6d36861234b7d0a4f9033331958d41d958",
-      "bytes": 1791
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_577-遮罩1.xml",
-      "sha256": "a66bd36c7860facbea26be9e62e14ac3911ad34a25c2b8bc24a0ff2742294924",
-      "bytes": 1807
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_577-遮罩2.xml",
-      "sha256": "32865304065d6956ea789c37de1987762f02ff6a8f9fb98458dc66638ef3887d",
-      "bytes": 1840
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_577-遮罩3.xml",
-      "sha256": "82a796390b6d2a602b33f2a4a52e4f8375b11ead0ea3a188a54ccd0d81bf8f59",
-      "bytes": 1804
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_577-遮罩4.xml",
-      "sha256": "74b6d5015b687ed8e61ecbbd35eb7cfec4b5721ca70938bb40b20a132cb25c0b",
-      "bytes": 1783
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_577-遮罩5.xml",
-      "sha256": "c3d5dc15a28ed456f33d23cf7065bfdd475071d1fac8084faa56db9b973cc010",
-      "bytes": 1812
+      "sha256": "d0557f788ee6c1446a19ffd412e3fb0ec4c0d817b260a1b9edfeb4046235d639",
+      "bytes": 89690
     },
     {
       "path": "LIBRARY/Codex/教官/分件/教官_578.xml",
-      "sha256": "7912e9d3c9162fc629fde2777321a5eb19b71389fb458adb669fe8ba7d8079b6",
-      "bytes": 3075
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_578-遮罩0.xml",
-      "sha256": "f6d9cd9a23519bc2e6a8bd2fe3c3f88644519dd09349f99808fec356f8f80406",
-      "bytes": 1792
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_578-遮罩1.xml",
-      "sha256": "4776004c952a92310991db676e9f5fc245d113c087e0db4145d9f237b625da41",
-      "bytes": 1801
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_578-遮罩2.xml",
-      "sha256": "47209be9312003a1aeab7a63065fabde2d353e5dc21df4a1e32a2167748b46c7",
-      "bytes": 1829
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_578-遮罩3.xml",
-      "sha256": "bd97dfa94e26cb4520f5035b9c7231dd06bc15d051d954d69c84febc57637ed0",
-      "bytes": 1819
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_578-遮罩4.xml",
-      "sha256": "2d89bae436ed2d13480d7205e5bd8e42f291fc7ff748a55e35bda3395a926ce6",
-      "bytes": 1789
-    },
-    {
-      "path": "LIBRARY/Codex/教官/分件/教官_578-遮罩5.xml",
-      "sha256": "54efe8b938839c6588cc93fd286fc716467aa24990803e588fbbb6c9e4500e18",
-      "bytes": 1815
+      "sha256": "500060ca379e0f7f74da37d0449bdb748df747c40986c17f2501131d7f8c7ae5",
+      "bytes": 87423
     },
     {
       "path": "LIBRARY/Codex/教官/动作/教官_倒地恢复.xml",
@@ -3508,131 +2901,6 @@
       "bytes": 1226
     },
     {
-      "path": "LIBRARY/Codex/特种兵/共用矢量图集/814d5bf409cd792c.xml",
-      "sha256": "cc820463ab119fa7bbd97feec7dc72aff7a28d0190464848f2bf090a3dba1289",
-      "bytes": 6318
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/共用矢量图集/814d5bf409cd792c-遮罩0.xml",
-      "sha256": "b8772f01facad4b620a2f0fc9359ffb4262bcec40dab83e30f533fc46ecd9caa",
-      "bytes": 18003
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/共用矢量图集/814d5bf409cd792c-遮罩1.xml",
-      "sha256": "2617f8bb2839cf3ddffa108b70f91e299b427a94033ecf995e40f4340c464476",
-      "bytes": 2118
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/共用矢量图集/814d5bf409cd792c-遮罩10.xml",
-      "sha256": "dca1f56c1ea49e5a7dfc6ea71164801847277147590c558cf66bda38e8933adc",
-      "bytes": 2193
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/共用矢量图集/814d5bf409cd792c-遮罩11.xml",
-      "sha256": "bfda398a20b45975dd506efd5ead40be988157aa789d43755b8c47316a6d33d6",
-      "bytes": 19197
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/共用矢量图集/814d5bf409cd792c-遮罩12.xml",
-      "sha256": "9cc30e474888227c954c69b404ddfd4dc65a4690456b423282241bb1f1eb11d0",
-      "bytes": 2370
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/共用矢量图集/814d5bf409cd792c-遮罩13.xml",
-      "sha256": "ee71c3a9e214765cd2126e0ddb0f614aac7f1b8e557a7a46d70f1ff575a59a6d",
-      "bytes": 14662
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/共用矢量图集/814d5bf409cd792c-遮罩14.xml",
-      "sha256": "6e193bb4bf4de7fe8b507edb6fba513c733554b4bcc28309f6b03cd5593c0ef6",
-      "bytes": 2241
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/共用矢量图集/814d5bf409cd792c-遮罩15.xml",
-      "sha256": "2cec228d32c7a1e429ed379aedc605d2fab8cc8ac5d234058a14a33e5b1c838a",
-      "bytes": 26240
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/共用矢量图集/814d5bf409cd792c-遮罩16.xml",
-      "sha256": "29d0ec3e6dd9bc465d916fd49d2b9ad9911de5879dde26a87dc1bf092dad24d5",
-      "bytes": 2183
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/共用矢量图集/814d5bf409cd792c-遮罩17.xml",
-      "sha256": "678bd3ffd4534c0ec4f0fde218999a019faa0f126510ccafe156cfd674cb60f1",
-      "bytes": 18003
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/共用矢量图集/814d5bf409cd792c-遮罩18.xml",
-      "sha256": "ed1570af8fc6e06d6af8f7ae3f8e8c3f2255fb54bb85c1ff66ae621fe0993b43",
-      "bytes": 2173
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/共用矢量图集/814d5bf409cd792c-遮罩19.xml",
-      "sha256": "52e5dc1230bbac3851a9c20aa1c5d002eb67a93935e2120f0760da1c212af0ff",
-      "bytes": 13125
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/共用矢量图集/814d5bf409cd792c-遮罩2.xml",
-      "sha256": "da5dad729b00156a5dabd7e97bd28062e00a1ec29de44222f1b704286bed1c8d",
-      "bytes": 26736
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/共用矢量图集/814d5bf409cd792c-遮罩20.xml",
-      "sha256": "ad464e01fd6c2e710776e97d95d7ecccec8cf94923c64e72b6bb4ccbd924c730",
-      "bytes": 2247
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/共用矢量图集/814d5bf409cd792c-遮罩21.xml",
-      "sha256": "e01601e1bf161573de978948adaf0b89e0b3214436d9cb4ca4958452c30f92dc",
-      "bytes": 20529
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/共用矢量图集/814d5bf409cd792c-遮罩3.xml",
-      "sha256": "e68ba3731c09adfeb18824b137922c59f9c77a8aeb0077eb3af599084469dfa4",
-      "bytes": 2262
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/共用矢量图集/814d5bf409cd792c-遮罩4.xml",
-      "sha256": "89dfad57a831125d8bf94309f5d96743fbfc104bbf0f662c414a7f3f81d6169f",
-      "bytes": 17569
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/共用矢量图集/814d5bf409cd792c-遮罩5.xml",
-      "sha256": "575e1e593dcdb9fa6b9063bf896c18933835f12c01eb347f95fd731d9fabad9a",
-      "bytes": 62511
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/共用矢量图集/814d5bf409cd792c-遮罩6.xml",
-      "sha256": "bf5dde696bb916551b5b80543ab651eb09b2d08b1f6ab276d5948049b707c4ed",
-      "bytes": 53955
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/共用矢量图集/814d5bf409cd792c-遮罩7.xml",
-      "sha256": "aae54f891d4aa0060eb249258c71f3daa189593f200594b713b845c37327d896",
-      "bytes": 43204
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/共用矢量图集/814d5bf409cd792c-遮罩8.xml",
-      "sha256": "e5ae69e2fb0537cb990d69dc3672a2a8ff4377947598f0edd7c7528a089b2610",
-      "bytes": 2210
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/共用矢量图集/814d5bf409cd792c-遮罩9.xml",
-      "sha256": "93eba89e3af6f66fc0e7a1ca8f59d4988984f998e539f2dd87cd37c445a59293",
-      "bytes": 21960
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/共用矢量图集/c2e4d69ab74c4121.xml",
-      "sha256": "fec30d967c9efc32d1e0944e08391c7e2b74e205b65c59b6201949834a8ee271",
-      "bytes": 1032
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/共用矢量图集/c2e4d69ab74c4121-遮罩0.xml",
-      "sha256": "f8d9f81ac7220a7a4119732101acb38ddd3194731b8e0dc49a2b557b001f963f",
-      "bytes": 23581
-    },
-    {
       "path": "LIBRARY/Codex/特种兵/分件/484.xml",
       "sha256": "7627c400a6856d35700c5f09ba66fb18bd74b41011450af6c12252dfb9bcc7fb",
       "bytes": 965
@@ -3649,63 +2917,23 @@
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/485.xml",
-      "sha256": "9efb5317e1ca932d486e2b72c9b5e8323a7ee9cc3e7f4d96587d208bcd68a9d1",
-      "bytes": 965
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/485-遮罩0.xml",
-      "sha256": "b77d2899a83bedc43be659b387a88543da73fe4f11baa1121978b57401a878e3",
-      "bytes": 2031
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/485-遮罩1.xml",
-      "sha256": "b8de49ec1617c4088ec21133a4d34656528cc613dfaf1519bd89d10bdf93ef2e",
-      "bytes": 26396
+      "sha256": "1c4986f135e7cb9da837293c6e4f4462e7e4a75e04146d124df8491caa589653",
+      "bytes": 8245
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/486.xml",
-      "sha256": "22da7a27633bb185eb513dadf0789f0349a86300dc9b5d831fcaf434c5097cd4",
-      "bytes": 965
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/486-遮罩0.xml",
-      "sha256": "1e6176f1fa92a51fd07ab780780e53a4b1469619a702e2a31c6500be1dd5aa1b",
-      "bytes": 2187
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/486-遮罩1.xml",
-      "sha256": "e27560386544145955206d246e5c9dc16d9e1fd5d4cceff944917707a1e43f3a",
-      "bytes": 17230
+      "sha256": "07c6466e1d1a5bd4f57e43ecb6726436ce89cfd8dacf824bd8dff473e3579081",
+      "bytes": 5698
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/487.xml",
-      "sha256": "80e8e9f05be071c8edf3e0acd3c2a882951d8ccb6c9a49268ee438bb78a9d67c",
-      "bytes": 965
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/487-遮罩0.xml",
-      "sha256": "22643bb7b3a10a79a9b0649a8818c1a26ae1fdc0fd6a1ddf3cdd71bc3e6b673e",
-      "bytes": 1760
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/487-遮罩1.xml",
-      "sha256": "3178c2ced4d798d67d8cfec2de860c03058436e6f12fbda1f29054410b7f11fa",
-      "bytes": 63084
+      "sha256": "4b3ddca48cab2cd7c1f2d53f19ec6d974aa57d3bac3641ae4f1a45f7937aa155",
+      "bytes": 21889
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/488.xml",
-      "sha256": "dfa5657394e61535584dd2c1fe7d6c2dd7d9a38bd3142c26c7efd67801eaffc2",
-      "bytes": 965
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/488-遮罩0.xml",
-      "sha256": "4210648b7896193dbb20a9e1fe99d2936573772c2cde0696e0d3bbefe14a4f98",
-      "bytes": 2155
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/488-遮罩1.xml",
-      "sha256": "8377ad7ab7a3a0fb4c36e3c98e0145814f1e6fe1626b57c46ffaf6bb80400093",
-      "bytes": 53898
+      "sha256": "13fbf2f8440be0e07b645c4d110d44fee287326bb9612ba5f8c44ea912da3ce9",
+      "bytes": 21212
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/489.xml",
@@ -3724,8 +2952,8 @@
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/489-空枪套前景-遮罩1.xml",
-      "sha256": "aba66816372a33ed29298c6ebaddcb1419f44924a5b09ebbde5579da7181906e",
-      "bytes": 17937
+      "sha256": "d3d126b4d4c93502f2a9cf68ac35d25e84a41bb71842d2f95ec49de277e3d087",
+      "bytes": 14574
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/489-腰部投掷物.xml",
@@ -3754,193 +2982,83 @@
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/489-腰部衣料-遮罩1.xml",
-      "sha256": "a8daa7b9e026b0d1b221407453cb059046bf39e2279e99e5d7d0b8d2d3daf6f0",
-      "bytes": 6314
+      "sha256": "86f1843c4a53bf5e30e6ff76c4e0ef00d67c8d4cb373a8851f9b8f8e47d6ab67",
+      "bytes": 5499
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/490.xml",
-      "sha256": "ac2f6a3f7bb41b80d72e3bfaaed520190b77720f0ff46fc908b757c96c36ad34",
-      "bytes": 965
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/490-遮罩0.xml",
-      "sha256": "c76725d5db87f302a9ab05aaac975f5d561fe53cad4c8ee57b5593b6ab44be88",
-      "bytes": 2073
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/490-遮罩1.xml",
-      "sha256": "b7c7baf0bfd9d0927cd6f9f7989c85a5948a44cf0bc5ada9cd022fdcfe3196b0",
-      "bytes": 20778
+      "sha256": "0511aa9e16c4fd2b19c4f0a6812285a1d27aa4b842132bec85894a23782aea98",
+      "bytes": 3946
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/491.xml",
-      "sha256": "b1e2de0b69c7e4d2f017f44093185f324be21c9de59444482b055235a40021c5",
-      "bytes": 965
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/491-遮罩0.xml",
-      "sha256": "38dd29fe4feafeeb108a25576093ffd398665c537a60b10d128c1acbb6b24478",
-      "bytes": 2080
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/491-遮罩1.xml",
-      "sha256": "8e10730b024f2b03596fb78df4fae6b06ee9efee4ffdb96f2cf152ea37e2bf22",
-      "bytes": 18645
+      "sha256": "36194d7affe480c1830c73fe905cdfca49bb6cab92aeec3217e98ca563dd965f",
+      "bytes": 4485
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/493.xml",
-      "sha256": "89c02b18e546fc86e7452a213ee84bdb14d06c20e47c8890d7317308236ba29d",
-      "bytes": 965
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/493-遮罩0.xml",
-      "sha256": "7dc2750898b969604dace7281b7c2a4580e45416db4330c87cda00d1486ab8f6",
-      "bytes": 2250
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/493-遮罩1.xml",
-      "sha256": "8976a390ef2696cce29e1608ecdf66fbc77dcf661611747f833c5064094fef11",
-      "bytes": 14057
+      "sha256": "f1828636ab1a92320de729cd02878d037c2af1ba2fd5e4704c4687f8cf0a2dc8",
+      "bytes": 3861
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/494.xml",
-      "sha256": "cecca48fbf9fc9fbf6cb84365fda47b6ddcefe9f0f3420526bd324ff3b7310eb",
-      "bytes": 965
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/494-遮罩0.xml",
-      "sha256": "c57816af845d8d4073e716f3bf981c7e512cac59994a368dc87c50cc04e691ab",
-      "bytes": 2150
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/494-遮罩1.xml",
-      "sha256": "392ca1af4c2e76ffa5b7b02f2fc99a5be8aa603ebed7ea6078e2f7a7c623f79a",
-      "bytes": 25682
+      "sha256": "2740488d78e4f2d0a32988e457e1b7891e06fd8f023b52443eb63c0a0fefa65b",
+      "bytes": 8641
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/495.xml",
-      "sha256": "5bddf3cf41031670bb5929bab4132d6996dc697f68bbadb5b470af3b5fe90e97",
-      "bytes": 965
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/495-遮罩0.xml",
-      "sha256": "99f4ac1bb111b00946f3858c07cdf206dc3fb614e64ea3f6e1c4c0d1f86b36e5",
-      "bytes": 2083
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/495-遮罩1.xml",
-      "sha256": "31eb4e09c47a817e3348af4ba032c0789c6d0f19c9d5ef1e9b212ede2b4d2045",
-      "bytes": 17455
+      "sha256": "ced10eebbff0bbab4dcfa8eadbcea7d720d2372f658ad6d39a9a8eb7460f60a7",
+      "bytes": 5674
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/496.xml",
-      "sha256": "50d1dc5be2a7a12255e245979fc34d004965b700ed8fa66c900944360716870e",
-      "bytes": 965
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/496-遮罩0.xml",
-      "sha256": "150eccecf4a4b1caa2df50b0f0efc7f3e87fdb75d5b313435c25aefaf6b7eb4f",
-      "bytes": 2045
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/496-遮罩1.xml",
-      "sha256": "f6a49393819c447c2e0c261df9e5e6940c3050ee825ef9d17833068a5815d20e",
-      "bytes": 12505
+      "sha256": "f007a26ac8541dd63891f1428905a430ec8d559afc693b288f092682625a2ab5",
+      "bytes": 3835
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/497.xml",
-      "sha256": "9adc0a08ec73d2b36d577a8cc43f70cf6e95c7321ffaee2107e9334f0ba72ac6",
-      "bytes": 965
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/497-遮罩0.xml",
-      "sha256": "59eab867fde5f83933dacdaae7bae24664dddde45a39cdb783c54e6625e1e007",
-      "bytes": 2154
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/497-遮罩1.xml",
-      "sha256": "eeb7aa8937c7e8794bf419007e302991abad8894cebb27e8867aed4358d249ba",
-      "bytes": 20128
+      "sha256": "dc73a69640d24bacea45fd133f5386aeef0d0cdecbfa90537c035fa8a4ebd918",
+      "bytes": 5788
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/508.xml",
-      "sha256": "9d097d3ca7506dcd424aa13c735aefa27eef946d33ba77fc072da40bd2d81c82",
-      "bytes": 965
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/508-遮罩0.xml",
-      "sha256": "caa5908a9af400d681b639420faf640e743835740cd7271a5220c48dbf454125",
-      "bytes": 2015
+      "sha256": "26009a14d30ba3ec4f27a82d5636272e01df17aadfd51b262bd575680c82f013",
+      "bytes": 15908
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/509.xml",
-      "sha256": "460cdb3b62c2b424183b3faef241cdf2975c57fee61cab96930e8164cfbc2840",
-      "bytes": 965
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/509-遮罩0.xml",
-      "sha256": "83ccaf96aa23e5aa2e3627573614a28968f2fd3f4e9498066aeadf7c7ba0821b",
-      "bytes": 2015
+      "sha256": "74b5c81e051ab8ea8a6ea8c4788d65cf4cc5c00d210332761860978621c41c32",
+      "bytes": 15908
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/510.xml",
-      "sha256": "72be3ec079420a7798941128fc367aafa8787852f07ffd42f3a1ae2598d949dd",
-      "bytes": 965
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/510-遮罩0.xml",
-      "sha256": "16be650dbc96203259997e5a7e93e9c8bf24ce8a5ed6649ddd32a21e214ffb1d",
-      "bytes": 2033
+      "sha256": "6ae998a4a442ebc0cf70d2870f081ba576773b50ef84b4f7df0018e72a6cbc55",
+      "bytes": 15760
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/511.xml",
-      "sha256": "a0868afd59c32ca84ce09e843f5d3b1bef64888e8db8175e1ee12689e2742fe7",
-      "bytes": 965
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/511-遮罩0.xml",
-      "sha256": "4ef47929e98c335a293e082f202358a3d4b096108908615e2dcac552a3f3bea7",
-      "bytes": 1995
+      "sha256": "6b7dc02baa1ed48df48798a8b5a2ce8aadcd980d571891d1a6a63710de67bff0",
+      "bytes": 15266
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/512.xml",
-      "sha256": "106cd00a195490f68023ee2299652f239ab9893be872b18a5819540777170638",
-      "bytes": 965
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/512-遮罩0.xml",
-      "sha256": "6a598448736f9afefd59ddd25940944fd3bd5543a9460c3fa959aa4fe3d50f08",
-      "bytes": 1995
+      "sha256": "dfdecdd9060fdaa7bb7dcd7e040149727e98e15f82c38721fc21802963676ab7",
+      "bytes": 15266
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/514.xml",
-      "sha256": "c5ad28e4fd269e327e1b35743682f842c02ee012615cddf21078fb14f9f59a1e",
-      "bytes": 965
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/514-遮罩0.xml",
-      "sha256": "916b4d5cb8d392b904e4db56e89cad0264bdf6b42dacc0bedb46b9d6ae19423d",
-      "bytes": 1995
+      "sha256": "d25748014b9cc7fb53a19307125c19733940ba9bbccca8c1502e6685e5fc4921",
+      "bytes": 15266
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/515.xml",
-      "sha256": "7170475be67d8fe871be0b99e6bafa38c11ec2bd86c203af1d58cfdd583e9998",
-      "bytes": 965
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/515-遮罩0.xml",
-      "sha256": "2937040b49e9018b474a72e1b10b05ee61c3def43737b0d9aba94f61dbb37f07",
-      "bytes": 2015
+      "sha256": "36a5f22bb68905957a611d643dc4448fb6a0faeee5828bba7ac8557b0c601503",
+      "bytes": 15908
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/516.xml",
-      "sha256": "b607910370c3c38a551e0ae9840185f3211408ca83913cb091515c40602ad9a3",
-      "bytes": 965
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/516-遮罩0.xml",
-      "sha256": "0d808fe57a3772ae9fc985e7380b60afb57f2efbc9551e8b3e5f1fcdd4fcd6f7",
-      "bytes": 2015
+      "sha256": "8026d61da3919e14ac24c05cac509927b6126bae5fb35b3c55d99bd9c7c5707e",
+      "bytes": 15908
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/521.xml",
@@ -3949,33 +3067,8 @@
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/522.xml",
-      "sha256": "47a1f4de44b60324ce837ef4ae9eb4753f5b6e26e0db2d3a7c54acb757a90527",
-      "bytes": 3243
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/522-遮罩0.xml",
-      "sha256": "0bdfd13b9a2d7a71815433a1f215ed80acb0e1de10539ce5bda0c7badd8a98a1",
-      "bytes": 1845
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/522-遮罩1.xml",
-      "sha256": "6cfee1f24a828b5418154017903f5004d3b5adb1e429c80d1d8de2829fa32135",
-      "bytes": 2025
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/522-遮罩2.xml",
-      "sha256": "f083e209a22141f5bb8ef396f08d32bc7c05cf83d37bb5d270463f062daca3d0",
-      "bytes": 2017
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/522-遮罩3.xml",
-      "sha256": "11daad4ff8b7365ab3d0b107ca2ea86326813a49b038dbd7575c6e83338511ff",
-      "bytes": 1967
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/522-遮罩4.xml",
-      "sha256": "88737cf831394685082484c48b53020cfd9a9eab340213a7952ae660b1f4b573",
-      "bytes": 2098
+      "sha256": "33233ba80c74a05aa9f1e13bfd2210cdee0eb20b6ca8832b5038afa9692deea5",
+      "bytes": 83139
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/523.xml",
@@ -3984,68 +3077,8 @@
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/524.xml",
-      "sha256": "17edfec289d740b4df480fae2fd6cad229bc5472c1877741db14ede1cfa2ae59",
-      "bytes": 5532
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/524-遮罩0.xml",
-      "sha256": "e8a8e885dd74078d55524a4d7928b0c11e6e1f48e1bc6541af561c80bc8fb990",
-      "bytes": 2161
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/524-遮罩1.xml",
-      "sha256": "a05f6422219e2bf17de493297fee600b02575b68a865350ce275ebad9ac0975e",
-      "bytes": 1797
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/524-遮罩10.xml",
-      "sha256": "8ff82eac0fed66398024f4dd66f905bbaa0e16bb964288f4682c2f3ba1c19a53",
-      "bytes": 1775
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/524-遮罩11.xml",
-      "sha256": "1c73089de771399f5f707d240c8183df2c896d9bf84532daf663c0335d67cba8",
-      "bytes": 2006
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/524-遮罩2.xml",
-      "sha256": "269c973876989049ab96ed9c8125c99b2744bfca2231c608b42e3a7ad1be5c25",
-      "bytes": 1797
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/524-遮罩3.xml",
-      "sha256": "ccd1bbe57cd951fd18387431928f5344a0c29fd58e9f59af8b039e954a2097d9",
-      "bytes": 1932
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/524-遮罩4.xml",
-      "sha256": "96344230719e3aa36eb10df04879229ce2d809517601fd34ffc1c0d75645735e",
-      "bytes": 1906
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/524-遮罩5.xml",
-      "sha256": "cafe4fa6cecee0c3740f93320ff7dc1fba8200be305a3b4e08cdf1a14c3783e5",
-      "bytes": 2018
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/524-遮罩6.xml",
-      "sha256": "b538dc6c6238185026feb63237c415cee90e25ab9d36f113701c0fe749a54372",
-      "bytes": 2171
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/524-遮罩7.xml",
-      "sha256": "ea5c1e44d6557e62a05aba4d2fbb562f0cbafb5e8cd5a58a28941ab28cd396e2",
-      "bytes": 1880
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/524-遮罩8.xml",
-      "sha256": "24a6b6d00e44509a1b7e89d88230c52be61f2a5b680aa3e8a0b576ddc82962d2",
-      "bytes": 1886
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/524-遮罩9.xml",
-      "sha256": "1e2923f8f5036b0f6db219bc2f0cd2bc2fdbe9f5af15741cdda8984696ef785c",
-      "bytes": 1813
+      "sha256": "0b3bfa990d1c645df96ef18a4f26e5faa8ed108aac0c502e908d198440c8f152",
+      "bytes": 81967
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/525.xml",
@@ -4054,38 +3087,8 @@
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/526.xml",
-      "sha256": "496cb59e9ecd8bbf3a5ad0b2472d63fc5f1d5ffe62a45a9d005ecb95b6b6d674",
-      "bytes": 3040
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/526-遮罩0.xml",
-      "sha256": "e8c7516c3c82f11c7249f0a324a9974bce7c32a5b2db4551eaf24cc956b462f5",
-      "bytes": 1786
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/526-遮罩1.xml",
-      "sha256": "7fff0bfa713b845a83669b58cd2187facd4fb36a4a7b8f3373ac8895b5f264a8",
-      "bytes": 1798
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/526-遮罩2.xml",
-      "sha256": "4e9164b1b9e892efadb061a2b8319221ed3e2a18102a3219b523dd1db6ba5550",
-      "bytes": 1814
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/526-遮罩3.xml",
-      "sha256": "fc58473725917920adca9a1f7da97184cde53eecc9db8a549e35e5d522dbc24d",
-      "bytes": 1886
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/526-遮罩4.xml",
-      "sha256": "8508e2b9a458b9d75e6006bc6768f26c3095ddd03c95b15801ded393cbae6f85",
-      "bytes": 2197
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/526-遮罩5.xml",
-      "sha256": "f03a9a41e6779f857da0cfadf4d95126f0493e08d67260fe03e34ce59c435eab",
-      "bytes": 1980
+      "sha256": "6cc5a505f7bcf4382fda14230845e2d4f32e21ed091fe4544fce1e9c8045a60e",
+      "bytes": 50362
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/527.xml",
@@ -4094,28 +3097,8 @@
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/528.xml",
-      "sha256": "deaaf4bf30b4d94263c00e8d198661c777f82a32854cb2863c4efad19e323d79",
-      "bytes": 2210
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/528-遮罩0.xml",
-      "sha256": "68503d7a17a6c193f2f55ce1418f348e3bae2a3454b199d85063e9e95c05d6b7",
-      "bytes": 1786
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/528-遮罩1.xml",
-      "sha256": "5f9d7615fcd7b5b0a856ccf5b9dc6bc26d80043d7bf6bc3d9cbbd8f6b72a21f7",
-      "bytes": 1963
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/528-遮罩2.xml",
-      "sha256": "9463a3b3ee5961790eee1fd187a63d14d80c796559c1526a8f790e9dcffe9533",
-      "bytes": 1869
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/528-遮罩3.xml",
-      "sha256": "24a976ff0abaca5f3b17be27bc9d0d49c5cd138ca976d5cc34ba82ad4e50d57a",
-      "bytes": 2159
+      "sha256": "9fce7ae3d527352970dada4dc27f6c19ba75c4fccb3661f5d9899d8f9a5a5e4b",
+      "bytes": 44050
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/529.xml",
@@ -4124,28 +3107,8 @@
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/530.xml",
-      "sha256": "2a0ef25c24392d9cbde8d5f6e4e6db11ab5890752cf840560fe780657adb6d2c",
-      "bytes": 2210
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/530-遮罩0.xml",
-      "sha256": "d4e48184942433e0b50f5bba63d1eaa0e7e0e782ef7de029c72d7cc4503cdca2",
-      "bytes": 1786
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/530-遮罩1.xml",
-      "sha256": "f044e2cabb7dc3c897ef38bc5243731d698709f2c10228914b17a6c26d9750a3",
-      "bytes": 2109
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/530-遮罩2.xml",
-      "sha256": "c170d26b31ea34434d79dc10b8b2a1e1daeaa76722895c808d54a0cb5c90d5b3",
-      "bytes": 2021
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/530-遮罩3.xml",
-      "sha256": "2348babfa88eb2f770460621418d58ef8687a7aa549dc6fe5f4a79a7797010bf",
-      "bytes": 1861
+      "sha256": "39a0384a1e4230de291483b2d87c02bb60e3ab53ffbdd1a3d622086609fe6ffe",
+      "bytes": 43177
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/531.xml",
@@ -4154,28 +3117,8 @@
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/532.xml",
-      "sha256": "9f4b0e78ef535827ef20c980b0a496bac7c2656fb01deb2e85e6f392f22beaa9",
-      "bytes": 2210
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/532-遮罩0.xml",
-      "sha256": "731bff4a2af136c3662f178661c6b832b905b40a3eaa999f965e96fd2448a124",
-      "bytes": 1786
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/532-遮罩1.xml",
-      "sha256": "5474dabdee5b00649933f7c2e93a56d4c6351a1d72b931c39584fbe9f00a95c1",
-      "bytes": 2038
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/532-遮罩2.xml",
-      "sha256": "59414b3b57eb708a547f20cc00e56089253ff3baca621697aef893034861a24d",
-      "bytes": 2130
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/532-遮罩3.xml",
-      "sha256": "7d4245a03bb9a9f894ae48cbe1d4590c9d69f747046a4f4b2e006f2e169b4da1",
-      "bytes": 1871
+      "sha256": "53bc7f5964de7781824ed8c39a5ac80df805e11dc84c77b9cec99fd1566af562",
+      "bytes": 43995
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/533.xml",
@@ -4184,23 +3127,8 @@
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/534.xml",
-      "sha256": "bfb99018193ac9163b09a90f184e775febe943e26fad1c14c9025f953cfcb16f",
-      "bytes": 1795
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/534-遮罩0.xml",
-      "sha256": "f88963f6dea2417e2c089e3accf6730936716ae076fa968ff9f5202ca15999dc",
-      "bytes": 2038
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/534-遮罩1.xml",
-      "sha256": "7d74594f47b71356f98b54ff064af39c179e4684e98e8cfd3cd5d11af1f9601e",
-      "bytes": 2153
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/534-遮罩2.xml",
-      "sha256": "693c1d20446a69f574f4eed8381bd4c524f82819fba7be46a8e49303273defb7",
-      "bytes": 1871
+      "sha256": "98d549b7c22bf7ccc3b8aaf69cfbf402fee20cc22b804af2d0f27cc743b0c7ad",
+      "bytes": 42216
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/535.xml",
@@ -4209,23 +3137,8 @@
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/536.xml",
-      "sha256": "37a7e4e0377f0a1449cb5d21ab3725ca152966bd12c2b6b873b3a3d316c97deb",
-      "bytes": 5685
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/536-遮罩0.xml",
-      "sha256": "dde30cb6286617ed767062aa3dda0531cd362d04fdc90b572b5f8f3fc28189b3",
-      "bytes": 2038
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/536-遮罩1.xml",
-      "sha256": "448cb086789810eacea0ed2a349e1cb4fe6c71e811714982ab9262bd8022008a",
-      "bytes": 2153
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/536-遮罩2.xml",
-      "sha256": "76366cc7aa5a398fb20ddd2c0600b535e8a9cf10f5c0c1fce5f25ee1bcc2b113",
-      "bytes": 1871
+      "sha256": "35880710329ce0ac95e332c184fa990527b5ce23b01bdab5fba3f7b4e4071577",
+      "bytes": 46106
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/537.xml",
@@ -4254,23 +3167,8 @@
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/542.xml",
-      "sha256": "018e2b486cc72d455a27159fdfb33369733ea680d1b005e6bd5e8d16fa27cf78",
-      "bytes": 4699
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/542-遮罩0.xml",
-      "sha256": "a741bfb162b9341d6c19a9307e73951e79c797d19cb91cbcf398836c429c1540",
-      "bytes": 2038
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/542-遮罩1.xml",
-      "sha256": "8f0d7587ebb9abef1141c0c1382a2996208e37b25dc896ca678b8196e70781f4",
-      "bytes": 2153
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/542-遮罩2.xml",
-      "sha256": "7c81d0f8b747a4350f11d21ac779cf1cfc6d8d5d4c7775ec37e3eb1cc0124dc3",
-      "bytes": 1871
+      "sha256": "43911e0ee3ee29591831ff4af7e3b9b6dfb547aa03aee202c09f44ee34383123",
+      "bytes": 45120
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/543.xml",
@@ -4279,23 +3177,8 @@
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/544.xml",
-      "sha256": "0c532e69e8a1e91fa6ba2153aefc71c2599403cec8e6e98bbefcda6718bb8ba2",
-      "bytes": 3533
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/544-遮罩0.xml",
-      "sha256": "933ffb4e9bf7d524cb44d085a4dadbc21043247a8b80bd88f04631810957a9db",
-      "bytes": 2038
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/544-遮罩1.xml",
-      "sha256": "de1c23f613afb4afa098a03d44aecb6b7e0726898532efe2a9b3479b6f02a6b0",
-      "bytes": 2153
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/544-遮罩2.xml",
-      "sha256": "8fb4ebd6f0e9b2fb258f0d818b876ebe4c2b6132fc40a055994407621bd019d8",
-      "bytes": 1871
+      "sha256": "900f01667e34622925f96f25ccb3755127d8ffceed4d3e86199b13faa703eaf2",
+      "bytes": 43954
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/545.xml",
@@ -4364,203 +3247,63 @@
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/561.xml",
-      "sha256": "a172ad5b1044df701234ca55bc0fee483e9aa550b032522797acb0f4f6d05eb2",
-      "bytes": 965
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/561-遮罩0.xml",
-      "sha256": "20e511e28f66ce157bc2e24ed3ce713dda778c1ea76efb353d64c5268acddd98",
-      "bytes": 1711
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/561-遮罩1.xml",
-      "sha256": "10aa130b6211700f2673ec619b3bcade5e33ec4ddfb9c14fe88cb6b4d638e81d",
-      "bytes": 23427
+      "sha256": "ebf049d834c3f8587d68d23998b219b1877ab9529dd9389004f30df40a6e7c65",
+      "bytes": 21804
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/565.xml",
-      "sha256": "f381a7dfed564ca0aa3e49f08e02e6b0ebac8291ec5deb63f65dfa2f0c9b37f8",
-      "bytes": 965
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/565-遮罩0.xml",
-      "sha256": "05218eadbbe55ec2afd1d9bfa210aa47f1fc1141abf5060473911287a41cf66b",
-      "bytes": 2015
+      "sha256": "f7e6ae95c5ed1268baf92b86cf654b93f86b1fe387d84ed8700734cc24a3bae6",
+      "bytes": 15908
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/566.xml",
-      "sha256": "4c6bde53461b284d017d3b76f1481bceff53c9c14fa9ff163268402f53f6d0b3",
-      "bytes": 965
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/566-遮罩0.xml",
-      "sha256": "fddceef8e7699a619d00826721e2fedd4ef6829408221216627ef75e4ebe02b3",
-      "bytes": 2015
+      "sha256": "746cbcd0bc6d0129d5c94fd0ca4756a625bcc672fc79427396078dd98b1d08a9",
+      "bytes": 15908
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/567.xml",
-      "sha256": "90551e3b3992cd811fd8d55b7b359d68e719debfb24fc5cfe738b6c55232225b",
-      "bytes": 965
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/567-遮罩0.xml",
-      "sha256": "c10ab439381dc30750667723e1eec58fbd4d48534871b69fb70640d0d02ef066",
-      "bytes": 2033
+      "sha256": "547d0e65715ab54e5996a7d7d02a027a0f0433d0e2bd44fe06a75e3ea04afe39",
+      "bytes": 15760
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/568.xml",
-      "sha256": "85c70e07eae6c21e3f5f1eb3da1f0a78e7261709f8489db6755400aa845c126d",
-      "bytes": 965
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/568-遮罩0.xml",
-      "sha256": "f594b0fd9ba433e46251b6a6ab2731b02bcbbbfe12abdf9c997818c122a29c36",
-      "bytes": 1995
+      "sha256": "5dc7d1b66d13851dd278a854e0bd690aa3264982b78868c6a430e28b24253c00",
+      "bytes": 15266
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/569.xml",
-      "sha256": "76bcbb649432b13b8ff2fad35fe1ac596083ec3ab2e929cafb505e764f9a2256",
-      "bytes": 965
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/569-遮罩0.xml",
-      "sha256": "2f004bdabf799d232c966ba3b7ed3ca940e3cd3ce7e7f35f49f67a6ca5cd6049",
-      "bytes": 1995
+      "sha256": "706eb68212d3b13a2f8f6835c950431c40d6949c5dbd16e1aa58c423fd706248",
+      "bytes": 15266
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/570.xml",
-      "sha256": "b08c8caeb8fb42c8dbc27b04a264bbbb93c4b2c83ee1ec30e22c3a23ae3e32e2",
-      "bytes": 965
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/570-遮罩0.xml",
-      "sha256": "822b95cc46d09d1e1cc211bfa9ddf2a9dbe23a77a17c03e9fcfb7354104e5a23",
-      "bytes": 1995
+      "sha256": "bae67b03d5a17596839ff88a7e032990069cb2440dfabf675f3c416e56f78cc0",
+      "bytes": 15266
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/571.xml",
-      "sha256": "b8e66c88693afcb6408dd015938471dfc2283ae59567f68e3c75d9e04b312bec",
-      "bytes": 965
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/571-遮罩0.xml",
-      "sha256": "484b70e35152a006d481b545bb8ff258daccd8fc529091c8e541536f9b41ff9d",
-      "bytes": 2015
+      "sha256": "382672b012b0fb5b9d938b9bafea85cf0cbd355a492c67f0212cd2b194334315",
+      "bytes": 15908
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/572.xml",
-      "sha256": "40a92cc8c55e0049293867b2cbfda3ff810252afa6d1b68f1facbb1cc6e7e3da",
-      "bytes": 965
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/572-遮罩0.xml",
-      "sha256": "6911c662562f4db3322830bc71b8a26e8c07f9e73a95de981f642e6b317ba5b3",
-      "bytes": 2015
+      "sha256": "8c0f35daeaee247d5aa2ad69c79ffb70e0da87fae9dec49eeefd2f7b40e1265c",
+      "bytes": 15908
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/575.xml",
-      "sha256": "597db985252e058441abfeb961d18d327d796dee675b88175dad373cbb73ae42",
-      "bytes": 3040
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/575-遮罩0.xml",
-      "sha256": "18e2e754863b3b60c5bcb3366cbebf726ea3f58665c6373dcfab74a3484736ac",
-      "bytes": 1771
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/575-遮罩1.xml",
-      "sha256": "78087feecfe6f8f23d8fab468e22957a6f7ab57f774dde7b6090641611f20865",
-      "bytes": 1788
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/575-遮罩2.xml",
-      "sha256": "5740e36d16fdc7e4b6b5c7f268481fe7e00c5ac82af844104e1152311ba32a97",
-      "bytes": 1826
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/575-遮罩3.xml",
-      "sha256": "abb1357d03d4c174d365ca9eee2d83b2f436b5ef289e78e6f80efa1c89e4b5bb",
-      "bytes": 1792
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/575-遮罩4.xml",
-      "sha256": "043c2f2465fe237d2e88fcb43845f7333e60dd1c064bf1b56de58e3f1928cf46",
-      "bytes": 1770
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/575-遮罩5.xml",
-      "sha256": "bed9f3f778a5e7263e43b6b0d55be1514036e9332bf156a398218a5feddf177e",
-      "bytes": 1796
+      "sha256": "06a85ecb76278b62ad1a7c9c2e3f378453ce3e24028d7e1dfce30240ebdd954e",
+      "bytes": 82568
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/577.xml",
-      "sha256": "1e755acd8064acf85cc4966336a12924993e9cce7b16b2900a5fb7bd2f2723d3",
-      "bytes": 3040
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/577-遮罩0.xml",
-      "sha256": "682a591892b9be610d7dca5799cb187fbc502a010025c14e511415e505403de4",
-      "bytes": 1776
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/577-遮罩1.xml",
-      "sha256": "5308bc2493f9351ec5436605e5dc4bc466cde77d54b61fe32deb6e2b9d056142",
-      "bytes": 1792
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/577-遮罩2.xml",
-      "sha256": "df234693fd701e0f6d7de9a0358b021900469c88908c562faecf4634fc221119",
-      "bytes": 1825
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/577-遮罩3.xml",
-      "sha256": "5dfcfed8498ef416b0b6d00dfecaffe97d270c5d541644c06a5061f6a41e02aa",
-      "bytes": 1789
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/577-遮罩4.xml",
-      "sha256": "80bd8f9e31d379beb090dca6f43ba679db32b757ad3072ec732b4f53fe6e3b7a",
-      "bytes": 1768
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/577-遮罩5.xml",
-      "sha256": "299b714d5604b494d5ff3d717296914af792c2e2645a3ffc8d73a7791bdedfec",
-      "bytes": 1797
+      "sha256": "aefdb8452594123d857bac892f5bcc4729925ea42e12c94b830c928dfae6573b",
+      "bytes": 81959
     },
     {
       "path": "LIBRARY/Codex/特种兵/分件/578.xml",
-      "sha256": "bcacd217c6790618abc7583e6415b9664263e54ccec16260851160ed6a43f820",
-      "bytes": 3040
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/578-遮罩0.xml",
-      "sha256": "06ea42a228043806dc885f75eab6848d445971aa2f3e89dfb33e0b94d9e5ea83",
-      "bytes": 1777
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/578-遮罩1.xml",
-      "sha256": "587ccb9ffb718497ea0a0c397fcb8e235b92fae538186e28122fc2823241bc42",
-      "bytes": 1786
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/578-遮罩2.xml",
-      "sha256": "150d1885c5a39ccfc1d155da105526f4f8c550326c97f9c23cb44dbfcca335d4",
-      "bytes": 1814
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/578-遮罩3.xml",
-      "sha256": "943d585f97d7a4d805d5da7cb7b04b15c8a2691aa9d8e4d276c120fb361d2f1a",
-      "bytes": 1804
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/578-遮罩4.xml",
-      "sha256": "abfa3eef0c057b5656ea3436cf4d6005bb428624f21056165b99eb8cfbfe31ad",
-      "bytes": 1774
-    },
-    {
-      "path": "LIBRARY/Codex/特种兵/分件/578-遮罩5.xml",
-      "sha256": "affb5a0149d9bd2bc591f22a702c8a432165e85b5072d3bc6560b8f402bac0b7",
-      "bytes": 1800
+      "sha256": "0e796b1d6264c7a9aeeaa51223620d845af274548fa8d6c7a67c54e48ba91a54",
+      "bytes": 80053
     },
     {
       "path": "LIBRARY/Codex/特种兵/动作/倒地恢复.xml",
@@ -4831,8 +3574,8 @@
   "projectFiles": [
     {
       "path": "DOMDocument.xml",
-      "sha256": "3e2d94fdce6e83fa278e1df45169493725c2de0d8daf66ae6a11a55cea9d1de4",
-      "bytes": 64801
+      "sha256": "f7d82c69585e246d6353ef54a3d4f0ae0b7e233e74f3be175b1775e0a29c97f9",
+      "bytes": 30787
     },
     {
       "path": "Codex特种兵素材.xfl",

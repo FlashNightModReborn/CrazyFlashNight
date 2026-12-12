@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SVG = '{http://www.w3.org/2000/svg}'
 
 
-def torso_parts(vector, original, prefix):
+def torso_parts(part_type, original, prefix):
     source = E.parse(str(original),E.XMLParser(strip_cdata=False))
     left,top,width,height = map(float,source.getroot().get('viewBox').split())
     xs = [left,left+width/3,left+width*2/3,left+width]
@@ -37,7 +37,7 @@ def torso_parts(vector, original, prefix):
                 file.write_bytes(E.tostring(tree,encoding='utf8',xml_declaration=True))
                 center = [(xs[col]+xs[col+1])/2,(ys[row]+ys[row+1])/2]
                 name = prefix+'躯干分裂/'+str(row*3+col+1)
-                converted,report = vector.NativePart(file,name,center).build()
+                converted,report = part_type(file,name,center).build()
                 symbols.update(converted);pieces.append({'name':name,'center':center})
                 reports.append({'piece':name,'clip':[xs[col],ys[row],xs[col+1],ys[row+1]],**report})
     return symbols,pieces,reports
