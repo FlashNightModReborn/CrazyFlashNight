@@ -1,0 +1,4045 @@
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/眷属双刀/Symbol 918" itemID="6b0ad080-0000d221" lastModified="1722668398">
+  <timeline>
+    <DOMTimeline name="Symbol 918" currentFrame="30">
+      <layers>
+        <DOMLayer name="Labels Layer" color="#BA6FB1">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="1" name="a0" labelType="name" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="2" duration="37" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="39" name="a1" labelType="name" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="40" duration="89" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="129" name="a2" labelType="name" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Script Layer" color="#EC7593">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[function 攻击时移动(慢速度, 快速度)
+{
+   if(_parent.方向 == "右")
+   {
+      _parent.移动("右",慢速度);
+   }
+   else if(_parent.方向 == "左")
+   {
+      _parent.移动("左",慢速度);
+   }
+}
+gotoAndPlay(_parent.近战招式);
+]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="1" duration="37" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="38" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_parent.动画完毕();
+]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="39" duration="89" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="128" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_parent.动画完毕();
+]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="129" duration="62" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="191" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_parent.动画完毕();
+]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 3" color="#B3777E">
+          <frames>
+            <DOMFrame index="0" duration="4" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="4" duration="11" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 37" centerPoint3DX="111.25" centerPoint3DY="208.1">
+                  <matrix>
+                    <Matrix a="0.32000732421875" d="0.32000732421875" tx="98.75" ty="195.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <Actionscript>
+                    <script><![CDATA[onClipEvent(enterFrame){
+   _parent.攻击时移动(10,25);
+}
+]]></script>
+                  </Actionscript>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="15" duration="185" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 4" color="#6073D5">
+          <frames>
+            <DOMFrame index="0" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 905" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.072540283203125" b="0.0240936279296875" c="0.0240936279296875" d="0.072540283203125" tx="101.7" ty="61.7"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 905" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.072540283203125" b="0.0240936279296875" c="0.0240936279296875" d="0.072540283203125" tx="101.7" ty="54.7"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" duration="195" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 5" color="#E76CA1">
+          <frames>
+            <DOMFrame index="0" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 899" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0769195556640625" b="0.06854248046875" c="0.06854248046875" d="0.0769195556640625" tx="105.4" ty="67.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 899" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0769195556640625" b="0.06854248046875" c="0.06854248046875" d="0.0769195556640625" tx="105.4" ty="60.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" duration="195" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 6" color="#AF9E5E">
+          <frames>
+            <DOMFrame index="0" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 902" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.097686767578125" b="-0.0326080322265625" c="-0.0326080322265625" d="0.097686767578125" tx="125.25" ty="80.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 902" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.097686767578125" b="-0.0326080322265625" c="-0.0326080322265625" d="0.097686767578125" tx="125.25" ty="73.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" duration="195" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 7" color="#DBD5C1">
+          <frames>
+            <DOMFrame index="0" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 911" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.09918212890625" b="0.00018310546875" c="0.00018310546875" d="0.09918212890625" tx="98.05" ty="94.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 911" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.09918212890625" b="0.00018310546875" c="0.00018310546875" d="0.09918212890625" tx="98.05" ty="87.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" duration="195" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 8" color="#A5CD64">
+          <frames>
+            <DOMFrame index="0" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 900" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0796661376953125" b="0.0653533935546875" c="0.0653533935546875" d="0.0796661376953125" tx="89.75" ty="98.7"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 900" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0796661376953125" b="0.0653533935546875" c="0.0653533935546875" d="0.0796661376953125" tx="89.75" ty="91.7"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" duration="195" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 9" color="#A890AD">
+          <frames>
+            <DOMFrame index="0" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 910" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0908203125" b="0.0040130615234375" c="0.0040130615234375" d="0.0908203125" tx="58.6" ty="124.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 910" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0886688232421875" b="0.019805908203125" c="0.019805908203125" d="0.0886688232421875" tx="57.5" ty="114.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" duration="195" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 10" color="#5A3EE8">
+          <frames>
+            <DOMFrame index="0" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 909" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0754852294921875" d="0.0754852294921875" tx="56.7" ty="158.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 909" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0675811767578125" b="0.0334014892578125" c="0.0334014892578125" d="0.0675811767578125" tx="62" ty="148.65"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" duration="195" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 11" color="#24DEEC">
+          <frames>
+            <DOMFrame index="0" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 910" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.069427490234375" b="0.0760955810546875" c="0.0760955810546875" d="0.069427490234375" tx="92.25" ty="136.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 910" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0799407958984375" b="0.06488037109375" c="0.06488037109375" d="0.0799407958984375" tx="95.75" ty="131.85"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" duration="195" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 12" color="#7F6DC7">
+          <frames>
+            <DOMFrame index="0" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 909" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.09320068359375" b="-0.0095062255859375" c="-0.0095062255859375" d="0.09320068359375" tx="119.95" ty="164.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 909" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.09320068359375" b="-0.0095062255859375" c="-0.0095062255859375" d="0.09320068359375" tx="119.15" ty="163.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" duration="195" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 13" color="#C94EEE">
+          <frames>
+            <DOMFrame index="0" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 903" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.10040283203125" b="-0.023193359375" c="-0.023193359375" d="0.10040283203125" tx="101.65" ty="101.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 903" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.101898193359375" b="-0.0151824951171875" c="-0.0151824951171875" d="0.101898193359375" tx="101.65" ty="94.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" duration="195" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 14" color="#1FD4F7">
+          <frames>
+            <DOMFrame index="0" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 908" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.103256225585938" d="0.103256225585938" tx="92.75" ty="104.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 908" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.103256225585938" d="0.103256225585938" tx="92.75" ty="97.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" duration="10" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 57" centerPoint3DX="44.05" centerPoint3DY="119.95">
+                  <matrix>
+                    <Matrix a="0.526702880859375" d="0.516220092773438" tx="31.55" ty="107.45"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <Actionscript>
+                    <script><![CDATA[onClipEvent(load){
+   声音 = "";
+   霰弹值 = 1;
+   子弹散射度 = 0;
+   发射效果 = "";
+   子弹种类 = "近战子弹";
+   子弹威力 = _parent._parent.空手攻击力;
+   子弹速度 = 0;
+   击中地图效果 = "";
+   Z轴攻击范围 = 30;
+   击倒率 = 1;
+   击中后子弹的效果 = "空手攻击火花";
+   if(_parent._parent.是否为敌人 == true)
+   {
+      子弹敌我属性 = false;
+   }
+   else
+   {
+      子弹敌我属性 = true;
+   }
+   var myPoint = {x:this._x,y:this._y};
+   _parent.localToGlobal(myPoint);
+   _root.gameworld.globalToLocal(myPoint);
+   shootX = myPoint.x;
+   shootY = myPoint.y;
+   _root.子弹区域shoot(声音,霰弹值,子弹散射度,发射效果,子弹种类,子弹威力,子弹速度,Z轴攻击范围,击中地图效果,_parent._parent._name,shootX,shootY,_parent._parent.Z轴坐标,子弹敌我属性,击倒率,击中后子弹的效果);
+}
+]]></script>
+                  </Actionscript>
+                  <color>
+                    <Color alphaMultiplier="0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" duration="184" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 15" color="#F1BC5A">
+          <frames>
+            <DOMFrame index="0" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 907" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.06756591796875" b="0.0035552978515625" c="-0.0035552978515625" d="0.06756591796875" tx="78.8" ty="51.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 907" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.06756591796875" b="0.0035552978515625" c="-0.0035552978515625" d="0.06756591796875" tx="78.8" ty="44.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" duration="10" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="15" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 57" centerPoint3DX="-13.95" centerPoint3DY="119.95">
+                  <matrix>
+                    <Matrix a="0.526702880859375" d="0.516220092773438" tx="-26.45" ty="107.45"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <Actionscript>
+                    <script><![CDATA[onClipEvent(load){
+   声音 = "";
+   霰弹值 = 1;
+   子弹散射度 = 0;
+   发射效果 = "";
+   子弹种类 = "近战子弹";
+   子弹威力 = _parent._parent.空手攻击力;
+   子弹速度 = 0;
+   击中地图效果 = "";
+   Z轴攻击范围 = 30;
+   击倒率 = 1;
+   击中后子弹的效果 = "空手攻击火花";
+   if(_parent._parent.是否为敌人 == true)
+   {
+      子弹敌我属性 = false;
+   }
+   else
+   {
+      子弹敌我属性 = true;
+   }
+   var myPoint = {x:this._x,y:this._y};
+   _parent.localToGlobal(myPoint);
+   _root.gameworld.globalToLocal(myPoint);
+   shootX = myPoint.x;
+   shootY = myPoint.y;
+   _root.子弹区域shoot(声音,霰弹值,子弹散射度,发射效果,子弹种类,子弹威力,子弹速度,Z轴攻击范围,击中地图效果,_parent._parent._name,shootX,shootY,_parent._parent.Z轴坐标,子弹敌我属性,击倒率,击中后子弹的效果);
+}
+]]></script>
+                  </Actionscript>
+                  <color>
+                    <Color alphaMultiplier="0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" duration="184" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 16" color="#C3F5C3">
+          <frames>
+            <DOMFrame index="0" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 906" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.06756591796875" b="0.0035552978515625" c="-0.0035552978515625" d="0.06756591796875" tx="83.35" ty="47.55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 906" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.06756591796875" b="0.0035552978515625" c="-0.0035552978515625" d="0.06756591796875" tx="83.35" ty="40.55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" duration="9" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="14" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 916" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-1" tx="84.4" ty="109.2"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" duration="184" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 17" color="#34FA6A">
+          <frames>
+            <DOMFrame index="0" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 905" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.06048583984375" b="0.00201416015625" c="-0.00201416015625" d="0.06048583984375" tx="72.45" ty="61.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 905" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.06048583984375" b="0.00201416015625" c="-0.00201416015625" d="0.06048583984375" tx="72.45" ty="54.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 905" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.076019287109375" b="0.0074462890625" c="0.0074462890625" d="0.076019287109375" tx="97.25" ty="50.4"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 905" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.076019287109375" b="0.0074462890625" c="0.0074462890625" d="0.076019287109375" tx="103.55" ty="45.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 905" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.076019287109375" b="0.0074462890625" c="0.0074462890625" d="0.076019287109375" tx="100.75" ty="46.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 905" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.06646728515625" b="0.0374298095703125" c="0.0374298095703125" d="0.06646728515625" tx="58.35" ty="74.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" duration="183" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 18" color="#E13ABC">
+          <frames>
+            <DOMFrame index="0" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 904" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0978851318359375" b="0.0325164794921875" c="0.0325164794921875" d="0.0978851318359375" tx="93.9" ty="100.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 904" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0978851318359375" b="0.0325164794921875" c="0.0325164794921875" d="0.0978851318359375" tx="93.9" ty="93.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" duration="195" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 19" color="#D8CFA5">
+          <frames>
+            <DOMFrame index="0" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 903" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0630950927734375" b="-0.065185546875" c="-0.065185546875" d="0.0630950927734375" tx="83.7" ty="103.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 903" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0520172119140625" b="-0.0742645263671875" c="-0.0742645263671875" d="0.0520172119140625" tx="83.7" ty="96.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 899" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.090118408203125" b="0.0498046875" c="0.0498046875" d="0.090118408203125" tx="99.55" ty="56.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 899" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.090118408203125" b="0.0498046875" c="0.0498046875" d="0.090118408203125" tx="98.95" ty="48.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 899" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.090118408203125" b="0.0498046875" c="0.0498046875" d="0.090118408203125" tx="103.05" ty="53.4"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 899" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.04010009765625" b="0.0946197509765625" c="0.0946197509765625" d="0.04010009765625" tx="55.55" ty="79.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" duration="183" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 20" color="#C6CA2F">
+          <frames>
+            <DOMFrame index="0" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 902" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.022247314453125" b="0.07769775390625" c="-0.07769775390625" d="-0.022247314453125" tx="68.6" ty="81.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 902" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.04278564453125" b="0.0684814453125" c="-0.0684814453125" d="-0.04278564453125" tx="61.25" ty="69.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 902" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0879974365234375" b="-0.053375244140625" c="-0.053375244140625" d="0.0879974365234375" tx="115.95" ty="74.35"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 902" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0879974365234375" b="-0.053375244140625" c="-0.053375244140625" d="0.0879974365234375" tx="115.35" ty="66.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 902" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0879974365234375" b="-0.053375244140625" c="-0.053375244140625" d="0.0879974365234375" tx="119.45" ty="70.85"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 902" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.102005004882813" b="0.00970458984375" c="0.00970458984375" d="-0.102005004882813" tx="78.9" ty="87.85"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" duration="183" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 21" color="#8820DF">
+          <frames>
+            <DOMFrame index="0" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 901" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.073577880859375" b="-0.0718841552734375" c="-0.0718841552734375" d="0.073577880859375" tx="50.15" ty="91.45"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 901" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.05084228515625" b="-0.089324951171875" c="-0.089324951171875" d="0.05084228515625" tx="40.65" ty="74.4"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 911" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0966949462890625" b="-0.0217437744140625" c="-0.0217437744140625" d="0.0966949462890625" tx="86.45" ty="81.65"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 911" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0966949462890625" b="-0.0217437744140625" c="-0.0217437744140625" d="0.0966949462890625" tx="85.85" ty="73.35"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 911" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0966949462890625" b="-0.0217437744140625" c="-0.0217437744140625" d="0.0966949462890625" tx="89.95" ty="78.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" duration="186" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 22" color="#8783B4">
+          <frames>
+            <DOMFrame index="0" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 900" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0999755859375" b="0.0254669189453125" c="0.0254669189453125" d="0.0999755859375" tx="41.3" ty="91.4"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 900" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.10302734375" b="-0.00311279296875" c="-0.00311279296875" d="0.10302734375" tx="32.2" ty="71.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 900" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0920867919921875" b="0.04608154296875" c="0.04608154296875" d="0.0920867919921875" tx="77.4" ty="83.85"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 900" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0920867919921875" b="0.04608154296875" c="0.04608154296875" d="0.0920867919921875" tx="76.8" ty="75.55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 900" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0920867919921875" b="0.04608154296875" c="0.04608154296875" d="0.0920867919921875" tx="80.9" ty="80.35"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" duration="186" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 23" color="#C94FF8">
+          <frames>
+            <DOMFrame index="0" duration="5" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="5" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 910" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0843048095703125" b="0.0337677001953125" c="0.0337677001953125" d="0.0843048095703125" tx="52.05" ty="107.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 910" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0908203125" b="0.0040130615234375" c="0.0040130615234375" d="0.0908203125" tx="58.6" ty="103.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 910" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0888519287109375" b="-0.018890380859375" c="-0.018890380859375" d="0.0888519287109375" tx="66.95" ty="114.7"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" duration="186" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 24" color="#8B06FD">
+          <frames>
+            <DOMFrame index="0" duration="5" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="5" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 909" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.059722900390625" b="0.04595947265625" c="0.04595947265625" d="0.059722900390625" tx="62" ty="140.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 909" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0754852294921875" d="0.0754852294921875" tx="56.7" ty="137.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 909" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0746612548828125" b="-0.0095062255859375" c="-0.0095062255859375" d="0.0746612548828125" tx="56.25" ty="147.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" duration="186" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 25" color="#D50BD1">
+          <frames>
+            <DOMFrame index="0" duration="5" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="5" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 910" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.097198486328125" b="0.033599853515625" c="0.033599853515625" d="0.097198486328125" tx="108" ty="126"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 910" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.08453369140625" b="0.058746337890625" c="0.058746337890625" d="0.08453369140625" tx="111.9" ty="115.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 910" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.049285888671875" b="0.090362548828125" c="0.090362548828125" d="0.049285888671875" tx="106" ty="119.45"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 910" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0444488525390625" b="0.0928192138671875" c="0.0928192138671875" d="0.0444488525390625" tx="85.25" ty="145.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" duration="183" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 26" color="#5291D3">
+          <frames>
+            <DOMFrame index="0" duration="5" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="5" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 909" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.09320068359375" b="-0.0095062255859375" c="-0.0095062255859375" d="0.09320068359375" tx="119.5" ty="164.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 909" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.06805419921875" b="0.06414794921875" c="0.06414794921875" d="0.06805419921875" tx="130.95" ty="148.4"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 909" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.06890869140625" b="0.0632476806640625" c="0.0632476806640625" d="0.06890869140625" tx="136.6" ty="137.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 909" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.09320068359375" b="-0.0095062255859375" c="-0.0095062255859375" d="0.09320068359375" tx="119.95" ty="164.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" duration="183" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 27" color="#C4C616">
+          <frames>
+            <DOMFrame index="0" duration="5" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="5" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 903" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.100509643554688" b="0.02203369140625" c="0.02203369140625" d="0.100509643554688" tx="98.15" ty="87.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 903" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0979766845703125" b="0.031463623046875" c="0.031463623046875" d="0.0979766845703125" tx="101.65" ty="80.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 903" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.099945068359375" b="0.0245208740234375" c="0.0245208740234375" d="0.099945068359375" tx="101.65" ty="83.55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 903" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.09381103515625" b="0.0420379638671875" c="0.0420379638671875" d="0.09381103515625" tx="71.35" ty="116.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" duration="183" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 28" color="#C5DA97">
+          <frames>
+            <DOMFrame index="0" duration="14" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="14" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 911" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0986480712890625" b="-0.00177001953125" c="-0.00177001953125" d="-0.0986480712890625" tx="98.35" ty="68.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" duration="183" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 29" color="#B2D91E">
+          <frames>
+            <DOMFrame index="0" duration="14" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="14" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 900" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0782012939453125" b="-0.0662994384765625" c="-0.0662994384765625" d="-0.0782012939453125" tx="106.6" ty="64.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" duration="183" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 30" color="#DCA24C">
+          <frames>
+            <DOMFrame index="0" duration="5" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="5" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 908" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.103256225585938" d="0.103256225585938" tx="89.25" ty="90.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 908" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.103256225585938" d="0.103256225585938" tx="92.75" ty="83.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 908" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.103256225585938" d="0.103256225585938" tx="92.75" ty="87.45"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 910" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.082061767578125" b="0.0388641357421875" c="0.0388641357421875" d="0.082061767578125" tx="28.25" ty="117.45"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" duration="183" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 31" color="#EBE0FB">
+          <frames>
+            <DOMFrame index="0" duration="14" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="14" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 909" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0754852294921875" d="0.0754852294921875" tx="42.25" ty="146.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" duration="183" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 32" color="#FBFBA2">
+          <frames>
+            <DOMFrame index="0" duration="5" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="5" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 907" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.066925048828125" b="0.0093994140625" c="-0.0093994140625" d="0.066925048828125" tx="76" ty="35.7"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 907" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0650634765625" b="0.018402099609375" c="-0.018402099609375" d="0.0650634765625" tx="80.7" ty="28.45"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 907" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.066925048828125" b="0.0093994140625" c="-0.0093994140625" d="0.066925048828125" tx="79.5" ty="32.2"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 907" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0668792724609375" b="-0.009368896484375" c="0.009368896484375" d="0.0668792724609375" tx="30.8" ty="68.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" duration="183" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 33" color="#7283D4">
+          <frames>
+            <DOMFrame index="0" duration="5" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="5" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 906" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.066925048828125" b="0.0093994140625" c="-0.0093994140625" d="0.066925048828125" tx="80.8" ty="32.2"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 906" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0650634765625" b="0.018402099609375" c="-0.018402099609375" d="0.0650634765625" tx="86" ty="25.55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 906" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.066925048828125" b="0.0093994140625" c="-0.0093994140625" d="0.066925048828125" tx="84.3" ty="28.7"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 906" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0668792724609375" b="-0.009368896484375" c="0.009368896484375" d="0.0668792724609375" tx="34.45" ty="63.4"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" duration="183" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 34" color="#86AB52">
+          <frames>
+            <DOMFrame index="0" duration="5" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="5" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 905" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0435333251953125" b="0.041748046875" c="-0.041748046875" d="0.0435333251953125" tx="66.2" ty="44"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 905" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.03057861328125" b="0.0520477294921875" c="-0.0520477294921875" d="0.03057861328125" tx="75.75" ty="32"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 905" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0435333251953125" b="0.041748046875" c="-0.041748046875" d="0.0435333251953125" tx="69.7" ty="40.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 905" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.05999755859375" b="0.004913330078125" c="-0.004913330078125" d="0.05999755859375" tx="27" ty="82.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 905" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.06646728515625" b="0.0374298095703125" c="0.0374298095703125" d="0.06646728515625" tx="53.25" ty="74.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="21" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 905" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.048797607421875" b="0.05853271484375" c="0.05853271484375" d="0.048797607421875" tx="53.25" ty="74.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="24" duration="176" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 35" color="#41FCD8">
+          <frames>
+            <DOMFrame index="0" duration="17" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="17" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 899" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0016021728515625" b="0.102645874023438" c="0.102645874023438" d="0.0016021728515625" tx="53.8" ty="81"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="21" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 899" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.038726806640625" b="0.094940185546875" c="0.094940185546875" d="-0.038726806640625" tx="52.4" ty="80.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="24" duration="176" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 36" color="#C2CB82">
+          <frames>
+            <DOMFrame index="0" duration="17" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="17" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 902" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.090850830078125" b="-0.04705810546875" c="-0.04705810546875" d="-0.090850830078125" tx="80" ty="79.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="21" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 902" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0688018798828125" b="-0.075592041015625" c="-0.075592041015625" d="-0.0688018798828125" tx="71.1" ty="70"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="24" duration="176" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 37" color="#3C79D9">
+          <frames>
+            <DOMFrame index="0" duration="17" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="17" duration="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 910" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0444488525390625" b="0.0928192138671875" c="0.0928192138671875" d="0.0444488525390625" tx="85.25" ty="145.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="24" duration="176" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 38" color="#9CE78F">
+          <frames>
+            <DOMFrame index="0" duration="17" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="17" duration="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 909" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.09320068359375" b="-0.0095062255859375" c="-0.0095062255859375" d="0.09320068359375" tx="119.95" ty="164.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="24" duration="176" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 39" color="#E903E1">
+          <frames>
+            <DOMFrame index="0" duration="17" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="17" duration="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 903" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.09381103515625" b="0.0420379638671875" c="0.0420379638671875" d="0.09381103515625" tx="71.35" ty="116.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="24" duration="176" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 40" color="#B912E9">
+          <frames>
+            <DOMFrame index="0" duration="17" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="17" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 911" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.081817626953125" b="-0.05487060546875" c="-0.05487060546875" d="-0.081817626953125" tx="85.85" ty="52.55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="21" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 911" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.034912109375" b="-0.091949462890625" c="-0.091949462890625" d="-0.034912109375" tx="68.85" ty="43.2"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="24" duration="176" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 41" color="#EB84C8">
+          <frames>
+            <DOMFrame index="0" duration="17" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="17" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 900" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.029754638671875" b="-0.09796142578125" c="-0.09796142578125" d="-0.029754638671875" tx="90.5" ty="44.55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="21" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 900" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.006103515625" b="-0.102081298828125" c="-0.102081298828125" d="0.006103515625" tx="70.15" ty="34.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="24" duration="176" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 42" color="#D6C044">
+          <frames>
+            <DOMFrame index="0" duration="14" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="14" duration="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 908" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0943603515625" b="0.041595458984375" c="0.041595458984375" d="0.0943603515625" tx="64.1" ty="114.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="24" duration="176" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 43" color="#7CBAFB">
+          <frames>
+            <DOMFrame index="0" duration="17" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="17" duration="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 910" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.082061767578125" b="0.0388641357421875" c="0.0388641357421875" d="0.082061767578125" tx="28.25" ty="117.45"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="24" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 57" centerPoint3DX="44.05" centerPoint3DY="119.95">
+                  <matrix>
+                    <Matrix a="0.526702880859375" d="0.516220092773438" tx="31.55" ty="107.45"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <Actionscript>
+                    <script><![CDATA[onClipEvent(load){
+   声音 = "";
+   霰弹值 = 1;
+   子弹散射度 = 0;
+   发射效果 = "";
+   子弹种类 = "近战子弹";
+   子弹威力 = _parent._parent.空手攻击力;
+   子弹速度 = 0;
+   击中地图效果 = "";
+   Z轴攻击范围 = 30;
+   击倒率 = 1;
+   击中后子弹的效果 = "空手攻击火花";
+   if(_parent._parent.是否为敌人 == true)
+   {
+      子弹敌我属性 = false;
+   }
+   else
+   {
+      子弹敌我属性 = true;
+   }
+   var myPoint = {x:this._x,y:this._y};
+   _parent.localToGlobal(myPoint);
+   _root.gameworld.globalToLocal(myPoint);
+   shootX = myPoint.x;
+   shootY = myPoint.y;
+   _root.子弹区域shoot(声音,霰弹值,子弹散射度,发射效果,子弹种类,子弹威力,子弹速度,Z轴攻击范围,击中地图效果,_parent._parent._name,shootX,shootY,_parent._parent.Z轴坐标,子弹敌我属性,击倒率,击中后子弹的效果);
+}
+]]></script>
+                  </Actionscript>
+                  <color>
+                    <Color alphaMultiplier="0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="25" duration="175" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 44" color="#50EDE2">
+          <frames>
+            <DOMFrame index="0" duration="17" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="17" duration="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 909" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0754852294921875" d="0.0754852294921875" tx="42.25" ty="146.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="24" duration="176" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 45" color="#84CEB5">
+          <frames>
+            <DOMFrame index="0" duration="17" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="17" duration="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 907" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0668792724609375" b="-0.009368896484375" c="0.009368896484375" d="0.0668792724609375" tx="29.05" ty="69.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="24" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 57" centerPoint3DX="-13.95" centerPoint3DY="119.95">
+                  <matrix>
+                    <Matrix a="0.526702880859375" d="0.516220092773438" tx="-26.45" ty="107.45"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <Actionscript>
+                    <script><![CDATA[onClipEvent(load){
+   声音 = "";
+   霰弹值 = 1;
+   子弹散射度 = 0;
+   发射效果 = "";
+   子弹种类 = "近战子弹";
+   子弹威力 = _parent._parent.空手攻击力;
+   子弹速度 = 0;
+   击中地图效果 = "";
+   Z轴攻击范围 = 30;
+   击倒率 = 1;
+   击中后子弹的效果 = "空手攻击火花";
+   if(_parent._parent.是否为敌人 == true)
+   {
+      子弹敌我属性 = false;
+   }
+   else
+   {
+      子弹敌我属性 = true;
+   }
+   var myPoint = {x:this._x,y:this._y};
+   _parent.localToGlobal(myPoint);
+   _root.gameworld.globalToLocal(myPoint);
+   shootX = myPoint.x;
+   shootY = myPoint.y;
+   _root.子弹区域shoot(声音,霰弹值,子弹散射度,发射效果,子弹种类,子弹威力,子弹速度,Z轴攻击范围,击中地图效果,_parent._parent._name,shootX,shootY,_parent._parent.Z轴坐标,子弹敌我属性,击倒率,击中后子弹的效果);
+}
+]]></script>
+                  </Actionscript>
+                  <color>
+                    <Color alphaMultiplier="0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="25" duration="175" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 46" color="#59D751">
+          <frames>
+            <DOMFrame index="0" duration="17" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="17" duration="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 906" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0668792724609375" b="-0.009368896484375" c="0.009368896484375" d="0.0668792724609375" tx="32.7" ty="65.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="24" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 917" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-1" tx="84.4" ty="109.2"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="26" duration="174" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 47" color="#FBEB87">
+          <frames>
+            <DOMFrame index="0" duration="17" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="17" duration="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 905" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0600433349609375" b="-0.0040435791015625" c="0.0040435791015625" d="0.0600433349609375" tx="25.25" ty="84.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="24" duration="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 905" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.06646728515625" b="0.0374298095703125" c="0.0374298095703125" d="0.06646728515625" tx="44.25" ty="75.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 905" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.065185546875" b="0.039794921875" c="0.039794921875" d="0.065185546875" tx="66.45" ty="59.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="33" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 905" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.072540283203125" b="0.0240936279296875" c="0.0240936279296875" d="0.072540283203125" tx="87.7" ty="61.7"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="37" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 905" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.072540283203125" b="0.0240936279296875" c="0.0240936279296875" d="0.072540283203125" tx="101.7" ty="61.7"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="39" duration="161" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 48" color="#6CCBAA">
+          <frames>
+            <DOMFrame index="0" duration="5" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="5" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 904" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.10076904296875" b="0.0215911865234375" c="0.0215911865234375" d="0.10076904296875" tx="85.55" ty="87.7"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 904" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.102188110351563" b="0.013580322265625" c="0.013580322265625" d="0.102188110351563" tx="89.05" ty="80.7"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 904" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.10076904296875" b="0.0215911865234375" c="0.0215911865234375" d="0.10076904296875" tx="89.05" ty="84.2"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 904" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0879058837890625" b="0.0535736083984375" c="0.0535736083984375" d="0.0879058837890625" tx="59.45" ty="112.55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" duration="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 904" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.082275390625" b="0.061798095703125" c="0.061798095703125" d="0.082275390625" tx="59.45" ty="112.55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="24" duration="176" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 49" color="#AE76F8">
+          <frames>
+            <DOMFrame index="0" duration="5" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="5" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 903" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0564727783203125" b="-0.0709686279296875" c="-0.0709686279296875" d="0.0564727783203125" tx="80.2" ty="89.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 903" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0630950927734375" b="-0.065185546875" c="-0.065185546875" d="0.0630950927734375" tx="83.7" ty="82.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 903" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0813446044921875" b="-0.039947509765625" c="-0.039947509765625" d="0.0813446044921875" tx="83.7" ty="85.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" duration="10" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 903" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0125579833984375" b="-0.08966064453125" c="-0.08966064453125" d="0.0125579833984375" tx="61.2" ty="114.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="24" duration="176" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 50" color="#F8FC72">
+          <frames>
+            <DOMFrame index="0" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 899" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.085479736328125" b="0.007415771484375" c="-0.007415771484375" d="0.085479736328125" tx="74.15" ty="61.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 899" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.072021484375" b="0.04638671875" c="-0.04638671875" d="0.072021484375" tx="74.15" ty="54.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 899" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.02435302734375" b="0.0819091796875" c="-0.0819091796875" d="-0.02435302734375" tx="68.05" ty="47.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 899" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0693511962890625" b="0.0501556396484375" c="-0.0501556396484375" d="-0.0693511962890625" tx="73.75" ty="40.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 899" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.02435302734375" b="0.0819091796875" c="-0.0819091796875" d="-0.02435302734375" tx="71.55" ty="44.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 899" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0840301513671875" b="-0.0146026611328125" c="0.0146026611328125" d="0.0840301513671875" tx="29.35" ty="82.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" duration="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 899" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.07366943359375" b="-0.0428009033203125" c="0.0428009033203125" d="0.07366943359375" tx="27.6" ty="84"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="24" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 899" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.058013916015625" b="-0.0845184326171875" c="-0.0845184326171875" d="0.058013916015625" tx="49" ty="79.2"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="26" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 899" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0736846923828125" b="-0.0711822509765625" c="-0.0711822509765625" d="0.0736846923828125" tx="49" ty="79.2"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 899" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.097015380859375" b="-0.033782958984375" c="-0.033782958984375" d="0.097015380859375" tx="67.75" ty="64.35"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="33" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 899" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.09759521484375" b="-0.032562255859375" c="-0.032562255859375" d="0.09759521484375" tx="91.4" ty="67.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="37" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 899" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0769195556640625" b="0.06854248046875" c="0.06854248046875" d="0.0769195556640625" tx="105.4" ty="67.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="39" duration="161" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 51" color="#F74D65">
+          <frames>
+            <DOMFrame index="0" duration="5" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="5" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 902" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0622100830078125" b="-0.051422119140625" c="0.051422119140625" d="-0.0622100830078125" tx="50.1" ty="38.4"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 902" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0622100830078125" b="-0.051422119140625" c="0.051422119140625" d="-0.0622100830078125" tx="65.45" ty="25.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 902" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0622100830078125" b="-0.051422119140625" c="0.051422119140625" d="-0.0622100830078125" tx="53.6" ty="34.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 902" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0435333251953125" b="0.0674285888671875" c="-0.0674285888671875" d="0.0435333251953125" tx="26.8" ty="101.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" duration="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 902" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0435333251953125" b="0.0674285888671875" c="-0.0674285888671875" d="0.0435333251953125" tx="35.35" ty="102.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="24" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 902" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.101455688476563" b="-0.01190185546875" c="-0.01190185546875" d="0.101455688476563" tx="34.8" ty="99.45"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="26" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 902" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.101455688476563" b="-0.01190185546875" c="-0.01190185546875" d="0.101455688476563" tx="39.95" ty="101.4"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 902" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.102447509765625" b="-0.009735107421875" c="-0.009735107421875" d="0.102447509765625" tx="68.1" ty="87.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="33" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 902" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.097686767578125" b="-0.0326080322265625" c="-0.0326080322265625" d="0.097686767578125" tx="91.2" ty="90.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="37" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 902" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.097686767578125" b="-0.0326080322265625" c="-0.0326080322265625" d="0.097686767578125" tx="125.25" ty="80.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="39" duration="161" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 52" color="#6EF81E">
+          <frames>
+            <DOMFrame index="0" duration="24" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="24" duration="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 910" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0444488525390625" b="0.0928192138671875" c="0.0928192138671875" d="0.0444488525390625" tx="85.25" ty="145.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" duration="171" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 53" color="#DCDDF3">
+          <frames>
+            <DOMFrame index="0" duration="24" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="24" duration="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 909" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.09320068359375" b="-0.0095062255859375" c="-0.0095062255859375" d="0.09320068359375" tx="119.95" ty="164.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" duration="171" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 54" color="#8C89A3">
+          <frames>
+            <DOMFrame index="0" duration="24" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="24" duration="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 903" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.09381103515625" b="0.0420379638671875" c="0.0420379638671875" d="0.09381103515625" tx="71.35" ty="116.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" duration="171" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 55" color="#A28CD4">
+          <frames>
+            <DOMFrame index="0" duration="24" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="24" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 911" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0707244873046875" b="0.068115234375" c="0.068115234375" d="0.0707244873046875" tx="11.75" ty="116.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="26" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 911" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0707244873046875" b="0.068115234375" c="0.068115234375" d="0.0707244873046875" tx="20" ty="119.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 911" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0965118408203125" b="0.02252197265625" c="0.02252197265625" d="0.0965118408203125" tx="44.65" ty="107.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="33" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 911" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.09918212890625" b="0.00018310546875" c="0.00018310546875" d="0.09918212890625" tx="64" ty="104.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="37" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 911" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.09918212890625" b="0.00018310546875" c="0.00018310546875" d="0.09918212890625" tx="98.05" ty="94.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="39" duration="161" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 56" color="#93CA6A">
+          <frames>
+            <DOMFrame index="0" duration="24" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="24" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 900" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0121307373046875" b="0.101333618164063" c="0.101333618164063" d="0.0121307373046875" tx="8.55" ty="125.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="26" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 900" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0297698974609375" b="0.0974884033203125" c="0.0974884033203125" d="-0.0297698974609375" tx="17.9" ty="127.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 900" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0125732421875" b="0.10205078125" c="0.10205078125" d="0.0125732421875" tx="37.55" ty="113.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="33" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 900" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0796661376953125" b="0.0653533935546875" c="0.0653533935546875" d="0.0796661376953125" tx="55.7" ty="108.7"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="37" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 900" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0796661376953125" b="0.0653533935546875" c="0.0653533935546875" d="0.0796661376953125" tx="89.75" ty="98.7"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="39" duration="161" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 57" color="#E7D3E8">
+          <frames>
+            <DOMFrame index="0" duration="24" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="24" duration="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 908" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0943603515625" b="0.041595458984375" c="0.041595458984375" d="0.0943603515625" tx="64.1" ty="114.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 910" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0908203125" b="0.0040130615234375" c="0.0040130615234375" d="0.0908203125" tx="34.1" ty="124.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="33" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 910" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0908203125" b="0.0040130615234375" c="0.0040130615234375" d="0.0908203125" tx="44.6" ty="124.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="37" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 910" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0908203125" b="0.0040130615234375" c="0.0040130615234375" d="0.0908203125" tx="58.6" ty="124.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="39" duration="161" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 58" color="#818BF3">
+          <frames>
+            <DOMFrame index="0" duration="29" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="29" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 909" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0754852294921875" d="0.0754852294921875" tx="32.2" ty="158.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="33" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 909" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0754852294921875" d="0.0754852294921875" tx="42.7" ty="158.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="37" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 909" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0754852294921875" d="0.0754852294921875" tx="56.7" ty="158.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="39" duration="161" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 59" color="#02D4C1">
+          <frames>
+            <DOMFrame index="0" duration="24" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="24" duration="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 910" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.082061767578125" b="0.0388641357421875" c="0.0388641357421875" d="0.082061767578125" tx="28.25" ty="117.45"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 910" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.069427490234375" b="0.0760955810546875" c="0.0760955810546875" d="0.069427490234375" tx="90.25" ty="136.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="33" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 910" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.069427490234375" b="0.0760955810546875" c="0.0760955810546875" d="0.069427490234375" tx="92" ty="136.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="37" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 910" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.069427490234375" b="0.0760955810546875" c="0.0760955810546875" d="0.069427490234375" tx="92.25" ty="136.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="39" duration="161" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 60" color="#9DE1FD">
+          <frames>
+            <DOMFrame index="0" duration="24" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="24" duration="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 909" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0754852294921875" d="0.0754852294921875" tx="42.25" ty="146.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 909" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.09320068359375" b="-0.0095062255859375" c="-0.0095062255859375" d="0.09320068359375" tx="118.75" ty="163.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="33" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 909" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.09320068359375" b="-0.0095062255859375" c="-0.0095062255859375" d="0.09320068359375" tx="120.5" ty="163.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="37" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 909" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.09320068359375" b="-0.0095062255859375" c="-0.0095062255859375" d="0.09320068359375" tx="119.95" ty="164.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="39" duration="161" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 61" color="#5B9FD7">
+          <frames>
+            <DOMFrame index="0" duration="29" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="29" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 903" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.09027099609375" b="0.049224853515625" c="0.049224853515625" d="0.09027099609375" tx="77.15" ty="101.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="33" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 903" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0991363525390625" b="0.0275726318359375" c="0.0275726318359375" d="0.0991363525390625" tx="87.65" ty="101.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="37" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 903" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.10040283203125" b="-0.023193359375" c="-0.023193359375" d="0.10040283203125" tx="101.65" ty="101.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="39" duration="161" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 62" color="#C51BC2">
+          <frames>
+            <DOMFrame index="0" duration="29" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="29" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 908" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.10052490234375" b="0.02325439453125" c="0.02325439453125" d="0.10052490234375" tx="67.5" ty="103.2"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="33" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 908" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.103256225585938" d="0.103256225585938" tx="78.75" ty="104.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="37" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 908" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.103256225585938" d="0.103256225585938" tx="92.75" ty="104.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="39" duration="161" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 63" color="#CF2F9D">
+          <frames>
+            <DOMFrame index="0" duration="24" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="24" duration="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 907" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0668792724609375" b="-0.009368896484375" c="0.009368896484375" d="0.0668792724609375" tx="29.05" ty="69.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 907" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0665740966796875" b="-0.011749267578125" c="0.011749267578125" d="0.0665740966796875" tx="41.8" ty="54.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="33" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 907" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.06756591796875" b="0.0035552978515625" c="-0.0035552978515625" d="0.06756591796875" tx="64.8" ty="51.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="37" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 907" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.06756591796875" b="0.0035552978515625" c="-0.0035552978515625" d="0.06756591796875" tx="78.8" ty="51.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="39" duration="161" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 64" color="#ED13D8">
+          <frames>
+            <DOMFrame index="0" duration="24" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="24" duration="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 906" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0668792724609375" b="-0.009368896484375" c="0.009368896484375" d="0.0668792724609375" tx="32.7" ty="65.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 906" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0665740966796875" b="-0.011749267578125" c="0.011749267578125" d="0.0665740966796875" tx="45.3" ty="49.45"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="33" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 906" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.06756591796875" b="0.0035552978515625" c="-0.0035552978515625" d="0.06756591796875" tx="69.35" ty="47.55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="37" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 906" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.06756591796875" b="0.0035552978515625" c="-0.0035552978515625" d="0.06756591796875" tx="83.35" ty="47.55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="39" duration="161" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 65" color="#85B0BE">
+          <frames>
+            <DOMFrame index="0" duration="24" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="24" duration="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 905" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0600433349609375" b="-0.0040435791015625" c="0.0040435791015625" d="0.0600433349609375" tx="36.7" ty="79.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 905" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0593414306640625" b="-0.01165771484375" c="0.01165771484375" d="0.0593414306640625" tx="37.95" ty="65.7"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="33" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 905" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.06048583984375" b="0.00201416015625" c="-0.00201416015625" d="0.06048583984375" tx="58.45" ty="61.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="37" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 905" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.06048583984375" b="0.00201416015625" c="-0.00201416015625" d="0.06048583984375" tx="72.45" ty="61.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="39" duration="161" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 66" color="#66E6D0">
+          <frames>
+            <DOMFrame index="0" duration="24" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="24" duration="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 904" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.082275390625" b="0.061798095703125" c="0.061798095703125" d="0.082275390625" tx="59.45" ty="112.55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 904" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0879669189453125" b="0.0537109375" c="0.0537109375" d="0.0879669189453125" tx="67.65" ty="98.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="33" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 904" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0978851318359375" b="0.0325164794921875" c="0.0325164794921875" d="0.0978851318359375" tx="79.9" ty="100.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="37" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 904" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0978851318359375" b="0.0325164794921875" c="0.0325164794921875" d="0.0978851318359375" tx="93.9" ty="100.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="39" duration="161" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 67" color="#F8F165">
+          <frames>
+            <DOMFrame index="0" duration="24" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="24" duration="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 903" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0125579833984375" b="-0.08966064453125" c="-0.08966064453125" d="0.0125579833984375" tx="61.2" ty="114.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 903" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0630950927734375" b="-0.065185546875" c="-0.065185546875" d="0.0630950927734375" tx="59.2" ty="103.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="33" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 903" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0630950927734375" b="-0.065185546875" c="-0.065185546875" d="0.0630950927734375" tx="69.7" ty="103.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="37" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 903" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0630950927734375" b="-0.065185546875" c="-0.065185546875" d="0.0630950927734375" tx="83.7" ty="103.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="39" duration="161" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 68" color="#B3D4D4">
+          <frames>
+            <DOMFrame index="0" duration="29" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="29" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 902" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.004150390625" b="0.0806427001953125" c="-0.0806427001953125" d="-0.004150390625" tx="38.55" ty="85.4"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="33" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 902" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.022247314453125" b="0.07769775390625" c="-0.07769775390625" d="-0.022247314453125" tx="54.6" ty="81.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="37" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 902" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.022247314453125" b="0.07769775390625" c="-0.07769775390625" d="-0.022247314453125" tx="68.6" ty="81.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="39" duration="161" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 69" color="#CEF3AF">
+          <frames>
+            <DOMFrame index="0" duration="5" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="5" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 901" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.076202392578125" b="-0.0683135986328125" c="-0.0683135986328125" d="-0.076202392578125" tx="48.9" ty="16.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 901" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.102066040039063" b="-0.0094451904296875" c="-0.0094451904296875" d="-0.102066040039063" tx="64.25" ty="2.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 901" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.076202392578125" b="-0.0683135986328125" c="-0.0683135986328125" d="-0.076202392578125" tx="52.4" ty="12.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 901" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0937652587890625" b="0.0394134521484375" c="0.0394134521484375" d="0.0937652587890625" tx="21.85" ty="123.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" duration="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 901" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0937652587890625" b="0.0394134521484375" c="0.0394134521484375" d="0.0937652587890625" tx="30.4" ty="124.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="24" duration="5" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="29" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 901" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0878143310546875" b="-0.05340576171875" c="-0.05340576171875" d="0.0878143310546875" tx="22.95" ty="99.65"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="33" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 901" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.073577880859375" b="-0.0718841552734375" c="-0.0718841552734375" d="0.073577880859375" tx="36.15" ty="91.45"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="37" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 901" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.073577880859375" b="-0.0718841552734375" c="-0.0718841552734375" d="0.073577880859375" tx="50.15" ty="91.45"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="39" duration="161" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 70" color="#F94163">
+          <frames>
+            <DOMFrame index="0" duration="5" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="5" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 900" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0317230224609375" b="-0.0976104736328125" c="-0.0976104736328125" d="0.0317230224609375" tx="48.8" ty="7.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 900" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0452117919921875" b="-0.0923309326171875" c="-0.0923309326171875" d="-0.0452117919921875" tx="70" ty="-3.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="11" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 900" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0317230224609375" b="-0.0976104736328125" c="-0.0976104736328125" d="0.0317230224609375" tx="52.3" ty="3.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 900" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0152130126953125" b="0.100845336914063" c="0.100845336914063" d="0.0152130126953125" tx="18.45" ty="131.2"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="17" duration="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 900" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0152130126953125" b="0.100845336914063" c="0.100845336914063" d="0.0152130126953125" tx="27" ty="132.85"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="24" duration="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 900" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0129547119140625" b="0.101150512695313" c="0.101150512695313" d="0.0129547119140625" tx="51.45" ty="103.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="29" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 900" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.065673828125" b="0.079315185546875" c="0.079315185546875" d="0.065673828125" tx="14.35" ty="101.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="33" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 900" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0999755859375" b="0.0254669189453125" c="0.0254669189453125" d="0.0999755859375" tx="27.3" ty="91.4"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="37" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 900" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0999755859375" b="0.0254669189453125" c="0.0254669189453125" d="0.0999755859375" tx="41.3" ty="91.4"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="39" duration="161" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 71" color="#F7E5EC">
+          <frames>
+            <DOMFrame index="0" duration="29" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="29" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 899" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0848846435546875" b="-0.0120391845703125" c="0.0120391845703125" d="0.0848846435546875" tx="39.55" ty="65.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="33" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 899" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.085479736328125" b="0.007415771484375" c="-0.007415771484375" d="0.085479736328125" tx="60.15" ty="61.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="37" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 899" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.085479736328125" b="0.007415771484375" c="-0.007415771484375" d="0.085479736328125" tx="74.15" ty="61.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="39" duration="161" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 72" color="#5ED8BB">
+          <frames>
+            <DOMFrame index="0" duration="49" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="49" duration="15" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 37" centerPoint3DX="111.25" centerPoint3DY="208.1">
+                  <matrix>
+                    <Matrix a="0.32000732421875" d="0.32000732421875" tx="98.75" ty="195.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <Actionscript>
+                    <script><![CDATA[onClipEvent(enterFrame){
+   _parent.攻击时移动(10,25);
+}
+]]></script>
+                  </Actionscript>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="64" duration="21" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="85" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 57" centerPoint3DX="18.05" centerPoint3DY="108.95">
+                  <matrix>
+                    <Matrix a="0.526702880859375" d="0.516220092773438" tx="5.55" ty="96.45"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <Actionscript>
+                    <script><![CDATA[onClipEvent(load){
+   声音 = "ak47-1.wav";
+   霰弹值 = 1;
+   子弹散射度 = 4;
+   发射效果 = "";
+   子弹种类 = "加强普通子弹";
+   子弹威力 = 40;
+   子弹速度 = 25;
+   击中地图效果 = "火花";
+   Z轴攻击范围 = 30;
+   击倒率 = 5;
+   击中后子弹的效果 = "";
+   if(_parent._parent.是否为敌人 == true)
+   {
+      子弹敌我属性 = false;
+   }
+   else
+   {
+      子弹敌我属性 = true;
+   }
+   var myPoint = {x:this._x,y:this._y};
+   _parent.localToGlobal(myPoint);
+   _root.gameworld.globalToLocal(myPoint);
+   shootX = myPoint.x;
+   shootY = myPoint.y;
+   _root.子弹区域shoot(声音,霰弹值,子弹散射度,发射效果,子弹种类,子弹威力,子弹速度,Z轴攻击范围,击中地图效果,_parent._parent._name,shootX,shootY,_parent._parent.Z轴坐标,子弹敌我属性,击倒率,击中后子弹的效果);
+}
+]]></script>
+                  </Actionscript>
+                  <color>
+                    <Color alphaMultiplier="0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="86" duration="3" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="89" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 57" name="攻击点" centerPoint3DX="16" centerPoint3DY="106.95">
+                  <matrix>
+                    <Matrix a="0.526702880859375" d="0.516220092773438" tx="3.5" ty="94.45"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <Actionscript>
+                    <script><![CDATA[onClipEvent(load){
+   声音 = "ak47-1.wav";
+   霰弹值 = 1;
+   子弹散射度 = 4;
+   发射效果 = "";
+   子弹种类 = "加强普通子弹";
+   子弹威力 = 40;
+   子弹速度 = 25;
+   击中地图效果 = "火花";
+   Z轴攻击范围 = 30;
+   击倒率 = 5;
+   击中后子弹的效果 = "";
+   if(_parent._parent.是否为敌人 == true)
+   {
+      子弹敌我属性 = false;
+   }
+   else
+   {
+      子弹敌我属性 = true;
+   }
+   var myPoint = {x:this._x,y:this._y};
+   _parent.localToGlobal(myPoint);
+   _root.gameworld.globalToLocal(myPoint);
+   shootX = myPoint.x;
+   shootY = myPoint.y;
+   _root.子弹区域shoot(声音,霰弹值,子弹散射度,发射效果,子弹种类,子弹威力,子弹速度,Z轴攻击范围,击中地图效果,_parent._parent._name,shootX,shootY,_parent._parent.Z轴坐标,子弹敌我属性,击倒率,击中后子弹的效果);
+}
+]]></script>
+                  </Actionscript>
+                  <color>
+                    <Color alphaMultiplier="0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="90" duration="5" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="95" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 57" name="攻击点" centerPoint3DX="16" centerPoint3DY="107.95">
+                  <matrix>
+                    <Matrix a="0.526702880859375" d="0.516220092773438" tx="3.5" ty="95.45"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <Actionscript>
+                    <script><![CDATA[onClipEvent(load){
+   声音 = "ak47-1.wav";
+   霰弹值 = 1;
+   子弹散射度 = 4;
+   发射效果 = "";
+   子弹种类 = "加强普通子弹";
+   子弹威力 = 40;
+   子弹速度 = 25;
+   击中地图效果 = "火花";
+   Z轴攻击范围 = 30;
+   击倒率 = 5;
+   击中后子弹的效果 = "";
+   if(_parent._parent.是否为敌人 == true)
+   {
+      子弹敌我属性 = false;
+   }
+   else
+   {
+      子弹敌我属性 = true;
+   }
+   var myPoint = {x:this._x,y:this._y};
+   _parent.localToGlobal(myPoint);
+   _root.gameworld.globalToLocal(myPoint);
+   shootX = myPoint.x;
+   shootY = myPoint.y;
+   _root.子弹区域shoot(声音,霰弹值,子弹散射度,发射效果,子弹种类,子弹威力,子弹速度,Z轴攻击范围,击中地图效果,_parent._parent._name,shootX,shootY,_parent._parent.Z轴坐标,子弹敌我属性,击倒率,击中后子弹的效果);
+}
+]]></script>
+                  </Actionscript>
+                  <color>
+                    <Color alphaMultiplier="0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="96" duration="34" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="130" duration="36" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 37" centerPoint3DX="111.25" centerPoint3DY="208.1">
+                  <matrix>
+                    <Matrix a="0.32000732421875" d="0.32000732421875" tx="98.75" ty="195.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <Actionscript>
+                    <script><![CDATA[onClipEvent(enterFrame){
+   _parent.攻击时移动(10,25);
+}
+]]></script>
+                  </Actionscript>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="166" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="167" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 57" centerPoint3DX="-118.5" centerPoint3DY="135">
+                  <matrix>
+                    <Matrix a="0.526702880859375" d="0.516220092773438" tx="-131" ty="122.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <Actionscript>
+                    <script><![CDATA[onClipEvent(load){
+   声音 = "";
+   霰弹值 = 1;
+   子弹散射度 = 0;
+   发射效果 = "";
+   子弹种类 = "近战子弹";
+   子弹威力 = _parent._parent.空手攻击力;
+   子弹速度 = 0;
+   击中地图效果 = "";
+   Z轴攻击范围 = 30;
+   击倒率 = 1;
+   击中后子弹的效果 = "空手攻击火花";
+   if(_parent._parent.是否为敌人 == true)
+   {
+      子弹敌我属性 = false;
+   }
+   else
+   {
+      子弹敌我属性 = true;
+   }
+   var myPoint = {x:this._x,y:this._y};
+   _parent.localToGlobal(myPoint);
+   _root.gameworld.globalToLocal(myPoint);
+   shootX = myPoint.x;
+   shootY = myPoint.y;
+   _root.子弹区域shoot(声音,霰弹值,子弹散射度,发射效果,子弹种类,子弹威力,子弹速度,Z轴攻击范围,击中地图效果,_parent._parent._name,shootX,shootY,_parent._parent.Z轴坐标,子弹敌我属性,击倒率,击中后子弹的效果);
+}
+]]></script>
+                  </Actionscript>
+                  <color>
+                    <Color alphaMultiplier="0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="168" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="169" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 57" name="攻击点" centerPoint3DX="-169.5" centerPoint3DY="142.8">
+                  <matrix>
+                    <Matrix a="0.526702880859375" d="0.516220092773438" tx="-182" ty="130.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <Actionscript>
+                    <script><![CDATA[onClipEvent(load){
+   声音 = "";
+   霰弹值 = 1;
+   子弹散射度 = 0;
+   发射效果 = "";
+   子弹种类 = "近战子弹";
+   子弹威力 = _parent._parent.空手攻击力;
+   子弹速度 = 0;
+   击中地图效果 = "";
+   Z轴攻击范围 = 30;
+   击倒率 = 1;
+   击中后子弹的效果 = "空手攻击火花";
+   if(_parent._parent.是否为敌人 == true)
+   {
+      子弹敌我属性 = false;
+   }
+   else
+   {
+      子弹敌我属性 = true;
+   }
+   var myPoint = {x:this._x,y:this._y};
+   _parent.localToGlobal(myPoint);
+   _root.gameworld.globalToLocal(myPoint);
+   shootX = myPoint.x;
+   shootY = myPoint.y;
+   _root.子弹区域shoot(声音,霰弹值,子弹散射度,发射效果,子弹种类,子弹威力,子弹速度,Z轴攻击范围,击中地图效果,_parent._parent._name,shootX,shootY,_parent._parent.Z轴坐标,子弹敌我属性,击倒率,击中后子弹的效果);
+}
+]]></script>
+                  </Actionscript>
+                  <color>
+                    <Color alphaMultiplier="0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="170" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="171" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 57" name="攻击点" centerPoint3DX="-234.3" centerPoint3DY="121.2">
+                  <matrix>
+                    <Matrix a="0.526702880859375" d="0.516220092773438" tx="-246.8" ty="108.7"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <Actionscript>
+                    <script><![CDATA[onClipEvent(load){
+   声音 = "";
+   霰弹值 = 1;
+   子弹散射度 = 0;
+   发射效果 = "";
+   子弹种类 = "近战子弹";
+   子弹威力 = _parent._parent.空手攻击力;
+   子弹速度 = 0;
+   击中地图效果 = "";
+   Z轴攻击范围 = 30;
+   击倒率 = 1;
+   击中后子弹的效果 = "空手攻击火花";
+   if(_parent._parent.是否为敌人 == true)
+   {
+      子弹敌我属性 = false;
+   }
+   else
+   {
+      子弹敌我属性 = true;
+   }
+   var myPoint = {x:this._x,y:this._y};
+   _parent.localToGlobal(myPoint);
+   _root.gameworld.globalToLocal(myPoint);
+   shootX = myPoint.x;
+   shootY = myPoint.y;
+   _root.子弹区域shoot(声音,霰弹值,子弹散射度,发射效果,子弹种类,子弹威力,子弹速度,Z轴攻击范围,击中地图效果,_parent._parent._name,shootX,shootY,_parent._parent.Z轴坐标,子弹敌我属性,击倒率,击中后子弹的效果);
+}
+]]></script>
+                  </Actionscript>
+                  <color>
+                    <Color alphaMultiplier="0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="172" duration="28" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 73" color="#B14FB0" current="true" isSelected="true">
+          <frames>
+            <DOMFrame index="0" duration="193" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 2" centerPoint3DX="175.8" centerPoint3DY="259.85">
+                  <matrix>
+                    <Matrix a="0.319610595703125" d="0.130126953125" tx="89.15" ty="173.2"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <Actionscript>
+                    <script><![CDATA[onClipEvent(load){
+   if(_root.是否阴影 == true)
+   {
+      this._visible = 1;
+   }
+   else
+   {
+      this._visible = 0;
+   }
+}
+]]></script>
+                  </Actionscript>
+                  <filters>
+                    <AdjustColorFilter/>
+                  </filters>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="193" duration="7" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Sound Layer 0" color="#DA4A5D">
+          <frames>
+            <DOMFrame index="0" duration="5" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="5" duration="195" keyMode="9728" soundName="音效/sound301.mp3">
+              <SoundEnvelope>
+                <SoundEnvelopePoint level0="32768" level1="32768"/>
+              </SoundEnvelope>
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Sound Layer 1" color="#C9289E">
+          <frames>
+            <DOMFrame index="0" duration="14" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="14" duration="186" keyMode="9728" soundName="音效/sound67.mp3">
+              <SoundEnvelope>
+                <SoundEnvelopePoint level0="32768" level1="32768"/>
+              </SoundEnvelope>
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Sound Layer 2" color="#9861BA">
+          <frames>
+            <DOMFrame index="0" duration="23" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="23" duration="177" keyMode="9728" soundName="音效/sound67.mp3">
+              <SoundEnvelope>
+                <SoundEnvelopePoint level0="32768" level1="32768"/>
+              </SoundEnvelope>
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

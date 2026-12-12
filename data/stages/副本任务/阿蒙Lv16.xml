@@ -109,6 +109,17 @@
                     <FinishRequirement>-1</FinishRequirement>
                 </WaveInformation>
                 <EnemyGroup>
+                    <Enemy id="99">
+                        <Type>魔神.阿蒙.地形灼烧</Type>
+                        <Interval>999999</Interval>
+                        <Quantity>1</Quantity>
+                        <Level>100</Level>
+                        <SpawnIndex>13</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv16</难度档>
+                            <待机>999999</待机>
+                        </Parameters>
+                    </Enemy>
                     <Enemy id="0">
                         <Type>魔神.阿蒙.熔岩魔虫</Type>
                         <Interval>1000</Interval>
