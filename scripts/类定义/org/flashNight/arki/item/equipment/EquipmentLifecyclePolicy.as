@@ -22,7 +22,28 @@ class org.flashNight.arki.item.equipment.EquipmentLifecyclePolicy {
         return found;
     }
 
-    public static function merge(base:Object, mods:Array, registry:Object):Object {
+    private static function isBodyUse(useType:String):Boolean {
+        return useType == "头部装备" || useType == "上装装备" || useType == "手部装备"
+            || useType == "下装装备" || useType == "脚部装备";
+    }
+
+    private static function specializeForHost(attr:Object, itemUse:String):Void {
+        if (!itemUse) return;
+        var init:Object = attr.init;
+        if (!init || init.initRoutines != "装备自发光初始化") return;
+        var param:Object = init.initParam;
+        if (!param || param.group != "auto") return;
+        if (isBodyUse(itemUse)) {
+            param.group = "body";
+            delete attr.cycle;
+        } else if (itemUse == "刀") {
+            param.group = "blade";
+        } else if (itemUse == "长枪" || itemUse == "手枪") {
+            param.group = "gun";
+        }
+    }
+
+    public static function merge(base:Object, mods:Array, registry:Object, itemUse:String):Object {
         var result:Object = {};
         var count:Number = 0;
         var key:String;
@@ -50,6 +71,7 @@ class org.flashNight.arki.item.equipment.EquipmentLifecyclePolicy {
                 while (result.hasOwnProperty(destination)) destination += "_";
                 var attr:Object = ObjectUtil.clone(lifecycle[key]);
                 attr.__modName = name;
+                specializeForHost(attr, itemUse);
                 result[destination] = attr;
                 count++;
             }

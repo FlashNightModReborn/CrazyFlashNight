@@ -79,6 +79,22 @@
         <description>超高温核心柄部组件,将伤害改质为热属性破击。
         近战型长枪需要刀式柄芯接口;宿主具备电力时额外获得50生命值。</description>
         <tag>握柄核心</tag>
+        <lifecycle>
+            <attr_equipmentEmissive>
+                <skillInteraction>independent</skillInteraction>
+                <init>
+                    <initRoutines>装备自发光初始化</initRoutines>
+                    <initParam>
+                        <group>auto</group>
+                        <radius>225</radius>
+                        <energy>0.98</energy>
+                        <color>16746573</color>
+                        <channel>mod_magma_hilt</channel>
+                    </initParam>
+                </init>
+                <cycle><cycleRoutines>装备自发光周期</cycleRoutines></cycle>
+            </attr_equipmentEmissive>
+        </lifecycle>
     </mod>
 
     <mod>

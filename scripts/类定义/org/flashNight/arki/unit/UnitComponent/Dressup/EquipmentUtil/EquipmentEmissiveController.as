@@ -5,21 +5,43 @@ import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.PlacementVis
 
 // Does not alter authored art, battle skills, equipment stats or persistent data.
 class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.EquipmentEmissiveController {
+    private static function resolveGroup(ref:Object, rawGroup:String):String {
+        if (rawGroup == "body" || rawGroup == "blade" || rawGroup == "gun") return rawGroup;
+        if (rawGroup == "auto") {
+            var slot:String = ref.装备类型;
+            if (slot == "头部装备" || slot == "上装装备" || slot == "手部装备"
+                || slot == "下装装备" || slot == "脚部装备") return "body";
+            if (slot == "刀") return "blade";
+            if (slot == "长枪" || slot == "手枪" || slot == "手枪2") return "gun";
+        }
+        return null;
+    }
     public static function initialize(ref:Object,param:Object):Boolean {
         dispose(ref);
-        if (!param || (param.group != "body" && param.group != "blade")) return false;
+        var group:String = param ? resolveGroup(ref, String(param.group)) : null;
+        if (!group) return false;
+        if (group == "gun" && ref.装备类型 != "长枪" && ref.装备类型 != "手枪" && ref.装备类型 != "手枪2") return false;
         var adapter:String = param.adapter == undefined ? "static" : String(param.adapter);
         if (adapter != "static" && adapter != "blood" && adapter != "vocalist" && adapter != "libra"
             && adapter != "inductor" && adapter != "lion" && adapter != "capricorn") return false;
-        if (!EquipmentLightBridge.bind(ref,0,param)) return false;
+        if (group != "blade" && adapter != "static") return false;
+        var bindParam:Object = param.group == group ? param : {
+            group:group,
+            radius:param.radius,
+            energy:param.energy,
+            color:param.color,
+            lightColor:param.lightColor,
+            channel:param.channel
+        };
+        if (!EquipmentLightBridge.bind(ref,0,bindParam)) return false;
         ref.emissiveAdapter = adapter;
-        ref.emissiveAnchor = param.anchor == undefined ? "刀口位置1" : String(param.anchor);
+        ref.emissiveAnchor = param.anchor != undefined ? String(param.anchor) : (group == "blade" ? "刀口位置1" : null);
         if (!ref.emissiveCleanup) ref.emissiveCleanup = {动作:dispose,额外参数:ref};
         if (!ref.生命周期函数列表) ref.生命周期函数列表 = [];
         var present:Boolean = false;
         for (var i:Number = 0; i < ref.生命周期函数列表.length; i++) if (ref.生命周期函数列表[i] === ref.emissiveCleanup) present = true;
         if (!present) ref.生命周期函数列表.push(ref.emissiveCleanup);
-        if (param.group == "blade") ref.emissivePlacement = PlacementVisual.hookVisualUpdate(ref.自机,ref.装备类型 + "_引用",ref,update,ref);
+        if (group == "blade" || group == "gun") ref.emissivePlacement = PlacementVisual.hookVisualUpdate(ref.自机,ref.装备类型 + "_引用",ref,update,ref);
         update(ref); return true;
     }
     public static function tick(ref:Object):Void {
@@ -61,12 +83,13 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.EquipmentEmis
         }
         if (!(strength > 0) || !isFinite(strength)) { EquipmentLightBridge.hide(ref); releaseWeapon(ref); return; }
         var weapon:MovieClip = ref.自机[ref.装备类型 + "_引用"];
-        var anchor:MovieClip = weapon[ref.emissiveAnchor];
+        var anchor:MovieClip = ref.emissiveAnchor ? weapon[ref.emissiveAnchor] : weapon;
         if (!anchor._parent) anchor = weapon;
         if (!EquipmentLightBridge.sampleRadial(ref,anchor,strength,color)) { releaseWeapon(ref); return; }
         if (entry.role == "blade") {
             if (ref.emissiveWeapon !== weapon) releaseWeapon(ref);
-            if (!weapon.__equipmentEmissiveOwner || weapon.__equipmentEmissiveOwner === ref) {
+            var curOwner:Object = weapon.__equipmentEmissiveOwner;
+            if (!curOwner || curOwner === ref || curOwner.equipmentLight.priority < entry.priority) {
                 weapon.__equipmentEmissiveOwner = ref; ref.emissiveWeapon = weapon;
             }
         }

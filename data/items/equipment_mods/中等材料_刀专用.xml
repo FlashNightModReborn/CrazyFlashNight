@@ -154,5 +154,21 @@
         <description>高压脉冲传导柄部,将伤害改质为电属性破击。
         刀固定损失10威力;近战型长枪需要刀式柄芯接口,独立火力×0.97并提供电力。</description>
         <tag>握柄核心</tag>
+        <lifecycle>
+            <attr_equipmentEmissive>
+                <skillInteraction>independent</skillInteraction>
+                <init>
+                    <initRoutines>装备自发光初始化</initRoutines>
+                    <initParam>
+                        <group>auto</group>
+                        <radius>190</radius>
+                        <energy>0.85</energy>
+                        <color>7328767</color>
+                        <channel>mod_shock_hilt</channel>
+                    </initParam>
+                </init>
+                <cycle><cycleRoutines>装备自发光周期</cycleRoutines></cycle>
+            </attr_equipmentEmissive>
+        </lifecycle>
     </mod>
 </root>

@@ -31,6 +31,22 @@
         </skillSwitch>
         <description>烧蚀硬化骨与铭牌重坠,增加防御。用于刀时赋予黑刀斩术,用于手部装备或枪械时赋予震地。</description>
         <tag>挂饰</tag>
+        <lifecycle>
+            <attr_equipmentEmissive>
+                <skillInteraction>independent</skillInteraction>
+                <init>
+                    <initRoutines>装备自发光初始化</initRoutines>
+                    <initParam>
+                        <group>auto</group>
+                        <radius>210</radius>
+                        <energy>0.88</energy>
+                        <color>16102506</color>
+                        <channel>mod_bone_tag</channel>
+                    </initParam>
+                </init>
+                <cycle><cycleRoutines>装备自发光周期</cycleRoutines></cycle>
+            </attr_equipmentEmissive>
+        </lifecycle>
     </mod>
 
     <mod>

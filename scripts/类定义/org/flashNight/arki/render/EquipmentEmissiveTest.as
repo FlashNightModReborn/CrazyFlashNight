@@ -181,6 +181,63 @@ class org.flashNight.arki.render.EquipmentEmissiveTest {
         EquipmentEmissiveController.dispose(sword);
         check(Number(rows()[0][9])==1.05,"ending the blade contribution cannot leave dimmed armor cached");
     }
+    private static function modAndGunRegressions(world:MovieClip):Void {
+        clearActors(world);EquipmentLightBridge.resetScene();
+        var a:MovieClip=actor(world,"modHero");a._x=200;a._y=240;_root.控制目标=a._name;
+        var p1:MovieClip=a.createEmptyMovieClip("pistol1",a.getNextHighestDepth());a.手枪_引用=p1;
+        p1.beginFill(0);p1.moveTo(-4,-4);p1.lineTo(4,-4);p1.lineTo(4,4);p1.lineTo(-4,4);p1.endFill();p1._x=15;p1._y=-65;
+        var p2:MovieClip=a.createEmptyMovieClip("pistol2",a.getNextHighestDepth());a.手枪2_引用=p2;
+        p2.beginFill(0);p2.moveTo(-4,-4);p2.lineTo(4,-4);p2.lineTo(4,4);p2.lineTo(-4,4);p2.endFill();p2._x=-15;p2._y=-65;
+        // Multiple distinct-channel mods on one armor piece aggregate instead of shadowing by install order
+        var mPaint:Object=refFor(a,"上装装备");mPaint.来源插件="上色涂料";
+        var mSand:Object=refFor(a,"上装装备");mSand.来源插件="防沙皮革";
+        var mMoon:Object=refFor(a,"上装装备");mMoon.来源插件="月之精华";
+        EquipmentEmissiveController.initialize(mPaint,{group:"body",radius:165,energy:0.68,color:0xB8F27C,channel:"mod_paint"});
+        EquipmentEmissiveController.initialize(mSand,{group:"body",radius:215,energy:0.75,color:0x8CC6D8,channel:"mod_sand_leather"});
+        EquipmentEmissiveController.initialize(mMoon,{group:"body",radius:255,energy:1.05,color:0xE6F0FF,channel:"mod_moon_essence"});
+        var data:Array=rows();
+        check(data.length==1 && Number(data[0][7])==255 && Number(data[0][9])>1.05 && Number(data[0][9])<=1.32,
+            "multiple distinct-channel mods on one armor slot aggregate to max radius with bounded energy");
+        // Builtin weaker armor + stronger distinct-channel mod upgrades radius instead of being swallowed
+        var weakArmor:Object=refFor(a,"脚部装备");
+        var nanoShoe:Object=refFor(a,"脚部装备");nanoShoe.来源插件="纳米执行单元";
+        EquipmentEmissiveController.dispose(mPaint);EquipmentEmissiveController.dispose(mSand);EquipmentEmissiveController.dispose(mMoon);
+        EquipmentEmissiveController.initialize(weakArmor,{group:"body",radius:175,energy:0.46,color:0x7496F0});
+        EquipmentEmissiveController.initialize(nanoShoe,{group:"auto",radius:245,energy:1.00,color:0xC8E6FF,channel:"mod_nano"});
+        data=rows();
+        check(data.length==1 && Number(data[0][7])==245 && Number(data[0][9])>1.00 && Number(data[0][9])<=1.25,
+            "auto mod on armor resolves to body and upgrades weaker native armor without channel collision");
+        // Large compatible-color body (275) + blade (245) still merge into one lamp under 320 ceiling
+        EquipmentEmissiveController.dispose(weakArmor);EquipmentEmissiveController.dispose(nanoShoe);
+        var bigArmor:Object=refFor(a,"上装装备"),bigSword:Object=refFor(a,"刀");
+        EquipmentEmissiveController.initialize(bigArmor,{group:"body",radius:275,energy:0.96,color:0x7496F0});
+        EquipmentEmissiveController.initialize(bigSword,{group:"blade",radius:245,energy:1.02,color:0x8E88FF});
+        data=rows();
+        check(data.length==1 && Number(data[0][7])>=275 && Number(data[0][7])<=320 && Number(data[0][9])==1.5,
+            "expanded compatible body and blade radii still coalesce within the 320 contract ceiling");
+        EquipmentEmissiveController.dispose(bigArmor);EquipmentEmissiveController.dispose(bigSword);
+        // auto mod on long gun only illuminates while holding long gun, never when holstered
+        a.攻击模式="兵器";a.man.兵器使用标签=true;
+        var rifleMod:Object=refFor(a,"长枪");rifleMod.来源插件="纳米执行单元";
+        EquipmentEmissiveController.initialize(rifleMod,{group:"auto",radius:245,energy:1.00,color:0xC8E6FF,channel:"mod_nano"});
+        check(rows().length==0,"auto emissive mod on holstered long gun does not illuminate from backpack");
+        a.攻击模式="长枪";a.man.兵器使用标签=false;EquipmentEmissiveController.update(rifleMod);
+        data=rows();
+        check(data.length==1 && Number(data[0][2])==0 && Number(data[0][7])==245,"auto emissive mod on held long gun illuminates radially");
+        a.攻击模式="空手";EquipmentEmissiveController.update(rifleMod);
+        check(rows().length==0,"stowing the long gun immediately extinguishes its radial mod light");
+        EquipmentEmissiveController.dispose(rifleMod);
+        // Dual pistols with auto emissive coalesce into one held-weapon lamp
+        a.攻击模式="双枪";
+        var g1:Object=refFor(a,"手枪");g1.来源插件="骨约晨星";
+        var g2:Object=refFor(a,"手枪2");g2.来源插件="骨约晨星";
+        EquipmentEmissiveController.initialize(g1,{group:"auto",radius:250,energy:1.05,color:0xDCEBFF,channel:"mod_bone_morningstar"});
+        EquipmentEmissiveController.initialize(g2,{group:"auto",radius:250,energy:1.05,color:0xDCEBFF,channel:"mod_bone_morningstar"});
+        data=rows();
+        check(data.length==1 && Number(data[0][7])==250 && Number(data[0][9])>1.05 && Number(data[0][9])<=1.32,
+            "dual pistols with radial emissive mods coalesce into a single bounded lamp");
+        EquipmentEmissiveController.dispose(g1);EquipmentEmissiveController.dispose(g2);
+    }
     public static function runAllTests():Void {
         passed = failed = 0;
         var oldWorld = _root.gameworld, oldClock = _root.帧计时器, oldPause = _root.暂停, oldHero = _root.控制目标;
@@ -316,6 +373,7 @@ class org.flashNight.arki.render.EquipmentEmissiveTest {
             benchmark(world,5,true,20,true);
             cacheRegressions(world);
             brightnessRegressions(world);
+            modAndGunRegressions(world);
             clearActors(world);EquipmentLightBridge.resetScene();_root.控制目标="capacityHero";
             for(i=0;i<52;i++) {
                 var capped:MovieClip=actor(world,"capped"+i);

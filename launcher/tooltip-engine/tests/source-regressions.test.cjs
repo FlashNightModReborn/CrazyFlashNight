@@ -70,6 +70,35 @@ test('EquipmentEmissiveAssetTest: flashlight, laser and all authored emissions',
     for (const item of authored) {
         assert.ok(E.EquipmentLightingInfoBuilder.build(ctx, item, null, false).join('').includes('【照明效果】'), item.name);
     }
+    const bodyMods = ['上色涂料', '防沙皮革', '月之碎片', '月之精华', '能量干扰盾'];
+    const universalMods = ['骨芯颅印', '骨誓铭牌', '骨约晨星', '纳米执行单元'];
+    const bladeGunMods = ['电击导能柄', '赤旌熔脊柄'];
+    for (const name of bodyMods) {
+        const html = E.ModStatBuilder.build(context(production, { registeredModName: name }), name).join('');
+        assert.ok(html.includes('【照明效果】') && html.includes('穿戴时持续照亮自身周围'), name);
+    }
+    for (const name of universalMods) {
+        const html = E.ModStatBuilder.build(context(production, { registeredModName: name }), name).join('');
+        assert.ok(html.includes('【照明效果】') && html.includes('安装于防具时穿戴持续照亮自身周围；安装于武器时持用照亮近处，收起后熄灭。'), name);
+    }
+    for (const name of bladeGunMods) {
+        const html = E.ModStatBuilder.build(context(production, { registeredModName: name }), name).join('');
+        assert.ok(html.includes('【照明效果】') && html.includes('持用兵器或持枪时照亮近处，收起后熄灭。'), name);
+    }
+    for (const name of ['白色涂料', '异形龙骨碎片', '矢量偏转枪盾']) {
+        const html = E.EquipmentLightingInfoBuilder.build(ctx, production.mods[name], null, true).join('');
+        assert.equal(html, '', name + ' should remain non-emissive');
+    }
+    const installedGun = {
+        use: '长枪',
+        lifecycle: {
+            attr_equipmentEmissive: {
+                init: { initRoutines: '装备自发光初始化', initParam: { group: 'gun', radius: 245, energy: 1.0, color: 13166335 } }
+            }
+        }
+    };
+    const gunText = E.EquipmentLightingInfoBuilder.build(ctx, installedGun, null, false).join('');
+    assert.ok(gunText.includes('【照明效果】') && gunText.includes('持枪时照亮近处，收枪后熄灭。'));
 });
 
 test('SheriffArsenalTest: built-in flashlight describes the asserted 20-point bonus', () => {

@@ -29,8 +29,23 @@
                 </magicdefence>
             </merge>
         </stats>
-        <description>功能性涂层,提供多种属性防护。</description>
+        <description>功能性蓄光示廓涂层,提供多种属性防护,暗处会散发微弱蓄光勾勒周身轮廓。</description>
         <tag>表面涂层</tag>
+        <lifecycle>
+            <attr_equipmentEmissive>
+                <skillInteraction>independent</skillInteraction>
+                <init>
+                    <initRoutines>装备自发光初始化</initRoutines>
+                    <initParam>
+                        <group>body</group>
+                        <radius>165</radius>
+                        <energy>0.68</energy>
+                        <color>12120700</color>
+                        <channel>mod_paint</channel>
+                    </initParam>
+                </init>
+            </attr_equipmentEmissive>
+        </lifecycle>
     </mod>
 
     <mod>

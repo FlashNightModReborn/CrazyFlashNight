@@ -44,6 +44,22 @@
         </skillSwitch>
         <description>多股编缆与陀螺仪阵列。对刀剑与手套提升近战威力、命中与闪避;用于枪械时不提供属性,但赋予闪现。</description>
         <tag>挂饰</tag>
+        <lifecycle>
+            <attr_equipmentEmissive>
+                <skillInteraction>independent</skillInteraction>
+                <init>
+                    <initRoutines>装备自发光初始化</initRoutines>
+                    <initParam>
+                        <group>auto</group>
+                        <radius>250</radius>
+                        <energy>1.05</energy>
+                        <color>14478335</color>
+                        <channel>mod_bone_morningstar</channel>
+                    </initParam>
+                </init>
+                <cycle><cycleRoutines>装备自发光周期</cycleRoutines></cycle>
+            </attr_equipmentEmissive>
+        </lifecycle>
     </mod>
 
     <mod>
@@ -132,5 +148,21 @@
         <description>可编程分子机器集群,全面提升装备伤害输出能力。
         内置高能量密度电源,可为其他电子设备供能。</description>
         <tag>核心模块</tag>
+        <lifecycle>
+            <attr_equipmentEmissive>
+                <skillInteraction>independent</skillInteraction>
+                <init>
+                    <initRoutines>装备自发光初始化</initRoutines>
+                    <initParam>
+                        <group>auto</group>
+                        <radius>245</radius>
+                        <energy>1.00</energy>
+                        <color>13166335</color>
+                        <channel>mod_nano</channel>
+                    </initParam>
+                </init>
+                <cycle><cycleRoutines>装备自发光周期</cycleRoutines></cycle>
+            </attr_equipmentEmissive>
+        </lifecycle>
     </mod>
 </root>

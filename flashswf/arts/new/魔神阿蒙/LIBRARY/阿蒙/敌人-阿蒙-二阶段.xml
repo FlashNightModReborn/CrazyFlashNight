@@ -71,6 +71,10 @@
 
 免疫击退 = true;
 
+// a1 索敌门槛：X 轴 450 / 纵深 300。触发判定与远程齐射都读这两个值，改一处即可。
+a1索敌范围 = 450;
+a1纵深范围 = 300;
+
 if(!身高){
 	身高 = 150 + random(200);
 	空手攻击力_min = 120 * 身高/150;
@@ -282,7 +286,9 @@ if(!身高){
       {
          var 距离X = Math.abs(_parent._x - 敌方目标._x);
          var 距离Z = Math.abs(_parent.Z轴坐标 - 敌方目标.Z轴坐标);
-         if(距离X < 450 and 距离Z <= 300)
+         var 范围X = (_parent.a1索敌范围 != undefined) ? _parent.a1索敌范围 : 450;
+         var 范围Z = (_parent.a1纵深范围 != undefined) ? _parent.a1纵深范围 : 300;
+         if(距离X < 范围X and 距离Z <= 范围Z)
          {
             play();
             if(random(_parent.攻击欲望) == 0)
