@@ -1,0 +1,66 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/原序D12棱堡/分件/deploy_SYM_beam_inner/s268" itemID="6b200000-0503dda6" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="s268">
+      <layers>
+        <DOMLayer name="s268" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0" b="0.0122070312" c="-0.087890625" d="0" tx="32" ty="24"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#23303A"/>
+                        <GradientEntry ratio="0.09" color="#74808B"/>
+                        <GradientEntry ratio="0.16" color="#9EACB8"/>
+                        <GradientEntry ratio="0.22" color="#BFCBD5"/>
+                        <GradientEntry ratio="0.26" color="#DAE5E9"/>
+                        <GradientEntry ratio="0.31" color="#8996A1"/>
+                        <GradientEntry ratio="0.46" color="#74808B"/>
+                        <GradientEntry ratio="0.51" color="#53616D"/>
+                        <GradientEntry ratio="0.7" color="#29323C"/>
+                        <GradientEntry ratio="0.82" color="#455561"/>
+                        <GradientEntry ratio="0.94" color="#74808B"/>
+                        <GradientEntry ratio="1" color="#202934"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="0.8" scaleMode="normal" caps="none" joints="bevel">
+                        <fill>
+                          <SolidColor color="#090A0B"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!700 280|640 340|640 620|700 680|3460 680|3520 620|3520 340|3460 280|700 280" fillStyle0="1" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="1" scaleMode="normal" caps="none" joints="bevel">
+                        <fill>
+                          <SolidColor color="#A3A9AB"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!700 300|3420 300" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

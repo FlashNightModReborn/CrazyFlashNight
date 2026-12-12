@@ -1,0 +1,55 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/原序D12棱堡/分件/deploy_SYM_case/s263" itemID="6b200000-068a034f" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="s263">
+      <layers>
+        <DOMLayer name="s263" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#090A0B"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!518 340|618 540|691 540|591 340|518 340" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="0.95" scaleMode="normal" caps="none" joints="bevel">
+                        <fill>
+                          <SolidColor color="#8A9093"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!594 350|694 540" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="0.7" scaleMode="normal" caps="none" joints="bevel">
+                        <fill>
+                          <SolidColor color="#60666A"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!630 540|694 540" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

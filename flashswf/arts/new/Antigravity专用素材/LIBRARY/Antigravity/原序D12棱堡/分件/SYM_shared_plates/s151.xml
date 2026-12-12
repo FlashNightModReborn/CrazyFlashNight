@@ -1,0 +1,65 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/原序D12棱堡/分件/SYM_shared_plates/s151" itemID="6b200000-0badcd9f" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="s151">
+      <layers>
+        <DOMLayer name="s151" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#171C22"/>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="0.73" scaleMode="normal" caps="none" joints="bevel">
+                        <fill>
+                          <SolidColor color="#090A0B"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!7260 4660|7230 4680|7230 4800|7270 4800|7260 4660" fillStyle0="1" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#31373B"/>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="1.15" scaleMode="normal" caps="none" joints="bevel">
+                        <fill>
+                          <SolidColor color="#090A0B"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!5860 4090|5830 4120|5830 4660|5910 4680|5910 4770|5940 4790|7230 4800|7230 4680|7270 4660|7270 4120|7240 4090|5860 4090" fillStyle0="1" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#15181C"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!7230 4140|7150 4170|6650 4180|5990 4160|5840 4200|5830 4660|5910 4680|5910 4770|5970 4800|6940 4800|6960 4770|7230 4800|7230 4680|7270 4660|7270 4140|7230 4140" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

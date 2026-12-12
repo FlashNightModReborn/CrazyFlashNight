@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/原序D12棱堡/分件/deploy_SYM_lid/s48" itemID="6b200000-00304ec8" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="s48">
+      <layers>
+        <DOMLayer name="s48" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="2.1" scaleMode="normal" caps="none" joints="bevel">
+                        <fill>
+                          <SolidColor color="#74808B"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!8380 3780|8340 3880" strokeStyle="1"/>
+                    <Edge edges="!8540 3780|8500 3880" strokeStyle="1"/>
+                    <Edge edges="!8700 3780|8660 3880" strokeStyle="1"/>
+                    <Edge edges="!8860 3780|8820 3880" strokeStyle="1"/>
+                    <Edge edges="!9020 3780|8980 3880" strokeStyle="1"/>
+                    <Edge edges="!9180 3780|9140 3880" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

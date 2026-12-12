@@ -1,0 +1,296 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/原序D12棱堡/组件/炮焰" itemID="6b200000-01fc74cf">
+  <timeline>
+    <DOMTimeline name="炮焰">
+      <layers>
+        <DOMLayer name="停帧" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728" duration="7">
+              <Actionscript>
+                <script><![CDATA[stop();]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="叠加层" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/turret_muzzle_fx_muzzle_fx_00/fx" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/SYM_turret_blast/jet" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <matrix>
+                    <Matrix a="1.05000305" b="-0.0472564697" d="1.04299927" tx="768" ty="193"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/SYM_turret_blast/spray" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <matrix>
+                    <Matrix a="1.05000305" b="-0.0472564697" d="1.04299927" tx="768" ty="193"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/SYM_turret_blast/jet" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <matrix>
+                    <Matrix a="0.520004272" b="0.0234069824" d="-0.623886108" tx="806" ty="248"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="0.86"/>
+                  </color>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/SYM_turret_blast/tracer" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <matrix>
+                    <Matrix a="0.520004272" b="0.0234069824" d="-0.623886108" tx="806" ty="248"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="0.86"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/turret_muzzle_fx_muzzle_fx_01/fx" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/SYM_turret_blast/jet" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <matrix>
+                    <Matrix a="0.619995117" b="-0.0278930664" d="0.683273315" tx="768" ty="193"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="0.86"/>
+                  </color>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/SYM_turret_blast/tracer" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <matrix>
+                    <Matrix a="0.619995117" b="-0.0278930664" d="0.683273315" tx="768" ty="193"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="0.86"/>
+                  </color>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/SYM_turret_blast/jet" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <matrix>
+                    <Matrix b="0.0449981689" d="-1.00999451" tx="806" ty="248"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/SYM_turret_blast/spray" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <matrix>
+                    <Matrix b="0.0449981689" d="-1.00999451" tx="806" ty="248"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/turret_muzzle_fx_muzzle_fx_02/fx" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/SYM_turret_blast/jet" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <matrix>
+                    <Matrix a="0.979995728" b="-0.0440979004" d="0.996795654" tx="768" ty="193"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/SYM_turret_blast/spray" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <matrix>
+                    <Matrix a="0.979995728" b="-0.0440979004" d="0.996795654" tx="768" ty="193"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/SYM_turret_blast/jet" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <matrix>
+                    <Matrix a="0.919998169" b="0.0413970947" d="-0.861480713" tx="806" ty="248"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/SYM_turret_blast/tracer" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <matrix>
+                    <Matrix a="0.919998169" b="0.0413970947" d="-0.861480713" tx="806" ty="248"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/turret_muzzle_fx_muzzle_fx_03/fx" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/SYM_turret_blast/jet" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <matrix>
+                    <Matrix a="0.970001221" b="-0.0436553955" d="0.891174316" tx="768" ty="193"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/SYM_turret_blast/tracer" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <matrix>
+                    <Matrix a="0.970001221" b="-0.0436553955" d="0.891174316" tx="768" ty="193"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/SYM_turret_blast/jet" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <matrix>
+                    <Matrix a="0.61000061" b="0.0274505615" d="-0.752593994" tx="806" ty="248"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="0.86"/>
+                  </color>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/SYM_turret_blast/spray" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <matrix>
+                    <Matrix a="0.61000061" b="0.0274505615" d="-0.752593994" tx="806" ty="248"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="0.86"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/turret_muzzle_fx_muzzle_fx_04/fx" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/SYM_turret_blast/jet" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <matrix>
+                    <Matrix a="0.539993286" b="-0.024307251" d="0.70640564" tx="768" ty="193"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="0.86"/>
+                  </color>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/SYM_turret_blast/spray" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <matrix>
+                    <Matrix a="0.539993286" b="-0.024307251" d="0.70640564" tx="768" ty="193"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <color>
+                    <Color alphaMultiplier="0.86"/>
+                  </color>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/SYM_turret_blast/jet" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <matrix>
+                    <Matrix a="0.949996948" b="0.042755127" d="-0.879302979" tx="806" ty="248"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/SYM_turret_blast/tracer" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <matrix>
+                    <Matrix a="0.949996948" b="0.042755127" d="-0.879302979" tx="806" ty="248"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/turret_muzzle_fx_muzzle_fx_05/fx" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/SYM_turret_blast/jet" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <matrix>
+                    <Matrix a="1.08000183" b="-0.0485992432" d="0.956512451" tx="768" ty="193"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/SYM_turret_blast/tracer" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <matrix>
+                    <Matrix a="1.08000183" b="-0.0485992432" d="0.956512451" tx="768" ty="193"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/SYM_turret_blast/jet" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <matrix>
+                    <Matrix a="1.02000427" b="0.0458984375" d="-1.02319336" tx="806" ty="248"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/SYM_turret_blast/spray" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <matrix>
+                    <Matrix a="1.02000427" b="0.0458984375" d="-1.02319336" tx="806" ty="248"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

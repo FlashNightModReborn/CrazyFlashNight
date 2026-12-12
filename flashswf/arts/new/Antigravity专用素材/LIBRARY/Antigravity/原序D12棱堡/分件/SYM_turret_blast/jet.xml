@@ -1,0 +1,122 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/原序D12棱堡/分件/SYM_turret_blast/jet" itemID="6b200000-0ca3f83b" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="jet">
+      <layers>
+        <DOMLayer name="jet" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <RadialGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0.14831543" d="0.0952148438" tx="74.5" ty="-20"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#FFF4A3" alpha="0.98"/>
+                        <GradientEntry ratio="0.24" color="#FFA225" alpha="0.76"/>
+                        <GradientEntry ratio="0.65" color="#FF5B04" alpha="0.3"/>
+                        <GradientEntry ratio="1" color="#E93700" alpha="0"/>
+                      </RadialGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-940 -160[-940 1160 1360 1160[3920 1160 3920 -160[3920 -1960 1360 -1960[-940 -1960 -940 -160" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0.0317382812" d="0.0219726562" tx="-27" ty="-19"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#FF5A09" alpha="0"/>
+                        <GradientEntry ratio="0.85" color="#FF8722" alpha="0.8"/>
+                        <GradientEntry ratio="1" color="#FFF0A3"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-1060 -340|-1060 -280|-480 -280|-20 -180|-40 -380|-1060 -340" fillStyle0="1"/>
+                    <Edge edges="!-840 280|-840 340|-80 320|-80 200|-840 280" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FF4607"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-80 -200|-80 200|980 600|800 440|2200 880|1680 480|3600 860|2660 460|4840 380|4140 260|6480 -80|4100 -220|4880 -440|2680 -500|4660 -1240|2260 -820|3400 -1740|1460 -1060|2020 -2200|780 -880|920 -1540|320 -440|400 -720|-80 -200" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FF8605"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-60 -160|-60 160|1440 600|1180 320|2520 520|1960 260|4020 380|3260 220|6020 -80|3700 -200|4140 -420|2340 -400|3620 -940|1860 -640|2540 -1280|1020 -580|1580 -1580|640 -560|780 -1000|-60 -160" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0.191040039" d="0.0500488281" tx="152.5" ty="-51"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#FFF78B"/>
+                        <GradientEntry ratio="0.42" color="#FFC60E"/>
+                        <GradientEntry ratio="1" color="#FF4700"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-80 -160|-80 180|580 280|2220 620|1480 220|3700 320|3260 180|6180 -80|2460 -300|3580 -640|1660 -420|2380 -1020|860 -440|1040 -920|-80 -160" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFF479"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-100 -200|-100 140|340 220|1620 340|1360 220|2860 300|1980 160|4520 -80|1880 -240|2640 -560|1060 -340|1500 -800|560 -360|720 -640|-100 -200" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFFFFF"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-100 -140|-80 120|1260 220|820 120|2260 180|1760 80|3820 -60|1320 -140|1720 -340|740 -160|900 -380|-100 -140" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFFFBA"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!2180 -220|3260 -200|4020 -380|2180 -220" fillStyle0="1"/>
+                    <Edge edges="!3480 240|4720 300|5340 180|3480 240" fillStyle0="1"/>
+                    <Edge edges="!3960 -100|5260 -40|6620 -120|3960 -100" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

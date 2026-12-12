@@ -1,0 +1,102 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/原序D12棱堡/分件/SYM_mount/saddle" itemID="6b200000-0cd6a491" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="saddle">
+      <layers>
+        <DOMLayer name="saddle" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#090E12"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!1780 3480|2140 3440|2220 3000|2880 2820|3100 3500|3560 3480|3600 3240|3360 3080|3140 2400|2940 2320|2040 2560|1860 2720|1780 3480" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0" b="0.0317382812" c="-0.0500488281" d="0" tx="93" ty="145"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#97A9B5"/>
+                        <GradientEntry ratio="0.08" color="#536370"/>
+                        <GradientEntry ratio="0.23" color="#354049"/>
+                        <GradientEntry ratio="0.54" color="#2D353D"/>
+                        <GradientEntry ratio="0.57" color="#202932"/>
+                        <GradientEntry ratio="1" color="#0D1419"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!1860 3420|2080 3400|2160 2940|2940 2740|3160 3420|3480 3400|3500 3280|3300 3120|3080 2440|2920 2380|2040 2620|1920 2760|1860 3420" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#9CAEBB"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!2080 2620|2040 2700|3040 2440|2920 2380|2080 2620" fillStyle0="1"/>
+                    <Edge edges="!3060 2520|3200 3080|3280 3120|3120 2620|3060 2520" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#131A20"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!2020 2680|2100 2960|2900 2720|2820 2460|2020 2680" fillStyle0="1"/>
+                    <Edge edges="!3020 2780|3120 3100|3200 3100|3100 2760|3020 2780" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#475866"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!2180 2700|2240 2880|2300 2860|2240 2680|2180 2700" fillStyle0="1"/>
+                    <Edge edges="!2360 2660|2420 2840|2480 2820|2420 2640|2360 2660" fillStyle0="1"/>
+                    <Edge edges="!2540 2600|2600 2780|2660 2760|2600 2580|2540 2600" fillStyle0="1"/>
+                    <Edge edges="!2720 2560|2780 2740|2840 2720|2780 2540|2720 2560" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#0B0F13"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!2900 2520|2880 2600|2960 2680|3060 2640|3080 2540|2980 2480|2900 2520" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#A9BAC6"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!2940 2540|2920 2580|2960 2620|3020 2600|3040 2560|3000 2520|2940 2540" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

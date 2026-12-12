@@ -1,0 +1,63 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/原序D12棱堡/分件/SYM_mount/turretIcon" itemID="6b200000-0c2d9b57" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="turretIcon">
+      <layers>
+        <DOMLayer name="turretIcon" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#24130F"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!140 20|20 260|20 400|100 460|380 460|460 400|460 260|340 20|140 20" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FF9B1D"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!180 40|120 160|180 240|300 240|360 160|300 40|180 40" fillStyle0="1"/>
+                    <Edge edges="!80 240|20 340|80 440|180 440|240 340|180 240|80 240" fillStyle0="1"/>
+                    <Edge edges="!300 240|240 340|300 440|400 440|460 340|400 240|300 240" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#351A11"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!200 100|180 160|200 200|280 200|300 160|280 100|200 100" fillStyle0="1"/>
+                    <Edge edges="!100 300|80 340|100 380|160 380|180 340|160 300|100 300" fillStyle0="1"/>
+                    <Edge edges="!320 300|300 340|320 380|380 380|400 340|380 300|320 300" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFF3BA"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!180 40|160 80|320 80|300 40|180 40" fillStyle0="1"/>
+                    <Edge edges="!80 240|60 280|200 280|180 240|80 240" fillStyle0="1"/>
+                    <Edge edges="!300 240|280 280|420 280|400 240|300 240" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

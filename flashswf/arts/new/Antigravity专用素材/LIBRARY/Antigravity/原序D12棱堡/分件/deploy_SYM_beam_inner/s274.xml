@@ -1,0 +1,37 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/原序D12棱堡/分件/deploy_SYM_beam_inner/s274" itemID="6b200000-078b04b2" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="s274">
+      <layers>
+        <DOMLayer name="s274" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#090A0B"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!790 380|760 410|760 530|790 560|3250 560|3280 530|3280 410|3250 380|790 380" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#74808B"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!800 440|780 460|780 480|800 500|3200 500|3220 480|3220 460|3200 440|800 440" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

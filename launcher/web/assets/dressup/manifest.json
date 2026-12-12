@@ -1,6 +1,6 @@
 {
   "schema": "cf7-dressup-manifest-v1",
-  "generatedAt": "2026-12-08T10:25:10+0800",
+  "generatedAt": "2026-12-12T22:58:59+0800",
   "genders": [
     "男",
     "女"
@@ -23349,6 +23349,21 @@
         }
       },
       "sourceFile": "武器_长枪_发射器.xml"
+    },
+    "D-12 棱堡链炮": {
+      "use": "长枪",
+      "icon": "Antigravity-D12棱堡链炮",
+      "dressup": "枪-长枪-Antigravity-D12棱堡链炮",
+      "helmet": false,
+      "fieldsByGender": {
+        "男": {
+          "长枪_装扮": "枪-长枪-Antigravity-D12棱堡链炮"
+        },
+        "女": {
+          "长枪_装扮": "枪-长枪-Antigravity-D12棱堡链炮"
+        }
+      },
+      "sourceFile": "武器_长枪_压制机枪.xml"
     }
   },
   "skinKeys": {
@@ -157586,6 +157601,67 @@
           "height": 360,
           "originX": 330.1,
           "originY": 325.9
+        }
+      ]
+    },
+    "枪-长枪-Antigravity-D12棱堡链炮": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/new/Antigravity专用素材.swf",
+        "symbolName": "Antigravity/原序D12棱堡/枪-长枪-Antigravity-D12棱堡链炮",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "长枪"
+      ],
+      "items": [
+        "D-12 棱堡链炮"
+      ],
+      "sourceFiles": [
+        "武器_长枪_压制机枪.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Antigravity专用素材.swf",
+        "sourceSha256": "b987e60e73d4e7553c5df532586fdb0adf9dcb09cacdacf0b13108f969c4a45d",
+        "rootId": 353,
+        "linkage": "枪-长枪-Antigravity-D12棱堡链炮",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "cebd0af27083f5d73554c584324ce886eb92e41f73e248c9f94228f202a15c35",
+        "placements": [],
+        "images": {
+          "skins/8b4ba6bb_1__4108d2dfb6e176829dba.png": {
+            "fileSha256": "4108d2dfb6e176829dbae41f3604dc499d8cbfa8db5ca1178d2e80d5a50fd4b8",
+            "rgbaSha256": "d9e64d661981896abe9a8883090444dbb32f45db9dd3109e17e8e9e83ec60e7e"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 24.0,
+        "frameCount": 1,
+        "uri": "skins/8b4ba6bb_1__4108d2dfb6e176829dba.png",
+        "width": 1639,
+        "height": 615,
+        "playback": "static",
+        "sourceFrameCount": 1,
+        "timelineScriptFrames": [
+          1
+        ],
+        "hasFrame1Stop": true
+      },
+      "frames": [
+        {
+          "uri": "skins/8b4ba6bb_1__4108d2dfb6e176829dba.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 1639,
+          "height": 615,
+          "originX": 152.1,
+          "originY": 179.6
         }
       ]
     }

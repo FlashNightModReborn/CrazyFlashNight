@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/原序D12棱堡/分件/deploy_SYM_beam_inner/s285" itemID="6b200000-0acb3032" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="s285">
+      <layers>
+        <DOMLayer name="s285" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <RadialGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0.0146484375" d="0.0146673584" tx="179" ty="24"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#E0FFFF"/>
+                        <GradientEntry ratio="0.25" color="#68FFFF" alpha="0.75"/>
+                        <GradientEntry ratio="0.57" color="#00E5FF" alpha="0.43"/>
+                        <GradientEntry ratio="1" color="#007CFF" alpha="0"/>
+                      </RadialGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!3340 480[3340 558 3386 621[3432 684 3506 708[3580 732 3654 708[3728 684 3774 621[3820 558 3820 480[3820 402 3774 339[3728 276 3654 252[3580 228 3506 252[3432 276 3386 339[3340 402 3340 480" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

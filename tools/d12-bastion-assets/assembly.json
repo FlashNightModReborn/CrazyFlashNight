@@ -1,0 +1,39 @@
+{
+  "sourceDirectory": "flashswf/arts/new/Antigravity素材源稿/原序D12棱堡",
+  "owner": "flashswf/arts/new/Antigravity专用素材",
+  "namespace": "Antigravity/原序D12棱堡",
+  "itemIDPrefix": "6b200000",
+  "holderScale": 0.45,
+  "weapon": {
+    "dressup": "枪-长枪-Antigravity-D12棱堡链炮",
+    "icon": "图标-Antigravity-D12棱堡链炮",
+    "contour": [59.0, 102.0, 802.0, 384.5],
+    "grip": [124.0, 134.0],
+    "muzzle": [802.0, 220.0],
+    "targetLength": 522.6,
+    "dressupScale": 0.703369140625,
+    "dropLength": 402.0,
+    "skillIcons": ["图标-Antigravity-D12棱堡护盾", "图标-Antigravity-D12九管炮台"],
+    "iconCrop": {
+      "center": [472.0, 224.0],
+      "scale": 0.096,
+      "degrees": -43.0
+    }
+  },
+  "tracks": [
+    {"key": "folded_fire_v2", "count": 6, "labelPrefix": "folded", "startFrame": 1},
+    {"key": "unfold_v2", "count": 9, "labelPrefix": "unfold", "startFrame": 7},
+    {"key": "turret_fire_v2", "count": 6, "labelPrefix": "turret", "startFrame": 16},
+    {"key": "shield_deploy", "count": 11, "labelPrefix": "deploy", "startFrame": 22},
+    {"key": "shield_cycle", "count": 4, "labelPrefix": "cycle", "startFrame": 33, "extractBarrier": true},
+    {"key": "shield_hit", "count": 3, "labelPrefix": "hit", "startFrame": 37},
+    {"key": "shield_shatter", "count": 5, "labelPrefix": "shatter", "startFrame": 40}
+  ],
+  "overlays": [
+    {"name": "热低", "track": "folded_heat_low", "count": 4, "prependEmpty": false},
+    {"name": "热中", "track": "turret_heat_mid", "count": 9, "prependEmpty": false},
+    {"name": "热口", "track": "turret_heat_muzzle", "count": 9, "prependEmpty": false},
+    {"name": "重焰", "track": "folded_muzzle_fx", "count": 4, "prependEmpty": true},
+    {"name": "炮焰", "track": "turret_muzzle_fx", "count": 6, "prependEmpty": true}
+  ]
+}

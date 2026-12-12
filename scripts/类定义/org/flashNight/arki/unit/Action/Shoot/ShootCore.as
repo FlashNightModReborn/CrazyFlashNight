@@ -154,7 +154,7 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
     public static function isPresentationControlled(core:Object):Boolean {
         return _root.gameworld.__combatAdmitted === false
             || core.__cf6VehicleOwner!==undefined || core.__cf6TraversalOwner!==undefined
-            || core.__cf6ElevatorPoseOwner!==undefined;
+            || core.__cf6ElevatorPoseOwner!==undefined || core.__d12TurretRooted === true;
     }
     public static function isAnyShooting(core:Object):Boolean {
         if (!core) return false;

@@ -1,0 +1,50 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/原序D12棱堡/分件/SYM_bastion_gate/rim" itemID="6b200000-01f11d63" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="rim">
+      <layers>
+        <DOMLayer name="rim" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#2BECFF"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-520 -2000|-440 -2020|-640 -2440|-1320 -2960|-1680 -3020|-740 -2360|-520 -2000" fillStyle0="1"/>
+                    <Edge edges="!-520 2000|-740 2360|-1680 3020|-1320 2960|-640 2440|-440 2020|-520 2000" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#C3FFFF"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-1080 -2640|-920 -2640|-1560 -3100|-2040 -3240|-1080 -2640" fillStyle0="1"/>
+                    <Edge edges="!-1080 2640|-2040 3240|-1560 3100|-920 2640|-1080 2640" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#9AF7FF" alpha="0.72"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-820 -2280|-1080 -2260|-1380 -2460|-1440 -2620|-1460 -2420|-1080 -2180|-820 -2280" fillStyle0="1"/>
+                    <Edge edges="!-820 2280|-1080 2180|-1460 2420|-1440 2620|-1380 2460|-1080 2260|-820 2280" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

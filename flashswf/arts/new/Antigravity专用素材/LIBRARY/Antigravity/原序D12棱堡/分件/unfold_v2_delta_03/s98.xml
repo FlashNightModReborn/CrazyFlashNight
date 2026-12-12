@@ -1,0 +1,90 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/原序D12棱堡/分件/unfold_v2_delta_03/s98" itemID="6b200000-0b65770e" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="s98">
+      <layers>
+        <DOMLayer name="s98" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0" b="0.00946044922" c="-0.00946044922" d="0" ty="220.65"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#0D1013"/>
+                        <GradientEntry ratio="0.1" color="#242B32"/>
+                        <GradientEntry ratio="0.17" color="#48545F"/>
+                        <GradientEntry ratio="0.2" color="#8998A4"/>
+                        <GradientEntry ratio="0.22" color="#BFCBD5"/>
+                        <GradientEntry ratio="0.25" color="#627382"/>
+                        <GradientEntry ratio="0.28" color="#2D3741"/>
+                        <GradientEntry ratio="0.36" color="#1D2228"/>
+                        <GradientEntry ratio="0.62" color="#101419"/>
+                        <GradientEntry ratio="0.77" color="#0D1013"/>
+                        <GradientEntry ratio="0.91" color="#1D2228"/>
+                        <GradientEntry ratio="1" color="#0D1013"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="0.52" scaleMode="normal" caps="none" joints="bevel">
+                        <fill>
+                          <SolidColor color="#090A0B"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!10910 4260|10910 4370|14680 4340|14680 4260|10910 4260" fillStyle0="1" strokeStyle="1"/>
+                    <Edge edges="!10910 4380|10900 4470|14680 4430|14680 4380|10910 4380" fillStyle0="1" strokeStyle="1"/>
+                    <Edge edges="!9740 4260|9740 4520|9760 4520|9760 4570|14680 4570|14680 4480|10890 4480|10880 4500|10240 4480|10630 4470|10610 4450|10610 4260|9740 4260" fillStyle0="1" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#0B0C0D"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!13770 4260|13770 4350|13830 4350|13830 4260|13770 4260" fillStyle0="1"/>
+                    <Edge edges="!13770 4380|13770 4440|13830 4440|13830 4380|13770 4380" fillStyle0="1"/>
+                    <Edge edges="!13770 4480|13770 4570|13830 4570|13830 4480|13770 4480" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#777F84"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!13840 4260|13840 4350|13870 4350|13870 4260|13840 4260" fillStyle0="1"/>
+                    <Edge edges="!13840 4380|13840 4440|13870 4440|13870 4380|13840 4380" fillStyle0="1"/>
+                    <Edge edges="!13840 4480|13840 4570|13870 4570|13870 4480|13840 4480" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#101720"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!13970 4260|13970 4350|14000 4350|14000 4260|13970 4260" fillStyle0="1"/>
+                    <Edge edges="!13970 4380|13970 4440|14000 4440|14000 4380|13970 4380" fillStyle0="1"/>
+                    <Edge edges="!13970 4480|13970 4570|14000 4570|14000 4480|13970 4480" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

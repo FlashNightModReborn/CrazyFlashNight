@@ -1,0 +1,63 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/原序D12棱堡/分件/turret_fire_v2_delta_04/s220" itemID="6b200000-0eba8c2e" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="s220">
+      <layers>
+        <DOMLayer name="s220" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0.00256347656" d="0.0283813477" tx="785.86" ty="227"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#262936" alpha="0.66"/>
+                        <GradientEntry ratio="0.28" color="#211E22" alpha="0.66"/>
+                        <GradientEntry ratio="0.67" color="#110F11" alpha="0.66"/>
+                        <GradientEntry ratio="1" color="#07090B" alpha="0.66"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!15730 5470|15730 5380|15759 5360|15759 4640|15730 4610|15730 4540|15675 4540|15675 5470|15730 5470" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0.0048828125" d="0.0219726562" tx="798.96" ty="232"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#262936" alpha="0.77"/>
+                        <GradientEntry ratio="0.28" color="#211E22" alpha="0.77"/>
+                        <GradientEntry ratio="0.67" color="#110F11" alpha="0.77"/>
+                        <GradientEntry ratio="1" color="#07090B" alpha="0.77"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!16059 5360|16059 4640|15899 4640|15899 5360|16059 5360" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#080A0B" alpha="0.9"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!16053 5360|16053 4640|16027 4640|16027 5360|16053 5360" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

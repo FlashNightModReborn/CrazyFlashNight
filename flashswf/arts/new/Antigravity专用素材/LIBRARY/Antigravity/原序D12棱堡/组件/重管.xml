@@ -1,0 +1,194 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/原序D12棱堡/组件/重管" itemID="6b200000-072181bb">
+  <timeline>
+    <DOMTimeline name="重管">
+      <layers>
+        <DOMLayer name="停帧" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728" duration="6">
+              <Actionscript>
+                <script><![CDATA[stop();]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="重管" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/SYM_mount/rotor0" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/SYM_mount/edge" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/SYM_mount/rotor1" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/SYM_mount/glint" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <matrix>
+                    <Matrix ty="186"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/SYM_mount/glint" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <matrix>
+                    <Matrix ty="212"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/SYM_mount/glint" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <matrix>
+                    <Matrix ty="241"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/SYM_mount/rotor2" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/SYM_mount/glint" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <matrix>
+                    <Matrix ty="181"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/SYM_mount/glint" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <matrix>
+                    <Matrix ty="213"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/SYM_mount/glint" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <matrix>
+                    <Matrix ty="240"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/SYM_mount/rotor3" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/SYM_mount/glint" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <matrix>
+                    <Matrix ty="178"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/SYM_mount/glint" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <matrix>
+                    <Matrix ty="221"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/SYM_mount/rotor4" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/SYM_mount/glint" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <matrix>
+                    <Matrix ty="184"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/SYM_mount/glint" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <matrix>
+                    <Matrix ty="207"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/SYM_mount/glint" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <matrix>
+                    <Matrix ty="232"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="5" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/SYM_mount/rotor5" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/SYM_mount/glint" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <matrix>
+                    <Matrix ty="188"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/SYM_mount/glint" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <matrix>
+                    <Matrix ty="218"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="Antigravity/原序D12棱堡/分件/SYM_mount/glint" symbolType="graphic" loop="single frame" firstFrame="0">
+                  <matrix>
+                    <Matrix ty="236"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

@@ -1,0 +1,86 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/原序D12棱堡/分件/SYM_bastion_gate/feed" itemID="6b200000-0cfe0f4e" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="feed">
+      <layers>
+        <DOMLayer name="feed" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <RadialGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0.0988769531" d="0.107421875" tx="-74"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#FFF7AF"/>
+                        <GradientEntry ratio="0.3" color="#FFAB15" alpha="0.75"/>
+                        <GradientEntry ratio="1" color="#FF5900" alpha="0"/>
+                      </RadialGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-3100 0[-3100 1760 -1500 1760[140 1760 140 0[140 -1760 -1500 -1760[-3100 -1760 -3100 0" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FF6510"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-2360 -180|-2400 220|-2240 500|-1720 1220|-1900 500|-1240 920|-1520 480|-580 700|-1200 380|40 240|80 -220|-1160 -340|-780 -760|-1760 -380|-1560 -1140|-2140 -300|-2100 -580|-2360 -180" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFC32B"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-2380 -160|-2360 160|-2120 400|-1540 600|-1880 280|-1200 320|-940 220|-40 180|-100 -180|-1500 -240|-1280 -580|-1940 -280|-1860 -660|-2380 -160" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFFFAD"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-2360 -140|-2320 160|-1400 320|-1580 180|80 140|80 -140|-1820 -180|-1700 -320|-2360 -140" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFFFFF"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-2360 -80|-2360 40|-1840 100|-80 80|-100 -60|-1540 -140|-2360 -80" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFE281"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-2100 -640|-1820 -860|-1540 -1520|-2100 -640" fillStyle0="1"/>
+                    <Edge edges="!-1660 540|-1340 1020|-840 1380|-1660 540" fillStyle0="1"/>
+                    <Edge edges="!-1420 -580|-1200 -620|-860 -1040|-1420 -580" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

@@ -1,0 +1,63 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/原序D12棱堡/分件/SYM_heavy_blast/reflection" itemID="6b200000-055d762d" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="reflection">
+      <layers>
+        <DOMLayer name="reflection" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0.0427246094" d="0.0256347656" tx="-37" ty="-20"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#FF4308" alpha="0"/>
+                        <GradientEntry ratio="0.72" color="#FF7C11" alpha="0.52"/>
+                        <GradientEntry ratio="1" color="#FFFF9D" alpha="0.93"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-1400 -400|-1400 -340|-360 -300|-40 -260|-40 -340|-500 -400|-1400 -400" fillStyle0="1"/>
+                    <Edge edges="!-1440 360|-1440 440|-400 420|-40 380|-40 260|-260 340|-1440 360" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0.0140380859" d="0.0354003906" tx="-12.5" ty="-27"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#FF4308" alpha="0"/>
+                        <GradientEntry ratio="0.72" color="#FF7C11" alpha="0.52"/>
+                        <GradientEntry ratio="1" color="#FFFF9D" alpha="0.93"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-460 -540|-480 580|-240 620|-20 380|-60 -360|-160 -460|-460 -540" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#FFDE6A" alpha="0.68"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!-320 -520|-320 -120|-240 -180|-260 -520|-320 -520" fillStyle0="1"/>
+                    <Edge edges="!-300 240|-320 580|-260 620|-240 180|-300 240" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

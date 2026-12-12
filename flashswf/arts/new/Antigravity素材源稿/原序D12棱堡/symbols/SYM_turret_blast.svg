@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 380">
+  <defs>
+    <radialGradient id="d12_volley_aura" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#FFF4A3" stop-opacity=".98"/>
+      <stop offset=".24" stop-color="#FFA225" stop-opacity=".76"/>
+      <stop offset=".65" stop-color="#FF5B04" stop-opacity=".30"/>
+      <stop offset="1" stop-color="#E93700" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="d12_volley_edge" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFF78B"/>
+      <stop offset=".42" stop-color="#FFC60E"/>
+      <stop offset="1" stop-color="#FF4700"/>
+    </linearGradient>
+    <linearGradient id="d12_volley_glint" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FF5A09" stop-opacity="0"/>
+      <stop offset=".85" stop-color="#FF8722" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#FFF0A3"/>
+    </linearGradient>
+  </defs>
+  <!-- Local +x is forward. Mirror vertically for the lower bank. -->
+  <g id="jet" transform="translate(66 153)">
+    <path fill="url(#d12_volley_aura)" d="M-47 -8Q-47 -98 68 -98Q196 -98 196 -8Q196 58 68 58Q-47 58 -47 -8Z"/>
+    <path fill="url(#d12_volley_glint)" d="M-53 -17L-2 -19L-1 -9L-24 -14L-53 -14Z M-42 14L-4 10L-4 16L-42 17Z"/>
+    <path fill="#FF4607" d="M-4 -10L20 -36L16 -22L46 -77L39 -44L101 -110L73 -53L170 -87L113 -41L233 -62L134 -25L244 -22L205 -11L324 -4L207 13L242 19L133 23L180 43L84 24L110 44L40 22L49 30L-4 10Z"/>
+    <path fill="#FF8605" d="M-3 -8L39 -50L32 -28L79 -79L51 -29L127 -64L93 -32L181 -47L117 -20L207 -21L185 -10L301 -4L163 11L201 19L98 13L126 26L59 16L72 30L-3 8Z"/>
+    <path fill="url(#d12_volley_edge)" d="M-4 -8L52 -46L43 -22L119 -51L83 -21L179 -32L123 -15L309 -4L163 9L185 16L74 11L111 31L29 14L-4 9Z"/>
+    <path fill="#FFF479" d="M-5 -10L36 -32L28 -18L75 -40L53 -17L132 -28L94 -12L226 -4L99 8L143 15L68 11L81 17L17 11L-5 7Z"/>
+    <path fill="#FFFFFF" d="M-5 -7L45 -19L37 -8L86 -17L66 -7L191 -3L88 4L113 9L41 6L63 11L-4 6Z"/>
+    <path fill="#FFFFBA" d="M109 -11L201 -19L163 -10Z M174 12L267 9L236 15Z M198 -5L331 -6L263 -2Z"/>
+  </g>
+  <g id="spray" transform="translate(66 155)">
+    <path fill="#FF6214" d="M9 -27L20 -80L24 -56Z M45 -70L92 -143L77 -105Z M106 -58L227 -129L166 -82Z M183 -32L281 -72L215 -38Z M250 -15L368 -25L324 -16Z M150 23L262 54L211 34Z"/>
+    <path fill="#FFC52A" d="M20 -58L52 -127L41 -80Z M87 -61L155 -120L111 -70Z M109 -44L242 -103L163 -57Z M218 -30L326 -54L272 -32Z M192 25L342 32L252 33Z M83 -78L131 -141L115 -107Z"/>
+    <path fill="#FFF8AF" d="M44 -94L60 -120L56 -104Z M100 -73L180 -137L127 -87Z M185 -33L308 -83L252 -53Z M282 16L368 15L320 20Z M146 -82L185 -113L165 -90Z"/>
+  </g>
+  <g id="tracer" transform="translate(66 308)">
+    <path fill="#FF6A06" d="M12 -16L68 -88L51 -46Z M38 -35L157 -110L85 -43Z M157 -29L351 -63L258 -38Z M208 21L330 36L288 25Z M125 29L222 66L180 40Z"/>
+    <path fill="#FFDC37" d="M50 -36L93 -115L78 -74Z M80 -56L210 -97L160 -70Z M182 -30L256 -71L225 -43Z M249 -21L367 -37L306 -20Z M210 12L348 18L250 22Z M124 21L193 44L154 36Z"/>
+    <path fill="#FFFCA5" d="M49 -63L59 -91L70 -103Z M122 -57L225 -111L170 -74Z M252 -41L341 -60L308 -49Z M279 10L342 16L314 17Z"/>
+  </g>
+</svg>

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 710">
+  <defs>
+    <radialGradient id="d12_gate_glow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#EFFFFF" stop-opacity=".98"/>
+      <stop offset=".2" stop-color="#73FCFF" stop-opacity=".82"/>
+      <stop offset=".5" stop-color="#17DEFD" stop-opacity=".4"/>
+      <stop offset="1" stop-color="#007FC5" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="d12_gate_amber" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#FFF7AF" stop-opacity="1"/>
+      <stop offset=".3" stop-color="#FFAB15" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#FF5900" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="d12_gate_frost" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#F9FFFF"/><stop offset=".28" stop-color="#9EFFFF"/>
+      <stop offset=".72" stop-color="#28E4FD"/><stop offset="1" stop-color="#008CFE"/>
+    </linearGradient>
+  </defs>
+  <!-- Behind the field: a short, warm jet directed into the illuminated aperture. -->
+  <g id="feed" transform="translate(170 162)">
+    <path fill="url(#d12_gate_amber)" d="M-155 0Q-155 -88 -75 -88Q7 -88 7 0Q7 88 -75 88Q-155 88 -155 0Z"/>
+    <path fill="#FF6510" d="M-118 -9L-105 -29L-107 -15L-78 -57L-88 -19L-39 -38L-58 -17L4 -11L2 12L-60 19L-29 35L-76 24L-62 46L-95 25L-86 61L-112 25L-120 11Z"/>
+    <path fill="#FFC32B" d="M-119 -8L-93 -33L-97 -14L-64 -29L-75 -12L-5 -9L-2 9L-47 11L-60 16L-94 14L-77 30L-106 20L-118 8Z"/>
+    <path fill="#FFFFAD" d="M-118 -7L-85 -16L-91 -9L4 -7L4 7L-79 9L-70 16L-116 8Z"/>
+    <path fill="#FFFFFF" d="M-118 -4L-77 -7L-5 -3L-4 4L-92 5L-118 2Z"/>
+    <path fill="#FFE281" d="M-105 -32L-77 -76L-91 -43Z M-83 27L-42 69L-67 51Z M-71 -29L-43 -52L-60 -31Z"/>
+  </g>
+  <!-- A hexagonal aperture and two keyed, stepped shoulders match the shield grid. -->
+  <g id="gate" transform="translate(170 162)">
+    <path fill="url(#d12_gate_glow)" d="M-91 0Q-91 -109 0 -109Q91 -109 91 0Q91 109 0 109Q-91 109 -91 0Z"/>
+    <path fill="#005374" opacity=".86" d="M-37 -22L0 -44L37 -22L37 22L0 44L-37 22Z M-25 -15L-25 15L0 30L25 15L25 -15L0 -30Z"/>
+    <path fill="#2DFAFF" d="M-35 -21L0 -42L35 -21L35 21L0 42L-35 21Z M-29 -17L-29 17L0 34L29 17L29 -17L0 -34Z"/>
+    <path fill="#E4FFFF" d="M-34 -21L0 -42L34 -21L28 -21L0 -37L-28 -21Z M-34 21L-28 21L0 37L28 21L34 21L0 42Z"/>
+    <path fill="#1DEAFF" d="M-9 -48L-12 -67L-26 -75L-30 -94L-21 -89L-18 -79L-5 -72L0 -50Z M-9 48L-12 67L-26 75L-30 94L-21 89L-18 79L-5 72L0 50Z"/>
+    <path fill="#F0FFFF" d="M-6 -49L-8 -68L-22 -76L-25 -86L-21 -78L-5 -70L-2 -50Z M-6 49L-8 68L-22 76L-25 86L-21 78L-5 70L-2 50Z"/>
+    <path fill="#70FCFF" d="M-44 -19L-55 -26L-55 -42L-41 -50L-28 -42L-28 -34L-31 -36L-31 -40L-41 -46L-52 -40L-52 -28L-44 -23Z M-44 19L-55 26L-55 42L-41 50L-28 42L-28 34L-31 36L-31 40L-41 46L-52 40L-52 28L-44 23Z"/>
+  </g>
+  <!-- Outside the shield the jet breaks into sharply cut pale-blue facets. -->
+  <g id="lance" transform="translate(170 162)">
+    <path fill="url(#d12_gate_glow)" d="M-24 0Q-24 -96 78 -96Q211 -96 211 0Q211 96 78 96Q-24 96 -24 0Z"/>
+    <path fill="#0793E8" d="M-8 -6L43 -27L101 -89L90 -52L170 -75L109 -28L189 -29L157 -14L259 -3L186 10L207 21L108 20L175 65L96 44L113 77L45 29L-9 7Z"/>
+    <path fill="#19E7FF" d="M-7 -10L64 -37L85 -63L80 -36L150 -61L86 -19L165 -23L131 -11L234 -3L114 12L142 23L86 19L134 44L74 30L85 50L34 21L-9 6Z"/>
+    <path fill="url(#d12_gate_frost)" d="M-13 -10L72 -25L58 -14L134 -19L89 -10L237 -2L109 7L145 17L69 13L97 33L33 15L-11 10Z"/>
+    <path fill="#FFFFFF" d="M-22 -6L38 -13L26 -6L166 -3L117 4L53 6L63 10L-20 6Z"/>
+    <path fill="#97FFFF" d="M48 -40L102 -104L89 -77Z M111 -56L196 -92L149 -65Z M121 37L219 69L153 42Z M40 30L95 93L74 58Z M184 -26L259 -39L218 -27Z"/>
+    <path fill="#FFF9B6" d="M99 -34L176 -58L121 -34Z M125 14L222 28L157 23Z M74 32L150 83L99 55Z"/>
+    <path fill="#D1FFFF" d="M104 -89L119 -109L116 -91Z M171 -56L193 -68L185 -52Z M162 60L180 68L169 72Z M73 79L89 99L74 92Z"/>
+  </g>
+  <g id="wave" transform="translate(175 502)">
+    <path fill="#00C8FA" opacity=".62" d="M-25 -45L-8 -39L-14 -75L-22 -88L-32 -110L-58 -134L-28 -114L-14 -89L-4 -82L4 -38L-1 -32Z M-25 45L-8 39L-14 75L-22 88L-32 110L-58 134L-28 114L-14 89L-4 82L4 38L-1 32Z"/>
+    <path fill="#86FDFF" d="M1 -38L-9 -81L-19 -93L-31 -115L-53 -132L-30 -121L-11 -94L-5 -91L5 -42Z M1 38L-9 81L-19 93L-31 115L-53 132L-30 121L-11 94L-5 91L5 42Z"/>
+    <path fill="#C7FFFF" d="M-21 -81L-40 -91L-40 -107L-29 -112L-38 -105L-37 -93L-20 -85Z M-21 81L-40 91L-40 107L-29 112L-38 105L-37 93L-20 85Z"/>
+    <path fill="#3CEAFE" d="M-43 -68L-56 -77L-56 -95L-44 -102L-52 -93L-52 -79L-41 -72Z M-43 68L-56 77L-56 95L-44 102L-52 93L-52 79L-41 72Z"/>
+  </g>
+  <g id="rim" transform="translate(520 502)">
+    <path fill="#2BECFF" d="M-26 -100L-37 -118L-84 -151L-66 -148L-32 -122L-22 -101Z M-26 100L-37 118L-84 151L-66 148L-32 122L-22 101Z"/>
+    <path fill="#C3FFFF" d="M-54 -132L-102 -162L-78 -155L-46 -132Z M-54 132L-102 162L-78 155L-46 132Z"/>
+    <path fill="#9AF7FF" opacity=".72" d="M-41 -114L-54 -109L-73 -121L-72 -131L-69 -123L-54 -113Z M-41 114L-54 109L-73 121L-72 131L-69 123L-54 113Z"/>
+  </g>
+</svg>

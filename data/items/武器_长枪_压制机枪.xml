@@ -564,4 +564,133 @@
       </attr_1>
     </lifecycle>
   </item>
+  <!-- 原序（Elementa）设计局 × 星际联盟Astra设计局 · 61号共同计划第12号重型阵地压制子项；60级WL=7（2层高价+1层K点+1层合成+大容量机枪3层；预留新玩法1层与支线获取1层暂不上）。 -->
+  <item weapontype="压制机枪">
+    <name>D-12 棱堡链炮</name>
+    <displayname>D-12 棱堡链炮</displayname>
+    <icon>Antigravity-D12棱堡链炮</icon>
+    <type>武器</type>
+    <use>长枪</use>
+    <price>1200000</price>
+    <description>原序（Elementa）设计局与星际联盟Astra设计局为61号共同计划研制的重型支援武器。
+    舰上试用M134暴力版时，第一份要求减重的报告来自医务舱。
+    每逢失电舱段的撤离演习，担架员抬走最后一名伤员，还得折回去一趟，帮断后的机枪手把枪抬过舱门。
+    原序给D-12换了副轻得多的骨架，又比照61式手甲上的握痕，把前提把往下挪了两指。提把前面那道窄缝里，Astra还给断后的人留了一面盾。
+    “表停早了。最后一副担架已经过了门，机枪手还在外头。
+    再测一次，等他也进来。”
+    ——Neon，原序设计局，D-12撤离演习记录批注
+
+    “Neon，复测那天，担架员还是折了回去。
+    我以为那支枪还得两个人抬。
+
+    他只是去替机枪手扶了会儿门。
+
+    这次，我等他们俩都进来，才停了表。”
+    ——Astra，同页复测批注</description>
+    <inherentTags>电力</inherentTags>
+    <skill>
+      <skillname>D12棱堡护盾</skillname>
+      <iconKey>Antigravity-D12棱堡护盾</iconKey>
+      <description>三联重管使用重型穿刺弹。持续射击时，射速从每分钟300发逐渐升至600发，停火后缓缓回落。
+      按变形键（默认Q）切换战技，按战技键（默认F）使用。两种战技共用25秒冷却，从战技结束时算起。
+      【棱堡护盾】展开光盾，仍可照常射击。护盾可维持8秒，容量为生命上限的30%，最低1200。护盾存在时受到的伤害减半，韧性提高60点。盾破、切换战技或换枪都会结束防护。
+      【九管炮台】按住战技键，原地蓄力1.5秒后展开。炮台在4秒内打完自带的400发弹药，弹匣余量不变。单发威力为常规射击的35%。松手或被打断时收起，余弹不保留。</description>
+      <cd>25000</cd>
+      <mp>0</mp>
+      <skillLocked>true</skillLocked>
+    </skill>
+    <data>
+      <level>60</level>
+      <weight>70</weight>
+      <dressup>枪-长枪-Antigravity-D12棱堡链炮</dressup>
+      <capacity>150</capacity>
+      <split>1</split>
+      <diffusion>3</diffusion>
+      <interval>100</interval>
+      <velocity>80</velocity>
+      <bullet>巴雷特子弹</bullet>
+      <bulletrename>重型穿刺弹</bulletrename>
+      <sound>re_sniper_Barret.wav</sound>
+      <muzzle>巴雷特枪火</muzzle>
+      <bullethit>战术巴雷特击中特效</bullethit>
+      <clipname>机枪贫铀穿甲弹</clipname>
+      <bulletsize>55</bulletsize>
+      <power>1134</power>
+      <impact>2</impact>
+      <reloadPenalty>50</reloadPenalty>
+    </data>
+    <balance>
+      <formulaFamily>weapon</formulaFamily>
+      <schemaVersion>1</schemaVersion>
+      <workbookVersion>1</workbookVersion>
+      <profiles>
+        <data>
+          <dualWield>1</dualWield>
+          <pierce>2</pierce>
+          <damageType>1</damageType>
+          <shotgun>1</shotgun>
+          <magPrice>8000</magPrice>
+          <weightLayers>7</weightLayers>
+          <category>2</category>
+          <formula>1</formula>
+          <status>unresolved</status>
+          <displayEligible>false</displayEligible>
+          <inputDigest>fnv1a32:28437e98</inputDigest>
+          <auditRef>weapon:D-12 棱堡链炮:data</auditRef>
+        </data>
+      </profiles>
+    </balance>
+    <lifecycle>
+      <attr_0>
+        <skillInteraction>managed</skillInteraction>
+        <init>
+          <initRoutines>D12棱堡初始化</initRoutines>
+          <initParam>
+            <skill_shield>
+              <skillname>D12棱堡护盾</skillname>
+              <iconKey>Antigravity-D12棱堡护盾</iconKey>
+              <description>按战技键展开光盾，仍可照常射击。护盾持续8秒，容量为生命上限的30%，最低1200。护盾存在时受到的伤害减半，韧性提高60点。换枪或切换战技会收盾。按变形键切换至九管炮台，收盾后两种战技都要等25秒。</description>
+              <cd>25000</cd>
+              <mp>0</mp>
+              <skillLocked>true</skillLocked>
+            </skill_shield>
+            <skill_turret>
+              <skillname>D12九管炮台</skillname>
+              <iconKey>Antigravity-D12九管炮台</iconKey>
+              <description>按住战技键，原地蓄力1.5秒后展开。炮台在4秒内打完自带的400发弹药，弹匣余量不变。松手或被打断时收起，余弹不保留。按变形键切换至棱堡护盾。两种战技共用25秒冷却，从炮台收起时算起。</description>
+              <cd>25000</cd>
+              <mp>0</mp>
+              <skillLocked>true</skillLocked>
+            </skill_turret>
+            <baseStartInterval>200</baseStartInterval>
+            <baseMinInterval>100</baseMinInterval>
+            <baseWarmupPerShot>0.125</baseWarmupPerShot>
+            <baseDecayDelayFrames>15</baseDecayDelayFrames>
+            <baseDecayPerFrame>0.02</baseDecayPerFrame>
+            <skillCooldownMs>25000</skillCooldownMs>
+            <shieldHpRatio>0.30</shieldHpRatio>
+            <shieldMinCap>1200</shieldMinCap>
+            <shieldStrengthBonus>160</shieldStrengthBonus>
+            <shieldDurationFrames>240</shieldDurationFrames>
+            <shieldDamageTakenMult>0.5</shieldDamageTakenMult>
+            <shieldToughness>60</shieldToughness>
+            <turretChargeFrames>45</turretChargeFrames>
+            <turretBudgetRounds>400</turretBudgetRounds>
+            <turretPowerMult>0.35</turretPowerMult>
+            <turretDiffusion>5</turretDiffusion>
+            <turretVelocity>55</turretVelocity>
+            <turretBulletSize>30</turretBulletSize>
+            <turretBullet>纵向机枪联弹-加强普通子弹</turretBullet>
+            <turretBulletRename>加强普通子弹</turretBulletRename>
+            <turretSound>m134_6连发_2.wav</turretSound>
+            <turretSoundIntervalFrames>5</turretSoundIntervalFrames>
+            <turretBulletHit>火花</turretBulletHit>
+          </initParam>
+        </init>
+        <cycle>
+          <cycleRoutines>D12棱堡周期</cycleRoutines>
+        </cycle>
+      </attr_0>
+    </lifecycle>
+  </item>
 </root>

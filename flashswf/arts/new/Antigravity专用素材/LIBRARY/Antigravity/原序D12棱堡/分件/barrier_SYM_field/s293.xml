@@ -1,0 +1,37 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/原序D12棱堡/分件/barrier_SYM_field/s293" itemID="6b200000-02680e6a" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="s293">
+      <layers>
+        <DOMLayer name="s293" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#055777" alpha="0.12"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!15720 940|15780 1140|16400 1140|16160 940|15720 940" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#055777" alpha="0.06"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!15500 1140|15820 1840|17280 1840|16620 1140|15500 1140" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

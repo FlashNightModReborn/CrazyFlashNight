@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/原序D12棱堡/分件/barrier_SYM_field/s300" itemID="6b200000-0aadc03c" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="s300">
+      <layers>
+        <DOMLayer name="s300" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="1.38" scaleMode="normal" caps="none" joints="bevel">
+                        <fill>
+                          <SolidColor color="#D9FFFF" alpha="0.9"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!18270 3992|18390 3960" strokeStyle="1"/>
+                    <Edge edges="!18260 3852|18380 3820" strokeStyle="1"/>
+                    <Edge edges="!18250 3712|18370 3680" strokeStyle="1"/>
+                    <Edge edges="!18270 4912|18390 4944" strokeStyle="1"/>
+                    <Edge edges="!18260 5052|18380 5084" strokeStyle="1"/>
+                    <Edge edges="!18250 5192|18370 5224" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

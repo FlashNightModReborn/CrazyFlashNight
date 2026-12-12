@@ -16,6 +16,11 @@
   - 时间轴：`reference/timelines.json`（`1629..1634` 六段活体动作、`1693` 三分支血腥死 `a0`/`a1`/`a2` 及 `1694` 根容器坐标）。
   - 导出敌人模板：`敌人-CF6女僵尸`（库内路径 `Antigravity/CF6女僵尸/敌人-CF6女僵尸`）。
 
+- **2026-12-12 [原序 D-12 棱堡链炮纯矢量源稿](原序D12棱堡/README.md)**（Phase 2F 无损优化矢量包）：
+  - 核心分件包含共享机匣 `SYM_core_receiver.svg`、双握点与读数 `SYM_mount.svg`、七个展开刚体、护盾和双区热层。物品图标按 −43° 从整枪直裁，护盾和九管各有独立战技图标。
+  - 清单：`原序D12棱堡/data/flash_xfl_blueprint.json`、`原序D12棱堡/data/shield_deploy_matrices.json`、`原序D12棱堡/source-manifest.json`。
+  - 导出武装：`枪-长枪-Antigravity-D12棱堡链炮`、`图标-Antigravity-D12棱堡链炮`（库内路径 `Antigravity/原序D12棱堡/`，生成器见 `tools/d12-bastion-assets/build.py`）。
+
 ## 确定性生成与校验
 
 生成脚本位于 `tools/cf6-zombie-assets/build.py`：

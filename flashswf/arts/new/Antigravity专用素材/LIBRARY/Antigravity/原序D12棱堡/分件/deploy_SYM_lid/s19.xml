@@ -1,0 +1,63 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Antigravity/原序D12棱堡/分件/deploy_SYM_lid/s19" itemID="6b200000-05eafb8e" symbolType="graphic">
+  <timeline>
+    <DOMTimeline name="s19">
+      <layers>
+        <DOMLayer name="s19" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="extend">
+                        <matrix>
+                          <Matrix a="0" b="0.0213623047" c="-0.00701904297" d="0" tx="532.5" ty="251"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#676D71"/>
+                        <GradientEntry ratio="0.06" color="#555D64"/>
+                        <GradientEntry ratio="0.15" color="#46505A"/>
+                        <GradientEntry ratio="0.38" color="#3E474F"/>
+                        <GradientEntry ratio="0.39" color="#36404B"/>
+                        <GradientEntry ratio="0.78" color="#303A44"/>
+                        <GradientEntry ratio="0.94" color="#2E353D"/>
+                        <GradientEntry ratio="1" color="#222A33"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke weight="0.66" scaleMode="normal" caps="none" joints="bevel">
+                        <fill>
+                          <SolidColor color="#090A0B"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge edges="!10650 4670|10650 4740|10880 4740|10880 4670|10650 4670" fillStyle0="1" strokeStyle="1"/>
+                    <Edge edges="!10650 4940|10650 5370|10880 5370|10880 4940|10650 4940" fillStyle0="1" strokeStyle="1"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#000000"/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge edges="!10880 4670|10880 4740|10910 4740|10910 4690|10880 4670" fillStyle0="1"/>
+                    <Edge edges="!10880 4950|10880 5360|10890 5360|10910 5320|10910 4990|10880 4950" fillStyle0="1"/>
+                    <Edge edges="!10640 4670|10610 4700|10610 4740|10650 4740|10640 4670" fillStyle0="1"/>
+                    <Edge edges="!10640 4950|10610 5000|10610 5320|10650 5370|10640 4950" fillStyle0="1"/>
+                    <Edge edges="!14690 4720|14680 5060|14700 5070|14700 4720|14690 4720" fillStyle0="1"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>
