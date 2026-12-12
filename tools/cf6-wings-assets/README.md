@@ -1,22 +1,30 @@
 # Wings 原生素材与战斗接入
 
 **文档角色**：Wings 的源文件归属、确定性装配、验证入口和本轮证据边界。
-**代码起点**：`8a0e79a1b3b09e3c7320f88fbc0b96dc804479d6`；本轮新增工作尚未提交。
+**代码起点**：`8a0e79a1b3b09e3c7320f88fbc0b96dc804479d6`。
 
-Wings 使用兵种 `464`，按用户指定的阶段 `7`、档次 `8` 从怪物公式生成属性。显示名为 `Wings`，linkage 为 `敌人-CF6Wings`，写入共同属性表 [CF6重制敌人.xml](../../data/enemy_properties/CF6重制敌人.xml)。原版 `兵种373 / 敌人-闪6特工` 保持独立。
+Wings 使用兵种 `464`，按用户指定的阶段 `7`、档次 `8` 从怪物公式生成属性。显示名为 `「翼」型克隆特工`，linkage 为 `敌人-CF6Wings`，写入共同属性表 [CF6重制敌人.xml](../../data/enemy_properties/CF6重制敌人.xml)。原版 `兵种373 / 敌人-闪6特工` 保持独立。
 
 ## 编辑源与运行链
 
 - 原始交付为 `cf6-wings-redraw-r3`；十二个身体／枪刃 SVG、动作数据和审阅元数据保存在 [CF6Wings-R3](../../flashswf/arts/new/Codex素材源稿/CF6Wings-R3/)。`archive-origin.json` 记录原 ZIP 与逐文件 SHA-256；原 ZIP 未改写。
-- R3 是材质重绘，提供的原 CF6 动作时间轴没有新增动画优化。CF7 已增强的行走、跑步、连斩、后空翻、射击和受击框架来自 `素材库-诺亚新敌人/LIBRARY/闪6特工`，不覆盖该供体。
-- 本地唯一原生编辑源为 [CodexWings素材](../../flashswf/arts/new/CodexWings素材/)。[build.py](build.py) 装配原生 Shape／Graphic／MovieClip；[native-manifest.json](native-manifest.json) 绑定输入、供体、六十个库元件及四个工程文件。未匹配已有 manifest 的人工编辑会阻止覆盖。
+- R3 是材质重绘，提供的原 CF6 动作时间轴没有新增动画优化。CF7 已增强的跑步、连斩、后空翻、射击和受击框架来自 `素材库-诺亚新敌人/LIBRARY/闪6特工`，不覆盖该供体。
+- 本地唯一原生编辑源为 [CodexWings素材](../../flashswf/arts/new/CodexWings素材/)。[build.py](build.py) 装配原生 Shape／Graphic／MovieClip；[native-manifest.json](native-manifest.json) 绑定输入、供体、六十四个库元件及四个工程文件。未匹配已有 manifest 的人工编辑会阻止覆盖。
 - 发布目标为 `CodexWings素材.swf`，只导出单位与独立库锚点。`things-new.fla` 第四帧引入锚点，`things-new.swf` 与 `asset_source_map.xml` 承接运行加载；不需要为该私有帧脚本重编 `asLoader.swf`。
 
 [vector.py](vector.py) 局部扩展已有矢量转换器，支持 R3 使用的 `objectBoundingBox` 线性／径向渐变、SVG 默认圆心半径、仿射椭圆和描边渐变；不改变其他单位的生成器。`test_vector.py` 对独立矩阵、默认值、透明度及不支持的偏心焦点拒绝行为作回归，再转换全部十二件真实输入。身体和双枪刃均为原生矢量，本库不嵌位图；这不代表原始交付整个素材集没有位图。
 
 ## 动作与私有 AI
 
-站立保留 R3 的十五帧。CF7 的二十六帧行走、二十四帧跑步、四十九帧推进连斩、八十三帧技能组合及受击／倒地接入继续使用原有骨架与伤害时点。技能保留四发射击，以及后空翻六段近战、五发不同角度射击和后续斩击／射击；普通连斩保留十四段近战与六次推进。近战与射击均按下节的能量属性伤害结算；近战击倒率 `2`、不硬直，射击仍为穿刺子弹、速度 `25`、击倒率 `10`。没有追加蛮蛮的击溃机制或新的全程霸体。
+### 蓝 Wings 的空手行走
+
+兵种 464 使用独立的 40 帧循环，共四步。原生编辑源为本库 `LIBRARY/Codex/Wings/` 下的 `CF7/闪6特工/MovieClip/sprite 855.xml` 和 `分件/` 下编号 847、848、858、860 的四个 `-走姿.xml`。每帧保留 17 个分件，行走子元件不执行脚本。装配时从现有受保护的工程读取这五件，不从诺亚克隆人复制行走动作。两个角色的 `sprite 855` 可以独立迭代。
+
+[WingsWalk.as](WingsWalk.as) 在单位初始帧接入模板的等级初始化函数。按原横向走速的 `5.2 / 7` 配步，同时补偿奔跑倍率，再由模板缓存速度派生值。59 级、无增减速时，横向每步 10 帧、52 像素，跑速为 14 像素／帧。低等级、增减速或缩放改变时，固定帧动画与实际步距可能有偏差。回归时同时看空手行走、切跑和循环接缝。兵种 373 不加载这段脚本。
+
+### 其他动作
+
+站立保留 R3 的十五帧。CF7 的二十四帧跑步、四十九帧推进连斩、八十三帧技能组合及受击／倒地接入继续使用原有骨架与伤害时点。技能保留四发射击，以及后空翻六段近战、五发不同角度射击和后续斩击／射击；普通连斩保留十四段近战与六次推进。近战与射击均按下节的能量属性伤害结算；近战击倒率 `2`、不硬直，射击仍为穿刺子弹、速度 `25`、击倒率 `10`。没有追加蛮蛮的击溃机制或新的全程霸体。
 
 [WingsAI.as](WingsAI.as) 是单位首帧的私有脚本，不扩展引擎类权威：
 
@@ -49,7 +57,9 @@ python -X utf8 -B tools/cf6-wings-assets/balance.py
 python -X utf8 -B tools/cf6-wings-assets/verify.py
 ```
 
-确实修改编辑源／配方后，先执行受保护生成：
+重新装配美术时执行 `build.py --import-approved`，再单独编译 Wings。替换慢步时，在独立 XFL 副本中完成修改和审阅，将 `--walk-source <该副本的工程目录>` 附加到装配命令。原工程须与清单一致。共享库已挂载时只读校验各成员的 CRC 和第四帧引用，挂载未变时无需重新发布共享库。
+
+下列命令按改动范围选用。仅当公式、标识和当前属性表已核对一致且确实要写数值时才使用 `balance.py --write`。美术修改保留现役数值。
 
 ```powershell
 python -X utf8 -B tools/cf6-wings-assets/build.py --import-approved

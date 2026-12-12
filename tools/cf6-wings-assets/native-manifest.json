@@ -2,11 +2,11 @@
   "schema": "cf6-wings.native-import.v1",
   "owner": "flashswf/arts/new/CodexWings素材",
   "approvedInput": "flashswf/arts/new/Codex素材源稿/CF6Wings-R3",
-  "nativeSymbolCount": 60,
+  "nativeSymbolCount": 64,
   "buildInputs": [
     {
       "path": "tools/cf6-wings-assets/build.py",
-      "sha256": "6d972d618a52d5a97491346c4c0b65bb7d802666dc89ba43d6cab46532fa37fd"
+      "sha256": "bfad1a1e472a2b01ea6b85f76f7fb609932b7da03bff05aeeb06d1ca5ef1b7bd"
     },
     {
       "path": "tools/cf6-wings-assets/vector.py",
@@ -17,16 +17,20 @@
       "sha256": "fcef8b0221abb3d70a24792c16e22fcf28401691a8429101b8ebb97a9b1883df"
     },
     {
+      "path": "tools/cf6-wings-assets/WingsWalk.as",
+      "sha256": "1193f2973743c9191d6fb8a84c3dc7bddcc8d21629e3c71aee0eec965945d9b3"
+    },
+    {
       "path": "tools/cf6-wings-assets/environment-role.source.json",
       "sha256": "2de5dcf04517193e8b78f484c933844bd766d50377b8614541c064708dc850be"
     },
     {
       "path": "tools/cf6-manman-assets/build.py",
-      "sha256": "2dee3ca844fd0a42ab5578d107969cd3a0085c140ced2a0c5335a82eb4443765"
+      "sha256": "5a7818a32b333fc7fae2c805e515e55e2b7fa40bd393cd9adf38b7f6a1ff54f4"
     },
     {
       "path": "tools/cf6-zombie-assets/build.py",
-      "sha256": "adfe79a3bef3b74a21f75d4749d2cca08013f87e9fd47dcd1e7b51a1fedbdfe9"
+      "sha256": "2434a6ba4ba0e18b5089f0fce55c2790373d7076699fb0bb8a2ff7d17a1c8f98"
     },
     {
       "path": "tools/gamma-echo-assets/build.py",
@@ -79,10 +83,6 @@
       {
         "path": "flashswf/arts/new/素材库-诺亚新敌人/LIBRARY/通用ai元件/行走ai载体.xml",
         "sha256": "74f2189f502c39a205629704f2c429d8d6ebe8e8b5c5921f7419ff545da04280"
-      },
-      {
-        "path": "flashswf/arts/new/素材库-诺亚新敌人/LIBRARY/闪6特工/MovieClip/sprite 855.xml",
-        "sha256": "a49450cd1e70656384d08c1e6a34ca0d4cc30da30290b1f9cee4a573177e6f19"
       },
       {
         "path": "flashswf/arts/new/素材库-诺亚新敌人/LIBRARY/闪6特工/MovieClip/sprite 856.xml",
@@ -165,8 +165,8 @@
     },
     {
       "path": "LIBRARY/Codex/Wings/CF7/闪6特工/MovieClip/sprite 855.xml",
-      "sha256": "1b371c09ed96fab1f83c62d50895fb31abc7945e4b1d7d0250f0c5c9f66cd25c",
-      "bytes": 232033
+      "sha256": "ca9571093351940e610b75f154354fbde0dccd5cffc42671f0bf8b07c49a21c7",
+      "bytes": 404512
     },
     {
       "path": "LIBRARY/Codex/Wings/CF7/闪6特工/MovieClip/sprite 856.xml",
@@ -214,6 +214,11 @@
       "bytes": 957
     },
     {
+      "path": "LIBRARY/Codex/Wings/分件/847-走姿.xml",
+      "sha256": "0eb75a3c013d3151ca487f0cbe68a934a60cd0815e8e2a2801c069a4b55d1612",
+      "bytes": 16610
+    },
+    {
       "path": "LIBRARY/Codex/Wings/分件/847-遮罩0.xml",
       "sha256": "cfc68ddc84a0aae2748bbbbcbc0732c565d689a13bf99c5970cc6eb70b489c99",
       "bytes": 1892
@@ -227,6 +232,11 @@
       "path": "LIBRARY/Codex/Wings/分件/848.xml",
       "sha256": "42232fdb56ee9bc78d869c9c029dd404d6615a563394f4d18fed8e779b4463af",
       "bytes": 957
+    },
+    {
+      "path": "LIBRARY/Codex/Wings/分件/848-走姿.xml",
+      "sha256": "ccc6e5b4ff51a54bee4924e012d037baebc063aa55b500d201d63b6466cf04ca",
+      "bytes": 1465895
     },
     {
       "path": "LIBRARY/Codex/Wings/分件/848-遮罩0.xml",
@@ -349,6 +359,11 @@
       "bytes": 957
     },
     {
+      "path": "LIBRARY/Codex/Wings/分件/858-走姿.xml",
+      "sha256": "9289dd2fd545d5c3b7d4b2178ef23b3976dcff4f1a0bed0279ceb387957d2e1d",
+      "bytes": 27991
+    },
+    {
       "path": "LIBRARY/Codex/Wings/分件/858-遮罩0.xml",
       "sha256": "df9ef5f35844fe6498a2fc71443f0b92f6d0f3f7b25f3d59a871e7469024c904",
       "bytes": 2372
@@ -379,6 +394,11 @@
       "bytes": 957
     },
     {
+      "path": "LIBRARY/Codex/Wings/分件/860-走姿.xml",
+      "sha256": "2c9396e8b39b8070c17f9e2791fc89b05e6b1ebcc1224cb690040c5a19a22689",
+      "bytes": 28207
+    },
+    {
       "path": "LIBRARY/Codex/Wings/分件/860-遮罩0.xml",
       "sha256": "cd2836c70518cc291e02c2a0d84f0dac926830f5c3427866bed2b94a6d832889",
       "bytes": 2245
@@ -400,8 +420,8 @@
     },
     {
       "path": "LIBRARY/Codex/Wings/敌人-CF6Wings.xml",
-      "sha256": "2de578749da2a57f85877bb8b9b3ea252d643ec23fb9f1e3f2a9d9fb0bdb61a0",
-      "bytes": 35472
+      "sha256": "a7d4641b7099f791051ed5fa481d526221fda4de87d1d5b10fb2bae91a5bc8b8",
+      "bytes": 36090
     },
     {
       "path": "LIBRARY/Codex/Wings/武器/双枪刃.xml",
@@ -427,8 +447,8 @@
   "projectFiles": [
     {
       "path": "DOMDocument.xml",
-      "sha256": "8956255a9dc1f68ceea42a700ec01d6fc43ef20c201662235a6cbe7c25b1e6dc",
-      "bytes": 9180
+      "sha256": "f6087037f2204157e67ce9f0e261ef619ce0da9951e6a57b68a443b8e4cb9a6b",
+      "bytes": 9600
     },
     {
       "path": "CodexWings素材.xfl",
