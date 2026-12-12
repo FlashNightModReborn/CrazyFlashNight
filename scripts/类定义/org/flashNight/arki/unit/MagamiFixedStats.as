@@ -65,6 +65,24 @@ class org.flashNight.arki.unit.MagamiFixedStats {
                 if (!isNaN(值)) 目标.魔法抗性[键] = 值;
             }
         }
+        apply光环参数(目标, 块);
+    }
+
+    /**
+     * 光环 / 持续伤害参数：块里写了才覆盖，没写就保留单位第一帧脚本给的缺省。
+     * 这样各档的灼烧光环（射程/伤害/间隔/击倒率/伤害类型）全部由
+     * data/enemy_properties/*.xml 的 <难度数值> 决定，改数值不用动 FLA，
+     * 也不用给每个单位重复写读表代码。
+     */
+    private static function apply光环参数(目标:Object, 块:Object):Void {
+        var 数值字段:Array = ["光环射程", "光环伤害", "光环间隔", "光环击倒率"];
+        for (var i:Number = 0; i < 数值字段.length; i++) {
+            var 键:String = 数值字段[i];
+            var 值:Number = toNumber(块[键]);
+            if (!isNaN(值)) 目标[键] = 值;
+        }
+        var 类型:String = trimText(块.光环伤害类型);
+        if (类型 != "") 目标.光环伤害类型 = 类型;
     }
 
     /** 空文本不能当 0：只有去掉空白后非空且可解析时才返回数字。 */

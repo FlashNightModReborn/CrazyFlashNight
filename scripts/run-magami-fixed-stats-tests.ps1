@@ -21,10 +21,10 @@ $focusedRun = @{
         'scripts\类定义\org\flashNight\arki\unit\MagamiFixedStats.as'
     )
     ExpectedTracePatterns = @(
-        '(?m)^MagamiFixedStatsTest Tests Passed: 9\r?$'
+        '(?m)^MagamiFixedStatsTest Tests Passed: 11\r?$'
         '(?m)^MagamiFixedStatsTest Tests Failed: 0\r?$'
     )
-    SuccessSummary = 'MagamiFixedStatsTest 9/9'
+    SuccessSummary = 'MagamiFixedStatsTest 11/11'
     TimeoutSeconds = $TimeoutSeconds
     SkipCompile = $SkipCompile
 }

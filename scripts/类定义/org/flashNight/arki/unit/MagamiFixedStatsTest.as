@@ -16,6 +16,7 @@ class org.flashNight.arki.unit.MagamiFixedStatsTest {
         unknownTier();
         missingPhaseBlock();
         emptyFieldKeepsGeneric();
+        光环参数();
         trace("MagamiFixedStatsTest Tests Passed: " + passed);
         trace("MagamiFixedStatsTest Tests Failed: " + failed);
     }
@@ -79,6 +80,28 @@ class org.flashNight.arki.unit.MagamiFixedStatsTest {
         check(MagamiFixedStats.apply(单位, 属性) && 单位.hp满血值 == 999
             && 单位.空手攻击力 == 1111,
             "empty authored field keeps the generic value for that stat");
+    }
+
+    private static function 光环参数():Void {
+        var 属性:Object = {难度数值: {Lv10: {一阶段: {
+            hp_max: 48000, 光环射程: 500, 光环伤害: 600,
+            光环间隔: 30, 光环伤害类型: "真伤"}}}};
+        var 单位:Object = makeUnit("敌人-阿蒙-一阶段", "Lv10");
+        单位.光环射程 = 250;   // FLA 兜底值，应被档位块覆盖
+        单位.光环伤害 = 360;
+        check(MagamiFixedStats.apply(单位, 属性)
+            && 单位.光环射程 == 500 && 单位.光环伤害 == 600
+            && 单位.光环间隔 == 30 && 单位.光环伤害类型 == "真伤",
+            "tier block drives 光环 射程/伤害/间隔/类型");
+
+        var 无光环:Object = {难度数值: {Lv10: {一阶段: {hp_max: 48000}}}};
+        var 单位2:Object = makeUnit("敌人-阿蒙-一阶段", "Lv10");
+        单位2.光环射程 = 250;
+        单位2.光环伤害 = 360;
+        check(MagamiFixedStats.apply(单位2, 无光环)
+            && 单位2.光环射程 == 250 && 单位2.光环伤害 == 360
+            && 单位2.光环间隔 == undefined,
+            "block without 光环 fields keeps the FLA fallback");
     }
 
     private static function makeBodyProperties():Object {
