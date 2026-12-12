@@ -18,9 +18,11 @@ $focusedRun=@{
     AdditionalAsRelativePaths=@(
         'scripts/类定义/org/flashNight/arki/item/equipment/EquipmentStatProjector.as',
         'scripts/类定义/org/flashNight/arki/component/Buff/Effect/GrayGooShotgunEtch.as',
+        'scripts/类定义/org/flashNight/arki/component/Buff/Effect/ShieldBreakerEffect.as',
         'scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Queue/BulletHitEffectRegistry.as',
         'scripts/类定义/org/flashNight/arki/bullet/Factory/BulletFactory.as',
         'scripts/类定义/org/flashNight/arki/item/equipment/ModRegistry.as',
+        'scripts/类定义/org/flashNight/arki/item/equipment/RifleDamageConversion.as',
         'scripts/类定义/org/flashNight/arki/item/EquipmentTuningServiceTest.as')
     ExpectedTracePatterns=@(
         '(?m)^=== ToughnessVulnerabilityPipelineTest result: passed=238 failed=0 ===\r?$',

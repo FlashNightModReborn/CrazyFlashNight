@@ -151,6 +151,7 @@ org.flashNight.arki.component.Buff.Component.EventListenerComponent;
 org.flashNight.arki.component.Buff.Effect.FireControlVulnerability;
 org.flashNight.arki.component.Buff.Effect.ElderBeamVulnerability;
 org.flashNight.arki.component.Buff.Effect.GrayGooShotgunEtch;
+org.flashNight.arki.component.Buff.Effect.ShieldBreakerEffect;
 org.flashNight.arki.bullet.Factory.BulletFactory;
 org.flashNight.arki.bullet.BulletComponent.Lifecycle.PierceBulletProfile;
 org.flashNight.arki.bullet.BulletComponent.Lifecycle.BulletLifecycle;

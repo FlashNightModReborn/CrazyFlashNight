@@ -37,7 +37,9 @@ class org.flashNight.arki.item.equipment.RifleDamageConversion {
         var soft:Object = stats.softOverride;
         var lock:Object = stats.lockOverride;
         var unreviewedHitBehavior:Boolean =
-            (pair.hitBehavior !== undefined && !reviewedRayFocusHitBehavior(state, mod, pair, rayWriter))
+            (pair.hitBehavior !== undefined
+                && !reviewedRayFocusHitBehavior(state, mod, pair, rayWriter)
+                && !reviewedShieldBreakerHitBehavior(mod, pair))
             || merge.hitBehavior !== undefined
             || soft.hitBehavior !== undefined
             || lock.hitBehavior !== undefined;
@@ -144,6 +146,13 @@ class org.flashNight.arki.item.equipment.RifleDamageConversion {
             && hb.profileId == "singleRayFocus"
             && !(Number(hb.crumblePerMilestone) > 0)
             && !(Number(hb.executeAtMax) > 0);
+    }
+
+    private static function reviewedShieldBreakerHitBehavior(mod:Object, pair:Object):Boolean {
+        if (mod == null || pair == null || pair.hitBehavior == undefined) return false;
+        if (pair.bullet !== undefined || pair.damagetype !== undefined || pair.magictype !== undefined) return false;
+        var hb:Object = pair.hitBehavior;
+        return typeof hb == "object" && hb.type == "shieldBreaker";
     }
 
     private static function completePair(fields:Object):Boolean {

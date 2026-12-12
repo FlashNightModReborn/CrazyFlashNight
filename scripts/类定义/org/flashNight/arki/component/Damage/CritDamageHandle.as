@@ -1,6 +1,7 @@
 ﻿// File: org/flashNight/arki/component/Damage/CritDamageHandle.as
 
 import org.flashNight.arki.component.Damage.*;
+import org.flashNight.arki.component.Shield.*;
 
 /**
  * CritDamageHandle 类是用于处理暴击伤害的处理器。
@@ -56,21 +57,32 @@ class org.flashNight.arki.component.Damage.CritDamageHandle extends BaseDamageHa
      * @param result 伤害结果对象
      */
     public function handleBulletDamage(bullet:Object, shooter:Object, target:Object, manager:Object, result:DamageResult):Void {
+        // 护盾强度压制暴击（双向生效）：当目标活跃护盾强度 >= 攻击威力时，直接阻止暴击触发（含普通真伤仅被抗真伤盾压制）
+        if (target != null) {
+            var shield:IShield = target.shield;
+            if (shield != null) {
+                var shieldEmpty:Boolean = (typeof shield.isEmpty == "function")
+                    ? (shield.isEmpty() === true)
+                    : (typeof shield.getCapacity == "function" && !(shield.getCapacity() > 0));
+                if (!shieldEmpty) {
+                    var shieldStrength:Number = Number(shield.getStrength());
+                    if (isFinite(shieldStrength) && shieldStrength > 0) {
+                        var resistant:Boolean = (typeof shield.getResistantCount == "function")
+                            && (shield.getResistantCount() > 0);
+                        var bypassShield:Boolean = (bullet.伤害类型 === "真伤") && !resistant;
+                        if (!bypassShield && !(Number(bullet.子弹威力) > shieldStrength)) {
+                            return;
+                        }
+                    }
+                }
+            }
+        }
+
         var critFn = bullet.暴击;
         var mult:Number = (typeof critFn == "function")
             ? critFn(bullet)
             : CritResolver.evaluateFallback(critFn, bullet);
         if (mult > 1) {
-            var shieldPow:Number = bullet.子弹威力 * mult;
-            if (bullet.是否为敌人 !== true && shooter != null && bullet.__huofengFinalPower !== true) {
-                var dmgBonus:Number = (bullet.__huofengDamageSnapshot != undefined)
-                    ? Number(bullet.__huofengDamageSnapshot)
-                    : (shooter.伤害加成 | 0);
-                if (dmgBonus > 0 && isFinite(dmgBonus)) {
-                    shieldPow += dmgBonus * CritResolver.CRIT_SHIELD_POWER_BONUS_RATIO;
-                }
-            }
-            bullet.__critShieldPower = shieldPow;
             bullet.破坏力 *= mult;
             if (result != null) {
                 result._efFlags |= 64; // EF_CRIT (bit 6)

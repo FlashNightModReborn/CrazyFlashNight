@@ -548,6 +548,8 @@ Tooltip 显示“柔性增加，最多 +32毫秒”，预览继续投影最终�
 
 此外，`type = grayGooEtch`（用于霰弹枪弹药插件 `灰蛊蚀刻霰弹`）使用独立的 5 字段封闭契约：`type`、`stackGroup`、`profileId`、`delayFrames`（整数帧 `1..600`，当前 `54` 帧 = `1.8s`）、`detonationCrumble`（原始百分比 `0..100`，当前 `1` = `1%`）。任意弹片真实命中未处于蚀刻倒计时中的存活目标时植入单个延迟引爆 Buff；倒计时期间再次命中不叠加、不刷新、不覆盖已锁定的射击快照；到期若目标仍存活，通过 `BulletFactory.createSettlementBullet` + `BulletQueueProcessor.injectHit` 注入一次零距离满弹片命中（兼容联弹、穿刺联弹与非联弹多发霰弹的出生弹丸数）并附带 `detonationCrumble` 击溃；结算弹体不携带 `hitBehavior`，避免自我递归重挂。
 
+另外，`type = shieldBreaker`（用于 `烈性火药` 命中破盾）使用 8 字段封闭契约：`type`、`stackGroup`、`profileId`、`flatDrain`（`0..5000`）、`powerRatio`（`0..5`）、`maxCapRatio`（`0..0.5`）、`maxCapRatioCap`（`maxCapRatio..0.5`）、`cooldownFrames`（整数帧 `1..300`，当前 `12` 帧 = `0.4s`）。真实命中带活跃护盾的目标时无视护盾强度门槛，直接按 `min(max(flatDrain, floor(maxCap * maxCapRatioCap)), flatDrain + floor(power * powerRatio) + floor(maxCap * maxCapRatio))` 扣除护盾容量（按 `(stackGroup, shooter)` 计内置冷却，不按联弹段数放大），溢出部分绝不转化为对 HP / 损伤值的伤害。
+
 #### switchstrike - 切手技参数对象
 
 `data.switchstrike` 由 `SwitchStrikeCore` 消费，用于调整攻击模式切换动画中的命中参数。时间轴只保留定位器与形态名，禁止在 XML 中填写公式字符串或函数名。

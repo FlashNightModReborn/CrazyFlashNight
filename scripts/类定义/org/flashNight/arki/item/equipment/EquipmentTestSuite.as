@@ -2535,6 +2535,81 @@ class org.flashNight.arki.item.equipment.EquipmentTestSuite {
             return "✗ D14 灰蛊蚀刻霰弹缺失/冗余/非整数/越界校验测试失败\n";
         }
 
+        // D15: shieldBreaker（护盾破击）8字段契约、引用隔离、边界拒绝与步枪改质豁免
+        var buildShieldBreakerMod:Function = function():Object {
+            return {
+                name: "烈性火药_测试",
+                use: "手枪,长枪",
+                tag: "弹药",
+                stats: {
+                    flat: { criticalhit: 30, accuracy: -10, diffusion: 5 },
+                    override: {
+                        hitBehavior: {
+                            type: "shieldBreaker",
+                            stackGroup: "volatilePowderShieldBreaker",
+                            profileId: "volatilePowder",
+                            flatDrain: 60,
+                            powerRatio: 0.6,
+                            maxCapRatio: 0.03,
+                            maxCapRatioCap: 0.06,
+                            cooldownFrames: 12
+                        }
+                    }
+                }
+            };
+        };
+        ModRegistry.loadModData([buildShieldBreakerMod(), buildGrayGooMod()]);
+        if (ModRegistry.hasHitBehaviorDiagnostics()) {
+            return "✗ D15 shieldBreaker 合法8字段配置加载失败\n";
+        }
+        var sbRes:Object = EquipmentCalculator.calculatePure(
+            {name: "测试步枪", use: "长枪", weapontype: "战斗步枪", data: {modslot: 3, bullet: "普通子弹", power: 100}},
+            {level: 1, mods: ["烈性火药_测试"]}, cfg, ModRegistry.getModDict()
+        );
+        if (!sbRes || !sbRes.data || !sbRes.data.hitBehavior ||
+            sbRes.data.hitBehavior.type != "shieldBreaker" ||
+            sbRes.data.hitBehavior.flatDrain != 60 ||
+            sbRes.data.hitBehavior.powerRatio != 0.6 ||
+            sbRes.data.hitBehavior.maxCapRatio != 0.03 ||
+            sbRes.data.hitBehavior.maxCapRatioCap != 0.06 ||
+            sbRes.data.hitBehavior.cooldownFrames != 12) {
+            return "✗ D15 shieldBreaker 装配与数值合成测试失败\n";
+        }
+        sbRes.data.hitBehavior.cooldownFrames = 999;
+        var sbRes2:Object = EquipmentCalculator.calculatePure(
+            {name: "测试步枪", use: "长枪", weapontype: "战斗步枪", data: {modslot: 3, bullet: "普通子弹", power: 100}},
+            {level: 1, mods: ["烈性火药_测试"]}, cfg, ModRegistry.getModDict()
+        );
+        if (sbRes2.data.hitBehavior.cooldownFrames != 12) {
+            return "✗ D15 shieldBreaker 引用隔离测试失败\n";
+        }
+
+        var sbMissing:Object = buildShieldBreakerMod();
+        delete sbMissing.stats.override.hitBehavior.cooldownFrames;
+        var sbExtra:Object = buildShieldBreakerMod();
+        sbExtra.stats.override.hitBehavior.maxStacks = 18;
+        var sbBadCap:Object = buildShieldBreakerMod();
+        sbBadCap.stats.override.hitBehavior.maxCapRatio = 0.06;
+        sbBadCap.stats.override.hitBehavior.maxCapRatioCap = 0.03;
+        var sbFloatCd:Object = buildShieldBreakerMod();
+        sbFloatCd.stats.override.hitBehavior.cooldownFrames = 12.5;
+        var sbRangeCd:Object = buildShieldBreakerMod();
+        sbRangeCd.stats.override.hitBehavior.cooldownFrames = 301;
+        if (ModRegistry.validateHitBehaviorSchema(sbMissing.stats.override.hitBehavior, "test.sbMissing", "test").length == 0 ||
+            ModRegistry.validateHitBehaviorSchema(sbExtra.stats.override.hitBehavior, "test.sbExtra", "test").length == 0 ||
+            ModRegistry.validateHitBehaviorSchema(sbBadCap.stats.override.hitBehavior, "test.sbBadCap", "test").length == 0 ||
+            ModRegistry.validateHitBehaviorSchema(sbFloatCd.stats.override.hitBehavior, "test.sbFloatCd", "test").length == 0 ||
+            ModRegistry.validateHitBehaviorSchema(sbRangeCd.stats.override.hitBehavior, "test.sbRangeCd", "test").length == 0) {
+            return "✗ D15 shieldBreaker 缺失/冗余/上下限/非整数/越界校验测试失败\n";
+        }
+
+        var rdcState:Object = {reason:null, sourceType:"物理", sourceBullet:"普通子弹", projectileProof:{}};
+        var sbModObj:Object = buildShieldBreakerMod();
+        RifleDamageConversion.observe(rdcState, sbModObj, sbModObj.stats, false);
+        if (rdcState.reason != null) {
+            return "✗ D15 shieldBreaker 步枪改质豁免测试失败（reason=" + rdcState.reason + "）\n";
+        }
+
         return "✓ #208 灰蛊完整档位覆盖与契约审计测试通过\n";
     }
 

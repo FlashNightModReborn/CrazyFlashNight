@@ -4,7 +4,9 @@ import org.flashNight.arki.component.StatHandler.*;
 import org.flashNight.naki.RandomNumberEngine.PinkNoiseEngine;
 import org.flashNight.arki.unit.Action.Skill.StealthSnipeSkill;
 import org.flashNight.arki.component.Buff.BuffManager;
+import org.flashNight.arki.component.Buff.Effect.ShieldBreakerEffect;
 import org.flashNight.arki.bullet.BulletComponent.Init.BulletInitializer;
+import org.flashNight.arki.bullet.BulletComponent.Queue.BulletHitEffectRegistry;
 
 /**
  * DamageHandlersTest - 各伤害处理器的单元测试与管线性能基准
@@ -94,8 +96,9 @@ class org.flashNight.arki.component.Damage.DamageHandlersTest {
         test_Crit_基础暴击();
         test_Crit_EF_CRIT标记与不暴击();
         test_Crit_canHandle();
-        test_Crit_盾强定向穿透();
+        test_Crit_护盾压制与毒暴互斥();
         test_Crit_护盾容量额外削减与安全边界();
+        test_ShieldBreakerEffect_全契约();
         test_CritResolver_规范化与非连乘合成();
         test_StealthSnipeSkill_全契约();
 
@@ -183,98 +186,149 @@ class org.flashNight.arki.component.Damage.DamageHandlersTest {
         assertTrue(!h.canHandle({}), "Crit.canHandle: 无属性=false");
     }
 
-    private static function test_Crit_盾强定向穿透():Void {
-        var shield:Object = {strength:100, capacity:50,
-            getStrength:function():Number { return this.strength; },
-            getCapacity:function():Number { return this.capacity; },
-            consumeCapacity:function(value:Number):Void { this.capacity -= value; }};
-        var crit:Function = function(b:Object):Number { return 1.5; };
-        var bullet:Object = {破坏力:80, 子弹威力:80, 暴击:crit, nanoToxic:100, flags:0, additionalEffectDamage:0, nanoToxicDecay:0};
-        var result:DamageResult = freshResult();
-        CritDamageHandle.getInstance().handleBulletDamage(bullet, null, null, null, result);
-        var target:Object = {损伤值:50, hp:300, shield:shield, 毒返:0};
-        NanoToxicDamageHandle.getInstance().handleBulletDamage(bullet, {淬毒:0}, target, null, result);
-        assertFloatEq(120, CritResolver.shieldPower(bullet), 0.01, "Crit盾强: 80*1.5=120仅用于盾强门槛");
-        assertFloatEq(80, target.损伤值, 0.01, "Crit盾强: 120>100允许纳米毒素，毒伤公式不变");
-
-        var weakBullet:Object = {破坏力:80, 子弹威力:80, 暴击:function(b:Object):Number { return 1; }, nanoToxic:100, flags:0};
-        var weakTarget:Object = {损伤值:50, hp:300, shield:shield, 毒返:0};
-        CritDamageHandle.getInstance().handleBulletDamage(weakBullet, null, null, null, freshResult());
-        NanoToxicDamageHandle.getInstance().handleBulletDamage(weakBullet, {淬毒:0}, weakTarget, null, freshResult());
-        assertFloatEq(50, weakTarget.损伤值, 0.01, "Crit盾强: 未暴击仍被100盾强阻挡");
-
-        var executeBullet:Object = {破坏力:80, 子弹威力:80, 暴击:crit, 斩杀:90, 是否为敌人:true};
-        var executeTarget:Object = {hp:300, hp满血值:300, 损伤值:50, shield:shield};
-        var executeResult:DamageResult = freshResult();
-        CritDamageHandle.getInstance().handleBulletDamage(executeBullet, null, null, null, executeResult);
-        ExecuteDamageHandle.getInstance().handleBulletDamage(executeBullet, null, executeTarget, null, executeResult);
-        assertEq(0, executeTarget.hp, "Crit盾强: 暴击允许按原阈值处决");
-        assertEq(0, executeTarget.shield.capacity, "Crit盾强: 处决清空护盾容量的原合同不变");
-
-        // 击溃(Crumble)盾强穿透与未暴击阻挡
+    private static function test_Crit_护盾压制与毒暴互斥():Void {
+        var crit15:Function = function(b:Object):Number { return 1.5; };
         var noCritFn:Function = function(b:Object):Number { return 1; };
-        var crumbleFailBullet:Object = {破坏力:80, 子弹威力:80, 暴击:noCritFn, 击溃:10, additionalEffectDamage:0};
-        var crumbleFailTarget:Object = {hp:300, hp满血值:300, 损伤值:50, shield:shield};
-        var crumbleFailRes:DamageResult = freshResult();
-        CritDamageHandle.getInstance().handleBulletDamage(crumbleFailBullet, null, null, null, crumbleFailRes);
-        CrumbleDamageHandle.getInstance().handleBulletDamage(crumbleFailBullet, null, crumbleFailTarget, null, crumbleFailRes);
-        assertEq(300, crumbleFailTarget.hp满血值, "Crit盾强-击溃: 未暴击仍被100盾强阻挡");
-        assertTrue(!(crumbleFailRes._crumbleDamage > 0), "Crit盾强-击溃: 未暴击不写入_crumbleDamage");
 
-        var crumblePassBullet:Object = {破坏力:80, 子弹威力:80, 暴击:crit, 击溃:10, additionalEffectDamage:0};
-        var crumblePassTarget:Object = {hp:300, hp满血值:300, 损伤值:50, shield:shield};
-        var crumblePassRes:DamageResult = freshResult();
-        CritDamageHandle.getInstance().handleBulletDamage(crumblePassBullet, null, null, null, crumblePassRes);
-        CrumbleDamageHandle.getInstance().handleBulletDamage(crumblePassBullet, null, crumblePassTarget, null, crumblePassRes);
-        assertEq(270, crumblePassTarget.hp满血值, "Crit盾强-击溃: 120>100允许击溃削减满血上限");
-        assertEq(30, crumblePassRes._crumbleDamage, "Crit盾强-击溃: 写入配对_crumbleDamage");
-        assertTrue((crumblePassRes._efFlags & 1) != 0, "Crit盾强-击溃: 置位EF_CRUMBLE");
+        // 1) 活跃护盾双向压制暴击：子弹威力80 <= 盾强100 时连暴击回调也不触发，且下游毒素/击溃/吸血/斩杀全部被100盾强阻挡
+        var shield100:Shield = Shield.createTemporary(500, 100, -1, "sup100");
+        var critCalls:Number = 0;
+        var spyCrit:Function = function(b:Object):Number {
+            critCalls++;
+            return 1.5;
+        };
+        var supBullet:Object = {
+            破坏力:80, 子弹威力:80, 暴击:spyCrit,
+            nanoToxic:100, 击溃:10, 吸血:20, 斩杀:90,
+            是否为敌人:true, flags:0, additionalEffectDamage:0, nanoToxicDecay:0
+        };
+        var supShooter:Object = {hp:100, hp满血值:500, 淬毒:0};
+        var supTarget:Object = {损伤值:50, hp:300, hp满血值:300, shield:shield100, 毒返:0};
+        var supRes:DamageResult = freshResult();
+        CritDamageHandle.getInstance().handleBulletDamage(supBullet, supShooter, supTarget, null, supRes);
+        NanoToxicDamageHandle.getInstance().handleBulletDamage(supBullet, supShooter, supTarget, null, supRes);
+        CrumbleDamageHandle.getInstance().handleBulletDamage(supBullet, supShooter, supTarget, null, supRes);
+        LifeStealDamageHandle.getInstance().handleBulletDamage(supBullet, supShooter, supTarget, null, supRes);
+        ExecuteDamageHandle.getInstance().handleBulletDamage(supBullet, supShooter, supTarget, null, supRes);
+        assertEq(0, critCalls, "护盾压制: 威力80<=100不调用暴击回调");
+        assertFloatEq(80, supBullet.破坏力, 0.01, "护盾压制: 破坏力保持80");
+        assertFloatEq(80, CritResolver.shieldPower(supBullet), 0.01, "护盾压制: CritResolver.shieldPower返回原始威力80");
+        assertTrue((supRes._efFlags & 64) == 0, "护盾压制: 不置位EF_CRIT");
+        assertFloatEq(50, supTarget.损伤值, 0.01, "护盾压制: 纳米毒素被100盾强阻挡");
+        assertTrue((supRes._efFlags & 2) == 0, "护盾压制: 不置位EF_TOXIC");
+        assertEq(300, supTarget.hp满血值, "护盾压制: 击溃被100盾强阻挡");
+        assertTrue(!(supRes._crumbleDamage > 0), "护盾压制: 不写入_crumbleDamage");
+        assertEq(100, supShooter.hp, "护盾压制: 吸血被100盾强阻挡");
+        assertTrue((supRes._efFlags & 32) == 0, "护盾压制: 不置位EF_LIFESTEAL");
+        assertEq(300, supTarget.hp, "护盾压制: 斩杀被100盾强阻挡");
 
-        // 吸血(LifeSteal)盾强穿透与未暴击阻挡
-        var stealFailShooter:Object = {hp:100, hp满血值:500};
-        var stealFailBullet:Object = {破坏力:80, 子弹威力:80, 暴击:noCritFn, 吸血:20};
-        var stealFailTarget:Object = {hp:300, 损伤值:100, shield:shield};
-        var stealFailRes:DamageResult = freshResult();
-        CritDamageHandle.getInstance().handleBulletDamage(stealFailBullet, null, null, null, stealFailRes);
-        LifeStealDamageHandle.getInstance().handleBulletDamage(stealFailBullet, stealFailShooter, stealFailTarget, null, stealFailRes);
-        assertEq(100, stealFailShooter.hp, "Crit盾强-吸血: 未暴击仍被100盾强阻挡");
-        assertTrue((stealFailRes._efFlags & 32) == 0, "Crit盾强-吸血: 未暴击不置位EF_LIFESTEAL");
-
-        var stealPassShooter:Object = {hp:100, hp满血值:500};
-        var stealPassBullet:Object = {破坏力:80, 子弹威力:80, 暴击:crit, 吸血:20};
-        var stealPassTarget:Object = {hp:300, 损伤值:100, shield:shield};
-        var stealPassRes:DamageResult = freshResult();
-        CritDamageHandle.getInstance().handleBulletDamage(stealPassBullet, null, null, null, stealPassRes);
-        LifeStealDamageHandle.getInstance().handleBulletDamage(stealPassBullet, stealPassShooter, stealPassTarget, null, stealPassRes);
-        assertEq(120, stealPassShooter.hp, "Crit盾强-吸血: 120>100允许按原公式吸血");
-        assertTrue((stealPassRes._efFlags & 32) != 0, "Crit盾强-吸血: 置位EF_LIFESTEAL");
-
-        // 玩家侧 0.25*伤害加成 计入暴击盾强穿透门槛，敌方不享受该补偿
-        var bonusCritFn:Function = function():Number { return 1.5; };
-        var shield700:Object = {getStrength: function():Number { return 700; }};
-
-        var bonusShooter:Object = {hp:100, hp满血值:500, 伤害加成:1000};
-        var bonusBullet:Object = {破坏力:360, 子弹威力:360, 暴击:bonusCritFn, 吸血:20};
-        var bonusTarget:Object = {hp:300, 损伤值:100, shield:shield700};
-        var bonusRes:DamageResult = freshResult();
-        CritDamageHandle.getInstance().handleBulletDamage(bonusBullet, bonusShooter, bonusTarget, null, bonusRes);
-        assertFloatEq(790, bonusBullet.__critShieldPower, 0.01, "Crit盾强补偿: 玩家 360*1.5 + 1000*0.25 = 790");
-        assertFloatEq(790, CritResolver.shieldPower(bonusBullet), 0.01, "Crit盾强补偿: CritResolver.shieldPower 返回 790");
-        LifeStealDamageHandle.getInstance().handleBulletDamage(bonusBullet, bonusShooter, bonusTarget, null, bonusRes);
-        assertEq(120, bonusShooter.hp, "Crit盾强补偿: 790>700允许玩家吸血穿透");
+        // 2) 移除0.25*伤害加成补偿后，玩家高伤害加成(+1000)且基础威力360 <= 盾强700 与敌方对称被压制
+        var shield700:Shield = Shield.createTemporary(500, 700, -1, "sup700");
+        var playerShooter:Object = {hp:100, hp满血值:500, 伤害加成:1000};
+        var playerBullet:Object = {破坏力:360, 子弹威力:360, 暴击:spyCrit, 吸血:20};
+        var playerTarget:Object = {hp:300, 损伤值:100, shield:shield700};
+        var playerRes:DamageResult = freshResult();
+        CritDamageHandle.getInstance().handleBulletDamage(playerBullet, playerShooter, playerTarget, null, playerRes);
+        LifeStealDamageHandle.getInstance().handleBulletDamage(playerBullet, playerShooter, playerTarget, null, playerRes);
+        assertEq(0, critCalls, "护盾压制: 360<=700无视玩家伤害加成，直接压制暴击");
+        assertFloatEq(360, playerBullet.破坏力, 0.01, "护盾压制: 玩家高伤害加成不再触发暴击");
+        assertTrue(playerBullet.__critShieldPower == undefined, "护盾压制: 不再写入__critShieldPower加宽字段");
+        assertFloatEq(360, CritResolver.shieldPower(playerBullet), 0.01, "护盾压制: shieldPower仅返回原始360");
+        assertTrue((playerRes._efFlags & 64) == 0, "护盾压制: 玩家侧360<=700不置位EF_CRIT");
+        assertEq(100, playerShooter.hp, "护盾压制: 360<=700阻挡玩家吸血");
 
         var enemyShooter:Object = {hp:100, hp满血值:500, 伤害加成:1000, 是否为敌人:true};
-        var enemyBullet:Object = {破坏力:360, 子弹威力:360, 暴击:bonusCritFn, 吸血:20, 是否为敌人:true};
+        var enemyBullet:Object = {破坏力:360, 子弹威力:360, 暴击:spyCrit, 吸血:20, 是否为敌人:true};
         var enemyTarget:Object = {hp:300, 损伤值:100, shield:shield700};
         var enemyRes:DamageResult = freshResult();
         CritDamageHandle.getInstance().handleBulletDamage(enemyBullet, enemyShooter, enemyTarget, null, enemyRes);
-        assertFloatEq(540, enemyBullet.__critShieldPower, 0.01, "Crit盾强补偿: 敌方仅 360*1.5 = 540");
         LifeStealDamageHandle.getInstance().handleBulletDamage(enemyBullet, enemyShooter, enemyTarget, null, enemyRes);
-        assertEq(100, enemyShooter.hp, "Crit盾强补偿: 敌方 540<=700 被盾强阻挡");
+        assertEq(0, critCalls, "护盾压制: 敌方对称压制不调用暴击回调");
+        assertTrue((enemyRes._efFlags & 64) == 0, "护盾压制: 敌方360<=700不置位EF_CRIT");
+        assertEq(100, enemyShooter.hp, "护盾压制: 敌方360<=700阻挡吸血");
 
-        var hfSnapshotBullet:Object = {破坏力:360, 子弹威力:360, 暴击:bonusCritFn, __huofengFinalPower:true};
-        CritDamageHandle.getInstance().handleBulletDamage(hfSnapshotBullet, bonusShooter, null, null, freshResult());
-        assertFloatEq(540, hfSnapshotBullet.__critShieldPower, 0.01, "Crit盾强补偿: 火凤终值子弹不重复叠加0.25*伤害加成");
+        // 3) 高基础威力穿透(120 > 100)：允许暴击，但CritResolver.shieldPower保持原始120，击溃/吸血/斩杀正常结算
+        var penShield:Shield = Shield.createTemporary(500, 100, -1, "pen100");
+        var penShooter:Object = {hp:100, hp满血值:500};
+        var penBullet:Object = {破坏力:120, 子弹威力:120, 暴击:crit15, 击溃:10, 吸血:20, 斩杀:90, 是否为敌人:true, additionalEffectDamage:0};
+        var penTarget:Object = {hp:300, hp满血值:300, 损伤值:50, shield:penShield};
+        var penStealTarget:Object = {hp:300, 损伤值:100, shield:penShield};
+        var penRes:DamageResult = freshResult();
+        CritDamageHandle.getInstance().handleBulletDamage(penBullet, penShooter, penTarget, null, penRes);
+        CrumbleDamageHandle.getInstance().handleBulletDamage(penBullet, penShooter, penTarget, null, penRes);
+        LifeStealDamageHandle.getInstance().handleBulletDamage(penBullet, penShooter, penStealTarget, null, penRes);
+        ExecuteDamageHandle.getInstance().handleBulletDamage(penBullet, penShooter, penTarget, null, penRes);
+        assertFloatEq(180, penBullet.破坏力, 0.01, "高威力穿盾: 120>100允许暴击(120*1.5=180)");
+        assertTrue((penRes._efFlags & 64) != 0, "高威力穿盾: 置位EF_CRIT");
+        assertFloatEq(120, CritResolver.shieldPower(penBullet), 0.01, "高威力穿盾: shieldPower保持原始120(不1.5倍加宽)");
+        assertEq(270, penTarget.hp满血值, "高威力穿盾: 120>100允许击溃削减上限");
+        assertEq(30, penRes._crumbleDamage, "高威力穿盾: 写入_crumbleDamage=30");
+        assertEq(120, penShooter.hp, "高威力穿盾: 120>100允许吸血");
+        assertEq(0, penTarget.hp, "高威力穿盾: 120>100允许斩杀");
+        assertEq(0, penShield.getCapacity(), "高威力穿盾: 斩杀清空护盾容量");
+
+        // 4) 常规真伤：非抗真伤盾允许绕过暴击压制；抗真伤盾(getResistantCount()>0)仍按盾强压制
+        var nonResShield:Shield = Shield.createTemporary(500, 100, -1, "nonRes");
+        var trueBypassBullet:Object = {破坏力:80, 子弹威力:80, 伤害类型:"真伤", 暴击:crit15};
+        var trueBypassRes:DamageResult = freshResult();
+        CritDamageHandle.getInstance().handleBulletDamage(trueBypassBullet, null, {shield:nonResShield}, null, trueBypassRes);
+        assertFloatEq(120, trueBypassBullet.破坏力, 0.01, "真伤护盾规则: 普通护盾允许常规真伤暴击");
+        assertTrue((trueBypassRes._efFlags & 64) != 0, "真伤护盾规则: 普通护盾置位EF_CRIT");
+
+        var resShield:Shield = Shield.createTemporary(500, 100, -1, "res");
+        resShield.setResistBypass(true);
+        assertTrue(resShield.getResistantCount() > 0, "真伤护盾规则: setResistBypass置位抗真伤计数");
+        var trueBlockedBullet:Object = {破坏力:80, 子弹威力:80, 伤害类型:"真伤", 暴击:crit15};
+        var trueBlockedRes:DamageResult = freshResult();
+        CritDamageHandle.getInstance().handleBulletDamage(trueBlockedBullet, null, {shield:resShield}, null, trueBlockedRes);
+        assertFloatEq(80, trueBlockedBullet.破坏力, 0.01, "真伤护盾规则: 抗真伤盾下80<=100仍压制暴击");
+        assertTrue((trueBlockedRes._efFlags & 64) == 0, "真伤护盾规则: 抗真伤盾下不置位EF_CRIT");
+
+        // 5) 空护盾不压制暴击
+        var emptyShield:Shield = Shield.createTemporary(100, 500, -1, "empty");
+        emptyShield.consumeCapacity(100);
+        assertTrue(emptyShield.isEmpty(), "空盾不压制: 盾容耗尽后isEmpty为true");
+        var emptyBullet:Object = {破坏力:80, 子弹威力:80, 暴击:crit15};
+        var emptyRes:DamageResult = freshResult();
+        CritDamageHandle.getInstance().handleBulletDamage(emptyBullet, null, {shield:emptyShield}, null, emptyRes);
+        assertFloatEq(120, emptyBullet.破坏力, 0.01, "空盾不压制: 空护盾允许暴击");
+        assertTrue((emptyRes._efFlags & 64) != 0, "空盾不压制: 空护盾置位EF_CRIT");
+
+        // 6) 毒暴单发互斥：已暴击的该发不结算纳米毒素、不置位EF_TOXIC、不扣近战淬毒、不触发毒返；未暴击则正常结算
+        var mutexShooter:Object = {淬毒:100};
+        var returnCalled:Number = 0;
+        var mutexTarget:Object = {
+            损伤值:50, hp:300, shield:null, 毒返:0.5,
+            毒返函数:function(dmg:Number, ret:Number):Void { returnCalled++; }
+        };
+        var critToxicBullet:Object = {
+            破坏力:100, 子弹威力:999, 暴击:crit15,
+            nanoToxic:100, flags:1, additionalEffectDamage:0, nanoToxicDecay:10
+        };
+        var critToxicRes:DamageResult = freshResult();
+        CritDamageHandle.getInstance().handleBulletDamage(critToxicBullet, mutexShooter, mutexTarget, null, critToxicRes);
+        NanoToxicDamageHandle.getInstance().handleBulletDamage(critToxicBullet, mutexShooter, mutexTarget, null, critToxicRes);
+        assertFloatEq(150, critToxicBullet.破坏力, 0.01, "毒暴互斥: 暴击正常生效");
+        assertTrue((critToxicRes._efFlags & 64) != 0, "毒暴互斥: 置位EF_CRIT");
+        assertFloatEq(50, mutexTarget.损伤值, 0.01, "毒暴互斥: 暴击命中不叠加纳米毒素伤害");
+        assertTrue((critToxicRes._efFlags & 2) == 0, "毒暴互斥: 暴击命中不置位EF_TOXIC");
+        assertEq(100, mutexShooter.淬毒, "毒暴互斥: 暴击命中不消耗近战淬毒");
+        assertEq(0, returnCalled, "毒暴互斥: 暴击命中不触发毒返函数");
+        assertTrue(mutexTarget.淬毒 == undefined, "毒暴互斥: 暴击命中不写入目标毒返淬毒值");
+
+        var nonCritToxicBullet:Object = {
+            破坏力:100, 子弹威力:999, 暴击:noCritFn,
+            nanoToxic:100, flags:1, additionalEffectDamage:0, nanoToxicDecay:10
+        };
+        var nonCritToxicRes:DamageResult = freshResult();
+        CritDamageHandle.getInstance().handleBulletDamage(nonCritToxicBullet, mutexShooter, mutexTarget, null, nonCritToxicRes);
+        NanoToxicDamageHandle.getInstance().handleBulletDamage(nonCritToxicBullet, mutexShooter, mutexTarget, null, nonCritToxicRes);
+        assertTrue((nonCritToxicRes._efFlags & 64) == 0, "毒暴互斥-非暴击对照: 未置位EF_CRIT");
+        assertFloatEq(80, mutexTarget.损伤值, 0.01, "毒暴互斥-非暴击对照: 未暴击正常结算毒伤(50+100*0.3=80)");
+        assertTrue((nonCritToxicRes._efFlags & 2) != 0, "毒暴互斥-非暴击对照: 正常置位EF_TOXIC");
+        assertEq(90, mutexShooter.淬毒, "毒暴互斥-非暴击对照: 正常扣除近战淬毒10");
+        assertEq(1, returnCalled, "毒暴互斥-非暴击对照: 正常触发毒返函数");
+        assertFloatEq(15, mutexTarget.淬毒, 0.01, "毒暴互斥-非暴击对照: 正常写入目标淬毒毒返值(30*0.5=15)");
     }
 
     private static function test_Crit_护盾容量额外削减与安全边界():Void {
@@ -366,21 +420,168 @@ class org.flashNight.arki.component.Damage.DamageHandlersTest {
             assertEq(9760, t5.hp, "暴击破盾-低容破盾: 穿透HP扣240");
             assertEq(60, r5._efShieldAbsorb, "暴击破盾-低容破盾: 吸收跳字为实际60");
 
-            // 6) 击溃+暴击+破盾端到端联动
+            // 6) 击溃+暴击+破盾端到端联动（高基础威力120>100穿透盾强）
             var sh6:Shield = Shield.createTemporary(1000, 100, -1, "crumble");
             var t6:Object = makeTarget(sh6);
-            var b6:Object = {子弹威力:80, 固伤:0, 百分比伤害:0, 伤害类型:"物理", 魔法伤害属性:null,
+            var b6:Object = {子弹威力:120, 固伤:0, 百分比伤害:0, 伤害类型:"物理", 魔法伤害属性:null,
                 暴击:crit15, 是否为敌人:false, nanoToxic:0, 吸血:0, 击溃:10, 斩杀:0,
                 霰弹值:1, 最小霰弹值:1, flags:0, additionalEffectDamage:0};
             b6.damageManager = factory.getDamageManager(b6);
-            var r6:DamageResult = DamageCalculator.calculateDamage(b6, {伤害加成:320}, t6, 1, "未躲闪");
-            assertEq(9000, t6.hp满血值, "暴击破盾-击溃联动: shieldPower=120>100扣上限1000");
+            var r6:DamageResult = DamageCalculator.calculateDamage(b6, {伤害加成:280}, t6, 1, "未躲闪");
+            assertEq(9000, t6.hp满血值, "暴击破盾-击溃联动: 子弹威力120>100扣上限1000");
             assertEq(8800, t6.hp, "暴击破盾-击溃联动: 击溃1000+穿透200共扣1200");
             assertEq(850, sh6.getCapacity(), "暴击破盾-击溃联动: 护盾总消耗150(100+50)");
             assertEq(150, r6._efShieldAbsorb, "暴击破盾-击溃联动: 吸收跳字为150");
+
+            // 7) 护盾压制对照组：威力80<=100即使带伤害加成，也压制暴击、击溃与额外耗盾
+            var sh7:Shield = Shield.createTemporary(1000, 100, -1, "supCtrl");
+            var t7:Object = makeTarget(sh7);
+            var b7:Object = {子弹威力:80, 固伤:0, 百分比伤害:0, 伤害类型:"物理", 魔法伤害属性:null,
+                暴击:crit15, 是否为敌人:false, nanoToxic:0, 吸血:0, 击溃:10, 斩杀:0,
+                霰弹值:1, 最小霰弹值:1, flags:0, additionalEffectDamage:0};
+            b7.damageManager = factory.getDamageManager(b7);
+            var r7:DamageResult = DamageCalculator.calculateDamage(b7, {伤害加成:80}, t7, 1, "未躲闪");
+            assertTrue((r7._efFlags & 64) == 0, "暴击破盾-压制对照: 威力80<=100不置位EF_CRIT");
+            assertEq(10000, t7.hp满血值, "暴击破盾-压制对照: 不触发击溃扣上限");
+            assertEq(10000, t7.hp, "暴击破盾-压制对照: 全部被护盾吸收，不扣HP");
+            assertEq(920, sh7.getCapacity(), "暴击破盾-压制对照: 仅吸收80，无额外暴击耗盾");
+            assertEq(80, r7._efShieldAbsorb, "暴击破盾-压制对照: 吸收跳字为80");
         } finally {
             noise.randomFluctuation = prevNoise;
         }
+    }
+
+    private static function test_ShieldBreakerEffect_全契约():Void {
+        var cfg:Object = {
+            type: "shieldBreaker",
+            stackGroup: "volatilePowderShieldBreaker",
+            profileId: "volatilePowder",
+            flatDrain: 60,
+            powerRatio: 0.6,
+            maxCapRatio: 0.03,
+            maxCapRatioCap: 0.06,
+            cooldownFrames: 12
+        };
+        var makeHit:Function = function(scatter:Number):DamageResult {
+            var r:DamageResult = freshResult();
+            r.dodgeStatus = "未躲闪";
+            r.actualScatterUsed = scatter;
+            return r;
+        };
+        var shooter1:Object = {name: "sbShooter1"};
+        var shooter2:Object = {name: "sbShooter2"};
+
+        // 1) 无视盾强门槛直削盾容：60 + floor(80*0.6) + floor(5000*0.03) = 258
+        var sh1:Shield = Shield.createTemporary(5000, 500, -1, "sb1");
+        var t1:Object = {hp:1000, 损伤值:0, shield:sh1};
+        var r1:DamageResult = makeHit(1);
+        assertTrue(ShieldBreakerEffect.applyToTarget(t1, shooter1, cfg, {子弹威力:80}, r1),
+            "ShieldBreaker: 80<=500仍应无视盾强触发削盾");
+        assertEq(4742, sh1.getCapacity(), "ShieldBreaker: 消耗盾容258(5000->4742)");
+        assertTrue((r1._efFlags & 256) != 0, "ShieldBreaker: 置位EF_SHIELD");
+        assertEq(258, r1._efShieldAbsorb, "ShieldBreaker: _efShieldAbsorb记录258");
+        assertEq(1000, t1.hp, "ShieldBreaker: 不扣目标HP");
+        assertEq(0, t1.损伤值, "ShieldBreaker: 不累加目标损伤值");
+
+        // 2) 6% 上限封顶：maxCap=20000 时 capLimit=1200 < rawDrain(1860)
+        var sh2:Shield = Shield.createTemporary(20000, 500, -1, "sb2");
+        var t2:Object = {hp:1000, 损伤值:0, shield:sh2};
+        var r2:DamageResult = makeHit(1);
+        assertTrue(ShieldBreakerEffect.applyToTarget(t2, shooter1, cfg, {子弹威力:2000}, r2),
+            "ShieldBreaker: 大盾触发成功");
+        assertEq(18800, sh2.getCapacity(), "ShieldBreaker: 按6%封顶消耗1200");
+        assertEq(1200, r2._efShieldAbsorb, "ShieldBreaker: 封顶跳字1200");
+
+        // 3) flatDrain 保底：maxCap=200 时 6%=12 < flatDrain(60)，按60保底
+        var sh3:Shield = Shield.createTemporary(200, 500, -1, "sb3");
+        var t3:Object = {hp:1000, 损伤值:0, shield:sh3};
+        var r3:DamageResult = makeHit(1);
+        assertTrue(ShieldBreakerEffect.applyToTarget(t3, shooter1, cfg, {子弹威力:100}, r3),
+            "ShieldBreaker: 小盾触发成功");
+        assertEq(140, sh3.getCapacity(), "ShieldBreaker: 按flatDrain=60保底消耗");
+        assertEq(60, r3._efShieldAbsorb, "ShieldBreaker: 保底跳字60");
+
+        // 4) 12帧内置冷却与按(stackGroup, shooter)独立：update(11)仍冷却，update(1)后恢复
+        var sh4:Shield = Shield.createTemporary(5000, 500, -1, "sb4");
+        var t4:Object = {hp:1000, 损伤值:0, shield:sh4};
+        t4.buffManager = new BuffManager(t4, null);
+        assertTrue(BulletHitEffectRegistry.apply({子弹威力:80, hitBehavior:cfg}, shooter1, t4, makeHit(1)),
+            "ShieldBreaker-ICD: 通过BulletHitEffectRegistry首次触发");
+        assertEq(4742, sh4.getCapacity(), "ShieldBreaker-ICD: 首次扣258");
+        assertTrue(!BulletHitEffectRegistry.apply({子弹威力:80, hitBehavior:cfg}, shooter1, t4, makeHit(1)),
+            "ShieldBreaker-ICD: 同射手冷却中禁止连发");
+        assertTrue(BulletHitEffectRegistry.apply({子弹威力:80, hitBehavior:cfg}, shooter2, t4, makeHit(1)),
+            "ShieldBreaker-ICD: 不同射手独立冷却可立即触发");
+        assertEq(4484, sh4.getCapacity(), "ShieldBreaker-ICD: 不同射手再扣258");
+        t4.buffManager.update(11);
+        assertTrue(!BulletHitEffectRegistry.apply({子弹威力:80, hitBehavior:cfg}, shooter1, t4, makeHit(1)),
+            "ShieldBreaker-ICD: update(11)后仍剩1帧冷却");
+        t4.buffManager.update(1);
+        assertTrue(BulletHitEffectRegistry.apply({子弹威力:80, hitBehavior:cfg}, shooter1, t4, makeHit(1)),
+            "ShieldBreaker-ICD: update(1)满12帧后恢复触发");
+        assertEq(4226, sh4.getCapacity(), "ShieldBreaker-ICD: 恢复后再扣258");
+        t4.buffManager.clearAllBuffs();
+        t4.buffManager.destroy();
+
+        // 5) 联弹不放大：actualScatterUsed=6 时盾容只扣单次258，跳字按floor(258/6)=43均摊且同帧后续弹片被ICD挡住
+        var sh5:Shield = Shield.createTemporary(5000, 500, -1, "sb5");
+        var t5:Object = {hp:1000, 损伤值:0, shield:sh5};
+        t5.buffManager = new BuffManager(t5, null);
+        var pRes1:DamageResult = makeHit(6);
+        assertTrue(BulletHitEffectRegistry.apply({子弹威力:80, hitBehavior:cfg}, shooter1, t5, pRes1),
+            "ShieldBreaker-联弹: 首颗弹片触发");
+        assertEq(4742, sh5.getCapacity(), "ShieldBreaker-联弹: 仅扣单次258不乘以6");
+        assertEq(43, pRes1._efShieldAbsorb, "ShieldBreaker-联弹: 跳字均摊为floor(258/6)=43");
+        assertTrue(!BulletHitEffectRegistry.apply({子弹威力:80, hitBehavior:cfg}, shooter1, t5, makeHit(6)),
+            "ShieldBreaker-联弹: 其余弹片同帧被ICD拦截");
+        assertEq(4742, sh5.getCapacity(), "ShieldBreaker-联弹: 拦截后盾容保持4742");
+        t5.buffManager.clearAllBuffs();
+        t5.buffManager.destroy();
+
+        // 6) 低残量干脆破盾：curCap=20，不溢出扣HP或损伤值，onBreak仅1次，空盾后不再触发
+        var sh6:Shield = Shield.createTemporary(20, 500, -1, "sbBreak");
+        var breaks:Number = 0;
+        sh6.onBreakCallback = function(s:Object):Void { breaks++; };
+        var t6:Object = {hp:1000, 损伤值:0, shield:sh6};
+        var r6:DamageResult = makeHit(1);
+        assertTrue(ShieldBreakerEffect.applyToTarget(t6, shooter1, cfg, {子弹威力:80}, r6),
+            "ShieldBreaker-破盾: 低残量护盾成功击碎");
+        assertEq(1, breaks, "ShieldBreaker-破盾: onBreak仅触发1次");
+        assertEq(0, sh6.getCapacity(), "ShieldBreaker-破盾: 盾容归零");
+        assertEq(20, r6._efShieldAbsorb, "ShieldBreaker-破盾: 吸收跳字为实际20");
+        assertEq(1000, t6.hp, "ShieldBreaker-破盾: 溢出量不伤害HP");
+        assertEq(0, t6.损伤值, "ShieldBreaker-破盾: 溢出量不写入损伤值");
+        assertTrue(!ShieldBreakerEffect.applyToTarget(t6, shooter1, cfg, {子弹威力:80}, makeHit(1)),
+            "ShieldBreaker-破盾: 空盾后再次命中返回false");
+        assertEq(1, breaks, "ShieldBreaker-破盾: 空盾不重复触发onBreak");
+
+        // 7) MISS / 全闪避联弹 / 无盾目标均不生效
+        assertTrue(!BulletHitEffectRegistry.apply({子弹威力:80, hitBehavior:cfg}, shooter1, t1, {dodgeStatus:"MISS"}),
+            "ShieldBreaker-边界: MISS不触发");
+        assertTrue(!BulletHitEffectRegistry.apply({子弹威力:80, hitBehavior:cfg}, shooter1, t1,
+            {dodgeStatus:"未躲闪", scatterModelEnabled:true, actualScatterUsed:3, scatterMissCount:3}),
+            "ShieldBreaker-边界: 联弹全MISS不触发");
+        assertTrue(!BulletHitEffectRegistry.apply({子弹威力:80, hitBehavior:cfg}, shooter1,
+            {hp:1000, 损伤值:0, shield:null}, makeHit(1)),
+            "ShieldBreaker-边界: 无盾目标不触发");
+
+        // 8) 复用 DamageResult 单例的 _efShieldAbsorb 隔离与累加守卫
+        var staleRes:DamageResult = makeHit(1);
+        staleRes._efFlags = 0;
+        staleRes._efShieldAbsorb = 9999;
+        var shReuse1:Shield = Shield.createTemporary(5000, 500, -1, "sbReuse1");
+        assertTrue(ShieldBreakerEffect.applyToTarget({hp:1000, 损伤值:0, shield:shReuse1}, shooter1, cfg, {子弹威力:80}, staleRes),
+            "ShieldBreaker-复用隔离: 未置位EF_SHIELD时仍正常触发");
+        assertTrue((staleRes._efFlags & 256) != 0, "ShieldBreaker-复用隔离: 置位EF_SHIELD");
+        assertEq(258, staleRes._efShieldAbsorb, "ShieldBreaker-复用隔离: 忽略残留_efShieldAbsorb=9999，仅记录258");
+
+        var accumRes:DamageResult = makeHit(1);
+        accumRes._efFlags = 256;
+        accumRes._efShieldAbsorb = 100;
+        var shReuse2:Shield = Shield.createTemporary(5000, 500, -1, "sbReuse2");
+        assertTrue(ShieldBreakerEffect.applyToTarget({hp:1000, 损伤值:0, shield:shReuse2}, shooter1, cfg, {子弹威力:80}, accumRes),
+            "ShieldBreaker-同发累加: 已置位EF_SHIELD时正常触发");
+        assertEq(358, accumRes._efShieldAbsorb, "ShieldBreaker-同发累加: 累加100+258=358");
     }
 
     private static function test_CritResolver_规范化与非连乘合成():Void {

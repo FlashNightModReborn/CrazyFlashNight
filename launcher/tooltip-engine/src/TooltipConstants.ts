@@ -121,6 +121,7 @@ namespace TooltipEngine {
         export const LBL_HIT_BEHAVIOR: string = "命中行为标记";
         export const LBL_GRAY_GOO_BEHAVIOR: string = "灰蛊蚀刻";
         export const LBL_RAY_FOCUS_BEHAVIOR: string = "聚束渐进易伤";
+        export const LBL_SHIELD_BREAKER_BEHAVIOR: string = "护盾破击";
         export const LBL_MARK_DURATION: string = "命中维持";
         export const LBL_BREAK_EXTEND: string = "破韧续时";
         export const LBL_MAX_DURATION: string = "持续上限";

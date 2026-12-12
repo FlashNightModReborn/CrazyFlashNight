@@ -3092,6 +3092,7 @@ var TooltipEngine;
         TooltipConstants.LBL_HIT_BEHAVIOR = "命中行为标记";
         TooltipConstants.LBL_GRAY_GOO_BEHAVIOR = "灰蛊蚀刻";
         TooltipConstants.LBL_RAY_FOCUS_BEHAVIOR = "聚束渐进易伤";
+        TooltipConstants.LBL_SHIELD_BREAKER_BEHAVIOR = "护盾破击";
         TooltipConstants.LBL_MARK_DURATION = "命中维持";
         TooltipConstants.LBL_BREAK_EXTEND = "破韧续时";
         TooltipConstants.LBL_MAX_DURATION = "持续上限";
@@ -4581,6 +4582,8 @@ var TooltipEngine;
                 return "";
             if (isGrayGooEtchBehavior(ctx, behavior))
                 return buildGrayGooEtchSummary(ctx, behavior);
+            if (isShieldBreakerBehavior(ctx, behavior))
+                return buildShieldBreakerSummary(ctx, behavior);
             if (isProgressiveVulnerabilityOnly(ctx, behavior))
                 return buildProgressiveVulnerabilitySummary(ctx, behavior);
             if (isGrayGooBehavior(ctx, behavior))
@@ -4630,6 +4633,10 @@ var TooltipEngine;
                 return;
             if (isGrayGooEtchBehavior(ctx, behavior)) {
                 appendGrayGooEtchBehavior(ctx, result, indent, behavior);
+                return;
+            }
+            if (isShieldBreakerBehavior(ctx, behavior)) {
+                appendShieldBreakerBehavior(ctx, result, indent, behavior);
                 return;
             }
             if (isProgressiveVulnerabilityOnly(ctx, behavior)) {
@@ -4705,6 +4712,46 @@ var TooltipEngine;
             if (TooltipEngine.as2Greater(summary.length, 0))
                 result.push(indent, "  ", summary, "<BR>");
             result.push(indent, "  蚀刻未引爆期间不叠加不刷新；目标提前阵亡不触发<BR>");
+        }
+        function isShieldBreakerBehavior(ctx, behavior) {
+            return TooltipEngine.as2Equal(String(behavior.type), "shieldBreaker");
+        }
+        function buildShieldBreakerSummary(ctx, behavior) {
+            var drainParts = [];
+            var flatDrain = TooltipEngine.as2Number(behavior.flatDrain);
+            if (!TooltipEngine.as2IsNaN(flatDrain) && TooltipEngine.as2Greater(flatDrain, 0)) {
+                drainParts.push(flatDrain + "固定");
+            }
+            var powerRatio = TooltipEngine.as2Number(behavior.powerRatio);
+            if (!TooltipEngine.as2IsNaN(powerRatio) && TooltipEngine.as2Greater(powerRatio, 0)) {
+                drainParts.push(formatPercent(ctx, powerRatio) + "威力");
+            }
+            var maxCapRatio = TooltipEngine.as2Number(behavior.maxCapRatio);
+            if (!TooltipEngine.as2IsNaN(maxCapRatio) && TooltipEngine.as2Greater(maxCapRatio, 0)) {
+                drainParts.push(formatPercent(ctx, maxCapRatio) + "最大盾容");
+            }
+            var parts = [];
+            parts.push("命中无视盾强削盾(" + (TooltipEngine.as2Greater(drainParts.length, 0) ? drainParts.join("+") : "0") + ")");
+            var capRatioCap = TooltipEngine.as2Number(behavior.maxCapRatioCap);
+            if (!TooltipEngine.as2IsNaN(capRatioCap) && TooltipEngine.as2Greater(capRatioCap, 0)) {
+                parts.push("单次封顶" + formatPercent(ctx, capRatioCap) + "最大盾容");
+            }
+            if (TooltipEngine.as2NotEqual(behavior.cooldownFrames, undefined)) {
+                parts.push("内置冷却" + formatFramesAsSeconds(ctx, behavior.cooldownFrames));
+            }
+            return parts.join("；");
+        }
+        function appendShieldBreakerBehavior(ctx, result, indent, behavior) {
+            var summary = buildShieldBreakerSummary(ctx, behavior);
+            if (TooltipEngine.as2Greater(indent.length, 0)) {
+                if (TooltipEngine.as2Greater(summary.length, 0))
+                    result.push(indent, "  ", summary, "<BR>");
+                return;
+            }
+            result.push(indent, "<FONT COLOR='", TooltipEngine.TooltipConstants.COL_USE_SWITCH, "'>", TooltipEngine.TooltipConstants.LBL_SHIELD_BREAKER_BEHAVIOR, "</FONT><BR>");
+            if (TooltipEngine.as2Greater(summary.length, 0))
+                result.push(indent, "  ", summary, "<BR>");
+            result.push(indent, "  仅削减活跃护盾容量，不转为HP伤害；多弹丸/联弹共用冷却<BR>");
         }
         function isProgressiveVulnerabilityOnly(ctx, behavior) {
             if (!behavior)

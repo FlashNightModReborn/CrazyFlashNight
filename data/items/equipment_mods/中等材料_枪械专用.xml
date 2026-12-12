@@ -35,12 +35,21 @@
                 <accuracy>-10</accuracy>  <!-- 命中期望伤害: -2.62% -->
                 <diffusion>5</diffusion>
             </flat>
-            <merge>
-                <critShieldDrainBonus>0.8</critShieldDrainBonus>
-            </merge>
+            <override>
+                <hitBehavior>
+                    <type>shieldBreaker</type>
+                    <stackGroup>volatilePowderShieldBreaker</stackGroup>
+                    <profileId>volatilePowder</profileId>
+                    <flatDrain>60</flatDrain>
+                    <powerRatio>0.6</powerRatio>
+                    <maxCapRatio>0.03</maxCapRatio>
+                    <maxCapRatioCap>0.06</maxCapRatioCap>
+                    <cooldownFrames>12</cooldownFrames>
+                </hitBehavior>
+            </override>
         </stats>
         <description>高能量火药,数值暴击率增加30个百分点,但精准度降低10点、扩散增加5点。
-        暴击命中护盾时额外消耗相当于被吸收伤害80%的护盾容量（总计1.8倍耗盾，不增加穿透后的生命伤害）。</description>
+        命中带盾目标时无视护盾强度直接消耗护盾容量（60+60%子弹威力+3%目标最大盾容，单次封顶6%最大盾容，同一目标每0.4秒最多触发1次；溢出不转为生命伤害）。</description>
         <tag>弹药</tag>
     </mod>
 

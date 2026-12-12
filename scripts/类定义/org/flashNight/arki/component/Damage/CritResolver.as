@@ -25,9 +25,6 @@ class org.flashNight.arki.component.Damage.CritResolver {
     /** 暴击额外耗盾比例硬上限（1.0 => 总耗盾效率最高 2.0x） */
     public static var MAX_CRIT_SHIELD_BURN:Number = 1.0;
 
-    /** 玩家侧暴击计入有效盾强穿透门槛时的角色伤害加成折算系数 */
-    public static var CRIT_SHIELD_POWER_BONUS_RATIO:Number = 0.25;
-
     /** 共享无暴击函数（供 createLogic 兼容调用懒初始化返回，规避 AS2 静态字段闭包初始化限制） */
     private static var _noopCrit:Function;
 
@@ -175,10 +172,10 @@ class org.flashNight.arki.component.Damage.CritResolver {
         return 100 * (1 - (1 - base / 100) * (1 - bonus / 100));
     }
 
-    /** 暴击仅放宽毒、击溃、吸血、斩杀的盾强门槛，不修改其数值公式。 */
+    /** 统一返回子弹原始威力（高盾强压制下暴击不再放宽下游毒、击溃、吸血、斩杀门槛）。 */
     public static function shieldPower(bullet:Object):Number {
-        var base:Number = Number(bullet.子弹威力), crit:Number = Number(bullet.__critShieldPower);
-        return isFinite(crit) && crit > base ? crit : base;
+        var base:Number = Number(bullet.子弹威力);
+        return isFinite(base) ? base : 0;
     }
 
     /** 计算暴击被护盾吸收时的额外容量削减值；仅玩家侧暴击生效，敌方暴击返回 0。 */

@@ -1592,6 +1592,91 @@ class org.flashNight.arki.item.equipment.ModRegistry {
         return errors;
     }
 
+    private static function validateShieldBreakerSchema(profile:Object, location:String, owner:String):Array {
+        var errors:Array = [];
+        var sbAllowed:Object = {
+            type: true,
+            stackGroup: true,
+            profileId: true,
+            flatDrain: true,
+            powerRatio: true,
+            maxCapRatio: true,
+            maxCapRatioCap: true,
+            cooldownFrames: true
+        };
+        for (var k:String in profile) {
+            if (ObjectUtil.isInternalKey(k)) continue;
+            if (!sbAllowed[k]) {
+                errors.push({code: "HB_UNKNOWN_FIELD", modName: owner, location: location + "." + k, detail: "unknown field: " + k});
+            }
+        }
+        var sbRequired:Array = [
+            "type", "stackGroup", "profileId",
+            "flatDrain", "powerRatio", "maxCapRatio", "maxCapRatioCap", "cooldownFrames"
+        ];
+        for (var r:Number = 0; r < sbRequired.length; r++) {
+            var reqKey:String = sbRequired[r];
+            if (profile[reqKey] == undefined || profile[reqKey] == null || profile[reqKey] === "") {
+                errors.push({code: "HB_MISSING_FIELD", modName: owner, location: location + "." + reqKey, detail: "missing field: " + reqKey});
+            }
+        }
+        if (errors.length > 0) return errors;
+
+        if (typeof profile.stackGroup != "string") {
+            errors.push({code: "HB_TYPE_MISMATCH", modName: owner, location: location + ".stackGroup", detail: "stackGroup must be String"});
+        } else {
+            var sgTrim:String = StringUtils.trim(profile.stackGroup);
+            if (sgTrim.length == 0 || sgTrim.indexOf("|") >= 0) {
+                errors.push({code: "HB_OUT_OF_RANGE", modName: owner, location: location + ".stackGroup", detail: "stackGroup must be non-empty and cannot contain '|'"});
+            }
+        }
+
+        if (typeof profile.profileId != "string") {
+            errors.push({code: "HB_TYPE_MISMATCH", modName: owner, location: location + ".profileId", detail: "profileId must be String"});
+        } else {
+            var pidTrim:String = StringUtils.trim(profile.profileId);
+            if (pidTrim.length == 0 || pidTrim.indexOf("|") >= 0) {
+                errors.push({code: "HB_OUT_OF_RANGE", modName: owner, location: location + ".profileId", detail: "profileId must be non-empty and cannot contain '|'"});
+            }
+        }
+
+        var numKeys:Array = ["flatDrain", "powerRatio", "maxCapRatio", "maxCapRatioCap", "cooldownFrames"];
+        for (var nk:Number = 0; nk < numKeys.length; nk++) {
+            var nKey:String = numKeys[nk];
+            var nVal = profile[nKey];
+            if (typeof nVal != "number" || isNaN(nVal) || !isFinite(nVal)) {
+                errors.push({code: "HB_INVALID_NUMBER", modName: owner, location: location + "." + nKey, detail: nKey + " must be finite Number"});
+            }
+        }
+        if (errors.length > 0) return errors;
+
+        var flatDrain:Number = Number(profile.flatDrain);
+        var powerRatio:Number = Number(profile.powerRatio);
+        var maxCapRatio:Number = Number(profile.maxCapRatio);
+        var maxCapRatioCap:Number = Number(profile.maxCapRatioCap);
+        var cooldownFrames:Number = Number(profile.cooldownFrames);
+
+        if (flatDrain < 0 || flatDrain > 5000) {
+            errors.push({code: "HB_OUT_OF_RANGE", modName: owner, location: location + ".flatDrain", detail: "flatDrain must be in [0, 5000]"});
+        }
+        if (powerRatio < 0 || powerRatio > 5) {
+            errors.push({code: "HB_OUT_OF_RANGE", modName: owner, location: location + ".powerRatio", detail: "powerRatio must be in [0, 5]"});
+        }
+        if (maxCapRatio < 0 || maxCapRatio > 0.5) {
+            errors.push({code: "HB_OUT_OF_RANGE", modName: owner, location: location + ".maxCapRatio", detail: "maxCapRatio must be in [0, 0.5]"});
+        }
+        if (maxCapRatioCap < 0 || maxCapRatioCap > 0.5 || maxCapRatioCap < maxCapRatio) {
+            errors.push({code: "HB_OUT_OF_RANGE", modName: owner, location: location + ".maxCapRatioCap", detail: "maxCapRatioCap must be in [maxCapRatio, 0.5]"});
+        }
+        if (Math.floor(cooldownFrames) != cooldownFrames) {
+            errors.push({code: "HB_TYPE_MISMATCH", modName: owner, location: location + ".cooldownFrames", detail: "cooldownFrames must be integer"});
+        } else if (cooldownFrames < 1 || cooldownFrames > 300) {
+            errors.push({code: "HB_OUT_OF_RANGE", modName: owner, location: location + ".cooldownFrames", detail: "cooldownFrames must be in [1, 300]"});
+        }
+
+        return errors;
+    }
+
     public static function validateHitBehaviorSchema(profile:Object, location:String, modName:String):Array {
         var errors:Array = [];
         var owner:String = modName ? modName : "";
@@ -1601,6 +1686,9 @@ class org.flashNight.arki.item.equipment.ModRegistry {
         }
         if (profile.type === "grayGooEtch") {
             return validateGrayGooEtchSchema(profile, location, owner);
+        }
+        if (profile.type === "shieldBreaker") {
+            return validateShieldBreakerSchema(profile, location, owner);
         }
 
         var allowed:Object = getHitBehaviorAllowedKeys();
@@ -1724,6 +1812,16 @@ class org.flashNight.arki.item.equipment.ModRegistry {
                 detonationCrumble: Number(profile.detonationCrumble)
             };
         }
+        if (String(profile.type) == "shieldBreaker") {
+            return {
+                type: "shieldBreaker",
+                flatDrain: Number(profile.flatDrain),
+                powerRatio: Number(profile.powerRatio),
+                maxCapRatio: Number(profile.maxCapRatio),
+                maxCapRatioCap: Number(profile.maxCapRatioCap),
+                cooldownFrames: Number(profile.cooldownFrames)
+            };
+        }
         return {
             type: String(profile.type),
             maxStacks: Number(profile.maxStacks),
@@ -1745,6 +1843,13 @@ class org.flashNight.arki.item.equipment.ModRegistry {
         if (a.type === "grayGooEtch") {
             return a.delayFrames === b.delayFrames &&
                    a.detonationCrumble === b.detonationCrumble;
+        }
+        if (a.type === "shieldBreaker") {
+            return a.flatDrain === b.flatDrain &&
+                   a.powerRatio === b.powerRatio &&
+                   a.maxCapRatio === b.maxCapRatio &&
+                   a.maxCapRatioCap === b.maxCapRatioCap &&
+                   a.cooldownFrames === b.cooldownFrames;
         }
         return a.maxStacks === b.maxStacks &&
                a.milestoneInterval === b.milestoneInterval &&

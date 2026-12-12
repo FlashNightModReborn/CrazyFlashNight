@@ -72,9 +72,14 @@ class org.flashNight.arki.component.Damage.NanoToxicDamageHandle extends BaseDam
         // additionalEffectDamage、消耗淬毒或触发毒返，否则穿刺后的下一目标会被污染。
         if (!DamageResult.hasActualHit(result)) return;
 
-        // 护盾强度检查：子弹威力必须超过护盾强度才能触发纳米毒素
+        // 暴击与纳米毒素单次命中互斥：已触发暴击的该发不结算毒伤与近战淬毒消耗，防双体系同发破限
+        if (result != null && (result._efFlags & CritResolver.EF_CRIT) != 0) {
+            return;
+        }
+
+        // 护盾强度检查：毒伤严格以子弹原始威力突破护盾强度为前提，不再借用暴击倍率穿盾
         var shield:IShield = target.shield;
-        if (shield && CritResolver.shieldPower(bullet) <= shield.getStrength()) {
+        if (shield && !(bullet.子弹威力 > shield.getStrength())) {
             return; // 护盾强度足以阻挡，纳米毒素失败
         }
 

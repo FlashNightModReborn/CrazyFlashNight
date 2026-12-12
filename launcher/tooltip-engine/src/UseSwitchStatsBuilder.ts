@@ -361,6 +361,8 @@ namespace TooltipEngine {
                 return "";
             if (isGrayGooEtchBehavior(ctx, behavior))
                 return buildGrayGooEtchSummary(ctx, behavior);
+            if (isShieldBreakerBehavior(ctx, behavior))
+                return buildShieldBreakerSummary(ctx, behavior);
             if (isProgressiveVulnerabilityOnly(ctx, behavior))
                 return buildProgressiveVulnerabilitySummary(ctx, behavior);
             if (isGrayGooBehavior(ctx, behavior))
@@ -409,6 +411,10 @@ namespace TooltipEngine {
                 return;
             if (isGrayGooEtchBehavior(ctx, behavior)) {
                 appendGrayGooEtchBehavior(ctx, result, indent, behavior);
+                return;
+            }
+            if (isShieldBreakerBehavior(ctx, behavior)) {
+                appendShieldBreakerBehavior(ctx, result, indent, behavior);
                 return;
             }
             if (isProgressiveVulnerabilityOnly(ctx, behavior)) {
@@ -484,6 +490,46 @@ namespace TooltipEngine {
             if (as2Greater(summary.length, 0))
                 result.push(indent, "  ", summary, "<BR>");
             result.push(indent, "  蚀刻未引爆期间不叠加不刷新；目标提前阵亡不触发<BR>");
+        }
+        function isShieldBreakerBehavior(ctx: Context, behavior?: any): boolean {
+            return as2Equal(String(behavior.type), "shieldBreaker");
+        }
+        function buildShieldBreakerSummary(ctx: Context, behavior?: any): string {
+            var drainParts: any[] = [];
+            var flatDrain: number = as2Number(behavior.flatDrain);
+            if (!as2IsNaN(flatDrain) && as2Greater(flatDrain, 0)) {
+                drainParts.push(flatDrain + "固定");
+            }
+            var powerRatio: number = as2Number(behavior.powerRatio);
+            if (!as2IsNaN(powerRatio) && as2Greater(powerRatio, 0)) {
+                drainParts.push(formatPercent(ctx, powerRatio) + "威力");
+            }
+            var maxCapRatio: number = as2Number(behavior.maxCapRatio);
+            if (!as2IsNaN(maxCapRatio) && as2Greater(maxCapRatio, 0)) {
+                drainParts.push(formatPercent(ctx, maxCapRatio) + "最大盾容");
+            }
+            var parts: any[] = [];
+            parts.push("命中无视盾强削盾(" + (as2Greater(drainParts.length, 0) ? drainParts.join("+") : "0") + ")");
+            var capRatioCap: number = as2Number(behavior.maxCapRatioCap);
+            if (!as2IsNaN(capRatioCap) && as2Greater(capRatioCap, 0)) {
+                parts.push("单次封顶" + formatPercent(ctx, capRatioCap) + "最大盾容");
+            }
+            if (as2NotEqual(behavior.cooldownFrames, undefined)) {
+                parts.push("内置冷却" + formatFramesAsSeconds(ctx, behavior.cooldownFrames));
+            }
+            return parts.join("；");
+        }
+        function appendShieldBreakerBehavior(ctx: Context, result?: any[], indent?: string, behavior?: any): void {
+            var summary: string = buildShieldBreakerSummary(ctx, behavior);
+            if (as2Greater(indent.length, 0)) {
+                if (as2Greater(summary.length, 0))
+                    result.push(indent, "  ", summary, "<BR>");
+                return;
+            }
+            result.push(indent, "<FONT COLOR='", TooltipConstants.COL_USE_SWITCH, "'>", TooltipConstants.LBL_SHIELD_BREAKER_BEHAVIOR, "</FONT><BR>");
+            if (as2Greater(summary.length, 0))
+                result.push(indent, "  ", summary, "<BR>");
+            result.push(indent, "  仅削减活跃护盾容量，不转为HP伤害；多弹丸/联弹共用冷却<BR>");
         }
         function isProgressiveVulnerabilityOnly(ctx: Context, behavior?: any): boolean {
             if (!behavior)

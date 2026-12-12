@@ -194,7 +194,7 @@ test('crit equipment mods render flat and merge criticalhit entries cleanly', ()
 
     const powder = modHtml('烈性火药');
     assert.ok(powder.includes('数值暴击率 + 30%'), powder);
-    assert.ok(powder.includes('[合并]') && powder.includes('暴击破盾效率') && powder.includes('保底 1.8×'), powder);
+    assert.ok(powder.includes('护盾破击') && powder.includes('无视盾强') && powder.includes('0.4秒'), powder);
 
     const laser = modHtml('镭射瞄准具');
     assert.ok(laser.includes('数值暴击率 + 10%'), laser);

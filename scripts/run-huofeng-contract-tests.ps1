@@ -10,6 +10,8 @@ $focusedRun=@{
         'scripts/类定义/org/flashNight/arki/component/Damage/UniversalDamageHandleTest.as'
         'scripts/类定义/org/flashNight/arki/component/Damage/DamageHandlersTest.as'
         'scripts/类定义/org/flashNight/arki/component/Buff/BuffManager.as'
+        'scripts/类定义/org/flashNight/arki/component/Buff/Effect/ShieldBreakerEffect.as'
+        'scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Queue/BulletHitEffectRegistry.as'
         'scripts/类定义/org/flashNight/arki/component/Damage/DamageCalculator.as'
         'scripts/类定义/org/flashNight/arki/unit/Action/Regeneration/HealApplier.as'
         'scripts/类定义/org/flashNight/arki/unit/Action/Skill/StealthSnipeSkill.as'
