@@ -1,6 +1,6 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/二阶段/特效用/Symbol 765" itemID="6b0a0000-231313f4" linkageExportForAS="true" linkageIdentifier="阿蒙变身特效">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/二阶段/特效用/阿蒙变身特效" itemID="6b1d1428-000010b6" linkageExportForAS="true" linkageIdentifier="阿蒙变身特效" lastModified="1797067994">
   <timeline>
-    <DOMTimeline name="Symbol 765" currentFrame="22">
+    <DOMTimeline name="阿蒙变身特效" currentFrame="5">
       <layers>
         <DOMLayer name="Script Layer" color="#BDCC3D" current="true" isSelected="true">
           <frames>
@@ -12,23 +12,32 @@
               <elements/>
             </DOMFrame>
             <DOMFrame index="5" duration="6" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[var 本体 = _root.gameworld[this.本体名];
+if(本体 != undefined)
+{
+   // 二阶段在特效第 2 帧就出场，让爆闪盖住交接。
+   // 本体必须留到特效结束（特效是挂在它身上的子级），所以只藏可见部件 + 关掉它的光环。
+   if(本体.man != undefined){ 本体.man._visible = false; }
+   if(本体.shadow != undefined){ 本体.shadow._visible = false; }
+   if(本体.火焰背景 != undefined){ 本体.火焰背景._visible = false; }
+   本体.光环射程 = 0;
+   var 兵种 = "敌人-阿蒙-二阶段";
+   // 往前挪一点：一阶段是前跪、二阶段是趴着，靠前 50px 衔接更自然。
+   // 朝向由 _xscale 符号决定（右行为正），和影子/方向改变同一套约定。
+   var 朝向 = (本体._xscale < 0) ? -1 : 1;
+   var 初始化 = {_x: 本体._x + 50 * 朝向, _y: 本体._y, 等级: 本体.等级, 名字: 本体.名字, 是否为敌人: 本体.是否为敌人, 身高: 本体.身高, 长枪: "", 手枪: "", 手枪2: "", 刀: "", 手雷: "", 产生源: 本体.产生源};
+   if(本体.待机 != undefined){ 初始化.待机 = 本体.待机; }
+   if(本体.难度档 != undefined){ 初始化.难度档 = 本体.难度档; }
+   _root.加载游戏世界人物(兵种, 本体._name + 兵种, _root.gameworld.getNextHighestDepth(), 初始化);
+}]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="11" duration="11" keyMode="9728">
               <elements/>
             </DOMFrame>
             <DOMFrame index="22" keyMode="9728">
-              <Actionscript>
-                <script><![CDATA[var 本体 = _root.gameworld[this.本体名];
-if(本体 != undefined)
-{
-   var 兵种 = "敌人-阿蒙-二阶段";
-   var 初始化 = {_x: 本体._x, _y: 本体._y, 等级: 本体.等级, 名字: 本体.名字, 是否为敌人: 本体.是否为敌人, 身高: 本体.身高, 长枪: "", 手枪: "", 手枪2: "", 刀: "", 手雷: "", 产生源: 本体.产生源};
-   if(本体.待机 != undefined){ 初始化.待机 = 本体.待机; }
-   if(本体.难度档 != undefined){ 初始化.难度档 = 本体.难度档; }
-   _root.加载游戏世界人物(兵种, 本体._name + 兵种, _root.gameworld.getNextHighestDepth(), 初始化);
-}]]></script>
-              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="23" keyMode="9728">
@@ -55,7 +64,7 @@ stop();]]></script>
           <frames>
             <DOMFrame index="0" duration="24" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/特效用/变身/sprite 610" centerPoint3DX="26.45" centerPoint3DY="27.9">
+                <DOMSymbolInstance libraryItemName="阿蒙/二阶段/特效用/变身/sprite 610" centerPoint3DX="-6.15" centerPoint3DY="-20">
                   <matrix>
                     <Matrix a="1.16253662109375" d="1.16253662109375" tx="26.45" ty="28"/>
                   </matrix>
