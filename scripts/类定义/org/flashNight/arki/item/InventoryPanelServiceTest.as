@@ -25,6 +25,7 @@ class org.flashNight.arki.item.InventoryPanelServiceTest {
         testFacetCacheInvalidation();
         testItemUtilBalanceExtraction();
         testPresentationProjection();
+        testCompareStatsCompositeCrit();
         testBalanceSummaryProjection();
         testTooltipLeaseAndInstance();
         testSourceAndTargetStale();
@@ -1191,6 +1192,65 @@ class org.flashNight.arki.item.InventoryPanelServiceTest {
         org.flashNight.arki.item.EquipmentUtil.modDict = previousModDict;
         if (itemDictWasUndefined) org.flashNight.arki.item.ItemUtil.itemDataDict = undefined;
         if (balanceDictWasUndefined) org.flashNight.arki.item.ItemUtil.balanceDataDict = undefined;
+    }
+
+    private static function testCompareStatsCompositeCrit():Void {
+        resetInventories();
+        var prevBonusRate = _root.暴击率;
+        var compositeItem:Object = {
+            name: "复合暴击测试枪",
+            value: {level: 1, mods: []},
+            lastUpdate: 1,
+            getData: function():Object {
+                return {
+                    name: "复合暴击测试枪",
+                    type: "武器",
+                    use: "长枪",
+                    icon: "复合暴击测试枪",
+                    data: {modslot: 0, power: 100, criticalhit: {cond: "fullHp", chance: 20}}
+                };
+            }
+        };
+        var fullHpItem:Object = {
+            name: "纯满血暴击测试枪",
+            value: {level: 1, mods: []},
+            lastUpdate: 1,
+            getData: function():Object {
+                return {
+                    name: "纯满血暴击测试枪",
+                    type: "武器",
+                    use: "长枪",
+                    icon: "纯满血暴击测试枪",
+                    data: {modslot: 0, power: 100, criticalhit: "满血暴击"}
+                };
+            }
+        };
+        _root.物品栏.背包.add(0, compositeItem);
+        _root.物品栏.背包.add(1, fullHpItem);
+
+        _root.暴击率 = 0;
+        var r0:Object = snapshot(10, 10);
+        var c1:Object = r0.snapshots[0].slots[0].item.compareStats;
+        var c3:Object = r0.snapshots[0].slots[1].item.compareStats;
+        assertTrue(c1 != null && c1.criticalhit === 20 && Math.abs(c1.criticalCombined - 20) < 0.001 && c1.criticalBonus === 0,
+            "复合满血暴击在无外源加成时投影兜底概率与合成暴击为20");
+        assertTrue(c3 != null && c3.power === 100 && c3.criticalhit == undefined && c3.criticalCombined == undefined,
+            "纯满血暴击无外源加成时不伪造数值暴击对比字段");
+
+        _root.暴击率 = 30;
+        var r30:Object = snapshot(10, 10);
+        var c2:Object = r30.snapshots[0].slots[0].item.compareStats;
+        assertTrue(c2 != null && c2.criticalhit === 20 && Math.abs(c2.criticalCombined - 44) < 0.001 && c2.criticalBonus === 30,
+            "复合满血暴击与30%外源暴击率合成44%对比值");
+
+        _root.暴击率 = 25;
+        var r25:Object = snapshot(10, 10);
+        var c4:Object = r25.snapshots[0].slots[1].item.compareStats;
+        assertTrue(c4 != null && c4.criticalhit == undefined && Math.abs(c4.criticalCombined - 25) < 0.001 && c4.criticalBonus === 25,
+            "纯满血暴击叠加25%外源暴击率仅投影外源合成暴击25%");
+
+        if (prevBonusRate == undefined) delete _root.暴击率;
+        else _root.暴击率 = prevBonusRate;
     }
 
     private static function testBalanceSummaryProjection():Void {

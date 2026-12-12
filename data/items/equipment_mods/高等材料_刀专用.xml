@@ -38,9 +38,9 @@
                     <percentage>
                         <power>5</power>
                     </percentage>
-                    <softOverride>
+                    <merge>
                         <criticalhit>10</criticalhit>
-                    </softOverride>
+                    </merge>
                     <provideTags>NOAH</provideTags>
                 </use>
                 <use name="weapontype:近战,weapontype:压制近战">
@@ -49,8 +49,8 @@
             </useSwitch>
         </stats>
         <description>战术快速锁紧平台,六点矩阵分力结构。
-        用于刀时强化拔刀术与瞬步斩;用于长枪时威力+5%、将基础暴击设为10%并提供NOAH。
-        近战型长枪额外获得刀式柄芯接口;其他暴击覆盖插件仍可替换本插件的10%设定。</description>
+        用于刀时强化拔刀术与瞬步斩;用于长枪时威力+5%、提供10%保底暴击并提供NOAH。
+        近战型长枪额外获得刀式柄芯接口;暴击保底不叠加、不倒扣更高暴击，可与满血暴击顺位共存。</description>
         <tag>柄侧板</tag>
     </mod>
 

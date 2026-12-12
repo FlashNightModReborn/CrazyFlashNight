@@ -207,7 +207,12 @@ test('crit equipment mods render flat and merge criticalhit entries cleanly', ()
     assert.ok(resonant.includes('不足30%时补足至30%'), resonant);
 
     const matrixRail = modHtml('矩锁多点挂槽板');
-    assert.ok(matrixRail.includes('【可覆盖设定】') && matrixRail.includes('10%概率造成1.5倍伤害'), matrixRail);
+    assert.ok(matrixRail.includes('[合并]') && matrixRail.includes('数值暴击率') && matrixRail.includes('保底 10%'), matrixRail);
+
+    for (const fullHpModName of ['突击型光学瞄具', '辉光射线弹-强化', '谐振波射线弹-强化', '热能射线弹-强化']) {
+        const html = modHtml(fullHpModName);
+        assert.ok(html.includes('[合并]') && html.includes('满血敌人'), fullHpModName + ': ' + html);
+    }
 });
 
 test('single-target ray vulnerability and focusSingle/critShieldDrain render cleanly', () => {

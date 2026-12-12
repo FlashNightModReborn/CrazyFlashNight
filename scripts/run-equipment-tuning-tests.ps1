@@ -83,10 +83,10 @@ $focusedRun = @{
     ExpectedTracePatterns = @(
         '(?m)^EquipmentTuningServiceTest Tests Passed: 136\r?$'
         '(?m)^EquipmentTuningServiceTest Tests Failed: 0\r?$'
-        '(?m)^InventoryPanelServiceTest Tests Passed: 194\r?$'
+        '(?m)^InventoryPanelServiceTest Tests Passed: 198\r?$'
         '(?m)^InventoryPanelServiceTest Tests Failed: 0\r?$'
     )
-    SuccessSummary = 'Equipment 136/136, Inventory 194/194'
+    SuccessSummary = 'Equipment 136/136, Inventory 198/198'
     TimeoutSeconds = $TimeoutSeconds
     SkipCompile = $SkipCompile
 }

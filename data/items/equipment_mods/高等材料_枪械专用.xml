@@ -95,9 +95,9 @@
             </when>
         </damageConversion>
         <stats>
-            <override>
+            <merge>
                 <criticalhit>满血暴击</criticalhit>
-            </override>
+            </merge>
             <flat>
                 <accuracy>30</accuracy>  <!-- 命中期望伤害: +5.89% -->
             </flat>
@@ -907,10 +907,12 @@
                 <magictype>波</magictype>
                 <singleshoot>false</singleshoot>
                 <reloadType>tube</reloadType>
-                <criticalhit>满血暴击</criticalhit>
                 <impact>100</impact>
                 <split>3</split>
             </override>
+            <merge>
+                <criticalhit>满血暴击</criticalhit>
+            </merge>
             <percentage>
                 <power>13</power>
             </percentage>
@@ -1111,9 +1113,9 @@
             <!-- 电力适配：全频锁相谐振腔在电力结构支持下解锁满血暴击 -->
             <tagSwitch>
                 <tag name="电力">
-                    <override>
+                    <merge>
                         <criticalhit>满血暴击</criticalhit>
-                    </override>
+                    </merge>
                 </tag>
             </tagSwitch>
         </stats>
@@ -1192,8 +1194,10 @@
                 <impact>100</impact>
                 <singleshoot>false</singleshoot>
                 <reloadType>tube</reloadType>
-                <criticalhit>满血暴击</criticalhit>
             </override>
+            <merge>
+                <criticalhit>满血暴击</criticalhit>
+            </merge>
             <percentage>
                 <diffusion>-90</diffusion>
                 <capacity>35</capacity>
