@@ -1,0 +1,217 @@
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/DOT光环/光环" itemID="6b0ad070-0000d008" lastModified="1797063483">
+  <timeline>
+    <DOMTimeline name="光环">
+      <layers>
+        <DOMLayer name="判定框" color="#FF0000" locked="true" outline="true" useOutlineView="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/DOT光环/area光环" name="判定框">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="柔光" color="#8E44AD" locked="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/DOT光环/柔光" name="柔光" selected="true">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="内环" color="#2ECC71" locked="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/DOT光环/内环">
+                  <matrix>
+                    <Matrix d="0.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="余烬" color="#E67E22" locked="true" current="true" isSelected="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/DOT光环/余烬" name="余烬" selected="true">
+                  <matrix>
+                    <Matrix d="0.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="边光" color="#3498DB" locked="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/DOT光环/边光" name="边光">
+                  <matrix>
+                    <Matrix d="0.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="控制" color="#96ACB7" locked="true" outline="true" useOutlineView="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/DOT光环/控制" name="控制" selected="true">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <Actionscript>
+                    <script><![CDATA[onClipEvent(load){
+   var 环 = this._parent;
+   // 宿主：向上找到第一个带 hp 与 Z轴坐标 的单位，允许元件被放进容器层（和影子一样）
+   var n = 环._parent;
+   while(n != undefined && n != _root && n != _root.gameworld){
+      if(n.hp != undefined && n.Z轴坐标 != undefined){ break; }
+      n = n._parent;
+   }
+   环.宿主 = (n == undefined || n == _root || n == _root.gameworld) ? 环._parent : n;
+
+   环.基准半轴 = 250;      // 元件 X 半轴（px）。若把「射程」定义为椭圆全长，这里改成 125
+   环.现行射程 = -1;
+   环.Z半轴 = 125;
+   环.间隔 = 30;
+   环.伤害 = 0;
+   环.伤害类型 = "真伤";
+   环.击倒率 = 10000;
+   环.计时 = random(30);   // 相位错峰，避免多只怪同一帧一起结算
+   环.呼吸相位 = random(360);
+   环._visible = false;    // 布局成功前一帧都不显示，避免第一帧按 100% 尺寸闪一下
+}
+onClipEvent(enterFrame){
+   var 环 = this._parent;
+   var 宿主 = 环.宿主;
+
+   // 宿主失效（初始解析失败 / 换了父级）时重找一次，避免永久失联
+   if(宿主 == undefined || 宿主.hp == undefined){
+      var n = 环._parent;
+      while(n != undefined && n != _root && n != _root.gameworld){
+         if(n.hp != undefined && n.Z轴坐标 != undefined){ break; }
+         n = n._parent;
+      }
+      宿主 = (n == undefined || n == _root || n == _root.gameworld) ? 环._parent : n;
+      环.宿主 = 宿主;
+   }
+   if(宿主 == undefined || !(宿主.hp > 0)){ 环._visible = false; return; }
+
+   // ---- 布局：射程变了才重算。世界缩放要抵消宿主的身高缩放 ----
+   var 射程 = 宿主.光环射程;
+   if(!(射程 > 0)){ 射程 = 0; }
+   if(射程 != 环.现行射程){
+      环.现行射程 = 射程;
+      if(射程 > 0){
+         var sx = 100;
+         var sy = 100;
+         var p = 环._parent;
+         while(p != undefined && p != _root && p != _root.gameworld){
+            sx = sx * p._xscale / 100;
+            sy = sy * p._yscale / 100;
+            p = p._parent;
+         }
+         if(sx < 0){ sx = -sx; }
+         if(sy < 0){ sy = -sy; }
+         if(sx < 1){ sx = 100; }
+         if(sy < 1){ sy = 100; }
+         // 地图上椭圆半轴 = 射程：_xscale = 射程 / 基准半轴 * 100 * 100 / 宿主世界缩放
+         环._xscale = 射程 * 100 / 环.基准半轴 * 100 / sx;
+         环._yscale = 射程 * 100 / 环.基准半轴 * 100 / sy;
+         环.Z半轴 = 射程 * 0.5;
+
+         // 半径越大，内部柔光越压：避免大范围光环把整片地面糊成一片橙色
+         var 视觉 = 250 / 射程;
+         if(视觉 > 1){ 视觉 = 1; }
+         if(视觉 < 0.42){ 视觉 = 0.42; }
+         环.柔光._alpha = 100 * 视觉;
+      }
+   }
+   if(射程 <= 0){ 环._visible = false; return; }
+   环._visible = true;
+
+   // ---- 参数：每帧同步，允许关卡或怪物第一帧随时改 ----
+   环.伤害 = 宿主.光环伤害;
+   if(!(环.伤害 > 0)){ 环.伤害 = 0; }
+   if(宿主.光环间隔 > 0){ 环.间隔 = 宿主.光环间隔; }
+   if(宿主.光环伤害类型 != undefined){ 环.伤害类型 = 宿主.光环伤害类型; }
+   if(宿主.光环击倒率 > 0){ 环.击倒率 = 宿主.光环击倒率; }
+
+   // ---- 呼吸 / 余烬旋转：只改透明度与旋转，不动几何，保证射程不被视觉误差带偏 ----
+   环.呼吸相位 += 4;
+   if(环.呼吸相位 >= 360){ 环.呼吸相位 -= 360; }
+   var 呼吸 = Math.sin(环.呼吸相位 * 0.0174533);
+   环.边光._alpha = 78 + 22 * 呼吸;
+   环.余烬._rotation += 0.35;
+   环.余烬._alpha = 72 + 28 * 呼吸;
+
+   // ---- 结算节拍 ----
+   环.计时++;
+   if(环.计时 < 环.间隔){ return; }
+   环.计时 = 0;
+   if(环.伤害 <= 0){ return; }
+
+   var 弹 = _root.子弹属性初始化(环, "透明子弹", 宿主);
+   弹.子弹威力 = 环.伤害;
+   弹.子弹速度 = 0;
+   弹.子弹散射度 = 0;
+   弹.击倒率 = 环.击倒率;
+   弹.伤害类型 = 环.伤害类型;
+   弹.击中地图效果 = "";
+   弹.Z轴攻击范围 = 环.Z半轴;
+
+   if(射程 <= 250){
+      // 小半径：一枚大范围透明子弹，引擎自己遍历圈内敌人，一帧全部命中
+      弹.区域定位area = 环.判定框;
+      _root.子弹区域shoot传递(弹);
+   } else {
+      // 大半径：矩形与椭圆误差太大，改为逐目标锁定（只索敌一次）
+      var 名单 = _root.范围内敌人列表(宿主, 射程, 环.Z半轴, 8);
+      var 数量 = 名单.length;
+      for(var i = 0; i < 数量; i++){
+         var 目标 = _root.gameworld[名单[i]];
+         if(目标 == undefined || !(目标.hp > 0) || 目标.area == undefined){ continue; }
+         var 单发 = _root.对象浅拷贝(弹);
+         单发.shootX = 目标._x;
+         单发.shootY = 目标._y;
+         单发.shootZ = 目标.Z轴坐标;
+         单发.区域定位area = 目标.area;
+         _root.子弹区域shoot传递(单发);
+      }
+   }
+}]]></script>
+                  </Actionscript>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

@@ -100,6 +100,19 @@
 随机移动机率 = 500;
 
 攻击欲望 = 3;
+
+// ── 灼烧光环 DOT（真伤，30 帧一跳；单次伤害 = 原版每秒伤害）─────────────
+// 射程 = 光环椭圆 X 半轴（px），Z 半轴固定取一半。Lv10 / Lv16 两档；
+// 双魔神档（超神级 / 超越神级）待实测数值补齐。
+if(难度档 == "Lv16"){
+	光环伤害 = 360;
+} else {
+	光环伤害 = 180;
+}
+光环射程 = 140;
+光环间隔 = 30;
+光环伤害类型 = "真伤";
+光环击倒率 = 10000;
 x轴攻击范围 = 100;
 y轴攻击范围 = 30;
 x轴保持距离 = 100;
@@ -722,6 +735,19 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="121" duration="8" keyMode="9728">
               <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="DOT光环" color="#FF6600">
+          <frames>
+            <DOMFrame index="0" duration="129" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/DOT光环/光环" name="DOT光环">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
             </DOMFrame>
           </frames>
         </DOMLayer>

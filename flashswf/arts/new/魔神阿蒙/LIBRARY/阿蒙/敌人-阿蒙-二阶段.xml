@@ -69,6 +69,19 @@
               <Actionscript>
                 <script><![CDATA[攻击欲望 = 3;
 
+// ── 灼烧光环 DOT（真伤，30 帧一跳；单次伤害 = 原版每秒伤害）─────────────
+// 二阶段半径大于 250 时走逐目标锁定，命中精度不受矩形判定影响。
+if(难度档 == "Lv16"){
+	光环射程 = 500;
+	光环伤害 = 600;
+} else {
+	光环射程 = 250;
+	光环伤害 = 360;
+}
+光环间隔 = 30;
+光环伤害类型 = "真伤";
+光环击倒率 = 10000;
+
 免疫击退 = true;
 
 // a1 索敌门槛：X 轴 450 / 纵深 300。触发判定与远程齐射都读这两个值，改一处即可。
@@ -589,6 +602,19 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="120" duration="7" keyMode="9728">
               <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="DOT光环" color="#FF6600">
+          <frames>
+            <DOMFrame index="0" duration="127" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/DOT光环/光环" name="DOT光环">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
             </DOMFrame>
           </frames>
         </DOMLayer>
