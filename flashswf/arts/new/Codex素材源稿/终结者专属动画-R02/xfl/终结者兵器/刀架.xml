@@ -1,0 +1,33 @@
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="终结者兵器/刀架" itemID="6cfd0900-d91cdd49">
+  <timeline>
+    <DOMTimeline name="刀架">
+      <layers>
+        <DOMLayer name="装备挂点" color="#A947D3">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Symbol 126" name="刀">
+                  <matrix>
+                    <Matrix a="1" b="0" c="0" d="1" tx="0" ty="0"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <Actionscript>
+                    <script><![CDATA[onClipEvent (load) {
+    this.基本款._visible = false;
+    var unit = _parent._parent._parent;
+    if (unit.刀_装扮 != undefined) {
+        _root.装备引用配置.配置装扮(this, unit.刀_装扮, "装扮", "刀_引用");
+    }
+}]]></script>
+                  </Actionscript>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>
