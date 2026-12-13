@@ -3039,6 +3039,7 @@ class org.flashNight.neur.Server.SaveManager {
 
         // 技能表
         _root.主角技能表 = mydata[5];
+        org.flashNight.neur.Server.SaveSnapshotSchema.normalizeLearnedSkillLevels(_root.主角技能表, _root.技能表对象);
         _root.更新主角被动技能();
 
         // 物品栏

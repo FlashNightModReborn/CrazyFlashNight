@@ -41,4 +41,28 @@ class org.flashNight.neur.Server.SaveSnapshotSchema {
 
         return true;
     }
+
+    /**
+     * 兼容旧档：技能上限下调（如 #447 重力场 10→5）后，将超 MaxLevel 的已学整数等级安全钳制到 MaxLevel。
+     * 不退还 SP；损坏/越界/非正整数行保留原样交由 SkillLoadoutService 诊断。
+     */
+    public static function normalizeLearnedSkillLevels(table:Array, defs:Object):Void {
+        if (!(table instanceof Array) || defs == undefined || defs == null) return;
+        var rowCount:Number = Math.min(80, table.length);
+        for (var i:Number = 0; i < rowCount; i++) {
+            var row = table[i];
+            if (!(row instanceof Array) || row.length < 5) continue;
+            var rawName = row[0];
+            if (typeof rawName != "string" || rawName == "") continue;
+            var meta:Object = defs[rawName];
+            if (meta == undefined || meta == null) continue;
+            var maxLv:Number = Number(meta.MaxLevel);
+            if (isNaN(maxLv) || maxLv < 1 || maxLv > 100 || Math.floor(maxLv) != maxLv) continue;
+            var lv:Number = Number(row[1]);
+            if (isNaN(lv) || lv < 1 || lv > 100 || Math.floor(lv) != lv) continue;
+            if (lv > maxLv) {
+                row[1] = maxLv;
+            }
+        }
+    }
 }
