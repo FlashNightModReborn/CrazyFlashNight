@@ -1,0 +1,37 @@
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="Codex/涂装试点/Mp5 pdw/黑爪/枪-手枪-Codex-Mp5 pdw黑爪" itemID="6bca7701-0056ec37" linkageExportForAS="true" linkageIdentifier="枪-手枪-Codex-Mp5 pdw黑爪" lastModified="1720533000">
+  <timeline>
+    <DOMTimeline name="枪-手枪-Codex-Mp5 pdw黑爪">
+      <layers>
+        <DOMLayer name="Layer 1" color="#BA40B2">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Codex/涂装试点/共用/挂点" name="枪口位置" centerPoint3DX="125.35" centerPoint3DY="-32.2">
+                  <matrix>
+                    <Matrix a="1.26261901855469" d="1.26261901855469" tx="112.85" ty="-44.7"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="涂装总装" color="#5CABA2">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Codex/涂装试点/Mp5 pdw/黑爪/Mp5 pdw黑爪总装" name="动画">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

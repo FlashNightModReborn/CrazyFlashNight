@@ -1,0 +1,73 @@
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="Codex/黑爪系列/c08/图标-Codex-TTI 2011 Combat Master黑爪" itemID="6bca7719-00258b11" lastModified="1723098818" linkageExportForAS="true" linkageIdentifier="图标-Codex-TTI 2011 Combat Master黑爪">
+  <timeline>
+    <DOMTimeline name="图标-Codex-TTI 2011 Combat Master黑爪">
+      <layers>
+        <DOMLayer name="Script Layer" color="#8580E7">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[stop();
+]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 2" color="#B1EC30" locked="true" layerType="mask">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Codex/涂装试点/共用/图标底影" symbolType="graphic" loop="loop">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 3" color="#9BFE92" parentLayerIndex="1" locked="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Codex/黑爪系列/c08/枪-手枪-Codex-TTI 2011 Combat Master黑爪">
+                  <matrix>
+                    <Matrix a="0.50610376398779" b="-0.29221770091556" c="0.29221770091556" d="0.50610376398779" tx="-5.627988301119" ty="14.876716683622"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 4" color="#DA53D6" current="true" isSelected="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Codex/涂装试点/共用/图标底影" symbolType="graphic" loop="loop">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Codex/黑爪系列/c08/枪-手枪-Codex-TTI 2011 Combat Master黑爪">
+                  <matrix>
+                    <Matrix a="0.50610376398779" b="-0.29221770091556" c="0.29221770091556" d="0.50610376398779" tx="-5.627988301119" ty="14.876716683622"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

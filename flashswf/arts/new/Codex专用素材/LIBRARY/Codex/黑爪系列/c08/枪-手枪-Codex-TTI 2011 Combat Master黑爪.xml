@@ -1,0 +1,37 @@
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="Codex/黑爪系列/c08/枪-手枪-Codex-TTI 2011 Combat Master黑爪" itemID="6bca7719-00c60013" lastModified="1762865849" lastUniqueIdentifier="4" linkageExportForAS="true" linkageIdentifier="枪-手枪-Codex-TTI 2011 Combat Master黑爪">
+  <timeline>
+    <DOMTimeline name="枪-手枪-Codex-TTI 2011 Combat Master黑爪">
+      <layers>
+        <DOMLayer name="枪口位置" color="#9933CC" locked="true" outline="true" useOutlineView="true" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Codex/黑爪系列/c08/原件/c08-01-0.area" name="枪口位置" centerPoint3DX="96.2" centerPoint3DY="-12.85">
+                  <matrix>
+                    <Matrix tx="76.2" ty="-32.85"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="20" y="20"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="黑爪总装" color="#626C88">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Codex/黑爪系列/c08/c08-TTI 2011 Combat Master黑爪总装" name="动画">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

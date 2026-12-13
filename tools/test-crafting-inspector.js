@@ -36,7 +36,7 @@ const EXPECTED_NECK_FALLBACKS = [
 ].sort((left, right) => left.localeCompare(right, 'zh-CN'));
 const EXPECTED_DUAL_BLADES = [
     '輪舞', '超硬质双刀', '黑煞', '炎寒对剑', '战术双刀', '国风双剑',
-    '双持中国战刀', '血十字刀剑', '烬灭裁决双刀'
+    '双持中国战刀', '血十字刀剑', '烬灭裁决双刀', '双匕首'
 ].sort((left, right) => left.localeCompare(right, 'zh-CN'));
 const EXPECTED_BLADE_SHEATHS = [
     '虎彻配鞘版', '黑铁武士的刀带鞘', '血刀配鞘版', '寒潭黑蛟-入鞘', '梁上青-入鞘',
@@ -184,13 +184,13 @@ function main() {
         return counts;
     }, { weapon: 0, armor: 0, fallback: 0 });
 
-    assert(recipeData.files.length === 12,
-        'expected 12 crafting category files, got ' + recipeData.files.length);
-    assert(recipeData.recipes.length === 284,
-        'expected 284 recipes, got ' + recipeData.recipes.length);
-    assert(items.length === 282,
-        'expected 282 unique crafting products, got ' + items.length);
-    assert(productCounts.weapon === 73 && productCounts.armor === 169 && productCounts.fallback === 40,
+    assert(recipeData.files.length === 14,
+        'expected 14 crafting category files, got ' + recipeData.files.length);
+    assert(recipeData.recipes.length === 356,
+        'expected 356 recipes, got ' + recipeData.recipes.length);
+    assert(items.length === 354,
+        'expected 354 unique crafting products, got ' + items.length);
+    assert(productCounts.weapon === 80 && productCounts.armor === 194 && productCounts.fallback === 80,
         'crafting product split changed: ' + JSON.stringify(productCounts));
 
     const genders = ['男', '女'];
@@ -246,24 +246,30 @@ function main() {
     assert(!mismatches.length, 'inspector route mismatches: ' + JSON.stringify(mismatches, null, 2));
     genders.forEach(gender => {
         const actual = routes[gender];
-        assert(actual.weapon === 73 && actual.armor === 153 && actual.icon === 56,
+        assert(actual.weapon === 80 && actual.armor === 178 && actual.icon === 96,
             gender + ' route split mismatch: ' + JSON.stringify(actual));
     });
-    assert(decisions.length === 564, 'expected 564 gender-specific route decisions, got ' + decisions.length);
+    assert(decisions.length === 708, 'expected 708 gender-specific route decisions, got ' + decisions.length);
 
     const actualNeckFallbacks = Array.from(neckFallbacks).sort((left, right) => left.localeCompare(right, 'zh-CN'));
     assert(sameSet(actualNeckFallbacks, EXPECTED_NECK_FALLBACKS),
         'unmapped neck fallback exact-set changed:\nactual=' + JSON.stringify(actualNeckFallbacks) +
         '\nexpected=' + JSON.stringify(EXPECTED_NECK_FALLBACKS));
 
-    assert(iconFallbackItems.size === 56,
-        'expected 56 unique icon-fallback products, got ' + iconFallbackItems.size);
+    assert(iconFallbackItems.size === 96,
+        'expected 96 unique icon-fallback products, got ' + iconFallbackItems.size);
     const missingIcons = Array.from(iconFallbackItems.values())
         .filter(entry => !iconManifest[entry.output.icon])
         .map(entry => entry.item.name)
         .sort((left, right) => left.localeCompare(right, 'zh-CN'));
     assert(sameSet(missingIcons, []),
         'icon-fallback missing set changed: ' + JSON.stringify(missingIcons));
+
+    const clawPaint = decisions.filter(entry => entry.item.name === '黑爪战术涂料');
+    assert(clawPaint.length === genders.length && clawPaint.every(entry =>
+        entry.output.use === '材料' && entry.resolved.kind === 'icon' &&
+        entry.resolved.iconName === 'Codex-黑爪战术涂料' && entry.resolved.gender === entry.gender),
+    '黑爪战术涂料 must resolve the material icon for both genders');
 
     const monkey = decisions.find(entry => entry.item.name === '申猴项链' && entry.gender === '女');
     assert(monkey && monkey.resolved.kind === 'icon' && monkey.output.icon === '齐天大圣' &&

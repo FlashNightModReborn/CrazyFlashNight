@@ -1,0 +1,37 @@
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="Codex/黑爪系列/c12/枪-长枪-Codex-53式步骑枪黑爪" itemID="6bca7719-00d637b4" lastModified="1704953208" lastUniqueIdentifier="4" linkageExportForAS="true" linkageIdentifier="枪-长枪-Codex-53式步骑枪黑爪">
+  <timeline>
+    <DOMTimeline name="枪-长枪-Codex-53式步骑枪黑爪">
+      <layers>
+        <DOMLayer name="枪口" color="#FF800A" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Codex/黑爪系列/c12/原件/c12-01-sprite_10" name="枪口位置" centerPoint3DX="281.25" centerPoint3DY="-27.3">
+                  <matrix>
+                    <Matrix tx="268.75" ty="-39.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="黑爪总装" color="#626C88">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Codex/黑爪系列/c12/c12-53式步骑枪黑爪总装" name="动画">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

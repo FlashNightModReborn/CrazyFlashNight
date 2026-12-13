@@ -439,6 +439,20 @@
           <inputDigest>fnv1a32:7e42d184</inputDigest>
           <auditRef>weapon:XM1014:data</auditRef>
         </data>
+        <data_claw>
+          <dualWield>1</dualWield>
+          <pierce>1</pierce>
+          <damageType>1</damageType>
+          <shotgun>7</shotgun>
+          <magPrice>150</magPrice>
+          <weightLayers>1.5</weightLayers>
+          <category>1.5</category>
+          <formula>1</formula>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:bbd5e720</inputDigest>
+          <auditRef>weapon:XM1014:data_claw</auditRef>
+        </data_claw>
         <data_fire>
           <dualWield>1</dualWield>
           <pierce>1</pierce>
@@ -493,6 +507,16 @@
       <damagetype>魔法</damagetype>
       <magictype>热</magictype>
     </data_fire>
+    <data_claw>
+      <level>45</level>
+      <dressup>枪-长枪-Codex-XM1014黑爪</dressup>
+      <icon>Codex-XM1014黑爪</icon>
+      <bullet>横向联弹-加强普通子弹</bullet>
+      <bulletrename>加强普通子弹</bulletrename>
+      <power>370</power>
+      <damagetype>破击</damagetype>
+      <magictype>精英</magictype>
+    </data_claw>
   </item>
   <item weapontype="霰弹枪">
     <name>FNSLP半自动霰弹枪</name>
@@ -599,6 +623,20 @@
           <inputDigest>fnv1a32:0835ef67</inputDigest>
           <auditRef>weapon:白火铳:data</auditRef>
         </data>
+        <data_claw>
+          <dualWield>1</dualWield>
+          <pierce>1</pierce>
+          <damageType>1</damageType>
+          <shotgun>11</shotgun>
+          <magPrice>1000</magPrice>
+          <weightLayers>0.5</weightLayers>
+          <category>1.5</category>
+          <formula>1</formula>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:dbe48740</inputDigest>
+          <auditRef>weapon:白火铳:data_claw</auditRef>
+        </data_claw>
         <data_fire>
           <dualWield>1</dualWield>
           <pierce>1</pierce>
@@ -656,6 +694,14 @@
       <damagetype>魔法</damagetype>
       <magictype>热</magictype>
     </data_fire>
+    <data_claw>
+      <level>50</level>
+      <dressup>枪-长枪-Codex-白火铳黑爪</dressup>
+      <icon>Codex-白火铳黑爪</icon>
+      <power>1236</power>
+      <damagetype>破击</damagetype>
+      <magictype>精英</magictype>
+    </data_claw>
   </item>
   <item weapontype="霰弹枪">
     <name>ZUX197</name>

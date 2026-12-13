@@ -106,6 +106,20 @@
             <inputDigest>fnv1a32:625f39f0</inputDigest>
             <auditRef>weapon:韦森686:data</auditRef>
           </data>
+          <data_claw>
+            <dualWield>2</dualWield>
+            <pierce>1</pierce>
+            <damageType>1</damageType>
+            <shotgun>1</shotgun>
+            <magPrice>300</magPrice>
+            <weightLayers>0.5</weightLayers>
+            <category>1</category>
+            <formula>1</formula>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:ef2fe2d2</inputDigest>
+            <auditRef>weapon:韦森686:data_claw</auditRef>
+          </data_claw>
           <data_fire>
             <dualWield>2</dualWield>
             <pierce>1</pierce>
@@ -162,6 +176,14 @@
         <damagetype>魔法</damagetype>
         <magictype>热</magictype>
       </data_fire>
+      <data_claw>
+        <level>50</level>
+        <dressup>枪-手枪-Codex-韦森686黑爪</dressup>
+        <icon>Codex-韦森686黑爪</icon>
+        <power>5712</power>
+        <damagetype>破击</damagetype>
+        <magictype>精英</magictype>
+      </data_claw>
     </item>
   <item weapontype="大威力手枪">
       <name>N99</name>

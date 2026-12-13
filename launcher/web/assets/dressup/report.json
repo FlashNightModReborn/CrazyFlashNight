@@ -14,8 +14,8 @@
     "compatAliasSkinKeys": 8,
     "manualCompatAliasSkinKeys": 8,
     "autoOppositeGenderCompatAliasSkinKeys": 0,
-    "exportedSkinKeys": 1,
-    "exportedFrames": 3164,
+    "exportedSkinKeys": 25,
+    "exportedFrames": 3189,
     "exportedBasicKeys": 0,
     "exportedBasicFrames": 0,
     "metadataErrors": 0,
@@ -29,10 +29,10 @@
     "nestedLayerCompositedDescendants": 0,
     "exportedNestedLayerKeys": 0,
     "exportedNestedLayerFrames": 0,
-    "uniqueFrameImages": 3001,
+    "uniqueFrameImages": 3026,
     "duplicateFrameRefs": 217,
-    "timelineLogicalFrames": 3218,
-    "timelineFrameEntries": 3003,
+    "timelineLogicalFrames": 3243,
+    "timelineFrameEntries": 3028,
     "timelineCompressedFrameRefs": 215,
     "conditionalVariantSkinKeys": 0,
     "conditionalVariantFrames": 0,
@@ -43,7 +43,7 @@
     "missingExpressionFrame": 0,
     "animatedSkinKeys": 17,
     "staticCollapsedSkinKeys": 27,
-    "preservedSkinKeyExports": 2890,
+    "preservedSkinKeyExports": 2891,
     "preservedBasicHolderExports": 231
   },
   "missingSummary": {
@@ -7036,10 +7036,10 @@
     }
   },
   "assetExport": {
-    "selectedSkinKeys": 1,
-    "resolvedSkinKeys": 1,
-    "exportedSkinKeys": 1,
-    "exportedFrames": 1,
+    "selectedSkinKeys": 25,
+    "resolvedSkinKeys": 25,
+    "exportedSkinKeys": 25,
+    "exportedFrames": 25,
     "resolvedBasicKeys": 0,
     "exportedBasicKeys": 0,
     "exportedBasicFrames": 0,
@@ -7064,10 +7064,10 @@
     "exportedNestedLayerKeys": 0,
     "exportedNestedLayerFrames": 0,
     "missingNestedLayerFrame": [],
-    "uniqueFrameImages": 1,
+    "uniqueFrameImages": 25,
     "duplicateFrameRefs": 0,
-    "timelineLogicalFrames": 1,
-    "timelineFrameEntries": 1,
+    "timelineLogicalFrames": 25,
+    "timelineFrameEntries": 25,
     "timelineCompressedFrameRefs": 0,
     "timelineCompressionSamples": [],
     "conditionalVariantSkinKeys": 0,
@@ -7084,6 +7084,7 @@
       "swf_placements.py": "2dc76f00574721d6c73a23c6d93d927e1b2162b75649c2483aa28fc8a2db0d70",
       "asset_timeline_export.py": "54a2333d81899c22cda3426f3241b16b8af991870707d9d80e1f3cee70c3ce4d",
       "dressup_attachments.py": "321b366bb35a52c3f571244a1bb1e652608dbfe0671486a8ab392366ff02752d",
+      "ffdec/ffdec.bat": "ed9f3d97ef0f1447e5cd048725c9df4ac009cc2c7ec93a2ade43b36854878690",
       "ffdec/ffdec.jar": "7f75b47152d955be5ccc853eb259a1a7910ea9a0bd2b41cf9b9085bcfb003952",
       "ffdec/lib/avi.jar": "7b8da48be20447ca3a840ae1136541841e1a44915a6edf924d83529362bd40ff",
       "ffdec/lib/cmykjpeg.jar": "0ae56cee0cca3f2c54593b08dd2f450f6f8fea5dd9054b9949b9f08f34e98b5a",
@@ -7118,10 +7119,10 @@
       "ffdec/lib/ttf.jar": "f106e70c0e20fe1dbb3964291f0ccbabe081872c4c2db45a624763fb82ea1c45",
       "ffdec/lib/vlcj-4.7.3.jar": "3f8e3233809932e9a02e0f0de79a34e0544f8a3c4b779bdcca1e3ce13eee3cea",
       "ffdec/lib/vlcj-natives-4.7.0.jar": "47c300792c248f8708095430136a3aeb7def4695e8d7527d21651973049ea36f",
-      "Pillow": "12.2.0",
+      "Pillow": "12.1.0",
       "webRenderer": "bcb88eb7cb15b739166a9147d0be3db2f86c809f31b891406e675f6cc559861b"
     },
-    "preservedSkinKeyExports": 2890
+    "preservedSkinKeyExports": 2891
   },
   "animatedSkinKeys": [
     {

@@ -24,6 +24,20 @@ const CATEGORY_CODES = Object.freeze({
 });
 const RECIPE_ID = /^craft\.[a-z0-9]+(?:-[a-z0-9]+)*\.[0-9]{3}$/;
 
+// These published IDs identify the original slot-based armor recipes.
+const NAMED_RECIPES = new Map([
+    ['craft.unified61.helmet', ['进阶防具', '统合61式头部装甲']],
+    ['craft.unified61.chest', ['进阶防具', '统合61式胸甲']],
+    ['craft.unified61.leg', ['进阶防具', '统合61式腿甲']],
+    ['craft.unified61.boot', ['进阶防具', '统合61式装甲鞋']],
+    ['craft.unified61.glove', ['进阶防具', '统合61式手甲']],
+    ['craft.cf6-type61.titanium.0', ['书中配给', '钛合金61式头部装甲']],
+    ['craft.cf6-type61.titanium.1', ['书中配给', '钛合金61式胸甲']],
+    ['craft.cf6-type61.titanium.2', ['书中配给', '钛合金61式腿甲']],
+    ['craft.cf6-type61.titanium.3', ['书中配给', '钛合金61式手甲']],
+    ['craft.cf6-type61.titanium.4', ['书中配给', '钛合金61式装甲鞋']]
+]);
+
 function fail(message) {
     throw new Error(message);
 }
@@ -111,10 +125,12 @@ function validate() {
             if (!recipe || typeof recipe !== 'object' || Array.isArray(recipe)) {
                 fail(label + ': recipe must be an object');
             }
-            if (typeof recipe.recipeId !== 'string' || !RECIPE_ID.test(recipe.recipeId)) {
+            const named = NAMED_RECIPES.get(recipe.recipeId);
+            if (named) {
+                if (category !== named[0] || recipe.name !== named[1]) fail(label + ': named recipe identity mismatch');
+            } else if (typeof recipe.recipeId !== 'string' || !RECIPE_ID.test(recipe.recipeId)) {
                 fail(label + ': missing or invalid recipeId');
-            }
-            if (!recipe.recipeId.startsWith('craft.' + CATEGORY_CODES[category] + '.')) {
+            } else if (!recipe.recipeId.startsWith('craft.' + CATEGORY_CODES[category] + '.')) {
                 fail(label + ': recipeId category prefix mismatch');
             }
             if (seen.has(recipe.recipeId)) {
@@ -127,8 +143,10 @@ function validate() {
             recipeCount++;
         });
     });
-    // Reviewed current authored total, including craft.plugin.011 (pistol carbine kit).
-    if (recipeCount !== 350) fail('expected 350 recipes, got ' + recipeCount);
+    for (const id of NAMED_RECIPES.keys()) {
+        if (!seen.has(id)) fail('missing published recipe ' + id);
+    }
+    if (recipeCount !== 356) fail('expected 356 recipes, got ' + recipeCount);
     process.stdout.write('Crafting recipe identity: ' + recipeCount
         + ' recipes / ' + seen.size + ' unique recipeIds passed\n');
 }

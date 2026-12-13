@@ -1010,6 +1010,14 @@
       <magictype>热</magictype>
       <accuracy>50</accuracy>
     </data_fire>
+    <data_claw>
+      <level>45</level>
+      <dressup>刀-Codex-大剑黑爪</dressup>
+      <icon>Codex-大剑黑爪</icon>
+      <power>509</power>
+      <damagetype>破击</damagetype>
+      <magictype>精英</magictype>
+    </data_claw>
     <balance>
       <formulaFamily>melee</formulaFamily>
       <schemaVersion>1</schemaVersion>
@@ -1025,7 +1033,7 @@
       <marketPrice>65400</marketPrice>
       <status>unresolved</status>
       <inputDigest>fnv1a32:9e8fe621</inputDigest>
-      <sourceDigest>sha256:26e4a105e8dc0b2bb5bf0d2be6a621d571486570dfaaff85d37de18504f95e18</sourceDigest>
+      <sourceDigest>sha256:986f36190e7401e92d9a5d7d6179a95c0429a58bf44228f36cdd0634d123b52e</sourceDigest>
       <auditRef>melee:大剑</auditRef>
     </balance>
   </item>

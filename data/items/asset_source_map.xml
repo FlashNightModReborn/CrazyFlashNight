@@ -5,7 +5,7 @@
   <!-- orphan="true" = XML present in LIBRARY/ but not in DOMDocument <Include>; 
        Flash IDE library panel cannot see it but .swf compile may still expose linkage -->
 
-  <!-- 6089 unique assets -->
+  <!-- 6140 unique assets -->
   <asset id="(劣质)蓝色刀光" swf="flashswf/arts/new/雾人整合特效.swf" symbolName="尚未整理/(劣质)蓝色刀光/(劣质)蓝色刀光" />
   <asset id="0" swf="flashswf/arts/new/3XD的素材.swf" symbolName="1主武器/一部分武器/武器部分/mk23/MK23手枪" />
   <asset id="1" swf="flashswf/arts/new/3XD的素材.swf" symbolName="1主武器/一部分武器1/武器本体/PKM战术版/元件 16" />
@@ -251,6 +251,8 @@
   <asset id="刀-3XF电棍" swf="flashswf/arts/new/天网大家庭.swf" />
   <asset id="刀-BULLOVA DAIDALOS" swf="flashswf/arts/new/公共素材位2.swf" symbolName="2.参考武器-冷兵/BULLOVA DAIDALOS/刀-BULLOVA DAIDALOS" />
   <asset id="刀-CF手斧" swf="flashswf/arts/new/3XD的素材.swf" symbolName="3冷兵器/一部分武器/武器本体/刀-CF手斧" />
+  <asset id="刀-Codex-匕首黑爪" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/黑爪系列/c02/刀-Codex-匕首黑爪" />
+  <asset id="刀-Codex-大剑黑爪" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/黑爪系列/c01/刀-Codex-大剑黑爪" />
   <asset id="刀-Codex-特勤警棍" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/重装特勤/刀-Codex-特勤警棍" />
   <asset id="刀-Codex-血色光剑天秤" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/Ti61-血剑/刀-Codex-血色光剑天秤" />
   <asset id="刀-M.REAPER LAVAS" swf="flashswf/arts/new/雾人装备调整.swf" symbolName="1.冷兵器/长柄/32.紫钢镰刀/刀-M.REAPER LAVAS" />
@@ -784,10 +786,31 @@
   <asset id="图标-CAR" swf="flashswf/arts/new/3102&amp;Leave.swf" symbolName="TTF2/图标-CAR" />
   <asset id="图标-CF手斧" swf="flashswf/arts/new/3XD的素材.swf" symbolName="3冷兵器/一部分武器/武器本体/图标-CF手斧" />
   <asset id="图标-COLT PYTHON" swf="flashswf/arts/things.swf" symbolName="1.枪械相关/手枪/图标-COLT PYTHON" />
+  <asset id="图标-Codex-53式步骑枪黑爪" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/黑爪系列/c12/图标-Codex-53式步骑枪黑爪" />
   <asset id="图标-Codex-AK47火麒麟" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/AK47火麒麟/图标-Codex-AK47火麒麟" />
+  <asset id="图标-Codex-AK74黑爪" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/黑爪系列/c16/图标-Codex-AK74黑爪" />
+  <asset id="图标-Codex-AUG黑爪" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/黑爪系列/c15/图标-Codex-AUG黑爪" />
   <asset id="图标-Codex-Andy工装裤" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/Andy工装裤/图标-Codex-Andy工装裤" />
+  <asset id="图标-Codex-Beretta90TWO黑爪" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/黑爪系列/c07/图标-Codex-Beretta90TWO黑爪" />
+  <asset id="图标-Codex-Glock 18黑爪" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/黑爪系列/c03/图标-Codex-Glock 18黑爪" />
+  <asset id="图标-Codex-HK416黑爪" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/黑爪系列/c17/图标-Codex-HK416黑爪" />
+  <asset id="图标-Codex-M4A1黑爪" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/黑爪系列/c14/图标-Codex-M4A1黑爪" />
+  <asset id="图标-Codex-MK23手枪黑爪" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/黑爪系列/c06/图标-Codex-MK23手枪黑爪" />
+  <asset id="图标-Codex-MP40黑爪" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/黑爪系列/c04/图标-Codex-MP40黑爪" />
+  <asset id="图标-Codex-Mp5 pdw墨冰" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/涂装试点/Mp5 pdw/墨冰/图标-Codex-Mp5 pdw墨冰" />
+  <asset id="图标-Codex-Mp5 pdw狱火" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/涂装试点/Mp5 pdw/狱火/图标-Codex-Mp5 pdw狱火" />
+  <asset id="图标-Codex-Mp5 pdw黑爪" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/涂装试点/Mp5 pdw/黑爪/图标-Codex-Mp5 pdw黑爪" />
   <asset id="图标-Codex-QJZ171" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/QJZ171/图标-Codex-QJZ171" />
+  <asset id="图标-Codex-SVD黑爪" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/黑爪系列/c11/图标-Codex-SVD黑爪" />
+  <asset id="图标-Codex-Sniper黑爪" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/黑爪系列/c13/图标-Codex-Sniper黑爪" />
+  <asset id="图标-Codex-TTI 2011 Combat Master黑爪" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/黑爪系列/c08/图标-Codex-TTI 2011 Combat Master黑爪" />
+  <asset id="图标-Codex-UMP墨冰" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/涂装试点/UMP/墨冰/图标-Codex-UMP墨冰" />
+  <asset id="图标-Codex-UMP狱火" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/涂装试点/UMP/狱火/图标-Codex-UMP狱火" />
+  <asset id="图标-Codex-UMP黑爪" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/涂装试点/UMP/黑爪/图标-Codex-UMP黑爪" />
+  <asset id="图标-Codex-XM1014黑爪" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/黑爪系列/c18/图标-Codex-XM1014黑爪" />
   <asset id="图标-Codex-jk套装白丝裙子" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/JK变体图标/图标-Codex-jk套装白丝裙子" />
+  <asset id="图标-Codex-m14黑爪" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/黑爪系列/c10/图标-Codex-m14黑爪" />
+  <asset id="图标-Codex-中国88式狙击步枪黑爪" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/黑爪系列/c09/图标-Codex-中国88式狙击步枪黑爪" />
   <asset id="图标-Codex-九龙-嘲风·一型" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/九龙药剂/图标-Codex-九龙-嘲风·一型" />
   <asset id="图标-Codex-九龙-嘲风·三型" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/九龙药剂/图标-Codex-九龙-嘲风·三型" />
   <asset id="图标-Codex-九龙-嘲风·二型" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/九龙药剂/图标-Codex-九龙-嘲风·二型" />
@@ -816,10 +839,13 @@
   <asset id="图标-Codex-九龙-赑屃·一型" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/九龙药剂/图标-Codex-九龙-赑屃·一型" />
   <asset id="图标-Codex-九龙-赑屃·三型" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/九龙药剂/图标-Codex-九龙-赑屃·三型" />
   <asset id="图标-Codex-九龙-赑屃·二型" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/九龙药剂/图标-Codex-九龙-赑屃·二型" />
+  <asset id="图标-Codex-匕首黑爪" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/黑爪系列/c02/图标-Codex-匕首黑爪" />
+  <asset id="图标-Codex-大剑黑爪" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/黑爪系列/c01/图标-Codex-大剑黑爪" />
   <asset id="图标-Codex-打桩机M7" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/打桩机-M7/Icon" />
   <asset id="图标-Codex-特勤沙鹰" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/重装特勤/图标-Codex-特勤沙鹰" />
   <asset id="图标-Codex-特勤警棍" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/重装特勤/图标-Codex-特勤警棍" />
   <asset id="图标-Codex-特勤霰弹枪" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/重装特勤/图标-Codex-特勤霰弹枪" />
+  <asset id="图标-Codex-白火铳黑爪" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/黑爪系列/c19/图标-Codex-白火铳黑爪" />
   <asset id="图标-Codex-统合61式头部装甲" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/统合61式/图标-Codex-统合61式头部装甲" />
   <asset id="图标-Codex-统合61式手甲" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/统合61式/图标-Codex-统合61式手甲" />
   <asset id="图标-Codex-统合61式胸甲" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/统合61式/图标-Codex-统合61式胸甲" />
@@ -833,6 +859,8 @@
   <asset id="图标-Codex-重装特勤背心" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/重装特勤/图标-Codex-重装特勤背心" />
   <asset id="图标-Codex-钛合金P90" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/P90-Ti61/图标-Codex-钛合金P90" />
   <asset id="图标-Codex-钛合金QJZ171" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/QJZ171-Ti61/图标-Codex-钛合金QJZ171" />
+  <asset id="图标-Codex-韦森686黑爪" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/黑爪系列/c05/图标-Codex-韦森686黑爪" />
+  <asset id="图标-Codex-黑爪战术涂料" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/黑爪系列/图标-Codex-黑爪战术涂料" />
   <asset id="图标-C级防化服上装" swf="flashswf/arts/new/公共素材位2.swf" symbolName="5.参考防具/C级防化服套装/图标-C级防化服上装" />
   <asset id="图标-C级防化服下装" swf="flashswf/arts/new/公共素材位2.swf" symbolName="5.参考防具/C级防化服套装/图标-C级防化服下装" />
   <asset id="图标-C级防化服手套" swf="flashswf/arts/new/公共素材位2.swf" symbolName="5.参考防具/C级防化服套装/图标-C级防化服手套" />
@@ -4026,8 +4054,17 @@
   <asset id="枪-手枪-Beretta90TWO熔岩" swf="flashswf/arts/new/变体武器.swf" symbolName="1.枪械相关/手枪/Beretta90TWO/1.狱火/枪-手枪-Beretta90TWO熔岩" />
   <asset id="枪-手枪-Beretta90TWO狱火" swf="flashswf/arts/new/变体武器.swf" symbolName="1.枪械相关/手枪/Beretta90TWO/1.狱火/枪-手枪-Beretta90TWO狱火" />
   <asset id="枪-手枪-BergmannM1910" swf="flashswf/arts/new/偷吃屑鱼坟头贡品.swf" />
+  <asset id="枪-手枪-Codex-Beretta90TWO黑爪" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/黑爪系列/c07/枪-手枪-Codex-Beretta90TWO黑爪" />
+  <asset id="枪-手枪-Codex-Glock 18黑爪" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/黑爪系列/c03/枪-手枪-Codex-Glock 18黑爪" />
+  <asset id="枪-手枪-Codex-MK23手枪黑爪" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/黑爪系列/c06/枪-手枪-Codex-MK23手枪黑爪" />
+  <asset id="枪-手枪-Codex-MP40黑爪" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/黑爪系列/c04/枪-手枪-Codex-MP40黑爪" />
+  <asset id="枪-手枪-Codex-Mp5 pdw墨冰" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/涂装试点/Mp5 pdw/墨冰/枪-手枪-Codex-Mp5 pdw墨冰" />
+  <asset id="枪-手枪-Codex-Mp5 pdw狱火" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/涂装试点/Mp5 pdw/狱火/枪-手枪-Codex-Mp5 pdw狱火" />
+  <asset id="枪-手枪-Codex-Mp5 pdw黑爪" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/涂装试点/Mp5 pdw/黑爪/枪-手枪-Codex-Mp5 pdw黑爪" />
+  <asset id="枪-手枪-Codex-TTI 2011 Combat Master黑爪" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/黑爪系列/c08/枪-手枪-Codex-TTI 2011 Combat Master黑爪" />
   <asset id="枪-手枪-Codex-特勤沙鹰" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/重装特勤/枪-手枪-Codex-特勤沙鹰" />
   <asset id="枪-手枪-Codex-钛合金P90" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/P90-Ti61/枪-手枪-Codex-钛合金P90" />
+  <asset id="枪-手枪-Codex-韦森686黑爪" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/黑爪系列/c05/枪-手枪-Codex-韦森686黑爪" />
   <asset id="枪-手枪-Desert Eagle" swf="flashswf/arts/things.swf" symbolName="1.枪械相关/手枪/枪-手枪-Desert Eagle" />
   <asset id="枪-手枪-Desert Eagle改装版" swf="flashswf/arts/new/3XD的素材.swf" symbolName="2副武器/沙鹰战术/Symbol 3799" />
   <asset id="枪-手枪-FKBRNO" swf="flashswf/arts/new/偷吃屑鱼坟头贡品.swf" />
@@ -4183,10 +4220,24 @@
   <asset id="枪-长枪-Antigravity-XPML21制导" swf="flashswf/arts/new/Antigravity专用素材.swf" symbolName="Antigravity/英雄萨姆4/枪-长枪-Antigravity-XPML21制导" />
   <asset id="枪-长枪-Benelli-M4-Select" swf="flashswf/arts/new/黑洞军工.swf" symbolName="1.长枪/枪-长枪-Benelli-M4-Select" />
   <asset id="枪-长枪-CAR" swf="flashswf/arts/new/3102&amp;Leave.swf" symbolName="TTF2/枪-长枪-CAR" />
+  <asset id="枪-长枪-Codex-53式步骑枪黑爪" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/黑爪系列/c12/枪-长枪-Codex-53式步骑枪黑爪" />
   <asset id="枪-长枪-Codex-AK47火麒麟" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/AK47火麒麟/枪-长枪-Codex-AK47火麒麟" />
+  <asset id="枪-长枪-Codex-AK74黑爪" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/黑爪系列/c16/枪-长枪-Codex-AK74黑爪" />
+  <asset id="枪-长枪-Codex-AUG黑爪" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/黑爪系列/c15/枪-长枪-Codex-AUG黑爪" />
+  <asset id="枪-长枪-Codex-HK416黑爪" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/黑爪系列/c17/枪-长枪-Codex-HK416黑爪" />
+  <asset id="枪-长枪-Codex-M4A1黑爪" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/黑爪系列/c14/枪-长枪-Codex-M4A1黑爪" />
   <asset id="枪-长枪-Codex-QJZ171" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/QJZ171/枪-长枪-Codex-QJZ171" />
+  <asset id="枪-长枪-Codex-SVD黑爪" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/黑爪系列/c11/枪-长枪-Codex-SVD黑爪" />
+  <asset id="枪-长枪-Codex-Sniper黑爪" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/黑爪系列/c13/枪-长枪-Codex-Sniper黑爪" />
+  <asset id="枪-长枪-Codex-UMP墨冰" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/涂装试点/UMP/墨冰/枪-长枪-Codex-UMP墨冰" />
+  <asset id="枪-长枪-Codex-UMP狱火" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/涂装试点/UMP/狱火/枪-长枪-Codex-UMP狱火" />
+  <asset id="枪-长枪-Codex-UMP黑爪" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/涂装试点/UMP/黑爪/枪-长枪-Codex-UMP黑爪" />
+  <asset id="枪-长枪-Codex-XM1014黑爪" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/黑爪系列/c18/枪-长枪-Codex-XM1014黑爪" />
+  <asset id="枪-长枪-Codex-m14黑爪" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/黑爪系列/c10/枪-长枪-Codex-m14黑爪" />
+  <asset id="枪-长枪-Codex-中国88式狙击步枪黑爪" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/黑爪系列/c09/枪-长枪-Codex-中国88式狙击步枪黑爪" />
   <asset id="枪-长枪-Codex-打桩机M7" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/打桩机-M7/Weapon" />
   <asset id="枪-长枪-Codex-特勤霰弹枪" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/重装特勤/枪-长枪-Codex-特勤霰弹枪" />
+  <asset id="枪-长枪-Codex-白火铳黑爪" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/黑爪系列/c19/枪-长枪-Codex-白火铳黑爪" />
   <asset id="枪-长枪-Codex-钛合金QJZ171" swf="flashswf/arts/new/Codex专用素材.swf" symbolName="Codex/QJZ171-Ti61/枪-长枪-Codex-钛合金QJZ171" />
   <asset id="枪-长枪-DBHshotgun" swf="flashswf/arts/new/原体融合生物.swf" />
   <asset id="枪-长枪-DD MK18" swf="flashswf/arts/new/Au的素材.swf" symbolName="枪械/枪-长枪-DD MK18" />

@@ -1329,4 +1329,10 @@
     <typeId>equipment_mod</typeId>
     <legacyVisible>false</legacyVisible>
   </Material>
+  <Material>
+    <Name>黑爪战术涂料</Name>
+    <typeId>general</typeId>
+    <legacyVisible>false</legacyVisible>
+    <authoredDirectPurposeId>system:equipment_tuning</authoredDirectPurposeId>
+  </Material>
 </root>

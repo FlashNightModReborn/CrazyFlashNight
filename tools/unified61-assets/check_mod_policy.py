@@ -16,7 +16,10 @@ def check_rifle_inputs(config, rifles, mods, rays):
     items = {item.findtext('name'): item for item in rifles}
     config_profiles = config.findall('RifleDamageConversion/Profile')
     keys = {(row.get('name'), row.get('tier')) for row in config_profiles}
-    assert len(keys) == len(config_profiles) == 42
+    assert len(keys) == len(config_profiles) == 47
+    claw = {name for name, tier in keys if tier == 'data_claw'}
+    assert claw == {name for name, tier in keys if tier == 'data_ice'} == {name for name, tier in keys if tier == 'data_fire'}
+    assert len(claw) == 5
     for row in config_profiles:
         item = items[row.get('name')]
         assert item.get('weapontype') in ('战斗步枪', '狙击步枪'), row.attrib
@@ -73,7 +76,7 @@ def main():
     assert len(items) >= 31 and len(excluded) == len(EXCLUDED)
     assert TACTICAL_SHOTGUNS <= {item.findtext("name") for item in items}
     assert sum(item.findtext('setId') == 'unified_type_61_armor' for item in items) == 5
-    assert len(profiles) == 42
+    assert len(profiles) == 47
     assert {item.findtext('name') for item in rifles} == rifle_names
     mods = []
     mod_list = ROOT / 'data/items/equipment_mods/list.xml'

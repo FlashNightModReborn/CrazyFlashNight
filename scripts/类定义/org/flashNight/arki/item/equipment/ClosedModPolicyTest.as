@@ -220,17 +220,24 @@ class org.flashNight.arki.item.equipment.ClosedModPolicyTest {
     private static function testConversionProfiles():Void {
         var config:Object = EquipmentConfigManager.getFullConfig();
         var count:Number = 0;
+        var clawCount:Number = 0;
         for (var key:String in config.rifleConversionProfiles) {
             var parts:Array = key.split(":");
             var item = itemFor(ItemUtil.itemDataDict[parts[0]]);
             item.value.tier = config.tierKeyToNameDict[parts[1]];
+            if (parts[1] == "data_claw") {
+                var nativeData:Object = item.getData().data;
+                check(item.value.tier == "黑爪" && nativeData.damagetype == "破击"
+                        && nativeData.magictype == "精英", "黑爪基础精英破击 " + key);
+                clawCount++;
+            }
             item.value.mods = ["强化金属管"];
             var data:Object = item.getData().data;
             check(data.damageTypeAuthoritative === true && data.damagetype == "物理"
                     && data.magictype === undefined, "审核过的原生配置 " + key);
             count++;
         }
-        check(count == 42, "成功装载 42 项准入键");
+        check(count == 47 && clawCount == 5, "成功装载 42 项原有准入键与 5 项黑爪进阶键");
     }
 
     private static function testOrderedConversion():Void {

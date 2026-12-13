@@ -41,15 +41,18 @@
             <Profile name="中国88式狙击步枪" tier="data" bullet="穿刺子弹"/>
             <Profile name="中国88式狙击步枪" tier="data_ice" bullet="穿刺子弹"/>
             <Profile name="中国88式狙击步枪" tier="data_fire" bullet="穿刺子弹"/>
+            <Profile name="中国88式狙击步枪" tier="data_claw" bullet="穿刺子弹"/>
             <Profile name="HSR10" tier="data" bullet="加强普通子弹"/>
             <Profile name="m14" tier="data" bullet="穿刺子弹"/>
             <Profile name="m14" tier="data_ice" bullet="穿刺子弹"/>
             <Profile name="m14" tier="data_fire" bullet="穿刺子弹"/>
+            <Profile name="m14" tier="data_claw" bullet="穿刺子弹"/>
             <Profile name="中国88式狙击步枪改造版" tier="data" bullet="穿刺子弹"/>
             <Profile name="QBU-191" tier="data" bullet="穿刺子弹"/>
             <Profile name="SVD" tier="data" bullet="穿刺子弹"/>
             <Profile name="SVD" tier="data_ice" bullet="穿刺子弹"/>
             <Profile name="SVD" tier="data_fire" bullet="穿刺子弹"/>
+            <Profile name="SVD" tier="data_claw" bullet="穿刺子弹"/>
             <Profile name="HSR10tac" tier="data" bullet="加强普通子弹"/>
             <Profile name="HKSL8EX" tier="data" bullet="穿刺子弹"/>
             <Profile name="HKSL8GOLD" tier="data" bullet="穿刺子弹"/>
@@ -59,9 +62,11 @@
             <Profile name="53式步骑枪" tier="data" bullet="普通子弹"/>
             <Profile name="53式步骑枪" tier="data_ice" bullet="冰冷普通子弹"/>
             <Profile name="53式步骑枪" tier="data_fire" bullet="烈焰普通子弹"/>
+            <Profile name="53式步骑枪" tier="data_claw" bullet="加强普通子弹"/>
             <Profile name="Sniper" tier="data" bullet="穿刺子弹"/>
             <Profile name="Sniper" tier="data_ice" bullet="穿刺子弹"/>
             <Profile name="Sniper" tier="data_fire" bullet="穿刺子弹"/>
+            <Profile name="Sniper" tier="data_claw" bullet="穿刺子弹"/>
             <Profile name="M24SWS" tier="data" bullet="穿刺子弹"/>
             <Profile name="Marlin1895" tier="data" bullet="精制普通子弹"/>
             <Profile name="芬兰之星" tier="data" bullet="穿刺子弹"/>
@@ -102,6 +107,7 @@
             <TierMapping name="四阶" key="data_4" material="四阶复合防御组件"/>
             <TierMapping name="墨冰" key="data_ice" material="墨冰战术涂料"/>
             <TierMapping name="狱火" key="data_fire" material="狱火战术涂料"/>
+            <TierMapping name="黑爪" key="data_claw" material="黑爪战术涂料"/>
             <TierMapping name="冷凝" key="data_ice_gold_stolen" material="铁枪冷凝核心"/>
             <TierMapping name="炽熔" key="data_fire_gold_stolen" material="铁枪炽熔核心"/>
             <TierMapping name="重锤" key="data_pilebunker_m7" material="重锤改装组件"/>

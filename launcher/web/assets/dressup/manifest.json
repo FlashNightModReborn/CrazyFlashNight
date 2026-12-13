@@ -1,6 +1,6 @@
 {
   "schema": "cf7-dressup-manifest-v1",
-  "generatedAt": "2026-12-12T22:58:59+0800",
+  "generatedAt": "2026-12-13T21:07:32+0800",
   "genders": [
     "男",
     "女"
@@ -1615,6 +1615,18 @@
               "刀1_装扮": "刀-狱火大剑"
             }
           }
+        },
+        "data_claw": {
+          "fieldsByGender": {
+            "男": {
+              "刀_装扮": "刀-Codex-大剑黑爪",
+              "刀1_装扮": "刀-Codex-大剑黑爪"
+            },
+            "女": {
+              "刀_装扮": "刀-Codex-大剑黑爪",
+              "刀1_装扮": "刀-Codex-大剑黑爪"
+            }
+          }
         }
       }
     },
@@ -1860,6 +1872,18 @@
             "女": {
               "刀_装扮": "刀-狱火匕首",
               "刀1_装扮": "刀-狱火匕首"
+            }
+          }
+        },
+        "data_claw": {
+          "fieldsByGender": {
+            "男": {
+              "刀_装扮": "刀-Codex-匕首黑爪",
+              "刀1_装扮": "刀-Codex-匕首黑爪"
+            },
+            "女": {
+              "刀_装扮": "刀-Codex-匕首黑爪",
+              "刀1_装扮": "刀-Codex-匕首黑爪"
             }
           }
         }
@@ -4223,6 +4247,18 @@
               "手枪2_装扮": "枪-手枪-Glock18狱火"
             }
           }
+        },
+        "data_claw": {
+          "fieldsByGender": {
+            "男": {
+              "手枪_装扮": "枪-手枪-Codex-Glock 18黑爪",
+              "手枪2_装扮": "枪-手枪-Codex-Glock 18黑爪"
+            },
+            "女": {
+              "手枪_装扮": "枪-手枪-Codex-Glock 18黑爪",
+              "手枪2_装扮": "枪-手枪-Codex-Glock 18黑爪"
+            }
+          }
         }
       }
     },
@@ -4292,7 +4328,45 @@
           "手枪2_装扮": "枪-手枪-Mp5 pdw"
         }
       },
-      "sourceFile": "武器_手枪_冲锋枪.xml"
+      "sourceFile": "武器_手枪_冲锋枪.xml",
+      "appearanceVariants": {
+        "data_ice": {
+          "fieldsByGender": {
+            "男": {
+              "手枪_装扮": "枪-手枪-Codex-Mp5 pdw墨冰",
+              "手枪2_装扮": "枪-手枪-Codex-Mp5 pdw墨冰"
+            },
+            "女": {
+              "手枪_装扮": "枪-手枪-Codex-Mp5 pdw墨冰",
+              "手枪2_装扮": "枪-手枪-Codex-Mp5 pdw墨冰"
+            }
+          }
+        },
+        "data_fire": {
+          "fieldsByGender": {
+            "男": {
+              "手枪_装扮": "枪-手枪-Codex-Mp5 pdw狱火",
+              "手枪2_装扮": "枪-手枪-Codex-Mp5 pdw狱火"
+            },
+            "女": {
+              "手枪_装扮": "枪-手枪-Codex-Mp5 pdw狱火",
+              "手枪2_装扮": "枪-手枪-Codex-Mp5 pdw狱火"
+            }
+          }
+        },
+        "data_claw": {
+          "fieldsByGender": {
+            "男": {
+              "手枪_装扮": "枪-手枪-Codex-Mp5 pdw黑爪",
+              "手枪2_装扮": "枪-手枪-Codex-Mp5 pdw黑爪"
+            },
+            "女": {
+              "手枪_装扮": "枪-手枪-Codex-Mp5 pdw黑爪",
+              "手枪2_装扮": "枪-手枪-Codex-Mp5 pdw黑爪"
+            }
+          }
+        }
+      }
     },
     "M3SMG": {
       "use": "手枪",
@@ -4434,6 +4508,18 @@
             "女": {
               "手枪_装扮": "枪-手枪-MP40狱火",
               "手枪2_装扮": "枪-手枪-MP40狱火"
+            }
+          }
+        },
+        "data_claw": {
+          "fieldsByGender": {
+            "男": {
+              "手枪_装扮": "枪-手枪-Codex-MP40黑爪",
+              "手枪2_装扮": "枪-手枪-Codex-MP40黑爪"
+            },
+            "女": {
+              "手枪_装扮": "枪-手枪-Codex-MP40黑爪",
+              "手枪2_装扮": "枪-手枪-Codex-MP40黑爪"
             }
           }
         }
@@ -5074,6 +5160,18 @@
               "手枪2_装扮": "枪-手枪-韦森686狱火"
             }
           }
+        },
+        "data_claw": {
+          "fieldsByGender": {
+            "男": {
+              "手枪_装扮": "枪-手枪-Codex-韦森686黑爪",
+              "手枪2_装扮": "枪-手枪-Codex-韦森686黑爪"
+            },
+            "女": {
+              "手枪_装扮": "枪-手枪-Codex-韦森686黑爪",
+              "手枪2_装扮": "枪-手枪-Codex-韦森686黑爪"
+            }
+          }
         }
       }
     },
@@ -5627,6 +5725,18 @@
               "手枪2_装扮": "枪-手枪-MK23狱火"
             }
           }
+        },
+        "data_claw": {
+          "fieldsByGender": {
+            "男": {
+              "手枪_装扮": "枪-手枪-Codex-MK23手枪黑爪",
+              "手枪2_装扮": "枪-手枪-Codex-MK23手枪黑爪"
+            },
+            "女": {
+              "手枪_装扮": "枪-手枪-Codex-MK23手枪黑爪",
+              "手枪2_装扮": "枪-手枪-Codex-MK23手枪黑爪"
+            }
+          }
         }
       }
     },
@@ -5823,6 +5933,18 @@
               "手枪2_装扮": "枪-手枪-Beretta90TWO熔岩"
             }
           }
+        },
+        "data_claw": {
+          "fieldsByGender": {
+            "男": {
+              "手枪_装扮": "枪-手枪-Codex-Beretta90TWO黑爪",
+              "手枪2_装扮": "枪-手枪-Codex-Beretta90TWO黑爪"
+            },
+            "女": {
+              "手枪_装扮": "枪-手枪-Codex-Beretta90TWO黑爪",
+              "手枪2_装扮": "枪-手枪-Codex-Beretta90TWO黑爪"
+            }
+          }
         }
       }
     },
@@ -5864,6 +5986,18 @@
             "女": {
               "手枪_装扮": "枪-手枪-TTI2011狱火",
               "手枪2_装扮": "枪-手枪-TTI2011狱火"
+            }
+          }
+        },
+        "data_claw": {
+          "fieldsByGender": {
+            "男": {
+              "手枪_装扮": "枪-手枪-Codex-TTI 2011 Combat Master黑爪",
+              "手枪2_装扮": "枪-手枪-Codex-TTI 2011 Combat Master黑爪"
+            },
+            "女": {
+              "手枪_装扮": "枪-手枪-Codex-TTI 2011 Combat Master黑爪",
+              "手枪2_装扮": "枪-手枪-Codex-TTI 2011 Combat Master黑爪"
             }
           }
         }
@@ -6488,7 +6622,39 @@
           "长枪_装扮": "枪-长枪-UMP"
         }
       },
-      "sourceFile": "武器_长枪_冲锋枪.xml"
+      "sourceFile": "武器_长枪_冲锋枪.xml",
+      "appearanceVariants": {
+        "data_ice": {
+          "fieldsByGender": {
+            "男": {
+              "长枪_装扮": "枪-长枪-Codex-UMP墨冰"
+            },
+            "女": {
+              "长枪_装扮": "枪-长枪-Codex-UMP墨冰"
+            }
+          }
+        },
+        "data_fire": {
+          "fieldsByGender": {
+            "男": {
+              "长枪_装扮": "枪-长枪-Codex-UMP狱火"
+            },
+            "女": {
+              "长枪_装扮": "枪-长枪-Codex-UMP狱火"
+            }
+          }
+        },
+        "data_claw": {
+          "fieldsByGender": {
+            "男": {
+              "长枪_装扮": "枪-长枪-Codex-UMP黑爪"
+            },
+            "女": {
+              "长枪_装扮": "枪-长枪-Codex-UMP黑爪"
+            }
+          }
+        }
+      }
     },
     "M1A1SMG": {
       "use": "长枪",
@@ -7469,6 +7635,16 @@
               "长枪_装扮": "枪-长枪-狱火88式狙击枪"
             }
           }
+        },
+        "data_claw": {
+          "fieldsByGender": {
+            "男": {
+              "长枪_装扮": "枪-长枪-Codex-中国88式狙击步枪黑爪"
+            },
+            "女": {
+              "长枪_装扮": "枪-长枪-Codex-中国88式狙击步枪黑爪"
+            }
+          }
         }
       }
     },
@@ -7519,6 +7695,16 @@
             },
             "女": {
               "长枪_装扮": "枪-长枪-M14狱火"
+            }
+          }
+        },
+        "data_claw": {
+          "fieldsByGender": {
+            "男": {
+              "长枪_装扮": "枪-长枪-Codex-m14黑爪"
+            },
+            "女": {
+              "长枪_装扮": "枪-长枪-Codex-m14黑爪"
             }
           }
         }
@@ -7586,6 +7772,16 @@
             },
             "女": {
               "长枪_装扮": "枪-长枪-SVD狱火"
+            }
+          }
+        },
+        "data_claw": {
+          "fieldsByGender": {
+            "男": {
+              "长枪_装扮": "枪-长枪-Codex-SVD黑爪"
+            },
+            "女": {
+              "长枪_装扮": "枪-长枪-Codex-SVD黑爪"
             }
           }
         }
@@ -8135,6 +8331,16 @@
               "长枪_装扮": "枪-长枪-53式步骑枪狱火"
             }
           }
+        },
+        "data_claw": {
+          "fieldsByGender": {
+            "男": {
+              "长枪_装扮": "枪-长枪-Codex-53式步骑枪黑爪"
+            },
+            "女": {
+              "长枪_装扮": "枪-长枪-Codex-53式步骑枪黑爪"
+            }
+          }
         }
       }
     },
@@ -8170,6 +8376,16 @@
             },
             "女": {
               "长枪_装扮": "枪-长枪-Sniper狱火"
+            }
+          }
+        },
+        "data_claw": {
+          "fieldsByGender": {
+            "男": {
+              "长枪_装扮": "枪-长枪-Codex-Sniper黑爪"
+            },
+            "女": {
+              "长枪_装扮": "枪-长枪-Codex-Sniper黑爪"
             }
           }
         }
@@ -8434,6 +8650,16 @@
               "长枪_装扮": "枪-长枪-M4A1狱火"
             }
           }
+        },
+        "data_claw": {
+          "fieldsByGender": {
+            "男": {
+              "长枪_装扮": "枪-长枪-Codex-M4A1黑爪"
+            },
+            "女": {
+              "长枪_装扮": "枪-长枪-Codex-M4A1黑爪"
+            }
+          }
         }
       }
     },
@@ -8499,6 +8725,16 @@
             },
             "女": {
               "长枪_装扮": "枪-长枪-AUG狱火"
+            }
+          }
+        },
+        "data_claw": {
+          "fieldsByGender": {
+            "男": {
+              "长枪_装扮": "枪-长枪-Codex-AUG黑爪"
+            },
+            "女": {
+              "长枪_装扮": "枪-长枪-Codex-AUG黑爪"
             }
           }
         }
@@ -8628,6 +8864,16 @@
               "长枪_装扮": "枪-长枪-AK74狱火"
             }
           }
+        },
+        "data_claw": {
+          "fieldsByGender": {
+            "男": {
+              "长枪_装扮": "枪-长枪-Codex-AK74黑爪"
+            },
+            "女": {
+              "长枪_装扮": "枪-长枪-Codex-AK74黑爪"
+            }
+          }
         }
       }
     },
@@ -8753,6 +8999,16 @@
             },
             "女": {
               "长枪_装扮": "枪-长枪-HK416狱火"
+            }
+          }
+        },
+        "data_claw": {
+          "fieldsByGender": {
+            "男": {
+              "长枪_装扮": "枪-长枪-Codex-HK416黑爪"
+            },
+            "女": {
+              "长枪_装扮": "枪-长枪-Codex-HK416黑爪"
             }
           }
         }
@@ -9515,6 +9771,16 @@
               "长枪_装扮": "枪-长枪-XM1014狱火"
             }
           }
+        },
+        "data_claw": {
+          "fieldsByGender": {
+            "男": {
+              "长枪_装扮": "枪-长枪-Codex-XM1014黑爪"
+            },
+            "女": {
+              "长枪_装扮": "枪-长枪-Codex-XM1014黑爪"
+            }
+          }
         }
       }
     },
@@ -9565,6 +9831,16 @@
             },
             "女": {
               "长枪_装扮": "枪-长枪-狱火白火铳"
+            }
+          }
+        },
+        "data_claw": {
+          "fieldsByGender": {
+            "男": {
+              "长枪_装扮": "枪-长枪-Codex-白火铳黑爪"
+            },
+            "女": {
+              "长枪_装扮": "枪-长枪-Codex-白火铳黑爪"
             }
           }
         }
@@ -157662,6 +157938,1431 @@
           "height": 615,
           "originX": 152.1,
           "originY": 179.6
+        }
+      ]
+    },
+    "枪-长枪-Codex-UMP墨冰": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "symbolName": "Codex/涂装试点/UMP/墨冰/枪-长枪-Codex-UMP墨冰",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "长枪"
+      ],
+      "items": [
+        "UMP"
+      ],
+      "sourceFiles": [
+        "武器_长枪_冲锋枪.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "1bcb99c628bfda829d269b1b4c93fae72dbef9ba23f53e2deaec8a312418ce8c",
+        "rootId": 208,
+        "linkage": "枪-长枪-Codex-UMP墨冰",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "088d5ee79de3fe916d719137914941ee755a5ae0331bfcb898c5ea0d6521fb66",
+        "placements": [],
+        "images": {
+          "skins/08048c88_1__a8c1a4a5caa87eaa2ec1.png": {
+            "fileSha256": "a8c1a4a5caa87eaa2ec1185de9e71fb50f9d3580a26866983d51c7a89eb63ba2",
+            "rgbaSha256": "ddd052c9a87b39f2f31fe427071d11d3f61baa12231d127edaaca0c5ae33bc3c"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 24.0,
+        "frameCount": 1,
+        "uri": "skins/08048c88_1__a8c1a4a5caa87eaa2ec1.png",
+        "width": 570,
+        "height": 242,
+        "playback": "static",
+        "sourceFrameCount": 1
+      },
+      "frames": [
+        {
+          "uri": "skins/08048c88_1__a8c1a4a5caa87eaa2ec1.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 570,
+          "height": 242,
+          "originX": 249.2,
+          "originY": 131.5
+        }
+      ]
+    },
+    "枪-长枪-Codex-UMP狱火": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "symbolName": "Codex/涂装试点/UMP/狱火/枪-长枪-Codex-UMP狱火",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "长枪"
+      ],
+      "items": [
+        "UMP"
+      ],
+      "sourceFiles": [
+        "武器_长枪_冲锋枪.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "1bcb99c628bfda829d269b1b4c93fae72dbef9ba23f53e2deaec8a312418ce8c",
+        "rootId": 204,
+        "linkage": "枪-长枪-Codex-UMP狱火",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "088d5ee79de3fe916d719137914941ee755a5ae0331bfcb898c5ea0d6521fb66",
+        "placements": [],
+        "images": {
+          "skins/62acf3a6_1__6af6265c2f986edcb491.png": {
+            "fileSha256": "6af6265c2f986edcb491e8cc4f95ee4e87ffaf87ca23a4c439a04856ac3173e4",
+            "rgbaSha256": "7a56859a762f9981d3c5496f828655e770a9975062fb3b5e09104f8eedcdb947"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 24.0,
+        "frameCount": 1,
+        "uri": "skins/62acf3a6_1__6af6265c2f986edcb491.png",
+        "width": 570,
+        "height": 242,
+        "playback": "static",
+        "sourceFrameCount": 1
+      },
+      "frames": [
+        {
+          "uri": "skins/62acf3a6_1__6af6265c2f986edcb491.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 570,
+          "height": 242,
+          "originX": 249.2,
+          "originY": 131.5
+        }
+      ]
+    },
+    "枪-手枪-Codex-Mp5 pdw墨冰": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "symbolName": "Codex/涂装试点/Mp5 pdw/墨冰/枪-手枪-Codex-Mp5 pdw墨冰",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "手枪"
+      ],
+      "items": [
+        "Mp5 pdw"
+      ],
+      "sourceFiles": [
+        "武器_手枪_冲锋枪.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "1bcb99c628bfda829d269b1b4c93fae72dbef9ba23f53e2deaec8a312418ce8c",
+        "rootId": 194,
+        "linkage": "枪-手枪-Codex-Mp5 pdw墨冰",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "088d5ee79de3fe916d719137914941ee755a5ae0331bfcb898c5ea0d6521fb66",
+        "placements": [],
+        "images": {
+          "skins/c0f7ae5c_1__559bebb88a0ac617c018.png": {
+            "fileSha256": "559bebb88a0ac617c018f2a1433910abf189e6249ead908362e4c444281a871c",
+            "rgbaSha256": "a392255c156183822f6e07375e2f74e4a04e4f47bb072ab0f823998fb0ca4801"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 24.0,
+        "frameCount": 1,
+        "uri": "skins/c0f7ae5c_1__559bebb88a0ac617c018.png",
+        "width": 367,
+        "height": 210,
+        "playback": "static",
+        "sourceFrameCount": 1
+      },
+      "frames": [
+        {
+          "uri": "skins/c0f7ae5c_1__559bebb88a0ac617c018.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 367,
+          "height": 210,
+          "originX": 79.0,
+          "originY": 110.4
+        }
+      ]
+    },
+    "枪-手枪-Codex-Mp5 pdw狱火": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "symbolName": "Codex/涂装试点/Mp5 pdw/狱火/枪-手枪-Codex-Mp5 pdw狱火",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "手枪"
+      ],
+      "items": [
+        "Mp5 pdw"
+      ],
+      "sourceFiles": [
+        "武器_手枪_冲锋枪.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "1bcb99c628bfda829d269b1b4c93fae72dbef9ba23f53e2deaec8a312418ce8c",
+        "rootId": 190,
+        "linkage": "枪-手枪-Codex-Mp5 pdw狱火",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "088d5ee79de3fe916d719137914941ee755a5ae0331bfcb898c5ea0d6521fb66",
+        "placements": [],
+        "images": {
+          "skins/aa5fd172_1__f8a1d09006572c57be84.png": {
+            "fileSha256": "f8a1d09006572c57be848f1d528145c0f8c37ba38f7d9527270f6e5bc7db1f28",
+            "rgbaSha256": "6367895db10fdbbc92c8ab545b2e250ff8d534b935f97159c6e3ddd28c3276b6"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 24.0,
+        "frameCount": 1,
+        "uri": "skins/aa5fd172_1__f8a1d09006572c57be84.png",
+        "width": 367,
+        "height": 210,
+        "playback": "static",
+        "sourceFrameCount": 1
+      },
+      "frames": [
+        {
+          "uri": "skins/aa5fd172_1__f8a1d09006572c57be84.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 367,
+          "height": 210,
+          "originX": 79.0,
+          "originY": 110.4
+        }
+      ]
+    },
+    "刀-Codex-大剑黑爪": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "symbolName": "Codex/黑爪系列/c01/刀-Codex-大剑黑爪",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "刀"
+      ],
+      "items": [
+        "大剑"
+      ],
+      "sourceFiles": [
+        "武器_刀_直剑.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "1bcb99c628bfda829d269b1b4c93fae72dbef9ba23f53e2deaec8a312418ce8c",
+        "rootId": 180,
+        "linkage": "刀-Codex-大剑黑爪",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "088d5ee79de3fe916d719137914941ee755a5ae0331bfcb898c5ea0d6521fb66",
+        "placements": [],
+        "images": {
+          "skins/426a1129_1__07a61f51924cab9d407a.png": {
+            "fileSha256": "07a61f51924cab9d407a738cf4175a62d45c675097f97ce368be84a1adebd7aa",
+            "rgbaSha256": "54eb868f45c3873994dcd28c3d2defdf816000953bcbac2644ac2ceab2611121"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 24.0,
+        "frameCount": 1,
+        "uri": "skins/426a1129_1__07a61f51924cab9d407a.png",
+        "width": 169,
+        "height": 949,
+        "playback": "static",
+        "sourceFrameCount": 1
+      },
+      "frames": [
+        {
+          "uri": "skins/426a1129_1__07a61f51924cab9d407a.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 169,
+          "height": 949,
+          "originX": 83.4,
+          "originY": 173.4
+        }
+      ]
+    },
+    "刀-Codex-匕首黑爪": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "symbolName": "Codex/黑爪系列/c02/刀-Codex-匕首黑爪",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "刀"
+      ],
+      "items": [
+        "匕首"
+      ],
+      "sourceFiles": [
+        "武器_刀_短兵.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "1bcb99c628bfda829d269b1b4c93fae72dbef9ba23f53e2deaec8a312418ce8c",
+        "rootId": 173,
+        "linkage": "刀-Codex-匕首黑爪",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "088d5ee79de3fe916d719137914941ee755a5ae0331bfcb898c5ea0d6521fb66",
+        "placements": [],
+        "images": {
+          "skins/11f690de_1__fcbbb0c837778e8d9146.png": {
+            "fileSha256": "fcbbb0c837778e8d91465fa175089e4ebb86dacb20788b1985fc309266c2d599",
+            "rgbaSha256": "3fc6aa38e2664cadecf0c67f0fc4f38b712fc79edbf11a00ba6bd4e575445c65"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 24.0,
+        "frameCount": 1,
+        "uri": "skins/11f690de_1__fcbbb0c837778e8d9146.png",
+        "width": 76,
+        "height": 419,
+        "playback": "static",
+        "sourceFrameCount": 1
+      },
+      "frames": [
+        {
+          "uri": "skins/11f690de_1__fcbbb0c837778e8d9146.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 76,
+          "height": 419,
+          "originX": 37.6,
+          "originY": 82.9
+        }
+      ]
+    },
+    "枪-手枪-Codex-Glock 18黑爪": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "symbolName": "Codex/黑爪系列/c03/枪-手枪-Codex-Glock 18黑爪",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "手枪"
+      ],
+      "items": [
+        "Glock 18"
+      ],
+      "sourceFiles": [
+        "武器_手枪_冲锋枪.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "1bcb99c628bfda829d269b1b4c93fae72dbef9ba23f53e2deaec8a312418ce8c",
+        "rootId": 168,
+        "linkage": "枪-手枪-Codex-Glock 18黑爪",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "088d5ee79de3fe916d719137914941ee755a5ae0331bfcb898c5ea0d6521fb66",
+        "placements": [],
+        "images": {
+          "skins/62aefb12_1__99517c609b02360497d3.png": {
+            "fileSha256": "99517c609b02360497d319da8f7566ba8817f95952a4da2e9581cb557ca12e9a",
+            "rgbaSha256": "e44af0d1292a07ec658ee42c4dfe58c2819e3db02f412dd561382a5218a270c3"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 24.0,
+        "frameCount": 1,
+        "uri": "skins/62aefb12_1__99517c609b02360497d3.png",
+        "width": 276,
+        "height": 218,
+        "playback": "static",
+        "sourceFrameCount": 1
+      },
+      "frames": [
+        {
+          "uri": "skins/62aefb12_1__99517c609b02360497d3.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 276,
+          "height": 218,
+          "originX": 64.2,
+          "originY": 71.3
+        }
+      ]
+    },
+    "枪-手枪-Codex-Mp5 pdw黑爪": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "symbolName": "Codex/涂装试点/Mp5 pdw/黑爪/枪-手枪-Codex-Mp5 pdw黑爪",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "手枪"
+      ],
+      "items": [
+        "Mp5 pdw"
+      ],
+      "sourceFiles": [
+        "武器_手枪_冲锋枪.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "1bcb99c628bfda829d269b1b4c93fae72dbef9ba23f53e2deaec8a312418ce8c",
+        "rootId": 186,
+        "linkage": "枪-手枪-Codex-Mp5 pdw黑爪",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "088d5ee79de3fe916d719137914941ee755a5ae0331bfcb898c5ea0d6521fb66",
+        "placements": [],
+        "images": {
+          "skins/37832c65_1__ae86634b2e243b23439d.png": {
+            "fileSha256": "ae86634b2e243b23439ddc48c49818c3904a7be740c111fd99abd87c9ee21206",
+            "rgbaSha256": "a5c733d6fe289b1871f38b62c8a301ab7182ae9fe9d45137c3ecf2f9b4539c8e"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 24.0,
+        "frameCount": 1,
+        "uri": "skins/37832c65_1__ae86634b2e243b23439d.png",
+        "width": 367,
+        "height": 210,
+        "playback": "static",
+        "sourceFrameCount": 1
+      },
+      "frames": [
+        {
+          "uri": "skins/37832c65_1__ae86634b2e243b23439d.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 367,
+          "height": 210,
+          "originX": 79.0,
+          "originY": 110.4
+        }
+      ]
+    },
+    "枪-手枪-Codex-MP40黑爪": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "symbolName": "Codex/黑爪系列/c04/枪-手枪-Codex-MP40黑爪",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "手枪"
+      ],
+      "items": [
+        "MP40"
+      ],
+      "sourceFiles": [
+        "武器_手枪_冲锋枪.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "1bcb99c628bfda829d269b1b4c93fae72dbef9ba23f53e2deaec8a312418ce8c",
+        "rootId": 163,
+        "linkage": "枪-手枪-Codex-MP40黑爪",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "088d5ee79de3fe916d719137914941ee755a5ae0331bfcb898c5ea0d6521fb66",
+        "placements": [],
+        "images": {
+          "skins/cf0e66e0_1__af7add8e96571927c734.png": {
+            "fileSha256": "af7add8e96571927c734f8ff12e4bbbc5d1dc339e1299e9e350281495011d9ab",
+            "rgbaSha256": "ab18471719efa99e05805297c848ba276335ad9169dcab7d04de25239fcead09"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 24.0,
+        "frameCount": 1,
+        "uri": "skins/cf0e66e0_1__af7add8e96571927c734.png",
+        "width": 680,
+        "height": 232,
+        "playback": "static",
+        "sourceFrameCount": 1
+      },
+      "frames": [
+        {
+          "uri": "skins/cf0e66e0_1__af7add8e96571927c734.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 680,
+          "height": 232,
+          "originX": 219.2,
+          "originY": 94.8
+        }
+      ]
+    },
+    "枪-手枪-Codex-韦森686黑爪": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "symbolName": "Codex/黑爪系列/c05/枪-手枪-Codex-韦森686黑爪",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "手枪"
+      ],
+      "items": [
+        "韦森686"
+      ],
+      "sourceFiles": [
+        "武器_手枪_大威力手枪.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "1bcb99c628bfda829d269b1b4c93fae72dbef9ba23f53e2deaec8a312418ce8c",
+        "rootId": 157,
+        "linkage": "枪-手枪-Codex-韦森686黑爪",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "088d5ee79de3fe916d719137914941ee755a5ae0331bfcb898c5ea0d6521fb66",
+        "placements": [],
+        "images": {
+          "skins/f1963286_1__8a525cecca367aaf91b7.png": {
+            "fileSha256": "8a525cecca367aaf91b729ee86da6a8955df34af8368f4473d46e46fd6e47f31",
+            "rgbaSha256": "e33b5170c2d0d24f5bc36276492bdcac82c7862e7b8227d746bff0948353db3a"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 24.0,
+        "frameCount": 1,
+        "uri": "skins/f1963286_1__8a525cecca367aaf91b7.png",
+        "width": 337,
+        "height": 148,
+        "playback": "static",
+        "sourceFrameCount": 1
+      },
+      "frames": [
+        {
+          "uri": "skins/f1963286_1__8a525cecca367aaf91b7.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 337,
+          "height": 148,
+          "originX": 40.1,
+          "originY": 94.4
+        }
+      ]
+    },
+    "枪-手枪-Codex-MK23手枪黑爪": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "symbolName": "Codex/黑爪系列/c06/枪-手枪-Codex-MK23手枪黑爪",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "手枪"
+      ],
+      "items": [
+        "MK23手枪"
+      ],
+      "sourceFiles": [
+        "武器_手枪_手枪.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "1bcb99c628bfda829d269b1b4c93fae72dbef9ba23f53e2deaec8a312418ce8c",
+        "rootId": 152,
+        "linkage": "枪-手枪-Codex-MK23手枪黑爪",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "088d5ee79de3fe916d719137914941ee755a5ae0331bfcb898c5ea0d6521fb66",
+        "placements": [],
+        "images": {
+          "skins/b1a3bb37_1__7346868634b8d9dca1b8.png": {
+            "fileSha256": "7346868634b8d9dca1b848a8d715b6e42bf878a2d68357ba634c4f466a6f6b55",
+            "rgbaSha256": "eb6c5932b237c5bb95100c352821b0f7dc1d79b121612f0b73cc2b8a3a533867"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 24.0,
+        "frameCount": 1,
+        "uri": "skins/b1a3bb37_1__7346868634b8d9dca1b8.png",
+        "width": 374,
+        "height": 128,
+        "playback": "static",
+        "sourceFrameCount": 1
+      },
+      "frames": [
+        {
+          "uri": "skins/b1a3bb37_1__7346868634b8d9dca1b8.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 374,
+          "height": 128,
+          "originX": 43.2,
+          "originY": 74.3
+        }
+      ]
+    },
+    "枪-手枪-Codex-Beretta90TWO黑爪": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "symbolName": "Codex/黑爪系列/c07/枪-手枪-Codex-Beretta90TWO黑爪",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "手枪"
+      ],
+      "items": [
+        "Beretta90TWO"
+      ],
+      "sourceFiles": [
+        "武器_手枪_手枪.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "1bcb99c628bfda829d269b1b4c93fae72dbef9ba23f53e2deaec8a312418ce8c",
+        "rootId": 145,
+        "linkage": "枪-手枪-Codex-Beretta90TWO黑爪",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "088d5ee79de3fe916d719137914941ee755a5ae0331bfcb898c5ea0d6521fb66",
+        "placements": [],
+        "images": {
+          "skins/c1e01308_1__8d93c899a1bbb61df141.png": {
+            "fileSha256": "8d93c899a1bbb61df1419d31c0718ce6703c5a8f140464493e75f92f9b724221",
+            "rgbaSha256": "0593ae662b76916a72e19f0e31330279bd6a174da20b98f92f57241e09caa8a7"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 24.0,
+        "frameCount": 1,
+        "uri": "skins/c1e01308_1__8d93c899a1bbb61df141.png",
+        "width": 276,
+        "height": 144,
+        "playback": "static",
+        "sourceFrameCount": 1
+      },
+      "frames": [
+        {
+          "uri": "skins/c1e01308_1__8d93c899a1bbb61df141.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 276,
+          "height": 144,
+          "originX": 39.3,
+          "originY": 102.9
+        }
+      ]
+    },
+    "枪-手枪-Codex-TTI 2011 Combat Master黑爪": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "symbolName": "Codex/黑爪系列/c08/枪-手枪-Codex-TTI 2011 Combat Master黑爪",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "手枪"
+      ],
+      "items": [
+        "TTI 2011 Combat Master"
+      ],
+      "sourceFiles": [
+        "武器_手枪_手枪.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "1bcb99c628bfda829d269b1b4c93fae72dbef9ba23f53e2deaec8a312418ce8c",
+        "rootId": 140,
+        "linkage": "枪-手枪-Codex-TTI 2011 Combat Master黑爪",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "088d5ee79de3fe916d719137914941ee755a5ae0331bfcb898c5ea0d6521fb66",
+        "placements": [],
+        "images": {
+          "skins/e2af8823_1__3b34d404522687cc153e.png": {
+            "fileSha256": "3b34d404522687cc153e332478106996e48c8d6578bbca0bffbc694dddf7f702",
+            "rgbaSha256": "0a9d9d0f4927db87b4c234c5f9148b81e80fb9029c57c60c5c3129f995c7da60"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 24.0,
+        "frameCount": 1,
+        "uri": "skins/e2af8823_1__3b34d404522687cc153e.png",
+        "width": 281,
+        "height": 145,
+        "playback": "static",
+        "sourceFrameCount": 1
+      },
+      "frames": [
+        {
+          "uri": "skins/e2af8823_1__3b34d404522687cc153e.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 281,
+          "height": 145,
+          "originX": 48.8,
+          "originY": 65.7
+        }
+      ]
+    },
+    "枪-长枪-Codex-UMP黑爪": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "symbolName": "Codex/涂装试点/UMP/黑爪/枪-长枪-Codex-UMP黑爪",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "长枪"
+      ],
+      "items": [
+        "UMP"
+      ],
+      "sourceFiles": [
+        "武器_长枪_冲锋枪.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "1bcb99c628bfda829d269b1b4c93fae72dbef9ba23f53e2deaec8a312418ce8c",
+        "rootId": 200,
+        "linkage": "枪-长枪-Codex-UMP黑爪",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "088d5ee79de3fe916d719137914941ee755a5ae0331bfcb898c5ea0d6521fb66",
+        "placements": [],
+        "images": {
+          "skins/ff700eb1_1__136149552283543371cb.png": {
+            "fileSha256": "136149552283543371cbff6f55944c1c4fbd127a9561111cb6ef28e77aba9f9a",
+            "rgbaSha256": "de27ff89111e4f390ee8fd2a6597a14ff8e9f03c7a3d8bfde5ef7ebc0b5f04b5"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 24.0,
+        "frameCount": 1,
+        "uri": "skins/ff700eb1_1__136149552283543371cb.png",
+        "width": 570,
+        "height": 242,
+        "playback": "static",
+        "sourceFrameCount": 1
+      },
+      "frames": [
+        {
+          "uri": "skins/ff700eb1_1__136149552283543371cb.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 570,
+          "height": 242,
+          "originX": 249.2,
+          "originY": 131.5
+        }
+      ]
+    },
+    "枪-长枪-Codex-中国88式狙击步枪黑爪": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "symbolName": "Codex/黑爪系列/c09/枪-长枪-Codex-中国88式狙击步枪黑爪",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "长枪"
+      ],
+      "items": [
+        "中国88式狙击步枪"
+      ],
+      "sourceFiles": [
+        "武器_长枪_战斗步枪.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "1bcb99c628bfda829d269b1b4c93fae72dbef9ba23f53e2deaec8a312418ce8c",
+        "rootId": 127,
+        "linkage": "枪-长枪-Codex-中国88式狙击步枪黑爪",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "088d5ee79de3fe916d719137914941ee755a5ae0331bfcb898c5ea0d6521fb66",
+        "placements": [],
+        "images": {
+          "skins/7155f2c8_1__5b15506e046ff630805f.png": {
+            "fileSha256": "5b15506e046ff630805fb37df514ea9a340e71558e2948fb4d66aaf340bf0fdf",
+            "rgbaSha256": "94bd37a73e25c82b7bbce1e1bc7b5c2adc9b17f7b897a4f4c56c7a0733b23950"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 24.0,
+        "frameCount": 1,
+        "uri": "skins/7155f2c8_1__5b15506e046ff630805f.png",
+        "width": 831,
+        "height": 228,
+        "playback": "static",
+        "sourceFrameCount": 1
+      },
+      "frames": [
+        {
+          "uri": "skins/7155f2c8_1__5b15506e046ff630805f.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 831,
+          "height": 228,
+          "originX": 307.2,
+          "originY": 175.7
+        }
+      ]
+    },
+    "枪-长枪-Codex-m14黑爪": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "symbolName": "Codex/黑爪系列/c10/枪-长枪-Codex-m14黑爪",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "长枪"
+      ],
+      "items": [
+        "m14"
+      ],
+      "sourceFiles": [
+        "武器_长枪_战斗步枪.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "1bcb99c628bfda829d269b1b4c93fae72dbef9ba23f53e2deaec8a312418ce8c",
+        "rootId": 122,
+        "linkage": "枪-长枪-Codex-m14黑爪",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "088d5ee79de3fe916d719137914941ee755a5ae0331bfcb898c5ea0d6521fb66",
+        "placements": [],
+        "images": {
+          "skins/ee9f8052_1__92ea1c42c7b8ce1c2a96.png": {
+            "fileSha256": "92ea1c42c7b8ce1c2a96aae6b0674fb12ac96e253a4c20f71146b185195e65d0",
+            "rgbaSha256": "15ac6466ab69cfb329ad0c8a75a284301f1867d7cb15544aac14a0881c9f4af0"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 24.0,
+        "frameCount": 1,
+        "uri": "skins/ee9f8052_1__92ea1c42c7b8ce1c2a96.png",
+        "width": 994,
+        "height": 172,
+        "playback": "static",
+        "sourceFrameCount": 1
+      },
+      "frames": [
+        {
+          "uri": "skins/ee9f8052_1__92ea1c42c7b8ce1c2a96.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 994,
+          "height": 172,
+          "originX": 246.0,
+          "originY": 117.7
+        }
+      ]
+    },
+    "枪-长枪-Codex-SVD黑爪": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "symbolName": "Codex/黑爪系列/c11/枪-长枪-Codex-SVD黑爪",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "长枪"
+      ],
+      "items": [
+        "SVD"
+      ],
+      "sourceFiles": [
+        "武器_长枪_战斗步枪.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "1bcb99c628bfda829d269b1b4c93fae72dbef9ba23f53e2deaec8a312418ce8c",
+        "rootId": 102,
+        "linkage": "枪-长枪-Codex-SVD黑爪",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "088d5ee79de3fe916d719137914941ee755a5ae0331bfcb898c5ea0d6521fb66",
+        "placements": [],
+        "images": {
+          "skins/3e2ae29b_1__0788e3e41852f827764f.png": {
+            "fileSha256": "0788e3e41852f827764f748ea7faff2d081af807d2b60c41e9496d1d43b08152",
+            "rgbaSha256": "8e039fa7fe828d1dbd3232030e60d2e2ad5519cc9723483d7e9374e357475838"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 24.0,
+        "frameCount": 1,
+        "uri": "skins/3e2ae29b_1__0788e3e41852f827764f.png",
+        "width": 1041,
+        "height": 199,
+        "playback": "static",
+        "sourceFrameCount": 1
+      },
+      "frames": [
+        {
+          "uri": "skins/3e2ae29b_1__0788e3e41852f827764f.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 1041,
+          "height": 199,
+          "originX": 215.8,
+          "originY": 148.9
+        }
+      ]
+    },
+    "枪-长枪-Codex-53式步骑枪黑爪": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "symbolName": "Codex/黑爪系列/c12/枪-长枪-Codex-53式步骑枪黑爪",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "长枪"
+      ],
+      "items": [
+        "53式步骑枪"
+      ],
+      "sourceFiles": [
+        "武器_长枪_狙击步枪.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "1bcb99c628bfda829d269b1b4c93fae72dbef9ba23f53e2deaec8a312418ce8c",
+        "rootId": 97,
+        "linkage": "枪-长枪-Codex-53式步骑枪黑爪",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "088d5ee79de3fe916d719137914941ee755a5ae0331bfcb898c5ea0d6521fb66",
+        "placements": [],
+        "images": {
+          "skins/769ed66d_1__f08e277908597d9a449b.png": {
+            "fileSha256": "f08e277908597d9a449bc58ff1d22c2393761321ad25633d97d49e78feb755ca",
+            "rgbaSha256": "1ced31ed739a495c742b9d87b264420f15835e3b4943b69dfd57064fe56a89c4"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 24.0,
+        "frameCount": 1,
+        "uri": "skins/769ed66d_1__f08e277908597d9a449b.png",
+        "width": 887,
+        "height": 162,
+        "playback": "static",
+        "sourceFrameCount": 1
+      },
+      "frames": [
+        {
+          "uri": "skins/769ed66d_1__f08e277908597d9a449b.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 887,
+          "height": 162,
+          "originX": 300.3,
+          "originY": 95.0
+        }
+      ]
+    },
+    "枪-长枪-Codex-Sniper黑爪": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "symbolName": "Codex/黑爪系列/c13/枪-长枪-Codex-Sniper黑爪",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "长枪"
+      ],
+      "items": [
+        "Sniper"
+      ],
+      "sourceFiles": [
+        "武器_长枪_狙击步枪.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "1bcb99c628bfda829d269b1b4c93fae72dbef9ba23f53e2deaec8a312418ce8c",
+        "rootId": 82,
+        "linkage": "枪-长枪-Codex-Sniper黑爪",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "088d5ee79de3fe916d719137914941ee755a5ae0331bfcb898c5ea0d6521fb66",
+        "placements": [],
+        "images": {
+          "skins/44429a6b_1__96ce0b0cbfba88ef2c74.png": {
+            "fileSha256": "96ce0b0cbfba88ef2c74ec0661dae9d6f59fe86d730cd992d2ed9cde82cb32ab",
+            "rgbaSha256": "98a5dbbd10a90e493d128a12d7c54d6d4d185c0b1653a19ae39489ce7b3a5d54"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 24.0,
+        "frameCount": 1,
+        "uri": "skins/44429a6b_1__96ce0b0cbfba88ef2c74.png",
+        "width": 933,
+        "height": 166,
+        "playback": "static",
+        "sourceFrameCount": 1
+      },
+      "frames": [
+        {
+          "uri": "skins/44429a6b_1__96ce0b0cbfba88ef2c74.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 933,
+          "height": 166,
+          "originX": 232.0,
+          "originY": 126.0
+        }
+      ]
+    },
+    "枪-长枪-Codex-M4A1黑爪": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "symbolName": "Codex/黑爪系列/c14/枪-长枪-Codex-M4A1黑爪",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "长枪"
+      ],
+      "items": [
+        "M4A1"
+      ],
+      "sourceFiles": [
+        "武器_长枪_突击步枪.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "1bcb99c628bfda829d269b1b4c93fae72dbef9ba23f53e2deaec8a312418ce8c",
+        "rootId": 77,
+        "linkage": "枪-长枪-Codex-M4A1黑爪",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "088d5ee79de3fe916d719137914941ee755a5ae0331bfcb898c5ea0d6521fb66",
+        "placements": [],
+        "images": {
+          "skins/7886354e_1__1dc778fc39ee45725471.png": {
+            "fileSha256": "1dc778fc39ee457254714df461500217751fb6926b7321df1b77694d80f09d60",
+            "rgbaSha256": "cbd84daaea233f2a50bbbf90ae6f508748f884bab143f2e96684e402c3fda0d6"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 24.0,
+        "frameCount": 1,
+        "uri": "skins/7886354e_1__1dc778fc39ee45725471.png",
+        "width": 826,
+        "height": 235,
+        "playback": "static",
+        "sourceFrameCount": 1
+      },
+      "frames": [
+        {
+          "uri": "skins/7886354e_1__1dc778fc39ee45725471.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 826,
+          "height": 235,
+          "originX": 282.8,
+          "originY": 144.1
+        }
+      ]
+    },
+    "枪-长枪-Codex-AUG黑爪": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "symbolName": "Codex/黑爪系列/c15/枪-长枪-Codex-AUG黑爪",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "长枪"
+      ],
+      "items": [
+        "AUG"
+      ],
+      "sourceFiles": [
+        "武器_长枪_突击步枪.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "1bcb99c628bfda829d269b1b4c93fae72dbef9ba23f53e2deaec8a312418ce8c",
+        "rootId": 34,
+        "linkage": "枪-长枪-Codex-AUG黑爪",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "088d5ee79de3fe916d719137914941ee755a5ae0331bfcb898c5ea0d6521fb66",
+        "placements": [],
+        "images": {
+          "skins/037b9512_1__546fdc293ae4ce39fd50.png": {
+            "fileSha256": "546fdc293ae4ce39fd50afd898836e67efb1b3e480ebf352bc263d41f506ac2f",
+            "rgbaSha256": "89516ce30ab6d28121ad9bce76e9aa59f985e45a349e7d354f1cf144300ac5dc"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 24.0,
+        "frameCount": 1,
+        "uri": "skins/037b9512_1__546fdc293ae4ce39fd50.png",
+        "width": 674,
+        "height": 223,
+        "playback": "static",
+        "sourceFrameCount": 1
+      },
+      "frames": [
+        {
+          "uri": "skins/037b9512_1__546fdc293ae4ce39fd50.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 674,
+          "height": 223,
+          "originX": 262.6,
+          "originY": 137.4
+        }
+      ]
+    },
+    "枪-长枪-Codex-AK74黑爪": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "symbolName": "Codex/黑爪系列/c16/枪-长枪-Codex-AK74黑爪",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "长枪"
+      ],
+      "items": [
+        "AK74"
+      ],
+      "sourceFiles": [
+        "武器_长枪_突击步枪.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "1bcb99c628bfda829d269b1b4c93fae72dbef9ba23f53e2deaec8a312418ce8c",
+        "rootId": 27,
+        "linkage": "枪-长枪-Codex-AK74黑爪",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "088d5ee79de3fe916d719137914941ee755a5ae0331bfcb898c5ea0d6521fb66",
+        "placements": [],
+        "images": {
+          "skins/75a76e74_1__1769c0c8d03919bbcfce.png": {
+            "fileSha256": "1769c0c8d03919bbcfcea4c2f4a323dbf6c5ddac225c2ec822a30cec9c89296d",
+            "rgbaSha256": "0206d78f58704f3121170d70f115f962d1a777391c6fce68e7e7cffae1f7245a"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 24.0,
+        "frameCount": 1,
+        "uri": "skins/75a76e74_1__1769c0c8d03919bbcfce.png",
+        "width": 867,
+        "height": 220,
+        "playback": "static",
+        "sourceFrameCount": 1
+      },
+      "frames": [
+        {
+          "uri": "skins/75a76e74_1__1769c0c8d03919bbcfce.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 867,
+          "height": 220,
+          "originX": 245.9,
+          "originY": 111.6
+        }
+      ]
+    },
+    "枪-长枪-Codex-HK416黑爪": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "symbolName": "Codex/黑爪系列/c17/枪-长枪-Codex-HK416黑爪",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "长枪"
+      ],
+      "items": [
+        "HK416"
+      ],
+      "sourceFiles": [
+        "武器_长枪_突击步枪.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "1bcb99c628bfda829d269b1b4c93fae72dbef9ba23f53e2deaec8a312418ce8c",
+        "rootId": 22,
+        "linkage": "枪-长枪-Codex-HK416黑爪",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "088d5ee79de3fe916d719137914941ee755a5ae0331bfcb898c5ea0d6521fb66",
+        "placements": [],
+        "images": {
+          "skins/84ed639c_1__16f1d7ecfe1278892394.png": {
+            "fileSha256": "16f1d7ecfe12788923948b5ce49e21cb669dd79c08fcf688a50b27f0dcd1b19a",
+            "rgbaSha256": "c52521767b34f98779d916733537e5882eeb21266cd6bf9e033561ce366316e4"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 24.0,
+        "frameCount": 1,
+        "uri": "skins/84ed639c_1__16f1d7ecfe1278892394.png",
+        "width": 749,
+        "height": 217,
+        "playback": "static",
+        "sourceFrameCount": 1
+      },
+      "frames": [
+        {
+          "uri": "skins/84ed639c_1__16f1d7ecfe1278892394.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 749,
+          "height": 217,
+          "originX": 239.6,
+          "originY": 136.6
+        }
+      ]
+    },
+    "枪-长枪-Codex-XM1014黑爪": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "symbolName": "Codex/黑爪系列/c18/枪-长枪-Codex-XM1014黑爪",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "长枪"
+      ],
+      "items": [
+        "XM1014"
+      ],
+      "sourceFiles": [
+        "武器_长枪_霰弹枪.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "1bcb99c628bfda829d269b1b4c93fae72dbef9ba23f53e2deaec8a312418ce8c",
+        "rootId": 15,
+        "linkage": "枪-长枪-Codex-XM1014黑爪",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "088d5ee79de3fe916d719137914941ee755a5ae0331bfcb898c5ea0d6521fb66",
+        "placements": [],
+        "images": {
+          "skins/a848af77_1__13318664d3af75823ee0.png": {
+            "fileSha256": "13318664d3af75823ee0c7595b0698bd2118f600ed852835e91c26893c7c12b0",
+            "rgbaSha256": "d6b3733921b12ab07df85a7d3a80780b464ca9c8c88b00cbc6e56c31366487af"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 24.0,
+        "frameCount": 1,
+        "uri": "skins/a848af77_1__13318664d3af75823ee0.png",
+        "width": 853,
+        "height": 162,
+        "playback": "static",
+        "sourceFrameCount": 1
+      },
+      "frames": [
+        {
+          "uri": "skins/a848af77_1__13318664d3af75823ee0.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 853,
+          "height": 162,
+          "originX": 203.3,
+          "originY": 97.5
+        }
+      ]
+    },
+    "枪-长枪-Codex-白火铳黑爪": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "symbolName": "Codex/黑爪系列/c19/枪-长枪-Codex-白火铳黑爪",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "长枪"
+      ],
+      "items": [
+        "白火铳"
+      ],
+      "sourceFiles": [
+        "武器_长枪_霰弹枪.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "1bcb99c628bfda829d269b1b4c93fae72dbef9ba23f53e2deaec8a312418ce8c",
+        "rootId": 9,
+        "linkage": "枪-长枪-Codex-白火铳黑爪",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "088d5ee79de3fe916d719137914941ee755a5ae0331bfcb898c5ea0d6521fb66",
+        "placements": [],
+        "images": {
+          "skins/09200950_1__442fba8c90ab5cd0400d.png": {
+            "fileSha256": "442fba8c90ab5cd0400d39395c242f6faeca29770d49b5701ba98d715cac10ef",
+            "rgbaSha256": "7e7baa5fcd89c2e2c5c0563bc467fce33fe2887cdbe50e9f89710235f75b47de"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 24.0,
+        "frameCount": 1,
+        "uri": "skins/09200950_1__442fba8c90ab5cd0400d.png",
+        "width": 998,
+        "height": 221,
+        "playback": "static",
+        "sourceFrameCount": 1
+      },
+      "frames": [
+        {
+          "uri": "skins/09200950_1__442fba8c90ab5cd0400d.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 998,
+          "height": 221,
+          "originX": 285.4,
+          "originY": 124.5
         }
       ]
     }

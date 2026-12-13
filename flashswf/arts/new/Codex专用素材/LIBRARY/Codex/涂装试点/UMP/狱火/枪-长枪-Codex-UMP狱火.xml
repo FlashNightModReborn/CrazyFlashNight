@@ -1,0 +1,37 @@
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="Codex/涂装试点/UMP/狱火/枪-长枪-Codex-UMP狱火" itemID="6bca7701-00505f85" linkageExportForAS="true" linkageIdentifier="枪-长枪-Codex-UMP狱火" lastModified="1762260421" lastUniqueIdentifier="1">
+  <timeline>
+    <DOMTimeline name="枪-长枪-Codex-UMP狱火">
+      <layers>
+        <DOMLayer name="Layer 1" color="#E1C9F0" current="true" isSelected="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Codex/涂装试点/共用/挂点" name="枪口位置" selected="true" centerPoint3DX="148.25" centerPoint3DY="-28.2">
+                  <matrix>
+                    <Matrix tx="135.75" ty="-40.7"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="涂装总装" color="#5CABA2">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Codex/涂装试点/UMP/狱火/UMP狱火总装" name="动画">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>
