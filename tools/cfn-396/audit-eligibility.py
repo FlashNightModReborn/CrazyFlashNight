@@ -34,6 +34,33 @@ VARIANTS = {"疾影十字": "猎影十字", "日曜三段突": "十六夜月华"
 ALIASES = {"能量喷泉1段": "能量喷泉", "气功波": "气动波", "径庭拳": "径庭拳/黑闪", "黑闪": "径庭拳/黑闪"}
 
 
+def scan_route_files(pattern, roots, suffixes):
+    """等价于 `rg -l`：返回命中正则的相对路径（posix）集合；无法读取时返回 None。
+
+    用内置扫描替代对 rg 二进制的依赖，保证该证据工具在无 rg 的 Windows 环境仍可复现。
+    正则按单行语义匹配（调用方用 [^\\r\\n]* 限定），与 rg 默认行为一致。
+    """
+    try:
+        rx = re.compile(pattern)
+    except re.error:
+        return None
+    hits = set()
+    for root in roots:
+        base = ROOT / root
+        if not base.is_dir():
+            return None
+        for path in base.rglob("*"):
+            if not path.is_file() or path.suffix.lower() not in suffixes:
+                continue
+            try:
+                text = path.read_text(encoding="utf-8", errors="ignore")
+            except OSError:
+                return None
+            if rx.search(text):
+                hits.add(path.relative_to(ROOT).as_posix())
+    return hits
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path)
@@ -116,13 +143,12 @@ def main():
                               "allActualCommandCallsExplicitTrue": all(bool(x[1]) for x in actual)})
         if not matched:
             errors.append("Explicit passive command origins differ from frozen dispatch calls: " + source)
-    explicit_files = subprocess.run(["rg", "-l", r"攻击标签跳转\([^\r\n]*, true\)",
-        "scripts", "flashswf", "--glob", "*.as", "--glob", "*.xml", "--path-separator", "/"], cwd=ROOT,
-        check=False, capture_output=True, text=True)
-    if explicit_files.returncode not in (0, 1):
-        errors.append("Cannot enumerate passive origin call sites: " + explicit_files.stderr)
-    elif set(explicit_files.stdout.splitlines()) != {FIST, BLADE}:
-        errors.append("Unexpected true passive-command route producer: " + explicit_files.stdout)
+    explicit_files = scan_route_files(r"攻击标签跳转\([^\r\n]*, true\)", ["scripts", "flashswf"],
+                                      {".as", ".xml"})
+    if explicit_files is None:
+        errors.append("Cannot enumerate passive origin call sites: unreadable source tree")
+    elif explicit_files != {FIST, BLADE}:
+        errors.append("Unexpected true passive-command route producer: " + ", ".join(sorted(explicit_files)))
     for school in ("空手", "兵器"):
         route = read("scripts/引擎/引擎_fs_" + school + "攻击路由.as")
         if not all(s in route for s in ("job.arg_comboCommand = fromCommand === true;",
@@ -153,9 +179,9 @@ def main():
     for fid, label in re.findall(r'\{id:"((?:fistcombo|bladecombo)\.[^\"]+)"[^\n]*?label:"([^\"]+)"', feature_text):
         features[label.split(" ")[0]] = fid
     active_blade = {"迅斩", "瞬步斩", "凶斩", "火舞旋风", "拔刀术"}
-    active_fist = {"寸拳", "震地", "气动波", "踩人", "日字冲拳", "组合拳", "旋风腿", "兽王崩拳", "虎拳"}
+    active_fist = {"寸拳", "震地", "气动波", "踩人", "日字冲拳", "组合拳"}
     if set(features) != active_blade | active_fist:
-        errors.append("14 ordinary active command names must agree with SkillFeatureRegistry")
+        errors.append("ordinary active command names must agree with SkillFeatureRegistry")
 
     pistol_text = read(PISTOL, True)
     pistol_names = dict(re.findall(r'\{技能:\s*"([^\"]+)",\s*键:\s*"([^\"]+)"\}', pistol_text))

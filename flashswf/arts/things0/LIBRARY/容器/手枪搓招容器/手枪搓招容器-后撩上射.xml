@@ -407,7 +407,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="10" duration="7" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="怪物通用模板/新近战子弹定位元件/近战子弹定位用 副本" name="攻击点2" selected="true" centerPoint3DX="407.3" centerPoint3DY="-179.25">
+                <DOMSymbolInstance libraryItemName="怪物通用模板/新近战子弹定位元件/近战子弹定位用 副本" name="攻击点2" centerPoint3DX="407.3" centerPoint3DY="-179.25">
                   <matrix>
                     <Matrix a="0.361724853515625" b="-0.361724853515625" c="0.348403930664063" d="0.348419189453125" tx="264.7" ty="-169.35"/>
                   </matrix>
@@ -420,7 +420,7 @@ onClipEvent (enterFrame) {
                     <BlurFilter blurX="30" blurY="0"/>
                   </filters>
                 </DOMSymbolInstance>
-                <DOMSymbolInstance libraryItemName="怪物通用模板/新近战子弹定位元件/近战子弹定位用 副本" name="攻击点1" selected="true" centerPoint3DX="407.3" centerPoint3DY="-179.25">
+                <DOMSymbolInstance libraryItemName="怪物通用模板/新近战子弹定位元件/近战子弹定位用 副本" name="攻击点1" centerPoint3DX="407.3" centerPoint3DY="-179.25">
                   <matrix>
                     <Matrix a="0.361724853515625" b="-0.361724853515625" c="0.348403930664063" d="0.348419189453125" tx="264.7" ty="-169.35"/>
                   </matrix>
@@ -447,7 +447,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="3" duration="3" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/Symbol 6" selected="true" centerPoint3DX="-8.95" centerPoint3DY="308.55">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/Symbol 6" centerPoint3DX="-8.95" centerPoint3DY="308.55">
                   <matrix>
                     <Matrix tx="-21.45" ty="296.05"/>
                   </matrix>
@@ -480,7 +480,7 @@ onClipEvent (enterFrame) {
               <elements>
                 <DOMSymbolInstance libraryItemName="怪物通用模板/新近战子弹定位元件/近战子弹定位用" centerPoint3DX="432.85" centerPoint3DY="96.05">
                   <matrix>
-                    <Matrix a="5.50654602050781" d="4.384033203125" tx="12.8" ty="-8.2"/>
+                    <Matrix a="5.50653076171875" d="4.384033203125" tx="12.8" ty="-8.2"/>
                   </matrix>
                   <transformationPoint>
                     <Point x="-72.7" y="73.2"/>

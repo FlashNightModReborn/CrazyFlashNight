@@ -246,7 +246,9 @@ _root.技能函数.使用回旋踢 = function():Number {
 };
 
 _root.技能函数.空手攻击搓招 = function(跳跃兼容):Number {
-	// 空手主动技能搓招（2026-12-05）：寸拳/震地/气动波/日字冲拳/组合拳/兽王崩拳/虎拳
+	// 空手主动技能搓招（2026-12-05）：寸拳/震地/气动波/日字冲拳/组合拳/踩人
+	// 2026-12-13 用户裁定：20 级及以上的空手技能（旋风腿20/虎拳20/兽王崩拳30）取消搓招，
+	// 只能从快捷技能栏直接施放；其余低阶招不受影响。
 	// 先判主动技能派发；r != 0（已放/吞键）即本帧接管，原七招与跳跃让路。
 	// 空中派生窗口（能量喷泉等）不接地面主动技能。
 	if (跳跃兼容 != true) {
@@ -345,8 +347,10 @@ _root.技能函数.回旋踢可派生搓招 = function():Number {
 // ============================================================================
 // 空手主动技能搓招（保留现役输入与逐招开关；计层按 #396 D1–D8）
 //   实现方式与使用规则参照 单位函数_黑猫_技能搓招指令.as（冷兵器主动技能搓招）：
-//   DFA 名字通道 + 电平兜底双通道，释放统一走
+//   **按键电平优先**，DFA 名字通道只作「按完就松」的预输入兜底，释放统一走
 //   QuickSkillInputService.releaseBySkillName（学习/MP/冷却由释放链把关）。
+//   （2026-12-13：原先名字通道优先，TrieDFA 无回退语义导致中间态污染，
+//     组合拳/气动波/踩人 会被 寸拳/日字冲拳 顶掉，改成电平优先后消除。）
 //
 //   指令表（K = 动作B，默认面朝右，前 = 朝向）：
 //     寸拳     →K（前+B）
@@ -355,9 +359,10 @@ _root.技能函数.回旋踢可派生搓招 = function():Number {
 //     踩人     ↓K（下+B）        —— skills.xml id=10
 //     日字冲拳 Shift+→K（Shift前+B）
 //     组合拳   ↑→K（上前+B）
-//     旋风腿   ↓→K（下前+B）     —— skills.xml id=13
-//     兽王崩拳 ←K（后+B）
-//     虎拳     ↑K（上+B）
+//
+//   ⚠ 20 级及以上的空手技能不参与搓招（2026-12-13 用户要求）：
+//     旋风腿（20，原 ↓→K）、虎拳（20，原 ↑K）、兽王崩拳（30，原 ←K）
+//     已从 DFA 指令、派生网络、本表与子能力列表中移除，只能从快捷技能栏直接施放。
 //
 //   总开关：父技能「空手搓招开关」（Blue 处 5SP 学，纯被动）须已学且启用；
 //   逐招开关：每招 feature id 见下表 feature 字段，Web「子能力设置」里可单独关闭。
@@ -372,19 +377,42 @@ _root.技能函数.回旋踢可派生搓招 = function():Number {
 //     会立即 状态改变("空手跳") 顶掉刚进的技能状态（与冷兵器的 兵器跳 同款问题）。
 // ============================================================================
 
-// 指令表：顺序即电平兜底优先级，复合方向必须排在单方向之前
+// 指令表：**数组顺序就是派发优先级（精确 → 宽松）**，不是 HUD 显示顺序。
+//   同一帧里「第一个方向命中的条目」独占这次 K：既不会被更宽松的条目抢走，
+//   也不会在该招冷却/未学会时顺延改判成别的招（改判比吞键更让人以为按错了）。
+//   因此 气动波(Shift+↓→) 必须排在 震地(Shift+↓) / 日字冲拳(Shift+→) 之前，
+//   单方向的 寸拳(→) 必须排除 ↑/↓，否则 ↓→+K、↑→+K 会被它抢走。
 // feature = 空手搓招开关 父技能下的子能力 id，派发前用 SkillFeaturePolicy.isEnabled 门控
+// 序 = HUD 显示序号（按技能等级排：1 寸拳 / 2 气动波 / 3 踩人 / 4 日字冲拳 / 5 震地 / 6 组合拳）
+// 20 级以上技能（旋风腿/虎拳/兽王崩拳）不入表：无搓招指令，不进派发与逐招开关
 _root.技能函数.空手主动技能表 = [
-	{技能: "日字冲拳", 键: "shift前", feature: "fistcombo.rizichongquan"},
-	{技能: "气动波",   键: "shift下前", feature: "fistcombo.qidongbo"},
-	{技能: "震地",     键: "shift下", feature: "fistcombo.zhendi"},
-	{技能: "组合拳",   键: "上前",   feature: "fistcombo.zuhequan"},
-	{技能: "旋风腿",   键: "下前",   feature: "fistcombo.xuanfengtui"},
-	{技能: "虎拳",     键: "上",     feature: "fistcombo.huquan"},
-	{技能: "寸拳",     键: "前",     feature: "fistcombo.cunquan"},
-	{技能: "踩人",     键: "下",     feature: "fistcombo.cairen"},
-	{技能: "兽王崩拳", 键: "后",     feature: "fistcombo.shouwangbengquan"}
+	{技能: "气动波",   键: "shift下前", feature: "fistcombo.qidongbo",      序: 2},
+	{技能: "震地",     键: "shift下",   feature: "fistcombo.zhendi",        序: 5},
+	{技能: "日字冲拳", 键: "shift前",   feature: "fistcombo.rizichongquan", 序: 4},
+	{技能: "组合拳",   键: "上前",     feature: "fistcombo.zuhequan",      序: 6},
+	{技能: "寸拳",     键: "前",       feature: "fistcombo.cunquan",       序: 1},
+	{技能: "踩人",     键: "下",       feature: "fistcombo.cairen",        序: 3}
 ];
+
+// 技能名 → 指令键 / 显示序号。HUD 与派发共用同一份表，避免两处各写一遍对应关系。
+_root.技能函数.空手技能键位表 = {};
+_root.技能函数.空手技能序表 = {};
+// HUD 显示顺序：按 序 升序（技能等级顺序）。与派发优先级解耦 ——
+// 派发要求「精确方向在前」，显示要求「低阶在前」，两者不能共用数组顺序。
+_root.技能函数.空手技能显示序 = [];
+for (var __空手表索引:Number = 0; __空手表索引 < _root.技能函数.空手主动技能表.length; __空手表索引++) {
+	var __空手条目:Object = _root.技能函数.空手主动技能表[__空手表索引];
+	var __空手名:String = __空手条目.技能;
+	_root.技能函数.空手技能键位表[__空手名] = __空手条目.键;
+	_root.技能函数.空手技能序表[__空手名] = Number(__空手条目.序);
+	var __空手插入点:Number = _root.技能函数.空手技能显示序.length;
+	while (__空手插入点 > 0 &&
+		Number(_root.技能函数.空手技能序表[_root.技能函数.空手技能显示序[__空手插入点 - 1]]) >
+		Number(_root.技能函数.空手技能序表[__空手名])) {
+		__空手插入点--;
+	}
+	_root.技能函数.空手技能显示序.splice(__空手插入点, 0, __空手名);
+}
 
 // 预输入窗口（帧）：与 黑猫预输入帧数 同口径（30fps ≈ 1 秒）
 _root.技能函数.空手预输入帧数 = 30;
@@ -403,26 +431,49 @@ _root.技能函数._空手按后 = function(自机:MovieClip):Boolean {
 	return 自机.右行 ? true : false;
 };
 
+/** 是否按住奔跑键（默认 Shift）。与冷兵器同源：优先读战斗门 attack-run 顺序，
+ *  没有顺序信息时退回 按住奔跑键 —— 后者在按着 K 的那一帧仍然是 true。 */
+_root.技能函数._空手按住奔跑 = function(自机:MovieClip):Boolean {
+	var ordered:Object = _root.帧计时器.readBattleDoorAttackRun(自机, false);
+	if (ordered == null) return 自机.按住奔跑键 === true;
+	return ordered === true;
+};
+
 /**
- * 电平兜底方向判定。键取值：shift前 / shift下 / shift下前 / 上前 / 下前 / 上后 / 上 / 前 / 下 / 后。
+ * 方向判定（纯电平，不看 DFA 名字）。键取值：
+ *   shift下前 / shift下 / shift前 / shift后 / 上前 / 上后 / 下前 / 下后 / 上 / 前 / 下 / 后
+ *
+ * 「单方向键」（前 / 后 / shift前 / shift后）一律排除 ↑/↓：
+ *   否则按住 ↓ 或 ↑ 时按 →+K 会先命中 寸拳/日字冲拳，踩人、组合拳 就永远轮不到
+ *   （2026-12-13 用户反馈「踩人/组合拳很难搓」的直接原因之一）。
+ * 「带垂直方向的键」（下 / 上 / 下前 / 上前 / shift下 / shift下前）仍是电平包含式：
+ *   ↓+→+K 判踩人成立、↑+→+K 判组合拳成立，因为 寸拳/日字冲拳 已用排除条件让开。
+ * 注：下前 / 上后 / 上 / 后 自 2026-12-13 起已无现役招式引用（旋风腿/虎拳/兽王崩拳取消搓招），
+ *     分支保留作通用方向判定，不影响派发。
  */
 _root.技能函数._空手方向命中 = function(自机:MovieClip, 键:String):Boolean {
-	if (键 == "shift前" || 键 == "shift下" || 键 == "shift下前") {
-		var ordered:Object = _root.帧计时器.readBattleDoorAttackRun(自机, false);
-		var run:Boolean = ordered == null ? 自机.按住奔跑键 === true : ordered === true;
-		if (!run) return false;
-		if (键 == "shift前") return _root.技能函数._空手按前(自机);
-		if (!自机.下行) return false;
-		return 键 == "shift下" || _root.技能函数._空手按前(自机);
+	var 上:Boolean = 自机.上行 ? true : false;
+	var 下:Boolean = 自机.下行 ? true : false;
+
+	// Shift 组合态：只有带 shift 的键才去读战斗门顺序（热路径少一次快照校验）
+	if (键.indexOf("shift") == 0) {
+		if (!_root.技能函数._空手按住奔跑(自机)) return false;
+		var 前S:Boolean = _root.技能函数._空手按前(自机);
+		if (键 == "shift下前") return (下 && 前S) ? true : false;
+		if (键 == "shift下")   return 下;
+		if (键 == "shift前")   return (前S && !上 && !下) ? true : false;
+		if (键 == "shift后")   return (_root.技能函数._空手按后(自机) && !上 && !下) ? true : false;
+		return false;
 	}
-	if (键 == "上前") return (自机.上行 && _root.技能函数._空手按前(自机)) ? true : false;
-	if (键 == "下前") return (自机.下行 && _root.技能函数._空手按前(自机)) ? true : false;
-	if (键 == "下后") return (自机.下行 && _root.技能函数._空手按后(自机)) ? true : false;
-	if (键 == "上后") return (自机.上行 && _root.技能函数._空手按后(自机)) ? true : false;
-	if (键 == "上")   return 自机.上行 ? true : false;
-	if (键 == "前")   return _root.技能函数._空手按前(自机);
-	if (键 == "下")   return 自机.下行 ? true : false;
-	if (键 == "后")   return _root.技能函数._空手按后(自机);
+
+	if (键 == "上前") return (上 && _root.技能函数._空手按前(自机)) ? true : false;
+	if (键 == "上后") return (上 && _root.技能函数._空手按后(自机)) ? true : false;
+	if (键 == "下前") return (下 && _root.技能函数._空手按前(自机)) ? true : false;
+	if (键 == "下后") return (下 && _root.技能函数._空手按后(自机)) ? true : false;
+	if (键 == "前")   return (_root.技能函数._空手按前(自机) && !上 && !下) ? true : false;
+	if (键 == "后")   return (_root.技能函数._空手按后(自机) && !上 && !下) ? true : false;
+	if (键 == "上")   return 上;
+	if (键 == "下")   return 下;
 	return false;
 };
 
@@ -482,7 +533,8 @@ _root.技能函数._空手技能释放 = function(自机:MovieClip, 技能名:St
 
 /**
  * 空手主动技能搓招派发器（由 空手攻击搓招 与末帧通道调用，显式收单位）。
- * 双通道：⓪ Shift 修饰电平裁决 → ① DFA 名字通道（含修饰键纠正）→ ② 电平兜底。
+ * 双通道：⓪ 当下按键电平裁决（表顺序 = 精确 → 宽松，独占这次 K）
+ *        → ① DFA 名字通道（仅用于「按键已松开、招式还在预输入缓冲里」）。
  * @return 同 _空手技能释放；0 = 未执行
  */
 _root.技能函数.空手主动技能搓招 = function(自机:MovieClip, 窗口帧数, 末帧窗口帧数):Number {
@@ -507,18 +559,30 @@ _root.技能函数.空手主动技能搓招 = function(自机:MovieClip, 窗口�
 
 	var 表:Array = _root.技能函数.空手主动技能表;
 
-	// ⓪ Shift 修饰变招抢在名字通道之前判，复合方向必须先于单方向。
-	//   避免普通方向先落进 DFA 接受态后抢放（如 ↓ 先命中踩人、↓→ 先命中旋风腿）。
-	for (var s:Number = 0; s < 表.length; s++) {
-		if (表[s].键.indexOf("shift") != 0) continue;
-		if (自机.动作B && _root.技能函数._空手搓招可释放(自机, 表[s].技能)
-			&& _root.技能函数._空手方向命中(自机, 表[s].键)) {
+	// ⓪ 当前按键电平优先（表顺序 = 精确 → 宽松），也是「一次按下只出一招」的唯一裁决点。
+	//
+	//   为什么必须排在名字通道前面（2026-12-13 修复「组合拳/气动波/踩人很难搓」）：
+	//   Launcher 的 TrieDFA 没有「失败回根」语义 —— 只在当前状态上找转移，找不到就留在原地。
+	//   而方向事件是**电平式**的：按住 → 的每一帧都会发 FORWARD，于是
+	//     · 按住 → 再按 ↑  → 状态卡在「寸拳(→+K)」分支，UP_FORWARD 走不过去，
+	//       按 K 时 B_PRESS 正好落在寸拳接受态 → 名字通道判成寸拳，组合拳永远出不来；
+	//     · 按住 → 再按 ↓  → 同上，踩人被寸拳顶掉；
+	//     · Shift+↓+→    → FORWARD 先落进日字冲拳分支，SHIFT_DOWN_FORWARD 走不过去
+	//       （TS 采样器也根本不产出该事件），名字通道判成日字冲拳。
+	//   这些都是「中间态污染」，玩家按得越自然越容易中。电平裁决只看按键当下的真实组合，
+	//   不受历史路径影响，因此以它为准；名字通道只负责「按键已松开、招式还躺在预输入缓冲里」。
+	if (自机.动作B) {
+		for (var s:Number = 0; s < 表.length; s++) {
+			if (!_root.技能函数._空手方向命中(自机, 表[s].键)) continue;
+			// 方向已经明确指向这一招：后面更宽松的条目不再参与，
+			// 免得该招冷却/未学会时被顺延改判成另一招（改判比吞键更像「按错了」）。
 			_root.技能函数._清预输入(自机);
+			if (!_root.技能函数._空手搓招可释放(自机, 表[s].技能)) return 0;
 			return _root.技能函数._空手技能释放(自机, 表[s].技能, 2, 0);
 		}
 	}
 
-	// ① DFA 名字优先：当前搓招名（≈6 帧寿命）→ 搓招缓冲名 + 末帧窗口长缓冲
+	// ① DFA 名字通道：当前搓招名（≈6 帧寿命）→ 搓招缓冲名 + 末帧窗口长缓冲
 	var 候选名:String = 自机.当前搓招名;
 	if (候选名 == undefined || 候选名 == null) 候选名 = "";
 	if (候选名 == "") {
@@ -534,32 +598,15 @@ _root.技能函数.空手主动技能搓招 = function(自机:MovieClip, 窗口�
 	}
 
 	if (候选名 != "") {
-		// Shift 修饰预输入纠正：按当前方向选对应 Shift 招，避免所有修饰输入都改成日字冲拳。
-		if (自机.搓招缓冲修饰键 === true) {
-			for (var t:Number = 0; t < 表.length; t++) {
-				if (表[t].键.indexOf("shift") == 0 && _root.技能函数._空手方向命中(自机, 表[t].键)) {
-					候选名 = 表[t].技能;
-					break;
-				}
-			}
-		}
+		// Shift 修饰纠正已不需要：上面 ⓪ 只要当下凑得出 Shift 组合就直接接管，
+		// 走到这里的 Shift 输入只剩「修饰键还在、方向键已松」——那时没有可靠方向可纠正。
 		for (var i:Number = 0; i < 表.length; i++) {
-			if (表[i].技能 == 候选名 && _root.技能函数._空手搓招可释放(自机, 候选名)) {
+			if (表[i].技能 == 候选名) {
 				var originPress:Number = 自机.__comboBufferBPress;
 				_root.技能函数._清预输入(自机);
+				if (!_root.技能函数._空手搓招可释放(自机, 候选名)) return 0;
 				return _root.技能函数._空手技能释放(自机, 候选名, 1, originPress);
 			}
-		}
-	}
-
-	// ② 同帧电平兜底：只判一次，一次按下只出一招（与冷兵器同款修正）
-	if (!自机.动作B) return 0;
-	for (var j:Number = 0; j < 表.length; j++) {
-		if (!_root.技能函数._空手搓招可释放(自机, 表[j].技能)) continue;
-		if (_root.技能函数._空手方向命中(自机, 表[j].键)) {
-			var 本帧出手:Number = _root.技能函数._空手技能释放(自机, 表[j].技能, 2, 0);
-			if (本帧出手 != 0) _root.技能函数._清预输入(自机);
-			return 本帧出手;
 		}
 	}
 
@@ -664,8 +711,8 @@ _root.技能函数.空手技能HUD快照 = function(单位:Object):Array {
 	if (单位.攻击模式 != "空手") return [];
 	if (单位.倒地 == true) return [];
 
-	var 表:Array = _root.技能函数.空手主动技能表;
-	if (表 == null) return [];
+	var 显示:Array = _root.技能函数.空手技能显示序;
+	if (显示 == null) return [];
 
 	var 查等级:Function = _root.根据技能名查找主角技能等级;
 	if (typeof 查等级 != "function") return [];
@@ -677,13 +724,13 @@ _root.技能函数.空手技能HUD快照 = function(单位:Object):Array {
 	var 键位:Array = _root.技能函数.空手技能_HUD键位;
 	var 等级表:Array = _root.技能函数.空手技能_HUD等级;
 	键.length = 0; 名表.length = 0; 键位.length = 0; 等级表.length = 0;
-	for (var i:Number = 0; i < 表.length; i++) {
-		var 名:String = 表[i].技能;
+	for (var i:Number = 0; i < 显示.length; i++) {
+		var 名:String = 显示[i];
 		var 等级:Number = Number(查等级(名));
 		if (!(等级 > 0)) continue;
 		if (_root.技能函数.冷技能已装入快捷栏(名)) continue;
 		名表.push(名);
-		键位.push(String(_root.技能函数.空手技能键位[表[i].键]));
+		键位.push(String(_root.技能函数.空手技能键位[String(_root.技能函数.空手技能键位表[名])]));
 		等级表.push(Math.floor(等级));
 		键.push(_root.技能函数.冷技能冷却键(名));
 	}

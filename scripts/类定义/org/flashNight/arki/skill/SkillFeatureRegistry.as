@@ -24,9 +24,8 @@ class org.flashNight.arki.skill.SkillFeatureRegistry {
             {id:"fistcombo.cairen",skillKey:"空手搓招开关",minLevel:1,label:"踩人 ↓K",description:"空手攻击后摇期间 ↓+K 搓招释放踩人。"},
             {id:"fistcombo.rizichongquan",skillKey:"空手搓招开关",minLevel:1,label:"日字冲拳 Shift+→K",description:"空手攻击后摇期间 Shift+→+K 搓招释放日字冲拳。"},
             {id:"fistcombo.zuhequan",skillKey:"空手搓招开关",minLevel:1,label:"组合拳 ↑→K",description:"空手攻击后摇期间 ↑→+K 搓招释放组合拳。"},
-            {id:"fistcombo.shouwangbengquan",skillKey:"空手搓招开关",minLevel:1,label:"兽王崩拳 ←K",description:"空手攻击后摇期间 ←+K 搓招释放兽王崩拳。"},
-            {id:"fistcombo.huquan",skillKey:"空手搓招开关",minLevel:1,label:"虎拳 ↑K",description:"空手攻击后摇期间 ↑+K 搓招释放虎拳。"},
-            {id:"fistcombo.xuanfengtui",skillKey:"空手搓招开关",minLevel:1,label:"旋风腿 ↓→K",description:"空手攻击后摇期间 ↓→+K 搓招释放旋风腿。"},
+            // 20 级及以上空手技能（旋风腿/虎拳/兽王崩拳）不参与搓招，故不注册子能力。
+            // 停用已注册但现役不存在的旧 id 会保留在旧存档偏好里，运行时按 get()==undefined 自然忽略。
             // 冷兵器搓招开关：每个可搓招技能一个子能力。
             {id:"bladecombo.xunzhan",skillKey:"冷兵器搓招开关",minLevel:1,label:"迅斩 ↑K",description:"冷兵器攻击后摇期间 ↑+K 搓招释放迅斩。"},
             {id:"bladecombo.shunbuzhan",skillKey:"冷兵器搓招开关",minLevel:1,label:"瞬步斩 →K",description:"冷兵器攻击后摇期间 →+K 搓招释放瞬步斩。"},
