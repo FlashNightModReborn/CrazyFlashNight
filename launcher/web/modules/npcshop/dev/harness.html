@@ -177,6 +177,7 @@ function strictInventoryItem(source){
     itemKind:equipment?'equipment':'stack',quantity:equipment?1:Math.max(1,Number(source.quantity)||1),
     enhancementLevel:enhancement,maxEnhancementLevel:maxEnhancement,isMaxEnhancement:equipment&&enhancement>=maxEnhancement,
     tierSlotAvailable:false,tierSlotUsed:false,modSlotCapacity:0,modSlotUsed:0,modSlots:[],modMeta:null,rarity:String(source.rarity||'')};
+  if(source.compareStats)item.compareStats=Object.assign({},source.compareStats);
   if(source.balanceSummary&&source.balanceSummary.state==='confirmed')item.balanceSummary={state:'confirmed',
     weightLayers:Number(source.balanceSummary.weightLayers)||0,formula:1,level:Math.max(0,Math.floor(Number(source.balanceSummary.level)||0))};
   return item
@@ -1733,6 +1734,22 @@ function respond(message){var result={type:'panel_resp',domain:message.domain,pa
   window.tradePreview=origTradePreviewFn;
   document.querySelector('.npcshop-checkout-btn').click();await wait();
   ok('return from quick sale preserves same-name sale intent',__lastTrade.saleLines.length===1&&__lastTrade.saleLines[0].scope==='same_name');
+
+  // #455: one equipment projection used to invalidate the entire inventory, including unrelated sales.
+  bagItems=[
+    {name:'训练手枪',itemKind:'equipment',majorType:'武器',use:'手枪',weaponType:'手枪',quantity:1,
+      compareStats:{criticalhit:20,criticalCombined:20,criticalBonus:0}},
+    {name:'药剂',itemKind:'stack',majorType:'消耗品',use:'消耗品',quantity:5}
+  ];
+  inventoryRevision++;
+  await reopenNpcShopReady();
+  var drugCard=document.querySelector('.npcshop-bag-view .inventory-slot-card[data-physical-slot="1"]');
+  drugCard.click();
+  var saleState=NpcShop.debugState(),saleBag=NpcShopSecondaryPages.fullBag(saleState.inventorySurface.snapshots);
+  ok('含暴击比较字段的装备不阻断同背包药剂加入待售 (#455)',
+    saleState.inventory.ready&&!saleState.inventory.refreshRequired&&saleState.saleCount===1
+      &&saleBag.slots[0].item.compareStats.criticalCombined===20&&saleBag.slots[0].item.compareStats.criticalBonus===0
+      &&saleBag.slots[1].item.name==='药剂'&&drugCard.classList.contains('selected'));
 
   async function refreshFilteredCart(bulk){
     var plain={name:'训练手枪',displayName:'训练手枪',itemKind:'equipment',majorType:'武器',use:'手枪',weaponType:'手枪',quantity:1,enhancementLevel:1};

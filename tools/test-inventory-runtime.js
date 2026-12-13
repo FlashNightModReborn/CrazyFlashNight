@@ -2,6 +2,7 @@
 'use strict';
 
 const assert = require('assert');
+const fs = require('fs');
 const path = require('path');
 const InventoryRuntime = require(path.resolve(
     __dirname, '..', 'launcher', 'web', 'modules', 'inventory-runtime.js'
@@ -1887,16 +1888,24 @@ test('late write response cannot mutate or report into a reopened session', func
     assert.strictEqual(coordinator.getWindow('背包').snapshotSeq, 30);
 });
 
-test('optional compareStats accepts closed 19-key finite equipment stats and fails closed otherwise', function() {
+test('optional compareStats accepts the full Host equipment key set and fails closed otherwise', function() {
     const request = {containerId:'背包', offset:0, limit:2, filterKey:'all'};
     const snapshot = makeSnapshot(request, 25);
     const item = makeItem();
     item.compareStats = {
         reqLevel:20, power:180, defence:45, weight:3.5, hp:200, mp:50,
-        damage:12, capacity:30, interval:120, criticalhit:15, evasion:8,
+        damage:12, capacity:30, interval:120, criticalhit:20, criticalCombined:20,
+        criticalBonus:0, evasion:8,
         accuracy:10, toughness:4, vampirism:2, force:5, punch:6,
         knifepower:7, gunpower:9, bullet:1
     };
+    // Catch a new Host field even if the Web fixture and validator both lag behind.
+    const host = fs.readFileSync(path.join(__dirname, '..', 'launcher', 'src', 'Guardian',
+        'CompareStatsProjection.cs'), 'utf8');
+    const keys = host.match(/\bKeys\s*=\s*new[^{]*\{([^}]+)\}/);
+    assert(keys, 'update the Host compareStats key-set probe');
+    assert.deepStrictEqual(Object.keys(item.compareStats).sort(),
+        Array.from(keys[1].matchAll(/"([^"]+)"/g), match => match[1]).sort());
     occupy(snapshot, 0, item);
     addFacetProjection(snapshot);
     assert.strictEqual(InventoryRuntime.isValidSnapshot(snapshot, request), true);
@@ -1930,6 +1939,27 @@ test('optional compareStats accepts closed 19-key finite equipment stats and fai
         mutate(bad);
         assert.strictEqual(InventoryRuntime.isValidSnapshot(bad, request), false);
     });
+});
+
+test('critical projections are optional finite numbers on equipment only (#455)', function() {
+    const valid = compareStats => InventoryRuntime.isValidItemProjection(
+        Object.assign(makeItem(), {compareStats}));
+    for (const stats of [
+        {criticalhit:20},
+        {criticalhit:20, criticalCombined:20, criticalBonus:0},
+        {criticalhit:70, criticalCombined:79.3, criticalBonus:31},
+        {criticalCombined:10, criticalBonus:10},
+        {criticalCombined:0},
+        {criticalBonus:0}
+    ]) assert.strictEqual(valid(stats), true);
+    for (const key of ['criticalCombined', 'criticalBonus']) {
+        for (const value of ['20', true, null, {}, [], NaN, Infinity, -Infinity]) {
+            assert.strictEqual(valid({[key]:value}), false, key + ': ' + value);
+        }
+    }
+    assert.strictEqual(valid({criticalCombined:20, unknownStat:0}), false);
+    assert.strictEqual(InventoryRuntime.isValidItemProjection(Object.assign(makeStackItem(),
+        {compareStats:{criticalCombined:20, criticalBonus:0}})), false);
 });
 
 console.log('inventory-runtime model ' + passed + '/' + passed + ' passed');

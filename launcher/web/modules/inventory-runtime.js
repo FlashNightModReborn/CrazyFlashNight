@@ -247,27 +247,26 @@
             && isIntegerIn(value.level, 0, 2147483647);
     }
 
-    var COMPARE_STATS_NUM_KEYS = Object.create(null);
-    ['power', 'defence', 'weight', 'hp', 'mp', 'damage', 'capacity', 'interval',
-        'criticalhit', 'evasion', 'accuracy', 'toughness', 'vampirism', 'force',
-        'punch', 'knifepower', 'gunpower', 'bullet'].forEach(function(k) {
-        COMPARE_STATS_NUM_KEYS[k] = true;
+    // Mirrors Guardian/CompareStatsProjection.cs; reqLevel also has integer bounds.
+    var COMPARE_STATS_KEYS = Object.create(null);
+    ['reqLevel', 'power', 'defence', 'weight', 'hp', 'mp', 'damage', 'capacity',
+        'interval', 'criticalhit', 'criticalCombined', 'criticalBonus', 'evasion',
+        'accuracy', 'toughness', 'vampirism', 'force', 'punch', 'knifepower',
+        'gunpower', 'bullet'].forEach(function(k) {
+        COMPARE_STATS_KEYS[k] = true;
     });
+    var COMPARE_STATS_KEY_COUNT = Object.keys(COMPARE_STATS_KEYS).length;
 
     function isValidCompareStats(stats) {
         if (!isProjectionObject(stats)) return false;
         var keys = Object.keys(stats);
-        if (!keys.length || keys.length > 19) return false;
+        if (!keys.length || keys.length > COMPARE_STATS_KEY_COUNT) return false;
         for (var i = 0; i < keys.length; i++) {
             var key = keys[i];
+            if (COMPARE_STATS_KEYS[key] !== true) return false;
             var val = stats[key];
-            if (key === 'reqLevel') {
-                if (!isIntegerIn(val, 0, 2147483647)) return false;
-            } else if (COMPARE_STATS_NUM_KEYS[key] === true) {
-                if (typeof val !== 'number' || !isFinite(val)) return false;
-            } else {
-                return false;
-            }
+            if (typeof val !== 'number' || !isFinite(val)) return false;
+            if (key === 'reqLevel' && !isIntegerIn(val, 0, 2147483647)) return false;
         }
         return true;
     }
