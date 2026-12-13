@@ -125,6 +125,9 @@ class org.flashNight.arki.scene.BookRunRules {
         var result:Array = [];
         var economy:Object = config.loot;
         var supportIndex:Number = 0;
+        var supportMix:Object = planState(planSeed, 97);
+        var ammoStreak:Number = 0;
+        var foodStreak:Number = 0;
         for (var i:Number = 0; i < config.maps.length; i++) {
             var map:Object = config.maps[i], waves:Array = [];
             var mix:Object = null, waveCounts:Array = null;
@@ -196,6 +199,17 @@ class org.flashNight.arki.scene.BookRunRules {
                 var experience:Number = Math.ceil(map.experience / map.waves);
                 var support:Object = economy.support[supportIndex % economy.support.length];
                 var supportName:String = support.kind == "mana" ? map.manaItem : support.name;
+                if (support.kind == "ammo" && config.foodBundle != null && config.foodBundle.name != undefined) {
+                    var pickFood:Boolean = ammoStreak >= 2 ? true : (foodStreak >= 2 ? false : integer(supportMix, 0, 1) == 1);
+                    if (pickFood) {
+                        supportName = config.foodBundle.name;
+                        foodStreak++;
+                        ammoStreak = 0;
+                    } else {
+                        ammoStreak++;
+                        foodStreak = 0;
+                    }
+                }
                 supportIndex++;
                 carrier.Parameters.掉落物 = [
                     {名字:loot, 概率:economy.equipmentChance * optionalPercent / 100, 最小数量:1, 最大数量:1, 总数:1},
@@ -234,7 +248,7 @@ class org.flashNight.arki.scene.BookRunRules {
             var stage:Object = {BasicInformation:{Background:"flashswf/backgrounds/" + map.background,
                     EndFrame:"房间", BGM:mapBgm(map)},
                 Wave:{SubWave:waves}, Event:[{EventName:"Start", Callback:{Name:"书中章节", Parameter:[i]}, Message:"修理大学 · " + (i + 1) + "/7 · " + map.title
-                    + (i == 0 ? "。先找迷之盔甲君选择武器和技能；初始 " + config.startingSkillPoints + " SP。弹药补给包需在背包打开并领取。" : "")
+                    + (i == 0 ? "。先找迷之盔甲君选择武器和技能；初始 " + config.startingSkillPoints + " SP。弹药与餐食补给包需在背包打开并领取。" : "")
                     + (choices.length > 0 ? "。末波掉落自选配给包：从背包打开，选定后技能直接获得，物品到暂存领取；K点仅在确认付费卡时扣除。" : "")
                     + (i > 0 ? "。出发前可打开上图的自选配给包，在装备界面的自选礼包中选择一套武器、插件与补给。" : "")}],
                 Instances:{Instance:[]}, Pickups:{Pickup:[]}};

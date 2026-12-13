@@ -1051,6 +1051,23 @@
       ]
     },
     {
+      "id": "campus.supply.meal",
+      "grade": "low",
+      "name": "书中战地热餐选项",
+      "title": "战地热餐",
+      "description": "牛肉罐头3份与番茄炒蛋2份；自带双回与持续攻防增益，适合留到下场开战前食用。",
+      "items": [
+        {
+          "itemName": "牛肉罐头",
+          "quantity": 3
+        },
+        {
+          "itemName": "番茄炒蛋",
+          "quantity": 2
+        }
+      ]
+    },
+    {
       "id": "campus.burst.mana",
       "grade": "medium",
       "name": "书中决战内力选项",
@@ -1089,6 +1106,23 @@
       "items": [
         {
           "itemName": "大HP药剂",
+          "quantity": 3
+        }
+      ]
+    },
+    {
+      "id": "campus.burst.feast",
+      "grade": "medium",
+      "name": "书中决战热餐选项",
+      "title": "决战热餐",
+      "description": "土豆炒肉丝3份与清炒花菜3份；留到最终战按战况选强攻或稳防，兼顾双回与60秒战力增益。",
+      "items": [
+        {
+          "itemName": "土豆炒肉丝",
+          "quantity": 3
+        },
+        {
+          "itemName": "清炒花菜",
           "quantity": 3
         }
       ]
@@ -2442,7 +2476,7 @@
     },
     {
       "id": "repair-campus.synergy",
-      "version": 1,
+      "version": 2,
       "title": "流派协同",
       "itemName": "书中流派协同自选包",
       "scope": {
@@ -2506,6 +2540,10 @@
             {
               "bundleId": "campus.supply.ammo",
               "weight": 1
+            },
+            {
+              "bundleId": "campus.supply.meal",
+              "weight": 1
             }
           ]
         },
@@ -2527,7 +2565,7 @@
     },
     {
       "id": "repair-campus.mastery",
-      "version": 1,
+      "version": 2,
       "title": "战技精进",
       "itemName": "书中战技精进自选包",
       "scope": {
@@ -2591,6 +2629,10 @@
             {
               "bundleId": "campus.supply.ammo",
               "weight": 1
+            },
+            {
+              "bundleId": "campus.supply.meal",
+              "weight": 1
             }
           ]
         },
@@ -2632,7 +2674,7 @@
     },
     {
       "id": "repair-campus.final",
-      "version": 1,
+      "version": 2,
       "title": "决战补给",
       "itemName": "书中决战补给自选包",
       "scope": {
@@ -2657,6 +2699,10 @@
             },
             {
               "bundleId": "campus.burst.heal",
+              "weight": 1
+            },
+            {
+              "bundleId": "campus.burst.feast",
               "weight": 1
             }
           ]

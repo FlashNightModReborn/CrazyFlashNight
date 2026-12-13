@@ -684,6 +684,23 @@
       }
     ]
   },
+  "foodBundle": {
+    "name": "书中餐食补给包",
+    "contents": [
+      {
+        "name": "牛肉罐头",
+        "count": 2
+      },
+      {
+        "name": "番茄炒蛋",
+        "count": 1
+      },
+      {
+        "name": "清炒花菜",
+        "count": 1
+      }
+    ]
+  },
   "bossEncounter": {
     "mapIndex": 6,
     "instanceName": "bookCampusTeacher",

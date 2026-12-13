@@ -477,7 +477,7 @@ def validate_choices(data, items):
     choices = data['buildChoices']
     if not isinstance(choices, list) or [c['afterMap'] for c in choices] != [1, 3]:
         raise ValueError('build choices must follow maps two and four')
-    names = [data['ammoBundle']['name']]
+    names = [data['ammoBundle']['name'], data['foodBundle']['name']]
     for checkpoint in choices:
         names.append(checkpoint['voucher'])
         bounded_integer(checkpoint['levelCeiling'], 1, 15, 'choice level ceiling')
@@ -510,6 +510,20 @@ def validate_choices(data, items):
         actual_ammo.add(entry['name'])
     if not required_ammo <= actual_ammo:
         raise ValueError('recurring ammunition must cover all book weapons')
+    food_supply = data['foodBundle']['contents']
+    if not isinstance(food_supply, list) or not 1 <= len(food_supply) <= 8:
+        raise ValueError('food bundle must contain 1..8 entries')
+    actual_food = set()
+    for entry in food_supply:
+        meta = items.get(entry['name'])
+        if (meta is None or meta.findtext('use') != '药剂'
+                or not any(e.attrib.get('type') == 'buffDomain' and e.attrib.get('domain') == 'meal'
+                           for e in meta.findall('.//effect'))):
+            raise ValueError('food bundle must only contain meal consumables')
+        bounded_integer(entry['count'], 1, 10, 'food bundle count')
+        if entry['name'] in actual_food:
+            raise ValueError('duplicate food bundle entry')
+        actual_food.add(entry['name'])
 
 
 def generated_deliveries(data):
@@ -549,6 +563,8 @@ def generated_deliveries(data):
                                 price=0, kprice=0, materials=[voucher + '#1']))
     pack(data['ammoBundle']['name'], '内含' + '、'.join(entry['name'] + '×' + str(entry['count']) for entry in data['ammoBundle']['contents']) + '。',
          [(entry['name'], entry['count']) for entry in data['ammoBundle']['contents']])
+    pack(data['foodBundle']['name'], '内含' + '、'.join(entry['name'] + '×' + str(entry['count']) for entry in data['foodBundle']['contents']) + '。',
+         [(entry['name'], entry['count']) for entry in data['foodBundle']['contents']])
     type61_recipes = ROOT / 'tools/cf6-type61/recipes.generated.json'
     if type61_recipes.is_file():
         recipes.extend(json.loads(type61_recipes.read_text('utf8')))

@@ -295,6 +295,30 @@ class BookDefinitionTests(unittest.TestCase):
                 self.data['ammoBundle']['contents'] = [e for e in self.data['ammoBundle']['contents'] if e['name'] != name]
                 with self.assertRaises(ValueError): self.validate()
 
+    def test_food_bundle_validation_and_generated_pack(self):
+        self.validate()
+        deliveries = builder.generated_deliveries(self.data)
+        root = ET.fromstring(deliveries[builder.PACK_OUTPUT].decode('utf-8'))
+        food_item = next((i for i in root.findall('item') if i.findtext('name') == '书中餐食补给包'), None)
+        self.assertIsNotNone(food_item)
+        self.assertEqual('fixed', food_item.findtext('data/rewardPack/mode'))
+        entries = [(e.findtext('itemName'), e.findtext('quantityMin'), e.findtext('quantityMax'))
+                   for e in food_item.findall('data/rewardPack/entries/entry')]
+        self.assertEqual([('牛肉罐头', '2', '2'), ('番茄炒蛋', '1', '1'), ('清炒花菜', '1', '1')], entries)
+        invalid_cases = [
+            ('non_meal_item', {'name': '书中餐食补给包', 'contents': [{'name': '大HP药剂', 'count': 1}]}),
+            ('empty_contents', {'name': '书中餐食补给包', 'contents': []}),
+            ('duplicate_entry', {'name': '书中餐食补给包', 'contents': [{'name': '牛肉罐头', 'count': 1}, {'name': '牛肉罐头', 'count': 2}]}),
+            ('bad_prefix', {'name': '餐食补给包', 'contents': [{'name': '牛肉罐头', 'count': 1}]}),
+            ('count_over_cap', {'name': '书中餐食补给包', 'contents': [{'name': '牛肉罐头', 'count': 11}]}),
+        ]
+        for label, bad_bundle in invalid_cases:
+            with self.subTest(label=label):
+                self.data = copy.deepcopy(self.source)
+                self.data['foodBundle'] = bad_bundle
+                with self.assertRaises(ValueError):
+                    self.validate()
+
     def test_build_resources_do_not_raise_original_character_rewards(self):
         self.assertEqual((5, 0, 0, [30, 25, 20]),
                          (self.data['regularSp'], self.data['firstClearSp'], self.data['recordSpPerTier'], self.data['recordMinutes']))

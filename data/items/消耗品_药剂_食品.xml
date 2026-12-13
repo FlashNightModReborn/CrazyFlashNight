@@ -51,8 +51,8 @@
       <effects>
         <effect type="buffDomain" domain="meal" />
         <effect type="heal" hp="100" mp="100" target="self" scaleWithAlchemy="true" />
-        <effect type="buff" property="伤害加成" calc="add_positive" value="8" duration="1500" buffId="药剂_伤害加成" />
-        <effect type="buff" property="防御力" calc="add_positive" value="25" duration="1500" buffId="药剂_防御力" />
+        <effect type="buff" property="伤害加成" calc="add_positive" value="10" duration="1500" buffId="药剂_伤害加成" />
+        <effect type="buff" property="防御力" calc="add_positive" value="24" duration="1500" buffId="药剂_防御力" />
         <effect type="playEffect" name="药剂动画" />
       </effects>
     </data>
@@ -65,12 +65,12 @@
       <domain>meal</domain>
       <balanceMode>formula</balanceMode>
       <status>proposed</status>
-      <currentValue>577.4</currentValue>
+      <currentValue>597.8</currentValue>
       <valueCap>600</valueCap>
       <formulaPrice>550</formulaPrice>
       <marketPrice>300</marketPrice>
-      <inputDigest>fnv1a32:10fcef26</inputDigest>
-      <sourceDigest>sha256:4e9e747d58d4a7c1092bb7e41c5ae9834ae31ccdcf13c699ff72145bbfa5322e</sourceDigest>
+      <inputDigest>fnv1a32:5c63362c</inputDigest>
+      <sourceDigest>sha256:fffc8fd62756a657cde17629a740fdbbc7d4c9b49bb25e9bc247777bf3b8d9af</sourceDigest>
       <auditRef>potion:牛肉罐头</auditRef>
     </balance>
   </item>
@@ -226,8 +226,7 @@
       <effects>
         <effect type="buffDomain" domain="meal" />
         <effect type="heal" hp="150" mp="150" target="self" scaleWithAlchemy="true" />
-        <effect type="buff" property="空手攻击力" calc="add_positive" value="14" duration="1800" buffId="药剂_空手攻击力" />
-        <effect type="buff" property="行走X速度" calc="mult_positive" value="1.024" duration="1800" buffId="药剂_速度" />
+        <effect type="buff" property="空手攻击力" calc="add_positive" value="32" duration="1800" buffId="药剂_空手攻击力" />
         <effect type="playEffect" name="药剂动画" />
       </effects>
     </data>
@@ -240,12 +239,12 @@
       <domain>meal</domain>
       <balanceMode>formula</balanceMode>
       <status>proposed</status>
-      <currentValue>1007.6</currentValue>
+      <currentValue>1080.8</currentValue>
       <valueCap>1100</valueCap>
-      <formulaPrice>1100</formulaPrice>
+      <formulaPrice>1200</formulaPrice>
       <marketPrice>800</marketPrice>
-      <inputDigest>fnv1a32:6bbcecac</inputDigest>
-      <sourceDigest>sha256:e420e3d825b7b9a46327fcc67d2931cc88896c10e6463bd89404e6685d779710</sourceDigest>
+      <inputDigest>fnv1a32:c86c4ed0</inputDigest>
+      <sourceDigest>sha256:7499d814662e078f69d788acd4e680c04afdb7e8f9b3347642c7d8f0bcd25d7c</sourceDigest>
       <auditRef>potion:月饼</auditRef>
     </balance>
   </item>
@@ -262,7 +261,7 @@
         <effect type="buffDomain" domain="meal" />
         <effect type="heal" hp="150" mp="150" target="self" scaleWithAlchemy="true" />
         <effect type="regen" hp="400" duration="600" interval="30" mode="total" id="药剂_缓释_HP" scaleWithAlchemy="true" />
-        <effect type="buff" property="防御力" calc="add_positive" value="6" duration="1800" buffId="药剂_防御力" />
+        <effect type="buff" property="防御力" calc="add_positive" value="8" duration="1800" buffId="药剂_防御力" />
         <effect type="playEffect" name="药剂动画" />
       </effects>
     </data>
@@ -275,12 +274,12 @@
       <domain>meal</domain>
       <balanceMode>formula</balanceMode>
       <status>proposed</status>
-      <currentValue>573.2</currentValue>
+      <currentValue>597.6</currentValue>
       <valueCap>600</valueCap>
-      <formulaPrice>400</formulaPrice>
+      <formulaPrice>450</formulaPrice>
       <marketPrice>1000</marketPrice>
-      <inputDigest>fnv1a32:26250b8f</inputDigest>
-      <sourceDigest>sha256:92214682ffa8956017c69e56a50838f8cf4180a85a21c117b29348309f21a4e7</sourceDigest>
+      <inputDigest>fnv1a32:d179b9e1</inputDigest>
+      <sourceDigest>sha256:5282833e7dcfd33b250bf5a0d262cdd07570d8cd0948df60f006dcb70d5b7021</sourceDigest>
       <auditRef>potion:白米饭罐头</auditRef>
     </balance>
   </item>
@@ -334,8 +333,8 @@
         <effect type="buffDomain" domain="meal" />
         <effect type="heal" hp="80" mp="80" target="self" scaleWithAlchemy="true" />
         <effect type="regen" hp="120" mp="120" duration="90" interval="30" mode="total" id="药剂_缓释_HP" scaleWithAlchemy="true" />
-        <effect type="buff" property="空手攻击力" calc="add_positive" value="18" duration="600" buffId="药剂_空手攻击力" />
-        <effect type="buff" property="行走X速度" calc="mult_positive" value="1.03" duration="600" buffId="药剂_速度" />
+        <effect type="buff" property="空手攻击力" calc="add_positive" value="40" duration="600" buffId="药剂_空手攻击力" />
+        <effect type="buff" property="行走X速度" calc="mult_positive" value="1.08" duration="600" buffId="药剂_速度" />
         <effect type="playEffect" name="药剂动画" />
       </effects>
     </data>
@@ -348,12 +347,12 @@
       <domain>meal</domain>
       <balanceMode>formula</balanceMode>
       <status>proposed</status>
-      <currentValue>634.529546</currentValue>
+      <currentValue>1081.829546</currentValue>
       <valueCap>1100</valueCap>
-      <formulaPrice>550</formulaPrice>
+      <formulaPrice>1200</formulaPrice>
       <marketPrice>700</marketPrice>
-      <inputDigest>fnv1a32:95d9989f</inputDigest>
-      <sourceDigest>sha256:a4c03a507c319d5a4364f7e70f7d264cf98e2dc732a74c5a108ecd3ab1f4f836</sourceDigest>
+      <inputDigest>fnv1a32:e359c4fd</inputDigest>
+      <sourceDigest>sha256:1a1c626bc27e085a6e796e04233c4b41da5086746786aa89d5e6b5e594dbf951</sourceDigest>
       <auditRef>potion:棒棒糖</auditRef>
     </balance>
   </item>
@@ -391,7 +390,7 @@
       <formulaPrice>2150</formulaPrice>
       <marketPrice>2000</marketPrice>
       <inputDigest>fnv1a32:3c4f9a0d</inputDigest>
-      <sourceDigest>sha256:498071a7da7567cb1411c932223569d811bfe01a4b9745c9835094ece36f0f38</sourceDigest>
+      <sourceDigest>sha256:162e6cf5bd7f846dee0d0766ec08b04538747cad425097d071921d9bed0ebfb1</sourceDigest>
       <auditRef>potion:进口香烟</auditRef>
     </balance>
   </item>
@@ -410,9 +409,8 @@
       <effects>
         <effect type="buffDomain" domain="meal" />
         <effect type="heal" hp="200" mp="200" target="self" scaleWithAlchemy="true" />
-        <effect type="buff" property="伤害加成" calc="add_positive" value="35" duration="1800" buffId="药剂_伤害加成" />
+        <effect type="buff" property="伤害加成" calc="add_positive" value="45" duration="1800" buffId="药剂_伤害加成" />
         <effect type="buff" property="防御力" calc="add_positive" value="30" duration="1800" buffId="药剂_防御力" />
-        <effect type="buff" property="行走X速度" calc="mult_positive" value="1.01" duration="1800" buffId="药剂_速度" />
         <effect type="playEffect" name="药剂动画" />
       </effects>
     </data>
@@ -425,12 +423,12 @@
       <domain>meal</domain>
       <balanceMode>formula</balanceMode>
       <status>proposed</status>
-      <currentValue>1559</currentValue>
+      <currentValue>1589.5</currentValue>
       <valueCap>1600</valueCap>
-      <formulaPrice>2000</formulaPrice>
+      <formulaPrice>2050</formulaPrice>
       <marketPrice>1300</marketPrice>
-      <inputDigest>fnv1a32:13446ea8</inputDigest>
-      <sourceDigest>sha256:38cc4947eab6bbe67b5a6823390d74083a647d0f79a145e04a161b1f467b14c2</sourceDigest>
+      <inputDigest>fnv1a32:7b1f4ea2</inputDigest>
+      <sourceDigest>sha256:f44ea066c326e0d280634793432828b114baf05bb6152a72947ed207dea4e46f</sourceDigest>
       <auditRef>potion:番茄炒蛋</auditRef>
     </balance>
   </item>
@@ -447,9 +445,8 @@
       <effects>
         <effect type="buffDomain" domain="meal" />
         <effect type="heal" hp="200" mp="200" target="self" scaleWithAlchemy="true" />
-        <effect type="buff" property="伤害加成" calc="add_positive" value="35" duration="1800" buffId="药剂_伤害加成" />
-        <effect type="buff" property="防御力" calc="add_positive" value="30" duration="1800" buffId="药剂_防御力" />
-        <effect type="buff" property="行走X速度" calc="mult_positive" value="1.01" duration="1800" buffId="药剂_速度" />
+        <effect type="buff" property="伤害加成" calc="add_positive" value="54" duration="1800" buffId="药剂_伤害加成" />
+        <effect type="buff" property="防御力" calc="add_positive" value="16" duration="1800" buffId="药剂_防御力" />
         <effect type="playEffect" name="药剂动画" />
       </effects>
     </data>
@@ -462,12 +459,12 @@
       <domain>meal</domain>
       <balanceMode>formula</balanceMode>
       <status>proposed</status>
-      <currentValue>1559</currentValue>
+      <currentValue>1583.4</currentValue>
       <valueCap>1600</valueCap>
-      <formulaPrice>2000</formulaPrice>
+      <formulaPrice>2050</formulaPrice>
       <marketPrice>1650</marketPrice>
-      <inputDigest>fnv1a32:a335229e</inputDigest>
-      <sourceDigest>sha256:b941b4a118f9aaae4678d271cc38d0abcba2377223449c978f445015ab56f883</sourceDigest>
+      <inputDigest>fnv1a32:9efa14f6</inputDigest>
+      <sourceDigest>sha256:f69d8f1069b0c8a33202cc2949442dc616519b2d3899f21f45656938265fd71e</sourceDigest>
       <auditRef>potion:土豆炒肉丝</auditRef>
     </balance>
   </item>
@@ -483,9 +480,8 @@
       <effects>
         <effect type="buffDomain" domain="meal" />
         <effect type="heal" hp="200" mp="200" target="self" scaleWithAlchemy="true" />
-        <effect type="buff" property="伤害加成" calc="add_positive" value="35" duration="1800" buffId="药剂_伤害加成" />
-        <effect type="buff" property="防御力" calc="add_positive" value="30" duration="1800" buffId="药剂_防御力" />
-        <effect type="buff" property="行走X速度" calc="mult_positive" value="1.01" duration="1800" buffId="药剂_速度" />
+        <effect type="buff" property="伤害加成" calc="add_positive" value="36" duration="1800" buffId="药剂_伤害加成" />
+        <effect type="buff" property="空手攻击力" calc="add_positive" value="21" duration="1800" buffId="药剂_空手攻击力" />
         <effect type="playEffect" name="药剂动画" />
       </effects>
     </data>
@@ -498,12 +494,12 @@
       <domain>meal</domain>
       <balanceMode>formula</balanceMode>
       <status>proposed</status>
-      <currentValue>1559</currentValue>
+      <currentValue>1571.2</currentValue>
       <valueCap>1600</valueCap>
-      <formulaPrice>2000</formulaPrice>
+      <formulaPrice>2050</formulaPrice>
       <marketPrice>1650</marketPrice>
-      <inputDigest>fnv1a32:44b8e4e9</inputDigest>
-      <sourceDigest>sha256:f900a4fc7bd1110a6bac7f5c599729d0749793b6492d832eba6eb9f3734c07af</sourceDigest>
+      <inputDigest>fnv1a32:a132d461</inputDigest>
+      <sourceDigest>sha256:4617a478ee32582d0d09cc4b3f6b8f61f6986eef5fe608faaae2114c668de3e4</sourceDigest>
       <auditRef>potion:黄瓜炒肉片</auditRef>
     </balance>
   </item>
@@ -520,9 +516,8 @@
         <effect type="buffDomain" domain="meal" />
         <effect type="heal" hp="200" mp="200" target="self" scaleWithAlchemy="true" />
         <effect type="purify" value="5" scaleWithAlchemy="true" />
-        <effect type="buff" property="伤害加成" calc="add_positive" value="7" duration="1800" buffId="药剂_伤害加成" />
-        <effect type="buff" property="防御力" calc="add_positive" value="41" duration="1800" buffId="药剂_防御力" />
-        <effect type="buff" property="行走X速度" calc="mult_positive" value="1.014" duration="1800" buffId="药剂_速度" />
+        <effect type="buff" property="伤害加成" calc="add_positive" value="8" duration="1800" buffId="药剂_伤害加成" />
+        <effect type="buff" property="防御力" calc="add_positive" value="60" duration="1800" buffId="药剂_防御力" />
         <effect type="playEffect" name="药剂动画" />
       </effects>
     </data>
@@ -535,12 +530,12 @@
       <domain>meal</domain>
       <balanceMode>formula</balanceMode>
       <status>proposed</status>
-      <currentValue>1541.8</currentValue>
+      <currentValue>1578.4</currentValue>
       <valueCap>1600</valueCap>
-      <formulaPrice>2000</formulaPrice>
+      <formulaPrice>2050</formulaPrice>
       <marketPrice>3600</marketPrice>
-      <inputDigest>fnv1a32:a66d586a</inputDigest>
-      <sourceDigest>sha256:2b9a426ab8dab99703c79552a80966299193999cfcbf075c6491f8d676ac641f</sourceDigest>
+      <inputDigest>fnv1a32:6cd964df</inputDigest>
+      <sourceDigest>sha256:3347309da0027ec6f603c87d0ef3b6ea2c3f9f877328c10d19759cb61a20bfae</sourceDigest>
       <auditRef>potion:蒜蓉炒空心菜</auditRef>
     </balance>
   </item>
@@ -558,9 +553,8 @@
         <effect type="buffDomain" domain="meal" />
         <effect type="heal" hp="150" mp="150" target="self" scaleWithAlchemy="true" />
         <effect type="regen" hp="300" mp="300" duration="900" interval="30" mode="total" id="药剂_缓释_HP" scaleWithAlchemy="true" />
-        <effect type="buff" property="伤害加成" calc="add_positive" value="8" duration="1800" buffId="药剂_伤害加成" />
-        <effect type="buff" property="防御力" calc="add_positive" value="45" duration="1800" buffId="药剂_防御力" />
-        <effect type="buff" property="行走X速度" calc="mult_positive" value="1.016" duration="1800" buffId="药剂_速度" />
+        <effect type="buff" property="伤害加成" calc="add_positive" value="10" duration="1800" buffId="药剂_伤害加成" />
+        <effect type="buff" property="防御力" calc="add_positive" value="66" duration="1800" buffId="药剂_防御力" />
         <effect type="playEffect" name="药剂动画" />
       </effects>
     </data>
@@ -573,12 +567,12 @@
       <domain>meal</domain>
       <balanceMode>formula</balanceMode>
       <status>proposed</status>
-      <currentValue>1539.4</currentValue>
+      <currentValue>1588.2</currentValue>
       <valueCap>1600</valueCap>
-      <formulaPrice>1750</formulaPrice>
+      <formulaPrice>1850</formulaPrice>
       <marketPrice>1900</marketPrice>
-      <inputDigest>fnv1a32:ed3fc7c2</inputDigest>
-      <sourceDigest>sha256:b842534faf8299276962af0830ef03d2d5fab1dc40deaf62e8c16799aab323f4</sourceDigest>
+      <inputDigest>fnv1a32:0521a42b</inputDigest>
+      <sourceDigest>sha256:3510dfe116b65d6b550df904706a276748600f83a34c6d637aa98003d1f52b7f</sourceDigest>
       <auditRef>potion:清炒白菜</auditRef>
     </balance>
   </item>
@@ -596,8 +590,7 @@
         <effect type="buffDomain" domain="meal" />
         <effect type="heal" hp="200" mp="200" target="self" scaleWithAlchemy="true" />
         <effect type="buff" property="伤害加成" calc="add_positive" value="10" duration="1800" buffId="药剂_伤害加成" />
-        <effect type="buff" property="防御力" calc="add_positive" value="55" duration="1800" buffId="药剂_防御力" />
-        <effect type="buff" property="行走X速度" calc="mult_positive" value="1.02" duration="1800" buffId="药剂_速度" />
+        <effect type="buff" property="防御力" calc="add_positive" value="82" duration="1800" buffId="药剂_防御力" />
         <effect type="playEffect" name="药剂动画" />
       </effects>
     </data>
@@ -610,12 +603,12 @@
       <domain>meal</domain>
       <balanceMode>formula</balanceMode>
       <status>proposed</status>
-      <currentValue>1559</currentValue>
+      <currentValue>1583.4</currentValue>
       <valueCap>1600</valueCap>
-      <formulaPrice>2000</formulaPrice>
+      <formulaPrice>2050</formulaPrice>
       <marketPrice>2450</marketPrice>
-      <inputDigest>fnv1a32:f4878233</inputDigest>
-      <sourceDigest>sha256:5e44658a063e5e30b2304d0a928d49aa78c40bbe010352ce4ab5775f5efa1c03</sourceDigest>
+      <inputDigest>fnv1a32:ff91aaa9</inputDigest>
+      <sourceDigest>sha256:f452771eee642b18b85fa11ee7a2a3bed8ffd570cee99db3e9e612809054cdd4</sourceDigest>
       <auditRef>potion:清炒花菜</auditRef>
     </balance>
   </item>
@@ -633,9 +626,8 @@
         <effect type="buffDomain" domain="meal" />
         <effect type="heal" hp="200" mp="200" target="self" scaleWithAlchemy="true" />
         <effect type="regen" hp="300" duration="600" interval="30" mode="total" id="药剂_缓释_HP" scaleWithAlchemy="true" />
-        <effect type="buff" property="伤害加成" calc="add_positive" value="8" duration="1800" buffId="药剂_伤害加成" />
-        <effect type="buff" property="防御力" calc="add_positive" value="45" duration="1800" buffId="药剂_防御力" />
-        <effect type="buff" property="行走X速度" calc="mult_positive" value="1.016" duration="1800" buffId="药剂_速度" />
+        <effect type="buff" property="伤害加成" calc="add_positive" value="10" duration="1800" buffId="药剂_伤害加成" />
+        <effect type="buff" property="防御力" calc="add_positive" value="68" duration="1800" buffId="药剂_防御力" />
         <effect type="playEffect" name="药剂动画" />
       </effects>
     </data>
@@ -648,12 +640,12 @@
       <domain>meal</domain>
       <balanceMode>formula</balanceMode>
       <status>proposed</status>
-      <currentValue>1489.4</currentValue>
+      <currentValue>1562.6</currentValue>
       <valueCap>1600</valueCap>
-      <formulaPrice>1650</formulaPrice>
+      <formulaPrice>1800</formulaPrice>
       <marketPrice>1900</marketPrice>
-      <inputDigest>fnv1a32:8672038f</inputDigest>
-      <sourceDigest>sha256:1a371287d8d01b2782e8b2486dd5ec4f2a18d0d606392c771df1d0298af093b0</sourceDigest>
+      <inputDigest>fnv1a32:9cb044d0</inputDigest>
+      <sourceDigest>sha256:1cbbf7324a7f7b078eb067407df6da4eca16017f9520b1e95eef588220139235</sourceDigest>
       <auditRef>potion:清炒土豆丝</auditRef>
     </balance>
   </item>
@@ -670,9 +662,8 @@
       <effects>
         <effect type="buffDomain" domain="meal" />
         <effect type="heal" hp="200" mp="200" target="self" scaleWithAlchemy="true" />
-        <effect type="buff" property="伤害加成" calc="add_positive" value="10" duration="1800" buffId="药剂_伤害加成" />
-        <effect type="buff" property="防御力" calc="add_positive" value="55" duration="1800" buffId="药剂_防御力" />
-        <effect type="buff" property="行走X速度" calc="mult_positive" value="1.02" duration="1800" buffId="药剂_速度" />
+        <effect type="buff" property="伤害加成" calc="add_positive" value="22" duration="1800" buffId="药剂_伤害加成" />
+        <effect type="buff" property="防御力" calc="add_positive" value="64" duration="1800" buffId="药剂_防御力" />
         <effect type="playEffect" name="药剂动画" />
       </effects>
     </data>
@@ -685,12 +676,12 @@
       <domain>meal</domain>
       <balanceMode>formula</balanceMode>
       <status>proposed</status>
-      <currentValue>1559</currentValue>
+      <currentValue>1583.4</currentValue>
       <valueCap>1600</valueCap>
-      <formulaPrice>2000</formulaPrice>
+      <formulaPrice>2050</formulaPrice>
       <marketPrice>2450</marketPrice>
-      <inputDigest>fnv1a32:719d3bf6</inputDigest>
-      <sourceDigest>sha256:372bb671134aa30a78835b57627ec93b262a947e1a08699fd596ed7286f754e1</sourceDigest>
+      <inputDigest>fnv1a32:2ec364d5</inputDigest>
+      <sourceDigest>sha256:7250e57d0b1689f6aded98a87b2ea760851e1e91a8a4a595422410510d3a1d46</sourceDigest>
       <auditRef>potion:葱花炒蛋</auditRef>
     </balance>
   </item>
@@ -709,10 +700,9 @@
       <effects>
         <effect type="buffDomain" domain="meal" />
         <effect type="heal" hp="230" mp="230" target="self" scaleWithAlchemy="true" />
-        <effect type="buff" property="伤害加成" calc="add_positive" value="38" duration="1800" buffId="药剂_伤害加成" />
-        <effect type="buff" property="暴击率" calc="add_positive" value="18" duration="1800" buffId="药剂_暴击率" />
-        <effect type="buff" property="行走X速度" calc="mult_positive" value="1.02" duration="1800" buffId="药剂_速度" />
-        <effect type="buff" property="防御力" calc="add_negative" value="-25" duration="1800" buffId="debuff_药剂_防御力" />
+        <effect type="buff" property="伤害加成" calc="add_positive" value="56" duration="1800" buffId="药剂_伤害加成" />
+        <effect type="buff" property="暴击率" calc="add_positive" value="22" duration="1800" buffId="药剂_暴击率" />
+        <effect type="buff" property="防御力" calc="add_negative" value="-24" duration="1800" buffId="debuff_药剂_防御力" />
         <effect type="playEffect" name="药剂动画" />
       </effects>
     </data>
@@ -725,12 +715,12 @@
       <domain>meal</domain>
       <balanceMode>formula</balanceMode>
       <status>proposed</status>
-      <currentValue>1704.4</currentValue>
+      <currentValue>1863</currentValue>
       <valueCap>1900</valueCap>
-      <formulaPrice>2250</formulaPrice>
+      <formulaPrice>2600</formulaPrice>
       <marketPrice>2500</marketPrice>
-      <inputDigest>fnv1a32:ad6eb6f7</inputDigest>
-      <sourceDigest>sha256:8b1ff6823c612c0b6d2a08c59ba3b48dc77aa5521f3d586a57242714b47374aa</sourceDigest>
+      <inputDigest>fnv1a32:fa01da85</inputDigest>
+      <sourceDigest>sha256:39891d10c37c9beb051901aea83a2a956bf864bcf85bd32c367aa1c63711f508</sourceDigest>
       <auditRef>potion:蒜蓉烤茄子</auditRef>
     </balance>
   </item>
@@ -747,10 +737,9 @@
       <effects>
         <effect type="buffDomain" domain="meal" />
         <effect type="heal" hp="270" mp="270" target="self" scaleWithAlchemy="true" />
-        <effect type="buff" property="伤害加成" calc="add_positive" value="46" duration="1800" buffId="药剂_伤害加成" />
-        <effect type="buff" property="暴击率" calc="add_positive" value="22" duration="1800" buffId="药剂_暴击率" />
-        <effect type="buff" property="行走X速度" calc="mult_positive" value="1.02" duration="1800" buffId="药剂_速度" />
-        <effect type="buff" property="防御力" calc="add_negative" value="-31" duration="1800" buffId="debuff_药剂_防御力" />
+        <effect type="buff" property="伤害加成" calc="add_positive" value="68" duration="1800" buffId="药剂_伤害加成" />
+        <effect type="buff" property="暴击率" calc="add_positive" value="26" duration="1800" buffId="药剂_暴击率" />
+        <effect type="buff" property="防御力" calc="add_negative" value="-30" duration="1800" buffId="debuff_药剂_防御力" />
         <effect type="playEffect" name="药剂动画" />
       </effects>
     </data>
@@ -763,12 +752,12 @@
       <domain>meal</domain>
       <balanceMode>formula</balanceMode>
       <status>proposed</status>
-      <currentValue>1979.6</currentValue>
+      <currentValue>2211.4</currentValue>
       <valueCap>2300</valueCap>
-      <formulaPrice>2800</formulaPrice>
+      <formulaPrice>3400</formulaPrice>
       <marketPrice>4250</marketPrice>
-      <inputDigest>fnv1a32:56d7692f</inputDigest>
-      <sourceDigest>sha256:94ea16bfaae4f8303ff0514943f32b1a19f5b7cd83fe8cfc593474b438da1aa9</sourceDigest>
+      <inputDigest>fnv1a32:7ffee26a</inputDigest>
+      <sourceDigest>sha256:cbbf76512c937a3e1e9c73769245e01de5072ba0369c6d456713cca732a47ca5</sourceDigest>
       <auditRef>potion:蜜汁烤鸡</auditRef>
     </balance>
   </item>
@@ -785,10 +774,9 @@
       <effects>
         <effect type="buffDomain" domain="meal" />
         <effect type="heal" hp="310" mp="310" target="self" scaleWithAlchemy="true" />
-        <effect type="buff" property="伤害加成" calc="add_positive" value="55" duration="1800" buffId="药剂_伤害加成" />
-        <effect type="buff" property="暴击率" calc="add_positive" value="25" duration="1800" buffId="药剂_暴击率" />
-        <effect type="buff" property="行走X速度" calc="mult_positive" value="1.03" duration="1800" buffId="药剂_速度" />
-        <effect type="buff" property="防御力" calc="add_negative" value="-36" duration="1800" buffId="debuff_药剂_防御力" />
+        <effect type="buff" property="伤害加成" calc="add_positive" value="80" duration="1800" buffId="药剂_伤害加成" />
+        <effect type="buff" property="暴击率" calc="add_positive" value="30" duration="1800" buffId="药剂_暴击率" />
+        <effect type="buff" property="防御力" calc="add_negative" value="-34" duration="1800" buffId="debuff_药剂_防御力" />
         <effect type="playEffect" name="药剂动画" />
       </effects>
     </data>
@@ -801,12 +789,12 @@
       <domain>meal</domain>
       <balanceMode>formula</balanceMode>
       <status>proposed</status>
-      <currentValue>2407.3</currentValue>
+      <currentValue>2584.2</currentValue>
       <valueCap>2700</valueCap>
-      <formulaPrice>3850</formulaPrice>
+      <formulaPrice>4400</formulaPrice>
       <marketPrice>2800</marketPrice>
-      <inputDigest>fnv1a32:e0cea3fa</inputDigest>
-      <sourceDigest>sha256:5ac5e597f01925ef1fcbb5cf10b8e92e090c6ef629f61206e862a5f034600bc6</sourceDigest>
+      <inputDigest>fnv1a32:171950f0</inputDigest>
+      <sourceDigest>sha256:0d93d69ac6fc76e110bc39b9bbe83f9f37740a73c3054884760cd9233cde9908</sourceDigest>
       <auditRef>potion:酥炸大虾</auditRef>
     </balance>
   </item>
@@ -823,9 +811,8 @@
       <effects>
         <effect type="buffDomain" domain="meal" />
         <effect type="heal" hp="340" mp="340" target="self" scaleWithAlchemy="true" />
-        <effect type="buff" property="伤害加成" calc="add_positive" value="70" duration="1800" buffId="药剂_伤害加成" />
-        <effect type="buff" property="防御力" calc="add_positive" value="55" duration="1800" buffId="药剂_防御力" />
-        <effect type="buff" property="行走X速度" calc="mult_positive" value="1.02" duration="1800" buffId="药剂_速度" />
+        <effect type="buff" property="伤害加成" calc="add_positive" value="85" duration="1800" buffId="药剂_伤害加成" />
+        <effect type="buff" property="防御力" calc="add_positive" value="70" duration="1800" buffId="药剂_防御力" />
         <effect type="playEffect" name="药剂动画" />
       </effects>
     </data>
@@ -838,12 +825,12 @@
       <domain>meal</domain>
       <balanceMode>formula</balanceMode>
       <status>proposed</status>
-      <currentValue>2937</currentValue>
+      <currentValue>3089.5</currentValue>
       <valueCap>3100</valueCap>
-      <formulaPrice>5550</formulaPrice>
+      <formulaPrice>6150</formulaPrice>
       <marketPrice>3000</marketPrice>
-      <inputDigest>fnv1a32:5f0052b5</inputDigest>
-      <sourceDigest>sha256:f7a9a0cb1a28edf6204f35a01ab45e9eeed7a0c31e4129cbac61122b9435ea8d</sourceDigest>
+      <inputDigest>fnv1a32:54f07fa4</inputDigest>
+      <sourceDigest>sha256:65165b6ad4d0b8c16d639e8660f55d17367165b677b711011bfa017895457b3a</sourceDigest>
       <auditRef>potion:瑶柱蒸蛋</auditRef>
     </balance>
   </item>
@@ -898,7 +885,7 @@
       <formulaPrice>9150</formulaPrice>
       <marketPrice>2000</marketPrice>
       <inputDigest>fnv1a32:615cdd0e</inputDigest>
-      <sourceDigest>sha256:9698eb484f726746826c9f050eab273a0143fabed1e013a433a13dc9c1ab140a</sourceDigest>
+      <sourceDigest>sha256:e6ce350733cb27d03dd6c0e99d61821d1687eda47c8d7139c6c541e983a7240b</sourceDigest>
       <auditRef>potion:情报鸡尾酒</auditRef>
       <exceptionCode>quest-intelligence-payload</exceptionCode>
     </balance>
@@ -918,7 +905,7 @@
       <effects>
         <effect type="buffDomain" domain="meal" />
         <effect type="heal" hp="600" mp="600" target="self" scaleWithAlchemy="true" />
-        <effect type="buff" property="伤害加成" calc="add_positive" value="40" duration="1800" buffId="药剂_伤害加成" />
+        <effect type="buff" property="伤害加成" calc="add_positive" value="85" duration="1800" buffId="药剂_伤害加成" />
         <effect type="buff" property="防御力" calc="add_positive" value="150" duration="1800" buffId="药剂_防御力" />
         <effect type="playEffect" name="药剂动画" />
       </effects>
@@ -932,12 +919,12 @@
       <domain>meal</domain>
       <balanceMode>formula</balanceMode>
       <status>proposed</status>
-      <currentValue>3762</currentValue>
+      <currentValue>4585.5</currentValue>
       <valueCap>4600</valueCap>
-      <formulaPrice>7800</formulaPrice>
+      <formulaPrice>12550</formulaPrice>
       <marketPrice>4000</marketPrice>
-      <inputDigest>fnv1a32:ee8e5b2a</inputDigest>
-      <sourceDigest>sha256:2b72db7e49f889d6eb479d823acb2a0dd9cd1ec7fa15d50df1a842fd4a761b4e</sourceDigest>
+      <inputDigest>fnv1a32:4d6fc0a7</inputDigest>
+      <sourceDigest>sha256:ab5fc6cee36869233d72573cdc480bbe9b4fda315790edbcce42eedafc90d996</sourceDigest>
       <auditRef>potion:菠萝罐头</auditRef>
     </balance>
   </item>
@@ -954,7 +941,7 @@
       <effects>
         <effect type="buffDomain" domain="meal" />
         <effect type="heal" hp="300" mp="600" target="self" scaleWithAlchemy="true" />
-        <effect type="buff" property="空手攻击力" calc="add_positive" value="50" duration="1800" buffId="药剂_空手攻击力" />
+        <effect type="buff" property="空手攻击力" calc="add_positive" value="58" duration="1800" buffId="药剂_空手攻击力" />
         <effect type="buff" property="行走X速度" calc="mult_positive" value="1.08" duration="1800" buffId="药剂_速度" />
         <effect type="playEffect" name="药剂动画" />
       </effects>
@@ -968,12 +955,12 @@
       <domain>meal</domain>
       <balanceMode>formula</balanceMode>
       <status>proposed</status>
-      <currentValue>3340</currentValue>
+      <currentValue>3535.2</currentValue>
       <valueCap>3600</valueCap>
-      <formulaPrice>6600</formulaPrice>
+      <formulaPrice>7500</formulaPrice>
       <marketPrice>5000</marketPrice>
-      <inputDigest>fnv1a32:e3ac7837</inputDigest>
-      <sourceDigest>sha256:538350461436a5b0cf7ceaa52ce54dc3737442bad35b4c9097c49e9fd25783ea</sourceDigest>
+      <inputDigest>fnv1a32:5877862f</inputDigest>
+      <sourceDigest>sha256:7d6a92238cca36cade509b729b101df2df74837547d05509883146c5e384fa7e</sourceDigest>
       <auditRef>potion:巧克力板</auditRef>
     </balance>
   </item>
@@ -990,7 +977,7 @@
       <effects>
         <effect type="buffDomain" domain="meal" />
         <effect type="heal" hp="600" mp="800" target="self" scaleWithAlchemy="true" />
-        <effect type="buff" property="伤害加成" calc="add_positive" value="45" duration="1800" buffId="药剂_伤害加成" />
+        <effect type="buff" property="伤害加成" calc="add_positive" value="95" duration="1800" buffId="药剂_伤害加成" />
         <effect type="buff" property="防御力" calc="add_positive" value="160" duration="1800" buffId="药剂_防御力" />
         <effect type="playEffect" name="药剂动画" />
       </effects>
@@ -1004,12 +991,12 @@
       <domain>meal</domain>
       <balanceMode>formula</balanceMode>
       <status>proposed</status>
-      <currentValue>4175.5</currentValue>
+      <currentValue>5090.5</currentValue>
       <valueCap>5100</valueCap>
-      <formulaPrice>9450</formulaPrice>
+      <formulaPrice>15250</formulaPrice>
       <marketPrice>5000</marketPrice>
-      <inputDigest>fnv1a32:2999fe1a</inputDigest>
-      <sourceDigest>sha256:3a5436e5b31e5608ac1c836db8f2844885205eae752a1d0a4c1d940201c0cb9f</sourceDigest>
+      <inputDigest>fnv1a32:9d933e25</inputDigest>
+      <sourceDigest>sha256:66b8580ff8996f506ca297f010405ad251440fd94ed744707698b208b7a083ba</sourceDigest>
       <auditRef>potion:番茄炒鸡蛋罐头</auditRef>
     </balance>
   </item>
@@ -1046,7 +1033,7 @@
       <formulaPrice>6900</formulaPrice>
       <marketPrice>6000</marketPrice>
       <inputDigest>fnv1a32:b258ee42</inputDigest>
-      <sourceDigest>sha256:1af1355b29a86672921db017a93172dd59a36d1fd3ea552e3430d9acaf2b2005</sourceDigest>
+      <sourceDigest>sha256:f935f91bcdbd73809ea93974aebadb184bccd8a1bd23abb19ad30f340489a1a6</sourceDigest>
       <auditRef>potion:啤酒</auditRef>
     </balance>
   </item>
@@ -1064,7 +1051,7 @@
         <effect type="buffDomain" domain="meal" />
         <effect type="heal" hp="400" mp="400" target="self" scaleWithAlchemy="true" />
         <effect type="regen" hp="200" mp="200" duration="900" interval="30" mode="total" id="药剂_缓释_HP" scaleWithAlchemy="true" />
-        <effect type="buff" property="空手攻击力" calc="add_positive" value="50" duration="1800" buffId="药剂_空手攻击力" />
+        <effect type="buff" property="空手攻击力" calc="add_positive" value="56" duration="1800" buffId="药剂_空手攻击力" />
         <effect type="buff" property="行走X速度" calc="mult_positive" value="1.08" duration="1800" buffId="药剂_速度" />
         <effect type="playEffect" name="药剂动画" />
       </effects>
@@ -1078,12 +1065,12 @@
       <domain>meal</domain>
       <balanceMode>formula</balanceMode>
       <status>proposed</status>
-      <currentValue>3440</currentValue>
+      <currentValue>3586.4</currentValue>
       <valueCap>3600</valueCap>
-      <formulaPrice>6600</formulaPrice>
+      <formulaPrice>7250</formulaPrice>
       <marketPrice>7000</marketPrice>
-      <inputDigest>fnv1a32:ba34f4b1</inputDigest>
-      <sourceDigest>sha256:f00a5428e1c410d680ebc20b379cf552794a82b96243621508b99f81bda5329b</sourceDigest>
+      <inputDigest>fnv1a32:3147b657</inputDigest>
+      <sourceDigest>sha256:8ad6a606a15a7ee1565d3125c82988d14c932a45a9c58bc19911603db732f50c</sourceDigest>
       <auditRef>potion:超级棒棒糖</auditRef>
     </balance>
   </item>
@@ -1120,7 +1107,7 @@
       <formulaPrice>19100</formulaPrice>
       <marketPrice>10000</marketPrice>
       <inputDigest>fnv1a32:6f6ae7fc</inputDigest>
-      <sourceDigest>sha256:89f9daea9498949c8bf5a8d727cc94b1c9249425f358ffdf8b21a8b83cd6809f</sourceDigest>
+      <sourceDigest>sha256:6534a8c6a8ad36f0b7f29bbffda26a1a9ee4d9b6ed7b5bd3e2eccd821a2808fa</sourceDigest>
       <auditRef>potion:红酒</auditRef>
     </balance>
   </item>

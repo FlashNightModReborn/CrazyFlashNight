@@ -385,10 +385,10 @@ class org.flashNight.arki.scene.BookRunRulesTest {
     private static function testProgressionAndSupplies(plan:Array, config:Object):Void {
         var experienceValid:Boolean = true, moneyValid:Boolean = true;
         var healingValid:Boolean = true, supportValid:Boolean = true, budgetsValid:Boolean = true;
-        var cumulative:Number = 0, milestones:Array = [];
+        var cumulative:Number = 0, milestones:Array = [], totalAmmo:Number = 0, totalFood:Number = 0;
         for (var m:Number = 0; m < plan.length; m++) {
             var waves:Array = plan[m].Wave.SubWave;
-            var total:Number = 0, hasMana:Boolean = false, hasAmmo:Boolean = false, hasGrenades:Boolean = false;
+            var total:Number = 0, hasMana:Boolean = false, hasAmmoOrFood:Boolean = false, hasGrenades:Boolean = false;
             for (var w:Number = 0; w < waves.length; w++) {
                 var enemy:Object = carrier(waves[w]);
                 var xp:Object = findDrop(enemy, "经验值");
@@ -403,16 +403,24 @@ class org.flashNight.arki.scene.BookRunRulesTest {
                     && healing.最小数量 >= 3 && healing.总数 >= healing.最大数量;
                 var mana:Object = findDrop(enemy, config.maps[m].manaItem);
                 var ammo:Object = findDrop(enemy, config.ammoBundle.name);
+                var food:Object = findDrop(enemy, config.foodBundle.name);
                 if (mana != null && mana.概率 == 100 && mana.最小数量 >= 1) hasMana = true;
-                if (ammo != null && ammo.概率 == 100 && ammo.最小数量 == 1 && ammo.总数 == 1) hasAmmo = true;
+                if (ammo != null && food != null) supportValid = false;
+                if (ammo != null && ammo.概率 == 100 && ammo.最小数量 == 1 && ammo.总数 == 1) {
+                    hasAmmoOrFood = true; totalAmmo++;
+                }
+                if (food != null && food.概率 == 100 && food.最小数量 == 1 && food.总数 == 1) {
+                    hasAmmoOrFood = true; totalFood++;
+                }
                 var grenades:Object = findDrop(enemy, "普通手雷");
                 if (grenades != null && grenades.概率 == 100 && grenades.最小数量 >= 4) hasGrenades = true;
             }
-            supportValid = supportValid && (waves.length < 3 || (hasMana && hasAmmo && hasGrenades));
+            supportValid = supportValid && (waves.length < 3 || (hasMana && hasAmmoOrFood && hasGrenades));
             budgetsValid = budgetsValid && total >= config.maps[m].experience
                 && total < config.maps[m].experience + waves.length;
             cumulative += total; milestones.push(cumulative);
         }
+        supportValid = supportValid && totalAmmo >= 2 && totalFood >= 2;
         check(experienceValid, "each wave carries one guaranteed concentrated XP pickup with sufficient total cap");
         check(moneyValid, "currency uses the real item dictionary key and covers basic consumables");
         check(healingValid, "healing potions are independent of random instant buffs");
@@ -422,9 +430,11 @@ class org.flashNight.arki.scene.BookRunRulesTest {
         check(milestones[0] >= 8625, "first map pickup budget unlocks the baseball bat");
         check(milestones[1] >= 53748, "second map pickup budget unlocks the military knife");
         check(milestones[5] >= 499908, "all candidate gear is usable before the boss");
-        var acrossSeeds:Boolean = true;
+        var acrossSeeds:Boolean = true, sawAmmoAcross:Boolean = false, sawFoodAcross:Boolean = false;
+        var seed1A:Array = [], seed1B:Array = [];
         for (var seed:Number = 1; seed <= 64; seed++) {
             var generated:Array = BookRunRules.stages(seed * 7919, 0);
+            var ammoRun:Number = 0, foodRun:Number = 0;
             for (m = 0; m < generated.length; m++) {
                 var earned:Number = 0, count:Number = 0;
                 waves = generated[m].Wave.SubWave;
@@ -432,10 +442,34 @@ class org.flashNight.arki.scene.BookRunRulesTest {
                     enemy = carrier(waves[w]);
                     earned += findDrop(enemy, "经验值").最小数量 * enemy.Quantity;
                     count += enemy.Quantity;
+                    var aDrop:Object = findDrop(enemy, config.ammoBundle.name);
+                    var fDrop:Object = findDrop(enemy, config.foodBundle.name);
+                    if (aDrop != null && fDrop != null) acrossSeeds = false;
+                    if (aDrop != null) {
+                        sawAmmoAcross = true; ammoRun++; foodRun = 0;
+                        if (seed == 1) seed1A.push(config.ammoBundle.name);
+                    } else if (fDrop != null) {
+                        sawFoodAcross = true; foodRun++; ammoRun = 0;
+                        if (seed == 1) seed1A.push(config.foodBundle.name);
+                    }
+                    if (ammoRun > 2 || foodRun > 2) acrossSeeds = false;
                 }
                 acrossSeeds = acrossSeeds && earned >= config.maps[m].experience
                     && earned < config.maps[m].experience + count;
             }
+        }
+        var repeated:Array = BookRunRules.stages(7919, 0);
+        for (m = 0; m < repeated.length; m++) {
+            waves = repeated[m].Wave.SubWave;
+            for (w = 0; w < waves.length; w++) {
+                enemy = carrier(waves[w]);
+                if (findDrop(enemy, config.ammoBundle.name) != null) seed1B.push(config.ammoBundle.name);
+                else if (findDrop(enemy, config.foodBundle.name) != null) seed1B.push(config.foodBundle.name);
+            }
+        }
+        acrossSeeds = acrossSeeds && sawAmmoAcross && sawFoodAcross && seed1A.length > 0 && seed1A.length == seed1B.length;
+        for (var si:Number = 0; si < seed1A.length; si++) {
+            if (seed1A[si] != seed1B[si]) acrossSeeds = false;
         }
         check(acrossSeeds, "64 different spawn plans preserve every map growth budget");
     }
@@ -514,9 +548,18 @@ class org.flashNight.arki.scene.BookRunRulesTest {
                 } else spValid = spValid && sp == null;
                 // Support rotates across the entire book, including maps with four waves.
                 var support:Object = config.loot.support[supportIndex++ % config.loot.support.length];
-                var supportDrop:Object = findDrop(enemy, support.kind == "mana" ? mp[m] : support.name);
-                medValid = medValid && findDrop(enemy, hp[m]) != null && supportDrop != null
-                    && supportDrop.最小数量 == support.count && supportDrop.概率 == 100;
+                if (support.kind == "ammo") {
+                    var ammoDrop:Object = findDrop(enemy, config.ammoBundle.name);
+                    var foodDrop:Object = findDrop(enemy, config.foodBundle.name);
+                    var chosen:Object = ammoDrop != null ? ammoDrop : foodDrop;
+                    medValid = medValid && findDrop(enemy, hp[m]) != null
+                        && ((ammoDrop != null) != (foodDrop != null))
+                        && chosen.最小数量 == 1 && chosen.概率 == 100;
+                } else {
+                    var supportDrop:Object = findDrop(enemy, support.kind == "mana" ? mp[m] : support.name);
+                    medValid = medValid && findDrop(enemy, hp[m]) != null && supportDrop != null
+                        && supportDrop.最小数量 == support.count && supportDrop.概率 == 100;
+                }
                 if (w < map.materials.length) {
                     var material:Object = map.materials[w];
                     var drop:Object = findDrop(enemy, material.name);
