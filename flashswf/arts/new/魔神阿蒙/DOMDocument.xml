@@ -3,8 +3,9 @@
           <DOMFolderItem name="阿蒙" itemID="6b0a0000-7fffffff" isExpanded="true"/>
           <DOMFolderItem name="阿蒙/DOT光环" itemID="6b1cfd4a-000007c5"/>
           <DOMFolderItem name="阿蒙/部件" itemID="6b0a0000-3a695a85"/>
+          <DOMFolderItem name="阿蒙/地形灼烧发生器" itemID="6b1e5c9f-000013e7"/>
           <DOMFolderItem name="阿蒙/动画合集" itemID="6b1ad6e3-00001129"/>
-          <DOMFolderItem name="阿蒙/二阶段" itemID="6b0a0000-132886ae" isExpanded="true"/>
+          <DOMFolderItem name="阿蒙/二阶段" itemID="6b0a0000-132886ae"/>
           <DOMFolderItem name="阿蒙/二阶段/个人编辑单位" itemID="6b0a0000-0baeff9b"/>
           <DOMFolderItem name="阿蒙/二阶段/个人编辑单位/浮士德的一堆相关或是不相关" itemID="6b0a0000-3f1fafa5"/>
           <DOMFolderItem name="阿蒙/二阶段/属性标签标志元件" itemID="6b0a0000-4d17fdaa"/>
@@ -14,6 +15,8 @@
           <DOMFolderItem name="阿蒙/二阶段/特效用/变身" itemID="6b1bfacd-000017d3"/>
           <DOMFolderItem name="阿蒙/二阶段/特效用/火焰幕墙帧" itemID="6b1bedb8-0000087b"/>
           <DOMFolderItem name="阿蒙/火焰背景素材" itemID="6b1c2fd1-000016ad"/>
+          <DOMFolderItem name="阿蒙/眷属单刀" itemID="6b1e5c9f-000013a3"/>
+          <DOMFolderItem name="阿蒙/眷属双刀" itemID="6b1e5c9f-00001371"/>
           <DOMFolderItem name="阿蒙/未命名文件夹 1" itemID="6b0a0000-0c92c912"/>
           <DOMFolderItem name="阿蒙/新近战子弹定位元件" itemID="6b1ad6e3-00001125"/>
           <DOMFolderItem name="阿蒙/血条与名称" itemID="6b1ad6e3-00001126"/>
@@ -108,124 +111,6 @@
           <DOMBitmapItem name="位图 65" itemID="6b1c0cb0-0000048f" sourceExternalFilepath="C:/Users/Akatosh/AppData/Local/Temp/flash0.png" sourceLastImported="1797000365" originalCompressionType="lossless" quality="50" href="位图 65.png" bitmapDataHRef="M 65 1797000368.dat" frameRight="19180" frameBottom="15960"/>
      </media>
      <symbols>
-          <Include href="阿蒙/眷属双刀/Symbol 1.xml" loadImmediate="false" itemID="6b0ad080-0000d200"/>
-          <Include href="阿蒙/眷属双刀/Symbol 2.xml" loadImmediate="false" itemID="6b0ad080-0000d201"/>
-          <Include href="阿蒙/眷属双刀/Symbol 31.xml" loadImmediate="false" itemID="6b0ad080-0000d202"/>
-          <Include href="阿蒙/眷属双刀/Symbol 32.xml" loadImmediate="false" itemID="6b0ad080-0000d203"/>
-          <Include href="阿蒙/眷属双刀/Symbol 36.xml" loadImmediate="false" itemID="6b0ad080-0000d204"/>
-          <Include href="阿蒙/眷属双刀/Symbol 37.xml" loadImmediate="false" itemID="6b0ad080-0000d205"/>
-          <Include href="阿蒙/眷属双刀/Symbol 377.xml" loadImmediate="false" itemID="6b0ad080-0000d206"/>
-          <Include href="阿蒙/眷属双刀/Symbol 39.xml" loadImmediate="false" itemID="6b0ad080-0000d207"/>
-          <Include href="阿蒙/眷属双刀/Symbol 41.xml" loadImmediate="false" itemID="6b0ad080-0000d208"/>
-          <Include href="阿蒙/眷属双刀/Symbol 42.xml" loadImmediate="false" itemID="6b0ad080-0000d209"/>
-          <Include href="阿蒙/眷属双刀/Symbol 44.xml" loadImmediate="false" itemID="6b0ad080-0000d20a"/>
-          <Include href="阿蒙/眷属双刀/Symbol 491.xml" loadImmediate="false" itemID="6b0ad080-0000d20b"/>
-          <Include href="阿蒙/眷属双刀/Symbol 50.xml" loadImmediate="false" itemID="6b0ad080-0000d20c"/>
-          <Include href="阿蒙/眷属双刀/Symbol 57.xml" loadImmediate="false" itemID="6b0ad080-0000d20d"/>
-          <Include href="阿蒙/眷属双刀/Symbol 899.xml" loadImmediate="false" itemID="6b0ad080-0000d20e"/>
-          <Include href="阿蒙/眷属双刀/Symbol 900.xml" loadImmediate="false" itemID="6b0ad080-0000d20f"/>
-          <Include href="阿蒙/眷属双刀/Symbol 901.xml" loadImmediate="false" itemID="6b0ad080-0000d210"/>
-          <Include href="阿蒙/眷属双刀/Symbol 902.xml" loadImmediate="false" itemID="6b0ad080-0000d211"/>
-          <Include href="阿蒙/眷属双刀/Symbol 903.xml" loadImmediate="false" itemID="6b0ad080-0000d212"/>
-          <Include href="阿蒙/眷属双刀/Symbol 904.xml" loadImmediate="false" itemID="6b0ad080-0000d213"/>
-          <Include href="阿蒙/眷属双刀/Symbol 905.xml" loadImmediate="false" itemID="6b0ad080-0000d214"/>
-          <Include href="阿蒙/眷属双刀/Symbol 906.xml" loadImmediate="false" itemID="6b0ad080-0000d215"/>
-          <Include href="阿蒙/眷属双刀/Symbol 907.xml" loadImmediate="false" itemID="6b0ad080-0000d216"/>
-          <Include href="阿蒙/眷属双刀/Symbol 908.xml" loadImmediate="false" itemID="6b0ad080-0000d217"/>
-          <Include href="阿蒙/眷属双刀/Symbol 909.xml" loadImmediate="false" itemID="6b0ad080-0000d218"/>
-          <Include href="阿蒙/眷属双刀/Symbol 910.xml" loadImmediate="false" itemID="6b0ad080-0000d219"/>
-          <Include href="阿蒙/眷属双刀/Symbol 911.xml" loadImmediate="false" itemID="6b0ad080-0000d21a"/>
-          <Include href="阿蒙/眷属双刀/Symbol 912.xml" loadImmediate="false" itemID="6b0ad080-0000d21b"/>
-          <Include href="阿蒙/眷属双刀/Symbol 913.xml" loadImmediate="false" itemID="6b0ad080-0000d21c"/>
-          <Include href="阿蒙/眷属双刀/Symbol 914.xml" loadImmediate="false" itemID="6b0ad080-0000d21d"/>
-          <Include href="阿蒙/眷属双刀/Symbol 915.xml" loadImmediate="false" itemID="6b0ad080-0000d21e"/>
-          <Include href="阿蒙/眷属双刀/Symbol 916.xml" loadImmediate="false" itemID="6b0ad080-0000d21f"/>
-          <Include href="阿蒙/眷属双刀/Symbol 917.xml" loadImmediate="false" itemID="6b0ad080-0000d220"/>
-          <Include href="阿蒙/眷属双刀/Symbol 918.xml" loadImmediate="false" itemID="6b0ad080-0000d221"/>
-          <Include href="阿蒙/眷属双刀/Symbol 919.xml" loadImmediate="false" itemID="6b0ad080-0000d222"/>
-          <Include href="阿蒙/眷属双刀/Symbol 920.xml" loadImmediate="false" itemID="6b0ad080-0000d223"/>
-          <Include href="阿蒙/眷属双刀/Symbol 921.xml" loadImmediate="false" itemID="6b0ad080-0000d224"/>
-          <Include href="阿蒙/眷属双刀/Symbol 922.xml" loadImmediate="false" itemID="6b0ad080-0000d225"/>
-          <Include href="阿蒙/眷属双刀/Symbol 923.xml" loadImmediate="false" itemID="6b0ad080-0000d226"/>
-          <Include href="阿蒙/眷属双刀/Symbol 924.xml" loadImmediate="false" itemID="6b0ad080-0000d227"/>
-          <Include href="阿蒙/眷属双刀/Symbol 930.xml" loadImmediate="false" itemID="6b0ad080-0000d228"/>
-          <Include href="阿蒙/眷属双刀/Symbol 931.xml" loadImmediate="false" itemID="6b0ad080-0000d229"/>
-          <Include href="阿蒙/眷属双刀/Symbol 938.xml" loadImmediate="false" itemID="6b0ad080-0000d22a"/>
-          <Include href="阿蒙/眷属双刀/Symbol 939.xml" loadImmediate="false" itemID="6b0ad080-0000d22b"/>
-          <Include href="阿蒙/眷属双刀/Symbol 95.xml" loadImmediate="false" itemID="6b0ad080-0000d22c"/>
-          <Include href="阿蒙/眷属双刀/Symbol 955.xml" loadImmediate="false" itemID="6b0ad080-0000d22d"/>
-          <Include href="阿蒙/眷属双刀/Symbol 956.xml" loadImmediate="false" itemID="6b0ad080-0000d22e"/>
-          <Include href="阿蒙/眷属双刀/思考标签1.xml" loadImmediate="false" itemID="6b0ad080-0000d22f"/>
-          <Include href="阿蒙/眷属双刀/敌人-不死亲卫队.xml" loadImmediate="false" itemID="6b0ad080-0000d230"/>
-          <Include href="阿蒙/眷属单刀/Symbol 1.xml" loadImmediate="false" itemID="6b0ad080-0000d100"/>
-          <Include href="阿蒙/眷属单刀/Symbol 1004.xml" loadImmediate="false" itemID="6b0ad080-0000d101"/>
-          <Include href="阿蒙/眷属单刀/Symbol 1005.xml" loadImmediate="false" itemID="6b0ad080-0000d102"/>
-          <Include href="阿蒙/眷属单刀/Symbol 1006.xml" loadImmediate="false" itemID="6b0ad080-0000d103"/>
-          <Include href="阿蒙/眷属单刀/Symbol 1008.xml" loadImmediate="false" itemID="6b0ad080-0000d104"/>
-          <Include href="阿蒙/眷属单刀/Symbol 1010.xml" loadImmediate="false" itemID="6b0ad080-0000d105"/>
-          <Include href="阿蒙/眷属单刀/Symbol 1012.xml" loadImmediate="false" itemID="6b0ad080-0000d106"/>
-          <Include href="阿蒙/眷属单刀/Symbol 1014.xml" loadImmediate="false" itemID="6b0ad080-0000d107"/>
-          <Include href="阿蒙/眷属单刀/Symbol 1018.xml" loadImmediate="false" itemID="6b0ad080-0000d108"/>
-          <Include href="阿蒙/眷属单刀/Symbol 1019.xml" loadImmediate="false" itemID="6b0ad080-0000d109"/>
-          <Include href="阿蒙/眷属单刀/Symbol 1020.xml" loadImmediate="false" itemID="6b0ad080-0000d10a"/>
-          <Include href="阿蒙/眷属单刀/Symbol 1021.xml" loadImmediate="false" itemID="6b0ad080-0000d10b"/>
-          <Include href="阿蒙/眷属单刀/Symbol 1025.xml" loadImmediate="false" itemID="6b0ad080-0000d10c"/>
-          <Include href="阿蒙/眷属单刀/Symbol 1026.xml" loadImmediate="false" itemID="6b0ad080-0000d10d"/>
-          <Include href="阿蒙/眷属单刀/Symbol 1028.xml" loadImmediate="false" itemID="6b0ad080-0000d10e"/>
-          <Include href="阿蒙/眷属单刀/Symbol 1029.xml" loadImmediate="false" itemID="6b0ad080-0000d10f"/>
-          <Include href="阿蒙/眷属单刀/Symbol 1030.xml" loadImmediate="false" itemID="6b0ad080-0000d110"/>
-          <Include href="阿蒙/眷属单刀/Symbol 1031.xml" loadImmediate="false" itemID="6b0ad080-0000d111"/>
-          <Include href="阿蒙/眷属单刀/Symbol 1032.xml" loadImmediate="false" itemID="6b0ad080-0000d112"/>
-          <Include href="阿蒙/眷属单刀/Symbol 1033.xml" loadImmediate="false" itemID="6b0ad080-0000d113"/>
-          <Include href="阿蒙/眷属单刀/Symbol 1034.xml" loadImmediate="false" itemID="6b0ad080-0000d114"/>
-          <Include href="阿蒙/眷属单刀/Symbol 1036.xml" loadImmediate="false" itemID="6b0ad080-0000d115"/>
-          <Include href="阿蒙/眷属单刀/Symbol 2.xml" loadImmediate="false" itemID="6b0ad080-0000d116"/>
-          <Include href="阿蒙/眷属单刀/Symbol 31.xml" loadImmediate="false" itemID="6b0ad080-0000d117"/>
-          <Include href="阿蒙/眷属单刀/Symbol 32.xml" loadImmediate="false" itemID="6b0ad080-0000d118"/>
-          <Include href="阿蒙/眷属单刀/Symbol 36.xml" loadImmediate="false" itemID="6b0ad080-0000d119"/>
-          <Include href="阿蒙/眷属单刀/Symbol 37.xml" loadImmediate="false" itemID="6b0ad080-0000d11a"/>
-          <Include href="阿蒙/眷属单刀/Symbol 377.xml" loadImmediate="false" itemID="6b0ad080-0000d11b"/>
-          <Include href="阿蒙/眷属单刀/Symbol 39.xml" loadImmediate="false" itemID="6b0ad080-0000d11c"/>
-          <Include href="阿蒙/眷属单刀/Symbol 41.xml" loadImmediate="false" itemID="6b0ad080-0000d11d"/>
-          <Include href="阿蒙/眷属单刀/Symbol 42.xml" loadImmediate="false" itemID="6b0ad080-0000d11e"/>
-          <Include href="阿蒙/眷属单刀/Symbol 44.xml" loadImmediate="false" itemID="6b0ad080-0000d11f"/>
-          <Include href="阿蒙/眷属单刀/Symbol 491.xml" loadImmediate="false" itemID="6b0ad080-0000d120"/>
-          <Include href="阿蒙/眷属单刀/Symbol 50.xml" loadImmediate="false" itemID="6b0ad080-0000d121"/>
-          <Include href="阿蒙/眷属单刀/Symbol 57.xml" loadImmediate="false" itemID="6b0ad080-0000d122"/>
-          <Include href="阿蒙/眷属单刀/Symbol 95.xml" loadImmediate="false" itemID="6b0ad080-0000d123"/>
-          <Include href="阿蒙/眷属单刀/Symbol 958.xml" loadImmediate="false" itemID="6b0ad080-0000d124"/>
-          <Include href="阿蒙/眷属单刀/Symbol 959.xml" loadImmediate="false" itemID="6b0ad080-0000d125"/>
-          <Include href="阿蒙/眷属单刀/Symbol 960.xml" loadImmediate="false" itemID="6b0ad080-0000d126"/>
-          <Include href="阿蒙/眷属单刀/Symbol 961.xml" loadImmediate="false" itemID="6b0ad080-0000d127"/>
-          <Include href="阿蒙/眷属单刀/Symbol 962.xml" loadImmediate="false" itemID="6b0ad080-0000d128"/>
-          <Include href="阿蒙/眷属单刀/Symbol 963.xml" loadImmediate="false" itemID="6b0ad080-0000d129"/>
-          <Include href="阿蒙/眷属单刀/Symbol 964.xml" loadImmediate="false" itemID="6b0ad080-0000d12a"/>
-          <Include href="阿蒙/眷属单刀/Symbol 965.xml" loadImmediate="false" itemID="6b0ad080-0000d12b"/>
-          <Include href="阿蒙/眷属单刀/Symbol 966.xml" loadImmediate="false" itemID="6b0ad080-0000d12c"/>
-          <Include href="阿蒙/眷属单刀/Symbol 967.xml" loadImmediate="false" itemID="6b0ad080-0000d12d"/>
-          <Include href="阿蒙/眷属单刀/Symbol 968.xml" loadImmediate="false" itemID="6b0ad080-0000d12e"/>
-          <Include href="阿蒙/眷属单刀/Symbol 969.xml" loadImmediate="false" itemID="6b0ad080-0000d12f"/>
-          <Include href="阿蒙/眷属单刀/Symbol 970.xml" loadImmediate="false" itemID="6b0ad080-0000d130"/>
-          <Include href="阿蒙/眷属单刀/Symbol 971.xml" loadImmediate="false" itemID="6b0ad080-0000d131"/>
-          <Include href="阿蒙/眷属单刀/Symbol 972.xml" loadImmediate="false" itemID="6b0ad080-0000d132"/>
-          <Include href="阿蒙/眷属单刀/Symbol 973.xml" loadImmediate="false" itemID="6b0ad080-0000d133"/>
-          <Include href="阿蒙/眷属单刀/Symbol 974.xml" loadImmediate="false" itemID="6b0ad080-0000d134"/>
-          <Include href="阿蒙/眷属单刀/Symbol 975.xml" loadImmediate="false" itemID="6b0ad080-0000d135"/>
-          <Include href="阿蒙/眷属单刀/Symbol 976.xml" loadImmediate="false" itemID="6b0ad080-0000d136"/>
-          <Include href="阿蒙/眷属单刀/Symbol 977.xml" loadImmediate="false" itemID="6b0ad080-0000d137"/>
-          <Include href="阿蒙/眷属单刀/Symbol 978.xml" loadImmediate="false" itemID="6b0ad080-0000d138"/>
-          <Include href="阿蒙/眷属单刀/Symbol 979.xml" loadImmediate="false" itemID="6b0ad080-0000d139"/>
-          <Include href="阿蒙/眷属单刀/Symbol 980.xml" loadImmediate="false" itemID="6b0ad080-0000d13a"/>
-          <Include href="阿蒙/眷属单刀/Symbol 989.xml" loadImmediate="false" itemID="6b0ad080-0000d13b"/>
-          <Include href="阿蒙/眷属单刀/Symbol 990.xml" loadImmediate="false" itemID="6b0ad080-0000d13c"/>
-          <Include href="阿蒙/眷属单刀/Symbol 991.xml" loadImmediate="false" itemID="6b0ad080-0000d13d"/>
-          <Include href="阿蒙/眷属单刀/Symbol 992.xml" loadImmediate="false" itemID="6b0ad080-0000d13e"/>
-          <Include href="阿蒙/眷属单刀/Symbol 994.xml" loadImmediate="false" itemID="6b0ad080-0000d13f"/>
-          <Include href="阿蒙/眷属单刀/Symbol 998.xml" loadImmediate="false" itemID="6b0ad080-0000d140"/>
-          <Include href="阿蒙/眷属单刀/思考标签.xml" loadImmediate="false" itemID="6b0ad080-0000d141"/>
-          <Include href="阿蒙/眷属单刀/敌人-波斯步兵.xml" loadImmediate="false" itemID="6b0ad080-0000d142"/>
-          <Include href="阿蒙/地形灼烧发生器/控制.xml" loadImmediate="false" itemID="6b0ad070-0000d00a"/>
-          <Include href="阿蒙/地形灼烧发生器.xml" loadImmediate="false" itemID="6b0ad070-0000d00b"/>
           <Include href="阿蒙/DOT光环/area光环.xml" loadImmediate="false" itemID="6b0ad070-0000d006"/>
           <Include href="阿蒙/DOT光环/边光.xml" loadImmediate="false" itemID="6b0ad070-0000d003" lastModified="1797062083"/>
           <Include href="阿蒙/DOT光环/光环.xml" loadImmediate="false" itemID="6b0ad070-0000d008" lastModified="1797063483"/>
@@ -247,8 +132,10 @@
           <Include href="阿蒙/部件/Symbol 312.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-4062f38b"/>
           <Include href="阿蒙/部件/Symbol 313.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-6245d99e"/>
           <Include href="阿蒙/部件/Symbol 314.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-0e533c5f"/>
-          <Include href="阿蒙/敌人-阿蒙-二阶段.xml" itemID="6b0a0000-3b8b78c1" lastModified="1797012226"/>
-          <Include href="阿蒙/敌人-阿蒙-一阶段.xml" itemID="6b1bedb8-000009e2" lastModified="1797067822"/>
+          <Include href="阿蒙/地形灼烧发生器 副本.xml" itemID="6b1e5ce2-0000155d"/>
+          <Include href="阿蒙/地形灼烧发生器/控制.xml" loadImmediate="false" itemID="6b0ad070-0000d00a"/>
+          <Include href="阿蒙/敌人-阿蒙-二阶段.xml" itemID="6b0a0000-3b8b78c1" lastModified="1797153414"/>
+          <Include href="阿蒙/敌人-阿蒙-一阶段.xml" itemID="6b1bedb8-000009e2" lastModified="1797153407"/>
           <Include href="阿蒙/二阶段/Symbol 1.xml" itemIcon="1" loadImmediate="false" itemID="6b1bedb8-000009ee" lastModified="1701332846"/>
           <Include href="阿蒙/二阶段/Symbol 35.xml" loadImmediate="false" itemID="6b1bedb8-000009dd" lastModified="1701332846"/>
           <Include href="阿蒙/二阶段/Symbol 38.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-3706eef8" lastModified="1701332846"/>
@@ -470,7 +357,7 @@
           <Include href="阿蒙/二阶段/特效用/烈焰炮弹素材.xml" loadImmediate="false" itemID="6b0a0000-5390daa8"/>
           <Include href="阿蒙/二阶段/特效用/释放点.xml" loadImmediate="false" itemID="6b0a0000-0427d241"/>
           <Include href="阿蒙/攻击动作.xml" loadImmediate="false" itemID="6b1bedb8-000009e4"/>
-          <Include href="阿蒙/火焰背景.xml" loadImmediate="false" itemID="6b1c2fca-000016ac" lastModified="1797010233"/>
+          <Include href="阿蒙/火焰背景.xml" loadImmediate="false" itemID="6b1c2fca-000016ac" lastModified="1797153165"/>
           <Include href="阿蒙/火焰背景素材/特效6.fla_1_265_2014-02-24 17&amp;#05812&amp;#0580420557.xml" itemIcon="1" loadImmediate="false" itemID="7fffffff-7fffffff" lastModified="1393233133"/>
           <Include href="阿蒙/火焰背景素材/特效6.fla_1_266_2014-02-24 17&amp;#05812&amp;#0580431263.xml" itemIcon="1" loadImmediate="false" itemID="7fffffff-53060359" lastModified="1393233133"/>
           <Include href="阿蒙/火焰背景素材/特效6.fla_1_267_2014-02-24 17&amp;#05812&amp;#0580438899.xml" itemIcon="1" loadImmediate="false" itemID="6f61b94e-7fffffff" lastModified="1393233133"/>
@@ -483,8 +370,124 @@
           <Include href="阿蒙/击飞.xml" loadImmediate="false" itemID="6b1bedb8-000009eb"/>
           <Include href="阿蒙/近战子弹定位用.xml" loadImmediate="false" itemID="6b1bedb8-00000a48"/>
           <Include href="阿蒙/静止动作.xml" loadImmediate="false" itemID="6b0a0000-5b937142"/>
+          <Include href="阿蒙/眷属单刀/Symbol 1.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d100" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 2.xml" loadImmediate="false" itemID="6b0ad080-0000d116" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 31.xml" loadImmediate="false" itemID="6b0ad080-0000d117" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 32.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d118" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 36.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d119" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 37.xml" loadImmediate="false" itemID="6b0ad080-0000d11a" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 39.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d11c" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 41.xml" loadImmediate="false" itemID="6b0ad080-0000d11d" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 42.xml" loadImmediate="false" itemID="6b0ad080-0000d11e" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 44.xml" loadImmediate="false" itemID="6b0ad080-0000d11f" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 50.xml" loadImmediate="false" itemID="6b0ad080-0000d121" lastModified="1724699469"/>
+          <Include href="阿蒙/眷属单刀/Symbol 57.xml" loadImmediate="false" itemID="6b0ad080-0000d122" lastModified="1717602936"/>
+          <Include href="阿蒙/眷属单刀/Symbol 95.xml" loadImmediate="false" itemID="6b0ad080-0000d123" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 377.xml" loadImmediate="false" itemID="6b0ad080-0000d11b" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 491.xml" loadImmediate="false" itemID="6b0ad080-0000d120" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 958.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d124" lastModified="1797152312"/>
+          <Include href="阿蒙/眷属单刀/Symbol 959.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d125" lastModified="1797152204"/>
+          <Include href="阿蒙/眷属单刀/Symbol 960.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d126" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 961.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d127" lastModified="1797152374"/>
+          <Include href="阿蒙/眷属单刀/Symbol 962.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d128" lastModified="1797152279"/>
+          <Include href="阿蒙/眷属单刀/Symbol 963.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d129" lastModified="1797153022"/>
+          <Include href="阿蒙/眷属单刀/Symbol 964.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d12a" lastModified="1797152338"/>
+          <Include href="阿蒙/眷属单刀/Symbol 965.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d12b" lastModified="1797152181"/>
+          <Include href="阿蒙/眷属单刀/Symbol 966.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d12c" lastModified="1797153052"/>
+          <Include href="阿蒙/眷属单刀/Symbol 967.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d12d" lastModified="1797152356"/>
+          <Include href="阿蒙/眷属单刀/Symbol 968.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d12e" lastModified="1797151995"/>
+          <Include href="阿蒙/眷属单刀/Symbol 969.xml" loadImmediate="false" itemID="6b0ad080-0000d12f" lastModified="1797152536"/>
+          <Include href="阿蒙/眷属单刀/Symbol 970.xml" itemIcon="0" loadImmediate="false" itemID="6b0ad080-0000d130" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 971.xml" loadImmediate="false" itemID="6b0ad080-0000d131" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 972.xml" loadImmediate="false" itemID="6b0ad080-0000d132" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 973.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d133" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 974.xml" loadImmediate="false" itemID="6b0ad080-0000d134" lastModified="1722666501"/>
+          <Include href="阿蒙/眷属单刀/Symbol 975.xml" loadImmediate="false" itemID="6b0ad080-0000d135" lastModified="1797153082"/>
+          <Include href="阿蒙/眷属单刀/Symbol 976.xml" loadImmediate="false" itemID="6b0ad080-0000d136" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 977.xml" loadImmediate="false" itemID="6b0ad080-0000d137" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 978.xml" loadImmediate="false" itemID="6b0ad080-0000d138" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 979.xml" loadImmediate="false" itemID="6b0ad080-0000d139" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 980.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d13a" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 989.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d13b" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 990.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d13c" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 991.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d13d" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 992.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d13e" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 994.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d13f" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 998.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d140" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 1004.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d101" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 1005.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d102" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 1006.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d103" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 1008.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d104" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 1010.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d105" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 1012.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d106" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 1014.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d107" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 1018.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d108" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 1019.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d109" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 1020.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d10a" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 1021.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d10b" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 1025.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d10c" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 1026.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d10d" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 1028.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d10e" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 1029.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d10f" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 1030.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d110" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 1031.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d111" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 1032.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d112" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 1033.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d113" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 1034.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d114" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/Symbol 1036.xml" loadImmediate="false" itemID="6b0ad080-0000d115" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属单刀/敌人-阿蒙眷属单刀.xml" itemID="6b1e629c-00001a32" lastModified="1797153450"/>
+          <Include href="阿蒙/眷属单刀/思考标签.xml" loadImmediate="false" itemID="6b0ad080-0000d141" lastModified="1746165689"/>
+          <Include href="阿蒙/眷属双刀/Symbol 1.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d200" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属双刀/Symbol 2.xml" loadImmediate="false" itemID="6b0ad080-0000d201" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属双刀/Symbol 31.xml" loadImmediate="false" itemID="6b0ad080-0000d202" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属双刀/Symbol 32.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d203" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属双刀/Symbol 36.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d204" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属双刀/Symbol 37.xml" loadImmediate="false" itemID="6b0ad080-0000d205" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属双刀/Symbol 39.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d207" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属双刀/Symbol 41.xml" loadImmediate="false" itemID="6b0ad080-0000d208" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属双刀/Symbol 42.xml" loadImmediate="false" itemID="6b0ad080-0000d209" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属双刀/Symbol 44.xml" loadImmediate="false" itemID="6b0ad080-0000d20a" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属双刀/Symbol 50.xml" loadImmediate="false" itemID="6b0ad080-0000d20c" lastModified="1724699469"/>
+          <Include href="阿蒙/眷属双刀/Symbol 57.xml" loadImmediate="false" itemID="6b0ad080-0000d20d" lastModified="1717602936"/>
+          <Include href="阿蒙/眷属双刀/Symbol 95.xml" loadImmediate="false" itemID="6b0ad080-0000d22c" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属双刀/Symbol 377.xml" loadImmediate="false" itemID="6b0ad080-0000d206" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属双刀/Symbol 491.xml" loadImmediate="false" itemID="6b0ad080-0000d20b" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属双刀/Symbol 899.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d20e" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属双刀/Symbol 900.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d20f" lastModified="1797153337"/>
+          <Include href="阿蒙/眷属双刀/Symbol 901.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d210" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属双刀/Symbol 902.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d211" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属双刀/Symbol 903.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d212" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属双刀/Symbol 904.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d213" lastModified="1797152500"/>
+          <Include href="阿蒙/眷属双刀/Symbol 905.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d214" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属双刀/Symbol 906.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d215" lastModified="1797151963"/>
+          <Include href="阿蒙/眷属双刀/Symbol 907.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d216" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属双刀/Symbol 908.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d217" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属双刀/Symbol 909.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d218" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属双刀/Symbol 910.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d219" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属双刀/Symbol 911.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d21a" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属双刀/Symbol 912.xml" loadImmediate="false" itemID="6b0ad080-0000d21b" lastModified="1797153144"/>
+          <Include href="阿蒙/眷属双刀/Symbol 913.xml" itemIcon="0" loadImmediate="false" itemID="6b0ad080-0000d21c" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属双刀/Symbol 914.xml" loadImmediate="false" itemID="6b0ad080-0000d21d" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属双刀/Symbol 915.xml" loadImmediate="false" itemID="6b0ad080-0000d21e" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属双刀/Symbol 916.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d21f" lastModified="1797152730"/>
+          <Include href="阿蒙/眷属双刀/Symbol 917.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d220" lastModified="1797152718"/>
+          <Include href="阿蒙/眷属双刀/Symbol 918.xml" loadImmediate="false" itemID="6b0ad080-0000d221" lastModified="1722668398"/>
+          <Include href="阿蒙/眷属双刀/Symbol 919.xml" loadImmediate="false" itemID="6b0ad080-0000d222" lastModified="1797153358"/>
+          <Include href="阿蒙/眷属双刀/Symbol 920.xml" loadImmediate="false" itemID="6b0ad080-0000d223" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属双刀/Symbol 921.xml" loadImmediate="false" itemID="6b0ad080-0000d224" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属双刀/Symbol 922.xml" loadImmediate="false" itemID="6b0ad080-0000d225" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属双刀/Symbol 923.xml" loadImmediate="false" itemID="6b0ad080-0000d226" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属双刀/Symbol 924.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d227" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属双刀/Symbol 930.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d228" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属双刀/Symbol 931.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d229" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属双刀/Symbol 938.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d22a" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属双刀/Symbol 939.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d22b" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属双刀/Symbol 955.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d22d" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属双刀/Symbol 956.xml" loadImmediate="false" itemID="6b0ad080-0000d22e" lastModified="1691432164"/>
+          <Include href="阿蒙/眷属双刀/敌人-阿蒙眷属双刀.xml" itemID="6b1e62a6-00001a33" lastModified="1797153446"/>
+          <Include href="阿蒙/眷属双刀/思考标签1.xml" loadImmediate="false" itemID="6b0ad080-0000d22f" lastModified="1746554210"/>
           <Include href="阿蒙/跑步.xml" loadImmediate="false" itemID="6b0a0000-2a291391"/>
-          <Include href="阿蒙/普通攻击动作.xml" loadImmediate="false" itemID="6b1bedb8-000009e5" lastModified="1797063676"/>
+          <Include href="阿蒙/普通攻击动作.xml" loadImmediate="false" itemID="6b1bedb8-000009e5" lastModified="1797152785"/>
           <Include href="阿蒙/起身.xml" loadImmediate="false" itemID="6b0a0000-387b0096"/>
           <Include href="阿蒙/死亡.xml" loadImmediate="false" itemID="6b1bedb8-000009ec" lastModified="1797011172"/>
           <Include href="阿蒙/索敌框载体.xml" loadImmediate="false" itemID="6b0a0000-1002759a"/>
@@ -850,11 +853,66 @@
                     <SolidSwatchItem color="#FFCCFF" hue="200" saturation="239" brightness="216"/>
                     <SolidSwatchItem color="#FFFFFF" brightness="240"/>
                     <SolidSwatchItem color="#3A0F18" hue="231" saturation="143" brightness="35"/>
+                    <SolidSwatchItem color="#9C0536" hue="227" saturation="224" brightness="76"/>
+                    <SolidSwatchItem color="#CD819A" hue="227" saturation="104" brightness="157"/>
+                    <SolidSwatchItem color="#19061B" hue="198" saturation="147" brightness="16"/>
+                    <SolidSwatchItem color="#FCE808" hue="37" saturation="234" brightness="123"/>
+                    <SolidSwatchItem color="#F9B181" hue="16" saturation="217" brightness="178"/>
+                    <SolidSwatchItem color="#F46504" hue="16" saturation="232" brightness="117"/>
+                    <SolidSwatchItem color="#D40F4B" hue="228" saturation="209" brightness="107"/>
                </swatches>
           </swatchList>
      </swatchLists>
+     <extendedSwatchLists>
+          <swatchList>
+               <swatches>
+                    <LinearGradientSwatchItem>
+                         <GradientEntry color="#FFFFFF" ratio="0"/>
+                         <GradientEntry ratio="1"/>
+                    </LinearGradientSwatchItem>
+                    <RadialGradientSwatchItem>
+                         <GradientEntry color="#FFFFFF" ratio="0"/>
+                         <GradientEntry ratio="1"/>
+                    </RadialGradientSwatchItem>
+                    <RadialGradientSwatchItem>
+                         <GradientEntry color="#FF0000" ratio="0"/>
+                         <GradientEntry ratio="1"/>
+                    </RadialGradientSwatchItem>
+                    <RadialGradientSwatchItem>
+                         <GradientEntry color="#00FF00" ratio="0"/>
+                         <GradientEntry ratio="1"/>
+                    </RadialGradientSwatchItem>
+                    <RadialGradientSwatchItem>
+                         <GradientEntry color="#0000FF" ratio="0"/>
+                         <GradientEntry ratio="1"/>
+                    </RadialGradientSwatchItem>
+                    <LinearGradientSwatchItem>
+                         <GradientEntry color="#0066FD" ratio="0"/>
+                         <GradientEntry color="#FFFFFF" ratio="0.376470588235294"/>
+                         <GradientEntry color="#FFFFFF" ratio="0.47843137254902"/>
+                         <GradientEntry color="#996600" ratio="0.501960784313725"/>
+                         <GradientEntry color="#FFCC00" ratio="0.666666666666667"/>
+                         <GradientEntry color="#FFFFFF" ratio="1"/>
+                    </LinearGradientSwatchItem>
+                    <LinearGradientSwatchItem>
+                         <GradientEntry color="#FF0000" ratio="0"/>
+                         <GradientEntry color="#FFFF00" ratio="0.164705882352941"/>
+                         <GradientEntry color="#00FF00" ratio="0.364705882352941"/>
+                         <GradientEntry color="#00FFFF" ratio="0.498039215686275"/>
+                         <GradientEntry color="#0000FF" ratio="0.666666666666667"/>
+                         <GradientEntry color="#FF00FF" ratio="0.831372549019608"/>
+                         <GradientEntry color="#FF0000" ratio="1"/>
+                    </LinearGradientSwatchItem>
+                    <LinearGradientSwatchItem>
+                         <GradientEntry color="#2A0A2E" ratio="0"/>
+                         <GradientEntry ratio="1"/>
+                    </LinearGradientSwatchItem>
+               </swatches>
+          </swatchList>
+     </extendedSwatchLists>
      <PrinterSettings/>
      <publishHistory>
+          <PublishItem publishSize="1175188" publishTime="1797153355"/>
           <PublishItem publishSize="1010592" publishTime="1797063491"/>
           <PublishItem publishSize="1010594" publishTime="1797062163"/>
           <PublishItem publishSize="1007076" publishTime="1797011177"/>
@@ -874,6 +932,5 @@
           <PublishItem publishSize="1009502" publishTime="1797002447"/>
           <PublishItem publishSize="1009506" publishTime="1797002353"/>
           <PublishItem publishSize="1009511" publishTime="1797002249"/>
-          <PublishItem publishSize="1009511" publishTime="1797002082"/>
      </publishHistory>
 </DOMDocument>

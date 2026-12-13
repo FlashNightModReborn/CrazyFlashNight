@@ -8204,5 +8204,35 @@
       "secondary2": null,
       "melee": null
     }
+  },
+  {
+    "id": 494,
+    "key": "魔神.阿蒙.眷属单刀",
+    "spritename": "敌人-阿蒙眷属单刀",
+    "level": 100,
+    "name": "阿蒙的眷属",
+    "is_hostile": true,
+    "height": 145,
+    "data": {
+      "primary": null,
+      "secondary": null,
+      "secondary2": null,
+      "melee": null
+    }
+  },
+  {
+    "id": 495,
+    "key": "魔神.阿蒙.眷属双刀",
+    "spritename": "敌人-阿蒙眷属双刀",
+    "level": 100,
+    "name": "双刀眷属",
+    "is_hostile": true,
+    "height": 165,
+    "data": {
+      "primary": null,
+      "secondary": null,
+      "secondary2": null,
+      "melee": null
+    }
   }
 ]

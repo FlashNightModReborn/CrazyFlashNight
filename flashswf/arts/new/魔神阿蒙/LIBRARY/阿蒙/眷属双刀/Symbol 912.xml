@@ -1,4 +1,4 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/眷属双刀/Symbol 912" itemID="6b0ad080-0000d21b" lastModified="1691432164">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/眷属双刀/Symbol 912" itemID="6b0ad080-0000d21b" lastModified="1797153144">
   <timeline>
     <DOMTimeline name="Symbol 912">
       <layers>
@@ -307,11 +307,11 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 20" color="#65E8A5">
+        <DOMLayer name="Layer 20" color="#65E8A5" current="true" isSelected="true">
           <frames>
             <DOMFrame index="0" duration="49" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 900" symbolType="graphic" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 900" selected="true" symbolType="graphic" loop="loop">
                   <matrix>
                     <Matrix a="0.0997314453125" b="0.0254058837890625" c="-0.0254058837890625" d="0.0997314453125" tx="63.9" ty="-21.05"/>
                   </matrix>
@@ -339,7 +339,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 22" color="#A856AE" current="true" isSelected="true">
+        <DOMLayer name="Layer 22" color="#A856AE">
           <frames>
             <DOMFrame index="0" duration="49" keyMode="9728">
               <elements>

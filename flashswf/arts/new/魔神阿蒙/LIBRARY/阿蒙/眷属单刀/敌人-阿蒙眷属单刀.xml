@@ -1,8 +1,8 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/眷属双刀/敌人-不死亲卫队" itemID="6b0ad080-0000d230" linkageExportForAS="true" linkageIdentifier="敌人-阿蒙眷属双刀" lastModified="1746554344">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/眷属单刀/敌人-阿蒙眷属单刀" itemID="6b1e629c-00001a32" linkageExportForAS="true" linkageIdentifier="敌人-阿蒙眷属单刀" lastModified="1797153450" lastUniqueIdentifier="2">
   <timeline>
-    <DOMTimeline name="敌人-不死亲卫队">
+    <DOMTimeline name="敌人-阿蒙眷属单刀">
       <layers>
-        <DOMLayer name="Labels Layer" color="#9F5D91">
+        <DOMLayer name="Labels Layer" color="#F95194" locked="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements/>
@@ -90,18 +90,22 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Script Layer" color="#DA52B5" current="true" isSelected="true">
+        <DOMLayer name="Script Layer" color="#F5BD1D" locked="true" current="true" isSelected="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[攻击欲望 = 1;
+                <script><![CDATA[攻击欲望 = 2;
 
 男_攻击呐喊_库 = ["11_kda_a_1-22.wav","23_kda_sy_1-22.wav","01_kyn_a_2-22.wav","25_kyo_sb-22.wav","20_kyn_h_9-22.wav"];
 男_中招呐喊_库 = ["男-主角-0.wav","男-主角-1.wav","男-主角-2.wav","主角中招0.wav","主角中招1.wav","主角中招2.wav"];
 男_击倒呐喊_库 = ["08_kyo_d_f-22.wav","07_ben_d_f-22.wav","06_cla_d_f-22.wav","04_and_df1-22.wav"];
 
+if(难度档 == undefined || 难度档 == ""){
+	难度档 = "Lv16";
+}
 初始化敌人模板 = _root.初始化敌人模板;
-初始化敌人模板();]]></script>
+初始化敌人模板();
+]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -124,11 +128,11 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 3" color="#65D449">
+        <DOMLayer name="Layer 3" color="#CBE269" locked="true">
           <frames>
             <DOMFrame index="0" duration="120" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 50" name="人物文字信息" centerPoint3DX="88" centerPoint3DY="-141.4">
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属单刀/Symbol 50" name="人物文字信息" centerPoint3DX="88" centerPoint3DY="-141.4">
                   <matrix>
                     <Matrix tx="1" ty="-170.8"/>
                   </matrix>
@@ -143,11 +147,11 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 4" color="#F68B88">
+        <DOMLayer name="Layer 4" color="#C77188" locked="true">
           <frames>
             <DOMFrame index="0" duration="120" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 913" symbolType="button">
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属单刀/Symbol 970" selected="true" symbolType="button">
                   <matrix>
                     <Matrix a="2.11715698242188" d="5.48248291015625" tx="-26.45" ty="-126.5"/>
                   </matrix>
@@ -171,11 +175,11 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 5" color="#70A2F7">
+        <DOMLayer name="Layer 5" color="#6796DF" locked="true">
           <frames>
             <DOMFrame index="0" duration="88" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 37" name="area" centerPoint3DX="-13.95" centerPoint3DY="-114">
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属单刀/Symbol 37" name="area" centerPoint3DX="-13.95" centerPoint3DY="-114">
                   <matrix>
                     <Matrix a="2.11715698242188" d="5.48248291015625" tx="-26.45" ty="-126.5"/>
                   </matrix>
@@ -187,7 +191,7 @@
             </DOMFrame>
             <DOMFrame index="88" duration="7" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 37" name="area" centerPoint3DX="-51.1" centerPoint3DY="-19.15">
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属单刀/Symbol 37" name="area" centerPoint3DX="-51.1" centerPoint3DY="-19.15">
                   <matrix>
                     <Matrix a="5.72386169433594" d="1.68096923828125" tx="-63.6" ty="-31.65"/>
                   </matrix>
@@ -197,36 +201,18 @@
                 </DOMSymbolInstance>
               </elements>
             </DOMFrame>
-            <DOMFrame index="95" duration="9" keyMode="9728">
-              <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 491" name="area" centerPoint3DX="12.5" centerPoint3DY="12.5">
-                  <matrix>
-                    <Matrix a="2.11715698242188" d="5.48651123046875"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point/>
-                  </transformationPoint>
-                  <Actionscript>
-                    <script><![CDATA[onClipEvent(enterFrame){
-   this._rotation = _parent.man._rotation;
-}
-]]></script>
-                  </Actionscript>
-                </DOMSymbolInstance>
-              </elements>
-            </DOMFrame>
-            <DOMFrame index="104" duration="23" keyMode="9728">
+            <DOMFrame index="95" duration="32" keyMode="9728">
               <elements/>
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 6" color="#D47541">
+        <DOMLayer name="Layer 6" color="#9EF477" locked="true">
           <frames>
             <DOMFrame index="0" duration="29" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 377" centerPoint3DX="111.6" centerPoint3DY="-39.05">
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属单刀/Symbol 377" centerPoint3DX="111.6" centerPoint3DY="-39.05">
                   <matrix>
-                    <Matrix a="3.61297607421875" d="0.72247314453125" tx="81.6" ty="-120.1"/>
+                    <Matrix a="2.81114196777344" d="0.72247314453125" tx="81.6" ty="-120.1"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -259,13 +245,13 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 7" color="#BE4CA9">
+        <DOMLayer name="Layer 7" color="#D15C9E" locked="true">
           <frames>
             <DOMFrame index="0" duration="29" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/思考标签1" centerPoint3DX="-33.5" centerPoint3DY="18.85">
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属单刀/思考标签" centerPoint3DX="-33.4" centerPoint3DY="18.85">
                   <matrix>
-                    <Matrix tx="-36" ty="16.35"/>
+                    <Matrix tx="-35.9" ty="16.35"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -278,11 +264,11 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 8" color="#EC8555">
+        <DOMLayer name="Layer 8" color="#59B48B" locked="true">
           <frames>
             <DOMFrame index="0" duration="29" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 31" name="控制块" centerPoint3DX="120" centerPoint3DY="130.5">
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属单刀/Symbol 31" name="控制块" centerPoint3DX="120" centerPoint3DY="130.5">
                   <matrix>
                     <Matrix a="0.01446533203125" d="0.0158538818359375" tx="-31.5" ty="-21"/>
                   </matrix>
@@ -306,11 +292,39 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 9" color="#8F02EF">
+        <DOMLayer name="Layer 9" color="#FEA2C4" locked="true">
+          <frames>
+            <DOMFrame index="0" duration="95" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="95" duration="9" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属单刀/Symbol 491" name="area" centerPoint3DX="12.5" centerPoint3DY="12.5">
+                  <matrix>
+                    <Matrix a="2.11715698242188" d="5.48651123046875"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <Actionscript>
+                    <script><![CDATA[onClipEvent(enterFrame){
+   this._rotation = _parent.man._rotation;
+}
+]]></script>
+                  </Actionscript>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="104" duration="23" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 10" color="#7967A3">
           <frames>
             <DOMFrame index="0" duration="9" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 912" name="man" centerPoint3DX="37.45" centerPoint3DY="18.65">
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属单刀/Symbol 969" name="man" centerPoint3DX="32.8" centerPoint3DY="14.2">
                   <matrix>
                     <Matrix tx="-19.05" ty="-57.85"/>
                   </matrix>
@@ -331,7 +345,7 @@
             </DOMFrame>
             <DOMFrame index="9" duration="10" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 914" name="man" centerPoint3DX="42.8" centerPoint3DY="18.7">
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属单刀/Symbol 971" name="man" centerPoint3DX="47.2" centerPoint3DY="30.8">
                   <matrix>
                     <Matrix tx="-18.05" ty="-58.35"/>
                   </matrix>
@@ -346,7 +360,7 @@
             </DOMFrame>
             <DOMFrame index="19" duration="10" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 915" name="man" centerPoint3DX="42.8" centerPoint3DY="18.4">
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属单刀/Symbol 972" name="man" centerPoint3DX="47.2" centerPoint3DY="30.8">
                   <matrix>
                     <Matrix tx="-18.05" ty="-58.35"/>
                   </matrix>
@@ -364,7 +378,7 @@
             </DOMFrame>
             <DOMFrame index="37" duration="4" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 918" name="man" centerPoint3DX="291.3" centerPoint3DY="-59.75">
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属单刀/Symbol 974" name="man" centerPoint3DX="294.4" centerPoint3DY="-74.15">
                   <matrix>
                     <Matrix a="-1" tx="88.6" ty="-170.1"/>
                   </matrix>
@@ -388,7 +402,7 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="41" duration="10" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 919" name="man" centerPoint3DX="106.9" centerPoint3DY="27.55">
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属单刀/Symbol 975" name="man" selected="true" centerPoint3DX="96" centerPoint3DY="24.25">
                   <matrix>
                     <Matrix tx="6.45" ty="-63.5"/>
                   </matrix>
@@ -415,7 +429,7 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="61" duration="10" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 912" name="man" centerPoint3DX="37.45" centerPoint3DY="18.65">
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属单刀/Symbol 969" name="man" centerPoint3DX="32.8" centerPoint3DY="14.2">
                   <matrix>
                     <Matrix tx="-19.05" ty="-57.85"/>
                   </matrix>
@@ -440,7 +454,7 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="71" duration="8" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 920" name="man" centerPoint3DX="89.7" centerPoint3DY="28.15">
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属单刀/Symbol 976" name="man" centerPoint3DX="78.9" centerPoint3DY="11.3">
                   <matrix>
                     <Matrix tx="10.5" ty="-62"/>
                   </matrix>
@@ -461,7 +475,7 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="79" duration="9" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 921" name="man" centerPoint3DX="74.4" centerPoint3DY="66.65">
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属单刀/Symbol 977" name="man" centerPoint3DX="70.1" centerPoint3DY="60.75">
                   <matrix>
                     <Matrix tx="0.4" ty="-1.55"/>
                   </matrix>
@@ -506,7 +520,7 @@ onClipEvent(load){
             </DOMFrame>
             <DOMFrame index="88" duration="7" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 922" name="man" centerPoint3DX="500.5" centerPoint3DY="263.4">
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属单刀/Symbol 978" name="man" centerPoint3DX="500.05" centerPoint3DY="256.45">
                   <matrix>
                     <Matrix tx="409.1" ty="177.8"/>
                   </matrix>
@@ -532,7 +546,7 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="95" duration="9" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 923" name="man" centerPoint3DX="56.5" centerPoint3DY="76.5">
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属单刀/Symbol 979" name="man" centerPoint3DX="51.85" centerPoint3DY="72.05">
                   <matrix>
                     <Matrix d="1.00039672851563"/>
                   </matrix>
@@ -553,7 +567,7 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="104" duration="16" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/眷属双刀/Symbol 956" centerPoint3DX="213.9" centerPoint3DY="67.25">
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属单刀/Symbol 1036" centerPoint3DX="177.15" centerPoint3DY="64.35">
                   <matrix>
                     <Matrix tx="8.5" ty="-72"/>
                   </matrix>
@@ -562,6 +576,7 @@ onClipEvent(unload){
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
+   _parent.击倒呐喊();
    gotoAndPlay("a" + random(3));
 }
 ]]></script>
