@@ -8234,5 +8234,35 @@
       "secondary2": null,
       "melee": null
     }
+  },
+  {
+    "id": 496,
+    "key": "魔神.阿蒙.火精霊",
+    "spritename": "敌人-阿蒙火精灵",
+    "level": 100,
+    "name": "火精灵",
+    "is_hostile": true,
+    "height": 60,
+    "data": {
+      "primary": null,
+      "secondary": null,
+      "secondary2": null,
+      "melee": null
+    }
+  },
+  {
+    "id": 497,
+    "key": "魔神.阿蒙.伊夫利特",
+    "spritename": "敌人-阿蒙伊夫利特",
+    "level": 100,
+    "name": "伊夫利特",
+    "is_hostile": true,
+    "height": 100,
+    "data": {
+      "primary": null,
+      "secondary": null,
+      "secondary2": null,
+      "melee": null
+    }
   }
 ]
