@@ -106,6 +106,9 @@ def copy_rush():
         GENERATED[target]=root
         return target
     name=visit(original)
+    layers = GENERATED[name].find('x:timeline/x:DOMTimeline/x:layers', b.NS)
+    player_layer, = layers.findall('x:DOMLayer[@name="%s"]' % b.CHARGE_LAYER, b.NS)
+    layers.replace(player_layer, b.charge_layer(name))
     GENERATED[name].set('linkageExportForAS','true')
     GENERATED[name].set('linkageIdentifier','前治安官动作-盾冲')
     return name
@@ -303,7 +306,9 @@ def main():
                 lambda m: m.group(0).expandtabs(4), line).rstrip(' \t')
                 for line in code.split('\n'))
             assert [line.strip() for line in code.split('\n')] == [line.strip() for line in normalized.split('\n')]
-            script.text = E.CDATA(normalized)
+            # Keep the player's original XML representation for identical rush scripts.
+            if normalized != code or not name.startswith(PREFIX + '固定盾冲/'):
+                script.text = E.CDATA(normalized)
         path = b.OWNER/'LIBRARY'/(name+'.xml')
         raw = E.tostring(root, encoding='utf-8', pretty_print=True)
         if not path.exists() or path.read_bytes() != raw:

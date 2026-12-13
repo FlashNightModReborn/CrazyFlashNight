@@ -1,6 +1,6 @@
 {
   "schema": "cf7-dressup-manifest-v1",
-  "generatedAt": "2026-12-13T21:07:32+0800",
+  "generatedAt": "2026-12-13T23:01:55+0800",
   "genders": [
     "男",
     "女"
@@ -24079,13 +24079,30 @@
       "sourceFiles": [
         "武器_刀_短兵.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "ba59d72a96e4c2861db842be4a0dd3ea81f8309b6b73fd39783738d8fffac1ca",
+        "rootId": 2385,
+        "linkage": "刀-Codex-特勤警棍",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "85ce7f9889c8dea9689fff40a58e95e92c7297848d9235852c28eb3cbcd21b7d",
+        "placements": [],
+        "images": {
+          "skins/f9f8221f_1__bc1e61ab5f8fb2020e15.png": {
+            "fileSha256": "bc1e61ab5f8fb2020e15a12e158b4dd620942bb8f18e493323319d5bed8adcee",
+            "rgbaSha256": "bde9e3a958fbd707df37373d900771452690385ac58d58f5a033d07e559cf6ab"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
         "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/f9f8221f_1.png",
-        "width": 105,
+        "uri": "skins/f9f8221f_1__bc1e61ab5f8fb2020e15.png",
+        "width": 128,
         "height": 396,
         "playback": "static-first-frame",
         "sourceFrameCount": 15,
@@ -24098,12 +24115,12 @@
       },
       "frames": [
         {
-          "uri": "skins/f9f8221f_1.png",
+          "uri": "skins/f9f8221f_1__bc1e61ab5f8fb2020e15.png",
           "frame": 1,
           "sourceFrame": 1,
-          "width": 105,
+          "width": 128,
           "height": 396,
-          "originX": 25.5,
+          "originX": 48.3,
           "originY": 54.0
         }
       ]
@@ -44105,26 +44122,43 @@
       "sourceFiles": [
         "防具_20-39级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "ba59d72a96e4c2861db842be4a0dd3ea81f8309b6b73fd39783738d8fffac1ca",
+        "rootId": 3135,
+        "linkage": "变装-Codex-重装特勤右手",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "85ce7f9889c8dea9689fff40a58e95e92c7297848d9235852c28eb3cbcd21b7d",
+        "placements": [],
+        "images": {
+          "skins/3533b083_1__ddeab0be8580c2ed5b04.png": {
+            "fileSha256": "ddeab0be8580c2ed5b04eef26a895443793efe09dc8ebb70eccac7456df494e5",
+            "rgbaSha256": "41b437c188f832226b5388fc8b98b30af2eba40e86346e04c8be6f237908fe7a"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
         "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/3533b083_1.png",
-        "width": 131,
-        "height": 93,
+        "uri": "skins/3533b083_1__ddeab0be8580c2ed5b04.png",
+        "width": 132,
+        "height": 94,
         "playback": "static",
         "sourceFrameCount": 1
       },
       "frames": [
         {
-          "uri": "skins/3533b083_1.png",
+          "uri": "skins/3533b083_1__ddeab0be8580c2ed5b04.png",
           "frame": 1,
           "sourceFrame": 1,
-          "width": 131,
-          "height": 93,
-          "originX": 65.7,
-          "originY": 46.7
+          "width": 132,
+          "height": 94,
+          "originX": 66.1,
+          "originY": 47.3
         }
       ]
     },
@@ -44145,26 +44179,43 @@
       "sourceFiles": [
         "防具_20-39级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "ba59d72a96e4c2861db842be4a0dd3ea81f8309b6b73fd39783738d8fffac1ca",
+        "rootId": 3134,
+        "linkage": "变装-Codex-重装特勤头盔",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "85ce7f9889c8dea9689fff40a58e95e92c7297848d9235852c28eb3cbcd21b7d",
+        "placements": [],
+        "images": {
+          "skins/eacb813e_1__2ac870fc99ec7d626285.png": {
+            "fileSha256": "2ac870fc99ec7d62628576150698a8c6705cce10e8346110d4bf47323385226f",
+            "rgbaSha256": "02ccf8d22cfded1721a98ce661b1fc6027b6d41b59da1d8b82bf2c364eb4c20b"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
         "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/eacb813e_1.png",
-        "width": 157,
-        "height": 189,
+        "uri": "skins/eacb813e_1__2ac870fc99ec7d626285.png",
+        "width": 160,
+        "height": 191,
         "playback": "static",
         "sourceFrameCount": 1
       },
       "frames": [
         {
-          "uri": "skins/eacb813e_1.png",
+          "uri": "skins/eacb813e_1__2ac870fc99ec7d626285.png",
           "frame": 1,
           "sourceFrame": 1,
-          "width": 157,
-          "height": 189,
-          "originX": 66.6,
-          "originY": 86.1
+          "width": 160,
+          "height": 191,
+          "originX": 67.1,
+          "originY": 87.3
         }
       ]
     },
@@ -44185,26 +44236,43 @@
       "sourceFiles": [
         "防具_20-39级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "ba59d72a96e4c2861db842be4a0dd3ea81f8309b6b73fd39783738d8fffac1ca",
+        "rootId": 3136,
+        "linkage": "变装-Codex-重装特勤左手",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "85ce7f9889c8dea9689fff40a58e95e92c7297848d9235852c28eb3cbcd21b7d",
+        "placements": [],
+        "images": {
+          "skins/c3a5e469_1__f484fe82f35d75adc2c0.png": {
+            "fileSha256": "f484fe82f35d75adc2c06edca467451c093e6f413144f2d062a1e0ab4a7aff37",
+            "rgbaSha256": "05361b992cf242d1d5a69f27b4fd3b4cc189c919d7cb85301bff0d5e3469fd12"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
         "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/c3a5e469_1.png",
-        "width": 126,
-        "height": 90,
+        "uri": "skins/c3a5e469_1__f484fe82f35d75adc2c0.png",
+        "width": 128,
+        "height": 91,
         "playback": "static",
         "sourceFrameCount": 1
       },
       "frames": [
         {
-          "uri": "skins/c3a5e469_1.png",
+          "uri": "skins/c3a5e469_1__f484fe82f35d75adc2c0.png",
           "frame": 1,
           "sourceFrame": 1,
-          "width": 126,
-          "height": 90,
-          "originX": 63.3,
-          "originY": 45.4
+          "width": 128,
+          "height": 91,
+          "originX": 63.6,
+          "originY": 46.0
         }
       ]
     },
@@ -44225,26 +44293,43 @@
       "sourceFiles": [
         "防具_20-39级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "ba59d72a96e4c2861db842be4a0dd3ea81f8309b6b73fd39783738d8fffac1ca",
+        "rootId": 3133,
+        "linkage": "变装-Codex-重装特勤战靴",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "85ce7f9889c8dea9689fff40a58e95e92c7297848d9235852c28eb3cbcd21b7d",
+        "placements": [],
+        "images": {
+          "skins/e5208b57_1__5b42fcfc9bc30c9e2a4f.png": {
+            "fileSha256": "5b42fcfc9bc30c9e2a4fef844bf6f35dbf6b16ef2ea78dea6cee53a568d478e7",
+            "rgbaSha256": "6b02e137498e1ce923c7f8c10105c5540d48a524e1c639094d3dc0df0ee3beb6"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
         "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/e5208b57_1.png",
+        "uri": "skins/e5208b57_1__5b42fcfc9bc30c9e2a4f.png",
         "width": 177,
-        "height": 114,
+        "height": 121,
         "playback": "static",
         "sourceFrameCount": 1
       },
       "frames": [
         {
-          "uri": "skins/e5208b57_1.png",
+          "uri": "skins/e5208b57_1__5b42fcfc9bc30c9e2a4f.png",
           "frame": 1,
           "sourceFrame": 1,
           "width": 177,
-          "height": 114,
+          "height": 121,
           "originX": 80.9,
-          "originY": 37.0
+          "originY": 43.8
         }
       ]
     },
@@ -48055,26 +48140,43 @@
       "sourceFiles": [
         "防具_20-39级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "ba59d72a96e4c2861db842be4a0dd3ea81f8309b6b73fd39783738d8fffac1ca",
+        "rootId": 3143,
+        "linkage": "女变装-Codex-重装特勤上臂",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "85ce7f9889c8dea9689fff40a58e95e92c7297848d9235852c28eb3cbcd21b7d",
+        "placements": [],
+        "images": {
+          "skins/c1075f5f_1__74afbb26b8c539997601.png": {
+            "fileSha256": "74afbb26b8c539997601299471b8f3cda8d7e37ba07d5adc4d548ed3391b6b35",
+            "rgbaSha256": "8da2a9158a50a14ae0fd75c884644ec19a37a9d29c00a778bc0134bc5b6aaa7f"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
         "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/c1075f5f_1.png",
-        "width": 130,
-        "height": 289,
+        "uri": "skins/c1075f5f_1__74afbb26b8c539997601.png",
+        "width": 139,
+        "height": 293,
         "playback": "static",
         "sourceFrameCount": 1
       },
       "frames": [
         {
-          "uri": "skins/c1075f5f_1.png",
+          "uri": "skins/c1075f5f_1__74afbb26b8c539997601.png",
           "frame": 1,
           "sourceFrame": 1,
-          "width": 130,
-          "height": 289,
-          "originX": 58.9,
-          "originY": 142.2
+          "width": 139,
+          "height": 293,
+          "originX": 63.9,
+          "originY": 143.9
         }
       ]
     },
@@ -48095,26 +48197,43 @@
       "sourceFiles": [
         "防具_20-39级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "ba59d72a96e4c2861db842be4a0dd3ea81f8309b6b73fd39783738d8fffac1ca",
+        "rootId": 3141,
+        "linkage": "女变装-Codex-重装特勤右下臂",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "85ce7f9889c8dea9689fff40a58e95e92c7297848d9235852c28eb3cbcd21b7d",
+        "placements": [],
+        "images": {
+          "skins/675007fe_1__81150def5cd788473e78.png": {
+            "fileSha256": "81150def5cd788473e781ef4edc464d6ff5a42c150c95924592b96e54af20a2b",
+            "rgbaSha256": "acb31d1190912412329992bcbfea5ea28bdb18c4220857dee3184b08b10a3365"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
         "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/675007fe_1.png",
-        "width": 95,
-        "height": 279,
+        "uri": "skins/675007fe_1__81150def5cd788473e78.png",
+        "width": 100,
+        "height": 280,
         "playback": "static",
         "sourceFrameCount": 1
       },
       "frames": [
         {
-          "uri": "skins/675007fe_1.png",
+          "uri": "skins/675007fe_1__81150def5cd788473e78.png",
           "frame": 1,
           "sourceFrame": 1,
-          "width": 95,
-          "height": 279,
-          "originX": 49.0,
-          "originY": 138.6
+          "width": 100,
+          "height": 280,
+          "originX": 52.4,
+          "originY": 139.3
         }
       ]
     },
@@ -48135,26 +48254,43 @@
       "sourceFiles": [
         "防具_20-39级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "ba59d72a96e4c2861db842be4a0dd3ea81f8309b6b73fd39783738d8fffac1ca",
+        "rootId": 3138,
+        "linkage": "女变装-Codex-重装特勤右大腿",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "85ce7f9889c8dea9689fff40a58e95e92c7297848d9235852c28eb3cbcd21b7d",
+        "placements": [],
+        "images": {
+          "skins/89a690cd_1__1a2215d3bd8848f46e54.png": {
+            "fileSha256": "1a2215d3bd8848f46e54da5a1cb22a9ee49f3ba866804a4a0a85e5bc0b18b0d2",
+            "rgbaSha256": "2b93c970436572f0cbbaf0adb54ed46029dc23eed5bbc8470a63dc629c46986c"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
         "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/89a690cd_1.png",
-        "width": 158,
-        "height": 312,
+        "uri": "skins/89a690cd_1__1a2215d3bd8848f46e54.png",
+        "width": 162,
+        "height": 315,
         "playback": "static",
         "sourceFrameCount": 1
       },
       "frames": [
         {
-          "uri": "skins/89a690cd_1.png",
+          "uri": "skins/89a690cd_1__1a2215d3bd8848f46e54.png",
           "frame": 1,
           "sourceFrame": 1,
-          "width": 158,
-          "height": 312,
-          "originX": 76.9,
-          "originY": 155.6
+          "width": 162,
+          "height": 315,
+          "originX": 80.9,
+          "originY": 157.5
         }
       ]
     },
@@ -48175,26 +48311,43 @@
       "sourceFiles": [
         "防具_20-39级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "ba59d72a96e4c2861db842be4a0dd3ea81f8309b6b73fd39783738d8fffac1ca",
+        "rootId": 3137,
+        "linkage": "女变装-Codex-重装特勤小腿",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "85ce7f9889c8dea9689fff40a58e95e92c7297848d9235852c28eb3cbcd21b7d",
+        "placements": [],
+        "images": {
+          "skins/67ab199a_1__96e23d37c6f054b20061.png": {
+            "fileSha256": "96e23d37c6f054b20061ca461ee30299761a409b8af36af346c0be7516d4b3b7",
+            "rgbaSha256": "2ad6413b60a712a5d5e024797045e44545bf1c6bb95ca35b399cd413bed68854"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
         "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/67ab199a_1.png",
-        "width": 141,
-        "height": 321,
+        "uri": "skins/67ab199a_1__96e23d37c6f054b20061.png",
+        "width": 142,
+        "height": 323,
         "playback": "static",
         "sourceFrameCount": 1
       },
       "frames": [
         {
-          "uri": "skins/67ab199a_1.png",
+          "uri": "skins/67ab199a_1__96e23d37c6f054b20061.png",
           "frame": 1,
           "sourceFrame": 1,
-          "width": 141,
-          "height": 321,
-          "originX": 57.0,
-          "originY": 154.5
+          "width": 142,
+          "height": 323,
+          "originX": 57.1,
+          "originY": 155.4
         }
       ]
     },
@@ -48215,26 +48368,43 @@
       "sourceFiles": [
         "防具_20-39级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "ba59d72a96e4c2861db842be4a0dd3ea81f8309b6b73fd39783738d8fffac1ca",
+        "rootId": 3140,
+        "linkage": "女变装-Codex-重装特勤屁股",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "85ce7f9889c8dea9689fff40a58e95e92c7297848d9235852c28eb3cbcd21b7d",
+        "placements": [],
+        "images": {
+          "skins/0f5aecbd_1__5d2e21d576fbc34b20e8.png": {
+            "fileSha256": "5d2e21d576fbc34b20e84056f76bf688a8f7fc1436793a16b23bb1b1873543d1",
+            "rgbaSha256": "067061a3aaa4c59b25c78703300528725486b91dd15f4acbb5427669dd60bd33"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
         "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/0f5aecbd_1.png",
-        "width": 227,
-        "height": 170,
+        "uri": "skins/0f5aecbd_1__5d2e21d576fbc34b20e8.png",
+        "width": 233,
+        "height": 169,
         "playback": "static",
         "sourceFrameCount": 1
       },
       "frames": [
         {
-          "uri": "skins/0f5aecbd_1.png",
+          "uri": "skins/0f5aecbd_1__5d2e21d576fbc34b20e8.png",
           "frame": 1,
           "sourceFrame": 1,
-          "width": 227,
-          "height": 170,
-          "originX": 111.3,
-          "originY": 91.4
+          "width": 233,
+          "height": 169,
+          "originX": 114.7,
+          "originY": 90.3
         }
       ]
     },
@@ -48255,26 +48425,43 @@
       "sourceFiles": [
         "防具_20-39级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "ba59d72a96e4c2861db842be4a0dd3ea81f8309b6b73fd39783738d8fffac1ca",
+        "rootId": 3142,
+        "linkage": "女变装-Codex-重装特勤左下臂",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "85ce7f9889c8dea9689fff40a58e95e92c7297848d9235852c28eb3cbcd21b7d",
+        "placements": [],
+        "images": {
+          "skins/049efc5f_1__c8084e6f78826b570f6f.png": {
+            "fileSha256": "c8084e6f78826b570f6feae5c2af68aa202932893b44ee0dc64137d453dfa432",
+            "rgbaSha256": "2f9965e18cef5d4354de51c22b4c92c7b6474a885e4b76697f00bb433884a517"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
         "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/049efc5f_1.png",
-        "width": 116,
-        "height": 286,
+        "uri": "skins/049efc5f_1__c8084e6f78826b570f6f.png",
+        "width": 119,
+        "height": 288,
         "playback": "static",
         "sourceFrameCount": 1
       },
       "frames": [
         {
-          "uri": "skins/049efc5f_1.png",
+          "uri": "skins/049efc5f_1__c8084e6f78826b570f6f.png",
           "frame": 1,
           "sourceFrame": 1,
-          "width": 116,
-          "height": 286,
-          "originX": 74.5,
-          "originY": 138.4
+          "width": 119,
+          "height": 288,
+          "originX": 75.6,
+          "originY": 140.5
         }
       ]
     },
@@ -48295,26 +48482,43 @@
       "sourceFiles": [
         "防具_20-39级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "ba59d72a96e4c2861db842be4a0dd3ea81f8309b6b73fd39783738d8fffac1ca",
+        "rootId": 3139,
+        "linkage": "女变装-Codex-重装特勤左大腿",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "85ce7f9889c8dea9689fff40a58e95e92c7297848d9235852c28eb3cbcd21b7d",
+        "placements": [],
+        "images": {
+          "skins/ea686b6c_1__04c601499f2442420a99.png": {
+            "fileSha256": "04c601499f2442420a99dd26c8a89b78195482becc8cdb30dbe31017f7d9b840",
+            "rgbaSha256": "a2c656f6f8943c7d4a8b2cc0449d94565edfa59142d0b343f436034842fae566"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
         "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/ea686b6c_1.png",
-        "width": 161,
-        "height": 311,
+        "uri": "skins/ea686b6c_1__04c601499f2442420a99.png",
+        "width": 162,
+        "height": 315,
         "playback": "static",
         "sourceFrameCount": 1
       },
       "frames": [
         {
-          "uri": "skins/ea686b6c_1.png",
+          "uri": "skins/ea686b6c_1__04c601499f2442420a99.png",
           "frame": 1,
           "sourceFrame": 1,
-          "width": 161,
-          "height": 311,
-          "originX": 80.8,
-          "originY": 156.1
+          "width": 162,
+          "height": 315,
+          "originX": 80.9,
+          "originY": 157.5
         }
       ]
     },
@@ -48335,26 +48539,43 @@
       "sourceFiles": [
         "防具_20-39级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "ba59d72a96e4c2861db842be4a0dd3ea81f8309b6b73fd39783738d8fffac1ca",
+        "rootId": 3144,
+        "linkage": "女变装-Codex-重装特勤身体",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "85ce7f9889c8dea9689fff40a58e95e92c7297848d9235852c28eb3cbcd21b7d",
+        "placements": [],
+        "images": {
+          "skins/928803f0_1__60ce7371509369c02b6f.png": {
+            "fileSha256": "60ce7371509369c02b6f60d757509b83fae32620c67c1d74f5d60e4c0d212642",
+            "rgbaSha256": "06b9096d617ce70265c44a27227d367c9ce51e4da4bd9e81c796cd57ab6692d5"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
         "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/928803f0_1.png",
-        "width": 285,
-        "height": 429,
+        "uri": "skins/928803f0_1__60ce7371509369c02b6f.png",
+        "width": 292,
+        "height": 430,
         "playback": "static",
         "sourceFrameCount": 1
       },
       "frames": [
         {
-          "uri": "skins/928803f0_1.png",
+          "uri": "skins/928803f0_1__60ce7371509369c02b6f.png",
           "frame": 1,
           "sourceFrame": 1,
-          "width": 285,
-          "height": 429,
-          "originX": 146.8,
-          "originY": 216.6
+          "width": 292,
+          "height": 430,
+          "originX": 149.8,
+          "originY": 216.8
         }
       ]
     },
@@ -105901,26 +106122,43 @@
       "sourceFiles": [
         "防具_20-39级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "ba59d72a96e4c2861db842be4a0dd3ea81f8309b6b73fd39783738d8fffac1ca",
+        "rootId": 3151,
+        "linkage": "男变装-Codex-重装特勤上臂",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "85ce7f9889c8dea9689fff40a58e95e92c7297848d9235852c28eb3cbcd21b7d",
+        "placements": [],
+        "images": {
+          "skins/7e57757d_1__74afbb26b8c539997601.png": {
+            "fileSha256": "74afbb26b8c539997601299471b8f3cda8d7e37ba07d5adc4d548ed3391b6b35",
+            "rgbaSha256": "8da2a9158a50a14ae0fd75c884644ec19a37a9d29c00a778bc0134bc5b6aaa7f"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
         "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/7e57757d_1.png",
-        "width": 130,
-        "height": 289,
+        "uri": "skins/7e57757d_1__74afbb26b8c539997601.png",
+        "width": 139,
+        "height": 293,
         "playback": "static",
         "sourceFrameCount": 1
       },
       "frames": [
         {
-          "uri": "skins/7e57757d_1.png",
+          "uri": "skins/7e57757d_1__74afbb26b8c539997601.png",
           "frame": 1,
           "sourceFrame": 1,
-          "width": 130,
-          "height": 289,
-          "originX": 58.9,
-          "originY": 142.2
+          "width": 139,
+          "height": 293,
+          "originX": 63.9,
+          "originY": 143.9
         }
       ]
     },
@@ -105941,26 +106179,43 @@
       "sourceFiles": [
         "防具_20-39级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "ba59d72a96e4c2861db842be4a0dd3ea81f8309b6b73fd39783738d8fffac1ca",
+        "rootId": 3149,
+        "linkage": "男变装-Codex-重装特勤右下臂",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "85ce7f9889c8dea9689fff40a58e95e92c7297848d9235852c28eb3cbcd21b7d",
+        "placements": [],
+        "images": {
+          "skins/58990813_1__81150def5cd788473e78.png": {
+            "fileSha256": "81150def5cd788473e781ef4edc464d6ff5a42c150c95924592b96e54af20a2b",
+            "rgbaSha256": "acb31d1190912412329992bcbfea5ea28bdb18c4220857dee3184b08b10a3365"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
         "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/58990813_1.png",
-        "width": 95,
-        "height": 279,
+        "uri": "skins/58990813_1__81150def5cd788473e78.png",
+        "width": 100,
+        "height": 280,
         "playback": "static",
         "sourceFrameCount": 1
       },
       "frames": [
         {
-          "uri": "skins/58990813_1.png",
+          "uri": "skins/58990813_1__81150def5cd788473e78.png",
           "frame": 1,
           "sourceFrame": 1,
-          "width": 95,
-          "height": 279,
-          "originX": 49.0,
-          "originY": 138.6
+          "width": 100,
+          "height": 280,
+          "originX": 52.4,
+          "originY": 139.3
         }
       ]
     },
@@ -105981,26 +106236,43 @@
       "sourceFiles": [
         "防具_20-39级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "ba59d72a96e4c2861db842be4a0dd3ea81f8309b6b73fd39783738d8fffac1ca",
+        "rootId": 3146,
+        "linkage": "男变装-Codex-重装特勤右大腿",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "85ce7f9889c8dea9689fff40a58e95e92c7297848d9235852c28eb3cbcd21b7d",
+        "placements": [],
+        "images": {
+          "skins/b66f9f20_1__1a2215d3bd8848f46e54.png": {
+            "fileSha256": "1a2215d3bd8848f46e54da5a1cb22a9ee49f3ba866804a4a0a85e5bc0b18b0d2",
+            "rgbaSha256": "2b93c970436572f0cbbaf0adb54ed46029dc23eed5bbc8470a63dc629c46986c"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
         "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/b66f9f20_1.png",
-        "width": 158,
-        "height": 312,
+        "uri": "skins/b66f9f20_1__1a2215d3bd8848f46e54.png",
+        "width": 162,
+        "height": 315,
         "playback": "static",
         "sourceFrameCount": 1
       },
       "frames": [
         {
-          "uri": "skins/b66f9f20_1.png",
+          "uri": "skins/b66f9f20_1__1a2215d3bd8848f46e54.png",
           "frame": 1,
           "sourceFrame": 1,
-          "width": 158,
-          "height": 312,
-          "originX": 76.9,
-          "originY": 155.6
+          "width": 162,
+          "height": 315,
+          "originX": 80.9,
+          "originY": 157.5
         }
       ]
     },
@@ -106021,26 +106293,43 @@
       "sourceFiles": [
         "防具_20-39级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "ba59d72a96e4c2861db842be4a0dd3ea81f8309b6b73fd39783738d8fffac1ca",
+        "rootId": 3145,
+        "linkage": "男变装-Codex-重装特勤小腿",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "85ce7f9889c8dea9689fff40a58e95e92c7297848d9235852c28eb3cbcd21b7d",
+        "placements": [],
+        "images": {
+          "skins/d8fb33b8_1__96e23d37c6f054b20061.png": {
+            "fileSha256": "96e23d37c6f054b20061ca461ee30299761a409b8af36af346c0be7516d4b3b7",
+            "rgbaSha256": "2ad6413b60a712a5d5e024797045e44545bf1c6bb95ca35b399cd413bed68854"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
         "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/d8fb33b8_1.png",
-        "width": 141,
-        "height": 321,
+        "uri": "skins/d8fb33b8_1__96e23d37c6f054b20061.png",
+        "width": 142,
+        "height": 323,
         "playback": "static",
         "sourceFrameCount": 1
       },
       "frames": [
         {
-          "uri": "skins/d8fb33b8_1.png",
+          "uri": "skins/d8fb33b8_1__96e23d37c6f054b20061.png",
           "frame": 1,
           "sourceFrame": 1,
-          "width": 141,
-          "height": 321,
-          "originX": 57.0,
-          "originY": 154.5
+          "width": 142,
+          "height": 323,
+          "originX": 57.1,
+          "originY": 155.4
         }
       ]
     },
@@ -106061,26 +106350,43 @@
       "sourceFiles": [
         "防具_20-39级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "ba59d72a96e4c2861db842be4a0dd3ea81f8309b6b73fd39783738d8fffac1ca",
+        "rootId": 3148,
+        "linkage": "男变装-Codex-重装特勤屁股",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "85ce7f9889c8dea9689fff40a58e95e92c7297848d9235852c28eb3cbcd21b7d",
+        "placements": [],
+        "images": {
+          "skins/b00ac69f_1__5d2e21d576fbc34b20e8.png": {
+            "fileSha256": "5d2e21d576fbc34b20e84056f76bf688a8f7fc1436793a16b23bb1b1873543d1",
+            "rgbaSha256": "067061a3aaa4c59b25c78703300528725486b91dd15f4acbb5427669dd60bd33"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
         "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/b00ac69f_1.png",
-        "width": 227,
-        "height": 170,
+        "uri": "skins/b00ac69f_1__5d2e21d576fbc34b20e8.png",
+        "width": 233,
+        "height": 169,
         "playback": "static",
         "sourceFrameCount": 1
       },
       "frames": [
         {
-          "uri": "skins/b00ac69f_1.png",
+          "uri": "skins/b00ac69f_1__5d2e21d576fbc34b20e8.png",
           "frame": 1,
           "sourceFrame": 1,
-          "width": 227,
-          "height": 170,
-          "originX": 111.3,
-          "originY": 91.4
+          "width": 233,
+          "height": 169,
+          "originX": 114.7,
+          "originY": 90.3
         }
       ]
     },
@@ -106101,26 +106407,43 @@
       "sourceFiles": [
         "防具_20-39级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "ba59d72a96e4c2861db842be4a0dd3ea81f8309b6b73fd39783738d8fffac1ca",
+        "rootId": 3150,
+        "linkage": "男变装-Codex-重装特勤左下臂",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "85ce7f9889c8dea9689fff40a58e95e92c7297848d9235852c28eb3cbcd21b7d",
+        "placements": [],
+        "images": {
+          "skins/3b57f3b2_1__c8084e6f78826b570f6f.png": {
+            "fileSha256": "c8084e6f78826b570f6feae5c2af68aa202932893b44ee0dc64137d453dfa432",
+            "rgbaSha256": "2f9965e18cef5d4354de51c22b4c92c7b6474a885e4b76697f00bb433884a517"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
         "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/3b57f3b2_1.png",
-        "width": 116,
-        "height": 286,
+        "uri": "skins/3b57f3b2_1__c8084e6f78826b570f6f.png",
+        "width": 119,
+        "height": 288,
         "playback": "static",
         "sourceFrameCount": 1
       },
       "frames": [
         {
-          "uri": "skins/3b57f3b2_1.png",
+          "uri": "skins/3b57f3b2_1__c8084e6f78826b570f6f.png",
           "frame": 1,
           "sourceFrame": 1,
-          "width": 116,
-          "height": 286,
-          "originX": 74.5,
-          "originY": 138.4
+          "width": 119,
+          "height": 288,
+          "originX": 75.6,
+          "originY": 140.5
         }
       ]
     },
@@ -106141,26 +106464,43 @@
       "sourceFiles": [
         "防具_20-39级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "ba59d72a96e4c2861db842be4a0dd3ea81f8309b6b73fd39783738d8fffac1ca",
+        "rootId": 3147,
+        "linkage": "男变装-Codex-重装特勤左大腿",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "85ce7f9889c8dea9689fff40a58e95e92c7297848d9235852c28eb3cbcd21b7d",
+        "placements": [],
+        "images": {
+          "skins/d5a16481_1__04c601499f2442420a99.png": {
+            "fileSha256": "04c601499f2442420a99dd26c8a89b78195482becc8cdb30dbe31017f7d9b840",
+            "rgbaSha256": "a2c656f6f8943c7d4a8b2cc0449d94565edfa59142d0b343f436034842fae566"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
         "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/d5a16481_1.png",
-        "width": 161,
-        "height": 311,
+        "uri": "skins/d5a16481_1__04c601499f2442420a99.png",
+        "width": 162,
+        "height": 315,
         "playback": "static",
         "sourceFrameCount": 1
       },
       "frames": [
         {
-          "uri": "skins/d5a16481_1.png",
+          "uri": "skins/d5a16481_1__04c601499f2442420a99.png",
           "frame": 1,
           "sourceFrame": 1,
-          "width": 161,
-          "height": 311,
-          "originX": 80.8,
-          "originY": 156.1
+          "width": 162,
+          "height": 315,
+          "originX": 80.9,
+          "originY": 157.5
         }
       ]
     },
@@ -106181,26 +106521,43 @@
       "sourceFiles": [
         "防具_20-39级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/new/Codex专用素材.swf",
+        "sourceSha256": "ba59d72a96e4c2861db842be4a0dd3ea81f8309b6b73fd39783738d8fffac1ca",
+        "rootId": 3152,
+        "linkage": "男变装-Codex-重装特勤身体",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "85ce7f9889c8dea9689fff40a58e95e92c7297848d9235852c28eb3cbcd21b7d",
+        "placements": [],
+        "images": {
+          "skins/2dd829d2_1__60ce7371509369c02b6f.png": {
+            "fileSha256": "60ce7371509369c02b6f60d757509b83fae32620c67c1d74f5d60e4c0d212642",
+            "rgbaSha256": "06b9096d617ce70265c44a27227d367c9ce51e4da4bd9e81c796cd57ab6692d5"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
         "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/2dd829d2_1.png",
-        "width": 285,
-        "height": 429,
+        "uri": "skins/2dd829d2_1__60ce7371509369c02b6f.png",
+        "width": 292,
+        "height": 430,
         "playback": "static",
         "sourceFrameCount": 1
       },
       "frames": [
         {
-          "uri": "skins/2dd829d2_1.png",
+          "uri": "skins/2dd829d2_1__60ce7371509369c02b6f.png",
           "frame": 1,
           "sourceFrame": 1,
-          "width": 285,
-          "height": 429,
-          "originX": 146.8,
-          "originY": 216.6
+          "width": 292,
+          "height": 430,
+          "originX": 149.8,
+          "originY": 216.8
         }
       ]
     },
