@@ -1437,16 +1437,16 @@ async function runViewport(browser, port, viewport) {
             const firstRect = nodes[0] && nodes[0].getBoundingClientRect();
             const secondRect = nodes[1] && nodes[1].getBoundingClientRect();
             return nodes.length === 12 && nodes.every(node =>
-                Math.abs(node.getBoundingClientRect().height - 48) < 1
-                && Math.abs(node.getBoundingClientRect().width - 48) < 1
+                Math.abs(node.getBoundingClientRect().height - 40) < 1
+                && Math.abs(node.getBoundingClientRect().width - 40) < 1
                 && getComputedStyle(node.querySelector('.inventory-slot-copy')).display === 'none'
-                && node.querySelector('.inventory-owned-icon').getBoundingClientRect().width >= 40)
+                && node.querySelector('.inventory-owned-icon').getBoundingClientRect().width >= 32)
                 && firstRect && secondRect
                 && secondRect.left - firstRect.right <= 6
                 && document.querySelectorAll('button > article').length === 0;
         });
         check(compactCards,
-            label + ' compact density becomes the shared 48px icon-first candidate grid');
+            label + ' compact density becomes the 40px icon-first candidate grid');
         const densityRoundTrip = await page.evaluate(() => {
             const grid = document.querySelector('[data-candidate-list]');
             const first = grid.querySelector('[data-candidate-key]');

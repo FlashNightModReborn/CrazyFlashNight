@@ -191,6 +191,9 @@ function(WorkbenchComponents, CandidateStateModule, ActionViewModule, SlotGridMo
             bindTooltip:options.bindTooltip,
             onBlocked:options.onBlocked,
             onRetry:options.onRetry,
+            groupItems:options.groupItems,
+            renderSectionHeader:options.renderSectionHeader,
+            onRender:options.onRender,
             copy:options.copy,
             texts:options.texts,
             classPrefix:options.classPrefix

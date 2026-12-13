@@ -52,6 +52,8 @@ function matchesSingle(node, selector) {
         const value = node.getAttribute(tagAttribute[2]);
         return value != null && (tagAttribute[3] == null || value === tagAttribute[3]);
     }
+    const dot = selector.match(/^\.([a-z0-9_-]+)$/i);
+    if (dot) return node.classList.contains(dot[1]);
     return node.tagName === selector.toUpperCase();
 }
 
@@ -83,8 +85,12 @@ class FakeNode {
         this.innerHTML = '';
         this.capturedPointers = [];
         this.releasedPointers = [];
+        this.scrollTop = 0;
+        this.scrollLeft = 0;
+        this.offsetTop = 0;
     }
     get firstChild() { return this.children[0] || null; }
+    get lastChild() { return this.children[this.children.length - 1] || null; }
     set className(value) {
         this.classList = new FakeClassList();
         String(value || '').split(/\s+/).forEach(name => this.classList.add(name));
@@ -96,6 +102,16 @@ class FakeNode {
         this.children.push(node);
         return node;
     }
+    insertBefore(node, referenceNode) {
+        if (!referenceNode) return this.appendChild(node);
+        if (node.parentNode) node.parentNode.removeChild(node);
+        const index = this.children.indexOf(referenceNode);
+        if (index < 0) return this.appendChild(node);
+        node.parentNode = this;
+        this.children.splice(index, 0, node);
+        return node;
+    }
+    querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
     removeChild(node) {
         const index = this.children.indexOf(node);
         if (index >= 0) this.children.splice(index, 1);
@@ -711,5 +727,74 @@ test('WorkbenchLifecycle.triggerMotionClass applies once per transition, cleans 
     assert.strictEqual(Lifecycle.triggerMotionClass(el, 'wb-subview-entering'), false);
     assert.strictEqual(classes.has('wb-subview-entering'), false);
 });
+
+test('GridRenderer renders divider section headers, preserves node identity on updates, and scrolls to sections', () => withDocument(document => {
+    const ItemFilter = require('../launcher/web/modules/item-filter.js');
+    const renderedSections = [];
+    const renderer = new Workbench.GridRenderer({
+        className:'test-divider-grid',
+        keyOf:slot => slot.physicalSlot,
+        renderItem:(slot) => {
+            const card = document.createElement('div');
+            card.className = 'slot-card';
+            card.textContent = slot.item ? slot.item.name : 'empty-' + slot.physicalSlot;
+            return card;
+        },
+        groupItems:items => ItemFilter.groupItemsByDivider(items, {includeEmpty:true}),
+        renderSectionHeader:ItemFilter.createSectionHeaderElement,
+        onRender:sections => renderedSections.push(sections.map(s => s.id))
+    });
+    const slotsA = [
+        {physicalSlot:0, occupied:true, item:{name:'止痛药', majorType:'消耗品', use:'药剂'}},
+        {physicalSlot:1, occupied:true, item:{name:'步枪', majorType:'武器', use:'长枪'}},
+        {physicalSlot:2, occupied:false}
+    ];
+    renderer.render(slotsA);
+    assert.deepStrictEqual(renderedSections[0], ['weapon', 'potion', 'empty']);
+    const sectionHeaders = renderer.root.querySelectorAll('[data-workbench-section]');
+    assert.deepStrictEqual(sectionHeaders.map(h => h.getAttribute('data-divider-category')), ['weapon', 'potion', 'empty']);
+    const weaponNode = renderer.root.querySelector('[data-workbench-key="1"]');
+    assert.strictEqual(weaponNode.getAttribute('data-divider-category'), 'weapon');
+    renderer.setSelectedKey('1');
+    assert.strictEqual(weaponNode.classList.contains('workbench-source-selected'), true);
+    assert.strictEqual(sectionHeaders[0].classList.contains('workbench-source-selected'), false);
+
+    sectionHeaders[1].offsetTop = 144;
+    assert.strictEqual(renderer.scrollToSection('potion'), true);
+    assert.strictEqual(renderer.root.scrollTop, 140);
+    assert.strictEqual(renderer.scrollToSection('nonexistent'), false);
+
+    renderer.render([
+        slotsA[1],
+        {physicalSlot:3, occupied:true, item:{name:'手枪', majorType:'武器', use:'手枪'}},
+        slotsA[0]
+    ]);
+    assert.strictEqual(renderer.root.querySelector('[data-workbench-key="1"]'), weaponNode);
+    assert.deepStrictEqual(renderedSections[1], ['weapon', 'potion']);
+    renderer.destroy();
+}));
+
+test('PointerDragController fresh non-drag click clears prior drag click suppression', () => withDocument(document => {
+    const sourceElement = document.createElement('section');
+    const sourceNode = document.createElement('article');
+    sourceElement.appendChild(sourceNode);
+    const controller = new Primitives.PointerDragController({
+        sourceElement,
+        getSource:() => ({view:{}, item:{id:'a'}, node:sourceNode}),
+        resolveTarget:() => null,
+        broker:{select() {}, dispatch() {}},
+        timeoutMs:5000
+    });
+    sourceElement.dispatch('pointerdown', {target:sourceNode, pointerId:9, clientX:0, clientY:0});
+    document.dispatch('pointermove', {pointerId:9, clientX:12, clientY:0});
+    document.dispatch('pointerup', {pointerId:9, clientX:12, clientY:0});
+    assert.strictEqual(controller.consumeClick(), true);
+
+    sourceElement.dispatch('pointerdown', {target:sourceNode, pointerId:10, clientX:2, clientY:2});
+    assert.strictEqual(controller.consumeClick(), false);
+    document.dispatch('pointerup', {pointerId:10, clientX:2, clientY:2});
+    assert.strictEqual(controller.consumeClick(), false);
+    controller.destroy();
+}));
 
 process.stdout.write('workbench primitives: ' + passed + '/' + passed + ' passed\n');

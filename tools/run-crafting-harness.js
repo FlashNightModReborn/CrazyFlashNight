@@ -48,7 +48,7 @@ function audit(){
       ||!panel.includes("defaultMode:_mode === 'materials' ? 'compact' : 'full'")
       ||!panel.includes('new WorkbenchComponents.HelpAction(')
       ||!materials.includes("layoutMode:options.densityController")
-      ||!materials.includes("state.layoutMode === 'compact' ? 7 : 2")
+      ||!materials.includes("state.layoutMode === 'compact' ? 9 : 2")
       ||!css.includes('.crafting-material-grid.item-grid-compact')
       ||!harness.includes('material archive exposes the shared full/compact switch and defaults to compact')
       ||!harness.includes('material archive uses the standard workbench help entry')) {

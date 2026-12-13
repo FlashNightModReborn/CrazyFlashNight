@@ -303,7 +303,7 @@ function auditArchitectureBoundaries() {
             || !itemFilterSource.includes('function branchTree(')
             || !kshopUiSource.includes('itemFilter.build(')
             || !kshopUiSource.includes("{id:'curated', label:'专柜'")
-            || !npcshopSource.includes('ItemFilter.build(')) {
+            || !npcshopSource.includes('ItemFilter.groupItemsByDivider(')) {
         throw new Error('Shared item taxonomy/navigation boundary is incomplete');
     }
     if (kshopUiSource.includes('weaponSubtype:false')

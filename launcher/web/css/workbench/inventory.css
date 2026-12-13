@@ -1277,6 +1277,16 @@
 .inventory-toolbar-field select { min-width:0; width:100%; padding:0 3px; }
 .inventory-toolbar-field.authority { grid-area:authority; color:#a17b4f; }
 .inventory-sort-commit { grid-area:commit; color:#f0bd78; border-color:#725532; background:#1b1510; white-space:nowrap; }
+.inventory-section-jump { grid-area:filter; min-width:0; overflow-x:auto; overflow-y:hidden; scrollbar-width:thin; flex-wrap:nowrap; }
+.inventory-section-jump .workbench-section-jump-btn { flex:0 0 auto; height:23px; border-color:var(--wb-line-strong); color:var(--wb-text); background:var(--wb-surface); }
+.inventory-section-jump .workbench-section-jump-btn.active { color:var(--wb-bg); border-color:var(--wb-focus); background:var(--wb-accent); }
+.inventory-workbench-panel .inventory-owned-backpack {
+    --workbench-compact-tile-size:40px;
+    --workbench-compact-frame-size:34px;
+    --workbench-compact-icon-size:32px;
+    --workbench-compact-gap:3px;
+    --workbench-compact-padding:5px;
+}
 
 /* 来源入口与共享数量控件沿用同一工作台按钮，不派生暂存皮肤。 */
 .inventory-source-action { margin-left:auto; min-height:23px; }

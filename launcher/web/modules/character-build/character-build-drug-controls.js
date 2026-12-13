@@ -397,6 +397,24 @@
                 if (self._selectCandidate(candidate.key)) self._actionView.commitCandidate(candidate);
             }
             if (candidateList) candidateList.addEventListener('contextmenu', onCandidateContext);
+            var candidateScroll = candidateList && candidateList.parentNode;
+            var jumpBar = null;
+            if (typeof window !== 'undefined' && window.ItemFilter
+                    && typeof window.ItemFilter.SectionJumpBar === 'function' && candidateScroll) {
+                jumpBar = new window.ItemFilter.SectionJumpBar({
+                    document:self._document,
+                    className:'character-build-section-jump',
+                    ariaLabel:'背包候选分类跳转',
+                    onJump:function(sectionId) {
+                        if (self._candidateState && typeof self._candidateState.scrollToSection === 'function') {
+                            self._candidateState.scrollToSection(sectionId, candidateScroll, jumpBar.root.offsetHeight);
+                        }
+                    }
+                });
+                candidateScroll.insertBefore(jumpBar.root, candidateList);
+            }
+            self._candidateJumpBar = jumpBar;
+            self._candidateBaseSections = [];
             var toolsHost = self.root.querySelector('[data-build-pane="candidates"] .character-build-pane-heading .character-build-pane-tools');
             var searchInput = self.root.querySelector('[data-build-candidate-search]');
             if (!searchInput && toolsHost) {
@@ -449,6 +467,11 @@
                 column.removeEventListener('mouseover', onOver); column.removeEventListener('contextmenu', onContext);
                 column.removeEventListener('mouseleave', onLeave); bar.removeEventListener('click', onBarClick);
                 if (candidateList) candidateList.removeEventListener('contextmenu', onCandidateContext);
+                if (jumpBar) {
+                    jumpBar.destroy();
+                    if (jumpBar.root && jumpBar.root.parentNode) jumpBar.root.parentNode.removeChild(jumpBar.root);
+                }
+                self._candidateJumpBar = null;
                 if (searchInput) {
                     searchInput.removeEventListener('compositionstart', onCompStart);
                     searchInput.removeEventListener('compositionend', onCompEnd);
@@ -472,6 +495,13 @@
             this._resetCandidateSearch();
             this._applyCandidateSearch('');
         };
+        prototype._syncCandidateSections = function(info) {
+            var sections = info && info.kind === 'ready' && Array.isArray(info.sections) ? info.sections : [];
+            this._candidateBaseSections = sections;
+            if (this._candidateJumpBar) {
+                this._candidateJumpBar.setSections(sections.length > 1 ? sections : []);
+            }
+        };
         prototype._applyCandidateSearch = function(rawValue) {
             var query = String(rawValue || '').trim().toLowerCase();
             this._candidateSearchQuery = query;
@@ -480,6 +510,7 @@
             var prev = this._candidateList.querySelector('.character-build-candidate-search-empty');
             if (prev) prev.parentNode.removeChild(prev);
             var visible = 0, total = nodes.length;
+            var visibleByCat = Object.create(null);
             for (var i = 0; i < total; i++) {
                 var node = nodes[i], key = node.getAttribute('data-candidate-key');
                 var cand = this._candidateByKey(key);
@@ -487,8 +518,28 @@
                     ? cand.presentation.displayName : '';
                 var match = !query || label.toLowerCase().indexOf(query) >= 0;
                 node.hidden = !match;
-                if (match) visible++;
+                if (match) {
+                    visible++;
+                    var cat = node.getAttribute('data-divider-category') || '';
+                    if (cat) visibleByCat[cat] = (visibleByCat[cat] || 0) + 1;
+                }
                 else if (key === this._selectedCandidateKey) this.clearCandidateSelection();
+            }
+            var headers = this._candidateList.querySelectorAll('.workbench-grid-section');
+            var visibleSections = [];
+            for (var h = 0; h < headers.length; h++) {
+                var header = headers[h], secId = header.getAttribute('data-divider-category') || '';
+                var secCount = visibleByCat[secId] || 0;
+                header.hidden = secCount === 0;
+                var countEl = header.querySelector('.workbench-grid-section-count');
+                if (countEl) countEl.textContent = String(secCount);
+                if (secCount > 0) {
+                    var labelEl = header.querySelector('.workbench-grid-section-label');
+                    visibleSections.push({id:secId, label:labelEl ? labelEl.textContent : secId, count:secCount});
+                }
+            }
+            if (this._candidateJumpBar) {
+                this._candidateJumpBar.setSections(visibleSections.length > 1 ? visibleSections : []);
             }
             if (this._candidateCount && this._candidateState && this._candidateState.debugState().kind === 'ready') {
                 this._candidateCount.textContent = query ? (visible + ' / ' + total + ' 项') : (total + ' 项');

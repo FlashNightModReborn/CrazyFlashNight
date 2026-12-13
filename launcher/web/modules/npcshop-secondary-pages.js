@@ -113,7 +113,7 @@
         return {
             filter:function(items, renderer) {
                 renderer.options.emptyText = query
-                    ? '当前分组没有匹配商品；清空搜索或切换分组' : '当前分组暂无商品';
+                    ? '没有匹配的商品；清空搜索查看全部' : '当前暂无商品';
                 return query ? items.filter(function(item) { return matchesSearch(item, query); }) : items;
             },
             excludesTarget:function(catalog) {
@@ -987,9 +987,12 @@
         while (grid.firstChild) grid.removeChild(grid.firstChild);
         var snapshot = this._ports.getWindow(containerId);
         var slots = snapshot && snapshot.slots ? snapshot.slots : [];
-        for (var i = 0; i < slots.length; i++) {
-            var slot = slots[i];
-            var node = this._inventoryUI.renderOwnedSlot(containerId, slot, {iconHtml:this._ports.iconHtml, allowDiscard:false});
+        var filterApi = containerId === '背包' && typeof ItemFilter !== 'undefined' ? ItemFilter : null;
+        var grouped = filterApi && typeof filterApi.groupItemsByDivider === 'function'
+            ? filterApi.groupItemsByDivider(slots, {includeEmpty:true}) : null;
+        var renderSlotNode = function(slot, sectionId) {
+            var node = self._inventoryUI.renderOwnedSlot(containerId, slot, {iconHtml:self._ports.iconHtml, allowDiscard:false});
+            if (sectionId) node.setAttribute('data-divider-category', sectionId);
             if (slot.occupied) {
                 node.classList.add('npcshop-space-transferable');
                 var transferAction = containerId === '背包' ? '移入战备箱' : '移入背包';
@@ -999,11 +1002,11 @@
                     node:node,
                     viewId:containerId === '背包' ? 'bag' : 'battlebox',
                     slot:slot,
-                    tooltip:this._tooltip,
-                    cache:this._tooltipCache,
-                    renderBasic:this._renderTooltipBasic,
-                    renderRich:this._renderTooltipRich,
-                    request:this._requestTooltip
+                    tooltip:self._tooltip,
+                    cache:self._tooltipCache,
+                    renderBasic:self._renderTooltipBasic,
+                    renderRich:self._renderTooltipRich,
+                    request:self._requestTooltip
                 });
                 (function(sourceContainer, sourceSlot, sourceNode) {
                     var reasonNode = ensureReasonNode(sourceNode);
@@ -1024,11 +1027,21 @@
                     sourceNode.__npcSpaceInteractionRefresh();
                 })(containerId, slot, node);
             } else {
-                this._workbench.EntityTile.applySemantics(node, {
+                self._workbench.EntityTile.applySemantics(node, {
                     itemName:'空槽', label:node.getAttribute('aria-label') || '', disabled:true
                 });
             }
             grid.appendChild(node);
+        };
+        if (grouped && grouped.sections && grouped.sections.length) {
+            for (var s = 0; s < grouped.sections.length; s++) {
+                var section = grouped.sections[s];
+                var header = filterApi.createSectionHeaderElement(section, this._document);
+                if (header) grid.appendChild(header);
+                for (var si = 0; si < section.items.length; si++) renderSlotNode(section.items[si], section.id);
+            }
+        } else {
+            for (var i = 0; i < slots.length; i++) renderSlotNode(slots[i], '');
         }
         var meta = this.root.querySelector('[data-space-meta="' + containerId + '"]');
         if (!snapshot) meta.textContent = '同步中';
@@ -1411,7 +1424,11 @@
         var onRemoveSale = typeof options.onRemoveSale === 'function' ? options.onRemoveSale : null;
         var onQuickBulkSale = typeof options.onQuickBulkSale === 'function' ? options.onQuickBulkSale : null;
         var onQuickTrade = typeof options.onQuickTrade === 'function' ? options.onQuickTrade : null;
-        var ownedShell = new inventoryUI.OwnedInventoryViewShell({
+        var filterApi = options.itemFilter || (typeof ItemFilter !== 'undefined' ? ItemFilter : null);
+        var groupItems = viewId === 'bag' && filterApi && typeof filterApi.groupItemsByDivider === 'function'
+            ? function(items) { return filterApi.groupItemsByDivider(items, {includeEmpty:true}); } : null;
+        var ownedShell = null;
+        ownedShell = new inventoryUI.OwnedInventoryViewShell({
             containerId:viewId,
             instanceKey:'npcshop:' + viewId,
             itemModel:'owned',
@@ -1422,6 +1439,13 @@
             keyOf:function(slot) {
                 return viewId === 'bag' ? slot.physicalSlot : slot.collectionKey;
             },
+            groupItems:groupItems,
+            renderSectionHeader:filterApi ? filterApi.createSectionHeaderElement : null,
+            onRender:viewId === 'bag' ? function(sections) {
+                if (ownedShell && ownedShell.view && ownedShell.view.__sectionJumpBar) {
+                    ownedShell.view.__sectionJumpBar.setSections(sections);
+                }
+            } : null,
             renderItem:function(slot) {
                 var node = inventoryUI.renderOwnedSlot(viewId === 'bag' ? '背包' : title,
                     slot, {iconHtml:iconHtml, allowDiscard:false});

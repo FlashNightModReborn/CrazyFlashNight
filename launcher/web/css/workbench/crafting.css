@@ -660,30 +660,33 @@
 .crafting-material-card-meta { color:var(--wb-muted); font:10px/1.25 "Microsoft YaHei",sans-serif; }
 .crafting-material-card-owned { display:none; }
 .crafting-material-grid.item-grid-compact {
-    grid-template-columns:repeat(7,minmax(0,1fr));
-    grid-auto-rows:52px;
+    grid-template-columns:repeat(9,minmax(0,1fr));
+    grid-auto-rows:40px;
+    gap:3px;
+    padding:5px;
 }
 .crafting-panel .crafting-material-grid.item-grid-compact .crafting-material-card {
     position:relative;
     display:grid;
     grid-template-columns:1fr;
     place-items:center;
-    min-height:52px;
+    height:40px;
+    min-height:40px;
     padding:2px;
 }
 .crafting-material-grid.item-grid-compact .crafting-material-card-copy { display:none; }
 .crafting-material-grid.item-grid-compact .crafting-material-card-icon {
-    width:46px;
-    height:46px;
+    width:34px;
+    height:34px;
 }
 .crafting-material-grid.item-grid-compact .crafting-material-card-icon img {
-    width:42px;
-    height:42px;
+    width:30px;
+    height:30px;
 }
 .crafting-material-grid.item-grid-compact .crafting-material-card-owned {
     position:absolute;
-    right:2px;
-    bottom:2px;
+    right:1px;
+    bottom:1px;
     display:block;
     min-width:14px;
     height:14px;
@@ -696,6 +699,10 @@
     font:700 10px/12px Consolas,"Microsoft YaHei",sans-serif;
 }
 .crafting-material-grid.item-grid-compact .crafting-material-card-owned[hidden] { display:none; }
+.crafting-material-grid.workbench-grid-grouped,
+.crafting-material-grid.item-grid-compact.workbench-grid-grouped {
+    grid-auto-rows:auto;
+}
 .crafting-material-detail-body {
     flex:1 1 auto;
     min-height:0;

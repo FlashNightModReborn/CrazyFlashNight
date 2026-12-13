@@ -7,7 +7,7 @@ var InventoryStorageWorkbench = (function() {
     'use strict';
     var _el, _shell, _backpackView, _rightView, _ownedPanes = {}, _tuningView, _pager, _retryButton, _backpackSortControls, _rightSortControls;
     var _quickBarView, _quickDepositButton, _quickWithdrawButton, _quickCommitButton, _quickCancelButton, _quickStatusNode;
-    var _broker, _dragControllers = [], _equipmentInspector = null, _tuningScope = null, _loadoutTuning = null, _state = {opened:false, ready:false, busyOwner:null, refreshRequired:false};
+    var _broker, _dragControllers = [], _dragOffer = null, _equipmentInspector = null, _tuningScope = null, _loadoutTuning = null, _state = {opened:false, ready:false, busyOwner:null, refreshRequired:false};
     var _tooltipCache = {}, _tooltipScope = null, _tooltipSuppressed = false, _lastBackpackFocus = null;
     var _layoutMode = 'full', _densityController = null, _openGeneration = 0, _profile = 'battlebox';
     var _viewMode = 'storage', _ownerPanel = '', _panelInstanceId = '', _tuningOrigin = false, _rightContainerId = '战备箱';
@@ -224,7 +224,7 @@ var InventoryStorageWorkbench = (function() {
             if (!success) { if (callback) callback(false); return; }
             var oldId = _rightContainerId, oldView = _rightView, oldPane = _ownedPanes[oldId];
             if (_pager) _pager.detach();
-            for (var i = 0; i < _dragControllers.length; i++) _dragControllers[i].destroy();
+            for (var i = 0; i < _dragControllers.length; i++) _dragControllers[i].destroy(); _dragOffer = null;
             if (_rightSortControls) _rightSortControls.destroy();
             var base = _ports.profileConfig;
             _rightContainerId = next === 'stash' ? 'stash' : base.rightContainerId;
@@ -555,24 +555,29 @@ var InventoryStorageWorkbench = (function() {
         node.__inventoryInteractionRefresh();
     }
     function installInteractions() {
+        _dragOffer = null;
         _broker = new Workbench.InteractionBroker({
             onIntent:function(intent) {
                 if (intent.sourceRef && intent.sourceRef.kind === 'stash') {
                     if (!_sources.take([intent.sourceRef], intent.targetRef, reportStashResult)) toast('暂存操作尚未完成。', 'warning');
                     return;
                 }
-                if (!_coordinator.transfer(intent, function(result) {
+                var done = function(result) {
                     renderInventories();
-                    if (result.success) toast(result.operation === 'merge' ? '物品已合并。'
-                        : result.operation === 'swap' ? '物品已交换。' : '物品已移动。', 'success');
+                    if (result.success) toast(result.operation === 'merge' ? '物品已合并。' : result.operation === 'swap' ? '物品已交换。' : '物品已移动。', 'success');
                     else toast(errorMessage(result.error) + (result.reconciled ? '（库存已刷新）' : ''), 'error', result.error ? {code:result.error, domain:'inventory'} : undefined);
-                })) toast('库存正在处理另一项操作。', 'warning');
+                };
+                var started = intent.operationId === 'inventory.autoTransfer'
+                    ? (intent.targetRef && intent.targetRef.containerId && _coordinator.autoTransfer(intent.sourceRef, intent.targetRef.containerId, done))
+                    : _coordinator.transfer(intent, done);
+                if (!started) toast('库存正在处理另一项操作。', 'warning');
             },
             onReject:function(result) {
-                if (result && result.reason === 'same_slot') clearSelection();
-                else if (result && result.reason === 'withdraw_only') toast('暂存物资只支持取出。', 'warning');
-                else if (result && result.reason === 'target_incompatible') toast('该物品需要自动归位，请点击下方“领取”，或 Ctrl 单击。', 'warning');
-                else if (result && result.reason === 'target_occupied') toast('目标格已有其他物品，请选择空格或同物堆叠。', 'warning');
+                var reason = result && result.reason;
+                if (reason === 'same_slot') { clearSelection(); return; }
+                if (result && result.origin !== 'drag') blockedCue();
+                var text = InventoryWorkbenchOwnedView.rejectMessage(reason);
+                if (text) toast(text, 'warning');
             },
             onSelectionChange:function(selection) {
                 if (_storageControls) _storageControls.setSelection(selection);
@@ -586,37 +591,32 @@ var InventoryStorageWorkbench = (function() {
     }
     function installDragForView(view) {
         _dragControllers.push(new Workbench.PointerDragController({
-            sourceElement:view.renderer.root, selectOnPointerDown:false,
-            broker:_broker,
-            timeoutMs:_runtimeConfig.dragTimeoutMs || 1400,
+            sourceElement:view.renderer.root, selectOnPointerDown:false, broker:_broker, timeoutMs:_runtimeConfig.dragTimeoutMs || 1400,
             getSource:function(target) {
                 if (_viewMode === 'tuning' || _quickTransfer.getMode() || !_state.ready || _state.busyOwner || _state.refreshRequired) return null;
                 var hit = view.renderer.itemFromTarget(target);
-                if (!hit || !hit.item || !hit.item.occupied) return null;
-                return {view:view, item:hit.item, node:hit.node};
+                return hit && hit.item && hit.item.occupied ? {view:view, item:hit.item, node:hit.node} : null;
             },
             resolveTarget:resolveDropTarget,
             renderGhost:function(source) {
-                var item = source.item.item || {};
-                var ghost = document.createElement('div');
+                var item = source.item.item || {}, ghost = document.createElement('div');
                 ghost.className = 'workbench-drag-ghost inventory-drag-ghost';
-                ghost.innerHTML = iconHtml(item.icon || '', 'kshop-row-icon')
-                    + '<span>' + escapeHtml(item.displayName || '未知物品') + '</span>';
+                ghost.innerHTML = iconHtml(item.icon || '', 'kshop-row-icon') + '<span>' + escapeHtml(item.displayName || '未知物品') + '</span>';
                 return ghost;
             },
-            onDragStart:function() { _tooltipSuppressed = true; hideTooltip(); },
-            onDragEnd:function() { _tooltipSuppressed = false; }
+            onDragStart:function(source) {
+                _tooltipSuppressed = true; hideTooltip();
+                _dragOffer = source && source.view && source.view.exportOffer ? source.view.exportOffer(source.item) : null;
+                InventoryWorkbenchOwnedView.setDragCategoryVisual(_backpackView, source && source.item && source.item.item);
+            },
+            onDragEnd:function() {
+                _tooltipSuppressed = false; _dragOffer = null;
+                InventoryWorkbenchOwnedView.setDragCategoryVisual(_backpackView, null);
+            }
         }));
     }
     function resolveDropTarget(clientX, clientY) {
-        var target = document.elementFromPoint(clientX, clientY);
-        var views = [_backpackView, _rightView];
-        for (var i = 0; i < views.length; i++) {
-            if (!views[i].root.contains(target)) continue;
-            var hit = views[i].renderer.itemFromTarget(target);
-            if (hit) return {view:views[i], hit:{item:hit.item, node:hit.node}, node:hit.node};
-        }
-        return null;
+        return InventoryWorkbenchOwnedView.resolveDropTarget(clientX, clientY, [_backpackView, _rightView], _dragOffer, document);
     }
     function consumeDragClick() {
         for (var i = 0; i < _dragControllers.length; i++) if (_dragControllers[i].consumeClick()) return true;
@@ -802,7 +802,7 @@ var InventoryStorageWorkbench = (function() {
         _tutorialPage = typeof GuidanceTutorials !== 'undefined' ? GuidanceTutorials.disposeSecondary(_tutorialPage) : null;
         _openGeneration += 1;
         if (_pager) _pager.detach();
-        for (var i = 0; i < _dragControllers.length; i++) _dragControllers[i].destroy();
+        for (var i = 0; i < _dragControllers.length; i++) _dragControllers[i].destroy(); _dragOffer = null;
         clearSelection();
         hideTooltip();
         if (_tooltipScope) { _tooltipScope.dispose(); _tooltipScope = null; }

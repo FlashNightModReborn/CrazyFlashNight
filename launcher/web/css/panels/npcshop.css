@@ -95,9 +95,19 @@
 
 /* ── 主页面：目录 / 背包同级 View ─────────────────────────────────────── */
 .npcshop-catalog-view,.npcshop-owned-view { display:flex; min-height:0; flex-direction:column; overflow:hidden; }
-.npcshop-category-tabs { display:grid; gap:3px; }
-.npcshop-category-tabs .item-filter-row { display:flex; gap:3px; flex-wrap:wrap; }
-.npcshop-category-tabs .item-filter-row + .item-filter-row { padding-top:3px; border-top:1px solid var(--wb-line); }
+.npcshop-category-tabs.workbench-section-jump {
+    gap:3px;
+    min-height:23px;
+}
+.npcshop-category-tabs.workbench-section-jump .workbench-section-jump-btn:hover:not(:disabled),
+.npcshop-category-tabs.workbench-section-jump .workbench-section-jump-btn:focus-visible:not(:disabled) {
+    border-color:var(--npcshop-accent,var(--wb-semantic-warning));
+}
+.npcshop-category-tabs.workbench-section-jump .workbench-section-jump-btn.active {
+    color:var(--wb-bg);
+    border-color:color-mix(in srgb,var(--npcshop-accent,var(--wb-semantic-warning)) 70%,var(--wb-text));
+    background:var(--npcshop-accent,var(--wb-semantic-warning));
+}
 .npcshop-collection-tabs { display:flex; gap:3px; flex-wrap:wrap; }
 .npcshop-collection-tabs button {
     min-height:22px; padding:2px 7px; color:var(--wb-muted); border:1px solid var(--wb-line); background:var(--wb-bg);
@@ -249,8 +259,60 @@
 .npcshop-bag-view .workbench-view-title { display:flex; align-items:baseline; gap:7px; min-width:0; }
 .npcshop-selection-hint { min-width:0; overflow:hidden; color:var(--wb-muted); font:400 10px/1.25 "Microsoft YaHei",sans-serif; white-space:nowrap; text-overflow:ellipsis; }
 .npcshop-bag-toolbar { display:block; min-width:0; width:100%; }
-.npcshop-bag-toolbar .inventory-filter-control { display:block; grid-area:auto; min-width:0; width:100%; }
-.npcshop-bag-toolbar .inventory-filter-navigator { width:100%; min-height:23px; max-height:52px; overflow-y:auto; scrollbar-width:thin; }
+.npcshop-bag-jump.workbench-section-jump {
+    width:100%;
+    min-height:23px;
+    max-height:52px;
+    overflow-y:auto;
+    scrollbar-width:thin;
+}
+.npcshop-bag-jump.workbench-section-jump .workbench-section-jump-btn:hover:not(:disabled),
+.npcshop-bag-jump.workbench-section-jump .workbench-section-jump-btn:focus-visible:not(:disabled) {
+    border-color:var(--npcshop-accent,var(--wb-semantic-warning));
+}
+.npcshop-bag-jump.workbench-section-jump .workbench-section-jump-btn.active {
+    color:var(--wb-bg);
+    border-color:color-mix(in srgb,var(--npcshop-accent,var(--wb-semantic-warning)) 70%,var(--wb-text));
+    background:var(--npcshop-accent,var(--wb-semantic-warning));
+}
+.npcshop-catalog-grid .workbench-grid-section,
+.npcshop-owned-grid .workbench-grid-section {
+    border-color:color-mix(in srgb,var(--wb-section-accent,var(--npcshop-accent,var(--wb-muted))) 34%,var(--wb-line));
+}
+.npcshop-panel .npcshop-catalog-grid.item-grid-compact {
+    grid-template-columns:repeat(auto-fill,44px);
+    grid-auto-rows:auto;
+    gap:3px;
+    padding:5px;
+}
+.npcshop-panel .npcshop-catalog-grid.item-grid-compact .npcshop-catalog-card {
+    max-width:44px;
+    height:44px;
+    min-height:44px;
+    padding:2px;
+}
+.npcshop-panel .npcshop-catalog-grid.item-grid-compact .npcshop-card-icon {
+    width:38px;
+    height:38px;
+}
+.npcshop-panel .npcshop-catalog-grid.item-grid-compact .npcshop-card-icon .kshop-icon,
+.npcshop-panel .npcshop-catalog-grid.item-grid-compact .npcshop-card-icon .cfn-layered-icon {
+    width:34px;
+    height:34px;
+}
+.npcshop-panel .npcshop-catalog-grid.item-grid-compact .npcshop-catalog-card .item-card-compact-price {
+    padding:0 1px;
+}
+.npcshop-panel .npcshop-catalog-grid.item-grid-compact .npcshop-catalog-card:has(.balance-weight-badge):not(:has(.procurement-highlight-badge)) .item-card-compact-price {
+    max-width:calc(100% - 2px);
+}
+.npcshop-panel .npcshop-owned-grid.item-grid-compact {
+    --workbench-compact-tile-size:40px;
+    --workbench-compact-frame-size:34px;
+    --workbench-compact-icon-size:32px;
+    --workbench-compact-gap:3px;
+    --workbench-compact-padding:5px;
+}
 
 .npcshop-checkout-btn:not(:disabled) {
     color:var(--wb-bg) !important;

@@ -330,6 +330,7 @@
 
     PointerDragController.prototype._onPointerDown = function(event) {
         if (!this._sourceElement || !this._broker || event.button !== 0 || event.isPrimary === false) return;
+        this._suppressedUntil = 0;
         if (!this._allowInteractiveSource && event.target && event.target.closest
                 && event.target.closest('button,input,textarea,select')) return;
         var source = this._getSource ? this._getSource(event.target, event) : null;

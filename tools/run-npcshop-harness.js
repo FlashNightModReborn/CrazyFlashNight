@@ -63,8 +63,10 @@ function audit(){
   if(!panelUi.includes('npcshop-settlement-page'))throw new Error('secondary settlement route missing');
   if(!panelUi.includes('npcshop-help-page')||!secondary.includes('cf7.npcshop.guide.v1.'))throw new Error('intent-preserving help and one-time guide flow missing');
   const itemFilter=fs.readFileSync(ITEM_FILTER_SOURCE,'utf8');
-  if(!panel.includes('ItemFilter.build(')||!panel.includes('ItemFilter.manualSections(')||!panel.includes('ItemFilter.branchTree(')
-      ||!itemFilter.includes('function FilterNavigator(')||!itemFilter.includes('item.weaponType || item.actionType'))throw new Error('shared hierarchical grouping or manual override missing');
+  if(!panel.includes('ItemFilter.groupItemsByDivider(')||!panel.includes('new ItemFilter.SectionJumpBar(')
+      ||!panel.includes('ItemFilter.createSectionHeaderElement')
+      ||!itemFilter.includes('function SectionJumpBar(')||!itemFilter.includes('function groupItemsByDivider(')
+      ||!itemFilter.includes('function FilterNavigator(')||!itemFilter.includes('item.weaponType || item.actionType'))throw new Error('shared divider grouping or jump bar contract missing');
   if(itemFilter.includes('npcshop-category-row'))throw new Error('shared navigator leaked an NPC-shop skin class');
   const keeperSource=fs.readFileSync(path.join(WEB,'modules','npcshop-keeper.js'),'utf8');
   if(!panel.includes('NpcShopKeeper.create({shopId:_shopId, shell:_shell})')
@@ -75,12 +77,10 @@ function audit(){
       ||!panel.includes("renderCatalog({forceItemRender:true})")
       ||!fs.existsSync(path.join(WEB,'modules','npcshop-themes.js'))
       ||!harness.includes('npcshop-keeper.js'))throw new Error('npcshop independent keeper visual or faction theme contract missing');
-  if(!panel.includes('new InventoryUI.InventoryFilterControl(')||!panel.includes("setFilterSpec('背包'")
+  if(!panel.includes('installBagToolbar')
       ||!panelUi.includes('workbench-secondary-page npcshop-help-page')
-      ||!css.includes('inset:0;'))throw new Error('shop bag authority tree or shared secondary-page coverage contract missing');
-  if(!panel.includes("presentation:'drilldown'")||panel.includes("presentation:'popover'")
-      ||!panel.includes("navigatorPresentation:'drilldown'")
-      ||!itemFilter.includes('FilterNavigator.prototype._renderDrilldown'))throw new Error('unified full-width inline hierarchy navigation contract missing');
+      ||!css.includes('inset:0;'))throw new Error('shop bag toolbar or shared secondary-page coverage contract missing');
+  if(!itemFilter.includes('FilterNavigator.prototype._renderDrilldown'))throw new Error('shared hierarchy navigation primitive missing');
   if(!panel.includes('NpcShopSecondaryPages.selectionPayload(')||!secondary.includes("scope:'same_name'")||!secondary.includes("policy:'plain_only'"))throw new Error('same-name protected bulk sale flow missing');
   const workbenchComponents=fs.readFileSync(WORKBENCH_COMPONENTS_SOURCE,'utf8');
   const workbenchComponentsCss=fs.readFileSync(path.join(WEB,'css','workbench','components.css'),'utf8');

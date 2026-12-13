@@ -740,6 +740,9 @@
             keyOf:options.keyOf,
             renderItem:options.renderItem,
             bindItem:options.bindItem,
+            groupItems:options.groupItems || null,
+            renderSectionHeader:options.renderSectionHeader || null,
+            onRender:options.onRender || null,
             exportOffer:options.exportOffer,
             probeAccept:options.probeAccept,
             title:options.title,
@@ -800,9 +803,12 @@
         this.root.className = 'inventory-sort-controls';
 
         var filterOptions = options.filterOptions || [];
+        this.sectionJumpBar = options.sectionJumpBar || null;
         this.filterGroup = null;
         this.filterSelect = null;
-        if (filterOptions.length) {
+        if (this.sectionJumpBar && this.sectionJumpBar.root) {
+            this.root.appendChild(this.sectionJumpBar.root);
+        } else if (filterOptions.length) {
             var filterLabel = Object.prototype.hasOwnProperty.call(options, 'filterLabel')
                 ? String(options.filterLabel || '') : '分类';
             this.filterControl = new InventoryFilterControl({options:filterOptions, label:filterLabel,
@@ -852,6 +858,7 @@
     };
     InventorySortControls.prototype.setDisabled = function(disabled) {
         if (this.filterControl) this.filterControl.setDisabled(disabled);
+        if (this.sectionJumpBar && typeof this.sectionJumpBar.setDisabled === 'function') this.sectionJumpBar.setDisabled(disabled);
         if (this.authoritySelect) this.authoritySelect.disabled = !!disabled;
         if (this.commitButton) this.commitButton.disabled = !!disabled;
     };
@@ -863,6 +870,10 @@
         if (this.filterControl) {
             this.filterControl.destroy();
             this.filterControl = null;
+        }
+        if (this.sectionJumpBar && typeof this.sectionJumpBar.destroy === 'function') {
+            this.sectionJumpBar.destroy();
+            this.sectionJumpBar = null;
         }
     };
 

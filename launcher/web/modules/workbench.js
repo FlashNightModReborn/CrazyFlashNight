@@ -616,8 +616,20 @@
         this.root.setAttribute('role', options.role || 'listbox');
         if (options.multiselectable) this.root.setAttribute('aria-multiselectable', 'true');
         this._items = [];
+        this.lastSections = [];
         this._selectedKey = null;
     }
+
+    GridRenderer.prototype._makeSectionHeader = function(section, existingNode) {
+        if (typeof this.options.renderSectionHeader === 'function') {
+            return this.options.renderSectionHeader(section, this.root.ownerDocument, existingNode || null);
+        }
+        var el = existingNode || makeElement('div', 'workbench-grid-section');
+        el.setAttribute('data-workbench-section', String(section.id));
+        el.setAttribute('role', 'presentation');
+        el.textContent = String(section.label || '') + (section.count != null ? ' (' + section.count + ')' : '');
+        return el;
+    };
 
     GridRenderer.prototype.render = function(items, renderOptions) {
         renderOptions = renderOptions || {};
@@ -633,40 +645,57 @@
             activeFocusIndex = activeFocusables.indexOf(document.activeElement);
         }
         this._items = (items || []).slice();
+        this.lastSections = [];
         if (!this._items.length) {
             clearElement(this.root);
             var empty = makeElement('div', 'workbench-grid-empty');
             empty.textContent = this.options.emptyText || '暂无项目';
             this.root.appendChild(empty);
         } else {
-            var existingByKey = Object.create(null);
+            var grouped = typeof this.options.groupItems === 'function' ? this.options.groupItems(this._items) : null;
+            var sections = grouped && Array.isArray(grouped.sections) && grouped.sections.length ? grouped.sections : null;
+            if (sections) {
+                this.lastSections = sections;
+                if (Array.isArray(grouped.orderedItems)) this._items = grouped.orderedItems.slice();
+            }
+            var existingByKey = Object.create(null), existingSections = Object.create(null);
             var existingChildren = Array.prototype.slice.call(this.root.children);
             for (var existingIndex = 0; existingIndex < existingChildren.length; existingIndex++) {
-                var existingKey = existingChildren[existingIndex].getAttribute('data-workbench-key');
-                if (existingKey != null && !Object.prototype.hasOwnProperty.call(existingByKey, existingKey))
-                    existingByKey[existingKey] = existingChildren[existingIndex];
+                var child = existingChildren[existingIndex];
+                var existingKey = child.getAttribute('data-workbench-key');
+                var sectionKey = child.getAttribute('data-workbench-section');
+                if (existingKey != null && !Object.prototype.hasOwnProperty.call(existingByKey, existingKey)) existingByKey[existingKey] = child;
+                else if (sectionKey != null && !Object.prototype.hasOwnProperty.call(existingSections, sectionKey)) existingSections[sectionKey] = child;
             }
-            var desiredNodes = [];
-            for (var i = 0; i < this._items.length; i++) {
-                var item = this._items[i];
-                var key = this.options.keyOf ? String(this.options.keyOf(item, i)) : String(i);
+            var self = this, desiredNodes = [], flatIndex = 0;
+            function buildItemNode(item, index, sectionId) {
+                var key = self.options.keyOf ? String(self.options.keyOf(item, index)) : String(index);
                 var node = existingByKey[key];
                 var reuse = !!node && renderOptions.forceItemRender !== true && node.__workbenchItem === item;
                 if (!reuse) {
-                    node = this.options.renderItem ? this.options.renderItem(item, i) : makeElement('div');
+                    node = self.options.renderItem ? self.options.renderItem(item, index) : makeElement('div');
                     if (!node || node.nodeType !== 1) throw new Error('GridRenderer.renderItem must return an Element');
                 }
-                node.setAttribute('data-workbench-item', String(i));
+                node.setAttribute('data-workbench-item', String(index));
                 node.__workbenchItem = item;
-                node.__workbenchIndex = i;
+                node.__workbenchIndex = index;
                 node.setAttribute('data-workbench-key', key);
-                if (this._selectedKey != null && key === this._selectedKey) {
-                    node.classList.add('workbench-source-selected');
-                    EntityTile.setSelected(node, true);
-                }
-                if (!reuse && typeof this.options.bindItem === 'function') this.options.bindItem(node, item, i);
+                if (sectionId) node.setAttribute('data-divider-category', sectionId);
+                else if (node.removeAttribute) node.removeAttribute('data-divider-category');
+                if (self._selectedKey != null && key === self._selectedKey) { node.classList.add('workbench-source-selected'); EntityTile.setSelected(node, true); }
+                if (!reuse && typeof self.options.bindItem === 'function') self.options.bindItem(node, item, index);
                 desiredNodes.push(node);
                 delete existingByKey[key];
+            }
+            if (sections) {
+                for (var s = 0; s < sections.length; s++) {
+                    var section = sections[s], sid = String(section.id);
+                    var header = this._makeSectionHeader(section, existingSections[sid]);
+                    if (header) { desiredNodes.push(header); delete existingSections[sid]; }
+                    for (var si = 0; si < section.items.length; si++) buildItemNode(section.items[si], flatIndex++, sid);
+                }
+            } else {
+                for (var i = 0; i < this._items.length; i++) buildItemNode(this._items[i], i, '');
             }
             for (var desiredIndex = 0; desiredIndex < desiredNodes.length; desiredIndex++) {
                 var currentNode = this.root.children[desiredIndex] || null;
@@ -692,23 +721,33 @@
                 break;
             }
         }
+        if (typeof this.options.onRender === 'function') this.options.onRender(this.lastSections, this);
+    };
+
+    GridRenderer.prototype.scrollToSection = function(sectionId) {
+        if (!this.root || !this.root.querySelectorAll) return false;
+        var expected = String(sectionId || ''), headers = this.root.querySelectorAll('[data-workbench-section]'), header = null;
+        for (var i = 0; i < headers.length; i++) {
+            if (headers[i].getAttribute('data-workbench-section') === expected) { header = headers[i]; break; }
+        }
+        if (!header) return false;
+        if (typeof header.getBoundingClientRect === 'function' && typeof this.root.getBoundingClientRect === 'function') {
+            this.root.scrollTop = Math.max(0, this.root.scrollTop + (header.getBoundingClientRect().top - this.root.getBoundingClientRect().top) - 4);
+        } else if (typeof header.offsetTop === 'number') {
+            this.root.scrollTop = Math.max(0, header.offsetTop - Number(this.root.offsetTop || 0) - 4);
+        }
+        return true;
     };
 
     GridRenderer.prototype.findItemNode = function(target) {
         var node = target && target.closest ? target.closest('[data-workbench-item]') : null;
         return node && this.root.contains(node) ? node : null;
     };
-
     GridRenderer.prototype.itemFromTarget = function(target) {
         var node = this.findItemNode(target);
         return node ? { item: node.__workbenchItem, index: node.__workbenchIndex, node: node } : null;
     };
-
-    GridRenderer.prototype.itemAtPoint = function(clientX, clientY) {
-        var target = document.elementFromPoint(clientX, clientY);
-        return this.itemFromTarget(target);
-    };
-
+    GridRenderer.prototype.itemAtPoint = function(clientX, clientY) { return this.itemFromTarget(document.elementFromPoint(clientX, clientY)); };
     GridRenderer.prototype.setSelectedKey = function(key) {
         this._selectedKey = key == null ? null : String(key);
         var nodes = this.root.querySelectorAll('[data-workbench-key]');
@@ -718,12 +757,7 @@
             EntityTile.setSelected(nodes[i], selected);
         }
     };
-
-    GridRenderer.prototype.destroy = function() {
-        clearElement(this.root);
-        this._items = [];
-        this._selectedKey = null;
-    };
+    GridRenderer.prototype.destroy = function() { clearElement(this.root); this._items = []; this.lastSections = []; this._selectedKey = null; };
 
     function ContainerViewAdapter(options) {
         options = options || {};
@@ -734,17 +768,15 @@
         this.renderItem = options.renderItem || function() { return makeElement('div'); };
         this.bindItem = options.bindItem || null;
         this.keyOf = options.keyOf || null;
+        this.groupItems = options.groupItems || null;
+        this.renderSectionHeader = options.renderSectionHeader || null;
+        this.onRender = options.onRender || null;
         this.exportOfferHandler = options.exportOffer || null;
         this.probeAcceptHandler = options.probeAccept || null;
     }
-
     ContainerViewAdapter.prototype.items = function() { return this.getItems() || []; };
-    ContainerViewAdapter.prototype.exportOffer = function(item, hit) {
-        return this.exportOfferHandler ? this.exportOfferHandler(item, hit) : null;
-    };
-    ContainerViewAdapter.prototype.probeAccept = function(offer, hit) {
-        return this.probeAcceptHandler ? this.probeAcceptHandler(offer, hit) : { accepted: false, reason: 'unsupported' };
-    };
+    ContainerViewAdapter.prototype.exportOffer = function(item, hit) { return this.exportOfferHandler ? this.exportOfferHandler(item, hit) : null; };
+    ContainerViewAdapter.prototype.probeAccept = function(offer, hit) { return this.probeAcceptHandler ? this.probeAcceptHandler(offer, hit) : { accepted: false, reason: 'unsupported' }; };
 
     function GridContainerView(options) {
         options = options || {};
@@ -758,28 +790,17 @@
         this.root.setAttribute('data-item-model', this.adapter.itemModel);
         this.chrome = new ViewChrome({ kicker: options.kicker, title: options.title, meta: options.meta });
         this.renderer = new GridRenderer({
-            className: options.gridClassName || '',
-            emptyText: options.emptyText,
-            renderItem: this.adapter.renderItem,
-            bindItem: this.adapter.bindItem,
-            keyOf: this.adapter.keyOf
+            className: options.gridClassName || '', emptyText: options.emptyText,
+            renderItem: this.adapter.renderItem, bindItem: this.adapter.bindItem, keyOf: this.adapter.keyOf,
+            groupItems: this.adapter.groupItems, renderSectionHeader: this.adapter.renderSectionHeader, onRender: this.adapter.onRender
         });
         this.root.appendChild(this.chrome.root);
         this.root.appendChild(this.renderer.root);
         this._mounted = false;
     }
-
-    GridContainerView.prototype.mount = function(container) {
-        container.appendChild(this.root);
-        this._mounted = true;
-    };
-    GridContainerView.prototype.unmount = function() {
-        if (this.root.parentNode) this.root.parentNode.removeChild(this.root);
-        this._mounted = false;
-    };
-    GridContainerView.prototype.render = function() {
-        this.renderer.render(this.adapter.items());
-    };
+    GridContainerView.prototype.mount = function(container) { container.appendChild(this.root); this._mounted = true; };
+    GridContainerView.prototype.unmount = function() { if (this.root.parentNode) this.root.parentNode.removeChild(this.root); this._mounted = false; };
+    GridContainerView.prototype.render = function() { this.renderer.render(this.adapter.items()); };
     GridContainerView.prototype.exportOffer = function(item, hit) { return this.adapter.exportOffer(item, hit); };
     GridContainerView.prototype.probeAccept = function(offer, hit) { return this.adapter.probeAccept(offer, hit); };
 
@@ -788,58 +809,38 @@
         options = options || {};
         this.layoutMode = options.layoutMode || 'full';
         this._gridClassName = options.gridClassName || '';
-
         var adapter = new ContainerViewAdapter({
-            instanceKey: options.instanceKey,
-            instancePolicy: options.instancePolicy,
-            itemModel: options.itemModel || 'owned',
-            getItems: options.getItems || function() { return []; },
-            keyOf: options.keyOf || null,
-            renderItem: options.renderItem || function() { return makeElement('div'); },
-            bindItem: options.bindItem || null,
-            exportOffer: options.exportOffer || null,
-            probeAccept: options.probeAccept || null
+            instanceKey: options.instanceKey, instancePolicy: options.instancePolicy, itemModel: options.itemModel || 'owned',
+            getItems: options.getItems || function() { return []; }, keyOf: options.keyOf || null,
+            renderItem: options.renderItem || function() { return makeElement('div'); }, bindItem: options.bindItem || null,
+            groupItems: options.groupItems || null, renderSectionHeader: options.renderSectionHeader || null, onRender: options.onRender || null,
+            exportOffer: options.exportOffer || null, probeAccept: options.probeAccept || null
         });
         this.adapter = adapter;
-
         this.view = new GridContainerView({
-            adapter: adapter,
-            title: options.title,
-            kicker: options.kicker,
-            meta: options.meta,
-            className: options.className,
-            gridClassName: this._effectiveGridClassName(),
-            emptyText: options.emptyText,
-            allowedSlots: options.allowedSlots
+            adapter: adapter, title: options.title, kicker: options.kicker, meta: options.meta,
+            className: options.className, gridClassName: this._effectiveGridClassName(),
+            emptyText: options.emptyText, allowedSlots: options.allowedSlots
         });
         this.view.viewKind = options.viewKind || this.view.viewKind;
         if (options.toolbar) this.view.chrome.setToolbar(options.toolbar);
-
         this.renderer = this.view.renderer;
         this.root = this.view.root;
         this.chrome = this.view.chrome;
         this.view.itemGrid = this;
-        if (options.densityController && typeof options.densityController.register === 'function') {
-            options.densityController.register(this);
-        }
+        if (options.densityController && typeof options.densityController.register === 'function') options.densityController.register(this);
     }
 
     ItemGrid.prototype._effectiveGridClassName = function() {
         return this._gridClassName + (this.layoutMode === 'compact' ? ' item-grid-compact' : '');
     };
-
     ItemGrid.prototype.setLayoutMode = function(mode) {
-        if (mode !== 'full' && mode !== 'compact') return false;
-        if (this.layoutMode === mode) return false;
+        if ((mode !== 'full' && mode !== 'compact') || this.layoutMode === mode) return false;
         this.layoutMode = mode;
         this.renderer.root.classList.toggle('item-grid-compact', mode === 'compact');
         return true;
     };
-
-    ItemGrid.prototype.render = function() {
-        this.view.render();
-    };
-
+    ItemGrid.prototype.render = function() { this.view.render(); };
     ItemGrid.getLayoutMode = function(panelId, defaultMode) {
         try {
             var v = window.localStorage.getItem('cf7.itemgrid.mode.' + panelId);
@@ -847,21 +848,17 @@
         } catch (e) {}
         return defaultMode === 'full' ? 'full' : 'compact';
     };
-
     ItemGrid.setLayoutMode = function(panelId, mode) {
         try { window.localStorage.setItem('cf7.itemgrid.mode.' + panelId, mode); } catch (e) {}
     };
-
     ItemGrid.createToggle = function(panelId, currentMode, callback) {
         currentMode = currentMode === 'compact' ? 'compact' : 'full';
         var group = makeElement('div', 'item-grid-mode-switch item-grid-mode-toggle');
         group.setAttribute('role', 'group');
         group.setAttribute('aria-label', '物品格布局');
-
         var label = makeElement('span', 'item-grid-mode-label');
         label.textContent = '布局';
         group.appendChild(label);
-
         var buttons = {};
         function updateSelection(mode) {
             currentMode = mode;
@@ -872,7 +869,6 @@
                 buttons[key].setAttribute('aria-pressed', active ? 'true' : 'false');
             }
         }
-
         function addOption(mode, text, title) {
             var button = document.createElement('button');
             button.type = 'button';
@@ -893,14 +889,9 @@
             buttons[mode] = button;
             group.appendChild(button);
         }
-
         addOption('full', '完整', '显示名称、价格与物品状态');
         addOption('compact', '紧凑', '使用完整图标瓦片，一屏查看更多物品');
-        group.setLayoutMode = function(mode) {
-            if (mode !== 'full' && mode !== 'compact') return false;
-            updateSelection(mode);
-            return true;
-        };
+        group.setLayoutMode = function(mode) { if (mode !== 'full' && mode !== 'compact') return false; updateSelection(mode); return true; };
         updateSelection(currentMode);
         return group;
     };
@@ -915,7 +906,6 @@
         this._targets = [];
         this._listeners = [];
     }
-
     GridDensityController.prototype._elementOf = function(target) {
         if (!target) return null;
         if (target instanceof ItemGrid) return target.renderer && target.renderer.root;
@@ -923,7 +913,6 @@
         if (target.root && target.root.classList) return target.root;
         return target.classList ? target : null;
     };
-
     GridDensityController.prototype.register = function(target) {
         var element = this._elementOf(target);
         if (!element) return false;
@@ -933,53 +922,34 @@
         else element.classList.toggle(this.compactClass, this.mode === 'compact');
         return true;
     };
-
     GridDensityController.prototype.unregister = function(target) {
-        for (var i = this._targets.length - 1; i >= 0; i--) {
-            if (this._targets[i] === target) this._targets.splice(i, 1);
-        }
+        for (var i = this._targets.length - 1; i >= 0; i--) { if (this._targets[i] === target) this._targets.splice(i, 1); }
     };
-
     GridDensityController.prototype.setMode = function(mode) {
         if (mode !== 'full' && mode !== 'compact') return false;
         var changed = this.mode !== mode;
         this.mode = mode;
         ItemGrid.setLayoutMode(this.panelId, mode);
         for (var i = 0; i < this._targets.length; i++) {
-            var target = this._targets[i];
-            var element = this._elementOf(target);
+            var target = this._targets[i], element = this._elementOf(target);
             if (!element) continue;
             if (target instanceof ItemGrid) target.setLayoutMode(mode);
             else element.classList.toggle(this.compactClass, mode === 'compact');
         }
-        if (changed) {
-            for (i = 0; i < this._listeners.length; i++) this._listeners[i](mode);
-        }
+        if (changed) { for (i = 0; i < this._listeners.length; i++) this._listeners[i](mode); }
         return changed;
     };
-
     GridDensityController.prototype.createToggle = function(callback) {
         var self = this;
-        return ItemGrid.createToggle(this.panelId, this.mode, function(mode) {
-            self.setMode(mode);
-            if (typeof callback === 'function') callback(mode);
-        });
+        return ItemGrid.createToggle(this.panelId, this.mode, function(mode) { self.setMode(mode); if (typeof callback === 'function') callback(mode); });
     };
-
     GridDensityController.prototype.subscribe = function(listener) {
         if (typeof listener !== 'function') return function() {};
         var self = this;
         this._listeners.push(listener);
-        return function() {
-            var index = self._listeners.indexOf(listener);
-            if (index >= 0) self._listeners.splice(index, 1);
-        };
+        return function() { var index = self._listeners.indexOf(listener); if (index >= 0) self._listeners.splice(index, 1); };
     };
-
-    GridDensityController.prototype.destroy = function() {
-        this._targets = [];
-        this._listeners = [];
-    };
+    GridDensityController.prototype.destroy = function() { this._targets = []; this._listeners = []; };
 
     return {
         DualPaneShell: DualPaneShell,

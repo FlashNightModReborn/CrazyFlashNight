@@ -85,7 +85,7 @@
     grid-template-columns:repeat(auto-fill,var(--workbench-compact-tile-size,48px));
     grid-auto-rows:var(--workbench-compact-tile-size,48px);
     gap:var(--workbench-compact-gap,4px);
-    padding:6px;
+    padding:var(--workbench-compact-padding,6px);
     align-content:start;
     justify-content:start;
     scrollbar-gutter:stable;
@@ -122,9 +122,9 @@
 .npcshop-owned-grid.item-grid-compact .item-card-auxiliary { display:none; }
 .item-grid-compact .inventory-slot-icon-frame,
 .npcshop-owned-grid.item-grid-compact .inventory-slot-icon-frame {
-    width:42px;
-    height:42px;
-    flex:0 0 42px;
+    width:var(--workbench-compact-frame-size,42px);
+    height:var(--workbench-compact-frame-size,42px);
+    flex:0 0 var(--workbench-compact-frame-size,42px);
 }
 .item-grid-compact .inventory-slot-icon,
 .item-grid-compact .inventory-owned-icon,
@@ -164,6 +164,11 @@
     align-content:start;
     justify-content:start;
     scrollbar-gutter:stable;
+}
+:is([data-workbench-skin="shop"],[data-workbench-skin="inventory"],[data-workbench-skin="npcshop"]) .npcshop-catalog-grid.item-grid-compact,
+.npcshop-catalog-grid.item-grid-compact,
+.item-grid-compact .npcshop-catalog-grid {
+    grid-auto-rows:auto;
 }
 
 /* KShop compact icon tile:
@@ -314,6 +319,7 @@
     position:absolute;
     right:2px;
     top:2px;
+    z-index:6;
     min-width:16px;
     height:16px;
     color:#d7dbe0;
