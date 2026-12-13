@@ -695,6 +695,270 @@
         buttons[index].focus();
     };
 
+    var DIVIDER_CATEGORIES = [
+        {id:'weapon', label:'武器', order:0},
+        {id:'armor', label:'防具', order:1},
+        {id:'potion', label:'药剂', order:2},
+        {id:'ammo', label:'弹药', order:3},
+        {id:'grenade', label:'手雷', order:4},
+        {id:'consumable', label:'消耗品', order:5},
+        {id:'material', label:'材料', order:6},
+        {id:'collection', label:'情报与收集', order:7},
+        {id:'other', label:'其他', order:8}
+    ];
+    var MATERIAL_DIVIDER_CATEGORIES = [
+        {id:'food', label:'食材', order:0},
+        {id:'drink', label:'酒水', order:1},
+        {id:'mod', label:'插件', order:2},
+        {id:'general', label:'通用材料', order:3}
+    ];
+    var EMPTY_DIVIDER_CATEGORY = {id:'empty', label:'空位', order:99};
+
+    function unwrapDividerItem(entry) {
+        if (entry && entry.item && typeof entry.item === 'object') return entry.item;
+        if (entry && entry.presentation && typeof entry.presentation === 'object') return entry.presentation;
+        return entry || {};
+    }
+
+    function dividerById(id, list) {
+        list = list || DIVIDER_CATEGORIES;
+        for (var i = 0; i < list.length; i++) {
+            if (list[i].id === id) return list[i];
+        }
+        return list[list.length - 1];
+    }
+
+    function dividerCategory(entry) {
+        if (entry && Object.prototype.hasOwnProperty.call(entry, 'occupied') && !entry.occupied) {
+            return EMPTY_DIVIDER_CATEGORY;
+        }
+        var item = unwrapDividerItem(entry);
+        var rawMajor = text(item.majorType != null ? item.majorType : item.type);
+        var major = majorDefinition(rawMajor).id;
+        var use = text(item.use || item.subType || item.subtype || '');
+        if (major === 'weapon') return dividerById('weapon');
+        if (major === 'armor') return dividerById('armor');
+        if (major === 'material' || use === '材料') return dividerById('material');
+        if (major === 'consumable') {
+            if (use === '药剂') return dividerById('potion');
+            if (use === '弹夹') return dividerById('ammo');
+            if (use === '手雷') return dividerById('grenade');
+            return dividerById('consumable');
+        }
+        if (major === 'collection' || item.itemKind === 'intelligence'
+                || rawMajor === '情报' || use === '情报') {
+            return dividerById('collection');
+        }
+        return dividerById('other');
+    }
+
+    function materialDividerCategory(entry) {
+        var item = unwrapDividerItem(entry);
+        var typeId = text(item.typeId || '');
+        var recipes = Array.isArray(item.recipePurposeIds) ? item.recipePurposeIds : [];
+        if (typeId === 'equipment_mod') return dividerById('mod', MATERIAL_DIVIDER_CATEGORIES);
+        if (recipes.indexOf('recipe:调酒') >= 0) return dividerById('drink', MATERIAL_DIVIDER_CATEGORIES);
+        if (typeId === 'food') return dividerById('food', MATERIAL_DIVIDER_CATEGORIES);
+        return dividerById('general', MATERIAL_DIVIDER_CATEGORIES);
+    }
+
+    function sameDividerCategory(left, right) {
+        if (!left || !right) return false;
+        var a = dividerCategory(left);
+        var b = dividerCategory(right);
+        return a.id !== 'empty' && b.id !== 'empty' && a.id === b.id;
+    }
+
+    function collectDividerSections(defs, buckets) {
+        var sections = [];
+        var orderedItems = [];
+        for (var k = 0; k < defs.length; k++) {
+            var def = defs[k];
+            var list = buckets[def.id];
+            if (!list || !list.length) continue;
+            sections.push({id:def.id, label:def.label, order:def.order, count:list.length, items:list});
+            for (var m = 0; m < list.length; m++) orderedItems.push(list[m]);
+        }
+        return {sections:sections, orderedItems:orderedItems};
+    }
+
+    function groupItemsByDivider(items, options) {
+        items = Array.isArray(items) ? items : [];
+        options = options || {};
+        var includeEmpty = options.includeEmpty === true;
+        var buckets = Object.create(null);
+        for (var i = 0; i < DIVIDER_CATEGORIES.length; i++) buckets[DIVIDER_CATEGORIES[i].id] = [];
+        if (includeEmpty) buckets.empty = [];
+        for (var j = 0; j < items.length; j++) {
+            var entry = items[j];
+            var isEmpty = entry && Object.prototype.hasOwnProperty.call(entry, 'occupied') && !entry.occupied;
+            if (isEmpty && !includeEmpty) continue;
+            var cat = isEmpty ? EMPTY_DIVIDER_CATEGORY : dividerCategory(entry);
+            if (!buckets[cat.id]) buckets.other.push(entry);
+            else buckets[cat.id].push(entry);
+        }
+        var defs = includeEmpty ? DIVIDER_CATEGORIES.concat([EMPTY_DIVIDER_CATEGORY]) : DIVIDER_CATEGORIES;
+        var result = collectDividerSections(defs, buckets);
+        if (options.hideEmptyOnly !== false && result.sections.length === 1 && result.sections[0].id === 'empty') {
+            return {sections:[], orderedItems:result.orderedItems};
+        }
+        return result;
+    }
+
+    function groupMaterialsByDivider(items) {
+        items = Array.isArray(items) ? items : [];
+        var buckets = Object.create(null);
+        for (var i = 0; i < MATERIAL_DIVIDER_CATEGORIES.length; i++) buckets[MATERIAL_DIVIDER_CATEGORIES[i].id] = [];
+        for (var j = 0; j < items.length; j++) {
+            var cat = materialDividerCategory(items[j]);
+            (buckets[cat.id] || buckets.general).push(items[j]);
+        }
+        return collectDividerSections(MATERIAL_DIVIDER_CATEGORIES, buckets);
+    }
+
+    function updateSectionHeaderElement(node, section) {
+        if (!node || !section) return node;
+        node.className = 'workbench-grid-section';
+        node.setAttribute('data-workbench-section', String(section.id));
+        node.setAttribute('data-divider-category', String(section.id));
+        node.setAttribute('role', 'presentation');
+        var labelNode = node.querySelector && node.querySelector('.workbench-grid-section-label');
+        var countNode = node.querySelector && node.querySelector('.workbench-grid-section-count');
+        var lineNode = node.querySelector && node.querySelector('.workbench-grid-section-line');
+        var doc = node.ownerDocument || (typeof document !== 'undefined' ? document : null);
+        if (!labelNode && doc) {
+            labelNode = doc.createElement('span');
+            labelNode.className = 'workbench-grid-section-label';
+            node.appendChild(labelNode);
+        }
+        if (!countNode && doc) {
+            countNode = doc.createElement('span');
+            countNode.className = 'workbench-grid-section-count';
+            node.appendChild(countNode);
+        }
+        if (!lineNode && doc) {
+            lineNode = doc.createElement('span');
+            lineNode.className = 'workbench-grid-section-line';
+            lineNode.setAttribute('aria-hidden', 'true');
+            node.appendChild(lineNode);
+        }
+        if (labelNode) labelNode.textContent = String(section.label || '');
+        if (countNode) countNode.textContent = String(section.count != null ? section.count : '');
+        return node;
+    }
+
+    function createSectionHeaderElement(section, doc, existingNode) {
+        doc = doc || (existingNode && existingNode.ownerDocument)
+            || (typeof document !== 'undefined' ? document : null);
+        if (!doc && !existingNode) return null;
+        return updateSectionHeaderElement(existingNode || doc.createElement('div'), section);
+    }
+
+    function SectionJumpBar(options) {
+        options = options || {};
+        this._document = options.document || (typeof document !== 'undefined' ? document : null);
+        this.root = this._document.createElement('div');
+        this.root.className = 'workbench-section-jump' + (options.className ? ' ' + options.className : '');
+        this.root.setAttribute('role', 'navigation');
+        this.root.setAttribute('aria-label', options.ariaLabel || '分类跳转');
+        this.includeEmpty = options.includeEmpty === true;
+        this.onJump = typeof options.onJump === 'function' ? options.onJump : function() {};
+        this.disabled = false;
+        this._activeId = '';
+        this._sections = [];
+        this._keyHandler = this._onKeyDown.bind(this);
+        this.root.addEventListener('keydown', this._keyHandler);
+        this.setSections([]);
+    }
+
+    SectionJumpBar.prototype.setSections = function(sections) {
+        var list = Array.isArray(sections) ? sections : [];
+        var visible = [];
+        for (var i = 0; i < list.length; i++) {
+            if (!list[i] || (!this.includeEmpty && list[i].id === 'empty') || !list[i].count) continue;
+            visible.push(list[i]);
+        }
+        this._sections = visible;
+        var doc = this._document;
+        var active = doc && doc.activeElement;
+        var restoreFocusId = active && this.root.contains(active)
+            ? active.getAttribute('data-section-jump') : '';
+        while (this.root.firstChild) this.root.removeChild(this.root.firstChild);
+        if (!visible.length) {
+            this.root.hidden = true;
+            this._activeId = '';
+            return;
+        }
+        this.root.hidden = false;
+        var self = this;
+        var foundActive = false;
+        for (var j = 0; j < visible.length; j++) {
+            var sec = visible[j];
+            var isActive = this._activeId === sec.id;
+            if (isActive) foundActive = true;
+            var btn = doc.createElement('button');
+            btn.type = 'button';
+            btn.className = 'workbench-section-jump-btn' + (isActive ? ' active' : '');
+            btn.setAttribute('data-section-jump', sec.id);
+            btn.setAttribute('data-audio-cue', 'select');
+            btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+            btn.disabled = this.disabled;
+            var labelNode = doc.createElement('span');
+            labelNode.textContent = sec.label;
+            var countNode = doc.createElement('small');
+            countNode.textContent = String(sec.count);
+            btn.appendChild(labelNode);
+            btn.appendChild(countNode);
+            (function(id) {
+                btn.addEventListener('click', function() {
+                    if (self.disabled) return;
+                    self.setActive(id);
+                    self.onJump(id);
+                });
+            })(sec.id);
+            this.root.appendChild(btn);
+        }
+        if (!foundActive) this._activeId = '';
+        if (restoreFocusId) {
+            var restored = this.root.querySelector('[data-section-jump="' + restoreFocusId + '"]');
+            if (restored && !restored.disabled && typeof restored.focus === 'function') restored.focus();
+        }
+    };
+
+    SectionJumpBar.prototype.setActive = function(sectionId) {
+        this._activeId = sectionId == null ? '' : String(sectionId);
+        var buttons = this.root.querySelectorAll('[data-section-jump]');
+        for (var i = 0; i < buttons.length; i++) {
+            var match = this._activeId !== '' && buttons[i].getAttribute('data-section-jump') === this._activeId;
+            buttons[i].classList.toggle('active', match);
+            buttons[i].setAttribute('aria-pressed', match ? 'true' : 'false');
+        }
+    };
+
+    SectionJumpBar.prototype.setDisabled = function(disabled) {
+        this.disabled = !!disabled;
+        var buttons = this.root.querySelectorAll('button');
+        for (var i = 0; i < buttons.length; i++) buttons[i].disabled = this.disabled;
+    };
+
+    SectionJumpBar.prototype._onKeyDown = function(event) {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight'
+                && event.key !== 'Home' && event.key !== 'End') return;
+        var buttons = Array.prototype.slice.call(this.root.querySelectorAll('button:not(:disabled)'));
+        var index = buttons.indexOf(this._document && this._document.activeElement);
+        if (index < 0 || !buttons.length) return;
+        event.preventDefault();
+        if (event.key === 'Home') index = 0;
+        else if (event.key === 'End') index = buttons.length - 1;
+        else index = (index + (event.key === 'ArrowRight' ? 1 : -1) + buttons.length) % buttons.length;
+        buttons[index].focus();
+    };
+
+    SectionJumpBar.prototype.destroy = function() {
+        this.root.removeEventListener('keydown', this._keyHandler);
+        while (this.root.firstChild) this.root.removeChild(this.root.firstChild);
+    };
+
     FilterNavigator.prototype.destroy = function() {
         this.root.removeEventListener('keydown', this._keyHandler);
         this.setBreadcrumbHost(null);
@@ -717,6 +981,17 @@
         expandSingleChildren:expandSingleChildren,
         matchesPath:matchesPath,
         matchesAnyPath:matchesAnyPath,
+        dividerCategories:DIVIDER_CATEGORIES,
+        emptyDividerCategory:EMPTY_DIVIDER_CATEGORY,
+        materialDividerCategories:MATERIAL_DIVIDER_CATEGORIES,
+        dividerCategory:dividerCategory,
+        materialDividerCategory:materialDividerCategory,
+        sameDividerCategory:sameDividerCategory,
+        groupItemsByDivider:groupItemsByDivider,
+        groupMaterialsByDivider:groupMaterialsByDivider,
+        updateSectionHeaderElement:updateSectionHeaderElement,
+        createSectionHeaderElement:createSectionHeaderElement,
+        SectionJumpBar:SectionJumpBar,
         FilterNavigator:FilterNavigator
     };
 });

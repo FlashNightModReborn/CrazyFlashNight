@@ -317,7 +317,7 @@ function auditPluginBuild() {
         const meleeBranch = findBranch(switchNode, 'use', 'weapontype:近战,weapontype:压制近战');
         if (expectNode(errors, '矩锁多点挂槽板.gunBranch', gunBranch)) {
             expectEqual(errors, '矩锁多点挂槽板.power', textAt(gunBranch, 'percentage', 'power'), '5');
-            expectEqual(errors, '矩锁多点挂槽板.criticalhit', textAt(gunBranch, 'softOverride', 'criticalhit'), '10');
+            expectEqual(errors, '矩锁多点挂槽板.criticalhit', textAt(gunBranch, 'merge', 'criticalhit'), '10');
             expectEqual(errors, '矩锁多点挂槽板.NOAH', childText(gunBranch, 'provideTags'), 'NOAH');
         }
         if (expectNode(errors, '矩锁多点挂槽板.meleeBranch', meleeBranch)) {

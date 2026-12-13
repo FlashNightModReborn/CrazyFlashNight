@@ -401,4 +401,37 @@
             </rewardPack>
         </data>
     </item>
+    <item>
+        <name>书中餐食补给包</name>
+        <displayname>书中餐食补给包</displayname>
+        <icon>材料盒子</icon>
+        <type>消耗品</type>
+        <use>礼包</use>
+        <price>0</price>
+        <description>内含牛肉罐头×2、番茄炒蛋×1、清炒花菜×1。 打开后在待领取中领取；插件需自行安装。仅供本次书中历险使用。</description>
+        <data>
+            <level>0</level>
+            <weight>0</weight>
+            <rewardPack>
+                <mode>fixed</mode>
+                <entries>
+                    <entry>
+                        <itemName>牛肉罐头</itemName>
+                        <quantityMin>2</quantityMin>
+                        <quantityMax>2</quantityMax>
+                    </entry>
+                    <entry>
+                        <itemName>番茄炒蛋</itemName>
+                        <quantityMin>1</quantityMin>
+                        <quantityMax>1</quantityMax>
+                    </entry>
+                    <entry>
+                        <itemName>清炒花菜</itemName>
+                        <quantityMin>1</quantityMin>
+                        <quantityMax>1</quantityMax>
+                    </entry>
+                </entries>
+            </rewardPack>
+        </data>
+    </item>
 </root>

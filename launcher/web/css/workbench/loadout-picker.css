@@ -255,8 +255,21 @@
     padding:0 3px 0 0;
     overflow:visible;
 }
+.character-build-section-jump {
+    position:sticky;
+    top:0;
+    z-index:6;
+    padding:2px 3px 5px 0;
+    background:var(--wb-surface);
+}
 .character-build-candidate-list.item-grid-compact {
+    --workbench-compact-tile-size:40px;
+    --workbench-compact-frame-size:34px;
+    --workbench-compact-icon-size:32px;
+    --workbench-compact-gap:3px;
+    --workbench-compact-padding:4px 3px 4px 0;
     grid-template-columns:repeat(auto-fill,var(--workbench-compact-tile-size));
+    gap:var(--workbench-compact-gap);
     justify-content:start;
     padding:4px 3px 4px 0;
 }

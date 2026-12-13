@@ -644,3 +644,115 @@
 :is([data-workbench-skin="shop"],[data-workbench-skin="inventory"]) .kshop-checkout-btn:hover:not(:disabled) { background:color-mix(in srgb,var(--wb-accent) 82%,var(--wb-text)); border-color:color-mix(in srgb,var(--wb-accent) 55%,var(--wb-text)); box-shadow:none; text-shadow:none; }
 :is([data-workbench-skin="shop"],[data-workbench-skin="inventory"]) .kshop-checkout-btn:disabled { opacity:.25; }
 .workbench-shell.kshop-write-busy .workbench-slot { border-color:color-mix(in srgb,var(--wb-warning) 35%,var(--wb-line)); }
+
+/* ── Single-screen category dividers & same-screen scroll jump bar ──────── */
+.workbench-grid-section {
+    grid-column:1 / -1;
+    flex:1 0 100%;
+    width:100%;
+    max-width:100%;
+    min-width:0;
+    box-sizing:border-box;
+    align-self:start;
+    display:flex;
+    align-items:center;
+    gap:7px;
+    min-height:20px;
+    margin:4px 0 0;
+    padding:2px 6px;
+    border:1px solid color-mix(in srgb,var(--wb-section-accent,var(--wb-muted)) 28%,var(--wb-line));
+    background:color-mix(in srgb,var(--wb-section-accent,var(--wb-muted)) 8%,var(--wb-surface-2));
+    --wb-section-accent:var(--wb-muted);
+    transition:border-color var(--wb-motion-micro) var(--wb-ease-standard),background-color var(--wb-motion-micro) var(--wb-ease-standard);
+}
+.workbench-grid-section:first-child { margin-top:0; }
+.workbench-grid-section::before {
+    content:"";
+    flex:0 0 3px;
+    height:11px;
+    background:var(--wb-section-accent,var(--wb-muted));
+}
+.workbench-grid-section[data-divider-category="weapon"] { --wb-section-accent:var(--wb-accent); }
+.workbench-grid-section[data-divider-category="armor"] { --wb-section-accent:var(--dls-crystal); }
+.workbench-grid-section[data-divider-category="potion"] { --wb-section-accent:var(--wb-semantic-success); }
+.workbench-grid-section[data-divider-category="ammo"] { --wb-section-accent:var(--theta-kinetic); }
+.workbench-grid-section[data-divider-category="grenade"] { --wb-section-accent:var(--wb-semantic-danger); }
+.workbench-grid-section[data-divider-category="consumable"] { --wb-section-accent:var(--wb-semantic-warning); }
+.workbench-grid-section[data-divider-category="material"] { --wb-section-accent:var(--wb-semantic-info); }
+.workbench-grid-section[data-divider-category="collection"] { --wb-section-accent:var(--wb-focus); }
+.workbench-grid-section[data-divider-category="food"] { --wb-section-accent:var(--wb-semantic-success); }
+.workbench-grid-section[data-divider-category="drink"] { --wb-section-accent:var(--wb-semantic-warning); }
+.workbench-grid-section[data-divider-category="mod"] { --wb-section-accent:var(--dls-crystal); }
+.workbench-grid-section[data-divider-category="general"] { --wb-section-accent:var(--wb-semantic-info); }
+.workbench-grid-section[data-divider-category="other"] { --wb-section-accent:var(--wb-muted); }
+.workbench-grid-section[data-divider-category="empty"] { --wb-section-accent:var(--wb-line-strong); }
+.workbench-grid-section[hidden],
+.workbench-section-jump[hidden] { display:none; }
+.workbench-grid-section-label {
+    flex:0 0 auto;
+    color:var(--wb-text);
+    font:700 10px/1 "Microsoft YaHei",sans-serif;
+    letter-spacing:.4px;
+    white-space:nowrap;
+}
+.workbench-grid-section-count {
+    flex:0 0 auto;
+    color:var(--wb-section-accent,var(--wb-muted));
+    font:700 10px/1 Consolas,monospace;
+}
+.workbench-grid-section-line {
+    flex:1 1 auto;
+    min-width:12px;
+    height:1px;
+    background:color-mix(in srgb,var(--wb-section-accent,var(--wb-muted)) 24%,var(--wb-line-faint));
+}
+.workbench-grid-section.workbench-drop-rejected { cursor:not-allowed; }
+.workbench-drag-incompatible {
+    opacity:.42;
+    transition:opacity var(--wb-motion-micro) var(--wb-ease-standard);
+}
+.workbench-section-jump {
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:3px;
+    min-width:0;
+    max-width:100%;
+    box-sizing:border-box;
+}
+.workbench-section-jump-btn {
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    height:22px;
+    padding:0 6px;
+    border:1px solid var(--wb-line);
+    background:var(--wb-bg);
+    color:var(--wb-muted);
+    font:10px/1 "Microsoft YaHei",sans-serif;
+    white-space:nowrap;
+    cursor:pointer;
+    transition:border-color var(--wb-motion-micro) var(--wb-ease-standard),color var(--wb-motion-micro) var(--wb-ease-standard),background-color var(--wb-motion-micro) var(--wb-ease-standard);
+}
+.workbench-section-jump-btn small {
+    color:var(--wb-muted);
+    font:10px/1 Consolas,monospace;
+}
+.workbench-section-jump-btn:hover:not(:disabled),
+.workbench-section-jump-btn:focus-visible:not(:disabled) {
+    color:var(--wb-text);
+    border-color:var(--wb-accent);
+    background:var(--wb-surface-2);
+}
+.workbench-section-jump-btn.active {
+    color:var(--wb-bg);
+    border-color:var(--wb-focus);
+    background:var(--wb-accent);
+}
+.workbench-section-jump-btn.active small {
+    color:var(--wb-bg);
+}
+.workbench-section-jump-btn:disabled {
+    opacity:.4;
+    cursor:not-allowed;
+}

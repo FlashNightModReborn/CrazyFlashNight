@@ -1,6 +1,6 @@
 <DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/眷属双刀/Symbol 918" itemID="6b0ad080-0000d221" lastModified="1722668398">
   <timeline>
-    <DOMTimeline name="Symbol 918" currentFrame="30">
+    <DOMTimeline name="Symbol 918" currentFrame="5">
       <layers>
         <DOMLayer name="Labels Layer" color="#BA6FB1">
           <frames>
@@ -24,7 +24,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Script Layer" color="#EC7593">
+        <DOMLayer name="Script Layer" color="#EC7593" current="true" isSelected="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <Actionscript>
@@ -3965,7 +3965,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 73" color="#B14FB0" current="true" isSelected="true">
+        <DOMLayer name="Layer 73" color="#B14FB0">
           <frames>
             <DOMFrame index="0" duration="193" keyMode="9728">
               <elements>
@@ -4005,10 +4005,7 @@ gotoAndPlay(_parent.近战招式);
             <DOMFrame index="0" duration="5" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="5" duration="195" keyMode="9728" soundName="音效/sound301.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="5" duration="195" keyMode="9728">
               <elements/>
             </DOMFrame>
           </frames>
@@ -4018,10 +4015,7 @@ gotoAndPlay(_parent.近战招式);
             <DOMFrame index="0" duration="14" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="14" duration="186" keyMode="9728" soundName="音效/sound67.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="14" duration="186" keyMode="9728">
               <elements/>
             </DOMFrame>
           </frames>
@@ -4031,10 +4025,7 @@ gotoAndPlay(_parent.近战招式);
             <DOMFrame index="0" duration="23" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="23" duration="177" keyMode="9728" soundName="音效/sound67.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="23" duration="177" keyMode="9728">
               <elements/>
             </DOMFrame>
           </frames>

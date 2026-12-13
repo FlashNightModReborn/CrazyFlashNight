@@ -1,18 +1,18 @@
 {
   "catalog": {
     "archiveOrderFirst": 0,
-    "archiveOrderLast": 237,
-    "authoredDirectPurposeReferenceCount": 27,
+    "archiveOrderLast": 238,
+    "authoredDirectPurposeReferenceCount": 28,
     "directPurposeCount": 2,
-    "entryCount": 238,
-    "equipmentTuningDistinctCount": 116,
+    "entryCount": 239,
+    "equipmentTuningDistinctCount": 117,
     "machineDerivedEquipmentTuningCount": 110,
     "path": "data/dictionaries/material_catalog.xml",
     "schemaVersion": 1,
     "typeCounts": {
       "equipment_mod": 110,
       "food": 50,
-      "general": 78
+      "general": 79
     }
   },
   "crafting": {
@@ -37,7 +37,7 @@
   },
   "generator": {
     "path": "tools/derive-material-catalog.py",
-    "sha256": "AA7F4D45D31466C6439A76D82175D321D01D5D8C37CEC1D5E73BCD5D0E6BC815",
+    "sha256": "322808E9E0E81F42825FC513F36044B40241CE2968E3940501F47EB1A36E27FF",
     "version": "material-catalog-producer.v2"
   },
   "infrastructure": {
@@ -49,7 +49,7 @@
   "inputs": [
     {
       "path": "data/dictionaries/material_catalog.xml",
-      "sha256": "3C36F1B051E511CC509970E0BB167BB50E88FFDFC06E4A0CE27D3234EA71EFCF"
+      "sha256": "FE0D4B081E0E98D2D047DA8FAA7C6AA714AF7318BB408183119B61D0FD0CB9F2"
     },
     {
       "path": "data/items/list.xml",
@@ -65,11 +65,11 @@
     },
     {
       "path": "data/items/消耗品_药剂.xml",
-      "sha256": "755BB5ADA22EA94DE392CA1214B694D01ECEF2938FB8F81304BC87037BC16F39"
+      "sha256": "4507A8F4E8B4E3001FF33B26A0E196C4F98CF35A1FA3EFFB63588CF742A57374"
     },
     {
       "path": "data/items/消耗品_药剂_食品.xml",
-      "sha256": "E1868D96367A40DD8A272B59B40EB2F30D708CA2C7084FE48AD6EAA1D3476545"
+      "sha256": "E402EA3465B2E1EA22AD89B0C49E46E6DFCF849BCE02F3C88863E65AA2DC9DE1"
     },
     {
       "path": "data/items/消耗品_药剂_九龙.xml",
@@ -81,7 +81,7 @@
     },
     {
       "path": "data/items/收集品_材料.xml",
-      "sha256": "DAB99348B05B5BE2EB5FBA2066F8DBB9359484FD0A6146CB5851D9B96BA69DCA"
+      "sha256": "A2F15930F6864D42F948B70BC50ADCD5CBE5378B093E6DE0C329D64E24A16981"
     },
     {
       "path": "data/items/收集品_材料_插件.xml",
@@ -129,7 +129,7 @@
     },
     {
       "path": "data/items/武器_刀_直剑.xml",
-      "sha256": "CFE4DBF1DEA1EA2A23DBD8D2E59BD59F27078E9E9E6739336FCF37A0767799C2"
+      "sha256": "ACCB644684DF9DF445DA230E68816D23EC9AA9A9365C0405940B1305F3368EE9"
     },
     {
       "path": "data/items/武器_刀_长刀.xml",
@@ -149,7 +149,7 @@
     },
     {
       "path": "data/items/武器_刀_短兵.xml",
-      "sha256": "8C7B6EB2784E666BF73EE6B391B44CD515E9EE434645D06A61FB734B1215431C"
+      "sha256": "2C68229C6C528C36320F4E262FFC47508B95C62F35D3D8DF4EC61D87CC19C11D"
     },
     {
       "path": "data/items/武器_刀_短柄.xml",
@@ -189,7 +189,7 @@
     },
     {
       "path": "data/items/武器_手枪_冲锋枪.xml",
-      "sha256": "9A7314B63AD4496D3467F9D5AA782651A17DBC77E67ED002E67837EE69FE2075"
+      "sha256": "21D2333AFCEBB9684A18DB4BA3B09C423FF29AFCA94B23139B38746CEEB21D69"
     },
     {
       "path": "data/items/武器_手枪_压制冲锋枪.xml",
@@ -209,11 +209,11 @@
     },
     {
       "path": "data/items/武器_手枪_大威力手枪.xml",
-      "sha256": "B361D82356552DC46D90D447976FDFEDB66BE5CBB26A2D12F459307A26F6A1A1"
+      "sha256": "180497DCAF060400A2E163E2DEB946E5D9FEB764D6D2772372E81E6BB756D8FD"
     },
     {
       "path": "data/items/武器_手枪_手枪.xml",
-      "sha256": "1B4BF46681A1079CB3E1E8B3201C8F7F8F95EFCB40F1366F30F78C2CDAE1089F"
+      "sha256": "AE904422B42FC14DDFC263FCDA983A0AAEDBA933B8DEE5A51BE719525C68DBCF"
     },
     {
       "path": "data/items/武器_手枪_特殊.xml",
@@ -229,7 +229,7 @@
     },
     {
       "path": "data/items/武器_长枪_冲锋枪.xml",
-      "sha256": "35C1DE96B9560523D348D02C338F89551A36A9AF178682350E804F81F3055EEC"
+      "sha256": "F4559E0061590F83A38002E37753B596CDD781751D34939355E82B77C2D0FE01"
     },
     {
       "path": "data/items/武器_长枪_压制机枪.xml",
@@ -253,7 +253,7 @@
     },
     {
       "path": "data/items/武器_长枪_战斗步枪.xml",
-      "sha256": "CE7F8B272D92BE7727A6715D772C226264F44557B831E1F1095E7ECF74542831"
+      "sha256": "EA82B975A639EFC6BFCB14EF974E5489BD81AE55EB57DA3AFBDDB2E65AE978FF"
     },
     {
       "path": "data/items/武器_长枪_机枪.xml",
@@ -265,11 +265,11 @@
     },
     {
       "path": "data/items/武器_长枪_狙击步枪.xml",
-      "sha256": "281C32E37D3895631C49AF3BEF2D9CDA651A9FFEBB3C1C6BC799B7B2DE6EC61C"
+      "sha256": "F7E7E3AF8290B059F5D9197F40BFA83C8532200E514224F8A6199451ACC27260"
     },
     {
       "path": "data/items/武器_长枪_突击步枪.xml",
-      "sha256": "0514A5F928F33E17D90265F81515DD82D7364EE9E6725D1BB487A0DC1F25341E"
+      "sha256": "EA8DAA47F917C837067FD6569E9A2FCE2E94394D7188B15345071C48B19D2766"
     },
     {
       "path": "data/items/武器_长枪_近战.xml",
@@ -277,11 +277,11 @@
     },
     {
       "path": "data/items/武器_长枪_霰弹枪.xml",
-      "sha256": "18D02353906A1386C08A39B0372FC53D227BB5D2BF122DE85EDDF9A059F12918"
+      "sha256": "D20B439B8C02F923BE088483B4092C5DD8E28572086498ABE42F1EEA63FBE639"
     },
     {
       "path": "data/items/消耗品_书中配给.xml",
-      "sha256": "ED7681414D0FC9FB71D5F63B7001DA2339F4B26AA8588585B98F3641E6A88B4A"
+      "sha256": "A47B8BCF16B5824D1119BC89807A09055067ABB5A057EB45EDBB034791B55EE6"
     },
     {
       "path": "data/items/消耗品_自选配给.xml",
@@ -353,11 +353,11 @@
     },
     {
       "path": "data/items/equipment_mods/高等材料_枪械专用.xml",
-      "sha256": "45DBC4706DB6D840292AE7EF051A9B68E2E1254E983EB13FAAC6BD03E45BA42B"
+      "sha256": "AEE374280D4C23B9391DB1E0C43E62C967693AAB6CDA9FA23CD1228F67B4C3CE"
     },
     {
       "path": "data/items/equipment_mods/高等材料_刀专用.xml",
-      "sha256": "C5DE2166A16A5FA047E74655DC63A68466E0117A51ABF92987F9ABE06FF23283"
+      "sha256": "6D89141F2A3B727439203D19F86B01DD5581C7DD449A84246F878D2A7336DCCE"
     },
     {
       "path": "data/items/equipment_mods/高等材料_拳专用.xml",
@@ -389,7 +389,7 @@
     },
     {
       "path": "data/equipment/equipment_config.xml",
-      "sha256": "429A5881CD56DF7F5BC5990687D30C26FECC3D3F52AD6E45FB79E567FCD306DF"
+      "sha256": "B9EF6CA0F1D284CE23274287C80F8C53AE1BA54FA14F44B1C2700CA42099013B"
     },
     {
       "path": "scripts/类定义/org/flashNight/arki/item/EquipmentTuningService.as",
@@ -414,5 +414,5 @@
     "sha256": "012D1415B7DA4E78F05E06D5728B1F33EF6E767A627DB35993E91A8EAEC3DDC8"
   },
   "schema": "cf7.material-dictionary-generated.v2",
-  "sourceDigest": "CF8608E4AF641F3FAB263F4345E8F2E4D9E84E9BA34F3758FA9DD4DEEDB1D2D9"
+  "sourceDigest": "AC20599EFACB6EF431FCEF67601C7ABC2455143804E15AACC342CD804EEF7278"
 }

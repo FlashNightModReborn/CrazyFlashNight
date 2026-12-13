@@ -51,8 +51,9 @@ var NpcShopKeeper = (function() {
         return {url:assetBase() + 'assets/dialogue-portraits/' + asset.uri,
             width:asset.width, height:asset.height, bounds:asset.bounds};
     }
-    // cover 适配再放大 12%（超出由 stage overflow 裁切）；纵向偏上锚定保留头部。
+    // cover 适配再放大 12%（超出由 stage overflow 裁切）；纵向偏上锚定保留头部，并下移 10px 避免过靠上。
     // bust 回退用 contain，避免 256px 胸像被放大到糊。
+    var PORTRAIT_TOP_OFFSET = 10;
     function fitPortrait(stage, img, asset, mode, retried) {
         var slotW = stage.clientWidth, slotH = stage.clientHeight;
         if (!slotW || !slotH) {
@@ -68,9 +69,9 @@ var NpcShopKeeper = (function() {
         img.style.width = (asset.width * scale).toFixed(2) + 'px';
         img.style.height = (asset.height * scale).toFixed(2) + 'px';
         img.style.left = ((slotW - bounds.width * scale) / 2 - bounds.x * scale).toFixed(2) + 'px';
-        img.style.top = mode === 'bust'
-            ? ((slotH - bounds.height * scale) / 2 - bounds.y * scale).toFixed(2) + 'px'
-            : ((slotH - bounds.height * scale) * 0.1 - bounds.y * scale).toFixed(2) + 'px';
+        img.style.top = (mode === 'bust'
+            ? (slotH - bounds.height * scale) / 2 - bounds.y * scale + PORTRAIT_TOP_OFFSET
+            : (slotH - bounds.height * scale) * 0.1 - bounds.y * scale + PORTRAIT_TOP_OFFSET).toFixed(2) + 'px';
     }
     function mountBust(stage, shopId, isCurrent, placeholder) {
         if (typeof ShopPortraits === 'undefined' || !ShopPortraits.resolveAsync) return;

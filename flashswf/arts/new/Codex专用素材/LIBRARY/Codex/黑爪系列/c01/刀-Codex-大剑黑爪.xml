@@ -1,0 +1,53 @@
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="Codex/黑爪系列/c01/刀-Codex-大剑黑爪" itemID="6bca7719-0092e758" lastModified="1723351058" lastUniqueIdentifier="4" linkageExportForAS="true" linkageIdentifier="刀-Codex-大剑黑爪">
+  <timeline>
+    <DOMTimeline name="刀-Codex-大剑黑爪">
+      <layers>
+        <DOMLayer name="Layer 1" color="#FF0000" locked="true" outline="true" useOutlineView="true" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Codex/黑爪系列/c01/原件/c01-01-判定使用" name="刀口位置3" centerPoint3DY="371.05">
+                  <matrix>
+                    <Matrix a="1.19999694824219" d="4.79954528808594" tx="-15" ty="268"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="Codex/黑爪系列/c01/原件/c01-01-判定使用" name="刀口位置1" centerPoint3DY="40.7">
+                  <matrix>
+                    <Matrix a="1.20001220703125" d="5.52017211914063" tx="-15" ty="40"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+                <DOMSymbolInstance libraryItemName="Codex/黑爪系列/c01/原件/c01-01-判定使用" name="刀口位置2" centerPoint3DX="32.8" centerPoint3DY="179.9">
+                  <matrix>
+                    <Matrix a="1.19998168945313" d="3.59947204589844" tx="-15" ty="178"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="黑爪总装" color="#626C88">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="Codex/黑爪系列/c01/c01-大剑黑爪总装" name="动画">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

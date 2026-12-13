@@ -2,22 +2,22 @@
   <timeline>
     <DOMTimeline name="Symbol 905">
       <layers>
-        <DOMLayer name="Layer 1" color="#4F4FFF" current="true" isSelected="true">
+        <DOMLayer name="Layer 1" color="#2A0723" current="true" isSelected="true">
           <frames>
             <DOMFrame index="0" motionTweenScale="false" keyMode="8192">
               <elements>
                 <DOMShape isFloating="true">
                   <fills>
                     <FillStyle index="1">
-                      <SolidColor/>
+                      <SolidColor color="#5A103F"/>
                     </FillStyle>
                     <FillStyle index="2">
                       <LinearGradient>
                         <matrix>
                           <Matrix a="0.175643920898438" b="-0.056304931640625" c="0.02850341796875" d="0.08892822265625" tx="-129.05" ty="-4.05"/>
                         </matrix>
-                        <GradientEntry color="#CCCCCC" ratio="0"/>
-                        <GradientEntry color="#333333" ratio="1"/>
+                        <GradientEntry color="#8D1E52" ratio="0"/>
+                        <GradientEntry color="#2A0A2E" ratio="1"/>
                       </LinearGradient>
                     </FillStyle>
                     <FillStyle index="3">
@@ -25,7 +25,7 @@
                         <matrix>
                           <Matrix a="0.115524291992188" b="0.05584716796875" c="-0.0414886474609375" d="0.0858306884765625" tx="-42.75" ty="-43.6"/>
                         </matrix>
-                        <GradientEntry color="#666666" ratio="0"/>
+                        <GradientEntry color="#5A103F" ratio="0"/>
                         <GradientEntry ratio="1"/>
                       </LinearGradient>
                     </FillStyle>

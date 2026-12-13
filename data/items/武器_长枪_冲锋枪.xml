@@ -206,8 +206,82 @@
           <inputDigest>fnv1a32:b30c470d</inputDigest>
           <auditRef>weapon:UMP:data</auditRef>
         </data>
+        <data_claw>
+          <dualWield>1</dualWield>
+          <pierce>1</pierce>
+          <damageType>1</damageType>
+          <shotgun>1</shotgun>
+          <magPrice>1000</magPrice>
+          <weightLayers>0.5</weightLayers>
+          <category>1</category>
+          <formula>1</formula>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:466a6723</inputDigest>
+          <auditRef>weapon:UMP:data_claw</auditRef>
+        </data_claw>
+        <data_fire>
+          <dualWield>1</dualWield>
+          <pierce>1</pierce>
+          <damageType>2</damageType>
+          <shotgun>1</shotgun>
+          <magPrice>8000</magPrice>
+          <weightLayers>1</weightLayers>
+          <category>1</category>
+          <formula>1</formula>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:5b4f5ce5</inputDigest>
+          <auditRef>weapon:UMP:data_fire</auditRef>
+        </data_fire>
+        <data_ice>
+          <dualWield>1</dualWield>
+          <pierce>1</pierce>
+          <damageType>2</damageType>
+          <shotgun>1</shotgun>
+          <magPrice>8000</magPrice>
+          <weightLayers>1</weightLayers>
+          <category>1</category>
+          <formula>1</formula>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:35956b54</inputDigest>
+          <auditRef>weapon:UMP:data_ice</auditRef>
+        </data_ice>
       </profiles>
     </balance>
+    <data_ice>
+      <level>43</level>
+      <dressup>枪-长枪-Codex-UMP墨冰</dressup>
+      <icon>Codex-UMP墨冰</icon>
+      <bullet>冰冷普通子弹</bullet>
+      <bulletrename>冰冷子弹</bulletrename>
+      <bullethit>冰汽</bullethit>
+      <clipname>能量电池</clipname>
+      <power>471</power>
+      <damagetype>魔法</damagetype>
+      <magictype>冷</magictype>
+    </data_ice>
+    <data_fire>
+      <level>43</level>
+      <dressup>枪-长枪-Codex-UMP狱火</dressup>
+      <icon>Codex-UMP狱火</icon>
+      <bullet>烈焰普通子弹</bullet>
+      <bulletrename>烈焰子弹</bulletrename>
+      <bullethit>烈焰火花</bullethit>
+      <clipname>能量电池</clipname>
+      <power>471</power>
+      <damagetype>魔法</damagetype>
+      <magictype>热</magictype>
+    </data_fire>
+    <data_claw>
+      <level>43</level>
+      <dressup>枪-长枪-Codex-UMP黑爪</dressup>
+      <icon>Codex-UMP黑爪</icon>
+      <power>621</power>
+      <damagetype>破击</damagetype>
+      <magictype>精英</magictype>
+    </data_claw>
   </item>
   <item weapontype="冲锋枪">
     <name>M1A1SMG</name>

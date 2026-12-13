@@ -1,4 +1,4 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/眷属单刀/Symbol 969" itemID="6b0ad080-0000d12f" lastModified="1691432164">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/眷属单刀/Symbol 969" itemID="6b0ad080-0000d12f" lastModified="1797152536">
   <timeline>
     <DOMTimeline name="Symbol 969">
       <layers>
@@ -227,11 +227,11 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 15" color="#C9CA38">
+        <DOMLayer name="Layer 15" color="#C9CA38" current="true" isSelected="true">
           <frames>
             <DOMFrame index="0" duration="49" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/眷属单刀/Symbol 960" symbolType="graphic" loop="loop">
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属单刀/Symbol 960" selected="true" symbolType="graphic" loop="loop">
                   <matrix>
                     <Matrix a="0.0899200439453125" b="0.021728515625" c="-0.021728515625" d="0.0899200439453125" tx="62.2" ty="-1.7"/>
                   </matrix>
@@ -275,7 +275,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 18" color="#4D7BDD" current="true" isSelected="true">
+        <DOMLayer name="Layer 18" color="#4D7BDD">
           <frames>
             <DOMFrame index="0" duration="49" keyMode="9728">
               <elements>

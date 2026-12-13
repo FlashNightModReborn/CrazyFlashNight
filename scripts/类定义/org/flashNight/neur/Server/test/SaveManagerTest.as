@@ -139,6 +139,7 @@ class org.flashNight.neur.Server.test.SaveManagerTest {
         test_launcher_snapshot_migrates_reward_inbox();
         test_replacePlayerContext_isolates_character_and_temporary_run();
         test_quickItem4_unpack_pack_and_context();
+        test_loadFromMydata_clamps_skill_level_above_maxLevel_without_sp_refund();
     }
 
     private static function runPrefetchTests():Void {
@@ -1917,6 +1918,39 @@ class org.flashNight.neur.Server.test.SaveManagerTest {
             "reward_inbox_launcher: migrated batch remains pending until a successful full save");
         sm._resetProtocol2ForTest();
         sm.clearPendingRewardInboxMigration();
+    }
+
+    private static function test_loadFromMydata_clamps_skill_level_above_maxLevel_without_sp_refund():Void {
+        var hadDefs:Boolean = _root.hasOwnProperty("技能表对象");
+        var prevDefs:Object = _root.技能表对象;
+        setUpForLoadTest();
+        try {
+            _root.技能表对象 = {
+                重力场: {Name:"重力场", Type:"超能力", MaxLevel:5},
+                闪现: {Name:"闪现", Type:"超能力", MaxLevel:10}
+            };
+            var md:Object = buildValidMydata();
+            md[0][6] = 50;
+            md[5] = [
+                ["重力场", 10, true, "超能力", true],
+                ["闪现", 3, true, "超能力", true],
+                ["损坏测试", -1, false, "超能力", true]
+            ];
+            var sm:SaveManager = SaveManager.getInstance();
+            var ok:Boolean = sm.loadFromMydata(md);
+            assert(ok == true, "clamp_skill_level: loadFromMydata succeeds");
+            assert(_root.主角技能表[0][1] == 5,
+                "clamp_skill_level: Gravity Field 10 clamped to 5");
+            assert(_root.主角技能表[1][1] == 3,
+                "clamp_skill_level: Flash 3 unchanged");
+            assert(_root.主角技能表[2][1] == -1,
+                "clamp_skill_level: invalid -1 left untouched");
+            assert(_root.技能点数 == 50,
+                "clamp_skill_level: SP unchanged without refund");
+        } finally {
+            if (hadDefs) _root.技能表对象 = prevDefs;
+            else delete _root.技能表对象;
+        }
     }
 
     // ── Phase 2: prefetch / receiveSavePush 测试 helpers ──

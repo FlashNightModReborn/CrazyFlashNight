@@ -1,0 +1,52 @@
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/地形灼烧发生器 副本" itemID="6b1e5ce2-0000155d" linkageExportForAS="true" linkageIdentifier="敌人-阿蒙地形灼烧">
+  <timeline>
+    <DOMTimeline name="地形灼烧发生器 副本">
+      <layers>
+        <DOMLayer name="控制" color="#4FFF4F" current="true" isSelected="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/地形灼烧发生器/控制" name="控制">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <Actionscript>
+                    <script><![CDATA[onClipEvent(load){
+   var 主 = this._parent;
+   // 参数可由单位属性覆盖；默认值对齐原版 Lv16 四星：40 点 / 0.167s（5 帧）
+   主.地形伤害数值 = (主.地形伤害数值 > 0) ? 主.地形伤害数值 : 40;
+   主.地形伤害间隔 = (主.地形伤害间隔 > 0) ? 主.地形伤害间隔 : 5;
+   主.计时 = random(主.地形伤害间隔);
+   主._visible = false;
+}
+onClipEvent(enterFrame){
+   var 主 = this._parent;
+   if(_root.地形伤害系数 == undefined){ _root.地形伤害系数 = 1; }
+   主.计时++;
+   if(主.计时 < 主.地形伤害间隔){ return; }
+   主.计时 = 0;
+   if(!(主.hp > 0)){ return; }
+   var 数值 = 主.地形伤害数值 * _root.地形伤害系数;
+   if(!(数值 > 0)){ return; }
+   // 全局扫描：只结算非本阵营、且 hp>50 的单位；不走子弹也不走伤害管线
+   var 阵营 = 主.是否为敌人;
+   var gw = _root.gameworld;
+   for(var k in gw){
+      var u = gw[k];
+      if(u == undefined || u == 主){ continue; }
+      if(u.hp == undefined || u.Z轴坐标 == undefined){ continue; }
+      if(u.是否为敌人 == 阵营){ continue; }
+      if(!(u.hp > 50)){ continue; }
+      u.hp -= 数值;
+   }
+}]]></script>
+                  </Actionscript>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

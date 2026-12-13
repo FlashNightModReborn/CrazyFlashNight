@@ -96,6 +96,17 @@
         return '操作失败，请重试。';
     }
 
+    function rejectMessage(reason) {
+        var map = {
+            withdraw_only:'暂存物资只支持取出。',
+            target_incompatible:'该物品需要自动归位，请点击下方“领取”，或 Ctrl 单击。',
+            target_occupied:'目标格已有其他物品，请选择空格或同物堆叠。',
+            category_mismatch:'不同类别的物品不能互换位置。',
+            same_container_empty_blocked:'背包已按类别分区，同类请直接互换位置；仅拆分堆叠可放入空位。'
+        };
+        return Object.prototype.hasOwnProperty.call(map, reason) ? map[reason] : '';
+    }
+
     function resolveExactSourceSlot(item, source, resolveSlot) {
         if (!item || !source || source.sourceKind !== 'inventory'
                 || source.containerId !== '背包' || typeof resolveSlot !== 'function') return null;
@@ -264,6 +275,159 @@
         });
     }
 
+    function getItemFilter() {
+        if (typeof ItemFilter !== 'undefined' && ItemFilter) return ItemFilter;
+        if (typeof require === 'function') {
+            try { return require('./item-filter.js'); } catch (_) {}
+        }
+        return null;
+    }
+
+    function defaultSameSlot(left, right) {
+        return !!left && !!right && left.containerId === right.containerId
+            && Number(left.slot) === Number(right.slot);
+    }
+
+    function defaultSlotRef(containerId, slot) {
+        return {
+            containerId:containerId,
+            slot:Number(slot.physicalSlot),
+            expectedLease:String(slot.slotLease || ''),
+            occupied:!!slot.occupied,
+            item:slot.item || null
+        };
+    }
+
+    function isPartialStackTransfer(sourceRef) {
+        var item = sourceRef && sourceRef.item;
+        var qty = sourceRef && sourceRef.quantity;
+        return qty != null && item && item.itemKind === 'stack'
+            && Number(qty) > 0 && Number(qty) < Number(item.quantity);
+    }
+
+    function evaluateTransfer(containerId, offer, hit, options) {
+        options = options || {};
+        if (containerId === 'stash') return {accepted:false, reason:'withdraw_only'};
+        var filterApi = getItemFilter();
+        if (offer && offer.subjectKind === 'stashEntry') {
+            var stashTarget = hit && hit.item;
+            if (!stashTarget || hit.containerDrop) return {accepted:false, reason:'unsupported'};
+            var stashItem = offer.sourceRef && offer.sourceRef.item || {};
+            if (containerId !== '背包' || stashItem.majorType === '收集品' || stashItem.majorType === '材料') {
+                return {accepted:false, reason:'target_incompatible'};
+            }
+            if (stashTarget.occupied && (stashItem.itemKind === 'equipment' || !stashTarget.item
+                    || stashTarget.item.name !== stashItem.name || stashTarget.item.itemKind === 'equipment')) {
+                return {accepted:false, reason:'target_occupied'};
+            }
+            var buildStashTargetRef = options.slotRef || defaultSlotRef;
+            return {accepted:true, operationId:'inventory.transfer',
+                targetRef:buildStashTargetRef(containerId, stashTarget),
+                hint:stashTarget.occupied ? 'merge' : 'move'};
+        }
+        if (!offer || offer.subjectKind !== 'ownedSlot') return {accepted:false, reason:'unsupported'};
+        var sourceRef = offer.sourceRef || {};
+        if (hit && hit.containerDrop) {
+            if (containerId !== '背包' || !sourceRef.containerId || sourceRef.containerId === containerId) {
+                return {accepted:false, reason:'unsupported'};
+            }
+            if (hit.sectionId && hit.sectionId !== 'empty' && filterApi
+                    && typeof filterApi.dividerCategory === 'function'
+                    && filterApi.dividerCategory(sourceRef.item).id !== hit.sectionId) {
+                return {accepted:false, reason:'category_mismatch'};
+            }
+            return {accepted:true, operationId:'inventory.autoTransfer',
+                targetRef:{containerId:containerId}, hint:'auto-transfer'};
+        }
+        var target = hit && hit.item;
+        if (!target) return {accepted:false, reason:'unsupported'};
+        var slotRefFn = options.slotRef || defaultSlotRef;
+        var sameSlotFn = options.samePhysicalSlot || defaultSameSlot;
+        var targetRef = slotRefFn(containerId, target);
+        if (sameSlotFn(sourceRef, targetRef)) return {accepted:false, reason:'same_slot'};
+        var involvesBackpack = containerId === '背包' || sourceRef.containerId === '背包';
+        var sourceItem = sourceRef.item || null;
+        if (target.occupied) {
+            var targetItem = target.item || null;
+            var sameStack = sourceItem && targetItem
+                && sourceItem.itemKind === 'stack' && targetItem.itemKind === 'stack'
+                && sourceItem.name === targetItem.name;
+            if (sameStack) {
+                return {accepted:true, operationId:'inventory.transfer', targetRef:targetRef, hint:'merge'};
+            }
+            if (involvesBackpack && filterApi && typeof filterApi.sameDividerCategory === 'function'
+                    && !filterApi.sameDividerCategory(sourceItem, targetItem)) {
+                return {accepted:false, reason:'category_mismatch'};
+            }
+            return {accepted:true, operationId:'inventory.transfer', targetRef:targetRef, hint:'swap'};
+        }
+        if (containerId === '背包' && sourceRef.containerId === '背包' && !isPartialStackTransfer(sourceRef)) {
+            return {accepted:false, reason:'same_container_empty_blocked'};
+        }
+        return {accepted:true, operationId:'inventory.transfer', targetRef:targetRef, hint:'move'};
+    }
+
+    function resolveDropTarget(clientX, clientY, views, activeOffer, doc) {
+        doc = doc || (typeof document !== 'undefined' ? document : null);
+        var target = doc && typeof doc.elementFromPoint === 'function' ? doc.elementFromPoint(clientX, clientY) : null;
+        views = Array.isArray(views) ? views : [];
+        for (var i = 0; i < views.length; i++) {
+            var view = views[i];
+            if (!view || !view.root || !view.root.contains || !view.root.contains(target)) continue;
+            var hit = view.renderer && view.renderer.itemFromTarget ? view.renderer.itemFromTarget(target) : null;
+            if (hit) {
+                var slotHit = {item:hit.item, node:hit.node};
+                var acceptance = activeOffer && typeof view.probeAccept === 'function'
+                    ? view.probeAccept(activeOffer, slotHit) : null;
+                if (acceptance && acceptance.reason === 'same_slot') {
+                    return {view:view, hit:slotHit, node:null, accepted:false};
+                }
+                return {view:view, hit:slotHit, node:hit.node,
+                    accepted:!acceptance || acceptance.accepted !== false};
+            }
+            if (view.containerId === '背包' && view.renderer && view.renderer.root
+                    && view.renderer.root.contains(target)
+                    && activeOffer && activeOffer.subjectKind === 'ownedSlot'
+                    && activeOffer.sourceRef && activeOffer.sourceRef.containerId !== view.containerId) {
+                var sectionNode = target && target.closest ? target.closest('[data-workbench-section]') : null;
+                if (sectionNode && !view.renderer.root.contains(sectionNode)) sectionNode = null;
+                var containerHit = {
+                    containerDrop:true,
+                    sectionId:sectionNode ? String(sectionNode.getAttribute('data-workbench-section') || '') : ''
+                };
+                var containerProbe = typeof view.probeAccept === 'function'
+                    ? view.probeAccept(activeOffer, containerHit) : {accepted:true};
+                return {view:view, hit:containerHit, node:sectionNode || view.renderer.root,
+                    accepted:containerProbe.accepted !== false};
+            }
+        }
+        return null;
+    }
+
+    function setDragCategoryVisual(backpackView, sourceItem) {
+        var root = backpackView && backpackView.renderer && backpackView.renderer.root;
+        if (!root || !root.querySelectorAll) return;
+        var prev = root.querySelectorAll('.workbench-drag-incompatible');
+        for (var p = 0; p < prev.length; p++) prev[p].classList.remove('workbench-drag-incompatible');
+        var filterApi = getItemFilter();
+        if (!sourceItem || !filterApi || typeof filterApi.dividerCategory !== 'function') return;
+        var sourceCat = filterApi.dividerCategory(sourceItem).id;
+        var headers = root.querySelectorAll('[data-workbench-section]');
+        for (var h = 0; h < headers.length; h++) {
+            var sid = headers[h].getAttribute('data-workbench-section');
+            if (sid && sid !== sourceCat && sid !== 'empty') {
+                headers[h].classList.add('workbench-drag-incompatible');
+            }
+        }
+        var cards = root.querySelectorAll('.inventory-slot-card.occupied');
+        for (var c = 0; c < cards.length; c++) {
+            var cat = cards[c].getAttribute('data-divider-category');
+            if (cat && cat !== sourceCat && !cards[c].classList.contains('is-dragging')) {
+                cards[c].classList.add('workbench-drag-incompatible');
+            }
+        }
+    }
+
     function createView(options) {
         options = options || {};
         var UI = options.inventoryUI;
@@ -275,6 +439,9 @@
             throw new Error('Inventory owned view requires presentation adapters and explicit state ports');
         }
         var containerId = String(options.containerId);
+        var filterApi = containerId === '背包' ? getItemFilter() : null;
+        var groupItems = filterApi && typeof filterApi.groupItemsByDivider === 'function'
+            ? function(items) { return filterApi.groupItemsByDivider(items, {includeEmpty:true}); } : null;
         var rowKey = options.keyOf || function(slot) { return slot.physicalSlot; };
         var interaction = authorityInteraction(options.getAuthorityState(), false);
         var ownedShell = null;
@@ -305,6 +472,13 @@
             bindItem:function(node, slot) {
                 options.bindSlot(containerId, node, slot, function() { return interaction; });
             },
+            groupItems:groupItems,
+            renderSectionHeader:filterApi ? filterApi.createSectionHeaderElement : null,
+            onRender:containerId === '背包' ? function(sections) {
+                if (ownedShell && ownedShell.view && ownedShell.view.__sectionJumpBar) {
+                    ownedShell.view.__sectionJumpBar.setSections(sections);
+                }
+            } : null,
             exportOffer:function(slot) {
                 if (options.exportOffer) return options.exportOffer(containerId, slot);
                 var state = options.getAuthorityState() || {};
@@ -316,23 +490,7 @@
             },
             probeAccept:function(offer, hit) {
                 if (options.probeAccept) return options.probeAccept(containerId, offer, hit);
-                var target = hit && hit.item;
-                if (containerId === 'stash') return {accepted:false, reason:'withdraw_only'};
-                if (offer && offer.subjectKind === 'stashEntry' && target) {
-                    var item = offer.sourceRef && offer.sourceRef.item || {};
-                    if (containerId !== '背包' || item.majorType === '收集品' || item.majorType === '材料')
-                        return {accepted:false, reason:'target_incompatible'};
-                    if (target.occupied && (item.itemKind === 'equipment' || !target.item
-                            || target.item.name !== item.name || target.item.itemKind === 'equipment'))
-                        return {accepted:false, reason:'target_occupied'};
-                    return {accepted:true,operationId:'inventory.transfer',
-                        targetRef:options.slotRef(containerId, target),hint:target.occupied ? 'merge' : 'move'};
-                }
-                if (!offer || offer.subjectKind !== 'ownedSlot' || !target) return {accepted:false, reason:'unsupported'};
-                var targetRef = options.slotRef(containerId, target);
-                if (options.samePhysicalSlot(offer.sourceRef, targetRef)) return {accepted:false, reason:'same_slot'};
-                return {accepted:true, operationId:'inventory.transfer', targetRef:targetRef,
-                    hint:target.occupied ? 'merge-or-swap' : 'move'};
+                return evaluateTransfer(containerId, offer, hit, options);
             },
             title:options.title,
             meta:'同步中',
@@ -372,8 +530,29 @@
         var toolbar = document.createElement('div');
         toolbar.className = 'inventory-warehouse-toolbar inventory-container-toolbar'
             + (options.pager ? ' inventory-battlebox-toolbar' : ' inventory-no-pager');
+        var filterApi = containerId === '背包' ? getItemFilter() : null;
+        var jumpBar = filterApi && typeof filterApi.SectionJumpBar === 'function'
+            ? new filterApi.SectionJumpBar({
+                document:document,
+                className:'inventory-section-jump',
+                ariaLabel:'背包分类跳转',
+                onJump:function(sectionId) {
+                    if (options.view && options.view.renderer && typeof options.view.renderer.scrollToSection === 'function') {
+                        options.view.renderer.scrollToSection(sectionId);
+                    }
+                    jumpBar.setActive(sectionId);
+                }
+            }) : null;
+        if (jumpBar && options.view) {
+            options.view.__sectionJumpBar = jumpBar;
+            if (options.view.renderer && Array.isArray(options.view.renderer.lastSections)) {
+                jumpBar.setSections(options.view.renderer.lastSections);
+            }
+        }
         var controls = new UI.InventorySortControls({
-            filterOptions:UI.categoryFilterOptions(), filterLabel:'', filterAriaLabel:containerId + '分类筛选',
+            filterOptions:jumpBar ? [] : UI.categoryFilterOptions(),
+            sectionJumpBar:jumpBar,
+            filterLabel:'', filterAriaLabel:containerId + '分类筛选',
             authorityOptions:options.allowAuthority === false ? [] : UI.authoritySortOptions(), authorityLabel:'', authorityAriaLabel:containerId + '整理方式',
             commitLabel:'整理' + containerId,
             onFilterChange:function(filterKey) {
@@ -462,6 +641,10 @@
         storageHelpSpec:storageHelpSpec,
         stashResultMessage:stashResultMessage,
         bindTooltip:bindTooltip,
+        evaluateTransfer:evaluateTransfer,
+        rejectMessage:rejectMessage,
+        resolveDropTarget:resolveDropTarget,
+        setDragCategoryVisual:setDragCategoryVisual,
         projectQuickSelection:projectQuickSelection,
         createPagedView:createPagedView,
         createView:createView,

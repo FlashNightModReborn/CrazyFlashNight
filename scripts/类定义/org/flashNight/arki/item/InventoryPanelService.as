@@ -1727,16 +1727,36 @@ class org.flashNight.arki.item.InventoryPanelService {
             var key:String = COMPARE_STAT_KEYS[i];
             var value = data == null ? undefined : data[key];
             if (key == "weight" && !isCompareStatNumber(value)) value = effective.weight;
+            else if (key == "criticalhit") value = extractCompareCritChance(value);
             if (!isCompareStatNumber(value)) continue;
             stats[key] = value;
             populated = true;
         }
-        if (isCompareStatNumber(data.criticalhit) || Number(_root.暴击率) > 0) {
-            stats.criticalCombined = CritResolver.combinedRate(data.criticalhit, Number(_root.暴击率));
-            stats.criticalBonus = Number(_root.暴击率) || 0;
+        var critChance:Number = extractCompareCritChance(data == null ? undefined : data.criticalhit);
+        var bonusCrit:Number = Number(_root.暴击率);
+        var hasBonusCrit:Boolean = isFinite(bonusCrit) && bonusCrit > 0;
+        if (isCompareStatNumber(critChance) || hasBonusCrit) {
+            stats.criticalCombined = CritResolver.combinedRate(
+                isCompareStatNumber(critChance) ? critChance : 0,
+                hasBonusCrit ? bonusCrit : 0
+            );
+            stats.criticalBonus = hasBonusCrit ? bonusCrit : 0;
             populated = true;
         }
         return populated ? stats : null;
+    }
+
+    private static function extractCompareCritChance(critValue):Number {
+        if (isCompareStatNumber(critValue)) {
+            return Number(critValue);
+        }
+        if (typeof critValue == "object" && critValue != null && critValue.chance != undefined) {
+            var chance:Number = Number(critValue.chance);
+            if (!isNaN(chance) && isFinite(chance) && chance > 0) {
+                return chance;
+            }
+        }
+        return Number.NaN;
     }
 
     private static function isCompareStatNumber(value):Boolean {

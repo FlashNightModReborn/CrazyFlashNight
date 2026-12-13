@@ -102,6 +102,20 @@
             <inputDigest>fnv1a32:d526a1b0</inputDigest>
             <auditRef>weapon:Glock 18:data</auditRef>
           </data>
+          <data_claw>
+            <dualWield>2</dualWield>
+            <pierce>1</pierce>
+            <damageType>1</damageType>
+            <shotgun>1</shotgun>
+            <magPrice>50</magPrice>
+            <weightLayers>0.5</weightLayers>
+            <category>1</category>
+            <formula>1</formula>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:f692b4ef</inputDigest>
+            <auditRef>weapon:Glock 18:data_claw</auditRef>
+          </data_claw>
           <data_fire>
             <dualWield>2</dualWield>
             <pierce>1</pierce>
@@ -158,6 +172,15 @@
         <damagetype>魔法</damagetype>
         <magictype>热</magictype>
       </data_fire>
+      <data_claw>
+        <level>40</level>
+        <dressup>枪-手枪-Codex-Glock 18黑爪</dressup>
+        <icon>Codex-Glock 18黑爪</icon>
+        <bullet>加强普通子弹</bullet>
+        <power>477</power>
+        <damagetype>破击</damagetype>
+        <magictype>精英</magictype>
+      </data_claw>
     </item>
   <item weapontype="冲锋枪">
       <name>MAC10</name>
@@ -358,8 +381,83 @@
             <inputDigest>fnv1a32:37807b32</inputDigest>
             <auditRef>weapon:Mp5 pdw:data</auditRef>
           </data>
+          <data_claw>
+            <dualWield>2</dualWield>
+            <pierce>1</pierce>
+            <damageType>1</damageType>
+            <shotgun>1</shotgun>
+            <magPrice>150</magPrice>
+            <weightLayers>0.5</weightLayers>
+            <category>1</category>
+            <formula>1</formula>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:f0c3e922</inputDigest>
+            <auditRef>weapon:Mp5 pdw:data_claw</auditRef>
+          </data_claw>
+          <data_fire>
+            <dualWield>2</dualWield>
+            <pierce>1</pierce>
+            <damageType>2</damageType>
+            <shotgun>1</shotgun>
+            <magPrice>8000</magPrice>
+            <weightLayers>1</weightLayers>
+            <category>1</category>
+            <formula>1</formula>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:c1c0369d</inputDigest>
+            <auditRef>weapon:Mp5 pdw:data_fire</auditRef>
+          </data_fire>
+          <data_ice>
+            <dualWield>2</dualWield>
+            <pierce>1</pierce>
+            <damageType>2</damageType>
+            <shotgun>1</shotgun>
+            <magPrice>8000</magPrice>
+            <weightLayers>1</weightLayers>
+            <category>1</category>
+            <formula>1</formula>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:307f4958</inputDigest>
+            <auditRef>weapon:Mp5 pdw:data_ice</auditRef>
+          </data_ice>
         </profiles>
       </balance>
+      <data_ice>
+        <level>42</level>
+        <dressup>枪-手枪-Codex-Mp5 pdw墨冰</dressup>
+        <icon>Codex-Mp5 pdw墨冰</icon>
+        <bullet>冰冷普通子弹</bullet>
+        <bulletrename>冰冷子弹</bulletrename>
+        <bullethit>冰汽</bullethit>
+        <clipname>能量电池</clipname>
+        <power>480</power>
+        <damagetype>魔法</damagetype>
+        <magictype>冷</magictype>
+      </data_ice>
+      <data_fire>
+        <level>42</level>
+        <dressup>枪-手枪-Codex-Mp5 pdw狱火</dressup>
+        <icon>Codex-Mp5 pdw狱火</icon>
+        <bullet>烈焰普通子弹</bullet>
+        <bulletrename>烈焰子弹</bulletrename>
+        <bullethit>烈焰火花</bullethit>
+        <clipname>能量电池</clipname>
+        <power>480</power>
+        <damagetype>魔法</damagetype>
+        <magictype>热</magictype>
+      </data_fire>
+      <data_claw>
+        <level>42</level>
+        <dressup>枪-手枪-Codex-Mp5 pdw黑爪</dressup>
+        <icon>Codex-Mp5 pdw黑爪</icon>
+        <bullet>加强普通子弹</bullet>
+        <power>534</power>
+        <damagetype>破击</damagetype>
+        <magictype>精英</magictype>
+      </data_claw>
     </item>
   <item weapontype="冲锋枪">
       <name>M3SMG</name>
@@ -726,6 +824,20 @@
             <inputDigest>fnv1a32:f72ce82c</inputDigest>
             <auditRef>weapon:MP40:data</auditRef>
           </data>
+          <data_claw>
+            <dualWield>2</dualWield>
+            <pierce>1</pierce>
+            <damageType>1</damageType>
+            <shotgun>1</shotgun>
+            <magPrice>1000</magPrice>
+            <weightLayers>0.5</weightLayers>
+            <category>1</category>
+            <formula>1</formula>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:f4691fdd</inputDigest>
+            <auditRef>weapon:MP40:data_claw</auditRef>
+          </data_claw>
           <data_fire>
             <dualWield>2</dualWield>
             <pierce>1</pierce>
@@ -780,6 +892,16 @@
         <damagetype>魔法</damagetype>
         <magictype>热</magictype>
       </data_fire>
+      <data_claw>
+        <level>44</level>
+        <dressup>枪-手枪-Codex-MP40黑爪</dressup>
+        <icon>Codex-MP40黑爪</icon>
+        <bullet>加强普通子弹</bullet>
+        <bulletrename>加强普通子弹</bulletrename>
+        <power>512</power>
+        <damagetype>破击</damagetype>
+        <magictype>精英</magictype>
+      </data_claw>
     </item>
   <item weapontype="冲锋枪">
       <name>APSstechkin</name>

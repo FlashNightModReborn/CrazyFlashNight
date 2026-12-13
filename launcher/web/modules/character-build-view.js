@@ -181,7 +181,17 @@ function(WorkbenchFocus, WorkbenchComponents,
                 }
                 return self._explainBlockedCandidate(candidate, context);
             },
-            onRetry:function(requestKey) { return self._retryCandidates(requestKey); }
+            onRetry:function(requestKey) { return self._retryCandidates(requestKey); },
+            groupItems:function(items) {
+                var IF = typeof window !== 'undefined' ? window.ItemFilter : null;
+                return IF && typeof IF.groupItemsByDivider === 'function' && self._candidateScope === 'backpack' && items.length
+                    ? IF.groupItemsByDivider(items, {includeEmpty:false}) : null;
+            },
+            renderSectionHeader:function(section, doc) {
+                var IF = typeof window !== 'undefined' ? window.ItemFilter : null;
+                return IF && typeof IF.createSectionHeaderElement === 'function' ? IF.createSectionHeaderElement(section, doc) : null;
+            },
+            onRender:function(info) { if (typeof self._syncCandidateSections === 'function') self._syncCandidateSections(info); }
         });
         this._installCandidateDrag();
         this._setCandidateState('unselected', [], '');

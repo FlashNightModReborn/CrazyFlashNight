@@ -1380,4 +1380,96 @@ test('discard presenters retain committed success while reporting an isolated su
     });
 });
 
+test('OwnedView transfer policy enforces same-category swaps, empty-slot lock, container autoTransfer, and keeps Battlebox untouched', function() {
+    const weaponA = {name:'步枪A', displayName:'步枪A', majorType:'武器', use:'长枪', itemKind:'equipment'};
+    const weaponB = {name:'手枪B', displayName:'手枪B', majorType:'武器', use:'手枪', itemKind:'equipment'};
+    const armorA = {name:'护甲A', displayName:'护甲A', majorType:'防具', use:'上装', itemKind:'equipment'};
+    const potionA = {name:'药剂A', displayName:'药剂A', majorType:'消耗品', use:'药剂', itemKind:'stack', quantity:4};
+    const potionB = {name:'药剂A', displayName:'药剂A', majorType:'消耗品', use:'药剂', itemKind:'stack', quantity:2};
+    const ammoA = {name:'弹夹A', displayName:'弹夹A', majorType:'消耗品', use:'弹夹', itemKind:'stack', quantity:10};
+    const slot = (id, s, item) => ({physicalSlot:s, slotLease:id + '.' + s, occupied:!!item, item:item || null});
+    const offer = (id, s, item, qty) => ({
+        subjectKind:'ownedSlot',
+        sourceRef:Object.assign({containerId:id, slot:s, expectedLease:id + '.' + s, occupied:!!item, item:item},
+            qty != null ? {quantity:qty} : {})
+    });
+
+    // Same-category swap inside Backpack -> allowed
+    const sameCat = OwnedView.evaluateTransfer('背包', offer('背包', 0, weaponA), {item:slot('背包', 1, weaponB)});
+    assert.strictEqual(sameCat.accepted, true);
+    assert.strictEqual(sameCat.operationId, 'inventory.transfer');
+    assert.strictEqual(sameCat.hint, 'swap');
+
+    // Cross-category swap inside Backpack (weapon vs potion, potion vs ammo) -> blocked with message
+    const diffCat1 = OwnedView.evaluateTransfer('背包', offer('背包', 0, weaponA), {item:slot('背包', 2, potionA)});
+    assert.strictEqual(diffCat1.accepted, false);
+    assert.strictEqual(diffCat1.reason, 'category_mismatch');
+    const diffCat2 = OwnedView.evaluateTransfer('背包', offer('背包', 2, potionA), {item:slot('背包', 3, ammoA)});
+    assert.strictEqual(diffCat2.accepted, false);
+    assert.strictEqual(diffCat2.reason, 'category_mismatch');
+    assert.strictEqual(typeof OwnedView.rejectMessage('category_mismatch'), 'string');
+    assert(OwnedView.rejectMessage('category_mismatch').length > 0);
+
+    // Cross-container cross-category swap involving Backpack -> blocked in both directions
+    assert.strictEqual(OwnedView.evaluateTransfer('背包', offer('战备箱', 0, armorA), {item:slot('背包', 0, weaponA)}).reason, 'category_mismatch');
+    assert.strictEqual(OwnedView.evaluateTransfer('战备箱', offer('背包', 0, weaponA), {item:slot('战备箱', 0, armorA)}).reason, 'category_mismatch');
+
+    // Same-name stack merge -> allowed
+    const merged = OwnedView.evaluateTransfer('背包', offer('背包', 2, potionA), {item:slot('背包', 4, potionB)});
+    assert.strictEqual(merged.accepted, true);
+    assert.strictEqual(merged.hint, 'merge');
+
+    // Backpack -> Backpack empty slot: whole item blocked, partial stack split allowed
+    const emptyWhole = OwnedView.evaluateTransfer('背包', offer('背包', 2, potionA), {item:slot('背包', 9, null)});
+    assert.strictEqual(emptyWhole.accepted, false);
+    assert.strictEqual(emptyWhole.reason, 'same_container_empty_blocked');
+    assert(OwnedView.rejectMessage('same_container_empty_blocked').length > 0);
+    const emptySplit = OwnedView.evaluateTransfer('背包', offer('背包', 2, potionA, 2), {item:slot('背包', 9, null)});
+    assert.strictEqual(emptySplit.accepted, true);
+    assert.strictEqual(emptySplit.hint, 'move');
+
+    // Cross-container drop onto empty Backpack slot -> allowed
+    const crossEmpty = OwnedView.evaluateTransfer('背包', offer('战备箱', 0, armorA), {item:slot('背包', 9, null)});
+    assert.strictEqual(crossEmpty.accepted, true);
+    assert.strictEqual(crossEmpty.hint, 'move');
+
+    // Cross-container containerDrop onto Backpack background or matching divider header -> autoTransfer; mismatched section -> reject
+    const bgDrop = OwnedView.evaluateTransfer('背包', offer('战备箱', 0, armorA), {containerDrop:true, sectionId:''});
+    assert.strictEqual(bgDrop.accepted, true);
+    assert.strictEqual(bgDrop.operationId, 'inventory.autoTransfer');
+    assert.deepStrictEqual(bgDrop.targetRef, {containerId:'背包'});
+    const matchHeaderDrop = OwnedView.evaluateTransfer('背包', offer('战备箱', 0, armorA), {containerDrop:true, sectionId:'armor'});
+    assert.strictEqual(matchHeaderDrop.accepted, true);
+    assert.strictEqual(matchHeaderDrop.operationId, 'inventory.autoTransfer');
+    const mismatchHeaderDrop = OwnedView.evaluateTransfer('背包', offer('战备箱', 1, weaponA), {containerDrop:true, sectionId:'armor'});
+    assert.strictEqual(mismatchHeaderDrop.accepted, false);
+    assert.strictEqual(mismatchHeaderDrop.reason, 'category_mismatch');
+
+    // Battlebox-to-Battlebox cross-category swap remains untouched
+    const bbCross = OwnedView.evaluateTransfer('战备箱', offer('战备箱', 0, weaponA), {item:slot('战备箱', 1, potionA)});
+    assert.strictEqual(bbCross.accepted, true);
+    assert.strictEqual(bbCross.hint, 'swap');
+
+    // resolveDropTarget probes item hits and cross-container header drops
+    const targetHeader = {
+        getAttribute:function(name) { return name === 'data-workbench-section' ? 'armor' : null; },
+        closest:function(sel) { return sel === '[data-workbench-section]' ? targetHeader : null; }
+    };
+    const backpackRoot = {contains:function(node) { return node === targetHeader; }};
+    const gridRoot = {contains:function(node) { return node === targetHeader; }};
+    const mockViews = [{
+        containerId:'背包',
+        root:backpackRoot,
+        renderer:{root:gridRoot, itemFromTarget:function() { return null; }},
+        probeAccept:function(o, h) { return OwnedView.evaluateTransfer('背包', o, h); }
+    }];
+    const resolvedMatch = OwnedView.resolveDropTarget(10, 10, mockViews, offer('战备箱', 0, armorA),
+        {elementFromPoint:function() { return targetHeader; }});
+    assert.strictEqual(resolvedMatch && resolvedMatch.accepted, true);
+    assert.strictEqual(resolvedMatch.hit.sectionId, 'armor');
+    const resolvedMismatch = OwnedView.resolveDropTarget(10, 10, mockViews, offer('战备箱', 1, weaponA),
+        {elementFromPoint:function() { return targetHeader; }});
+    assert.strictEqual(resolvedMismatch && resolvedMismatch.accepted, false);
+});
+
 process.stdout.write('Inventory workbench modules: ' + passed + '/' + passed + ' passed\n');

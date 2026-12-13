@@ -1,7 +1,7 @@
 """Import the approved R26 sheriff art into the owned library and two NPC maps.
 
-Sources stay outside the XFL. Rebuilding changes only our namespace and the four
-visual references in each existing NPC animation; dialogue/interaction is kept.
+The R26 inputs still set map art and icon registrations. The equipment XFL
+owns the revised drawings and the two distinct charge overlays.
 """
 from pathlib import Path
 import argparse, copy, hashlib, importlib.util, json, math, re, shutil
@@ -20,7 +20,19 @@ I = (1, 0, 0, 1, 0, 0)
 PARSER = E.XMLParser(remove_blank_text=False, strip_cdata=False)
 GENERATED = {}
 EXPORTS = {}
-REPORT = {'source': 'approved R26', 'conversion': {}, 'npcFits': []}
+REPORT = {'source': 'R26 + native equipment XFL', 'conversion': {}, 'npcFits': []}
+
+BATON_SAMPLES = (0, 2, 4, 6, 9, 11, 13, 15, 17, 19, 21, 24, 26, 28, 30)
+# Map NPCs and icon registration still use the archived R26 geometry. Only
+# the equipment library owns these drawings, including the 15 sampled poses.
+NATIVE_ART = (
+    {PREFIX + '部件/' + part for part in
+     ('身体', '上臂', '左下臂', '右下臂', '左手', '右手', '屁股', '左大腿', '右大腿', '小腿', '脚', '头盔', '警棍')}
+    | {PREFIX + '武器/警棍变形/帧%02d' % i for i in BATON_SAMPLES}
+    | {PREFIX + '战技/枪盾%s/帧%02d' % (face, i) for face in ('内侧', '外侧') for i in range(1, 15)}
+)
+CHARGE_LAYER = 'A04 蓄力标记底座'
+
 
 def load(name, path):
     spec = importlib.util.spec_from_file_location(name, path)
@@ -88,6 +100,27 @@ def write_xml(path, root):
     if not path.exists() or path.read_bytes() != data:
         path.write_bytes(data)
 
+def write_equipment():
+    library = OWNER / 'LIBRARY'
+    for name in GENERATED.keys() & NATIVE_ART:
+        root = E.parse(str(library / (name + '.xml')), PARSER).getroot()
+        if root.get('name') != name or root.get('symbolType') != 'graphic' or not root.findall('.//x:DOMShape', NS):
+            raise ValueError('Invalid native equipment art: ' + name)
+    for name, root in GENERATED.items():
+        if name not in NATIVE_ART:
+            write_xml(library / (name + '.xml'), root)
+    append_to_document(OWNER, GENERATED)
+
+
+def charge_layer(name):
+    # Frame 16 is dimmed only on the NPC. Read each timeline's own artwork.
+    root = E.parse(str(OWNER / 'LIBRARY' / (name + '.xml')), PARSER)
+    layers = root.findall('x:timeline/x:DOMTimeline/x:layers/x:DOMLayer[@name="%s"]' % CHARGE_LAYER, NS)
+    if len(layers) != 1 or layers[0].find('.//x:Actionscript', NS) is not None:
+        raise ValueError('Missing or invalid charge artwork: ' + name)
+    return layers[0]
+
+
 def native(svg, name, matrix=I):
     w = writer.Writer(svg)
     if name == '部件/头盔':
@@ -141,6 +174,7 @@ def append_to_document(rootdir, names):
         folders = node('folders', parent=doc)
     present = {e.get('href') for e in symbols}
     present_folders = {e.get('name') for e in folders}
+    original_counts = len(symbols), len(folders)
     for name in sorted(names):
         if name + '.xml' not in present:
             node('Include', {'href': name + '.xml', 'loadImmediate': 'false'}, symbols)
@@ -150,7 +184,8 @@ def append_to_document(rootdir, names):
             if folder not in present_folders:
                 node('DOMFolderItem', {'name': folder, 'isExpanded': 'false'}, folders)
                 present_folders.add(folder)
-    write_xml(docpath, doc)
+    if original_counts != (len(symbols), len(folders)):
+        write_xml(docpath, doc)
 
 def archive(source, registration, adapter):
     SOURCE.mkdir(parents=True, exist_ok=True)
@@ -282,7 +317,7 @@ def weapons(refs):
     motion_source = ROOT / 'flashswf/arts/new/Codex素材源稿/重装特勤-Q变形'
     motion = json.loads((motion_source / 'manifest.json').read_text('utf8'))
     assert motion['frameCount'] == 31
-    samples = [0,2,4,6,9,11,13,15,17,19,21,24,26,28,30]
+    samples = BATON_SAMPLES
     count = len(samples)
     artwork = node('DOMLayer', {'name': 'Q变形 / 固定握点侧柄折回', 'color': '#4FFF4F'})
     for i, entry in enumerate(motion['files']):
@@ -443,18 +478,25 @@ def npcs(refs):
     REPORT['npcSymbols'] = pose_names
     REPORT['mapDependencies'] = len(names)
 
-def finish():
-    for name, root in GENERATED.items():
-        write_xml(OWNER / 'LIBRARY' / (name + '.xml'), root)
-    append_to_document(OWNER, GENERATED)
+def update_anchor(name, instances):
+    # Keep other authors' layers at their original depths in the shared anchor.
     anchor_path = OWNER / 'LIBRARY/Codex专用素材.xml'
     anchor = E.parse(str(anchor_path), PARSER).getroot()
     layers = anchor.find('.//x:layers', NS)
-    for old in list(layers):
-        if old.get('name') == '重装特勤 R26':
-            layers.remove(old)
-    layers.append(layer('重装特勤 R26', [instance(name, clip=True) for key, name in EXPORTS.items() if key != "战技容器-特勤盾冲"]))
+    replacement = layer(name, instances)
+    old = layers.find('x:DOMLayer[@name="%s"]' % name, NS)
+    if old is None:
+        layers.append(replacement)
+    else:
+        replacement.tail = old.tail
+        layers.replace(old, replacement)
     write_xml(anchor_path, anchor)
+
+
+def finish():
+    # shield_rush.build() already wrote the combined equipment library.
+    REPORT['nativeEquipmentArt'] = sorted(GENERATED.keys() & NATIVE_ART)
+    update_anchor('重装特勤 R26', [instance(name, clip=True) for key, name in EXPORTS.items() if key != '战技容器-特勤盾冲'])
     REPORT['exports'] = EXPORTS
     REPORT['generatedSymbols'] = len(GENERATED)
     out = ROOT / 'tmp/former-sheriff-integration'

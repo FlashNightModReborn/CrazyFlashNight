@@ -1926,7 +1926,8 @@ class org.flashNight.arki.item.equipment.EquipmentTestSuite {
             {name: "测试大加暴击弹药", use: "长枪,手枪", stats: {flat: {criticalhit: 50}}},
             {name: "测试减暴击挂件", use: "长枪,手枪", stats: {flat: {criticalhit: -20}}},
             {name: "测试保底暴击弹药", use: "长枪,手枪", stats: {merge: {criticalhit: 30}}},
-            {name: "测试满血合并挂件", use: "长枪,手枪", stats: {merge: {criticalhit: "满血暴击"}}}
+            {name: "测试满血合并挂件", use: "长枪,手枪", stats: {merge: {criticalhit: "满血暴击"}}},
+            {name: "测试矩锁保底", use: "长枪", stats: {merge: {criticalhit: 10}}}
         ]);
 
         var registry:Object = {
@@ -1935,7 +1936,8 @@ class org.flashNight.arki.item.equipment.EquipmentTestSuite {
             测试大加暴击弹药: ModRegistry.getModData("测试大加暴击弹药"),
             测试减暴击挂件: ModRegistry.getModData("测试减暴击挂件"),
             测试保底暴击弹药: ModRegistry.getModData("测试保底暴击弹药"),
-            测试满血合并挂件: ModRegistry.getModData("测试满血合并挂件")
+            测试满血合并挂件: ModRegistry.getModData("测试满血合并挂件"),
+            测试矩锁保底: ModRegistry.getModData("测试矩锁保底")
         };
         var cfg:Object = EquipmentConfigManager.getFullConfig();
 
@@ -1975,6 +1977,24 @@ class org.flashNight.arki.item.equipment.EquipmentTestSuite {
         var rateMergedFullHp:Object = EquipmentCalculator.calculatePure(
             {name: "原生20加算枪", use: "长枪", data: {criticalhit: 20}},
             {level: 1, mods: ["测试满血合并挂件"]}, cfg, registry);
+        var matrixWithFlat:Object = EquipmentCalculator.calculatePure(
+            {name: "无暴击长枪", use: "长枪", data: {}},
+            {level: 1, mods: ["测试矩锁保底", "测试加暴击瞄具"]}, cfg, registry);
+        var matrixWithNativeHigh:Object = EquipmentCalculator.calculatePure(
+            {name: "原生30长枪", use: "长枪", data: {criticalhit: 30}},
+            {level: 1, mods: ["测试矩锁保底"]}, cfg, registry);
+        var matrixWithNativeFullHp:Object = EquipmentCalculator.calculatePure(
+            {name: "原生满血长枪", use: "长枪", data: {criticalhit: "满血暴击"}},
+            {level: 1, mods: ["测试矩锁保底"]}, cfg, registry);
+        var fullHpModWithFlat:Object = EquipmentCalculator.calculatePure(
+            {name: "无暴击长枪", use: "长枪", data: {}},
+            {level: 1, mods: ["测试满血合并挂件", "测试加暴击瞄具"]}, cfg, registry);
+        var dualMergeOrderA:Object = EquipmentCalculator.calculatePure(
+            {name: "无暴击长枪", use: "长枪", data: {}},
+            {level: 1, mods: ["测试满血合并挂件", "测试矩锁保底"]}, cfg, registry);
+        var dualMergeOrderB:Object = EquipmentCalculator.calculatePure(
+            {name: "无暴击长枪", use: "长枪", data: {}},
+            {level: 1, mods: ["测试矩锁保底", "测试满血合并挂件"]}, cfg, registry);
 
         var strNumProp:Object = {criticalhit: "40"};
         PropertyOperators.merge(strNumProp, {criticalhit: 30});
@@ -2003,6 +2023,16 @@ class org.flashNight.arki.item.equipment.EquipmentTestSuite {
             hybridZeroed.data.criticalhit === "满血暴击" &&
             typeof rateMergedFullHp.data.criticalhit == "object" &&
             rateMergedFullHp.data.criticalhit.cond === "fullHp" && rateMergedFullHp.data.criticalhit.chance === 20 &&
+            matrixWithFlat.data.criticalhit === 20 &&
+            matrixWithNativeHigh.data.criticalhit === 30 &&
+            typeof matrixWithNativeFullHp.data.criticalhit == "object" &&
+            matrixWithNativeFullHp.data.criticalhit.cond === "fullHp" && matrixWithNativeFullHp.data.criticalhit.chance === 10 &&
+            typeof fullHpModWithFlat.data.criticalhit == "object" &&
+            fullHpModWithFlat.data.criticalhit.cond === "fullHp" && fullHpModWithFlat.data.criticalhit.chance === 20 &&
+            typeof dualMergeOrderA.data.criticalhit == "object" &&
+            dualMergeOrderA.data.criticalhit.cond === "fullHp" && dualMergeOrderA.data.criticalhit.chance === 10 &&
+            typeof dualMergeOrderB.data.criticalhit == "object" &&
+            dualMergeOrderB.data.criticalhit.cond === "fullHp" && dualMergeOrderB.data.criticalhit.chance === 10 &&
             strNumProp.criticalhit === 40 &&
             emptyProp.criticalhit === 30 &&
             nullProp.criticalhit === 30 &&
@@ -2021,6 +2051,12 @@ class org.flashNight.arki.item.equipment.EquipmentTestSuite {
               "，hybridCapped=" + hybridCapped.data.criticalhit.chance +
               "，hybridZeroed=" + hybridZeroed.data.criticalhit +
               "，rateMergedFullHp=" + rateMergedFullHp.data.criticalhit.chance +
+              "，matrixFlat20=" + matrixWithFlat.data.criticalhit +
+              "，matrixHigh30=" + matrixWithNativeHigh.data.criticalhit +
+              "，matrixFullHp10=" + matrixWithNativeFullHp.data.criticalhit.chance +
+              "，fullHpFlat20=" + fullHpModWithFlat.data.criticalhit.chance +
+              "，dualOrderA=" + dualMergeOrderA.data.criticalhit.chance +
+              "，dualOrderB=" + dualMergeOrderB.data.criticalhit.chance +
               "，strNum=" + strNumProp.criticalhit +
               "，empty=" + emptyProp.criticalhit + "，null=" + nullProp.criticalhit +
               "，fnPreserved=" + (fnProp.criticalhit === customCritFn) + "）\n";

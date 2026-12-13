@@ -3505,7 +3505,9 @@ if (new URLSearchParams(location.search).get('visual') !== 'battlebox-real-icons
                 && document.querySelector('.inventory-owned-battlebox .inventory-slot-card[data-physical-slot="2"] [data-icon="镜之虎彻"]')
                 && standaloneDefaultCompact && standaloneFullCopyVisible && standaloneCompactReadable
                 && document.querySelectorAll('.inventory-sort-controls').length === 2
-                && document.querySelectorAll('.inventory-category-filter').length === 2
+                && document.querySelectorAll('.inventory-owned-battlebox .inventory-category-filter').length === 1
+                && !!document.querySelector('.inventory-owned-backpack .inventory-section-jump')
+                && document.querySelectorAll('.inventory-owned-backpack .workbench-grid-section').length >= 1
                 && document.querySelectorAll('.inventory-authority-sort').length === 2
                 && normalTuningButtons.length === 0
                 && !!normalTuningSwitch
@@ -3648,6 +3650,112 @@ if (new URLSearchParams(location.search).get('visual') !== 'battlebox-real-icons
                 && Host.state.inventory.背包[1] && !Host.state.inventory.战备箱[1]
                 && InventoryWorkbench.debugState().coordinator.requests[0].limit === 50
                 && InventoryWorkbench.debugState().coordinator.requests[1].limit === 40);
+
+        var backpackDividerIds = Array.prototype.map.call(
+            document.querySelectorAll('.inventory-owned-backpack [data-workbench-section]'),
+            function(node){ return node.getAttribute('data-workbench-section'); }
+        );
+        var backpackJumpIds = Array.prototype.map.call(
+            document.querySelectorAll('.inventory-owned-backpack .inventory-section-jump [data-section-jump]'),
+            function(node){ return node.getAttribute('data-section-jump'); }
+        );
+        assert('workbench-ui3-dividers','背包使用同屏分类分割线与跳转条，战备箱保持原有分页与筛选控件',
+            backpackDividerIds.join(',') === 'weapon,potion,material,empty'
+                && backpackJumpIds.join(',') === 'weapon,potion,material'
+                && document.querySelectorAll('.inventory-owned-battlebox [data-workbench-section]').length === 0
+                && !!document.querySelector('.inventory-owned-battlebox .inventory-category-filter'),
+            JSON.stringify({dividers:backpackDividerIds, jumps:backpackJumpIds}));
+
+        function clearWorkbenchSelection() {
+            var selected = document.querySelector('.workbench-source-selected');
+            if (selected) selected.click();
+        }
+        var swapPolicyBefore = countInventoryCmd('swap'), movePolicyBefore = countInventoryCmd('move');
+        clearWorkbenchSelection();
+        click('.inventory-owned-backpack [data-physical-slot="1"]');
+        click('.inventory-owned-backpack [data-physical-slot="0"]');
+        await wait(220);
+        var crossCatToast = Toast.messages[Toast.messages.length - 1] || '';
+        clearWorkbenchSelection();
+        click('.inventory-owned-backpack [data-physical-slot="1"]');
+        click('.inventory-owned-backpack [data-physical-slot="3"]');
+        await wait(30);
+        var emptyLockToast = Toast.messages[Toast.messages.length - 1] || '';
+        clearWorkbenchSelection();
+        click('.inventory-owned-backpack [data-physical-slot="1"]');
+        click('.inventory-owned-battlebox [data-physical-slot="2"]');
+        await waitFor(function(){ return countInventoryCmd('swap') === swapPolicyBefore + 1
+            && !InventoryWorkbench.debugState().coordinator.busyOwner; }, 600);
+        clearWorkbenchSelection();
+        click('.inventory-owned-battlebox [data-physical-slot="0"]');
+        click('.inventory-owned-battlebox [data-physical-slot="2"]');
+        await waitFor(function(){ return countInventoryCmd('swap') === swapPolicyBefore + 2
+            && !InventoryWorkbench.debugState().coordinator.busyOwner; }, 600);
+        assert('workbench-ui3-swap-policy','背包禁止跨类互换与同容器拖空，同类别允许互换且战备箱保留自由互换',
+            countInventoryCmd('move') === movePolicyBefore
+                && countInventoryCmd('swap') === swapPolicyBefore + 2
+                && crossCatToast.indexOf('不同类别') >= 0
+                && emptyLockToast.indexOf('已按类别分区') >= 0
+                && Host.state.inventory.背包[1].name === '镜之虎彻'
+                && Host.state.inventory.战备箱[2].name === '背包药剂',
+            JSON.stringify({swap:countInventoryCmd('swap') - swapPolicyBefore,
+                move:countInventoryCmd('move') - movePolicyBefore,
+                crossCatToast:crossCatToast, emptyLockToast:emptyLockToast}));
+
+        clearWorkbenchSelection();
+        var bpDragWeapon = document.querySelector('.inventory-owned-backpack [data-physical-slot="1"]');
+        var bpDragPotion = document.querySelector('.inventory-owned-backpack [data-physical-slot="0"]');
+        var bpPotionHeader = document.querySelector('.inventory-owned-backpack [data-workbench-section="potion"]');
+        bpDragWeapon.scrollIntoView({block:'center'});
+        bpDragPotion.scrollIntoView({block:'center'});
+        var dragFromRect = bpDragWeapon.getBoundingClientRect(), dragPotionRect = bpDragPotion.getBoundingClientRect();
+        var dragSwapBefore = countInventoryCmd('swap'), dragMoveBefore = countInventoryCmd('move');
+        dispatchPointer(bpDragWeapon, 'pointerdown', 91, dragFromRect.left + dragFromRect.width / 2, dragFromRect.top + dragFromRect.height / 2);
+        dispatchPointer(document, 'pointermove', 91, dragFromRect.left + dragFromRect.width / 2 + 12, dragFromRect.top + dragFromRect.height / 2);
+        dispatchPointer(document, 'pointermove', 91, dragPotionRect.left + dragPotionRect.width / 2, dragPotionRect.top + dragPotionRect.height / 2);
+        var hoverRejectedSlot = bpDragPotion.classList.contains('workbench-drop-rejected');
+        var hoverDimmedSlot = bpDragPotion.classList.contains('workbench-drag-incompatible');
+        var hoverDimmedHeader = bpPotionHeader.classList.contains('workbench-drag-incompatible');
+        dispatchPointer(document, 'pointerup', 91, dragPotionRect.left + dragPotionRect.width / 2, dragPotionRect.top + dragPotionRect.height / 2);
+        await wait(20);
+        var clearedDimAfterDrop = document.querySelectorAll('.inventory-owned-backpack .workbench-drag-incompatible').length === 0;
+
+        var bbPotionSource = document.querySelector('.inventory-owned-battlebox [data-physical-slot="2"]');
+        var bpWeaponHeader = document.querySelector('.inventory-owned-backpack [data-workbench-section="weapon"]');
+        bpWeaponHeader.scrollIntoView({block:'center'});
+        var bbSourceRect = bbPotionSource.getBoundingClientRect(), bpWeaponHeaderRect = bpWeaponHeader.getBoundingClientRect();
+        var autoBeforeHeaderReject = countInventoryCmd('autoTransfer');
+        dispatchPointer(bbPotionSource, 'pointerdown', 92, bbSourceRect.left + bbSourceRect.width / 2, bbSourceRect.top + bbSourceRect.height / 2);
+        dispatchPointer(document, 'pointermove', 92, bbSourceRect.left + bbSourceRect.width / 2 + 12, bbSourceRect.top + bbSourceRect.height / 2);
+        dispatchPointer(document, 'pointermove', 92, bpWeaponHeaderRect.left + bpWeaponHeaderRect.width / 2, bpWeaponHeaderRect.top + bpWeaponHeaderRect.height / 2);
+        var hoverRejectedHeader = bpWeaponHeader.classList.contains('workbench-drop-rejected');
+        dispatchPointer(document, 'pointerup', 92, bpWeaponHeaderRect.left + bpWeaponHeaderRect.width / 2, bpWeaponHeaderRect.top + bpWeaponHeaderRect.height / 2);
+        await wait(20);
+
+        bpPotionHeader = document.querySelector('.inventory-owned-backpack [data-workbench-section="potion"]');
+        bbPotionSource = document.querySelector('.inventory-owned-battlebox [data-physical-slot="2"]');
+        bpPotionHeader.scrollIntoView({block:'center'});
+        bbSourceRect = bbPotionSource.getBoundingClientRect();
+        var bpPotionHeaderRect = bpPotionHeader.getBoundingClientRect();
+        dispatchPointer(bbPotionSource, 'pointerdown', 93, bbSourceRect.left + bbSourceRect.width / 2, bbSourceRect.top + bbSourceRect.height / 2);
+        dispatchPointer(document, 'pointermove', 93, bbSourceRect.left + bbSourceRect.width / 2 + 12, bbSourceRect.top + bbSourceRect.height / 2);
+        dispatchPointer(document, 'pointermove', 93, bpPotionHeaderRect.left + bpPotionHeaderRect.width / 2, bpPotionHeaderRect.top + bpPotionHeaderRect.height / 2);
+        var hoverAcceptedHeader = bpPotionHeader.classList.contains('workbench-drop-active');
+        dispatchPointer(document, 'pointerup', 93, bpPotionHeaderRect.left + bpPotionHeaderRect.width / 2, bpPotionHeaderRect.top + bpPotionHeaderRect.height / 2);
+        await waitFor(function(){ return countInventoryCmd('autoTransfer') === autoBeforeHeaderReject + 1
+            && !InventoryWorkbench.debugState().coordinator.busyOwner; }, 600);
+        var headerDropMessage = Host.sent.filter(function(message){ return message.domain === 'inventory' && message.cmd === 'autoTransfer'; }).pop();
+        assert('workbench-ui3-drag-drop','拖拽悬停实时标红拒收与弱化异类，匹配分类分割线投放触发自动移入背包',
+            hoverRejectedSlot && hoverDimmedSlot && hoverDimmedHeader && clearedDimAfterDrop
+                && countInventoryCmd('swap') === dragSwapBefore && countInventoryCmd('move') === dragMoveBefore
+                && hoverRejectedHeader && hoverAcceptedHeader
+                && headerDropMessage && headerDropMessage.payload.targetContainerId === '背包'
+                && headerDropMessage.payload.source.containerId === '战备箱'
+                && headerDropMessage.payload.source.slot === 2,
+            JSON.stringify({hoverRejectedSlot:hoverRejectedSlot, hoverDimmedSlot:hoverDimmedSlot,
+                hoverDimmedHeader:hoverDimmedHeader, clearedDimAfterDrop:clearedDimAfterDrop,
+                hoverRejectedHeader:hoverRejectedHeader, hoverAcceptedHeader:hoverAcceptedHeader,
+                headerDropMessage:headerDropMessage && headerDropMessage.payload}));
 
         await Host.openWorkbench(0);
         assert('workbench-ui4','未解锁战备箱以成功零窗口呈现锁定态，不伪装成空仓库或 24 页仓库',

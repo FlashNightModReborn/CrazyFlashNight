@@ -3100,8 +3100,13 @@ try{
         return [node.className,rect.left,rect.top,rect.right,rect.bottom]})}));
   materialSortTrigger.click();document.querySelector('[data-dropdown-value="owned"]').click();await wait();
   var ownedNames=renderedMaterialNames();
-  ok('owned sorting is descending and falls back to authored order',
-    ownedNames[0]==='sort-sample-alpha-2'&&ownedNames[1]==='测试矿石'
+  var materialSections=Array.prototype.map.call(
+    document.querySelectorAll('.crafting-material-grid .workbench-grid-section'),
+    function(node){return node.getAttribute('data-divider-category')});
+  ok('owned sorting is descending within category dividers and falls back to authored order',
+    materialSections.join(',')==='mod,general'
+      &&ownedNames[0]==='测试矿石'&&ownedNames[1]==='sort-sample-alpha-2'
+      &&ownedNames.indexOf('sort-sample-alpha-2')<ownedNames.indexOf('空用途材料')
       &&CraftingPanel.debugState().materials.selectedName==='测试矿石');
   materialSortTrigger.click();document.querySelector('[data-dropdown-value="name"]').click();await wait();
   var nameNames=renderedMaterialNames();
@@ -3251,13 +3256,13 @@ try{
     JSON.stringify({appearance:materialFilterStyle.appearance,background:materialFilterStyle.backgroundColor,
       catalogScrollbar:materialGridStyle.scrollbarColor,detailScrollbar:materialDetailScrollStyle.scrollbarColor}));
   var firstMaterial=document.querySelectorAll('.crafting-material-card')[0];
-  var nextCompactRowMaterial=document.querySelectorAll('.crafting-material-card')[7];
+  var nextCompactRowMaterial=document.querySelectorAll('.crafting-material-card')[9];
   var firstMaterialIcon=firstMaterial.querySelector('.crafting-material-card-icon');
   var firstCardRect=firstMaterial.getBoundingClientRect();
   var nextCompactRowRect=nextCompactRowMaterial.getBoundingClientRect();
   var firstIconRect=firstMaterialIcon.getBoundingClientRect();
-  ok('compact material cards form a seven-column icon grid with owned badges',
-    firstCardRect.height>=50
+  ok('compact material cards form a nine-column icon grid with owned badges',
+    firstCardRect.height>=38
       &&nextCompactRowRect.top>=firstCardRect.bottom+3
       &&firstIconRect.top>=firstCardRect.top-1&&firstIconRect.bottom<=firstCardRect.bottom+1,
     JSON.stringify({card:{top:firstCardRect.top,bottom:firstCardRect.bottom,height:firstCardRect.height},

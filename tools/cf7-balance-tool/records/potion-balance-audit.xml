@@ -188,7 +188,7 @@
       <status>proposed</status>
       <marketPrice>6000</marketPrice>
       <inputDigest>fnv1a32:4365bdae</inputDigest>
-      <sourceDigest>sha256:3eb2e078e04730cb6583475d2f5c79fcf0af9e31b19747cd461c4dbdf1d66d8a</sourceDigest>
+      <sourceDigest>sha256:3a7cee2c3d01c452feb8e174eaac49c924ced53fc61254beafdc0437a08a139a</sourceDigest>
       <inputs instantHp="0" instantMp="0" regenHp="0" regenMp="0" regenFrames="0" playerLevel="30" isGroup="0" purifyValue="50" toxicity="0" buffHp="0" buffMp="0" buffDefence="0" buffMagicResist="0" buffDamage="0" buffPunch="0" buffSpeed="0" buffToughness="0" buffCritRate="0" buffDuration="0" />
       <outputs recoveryStrength="0" purifyStrength="3000" toxicStrength="0" buffStrength="0" toughnessStrength="0" currentValue="3000" valueCap="3100" rawPrice="6000" recommendedPrice="6000" />
     </record>
@@ -216,7 +216,7 @@
       <status>proposed</status>
       <marketPrice>30000</marketPrice>
       <inputDigest>fnv1a32:76f5ac4e</inputDigest>
-      <sourceDigest>sha256:caebb481dcb4cd62a3b034c8e1bd7b803f3a9d45aaf2e582ce1c11d06498f58e</sourceDigest>
+      <sourceDigest>sha256:0c24192ac72433a08357adcda41885664bdbaae8f8bde4de1810933a9fa32c19</sourceDigest>
       <inputs instantHp="0" instantMp="0" regenHp="0" regenMp="0" regenFrames="0" playerLevel="50" isGroup="0" purifyValue="0" toxicity="350" buffHp="0" buffMp="0" buffDefence="0" buffMagicResist="0" buffDamage="0" buffPunch="0" buffSpeed="0" buffToughness="0" buffCritRate="0" buffDuration="0" />
       <outputs recoveryStrength="0" purifyStrength="0" toxicStrength="4644.154307" buffStrength="0" toughnessStrength="0" currentValue="4644.154307" valueCap="5100" rawPrice="30369.916868" recommendedPrice="30350" />
     </record>
@@ -230,7 +230,7 @@
       <status>proposed</status>
       <marketPrice>80000</marketPrice>
       <inputDigest>fnv1a32:162de631</inputDigest>
-      <sourceDigest>sha256:f8c89456d15c34118b15f67956c4a2b00f21c13c0a5f32f40801def97d6d2022</sourceDigest>
+      <sourceDigest>sha256:4fd34fdb10a3af8bf4d5f5776efdb4d0d5d73d9b5e711b7f9d7b813ed3a2ab67</sourceDigest>
       <inputs instantHp="0" instantMp="0" regenHp="0" regenMp="0" regenFrames="0" playerLevel="70" isGroup="0" purifyValue="0" toxicity="500" buffHp="0" buffMp="0" buffDefence="0" buffMagicResist="0" buffDamage="0" buffPunch="0" buffSpeed="0" buffToughness="0" buffCritRate="0" buffDuration="0" />
       <outputs recoveryStrength="0" purifyStrength="0" toxicStrength="6753.885585" buffStrength="0" toughnessStrength="0" currentValue="6753.885585" valueCap="7100" rawPrice="44166.263697" recommendedPrice="44150" />
     </record>
@@ -407,10 +407,10 @@
       <balanceMode>formula</balanceMode>
       <status>proposed</status>
       <marketPrice>300</marketPrice>
-      <inputDigest>fnv1a32:10fcef26</inputDigest>
-      <sourceDigest>sha256:4e9e747d58d4a7c1092bb7e41c5ae9834ae31ccdcf13c699ff72145bbfa5322e</sourceDigest>
-      <inputs instantHp="100" instantMp="100" regenHp="0" regenMp="0" regenFrames="0" playerLevel="5" isGroup="0" purifyValue="0" toxicity="0" buffHp="0" buffMp="0" buffDefence="25" buffMagicResist="0" buffDamage="8" buffPunch="0" buffSpeed="0" buffToughness="0" buffCritRate="0" buffDuration="1500" />
-      <outputs recoveryStrength="200" purifyStrength="0" toxicStrength="0" buffStrength="377.4" toughnessStrength="0" currentValue="577.4" valueCap="600" rawPrice="547.851129" recommendedPrice="550" />
+      <inputDigest>fnv1a32:5c63362c</inputDigest>
+      <sourceDigest>sha256:fffc8fd62756a657cde17629a740fdbbc7d4c9b49bb25e9bc247777bf3b8d9af</sourceDigest>
+      <inputs instantHp="100" instantMp="100" regenHp="0" regenMp="0" regenFrames="0" playerLevel="5" isGroup="0" purifyValue="0" toxicity="0" buffHp="0" buffMp="0" buffDefence="24" buffMagicResist="0" buffDamage="10" buffPunch="0" buffSpeed="0" buffToughness="0" buffCritRate="0" buffDuration="1500" />
+      <outputs recoveryStrength="200" purifyStrength="0" toxicStrength="0" buffStrength="397.8" toughnessStrength="0" currentValue="597.8" valueCap="600" rawPrice="574.318599" recommendedPrice="550" />
     </record>
     <record>
       <auditRef>potion:白菜</auditRef>
@@ -477,10 +477,10 @@
       <balanceMode>formula</balanceMode>
       <status>proposed</status>
       <marketPrice>800</marketPrice>
-      <inputDigest>fnv1a32:6bbcecac</inputDigest>
-      <sourceDigest>sha256:e420e3d825b7b9a46327fcc67d2931cc88896c10e6463bd89404e6685d779710</sourceDigest>
-      <inputs instantHp="150" instantMp="150" regenHp="0" regenMp="0" regenFrames="0" playerLevel="10" isGroup="0" purifyValue="0" toxicity="0" buffHp="0" buffMp="0" buffDefence="0" buffMagicResist="0" buffDamage="0" buffPunch="14" buffSpeed="1.2" buffToughness="0" buffCritRate="0" buffDuration="1800" />
-      <outputs recoveryStrength="300" purifyStrength="0" toxicStrength="0" buffStrength="707.6" toughnessStrength="0" currentValue="1007.6" valueCap="1100" rawPrice="1095.831997" recommendedPrice="1100" />
+      <inputDigest>fnv1a32:c86c4ed0</inputDigest>
+      <sourceDigest>sha256:7499d814662e078f69d788acd4e680c04afdb7e8f9b3347642c7d8f0bcd25d7c</sourceDigest>
+      <inputs instantHp="150" instantMp="150" regenHp="0" regenMp="0" regenFrames="0" playerLevel="10" isGroup="0" purifyValue="0" toxicity="0" buffHp="0" buffMp="0" buffDefence="0" buffMagicResist="0" buffDamage="0" buffPunch="32" buffSpeed="0" buffToughness="0" buffCritRate="0" buffDuration="1800" />
+      <outputs recoveryStrength="300" purifyStrength="0" toxicStrength="0" buffStrength="780.8" toughnessStrength="0" currentValue="1080.8" valueCap="1100" rawPrice="1215.013141" recommendedPrice="1200" />
     </record>
     <record>
       <auditRef>potion:白米饭罐头</auditRef>
@@ -491,10 +491,10 @@
       <balanceMode>formula</balanceMode>
       <status>proposed</status>
       <marketPrice>1000</marketPrice>
-      <inputDigest>fnv1a32:26250b8f</inputDigest>
-      <sourceDigest>sha256:92214682ffa8956017c69e56a50838f8cf4180a85a21c117b29348309f21a4e7</sourceDigest>
-      <inputs instantHp="150" instantMp="150" regenHp="400" regenMp="0" regenFrames="600" playerLevel="5" isGroup="0" purifyValue="0" toxicity="0" buffHp="0" buffMp="0" buffDefence="6" buffMagicResist="0" buffDamage="0" buffPunch="0" buffSpeed="0" buffToughness="0" buffCritRate="0" buffDuration="1800" />
-      <outputs recoveryStrength="700" purifyStrength="0" toxicStrength="0" buffStrength="73.2" toughnessStrength="0" currentValue="573.2" valueCap="600" rawPrice="405.222467" recommendedPrice="400" />
+      <inputDigest>fnv1a32:d179b9e1</inputDigest>
+      <sourceDigest>sha256:5282833e7dcfd33b250bf5a0d262cdd07570d8cd0948df60f006dcb70d5b7021</sourceDigest>
+      <inputs instantHp="150" instantMp="150" regenHp="400" regenMp="0" regenFrames="600" playerLevel="5" isGroup="0" purifyValue="0" toxicity="0" buffHp="0" buffMp="0" buffDefence="8" buffMagicResist="0" buffDamage="0" buffPunch="0" buffSpeed="0" buffToughness="0" buffCritRate="0" buffDuration="1800" />
+      <outputs recoveryStrength="700" purifyStrength="0" toxicStrength="0" buffStrength="97.6" toughnessStrength="0" currentValue="597.6" valueCap="600" rawPrice="431.099534" recommendedPrice="450" />
     </record>
     <record>
       <auditRef>potion:奶</auditRef>
@@ -519,10 +519,10 @@
       <balanceMode>formula</balanceMode>
       <status>proposed</status>
       <marketPrice>700</marketPrice>
-      <inputDigest>fnv1a32:95d9989f</inputDigest>
-      <sourceDigest>sha256:a4c03a507c319d5a4364f7e70f7d264cf98e2dc732a74c5a108ecd3ab1f4f836</sourceDigest>
-      <inputs instantHp="80" instantMp="80" regenHp="120" regenMp="120" regenFrames="90" playerLevel="10" isGroup="0" purifyValue="0" toxicity="0" buffHp="0" buffMp="0" buffDefence="0" buffMagicResist="0" buffDamage="0" buffPunch="18" buffSpeed="1.5" buffToughness="0" buffCritRate="0" buffDuration="600" />
-      <outputs recoveryStrength="400" purifyStrength="0" toxicStrength="0" buffStrength="308.7" toughnessStrength="0" currentValue="634.529546" valueCap="1100" rawPrice="551.617074" recommendedPrice="550" />
+      <inputDigest>fnv1a32:e359c4fd</inputDigest>
+      <sourceDigest>sha256:1a1c626bc27e085a6e796e04233c4b41da5086746786aa89d5e6b5e594dbf951</sourceDigest>
+      <inputs instantHp="80" instantMp="80" regenHp="120" regenMp="120" regenFrames="90" playerLevel="10" isGroup="0" purifyValue="0" toxicity="0" buffHp="0" buffMp="0" buffDefence="0" buffMagicResist="0" buffDamage="0" buffPunch="40" buffSpeed="4" buffToughness="0" buffCritRate="0" buffDuration="600" />
+      <outputs recoveryStrength="400" purifyStrength="0" toxicStrength="0" buffStrength="756" toughnessStrength="0" currentValue="1081.829546" valueCap="1100" rawPrice="1190.510175" recommendedPrice="1200" />
     </record>
     <record>
       <auditRef>potion:进口香烟</auditRef>
@@ -534,7 +534,7 @@
       <status>proposed</status>
       <marketPrice>2000</marketPrice>
       <inputDigest>fnv1a32:3c4f9a0d</inputDigest>
-      <sourceDigest>sha256:498071a7da7567cb1411c932223569d811bfe01a4b9745c9835094ece36f0f38</sourceDigest>
+      <sourceDigest>sha256:162e6cf5bd7f846dee0d0766ec08b04538747cad425097d071921d9bed0ebfb1</sourceDigest>
       <inputs instantHp="50" instantMp="100" regenHp="0" regenMp="200" regenFrames="900" playerLevel="20" isGroup="0" purifyValue="0" toxicity="0" buffHp="0" buffMp="0" buffDefence="-28" buffMagicResist="0" buffDamage="56" buffPunch="0" buffSpeed="2" buffToughness="0" buffCritRate="0" buffDuration="1800" />
       <outputs recoveryStrength="350" purifyStrength="0" toxicStrength="0" buffStrength="1293.2" toughnessStrength="0" currentValue="1543.2" valueCap="2100" rawPrice="2168.08763" recommendedPrice="2150" />
     </record>
@@ -547,10 +547,10 @@
       <balanceMode>formula</balanceMode>
       <status>proposed</status>
       <marketPrice>1300</marketPrice>
-      <inputDigest>fnv1a32:13446ea8</inputDigest>
-      <sourceDigest>sha256:38cc4947eab6bbe67b5a6823390d74083a647d0f79a145e04a161b1f467b14c2</sourceDigest>
-      <inputs instantHp="200" instantMp="200" regenHp="0" regenMp="0" regenFrames="0" playerLevel="15" isGroup="0" purifyValue="0" toxicity="0" buffHp="0" buffMp="0" buffDefence="30" buffMagicResist="0" buffDamage="35" buffPunch="0" buffSpeed="0.5" buffToughness="0" buffCritRate="0" buffDuration="1800" />
-      <outputs recoveryStrength="400" purifyStrength="0" toxicStrength="0" buffStrength="1159" toughnessStrength="0" currentValue="1559" valueCap="1600" rawPrice="2009.064802" recommendedPrice="2000" />
+      <inputDigest>fnv1a32:7b1f4ea2</inputDigest>
+      <sourceDigest>sha256:f44ea066c326e0d280634793432828b114baf05bb6152a72947ed207dea4e46f</sourceDigest>
+      <inputs instantHp="200" instantMp="200" regenHp="0" regenMp="0" regenFrames="0" playerLevel="15" isGroup="0" purifyValue="0" toxicity="0" buffHp="0" buffMp="0" buffDefence="30" buffMagicResist="0" buffDamage="45" buffPunch="0" buffSpeed="0" buffToughness="0" buffCritRate="0" buffDuration="1800" />
+      <outputs recoveryStrength="400" purifyStrength="0" toxicStrength="0" buffStrength="1189.5" toughnessStrength="0" currentValue="1589.5" valueCap="1600" rawPrice="2073.53069" recommendedPrice="2050" />
     </record>
     <record>
       <auditRef>potion:土豆炒肉丝</auditRef>
@@ -561,10 +561,10 @@
       <balanceMode>formula</balanceMode>
       <status>proposed</status>
       <marketPrice>1650</marketPrice>
-      <inputDigest>fnv1a32:a335229e</inputDigest>
-      <sourceDigest>sha256:b941b4a118f9aaae4678d271cc38d0abcba2377223449c978f445015ab56f883</sourceDigest>
-      <inputs instantHp="200" instantMp="200" regenHp="0" regenMp="0" regenFrames="0" playerLevel="15" isGroup="0" purifyValue="0" toxicity="0" buffHp="0" buffMp="0" buffDefence="30" buffMagicResist="0" buffDamage="35" buffPunch="0" buffSpeed="0.5" buffToughness="0" buffCritRate="0" buffDuration="1800" />
-      <outputs recoveryStrength="400" purifyStrength="0" toxicStrength="0" buffStrength="1159" toughnessStrength="0" currentValue="1559" valueCap="1600" rawPrice="2009.064802" recommendedPrice="2000" />
+      <inputDigest>fnv1a32:9efa14f6</inputDigest>
+      <sourceDigest>sha256:f69d8f1069b0c8a33202cc2949442dc616519b2d3899f21f45656938265fd71e</sourceDigest>
+      <inputs instantHp="200" instantMp="200" regenHp="0" regenMp="0" regenFrames="0" playerLevel="15" isGroup="0" purifyValue="0" toxicity="0" buffHp="0" buffMp="0" buffDefence="16" buffMagicResist="0" buffDamage="54" buffPunch="0" buffSpeed="0" buffToughness="0" buffCritRate="0" buffDuration="1800" />
+      <outputs recoveryStrength="400" purifyStrength="0" toxicStrength="0" buffStrength="1183.4" toughnessStrength="0" currentValue="1583.4" valueCap="1600" rawPrice="2060.544112" recommendedPrice="2050" />
     </record>
     <record>
       <auditRef>potion:黄瓜炒肉片</auditRef>
@@ -575,10 +575,10 @@
       <balanceMode>formula</balanceMode>
       <status>proposed</status>
       <marketPrice>1650</marketPrice>
-      <inputDigest>fnv1a32:44b8e4e9</inputDigest>
-      <sourceDigest>sha256:f900a4fc7bd1110a6bac7f5c599729d0749793b6492d832eba6eb9f3734c07af</sourceDigest>
-      <inputs instantHp="200" instantMp="200" regenHp="0" regenMp="0" regenFrames="0" playerLevel="15" isGroup="0" purifyValue="0" toxicity="0" buffHp="0" buffMp="0" buffDefence="30" buffMagicResist="0" buffDamage="35" buffPunch="0" buffSpeed="0.5" buffToughness="0" buffCritRate="0" buffDuration="1800" />
-      <outputs recoveryStrength="400" purifyStrength="0" toxicStrength="0" buffStrength="1159" toughnessStrength="0" currentValue="1559" valueCap="1600" rawPrice="2009.064802" recommendedPrice="2000" />
+      <inputDigest>fnv1a32:a132d461</inputDigest>
+      <sourceDigest>sha256:4617a478ee32582d0d09cc4b3f6b8f61f6986eef5fe608faaae2114c668de3e4</sourceDigest>
+      <inputs instantHp="200" instantMp="200" regenHp="0" regenMp="0" regenFrames="0" playerLevel="15" isGroup="0" purifyValue="0" toxicity="0" buffHp="0" buffMp="0" buffDefence="0" buffMagicResist="0" buffDamage="36" buffPunch="21" buffSpeed="0" buffToughness="0" buffCritRate="0" buffDuration="1800" />
+      <outputs recoveryStrength="400" purifyStrength="0" toxicStrength="0" buffStrength="1171.2" toughnessStrength="0" currentValue="1571.2" valueCap="1600" rawPrice="2034.711336" recommendedPrice="2050" />
     </record>
     <record>
       <auditRef>potion:蒜蓉炒空心菜</auditRef>
@@ -589,10 +589,10 @@
       <balanceMode>formula</balanceMode>
       <status>proposed</status>
       <marketPrice>3600</marketPrice>
-      <inputDigest>fnv1a32:a66d586a</inputDigest>
-      <sourceDigest>sha256:2b9a426ab8dab99703c79552a80966299193999cfcbf075c6491f8d676ac641f</sourceDigest>
-      <inputs instantHp="200" instantMp="200" regenHp="0" regenMp="0" regenFrames="0" playerLevel="15" isGroup="0" purifyValue="5" toxicity="0" buffHp="0" buffMp="0" buffDefence="41" buffMagicResist="0" buffDamage="7" buffPunch="0" buffSpeed="0.7" buffToughness="0" buffCritRate="0" buffDuration="1800" />
-      <outputs recoveryStrength="400" purifyStrength="300" toxicStrength="0" buffStrength="841.8" toughnessStrength="0" currentValue="1541.8" valueCap="1600" rawPrice="2004.105105" recommendedPrice="2000" />
+      <inputDigest>fnv1a32:6cd964df</inputDigest>
+      <sourceDigest>sha256:3347309da0027ec6f603c87d0ef3b6ea2c3f9f877328c10d19759cb61a20bfae</sourceDigest>
+      <inputs instantHp="200" instantMp="200" regenHp="0" regenMp="0" regenFrames="0" playerLevel="15" isGroup="0" purifyValue="5" toxicity="0" buffHp="0" buffMp="0" buffDefence="60" buffMagicResist="0" buffDamage="8" buffPunch="0" buffSpeed="0" buffToughness="0" buffCritRate="0" buffDuration="1800" />
+      <outputs recoveryStrength="400" purifyStrength="300" toxicStrength="0" buffStrength="878.4" toughnessStrength="0" currentValue="1578.4" valueCap="1600" rawPrice="2068.115506" recommendedPrice="2050" />
     </record>
     <record>
       <auditRef>potion:清炒白菜</auditRef>
@@ -603,10 +603,10 @@
       <balanceMode>formula</balanceMode>
       <status>proposed</status>
       <marketPrice>1900</marketPrice>
-      <inputDigest>fnv1a32:ed3fc7c2</inputDigest>
-      <sourceDigest>sha256:b842534faf8299276962af0830ef03d2d5fab1dc40deaf62e8c16799aab323f4</sourceDigest>
-      <inputs instantHp="150" instantMp="150" regenHp="300" regenMp="300" regenFrames="900" playerLevel="15" isGroup="0" purifyValue="0" toxicity="0" buffHp="0" buffMp="0" buffDefence="45" buffMagicResist="0" buffDamage="8" buffPunch="0" buffSpeed="0.8" buffToughness="0" buffCritRate="0" buffDuration="1800" />
-      <outputs recoveryStrength="900" purifyStrength="0" toxicStrength="0" buffStrength="939.4" toughnessStrength="0" currentValue="1539.4" valueCap="1600" rawPrice="1737.146839" recommendedPrice="1750" />
+      <inputDigest>fnv1a32:0521a42b</inputDigest>
+      <sourceDigest>sha256:3510dfe116b65d6b550df904706a276748600f83a34c6d637aa98003d1f52b7f</sourceDigest>
+      <inputs instantHp="150" instantMp="150" regenHp="300" regenMp="300" regenFrames="900" playerLevel="15" isGroup="0" purifyValue="0" toxicity="0" buffHp="0" buffMp="0" buffDefence="66" buffMagicResist="0" buffDamage="10" buffPunch="0" buffSpeed="0" buffToughness="0" buffCritRate="0" buffDuration="1800" />
+      <outputs recoveryStrength="900" purifyStrength="0" toxicStrength="0" buffStrength="988.2" toughnessStrength="0" currentValue="1588.2" valueCap="1600" rawPrice="1828.067783" recommendedPrice="1850" />
     </record>
     <record>
       <auditRef>potion:清炒花菜</auditRef>
@@ -617,10 +617,10 @@
       <balanceMode>formula</balanceMode>
       <status>proposed</status>
       <marketPrice>2450</marketPrice>
-      <inputDigest>fnv1a32:f4878233</inputDigest>
-      <sourceDigest>sha256:5e44658a063e5e30b2304d0a928d49aa78c40bbe010352ce4ab5775f5efa1c03</sourceDigest>
-      <inputs instantHp="200" instantMp="200" regenHp="0" regenMp="0" regenFrames="0" playerLevel="15" isGroup="0" purifyValue="0" toxicity="0" buffHp="0" buffMp="0" buffDefence="55" buffMagicResist="0" buffDamage="10" buffPunch="0" buffSpeed="1" buffToughness="0" buffCritRate="0" buffDuration="1800" />
-      <outputs recoveryStrength="400" purifyStrength="0" toxicStrength="0" buffStrength="1159" toughnessStrength="0" currentValue="1559" valueCap="1600" rawPrice="2009.064802" recommendedPrice="2000" />
+      <inputDigest>fnv1a32:ff91aaa9</inputDigest>
+      <sourceDigest>sha256:f452771eee642b18b85fa11ee7a2a3bed8ffd570cee99db3e9e612809054cdd4</sourceDigest>
+      <inputs instantHp="200" instantMp="200" regenHp="0" regenMp="0" regenFrames="0" playerLevel="15" isGroup="0" purifyValue="0" toxicity="0" buffHp="0" buffMp="0" buffDefence="82" buffMagicResist="0" buffDamage="10" buffPunch="0" buffSpeed="0" buffToughness="0" buffCritRate="0" buffDuration="1800" />
+      <outputs recoveryStrength="400" purifyStrength="0" toxicStrength="0" buffStrength="1183.4" toughnessStrength="0" currentValue="1583.4" valueCap="1600" rawPrice="2060.544112" recommendedPrice="2050" />
     </record>
     <record>
       <auditRef>potion:清炒土豆丝</auditRef>
@@ -631,10 +631,10 @@
       <balanceMode>formula</balanceMode>
       <status>proposed</status>
       <marketPrice>1900</marketPrice>
-      <inputDigest>fnv1a32:8672038f</inputDigest>
-      <sourceDigest>sha256:1a371287d8d01b2782e8b2486dd5ec4f2a18d0d606392c771df1d0298af093b0</sourceDigest>
-      <inputs instantHp="200" instantMp="200" regenHp="300" regenMp="0" regenFrames="600" playerLevel="15" isGroup="0" purifyValue="0" toxicity="0" buffHp="0" buffMp="0" buffDefence="45" buffMagicResist="0" buffDamage="8" buffPunch="0" buffSpeed="0.8" buffToughness="0" buffCritRate="0" buffDuration="1800" />
-      <outputs recoveryStrength="700" purifyStrength="0" toxicStrength="0" buffStrength="939.4" toughnessStrength="0" currentValue="1489.4" valueCap="1600" rawPrice="1673.823285" recommendedPrice="1650" />
+      <inputDigest>fnv1a32:9cb044d0</inputDigest>
+      <sourceDigest>sha256:1cbbf7324a7f7b078eb067407df6da4eca16017f9520b1e95eef588220139235</sourceDigest>
+      <inputs instantHp="200" instantMp="200" regenHp="300" regenMp="0" regenFrames="600" playerLevel="15" isGroup="0" purifyValue="0" toxicity="0" buffHp="0" buffMp="0" buffDefence="68" buffMagicResist="0" buffDamage="10" buffPunch="0" buffSpeed="0" buffToughness="0" buffCritRate="0" buffDuration="1800" />
+      <outputs recoveryStrength="700" purifyStrength="0" toxicStrength="0" buffStrength="1012.6" toughnessStrength="0" currentValue="1562.6" valueCap="1600" rawPrice="1811.22176" recommendedPrice="1800" />
     </record>
     <record>
       <auditRef>potion:葱花炒蛋</auditRef>
@@ -645,10 +645,10 @@
       <balanceMode>formula</balanceMode>
       <status>proposed</status>
       <marketPrice>2450</marketPrice>
-      <inputDigest>fnv1a32:719d3bf6</inputDigest>
-      <sourceDigest>sha256:372bb671134aa30a78835b57627ec93b262a947e1a08699fd596ed7286f754e1</sourceDigest>
-      <inputs instantHp="200" instantMp="200" regenHp="0" regenMp="0" regenFrames="0" playerLevel="15" isGroup="0" purifyValue="0" toxicity="0" buffHp="0" buffMp="0" buffDefence="55" buffMagicResist="0" buffDamage="10" buffPunch="0" buffSpeed="1" buffToughness="0" buffCritRate="0" buffDuration="1800" />
-      <outputs recoveryStrength="400" purifyStrength="0" toxicStrength="0" buffStrength="1159" toughnessStrength="0" currentValue="1559" valueCap="1600" rawPrice="2009.064802" recommendedPrice="2000" />
+      <inputDigest>fnv1a32:2ec364d5</inputDigest>
+      <sourceDigest>sha256:7250e57d0b1689f6aded98a87b2ea760851e1e91a8a4a595422410510d3a1d46</sourceDigest>
+      <inputs instantHp="200" instantMp="200" regenHp="0" regenMp="0" regenFrames="0" playerLevel="15" isGroup="0" purifyValue="0" toxicity="0" buffHp="0" buffMp="0" buffDefence="64" buffMagicResist="0" buffDamage="22" buffPunch="0" buffSpeed="0" buffToughness="0" buffCritRate="0" buffDuration="1800" />
+      <outputs recoveryStrength="400" purifyStrength="0" toxicStrength="0" buffStrength="1183.4" toughnessStrength="0" currentValue="1583.4" valueCap="1600" rawPrice="2060.544112" recommendedPrice="2050" />
     </record>
     <record>
       <auditRef>potion:蒜蓉烤茄子</auditRef>
@@ -659,10 +659,10 @@
       <balanceMode>formula</balanceMode>
       <status>proposed</status>
       <marketPrice>2500</marketPrice>
-      <inputDigest>fnv1a32:ad6eb6f7</inputDigest>
-      <sourceDigest>sha256:8b1ff6823c612c0b6d2a08c59ba3b48dc77aa5521f3d586a57242714b47374aa</sourceDigest>
-      <inputs instantHp="230" instantMp="230" regenHp="0" regenMp="0" regenFrames="0" playerLevel="18" isGroup="0" purifyValue="0" toxicity="0" buffHp="0" buffMp="0" buffDefence="-25" buffMagicResist="0" buffDamage="38" buffPunch="0" buffSpeed="1" buffToughness="0" buffCritRate="18" buffDuration="1800" />
-      <outputs recoveryStrength="460" purifyStrength="0" toxicStrength="0" buffStrength="1244.4" toughnessStrength="0" currentValue="1704.4" valueCap="1900" rawPrice="2250.092592" recommendedPrice="2250" />
+      <inputDigest>fnv1a32:fa01da85</inputDigest>
+      <sourceDigest>sha256:39891d10c37c9beb051901aea83a2a956bf864bcf85bd32c367aa1c63711f508</sourceDigest>
+      <inputs instantHp="230" instantMp="230" regenHp="0" regenMp="0" regenFrames="0" playerLevel="18" isGroup="0" purifyValue="0" toxicity="0" buffHp="0" buffMp="0" buffDefence="-24" buffMagicResist="0" buffDamage="56" buffPunch="0" buffSpeed="0" buffToughness="0" buffCritRate="22" buffDuration="1800" />
+      <outputs recoveryStrength="460" purifyStrength="0" toxicStrength="0" buffStrength="1403" toughnessStrength="0" currentValue="1863" valueCap="1900" rawPrice="2616.237661" recommendedPrice="2600" />
     </record>
     <record>
       <auditRef>potion:蜜汁烤鸡</auditRef>
@@ -673,10 +673,10 @@
       <balanceMode>formula</balanceMode>
       <status>proposed</status>
       <marketPrice>4250</marketPrice>
-      <inputDigest>fnv1a32:56d7692f</inputDigest>
-      <sourceDigest>sha256:94ea16bfaae4f8303ff0514943f32b1a19f5b7cd83fe8cfc593474b438da1aa9</sourceDigest>
-      <inputs instantHp="270" instantMp="270" regenHp="0" regenMp="0" regenFrames="0" playerLevel="22" isGroup="0" purifyValue="0" toxicity="0" buffHp="0" buffMp="0" buffDefence="-31" buffMagicResist="0" buffDamage="46" buffPunch="0" buffSpeed="1" buffToughness="0" buffCritRate="22" buffDuration="1800" />
-      <outputs recoveryStrength="540" purifyStrength="0" toxicStrength="0" buffStrength="1439.6" toughnessStrength="0" currentValue="1979.6" valueCap="2300" rawPrice="2790.333231" recommendedPrice="2800" />
+      <inputDigest>fnv1a32:7ffee26a</inputDigest>
+      <sourceDigest>sha256:cbbf76512c937a3e1e9c73769245e01de5072ba0369c6d456713cca732a47ca5</sourceDigest>
+      <inputs instantHp="270" instantMp="270" regenHp="0" regenMp="0" regenFrames="0" playerLevel="22" isGroup="0" purifyValue="0" toxicity="0" buffHp="0" buffMp="0" buffDefence="-30" buffMagicResist="0" buffDamage="68" buffPunch="0" buffSpeed="0" buffToughness="0" buffCritRate="26" buffDuration="1800" />
+      <outputs recoveryStrength="540" purifyStrength="0" toxicStrength="0" buffStrength="1671.4" toughnessStrength="0" currentValue="2211.4" valueCap="2300" rawPrice="3402.364338" recommendedPrice="3400" />
     </record>
     <record>
       <auditRef>potion:酥炸大虾</auditRef>
@@ -687,10 +687,10 @@
       <balanceMode>formula</balanceMode>
       <status>proposed</status>
       <marketPrice>2800</marketPrice>
-      <inputDigest>fnv1a32:e0cea3fa</inputDigest>
-      <sourceDigest>sha256:5ac5e597f01925ef1fcbb5cf10b8e92e090c6ef629f61206e862a5f034600bc6</sourceDigest>
-      <inputs instantHp="310" instantMp="310" regenHp="0" regenMp="0" regenFrames="0" playerLevel="26" isGroup="0" purifyValue="0" toxicity="0" buffHp="0" buffMp="0" buffDefence="-36" buffMagicResist="0" buffDamage="55" buffPunch="0" buffSpeed="1.5" buffToughness="0" buffCritRate="25" buffDuration="1800" />
-      <outputs recoveryStrength="620" purifyStrength="0" toxicStrength="0" buffStrength="1787.3" toughnessStrength="0" currentValue="2407.3" valueCap="2700" rawPrice="3834.540586" recommendedPrice="3850" />
+      <inputDigest>fnv1a32:171950f0</inputDigest>
+      <sourceDigest>sha256:0d93d69ac6fc76e110bc39b9bbe83f9f37740a73c3054884760cd9233cde9908</sourceDigest>
+      <inputs instantHp="310" instantMp="310" regenHp="0" regenMp="0" regenFrames="0" playerLevel="26" isGroup="0" purifyValue="0" toxicity="0" buffHp="0" buffMp="0" buffDefence="-34" buffMagicResist="0" buffDamage="80" buffPunch="0" buffSpeed="0" buffToughness="0" buffCritRate="30" buffDuration="1800" />
+      <outputs recoveryStrength="620" purifyStrength="0" toxicStrength="0" buffStrength="1964.2" toughnessStrength="0" currentValue="2584.2" valueCap="2700" rawPrice="4393.928667" recommendedPrice="4400" />
     </record>
     <record>
       <auditRef>potion:瑶柱蒸蛋</auditRef>
@@ -701,10 +701,10 @@
       <balanceMode>formula</balanceMode>
       <status>proposed</status>
       <marketPrice>3000</marketPrice>
-      <inputDigest>fnv1a32:5f0052b5</inputDigest>
-      <sourceDigest>sha256:f7a9a0cb1a28edf6204f35a01ab45e9eeed7a0c31e4129cbac61122b9435ea8d</sourceDigest>
-      <inputs instantHp="340" instantMp="340" regenHp="0" regenMp="0" regenFrames="0" playerLevel="30" isGroup="0" purifyValue="0" toxicity="0" buffHp="0" buffMp="0" buffDefence="55" buffMagicResist="0" buffDamage="70" buffPunch="0" buffSpeed="1" buffToughness="0" buffCritRate="0" buffDuration="1800" />
-      <outputs recoveryStrength="680" purifyStrength="0" toxicStrength="0" buffStrength="2257" toughnessStrength="0" currentValue="2937" valueCap="3100" rawPrice="5526.482971" recommendedPrice="5550" />
+      <inputDigest>fnv1a32:54f07fa4</inputDigest>
+      <sourceDigest>sha256:65165b6ad4d0b8c16d639e8660f55d17367165b677b711011bfa017895457b3a</sourceDigest>
+      <inputs instantHp="340" instantMp="340" regenHp="0" regenMp="0" regenFrames="0" playerLevel="30" isGroup="0" purifyValue="0" toxicity="0" buffHp="0" buffMp="0" buffDefence="70" buffMagicResist="0" buffDamage="85" buffPunch="0" buffSpeed="0" buffToughness="0" buffCritRate="0" buffDuration="1800" />
+      <outputs recoveryStrength="680" purifyStrength="0" toxicStrength="0" buffStrength="2409.5" toughnessStrength="0" currentValue="3089.5" valueCap="3100" rawPrice="6145.807399" recommendedPrice="6150" />
     </record>
     <record>
       <auditRef>potion:情报鸡尾酒</auditRef>
@@ -716,7 +716,7 @@
       <status>proposed</status>
       <marketPrice>2000</marketPrice>
       <inputDigest>fnv1a32:615cdd0e</inputDigest>
-      <sourceDigest>sha256:9698eb484f726746826c9f050eab273a0143fabed1e013a433a13dc9c1ab140a</sourceDigest>
+      <sourceDigest>sha256:e6ce350733cb27d03dd6c0e99d61821d1687eda47c8d7139c6c541e983a7240b</sourceDigest>
       <inputs instantHp="100" instantMp="100" regenHp="150" regenMp="150" regenFrames="300" playerLevel="20" isGroup="0" purifyValue="30" toxicity="95" buffHp="0" buffMp="0" buffDefence="15" buffMagicResist="0" buffDamage="20" buffPunch="0" buffSpeed="5" buffToughness="0" buffCritRate="0" buffDuration="1800" />
       <outputs recoveryStrength="500" purifyStrength="1800" toxicStrength="1180.986628" buffStrength="2074" toughnessStrength="0" currentValue="5404.986628" valueCap="2100" rawPrice="9131.136791" recommendedPrice="9150" />
       <exceptionCode>quest-intelligence-payload</exceptionCode>
@@ -730,10 +730,10 @@
       <balanceMode>formula</balanceMode>
       <status>proposed</status>
       <marketPrice>4000</marketPrice>
-      <inputDigest>fnv1a32:ee8e5b2a</inputDigest>
-      <sourceDigest>sha256:2b72db7e49f889d6eb479d823acb2a0dd9cd1ec7fa15d50df1a842fd4a761b4e</sourceDigest>
-      <inputs instantHp="600" instantMp="600" regenHp="0" regenMp="0" regenFrames="0" playerLevel="45" isGroup="0" purifyValue="0" toxicity="0" buffHp="0" buffMp="0" buffDefence="150" buffMagicResist="0" buffDamage="40" buffPunch="0" buffSpeed="0" buffToughness="0" buffCritRate="0" buffDuration="1800" />
-      <outputs recoveryStrength="1200" purifyStrength="0" toxicStrength="0" buffStrength="2562" toughnessStrength="0" currentValue="3762" valueCap="4600" rawPrice="7822.222992" recommendedPrice="7800" />
+      <inputDigest>fnv1a32:4d6fc0a7</inputDigest>
+      <sourceDigest>sha256:ab5fc6cee36869233d72573cdc480bbe9b4fda315790edbcce42eedafc90d996</sourceDigest>
+      <inputs instantHp="600" instantMp="600" regenHp="0" regenMp="0" regenFrames="0" playerLevel="45" isGroup="0" purifyValue="0" toxicity="0" buffHp="0" buffMp="0" buffDefence="150" buffMagicResist="0" buffDamage="85" buffPunch="0" buffSpeed="0" buffToughness="0" buffCritRate="0" buffDuration="1800" />
+      <outputs recoveryStrength="1200" purifyStrength="0" toxicStrength="0" buffStrength="3385.5" toughnessStrength="0" currentValue="4585.5" valueCap="4600" rawPrice="12540.758994" recommendedPrice="12550" />
     </record>
     <record>
       <auditRef>potion:巧克力板</auditRef>
@@ -744,10 +744,10 @@
       <balanceMode>formula</balanceMode>
       <status>proposed</status>
       <marketPrice>5000</marketPrice>
-      <inputDigest>fnv1a32:e3ac7837</inputDigest>
-      <sourceDigest>sha256:538350461436a5b0cf7ceaa52ce54dc3737442bad35b4c9097c49e9fd25783ea</sourceDigest>
-      <inputs instantHp="300" instantMp="600" regenHp="0" regenMp="0" regenFrames="0" playerLevel="35" isGroup="0" purifyValue="0" toxicity="0" buffHp="0" buffMp="0" buffDefence="0" buffMagicResist="0" buffDamage="0" buffPunch="50" buffSpeed="4" buffToughness="0" buffCritRate="0" buffDuration="1800" />
-      <outputs recoveryStrength="900" purifyStrength="0" toxicStrength="0" buffStrength="2440" toughnessStrength="0" currentValue="3340" valueCap="3600" rawPrice="6621.354312" recommendedPrice="6600" />
+      <inputDigest>fnv1a32:5877862f</inputDigest>
+      <sourceDigest>sha256:7d6a92238cca36cade509b729b101df2df74837547d05509883146c5e384fa7e</sourceDigest>
+      <inputs instantHp="300" instantMp="600" regenHp="0" regenMp="0" regenFrames="0" playerLevel="35" isGroup="0" purifyValue="0" toxicity="0" buffHp="0" buffMp="0" buffDefence="0" buffMagicResist="0" buffDamage="0" buffPunch="58" buffSpeed="4" buffToughness="0" buffCritRate="0" buffDuration="1800" />
+      <outputs recoveryStrength="900" purifyStrength="0" toxicStrength="0" buffStrength="2635.2" toughnessStrength="0" currentValue="3535.2" valueCap="3600" rawPrice="7505.719982" recommendedPrice="7500" />
     </record>
     <record>
       <auditRef>potion:番茄炒鸡蛋罐头</auditRef>
@@ -758,10 +758,10 @@
       <balanceMode>formula</balanceMode>
       <status>proposed</status>
       <marketPrice>5000</marketPrice>
-      <inputDigest>fnv1a32:2999fe1a</inputDigest>
-      <sourceDigest>sha256:3a5436e5b31e5608ac1c836db8f2844885205eae752a1d0a4c1d940201c0cb9f</sourceDigest>
-      <inputs instantHp="600" instantMp="800" regenHp="0" regenMp="0" regenFrames="0" playerLevel="50" isGroup="0" purifyValue="0" toxicity="0" buffHp="0" buffMp="0" buffDefence="160" buffMagicResist="0" buffDamage="45" buffPunch="0" buffSpeed="0" buffToughness="0" buffCritRate="0" buffDuration="1800" />
-      <outputs recoveryStrength="1400" purifyStrength="0" toxicStrength="0" buffStrength="2775.5" toughnessStrength="0" currentValue="4175.5" valueCap="5100" rawPrice="9455.01966" recommendedPrice="9450" />
+      <inputDigest>fnv1a32:9d933e25</inputDigest>
+      <sourceDigest>sha256:66b8580ff8996f506ca297f010405ad251440fd94ed744707698b208b7a083ba</sourceDigest>
+      <inputs instantHp="600" instantMp="800" regenHp="0" regenMp="0" regenFrames="0" playerLevel="50" isGroup="0" purifyValue="0" toxicity="0" buffHp="0" buffMp="0" buffDefence="160" buffMagicResist="0" buffDamage="95" buffPunch="0" buffSpeed="0" buffToughness="0" buffCritRate="0" buffDuration="1800" />
+      <outputs recoveryStrength="1400" purifyStrength="0" toxicStrength="0" buffStrength="3690.5" toughnessStrength="0" currentValue="5090.5" valueCap="5100" rawPrice="15268.061535" recommendedPrice="15250" />
     </record>
     <record>
       <auditRef>potion:啤酒</auditRef>
@@ -773,7 +773,7 @@
       <status>proposed</status>
       <marketPrice>6000</marketPrice>
       <inputDigest>fnv1a32:b258ee42</inputDigest>
-      <sourceDigest>sha256:1af1355b29a86672921db017a93172dd59a36d1fd3ea552e3430d9acaf2b2005</sourceDigest>
+      <sourceDigest>sha256:f935f91bcdbd73809ea93974aebadb184bccd8a1bd23abb19ad30f340489a1a6</sourceDigest>
       <inputs instantHp="300" instantMp="800" regenHp="0" regenMp="0" regenFrames="0" playerLevel="35" isGroup="0" purifyValue="0" toxicity="0" buffHp="0" buffMp="0" buffDefence="-49" buffMagicResist="0" buffDamage="106" buffPunch="0" buffSpeed="3.5" buffToughness="0" buffCritRate="0" buffDuration="1800" />
       <outputs recoveryStrength="1100" purifyStrength="0" toxicStrength="0" buffStrength="2409.5" toughnessStrength="0" currentValue="3509.5" valueCap="3600" rawPrice="6902.581343" recommendedPrice="6900" />
     </record>
@@ -786,10 +786,10 @@
       <balanceMode>formula</balanceMode>
       <status>proposed</status>
       <marketPrice>7000</marketPrice>
-      <inputDigest>fnv1a32:ba34f4b1</inputDigest>
-      <sourceDigest>sha256:f00a5428e1c410d680ebc20b379cf552794a82b96243621508b99f81bda5329b</sourceDigest>
-      <inputs instantHp="400" instantMp="400" regenHp="200" regenMp="200" regenFrames="900" playerLevel="35" isGroup="0" purifyValue="0" toxicity="0" buffHp="0" buffMp="0" buffDefence="0" buffMagicResist="0" buffDamage="0" buffPunch="50" buffSpeed="4" buffToughness="0" buffCritRate="0" buffDuration="1800" />
-      <outputs recoveryStrength="1200" purifyStrength="0" toxicStrength="0" buffStrength="2440" toughnessStrength="0" currentValue="3440" valueCap="3600" rawPrice="6590.504685" recommendedPrice="6600" />
+      <inputDigest>fnv1a32:3147b657</inputDigest>
+      <sourceDigest>sha256:8ad6a606a15a7ee1565d3125c82988d14c932a45a9c58bc19911603db732f50c</sourceDigest>
+      <inputs instantHp="400" instantMp="400" regenHp="200" regenMp="200" regenFrames="900" playerLevel="35" isGroup="0" purifyValue="0" toxicity="0" buffHp="0" buffMp="0" buffDefence="0" buffMagicResist="0" buffDamage="0" buffPunch="56" buffSpeed="4" buffToughness="0" buffCritRate="0" buffDuration="1800" />
+      <outputs recoveryStrength="1200" purifyStrength="0" toxicStrength="0" buffStrength="2586.4" toughnessStrength="0" currentValue="3586.4" valueCap="3600" rawPrice="7245.122112" recommendedPrice="7250" />
     </record>
     <record>
       <auditRef>potion:红酒</auditRef>
@@ -801,7 +801,7 @@
       <status>proposed</status>
       <marketPrice>10000</marketPrice>
       <inputDigest>fnv1a32:6f6ae7fc</inputDigest>
-      <sourceDigest>sha256:89f9daea9498949c8bf5a8d727cc94b1c9249425f358ffdf8b21a8b83cd6809f</sourceDigest>
+      <sourceDigest>sha256:6534a8c6a8ad36f0b7f29bbffda26a1a9ee4d9b6ed7b5bd3e2eccd821a2808fa</sourceDigest>
       <inputs instantHp="700" instantMp="1200" regenHp="0" regenMp="0" regenFrames="0" playerLevel="65" isGroup="0" purifyValue="0" toxicity="0" buffHp="0" buffMp="0" buffDefence="-91" buffMagicResist="0" buffDamage="197" buffPunch="0" buffSpeed="6.5" buffToughness="0" buffCritRate="0" buffDuration="1800" />
       <outputs recoveryStrength="1900" purifyStrength="0" toxicStrength="0" buffStrength="4477.4" toughnessStrength="0" currentValue="6377.4" valueCap="6600" rawPrice="19091.886778" recommendedPrice="19100" />
     </record>

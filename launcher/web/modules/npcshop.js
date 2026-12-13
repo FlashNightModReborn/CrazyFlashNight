@@ -1,10 +1,10 @@
 /** NPC 金币商店 — 主页面选择待购/待售，二级页面执行权威原子结算。 */
 var NpcShop = (function() {
     'use strict';
-    var _shellEl, _shell, _catalogView, _catalogRenderer, _categoryToolbar, _categoryNavigator, _categoryTree;
+    var _shellEl, _shell, _catalogView, _catalogRenderer, _categoryToolbar, _categoryNavigator;
     var _rightViews = {}, _ownedPanes = {}, _viewButtons = {}, _viewChoiceGroup, _activeRight = 'bag';
     var _state = null, _shopId = '', _busy = false;
-    var _scaleHandle = null, _retryButton, _organizeHeaderBtn, _liveTradeBar = null, _helpButton, _helpAction, _category = {mode:'auto', path:[]}, _categoryInitialized = false;
+    var _scaleHandle = null, _retryButton, _organizeHeaderBtn, _liveTradeBar = null, _helpButton, _helpAction;
     var _purchaseIntents = {}, _saleIntents = {}, _settlement = null, _settlementCheckpoint = '', _settlementPresenter = null;
     var _settlementDraftRev = -1, _shortcutDraft = null, _keepCartOnRefresh = false;
     var _previewBusy = false, _previewQueued = false, _previewRevision = 0, _previewEpoch = 0, _activePreview = 0;
@@ -135,27 +135,26 @@ var NpcShop = (function() {
     function createCatalogView() {
         var root = document.createElement('div'); root.className = 'workbench-view npcshop-catalog-view';
         var chrome = new Workbench.ViewChrome({title:'商品目录', meta:'同步中'});
-        _categoryNavigator = new ItemFilter.FilterNavigator({
-            className:'npcshop-category-tabs item-filter-navigator',
-            ariaLabel:'商店商品分类',
-            presentation:'drilldown',
-            visualStyle:'catalog',
-            breadcrumbHost:chrome.breadcrumbHost,
-            onChange:function(path) {
+        _categoryNavigator = new ItemFilter.SectionJumpBar({
+            document:document,
+            className:'npcshop-category-tabs',
+            ariaLabel:'商店商品分类跳转',
+            onJump:function(sectionId) {
                 if (_materialNavigation.isReturning()) return;
                 _materialNavigation.clearTarget(true);
-                var mode = _categoryToolbar && _categoryToolbar.getAttribute('data-filter-mode');
-                _category = {mode:mode || 'auto', path:path};
-                decorateCategoryButtons(mode || 'auto');
-                renderCatalog({preserveScroll:false});
+                if (_catalogRenderer) _catalogRenderer.scrollToSection(sectionId);
+                _categoryNavigator.setActive(sectionId);
             }
         });
         _categoryToolbar = _categoryNavigator.root;
         chrome.setToolbar(_categoryToolbar);
         var search = NpcShopSecondaryPages.createCatalogSearch(chrome, _materialNavigation, renderCatalog);
         _catalogRenderer = new Workbench.GridRenderer({
-            className:'npcshop-catalog-grid', emptyText:'当前分组暂无商品',
-            keyOf:function(item) { return item.catalogIndex; }, renderItem:renderCatalogCard, bindItem:bindCatalogCard
+            className:'npcshop-catalog-grid', emptyText:'当前暂无商品',
+            keyOf:function(item) { return item.catalogIndex; }, renderItem:renderCatalogCard, bindItem:bindCatalogCard,
+            groupItems:function(items) { return ItemFilter.groupItemsByDivider(items, {includeEmpty:false}); },
+            renderSectionHeader:ItemFilter.createSectionHeaderElement,
+            onRender:function(sections) { if (_categoryNavigator) _categoryNavigator.setSections(sections); }
         });
         if (_densityController) _densityController.register(_catalogRenderer);
         root.appendChild(chrome.root);
@@ -183,6 +182,7 @@ var NpcShop = (function() {
         var viewId = options.viewId;
         var result = NpcShopSecondaryPages.createOwnedView({
             document:document, inventoryUI:InventoryUI, workbench:Workbench, components:WorkbenchComponents,
+            itemFilter:ItemFilter,
             viewId:viewId, title:options.title, canSell:options.canSell, layoutMode:options.layoutMode,
             densityController:_densityController, getView:getView,
             getSaleIntents:function() { return _saleIntents; }, iconHtml:iconHtml,
@@ -199,44 +199,20 @@ var NpcShop = (function() {
 
     function installBagToolbar(view) {
         var toolbar = document.createElement('div'); toolbar.className = 'npcshop-bag-toolbar';
-        _bagFilterControl = new InventoryUI.InventoryFilterControl({
-            options:InventoryUI.categoryFilterOptions(),
-            ariaLabel:'商店背包分类筛选',
-            navigatorPresentation:'drilldown',
-            onLegacyChange:changeBagFilterLegacy,
-            onSpecChange:changeBagFilterSpec
+        _bagFilterControl = new ItemFilter.SectionJumpBar({
+            document:document,
+            className:'npcshop-bag-jump',
+            ariaLabel:'商店背包分类跳转',
+            onJump:function(sectionId) {
+                if (_materialNavigation.isReturning()) return;
+                var bag = _rightViews.bag;
+                if (bag && bag.renderer) bag.renderer.scrollToSection(sectionId);
+                _bagFilterControl.setActive(sectionId);
+            }
         });
+        view.__sectionJumpBar = _bagFilterControl;
         toolbar.appendChild(_bagFilterControl.root);
-        view.inventoryFilterControl = _bagFilterControl;
         if (view.ownedInventoryShell) view.ownedInventoryShell.setToolbar(toolbar, _bagFilterControl); else view.chrome.setToolbar(toolbar);
-    }
-
-    function changeBagFilterLegacy(filterKey) {
-        if (_materialNavigation.isReturning()) return false;
-        var snapshot = _inventoryCoordinator.getWindow('背包');
-        if (!_inventoryCoordinator.setFilter('背包', filterKey, function(result) {
-            if (!result || !result.success) {
-                if (_bagFilterControl) _bagFilterControl.rejectPending(snapshot);
-                toast('背包分类筛选失败。', 'warning');
-            }
-            renderOwnedViews(); refreshControls();
-        })) {
-            if (_bagFilterControl) _bagFilterControl.setSnapshot(snapshot);
-        }
-    }
-
-    function changeBagFilterSpec(filterSpec) {
-        if (_materialNavigation.isReturning()) return false;
-        var snapshot = _inventoryCoordinator.getWindow('背包');
-        if (!_inventoryCoordinator.setFilterSpec('背包', filterSpec, function(result) {
-            if (!result || !result.success) {
-                if (_bagFilterControl) _bagFilterControl.rejectPending(snapshot);
-                toast('背包分类筛选失败。', 'warning');
-            }
-            renderOwnedViews(); refreshControls();
-        })) {
-            if (_bagFilterControl) _bagFilterControl.setSnapshot(snapshot);
-        }
     }
 
     function intentCardPorts() {
@@ -345,51 +321,15 @@ var NpcShop = (function() {
         syncOwnedIntentCard(viewId, slot); refreshControls(); cue('activate');
     }
 
-    function renderCategoryToolbar() {
-        if (!_categoryNavigator) return;
-        var sections = _state && _state.layout && Array.isArray(_state.layout.sections) ? _state.layout.sections : [];
-        var catalog = _state && _state.catalog ? _state.catalog : [];
-        var setTree = ItemFilter.buildSetTree(catalog);
-        if (sections.length || setTree.children.length) {
-            var automaticTree = ItemFilter.build(catalog, ItemFilter.catalogPath);
-            var branches = [{id:'category', label:'类别', tree:automaticTree}];
-            if (setTree.children.length) branches.push({id:'set', label:'套装', tree:setTree});
-            if (sections.length) branches.push({id:'curated', label:'专柜', tree:ItemFilter.manualSections(sections, catalog.length)});
-            _categoryTree = ItemFilter.branchTree(branches, catalog.length);
-            var currentPath = _category && _category.mode === 'combined' ? (_category.path || []) : [];
-            var valid = ItemFilter.validPath(_categoryTree, currentPath);
-            if (!_categoryInitialized || !valid) {
-                var configured = sections.length ? String((_state.layout && _state.layout.defaultSection) || '') : '';
-                var hasConfigured = sections.some(function(section) { return String(section.id) === configured; });
-                _category = {mode:'combined', path:hasConfigured ? ['curated', configured] : []};
-            } else {
-                _category = {mode:'combined', path:valid};
-            }
-            _categoryToolbar.setAttribute('data-filter-mode', 'combined');
-            _categoryNavigator.setModel(_categoryTree, _category.path);
-            decorateCategoryButtons('combined');
-        } else {
-            if (!_categoryInitialized || !_category || _category.mode !== 'auto') _category = {mode:'auto', path:[]};
-            _categoryTree = ItemFilter.build(catalog, function(item) { return ItemFilter.catalogPath(item); });
-            _category.path = ItemFilter.validPath(_categoryTree, _category.path || []);
-            _categoryToolbar.setAttribute('data-filter-mode', 'auto');
-            _categoryNavigator.setModel(_categoryTree, _category.path);
-            decorateCategoryButtons('auto');
-        }
-        _categoryInitialized = true;
-    }
-
-    function decorateCategoryButtons(mode) { NpcShopSecondaryPages.decorateCategoryButtons(_categoryToolbar, _categoryTree, ItemFilter, mode); }
     function renderCatalog(renderOptions) {
         if (!_catalogRenderer) return;
         var catalog = _state && _state.catalog ? _state.catalog : [];
-        var filtered = _catalogView.search.filter(catalog.filter(matchesCategory), _catalogRenderer);
+        var filtered = _catalogView.search.filter(catalog, _catalogRenderer);
         _catalogRenderer.render(filtered, renderOptions);
         if (_catalogView) _catalogView.chrome.setMeta(_state ? filtered.length + ' / ' + catalog.length + ' 件商品' : '同步中');
         if (!_catalogView.search.excludesTarget(catalog)) _materialNavigation.applyPresentation();
         if (_keeper) _keeper.warmIcons(function() { if (_catalogRenderer && _state) { renderCatalog({forceItemRender:true}); renderOwnedViews(); refreshControls(); } });
     }
-    function matchesCategory(item) { return NpcShopSecondaryPages.matchesCategory(_state, _category, ItemFilter, item); }
 
     function renderOwnedViews() {
         for (var key in _rightViews) {
@@ -812,7 +752,7 @@ var NpcShop = (function() {
         _shopId = typeof initData.shopId === 'string' ? initData.shopId : '';
         _state = null; _busy = false; _purchaseIntents = {}; _saleIntents = {}; _settlement = null; _settlementCheckpoint = '';
         _spaceBusy = false; _spaceMutated = false; _spaceFromSettlement = false; _helpButton = null;
-        resetPreviewCycle(); _previewRevision = 0; _category = {mode:'auto', path:[]}; _categoryInitialized = false;
+        resetPreviewCycle(); _previewRevision = 0;
         _activeRight = 'bag'; _tooltipCache = {};
         buildDOM(); if (_scaleHandle) _scaleHandle.detach();
         _scaleHandle = typeof PanelScale !== 'undefined' ? PanelScale.attach(_shellEl, 1024, 576) : null;
@@ -855,14 +795,10 @@ var NpcShop = (function() {
         _state = response; _busy = false; _owner.acceptAuthorityState();
         if (response.views && response.views.material) rebindSaleIntentsFromViews({material:response.views.material});
         _materialNavigation.acceptSnapshot();
-        var preferredCategory = _materialNavigation.prepareState(response);
-        if (preferredCategory) {
-            _category = preferredCategory;
-            _categoryInitialized = true;
-        }
+        _materialNavigation.prepareState(response);
         var title = response.layout && response.layout.title ? response.layout.title : _shopId;
         _shell.setTitle(title, (_keeper && _keeper.faction ? _keeper.faction + ' · ' : '') + 'NPC 物品商店'); _shell.setMetric('money', '金币', Number(response.balance || 0).toLocaleString());
-        renderCategoryToolbar(); renderCatalog(); renderOwnedViews(); refreshControls();
+        renderCatalog(); renderOwnedViews(); refreshControls();
     }
 
     function request(cmd, payload, callback) { payload = payload || {}; payload.v = 1; return _mux.request(cmd, payload, callback); }
@@ -909,8 +845,7 @@ var NpcShop = (function() {
         var rmBtns = _shell.getRoot().querySelectorAll('.npcshop-intent-remove');
         for (var rm = 0; rm < rmBtns.length; rm++) rmBtns[rm].disabled = draftBlocked;
         if (_helpButton) _helpButton.disabled = returning || _busy || !!_inventoryState.busyOwner;
-        if (_bagFilterControl) _bagFilterControl.setDisabled(returning || _busy || _previewBusy || _owner.needsReconcile || !_inventoryState.ready
-            || !!_inventoryState.busyOwner || !!_inventoryState.refreshRequired);
+        if (_bagFilterControl) _bagFilterControl.setDisabled(returning || !!_inventoryState.refreshRequired || !!_inventoryState.busyOwner);
         if (_viewChoiceGroup) _viewChoiceGroup.update({disabled:returning || _busy});
         else for (var key in _viewButtons) _viewButtons[key].disabled = returning || _busy;
         for (var paneKey in _ownedPanes) _ownedPanes[paneKey].setInteraction(ownedInteraction(paneKey));

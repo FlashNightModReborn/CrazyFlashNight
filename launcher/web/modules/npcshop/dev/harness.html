@@ -22,6 +22,8 @@ window.__sent=[];window.__toasts=[];window.__handlers={};window.__tradeSeq=0;win
 window.__tradePreviewQuantityCeiling=null;window.__tradePreviewMaxOverride=null;window.__nextTradePreviewDelay=0;window.__nextTradeCommitDelay=0;window.__dropNextTradePreview=false;window.__nextTradePreviewError='';window.__rejectedTradePreviews=0;
 window.__nextInventoryDelay=0;window.__nextNpcSnapshotDelay=0;window.__nextNpcSnapshotError='';window.__failNextFilteredInventory=false;
 window.__driftNextFilteredInventoryVersion=false;
+window.__failNextPhysicalInventory=false;
+window.__driftNextPhysicalVersion=false;
 window.__holdNextInventory=false;window.__heldInventoryMessage=null;
 window.__syncInventory=false;window.__lastTradePreviewResponse=null;
 window.__mockHostAutoCommitClose=true;
@@ -175,6 +177,7 @@ function strictInventoryItem(source){
     itemKind:equipment?'equipment':'stack',quantity:equipment?1:Math.max(1,Number(source.quantity)||1),
     enhancementLevel:enhancement,maxEnhancementLevel:maxEnhancement,isMaxEnhancement:equipment&&enhancement>=maxEnhancement,
     tierSlotAvailable:false,tierSlotUsed:false,modSlotCapacity:0,modSlotUsed:0,modSlots:[],modMeta:null,rarity:String(source.rarity||'')};
+  if(source.compareStats)item.compareStats=Object.assign({},source.compareStats);
   if(source.balanceSummary&&source.balanceSummary.state==='confirmed')item.balanceSummary={state:'confirmed',
     weightLayers:Number(source.balanceSummary.weightLayers)||0,formula:1,level:Math.max(0,Math.floor(Number(source.balanceSummary.level)||0))};
   return item
@@ -235,11 +238,13 @@ function inventoryResponse(message){var result={type:'panel_resp',domain:'invent
     if(message.cmd==='snapshot'){
       var inventoryRequests=message.payload.requests||[];
       result.sessionNonce=inventorySessionNonce;result.snapshots=inventoryRequests.map(function(request){return inventorySnapshot(request.containerId,request)});
-      if(window.__failNextFilteredInventory&&inventoryRequests.some(function(request){return !!request.filterSpec||request.scope!=null||request.filterKey!=='all'})){
-        window.__failNextFilteredInventory=false;result.v=2
+      if((window.__failNextPhysicalInventory&&inventoryRequests.some(function(request){return request.containerId==='战备箱'&&Number(request.offset)===200}))
+          ||(window.__failNextFilteredInventory&&inventoryRequests.some(function(request){return !!request.filterSpec||request.scope!=null||request.filterKey!=='all'}))){
+        window.__failNextPhysicalInventory=false;window.__failNextFilteredInventory=false;result.v=2
       }
-      if(window.__driftNextFilteredInventoryVersion&&inventoryRequests.some(function(request){return !!request.filterSpec||request.scope!=null||request.filterKey!=='all'})){
-        window.__driftNextFilteredInventoryVersion=false;result.snapshots[0].containerVersion++
+      if((window.__driftNextPhysicalVersion&&inventoryRequests.some(function(request){return request.containerId==='战备箱'&&Number(request.offset)===100}))
+          ||(window.__driftNextFilteredInventoryVersion&&inventoryRequests.some(function(request){return !!request.filterSpec||request.scope!=null||request.filterKey!=='all'}))){
+        window.__driftNextPhysicalVersion=false;window.__driftNextFilteredInventoryVersion=false;result.snapshots[0].containerVersion++
       }
     }
     else if(message.cmd==='autoTransfer'){
@@ -483,8 +488,8 @@ function respond(message){var result={type:'panel_resp',domain:message.domain,pa
       searchFilteredTarget&&document.activeElement===navigationSearch
         &&document.querySelector('.npcshop-catalog-card[data-catalog-index="1"][data-navigation-focus]')
         &&__navigationScrollCalls.length===scrollBefore&&__navigationFocusCalls.length===focusBefore);
-    var manualRoot=document.querySelector('.npcshop-category-tabs [data-filter-path=""]');manualRoot.click();await wait();
-    ok('PG NPCShop first manual classification clears only navigation presentation',
+    var manualJump=document.querySelector('.npcshop-category-tabs [data-section-jump="weapon"]');manualJump.click();await wait();
+    ok('PG NPCShop first manual section jump clears only navigation presentation',
       NpcShop.debugState().catalogNavigation.manualCleared
         &&!document.querySelector('[data-navigation-focus]')
         &&!document.querySelector('.npcshop-navigation-focus-hint')
@@ -500,8 +505,8 @@ function respond(message){var result={type:'panel_resp',domain:message.domain,pa
     window.__navigationLayoutOverride={title:'迷之盔甲君',defaultSection:'second',sections:[
       {id:'first',label:'第一专柜',entries:[1]},{id:'second',label:'第二专柜',entries:[1,2,7,8]}]};
     await openMaterialOrigin(1,'强化石','authored');
-    ok('PG NPCShop preferred target chooses the first authored section even when a later section is default',
-      !!document.querySelector('[data-filter-breadcrumb-path="curated/first"][aria-current="page"]')
+    ok('PG NPCShop preferred target locates and focuses exact catalog item in single-screen divided view',
+      !!document.querySelector('.npcshop-catalog-grid [data-workbench-section="material"]')
         &&document.querySelector('[data-navigation-focus]').getAttribute('data-catalog-index')==='1');
     window.__navigationLayoutOverride=null;
 
@@ -559,7 +564,7 @@ function respond(message){var result={type:'panel_resp',domain:message.domain,pa
       button:returnButton.disabled&&returnButton.getAttribute('aria-busy')==='true',
       live:document.querySelector('.npcshop-material-return-status').getAttribute('aria-live')==='polite',
       catalog:returnCatalogStates.length>0&&returnCatalogStates.every(function(card){return card.ariaDisabled==='true'&&card.inert}),
-      category:!document.querySelector('.npcshop-category-tabs [data-filter-path]:not(:disabled)'),
+      category:!document.querySelector('.npcshop-category-tabs [data-section-jump]:not(:disabled)'),
       views:!document.querySelector('[data-view-id]:not(:disabled)'),
       density:!document.querySelector('.item-grid-mode-option:not(:disabled)')};
     ok('PG NPCShop reverse pending emits one exact five-key intent and freezes every local mutation surface',
@@ -774,7 +779,7 @@ function respond(message){var result={type:'panel_resp',domain:message.domain,pa
       &&Panels.getActive()===null,
     JSON.stringify({retiredInventory:rebindHeldInventory,retiredSnapshot:retiredNpcSnapshot,
       before:reboundNpcBeforeLate,after:reboundNpcAfterLate,close:exactRebindClose}));
-  Panels.open('npcshop',{shopId:'前治安官'});await waitForCondition(function(){var current=NpcShop.debugState();return current.inventory.ready&&document.querySelector('.npcshop-bag-toolbar')&&document.querySelector('.npcshop-bag-view .inventory-filter-control.tree')},'production shop reopen');
+  Panels.open('npcshop',{shopId:'前治安官'});await waitForCondition(function(){var current=NpcShop.debugState();return current.inventory.ready&&document.querySelector('.npcshop-bag-toolbar')&&document.querySelector('.npcshop-bag-view .npcshop-bag-jump')},'production shop reopen');
 
   var npcIdentityFixture={itemName:'光棱射线弹-强化',displayName:'棱镜折射阵列',icon:'全光谱棱镜阵列'};
   var npcIdentityEntry={cmd:'tradePreview',metadata:{payload:{shopId:'前治安官'}}};
@@ -864,18 +869,21 @@ function respond(message){var result={type:'panel_resp',domain:message.domain,pa
   var npcBalanceBasic=PanelTooltip.lastHTML;await wait();var npcBalanceMeta=PanelTooltip.lastRichOptions&&PanelTooltip.lastRichOptions.metaHTML||'',npcBalanceMetaDoc=new DOMParser().parseFromString(npcBalanceMeta,'text/html');
   npcConfirmedCard.dispatchEvent(new PointerEvent('pointerleave',{bubbles:false,clientX:npcBalanceRect.right+4,clientY:npcBalanceRect.bottom+4,pointerId:11,pointerType:'mouse',isPrimary:true}));
   ok('NPC Tooltip basic/rich 只投影四字段协议的一行同级加权摘要',npcBalanceBasic.indexOf('balance-tooltip-summary')>=0&&npcBalanceMetaDoc.querySelectorAll('.balance-tooltip-summary').length===1&&npcBalanceMetaDoc.querySelectorAll('.balance-tooltip-tags,.balance-tooltip-dps,.balance-tooltip-label').length===0&&npcBalanceMetaDoc.body.textContent.indexOf('同级加权')>=0&&!/DPS|WBR|SHA|rationale/i.test(npcBalanceBasic+npcBalanceMeta),npcBalanceMeta);
-  var bagFilter=document.querySelector('.npcshop-bag-view .inventory-filter-control.tree');
-  var bagFilterTrigger=bagFilter&&bagFilter.querySelector('.inventory-filter-tree-trigger'),bagFilterNavigator=bagFilter&&bagFilter.querySelector('.inventory-filter-navigator');
-  ok('shop bag and catalog use the same inline current-level drilldown',bagFilter&&!bagFilterTrigger&&bagFilter.querySelector('select').hidden&&getComputedStyle(bagFilterNavigator).display==='flex'&&bagFilterNavigator.classList.contains('item-filter-drilldown')&&document.querySelector('.npcshop-category-tabs.item-filter-drilldown')&&bagFilterNavigator.querySelectorAll('.item-filter-row').length===1);
+  var bagJump=document.querySelector('.npcshop-bag-view .npcshop-bag-jump.workbench-section-jump');
+  var catJump=document.querySelector('.npcshop-category-tabs.workbench-section-jump');
+  ok('shop bag and catalog use the same flat section jump bar and single-screen dividers',
+    bagJump&&catJump&&getComputedStyle(bagJump).display==='flex'&&getComputedStyle(catJump).display==='flex'
+      &&document.querySelectorAll('.npcshop-catalog-grid .workbench-grid-section').length===4
+      &&document.querySelectorAll('.npcshop-bag-view .workbench-grid-section').length===3);
   var bagToolbar=document.querySelector('.npcshop-bag-toolbar'),liveTradeBar=document.querySelector('.npcshop-live-trade-bar');
-  ok('live trade bar mounts in shell footer and leaves the full toolbar row to facets',!!liveTradeBar&&!bagToolbar.querySelector('.npcshop-selection-hint')&&bagFilter.getBoundingClientRect().width>=bagToolbar.getBoundingClientRect().width-1&&bagFilterNavigator.getBoundingClientRect().width>=bagFilter.getBoundingClientRect().width-1);
-  ok('shop bag inline facets remain inside the available toolbar width',bagFilterNavigator.querySelector('[data-filter-path="weapon"]')&&bagFilterNavigator.querySelector('[data-filter-path="consumable"]')&&bagFilterNavigator.scrollWidth<=bagFilterNavigator.clientWidth+1);
-  bagFilter.querySelector('[data-filter-path="weapon"]').click();await wait();
-  var bagFilterRequest=__sent.filter(function(message){return message.domain==='inventory'&&message.cmd==='snapshot'&&message.payload.requests.some(function(request){return request.containerId==='背包'&&request.filterSpec&&request.filterSpec.major==='weapon'&&request.filterSpec.use==='手枪'})}).pop();
-  var bagBreadcrumbPaths=Array.prototype.map.call(document.querySelectorAll('.npcshop-bag-view [data-filter-breadcrumb-path]'),function(node){return node.getAttribute('data-filter-breadcrumb-path')+(node.getAttribute('aria-current')?'*':'')});
-  ok('shop bag tree sends authority path and exposes title breadcrumb',bagFilterRequest&&document.querySelector('.npcshop-bag-view [data-filter-path="weapon/手枪/手枪"]')&&document.querySelectorAll('.npcshop-bag-view .inventory-slot-card.occupied').length===3&&document.querySelector('.npcshop-bag-view .workbench-view-breadcrumb-host [data-filter-breadcrumb-path="weapon/手枪"][aria-current="page"]')&&document.querySelector('.npcshop-bag-view .workbench-view-breadcrumb-host [data-filter-breadcrumb-path=""]'),JSON.stringify({request:!!bagFilterRequest,occupied:document.querySelectorAll('.npcshop-bag-view .inventory-slot-card.occupied').length,breadcrumbs:bagBreadcrumbPaths}));
-  document.querySelector('.npcshop-bag-view [data-filter-path="weapon"]').click();await wait();
-  document.querySelector('.npcshop-bag-view [data-filter-path=""]').click();await wait();
+  ok('live trade bar mounts in shell footer and leaves the full toolbar row to jump buttons',!!liveTradeBar&&!bagToolbar.querySelector('.npcshop-selection-hint')&&bagJump.getBoundingClientRect().width>=bagToolbar.getBoundingClientRect().width-1);
+  ok('shop bag jump buttons remain inside the available toolbar width',bagJump.querySelector('[data-section-jump="weapon"]')&&bagJump.querySelector('[data-section-jump="consumable"]')&&bagJump.scrollWidth<=bagJump.clientWidth+1);
+  var bagSnapshotsBeforeJump=__sent.filter(function(message){return message.domain==='inventory'&&message.cmd==='snapshot'}).length;
+  bagJump.querySelector('[data-section-jump="weapon"]').click();await wait();
+  ok('shop bag jump activates button without re-querying snapshot or hiding other categories',
+    __sent.filter(function(message){return message.domain==='inventory'&&message.cmd==='snapshot'}).length===bagSnapshotsBeforeJump
+      &&bagJump.querySelector('[data-section-jump="weapon"]').classList.contains('active')
+      &&document.querySelectorAll('.npcshop-bag-view .inventory-slot-card.occupied').length===4);
   var catalogScrollProbe=document.querySelector('.npcshop-catalog-grid'),catalogScrollStyle=catalogScrollProbe.style.cssText;
   catalogScrollProbe.style.cssText+=';height:32px!important;min-height:32px!important;max-height:32px!important;flex:0 0 32px!important;overflow:auto!important';
   catalogScrollProbe.scrollTop=catalogScrollProbe.scrollHeight;
@@ -884,8 +892,8 @@ function respond(message){var result={type:'panel_resp',domain:message.domain,pa
   var catalogScrollSelected=Array.prototype.find.call(catalogScrollProbe.querySelectorAll('[data-workbench-key]'),function(node){return node.getAttribute('data-workbench-key')===catalogScrollKey});
   var catalogScrollAfter=catalogScrollProbe.scrollTop,catalogScrollPreserved=catalogScrollBefore>0&&Math.abs(catalogScrollAfter-catalogScrollBefore)<=1&&document.activeElement===catalogScrollSelected&&catalogScrollSelected===catalogScrollTarget;
   catalogScrollSelected.querySelector('.npcshop-intent-remove').click();catalogScrollProbe.scrollTop=catalogScrollProbe.scrollHeight;var catalogNavigationBefore=catalogScrollProbe.scrollTop;
-  document.querySelector('.npcshop-category-tabs [data-filter-path="weapon"]').click();var catalogNavigationReset=catalogNavigationBefore>0&&catalogScrollProbe.scrollTop===0;
-  document.querySelector('.npcshop-category-tabs [data-filter-path=""]').click();catalogScrollProbe.style.cssText=catalogScrollStyle;catalogScrollProbe.scrollTop=0;
+  document.querySelector('.npcshop-category-tabs [data-section-jump="weapon"]').click();var catalogNavigationJumped=catalogNavigationBefore>0&&catalogScrollProbe.scrollTop<catalogNavigationBefore;
+  catalogScrollProbe.style.cssText=catalogScrollStyle;catalogScrollProbe.scrollTop=0;
   var ownedScrollProbe=document.querySelector('.npcshop-owned-grid'),ownedScrollStyle=ownedScrollProbe.style.cssText;
   ownedScrollProbe.style.cssText+=';height:32px!important;min-height:32px!important;max-height:32px!important;flex:0 0 32px!important;overflow:auto!important';
   ownedScrollProbe.scrollTop=ownedScrollProbe.scrollHeight;
@@ -894,13 +902,12 @@ function respond(message){var result={type:'panel_resp',domain:message.domain,pa
   var ownedScrollSelected=Array.prototype.find.call(ownedScrollProbe.querySelectorAll('[data-workbench-key]'),function(node){return node.getAttribute('data-workbench-key')===ownedScrollKey});
   var ownedScrollAfter=ownedScrollProbe.scrollTop,ownedScrollPreserved=ownedScrollBefore>0&&Math.abs(ownedScrollAfter-ownedScrollBefore)<=1&&document.activeElement===ownedScrollSelected&&ownedScrollSelected===ownedScrollTarget;
   ownedScrollSelected.click();ownedScrollProbe.scrollTop=ownedScrollProbe.scrollHeight;var ownedNavigationBefore=ownedScrollProbe.scrollTop;
-  bagFilter.querySelector('[data-filter-path="weapon"]').click();await wait();ownedScrollProbe=document.querySelector('.npcshop-owned-grid');var ownedNavigationReset=ownedNavigationBefore>0&&ownedScrollProbe.scrollTop===0;
-  document.querySelector('.npcshop-bag-view [data-filter-path="weapon"]').click();await wait();document.querySelector('.npcshop-bag-view [data-filter-path=""]').click();await wait();
-  ownedScrollProbe=document.querySelector('.npcshop-owned-grid');ownedScrollProbe.style.cssText=ownedScrollStyle;ownedScrollProbe.scrollTop=0;
+  bagJump.querySelector('[data-section-jump="weapon"]').click();ownedScrollProbe=document.querySelector('.npcshop-owned-grid');var ownedNavigationJumped=ownedNavigationBefore>0&&ownedScrollProbe.scrollTop<ownedNavigationBefore;
+  ownedScrollProbe.style.cssText=ownedScrollStyle;ownedScrollProbe.scrollTop=0;
   ok('selection patches catalog and owned cards in place while preserving overflow scroll and entity focus',catalogScrollPreserved&&ownedScrollPreserved&&NpcShop.debugState().purchaseCount===0&&NpcShop.debugState().saleCount===0,
     JSON.stringify({catalog:[catalogScrollBefore,catalogScrollAfter],owned:[ownedScrollBefore,ownedScrollAfter]}));
-  ok('catalog and authority-owned filter navigation reset their scroll windows',catalogNavigationReset&&ownedNavigationReset,
-    JSON.stringify({catalogBefore:catalogNavigationBefore,catalogReset:catalogNavigationReset,ownedBefore:ownedNavigationBefore,ownedReset:ownedNavigationReset}));
+  ok('catalog and bag jump bars scroll cleanly to their divider sections without hiding items',catalogNavigationJumped&&ownedNavigationJumped,
+    JSON.stringify({catalogBefore:catalogNavigationBefore,catalogJumped:catalogNavigationJumped,ownedBefore:ownedNavigationBefore,ownedJumped:ownedNavigationJumped}));
   ok('shared EntityTile/ItemCard/ItemGrid primitives exported',typeof Workbench.EntityTile==='function'&&typeof Workbench.ItemCard==='function'&&typeof Workbench.ItemCard.renderCatalog==='function'&&typeof Workbench.ItemGrid==='function');
   var npcKeyboardCatalog=document.querySelector('.npcshop-catalog-card:not(.locked)');
   var npcKeyboardCatalogName=npcKeyboardCatalog&&npcKeyboardCatalog.querySelector('.item-card-name').textContent;
@@ -952,6 +959,35 @@ function respond(message){var result={type:'panel_resp',domain:message.domain,pa
   ok('compact toggles owned grid',document.querySelector('.npcshop-owned-grid').classList.contains('item-grid-compact'));
   var compactCatalogCard=document.querySelector('.npcshop-catalog-card');
   var compactOwnedCard=document.querySelector('.npcshop-owned-grid .inventory-slot-card.occupied');
+  var compactCatalogGrid=document.querySelector('.npcshop-catalog-grid');
+  var compactCatalogSection=compactCatalogGrid&&compactCatalogGrid.querySelector('.workbench-grid-section');
+  var compactCatalogBadge=compactCatalogCard&&compactCatalogCard.querySelector('.balance-weight-badge');
+  var compactCatalogPrice=compactCatalogCard&&compactCatalogCard.querySelector('.item-card-compact-price');
+  var compactSecRect=compactCatalogSection&&compactCatalogSection.getBoundingClientRect();
+  var compactCardRect=compactCatalogCard&&compactCatalogCard.getBoundingClientRect();
+  var compactBadgeRect=compactCatalogBadge&&compactCatalogBadge.getBoundingClientRect();
+  var compactPriceRect=compactCatalogPrice&&compactCatalogPrice.getBoundingClientRect();
+  var compactGapBelowSection=compactSecRect&&compactCardRect?(compactCardRect.top-compactSecRect.bottom):-1;
+  var compactPriceSeparated=compactBadgeRect&&compactPriceRect
+    &&(compactPriceRect.right<=compactBadgeRect.left||compactPriceRect.left>=compactBadgeRect.right
+      ||compactPriceRect.bottom<=compactBadgeRect.top||compactPriceRect.top>=compactBadgeRect.bottom);
+  var compactPriceOriginText=compactCatalogPrice?compactCatalogPrice.textContent:'';
+  var compactPriceFitsNormal=compactCatalogPrice&&compactCatalogPrice.scrollWidth<=compactCatalogPrice.clientWidth+1;
+  if(compactCatalogPrice)compactCatalogPrice.textContent='$12.5万';
+  var compactPriceFitsLong=compactCatalogPrice&&compactCatalogPrice.scrollWidth<=compactCatalogPrice.clientWidth+1;
+  if(compactCatalogPrice)compactCatalogPrice.textContent=compactPriceOriginText;
+  ok('compact catalog tightens divider-to-tile gap and avoids balance-badge price clipping',
+    compactCatalogGrid&&getComputedStyle(compactCatalogGrid).gridAutoRows==='auto'
+      &&compactGapBelowSection>=0&&compactGapBelowSection<=6
+      &&compactCatalogBadge&&compactCatalogPrice
+      &&compactPriceFitsNormal&&compactPriceFitsLong
+      &&compactPriceRect.width>=26&&compactPriceSeparated,
+    JSON.stringify({gridAutoRows:compactCatalogGrid&&getComputedStyle(compactCatalogGrid).gridAutoRows,
+      gapBelowSection:compactGapBelowSection,
+      scrollWidth:compactCatalogPrice&&compactCatalogPrice.scrollWidth,
+      clientWidth:compactCatalogPrice&&compactCatalogPrice.clientWidth,
+      priceWidth:compactPriceRect&&compactPriceRect.width,
+      fitsNormal:compactPriceFitsNormal,fitsLong:compactPriceFitsLong}));
   var compactCopy=compactCatalogCard&&compactCatalogCard.querySelector('.npcshop-card-copy');
   var compactCopyHidden=!compactCopy||getComputedStyle(compactCopy).display==='none';
   var compactOwnedBody=compactOwnedCard&&compactOwnedCard.querySelector('.item-card-body');
@@ -963,7 +999,7 @@ function respond(message){var result={type:'panel_resp',domain:message.domain,pa
   var compactSelectedCatalogCard=document.querySelector('.npcshop-catalog-card.selected');
   var compactCatalogMarker=compactSelectedCatalogCard&&compactSelectedCatalogCard.querySelector('.npcshop-selection-marker');
   var compactCatalogMarkerStyle=compactCatalogMarker&&getComputedStyle(compactCatalogMarker);
-  ok('compact catalog card uses readable icon tile',compactCopyHidden&&compactSelectedCatalogCard&&!!compactSelectedCatalogCard.querySelector('.npcshop-card-icon')&&parseFloat(getComputedStyle(compactSelectedCatalogCard).height)>=54&&compactCatalogMarkerStyle&&compactCatalogMarkerStyle.top==='2px'&&compactCatalogMarkerStyle.width==='16px'&&compactCatalogMarkerStyle.fontSize==='0px');
+  ok('compact catalog card uses readable icon tile',compactCopyHidden&&compactSelectedCatalogCard&&!!compactSelectedCatalogCard.querySelector('.npcshop-card-icon')&&parseFloat(getComputedStyle(compactSelectedCatalogCard).height)>=44&&compactCatalogMarkerStyle&&compactCatalogMarkerStyle.top==='2px'&&compactCatalogMarkerStyle.width==='16px'&&compactCatalogMarkerStyle.fontSize==='0px');
   compactSelectedCatalogCard.querySelector('.npcshop-intent-remove').click();
   var compactOwnedStack=document.querySelector('.npcshop-owned-grid .inventory-slot-card[data-physical-slot="3"]');
   compactOwnedStack.click();
@@ -975,35 +1011,31 @@ function respond(message){var result={type:'panel_resp',domain:message.domain,pa
   var compactOwnedValueRect=compactOwnedValue&&compactOwnedValue.getBoundingClientRect();
   var compactBadgesSeparated=compactOwnedMarkerRect&&compactOwnedValueRect&&(compactOwnedMarkerRect.bottom<=compactOwnedValueRect.top||compactOwnedMarkerRect.left>=compactOwnedValueRect.right);
   var compactOwnedDebug={cardHeight:compactSelectedOwnedStack&&getComputedStyle(compactSelectedOwnedStack).height,iconHeight:compactSelectedOwnedStack&&getComputedStyle(compactSelectedOwnedStack.querySelector('.inventory-slot-icon-frame')).height,marker:compactOwnedMarkerRect&&{top:compactOwnedMarkerRect.top,bottom:compactOwnedMarkerRect.bottom,left:compactOwnedMarkerRect.left,right:compactOwnedMarkerRect.right},value:compactOwnedValueRect&&{top:compactOwnedValueRect.top,bottom:compactOwnedValueRect.bottom,left:compactOwnedValueRect.left,right:compactOwnedValueRect.right},separated:compactBadgesSeparated};
-  ok('compact owned card keeps full icon target and icon-only selected state',compactSelectedOwnedStack&&compactSelectedOwnedStack.classList.contains('item-card-selected')&&parseFloat(getComputedStyle(compactSelectedOwnedStack).height)>=46&&getComputedStyle(compactSelectedOwnedStack.querySelector('.inventory-slot-icon-frame')).height==='42px'&&compactOwnedMarkerStyle&&compactOwnedMarkerStyle.display==='grid'&&compactOwnedMarkerStyle.fontSize==='0px'&&compactBadgesSeparated,JSON.stringify(compactOwnedDebug));
+  ok('compact owned card keeps full icon target and icon-only selected state',compactSelectedOwnedStack&&compactSelectedOwnedStack.classList.contains('item-card-selected')&&parseFloat(getComputedStyle(compactSelectedOwnedStack).height)>=40&&getComputedStyle(compactSelectedOwnedStack.querySelector('.inventory-slot-icon-frame')).height==='34px'&&compactOwnedMarkerStyle&&compactOwnedMarkerStyle.display==='grid'&&compactOwnedMarkerStyle.fontSize==='0px'&&compactBadgesSeparated,JSON.stringify(compactOwnedDebug));
   compactSelectedOwnedStack.click();
   npcFullDensityOption.click();
   ok('full mode restores grid density',!document.querySelector('.npcshop-catalog-grid').classList.contains('item-grid-compact')&&!document.querySelector('.npcshop-owned-grid').classList.contains('item-grid-compact')&&npcFullDensityOption.getAttribute('aria-pressed')==='true');
-  ok('automatic top level is major-type exclusive',document.querySelector('[data-category="auto:武器"]')&&document.querySelector('[data-category="auto:防具"]')&&document.querySelector('[data-category="auto:消耗品"]')&&document.querySelector('[data-category="auto:收集品"]')&&document.querySelectorAll('.npcshop-category-tabs .item-filter-row').length===1);
+  var catalogSections=Array.prototype.map.call(document.querySelectorAll('.npcshop-catalog-grid [data-workbench-section]'),function(node){return node.getAttribute('data-workbench-section')});
+  ok('catalog renders all categories in one view separated by divider headers in canonical order',
+    JSON.stringify(catalogSections)===JSON.stringify(['weapon','armor','material','collection'])
+      &&document.querySelectorAll('.npcshop-catalog-card').length===7
+      &&document.querySelector('.npcshop-category-tabs [data-section-jump="weapon"]')
+      &&document.querySelector('.npcshop-category-tabs [data-section-jump="collection"]'));
   var singleUseTree=ItemFilter.build([{majorType:'武器',use:'长枪',weaponType:'突击步枪'},{majorType:'武器',use:'长枪',weaponType:'霰弹枪'}],function(item){return ItemFilter.catalogPath(item)});
   var singleUseNavigator=new ItemFilter.FilterNavigator({tree:singleUseTree,presentation:'drilldown'});singleUseNavigator.select(['weapon']);
   ok('single-use production shop skips redundant use row but still renders subtype row',singleUseNavigator.root.querySelector('[data-filter-depth="2"]')&&singleUseNavigator.root.querySelector('[data-filter-path="weapon/长枪/突击步枪"]'));
   singleUseNavigator.destroy();
-  document.querySelector('[data-category="auto:武器"]').click();
-  ok('weapon drilldown replaces the root row instead of growing the toolbar',document.querySelector('[data-category="auto:武器:手枪"]')&&document.querySelector('[data-category="auto:武器:长枪"]')&&document.querySelectorAll('.npcshop-catalog-card').length===3&&document.querySelectorAll('.npcshop-category-tabs .item-filter-row').length===1);
-  document.querySelector('[data-category="auto:武器:长枪"]').click();
-  ok('subtype drilldown replaces the use row instead of growing the toolbar',document.querySelector('[data-category="auto:武器:长枪:突击步枪"]')&&document.querySelector('[data-category="auto:武器:长枪:霰弹枪"]')&&document.querySelectorAll('.npcshop-catalog-card').length===2&&document.querySelectorAll('.npcshop-category-tabs .item-filter-row').length===1);
-  document.querySelector('[data-category="auto:武器:长枪:突击步枪"]').click();
-  ok('weapon subtype filters a stable catalog leaf',document.querySelectorAll('.npcshop-catalog-card').length===1&&document.querySelector('.npcshop-catalog-card').getAttribute('data-catalog-index')==='3');
-  document.querySelector('.npcshop-category-tabs [data-filter-path="weapon"]').click();
-  document.querySelector('.npcshop-category-tabs [data-filter-path=""]').click();
-  document.querySelector('[data-category="auto:消耗品"]').click();
-  ok('consumable material stays out of collectible branch',document.querySelectorAll('.npcshop-catalog-card').length===1&&document.querySelector('.npcshop-catalog-card').getAttribute('data-catalog-index')==='6'&&document.querySelectorAll('.npcshop-category-tabs .item-filter-row').length===1);
-  document.querySelector('.npcshop-category-tabs [data-filter-path=""]').click();
-  document.querySelector('[data-category="auto:收集品"]').click();
-  ok('collectibles branch contains material and intelligence only',document.querySelectorAll('.npcshop-catalog-card').length===2&&document.querySelector('[data-category="auto:收集品:材料"]')&&document.querySelector('[data-category="auto:收集品:情报"]')&&document.querySelectorAll('.npcshop-category-tabs .item-filter-row').length===1);
-  document.querySelector('[data-category="auto:all"]').click();
+  var matCard6=document.querySelector('.npcshop-catalog-card[data-catalog-index="6"]');
+  var colCard2=document.querySelector('.npcshop-catalog-card[data-catalog-index="2"]');
+  ok('consumable material groups into material divider and intelligence groups into collection divider',
+    matCard6&&matCard6.getAttribute('data-divider-category')==='material'
+      &&document.querySelector('.npcshop-catalog-grid [data-workbench-section="material"] .workbench-grid-section-count').textContent==='2'
+      &&colCard2&&colCard2.getAttribute('data-divider-category')==='collection');
   ok('main page contains no native number inputs',document.querySelectorAll('.npcshop-panel input[type="number"]').length===0);
   document.querySelector('.npcshop-catalog-card').click();
   ok('catalog click selects purchase intent',NpcShop.debugState().purchaseCount===1&&document.querySelector('.npcshop-catalog-card.selected'));
   document.querySelector('.npcshop-bag-view .npcshop-owned-card').click();
   ok('equipment click selects lease-bound sale intent',NpcShop.debugState().saleCount===1&&document.querySelector('.npcshop-bag-view .selected'));
-  bagFilter.querySelector('[data-filter-path="consumable"]').click();await wait();
   var sentBeforeHelp=__sent.length,capabilityBeforeHelp=capability();
   document.querySelector('.npcshop-help-btn').click();
   var helpPage=document.querySelector('.npcshop-help-page');
@@ -1306,12 +1338,11 @@ function respond(message){var result={type:'panel_resp',domain:message.domain,pa
   var postCommitSurfaceReceipt=NpcShop.debugState().inventorySurface;
   var postCommitBagRequest=NpcShop.debugState().inventory.requests.find(function(request){return request.containerId==='背包'});
   var postCommitBattleRequest=NpcShop.debugState().inventory.requests.find(function(request){return request.containerId==='战备箱'});
-  ok('successful trade performs a complete physical read followed by the exact authority-filtered visible batch',
+  ok('successful trade performs a complete 3-batch physical read and projects visible bag + battlebox windows locally',
     JSON.stringify(postCommitSurfaceRequests)===JSON.stringify([
       [{containerId:'背包',offset:0,limit:50,filterKey:'all',filterSpec:null},{containerId:'战备箱',offset:0,limit:100,filterKey:'all',filterSpec:null}],
       [{containerId:'战备箱',offset:100,limit:100,filterKey:'all',filterSpec:null}],
-      [{containerId:'战备箱',offset:200,limit:40,filterKey:'all',filterSpec:null}],
-      [{containerId:'背包',offset:0,limit:50,filterKey:'consumable',filterSpec:{major:'consumable',use:'消耗品'}},{containerId:'战备箱',offset:40,limit:40,filterKey:'all',filterSpec:null}]
+      [{containerId:'战备箱',offset:200,limit:40,filterKey:'all',filterSpec:null}]
     ])&&postCommitSurfaceReceipt&&postCommitSurfaceReceipt.windows.length===4
       &&postCommitSurfaceReceipt.snapshots.reduce(function(total,snapshot){return total+snapshot.slots.length},0)===290,
     JSON.stringify({requests:postCommitSurfaceRequests,receipt:postCommitSurfaceReceipt&&{
@@ -1321,72 +1352,50 @@ function respond(message){var result={type:'panel_resp',domain:message.domain,pa
     JSON.stringify(postCommitBattleRequest));
   var postCommitBagMode=document.querySelector('[data-view-id="bag"]');
   if(postCommitBagMode)postCommitBagMode.click();await nextFrame();
-  var postCommitBagBreadcrumbs=Array.prototype.map.call(document.querySelectorAll('.npcshop-bag-view [data-filter-breadcrumb-path]'),function(node){return node.getAttribute('data-filter-breadcrumb-path')+(node.getAttribute('aria-current')?'*':'')});
-  var postCommitBagPaths=Array.prototype.map.call(document.querySelectorAll('.npcshop-bag-view [data-filter-path]'),function(node){return node.getAttribute('data-filter-path')+(node.getAttribute('aria-current')?'*':'')});
-  var postCommitGlobalBagPaths=Array.prototype.map.call(document.querySelectorAll('.npcshop-panel [data-filter-path]'),function(node){return(node.closest('.npcshop-bag-view')?'bag:':'other:')+node.getAttribute('data-filter-path')+(node.getAttribute('aria-current')?'*':'')});
-  ok('post-trade adapter refresh preserves the exact bag filter and breadcrumb',
-    postCommitBagRequest&&postCommitBagRequest.filterKey==='consumable'
-      &&postCommitBagRequest.filterSpec&&postCommitBagRequest.filterSpec.major==='consumable'
-      &&postCommitBagRequest.filterSpec.use==='消耗品'
-      &&document.querySelector('.npcshop-bag-view .workbench-view-breadcrumb-host [data-filter-breadcrumb-path="consumable/消耗品"][aria-current="page"]'),
-    JSON.stringify({request:postCommitBagRequest,breadcrumbs:postCommitBagBreadcrumbs,paths:postCommitBagPaths,
-      globalPaths:postCommitGlobalBagPaths,filterControls:document.querySelectorAll('.npcshop-panel .inventory-filter-control').length}));
+  ok('post-trade adapter refresh keeps bag all-slots dividers and jump bar',
+    postCommitBagRequest&&postCommitBagRequest.filterKey==='all'&&!postCommitBagRequest.filterSpec
+      &&!!document.querySelector('.npcshop-bag-view .npcshop-bag-jump [data-section-jump="weapon"]')
+      &&!!document.querySelector('.npcshop-bag-view [data-workbench-section="weapon"]'),
+    JSON.stringify({request:postCommitBagRequest}));
   var owned=document.querySelector('.npcshop-owned-grid');ok('owned grid has no horizontal overflow',owned.scrollWidth<=owned.clientWidth+1);
   ok('panel remains within design canvas',document.querySelector('.workbench-shell').getBoundingClientRect().width===1024);
   catalog[3].setId='training_long_gun';catalog[3].setName='训练长枪套装';
   catalog[4].setId='training_long_gun';catalog[4].setName='训练长枪套装';
   Panels.close();manualLayout=true;Panels.open('npcshop',{shopId:'前治安官'});
   await waitForCondition(function(){return NpcShop.debugState().inventory.ready
-    &&document.querySelector('.npcshop-bag-view .inventory-filter-control.tree')},'new NPC session reset');
+    &&document.querySelector('.npcshop-bag-view .npcshop-bag-jump')},'new NPC session reset');
   var reopenedBagRequest=NpcShop.debugState().inventory.requests.find(function(request){return request.containerId==='背包'});
   var reopenedBattleRequest=NpcShop.debugState().inventory.requests.find(function(request){return request.containerId==='战备箱'});
-  var reopenedBagBreadcrumbs=Array.prototype.map.call(document.querySelectorAll('.npcshop-bag-view [data-filter-breadcrumb-path]'),function(node){return node.getAttribute('data-filter-breadcrumb-path')+(node.getAttribute('aria-current')?'*':'')});
-  var reopenedBagPaths=Array.prototype.map.call(document.querySelectorAll('.npcshop-bag-view [data-filter-path]'),function(node){return node.getAttribute('data-filter-path')+(node.getAttribute('aria-current')?'*':'')});
-  ok('a new NPC panel session atomically resets filters while retaining remembered pages',
+  ok('a new NPC panel session opens clean single-screen bag dividers while retaining remembered pages',
     reopenedBagRequest&&reopenedBagRequest.filterKey==='all'&&!reopenedBagRequest.filterSpec
       &&reopenedBattleRequest&&reopenedBattleRequest.filterKey==='all'&&!reopenedBattleRequest.filterSpec
       &&reopenedBattleRequest.offset===40
-      &&document.querySelector('.npcshop-bag-view [data-filter-path=""]')
-      &&document.querySelector('.npcshop-bag-view [data-filter-path="weapon"]')
-      &&!document.querySelector('.npcshop-bag-view [data-filter-breadcrumb-path][aria-current="page"]'),
-    JSON.stringify({bag:reopenedBagRequest,battlebox:reopenedBattleRequest,breadcrumbs:reopenedBagBreadcrumbs,paths:reopenedBagPaths}));
-  document.querySelector('.npcshop-bag-view [data-filter-path="weapon"]').click();
-  await waitForCondition(function(){
-    var request=NpcShop.debugState().inventory.requests.find(function(entry){return entry.containerId==='背包'});
-    return !NpcShop.debugState().inventory.busyOwner&&request&&request.filterSpec&&request.filterSpec.major==='weapon'
-      &&!!document.querySelector('.npcshop-bag-view [data-filter-path="weapon/手枪"]');
-  },'filtered retry setup');
-  var filteredRetrySetupRequest=NpcShop.debugState().inventory.requests.find(function(entry){return entry.containerId==='背包'});
-  if(!filteredRetrySetupRequest.filterSpec.use)document.querySelector('.npcshop-bag-view [data-filter-path="weapon/手枪"]').click();
-  await waitForCondition(function(){
-    var request=NpcShop.debugState().inventory.requests.find(function(entry){return entry.containerId==='背包'});
-    return !NpcShop.debugState().inventory.busyOwner&&request&&request.filterSpec&&request.filterSpec.use==='手枪';
-  },'filtered retry exact leaf');
-  var filteredRetryDesired=JSON.parse(JSON.stringify(NpcShop.debugState().inventory.requests));
-  var filteredRetryExpected=[
+      &&document.querySelector('.npcshop-bag-view [data-section-jump="weapon"]')
+      &&document.querySelector('.npcshop-bag-view [data-section-jump="consumable"]'),
+    JSON.stringify({bag:reopenedBagRequest,battlebox:reopenedBattleRequest}));
+  var physicalRetryExpected=[
     [{containerId:'背包',offset:0,limit:50,filterKey:'all'},{containerId:'战备箱',offset:0,limit:100,filterKey:'all'}],
     [{containerId:'战备箱',offset:100,limit:100,filterKey:'all'}],
-    [{containerId:'战备箱',offset:200,limit:40,filterKey:'all'}],
-    filteredRetryDesired
+    [{containerId:'战备箱',offset:200,limit:40,filterKey:'all'}]
   ];
   var versionDriftRetry=document.querySelector('.npcshop-retry-btn');
-  window.__driftNextFilteredInventoryVersion=true;
+  window.__driftNextPhysicalVersion=true;
   versionDriftRetry.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));
-  await waitForCondition(function(){return NpcShop.debugState().inventory.refreshRequired},'paired version drift rejection');
+  await waitForCondition(function(){return NpcShop.debugState().inventory.refreshRequired},'physical surface version drift rejection');
   var versionDriftState=NpcShop.debugState();
-  ok('filtered authority projection rejects containerVersion drift from its paired physical receipt',
+  ok('physical surface projection rejects cross-batch containerVersion drift',
     versionDriftState.inventory.refreshRequired&&!versionDriftState.inventory.ready
       &&versionDriftState.inventorySurface===null,
     JSON.stringify(versionDriftState));
   versionDriftRetry.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));
-  await waitForCondition(function(){var inventory=NpcShop.debugState().inventory;return inventory.ready&&!inventory.refreshRequired&&!inventory.busyOwner},'paired version drift recovery');
+  await waitForCondition(function(){var inventory=NpcShop.debugState().inventory;return inventory.ready&&!inventory.refreshRequired&&!inventory.busyOwner},'physical version drift recovery');
   document.querySelector('.npcshop-catalog-card[data-catalog-index="0"]').click();
   document.querySelector('.npcshop-checkout-btn').click();
   await waitForCondition(function(){return NpcShop.debugState().settling&&window.__lastTradePreviewResponse&&window.__lastTradePreviewResponse.tradeToken},'write-fence settlement');
   var writeFencePreview=window.__lastTradePreviewResponse,writeFenceToken=writeFencePreview.tradeToken;
   var writeFenceRetry=document.querySelector('.npcshop-retry-btn'),writeFenceGetterCalls=0;
   Object.defineProperty(writeFencePreview,'tradeToken',{configurable:true,get:function(){
-    writeFenceGetterCalls++;window.__syncInventory=true;window.__failNextFilteredInventory=true;
+    writeFenceGetterCalls++;window.__syncInventory=true;window.__failNextPhysicalInventory=true;
     try{writeFenceRetry.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}))}
     finally{window.__syncInventory=false}
     return writeFenceToken
@@ -1423,64 +1432,57 @@ function respond(message){var result={type:'panel_resp',domain:message.domain,pa
   writeFenceRetry.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));
   await waitForCondition(function(){var inventory=NpcShop.debugState().inventory;return inventory.ready&&!inventory.refreshRequired&&!inventory.busyOwner},'write-fence recovery');
   document.querySelector('.npcshop-catalog-card[data-catalog-index="0"]').click();
-  var filteredRetryButton=document.querySelector('.npcshop-retry-btn');
-  var filteredFailureSnapshotStart=__sent.filter(function(message){return message.domain==='inventory'&&message.cmd==='snapshot'}).length;
-  window.__failNextFilteredInventory=true;filteredRetryButton.click();
-  await waitForCondition(function(){return NpcShop.debugState().inventory.refreshRequired},'filtered authority projection failure');
-  var filteredFailureRequests=__sent.filter(function(message){return message.domain==='inventory'&&message.cmd==='snapshot'}).slice(filteredFailureSnapshotStart).map(function(message){return message.payload.requests});
-  var filteredFailureState=NpcShop.debugState();
-  var filteredFailureFilterButton=document.querySelector('.npcshop-bag-view [data-filter-path]');
-  var filteredFailureStatus=document.querySelector('.npcshop-panel .workbench-status');
+  var physicalRetryButton=document.querySelector('.npcshop-retry-btn');
+  var physicalFailureSnapshotStart=__sent.filter(function(message){return message.domain==='inventory'&&message.cmd==='snapshot'}).length;
+  window.__failNextPhysicalInventory=true;physicalRetryButton.click();
+  await waitForCondition(function(){return NpcShop.debugState().inventory.refreshRequired},'physical surface projection failure');
+  var physicalFailureRequests=__sent.filter(function(message){return message.domain==='inventory'&&message.cmd==='snapshot'}).slice(physicalFailureSnapshotStart).map(function(message){return message.payload.requests});
+  var physicalFailureState=NpcShop.debugState();
+  var physicalFailureStatus=document.querySelector('.npcshop-panel .workbench-status');
   document.querySelector('.npcshop-catalog-card[data-catalog-index="0"]').click();
-  var filteredFailureCheckout=document.querySelector('.npcshop-checkout-btn');
-  var filteredFailureCommits=__sent.filter(function(message){return message.cmd==='tradeCommit'}).length;
-  filteredFailureCheckout.click();await wait();
-  var filteredFailureChecks={requests:JSON.stringify(filteredFailureRequests)===JSON.stringify(filteredRetryExpected),
-    required:filteredFailureState.inventory.refreshRequired&&!filteredFailureState.inventory.ready,
-    receipt:filteredFailureState.inventorySurface===null,retry:getComputedStyle(filteredRetryButton).display!=='none',
-    status:!!filteredFailureStatus&&filteredFailureStatus.textContent==='库存需要重新同步',
-    filterLocked:!document.querySelector('.npcshop-bag-view [data-filter-path]:not(:disabled)'),
+  var physicalFailureCheckout=document.querySelector('.npcshop-checkout-btn');
+  var physicalFailureCommits=__sent.filter(function(message){return message.cmd==='tradeCommit'}).length;
+  physicalFailureCheckout.click();await wait();
+  var physicalFailureChecks={requests:JSON.stringify(physicalFailureRequests)===JSON.stringify(physicalRetryExpected),
+    required:physicalFailureState.inventory.refreshRequired&&!physicalFailureState.inventory.ready,
+    receipt:physicalFailureState.inventorySurface===null,retry:getComputedStyle(physicalRetryButton).display!=='none',
+    status:!!physicalFailureStatus&&physicalFailureStatus.textContent==='库存需要重新同步',
+    jumpLocked:!document.querySelector('.npcshop-bag-view [data-section-jump]:not(:disabled)'),
     ownedLocked:!document.querySelector('.npcshop-owned-view [data-entity-actionable="true"]'),
-    checkout:filteredFailureCheckout.disabled,
-    writes:__sent.filter(function(message){return message.cmd==='tradeCommit'}).length===filteredFailureCommits};
-  ok('filtered visible projection failure exposes an actionable retry and blocks the next trade write',
-    filteredFailureChecks.requests&&filteredFailureChecks.required&&filteredFailureChecks.receipt
-      &&filteredFailureChecks.retry&&filteredFailureChecks.status&&filteredFailureChecks.filterLocked
-      &&filteredFailureChecks.ownedLocked&&filteredFailureChecks.checkout&&filteredFailureChecks.writes,
-    JSON.stringify({checks:filteredFailureChecks,requests:filteredFailureRequests,expected:filteredRetryExpected,
-      state:filteredFailureState,status:filteredFailureStatus&&filteredFailureStatus.textContent}));
-  var filteredRecoverySnapshotStart=__sent.filter(function(message){return message.domain==='inventory'&&message.cmd==='snapshot'}).length;
-  filteredRetryButton.click();
-  await waitForCondition(function(){var inventory=NpcShop.debugState().inventory;return inventory.ready&&!inventory.refreshRequired&&!inventory.busyOwner},'filtered authority projection recovery');
-  var filteredRecoveryRequests=__sent.filter(function(message){return message.domain==='inventory'&&message.cmd==='snapshot'}).slice(filteredRecoverySnapshotStart).map(function(message){return message.payload.requests});
-  var filteredRecoveryState=NpcShop.debugState();
-  var filteredRecoveryBag=filteredRecoveryState.inventory.requests.find(function(request){return request.containerId==='背包'});
-  var filteredRecoveryBattle=filteredRecoveryState.inventory.requests.find(function(request){return request.containerId==='战备箱'});
+    checkout:physicalFailureCheckout.disabled,
+    writes:__sent.filter(function(message){return message.cmd==='tradeCommit'}).length===physicalFailureCommits};
+  ok('physical surface failure exposes an actionable retry, locks bag jump bar, and blocks the next trade write',
+    physicalFailureChecks.requests&&physicalFailureChecks.required&&physicalFailureChecks.receipt
+      &&physicalFailureChecks.retry&&physicalFailureChecks.status&&physicalFailureChecks.jumpLocked
+      &&physicalFailureChecks.ownedLocked&&physicalFailureChecks.checkout&&physicalFailureChecks.writes,
+    JSON.stringify({checks:physicalFailureChecks,requests:physicalFailureRequests,expected:physicalRetryExpected,
+      state:physicalFailureState,status:physicalFailureStatus&&physicalFailureStatus.textContent}));
+  var physicalRecoverySnapshotStart=__sent.filter(function(message){return message.domain==='inventory'&&message.cmd==='snapshot'}).length;
+  physicalRetryButton.click();
+  await waitForCondition(function(){var inventory=NpcShop.debugState().inventory;return inventory.ready&&!inventory.refreshRequired&&!inventory.busyOwner},'physical surface projection recovery');
+  var physicalRecoveryRequests=__sent.filter(function(message){return message.domain==='inventory'&&message.cmd==='snapshot'}).slice(physicalRecoverySnapshotStart).map(function(message){return message.payload.requests});
+  var physicalRecoveryState=NpcShop.debugState();
+  var physicalRecoveryBag=physicalRecoveryState.inventory.requests.find(function(request){return request.containerId==='背包'});
+  var physicalRecoveryBattle=physicalRecoveryState.inventory.requests.find(function(request){return request.containerId==='战备箱'});
   document.querySelector('.npcshop-catalog-card[data-catalog-index="0"]').click();
-  var filteredRecoveryCheckout=document.querySelector('.npcshop-checkout-btn');
-  var filteredRecoveryChecks={requests:JSON.stringify(filteredRecoveryRequests)===JSON.stringify(filteredRetryExpected),
-    receipt:!!filteredRecoveryState.inventorySurface&&filteredRecoveryState.inventorySurface.responseCount===3,
-    filter:!!filteredRecoveryBag&&!!filteredRecoveryBag.filterSpec&&filteredRecoveryBag.filterSpec.major==='weapon'&&filteredRecoveryBag.filterSpec.use==='手枪',
-    page:!!filteredRecoveryBattle&&filteredRecoveryBattle.offset===40,
-    breadcrumb:!!document.querySelector('.npcshop-bag-view .workbench-view-breadcrumb-host [data-filter-breadcrumb-path="weapon/手枪"][aria-current="page"]'),
-    checkout:!filteredRecoveryCheckout.disabled};
-  ok('visible retry redoes 3 physical + exact filtered projection and restores the preserved filter/page/receipt',
-    filteredRecoveryChecks.requests&&filteredRecoveryChecks.receipt&&filteredRecoveryChecks.filter
-      &&filteredRecoveryChecks.page&&filteredRecoveryChecks.breadcrumb&&filteredRecoveryChecks.checkout,
-    JSON.stringify({checks:filteredRecoveryChecks,requests:filteredRecoveryRequests,expected:filteredRetryExpected,state:filteredRecoveryState}));
+  var physicalRecoveryCheckout=document.querySelector('.npcshop-checkout-btn');
+  var physicalRecoveryChecks={requests:JSON.stringify(physicalRecoveryRequests)===JSON.stringify(physicalRetryExpected),
+    receipt:!!physicalRecoveryState.inventorySurface&&physicalRecoveryState.inventorySurface.responseCount===3,
+    bagAll:!!physicalRecoveryBag&&physicalRecoveryBag.filterKey==='all'&&!physicalRecoveryBag.filterSpec,
+    page:!!physicalRecoveryBattle&&physicalRecoveryBattle.offset===40,
+    dividers:!!document.querySelector('.npcshop-bag-view [data-workbench-section="weapon"]')&&!!document.querySelector('.npcshop-bag-view .npcshop-bag-jump [data-section-jump="weapon"]:not(:disabled)'),
+    checkout:!physicalRecoveryCheckout.disabled};
+  ok('visible retry redoes 3 physical batches and restores bag dividers, page, and checkout',
+    physicalRecoveryChecks.requests&&physicalRecoveryChecks.receipt&&physicalRecoveryChecks.bagAll
+      &&physicalRecoveryChecks.page&&physicalRecoveryChecks.dividers&&physicalRecoveryChecks.checkout,
+    JSON.stringify({checks:physicalRecoveryChecks,requests:physicalRecoveryRequests,expected:physicalRetryExpected,state:physicalRecoveryState}));
   document.querySelector('.npcshop-catalog-card[data-catalog-index="0"]').click();
-  document.querySelector('.npcshop-bag-view [data-filter-breadcrumb-path=""]').click();await wait();
-  ok('developer curated sections remain selectable without replacing automatic categories',document.querySelector('[data-category="combined:curated:weapons"]')&&document.querySelector('[data-category="combined:curated:supplies"]'));
-  ok('curated default section remains supported',document.querySelector('[data-category="combined:curated:weapons"].active')&&document.querySelectorAll('.npcshop-catalog-card').length===3);
-  document.querySelector('.npcshop-category-tabs [data-filter-path=""]').click();
-  document.querySelector('.npcshop-category-tabs [data-filter-path="category"]').click();
-  ok('configured shops expose category, set and curated as peer browse modes',document.querySelector('[data-category="combined:category:weapon"]')&&document.querySelector('[data-category="combined:category:consumable"]'));
-  document.querySelector('.npcshop-category-tabs [data-filter-path=""]').click();
-  document.querySelector('.npcshop-category-tabs [data-filter-path="set"]').click();
-  var setRootCount=document.querySelectorAll('.npcshop-catalog-card').length;
-  document.querySelector('.npcshop-category-tabs [data-filter-path="set/training_long_gun"]').click();var npcSetBreadcrumb=document.querySelector('.npcshop-catalog-view .workbench-view-breadcrumb-host [data-filter-breadcrumb-path="set"]'),npcSetCurrent=document.querySelector('.npcshop-catalog-view .workbench-view-breadcrumb-host [data-filter-breadcrumb-path="set/training_long_gun"][aria-current="page"]');
-  if(npcSetBreadcrumb)npcSetBreadcrumb.click();
-  ok('set branch filters the current NPC catalog and title breadcrumb returns upward',setRootCount===2&&document.querySelectorAll('.npcshop-catalog-card').length===2&&document.querySelector('[data-category="combined:set:training_long_gun"]')&&npcSetCurrent&&document.querySelector('.npcshop-category-tabs [data-filter-path="set/training_long_gun"]'));
+  ok('single-screen catalog keeps all categories visible even when shop metadata supplies curated sections or setIds',
+    document.querySelectorAll('.npcshop-catalog-card').length===7
+      &&!!document.querySelector('.npcshop-catalog-grid [data-workbench-section="weapon"]')
+      &&!!document.querySelector('.npcshop-catalog-grid [data-workbench-section="armor"]')
+      &&!!document.querySelector('.npcshop-catalog-grid [data-workbench-section="material"]')
+      &&!!document.querySelector('.npcshop-catalog-grid [data-workbench-section="collection"]'));
 
   // Contract vector → real Web max path: prove a value well above 99 remains a successful,
   // adjustable preview before the Host/AS2 business authority makes its final decision.
@@ -1733,6 +1735,22 @@ function respond(message){var result={type:'panel_resp',domain:message.domain,pa
   document.querySelector('.npcshop-checkout-btn').click();await wait();
   ok('return from quick sale preserves same-name sale intent',__lastTrade.saleLines.length===1&&__lastTrade.saleLines[0].scope==='same_name');
 
+  // #455: one equipment projection used to invalidate the entire inventory, including unrelated sales.
+  bagItems=[
+    {name:'训练手枪',itemKind:'equipment',majorType:'武器',use:'手枪',weaponType:'手枪',quantity:1,
+      compareStats:{criticalhit:20,criticalCombined:20,criticalBonus:0}},
+    {name:'药剂',itemKind:'stack',majorType:'消耗品',use:'消耗品',quantity:5}
+  ];
+  inventoryRevision++;
+  await reopenNpcShopReady();
+  var drugCard=document.querySelector('.npcshop-bag-view .inventory-slot-card[data-physical-slot="1"]');
+  drugCard.click();
+  var saleState=NpcShop.debugState(),saleBag=NpcShopSecondaryPages.fullBag(saleState.inventorySurface.snapshots);
+  ok('含暴击比较字段的装备不阻断同背包药剂加入待售 (#455)',
+    saleState.inventory.ready&&!saleState.inventory.refreshRequired&&saleState.saleCount===1
+      &&saleBag.slots[0].item.compareStats.criticalCombined===20&&saleBag.slots[0].item.compareStats.criticalBonus===0
+      &&saleBag.slots[1].item.name==='药剂'&&drugCard.classList.contains('selected'));
+
   async function refreshFilteredCart(bulk){
     var plain={name:'训练手枪',displayName:'训练手枪',itemKind:'equipment',majorType:'武器',use:'手枪',weaponType:'手枪',quantity:1,enhancementLevel:1};
     var drug={name:'药剂',displayName:'药剂',itemKind:'stack',majorType:'消耗品',use:'消耗品',quantity:5,enhancementLevel:0};
@@ -1745,7 +1763,6 @@ function respond(message){var result={type:'panel_resp',domain:message.domain,pa
       Array.from(document.querySelectorAll('[data-sale-lines] button')).find(function(el){return el.textContent==='同名全售'}).click();await wait();
       document.querySelector('[data-trade-back]').click();
     }
-    document.querySelector('.npcshop-bag-view [data-filter-path="consumable"]').click();await wait();
     var offset=__sent.length;
     window.__afterQuickSale=function(){
       bagItems=[Object.assign({},plain,{name:'替换物',displayName:'替换物'}),Object.assign({},drug,{quantity:4}),plain];inventoryRevision++;
@@ -1787,17 +1804,17 @@ function respond(message){var result={type:'panel_resp',domain:message.domain,pa
   ok('NPC catalog search uses visible names, / and two field-owned Esc actions',
     npcSearch.type==='search'&&npcSearch.dataset.browserNative==='1'&&npcSlashIme&&npcSlashFocus
       &&npcNoInternal&&npcDisplayMatch&&npcClearEscape&&npcBlurEscape&&npcHostEscape&&Panels.getActive()==='npcshop');
-  var catalogCategory=document.querySelector('.npcshop-category-tabs [data-filter-path="category"]');
-  if(catalogCategory)catalogCategory.click();
-  var weaponPath=catalogCategory?'category/weapon':'weapon';
-  document.querySelector('.npcshop-category-tabs [data-filter-path="'+weaponPath+'"]').click();
-  editShopField(npcSearch,'强化石');
-  var npcGroupedSearch=!document.querySelector('.npcshop-catalog-card');
+  editShopField(npcSearch,'训练');
+  var npcSearchDivided=document.querySelectorAll('.npcshop-catalog-card').length===3
+    &&!!document.querySelector('.npcshop-catalog-grid [data-workbench-section="weapon"]')
+    &&!!document.querySelector('.npcshop-catalog-grid [data-workbench-section="armor"]')
+    &&!document.querySelector('.npcshop-catalog-grid [data-workbench-section="material"]')
+    &&!document.querySelector('.npcshop-catalog-grid [data-workbench-section="collection"]');
   document.querySelector('.npcshop-catalog-search-clear').click();
-  ok('NPC catalog search intersects group filters and clear preserves the selected group',
-    npcGroupedSearch&&!npcSearch.value&&!!document.querySelector('.npcshop-catalog-card[data-catalog-index="0"]')
-      &&!document.querySelector('.npcshop-catalog-card[data-catalog-index="1"]'));
-  document.querySelector('.npcshop-catalog-view [data-filter-breadcrumb-path=""]').click();
+  ok('NPC catalog search narrows divider sections and clear restores all categories',
+    npcSearchDivided&&!npcSearch.value&&document.querySelectorAll('.npcshop-catalog-card').length===7
+      &&!!document.querySelector('.npcshop-catalog-grid [data-workbench-section="material"]')
+      &&!!document.querySelector('.npcshop-catalog-grid [data-workbench-section="collection"]'));
   ok('NPC live bar lists the implemented click, double-click and contextmenu gestures',
     shortcutHint==='单击商品加购 · 单击背包待售 · 双击/右键快捷交易');
 

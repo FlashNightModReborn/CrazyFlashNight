@@ -1,4 +1,5 @@
 ﻿import org.flashNight.gesh.xml.LoadXml.BaseXMLLoader;
+import org.flashNight.neur.Server.SaveSnapshotSchema;
 
 class org.flashNight.gesh.xml.LoadXml.SkillDataLoader extends BaseXMLLoader {
     private static var instance:SkillDataLoader = null;
@@ -40,6 +41,7 @@ class org.flashNight.gesh.xml.LoadXml.SkillDataLoader extends BaseXMLLoader {
         }
         _root.技能表 = 技能表;
         _root.技能表对象 = 技能表对象;
+        SaveSnapshotSchema.normalizeLearnedSkillLevels(_root.主角技能表, 技能表对象);
     }
 
     public function getSkillData():Object {

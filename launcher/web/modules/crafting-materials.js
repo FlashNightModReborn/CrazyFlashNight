@@ -125,11 +125,30 @@ var CraftingMaterials = (function() {
         sortDropdown.update({disabled:true});
         sortDropdown.mount(searchRow);
         toolbar.appendChild(searchRow);
+        var sectionJumpBar = new ItemFilter.SectionJumpBar({
+            className:'crafting-material-section-jump',
+            ariaLabel:'材料分类跳转',
+            onJump:function(sectionId) { renderer.scrollToSection(sectionId); }
+        });
+        toolbar.appendChild(sectionJumpBar.root);
         catalogChrome.setToolbar(toolbar);
         var renderer = new Workbench.GridRenderer({
             className:'crafting-material-grid workbench-catalog-grid',
             emptyText:'没有符合当前条件的材料',
             keyOf:function(item) { return item.name; },
+            groupItems:function(items) {
+                return state.protocolVersion === 2 && items.length
+                    ? ItemFilter.groupMaterialsByDivider(items) : null;
+            },
+            renderSectionHeader:function(section, doc, existing) {
+                return ItemFilter.createSectionHeaderElement(section, doc, existing);
+            },
+            onRender:function(sections) {
+                var grouped = !!(sections && sections.length);
+                renderer.root.classList.toggle('workbench-grid-grouped', grouped);
+                sectionJumpBar.setSections(
+                    state.protocolVersion === 2 && sections && sections.length > 1 ? sections : []);
+            },
             renderItem:renderCard,
             bindItem:bindCard
         });
@@ -341,6 +360,7 @@ var CraftingMaterials = (function() {
             }
             search.disabled = state.loading || !!state.catalogError || navigationBusy;
             filterNavigator.setDisabled(state.loading || !!state.catalogError || navigationBusy);
+            sectionJumpBar.setDisabled(state.loading || !!state.catalogError || navigationBusy);
             sortDropdown.update({disabled:state.protocolVersion !== 2 || state.loading
                 || !!state.catalogError || navigationBusy, value:state.sort});
         }
@@ -410,7 +430,7 @@ var CraftingMaterials = (function() {
                 var current = nodes.indexOf(card);
                 if (current < 0 || !nodes.length) return;
                 var next = current;
-                var columns = state.layoutMode === 'compact' ? 7 : 2;
+                var columns = state.layoutMode === 'compact' ? 9 : 2;
                 if (key === 'ArrowLeft') next = current % columns > 0 ? current - 1 : current;
                 else if (key === 'ArrowRight') next = current % columns < columns - 1
                     && current + 1 < nodes.length ? current + 1 : current;
@@ -1870,6 +1890,7 @@ var CraftingMaterials = (function() {
                 if (resultAnnouncementTimer !== null) clearTimeout(resultAnnouncementTimer);
                 resultAnnouncementTimer = null;
                 sortDropdown.destroy();
+                sectionJumpBar.destroy();
                 filterNavigator.destroy();
                 state.items = [];
                 state.detail = null;

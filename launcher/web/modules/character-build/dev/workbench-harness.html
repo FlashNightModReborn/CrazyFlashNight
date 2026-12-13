@@ -3043,6 +3043,17 @@ CharacterBuild.CharacterBuildController.prototype.activate = function(host, pane
         var scrollRect = candidateScrollForLayout.getBoundingClientRect();
         var candidateLayoutScale = scrollRect.width
             / Math.max(1, candidateScrollForLayout.clientWidth);
+        var candidateJumpBar = candidateScrollForLayout.querySelector(
+            '.character-build-section-jump:not([hidden])');
+        var jumpCategories = candidateJumpBar
+            ? Array.prototype.map.call(candidateJumpBar.querySelectorAll('[data-section-jump]'),
+                function(node) { return node.getAttribute('data-section-jump'); }) : [];
+        var candidateSectionCategories = Array.prototype.map.call(
+            candidateScrollForLayout.querySelectorAll('.character-build-candidate-list .workbench-grid-section'),
+            function(node) { return node.getAttribute('data-divider-category'); });
+        var topAnchorRect = (candidateJumpBar
+            || candidateScrollForLayout.querySelector('.character-build-candidate-list .workbench-grid-section')
+            || document.querySelector('.character-build-candidate')).getBoundingClientRect();
         var firstCandidateRect = document.querySelector(
             '.character-build-candidate').getBoundingClientRect();
         check('candidate scope and browse summary stay compact while the grid owns remaining height',
@@ -3051,12 +3062,18 @@ CharacterBuild.CharacterBuildController.prototype.activate = function(host, pane
             && candidateContextRow.clientHeight <= 68
             && Math.abs(candidateScrollForLayout.clientHeight - compatibleCandidateHeight) <= 1
             && scrollRect.height > paneRect.height * 0.65
-            && firstCandidateRect.top <= scrollRect.top + 8 * candidateLayoutScale + 1,
+            && jumpCategories.join(',') === 'weapon,armor,potion,grenade,material'
+            && candidateSectionCategories.join(',') === 'weapon,armor,potion,grenade,material'
+            && topAnchorRect.top <= scrollRect.top + 8 * candidateLayoutScale + 1
+            && firstCandidateRect.top <= scrollRect.top + 80 * candidateLayoutScale + 1,
             JSON.stringify({
                 pane:paneRect.height,
                 context:candidateContextRow.clientHeight,
                 compatible:compatibleCandidateHeight,
                 backpack:candidateScrollForLayout.clientHeight,
+                jump:jumpCategories,
+                sections:candidateSectionCategories,
+                topOffset:topAnchorRect.top - scrollRect.top,
                 firstOffset:firstCandidateRect.top - scrollRect.top
             }));
         var backpackRequest = loadoutMessages().filter(function(message) {
@@ -3232,10 +3249,10 @@ CharacterBuild.CharacterBuildController.prototype.activate = function(host, pane
         candidate = document.querySelector('.character-build-candidate');
         var densityTraffic = loadoutMessages().length;
         densityToggle.querySelector('[data-layout-mode="compact"]').click();
-        check('compact build density uses the shared 48px icon tile without rebuilding authority',
+        check('compact build density uses the 40px icon tile without rebuilding authority',
             candidate === document.querySelector('.character-build-candidate')
-            && Math.abs(parseFloat(getComputedStyle(candidate).width) - 48) < 1
-            && Math.abs(parseFloat(getComputedStyle(candidate).height) - 48) < 1
+            && Math.abs(parseFloat(getComputedStyle(candidate).width) - 40) < 1
+            && Math.abs(parseFloat(getComputedStyle(candidate).height) - 40) < 1
             && getComputedStyle(candidate.querySelector('.inventory-slot-copy')).display === 'none'
             && Array.prototype.every.call(document.querySelectorAll('.character-build-slot'),
                 function(slot) { return slot.getBoundingClientRect().height >= 44; })

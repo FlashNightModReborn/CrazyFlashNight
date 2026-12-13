@@ -87,12 +87,12 @@
         this._countNode = options.countNode;
         this._renderOwnedSlot = options.renderOwnedSlot;
         this._iconHtml = options.iconHtml;
-        this._bindTooltip = typeof options.bindTooltip === 'function'
-            ? options.bindTooltip : function() { return null; };
-        this._onBlocked = typeof options.onBlocked === 'function'
-            ? options.onBlocked : function() {};
-        this._onRetry = typeof options.onRetry === 'function'
-            ? options.onRetry : function() { return false; };
+        this._bindTooltip = typeof options.bindTooltip === 'function' ? options.bindTooltip : function() { return null; };
+        this._onBlocked = typeof options.onBlocked === 'function' ? options.onBlocked : function() {};
+        this._onRetry = typeof options.onRetry === 'function' ? options.onRetry : function() { return false; };
+        this._groupItems = typeof options.groupItems === 'function' ? options.groupItems : null;
+        this._renderSectionHeader = typeof options.renderSectionHeader === 'function' ? options.renderSectionHeader : null;
+        this._onRender = typeof options.onRender === 'function' ? options.onRender : null;
         if (!this._document || !this._host || !this._countNode
                 || typeof this._renderOwnedSlot !== 'function') {
             throw new Error('CandidateState requires document, host, countNode and renderOwnedSlot');
@@ -244,16 +244,29 @@
             + projection.statement + '。' + projection.nextStep);
         if (kind === 'ready') this._host.removeAttribute('aria-live');
         else this._host.setAttribute('aria-live', kind === 'error' ? 'assertive' : 'polite');
-        var fragment = this._document.createDocumentFragment();
+        var fragment = this._document.createDocumentFragment(), sections = [];
         if (kind === 'ready') {
-            for (var i = 0; i < candidates.length; i++) {
-                fragment.appendChild(this._candidateNode(candidates[i], i));
+            var grouped = this._groupItems ? this._groupItems(candidates) : null;
+            if (grouped && Array.isArray(grouped.sections) && grouped.sections.length && this._renderSectionHeader) {
+                sections = grouped.sections;
+                this._candidates = Array.isArray(grouped.orderedItems) ? grouped.orderedItems.slice() : candidates;
+                var idx = 0;
+                for (var s = 0; s < sections.length; s++) {
+                    var sec = sections[s], header = this._renderSectionHeader(sec, this._document);
+                    if (header) fragment.appendChild(header);
+                    for (var j = 0; j < sec.items.length; j++) {
+                        var node = this._candidateNode(sec.items[j], idx++);
+                        node.setAttribute('data-divider-category', String(sec.id));
+                        fragment.appendChild(node);
+                    }
+                }
+            } else {
+                for (var i = 0; i < candidates.length; i++) fragment.appendChild(this._candidateNode(candidates[i], i));
             }
-        } else {
-            fragment.appendChild(this._stateNode(kind));
-        }
+        } else fragment.appendChild(this._stateNode(kind));
         this._host.innerHTML = '';
         this._host.appendChild(fragment);
+        if (this._onRender) this._onRender({kind:kind, sections:sections, items:this._candidates});
         if (restoreRetryFocus && kind !== 'loading') {
             var focusTarget = this._host.querySelector(kind === 'ready'
                 ? '[data-candidate-key]' : kind === 'error'
@@ -292,14 +305,26 @@
         }
         return false;
     };
+    CandidateState.prototype.scrollToSection = function(sectionId, scroll, topOffset) {
+        if (!scroll) return false;
+        var expected = String(sectionId || ''), headers = this._host.querySelectorAll('[data-workbench-section]'), header = null;
+        for (var i = 0; i < headers.length; i++) {
+            if (headers[i].getAttribute('data-workbench-section') === expected) { header = headers[i]; break; }
+        }
+        if (!header) return false;
+        var pad = (Number(topOffset) || 0) + 4;
+        if (scroll.getBoundingClientRect && header.getBoundingClientRect) {
+            var vp = scroll.getBoundingClientRect(), hr = header.getBoundingClientRect();
+            var scale = (vp.bottom - vp.top) / Math.max(1, Number(scroll.clientHeight) || vp.bottom - vp.top);
+            scroll.scrollTop = Math.max(0, Number(scroll.scrollTop || 0) + (hr.top - vp.top) / scale - pad);
+        } else if (typeof header.offsetTop === 'number') {
+            scroll.scrollTop = Math.max(0, header.offsetTop - Number(scroll.offsetTop || 0) - pad);
+        }
+        return true;
+    };
     CandidateState.prototype.debugState = function() {
-        return {
-            kind:this._kind,
-            requestKey:this._requestKey,
-            count:this._candidates.length,
-            blockedActivations:this._blockedActivations,
-            lastBlockedOrigin:this._lastBlockedOrigin
-        };
+        return { kind:this._kind, requestKey:this._requestKey, count:this._candidates.length,
+            blockedActivations:this._blockedActivations, lastBlockedOrigin:this._lastBlockedOrigin };
     };
     CandidateState.prototype.destroy = function() {
         if (this._destroyed) return false;
@@ -308,8 +333,5 @@
         this._host.removeEventListener('click', this._onClick);
         return true;
     };
-    return {
-        CandidateState:CandidateState,
-        copyFor:copyFor
-    };
+    return { CandidateState:CandidateState, copyFor:copyFor };
 });

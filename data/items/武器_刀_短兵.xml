@@ -120,6 +120,14 @@
         <damagetype>魔法</damagetype>
         <magictype>热</magictype>
       </data_fire>
+      <data_claw>
+        <level>40</level>
+        <dressup>刀-Codex-匕首黑爪</dressup>
+        <icon>Codex-匕首黑爪</icon>
+        <power>448</power>
+        <damagetype>破击</damagetype>
+        <magictype>精英</magictype>
+      </data_claw>
       <balance>
         <formulaFamily>melee</formulaFamily>
         <schemaVersion>1</schemaVersion>
@@ -135,7 +143,7 @@
         <marketPrice>5300</marketPrice>
         <status>unresolved</status>
         <inputDigest>fnv1a32:b3291068</inputDigest>
-        <sourceDigest>sha256:f5f8f3dabb192eb5d49f05eec2c283346f3d10a5e5070a729aa0f9eb088fb54a</sourceDigest>
+        <sourceDigest>sha256:da2a166663369ea74ecfd38bec9d5760d9c455293282f367b9d4accae38837ae</sourceDigest>
         <auditRef>melee:匕首</auditRef>
       </balance>
     </item>

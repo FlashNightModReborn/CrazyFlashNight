@@ -65,6 +65,7 @@ EQUIPMENT_TUNING_EXCEPTIONS = (
     "四阶复合防御组件",
     "墨冰战术涂料",
     "狱火战术涂料",
+    "黑爪战术涂料",
 )
 TIER_EVIDENCE_EXCEPTIONS = EQUIPMENT_TUNING_EXCEPTIONS[1:]
 SINGLE_LINE_CONTROL_RE = re.compile(r"[\x00-\x1f\x7f-\x9f]")

@@ -1,8 +1,8 @@
 <DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/眷属单刀/Symbol 974" itemID="6b0ad080-0000d134" lastModified="1722666501">
   <timeline>
-    <DOMTimeline name="Symbol 974" currentFrame="17">
+    <DOMTimeline name="Symbol 974" currentFrame="3">
       <layers>
-        <DOMLayer name="Labels Layer" color="#FCB3BB">
+        <DOMLayer name="Labels Layer" color="#FCB3BB" current="true" isSelected="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements/>
@@ -2639,7 +2639,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 31" color="#90F348" current="true" isSelected="true">
+        <DOMLayer name="Layer 31" color="#90F348">
           <frames>
             <DOMFrame index="0" duration="193" keyMode="9728">
               <elements>
@@ -2679,10 +2679,7 @@ gotoAndPlay(_parent.近战招式);
             <DOMFrame index="0" duration="8" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="8" duration="192" keyMode="9728" soundName="音效/sound301.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="8" duration="192" keyMode="9728">
               <elements/>
             </DOMFrame>
           </frames>

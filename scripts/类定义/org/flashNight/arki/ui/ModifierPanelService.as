@@ -577,9 +577,7 @@ class org.flashNight.arki.ui.ModifierPanelService {
     private static function applySpawnUnit(session:Object, operationId:String, params:Object):Object {
         var unitId:Number = integerParam(params.unitId, 0, 999999);
         var count:Number = integerParam(params.count, 1, 100);
-        var maxLevel:Number = integerParam(_root.最大等级, 1, 9999);
-        if (maxLevel < 1) maxLevel = 9999;
-        var level:Number = integerParam(params.level, 1, maxLevel);
+        var level:Number = integerParam(params.level, 1, 9999);
         if (unitId < 0 || count < 1 || level < 1 || typeof params.hostile != "boolean")
             return fail("spawnUnit", session.token, "invalid_payload");
         var unit:Object = _root.兵种库 == undefined ? undefined : _root.兵种库["兵种" + unitId];
@@ -617,9 +615,7 @@ class org.flashNight.arki.ui.ModifierPanelService {
 
     private static function applySpawnMerc(session:Object, operationId:String, params:Object):Object {
         var unitId:Number = integerParam(params.unitId, 0, 999999);
-        var maxLevel:Number = integerParam(_root.最大等级, 1, 9999);
-        if (maxLevel < 1) maxLevel = 9999;
-        var level:Number = integerParam(params.level, 1, maxLevel);
+        var level:Number = integerParam(params.level, 1, 9999);
         if (unitId < 0 || level < 1 || typeof params.hostile != "boolean")
             return fail("spawnMerc", session.token, "invalid_payload");
         var unit:Object = _root.兵种库 == undefined ? undefined : _root.兵种库["兵种" + unitId];

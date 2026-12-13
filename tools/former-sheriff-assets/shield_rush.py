@@ -517,23 +517,19 @@ def build_action():
     ground=b.layer('接地阴影',[ground_instance])
     ground.find('x:frames/x:DOMFrame',b.NS).set('duration',str(COUNT))
     layers.append(ground)
+    overlay = b.charge_layer(PREFIX + LINKAGE)
+    overlay.tail = None
+    layers.insert(2, overlay)
     b.symbol(PREFIX+LINKAGE,layers,LINKAGE)
     return hs,frames
 
 
 def build():
     build_motion();hs,frames=build_action()
-    for name,root in b.GENERATED.items():b.write_xml(b.OWNER/'LIBRARY'/(name+'.xml'),root)
-    b.append_to_document(b.OWNER,b.GENERATED)
+    b.write_equipment()
     # The parent things-new RSL imports this anchor. Keep the action reachable
     # through the same owning library as its gun, rather than test-only exports.
-    anchor_path=b.OWNER/'LIBRARY/Codex专用素材.xml'
-    anchor=E.parse(str(anchor_path),b.PARSER).getroot()
-    layers=anchor.find('.//x:layers',b.NS)
-    for old in list(layers):
-        if old.get('name')=='重装特勤盾冲':layers.remove(old)
-    layers.append(b.layer('重装特勤盾冲',[b.instance(PREFIX+LINKAGE,clip=True)]))
-    b.write_xml(anchor_path,anchor)
+    b.update_anchor('重装特勤盾冲', [b.instance(PREFIX + LINKAGE, clip=True)])
     out=b.ROOT/'tmp/former-sheriff-shield-rush';out.mkdir(parents=True,exist_ok=True)
     reference=b.ROOT/'flashswf/arts/things0/LIBRARY/sprite/Symbol 627.xml'
     report=dict(linkage=LINKAGE,frames=COUNT,transformFrames=15,phaseFrames=dict(open=[1,15],hold=[16,19],rush=[20,35],brake=[36,41],close=[42,56],strideBrakes=[BRAKE_BANK_START+1,COUNT]),brakeBranchFrames=BRAKE_COUNT,returnPose='native long-gun combat legs frame 0; upper-body idle',strideStep=STRIDE_STEP,light=dict(source='same R26 shotgun lamp and authored tactical beam',mount='exterior, occluded by inner shield face',port='手电口',beam='装备光束',path=[lamp_matrix(f) for f in range(15)],launchGlintTicks=6),runReference=dict(source=reference.relative_to(b.ROOT).as_posix(),sha256=hashlib.sha256(reference.read_bytes()).hexdigest(),keyframes=list(range(0,22,3)),startFrame=6),holders=hs,poses=frames,symbolCount=len(b.GENERATED))
