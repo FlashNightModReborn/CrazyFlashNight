@@ -1,4 +1,11 @@
 ﻿import org.flashNight.arki.bullet.BulletComponent.Lifecycle.*;
+import org.flashNight.arki.bullet.BulletComponent.Type.BulletTypesetter;
+import org.flashNight.arki.item.equipment.TierSystem;
+import org.flashNight.arki.unit.Action.Shoot.ShootInitCore;
+import org.flashNight.arki.render.BulletVisualProbe;
+import org.flashNight.arki.render.FrameBroadcaster;
+import org.flashNight.arki.render.VisualWireService;
+import org.flashNight.gesh.xml.XMLParser;
 import org.flashNight.arki.bullet.BulletComponent.Init.BulletInitializer;
 import org.flashNight.arki.bullet.BulletComponent.Queue.BulletQueueProcessor;
 import org.flashNight.arki.bullet.Factory.BulletFactory;
@@ -70,7 +77,128 @@ class org.flashNight.arki.bullet.BulletComponent.Lifecycle.PierceBulletLifecycle
 
     private static function loaded():Void {
         if (finished) return;
-        factorySmoke();
+        rifles = {};
+        loadRifles(0);
+    }
+
+    // Read the same tier overlays and sprite catalog used by the game. Retain
+    // the production factory's real area and record Q2 for GPU replay.
+    private static var rifles:Object;
+    private static function loadRifles(index:Number):Void {
+        var paths:Array = ["武器_长枪_战斗步枪", "武器_长枪_狙击步枪"];
+        var doc = new XML();
+        doc.ignoreWhite = true;
+        doc.onLoad = function(ok:Boolean):Void {
+            if (finished) return;
+            var items:Array = XMLParser.parseXMLNode(this.firstChild).item;
+            if (!ok || !items.length) { check(false,"load rifles " + index); finish(); return; }
+            for (var j:Number = 0; j < items.length; j++) rifles[items[j].name] = items[j];
+            if (index == 0) { loadRifles(1); return; }
+            var request = new LoadVars();
+            request.onData = function(raw:String):Void {
+                if (finished) return;
+                var json:FastJSON = new FastJSON();
+                var catalog:Object = json.parse(raw);
+                if (catalog.styles.length < 17 || catalog.styles == undefined) {
+                    check(false,"load production flight catalog"); finish(); return;
+                }
+                factorySmoke();
+                checkFlights(catalog);
+                startPairs();
+            };
+            request.load("../data/combat_visuals/bullet_styles.v2.json");
+        };
+        doc.load("../data/items/" + paths[index] + ".xml");
+    }
+
+    private static function checkFlights(catalog:Object):Void {
+        var oldWorld:Object = _root.gameworld, oldTimer:Object = _root.帧计时器, oldServer:Object = _root.server;
+        _root.gameworld = library;
+        library.子弹区域 = library;
+        _root.帧计时器 = {当前帧数:120};
+        var server:Object = {isSocketConnected:true, last:""};
+        server.sendSocketMessage = function(message:String):Boolean {server.last=message;return true;};
+        server.sendServerMessage = function(message:String):Void {};
+        _root.server = server;
+        VisualWireService.retire();
+        BulletVisualProbe.resetScene();
+        BulletVisualProbe.configure({version:2,mode:"native",maxOrdinary:1024,maxTotal:16384,
+            styles:catalog.styles,gunChainPrefixes:catalog.gunChainPrefixes});
+        VisualWireService.setSenderForTests(function(message:String):Void {});
+        var token:String="0123456789abcdef0123456789abcdef";
+        VisualWireService.handle({task:"visual_wire_offer",version:1,token:token,offerId:1,
+            channels:{f5:["q2"],scenePose:["legacy"]},f5Quant:{profile:"q64-safe-v1",allowed:false,
+                denominator:64,absXY:8192,maxCameraScale:4,maxCameraOffset:8192,maxAbsScalePercent:400,maxCatalogRadius:128,maxOutputScale:4}});
+        VisualWireService.handle({task:"visual_wire_commit",version:1,token:token,offerId:1,
+            channels:{f5:"q2",scenePose:"legacy"},f5QuantProfile:"none",qAllowed:false});
+        var names:Array = ["中国88式狙击步枪","m14","SVD","Sniper"];
+        var tiers:Array = ["","墨冰","狱火","黑爪"];
+        var config:Object = {tierNameToKeyDict:{墨冰:"data_ice",狱火:"data_fire",黑爪:"data_claw"}};
+        var expected:Array = ["pierce","ice-pierce","fire-pierce","pierce"];
+        var clips:Array = [];
+        for (var i:Number = 0; i < names.length; i++) {
+            var gun:Object = rifles[names[i]];
+            var initial:Object = gun.data;
+            for (var j:Number = 0; j < tiers.length; j++) {
+                gun.data = {};
+                for (var k:String in initial) gun.data[k] = initial[k];
+                TierSystem.applyTierData(gun,tiers[j],config);
+                var props:Object = ShootInitCore.generateBulletProps(driver,"长枪",gun.data,{},driver,"子弹属性");
+                props.shootX = 80 + j*245;
+                props.shootY = 80 + i*135;
+                props.shootZ = props.shootY;
+                props.子弹散射度 = 0;
+                BulletTypesetter.setTypeFlags(props);
+                BulletInitializer.initializeBulletProperties(props);
+                var b:MovieClip = BulletFactory.createBulletInstance(props,driver,0);
+                var label:String = names[i]+" "+tiers[j];
+                check(b.__pierceProfile === PierceBulletProfile.resolve("穿刺子弹") && b.baseAsset == "穿刺子弹"
+                    && (b.flags & 4) != 0 && b.area != null && b.pierceLimit == undefined && b.hitCount == 0,
+                    "real pierce area/profile/budget " + label);
+                check(b.__nativeVisualOwned === true && b._alpha === 0 && b.击中地图效果 == gun.data.bullethit,
+                    "native owns flight only " + label);
+                clips.push(b);
+            }
+        }
+        for (var frame:Number=120; frame<=122; frame++) {
+            _root.帧计时器.当前帧数 = frame;
+            var packet:String = flightPacket(server);
+            var rows:Array = packet.split(";");
+            check(rows.length == 17 && packet.indexOf("Q2|1|") == 0, "sixteen real instances "+frame);
+            if (frame == 120) {
+                for (var n:Number=0;n<16;n++) {
+                    var style:Number = Number(rows[n+1].split(",")[0]) % 256;
+                    check(catalog.styles[style].id == expected[n%4],"wire "+names[n>>2]+" "+tiers[n%4]+" style="+style);
+                }
+            }
+            trace("PierceFlight "+packet);
+        }
+        clips[1].子弹种类 = "次级穿刺子弹";
+        clips[2].pierceVisual = "missing";
+        var changed:Array = flightPacket(server).split(";");
+        check(Number(changed[2].split(",")[0])%256 == 3 && Number(changed[3].split(",")[0])%256 == 2,
+              "other final type and unregistered override preserve their own styles");
+        for (var m:Number=0;m<clips.length;m++) clips[m].removeMovieClip();
+        VisualWireService.retire();
+        VisualWireService.setSenderForTests(null);
+        BulletVisualProbe.resetScene();
+        BulletVisualProbe.configure({version:2,mode:"shadow",maxOrdinary:1024,maxTotal:16384,
+            styles:catalog.styles,gunChainPrefixes:catalog.gunChainPrefixes});
+        delete library.子弹区域;
+        _root.gameworld = oldWorld; _root.帧计时器 = oldTimer; _root.server = oldServer;
+    }
+
+    private static function flightPacket(server:Object):String {
+        BulletVisualProbe.flush();
+        FrameBroadcaster.send();
+        var msg:String = server.last;
+        var start:Number = msg.indexOf("\x05")+1;
+        var end:Number = start;
+        while (end < msg.length && msg.charCodeAt(end) >= 32) end++;
+        return msg.substring(start,end);
+    }
+
+    private static function startPairs():Void {
         addPair("pierce-flight", "穿刺子弹", "idle");
         addPair("caseless-flight", "无壳穿刺子弹", "idle");
         addPair("pierce-vanish", "穿刺子弹", "vanish");

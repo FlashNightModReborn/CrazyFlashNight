@@ -687,6 +687,8 @@ class org.flashNight.arki.unit.Action.Shoot.ShootInitCore {
         if (weaponData.muzzle != undefined) bulletProps.发射效果 = weaponData.muzzle;
         if (weaponData.bullethit != undefined) bulletProps.击中地图效果 = weaponData.bullethit;
         if (weaponData.targethit != undefined) bulletProps.击中后子弹的效果 = weaponData.targethit;
+        // 投影槽位外观时也清掉上次皮肤。最终弹种仍由发射链和配件决定。
+        bulletProps.pierceVisual = weaponData.pierceVisual;
         bulletProps.hitBehavior = weaponData.hitBehavior;
         if (weaponData.critShieldDrainBonus != undefined && isFinite(Number(weaponData.critShieldDrainBonus))) {
             bulletProps.critShieldDrainBonus = Number(weaponData.critShieldDrainBonus);

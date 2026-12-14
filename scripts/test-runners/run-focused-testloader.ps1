@@ -186,6 +186,7 @@ if ($AutoStopReadOnlyPlayer -or $OwnedReadOnlyHost) {
         'student-repair' = 'org.flashNight.arki.unit.Action.Melee.StudentRepairAssetTest'
         'lee-action-asset' = 'org.flashNight.arki.unit.Action.Input.EnemyActionAssetTest'
         'wing-tiger' = 'org.flashNight.arki.unit.UnitAI.Custom.WingTigerTest'
+        'pierce-bullet' = 'org.flashNight.arki.bullet.BulletComponent.Lifecycle.PierceBulletLifecycleTest'
         'sam4-weapons' = 'org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTest,org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannonTest'
         'd12-bastion' = 'org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.D12BastionControllerTest'
         'stage-intro' = 'org.flashNight.arki.scene.StageIntroServiceTest,org.flashNight.arki.ui.SceneTransitionServiceTest,org.flashNight.arki.scene.BookComicServiceTest,org.flashNight.arki.scene.BookComicSequenceTest,org.flashNight.arki.scene.Cf6BookRunStoryTest,org.flashNight.arki.scene.Cf6TutorialTurretServiceTest,org.flashNight.arki.scene.BookRunRulesTest'
@@ -222,6 +223,15 @@ if ($AutoStopReadOnlyPlayer -or $OwnedReadOnlyHost) {
                 'scripts/类定义/org/flashNight/neur/Server/AgentHarnessService.as'
                 'scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as'
                 'scripts/逻辑/功能函数/功能函数_fs_状态机用函数.as'
+            ) -join ','
+        }
+        'pierce-bullet' {
+            @(
+                'scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Lifecycle/PierceBulletProfile.as'
+                'scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Lifecycle/PierceBulletLifecycle.as'
+                'scripts/类定义/org/flashNight/arki/bullet/Factory/BulletFactory.as'
+                'scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootInitCore.as'
+                'scripts/类定义/org/flashNight/arki/render/BulletVisualProbe.as'
             ) -join ','
         }
         'sam4-weapons' {

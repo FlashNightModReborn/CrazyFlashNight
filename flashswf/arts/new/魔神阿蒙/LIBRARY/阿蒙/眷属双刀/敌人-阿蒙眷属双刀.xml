@@ -1,6 +1,6 @@
 <DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/眷属双刀/敌人-阿蒙眷属双刀" itemID="6b1e62a6-00001a33" linkageExportForAS="true" linkageIdentifier="敌人-阿蒙眷属双刀" lastModified="1797153446" lastUniqueIdentifier="1">
   <timeline>
-    <DOMTimeline name="敌人-阿蒙眷属双刀">
+    <DOMTimeline name="敌人-阿蒙眷属双刀" currentFrame="12">
       <layers>
         <DOMLayer name="Labels Layer" color="#9F5D91">
           <frames>
@@ -90,7 +90,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Script Layer" color="#DA52B5" current="true" isSelected="true">
+        <DOMLayer name="Script Layer" color="#DA52B5">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <Actionscript>
@@ -308,7 +308,7 @@ if(难度档 == undefined || 难度档 == ""){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 9" color="#8F02EF">
+        <DOMLayer name="Layer 9" color="#8F02EF" current="true" isSelected="true">
           <frames>
             <DOMFrame index="0" duration="9" keyMode="9728">
               <elements>

@@ -319,6 +319,26 @@ namespace CF7Launcher.Guardian.WorldCompositor
         }
     }
 
+    // A flight profile is purely visual. Keep the reference sprite's registration
+    // while sampling the variant's atlas colors. Neither the wire nor the shader
+    // needs equipment names, tier ids, or fixed catalog indices.
+    internal enum FlightShape { Faceted = 1, Flame = 2 }
+    internal sealed record BulletFlightProfile(string Anchor, FlightShape Shape,
+        int Core, int Rim, int PeriodTicks, float TailLength, float HalfHeight)
+    {
+        internal static BulletFlightProfile Resolve(string styleId) => styleId switch
+        {
+            "ice-pierce" => Frost,
+            "fire-pierce" => Ember,
+            _ => null
+        };
+
+        private static readonly BulletFlightProfile Frost =
+            new("穿刺子弹", FlightShape.Faceted, 0x91F3FF, 0x1260FF, 32, 100, 11);
+        private static readonly BulletFlightProfile Ember =
+            new("穿刺子弹", FlightShape.Flame, 0xFFD65A, 0xFF3909, 16, 104, 11);
+    }
+
     internal sealed class BulletVisualStyle
     {
         internal string Id { get; }

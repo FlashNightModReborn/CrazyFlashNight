@@ -148,7 +148,14 @@ class org.flashNight.arki.render.BulletVisualProbe {
             if (!owned) continue;
             var alpha:Number = bullet.__nativeVisualAlpha;
             if (!bullet._visible || !(alpha > 0)) continue;
-            var style:Number = ordinary[bullet.子弹种类];
+            // 只在真穿刺单弹上选择外观，不改变 attachMovie、area 或穿刺预算。
+            // 通过本轮协商表重查，重连重排或未登记的皮肤仍能绘制原弹。
+            var kind:String = bullet.子弹种类;
+            var style:Number = ordinary[kind];
+            if (kind == "穿刺子弹" && bullet.pierceVisual != undefined) {
+                var variant = ordinary[bullet.pierceVisual];
+                if (typeof variant == "number") style = variant;
+            }
             if (style === undefined || !isFinite(bullet._x + bullet._y + bullet._rotation
                 + bullet._xscale + bullet._yscale + alpha)) {
                 continue;

@@ -20,7 +20,7 @@ The baker reuses the current dialogue portrait extraction helpers but owns a nar
 
 - exact external dialogue SWFs enumerated in provenance
 - 2 exact frames from the current `对话框肖像` XFL/SWF linkage (`爱国青年` and `武器大师`), including a fresh `武器大师` extraction from DefineSprite `981`, frame `257`
-- `heeho君` from the exact `地图-彩蛋地图` XFL/SWF chain: map `465` -> outer NPC `270` -> body `268`, neutral frame `1`
+- `heeho君` from the exact `地图-彩蛋地图` XFL/SWF chain: map `468` -> outer NPC `270` -> body `268`, neutral frame `1`
 
 The heeho pilot also requires the dedicated hat-head and sunglasses references in all four head tweens. It fails closed if the XFL/SWF placement is ambiguous and never aliases ordinary `杰克霜精`.
 

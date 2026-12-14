@@ -713,6 +713,9 @@ float segmentDistance(float2 p,float2 a,float2 b) {
     float t=saturate(dot(p-a,ab)/max(dot(ab,ab),1.0e-6));
     return length(p-(a+t*ab));
 }
+// Sprite flight profiles share the reference footprint, not the source
+// artwork's registration. FrameSync supplies the tick of *this* snapshot.
+float2 flightTip(float4 rect) { return rect.xy+rect.zw*float2(0.96,0.5); }
 // One bounded quad per item. Its pixel shader evaluates the authored triangle
 // and a smooth halo around it, so blur does not become a larger hard triangle.
 BVertex BVS(uint id : SV_VertexID) {
@@ -740,6 +743,12 @@ BVertex BVS(uint id : SV_VertexID) {
     float2 margin=s3.z>0.5 ? sigma*3.0+1.0 : float2(1.0,1.0);
     if(s3.w>0.5) {
         float4 rect=bS[si*8u+4u];lo=rect.xy;hi=rect.xy+rect.zw;margin=0.0;
+        float4 flight=bS[si*8u+6u];
+        if(flight.x>0.5) {
+            float2 tip=flightTip(rect);
+            lo=tip-flight.zw;
+            hi=tip+float2(5.0,flight.w);
+        }
     }
     float2 quadCorner=float2((corner==1u || corner==2u || corner==4u) ? 1.0 : 0.0,
         (corner==2u || corner==4u || corner==5u) ? 1.0 : 0.0);
@@ -758,13 +767,68 @@ BVertex BVS(uint id : SV_VertexID) {
     float4 uvRect=bS[si*8u+5u];o.uv=lerp(uvRect.xy,uvRect.zw,quadCorner);
     return o;
 }
+// Local, bounded wake. Two staggered lanes of fragments are evaluated
+// analytically without particle instances, wall time, or gameplay randomness.
+float4 FlightSprite(BVertex v,float4 flight,float3 core,float3 rim) {
+    float4 rect=bS[v.style*8u+4u], uvRect=bS[v.style*8u+5u];
+    float2 local=v.local-flightTip(rect);
+    float d=-local.x, y=local.y, ay=abs(y);
+    float u=saturate(d/flight.z);
+    float aa=clamp(fwidth(y)*0.62,0.28,1.5);
+    float phase=frac(max(0.0,bIdentity.y)/flight.y);
+    float wave=phase*6.2831853;
+    bool crystal=flight.x<1.5;
+    float fade=1.0-smoothstep(0.42,1.0,u);
+    float front=smoothstep(-aa,aa,d);
+    float w=sin(0.28*d-wave*3.0+sign(y)*1.2);
+    float flutter=0.7*w+0.48*sin(0.16*d-wave*2.0);
+    float spear=saturate(min(d/14.0,(32.0-d)/18.0));
+    float nose=crystal ? 4.3*spear : 3.45*sqrt(saturate(1.0-(d-9.0)*(d-9.0)/81.0));
+    float stream=crystal ? 1.75 : 3.4+flutter;
+    float width=max(nose,stream*(1.0-u)*smoothstep(0.0,10.0,d));
+    float mantle=front*fade*(1.0-smoothstep(width-aa,width+aa,ay));
+    float spine=front*fade*(1.0-smoothstep(-aa,aa,ay-(1.0-u)*(crystal?1.1:1.55)));
+    float halo=exp2(-ay*ay*0.074)*fade*smoothstep(-5.0,8.0,d);
+    float facets=crystal ? saturate(1.0-abs(ay-0.32*d)/aa)*spear : 0.0;
+    float rail=crystal ? saturate(1.0-abs(ay-1.6-0.043*d)/aa)*smoothstep(12.0,24.0,d)*fade : 0.0;
+
+    // Fixed cells in the moving coordinate system, with continuous travel
+    // across period wrap. Their age comes from distance behind the tip.
+    float lane=y>0.0?1.0:0.0;
+    float cell=8.0*u-8.0*phase+lane*0.43;
+    float seed=frac((floor(cell)+lane*3.0)*0.375);
+    float dx=(frac(cell)-0.5)*flight.z/8.0;
+    float dy=ay-(2.0+u*(flight.w-3.3)*(0.38+seed*0.64));
+    float shard=abs(dy+dx*0.13)+abs(dx)*(crystal?0.48:0.19);
+    float sparks=(1.0-smoothstep(0.6-aa,0.9+aa,shard))*smoothstep(0.15,0.36,u)*fade;
+    // Keep the authored gradient inside the moving envelope; never sample
+    // an adjacent atlas cell when the procedural wake exceeds the source.
+    float2 st=saturate(float2(1.0-d/rect.z,0.5+y/rect.w));
+    float4 tex=bulletAtlas.SampleLevel(bulletSampler,lerp(uvRect.xy,uvRect.zw,st),0);
+    float3 ink=lerp(rim,core,saturate((1.0-u)*0.72+facets+0.2*w));
+    ink=lerp(ink,tex.rgb/max(tex.a,0.00001),0.42*tex.a);
+    float3 color=lerp(rim,ink,mantle);
+    color=lerp(color,core,saturate(sparks+rail+facets));
+    color=lerp(color,float3(1.0,1.0,1.0),spine*(0.95-0.55*u));
+    float alpha=saturate(0.48*halo+0.85*mantle+spine+0.68*rail+sparks);
+    return float4(saturate(color),alpha*v.alpha);
+}
 float4 BPS(BVertex v) : SV_TARGET {
     float4 s0=bS[v.style*8u], s1=bS[v.style*8u+1u];
     float4 s2=bS[v.style*8u+2u], s3=bS[v.style*8u+3u];
     if(s3.w>0.5) {
-        float4 tex=bulletAtlas.Sample(bulletSampler,v.uv);
-        float opacity=tex.a*v.alpha;clip(opacity-0.002);
-        float3 color=tex.rgb/max(tex.a,0.00001);
+        float4 flight=bS[v.style*8u+6u];
+        float opacity;
+        float3 color;
+        [branch] if(flight.x>0.5) {
+            float4 pixel=FlightSprite(v,flight,float3(s1.zw,s2.x),s2.yzw);
+            color=pixel.rgb;opacity=pixel.a;
+        } else {
+            float4 tex=bulletAtlas.SampleLevel(bulletSampler,v.uv,0);
+            opacity=tex.a*v.alpha;
+            color=tex.rgb/max(tex.a,0.00001);
+        }
+        clip(opacity-0.002);
         if(bB.z>0.5) return float4(pointLit(lutTexture.Sample(lutSampler,color*(31.0/32.0)+(0.5/32.0)).rgb,color,pointUv(v.pos.xy)),opacity);
         float4 c=float4(color,1);float3 graded=saturate(float3(dot(c,rowR),dot(c,rowG),dot(c,rowB))+offset.rgb);
         return float4(pointLit(pow(abs(graded),1.0/max(offset.w,1.0e-3)),color,pointUv(v.pos.xy)),opacity);
