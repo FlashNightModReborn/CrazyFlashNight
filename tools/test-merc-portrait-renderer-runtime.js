@@ -52,7 +52,8 @@ function createHarness(options) {
         destroys: 0,
         loadManifestCalls: 0,
         rendererOptions: [],
-        renderStates: []
+        renderStates: [],
+        cropDraws: []
     };
     const alpha = new Uint8ClampedArray(200 * 4);
     for (let i = 3; i < alpha.length; i += 4) alpha[i] = 255;
@@ -94,14 +95,30 @@ function createHarness(options) {
     const document = {
         documentElement: { contains: function(node) { return node && node.connected !== false; } },
         createElement: function() {
-            return {
+            const el = {
                 width: 0,
                 height: 0,
+                _url: 'data:image/png;base64,DEFAULT',
                 getContext: function() {
-                    return { getImageData: function() { return { data: alpha }; } };
+                    return {
+                        getImageData: function(x, y, w, h) {
+                            return { data: options.pixelData ? options.pixelData(w, h) : alpha };
+                        },
+                        drawImage: function(src, sx, sy, sw, sh, dx, dy, dw, dh) {
+                            stats.cropDraws.push({
+                                srcW: src.width,
+                                srcH: src.height,
+                                sx, sy, sw, sh, dx, dy, dw, dh,
+                                dstW: el.width,
+                                dstH: el.height
+                            });
+                            el._url = 'data:image/png;base64,cropped-' + el.width + 'x' + el.height;
+                        }
+                    };
                 },
                 toDataURL: function() { return this._url; }
             };
+            return el;
         }
     };
     const context = {
@@ -351,6 +368,62 @@ function merc(key, overrides) {
     for (const aliasKey of Object.keys(routing.HAIR_COMPAT_ALIASES)) {
         assert.strictEqual(browserAliases[aliasKey], routing.HAIR_COMPAT_ALIASES[aliasKey]);
     }
+    cases++;
+
+    // fullBody variant: uses fullBody fit/draw fields, vAlign='bottom', weapon-aware stateLabel,
+    // and stays cached under a separate key from card/decision bust variants.
+    const fullBodyHarness = createHarness({});
+    const rifleMerc = merc('rifle-fullbody', {
+        equips: [{ slot: 12, name: 'AK47' }, { slot: 7, name: 'jacket' }]
+    });
+    const fullBodyNode = createNode();
+    const cardNode = createNode();
+    const fullBodyRes = await fullBodyHarness.api.mount(
+        fullBodyNode.container, fullBodyNode.img, rifleMerc, { variant: 'fullBody' }
+    );
+    const bustRes = await fullBodyHarness.api.mount(
+        cardNode.container, cardNode.img, rifleMerc, { variant: 'card' }
+    );
+    assert(fullBodyRes && fullBodyRes.source === 'dressup', 'fullBody should render via dressup');
+    assert(bustRes && bustRes.source === 'dressup', 'card variant should render separately from fullBody');
+    assert.strictEqual(fullBodyHarness.stats.creates, 2, 'fullBody and card variants must not collide in cache');
+    assert.strictEqual(fullBodyHarness.stats.rendererOptions[0].width, 512);
+    assert.strictEqual(fullBodyHarness.stats.renderStates[0].vAlign, 'bottom');
+    assert.strictEqual(fullBodyHarness.stats.renderStates[0].stateLabel, '长枪站立');
+    assert.strictEqual(fullBodyHarness.stats.renderStates[0].attackMode, '长枪');
+    assert.strictEqual(fullBodyHarness.stats.renderStates[0].strictFields, true);
+    assert.deepStrictEqual(
+        fullBodyHarness.stats.renderStates[0].fitFields,
+        fullBodyHarness.api.FULLBODY_FIT_FIELDS
+    );
+    cases++;
+
+    // fullBody tight alpha crop: crops full RGBA buffer to [min-2..max+2] while card keeps square output.
+    const cropHarness = createHarness({
+        pixelData: function(w, h) {
+            const buf = new Uint8ClampedArray(w * h * 4);
+            for (let y = 20; y <= 89; y++) {
+                for (let x = 30; x <= 49; x++) {
+                    buf[(y * w + x) * 4 + 3] = 255;
+                }
+            }
+            return buf;
+        }
+    });
+    const cropFullNode = createNode();
+    const cropCardNode = createNode();
+    const cropMerc = merc('crop-check');
+    await cropHarness.api.mount(cropFullNode.container, cropFullNode.img, cropMerc, { variant: 'fullBody', size: 100 });
+    await cropHarness.api.mount(cropCardNode.container, cropCardNode.img, cropMerc, { variant: 'card', size: 100 });
+    assert.strictEqual(cropHarness.stats.cropDraws.length, 1, 'only fullBody variant should crop via drawImage');
+    assert.deepStrictEqual(cropHarness.stats.cropDraws[0], {
+        srcW: 100, srcH: 100,
+        sx: 28, sy: 18, sw: 24, sh: 74,
+        dx: 0, dy: 0, dw: 24, dh: 74,
+        dstW: 24, dstH: 74
+    });
+    assert.strictEqual(cropFullNode.img.src, 'data:image/png;base64,cropped-24x74');
+    assert(cropCardNode.img.src.indexOf('data:image/png;base64,22222222') === 0, 'card variant must stay uncropped');
     cases++;
 
     process.stdout.write(JSON.stringify({ ok: true, cases }, null, 2) + '\n');

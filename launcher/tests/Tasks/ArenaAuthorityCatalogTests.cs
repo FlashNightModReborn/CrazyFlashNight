@@ -521,6 +521,189 @@ namespace CF7Launcher.Tests.Tasks
             Assert.Null(validUniErr);
         }
 
+        [Fact]
+        public void EnterFormation_ForwardsCleanStandardSlotsAndRejectsMalformedOrNonStandard()
+        {
+            string root = FindProjectRoot();
+            ArenaAuthorityCatalog catalog = ArenaAuthorityCatalog.Load(root);
+            JArray known = ReadAllKnownEnemies(root);
+            var sent = new List<string>();
+            var posted = new List<JObject>();
+            using var task = new ArenaTask(
+                delegate { return true; },
+                payload => sent.Add(payload),
+                catalog);
+            task.SetPostToWeb(json => posted.Add(JObject.Parse(json)));
+            EstablishSnapshot(task, sent, "arena.snapshot.formation", known.Values<string>());
+
+            JObject authority = (JObject)posted[^1]["snapshot"]["arenaAuthority"];
+            JObject standardCard = authority["cards"].OfType<JObject>()
+                .Single(item => item.Value<string>("mode") == "standard" && item.Value<int>("index") == 2);
+            string standardCardId = standardCard.Value<string>("id");
+            int standardPreviewIndex = standardCard.Value<int>("previewIndex");
+
+            var validFormation = new JArray(
+                new JObject { ["oppIndex"] = 0, ["nx"] = 0.36, ["ny"] = 0.84 },
+                new JObject { ["oppIndex"] = 1, ["nx"] = 0.65, ["ny"] = 0.69 }
+            );
+            int before = sent.Count;
+            task.HandleWebRequest("enter", new JObject
+            {
+                ["callId"] = "arena.enter.formation.valid",
+                ["cardId"] = standardCardId,
+                ["cardIndex"] = standardPreviewIndex,
+                ["formation"] = validFormation.DeepClone()
+            });
+            Assert.Equal(before + 1, sent.Count);
+            JObject validEnter = ParseWire(sent[^1]);
+            JArray forwarded = Assert.IsType<JArray>(validEnter["formation"]);
+            Assert.Equal(2, forwarded.Count);
+            Assert.True(JToken.DeepEquals(validFormation, forwarded));
+
+            task.HandleWebRequest("enter", new JObject
+            {
+                ["callId"] = "arena.enter.formation.absent",
+                ["cardId"] = standardCardId,
+                ["cardIndex"] = standardPreviewIndex
+            });
+            Assert.Equal(before + 2, sent.Count);
+            JObject absentEnter = ParseWire(sent[^1]);
+            Assert.Null(absentEnter["formation"]);
+
+            var oversized = new JArray();
+            for (int i = 0; i < 13; i++)
+            {
+                oversized.Add(new JObject { ["oppIndex"] = i % 12, ["nx"] = 0.5, ["ny"] = 0.5 });
+            }
+
+            JToken[] invalidFormations =
+            {
+                new JArray(),
+                new JObject { ["oppIndex"] = 0, ["nx"] = 0.5, ["ny"] = 0.5 },
+                oversized,
+                new JArray(new JObject { ["oppIndex"] = 0, ["nx"] = "0.5", ["ny"] = 0.5 }),
+                new JArray(new JObject { ["oppIndex"] = 0, ["nx"] = 0.5, ["ny"] = 0.5, ["extra"] = 1 }),
+                new JArray(new JObject { ["oppIndex"] = 0, ["nx"] = 1.5, ["ny"] = 0.5 }),
+                new JArray(new JObject { ["oppIndex"] = 0, ["nx"] = 0.5, ["ny"] = -0.1 }),
+                new JArray(new JObject { ["oppIndex"] = 0.5, ["nx"] = 0.5, ["ny"] = 0.5 }),
+                new JArray(new JObject { ["oppIndex"] = 12, ["nx"] = 0.5, ["ny"] = 0.5 }),
+                new JArray(
+                    new JObject { ["oppIndex"] = 0, ["nx"] = 0.36, ["ny"] = 0.84 },
+                    new JObject { ["oppIndex"] = 0, ["nx"] = 0.65, ["ny"] = 0.69 })
+            };
+
+            int sentCountBeforeInvalid = sent.Count;
+            for (int idx = 0; idx < invalidFormations.Length; idx++)
+            {
+                task.HandleWebRequest("enter", new JObject
+                {
+                    ["callId"] = "arena.enter.formation.bad." + idx,
+                    ["cardId"] = standardCardId,
+                    ["cardIndex"] = standardPreviewIndex,
+                    ["formation"] = invalidFormations[idx]
+                });
+                Assert.Equal(sentCountBeforeInvalid, sent.Count);
+                Assert.Equal("invalid_formation", posted[^1].Value<string>("error"));
+            }
+
+            JObject hiddenCard = authority["cards"].OfType<JObject>()
+                .Single(item => item.Value<string>("id").EndsWith(":arena-hidden-1", StringComparison.Ordinal));
+            JObject fallenCard = authority["cards"].OfType<JObject>()
+                .Single(item => item.Value<string>("mode") == "fallen" && item.Value<string>("faction") == "僵尸");
+            JObject escalationCard = authority["cards"].OfType<JObject>()
+                .Single(item => item.Value<string>("mode") == "escalation" && item.Value<string>("faction") == "摇滚公园");
+
+            ArenaAuthoritySession rosterHelperSession = catalog.CreateSession(
+                60,
+                known.Values<string>(),
+                delegate(int min, int max) { return max; });
+            ArenaAuthorityCard fallenMeta = rosterHelperSession.Cards.Single(item => item.Id == "fallen-僵尸");
+            JObject zombiePoolUnit = fallenMeta.Pool.OfType<JObject>().First(u =>
+                u.Value<int>("minLevel") <= fallenMeta.LevelMax
+                && u.Value<int>("maxLevel") >= fallenMeta.LevelMin);
+            int zombieLvl = Math.Max(zombiePoolUnit.Value<int>("minLevel"), fallenMeta.LevelMin);
+            var fallenRoster = new JArray();
+            for (int r = 0; r < fallenMeta.OpponentCount; r++)
+            {
+                var entry = new JObject { ["type"] = zombiePoolUnit.Value<string>("type"), ["level"] = zombieLvl };
+                if (zombiePoolUnit["Parameters"] != null) entry["Parameters"] = zombiePoolUnit["Parameters"].DeepClone();
+                fallenRoster.Add(entry);
+            }
+
+            JObject teamsJson = JObject.Parse(File.ReadAllText(Path.Combine(root, "data", "arena", "meta_teams.json")));
+            JObject uniqueMerc = ((JArray)teamsJson["mercenaries"]).OfType<JObject>()
+                .GroupBy(m => Convert.ToString(((JValue)m["id"]).Value), StringComparer.Ordinal)
+                .Where(g => g.Count() == 1)
+                .Select(g => g.First())
+                .First();
+            ArenaAuthorityCard hiddenMeta = rosterHelperSession.Cards.Single(item => item.Id == "arena-hidden-1");
+            JObject hiddenNonHumanUnit = ((JObject)teamsJson["rosters"]).Properties()
+                .SelectMany(p => ((JArray)p.Value["units"]).OfType<JObject>())
+                .First(u => u.Value<int>("minLevel") <= hiddenMeta.LevelMax
+                    && u.Value<int>("maxLevel") >= hiddenMeta.LevelMin
+                    && (u["Parameters"] ?? u["parameters"] ?? u["参数"]) == null);
+            int hiddenNonHumanLvl = Math.Max(hiddenMeta.LevelMin, hiddenNonHumanUnit.Value<int>("minLevel"));
+            var hiddenRoster = new JArray
+            {
+                new JObject
+                {
+                    ["kind"] = "merc",
+                    ["mercId"] = Convert.ToString(((JValue)uniqueMerc["id"]).Value),
+                    ["level"] = uniqueMerc.Value<int>("level")
+                }
+            };
+            while (hiddenRoster.Count < hiddenMeta.OpponentCount)
+            {
+                hiddenRoster.Add(new JObject
+                {
+                    ["type"] = hiddenNonHumanUnit.Value<string>("type"),
+                    ["level"] = hiddenNonHumanLvl
+                });
+            }
+
+            task.HandleWebRequest("enter", new JObject
+            {
+                ["callId"] = "arena.enter.formation.hidden",
+                ["cardId"] = hiddenCard.Value<string>("id"),
+                ["cardIndex"] = hiddenCard.Value<int>("previewIndex"),
+                ["roster"] = hiddenRoster.DeepClone(),
+                ["formation"] = validFormation.DeepClone()
+            });
+            Assert.Equal(sentCountBeforeInvalid, sent.Count);
+            Assert.Equal("invalid_formation", posted[^1].Value<string>("error"));
+
+            task.HandleWebRequest("enter", new JObject
+            {
+                ["callId"] = "arena.enter.formation.fallen",
+                ["cardId"] = fallenCard.Value<string>("id"),
+                ["cardIndex"] = 0,
+                ["roster"] = fallenRoster.DeepClone(),
+                ["formation"] = validFormation.DeepClone()
+            });
+            Assert.Equal(sentCountBeforeInvalid, sent.Count);
+            Assert.Equal("invalid_formation", posted[^1].Value<string>("error"));
+
+            task.HandleWebRequest("enter", new JObject
+            {
+                ["callId"] = "arena.enter.formation.escalation",
+                ["cardId"] = escalationCard.Value<string>("id"),
+                ["cardIndex"] = 0,
+                ["formation"] = validFormation.DeepClone()
+            });
+            Assert.Equal(sentCountBeforeInvalid, sent.Count);
+            Assert.Equal("invalid_formation", posted[^1].Value<string>("error"));
+
+            task.HandleWebRequest("enter", new JObject
+            {
+                ["callId"] = "arena.enter.formation.custompve",
+                ["mode"] = "custom_pve",
+                ["roster"] = new JArray(new JObject { ["type"] = zombiePoolUnit.Value<string>("type"), ["level"] = 1 }),
+                ["formation"] = validFormation.DeepClone()
+            });
+            Assert.Equal(sentCountBeforeInvalid, sent.Count);
+            Assert.Equal("invalid_formation", posted[^1].Value<string>("error"));
+        }
+
         private static void EstablishSnapshot(
             ArenaTask task,
             List<string> sent,

@@ -68,6 +68,7 @@ class org.flashNight.arki.merc.ArenaPanelService {
         _root.角斗场roster状态 = undefined;
         _root.角斗场对手禁收益 = false;
         _root.角斗场爬升 = undefined;
+        _root.角斗场敌方站位 = undefined;
         _root._arenaLineupCache = [];
 
         if (typeof _root.返回基地 == "function") {
@@ -90,6 +91,7 @@ class org.flashNight.arki.merc.ArenaPanelService {
         _root.角斗场roster状态 = undefined;
         _root.角斗场对手禁收益 = false;
         _root.角斗场爬升 = undefined; // 爬升模式状态复位，防上一场残留泄漏进 角斗场加载 分叉
+        _root.角斗场敌方站位 = undefined;
         // batch preview lineup cache 镜像 web 端 _previewCache：snapshot 是 panel open 必经握手，
         // 这里清空让本 session 8 路 preview 重抽签。跨 session 复用旧 lineup 不安全
         // （_root.可雇佣兵 pool 在战斗 / 雇佣等流程后可能已变）。
@@ -319,6 +321,18 @@ class org.flashNight.arki.merc.ArenaPanelService {
             sendResponse({ task: "arena_response", callId: callId, success: false, error: "authority_mode_mismatch" });
             return;
         }
+        var sanitizedFormation:Array = null;
+        if (params.formation != undefined && params.formation != null) {
+            if (authority.mode != "standard") {
+                sendResponse({ task: "arena_response", callId: callId, success: false, error: "invalid_formation" });
+                return;
+            }
+            sanitizedFormation = ArenaController.sanitizeEnemyFormation(params.formation);
+            if (sanitizedFormation == null) {
+                sendResponse({ task: "arena_response", callId: callId, success: false, error: "invalid_formation" });
+                return;
+            }
+        }
         // difficulty 来自 stage-select 重定向链；dev 模式 ARENA_TEST 直开时为 ""。
         // 非空时在 commitArena 之前设 _root.当前关卡难度 + _root.难度等级，
         // 让 _root.关卡结束 调 _root.FinishStage(name, _root.当前关卡难度) 时能匹配
@@ -401,6 +415,7 @@ class org.flashNight.arki.merc.ArenaPanelService {
                     undefined,
                     function():Void {
                         _root.角斗场对手禁收益 = false;
+                        _root.角斗场敌方站位 = undefined;
                     },
                     function():Boolean {
                         return ArenaController.commitEscalation(faction, pool, baseCount,
@@ -408,6 +423,7 @@ class org.flashNight.arki.merc.ArenaPanelService {
                     },
                     function():Void {
                         _root.角斗场对手禁收益 = false;
+                        _root.角斗场敌方站位 = undefined;
                     })) {
                 sendResponse({ task: "arena_response", callId: callId, success: false, error: "stage_info_missing" });
             }
@@ -453,12 +469,20 @@ class org.flashNight.arki.merc.ArenaPanelService {
                     undefined,
                     function():Void {
                         _root.角斗场对手禁收益 = customPve;
+                        if (!customPve && authority.mode == "standard") {
+                            _root.角斗场敌方站位 = (sanitizedFormation != null)
+                                ? sanitizedFormation
+                                : ArenaController.buildDefaultEnemyFormationFromRoster(squad);
+                        } else {
+                            _root.角斗场敌方站位 = undefined;
+                        }
                     },
                     function():Boolean {
                         return ArenaController.commitRoster(squad);
                     },
                     function():Void {
                         _root.角斗场对手禁收益 = false;
+                        _root.角斗场敌方站位 = undefined;
                     })) {
                 sendResponse({ task: "arena_response", callId: callId, success: false, error: "stage_info_missing" });
             }
@@ -493,12 +517,20 @@ class org.flashNight.arki.merc.ArenaPanelService {
                 },
                 function():Void {
                     _root.角斗场对手禁收益 = false;
+                    if (authority.mode == "standard") {
+                        _root.角斗场敌方站位 = (sanitizedFormation != null)
+                            ? sanitizedFormation
+                            : ArenaController.buildDefaultEnemyFormationFromMercs(_root.出阵人员);
+                    } else {
+                        _root.角斗场敌方站位 = undefined;
+                    }
                 },
                 function():Boolean {
                     return ArenaController.commitArena();
                 },
                 function():Void {
                     _root.角斗场对手禁收益 = false;
+                    _root.角斗场敌方站位 = undefined;
                 })) {
             sendResponse({ task: "arena_response", callId: callId, success: false, error: "stage_info_missing" });
         }
@@ -718,7 +750,7 @@ class org.flashNight.arki.merc.ArenaPanelService {
         var fields:Array = [
             "关卡类型", "关卡路径", "押金", "角斗场奖金", "当前关卡难度", "难度等级",
             "角斗场入场中", "角斗场对手禁收益", "角斗场对手类型", "角斗场roster状态",
-            "角斗场roster阵容", "角斗场爬升", "当前通关的关卡", "当前关卡名",
+            "角斗场roster阵容", "角斗场爬升", "角斗场敌方站位", "当前通关的关卡", "当前关卡名",
             "场景进入位置名", "敌人同伴数", "敌人同伴数据", "当前佣兵重用数"
         ];
         var values:Object = {};

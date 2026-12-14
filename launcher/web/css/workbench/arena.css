@@ -204,6 +204,12 @@
     --arena-cyan-dot-rgb: 79,198,238;      /* #4fc6ee 编队点描边 */
     --arena-dot-face-rgb: 240,247,255;     /* #f0f7ff */
     --arena-ink-dot-rgb: 16,20,24;         /* #101418 编队点字 */
+    /* ── 标准模式「团队站位」中性灰摄影棚舞台 ── */
+    --arena-stage-hi-rgb: 102,106,114;
+    --arena-stage-mid-rgb: 76,80,88;
+    --arena-stage-floor-rgb: 58,61,68;
+    --arena-stage-lo-rgb: 38,40,46;
+
     /* ── 难度热度梯度（d3/d6 复用 accent/danger 角色色）── */
     --arena-d1-rgb: 138,154,126;           /* #8a9a7e */
     --arena-d2-rgb: 185,192,106;           /* #b9c06a */
@@ -591,9 +597,348 @@
     border-bottom: 1px solid rgba(var(--arena-white-rgb),0.06);
     background: linear-gradient(180deg, rgba(var(--arena-accent-rgb),0.06), transparent);
 }
+.arena-decision .arena-detail-tabs {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px 6px;
+    border-bottom: 1px solid rgba(var(--arena-white-rgb),0.06);
+    background: rgba(var(--arena-ink-5-rgb),0.56);
+}
+.arena-decision .arena-detail-tabs[hidden] {
+    display: none;
+}
+.arena-detail-tab {
+    position: relative;
+    height: 26px;
+    padding: 0 12px;
+    border: 1px solid rgba(var(--arena-white-rgb),0.10);
+    border-radius: var(--arena-radius-sm);
+    background: rgba(var(--arena-white-rgb),0.035);
+    color: var(--arena-text-dim);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    cursor: pointer;
+    transition: color var(--wb-motion-standard), border-color var(--wb-motion-standard), background var(--wb-motion-standard);
+}
+.arena-detail-tab:hover {
+    color: var(--arena-text);
+    border-color: rgba(var(--arena-accent-rgb),0.36);
+    background: rgba(var(--arena-accent-rgb),0.08);
+}
+.arena-detail-tab.arena-detail-tab-active {
+    color: var(--arena-accent-2);
+    border-color: rgba(var(--arena-accent-rgb),0.62);
+    background: rgba(var(--arena-accent-rgb),0.14);
+}
+.arena-formation-stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 8px 12px 10px;
+    gap: 6px;
+}
+.arena-formation-stage[hidden] {
+    display: none;
+}
+.arena-stage-canvas {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    border-radius: var(--arena-radius);
+    border: 1px solid rgba(var(--arena-white-rgb),0.12);
+    background:
+        radial-gradient(88% 58% at 50% 42%, rgba(var(--arena-stage-hi-rgb),0.92) 0%, rgba(var(--arena-stage-mid-rgb),0.88) 54%, transparent 100%),
+        linear-gradient(180deg,
+            rgb(var(--arena-stage-mid-rgb)) 0%,
+            rgb(var(--arena-stage-mid-rgb)) 56%,
+            rgb(var(--arena-stage-floor-rgb)) 56.5%,
+            rgb(var(--arena-stage-lo-rgb)) 100%);
+    box-shadow: inset 0 0 36px rgba(var(--arena-black-rgb),0.34);
+}
+.arena-stage-canvas-static {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+}
+.arena-stage-horizon {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 56%;
+    height: 1px;
+    background: linear-gradient(90deg,
+        transparent 0%,
+        rgba(var(--arena-white-rgb),0.16) 20%,
+        rgba(var(--arena-white-rgb),0.22) 50%,
+        rgba(var(--arena-white-rgb),0.16) 80%,
+        transparent 100%);
+    pointer-events: none;
+}
+.arena-stage-floor-grid {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 56%;
+    bottom: 0;
+    background:
+        repeating-linear-gradient(180deg,
+            rgba(var(--arena-white-rgb),0.04) 0 1px,
+            transparent 1px 28px),
+        linear-gradient(180deg, rgba(var(--arena-black-rgb),0.12), transparent 36%);
+    pointer-events: none;
+}
+.arena-stage-unit {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    transform: translate(-50%, -100%);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--arena-text);
+    font-family: inherit;
+    cursor: pointer;
+    transition: transform var(--wb-motion-micro), filter var(--wb-motion-micro);
+}
+.arena-stage-unit:hover,
+.arena-stage-unit:focus-visible {
+    transform: translate(-50%, calc(-100% - 2px));
+    filter: brightness(1.06);
+}
+.arena-stage-shadow {
+    position: absolute;
+    left: 50%;
+    bottom: -4px;
+    width: var(--stage-shadow-w, 64px);
+    height: 13px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center,
+        rgba(var(--arena-black-rgb),0.62) 0%,
+        rgba(var(--arena-black-rgb),0.28) 55%,
+        transparent 80%);
+    pointer-events: none;
+}
+.arena-stage-figure {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    height: var(--stage-unit-h, 140px);
+    pointer-events: none;
+}
+.arena-stage-figure > img,
+.arena-stage-figure.merc-portrait-art > img {
+    display: block;
+    height: 100%;
+    width: auto;
+    max-width: calc(var(--stage-unit-h, 140px) * 2.4);
+    object-fit: contain;
+    object-position: center bottom;
+    transform: translateX(var(--stage-foot-shift, 0%)) scaleX(-1);
+}
+.arena-stage-figure.arena-portrait-merc {
+    border: 0;
+    background: transparent;
+}
+.arena-stage-figure.arena-stage-figure-loading::after {
+    content: "⚔";
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 54px;
+    color: rgba(var(--arena-white-rgb),0.45);
+    font-size: 16px;
+}
+.arena-stage-figure.arena-stage-figure-portrait-fallback {
+    height: 76px;
+    width: 76px;
+    margin-bottom: 6px;
+    border-radius: var(--arena-radius-sm);
+    background: rgba(var(--arena-ink-13-rgb),0.72);
+    border: 1px solid rgba(var(--arena-white-rgb),0.16);
+    overflow: hidden;
+}
+.arena-stage-figure.arena-stage-figure-portrait-fallback > img {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: contain;
+    object-position: center;
+}
+.arena-stage-nameplate {
+    position: absolute;
+    top: calc(100% + 2px);
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: 96px;
+    padding: 0 5px;
+    border-radius: var(--arena-radius-sm);
+    border: 1px solid rgba(var(--arena-white-rgb),0.10);
+    background: rgba(var(--arena-ink-4-rgb),0.80);
+    color: var(--arena-text);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.35;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+    transition: opacity var(--wb-motion-micro), border-color var(--wb-motion-micro), color var(--wb-motion-micro), background var(--wb-motion-micro);
+}
+.arena-stage-canvas[data-unit-density="crowded"] .arena-stage-nameplate {
+    opacity: 0;
+}
+.arena-stage-canvas[data-unit-density="crowded"] .arena-stage-unit:hover .arena-stage-nameplate,
+.arena-stage-canvas[data-unit-density="crowded"] .arena-stage-unit:focus-visible .arena-stage-nameplate {
+    opacity: 1;
+}
+.arena-stage-unit:hover .arena-stage-nameplate,
+.arena-stage-unit:focus-visible .arena-stage-nameplate {
+    border-color: rgba(var(--arena-accent-rgb),0.65);
+    color: var(--arena-accent-2);
+    background: rgba(var(--arena-ink-3-rgb),0.94);
+}
+.arena-stage-footer {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 10px;
+    border-radius: var(--arena-radius-sm);
+    border: 1px solid rgba(var(--arena-white-rgb),0.08);
+    background: rgba(var(--arena-ink-4-rgb),0.72);
+    font-size: 11px;
+    min-width: 0;
+}
+.arena-stage-footer-summary {
+    flex: 0 0 auto;
+    color: var(--arena-text);
+    font-weight: 700;
+    white-space: nowrap;
+}
+.arena-stage-overflow-badge {
+    flex: 0 0 auto;
+    padding: 1px 6px;
+    border-radius: var(--arena-radius-sm);
+    border: 1px solid rgba(var(--arena-gold-rgb),0.36);
+    background: rgba(var(--arena-gold-rgb),0.12);
+    color: rgb(var(--arena-gold-2-rgb));
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.arena-stage-footer-hint {
+    margin-left: auto;
+    color: var(--arena-text-mute);
+    font-size: 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+}
+.arena-stage-notice {
+    max-width: 280px;
+    padding: 18px 20px;
+    text-align: center;
+    border-radius: var(--arena-radius);
+    border: 1px solid rgba(var(--arena-white-rgb),0.12);
+    background: rgba(var(--arena-ink-4-rgb),0.78);
+}
+.arena-stage-notice-title {
+    color: var(--arena-text);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+}
+.arena-stage-notice-error .arena-stage-notice-title {
+    color: var(--arena-danger);
+}
+.arena-stage-notice-next {
+    margin-top: 6px;
+    color: var(--arena-text-mute);
+    font-size: 11px;
+    line-height: 1.45;
+}
+.arena-stage-classified-silhouette {
+    position: absolute;
+    transform: translate(-50%, -100%);
+    pointer-events: none;
+}
+.arena-stage-classified-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+}
+.arena-stage-classified-head {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(var(--arena-ink-5-rgb),0.78);
+    border: 1px solid rgba(var(--arena-white-rgb),0.10);
+}
+.arena-stage-classified-torso {
+    width: 58px;
+    height: 92px;
+    border-radius: 26% 26% 12% 12%;
+    background: linear-gradient(180deg,
+        rgba(var(--arena-ink-5-rgb),0.84),
+        rgba(var(--arena-ink-4-rgb),0.66));
+    border: 1px solid rgba(var(--arena-white-rgb),0.08);
+}
+.arena-stage-classified-seal {
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    z-index: 200;
+    transform: translate(-50%, -50%);
+    min-width: 224px;
+    padding: 12px 16px;
+    text-align: center;
+    border-radius: var(--arena-radius);
+    border: 1px dashed rgba(var(--arena-gold-rgb),0.48);
+    background: rgba(var(--arena-ink-4-rgb),0.88);
+    box-shadow: 0 12px 28px rgba(var(--arena-black-rgb),0.45);
+}
+.arena-stage-classified-tag {
+    color: rgb(var(--arena-gold-2-rgb));
+    font-family: var(--cf7-font-web-workbench-title);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+}
+.arena-stage-classified-copy {
+    margin-top: 5px;
+    color: var(--arena-text-dim);
+    font-size: 11px;
+}
+.arena-stage-tt-line {
+    color: var(--tt-text);
+    font-size: 11px;
+    line-height: 1.45;
+}
+.arena-stage-tt-hint {
+    margin-top: 4px;
+    color: var(--wb-semantic-warning);
+    font-size: 10px;
+}
 .arena-decision .arena-opponents {
     flex: 1 1 auto;
     padding: 10px 12px;
+}
+.arena-decision .arena-opponents[hidden] {
+    display: none;
 }
 /* 右栏未选中空态（{kind, statement, nextStep} 语义） */
 .arena-decision-empty {
@@ -3477,6 +3822,11 @@
     transition: border-color var(--wb-motion-standard);
 }
 .arena-opp-row:hover { border-color: rgba(var(--arena-accent-rgb),0.22); }
+.arena-opp-row.arena-opp-row-focus {
+    border-color: rgba(var(--arena-accent-rgb),0.82);
+    background: rgba(var(--arena-accent-rgb),0.10);
+    box-shadow: 0 0 0 1px rgba(var(--arena-accent-rgb),0.28);
+}
 
 /* 对手头像：怪物透明主体走 EnemyPortraits；佣兵胸像走 MercPortraits；两者各自 fail-soft。 */
 .arena-opp-portrait {

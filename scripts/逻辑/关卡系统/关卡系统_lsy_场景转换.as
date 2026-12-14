@@ -169,15 +169,31 @@ _root.删除场景上佣兵 = function(){
 	}
 }
 
-_root.加载敌方人物 = function(地点X, 地点Y){
+_root.加载敌方人物 = function(地点X, 地点Y, 站位映射){
 	//目前这个函数只有角斗场用到
 	for(var i = 0; i < _root.敌人同伴数; i++){
 		var 敌人信息 = _root.敌人同伴数据[i];
+		var spawnSlot:Object = (站位映射 != undefined && 站位映射.byIndex != undefined) ? 站位映射.byIndex[i] : undefined;
+		var spawnX:Number;
+		var spawnY:Number;
+		if (spawnSlot != undefined && typeof spawnSlot.x == "number" && typeof spawnSlot.y == "number") {
+			spawnX = spawnSlot.x;
+			spawnY = spawnSlot.y;
+		} else {
+			var fallbackPt:Object = org.flashNight.arki.merc.ArenaController.evaluateLiveSpawnPoint(
+				地点X + random(10), 地点Y + random(10));
+			spawnX = fallbackPt.x;
+			spawnY = fallbackPt.y;
+		}
+		var spawnFacing:String = (spawnSlot != undefined && spawnSlot.facing != undefined)
+			? String(spawnSlot.facing)
+			: ((站位映射 != undefined && 站位映射.enemyOnLeft === true) ? "右" : "左");
 		var 敌人 = _root.加载游戏世界人物("主角-男", "敌人同伴" + i, _root.gameworld.getNextHighestDepth(), {
 			__mercArenaOpponent:true, // 仅标出角斗场人形佣兵，不进入友军出战或存档路径
-			_x:地点X + random(10), 
-			_y:地点Y + random(10), 
-			是否为敌人:true, 
+			_x:spawnX,
+			_y:spawnY,
+			方向:spawnFacing,
+			是否为敌人:true,
 			身高:敌人信息[3], 
 			名字:敌人信息[1], 
 			等级:敌人信息[0], 
@@ -197,6 +213,9 @@ _root.加载敌方人物 = function(地点X, 地点Y){
 			性别:敌人信息[17],
 			产生源: "地图"
 		});
+		if(敌人 != undefined && typeof 敌人.方向改变 == "function"){
+			敌人.方向改变(spawnFacing);
+		}
 		// 仅标准佣兵对战读取 authored XML；roster/mixed/escalation 继续由下方
 		// 角斗场应用怪物安全覆盖强制清空掉落，不能共享这套规则。
 		敌人.掉落物 = org.flashNight.arki.merc.ArenaDropRuleCatalog.resolveDrops(
@@ -245,14 +264,28 @@ _root.角斗场roster活体上限 = 12;
 _root.角斗场roster补刷阈值 = 6;
 _root.角斗场roster判胜冻结值 = -99999;
 
-_root.角斗场生成roster单位 = function(单位:Object, 地点X:Number, 地点Y:Number, 序号:Number):Boolean{
+_root.角斗场生成roster单位 = function(单位:Object, 地点X:Number, 地点Y:Number, 序号:Number, 阵位:Object):Boolean{
 	if(单位 == undefined) return false;
+	var hasSlot:Boolean = (阵位 != undefined && typeof 阵位.x == "number" && typeof 阵位.y == "number");
+	var spawnX:Number;
+	var spawnY:Number;
+	if (hasSlot) {
+		spawnX = 阵位.x;
+		spawnY = 阵位.y;
+	} else {
+		var fallbackPt:Object = org.flashNight.arki.merc.ArenaController.evaluateLiveSpawnPoint(
+			地点X + random(160) - 80, 地点Y + random(120) - 60);
+		spawnX = fallbackPt.x;
+		spawnY = fallbackPt.y;
+	}
+	var spawnFacing:String = (阵位 != undefined && 阵位.facing != undefined) ? String(阵位.facing) : "左";
 	if(单位.类型 == "merc" && 单位.佣兵 != undefined){
 		var 敌人信息 = 单位.佣兵;
 		var 敌人 = _root.加载游戏世界人物("主角-男", "敌人同伴" + 序号, _root.gameworld.getNextHighestDepth(), {
 			__mercArenaOpponent:true, // 仅标出角斗场人形佣兵，不进入友军出战或存档路径
-			_x:地点X + random(160) - 80,
-			_y:地点Y + random(120) - 60,
+			_x:spawnX,
+			_y:spawnY,
+			方向:spawnFacing,
 			是否为敌人:true,
 			身高:敌人信息[3],
 			名字:敌人信息[1],
@@ -274,6 +307,9 @@ _root.角斗场生成roster单位 = function(单位:Object, 地点X:Number, 地�
 			产生源:"地图"
 		});
 		if(敌人 != undefined){
+			if(typeof 敌人.方向改变 == "function"){
+				敌人.方向改变(spawnFacing);
+			}
 			_root.角斗场应用怪物安全覆盖(敌人, true, "地图");
 			return true;
 		}
@@ -286,10 +322,14 @@ _root.角斗场生成roster单位 = function(单位:Object, 地点X:Number, 地�
 	初始化.等级 = 单位.等级;
 	_root.角斗场应用单位参数(初始化, 单位);
 	_root.角斗场应用怪物安全覆盖(初始化, true, "地图"); // 参数可改行为，安全字段最后覆盖
-	初始化._x = 地点X + random(160) - 80;
-	初始化._y = 地点Y + random(120) - 60;
+	初始化._x = spawnX;
+	初始化._y = spawnY;
+	初始化.方向 = spawnFacing;
 	var mc:MovieClip = _root.加载游戏世界人物(属性.兵种名, "敌人同伴" + 序号, _root.gameworld.getNextHighestDepth(), 初始化);
 	if(mc != undefined){
+		if(typeof mc.方向改变 == "function"){
+			mc.方向改变(spawnFacing);
+		}
 		_root.角斗场应用怪物安全覆盖(mc, true, "地图");
 		return true;
 	}
@@ -339,11 +379,14 @@ _root.角斗场roster补刷 = function(强制:Boolean):Void{
 	}
 	var 本次生成:Number = 0;
 	while(预算 > 0 && st.待刷索引 < st.阵容.length){
-		var 单位 = st.阵容[st.待刷索引];
+		var 阵位索引:Number = st.待刷索引;
+		var 单位 = st.阵容[阵位索引];
 		st.待刷索引++;
 		var 序号:Number = st.生成序号;
 		st.生成序号++;
-		if(_root.角斗场生成roster单位(单位, st.地点X, st.地点Y, 序号)){
+		var 阵位:Object = (st.站位映射 != undefined && st.站位映射.byIndex != undefined)
+			? st.站位映射.byIndex[阵位索引] : undefined;
+		if(_root.角斗场生成roster单位(单位, st.地点X, st.地点Y, 序号, 阵位)){
 			st.已生成数++;
 			_root.敌人同伴数 = st.已生成数;
 			预算--;
@@ -375,7 +418,7 @@ _root.角斗场roster启动补刷时钟 = function():Void{
 	st.clock = clip;
 }
 
-_root.加载角斗场怪物 = function(地点X, 地点Y){
+_root.加载角斗场怪物 = function(地点X, 地点Y, 站位映射){
 	var 阵容 = _root.角斗场roster阵容;
 	if(阵容 == undefined) return;
 	var 活体上限:Number = Number(_root.角斗场roster活体上限);
@@ -389,6 +432,7 @@ _root.加载角斗场怪物 = function(地点X, 地点Y){
 		已生成数: 0,
 		地点X: 地点X,
 		地点Y: 地点Y,
+		站位映射: 站位映射,
 		活体上限: 活体上限,
 		补刷阈值: 补刷阈值,
 		pollFrame: 0,

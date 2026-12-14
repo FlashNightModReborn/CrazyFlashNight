@@ -65,6 +65,7 @@ var ArenaHarnessQA = (function() {
         { id: 'card-count',           title: '卡片数据完整性' },
         { id: 'hidden-mixed-enter',   title: '死线警报隐藏卡混编 roster 入场' },
         { id: 'standard-mixed-card',  title: '公开标准卡固定 mixed' },
+        { id: 'standard-formation-stage', title: '标准模式右栏团队站位分页与模式限定' },
         { id: 'no-merc-meta-dressup', title: '无佣兵时元战队主角纸娃娃回退' },
         { id: 'no-merc-synthetic-dressup', title: '无佣兵时合成主角纸娃娃回退' },
         { id: 'roll-again',           title: '换一批重发 preview' },
@@ -162,6 +163,7 @@ var ArenaHarnessQA = (function() {
             case 'card-count':              return caseCardCount(api, host);
             case 'hidden-mixed-enter':      return caseHiddenMixedEnter(api, host);
             case 'standard-mixed-card':     return caseStandardMixedCard(api, host);
+            case 'standard-formation-stage': return caseStandardFormationStage(api, host);
             case 'no-merc-meta-dressup':    return caseNoMercMetaDressup(api, host);
             case 'no-merc-synthetic-dressup': return caseNoMercSyntheticDressup(api, host);
             case 'roll-again':              return caseRollAgain(api, host);
@@ -583,12 +585,24 @@ var ArenaHarnessQA = (function() {
                 }, 2000, 'enter message sent');
             })
             .then(function() {
+                var cards = window.ArenaPanel.getCards();
                 var msg = host.enterMessages[host.enterMessages.length - 1];
                 api.assert(msg.cmd === 'enter', '提交消息应为 enter');
                 api.assertEqual(msg.cardIndex, cardIdx, '入场应带所选 cardIndex');
                 api.assert(typeof msg.cardId === 'string' && msg.cardId.indexOf('arena-') === 0, 'enter 应只携带权威 cardId');
                 api.assert(msg.expr === undefined && msg.deposit === undefined && msg.reward === undefined,
                     'P5 Web enter 不得携带 expr/deposit/reward');
+                api.assert(Array.isArray(msg.formation), '标准公开卡 enter 应携带敌方站位 formation');
+                var expectedCount = Math.min(12, cards[cardIdx].opponentCount);
+                api.assertEqual(msg.formation.length, expectedCount, 'standard enter formation 条数应匹配同台对手数');
+                for (var fi = 0; fi < msg.formation.length; fi++) {
+                    var fItem = msg.formation[fi];
+                    api.assertEqual(fItem.oppIndex, fi, 'formation oppIndex 应按序覆盖 0..N-1');
+                    api.assert(typeof fItem.nx === 'number' && isFinite(fItem.nx) && fItem.nx >= 0 && fItem.nx <= 1,
+                        'formation nx 应在 [0,1]');
+                    api.assert(typeof fItem.ny === 'number' && isFinite(fItem.ny) && fItem.ny >= 0 && fItem.ny <= 1,
+                        'formation ny 应在 [0,1]');
+                }
             })
             .then(function() { return { pass: true }; })
             .catch(function(e) { return { pass: false, detail: String(e.message || e) }; });
@@ -1011,6 +1025,7 @@ var ArenaHarnessQA = (function() {
                     else api.assert(/^兵种/.test(String(msg.roster[i].type || '')), '非佣兵 roster 条目应携带兵种 type');
                 }
                 api.assert(hasMercRoster, '隐藏卡入场 roster 应携带 mercId 佣兵条目');
+                api.assert(msg.formation === undefined, '机密隐藏卡 enter 不得携带 formation');
             })
             .then(function() { return { pass: true }; })
             .catch(function(e) { return { pass: false, detail: String(e.message || e) }; });
@@ -3092,6 +3107,7 @@ var ArenaHarnessQA = (function() {
                     api.assert(/^兵种/.test(String(entry.type || '')), 'roster 条目应携带兵种 type（实际: ' + entry.type + '）');
                     api.assert(entry.level >= 40 && entry.level <= 55, 'roster 条目等级应钳进挑战带 [40,55]（实际: ' + entry.level + '）');
                 }
+                api.assert(msg.formation === undefined, '堕落模式 enter 不得携带 formation');
                 // 成功回包 closePanel:true → requestClose({dismissReturnStack:true})
                 return api.waitFor(function() {
                     return !Panels.getActive || Panels.getActive() !== 'arena';
@@ -3257,6 +3273,7 @@ var ArenaHarnessQA = (function() {
                     && msg.maxWaves === undefined && msg.deposit === undefined && msg.reward === undefined,
                     '爬升 pool/波数/经济必须全部由 Host 注入，Web payload 不得出现');
                 api.assert(msg.roster === undefined, '爬升 Web enter 不下发 roster 快照');
+                api.assert(msg.formation === undefined, '爬升模式 enter 不得携带 formation');
                 return api.waitFor(function() {
                     return !Panels.getActive || Panels.getActive() !== 'arena';
                 }, 2000, 'enter 成功后 panel 关闭').then(function() {
@@ -3630,6 +3647,152 @@ var ArenaHarnessQA = (function() {
                     api.assert(sum.getBoundingClientRect().right <= cardRect.right + 1,
                         '摘要不应越出卡片（' + sum.textContent + '）');
                 }
+            })
+            .then(function() { return { pass: true }; })
+            .catch(function(e) { return { pass: false, detail: String(e.message || e) }; });
+    }
+
+    // ── case: standard-formation-stage ──
+    function caseStandardFormationStage(api, host) {
+        return Promise.resolve()
+            .then(function() {
+                host.setFixture('rich');
+                if (host.setKnownEnemies && window.ArenaQaKnownFixtures) {
+                    host.setKnownEnemies(window.ArenaQaKnownFixtures.all());
+                }
+                host.resetPreviewState();
+                host.open();
+                return waitPanelActive(api);
+            })
+            .then(function() {
+                return waitBatchPreviewReady(api);
+            })
+            .then(function() {
+                var state = window.ArenaPanel.getState();
+                api.assertEqual(state.activeMode, 'standard', '初始应为标准模式');
+                api.assertEqual(state.detailTab, 'formation', '标准模式右栏默认应为团队站位分页');
+                var tabsEl = document.getElementById('arena-detail-tabs');
+                var stageEl = document.getElementById('arena-formation-stage');
+                var oppsEl = document.getElementById('arena-opponents');
+                api.assert(tabsEl && !tabsEl.hidden, '标准模式下分页栏应可见');
+                api.assert(stageEl && !stageEl.hidden, '默认团队站位舞台应可见');
+                api.assert(oppsEl && oppsEl.hidden, '默认团队站位下阵容详情应隐藏');
+
+                // 1. 佣兵公开卡：全身纸娃娃渲染 + 影子 + 点击跳详情高亮
+                var cards = window.ArenaPanel.getCards();
+                var mercIdx = findPublicCardIndexByRole(cards, 'merc', 1);
+                api.assert(mercIdx >= 0, '应能找到佣兵公开卡');
+                clickCard(mercIdx);
+                return api.waitFor(function() {
+                    var units = document.querySelectorAll('#arena-formation-stage .arena-stage-unit');
+                    var ready = document.querySelector('#arena-formation-stage .arena-stage-figure[data-merc-portrait-source="dressup"]');
+                    return units.length === cards[mercIdx].opponentCount && !!ready;
+                }, 7000, '标准佣兵卡在灰色舞台完成全身纸娃娃渲染');
+            })
+            .then(function() {
+                assertNoHorizontalOverflow(api, '#arena-formation-stage', '团队站位舞台（佣兵卡）');
+                var units = document.querySelectorAll('#arena-formation-stage .arena-stage-unit');
+                for (var u = 0; u < units.length; u++) {
+                    api.assert(!!units[u].querySelector('.arena-stage-shadow'), '每位舞台成员应带地面影子');
+                }
+                var readyImg = document.querySelector('#arena-formation-stage .arena-stage-figure[data-merc-portrait-source="dressup"] img');
+                api.assert(readyImg && readyImg.naturalHeight >= 350,
+                    '佣兵全身静帧应使用高清超采样尺寸（naturalHeight >= 350，实际 ' + (readyImg && readyImg.naturalHeight) + '）');
+                // 点击第一个单位跳转详情并高亮对应行
+                var targetIdx = Number(units[0].getAttribute('data-opp-index'));
+                units[0].click();
+                return api.waitFor(function() {
+                    var s = window.ArenaPanel.getState();
+                    var oppsEl = document.getElementById('arena-opponents');
+                    var focusRow = oppsEl && oppsEl.querySelector('.arena-opp-row[data-opp-index="' + targetIdx + '"].arena-opp-row-focus');
+                    return s.detailTab === 'details' && oppsEl && !oppsEl.hidden && !!focusRow;
+                }, 2000, '点击舞台单位应切到阵容详情并高亮对应行');
+            })
+            .then(function() {
+                // 切回团队站位并选中怪物组卡：挂载离线全身静帧（enemy-fullbody）
+                var fmtTab = document.getElementById('arena-tab-formation');
+                api.assert(!!fmtTab, '应存在团队站位页签按钮');
+                fmtTab.click();
+                var cards = window.ArenaPanel.getCards();
+                var monsterIdx = findPublicCardIndexByRole(cards, 'monster', 1);
+                api.assert(monsterIdx >= 0, '应能找到怪物组公开卡');
+                clickCard(monsterIdx);
+                return api.waitFor(function() {
+                    return !!document.querySelector('#arena-formation-stage .arena-stage-figure[data-fullbody-source="enemy-fullbody"]');
+                }, 5000, '怪物组卡舞台应复用离线全身静帧（enemy-fullbody）');
+            })
+            .then(function() {
+                return window.EnemyFullBody.loadManifest();
+            })
+            .then(function() {
+                var stage4Layout = window.ArenaFormationStage.computeFormationSlots([
+                    { name: '兽化僵尸', level: 20, height: 175, isMonster: true, spritename: '敌人-兽化僵尸1' },
+                    { name: '兽化僵尸', level: 20, height: 175, isMonster: true, spritename: '敌人-兽化僵尸1' },
+                    { name: '巨型僵尸', level: 20, height: 185, isMonster: true, spritename: '敌人-boss大僵尸' }
+                ]);
+                api.assertEqual(stage4Layout.slots.length, 3, 'Stage 4 布局应有 3 个槽位');
+                var beastSlots = stage4Layout.slots.filter(function(s) { return s.oppIndex !== 2; });
+                var bossSlot = stage4Layout.slots.find(function(s) { return s.oppIndex === 2; });
+                api.assert(beastSlots.length === 2 && !!bossSlot, 'Stage 4 应包含 2 只兽化僵尸与 1 只巨型僵尸');
+                api.assert(bossSlot.targetHeight > beastSlots[0].targetHeight * 1.45,
+                    '巨型僵尸渲染高度 (' + bossSlot.targetHeight + ') 必须显著高于前排兽化僵尸 (' + beastSlots[0].targetHeight + ')');
+            })
+            .then(function() {
+                var syntheticOpps = [];
+                for (var si = 0; si < 15; si++) {
+                    syntheticOpps.push({ name: '测试兵种' + si, level: 20, isMonster: true, spritename: '僵尸' });
+                }
+                var cappedPayload = window.ArenaFormationStage.buildEnterFormationPayload(syntheticOpps);
+                api.assert(Array.isArray(cappedPayload) && cappedPayload.length === 12,
+                    'buildEnterFormationPayload 应对超过 12 名的编制截断为 12 个首发站位');
+                for (var pi = 0; pi < cappedPayload.length; pi++) {
+                    api.assertEqual(cappedPayload[pi].oppIndex, pi, 'buildEnterFormationPayload 应按 oppIndex 升序输出 0..11');
+                    api.assert(typeof cappedPayload[pi].nx === 'number' && isFinite(cappedPayload[pi].nx)
+                        && cappedPayload[pi].nx >= 0 && cappedPayload[pi].nx <= 1, 'capped nx 应在 [0,1]');
+                    api.assert(typeof cappedPayload[pi].ny === 'number' && isFinite(cappedPayload[pi].ny)
+                        && cappedPayload[pi].ny >= 0 && cappedPayload[pi].ny <= 1, 'capped ny 应在 [0,1]');
+                }
+            })
+            .then(function() {
+                // 选中隐藏警报卡：显示机密剪影与保密文案，不泄露具体敌人名
+                var cards = window.ArenaPanel.getCards();
+                var hiddenIdx = -1;
+                for (var i = 0; i < cards.length; i++) {
+                    if (cards[i].isHiddenChallenge) { hiddenIdx = i; break; }
+                }
+                api.assert(hiddenIdx >= 0, '应能找到隐藏警报卡');
+                clickCard(hiddenIdx);
+                return api.waitFor(function() {
+                    var seal = document.querySelector('#arena-formation-stage .arena-stage-classified-seal');
+                    return seal && document.querySelectorAll('#arena-formation-stage .arena-stage-classified-silhouette').length === 3;
+                }, 2000, '隐藏警报卡团队站位应呈现机密剪影与保密印章');
+            })
+            .then(function() {
+                var stageText = document.getElementById('arena-formation-stage').textContent || '';
+                api.assert(stageText.indexOf('保密') >= 0, '机密舞台应明示配置保密');
+                var squad = window.ArenaPanel.getState().monsterSquad[window.ArenaPanel.getState().selectedCardIdx];
+                if (squad && squad.opponents && squad.opponents[0] && squad.opponents[0].name) {
+                    api.assert(stageText.indexOf(squad.opponents[0].name) < 0, '机密舞台不得泄露真实对手姓名');
+                }
+                // 切到堕落模式与爬升模式：分页栏与舞台必须隐藏，直接显示详情列表
+                return switchToMode(api, 'fallen');
+            })
+            .then(function() {
+                var tabsEl = document.getElementById('arena-detail-tabs');
+                var stageEl = document.getElementById('arena-formation-stage');
+                var oppsEl = document.getElementById('arena-opponents');
+                api.assert(tabsEl && tabsEl.hidden, '堕落模式下分页栏应隐藏');
+                api.assert(stageEl && stageEl.hidden, '堕落模式下团队站位舞台应隐藏');
+                api.assert(oppsEl && !oppsEl.hidden, '堕落模式下应直接展示阵容详情');
+                return switchToMode(api, 'escalation');
+            })
+            .then(function() {
+                var tabsEl = document.getElementById('arena-detail-tabs');
+                var stageEl = document.getElementById('arena-formation-stage');
+                var oppsEl = document.getElementById('arena-opponents');
+                api.assert(tabsEl && tabsEl.hidden, '爬升模式下分页栏应隐藏');
+                api.assert(stageEl && stageEl.hidden, '爬升模式下团队站位舞台应隐藏');
+                api.assert(oppsEl && !oppsEl.hidden, '爬升模式下应直接展示阵容详情');
             })
             .then(function() { return { pass: true }; })
             .catch(function(e) { return { pass: false, detail: String(e.message || e) }; });

@@ -127,6 +127,8 @@ namespace CF7Launcher.Guardian
         private string _tooltipItem;
         private JObject _portraitManifest;
         private bool _portraitManifestLoaded;
+        private JObject _fullBodyManifest;
+        private bool _fullBodyManifestLoaded;
         private List<ItemEntry> _items;
         private List<UnitEntry> _units;
         private JObject _snapshot;
@@ -735,6 +737,56 @@ namespace CF7Launcher.Guardian
             Invalidate();
         }
 
+        private bool TryLoadFullBody(string spriteName, out Image image)
+        {
+            image = null;
+            if (string.IsNullOrEmpty(spriteName) || string.IsNullOrEmpty(_webRoot)) return false;
+            if (!_fullBodyManifestLoaded)
+            {
+                _fullBodyManifestLoaded = true;
+                try
+                {
+                    string manifestPath = Path.Combine(_webRoot, "assets", "enemy-fullbody", "manifest.json");
+                    if (File.Exists(manifestPath))
+                        _fullBodyManifest = JObject.Parse(File.ReadAllText(manifestPath));
+                }
+                catch { _fullBodyManifest = null; }
+            }
+            if (_fullBodyManifest == null) return false;
+
+            string current = spriteName.Trim();
+            JObject aliases = _fullBodyManifest["aliases"] as JObject;
+            if (aliases != null)
+            {
+                var seen = new HashSet<string>(StringComparer.Ordinal);
+                int hops = 0;
+                while (hops < 8 && seen.Add(current))
+                {
+                    string target = Text((aliases[current] as JObject)?["targetPortraitRef"]);
+                    if (string.IsNullOrEmpty(target)) break;
+                    current = target;
+                    hops++;
+                }
+            }
+
+            JObject entry = (_fullBodyManifest["entries"] as JObject)?[current] as JObject;
+            string url = Text(entry?["url"]);
+            if (string.IsNullOrEmpty(url)) return false;
+            try
+            {
+                string root = Path.GetFullPath(Path.Combine(_webRoot, "assets", "enemy-fullbody"));
+                string path = Path.GetFullPath(Path.Combine(_webRoot, url.Replace('/', Path.DirectorySeparatorChar)));
+                if (!path.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
+                    || !File.Exists(path)) return false;
+                using (Image source = Image.FromFile(path))
+                {
+                    image = new Bitmap(source);
+                }
+                return image != null;
+            }
+            catch { return false; }
+        }
+
         private bool TryLoadPortrait(string spriteName, out Image image)
         {
             image = null;
@@ -848,6 +900,11 @@ namespace CF7Launcher.Guardian
             Image cached;
             if (_unitFrames.TryGetValue(unit.SpriteName, out cached))
             {
+                SetUnitFrame(cached, unit.SpriteName);
+            }
+            else if (TryLoadFullBody(unit.SpriteName, out cached))
+            {
+                _unitFrames[unit.SpriteName] = cached;
                 SetUnitFrame(cached, unit.SpriteName);
             }
             else if (TryLoadPortrait(unit.SpriteName, out cached))

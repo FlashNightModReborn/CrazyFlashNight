@@ -1,5 +1,6 @@
 ﻿import org.flashNight.arki.merc.*;
 import org.flashNight.arki.scene.StageManager;
+import org.flashNight.arki.scene.SceneCollisionManager;
 import org.flashNight.arki.item.PlayerAssetTransaction;
 
 /*
@@ -20,6 +21,27 @@ import org.flashNight.arki.item.PlayerAssetTransaction;
  */
 class org.flashNight.arki.merc.ArenaController {
     private static var _pendingStageStartToken:String = "";
+    private static var FORMATION_MAX_UNITS:Number = 12;
+    private static var FORMATION_STAGE_NX_MIN:Number = 0.18;
+    private static var FORMATION_STAGE_NX_MAX:Number = 0.82;
+    private static var FORMATION_STAGE_NY_MIN:Number = 0.56;
+    private static var FORMATION_STAGE_NY_MAX:Number = 0.89;
+    private static var FORMATION_RIGHT_XMIN:Number = 860;
+    private static var FORMATION_RIGHT_XMAX:Number = 1220;
+    private static var FORMATION_LEFT_XMIN:Number = 500;
+    private static var FORMATION_LEFT_XMAX:Number = 860;
+    private static var FORMATION_YMIN:Number = 315;
+    private static var FORMATION_YMAX:Number = 555;
+    private static var FORMATION_DEFAULT_WORLD_XMIN:Number = 230;
+    private static var FORMATION_DEFAULT_WORLD_XMAX:Number = 1560;
+    private static var FORMATION_DEFAULT_WORLD_YMIN:Number = 242;
+    private static var FORMATION_DEFAULT_WORLD_YMAX:Number = 620;
+    private static var FORMATION_WORLD_MARGIN_X:Number = 64;
+    private static var FORMATION_WORLD_MARGIN_Y:Number = 36;
+    private static var FORMATION_CLEARANCE_X:Number = 40;
+    private static var FORMATION_CLEARANCE_Y:Number = 20;
+    private static var FORMATION_PLAYER_X:Number = 460;
+    private static var FORMATION_PLAYER_Y:Number = 435;
 
     public static function enter(lineup:Array):Void {
         if (lineup != undefined) {
@@ -110,6 +132,7 @@ class org.flashNight.arki.merc.ArenaController {
         _root.角斗场对手类型 = "escalation";
         _root.角斗场roster状态 = undefined;
         _root.角斗场对手禁收益 = false;
+        _root.角斗场敌方站位 = undefined;
         _root.角斗场爬升 = {
             active:       true,
             faction:      faction,
@@ -220,7 +243,424 @@ class org.flashNight.arki.merc.ArenaController {
             _root.最上层发布文字提示("佣兵库存不足");
             return;
         }
+        _root.角斗场敌方站位 = undefined;
         commitArena();
+    }
+
+    public static function hasActiveEnemyFormation():Boolean {
+        return _root.角斗场敌方站位 != undefined && _root.角斗场敌方站位 != null;
+    }
+
+    public static function getFormationPlayerSpawn():Object {
+        return evaluateLiveSpawnPoint(FORMATION_PLAYER_X, FORMATION_PLAYER_Y);
+    }
+
+    public static function buildDefaultEnemyFormationFromMercs(lineup:Array):Array {
+        if (lineup == undefined || lineup == null || lineup.length == 0) return null;
+        var count:Number = Math.min(FORMATION_MAX_UNITS, lineup.length);
+        var flags:Array = [];
+        for (var i:Number = 0; i < count; i++) {
+            flags.push(isMercTupleSupport(lineup[i], false));
+        }
+        return buildFormationFromSupportFlags(flags);
+    }
+
+    public static function buildDefaultEnemyFormationFromRoster(squad:Array):Array {
+        if (squad == undefined || squad == null || squad.length == 0) return null;
+        var count:Number = Math.min(FORMATION_MAX_UNITS, squad.length);
+        var flags:Array = [];
+        for (var i:Number = 0; i < count; i++) {
+            flags.push(isRosterUnitSupport(squad[i]));
+        }
+        return buildFormationFromSupportFlags(flags);
+    }
+
+    private static function buildFormationFromSupportFlags(flags:Array):Array {
+        var count:Number = flags.length;
+        if (count <= 0) return null;
+        var template:Array = getFormationTemplate(count);
+        var orderedIndices:Array = [];
+        var i:Number;
+        for (i = 0; i < count; i++) {
+            if (flags[i] !== true) orderedIndices.push(i);
+        }
+        for (i = 0; i < count; i++) {
+            if (flags[i] === true) orderedIndices.push(i);
+        }
+        var byOpp:Object = {};
+        for (var k:Number = 0; k < count; k++) {
+            var tpl:Object = template[k] != undefined ? template[k] : template[template.length - 1];
+            var oppIdx:Number = orderedIndices[k];
+            byOpp[oppIdx] = {
+                oppIndex: oppIdx,
+                nx: tpl.nx,
+                ny: tpl.ny
+            };
+        }
+        var out:Array = [];
+        for (i = 0; i < count; i++) {
+            out.push(byOpp[i]);
+        }
+        return out;
+    }
+
+    private static function getFormationTemplate(count:Number):Array {
+        if (count == 1) return [{ nx: 0.50, ny: 0.88 }];
+        if (count == 2) return [{ nx: 0.36, ny: 0.88 }, { nx: 0.65, ny: 0.75 }];
+        if (count == 3) return [{ nx: 0.28, ny: 0.89 }, { nx: 0.49, ny: 0.81 }, { nx: 0.72, ny: 0.71 }];
+        if (count == 4) return [{ nx: 0.25, ny: 0.89 }, { nx: 0.44, ny: 0.82 }, { nx: 0.60, ny: 0.73 }, { nx: 0.78, ny: 0.64 }];
+        if (count == 5) return [{ nx: 0.24, ny: 0.89 }, { nx: 0.44, ny: 0.83 }, { nx: 0.35, ny: 0.73 }, { nx: 0.63, ny: 0.72 }, { nx: 0.79, ny: 0.62 }];
+        if (count == 6) return [{ nx: 0.23, ny: 0.89 }, { nx: 0.43, ny: 0.84 }, { nx: 0.62, ny: 0.78 }, { nx: 0.33, ny: 0.71 }, { nx: 0.54, ny: 0.65 }, { nx: 0.76, ny: 0.60 }];
+        var cols:Number = 4;
+        var rows:Number = Math.ceil(count / cols);
+        var slots:Array = [];
+        for (var r:Number = rows - 1; r >= 0; r--) {
+            var itemsInRow:Number = (r == 0) ? (count - (rows - 1) * cols) : cols;
+            var rowProgress:Number = rows > 1 ? (r / (rows - 1)) : 1;
+            var ny:Number = 0.56 + rowProgress * 0.33;
+            var xStagger:Number = (r % 2 == 1) ? 0.035 : -0.025;
+            for (var c:Number = 0; c < itemsInRow; c++) {
+                var frac:Number = itemsInRow > 1 ? (c / (itemsInRow - 1)) : 0.5;
+                var nx:Number = Math.max(0.18, Math.min(0.82, 0.21 + frac * 0.58 + xStagger));
+                slots.push({
+                    nx: Math.round(nx * 10000) / 10000,
+                    ny: Math.round(ny * 10000) / 10000
+                });
+            }
+        }
+        return slots;
+    }
+
+    private static function hasNonEmptyEquip(val):Boolean {
+        return val != undefined && val != null && String(val) != "" && String(val) != "null";
+    }
+
+    private static function isMercTupleSupport(merc:Array, treatUnarmedAsSupport:Boolean):Boolean {
+        if (merc == undefined || merc == null) return false;
+        if (hasNonEmptyEquip(merc[12]) || hasNonEmptyEquip(merc[13]) || hasNonEmptyEquip(merc[14])) {
+            return true;
+        }
+        if (hasNonEmptyEquip(merc[15])) return false;
+        return treatUnarmedAsSupport === true;
+    }
+
+    private static function isRosterUnitSupport(unit:Object):Boolean {
+        if (unit == undefined || unit == null) return false;
+        if (unit.类型 == "merc" && unit.佣兵 != undefined) {
+            return isMercTupleSupport(unit.佣兵, true);
+        }
+        var prop:Object = (_root.兵种库 != undefined && unit.兵种 != undefined) ? _root.兵种库[unit.兵种] : undefined;
+        if (prop != undefined && String(prop.兵种名 || "").indexOf("主角") >= 0) {
+            var parms:Object = unit.Parameters != undefined ? unit.Parameters
+                : (unit.parameters != undefined ? unit.parameters : unit.参数);
+            var hasRanged:Boolean = (parms != undefined && (hasNonEmptyEquip(parms.长枪) || hasNonEmptyEquip(parms.手枪) || hasNonEmptyEquip(parms.手枪2)))
+                || hasNonEmptyEquip(prop.长枪) || hasNonEmptyEquip(prop.手枪) || hasNonEmptyEquip(prop.手枪2);
+            if (hasRanged) return true;
+            var hasMelee:Boolean = (parms != undefined && hasNonEmptyEquip(parms.刀)) || hasNonEmptyEquip(prop.刀);
+            if (hasMelee) return false;
+            return true;
+        }
+        return false;
+    }
+
+    private static function parseCollisionPolygons(rawPolygons:Array):Array {
+        var parsed:Array = [];
+        if (rawPolygons == undefined || rawPolygons == null) return parsed;
+        for (var i:Number = 0; i < rawPolygons.length; i++) {
+            var rawPoly:Object = rawPolygons[i];
+            if (rawPoly == undefined || rawPoly == null) continue;
+            var ptsSrc:Array = (rawPoly.Point != undefined) ? rawPoly.Point : (rawPoly instanceof Array ? rawPoly : null);
+            if (ptsSrc == null || ptsSrc.length < 3) continue;
+            var pts:Array = [];
+            for (var j:Number = 0; j < ptsSrc.length; j++) {
+                var item = ptsSrc[j];
+                var px:Number = NaN;
+                var py:Number = NaN;
+                if (typeof item == "string") {
+                    var parts:Array = String(item).split(",");
+                    if (parts.length >= 2) {
+                        px = Number(parts[0]);
+                        py = Number(parts[1]);
+                    }
+                } else if (item != undefined && item != null) {
+                    px = Number(item.x);
+                    py = Number(item.y);
+                }
+                if (!isNaN(px) && !isNaN(py)) {
+                    pts.push({ x: px, y: py });
+                }
+            }
+            if (pts.length >= 3) parsed.push(pts);
+        }
+        return parsed;
+    }
+
+    private static function isPointInPolygon(px:Number, py:Number, pts:Array):Boolean {
+        var inside:Boolean = false;
+        var n:Number = pts.length;
+        var j:Number = n - 1;
+        for (var i:Number = 0; i < n; i++) {
+            var xi:Number = pts[i].x;
+            var yi:Number = pts[i].y;
+            var xj:Number = pts[j].x;
+            var yj:Number = pts[j].y;
+            var intersect:Boolean = ((yi > py) != (yj > py))
+                && (px < (xj - xi) * (py - yi) / ((yj - yi) != 0 ? (yj - yi) : 0.0001) + xi);
+            if (intersect) inside = !inside;
+            j = i;
+        }
+        return inside;
+    }
+
+    private static function isFootprintBlocked(
+            cx:Number, cy:Number,
+            safeXMin:Number, safeXMax:Number,
+            safeYMin:Number, safeYMax:Number,
+            parsedPolys:Array, obstacles:Array,
+            checkLiveLayer:Boolean):Boolean {
+        if (cx < safeXMin || cx > safeXMax || cy < safeYMin || cy > safeYMax) {
+            return true;
+        }
+        var padX:Number = FORMATION_CLEARANCE_X;
+        var padY:Number = FORMATION_CLEARANCE_Y;
+        if (parsedPolys != null && parsedPolys.length > 0) {
+            var diagX:Number = Math.round(padX * 0.7);
+            var diagY:Number = Math.round(padY * 0.7);
+            var probeX:Array = [cx, cx - padX, cx + padX, cx, cx, cx - diagX, cx + diagX, cx - diagX, cx + diagX];
+            var probeY:Array = [cy, cy, cy, cy - padY, cy + padY, cy - diagY, cy - diagY, cy + diagY, cy + diagY];
+            for (var p:Number = 0; p < parsedPolys.length; p++) {
+                var pts:Array = parsedPolys[p];
+                for (var k:Number = 0; k < probeX.length; k++) {
+                    if (isPointInPolygon(probeX[k], probeY[k], pts)) return true;
+                }
+            }
+        }
+        if (obstacles != null && obstacles.length > 0) {
+            for (var oi:Number = 0; oi < obstacles.length; oi++) {
+                var ob:Object = obstacles[oi];
+                var rect:Object = (ob != undefined && ob.rect != undefined) ? ob.rect : ob;
+                if (rect == undefined || rect == null) continue;
+                if (!isFiniteFormationNumber(rect.xMin) || !isFiniteFormationNumber(rect.xMax)
+                        || !isFiniteFormationNumber(rect.yMin) || !isFiniteFormationNumber(rect.yMax)) {
+                    continue;
+                }
+                if (cx >= Number(rect.xMin) - padX && cx <= Number(rect.xMax) + padX
+                        && cy >= Number(rect.yMin) - padY && cy <= Number(rect.yMax) + padY) {
+                    return true;
+                }
+            }
+        }
+        if (checkLiveLayer === true && _root.collisionLayer != undefined
+                && typeof _root.collisionLayer.hitTest == "function"
+                && _root.collisionLayer._width > 0) {
+            var liveX:Array = [cx, cx - 28, cx + 28, cx, cx];
+            var liveY:Array = [cy, cy, cy, cy - 14, cy + 14];
+            for (var li:Number = 0; li < liveX.length; li++) {
+                if (_root.collisionLayer.hitTest(liveX[li], liveY[li], true)) return true;
+            }
+        }
+        return false;
+    }
+
+    public static function evaluateSafeSpawnPoint(
+            x:Number, y:Number, bounds:Object,
+            polygons:Array, obstacles:Array, checkLiveLayer:Boolean):Object {
+        var worldXMin:Number = (bounds != undefined && isFiniteFormationNumber(bounds.xmin))
+            ? Number(bounds.xmin) : FORMATION_DEFAULT_WORLD_XMIN;
+        var worldXMax:Number = (bounds != undefined && isFiniteFormationNumber(bounds.xmax))
+            ? Number(bounds.xmax) : FORMATION_DEFAULT_WORLD_XMAX;
+        var worldYMin:Number = (bounds != undefined && isFiniteFormationNumber(bounds.ymin))
+            ? Number(bounds.ymin) : FORMATION_DEFAULT_WORLD_YMIN;
+        var worldYMax:Number = (bounds != undefined && isFiniteFormationNumber(bounds.ymax))
+            ? Number(bounds.ymax) : FORMATION_DEFAULT_WORLD_YMAX;
+        if (worldXMax < worldXMin) {
+            var swapX:Number = worldXMin;
+            worldXMin = worldXMax;
+            worldXMax = swapX;
+        }
+        if (worldYMax < worldYMin) {
+            var swapY:Number = worldYMin;
+            worldYMin = worldYMax;
+            worldYMax = swapY;
+        }
+
+        var marginX:Number = Math.min(FORMATION_WORLD_MARGIN_X, Math.floor((worldXMax - worldXMin) * 0.15));
+        var marginY:Number = Math.min(FORMATION_WORLD_MARGIN_Y, Math.floor((worldYMax - worldYMin) * 0.15));
+        var safeXMin:Number = worldXMin + marginX;
+        var safeXMax:Number = worldXMax - marginX;
+        if (safeXMin > safeXMax) {
+            var midX:Number = Math.round((worldXMin + worldXMax) / 2);
+            safeXMin = midX;
+            safeXMax = midX;
+        }
+        var safeYMin:Number = worldYMin + marginY;
+        var safeYMax:Number = worldYMax - marginY;
+        if (safeYMin > safeYMax) {
+            var midY:Number = Math.round((worldYMin + worldYMax) / 2);
+            safeYMin = midY;
+            safeYMax = midY;
+        }
+
+        var centerX:Number = Math.round((safeXMin + safeXMax) * 0.5);
+        var centerY:Number = Math.round((safeYMin + safeYMax) * 0.5);
+        var inX:Number = isFiniteFormationNumber(x) ? Number(x) : centerX;
+        var inY:Number = isFiniteFormationNumber(y) ? Number(y) : centerY;
+
+        var cx:Number = Math.round(inX);
+        if (cx < safeXMin) cx = safeXMin;
+        else if (cx > safeXMax) cx = safeXMax;
+        var cy:Number = Math.round(inY);
+        if (cy < safeYMin) cy = safeYMin;
+        else if (cy > safeYMax) cy = safeYMax;
+
+        var parsedPolys:Array = parseCollisionPolygons(polygons);
+        if (!isFootprintBlocked(cx, cy, safeXMin, safeXMax, safeYMin, safeYMax, parsedPolys, obstacles, checkLiveLayer)) {
+            return { x: cx, y: cy, adjusted: (cx != Math.round(inX) || cy != Math.round(inY)) };
+        }
+
+        for (var s:Number = 1; s <= 12; s++) {
+            var t:Number = s / 12;
+            var px:Number = Math.round(cx + (centerX - cx) * t);
+            var py:Number = Math.round(cy + (centerY - cy) * t);
+            if (!isFootprintBlocked(px, py, safeXMin, safeXMax, safeYMin, safeYMax, parsedPolys, obstacles, checkLiveLayer)) {
+                return { x: px, y: py, adjusted: true };
+            }
+        }
+
+        for (var r:Number = 24; r <= 240; r += 24) {
+            for (var deg:Number = 0; deg < 360; deg += 30) {
+                var rad:Number = deg * Math.PI / 180;
+                var rx:Number = Math.round(cx + Math.cos(rad) * r);
+                var ry:Number = Math.round(cy + Math.sin(rad) * r);
+                if (!isFootprintBlocked(rx, ry, safeXMin, safeXMax, safeYMin, safeYMax, parsedPolys, obstacles, checkLiveLayer)) {
+                    return { x: rx, y: ry, adjusted: true };
+                }
+            }
+        }
+
+        return { x: centerX, y: centerY, adjusted: true };
+    }
+
+    public static function evaluateLiveSpawnPoint(x:Number, y:Number):Object {
+        var scm:SceneCollisionManager = SceneCollisionManager.instance;
+        var liveBounds:Object = {
+            xmin: isFiniteFormationNumber(_root.Xmin) ? Number(_root.Xmin) : FORMATION_DEFAULT_WORLD_XMIN,
+            xmax: isFiniteFormationNumber(_root.Xmax) ? Number(_root.Xmax) : FORMATION_DEFAULT_WORLD_XMAX,
+            ymin: isFiniteFormationNumber(_root.Ymin) ? Number(_root.Ymin) : FORMATION_DEFAULT_WORLD_YMIN,
+            ymax: isFiniteFormationNumber(_root.Ymax) ? Number(_root.Ymax) : FORMATION_DEFAULT_WORLD_YMAX
+        };
+        var livePolys:Array = (scm != null && scm.collisions != undefined) ? scm.collisions : null;
+        var liveObstacles:Array = (scm != null && scm.movieClipCollisions != undefined) ? scm.movieClipCollisions : null;
+        return evaluateSafeSpawnPoint(x, y, liveBounds, livePolys, liveObstacles, true);
+    }
+
+    public static function sanitizeEnemyFormation(raw:Object):Array {
+        if (raw == undefined || raw == null || !(raw instanceof Array)) return null;
+        if (raw.length < 1 || raw.length > FORMATION_MAX_UNITS) return null;
+        var seen:Object = {};
+        var clean:Array = [];
+        for (var i:Number = 0; i < raw.length; i++) {
+            var item:Object = raw[i];
+            if (item == undefined || item == null || typeof item != "object"
+                    || (item instanceof Array)) {
+                return null;
+            }
+            var keyCount:Number = 0;
+            for (var prop:String in item) {
+                if (prop != "oppIndex" && prop != "nx" && prop != "ny") return null;
+                keyCount++;
+            }
+            if (keyCount != 3) return null;
+            if (!isFiniteFormationNumber(item.oppIndex)) return null;
+            var oppIdx:Number = Number(item.oppIndex);
+            if (oppIdx < 0 || oppIdx >= FORMATION_MAX_UNITS
+                    || oppIdx != Math.floor(oppIdx)) {
+                return null;
+            }
+            var seenKey:String = "k" + oppIdx;
+            if (seen[seenKey] === true) return null;
+            seen[seenKey] = true;
+            if (!isFiniteFormationNumber(item.nx) || !isFiniteFormationNumber(item.ny)) {
+                return null;
+            }
+            var nx:Number = Number(item.nx);
+            var ny:Number = Number(item.ny);
+            if (nx < 0 || nx > 1 || ny < 0 || ny > 1) return null;
+            clean.push({ oppIndex: oppIdx, nx: nx, ny: ny });
+        }
+        return clean;
+    }
+
+    public static function resolveEnemyFormationSpawns(
+            formation:Array, enemyOnLeft:Boolean, bounds:Object):Object {
+        var clean:Array = sanitizeEnemyFormation(formation);
+        if (clean == null) return null;
+
+        var polygons:Array = (bounds != undefined && bounds.polygons != undefined) ? bounds.polygons : null;
+        var obstacles:Array = (bounds != undefined && bounds.obstacles != undefined) ? bounds.obstacles : null;
+        var checkLiveLayer:Boolean = (bounds != undefined && bounds.checkLiveLayer === true);
+
+        var minNy:Number = clean[0].ny;
+        var maxNy:Number = clean[0].ny;
+        for (var k:Number = 1; k < clean.length; k++) {
+            if (clean[k].ny < minNy) minNy = clean[k].ny;
+            if (clean[k].ny > maxNy) maxNy = clean[k].ny;
+        }
+        var midNy:Number = (minNy + maxNy) * 0.5;
+        var centerY:Number = (FORMATION_YMIN + FORMATION_YMAX) * 0.5;
+
+        var isLeft:Boolean = (enemyOnLeft === true);
+        var nxSpan:Number = FORMATION_STAGE_NX_MAX - FORMATION_STAGE_NX_MIN;
+        var nySpan:Number = FORMATION_STAGE_NY_MAX - FORMATION_STAGE_NY_MIN;
+        var zoneSpanX:Number = FORMATION_RIGHT_XMAX - FORMATION_RIGHT_XMIN;
+        var pxPerNy:Number = (FORMATION_YMAX - FORMATION_YMIN) / nySpan;
+        var facing:String = isLeft ? "右" : "左";
+        var byIndex:Object = {};
+
+        for (var i:Number = 0; i < clean.length; i++) {
+            var slot:Object = clean[i];
+            var tX:Number = (slot.nx - FORMATION_STAGE_NX_MIN) / nxSpan;
+            if (tX < 0) tX = 0;
+            else if (tX > 1) tX = 1;
+
+            var offsetX:Number = Math.round(tX * zoneSpanX);
+            var rawX:Number = isLeft
+                ? (FORMATION_LEFT_XMAX - offsetX)
+                : (FORMATION_RIGHT_XMIN + offsetX);
+            var rawY:Number = Math.round(centerY + (slot.ny - midNy) * pxPerNy);
+
+            var safe:Object = evaluateSafeSpawnPoint(
+                rawX, rawY, bounds, polygons, obstacles, checkLiveLayer);
+            byIndex[slot.oppIndex] = { x: safe.x, y: safe.y, facing: facing };
+        }
+
+        return {
+            byIndex: byIndex,
+            count: clean.length,
+            enemyOnLeft: isLeft
+        };
+    }
+
+    public static function consumeActiveEnemyFormationSpawns(enemyOnLeft:Boolean):Object {
+        var raw = _root.角斗场敌方站位;
+        _root.角斗场敌方站位 = undefined;
+        if (raw == undefined || raw == null) return null;
+        var scm:SceneCollisionManager = SceneCollisionManager.instance;
+        return resolveEnemyFormationSpawns(raw, enemyOnLeft, {
+            xmin: isFiniteFormationNumber(_root.Xmin) ? Number(_root.Xmin) : FORMATION_DEFAULT_WORLD_XMIN,
+            xmax: isFiniteFormationNumber(_root.Xmax) ? Number(_root.Xmax) : FORMATION_DEFAULT_WORLD_XMAX,
+            ymin: isFiniteFormationNumber(_root.Ymin) ? Number(_root.Ymin) : FORMATION_DEFAULT_WORLD_YMIN,
+            ymax: isFiniteFormationNumber(_root.Ymax) ? Number(_root.Ymax) : FORMATION_DEFAULT_WORLD_YMAX,
+            polygons: (scm != null && scm.collisions != undefined) ? scm.collisions : null,
+            obstacles: (scm != null && scm.movieClipCollisions != undefined) ? scm.movieClipCollisions : null,
+            checkLiveLayer: true
+        });
+    }
+
+    private static function isFiniteFormationNumber(value):Boolean {
+        if (typeof value != "number") return false;
+        var num:Number = Number(value);
+        return !isNaN(num) && num != Infinity && num != -Infinity;
     }
 
     public static function bumpReuseLimit():Void {

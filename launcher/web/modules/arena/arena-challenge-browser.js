@@ -36,6 +36,7 @@
     }
 
     function disposeTooltips() {
+        if (S._oppFocusTimer) { clearTimeout(S._oppFocusTimer); S._oppFocusTimer = 0; }
         if (S._browseTooltipScope) S._browseTooltipScope.dispose();
         S._browseTooltipScope = null;
     }
@@ -152,9 +153,34 @@
         S._rollOneBtn.disabled = true;
         S._rollOneBtn.addEventListener('click', onRollAgain);
         head.appendChild(S._rollOneBtn);
+
+        S._detailTabsEl = document.createElement('div');
+        S._detailTabsEl.className = 'arena-detail-tabs';
+        S._detailTabsEl.id = 'arena-detail-tabs';
+        S._detailTabsEl.setAttribute('role', 'tablist');
+        S._detailTabsEl.setAttribute('aria-label', '阵容视图');
+        S._detailTabsEl.innerHTML =
+            '<button type="button" id="arena-tab-formation" class="arena-detail-tab arena-detail-tab-active"' +
+                ' role="tab" data-detail-tab="formation" aria-selected="true" aria-controls="arena-formation-stage"' +
+                ' data-audio-cue="select">团队站位</button>' +
+            '<button type="button" id="arena-tab-details" class="arena-detail-tab"' +
+                ' role="tab" data-detail-tab="details" aria-selected="false" aria-controls="arena-opponents"' +
+                ' data-audio-cue="select">阵容详情</button>';
+        S._detailTabsEl.addEventListener('click', onDetailTabClick);
+        S._decisionRoot.appendChild(S._detailTabsEl);
+
+        S._detailFormationEl = document.createElement('div');
+        S._detailFormationEl.className = 'arena-formation-stage';
+        S._detailFormationEl.id = 'arena-formation-stage';
+        S._detailFormationEl.setAttribute('role', 'tabpanel');
+        S._detailFormationEl.setAttribute('aria-labelledby', 'arena-tab-formation');
+        S._decisionRoot.appendChild(S._detailFormationEl);
+
         S._detailOpponentsEl = document.createElement('div');
         S._detailOpponentsEl.className = 'arena-opponents';
         S._detailOpponentsEl.id = 'arena-opponents';
+        S._detailOpponentsEl.setAttribute('role', 'tabpanel');
+        S._detailOpponentsEl.setAttribute('aria-labelledby', 'arena-tab-details');
         // 可聚焦纵向滚动区：右栏 preview 内容超出时键盘可达（壳级 data-scroll-region focus 环）
         S._detailOpponentsEl.setAttribute('data-scroll-region', '');
         S._detailOpponentsEl.setAttribute('tabindex', '0');
@@ -596,6 +622,7 @@
         if (S._customOverviewEl) S._customOverviewEl.hidden = !isCustom;
         if (isCustom) ArenaCustomEditor.refreshCustomMatchCard();
         else if (S._activeCards.length > 0 && S._selectedCardIdx < 0) selectCard(0);
+        syncDetailTabVisibility();
         ArenaShell.showGridView();
         updateCardStates();
     }
@@ -659,11 +686,176 @@
         }
     }
 
+    function syncDetailTabVisibility() {
+        var isStandard = (S._activeMode === 'standard');
+        var showFormation = isStandard && S._detailTab !== 'details';
+        if (S._detailTabsEl) {
+            S._detailTabsEl.hidden = !isStandard;
+            var tabs = S._detailTabsEl.querySelectorAll('.arena-detail-tab');
+            for (var i = 0; i < tabs.length; i++) {
+                var isActive = (tabs[i].getAttribute('data-detail-tab') === (showFormation ? 'formation' : 'details'));
+                tabs[i].classList.toggle('arena-detail-tab-active', isActive);
+                tabs[i].setAttribute('aria-selected', isActive ? 'true' : 'false');
+            }
+        }
+        if (S._detailFormationEl) S._detailFormationEl.hidden = !showFormation;
+        if (S._detailOpponentsEl) S._detailOpponentsEl.hidden = showFormation;
+    }
+
+    function setDetailTab(tab) {
+        S._detailTab = (tab === 'details') ? 'details' : 'formation';
+        if (typeof PanelTooltip !== 'undefined' && PanelTooltip && typeof PanelTooltip.hide === 'function') {
+            PanelTooltip.hide();
+        }
+        syncDetailTabVisibility();
+    }
+
+    function onDetailTabClick(e) {
+        var btn = e.target && e.target.closest ? e.target.closest('[data-detail-tab]') : null;
+        if (!btn || !S._detailTabsEl || !S._detailTabsEl.contains(btn)) return;
+        var nextTab = btn.getAttribute('data-detail-tab');
+        if (nextTab === 'formation' || nextTab === 'details') {
+            setDetailTab(nextTab);
+        }
+    }
+
+    function focusOpponentInDetails(oppIndex) {
+        setDetailTab('details');
+        if (!S._detailOpponentsEl) return;
+        var rows = S._detailOpponentsEl.querySelectorAll('.arena-opp-row');
+        var targetRow = S._detailOpponentsEl.querySelector('.arena-opp-row[data-opp-index="' + Number(oppIndex) + '"]');
+        for (var i = 0; i < rows.length; i++) {
+            rows[i].classList.remove('arena-opp-row-focus');
+        }
+        if (!targetRow) return;
+        if (typeof targetRow.scrollIntoView === 'function') {
+            try { targetRow.scrollIntoView({ block: 'nearest', behavior: 'auto' }); } catch (ignore) {}
+        }
+        targetRow.classList.add('arena-opp-row-focus');
+        if (S._oppFocusTimer) clearTimeout(S._oppFocusTimer);
+        S._oppFocusTimer = setTimeout(function() {
+            S._oppFocusTimer = 0;
+            if (targetRow && targetRow.classList) targetRow.classList.remove('arena-opp-row-focus');
+        }, 1600);
+    }
+
+    function resolveFullBodyRenderSize() {
+        var dpr = (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1;
+        var panelScale = 1;
+        if (S._shellEl && typeof getComputedStyle === 'function') {
+            var rawScale = Number(getComputedStyle(S._shellEl).getPropertyValue('--panel-scale'));
+            if (isFinite(rawScale) && rawScale > 0) panelScale = rawScale;
+        }
+        return (dpr * panelScale > 1.55) ? 640 : 512;
+    }
+
+    function markFormationReady(btnEl, figureEl) {
+        if (btnEl) btnEl.classList.remove('arena-stage-unit-loading');
+        if (figureEl) figureEl.classList.remove('arena-stage-figure-loading');
+    }
+
+    function mountFormationUnit(opp, figureEl, imgEl, btnEl) {
+        if (!figureEl || !imgEl || !opp) return Promise.resolve(null);
+        figureEl.classList.remove('arena-stage-figure-fallback', 'arena-stage-figure-portrait-fallback',
+            'arena-portrait-merc', 'arena-portrait-enemy',
+            'merc-portrait-art', 'merc-dressup-ready', 'merc-portrait-fallback', 'merc-card-portrait-fallback');
+        figureEl.classList.add('arena-stage-figure-loading');
+        figureEl.style.removeProperty('--stage-foot-shift');
+
+        if (isMercPortraitOpponent(opp)) {
+            figureEl.classList.add('arena-portrait-merc');
+            return Promise.resolve(MercPortraits.mount(figureEl, imgEl, dressupActorForOpponent(opp) || opp, {
+                variant: 'fullBody',
+                size: resolveFullBodyRenderSize(),
+                alt: ''
+            })).then(function(res) {
+                if (imgEl.naturalWidth > 0 && imgEl.naturalHeight > 0
+                    && window.ArenaFormationStage && ArenaFormationStage.refreshStageSizes) {
+                    ArenaFormationStage.refreshStageSizes(
+                        S._detailFormationEl, btnEl, null, imgEl.naturalWidth / imgEl.naturalHeight
+                    );
+                }
+                markFormationReady(btnEl, figureEl);
+                return res;
+            });
+        }
+
+        figureEl.classList.add('arena-portrait-enemy');
+        var ref = opponentPortraitRef(opp);
+        var fallbackToPortrait = function() {
+            if (!figureEl || figureEl.isConnected === false) return null;
+            figureEl.classList.add('arena-stage-figure-portrait-fallback');
+            return EnemyPortraits.mount(figureEl, imgEl, {
+                consumer: 'arena',
+                portraitRef: ref,
+                portraitVariant: opp.portraitVariant,
+                schemeStatus: opp.schemeStatus,
+                legacyUrl: EnemyPortraits.fallbackUrl()
+            });
+        };
+        if (window.EnemyFullBody && typeof EnemyFullBody.mount === 'function') {
+            return EnemyFullBody.mount(figureEl, imgEl, {
+                portraitRef: ref,
+                onReady: function(entry) {
+                    figureEl.classList.remove('arena-stage-figure-portrait-fallback');
+                    var anchorX = (entry && typeof entry.footAnchorX === 'number') ? entry.footAnchorX : 0.5;
+                    var shiftPct = Math.max(-28, Math.min(28, (anchorX - 0.5) * 100));
+                    figureEl.style.setProperty('--stage-foot-shift', shiftPct.toFixed(2) + '%');
+                    if (window.ArenaFormationStage && ArenaFormationStage.refreshStageSizes) {
+                        ArenaFormationStage.refreshStageSizes(S._detailFormationEl, btnEl, entry);
+                    }
+                    markFormationReady(btnEl, figureEl);
+                },
+                onFallback: function() {
+                    Promise.resolve(fallbackToPortrait()).then(function() {
+                        markFormationReady(btnEl, figureEl);
+                    });
+                }
+            });
+        }
+        return Promise.resolve(fallbackToPortrait()).then(function(res) {
+            markFormationReady(btnEl, figureEl);
+            return res;
+        });
+    }
+
+    function renderStageForCurrentMode(opponents) {
+        if (!S._detailFormationEl || !window.ArenaFormationStage) return;
+        if (S._activeMode !== 'standard') {
+            releaseBrowseTooltips(S._detailFormationEl);
+            S._detailFormationEl.innerHTML = '';
+            syncDetailTabVisibility();
+            return;
+        }
+        if (window.EnemyFullBody && typeof EnemyFullBody.preload === 'function') {
+            EnemyFullBody.preload();
+        }
+        var card = (S._selectedCardIdx >= 0) ? S._activeCards[S._selectedCardIdx] : null;
+        if (card && card.isHiddenChallenge) {
+            ArenaFormationStage.renderHidden(S._detailFormationEl, card, { tooltipScope: browseTooltipScope() });
+        } else {
+            ArenaFormationStage.renderLineup(S._detailFormationEl, opponents, {
+                tooltipScope: browseTooltipScope(),
+                mountUnit: mountFormationUnit,
+                onSelectUnit: focusOpponentInDetails
+            });
+        }
+        syncDetailTabVisibility();
+    }
+
     // 右栏决策面空态（{kind, statement, nextStep} 语义）：未选卡 / 选择失效后的归宿
     function renderDecisionEmpty() {
         S._previewOpponents = null;
         if (S._detailTitleEl) S._detailTitleEl.textContent = '选择合约';
         if (S._detailMetaEl) S._detailMetaEl.innerHTML = '';
+        if (S._detailFormationEl) {
+            releaseBrowseTooltips(S._detailFormationEl);
+            if (S._activeMode === 'standard' && window.ArenaFormationStage) {
+                ArenaFormationStage.renderEmpty(S._detailFormationEl, { tooltipScope: browseTooltipScope() });
+            } else {
+                S._detailFormationEl.innerHTML = '';
+            }
+        }
         if (S._detailOpponentsEl) {
             releaseBrowseTooltips(S._detailOpponentsEl);
             S._detailOpponentsEl.innerHTML =
@@ -672,6 +864,7 @@
                     '<div class="arena-decision-empty-next">阵容、风险、押金与奖金在签字前于此核对</div>' +
                 '</div>';
         }
+        syncDetailTabVisibility();
         updateCommitBar();
     }
 
@@ -695,6 +888,14 @@
         if (card.isHiddenChallenge) {
             renderDetailMeta(card, null);
             S._previewOpponents = null;
+            if (S._detailFormationEl && window.ArenaFormationStage) {
+                releaseBrowseTooltips(S._detailFormationEl);
+                if (S._activeMode === 'standard') {
+                    ArenaFormationStage.renderHidden(S._detailFormationEl, card, { tooltipScope: browseTooltipScope() });
+                } else {
+                    S._detailFormationEl.innerHTML = '';
+                }
+            }
             releaseBrowseTooltips(S._detailOpponentsEl);
             S._detailOpponentsEl.innerHTML =
                 '<div class="arena-hidden-briefing">' +
@@ -705,6 +906,7 @@
                         '<div class="arena-hidden-briefing-row"><span>重抽限制</span><b>机密目标不支持「换一批」，签字后直接迎战</b></div>' +
                     '</div>' +
                 '</div>';
+            syncDetailTabVisibility();
             updateCommitBar();
             return;
         }
@@ -721,13 +923,31 @@
         if (S._previewError[idx]) {
             // 失败态只投影原因、不自动重发：选中是高频浏览动作，自动重试会让失败态一闪而过；
             // 显式重试走目录摘要 ↻ 或左栏「换一批」（行为合同见 grid-single-fail-retry 用例）
+            if (S._detailFormationEl && window.ArenaFormationStage) {
+                releaseBrowseTooltips(S._detailFormationEl);
+                if (S._activeMode === 'standard') {
+                    ArenaFormationStage.renderError(S._detailFormationEl, S._previewError[idx], { tooltipScope: browseTooltipScope() });
+                } else {
+                    S._detailFormationEl.innerHTML = '';
+                }
+            }
             releaseBrowseTooltips(S._detailOpponentsEl);
             S._detailOpponentsEl.innerHTML = '<div class="arena-opponents-error">' + ArenaCore.escapeHtml(S._previewError[idx]) + '</div>';
+            syncDetailTabVisibility();
             updateCommitBar();
             return;
         }
+        if (S._detailFormationEl && window.ArenaFormationStage) {
+            releaseBrowseTooltips(S._detailFormationEl);
+            if (S._activeMode === 'standard') {
+                ArenaFormationStage.renderLoading(S._detailFormationEl, '正在抽取对手…', { tooltipScope: browseTooltipScope() });
+            } else {
+                S._detailFormationEl.innerHTML = '';
+            }
+        }
         releaseBrowseTooltips(S._detailOpponentsEl);
         S._detailOpponentsEl.innerHTML = '<div class="arena-opponents-loading">正在抽取对手…</div>';
+        syncDetailTabVisibility();
         updateCommitBar();
         ArenaPreviewAuthority.requestPreviewForCard(idx); // dedup 内部处理：pending 中则不重发，等回包 fan out 到右栏
     }
@@ -849,8 +1069,13 @@
         delete S._monsterSquad[idx];
         S._previewGen[idx] = (S._previewGen[idx] || 0) + 1;
         S._previewOpponents = null;
+        if (S._detailFormationEl && window.ArenaFormationStage && S._activeMode === 'standard') {
+            releaseBrowseTooltips(S._detailFormationEl);
+            ArenaFormationStage.renderLoading(S._detailFormationEl, '正在重新抽取…', { tooltipScope: browseTooltipScope() });
+        }
         releaseBrowseTooltips(S._detailOpponentsEl);
         S._detailOpponentsEl.innerHTML = '<div class="arena-opponents-loading">正在重新抽取…</div>';
+        syncDetailTabVisibility();
         updateCommitBar();
         ArenaPreviewAuthority.requestPreviewForCard(idx);
     }
@@ -976,6 +1201,12 @@
                 }
                 if (roster.length) msg.roster = roster;
             }
+        }
+        if (S._activeMode === 'standard' && !card.isHiddenChallenge && !card.isEscalation
+                && window.ArenaFormationStage
+                && typeof window.ArenaFormationStage.buildEnterFormationPayload === 'function') {
+            var formation = window.ArenaFormationStage.buildEnterFormationPayload(opponents);
+            if (formation && formation.length) msg.formation = formation;
         }
         Bridge.send(msg);
     }
@@ -1161,8 +1392,13 @@
         delete S._monsterSquad[idx];
         S._previewGen[idx] = (S._previewGen[idx] || 0) + 1; // 三元组 generation 递增，旧回包隔离
         if (S._selectedCardIdx === idx) {
+            if (S._detailFormationEl && window.ArenaFormationStage && S._activeMode === 'standard') {
+                releaseBrowseTooltips(S._detailFormationEl);
+                ArenaFormationStage.renderLoading(S._detailFormationEl, '正在抽取对手…', { tooltipScope: browseTooltipScope() });
+            }
             releaseBrowseTooltips(S._detailOpponentsEl);
             S._detailOpponentsEl.innerHTML = '<div class="arena-opponents-loading">正在抽取对手…</div>';
+            syncDetailTabVisibility();
             updateCommitBar();
         }
         ArenaPreviewAuthority.requestPreviewForCard(idx);
@@ -1246,7 +1482,7 @@
                     : '怪物');
             var noteText = ArenaPreviewAuthority.rosterDisplaySpritename(opp);
             if (opp.sourceGroupName && opp.rosterKind !== 'humanoid') noteText += ' · ' + opp.sourceGroupName;
-            html += '<div class="arena-opp-row arena-opp-row-monster">';
+            html += '<div class="arena-opp-row arena-opp-row-monster" data-opp-index="' + i + '">';
             html += '<div class="arena-opp-portrait arena-opp-portrait-monster arena-opp-portrait-loading" data-arena-opp-portrait="' + i + '"><img alt="" draggable="false"></div>';
             html += '<div class="arena-opp-main">';
             html += '<div class="arena-opp-topline">';
@@ -1259,6 +1495,7 @@
         }
         releaseBrowseTooltips(S._detailOpponentsEl);
         S._detailOpponentsEl.innerHTML = html;
+        renderStageForCurrentMode(opponents);
         mountDetailPortraits(opponents);
     }
 
@@ -1273,7 +1510,7 @@
         var html = '';
         for (var i = 0; i < opponents.length; i++) {
             var opp = opponents[i];
-            html += '<div class="arena-opp-row">';
+            html += '<div class="arena-opp-row" data-opp-index="' + i + '">';
             html += '<div class="arena-opp-portrait arena-opp-portrait-loading" data-arena-opp-portrait="' + i + '"><img alt="" draggable="false"></div>';
             html += '<div class="arena-opp-main">';
             html += '<div class="arena-opp-topline">';
@@ -1321,6 +1558,7 @@
         }
         releaseBrowseTooltips(S._detailOpponentsEl);
         S._detailOpponentsEl.innerHTML = html;
+        renderStageForCurrentMode(opponents);
         mountDetailPortraits(opponents);
 
         var tooltipScope = browseTooltipScope();
@@ -1559,6 +1797,8 @@
         renderCardSummary: renderCardSummary,
         renderDetailMeta: renderDetailMeta,
         renderOpponents: renderOpponents,
+        setDetailTab: setDetailTab,
+        focusOpponentInDetails: focusOpponentInDetails,
         disposeTooltips: disposeTooltips,
         updateMoneyDisplay: updateMoneyDisplay,
         updateCardStates: updateCardStates
