@@ -90,7 +90,7 @@
         S._shell = new Workbench.DualPaneShell({
             profile: 'catalog-decision',
             title: 'DEATH MATCH',
-            subtitle: '地下拳场',
+            subtitle: '',
             eyebrow: '竞技场',
             status: '接单中',
             leftLabel: '挑战目录',

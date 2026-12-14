@@ -106,7 +106,7 @@
    色谱以 rgb 通道单源表达（--arena-*-rgb），消费一律 rgb(var(--x)) / rgba(var(--x),α)；
    角色 token 沿用原 --arena-* 命名平移，下游 3000 行消费点零改动。
    身份锚点：战术橙 #ef9442 / 大理石 task_icon_bg.png / 思源宋体标题 / 4 角 L 框 /
-   A 兵团徽 a-legion-emblem.svg / 红蓝阵营色——全部保留，逐通道等价。 */
+   红蓝阵营色——全部保留，逐通道等价（顶栏已去掉 A 兵团徽）。 */
 .arena-panel[data-workbench-skin="arena"] {
     /* ── 战术橙身份族 ── */
     --arena-accent-rgb: 239,148,66;        /* #ef9442 主身份橙 */
@@ -319,45 +319,25 @@
 /* ── P2 壳接入：浏览面迁入 DualPaneShell（catalog-decision）──
    壳级 tracks / header / body 布局归 profiles.css / core.css（WB129：本文件不做壳级 grid 覆盖），
    本节只做壳件肤色适配与 pane 内部构图。旧 58px 自写顶栏（.arena-header）退役：
-   身份（A 徽 + 思源宋体标题）/ 金钱 / 模式 tabs / 密度 / 帮助 / 关闭全部由壳 header 承载。 */
+   身份（思源宋体主标题；去掉 A 兵团徽与副题）/ 金钱 / 模式 tabs / 密度 / 帮助 / 关闭全部由壳 header 承载。 */
 .arena-panel .workbench-identity {
-    position: relative;
-    padding-left: 26px;
-    /* 单行化（team Phase G3 同款）：标题与副题同一行，eyebrow 隐藏让位（标题已含领域名） */
+    /* 单行化（team Phase G3 同款）：eyebrow 与 subtitle 隐藏，仅保留主标题 */
     display: flex;
     align-items: center;
     gap: 8px;
 }
-.arena-panel .workbench-identity::before {
-    /* A 兵团三角螺旋徽（与 merc/pet/team 同源 SVG，mask 以战术橙渲染，品牌锚点保留） */
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 50%;
-    width: 20px;
-    height: 18px;
-    background: var(--arena-accent);
-    -webkit-mask: url('../../assets/logos/a-legion-emblem.svg') center / contain no-repeat;
-    mask: url('../../assets/logos/a-legion-emblem.svg') center / contain no-repeat;
-    transform: translateY(-50%);
-}
 .arena-panel .workbench-eyebrow,
-.arena-panel .workbench-title,
-.arena-panel .workbench-subtitle {
+.arena-panel .workbench-title {
     margin-top: 0;
     line-height: 24px;
 }
-.arena-panel .workbench-eyebrow { display: none; }
+.arena-panel .workbench-eyebrow,
+.arena-panel .workbench-subtitle { display: none; }
 .arena-panel .workbench-title {
     flex: 0 0 auto;
     font-family: var(--cf7-font-web-workbench-title);
     font-size: 15px;
     letter-spacing: 3px;
-}
-.arena-panel .workbench-subtitle {
-    flex: 0 1 auto;
-    min-width: 0;
-    letter-spacing: 2px;
 }
 /* header 空间预算（1024）：identity 单行 + status/metrics 瘦身 + gap 收紧，
    4 个模式 tab + 密度切换 + 帮助 + 关闭完整成行 */
