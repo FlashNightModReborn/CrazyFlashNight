@@ -56,6 +56,8 @@ SPRITES = (
     ("caseless", "stock", "子弹-普通与穿刺组/普通无壳子弹.xml", None),
     ("caseless-chain", "stock", None, "联弹/单元体-普通无壳子弹.xml"),
     ("refined-chain", "mist", None, f"{MIST_BULLETS}/精制子弹/单元体-精制普通子弹.xml"),
+    ("ice-pierce", "mist", f"{MIST_BULLETS}/冰冷子弹/冰冷穿刺子弹.xml", None),
+    ("fire-pierce", "mist", f"{MIST_BULLETS}/烈焰子弹/烈焰穿刺子弹.xml", None),
 )
 GUN_CHAIN_PREFIXES = (
     "横向联弹", "横向机枪联弹", "横向手枪联弹",
@@ -241,7 +243,7 @@ def recipe():
                 raise ValueError("sprite linkage drift: " + source)
             collect_source(source, used_sources[source_key], source_key)
         styles.append(style_identity(name, source_key, ordinary, unit))
-    if len(styles) > 16:
+    if len(styles) > STYLE_CAPACITY:
         raise ValueError("bullet style count exceeds wire budget")
     return styles, used_sources
 

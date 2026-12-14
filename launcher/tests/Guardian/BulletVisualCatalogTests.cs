@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Text.Json.Nodes;
+using System.Xml.Linq;
 using CF7Launcher.Guardian.WorldCompositor;
 using Xunit;
 
@@ -13,7 +14,7 @@ namespace CF7Launcher.Tests.Guardian
         public void TwoSharedTrianglesAndSixPiercingSpritesRetainTheirAuthoredRegistration()
         {
             var catalog = BulletVisualCatalog.Load(ProjectRoot());
-            Assert.Equal(15, catalog.Styles.Count);
+            Assert.Equal(17, catalog.Styles.Count);
             Assert.Equal(6, catalog.GunChainPrefixes.Count);
             Assert.True(catalog.TryOrdinary("普通子弹", out var plain));
             Assert.True(catalog.TryOrdinary("加强普通子弹", out var enhanced));
@@ -53,6 +54,42 @@ namespace CF7Launcher.Tests.Guardian
             Assert.Equal(catalog.AtlasWidth * catalog.AtlasHeight * 4, catalog.AtlasBgraPremultiplied.Length);
             Assert.Contains(catalog.AtlasBgraPremultiplied, b => b != 0);
             Assert.False(catalog.TryGunChain("横向拖尾联弹-普通子弹", out _));
+        }
+
+        [Fact]
+        public void OnlyPiercingIceAndFireTiersChooseFlightProfilesAndKeepPierceRegistration()
+        {
+            string root = ProjectRoot();
+            var catalog = BulletVisualCatalog.Load(root);
+            float[] styles = NativeCompositorSession.PackBulletStyles(catalog);
+            var guns = new[] { "战斗步枪", "狙击步枪" }
+                .SelectMany(group => XDocument.Load(Path.Combine(root, "data", "items", $"武器_长枪_{group}.xml")).Root.Elements("item"))
+                .Where(item => (string)item.Element("data")?.Element("bullet") == "穿刺子弹" && item.Element("data_ice") != null)
+                .ToDictionary(item => item.Element("name").Value);
+            Assert.Equal(4, guns.Count);
+            foreach (string name in new[] { "中国88式狙击步枪", "m14", "SVD", "Sniper" })
+            {
+                var item = guns[name];
+                Assert.Null(item.Element("data").Element("pierceVisual"));
+                Assert.Null(item.Element("data_claw").Element("pierceVisual"));
+                CheckTier(item.Element("data_ice"), 15, FlightShape.Faceted);
+                CheckTier(item.Element("data_fire"), 16, FlightShape.Flame);
+            }
+            for (int i = 0; i < 15; i++) Assert.Equal(0f, styles[i * 32 + 24]);
+
+            void CheckTier(XElement tier, int index, FlightShape shape)
+            {
+                Assert.Null(tier.Element("bullet"));
+                string key = tier.Element("pierceVisual").Value;
+                Assert.True(catalog.TryOrdinary(key, out var sprite));
+                Assert.Same(catalog.Styles[index], sprite);
+                Assert.Null(sprite.GunChainUnitLinkage);
+                Assert.True(sprite.IsSprite);
+                Assert.Equal((float)shape, styles[index * 32 + 24]);
+                Assert.Equal(styles.AsSpan(2 * 32 + 16, 4).ToArray(), styles.AsSpan(index * 32 + 16, 4).ToArray());
+                Assert.Equal(sprite.Sprite.U0, styles[index * 32 + 20]);
+                Assert.InRange(styles[index * 32 + 25], 4f, 256f);
+            }
         }
 
         [Fact]

@@ -1,7 +1,7 @@
 {
   "schema": "cf7-combat-bullet-styles.v2",
   "generator": "tools/combat-bullet-visuals/build.py",
-  "generatorSha256": "82dcab10ab1a1746cf58a0203a3f73861bea3040dd3f25e0cf396a9101a95095",
+  "generatorSha256": "61fb9f65fdfdecef784a1bfdcefbb18402da39f6f107664debd72a78dbf47ba5",
   "sources": [
     {
       "path": "flashswf/arts/new/雾人整合特效.swf",
@@ -14,6 +14,10 @@
     {
       "path": "flashswf/arts/new/雾人整合特效/LIBRARY/1.特效文件夹/14.远程子弹/冰冷子弹/冰冷普通子弹.xml",
       "sha256": "d30872c7ac88efcab03b06cc45afcf876976317c483640523671ced3d0cbd273"
+    },
+    {
+      "path": "flashswf/arts/new/雾人整合特效/LIBRARY/1.特效文件夹/14.远程子弹/冰冷子弹/冰冷穿刺子弹.xml",
+      "sha256": "ca3bc6a17cb284745382c70a784da6540c07c50326683ec27ea2034b359b8cae"
     },
     {
       "path": "flashswf/arts/new/雾人整合特效/LIBRARY/1.特效文件夹/14.远程子弹/冰冷子弹/冰冷轨迹.xml",
@@ -50,6 +54,10 @@
     {
       "path": "flashswf/arts/new/雾人整合特效/LIBRARY/1.特效文件夹/14.远程子弹/烈焰子弹/烈焰普通子弹.xml",
       "sha256": "cda9b34133195a41220874ece6a5f8eec94fc97c1fa2f0f8047bda5a8dcf28da"
+    },
+    {
+      "path": "flashswf/arts/new/雾人整合特效/LIBRARY/1.特效文件夹/14.远程子弹/烈焰子弹/烈焰穿刺子弹.xml",
+      "sha256": "65bbce3d369461e483119658aa0b65e9350906c98d8e3bc97b280a95e0eb4004"
     },
     {
       "path": "flashswf/arts/new/雾人整合特效/LIBRARY/1.特效文件夹/14.远程子弹/烈焰子弹/烈焰轨迹.xml",
@@ -159,7 +167,7 @@
   "tools": [
     {
       "path": "tools/combat-bullet-visuals/build.py",
-      "sha256": "82dcab10ab1a1746cf58a0203a3f73861bea3040dd3f25e0cf396a9101a95095"
+      "sha256": "61fb9f65fdfdecef784a1bfdcefbb18402da39f6f107664debd72a78dbf47ba5"
     },
     {
       "path": "tools/combat-fx-assets/build.py",
@@ -424,7 +432,7 @@
         "kind": "sprite",
         "atlasRectPx": [
           64,
-          145,
+          169,
           131,
           3
         ],
@@ -483,8 +491,8 @@
       "visual": {
         "kind": "sprite",
         "atlasRectPx": [
-          182,
-          98,
+          161,
+          122,
           182,
           19
         ],
@@ -514,7 +522,7 @@
         "kind": "sprite",
         "atlasRectPx": [
           199,
-          145,
+          169,
           131,
           3
         ],
@@ -544,7 +552,7 @@
         "kind": "sprite",
         "atlasRectPx": [
           2,
-          122,
+          146,
           182,
           19
         ],
@@ -574,7 +582,7 @@
         "kind": "sprite",
         "atlasRectPx": [
           188,
-          122,
+          146,
           122,
           12
         ],
@@ -603,7 +611,7 @@
       "visual": {
         "kind": "sprite",
         "atlasRectPx": [
-          2,
+          183,
           98,
           176,
           20
@@ -694,7 +702,7 @@
         "kind": "sprite",
         "atlasRectPx": [
           440,
-          122,
+          146,
           58,
           5
         ],
@@ -724,7 +732,7 @@
         "kind": "sprite",
         "atlasRectPx": [
           2,
-          145,
+          169,
           58,
           5
         ],
@@ -754,7 +762,7 @@
         "kind": "sprite",
         "atlasRectPx": [
           314,
-          122,
+          146,
           122,
           11
         ],
@@ -772,13 +780,73 @@
         ],
         "frameIndex": 0
       }
+    },
+    {
+      "id": "ice-pierce",
+      "sourceKey": "mist",
+      "ordinaryLinkage": "冰冷穿刺子弹",
+      "gunChainUnitLinkage": null,
+      "ordinarySource": "flashswf/arts/new/雾人整合特效/LIBRARY/1.特效文件夹/14.远程子弹/冰冷子弹/冰冷穿刺子弹.xml",
+      "gunChainUnitSource": null,
+      "visual": {
+        "kind": "sprite",
+        "atlasRectPx": [
+          2,
+          122,
+          155,
+          20
+        ],
+        "offsetPx": [
+          -44.7,
+          -5.2
+        ],
+        "sizePx": [
+          77.5,
+          10.0
+        ],
+        "registrationPx": [
+          0,
+          0
+        ],
+        "frameIndex": 0
+      }
+    },
+    {
+      "id": "fire-pierce",
+      "sourceKey": "mist",
+      "ordinaryLinkage": "烈焰穿刺子弹",
+      "gunChainUnitLinkage": null,
+      "ordinarySource": "flashswf/arts/new/雾人整合特效/LIBRARY/1.特效文件夹/14.远程子弹/烈焰子弹/烈焰穿刺子弹.xml",
+      "gunChainUnitSource": null,
+      "visual": {
+        "kind": "sprite",
+        "atlasRectPx": [
+          2,
+          98,
+          177,
+          20
+        ],
+        "offsetPx": [
+          -55.25,
+          -5.25
+        ],
+        "sizePx": [
+          88.5,
+          10.0
+        ],
+        "registrationPx": [
+          0,
+          0
+        ],
+        "frameIndex": 0
+      }
     }
   ],
   "atlas": {
     "path": "data/combat_visuals/bullets-atlas.v2.png",
-    "sha256": "1976363592a07badd9beefdb3125d8a69660ba4807903d6bfe2a46f7c13d3361",
+    "sha256": "567fcc26e122ecc7bd6e062b3dd16d7675ee7fffd80fd78f5ded92d3de7ea4f4",
     "width": 512,
-    "height": 152,
+    "height": 176,
     "scale": 2,
     "pillowVersion": "12.1.0"
   }
