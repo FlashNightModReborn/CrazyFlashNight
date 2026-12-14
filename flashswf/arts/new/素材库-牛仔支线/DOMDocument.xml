@@ -18,7 +18,7 @@
           <DOMFolderItem name="重装拾荒者/身体部件/主角肢体素材" itemID="6ac36040-00001683"/>
           <DOMFolderItem name="主角模板牛仔" itemID="66c8ce3e-00000609" isExpanded="true"/>
           <DOMFolderItem name="主角模板牛仔/动作" itemID="64d33667-0000021e" isExpanded="true"/>
-          <DOMFolderItem name="主角模板牛仔/牛仔素材" itemID="65f4895c-00000230"/>
+          <DOMFolderItem name="主角模板牛仔/牛仔素材" itemID="65f4895c-00000230" isExpanded="true"/>
           <DOMFolderItem name="主角模板牛仔/牛仔素材-骨骼" itemID="67014715-000004e1"/>
      </folders>
      <media>
@@ -114,28 +114,26 @@
           <Include href="重装拾荒者/双枪站立.xml" loadImmediate="false" itemID="6ac38cf4-000003a6" lastModified="1797285192"/>
           <Include href="重装拾荒者/血腥死.xml" loadImmediate="false" itemID="6ac3bf34-000009f1" lastModified="1796700000"/>
           <Include href="主角模板牛仔/controller.xml" loadImmediate="false" itemID="64ce81ea-00001023" lastModified="1728136056"/>
-          <Include href="主角模板牛仔/Symbol 35.xml" loadImmediate="false" itemID="64cd34a5-00000257" lastModified="1728136056"/>
-          <Include href="主角模板牛仔/Symbol 37.xml" loadImmediate="false" itemID="64cd34a5-00000258" lastModified="1728136057"/>
-          <Include href="主角模板牛仔/Symbol 38.xml" itemIcon="1" loadImmediate="false" itemID="64cd34a5-00000259" lastModified="1728136057"/>
           <Include href="主角模板牛仔/Symbol 43.xml" itemIcon="1" loadImmediate="false" itemID="64cd34a5-0000025c" lastModified="1728136057"/>
           <Include href="主角模板牛仔/Symbol 44.xml" loadImmediate="false" itemID="64cd34a5-0000025d" lastModified="1728136057"/>
-          <Include href="主角模板牛仔/Symbol 140.xml" loadImmediate="false" itemID="64cd34a5-0000029d" lastModified="1728136057"/>
           <Include href="主角模板牛仔/Symbol 173.xml" loadImmediate="false" itemID="64cd34a5-000002a0" lastModified="1728136057"/>
           <Include href="主角模板牛仔/动作/被击.xml" loadImmediate="false" itemID="65f4897b-00000235" lastModified="1728136057"/>
           <Include href="主角模板牛仔/动作/倒地.xml" loadImmediate="false" itemID="65f48972-00000233" lastModified="1728136059"/>
-          <Include href="主角模板牛仔/动作/骨骼动作模板.xml" loadImmediate="false" itemID="6701477d-00000709" lastModified="1797285984"/>
+          <Include href="主角模板牛仔/动作/骨骼动作模板.xml" loadImmediate="false" itemID="6701477d-00000709" lastModified="1797288197"/>
           <Include href="主角模板牛仔/动作/击倒.xml" loadImmediate="false" itemID="65f48975-00000234" lastModified="1728136059"/>
-          <Include href="主角模板牛仔/动作/空手跑.xml" loadImmediate="false" itemID="64cf36a3-00000255" lastModified="1728136061"/>
+          <Include href="主角模板牛仔/动作/空手跑.xml" loadImmediate="false" itemID="64cf36a3-00000255" lastModified="1797287434"/>
           <Include href="主角模板牛仔/动作/空手行走.xml" loadImmediate="false" itemID="64d336f8-00000225" lastModified="1791200602"/>
           <Include href="主角模板牛仔/动作/空手站立.xml" loadImmediate="false" itemID="64d336c0-00000224" lastModified="1791199962"/>
           <Include href="主角模板牛仔/动作/切换攻击.xml" loadImmediate="false" itemID="64d06025-000002b5" lastModified="1728136062"/>
           <Include href="主角模板牛仔/动作/手枪蹲.xml" loadImmediate="false" itemID="64d9892f-00000244" lastModified="1728136063"/>
           <Include href="主角模板牛仔/动作/手枪跑.xml" loadImmediate="false" itemID="64d9e9dc-000009fc" lastModified="1728136064"/>
-          <Include href="主角模板牛仔/动作/手枪上身.xml" loadImmediate="false" itemID="64d33791-00000270" lastModified="1728136065"/>
+          <Include href="主角模板牛仔/动作/手枪上身.xml" loadImmediate="false" itemID="64d33791-00000270" lastModified="1797287555"/>
           <Include href="主角模板牛仔/动作/手枪行走.xml" loadImmediate="false" itemID="64d91381-00000246" lastModified="1728136063"/>
           <Include href="主角模板牛仔/动作/手枪站立.xml" loadImmediate="false" itemID="64d33762-0000024d" lastModified="1797285601"/>
           <Include href="主角模板牛仔/动作/血腥死.xml" loadImmediate="false" itemID="65f489a5-00000239" lastModified="1728136067"/>
-          <Include href="主角模板牛仔/动作/原版手枪跑.xml" loadImmediate="false" itemID="65f49a25-000005e8" lastModified="1728136068"/>
+          <Include href="主角模板牛仔/动作/原版近战.xml" loadImmediate="false" itemID="6b206eab-0000081a" lastModified="1797287607"/>
+          <Include href="主角模板牛仔/动作/原版空手攻击.xml" loadImmediate="false" itemID="6b206ec1-0000081d" lastModified="1797287623"/>
+          <Include href="主角模板牛仔/动作/原版手枪跑.xml" loadImmediate="false" itemID="65f49a25-000005e8" lastModified="1797287458"/>
           <Include href="主角模板牛仔/动作/长枪奔跑.xml" loadImmediate="false" itemID="64d3369e-00000221" lastModified="1728136070"/>
           <Include href="主角模板牛仔/动作/长枪蹲.xml" loadImmediate="false" itemID="64d33688-0000021f" lastModified="1728136070"/>
           <Include href="主角模板牛仔/动作/长枪上身.xml" loadImmediate="false" itemID="64cf5e30-00001900" lastModified="1797284930"/>
@@ -150,6 +148,7 @@
           <Include href="主角模板牛仔/牛仔素材-骨骼/腰带.xml" loadImmediate="false" itemID="6b20660d-00000338" lastModified="1797285389"/>
           <Include href="主角模板牛仔/牛仔素材-骨骼/右大腿.xml" loadImmediate="false" itemID="6b2065ab-00000332" lastModified="1797285291"/>
           <Include href="主角模板牛仔/牛仔素材-骨骼/右上臂.xml" loadImmediate="false" itemID="6b206661-0000033f" lastModified="1797285473"/>
+          <Include href="主角模板牛仔/牛仔素材-骨骼/右上臂2.xml" loadImmediate="false" itemID="6b206661-0000034f" lastModified="1797285473"/>
           <Include href="主角模板牛仔/牛仔素材-骨骼/右手.xml" loadImmediate="false" itemID="6b206669-00000343" lastModified="1797285481"/>
           <Include href="主角模板牛仔/牛仔素材-骨骼/右下臂.xml" loadImmediate="false" itemID="6b2065cd-00000335" lastModified="1797285325"/>
           <Include href="主角模板牛仔/牛仔素材-骨骼/右小腿.xml" loadImmediate="false" itemID="6b206587-0000032f" lastModified="1797285255"/>
@@ -162,36 +161,10 @@
           <Include href="主角模板牛仔/牛仔素材/Symbol 2.xml" loadImmediate="false" itemID="64cd34a5-00000237" lastModified="1728136072"/>
           <Include href="主角模板牛仔/牛仔素材/Symbol 435.xml" itemIcon="1" loadImmediate="false" itemID="64cd34a5-00000382" lastModified="1728136072"/>
           <Include href="主角模板牛仔/牛仔素材/Symbol 436.xml" itemIcon="1" loadImmediate="false" itemID="64cd34a5-00000383" lastModified="1728136072"/>
-          <Include href="主角模板牛仔/牛仔素材/Symbol 448.xml" loadImmediate="false" itemID="64cd34a5-0000038f" lastModified="1728136073"/>
-          <Include href="主角模板牛仔/牛仔素材/Symbol 449.xml" itemIcon="0" loadImmediate="false" itemID="64cd34a5-00000390" lastModified="1728136073"/>
-          <Include href="主角模板牛仔/牛仔素材/Symbol 451.xml" loadImmediate="false" itemID="64cd34a5-00000392" lastModified="1728136073"/>
-          <Include href="主角模板牛仔/牛仔素材/Symbol 454.xml" loadImmediate="false" itemID="64cd34a5-00000395" lastModified="1728136073"/>
-          <Include href="主角模板牛仔/牛仔素材/Symbol 459.xml" loadImmediate="false" itemID="64cd34a5-00000398" lastModified="1728136076"/>
-          <Include href="主角模板牛仔/牛仔素材/Symbol 462.xml" loadImmediate="false" itemID="64cd34a5-00000399" lastModified="1728136082"/>
           <Include href="主角模板牛仔/牛仔素材/Symbol 467.xml" itemIcon="1" loadImmediate="false" itemID="64cd34a5-0000039d" lastModified="1728136082"/>
           <Include href="主角模板牛仔/牛仔素材/Symbol 482.xml" itemIcon="1" loadImmediate="false" itemID="64cd34a5-0000039e" lastModified="1728136082"/>
-          <Include href="主角模板牛仔/牛仔素材/屁股.xml" itemIcon="1" loadImmediate="false" itemID="6b206600-00000337" lastModified="1797285376"/>
-          <Include href="主角模板牛仔/牛仔素材/身体.xml" itemIcon="1" loadImmediate="false" itemID="6b2064be-0000031c" lastModified="1797285054"/>
-          <Include href="主角模板牛仔/牛仔素材/手枪.xml" itemIcon="1" loadImmediate="false" itemID="6b206693-00000344" lastModified="1797285523"/>
-          <Include href="主角模板牛仔/牛仔素材/手枪mc.xml" loadImmediate="false" itemID="6b206709-00000346" lastModified="1797285641"/>
-          <Include href="主角模板牛仔/牛仔素材/头.xml" itemIcon="1" loadImmediate="false" itemID="6b2064a0-00000319" lastModified="1797285024"/>
-          <Include href="主角模板牛仔/牛仔素材/鞋子.xml" itemIcon="1" loadImmediate="false" itemID="6b206517-00000323" lastModified="1797285143"/>
-          <Include href="主角模板牛仔/牛仔素材/腰部.xml" itemIcon="1" loadImmediate="false" itemID="6b2064c4-0000031d" lastModified="1797285060"/>
-          <Include href="主角模板牛仔/牛仔素材/腰带.xml" itemIcon="1" loadImmediate="false" itemID="6b206611-00000339" lastModified="1797285393"/>
-          <Include href="主角模板牛仔/牛仔素材/右大腿.xml" itemIcon="1" loadImmediate="false" itemID="6b2065b2-00000333" lastModified="1797285298"/>
-          <Include href="主角模板牛仔/牛仔素材/右上臂.xml" itemIcon="1" loadImmediate="false" itemID="6b206661-00000340" lastModified="1797285473"/>
-          <Include href="主角模板牛仔/牛仔素材/右上臂2.xml" itemIcon="1" loadImmediate="false" itemID="6b20661c-0000033a" lastModified="1797285404"/>
-          <Include href="主角模板牛仔/牛仔素材/右手.xml" itemIcon="1" loadImmediate="false" itemID="6b206668-00000342" lastModified="1797285480"/>
-          <Include href="主角模板牛仔/牛仔素材/右手mc.xml" loadImmediate="false" itemID="6b206719-00000347" lastModified="1797285657"/>
-          <Include href="主角模板牛仔/牛仔素材/右下臂.xml" itemIcon="1" loadImmediate="false" itemID="6b2065d1-00000336" lastModified="1797285329"/>
-          <Include href="主角模板牛仔/牛仔素材/右小腿.xml" itemIcon="1" loadImmediate="false" itemID="6b206586-0000032e" lastModified="1797285254"/>
-          <Include href="主角模板牛仔/牛仔素材/左大腿.xml" itemIcon="1" loadImmediate="false" itemID="6b2065be-00000334" lastModified="1797285310"/>
+          <Include href="主角模板牛仔/牛仔素材/手枪.xml" loadImmediate="false" itemID="6b206693-00000344" lastModified="1797288169"/>
           <Include href="主角模板牛仔/牛仔素材/左轮弹匣.xml" itemIcon="1" loadImmediate="false" itemID="664ba901-0000042f" lastModified="1728136082"/>
-          <Include href="主角模板牛仔/牛仔素材/左上臂.xml" itemIcon="1" loadImmediate="false" itemID="6b206643-0000033c" lastModified="1797285443"/>
-          <Include href="主角模板牛仔/牛仔素材/左手.xml" itemIcon="1" loadImmediate="false" itemID="6b20651d-00000324" lastModified="1797285149"/>
-          <Include href="主角模板牛仔/牛仔素材/左手mc.xml" loadImmediate="false" itemID="6b206737-00000348" lastModified="1797285687"/>
-          <Include href="主角模板牛仔/牛仔素材/左下臂.xml" itemIcon="1" loadImmediate="false" itemID="6b20664e-0000033e" lastModified="1797285454"/>
-          <Include href="主角模板牛仔/牛仔素材/左小腿.xml" itemIcon="1" loadImmediate="false" itemID="6b206571-0000032d" lastModified="1797285233"/>
           <Include href="主角模板牛仔/透明控件.xml" loadImmediate="false" itemID="65f48901-0000022d" lastModified="1728136082"/>
           <Include href="主角模板牛仔/温彻斯特步枪.xml" loadImmediate="false" itemID="64cfe222-000018b4" lastModified="1728136082"/>
           <Include href="主角模板牛仔/又套一层的长枪.xml" loadImmediate="false" itemID="6641991b-00000223" lastModified="1728136082"/>
