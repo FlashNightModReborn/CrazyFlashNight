@@ -1,4 +1,4 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="主角模板牛仔/动作/骨骼动作模板" itemID="6701477d-00000709" lastModified="1728137485" lastUniqueIdentifier="2">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="主角模板牛仔/动作/骨骼动作模板" itemID="6701477d-00000709" lastModified="1797285984" lastUniqueIdentifier="2">
   <timeline>
     <DOMTimeline name="骨骼动作模板">
       <layers>
@@ -13,7 +13,7 @@
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/Symbol 446" symbolType="graphic" loop="loop">
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右手" symbolType="graphic" loop="loop">
                   <matrix>
                     <Matrix a="-0.356338500976563" b="0.338134765625" c="0.338134765625" d="0.356338500976563" tx="5.65" ty="-12.8"/>
                   </matrix>
@@ -28,11 +28,11 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 3" color="#DFB813">
+        <DOMLayer name="Layer 3" color="#DFB813" current="true" isSelected="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/Symbol 445" symbolType="graphic" loop="loop">
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右上臂" symbolType="graphic" loop="loop">
                   <matrix>
                     <Matrix a="-0.478652954101563" b="-0.113876342773438" c="-0.113876342773438" d="0.478652954101563" tx="7.1" ty="-48.8"/>
                   </matrix>
@@ -51,7 +51,7 @@
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/Symbol 444" symbolType="graphic" loop="loop">
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右下臂" symbolType="graphic" loop="loop">
                   <matrix>
                     <Matrix a="-0.356338500976563" b="0.338134765625" c="0.338134765625" d="0.356338500976563" tx="-7.4" ty="-26.1"/>
                   </matrix>
@@ -70,7 +70,7 @@
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/Symbol 443" symbolType="graphic" loop="loop">
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/腰带" symbolType="graphic" loop="loop">
                   <matrix>
                     <Matrix a="-0.494110107421875" d="0.494110107421875" tx="24.6" ty="-19.7"/>
                   </matrix>
@@ -96,7 +96,7 @@
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/Symbol 442" symbolType="graphic" loop="loop">
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右大腿" symbolType="graphic" loop="loop">
                   <matrix>
                     <Matrix a="-0.488983154296875" b="-0.0670928955078125" c="-0.0670928955078125" d="0.488983154296875" tx="17.75" ty="-15.05"/>
                   </matrix>
@@ -115,7 +115,7 @@
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/Symbol 441" symbolType="graphic" loop="loop">
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右小腿" symbolType="graphic" loop="loop">
                   <matrix>
                     <Matrix a="-0.476516723632813" b="-0.128707885742188" c="-0.128707885742188" d="0.476516723632813" tx="3.05" ty="22"/>
                   </matrix>
@@ -134,7 +134,7 @@
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/Symbol 431" symbolType="graphic" loop="loop">
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/鞋子" symbolType="graphic" loop="loop">
                   <matrix>
                     <Matrix a="-0.4918212890625" b="-0.0474853515625" c="-0.0474853515625" d="0.4918212890625" tx="-10.4" ty="55.45"/>
                   </matrix>
@@ -153,7 +153,7 @@
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/Symbol 440" symbolType="graphic" loop="loop">
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/屁股" symbolType="graphic" loop="loop">
                   <matrix>
                     <Matrix a="-0.494110107421875" d="0.494110107421875" tx="24.5" ty="-18.8"/>
                   </matrix>
@@ -168,11 +168,11 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 11" color="#CC96F1" current="true" isSelected="true">
+        <DOMLayer name="Layer 11" color="#CC96F1">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/Symbol 439" symbolType="graphic" loop="loop">
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/头" symbolType="graphic" loop="loop">
                   <matrix>
                     <Matrix a="-0.49066162109375" b="0.0206756591796875" c="0.0206756591796875" d="0.49066162109375" tx="14.65" ty="-58.4"/>
                   </matrix>
@@ -191,7 +191,7 @@
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/Symbol 438" symbolType="graphic" loop="loop">
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/身体" symbolType="graphic" loop="loop">
                   <matrix>
                     <Matrix a="-0.481277465820313" b="0.106460571289063" c="0.106460571289063" d="0.481277465820313" tx="20.65" ty="-33.35"/>
                   </matrix>
@@ -210,7 +210,7 @@
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/Symbol 437" symbolType="graphic" loop="loop">
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/腰部" symbolType="graphic" loop="loop">
                   <matrix>
                     <Matrix a="-0.481277465820313" b="0.106460571289063" c="0.106460571289063" d="0.481277465820313" tx="25.25" ty="-19.5"/>
                   </matrix>
@@ -243,7 +243,7 @@
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/Symbol 434" symbolType="graphic" loop="loop">
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左大腿" symbolType="graphic" loop="loop">
                   <matrix>
                     <Matrix a="-0.437332153320313" b="0.228240966796875" c="0.228240966796875" d="0.437332153320313" tx="31.35" ty="-13.4"/>
                   </matrix>
@@ -269,7 +269,7 @@
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/Symbol 432" symbolType="graphic" loop="loop">
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左小腿" symbolType="graphic" loop="loop">
                   <matrix>
                     <Matrix a="-0.475616455078125" b="-0.129989624023438" c="-0.129989624023438" d="0.475616455078125" tx="38.35" ty="15.2"/>
                   </matrix>
@@ -288,7 +288,7 @@
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/Symbol 431" symbolType="graphic" loop="loop">
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/鞋子" symbolType="graphic" loop="loop">
                   <matrix>
                     <Matrix a="-0.4931640625" b="0.017822265625" c="0.017822265625" d="0.4931640625" tx="29.75" ty="45.95"/>
                   </matrix>
@@ -314,7 +314,7 @@
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/Symbol 429" symbolType="graphic" loop="loop">
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左手" symbolType="graphic" loop="loop">
                   <matrix>
                     <Matrix a="-0.413177490234375" b="0.266067504882813" c="0.266067504882813" d="0.413177490234375" tx="32.1" ty="-21"/>
                   </matrix>
@@ -333,7 +333,7 @@
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/Symbol 428" symbolType="graphic" loop="loop">
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左下臂" symbolType="graphic" loop="loop">
                   <matrix>
                     <Matrix a="-0.389389038085938" b="0.299560546875" c="0.299560546875" d="0.389389038085938" tx="17.35" ty="-30.55"/>
                   </matrix>
@@ -352,7 +352,7 @@
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/Symbol 427" symbolType="graphic" loop="loop">
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左上臂" symbolType="graphic" loop="loop">
                   <matrix>
                     <Matrix a="-0.476364135742188" b="-0.1239013671875" c="-0.1239013671875" d="0.476364135742188" tx="23.35" ty="-52.05"/>
                   </matrix>
