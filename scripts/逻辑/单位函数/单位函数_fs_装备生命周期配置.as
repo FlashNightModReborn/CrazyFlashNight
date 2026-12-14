@@ -126,7 +126,7 @@
                     子弹属性.击中后子弹的效果 = 子弹参数对象.bullethit != undefined ? 子弹参数对象.bullethit : "";
                     子弹属性.Z轴攻击范围 = 子弹参数对象.range != undefined ? 子弹参数对象.range : 300;
                     子弹属性.击倒率 = 子弹参数对象.impact != undefined ? 子弹参数对象.impact : 1;
-                    子弹属性.水平击退速度 = 子弹参数对象.knockback != undefined ? 子弹参数对象.knockback : 0;
+                    子弹属性.水平击退速度 = 子弹参数对象.knockback != undefined ? 子弹参数对象.knockback : 10;
                     子弹属性.子弹威力 = (子弹威力文本.indexOf("%") === 子弹威力文本.length - 1 && 威力百分比 > 0)
                         ? (威力百分比 / 100 * 威力基数) : Number(子弹威力);
                     // 伤害类型和魔法属性

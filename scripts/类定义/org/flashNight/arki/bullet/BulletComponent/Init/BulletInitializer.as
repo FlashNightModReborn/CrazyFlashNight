@@ -323,10 +323,11 @@ class org.flashNight.arki.bullet.BulletComponent.Init.BulletInitializer {
      * @param Obj {Object} 子弹对象
      */
     public static function calculateKnockback(Obj:Object):Void {
-        if (!(Obj.水平击退速度 >= 0)) {
+        var hor:Number = Number(Obj.水平击退速度);
+        if (isNaN(hor) || hor < 0) {
             Obj.水平击退速度 = 10;
         } else {
-            Obj.水平击退速度 = Math.min(Obj.水平击退速度, BulletInitializer.maxHor);
+            Obj.水平击退速度 = (hor > BulletInitializer.maxHor) ? BulletInitializer.maxHor : hor;
         }
         Obj.垂直击退速度 = Obj.垂直击退速度 | 0;
         Obj.垂直击退速度 = Math.min(Obj.垂直击退速度, BulletInitializer.maxVer);
