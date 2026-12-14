@@ -194,6 +194,7 @@ Runner 验证 exact SDK resolver 与串行 xUnit 策略，再从仓库根执行 
 | `<root>` | 基础设施与跨域冒烟 |
 | `AgentRuntime/` | pipe、adapter、credential、lease、runner 与生命周期 |
 | `Audio/` | managed bridge、qualification 合同与恢复语义 |
+| `Audio.Portable/` | 普通 .NET 复用音频与点歌机测试，设备和宿主定时器需另验 |
 | `Bus/` | Router、HTTP、XMLSocket 与消息边界 |
 | `Config/` | 配置解析、默认值、环境覆盖和用户偏好 |
 | `Contracts/` | 跨层 schema 与固定 envelope |
@@ -203,6 +204,7 @@ Runner 验证 exact SDK resolver 与串行 xUnit 策略，再从仓库根执行 
 | `Guardian/` | 窗口、HUD、Panel、焦点、DPI、地图和输入 |
 | `Infrastructure/` | 进程、文件、时间和平台设施 |
 | `RagTerminal/` | 通讯终端 exe 发现/拉起/健康轮询与存档绑定 |
+| `RecoveryLifecycle.Host/` | 普通 .NET 运行画面捕获恢复事务及其生命周期测试 |
 | `Save/` | Protocol 2、SOL 定位、备份与 repair |
 | `Tasks/` | Flash/Host 领域任务及解析边界 |
 | `TooltipService.Host/` | Linux 可运行的生产 TooltipService / ClearScript、Fake Flash 协议与异步生命周期测试 |

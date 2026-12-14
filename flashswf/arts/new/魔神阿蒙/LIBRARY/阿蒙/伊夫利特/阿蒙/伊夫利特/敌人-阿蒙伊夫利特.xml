@@ -1,6 +1,6 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/伊夫利特/阿蒙/伊夫利特/敌人-阿蒙伊夫利特" itemID="6b1eed62-7fffffff" linkageExportForAS="true" linkageIdentifier="敌人-阿蒙伊夫利特" lastModified="1797253189" lastUniqueIdentifier="5">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/伊夫利特/阿蒙/伊夫利特/敌人-阿蒙伊夫利特" itemID="6b1eed62-7fffffff" linkageExportForAS="true" linkageIdentifier="敌人-阿蒙伊夫利特" lastModified="1797255780" lastUniqueIdentifier="5">
   <timeline>
-    <DOMTimeline name="阿蒙/伊夫利特/敌人-阿蒙伊夫利特" currentFrame="31">
+    <DOMTimeline name="阿蒙/伊夫利特/敌人-阿蒙伊夫利特" currentFrame="107">
       <layers>
         <DOMLayer name="Labels Layer" color="#F95194">
           <frames>
@@ -90,7 +90,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="代码层" color="#F5BD1D" autoNamed="false">
+        <DOMLayer name="代码层" color="#F5BD1D" current="true" isSelected="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <Actionscript>
@@ -157,13 +157,13 @@ if(难度档 == undefined || 难度档 == ""){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 3" color="#CBE269" locked="true">
+        <DOMLayer name="Layer 3" color="#CBE269">
           <frames>
             <DOMFrame index="0" duration="120" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/眷属单刀/Symbol 50" name="人物文字信息" selected="true" centerPoint3DX="88" centerPoint3DY="-231.55">
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属单刀/Symbol 50" name="人物文字信息" centerPoint3DX="88" centerPoint3DY="-277.15">
                   <matrix>
-                    <Matrix ty="-210.15"/>
+                    <Matrix ty="-255.75"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -176,11 +176,11 @@ if(难度档 == undefined || 难度档 == ""){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 4" color="#C77188" locked="true">
+        <DOMLayer name="Layer 4" color="#C77188">
           <frames>
             <DOMFrame index="0" duration="120" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/眷属单刀/Symbol 970" selected="true" symbolType="button">
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属单刀/Symbol 970" symbolType="button">
                   <matrix>
                     <Matrix a="3.176513671875" d="3.83999633789063" tx="-33.4" ty="-117.25"/>
                   </matrix>
@@ -204,13 +204,13 @@ if(难度档 == undefined || 难度档 == ""){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 5" color="#6796DF" locked="true" outline="true" useOutlineView="true">
+        <DOMLayer name="Layer 5" color="#6796DF" outline="true" useOutlineView="true">
           <frames>
             <DOMFrame index="0" duration="88" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/眷属单刀/Symbol 37" name="area" selected="true" centerPoint3DX="-12.7" centerPoint3DY="-191">
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属单刀/Symbol 37" name="area" centerPoint3DX="-12.7" centerPoint3DY="-208">
                   <matrix>
-                    <Matrix a="3.176513671875" d="6.15168762207031" tx="-38.4" ty="-165.6"/>
+                    <Matrix a="3.176513671875" d="6.54536437988281" tx="-38.4" ty="-182.6"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -235,7 +235,7 @@ if(难度档 == undefined || 难度档 == ""){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 6" color="#9EF477" locked="true">
+        <DOMLayer name="Layer 6" color="#9EF477">
           <frames>
             <DOMFrame index="0" duration="29" keyMode="9728">
               <elements>
@@ -283,7 +283,7 @@ if(难度档 == undefined || 难度档 == ""){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 7" color="#D15C9E" locked="true">
+        <DOMLayer name="Layer 7" color="#D15C9E">
           <frames>
             <DOMFrame index="0" duration="29" keyMode="9728">
               <elements>
@@ -302,7 +302,7 @@ if(难度档 == undefined || 难度档 == ""){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 8" color="#59B48B" locked="true">
+        <DOMLayer name="Layer 8" color="#59B48B">
           <frames>
             <DOMFrame index="0" duration="29" keyMode="9728">
               <elements>
@@ -337,7 +337,7 @@ if(难度档 == undefined || 难度档 == ""){
             </DOMFrame>
             <DOMFrame index="95" duration="9" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/眷属单刀/Symbol 491" name="area" selected="true" centerPoint3DX="7.1" centerPoint3DY="13.35">
+                <DOMSymbolInstance libraryItemName="阿蒙/眷属单刀/Symbol 491" name="area" centerPoint3DX="7.1" centerPoint3DY="13.35">
                   <matrix>
                     <Matrix a="3.62112426757813" d="4.38069152832031" tx="-7.15" ty="-0.85"/>
                   </matrix>
@@ -358,13 +358,13 @@ if(难度档 == undefined || 难度档 == ""){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 10" color="#7967A3" current="true" isSelected="true">
+        <DOMLayer name="Layer 10" color="#7967A3">
           <frames>
             <DOMFrame index="0" duration="9" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/伊夫利特/阿蒙/伊夫利特/man-移动" name="man" centerPoint3DX="-11.15" centerPoint3DY="-92.45">
+                <DOMSymbolInstance libraryItemName="阿蒙/伊夫利特/阿蒙/伊夫利特/man-移动" name="man" centerPoint3DX="-20.9" centerPoint3DY="-110.5">
                   <matrix>
-                    <Matrix a="1.91300964355469" d="1.91300964355469" tx="-10.65" ty="-0.85"/>
+                    <Matrix a="2.478271484375" d="2.478271484375" tx="-19.85" ty="8.2"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -377,9 +377,9 @@ if(难度档 == undefined || 难度档 == ""){
             </DOMFrame>
             <DOMFrame index="9" duration="10" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/伊夫利特/阿蒙/伊夫利特/man-移动" name="man" selected="true" centerPoint3DX="-11.15" centerPoint3DY="-92.45">
+                <DOMSymbolInstance libraryItemName="阿蒙/伊夫利特/阿蒙/伊夫利特/man-移动" name="man" selected="true" centerPoint3DX="-20.9" centerPoint3DY="-110.5">
                   <matrix>
-                    <Matrix a="1.91300964355469" d="1.91300964355469" tx="-10.65" ty="-0.85"/>
+                    <Matrix a="2.478271484375" d="2.478271484375" tx="-19.85" ty="8.2"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -392,9 +392,9 @@ if(难度档 == undefined || 难度档 == ""){
             </DOMFrame>
             <DOMFrame index="19" duration="10" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/伊夫利特/阿蒙/伊夫利特/man-移动" name="man" centerPoint3DX="-11.15" centerPoint3DY="-92.45">
+                <DOMSymbolInstance libraryItemName="阿蒙/伊夫利特/阿蒙/伊夫利特/man-移动" name="man" selected="true" centerPoint3DX="-20.9" centerPoint3DY="-110.5">
                   <matrix>
-                    <Matrix a="1.91300964355469" d="1.91300964355469" tx="-10.65" ty="-0.85"/>
+                    <Matrix a="2.478271484375" d="2.478271484375" tx="-19.85" ty="8.2"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -410,9 +410,9 @@ if(难度档 == undefined || 难度档 == ""){
             </DOMFrame>
             <DOMFrame index="37" duration="14" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/伊夫利特/阿蒙/伊夫利特/man-攻击" name="man" selected="true" centerPoint3DX="-10.75" centerPoint3DY="-92.45">
+                <DOMSymbolInstance libraryItemName="阿蒙/伊夫利特/阿蒙/伊夫利特/man-攻击" name="man" selected="true" centerPoint3DX="-19.8" centerPoint3DY="-110.5">
                   <matrix>
-                    <Matrix a="1.91300964355469" d="1.91300964355469" tx="-10.65" ty="-0.85"/>
+                    <Matrix a="2.478271484375" d="2.478271484375" tx="-19.85" ty="8.2"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -428,9 +428,9 @@ if(难度档 == undefined || 难度档 == ""){
             </DOMFrame>
             <DOMFrame index="61" duration="43" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/伊夫利特/阿蒙/伊夫利特/man-移动" name="man" centerPoint3DX="-11.15" centerPoint3DY="-92.45">
+                <DOMSymbolInstance libraryItemName="阿蒙/伊夫利特/阿蒙/伊夫利特/man-移动" name="man" centerPoint3DX="-20.9" centerPoint3DY="-110.5">
                   <matrix>
-                    <Matrix a="1.91300964355469" d="1.91300964355469" tx="-10.65" ty="-0.85"/>
+                    <Matrix a="2.478271484375" d="2.478271484375" tx="-19.85" ty="8.2"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -443,9 +443,9 @@ if(难度档 == undefined || 难度档 == ""){
             </DOMFrame>
             <DOMFrame index="104" duration="16" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/伊夫利特/阿蒙/伊夫利特/man-死亡" name="man" selected="true" centerPoint3DX="-10.75" centerPoint3DY="-92.2">
+                <DOMSymbolInstance libraryItemName="阿蒙/伊夫利特/阿蒙/伊夫利特/man-死亡" name="man" centerPoint3DX="-19.8" centerPoint3DY="-110.2">
                   <matrix>
-                    <Matrix a="1.91300964355469" d="1.91300964355469" tx="-10.65" ty="-0.85"/>
+                    <Matrix a="2.478271484375" d="2.478271484375" tx="-19.85" ty="8.2"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>

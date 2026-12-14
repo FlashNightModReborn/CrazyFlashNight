@@ -11,6 +11,8 @@ export const DEFAULT_FIELD_REGISTRY: FieldRegistry = {
     "capacity",
     "split",
     "diffusion",
+    "aiRangeX",
+    "aiRangeMinX",
     "velocity",
     "bulletsize",
     "impact",

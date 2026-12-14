@@ -1088,6 +1088,8 @@ TimePool 改动必须同时覆盖 XML 全量配置、AS2 连续/重入/重叠/�
 
 各领域派生门索引（细节归各领域章节，不重复复制）：
 
+- [公共技能库](../tools/skill_catalog/README.md) 从已注册 XFL、发布 SWF、AS2 角色技能表和装备 XML 自动生成。涉及技能时序、冷却、伤害函数或替换动作时，运行 `python -B -X utf8 -m tools.skill_catalog` 和同命令加 `--check`。本地快照位于 `tmp/skill-catalog/`，只提交真源与相应发布资产。帧调用位置与实机命中分开验证。
+
 - 武器 balance roundtrip/sync：`npm run roundtrip-check`、`npm run balance-sync -- --check`、`npm run balance-check`（工作目录 `tools/cf7-balance-tool`），见 [XML、数值与游戏内容](#data)。
 - Arena 派生链同步门（P5 current）：`derive-arena-meta-teams.js --check` 对 `data/arena/meta_teams.json` 与 `launcher/web/modules/arena-meta-rosters.js` 做 exact 字节比较，`derive-arena-factions.js --check` 同样校验 `data/arena/arena_factions.json` → `launcher/web/modules/arena-factions.js`；
   release prepare 按依赖顺序重建它们及 custom presets/unit catalog/parameter presets，release policy 与 runtime-inputs v2 将真源、生成器和输出纳入闭包。触及 `data/stages/**` 或 faction JSON 后先重跑对应生成器、审核 tracked 差量，再跑全部 `--check` 与 Arena harness；任何 stale/missing 输出必须非零失败，生成物禁止手改。

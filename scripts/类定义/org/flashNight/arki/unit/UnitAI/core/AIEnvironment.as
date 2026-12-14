@@ -138,4 +138,19 @@ class org.flashNight.arki.unit.UnitAI.core.AIEnvironment {
     public static function getFirstBagVacancy():Number {
         return _root.物品栏.背包.getFirstVacancy();
     }
+    // Hero 管线也服务于其他人形单位，策略只供当前由 AI 操控的出战佣兵及角斗场佣兵。
+    public static function isAutonomousMercenary(actor:MovieClip):Boolean {
+        return (actor.是否为佣兵 === true || actor.__mercArenaOpponent === true)
+            && actor.操控编号 == -1 && actor._name != _root.控制目标;
+    }
+    // 这里只检查可由普通技能路由执行的主动技能。选招后仍由原有角色脚本结算。
+    public static function canOfferSkill(actor:MovieClip, sk:Object):Boolean {
+        if (sk == null || sk._type != null || sk.空中限定 === true || sk.被动 != null
+                || (sk.贴地限定 === true && actor.浮空 === true)) return false;
+        if (sk.消耗 > 0 && !(actor.mp >= sk.消耗)) return false;
+        if (sk.技能名 == "能量盾") return !!actor.魔法抗性 && actor.buffManager != null
+            && actor.buffManager.getBuffById("技能_能量盾抗性") == null;
+        if (sk.技能名 == "兴奋剂") return actor.hp > 10 && actor.buffManager != null;
+        return true;
+    }
 }

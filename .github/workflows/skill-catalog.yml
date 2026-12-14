@@ -1,0 +1,57 @@
+name: Skill catalog
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: &skill_inputs
+      - 'flashswf/arts/things0/**'
+      - 'flashswf/arts/things0.swf'
+      - 'flashswf/arts/new/Codex专用素材/**'
+      - 'flashswf/arts/new/Codex专用素材.swf'
+      - 'scripts/**/*.as'
+      - 'data/skills/**'
+      - 'data/items/**/*.xml'
+      - 'tools/skill_catalog/**'
+      - 'scripts/compile_test.ps1'
+      - 'scripts/publish-asloader-modules.ps1'
+      - '.github/workflows/skill-catalog.yml'
+  push:
+    branches: [main]
+    paths: *skill_inputs
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/skill_catalog/
+            /data/skills/
+            /data/items/
+            /scripts/类定义/
+            /scripts/逻辑/
+            /scripts/展现/
+            /scripts/通信/
+            /scripts/引擎/
+            /scripts/compile_test.ps1
+            /scripts/publish-asloader-modules.ps1
+            /flashswf/arts/things0.swf
+            /flashswf/arts/things0/DOMDocument.xml
+            /flashswf/arts/things0/LIBRARY/
+            /flashswf/arts/new/Codex专用素材.swf
+            /flashswf/arts/new/Codex专用素材/DOMDocument.xml
+            /flashswf/arts/new/Codex专用素材/LIBRARY/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -B -m unittest discover -s tools/skill_catalog -v
+      - run: python -B -m tools.skill_catalog
+      - run: python -B -m tools.skill_catalog --check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: skill-catalog
+          path: tmp/skill-catalog/skills.v1.json
+          if-no-files-found: error

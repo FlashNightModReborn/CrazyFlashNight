@@ -1,4 +1,5 @@
 ﻿import org.flashNight.arki.unit.UnitAI.core.AIContext;
+import org.flashNight.arki.unit.UnitAI.core.AIEnvironment;
 import org.flashNight.arki.unit.UnitAI.core.UnitAIData;
 import org.flashNight.arki.unit.UnitAI.combat.DecisionTrace;
 import org.flashNight.arki.unit.UnitAI.combat.WeaponEvaluator;
@@ -104,6 +105,15 @@ class org.flashNight.arki.unit.UnitAI.combat.strategies.ReloadStrategy {
         // 注意：两者是互斥竞争关系（Boltzmann 只选一个），不会双重执行。
         //       如果改为 if/else 互斥注入，低经验 AI 将无法触发普通换弹兜底。
         var sk:Object = _findReloadSkill(ctx);
+        // 普通技能源也可能给出同一招。保留一份选择权，普通换弹仍可竞争。
+        if (sk != null && AIEnvironment.isAutonomousMercenary(ctx.self)) {
+            for (var n:Number = 0; n < out.length; n++) {
+                if (out[n].skill === sk) {
+                    sk = null;
+                    break;
+                }
+            }
+        }
         if (sk != null) {
             out.push({
                 name: sk.技能名, type: "skill", priority: 1,
@@ -133,6 +143,7 @@ class org.flashNight.arki.unit.UnitAI.combat.strategies.ReloadStrategy {
         for (var i:Number = 0; i < skills.length; i++) {
             var sk:Object = skills[i];
             if (sk.功能 != "换弹") continue;
+            if (AIEnvironment.isAutonomousMercenary(ctx.self) && !AIEnvironment.canOfferSkill(ctx.self, sk)) continue;
             if (xDist < sk.距离min || xDist > sk.距离max) continue;
             if (!isNaN(sk.上次使用时间) && (nowMs - sk.上次使用时间 <= sk.冷却 * 1000)) continue;
             return sk;

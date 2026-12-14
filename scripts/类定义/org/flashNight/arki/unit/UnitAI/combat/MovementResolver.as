@@ -72,21 +72,34 @@ class org.flashNight.arki.unit.UnitAI.combat.MovementResolver {
      * @param wantZ  Z轴意图: -1=上, 0=无, 1=下
      * @param goalX  可选的长期目标X（如撤退锚点）；仅用于脱困绕行偏置
      * @param goalZ  可选的长期目标Z（如撤退锚点）；仅用于脱困绕行偏置
+     * @param mercChase  仅由 Hero 追击显式启用，省略保持既有边界避让
      * @return Number  0=正常, 1=X轴沿墙滑行, 2=角落突围
      */
     public static function applyBoundaryAwareMovement(
         data:UnitAIData, self:MovieClip,
         wantX:Number, wantZ:Number,
-        goalX:Number, goalZ:Number
+        goalX:Number, goalZ:Number, mercChase:Boolean, supportStep:Boolean
     ):Number {
         var MARGIN:Number = 80;
         var xBlocked:Boolean = false;
+        var followEdge:Boolean = false;
 
         // ── Phase 0: 障碍物/边界脱困（在被阻/卡死时触发）──
         // 说明：边界贴墙可用 bnd* 直接判断，但地图障碍需要碰撞探测。
         // 这里不引入 getWalkableDirections（8向全探测太重），仅在"方向不可走/确实卡死"时用少量 probe。
         var frameNow:Number = AIEnvironment.getFrame();
         var trying:Boolean = (wantX != 0 || wantZ != 0);
+        var chaseLine:Boolean = AIEnvironment.isAutonomousMercenary(self) && mercChase === true && self.操控编号 == -1
+            && data.target != null && data.target.hp > 0 && data.target._parent === self._parent
+            && Math.abs(data.y - data.z) <= 1;
+        // 只在原脱困方向已和当前追击目标相反、且下一段确实可通行时提前交回追击。
+        if (chaseLine && trying && frameNow < data._unstuckUntilFrame
+            && data._unstuckUntilFrame - frameNow <= 16 && wantX * data._unstuckX < 0
+            && wantX * data.diff_x > data.xrange && Mover.isDirectionWalkable(self, wantX, wantZ, 45)) {
+            data._unstuckUntilFrame = 0;
+            data._noProgressCount = 0;
+            data._xNoProgressCount = 0;
+        }
         if (trying && self.状态 != "技能" && self.状态 != "战技") {
             // 脱困窗口内：直接复用上次方向（避免重复 hitTest）
             if (frameNow < data._unstuckUntilFrame) {
@@ -147,6 +160,20 @@ class org.flashNight.arki.unit.UnitAI.combat.MovementResolver {
                 data._lastProgressZ = curPlaneZ;
 
                 var stuck:Boolean = data.stuckProbeByCurrentPosition(true, 6, 3, 4);
+
+                // 目标靠近上下边线时，80px 是转向裕量。若前方可走且并未卡住，
+                // 按原追击方向接近，避免在裕量两侧反复折返。脱困窗口沿用原逻辑。
+                if (mercChase === true && wantZ != 0 && bndMaybe && !blockedAhead && !noProgress && !stuck
+                    && (self.是否为佣兵 === true || self.__mercArenaOpponent === true
+                        || (self.unitAI.type == "Hero" && self._name != _root.控制目标
+                            && data.target._parent === self._parent && !data.target.element
+                            && data.target.是否为敌人 !== self.是否为敌人)) && self.操控编号 == -1
+                    && data.target != null && data.target.hp > 0 && Math.abs(data.y - data.z) <= 1) {
+                    var spaceZ:Number = wantZ < 0 ? data.bndUpDist : data.bndDownDist;
+                    var towardZ:Number = data.diff_z * wantZ;
+                    var groundSpace:Number = spaceZ + (data.y - data.z) * wantZ;
+                    followEdge = spaceZ < MARGIN && towardZ > 5 && towardZ <= groundSpace;
+                }
 
                 if (blockedAhead || noProgress || stuck) {
                     var oldWX:Number = wantX;
@@ -303,6 +330,17 @@ class org.flashNight.arki.unit.UnitAI.combat.MovementResolver {
             xBlocked = true;
         }
 
+        if (xBlocked && chaseLine && data.diff_x * wantX > data.xrange
+                && (wantX < 0 ? data.bndLeftDist : data.bndRightDist) > 25
+                && Mover.isDirectionWalkable(self, wantX, wantZ, 24)) {
+            xBlocked = false;
+        }
+        // 有效纵深内消掉反向的软边界脉冲，避免边缘原地来回试探。
+        if (chaseLine && !xBlocked && wantZ != 0 && data.diff_z * wantZ > 0
+                // 5px 死区内仅对本轮实际选中的同伴错位步消抖。
+                && (data.absdiff_z > 5 || (supportStep === true && wantX * data.diff_x > 0 && data.supportLane == wantZ))
+                && data.absdiff_z <= data.zrange && frameNow >= data._unstuckUntilFrame
+                && (wantZ < 0 ? data.bndUpDist : data.bndDownDist) < MARGIN) wantZ = 0;
         // ── Phase 2: X轴被阻时注入Z逃脱分量 ──
         if (xBlocked && wantX != 0 && wantZ == 0) {
             if (goalZ != null && !isNaN(goalZ) && Math.abs(goalZ - data.z) > 8) {
@@ -315,9 +353,10 @@ class org.flashNight.arki.unit.UnitAI.combat.MovementResolver {
         }
 
         // ── Phase 3: Z轴输出（含自动重定向）──
+        if (xBlocked) followEdge = false;
         var zBlocked:Boolean = false;
         if (wantZ < 0) {
-            if (data.bndUpDist >= MARGIN) {
+            if (followEdge || data.bndUpDist >= MARGIN) {
                 self.上行 = true;
             } else if (data.bndDownDist >= MARGIN) {
                 self.下行 = true;
@@ -325,7 +364,7 @@ class org.flashNight.arki.unit.UnitAI.combat.MovementResolver {
                 zBlocked = true;
             }
         } else if (wantZ > 0) {
-            if (data.bndDownDist >= MARGIN) {
+            if (followEdge || data.bndDownDist >= MARGIN) {
                 self.下行 = true;
             } else if (data.bndUpDist >= MARGIN) {
                 self.上行 = true;

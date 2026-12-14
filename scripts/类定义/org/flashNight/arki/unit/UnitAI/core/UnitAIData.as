@@ -74,6 +74,7 @@ class org.flashNight.arki.unit.UnitAI.core.UnitAIData{
 
     // 统一动作决策管线（ActionArbiter）
     public var arbiter:ActionArbiter;
+    public var supportLane:Number = 0; // 同一目标的后到者沿相邻纵深接敌
 
     // 已施放的全局buff技能（单次施放保护，fight-scoped）
     public var _usedGlobalBuffs:Object;
@@ -456,5 +457,8 @@ class org.flashNight.arki.unit.UnitAI.core.UnitAIData{
         return this._stuckCheckCount >= minStuckCount;
     }
 
-}
+    // 近身动作的短窗口属于当前 AI 实例，不写入角色或跨场景继承。
+    public var closeCombatUntil:Number = 0;
+    public var closeCombatReach:Number = 0;
 
+}

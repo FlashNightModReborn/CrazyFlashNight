@@ -23,6 +23,7 @@
       <split>3</split>
       <diffusion>5</diffusion>
       <interval>200</interval>
+      <aiRangeX>110</aiRangeX>
       <velocity>0</velocity>
       <bullet>近战联弹</bullet>
       <sound>僵尸割草机音效.waz</sound>
@@ -125,6 +126,7 @@
       <split>3</split>
       <diffusion>5</diffusion>
       <interval>200</interval>
+      <aiRangeX>130</aiRangeX>
       <velocity>0</velocity>
       <bullet>近战联弹</bullet>
       <sound>僵尸割草机音效.waz</sound>
@@ -199,6 +201,7 @@
       <split>3</split>
       <diffusion>5</diffusion>
       <interval>200</interval>
+      <aiRangeX>90</aiRangeX>
       <velocity>0</velocity>
       <bullet>近战联弹</bullet>
       <sound>混凝土切割机音效.waz</sound>
@@ -343,6 +346,8 @@
       <split>1</split>
       <diffusion>360</diffusion>
       <interval>30</interval>
+      <aiRangeX>110</aiRangeX>
+      <aiRangeMinX>70</aiRangeMinX>
       <velocity>0</velocity>
       <bullet>近战子弹</bullet>
       <bulletrename>近战</bulletrename>
@@ -400,6 +405,8 @@
       <split>4</split>
       <diffusion>5</diffusion>
       <interval>200</interval>
+      <aiRangeX>100</aiRangeX>
+      <aiRangeMinX>40</aiRangeMinX>
       <velocity>0</velocity>
       <bullet>近战联弹</bullet>
       <sound>混凝土切割机音效.waz</sound>
@@ -594,6 +601,8 @@
       <split>3</split>
       <diffusion>1</diffusion>
       <interval>2000</interval>
+      <aiRangeX>165</aiRangeX>
+      <aiRangeMinX>130</aiRangeMinX>
       <velocity>0</velocity>
       <bullet>近战联弹</bullet>
       <bulletrename>近战</bulletrename>

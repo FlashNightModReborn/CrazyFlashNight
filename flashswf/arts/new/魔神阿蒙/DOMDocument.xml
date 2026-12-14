@@ -139,7 +139,7 @@
           <Include href="阿蒙/地形灼烧发生器 副本.xml" itemID="6b1e5ce2-0000155d"/>
           <Include href="阿蒙/地形灼烧发生器/控制.xml" loadImmediate="false" itemID="6b0ad070-0000d00a"/>
           <Include href="阿蒙/敌人-阿蒙-二阶段.xml" itemID="6b0a0000-3b8b78c1" lastModified="1797153414"/>
-          <Include href="阿蒙/敌人-阿蒙-一阶段.xml" itemID="6b1bedb8-000009e2" lastModified="1797252717"/>
+          <Include href="阿蒙/敌人-阿蒙-一阶段.xml" itemID="6b1bedb8-000009e2" lastModified="1797255366"/>
           <Include href="阿蒙/二阶段/Symbol 1.xml" itemIcon="1" loadImmediate="false" itemID="6b1bedb8-000009ee" lastModified="1701332846"/>
           <Include href="阿蒙/二阶段/Symbol 35.xml" loadImmediate="false" itemID="6b1bedb8-000009dd" lastModified="1701332846"/>
           <Include href="阿蒙/二阶段/Symbol 38.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-3706eef8" lastModified="1701332846"/>
@@ -328,7 +328,7 @@
           <Include href="阿蒙/二阶段/思考标签.xml" loadImmediate="false" itemID="6b1bedb8-000009dc" lastModified="1745151929"/>
           <Include href="阿蒙/二阶段/特效文件/圆状气爆.xml" loadImmediate="false" itemID="6b0a0000-7426ff2d" lastModified="1729786145"/>
           <Include href="阿蒙/攻击动作.xml" loadImmediate="false" itemID="6b1bedb8-000009e4"/>
-          <Include href="阿蒙/火精灵/阿蒙/火精灵/man-攻击.xml" loadImmediate="false" itemID="6b1ee9e5-00000693" lastModified="1797254524"/>
+          <Include href="阿蒙/火精灵/阿蒙/火精灵/man-攻击.xml" loadImmediate="false" itemID="6b1ee9e5-00000693" lastModified="1797255707"/>
           <Include href="阿蒙/火精灵/阿蒙/火精灵/man-死亡.xml" loadImmediate="false" itemID="6b1ee9e5-00000694" lastModified="1797188461"/>
           <Include href="阿蒙/火精灵/阿蒙/火精灵/man-移动.xml" loadImmediate="false" itemID="6b1ee9e5-00000692" lastModified="1797188273"/>
           <Include href="阿蒙/火精灵/阿蒙/火精灵/敌人-阿蒙火精灵.xml" itemID="6b1eed62-4fbc099c" lastModified="1797254122"/>
@@ -528,7 +528,7 @@
           <Include href="阿蒙/伊夫利特/阿蒙/伊夫利特/man-攻击.xml" loadImmediate="false" itemID="6b1ee9e6-00000696" lastModified="1797254507"/>
           <Include href="阿蒙/伊夫利特/阿蒙/伊夫利特/man-死亡.xml" loadImmediate="false" itemID="6b1ee9e6-00000697" lastModified="1797252689"/>
           <Include href="阿蒙/伊夫利特/阿蒙/伊夫利特/man-移动.xml" loadImmediate="false" itemID="6b1ee9e6-00000695" lastModified="1797252791"/>
-          <Include href="阿蒙/伊夫利特/阿蒙/伊夫利特/敌人-阿蒙伊夫利特.xml" itemID="6b1eed62-7fffffff" lastModified="1797253189"/>
+          <Include href="阿蒙/伊夫利特/阿蒙/伊夫利特/敌人-阿蒙伊夫利特.xml" itemID="6b1eed62-7fffffff" lastModified="1797255780"/>
           <Include href="阿蒙/阴影.xml" loadImmediate="false" itemID="6b1bedb8-000009ed"/>
           <Include href="阿蒙/重复项目文件夹/元件 1.xml" loadImmediate="false" itemID="6b0a0000-7fffffff" lastModified="1770046795"/>
           <Include href="阿蒙/子弹素材/Symbol 13.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-508ad1e5"/>
@@ -953,6 +953,7 @@
      </extendedSwatchLists>
      <PrinterSettings/>
      <publishHistory>
+          <PublishItem publishSize="1904095" publishTime="1797254534"/>
           <PublishItem publishSize="1904081" publishTime="1797253455"/>
           <PublishItem publishSize="1175188" publishTime="1797153355"/>
           <PublishItem publishSize="1010592" publishTime="1797063491"/>
@@ -972,6 +973,5 @@
           <PublishItem publishSize="1009647" publishTime="1797005944"/>
           <PublishItem publishSize="1009492" publishTime="1797002692"/>
           <PublishItem publishSize="1009502" publishTime="1797002447"/>
-          <PublishItem publishSize="1009506" publishTime="1797002353"/>
      </publishHistory>
 </DOMDocument>
