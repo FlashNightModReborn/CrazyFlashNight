@@ -303,9 +303,6 @@
 .npcshop-panel .npcshop-catalog-grid.item-grid-compact .npcshop-catalog-card .item-card-compact-price {
     padding:0 1px;
 }
-.npcshop-panel .npcshop-catalog-grid.item-grid-compact .npcshop-catalog-card:has(.balance-weight-badge):not(:has(.procurement-highlight-badge)) .item-card-compact-price {
-    max-width:calc(100% - 2px);
-}
 .npcshop-panel .npcshop-owned-grid.item-grid-compact {
     --workbench-compact-tile-size:40px;
     --workbench-compact-frame-size:34px;

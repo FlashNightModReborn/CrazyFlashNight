@@ -20,6 +20,6 @@ if ($null -eq $openingWave -or $openingWave.WaveInformation.FinishRequirement -n
     -SuiteRelativePaths @('scripts/类定义/org/flashNight/arki/scene/StageMControlRoomTest.as') `
     -SuiteFqns @('org.flashNight.arki.scene.StageMControlRoomTest') `
     -AdditionalAsRelativePaths @('scripts/类定义/org/flashNight/arki/scene/WaveSpawner.as') `
-    -ExpectedTracePatterns @('(?m)^StageMControlRoomTest Tests Passed: 2\r?$', '(?m)^StageMControlRoomTest Tests Failed: 0\r?$') `
-    -SuccessSummary '2/2 interaction-gated first-wave assertions plus exact control-room XML contract; no full game claim' `
+    -ExpectedTracePatterns @('(?m)^StageMControlRoomTest Tests Passed: 7\r?$', '(?m)^StageMControlRoomTest Tests Failed: 0\r?$') `
+    -SuccessSummary '7/7 control-room gate, pause freeze (#452) and ally QuantityMax (#451) assertions plus exact control-room XML contract; no full game claim' `
     -TimeoutSeconds $TimeoutSeconds -SkipCompile:$SkipCompile

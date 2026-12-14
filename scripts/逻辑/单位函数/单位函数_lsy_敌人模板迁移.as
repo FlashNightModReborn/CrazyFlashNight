@@ -359,6 +359,12 @@ _root.敌人函数.死亡检测 = function(para) {
                 _root.gameworld[this.产生源].僵尸型敌人总个数--;
             }
             this.计算经验值();
+        } else if (this.是否为敌人 === false && !this.__allySpawnReleased) {
+            var allySpawnSrc:Object = _root.gameworld[this.产生源];
+            if (allySpawnSrc != undefined && allySpawnSrc.友军场上实际人数 > 0) {
+                allySpawnSrc.友军场上实际人数--;
+            }
+            this.__allySpawnReleased = true;
         }
         this.人物文字信息._visible = false;
         this.新版人物文字信息._visible = false;

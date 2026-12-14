@@ -197,6 +197,9 @@ class org.flashNight.arki.unit.UnitComponent.Routing.RoutingLifecycle {
 
     public static function completeAnimation(man:MovieClip, unit:MovieClip, enableDoubleJump:Boolean):Void {
         clearSkillFloatTask(unit);
+        if (unit != undefined && unit.__手枪搓招方向守卫 != undefined && typeof _root.技能函数.释放手枪搓招方向守卫 == "function") {
+            _root.技能函数.释放手枪搓招方向守卫(unit, undefined);
+        }
 
         var inAir:Boolean = RoutingLifecycleCore.isInAir(unit._y, unit.Z轴坐标);
         if (RoutingLifecycleCore.shouldPreserveDoubleJump(enableDoubleJump, inAir)) {

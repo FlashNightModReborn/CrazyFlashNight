@@ -351,13 +351,10 @@
     white-space:nowrap;
     pointer-events:none;
 }
-.item-grid-compact .kshop-card:has(.balance-weight-badge):not(:has(.procurement-highlight-badge)) .item-card-compact-price,
-.item-grid-compact .npcshop-catalog-card:has(.balance-weight-badge):not(:has(.procurement-highlight-badge)) .item-card-compact-price {
-    right:auto;
+.item-grid-compact .kshop-card .balance-weight-badge,
+.item-grid-compact .npcshop-catalog-card .balance-weight-badge {
+    top:-2px;
     bottom:auto;
-    left:1px;
-    top:1px;
-    max-width:calc(100% - 20px);
 }
 .item-grid-compact .kshop-card-locked .item-card-compact-price,
 .item-grid-compact .npcshop-catalog-card.locked .item-card-compact-price {

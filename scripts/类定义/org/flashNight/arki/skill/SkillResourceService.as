@@ -102,8 +102,10 @@ class org.flashNight.arki.skill.SkillResourceService {
             if (equipment.getNameString("头部装备") == "登上明星") names.push("登上明星");
             if (equipment.getNameString("上装装备") == "贯空天盖上衣") names.push("回归枢机之光");
             var selected:String = names[Number(equipment.getItem("手部装备").value.当前战技)];
-            // 旧业务先扣基础费用，之后要求剩余 >= 300，再扣 200；保持原规则。
-            if (selected == "回归枢机之光" && !(unit.回归枢机之光发射数 >= 5)) { minimum += 300; payment += 200; }
+            // 旧业务先扣基础费用，之后要求剩余 >= 300，再扣 200；保持原规则，并规避 SWF v15 下 undefined >= 5 为 true 的反转。
+            var cardinalCount:Number = Number(unit.回归枢机之光发射数);
+            if (!(cardinalCount > 0)) cardinalCount = 0;
+            if (selected == "回归枢机之光" && cardinalCount < 5) { minimum += 300; payment += 200; }
         }
         var result:Object = fixedCost(Number(unit.mp), minimum, payment, "mp", previous);
         if (skill.战技函数 != undefined && skill.战技函数 === _root.主动战技函数.长枪.调用射击发射其他弹药)

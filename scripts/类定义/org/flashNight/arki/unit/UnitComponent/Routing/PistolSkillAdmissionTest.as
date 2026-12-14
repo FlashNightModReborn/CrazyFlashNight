@@ -1,5 +1,6 @@
 ﻿import org.flashNight.arki.item.ItemUtil;
 import org.flashNight.arki.bullet.BulletComponent.Init.BulletInitializer;
+import org.flashNight.arki.unit.UnitComponent.Routing.*;
 
 /** 真实 things0 容器和生产技能入口。库存及弹体提交端口使用隔离内存夹具。 */
 class org.flashNight.arki.unit.UnitComponent.Routing.PistolSkillAdmissionTest {
@@ -57,6 +58,7 @@ class org.flashNight.arki.unit.UnitComponent.Routing.PistolSkillAdmissionTest {
 
         checkSpaceAndRetirement();
         checkRangeTargets();
+        checkFacingGuardRelease();
         cases = [
             {name:"empty-magazine", skill:"后撩上射", spent:33, cost:5, rounds:2, clip:true},
             {name:"insufficient-offhand", skill:"后撩上射2", spent:31, cost:3, rounds:2, clip:true, offhand:true},
@@ -149,6 +151,81 @@ class org.flashNight.arki.unit.UnitComponent.Routing.PistolSkillAdmissionTest {
         checkRangeOrder(skills.手枪搓招范围索敌(actor, 4, "上", 800), [0,3],
             "upper half-plane includes airborne and both range boundaries, rejects invalid depth");
         checkRangeOrder(skills.手枪搓招范围索敌(actor, 4, "下", 800), [5,2], "lower half-plane includes chest equality and prone height");
+    }
+    private static function prepareGuardUnit():MovieClip {
+        var u:MovieClip = world.createEmptyMovieClip("__pistolGuardUnit", world.getNextHighestDepth());
+        u.方向 = "右";
+        u._xscale = 100;
+        u._y = u.Z轴坐标 = 0;
+        u.temp_y = 0;
+        u.状态 = "战技";
+        u.攻击模式 = "手枪";
+        u.__手枪搓招容器名 = "后射";
+        u.__手枪搓招启用枪1 = false;
+        u.__手枪搓招启用枪2 = false;
+        u.被动技能 = {};
+        u.UpdateBigSmallState = noop;
+        u.根据模式重新读取武器加成 = noop;
+        u.动画完毕 = noop;
+        return u;
+    }
+    private static function checkFacingGuardRelease():Void {
+        var skills:Object = _root.技能函数;
+        // 1. suppressOldManUnload releases active facing guard before wiping man.onUnload
+        var u:MovieClip = prepareGuardUnit();
+        skills.__job_挂载手枪搓招容器(u);
+        check(u.锁定方向 === true && u.__手枪搓招方向守卫 != undefined && u.man != undefined,
+            "mount acquires direction lock and facing guard");
+        var firstMan:MovieClip = u.man;
+        u.方向 = "左";
+        u._xscale = -100;
+        RoutingIntent.suppressOldManUnload(u);
+        check(u.锁定方向 === undefined && u.__手枪搓招方向守卫 === undefined && u.方向 == "右" && u._xscale == 100,
+            "suppressOldManUnload releases direction lock and restores original facing before clearing onUnload");
+        firstMan.onUnload();
+        check(u.锁定方向 === undefined, "cleared old man.onUnload stays a no-op after suppress");
+        u.removeMovieClip();
+
+        // 2. Chained mount without intermediate unlock preserves initial unlocked snapshot and stale firstMan cannot unlock secondMan
+        u = prepareGuardUnit();
+        skills.__job_挂载手枪搓招容器(u);
+        firstMan = u.man;
+        var firstUnload:Function = firstMan.onUnload;
+        firstMan._name = "__staleMan";
+        firstMan.swapDepths(99);
+        delete firstMan.onUnload;
+        firstMan.removeMovieClip();
+        skills.__job_挂载手枪搓招容器(u);
+        var secondMan:MovieClip = u.man;
+        check(u.锁定方向 === true && u.__手枪搓招方向守卫 != undefined && u.__手枪搓招方向守卫.原锁存在 === false
+            && secondMan.onUnload !== firstUnload,
+            "chained pistol mount preserves original unlocked snapshot instead of capturing true");
+        firstUnload.apply(firstMan);
+        check(u.锁定方向 === true && u.__手枪搓招方向守卫 != undefined,
+            "stale first man unload cannot prematurely release newer chained facing guard");
+        secondMan.onUnload();
+        check(u.锁定方向 === undefined && u.__手枪搓招方向守卫 === undefined,
+            "active second man unload releases original unlocked facing state");
+        u.removeMovieClip();
+
+        // 3. Pre-existing foreign direction lock is preserved across release
+        u = prepareGuardUnit();
+        u.锁定方向 = true;
+        skills.__job_挂载手枪搓招容器(u);
+        u.man.onUnload();
+        check(u.锁定方向 === true && u.__手枪搓招方向守卫 === undefined,
+            "pre-existing foreign direction lock stays true when guard releases");
+        u.removeMovieClip();
+
+        // 4. RoutingLifecycle.completeAnimation releases active pistol facing guard cleanly
+        u = prepareGuardUnit();
+        skills.__job_挂载手枪搓招容器(u);
+        RoutingLifecycle.completeAnimation(u.man, u, false);
+        check(u.锁定方向 === undefined && u.__手枪搓招方向守卫 === undefined,
+            "RoutingLifecycle.completeAnimation releases active pistol facing guard");
+        u.removeMovieClip();
+        shots = [];
+        purchases = [];
     }
     private static function available():Number { return stock; }
     private static function itemData():Object { return {weapontype:"冲锋枪"}; }

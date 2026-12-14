@@ -168,6 +168,16 @@ class org.flashNight.arki.scene.WaveSpawner {
     }
 
 
+    private static function isHostileSpawnEntry(info:Object):Boolean {
+        if (info == null) return false;
+        var params:Object = info.Parameters;
+        if (params != null && params.是否为敌人 !== undefined) {
+            return params.是否为敌人 === true || params.是否为敌人 === "true";
+        }
+        return info.Attribute != null && (info.Attribute.是否为敌人 === true || info.Attribute.是否为敌人 === "true");
+    }
+
+
     public function startWave():Void{
         tickCount = 0;
         var subWaveInfo = waveInfo[currentWave];
@@ -215,10 +225,11 @@ class org.flashNight.arki.scene.WaveSpawner {
             }
             //计算总敌人数
             var quantity = 兵种信息.Quantity;
+            var isHostile:Boolean = isHostileSpawnEntry(兵种信息);
             var spawnIndex = 兵种信息.SpawnIndex;
             if(spawnIndex > -1){
                 var spawnPoint = spawnPoints[spawnIndex];
-                spawnPoint.僵尸型敌人总个数 += quantity;
+                if(isHostile) spawnPoint.僵尸型敌人总个数 += quantity;
                 // 若该出生点隐藏则令其生成，并根据其生成时长自动为该波次敌人附加延迟
                 if(spawnPoint.Hide){
                     spawnPoint.Hide = false;
@@ -226,7 +237,7 @@ class org.flashNight.arki.scene.WaveSpawner {
                     hideSpawnPoints[spawnIndex] = spawnPoint.Delay > 0 ? spawnPoint.Delay : 1000;
                 }
                 if(hideSpawnPoints[spawnIndex] > 0 && 兵种信息.Delay < hideSpawnPoints[spawnIndex]) 兵种信息.Delay = hideSpawnPoints[spawnIndex];
-            }else{
+            }else if(isHostile){
                 gameworld.地图.僵尸型敌人总个数 += quantity;
             }
             //将刷怪托管到专用时间轮
@@ -244,7 +255,7 @@ class org.flashNight.arki.scene.WaveSpawner {
     }
 
     public function tick():Void{
-        if(!this.isActive || gameworld.__stageIntroExecutionHeld === true) return;
+        if(!this.isActive || gameworld.__stageIntroExecutionHeld === true || _root.暂停 === true) return;
         this.tickCount++;
         this.waveSpawnWheel.minHeapTick();
         if(this.tickCount % 3 == 0) {
@@ -322,15 +333,22 @@ class org.flashNight.arki.scene.WaveSpawner {
         if(spawnIndex === "front"){
             enemyPara.方向 = "左";
         }
-        if (spawnIndex > -1){
-            // 若敌方单位大等于场上最大容纳量则不刷怪
-            if(enemyPara.是否为敌人 && spawnPiontInstance.QuantityMax > 0 && spawnPiontInstance.僵尸型敌人场上实际人数 >= spawnPiontInstance.QuantityMax){
-                return false;
-            }
-        }
-        // 加载额外参数
+        // 加载额外参数，保证 QuantityMax 先看到覆写后的 是否为敌人
         if(兵种信息.Parameters){
             ObjectUtil.cloneParameters(enemyPara, 兵种信息.Parameters);
+        }
+        if (spawnIndex > -1 && spawnPiontInstance.QuantityMax > 0){
+            if (enemyPara.是否为敌人 === true){
+                if (spawnPiontInstance.僵尸型敌人场上实际人数 >= spawnPiontInstance.QuantityMax){
+                    return false;
+                }
+            }else if (enemyPara.是否为敌人 === false){
+                var allyAlive:Number = Number(spawnPiontInstance.友军场上实际人数);
+                if (!(allyAlive > 0)) allyAlive = 0;
+                if (allyAlive >= spawnPiontInstance.QuantityMax){
+                    return false;
+                }
+            }
         }
 
         var id = attribute.兵种名;
@@ -355,8 +373,10 @@ class org.flashNight.arki.scene.WaveSpawner {
 
         if (enemyPara.是否为敌人 === true){
             spawnPiontInstance.僵尸型敌人场上实际人数++;
-        }else{
-            spawnPiontInstance.僵尸型敌人总个数--;
+        }else if (enemyPara.是否为敌人 === false && spawnIndex > -1 && enemyPara.产生源 == spawnPiontInstance._name){
+            var nextAllyAlive:Number = Number(spawnPiontInstance.友军场上实际人数);
+            if (!(nextAllyAlive > 0)) nextAllyAlive = 0;
+            spawnPiontInstance.友军场上实际人数 = nextAllyAlive + 1;
         }
         return true;
     }
