@@ -285,6 +285,20 @@ class org.flashNight.arki.merc.ArenaCalibrationService {
         var formationSpacing:Number = resolveFormationSpacing(params);
         ensureCalibrationSource();
         guardArenaContamination(errors, true, true);
+        var gw:MovieClip = _root.gameworld;
+        // 上一局清场后仍可能有迟发效果。生成双方前再清一次，失败时拒绝复用。
+        if (!clearArenaEffects()) {
+            clearCalibrationGlobals();
+            sendResponse({task:"arena_calibration_response", callId:callId, success:false,
+                status:"contamination", winner:"none", frames:0, durationMs:0,
+                blue:emptySideSummary(), red:emptySideSummary(),
+                errors:[{code:"arena_cleanup_failed", message:"calibration effects not retired"}]}, context);
+            return;
+        }
+        gw._arenaRound = {world:gw.__stageReturnWorldIdentity, tokens:[], open:true, attaching:0};
+        gw._arenaUnitCreated = function(child:MovieClip, shooter:MovieClip):Void {
+            org.flashNight.arki.merc.ArenaCalibrationService.recordArenaUnit(child, shooter);
+        };
 
         var blueUnits:Array = spawnSide(blueRoster, "blue", false, origin.blueX, origin.y, runKey, blueFormation, formationSpacing, errors);
         var redUnits:Array = spawnSide(redRoster, "red", true, origin.redX, origin.y, runKey, redFormation, formationSpacing, errors);
@@ -317,8 +331,10 @@ class org.flashNight.arki.merc.ArenaCalibrationService {
                 redUnitResults: summarizeUnitResults(redUnits),
                 errors: errors
             };
+            closeArenaRound();
             cleanupUnits(blueUnits);
             cleanupUnits(redUnits);
+            clearArenaEffects();
             resetCalibrationSource();
             clearCalibrationGlobals();
             sendResponse(row, context);
@@ -360,6 +376,7 @@ class org.flashNight.arki.merc.ArenaCalibrationService {
             lastHotspotY: CALIBRATION_CENTER_Y
         };
 
+        registerArenaUnits();
         if (guardArenaContamination(errors, true, false) != true) {
             finish("contamination", "none", errors);
             return;
@@ -551,6 +568,7 @@ class org.flashNight.arki.merc.ArenaCalibrationService {
         _active.frames++;
         var purged:Number = purgePlayerActors(_active.errors, _active.playerPurgeWarned != true);
         if (purged > 0) _active.playerPurgeWarned = true;
+        registerArenaUnits();
         if (guardArenaContamination(_active.errors, true, false) != true) {
             finish("contamination", "none", _active.errors);
             return;
@@ -922,6 +940,8 @@ class org.flashNight.arki.merc.ArenaCalibrationService {
                 this.已加经验值 = true;
             };
             init._arenaCalibrationUnit = true;
+            init._arenaRound = _root.gameworld._arenaRound;
+            init._arenaCalibrationSide = side;
             var position:Object = resolveFormationPosition(formation, side, i, roster.length, x, y, spacing);
             init._x = position.x;
             init._y = position.y;
@@ -950,6 +970,7 @@ class org.flashNight.arki.merc.ArenaCalibrationService {
                 mc._arenaCalibrationUnit = true;
                 mc._arenaCalibrationSide = side;
                 mc._arenaCalibrationRun = runKey;
+                mc._arenaRound = _root.gameworld._arenaRound;
                 mc.攻击目标 = "无";
                 installCalibrationDeathHooks(mc);
 
@@ -1351,9 +1372,16 @@ class org.flashNight.arki.merc.ArenaCalibrationService {
             if (initObject == undefined) initObject = {};
             initObject.是否为敌人 = (parentRecord.isEnemy == true);
             initObject._arenaCalibrationUnit = true;
+            initObject._arenaCalibrationSide = parentRecord.side;
+            initObject._arenaRound = _root.gameworld._arenaRound;
+            if (initObject._arenaRound.open === true) initObject._arenaRound.attaching++;
         }
         var mc:MovieClip = original(id, name, depth, initObject);
         handleSpawnedUnit(id, name, initObject, mc, parentRecord);
+        if (parentRecord != undefined && initObject._arenaRound.open === true) {
+            initObject._arenaRound.attaching--;
+            if (initObject._arenaRound.attaching == 0) registerArenaUnits();
+        }
         return mc;
     }
 
@@ -1478,6 +1506,7 @@ class org.flashNight.arki.merc.ArenaCalibrationService {
         mc._arenaCalibrationUnit = true;
         mc._arenaCalibrationSide = side;
         mc._arenaCalibrationRun = runKey;
+        mc._arenaRound = _root.gameworld._arenaRound;
         mc.是否为敌人 = (side == "red");
         mc.产生源 = "斗兽标定源";
         if (mc.攻击目标 == undefined) mc.攻击目标 = "无";
@@ -1519,6 +1548,7 @@ class org.flashNight.arki.merc.ArenaCalibrationService {
         mc._arenaCalibrationUnit = true;
         mc._arenaCalibrationSide = side;
         mc._arenaCalibrationRun = runKey;
+        mc._arenaRound = _root.gameworld._arenaRound;
     }
 
     private static function observeDeadUnits(units:Array):Void {
@@ -1604,6 +1634,11 @@ class org.flashNight.arki.merc.ArenaCalibrationService {
 
     private static function finish(status:String, winner:String, errors:Array):Void {
         if (_active == undefined) return;
+        registerArenaUnits();
+        if ((status == "finished" || status == "timeout") && !guardArenaContamination(errors, true, false)) {
+            status = "contamination";
+            winner = "none";
+        }
 
         var context:Object = _active.context;
         var blue:Object = summarizeSide(_active.blueUnits);
@@ -1646,9 +1681,16 @@ class org.flashNight.arki.merc.ArenaCalibrationService {
         removeClock();
         restorePhaseSpawnHook();
         _active = undefined;
+        closeArenaRound();
         cleanupUnits(blueUnits);
         cleanupUnits(redUnits);
         cleanupUnits(auxUnits);
+        if (!clearArenaEffects()) {
+            resp.success = false;
+            resp.status = "contamination";
+            resp.winner = "none";
+            resp.errors.push({code:"arena_cleanup_failed", message:"calibration effects not retired"});
+        }
         resetCalibrationSource();
         clearCalibrationGlobals();
         sendResponse(resp, context);
@@ -2038,9 +2080,15 @@ class org.flashNight.arki.merc.ArenaCalibrationService {
             var child:MovieClip = gw[name];
             if (child == undefined || child._parent == undefined) continue;
             if (isCalibrationUtilityActor(name, child)) continue;
-            if (child._arenaCalibrationUnit === true) continue;
-            if (isCombatActor(child) != true) continue;
-            if (adoptDerivedCalibrationActor(name, child) == true) continue;
+            if (child._parent !== gw) continue;
+            if (child._arenaToken != undefined || (Number(child.flags) & (1 << 9)) != 0) {
+                if (ownsArenaUnit(gw, child)) continue;
+            } else {
+                if (child._arenaCalibrationUnit === true && child._arenaRound === gw._arenaRound
+                        && gw._arenaRound.open === true && child._arenaCalibrationUnknown !== true) continue;
+                if (isCombatActor(child) != true) continue;
+                if (child._arenaCalibrationUnit !== true && adoptDerivedCalibrationActor(name, child) == true) continue;
+            }
 
             if (allowPurge == true) {
                 child.removeMovieClip();
@@ -2421,4 +2469,107 @@ class org.flashNight.arki.merc.ArenaCalibrationService {
             _root.场景转换函数.上次切换帧数 = snapshot.transitionFrame;
         }
     }
+
+    // 只在标定场挂接。创建时冻结发射者与深度所有权，反弹后不篡改当前阵营。
+    public static function recordArenaUnit(child:MovieClip, shooter:MovieClip):Void {
+        var gw:MovieClip = _root.gameworld;
+        var round:Object = gw._arenaRound;
+        var owner:Object = child.__dmOwner;
+        if (round.open !== true || round.world !== gw.__stageReturnWorldIdentity
+                || shooter._arenaRound !== round || shooter._arenaCalibrationUnit !== true
+                || child._parent !== gw || shooter._parent !== gw || child.shooter !== shooter
+                || gw[child.发射者名] !== shooter || child.是否为敌人 !== shooter.是否为敌人
+                || child.element !== child || child.NPC !== true || child.unitAIType != "None"
+                || owner == undefined || owner.space !== gw.__worldDepthSpace || owner.mc !== child
+                || !owner.space.isAt(child, child.getDepth())) return;
+        var token:Object = {round:round, owner:owner, mc:child, shooter:shooter,
+            side:shooter._arenaCalibrationSide, name:String(shooter._name), slot:round.tokens.length};
+        round.tokens.push(token);
+        child._arenaToken = token;
+        // 正常战斗立即登记。双方尚在初始化时，由首次世界扫描补登记。
+        if (_active != undefined && round.attaching == 0) registerArenaUnits();
+    }
+
+    private static function registerArenaUnits():Void {
+        var round:Object = _root.gameworld._arenaRound;
+        if (round.open !== true || _active == undefined) return;
+        var tokens:Array = round.tokens;
+        var start:Number = Number(round.processed || 0);
+        for (var i:Number = start; i < tokens.length; i++) {
+            var token:Object = tokens[i];
+            var records:Array = token.side == "blue" ? _active.blueUnits : _active.redUnits;
+            for (var j:Number = 0; j < records.length; j++) {
+                var record:Object = records[j];
+                if (record.mc !== token.shooter || record.side !== token.side) continue;
+                var mc:MovieClip = token.mc;
+                if (mc.__dmOwner !== token.owner || mc._arenaToken !== token) break;
+                token.registered = true;
+                markCalibrationAuxiliaryActor(mc, token.side, String(_active.runId));
+                mc._arenaCalibrationParent = token.name;
+                mc._arenaCalibrationDerived = true;
+                _active.spawnedUnits.push({side:token.side, unit:String(mc._name),
+                    from:record.unitType, name:String(mc._name), frame:Number(_active.frames || 0),
+                    auxiliary:true});
+                break;
+            }
+        }
+        round.processed = tokens.length;
+    }
+
+    private static function ownsArenaUnit(gw:Object, child:Object):Boolean {
+        var token:Object = child._arenaToken;
+        var round:Object = gw._arenaRound;
+        if (!(round.open === true && round.world === gw.__stageReturnWorldIdentity
+            && token.registered === true && token.round === round && round.tokens[token.slot] === token
+            && token.mc === child && child._arenaCalibrationUnknown !== true
+            && child.__dmOwner === token.owner && token.owner.space === gw.__worldDepthSpace)) return false;
+        // 原生删除与 onUnload 有一帧时差。仅承认同一张登记凭证且已完成业务释放的旧引用。
+        if (child.__unitBulletRemoving === true && child._deInitialized === true && child.element == null
+                && (token.owner.mode == "released" || token.owner.mode == "retiring")) return true;
+        return token.owner.mc === child && token.owner.space.isAt(child, child.getDepth());
+    }
+
+    private static function closeArenaRound():Void {
+        var gw:MovieClip = _root.gameworld;
+        var round:Object = gw._arenaRound;
+        if (round == undefined || round.world !== gw.__stageReturnWorldIdentity) return;
+        round.open = false;
+        delete gw._arenaUnitCreated;
+        for (var i:Number = 0; i < round.tokens.length; i++) {
+            var t:Object = round.tokens[i];
+            var mc:MovieClip = t.mc;
+            if (mc._parent === gw && mc._arenaToken === t && mc.__dmOwner === t.owner
+                    && t.owner.mc === mc && t.owner.space.isAt(mc, mc.getDepth())) mc.removeMovieClip();
+        }
+        round.tokens.length = 0;
+        delete gw._arenaRound;
+    }
+
+    private static function clearArenaEffects():Boolean {
+        var gw:MovieClip = _root.gameworld;
+        if (!isCalibrationStageActive() || _presentedWorldIdentity == undefined
+                || gw.__stageReturnWorldIdentity !== _presentedWorldIdentity || gw._arenaRound != undefined) return false;
+        var zone:MovieClip = gw.子弹区域;
+        if (zone == undefined || zone._parent !== gw) return false;
+        // 只处理专用层的直属剪辑。走实例释放路径，不播放会触发结算的消失动画。
+        var clips:Array = [];
+        for (var key:String in zone) {
+            var item:MovieClip = zone[key];
+            if (typeof item == "movieclip" && item._parent === zone && key == item._name) clips.push(item);
+        }
+        for (var i:Number = 0; i < clips.length; i++) {
+            var clip:MovieClip = clips[i];
+            if (clip._parent === zone && zone[clip._name] === clip) clip.removeMovieClip();
+        }
+        // Shared 不反向静态引用 boot，沿用场景切换的两个独立队列入口。
+        var pkg:Object = _global.org.flashNight.arki.bullet.BulletComponent;
+        var queue:Object = pkg.Queue;
+        var chain:Object = pkg.Chain.ChainUnitManager;
+        if (typeof chain.resetAll != "function") return false;
+        chain.resetAll();
+        var first:Boolean = queue.BulletQueueProcessor.reset();
+        var second:Boolean = queue.BulletCancelQueueProcessor.reset();
+        return first === true && second === true;
+    }
+
 }

@@ -992,6 +992,7 @@ while ($compileClock.Elapsed.TotalSeconds -lt $TimeoutSeconds) {
         }
 
         $hasOwnershipFailure = $false
+        $ownershipRelative = $null
         $hasInheritanceFailure = $false
         if (-not $isTestLoaderTarget -and $VerifySwfPath -and
             $VerifySwfPath.StartsWith($moduleRoot + [System.IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase) -and
@@ -1022,6 +1023,7 @@ while ($compileClock.Elapsed.TotalSeconds -lt $TimeoutSeconds) {
         }
 
         $hasDerivedFailure = $false
+        $skillLibrary = $ownershipRelative -in @('flashswf/arts/things0.swf', 'flashswf/arts/new/Codex专用素材.swf')
         if ($PublishOnly -and $ownershipRelative -like 'flashswf/*' -and
             -not ($hasCompileError -or $hasTraceFailure -or $hasSwfStale -or $hasOwnershipFailure)) {
             # python 解析：PATH 上的 python 可能是 WindowsApps stub（存在但一律 9009），过滤后回退 .workbuddy 便携安装；
@@ -1042,7 +1044,16 @@ while ($compileClock.Elapsed.TotalSeconds -lt $TimeoutSeconds) {
                 & $pythonExe -B -X utf8 (Join-Path $ProjectDir 'tools/combat-fx-assets/after_publish.py') --swf $VerifySwfPath --published-xfl $targetPath
                 $hasDerivedFailure = $LASTEXITCODE -ne 0
                 if ($hasDerivedFailure) { Write-Host '[ERROR] 战斗美术派生未通过，详见对应目录、图集或声音的验证结果。' }
+                if ($skillLibrary -and -not $hasDerivedFailure) {
+                    Push-Location -LiteralPath $ProjectDir
+                    try {
+                        & $pythonExe -B -X utf8 -m tools.skill_catalog
+                        $hasDerivedFailure = $LASTEXITCODE -ne 0
+                    } finally { Pop-Location }
+                    if ($hasDerivedFailure) { Write-Host '[ERROR] 技能库未更新，请核对已发布的 XFL、SWF 与技能表。' }
+                }
             } else {
+                if ($skillLibrary) { Write-Warning '未检测到可用 Python，技能库尚未刷新。下次读取时会重新生成。' }
                 Write-Host '[WARN] 未找到 python（PATH 仅有 WindowsApps stub 且无 .workbuddy 回退），跳过战斗美术派生验证；素材库清单内目标请先配置 python。'
             }
         }

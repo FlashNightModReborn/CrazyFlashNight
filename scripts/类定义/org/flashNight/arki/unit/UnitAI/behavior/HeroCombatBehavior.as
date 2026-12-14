@@ -10,6 +10,7 @@ import org.flashNight.arki.unit.UnitAI.combat.MovementResolver;
 import org.flashNight.arki.unit.UnitAI.combat.strategies.RetreatMovementStrategy;
 import org.flashNight.arki.unit.UnitComponent.Targetcache.*;
 import org.flashNight.arki.unit.UnitAI.core.AIEnvironment;
+import org.flashNight.arki.spatial.move.Mover;
 
 /**
  * 佣兵根状态机 — HFSM 模块化架构（Phase 1: 无损迁移）
@@ -127,6 +128,17 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatBehavior extends BaseUn
             if (isNaN(exitUrg)) exitUrg = 0.2;
 
             var urgency:Number = data.arbiter.getRetreatUrgency();
+            // 持续低血且没有治疗机会时，原双门槛可能让撤退状态永不退出。
+            // 给真实重创留下撤离空间，脱离火线则主动重新选敌。
+            if (AIEnvironment.isAutonomousMercenary(data.self) && data.self.操控编号 == -1 && data.self.hp > 0) {
+                var spent:Number = AIEnvironment.getFrame() - behavior._retreatMovement.getStartFrame();
+                var ratio:Number = data.self.hp / data.self.hp满血值;
+                var safeLane:Boolean = Math.abs(data.diff_z) > 35 || data.absdiff_x > 350;
+                var inDanger:Boolean = data.btCount > 0 && AIEnvironment.getFrame() - data.btFrame <= 3;
+                if (ratio > 0.55 && spent >= 20 && urgency < 0.56 && (!inDanger || safeLane)) return true;
+                if (spent >= 48 && !inDanger && urgency < 0.28 && safeLane) return true;
+                if (spent >= 104 && urgency < 0.35 && !inDanger) return true;
+            }
             if (urgency > exitUrg) {
                 // 紧迫度仍高，但检查是否退无可退
                 if (data.bndCorner > 0.5) return true;
@@ -202,7 +214,9 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatBehavior extends BaseUn
         if (data.target != null) data.updateTarget();
 
         // 4-6. 武器模式 + 血包评估（统一管线）
-        data.arbiter.tick(data, "selector");
+        // 重新索敌时先确认敌人，再用本轮距离评估姿态。每次 selector 仍只决策一次。
+        var afterSearch:Boolean = AIEnvironment.isAutonomousMercenary(self);
+        if (!afterSearch) data.arbiter.tick(data, "selector");
 
         // 5. 命令同步
         self.命令 = AIEnvironment.getCommand();
@@ -242,6 +256,11 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatBehavior extends BaseUn
             }
         }
 
+        if (afterSearch) {
+            data.updateSelf();
+            data.updateTarget();
+            data.arbiter.tick(data, "selector");
+        }
         this.ChangeState(newstate);
     }
 
@@ -263,6 +282,7 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatBehavior extends BaseUn
             : self.threatThreshold;
 
         var target = TargetCacheManager.findValidEnemyForAI(self, 1, threshold);
+        if (target) target = _chooseApproach(self, target, threshold);
 
         if (target) {
             data.target = target;
@@ -355,6 +375,10 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatBehavior extends BaseUn
         // 撤退刚结束时短暂禁止重进攻，避免脱身后一拍就瞬步斩/震地扑回去
         var reengageHold:Number = data.personality.retreatExitReengageHoldFrames;
         if (isNaN(reengageHold) || reengageHold <= 0) reengageHold = 24;
+        if (AIEnvironment.isAutonomousMercenary(data.self) && data.self.操控编号 == -1 && data.self.hp > data.self.hp满血值 * 0.5
+                && data.arbiter.getRetreatUrgency() < 0.55) {
+            reengageHold = Math.min(reengageHold, 8);
+        }
         data._retreatReengageHoldUntil = frame + reengageHold;
 
         // S9: 撤退效果评估（结果导向：不管退出原因，看是否拉开了有效距离）
@@ -410,4 +434,62 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatBehavior extends BaseUn
         // 委托撤退移动策略
         _retreatMovement.apply(data, self);
     }
+
+    // 自主索敌时的短期预约，仅分开扎堆的同伴。无需全局名单或额外随机数。
+    // 当场可以输出、玩家集火、正在收尾或附近没有可接替目标时保留原选择。
+    private function _chooseApproach(actor:MovieClip, first:MovieClip, threshold:Number):MovieClip {
+        if (actor.是否为佣兵 !== true || actor.是否为敌人 !== false || actor.操控编号 != -1
+                || first.element || !(first.hp > 0) || first._parent !== actor._parent) return first;
+        var focus:String = AIEnvironment.getFocusTarget();
+        if (focus && focus != "无") return first;
+        var frame:Number = AIEnvironment.getFrame();
+        // 状态机首次激活会连续索敌。短时间内重复选敌延续已分配的方向。
+        var plan:Object = actor._splitApproach;
+        if (plan != undefined && frame >= plan.frame && frame - plan.frame <= 28) {
+            var previous:MovieClip = actor._parent[plan.name];
+            if (previous.hp > 0 && previous.是否为敌人 === true && !previous.无敌
+                    && previous._mercApproach.name == actor._name
+                    && actor._parent[plan.ally].hp > 0 && !(first.hp < first.hp满血值 * 0.35)
+                    && Math.abs(previous._x - actor._x) <= Math.abs(first._x - actor._x) + 72
+                    && Math.abs(previous.Z轴坐标 - actor.Z轴坐标) <= 88) return previous;
+        }
+        var nearX:Number = Math.abs(actor._x - first._x);
+        var nearZ:Number = Math.abs(actor.Z轴坐标 - first.Z轴坐标);
+        var prior:Object = first._mercApproach;
+        var ally:MovieClip = actor._parent[prior.name];
+        var pick:MovieClip = first;
+        if (prior != undefined && frame >= prior.frame && frame - prior.frame <= 8
+                && ally !== actor && ally.hp > 0 && ally.是否为佣兵 === true && ally.操控编号 == -1
+                && ally.是否为敌人 === actor.是否为敌人 && ally.攻击目标 === first._name
+                && Math.abs(actor._x - ally._x) <= 80 && Math.abs(actor.Z轴坐标 - ally.Z轴坐标) <= 32
+                && (nearX > data.xrange || nearZ > data.zrange)
+                && !(first.hp < first.hp满血值 * 0.35)) {
+            var foes:Array = TargetCacheManager.getCachedEnemy(actor, 1);
+            var limit:Number = Math.min(foes.length, 16);
+            var best:Number = nearX + 2 * nearZ + 72;
+            var keepThreat:Boolean = first.threat != undefined && first.threat >= threshold;
+            for (var i:Number = 0; i < limit; ++i) {
+                var u:MovieClip = foes[i];
+                if (u == null || u === first || u.element || u.NPC || u.无敌 || u.是否为敌人 !== true
+                        || u._parent !== actor._parent || !(u.hp > 0) || !u._name
+                        || (keepThreat && !(u.threat >= threshold))) continue;
+                if (u._mercApproach != undefined && frame - u._mercApproach.frame <= 8) continue;
+                var dz:Number = u.Z轴坐标 - actor.Z轴坐标;
+                var dx:Number = u._x - actor._x;
+                var cost:Number = Math.abs(dx) + 2 * Math.abs(dz);
+                if (!(cost < best) || Math.abs(dz) > 88 || Math.abs(dx) > nearX + 72
+                        || Math.abs(first.Z轴坐标 - u.Z轴坐标) < 24 || dx * (first._x - actor._x) < 0) continue;
+                if (!Mover.isDirectionWalkable(actor, dx < 0 ? -1 : 1, Math.abs(dz) <= 5 ? 0 : (dz < 0 ? -1 : 1), 12)) continue;
+                best = cost;
+                pick = u;
+            }
+        }
+        pick._mercApproach = {name:actor._name, frame:frame};
+        if (pick !== first) {
+            actor._splitApproach = {name:pick._name, frame:frame, ally:ally._name, align:true};
+            ally._splitApproach = {name:first._name, frame:frame, ally:actor._name, align:false};
+        }
+        return pick;
+    }
+
 }

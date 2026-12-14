@@ -1,4 +1,5 @@
-﻿import org.flashNight.arki.unit.UnitAI.core.UnitAIData;
+﻿import org.flashNight.arki.unit.UnitComponent.Targetcache.TargetCacheManager;
+import org.flashNight.arki.unit.UnitAI.core.UnitAIData;
 import org.flashNight.arki.unit.UnitAI.combat.StanceManager;
 import org.flashNight.arki.unit.UnitAI.combat.AmmoHelper;
 import org.flashNight.arki.unit.UnitAI.combat.WeaponDpsEstimator;
@@ -114,6 +115,26 @@ class org.flashNight.arki.unit.UnitAI.combat.WeaponEvaluator {
             return;
         }
 
+        // 只在可立即衔接近战的距离内暂留空手，换敌后不追着远处对手跑。
+        if (currentFrame < data.closeCombatUntil && self.攻击模式 == "空手"
+                && data.target.hp > 0 && data.absdiff_x < 240 && AIEnvironment.isAutonomousMercenary(self)) {
+            applyWeaponRanges(self, data);
+            _stanceMgr.syncStance("空手");
+            return;
+        }
+        // 手枪手若主要依赖短打输出，开场对多敌先利用已就绪的技能。
+        // 脱离密集接触、近身技用尽后会恢复原本的远近评分。
+        if (self.攻击模式 == "空手" && !has刀 && !has长枪 && (has手枪 || has手枪2)
+                && !self.是否为敌人 && AIEnvironment.isAutonomousMercenary(self)
+                && !data.standby && data.target.hp > 0 && data.target._parent === self._parent
+                && data.absdiff_x < 1050 && self.hp > 0.40 * self.hp满血值
+                && TargetCacheManager.getEnemyCount(self, 1) >= 3 && _hasCloseSet(self)) {
+            data.closeCombatReach = 55;
+            data.closeCombatUntil = currentFrame + 44;
+            applyWeaponRanges(self, data);
+            _stanceMgr.syncStance("空手");
+            return;
+        }
         // 估算到目标的距离
         var dist:Number = 200;
         if (data.target != null) {
@@ -156,6 +177,13 @@ class org.flashNight.arki.unit.UnitAI.combat.WeaponEvaluator {
         var edgeMeleePressure:Number = _computeEdgeMeleePressure(data);
 
         // 评估各可用模式
+        // Selector 的首次决策可能尚未同步到黑板，使用已确认的活目标计算距离。
+        if (AIEnvironment.isAutonomousMercenary(self) && data.target == null) {
+            var assigned:MovieClip = _root.gameworld[self.攻击目标];
+            if (assigned != null && assigned._parent === self._parent && assigned.hp > 0
+                    && typeof assigned.是否为敌人 == "boolean" && assigned.是否为敌人 !== self.是否为敌人)
+                dist = Math.abs(assigned._x - self._x);
+        }
         var bestMode:String = self.攻击模式;
         var bestScore:Number = -999;
         var modeScores:Object = {};
@@ -190,7 +218,8 @@ class org.flashNight.arki.unit.UnitAI.combat.WeaponEvaluator {
         var heldByRangedCommit:Boolean = false;
         var currentAmmo:Number = getAmmoRatio(self, self.攻击模式);
         var currentRanged:Boolean = (self.攻击模式 != "空手" && self.攻击模式 != "兵器");
-        if (edgeMeleePressure > 0.55
+        var currentReach:Number = self.攻击模式 == "长枪" ? contactRange(self) : 0;
+        if (edgeMeleePressure > 0.55 && !(dist < contactMinimum(self, currentReach))
             && (bestMode == "空手" || bestMode == "兵器")
             && currentRanged
             && currentAmmo > 0.25) {
@@ -205,7 +234,7 @@ class org.flashNight.arki.unit.UnitAI.combat.WeaponEvaluator {
             && _isRangedMode(self.攻击模式)) {
             var currentScore:Number = modeScores[self.攻击模式];
             rangedCommitBias = _computeRangedCommitBias(self, self.攻击模式);
-            if (!_isHardRangeMismatch(self.攻击模式, dist)
+            if (!_isHardRangeMismatch(self, self.攻击模式, dist)
                 && !isNaN(currentScore)
                 && currentScore + rangedCommitBias >= bestScore) {
                 bestMode = self.攻击模式;
@@ -274,18 +303,29 @@ class org.flashNight.arki.unit.UnitAI.combat.WeaponEvaluator {
 
         // ── 射程匹配度 ──
         var wRange:Object = WEAPON_RANGES[mode];
+        var shortRange:Number = (mode == "长枪") ? contactRange(self) : 0;
+        var shortMin:Number = contactMinimum(self, shortRange);
+        var lower:Number = shortRange > 0 ? Math.max(shortRange * 0.3, shortMin) : wRange.min;
+        if (shortMin > dist) score -= 0.52;
+        var upper:Number = shortRange > 0 ? shortRange : wRange.max;
         if (wRange != null) {
-            if (dist < wRange.min) {
-                var underPenalty:Number = -(wRange.min - dist) / 200;
+            if (dist < lower) {
+                var underPenalty:Number = -(lower - dist) / 200;
                 score += (underPenalty < -0.3) ? -0.3 : underPenalty;
-            } else if (dist > wRange.max) {
-                var overPenalty:Number = -(dist - wRange.max) / 200;
+            } else if (dist > upper) {
+                var overPenalty:Number = -(dist - upper) / 200;
                 score += (overPenalty < -0.3) ? -0.3 : overPenalty;
             } else {
                 score += 0.1;
             }
         }
 
+        // 用可用距离区分贴身与远攻，避免把手短的长枪当成远程备选。
+        if (AIEnvironment.isAutonomousMercenary(self) && self.操控编号 == -1 && p != null && hpRatio > 0.38) {
+            var lean:Number = (p.勇气 - 0.5) * 0.4 + (p.技术 - p.智力) * 0.1;
+            if (mode == "兵器" || (shortRange > 0 && shortRange <= 180)) score += lean;
+            else if (_isRangedMode(mode) && dist <= upper) score -= 0.65 * lean;
+        }
         // ── 余弹比评分调制 ──
         var ammoR:Number = getAmmoRatio(self, mode);
         if (ammoR <= 0) {
@@ -307,11 +347,17 @@ class org.flashNight.arki.unit.UnitAI.combat.WeaponEvaluator {
         }
 
         // ── 近距×缺弹交互惩罚（远程风筝失败信号）──
-        if (wRange != null && dist < wRange.min && ammoR < 0.5) {
-            var underRatio:Number = (wRange.min - dist) / wRange.min;
+        if (wRange != null && dist < lower && ammoR < 0.5) {
+            var underRatio:Number = (lower - dist) / lower;
             score -= (1 - ammoR) * underRatio * 0.5;
         }
 
+        // 近战倾向仍可在接敌后接管。若要长时间暴露在对方火力下，先用手里够得着的动作。
+        if (AIEnvironment.isAutonomousMercenary(self) && p.勇气 > 0.6 && dist >= 360 && _isRangedMode(mode) && ammoR > 0.25
+                && (shortRange > 0 ? dist <= shortRange : dist <= 600)
+                && dist - 150 > Math.max(6, self.跑X速度) * 12) {
+            score += (p.勇气 - 0.5) * 1.06;
+        }
         // ── S9: 撤退失效 → 近战偏置 ──
         var rfc:Number = data._retreatFailCount;
         if (rfc >= 2) {
@@ -326,6 +372,12 @@ class org.flashNight.arki.unit.UnitAI.combat.WeaponEvaluator {
             }
         }
 
+        // 敌人还在接近，纯远程配置不必先赤手跑完整段。保留招式、贴身和缺弹时改用空手的选择。
+        if (AIEnvironment.isAutonomousMercenary(self) && !self.刀 && self.攻击模式 == "空手"
+                && data.target.hp > 0 && mode != "空手" && _isRangedMode(mode)
+                && dist >= 210 && ammoR >= 0.35 && !(shortRange > 0 && dist > shortRange)) {
+            score += Math.min(0.65, (dist - 160) / 380) + 0.15 * (p.经验 || 0);
+        }
         // ── 切换成本 + 迟滞 ──
         if (mode == self.攻击模式) {
             score += hysteresis;
@@ -366,7 +418,9 @@ class org.flashNight.arki.unit.UnitAI.combat.WeaponEvaluator {
         return mode == "双枪" || mode == "手枪" || mode == "长枪";
     }
 
-    private function _isHardRangeMismatch(mode:String, dist:Number):Boolean {
+    private function _isHardRangeMismatch(self:MovieClip, mode:String, dist:Number):Boolean {
+        var cap:Number = mode == "长枪" ? contactRange(self) : 0;
+        if (cap > 0) return dist > cap + 60 || dist < contactMinimum(self, cap);
         var wr:Object = WEAPON_RANGES[mode];
         if (wr == null) return false;
         return dist > wr.max + 120;
@@ -455,7 +509,10 @@ class org.flashNight.arki.unit.UnitAI.combat.WeaponEvaluator {
             case "长枪":
                 score = 0.5 + intel * 0.3 + stability * 0.15;
                 score += healthPressure * 0.4;
-                if (dist > 200) score += 0.05;
+                var limit:Number = contactRange(self);
+                if (limit > 0) {
+                    if (dist <= limit && dist >= limit * 0.3) score += 0.08;
+                } else if (dist > 200) score += 0.05;
                 else if (dist < 80) score -= 0.1;
                 break;
         }
@@ -541,6 +598,18 @@ class org.flashNight.arki.unit.UnitAI.combat.WeaponEvaluator {
                 self.x轴保持距离 = 250;
                 break;
         }
+        // 物品没有独立量程时沿用原始模式。短程在接敌后保留刹停余量。
+        var limited:Number = self.攻击模式 == "长枪" ? contactRange(self) : 0;
+        if (limited > 0) {
+            self.x轴攻击范围 = limited;
+            self.x轴保持距离 = Math.max(Math.floor(limited * 0.72),
+                Math.floor((contactMinimum(self, limited) + limited) * 0.5));
+        }
+        if (self.攻击模式 == "空手" && data.closeCombatUntil > AIEnvironment.getFrame()
+                && data.closeCombatReach > 0 && AIEnvironment.isAutonomousMercenary(self)) {
+            self.x轴攻击范围 = data.closeCombatReach;
+            self.x轴保持距离 = data.closeCombatReach - 12;
+        }
         data.xrange = self.x轴攻击范围;
         data.zrange = self.y轴攻击范围;
         data.xdistance = self.x轴保持距离;
@@ -564,13 +633,67 @@ class org.flashNight.arki.unit.UnitAI.combat.WeaponEvaluator {
 
         // ── 防发呆：保持距离不得超过攻击范围（否则 chase 会停在射程外）──
         // 留一个很小的余量，避免边界抖动（<= 判定反复切换）
+        if (AIEnvironment.isAutonomousMercenary(self) && p != null && p.勇气 >= 0 && p.智力 >= 0
+                && self.操控编号 == -1 && self._name != _root.控制目标 && _isRangedMode(self.攻击模式)) {
+            data.xdistance += Math.floor(((p.智力 - 0.5) * 0.12 + 0.5 - p.勇气) * data.xrange * 0.40);
+            data.xdistance = Math.max(data.xdistance, Math.floor(data.xrange * 0.38));
+        }
         var margin:Number = 5;
         if (!isNaN(data.xrange) && data.xrange > 0 && !isNaN(data.xdistance)) {
             var maxKeep:Number = data.xrange - margin;
+            if (limited > 0) {
+                var minKeep:Number = contactMinimum(self, limited);
+                maxKeep = Math.max(Math.floor((minKeep + limited) * 0.5), Math.floor(limited * 0.82));
+                if (data.xdistance < minKeep) data.xdistance = maxKeep;
+            }
             if (maxKeep < 0) maxKeep = 0;
             if (data.xdistance > maxKeep) {
                 data.xdistance = maxKeep;
             }
         }
+    }
+    // 仅供自主 AI 选招和走位。读取当前姿态属性，不修改装备、动画或判定。
+    public static function contactRange(self:MovieClip):Number {
+        if (!(AIEnvironment.isAutonomousMercenary(self)) || self.操控编号 != -1 || self._name == _root.控制目标) return 0;
+        var props:Object = self.长枪属性;
+        if (props == null || !(typeof props.aiRangeX == "number") || self.长枪 == null) return 0;
+        var limit:Number = props.aiRangeX;
+        if (!(limit >= 40 && limit <= 600)) return 0;
+        if (self.长枪.value.weaponMode == "机枪") return 0;
+        return limit;
+    }
+
+    public static function contactMinimum(self:MovieClip, limit:Number):Number {
+        if (!(limit > 0)) return 0;
+        var props:Object = self.长枪属性;
+        if (props == null || typeof props.aiRangeMinX != "number") return 0;
+        var low:Number = props.aiRangeMinX;
+        return (low > 0 && low < limit) ? low : 0;
+    }
+
+    // 进出战斗和掩护射击共用当前目标的位置，防止换敌和撤退时放宽短射程。
+    public static function withinContact(data:UnitAIData, self:MovieClip, limit:Number):Boolean {
+        var target:MovieClip = data.target;
+        if (target == null || !(target.hp > 0) || target._parent !== self._parent) return false;
+        var plane:Number = isNaN(target.Z轴坐标) ? target._y : target.Z轴坐标;
+        var gap:Number = Math.abs(self._x - target._x);
+        return gap <= limit && gap >= contactMinimum(self, limit) && Math.abs(self.Z轴坐标 - plane) <= data.zrange;
+    }
+    private function _hasCloseSet(self:MovieClip):Boolean {
+        var table:Array = self.已学技能表;
+        var ready:Number = 0;
+        var reach:Number = 0;
+        var now:Number = getTimer();
+        for (var i:Number = 0; i < table.length; ++i) {
+            var skill:Object = table[i];
+            if (skill.技能名 == "组合拳" || skill.技能名 == "日字冲拳" || skill.技能名 == "踩人"
+                    || skill.技能名 == "寸拳" || skill.技能名 == "虎拳") {
+                if (skill.距离min <= 55 && skill.距离max >= 45 && AIEnvironment.canOfferSkill(self, skill)
+                        && (isNaN(skill.上次使用时间) || now - skill.上次使用时间 > skill.冷却 * 1000)) ready++;
+            } else if (skill.类型 == "火器" || skill.技能名 == "气动波") {
+                reach++;
+            }
+        }
+        return ready >= 2 && ready > reach;
     }
 }

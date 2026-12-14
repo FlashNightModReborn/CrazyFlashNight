@@ -46,13 +46,28 @@ class org.flashNight.arki.unit.UnitAI.combat.strategies.PreBuffStrategy {
         // 使用 xdistance（保持距离）而非 xrange（最大攻击范围）：
         //   xrange(长枪)=600 * 1.5=900px → 几乎永远不满足
         //   xdistance(长枪)=350 * 1.5=525px → 合理的预战准备距离
+        // 追击初段：冗长增益会让出先手。短增益按能否赶在接触前完成判断。
+        if (AIEnvironment.isAutonomousMercenary(self) && ctx.context == "chase" && ctx.targetValid
+                && !self.射击中 && !ctx.isAnimLocked && ctx.xDist >= 200 && self.buffManager != null && skills != null
+                && self.魔法抗性 && self.buffManager.getBuffById("技能_能量盾抗性") == null) {
+            for (var si09:Number = 0; si09 < skills.length; si09++) {
+                var shield09:Object = skills[si09];
+                if (shield09.技能名 != "能量盾" || !AIEnvironment.canOfferSkill(self, shield09) || ctx.xDist < shield09.距离min || ctx.xDist > shield09.距离max) continue;
+                if (!isNaN(shield09.上次使用时间) && ctx.nowMs - shield09.上次使用时间 <= shield09.冷却 * 1000) continue;
+                out.push({name:shield09.技能名, type:"preBuff", priority:1, skill:shield09,
+                    commitFrames:p.skillCommitFrames, score:2.8});
+                return;
+            }
+        }
         if (self.射击中) return;
         var distMult:Number = p.preBuffDistMult;
         if (isNaN(distMult) || distMult < 1.5) distMult = 1.5;
         if (ctx.xDist <= ctx.xdistance * distMult) return;
 
         // 帧节流（经验缩放）
-        if (currentFrame < _preBuffCooldownFrame) return;
+        if (currentFrame < _preBuffCooldownFrame && !(ctx.context == "chase"
+                && AIEnvironment.isAutonomousMercenary(self) && ctx.zDist >= 34
+                && data.arbiter.getPreparationStep(data, currentFrame) != 0)) return;
 
         if (skills == null) return;
 
@@ -67,6 +82,7 @@ class org.flashNight.arki.unit.UnitAI.combat.strategies.PreBuffStrategy {
             var sk:Object = skills[i];
             var mark:Object = marks[sk.技能名];
             if (mark == null) continue;
+            if (AIEnvironment.isAutonomousMercenary(self) && !AIEnvironment.canOfferSkill(self, sk)) continue;
 
             if (!isNaN(sk.上次使用时间) && (nowMs - sk.上次使用时间 <= sk.冷却 * 1000)) {
                 trace.reject(sk.技能名, DecisionTrace.REASON_CD);
@@ -89,6 +105,8 @@ class org.flashNight.arki.unit.UnitAI.combat.strategies.PreBuffStrategy {
             }
 
             var pri:Number = mark.priority || 0;
+            if (AIEnvironment.isAutonomousMercenary(self) && ctx.context == "chase" && (sk.技能名 == "霸体" || sk.技能名 == "铁布衫")
+                    && ctx.xDist < ctx.xrange + Math.max(5, self.跑X速度) * 26) continue;
             // 经验加成：高经验→更重视预战准备，buff 在 Boltzmann 中竞争力更强
             var expBonus:Number = (p.经验 || 0) * 0.4;
             out.push({
@@ -161,6 +179,7 @@ class org.flashNight.arki.unit.UnitAI.combat.strategies.PreBuffStrategy {
         for (var i:Number = 0; i < skills.length; i++) {
             var sk:Object = skills[i];
             if (!_isRetreatEmergencySkill(sk)) continue;
+            if (AIEnvironment.isAutonomousMercenary(self) && !AIEnvironment.canOfferSkill(self, sk)) continue;
 
             if (xDist < sk.距离min || xDist > sk.距离max) {
                 trace.reject(sk.技能名, DecisionTrace.REASON_RANGE);

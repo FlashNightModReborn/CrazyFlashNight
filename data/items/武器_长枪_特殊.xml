@@ -208,6 +208,7 @@
       <split>1</split>
       <diffusion>10</diffusion>
       <interval>110</interval>
+      <aiRangeX>380</aiRangeX>
       <velocity>6</velocity>
       <bullet>火焰</bullet>
       <sound>火焰枪.wav</sound>
@@ -439,6 +440,7 @@
       <diffusion>5</diffusion>
       <interval>200</interval>
       <singleshoot>true</singleshoot>
+      <aiRangeX>265</aiRangeX>
       <velocity>5</velocity>
       <bullet>墨绿集束爆炸</bullet>
       <bulletrename>毒雾集束爆炸</bulletrename>
@@ -607,6 +609,7 @@
       <diffusion>5</diffusion>
       <interval>200</interval>
       <singleshoot>true</singleshoot>
+      <aiRangeX>265</aiRangeX>
       <velocity>5</velocity>
       <bullet>火焰集束爆炸</bullet>
       <bulletrename>烈焰集束爆炸</bulletrename>

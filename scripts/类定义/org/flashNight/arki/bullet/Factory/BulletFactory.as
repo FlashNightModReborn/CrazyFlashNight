@@ -329,6 +329,9 @@ class org.flashNight.arki.bullet.Factory.BulletFactory {
 
         // 绑定生命周期逻辑
         lifecycle.bindLifecycle(bulletInstance);
+        if (isUnitBullet && gameWorld._arenaCalibrationStage === true && gameWorld._arenaUnitCreated != undefined) {
+            gameWorld._arenaUnitCreated(bulletInstance, shooter);
+        }
         if (Obj.sam4PierceLimit !== undefined && !isTransparent && !isChain && !isUnitBullet
                 && (Obj.flags & FLAG_PIERCE) != 0) {
             Sam4PierceDetonate.bindFlight(bulletInstance);

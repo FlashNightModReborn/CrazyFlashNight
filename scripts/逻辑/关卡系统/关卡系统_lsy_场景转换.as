@@ -174,6 +174,7 @@ _root.加载敌方人物 = function(地点X, 地点Y){
 	for(var i = 0; i < _root.敌人同伴数; i++){
 		var 敌人信息 = _root.敌人同伴数据[i];
 		var 敌人 = _root.加载游戏世界人物("主角-男", "敌人同伴" + i, _root.gameworld.getNextHighestDepth(), {
+			__mercArenaOpponent:true, // 仅标出角斗场人形佣兵，不进入友军出战或存档路径
 			_x:地点X + random(10), 
 			_y:地点Y + random(10), 
 			是否为敌人:true, 
@@ -249,6 +250,7 @@ _root.角斗场生成roster单位 = function(单位:Object, 地点X:Number, 地�
 	if(单位.类型 == "merc" && 单位.佣兵 != undefined){
 		var 敌人信息 = 单位.佣兵;
 		var 敌人 = _root.加载游戏世界人物("主角-男", "敌人同伴" + 序号, _root.gameworld.getNextHighestDepth(), {
+			__mercArenaOpponent:true, // 仅标出角斗场人形佣兵，不进入友军出战或存档路径
 			_x:地点X + random(160) - 80,
 			_y:地点Y + random(120) - 60,
 			是否为敌人:true,
