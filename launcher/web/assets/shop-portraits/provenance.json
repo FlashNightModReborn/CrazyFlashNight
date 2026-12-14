@@ -137,8 +137,8 @@
       },
       {
         "path": "data/shops/npcs/书中-迷之盔甲君.json",
-        "sha256": "046fbea094c80cf9c434a8798e76d7f252065c13f3eb162bf4e3ac1435d0c562",
-        "bytes": 2856
+        "sha256": "02fbe792d9a29167ae823bd4e09458aee5d93daa42a09b418f797dbc2f46afde",
+        "bytes": 3070
       },
       {
         "path": "data/shops/npcs/诺艾尔.json",
@@ -906,8 +906,8 @@
       "kind": "exact-xfl-swf-pilot",
       "sourceSwf": {
         "path": "flashswf/levels/地图-彩蛋地图.swf",
-        "sha256": "c174329b4ba0bcd71bcc01d33322b462ebf350bb970ceb327049b441a2e31219",
-        "bytes": 4882117
+        "sha256": "964fbe30f92783b66e2f8d74d0229d44f2d3a7c122d1906083b769cc6ccbe157",
+        "bytes": 4882430
       },
       "sourceXfl": [
         {
@@ -947,7 +947,7 @@
         }
       ],
       "mapLinkage": "地图-彩蛋地图",
-      "mapCharacterId": 465,
+      "mapCharacterId": 468,
       "outerLibraryItem": "NPC/NPC-heeho君/NPC-heeho君",
       "outerCharacterId": 270,
       "outerDeclaredFrameCount": 10,
@@ -961,9 +961,9 @@
         "NPC/NPC-heeho君/零件/墨镜"
       ],
       "ordinaryJackAlias": false,
-      "extractedPngSha256": "87ecf5743b272d5762dc9e20dc0394ece0e4663cbff85e0d5e08e0d11bf5c906",
+      "extractedPngSha256": "a06f5007d96271b908b3716d6488b2b6699ff526e4ed5762072e4b4073365c52",
       "output": {
-        "uri": "subjects/dcba5cb8fa7fb3c8f2e183a477a2093901cf9fc385c0bb8be19abb8262459e48.png",
+        "uri": "subjects/62526c675caed9179fc230876c58161ce2e3bbe401a3d5aa3570d76c4003436a.png",
         "width": 256,
         "height": 256,
         "bounds": {
@@ -972,7 +972,7 @@
           "width": 141,
           "height": 224
         },
-        "sha256": "dcba5cb8fa7fb3c8f2e183a477a2093901cf9fc385c0bb8be19abb8262459e48"
+        "sha256": "62526c675caed9179fc230876c58161ce2e3bbe401a3d5aa3570d76c4003436a"
       }
     },
     "格格巫": {
@@ -1492,35 +1492,6 @@
         },
         "sha256": "243f48ee6ea051d7cd442563ff446fba350fb3797285ee8f9a4b49ffd0d582cf"
       }
-    }
-  },
-  "shopSourceRefresh": {
-    "mode": "shop-id-metadata-only",
-    "tool": {
-      "path": "tools/refresh-shop-portrait-sources.py",
-      "sha256": "9604d32c42147990b2720237bc9b3aaf261b2b4dd5fe8c51f9fdc4ea3367e949",
-      "bytes": 12118
-    },
-    "previousActiveSourceSha256": "307be79381d698ea45b1a4efc4e926897b16d233b453136d6a3013dddc1defdc"
-  },
-  "heehoSourceReplay": {
-    "previousSourceRevision": "e68823bbf7366d81b985e872a6cf95585860fd19",
-    "publishedFramePreserved": true,
-    "replayRawPngSha256": "31671527a1df7494041289847911216aac15c328c6f52c13ebe992bd807b8e91",
-    "replayNormalizedPngSha256": "b6c88eab1582dd62e076d8530420d9f1a3a447905903f2d402a3ccf90e58a336",
-    "replayChain": [
-      465,
-      270,
-      268,
-      1
-    ],
-    "replayPython": "3.12.10",
-    "replayPillow": "12.2.0",
-    "replayFfdec": "21.1.1",
-    "replayFfdecCli": {
-      "path": "tools/ffdec/ffdec.bat",
-      "sha256": "ed9f3d97ef0f1447e5cd048725c9df4ac009cc2c7ec93a2ade43b36854878690",
-      "bytes": 866
     }
   }
 }
