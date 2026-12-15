@@ -34,6 +34,27 @@
             breathing.sync({active:false});
         }
     }
+    var cinema=window.TransitionCinema||null;
+    var cinemaEl=document.getElementById('transition-cinema');
+    if(cinema&&cinemaEl)cinema.attach({shell:shell,container:cinemaEl,titleEl:title,activityEl:activity});
+    var cinemaRollKey='',cinemaRollOn=false;
+    function cinemaChosen(p){
+        var key=p.generation+':'+p.requestId;
+        if(key!==cinemaRollKey){
+            cinemaRollKey=key;
+            var roll=window.__CINEMA_ROLL__?Number(window.__CINEMA_ROLL__(p)):0;
+            cinemaRollOn=roll<1;
+        }
+        return cinemaRollOn;
+    }
+    function cinemaSync(p,showingReport){
+        if(!cinema)return;
+        if(p&&!breathingChosen(p)&&cinemaChosen(p)&&(p.phase==='cover'||p.phase==='loading'||p.phase==='reveal'||p.phase==='error')&&!showingReport){
+            cinema.sync({active:true,key:p.generation+':'+p.requestId,phase:p.phase,imageId:p.imageId,connected:p.connected,revealAllowed:p.revealAllowed});
+        }else{
+            cinema.sync({active:false});
+        }
+    }
     var scale=PanelScale.attach(shell,1024,576,{onUpdate:function(s){
         shell.style.transform='translate('+((root.clientWidth-1024*s)/2)+'px,'+((root.clientHeight-576*s)/2)+'px) scale('+s+')';
     }});
@@ -80,7 +101,7 @@
         if(sameRequest && current.version===3 && (p.version!==3 || p.introId!==current.introId || p.targetScene!==current.targetScene))return;
         if(p.phase==='hide'){
             epoch++;if(animation)animation.cancel();animation=null;rendering=0;covered=false;current=null;
-            breathingSync(null,false);
+            breathingSync(null,false);cinemaSync(null,false);
             if (Panels.getActive()==='loot' && !LootPanel.isPreview()) { LootPanel.sceneReady();return; }
             root.hidden=true;destroyReport();return;
         }
@@ -125,6 +146,7 @@
         scheduleAutomaticHandoff();
         status.textContent=p.connected===false?'连接暂时中断，等待恢复':pending && p.phase==='error'?'等待游戏确认，请勿重复操作':
             p.phase==='error'?'可以重试加载，或按原流程返回安全地点':'请稍候';
+        cinemaSync(p,showingReport);
         if(samePhase && revealed){root.hidden=true;receipt('revealed');return;}
         if(samePhase){
             if(!rendering && covered && (showingReport || p.phase==='cover'||p.phase==='loading'||p.phase==='intro'&&p.introId))receipt('covered');
@@ -143,7 +165,7 @@
         } else if (!showingReport && loadedId!==p.imageId) await prepareImage(p.imageId,generation);
         if(generation!==epoch)return;
         if(!showingReport && !p.introId && p.phase==='reveal' && p.revealAllowed===true && p.connected!==false){
-            if(await fade(0,generation)){revealed=true;root.hidden=true;breathingSync(null,false);receipt('revealed');}
+            if(await fade(0,generation)){revealed=true;root.hidden=true;breathingSync(null,false);cinemaSync(null,false);receipt('revealed');}
         } else {
             if(await fade(1,generation)) {
                 if(showingReport || p.phase==='cover'||p.phase==='loading'||p.phase==='error'||p.phase==='intro'&&p.introId)receipt('covered');
@@ -194,14 +216,14 @@
     report.addEventListener('input',publishPresentation);
     report.addEventListener('click',function(){requestAnimationFrame(publishPresentation);});
     Bridge.on('scene_transition_complete',function(){
-        breathingSync(null,false);
+        breathingSync(null,false);cinemaSync(null,false);
         LootPanel.sceneReady();current=null;covered=false;
         if(Panels.getActive()!=='loot'){root.hidden=true;destroyReport();}
     });
     Bridge.on('panel_cmd',function(p){
         if(p.panel!=='loot'||p.cmd!=='close'||Panels.getActive()==='loot')return;
         report.hidden=true;copy.hidden=false;
-        breathingSync(current,false);
+        breathingSync(current,false);cinemaSync(current,false);
         if(!current)root.hidden=true;
     });
     window.addEventListener('keydown',function(event){
@@ -213,6 +235,6 @@
         }
     });
     if(window.chrome && window.chrome.webview)window.chrome.webview.addEventListener('message',function(event){adopt(event.data);});
-    window.addEventListener('unload',function(){epoch++;if(autoTimer!==null)clearTimeout(autoTimer);if(animation)animation.cancel();destroyReport();scale.detach();});
+    window.addEventListener('unload',function(){epoch++;if(autoTimer!==null)clearTimeout(autoTimer);if(animation)animation.cancel();cinemaSync(null,false);destroyReport();scale.detach();});
     send({type:'scene_transition_ready'});
 })();
