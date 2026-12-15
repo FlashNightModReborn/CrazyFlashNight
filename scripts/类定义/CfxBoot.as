@@ -1,4 +1,4 @@
-class CfxBoot {
+﻿class CfxBoot {
     static function main(scope:Object):Void {
         CfxSalvoPatch.boot(scope);
         CfxXl2Patch.boot(scope);

@@ -1,4 +1,4 @@
-// CfxRocketTrailPatch -- exhaust flame and grey-white smoke trail for
+﻿// CfxRocketTrailPatch -- exhaust flame and grey-white smoke trail for
 //   * "萨姆地狱火箭弹" / "萨姆制导火箭弹" (long rocket plume + drifting smoke)
 //   * "毁灭者穿刺榴弹" (much smaller, short plume + short quick-fading wisps)
 //

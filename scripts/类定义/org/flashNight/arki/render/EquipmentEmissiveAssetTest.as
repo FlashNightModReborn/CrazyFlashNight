@@ -70,7 +70,7 @@ class org.flashNight.arki.render.EquipmentEmissiveAssetTest {
                     var item:Object=EquipmentEmissiveAssetTest.definitions[name];
                     if(item.lifecycle.attr_环境光.init.initRoutines=="装备自发光初始化")count++;
                 }
-                EquipmentEmissiveAssetTest.check(count==30,"actual XML parser sees all thirty configured independent emissions");
+                EquipmentEmissiveAssetTest.check(count==31,"actual XML parser sees all thirty-one configured independent emissions");
                 // Content assertions are now in the TS engine. Retain actual XML contract checks.
                 var torch:Object=EquipmentEmissiveAssetTest.definitions["战术手电"].lifecycle.attr_equipmentLight.init.initParam;
                 EquipmentEmissiveAssetTest.check(torch.kind=="flashlight" && torch.evasionBonus==20 && torch.electricEvasionBonus==5,"actual flashlight XML preserves conditional defense inputs");

@@ -50,6 +50,7 @@ namespace TooltipEngine {
                 var featBuffer: any[] = [];
                 append(ctx, featBuffer, TooltipTextBuilder.buildLifecycleInfo(ctx, item.lifecyle));
                 append(ctx, featBuffer, EquipmentLightingInfoBuilder.build(ctx, lightingItem, lightingMods, false));
+                append(ctx, featBuffer, TooltipTextBuilder.buildGreatswordProtocolInfo(ctx, item, baseItem));
                 pushSub(ctx, buffer, subBlocks, docSubs, featBuffer);
                 append(ctx, buffer, TooltipTextBuilder.buildUpgradePath(ctx, item, baseItem));
             }

@@ -83,6 +83,8 @@ class org.flashNight.arki.bullet.BulletComponent.Queue.BulletHitEffectRegistry {
         var behavior:Object = bullet.hitBehavior;
         if (behavior.type == "zombieDogAssist")
             return org.flashNight.arki.unit.UnitAI.Custom.DogBehavior.mark(target,shooter,behavior);
+        if (behavior.type == "greatswordCert")
+            return org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GreatswordProtocolController.mark(target, shooter, behavior);
         if (behavior.type == "titaniumFireControl") return FireControlVulnerability.applyToTarget(target, behavior);
         if (behavior.type == "cf6ElderBeam") return ElderBeamVulnerability.applyToTarget(target, behavior);
         if (behavior.type == GRAY_GOO_ETCH) return GrayGooShotgunEtch.applyToTarget(target, shooter, behavior, bullet);

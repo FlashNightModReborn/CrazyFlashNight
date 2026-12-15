@@ -25,7 +25,8 @@ class org.flashNight.gesh.tooltip.TooltipInputProjection {
         "data", "skill", "subweapon", "lifecycle"
     ];
     private static var VALUE_FIELDS:Array = [
-        "level", "tier", "mods", "count", "amount", "num", "stack", "quantity"
+        "level", "tier", "mods", "count", "amount", "num", "stack", "quantity",
+        "certKills", "certUnlocked"
     ];
     private static var SKILL_FIELDS:Array = [
         "Name", "Type", "MaxLevel", "UnlockSP", "UpgradeSP", "CD", "MP",

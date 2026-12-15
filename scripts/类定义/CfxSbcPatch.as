@@ -1,4 +1,4 @@
-// CfxSbcPatch -- SBC cannon shell: lob, land, roll, crush, detonate (MTASC build).
+﻿// CfxSbcPatch -- SBC cannon shell: lob, land, roll, crush, detonate (MTASC build).
 //
 // Shipping SBC fires a straight-line piercing shell. The wanted behaviour:
 //   * the shell leaves the muzzle on a shallow arc instead of a straight line, and comes
