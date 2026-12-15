@@ -34,12 +34,18 @@ class org.flashNight.arki.ui.BookshelfPanelService {
             result.task="intelligence_response"; result.callId=p.callId;
             _root.UI系统.商城WebView.sendResponse(result);
         };
+        _root.gameCommands["intelligenceCowboyTest"] = function(p:Object):Void {
+            var result:Object = org.flashNight.arki.ui.BookshelfPanelService.openCowboyTest(p);
+            result.task="intelligence_response"; result.callId=p.callId;
+            _root.UI系统.商城WebView.sendResponse(result);
+        };
         EventBus.getInstance().subscribe("SceneReady", onSceneReady, null);
         org.flashNight.arki.scene.BookRunService.install();
         org.flashNight.arki.scene.BookDefinition.load();
         org.flashNight.arki.scene.BookDefinition.load("cf6-sting","historical");
         org.flashNight.arki.scene.BookDefinition.load("cf6-sting","type61");
         org.flashNight.arki.scene.LeeTrialDefinition.load();
+        org.flashNight.arki.scene.CowboyTestDefinition.load();
     }
     public static function openForAgent():Boolean {
         var slot:String=String(_root.savePath);
@@ -91,6 +97,7 @@ class org.flashNight.arki.ui.BookshelfPanelService {
         org.flashNight.arki.scene.BookDefinition.load("cf6-sting","historical");
         org.flashNight.arki.scene.BookDefinition.load("cf6-sting","type61");
         org.flashNight.arki.scene.LeeTrialDefinition.load();
+        org.flashNight.arki.scene.CowboyTestDefinition.load();
         if (org.flashNight.arki.ui.SceneTransitionService.isPresentationPending()) return false;
         if (_root.gameworld == undefined || typeof _root.server.sendSocketMessage != "function") return false;
         if (_active != null && _active.phase == "editing") _active.phase = "expired";
@@ -122,6 +129,22 @@ class org.flashNight.arki.ui.BookshelfPanelService {
         var r:Object=_active;
         if(r==null || !same(r) || r.phase!="editing" || r.leeEntry!==true) r=newSession();
         r.leeEntry=true;
+        return {success:true, token:r.token};
+    }
+    public static function openCowboyTest(p:Object):Object {
+        org.flashNight.arki.scene.CowboyTestDefinition.load();
+        if (p.itemName !== "牛仔的笔记本" || p.pageKey !== "1") return {success:false, error:"invalid_payload"};
+        if (_active.cowboyEntry === true && ((_active.kind === "play" && _active.target === "cowboy-test")
+                || (_active.kind === "settle" && String(_active.target).indexOf("bookrun_") == 0)))
+            return {success:true, token:_active.token};
+        if (_root._saveExt.bookRun != null)
+            return {success:false, error:"locked"};
+        if (_root._saveExt.bookshelf.active != null && _root._saveExt.bookshelf.active.bookId !== "cowboy-test")
+            return {success:false, error:"other_run_active"};
+        if (!canSwitch() || _root.gameworld == undefined) return {success:false, error:"busy"};
+        var r:Object = _active;
+        if (r == null || !same(r) || r.phase != "editing" || r.cowboyEntry !== true) r = newSession();
+        r.cowboyEntry = true;
         return {success:true, token:r.token};
     }
     private static function newSession():Object {
@@ -175,19 +198,25 @@ class org.flashNight.arki.ui.BookshelfPanelService {
         var feature:Object = _root._saveExt.bookshelf;
         var recruitFeature:Object = _root._saveExt.wastelandRecruit;
         if (kind == "play") {
-            if ((!org.flashNight.arki.scene.BookDefinition.supportsTarget(p.target) && p.target !== "lee-trial")
+            if ((!org.flashNight.arki.scene.BookDefinition.supportsTarget(p.target) && p.target !== "lee-trial" && p.target !== "cowboy-test")
                     || typeof p.runSlot != "string" || p.runSlot.indexOf("bookrun_") != 0) return fail(cmd, token, "invalid_target");
             var trial:Boolean = p.target === "lee-trial";
+            var cowboyTest:Boolean = p.target === "cowboy-test";
             var bookId:String=org.flashNight.arki.scene.BookDefinition.bookForTarget(p.target);
             var routeId:String=org.flashNight.arki.scene.BookDefinition.routeForTarget(p.target);
-            if (trial ? !org.flashNight.arki.scene.LeeTrialDefinition.ready() : !org.flashNight.arki.scene.BookDefinition.ready(bookId,routeId)) {
+            if (trial ? !org.flashNight.arki.scene.LeeTrialDefinition.ready()
+                    : cowboyTest ? !org.flashNight.arki.scene.CowboyTestDefinition.ready()
+                    : !org.flashNight.arki.scene.BookDefinition.ready(bookId,routeId)) {
                 if (trial) org.flashNight.arki.scene.LeeTrialDefinition.load();
+                else if (cowboyTest) org.flashNight.arki.scene.CowboyTestDefinition.load();
                 else org.flashNight.arki.scene.BookDefinition.load(bookId,routeId);
                 return fail(cmd, token, "config_unavailable");
             }
             var recruit:Boolean = org.flashNight.arki.scene.WastelandRecruitService.isBook(bookId);
             if ((recruit ? r.wastelandEntry !== true || r.wastelandDraft == null
-                    : trial ? r.leeEntry !== true || !leeStoryUnlocked(_root) : !unlocked())
+                    : trial ? r.leeEntry !== true || !leeStoryUnlocked(_root)
+                    : cowboyTest ? r.cowboyEntry !== true
+                    : !unlocked())
                     || run != null || (recruit ? recruitFeature.active != null : feature.active != null)) return fail(cmd, token, "locked");
             if (recruit) {
                 r.run = org.flashNight.arki.scene.WastelandRecruitRules.createRun(p.route, p.runSlot, r.slot,
@@ -210,6 +239,8 @@ class org.flashNight.arki.ui.BookshelfPanelService {
             if (trial) {
                 r.run.debug = true;
                 r.run.leeLoadout = org.flashNight.arki.skill.LeeSkillLoadout.copySlots(feature.leeLoadout);
+            } else if (cowboyTest) {
+                r.run.debug = true;
             }
             r.destination = p.runSlot;
         } else if (kind == "checkpoint") {
@@ -263,7 +294,8 @@ class org.flashNight.arki.ui.BookshelfPanelService {
                 || recovered.originSlot !== r.slot || recovered.seed !== settleFeature.active.seed
                 || recovered.bookId !== settleFeature.active.bookId
                 || (r.leeEntry === true && recovered.bookId !== "lee-trial")
-                || (!org.flashNight.arki.scene.BookDefinition.supports(recovered.bookId) && recovered.bookId !== "lee-trial")
+                || (r.cowboyEntry === true && recovered.bookId !== "cowboy-test")
+                || (!org.flashNight.arki.scene.BookDefinition.supports(recovered.bookId) && recovered.bookId !== "lee-trial" && recovered.bookId !== "cowboy-test")
                 || (recovered.bookId === "cf6-sting" && (!org.flashNight.arki.scene.BookDefinition.isCf6Route(recovered.routeId) || recovered.routeId !== settleFeature.active.routeId))) return fail(cmd, token, "invalid_target");
             r.result = PersistedSnapshot.clone(recovered);
         } else return fail(cmd, token, "invalid_payload");
@@ -448,7 +480,7 @@ class org.flashNight.arki.ui.BookshelfPanelService {
             org.flashNight.arki.item.RewardStashService.cancel("graduate_rejected");
             r.error = "graduate_rejected"; return;
         }
-        var trial:Boolean = result.bookId === "lee-trial";
+        var trial:Boolean = result.bookId === "lee-trial" || result.bookId === "cowboy-test";
         var recordState:Object=state;
         if (result.bookId === "cf6-sting") {
             if (state.routes == null) state.routes={};
@@ -600,6 +632,7 @@ class org.flashNight.arki.ui.BookshelfPanelService {
         if ((r.phase == "applied" || r.phase == "expired") && _job == null && r === _active && (same(r) || returned)) {
             var fresh:Object = newSession(); fresh.slots = r.slots;
             if (r.leeEntry === true) fresh.leeEntry = true;
+            if (r.cowboyEntry === true) fresh.cowboyEntry = true;
             r.nextToken = fresh.token;
         }
         var projection:Object={v:1, operation:cmd, token:r.token, phase:r.phase, success:r.phase != "expired" && r.phase != "save_pending",
@@ -608,7 +641,7 @@ class org.flashNight.arki.ui.BookshelfPanelService {
             activeSlot:String(_root.savePath), role:String(_root.角色名), canSwitch:canSwitch() && _job == null,
             kind:String(r.kind || ""), target:String(r.target || ""),
             outcomePending:org.flashNight.arki.scene.BookRunService.hasUnsettledOutcome(),
-            unlocked:unlocked(), leeEntry:r.leeEntry === true && leeStoryUnlocked(_root), inRun:run != null, originSlot:run == null ? "" : String(run.originSlot),
+            unlocked:unlocked(), leeEntry:r.leeEntry === true && leeStoryUnlocked(_root), cowboyEntry:r.cowboyEntry === true, inRun:run != null, originSlot:run == null ? "" : String(run.originSlot),
             bookId:run == null ? "" : String(run.bookId), pendingBookId:feature.active == null ? "" : String(feature.active.bookId),
             routeId:run.bookId === "cf6-sting" ? String(run.routeId) : "",
             pendingRouteId:feature.active.bookId === "cf6-sting" ? String(feature.active.routeId) : "",

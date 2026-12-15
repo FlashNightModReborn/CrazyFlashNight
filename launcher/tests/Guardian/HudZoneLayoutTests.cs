@@ -76,6 +76,16 @@ namespace CF7Launcher.Tests.Guardian
             HudZoneLayout.ReportNotchStableBottom(10f); // clamped to collapsed height: no change
             Assert.Equal(2, changes);
             Assert.Equal(HudZoneLayout.ComboTop(32f), HudZoneLayout.CurrentComboTop());
+
+            // 中上区新栈：Notch -> StageHub -> NotchInfoRows -> Receipt -> Combo
+            Assert.Equal(34f, HudZoneLayout.StageHubTop());
+            HudZoneLayout.ReportStageHubBottom(74f);
+            Assert.Equal(76f, HudZoneLayout.NotchInfoRowsTop());
+            HudZoneLayout.ReportNotchInfoRowsBottom(96f);
+            Assert.Equal(98f, HudZoneLayout.ReceiptTop());
+            Assert.Equal(98f, HudZoneLayout.CurrentComboTop());
+            HudZoneLayout.ReportReceiptVisible(true);
+            Assert.Equal(120f, HudZoneLayout.CurrentComboTop());
         }
 
         [Fact]

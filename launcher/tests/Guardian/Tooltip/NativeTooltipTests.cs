@@ -1655,6 +1655,60 @@ namespace CF7Launcher.Tests.Guardian.Tooltip
         }
 
         [Fact]
+        public void AndyLaw_FullNameAndVariants_KeepFullALegionCoverage()
+        {
+            JObject payload = GunPayload("tt-andy-law-full-coverage");
+            payload["document"]["rail"] = JValue.CreateNull();
+            payload["document"]["magazine"] = JValue.CreateNull();
+            payload["document"]["sections"] = new JArray
+            {
+                new JObject
+                {
+                    ["role"] = "intro",
+                    ["runs"] = new JArray
+                    {
+                        new JObject { ["text"] = "Andy Law\n" },
+                        new JObject { ["text"] = "AndyLaw套装\n" },
+                        new JObject { ["text"] = "Andy套装\n" },
+                        new JObject { ["text"] = "Andy Lawyer" }
+                    }
+                },
+                new JObject
+                {
+                    ["role"] = "sub",
+                    ["kind"] = "acquisition",
+                    ["title"] = "获取方式",
+                    ["rows"] = new JArray
+                    {
+                        new JObject
+                        {
+                            ["name"] = "Andy Law",
+                            ["icon"] = "Andy Law",
+                            ["depth"] = 1,
+                            ["runs"] = new JArray { new JObject { ["text"] = " ($100)" } }
+                        }
+                    }
+                }
+            };
+            var plan = NativeTooltipLayout.ComputePlan(
+                NativeTooltipDocument.FromPayload(payload), FixedMeasure, 15, 1f, 1024, 576);
+            var slices = plan.IntroBodyLines.SelectMany(line => line.Slices).ToArray();
+            var aSlices = slices.Where(NativeTooltipLayout.IsALegionSlice).ToArray();
+            Assert.Equal(new[] { "Andy Law", "AndyLaw", "Andy", "Andy" },
+                aSlices.Select(slice => slice.Text).ToArray());
+            var plainSuit = slices.First(slice => slice.Text == "套装" && !NativeTooltipLayout.IsALegionSlice(slice));
+            Assert.False(plainSuit.Underline);
+            Assert.Contains(slices, slice => slice.Text == " Lawyer" && !NativeTooltipLayout.IsALegionSlice(slice));
+
+            var acqSlices = plan.Subs[0].Rows[0].Lines.SelectMany(line => line.Slices).ToArray();
+            var acqAndy = Assert.Single(acqSlices, NativeTooltipLayout.IsALegionSlice);
+            Assert.Equal("Andy Law", acqAndy.Text);
+            Assert.True(acqAndy.ShowFactionMark);
+            Assert.True(acqAndy.Underline);
+            Assert.Equal(Color.FromArgb(255, 0, 0), acqAndy.Color.Value);
+        }
+
+        [Fact]
         public void Paint_FactionText_InsertsMarksAndUnderlines()
         {
             JObject payload = GunPayload("tt-factions");

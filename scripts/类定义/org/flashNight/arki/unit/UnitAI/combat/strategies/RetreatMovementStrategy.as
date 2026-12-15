@@ -1,5 +1,6 @@
 ﻿import org.flashNight.arki.unit.UnitAI.core.UnitAIData;
 import org.flashNight.arki.unit.UnitAI.combat.MovementResolver;
+import org.flashNight.arki.unit.UnitAI.combat.WeaponEvaluator;
 import org.flashNight.arki.unit.UnitAI.core.AIEnvironment;
 
 /**
@@ -340,6 +341,10 @@ class org.flashNight.arki.unit.UnitAI.combat.strategies.RetreatMovementStrategy 
      * @return true 表示本帧应开火
      */
     private function _evaluateCoveringFire(data:UnitAIData, self:MovieClip):Boolean {
+        if (self.攻击模式 == "长枪") {
+            var limit:Number = WeaponEvaluator.contactRange(self);
+            if (limit > 0 && !WeaponEvaluator.withinContact(data, self, limit)) return false;
+        }
         var repoDir:Number = data.arbiter.getRepositionDir();
         var executor:Object = data.arbiter.getExecutor();
         var frame:Number = AIEnvironment.getFrame();

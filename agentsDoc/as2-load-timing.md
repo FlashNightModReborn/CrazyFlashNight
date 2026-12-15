@@ -1,7 +1,7 @@
 # AS2 attachMovie load 时序契约（FP20 实测）
 
 **文档角色**：AS2 attachMovie 后事件派发的 FP20 实测记录与契约草案。
-**实测平台**：Flash Player 20（项目固化版本）；测试夹具见 `scripts/TestLoader/`（库内 `TestProbeSkin` / `TestProbeNested` / `TestProbeLeaf` / `child` / `leafChild`，已固化签入仓库）；runner 代码见第 5 节（`scripts/TestLoader.as` 是通用入口、被 .gitignore，每次复现需粘贴）。
+**实测平台**：Flash Player 20（该轮项目版本）；历史测试夹具与 runner 代码见第 5 节。复现前先核对当前 tracked 夹具和入口；`scripts/TestLoader.as` 是被 .gitignore 的本机 scratch，安装与恢复遵守现役 focused runner 合同。
 **实施状态**：方案 B-精准已落地（DressupReferenceManager.doConfig + SkinReadyClass）；2.4 节钉死了**关键时序漏洞**——同 enterFrame phase 内多 handler 间 load flush **不 interleave**，导致 onReady 通道对 enterFrame-phase 触发的 refresh 不可靠。订阅方应当首选 onPlacement 通道，详见第 3 节使用指引。
 **最近实测**：2026-05-13（T19+T20+T21 闭环 FLA timeline auto-destroy 路径：与显式 `removeMovieClip()` **完全共享 phase dispatch 模型**——script-phase/enterFrame 触发 onUnload，setInterval 永久丢；填满 2.6 节最后一道证据缺口）。同日 T16+T17+T18 收窄 onUnload 派发边界：setInterval(0)/setInterval(33) phase 永久丢失，onEnterFrame phase 末尾批 flush 且不 interleave。2026-05-12：T7+T8+T9 钉死 onReady 时序漏洞；2.5 节 stale-ref window；2.6 节 T10-T13 初版结论已被 T16/T19 收窄。
 
@@ -390,6 +390,7 @@ T13/T14/T16/T17/T18 trace 数据见 `scripts/flashlog.txt`（最近一次 2026-0
 3. **派发顺序：IDE `onClipEvent(unload)` 先于 class `onUnload`**：T19 / T21 都是 `[TL-IDE-onUnload]` → `[CLS-onUnload]` 顺序，与 onLoad 路径一致。
 4. **destroy 时 `_parent` 与坐标仍可读**：T19 行 [8] `glob=(95.95,232.95)`，T21 行 [18] `glob=(495.95,632.95)`，`localToGlobal` 在 onUnload 内仍正常 walks parent chain——**这是事件驱动 snapshot 在 onUnload 内取坐标的物理可行性**。
 
+<a id="264-综合判定"></a>
 #### 2.6.4 综合判定（基于 T10–T21 全集）
 
 | 候选事件驱动路径 | 验证结果 |
@@ -413,32 +414,15 @@ T13/T14/T16/T17/T18 trace 数据见 `scripts/flashlog.txt`（最近一次 2026-0
 
 Runner 见 `scripts/TestLoader.as`（T19+T20+T21，2026-05-13 签入），夹具：`TestTimelineHolder` library symbol + `UnloadProbe` class binding。
 
-#### 2.6.4 综合判定
+<a id="3-候选契约方案设计中未落地"></a>
+## 3. 装扮通道选择与方案比较
 
-| 候选事件驱动路径 | 验证结果 |
-|---|---|
-| 撤 cache，stale 路径直接读 detached MC | ❌ T10 立即退化 |
-| 在 holder.onUnload 内 snapshot（**setInterval / post-load-flush 触发的 remove**） | ❌ T16-A/C/T18 永久丢 |
-| 在 holder.onUnload 内 snapshot（**enterFrame phase 显式 remove**） | ✅ T16-B/T17 触发，但 phase 末尾才派发，**比 30fps cache 晚 1 frame 段** |
-| 30fps cache (Idiom B) | ✅ 可靠、精度最高，~10us/帧/unit（T15 微基准） |
-| 真实 FLA timeline auto-destroy 内 onUnload | ❓ 未复测，需多帧 .fla 夹具 |
+装扮 publish 时机区分两个语义：
 
-**收窄后的结论**：
-- onUnload 事件驱动**在某些 phase 是可靠的**（script-phase / enterFrame phase 显式 remove），但
-- 装扮 stale-ref 的真实 destroy 路径是 timeline 切帧 auto-destroy，**那条路径上的 onUnload 行为尚未独立验证**
-- 即使 timeline 路径触发 onUnload，派发时机也晚于"每帧 snapshot"——cache 写在挂载方周期顶端，stale 那一瞬就有快照可用
-- 30fps cache 仍是 Pareto 最优，但**初版"完全否定事件驱动"的措辞过满**，正确表述是"timer/post-load-flush 路径不可靠；enterFrame 显式 remove 可触发；timeline 路径待夹具"
+- **同步契约**：原生属性就绪。`unit[referenceName]` 引用、`unit[referenceName]._x / _y / _visible / _parent` 等 placement 时刻已写入的字段。
+- **延后契约**：子树自定义字段就绪。子 MC 在自己 `onClipEvent(load)` 里写入的字段、嵌套 attachMovie 产生的孙级 MC。
 
-Runner 见 `scripts/TestLoader.as`（含 T16/T17/T18，2026-05-13 签入），夹具：`UnloadProbe.as` + `TestProbeSkin/Nested/Leaf`。下一步若要彻底闭环，需要在 `scripts/TestLoader.fla` 引入多帧 timeline 夹具（PlaceObject @ frame 1 + RemoveObject @ frame 2）。
-
-## 3. 候选契约方案（设计中，未落地）
-
-需求：装扮 publish 时机要区分两个语义——
-
-- **同步契约**：原生属性就绪。`unit[referenceName]` 引用、`unit[referenceName]._x / _y / _visible / _parent` 等 placement 时刻已写入的字段
-- **延后契约**：子树自定义字段就绪。子 MC 在自己 `onClipEvent(load)` 里写入的字段、嵌套 attachMovie 产生的孙级 MC
-
-同步契约通过 `_执行配置` 内 `attachMovie` 紧后 `publish` 已天然成立（当前实现）；延后契约的实现方案待定，下面是候选：
+本文记录的 B-精准已经落地，不再属于待实现方案。同步 publish 后默认消费 onPlacement；只有确需 load-deferred 字段且能处理延后窗口时才用 onReady + 门控。以下保留 B 的设计依据与 A/C 的备选比较，不作为重新施工清单。
 
 ### 方案 B：`Object.registerClass` 类绑定 ⭐ **推荐方向（per-attach scope 变体）**
 
@@ -500,7 +484,7 @@ dynamic class org.flashNight.dev.SkinReadyClass extends MovieClip {
 - ❌ 交付语义"尽力交付"：limb 在下一拍 enterFrame 前被时间轴卸载（gotoAndStop / PlaceObject 推进），事件丢失
 - ❌ 派发时机晚一拍（在 setInterval(0) 与 enterFrame 之间，比方案 B 的 onLoad 晚）
 
-适合作为方案 B 落地之前的过渡 / 备选。
+本方案仅保留为历史备选比较，不表示应回退已落地的 B-精准。
 
 ### 方案 C：`unit.onEnterFrame` + 队列 + 活性校验
 
@@ -550,7 +534,10 @@ dynamic class org.flashNight.dev.SkinReadyClass extends MovieClip {
 
 ## 5. 复现步骤
 
-### 夹具（已固化签入仓库）
+以下保存 2026-05 的夹具、代码与 trace；复现前须在当前检出核对 `scripts/TestLoader/` 下的 XFL 与 6 个库元件，以及 `SkinReadyProbe.as`、`UnloadProbe.as` 的跟踪状态。
+
+<a id="夹具已固化签入仓库"></a>
+### 历史夹具（复现前按当前 HEAD 核对）
 
 `scripts/TestLoader/LIBRARY/` 下已存在的 6 个 symbol（**勿改 linkage 名**，runner 依赖它们）：
 
@@ -924,11 +911,12 @@ _root.标记("=== frame script end ===");
 
 ### 跑测试
 
-1. 粘贴上述代码到 `scripts/TestLoader.as`，**确保文件首字节是 UTF-8 BOM `EF BB BF`**（否则 AS2 编译器静默忽略）。一行命令补 BOM：
-   ```bash
-   python -c "import sys; p='scripts/TestLoader.as'; d=open(p,'rb').read(); open(p,'wb').write(d if d.startswith(b'\xef\xbb\xbf') else b'\xef\xbb\xbf'+d)"
+1. 先核对上述夹具与探针类在当前 HEAD 的跟踪状态，记录本轮 Player 版本与预期 trace；不要把旧 `TestLoader.as` 的内容当作当前固定 suite。
+2. 优先复用命中的 tracked template / focused runner，按 [scratch 事务与恢复合同](testing-details.md#flash-recovery)安装和恢复入口；若没有现役覆盖入口，先确定所需最小复现及其恢复方式，不直接覆盖共享 scratch。所有涉及 `.as` 的字节检查见 [编码规则](as2-anti-hallucination.md#0-文件编码utf-8-with-bom最高优先级)。
+3. 仅在上述 suite 已明确准备好且编译事务允许时，显式指定 TestLoader 目标。目标解析与关闭重开由 [现役编译链](../scripts/FlashCS6自动化编译.md)处理，不依赖 IDE 当前活动文档：
+
+   ```powershell
+   powershell -NoProfile -InputFormat None -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target test -TimeoutSeconds 240
    ```
-2. 确认 `scripts/类定义/org/flashNight/dev/SkinReadyProbe.as` + `UnloadProbe.as` 存在且有 BOM。
-3. 在 Flash CS6 把 `scripts/TestLoader.fla` 设为活动文档（自动化编译链路依赖此前提，详见 `scripts/FlashCS6自动化编译.md`）。
-4. `bash scripts/compile_test.sh` → testMovie 触发 + trace 抓取（输出在 `compile_output.txt` 的 `=== FLASH TRACE OUTPUT ===` 段）。
-5. 期望输出与第 2.2 / 2.4 / 2.6.2 / 2.6.3 节一致；偏离则说明 player 版本或夹具结构变化，重新校准本文档。
+
+4. 要求本轮新鲜 Compiler `0/0`、唯一闭合 runId 的预期行为、零失败和零 `32K` 重试，并确认 scratch byte-exact 恢复。逐项对照第 2.2 / 2.4 / 2.6.2 / 2.6.3 节的事件顺序；差异须记录具体 Player / 夹具 / phase，不能直接外推为全部 AS2 的行为变化。

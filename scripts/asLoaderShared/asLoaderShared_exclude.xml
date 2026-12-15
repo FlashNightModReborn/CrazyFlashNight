@@ -88,6 +88,7 @@
   <asset name="org.flashNight.sara.util.Ray"/>
   <asset name="org.flashNight.arki.scene.LeeAssaultService"/>
   <asset name="org.flashNight.arki.scene.LeeTrialDefinition"/>
+  <asset name="org.flashNight.arki.scene.CowboyTestDefinition"/>
   <asset name="org.flashNight.arki.scene.LeeAssaultRules"/>
   <asset name="org.flashNight.arki.scene.Cf6ExitGuideService"/>
   <asset name="org.flashNight.arki.scene.DefenseElevatorController"/>
@@ -406,6 +407,7 @@
   <asset name="org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xl2Controller"/>
   <asset name="org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannonController"/>
   <asset name="org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.D12BastionController"/>
+  <asset name="org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GreatswordProtocolController"/>
   <asset name="org.flashNight.arki.unit.UnitComponent.Initializer.UnifiedType61Runtime"/>
   <asset name="org.flashNight.arki.ui.ModifierPanelService"/>
   <asset name="org.flashNight.arki.ui.ModifierUnitFrameService"/>
@@ -458,4 +460,12 @@
   <asset name="org.flashNight.arki.ui.PlasticSurgeryPanelService"/>
   <asset name="org.flashNight.gesh.tooltip.TooltipInputProjection"/>
   <asset name="org.flashNight.arki.unit.MagamiFixedStats"/>
+  <asset name="CfxA24Patch"/>
+  <asset name="CfxBeamLightningPatch"/>
+  <asset name="CfxBoot"/>
+  <asset name="CfxRocketTrailPatch"/>
+  <asset name="CfxSalvoPatch"/>
+  <asset name="CfxSbcDiag"/>
+  <asset name="CfxSbcPatch"/>
+  <asset name="CfxXl2Patch"/>
 </excludeAssets>

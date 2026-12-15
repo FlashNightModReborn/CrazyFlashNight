@@ -48,6 +48,13 @@ class org.flashNight.arki.unit.UnitComponent.Routing.ContainerAttachAction {
      */
     public static function attach(unit, kind:String, actionName:String, initObj:Object):Object {
         if (initObj == undefined) initObj = {};
+        // 空中接技只认同一次调用的实际挂载结果。先领取回执，防止嵌套挂载复用。
+        var airReceipt:Object;
+        if (kind == ContainerSpec.KIND_SKILL && unit.__mercAirReceipt != null
+                && unit.__mercAirReceipt.name === actionName && unit.__mercAirReceipt.status === 0) {
+            airReceipt = unit.__mercAirReceipt;
+            airReceipt.status = 2;
+        }
         // 同状态替换也先清旧执行，再采集火凤等动作快照；不能把旧引爆带入新动作。
         var execution:Object = ComboExecution.beforeAttach(unit, kind, actionName, initObj);
         var linkage:String = ContainerSpec.buildLinkageName(kind, actionName);
@@ -74,10 +81,12 @@ class org.flashNight.arki.unit.UnitComponent.Routing.ContainerAttachAction {
 
         if (man != undefined && (execution == null || !execution.failed)) {
             result.status = STATUS_OK;
+            if (airReceipt != null) airReceipt.status = 1;
             org.flashNight.arki.scene.Cf6SoldierSignals.playerContainer(unit,kind,actionName,man);
             return result;
         }
 
+        if (airReceipt != null) airReceipt.status = -1;
         var fb:String = ContainerSpec.getMissingFallback(kind);
         if (fb === ContainerSpec.FALLBACK_SILENT_CONTINUE) {
             result.status = STATUS_MISSING_SILENT_CONTINUE;

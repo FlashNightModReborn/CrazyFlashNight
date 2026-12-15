@@ -856,13 +856,19 @@ test('buildHtml：只有 #000000 黑色文字片段使用白底', () => {
 });
 
 test('CSS：彩色粗体继承、统一侧栏估宽与深灰背景', () => {
-    const css = require('fs').readFileSync(
-        require('path').join(__dirname, '../launcher/web/css/panels/foundation-rest.css'), 'utf8');
+    const fs = require('fs');
+    const path = require('path');
+    const css = fs.readFileSync(
+        path.join(__dirname, '../launcher/web/css/panels/foundation-rest.css'), 'utf8');
+    const tokens = fs.readFileSync(
+        path.join(__dirname, '../launcher/web/css/workbench/tokens.css'), 'utf8');
     assert(css.indexOf('#panel-tooltip span[style*="color:"] > b') >= 0,
         '粗体继承外层阵营色，不再被主题亮色覆盖');
     assert(css.indexOf('min-width: max-content') < 0, '侧栏不再被最长内容撑满');
     assert(css.indexOf('.flash-tt-upgrades .flash-tt-attach-icon') >= 0, '升阶图标有独立尺寸');
-    assert(css.indexOf('rgba(32, 32, 32, 0.76)') >= 0, '主框和子框使用深灰半透明背景');
+    assert(css.indexOf('var(--wb-tt-panel-bg)') >= 0, '主框和子框引用统一半透明背景 token');
+    assert(tokens.indexOf('--wb-tt-panel-bg: rgba(32, 32, 32, 0.76)') >= 0,
+        '深灰半透明背景 token 值符合预期');
 });
 
 test('buildHtml：A兵团关键词前插入徽标，普通前后文不跟着着色', () => {
@@ -882,12 +888,17 @@ test('buildHtml：A兵团关键词前插入徽标，普通前后文不跟着着�
     assert.strictEqual(marks.length, 5, '只有明确关键词有徽标，纯红文本不触发');
     assert(html.indexOf('<span style="color:#FF0000"><u>A兵团</u></span>士兵') >= 0,
         'A兵团带下划线，士兵保持普通文本');
-    assert(html.indexOf('<span style="color:#FF0000"><u>Andy</u></span>'
-        + '<span style="color:#FF0000">Law</span>') >= 0, 'AndyLaw 只给 Andy 加下划线');
-    assert(html.indexOf('<span style="color:#FF0000"><u>Andy</u></span> Law') >= 0,
-        'Andy Law 的空格与 Law 保持普通文本');
+    assert(html.indexOf('<span style="color:#FF0000"><u>AndyLaw</u></span>') >= 0,
+        'AndyLaw 完整覆盖下划线');
+    assert(html.indexOf('<span style="color:#FF0000"><u>Andy Law</u></span>') >= 0,
+        'Andy Law 完整覆盖红字下划线');
     assert(html.indexOf('<span style="color:#FF0000"><u>Andy</u></span>套装') >= 0,
         'Andy 后的套装保持普通文本');
+    const lawyerHtml = Doc.buildHtml(Doc.normalize({ version: 1, sections: [
+        { role: 'intro', runs: [{ text: 'Andy Lawyer' }] }
+    ] }));
+    assert(lawyerHtml.indexOf('<span style="color:#FF0000"><u>Andy</u></span> Lawyer') >= 0,
+        'Andy Lawyer 不误吞 Lawyer');
     assert(html.indexOf('<span style="color:#FF0000"><u>安迪烙</u></span>') >= 0,
         '安迪烙也有徽标');
     assert(html.indexOf('ntt-a-legion-mark') < html.indexOf('<u>A兵团</u>'), '徽标在关键词前');
@@ -924,9 +935,8 @@ test('阵营别名：来源 NPC 同步徽标颜色下划线，军阀外圈清晰
     assert.strictEqual(aMarks.length, aliases.length, '每个来源 NPC 都有 A兵团徽标');
     assert.strictEqual(warlordMarks.length, warlords.length, '每个军阀别名都有军阀徽标');
     for (const name of aliases) {
-        const keyword = name === 'Andy Law' ? 'Andy' : name;
-        assert(html.indexOf('<span style="color:#FF0000"><b><u>' + keyword + '</u></b></span>') >= 0,
-            name + ' 来源行仅给关键词使用红色下划线');
+        assert(html.indexOf('<span style="color:#FF0000"><b><u>' + name + '</u></b></span>') >= 0,
+            name + ' 来源行完整覆盖红色下划线');
     }
     for (const name of warlords) {
         assert(html.indexOf('<span style="color:#FFFFE0"><u>' + name + '</u></span>') >= 0,
@@ -990,9 +1000,8 @@ test('buildHtml：物品标题默认普通，简介与商店仅按阵营白名�
     assert(html.indexOf('color:#FF0000"><u>普通物品</u>') < 0, '普通物品标题不使用红色下划线');
     assert(html.indexOf('普通物品') < html.indexOf('ntt-a-legion-mark'), '普通标题位于第一个徽标之前');
     for (const name of names) {
-        const keyword = name === 'Andy Law' ? 'Andy' : name;
-        assert(html.indexOf('<span style="color:#FF0000"><b><u>' + keyword + '</u></b></span>') >= 0,
-            name + ' 商店名仅给关键词保留格式');
+        assert(html.indexOf('<span style="color:#FF0000"><b><u>' + name + '</u></b></span>') >= 0,
+            name + ' 商店名完整覆盖红色下划线');
     }
     assert(html.indexOf('<span style="color:#FF0000"><u>普通文本</u></span>') < 0, '普通文本不添加格式');
     assert(html.indexOf('<span style="color:#FF0000"><b><u>普通商店</u></b></span>') < 0, '普通商店不添加格式');

@@ -425,6 +425,16 @@ var LootView = (function() {
         this.reportAssetArmed = false;
         this.reportAssetTimer = null;
         this.reportAssetObserver = null;
+        this._enterAction = '';
+        this._lastEnterAction = '';
+        this._enterArmUntil = 0;
+        this._enterArmTimer = null;
+        this._enterState = null;
+        this._enterClaimAll = false;
+        this._enterOrganizerActive = false;
+        this._wasOrganizerActive = false;
+        this._previewEnterState = null;
+        this._surfaceVisible = true;
         this.destroyed = false;
     }
 
@@ -461,9 +471,9 @@ var LootView = (function() {
             ariaLabel:this.isSettlement ? '查看关卡结算帮助' : '查看战利品整理帮助',
             title:this.isSettlement ? '关卡结算帮助' : '战利品整理帮助',
             message:this.isStashedReport
-                ? this.rewardDelivery.message+'右栏展示本关所得与消耗。'
+                ? this.rewardDelivery.message+'右栏展示本关所得与消耗。\n• 确认无误后按 Enter 或点击底部“完成结算”返回。'
                 : this.isSettlement
-                ? '领取奖励\n• 单击或 Enter 可直接领取。\n• Ctrl+A 或底部“全部收取”会批量领取。\n• 左栏查看战斗战报；右栏切换所得、消耗和材料存量。'
+                ? '领取奖励\n• 聚焦单格按 Enter 或单击可直接领取。\n• 未聚焦其他按钮时按 Enter、Ctrl+A 或底部“全部收取”会批量领取。\n• 左栏查看战斗战报；右栏切换所得、消耗和材料存量。'
                 : '领取物品\n• 单击、Enter 或拖入左侧即可直接领取。\n• 空格先选择，再到背包侧确认。\n• Ctrl+A 或底部“全部收取”会批量领取。',
             detail:this.isStashedReport
                 ? this.rewardDelivery.organize+'关闭结算会保留已入账奖励。材料存量展示当前持有量。'
@@ -472,7 +482,8 @@ var LootView = (function() {
                 : this.isRewardInbox
                     ? '普通关闭会保留未领取内容；待领取恢复批次不提供永久放弃。'
                 : '可进入库存整理。普通关闭或“存入暂存区”均会将剩余物品存入暂存区并返回游戏。',
-            actions:[{id:'close',label:'知道了',primary:true}]
+            actions:[{id:'close',label:'知道了',primary:true}],
+            onClose:function() { self._onModalClosed(); }
         }});
         mountSession.defer(function() { if (self.helpAction) self.helpAction.destroy(); });
 
@@ -1631,6 +1642,14 @@ var LootView = (function() {
             self._renderMaterials();
         });
         session.listen(document,'keydown',function(event) { self._onKeyDown(event); },true);
+        if (this.isSettlement && this.shell && this.shell.getRoot()) {
+            session.listen(this.shell.getRoot(),'focusin',function(event) {
+                self._refreshSettlementEnterHint(event && event.target);
+            });
+            session.listen(this.shell.getRoot(),'focusout',function(event) {
+                self._refreshSettlementEnterHint(event && event.relatedTarget);
+            });
+        }
         this.focusScope = new WorkbenchFocus.FocusScope({
             root:this.shell.getRoot(),
             document:document,
@@ -1640,7 +1659,7 @@ var LootView = (function() {
                 return false;
             }
         });
-        this.focusScope.activate({initialFocus:this.closeButton});
+        this.focusScope.activate({initialFocus:this.initialFocusTarget()});
         session.defer(function() {
             if (self.focusScope) self.focusScope.destroy();
             self.focusScope = null;
@@ -1684,6 +1703,9 @@ var LootView = (function() {
     };
 
     View.prototype.deactivate = function() {
+        this._clearEnterArmTimer();
+        this._enterAction = '';
+        this._refreshSettlementEnterHint();
         if (this.broker) this.broker.clearSelection();
         this.tooltipSuppressed = false;
         hideTooltip();
@@ -1691,6 +1713,7 @@ var LootView = (function() {
 
     View.prototype.destroy = function() {
         if (this.destroyed) return;
+        this._clearEnterArmTimer();
         // A panel close mid-load still reports what the interrupted pass managed
         // to resolve; the pending ops stay uncounted but visible via detail.
         this._flushReportAssets('interrupted');
@@ -1918,6 +1941,142 @@ var LootView = (function() {
                 : commitPresentation(
                 state,claimAll,organizerActive,this.isSettlement,this.isRewardInbox,
                 !this.isRewardInbox || this.init.rootAdmissionEnabled === true));
+        this._enterState = state;
+        this._enterClaimAll = !!claimAll;
+        var exitedOrganizer = this._wasOrganizerActive && !organizerActive;
+        this._wasOrganizerActive = !!organizerActive;
+        this._enterOrganizerActive = !!organizerActive;
+        this._syncSettlementEnterState(exitedOrganizer);
+    };
+
+    View.prototype.initialFocusTarget = function() {
+        if (this.isSettlement && this.shell && this.shell.getRoot())
+            return this.shell.getRoot();
+        return this.closeButton;
+    };
+
+    View.prototype.ensureInitialFocus = function() {
+        if (!this.focusScope || this.hasModal()) return;
+        var root = this.shell && this.shell.getRoot();
+        var needsRefocus = !!(root && typeof document !== 'undefined'
+            && !root.contains(document.activeElement));
+        if (needsRefocus) this.focusScope.deactivate('refocus', {restoreFocus:false});
+        this.focusScope.activate({initialFocus:this.initialFocusTarget()});
+    };
+
+    View.prototype._enterArmDurationMs = function() {
+        var configured = this.runtimeConfig && this.runtimeConfig.enterArmingMs;
+        if (typeof configured === 'number' && isFinite(configured) && configured >= 0)
+            return Math.floor(configured);
+        return SETTLEMENT_ENTER_ARM_MS;
+    };
+
+    View.prototype._clearEnterArmTimer = function() {
+        if (this._enterArmTimer != null) {
+            clearTimeout(this._enterArmTimer);
+            this._enterArmTimer = null;
+        }
+    };
+
+    View.prototype.restartEnterArming = function() {
+        if (!this.isSettlement || this.destroyed) return;
+        this._clearEnterArmTimer();
+        var armMs = this._enterArmDurationMs();
+        if (armMs <= 0) {
+            this._enterArmUntil = 0;
+            this._refreshSettlementEnterHint();
+            return;
+        }
+        this._enterArmUntil = Date.now() + armMs;
+        var self = this;
+        this._enterArmTimer = setTimeout(function() {
+            self._enterArmTimer = null;
+            self._refreshSettlementEnterHint();
+        }, armMs);
+        this._refreshSettlementEnterHint();
+    };
+
+    View.prototype._isSettlementEnterArmed = function() {
+        return !this._enterArmUntil || Date.now() >= this._enterArmUntil;
+    };
+
+    View.prototype._computeSettlementEnterAction = function() {
+        if (!this._surfaceVisible) return '';
+        return settlementEnterAction({
+            isSettlement:this.isSettlement,
+            isStashedReport:this.isStashedReport,
+            transitionPreview:!!this.options.transitionPreview,
+            previewState:this._previewEnterState,
+            state:this._enterState,
+            claimAll:this._enterClaimAll,
+            organizerActive:this._enterOrganizerActive,
+            hasModal:this.hasModal()
+        });
+    };
+
+    View.prototype.setSurfaceVisible = function(visible) {
+        if (!this.isSettlement) return;
+        this._surfaceVisible = !!visible;
+        if (this._surfaceVisible) this._syncSettlementEnterState(true);
+        else {
+            this._clearEnterArmTimer();
+            this._enterAction = '';
+            this._refreshSettlementEnterHint();
+        }
+    };
+
+    View.prototype._syncSettlementEnterState = function(forceRearm) {
+        if (!this.isSettlement) return;
+        var action = this._computeSettlementEnterAction();
+        var shouldArm = !!forceRearm;
+        if (action) {
+            if (!this._lastEnterAction || action !== this._lastEnterAction) shouldArm = true;
+            this._lastEnterAction = action;
+        }
+        this._enterAction = action;
+        if (shouldArm && action) this.restartEnterArming();
+        else this._refreshSettlementEnterHint();
+    };
+
+    View.prototype.syncPreviewEnterState = function(previewState, becameVisible) {
+        if (!this.isSettlement) return;
+        this._previewEnterState = previewState ? {
+            visible:previewState.visible !== false,
+            pending:!!previewState.pending,
+            connected:previewState.connected !== false,
+            rejected:!!previewState.rejected
+        } : null;
+        this._syncSettlementEnterState(!!becameVisible);
+    };
+
+    View.prototype.clearPreviewEnterState = function() {
+        this._previewEnterState = null;
+    };
+
+    View.prototype._onModalClosed = function() {
+        if (!this.isSettlement || this.destroyed) return;
+        this._syncSettlementEnterState(true);
+    };
+
+    View.prototype._refreshSettlementEnterHint = function(focusOverride) {
+        var button = this.commitBar && this.commitBar.primaryButton;
+        if (!button) return;
+        var action = this.isSettlement ? this._computeSettlementEnterAction() : '';
+        this._enterAction = action;
+        var activeNode = focusOverride !== undefined ? focusOverride
+            : (typeof document !== 'undefined' ? document.activeElement : null);
+        var focusBlocks = isSecondaryEnterTarget(activeNode, button);
+        var showHint = !!action && !button.disabled && !focusBlocks && this._isOpen();
+        if (showHint) {
+            var armed = this._isSettlementEnterArmed();
+            button.setAttribute('data-hotkey-hint','Enter');
+            button.setAttribute('data-hotkey-armed',armed ? 'true' : 'false');
+            button.setAttribute('aria-keyshortcuts','Enter');
+        } else {
+            button.removeAttribute('data-hotkey-hint');
+            button.removeAttribute('data-hotkey-armed');
+            button.removeAttribute('aria-keyshortcuts');
+        }
     };
 
     View.prototype.hasModal = function() { return !!(this.shell && this.shell.hasModal()); };
@@ -1925,11 +2084,13 @@ var LootView = (function() {
         return this.shell ? this.shell.closeModal(reason || 'cancel') : false;
     };
     View.prototype.openHelp = function(opener) {
-        return this.helpAction ? this.helpAction.open(opener) : false;
+        var opened = this.helpAction ? this.helpAction.open(opener) : false;
+        this._refreshSettlementEnterHint();
+        return opened;
     };
     View.prototype.openAbandon = function(remainingCount,onAbandon) {
         if (!this.shell || this.isRewardInbox) return false;
-        var noun=this.isSettlement?'项关卡奖励':'件物品';
+        var self=this,noun=this.isSettlement?'项关卡奖励':'件物品';
         this.shell.openModal({
             kind:'loot-abandon',
             kicker:'尚有 ' + remainingCount + ' '+noun,
@@ -1944,13 +2105,15 @@ var LootView = (function() {
             actions:[
                 {id:'cancel',label:'继续领取',primary:true,audioCue:'back'},
                 {id:'abandon',label:'永久放弃',danger:true,audioCue:'destructive',onSelect:onAbandon}
-            ]
+            ],
+            onClose:function() { self._onModalClosed(); }
         });
+        this._refreshSettlementEnterHint();
         return true;
     };
     View.prototype.openDiscard = function(slot,onDiscard) {
         if (!this.shell || !slot || !slot.occupied) return false;
-        var projection=slot.confirmProjection||slot.item||{};
+        var self=this,projection=slot.confirmProjection||slot.item||{};
         this.shell.openModal({
             kind:'discard',
             title:'丢弃 '+String(projection.displayName||'该物品')+'？',
@@ -1959,8 +2122,10 @@ var LootView = (function() {
             actions:[
                 {id:'cancel',label:'取消',audioCue:'back'},
                 {id:'discard',label:'确认丢弃',danger:true,audioCue:'destructive',onSelect:onDiscard}
-            ]
+            ],
+            onClose:function() { self._onModalClosed(); }
         });
+        this._refreshSettlementEnterHint();
         return true;
     };
     View.prototype.clearSelection = function() { if (this.broker) this.broker.clearSelection(); };
@@ -1978,9 +2143,15 @@ var LootView = (function() {
         this._toast('战利品只允许从箱子领取到背包，不能放回或交换。', 'warning');
     };
     View.prototype.debugState = function() {
+        var button = this.commitBar && this.commitBar.primaryButton;
         return {hasShell:!!this.shell,hasDrag:!!this.drag,
             hasFocusScope:!!this.focusScope,interaction:this.interaction,
             settlement:this.isSettlement,rightTab:this.rightTab,
+            settlementEnter:this.isSettlement ? {
+                action:this._computeSettlementEnterAction(),
+                armed:this._isSettlementEnterArmed(),
+                hintVisible:!!(button && button.hasAttribute('data-hotkey-hint'))
+            } : null,
             materialCount:this.materials?this.materials.length:null,
             materialsBusy:this.materialsBusy,materialsError:this.materialsError,
             reportAssets:this.reportAssetCounts
@@ -2017,6 +2188,43 @@ var LootView = (function() {
                 ? Number(projection.loot.containerVersion) : 0
         };
     };
+    var SETTLEMENT_ENTER_ARM_MS = 700;
+    var SECONDARY_ENTER_SELECTOR =
+        'input,textarea,select,[contenteditable="true"],[data-browser-native],'
+        + 'button,a[href],summary,[role="tab"],[role="button"],'
+        + '.loot-source-slot,.loot-backpack-slot';
+
+    function isSecondaryEnterTarget(node, primaryButton) {
+        if (!node || node === primaryButton || typeof node.closest !== 'function') return false;
+        var match = node.closest(SECONDARY_ENTER_SELECTOR);
+        return !!(match && match !== primaryButton);
+    }
+
+    function settlementEnterAction(options) {
+        if (!options || !options.isSettlement) return '';
+        if (options.hasModal || options.organizerActive || options.claimAll) return '';
+        if (options.transitionPreview) {
+            if (!options.isStashedReport) return '';
+            var preview = options.previewState;
+            if (preview && (preview.visible === false || preview.pending || preview.connected === false))
+                return '';
+            return 'finish';
+        }
+        var state = options.state;
+        if (!state || state.pending) return '';
+        if (state.phase === 'reconcile_required') return 'reconcile';
+        if (state.phase !== 'active') return '';
+        if (options.isStashedReport) return 'finish';
+        if (state.remainingCount === 0) return 'finish';
+        if (state.remainingCount > 0) {
+            // 满包/容量阻塞或领取报错时，玩家存在多条有意义的分支（整理背包 / ×保留 / 放弃剩余），
+            // 仅在单一明确主流程下才允许 Enter 快捷键接管。
+            if (state.blockReason || state.claimAllError) return '';
+            return 'claim_all';
+        }
+        return '';
+    }
+
     View.prototype._onKeyDown = function(event) {
         if (!this._isOpen() || this.hasModal()) return;
         var target=event.target;
@@ -2026,7 +2234,26 @@ var LootView = (function() {
             if (this.isSettlement&&this.rightTab!=='rewards') return;
             event.preventDefault();
             if (typeof this.options.onPrimary === 'function') this.options.onPrimary();
+            return;
         }
+        if (!this.isSettlement || event.key !== 'Enter') return;
+        if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey
+                || event.isComposing || event.keyCode === 229) return;
+        var primaryButton = this.commitBar && this.commitBar.primaryButton;
+        if (isSecondaryEnterTarget(target, primaryButton)
+                || isSecondaryEnterTarget(typeof document !== 'undefined' ? document.activeElement : null, primaryButton))
+            return;
+        var action = this._computeSettlementEnterAction();
+        this._enterAction = action;
+        if (!action || (primaryButton && primaryButton.disabled)) return;
+        if (event.repeat || !this._isSettlementEnterArmed()) {
+            event.preventDefault();
+            if (event.stopPropagation) event.stopPropagation();
+            return;
+        }
+        event.preventDefault();
+        if (event.stopPropagation) event.stopPropagation();
+        if (typeof this.options.onPrimary === 'function') this.options.onPrimary();
     };
 
     var INVENTORY_CAPACITY_BLOCKS = {target_full:true,inventory_full:true};
@@ -2251,6 +2478,8 @@ var LootView = (function() {
         normalizeReportPresentation:normalizeReportPresentation,
         normalizeInitData:normalizeInitData,
         commitPresentation:commitPresentation,
+        settlementEnterAction:settlementEnterAction,
+        SETTLEMENT_ENTER_ARM_MS:SETTLEMENT_ENTER_ARM_MS,
         interactionForState:interactionForState,
         isInventoryCapacityBlock:isInventoryCapacityBlock,
         blockMessage:blockMessage,

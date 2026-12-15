@@ -395,6 +395,37 @@ namespace Launcher.Tests.Guardian
         }
 
         [Fact]
+        public void TryLoadFullBodyLoadsOfflineEnemyFullBodySprite()
+        {
+            DirectoryInfo repository = new DirectoryInfo(AppContext.BaseDirectory);
+            while (repository != null && !File.Exists(Path.Combine(
+                repository.FullName, "launcher", "CRAZYFLASHER7MercenaryEmpire.csproj")))
+                repository = repository.Parent;
+            Assert.NotNull(repository);
+            string webRoot = Path.Combine(repository.FullName, "launcher", "web");
+            using var owner = new Form();
+            using var task = new ModifierTask(() => true, _ => true);
+            using var surface = new ModifierNativeSurface(owner, webRoot, "owned", task);
+            MethodInfo method = typeof(ModifierNativeSurface).GetMethod(
+                "TryLoadFullBody", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.NotNull(method);
+
+            object[] directArgs = { "敌人-终结者T800", null };
+            Assert.True((bool)method.Invoke(surface, directArgs));
+            using var directImage = directArgs[1] as Image;
+            Assert.NotNull(directImage);
+            Assert.True(directImage.Width > 0);
+            Assert.True(directImage.Height > 0);
+
+            object[] aliasArgs = { "敌人-拟态投影", null };
+            Assert.True((bool)method.Invoke(surface, aliasArgs));
+            using var aliasImage = aliasArgs[1] as Image;
+            Assert.NotNull(aliasImage);
+            Assert.True(aliasImage.Width > 0);
+            Assert.True(aliasImage.Height > 0);
+        }
+
+        [Fact]
         public void PortraitManifestResolvesAcceptedUnitPortrait()
         {
             DirectoryInfo repository = new DirectoryInfo(AppContext.BaseDirectory);

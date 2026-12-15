@@ -2,7 +2,7 @@
 // This TypeScript source is the production authority; no AS2 runtime dependencies.
 namespace TooltipEngine {
     export namespace EquipmentLightingInfoBuilder {
-        const bladeOrder: any[] = ["static", "blood", "vocalist", "libra", "inductor", "lion", "capricorn"];
+        const bladeOrder: any[] = ["static", "blood", "vocalist", "libra", "inductor", "lion", "capricorn", "greatsword"];
         const bladeText: any[] = [
             "持用兵器时照亮近处，收起后熄灭。",
             "拔剑时照亮近处，收剑或收起后熄灭。",
@@ -10,7 +10,8 @@ namespace TooltipEngine {
             "默认形态在战技冷却期间发光；攻势与守御形态保持照明并改变光色。收起后熄灭。",
             "刀刃展开时照亮近处，亮度随展开程度变化，过载时改变光色。",
             "兵器激活期间照亮近处，失活或收起后熄灭。",
-            "兵器激活窗口内照亮近处，窗口结束或收起后熄灭。"
+            "兵器激活窗口内照亮近处，窗口结束或收起后熄灭。",
+            "交付保障协议待兑现或激活时持剑照亮近处，光色随涂装变化，收起后熄灭。"
         ];
         const bodyUses: { [key: string]: boolean } = {
             头部装备: true, 上装装备: true, 手部装备: true, 下装装备: true, 脚部装备: true

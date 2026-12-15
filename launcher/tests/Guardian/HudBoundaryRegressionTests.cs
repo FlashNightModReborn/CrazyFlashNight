@@ -43,27 +43,32 @@ namespace CF7Launcher.Tests.Guardian
         [Theory]
         [InlineData(false)]
         [InlineData(true)]
-        public void ComboUsesStableExpandedReservationIncludingOtherMenu(bool modern) => Sta(() =>
+        public void NotchOverlayExpansionDoesNotJumpComboOrInfoRowsVertically(bool modern) => Sta(() =>
         {
             using var anchor = new Control { Size = new Size(1024, 576) }; anchor.CreateControl();
+            using var infoRows = new NotchInfoRowsWidget(anchor);
             using var notch = new NotchWidget(anchor, new FpsRingBuffer(300), "", null, null, null, null, preparationNavigationV1: modern);
+            notch.AttachInfoRowsWidget(infoRows);
             notch.ForceGameReadyForTest(true);
-            notch.SetStatusItem("wave", "波次", "", Color.Cyan);
+            notch.AddNotice("system", "通知行", Color.Cyan);
             using var combo = new ComboWidget(anchor);
             combo.ForceGameReady(true);
             combo.OnLegacyUiData("combo", new[] { "", "→↓↘", "波动拳:→↓↘A:1" });
-            var collapsed = combo.ScreenBounds;
+            int collapsedComboTop = combo.ScreenBounds.Top;
+            int collapsedInfoTop = infoRows.ScreenBounds.Top;
+            Assert.True(collapsedComboTop >= infoRows.ScreenBounds.Bottom);
+
+            // ADR R3：刘海展开工具栏与「其他」菜单为独立浮层覆盖，不得推动中上区垂直跳动
             notch.BeginExpandForTest();
-            int expandedTop = combo.ScreenBounds.Top;
             notch.Tick(75);
-            Assert.Equal(expandedTop, combo.ScreenBounds.Top);
-            Assert.False(combo.ScreenBounds.IntersectsWith(notch.ScreenBounds));
+            Assert.Equal(collapsedComboTop, combo.ScreenBounds.Top);
+            Assert.Equal(collapsedInfoTop, infoRows.ScreenBounds.Top);
             notch.Tick(75);
-            Assert.False(combo.ScreenBounds.IntersectsWith(notch.ScreenBounds));
+            Assert.Equal(collapsedComboTop, combo.ScreenBounds.Top);
             notch.OpenOtherMenuForTest(1);
-            Assert.False(combo.ScreenBounds.IntersectsWith(notch.ScreenBounds));
+            Assert.Equal(collapsedComboTop, combo.ScreenBounds.Top);
             notch.BeginCollapseForTest(); notch.Tick(200);
-            Assert.Equal(collapsed.Top, combo.ScreenBounds.Top);
+            Assert.Equal(collapsedComboTop, combo.ScreenBounds.Top);
         });
 
         [Theory]

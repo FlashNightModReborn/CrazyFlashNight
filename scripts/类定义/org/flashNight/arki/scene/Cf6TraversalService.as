@@ -5,10 +5,29 @@ import org.flashNight.gesh.depth.DepthManager;
 /** Owns only the live actor presentation. No save, reward or next-stage authority. */
 class org.flashNight.arki.scene.Cf6TraversalService {
     private static var preparedArrival:Object;
+    private static function resolveBookMap(world:MovieClip,owner:Object,manager:Object):Object {
+        var book:Object=org.flashNight.arki.scene.BookDefinition.get("cf6-sting");
+        if(book==null || !(book.maps instanceof Array)) return null;
+        if(typeof manager.currentBookMapId=="function") {
+            var mapId:String=manager.currentBookMapId();
+            if(mapId!=undefined && mapId!="" && mapId!="undefined") {
+                for(var i:Number=0;i<book.maps.length;i++)
+                    if(book.maps[i].id==mapId) return book.maps[i];
+                return null;
+            }
+        }
+        if(typeof manager.currentBookChapterIndex=="function") {
+            var chapterIndex:Number=manager.currentBookChapterIndex(world,owner);
+            if(typeof chapterIndex=="number" && !isNaN(chapterIndex) && chapterIndex>=0 && chapterIndex<book.maps.length)
+                return book.maps[chapterIndex];
+            return null;
+        }
+        return book.maps[manager.currentStage];
+    }
     /** Synchronous SceneReady ownership, before the curtain can reveal a default spawn. */
     public static function prepareArrival(world:MovieClip,owner:Object,manager:Object):Object {
         var run:Object=_root._saveExt.bookRun;
-        var map:Object=org.flashNight.arki.scene.BookDefinition.get("cf6-sting").maps[manager.currentStage];
+        var map:Object=resolveBookMap(world,owner,manager);
         var spec:Object=map.mechanism.traversal.arrive;
         if(world!==_root.gameworld || owner==null || world.__stageReturnWorldIdentity!==owner
                 || manager!==org.flashNight.arki.scene.StageManager.instance || manager.gameworld!==world
@@ -74,6 +93,15 @@ class org.flashNight.arki.scene.Cf6TraversalService {
         if(preparationCurrent(preparedArrival) && preparedArrival.world===preserveWorld && preparedArrival.owner===preserveOwner) return;
         releasePreparation(preparedArrival,true);
     }
+    public static function releasePreparedArrivalForWorld(world:MovieClip,owner:Object):Void {
+        if(world==null) return;
+        var p:Object=world.__cf6ArrivalPreparation;
+        if(p!=null && !p.closed && (owner==null || p.owner===owner) && p.claimed==undefined) releasePreparation(p,true);
+        if(preparedArrival!=null && !preparedArrival.closed && preparedArrival.world===world
+                && (owner==null || preparedArrival.owner===owner) && preparedArrival.claimed==undefined) {
+            releasePreparation(preparedArrival,true);
+        }
+    }
     private static function finite(value):Boolean {
         return typeof value=="number" && (value-value)==0 && Math.abs(value)<1000000;
     }
@@ -92,7 +120,10 @@ class org.flashNight.arki.scene.Cf6TraversalService {
         var t:Object={room:room,spec:frozen,sourceSpec:spec,rules:rules,closed:false,acquired:false};
         var p:Object=room.world.__cf6ArrivalPreparation;
         if(spec.mode=="arrive" && p!=null && !p.closed) {
-            if(!preparationCurrent(p) || p.owner!==room.owner || p.mapId!==room.mapId || p.spec!==spec || p.claimed!=undefined) return null;
+            if(!preparationCurrent(p) || p.owner!==room.owner || p.mapId!==room.mapId || p.spec!==spec || p.claimed!=undefined) {
+                if(p.claimed==undefined) releasePreparation(p,true);
+                return null;
+            }
             p.claimed=t;t.preparation=p;if(preparedArrival===p) preparedArrival=null;
         }
         return t;

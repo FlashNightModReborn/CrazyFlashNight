@@ -8194,7 +8194,7 @@
     "id": 493,
     "key": "魔神.阿蒙.地形灼烧",
     "spritename": "敌人-阿蒙地形灼烧",
-    "level": 100,
+    "level": 60,
     "name": "地形灼烧",
     "is_hostile": true,
     "height": 175,
@@ -8209,7 +8209,7 @@
     "id": 494,
     "key": "魔神.阿蒙.眷属单刀",
     "spritename": "敌人-阿蒙眷属单刀",
-    "level": 100,
+    "level": 60,
     "name": "阿蒙的眷属",
     "is_hostile": true,
     "height": 145,
@@ -8224,10 +8224,70 @@
     "id": 495,
     "key": "魔神.阿蒙.眷属双刀",
     "spritename": "敌人-阿蒙眷属双刀",
-    "level": 100,
+    "level": 60,
     "name": "双刀眷属",
     "is_hostile": true,
     "height": 165,
+    "data": {
+      "primary": null,
+      "secondary": null,
+      "secondary2": null,
+      "melee": null
+    }
+  },
+  {
+    "id": 496,
+    "key": "魔神.阿蒙.火精霊",
+    "spritename": "敌人-火精灵",
+    "level": 60,
+    "name": "火精灵",
+    "is_hostile": true,
+    "height": 175,
+    "data": {
+      "primary": null,
+      "secondary": null,
+      "secondary2": null,
+      "melee": null
+    }
+  },
+  {
+    "id": 497,
+    "key": "魔神.阿蒙.伊夫利特",
+    "spritename": "敌人-伊芙利特",
+    "level": 60,
+    "name": "伊夫利特",
+    "is_hostile": true,
+    "height": 175,
+    "data": {
+      "primary": null,
+      "secondary": null,
+      "secondary2": null,
+      "melee": null
+    }
+  },
+  {
+    "id": 498,
+    "key": "魔神.阿蒙.赤龙",
+    "spritename": "敌人-赤龙-一阶段",
+    "level": 60,
+    "name": "赤龙",
+    "is_hostile": true,
+    "height": 175,
+    "data": {
+      "primary": null,
+      "secondary": null,
+      "secondary2": null,
+      "melee": null
+    }
+  },
+  {
+    "id": 499,
+    "key": "魔神.阿蒙.合体巨魔",
+    "spritename": "敌人-合体巨魔",
+    "level": 60,
+    "name": "合体巨魔",
+    "is_hostile": true,
+    "height": 200,
     "data": {
       "primary": null,
       "secondary": null,

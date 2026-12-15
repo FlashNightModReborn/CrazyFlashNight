@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "itemName": "牛仔的笔记本",
+  "skin": "report",
+  "pages": [
+    {
+      "pageKey": "1",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "泛黄的皮革笔记本，记录着牛仔的枪械调试笔记与靶场坐标。"
+            },
+            {
+              "type": "text",
+              "text": "\n"
+            },
+            {
+              "type": "text",
+              "text": "从下方入口可使用 40 级主角牛仔（配备 AK47 与步枪弹匣）进入独立测试关卡，验证长枪站立、行走、奔跑、下蹲射击与换弹表现。"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

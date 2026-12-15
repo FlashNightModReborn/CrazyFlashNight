@@ -500,6 +500,7 @@ class org.flashNight.arki.scene.SceneManager {
             }
             sp.僵尸型敌人总个数 = 0;
             sp.僵尸型敌人场上实际人数 = 0;
+            sp.友军场上实际人数 = 0;
             if(spinfo.Identifier){
                 sp.Identifier = spinfo.Identifier;
                 if(!isNaN(spinfo.Offset)) sp.Offset = spinfo.Offset;

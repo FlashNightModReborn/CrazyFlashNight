@@ -277,11 +277,13 @@ namespace CF7Launcher.Tasks
             if (previous == null || previous.RequestId == requestId
                 || sequence > SequenceOf(previous.RequestId))
             {
+                bool wasVisible = _current != null || _bookSession != null;
                 _current = null;
                 TerminateBookSession();
                 _sceneImagePath = null;
                 _sentRevision = 0;
                 _widget.Reset();
+                if (wasVisible) NotifyDialogueClosed();
             }
         }
 
@@ -688,6 +690,8 @@ namespace CF7Launcher.Tasks
         /// <summary>会话被顶掉/隐藏/断线（Terminate 之前触发）：插话控制器据此取消在途流、
         /// finalize 并复位本组 id。</summary>
         internal Action<NativeDialogueBookSession> BookSessionEnded;
+        /// <summary>对话界面关闭/重置时触发（用于关卡中枢 700ms 回车重布防）。</summary>
+        internal event Action DialogueClosed;
 
         /// <summary>插话输入焦点门读取（异常按未聚焦处理，绝不因输入层故障卡死推进）。</summary>
         private bool InterjectInputActive
@@ -711,15 +715,23 @@ namespace CF7Launcher.Tasks
             try { _dispatch(() =>
             {
                 if (epoch != Interlocked.Read(ref _transportEpoch)) return;
+                bool wasVisible = _current != null || _bookSession != null;
                 _current = null;
                 TerminateBookSession();
                 _maxSequence = 0;
                 _sentRevision = 0;
                 _sceneImagePath = null;
                 _widget.Reset();
+                if (wasVisible) NotifyDialogueClosed();
             }); }
             catch (ObjectDisposedException) { }
             catch (InvalidOperationException) { }
+        }
+
+        private void NotifyDialogueClosed()
+        {
+            try { DialogueClosed?.Invoke(); }
+            catch (Exception ex) { LogManager.Log("[NativeDialogue] DialogueClosed throw: " + ex.Message); }
         }
 
         internal static bool TryParse(JObject p, out NativeDialogueFrame frame, out long sequence, out bool hide)

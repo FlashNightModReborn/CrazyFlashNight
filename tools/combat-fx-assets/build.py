@@ -154,11 +154,13 @@ def published_sound_plan(plans):
     definitions = {}
     for library in SOURCE_LIBRARIES:
         swf = ROOT / library['swf']; names = exports(swf); sounds, events = swf_audio(swf)
-        for plan in (p for p in plans if p['sourceKey'] == library['key']):
-            character = names[plan['renderLinkage']]
+        # Check each physical export once, even when several styles share its frames.
+        linkages = dict.fromkeys(p['renderLinkage'] for p in plans if p['sourceKey'] == library['key'])
+        for linkage in linkages:
+            character = names[linkage]
             expected = []
-            for frame, _, sound_id in TIMELINE_SOUNDS.get(plan['linkage'], ()):
-                info = b'\x08\x01' + struct.pack('<IHH', 0, 32769, 32769) if plan['linkage'] == '火花' else b'\0'
+            for frame, _, sound_id in TIMELINE_SOUNDS.get(linkage, ()):
+                info = b'\x08\x01' + struct.pack('<IHH', 0, 32769, 32769) if linkage == '火花' else b'\0'
                 expected.append((character, frame, sound_id, info))
                 body = sounds[sound_id]
                 if len(body) < 10 or body[2] >> 4 != 2:
@@ -175,7 +177,7 @@ def published_sound_plan(plans):
                 if sound_id in definitions: raise ValueError('Duplicate reviewed event sound')
                 definitions[sound_id] = sound
             if events(character) != expected:
-                raise ValueError('Published audio differs from reviewed variant births: ' + plan['linkage'])
+                raise ValueError('Published audio differs from reviewed variant births: ' + linkage)
     if len(definitions) != 20: raise ValueError('Review the twenty-sound audio closure')
     return [definitions[key] for key in sorted(definitions)]
 

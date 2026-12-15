@@ -274,7 +274,8 @@ class org.flashNight.arki.unit.Action.Shoot.ReloadManager {
             LongGunSubWeaponCore.setLinkedReloadRequest(target);
         bumpReloadGeneration(target);
         target.换弹标签 = true;
-        target.gotoAndPlay("换弹匣");
+        if (typeof target.startReloadPose == "function") target.startReloadPose("换弹匣");
+        else target.gotoAndPlay("换弹匣");
     }
 
     private static function _canLinkSubweaponReload(parentRef:Object, reloadType:String):Boolean {
@@ -373,8 +374,10 @@ class org.flashNight.arki.unit.Action.Shoot.ReloadManager {
     public static function cancelReload(target:Object, returnIdle:Boolean):Void {
         if (target == null) return;
         var owner:Object = target._parent;
+        var hasPoseHook:Boolean = typeof target.cancelReloadPose == "function";
         var canReturnIdle:Boolean = returnIdle && owner != null && owner.man === target
-            && (owner.状态 == owner.攻击模式 + "站立" || owner.状态 == owner.攻击模式 + "行走");
+            && (owner.状态 == owner.攻击模式 + "站立" || owner.状态 == owner.攻击模式 + "行走"
+                || (hasPoseHook && owner.状态 == owner.攻击模式 + "蹲"));
         // 先废弃本轮凭证。取消不退款、不改弹药、不清射速锁、不直接开放射击。
         target.__reloadGeneration = getReloadGeneration(target) + 1;
         delete target.__reloadIdentity;
@@ -393,7 +396,10 @@ class org.flashNight.arki.unit.Action.Shoot.ReloadManager {
         delete target.perRoundReload;
         delete target.reloadWeaponValue;
         target.换弹标签 = false;
-        if (canReturnIdle) target.gotoAndStop("空闲");
+        if (canReturnIdle) {
+            if (hasPoseHook) target.cancelReloadPose();
+            else target.gotoAndStop("空闲");
+        }
     }
 
     public static function tryCancelForFire(target:Object, parent:Object, slot:String):Boolean {

@@ -340,10 +340,9 @@ def validate_provenance(active: list[str], entries: dict[str, dict[str, Any]]) -
             "kind": "exact-xfl-swf-pilot",
             "sourceSwf": "flashswf/levels/地图-彩蛋地图.swf",
             "mapLinkage": "地图-彩蛋地图",
-            # 2026-09-11 合并上游场景名字修复后，重新烘焙确认链为 465→270→268；
-            # 中性帧的原始 PNG 与正式头像均保持原 SHA，仅更新真实元件编号。
-            # 继续钉死具体链，不能因 SWF 更新而退回普通霜精或任意首帧。
-            "mapCharacterId": 465,
+            # 地图 bfa72633d1 经 XFL 矩阵定位并重烘，入口由 465 变为 468。
+            # 仍要求原 NPC、霜精本体和中性帧，禁止退回普通霜精或任意首帧。
+            "mapCharacterId": 468,
             "outerLibraryItem": "NPC/NPC-heeho君/NPC-heeho君",
             "outerCharacterId": 270,
             "outerDeclaredFrameCount": 10,

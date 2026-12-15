@@ -2083,4 +2083,86 @@ test('map chest nonempty normal close accepts user_stashed CONSUMED directly and
     assert.strictEqual(model.debugState().phase,'reconcile_required');
 });
 
+test('settlementEnterAction restricts Enter to unambiguous single-path stage_settlement states', () => {
+    assert.strictEqual(LootView.SETTLEMENT_ENTER_ARM_MS, 700);
+    // Non-settlement panels (map_chest / reward_inbox) never opt into Enter shortcut
+    assert.strictEqual(LootView.settlementEnterAction({
+        isSettlement:false, isStashedReport:false, transitionPreview:false,
+        state:{phase:'active', remainingCount:2}, claimAll:false, organizerActive:false, hasModal:false
+    }), '');
+    // Stashed report: preview and active both map to 'finish' unless hidden/pending/disconnected/modal
+    assert.strictEqual(LootView.settlementEnterAction({
+        isSettlement:true, isStashedReport:true, transitionPreview:true,
+        previewState:{visible:true, pending:false, connected:true, rejected:false}
+    }), 'finish');
+    assert.strictEqual(LootView.settlementEnterAction({
+        isSettlement:true, isStashedReport:true, transitionPreview:true,
+        previewState:{visible:true, pending:false, connected:true, rejected:true}
+    }), 'finish');
+    assert.strictEqual(LootView.settlementEnterAction({
+        isSettlement:true, isStashedReport:true, transitionPreview:true,
+        previewState:{visible:false, pending:false, connected:true}
+    }), '');
+    assert.strictEqual(LootView.settlementEnterAction({
+        isSettlement:true, isStashedReport:true, transitionPreview:true,
+        previewState:{visible:true, pending:true, connected:true}
+    }), '');
+    assert.strictEqual(LootView.settlementEnterAction({
+        isSettlement:true, isStashedReport:true, transitionPreview:true,
+        previewState:{visible:true, pending:false, connected:false}
+    }), '');
+    assert.strictEqual(LootView.settlementEnterAction({
+        isSettlement:true, isStashedReport:true, transitionPreview:false,
+        state:{phase:'active', remainingCount:0}
+    }), 'finish');
+    // Unstashed settlement: normal pending rewards -> claim_all; zero remaining -> finish
+    assert.strictEqual(LootView.settlementEnterAction({
+        isSettlement:true, isStashedReport:false, transitionPreview:false,
+        state:{phase:'active', remainingCount:3, blockReason:'', claimAllError:''}
+    }), 'claim_all');
+    assert.strictEqual(LootView.settlementEnterAction({
+        isSettlement:true, isStashedReport:false, transitionPreview:false,
+        state:{phase:'active', remainingCount:0, blockReason:'', claimAllError:''}
+    }), 'finish');
+    // Blocked / error states present multiple choices (organize / close-retain / abandon) -> Enter withdraws
+    ['target_full','inventory_full','capacity_reached','cap_reached','stale_lease','stale_state'].forEach((reason) => {
+        assert.strictEqual(LootView.settlementEnterAction({
+            isSettlement:true, isStashedReport:false, transitionPreview:false,
+            state:{phase:'active', remainingCount:2, blockReason:reason, claimAllError:''}
+        }), '', 'blocked state ' + reason + ' must disable Enter');
+    });
+    assert.strictEqual(LootView.settlementEnterAction({
+        isSettlement:true, isStashedReport:false, transitionPreview:false,
+        state:{phase:'active', remainingCount:2, blockReason:'', claimAllError:'操作失败'}
+    }), '');
+    // reconcile_required blocks close/organizer/abandon -> reconcile is the sole safe readonly action
+    assert.strictEqual(LootView.settlementEnterAction({
+        isSettlement:true, isStashedReport:false, transitionPreview:false,
+        state:{phase:'reconcile_required', remainingCount:2, pending:null}
+    }), 'reconcile');
+    assert.strictEqual(LootView.settlementEnterAction({
+        isSettlement:true, isStashedReport:false, transitionPreview:false,
+        state:{phase:'reconcile_required', remainingCount:2, pending:{kind:'query'}}
+    }), '');
+    // Busy, modal, organizer, claimAll, or non-active phases always suppress Enter
+    ['opening','write_pending','terminal','suspended'].forEach((phase) => {
+        assert.strictEqual(LootView.settlementEnterAction({
+            isSettlement:true, isStashedReport:false, transitionPreview:false,
+            state:{phase, remainingCount:1}
+        }), '');
+    });
+    assert.strictEqual(LootView.settlementEnterAction({
+        isSettlement:true, isStashedReport:false, transitionPreview:false,
+        state:{phase:'active', remainingCount:2}, claimAll:true
+    }), '');
+    assert.strictEqual(LootView.settlementEnterAction({
+        isSettlement:true, isStashedReport:false, transitionPreview:false,
+        state:{phase:'active', remainingCount:2}, organizerActive:true
+    }), '');
+    assert.strictEqual(LootView.settlementEnterAction({
+        isSettlement:true, isStashedReport:false, transitionPreview:false,
+        state:{phase:'active', remainingCount:2}, hasModal:true
+    }), '');
+});
+
 console.log('loot state ' + checks.length + '/' + checks.length + ' passed');

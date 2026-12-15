@@ -90,7 +90,7 @@
         S._shell = new Workbench.DualPaneShell({
             profile: 'catalog-decision',
             title: 'DEATH MATCH',
-            subtitle: '地下拳场',
+            subtitle: '',
             eyebrow: '竞技场',
             status: '接单中',
             leftLabel: '挑战目录',
@@ -293,6 +293,7 @@
         S._snapshot = null;
         S._selectedCardIdx = -1;
         S._previewOpponents = null;
+        S._detailTab = 'formation';
         S._catalogScroll = {};   // 新 session = 新窗口：目录滚动显式归顶
         S._ttCache = {};
         // batch preview 缓存清空：每次 panel reopen = 新 session，旧 lineup 与当前 _root.可雇佣兵 pool 可能不一致
@@ -427,6 +428,7 @@
         S._snapshot = null;
         S._selectedCardIdx = -1;
         S._previewOpponents = null;
+        S._detailTab = 'formation';
         S._catalogScroll = {};
         S._ttCache = {};
         S._previewCache = {};

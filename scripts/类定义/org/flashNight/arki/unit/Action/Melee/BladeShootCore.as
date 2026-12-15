@@ -80,6 +80,7 @@ class org.flashNight.arki.unit.Action.Melee.BladeShootCore {
         }
 
         if (unit.__titaniumType61) unit.__titaniumType61.projectBloodAttack(unit, unit.刀, bulletAttr);
+        if (unit.__gsProtocolOwner) org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GreatswordProtocolController.projectMeleeBullet(unit, bulletAttr);
 
         if (org.flashNight.arki.unit.Action.Huofeng.HuofengNative.ownsColdAction(unit)) {
             org.flashNight.arki.unit.Action.Huofeng.HuofengNative.prepareBullet(unit, bulletAttr);

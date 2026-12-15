@@ -22,6 +22,11 @@ namespace CF7Launcher.Tasks
         event Action<string, int, string, string> ReturnRequested;
     }
 
+    public interface IStageOutcomeIntentFeedback
+    {
+        void OnIntentSendFailed(string intent, string runId, int expectedRevision);
+    }
+
     /// <summary>
     /// StageRunSession → 常驻 HUD 条件状态槽的严格只读桥，以及原生按钮 → AS2 cmd 的意图桥。
     /// 不在 Host 内判定复活、扣币、转场或奖励终态。
@@ -36,13 +41,7 @@ namespace CF7Launcher.Tasks
 
         public StageOutcomeTask(
             XmlSocketServer socket, IStageOutcomePresenter presenter)
-            : this(
-                socket,
-                delegate(string payload)
-                {
-                    return socket != null && socket.TrySend(payload);
-                },
-                presenter)
+            : this(socket, null, presenter)
         {
         }
 
@@ -91,10 +90,19 @@ namespace CF7Launcher.Tasks
             SendSync();
         }
 
-        private void OnClientReady()
+        internal void RequestAuthoritativeSync(string syncId)
+        {
+            if (_disposed) return;
+            SendSync(syncId);
+        }
+
+        internal void OnClientReady()
         {
             if (FocusTrace.Enabled) FocusTrace.Record("as2.transport_ready");
-            if (!_disposed) SendSync();
+            if (_disposed) return;
+            // 向仅认识 v4 的旧脚本保留内嵌交付和重连同步能力。新版按相同连接顺序升级到 v5。
+            TrySend(new JObject { ["task"]="cmd", ["action"]="stageOutcomeSync", ["v"]=4 });
+            SendSync();
         }
 
         internal void HandleTransportDisconnected()
@@ -104,7 +112,7 @@ namespace CF7Launcher.Tasks
             _presenter.ResetState();
         }
 
-        private void SendSync()
+        private void SendSync(string syncId = null)
         {
             if (FocusTrace.Enabled)
             {
@@ -120,8 +128,9 @@ namespace CF7Launcher.Tasks
             {
                 ["task"] = "cmd",
                 ["action"] = "stageOutcomeSync",
-                ["v"] = 4
+                ["v"] = 5
             };
+            if (!string.IsNullOrEmpty(syncId)) command["syncId"] = syncId;
             TrySend(command);
         }
 
@@ -145,26 +154,38 @@ namespace CF7Launcher.Tasks
             };
             long started = FocusTrace.Enabled ? Stopwatch.GetTimestamp() : 0;
             if (FocusTrace.Enabled) FocusTrace.Record("intent.created", new { intentId, intent, runId, expectedRevision });
-            bool sent = TrySend(command);
+            bool sent = TrySend(command, out bool uncertain);
+            if (!sent && !uncertain)
+                (_presenter as IStageOutcomeIntentFeedback)?.OnIntentSendFailed(intent, runId, expectedRevision);
             if (started != 0) FocusTrace.Record("intent.send_result", new { intentId, sent,
                 elapsedMs = (Stopwatch.GetTimestamp() - started) * 1000.0 / Stopwatch.Frequency,
                 proof = "local_socket_write_only" });
         }
 
-        private bool TrySend(JObject command)
+        private bool TrySend(JObject command) => TrySend(command, out _);
+
+        private bool TrySend(JObject command, out bool uncertain)
         {
             bool sent = false;
+            uncertain = false;
             try
             {
-                sent = _trySend(command.ToString(Formatting.None) + "\0");
+                string wire = command.ToString(Formatting.None) + "\0";
+                if (_socket != null)
+                {
+                    sent = _socket.TrySend(wire, out bool writeStarted);
+                    uncertain = !sent && writeStarted;
+                }
+                else sent = _trySend(wire);
             }
             catch (Exception ex)
             {
+                uncertain = true;
                 LogManager.Log("event=stage_outcome_send_failed type="
                     + ex.GetType().Name);
             }
             if (!sent)
-                LogManager.Log("event=stage_outcome_send_failed type=disconnected");
+                LogManager.Log("event=stage_outcome_send_failed type=" + (uncertain ? "delivery_unknown" : "not_sent"));
             return sent;
         }
 
@@ -173,12 +194,14 @@ namespace CF7Launcher.Tasks
             if (_disposed || string.IsNullOrEmpty(runId) || expectedRevision < 1
                 || string.IsNullOrEmpty(token) || string.IsNullOrEmpty(choiceId)) return;
             string intentId = "host." + Interlocked.Increment(ref _intentSequence) + "." + Guid.NewGuid().ToString("N");
-            TrySend(new JObject {
+            bool sent = TrySend(new JObject {
                 ["task"] = "cmd", ["action"] = "stageOutcomeAction", ["v"] = 3,
                 ["runId"] = runId, ["expectedRevision"] = expectedRevision,
                 ["intent"] = "confirm_return", ["intentId"] = intentId,
                 ["choicesToken"] = token, ["choiceId"] = choiceId
-            });
+            }, out bool uncertain);
+            if (!sent && !uncertain)
+                (_presenter as IStageOutcomeIntentFeedback)?.OnIntentSendFailed("confirm_return", runId, expectedRevision);
         }
 
         private static bool IsIntent(string intent)

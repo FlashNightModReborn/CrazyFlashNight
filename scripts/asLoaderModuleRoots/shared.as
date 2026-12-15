@@ -225,6 +225,7 @@ org.flashNight.arki.unit.Action.Shoot.ShootInitCore;
 org.flashNight.arki.unit.Action.Shoot.ShootCore;
 org.flashNight.arki.unit.Action.Shoot.FireCadenceState;
 org.flashNight.arki.unit.Action.Shoot.ReloadManager;
+org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig;
 org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCore;
 org.flashNight.arki.unit.Action.Input.UnitActionIntentService;
 org.flashNight.arki.unit.Action.Shoot.WeaponFireCore;

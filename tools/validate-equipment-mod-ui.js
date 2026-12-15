@@ -55,7 +55,12 @@ const hitBehaviorAllowedKeySet = new Set(hitBehaviorRequiredKeys);
 const hitBehaviorEtchRequiredKeys = [
   'type', 'stackGroup', 'profileId', 'delayFrames', 'detonationCrumble'
 ];
-const hitBehaviorEtchAllowedKeySet = new Set(hitBehaviorEtchRequiredKeys);
+// 与 ModRegistry.validateShieldBreakerSchema 的 8 字段约束同步。
+const shieldBreakerLimits = {
+  flatDrain: [0, 5000], powerRatio: [0, 5],
+  maxCapRatio: [0, 0.5], maxCapRatioCap: [0, 0.5], cooldownFrames: [1, 300]
+};
+const shieldBreakerRequiredKeys = ['type', 'stackGroup', 'profileId', ...Object.keys(shieldBreakerLimits)];
 const hitBehaviorIntKeys = new Set([
   'decayDelay', 'decayInterval', 'maxStacks',
   'hitStacks', 'breakStacks', 'milestoneInterval'
@@ -76,10 +81,11 @@ function parseChildTags(xmlFragment) {
   return tags;
 }
 
-function validateGrayGooEtchXmlBlock(errors, modName, location, childTags) {
+function validateSpecialHitBehavior(errors, modName, location, childTags, type) {
+  const required = type === 'shieldBreaker' ? shieldBreakerRequiredKeys : hitBehaviorEtchRequiredKeys;
   const map = new Map();
   for (const t of childTags) {
-    if (!hitBehaviorEtchAllowedKeySet.has(t.name)) {
+    if (!required.includes(t.name)) {
       fail(errors, `[hitBehavior:HB_UNKNOWN_FIELD] ${modName} (${location}) 含未知字段 <${t.name}>`);
     }
     if (map.has(t.name)) {
@@ -87,12 +93,12 @@ function validateGrayGooEtchXmlBlock(errors, modName, location, childTags) {
     }
     map.set(t.name, t.value);
   }
-  for (const reqKey of hitBehaviorEtchRequiredKeys) {
+  for (const reqKey of required) {
     if (!map.has(reqKey) || map.get(reqKey) === '') {
       fail(errors, `[hitBehavior:HB_MISSING_FIELD] ${modName} (${location}) 缺少必填字段 <${reqKey}>`);
     }
   }
-  if (map.size < hitBehaviorEtchRequiredKeys.length) return null;
+  if (required.some(key => !map.get(key))) return null;
 
   const stackGroup = map.get('stackGroup');
   const profileId = map.get('profileId');
@@ -101,6 +107,26 @@ function validateGrayGooEtchXmlBlock(errors, modName, location, childTags) {
   }
   if (!profileId || profileId.includes('|')) {
     fail(errors, `[hitBehavior:HB_OUT_OF_RANGE] ${modName} (${location}) 非法 profileId: ${profileId}`);
+  }
+
+  if (type === 'shieldBreaker') {
+    const fields = { type };
+    for (const [key, [min, max]] of Object.entries(shieldBreakerLimits)) {
+      const raw = map.get(key);
+      const value = Number(raw);
+      if (!Number.isFinite(value)) {
+        fail(errors, `[hitBehavior:HB_INVALID_NUMBER] ${modName} (${location}) <${key}> 必须为有限数值: ${raw}`);
+      } else if (key === 'cooldownFrames' && !Number.isInteger(value)) {
+        fail(errors, `[hitBehavior:HB_TYPE_MISMATCH] ${modName} (${location}) <${key}> 必须为整数: ${raw}`);
+      } else if (value < min || value > max) {
+        fail(errors, `[hitBehavior:HB_OUT_OF_RANGE] ${modName} (${location}) <${key}> 超出 [${min},${max}]`);
+      }
+      fields[key] = value;
+    }
+    if (fields.maxCapRatioCap < fields.maxCapRatio) {
+      fail(errors, `[hitBehavior:HB_OUT_OF_RANGE] ${modName} (${location}) maxCapRatioCap 小于 maxCapRatio`);
+    }
+    return registerHitBehavior(errors, modName, location, { stackGroup, profileId, ...fields }, fields);
   }
 
   const delayRaw = map.get('delayFrames');
@@ -126,12 +152,12 @@ function validateGrayGooEtchXmlBlock(errors, modName, location, childTags) {
     delayFrames,
     detonationCrumble
   };
-  const identityKey = `${stackGroup}|${profileId}`;
-  const shapeJson = JSON.stringify({
-    type: profile.type,
-    delayFrames: profile.delayFrames,
-    detonationCrumble: profile.detonationCrumble
-  });
+  return registerHitBehavior(errors, modName, location, profile, { type, delayFrames, detonationCrumble });
+}
+
+function registerHitBehavior(errors, modName, location, profile, shape) {
+  const identityKey = `${profile.stackGroup}|${profile.profileId}`;
+  const shapeJson = JSON.stringify(shape);
   if (hitBehaviorProfileIndex.has(identityKey)) {
     const prev = hitBehaviorProfileIndex.get(identityKey);
     if (prev.shapeJson !== shapeJson) {
@@ -147,8 +173,8 @@ function validateGrayGooEtchXmlBlock(errors, modName, location, childTags) {
 function validateHitBehaviorXmlBlock(errors, modName, location, hbXml) {
   const childTags = parseChildTags(hbXml);
   const typeTag = childTags.find(t => t.name === 'type');
-  if (typeTag && typeTag.value === 'grayGooEtch') {
-    return validateGrayGooEtchXmlBlock(errors, modName, location, childTags);
+  if (typeTag && (typeTag.value === 'grayGooEtch' || typeTag.value === 'shieldBreaker')) {
+    return validateSpecialHitBehavior(errors, modName, location, childTags, typeTag.value);
   }
   const map = new Map();
   for (const t of childTags) {
@@ -225,8 +251,7 @@ function validateHitBehaviorXmlBlock(errors, modName, location, hbXml) {
     sameSourceOnly: sameSourceOnlyRaw === 'true',
     ...nums
   };
-  const identityKey = `${stackGroup}|${profileId}`;
-  const shapeJson = JSON.stringify({
+  return registerHitBehavior(errors, modName, location, profile, {
     type: profile.type,
     maxStacks: profile.maxStacks,
     milestoneInterval: profile.milestoneInterval,
@@ -239,16 +264,6 @@ function validateHitBehaviorXmlBlock(errors, modName, location, hbXml) {
     crumblePerMilestone: profile.crumblePerMilestone,
     executeAtMax: profile.executeAtMax
   });
-  if (hitBehaviorProfileIndex.has(identityKey)) {
-    const prev = hitBehaviorProfileIndex.get(identityKey);
-    if (prev.shapeJson !== shapeJson) {
-      fail(errors, `[hitBehavior:HB_IDENTITY_SHAPE_CONFLICT] ${modName} (${location}) 的 (${identityKey}) 与 ${prev.location} 形状不一致`);
-    }
-  } else {
-    hitBehaviorProfileIndex.set(identityKey, { shapeJson, location: `${modName}:${location}`, profile });
-  }
-  hitBehaviorProfileCount += 1;
-  return profile;
 }
 
 function validateModHitBehaviorContract(errors, modName, modBlock) {

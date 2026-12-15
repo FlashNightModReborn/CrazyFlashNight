@@ -400,7 +400,7 @@
                 }
             }
             _previewActive = model.previewActive;
-            var keyState = SettingsRuntime.validateKeyDraft(model.keys, model.allowedKeyCodes);
+            var keyState = SettingsRuntime.validateKeyDraft(model.keys, model.allowedKeyCodes, model.keys);
             if (_requiresReconcile) {
                 setStatus('上次保存等待确认，修改保持锁定。', 'warning');
             } else if (!keyState.valid) {
@@ -1526,7 +1526,7 @@
     }
 
     function renderKeys() {
-        var validation = SettingsRuntime.validateKeyDraft(_draft.keys, _snapshot.allowedKeyCodes);
+        var validation = SettingsRuntime.validateKeyDraft(_draft.keys, _snapshot.allowedKeyCodes, _snapshot.keys);
         var searchInput = document.createElement('input');
         searchInput.type = 'search';
         searchInput.className = 'settings-key-search';
@@ -1547,7 +1547,7 @@
             'left'));
 
         var top = section('36 项游戏键位',
-            '点击一个键位后按新键。重复键、Esc 与 F1–F12 会被拒绝，不自动交换。',
+            '点击一个键位后按新键。重复键、Enter、Esc 与 F1–F12 会被拒绝，不自动交换。',
             {compact: true, scope: 'save', actions: actions});
         top.classList.add('settings-key-summary');
         _content.appendChild(top);
@@ -1612,7 +1612,7 @@
             : row.label + '：当前为 ' + keyText);
         annotate(capture, _capturing === index
             ? '按下新的物理键；Esc 只取消本次捕获。'
-            : '点击后按下新键；重复键、Esc 与 F1–F12 不会被接受。');
+            : '点击后按下新键；重复键、Enter、Esc 与 F1–F12 不会被接受。');
         capture.classList.toggle('capturing', _capturing === index);
         el.appendChild(capture);
         return el;
@@ -2910,7 +2910,7 @@
     function applyGameDraft(closeOnDurableSuccess) {
         if (!_snapshot || !_draft || _busy || _requiresReconcile || _readOnlyProtocol
             || !SettingsRuntime.persistenceView(_authority).canApply) return;
-        var validation = SettingsRuntime.validateKeyDraft(_draft.keys, _snapshot.allowedKeyCodes);
+        var validation = SettingsRuntime.validateKeyDraft(_draft.keys, _snapshot.allowedKeyCodes, _snapshot.keys);
         if (!validation.valid) {
             showTab('keys');
             setStatus(validation.error === 'key_conflict' ? '仍有键位冲突。' : '键位包含保留或无效按键。', 'error');

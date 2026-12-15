@@ -44,6 +44,14 @@ class org.flashNight.arki.scene.StageRunSession {
     private static var _returnAttempt:Object = null;
     private static var _returnFailure:Object = null;
     private static var _projectionVersion:Number = 1;
+    // W2 只属于本次握手的 XMLSocket。断线重连后先用 W1，不能把上次的能力带到新连接。
+    private static var _stageHubSocket:Object;
+
+    public static function supportsStageHub():Boolean {
+        var server:Object = _root.server;
+        return _projectionVersion >= 5 && server != null && server.isSocketConnected === true
+            && _stageHubSocket != null && _stageHubSocket === server.xmlSocket;
+    }
     private static var _victoryCompletionCommitted:Boolean = false;
     // v1 存档字段仅为兼容保留；任何读档、领奖、关闭都不再自动导航。
     private static var _deliverAfterSettlement:Boolean = false;
@@ -1836,11 +1844,21 @@ class org.flashNight.arki.scene.StageRunSession {
     }
 
     private static function handleSync(params:Object):Void {
-        if (params == null || !hasOnlyKeys(params, ["task", "action", "v"])
-                || params.task !== "cmd" || params.action !== "stageOutcomeSync"
-                || (params.v !== 1 && params.v !== 2 && params.v !== 3 && params.v !== 4)) return;
+        if (params == null || params.task !== "cmd" || params.action !== "stageOutcomeSync"
+                || (params.v !== 1 && params.v !== 2 && params.v !== 3
+                    && params.v !== 4 && params.v !== 5)) return;
+        var keys:Array = ["task", "action", "v"];
+        var syncId:String = "";
+        if (params.v === 5 && params.syncId !== undefined) {
+            if (typeof params.syncId != "string" || !isSafeToken(params.syncId, 96)) return;
+            keys.push("syncId");
+            syncId = params.syncId;
+        }
+        if (!hasOnlyKeys(params, keys)) return;
         _projectionVersion = Number(params.v);
-        pushState();
+        _stageHubSocket = _projectionVersion >= 5 ? _root.server.xmlSocket : null;
+        // 查询只投影当前状态，不执行或重放任何意图。关联号只属于本次响应。
+        projectState(syncId);
     }
 
     private static function validateLegacyAction(params:Object):Boolean {
@@ -2000,9 +2018,13 @@ class org.flashNight.arki.scene.StageRunSession {
     public static function notifyReturnOptionsChanged():Void { bumpRevision(); pushState(); }
 
     private static function pushState():Void {
+        projectState("");
+    }
+
+    private static function projectState(syncId:String):Void {
         var authority:Object=getReviveAuthority();
         if (authority!=null && authority!==_run) {
-            pushSceneReviveState(authority);
+            pushSceneReviveState(authority, syncId);
             if (authority.life!="alive" || _run==null) return;
         }
         if (_run == null) return;
@@ -2043,6 +2065,8 @@ class org.flashNight.arki.scene.StageRunSession {
             if (_projectionVersion >= 3) projection.canSelectReturn = canSelectReturn()
                 && !org.flashNight.arki.scene.StageReturnFlow.hasStoryReturn();
             if (_projectionVersion >= 4) projection.returnOptions = org.flashNight.arki.scene.StageReturnOptions.projection();
+            if (_projectionVersion >= 5) projection.enterHotkeyBlocked = isEnterHotkeyBlocked();
+            if (syncId != "") projection.syncId = syncId;
             server.sendTaskToNode("stage_outcome", projection, null);
             if (_projectionVersion >= 4) org.flashNight.arki.scene.StageReturnOptions.refresh();
         } catch (projectionError) {
@@ -2051,14 +2075,14 @@ class org.flashNight.arki.scene.StageRunSession {
         }
     }
 
-    /** 复用既有 v1-v3 HUD 合同；普通地图没有医务室返回/奖励选择能力。 */
-    private static function pushSceneReviveState(authority:Object):Void {
+    /** 复用既有 v1-v3/v5 HUD 合同；普通地图没有医务室返回/奖励选择能力。 */
+    private static function pushSceneReviveState(authority:Object, syncId:String):Void {
         var server:Object=_root.server;
         if (server==undefined || server.isSocketConnected!==true || typeof server.sendTaskToNode!="function") return;
         var coins:Number=reviveCoinCount();
         var restricted:Boolean=_root.限制系统.DisableResurrection==true;
         var blocked:String=authority.life!="dead" ? "" : restricted ? "resurrection_restricted" : coins<=0 ? "no_revive_coin" : "";
-        var version:Number=Math.min(3,_projectionVersion);
+        var version:Number=_projectionVersion>=5 ? 5 : Math.min(3,_projectionVersion);
         var projection:Object={v:version,runId:authority.runId,revision:authority.revision,
             stageName:safeText(String(_root.gameworld.场景名 || _root.关卡标志),96,"普通地图"),difficulty:"普通地图",
             outcome:"active",life:authority.life,activeFrames:0,reviveCoins:coins,
@@ -2066,8 +2090,24 @@ class org.flashNight.arki.scene.StageRunSession {
             reviveBlockedReason:blocked,canReturnBase:false,settlement:"none",remainingRewards:0};
         if (version>=2) projection.returnFailure="";
         if (version>=3) projection.canSelectReturn=false;
+        if (version>=4) projection.returnOptions={status:"none",token:"",choices:[]};
+        if (version>=5) projection.enterHotkeyBlocked=isEnterHotkeyBlocked();
+        if (syncId != "") projection.syncId = syncId;
         try {server.sendTaskToNode("stage_outcome",projection,null);}
         catch (projectionError) {trace("[StageRunSession] scene revive projection failed");}
+    }
+
+    private static function isEnterHotkeyBlocked():Boolean {
+        var keys:Object = _root.键值设定;
+        if (!(keys instanceof Array)) return false;
+        for (var i:Number = 0; i < keys.length; i++) {
+            var row = keys[i];
+            if (row instanceof Array && row.length >= 3) {
+                var code:Number = Number(row[2]);
+                if (code == 13 || code == 108) return true;
+            }
+        }
+        return false;
     }
 
     private static function reviveCoinCount():Number {

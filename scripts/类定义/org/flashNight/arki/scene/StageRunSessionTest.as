@@ -4927,6 +4927,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         testSceneDeathAndPaidNirvana();
         testSceneReviveFailures();
         testSceneReviveIdentityAndSettlement();
+        testProjectionV5EnterHotkeyBlocked();
         restoreWorld();
         trace("SceneReviveTest Tests Passed: "+_passed);
         trace("SceneReviveTest Tests Failed: "+_failed);
@@ -5016,6 +5017,53 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         assertEquals("return_in_progress",StageRunSession.requestReviveLocal("settings").error,"scene transition blocks direct payment");
         assertEquals(1,ItemUtil.getTotal(REVIVE),"scene transition rejection is zero-write");
         _root.场景转换中=false;
+    }
+
+    private static function testProjectionV5EnterHotkeyBlocked():Void {
+        resetWorld(2);
+        var hero:MovieClip = installHero("success");
+        var savedKeySettings = _root.键值设定;
+        _root.键值设定 = [["上", "上键", 87], ["确认", "组合键", 13]];
+        _sceneSnapshots = [];
+        _root.server = {isSocketConnected:true, sendTaskToNode:function(task:String, payload:Object):Void {
+            if (task == "stage_outcome") _sceneSnapshots.push(payload);
+        }};
+        StageRunSession.install();
+        _root.gameCommands.stageOutcomeSync({task:"cmd", action:"stageOutcomeSync", v:5});
+        StageRunSession.onHeroDeath();
+        var sceneSnap:Object = sceneLast();
+        assertEquals(5, sceneSnap.v, "v5 sync upgrades scene revive projection to v5");
+        assertTrue(sceneSnap.enterHotkeyBlocked === true, "v5 marks enterHotkeyBlocked when legacy Enter (13) is bound");
+        assertEquals("none", sceneSnap.returnOptions.status, "v5 scene revive emits explicit empty returnOptions");
+
+        _root.键值设定 = [["上", "上键", 87], ["确认", "组合键", 108]];
+        _root.gameCommands.stageOutcomeSync({task:"cmd", action:"stageOutcomeSync", v:5});
+        assertTrue(sceneLast().enterHotkeyBlocked === true, "v5 also marks enterHotkeyBlocked for numpad Enter (108)");
+
+        _root.键值设定 = [["上", "上键", 87], ["确认", "组合键", 17]];
+        _root.gameCommands.stageOutcomeSync({task:"cmd", action:"stageOutcomeSync", v:5});
+        assertTrue(sceneLast().enterHotkeyBlocked === false, "v5 clears enterHotkeyBlocked when Enter is unbound");
+        var v5Revision:Number = sceneLast().revision;
+        _root.server.xmlSocket = {};
+        _root.gameCommands.stageOutcomeSync({task:"cmd",action:"stageOutcomeSync",v:4});
+        assertFalse(StageRunSession.supportsStageHub(), "legacy Host only receives W1");
+        _root.gameCommands.stageOutcomeSync({task:"cmd",action:"stageOutcomeSync",v:5,syncId:"query.1"});
+        assertTrue(StageRunSession.supportsStageHub(), "v5 negotiates W2 for the live XMLSocket");
+        assertEquals("query.1", sceneLast().syncId, "reconciliation echoes exact query");
+        assertEquals(v5Revision, sceneLast().revision, "reconciliation never changes the revision");
+        var beforeInvalid:Number = _sceneSnapshots.length;
+        _root.gameCommands.stageOutcomeSync({task:"cmd",action:"stageOutcomeSync",v:5,syncId:"invalid|id"});
+        assertEquals(beforeInvalid, _sceneSnapshots.length, "invalid syncId is rejected");
+        _root.gameCommands.stageOutcomeSync({task:"cmd",action:"stageOutcomeSync",v:5});
+        assertTrue(sceneLast().syncId === undefined, "subsequent broadcasts cannot inherit a query receipt");
+        _root.server.xmlSocket = {};
+        assertFalse(StageRunSession.supportsStageHub(), "new socket must negotiate again");
+        assertEquals("W2|3|01:05|计时|7", org.flashNight.arki.scene.WaveSpawner.legacyWaveFrame(2,3,90,65,7), "W1 second wave retains legacy timer format");
+        assertEquals("W隐藏", org.flashNight.arki.scene.WaveSpawner.legacyWaveFrame(1,1,0,0,4), "W1 hides ordinary single wave");
+        assertEquals("relay_guard", org.flashNight.arki.scene.StageManager.stageObjectiveCode({phase:"defending",guardReady:true},null), "real relay protection phase");
+        assertEquals("rescue_hold", org.flashNight.arki.scene.StageManager.stageObjectiveCode(null,{phase:"holding"}), "real rescue defense phase");
+        assertEquals("none", org.flashNight.arki.scene.StageManager.stageObjectiveCode(null,{phase:"holding",done:true}), "completed objective hidden");
+        _root.键值设定 = savedKeySettings;
     }
 
     private static function testSceneReviveIdentityAndSettlement():Void {

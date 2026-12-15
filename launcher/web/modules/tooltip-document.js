@@ -793,7 +793,7 @@
         return inner;
     }
 
-    var factionNamePattern = /(A兵团|Andy|安迪烙|格格巫|丽丽丝|小F|\b(?:Boy|King|Pig|Blue|The\s+Girl|Shop\s*Girl)\b)|(军阀|军队|将军|莱昂利亚|自由革命军|\b(?:General|Gazer)\b)|(兽王套装|兽王|诺亚|Noah)/gi;
+    var factionNamePattern = /(A兵团|Andy(?:\s*Law(?![A-Za-z]))?|安迪烙|格格巫|丽丽丝|小F|\b(?:Boy|King|Pig|Blue|The\s+Girl|Shop\s*Girl)\b)|(军阀|军队|将军|莱昂利亚|自由革命军|\b(?:General|Gazer)\b)|(兽王套装|兽王|诺亚|Noah)/gi;
 
     function aLegionMarkHtml() {
         return '<span class="ntt-a-legion-mark" aria-hidden="true">'

@@ -1,6 +1,6 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="重装拾荒者/双枪站立" itemID="6ac38cf4-000003a6" lastModified="1791213166" lastUniqueIdentifier="21">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="重装拾荒者/双枪站立" itemID="6ac38cf4-000003a6" lastModified="1797285192" lastUniqueIdentifier="21">
   <timeline>
-    <DOMTimeline name="双枪站立" currentFrame="59">
+    <DOMTimeline name="双枪站立">
       <layers>
         <DOMLayer name="右手" color="#4F80FF" autoNamed="false">
           <frames>
@@ -295,11 +295,11 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="屁股" color="#4FFFFF" autoNamed="false">
+        <DOMLayer name="屁股" color="#4FFFFF" current="true" isSelected="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="29" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
               <elements>
-                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/屁股" referenceID="D414B653-BD4F-B24F-ADA6-F145C157FA42" symbolType="graphic" loop="loop">
+                <DOMSymbolInstance libraryItemName="重装拾荒者/身体部件/屁股" referenceID="D414B653-BD4F-B24F-ADA6-F145C157FA42" selected="true" symbolType="graphic" loop="loop">
                   <matrix>
                     <Matrix a="0.13958740234375" d="0.13958740234375" tx="-0.2" ty="-73.85"/>
                   </matrix>
@@ -580,7 +580,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="身体" color="#808080" current="true" isSelected="true" autoNamed="false">
+        <DOMLayer name="身体" color="#808080" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="29" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
               <elements>

@@ -16,7 +16,7 @@ namespace CF7Launcher.Guardian.Hud
     /// 七入口常驻动作行、条件状态槽及可选地图预览共用绘制和输入几何。
     /// 业务命令仍全部通过 LauncherCommandRouter.Dispatch，不在 widget 内复制业务分支。
     /// </summary>
-    public partial class RightContextWidget : INativeHudWidget, INativeHudPointerSnapshot, INativeHudCompositeBoundsProvider, IUiDataConsumer, IUiDataLegacyConsumer, IStageOutcomePresenter, IDisposable
+    public partial class RightContextWidget : INativeHudWidget, INativeHudPointerSnapshot, INativeHudCompositeBoundsProvider, IUiDataConsumer, IUiDataLegacyConsumer, IStageOutcomePresenter, IStageDecisionInputBoundary, IDisposable
     {
         private const int NOTICE_MS = 5000;
         private const int ICON_W_BASE = 28;
@@ -1417,6 +1417,7 @@ namespace CF7Launcher.Guardian.Hud
         }
 
         internal uint InputBoundaryTick { get; private set; } = unchecked((uint)Environment.TickCount);
+        uint IStageDecisionInputBoundary.InputBoundaryTick => InputBoundaryTick;
 
         public void ApplyState(StageOutcomeState state)
         {

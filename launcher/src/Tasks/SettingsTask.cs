@@ -54,6 +54,7 @@ namespace CF7Launcher.Tasks
         private bool _nonPreviewWritePending;
         private bool _requiresReconcile;
         private int _reconcileEpoch;
+        private JArray _lastProjectedKeys;
         private bool _disposed;
 
         public SettingsTask(XmlSocketServer socket, UserPrefs userPrefs)
@@ -201,8 +202,10 @@ namespace CF7Launcher.Tasks
                 RejectAndRemember(callId, cmd, requestedInstance, "unsupported_cmd");
                 return;
             }
+            JArray baselineKeys;
+            lock (_lock) { baselineKeys = _lastProjectedKeys != null ? (JArray)_lastProjectedKeys.DeepClone() : null; }
             JObject normalized;
-            if (!TryNormalizePayload(cmd, payload, out normalized))
+            if (!TryNormalizePayload(cmd, payload, baselineKeys, out normalized))
             {
                 RejectAndRemember(callId, cmd, requestedInstance, "invalid_payload");
                 return;
@@ -298,6 +301,8 @@ namespace CF7Launcher.Tasks
                     && parsed.Success
                     && _requiresReconcile)
                     _requiresReconcile = false;
+                if (!malformed && parsed.Response?["keys"] is JArray projectedKeys)
+                    _lastProjectedKeys = (JArray)projectedKeys.DeepClone();
                 snapshotStillRequiresReconcile = entry.WebCmd == "snapshot"
                     && _requiresReconcile;
             }
@@ -345,6 +350,7 @@ namespace CF7Launcher.Tasks
                 _pendingCalls.Clear();
                 _panelInstanceId = null;
                 _nonPreviewWritePending = false;
+                _lastProjectedKeys = null;
             }
         }
 
@@ -691,7 +697,7 @@ namespace CF7Launcher.Tasks
         }
 
         private static bool TryNormalizePayload(
-            string cmd, JObject payload, out JObject normalized)
+            string cmd, JObject payload, JArray baselineKeys, out JObject normalized)
         {
             normalized = null;
             if (payload == null || !IsVersionOne(payload["v"])) return false;
@@ -705,7 +711,7 @@ namespace CF7Launcher.Tasks
                     normalized = new JObject { ["v"] = 1 };
                     return true;
                 case "preview": return NormalizePreview(payload, out normalized);
-                case "apply": return NormalizeApply(payload, out normalized);
+                case "apply": return NormalizeApply(payload, baselineKeys, out normalized);
                 case "cheat": return NormalizeCheat(payload, out normalized);
                 case "return_base":
                 case "try_revive": return NormalizeForceControl(payload, out normalized);
@@ -734,7 +740,7 @@ namespace CF7Launcher.Tasks
             return true;
         }
 
-        private static bool NormalizeApply(JObject payload, out JObject normalized)
+        private static bool NormalizeApply(JObject payload, JArray baselineKeys, out JObject normalized)
         {
             normalized = null;
             if (!HasExactProperties(
@@ -755,7 +761,7 @@ namespace CF7Launcher.Tasks
                     payload["keySchemaVersion"], 2, 2, out keySchemaVersion)
                 || !TryInteger(payload["expectedRevision"], 0, int.MaxValue, out revision)
                 || !NormalizeSettings(settings, out normalizedSettings)
-                || !NormalizeKeys(keys, out normalizedKeys)) return false;
+                || !NormalizeKeys(keys, baselineKeys, out normalizedKeys)) return false;
             normalized = new JObject
             {
                 ["v"] = 1,
@@ -805,7 +811,12 @@ namespace CF7Launcher.Tasks
             return true;
         }
 
-        private static bool NormalizeKeys(JArray value, out JArray normalized)
+        private static bool IsReservedKeyCode(long code)
+        {
+            return code == 13 || code == 108 || code == 27 || (code >= 112 && code <= 123);
+        }
+
+        private static bool NormalizeKeys(JArray value, JArray baselineKeys, out JArray normalized)
         {
             normalized = null;
             if (value == null || value.Count != KeyIds.Length) return false;
@@ -819,8 +830,17 @@ namespace CF7Launcher.Tasks
                     || row["id"].Type != JTokenType.String
                     || !string.Equals(row.Value<string>("id"), KeyIds[i], StringComparison.Ordinal)
                     || !TryInteger(row["keyCode"], 0, 255, out code)
-                    || code == 27 || (code >= 112 && code <= 123)
                     || !seen.Add(code)) return false;
+                if (IsReservedKeyCode(code))
+                {
+                    JObject baseRow = baselineKeys != null && i < baselineKeys.Count ? baselineKeys[i] as JObject : null;
+                    long baseCode;
+                    bool unchangedLegacy = baseRow != null
+                        && string.Equals(baseRow.Value<string>("id"), KeyIds[i], StringComparison.Ordinal)
+                        && TryInteger(baseRow["keyCode"], 0, 255, out baseCode)
+                        && baseCode == code;
+                    if (!unchangedLegacy) return false;
+                }
                 result.Add(new JObject { ["id"] = KeyIds[i], ["keyCode"] = code });
             }
             normalized = result;
@@ -995,7 +1015,7 @@ namespace CF7Launcher.Tasks
                 if (!HasExactProperties(row, "id", "keyCode")
                     || !string.Equals(row.Value<string>("id"), KeyIds[i], StringComparison.Ordinal)
                     || !TryInteger(row["keyCode"], 0, 255, out code)
-                    || code == 27 || (code >= 112 && code <= 123)
+                    || IsReservedKeyCode(code)
                     || !seen.Add(code)) return false;
             }
             return true;
@@ -1011,7 +1031,7 @@ namespace CF7Launcher.Tasks
                 long code;
                 if (!HasExactProperties(row, "code", "name")
                     || !TryInteger(row["code"], 0, 255, out code)
-                    || code == 27 || (code >= 112 && code <= 123)
+                    || IsReservedKeyCode(code)
                     || !seen.Add(code)
                     || !IsCleanString(row["name"], 40)) return false;
             }

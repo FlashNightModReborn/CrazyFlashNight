@@ -1,0 +1,115 @@
+{
+  "schema": "cowboy-test.v1",
+  "id": "cowboy-test",
+  "stageName": "牛仔长枪测试",
+  "actor": {
+    "identifier": "主角-牛仔",
+    "name": "牛仔",
+    "level": 40,
+    "height": 175,
+    "gender": "男",
+    "longGun": "AK47",
+    "ammoName": "突击步枪通用弹药",
+    "ammoCount": 5
+  },
+  "stages": [
+    {
+      "BasicInformation": {
+        "Background": "flashswf/backgrounds/gk15_1_BG.swf",
+        "EndFrame": "房间",
+        "PlayerX": 230,
+        "PlayerY": 470
+      },
+      "Wave": {
+        "SubWave": [
+          {
+            "WaveInformation": {
+              "Duration": 0
+            },
+            "EnemyGroup": {
+              "Enemy": [
+                {
+                  "Type": "兵种1",
+                  "Level": 20,
+                  "Quantity": 2,
+                  "Interval": 600,
+                  "SpawnIndex": "right",
+                  "Parameters": {
+                    "不掉钱": true,
+                    "不掉装备": true,
+                    "最小经验值": 0,
+                    "最大经验值": 0,
+                    "掉落物": []
+                  }
+                },
+                {
+                  "Type": "兵种2",
+                  "Level": 20,
+                  "Quantity": 2,
+                  "Interval": 600,
+                  "SpawnIndex": "right",
+                  "Parameters": {
+                    "不掉钱": true,
+                    "不掉装备": true,
+                    "最小经验值": 0,
+                    "最大经验值": 0,
+                    "掉落物": []
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "WaveInformation": {
+              "Duration": 0
+            },
+            "EnemyGroup": {
+              "Enemy": [
+                {
+                  "Type": "兵种3",
+                  "Level": 20,
+                  "Quantity": 2,
+                  "Interval": 600,
+                  "SpawnIndex": "right",
+                  "Parameters": {
+                    "不掉钱": true,
+                    "不掉装备": true,
+                    "最小经验值": 0,
+                    "最大经验值": 0,
+                    "掉落物": []
+                  }
+                },
+                {
+                  "Type": "兵种6",
+                  "Level": 20,
+                  "Quantity": 2,
+                  "Interval": 600,
+                  "SpawnIndex": "right",
+                  "Parameters": {
+                    "不掉钱": true,
+                    "不掉装备": true,
+                    "最小经验值": 0,
+                    "最大经验值": 0,
+                    "掉落物": []
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "Event": [
+        {
+          "EventName": "Start",
+          "Message": "牛仔测试关卡：40级主角牛仔，已配备 AK47 与 5 个突击步枪通用弹药。本场使用独立临时槽，不影响原角色存档。"
+        }
+      ],
+      "Instances": {
+        "Instance": []
+      },
+      "Pickups": {
+        "Pickup": []
+      }
+    }
+  ]
+}

@@ -49,6 +49,8 @@ class org.flashNight.arki.scene.Cf6MapMechanism {
         active=s;world.__cf6Mechanism=s;
         if(config.traversal.arrive!=undefined)
             s.arrival=org.flashNight.arki.scene.Cf6TraversalService.create(s,config.traversal.arrive);
+        else
+            org.flashNight.arki.scene.Cf6TraversalService.releasePreparedArrivalForWorld(world,identity);
         if(config.traversal.depart!=undefined)
             s.departure=org.flashNight.arki.scene.Cf6TraversalService.create(s,config.traversal.depart);
         if(config.traversal.arrive!=undefined && s.arrival==null

@@ -456,32 +456,51 @@ namespace CF7Launcher.Guardian.WorldCompositor
         internal void BulletStyles(BulletVisualCatalog catalog)
         {
             if (_session == IntPtr.Zero || catalog == null) throw new InvalidOperationException("Bullet catalog unavailable");
+            if (_bulletStyles(_session, PackBulletStyles(catalog), catalog.Styles.Count) != 1)
+                throw new InvalidOperationException("Native bullet styles rejected");
+            if(catalog.AtlasBgraPremultiplied!=null)
+                BulletAtlas(catalog.AtlasBgraPremultiplied,catalog.AtlasWidth,catalog.AtlasHeight);
+        }
+        internal static float[] PackBulletStyles(BulletVisualCatalog catalog)
+        {
             float[] values = new float[catalog.Styles.Count * 32];
             for (int i = 0; i < catalog.Styles.Count; i++)
             {
                 BulletVisualStyle style = catalog.Styles[i];
                 int at = i * 32;
                 if(!style.IsSprite) Array.Copy(style.VerticesPx, 0, values, at, 6);
-                values[at + 6] = ((style.FillRgb >> 16) & 255) / 255f;
-                values[at + 7] = ((style.FillRgb >> 8) & 255) / 255f;
-                values[at + 8] = (style.FillRgb & 255) / 255f;
-                values[at + 9] = ((style.GlowRgb >> 16) & 255) / 255f;
-                values[at + 10] = ((style.GlowRgb >> 8) & 255) / 255f;
-                values[at + 11] = (style.GlowRgb & 255) / 255f;
+                var flight = style.IsSprite ? BulletFlightProfile.Resolve(style.Id) : null;
+                PackColor(values, at + 6, flight?.Core ?? style.FillRgb);
+                PackColor(values, at + 9, flight?.Rim ?? style.GlowRgb);
                 values[at + 12] = style.GlowX;
                 values[at + 13] = style.GlowY;
                 values[at + 14] = style.GlowX > 0 || style.GlowY > 0 ? 1 : 0;
-                if(style.IsSprite) {
-                    CombatFxImage sprite=style.Sprite;values[at+15]=1;
-                    values[at+16]=sprite.OffsetX;values[at+17]=sprite.OffsetY;
-                    values[at+18]=sprite.Width;values[at+19]=sprite.Height;
-                    values[at+20]=sprite.U0;values[at+21]=sprite.V0;values[at+22]=sprite.U1;values[at+23]=sprite.V1;
+                if (!style.IsSprite) continue;
+                var sprite = style.Sprite;
+                var bounds = sprite;
+                if (flight != null)
+                {
+                    if (!catalog.TryOrdinary(flight.Anchor, out var anchor) || !anchor.IsSprite)
+                        throw new InvalidDataException("Missing flight anchor for " + style.Id);
+                    bounds = anchor.Sprite;
+                    values[at + 24] = (int)flight.Shape;
+                    values[at + 25] = flight.PeriodTicks;
+                    values[at + 26] = flight.TailLength;
+                    values[at + 27] = flight.HalfHeight;
                 }
+                values[at + 15] = 1;
+                values[at + 16] = bounds.OffsetX; values[at + 17] = bounds.OffsetY;
+                values[at + 18] = bounds.Width; values[at + 19] = bounds.Height;
+                values[at + 20] = sprite.U0; values[at + 21] = sprite.V0;
+                values[at + 22] = sprite.U1; values[at + 23] = sprite.V1;
             }
-            if (_bulletStyles(_session, values, catalog.Styles.Count) != 1)
-                throw new InvalidOperationException("Native bullet styles rejected");
-            if(catalog.AtlasBgraPremultiplied!=null)
-                BulletAtlas(catalog.AtlasBgraPremultiplied,catalog.AtlasWidth,catalog.AtlasHeight);
+            return values;
+        }
+        private static void PackColor(float[] values, int offset, int rgb)
+        {
+            values[offset] = ((rgb >> 16) & 255) / 255f;
+            values[offset + 1] = ((rgb >> 8) & 255) / 255f;
+            values[offset + 2] = (rgb & 255) / 255f;
         }
         internal void BulletAtlas(byte[] pixels,int width,int height)
         {

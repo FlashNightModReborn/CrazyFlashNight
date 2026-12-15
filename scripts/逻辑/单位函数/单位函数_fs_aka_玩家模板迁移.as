@@ -1764,6 +1764,13 @@ _root.主角函数.死亡检测 = function() {
     // === 处理友军死亡（非玩家角色） ===
     // 只有非玩家控制的友军单位才需要被删除
     if (this._name !== _root.控制目标) {
+        if (this.是否为敌人 === false && !this.__allySpawnReleased) {
+            var allySpawnSrc:Object = _root.gameworld[this.产生源];
+            if (allySpawnSrc != undefined && allySpawnSrc.友军场上实际人数 > 0) {
+                allySpawnSrc.友军场上实际人数--;
+            }
+            this.__allySpawnReleased = true;
+        }
         this.新版人物文字信息._visible = false;
         if(this.死亡撤退){
             if(this.状态 != "血腥死"){

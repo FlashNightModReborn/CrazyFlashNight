@@ -18,14 +18,15 @@ $focusedRun = @{
         'org.flashNight.arki.merc.ArenaPanelAuthorityTest'
     )
     AdditionalAsRelativePaths = @(
+        'scripts\类定义\org\flashNight\arki\merc\ArenaController.as'
         'scripts\类定义\org\flashNight\arki\merc\ArenaPanelService.as'
         'scripts\类定义\org\flashNight\arki\stageSelect\StageSelectPanelService.as'
     )
     ExpectedTracePatterns = @(
-        '(?m)^ArenaPanelAuthorityTest Tests Passed: 13\r?$'
+        '(?m)^ArenaPanelAuthorityTest Tests Passed: 25\r?$'
         '(?m)^ArenaPanelAuthorityTest Tests Failed: 0\r?$'
     )
-    SuccessSummary = 'ArenaPanelAuthorityTest 13/13'
+    SuccessSummary = 'ArenaPanelAuthorityTest 25/25'
     TimeoutSeconds = $TimeoutSeconds
     SkipCompile = $SkipCompile
 }

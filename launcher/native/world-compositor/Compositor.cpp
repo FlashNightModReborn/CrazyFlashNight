@@ -1031,7 +1031,14 @@ public:
             if(p[15]>0.5f && (std::abs(p[16])>4096 || std::abs(p[17])>4096 || p[18]<=0 || p[19]<=0 || p[18]>4096 || p[19]>4096)) return false;
             for(int j=20;j<24;j++) if(p[j]<0 || p[j]>1)return false;
             if(p[15]>0.5f && (p[20]>=p[22] || p[21]>=p[23]))return false;
-            for(int j=24;j<32;j++)if(p[j]!=0)return false;
+            // Optional sprite flight profile. The reserved fields stay zero for
+            // ordinary sprites and triangles. No additional per-bullet payload.
+            if (p[24]!=0.f) {
+                if (p[15]!=1.f || (p[24]!=1.f && p[24]!=2.f)
+                    || p[25]<4.f || p[25]>256.f || p[25]!=std::floor(p[25])
+                    || p[26]<32.f || p[26]>192.f || p[27]<6.f || p[27]>24.f) return false;
+            } else if (p[25]!=0.f || p[26]!=0.f || p[27]!=0.f) return false;
+            for(int j=28;j<32;j++)if(p[j]!=0)return false;
             std::memcpy(state.params+s*32,p,128);
         }
         state.count=count;

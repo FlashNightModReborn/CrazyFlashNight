@@ -801,6 +801,23 @@ _root.技能函数.手枪搓招已学习 = function(自机:MovieClip, 技能名:
 	return true;
 };
 
+_root.技能函数.释放手枪搓招方向守卫 = function(u:MovieClip, expectedToken:Object):Void {
+	if (u == undefined) return;
+	var guard:Object = u.__手枪搓招方向守卫;
+	if (guard == undefined) return;
+	if (expectedToken != undefined && guard.token !== expectedToken) return;
+	delete u.__手枪搓招方向守卫;
+	if (guard.原锁存在) u.锁定方向 = guard.原锁值;
+	else delete u.锁定方向;
+	if (guard.原方向 != undefined && u.方向 != guard.原方向) {
+		u.方向 = guard.原方向;
+		if (guard.原Xscale != undefined && !isNaN(guard.原Xscale)) u._xscale = guard.原Xscale;
+		if (guard.原文字X != undefined && u.新版人物文字信息 != undefined) {
+			u.新版人物文字信息._xscale = guard.原文字X;
+		}
+	}
+};
+
 /**
  * 状态切换作业回调（module-level named function）：进入"容器"帧后挂载手枪搓招容器。
  * 结构对齐 空手攻击路由.__job_载入后跳转 / 技能路由.载入后跳转技能容器。
@@ -813,6 +830,7 @@ _root.技能函数.__job_挂载手枪搓招容器 = function(u:MovieClip):Void {
 	if (input.passiveActive === true && (scope == null || !input.isCurrentActor(u)
 			|| scope.actor !== u.__cf7InputIdentity || !input.isInputCurrent(scope.epoch, scope.cancelSerial, scope.configInc)
 			|| scope.gun1 !== u.手枪 || scope.gun2 !== u.手枪2)) {
+		_root.技能函数.释放手枪搓招方向守卫(u, undefined);
 		org.flashNight.arki.unit.UnitComponent.Routing.RoutingLifecycle.recoverMissingSkillContainer(u);
 		return;
 	}
@@ -826,6 +844,7 @@ _root.技能函数.__job_挂载手枪搓招容器 = function(u:MovieClip):Void {
 	);
 	if (attachResult.status !== org.flashNight.arki.unit.UnitComponent.Routing.ContainerAttachAction.STATUS_OK) {
 		// 容器缺失：按技能容器的兜底语义立即退出空容器状态
+		_root.技能函数.释放手枪搓招方向守卫(u, undefined);
 		org.flashNight.arki.unit.UnitComponent.Routing.RoutingLifecycle.recoverMissingSkillContainer(u);
 		return;
 	}
@@ -833,30 +852,27 @@ _root.技能函数.__job_挂载手枪搓招容器 = function(u:MovieClip):Void {
 	org.flashNight.arki.unit.UnitComponent.Routing.RoutingLifecycle.handleFloat(man, u, "技能浮空");
 	org.flashNight.arki.unit.UnitComponent.Routing.RoutingLifecycle.bindEndCleanup(man, u, "战技", "技能结束", "技能浮空");
 
-	// ── 朝向守卫（用户反馈：后射打完朝向像被翻过去）─────────────────────────
-	// 技能演出全程禁止改朝向，结束（man 卸载）时按快照还原 —— 保证「任何时刻朝向都不变」。
-	// 与 Cf6TraversalService / Cf6VehicleActorAdapter 的 锁定方向 快照-还原同一约定：
-	// 只收回自己上的锁，别人的锁值原样写回；方向/缩放也一并回写快照。
-	// （必须放在 bindEndCleanup 之后：让它的 onUnload 先跑完状态收尾，再做朝向还原。）
-	var 原锁存在:Boolean = (u.锁定方向 !== undefined);
-	var 原锁值:Object = u.锁定方向;
-	var 原方向:String = u.方向;
-	var 原Xscale:Number = u._xscale;
-	// 人物文字信息跟着 方向改变 一起翻转（-100/100），还原时一并回写
-	var 原文字X:Number = (u.新版人物文字信息 != undefined) ? u.新版人物文字信息._xscale : undefined;
+	// ── 朝向守卫（用户反馈：后射打完朝向像被翻过去 / 搓招后锁定方向未释放）────────
+	// 技能演出全程禁止改朝向，结束（man 卸载或路由切出抑制旧 onUnload）时按快照还原。
+	// 若连招衔接时上一层守卫尚未释放，复用首次快照，避免把临时 true 录成原锁值。
+	var guard:Object = u.__手枪搓招方向守卫;
+	if (guard == undefined) {
+		guard = {
+			原锁存在: (u.锁定方向 !== undefined),
+			原锁值: u.锁定方向,
+			原方向: u.方向,
+			原Xscale: u._xscale,
+			原文字X: (u.新版人物文字信息 != undefined) ? u.新版人物文字信息._xscale : undefined
+		};
+	}
+	var guardToken:Object = {};
+	guard.token = guardToken;
+	u.__手枪搓招方向守卫 = guard;
 	u.锁定方向 = true;
 	var 原卸载:Function = man.onUnload;
 	man.onUnload = function():Void {
 		if (原卸载 != undefined) 原卸载.apply(this);
-		if (原锁存在) u.锁定方向 = 原锁值;
-		else delete u.锁定方向;
-		if (原方向 != undefined && u.方向 != 原方向) {
-			u.方向 = 原方向;
-			if (原Xscale != undefined && !isNaN(原Xscale)) u._xscale = 原Xscale;
-			if (原文字X != undefined && u.新版人物文字信息 != undefined) {
-				u.新版人物文字信息._xscale = 原文字X;
-			}
-		}
+		_root.技能函数.释放手枪搓招方向守卫(u, guardToken);
 	};
 
 	// 容器首帧即招式段（label 在帧 1），与 技能容器-* 相同从帧 1 自动播放，无需 gotoAndPlay。

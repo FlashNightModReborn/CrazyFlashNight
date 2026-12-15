@@ -70,6 +70,13 @@ class org.flashNight.arki.scene.StageManager {
     private var preparedStageRewardConfig:Array;
     private var preparedStageDropName:String = "";
     public var currentStage:Number = -1;
+    private var secondaryClock:Number = 0;
+    private var secondaryCode:String = "none";
+    private var secondarySocket:Object;
+
+    public function getSubStageCount():Number {
+        return stageInfoList != null ? stageInfoList.length : 0;
+    }
 
     /** Keys for child clips whose external loader is owned by the stage callback. */
     public function getRuntimeLightKey(index:Number):String {
@@ -1134,6 +1141,10 @@ class org.flashNight.arki.scene.StageManager {
     public function tick():Void {
         if (isActive && !isFinished && !isFailed && _root.暂停 !== true) {
             StageRunSession.tick();
+            if (!isCleared && gameworld != null && ++secondaryClock >= 15) {
+                secondaryClock = 0;
+                refreshSecondaryObjective();
+            }
         }
         org.flashNight.arki.scene.WarlordActionEncounterService
             .retryPendingTerminal();
@@ -1337,6 +1348,11 @@ class org.flashNight.arki.scene.StageManager {
         org.flashNight.arki.hud.FocusTargetHudService.endEncounter(focusScope);
 
         clearTimePoolBestEffort(timePoolController);
+        try {
+            if (spawner != null) spawner.close();
+        } catch (spawnerCloseError) {
+            trace("[StageManager] failStage spawner close failed: " + spawnerCloseError);
+        }
 
         gameworld.允许通行 = false;
         gameworld.关卡结束 = false;
@@ -1866,7 +1882,39 @@ class org.flashNight.arki.scene.StageManager {
         }
     }
 
+    /** 只读控制器已确认的阶段，保护单位血量仍由左上焦点 HUD 独占。 */
+    public static function stageObjectiveCode(siege:Object, rescue:Object):String {
+        if (siege != null && !siege.done) {
+            if (siege.phase == "ready" && siege.assetsReady) return "relay_ready";
+            if (siege.phase == "defending" && siege.guardReady) return "relay_guard";
+            if (siege.phase == "offline") return "roof_offline";
+            if (siege.phase == "restored") return "roof_restored";
+        }
+        if (rescue != null && !rescue.done) {
+            if (rescue.phase == "contact") return "clinic";
+            if (rescue.phase == "holding") return "rescue_hold";
+        }
+        return "none";
+    }
+
+    private function refreshSecondaryObjective():Void {
+        if (!StageRunSession.supportsStageHub()) return;
+        try {
+            var sm:Object = _root.server;
+            var code:String = stageObjectiveCode(BaseSiegeController.snapshot(), NewcomerRescueController.snapshot());
+            if (code == secondaryCode && secondarySocket === sm.xmlSocket) return;
+            sm.sendSocketMessage("W@|" + code);
+            secondaryCode = code;
+            secondarySocket = sm.xmlSocket;
+        } catch (objectiveError) {
+            trace("[StageManager] stage objective projection failed");
+        }
+    }
+
     private function hideNativeStageUiBestEffort():Void {
+        secondaryCode = "none";
+        secondarySocket = null;
+        secondaryClock = 0;
         try {
             var sm:Object = _root.server;
             if (sm != null && sm.isSocketConnected === true) {

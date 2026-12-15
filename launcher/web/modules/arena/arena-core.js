@@ -50,6 +50,9 @@
     state._detailTitleEl = undefined;
     state._detailMetaEl = undefined;
     state._detailOpponentsEl = undefined;
+    state._detailTabsEl = null;
+    state._detailFormationEl = null;
+    state._detailTab = 'formation'; // 标准模式右栏默认分页：'formation'（团队站位）| 'details'（阵容详情）
     state._cardEls = [];
     state._pendingReq = {};
     state._reqSeq = 0;
@@ -178,6 +181,7 @@
             invalid_mixed_roster: '混编阵容配置无效，请重新检查。',
             roster_required: '对手阵容尚未就绪，请重新抽取。',
             roster_empty: '对手阵容为空，请重新抽取。',
+            invalid_formation: '敌方站位参数无效，请重新选择或刷新后重试。',
             invalid_schedule: '赛程代码无效，请检查格式。',
             invalid_payload: '操作参数无效，请重试。',
             stale_authority: '悬赏列表已更新，请重新打开。',

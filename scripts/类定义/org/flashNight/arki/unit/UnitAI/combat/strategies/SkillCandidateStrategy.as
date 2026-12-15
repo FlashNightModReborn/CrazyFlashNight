@@ -34,11 +34,37 @@ class org.flashNight.arki.unit.UnitAI.combat.strategies.SkillCandidateStrategy {
         var nowMs:Number = ctx.nowMs;
         var xDist:Number = ctx.xDist;
         var maxC:Number = p.maxCandidates;
+        if (AIEnvironment.isAutonomousMercenary(self) && p.技术 > 0.55 && ctx.context == "engage") {
+            maxC = Math.max(maxC, Math.round(2 + p.技术 * 4));
+        }
         var skillCommit:Number = p.skillCommitFrames;
+        var hasReserve:Boolean = AIEnvironment.isAutonomousMercenary(self)
+                && ctx.context == "engage" && maxC > 0 && maxC < 6 && skills.length > maxC;
         var skillCount:Number = 0;
 
         for (var i:Number = 0; i < skills.length && skillCount < maxC; i++) {
             var sk:Object = skills[i];
+            if (ctx.context == "chase" && AIEnvironment.isAutonomousMercenary(self)) {
+                if (sk.技能名 != "气动波" && sk.技能名 != "瞬步斩" && sk.技能名 != "拔刀术"
+                        && !(AIEnvironment.isAutonomousMercenary(self) && sk.技能名 == "能量盾" && p.evalDepth < 4 && p.技术 >= 0.65
+                            && xDist >= 220 && ctx.hpRatio > 0.4 && !ctx.isRigid)) continue;
+                if (sk.技能名 == "拔刀术" && (xDist > 235 || ctx.underFire)) continue;
+                if (sk.技能名 == "气动波" && ctx.zDist > 16) continue;
+                if (sk.技能名 == "瞬步斩" && ctx.zDist > 26) continue;
+            }
+            // 通用路由只能发普通技能；先过滤不适用的技能，再占候选名额。
+            if (AIEnvironment.isAutonomousMercenary(self)) {
+                if (!AIEnvironment.canOfferSkill(self, sk)) continue;
+                if (sk.功能 == "换弹") {
+                    if (ctx.attackMode == "兵器" || ctx.attackMode == "空手") continue;
+                    // 中远距的副武器需要接近，翻滚可同时弥合射程缺口和补充弹量。
+                    if (!(ctx.ammoRatio < 0.5) && !(AIEnvironment.isAutonomousMercenary(self) && xDist > 375
+                        && (ctx.attackMode == "双枪" || ctx.attackMode == "手枪")
+                        && ctx.zDist <= 24 && ctx.hpRatio > 0.5 && !ctx.isAnimLocked)) continue;
+                }
+                if (sk.类型 == "躲避" && !ctx.underFire && ctx.hpRatio > 0.42 && ctx.bulletThreat == 0
+                    && ctx.encirclement < 0.4 && ctx.retreatUrgency < 0.35) continue;
+            }
             if (xDist < sk.距离min || xDist > sk.距离max) {
                 trace.reject(sk.技能名, DecisionTrace.REASON_RANGE);
                 continue;
@@ -74,6 +100,11 @@ class org.flashNight.arki.unit.UnitAI.combat.strategies.SkillCandidateStrategy {
                 skill: sk, commitFrames: skillCommit, score: 0
             });
             skillCount++;
+            // 最多多看一项，防止接触时被推迟的增益占掉全部技能名额。
+            if (hasReserve && (preBuffMark != null || sk.技能名 == "觉醒霸体" || sk.技能名 == "能量盾")) {
+                maxC++;
+                hasReserve = false;
+            }
         }
     }
 }

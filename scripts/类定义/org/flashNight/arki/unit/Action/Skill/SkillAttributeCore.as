@@ -101,6 +101,7 @@ class org.flashNight.arki.unit.Action.Skill.SkillAttributeCore {
             bullet.斩杀 = Number(unit.兵器斩杀 ? unit.兵器斩杀 : 0) + Number(unit.基础斩杀 ? unit.基础斩杀 : 0);
         }
         if (unit.__titaniumType61) unit.__titaniumType61.projectBloodAttack(unit, unit.刀, bullet);
+        if (unit.__gsProtocolOwner) org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GreatswordProtocolController.projectMeleeBullet(unit, bullet);
     }
 
     /**

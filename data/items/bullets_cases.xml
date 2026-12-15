@@ -1303,7 +1303,7 @@
         <attribute>
             <unitBullet>
                 <hitPoint>3</hitPoint>
-                <hitEffect>火花</hitEffect>
+                <hitEffect>XPML21火箭爆炸</hitEffect>
                 <zTolerance>25</zTolerance>
             </unitBullet>
         </attribute>
@@ -1344,15 +1344,18 @@
             <hitMark>灼烧弹坑</hitMark>
             <pierceLimit>20</pierceLimit>
             <rayConfig>
-                <rayLength>750</rayLength>
+                <rayLength>900</rayLength>
                 <rayMode>pierce</rayMode>
                 <vfxStyle>prism</vfxStyle>
                 <vfxPreset>ra2_prism</vfxPreset>
-                <primaryColor>0x39FF14</primaryColor>
-                <secondaryColor>0xD8FFD8</secondaryColor>
-                <thickness>4.0</thickness>
-                <visualDuration>4</visualDuration>
-                <fadeOutDuration>2</fadeOutDuration>
+                <primaryColor>0x000000</primaryColor>
+                <secondaryColor>0x000000</secondaryColor>
+                <thickness>0.1</thickness>
+                <visualDuration>8</visualDuration>
+                <fadeOutDuration>3</fadeOutDuration>
+                <flickerEnabled>true</flickerEnabled>
+                <flickerMin>86</flickerMin>
+                <flickerMax>100</flickerMax>
                 <damageFalloff>0.95</damageFalloff>
             </rayConfig>
         </attribute>

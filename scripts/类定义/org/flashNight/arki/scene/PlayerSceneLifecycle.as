@@ -59,7 +59,7 @@ class org.flashNight.arki.scene.PlayerSceneLifecycle {
     }
     private static function context():Object {return PlayerStatRefreshCoordinator.production().contextToken();}
     private static function kindOf(identifier:String,params:Object):String {
-        if(identifier=="主角-男" || identifier=="主角-女") return "player";
+        if(identifier=="主角-男" || identifier=="主角-女" || identifier=="主角-牛仔") return "player";
         if(identifier=="敌人-李小龙" && params.__enemyActionPlayer===true) return "lee";
         return "unsupported";
     }

@@ -44,7 +44,7 @@ class org.flashNight.arki.scene.BookRunService {
         if (introScope != null && introScope.chapter !== index) return;
         var run:Object = _root._saveExt.bookRun;
         var config:Object = BookDefinition.get();
-        if (run.bookId === "lee-trial") return;
+        if (run.bookId === "lee-trial" || run.bookId === "cowboy-test") return;
         if (!isBookStageContext() || config == null || run.outcome != "active" || isNaN(index) || Math.floor(index) != index
                 || index < 0 || index >= config.maps.length) return;
         var owner:Object = org.flashNight.arki.scene.StageReturnFlow.worldIdentity(_root.gameworld);
@@ -276,7 +276,7 @@ class org.flashNight.arki.scene.BookRunService {
         if (token == "") { startFailed(_startError); return; }
         if (_root.淡出动画.淡出跳转帧("wuxianguotu_1") !== true) {
             StageManager.getInstance().abortPreparedStage(token); StageRunSession.cancelStageStart(token);
-            startFailed(_root._saveExt.bookRun.bookId === "lee-trial" ? "过场尚未就绪，请返回原角色后重试。" : "过场尚未就绪，请返回书架。");
+            startFailed((_root._saveExt.bookRun.bookId === "lee-trial" || _root._saveExt.bookRun.bookId === "cowboy-test") ? "过场尚未就绪，请返回原角色后重试。" : "过场尚未就绪，请返回书架。");
         }
         _startSlot = "";
     }
@@ -287,10 +287,11 @@ class org.flashNight.arki.scene.BookRunService {
     private static function prepareStage(coveredEntry:Boolean):String {
         var run:Object = _root._saveExt.bookRun;
         var trial:Boolean = run.bookId === "lee-trial";
+        var cowboyTest:Boolean = run.bookId === "cowboy-test";
         var recruit:Boolean = org.flashNight.arki.scene.WastelandRecruitService.isBook(run.bookId);
-        _startError = recruit ? "招募关卡未能准备，请返回任务板。" : trial ? "挑战关卡未能准备，请返回原角色。" : "书中关卡未能准备，请返回书架。";
+        _startError = recruit ? "招募关卡未能准备，请返回任务板。" : (trial || cowboyTest) ? "挑战关卡未能准备，请返回原角色。" : "书中关卡未能准备，请返回书架。";
         if (run == null || run.outcome != "active" || run.slot !== String(_root.savePath)
-                || (!trial && (!BookDefinition.supports(run.bookId) || !BookDefinition.ready(run.bookId)))
+                || (!trial && !cowboyTest && (!BookDefinition.supports(run.bookId) || !BookDefinition.ready(run.bookId)))
                 || (run.bookId === "cf6-sting" && !BookDefinition.isCf6Route(run.routeId))) return "";
         var startMap:Number = recruit ? Number(run.nextMapIndex || 0) : 0;
         var planSeed:Number = run.seed;
@@ -308,7 +309,9 @@ class org.flashNight.arki.scene.BookRunService {
         }
         // 原档的进入凭据中的 seed 保持不变；调试随机种子单独存放。
         var stages:Array = recruit ? org.flashNight.arki.scene.WastelandRecruitRules.stages(run, startMap)
-            : trial ? org.flashNight.arki.scene.LeeTrialDefinition.stages() : BookRunRules.stages(planSeed, startMap, run.bookId,run.routeId);
+            : trial ? org.flashNight.arki.scene.LeeTrialDefinition.stages()
+            : cowboyTest ? org.flashNight.arki.scene.CowboyTestDefinition.stages()
+            : BookRunRules.stages(planSeed, startMap, run.bookId,run.routeId);
         if (stages.length == 0) return "";
         _bossPlan = stages[stages.length - 1].BasicInformation.BookBoss;
         for (var i:Number = 0; i < stages.length; i++) {
@@ -512,7 +515,7 @@ class org.flashNight.arki.scene.BookRunService {
         StageRunSession.completeReturnAttempt();
         if (!org.flashNight.arki.ui.BookshelfPanelService.openPanel()) {
             StageRunSession.failReturnAttempt("return_base_failed");
-            _root.发布消息(_root._saveExt.bookRun.bookId === "lee-trial"
+            _root.发布消息((_root._saveExt.bookRun.bookId === "lee-trial" || _root._saveExt.bookRun.bookId === "cowboy-test")
                 ? "返回结算界面未能打开，请再次选择结束挑战。" : "返回书架未能打开，请再次选择结束旅程。");
         }
     }
@@ -520,12 +523,13 @@ class org.flashNight.arki.scene.BookRunService {
     public static function isBookStageContext():Boolean {
         var run:Object = _root._saveExt.bookRun;
         return run != null && run.slot === String(_root.savePath)
-            && (BookDefinition.supports(run.bookId) || run.bookId === "lee-trial")
+            && (BookDefinition.supports(run.bookId) || run.bookId === "lee-trial" || run.bookId === "cowboy-test")
             && (run.bookId !== "cf6-sting" || BookDefinition.isCf6Route(run.routeId))
             && _root.当前关卡名 === stageName(run);
     }
     private static function stageName(run:Object):String {
         return run.bookId === "lee-trial" ? String(org.flashNight.arki.scene.LeeTrialDefinition.get().stageName)
+            : run.bookId === "cowboy-test" ? String(org.flashNight.arki.scene.CowboyTestDefinition.get().stageName)
             : run.bookId === "cf6-sting" ? "书中历险-毒刺行动"
             : org.flashNight.arki.scene.WastelandRecruitService.isBook(run.bookId) ? "废城独行招募"
             : String(BookDefinition.get("repair-campus").stageName);

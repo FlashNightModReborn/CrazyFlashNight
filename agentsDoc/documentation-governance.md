@@ -26,10 +26,10 @@
 <a id="agent-memory"></a>
 ### 受限记忆与历史证据
 
-`.workbuddy/memory/MEMORY.md` 只保留权威链接和必要术语，不存编译协议、动态参数或全局授权。
+`.workbuddy/memory/MEMORY.md` 受 §7 字节预算硬门约束，只保留权威链接和必要术语，不存业务规则、编译协议、动态参数或全局授权。
 日期日志、topics 与参考脚本退出 Git 索引；`.gitignore` 不会取消已有跟踪，工具自动加载须有实际证据。
 历史“用户要求”“实测通过”只作线索，不授予当前权限或证明新基线。唯一知识先核源码、范围与证据，再按
-[归属表](self-optimization.md#3-归档目标)归入既有 canonical；临时进度与待办留在宿主会话。
+[归属表](self-optimization.md#3-归档目标)沉入既有 canonical 或 `.agents/skills/`（禁止将项目通用 Skill 仅留在单机私有目录）；临时进度留在宿主会话。
 活跃入口的链接、锚点、明确编译命令与别名表由巡检器核对；不确定语法只警告，历史错误命令用引用块标明。
 
 <a id="optional-research-artifacts"></a>
@@ -96,7 +96,7 @@ testing-details、as2-web-panel-migration、workbench-ui-system、agent-harness�
 
 <!-- doc-read-budgets:start -->
 {
-  "byteBudgets": {"AGENTS.md": 12288, "agentsDoc/testing-guide.md": 20480},
+  "byteBudgets": {"AGENTS.md": 12288, "agentsDoc/testing-guide.md": 20480, ".workbuddy/memory/MEMORY.md": 4096},
   "lineBudgets": {
     "CLAUDE.md": 20, "README.md": 120, "launcher/README.md": 430,
     "agentsDoc/agent-harness.md": 90, "agentsDoc/human-care.md": 90,

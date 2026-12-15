@@ -2371,12 +2371,14 @@ class org.flashNight.neur.Server.SaveManager {
                 || _root.gameworld._parent != undefined
                 || !org.flashNight.arki.scene.StageRunSession.canNavigateAwayFromStage()) return false;
         if (run != null && (run.slot !== slot || typeof run.originSlot != "string" || run.originSlot == ""
-                || (!org.flashNight.arki.scene.BookDefinition.supports(run.bookId) && run.bookId !== "lee-trial")
+                || (!org.flashNight.arki.scene.BookDefinition.supports(run.bookId) && run.bookId !== "lee-trial" && run.bookId !== "cowboy-test")
                 || org.flashNight.arki.scene.WastelandRecruitService.isBook(run.bookId)
                     && (!org.flashNight.arki.scene.WastelandRecruitDefinition.ready()
                         || !org.flashNight.arki.scene.WastelandRecruitRules.validRun(run)))) return false;
         if (run != null && run.bookId === "lee-trial"
                 && !org.flashNight.arki.scene.LeeTrialDefinition.ready()) return false;
+        if (run != null && run.bookId === "cowboy-test"
+                && !org.flashNight.arki.scene.CowboyTestDefinition.ready()) return false;
         var cf6Loadout:Object;
         if (run != null && run.bookId === "cf6-sting") {
             if (!org.flashNight.arki.scene.BookDefinition.isCf6Route(run.routeId) || slot.indexOf("bookrun_") != 0 || slot === run.originSlot
@@ -2426,6 +2428,8 @@ class org.flashNight.neur.Server.SaveManager {
                 _root.等级 = trialActor.level; _root.经验值 = 0; _root.技能点数 = 0;
                 _root.金钱 = 0; _root.虚拟币 = 0; _root.身价 = _root.基础身价值 * trialActor.level;
                 _root.difficultyMode = 0;
+            } else if (run.bookId === "cowboy-test") {
+                org.flashNight.arki.scene.CowboyTestDefinition.initializeActor();
             } else if (run.bookId === "cf6-sting") {
                 var chapter:Object=org.flashNight.arki.scene.BookDefinition.get("cf6-sting",run.routeId);
                 var actor:Object=chapter.actor;

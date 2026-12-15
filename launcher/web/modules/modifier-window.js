@@ -645,16 +645,32 @@
         if (hostile) hostile.checked = !!selectedUnit.hostile;
         var preview = byId('unit-preview');
         if (preview) {
-            if (unitFrameCache[selectedUnit.spriteName]) {
-                applyUnitFrame(unitFrameCache[selectedUnit.spriteName]);
+            var spriteName = selectedUnit.spriteName;
+            if (unitFrameCache[spriteName]) {
+                applyUnitFrame(unitFrameCache[spriteName]);
             } else {
                 preview.textContent = '';
-                var img = document.createElement('img'); img.alt = '' ;
+                var img = document.createElement('img'); img.alt = '';
                 preview.appendChild(img);
-                var frame = unitFrames[selectedUnit.spriteName];
-                if (frame) img.src = 'assets/modifier/units/' + frame;
-                else if (window.EnemyPortraits) EnemyPortraits.mount(preview, img, {identifier:selectedUnit.spriteName, portraitRef:selectedUnit.spriteName, consumer:'modifier'});
-                loadUnitFrame(selectedUnit.spriteName);
+                var frame = unitFrames[spriteName];
+                if (frame) {
+                    img.src = 'assets/modifier/units/' + frame;
+                    loadUnitFrame(spriteName);
+                } else {
+                    var fallback = function() {
+                        if (!selectedUnit || selectedUnit.spriteName !== spriteName) return;
+                        if (window.EnemyPortraits) EnemyPortraits.mount(preview, img, {identifier:spriteName, portraitRef:spriteName, consumer:'modifier'});
+                        loadUnitFrame(spriteName);
+                    };
+                    if (window.EnemyFullBody) {
+                        EnemyFullBody.mount(preview, img, {
+                            portraitRef: spriteName,
+                            onFallback: fallback
+                        });
+                    } else {
+                        fallback();
+                    }
+                }
             }
         }
         var disabled = !!unresolved || writeBusy || !snapshot

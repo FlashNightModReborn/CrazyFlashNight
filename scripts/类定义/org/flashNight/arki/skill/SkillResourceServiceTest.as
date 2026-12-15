@@ -16,6 +16,7 @@ class org.flashNight.arki.skill.SkillResourceServiceTest {
     public static function runAllTests():Void {
         passed = failed = checksum = 0;
         testResourceCounts();
+        testCardinalLightLimit();
         trace("SkillResourceServiceTest Tests Passed: " + passed);
         trace("SkillResourceServiceTest Tests Failed: " + failed);
     }
@@ -173,5 +174,51 @@ class org.flashNight.arki.skill.SkillResourceServiceTest {
             }
         }
         trace("[AS2_HOTPATH_BENCH] resource_quantity_" + quantity + "|iterations=200|baselineMs=" + original.join(",") + "|candidateMs=" + candidate.join(","));
+    }
+    private static function testCardinalLightLimit():Void {
+        var oldItems:Object = _root.物品栏;
+        var oldActiveSkills:Object = _root.主动战技函数;
+        try {
+            var skillFn:Function = function():Void {};
+            _root.主动战技函数 = {空手:{贯空天盖战技:skillFn}};
+            var skill:Object = {战技函数:skillFn, 消耗mp:100};
+            var mockEquip:Object = {
+                head:"登上明星",
+                body:"贯空天盖上衣",
+                handVal:{当前战技:3},
+                getNameString:function(slot:String):String {
+                    if (slot == "头部装备") return this.head;
+                    if (slot == "上装装备") return this.body;
+                    return "";
+                },
+                getItem:function(slot:String):Object {
+                    return slot == "手部装备" ? {value:this.handVal} : null;
+                }
+            };
+            _root.物品栏 = {装备栏:mockEquip};
+
+            var h:Object = SkillResourceService.weapon({mp:350}, skill, {}, null);
+            check(h.state === "blocked" && h.reason === "mp", "undefined cardinal count defaults to 0 and requires 400 mp");
+            h = SkillResourceService.weapon({mp:400}, skill, {}, null);
+            check(h.state === "last" && h.reason === "mp", "undefined cardinal count at 400 mp reports last");
+            h = SkillResourceService.weapon({mp:350, 回归枢机之光发射数:0}, skill, {}, null);
+            check(h.state === "blocked" && h.reason === "mp", "zero cardinal count blocks at 350 mp");
+            h = SkillResourceService.weapon({mp:350, 回归枢机之光发射数:4}, skill, {}, null);
+            check(h.state === "blocked" && h.reason === "mp", "four cardinal count blocks at 350 mp");
+            h = SkillResourceService.weapon({mp:350, 回归枢机之光发射数:5}, skill, {}, null);
+            check(h.state === "ready" && h.reason === "", "five cardinal count reaches cap and uses base cost 100");
+            h = SkillResourceService.weapon({mp:350, 回归枢机之光发射数:Number.NaN}, skill, {}, null);
+            check(h.state === "blocked" && h.reason === "mp", "NaN cardinal count normalizes to 0 and blocks at 350 mp");
+
+            mockEquip.head = "";
+            mockEquip.handVal.当前战技 = 2;
+            h = SkillResourceService.weapon({mp:350}, skill, {}, null);
+            check(h.state === "blocked" && h.reason === "mp", "without Star head index 2 selects cardinal light cleanly");
+            h = SkillResourceService.weapon({mp:350, 回归枢机之光发射数:5}, skill, {}, null);
+            check(h.state === "ready" && h.reason === "", "without Star head five count uses base cost cleanly");
+        } finally {
+            _root.物品栏 = oldItems;
+            _root.主动战技函数 = oldActiveSkills;
+        }
     }
 }

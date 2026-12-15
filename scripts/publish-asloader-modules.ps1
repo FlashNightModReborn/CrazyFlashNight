@@ -20,6 +20,13 @@ $previousLease=$env:CF7_FLASH_COMPILE_LEASE
 $runRoot=$null
 $receipt=[ordered]@{schema='cf7-asloader-publish.v1';state='failed';startedUtc=[DateTime]::UtcNow.ToString('o');stages=@()}
 $result=1
+function Update-Cf7SkillCatalog {
+    # This offline index is independent of CS6 artifact activation. Preserve the compiler's result.
+    try {
+        & $script:PythonExe -B -X utf8 -m tools.skill_catalog
+        if ($LASTEXITCODE -ne 0) { Write-Warning '技能库未刷新。读取方会重试并拒绝过期数据。' }
+    } catch { Write-Warning ('技能库未刷新。' + $_.Exception.Message) }
+}
 Push-Location $repo
     # python 解析：PATH 上的 python 可能是 WindowsApps stub（存在但一律 9009），过滤后回退 .workbuddy 便携安装。
     $script:PythonExe = $null
@@ -119,6 +126,9 @@ try {
             [Environment]::SetEnvironmentVariable('PYTHONPYCACHEPREFIX',$previousPrefix,'Process')
             foreach ($handle in $handles) { $handle.Dispose() }
         }
+        if ($nativeExit -eq 0 -and -not ($PlanOnly -or $ExperimentSource -or $ExperimentOutput -or $ExperimentLayout -or $ExperimentModule)) {
+            Update-Cf7SkillCatalog
+        }
         exit $nativeExit
     }
     $runRoot=Join-Path $repo ('tmp/asloader-builds/'+[DateTime]::UtcNow.ToString('yyyyMMddTHHmmss')+'-'+[Guid]::NewGuid().ToString('N'))
@@ -162,6 +172,7 @@ try {
     & $script:PythonExe -B -X utf8 tools/build-asloader-modules.py --check
     if($LASTEXITCODE -ne 0){throw 'Module inputs changed during compilation.'}
     $receipt.state='compiled'
+    Update-Cf7SkillCatalog
     $result=0
 } catch {
     $receipt.error=$_.Exception.Message

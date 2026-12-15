@@ -229,6 +229,11 @@ namespace CF7Launcher.Tasks
             string requestedMode = parsed.Value<string>("mode") ?? string.Empty;
             if (requestedMode == "custom_pve")
             {
+                if (parsed["formation"] != null && parsed["formation"].Type != JTokenType.Null)
+                {
+                    error = "invalid_formation";
+                    return false;
+                }
                 if (!_authoritySession.TrySanitizeRoster(
                         parsed["roster"], null, true, out JArray customRoster, out error))
                 {
@@ -288,6 +293,10 @@ namespace CF7Launcher.Tasks
                 error = "invalid_roster";
                 return false;
             }
+            if (!TrySanitizeFormation(parsed["formation"], card, out JArray formation, out error))
+            {
+                return false;
+            }
 
             fields = new JObject
             {
@@ -299,6 +308,7 @@ namespace CF7Launcher.Tasks
             card.WriteAuthorityFields(fields);
             fields["authoritySourceDigest"] = _authoritySession.SourceDigest;
             if (roster != null) fields["roster"] = roster;
+            if (formation != null) fields["formation"] = formation;
             if (card.Mode == "escalation")
             {
                 fields["mode"] = "escalation";
@@ -345,6 +355,82 @@ namespace CF7Launcher.Tasks
             if (token?.Type != JTokenType.String) return string.Empty;
             string value = token.Value<string>() ?? string.Empty;
             return value.Length <= 64 ? value : string.Empty;
+        }
+
+        private static bool TrySanitizeFormation(
+            JToken token,
+            ArenaAuthorityCard card,
+            out JArray formation,
+            out string error)
+        {
+            formation = null;
+            error = null;
+            if (token == null || token.Type == JTokenType.Null)
+            {
+                return true;
+            }
+            if (card == null || card.Mode != "standard")
+            {
+                error = "invalid_formation";
+                return false;
+            }
+            if (token is not JArray arr || arr.Count == 0 || arr.Count > 12)
+            {
+                error = "invalid_formation";
+                return false;
+            }
+            var seen = new HashSet<int>();
+            var clean = new JArray();
+            foreach (JToken entry in arr)
+            {
+                if (entry is not JObject obj || obj.Count != 3)
+                {
+                    error = "invalid_formation";
+                    return false;
+                }
+                JToken idxToken = obj["oppIndex"];
+                if (idxToken?.Type != JTokenType.Integer)
+                {
+                    error = "invalid_formation";
+                    return false;
+                }
+                long idxLong = idxToken.Value<long>();
+                if (idxLong < 0 || idxLong >= 12 || !seen.Add((int)idxLong))
+                {
+                    error = "invalid_formation";
+                    return false;
+                }
+                if (!TryReadNormalizedCoord(obj["nx"], out double nx)
+                    || !TryReadNormalizedCoord(obj["ny"], out double ny))
+                {
+                    error = "invalid_formation";
+                    return false;
+                }
+                clean.Add(new JObject
+                {
+                    ["oppIndex"] = (int)idxLong,
+                    ["nx"] = nx,
+                    ["ny"] = ny
+                });
+            }
+            formation = clean;
+            return true;
+        }
+
+        private static bool TryReadNormalizedCoord(JToken token, out double value)
+        {
+            value = 0;
+            if (token == null || (token.Type != JTokenType.Integer && token.Type != JTokenType.Float))
+            {
+                return false;
+            }
+            double raw = token.Value<double>();
+            if (double.IsNaN(raw) || double.IsInfinity(raw) || raw < 0.0 || raw > 1.0)
+            {
+                return false;
+            }
+            value = Math.Round(raw, 4, MidpointRounding.AwayFromZero);
+            return true;
         }
 
         private void HandleCustomMatchRequest(string cmd, string webCallId, JObject parsed)

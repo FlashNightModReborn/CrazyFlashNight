@@ -46,6 +46,8 @@ namespace CF7Launcher.Guardian
         public string Settlement { get; private set; }
         public int RemainingRewards { get; private set; }
         public string ReturnFailure { get; private set; }
+        public bool EnterHotkeyBlocked { get; private set; }
+        public string SyncId { get; private set; }
         public bool HasReturnFailure { get { return !string.IsNullOrEmpty(ReturnFailure); } }
 
         public bool ShouldDisplay
@@ -73,7 +75,7 @@ namespace CF7Launcher.Guardian
 
             JObject payload = message["payload"] as JObject;
             int version;
-            if (payload == null || !TryReadInt(payload["v"], 1, 4, out version)) return false;
+            if (payload == null || !TryReadInt(payload["v"], 1, 5, out version)) return false;
             var keys = new List<string> {
                     "v", "runId", "revision", "stageName", "difficulty",
                     "outcome", "life", "activeFrames", "reviveCoins",
@@ -82,6 +84,13 @@ namespace CF7Launcher.Guardian
             if (version >= 2) keys.Add("returnFailure");
             if (version >= 3) keys.Add("canSelectReturn");
             if (version >= 4) keys.Add("returnOptions");
+            if (version >= 5) keys.Add("enterHotkeyBlocked");
+            string syncId = "";
+            if (version >= 5 && payload.Property("syncId") != null)
+            {
+                if (!TryReadOpaque(payload["syncId"], 96, out syncId)) return false;
+                keys.Add("syncId");
+            }
             if (!HasExactKeys(payload, keys.ToArray()))
                 return false;
 
@@ -146,6 +155,8 @@ namespace CF7Launcher.Guardian
             TaskDestinationChoices returnOptions = null;
             if (version >= 4 && (!TaskDestinationChoices.TryParse(payload["returnOptions"] as JObject, out returnOptions)
                 || (canSelectReturn == (returnOptions.Status == "none")))) return false;
+            bool enterHotkeyBlocked = false;
+            if (version >= 5 && !TryReadBool(payload["enterHotkeyBlocked"], out enterHotkeyBlocked)) return false;
             state = new StageOutcomeState
             {
                 RunId = runId,
@@ -163,7 +174,9 @@ namespace CF7Launcher.Guardian
                 ReturnOptions = returnOptions,
                 Settlement = settlement,
                 RemainingRewards = remainingRewards,
-                ReturnFailure = returnFailure
+                ReturnFailure = returnFailure,
+                EnterHotkeyBlocked = enterHotkeyBlocked,
+                SyncId = syncId
             };
             error = null;
             return true;

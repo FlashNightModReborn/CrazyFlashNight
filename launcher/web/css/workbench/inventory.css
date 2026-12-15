@@ -1055,6 +1055,29 @@
     clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);
     box-shadow:0 0 10px rgba(var(--dls-crystal-rgb),.2);
 }
+.loot-stage-settlement .loot-commit-bar .workbench-commit-primary[data-hotkey-hint] {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+}
+.loot-stage-settlement .loot-commit-bar .workbench-commit-primary[data-hotkey-hint]::before {
+    content:attr(data-hotkey-hint);
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:2px 6px;
+    font:700 10px/1 Consolas,"Microsoft YaHei",monospace;
+    letter-spacing:.04em;
+    color:var(--dls-crystal-bright);
+    background:color-mix(in srgb,var(--launcher-bg-0) 86%,transparent);
+    border:1px solid color-mix(in srgb,var(--launcher-bg-0) 55%,var(--dls-crystal-bright));
+    clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%);
+    transition:opacity var(--wb-motion-micro) var(--wb-ease-standard);
+}
+.loot-stage-settlement .loot-commit-bar .workbench-commit-primary[data-hotkey-hint][data-hotkey-armed="false"]::before {
+    opacity:.52;
+}
 .loot-stage-settlement .loot-commit-bar .workbench-commit-primary:hover:not(:disabled),
 .loot-stage-settlement .loot-commit-bar .workbench-commit-primary:focus-visible {
     color:var(--launcher-bg-0);

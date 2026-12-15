@@ -4,6 +4,7 @@ import org.flashNight.naki.RandomNumberEngine.*;
 import org.flashNight.arki.unit.UnitAI.core.UnitAIData;
 import org.flashNight.arki.unit.UnitComponent.Targetcache.*;
 import org.flashNight.arki.unit.UnitAI.core.AIEnvironment;
+import org.flashNight.arki.spatial.move.Mover;
 
 /**
  * 战斗模块 — 作为子状态机嵌入根机 EnemyBehavior
@@ -21,6 +22,51 @@ class org.flashNight.arki.unit.UnitAI.behavior.CombatModule extends FSM_StateMac
 
     public static var IDLE_BASIC_TIME:Number = 5;
     public static var WANDER_BASIC_TIME:Number = 10;
+
+    // 保持距离恰等于严格攻击门时，连续站定后只尝试一轮正常步行。
+    // 不直接调用攻击，不越过碰撞检查，不修改 X/Z 范围。
+    private static function _stepAtEqualRange(self:MovieClip, t:MovieClip, d:Object):Boolean {
+        var frame:Number = AIEnvironment.getFrame();
+        var speed:Number = self.行走X速度;
+        if (!(d.absdiff_x == d.xrange && d.xrange == d.xdistance && d.absdiff_z == 0
+            && !d.standby && self.unitAI.type == "Enemy" && self._name != _root.控制目标
+            && (self.操控编号 == undefined || self.操控编号 == -1)
+            && self.状态 == self.攻击模式 + "站立" && !self.射击中 && !self.man.换弹标签
+            && !self.左行 && !self.右行 && !self.上行 && !self.下行
+            && speed > 0 && speed * 4 < d.xrange
+            && t.dispatcher != null && t.hp > 0 && self.hp > 0
+            && t._parent === self._parent && self._parent === _root.gameworld
+            && t !== self && self.攻击目标 === t._name
+            && ((self.是否为敌人 === true && t.是否为敌人 === false)
+                || (self.是否为敌人 === false && t.是否为敌人 === true))
+            && !t.NPC && !t.无敌 && !t.man.无敌标签 && !t.防止无限飞
+            && (t.shield == null || (typeof t.shield.isEmpty == "function" && t.shield.isEmpty() === true))
+            && Math.abs(t._y - t.Z轴坐标) <= 1 && Math.abs(self._y - self.Z轴坐标) <= 1
+            && TargetCacheManager.getEnemyCount(self, 1) == 1)) {
+            self.__equalRangeWatch = null;
+            return false;
+        }
+        var w:Object = self.__equalRangeWatch;
+        if (w == null || w.target !== t || w.identity !== t.dispatcher
+                || w.hp != t.hp || w.ownHp != self.hp || frame < w.last || frame - w.last > 4
+                || w.x != d.x || w.z != d.z || w.y != d.y
+                || w.tx != d.tx || w.tz != d.tz || w.ty != d.ty) {
+            self.__equalRangeWatch = {target:t, identity:t.dispatcher, hp:t.hp, ownHp:self.hp,
+                x:d.x, z:d.z, y:d.y, tx:d.tx, tz:d.tz, ty:d.ty, first:frame, last:frame};
+            return false;
+        }
+        if (frame == w.last) return false;
+        w.last = frame;
+        if (frame - w.first < 56 || w.tried === true) return false;
+        var dir:Number = d.diff_x < 0 ? -1 : 1;
+        for (var i:Number = 1; i <= 4; i++) {
+            if (!Mover.isDirectionWalkable(self, dir, 0, speed * i)) return false;
+        }
+        w.tried = true;
+        self.左行 = dir < 0;
+        self.右行 = dir > 0;
+        return true;
+    }
 
     public function CombatModule(_data:UnitAIData) {
         // machine-level onEnter: 重入时强制重置到 Chasing
@@ -113,6 +159,10 @@ class org.flashNight.arki.unit.UnitAI.behavior.CombatModule extends FSM_StateMac
         // 更新坐标
         data.updateSelf();
         data.updateTarget();
+
+        if ((self.__equalRangeWatch != null || (data.absdiff_x == data.xrange
+                && data.xrange == data.xdistance && data.absdiff_z == 0))
+                && CombatModule._stepAtEqualRange(self, t, data)) return;
 
         if (data.absdiff_z < data.zrange && data.absdiff_x < data.xrange) {
             // 攻击范围内

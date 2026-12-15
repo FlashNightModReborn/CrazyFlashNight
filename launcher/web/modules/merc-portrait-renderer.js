@@ -17,6 +17,14 @@
         '脸型', '发型', '面具'
     ];
     var BUST_FIT_FIELDS = ['脸型', '发型', '面具', '身体', '上臂'];
+    var FULLBODY_FIT_FIELDS = [
+        '身体', '脸型', '发型', '面具', '屁股',
+        '左大腿', '右大腿', '小腿', '脚'
+    ];
+    var FULLBODY_DRAW_FIELDS = BODY_FIT_FIELDS.concat([
+        '长枪_装扮', '手枪_装扮', '手枪2_装扮',
+        '刀_装扮', '刀1_装扮', '刀2_装扮', '刀3_装扮', '手雷_装扮'
+    ]);
     var BATTLE_STATE = '空手站立';
     var FACE_BY_ID_FALLBACK = {
         '0': '女变装-基本脸型',
@@ -153,6 +161,20 @@
         return appearance;
     }
 
+    function fullBodyPoseForEquipment(equipment) {
+        equipment = equipment || {};
+        var hasPrimary = !!(equipment.primary || equipment.main || equipment['长枪']);
+        var hasSec1 = !!(equipment.secondary1 || equipment['13'] || equipment['手枪']);
+        var hasSec2 = !!(equipment.secondary2 || equipment['14'] || equipment['手枪2']);
+        var hasMelee = !!(equipment.melee || equipment['15'] || equipment['刀']);
+        if (hasPrimary) return { stateLabel: '长枪站立', attackMode: '长枪' };
+        if (hasSec1 && hasSec2) return { stateLabel: '双枪站立', attackMode: '双枪' };
+        if (hasSec1) return { stateLabel: '手枪站立', attackMode: '手枪' };
+        if (hasSec2) return { stateLabel: '手枪2站立', attackMode: '手枪2' };
+        if (hasMelee) return { stateLabel: '兵器站立', attackMode: '兵器' };
+        return { stateLabel: '空手站立', attackMode: '空手' };
+    }
+
     function buildState(merc, options) {
         options = options || {};
         var manifest = options.manifest || _manifest;
@@ -166,6 +188,8 @@
             drawFields: options.drawFields === undefined ? null : options.drawFields,
             rig: options.rig || 'battle',
             stateLabel: options.stateLabel || BATTLE_STATE,
+            attackMode: options.attackMode,
+            strictFields: options.strictFields === true,
             zoom: options.zoom == null ? 1 : options.zoom,
             margin: options.margin == null ? 6 : options.margin
         });
@@ -173,17 +197,26 @@
         return state;
     }
 
-    function normalizedRenderOptions(variant, options) {
+    function normalizedRenderOptions(variant, options, equipment) {
         options = options || {};
-        var defaultZoom = variant === 'decision' ? 1.04 : 1;
+        var isFullBody = (variant === 'fullBody');
+        var defaultZoom = isFullBody ? 0.90 : (variant === 'decision' ? 1.04 : 1);
+        var defaultMargin = isFullBody ? 8 : 6;
         var zoom = options.zoom == null ? defaultZoom : Number(options.zoom);
-        var margin = options.margin == null ? 6 : Number(options.margin);
+        var margin = options.margin == null ? defaultMargin : Number(options.margin);
         if (!isFinite(zoom)) zoom = defaultZoom;
-        if (!isFinite(margin)) margin = 6;
+        if (!isFinite(margin)) margin = defaultMargin;
+        var pose = isFullBody ? fullBodyPoseForEquipment(equipment) : { stateLabel: BATTLE_STATE, attackMode: undefined };
         return {
             zoom: zoom,
             margin: margin,
-            vAlign: options.vAlign || 'top'
+            vAlign: options.vAlign || (isFullBody ? 'bottom' : 'top'),
+            fitFields: options.fitFields || (isFullBody ? FULLBODY_FIT_FIELDS : BUST_FIT_FIELDS),
+            drawFields: options.drawFields !== undefined ? options.drawFields : (isFullBody ? FULLBODY_DRAW_FIELDS : null),
+            strictFields: options.strictFields === true || isFullBody,
+            cropToAlpha: options.cropToAlpha !== undefined ? (options.cropToAlpha === true) : isFullBody,
+            stateLabel: options.stateLabel || pose.stateLabel,
+            attackMode: options.attackMode || pose.attackMode
         };
     }
 
@@ -200,6 +233,10 @@
             renderOptions.margin,
             renderOptions.vAlign
         ];
+        if (renderOptions.cropToAlpha) parts.push('crop');
+        if (variant === 'fullBody' || (renderOptions.stateLabel && renderOptions.stateLabel !== BATTLE_STATE)) {
+            parts.push(renderOptions.stateLabel);
+        }
         Object.keys(equipment).sort().forEach(function(slot) {
             parts.push([slot, equipment[slot]]);
         });
@@ -263,15 +300,73 @@
         _cacheAccessSeq = 0;
     }
 
-    function alphaPixels(canvas) {
-        if (!canvas || !canvas.width || !canvas.height) return 0;
-        var data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+    function inspectAlphaBounds(canvas) {
+        if (!canvas || !canvas.width || !canvas.height) {
+            return { count: 0, minX: 0, minY: 0, maxX: -1, maxY: -1, fullBuffer: false };
+        }
+        var w = canvas.width;
+        var h = canvas.height;
+        var data = canvas.getContext('2d').getImageData(0, 0, w, h).data;
+        var fullBuffer = !!(data && data.length >= w * h * 4);
         var count = 0;
-        for (var i = 3; i < data.length; i += 4) if (data[i] > 8) count++;
-        return count;
+        var minX = w;
+        var minY = h;
+        var maxX = -1;
+        var maxY = -1;
+        if (fullBuffer) {
+            for (var y = 0; y < h; y++) {
+                var rowOffset = y * w * 4;
+                for (var x = 0; x < w; x++) {
+                    if (data[rowOffset + x * 4 + 3] > 8) {
+                        count++;
+                        if (x < minX) minX = x;
+                        if (x > maxX) maxX = x;
+                        if (y < minY) minY = y;
+                        if (y > maxY) maxY = y;
+                    }
+                }
+            }
+        } else {
+            for (var i = 3; i < data.length; i += 4) {
+                if (data[i] > 8) count++;
+            }
+        }
+        return {
+            count: count,
+            minX: minX,
+            minY: minY,
+            maxX: maxX,
+            maxY: maxY,
+            fullBuffer: fullBuffer
+        };
     }
 
-    function renderSnapshot(manifest, state, size, isAlive) {
+    function exportSnapshotDataUrl(canvas, alphaInfo, cropToAlpha) {
+        if (cropToAlpha === true && alphaInfo && alphaInfo.fullBuffer && alphaInfo.maxX >= alphaInfo.minX) {
+            var pad = 2;
+            var sx = Math.max(0, alphaInfo.minX - pad);
+            var sy = Math.max(0, alphaInfo.minY - pad);
+            var ex = Math.min(canvas.width, alphaInfo.maxX + 1 + pad);
+            var ey = Math.min(canvas.height, alphaInfo.maxY + 1 + pad);
+            var cw = ex - sx;
+            var ch = ey - sy;
+            if (cw >= 8 && ch >= 8 && (cw < canvas.width || ch < canvas.height)) {
+                var cropCanvas = document.createElement('canvas');
+                cropCanvas.width = cw;
+                cropCanvas.height = ch;
+                var cropCtx = cropCanvas.getContext('2d');
+                if (cropCtx && typeof cropCtx.drawImage === 'function') {
+                    cropCtx.drawImage(canvas, sx, sy, cw, ch, 0, 0, cw, ch);
+                    return cropCanvas.toDataURL('image/png');
+                }
+            }
+        }
+        return canvas.toDataURL('image/png');
+    }
+
+    function renderSnapshot(manifest, state, size, isAlive, renderOpts) {
+        renderOpts = renderOpts || {};
+        var cropToAlpha = renderOpts.cropToAlpha === true;
         var control = { promise: null, cancel: function() {} };
         control.promise = new Promise(function(resolve, reject) {
             var canvas = null;
@@ -310,8 +405,9 @@
                     }
                     var meta = renderer.render(state);
                     var ready = !!(meta && meta.pendingImages === 0 && meta.failedImages === 0);
-                    if (ready && alphaPixels(canvas) > 120) {
-                        settle(canvas.toDataURL('image/png'));
+                    var alphaInfo = ready ? inspectAlphaBounds(canvas) : null;
+                    if (ready && alphaInfo && alphaInfo.count > 120) {
+                        settle(exportSnapshotDataUrl(canvas, alphaInfo, cropToAlpha));
                         return;
                     }
                     if (attempts >= 50) {
@@ -376,7 +472,7 @@
                 _activeRenderCount++;
                 _peakActiveRenderCount = Math.max(_peakActiveRenderCount, _activeRenderCount);
                 try {
-                    job.control = renderSnapshot(job.manifest, job.state, job.size, job.isAlive);
+                    job.control = renderSnapshot(job.manifest, job.state, job.size, job.isAlive, job.renderOpts);
                     job.control.promise.then(function(completedJob) {
                         return function(url) { settleRenderJob(completedJob, url); };
                     }(job), function(completedJob) {
@@ -391,12 +487,13 @@
         }
     }
 
-    function scheduleSnapshot(manifest, state, size, isAlive) {
+    function scheduleSnapshot(manifest, state, size, isAlive, renderOpts) {
         var job = {
             manifest: manifest,
             state: state,
             size: size,
             isAlive: isAlive,
+            renderOpts: renderOpts || null,
             resolve: null,
             reject: null,
             control: null,
@@ -506,10 +603,10 @@
         if (_thumbPending[entry.key] === entry) delete _thumbPending[entry.key];
     }
 
-    function startPendingEntry(entry, manifest, state, size) {
+    function startPendingEntry(entry, manifest, state, size, renderOpts) {
         entry.job = scheduleSnapshot(manifest, state, size, function() {
             return pendingHasLiveSubscribers(entry);
-        });
+        }, renderOpts);
         entry.promise = entry.job.promise.then(function(url) {
             if (url) cacheSet(entry.key, url);
             cleanupPendingEntry(entry);
@@ -563,7 +660,7 @@
             return Promise.resolve(null);
         }
         var variant = options.variant || 'card';
-        var size = Number(options.size) || (variant === 'decision' ? 140 : 112);
+        var size = Number(options.size) || (variant === 'fullBody' ? 512 : (variant === 'decision' ? 140 : 112));
         var token = 'merc_portrait_' + (++_mountSeq) + '_' + Date.now();
         var wasConnected = false;
         container.setAttribute('data-merc-portrait-request', token);
@@ -581,7 +678,8 @@
 
         return loadManifest().then(function(manifest) {
             if (!isAlive()) return null;
-            var renderOptions = normalizedRenderOptions(variant, options);
+            var equipment = equipmentFromMerc(merc);
+            var renderOptions = normalizedRenderOptions(variant, options, equipment);
             var key = cacheKey(manifest, merc, variant, size, renderOptions);
             var cached = cacheGet(key);
             if (cached) {
@@ -593,12 +691,14 @@
             if (!entry) {
                 var state = buildState(merc, {
                     manifest: manifest,
-                    fitFields: BUST_FIT_FIELDS,
+                    fitFields: renderOptions.fitFields,
                     zoom: renderOptions.zoom,
                     margin: renderOptions.margin,
-                    drawFields: null,
+                    drawFields: renderOptions.drawFields,
+                    strictFields: renderOptions.strictFields,
                     rig: 'battle',
-                    stateLabel: BATTLE_STATE,
+                    stateLabel: renderOptions.stateLabel,
+                    attackMode: renderOptions.attackMode,
                     vAlign: renderOptions.vAlign
                 });
                 if (!state) {
@@ -616,7 +716,9 @@
             // Register the consumer before a new job is pumped: a synchronous
             // first tick must already see at least one live subscriber.
             var subscription = subscribePending(entry, container, isAlive);
-            if (!entry.promise) startPendingEntry(entry, manifest, state, size);
+            if (!entry.promise) {
+                startPendingEntry(entry, manifest, state, size, { cropToAlpha: renderOptions.cropToAlpha });
+            }
             return consumePending(entry, subscription, source, container, img, key, isAlive);
         }).catch(function() {
             if (container.getAttribute('data-merc-portrait-request') === token) markFallback(container, img);
@@ -721,6 +823,8 @@
         clearCache: clearCache,
         BODY_FIT_FIELDS: BODY_FIT_FIELDS.slice(),
         BUST_FIT_FIELDS: BUST_FIT_FIELDS.slice(),
+        FULLBODY_FIT_FIELDS: FULLBODY_FIT_FIELDS.slice(),
+        fullBodyPoseForEquipment: fullBodyPoseForEquipment,
         BATTLE_STATE: BATTLE_STATE,
         // Test seam: keeps the browser copy pinned equal to the Node copy in
         // tools/lib/arena-portrait-routing.js (asserted by

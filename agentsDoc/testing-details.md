@@ -722,7 +722,7 @@ Reward 未知写查询、O1 观测与存档闭包合同见 [持久写与恢复](
 <a id="suite-loot"></a>
 ### Loot / 关卡结算 runner
 
-**`scripts/run-map-loot-tests.ps1 -TimeoutSeconds 360`** 现役机器钉死：`LootContainerServiceTest` 189 + `LootMaterializationPlannerTest` 12 + `StageRunSessionTest` 767（脚本内 `$expectedServicePassCount/$expectedPlannerPassCount/$expectedStagePassCount`）。U12 保留 v1 交接并覆盖并行报告：三种 outcome、durable 报告早于目标就绪、covered 后内部开窗意图、提前/就绪关闭不重开、同一会话重试、终结不复活、未知开窗锁和奖励不重放；接通与关闭新增跨加载/提示显示 revision 的迟到交付回归。此前 638/713/734/738/763 均为历史口径。durable 奖励回执、明确失败/未知不提前增记及重试不重复有 25 项断言，书中/普通关卡、死亡/存活与错误槽位的生产返回目标另有 4 项断言。当前 Web 自动发送原内部意图，不新增按钮，自动一次/共用页面另由 Host/Web 夹具证明。U8 自动教程优先级保持：待呈现报告/遮罩未释放继续等待；关闭只消费报告呈现，奖励权威不变。`hasUnpresentedSettlementReport()` 只读，不改变场景出口或奖励权威。
+**`scripts/run-map-loot-tests.ps1 -TimeoutSeconds 360`** 从脚本读取 Loot 两套断言预期，`StageRunSessionTest` 与 `scripts/run-scene-revive-tests.ps1` 共享 [关卡断言预期](../scripts/test-runners/scene-revive/expected-counts.psd1)。复活专项可在无现存 CS6 时使用 `-OwnedSceneReviveHost`，独占新宿主，核对本轮完整 trace 后再退出。该测试只使用专用的 `CF7_StageStash_Regression_Test` 测试槽。U12 保留 v1 交接并覆盖并行报告：三种 outcome、durable 报告早于目标就绪、covered 后内部开窗意图、提前/就绪关闭不重开、同一会话重试、终结不复活、未知开窗锁和奖励不重放；接通与关闭新增跨加载/提示显示 revision 的迟到交付回归。此前 638/713/734/738/763 均为历史口径。durable 奖励回执、明确失败/未知不提前增记及重试不重复有 25 项断言，书中/普通关卡、死亡/存活与错误槽位的生产返回目标另有 4 项断言。当前 Web 自动发送原内部意图，不新增按钮，自动一次/共用页面另由 Host/Web 夹具证明。U8 自动教程优先级保持：待呈现报告/遮罩未释放继续等待；关闭只消费报告呈现，奖励权威不变。`hasUnpresentedSettlementReport()` 只读，不改变场景出口或奖励权威。
 文本中的旧计数（267+12+419=698、165+9+372=546、205+9+382=596、676/684/824 等合计口径）均为各轮历史证据，见归档。该 runner 的 tracked TestLoader 直接 include 生产 `关卡系统_lsy_场景转换.as`，真实执行 `_root.返回基地/_root.关卡结束`，不得以测试 stub 代签转场异常与 exactly-once 合同。
 StageRunSession 覆盖大学/车库选关返回、真实胜利记录、撤退后迟到波次/判胜不能修改真实任务条件与正常胜利恰好一次回归、准备/保存/转场失败、v1/v2 失败投影握手、同结算重试与重复请求拒绝（配套 Host StageOutcome/RightContext、地图 AS2/Web 回归，见 [返回失败恢复](../docs/关卡结果与基地结算-CSharp-Web-ADR-2026-08-27.md#0d-2026-09-08-返回失败后的原生重试入口)）。
 
@@ -1087,6 +1087,8 @@ TimePool 改动必须同时覆盖 XML 全量配置、AS2 连续/重入/重叠/�
 进入正式部署闭包才追加 runtime（见 [正式 runtime 发布](#runtime)），不将所有派生提交视为独立发布请求。
 
 各领域派生门索引（细节归各领域章节，不重复复制）：
+
+- [公共技能库](../tools/skill_catalog/README.md) 从已注册 XFL、发布 SWF、AS2 角色技能表和装备 XML 自动生成。涉及技能时序、冷却、伤害函数或替换动作时，运行 `python -B -X utf8 -m tools.skill_catalog` 和同命令加 `--check`。本地快照位于 `tmp/skill-catalog/`，只提交真源与相应发布资产。帧调用位置与实机命中分开验证。
 
 - 武器 balance roundtrip/sync：`npm run roundtrip-check`、`npm run balance-sync -- --check`、`npm run balance-check`（工作目录 `tools/cf7-balance-tool`），见 [XML、数值与游戏内容](#data)。
 - Arena 派生链同步门（P5 current）：`derive-arena-meta-teams.js --check` 对 `data/arena/meta_teams.json` 与 `launcher/web/modules/arena-meta-rosters.js` 做 exact 字节比较，`derive-arena-factions.js --check` 同样校验 `data/arena/arena_factions.json` → `launcher/web/modules/arena-factions.js`；

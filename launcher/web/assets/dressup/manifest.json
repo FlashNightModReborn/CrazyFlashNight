@@ -1,6 +1,6 @@
 {
   "schema": "cf7-dressup-manifest-v1",
-  "generatedAt": "2026-12-16T02:42:36+0800",
+  "generatedAt": "2026-12-16T07:07:31+0800",
   "genders": [
     "男",
     "女"
@@ -59291,7 +59291,7 @@
         "zoom": 4,
         "fps": 24.0,
         "staticStopPolicy": "auto",
-        "toolSha256": "8ad9c4a7098db600b96ad3cd30b453223060a09bb520c57207e4c90f497f8dca",
+        "toolSha256": "0f8641b3fb8ff4dba78832294be5ffe3c2ff6ff06051011bcdf0d8016c97eedb",
         "placements": [],
         "images": {
           "skins/f84992cd_1__0b8009beb4033f6a9b10.png": {
@@ -120146,7 +120146,7 @@
         "zoom": 4,
         "fps": 24.0,
         "staticStopPolicy": "auto",
-        "toolSha256": "8ad9c4a7098db600b96ad3cd30b453223060a09bb520c57207e4c90f497f8dca",
+        "toolSha256": "0f8641b3fb8ff4dba78832294be5ffe3c2ff6ff06051011bcdf0d8016c97eedb",
         "placements": [],
         "images": {
           "skins/db0204be_1__13228180ee4d26d21d65.png": {
@@ -158080,29 +158080,29 @@
       ],
       "bakeProvenance": {
         "source": "flashswf/arts/new/Antigravity专用素材.swf",
-        "sourceSha256": "a5d08d7e663213b55060a96e951f8f15af4038be3cb5fd623bf90c45d25120d7",
+        "sourceSha256": "909eeea542211c4f15ccd4a7e7101475cf3f5a909e70159dbf9ce8eca9d4b5a8",
         "rootId": 257,
         "linkage": "枪-长枪-Antigravity-XPML21制导",
         "zoom": 2,
-        "fps": 30.0,
+        "fps": 24.0,
         "staticStopPolicy": "auto",
-        "toolSha256": "088d5ee79de3fe916d719137914941ee755a5ae0331bfcb898c5ea0d6521fb66",
+        "toolSha256": "e6a0f18b44af144fb02af48228e6e65d82d8d825d5b0b7f13e7dea87865bf6ab",
         "placements": [],
         "images": {
-          "skins/e55ddb69_1__6519260a63b9ade48048.png": {
-            "fileSha256": "6519260a63b9ade48048b61c4cd5ff9d9ee8338729e756125677b08f31edbd4e",
-            "rgbaSha256": "006ee1707000ba1721575bde831929931fd75f635b540638638903486b07f078"
+          "skins/e55ddb69_1__b3e8e5bdb0ae0120b6bf.png": {
+            "fileSha256": "b3e8e5bdb0ae0120b6bfa31e0f530ad2033338c4926791df9a82150f75c23473",
+            "rgbaSha256": "da94ff49c4b5574bab73775592f9dd5439b6805c15abad15a32019b2f69ac41d"
           }
         }
       },
       "export": {
         "format": "png",
         "zoom": 2,
-        "fps": 30.0,
+        "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/e55ddb69_1__6519260a63b9ade48048.png",
-        "width": 991,
-        "height": 404,
+        "uri": "skins/e55ddb69_1__b3e8e5bdb0ae0120b6bf.png",
+        "width": 758,
+        "height": 304,
         "playback": "static",
         "sourceFrameCount": 1,
         "timelineScriptFrames": [
@@ -158112,13 +158112,13 @@
       },
       "frames": [
         {
-          "uri": "skins/e55ddb69_1__6519260a63b9ade48048.png",
+          "uri": "skins/e55ddb69_1__b3e8e5bdb0ae0120b6bf.png",
           "frame": 1,
           "sourceFrame": 1,
-          "width": 991,
-          "height": 404,
-          "originX": 96.8,
-          "originY": 262.6
+          "width": 758,
+          "height": 304,
+          "originX": 89.3,
+          "originY": 196.5
         }
       ]
     },
@@ -158141,29 +158141,29 @@
       ],
       "bakeProvenance": {
         "source": "flashswf/arts/new/Antigravity专用素材.swf",
-        "sourceSha256": "a5d08d7e663213b55060a96e951f8f15af4038be3cb5fd623bf90c45d25120d7",
+        "sourceSha256": "16cec3e237d90f20711762322c2fb228a3576e72409c54438af52301041dcb50",
         "rootId": 780,
         "linkage": "枪-长枪-Antigravity-A24毁灭者",
         "zoom": 2,
-        "fps": 30.0,
+        "fps": 24.0,
         "staticStopPolicy": "auto",
-        "toolSha256": "088d5ee79de3fe916d719137914941ee755a5ae0331bfcb898c5ea0d6521fb66",
+        "toolSha256": "e6a0f18b44af144fb02af48228e6e65d82d8d825d5b0b7f13e7dea87865bf6ab",
         "placements": [],
         "images": {
-          "skins/11735b8f_1__ad0788f89c9a8cccda47.png": {
-            "fileSha256": "ad0788f89c9a8cccda47ff8a7576e2317958335d972e11bcc0bb2d9b303296af",
-            "rgbaSha256": "405ef5c26210b4e4bc47389d864139daa8482b6d9d5fbced0f6f99406a792564"
+          "skins/11735b8f_1__b10d72c845a871f4083b.png": {
+            "fileSha256": "b10d72c845a871f4083bce716d7c1434f81a86dc8dcac95680748bc78057d865",
+            "rgbaSha256": "ed54d05485010c375fb0da2f2234ea250e3a763e5696159cf99640b8f1551b1a"
           }
         }
       },
       "export": {
         "format": "png",
         "zoom": 2,
-        "fps": 30.0,
+        "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/11735b8f_1__ad0788f89c9a8cccda47.png",
-        "width": 943,
-        "height": 356,
+        "uri": "skins/11735b8f_1__b10d72c845a871f4083b.png",
+        "width": 645,
+        "height": 237,
         "playback": "static",
         "sourceFrameCount": 1,
         "timelineScriptFrames": [
@@ -158173,13 +158173,13 @@
       },
       "frames": [
         {
-          "uri": "skins/11735b8f_1__ad0788f89c9a8cccda47.png",
+          "uri": "skins/11735b8f_1__b10d72c845a871f4083b.png",
           "frame": 1,
           "sourceFrame": 1,
-          "width": 943,
-          "height": 356,
-          "originX": 191.2,
-          "originY": 226.3
+          "width": 645,
+          "height": 237,
+          "originX": 128.9,
+          "originY": 168.9
         }
       ]
     },
@@ -158202,29 +158202,29 @@
       ],
       "bakeProvenance": {
         "source": "flashswf/arts/new/Antigravity专用素材.swf",
-        "sourceSha256": "a5d08d7e663213b55060a96e951f8f15af4038be3cb5fd623bf90c45d25120d7",
+        "sourceSha256": "909eeea542211c4f15ccd4a7e7101475cf3f5a909e70159dbf9ce8eca9d4b5a8",
         "rootId": 259,
         "linkage": "枪-长枪-Antigravity-XPML21",
         "zoom": 2,
-        "fps": 30.0,
+        "fps": 24.0,
         "staticStopPolicy": "auto",
-        "toolSha256": "088d5ee79de3fe916d719137914941ee755a5ae0331bfcb898c5ea0d6521fb66",
+        "toolSha256": "e6a0f18b44af144fb02af48228e6e65d82d8d825d5b0b7f13e7dea87865bf6ab",
         "placements": [],
         "images": {
-          "skins/7ab6286c_1__1510a74a8940618d0bd9.png": {
-            "fileSha256": "1510a74a8940618d0bd9d202ea84b59b09e2043942b3c64dee8727e5425ec9f3",
-            "rgbaSha256": "934bfe9ab6044185e7a958bcd0199fa3c57aee9e29590cf21637d12bfccb0a92"
+          "skins/7ab6286c_1__0f4b79c6aa9fb9d8655a.png": {
+            "fileSha256": "0f4b79c6aa9fb9d8655afc7e858322599783269c747eb94431076fd32408430f",
+            "rgbaSha256": "04cb1e412b831ed7c9279837acba725c3aeb5e4ed32d823992b88c2ca308f514"
           }
         }
       },
       "export": {
         "format": "png",
         "zoom": 2,
-        "fps": 30.0,
+        "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/7ab6286c_1__1510a74a8940618d0bd9.png",
-        "width": 991,
-        "height": 404,
+        "uri": "skins/7ab6286c_1__0f4b79c6aa9fb9d8655a.png",
+        "width": 758,
+        "height": 304,
         "playback": "static",
         "sourceFrameCount": 1,
         "timelineScriptFrames": [
@@ -158234,13 +158234,13 @@
       },
       "frames": [
         {
-          "uri": "skins/7ab6286c_1__1510a74a8940618d0bd9.png",
+          "uri": "skins/7ab6286c_1__0f4b79c6aa9fb9d8655a.png",
           "frame": 1,
           "sourceFrame": 1,
-          "width": 991,
-          "height": 404,
-          "originX": 96.8,
-          "originY": 262.6
+          "width": 758,
+          "height": 304,
+          "originX": 89.3,
+          "originY": 196.5
         }
       ]
     },
@@ -158263,18 +158263,18 @@
       ],
       "bakeProvenance": {
         "source": "flashswf/arts/new/Antigravity专用素材.swf",
-        "sourceSha256": "a5d08d7e663213b55060a96e951f8f15af4038be3cb5fd623bf90c45d25120d7",
+        "sourceSha256": "3362e4416f5908ef8a5b1f3da621c3a93fd36e41069e3024dfe071d0ac7d7d9e",
         "rootId": 561,
         "linkage": "枪-长枪-Antigravity-SBC大炮",
         "zoom": 2,
         "fps": 30.0,
         "staticStopPolicy": "auto",
-        "toolSha256": "088d5ee79de3fe916d719137914941ee755a5ae0331bfcb898c5ea0d6521fb66",
+        "toolSha256": "e6a0f18b44af144fb02af48228e6e65d82d8d825d5b0b7f13e7dea87865bf6ab",
         "placements": [],
         "images": {
-          "skins/412f1e04_1__bd349c7bf9d64c97fb9f.png": {
-            "fileSha256": "bd349c7bf9d64c97fb9f068a5e2ee872511f08d83c27dfaef0a88d05dc8edf03",
-            "rgbaSha256": "d57a5c18fdb1f97e97eb4819227077ba8226c05ccaa3fc2a2b5fc23e94010d7e"
+          "skins/412f1e04_1__4fa10cdd492c38405d52.png": {
+            "fileSha256": "4fa10cdd492c38405d527aa6e4116145115d7161e7948b7ebb475496a869b06e",
+            "rgbaSha256": "7aa9c902f13dd8daa0f8427c3d7026f2246fb71b99b15af6cc1109a95cad9455"
           }
         }
       },
@@ -158283,9 +158283,9 @@
         "zoom": 2,
         "fps": 30.0,
         "frameCount": 1,
-        "uri": "skins/412f1e04_1__bd349c7bf9d64c97fb9f.png",
-        "width": 985,
-        "height": 360,
+        "uri": "skins/412f1e04_1__4fa10cdd492c38405d52.png",
+        "width": 673,
+        "height": 240,
         "playback": "static",
         "sourceFrameCount": 1,
         "timelineScriptFrames": [
@@ -158295,15 +158295,53 @@
       },
       "frames": [
         {
-          "uri": "skins/412f1e04_1__bd349c7bf9d64c97fb9f.png",
+          "uri": "skins/412f1e04_1__4fa10cdd492c38405d52.png",
           "frame": 1,
           "sourceFrame": 1,
-          "width": 985,
-          "height": 360,
-          "originX": 330.1,
-          "originY": 325.9
+          "width": 673,
+          "height": 240,
+          "originX": 220.0,
+          "originY": 217.2
         }
-      ]
+      ],
+      "conditionalVisibility": {
+        "property": "攻击模式",
+        "visibleWhen": [
+          "长枪"
+        ],
+        "hiddenVariant": "holstered"
+      },
+      "runtimeVariants": {
+        "holstered": {
+          "export": {
+            "format": "png",
+            "zoom": 2,
+            "fps": 30.0,
+            "frameCount": 1,
+            "uri": "skins/412f1e04_1__4fa10cdd492c38405d52.png",
+            "width": 673,
+            "height": 240,
+            "playback": "static",
+            "sourceFrameCount": 1,
+            "timelineScriptFrames": [
+              1
+            ],
+            "hasFrame1Stop": true,
+            "conditionalVariant": "holstered"
+          },
+          "frames": [
+            {
+              "uri": "skins/412f1e04_1__4fa10cdd492c38405d52.png",
+              "frame": 1,
+              "sourceFrame": 1,
+              "width": 673,
+              "height": 240,
+              "originX": 166.0,
+              "originY": 111.2
+            }
+          ]
+        }
+      }
     },
     "枪-长枪-Antigravity-D12棱堡链炮": {
       "covered": true,

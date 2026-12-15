@@ -53,6 +53,7 @@
             selectedCardIdx: S._selectedCardIdx,
             previewOpponents: S._previewOpponents,
             activeMode: S._activeMode,
+            detailTab: S._detailTab,
             knownEnemyCount: S._knownEnemyCount,
             pendingCount: Object.keys(S._pendingReq).length,
             previewCacheCount: Object.keys(S._previewCache).length,

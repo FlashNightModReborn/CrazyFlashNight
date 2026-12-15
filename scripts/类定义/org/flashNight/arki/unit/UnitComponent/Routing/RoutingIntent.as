@@ -27,6 +27,24 @@ class org.flashNight.arki.unit.UnitComponent.Routing.RoutingIntent {
     // ------------------------------------------------------------------
 
     public static function suppressOldManUnload(unit:MovieClip):Void {
+        if (unit != undefined && unit.__手枪搓招方向守卫 != undefined) {
+            var releaseGuard:Function = _root.技能函数.释放手枪搓招方向守卫;
+            if (typeof releaseGuard == "function") {
+                releaseGuard(unit, undefined);
+            } else {
+                var guard:Object = unit.__手枪搓招方向守卫;
+                delete unit.__手枪搓招方向守卫;
+                if (guard.原锁存在) unit.锁定方向 = guard.原锁值;
+                else delete unit.锁定方向;
+                if (guard.原方向 != undefined && unit.方向 != guard.原方向) {
+                    unit.方向 = guard.原方向;
+                    if (guard.原Xscale != undefined && !isNaN(guard.原Xscale)) unit._xscale = guard.原Xscale;
+                    if (guard.原文字X != undefined && unit.新版人物文字信息 != undefined) {
+                        unit.新版人物文字信息._xscale = guard.原文字X;
+                    }
+                }
+            }
+        }
         if (unit.man != undefined) {
             unit.man.onUnload = function() {};
         }

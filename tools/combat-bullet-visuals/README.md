@@ -31,10 +31,32 @@ PNG 上限 17 MiB，图集每边不超过 2048 像素。生成器试排 512、10
 图片尺寸、矩形、比例和映射唯一性，再启用原生子弹外观。已部署的旧 Host 读取原 v1 目录和图集，新 Host 使用 v2 配对资源。
 
 `--check` 检查配方、闭包、PNG 头与体积、派生元数据、容量常量和确定性排版夹具。
-重绘使用同一套 JDK 内的 `javac` 和 `java`。校验现有 15 个样式时，使用已验证的
+重绘使用同一套 JDK 内的 `javac` 和 `java`。校验原有 15 个样式时，使用已验证的
 Adobe Animate 附带 Java 17.0.10。不同 Java 运行时可能在滤镜边缘产生像素差异。
 实际尺寸与体积读取本轮输出，不复制成长期性能结论。GPU 只接管表现，AS2 的碰撞、预算、
 命中和生命周期不由图集或视觉单元数量决定。
+
+### 穿刺皮肤与动态弹体
+
+进阶数据可用 `pierceVisual` 指向普通单弹目录中的外观链接。四款墨冰、狱火仍继承原 `bullet`。
+`ShootInitCore.projectWeaponTraits` 随枪槽同步外观。只有实际 `子弹种类` 为「穿刺子弹」时，
+`BulletVisualProbe` 才在当次协商表中重查样式索引。缺失外观或配件改弹仍按最终弹种显示。
+不把特效库的穿刺元件作为逻辑弹体挂载，它的碰撞帧和注册点不同于原弹。
+
+追加同类外观时保留既有索引，在 `SPRITES` 末尾登记来源，运行上面的构建和检查。
+`BulletFlightProfile.Resolve` 将样式 ID 绑定到外观预设。预设指定定位用的单弹、形状、两种颜色、
+周期（游戏帧）、尾迹长度与半高。以定位弹的矩形确定前端和中轴，使用外观自己的图集采样。
+普通样式保留原路径。动态样式在单个四边形内绘制，复用样式槽 24–27 和当前快照的源帧号，
+暂停不走墙钟。碎晶、火星只在弹体附近变化，销毁后不留独立实例。修改原生预设或着色器需成套发布。
+
+`scripts/run-pierce-bullet-tests.ps1 -OwnedReadOnlyHost` 读取实际装备与子弹图集目录，记录三帧
+`PierceFlight`。行依次为 88 式、M14、SVD、SSG 04，列为原版、墨冰、狱火、黑爪。
+将 `CF7_TEST_PIERCE_TRACE` 指向本轮完整行为日志、`CF7_TEST_PIERCE_ROOT` 指向对应资源根、
+`CF7_TEST_SHARED_WORLD_CANDIDATE` 指向已验候选根，使用 Launcher 测试入口过滤
+`PierceFlights_ReplayPublishedWeaponsFromFlashThroughNativeDraw`。可指定
+`CF7_TEST_PROJECTILE_GALLERY_EVIDENCE` 为输出 JSON 路径，同目录会保存 GPU 读回帧。
+
+### 穿刺逻辑核对
 
 穿刺默认命中/地图行为由 `PierceBulletLifecycle` 和 `PierceBulletProfile` 统一。
 本阶段保留真实 MovieClip 的 `area`、标签和 Flash 帧时钟：次级首次真实命中后的间歇碰撞，

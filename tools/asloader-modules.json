@@ -248,6 +248,7 @@
       "org.flashNight.arki.unit.Action.Shoot.ShootCore",
       "org.flashNight.arki.unit.Action.Shoot.FireCadenceState",
       "org.flashNight.arki.unit.Action.Shoot.ReloadManager",
+      "org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig",
       "org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCore",
       "org.flashNight.arki.unit.Action.Input.UnitActionIntentService",
       "org.flashNight.arki.unit.Action.Shoot.WeaponFireCore",
@@ -466,6 +467,7 @@
       "org.flashNight.sara.util.Ray",
       "org.flashNight.arki.scene.LeeAssaultService",
       "org.flashNight.arki.scene.LeeTrialDefinition",
+      "org.flashNight.arki.scene.CowboyTestDefinition",
       "org.flashNight.arki.scene.LeeAssaultRules",
       "org.flashNight.arki.scene.Cf6ExitGuideService",
       "org.flashNight.arki.scene.DefenseElevatorController",
@@ -784,6 +786,7 @@
       "org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xl2Controller",
       "org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannonController",
       "org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.D12BastionController",
+      "org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GreatswordProtocolController",
       "org.flashNight.arki.unit.UnitComponent.Initializer.UnifiedType61Runtime",
       "org.flashNight.arki.ui.ModifierPanelService",
       "org.flashNight.arki.ui.ModifierUnitFrameService",
@@ -835,7 +838,15 @@
       "org.flashNight.gesh.xml.LoadXml.StageEnvironmentLoader",
       "org.flashNight.arki.ui.PlasticSurgeryPanelService",
       "org.flashNight.gesh.tooltip.TooltipInputProjection",
-      "org.flashNight.arki.unit.MagamiFixedStats"
+      "org.flashNight.arki.unit.MagamiFixedStats",
+      "CfxA24Patch",
+      "CfxBeamLightningPatch",
+      "CfxBoot",
+      "CfxRocketTrailPatch",
+      "CfxSalvoPatch",
+      "CfxSbcDiag",
+      "CfxSbcPatch",
+      "CfxXl2Patch"
     ]
   }
 }

@@ -114,6 +114,7 @@ var LootPanel = (function() {
             _view.options.init = _init;
             _view.options.identity = _identity;
             _view.options.transitionPreview = false;
+            _view.clearPreviewEnterState();
             setupOrganizer(_activeSession, generation);
             openModel(generation);
             return true;
@@ -1037,6 +1038,7 @@ var LootPanel = (function() {
             state.hasLifecycle=!!_lifecycle;
             state.hasMux=!!_mux;
             state.hasDrag=!!viewState.hasDrag;
+            state.settlementEnter=viewState.settlementEnter||null;
             state.reportAssets=viewState.reportAssets||null;
             state.organizerActive=_organizerActive;
             state.organizerReturning=_organizerReturning;
@@ -1054,11 +1056,12 @@ var LootPanel = (function() {
         isPreview:function(){return !!_preview;},
         updatePreview:function(state){
             if (!_preview || !_view) return;
+            var becameVisible = !!(state.visible && _preview.hidden);
             _view.closeButton.disabled=!!state.pending || state.connected===false;
             _view.closeButton.setAttribute('aria-disabled',_view.closeButton.disabled?'true':'false');
             _view.closeButton.setAttribute('aria-busy',state.pending?'true':'false');
             if (_view.focusScope) {
-                if (state.visible && _preview.hidden) _view.focusScope.activate({initialFocus:_view.closeButton});
+                if (becameVisible) _view.ensureInitialFocus();
                 else if (!state.visible) _view.focusScope.deactivate();
             }
             _preview.hidden=!state.visible;
@@ -1068,6 +1071,7 @@ var LootPanel = (function() {
                 disabled:!_view.isStashedReport||_view.closeButton.disabled,busy:!!state.pending,state:'busy',
                 status:state.connected===false?'连接暂时中断，等待恢复':state.rejected?'奖励界面暂未能打开，可先关闭报告。'
                     :_view.isStashedReport?'奖励已存入暂存区，正在接通物品整理。':'正在接通奖励，请稍候。'});
+            _view.syncPreviewEnterState(state, becameVisible);
         },
         sceneReady:function(){
             _runtimeConfig.sceneReady=true;
@@ -1076,8 +1080,13 @@ var LootPanel = (function() {
         },
         setVisible:function(visible){
             if (!_view || !_view.focusScope) return;
-            if (visible) _view.focusScope.activate({initialFocus:_view.closeButton});
-            else _view.focusScope.deactivate();
+            if (visible) {
+                _view.ensureInitialFocus();
+                _view.setSurfaceVisible(true);
+            } else {
+                _view.setSurfaceVisible(false);
+                _view.focusScope.deactivate();
+            }
         },
         reconcile:reconcile,
         exactInitData:LootView.normalizeInitData

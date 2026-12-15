@@ -1,6 +1,7 @@
 ﻿import org.flashNight.arki.scene.StageReturnFlow;
 import org.flashNight.arki.scene.StageRunSession;
 import org.flashNight.arki.scene.LeeTrialDefinition;
+import org.flashNight.arki.scene.CowboyTestDefinition;
 import org.flashNight.arki.unit.UnitBattleRecord;
 
 /** 当前临时角色的出生与死亡适配；动作和数值仍由原单位定义提供。 */
@@ -34,6 +35,15 @@ class org.flashNight.arki.scene.ControlledEnemyLifecycle {
                 world:StageReturnFlow.worldIdentity(root.gameworld), handled:false};
             parameters.__controlledEnemyContext = context;
             parameters.__enemyActionOnDeath = deathCallback(context);
+        } else if (run != null && run.bookId == "cowboy-test") {
+            var cowboyConfig:Object = CowboyTestDefinition.get();
+            if (run.slot !== String(root.savePath) || run.outcome != "active" || cowboyConfig == null) return null;
+            kind = cowboyConfig.actor.identifier;
+            parameters.名字 = cowboyConfig.actor.name;
+            parameters.等级 = cowboyConfig.actor.level;
+            parameters.身高 = cowboyConfig.actor.height;
+            parameters.性别 = cowboyConfig.actor.gender;
+            parameters.攻击模式 = "长枪";
         }
         return {identifier:kind, parameters:parameters};
     }

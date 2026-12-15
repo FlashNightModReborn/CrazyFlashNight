@@ -19,12 +19,38 @@ _root.关卡回调函数.角斗场加载 = function(){
 	var playerY = _root.linearEngine.randomIntegerStrict(250,600);
 	var enemyX = _root.linearEngine.randomIntegerStrict(420,760);
 	var enemyY = _root.linearEngine.randomIntegerStrict(250,600);
-	if(_root.linearEngine.randomCheckHalf()) playerX += 540;
-	else enemyX += 540;
+	var enemyOnLeft:Boolean = false;
+	var useFormationLayout:Boolean = (_root.角斗场对手类型 != "escalation"
+		&& typeof org.flashNight.arki.merc.ArenaController.hasActiveEnemyFormation == "function"
+		&& org.flashNight.arki.merc.ArenaController.hasActiveEnemyFormation());
+	if(useFormationLayout){
+		enemyOnLeft = false;
+		var playerSpawn:Object = org.flashNight.arki.merc.ArenaController.getFormationPlayerSpawn();
+		var enemyAnchor:Object = org.flashNight.arki.merc.ArenaController.evaluateLiveSpawnPoint(1040, 435);
+		playerX = playerSpawn.x;
+		playerY = playerSpawn.y;
+		enemyX = enemyAnchor.x;
+		enemyY = enemyAnchor.y;
+	}else{
+		if(_root.linearEngine.randomCheckHalf()){
+			playerX += 540;
+			enemyOnLeft = true;
+		}else{
+			enemyX += 540;
+			enemyOnLeft = false;
+		}
+		var safePlayer:Object = org.flashNight.arki.merc.ArenaController.evaluateLiveSpawnPoint(playerX, playerY);
+		var safeEnemy:Object = org.flashNight.arki.merc.ArenaController.evaluateLiveSpawnPoint(enemyX, enemyY);
+		playerX = safePlayer.x;
+		playerY = safePlayer.y;
+		enemyX = safeEnemy.x;
+		enemyY = safeEnemy.y;
+	}
 	_root.gameworld.出生地._x = playerX;
 	_root.gameworld.出生地._y = playerY;
 	// 对手类型分叉：escalation=爬升模式（无限波+奖池）, roster=元战队非人形怪, merc/默认=人形佣兵（原行为）
 	if(_root.角斗场对手类型 == "escalation"){
+		_root.角斗场敌方站位 = undefined;
 		// 爬升固定布局（覆盖上面的随机左右分配）：玩家左侧 + 怪物右侧刷出。
 		// 好处①相机跟随玩家→怪在右侧屏外刷出，玩家看不到刷怪过程不突兀；②与"走最右拿钱离场"叙事一致。
 		var cfg = _root.角斗场爬升配置;
@@ -32,9 +58,11 @@ _root.关卡回调函数.角斗场加载 = function(){
 		_root.gameworld.出生地._y = cfg.玩家出生Y;
 		_root.角斗场爬升初始化(cfg.怪物出生X, cfg.怪物出生Y);
 	}else if(_root.角斗场对手类型 == "roster"){
-		_root.加载角斗场怪物(enemyX, enemyY);
+		var rosterFormation:Object = org.flashNight.arki.merc.ArenaController.consumeActiveEnemyFormationSpawns(enemyOnLeft);
+		_root.加载角斗场怪物(enemyX, enemyY, rosterFormation);
 	}else{
-		_root.加载敌方人物(enemyX, enemyY);
+		var mercFormation:Object = org.flashNight.arki.merc.ArenaController.consumeActiveEnemyFormationSpawns(enemyOnLeft);
+		_root.加载敌方人物(enemyX, enemyY, mercFormation);
 	}
 }
 
@@ -215,8 +243,16 @@ _root.角斗场爬升刷一个 = function(兵种, 等级, 地点X, 地点Y, idx,
 			this.已加经验值 = true;
 		};
 	}
-	初始化._x = 地点X + random(220) - 110;
-	初始化._y = 地点Y + random(150) - 75;
+	var escRawX:Number = 地点X + random(220) - 110;
+	var escRawY:Number = 地点Y + random(150) - 75;
+	if(typeof org.flashNight.arki.merc.ArenaController.evaluateLiveSpawnPoint == "function"){
+		var escSafe:Object = org.flashNight.arki.merc.ArenaController.evaluateLiveSpawnPoint(escRawX, escRawY);
+		初始化._x = escSafe.x;
+		初始化._y = escSafe.y;
+	}else{
+		初始化._x = escRawX;
+		初始化._y = escRawY;
+	}
 	// 仅在 attachMovie 成功（返回有效 MC）时计入存活数：否则计数永不归零→卡死在战斗相
 	var mc = _root.加载游戏世界人物(属性.兵种名, "爬升敌人" + _root.角斗场爬升.round + "_" + idx, _root.gameworld.getNextHighestDepth(), 初始化);
 	if(mc != undefined && typeof _root.角斗场应用怪物安全覆盖 == "function"){

@@ -228,6 +228,26 @@ class org.flashNight.arki.scene.Cf6TraversalLifecycleTest {
         check(Cf6TraversalService.prepareArrival(f.world,f.room.owner,f.room.stageManager)==null && f.hero._visible,
             "completed arrival ignores duplicate SceneReady without another visibility claim");
         Cf6TraversalService.cancel(t);f.world.removeMovieClip();
+        f=preparedFixture(false);definition._cf6={maps:[{},{},{id:"A04",mechanism:{traversal:{arrive:f.spec}}},{id:"A14",mechanism:{traversal:{}}}]};
+        f.room.stageManager.currentBookMapId=function():String { return "A14"; };
+        f.room.stageManager.currentBookChapterIndex=function():Number { return 3; };
+        check(Cf6TraversalService.prepareArrival(f.world,f.room.owner,f.room.stageManager)==null && f.hero._visible && f.hero.锁定方向!==true,
+            "checkpoint stage index offset resolves A14 mapId instead of A04 arrival");
+        f.room.stageManager.currentBookMapId=function():String { return ""; };
+        check(Cf6TraversalService.prepareArrival(f.world,f.room.owner,f.room.stageManager)==null && f.hero._visible && f.hero.锁定方向!==true,
+            "empty mapId falls back to chapter index instead of stage offset");
+        f.world.removeMovieClip();
+        f=preparedFixture(false);p=Cf6TraversalService.prepareArrival(f.world,f.room.owner,f.room.stageManager);
+        Cf6TraversalService.releasePreparedArrivalForWorld(f.world,f.room.owner);
+        check(p.closed && f.hero._visible && f.hero.锁定方向!==true && f.world.__cf6ArrivalPreparation==undefined,
+            "releasePreparedArrivalForWorld restores actor when arrival is not adopted");
+        f.world.removeMovieClip();
+        f=preparedFixture(false);p=Cf6TraversalService.prepareArrival(f.world,f.room.owner,f.room.stageManager);
+        f.room.mapId="A14";
+        check(Cf6TraversalService.create(f.room,f.spec)==null && p.closed && f.hero._visible && f.hero.锁定方向!==true
+            && f.world.__cf6ArrivalPreparation==undefined,
+            "rejected unclaimed arrival preparation releases early visibility and direction lock");
+        f.world.removeMovieClip();
     }
     private static function testStableFacing():Void {
         var f:Object=fixture(),a:Object=spec("depart");

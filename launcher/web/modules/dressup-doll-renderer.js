@@ -885,6 +885,8 @@ var DressupDollRenderer = (function() {
                 canvas.height = Math.round(cssH * dpr);
             }
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
             ctx.clearRect(0, 0, cssW, cssH);
             return { width: cssW, height: cssH, dpr: dpr };
         }
@@ -922,7 +924,9 @@ var DressupDollRenderer = (function() {
             var vAlign = lastState.vAlign || options.vAlign || 'center';
             var offsetY = (vAlign === 'top')
                 ? (margin - bounds.minY * scale)
-                : (size.height - (bounds.minY + bounds.maxY) * scale) / 2;
+                : (vAlign === 'bottom')
+                    ? (size.height - margin - bounds.maxY * scale)
+                    : (size.height - (bounds.minY + bounds.maxY) * scale) / 2;
 
             ctx.save();
             ctx.translate(offsetX, offsetY);

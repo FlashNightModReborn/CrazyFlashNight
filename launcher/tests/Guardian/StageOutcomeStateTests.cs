@@ -39,6 +39,40 @@ namespace CF7Launcher.Tests.Guardian
             Assert.False(StageOutcomeState.TryParseMessage(bad, out _, out _));
         }
 
+        [Fact]
+        public void VersionFiveParsesEnterHotkeyBlockedAndRejectsMissingOrNonBool()
+        {
+            JObject message = Message("active", "dead", reviveAllowed: true, canReturnBase: false);
+            message["payload"]["v"] = 5;
+            message["payload"]["returnFailure"] = "";
+            message["payload"]["canSelectReturn"] = false;
+            message["payload"]["returnOptions"] = new JObject {
+                ["status"] = "none", ["token"] = "", ["choices"] = new JArray()
+            };
+            message["payload"]["enterHotkeyBlocked"] = true;
+
+            Assert.True(StageOutcomeState.TryParseMessage(message, out var state, out var error), error);
+            Assert.True(state.EnterHotkeyBlocked);
+            Assert.True(state.ShouldDisplay);
+            Assert.Empty(state.SyncId);
+            var reply = (JObject)message.DeepClone();
+            reply["payload"]["syncId"] = "sync.1";
+            Assert.True(StageOutcomeState.TryParseMessage(reply, out var sync, out _));
+            Assert.Equal("sync.1", sync.SyncId);
+            reply["payload"]["syncId"] = "bad|id";
+            Assert.False(StageOutcomeState.TryParseMessage(reply, out _, out _));
+            reply["payload"]["syncId"] = 1;
+            Assert.False(StageOutcomeState.TryParseMessage(reply, out _, out _));
+
+            var bad = (JObject)message.DeepClone();
+            bad["payload"]["enterHotkeyBlocked"] = 1;
+            Assert.False(StageOutcomeState.TryParseMessage(bad, out _, out _));
+
+            bad = (JObject)message.DeepClone();
+            ((JObject)bad["payload"]).Remove("enterHotkeyBlocked");
+            Assert.False(StageOutcomeState.TryParseMessage(bad, out _, out _));
+        }
+
         private static JObject Message(
             string outcome = "active",
             string life = "alive",

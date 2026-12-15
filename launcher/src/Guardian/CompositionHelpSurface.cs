@@ -539,7 +539,7 @@ namespace CF7Launcher.Guardian
                     && (message["domain"] == null && IsIntelligenceQuery((string)message["cmd"])
                         || CF7Launcher.Tasks.BookshelfTask.IsLeeEnvelope(message)
                             && (string)message["panelInstanceId"] == _panelInstance
-                        || message["domain"] == null && (string)message["cmd"]=="open_lee_story"
+                        || message["domain"] == null && ((string)message["cmd"]=="open_lee_story" || (string)message["cmd"]=="open_cowboy_test")
                             && message["panelInstanceId"]?.Type==JTokenType.String
                             && (string)message["panelInstanceId"]==_panelInstance
                             && message["nativeCause"]==null && message["hostCloseReason"]==null))
