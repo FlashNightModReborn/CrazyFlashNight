@@ -1764,7 +1764,7 @@ namespace CF7Launcher.Guardian.Hud.Tooltip
 
         private static readonly System.Text.RegularExpressions.Regex FactionNamePattern =
             new System.Text.RegularExpressions.Regex(
-                @"(A兵团|Andy|安迪烙|格格巫|丽丽丝|小F|\b(?:Boy|King|Pig|Blue|The\s+Girl|Shop\s*Girl)\b)|(军阀|军队|将军|莱昂利亚|自由革命军|\b(?:General|Gazer)\b)|(兽王套装|兽王|诺亚|Noah)",
+                @"(A兵团|Andy(?:\s*Law(?![A-Za-z]))?|安迪烙|格格巫|丽丽丝|小F|\b(?:Boy|King|Pig|Blue|The\s+Girl|Shop\s*Girl)\b)|(军阀|军队|将军|莱昂利亚|自由革命军|\b(?:General|Gazer)\b)|(兽王套装|兽王|诺亚|Noah)",
                 System.Text.RegularExpressions.RegexOptions.IgnoreCase
                 | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
