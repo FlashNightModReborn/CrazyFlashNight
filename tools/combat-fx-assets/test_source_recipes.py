@@ -21,11 +21,12 @@ class SourceRecipeTests(unittest.TestCase):
         cls.by_name = {p['linkage']: p for p in cls.plans}
 
     def test_new_styles_append_to_the_original_35_and_bind_their_sources(self):
-        self.assertEqual(48, len(self.plans))
+        self.assertEqual(50, len(self.plans))
         expected = ['冰汽', '烈焰火花', '能量火花', '空手攻击火花', '铁枪能量弹枪火', '飙血', '子弹碎片-飞血',
-                    '刺弹炮枪火', 'g1开火', '能量枪火', '加农炮枪火', '大喷气', '高爆枪火']
+                    '刺弹炮枪火', 'g1开火', '能量枪火', '加农炮枪火', '大喷气', '高爆枪火',
+                    'XPML21火箭爆炸', '毁灭者爆炸']
         self.assertEqual(expected, [p['linkage'] for p in self.plans[35:]])
-        self.assertEqual(list(range(48)), [p['index'] for p in self.plans])
+        self.assertEqual(list(range(50)), [p['index'] for p in self.plans])
         libraries = {s['key']: s for s in recipes.SOURCE_LIBRARIES}
         self.assertEqual({'stock', 'mist', 'fs', 'lady'}, set(libraries))
         for plan in self.plans:
@@ -105,7 +106,18 @@ class SourceRecipeTests(unittest.TestCase):
             plan = self.by_name[name]
             self.assertTrue(plan['soundAtBirth'])
             self.assertEqual(['cfnfx-stock-%d.wav' % sound_id for sound_id in ids], plan['variantSounds'])
-        self.assertEqual(set(expected) | {'飙血'}, {p['linkage'] for p in self.plans if p['soundAtBirth']})
+        self.assertEqual(set(expected) | {'飙血', 'XPML21火箭爆炸', '毁灭者爆炸'},
+                         {p['linkage'] for p in self.plans if p['soundAtBirth']})
+
+    def test_impact_aliases_reuse_spark_pixels_and_keep_their_own_birth_cues(self):
+        catalog = json.loads((recipes.ROOT / 'data/combat_visuals/effects.v1.json').read_text(encoding='utf-8'))
+        styles = {style['linkage']: style for style in catalog['styles']}
+        for name, sounds in [('XPML21火箭爆炸', ['XPML21火箭发射器-2.wav'] * 5),
+                             ('毁灭者爆炸', ['Explosion_%03d.wav' % n for n in (8, 9, 10, 8, 9)])]:
+            self.assertEqual('火花', self.by_name[name]['renderLinkage'])
+            self.assertEqual(styles['火花']['frames'], styles[name]['frames'])
+            self.assertEqual(styles['火花']['variants'], styles[name]['variants'])
+            self.assertEqual(sounds, styles[name]['variantSounds'])
 
     def test_common_frame_zero_event_applies_to_every_selected_variant(self):
         root = ET.parse(recipes.ROOT / recipes.SOURCE_LIBRARIES[0]['libraryRoot'] /
@@ -178,13 +190,16 @@ class SourceRecipeTests(unittest.TestCase):
             target = sparse / 'sounds/export/特效'
             target.mkdir(parents=True)
             cues = {cue for plan in self.plans for cue in plan['variantSounds']}
-            self.assertEqual(27, len(cues))
+            self.assertEqual(31, len(cues))
+            inputs = json.loads((recipes.ROOT / 'config/build/runtime-inputs.v2.json').read_text(encoding='utf-8'))
+            policy = set(inputs['domains']['policy']['fixedFiles'])
             for cue in cues:
+                self.assertIn('sounds/export/特效/' + cue, policy)
                 shutil.copyfile(recipes.ROOT / 'sounds/export/特效' / cue, target / cue)
             self.assertFalse((sparse / 'sounds/export/武器').exists())
             self.assertFalse((sparse / 'sounds/export/人物').exists())
             # Published SWF identities are exercised separately; this fixture only
-            # materializes the exact 27 audio files consumed by a sparse request.
+            # materializes the exact audio files consumed by a sparse request.
             with patch.dict(helper['verify_sound_assets'].__globals__, {
                     'ROOT': sparse, 'published_sound_plan': lambda _: published}):
                 self.assertGreater(helper['verify_sound_assets'](catalog, self.plans), 0)

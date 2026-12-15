@@ -42,6 +42,12 @@ METADATA_KEYS = ('sourceKey', 'sourceSymbol', 'adapter', 'variantSounds', 'sound
                  'sourceNestedTransform', 'randomRotation', 'unitScaleXOnly')
 BLOOD_CUES = ('blood1.mp3', 'blood2.wav', 'blood3.mp3', 'blood4.mp3',
               'blood5.wav', 'blood6.wav', 'blood7.wav')
+# These impact names share the five stock spark animations, not their embedded sounds.
+SPARK_IMPACT_CUES = {
+    'XPML21火箭爆炸': ('XPML21火箭发射器-2.wav',) * 5,
+    '毁灭者爆炸': ('Explosion_008.wav', 'Explosion_009.wav', 'Explosion_010.wav',
+                 'Explosion_008.wav', 'Explosion_009.wav'),
+}
 # XFL sound item names are not runtime SFX ids. Bind their published SWF ids explicitly.
 # All twenty reviewed event sounds start on their selected variant's first frame.
 TIMELINE_SOUNDS = {
@@ -224,6 +230,11 @@ def recipe():
                 'renderLinkage': name, 'renderChild': '', 'renderMode': 'legacy'}
         if name in ('冰汽', '刺弹炮枪火', '大喷气'): plan['renderMode'] = 'padded'
         plan.update(extra); plans.append(plan)
+    spark = next(p for p in plans if p['linkage'] == '火花')
+    for name, cues in SPARK_IMPACT_CUES.items():
+        if len(cues) != len(spark['variants']) or any(p['linkage'] == name for p in plans):
+            raise ValueError('Review spark impact binding: ' + name)
+        plans.append({**spark, 'index': len(plans), 'linkage': name, 'variantSounds': list(cues)})
     for path in files - approved_scripts:
         if any(True for _ in ET.parse(path).getroot().iter(NS + 'script')):
             raise ValueError('Nested behavior needs explicit adaptation: ' + str(path))

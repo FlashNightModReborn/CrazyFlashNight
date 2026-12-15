@@ -167,14 +167,16 @@ try {
     Assert-Equal 'runtime consumes embedded shaders without runtime HLSL compilation' $true `
         ($nativeCompositorSource.Contains('#include <CompositorShaders.g.h>') -and
          $nativeCompositorSource -notmatch '\bD3DCompile\s*\(')
-    $bulletCatalog = Get-Content -LiteralPath (Join-Path $ProjectRoot 'data\combat_visuals\bullet_styles.v1.json') `
-        -Raw -Encoding UTF8 | ConvertFrom-Json
-    $bulletPolicyInputs = @('data/combat_visuals/bullet_styles.v1.json', [string]$bulletCatalog.sourceSwf, [string]$bulletCatalog.atlas.path)
-    $bulletPolicyInputs += @($bulletCatalog.sources | ForEach-Object { [string]$_.path })
-    $bulletPolicyInputs += @($bulletCatalog.tools | ForEach-Object { [string]$_.path })
-    foreach ($bulletInput in @($bulletPolicyInputs | Sort-Object -Unique)) {
-        Assert-Equal "bullet source/tool/resource closure is policy-bound: $bulletInput" 'policy' `
-            $repositoryInputOwners[[string]$bulletInput]
+    # Both active catalogs list their published SWFs in sources.
+    foreach ($catalogPath in @('data/combat_visuals/bullet_styles.v2.json', 'data/combat_visuals/effects.v1.json')) {
+        $catalog = Get-Content -LiteralPath (Join-Path $ProjectRoot $catalogPath) -Raw -Encoding UTF8 | ConvertFrom-Json
+        $visualInputs = @($catalogPath, [string]$catalog.atlas.path)
+        $visualInputs += @($catalog.sources | ForEach-Object { [string]$_.path })
+        $visualInputs += @($catalog.tools | ForEach-Object { [string]$_.path })
+        foreach ($visualInput in @($visualInputs | Sort-Object -Unique)) {
+            Assert-Equal "combat visual source/tool/resource is policy-bound: $visualInput" 'policy' `
+                $repositoryInputOwners[$visualInput]
+        }
     }
     Assert-Equal 'equipment tuning runner contract is policy-bound documentation' 'policy' `
         $repositoryInputOwners['tools/equipment-tuning/README.md']
