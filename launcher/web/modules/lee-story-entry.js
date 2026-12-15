@@ -5,24 +5,36 @@
     function Entry(options) {
         this.options = options; this.busy = false; this.recovery = ''; this.token = ''; this.settling = false;
         this.dead = false; this.serial = 0; this.timer = 0; this.button = null;
+        this.target = (options && options.target) || 'lee-trial';
+        this.entryFlag = (options && options.entryFlag) || 'leeEntry';
         this.mux = new BookshelfRuntime.RequestMux({panel:'intelligence', panelInstanceId:options.instance,
             send:function(message) { return Bridge.send(message); }});
     }
     Entry.prototype.mount = function(parent) {
+        var cfg = this.options && this.options.card;
         var card = document.createElement('section'); card.className = 'intel-lee-story';
-        card.setAttribute('aria-label', 'Lee · 攻入黑龙堂');
-        card.innerHTML = '<p class="intel-lee-kicker">尘封往事</p><h2>Lee · 攻入黑龙堂</h2>'
-            + '<p>孤身闯入，闸门在身后落下。扮演 Lee，突破守卫与机关，走到黑龙堂主面前。</p>'
-            + '<p class="intel-lee-notes">从 35 级 Lee 开始。本篇的装备与成长独立，结束后回到原角色；途中离开将结束本次挑战。</p>'
-            + '<p class="intel-lee-notes">沿用当前按键设置。可从「装备 → 技能」拖动调整招式快捷栏，下次挑战沿用你的配置。</p>'
-            + '<button type="button" class="intel-toggle-btn intel-story-entry">开始挑战</button>';
+        if (cfg) {
+            card.setAttribute('aria-label', cfg.title);
+            card.innerHTML = '<p class="intel-lee-kicker">' + cfg.kicker + '</p><h2>' + cfg.title + '</h2>'
+                + '<p>' + cfg.desc + '</p>'
+                + '<p class="intel-lee-notes">' + cfg.note + '</p>'
+                + '<button type="button" class="intel-toggle-btn intel-story-entry">' + (cfg.buttonText || '开始测试') + '</button>';
+        } else {
+            card.setAttribute('aria-label', 'Lee · 攻入黑龙堂');
+            card.innerHTML = '<p class="intel-lee-kicker">尘封往事</p><h2>Lee · 攻入黑龙堂</h2>'
+                + '<p>孤身闯入，闸门在身后落下。扮演 Lee，突破守卫与机关，走到黑龙堂主面前。</p>'
+                + '<p class="intel-lee-notes">从 35 级 Lee 开始。本篇的装备与成长独立，结束后回到原角色；途中离开将结束本次挑战。</p>'
+                + '<p class="intel-lee-notes">沿用当前按键设置。可从「装备 → 技能」拖动调整招式快捷栏，下次挑战沿用你的配置。</p>'
+                + '<button type="button" class="intel-toggle-btn intel-story-entry">开始挑战</button>';
+        }
         parent.appendChild(card); this.button = card.querySelector('button');
         var self = this; this.button.onclick = function() { self.start(); }; this.paint();
     };
     Entry.prototype.paint = function() {
         if (!this.button) return;
+        var btnText = (this.options && this.options.card && this.options.card.buttonText) || '开始挑战';
         this.button.disabled = this.busy;
-        this.button.textContent = this.busy ? '正在准备…' : this.recovery ? '核对出发结果' : '开始挑战';
+        this.button.textContent = this.busy ? '正在准备…' : this.recovery ? '核对出发结果' : btnText;
     };
     Entry.prototype.say = function(text) { if (!this.dead) this.options.status(text); };
     Entry.prototype.blocked = function() { return this.busy || !!this.recovery; };
@@ -55,10 +67,12 @@
         this.mux.request(cmd, payload, function(result) {
             if (self.dead) return;
             self.busy = false;
-            // Close only on an admitted Lee play, never merely on send=true.
-            if (result.success && result.kind === 'play' && result.target === 'lee-trial'
+            // Close only on an admitted play, never merely on send=true.
+            if (result.success && result.kind === 'play' && result.target === self.target
                     && (result.phase === 'switching' || result.phase === 'applied')) {
-                self.settling = false; self.recovery = ''; self.say('正在进入黑龙堂…'); self.paint(); self.options.close(); return;
+                self.settling = false; self.recovery = '';
+                self.say((self.options && self.options.card && self.options.card.enteringText) || '正在进入黑龙堂…');
+                self.paint(); self.options.close(); return;
             }
             if (result.success && result.kind === 'settle' && result.phase === 'applied'
                     && typeof result.nextToken === 'string' && /^bookshelf\.[A-Za-z0-9._~-]+$/.test(result.nextToken)
@@ -90,14 +104,14 @@
                 self.paint(); return;
             }
             if (cmd === 'snapshot' && startAfterRead && result.success && result.phase === 'editing'
-                    && result.leeEntry === true && result.canSwitch === true && !result.inRun
+                    && result[self.entryFlag] === true && result.canSwitch === true && !result.inRun
                     && self.button && self.button.isConnected) {
                 if (!result.pendingRun) {
                     self.settling = false;
                     self.say('正在保存当前角色并准备出发…');
-                    self.request('commit', {v:1, token:self.token, kind:'play', target:'lee-trial'}); return;
+                    self.request('commit', {v:1, token:self.token, kind:'play', target:self.target}); return;
                 }
-                if (result.pendingBookId === 'lee-trial' && /^bookrun_[A-Za-z0-9._~-]{1,120}$/.test(result.pendingRun)) {
+                if (result.pendingBookId === self.target && /^bookrun_[A-Za-z0-9._~-]{1,120}$/.test(result.pendingRun)) {
                     self.settling = true;
                     self.say('正在整理上次挑战记录并准备出发…');
                     self.request('commit', {v:1, token:self.token, kind:'settle', target:result.pendingRun}, true); return;

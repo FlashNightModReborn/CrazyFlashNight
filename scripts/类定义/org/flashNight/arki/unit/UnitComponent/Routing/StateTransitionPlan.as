@@ -39,8 +39,10 @@ class org.flashNight.arki.unit.UnitComponent.Routing.StateTransitionPlan {
 
         var manRef:Object = self.man;
         var hasDynamicMan:Boolean = false;
-        if (manRef != undefined && manRef.__isDynamicMan === true) {
-            hasDynamicMan = true;
+        var hasUnifiedGunRig:Boolean = false;
+        if (manRef != undefined) {
+            if (manRef.__isDynamicMan === true) hasDynamicMan = true;
+            if (manRef.__unifiedGunRig === true) hasUnifiedGunRig = true;
         }
 
         return {
@@ -52,6 +54,7 @@ class org.flashNight.arki.unit.UnitComponent.Routing.StateTransitionPlan {
             飞行浮空:         self.飞行浮空,
             controlTarget:    _root.控制目标,
             hasDynamicMan:    hasDynamicMan,
+            hasUnifiedGunRig: hasUnifiedGunRig,
             jobGotoOverride:  jobOverride
         };
     }
@@ -111,15 +114,21 @@ class org.flashNight.arki.unit.UnitComponent.Routing.StateTransitionPlan {
                            || m == "手枪2" || m == "双枪";
         var stand:String = m + "站立";
         var walk:String = m + "行走";
+        var crouch:String = m + "蹲";
+        var isHeroStandWalk:Boolean = snapshot.兵种 == StateTransitionCore.HERO_KIND_MALE
+            && ((snapshot.状态 == stand && newStateName == walk)
+             || (snapshot.状态 == walk && newStateName == stand));
+        var isUnifiedRigPose:Boolean = snapshot.hasUnifiedGunRig === true
+            && (snapshot.状态 == stand || snapshot.状态 == walk || snapshot.状态 == crouch)
+            && (newStateName == stand || newStateName == walk || newStateName == crouch)
+            && snapshot.状态 != newStateName;
         plan.poseOnly = plan.transition
-            && snapshot.兵种 == StateTransitionCore.HERO_KIND_MALE
             && firearm
             && !snapshot.hasDynamicMan
             && snapshot.jobGotoOverride == null
             && prevGotoLabel == snapshot.状态
             && plan.gotoLabel == newStateName
-            && ((snapshot.状态 == stand && newStateName == walk)
-             || (snapshot.状态 == walk && newStateName == stand));
+            && (isHeroStandWalk || isUnifiedRigPose);
 
         return plan;
     }

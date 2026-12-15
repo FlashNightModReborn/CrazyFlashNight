@@ -8421,6 +8421,7 @@ namespace CF7Launcher.Guardian
                 case "light":
                 case "bundle":
                 case "open_lee_story":
+                case "open_cowboy_test":
                 case "glossary_catalog":
                 case "glossary_snapshot":
                 case "bestiary_catalog":
@@ -8496,7 +8497,7 @@ namespace CF7Launcher.Guardian
                         else if (panel == "intelligence")
                         {
                             // Opening the hidden chapter is an intent from this exact reader instance.
-                            if (cmd == "open_lee_story" && !HasExactActivePanelOwnerBinding(parsed, "intelligence"))
+                            if ((cmd == "open_lee_story" || cmd == "open_cowboy_test") && !HasExactActivePanelOwnerBinding(parsed, "intelligence"))
                             { RespondPanelDomainError(parsed, "panel_instance_expired"); return; }
                             LogManager.Log("[Panel] Routing cmd=" + cmd + " to IntelligenceTask, _intelligenceTask=" + (_intelligenceTask != null ? "ok" : "NULL"));
                             if (_intelligenceTask != null) _intelligenceTask.HandleWebRequest(cmd, parsed);

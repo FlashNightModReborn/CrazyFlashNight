@@ -21,6 +21,9 @@ _root.主角函数.清理射击任务 = function(target:MovieClip, preserveCoold
     ShootCore.cleanup(target, preserveCooldown);
 };
 
+// 主角牛仔统一长枪动作模板挂载入口（由素材库 长枪动作模板.xml 第 0 帧调用）
+_root.主角函数.挂载长枪动作模板 = org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig.attach;
+
 // 初始化长枪射击函数
 _root.主角函数.初始化长枪射击函数 = function():Void {
     /*

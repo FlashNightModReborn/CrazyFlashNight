@@ -87,6 +87,7 @@ org.flashNight.arki.bullet.BulletComponent.Collider.RayCollider;
 org.flashNight.sara.util.Ray;
 org.flashNight.arki.scene.LeeAssaultService;
 org.flashNight.arki.scene.LeeTrialDefinition;
+org.flashNight.arki.scene.CowboyTestDefinition;
 org.flashNight.arki.scene.LeeAssaultRules;
 org.flashNight.arki.scene.Cf6ExitGuideService;
 org.flashNight.arki.scene.DefenseElevatorController;
