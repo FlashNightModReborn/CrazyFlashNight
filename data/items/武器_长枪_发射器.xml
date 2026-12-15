@@ -1364,7 +1364,7 @@
     <type>武器</type>
     <use>长枪</use>
     <price>1200000</price>
-    <description>这门能由单兵携带的大炮用精密的机件驾驭魔法，连炮身的重心都经过仔细修整。按住射击键可将高密度铀制炮弹蓄至三档，松手发射。蓄力越足，炮弹滚得越远，能贯穿的敌人越多，直到弹道末端或撞上挡得住它的目标才轰然炸开。</description>
+    <description>这门能单兵携带的巨型大炮是由科技与魔法共同制造的魔幻产物，炮身在经过复杂的加工后达到了完美的平衡。按住射击键可将高密度铀制炮弹蓄至三档，松手发射。蓄力越足，炮弹滚得越远，能贯穿的敌人越多，直到弹道末端或撞上挡得住它的目标才轰然炸开。</description>
     <blockedTags>弹药</blockedTags>
     <data>
       <level>60</level>
@@ -1382,7 +1382,7 @@
       <bullethit>火花</bullethit>
       <clipname>炮弹弹药</clipname>
       <bulletsize>90</bulletsize>
-      <power>15000</power>
+      <power>13500</power>
       <impact>1000</impact>
       <reloadPenalty>0</reloadPenalty>
       <slay>5</slay>
