@@ -3,6 +3,15 @@
           <DOMFolderItem name="阿蒙" itemID="6b0a0000-7fffffff" isExpanded="true"/>
           <DOMFolderItem name="阿蒙/DOT光环" itemID="6b1cfd4a-000007c5"/>
           <DOMFolderItem name="阿蒙/部件" itemID="6b0a0000-3a695a85"/>
+          <DOMFolderItem name="阿蒙/赤龙" itemID="6b213eed-7fffffff" isExpanded="true"/>
+          <DOMFolderItem name="阿蒙/赤龙/阿蒙" itemID="6b214b7b-00000e1f" isExpanded="true"/>
+          <DOMFolderItem name="阿蒙/赤龙/阿蒙/赤龙" itemID="6b214b7b-00000e20" isExpanded="true"/>
+          <DOMFolderItem name="阿蒙/赤龙/阿蒙/赤龙/阿蒙" itemID="6b215088-00000f9c"/>
+          <DOMFolderItem name="阿蒙/赤龙/阿蒙/赤龙/阿蒙/赤龙" itemID="6b215088-00000f9d"/>
+          <DOMFolderItem name="阿蒙/赤龙/阿蒙/赤龙/阿蒙/赤龙/阿蒙" itemID="6b215088-00000f9e"/>
+          <DOMFolderItem name="阿蒙/赤龙/阿蒙/赤龙/阿蒙/赤龙/阿蒙/赤龙" itemID="6b215088-00000f9f"/>
+          <DOMFolderItem name="阿蒙/赤龙/阿蒙/赤龙/二阶段" itemID="6b214b7c-00000e28"/>
+          <DOMFolderItem name="阿蒙/赤龙/阿蒙/赤龙/一阶段" itemID="6b214b7b-00000e21" isExpanded="true"/>
           <DOMFolderItem name="阿蒙/地形灼烧发生器" itemID="6b1e5c9f-000013e7"/>
           <DOMFolderItem name="阿蒙/动画合集" itemID="6b1ad6e3-00001129"/>
           <DOMFolderItem name="阿蒙/二阶段" itemID="6b0a0000-132886ae"/>
@@ -12,6 +21,10 @@
           <DOMFolderItem name="阿蒙/二阶段/素材" itemID="6b1ad6e3-0000112b"/>
           <DOMFolderItem name="阿蒙/二阶段/特效文件" itemID="6b0a0000-616f8526"/>
           <DOMFolderItem name="阿蒙/火精灵" itemID="6b1ec827-7fffffff" isExpanded="true"/>
+          <DOMFolderItem name="阿蒙/火精灵/阿蒙" itemID="6b214b7a-00000d68"/>
+          <DOMFolderItem name="阿蒙/火精灵/阿蒙/火精灵" itemID="6b214b7a-00000d69"/>
+          <DOMFolderItem name="阿蒙/火精灵/阿蒙/火精灵/阿蒙" itemID="6b215089-0000108e"/>
+          <DOMFolderItem name="阿蒙/火精灵/阿蒙/火精灵/阿蒙/火精灵" itemID="6b215089-0000108f"/>
           <DOMFolderItem name="阿蒙/火焰背景素材" itemID="6b1c2fd1-000016ad"/>
           <DOMFolderItem name="阿蒙/眷属单刀" itemID="6b1e5c9f-000013a3"/>
           <DOMFolderItem name="阿蒙/眷属双刀" itemID="6b1e5c9f-00001371"/>
@@ -31,7 +44,11 @@
           <DOMFolderItem name="阿蒙/一阶段/原生/黑铁人马/怪物通用模板/新近战子弹定位元件/子弹素材" itemID="6b0a0000-12ec378d"/>
           <DOMFolderItem name="阿蒙/一阶段/原生/诺亚克隆兽" itemID="6b1ad6e3-00001128"/>
           <DOMFolderItem name="阿蒙/一阶段/原生/通用ai元件" itemID="6b1ad6e3-0000112a"/>
-          <DOMFolderItem name="阿蒙/伊夫利特" itemID="6b1ec827-3f38a15d" isExpanded="true"/>
+          <DOMFolderItem name="阿蒙/伊夫利特" itemID="6b1ec827-3f38a15d"/>
+          <DOMFolderItem name="阿蒙/伊夫利特/阿蒙" itemID="6b214b7b-00000e19" isExpanded="true"/>
+          <DOMFolderItem name="阿蒙/伊夫利特/阿蒙/伊夫利特" itemID="6b214b7b-00000e1a" isExpanded="true"/>
+          <DOMFolderItem name="阿蒙/伊夫利特/阿蒙/伊夫利特/阿蒙" itemID="6b21508a-00001136"/>
+          <DOMFolderItem name="阿蒙/伊夫利特/阿蒙/伊夫利特/阿蒙/伊夫利特" itemID="6b21508a-00001137"/>
           <DOMFolderItem name="阿蒙/重复项目文件夹" itemID="6b0a0000-01be192d"/>
           <DOMFolderItem name="阿蒙/子弹素材" itemID="6b0a0000-6c40fc82"/>
           <DOMFolderItem name="特效用" itemID="6b0a0000-7cf4d599"/>
@@ -48,52 +65,52 @@
           <DOMFolderItem name="小兵/黑炎骑士素材/怪物通用模板/新近战子弹定位元件/子弹素材" itemID="65ae79f3-00003b03"/>
      </folders>
      <media>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0001.png" itemID="6b1bedb8-00000a66" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0001.png" bitmapDataHRef="M 128 1758542678.dat" frameRight="4920" frameBottom="6000"/>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0002.png" itemID="6b0a0000-0ab9eec4" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0002.png" bitmapDataHRef="M 129 1758542678.dat" frameRight="4920" frameBottom="6000"/>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0003.png" itemID="6b0a0000-7512b750" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0003.png" bitmapDataHRef="M 130 1758542678.dat" frameRight="4920" frameBottom="6000"/>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0004.png" itemID="6b1bedb8-00000a67" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0004.png" bitmapDataHRef="M 131 1758542678.dat" frameRight="4920" frameBottom="6000"/>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0005.png" itemID="6b0a0000-2a48090f" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0005.png" bitmapDataHRef="M 132 1758542678.dat" frameRight="4920" frameBottom="6000"/>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0006.png" itemID="6b0a0000-3098eaf8" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0006.png" bitmapDataHRef="M 133 1758542678.dat" frameRight="4920" frameBottom="6000"/>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0007.png" itemID="6b1bedb8-00000a68" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0007.png" bitmapDataHRef="M 134 1758542678.dat" frameRight="4920" frameBottom="6000"/>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0008.png" itemID="6b0a0000-010be0eb" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0008.png" bitmapDataHRef="M 135 1758542678.dat" frameRight="4920" frameBottom="6000"/>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0009.png" itemID="6b1bedb8-00000a69" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0009.png" bitmapDataHRef="M 136 1758542678.dat" frameRight="4920" frameBottom="6000"/>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0010.png" itemID="6b1bedb8-00000a6a" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0010.png" bitmapDataHRef="M 137 1758542678.dat" frameRight="4920" frameBottom="6000"/>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0011.png" itemID="6b1bedb8-00000a6b" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0011.png" bitmapDataHRef="M 138 1758542678.dat" frameRight="4920" frameBottom="6000"/>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0012.png" itemID="6b1bedb8-00000a6c" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0012.png" bitmapDataHRef="M 139 1758542678.dat" frameRight="4920" frameBottom="6000"/>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0013.png" itemID="6b0a0000-36fecf9c" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0013.png" bitmapDataHRef="M 140 1758542678.dat" frameRight="4920" frameBottom="6000"/>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0014.png" itemID="6b1bedb8-00000a6d" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0014.png" bitmapDataHRef="M 141 1758542678.dat" frameRight="4920" frameBottom="6000"/>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0015.png" itemID="6b1bedb8-00000a6e" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0015.png" bitmapDataHRef="M 142 1758542678.dat" frameRight="4920" frameBottom="6000"/>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0016.png" itemID="6b1bedb8-00000a6f" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0016.png" bitmapDataHRef="M 143 1758542678.dat" frameRight="4920" frameBottom="6000"/>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0017.png" itemID="6b0a0000-09ab98fa" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0017.png" bitmapDataHRef="M 144 1758542678.dat" frameRight="4920" frameBottom="6000"/>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0018.png" itemID="6b0a0000-2d2c4604" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0018.png" bitmapDataHRef="M 145 1758542678.dat" frameRight="4920" frameBottom="6000"/>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0019.png" itemID="6b1bedb8-00000a70" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0019.png" bitmapDataHRef="M 146 1758542678.dat" frameRight="4920" frameBottom="6000"/>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0020.png" itemID="6b1bedb8-00000a71" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0020.png" bitmapDataHRef="M 147 1758542678.dat" frameRight="4920" frameBottom="6000"/>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0021.png" itemID="6b1bedb8-00000a72" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0021.png" bitmapDataHRef="M 148 1758542678.dat" frameRight="4920" frameBottom="6000"/>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0022.png" itemID="6b1bedb8-00000a73" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0022.png" bitmapDataHRef="M 149 1758542678.dat" frameRight="4920" frameBottom="6000"/>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0023.png" itemID="6b0a0000-6fea408a" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0023.png" bitmapDataHRef="M 150 1758542678.dat" frameRight="4920" frameBottom="6000"/>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0024.png" itemID="6b1bedb8-00000a74" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0024.png" bitmapDataHRef="M 151 1758542678.dat" frameRight="4920" frameBottom="6000"/>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0025.png" itemID="6b1bedb8-00000a75" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0025.png" bitmapDataHRef="M 152 1758542678.dat" frameRight="4920" frameBottom="6000"/>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0026.png" itemID="6b0a0000-4f1f3f9a" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0026.png" bitmapDataHRef="M 153 1758542678.dat" frameRight="4920" frameBottom="6000"/>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0027.png" itemID="6b1bedb8-00000a76" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0027.png" bitmapDataHRef="M 154 1758542678.dat" frameRight="4920" frameBottom="6000"/>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0028.png" itemID="6b0a0000-224fc911" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0028.png" bitmapDataHRef="M 155 1758542678.dat" frameRight="4920" frameBottom="6000"/>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0029.png" itemID="6b0a0000-23361a39" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0029.png" bitmapDataHRef="M 156 1758542678.dat" frameRight="4920" frameBottom="6000"/>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0030.png" itemID="6b1bedb8-00000a77" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0030.png" bitmapDataHRef="M 157 1758542678.dat" frameRight="4920" frameBottom="6000"/>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0031.png" itemID="6b0a0000-6fbbded5" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0031.png" bitmapDataHRef="M 158 1758542678.dat" frameRight="4920" frameBottom="6000"/>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0032.png" itemID="6b1bedb8-00000a78" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0032.png" bitmapDataHRef="M 159 1758542678.dat" frameRight="4920" frameBottom="6000"/>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0033.png" itemID="6b0a0000-70214831" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0033.png" bitmapDataHRef="M 160 1758542678.dat" frameRight="4920" frameBottom="6000"/>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0034.png" itemID="6b1bedb8-00000a79" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0034.png" bitmapDataHRef="M 161 1758542678.dat" frameRight="4920" frameBottom="6000"/>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0035.png" itemID="6b1bedb8-00000a7a" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0035.png" bitmapDataHRef="M 162 1758542678.dat" frameRight="4920" frameBottom="6000"/>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0036.png" itemID="6b1bedb8-00000a7b" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0036.png" bitmapDataHRef="M 163 1758542679.dat" frameRight="4920" frameBottom="6000"/>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0037.png" itemID="6b1bedb8-00000a7c" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0037.png" bitmapDataHRef="M 164 1758542679.dat" frameRight="4920" frameBottom="6000"/>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0038.png" itemID="6b1bedb8-00000a7d" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0038.png" bitmapDataHRef="M 165 1758542679.dat" frameRight="4920" frameBottom="6000"/>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0039.png" itemID="6b1bedb8-00000a7e" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0039.png" bitmapDataHRef="M 166 1758542679.dat" frameRight="4920" frameBottom="6000"/>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0040.png" itemID="6b0a0000-60d7347b" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0040.png" bitmapDataHRef="M 167 1758542679.dat" frameRight="4920" frameBottom="6000"/>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0041.png" itemID="6b1bedb8-00000a7f" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0041.png" bitmapDataHRef="M 168 1758542679.dat" frameRight="4920" frameBottom="6000"/>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0042.png" itemID="6b0a0000-4a8bae05" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0042.png" bitmapDataHRef="M 169 1758542679.dat" frameRight="4920" frameBottom="6000"/>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0043.png" itemID="6b1bedb8-00000a80" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0043.png" bitmapDataHRef="M 170 1758542679.dat" frameRight="4920" frameBottom="6000"/>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0044.png" itemID="6b0a0000-5c329b88" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0044.png" bitmapDataHRef="M 171 1758542679.dat" frameRight="4920" frameBottom="6000"/>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0045.png" itemID="6b1bedb8-00000a81" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0045.png" bitmapDataHRef="M 172 1758542679.dat" frameRight="4920" frameBottom="6000"/>
-          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0046.png" itemID="6b0a0000-0e657437" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0046.png" bitmapDataHRef="M 173 1758542679.dat" frameRight="4920" frameBottom="6000"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0001.png" itemID="6b1bedb8-00000a66" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0001.png" bitmapDataHRef="M 128 1758542678.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0002.png" itemID="6b0a0000-0ab9eec4" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0002.png" bitmapDataHRef="M 129 1758542678.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0003.png" itemID="6b0a0000-7512b750" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0003.png" bitmapDataHRef="M 130 1758542678.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0004.png" itemID="6b1bedb8-00000a67" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0004.png" bitmapDataHRef="M 131 1758542678.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0005.png" itemID="6b0a0000-2a48090f" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0005.png" bitmapDataHRef="M 132 1758542678.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0006.png" itemID="6b0a0000-3098eaf8" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0006.png" bitmapDataHRef="M 133 1758542678.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0007.png" itemID="6b1bedb8-00000a68" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0007.png" bitmapDataHRef="M 134 1758542678.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0008.png" itemID="6b0a0000-010be0eb" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0008.png" bitmapDataHRef="M 135 1758542678.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0009.png" itemID="6b1bedb8-00000a69" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0009.png" bitmapDataHRef="M 136 1758542678.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0010.png" itemID="6b1bedb8-00000a6a" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0010.png" bitmapDataHRef="M 137 1758542678.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0011.png" itemID="6b1bedb8-00000a6b" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0011.png" bitmapDataHRef="M 138 1758542678.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0012.png" itemID="6b1bedb8-00000a6c" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0012.png" bitmapDataHRef="M 139 1758542678.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0013.png" itemID="6b0a0000-36fecf9c" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0013.png" bitmapDataHRef="M 140 1758542678.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0014.png" itemID="6b1bedb8-00000a6d" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0014.png" bitmapDataHRef="M 141 1758542678.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0015.png" itemID="6b1bedb8-00000a6e" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0015.png" bitmapDataHRef="M 142 1758542678.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0016.png" itemID="6b1bedb8-00000a6f" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0016.png" bitmapDataHRef="M 143 1758542678.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0017.png" itemID="6b0a0000-09ab98fa" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0017.png" bitmapDataHRef="M 144 1758542678.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0018.png" itemID="6b0a0000-2d2c4604" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0018.png" bitmapDataHRef="M 145 1758542678.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0019.png" itemID="6b1bedb8-00000a70" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0019.png" bitmapDataHRef="M 146 1758542678.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0020.png" itemID="6b1bedb8-00000a71" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0020.png" bitmapDataHRef="M 147 1758542678.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0021.png" itemID="6b1bedb8-00000a72" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0021.png" bitmapDataHRef="M 148 1758542678.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0022.png" itemID="6b1bedb8-00000a73" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0022.png" bitmapDataHRef="M 149 1758542678.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0023.png" itemID="6b0a0000-6fea408a" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0023.png" bitmapDataHRef="M 150 1758542678.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0024.png" itemID="6b1bedb8-00000a74" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0024.png" bitmapDataHRef="M 151 1758542678.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0025.png" itemID="6b1bedb8-00000a75" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0025.png" bitmapDataHRef="M 152 1758542678.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0026.png" itemID="6b0a0000-4f1f3f9a" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0026.png" bitmapDataHRef="M 153 1758542678.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0027.png" itemID="6b1bedb8-00000a76" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0027.png" bitmapDataHRef="M 154 1758542678.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0028.png" itemID="6b0a0000-224fc911" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0028.png" bitmapDataHRef="M 155 1758542678.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0029.png" itemID="6b0a0000-23361a39" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0029.png" bitmapDataHRef="M 156 1758542678.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0030.png" itemID="6b1bedb8-00000a77" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0030.png" bitmapDataHRef="M 157 1758542678.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0031.png" itemID="6b0a0000-6fbbded5" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0031.png" bitmapDataHRef="M 158 1758542678.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0032.png" itemID="6b1bedb8-00000a78" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0032.png" bitmapDataHRef="M 159 1758542678.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0033.png" itemID="6b0a0000-70214831" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0033.png" bitmapDataHRef="M 160 1758542678.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0034.png" itemID="6b1bedb8-00000a79" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0034.png" bitmapDataHRef="M 161 1758542678.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0035.png" itemID="6b1bedb8-00000a7a" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0035.png" bitmapDataHRef="M 162 1758542678.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0036.png" itemID="6b1bedb8-00000a7b" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0036.png" bitmapDataHRef="M 163 1758542679.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0037.png" itemID="6b1bedb8-00000a7c" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0037.png" bitmapDataHRef="M 164 1758542679.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0038.png" itemID="6b1bedb8-00000a7d" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0038.png" bitmapDataHRef="M 165 1758542679.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0039.png" itemID="6b1bedb8-00000a7e" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0039.png" bitmapDataHRef="M 166 1758542679.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0040.png" itemID="6b0a0000-60d7347b" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0040.png" bitmapDataHRef="M 167 1758542679.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0041.png" itemID="6b1bedb8-00000a7f" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0041.png" bitmapDataHRef="M 168 1758542679.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0042.png" itemID="6b0a0000-4a8bae05" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0042.png" bitmapDataHRef="M 169 1758542679.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0043.png" itemID="6b1bedb8-00000a80" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0043.png" bitmapDataHRef="M 170 1758542679.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0044.png" itemID="6b0a0000-5c329b88" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0044.png" bitmapDataHRef="M 171 1758542679.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0045.png" itemID="6b1bedb8-00000a81" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0045.png" bitmapDataHRef="M 172 1758542679.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
+          <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0046.png" itemID="6b0a0000-0e657437" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0046.png" bitmapDataHRef="M 173 1758542679.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
           <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0047.png" itemID="6b0a0000-0f3c1290" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0047.png" bitmapDataHRef="M 174 1758542679.dat" frameRight="4920" frameBottom="6000"/>
           <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0048.png" itemID="6b1bedb8-00000a82" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0048.png" bitmapDataHRef="M 175 1758542679.dat" frameRight="4920" frameBottom="6000"/>
           <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0049.png" itemID="6b1bedb8-00000a83" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0049.png" bitmapDataHRef="M 176 1758542679.dat" frameRight="4920" frameBottom="6000"/>
@@ -136,6 +153,16 @@
           <Include href="阿蒙/部件/Symbol 312.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-4062f38b"/>
           <Include href="阿蒙/部件/Symbol 313.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-6245d99e"/>
           <Include href="阿蒙/部件/Symbol 314.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-0e533c5f"/>
+          <Include href="阿蒙/赤龙/阿蒙/赤龙/阿蒙/赤龙/阿蒙/赤龙/阿蒙/赤龙/阿蒙/赤龙/地面阴影.xml" loadImmediate="false" itemID="6b214b7d-00000e97" lastModified="1797344408"/>
+          <Include href="阿蒙/赤龙/阿蒙/赤龙/敌人-赤龙-二阶段.xml" itemID="6b214932-7fffffff" lastModified="1797346006"/>
+          <Include href="阿蒙/赤龙/阿蒙/赤龙/敌人-赤龙-一阶段.xml" itemID="6b21492d-7fffffff" lastModified="1797345900"/>
+          <Include href="阿蒙/赤龙/阿蒙/赤龙/二阶段/man-攻击.xml" loadImmediate="false" itemID="6b21492f-7fffffff" lastModified="1797345667"/>
+          <Include href="阿蒙/赤龙/阿蒙/赤龙/二阶段/man-死亡.xml" loadImmediate="false" itemID="6b214931-7fffffff" lastModified="1797346067"/>
+          <Include href="阿蒙/赤龙/阿蒙/赤龙/二阶段/man-移动.xml" loadImmediate="false" itemID="6b21492d-4b21938d" lastModified="1797343533"/>
+          <Include href="阿蒙/赤龙/阿蒙/赤龙/浮空控制块.xml" loadImmediate="false" itemID="6b214929-7fffffff" lastModified="1797343529"/>
+          <Include href="阿蒙/赤龙/阿蒙/赤龙/一阶段/man-攻击.xml" loadImmediate="false" itemID="6b21492b-7497c920" lastModified="1797345672"/>
+          <Include href="阿蒙/赤龙/阿蒙/赤龙/一阶段/man-死亡.xml" loadImmediate="false" itemID="6b21492c-3999111c" lastModified="1797345839"/>
+          <Include href="阿蒙/赤龙/阿蒙/赤龙/一阶段/man-移动.xml" loadImmediate="false" itemID="6b214929-32c6f6a0" lastModified="1797344672"/>
           <Include href="阿蒙/地形灼烧发生器 副本.xml" itemID="6b1e5ce2-0000155d"/>
           <Include href="阿蒙/地形灼烧发生器/控制.xml" loadImmediate="false" itemID="6b0ad070-0000d00a"/>
           <Include href="阿蒙/敌人-阿蒙-二阶段.xml" itemID="6b0a0000-3b8b78c1" lastModified="1797153414"/>
@@ -328,10 +355,10 @@
           <Include href="阿蒙/二阶段/思考标签.xml" loadImmediate="false" itemID="6b1bedb8-000009dc" lastModified="1745151929"/>
           <Include href="阿蒙/二阶段/特效文件/圆状气爆.xml" loadImmediate="false" itemID="6b0a0000-7426ff2d" lastModified="1729786145"/>
           <Include href="阿蒙/攻击动作.xml" loadImmediate="false" itemID="6b1bedb8-000009e4"/>
-          <Include href="阿蒙/火精灵/阿蒙/火精灵/man-攻击.xml" loadImmediate="false" itemID="6b1ee9e5-00000693" lastModified="1797255707"/>
-          <Include href="阿蒙/火精灵/阿蒙/火精灵/man-死亡.xml" loadImmediate="false" itemID="6b1ee9e5-00000694" lastModified="1797188461"/>
-          <Include href="阿蒙/火精灵/阿蒙/火精灵/man-移动.xml" loadImmediate="false" itemID="6b1ee9e5-00000692" lastModified="1797188273"/>
-          <Include href="阿蒙/火精灵/阿蒙/火精灵/敌人-火精灵.xml" itemID="6b1eed62-4fbc099c" lastModified="1797254122"/>
+          <Include href="阿蒙/火精灵/阿蒙/火精灵/阿蒙/火精灵/阿蒙/火精灵/man-攻击.xml" loadImmediate="false" itemID="6b1ee9e5-00000693" lastModified="1797255707"/>
+          <Include href="阿蒙/火精灵/阿蒙/火精灵/阿蒙/火精灵/阿蒙/火精灵/man-死亡.xml" loadImmediate="false" itemID="6b1ee9e5-00000694" lastModified="1797188461"/>
+          <Include href="阿蒙/火精灵/阿蒙/火精灵/阿蒙/火精灵/阿蒙/火精灵/man-移动.xml" loadImmediate="false" itemID="6b1ee9e5-00000692" lastModified="1797188273"/>
+          <Include href="阿蒙/火精灵/阿蒙/火精灵/阿蒙/火精灵/阿蒙/火精灵/敌人-火精灵.xml" itemID="6b1eed62-4fbc099c" lastModified="1797254122"/>
           <Include href="阿蒙/火焰背景.xml" loadImmediate="false" itemID="6b1c2fca-000016ac" lastModified="1797153165"/>
           <Include href="阿蒙/火焰背景素材/特效6.fla_1_265_2014-02-24 17&amp;#05812&amp;#0580420557.xml" itemIcon="1" loadImmediate="false" itemID="7fffffff-7fffffff" lastModified="1393233133"/>
           <Include href="阿蒙/火焰背景素材/特效6.fla_1_266_2014-02-24 17&amp;#05812&amp;#0580431263.xml" itemIcon="1" loadImmediate="false" itemID="7fffffff-53060359" lastModified="1393233133"/>
@@ -447,7 +474,7 @@
           <Include href="阿蒙/眷属双刀/Symbol 916.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d21f" lastModified="1797152730"/>
           <Include href="阿蒙/眷属双刀/Symbol 917.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d220" lastModified="1797152718"/>
           <Include href="阿蒙/眷属双刀/Symbol 918.xml" loadImmediate="false" itemID="6b0ad080-0000d221" lastModified="1722668398"/>
-          <Include href="阿蒙/眷属双刀/Symbol 919.xml" loadImmediate="false" itemID="6b0ad080-0000d222" lastModified="1797252436"/>
+          <Include href="阿蒙/眷属双刀/Symbol 919.xml" loadImmediate="false" itemID="6b0ad080-0000d222" lastModified="1797344610"/>
           <Include href="阿蒙/眷属双刀/Symbol 920.xml" loadImmediate="false" itemID="6b0ad080-0000d223" lastModified="1691432164"/>
           <Include href="阿蒙/眷属双刀/Symbol 921.xml" loadImmediate="false" itemID="6b0ad080-0000d224" lastModified="1691432164"/>
           <Include href="阿蒙/眷属双刀/Symbol 922.xml" loadImmediate="false" itemID="6b0ad080-0000d225" lastModified="1691432164"/>
@@ -525,10 +552,10 @@
           <Include href="阿蒙/一阶段/原生/黑铁人马/怪物通用模板/新近战子弹定位元件/子弹素材/Symbol 13.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-4c478e93"/>
           <Include href="阿蒙/一阶段/原生/黑铁人马/怪物通用模板/新近战子弹定位元件/子弹素材/Symbol 14.xml" loadImmediate="false" itemID="6b0a0000-20bc6260"/>
           <Include href="阿蒙/一阶段/原生/思考标签.xml" loadImmediate="false" itemID="6b1bedb8-000009e3"/>
-          <Include href="阿蒙/伊夫利特/阿蒙/伊夫利特/man-攻击.xml" loadImmediate="false" itemID="6b1ee9e6-00000696" lastModified="1797254507"/>
-          <Include href="阿蒙/伊夫利特/阿蒙/伊夫利特/man-死亡.xml" loadImmediate="false" itemID="6b1ee9e6-00000697" lastModified="1797252689"/>
-          <Include href="阿蒙/伊夫利特/阿蒙/伊夫利特/man-移动.xml" loadImmediate="false" itemID="6b1ee9e6-00000695" lastModified="1797252791"/>
-          <Include href="阿蒙/伊夫利特/阿蒙/伊夫利特/敌人-伊芙利特.xml" itemID="6b1eed62-7fffffff" lastModified="1797255780"/>
+          <Include href="阿蒙/伊夫利特/阿蒙/伊夫利特/阿蒙/伊夫利特/阿蒙/伊夫利特/man-攻击.xml" loadImmediate="false" itemID="6b1ee9e6-00000696" lastModified="1797344402"/>
+          <Include href="阿蒙/伊夫利特/阿蒙/伊夫利特/阿蒙/伊夫利特/阿蒙/伊夫利特/man-死亡.xml" loadImmediate="false" itemID="6b1ee9e6-00000697" lastModified="1797252689"/>
+          <Include href="阿蒙/伊夫利特/阿蒙/伊夫利特/阿蒙/伊夫利特/阿蒙/伊夫利特/man-移动.xml" loadImmediate="false" itemID="6b1ee9e6-00000695" lastModified="1797344344"/>
+          <Include href="阿蒙/伊夫利特/阿蒙/伊夫利特/阿蒙/伊夫利特/阿蒙/伊夫利特/敌人-伊芙利特.xml" itemID="6b1eed62-7fffffff" lastModified="1797344367"/>
           <Include href="阿蒙/阴影.xml" loadImmediate="false" itemID="6b1bedb8-000009ed"/>
           <Include href="阿蒙/重复项目文件夹/元件 1.xml" loadImmediate="false" itemID="6b0a0000-7fffffff" lastModified="1770046795"/>
           <Include href="阿蒙/子弹素材/Symbol 13.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-508ad1e5"/>
@@ -901,6 +928,7 @@
                     <SolidSwatchItem color="#F9B181" hue="16" saturation="217" brightness="178"/>
                     <SolidSwatchItem color="#F46504" hue="16" saturation="232" brightness="117"/>
                     <SolidSwatchItem color="#D40F4B" hue="228" saturation="209" brightness="107"/>
+                    <SolidSwatchItem color="#B93625" hue="5" saturation="160" brightness="105"/>
                </swatches>
           </swatchList>
      </swatchLists>
@@ -953,6 +981,7 @@
      </extendedSwatchLists>
      <PrinterSettings/>
      <publishHistory>
+          <PublishItem publishSize="4139584" publishTime="1797345929"/>
           <PublishItem publishSize="1904095" publishTime="1797254534"/>
           <PublishItem publishSize="1904081" publishTime="1797253455"/>
           <PublishItem publishSize="1175188" publishTime="1797153355"/>
@@ -972,6 +1001,5 @@
           <PublishItem publishSize="1009596" publishTime="1797006213"/>
           <PublishItem publishSize="1009647" publishTime="1797005944"/>
           <PublishItem publishSize="1009492" publishTime="1797002692"/>
-          <PublishItem publishSize="1009502" publishTime="1797002447"/>
      </publishHistory>
 </DOMDocument>
