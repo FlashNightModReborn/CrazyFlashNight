@@ -1,4 +1,4 @@
-// CfxBeamLightningPatch -- XL2 death laser drawn inside the SWF so the gun barrels can cover it.
+﻿// CfxBeamLightningPatch -- XL2 death laser drawn inside the SWF so the gun barrels can cover it.
 //
 // Why: the engine's ray renderer composites in the host (Unity) ABOVE every SWF layer, so a
 // native prism beam can never be occluded by the gun art. The ray config in bullets_cases.xml is

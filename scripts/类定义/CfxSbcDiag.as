@@ -1,4 +1,4 @@
-// CfxSbcDiag -- flight log and fill-failure latch for the SBC cannon patch.
+﻿// CfxSbcDiag -- flight log and fill-failure latch for the SBC cannon patch.
 //
 // Kept out of CfxSbcPatch so that class stays under the AVM1 32 KiB bytecode ceiling (one
 // jump island is already needed); nothing here touches the shell, the fire or the blast.

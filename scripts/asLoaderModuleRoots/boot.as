@@ -402,6 +402,7 @@ org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xpml21Controlle
 org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xl2Controller;
 org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannonController;
 org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.D12BastionController;
+org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GreatswordProtocolController;
 org.flashNight.arki.unit.UnitComponent.Initializer.UnifiedType61Runtime;
 org.flashNight.arki.ui.ModifierPanelService;
 org.flashNight.arki.ui.ModifierUnitFrameService;

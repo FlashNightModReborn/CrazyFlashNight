@@ -14,6 +14,7 @@ ADAPTERS = {
     "static": None, "blood": "血色光剑初始化", "vocalist": "主唱光剑初始化",
     "libra": "光剑天秤初始化", "inductor": "电感切割刃初始化",
     "lion": "光刀狮子初始化", "capricorn": "光刃摩羯初始化",
+    "greatsword": "大剑协议初始化",
 }
 BODY_USES = {"头部装备", "上装装备", "手部装备", "下装装备", "脚部装备"}
 GUN_USES = {"长枪", "手枪"}

@@ -66,7 +66,7 @@ test('EquipmentEmissiveAssetTest: flashlight, laser and all authored emissions',
     assert.ok(headlampModText.includes('头灯挂点') && headlampModText.includes('头部照明') && headlampModText.includes('不受持用武器限制'));
     const authored = Object.values(production.items).filter(item =>
         item.lifecycle?.attr_环境光?.init?.initRoutines === '装备自发光初始化');
-    assert.equal(authored.length, 30, 'existing AS2 source requires thirty authored independent emissions');
+    assert.equal(authored.length, 31, 'existing AS2 source requires thirty-one authored independent emissions');
     for (const item of authored) {
         assert.ok(E.EquipmentLightingInfoBuilder.build(ctx, item, null, false).join('').includes('【照明效果】'), item.name);
     }
@@ -246,4 +246,51 @@ test('single-target ray vulnerability and focusSingle/critShieldDrain render cle
     const focusLines = [];
     E.UseSwitchStatsBuilder.buildStatBlock(context(), focusLines, { lockOverride: { ammoConversion: 'focusSingle' } }, '');
     assert.ok(focusLines.join('').includes('聚能独芯弹'), focusLines.join(''));
+});
+
+test('Greatsword 316 protocol renders staged progress and unlocked archive across base and Black Claw tiers', () => {
+    const greatsword = production.items['大剑'];
+    assert.ok(greatsword, 'production catalog contains 大剑');
+
+    const buildSword = (value, calculatedOverride) => E.buildProjection({
+        version: 1,
+        kind: 'item',
+        itemName: '大剑',
+        value,
+        presentation: 'native',
+        projection: {
+            isEquipment: true,
+            isMaterial: false,
+            isInformation: false,
+            calculated: calculatedOverride === undefined ? greatsword : calculatedOverride,
+            baselineData: (calculatedOverride && calculatedOverride.data) ? calculatedOverride.data : greatsword.data,
+            registeredModName: null,
+            tierOptions: [],
+            drugEffects: [],
+            mods: {},
+            obtainRecords: []
+        }
+    }, production);
+
+    const preview = buildSword({ level: 1 }, null);
+    assert.ok(!preview.descHTML.includes('内部结构共振') && !preview.descHTML.includes('一诺成'), 'catalog preview preserves mystery');
+
+    const fresh = buildSword({ level: 1, mods: [] });
+    assert.ok(!fresh.descHTML.includes('内部结构共振') && !fresh.descHTML.includes('一诺成'), 'fresh 0-kill sword preserves mystery');
+
+    const grinding = buildSword({ level: 1, mods: [], certKills: 142 });
+    assert.ok(grinding.descHTML.includes('内部结构共振') && grinding.descHTML.includes('142/316'), grinding.descHTML);
+    assert.ok(!grinding.descHTML.includes('请维持交付标的存活'), 'grinding stage does not spoil full archive before 316');
+
+    const ready = buildSword({ level: 1, mods: [], certKills: 316, certUnlocked: true });
+    assert.ok(ready.descHTML.includes('一诺成 · 竞技人才交付保障协议') && ready.descHTML.includes('待兑现（316/316）'), ready.descHTML);
+    assert.ok(ready.descHTML.includes('请维持交付标的存活') && ready.descHTML.includes('100111100'), ready.descHTML);
+
+    const postActivate = buildSword({ level: 1, mods: [], certKills: 0, certUnlocked: true });
+    assert.ok(postActivate.descHTML.includes('认证进度：0/316') && postActivate.descHTML.includes('请维持交付标的存活'), postActivate.descHTML);
+
+    const blackClawCalc = { ...greatsword, icon: 'Codex-大剑黑爪', data: { ...greatsword.data, ...greatsword.data_claw } };
+    const blackClawReady = buildSword({ level: 13, tier: '黑爪', mods: [], certKills: 316, certUnlocked: true }, blackClawCalc);
+    assert.ok(blackClawReady.document.title.includes('[黑爪]') && blackClawReady.descHTML.includes('待兑现（316/316）'), blackClawReady.descHTML);
+    assert.ok(blackClawReady.descHTML.includes('交付保障协议待兑现或激活时持剑照亮近处'), blackClawReady.descHTML);
 });
