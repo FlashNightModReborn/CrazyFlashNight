@@ -7,7 +7,7 @@
           <DOMFolderItem name="BLACK/素材" itemID="6912b9f7-00001a8c"/>
           <DOMFolderItem name="button" itemID="659760e3-00000e95"/>
           <DOMFolderItem name="lochan" itemID="66e1bc59-00000cf1"/>
-          <DOMFolderItem name="NPC" itemID="68ee9351-000066d6" isExpanded="true"/>
+          <DOMFolderItem name="NPC" itemID="68ee9351-000066d6"/>
           <DOMFolderItem name="NPC/NPC-BLACK-L" itemID="6912b700-00001a5c"/>
           <DOMFolderItem name="NPC/NPC-BLACK-L/BLACK" itemID="6912b700-00001a5d"/>
           <DOMFolderItem name="NPC/NPC-BLACK-L/BLACK/素材" itemID="6912b700-00001a5e"/>
@@ -71,7 +71,7 @@
           <DOMFolderItem name="NPC/NPC-清水结衣/素材" itemID="6915c968-00001011" isExpanded="true"/>
           <DOMFolderItem name="NPC/NPC-王道" itemID="69121ead-00004c75"/>
           <DOMFolderItem name="NPC/NPC-王道/素材" itemID="69121ead-00004c76"/>
-          <DOMFolderItem name="NPC/NPC-武器大师" itemID="6a43421b-00000c50" isExpanded="true"/>
+          <DOMFolderItem name="NPC/NPC-武器大师" itemID="6a43421b-00000c50"/>
           <DOMFolderItem name="NPC/NPC-武器大师/素材" itemID="684481da-00000354"/>
           <DOMFolderItem name="NPC/NPC-云吞魔芋" itemID="69197c44-00002e91"/>
           <DOMFolderItem name="NPC/NPC-云吞魔芋/组件" itemID="69197c44-00002e92" isExpanded="true"/>
@@ -87,12 +87,12 @@
           <DOMFolderItem name="sprite/主角/枪械&amp;女体" itemID="668d6e2a-00003375"/>
           <DOMFolderItem name="ts-npc" itemID="66ad200c-00000fee"/>
           <DOMFolderItem name="动画" itemID="65f7e940-00000bc1"/>
-          <DOMFolderItem name="对话框UI" itemID="66346c29-000015d9"/>
+          <DOMFolderItem name="对话框UI" itemID="66346c29-000015d9" isExpanded="true"/>
           <DOMFolderItem name="对话框UI/Lee" itemID="66bdc806-00000970"/>
           <DOMFolderItem name="对话框UI/杰克霜精" itemID="65f801a0-00000b66"/>
           <DOMFolderItem name="对话框UI/杰克霜精/零件" itemID="65f482a0-00001ef3" isExpanded="true"/>
           <DOMFolderItem name="对话框UI/魔女" itemID="66bdc827-000009b8"/>
-          <DOMFolderItem name="对话框UI/新增头像（黑铁会）" itemID="65c1d263-00001eed" isExpanded="true"/>
+          <DOMFolderItem name="对话框UI/新增头像（黑铁会）" itemID="65c1d263-00001eed"/>
           <DOMFolderItem name="对话框UI/新增头像（黑铁会）/黑龙头像" itemID="65c1d303-00001f12"/>
           <DOMFolderItem name="对话框UI/新增头像（黑铁会）/黑铁游侠" itemID="65c4f6f4-0000220d"/>
           <DOMFolderItem name="发型" itemID="68423071-00000b24"/>
@@ -798,7 +798,7 @@
           <Include href="sprite/主角/枪械&amp;女体/Symbol 1180.xml" itemID="6597607e-0000089e" lastModified="1704196122"/>
           <Include href="sprite/主角/枪械&amp;女体/Symbol 1184.xml" itemID="6597607e-000008a1" lastModified="1704196122"/>
           <Include href="sprite/主角/枪械&amp;女体/Symbol 1188.xml" itemID="6597607e-000008a5" lastModified="1704196122"/>
-          <Include href="sprite/主角/枪械&amp;女体/Symbol 1197.xml" loadImmediate="false" itemID="6597607e-000008aa" lastModified="1741520071"/>
+          <Include href="sprite/主角/枪械&amp;女体/Symbol 1197.xml" loadImmediate="false" itemID="6597607e-000008aa" lastModified="1797359067"/>
           <Include href="sprite/主角/枪械&amp;女体/Symbol 1201.xml" itemID="6597607e-000008ad" lastModified="1704196122"/>
           <Include href="sprite/主角/枪械&amp;女体/Symbol 1205.xml" itemID="6597607e-000008b0" lastModified="1704196122"/>
           <Include href="sprite/主角/枪械&amp;女体/Symbol 1209.xml" itemID="6597607e-000008b4" lastModified="1704196122"/>
@@ -995,8 +995,8 @@
           <Include href="机械爪正面.xml" loadImmediate="false" itemID="67683d69-0000034e" lastModified="1734884713"/>
           <Include href="砍刀.xml" loadImmediate="false" itemID="66099719-0000407b" lastModified="1717253609"/>
           <Include href="轮子.xml" loadImmediate="false" itemID="67683bc4-000001e3" lastModified="1734884292"/>
-          <Include href="男变装-基本脸型.xml" loadImmediate="false" itemID="668be716-0000065a" lastModified="1726470590"/>
-          <Include href="头改.xml" loadImmediate="false" itemID="66f59217-0000567c" lastModified="1727369773"/>
+          <Include href="男变装-基本脸型.xml" loadImmediate="false" itemID="668be716-0000065a" lastModified="1797358878"/>
+          <Include href="头改.xml" loadImmediate="false" itemID="66f59217-0000567c" lastModified="1797358852"/>
           <Include href="拖拽动画.xml" loadImmediate="false" itemID="67aca330-0000212d" lastModified="1739367829"/>
           <Include href="拖拽动画2.xml" loadImmediate="false" itemID="67aca57c-0000214d" lastModified="1739367882"/>
           <Include href="外部立绘层.xml" loadImmediate="false" itemID="6865f8ba-00000dde" lastModified="1751513278"/>

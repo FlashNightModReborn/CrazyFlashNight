@@ -15,7 +15,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="as" color="#9933CC" current="true" isSelected="true" autoNamed="false">
+        <DOMLayer name="as" color="#9933CC" autoNamed="false">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <Actionscript>
@@ -96,7 +96,7 @@ this.man.头.头.装扮.gotoAndStop(人物表情);]]></script>
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 2" color="#8F66E5">
+        <DOMLayer name="Layer 2" color="#8F66E5" current="true" isSelected="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
@@ -135,7 +135,7 @@ this.man.头.头.装扮.gotoAndStop(人物表情);]]></script>
             </DOMFrame>
             <DOMFrame index="2" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="sprite/主角/Symbol 1224" name="man" centerPoint3DX="86.7" centerPoint3DY="200.7">
+                <DOMSymbolInstance libraryItemName="sprite/主角/Symbol 1224" name="man" selected="true" centerPoint3DX="86.7" centerPoint3DY="200.7">
                   <matrix>
                     <Matrix tx="-22.9" ty="-37.55"/>
                   </matrix>

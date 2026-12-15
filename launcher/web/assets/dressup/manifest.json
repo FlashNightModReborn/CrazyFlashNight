@@ -1,6 +1,6 @@
 {
   "schema": "cf7-dressup-manifest-v1",
-  "generatedAt": "2026-12-13T23:01:55+0800",
+  "generatedAt": "2026-12-16T02:42:36+0800",
   "genders": [
     "男",
     "女"
@@ -59202,9 +59202,9 @@
         "zoom": 4,
         "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/f84992cd_1.png",
-        "width": 252,
-        "height": 330,
+        "uri": "skins/f84992cd_1__0b8009beb4033f6a9b10.png",
+        "width": 283,
+        "height": 337,
         "playback": "static-first-frame",
         "sourceFrameCount": 10,
         "timelineScriptFrames": [
@@ -59216,60 +59216,60 @@
       },
       "frames": [
         {
-          "uri": "skins/f84992cd_1.png",
+          "uri": "skins/f84992cd_1__0b8009beb4033f6a9b10.png",
           "frame": 1,
           "sourceFrame": 1,
-          "width": 252,
-          "height": 330,
-          "originX": 125.0,
-          "originY": 162.4
+          "width": 283,
+          "height": 337,
+          "originX": 137.4,
+          "originY": 165.6
         }
       ],
       "expressions": {
         "普通": {
-          "uri": "skins/f84992cd_1.png",
+          "uri": "skins/f84992cd_1__0b8009beb4033f6a9b10.png",
           "frame": 1,
           "sourceFrame": 1,
-          "width": 252,
-          "height": 330,
-          "originX": 125.0,
-          "originY": 162.4
+          "width": 283,
+          "height": 337,
+          "originX": 137.4,
+          "originY": 165.6
         },
         "愤怒": {
-          "uri": "skins/f84992cd_expr_2.png",
+          "uri": "skins/f84992cd_expr_2__7dba3fa81b58cea47eb6.png",
           "frame": 2,
           "sourceFrame": 2,
-          "width": 252,
-          "height": 330,
-          "originX": 125.0,
-          "originY": 162.4
+          "width": 283,
+          "height": 337,
+          "originX": 137.4,
+          "originY": 165.6
         },
         "微笑": {
-          "uri": "skins/f84992cd_expr_3.png",
+          "uri": "skins/f84992cd_expr_3__44a302dd69d101643484.png",
           "frame": 3,
           "sourceFrame": 3,
-          "width": 252,
-          "height": 330,
-          "originX": 125.0,
-          "originY": 162.4
+          "width": 283,
+          "height": 337,
+          "originX": 137.4,
+          "originY": 165.6
         },
         "大笑": {
-          "uri": "skins/f84992cd_expr_4.png",
+          "uri": "skins/f84992cd_expr_4__5c5c285fabc4511f62e0.png",
           "frame": 4,
           "sourceFrame": 4,
-          "width": 252,
-          "height": 330,
-          "originX": 125.0,
-          "originY": 162.4
+          "width": 283,
+          "height": 337,
+          "originX": 137.4,
+          "originY": 165.6
         },
         "严肃": {
-          "uri": "skins/f84992cd_expr_5.png",
+          "uri": "skins/f84992cd_expr_5__4b81d0aa504076094a23.png",
           "frame": 5,
           "sourceFrame": 5,
-          "width": 252,
-          "height": 330,
-          "originX": 125.0,
-          "originY": 162.4
+          "width": 283,
+          "height": 337,
+          "originX": 137.4,
+          "originY": 165.6
         }
       },
       "defaultExpression": "普通",
@@ -59282,6 +59282,40 @@
           "大笑": 3,
           "严肃": 4
         }
+      },
+      "bakeProvenance": {
+        "source": "flashswf/arts/things0.swf",
+        "sourceSha256": "4c13f600c155e87ecf557979dcdbf7fcb0311e11da6eaf097b5cf0daac3b41be",
+        "rootId": 2865,
+        "linkage": "女变装-基本脸型",
+        "zoom": 4,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "8ad9c4a7098db600b96ad3cd30b453223060a09bb520c57207e4c90f497f8dca",
+        "placements": [],
+        "images": {
+          "skins/f84992cd_1__0b8009beb4033f6a9b10.png": {
+            "fileSha256": "0b8009beb4033f6a9b10c816578235e647236df10542f491f7c04ea20bd25c66",
+            "rgbaSha256": "4d9dd54948de9f3495b6da05b75b6d7c6f35f819dada880ceca473e2ecd7933b"
+          },
+          "skins/f84992cd_expr_2__7dba3fa81b58cea47eb6.png": {
+            "fileSha256": "7dba3fa81b58cea47eb6c541e2e5540df80a24f26784618a913065f1e6d13166",
+            "rgbaSha256": "47cbbac1193121e1507c2f6f575bcf0ae1438f236f4865601dd019001a8254a9"
+          },
+          "skins/f84992cd_expr_3__44a302dd69d101643484.png": {
+            "fileSha256": "44a302dd69d101643484146a7ddc62d15951cfe3e11ce258069f4e1b222d1e8d",
+            "rgbaSha256": "9341f4318f35dd8671ae19050627c284115b1263cc4c7ab74860028dd2c3d958"
+          },
+          "skins/f84992cd_expr_4__5c5c285fabc4511f62e0.png": {
+            "fileSha256": "5c5c285fabc4511f62e04896b13e8bbe03a78ac0be225e41080ab303add6e2d6",
+            "rgbaSha256": "ff3ec6e86bd186ec78bbd416622cd3e53c19f0caefb3f88d36531fc33c3735bd"
+          },
+          "skins/f84992cd_expr_5__4b81d0aa504076094a23.png": {
+            "fileSha256": "4b81d0aa504076094a23cac2a77d6b2b98dcf8488263ba8aa7e5c11dee139a62",
+            "rgbaSha256": "1fbf6c4a3df26fe6efbb8a7454d65e67a8b3cc1c63234c5ed345f8fdccc7f152"
+          }
+        },
+        "expressionPlanSha256": "67dfccb9e6240c4b57866d9aa52ec68d211e21cf025fbfb7a33a8156b0d05d6e"
       }
     },
     "女变装-夜行侦查上装上臂": {
@@ -120023,7 +120057,7 @@
         "zoom": 4,
         "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/db0204be_1.png",
+        "uri": "skins/db0204be_1__13228180ee4d26d21d65.png",
         "width": 252,
         "height": 316,
         "playback": "static-first-frame",
@@ -120037,7 +120071,7 @@
       },
       "frames": [
         {
-          "uri": "skins/db0204be_1.png",
+          "uri": "skins/db0204be_1__13228180ee4d26d21d65.png",
           "frame": 1,
           "sourceFrame": 1,
           "width": 252,
@@ -120048,7 +120082,7 @@
       ],
       "expressions": {
         "普通": {
-          "uri": "skins/db0204be_1.png",
+          "uri": "skins/db0204be_1__13228180ee4d26d21d65.png",
           "frame": 1,
           "sourceFrame": 1,
           "width": 252,
@@ -120057,7 +120091,7 @@
           "originY": 157.0
         },
         "愤怒": {
-          "uri": "skins/db0204be_expr_2.png",
+          "uri": "skins/db0204be_expr_2__9a638dc5699211c587be.png",
           "frame": 2,
           "sourceFrame": 2,
           "width": 252,
@@ -120066,7 +120100,7 @@
           "originY": 157.0
         },
         "微笑": {
-          "uri": "skins/db0204be_expr_3.png",
+          "uri": "skins/db0204be_expr_3__c1c51166ccd7e65cc6c0.png",
           "frame": 3,
           "sourceFrame": 3,
           "width": 252,
@@ -120075,7 +120109,7 @@
           "originY": 157.0
         },
         "大笑": {
-          "uri": "skins/db0204be_expr_4.png",
+          "uri": "skins/db0204be_expr_4__306f1a771dc734d05368.png",
           "frame": 4,
           "sourceFrame": 4,
           "width": 252,
@@ -120084,7 +120118,7 @@
           "originY": 157.0
         },
         "严肃": {
-          "uri": "skins/db0204be_expr_5.png",
+          "uri": "skins/db0204be_expr_5__5bb692d9fb2f16127297.png",
           "frame": 5,
           "sourceFrame": 5,
           "width": 252,
@@ -120103,6 +120137,40 @@
           "大笑": 3,
           "严肃": 4
         }
+      },
+      "bakeProvenance": {
+        "source": "flashswf/UI/对话框界面.swf",
+        "sourceSha256": "ecbb29ea2c70725a16c38ad25dbeb4806b28696522880d61615aed39494ca8e3",
+        "rootId": 45,
+        "linkage": "男变装-基本脸型",
+        "zoom": 4,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "8ad9c4a7098db600b96ad3cd30b453223060a09bb520c57207e4c90f497f8dca",
+        "placements": [],
+        "images": {
+          "skins/db0204be_1__13228180ee4d26d21d65.png": {
+            "fileSha256": "13228180ee4d26d21d657ef79d74a0fd7ff75127356a7e6abbffd2f51bd4a2ae",
+            "rgbaSha256": "680c2f50566cdb4747b601f3042f506fd0d034878eedee276533c518f66dcd4b"
+          },
+          "skins/db0204be_expr_2__9a638dc5699211c587be.png": {
+            "fileSha256": "9a638dc5699211c587be05f25599188a998fc03bda58fa523bb4f7a49e26c5fa",
+            "rgbaSha256": "64d61acf61721901ae72fe7350bf3bb47bcd495ecedb9f8bd92bb765a4a652a3"
+          },
+          "skins/db0204be_expr_3__c1c51166ccd7e65cc6c0.png": {
+            "fileSha256": "c1c51166ccd7e65cc6c08935303710097207b965f4c52f087ce7e7ae58ebc5d9",
+            "rgbaSha256": "a9320ce4a1b25d4e70c79294af09c365883d4656ec2b5bd23536ff49169e7334"
+          },
+          "skins/db0204be_expr_4__306f1a771dc734d05368.png": {
+            "fileSha256": "306f1a771dc734d053682d088b9aecce3d441dd07f11472bcd80b5ab7eaad045",
+            "rgbaSha256": "8146ca32779151dd036173cda095c4fdea42175f81fed2e2ae3a9db80bd00444"
+          },
+          "skins/db0204be_expr_5__5bb692d9fb2f16127297.png": {
+            "fileSha256": "5bb692d9fb2f16127297c03705bd73add185d487263931f6b517f30c6a874648",
+            "rgbaSha256": "368ec3a9df402d047ae62a845c100ed27c27a195b271b988210b3bfe294cc4f3"
+          }
+        },
+        "expressionPlanSha256": "67dfccb9e6240c4b57866d9aa52ec68d211e21cf025fbfb7a33a8156b0d05d6e"
       }
     },
     "男变装-复镕望远热感仪": {
