@@ -42,8 +42,8 @@ Python 3.10 + `numpy` / `pillow` / `opencv-python` / `vtracer`（本机 `py -3.1
 | 量化 | 最近邻映射到色板 + `medianBlur(3)` | — |
 | vtracer | `mode='polygon'`, `filter_speckle=4`, `layer_difference=1`, `length_threshold=4`, `corner_threshold=45`, `splice_threshold=35` | **`filter_speckle=18` 是糊图元凶**：只留 234 paths/72KB，脸/鳞/爪全被删；改 4 后 2445 paths/236KB。此前火精灵/伊夫利特的旧档也用过 18，后续若返工可按本工具重描 |
 
-**体积账**：高保真是拿体积换的。赤龙 33 帧 SVG 合计 9.6MB → XFL 展开约 27MB → 发布 SWF 从
-1.9MB 涨到约 7~8MB；CS6 编译仍可完成（VA 峰值见当日日志）。要让体积回退，优先把
+**体积账**：高保真是拿体积换的。赤龙 33 帧 SVG 合计 9.6MB → XFL 展开约 27MB → 2026-12-15 CS6 实测
+SWF 从 2.8MB 涨到 4.6MB（0 错 0 警，VA 峰值 42%）。要让体积回退，优先把
 `filter_speckle` 调到 5~6 或 `length_threshold` 调到 6，别降色数（降色脸部先崩）。
 
 ## 边界

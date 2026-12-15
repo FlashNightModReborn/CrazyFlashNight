@@ -61,6 +61,7 @@
 7. 仓外项目默认不入板，确需跟踪用散卡 + Blocker=timing。
 8. 按需核对：建卡不做全量前置审计，候选落 Inbox；转 Ready 前由派工者点查当时状态（点查不是审计）。验证门按[测试选择矩阵](testing-guide.md#select)与命中专题选择。
 9. 退出路径见 §2 关闭路径。
+10. 获授权收口时，逐卡读回 issue 关闭原因、Project 最终状态与归档结果；本任务临时树和沙盒的归档、注销及回收见 [授权收口操作](../.agents/skills/cfn-authorized-release-closeout/SKILL.md)。
 
 ## 6. 成本控制（防自我繁殖）
 
