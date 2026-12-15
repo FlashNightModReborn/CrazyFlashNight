@@ -26,6 +26,7 @@ param(
     [switch]$AutoStopReadOnlyPlayer,
     [switch]$OwnedReadOnlyHost,
     [switch]$OwnedDisposableSolHost,
+    [switch]$OwnedSceneReviveHost,
     [string]$SolFixtureConfigPath = '',
     [switch]$ExportAssetBitmaps
 )
@@ -259,6 +260,22 @@ if ($AutoStopReadOnlyPlayer -or $OwnedReadOnlyHost) {
         throw 'Automatic player cleanup is restricted to the reviewed read-only debt fixtures.'
     }
 }
+# Scene-revive uses a dedicated regression SOL. Keep it out of the read-only
+# allowlist and require a fresh, exclusively leased editor plus the exact suite.
+if ($OwnedSceneReviveHost) {
+    if ($AutoStopReadOnlyPlayer -or $OwnedReadOnlyHost -or $OwnedDisposableSolHost -or
+        $CompileTargetRelativePath -or $ExportAssetBitmaps -or $SolFixtureConfigPath -or
+        $DomainId -cne 'scene-revive' -or
+        $TemplateRelativePath -cne 'scripts/test-runners/scene-revive/TestLoader.as.template' -or
+        ($SuiteFqns -join ',') -cne 'org.flashNight.arki.scene.StageRunSessionTest' -or
+        ($SuiteRelativePaths -join ',') -cne 'scripts/类定义/org/flashNight/arki/scene/StageRunSessionTest.as' -or
+        ($AdditionalAsRelativePaths -join ',') -cne 'scripts/类定义/org/flashNight/arki/scene/StageRunSession.as,scripts/类定义/org/flashNight/arki/unit/Action/Huofeng/HuofengRunState.as') {
+        throw 'Owned scene host requires the exact scene-revive fixture.'
+    }
+    if (@(Get-Process -Name Flash -ErrorAction SilentlyContinue).Count -gt 0) {
+        throw 'Owned scene host requires a fresh editor. Existing editors are preserved.'
+    }
+}
 if ($OwnedDisposableSolHost) {
     $ownedSolSuites=@{
         'settings-sol-boundary'='org.flashNight.neur.Server.test.SettingsOwnedSolTest'
@@ -356,7 +373,7 @@ try {
         Write-Host ("[OK] {0} tracked runner static validation passed; compile skipped." -f
             $DomainId)
     } else {
-        if ($OwnedReadOnlyHost -or $OwnedDisposableSolHost -or $AutoStopReadOnlyPlayer) {
+        if ($OwnedReadOnlyHost -or $OwnedDisposableSolHost -or $OwnedSceneReviveHost -or $AutoStopReadOnlyPlayer) {
             $ownedHostIdentity = Start-Cf7OwnedReadOnlyTestHost -ScriptsDirectory $scriptsDir
             $ownedSourceDirectory = Join-Path $projectDir ('tmp/focused-testloader-recovery/' + $runId + '/owned-source')
             [void](New-Item -ItemType Directory -Path $ownedSourceDirectory -Force)
@@ -520,6 +537,9 @@ try {
                     -and $cleanupNativeTrace -match ('(?m)^FocusedTestRunId '+[regex]::Escape($DomainId)+' Complete: '+[regex]::Escape($runId)+'\r?$')
                 if($OwnedDisposableSolHost -and !$nativeTerminal) {
                     throw 'Owned SOL boundary is not known terminal; preserve player, source and uncertainty evidence.'
+                }
+                if ($OwnedSceneReviveHost -and !$behaviorTerminalObserved -and [IO.File]::Exists($intentPath)) {
+                    throw 'Scene regression has not reached its exact terminal. Preserve the owned editor and evidence.'
                 }
                 $cleanupAttempted = $true
                 $archiveDirectory = Join-Path $projectDir ('tmp/focused-testloader-recovery/' + $runId)

@@ -9,17 +9,23 @@ namespace CF7Launcher.Tests.Tasks
 {
     public sealed class StageOutcomeTaskTests
     {
-        private sealed class FakePresenter : IStageOutcomePresenter
+        private sealed class FakePresenter : IStageOutcomePresenter, IStageOutcomeIntentFeedback
         {
             public event Action<string, string, int> IntentRequested;
             public int ReadyCalls;
             public int ResetCalls;
             public readonly List<StageOutcomeState> States =
                 new List<StageOutcomeState>();
+            public readonly List<(string Intent, string RunId, int Revision)> FailedSends =
+                new List<(string, string, int)>();
 
             public void SetReady() { ReadyCalls++; }
             public void ApplyState(StageOutcomeState state) { States.Add(state); }
             public void ResetState() { ResetCalls++; }
+            public void OnIntentSendFailed(string intent, string runId, int expectedRevision)
+            {
+                FailedSends.Add((intent, runId, expectedRevision));
+            }
 
             public void Raise(string intent, string runId, int revision)
             {
@@ -273,7 +279,7 @@ namespace CF7Launcher.Tests.Tasks
                 {
                     ["task"] = "cmd",
                     ["action"] = "stageOutcomeSync",
-                    ["v"] = 3
+                    ["v"] = 5
                 }, JObject.Parse(sent[0].TrimEnd('\0')));
                 overlay.Raise("revive", "run.task.1", 4);
                 overlay.Raise("return_base", "run.task.1", 4);
@@ -364,6 +370,41 @@ namespace CF7Launcher.Tests.Tasks
                 Assert.Equal("resume_rewards", command.Value<string>("intent"));
                 Assert.Equal("run.task.1", command.Value<string>("runId"));
                 Assert.Equal(4, command.Value<int>("expectedRevision"));
+            }
+        }
+
+        [Fact]
+        public void ConnectionNegotiatesLegacyThenUpgradesAndReconcileIsReadOnly()
+        {
+            var sent = new List<JObject>();
+            using var task = new StageOutcomeTask(wire => {
+                sent.Add(JObject.Parse(wire.TrimEnd('\0'))); return true;
+            }, new FakePresenter());
+            task.OnClientReady();
+            task.RequestAuthoritativeSync("sync.42");
+            Assert.Equal(3, sent.Count);
+            Assert.All(sent, cmd => Assert.Equal("stageOutcomeSync", (string)cmd["action"]));
+            Assert.Equal(4, (int)sent[0]["v"]);
+            Assert.Equal(5, (int)sent[1]["v"]);
+            Assert.Null(sent[1]["syncId"]);
+            Assert.Equal("sync.42", (string)sent[2]["syncId"]);
+        }
+
+        [Fact]
+        public void SendFailureNotifiesIntentFeedbackAndSyncCanBeRequestedExplicitly()
+        {
+            var sent = new List<string>();
+            var overlay = new FakePresenter();
+            using (var task = new StageOutcomeTask(payload => { sent.Add(payload); return false; }, overlay))
+            {
+                overlay.Raise("revive", "run.task.1", 4);
+                var failed = Assert.Single(overlay.FailedSends);
+                Assert.Equal(("revive", "run.task.1", 4), failed);
+
+                task.RequestAuthoritativeSync("sync.42");
+                Assert.Equal("sync.42", JObject.Parse(sent[1].TrimEnd('\0')).Value<string>("syncId"));
+                Assert.Equal(2, sent.Count);
+                Assert.Equal(5, JObject.Parse(sent[1].TrimEnd('\0')).Value<int>("v"));
             }
         }
     }

@@ -53,6 +53,7 @@ namespace CF7Launcher.Guardian.Hud
         private const int ButtonPadX = 8;
 
         private const int AutoHideDelayMs = 500;
+        private const int HoverExpandDelayMs = 250;
         private const int ExpandAnimMs = 150;
         private const int CollapseAnimMs = 200;
         private const int ExpandClickCooldownMs = 600;
@@ -230,8 +231,14 @@ namespace CF7Launcher.Guardian.Hud
         private bool _otherMenuOpen;
         private int _otherMenuGroupIndex;
         private bool _chartVisible;
-        // 展开/收起动画期间保留最大合成矩形；实际命中仍只认 ScreenBounds。
+        // 展开/收起动画期间保留最大合成矩形；实际命中仍只认精确区域。
         private bool _reserveExpandedCompositeBounds;
+        private NotchInfoRowsWidget _detachedInfoRows;
+        private Func<bool> _isDecisionActiveProbe;
+        private bool _pointerInsideCollapsedBar;
+        private int _hoverIntentElapsedMs;
+        private bool _wasOverlayExpanded;
+        private Rectangle _lastOtherMenuRect = Rectangle.Empty;
 
         // widget-local hit rects（widget 自身 ScreenBounds 原点为 (0,0)）
         private Rectangle[] _buttonRects = new Rectangle[0];
@@ -263,6 +270,22 @@ namespace CF7Launcher.Guardian.Hud
         public event EventHandler BoundsOrVisibilityChanged;
         public event EventHandler RepaintRequested;
         public event EventHandler AnimationStateChanged;
+        public event EventHandler OverlayCoverageChanged;
+
+        public bool IsOverlayExpanded => _state != NotchState.Collapsed || _otherMenuOpen || _chartVisible;
+        private bool HasDetachedInfoRows => _detachedInfoRows != null;
+        private bool IsDecisionActive => _isDecisionActiveProbe != null && _isDecisionActiveProbe();
+
+        public void AttachInfoRowsWidget(NotchInfoRowsWidget infoRows)
+        {
+            _detachedInfoRows = infoRows;
+            FireBounds();
+        }
+
+        public void SetDecisionActiveProbe(Func<bool> probe)
+        {
+            _isDecisionActiveProbe = probe;
+        }
 
         #endregion
 
@@ -345,11 +368,15 @@ namespace CF7Launcher.Guardian.Hud
             {
                 if (_state == NotchState.Expanding || _state == NotchState.Collapsing) return true;
                 if (_state == NotchState.Expanded && _autoHideCountdown > 0) return true;
+                if (_pointerInsideCollapsedBar && !IsDecisionActive && (_state == NotchState.Collapsed || _state == NotchState.Collapsing) && _expandClickCooldown == 0) return true;
                 if (_expandClickCooldown > 0) return true;
                 if (_gold.Animating || _gold.DeltaElapsedMs < 1200) return true;
                 if (_kp.Animating || _kp.DeltaElapsedMs < 1200) return true;
-                if (_gameThrottleRemainingMs > 0 || _gameQueue.Count > 0) return true;
-                if (_infoRows.Count > 0) return true;
+                if (!HasDetachedInfoRows)
+                {
+                    if (_gameThrottleRemainingMs > 0 || _gameQueue.Count > 0) return true;
+                    if (_infoRows.Count > 0) return true;
+                }
                 // FPS sparkline / clock 走 stable refresh（每 250ms 重绘）；
                 // 这里强制需要 tick 推动 _stableRefreshElapsedMs 累加
                 if (_fpsBuffer != null && _fpsBuffer.HasData) return true;
@@ -368,6 +395,25 @@ namespace CF7Launcher.Guardian.Hud
             {
                 _expandClickCooldown -= dt;
                 if (_expandClickCooldown < 0) _expandClickCooldown = 0;
+            }
+
+            if (_pointerInsideCollapsedBar && !IsDecisionActive
+                && (_state == NotchState.Collapsed || _state == NotchState.Collapsing)
+                && ShouldStartHoverExpand(true, _expandClickCooldown))
+            {
+                _hoverIntentElapsedMs += dt;
+                if (_hoverIntentElapsedMs >= HoverExpandDelayMs)
+                {
+                    _hoverIntentElapsedMs = 0;
+                    _reserveExpandedCompositeBounds = true;
+                    _state = NotchState.Expanding;
+                    boundsChanged = true;
+                    needsPaint = true;
+                }
+            }
+            else if (!_pointerInsideCollapsedBar || IsDecisionActive)
+            {
+                _hoverIntentElapsedMs = 0;
             }
 
             switch (_state)
@@ -410,43 +456,46 @@ namespace CF7Launcher.Guardian.Hud
             if (TickCurrencySlot(_gold, dt)) needsPaint = true;
             if (TickCurrencySlot(_kp, dt)) needsPaint = true;
             if (_audioHudState != null && _audioHudState.Tick(dt)) needsPaint = true;
-            if (_gameThrottleRemainingMs > 0)
+            if (!HasDetachedInfoRows)
             {
-                _gameThrottleRemainingMs -= dt;
-                if (_gameThrottleRemainingMs <= 0)
+                if (_gameThrottleRemainingMs > 0)
                 {
-                    _gameThrottleRemainingMs = 0;
-                    DrainGameQueue();
-                    needsPaint = true;
-                    boundsChanged = true;
-                }
-            }
-
-            for (int i = _infoRows.Count - 1; i >= 0; i--)
-            {
-                _infoRows[i].AgeMs += dt;
-                if (_infoRows[i].PulseMs > 0)
-                {
-                    _infoRows[i].PulseMs -= dt;
-                    if (_infoRows[i].PulseMs < 0) _infoRows[i].PulseMs = 0;
-                    needsPaint = true;
-                }
-                if (_infoRows[i].PrevText != null)
-                {
-                    _infoRows[i].TransitionMs += dt;
-                    if (_infoRows[i].TransitionMs >= NotchInfoRow.TransitionDuration)
-                        _infoRows[i].PrevText = null;
-                    needsPaint = true;
-                }
-                if (!_infoRows[i].Persistent)
-                {
-                    _infoRows[i].RemainingMs -= dt;
-                    if (_infoRows[i].RemainingMs <= 0)
+                    _gameThrottleRemainingMs -= dt;
+                    if (_gameThrottleRemainingMs <= 0)
                     {
-                        _infoRows.RemoveAt(i);
+                        _gameThrottleRemainingMs = 0;
+                        DrainGameQueue();
+                        needsPaint = true;
                         boundsChanged = true;
                     }
-                    needsPaint = true;
+                }
+
+                for (int i = _infoRows.Count - 1; i >= 0; i--)
+                {
+                    _infoRows[i].AgeMs += dt;
+                    if (_infoRows[i].PulseMs > 0)
+                    {
+                        _infoRows[i].PulseMs -= dt;
+                        if (_infoRows[i].PulseMs < 0) _infoRows[i].PulseMs = 0;
+                        needsPaint = true;
+                    }
+                    if (_infoRows[i].PrevText != null)
+                    {
+                        _infoRows[i].TransitionMs += dt;
+                        if (_infoRows[i].TransitionMs >= NotchInfoRow.TransitionDuration)
+                            _infoRows[i].PrevText = null;
+                        needsPaint = true;
+                    }
+                    if (!_infoRows[i].Persistent)
+                    {
+                        _infoRows[i].RemainingMs -= dt;
+                        if (_infoRows[i].RemainingMs <= 0)
+                        {
+                            _infoRows.RemoveAt(i);
+                            boundsChanged = true;
+                        }
+                        needsPaint = true;
+                    }
                 }
             }
 
@@ -473,6 +522,7 @@ namespace CF7Launcher.Guardian.Hud
                 else FireRepaint();
             }
 
+            NotifyOverlayCoverageIfChanged();
             // 上一个 tick 后 WantsAnimationTick 可能从 true 转 false（无 animating slot / 通知耗尽）
             // FireAnimationStateChanged 让 NativeHud 重新评估是否停 _animTick
             FireAnimationStateChanged();
@@ -531,7 +581,27 @@ namespace CF7Launcher.Guardian.Hud
                     }
                     g.DrawImageUnscaled(_plateImage,0,0);
                 }
-                else NativeHudTheme.DrawNotchPlate(g,plateRect,scale,pillColor,toolbarH<=2);
+                else
+                {
+                    Color overlayFill = toolbarH > 2
+                        ? Color.FromArgb(246, pillColor.R, pillColor.G, pillColor.B)
+                        : pillColor;
+                    NativeHudTheme.DrawNotchPlate(g, plateRect, scale, overlayFill, toolbarH <= 2);
+                }
+                if (_pointerInsideCollapsedBar && _state == NotchState.Collapsed && IsDecisionActive)
+                {
+                    // R3：决策态下悬停折叠刘海仅青色描边高亮，不展开遮挡下层按钮
+                    using (GraphicsPath hiPath = NativeHudTheme.CreatePlatePath(
+                        new RectangleF(0.5f, 0.5f, Math.Max(1f, w - 1f), Math.Max(1f, pillH - 1f)),
+                        Math.Min(Px(NativeHudTheme.NotchChamferBase, scale), Math.Min(w, pillH) / 3f),
+                        NativeHudTheme.PlateCorners.BottomLeft | NativeHudTheme.PlateCorners.BottomRight))
+                    using (SolidBrush hiFill = new SolidBrush(Color.FromArgb(18, NativeHudTheme.AnchorCyan)))
+                    using (Pen hiPen = new Pen(Color.FromArgb(185, NativeHudTheme.AnchorCyan), NativeHudTheme.StrokePx(scale)))
+                    {
+                        g.FillPath(hiFill, hiPath);
+                        g.DrawPath(hiPen, hiPath);
+                    }
+                }
                 if (toolbarH > 2)
                 {
                     using (Pen separator = new Pen(NativeHudTheme.Separator, NativeHudTheme.StrokePx(scale)))
@@ -549,8 +619,12 @@ namespace CF7Launcher.Guardian.Hud
                     }
                     if (_otherMenuOpen)
                         DrawOtherMenu(g, w, pillH, scale, textFont);
+                    else
+                        _lastOtherMenuRect = Rectangle.Empty;
                 }
 
+                if (!HasDetachedInfoRows)
+                {
                 int rowPadX = Px(6, scale);
                 int scaledRowH = Px(RowH, scale);
                 int scaledRowGap = Px(RowGap, scale);
@@ -637,6 +711,7 @@ namespace CF7Launcher.Guardian.Hud
                         g.Restore(rowClip);
                     }
                 }
+                }
 
                 if (_chartVisible)
                 {
@@ -658,7 +733,30 @@ namespace CF7Launcher.Guardian.Hud
         public bool TryHitTest(Point screenPt)
         {
             Rectangle bounds = ScreenBounds;
-            return bounds.Width > 0 && bounds.Contains(screenPt);
+            if (bounds.Width <= 0 || bounds.Height <= 0 || !bounds.Contains(screenPt)) return false;
+            int localX = screenPt.X - bounds.X;
+            int localY = screenPt.Y - bounds.Y;
+            float vpX, vpY, vpW, vpH;
+            _mapper.CalcViewport(out vpX, out vpY, out vpW, out vpH);
+            float scale = GetScale(vpH);
+            float t = _expandProgress;
+            float eased = t * (2f - t);
+            int row1H = Px(CollapsedH, scale);
+            int toolbarH = _gameReady ? (int)(ExpandedToolbarHeight(scale, ToolbarRows.Length) * eased) : 0;
+            int pillH = row1H + toolbarH;
+            if (localY >= 0 && localY < pillH) return true;
+            if (_otherMenuOpen)
+            {
+                if (!_lastOtherMenuRect.IsEmpty && _lastOtherMenuRect.Contains(localX, localY)) return true;
+                int menuH = OtherMenuHeight(scale);
+                if (_lastOtherMenuRect.IsEmpty && localY >= pillH && localY < pillH + menuH) return true;
+            }
+            if (_chartVisible)
+            {
+                int chartH = ExpandedChartHeight(scale);
+                if (localY >= bounds.Height - chartH && localY < bounds.Height) return true;
+            }
+            return !HasDetachedInfoRows && _infoRows.Count > 0;
         }
 
         public void OnMouseEvent(MouseEventArgs e, MouseEventKind kind)
@@ -667,33 +765,33 @@ namespace CF7Launcher.Guardian.Hud
             if (bounds.Width <= 0) return;
             int localX = e.X - bounds.X;
             int localY = e.Y - bounds.Y;
+            float vpX, vpY, vpW, vpH;
+            _mapper.CalcViewport(out vpX, out vpY, out vpW, out vpH);
+            float scale = GetScale(vpH);
+            int row1H = Px(CollapsedH, scale);
 
             switch (kind)
             {
                 case MouseEventKind.Enter:
                 {
-                    bool canHoverExpand = _state == NotchState.Collapsed || _state == NotchState.Collapsing;
-                    if (ShouldStartHoverExpand(canHoverExpand, _expandClickCooldown))
-                    {
-                        _reserveExpandedCompositeBounds = true;
-                        _state = NotchState.Expanding;
-                        FireBounds();
-                        FireAnimationStateChanged();
-                    }
+                    bool prevInside = _pointerInsideCollapsedBar;
+                    _pointerInsideCollapsedBar = localY >= 0 && localY < row1H;
+                    if (_pointerInsideCollapsedBar && !prevInside) _hoverIntentElapsedMs = 0;
                     _autoHideCountdown = 0;
                     UpdateHoverButton(localX, localY);
+                    FireAnimationStateChanged();
                     FireRepaint();
                     break;
                 }
                 case MouseEventKind.Move:
                 {
-                    bool canHoverExpand = _state == NotchState.Collapsed || _state == NotchState.Collapsing;
-                    if (ShouldStartHoverExpand(canHoverExpand, _expandClickCooldown))
+                    bool nowInside = localY >= 0 && localY < row1H;
+                    if (nowInside != _pointerInsideCollapsedBar)
                     {
-                        _reserveExpandedCompositeBounds = true;
-                        _state = NotchState.Expanding;
-                        FireBounds();
+                        _pointerInsideCollapsedBar = nowInside;
+                        _hoverIntentElapsedMs = 0;
                         FireAnimationStateChanged();
+                        FireRepaint();
                     }
                     _autoHideCountdown = 0;
                     int prevHover = _hoverButtonIndex;
@@ -703,6 +801,8 @@ namespace CF7Launcher.Guardian.Hud
                 }
                 case MouseEventKind.Leave:
                 {
+                    _pointerInsideCollapsedBar = false;
+                    _hoverIntentElapsedMs = 0;
                     _hoverButtonIndex = -1;
                     if (_state == NotchState.Expanded || _state == NotchState.Expanding)
                     {
@@ -714,6 +814,8 @@ namespace CF7Launcher.Guardian.Hud
                 }
                 case MouseEventKind.Cancel:
                     ClearPointerDown();
+                    _pointerInsideCollapsedBar = false;
+                    _hoverIntentElapsedMs = 0;
                     _hoverButtonIndex = -1;
                     if (_state == NotchState.Expanded || _state == NotchState.Expanding)
                     {
@@ -749,6 +851,11 @@ namespace CF7Launcher.Guardian.Hud
 
         public void AddNotice(string category, string text, Color accentColor)
         {
+            if (HasDetachedInfoRows)
+            {
+                _detachedInfoRows.AddNotice(category, text, accentColor);
+                return;
+            }
             if (string.Equals(category, "game", StringComparison.Ordinal))
             {
                 AddGameNotice(text, accentColor);
@@ -762,6 +869,11 @@ namespace CF7Launcher.Guardian.Hud
 
         public void SetStatusItem(string id, string label, string subLabel, Color accentColor)
         {
+            if (HasDetachedInfoRows)
+            {
+                _detachedInfoRows.SetStatusItem(id, label, subLabel, accentColor);
+                return;
+            }
             string text = label;
             if (!string.IsNullOrEmpty(subLabel)) text += "  " + subLabel;
             UpsertRow(id, text, accentColor, true, 0);
@@ -772,6 +884,11 @@ namespace CF7Launcher.Guardian.Hud
 
         public void ClearStatusItem(string id)
         {
+            if (HasDetachedInfoRows)
+            {
+                _detachedInfoRows.ClearStatusItem(id);
+                return;
+            }
             RemoveRow(id);
             FireBounds();
             FireAnimationStateChanged();
@@ -816,6 +933,11 @@ namespace CF7Launcher.Guardian.Hud
         /// </summary>
         public void AgeTransientRowsForSuspend(int elapsedMs)
         {
+            if (HasDetachedInfoRows)
+            {
+                _detachedInfoRows.AgeTransientRowsForSuspend(elapsedMs);
+                return;
+            }
             _panelSuspended = false;
             // 挂起期间排队的 game 提示展示窗口已过：不补发
             _gameQueue.Clear();
@@ -851,7 +973,11 @@ namespace CF7Launcher.Guardian.Hud
             FireRepaint();
         }
 
-        internal void BeginPanelSuspend() { _panelSuspended = true; }
+        internal void BeginPanelSuspend()
+        {
+            if (HasDetachedInfoRows) { _detachedInfoRows.BeginPanelSuspend(); return; }
+            _panelSuspended = true;
+        }
 
         private void DrainGameQueue()
         {
@@ -1053,6 +1179,16 @@ namespace CF7Launcher.Guardian.Hud
                 ToggleNotchFromExpandButton();
                 return;
             }
+            if (IsDecisionActive && _state == NotchState.Collapsed && _gameReady)
+            {
+                float vpX, vpY, vpW, vpH;
+                _mapper.CalcViewport(out vpX, out vpY, out vpW, out vpH);
+                if (localY >= 0 && localY < Px(CollapsedH, GetScale(vpH)))
+                {
+                    ToggleNotchFromExpandButton();
+                    return;
+                }
+            }
             for (int i = 0; i < _buttonRects.Length; i++)
             {
                 if (_buttonRects[i].Contains(localX, localY))
@@ -1081,6 +1217,16 @@ namespace CF7Launcher.Guardian.Hud
             {
                 token.Kind = PointerActionKind.ExpandButton;
                 return token;
+            }
+            if (IsDecisionActive && _state == NotchState.Collapsed && _gameReady)
+            {
+                float vpX, vpY, vpW, vpH;
+                _mapper.CalcViewport(out vpX, out vpY, out vpW, out vpH);
+                if (localY >= 0 && localY < Px(CollapsedH, GetScale(vpH)))
+                {
+                    token.Kind = PointerActionKind.ExpandButton;
+                    return token;
+                }
             }
             for (int i = 0; i < _buttonRects.Length; i++)
             {
@@ -1307,7 +1453,7 @@ namespace CF7Launcher.Guardian.Hud
                 ? ExpandedToolbarHeight(scale, ToolbarRows.Length)
                 : 0;
             h = row1H + (int)(toolbarH * eased);
-            int rowCount = _infoRows.Count;
+            int rowCount = HasDetachedInfoRows ? 0 : _infoRows.Count;
             if (rowCount > 0)
                 h += rowCount * (Px(RowGap, scale) + Px(RowH, scale));
             if (_otherMenuOpen) h += OtherMenuHeight(scale);
@@ -1492,7 +1638,8 @@ namespace CF7Launcher.Guardian.Hud
             menuW = Math.Min(menuW, Math.Max(Px(120, scale), totalW - Px(RowPadX * 2, scale)));
             int x = totalW - Px(RowPadX, scale) - menuW;
             int menuH = OtherMenuHeight(scale);
-            NativeHudTheme.DrawPanel(g, new Rectangle(x, y, menuW, menuH), scale,
+            _lastOtherMenuRect = new Rectangle(x, y, menuW, menuH);
+            NativeHudTheme.DrawPanel(g, _lastOtherMenuRect, scale,
                 NativeHudTheme.PanelFillDense, Color.Empty, true);
 
             List<Rectangle> rects = new List<Rectangle>();
@@ -2301,16 +2448,26 @@ namespace CF7Launcher.Guardian.Hud
         private void FireBounds()
         {
             ClearPointerDown();
-            // 展开/收起期间一次性预留完整占位，Combo 不随每帧插值移动，也不进入菜单。
+            // ADR R3：刘海展开工具栏／子菜单／图表改为浮层覆盖，不再推动中上区布局；
+            // ReportNotchStableBottom 只反映折叠顶条（独立未拆离单测中保留内置信息行高度）。
             float vpX, vpY, vpW, vpH;
             _mapper.CalcViewport(out vpX, out vpY, out vpW, out vpH);
             float scale = GetScale(vpH);
-            GetSizeForProgress(_reserveExpandedCompositeBounds || _state != NotchState.Collapsed ? 1f : 0f,
-                out int reservedWidth, out int reservedHeight);
-            // 逐行取整后的真实高度才是权威，不能把 base 高度求和后再整体缩放。
-            HudZoneLayout.ReportNotchStableBottom(reservedHeight / scale);
+            int stableHeight = Px(CollapsedH, scale);
+            if (!HasDetachedInfoRows && _infoRows.Count > 0)
+                stableHeight += _infoRows.Count * (Px(RowGap, scale) + Px(RowH, scale));
+            HudZoneLayout.ReportNotchStableBottom(stableHeight / scale);
+            NotifyOverlayCoverageIfChanged();
             EventHandler h = BoundsOrVisibilityChanged;
             if (h != null) h(this, EventArgs.Empty);
+        }
+
+        private void NotifyOverlayCoverageIfChanged()
+        {
+            bool expandedNow = IsOverlayExpanded;
+            if (expandedNow == _wasOverlayExpanded) return;
+            _wasOverlayExpanded = expandedNow;
+            OverlayCoverageChanged?.Invoke(this, EventArgs.Empty);
         }
 
         internal static float StableBottomBase(int infoRowCount)
@@ -2409,7 +2566,8 @@ namespace CF7Launcher.Guardian.Hud
         }
 
         internal bool HasCompositeReservationForTest { get { return _reserveExpandedCompositeBounds; } }
-        internal IReadOnlyList<NotchInfoRow> InfoRowsForTest => _infoRows;
+        internal IReadOnlyList<NotchInfoRow> InfoRowsForTest =>
+            HasDetachedInfoRows ? _detachedInfoRows.InfoRowsForTest : _infoRows;
         internal bool IsOtherMenuOpenForTest { get { return _otherMenuOpen; } }
         internal int OtherMenuGroupIndexForTest { get { return _otherMenuGroupIndex; } }
         internal int OtherMenuItemCountForTest { get { return CountVisibleButtons(GetActiveOtherButtons()); } }

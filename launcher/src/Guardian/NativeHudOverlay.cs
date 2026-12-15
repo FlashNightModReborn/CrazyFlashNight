@@ -22,7 +22,7 @@ namespace CF7Launcher.Guardian
     /// - 实现 widget 容器、bounds union、request-frame timer、UiData 派发与 WM_NCHITTEST 路由
     /// - INotchSink/IToastSink 接口签名先 silent no-op（Phase 3 由 NotchWidget/ToastWidget 接管）
     /// </summary>
-    public partial class NativeHudOverlay : OverlayBase, INotchSink, IToastSink
+    public partial class NativeHudOverlay : OverlayBase, INotchSink, IToastSink, IStageObjectiveSink
     {
         internal Action<double, double, int, int> RenderTimingObserver;
         protected override bool IsClickThrough { get { return false; } }
@@ -95,6 +95,8 @@ namespace CF7Launcher.Guardian
 
         // NotchWidget 引用：AddWidget 时自动捕获，INotchSink.AddNotice/SetStatusItem/ClearStatusItem 路由到此
         private NotchWidget _notchWidget;
+        private NotchInfoRowsWidget _notchInfoRowsWidget;
+        private StageHubWidget _stageHubWidget;
         private int _suspendedAtMs;
 
         // 右侧条件槽只在这里做一次优先级仲裁；两个 widget 只消费同一个封闭 owner 投影。
@@ -229,12 +231,37 @@ namespace CF7Launcher.Guardian
 
         public void AddWidget(INativeHudWidget widget)
         {
+            AddWidgetInternal(widget, false);
+        }
+
+        /// <summary>
+        /// 在 NotchWidget 之前插入常驻只读 widget（如 PlayerHudReceiptWidget），
+        /// 保证展开后的刘海浮层永远位于其 Z-order 之上。若 NotchWidget 尚未注册则退化为 AddWidget。
+        /// </summary>
+        internal void AddWidgetBeforeNotch(INativeHudWidget widget)
+        {
+            AddWidgetInternal(widget, true);
+        }
+
+        private void AddWidgetInternal(INativeHudWidget widget, bool beforeNotch)
+        {
             if (widget == null) return;
             lock (_widgetsLock)
             {
-                _widgets.Add(widget);
+                if (beforeNotch && _notchWidget != null)
+                {
+                    int notchIdx = _widgets.IndexOf(_notchWidget);
+                    if (notchIdx >= 0) _widgets.Insert(notchIdx, widget);
+                    else _widgets.Add(widget);
+                }
+                else
+                {
+                    _widgets.Add(widget);
+                }
                 if (widget is ToastWidget) _toastWidget = (ToastWidget)widget;
                 if (widget is NotchWidget) _notchWidget = (NotchWidget)widget;
+                if (widget is NotchInfoRowsWidget) _notchInfoRowsWidget = (NotchInfoRowsWidget)widget;
+                if (widget is StageHubWidget) _stageHubWidget = (StageHubWidget)widget;
                 if (widget is RightContextWidget) _rightContextWidget = (RightContextWidget)widget;
                 if (widget is SafeExitPanelWidget) _safeExitPanelWidget = (SafeExitPanelWidget)widget;
                 if (widget is IUiDataConsumer) _uiDataConsumerCount++;
@@ -283,6 +310,8 @@ namespace CF7Launcher.Guardian
                 {
                     if (_toastWidget == widget) _toastWidget = null;
                     if (_notchWidget == widget) _notchWidget = null;
+                    if (_notchInfoRowsWidget == widget) _notchInfoRowsWidget = null;
+                    if (_stageHubWidget == widget) _stageHubWidget = null;
                     if (_rightContextWidget == widget) _rightContextWidget = null;
                     if (_safeExitPanelWidget == widget) _safeExitPanelWidget = null;
                     if (widget is IUiDataConsumer) _uiDataConsumerCount--;
@@ -465,8 +494,13 @@ namespace CF7Launcher.Guardian
         {
             InvalidateWholeBitmap();
             ReconcileRightContextSlotOwner();
-            if (FocusTrace.Enabled && _rightContextWidget != null)
-                FocusTrace.SetTarget(_rightContextWidget.ScreenBounds);
+            if (FocusTrace.Enabled)
+            {
+                if (_stageHubWidget != null && _stageHubWidget.RequestsStageDecision)
+                    FocusTrace.SetTarget(_stageHubWidget.ScreenBounds);
+                else if (_rightContextWidget != null)
+                    FocusTrace.SetTarget(_rightContextWidget.ScreenBounds);
+            }
             if (!_ready || FrontDoorVisible || _suspendedForPanel) return;
 
             INativeHudWidget[] snapshot;
@@ -516,25 +550,40 @@ namespace CF7Launcher.Guardian
         {
             RightContextWidget rightContext;
             SafeExitPanelWidget safeExit;
+            StageHubWidget stageHub;
             lock (_widgetsLock)
             {
                 rightContext = _rightContextWidget;
                 safeExit = _safeExitPanelWidget;
+                stageHub = _stageHubWidget;
             }
             _rightContextSlotOwner =
-                ResolveAndProjectRightContextSlotOwner(rightContext, safeExit);
+                ResolveAndProjectRightContextSlotOwner(rightContext, safeExit, stageHub);
         }
 
         /// <summary>
-        /// 右侧条件槽唯一仲裁点。先计算一个封闭 owner，再把同一个值投影给两个 widget；
-        /// widget 不得各自推断优先级。
+        /// 右侧条件槽唯一仲裁点（兼容双参旧测试）。
         /// </summary>
         internal static RightContextSlotOwner ResolveAndProjectRightContextSlotOwner(
             RightContextWidget rightContext,
             SafeExitPanelWidget safeExit)
         {
+            return ResolveAndProjectRightContextSlotOwner(rightContext, safeExit, null);
+        }
+
+        /// <summary>
+        /// 右侧条件槽与中上区关卡决策跨区仲裁点。
+        /// 关卡决策（StageHubWidget 或兼容态 RightContextWidget）存活时，安全退出面板与右侧提示槽统一让位，
+        /// 禁止同时存在两组互斥决策按钮。
+        /// </summary>
+        internal static RightContextSlotOwner ResolveAndProjectRightContextSlotOwner(
+            RightContextWidget rightContext,
+            SafeExitPanelWidget safeExit,
+            StageHubWidget stageHub)
+        {
             RightContextSlotOwner owner;
-            if (rightContext != null && rightContext.RequestsStageDecision)
+            if ((stageHub != null && stageHub.RequestsStageDecision)
+                || (rightContext != null && rightContext.RequestsStageDecision))
                 owner = RightContextSlotOwner.StageDecision;
             else if (safeExit != null && safeExit.RequestsTransactionDecision)
                 owner = RightContextSlotOwner.TransactionDecision;
@@ -1080,7 +1129,7 @@ namespace CF7Launcher.Guardian
                 uint messageTime = pointerTime;
                 long packed = m.LParam.ToInt64();
                 Point point = PointToScreen(new Point((short)packed, (short)(packed >> 16)));
-                var decision = HitTestScreen(point) as RightContextWidget;
+                var decision = HitTestScreen(point) as IStageDecisionInputBoundary;
                 bool current = !_suspendedForPanel && IsOwnerSessionForeground()
                     && (!_pointerBoundary.HasValue || PointerInputBoundary.IsCurrent(messageTime, _pointerBoundary.Value))
                     && (decision == null || PointerInputBoundary.IsCurrent(messageTime, decision.InputBoundaryTick));
@@ -1608,6 +1657,42 @@ namespace CF7Launcher.Guardian
             }
             tw.SetReady();
         }
+
+        #region IStageObjectiveSink
+
+        public void ApplyWaveUpdate(StageWaveSnapshot wave)
+        {
+            _stageHubWidget?.ApplyWaveUpdate(wave);
+        }
+
+        public void SetStageObjective(StageSecondaryObjective objective) => _stageHubWidget?.SetStageObjective(objective);
+
+        public void ClearWave()
+        {
+            _stageHubWidget?.ClearWave();
+        }
+
+        public void UpsertTimerPool(string id, int remainingSeconds, string label)
+        {
+            _stageHubWidget?.UpsertTimerPool(id, remainingSeconds, label);
+        }
+
+        public void ClearTimerPool(string id)
+        {
+            _stageHubWidget?.ClearTimerPool(id);
+        }
+
+        public void ClearAllTimerPools()
+        {
+            _stageHubWidget?.ClearAllTimerPools();
+        }
+
+        public void ResetOnDisconnect()
+        {
+            _stageHubWidget?.ResetOnDisconnect();
+        }
+
+        #endregion
 
         #endregion
 

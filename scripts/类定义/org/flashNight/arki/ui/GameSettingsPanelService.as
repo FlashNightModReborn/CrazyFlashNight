@@ -827,7 +827,7 @@ class org.flashNight.arki.ui.GameSettingsPanelService {
                 return fail("reserved_key");
             }
             if (isReservedKey(code)) {
-                // 历史存档可能早于面板保留键规则，已经持有 F1-F12/Esc。
+                // 历史存档可能早于面板保留键规则，已经持有 Enter/F1-F12/Esc。
                 // 完整 apply 必须允许原样携带该旧绑定，否则只改音量也会被卡死；
                 // 但任何新分配到保留键的请求仍然拒绝。
                 var current:Array = _root.键值设定[i];
@@ -1013,7 +1013,7 @@ class org.flashNight.arki.ui.GameSettingsPanelService {
     }
 
     private static function isReservedKey(code:Number):Boolean {
-        return code == 27 || (code >= 112 && code <= 123);
+        return code == 13 || code == 108 || code == 27 || (code >= 112 && code <= 123);
     }
 
     private static function hasOnly(value:Object, allowed:Array):Boolean {

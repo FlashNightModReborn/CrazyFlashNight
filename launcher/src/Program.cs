@@ -1915,6 +1915,9 @@ class Program
         NativePanelBackdrop backdrop = null;
         PanelHostController panelHost = null;
         CF7Launcher.Guardian.Hud.RightContextWidget rightContext = null;
+        CF7Launcher.Guardian.Hud.StageHubWidget stageHubWidget = null;
+        CF7Launcher.Guardian.Hud.NotchWidget notchWidget = null;
+        CF7Launcher.Guardian.Hud.NotchInfoRowsWidget notchInfoRowsWidget = null;
         CF7Launcher.Guardian.Hud.MapHudDataCatalog mapCatalog = CF7Launcher.Guardian.Hud.MapHudDataCatalog.FromPayload(null);
         CF7Launcher.Guardian.Hud.Loot.LootFeedWidget lootFeedWidget = null;
         CF7Launcher.Guardian.Hud.NpcMenuWidget npcMenuWidget = null;
@@ -2108,6 +2111,16 @@ class Program
             safeExitPanel =
                 new CF7Launcher.Guardian.Hud.SafeExitPanelWidget(form.FlashHostPanel, commandRouter);
             nativeHud.AddWidget(safeExitPanel);
+            // 中上区独立关卡中枢（作战波次/计时池 + 关卡决策/复活/内嵌交付分页），
+            // 注册在 NotchWidget 之前，确保刘海展开浮层稳定覆盖其上。
+            stageHubWidget = new CF7Launcher.Guardian.Hud.StageHubWidget(
+                form.FlashHostPanel,
+                lootIconCatalog,
+                Path.Combine(projectRoot, "flashswf", "portraits", "profiles"));
+            nativeHud.AddWidget(stageHubWidget);
+            // 刘海下层只读通知栈：按 HudZoneLayout 排布在 StageHub 下方，永不拦鼠标。
+            notchInfoRowsWidget = new CF7Launcher.Guardian.Hud.NotchInfoRowsWidget(form.FlashHostPanel);
+            nativeHud.AddWidget(notchInfoRowsWidget);
             CF7Launcher.Guardian.Hud.ComboWidget comboWidget =
                 new CF7Launcher.Guardian.Hud.ComboWidget(form.FlashHostPanel);
             nativeHud.AddWidget(comboWidget);
@@ -2124,12 +2137,12 @@ class Program
             lootFeedWidget =
                 new CF7Launcher.Guardian.Hud.Loot.LootFeedWidget(form.FlashHostPanel, lootIconCatalog);
             nativeHud.AddWidget(lootFeedWidget);
-            // NotchWidget：刘海栏（FPS 药丸 + 工具栏 + 通知栈 + 展开图表）。
+            // NotchWidget：刘海栏（FPS 药丸 + 展开工具栏浮层 + 展开图表）。
             // AudioHudState 在此成为 native HUD 唯一的 BGM 峰值历史；低频包络绘于 FPS 折线背景。
-            // INotchSink.AddNotice/SetStatusItem/ClearStatusItem 路由到此 widget。
+            // INotchSink.AddNotice/SetStatusItem/ClearStatusItem 路由到此 widget（内部转发至 notchInfoRowsWidget）。
             CF7Launcher.Guardian.Hud.AudioHudState audioHudState =
                 new CF7Launcher.Guardian.Hud.AudioHudState();
-            CF7Launcher.Guardian.Hud.NotchWidget notchWidget =
+            notchWidget =
                 new CF7Launcher.Guardian.Hud.NotchWidget(
                     form.FlashHostPanel, frameTask.FpsBuffer, projectRoot,
                     new Action(form.ToggleFullscreen),
@@ -2143,6 +2156,9 @@ class Program
                     audioHudState,
                     config.PreparationNavigationV1);
             notchWidget.SetCommandRouter(commandRouter);
+            notchWidget.AttachInfoRowsWidget(notchInfoRowsWidget);
+            notchWidget.SetDecisionActiveProbe(() => stageHubWidget.RequestsStageDecision);
+            notchWidget.OverlayCoverageChanged += delegate { stageHubWidget.NotifyOcclusionChanged(); };
             nativeHud.AddWidget(notchWidget);
             // native_interaction 交互浮层：文档 tooltip + NPC 菜单。AddWidget 尾部 =
             // 绘制最上 + 命中最先，盖住全部常驻控件；菜单再叠在 tooltip 之上。
@@ -2160,6 +2176,9 @@ class Program
                     File.ReadAllText(Path.Combine(projectRoot, "launcher", "data", "guidance-catalog.json"))));
             nativeHud.AddWidget(guidanceWidget);
             nativeHud.AddWidget(dialogueWidget);
+            dialogueWidget.BoundsOrVisibilityChanged += delegate { stageHubWidget.NotifyOcclusionChanged(); };
+            npcMenuWidget.BoundsOrVisibilityChanged += delegate { stageHubWidget.NotifyOcclusionChanged(); };
+            safeExitPanel.BoundsOrVisibilityChanged += delegate { stageHubWidget.NotifyOcclusionChanged(); };
             // webOverlay 的 toast/notch 出口固定指向 nativeHud：WebOverlayForm.AddMessage/AddNotice
             // 直接转发 _toastFallback / _notchFallback（= nativeHud），无需 ExecScript。
             webOverlay.SetFallback(nativeHud, nativeHud);
@@ -2539,15 +2558,25 @@ class Program
         dollBakeService.PortraitReady = key => { lootFeedWidget?.NotifyIconReady(key); playerHudRuntime?.NotifyPortraitReady(key); };
         LootFeedTask lootFeedTask = new LootFeedTask(lootFeedWidget, dollBakeService);
         StageOutcomeTask stageOutcomeTask = new StageOutcomeTask(
-            socketServer, rightContext);
+            socketServer, (IStageOutcomePresenter)stageHubWidget ?? rightContext);
+        if (stageHubWidget != null)
+        {
+            stageHubWidget.SetOverlayOcclusionProbes(
+                () => notchWidget != null && notchWidget.IsOverlayExpanded,
+                () => (safeExitPanel != null && safeExitPanel.Visible)
+                    || (npcMenuWidget != null && npcMenuWidget.Visible)
+                    || (dialogueWidget != null && dialogueWidget.Visible),
+                stageOutcomeTask.RequestAuthoritativeSync);
+        }
         // 兼容调用点：AudioTask 不再拥有 gain policy，SetToastSink 当前为 no-op，不能据此
         // 声称会发音量 warning。迁移期恢复入口与退出条件见 docs 中的存档编辑器事件记录。
         CF7Launcher.Tasks.AudioTask.SetToastSink(toastSink);
 
         // 快车道注入：F/R 前缀消息由 XmlSocketServer 直接分发到 FrameTask，绕过 MessageRouter
         socketServer.SetFrameHandler(frameTask);
-        // N/W 前缀快车道：通知 + 波次计时器 → Notch sink
+        // N 前缀快车道：通知 → Notch sink；W/T 前缀快车道：波次与计时池 → 关卡中枢 StageObjectiveSink
         socketServer.SetNotchHandler(notchSink);
+        if (nativeHud != null) socketServer.SetStageObjectiveHandler(nativeHud);
 
         // Task 注册（TaskRegistry = single source of truth）
         GomokuTask gomokuTask;
@@ -3201,6 +3230,18 @@ class Program
         // wire v2 能力握手：每代客户端 ready 时经代际绑定发送下发一次 dialogue_caps。
         socketServer.OnClientReadyForGeneration += nativeDialogueTask.PushCapsForGeneration;
         form.SetDialogueKeyboardSurface(key => worldCompositor.KeyboardBlockRequested ? null : nativeDialogueTask.CaptureKeyboardAction(key));
+        if (stageHubWidget != null)
+        {
+            nativeDialogueTask.DialogueClosed += stageHubWidget.NotifyContextChanged;
+            form.SetStageHubKeyProbe(key =>
+                worldCompositor.KeyboardBlockRequested
+                || (dialogueWidget != null && dialogueWidget.Visible)
+                || (npcMenuWidget != null && npcMenuWidget.Visible)
+                || (safeExitPanel != null && safeExitPanel.Visible)
+                || (notchWidget != null && notchWidget.IsOverlayExpanded)
+                    ? null
+                    : stageHubWidget.CaptureKeyboardAction(key));
+        }
 
         // === AI 对话内嵌插话（exe 存在即启用）===
         // 没有独立特性开关：只要 ragTerminalService 可用就构建输入浮窗、挂会话钩子与焦点门；
@@ -4557,7 +4598,8 @@ class Program
             harnessController = new AgentHarnessController(
                 harnessPolicy, form, launchFlow, agentControlTask, socketServer, harnessEvents,
                 webBridge, panelOpener, panelHost, modifierOverlay, frameTask, () => processManager.FlashProcess,
-                nativeDialogueTask.CaptureKeyboardAction, rightContext.TryClickVictoryReturnForAgent);
+                nativeDialogueTask.CaptureKeyboardAction,
+                stageHubWidget != null ? (Func<bool>)stageHubWidget.TryClickVictoryReturnForAgent : rightContext.TryClickVictoryReturnForAgent);
 
             harnessController.ObservePause = ObservePause;
             harnessController.RequestPause = () => commandRouter.Dispatch("PAUSE");

@@ -25,7 +25,7 @@ internal sealed class PlayerHudReceiptWidget : PlayerHudWidgetBase
     internal PlayerHudReceiptWidget(Control anchor, PlayerHudController controller) : base(anchor, controller)
     {
         _plate.AddPolygon(new PointF[] { new(0,0), new(300,0), new(300,12), new(293,19), new(7,19), new(0,12) });
-        _top = HudZoneLayout.ComboTop(HudZoneLayout.NotchStableBottom);
+        _top = HudZoneLayout.ReceiptTop();
         controller.StatusChanged += OnControllerStatus;
         HudZoneLayout.Changed += OnZoneChanged;
         OnStateChanged();
@@ -41,7 +41,7 @@ internal sealed class PlayerHudReceiptWidget : PlayerHudWidgetBase
 
     private void OnZoneChanged(object? sender, EventArgs args)
     {
-        float top = HudZoneLayout.ComboTop(HudZoneLayout.NotchStableBottom);
+        float top = HudZoneLayout.ReceiptTop();
         if (_top == top) return;
         _top = top;
         if (Visible) base.OnStateChanged();

@@ -59,7 +59,7 @@ namespace CF7Launcher.Tasks
                 _pendingCalls.Clear();
                 _settingsContext=admission.Context;_authorityOwner=admission.Owner;_authorityEpochPrefix=admission.Epoch;
                 _authorityEpoch=admission.Epoch+".1";_authorityBinding=Guid.NewGuid().ToString("N");_backendV2=supportsV2;
-                _authorityRoot=admission.Record==null ? null : (JObject)admission.Record.DeepClone();_authorityState=null;_authoritySnapshot=null;
+                _authorityRoot=admission.Record==null ? null : (JObject)admission.Record.DeepClone();_authorityState=null;_authoritySnapshot=null;_lastProjectedKeys=null;
                 _metadataBlocked=!admission.Allowed;_requiresReconcile=!admission.Allowed;_nonPreviewWritePending=false;_authorityBusy=false;
                 _authorityControlPending=false;
             }
@@ -324,7 +324,7 @@ namespace CF7Launcher.Tasks
                             && (bool)_authorityState["durable"] && !(bool)parsed.State["durable"];
                         if(!wouldDowngrade && parsed.State!=null && (_authorityState==null || parsed.Epoch!=_authorityEpoch || (long)parsed.State["revision"]>=(long)_authorityState["revision"])) {
                             _authorityState=(JObject)parsed.State.DeepClone();_authorityEpoch=parsed.Epoch;
-                            if(parsed.Snapshot!=null)_authoritySnapshot=(JObject)parsed.Snapshot.DeepClone();
+                            if(parsed.Snapshot!=null){_authoritySnapshot=(JObject)parsed.Snapshot.DeepClone();if(parsed.Snapshot["keys"] is JArray v2Keys)_lastProjectedKeys=(JArray)v2Keys.DeepClone();}
                         }
                         if(updated!=null && (call.Write || call.Command=="reconcile"))_authorityRoot=(JObject)updated.DeepClone();
                         if(call.Command=="snapshot" && parsed.Envelope["holdActive"]?.Type==JTokenType.Boolean

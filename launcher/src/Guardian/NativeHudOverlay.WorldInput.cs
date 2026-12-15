@@ -239,6 +239,7 @@ public partial class NativeHudOverlay
             string endpoint = hit.Widget switch
             {
                 NotchWidget => "hud.main.notch",
+                StageHubWidget => "hud.main.stage_hub",
                 NativeDialogueWidget => "hud.main.dialogue",
                 NpcMenuWidget => "hud.main.npc",
                 RightContextWidget => "hud.main.context",

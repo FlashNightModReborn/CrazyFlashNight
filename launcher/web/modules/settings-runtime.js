@@ -32,7 +32,7 @@
         return typeof value === 'number' && isFinite(value) && Math.floor(value) === value
             && value >= min && value <= max;
     }
-    function isReserved(code) { return code === 27 || (code >= 112 && code <= 123); }
+    function isReserved(code) { return code === 13 || code === 108 || code === 27 || (code >= 112 && code <= 123); }
     function usableLabel(value, fallback) {
         var label = typeof value === 'string' ? value.trim() : '';
         if (!label || label.toLowerCase() === 'undefined' || label.toLowerCase() === 'null')
@@ -356,7 +356,7 @@
     RequestMux.prototype.destroy = function() { this._mux.destroy(); };
     RequestMux.prototype.debugState = function() { return this._mux.debugState(); };
 
-    function validateKeyDraft(rows, allowedCodes) {
+    function validateKeyDraft(rows, allowedCodes, baselineKeys) {
         if (!Array.isArray(rows) || rows.length !== KEY_IDS.length)
             return {valid:false, error:'invalid_count', indexes:[]};
         var allowed = null;
@@ -374,8 +374,11 @@
             if (!row || row.id !== KEY_IDS[i] || !integer(row.keyCode, 0, 255)) {
                 invalid.push(i); continue;
             }
-            if (isReserved(row.keyCode) || (allowed && allowed[row.keyCode] !== true))
-                reserved.push(i);
+            if (isReserved(row.keyCode) || (allowed && allowed[row.keyCode] !== true)) {
+                var baseRow = Array.isArray(baselineKeys) ? baselineKeys[i] : null;
+                var unchangedLegacy = !!(baseRow && baseRow.id === row.id && baseRow.keyCode === row.keyCode);
+                if (!unchangedLegacy) reserved.push(i);
+            }
             if (seen[row.keyCode] !== undefined) {
                 conflicts.push(seen[row.keyCode]); conflicts.push(i);
             }

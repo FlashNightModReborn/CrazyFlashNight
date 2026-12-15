@@ -46,6 +46,18 @@ test("duplicate, Esc and F-key bindings fail without swap", () => {
   const f1 = runtime.copy(keys);
   f1[0].keyCode = 112;
   assert.strictEqual(runtime.validateKeyDraft(f1, allowed.concat({code:112,name:"F1"})).error, "reserved_key");
+  for (const enterCode of [13, 108]) {
+    const enter = runtime.copy(keys);
+    enter[0].keyCode = enterCode;
+    assert.strictEqual(runtime.isReservedKey(enterCode), true);
+    assert.strictEqual(runtime.validateKeyDraft(enter, allowed.concat({code:enterCode,name:"Enter"})).error, "reserved_key");
+    assert.strictEqual(runtime.validateKeyCandidate(keys, 0, enterCode, allowed.concat({code:enterCode,name:"Enter"})).error, "reserved_key");
+    // 旧存档未改动历史 Enter 绑定时允许 apply 透传（不锁死音量等其他设置），但新分配给其他动作仍拒绝
+    assert.strictEqual(runtime.validateKeyDraft(enter, allowed, enter).valid, true);
+    const reassigned = runtime.copy(enter);
+    reassigned[1].keyCode = enterCode;
+    assert.strictEqual(runtime.validateKeyDraft(reassigned, allowed, enter).error, "reserved_key");
+  }
 });
 
 test("legacy conflicts can be repaired one candidate at a time", () => {

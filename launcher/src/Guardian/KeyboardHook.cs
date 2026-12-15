@@ -149,10 +149,12 @@ namespace CF7Launcher.Guardian
         // 必须 O(1) 返回；实现侧异常按 false 处理，绝不让宿主代码异常逃出钩子回调。
         private volatile Func<bool> _interactionEscProbe;
         private volatile Func<uint, Action> _dialogueKeyProbe;
+        private volatile Func<uint, Action> _stageHubKeyProbe;
         private readonly HashSet<uint> _physicalKeysDown = new HashSet<uint>();
         private readonly HashSet<uint> _shortcutConsumedKeys = new HashSet<uint>();
         private readonly HashSet<uint> _dialogueConsumedKeys = new HashSet<uint>();
         public void SetDialogueKeyProbe(Func<uint, Action> probe) { _dialogueKeyProbe = probe; }
+        public void SetStageHubKeyProbe(Func<uint, Action> probe) { _stageHubKeyProbe = probe; }
         public void SetInteractionEscapeProbe(Func<bool> probe) { _interactionEscProbe = probe; }
 
         public bool TextInputActive => _r1?.CurrentTextLease.HasValue == true;
@@ -386,6 +388,16 @@ namespace CF7Launcher.Guardian
                     {
                         _dialogueConsumedKeys.Add(vk);
                         return TraceDecision(vk, msg, lParam, true, dialogueAction);
+                    }
+                    if (!InteractionEscActive)
+                    {
+                        Action stageHubAction = null;
+                        try { stageHubAction = _stageHubKeyProbe?.Invoke(vk); } catch { }
+                        if (stageHubAction != null)
+                        {
+                            _dialogueConsumedKeys.Add(vk);
+                            return TraceDecision(vk, msg, lParam, true, stageHubAction);
+                        }
                     }
                 }
 

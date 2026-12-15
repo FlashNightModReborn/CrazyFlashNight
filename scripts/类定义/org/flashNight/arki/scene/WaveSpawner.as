@@ -24,6 +24,7 @@ class org.flashNight.arki.scene.WaveSpawner {
     public var currentWave:Number = -1; // 当前波次
     public var countDownTime:Number = 0; // 当前计时
     public var waveTime:Number = 0; // 当前波次总时长
+    private var waveInitialEnemyCount:Number = 0; // 本波刷怪登记完成后的初始总敌数
 
     public var tickCount:Number;
 
@@ -95,6 +96,7 @@ class org.flashNight.arki.scene.WaveSpawner {
         currentWave = 0;
         countDownTime = 0;
         waveTime = 0;
+        waveInitialEnemyCount = 0;
 
         isActive = true;
         isFinished = false;
@@ -129,6 +131,7 @@ class org.flashNight.arki.scene.WaveSpawner {
         spawnPoints = null;
 
         finishRequirement = 0;
+        waveInitialEnemyCount = 0;
 
         getLeft = null;
         getRight = null;
@@ -154,6 +157,7 @@ class org.flashNight.arki.scene.WaveSpawner {
         currentWave = -1;
         countDownTime = 0;
         waveTime = 0;
+        waveInitialEnemyCount = 0;
         tickCount = 0;
         isFinished = false;
     }
@@ -185,30 +189,10 @@ class org.flashNight.arki.scene.WaveSpawner {
 
         finishRequirement = isNaN(subWaveInfo[0].FinishRequirement) ? 0 : subWaveInfo[0].FinishRequirement;
         countDownTime = 0;
-        if(currentWave < currentWave - 1 || Number(subWaveInfo[0].Duration) > 0){
+        if(Number(subWaveInfo[0].Duration) > 0){
             waveTime = Number(subWaveInfo[0].Duration);
         }else{
             waveTime = 0;
-        }
-
-        var 计时器状态 = "隐藏";
-        var timerStr:String = "";
-        if(waveTime > 0){
-            计时器状态 = "计时";
-            var min = Math.floor(waveTime / 60);
-            var sec = waveTime % 60;
-            var min_str = min < 10 ? "0" + min.toString() : min.toString();
-            var sec_str = sec < 10 ? "0" + sec.toString() : sec.toString();
-            timerStr = min_str + ":" + sec_str;
-        }
-        else if(totalWave > 1){
-            计时器状态 = "波次";
-        }
-
-        // 快车道推送到 C# 刘海 overlay：W{wave}|{total}|{mmss}|{state}|{enemyCount}
-        var sm:Object = _root.server;
-        if (sm.isSocketConnected) {
-            sm.sendSocketMessage("W" + (currentWave + 1) + "|" + totalWave + "|" + timerStr + "|" + 计时器状态 + "|" + getEnemyCount());
         }
 
         // 对于本轮要生成的出生点，记录其生成所需时长
@@ -249,9 +233,64 @@ class org.flashNight.arki.scene.WaveSpawner {
             }
         }
 
+        // 刷怪配额全部登记完成后再推送首帧结构化波次状态，消除首帧残敌=0跳变
+        var initialEnemies:Number = getEnemyCount();
+        waveInitialEnemyCount = initialEnemies > 0 ? Math.floor(initialEnemies) : 0;
+        pushWaveSnapshot(waveTime, waveInitialEnemyCount);
+
         // 发布波次开始事件
         org.flashNight.arki.scene.Cf6Type61Service.queueField(gameworld,currentWave+1,"primary");
         gameworld.dispatcher.publish("WaveStarted", currentWave);
+    }
+
+    private function pushWaveSnapshot(remainingSec:Number, enemyCount:Number):Void {
+        var sm:Object = _root.server;
+        if (sm == undefined || sm.isSocketConnected !== true) return;
+        var duration:Number = waveTime > 0 ? Math.floor(waveTime) : 0;
+        var rem:Number = remainingSec > 0 ? Math.floor(remainingSec) : 0;
+        var req:Number = isNaN(finishRequirement) ? 0 : Math.floor(finishRequirement);
+        var initE:Number = waveInitialEnemyCount > 0 ? Math.floor(waveInitialEnemyCount) : 0;
+        var curE:Number = enemyCount > 0 ? Math.floor(enemyCount) : 0;
+        if (!org.flashNight.arki.scene.StageRunSession.supportsStageHub()) {
+            sm.sendSocketMessage(legacyWaveFrame(currentWave + 1, totalWave, duration, rem, curE));
+            return;
+        }
+        var mode:String;
+        if (req < 0 && duration > 0) {
+            mode = "hold";
+        } else if (req < 0) {
+            mode = "event";
+        } else if (duration > 0) {
+            mode = "timed";
+        } else if (totalWave > 1) {
+            mode = "wave";
+        } else {
+            mode = "single";
+        }
+        var subIdx:Number = 0;
+        var subTotal:Number = 0;
+        if (stageManager != null) {
+            var count:Number = stageManager.getSubStageCount();
+            if (count > 1 && stageManager.currentStage >= 0) {
+                subIdx = stageManager.currentStage + 1;
+                subTotal = count;
+            }
+        }
+        sm.sendSocketMessage("W2|" + (currentWave + 1) + "|" + totalWave + "|"
+            + duration + "|" + rem + "|" + req + "|" + initE + "|" + curE
+            + "|" + mode + "|" + subIdx + "|" + subTotal);
+    }
+
+    /** 老启动器把 W2|... 当作第 2 波。握手前始终发送它能识别的固定格式。 */
+    public static function legacyWaveFrame(wave:Number, total:Number, duration:Number, remaining:Number, enemies:Number):String {
+        if (duration <= 0 && total <= 1) return "W隐藏";
+        var clock:String = "";
+        if (duration > 0) {
+            var minutes:Number = Math.floor(remaining / 60);
+            var seconds:Number = remaining % 60;
+            clock = (minutes < 10 ? "0" : "") + minutes + ":" + (seconds < 10 ? "0" : "") + seconds;
+        }
+        return "W" + wave + "|" + total + "|" + clock + "|" + (duration > 0 ? "计时" : "波次") + "|" + enemies;
     }
 
     public function tick():Void{
@@ -273,23 +312,8 @@ class org.flashNight.arki.scene.WaveSpawner {
         countDownTime++;
 
         var emenyCount = getEnemyCount();
-        var sm:Object = _root.server;
-
-        if(waveTime > 0){
-            var total_sec = waveTime - countDownTime;
-            var min = Math.floor(total_sec / 60);
-            var sec = total_sec % 60;
-            var min_str = min < 10 ? "0" + min.toString() : min.toString();
-            var sec_str = sec < 10 ? "0" + sec.toString() : sec.toString();
-            if (sm.isSocketConnected) {
-                sm.sendSocketMessage("W" + (currentWave + 1) + "|" + totalWave + "|" + min_str + ":" + sec_str + "|计时|" + emenyCount);
-            }
-        } else {
-            // 歼灭模式：也持续推送敌人数
-            if (sm.isSocketConnected) {
-                sm.sendSocketMessage("W" + (currentWave + 1) + "|" + totalWave + "||波次|" + emenyCount);
-            }
-        }
+        var total_sec:Number = waveTime > 0 ? (waveTime - countDownTime) : 0;
+        pushWaveSnapshot(total_sec, emenyCount);
 
         if (emenyCount <= finishRequirement || (waveTime > 0 && total_sec <= 0)){
             finishWave();

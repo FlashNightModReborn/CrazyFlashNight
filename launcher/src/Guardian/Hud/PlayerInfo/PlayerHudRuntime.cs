@@ -57,7 +57,7 @@ internal sealed class PlayerHudRuntime : IPanelHudCompanion, IDisposable
             _buffTooltip=new PlayerHudResourceTooltip(anchor,controller,true);
             _bottomWidget=new PlayerHudBottomWidget(anchor, controller, iconsRoot);
             _receipt=new PlayerHudReceiptWidget(anchor,controller);
-            existingHud.AddWidget(_receipt);
+            existingHud.AddWidgetBeforeNotch(_receipt);
             _sharedInput=new PlayerHudPointerInput(_bottomWidget,()=>_sharedActive && _bottom.SharedInputAvailable);
             _mainInput=shareMainHud?existingHud.CreateWorldInput(anchor):null;
             _bottom.AddWidget(_bottomWidget);

@@ -66,6 +66,7 @@ namespace CF7Launcher.Bus
         // 快车道处理器（由 Program.cs 在构造后注入）
         private CF7Launcher.Tasks.FrameTask _frameTask;
         private CF7Launcher.Guardian.INotchSink _notchOverlay;
+        private CF7Launcher.Guardian.Hud.IStageObjectiveSink _stageObjectiveSink;
         private readonly HashSet<string> _stageTimerStatusIds =
             new HashSet<string>(StringComparer.Ordinal);
         private SessionInputAuthority _inputAuthority;
@@ -136,7 +137,7 @@ namespace CF7Launcher.Bus
             _peerAuthority = peerAuthority
                 ?? throw new ArgumentNullException(
                     nameof(peerAuthority));
-            OnClientDisconnected += ClearStageTimerStatusItems;
+            OnClientDisconnected += HandleStageObjectiveTransportDisconnected;
         }
 
         public int CurrentGeneration { get { return _generation; } }
@@ -192,6 +193,11 @@ namespace CF7Launcher.Bus
         {
             ClearStageTimerStatusItems();
             _notchOverlay = notch;
+        }
+
+        public void SetStageObjectiveHandler(CF7Launcher.Guardian.Hud.IStageObjectiveSink sink)
+        {
+            _stageObjectiveSink = sink;
         }
 
         /// <summary>注入 U 前缀处理器（UI 数据透传到 WebView2）。</summary>
@@ -677,9 +683,16 @@ namespace CF7Launcher.Bus
                 if (prefix == 'W')
                 {
                     PerfTrace.Counter("socket.fastlane.W");
-                    // Wave timer 快车道：W{wave}|{total}|{mmss}|{state} 或 W隐藏
-                    if (_notchOverlay == null) return;
+                    // Wave timer 快车道：
+                    //   v1: W{wave}|{total}|{mmss}|{state}[|enemyCount] 或 W隐藏
+                    //   v2: W2|{wave}|{total}|{duration}|{remaining}|{finishReq}|{initialEnemies}|{enemyCount}|{mode}|{subIdx}|{subTotal}
                     string payload = message.Substring(1);
+                    if (_stageObjectiveSink != null)
+                    {
+                        HandleStageWaveFastLane(payload);
+                        return;
+                    }
+                    if (_notchOverlay == null) return;
                     if (payload == "隐藏")
                     {
                         _notchOverlay.ClearStatusItem("wave_timer");
@@ -814,10 +827,26 @@ namespace CF7Launcher.Bus
                 TrySendIfGen(response + "\0", respGen);
         }
 
-        /// <summary>
-        /// GameStage 计时池快车道。AS2 是倒计时和失败裁决的唯一权威，Host 只投影：
-        /// T+|id|remainingSeconds|displayName、T-|id、T!。
-        /// </summary>
+        /// <summary>W 前缀后的波次、隐藏指令或封闭的关卡目标代码。</summary>
+        internal bool HandleStageWaveFastLane(string payload)
+        {
+            var sink = _stageObjectiveSink;
+            if (sink == null || string.IsNullOrEmpty(payload)) return false;
+            if (payload.StartsWith("@|", StringComparison.Ordinal))
+            {
+                if (!CF7Launcher.Guardian.Hud.StageSecondaryObjective.TryParseStageCode(
+                        payload.Substring(2), out var objective)) return false;
+                sink.SetStageObjective(objective);
+                return true;
+            }
+            if (!CF7Launcher.Guardian.Hud.StageWaveSnapshot.TryParseFrame(payload, out bool clear, out var wave))
+                return false;
+            if (clear) sink.ClearWave();
+            else sink.ApplyWaveUpdate(wave);
+            return true;
+        }
+
+        /// <summary>AS2 裁决计时池，Host 只消费 T+、T- 和 T!。</summary>
         internal bool HandleStageTimerFastLane(string message)
         {
             if (message == "T!")
@@ -833,6 +862,11 @@ namespace CF7Launcher.Bus
             {
                 string id = message.Substring(3);
                 if (!IsValidStageTimerId(id)) return false;
+                if (_stageObjectiveSink != null)
+                {
+                    _stageObjectiveSink.ClearTimerPool(id);
+                    return true;
+                }
                 string statusId = "stage_timer:" + id;
                 _stageTimerStatusIds.Remove(statusId);
                 if (_notchOverlay != null)
@@ -853,6 +887,12 @@ namespace CF7Launcher.Bus
                 || remainingSeconds < 0 || remainingSeconds > 3600
                 || !IsValidStageTimerLabel(parts[3])) return false;
 
+            if (_stageObjectiveSink != null)
+            {
+                _stageObjectiveSink.UpsertTimerPool(poolId, remainingSeconds, parts[3]);
+                return true;
+            }
+
             string timerStatusId = "stage_timer:" + poolId;
             _stageTimerStatusIds.Add(timerStatusId);
             if (_notchOverlay != null)
@@ -872,8 +912,21 @@ namespace CF7Launcher.Bus
             return true;
         }
 
+        private void HandleStageObjectiveTransportDisconnected()
+        {
+            ClearStageTimerStatusItems();
+            if (_stageObjectiveSink != null)
+                _stageObjectiveSink.ResetOnDisconnect();
+            else if (_notchOverlay != null)
+                _notchOverlay.ClearStatusItem("wave_timer");
+        }
+
         private void ClearStageTimerStatusItems()
         {
+            if (_stageObjectiveSink != null)
+            {
+                _stageObjectiveSink.ClearAllTimerPools();
+            }
             if (_notchOverlay != null)
             {
                 foreach (string statusId in _stageTimerStatusIds)
@@ -1085,8 +1138,12 @@ namespace CF7Launcher.Bus
         /// 带返回值的发送：Write+Flush 成功返回 true，异常或未连接返回 false。
         /// 注意：true 仅代表本地写入成功，不等于 Flash 已收到（best-effort 语义）。
         /// </summary>
-        public bool TrySend(string data)
+        public bool TrySend(string data) => TrySend(data, out _);
+
+        // 一旦进入 Write 就不能从异常推断对端未执行。保留旧调用点的布尔接口。
+        internal bool TrySend(string data, out bool writeStarted)
         {
+            writeStarted = false;
             lock (_clientLock)
             {
                 if (_stream == null || _client == null || !_client.Connected)
@@ -1095,6 +1152,7 @@ namespace CF7Launcher.Bus
                 try
                 {
                     byte[] bytes = Encoding.UTF8.GetBytes(data);
+                    writeStarted = true;
                     _stream.Write(bytes, 0, bytes.Length);
                     _stream.Flush();
                     return true;

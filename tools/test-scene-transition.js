@@ -115,6 +115,8 @@ const snapshot=(phase='cover',revision=1,extra={})=>({type:'scene_transition',ve
             assert.equal(await p.locator('.loot-inventory-btn').isDisabled(),true);checks++;
             assert.equal(await p.locator('.loot-commit-bar button').isEnabled(),true);checks++;
             assert.equal(await p.locator('.loot-commit-bar button').textContent(),'完成结算');checks++;
+            assert.equal(await p.locator('.loot-commit-bar button').getAttribute('data-hotkey-hint'),'Enter');checks++;
+            assert.equal(await p.evaluate(()=>document.activeElement===document.querySelector('.loot-workbench')),true);checks++;
             const rect=await p.locator('#transition-report').boundingBox();assert.ok(rect.x>=0&&rect.y>=0&&rect.x+rect.width<=1024&&rect.y+rect.height<=576);checks++;
             await p.locator('.item-grid-mode-option[data-layout-mode=full]').click();
             assert.equal(await p.evaluate(sectionsDoNotOverlap),true,'full records must not overlap');checks++;
@@ -127,11 +129,16 @@ const snapshot=(phase='cover',revision=1,extra={})=>({type:'scene_transition',ve
             assert.equal(await p.locator('.loot-settlement-metrics em').first().isVisible(),true);checks++;
             await p.locator('[data-settlement-side-tab=materials]').click();
             await p.locator('.loot-settlement-material-toolbar input').fill('金属');
+            assert.equal(await p.locator('.loot-commit-bar button').getAttribute('data-hotkey-hint'),null);checks++;
+            await p.keyboard.press('Enter');
+            assert.equal(await p.evaluate(()=>outbox.filter(m=>m.verb==='closeReport').length),0);checks++;
             await p.evaluate(()=>document.querySelector('.loot-settlement-report-scroll').scrollTop=80);
             await p.waitForFunction(()=>outbox.some(m=>m.type==='scene_transition_report_view'
                 &&m.viewState.density==='full'&&m.viewState.rightTab==='materials'&&m.viewState.materialSearch==='金属'&&m.viewState.scrollTop===80));checks++;
             await p.screenshot({path:path.join(artifacts,reduced?'report-original-layout-loading-reduced.png':'report-original-layout-loading.png')});
-            await p.locator('.loot-commit-bar button').click();
+            await p.evaluate(()=>document.querySelector('.loot-workbench').focus());
+            await p.waitForFunction(()=>document.querySelector('.loot-commit-bar button').getAttribute('data-hotkey-armed')==='true');
+            await p.keyboard.press('Enter');
             assert.equal(await p.locator('.loot-commit-bar button').isDisabled(),true);checks++;
             await p.keyboard.press('Escape');await p.keyboard.press('Escape');
             assert.equal(await p.evaluate(()=>outbox.filter(m=>m.verb==='closeReport').length),1);checks++;

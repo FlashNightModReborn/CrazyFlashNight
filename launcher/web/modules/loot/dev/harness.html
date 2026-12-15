@@ -1675,6 +1675,147 @@ function activeResponse(message){var response=common(message);response.snapshots
     ok('clipped maximum cash remains available as the full exact integer in the shared explanation',
       PanelTooltip.getElement().textContent.indexOf('9,007,199,254,740,954')>=0);
     Panels.forceClose();await delay();
+
+    // Stage settlement Enter channel: single-path shortcut, 700ms default arming,
+    // repeat/modifier/secondary-focus/modal/blocked guards, and map_chest exclusion.
+    var prevEnterArmingMs=window.__LOOT_PANEL_CONFIG__&&window.__LOOT_PANEL_CONFIG__.enterArmingMs;
+    if(!window.__LOOT_PANEL_CONFIG__)window.__LOOT_PANEL_CONFIG__={};
+    window.__LOOT_PANEL_CONFIG__.enterArmingMs=90;
+    try{
+      // 1) map_chest never activates the settlement Enter shortcut or keycap
+      resetAuthority(false);__mode='normal';
+      Panels.open('loot',init('enter-map-negative'));
+      await waitFor(function(){return LootPanel.debugState().phase==='active'});
+      await delay(120);
+      var mapCta=document.querySelector('[data-commit-primary]');
+      var mapWritesBefore=tasks('claim').length+tasks('claimBatch').length+tasks('close').length;
+      document.querySelector('.loot-workbench').focus();
+      document.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));
+      await delay(30);
+      ok('map_chest never exposes or fires the settlement Enter shortcut',
+        !mapCta.hasAttribute('data-hotkey-hint')
+        &&LootPanel.debugState().settlementEnter===null
+        &&tasks('claim').length+tasks('claimBatch').length+tasks('close').length===mapWritesBefore);
+      Panels.forceClose();await delay();
+
+      // 2) Stashed report: initial focus off closeButton, arming window & repeat/modifier guard, then Enter finishes
+      resetAuthority(false);__mode='normal';
+      authority.loot=[empty(0),empty(1),empty(2)];
+      var enterStashedInit=settlementInit('enter-stashed');
+      enterStashedInit.report.rewardStashed=true;
+      var stashedClosesBefore=tasks('close').length;
+      Panels.open('loot',enterStashedInit);
+      await waitFor(function(){return LootPanel.debugState().phase==='active'});
+      var stashedRoot=document.querySelector('.loot-workbench');
+      var stashedCta=document.querySelector('[data-commit-primary]');
+      var stashedCloseBtn=document.querySelector('.loot-close-btn');
+      var stashedInitialFocusSafe=document.activeElement===stashedRoot&&document.activeElement!==stashedCloseBtn;
+      var stashedKeycapDuringArm=stashedCta.textContent==='完成结算'
+        &&stashedCta.getAttribute('data-hotkey-hint')==='Enter'
+        &&stashedCta.getAttribute('data-hotkey-armed')==='false';
+      document.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));
+      await delay(20);
+      var blockedBeforeArm=tasks('close').length===stashedClosesBefore&&Panels.getActive()==='loot';
+      await waitFor(function(){return stashedCta.getAttribute('data-hotkey-armed')==='true'},400);
+      document.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',repeat:true,bubbles:true,cancelable:true}));
+      document.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',ctrlKey:true,bubbles:true,cancelable:true}));
+      await delay(25);
+      var blockedRepeatAndModifier=tasks('close').length===stashedClosesBefore&&Panels.getActive()==='loot';
+      // Focusing a secondary control hides the keycap and yields Enter
+      stashedCloseBtn.focus();
+      var hiddenOnCloseFocus=!stashedCta.hasAttribute('data-hotkey-hint');
+      stashedRoot.focus();
+      var restoredOnRootFocus=stashedCta.getAttribute('data-hotkey-hint')==='Enter'
+        &&stashedCta.getAttribute('data-hotkey-armed')==='true';
+      document.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));
+      await waitFor(function(){return Panels.getActive()===null&&authority.terminal});
+      ok('stashed settlement protects initial focus, arming window, repeat/modifier, secondary focus, then closes on Enter',
+        stashedInitialFocusSafe&&stashedKeycapDuringArm&&blockedBeforeArm&&blockedRepeatAndModifier
+        &&hiddenOnCloseFocus&&restoredOnRootFocus
+        &&tasks('close').length===stashedClosesBefore+1
+        &&tasks('close').slice(-1)[0].abandon===false,
+        JSON.stringify({stashedInitialFocusSafe:stashedInitialFocusSafe,stashedKeycapDuringArm:stashedKeycapDuringArm,
+          blockedBeforeArm:blockedBeforeArm,blockedRepeatAndModifier:blockedRepeatAndModifier,
+          hiddenOnCloseFocus:hiddenOnCloseFocus,restoredOnRootFocus:restoredOnRootFocus}));
+
+      // 3) Unstashed settlement with rewards: Enter runs claimBatch and auto-closes cleanly
+      resetAuthority(false);__mode='normal';
+      authority.loot=[occupied(0,'强化石','enter.claim.0'),occupied(1,'急救包','enter.claim.1'),empty(2)];
+      var enterClaimBatchesBefore=tasks('claimBatch').length,enterClaimClosesBefore=tasks('close').length;
+      Panels.open('loot',settlementInit('enter-claim-all'));
+      await waitFor(function(){return LootPanel.debugState().phase==='active'});
+      var claimCta=document.querySelector('[data-commit-primary]');
+      await waitFor(function(){return claimCta.getAttribute('data-hotkey-armed')==='true'},400);
+      // Opening Help modal hides keycap and blocks Enter; closing Help re-arms 90ms
+      document.querySelector('[data-workbench-help]').click();
+      var hiddenInModal=!claimCta.hasAttribute('data-hotkey-hint');
+      document.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));
+      var modalBlockedClaim=tasks('claimBatch').length===enterClaimBatchesBefore;
+      document.querySelector('.workbench-modal [data-action="close"]').click();
+      document.querySelector('.loot-workbench').focus();
+      var rearmedAfterModal=claimCta.getAttribute('data-hotkey-armed')==='false';
+      await waitFor(function(){return claimCta.getAttribute('data-hotkey-armed')==='true'},400);
+      document.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));
+      await waitFor(function(){return Panels.getActive()===null&&authority.terminal&&authority.terminal.kind==='CONSUMED'});
+      ok('unstashed settlement Enter claims all remaining rewards and auto-closes while respecting modals and re-arming',
+        hiddenInModal&&modalBlockedClaim&&rearmedAfterModal
+        &&tasks('claimBatch').length===enterClaimBatchesBefore+1
+        &&tasks('close').length===enterClaimClosesBefore+1
+        &&tasks('close').slice(-1)[0].abandon===false,
+        JSON.stringify({hiddenInModal:hiddenInModal,modalBlockedClaim:modalBlockedClaim,rearmedAfterModal:rearmedAfterModal}));
+
+      // 4) Capacity-blocked settlement (target_full -> 整理背包): multi-choice state withdraws Enter completely
+      resetAuthority(true);__mode='full';
+      authority.loot=[occupied(0,'强化石','enter.full.0'),empty(1),empty(2)];
+      Panels.open('loot',settlementInit('enter-blocked'));
+      await waitFor(function(){return LootPanel.debugState().phase==='active'});
+      var blockedCta=document.querySelector('[data-commit-primary]');
+      await waitFor(function(){return blockedCta.getAttribute('data-hotkey-armed')==='true'},400);
+      document.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));
+      await waitFor(function(){return LootPanel.debugState().blockReason==='target_full'&&LootPanel.debugState().claimAll===false});
+      await delay(120);
+      var blockedOrgBefore=LootPanel.debugState().organizerActive;
+      var blockedWritesBefore=tasks('claim').length+tasks('claimBatch').length+tasks('close').length;
+      document.querySelector('.loot-workbench').focus();
+      document.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));
+      await delay(30);
+      ok('capacity-blocked settlement withdraws Enter keycap and refuses to open organizer or close on Enter',
+        blockedCta.textContent==='整理背包'
+        &&!blockedCta.hasAttribute('data-hotkey-hint')
+        &&LootPanel.debugState().settlementEnter.action===''
+        &&!blockedOrgBefore&&!LootPanel.debugState().organizerActive
+        &&tasks('claim').length+tasks('claimBatch').length+tasks('close').length===blockedWritesBefore);
+      // Close button still suspends/retains cleanly when blocked
+      document.querySelector('.loot-close-btn').click();
+      await waitFor(function(){return Panels.getActive()===null&&authority.suspended});
+      ok('capacity-blocked settlement still allows explicit close-retain via ×',authority.suspended===true);
+
+      // 5) reconcile_required: close is blocked, reconcile is sole readonly action -> Enter triggers query only
+      resetAuthority(false);__mode='close_ack_lost';
+      authority.loot=[empty(0),empty(1),empty(2)];
+      var enterRecInit=settlementInit('enter-reconcile');
+      enterRecInit.report.rewardStashed=true;
+      Panels.open('loot',enterRecInit);
+      await waitFor(function(){return LootPanel.debugState().phase==='active'});
+      var recCta=document.querySelector('[data-commit-primary]');
+      await waitFor(function(){return recCta.getAttribute('data-hotkey-armed')==='true'},400);
+      var recClosesBefore=tasks('close').length,recQueriesBefore=tasks('query').length;
+      document.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));
+      await waitFor(function(){return LootPanel.debugState().phase==='reconcile_required'});
+      var recArmedReset=recCta.textContent==='重新核对'
+        &&recCta.getAttribute('data-hotkey-hint')==='Enter'
+        &&recCta.getAttribute('data-hotkey-armed')==='false';
+      await waitFor(function(){return recCta.getAttribute('data-hotkey-armed')==='true'},400);
+      document.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));
+      await waitFor(function(){return Panels.getActive()===null&&tasks('query').length===recQueriesBefore+1});
+      ok('reconcile_required re-arms Enter as the sole readonly query action without replaying writes',
+        recArmedReset&&tasks('query').length===recQueriesBefore+1&&tasks('close').length===recClosesBefore+1);
+      Panels.forceClose();await delay();
+    }finally{
+      if(prevEnterArmingMs===undefined)delete window.__LOOT_PANEL_CONFIG__.enterArmingMs;
+      else window.__LOOT_PANEL_CONFIG__.enterArmingMs=prevEnterArmingMs;
+    }
+
     __currentReport=fiscal.report;Panels.open('loot',fiscal);await waitFor(function(){return LootPanel.debugState().phase==='active'});
     window.__qaFiscalInit=fiscal;
     var result={passed:checks.filter(function(x){return x.ok}).length,total:checks.length,checks:checks};window.__qaResult=result;window.__qaDone=true;document.getElementById('qa-output').textContent=JSON.stringify(result,null,2)

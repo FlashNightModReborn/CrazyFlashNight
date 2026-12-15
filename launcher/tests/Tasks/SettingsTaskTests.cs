@@ -208,6 +208,31 @@ namespace CF7Launcher.Tests.Tasks
                     Assert.Null(legacyPerformance.Send("apply", invalid));
                     Assert.Equal("invalid_payload", Assert.Single(legacyPerformance.Web).Value<string>("error"));
                 }
+                foreach (int enterCode in new[] { 13, 108 })
+                {
+                    using (var enterRejected = new Harness())
+                    {
+                        JObject invalid = ApplyPayload();
+                        invalid["keys"][0]["keyCode"] = enterCode;
+                        Assert.Null(enterRejected.Send("apply", invalid));
+                        Assert.Equal("invalid_payload", Assert.Single(enterRejected.Web).Value<string>("error"));
+                    }
+                    using (var enterLegacy = new Harness())
+                    {
+                        JObject snapSent = enterLegacy.Send("snapshot", new JObject { ["v"] = 1 });
+                        JObject snapResp = SnapshotResponse(snapSent.Value<int>("callId"));
+                        snapResp["keys"][0]["keyCode"] = enterCode;
+                        enterLegacy.Task.HandleFlashResponse(snapResp, delegate { });
+                        enterLegacy.Web.Clear();
+
+                        JObject apply = ApplyPayload();
+                        apply["keys"][0]["keyCode"] = enterCode;
+                        JObject sentApply = enterLegacy.Send("apply", apply, "web.settings.2");
+                        Assert.Equal(2, enterLegacy.Flash.Count);
+                        Assert.Equal("settingsApply", sentApply.Value<string>("action"));
+                        Assert.Equal(enterCode, sentApply["keys"][0].Value<int>("keyCode"));
+                    }
+                }
             }
         }
 

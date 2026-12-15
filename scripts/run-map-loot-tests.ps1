@@ -41,7 +41,8 @@ $compileLease = $null
 $runId = [System.Guid]::NewGuid().ToString('N')
 $expectedServicePassCount = 198
 $expectedPlannerPassCount = 12
-$expectedStagePassCount = 947
+$expectedStagePassCount = (Import-PowerShellDataFile -LiteralPath (Join-Path $PSScriptRoot 'test-runners/scene-revive/expected-counts.psd1')).StageRunSessionTest
+if ($expectedStagePassCount -isnot [int] -or $expectedStagePassCount -lt 1) { throw 'Expected StageRunSessionTest count missing.' }
 $expectedPassCount = $expectedServicePassCount + $expectedPlannerPassCount + $expectedStagePassCount
 
 function Get-EvidenceIdentity([string]$Path) {

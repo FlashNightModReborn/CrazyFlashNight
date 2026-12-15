@@ -301,6 +301,41 @@ class org.flashNight.arki.ui.GameSettingsPanelServiceTest {
         });
         check(!reassigned.success && reassigned.error == "reserved_key",
             "new assignments to reserved function keys remain rejected");
+
+        // Enter (13) 与小键盘 Enter (108) 同属保留键：不在 allowedKeyCodes，新绑定拒绝，历史旧绑定允许原样透传
+        var allowedHasEnter:Boolean = false;
+        for (i = 0; i < snapshot.allowedKeyCodes.length; i++) {
+            var ac:Number = Number(snapshot.allowedKeyCodes[i].code);
+            if (ac == 13 || ac == 108) { allowedHasEnter = true; break; }
+        }
+        check(!allowedHasEnter, "Enter (13/108) is excluded from allowedKeyCodes");
+        keys[1].keyCode = 13;
+        var enterReject:Object = GameSettingsPanelService.execute("apply", {
+            v:1, keySchemaVersion:2, expectedRevision:snapshot.revision,
+            settings:snapshot.settings, keys:keys
+        });
+        keys[1].keyCode = 108;
+        var numEnterReject:Object = GameSettingsPanelService.execute("apply", {
+            v:1, keySchemaVersion:2, expectedRevision:snapshot.revision,
+            settings:snapshot.settings, keys:keys
+        });
+        check(!enterReject.success && enterReject.error == "reserved_key"
+            && !numEnterReject.success && numEnterReject.error == "reserved_key",
+            "new assignments to Enter (13/108) are rejected as reserved_key");
+
+        _root.键值设定[0][2] = 13;
+        _root.刷新键值设定();
+        var enterSnap:Object = GameSettingsPanelService.execute("snapshot", {v:1});
+        var enterKeys:Array = [];
+        for (i = 0; i < enterSnap.keys.length; i++) {
+            enterKeys.push({id:enterSnap.keys[i].id, keyCode:enterSnap.keys[i].keyCode});
+        }
+        var enterUnchanged:Object = GameSettingsPanelService.execute("apply", {
+            v:1, keySchemaVersion:2, expectedRevision:enterSnap.revision,
+            settings:enterSnap.settings, keys:enterKeys
+        });
+        check(!enterUnchanged.success && enterUnchanged.error == "save_unavailable",
+            "unchanged legacy Enter binding passes validator without blocking other settings");
         _root.允许存档 = oldAllowSave;
     }
 
