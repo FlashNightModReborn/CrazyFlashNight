@@ -391,6 +391,31 @@ namespace CF7Launcher.Tests.Tasks
             Assert.Equal("920002", (string)projected["autoAccept"]["920001"]["nextTaskId"]);
             Assert.False(projected["autoAccept"]["920001"].Value<bool>("allowed"));
         }
+        [Fact]
+        public void TransitionProgressSnapshotReflectsLatestFactsAndClearsWhenUnready()
+        {
+            using var domain = new MapDomainTask(content);
+            Assert.Null(domain.GetTransitionProgressSnapshot());
+            var hello = Hello(domain);
+            var req = Request(hello, 1, 1);
+            req["facts"]["chains"]["主线"] = 35;
+            req["facts"]["chains"]["支线"] = 12;
+            req["facts"]["finished"]["1"] = 1;
+            req["facts"]["finished"]["2"] = 0;
+            Assert.True(domain.Process(req, 1, () => true).Value<bool>("success"));
+
+            var snap = domain.GetTransitionProgressSnapshot();
+            Assert.NotNull(snap);
+            Assert.Equal(35, snap["chains"].Value<int>("主线"));
+            Assert.Equal(12, snap["chains"].Value<int>("支线"));
+            Assert.Equal(new[] { "1" }, ((JArray)snap["finishedTasks"]).Select(x => (string)x).ToArray());
+
+            // ready=false 清空事实，过场进度快照随之清空而不残留旧存档进度。
+            var unready = Request(hello, 2, 2);
+            unready["ready"] = false;
+            domain.Process(unready, 1, () => true);
+            Assert.Null(domain.GetTransitionProgressSnapshot());
+        }
         public void Dispose()
         {
             // task_sync 会写进程级槽位上下文（对话覆盖层据此定位）：清掉，不外溢到其他用例。

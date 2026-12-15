@@ -26,6 +26,31 @@ namespace CF7Launcher.Tasks
         private bool disposed;
         /// <summary>当前生效内容。任务目录层热重载后会换成新实例，读取方每次都取实时值。</summary>
         public MapRuntimeContent Content { get { lock (gate) return content; } }
+        /// <summary>过场视觉层只读任务进度快照；未进入可读取地图事实的会话时返回 null。</summary>
+        internal JObject GetTransitionProgressSnapshot()
+        {
+            lock (gate)
+            {
+                if (disposed || lastFacts == null) return null;
+                var chains = lastFacts["chains"] as JObject;
+                var tasks = lastFacts["tasks"] as JObject;
+                var finishedIds = new List<string>();
+                if (tasks != null)
+                {
+                    foreach (var prop in tasks.Properties())
+                    {
+                        if ((prop.Value?["finished"]?.Value<long?>() ?? 0) > 0)
+                            finishedIds.Add(prop.Name);
+                    }
+                    finishedIds.Sort(StringComparer.Ordinal);
+                }
+                return new JObject
+                {
+                    ["chains"] = chains != null ? (JObject)chains.DeepClone() : new JObject(),
+                    ["finishedTasks"] = new JArray(finishedIds.ToArray())
+                };
+            }
+        }
         internal string SessionForAdmission(int connection)
         { lock (gate) return !disposed && generation == connection ? token : ""; }
         public MapDomainTask(XmlSocketServer socket, MapRuntimeContent content, CF7Launcher.Guardian.Hud.MapHudDataCatalog hudCatalog = null, string projectRoot = null)

@@ -2927,6 +2927,7 @@ class Program
             mapRuntimeContent = mapRuntimeLoad.GetAwaiter().GetResult();
         MapDomainTask mapDomainTask = new MapDomainTask(socketServer, mapRuntimeContent, mapCatalog, projectRoot);
         webOverlay.SetMapDomain(mapDomainTask);
+        sceneTransition.ConfigureProgressProvider(mapDomainTask.GetTransitionProgressSnapshot);
         ArenaTask arenaTask = new ArenaTask(socketServer, projectRoot);
         ArenaCalibrationTask arenaCalibrationTask = new ArenaCalibrationTask(socketServer, projectRoot,
             workerPolicy?.WorkerId ?? "guardian", workerPolicy?.SessionEpoch,

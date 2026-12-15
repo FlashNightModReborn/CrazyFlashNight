@@ -1,10 +1,10 @@
 {
-  "schema": "cf7.transition-cinema.v1",
-  "version": 1,
+  "schema": "cf7.transition-cinema.v2",
+  "version": 2,
   "budgetBytes": 6291456,
   "totalBgBytes": 1603816,
   "bgCount": 25,
-  "portraitCount": 86,
+  "portraitCount": 38,
   "sectors": {
     "a_corps": {
       "name": "A兵团基地与试炼区",
@@ -28,9 +28,8 @@
       ],
       "guestPool": [
         "The Girl",
-        "soldier",
         "幸存老兵",
-        "武装JK"
+        "前治安官"
       ]
     },
     "blackiron": {
@@ -57,7 +56,6 @@
       ],
       "guestPool": [
         "The Girl",
-        "舞女",
         "酒保"
       ]
     },
@@ -70,10 +68,7 @@
       ],
       "guestPool": [
         "牛仔",
-        "阿卡",
-        "迷之盔甲君",
-        "舞女",
-        "Badman"
+        "前治安官"
       ]
     },
     "university": {
@@ -83,7 +78,10 @@
       "backgrounds": [
         "university_campus"
       ],
-      "guestPool": []
+      "guestPool": [
+        "The Girl",
+        "学生妹"
+      ]
     },
     "warlord": {
       "name": "莱昂利亚自由革命军（军阀）",
@@ -105,10 +103,9 @@
         "commune_fort"
       ],
       "guestPool": [
+        "general",
         "前治安官",
-        "幸存老兵",
-        "Itinerant",
-        "surveyor"
+        "幸存老兵"
       ]
     },
     "noah_skynet": {
@@ -130,10 +127,12 @@
         "southern_forest"
       ],
       "guestPool": [
-        "Scout",
-        "侦察队队长",
-        "soldier",
-        "artist"
+        "artist",
+        "幸存老兵",
+        "The Girl",
+        "Boy",
+        "King",
+        "Pig"
       ]
     }
   },
@@ -408,6 +407,13 @@
         "targetHeight": 544,
         "right": 4,
         "bottom": 0
+      },
+      "encounter": {
+        "minMain": 0,
+        "anyChains": null,
+        "minChains": null,
+        "beforeMode": "always",
+        "source": "progress_guide#0 / 新手引导开局"
       }
     },
     "Shop Girl": {
@@ -429,6 +435,13 @@
         "targetHeight": 536,
         "right": -18,
         "bottom": 0
+      },
+      "encounter": {
+        "minMain": 0,
+        "anyChains": null,
+        "minChains": null,
+        "beforeMode": "always",
+        "source": "主线#3 / armory 常驻"
       }
     },
     "The Girl": {
@@ -449,6 +462,13 @@
         "targetHeight": 556,
         "right": 20,
         "bottom": 0
+      },
+      "encounter": {
+        "minMain": 0,
+        "anyChains": null,
+        "minChains": null,
+        "beforeMode": "always",
+        "source": "教学关卡.xml / basement1 常驻"
       }
     },
     "Blue": {
@@ -469,6 +489,13 @@
         "targetHeight": 556,
         "right": 20,
         "bottom": 0
+      },
+      "encounter": {
+        "minMain": 0,
+        "anyChains": null,
+        "minChains": null,
+        "beforeMode": "always",
+        "source": "主线#4 / basement1 常驻"
       }
     },
     "Boy": {
@@ -489,6 +516,13 @@
         "targetHeight": 556,
         "right": 20,
         "bottom": 0
+      },
+      "encounter": {
+        "minMain": 0,
+        "anyChains": null,
+        "minChains": null,
+        "beforeMode": "always",
+        "source": "主线#8 / base_garage 常驻"
       }
     },
     "King": {
@@ -509,6 +543,13 @@
         "targetHeight": 556,
         "right": 20,
         "bottom": 0
+      },
+      "encounter": {
+        "minMain": 0,
+        "anyChains": null,
+        "minChains": null,
+        "beforeMode": "always",
+        "source": "base_garage 常驻"
       }
     },
     "Pig": {
@@ -529,27 +570,13 @@
         "targetHeight": 556,
         "right": 20,
         "bottom": 0
-      }
-    },
-    "∞天ㄙ★使的剪∞": {
-      "uri": "assets/dialogue-portraits/external/p_63873b8fee5c/e_7cda072d452b.webp",
-      "sector": "a_corps",
-      "crop": {
-        "x": 258,
-        "y": 224,
-        "w": 534,
-        "h": 704
       },
-      "preferredBackgrounds": [
-        "base_citadel",
-        "base_gate_checkpoint",
-        "base_gate_metro",
-        "acorp_trial_plant"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
+      "encounter": {
+        "minMain": 0,
+        "anyChains": null,
+        "minChains": null,
+        "beforeMode": "always",
+        "source": "base_garage 常驻"
       }
     },
     "幸存老兵": {
@@ -571,6 +598,13 @@
         "targetHeight": 556,
         "right": 20,
         "bottom": 0
+      },
+      "encounter": {
+        "minMain": 19,
+        "anyChains": null,
+        "minChains": null,
+        "beforeMode": "hide",
+        "source": "base_lobby 驻点 主线>=19"
       }
     },
     "前治安官": {
@@ -591,6 +625,13 @@
         "targetHeight": 544,
         "right": 4,
         "bottom": 0
+      },
+      "encounter": {
+        "minMain": 13,
+        "anyChains": null,
+        "minChains": null,
+        "beforeMode": "hide",
+        "source": "第一防线驻点 主线>=13 / 铁枪会#1 req=[13]"
       }
     },
     "学生妹": {
@@ -612,6 +653,13 @@
         "targetHeight": 556,
         "right": 20,
         "bottom": 0
+      },
+      "encounter": {
+        "minMain": 29,
+        "anyChains": null,
+        "minChains": null,
+        "beforeMode": "hide",
+        "source": "base_lobby 驻点 主线>=29 难民营地阶段"
       }
     },
     "宝石线人": {
@@ -633,131 +681,13 @@
         "targetHeight": 556,
         "right": 20,
         "bottom": 0
-      }
-    },
-    "武装JK": {
-      "uri": "assets/dialogue-portraits/external/p_13b5c69f9386/e_7cda072d452b.webp",
-      "sector": "a_corps",
-      "crop": {
-        "x": 280,
-        "y": 326,
-        "w": 691,
-        "h": 598
       },
-      "preferredBackgrounds": [
-        "base_citadel",
-        "base_gate_checkpoint",
-        "base_gate_metro",
-        "acorp_trial_plant"
-      ],
-      "layout": {
-        "targetHeight": 544,
-        "right": 4,
-        "bottom": 0
-      }
-    },
-    "女仆（白）": {
-      "uri": "assets/dialogue-portraits/external/p_557e5ff04f5e/e_7cda072d452b.webp",
-      "sector": "a_corps",
-      "crop": {
-        "x": 314,
-        "y": 386,
-        "w": 597,
-        "h": 766
-      },
-      "preferredBackgrounds": [
-        "base_citadel",
-        "base_gate_checkpoint",
-        "base_gate_metro",
-        "acorp_trial_plant"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
-      }
-    },
-    "女仆（黑）": {
-      "uri": "assets/dialogue-portraits/external/p_bf4315bac7e7/e_7cda072d452b.webp",
-      "sector": "a_corps",
-      "crop": {
-        "x": 312,
-        "y": 369,
-        "w": 817,
-        "h": 592
-      },
-      "preferredBackgrounds": [
-        "base_citadel",
-        "base_gate_checkpoint",
-        "base_gate_metro",
-        "acorp_trial_plant"
-      ],
-      "layout": {
-        "targetHeight": 544,
-        "right": 4,
-        "bottom": 0
-      }
-    },
-    "杰克霜精": {
-      "uri": "assets/dialogue-portraits/external/p_e22a89c8fda2/e_7cda072d452b.webp",
-      "sector": "a_corps",
-      "crop": {
-        "x": 250,
-        "y": 300,
-        "w": 547,
-        "h": 708
-      },
-      "preferredBackgrounds": [
-        "base_citadel",
-        "base_gate_checkpoint",
-        "base_gate_metro",
-        "acorp_trial_plant"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
-      }
-    },
-    "齐天大圣": {
-      "uri": "assets/dialogue-portraits/external/p_955233ca8909/e_7cda072d452b.webp",
-      "sector": "a_corps",
-      "crop": {
-        "x": 58,
-        "y": 25,
-        "w": 700,
-        "h": 1127
-      },
-      "preferredBackgrounds": [
-        "base_citadel",
-        "base_gate_checkpoint",
-        "base_gate_metro",
-        "acorp_trial_plant"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
-      }
-    },
-    "冷兵器商人": {
-      "uri": "assets/dialogue-portraits/external/p_622ed4a3c4b8/e_7cda072d452b.webp",
-      "sector": "a_corps",
-      "crop": {
-        "x": 239,
-        "y": 319,
-        "w": 547,
-        "h": 757
-      },
-      "preferredBackgrounds": [
-        "base_gate_metro",
-        "base_citadel",
-        "base_gate_checkpoint"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
+      "encounter": {
+        "minMain": 36,
+        "anyChains": null,
+        "minChains": null,
+        "beforeMode": "hide",
+        "source": "base_lobby 驻点 主线>=36"
       }
     },
     "厨师": {
@@ -779,6 +709,13 @@
         "targetHeight": 544,
         "right": 4,
         "bottom": 0
+      },
+      "encounter": {
+        "minMain": 0,
+        "anyChains": null,
+        "minChains": null,
+        "beforeMode": "always",
+        "source": "cafeteria 常驻"
       }
     },
     "artist": {
@@ -799,89 +736,13 @@
         "targetHeight": 556,
         "right": 20,
         "bottom": 0
-      }
-    },
-    "soldier": {
-      "uri": "assets/dialogue-portraits/external/p_5a58d848204b/e_7cda072d452b.webp",
-      "sector": "a_corps",
-      "crop": {
-        "x": 185,
-        "y": 270,
-        "w": 722,
-        "h": 678
       },
-      "preferredBackgrounds": [
-        "acorp_trial_plant",
-        "base_citadel",
-        "base_gate_checkpoint"
-      ],
-      "layout": {
-        "targetHeight": 544,
-        "right": 4,
-        "bottom": 0
-      }
-    },
-    "舞女": {
-      "uri": "assets/dialogue-portraits/external/p_dafdd9e7a80e/e_7cda072d452b.webp",
-      "sector": "a_corps",
-      "crop": {
-        "x": 221,
-        "y": 202,
-        "w": 525,
-        "h": 619
-      },
-      "preferredBackgrounds": [
-        "base_citadel",
-        "base_gate_checkpoint",
-        "base_gate_metro",
-        "acorp_trial_plant"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
-      }
-    },
-    "Bard": {
-      "uri": "assets/dialogue-portraits/external/p_fa4fe5be9ef6/e_7cda072d452b.webp",
-      "sector": "a_corps",
-      "crop": {
-        "x": 281,
-        "y": 430,
-        "w": 441,
-        "h": 722
-      },
-      "preferredBackgrounds": [
-        "base_citadel",
-        "base_gate_checkpoint",
-        "base_gate_metro",
-        "acorp_trial_plant"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
-      }
-    },
-    "迷之盔甲君": {
-      "uri": "assets/dialogue-portraits/external/p_53d675d81650/e_7cda072d452b.webp",
-      "sector": "a_corps",
-      "crop": {
-        "x": 260,
-        "y": 467,
-        "w": 676,
-        "h": 557
-      },
-      "preferredBackgrounds": [
-        "base_citadel",
-        "base_gate_checkpoint",
-        "base_gate_metro",
-        "acorp_trial_plant"
-      ],
-      "layout": {
-        "targetHeight": 544,
-        "right": 4,
-        "bottom": 0
+      "encounter": {
+        "minMain": 14,
+        "anyChains": null,
+        "minChains": null,
+        "beforeMode": "hide",
+        "source": "unlock.defense 第一防线 主线>=14 / 后勤#6"
       }
     },
     "酒保": {
@@ -903,6 +764,13 @@
         "targetHeight": 556,
         "right": 20,
         "bottom": 0
+      },
+      "encounter": {
+        "minMain": 0,
+        "anyChains": null,
+        "minChains": null,
+        "beforeMode": "always",
+        "source": "merc_bar 常驻"
       }
     },
     "小F": {
@@ -924,48 +792,13 @@
         "targetHeight": 556,
         "right": 20,
         "bottom": 0
-      }
-    },
-    "虎妙": {
-      "uri": "assets/dialogue-portraits/external/p_1e6c6a3df7da/e_7cda072d452b.webp",
-      "sector": "a_corps",
-      "crop": {
-        "x": 99,
-        "y": 272,
-        "w": 486,
-        "h": 880
       },
-      "preferredBackgrounds": [
-        "base_citadel",
-        "base_gate_checkpoint",
-        "base_gate_metro",
-        "acorp_trial_plant"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
-      }
-    },
-    "人修罗": {
-      "uri": "assets/dialogue-portraits/external/p_b56323085eda/e_7cda072d452b.webp",
-      "sector": "a_corps",
-      "crop": {
-        "x": 251,
-        "y": 287,
-        "w": 341,
-        "h": 865
-      },
-      "preferredBackgrounds": [
-        "base_citadel",
-        "base_gate_checkpoint",
-        "base_gate_metro",
-        "acorp_trial_plant"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
+      "encounter": {
+        "minMain": 0,
+        "anyChains": null,
+        "minChains": null,
+        "beforeMode": "always",
+        "source": "armory 常驻"
       }
     },
     "丽丽丝": {
@@ -985,6 +818,13 @@
         "targetHeight": 556,
         "right": 20,
         "bottom": 0
+      },
+      "encounter": {
+        "minMain": 0,
+        "anyChains": null,
+        "minChains": null,
+        "beforeMode": "always",
+        "source": "infirmary 常驻"
       }
     },
     "格格巫": {
@@ -1004,6 +844,13 @@
         "targetHeight": 556,
         "right": 20,
         "bottom": 0
+      },
+      "encounter": {
+        "minMain": 0,
+        "anyChains": null,
+        "minChains": null,
+        "beforeMode": "always",
+        "source": "infirmary 常驻"
       }
     },
     "黑铁": {
@@ -1024,6 +871,13 @@
         "targetHeight": 556,
         "right": 20,
         "bottom": 0
+      },
+      "encounter": {
+        "minMain": 67,
+        "anyChains": null,
+        "minChains": null,
+        "beforeMode": "silhouette",
+        "source": "主线#68(id=67) 黑铁会总堂.xml 首领剧情登场"
       }
     },
     "黑龙": {
@@ -1043,6 +897,13 @@
         "targetHeight": 440,
         "right": -24,
         "bottom": 0
+      },
+      "encounter": {
+        "minMain": 63,
+        "anyChains": null,
+        "minChains": null,
+        "beforeMode": "silhouette",
+        "source": "主线#64(id=63) 黑铁会黑龙堂内部.xml 首次 Boss 登场"
       }
     },
     "火凤": {
@@ -1063,6 +924,13 @@
         "targetHeight": 544,
         "right": 4,
         "bottom": 0
+      },
+      "encounter": {
+        "minMain": 56,
+        "anyChains": null,
+        "minChains": null,
+        "beforeMode": "silhouette",
+        "source": "主线#57(id=56) 黑铁会火凤堂内部.xml 首次 Boss 登场"
       }
     },
     "翅虎": {
@@ -1083,6 +951,13 @@
         "targetHeight": 536,
         "right": -18,
         "bottom": 0
+      },
+      "encounter": {
+        "minMain": 50,
+        "anyChains": null,
+        "minChains": null,
+        "beforeMode": "silhouette",
+        "source": "主线#51(id=50) 黑铁会翅虎堂内部.xml 首次 Boss 登场"
       }
     },
     "黑铁会外交部长": {
@@ -1102,6 +977,13 @@
         "targetHeight": 556,
         "right": 20,
         "bottom": 0
+      },
+      "encounter": {
+        "minMain": 69,
+        "anyChains": null,
+        "minChains": null,
+        "beforeMode": "hide",
+        "source": "主线#70(id=69) & base_lobby 驻点 主线>=69"
       }
     },
     "Singer": {
@@ -1120,6 +1002,13 @@
         "targetHeight": 556,
         "right": 20,
         "bottom": 0
+      },
+      "encounter": {
+        "minMain": 27,
+        "anyChains": null,
+        "minChains": null,
+        "beforeMode": "silhouette",
+        "source": "主线#28(id=27) 摇滚公园.xml 首次剧情登场"
       }
     },
     "Guitar": {
@@ -1138,6 +1027,13 @@
         "targetHeight": 544,
         "right": 4,
         "bottom": 0
+      },
+      "encounter": {
+        "minMain": 27,
+        "anyChains": null,
+        "minChains": null,
+        "beforeMode": "silhouette",
+        "source": "主线#28(id=27) 摇滚公园.xml 首次剧情登场"
       }
     },
     "Keyboard": {
@@ -1156,6 +1052,13 @@
         "targetHeight": 556,
         "right": 20,
         "bottom": 0
+      },
+      "encounter": {
+        "minMain": 27,
+        "anyChains": null,
+        "minChains": null,
+        "beforeMode": "silhouette",
+        "source": "主线#28(id=27) 摇滚公园.xml 首次剧情登场"
       }
     },
     "牛仔": {
@@ -1175,137 +1078,13 @@
         "targetHeight": 544,
         "right": 4,
         "bottom": 0
-      }
-    },
-    "假肢仙人": {
-      "uri": "assets/dialogue-portraits/external/p_1d7493ea7364/e_7cda072d452b.webp",
-      "sector": "fallen_city",
-      "crop": {
-        "x": 272,
-        "y": 282,
-        "w": 541,
-        "h": 870
       },
-      "preferredBackgrounds": [
-        "fallen_market",
-        "fallen_street"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
-      }
-    },
-    "researcher": {
-      "uri": "assets/dialogue-portraits/external/p_7e22ea473607/e_7cda072d452b.webp",
-      "sector": "fallen_city",
-      "crop": {
-        "x": 407,
-        "y": 237,
-        "w": 353,
-        "h": 915
-      },
-      "preferredBackgrounds": [
-        "fallen_market",
-        "fallen_street"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
-      }
-    },
-    "吸特乐": {
-      "uri": "assets/dialogue-portraits/external/p_c16e2efef8e4/e_7cda072d452b.webp",
-      "sector": "fallen_city",
-      "crop": {
-        "x": 316,
-        "y": 243,
-        "w": 411,
-        "h": 557
-      },
-      "preferredBackgrounds": [
-        "fallen_market",
-        "fallen_street"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
-      }
-    },
-    "调酒师": {
-      "uri": "assets/dialogue-portraits/external/p_4e936cc411b5/e_7cda072d452b.webp",
-      "sector": "fallen_city",
-      "crop": {
-        "x": 281,
-        "y": 257,
-        "w": 458,
-        "h": 543
-      },
-      "preferredBackgrounds": [
-        "fallen_bar_alley",
-        "fallen_arena_gate"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
-      }
-    },
-    "阿卡": {
-      "uri": "assets/dialogue-portraits/external/p_3a2b1b39069c/e_7cda072d452b.webp",
-      "sector": "bandits",
-      "crop": {
-        "x": 178,
-        "y": 197,
-        "w": 1089,
-        "h": 884
-      },
-      "preferredBackgrounds": [
-        "fallen_bandits_hq",
-        "fallen_street"
-      ],
-      "layout": {
-        "targetHeight": 544,
-        "right": 4,
-        "bottom": 0
-      }
-    },
-    "Tomboy": {
-      "uri": "assets/dialogue-portraits/external/p_06c3b32834cd/e_7cda072d452b.webp",
-      "sector": "university",
-      "crop": {
-        "x": 294,
-        "y": 294,
-        "w": 875,
-        "h": 692
-      },
-      "preferredBackgrounds": [
-        "university_campus"
-      ],
-      "layout": {
-        "targetHeight": 544,
-        "right": 4,
-        "bottom": 0
-      }
-    },
-    "清水结衣": {
-      "uri": "assets/dialogue-portraits/external/p_9e6296a6e4d6/e_7cda072d452b.webp",
-      "sector": "university",
-      "crop": {
-        "x": 374,
-        "y": 226,
-        "w": 365,
-        "h": 574
-      },
-      "preferredBackgrounds": [
-        "university_campus"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
+      "encounter": {
+        "minMain": 41,
+        "anyChains": null,
+        "minChains": null,
+        "beforeMode": "silhouette",
+        "source": "主线#42(id=41) 军阀秘密基地.xml 首次正面对决"
       }
     },
     "室友-男": {
@@ -1324,6 +1103,15 @@
         "targetHeight": 556,
         "right": 20,
         "bottom": 0
+      },
+      "encounter": {
+        "minMain": null,
+        "anyChains": null,
+        "minChains": {
+          "大学": 7
+        },
+        "beforeMode": "hide",
+        "source": "unlock.schoolInside 大学>=7"
       }
     },
     "室友-女": {
@@ -1342,6 +1130,15 @@
         "targetHeight": 556,
         "right": 20,
         "bottom": 0
+      },
+      "encounter": {
+        "minMain": null,
+        "anyChains": null,
+        "minChains": {
+          "大学": 7
+        },
+        "beforeMode": "hide",
+        "source": "unlock.schoolInside 大学>=7"
       }
     },
     "理科教授": {
@@ -1360,6 +1157,15 @@
         "targetHeight": 556,
         "right": 20,
         "bottom": 0
+      },
+      "encounter": {
+        "minMain": null,
+        "anyChains": null,
+        "minChains": {
+          "大学": 7
+        },
+        "beforeMode": "hide",
+        "source": "unlock.schoolInside 大学>=7"
       }
     },
     "文科老师": {
@@ -1378,42 +1184,15 @@
         "targetHeight": 556,
         "right": 20,
         "bottom": 0
-      }
-    },
-    "Bat": {
-      "uri": "assets/dialogue-portraits/external/p_acdf41b2a875/e_7cda072d452b.webp",
-      "sector": "university",
-      "crop": {
-        "x": 238,
-        "y": 453,
-        "w": 527,
-        "h": 699
       },
-      "preferredBackgrounds": [
-        "university_campus"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
-      }
-    },
-    "黑仔": {
-      "uri": "assets/dialogue-portraits/external/p_411f1947dfa3/e_7cda072d452b.webp",
-      "sector": "university",
-      "crop": {
-        "x": 184,
-        "y": 483,
-        "w": 523,
-        "h": 669
-      },
-      "preferredBackgrounds": [
-        "university_campus"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
+      "encounter": {
+        "minMain": null,
+        "anyChains": null,
+        "minChains": {
+          "大学": 7
+        },
+        "beforeMode": "hide",
+        "source": "unlock.schoolInside 大学>=7"
       }
     },
     "体育老师": {
@@ -1432,6 +1211,15 @@
         "targetHeight": 556,
         "right": 20,
         "bottom": 0
+      },
+      "encounter": {
+        "minMain": null,
+        "anyChains": null,
+        "minChains": {
+          "大学": 7
+        },
+        "beforeMode": "hide",
+        "source": "unlock.schoolInside 大学>=7"
       }
     },
     "剑道社长": {
@@ -1450,6 +1238,15 @@
         "targetHeight": 556,
         "right": 20,
         "bottom": 0
+      },
+      "encounter": {
+        "minMain": null,
+        "anyChains": null,
+        "minChains": {
+          "大学": 7
+        },
+        "beforeMode": "hide",
+        "source": "unlock.schoolInside 大学>=7"
       }
     },
     "教导主任": {
@@ -1468,6 +1265,15 @@
         "targetHeight": 556,
         "right": 20,
         "bottom": 0
+      },
+      "encounter": {
+        "minMain": null,
+        "anyChains": null,
+        "minChains": {
+          "大学": 7
+        },
+        "beforeMode": "hide",
+        "source": "unlock.schoolInside 大学>=7"
       }
     },
     "Vanshuther": {
@@ -1486,6 +1292,15 @@
         "targetHeight": 556,
         "right": 20,
         "bottom": 0
+      },
+      "encounter": {
+        "minMain": null,
+        "anyChains": null,
+        "minChains": {
+          "大学": 7
+        },
+        "beforeMode": "hide",
+        "source": "unlock.schoolInside 大学>=7"
       }
     },
     "程铮": {
@@ -1504,24 +1319,15 @@
         "targetHeight": 556,
         "right": 20,
         "bottom": 0
-      }
-    },
-    "武器订购系统": {
-      "uri": "assets/dialogue-portraits/external/p_e54ad409106a/e_7cda072d452b.webp",
-      "sector": "university",
-      "crop": {
-        "x": 249,
-        "y": 418,
-        "w": 509,
-        "h": 734
       },
-      "preferredBackgrounds": [
-        "university_campus"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
+      "encounter": {
+        "minMain": null,
+        "anyChains": null,
+        "minChains": {
+          "大学": 7
+        },
+        "beforeMode": "hide",
+        "source": "unlock.schoolInside 大学>=7"
       }
     },
     "冯佑权": {
@@ -1540,6 +1346,15 @@
         "targetHeight": 544,
         "right": 4,
         "bottom": 0
+      },
+      "encounter": {
+        "minMain": null,
+        "anyChains": null,
+        "minChains": {
+          "大学": 7
+        },
+        "beforeMode": "hide",
+        "source": "unlock.schoolInside 大学>=7"
       }
     },
     "general": {
@@ -1559,82 +1374,13 @@
         "targetHeight": 544,
         "right": 4,
         "bottom": 0
-      }
-    },
-    "surveyor": {
-      "uri": "assets/dialogue-portraits/external/p_83499828853a/e_7cda072d452b.webp",
-      "sector": "warlord",
-      "crop": {
-        "x": 49,
-        "y": 400,
-        "w": 808,
-        "h": 752
       },
-      "preferredBackgrounds": [
-        "desert_depot",
-        "warlord_frontbase"
-      ],
-      "layout": {
-        "targetHeight": 544,
-        "right": 4,
-        "bottom": 0
-      }
-    },
-    "gazer": {
-      "uri": "assets/dialogue-portraits/external/p_b448a0265648/e_7cda072d452b.webp",
-      "sector": "warlord",
-      "crop": {
-        "x": 364,
-        "y": 245,
-        "w": 484,
-        "h": 883
-      },
-      "preferredBackgrounds": [
-        "warlord_frontbase",
-        "warlord_citadel"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
-      }
-    },
-    "Itinerant": {
-      "uri": "assets/dialogue-portraits/external/p_2a5b90ffdbdc/e_7cda072d452b.webp",
-      "sector": "warlord",
-      "crop": {
-        "x": 265,
-        "y": 99,
-        "w": 582,
-        "h": 1053
-      },
-      "preferredBackgrounds": [
-        "desert_depot",
-        "warlord_frontbase"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
-      }
-    },
-    "director": {
-      "uri": "assets/dialogue-portraits/external/p_235acfdf1375/e_7cda072d452b.webp",
-      "sector": "warlord",
-      "crop": {
-        "x": 452,
-        "y": 443,
-        "w": 245,
-        "h": 709
-      },
-      "preferredBackgrounds": [
-        "warlord_citadel",
-        "warlord_frontbase"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
+      "encounter": {
+        "minMain": 35,
+        "anyChains": null,
+        "minChains": null,
+        "beforeMode": "silhouette",
+        "source": "主线#36(id=35) 军阀据点.xml 首次 Boss 剧情登场"
       }
     },
     "忍者BOSS": {
@@ -1654,405 +1400,13 @@
         "targetHeight": 556,
         "right": 20,
         "bottom": 0
-      }
-    },
-    "Arius型": {
-      "uri": "assets/dialogue-portraits/external/p_c250e3014f6e/e_7cda072d452b.webp",
-      "sector": "noah_skynet",
-      "crop": {
-        "x": 156,
-        "y": 232,
-        "w": 507,
-        "h": 568
       },
-      "preferredBackgrounds": [
-        "secret_facility",
-        "west_secret_base"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
-      }
-    },
-    "Badman": {
-      "uri": "assets/dialogue-portraits/external/p_52604d9731e8/e_7cda072d452b.webp",
-      "sector": "noah_skynet",
-      "crop": {
-        "x": 296,
-        "y": 201,
-        "w": 536,
-        "h": 599
-      },
-      "preferredBackgrounds": [
-        "secret_facility",
-        "west_secret_base"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
-      }
-    },
-    "Lab Guard": {
-      "uri": "assets/dialogue-portraits/external/p_bf2e382c40c4/e_7cda072d452b.webp",
-      "sector": "noah_skynet",
-      "crop": {
-        "x": 291,
-        "y": 204,
-        "w": 465,
-        "h": 596
-      },
-      "preferredBackgrounds": [
-        "secret_facility",
-        "west_secret_base"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
-      }
-    },
-    "Scout": {
-      "uri": "assets/dialogue-portraits/external/p_56be36a0f890/e_7cda072d452b.webp",
-      "sector": "noah_skynet",
-      "crop": {
-        "x": 219,
-        "y": 206,
-        "w": 610,
-        "h": 594
-      },
-      "preferredBackgrounds": [
-        "west_secret_base",
-        "secret_facility"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
-      }
-    },
-    "The Boss": {
-      "uri": "assets/dialogue-portraits/external/p_917920c6ec4e/e_7cda072d452b.webp",
-      "sector": "noah_skynet",
-      "crop": {
-        "x": 219,
-        "y": 197,
-        "w": 549,
-        "h": 603
-      },
-      "preferredBackgrounds": [
-        "west_secret_base",
-        "secret_facility"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
-      }
-    },
-    "The Hanged Man": {
-      "uri": "assets/dialogue-portraits/external/p_6a3a69a3b6ed/e_7cda072d452b.webp",
-      "sector": "noah_skynet",
-      "crop": {
-        "x": 346,
-        "y": 147,
-        "w": 430,
-        "h": 653
-      },
-      "preferredBackgrounds": [
-        "secret_facility",
-        "west_secret_base"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
-      }
-    },
-    "The Robot Girl": {
-      "uri": "assets/dialogue-portraits/external/p_64075840c14b/e_7cda072d452b.webp",
-      "sector": "noah_skynet",
-      "crop": {
-        "x": 374,
-        "y": 197,
-        "w": 318,
-        "h": 603
-      },
-      "preferredBackgrounds": [
-        "secret_facility",
-        "west_secret_base"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
-      }
-    },
-    "The Scientist": {
-      "uri": "assets/dialogue-portraits/external/p_1c36e3499322/e_7cda072d452b.webp",
-      "sector": "noah_skynet",
-      "crop": {
-        "x": 294,
-        "y": 227,
-        "w": 387,
-        "h": 573
-      },
-      "preferredBackgrounds": [
-        "secret_facility",
-        "west_secret_base"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
-      }
-    },
-    "The Serpent": {
-      "uri": "assets/dialogue-portraits/external/p_641eb937ad1b/e_7cda072d452b.webp",
-      "sector": "noah_skynet",
-      "crop": {
-        "x": 139,
-        "y": 112,
-        "w": 681,
-        "h": 688
-      },
-      "preferredBackgrounds": [
-        "west_secret_base",
-        "secret_facility"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
-      }
-    },
-    "The Servent": {
-      "uri": "assets/dialogue-portraits/external/p_3f319149f018/e_7cda072d452b.webp",
-      "sector": "noah_skynet",
-      "crop": {
-        "x": 373,
-        "y": 224,
-        "w": 391,
-        "h": 576
-      },
-      "preferredBackgrounds": [
-        "secret_facility",
-        "west_secret_base"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
-      }
-    },
-    "The Steel": {
-      "uri": "assets/dialogue-portraits/external/p_9e0df004faf8/e_7cda072d452b.webp",
-      "sector": "noah_skynet",
-      "crop": {
-        "x": 159,
-        "y": 217,
-        "w": 941,
-        "h": 583
-      },
-      "preferredBackgrounds": [
-        "west_secret_base",
-        "secret_facility"
-      ],
-      "layout": {
-        "targetHeight": 536,
-        "right": -18,
-        "bottom": 0
-      }
-    },
-    "The Worker": {
-      "uri": "assets/dialogue-portraits/external/p_d3ca06df3d7f/e_7cda072d452b.webp",
-      "sector": "noah_skynet",
-      "crop": {
-        "x": 160,
-        "y": 147,
-        "w": 548,
-        "h": 653
-      },
-      "preferredBackgrounds": [
-        "west_secret_base",
-        "secret_facility"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
-      }
-    },
-    "侦察队队长": {
-      "uri": "assets/dialogue-portraits/external/p_7bbca26442e1/e_7cda072d452b.webp",
-      "sector": "noah_skynet",
-      "crop": {
-        "x": 227,
-        "y": 233,
-        "w": 459,
-        "h": 567
-      },
-      "preferredBackgrounds": [
-        "west_secret_base",
-        "secret_facility"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
-      }
-    },
-    "前台": {
-      "uri": "assets/dialogue-portraits/external/p_89408f6d5a95/e_7cda072d452b.webp",
-      "sector": "noah_skynet",
-      "crop": {
-        "x": 343,
-        "y": 215,
-        "w": 347,
-        "h": 585
-      },
-      "preferredBackgrounds": [
-        "secret_facility",
-        "west_secret_base"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
-      }
-    },
-    "叉仔": {
-      "uri": "assets/dialogue-portraits/external/p_8d8c8dbee410/e_7cda072d452b.webp",
-      "sector": "noah_skynet",
-      "crop": {
-        "x": 0,
-        "y": 155,
-        "w": 1100,
-        "h": 645
-      },
-      "preferredBackgrounds": [
-        "secret_facility",
-        "west_secret_base"
-      ],
-      "layout": {
-        "targetHeight": 536,
-        "right": -18,
-        "bottom": 0
-      }
-    },
-    "排骨": {
-      "uri": "assets/dialogue-portraits/external/p_5c300ef07589/e_7cda072d452b.webp",
-      "sector": "noah_skynet",
-      "crop": {
-        "x": 236,
-        "y": 255,
-        "w": 500,
-        "h": 545
-      },
-      "preferredBackgrounds": [
-        "secret_facility",
-        "west_secret_base"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
-      }
-    },
-    "阿波": {
-      "uri": "assets/dialogue-portraits/external/p_33f26a4884ef/e_7cda072d452b.webp",
-      "sector": "noah_skynet",
-      "crop": {
-        "x": 215,
-        "y": 248,
-        "w": 558,
-        "h": 552
-      },
-      "preferredBackgrounds": [
-        "secret_facility",
-        "west_secret_base"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
-      }
-    },
-    "文天": {
-      "uri": "assets/dialogue-portraits/external/p_5c350bb23741/e_7cda072d452b.webp",
-      "sector": "wilderness_frontier",
-      "crop": {
-        "x": 192,
-        "y": 289,
-        "w": 435,
-        "h": 863
-      },
-      "preferredBackgrounds": [
-        "southern_forest",
-        "snow_frontier"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
-      }
-    },
-    "尾上世莉架": {
-      "uri": "assets/dialogue-portraits/external/p_dc84b9196919/e_7cda072d452b.webp",
-      "sector": "wilderness_frontier",
-      "crop": {
-        "x": 346,
-        "y": 193,
-        "w": 428,
-        "h": 959
-      },
-      "preferredBackgrounds": [
-        "southern_forest",
-        "snow_frontier"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
-      }
-    },
-    "诺艾尔": {
-      "uri": "assets/dialogue-portraits/external/p_367ecafc74e3/e_7cda072d452b.webp",
-      "sector": "wilderness_frontier",
-      "crop": {
-        "x": 393,
-        "y": 216,
-        "w": 343,
-        "h": 652
-      },
-      "preferredBackgrounds": [
-        "southern_forest",
-        "snow_frontier"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
-      }
-    },
-    "歌留多": {
-      "uri": "assets/dialogue-portraits/external/p_f24caa490488/e_7cda072d452b.webp",
-      "sector": "wilderness_frontier",
-      "crop": {
-        "x": 350,
-        "y": 310,
-        "w": 305,
-        "h": 842
-      },
-      "preferredBackgrounds": [
-        "southern_forest",
-        "snow_frontier"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
+      "encounter": {
+        "minMain": 36,
+        "anyChains": null,
+        "minChains": null,
+        "beforeMode": "silhouette",
+        "source": "主线#37(id=36) 军阀前线基地.xml 诺亚神秘忍者首次 Boss 登场"
       }
     }
   },
@@ -2122,5 +1476,55 @@
     "7代主角2": {
       "mode": "all"
     }
-  }
+  },
+  "excludedPortraits": [
+    "Arius型",
+    "Badman",
+    "Bard",
+    "Bat",
+    "Itinerant",
+    "Lab Guard",
+    "Scout",
+    "The Boss",
+    "The Hanged Man",
+    "The Robot Girl",
+    "The Scientist",
+    "The Serpent",
+    "The Servent",
+    "The Steel",
+    "The Worker",
+    "Tomboy",
+    "director",
+    "gazer",
+    "researcher",
+    "soldier",
+    "surveyor",
+    "∞天ㄙ★使的剪∞",
+    "人修罗",
+    "侦察队队长",
+    "假肢仙人",
+    "冷兵器商人",
+    "前台",
+    "叉仔",
+    "吸特乐",
+    "女仆（白）",
+    "女仆（黑）",
+    "尾上世莉架",
+    "排骨",
+    "文天",
+    "杰克霜精",
+    "歌留多",
+    "武器订购系统",
+    "武装JK",
+    "清水结衣",
+    "舞女",
+    "虎妙",
+    "诺艾尔",
+    "调酒师",
+    "迷之盔甲君",
+    "阿卡",
+    "阿波",
+    "黑仔",
+    "齐天大圣"
+  ]
 }

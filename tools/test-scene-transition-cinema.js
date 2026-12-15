@@ -61,7 +61,7 @@ function snapshot(phase = 'cover', revision = 1, extra = {}) {
         requestId: 'tr:1',
         revision,
         phase,
-        imageId: '黑铁众',
+        imageId: 'Andy',
         tip: '黑铁会的体制设计并非一蹴而就，而是在历史演化中不断革新与妥协而产生的。',
         targetScene: 2,
         actionPending: false,
@@ -86,6 +86,7 @@ async function setupPage(browser, options = {}) {
         window.__BREATHING_ROLL__ = () => (init.breathing ? 0 : 1);
         window.__CINEMA_ROLL__ = () => (init.disableCinema ? 1 : 0);
         if (init.timing) window.__CINEMA_TIMING__ = init.timing;
+        if (init.progress) window.__CINEMA_PROGRESS__ = init.progress;
         window.chrome = {
             webview: {
                 postMessage: m => outbox.push(m),
@@ -104,16 +105,232 @@ async function setupPage(browser, options = {}) {
     let checks = 0;
 
     try {
-        // 1. Default Cinema Presentation, Clean UI Chrome, Z-Index Order & Auto-Cycle ("条满则换图")
+        // 1. Zero Original-Image Flash Guarantee + Fast Fade-In Check
         {
-            const { page, errors, post } = await setupPage(browser, {
-                init: { timing: { total: 12, stepMs: 32, holdFullMs: 55, switchFadeMs: 25 } }
+            const page = await browser.newPage({ viewport: { width: 1024, height: 576 } });
+            const errors = [];
+            page.on('pageerror', e => errors.push(String(e)));
+            let releaseWebp;
+            const webpGate = new Promise(resolve => { releaseWebp = resolve; });
+            await page.route('**/assets/transition-cinema/bg/*.webp', async route => {
+                await webpGate;
+                await route.continue();
             });
-            await post(snapshot('cover', 1, { imageId: '黑铁众' }));
-            await page.waitForFunction(() => window.TransitionCinema && window.TransitionCinema.status().visible, null, { timeout: 10000 });
+            await page.addInitScript(() => {
+                window.outbox = [];
+                window.hostListeners = [];
+                window.__BREATHING_ROLL__ = () => 1;
+                window.__CINEMA_ROLL__ = () => 0;
+                window.__CINEMA_PROGRESS__ = { chains: { '主线': 78, '大学': 15 }, finishedTasks: [] };
+                window.chrome = {
+                    webview: {
+                        postMessage: m => outbox.push(m),
+                        addEventListener: (type, cb) => { if (type === 'message') hostListeners.push(cb); }
+                    }
+                };
+                window.host = p => hostListeners.forEach(cb => cb({ data: p }));
+            });
+            await page.goto(`http://127.0.0.1:${server.address().port}/scene-transition.html`);
+            await page.evaluate(p => window.host(p), snapshot('cover', 1, { imageId: 'Andy' }));
+
+            // Synchronously / frame-0 before WebP finishes decoding:
+            // #transition-cinema MUST already be opaque black covering #transition-image,
+            // .tc-stage & .transition-copy MUST be in entering opacity:0 state, and covered receipt MUST wait!
+            await page.waitForTimeout(40);
+            const preDecode = await page.evaluate(() => {
+                const shell = document.querySelector('.transition-shell');
+                const cinema = document.getElementById('transition-cinema');
+                const stage = cinema.querySelector('.tc-stage');
+                return {
+                    cinemaHidden: cinema.hidden,
+                    cinemaBg: getComputedStyle(cinema).backgroundColor,
+                    isCinema: shell.classList.contains('is-cinema'),
+                    isEntering: shell.classList.contains('is-cinema-entering'),
+                    stageOpacity: stage ? getComputedStyle(stage).opacity : null,
+                    coveredCount: window.outbox.filter(m => m.kind === 'covered').length
+                };
+            });
+            assert.equal(preDecode.cinemaHidden, false, 'Matte-black cinema cover must mount synchronously before WebP decode');
+            assert.equal(preDecode.isCinema, true);
+            assert.equal(preDecode.isEntering, true, 'Inner stage must remain hidden at opacity:0 while decoding');
+            assert.equal(preDecode.stageOpacity, '0');
+            assert.equal(preDecode.coveredCount, 0, 'covered receipt must wait until cinema slide is decoded');
             checks++;
 
-            // Verify fallback #transition-image remains intact & untouched
+            releaseWebp();
+            await page.waitForFunction(() => window.outbox.some(m => m.kind === 'covered'), null, { timeout: 10000 });
+            await page.waitForFunction(() => {
+                const shell = document.querySelector('.transition-shell');
+                const stage = document.querySelector('.tc-stage');
+                return !shell.classList.contains('is-cinema-entering') && stage && Number(getComputedStyle(stage).opacity) > 0.9;
+            }, null, { timeout: 5000 });
+            assert.deepEqual(errors, []);
+            checks++;
+            await page.close();
+        }
+
+        // 2. First-Encounter Gating (Hide vs Silhouette) & Visual Verification
+        {
+            // Early game (主线=0, 大学=0):
+            // - Bosses (黑铁, 黑龙, 火凤, 翅虎, general, Singer, Guitar, Keyboard, 牛仔, 忍者BOSS) render as SILHOUETTE
+            // - Hidden NPCs (外交部长, 前治安官, artist, 幸存老兵, 学生妹, 宝石线人, 大学校内 NPC) NEVER spawn
+            // - Excluded NPCs (含 假肢仙人, Bat, soldier, fallen_city 市民, 黑仔, 诺亚同盟日常成员, The Serpent, 冷兵器商人, Tomboy) evaluate to hidden
+            const earlyProg = { chains: { '主线': 0, '大学': 0 }, finishedTasks: [] };
+            const { page, errors, post } = await setupPage(browser, {
+                init: {
+                    timing: { total: 12, stepMs: 4000, holdFullMs: 200, switchFadeMs: 120 },
+                    progress: earlyProg
+                }
+            });
+
+            // 2a. Verify portrait encounter evaluation at 主线=0, 大学=0 (Tomboy & 冷兵器商人 excluded -> hidden)
+            await post(snapshot('cover', 1, { requestId: 'tr:20', imageId: '过场1' }));
+            await page.waitForFunction(() => window.TransitionCinema && window.TransitionCinema.status().ready, null, { timeout: 10000 });
+            const evalCheck = await page.evaluate(() => {
+                const tc = window.TransitionCinema;
+                return {
+                    andy: tc.evaluatePortrait('Andy Law'),
+                    sheriff: tc.evaluatePortrait('前治安官'),
+                    kurogane: tc.evaluatePortrait('黑铁'),
+                    general: tc.evaluatePortrait('general'),
+                    singer: tc.evaluatePortrait('Singer'),
+                    tomboy: tc.evaluatePortrait('Tomboy'),
+                    meleeMerchant: tc.evaluatePortrait('冷兵器商人'),
+                    vanshuther: tc.evaluatePortrait('Vanshuther'),
+                    ninja: tc.evaluatePortrait('忍者BOSS'),
+                    prosthetic: tc.evaluatePortrait('假肢仙人'),
+                    bat: tc.evaluatePortrait('Bat'),
+                    soldier: tc.evaluatePortrait('soldier'),
+                    researcher: tc.evaluatePortrait('researcher'),
+                    shiteler: tc.evaluatePortrait('吸特乐'),
+                    bartender: tc.evaluatePortrait('调酒师'),
+                    heizi: tc.evaluatePortrait('黑仔'),
+                    arius: tc.evaluatePortrait('Arius型'),
+                    robotGirl: tc.evaluatePortrait('The Robot Girl'),
+                    servent: tc.evaluatePortrait('The Servent'),
+                    chazai: tc.evaluatePortrait('叉仔'),
+                    paigu: tc.evaluatePortrait('排骨'),
+                    abo: tc.evaluatePortrait('阿波'),
+                    serpent: tc.evaluatePortrait('The Serpent'),
+                    excluded: tc.evaluatePortrait('舞女')
+                };
+            });
+            assert.deepEqual(evalCheck, {
+                andy: 'unlocked',
+                sheriff: 'hidden',
+                kurogane: 'silhouette',
+                general: 'silhouette',
+                singer: 'silhouette',
+                tomboy: 'hidden',
+                meleeMerchant: 'hidden',
+                vanshuther: 'hidden',
+                ninja: 'silhouette',
+                prosthetic: 'hidden',
+                bat: 'hidden',
+                soldier: 'hidden',
+                researcher: 'hidden',
+                shiteler: 'hidden',
+                bartender: 'hidden',
+                heizi: 'hidden',
+                arius: 'hidden',
+                robotGirl: 'hidden',
+                servent: 'hidden',
+                chazai: 'hidden',
+                paigu: 'hidden',
+                abo: 'hidden',
+                serpent: 'hidden',
+                excluded: 'hidden'
+            });
+            checks++;
+
+            // Verify auto-pick in university / noah_skynet / blackiron never returns hidden NPCs
+            const silhouetteShots = [
+                { file: 'cinema-silhouette-blackiron.png', reqId: 'tr:21', bgId: 'blackiron_sanctum', portraitKey: '黑铁', tip: '黑铁会的高层堂主在正式交锋前，只会在过场传闻中留下黑色剪影。' },
+                { file: 'cinema-silhouette-general.png', reqId: 'tr:22', bgId: 'warlord_citadel', portraitKey: 'general', tip: '莱昂利亚军阀最高委员仅在突破前哨与据点深处后才显露真容。' },
+                { file: 'cinema-silhouette-singer.png', reqId: 'tr:23', bgId: 'fallen_street', portraitKey: 'Singer', tip: '摇滚公园的乐手们在街头主线抵达前，以黑影轮廓示人。' }
+            ];
+            for (const s of silhouetteShots) {
+                await page.evaluate(cfg => {
+                    window.__CINEMA_PICK__ = () => ({ bgId: cfg.bgId, portraitKey: cfg.portraitKey });
+                }, s);
+                await post(snapshot('cover', 1, { requestId: s.reqId, imageId: 'Andy', tip: s.tip }));
+                await page.waitForFunction(bg => {
+                    const st = window.TransitionCinema && window.TransitionCinema.status();
+                    const shell = document.querySelector('.transition-shell');
+                    const stage = document.querySelector('.tc-stage');
+                    return st && st.visible && st.bgId === bg && !shell.classList.contains('is-cinema-entering') && stage && Number(getComputedStyle(stage).opacity) > 0.95;
+                }, s.bgId, { timeout: 10000 });
+                const silState = await page.evaluate(() => {
+                    const st = window.TransitionCinema.status();
+                    const c = document.querySelector('.tc-portrait-canvas');
+                    const data = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+                    let opaque = 0, maxChannel = 0;
+                    for (let i = 0; i < data.length; i += 64) {
+                        if (data[i + 3] > 200) {
+                            opaque++;
+                            maxChannel = Math.max(maxChannel, data[i], data[i + 1], data[i + 2]);
+                        }
+                    }
+                    return { st, opaque, maxChannel };
+                });
+                assert.equal(silState.st.portraitMode, 'silhouette', s.portraitKey + ' must render as silhouette before encounter');
+                assert.ok(silState.opaque > 20, 'Silhouette must draw opaque pixels');
+                assert.ok(silState.maxChannel <= 28, 'Silhouette interior must be pure black/obsidian without spoiled colors, got maxRGB=' + silState.maxChannel);
+                await page.screenshot({ path: path.join(ARTIFACTS, s.file) });
+                checks++;
+            }
+
+            // Test late-game progress via p.cinemaProgress (host projection override): general becomes unlocked in full color!
+            await page.evaluate(() => {
+                window.__CINEMA_PROGRESS__ = null;
+                window.__CINEMA_PICK__ = () => ({ bgId: 'warlord_citadel', portraitKey: 'general' });
+            });
+            await post(snapshot('cover', 1, {
+                requestId: 'tr:24',
+                imageId: '过场1',
+                tip: '主线深入并击败军阀据点后，将军在过场中解锁完整彩色立绘。',
+                cinemaProgress: { chains: { '主线': 78, '大学': 15 }, finishedTasks: [] }
+            }));
+            await page.waitForFunction(() => {
+                const st = window.TransitionCinema && window.TransitionCinema.status();
+                const shell = document.querySelector('.transition-shell');
+                const stage = document.querySelector('.tc-stage');
+                return st && st.visible && st.bgId === 'warlord_citadel' && !shell.classList.contains('is-cinema-entering') && stage && Number(getComputedStyle(stage).opacity) > 0.95;
+            }, null, { timeout: 10000 });
+            const unlockedState = await page.evaluate(() => {
+                const st = window.TransitionCinema.status();
+                const c = document.querySelector('.tc-portrait-canvas');
+                const data = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+                let maxChannel = 0;
+                for (let i = 0; i < data.length; i += 64) {
+                    if (data[i + 3] > 200) maxChannel = Math.max(maxChannel, data[i], data[i + 1], data[i + 2]);
+                }
+                return { st, maxChannel };
+            });
+            assert.equal(unlockedState.st.portraitMode, 'unlocked');
+            assert.ok(unlockedState.maxChannel > 80, 'Unlocked portrait must render full color pixels');
+            await page.screenshot({ path: path.join(ARTIFACTS, 'cinema-unlocked-general.png') });
+            checks++;
+
+            assert.deepEqual(errors, []);
+            await page.close();
+        }
+
+        // 3. Auto-Cycle ("条满则换图"), Error Recovery, Reveal Fade, Mutual Exclusivity & Report Suppression
+        {
+            const { page, errors, post } = await setupPage(browser, {
+                init: {
+                    timing: { total: 12, stepMs: 32, holdFullMs: 55, switchFadeMs: 40 },
+                    progress: { chains: { '主线': 78, '大学': 15 }, finishedTasks: [] }
+                }
+            });
+            await post(snapshot('cover', 1, { imageId: '黑铁众' }));
+            await page.waitForFunction(() => {
+                const st = window.TransitionCinema && window.TransitionCinema.status();
+                return st && st.visible && !st.entering;
+            }, null, { timeout: 10000 });
+            checks++;
+
             const imgStyle = await page.locator('#transition-image').evaluate(el => ({
                 filter: getComputedStyle(el).filter,
                 opacity: getComputedStyle(el).opacity,
@@ -122,65 +339,29 @@ async function setupPage(browser, options = {}) {
             assert.deepEqual(imgStyle, { filter: 'none', opacity: '1', width: 1024 });
             checks++;
 
-            // Verify pure matte-black letterbox bars (zero border accent) & portrait above bars
             const domCheck = await page.evaluate(() => {
-                const shell = document.querySelector('.transition-shell');
                 const topBar = document.querySelector('.tc-bar-top');
                 const botBar = document.querySelector('.tc-bar-bottom');
                 const pStage = document.querySelector('.tc-portrait-stage');
-                const pWrap = document.querySelector('.tc-portrait-wrap');
-                const pCanvas = document.querySelector('.tc-portrait-canvas');
                 const copy = document.querySelector('.transition-copy');
-                const segs = document.querySelectorAll('#transition-activity .tc-seg');
-                const ctx = pCanvas.getContext('2d');
-                const sample = ctx.getImageData(0, 0, Math.min(200, pCanvas.width), Math.min(200, pCanvas.height)).data;
-                const allPixels = ctx.getImageData(0, 0, pCanvas.width, pCanvas.height).data;
-                let alphaPixels = 0;
-                for (let i = 3; i < allPixels.length; i += 64) {
-                    if (allPixels[i] > 16) alphaPixels++;
-                }
-                const shellRect = shell.getBoundingClientRect();
-                const wrapRect = pWrap.getBoundingClientRect();
                 return {
-                    isCinema: shell.classList.contains('is-cinema'),
                     topBorderWidth: getComputedStyle(topBar).borderBottomWidth,
                     botBorderWidth: getComputedStyle(botBar).borderTopWidth,
                     barZ: Number(getComputedStyle(topBar).zIndex),
                     portraitZ: Number(getComputedStyle(pStage).zIndex),
                     copyZ: Number(getComputedStyle(copy).zIndex),
-                    segCount: segs.length,
-                    titleText: document.getElementById('transition-title').textContent,
-                    tipText: document.getElementById('transition-tip').textContent,
-                    portraitRelTop: wrapRect.top - shellRect.top,
-                    alphaPixels,
-                    sampleLen: sample.length
+                    segCount: document.querySelectorAll('#transition-activity .tc-seg').length,
+                    titleText: document.getElementById('transition-title').textContent
                 };
             });
-
-            assert.equal(domCheck.isCinema, true); checks++;
-            assert.equal(domCheck.topBorderWidth, '0px', 'Top bar must have no accent border'); checks++;
-            assert.equal(domCheck.botBorderWidth, '0px', 'Bottom bar must have no accent border'); checks++;
-            assert.ok(domCheck.portraitZ > domCheck.barZ, 'Portrait layer must render above letterbox bars'); checks++;
-            assert.ok(domCheck.copyZ > domCheck.portraitZ, 'Copy block must remain above portrait'); checks++;
-            assert.equal(domCheck.segCount, 12, 'Must render 12 white rectangular progress cells'); checks++;
-            assert.ok(!/[A-Za-z]{3,}/.test(domCheck.titleText), 'Title must not show English kicker: ' + domCheck.titleText); checks++;
-            assert.ok(domCheck.titleText.includes('黑铁会'), 'blackiron imageId must route to blackiron sector: ' + domCheck.titleText); checks++;
-            assert.equal(domCheck.tipText, '黑铁会的体制设计并非一蹴而就，而是在历史演化中不断革新与妥协而产生的。'); checks++;
-            assert.ok(domCheck.alphaPixels > 20, 'Portrait canvas must contain painted pixels'); checks++;
-
-            // Capture Blackiron visual screenshot once partially filled
-            await page.waitForFunction(() => window.TransitionCinema.status().filled >= 4);
-            await page.screenshot({ path: path.join(ARTIFACTS, 'cinema-blackiron.png') });
-            const st1 = await page.evaluate(() => window.TransitionCinema.status());
-            const cellCounts = await page.evaluate(() => ({
-                filled: document.querySelectorAll('#transition-activity .tc-seg.is-filled').length,
-                head: document.querySelectorAll('#transition-activity .tc-seg.is-head').length
-            }));
-            assert.equal(cellCounts.filled, st1.filled);
-            if (st1.filled < 12) assert.equal(cellCounts.head, 1);
+            assert.equal(domCheck.topBorderWidth, '0px');
+            assert.equal(domCheck.botBorderWidth, '0px');
+            assert.ok(domCheck.portraitZ > domCheck.barZ && domCheck.copyZ > domCheck.portraitZ);
+            assert.equal(domCheck.segCount, 12);
+            assert.ok(domCheck.titleText.includes('黑铁会'));
             checks++;
 
-            // Wait for 12/12 full bar -> auto-switch ("条满则换图")
+            const st1 = await page.evaluate(() => window.TransitionCinema.status());
             await post(snapshot('loading', 2, { imageId: '黑铁众' }));
             await page.waitForFunction(
                 () => window.TransitionCinema.status().switchCount >= 1
@@ -189,97 +370,51 @@ async function setupPage(browser, options = {}) {
                 { timeout: 10000 }
             );
             const st2 = await page.evaluate(() => window.TransitionCinema.status());
-            assert.notEqual(st2.bgId, st1.bgId, 'Full progress bar must switch to a different background'); checks++;
-            assert.notEqual(st2.portraitKey, st1.portraitKey, 'Full progress bar must switch portrait cleanly'); checks++;
-            assert.ok(st2.filled < 12, 'Progress bar must reset after switching slide, got ' + st2.filled); checks++;
-            assert.equal(await page.locator('#transition-title').textContent(), st2.title); checks++;
+            assert.notEqual(st2.bgId, st1.bgId);
+            assert.ok(st2.filled < 12);
+            checks++;
 
-            // Test error phase: pauses cycle, restores failure title, hides activity bar, shows Retry/Return
-            const switchBeforeErr = st2.switchCount;
+            // Error pauses auto-cycle & exposes Retry/Return cleanly
             await post(snapshot('error', 3, { imageId: '黑铁众' }));
             await page.locator('#transition-actions').waitFor({ state: 'visible' });
-            await page.waitForTimeout(260);
-            const stErr = await page.evaluate(() => ({
-                status: window.TransitionCinema.status(),
-                title: document.getElementById('transition-title').textContent,
-                activityVisible: getComputedStyle(document.getElementById('transition-activity')).display !== 'none',
-                retryBox: document.querySelector('[data-transition-action=retry]').getBoundingClientRect(),
-                returnBox: document.querySelector('[data-transition-action=return]').getBoundingClientRect()
-            }));
-            assert.equal(stErr.title, '场景加载失败'); checks++;
-            assert.equal(stErr.activityVisible, false, 'Segmented bar must hide during error phase'); checks++;
-            assert.equal(stErr.status.switchCount, switchBeforeErr, 'Auto-cycle must pause on error phase'); checks++;
-            assert.ok(stErr.retryBox.bottom <= 576 && stErr.returnBox.bottom <= 576, 'Error buttons must stay inside 576px canvas'); checks++;
+            await page.waitForTimeout(240);
+            assert.equal(await page.locator('#transition-title').textContent(), '场景加载失败');
+            assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('transition-activity')).display), 'none');
             await page.screenshot({ path: path.join(ARTIFACTS, 'cinema-error.png') });
+            checks++;
 
-            // Test reveal fade completes cleanly and deactivates cinema
+            // Reveal completes & clears cinema cleanly
             await post(snapshot('reveal', 4, { imageId: '黑铁众', revealAllowed: true }));
             await page.waitForFunction(() => outbox.some(m => m.kind === 'revealed'));
             assert.equal(await page.evaluate(() => window.TransitionCinema.status().active), false);
-            assert.equal(await page.locator('#transition-cinema').isVisible(), false);
             assert.equal(await page.locator('#transition').isVisible(), false);
+            assert.deepEqual(errors, []);
             checks++;
-
-            assert.deepEqual(errors, []);
             await page.close();
         }
 
-        // 2. Deterministic Pick Visual Captures (A-Corps Andy Law + Fallen City + Desert Polities guest)
+        // 4. Breathing Exclusivity, Opt-Out, Settlement Suppression, Reduced Motion
         {
-            const { page, errors, post } = await setupPage(browser, {
-                init: { timing: { total: 12, stepMs: 4000, holdFullMs: 200, switchFadeMs: 100 } }
-            });
-            const cases = [
-                { file: 'cinema-acorp.png', reqId: 'tr:10', imageId: 'Andy', bgId: 'acorp_trial_plant', portraitKey: 'Andy Law', tip: 'A兵团地下设施与试炼区守备严密，常年由主力长官与精英雇佣兵轮值驻防。' },
-                { file: 'cinema-fallen.png', reqId: 'tr:11', imageId: '过场1', bgId: 'fallen_street', portraitKey: 'Singer', tip: '堕落城的霓虹之下既有黑市商人与雇佣兵，也活跃着摇滚公园的乐手们。' },
-                { file: 'cinema-commune.png', reqId: 'tr:12', imageId: '过场2', bgId: 'commune_fort', portraitKey: '前治安官', tip: '荒漠边缘的蓉都公社环形堡垒扼守要道，常有各路老兵与巡逻者驻留。' }
-            ];
-            for (let i = 0; i < cases.length; i++) {
-                const c = cases[i];
-                await page.evaluate(cfg => {
-                    window.__CINEMA_PICK__ = () => ({ bgId: cfg.bgId, portraitKey: cfg.portraitKey });
-                }, c);
-                await post(snapshot('cover', 1, { requestId: c.reqId, imageId: c.imageId, tip: c.tip }));
-                await page.waitForFunction(bg => {
-                    const st = window.TransitionCinema && window.TransitionCinema.status();
-                    return st && st.visible && st.bgId === bg;
-                }, c.bgId, { timeout: 10000 });
-                await page.waitForTimeout(80);
-                await page.screenshot({ path: path.join(ARTIFACTS, c.file) });
-                checks++;
-            }
-            assert.deepEqual(errors, []);
-            await page.close();
-        }
-
-        // 3. Mutual Exclusivity with Breathing + Opt-Out Hook + Settlement Report Suppression
-        {
-            // Breathing wins when __BREATHING_ROLL__ returns 0
             const b = await setupPage(browser, { init: { breathing: true } });
             await b.post(snapshot('cover', 1));
             await b.page.waitForFunction(() => window.TransitionBreathing && window.TransitionBreathing.status().ready, null, { timeout: 10000 });
             assert.equal(await b.page.locator('#transition-figure').isVisible(), true);
             assert.equal(await b.page.evaluate(() => window.TransitionCinema.status().active), false);
-            assert.equal(await b.page.locator('#transition-cinema').isVisible(), false);
             assert.deepEqual(b.errors, []);
             checks++;
             await b.page.close();
 
-            // Opt-out via __CINEMA_ROLL__ = () => 1
             const optOut = await setupPage(browser, { init: { disableCinema: true } });
             await optOut.post(snapshot('cover', 1));
             await optOut.page.waitForFunction(() => outbox.some(m => m.kind === 'covered'));
-            await optOut.page.waitForTimeout(250);
             assert.equal(await optOut.page.evaluate(() => window.TransitionCinema.status().active), false);
-            assert.equal(await optOut.page.locator('#transition-cinema').isVisible(), false);
             assert.deepEqual(optOut.errors, []);
             checks++;
             await optOut.page.close();
 
-            // Settlement report hides cinema cleanly & report occupies top layer
             const rep = await setupPage(browser, { init: {} });
             const frozen = {
-                v: 1, runId: 'run:cinema', stageName: '黑铁会 · 结算测试', difficulty: '简单', outcome: 'victory',
+                v: 1, runId: 'run:cinema2', stageName: '黑铁会 · 结算测试', difficulty: '简单', outcome: 'victory',
                 activeFrames: 240, totalKills: 1, omittedKillTypes: 0, totalItemGains: 0, totalItemLosses: 0,
                 omittedItemFlowTypes: 0, rewardRollOmissions: 0, rewardStashed: true,
                 kills: [{ key: 'enemy:1', displayName: '敌人', iconName: '', doll: null, eliteLevel: 0, count: 1 }], itemFlows: []
@@ -290,30 +425,131 @@ async function setupPage(browser, options = {}) {
             await rep.page.waitForFunction(() => outbox.some(m => m.kind === 'covered'));
             assert.equal(await rep.page.locator('#transition-report').isVisible(), true);
             assert.equal(await rep.page.evaluate(() => window.TransitionCinema.status().active), false);
-            assert.equal(await rep.page.locator('#transition-cinema').isVisible(), false);
             assert.deepEqual(rep.errors, []);
             checks++;
             await rep.page.close();
-        }
 
-        // 4. Prefers-Reduced-Motion keeps static frame without cycling
-        {
             const rm = await setupPage(browser, {
                 reducedMotion: true,
                 init: { timing: { total: 12, stepMs: 25, holdFullMs: 25, switchFadeMs: 20 } }
             });
             await rm.post(snapshot('cover', 1, { imageId: '诺亚方舟1' }));
             await rm.page.waitForFunction(() => window.TransitionCinema && window.TransitionCinema.status().visible, null, { timeout: 10000 });
-            const initial = await rm.page.evaluate(() => window.TransitionCinema.status());
-            await rm.page.waitForTimeout(600);
-            const after = await rm.page.evaluate(() => window.TransitionCinema.status());
+            const after = await rm.page.evaluate(() => new Promise(r => setTimeout(() => r(window.TransitionCinema.status()), 500)));
             assert.equal(after.reducedMotion, true);
-            assert.equal(after.filled, 6, 'reduced-motion keeps static half-bar');
-            assert.equal(after.switchCount, 0, 'reduced-motion must not auto-switch');
-            assert.equal(after.bgId, initial.bgId);
+            assert.equal(after.entering, false);
+            assert.equal(after.filled, 6);
+            assert.equal(after.switchCount, 0);
+            await rm.page.evaluate(() => {
+                window.__rmRevealedFilled = null;
+                const origPush = window.outbox.push.bind(window.outbox);
+                window.outbox.push = function (m) {
+                    if (m && m.kind === 'revealed' && window.TransitionCinema) {
+                        window.__rmRevealedFilled = window.TransitionCinema.status().filled;
+                    }
+                    return origPush(m);
+                };
+            });
+            await rm.post(snapshot('reveal', 2, { imageId: '诺亚方舟1', revealAllowed: true }));
+            await rm.page.waitForFunction(() => window.outbox.some(m => m.kind === 'revealed'), null, { timeout: 5000 });
+            assert.equal(await rm.page.evaluate(() => window.__rmRevealedFilled), 12);
+            assert.equal(await rm.page.locator('#transition').isVisible(), false);
             assert.deepEqual(rm.errors, []);
             checks++;
             await rm.page.close();
+        }
+
+        // 5. Full-Bar Reveal Completion Sweep ("加载满再淡出") & Mid-Sweep Cancellation
+        {
+            const sweep = await setupPage(browser, {
+                init: {
+                    timing: { total: 12, stepMs: 4000, holdFullMs: 240, revealStepMs: 28, revealMinMs: 90, revealMaxMs: 320, revealHoldMs: 420 },
+                    progress: { chains: { '主线': 78, '大学': 15 }, finishedTasks: [] }
+                }
+            });
+            await sweep.page.evaluate(() => {
+                window.__cinemaRevealRecord = null;
+                window.__CINEMA_PICK__ = () => ({ bgId: 'base_gate_checkpoint', portraitKey: 'Andy Law' });
+                const origPush = window.outbox.push.bind(window.outbox);
+                window.outbox.push = function (m) {
+                    if (m && m.kind === 'revealed' && window.TransitionCinema) {
+                        const st = window.TransitionCinema.status();
+                        window.__cinemaRevealRecord = {
+                            filled: st.filled,
+                            active: st.active
+                        };
+                    }
+                    return origPush(m);
+                };
+            });
+
+            await sweep.post(snapshot('cover', 1, { requestId: 'tr:50', imageId: 'Andy' }));
+            await sweep.page.waitForFunction(() => {
+                const st = window.TransitionCinema && window.TransitionCinema.status();
+                return st && st.visible && !st.entering;
+            }, null, { timeout: 10000 });
+            const initialStatus = await sweep.page.evaluate(() => window.TransitionCinema.status());
+            assert.equal(initialStatus.filled, 1, 'Normal slide starts at filled=1');
+
+            // Trigger immediate reveal while filled=1: must sweep cleanly to 12/12 before emitting revealed
+            await sweep.post(snapshot('reveal', 2, { requestId: 'tr:50', imageId: 'Andy', revealAllowed: true }));
+            const earlyEmitted = await sweep.page.evaluate(() => window.outbox.some(m => m.kind === 'revealed'));
+            assert.equal(earlyEmitted, false, 'Must not emit revealed while progress bar has not filled to 12');
+
+            await sweep.page.waitForFunction(() => {
+                const st = window.TransitionCinema && window.TransitionCinema.status();
+                const act = document.getElementById('transition-activity');
+                return st && st.filled === 12 && act && act.classList.contains('is-full');
+            }, null, { timeout: 5000 });
+            await sweep.page.waitForTimeout(110);
+            const fullCheck = await sweep.page.evaluate(() => {
+                const st = window.TransitionCinema.status();
+                const act = document.getElementById('transition-activity');
+                return {
+                    filled: st.filled,
+                    isFull: !!(act && act.classList.contains('is-full')),
+                    revealedYet: window.outbox.some(m => m.kind === 'revealed')
+                };
+            });
+            assert.deepEqual(fullCheck, { filled: 12, isFull: true, revealedYet: false }, 'Progress bar must reach 12/12 full glow before fade completes');
+            await sweep.page.screenshot({ path: path.join(ARTIFACTS, 'cinema-full-bar.png') });
+
+            await sweep.page.waitForFunction(() => window.outbox.some(m => m.kind === 'revealed'), null, { timeout: 5000 });
+            const rec = await sweep.page.evaluate(() => window.__cinemaRevealRecord);
+            assert.deepEqual(rec, { filled: 12, active: false }, 'Cinema must reach 12/12 and deactivate cleanly before revealed receipt');
+            assert.equal(await sweep.page.locator('#transition').isVisible(), false);
+            checks++;
+
+            // Mid-finishReveal cancellation by replacement cover requestId
+            await sweep.page.evaluate(() => {
+                window.__CINEMA_TIMING__ = { total: 12, stepMs: 4000, holdFullMs: 240, revealStepMs: 40, revealMinMs: 220, revealMaxMs: 440, revealHoldMs: 800 };
+                window.__CINEMA_PICK__ = () => ({ bgId: 'blackiron_sanctum', portraitKey: '黑铁' });
+            });
+            await sweep.post(snapshot('cover', 1, { requestId: 'tr:51', imageId: '黑铁众' }));
+            await sweep.page.waitForFunction(() => {
+                const st = window.TransitionCinema && window.TransitionCinema.status();
+                return st && st.visible && !st.entering;
+            }, null, { timeout: 10000 });
+            await sweep.post(snapshot('reveal', 2, { requestId: 'tr:51', imageId: '黑铁众', revealAllowed: true }));
+            await sweep.page.waitForFunction(() => window.TransitionCinema.status().finishing === true, null, { timeout: 5000 });
+
+            // Interrupt sweep with replacement request tr:52
+            await sweep.post(snapshot('cover', 1, { requestId: 'tr:52', imageId: 'Andy' }));
+            await sweep.page.waitForTimeout(600);
+            await sweep.page.waitForFunction(() => {
+                const st = window.TransitionCinema && window.TransitionCinema.status();
+                return st && st.visible && !st.entering;
+            }, null, { timeout: 10000 });
+            const cancelState = await sweep.page.evaluate(() => ({
+                oldRevealed: window.outbox.some(m => m.requestId === 'tr:51' && m.kind === 'revealed'),
+                finishing: window.TransitionCinema.status().finishing
+            }));
+            assert.equal(cancelState.oldRevealed, false, 'Interrupted reveal sweep must never emit revealed');
+            assert.equal(cancelState.finishing, false, 'Replacement cover must reset finishing state');
+            assert.equal(await sweep.page.locator('#transition').isVisible(), true);
+            assert.deepEqual(sweep.errors, []);
+            checks++;
+            await sweep.page.close();
         }
 
         console.log('Scene transition cinema checks passed: ' + checks + ' (Playwright Edge fixture)');

@@ -48,12 +48,11 @@
         return cinemaRollOn;
     }
     function cinemaSync(p,showingReport){
-        if(!cinema)return;
+        if(!cinema)return Promise.resolve();
         if(p&&!breathingChosen(p)&&cinemaChosen(p)&&(p.phase==='cover'||p.phase==='loading'||p.phase==='reveal'||p.phase==='error')&&!showingReport){
-            cinema.sync({active:true,key:p.generation+':'+p.requestId,phase:p.phase,imageId:p.imageId,connected:p.connected,revealAllowed:p.revealAllowed});
-        }else{
-            cinema.sync({active:false});
+            return cinema.sync({active:true,key:p.generation+':'+p.requestId,phase:p.phase,imageId:p.imageId,connected:p.connected,revealAllowed:p.revealAllowed,progress:p.cinemaProgress||null});
         }
+        return cinema.sync({active:false});
     }
     var scale=PanelScale.attach(shell,1024,576,{onUpdate:function(s){
         shell.style.transform='translate('+((root.clientWidth-1024*s)/2)+'px,'+((root.clientHeight-576*s)/2)+'px) scale('+s+')';
@@ -146,7 +145,7 @@
         scheduleAutomaticHandoff();
         status.textContent=p.connected===false?'连接暂时中断，等待恢复':pending && p.phase==='error'?'等待游戏确认，请勿重复操作':
             p.phase==='error'?'可以重试加载，或按原流程返回安全地点':'请稍候';
-        cinemaSync(p,showingReport);
+        var cinemaReady=cinemaSync(p,showingReport);
         if(samePhase && revealed){root.hidden=true;receipt('revealed');return;}
         if(samePhase){
             if(!rendering && covered && (showingReport || p.phase==='cover'||p.phase==='loading'||p.phase==='intro'&&p.introId))receipt('covered');
@@ -161,12 +160,19 @@
         if(!same){
             covered=false;
             var imageReady=prepareImage(p.imageId,generation);
-            if(!showingReport)await imageReady;
-        } else if (!showingReport && loadedId!==p.imageId) await prepareImage(p.imageId,generation);
+            if(!showingReport)await Promise.all([imageReady,cinemaReady]);
+        } else if (!showingReport && loadedId!==p.imageId) await Promise.all([prepareImage(p.imageId,generation),cinemaReady]);
+        else if (!showingReport) await cinemaReady;
         if(generation!==epoch)return;
         if(!showingReport && !p.introId && p.phase==='reveal' && p.revealAllowed===true && p.connected!==false){
+            if(cinema && !breathingChosen(p) && cinemaChosen(p)){
+                cinema.revealIn();
+                var cinemaDone=await cinema.finishReveal();
+                if(generation!==epoch || !cinemaDone)return;
+            }
             if(await fade(0,generation)){revealed=true;root.hidden=true;breathingSync(null,false);cinemaSync(null,false);receipt('revealed');}
         } else {
+            if(cinema && !breathingChosen(p) && cinemaChosen(p) && !showingReport)cinema.revealIn();
             if(await fade(1,generation)) {
                 if(showingReport || p.phase==='cover'||p.phase==='loading'||p.phase==='error'||p.phase==='intro'&&p.introId)receipt('covered');
                 if(p.phase==='error' && !pending)actions.querySelector('button').focus();

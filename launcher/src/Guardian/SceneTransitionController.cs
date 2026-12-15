@@ -24,6 +24,8 @@ namespace CF7Launcher.Guardian
         private readonly Func<IntPtr,bool> _handoffFocus;
         private Func<bool> _passiveResumeEligible;
         internal void ConfigurePassiveResume(Func<bool> eligible) => _passiveResumeEligible=eligible;
+        private Func<JObject> _progressProvider;
+        internal void ConfigureProgressProvider(Func<JObject> provider) => _progressProvider=provider;
         private readonly Action<bool> _holdWorldInput;
         private readonly SceneTransitionPresentationPolicy _presentationPolicy;
         private readonly Func<bool> _characterCreateEntryPending;
@@ -351,6 +353,8 @@ namespace CF7Launcher.Guardian
                 && _currentScene(_preparedScene);
             if (Task.ReportHandoffRejected) projection["reportHandoffRejected"]=true;
             projection["rewardReady"]=Task.Connected && _covered;
+            var cinemaProgress=_progressProvider?.Invoke();
+            if(cinemaProgress!=null) projection["cinemaProgress"]=cinemaProgress;
             string signature=projection.ToString(Formatting.None);
             if(signature!=_posted && _surface.PostTransition(projection)) {
                 _posted=signature;
