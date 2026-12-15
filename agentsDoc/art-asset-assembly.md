@@ -128,7 +128,19 @@ QJZ171 已验证的命名空间、当前 10 帧配置、GM6 对照和 JSFL 亚 t
 
 钛合金P90与钛合金QJZ171共用 `Codex/Ti61-共用/` 中的激光硬件和红束，实际安装变换由各枪维护。实体接口为 `激光发射器.出光位置`，运行时光束使用 `激光模组`；后者只由装备生命周期动态挂载和显隐，不进入静态图标与纸娃娃烘焙。171硬件位于后坐动画之外的固定机匣侧座，静态展示总装使用相同安装矩阵。数值与施工证据见 [P90与共用激光记录](../docs/P90印花集与钛合金61式共用激光装配-2026-09-07.md)。
 
-程序化创建元件时，`DOMSymbolItem.name` 写完整库路径，`DOMTimeline.name` 使用末级名称。本轮实测把完整库路径再次写入时间轴名称会在CS6保存时形成重复嵌套目录；保存后必须回读物理文件、Include和实际库名，不能只验证链接ID能导出。
+<a id="generated-xfl-and-evidence"></a>
+### 程序化 XFL 与证据分流
+
+程序化创建元件时，`DOMSymbolItem.name` 写完整库路径，`DOMTimeline.name` 使用末级名称；完整路径重复写入时间轴名会在 CS6 保存时形成嵌套目录。保存后回读物理文件、Include、实际库名和命名实例，不能只验证 linkage 可导出。
+
+- 敌人元件以 `data/enemy_properties/` 的 XML key 为命名源头（先定 XML key → 元件 linkage 与文件名沿用该 key → 最后登记 `data/units/units.json`），不按 `displayname` 自造名称或反向改 XML；除重名或既有已实装 linkage 外不加阵营前缀。
+- 所有 `itemID` 的第二段限制在有符号 31 位正整数范围内（`1..0x7fffffff`）。
+- 实例的 `<color><Color alphaMultiplier="..."/></color>` 放在 `</transformationPoint>` 之后；用现役原生模板保持节点顺序，不因 XML 能解析便认定 CS6 语义正确。
+- 含 SVG 椭圆弧 `A/a` 或 `evenodd` 镂空时，选已验证能展开二次贝塞尔并保留填充语义的转换器，再对转换后的 XFL 和 CS6 产物核验。不得直接套仅支持基础指令的旧转换脚本。
+
+独立 XFL 发布后检查同目录新增的同名 `.html` 包装，只清理本次生成且不属于交付合同的副产物。多 MB 评测 MP4、4K 海报及自包含离线 HTML 进入 `FlashNightModReborn/cf7-evidence` Release，并附 `SHA256SUMS.txt`；上传须在本轮授权内。主仓保留纯矢量 SVG 真源、精简事件 JSON、`provenance.json` 与 `docs/` 中的稳定证据直链，不把大预览混入 XFL 工程。
+
+跨源制作、确定性装配、发布、离线烘焙及分层验收的操作顺序见 [美术管线 Skill](../.agents/skills/cf7-asset-pipeline/SKILL.md)。像素化案例的色板、放大倍数和滤镜阈值只作样本参数；未验真的临时拍平或描摹脚本不得成为正式入口。
 
 ### 三维选关场景与美术机交接
 

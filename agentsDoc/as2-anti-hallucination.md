@@ -2,7 +2,7 @@
 
 ## Quick Sheet（速查）
 
-- **.as 产物**：新建或修改后检查首 3 字节为 `EF BB BF`（UTF-8 BOM）；class 与 FLA `#include` 帧脚本同样适用，后者丢 BOM 可静默产出空 DoAction。
+- **.as 产物**：新建或修改后检查首部恰好一份 UTF-8 BOM：前 3 字节为 `EF BB BF`，随后不得再有一份 BOM；class 与 FLA `#include` 帧脚本同样适用，后者丢 BOM 可静默产出空 DoAction。
 - **禁止 `package`**：AS2 无此关键字，类名需全路径 `class org.flashNight...ClassName {}`
 - **帧脚本 import**：必须通配符 `import org.flashNight.xxx.*`，禁止具体类导入
 - **类型**：无 `int`/`uint`（用 `Number`）、无 `Vector.<T>`（用 `Array`）、无 `const`（用 `var`/`static var`）
@@ -29,15 +29,18 @@
 
 ### Agent 操作 .as 文件的安全流程
 
-1. 新建、复制或整文件重写均可；落盘后验证前 3 字节严格为 `EF BB BF`，不以编辑器显示的编码名称代替字节检查。
+1. 新建、复制或整文件重写均可；落盘后验证文件首部恰好一份 BOM：前 3 字节严格为 `EF BB BF`，紧随的 3 字节不得再次为 `EF BB BF`。不以编辑器或 `file` 显示的编码名称代替字节检查。
 2. Windows PowerShell 5.1 的 `-Encoding UTF8` 写 UTF-8 BOM；PowerShell 7+（`pwsh`）默认 `utf8NoBOM`。跨版本脚本可显式使用 `[System.Text.UTF8Encoding]::new($true)`；整文件重写后仍须核对字节头。
-3. `TestLoader.as` 等被 FLA `#include` 的帧脚本也必须验头；Compiler `0 errors` 不能证明这些脚本已进入 DoAction，测试还要有本轮 suite 行为证据。
+3. 原始字节经 `UTF8.GetString` 解码时，开头 BOM 会成为字符串首个 `U+FEFF`；若随后手工拼接 `GetPreamble()`，先只移除该首字符，再编码正文，避免写成 `EF BB BF EF BB BF`。也可使用会消费 BOM 的文本读取器；不要无条件再前置 BOM 或批量删正文字符。
+4. `TestLoader.as` 等被 FLA `#include` 的帧脚本也必须验头；Compiler `0 errors` 不能证明这些脚本已进入 DoAction，测试还要有本轮 suite 行为证据。
 
-单文件检查（替换参数为本次文件）：
+单文件首部检查（替换参数为本次文件）：
 
 ```sh
-node -e "const b=require('fs').readFileSync(process.argv[1]);if(b.subarray(0,3).toString('hex')!=='efbbbf')process.exit(1)" scripts/TestLoader.as
+node -e "const b=require('fs').readFileSync(process.argv[1]);if(b.subarray(0,3).toString('hex')!=='efbbbf'||b.subarray(3,6).toString('hex')==='efbbbf')process.exit(1)" scripts/TestLoader.as
 ```
+
+该检查只判定缺失或紧邻双 BOM。把 BOM 按错误编码读成 `ï»¿` 再写回会产生不同的正文污染，例如 `C3 AF C2 BB C2 BF`；需对照原始字节和 diff 排查，不能把首部检查通过当作全文编码正确。
 
 ### 定时器的语言能力与项目策略
 
@@ -83,7 +86,8 @@ Flash 8 全局 `setTimeout` / `clearTimeout` 是语言运行时能力。现役 `
 - 附加库元件：`parentMC.attachMovie("linkageId", "name", depth)`
 - WorldY 只管理 gameworld 直接子级的 Y 排序。固定层与创建地址由每个世界的 WorldDepthSpace 预约，子容器内部各有局部深度。静态资产在开始帧声明策略，兼容 hook 只服务仍调用已审计 Y 参数的移动对象。参见 [世界深度合同](../scripts/类定义/org/flashNight/gesh/depth/DepthManager.md)。
 - **MovieClip 引用不能作为跨卸载的实例身份**：AVM1 在旧剪辑被删除、同路径新建之后，会让旧引用重新指向新剪辑，`oldWorld === newWorld` 仍可为 true。转场、异步回调和缓存恢复应在剪辑存活时捕获独立普通对象身份或不可复用的 generation；不得在消费迟到回调时重新读取剪辑属性补身份。2026-09-11 任务返回 U3 的真实 CS6 MovieClip 回归已复现；普通 Object mock 不能证明此边界。对应契约见 [关卡结果 ADR §0E](../docs/关卡结果与基地结算-CSharp-Web-ADR-2026-08-27.md#0e-2026-09-11-明确任务选择单次返回与到达确认隔离候选)。
-- **`gotoAndStop`/`gotoAndPlay` 会立即卸载当前帧的 MovieClip**，调用链处于被卸载 MC 的 `onEnterFrame` 中时，帧跳转后的代码**不会执行**（执行上下文被销毁）
+- **`gotoAndStop`/`gotoAndPlay` 可能触发当前时间轴对象卸载**，不要依赖跳帧后原 MovieClip 的执行上下文继续存活。
+  - 卸载与事件派发不等于调用返回时已经完成。[FP20 时序记录](as2-load-timing.md#264-综合判定)中的 T19–T21 显示 placed object 的销毁可延后到 phase gate；不要仅凭方法返回或 `_parent` 仍存在判定销毁状态。
   - 本项目解决方案：`__stateTransitionJob` 作业机制，帧跳转后统一调度（参见 `scripts/引擎/引擎_fs_路由基础.as`）
   - **编码规则**：帧跳转后不要写依赖当前 MC 存活的逻辑
 

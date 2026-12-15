@@ -12,10 +12,10 @@ description: 核验 CrazyFlashNight 的 AS2 BOM、选择 Flash CS6 编译目标�
 对每个改动的 `.as`（含类和 `#include` 帧脚本）执行这一行，末尾替换为实际路径：
 
 ```sh
-node -e "const f=require('fs'),p=process.argv[1];if(f.readFileSync(p).subarray(0,3).toString('hex')!=='efbbbf')throw Error('Missing BOM: '+p)" scripts/TestLoader.as
+node -e "const f=require('fs'),p=process.argv[1],b=f.readFileSync(p);if(b.subarray(0,3).toString('hex')!=='efbbbf'||b.subarray(3,6).toString('hex')==='efbbbf')throw Error('Missing or repeated BOM: '+p)" scripts/TestLoader.as
 ```
 
-结果须为前 3 字节 `EF BB BF`；不要用编译器零错误代替字节检查。编译闭包 BOM 门仍由现役发布脚本执行。
+首部须恰好一份 `EF BB BF`；不要用编译器零错误代替字节检查。双写成因与正文误解码另见 [编码规则](../../../agentsDoc/as2-anti-hallucination.md#0-文件编码utf-8-with-bom最高优先级)。编译闭包 BOM 门仍由现役发布脚本执行，不据此假定它已检查重复 BOM。
 
 ## 2. 选择目标
 

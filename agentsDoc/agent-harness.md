@@ -82,3 +82,4 @@
 ## 9. 收尾与关联
 
 结论只写已验证状态、未验证边界和真正需要的人类动作；不说“应该可以了”。会话归档见 [self-optimization.md](self-optimization.md)，验证矩阵见 [testing-guide.md](testing-guide.md)，文档治理见 [documentation-governance.md](documentation-governance.md)。
+跨端接班与只读交叉审阅按 [接班审阅技能](../.agents/skills/cf7-readonly-handoff/SKILL.md) 重建原始要求、目标树与证据链。
