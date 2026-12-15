@@ -1,6 +1,34 @@
 ﻿import org.flashNight.arki.unit.Action.Shoot.WeaponAmmoRuntime;
 import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.KeyEdgeTrigger;
 
+/**
+ * 2026-12-13 运行时补丁（源码侧备忘，勿删）：
+ * 线上 asLoaderLogic.swf 里有一段 MTASC 注入的补丁 CfxXl2Patch，它包装本类的 init()，并在每个
+ * 实例的 fire 外层做四件事，重编源码模块（publish-asloader-modules.ps1）会把这些行为一起丢掉：
+ *   1. 双枪管轮流开火：脉冲弹按 ref.nearUpperNext 把「枪口位置」临时平移 (-20.2, +26.2) 像素
+ *      （dressup 包装器像素空间，美术缩放 0.491333），开火后立即复位；
+ *   2. 死亡激光从两管中间的短枪口出：同法平移 (-70.6, +12.3)，清空 发射效果，并把
+ *      子弹散射度 / 站立子弹散射度 置 0（激光是直线不是扇面），开火后原值还回模板；
+ *   3. 死亡激光音效跟随扳机：引擎没有停止 SFX 的接口，所以用从 Laser_DeathRay.wav 切出的
+ *      Laser_DeathRay_Start.wav（0.7s 起手）+ Laser_DeathRay_Loop.wav（0.42s 无缝循环）近似持续音：
+ *      按下第一发播起手，之后每 380ms 补一次循环，松手后最多 0.42s 自然收尾；
+ *   4. 死亡激光连射时不再让整段射击动作 10Hz 重播：记住引擎刚跳到的帧，每发只 `gotoAndStop`
+ *      前进 1 帧（手臂小幅抽动、枪身几乎不动），停火 260ms 后 man.play() 收尾；行走/移动状态跳过。
+ * 补丁源码：D:\cf7-jre-tmp\work\patch\{CfxXl2Patch.as, CfxBoot.as}，回归台 Xl2Harness.as。
+ * 关于光束遮挡（2026-12-13 第二轮）：
+ *   宿主是 Unity（UnityPlayer.dll），原生射线画在所有 SWF 之上，SWF 里的枪管永远压不住它。
+ *   所以补丁把「原生只看不画、SWF 自己画」拆开：
+ *     - bullets_cases.xml 的 XL2死亡激光射线 改成 thickness 0.1 / primaryColor 0x000000 /
+ *       secondaryColor 0x000000（弹道参数 rayLength/rayMode/pierceLimit 不变），原生那层加色混合
+ *       下等于不可见；**这两个文件必须同进同退**，只回滚其中一个会变成「有光束没伤害」或「没光束」。
+ *     - 补丁在 _root.gameworld 里建 __cfxBeamLayer，深度取「角色所在容器深度 - 1」的空闲槽，
+ *       于是两管（以及所有单位）都压在光束之上，真正实现枪管遮挡。
+ *     - 每发在层里 createEmptyMovieClip 画三条 add 混合的色带（3px×4.5 外晕 / ×2 护套 / ×0.8 白核）
+ *       + 枪口与端点耀斑，按 0/±30° 与角色 xscale 设 rotation，8 帧可视（86~100 闪烁）+3 帧淡出。
+ *   美术侧：Antigravity专用素材.swf 的 death_ray 帧保留两条管口辉光（char 459 @922.5,161 与
+ *   @880.5,214），中间短枪口处不放任何绿色贴图（就是"中间枪管有绿色东西"的来源，已删）。
+ */
+
 class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xl2Controller {
     private static var PULSE:String = "XL2慢光脉冲弹";
     private static var DEATH_RAY:String = "XL2死亡激光射线";

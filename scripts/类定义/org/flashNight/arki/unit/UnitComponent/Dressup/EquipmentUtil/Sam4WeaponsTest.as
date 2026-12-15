@@ -15,12 +15,14 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTe
     private static var submitAllowed:Boolean;
     private static var projectiles:Array;
     private static var enemies:Array;
+    private static var pendingTasks:Array;
 
     public static function runAllTests():Void {
         passed = failed = sequence = 0;
         pressed = false;
         projectiles = [];
         enemies = [];
+        pendingTasks = [];
         var keys:Array = ["gameworld", "暂停", "控制目标", "存档系统", "帧计时器", "GameInput", "武器变形键",
             "按键输入检测", "对象浅拷贝", "子弹区域shoot传递", "主动战技函数"];
         var saved:Object = {};
@@ -35,7 +37,13 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTe
             _root.控制目标 = "test-hero";
             _root.存档系统 = {dirtyMark:false};
             _root.帧计时器 = {帧率:30, 当前帧数:1,
-                获取敌人缓存:function():Array { return Sam4WeaponsTest.enemies; }};
+                获取敌人缓存:function():Array { return Sam4WeaponsTest.enemies; },
+                添加单次任务:function(action:Function, interval:Number):String {
+                    var parameters:Array = [];
+                    for (var a:Number = 2; a < arguments.length; a++) parameters.push(arguments[a]);
+                    Sam4WeaponsTest.pendingTasks.push({action:action, interval:interval, parameters:parameters});
+                    return String(Sam4WeaponsTest.pendingTasks.length);
+                }};
             _root.GameInput = {passiveActive:false};
             _root.武器变形键 = 81;
             _root.按键输入检测 = function():Boolean { return Sam4WeaponsTest.pressed; };
@@ -83,6 +91,15 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTe
         else {
             failed++;
             trace("[TEST_FAIL] Sam4WeaponsTest: " + label);
+        }
+    }
+
+    /** 推进帧计时器：按排队顺序执行尚未出膛的后续火箭。 */
+    private static function flushSalvo():Void {
+        var guard:Number = 0;
+        while (pendingTasks.length > 0 && guard++ < 200) {
+            var task:Object = pendingTasks.shift();
+            task.action.apply(null, task.parameters);
         }
     }
 
@@ -211,6 +228,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTe
             expectedRockets:Number, expectedRemaining:Number, expectedSubmits:Number, allowSubmit:Boolean, label:String):Void {
         var unit:MovieClip = launcher(cap, remaining, hero, true);
         projectiles = [];
+        pendingTasks = [];
         packs = inBag;
         submissions = 0;
         validSubmission = false;
@@ -219,6 +237,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTe
 
         var descriptor:Object = unit.主动战技.长枪.战技函数;
         var released:Boolean = descriptor.释放许可判定(unit) && descriptor.释放(unit);
+        flushSalvo();
         check(released == (expectedRockets > 0) && projectiles.length == expectedRockets, label + " dispatch");
         check(unit.长枪.value.shot == cap - expectedRemaining && submissions == expectedSubmits, label + " ammo");
         check(packs == inBag - (allowSubmit ? expectedSubmits : 0) && (expectedSubmits == 0 || validSubmission),
@@ -278,12 +297,21 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTe
         unit.man.子弹属性.pierceLimit = 2;
 
         projectiles = [];
+        pendingTasks = [];
         check(Sam4Xpml21Controller.tryFireSalvo(unit), "salvo with five distinct targets");
+        flushSalvo();
+        // 弹道不再是扇形：角度只是 ±4° 内的随机抖动（直线但不规整），目标仍按轮转分配。
+        var firstAngle:Number = projectiles[0].角度偏移;
+        var varied:Boolean = false;
         for (var i:Number = 0; i < 5; i++) {
             var prop:Object = projectiles[i];
             check(prop.sam4BoundTarget === sorted[i] && prop.霰弹值 == 1 && prop.子弹种类 == "萨姆制导火箭弹"
-                && prop.角度偏移 == (i - 2) * 6 && prop.shootX == 12, "salvo target and muzzle fan " + i);
+                && prop.shootX == 12, "salvo target and muzzle " + i);
+            var a:Number = prop.角度偏移;
+            check(a <= 4 && a >= -4, "straight stream angle bounds " + i);
+            if (a != firstAngle) varied = true;
         }
+        check(varied, "straight stream is irregular");
         check(enemies[0] === sorted[4] && unit.man.子弹属性.子弹种类 == "萨姆地狱火箭弹",
             "salvo preserves the enemy cache order and primary bullet template");
         check(projectiles[0].flags === undefined && projectiles[0].pierceLimit === undefined
@@ -292,7 +320,10 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTe
         enemies = [sorted[1], sorted[0]];
         unit.长枪.value.shot = 0;
         projectiles = [];
-        check(Sam4Xpml21Controller.tryFireSalvo(unit) && projectiles.length == 5, "salvo with two targets");
+        pendingTasks = [];
+        check(Sam4Xpml21Controller.tryFireSalvo(unit));
+        flushSalvo();
+        check(projectiles.length == 5, "salvo with two targets");
         for (i = 0; i < 5; i++) check(projectiles[i].sam4BoundTarget === sorted[i % 2], "round-robin binding " + i);
 
         var search:Function = SearchForTargetCallbacks.create({searchRange:1,searchBatchSize:5});
@@ -316,7 +347,10 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTe
         enemies = [];
         unit.长枪.value.shot = 0;
         projectiles = [];
-        check(Sam4Xpml21Controller.tryFireSalvo(unit) && projectiles.length == 5, "salvo without targets");
+        pendingTasks = [];
+        check(Sam4Xpml21Controller.tryFireSalvo(unit));
+        flushSalvo();
+        check(projectiles.length == 5, "salvo without targets");
         for (i = 0; i < 5; i++) check(projectiles[i].sam4BoundTarget === null, "unbound straight-flight rocket " + i);
         check(!search.call({shooter:unit._name, targetObject:projectiles[0]}),
             "no-target salvo flies straight even when the shooter has a primary target");
