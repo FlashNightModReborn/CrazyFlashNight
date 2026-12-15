@@ -128,18 +128,6 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge fillStyle0="4" fillStyle1="4" strokeStyle="1" edges="
-!526 -431|673 -415"/>
-                    <Edge fillStyle0="4" strokeStyle="1" edges="
-!673 -415[614 -521 571 -621!571 -621[33 -858 -443 -504!-443 -504[-919 -152 -754 248"/>
-                    <Edge fillStyle0="4" fillStyle1="3" strokeStyle="1" edges="
-!-754 248|-444 467"/>
-                    <Edge fillStyle0="4" fillStyle1="4" strokeStyle="1" edges="
-!-444 467[-397 237 -363 146"/>
-                    <Edge fillStyle0="4" fillStyle1="5" edges="
-!-363 146|-461 -395!-461 -395[-39 -681 318 -637!318 -637|486 -434"/>
-                    <Edge fillStyle0="4" fillStyle1="6" strokeStyle="1" edges="
-!486 -434|526 -431"/>
                     <Edge fillStyle0="6" fillStyle1="5" strokeStyle="1" edges="
 !486 -434|314 -427"/>
                     <Edge fillStyle0="6" fillStyle1="6" strokeStyle="1" edges="
@@ -149,7 +137,15 @@
                     <Edge fillStyle0="6" fillStyle1="1" strokeStyle="1" edges="
 !963 225|942 191"/>
                     <Edge fillStyle0="6" fillStyle1="4" strokeStyle="1" edges="
-!942 191|526 -431"/>
+!942 191|526 -431!526 -431|486 -434"/>
+                    <Edge fillStyle0="4" fillStyle1="5" edges="
+!-363 146|-461 -395!-461 -395[-39 -681 318 -637!318 -637|486 -434"/>
+                    <Edge fillStyle0="4" strokeStyle="1" edges="
+!673 -415[614 -521 571 -621!571 -621[33 -858 -443 -504!-443 -504[-919 -152 -754 248"/>
+                    <Edge fillStyle0="4" fillStyle1="3" strokeStyle="1" edges="
+!-754 248|-444 467"/>
+                    <Edge fillStyle0="4" fillStyle1="4" strokeStyle="1" edges="
+!-444 467[-397 237 -363 146!526 -431|673 -415"/>
                     <Edge fillStyle1="4" strokeStyle="1" edges="
 !673 -415[837 -112 1121 243!1121 243|1701 675!1701 675[1786 835 1749 945"/>
                     <Edge fillStyle1="3" strokeStyle="1" edges="
@@ -166,10 +162,8 @@
 !-392 884|-675 722"/>
                     <Edge fillStyle1="3" strokeStyle="1" edges="
 !-675 722|-812 644!-812 644|-850 327!-850 327|-754 248"/>
-                    <Edge fillStyle0="5" fillStyle1="1" strokeStyle="1" edges="
-!974 225|963 225"/>
-                    <Edge fillStyle0="1" fillStyle1="4" strokeStyle="1" edges="
-!974 225|942 191"/>
+                    <Edge fillStyle0="4" fillStyle1="4" strokeStyle="1" edges="
+!1121 243|974 225"/>
                     <Edge fillStyle0="4" fillStyle1="5" edges="
 !974 225[1294 549 1644 684!1644 684[1691 860 1535 916!1535 916[1170 1039 828 918!828 918[316 687 417 349"/>
                     <Edge fillStyle0="4" fillStyle1="6" strokeStyle="1" edges="
@@ -186,34 +180,36 @@
 !484 987[735 1139 1193 1176!1193 1176[1461 1158 1602 1090"/>
                     <Edge fillStyle0="4" fillStyle1="3" strokeStyle="1" edges="
 !1602 1090[1716 1034 1749 945"/>
-                    <Edge fillStyle0="4" fillStyle1="4" strokeStyle="1" edges="
-!1121 243|974 225"/>
+                    <Edge fillStyle0="1" fillStyle1="4" strokeStyle="1" edges="
+!974 225|942 191"/>
+                    <Edge fillStyle0="5" fillStyle1="1" strokeStyle="1" edges="
+!974 225|963 225"/>
                     <Edge fillStyle0="6" fillStyle1="5" strokeStyle="1" edges="
 !417 349[540 256 714 229"/>
                     <Edge fillStyle0="2" fillStyle1="3" edges="
-!1618 1219|1602 1090!244 822|230 1068"/>
+!1618 1219|1602 1090!484 987|498 1250"/>
                     <Edge fillStyle0="3" fillStyle1="2" edges="
 !363 918|374 1173"/>
                     <Edge fillStyle0="2" fillStyle1="3" edges="
-!484 987|498 1250"/>
+!244 822|230 1068"/>
                     <Edge fillStyle0="3" fillStyle1="3" strokeStyle="1" edges="
 !-444 467|-444 468"/>
                     <Edge fillStyle0="3" fillStyle1="4" edges="
 !-444 468|-443 468"/>
                     <Edge fillStyle0="3" fillStyle1="4" strokeStyle="1" edges="
 !-443 468|-444 467"/>
-                    <Edge fillStyle0="2" fillStyle1="3" edges="
-!-392 884|-398 546!-398 546|-695 405!-695 405|-675 722"/>
                     <Edge fillStyle0="3" fillStyle1="3" strokeStyle="1" edges="
 !-40 874[-207 784 -372 695!-372 695|-345 910"/>
+                    <Edge fillStyle0="2" fillStyle1="3" edges="
+!-392 884|-398 546!-398 546|-695 405!-695 405|-675 722"/>
                     <Edge fillStyle0="5" fillStyle1="4" strokeStyle="1" edges="
 !-363 146[-311 2 -233 -107"/>
                     <Edge fillStyle0="5" fillStyle1="6" strokeStyle="1" edges="
 !-233 -107[-39 -386 314 -427"/>
-                    <Edge fillStyle0="6" fillStyle1="4" strokeStyle="1" edges="
-!-233 -107|304 467"/>
                     <Edge fillStyle0="3" fillStyle1="4" strokeStyle="1" edges="
 !175 773|-444 468"/>
+                    <Edge fillStyle0="6" fillStyle1="4" strokeStyle="1" edges="
+!-233 -107|304 467"/>
                   </edges>
                 </DOMShape>
               </elements>
@@ -257,11 +253,11 @@
 !610 365[601 369 591 371!591 371[582 372 573 372!573 372[526 372 487 332!487 332[456 300 429 241!429 241[369 110 369 -74!369 -74[369 -259 429 -390!429 -390[488 -521 573 -521!573 -521[592 -521 610 -514"/>
                     <Edge fillStyle1="3" strokeStyle="1" edges="
 !610 -514[629 -521 648 -521!648 -521[719 -521 773 -428!773 -428[782 -410 791 -390!791 -390[851 -259 851 -74!851 -74[851 110 791 241!791 241[771 287 747 316!747 316[703 372 648 372!648 372[629 372 610 365"/>
-                    <Edge fillStyle0="3" fillStyle1="1" strokeStyle="1" edges="
-!610 -514[670 -491 716 -390!716 -390[776 -259 776 -74!776 -74[776 110 716 241!716 241[670 342 610 365"/>
                     <Edge fillStyle0="1" fillStyle1="2" edges="
 !566 -348[522 -339 490 -269!490 -269[453 -188 453 -74!453 -74[453 39 490 120!490 120[506 156 525 176!525 176[544 195 566 200!566 200|564 200!564 200[559 200 553 200!553 200[524 200 500 176!500 176[481 156 464 120!464 120[428 39 428 -74
 !428 -74[428 -188 464 -269!464 -269[501 -349 553 -349!553 -349[559 -349 566 -348"/>
+                    <Edge fillStyle0="3" fillStyle1="1" strokeStyle="1" edges="
+!610 -514[670 -491 716 -390!716 -390[776 -259 776 -74!776 -74[776 110 716 241!716 241[670 342 610 365"/>
                     <Edge cubics="!610 -514(;624,-519 636,-521 648,-521q610 -514Q629 -521q648 -521);"/>
                     <Edge cubics="!648 -521(;696,-521 737,-489 773,-428q648 -521Q719 -521q773 -428);"/>
                     <Edge cubics="!773 -428(;780,-415 786,-403 791,-390q773 -428 791 -390);"/>

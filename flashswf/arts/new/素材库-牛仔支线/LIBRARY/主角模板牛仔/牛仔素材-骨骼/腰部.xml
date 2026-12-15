@@ -1,4 +1,4 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="主角模板牛仔/牛仔素材-骨骼/腰部" itemID="6b2064c5-0000031e" lastModified="1797285121">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="主角模板牛仔/牛仔素材-骨骼/腰部" itemID="6b2064c5-0000031e" symbolType="graphic" lastModified="1797290606">
   <timeline>
     <DOMTimeline name="腰部">
       <layers>
@@ -15,11 +15,11 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="MagnetTargets" color="#FF0000" outline="true" current="true" isSelected="true" useOutlineView="true" autoNamed="false" layerType="guide">
+        <DOMLayer name="MagnetTargets" color="#FF0000" outline="true" useOutlineView="true" autoNamed="false" layerType="guide">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="EDAPT objects/Magnet Target" selected="true" symbolType="graphic" loop="single frame">
+                <DOMSymbolInstance libraryItemName="EDAPT objects/Magnet Target" symbolType="graphic" loop="single frame">
                   <matrix>
                     <Matrix tx="2.95" ty="-29.55"/>
                   </matrix>
@@ -107,12 +107,12 @@
 !402 -333|424 -331!424 -331|440 -335"/>
                     <Edge fillStyle0="5" strokeStyle="1" edges="
 !440 -335|446 -348"/>
-                    <Edge fillStyle1="5" strokeStyle="1" edges="
-!301 -404|301 -408"/>
                     <Edge fillStyle1="1" strokeStyle="1" edges="
 !301 -408|300 -405"/>
                     <Edge fillStyle1="2" edges="
 !300 -405|301 -404"/>
+                    <Edge fillStyle1="5" strokeStyle="1" edges="
+!301 -404|301 -408"/>
                     <Edge fillStyle0="3" fillStyle1="2" strokeStyle="1" edges="
 !282 -242|270 -248!270 -248|250 -271!250 -271|253 -279"/>
                     <Edge fillStyle0="3" fillStyle1="1" strokeStyle="1" edges="
@@ -182,16 +182,16 @@
 !440 -335|444 -340"/>
                     <Edge strokeStyle="1" edges="
 !444 -340|446 -342"/>
-                    <Edge fillStyle0="1" fillStyle1="4" strokeStyle="1" edges="
-!439 -178|466 -177!466 -177|471 -178"/>
                     <Edge fillStyle0="1" strokeStyle="1" edges="
 !471 -178|472 -179"/>
+                    <Edge fillStyle0="1" fillStyle1="4" strokeStyle="1" edges="
+!439 -178|466 -177!466 -177|471 -178"/>
+                    <Edge fillStyle1="4" strokeStyle="1" edges="
+!471 -178|472 -178"/>
                     <Edge fillStyle0="2" fillStyle1="4" strokeStyle="1" edges="
 !400 -203[400 -193 425 -182!425 -182|439 -178"/>
                     <Edge fillStyle0="2" fillStyle1="1" edges="
 !439 -178|480 -308"/>
-                    <Edge fillStyle1="4" strokeStyle="1" edges="
-!471 -178|472 -178"/>
                     <Edge fillStyle0="1" fillStyle1="4" strokeStyle="1" edges="
 !409 -387|358 -417"/>
                     <Edge fillStyle0="3" fillStyle1="2" strokeStyle="1" edges="
@@ -201,13 +201,45 @@
                     <Edge fillStyle0="4" edges="
 !-166 -483|-163 -482!-163 -482|-166 -482!-166 -482|-166 -483"/>
                     <Edge fillStyle0="3" fillStyle1="6" strokeStyle="1" edges="
-!-42 -322[-11 -322 -11 -292!-11 -292[-11 -257 -54 -261!-54 -261[-73 -264 -73 -288!-73 -288[-73 -322 -42 -322"/>
+!-54 -261[-73 -264 -73 -288!-73 -288[-73 -322 -42 -322!-42 -322[-11 -322 -11 -292!-11 -292[-11 -257 -54 -261"/>
                     <Edge fillStyle0="3" fillStyle1="4" edges="
 !-245 -464|-134 -313!-134 -313[-202 -353 -230 -351!-230 -351|-191 98"/>
                     <Edge fillStyle0="4" fillStyle1="3" edges="
 !-245 -564|-166 -483"/>
                   </edges>
                 </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="图层 2" color="#9933CC">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材/Symbol 436" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="1.00323486328125" b="-0.0002288818359375" c="0.0002288818359375" d="1.00323486328125" tx="20.1" ty="-3.35"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="图层 3" color="#FF800A" current="true" isSelected="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材/Symbol 435" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.979888916015625" b="-0.215728759765625" c="0.215728759765625" d="0.979888916015625" tx="26.7" ty="-3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
               </elements>
             </DOMFrame>
           </frames>

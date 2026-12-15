@@ -1,6 +1,6 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="主角模板牛仔/主角-牛仔" itemID="64ce80fe-00000ffb" linkageExportForAS="true" linkageIdentifier="主角-牛仔" lastModified="1797285108" lastUniqueIdentifier="60">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="主角模板牛仔/主角-牛仔" itemID="64ce80fe-00000ffb" linkageExportForAS="true" linkageIdentifier="主角-牛仔" lastModified="1797352762" lastUniqueIdentifier="60">
   <timeline>
-    <DOMTimeline name="主角-牛仔">
+    <DOMTimeline name="主角-牛仔" currentFrame="104">
       <layers>
         <DOMLayer name="Labels Layer" color="#26D6DE" outline="true" useOutlineView="true">
           <frames>
@@ -428,7 +428,7 @@ gotoAndStop(状态);]]></script>
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="上身" color="#9933CC" autoNamed="false">
+        <DOMLayer name="上身" color="#9933CC" current="true" isSelected="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="52" keyMode="9728">
               <elements/>
@@ -436,9 +436,6 @@ gotoAndStop(状态);]]></script>
             <DOMFrame index="52" duration="30" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/动作/手枪上身" name="man" centerPoint3DX="15.25" centerPoint3DY="16.65">
-                  <matrix>
-                    <Matrix tx="-19.05" ty="-58.45"/>
-                  </matrix>
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
@@ -457,10 +454,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="82" duration="23" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角模板牛仔/动作/长枪上身" name="man" selected="true" centerPoint3DX="15.25" centerPoint3DY="16.65">
-                  <matrix>
-                    <Matrix tx="-19.05" ty="-58.45"/>
-                  </matrix>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/动作/长枪上身" name="man" centerPoint3DX="15.25" centerPoint3DY="16.65">
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
@@ -485,14 +479,11 @@ onClipEvent (unload) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="下身" color="#FB8453" current="true" isSelected="true" autoNamed="false">
+        <DOMLayer name="下身" color="#FB8453" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="9" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/动作/空手站立" name="man" centerPoint3DX="15.25" centerPoint3DY="17.25">
-                  <matrix>
-                    <Matrix tx="-19.05" ty="-57.85"/>
-                  </matrix>
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
@@ -507,10 +498,7 @@ onClipEvent (unload) {
             </DOMFrame>
             <DOMFrame index="9" duration="8" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角模板牛仔/动作/空手行走" name="man" selected="true" centerPoint3DX="16.9" centerPoint3DY="19.9">
-                  <matrix>
-                    <Matrix tx="-18.05" ty="-58.35"/>
-                  </matrix>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/动作/空手行走" name="man" centerPoint3DX="16.9" centerPoint3DY="19.9">
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
@@ -520,9 +508,6 @@ onClipEvent (unload) {
             <DOMFrame index="17" duration="7" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/动作/空手跑" name="man" centerPoint3DX="65.1" centerPoint3DY="15.5">
-                  <matrix>
-                    <Matrix tx="-18.05" ty="-58.35"/>
-                  </matrix>
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
@@ -534,10 +519,7 @@ onClipEvent (unload) {
             </DOMFrame>
             <DOMFrame index="31" duration="5" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角模板牛仔/动作/原版近战" name="man" selected="true" centerPoint3DX="291.9" centerPoint3DY="-76.9">
-                  <matrix>
-                    <Matrix a="-1" tx="88.6" ty="-170.1"/>
-                  </matrix>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/动作/原版近战" name="man" centerPoint3DX="291.9" centerPoint3DY="-76.9">
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
@@ -556,9 +538,6 @@ onClipEvent(unload){
             <DOMFrame index="36" duration="10" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/动作/原版空手攻击" name="man" centerPoint3DX="83.2" centerPoint3DY="12.3">
-                  <matrix>
-                    <Matrix tx="6.45" ty="-63.5"/>
-                  </matrix>
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
@@ -579,10 +558,7 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="52" duration="8" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角模板牛仔/动作/手枪站立" name="man2" selected="true" centerPoint3DX="15.25" centerPoint3DY="17.25">
-                  <matrix>
-                    <Matrix tx="-19.05" ty="-57.85"/>
-                  </matrix>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/动作/手枪站立" name="man2" centerPoint3DX="15.25" centerPoint3DY="17.25">
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
@@ -598,9 +574,6 @@ onClipEvent(unload){
             <DOMFrame index="60" duration="8" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/动作/手枪行走" name="man2" centerPoint3DX="16.9" centerPoint3DY="19.9">
-                  <matrix>
-                    <Matrix tx="-18.05" ty="-58.35"/>
-                  </matrix>
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
@@ -624,9 +597,6 @@ onClipEvent(unload){
             <DOMFrame index="68" duration="7" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/动作/手枪蹲" name="man2" centerPoint3DX="15.25" centerPoint3DY="17.25">
-                  <matrix>
-                    <Matrix tx="-19.05" ty="-57.85"/>
-                  </matrix>
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
@@ -644,9 +614,6 @@ onClipEvent(unload){
             <DOMFrame index="75" duration="7" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/动作/手枪跑" name="man2" centerPoint3DX="65.1" centerPoint3DY="15.5">
-                  <matrix>
-                    <Matrix tx="-18.05" ty="-58.35"/>
-                  </matrix>
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
@@ -656,9 +623,6 @@ onClipEvent(unload){
             <DOMFrame index="82" duration="8" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/动作/长枪站立" name="man2" centerPoint3DX="15.25" centerPoint3DY="17.25">
-                  <matrix>
-                    <Matrix tx="-19.05" ty="-57.85"/>
-                  </matrix>
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
@@ -673,10 +637,7 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="90" duration="8" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角模板牛仔/动作/长枪行走" name="man2" selected="true" centerPoint3DX="16.9" centerPoint3DY="19.9">
-                  <matrix>
-                    <Matrix tx="-18.05" ty="-58.35"/>
-                  </matrix>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/动作/长枪行走" name="man2" centerPoint3DX="16.9" centerPoint3DY="19.9">
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
@@ -700,9 +661,6 @@ onClipEvent(unload){
             <DOMFrame index="98" duration="7" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/动作/长枪蹲" name="man2" centerPoint3DX="15.25" centerPoint3DY="17.25">
-                  <matrix>
-                    <Matrix tx="-19.05" ty="-57.85"/>
-                  </matrix>
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
@@ -719,10 +677,7 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="105" duration="7" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角模板牛仔/动作/长枪奔跑" name="man" centerPoint3DX="65.1" centerPoint3DY="15.5">
-                  <matrix>
-                    <Matrix tx="-18.05" ty="-58.35"/>
-                  </matrix>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/动作/长枪跑" name="man" centerPoint3DX="65.1" centerPoint3DY="15.5">
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
@@ -735,9 +690,6 @@ onClipEvent(unload){
             <DOMFrame index="117" duration="12" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/动作/切换攻击" name="man" centerPoint3DX="15.25" centerPoint3DY="17.25">
-                  <matrix>
-                    <Matrix tx="-19.05" ty="-57.85"/>
-                  </matrix>
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
@@ -747,9 +699,6 @@ onClipEvent(unload){
             <DOMFrame index="129" duration="5" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/动作/空手站立" name="man" centerPoint3DX="15.25" centerPoint3DY="17.25">
-                  <matrix>
-                    <Matrix tx="-19.05" ty="-57.85"/>
-                  </matrix>
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
@@ -769,9 +718,6 @@ onClipEvent(unload){
             <DOMFrame index="134" duration="8" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/动作/被击" name="man" centerPoint3DX="65.65" centerPoint3DY="16.1">
-                  <matrix>
-                    <Matrix tx="10.5" ty="-62"/>
-                  </matrix>
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
@@ -787,9 +733,6 @@ onClipEvent(unload){
             <DOMFrame index="142" duration="9" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/动作/击倒" name="man" centerPoint3DX="46.1" centerPoint3DY="75.8">
-                  <matrix>
-                    <Matrix tx="0.4" ty="-1.55"/>
-                  </matrix>
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
@@ -830,9 +773,6 @@ onClipEvent(load){
             <DOMFrame index="151" duration="7" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/动作/倒地" name="man" centerPoint3DX="487.35" centerPoint3DY="281.6">
-                  <matrix>
-                    <Matrix tx="409.1" ty="177.8"/>
-                  </matrix>
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
@@ -853,9 +793,6 @@ onClipEvent(unload){
             <DOMFrame index="158" duration="8" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/动作/血腥死" centerPoint3DX="144.5" centerPoint3DY="16.9">
-                  <matrix>
-                    <Matrix tx="8.5" ty="-72"/>
-                  </matrix>
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
