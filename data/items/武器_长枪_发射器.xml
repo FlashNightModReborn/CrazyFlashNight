@@ -1239,12 +1239,12 @@
       <singleshoot>true</singleshoot>
       <velocity>28</velocity>
       <bullet>萨姆地狱火箭弹</bullet>
-      <sound>re_GL_m202.wav</sound>
+      <sound>XPML21火箭发射器-1.wav</sound>
       <muzzle>发射器枪火</muzzle>
-      <bullethit>火花</bullethit>
+      <bullethit>XPML21火箭爆炸</bullethit>
       <clipname>火箭弹弹药</clipname>
       <bulletsize>40</bulletsize>
-      <power>5230</power>
+      <power>5250</power>
       <impact>0</impact>
       <reloadPenalty>0</reloadPenalty>
     </data>
@@ -1264,7 +1264,7 @@
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:0fc57021</inputDigest>
+          <inputDigest>fnv1a32:16e478df</inputDigest>
           <auditRef>weapon:XPML21 火箭发射器:data</auditRef>
         </data>
       </profiles>
@@ -1290,7 +1290,7 @@
     <icon>Antigravity-XPML21制导</icon>
     <type>武器</type>
     <use>长枪</use>
-    <price>339300</price>
+    <price>983680</price>
     <description>加装铁枪核心驱动的制导组件后，XPML21 保留了地狱火箭的直射火力，也能以「制导火箭」齐射最多五枚追踪弹。制导组件会优先给火箭分配不同目标。装填不足时，可消耗一份备用火箭弹弹药，保留已经装入的火箭。</description>
     <blockedTags>弹药</blockedTags>
     <skill>
@@ -1311,12 +1311,12 @@
       <singleshoot>true</singleshoot>
       <velocity>28</velocity>
       <bullet>萨姆地狱火箭弹</bullet>
-      <sound>re_GL_m202.wav</sound>
+      <sound>XPML21火箭发射器-1.wav</sound>
       <muzzle>发射器枪火</muzzle>
-      <bullethit>火花</bullethit>
+      <bullethit>XPML21火箭爆炸</bullethit>
       <clipname>火箭弹弹药</clipname>
       <bulletsize>40</bulletsize>
-      <power>6317</power>
+      <power>6300</power>
       <impact>0</impact>
       <reloadPenalty>0</reloadPenalty>
     </data>
@@ -1336,7 +1336,7 @@
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:8d72c0f4</inputDigest>
+          <inputDigest>fnv1a32:455223c4</inputDigest>
           <auditRef>weapon:XPML21 制导火箭发射器:data</auditRef>
         </data>
       </profiles>
@@ -1370,21 +1370,22 @@
       <level>60</level>
       <weight>40</weight>
       <dressup>枪-长枪-Antigravity-SBC大炮</dressup>
-      <capacity>1</capacity>
+      <capacity>4</capacity>
       <split>1</split>
       <diffusion>2</diffusion>
       <interval>800</interval>
       <singleshoot>true</singleshoot>
       <velocity>18</velocity>
       <bullet>SBC穿刺铀制炮弹</bullet>
-      <sound>反坦克炮.wav</sound>
+      <sound>Cannon_Fire03.wav</sound>
       <muzzle>大喷气</muzzle>
       <bullethit>火花</bullethit>
       <clipname>炮弹弹药</clipname>
-      <bulletsize>60</bulletsize>
-      <power>23867</power>
+      <bulletsize>90</bulletsize>
+      <power>15000</power>
       <impact>1000</impact>
       <reloadPenalty>0</reloadPenalty>
+      <slay>5</slay>
     </data>
     <balance>
       <formulaFamily>weapon</formulaFamily>
@@ -1402,7 +1403,7 @@
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:08794852</inputDigest>
+          <inputDigest>fnv1a32:8d573dcf</inputDigest>
           <auditRef>weapon:SBC 大炮:data</auditRef>
         </data>
       </profiles>
@@ -1416,13 +1417,13 @@
             <stage2Frames>21</stage2Frames>
             <stage3Frames>45</stage3Frames>
             <stage1PowerMult>1</stage1PowerMult>
-            <stage2PowerMult>1.55</stage2PowerMult>
-            <stage3PowerMult>2.25</stage3PowerMult>
+            <stage2PowerMult>2</stage2PowerMult>
+            <stage3PowerMult>3</stage3PowerMult>
             <stage1Velocity>18</stage1Velocity>
             <stage2Velocity>24</stage2Velocity>
             <stage3Velocity>30</stage3Velocity>
-            <stage1PierceLimit>3</stage1PierceLimit>
-            <stage2PierceLimit>7</stage2PierceLimit>
+            <stage1PierceLimit>4</stage1PierceLimit>
+            <stage2PierceLimit>8</stage2PierceLimit>
             <stage3PierceLimit>15</stage3PierceLimit>
             <stage1TimeoutMs>900</stage1TimeoutMs>
             <stage2TimeoutMs>1350</stage2TimeoutMs>

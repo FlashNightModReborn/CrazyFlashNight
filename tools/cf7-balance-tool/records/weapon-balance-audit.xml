@@ -34684,8 +34684,8 @@
       <formula>1</formula>
       <status>unresolved</status>
       <displayEligible>false</displayEligible>
-      <inputDigest>fnv1a32:0fc57021</inputDigest>
-      <sourceDigest>sha256:40d472a3ea5ebeb550a37c1f0bed60a7766230efb27325ed28f8a044f727a35a</sourceDigest>
+      <inputDigest>fnv1a32:16e478df</inputDigest>
+      <sourceDigest>sha256:59858a300fed870f736e55327a8aa40077f1a47714b59ca0810258d1649c866d</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.gold-standard</code>
@@ -34834,8 +34834,8 @@
       <priceLayers>0</priceLayers>
       <status>unresolved</status>
       <displayEligible>false</displayEligible>
-      <inputDigest>fnv1a32:8d72c0f4</inputDigest>
-      <sourceDigest>sha256:999bd96b70f2c5670f1ebb985528ee4d7f1aa6e1ad9f0712a55f9e6a27f24524</sourceDigest>
+      <inputDigest>fnv1a32:455223c4</inputDigest>
+      <sourceDigest>sha256:15922d482efc8b3306e34b5953447d9acaf004375d015c6cf2624e14a3cbad71</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.crafting</code>
@@ -34961,15 +34961,15 @@
       <dualWield>1</dualWield>
       <pierce>2</pierce>
       <damageType>1</damageType>
-      <shotgun>1</shotgun>
+      <shotgun>1.6</shotgun>
       <magPrice>2500</magPrice>
       <weightLayers>1</weightLayers>
       <category>2</category>
       <formula>1</formula>
       <status>unresolved</status>
       <displayEligible>false</displayEligible>
-      <inputDigest>fnv1a32:3f7bac7f</inputDigest>
-      <sourceDigest>sha256:6de614b92d909bc677a037b16fd324608342490c2ec2bf63d765daf22bdbbac4</sourceDigest>
+      <inputDigest>fnv1a32:f7cb1852</inputDigest>
+      <sourceDigest>sha256:df6b9c6f54a83b39302505f18dadaa9d5373c80bbfa7c98270e83c0abe849901</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.gold-standard</code>
@@ -35106,7 +35106,7 @@
           <evidenceRef>tools/cf7-balance-tool/docs/weapon-balance-rulebook.md#WBR-TRIAGE-002</evidenceRef>
         </ref>
       </ruleRefs>
-      <note>按直击穿刺试算；存活目标引爆和 40% 末端爆炸尚待量化。标价由金币一层试算的 686400 上调至 800000，彩蛋溢价的 DPS 映射待确认。</note>
+      <note>按直击穿刺试算；存活目标引爆和 40% 末端爆炸尚待量化。标价由金币一层试算的 686400 上调至 800000，彩蛋溢价的 DPS 映射待确认。shotgun 由 1 更新为 1.6（按 4 段末端爆炸系数入账，与 XML 现行值一致）。</note>
     </record>
     <record>
       <auditRef>weapon:XL2 激光枪:data</auditRef>
@@ -35122,8 +35122,8 @@
       <formula>1</formula>
       <status>unresolved</status>
       <displayEligible>false</displayEligible>
-      <inputDigest>fnv1a32:a6be8f5a</inputDigest>
-      <sourceDigest>sha256:db20b4ad1ed39c4d76ee9664a96a11c3d1e63c93df19ccc605ee4600c9adf88b</sourceDigest>
+      <inputDigest>fnv1a32:1ae38751</inputDigest>
+      <sourceDigest>sha256:dd27345c488a13c796f98b623930815b67b75e8d1186638fa1511d2cdad07f7e</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.gold-standard</code>
@@ -35261,8 +35261,8 @@
       <priceLayers>0</priceLayers>
       <status>unresolved</status>
       <displayEligible>false</displayEligible>
-      <inputDigest>fnv1a32:9a9ca552</inputDigest>
-      <sourceDigest>sha256:fe3fb9bfda81ef15c63f1c53376d2c07de5083f98b5d42b8e5c01338cc14e402</sourceDigest>
+      <inputDigest>fnv1a32:4b463b2d</inputDigest>
+      <sourceDigest>sha256:0aed763cb660a7574e270422f66a0cba75c837d729db9d53e58f0a0cb799daa0</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.crafting</code>
@@ -35384,8 +35384,8 @@
       <formula>1</formula>
       <status>unresolved</status>
       <displayEligible>false</displayEligible>
-      <inputDigest>fnv1a32:08794852</inputDigest>
-      <sourceDigest>sha256:f48f1fdcb226fa8fc2a4a8d1470ceaa69d7f1d6629f301935f11c302f9de9c33</sourceDigest>
+      <inputDigest>fnv1a32:8d573dcf</inputDigest>
+      <sourceDigest>sha256:678e255da9cd20b297190d5712d5ceef29461913b48211eb87fb20d8805c7ec2</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.gold-standard</code>
