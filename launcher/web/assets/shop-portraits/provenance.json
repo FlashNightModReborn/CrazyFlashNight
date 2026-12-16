@@ -19,8 +19,8 @@
       "sha256": "78707ccce5e7a686fb4d22352874aeeca7cb33e30e2b50015c4bdd17f6f6fa6e",
       "bytes": 55096
     },
-    "python": "3.13.7",
-    "pillow": "12.1.0",
+    "python": "3.14.10",
+    "pillow": "13.0.0",
     "ffdecVersion": "21.1.1",
     "ffdecCli": {
       "path": "tools/ffdec/ffdec-cli.exe",
@@ -381,7 +381,7 @@
       "frame1Based": 1,
       "extractedPngSha256": "f7d4b1440982510a8078aeffc9373473bc91c596646ba40c4b0dd10090c5b4be",
       "output": {
-        "uri": "subjects/523c3e79f1d3dbc8cfa0a031635fdc03ceda6c1ac4b90cecb38096e3f4a0f4b0.png",
+        "uri": "subjects/2385500bcdcaf56d4da9bb2f7c269bd4506711498658d9cb12a98d6ce1615b3b.png",
         "width": 256,
         "height": 256,
         "bounds": {
@@ -390,7 +390,7 @@
           "width": 91,
           "height": 224
         },
-        "sha256": "523c3e79f1d3dbc8cfa0a031635fdc03ceda6c1ac4b90cecb38096e3f4a0f4b0"
+        "sha256": "2385500bcdcaf56d4da9bb2f7c269bd4506711498658d9cb12a98d6ce1615b3b"
       }
     },
     "Boy": {
@@ -627,23 +627,23 @@
       "kind": "dialogue-ui-linkage",
       "sourceSwf": {
         "path": "flashswf/UI/对话框界面.swf",
-        "sha256": "c4159f6852f99b2385789dcabc40782ede59726c2d9a3c933c4f9faf262793c7",
-        "bytes": 1071988
+        "sha256": "ecbb29ea2c70725a16c38ad25dbeb4806b28696522880d61615aed39494ca8e3",
+        "bytes": 1077628
       },
       "sourceXfl": {
         "path": "flashswf/UI/对话框界面/LIBRARY/对话框肖像.xml",
-        "sha256": "fbbe55b4f8110755921e0b4b5618567cdaabb3c4721a45cffdda7c46cd80ed59",
-        "bytes": 480732
+        "sha256": "a4e7dd00b940097ec14263fd5185e03e3a75e4051ae311789c88047c8550de9b",
+        "bytes": 480727
       },
       "linkage": "对话框肖像",
-      "characterId": 981,
+      "characterId": 982,
       "declaredFrameCount": 262,
       "xflFrameIndex": 108,
       "frame1Based": 109,
       "duration": 5,
-      "extractedPngSha256": "06c2be703122aebcf60d3856981e2fde7f97d6956559ade7ede5762394aac87e",
+      "extractedPngSha256": "87025825053d61c8a5fc38ce1950916879df45877be802c6d62408dd2d4647ca",
       "output": {
-        "uri": "subjects/433dc5d339fceeccb63aed8a0466cb964760db3f3ca5ed725a1f8c1e3cbe7078.png",
+        "uri": "subjects/81507c2dd40ac3a3d52e7d7798b80a3d54ac11977ab3b808afc8333effbb05d3.png",
         "width": 256,
         "height": 256,
         "bounds": {
@@ -652,7 +652,7 @@
           "width": 224,
           "height": 174
         },
-        "sha256": "433dc5d339fceeccb63aed8a0466cb964760db3f3ca5ed725a1f8c1e3cbe7078"
+        "sha256": "81507c2dd40ac3a3d52e7d7798b80a3d54ac11977ab3b808afc8333effbb05d3"
       }
     },
     "前治安官": {
@@ -1209,23 +1209,23 @@
       "kind": "dialogue-ui-linkage",
       "sourceSwf": {
         "path": "flashswf/UI/对话框界面.swf",
-        "sha256": "c4159f6852f99b2385789dcabc40782ede59726c2d9a3c933c4f9faf262793c7",
-        "bytes": 1071988
+        "sha256": "ecbb29ea2c70725a16c38ad25dbeb4806b28696522880d61615aed39494ca8e3",
+        "bytes": 1077628
       },
       "sourceXfl": {
         "path": "flashswf/UI/对话框界面/LIBRARY/对话框肖像.xml",
-        "sha256": "fbbe55b4f8110755921e0b4b5618567cdaabb3c4721a45cffdda7c46cd80ed59",
-        "bytes": 480732
+        "sha256": "a4e7dd00b940097ec14263fd5185e03e3a75e4051ae311789c88047c8550de9b",
+        "bytes": 480727
       },
       "linkage": "对话框肖像",
-      "characterId": 981,
+      "characterId": 982,
       "declaredFrameCount": 262,
       "xflFrameIndex": 256,
       "frame1Based": 257,
       "duration": 6,
-      "extractedPngSha256": "64fd985bed4038fade81b031fbdc4593059cf12b6dec9967370645c6c3c84f2c",
+      "extractedPngSha256": "b3bacef35ef4d61f924593b540beb220a4eb6220a8add4461ec59a03e27aeca5",
       "output": {
-        "uri": "subjects/f53b2855c1b6cea3c15dfbc8f0b3d7cf5e724c6787563ec4efaaf2c0c6c334ab.png",
+        "uri": "subjects/138f38b24e7e39b4b35a540f1d0ab47ffe845441482f86f923842f4e66ae6586.png",
         "width": 256,
         "height": 256,
         "bounds": {
@@ -1234,7 +1234,7 @@
           "width": 224,
           "height": 204
         },
-        "sha256": "f53b2855c1b6cea3c15dfbc8f0b3d7cf5e724c6787563ec4efaaf2c0c6c334ab"
+        "sha256": "138f38b24e7e39b4b35a540f1d0ab47ffe845441482f86f923842f4e66ae6586"
       }
     },
     "虎妙": {
