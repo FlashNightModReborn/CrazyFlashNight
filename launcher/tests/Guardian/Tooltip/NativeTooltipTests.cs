@@ -1536,7 +1536,7 @@ namespace CF7Launcher.Tests.Guardian.Tooltip
                     ["role"] = "intro",
                     ["runs"] = new JArray
                     {
-                        new JObject { ["text"] = new string('字', 15) + "军阀" }
+                        new JObject { ["text"] = new string('字', 13) + "军阀" }
                     }
                 }
             };
@@ -1545,6 +1545,12 @@ namespace CF7Launcher.Tests.Guardian.Tooltip
             var lines = plan.IntroBodyLines.Where(line => line.Slices.Any(slice =>
                 NativeTooltipLayout.IsWarlordSlice(slice))).ToArray();
             Assert.Equal(2, lines.Length);
+            int pad = NativeTooltipLayout.Px(NativeTooltipLayout.PanelPadBase, 1f);
+            int introTextW = plan.IntroPanel.Width - pad * 2;
+            float line0Width = lines[0].Slices.Sum(s => s.WidthF)
+                + lines[0].Slices.Count(NativeTooltipLayout.HasVisibleFactionMark)
+                    * NativeTooltipLayout.FactionMarkAdvancePx(lines[0].Height(15f));
+            Assert.True(line0Width <= introTextW, $"First line overflowed: {line0Width} > {introTextW}");
             Assert.Equal("军", string.Concat(lines[0].Slices
                 .Where(slice => NativeTooltipLayout.IsWarlordSlice(slice)).Select(slice => slice.Text)));
             Assert.Equal("阀", string.Concat(lines[1].Slices
@@ -1559,6 +1565,126 @@ namespace CF7Launcher.Tests.Guardian.Tooltip
                 Assert.True(slice.Underline);
                 Assert.Equal(Color.FromArgb(255, 255, 224), slice.Color.Value);
             });
+        }
+
+        [Fact]
+        public void EnglishFactionKeywordsAdjacentToChinese_ReceiveFactionFormatting_WithoutFalsePositives()
+        {
+            JObject payload = GunPayload("tt-english-faction-cjk-adjacent");
+            payload["document"]["title"] = "番茄炒蛋";
+            payload["document"]["rail"] = JValue.CreateNull();
+            payload["document"]["magazine"] = JValue.CreateNull();
+            payload["document"]["sections"] = new JArray
+            {
+                new JObject
+                {
+                    ["role"] = "intro",
+                    ["runs"] = new JArray
+                    {
+                        new JObject
+                        {
+                            ["text"] = "King爱吃。\nKING的专用改造版冲锋枪\n与Blue切磋\n"
+                                + "使用后获得完整的the girl装扮套装。\nPIG本命年项链\n"
+                                + "General的指令\ntracking cowboy bluetooth pigment"
+                        }
+                    }
+                }
+            };
+            var plan = NativeTooltipLayout.ComputePlan(
+                NativeTooltipDocument.FromPayload(payload), FixedMeasure, 15, 1f, 1024, 576);
+            var merged = NativeTooltipLayout.MergeLogicalLines(plan.IntroBodyLines);
+            var slices = merged.SelectMany(line => line.Slices).ToArray();
+            var aSlices = slices.Where(NativeTooltipLayout.IsALegionSlice).ToArray();
+            Assert.Equal(new[] { "King", "KING", "Blue", "the girl", "PIG" },
+                aSlices.Select(slice => slice.Text).ToArray());
+            Assert.All(aSlices, slice =>
+            {
+                Assert.True(slice.ShowFactionMark);
+                Assert.True(slice.Underline);
+                Assert.Equal(Color.FromArgb(255, 0, 0), slice.Color.Value);
+            });
+            var warlordSlice = Assert.Single(slices, NativeTooltipLayout.IsWarlordSlice);
+            Assert.Equal("General", warlordSlice.Text);
+            Assert.True(warlordSlice.ShowFactionMark);
+            Assert.True(warlordSlice.Underline);
+            Assert.Equal(Color.FromArgb(255, 255, 224), warlordSlice.Color.Value);
+            string plainText = string.Concat(slices.Where(slice =>
+                !NativeTooltipLayout.IsALegionSlice(slice) && !NativeTooltipLayout.IsWarlordSlice(slice))
+                .Select(slice => slice.Text));
+            Assert.Contains("tracking cowboy bluetooth pigment", plainText);
+        }
+
+        [Fact]
+        public void WrappedExplicitFactionTitle_AccountsForMarkWidth_AndNeverRepeatsMark()
+        {
+            var titleRun = new NativeTooltipRun("Andy套装碎片", Color.FromArgb(255, 0, 0),
+                true, false, true, NativeTooltipLayout.FloatingTitleFontBase, null)
+            {
+                Faction = NativeTooltipFaction.ALegion,
+                FactionOccurrence = 1,
+                ShowFactionMark = true
+            };
+            const int maxWidthPx = 80;
+            var wrapped = NativeTooltipLayout.WrapRuns(
+                new List<NativeTooltipRun> { titleRun }, maxWidthPx, FixedMeasure, 15f);
+            Assert.Equal(2, wrapped.Count);
+            Assert.Equal("Andy套装", LineText(wrapped[0]));
+            Assert.Equal("碎片", LineText(wrapped[1]));
+            Assert.True(wrapped[0].Slices.Single().ShowFactionMark);
+            var line2Slice = Assert.Single(wrapped[1].Slices);
+            Assert.False(line2Slice.ShowFactionMark);
+            Assert.Equal("碎片", line2Slice.Text);
+            foreach (var line in wrapped)
+            {
+                float w = line.Slices.Sum(s => s.WidthF)
+                    + line.Slices.Count(NativeTooltipLayout.HasVisibleFactionMark)
+                        * NativeTooltipLayout.FactionMarkAdvancePx(line.Height(15f));
+                Assert.True(w <= maxWidthPx, $"Wrapped title line exceeded maxWidthPx: {w} > {maxWidthPx}");
+                Assert.All(line.Slices, slice =>
+                {
+                    Assert.True(NativeTooltipLayout.IsALegionSlice(slice));
+                    Assert.True(slice.Underline);
+                    Assert.Equal(Color.FromArgb(255, 0, 0), slice.Color.Value);
+                });
+            }
+
+            JObject payload = GunPayload("tt-andy-title-real-widget");
+            payload["document"]["title"] = "Andy套装碎片";
+            payload["document"]["rail"] = JValue.CreateNull();
+            payload["document"]["magazine"] = JValue.CreateNull();
+            payload["document"]["sections"] = new JArray
+            {
+                new JObject { ["role"] = "intro", ["runs"] = new JArray { new JObject { ["text"] = "收集品 材料" } } }
+            };
+            using (Control a = Anchor())
+            using (var w = new NativeTooltipWidget(a, null, () => 1f, () => 1f))
+            {
+                Assert.True(w.Show(payload));
+                w.Tick(2000);
+                var plan = w.ActivePlan;
+                int pad = NativeTooltipLayout.Px(NativeTooltipLayout.PanelPadBase, 1f);
+                int introTextW = plan.IntroPanel.Width - pad * 2;
+                Assert.Equal(1, plan.IntroTitleLines.SelectMany(l => l.Slices)
+                    .Count(NativeTooltipLayout.HasVisibleFactionMark));
+                foreach (var line in plan.IntroTitleLines)
+                {
+                    float lineW = line.Slices.Sum(s => s.WidthF)
+                        + line.Slices.Count(NativeTooltipLayout.HasVisibleFactionMark)
+                            * NativeTooltipLayout.FactionMarkAdvancePx(line.Height(plan.LineHeightIntroPx));
+                    Assert.True(lineW <= introTextW,
+                        $"Widget title line '{LineText(line)}' overflowed: {lineW} > {introTextW}");
+                }
+                using (var bmp = PaintLayout(w, a.Size))
+                {
+                    Rectangle rightPadStrip = new Rectangle(
+                        w.PlacedRect.X + plan.IntroPanel.Right - pad,
+                        w.PlacedRect.Y + plan.IntroTitleTopPx,
+                        pad,
+                        Math.Max(1, plan.IntroContentTopPx - plan.IntroTitleTopPx));
+                    Assert.False(HasColor(bmp, rightPadStrip, c => c.R > 180 && c.G < 60 && c.B < 60),
+                        "Title text must not bleed into right padding");
+                }
+            }
         }
 
         [Fact]
@@ -2095,8 +2221,8 @@ namespace CF7Launcher.Tests.Guardian.Tooltip
                 {
                     Color Background = Color.FromArgb(255, 24, 26, 28);
 
-                    // t=600ms：主框（500ms）已实心，子框（675ms/750ms）仍半透明
-                    w.Tick(600);
+                    // t=520ms：主框（500ms）已实心，子框（675ms/750ms，ease-out 下约 92%）仍清晰半透明
+                    w.Tick(520);
                     g.Clear(Background);
                     w.Paint(g, 1.0f, Point.Empty);
                     Color main = bmp.GetPixel(mainEdge.X, mainEdge.Y);
@@ -2156,6 +2282,62 @@ namespace CF7Launcher.Tests.Guardian.Tooltip
                 w.Tick(600);
                 Assert.False(w.Visible);
                 Assert.False(w.WantsAnimationTick, "淡出结束即停表");
+            }
+        }
+
+        [Fact]
+        public void Fade_EaseOutMatchesCssCubicBezier()
+        {
+            Assert.Equal(0f, NativeTooltipWidget.EaseOut(0f));
+            Assert.Equal(1f, NativeTooltipWidget.EaseOut(1f));
+            float mid = NativeTooltipWidget.EaseOut(0.5f);
+            Assert.InRange(mid, 0.67f, 0.70f);
+            float prev = 0f;
+            for (int i = 1; i <= 10; i++)
+            {
+                float cur = NativeTooltipWidget.EaseOut(i / 10f);
+                Assert.True(cur > prev, $"EaseOut must be strictly increasing at i={i}: {cur} <= {prev}");
+                prev = cur;
+            }
+        }
+
+        [Fact]
+        public void SameInstanceRefresh_PreservesRevealProgress_AndEndsFadeOut()
+        {
+            using (Control a = Anchor())
+            using (var w = new NativeTooltipWidget(a))
+            {
+                JObject basic = GunPayload("tt-async");
+                JArray sections = (JArray)((JObject)basic["document"])["sections"];
+                sections.Clear();
+                sections.Add(JObject.Parse("{'role':'intro','runs':[{'text':'读取中'}]}"));
+
+                Assert.True(w.Show(basic));
+                Assert.True(w.WantsAnimationTick);
+                w.Tick(150);
+                Assert.True(w.WantsAnimationTick);
+
+                JObject full = GunPayload("tt-async");
+                full["revision"] = 2;
+                Assert.True(w.Show(full));
+                Assert.True(w.WantsAnimationTick, "淡入中同实例异步刷新应保留淡入进度，不瞬跳实心");
+                Assert.True(w.ActivePlan.Subs.Count >= 2);
+
+                w.Tick(350); // 累计 500ms：主框完成，子框仍在 675/750ms 淡入内
+                Assert.True(w.WantsAnimationTick, "累计 500ms 时主框到位但子框仍继续淡入");
+
+                w.Tick(300); // 累计 800ms > 750ms：全部淡入完成
+                Assert.False(w.WantsAnimationTick);
+
+                Assert.True(w.Hide("tt-async"));
+                w.Tick(100);
+                Assert.True(w.WantsAnimationTick);
+
+                JObject reopen = GunPayload("tt-async");
+                reopen["revision"] = 3;
+                Assert.True(w.Show(reopen));
+                Assert.False(w.WantsAnimationTick, "淡出中被同实例再次触发应立即恢复不透明");
+                Assert.Equal("tt-async", w.CurrentRequestId);
             }
         }
 

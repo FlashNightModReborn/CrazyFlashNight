@@ -5,6 +5,8 @@
 // 纯逻辑无 DOM 依赖；不启动浏览器/游戏。
 
 const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
 const Doc = require('../launcher/web/modules/tooltip-document.js');
 
 let passed = 0;
@@ -901,6 +903,19 @@ test('buildHtml：A兵团关键词前插入徽标，普通前后文不跟着着�
         'Andy Lawyer 不误吞 Lawyer');
     assert(html.indexOf('<span style="color:#FF0000"><u>安迪烙</u></span>') >= 0,
         '安迪烙也有徽标');
+    const cjkAdjacentHtml = Doc.buildHtml(Doc.normalize({ version: 1, sections: [
+        { role: 'intro', runs: [
+            { text: 'King爱吃。\nKING的专用改造版冲锋枪\n与Blue切磋\n使用后获得完整的the girl装扮套装。\nPIG本命年项链\ntracking cowboy bluetooth pigment' }
+        ] }
+    ] }));
+    const adjMarks = cjkAdjacentHtml.match(/ntt-a-legion-mark/g) || [];
+    assert.strictEqual(adjMarks.length, 5, '紧邻中文的 King/KING/Blue/the girl/PIG 均应触发徽标');
+    for (const kw of ['King', 'KING', 'Blue', 'the girl', 'PIG']) {
+        assert(cjkAdjacentHtml.indexOf('<span style="color:#FF0000"><u>' + kw + '</u></span>') >= 0,
+            kw + ' 紧邻中文时保留完整 A兵团红色下划线');
+    }
+    assert(cjkAdjacentHtml.indexOf('tracking cowboy bluetooth pigment') >= 0,
+        'tracking/cowboy/bluetooth/pigment 不得被局部匹配拆分或着色');
     assert(html.indexOf('ntt-a-legion-mark') < html.indexOf('<u>A兵团</u>'), '徽标在关键词前');
     assert(html.indexOf('<span style="color:#FF0000">纯红普通文本</span>') >= 0,
         '纯红普通文本保留原色但不加下划线');
@@ -964,6 +979,14 @@ test('buildHtml：诺亚文案使用蓝黄徽标与浅蓝下划线', () => {
     assert(html.indexOf('<span style="color:#7EB6FF"><u>Noah</u></span> Clone') >= 0,
         'Noah 英文别名使用浅蓝下划线，Clone 保持普通文本');
     assert(html.indexOf('ntt-noah-mark') < html.indexOf('<u>诺亚</u>'), '诺亚徽标位于关键词前');
+    const emblemSvg = fs.readFileSync(path.join(__dirname, '..', 'launcher', 'web', 'assets', 'logos', 'noah-emblem.svg'), 'utf8');
+    const circleMatches = emblemSvg.match(/<circle\b[^>]*\/?>/g) || [];
+    const lightningMatch = emblemSvg.match(/<path\b[^>]*\/?>/);
+    assert(circleMatches.length >= 2 && lightningMatch, 'noah-emblem.svg 应包含外圆、内圆与闪电路径');
+    assert(html.indexOf(circleMatches[0]) >= 0, 'Web 诺亚徽标外圈与 noah-emblem.svg 一致');
+    const innerCircleRe = /cx="32" cy="29" r="23\.5"/;
+    assert(innerCircleRe.test(html) && html.indexOf(lightningMatch[0]) >= 0, 'Web 诺亚徽标内圆与闪电路径与 noah-emblem.svg 一致');
+    assert(html.indexOf('M5 47H8.5') < 0 && html.indexOf('stroke="#000"') < 0, 'Web 诺亚徽标不得残留旧版黑描边或 NOAH 字母');
 });
 
 test('buildHtml：长简介只标记关键词，不扩散到整段', () => {

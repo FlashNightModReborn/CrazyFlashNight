@@ -124,7 +124,15 @@ namespace CF7Launcher.Guardian
         private readonly StringFormat _clip;
         private readonly StringFormat _ellipsis;
         private readonly StringFormat _center;
+        private const int TooltipAnimationIntervalMs = 16;
+        private const int ItemsIdleAnimationIntervalMs = 33;
+        private const int AnimationMaxDeltaMs = 120;
+
         private string _tooltipItem;
+        private long _lastAnimationTickMs;
+        private long _lastItemsIconPaintMs;
+        private int _repaintBatchDepth;
+        private bool _repaintPending;
         private JObject _portraitManifest;
         private bool _portraitManifestLoaded;
         private JObject _fullBodyManifest;
@@ -193,7 +201,11 @@ namespace CF7Launcher.Guardian
             {
                 if (_disposed) return;
                 SyncInputOverlay();
-                Invalidate();
+                RequestRepaint();
+            };
+            _tooltip.AnimationStateChanged += delegate
+            {
+                if (!_disposed) UpdateAnimationTimer();
             };
             FormBorderStyle = FormBorderStyle.None;
             ShowInTaskbar = false;
@@ -219,7 +231,7 @@ namespace CF7Launcher.Guardian
             };
             _armTimer = new Timer { Interval = 3000 };
             _armTimer.Tick += OnArmTimer;
-            _animationTimer = new Timer { Interval = 33 };
+            _animationTimer = new Timer { Interval = ItemsIdleAnimationIntervalMs };
             _animationTimer.Tick += OnAnimationTick;
             _tabSound = null;
             try
@@ -418,7 +430,7 @@ namespace CF7Launcher.Guardian
             _hoverItem = -1;
             _hoverUnit = -1;
             _armTimer.Stop();
-            _animationTimer.Stop();
+            StopAnimationTimer();
             _tooltip.Reset();
             _tooltipItem = null;
             _armedAction = null;
@@ -553,7 +565,7 @@ namespace CF7Launcher.Guardian
             _hoverUnit = -1;
             _hoverAction = 0;
             _armTimer.Stop();
-            _animationTimer.Stop();
+            StopAnimationTimer();
             _tooltip.Reset();
             _tooltipItem = null;
             _tooltipRequests.Clear();
@@ -1574,19 +1586,86 @@ namespace CF7Launcher.Guardian
                 && _iconCatalog.TryDrawPlayback(graphics, destination, description, content, 1f);
         }
 
+        internal static int ComputeAnimationDelta(long lastTickMs, long nowMs, int fallbackMs)
+        {
+            if (lastTickMs <= 0) return Math.Max(1, Math.Min(fallbackMs, AnimationMaxDeltaMs));
+            long raw = nowMs - lastTickMs;
+            if (raw <= 0) return 1;
+            return raw >= AnimationMaxDeltaMs ? AnimationMaxDeltaMs : (int)raw;
+        }
+
+        private void RequestRepaint()
+        {
+            if (_repaintBatchDepth > 0)
+            {
+                _repaintPending = true;
+                return;
+            }
+            _repaintPending = false;
+            Invalidate();
+        }
+
+        private void BeginRepaintBatch()
+        {
+            _repaintBatchDepth++;
+        }
+
+        private void EndRepaintBatch()
+        {
+            if (_repaintBatchDepth <= 0) return;
+            _repaintBatchDepth--;
+            if (_repaintBatchDepth == 0 && _repaintPending)
+            {
+                _repaintPending = false;
+                if (!_disposed) Invalidate();
+            }
+        }
+
+        private void StopAnimationTimer()
+        {
+            _animationTimer.Stop();
+            _lastAnimationTickMs = 0;
+            _lastItemsIconPaintMs = 0;
+        }
+
         private void UpdateAnimationTimer()
         {
-            bool run = Active && (_activeTab == "items" || _tooltip.WantsAnimationTick);
-            if (run && !_animationTimer.Enabled) _animationTimer.Start();
-            else if (!run && _animationTimer.Enabled) _animationTimer.Stop();
+            bool wantsTooltipTick = _tooltip.WantsAnimationTick;
+            bool run = Active && (_activeTab == "items" || wantsTooltipTick);
+            if (run)
+            {
+                int targetInterval = wantsTooltipTick ? TooltipAnimationIntervalMs : ItemsIdleAnimationIntervalMs;
+                if (_animationTimer.Interval != targetInterval) _animationTimer.Interval = targetInterval;
+                if (!_animationTimer.Enabled)
+                {
+                    _lastAnimationTickMs = Environment.TickCount64;
+                    _animationTimer.Start();
+                }
+            }
+            else if (_animationTimer.Enabled)
+            {
+                StopAnimationTimer();
+            }
         }
 
         private void OnAnimationTick(object sender, EventArgs e)
         {
-            if (!Active) { _animationTimer.Stop(); return; }
-            _tooltip.Tick(_animationTimer.Interval);
-            if (_activeTab == "items" || _tooltip.WantsAnimationTick) Invalidate();
-            UpdateAnimationTimer();
+            if (!Active) { StopAnimationTimer(); return; }
+            long now = Environment.TickCount64;
+            int delta = ComputeAnimationDelta(_lastAnimationTickMs, now, _animationTimer.Interval);
+            _lastAnimationTickMs = now;
+            BeginRepaintBatch();
+            try
+            {
+                if (_tooltip.WantsAnimationTick) _tooltip.Tick(delta);
+                if (_activeTab == "items" && (_lastItemsIconPaintMs == 0 || now - _lastItemsIconPaintMs >= ItemsIdleAnimationIntervalMs))
+                {
+                    _lastItemsIconPaintMs = now;
+                    RequestRepaint();
+                }
+                UpdateAnimationTimer();
+            }
+            finally { EndRepaintBatch(); }
         }
 
         private static Image DecodeUnitFrame(string encoded, int width, int height)
@@ -1956,10 +2035,23 @@ namespace CF7Launcher.Guardian
                 ["revision"] = _revision,
                 ["document"] = document
             };
-            if (!_tooltip.Show(payload)) return;
-            QueueTooltipPointer();
+            BeginRepaintBatch();
+            try
+            {
+                if (!_tooltip.Show(payload)) return;
+                QueueTooltipPointer();
+                UpdateAnimationTimer();
+                RequestRepaint();
+            }
+            finally { EndRepaintBatch(); }
+        }
+
+        private void HideItemTooltip()
+        {
+            string requestId = _tooltip.CurrentRequestId;
+            if (!string.IsNullOrEmpty(requestId)) _tooltip.Hide(requestId);
+            _tooltipItem = null;
             UpdateAnimationTimer();
-            Invalidate();
         }
 
         private void ApplyItemTooltip(ItemEntry item, JObject response)
@@ -2608,16 +2700,21 @@ namespace CF7Launcher.Guardian
             _tooltipPoint = logical;
             int item = _activeTab == "items" ? ModifierNativeLayout.ItemIndexAt(logical) : -1;
             int unit = _activeTab == "units" ? UnitIndexAt(logical) : -1;
-            if (item != _hoverItem)
+            BeginRepaintBatch();
+            try
             {
-                if (item >= 0 && _items != null && item < _items.Count) ShowItemTooltip(_items[item]);
-                else { _tooltip.Reset(); _tooltipItem = null; }
+                if (item != _hoverItem)
+                {
+                    if (item >= 0 && _items != null && item < _items.Count) ShowItemTooltip(_items[item]);
+                    else HideItemTooltip();
+                }
+                if (item != _hoverItem || unit != _hoverUnit) changed = true;
+                _hoverItem = item;
+                _hoverUnit = unit;
+                if (_tooltip.Visible) QueueTooltipPointer();
+                if (changed) RequestRepaint();
             }
-            if (item != _hoverItem || unit != _hoverUnit) changed = true;
-            _hoverItem = item;
-            _hoverUnit = unit;
-            if (_tooltip.Visible) QueueTooltipPointer();
-            if (changed) Invalidate();
+            finally { EndRepaintBatch(); }
         }
 
         protected override void OnMouseLeave(EventArgs e)
@@ -2626,14 +2723,20 @@ namespace CF7Launcher.Guardian
             CancelManagedPointer("modifier_drag_out");
             if (_trackingLeave) return;
             _trackingLeave = true;
-            _hoverAction = 0;
-            _hoverItem = -1;
-            _hoverUnit = -1;
-            _tooltip.Reset();
-            _tooltipItem = null;
-            UpdateAnimationTimer();
-            Invalidate();
-            _trackingLeave = false;
+            try
+            {
+                BeginRepaintBatch();
+                try
+                {
+                    _hoverAction = 0;
+                    _hoverItem = -1;
+                    _hoverUnit = -1;
+                    HideItemTooltip();
+                    RequestRepaint();
+                }
+                finally { EndRepaintBatch(); }
+            }
+            finally { _trackingLeave = false; }
         }
 
         protected override void WndProc(ref Message m)
@@ -2990,7 +3093,7 @@ namespace CF7Launcher.Guardian
                 _inputOverlay?.Dispose();
                 _armTimer.Stop();
                 _armTimer.Dispose();
-                _animationTimer.Stop();
+                StopAnimationTimer();
                 _animationTimer.Dispose();
                 _tooltip.Dispose();
                 _iconCatalog.Dispose();

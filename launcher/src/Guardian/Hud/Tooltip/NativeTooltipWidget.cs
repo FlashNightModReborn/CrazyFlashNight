@@ -301,10 +301,10 @@ namespace CF7Launcher.Guardian.Hud.Tooltip
             _lockedSide = sameInstance ? _lockedSide : null;
 
             EnsureLayout(true);
-            // 新会话从 0 淡入；同实例刷新（revision/内容变化）不再重播动画，
-            // 若正在淡出则直接回到完全不透明，避免连续 hover 闪烁。
+            // 新会话从 0 淡入；同实例刷新保留当前淡入进度（异步完整文档到达时继续完成淡入），
+            // 仅当正在淡出被再次激活时直接回到完全不透明，避免连续 hover 闪烁。
             if (!sameInstance) BeginReveal();
-            else if (_fadePhase != 0) { _fadePhase = 0; _fadeFrom = null; RaiseAnimationState(); }
+            else if (_fadePhase == 2) { _fadePhase = 0; _fadeFrom = null; RaiseAnimationState(); }
             FireBounds();
             FireRepaint();
             return true;
@@ -688,10 +688,15 @@ namespace CF7Launcher.Guardian.Hud.Tooltip
                 if (cy >= visible.Bottom) break;
                 if (cy + height <= visible.Top) { cy += height; continue; }
                 float lineWidth = 0f;
+                int markWidth = NativeTooltipLayout.FactionMarkAdvancePx(height);
                 foreach (NativeTooltipLayout.VisualLine.Slice slice in line.Slices)
+                {
                     lineWidth += slice.WidthF;
+                    if (NativeTooltipLayout.HasVisibleFactionMark(slice))
+                        lineWidth += markWidth;
+                }
                 int lineW = (int)Math.Round(lineWidth);
-                int x = ox + plan.IntroPanel.X + pad + (contentW - lineW) / 2;
+                int x = ox + plan.IntroPanel.X + pad + Math.Max(0, (contentW - lineW) / 2);
                 PaintLines(g, plan.IntroTitleLines, i, 1, x, (int)cy,
                     plan.LineHeightIntroPx, clip);
                 cy += height;
@@ -1454,7 +1459,28 @@ namespace CF7Launcher.Guardian.Hud.Tooltip
                 * (double)(SubRevealFactor + SubRevealStep * (element - 1)));
         }
 
-        /// <summary>元素当前透明度（0..1）。静止态恒 1。</summary>
+        /// <summary>匹配 CSS transition-timing-function: ease-out = cubic-bezier(0, 0, 0.58, 1)。</summary>
+        internal static float EaseOut(float t)
+        {
+            if (t <= 0f) return 0f;
+            if (t >= 1f) return 1f;
+            double lo = 0.0;
+            double hi = 1.0;
+            double s = Math.Min(1.0, Math.Sqrt(t / 1.74));
+            for (int i = 0; i < 8; i++)
+            {
+                double x = s * s * (1.74 - 0.74 * s);
+                double err = x - t;
+                if (Math.Abs(err) < 1e-6) break;
+                if (err < 0.0) lo = s; else hi = s;
+                double dx = s * (3.48 - 2.22 * s);
+                double next = dx > 1e-6 ? s - err / dx : 0.5 * (lo + hi);
+                s = (next > lo && next < hi) ? next : 0.5 * (lo + hi);
+            }
+            return (float)(s * s * (3.0 - 2.0 * s));
+        }
+
+        /// <summary>元素当前透明度（0..1）。静止态恒 1；淡入走 ease-out，淡出走 linear。</summary>
         private float AlphaFor(int element)
         {
             if (_fadePhase == 0) return 1f;
@@ -1469,7 +1495,7 @@ namespace CF7Launcher.Guardian.Hud.Tooltip
                 return k <= 0f ? 0f : from * k;
             }
             float a = (float)_fadeElapsedMs / RevealMs(element);
-            return a <= 0f ? 0f : (a >= 1f ? 1f : a);
+            return a <= 0f ? 0f : (a >= 1f ? 1f : EaseOut(a));
         }
 
         /// <summary>重排后子框数可能变化：淡出快照同步补齐，越界索引沿用末个子框的
