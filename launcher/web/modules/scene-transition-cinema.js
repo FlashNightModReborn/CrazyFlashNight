@@ -1,5 +1,5 @@
 /* U12 电影化过场独立视觉叠层（纯 Web 渐进上线 + 剧情初遇黑影剪影/隐藏控制）。
- * 资产、38 名主/支线人物、初遇阈值（encounter）见 assets/transition-cinema/manifest.json；
+ * 资产、24 名主/支线人物、初遇阈值（encounter）见 assets/transition-cinema/manifest.json；
  * 纯视觉呈现层：
  * 1) 切图帧同步以纯黑遮幕（#transition-cinema）遮盖原 #transition-image，待 WebP 解码完毕再由纯黑快速淡入（160ms），
  *    彻底杜绝「先闪原图再切新图」；
@@ -195,7 +195,7 @@
         }
         if (st && st.progress && typeof st.progress === 'object') return st.progress;
         if (latestProgress && typeof latestProgress === 'object') return latestProgress;
-        return { chains: { '主线': inferredMainFloor }, finishedTasks: [] };
+        return { chains: { '主线': inferredMainFloor }, finishedTasks: [], defeatedUnits: [] };
     }
 
     function evaluatePortrait(portraitKey, prog) {
@@ -221,6 +221,15 @@
                 unlocked = Object.keys(enc.anyChains).some(function (k) {
                     return (Number(chains[k]) || 0) >= enc.anyChains[k];
                 });
+            }
+        }
+        if (!unlocked && Array.isArray(enc.anyDefeated) && enc.anyDefeated.length > 0
+                && prog && Array.isArray(prog.defeatedUnits) && prog.defeatedUnits.length > 0) {
+            for (var di = 0; di < enc.anyDefeated.length; di++) {
+                if (prog.defeatedUnits.indexOf(enc.anyDefeated[di]) >= 0) {
+                    unlocked = true;
+                    break;
+                }
             }
         }
         if (unlocked) return 'unlocked';
@@ -267,6 +276,14 @@
         return { bgId: pick.bgId, portraitKey: pick.portraitKey };
     }
 
+    function activeBgIds(list) {
+        if (!Array.isArray(list)) return [];
+        return list.filter(function (id) {
+            var bg = manifest && manifest.backgrounds && manifest.backgrounds[id];
+            return bg && bg.disabled !== true;
+        });
+    }
+
     function pickInitialSlide(reqImageId, prog) {
         if (typeof window.__CINEMA_PICK__ === 'function') {
             var hookPick = validatePick(window.__CINEMA_PICK__(manifest, {
@@ -278,20 +295,25 @@
             }));
             if (hookPick) return hookPick;
         }
-        var allBgIds = Object.keys(manifest.backgrounds);
+        var allBgIds = activeBgIds(Object.keys(manifest.backgrounds));
         var route = manifest.imageIdRoutes && manifest.imageIdRoutes[reqImageId];
         if (route && route.mode === 'sector' && Object.hasOwn(manifest.sectors, route.sector)) {
-            var secBg = randPick(manifest.sectors[route.sector].backgrounds, currentBgId);
-            return { bgId: secBg, portraitKey: poolForSector(route.sector, secBg, currentPortraitKey, prog) };
+            var secObj = manifest.sectors[route.sector];
+            var secBgs = secObj && !secObj.disabled ? activeBgIds(secObj.backgrounds) : [];
+            if (secBgs.length > 0) {
+                var secBg = randPick(secBgs, currentBgId);
+                return { bgId: secBg, portraitKey: poolForSector(route.sector, secBg, currentPortraitKey, prog) };
+            }
         }
         if (route && route.mode === 'character' && Object.hasOwn(manifest.portraits, route.portraitKey)) {
             var chance = typeof route.matchChance === 'number' ? route.matchChance : 0.65;
             if (Math.random() < chance && evaluatePortrait(route.portraitKey, prog) !== 'hidden') {
                 var pEntry = manifest.portraits[route.portraitKey];
-                var bgPool = (pEntry.preferredBackgrounds && pEntry.preferredBackgrounds.length)
-                    ? pEntry.preferredBackgrounds
-                    : manifest.sectors[route.sector].backgrounds;
-                return { bgId: randPick(bgPool, currentBgId), portraitKey: route.portraitKey };
+                var prefBgs = activeBgIds(pEntry.preferredBackgrounds);
+                var bgPool = prefBgs.length ? prefBgs : activeBgIds(manifest.sectors[route.sector].backgrounds);
+                if (bgPool.length > 0) {
+                    return { bgId: randPick(bgPool, currentBgId), portraitKey: route.portraitKey };
+                }
             }
         }
         var bgId = randPick(allBgIds, currentBgId);
@@ -310,7 +332,7 @@
             }));
             if (hookPick) return hookPick;
         }
-        var allBgIds = Object.keys(manifest.backgrounds);
+        var allBgIds = activeBgIds(Object.keys(manifest.backgrounds));
         var bgId = randPick(allBgIds, excludeBgId);
         var bg = manifest.backgrounds[bgId];
         return { bgId: bgId, portraitKey: poolForSector(bg.sector, bgId, excludePortraitKey, prog) };

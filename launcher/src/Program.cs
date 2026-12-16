@@ -2927,7 +2927,6 @@ class Program
             mapRuntimeContent = mapRuntimeLoad.GetAwaiter().GetResult();
         MapDomainTask mapDomainTask = new MapDomainTask(socketServer, mapRuntimeContent, mapCatalog, projectRoot);
         webOverlay.SetMapDomain(mapDomainTask);
-        sceneTransition.ConfigureProgressProvider(mapDomainTask.GetTransitionProgressSnapshot);
         ArenaTask arenaTask = new ArenaTask(socketServer, projectRoot);
         ArenaCalibrationTask arenaCalibrationTask = new ArenaCalibrationTask(socketServer, projectRoot,
             workerPolicy?.WorkerId ?? "guardian", workerPolicy?.SessionEpoch,
@@ -3057,6 +3056,40 @@ class Program
         {
             archiveTask = new ArchiveTask(projectRoot);
         }
+        object transitionProgressLock = new object();
+        string lastTransitionProgressSlot = null;
+        socketServer.OnClientDisconnected += () =>
+        {
+            lootFeedTask.ClearLiveDefeatedUnits();
+            archiveTask.ClearLastActiveSlot();
+            lock (transitionProgressLock)
+                lastTransitionProgressSlot = null;
+        };
+        sceneTransition.ConfigureProgressProvider(() =>
+        {
+            Newtonsoft.Json.Linq.JObject snap = mapDomainTask.GetTransitionProgressSnapshot();
+            if (snap == null) return null;
+            string slot = CF7Launcher.RagTerminal.AgentSaveContext.CurrentSlotKey;
+            if (string.IsNullOrEmpty(slot)) slot = archiveTask.LastActiveSlot;
+            lock (transitionProgressLock)
+            {
+                if (lastTransitionProgressSlot != null
+                    && !string.IsNullOrEmpty(slot)
+                    && !string.Equals(lastTransitionProgressSlot, slot, StringComparison.OrdinalIgnoreCase))
+                {
+                    lootFeedTask.ClearLiveDefeatedUnits();
+                }
+                if (!string.IsNullOrEmpty(slot))
+                    lastTransitionProgressSlot = slot;
+            }
+            string[] savedDefeated = archiveTask.GetDefeatedUnitKeys(slot);
+            string[] liveDefeated = lootFeedTask.GetLiveDefeatedUnitKeys();
+            var merged = new System.Collections.Generic.SortedSet<string>(savedDefeated, StringComparer.Ordinal);
+            for (int i = 0; i < liveDefeated.Length; i++)
+                merged.Add(liveDefeated[i]);
+            snap["defeatedUnits"] = new Newtonsoft.Json.Linq.JArray(merged);
+            return snap;
+        });
 
         CF7Launcher.Save.SolFileLocator solLocator = new CF7Launcher.Save.SolFileLocator();
         CF7Launcher.Save.SettingsWriteJournal settingsJournal = null;

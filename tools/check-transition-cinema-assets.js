@@ -29,7 +29,10 @@ const EXPECTED_EXCLUDED = new Set([
     '黑仔',
     'Arius型', 'The Robot Girl', 'The Servent', '叉仔', '排骨', '阿波',
     'The Serpent',
-    '冷兵器商人', 'Tomboy'
+    '冷兵器商人', 'Tomboy', '厨师',
+    '小F', '酒保', '黑铁会外交部长',
+    '室友-男', '室友-女', '理科教授', '文科老师', '体育老师',
+    '剑道社长', '教导主任', 'Vanshuther', '程铮', '冯佑权'
 ]);
 
 function readWebpDimensions(buf, relFile) {
@@ -79,18 +82,18 @@ function main() {
     assert.equal(manifest.schema, 'cf7.transition-cinema.v2');
     assert.equal(manifest.version, 2);
     assert.equal(manifest.bgCount, 25);
-    assert.equal(manifest.portraitCount, 38);
-    assert.equal(EXPECTED_EXCLUDED.size, 48);
+    assert.equal(manifest.portraitCount, 24);
+    assert.equal(EXPECTED_EXCLUDED.size, 62);
 
     const excludedList = manifest.excludedPortraits || [];
-    assert.deepEqual(new Set(excludedList), EXPECTED_EXCLUDED, 'excludedPortraits must match exact 48-NPC exclusion list');
+    assert.deepEqual(new Set(excludedList), EXPECTED_EXCLUDED, 'excludedPortraits must match exact 62-NPC exclusion list');
 
     const bgEntries = Object.entries(manifest.backgrounds || {});
     assert.equal(bgEntries.length, 25, 'Expected exactly 25 background entries');
     const sectorEntries = Object.entries(manifest.sectors || {});
     assert.equal(sectorEntries.length, 10, 'Expected exactly 10 sectors');
     const portraitList = Object.entries(manifest.portraits || {});
-    assert.equal(portraitList.length, 38, 'Expected exactly 38 portrait entries');
+    assert.equal(portraitList.length, 24, 'Expected exactly 24 portrait entries');
 
     let actualTotalBytes = 0;
     const diskBgFiles = fs.readdirSync(path.join(CINEMA_DIR, 'bg')).filter(f => !f.startsWith('.')).sort();
@@ -155,22 +158,45 @@ function main() {
         const hasMinChains = enc.minChains && typeof enc.minChains === 'object' && Object.keys(enc.minChains).length > 0;
         const hasAnyChains = enc.anyChains && typeof enc.anyChains === 'object' && Object.keys(enc.anyChains).length > 0;
         assert.ok(hasMinMain || hasMinChains || hasAnyChains, `${portraitKey}: encounter requires minMain, minChains, or anyChains`);
+        if (enc.anyDefeated !== undefined) {
+            assert.ok(Array.isArray(enc.anyDefeated) && enc.anyDefeated.length > 0, `${portraitKey}: encounter.anyDefeated must be a non-empty array when present`);
+            for (const unitKey of enc.anyDefeated) {
+                assert.ok(typeof unitKey === 'string' && unitKey.trim().length > 0, `${portraitKey}: invalid anyDefeated key ${unitKey}`);
+            }
+        }
         assert.ok(typeof enc.source === 'string' && enc.source.trim().length > 0, `${portraitKey}: missing encounter.source`);
     }
 
+    for (const combatPortrait of ['Singer', 'Guitar', 'Keyboard', '牛仔', '翅虎', '火凤', '黑龙', '黑铁', 'general', '忍者BOSS', '前治安官']) {
+        const enc = manifest.portraits[combatPortrait] && manifest.portraits[combatPortrait].encounter;
+        assert.ok(enc && Array.isArray(enc.anyDefeated) && enc.anyDefeated.length > 0, `${combatPortrait}: expected non-empty encounter.anyDefeated backup unlock`);
+    }
+
+    let activeBgCount = 0;
     for (const [secId, sec] of sectorEntries) {
         assert.ok(Array.isArray(sec.backgrounds) && sec.backgrounds.length > 0, `Sector ${secId} has no backgrounds`);
+        let secActiveBgCount = 0;
         for (const bgId of sec.backgrounds) {
             assert.ok(Object.hasOwn(manifest.backgrounds, bgId), `Sector ${secId}: unknown bg ${bgId}`);
             assert.equal(manifest.backgrounds[bgId].sector, secId, `Sector ${secId}: bg ${bgId} backlink mismatch`);
+            if (manifest.backgrounds[bgId].disabled !== true) {
+                secActiveBgCount++;
+                activeBgCount++;
+            }
         }
         for (const gk of (sec.guestPool || [])) {
             assert.equal(EXPECTED_EXCLUDED.has(gk), false, `Sector ${secId}: guestPool contains excluded portrait ${gk}`);
             assert.ok(Object.hasOwn(manifest.portraits, gk), `Sector ${secId}: guestPool missing portrait ${gk}`);
         }
         const totalAvailableForSector = sectorPortraitCount[secId] + (sec.guestPool ? sec.guestPool.length : 0);
-        assert.ok(totalAvailableForSector > 0, `Sector ${secId} has zero primary and guest portraits`);
+        if (sec.disabled === true) {
+            assert.equal(secActiveBgCount, 0, `Disabled sector ${secId} must mark all its backgrounds disabled`);
+        } else {
+            assert.ok(secActiveBgCount > 0, `Active sector ${secId} has no enabled backgrounds`);
+            assert.ok(totalAvailableForSector > 0, `Sector ${secId} has zero primary and guest portraits`);
+        }
     }
+    assert.ok(activeBgCount > 0, 'Expected at least 1 active cinema background');
 
     const catalogIds = loadCatalogIds();
     const routes = manifest.imageIdRoutes || {};

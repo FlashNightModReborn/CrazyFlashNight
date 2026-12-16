@@ -67,6 +67,9 @@ namespace CF7Launcher.Tasks
         private readonly Dictionary<string, long> _dedupeCounts =
             new Dictionary<string, long>(StringComparer.Ordinal);
         private readonly Queue<string> _dedupeOrder = new Queue<string>();
+        private readonly object _defeatedLock = new object();
+        private readonly HashSet<string> _liveDefeatedUnits =
+            new HashSet<string>(StringComparer.Ordinal);
 
         internal int DedupeEntryCountForTest
         {
@@ -102,6 +105,8 @@ namespace CF7Launcher.Tasks
                     icon = DollPortraitKey.Compute(doll);
                 _widget.AddEvent(kind, name, count, source, icon, eliteLevel,
                     direction, tier, itemKey);
+                if (kind == "kill" && doll == null && !string.IsNullOrEmpty(icon))
+                    RecordLiveDefeatedUnit(icon);
                 if ((kind == "kill" || kind == "casualty") && doll != null && _dollBakeSink != null)
                 {
                     try { _dollBakeSink.EnsurePortrait(doll, icon); }
@@ -113,6 +118,33 @@ namespace CF7Launcher.Tasks
                 LogManager.Log("[LootFeed] Handle error: " + ex.Message);
             }
             return null; // fire-and-forget，不回复 Flash
+        }
+
+        private void RecordLiveDefeatedUnit(string unitKey)
+        {
+            lock (_defeatedLock)
+            {
+                if (_liveDefeatedUnits.Count < MaxDedupeEntries || _liveDefeatedUnits.Contains(unitKey))
+                    _liveDefeatedUnits.Add(unitKey);
+            }
+        }
+
+        internal string[] GetLiveDefeatedUnitKeys()
+        {
+            lock (_defeatedLock)
+            {
+                if (_liveDefeatedUnits.Count == 0) return Array.Empty<string>();
+                string[] keys = new string[_liveDefeatedUnits.Count];
+                _liveDefeatedUnits.CopyTo(keys);
+                Array.Sort(keys, StringComparer.Ordinal);
+                return keys;
+            }
+        }
+
+        internal void ClearLiveDefeatedUnits()
+        {
+            lock (_defeatedLock)
+                _liveDefeatedUnits.Clear();
         }
 
         /// <summary>

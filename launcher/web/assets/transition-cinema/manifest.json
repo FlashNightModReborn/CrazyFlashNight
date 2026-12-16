@@ -4,7 +4,7 @@
   "budgetBytes": 6291456,
   "totalBgBytes": 1603816,
   "bgCount": 25,
-  "portraitCount": 38,
+  "portraitCount": 24,
   "sectors": {
     "a_corps": {
       "name": "A兵团基地与试炼区",
@@ -55,8 +55,7 @@
         "fallen_bar_alley"
       ],
       "guestPool": [
-        "The Girl",
-        "酒保"
+        "The Girl"
       ]
     },
     "bandits": {
@@ -78,10 +77,8 @@
       "backgrounds": [
         "university_campus"
       ],
-      "guestPool": [
-        "The Girl",
-        "学生妹"
-      ]
+      "guestPool": [],
+      "disabled": true
     },
     "warlord": {
       "name": "莱昂利亚自由革命军（军阀）",
@@ -295,7 +292,8 @@
       "height": 720,
       "bytes": 74880,
       "sha256": "b86db61f218837928f7b3140ce1e544088bc8f59ff4f2381b5601dd534d1d0a5",
-      "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
+      "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)",
+      "disabled": true
     },
     "warlord_frontbase": {
       "file": "bg/warlord_frontbase.webp",
@@ -631,7 +629,10 @@
         "anyChains": null,
         "minChains": null,
         "beforeMode": "hide",
-        "source": "第一防线驻点 主线>=13 / 铁枪会#1 req=[13]"
+        "source": "第一防线驻点 主线>=13 / 铁枪会#1 req=[13]",
+        "anyDefeated": [
+          "敌人-前治安官"
+        ]
       }
     },
     "学生妹": {
@@ -690,34 +691,6 @@
         "source": "base_lobby 驻点 主线>=36"
       }
     },
-    "厨师": {
-      "uri": "assets/dialogue-portraits/external/p_8e8ba4ec4c71/e_7cda072d452b.webp",
-      "sector": "a_corps",
-      "crop": {
-        "x": 220,
-        "y": 455,
-        "w": 750,
-        "h": 511
-      },
-      "preferredBackgrounds": [
-        "base_citadel",
-        "base_gate_checkpoint",
-        "base_gate_metro",
-        "acorp_trial_plant"
-      ],
-      "layout": {
-        "targetHeight": 544,
-        "right": 4,
-        "bottom": 0
-      },
-      "encounter": {
-        "minMain": 0,
-        "anyChains": null,
-        "minChains": null,
-        "beforeMode": "always",
-        "source": "cafeteria 常驻"
-      }
-    },
     "artist": {
       "uri": "assets/dialogue-portraits/external/p_55051f2531bd/e_7cda072d452b.webp",
       "sector": "a_corps",
@@ -743,62 +716,6 @@
         "minChains": null,
         "beforeMode": "hide",
         "source": "unlock.defense 第一防线 主线>=14 / 后勤#6"
-      }
-    },
-    "酒保": {
-      "uri": "assets/dialogue-portraits/external/p_a10ec4d29b12/e_7cda072d452b.webp",
-      "sector": "a_corps",
-      "crop": {
-        "x": 222,
-        "y": 432,
-        "w": 378,
-        "h": 720
-      },
-      "preferredBackgrounds": [
-        "base_citadel",
-        "base_gate_checkpoint",
-        "base_gate_metro",
-        "acorp_trial_plant"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
-      },
-      "encounter": {
-        "minMain": 0,
-        "anyChains": null,
-        "minChains": null,
-        "beforeMode": "always",
-        "source": "merc_bar 常驻"
-      }
-    },
-    "小F": {
-      "uri": "assets/dialogue-portraits/external/p_e022273fd223/e_7cda072d452b.webp",
-      "sector": "a_corps",
-      "crop": {
-        "x": 259,
-        "y": 386,
-        "w": 292,
-        "h": 720
-      },
-      "preferredBackgrounds": [
-        "base_citadel",
-        "base_gate_checkpoint",
-        "base_gate_metro",
-        "acorp_trial_plant"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
-      },
-      "encounter": {
-        "minMain": 0,
-        "anyChains": null,
-        "minChains": null,
-        "beforeMode": "always",
-        "source": "armory 常驻"
       }
     },
     "丽丽丝": {
@@ -877,7 +794,11 @@
         "anyChains": null,
         "minChains": null,
         "beforeMode": "silhouette",
-        "source": "主线#68(id=67) 黑铁会总堂.xml 首领剧情登场"
+        "source": "主线#68(id=67) 黑铁会总堂.xml 首领剧情登场",
+        "anyDefeated": [
+          "敌人-唐装剑侠",
+          "敌人-黑铁分身"
+        ]
       }
     },
     "黑龙": {
@@ -903,7 +824,11 @@
         "anyChains": null,
         "minChains": null,
         "beforeMode": "silhouette",
-        "source": "主线#64(id=63) 黑铁会黑龙堂内部.xml 首次 Boss 登场"
+        "source": "主线#64(id=63) 黑铁会黑龙堂内部.xml 首次 Boss 登场",
+        "anyDefeated": [
+          "敌人-铠甲勇士",
+          "敌人-铠甲勇士战马形态"
+        ]
       }
     },
     "火凤": {
@@ -930,7 +855,10 @@
         "anyChains": null,
         "minChains": null,
         "beforeMode": "silhouette",
-        "source": "主线#57(id=56) 黑铁会火凤堂内部.xml 首次 Boss 登场"
+        "source": "主线#57(id=56) 黑铁会火凤堂内部.xml 首次 Boss 登场",
+        "anyDefeated": [
+          "敌人-粉红头发御姐"
+        ]
       }
     },
     "翅虎": {
@@ -957,33 +885,10 @@
         "anyChains": null,
         "minChains": null,
         "beforeMode": "silhouette",
-        "source": "主线#51(id=50) 黑铁会翅虎堂内部.xml 首次 Boss 登场"
-      }
-    },
-    "黑铁会外交部长": {
-      "uri": "assets/dialogue-portraits/external/p_077a375bc18a/e_7cda072d452b.webp",
-      "sector": "blackiron",
-      "crop": {
-        "x": 270,
-        "y": 450,
-        "w": 339,
-        "h": 620
-      },
-      "preferredBackgrounds": [
-        "blackiron_gate",
-        "base_gate_checkpoint"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
-      },
-      "encounter": {
-        "minMain": 69,
-        "anyChains": null,
-        "minChains": null,
-        "beforeMode": "hide",
-        "source": "主线#70(id=69) & base_lobby 驻点 主线>=69"
+        "source": "主线#51(id=50) 黑铁会翅虎堂内部.xml 首次 Boss 登场",
+        "anyDefeated": [
+          "敌人-飞刀小子"
+        ]
       }
     },
     "Singer": {
@@ -1008,7 +913,10 @@
         "anyChains": null,
         "minChains": null,
         "beforeMode": "silhouette",
-        "source": "主线#28(id=27) 摇滚公园.xml 首次剧情登场"
+        "source": "主线#28(id=27) 摇滚公园.xml 首次剧情登场",
+        "anyDefeated": [
+          "敌人-摇滚公园御姐"
+        ]
       }
     },
     "Guitar": {
@@ -1033,7 +941,10 @@
         "anyChains": null,
         "minChains": null,
         "beforeMode": "silhouette",
-        "source": "主线#28(id=27) 摇滚公园.xml 首次剧情登场"
+        "source": "主线#28(id=27) 摇滚公园.xml 首次剧情登场",
+        "anyDefeated": [
+          "敌人-摇滚公园萝莉"
+        ]
       }
     },
     "Keyboard": {
@@ -1058,7 +969,10 @@
         "anyChains": null,
         "minChains": null,
         "beforeMode": "silhouette",
-        "source": "主线#28(id=27) 摇滚公园.xml 首次剧情登场"
+        "source": "主线#28(id=27) 摇滚公园.xml 首次剧情登场",
+        "anyDefeated": [
+          "敌人-摇滚公园少女"
+        ]
       }
     },
     "牛仔": {
@@ -1084,277 +998,10 @@
         "anyChains": null,
         "minChains": null,
         "beforeMode": "silhouette",
-        "source": "主线#42(id=41) 军阀秘密基地.xml 首次正面对决"
-      }
-    },
-    "室友-男": {
-      "uri": "assets/dialogue-portraits/external/p_1a06b27818e8/e_7cda072d452b.webp",
-      "sector": "university",
-      "crop": {
-        "x": 0,
-        "y": 0,
-        "w": 1084,
-        "h": 2209
-      },
-      "preferredBackgrounds": [
-        "university_campus"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
-      },
-      "encounter": {
-        "minMain": null,
-        "anyChains": null,
-        "minChains": {
-          "大学": 7
-        },
-        "beforeMode": "hide",
-        "source": "unlock.schoolInside 大学>=7"
-      }
-    },
-    "室友-女": {
-      "uri": "assets/dialogue-portraits/external/p_2f980cde7cbd/e_7cda072d452b.webp",
-      "sector": "university",
-      "crop": {
-        "x": 55,
-        "y": 27,
-        "w": 739,
-        "h": 1065
-      },
-      "preferredBackgrounds": [
-        "university_campus"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
-      },
-      "encounter": {
-        "minMain": null,
-        "anyChains": null,
-        "minChains": {
-          "大学": 7
-        },
-        "beforeMode": "hide",
-        "source": "unlock.schoolInside 大学>=7"
-      }
-    },
-    "理科教授": {
-      "uri": "assets/dialogue-portraits/external/p_5c47c3ee4bac/e_7cda072d452b.webp",
-      "sector": "university",
-      "crop": {
-        "x": 431,
-        "y": 443,
-        "w": 331,
-        "h": 709
-      },
-      "preferredBackgrounds": [
-        "university_campus"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
-      },
-      "encounter": {
-        "minMain": null,
-        "anyChains": null,
-        "minChains": {
-          "大学": 7
-        },
-        "beforeMode": "hide",
-        "source": "unlock.schoolInside 大学>=7"
-      }
-    },
-    "文科老师": {
-      "uri": "assets/dialogue-portraits/external/p_61124eeee03c/e_7cda072d452b.webp",
-      "sector": "university",
-      "crop": {
-        "x": 397,
-        "y": 472,
-        "w": 281,
-        "h": 670
-      },
-      "preferredBackgrounds": [
-        "university_campus"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
-      },
-      "encounter": {
-        "minMain": null,
-        "anyChains": null,
-        "minChains": {
-          "大学": 7
-        },
-        "beforeMode": "hide",
-        "source": "unlock.schoolInside 大学>=7"
-      }
-    },
-    "体育老师": {
-      "uri": "assets/dialogue-portraits/external/p_39f28f52106d/e_7cda072d452b.webp",
-      "sector": "university",
-      "crop": {
-        "x": 265,
-        "y": 298,
-        "w": 485,
-        "h": 854
-      },
-      "preferredBackgrounds": [
-        "university_campus"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
-      },
-      "encounter": {
-        "minMain": null,
-        "anyChains": null,
-        "minChains": {
-          "大学": 7
-        },
-        "beforeMode": "hide",
-        "source": "unlock.schoolInside 大学>=7"
-      }
-    },
-    "剑道社长": {
-      "uri": "assets/dialogue-portraits/external/p_68af1c7fcb3b/e_7cda072d452b.webp",
-      "sector": "university",
-      "crop": {
-        "x": 310,
-        "y": 247,
-        "w": 550,
-        "h": 905
-      },
-      "preferredBackgrounds": [
-        "university_campus"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
-      },
-      "encounter": {
-        "minMain": null,
-        "anyChains": null,
-        "minChains": {
-          "大学": 7
-        },
-        "beforeMode": "hide",
-        "source": "unlock.schoolInside 大学>=7"
-      }
-    },
-    "教导主任": {
-      "uri": "assets/dialogue-portraits/external/p_c73c7d856353/e_7cda072d452b.webp",
-      "sector": "university",
-      "crop": {
-        "x": 282,
-        "y": 203,
-        "w": 479,
-        "h": 948
-      },
-      "preferredBackgrounds": [
-        "university_campus"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
-      },
-      "encounter": {
-        "minMain": null,
-        "anyChains": null,
-        "minChains": {
-          "大学": 7
-        },
-        "beforeMode": "hide",
-        "source": "unlock.schoolInside 大学>=7"
-      }
-    },
-    "Vanshuther": {
-      "uri": "assets/dialogue-portraits/external/p_e9eec82caf04/e_7cda072d452b.webp",
-      "sector": "university",
-      "crop": {
-        "x": 243,
-        "y": 297,
-        "w": 424,
-        "h": 833
-      },
-      "preferredBackgrounds": [
-        "university_campus"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
-      },
-      "encounter": {
-        "minMain": null,
-        "anyChains": null,
-        "minChains": {
-          "大学": 7
-        },
-        "beforeMode": "hide",
-        "source": "unlock.schoolInside 大学>=7"
-      }
-    },
-    "程铮": {
-      "uri": "assets/dialogue-portraits/external/p_68543b216f39/e_7cda072d452b.webp",
-      "sector": "university",
-      "crop": {
-        "x": 226,
-        "y": 248,
-        "w": 545,
-        "h": 904
-      },
-      "preferredBackgrounds": [
-        "university_campus"
-      ],
-      "layout": {
-        "targetHeight": 556,
-        "right": 20,
-        "bottom": 0
-      },
-      "encounter": {
-        "minMain": null,
-        "anyChains": null,
-        "minChains": {
-          "大学": 7
-        },
-        "beforeMode": "hide",
-        "source": "unlock.schoolInside 大学>=7"
-      }
-    },
-    "冯佑权": {
-      "uri": "assets/dialogue-portraits/external/p_387852d1fbce/e_7cda072d452b.webp",
-      "sector": "university",
-      "crop": {
-        "x": 0,
-        "y": 191,
-        "w": 1310,
-        "h": 961
-      },
-      "preferredBackgrounds": [
-        "university_campus"
-      ],
-      "layout": {
-        "targetHeight": 544,
-        "right": 4,
-        "bottom": 0
-      },
-      "encounter": {
-        "minMain": null,
-        "anyChains": null,
-        "minChains": {
-          "大学": 7
-        },
-        "beforeMode": "hide",
-        "source": "unlock.schoolInside 大学>=7"
+        "source": "主线#42(id=41) 军阀秘密基地.xml 首次正面对决",
+        "anyDefeated": [
+          "敌人-牛仔boss"
+        ]
       }
     },
     "general": {
@@ -1380,7 +1027,10 @@
         "anyChains": null,
         "minChains": null,
         "beforeMode": "silhouette",
-        "source": "主线#36(id=35) 军阀据点.xml 首次 Boss 剧情登场"
+        "source": "主线#36(id=35) 军阀据点.xml 首次 Boss 剧情登场",
+        "anyDefeated": [
+          "敌人-军阀将军"
+        ]
       }
     },
     "忍者BOSS": {
@@ -1406,7 +1056,10 @@
         "anyChains": null,
         "minChains": null,
         "beforeMode": "silhouette",
-        "source": "主线#37(id=36) 军阀前线基地.xml 诺亚神秘忍者首次 Boss 登场"
+        "source": "主线#37(id=36) 军阀前线基地.xml 诺亚神秘忍者首次 Boss 登场",
+        "anyDefeated": [
+          "敌人-忍者BOSS"
+        ]
       }
     }
   },
@@ -1494,6 +1147,7 @@
     "The Steel",
     "The Worker",
     "Tomboy",
+    "Vanshuther",
     "director",
     "gazer",
     "researcher",
@@ -1501,30 +1155,43 @@
     "surveyor",
     "∞天ㄙ★使的剪∞",
     "人修罗",
+    "体育老师",
     "侦察队队长",
     "假肢仙人",
+    "冯佑权",
     "冷兵器商人",
     "前台",
+    "剑道社长",
+    "厨师",
     "叉仔",
     "吸特乐",
     "女仆（白）",
     "女仆（黑）",
+    "室友-女",
+    "室友-男",
+    "小F",
     "尾上世莉架",
     "排骨",
+    "教导主任",
     "文天",
+    "文科老师",
     "杰克霜精",
     "歌留多",
     "武器订购系统",
     "武装JK",
     "清水结衣",
+    "理科教授",
+    "程铮",
     "舞女",
     "虎妙",
     "诺艾尔",
     "调酒师",
     "迷之盔甲君",
+    "酒保",
     "阿卡",
     "阿波",
     "黑仔",
+    "黑铁会外交部长",
     "齐天大圣"
   ]
 }
