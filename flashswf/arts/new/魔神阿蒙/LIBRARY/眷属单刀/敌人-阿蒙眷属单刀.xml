@@ -1,4 +1,4 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="眷属单刀/敌人-阿蒙眷属单刀" itemID="6b1e629c-00001a32" linkageExportForAS="true" linkageIdentifier="敌人-阿蒙眷属单刀" lastModified="1797153450" lastUniqueIdentifier="2">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="眷属单刀/敌人-阿蒙眷属单刀" itemID="6b1e629c-00001a32" linkageExportForAS="true" linkageIdentifier="敌人-阿蒙眷属单刀" lastModified="1797443324" lastUniqueIdentifier="2">
   <timeline>
     <DOMTimeline name="敌人-阿蒙眷属单刀">
       <layers>
@@ -90,7 +90,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Script Layer" color="#F5BD1D" locked="true" current="true" isSelected="true">
+        <DOMLayer name="Script Layer" color="#F5BD1D" locked="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <Actionscript>
@@ -320,11 +320,11 @@ if(难度档 == undefined || 难度档 == ""){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 10" color="#7967A3">
+        <DOMLayer name="Layer 10" color="#7967A3" current="true" isSelected="true">
           <frames>
             <DOMFrame index="0" duration="9" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 969" name="man" centerPoint3DX="32.8" centerPoint3DY="14.2">
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 969" name="man" selected="true" centerPoint3DX="32.8" centerPoint3DY="14.2">
                   <matrix>
                     <Matrix tx="-19.05" ty="-57.85"/>
                   </matrix>
@@ -589,6 +589,19 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="120" duration="7" keyMode="9728">
               <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="DOT光环" color="#FF6600" locked="true">
+          <frames>
+            <DOMFrame index="0" duration="129" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/DOT光环/光环" name="DOT光环">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
             </DOMFrame>
           </frames>
         </DOMLayer>

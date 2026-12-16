@@ -1,6 +1,6 @@
 <DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="合体巨魔/Symbol 1196" itemID="6577efbc-000005b6" lastModified="1702098593">
   <timeline>
-    <DOMTimeline name="Symbol 1196" currentFrame="17">
+    <DOMTimeline name="Symbol 1196" currentFrame="19">
       <layers>
         <DOMLayer name="Script Layer" color="#A876DB">
           <frames>
@@ -1267,7 +1267,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 26" color="#23DCFB" current="true" isSelected="true">
+        <DOMLayer name="Layer 26" color="#23DCFB">
           <frames>
             <DOMFrame index="0" duration="4" keyMode="9728">
               <elements>
@@ -1423,7 +1423,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 29" color="#9FC932">
+        <DOMLayer name="Layer 29" color="#9FC932" current="true" isSelected="true">
           <frames>
             <DOMFrame index="0" duration="4" keyMode="9728">
               <elements>
@@ -1451,7 +1451,7 @@
             </DOMFrame>
             <DOMFrame index="8" duration="12" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="合体巨魔/Symbol 1181" centerPoint3DX="364.15" centerPoint3DY="234.9">
+                <DOMSymbolInstance libraryItemName="合体巨魔/Symbol 1181" selected="true" centerPoint3DX="364.15" centerPoint3DY="234.9">
                   <matrix>
                     <Matrix a="-0.100006103515625" d="0.100006103515625" tx="57.1" ty="-33.9"/>
                   </matrix>

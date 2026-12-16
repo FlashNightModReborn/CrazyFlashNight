@@ -1,6 +1,6 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="赤龙/敌人-赤龙-二阶段" itemID="6b214932-7fffffff" linkageExportForAS="true" linkageIdentifier="敌人-赤龙-二阶段" lastModified="1797350906" lastUniqueIdentifier="3">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="赤龙/敌人-赤龙-二阶段" itemID="6b214932-7fffffff" linkageExportForAS="true" linkageIdentifier="敌人-赤龙-二阶段" lastModified="1797443389" lastUniqueIdentifier="4">
   <timeline>
-    <DOMTimeline name="敌人-赤龙-二阶段" currentFrame="19">
+    <DOMTimeline name="敌人-赤龙-二阶段">
       <layers>
         <DOMLayer name="Labels Layer" color="#F95194" locked="true">
           <frames>
@@ -90,7 +90,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="代码层" color="#F5BD1D" current="true" isSelected="true" autoNamed="false">
+        <DOMLayer name="代码层" color="#F5BD1D" autoNamed="false">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <Actionscript>
@@ -327,7 +327,7 @@ if(难度档 == undefined || 难度档 == ""){
                 </DOMSymbolInstance>
               </elements>
             </DOMFrame>
-            <DOMFrame index="120" duration="144" keyMode="9728">
+            <DOMFrame index="120" duration="9" keyMode="9728">
               <elements/>
             </DOMFrame>
           </frames>
@@ -351,7 +351,7 @@ if(难度档 == undefined || 难度档 == ""){
             </DOMFrame>
             <DOMFrame index="9" duration="10" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="赤龙/二阶段/man-移动" name="man" selected="true" centerPoint3DX="-7.45" centerPoint3DY="-70.1">
+                <DOMSymbolInstance libraryItemName="赤龙/二阶段/man-移动" name="man" centerPoint3DX="-7.45" centerPoint3DY="-70.1">
                   <matrix>
                     <Matrix a="1.282958984375" d="1.28251647949219" tx="-5.85" ty="3.9"/>
                   </matrix>
@@ -448,15 +448,40 @@ if(难度档 == undefined || 难度档 == ""){
                 </DOMSymbolInstance>
               </elements>
             </DOMFrame>
-            <DOMFrame index="120" duration="144" keyMode="9728">
+            <DOMFrame index="120" duration="9" keyMode="9728">
               <elements/>
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="阴影" color="#FF800A" locked="true">
+        <DOMLayer name="阴影" color="#FF800A" current="true" isSelected="true">
           <frames>
             <DOMFrame index="0" duration="120" keyMode="9728">
-              <elements/>
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 2" centerPoint3DX="86.6" centerPoint3DY="87.6">
+                  <matrix>
+                    <Matrix a="0.319610595703125" d="0.130126953125" tx="-0.05" ty="0.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <Actionscript>
+                    <script><![CDATA[onClipEvent(load){
+   if(_root.是否阴影 == true)
+   {
+      this._visible = 1;
+   }
+   else
+   {
+      this._visible = 0;
+   }
+}
+]]></script>
+                  </Actionscript>
+                  <filters>
+                    <AdjustColorFilter/>
+                  </filters>
+                </DOMSymbolInstance>
+              </elements>
             </DOMFrame>
             <DOMFrame index="120" keyMode="9728">
               <elements/>

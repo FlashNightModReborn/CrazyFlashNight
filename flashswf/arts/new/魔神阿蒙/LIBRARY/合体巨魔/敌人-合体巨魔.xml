@@ -1,4 +1,4 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="合体巨魔/敌人-合体巨魔" itemID="6b22b66d-0000299f" linkageExportForAS="true" linkageIdentifier="敌人-合体巨魔" lastModified="1797437037" lastUniqueIdentifier="2">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="合体巨魔/敌人-合体巨魔" itemID="6b22b66d-0000299f" linkageExportForAS="true" linkageIdentifier="敌人-合体巨魔" lastModified="1797443313" lastUniqueIdentifier="3">
   <timeline>
     <DOMTimeline name="敌人-合体巨魔">
       <layers>
@@ -84,13 +84,18 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Script Layer" color="#AFC80E">
+        <DOMLayer name="代码层" color="#AFC80E" locked="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[初始化敌人模板 = _root.初始化敌人模板;
+                <script><![CDATA[
+
+if(难度档 == undefined || 难度档 == ""){
+	难度档 = "Lv16";
+}
+初始化敌人模板 = _root.初始化敌人模板;
 初始化敌人模板();
-]]></script>
+刚体 = true;]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -101,7 +106,31 @@
               </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="2" duration="118" keyMode="9728">
+            <DOMFrame index="2" duration="17" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="19" duration="52" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[状态改变("空手行走");]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="71" duration="8" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[状态改变("空手站立");]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="79" duration="9" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[状态改变("空手站立");]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="88" duration="32" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[状态改变("空手站立");]]></script>
+              </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="120" keyMode="9728">
@@ -113,13 +142,13 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 3" color="#B1927E" locked="true">
+        <DOMLayer name="Layer 3" color="#B1927E">
           <frames>
             <DOMFrame index="0" duration="120" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="合体巨魔/Symbol 36" name="人物文字信息" centerPoint3DX="88" centerPoint3DY="-141.4">
+                <DOMSymbolInstance libraryItemName="合体巨魔/Symbol 36" name="人物文字信息" centerPoint3DX="88" centerPoint3DY="-178.8">
                   <matrix>
-                    <Matrix tx="1" ty="-170.8"/>
+                    <Matrix tx="1" ty="-208.2"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -136,9 +165,9 @@
           <frames>
             <DOMFrame index="0" duration="88" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="合体巨魔/Symbol 23" name="area" centerPoint3DX="-13.95" centerPoint3DY="-114">
+                <DOMSymbolInstance libraryItemName="合体巨魔/Symbol 23" name="area" centerPoint3DX="-13.95" centerPoint3DY="-167.85">
                   <matrix>
-                    <Matrix a="2.11715698242188" d="5.48248291015625" tx="-26.45" ty="-126.5"/>
+                    <Matrix a="2.11715698242188" d="7.77415466308594" tx="-26.45" ty="-180.35"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -167,9 +196,9 @@
           <frames>
             <DOMFrame index="0" duration="29" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="合体巨魔/Symbol 21" centerPoint3DX="111.6" centerPoint3DY="-39.05">
+                <DOMSymbolInstance libraryItemName="合体巨魔/Symbol 21" centerPoint3DX="51.7" centerPoint3DY="-39.05">
                   <matrix>
-                    <Matrix a="6.51220703125" d="0.72247314453125" tx="81.6" ty="-120.1"/>
+                    <Matrix a="1.84963989257813" d="0.72247314453125" tx="21.7" ty="-120.1"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -178,7 +207,7 @@
                     <script><![CDATA[onClipEvent(enterFrame){
    if(this._currentframe == 1)
    {
-      if(this.hitTest(_root.gameworld[_parent.攻击目标].area) and Math.abs(_parent._y - _root.gameworld[_parent.攻击目标].Z轴坐标) <= _parent.y轴攻击范围)
+      if(this.hitTest(_root.gameworld[_parent.攻击目标].area) and Math.abs(_parent._y - _root.gameworld[_parent.攻击目标].Z轴坐标) <= _parent.y轴攻击范围 * 1.5)
       {
          play();
          if(random(_parent.攻击欲望) == 0)
@@ -274,9 +303,9 @@
           <frames>
             <DOMFrame index="0" duration="9" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="合体巨魔/Symbol 1196" name="man" selected="true" centerPoint3DX="51.45" centerPoint3DY="30.95">
+                <DOMSymbolInstance libraryItemName="合体巨魔/Symbol 1196" name="man" selected="true" centerPoint3DX="58.35" centerPoint3DY="32.4">
                   <matrix>
-                    <Matrix tx="-19.05" ty="-57.85"/>
+                    <Matrix a="1.17129516601563" d="1.17129516601563" tx="-24.15" ty="-71.55"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -295,9 +324,9 @@
             </DOMFrame>
             <DOMFrame index="9" duration="20" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="合体巨魔/Symbol 1198" name="man" centerPoint3DX="79.2" centerPoint3DY="38.85">
+                <DOMSymbolInstance libraryItemName="合体巨魔/Symbol 1198" name="man" centerPoint3DX="90.8" centerPoint3DY="41.65">
                   <matrix>
-                    <Matrix tx="-18.05" ty="-58.35"/>
+                    <Matrix a="1.17129516601563" d="1.17129516601563" tx="-23" ty="-72.15"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -313,9 +342,9 @@
             </DOMFrame>
             <DOMFrame index="37" duration="4" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="合体巨魔/Symbol 1210" name="man" centerPoint3DX="513.95" centerPoint3DY="23.6">
+                <DOMSymbolInstance libraryItemName="合体巨魔/Symbol 1210" name="man" selected="true" centerPoint3DX="600.1" centerPoint3DY="23.85">
                   <matrix>
-                    <Matrix a="-1" tx="88.6" ty="-170.1"/>
+                    <Matrix a="-1.17129516601563" d="1.17129516601563" tx="101.95" ty="-203.05"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -335,9 +364,9 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="41" duration="10" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="合体巨魔/Symbol 1214" name="man" selected="true" centerPoint3DX="109.8" centerPoint3DY="54.35">
+                <DOMSymbolInstance libraryItemName="合体巨魔/Symbol 1214" name="man" selected="true" centerPoint3DX="126.65" centerPoint3DY="59.85">
                   <matrix>
-                    <Matrix tx="6.45" ty="-63.5"/>
+                    <Matrix a="1.17129516601563" d="1.17129516601563" tx="5.7" ty="-78.2"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -353,9 +382,9 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="61" duration="10" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="合体巨魔/Symbol 1196" name="man" centerPoint3DX="51.45" centerPoint3DY="30.95">
+                <DOMSymbolInstance libraryItemName="合体巨魔/Symbol 1196" name="man" selected="true" centerPoint3DX="58.35" centerPoint3DY="32.4">
                   <matrix>
-                    <Matrix tx="-19.05" ty="-57.85"/>
+                    <Matrix a="1.17129516601563" d="1.17129516601563" tx="-24.15" ty="-71.55"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -378,9 +407,9 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="71" duration="8" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="合体巨魔/Symbol 1215" name="man" centerPoint3DX="78.1" centerPoint3DY="23.4">
+                <DOMSymbolInstance libraryItemName="合体巨魔/Symbol 1215" name="man" centerPoint3DX="89.5" centerPoint3DY="23.5">
                   <matrix>
-                    <Matrix tx="10.5" ty="-62"/>
+                    <Matrix a="1.17129516601563" d="1.17129516601563" tx="10.45" ty="-76.4"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -399,9 +428,9 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="79" duration="9" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="合体巨魔/Symbol 1216" name="man" selected="true" centerPoint3DX="81.25" centerPoint3DY="78.3">
+                <DOMSymbolInstance libraryItemName="合体巨魔/Symbol 1216" name="man" centerPoint3DX="93.2" centerPoint3DY="87.9">
                   <matrix>
-                    <Matrix tx="0.4" ty="-1.55"/>
+                    <Matrix a="1.17129516601563" d="1.17129516601563" tx="-1.4" ty="-5.6"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -419,9 +448,9 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="88" duration="7" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="合体巨魔/Symbol 1217" name="man" centerPoint3DX="560.95" centerPoint3DY="299.3">
+                <DOMSymbolInstance libraryItemName="合体巨魔/Symbol 1217" name="man" centerPoint3DX="655.15" centerPoint3DY="346.7">
                   <matrix>
-                    <Matrix tx="409.1" ty="177.8"/>
+                    <Matrix a="1.17129516601563" d="1.17129516601563" tx="477.35" ty="204.45"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -439,9 +468,9 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="95" duration="9" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="合体巨魔/Symbol 1218" name="man" centerPoint3DX="70.5" centerPoint3DY="88.8">
+                <DOMSymbolInstance libraryItemName="合体巨魔/Symbol 1218" name="man" centerPoint3DX="80.55" centerPoint3DY="100.2">
                   <matrix>
-                    <Matrix d="1.00039672851563"/>
+                    <Matrix a="1.17129516601563" d="1.1717529296875" tx="-1.85" ty="-3.8"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -460,9 +489,9 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="104" duration="16" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="合体巨魔/Symbol 1311" centerPoint3DX="194.2" centerPoint3DY="109.65">
+                <DOMSymbolInstance libraryItemName="合体巨魔/Symbol 1311" centerPoint3DX="225.5" centerPoint3DY="124.65">
                   <matrix>
-                    <Matrix tx="8.5" ty="-72"/>
+                    <Matrix a="1.17129516601563" d="1.17129516601563" tx="8.1" ty="-88.15"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -482,6 +511,19 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="120" duration="7" keyMode="9728">
               <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="DOT光环" color="#FF6600" locked="true">
+          <frames>
+            <DOMFrame index="0" duration="129" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/DOT光环/光环" name="DOT光环" selected="true">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
             </DOMFrame>
           </frames>
         </DOMLayer>

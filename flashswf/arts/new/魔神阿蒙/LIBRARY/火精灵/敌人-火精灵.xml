@@ -1,6 +1,6 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="火精灵/阿蒙/火精灵/阿蒙/火精灵/阿蒙/火精灵/敌人-火精灵" itemID="6b1eed62-4fbc099c" linkageExportForAS="true" linkageIdentifier="敌人-火精灵" lastModified="1797350870" lastUniqueIdentifier="6">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="火精灵/敌人-火精灵" itemID="6b22c47d-00002aa0" linkageExportForAS="true" linkageIdentifier="敌人-火精灵" lastModified="1797440637" lastUniqueIdentifier="6">
   <timeline>
-    <DOMTimeline name="阿蒙/火精灵/敌人-火精灵" currentFrame="19">
+    <DOMTimeline name="敌人-火精灵" currentFrame="19">
       <layers>
         <DOMLayer name="Labels Layer" color="#F95194" locked="true">
           <frames>
@@ -365,7 +365,7 @@ if(难度档 == undefined || 难度档 == ""){
           <frames>
             <DOMFrame index="0" duration="9" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="火精灵/阿蒙/火精灵/阿蒙/火精灵/阿蒙/火精灵/man-移动" name="man" centerPoint3DX="0.1" centerPoint3DY="-29">
+                <DOMSymbolInstance libraryItemName="火精灵/man-移动" name="man" centerPoint3DX="0.1" centerPoint3DY="-29">
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
@@ -377,7 +377,7 @@ if(难度档 == undefined || 难度档 == ""){
             </DOMFrame>
             <DOMFrame index="9" duration="10" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="火精灵/阿蒙/火精灵/阿蒙/火精灵/阿蒙/火精灵/man-移动" name="man" centerPoint3DX="0.1" centerPoint3DY="-29">
+                <DOMSymbolInstance libraryItemName="火精灵/man-移动" name="man" centerPoint3DX="0.1" centerPoint3DY="-29">
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
@@ -389,7 +389,7 @@ if(难度档 == undefined || 难度档 == ""){
             </DOMFrame>
             <DOMFrame index="19" duration="10" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="火精灵/阿蒙/火精灵/阿蒙/火精灵/阿蒙/火精灵/man-移动" name="man" centerPoint3DX="0.1" centerPoint3DY="-29">
+                <DOMSymbolInstance libraryItemName="火精灵/man-移动" name="man" centerPoint3DX="0.1" centerPoint3DY="-29">
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
@@ -404,7 +404,7 @@ if(难度档 == undefined || 难度档 == ""){
             </DOMFrame>
             <DOMFrame index="37" duration="14" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="火精灵/阿蒙/火精灵/阿蒙/火精灵/阿蒙/火精灵/man-攻击" name="man" selected="true" centerPoint3DX="0.1" centerPoint3DY="-28.9">
+                <DOMSymbolInstance libraryItemName="火精灵/man-攻击" name="man" selected="true" centerPoint3DX="0.1" centerPoint3DY="-28.9">
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
@@ -419,7 +419,7 @@ if(难度档 == undefined || 难度档 == ""){
             </DOMFrame>
             <DOMFrame index="61" duration="34" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="火精灵/阿蒙/火精灵/阿蒙/火精灵/阿蒙/火精灵/man-移动" name="man" centerPoint3DX="0.1" centerPoint3DY="-29">
+                <DOMSymbolInstance libraryItemName="火精灵/man-移动" name="man" centerPoint3DX="0.1" centerPoint3DY="-29">
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
@@ -431,7 +431,7 @@ if(难度档 == undefined || 难度档 == ""){
             </DOMFrame>
             <DOMFrame index="95" duration="9" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="火精灵/阿蒙/火精灵/阿蒙/火精灵/阿蒙/火精灵/man-死亡" name="man" centerPoint3DX="0.25" centerPoint3DY="-28.9">
+                <DOMSymbolInstance libraryItemName="火精灵/man-死亡" name="man" centerPoint3DX="0.25" centerPoint3DY="-28.9">
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>

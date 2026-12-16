@@ -30,16 +30,12 @@
           <DOMFolderItem name="阿蒙/一阶段/原生/通用ai元件" itemID="6b1ad6e3-0000112a"/>
           <DOMFolderItem name="阿蒙/重复项目文件夹" itemID="6b0a0000-01be192d"/>
           <DOMFolderItem name="阿蒙/子弹素材" itemID="6b0a0000-6c40fc82"/>
-          <DOMFolderItem name="赤龙" itemID="6b214b7b-00000e20"/>
+          <DOMFolderItem name="赤龙" itemID="6b214b7b-00000e20" isExpanded="true"/>
           <DOMFolderItem name="赤龙/阿蒙" itemID="6b215088-00000f9c" isExpanded="true"/>
           <DOMFolderItem name="赤龙/二阶段" itemID="6b214b7c-00000e28"/>
           <DOMFolderItem name="赤龙/一阶段" itemID="6b214b7b-00000e21" isExpanded="true"/>
-          <DOMFolderItem name="合体巨魔" itemID="6b2f0000-0000f001" isExpanded="true"/>
+          <DOMFolderItem name="合体巨魔" itemID="6b2f0000-0000f001"/>
           <DOMFolderItem name="火精灵" itemID="6b2162a7-0000118e" isExpanded="true"/>
-          <DOMFolderItem name="火精灵/阿蒙" itemID="6b22aed8-00001dfe"/>
-          <DOMFolderItem name="火精灵/阿蒙/火精灵" itemID="6b22aed8-00001dff"/>
-          <DOMFolderItem name="火精灵/阿蒙/火精灵/阿蒙" itemID="6b22b656-000028bc"/>
-          <DOMFolderItem name="火精灵/阿蒙/火精灵/阿蒙/火精灵" itemID="6b22b656-000028bd"/>
           <DOMFolderItem name="眷属单刀" itemID="6b1e5c9f-000013a3"/>
           <DOMFolderItem name="眷属双刀" itemID="6b1e5c9f-00001371"/>
           <DOMFolderItem name="特效用" itemID="6b0a0000-7cf4d599"/>
@@ -55,10 +51,6 @@
           <DOMFolderItem name="小兵/黑炎骑士素材/怪物通用模板/新近战子弹定位元件" itemID="66136bab-00001776" isExpanded="true"/>
           <DOMFolderItem name="小兵/黑炎骑士素材/怪物通用模板/新近战子弹定位元件/子弹素材" itemID="65ae79f3-00003b03"/>
           <DOMFolderItem name="伊夫利特" itemID="6b2162a7-00001236" isExpanded="true"/>
-          <DOMFolderItem name="伊夫利特/阿蒙" itemID="6b22aed9-00001eb1"/>
-          <DOMFolderItem name="伊夫利特/阿蒙/伊夫利特" itemID="6b22aed9-00001eb2"/>
-          <DOMFolderItem name="伊夫利特/阿蒙/伊夫利特/阿蒙" itemID="6b22b657-0000296f"/>
-          <DOMFolderItem name="伊夫利特/阿蒙/伊夫利特/阿蒙/伊夫利特" itemID="6b22b657-00002970"/>
      </folders>
      <media>
           <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0001.png" itemID="6b1bedb8-00000a66" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0001.png" bitmapDataHRef="M 128 1758542678.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
@@ -151,8 +143,8 @@
           <Include href="阿蒙/部件/Symbol 314.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-0e533c5f"/>
           <Include href="阿蒙/地形灼烧发生器 副本.xml" itemID="6b1e5ce2-0000155d"/>
           <Include href="阿蒙/地形灼烧发生器/控制.xml" loadImmediate="false" itemID="6b0ad070-0000d00a"/>
-          <Include href="阿蒙/敌人-阿蒙-二阶段.xml" itemID="6b0a0000-3b8b78c1" lastModified="1797153414"/>
-          <Include href="阿蒙/敌人-阿蒙-一阶段.xml" itemID="6b1bedb8-000009e2" lastModified="1797255366"/>
+          <Include href="阿蒙/敌人-阿蒙-二阶段.xml" itemID="6b0a0000-3b8b78c1" lastModified="1797443302"/>
+          <Include href="阿蒙/敌人-阿蒙-一阶段.xml" itemID="6b1bedb8-000009e2" lastModified="1797443294"/>
           <Include href="阿蒙/二阶段/Symbol 1.xml" itemIcon="1" loadImmediate="false" itemID="6b1bedb8-000009ee" lastModified="1701332846"/>
           <Include href="阿蒙/二阶段/Symbol 35.xml" loadImmediate="false" itemID="6b1bedb8-000009dd" lastModified="1701332846"/>
           <Include href="阿蒙/二阶段/Symbol 38.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-3706eef8" lastModified="1701332846"/>
@@ -355,7 +347,7 @@
           <Include href="阿蒙/近战子弹定位用.xml" loadImmediate="false" itemID="6b1bedb8-00000a48"/>
           <Include href="阿蒙/静止动作.xml" loadImmediate="false" itemID="6b0a0000-5b937142"/>
           <Include href="阿蒙/跑步.xml" loadImmediate="false" itemID="6b0a0000-2a291391"/>
-          <Include href="阿蒙/普通攻击动作.xml" loadImmediate="false" itemID="6b1bedb8-000009e5" lastModified="1797152785"/>
+          <Include href="阿蒙/普通攻击动作.xml" loadImmediate="false" itemID="6b1bedb8-000009e5" lastModified="1797440091"/>
           <Include href="阿蒙/起身.xml" loadImmediate="false" itemID="6b0a0000-387b0096"/>
           <Include href="阿蒙/死亡.xml" loadImmediate="false" itemID="6b1bedb8-000009ec" lastModified="1797011172"/>
           <Include href="阿蒙/索敌框载体.xml" loadImmediate="false" itemID="6b0a0000-1002759a"/>
@@ -422,8 +414,8 @@
           <Include href="阿蒙/重复项目文件夹/元件 1.xml" loadImmediate="false" itemID="6b0a0000-7fffffff" lastModified="1770046795"/>
           <Include href="阿蒙/子弹素材/Symbol 13.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-508ad1e5"/>
           <Include href="阿蒙/走路.xml" loadImmediate="false" itemID="6b0a0000-1b588ca9"/>
-          <Include href="赤龙/敌人-赤龙-二阶段.xml" itemID="6b214932-7fffffff" lastModified="1797350906"/>
-          <Include href="赤龙/敌人-赤龙-一阶段.xml" itemID="6b21492d-7fffffff" lastModified="1797350823"/>
+          <Include href="赤龙/敌人-赤龙-二阶段.xml" itemID="6b214932-7fffffff" lastModified="1797443389"/>
+          <Include href="赤龙/敌人-赤龙-一阶段.xml" itemID="6b21492d-7fffffff" lastModified="1797443393"/>
           <Include href="赤龙/二阶段/man-攻击.xml" loadImmediate="false" itemID="6b21492f-7fffffff" lastModified="1797350409"/>
           <Include href="赤龙/二阶段/man-死亡.xml" loadImmediate="false" itemID="6b214931-7fffffff" lastModified="1797350864"/>
           <Include href="赤龙/二阶段/man-移动.xml" loadImmediate="false" itemID="6b21492d-4b21938d" lastModified="1797349561"/>
@@ -509,7 +501,7 @@
           <Include href="合体巨魔/Symbol 1181.xml" loadImmediate="false" itemID="6577efbc-000005ad" lastModified="1702098593"/>
           <Include href="合体巨魔/Symbol 1183.xml" loadImmediate="false" itemID="6577efbc-000005ae" lastModified="1702098593"/>
           <Include href="合体巨魔/Symbol 1185.xml" loadImmediate="false" itemID="6577efbc-000005af" lastModified="1702098593"/>
-          <Include href="合体巨魔/Symbol 1187.xml" loadImmediate="false" itemID="6577efbc-000005b0" lastModified="1797435126"/>
+          <Include href="合体巨魔/Symbol 1187.xml" loadImmediate="false" itemID="6577efbc-000005b0" lastModified="1797438759"/>
           <Include href="合体巨魔/Symbol 1188.xml" loadImmediate="false" itemID="6577efbc-000005b1" lastModified="1797431587"/>
           <Include href="合体巨魔/Symbol 1189.xml" loadImmediate="false" itemID="6577efbc-000005b2" lastModified="1702098593"/>
           <Include href="合体巨魔/Symbol 1191.xml" loadImmediate="false" itemID="6577efbc-000005b3" lastModified="1702098593"/>
@@ -527,9 +519,9 @@
           <Include href="合体巨魔/Symbol 1206.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005c0" lastModified="1702098593"/>
           <Include href="合体巨魔/Symbol 1207.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005c1" lastModified="1702098593"/>
           <Include href="合体巨魔/Symbol 1208.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005c2" lastModified="1702098593"/>
-          <Include href="合体巨魔/Symbol 1210.xml" loadImmediate="false" itemID="6577efbc-000005c3" lastModified="1716366566"/>
+          <Include href="合体巨魔/Symbol 1210.xml" loadImmediate="false" itemID="6577efbc-000005c3" lastModified="1797442889"/>
           <Include href="合体巨魔/Symbol 1211.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005c4" lastModified="1702098593"/>
-          <Include href="合体巨魔/Symbol 1214.xml" loadImmediate="false" itemID="6577efbc-000005c5" lastModified="1716366535"/>
+          <Include href="合体巨魔/Symbol 1214.xml" loadImmediate="false" itemID="6577efbc-000005c5" lastModified="1797438902"/>
           <Include href="合体巨魔/Symbol 1215.xml" loadImmediate="false" itemID="6577efbc-000005c6" lastModified="1702098593"/>
           <Include href="合体巨魔/Symbol 1216.xml" loadImmediate="false" itemID="6577efbc-000005c7" lastModified="1702098593"/>
           <Include href="合体巨魔/Symbol 1217.xml" loadImmediate="false" itemID="6577efbc-000005c8" lastModified="1702098593"/>
@@ -620,14 +612,14 @@
           <Include href="合体巨魔/Symbol 1311.xml" loadImmediate="false" itemID="6577efbc-0000061d" lastModified="1747391437"/>
           <Include href="合体巨魔/Symbol 4171.xml" itemIcon="1" loadImmediate="false" itemID="668e7c1e-00001040" lastModified="1720533000"/>
           <Include href="合体巨魔/Symbol 4172.xml" loadImmediate="false" itemID="668e7c1e-00001041" lastModified="1720533000"/>
-          <Include href="合体巨魔/敌人-合体巨魔.xml" itemID="6b22b66d-0000299f" lastModified="1797437037"/>
+          <Include href="合体巨魔/敌人-合体巨魔.xml" itemID="6b22b66d-0000299f" lastModified="1797443313"/>
           <Include href="合体巨魔/近战子弹.xml" loadImmediate="false" itemID="65c3750a-00002de3" lastModified="1707308298"/>
           <Include href="合体巨魔/思考标签.xml" loadImmediate="false" itemID="67e61556-000008cb" lastModified="1743132361"/>
           <Include href="合体巨魔/透明控件.xml" loadImmediate="false" itemID="664afc48-000008ac" lastModified="1716190287"/>
-          <Include href="火精灵/阿蒙/火精灵/阿蒙/火精灵/阿蒙/火精灵/man-攻击.xml" loadImmediate="false" itemID="6b1ee9e5-00000693" lastModified="1797255707"/>
-          <Include href="火精灵/阿蒙/火精灵/阿蒙/火精灵/阿蒙/火精灵/man-死亡.xml" loadImmediate="false" itemID="6b1ee9e5-00000694" lastModified="1797188461"/>
-          <Include href="火精灵/阿蒙/火精灵/阿蒙/火精灵/阿蒙/火精灵/man-移动.xml" loadImmediate="false" itemID="6b1ee9e5-00000692" lastModified="1797188273"/>
-          <Include href="火精灵/阿蒙/火精灵/阿蒙/火精灵/阿蒙/火精灵/敌人-火精灵.xml" itemID="6b1eed62-4fbc099c" lastModified="1797350870"/>
+          <Include href="火精灵/man-攻击.xml" loadImmediate="false" itemID="6b22c480-00002aa1" lastModified="1797440640"/>
+          <Include href="火精灵/man-死亡.xml" loadImmediate="false" itemID="6b22c482-00002aa2" lastModified="1797440642"/>
+          <Include href="火精灵/man-移动.xml" loadImmediate="false" itemID="6b22c485-00002aa3" lastModified="1797440645"/>
+          <Include href="火精灵/敌人-火精灵.xml" itemID="6b22c47d-00002aa0" lastModified="1797440637"/>
           <Include href="眷属单刀/Symbol 1.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d100" lastModified="1691432164"/>
           <Include href="眷属单刀/Symbol 2.xml" loadImmediate="false" itemID="6b0ad080-0000d116" lastModified="1691432164"/>
           <Include href="眷属单刀/Symbol 31.xml" loadImmediate="false" itemID="6b0ad080-0000d117" lastModified="1691432164"/>
@@ -693,7 +685,7 @@
           <Include href="眷属单刀/Symbol 1033.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d113" lastModified="1691432164"/>
           <Include href="眷属单刀/Symbol 1034.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d114" lastModified="1691432164"/>
           <Include href="眷属单刀/Symbol 1036.xml" loadImmediate="false" itemID="6b0ad080-0000d115" lastModified="1691432164"/>
-          <Include href="眷属单刀/敌人-阿蒙眷属单刀.xml" itemID="6b1e629c-00001a32" lastModified="1797153450"/>
+          <Include href="眷属单刀/敌人-阿蒙眷属单刀.xml" itemID="6b1e629c-00001a32" lastModified="1797443324"/>
           <Include href="眷属单刀/思考标签.xml" loadImmediate="false" itemID="6b0ad080-0000d141" lastModified="1746165689"/>
           <Include href="眷属双刀/Symbol 1.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d200" lastModified="1691432164"/>
           <Include href="眷属双刀/Symbol 2.xml" loadImmediate="false" itemID="6b0ad080-0000d201" lastModified="1691432164"/>
@@ -742,9 +734,9 @@
           <Include href="眷属双刀/Symbol 939.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d22b" lastModified="1691432164"/>
           <Include href="眷属双刀/Symbol 955.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d22d" lastModified="1691432164"/>
           <Include href="眷属双刀/Symbol 956.xml" loadImmediate="false" itemID="6b0ad080-0000d22e" lastModified="1691432164"/>
-          <Include href="眷属双刀/敌人-阿蒙眷属双刀.xml" itemID="6b1e62a6-00001a33" lastModified="1797153446"/>
+          <Include href="眷属双刀/敌人-阿蒙眷属双刀.xml" itemID="6b1e62a6-00001a33" lastModified="1797443331"/>
           <Include href="眷属双刀/思考标签1.xml" loadImmediate="false" itemID="6b0ad080-0000d22f" lastModified="1746554210"/>
-          <Include href="魔神阿蒙.xml" itemID="6b1c0cc3-00000491" lastModified="1797000390"/>
+          <Include href="魔神阿蒙.xml" itemID="6b1c0cc3-00000491" lastModified="1797440292"/>
           <Include href="特效用/area40X40.xml" loadImmediate="false" itemID="6b0a0000-7abdf634"/>
           <Include href="特效用/area40X40 副本.xml" loadImmediate="false" itemID="6b1beeb2-00000aae"/>
           <Include href="特效用/Symbol 12.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-7fffffff"/>
@@ -810,10 +802,10 @@
           <Include href="小兵/黑炎骑士素材/怪物通用模板 副本/新近战子弹定位元件/近战子弹定位用.xml" loadImmediate="false" itemID="65ae6c3a-000037f7" lastModified="1705929879"/>
           <Include href="小兵/黑炎骑士素材/怪物通用模板/新近战子弹定位元件/子弹素材/Symbol 13.xml" itemIcon="1" loadImmediate="false" itemID="68e1472b-000017e8" lastModified="1701884437"/>
           <Include href="小兵/黑炎骑士素材/怪物通用模板/新近战子弹定位元件/子弹素材/Symbol 14.xml" loadImmediate="false" itemID="68e1472b-000017e7" lastModified="1701884437"/>
-          <Include href="伊夫利特/阿蒙/伊夫利特/阿蒙/伊夫利特/阿蒙/伊夫利特/man-攻击.xml" loadImmediate="false" itemID="6b1ee9e6-00000696" lastModified="1797344402"/>
-          <Include href="伊夫利特/阿蒙/伊夫利特/阿蒙/伊夫利特/阿蒙/伊夫利特/man-死亡.xml" loadImmediate="false" itemID="6b1ee9e6-00000697" lastModified="1797252689"/>
-          <Include href="伊夫利特/阿蒙/伊夫利特/阿蒙/伊夫利特/阿蒙/伊夫利特/man-移动.xml" loadImmediate="false" itemID="6b1ee9e6-00000695" lastModified="1797344344"/>
-          <Include href="伊夫利特/阿蒙/伊夫利特/阿蒙/伊夫利特/阿蒙/伊夫利特/敌人-伊芙利特.xml" itemID="6b1eed62-7fffffff" lastModified="1797344367"/>
+          <Include href="伊夫利特/man-攻击.xml" loadImmediate="false" itemID="6b22c472-00002a9d" lastModified="1797440626"/>
+          <Include href="伊夫利特/man-死亡.xml" loadImmediate="false" itemID="6b22c475-00002a9e" lastModified="1797440629"/>
+          <Include href="伊夫利特/man-移动.xml" loadImmediate="false" itemID="6b22c478-00002a9f" lastModified="1797440632"/>
+          <Include href="伊夫利特/敌人-伊芙利特.xml" itemID="6b22c46c-00002a9c" lastModified="1797443336"/>
      </symbols>
      <timelines>
           <DOMTimeline name="场景 1">
@@ -1173,6 +1165,13 @@
      </extendedSwatchLists>
      <PrinterSettings/>
      <publishHistory>
+          <PublishItem publishSize="4061794" publishTime="1797442925"/>
+          <PublishItem publishSize="4061777" publishTime="1797442364"/>
+          <PublishItem publishSize="4061751" publishTime="1797441318"/>
+          <PublishItem publishSize="4061743" publishTime="1797441207"/>
+          <PublishItem publishSize="4061730" publishTime="1797440739"/>
+          <PublishItem publishSize="4061730" publishTime="1797440681"/>
+          <PublishItem publishSize="4067081" publishTime="1797438332"/>
           <PublishItem publishSize="3760880" publishTime="1797350879"/>
           <PublishItem publishSize="3761351" publishTime="1797350432"/>
           <PublishItem publishSize="3761677" publishTime="1797350329"/>
@@ -1186,12 +1185,5 @@
           <PublishItem publishSize="1010592" publishTime="1797063491"/>
           <PublishItem publishSize="1010594" publishTime="1797062163"/>
           <PublishItem publishSize="1007076" publishTime="1797011177"/>
-          <PublishItem publishSize="1007863" publishTime="1797010538"/>
-          <PublishItem publishSize="1006991" publishTime="1797010012"/>
-          <PublishItem publishSize="1009548" publishTime="1797009927"/>
-          <PublishItem publishSize="1009548" publishTime="1797009898"/>
-          <PublishItem publishSize="1009542" publishTime="1797009835"/>
-          <PublishItem publishSize="1009522" publishTime="1797009711"/>
-          <PublishItem publishSize="994915" publishTime="1797006727"/>
      </publishHistory>
 </DOMDocument>
