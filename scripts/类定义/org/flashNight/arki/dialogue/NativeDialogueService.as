@@ -119,6 +119,12 @@ class org.flashNight.arki.dialogue.NativeDialogueService {
     //        awaitingCommit:{epoch,kind}|null（§4.6 等待业务提交义务）}
     private static var _session:Object = null;
 
+    // 只标记同步终结调用栈，含嵌套后继对白。暂停权威仍由 PauseManager 持有。
+    private static var _stageCompletionDepth:Number = 0;
+    public static function isCompletingStage():Boolean {
+        return _stageCompletionDepth > 0;
+    }
+
     // _root.对话框界面 facade（普通 Object，持于 _root.__nativeDialogueCompat）
     private static var _compat:Object = null;
 
@@ -308,7 +314,12 @@ class org.flashNight.arki.dialogue.NativeDialogueService {
         }
         if (rows == null || rows.length == 0) {
             // 空对白不能软锁关卡：直接按 finish 语义消费一次后续事件
-            publishFollow(followingEvent);
+            _stageCompletionDepth++;
+            try {
+                publishFollow(followingEvent, null);
+            } finally {
+                _stageCompletionDepth--;
+            }
             return;
         }
         beginSession(rows, "stage", followingEvent);
@@ -517,6 +528,10 @@ class org.flashNight.arki.dialogue.NativeDialogueService {
         var s:Object = {
             requestId: "nd:" + _reqSeq,
             sceneId: NativeInteractionContext.getSceneId(),
+            // 独立普通对象身份在会话开始时捕获；释放 claim 可同步触发换场。
+            world: _root.gameworld,
+            worldOwner: org.flashNight.arki.scene.StageReturnFlow.worldIdentity(_root.gameworld),
+            dispatcher: _root.gameworld.dispatcher,
             revision: 0,
             // NPC 会传持久对白数组；会话追加不能改写作者数据。
             lines: rows.concat(),
@@ -617,6 +632,11 @@ class org.flashNight.arki.dialogue.NativeDialogueService {
     public static function finishSession():Void {
         var s:Object = _session;
         if (s == null || s.terminal) return;
+        if (s.worldOwner != null && (s.world !== _root.gameworld
+                || s.worldOwner !== _root.gameworld.__stageReturnWorldIdentity)) {
+            cancelSession("stale_world");
+            return;
+        }
         s.terminal = true;
         // 终态后在途 mutation/status 应答一律由身份校验丢弃
         s.pendingOps = {};
@@ -626,10 +646,16 @@ class org.flashNight.arki.dialogue.NativeDialogueService {
         s.followingEvent = null;
         if (_compat != null) _compat.followingEvent = null;
         _session = null;
-        if (s.leaseId != null) PauseManager.releaseLease(s.leaseId);
-        sendHide(s);
-        syncCompat();
-        publishFollow(ev);
+        var stageCompletion:Boolean = s.mode === "stage";
+        if (stageCompletion) _stageCompletionDepth++;
+        try {
+            if (s.leaseId != null) PauseManager.releaseLease(s.leaseId);
+            sendHide(s);
+            syncCompat();
+            publishFollow(ev, s);
+        } finally {
+            if (stageCompletion) _stageCompletionDepth--;
+        }
     }
 
     /** cancel：terminal→清事件→清会话→放 claim→hide；绝不 publish。 */
@@ -1167,8 +1193,12 @@ class org.flashNight.arki.dialogue.NativeDialogueService {
         return sm.sendTaskToNode("native_dialogue", payload, null) === true;
     }
 
-    private static function publishFollow(ev:Object):Void {
+    private static function publishFollow(ev:Object, session:Object):Void {
         if (ev == null || ev.name == null || ev.name == "") return;
+        // finish 的放租约/hide 可以重入；旧场景事件不能落到同路径新世界。
+        if (session != null && (session.worldOwner == null || session.world !== _root.gameworld
+                || session.worldOwner !== _root.gameworld.__stageReturnWorldIdentity
+                || session.dispatcher !== _root.gameworld.dispatcher)) return;
         var d:Object = (_root.gameworld != null) ? _root.gameworld.dispatcher : null;
         if (d == null) return;
         if (ev.args != null && ev.args.length > 0) {

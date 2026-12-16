@@ -74,6 +74,7 @@ function createRuntime(options={}) {
     for(const match of clean.matchAll(/\bvar\s+[\w\u0080-\uffff]+\s*:\s*([A-Z]\w*)|\)\s*:\s*([A-Z]\w*)\s*\{/g))foundTypes.push(match[1]||match[2]);
     for(const match of clean.matchAll(/\bfunction\s*(?:\w+\s*)?\(([^)]*)\)/g))
       for(const annotation of match[1].matchAll(/:\s*([A-Za-z_]\w*)/g))foundTypes.push(annotation[1]);
+    for(const match of clean.matchAll(/\bcatch\s*\(\s*[\w\u0080-\uffff]+\s*:\s*([A-Za-z_]\w*)/g))foundTypes.push(match[1]);
     const extraTypes=[...new Set(foundTypes)];
     const staticNames=[...fields.filter(f=>f.static).map(f=>f.name),...methods.filter(m=>m.static).map(m=>m.name)];
     const instanceNames=[...fields.filter(f=>!f.static).map(f=>f.name),...methods.filter(m=>!m.static).map(m=>m.name),

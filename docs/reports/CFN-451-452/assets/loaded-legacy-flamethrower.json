@@ -1,0 +1,261 @@
+{
+  "schema": "cfn451.loaded-legacy.v1",
+  "swf": "flashswf/arts/new/军阀火焰兵.swf",
+  "swf_sha256": "4cd87f5c211bcee7e03787621a43b0990dae2ea206d1d0f152336c85b1fbfc4d",
+  "swf_bytes": 196849,
+  "modified": false,
+  "tool": "FFDec 21.1.1 read-only export + existing strict swfscan.avm1_container",
+  "container": {
+    "signature": "CWS",
+    "version": 15,
+    "declaredBytes": 272567,
+    "actionBlocks": 140,
+    "actionHistogram": {
+      "DoAction": 86,
+      "PlaceObject3.ClipAction": 23,
+      "DefineButton2.CondAction": 3,
+      "PlaceObject2.ClipAction": 28
+    },
+    "exports": [
+      {
+        "name": "毒气爆炸",
+        "characterId": 34
+      },
+      {
+        "name": "敌人-军阀火焰兵",
+        "characterId": 181
+      },
+      {
+        "name": "毒气手雷",
+        "characterId": 182
+      }
+    ],
+    "imports": []
+  },
+  "exported_pcode_blocks": 140,
+  "actual_counter_setmember_writes": 20,
+  "scripts": [
+    {
+      "script": "scripts/DefineSprite_123/frame_110/DoAction.pcode",
+      "sha256": "9fcfc93b917fd77396fca37b73d366b16d09980a3eb94af033619173ea44bffd",
+      "saved_pcode": "warlord-flamethrower-pcode/DefineSprite_123__frame_110__DoAction.pcode",
+      "writes": [
+        {
+          "member": "僵尸型敌人场上实际人数",
+          "first_opcode_line": 38,
+          "last_opcode_line": 59,
+          "opcode_sequence": "Push \"_root\"\nGetVariable\nPush \"gameworld\"\nGetMember\nPush \"_parent\"\nGetVariable\nPush \"产生源\"\nGetMember\nGetMember\nPush \"僵尸型敌人场上实际人数\", \"_root\"\nGetVariable\nPush \"gameworld\"\nGetMember\nPush \"_parent\"\nGetVariable\nPush \"产生源\"\nGetMember\nGetMember\nPush \"僵尸型敌人场上实际人数\"\nGetMember\nDecrement\nSetMember"
+        },
+        {
+          "member": "僵尸型敌人总个数",
+          "first_opcode_line": 60,
+          "last_opcode_line": 81,
+          "opcode_sequence": "Push \"_root\"\nGetVariable\nPush \"gameworld\"\nGetMember\nPush \"_parent\"\nGetVariable\nPush \"产生源\"\nGetMember\nGetMember\nPush \"僵尸型敌人总个数\", \"_root\"\nGetVariable\nPush \"gameworld\"\nGetMember\nPush \"_parent\"\nGetVariable\nPush \"产生源\"\nGetMember\nGetMember\nPush \"僵尸型敌人总个数\"\nGetMember\nDecrement\nSetMember"
+        }
+      ],
+      "subsequent_removeMovieClip_in_decompiled_action": true
+    },
+    {
+      "script": "scripts/DefineSprite_123/frame_14/DoAction.pcode",
+      "sha256": "9fcfc93b917fd77396fca37b73d366b16d09980a3eb94af033619173ea44bffd",
+      "saved_pcode": "warlord-flamethrower-pcode/DefineSprite_123__frame_14__DoAction.pcode",
+      "writes": [
+        {
+          "member": "僵尸型敌人场上实际人数",
+          "first_opcode_line": 38,
+          "last_opcode_line": 59,
+          "opcode_sequence": "Push \"_root\"\nGetVariable\nPush \"gameworld\"\nGetMember\nPush \"_parent\"\nGetVariable\nPush \"产生源\"\nGetMember\nGetMember\nPush \"僵尸型敌人场上实际人数\", \"_root\"\nGetVariable\nPush \"gameworld\"\nGetMember\nPush \"_parent\"\nGetVariable\nPush \"产生源\"\nGetMember\nGetMember\nPush \"僵尸型敌人场上实际人数\"\nGetMember\nDecrement\nSetMember"
+        },
+        {
+          "member": "僵尸型敌人总个数",
+          "first_opcode_line": 60,
+          "last_opcode_line": 81,
+          "opcode_sequence": "Push \"_root\"\nGetVariable\nPush \"gameworld\"\nGetMember\nPush \"_parent\"\nGetVariable\nPush \"产生源\"\nGetMember\nGetMember\nPush \"僵尸型敌人总个数\", \"_root\"\nGetVariable\nPush \"gameworld\"\nGetMember\nPush \"_parent\"\nGetVariable\nPush \"产生源\"\nGetMember\nGetMember\nPush \"僵尸型敌人总个数\"\nGetMember\nDecrement\nSetMember"
+        }
+      ],
+      "subsequent_removeMovieClip_in_decompiled_action": true
+    },
+    {
+      "script": "scripts/DefineSprite_123/frame_46/DoAction.pcode",
+      "sha256": "9fcfc93b917fd77396fca37b73d366b16d09980a3eb94af033619173ea44bffd",
+      "saved_pcode": "warlord-flamethrower-pcode/DefineSprite_123__frame_46__DoAction.pcode",
+      "writes": [
+        {
+          "member": "僵尸型敌人场上实际人数",
+          "first_opcode_line": 38,
+          "last_opcode_line": 59,
+          "opcode_sequence": "Push \"_root\"\nGetVariable\nPush \"gameworld\"\nGetMember\nPush \"_parent\"\nGetVariable\nPush \"产生源\"\nGetMember\nGetMember\nPush \"僵尸型敌人场上实际人数\", \"_root\"\nGetVariable\nPush \"gameworld\"\nGetMember\nPush \"_parent\"\nGetVariable\nPush \"产生源\"\nGetMember\nGetMember\nPush \"僵尸型敌人场上实际人数\"\nGetMember\nDecrement\nSetMember"
+        },
+        {
+          "member": "僵尸型敌人总个数",
+          "first_opcode_line": 60,
+          "last_opcode_line": 81,
+          "opcode_sequence": "Push \"_root\"\nGetVariable\nPush \"gameworld\"\nGetMember\nPush \"_parent\"\nGetVariable\nPush \"产生源\"\nGetMember\nGetMember\nPush \"僵尸型敌人总个数\", \"_root\"\nGetVariable\nPush \"gameworld\"\nGetMember\nPush \"_parent\"\nGetVariable\nPush \"产生源\"\nGetMember\nGetMember\nPush \"僵尸型敌人总个数\"\nGetMember\nDecrement\nSetMember"
+        }
+      ],
+      "subsequent_removeMovieClip_in_decompiled_action": true
+    },
+    {
+      "script": "scripts/DefineSprite_123/frame_78/DoAction.pcode",
+      "sha256": "9fcfc93b917fd77396fca37b73d366b16d09980a3eb94af033619173ea44bffd",
+      "saved_pcode": "warlord-flamethrower-pcode/DefineSprite_123__frame_78__DoAction.pcode",
+      "writes": [
+        {
+          "member": "僵尸型敌人场上实际人数",
+          "first_opcode_line": 38,
+          "last_opcode_line": 59,
+          "opcode_sequence": "Push \"_root\"\nGetVariable\nPush \"gameworld\"\nGetMember\nPush \"_parent\"\nGetVariable\nPush \"产生源\"\nGetMember\nGetMember\nPush \"僵尸型敌人场上实际人数\", \"_root\"\nGetVariable\nPush \"gameworld\"\nGetMember\nPush \"_parent\"\nGetVariable\nPush \"产生源\"\nGetMember\nGetMember\nPush \"僵尸型敌人场上实际人数\"\nGetMember\nDecrement\nSetMember"
+        },
+        {
+          "member": "僵尸型敌人总个数",
+          "first_opcode_line": 60,
+          "last_opcode_line": 81,
+          "opcode_sequence": "Push \"_root\"\nGetVariable\nPush \"gameworld\"\nGetMember\nPush \"_parent\"\nGetVariable\nPush \"产生源\"\nGetMember\nGetMember\nPush \"僵尸型敌人总个数\", \"_root\"\nGetVariable\nPush \"gameworld\"\nGetMember\nPush \"_parent\"\nGetVariable\nPush \"产生源\"\nGetMember\nGetMember\nPush \"僵尸型敌人总个数\"\nGetMember\nDecrement\nSetMember"
+        }
+      ],
+      "subsequent_removeMovieClip_in_decompiled_action": true
+    },
+    {
+      "script": "scripts/DefineSprite_180/frame_118/DoAction.pcode",
+      "sha256": "c1695c1a3f0b67f9f3c2139c9155afaee5c27b9102e10d210efddfd805dac3a0",
+      "saved_pcode": "warlord-flamethrower-pcode/DefineSprite_180__frame_118__DoAction.pcode",
+      "writes": [
+        {
+          "member": "僵尸型敌人场上实际人数",
+          "first_opcode_line": 37,
+          "last_opcode_line": 58,
+          "opcode_sequence": "Push \"_root\"\nGetVariable\nPush \"gameworld\"\nGetMember\nPush \"_parent\"\nGetVariable\nPush \"产生源\"\nGetMember\nGetMember\nPush \"僵尸型敌人场上实际人数\", \"_root\"\nGetVariable\nPush \"gameworld\"\nGetMember\nPush \"_parent\"\nGetVariable\nPush \"产生源\"\nGetMember\nGetMember\nPush \"僵尸型敌人场上实际人数\"\nGetMember\nDecrement\nSetMember"
+        },
+        {
+          "member": "僵尸型敌人总个数",
+          "first_opcode_line": 59,
+          "last_opcode_line": 80,
+          "opcode_sequence": "Push \"_root\"\nGetVariable\nPush \"gameworld\"\nGetMember\nPush \"_parent\"\nGetVariable\nPush \"产生源\"\nGetMember\nGetMember\nPush \"僵尸型敌人总个数\", \"_root\"\nGetVariable\nPush \"gameworld\"\nGetMember\nPush \"_parent\"\nGetVariable\nPush \"产生源\"\nGetMember\nGetMember\nPush \"僵尸型敌人总个数\"\nGetMember\nDecrement\nSetMember"
+        }
+      ],
+      "subsequent_removeMovieClip_in_decompiled_action": true
+    },
+    {
+      "script": "scripts/DefineSprite_180/frame_118/DoAction_2.pcode",
+      "sha256": "c1695c1a3f0b67f9f3c2139c9155afaee5c27b9102e10d210efddfd805dac3a0",
+      "saved_pcode": "warlord-flamethrower-pcode/DefineSprite_180__frame_118__DoAction_2.pcode",
+      "writes": [
+        {
+          "member": "僵尸型敌人场上实际人数",
+          "first_opcode_line": 37,
+          "last_opcode_line": 58,
+          "opcode_sequence": "Push \"_root\"\nGetVariable\nPush \"gameworld\"\nGetMember\nPush \"_parent\"\nGetVariable\nPush \"产生源\"\nGetMember\nGetMember\nPush \"僵尸型敌人场上实际人数\", \"_root\"\nGetVariable\nPush \"gameworld\"\nGetMember\nPush \"_parent\"\nGetVariable\nPush \"产生源\"\nGetMember\nGetMember\nPush \"僵尸型敌人场上实际人数\"\nGetMember\nDecrement\nSetMember"
+        },
+        {
+          "member": "僵尸型敌人总个数",
+          "first_opcode_line": 59,
+          "last_opcode_line": 80,
+          "opcode_sequence": "Push \"_root\"\nGetVariable\nPush \"gameworld\"\nGetMember\nPush \"_parent\"\nGetVariable\nPush \"产生源\"\nGetMember\nGetMember\nPush \"僵尸型敌人总个数\", \"_root\"\nGetVariable\nPush \"gameworld\"\nGetMember\nPush \"_parent\"\nGetVariable\nPush \"产生源\"\nGetMember\nGetMember\nPush \"僵尸型敌人总个数\"\nGetMember\nDecrement\nSetMember"
+        }
+      ],
+      "subsequent_removeMovieClip_in_decompiled_action": true
+    },
+    {
+      "script": "scripts/DefineSprite_180/frame_172/DoAction.pcode",
+      "sha256": "c1695c1a3f0b67f9f3c2139c9155afaee5c27b9102e10d210efddfd805dac3a0",
+      "saved_pcode": "warlord-flamethrower-pcode/DefineSprite_180__frame_172__DoAction.pcode",
+      "writes": [
+        {
+          "member": "僵尸型敌人场上实际人数",
+          "first_opcode_line": 37,
+          "last_opcode_line": 58,
+          "opcode_sequence": "Push \"_root\"\nGetVariable\nPush \"gameworld\"\nGetMember\nPush \"_parent\"\nGetVariable\nPush \"产生源\"\nGetMember\nGetMember\nPush \"僵尸型敌人场上实际人数\", \"_root\"\nGetVariable\nPush \"gameworld\"\nGetMember\nPush \"_parent\"\nGetVariable\nPush \"产生源\"\nGetMember\nGetMember\nPush \"僵尸型敌人场上实际人数\"\nGetMember\nDecrement\nSetMember"
+        },
+        {
+          "member": "僵尸型敌人总个数",
+          "first_opcode_line": 59,
+          "last_opcode_line": 80,
+          "opcode_sequence": "Push \"_root\"\nGetVariable\nPush \"gameworld\"\nGetMember\nPush \"_parent\"\nGetVariable\nPush \"产生源\"\nGetMember\nGetMember\nPush \"僵尸型敌人总个数\", \"_root\"\nGetVariable\nPush \"gameworld\"\nGetMember\nPush \"_parent\"\nGetVariable\nPush \"产生源\"\nGetMember\nGetMember\nPush \"僵尸型敌人总个数\"\nGetMember\nDecrement\nSetMember"
+        }
+      ],
+      "subsequent_removeMovieClip_in_decompiled_action": true
+    },
+    {
+      "script": "scripts/DefineSprite_180/frame_172/DoAction_2.pcode",
+      "sha256": "c1695c1a3f0b67f9f3c2139c9155afaee5c27b9102e10d210efddfd805dac3a0",
+      "saved_pcode": "warlord-flamethrower-pcode/DefineSprite_180__frame_172__DoAction_2.pcode",
+      "writes": [
+        {
+          "member": "僵尸型敌人场上实际人数",
+          "first_opcode_line": 37,
+          "last_opcode_line": 58,
+          "opcode_sequence": "Push \"_root\"\nGetVariable\nPush \"gameworld\"\nGetMember\nPush \"_parent\"\nGetVariable\nPush \"产生源\"\nGetMember\nGetMember\nPush \"僵尸型敌人场上实际人数\", \"_root\"\nGetVariable\nPush \"gameworld\"\nGetMember\nPush \"_parent\"\nGetVariable\nPush \"产生源\"\nGetMember\nGetMember\nPush \"僵尸型敌人场上实际人数\"\nGetMember\nDecrement\nSetMember"
+        },
+        {
+          "member": "僵尸型敌人总个数",
+          "first_opcode_line": 59,
+          "last_opcode_line": 80,
+          "opcode_sequence": "Push \"_root\"\nGetVariable\nPush \"gameworld\"\nGetMember\nPush \"_parent\"\nGetVariable\nPush \"产生源\"\nGetMember\nGetMember\nPush \"僵尸型敌人总个数\", \"_root\"\nGetVariable\nPush \"gameworld\"\nGetMember\nPush \"_parent\"\nGetVariable\nPush \"产生源\"\nGetMember\nGetMember\nPush \"僵尸型敌人总个数\"\nGetMember\nDecrement\nSetMember"
+        }
+      ],
+      "subsequent_removeMovieClip_in_decompiled_action": true
+    },
+    {
+      "script": "scripts/DefineSprite_180/frame_54/DoAction.pcode",
+      "sha256": "c1695c1a3f0b67f9f3c2139c9155afaee5c27b9102e10d210efddfd805dac3a0",
+      "saved_pcode": "warlord-flamethrower-pcode/DefineSprite_180__frame_54__DoAction.pcode",
+      "writes": [
+        {
+          "member": "僵尸型敌人场上实际人数",
+          "first_opcode_line": 37,
+          "last_opcode_line": 58,
+          "opcode_sequence": "Push \"_root\"\nGetVariable\nPush \"gameworld\"\nGetMember\nPush \"_parent\"\nGetVariable\nPush \"产生源\"\nGetMember\nGetMember\nPush \"僵尸型敌人场上实际人数\", \"_root\"\nGetVariable\nPush \"gameworld\"\nGetMember\nPush \"_parent\"\nGetVariable\nPush \"产生源\"\nGetMember\nGetMember\nPush \"僵尸型敌人场上实际人数\"\nGetMember\nDecrement\nSetMember"
+        },
+        {
+          "member": "僵尸型敌人总个数",
+          "first_opcode_line": 59,
+          "last_opcode_line": 80,
+          "opcode_sequence": "Push \"_root\"\nGetVariable\nPush \"gameworld\"\nGetMember\nPush \"_parent\"\nGetVariable\nPush \"产生源\"\nGetMember\nGetMember\nPush \"僵尸型敌人总个数\", \"_root\"\nGetVariable\nPush \"gameworld\"\nGetMember\nPush \"_parent\"\nGetVariable\nPush \"产生源\"\nGetMember\nGetMember\nPush \"僵尸型敌人总个数\"\nGetMember\nDecrement\nSetMember"
+        }
+      ],
+      "subsequent_removeMovieClip_in_decompiled_action": true
+    },
+    {
+      "script": "scripts/DefineSprite_180/frame_54/DoAction_2.pcode",
+      "sha256": "c1695c1a3f0b67f9f3c2139c9155afaee5c27b9102e10d210efddfd805dac3a0",
+      "saved_pcode": "warlord-flamethrower-pcode/DefineSprite_180__frame_54__DoAction_2.pcode",
+      "writes": [
+        {
+          "member": "僵尸型敌人场上实际人数",
+          "first_opcode_line": 37,
+          "last_opcode_line": 58,
+          "opcode_sequence": "Push \"_root\"\nGetVariable\nPush \"gameworld\"\nGetMember\nPush \"_parent\"\nGetVariable\nPush \"产生源\"\nGetMember\nGetMember\nPush \"僵尸型敌人场上实际人数\", \"_root\"\nGetVariable\nPush \"gameworld\"\nGetMember\nPush \"_parent\"\nGetVariable\nPush \"产生源\"\nGetMember\nGetMember\nPush \"僵尸型敌人场上实际人数\"\nGetMember\nDecrement\nSetMember"
+        },
+        {
+          "member": "僵尸型敌人总个数",
+          "first_opcode_line": 59,
+          "last_opcode_line": 80,
+          "opcode_sequence": "Push \"_root\"\nGetVariable\nPush \"gameworld\"\nGetMember\nPush \"_parent\"\nGetVariable\nPush \"产生源\"\nGetMember\nGetMember\nPush \"僵尸型敌人总个数\", \"_root\"\nGetVariable\nPush \"gameworld\"\nGetMember\nPush \"_parent\"\nGetVariable\nPush \"产生源\"\nGetMember\nGetMember\nPush \"僵尸型敌人总个数\"\nGetMember\nDecrement\nSetMember"
+        }
+      ],
+      "subsequent_removeMovieClip_in_decompiled_action": true
+    }
+  ],
+  "placements": [
+    {
+      "parent": 181,
+      "frame": 89,
+      "child": 123,
+      "tag": "PlaceObject3Tag",
+      "depth": 1
+    },
+    {
+      "parent": 181,
+      "frame": 105,
+      "child": 180,
+      "tag": "PlaceObject3Tag",
+      "depth": 1
+    }
+  ],
+  "author_source_located": false,
+  "runtime_import": "flashswf/arts/things-new.fla!LIBRARY/敌人-军阀火焰兵.xml",
+  "current_unit_registry_reference_count": 0,
+  "current_stage_registry_crosscheck": "config_census: 8379 GameStage rows, 717 book stage rows, 77 dynamic pool references; no matching type/name/sprite",
+  "decision": "Loaded legacy with no known current registered spawn entry; preserve SWF and record source recovery/10-pair migration prerequisite before future reuse",
+  "limitations": "Static absence of registry/literal references does not prove absence of every dynamically constructed attachment."
+}

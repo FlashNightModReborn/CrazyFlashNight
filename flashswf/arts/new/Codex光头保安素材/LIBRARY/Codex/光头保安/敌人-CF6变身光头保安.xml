@@ -420,6 +420,7 @@ guardTransformTick=function(body:MovieClip):Void {
             this.guardTransformError("successor-context-mismatch");return;
         }
         child.方向改变(phase.direction);child._visible=true;
+        if (!_root.敌人函数.转移波次容量(this, child)) {this.guardTransformError("capacity-handoff-failed");return;}
         phase.retired=true;phase.active=false;
         // 与黑龙相同：第一阶段经验正常结算，人数保留给新单位；不留下重复尸体。
         this.死亡检测({noCount:true,noCorpse:true});

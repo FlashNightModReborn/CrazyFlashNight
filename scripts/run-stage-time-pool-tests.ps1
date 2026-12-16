@@ -1,5 +1,6 @@
 ﻿[CmdletBinding()]
 param(
+    [switch]$OwnedReadOnlyHost,
     [ValidateRange(1, 3600)]
     [int]$TimeoutSeconds = 240,
     [switch]$SkipCompile
@@ -42,8 +43,9 @@ if (-not $xmlParser.Contains('data.TimePools == null') -or
 
 $commonRunner = Join-Path $PSScriptRoot 'test-runners\run-focused-testloader.ps1'
 $focusedRun = @{
+    OwnedReadOnlyHost = $OwnedReadOnlyHost
     DomainId = 'stage-time-pool'
-    TemplateRelativePath = 'scripts\test-runners\stage-time-pool\TestLoader.as.template'
+    TemplateRelativePath = 'scripts/test-runners/stage-time-pool/TestLoader.as.template'
     SuiteRelativePaths = @(
         'scripts\类定义\org\flashNight\arki\scene\StageTimePoolControllerTest.as'
     )

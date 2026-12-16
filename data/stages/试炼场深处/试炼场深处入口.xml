@@ -116,6 +116,12 @@
                 <Char>$PC_CHAR#严肃</Char>
                 <Text>等等···脑子有点疼，这是定式电信号，近距干扰？你们两个叫我之后去电子战接入设备间？</Text>
             </Dialogue>
+            <FollowingEvent>
+                <EventName>TrialEntranceDialogueFinished</EventName>
+            </FollowingEvent>
+        </Event>
+        <Event>
+            <EventName>TrialEntranceDialogueFinished</EventName>
             <StageProgress>Finish</StageProgress>
         </Event>
         <Wave>

@@ -33,7 +33,7 @@ const done = "ok\n" + token;
 const loaderSource = fs.readFileSync(path.join(root,"scripts/flash-toolchain/cf7_compile_loader.jsfl"),"utf8");
 
 function runHarness(options = {}) {
-  const projectURI = "file:///C|/Program Files (x86)/CF7/resources";
+  const projectURI = options.projectURI || "file:///C|/Program Files (x86)/CF7/resources";
   const targetURI = options.targetURI || `${projectURI}/scripts/asLoader/asLoader.xfl`;
   const expectedOutput = options.outputURI || `${projectURI}/scripts/asLoaderLogic.swf`;
   const canonicalTargetURI = platformPathToURI(uriToPlatformPath(targetURI));
@@ -167,14 +167,20 @@ function runHarness(options = {}) {
     },
   };
 
-  const hostDirectory = projectURI + "/tmp/flash-toolchain/hosts/" + epoch;
+  const hostDirectory = options.globalLedger
+    ? "file:///flash-config/Commands/cf7-hosts/" + epoch
+    : projectURI + "/tmp/flash-toolchain/hosts/" + epoch;
   files.set(hostDirectory, "D");
   if (options.registered || options.preowned) files.set(hostDirectory + "/document-6.uri", platformPathToURI(uriToPlatformPath(document.pathURI)).toLowerCase());
   if (options.coldHost) files.set(hostDirectory + "/cold.owner", token);
+  if (options.ownedPlayer) files.set(hostDirectory + "/owned-player", "true");
   if (options.preowned) files.set(hostDirectory + "/exclusive.owner", "f".repeat(32));
   if (options.tainted) files.set(hostDirectory + "/tainted", "true");
-  if (options.previous) for (const [key,value] of options.previous.files) {
-    if (key.startsWith(hostDirectory + "/") || key === options.previous.ownershipMarker) files.set(key,value);
+  if (options.previous) {
+    const prevHostDir = options.previous.hostDirectory || hostDirectory;
+    for (const [key,value] of options.previous.files) {
+      if (key.startsWith(prevHostDir + "/") || key === options.previous.ownershipMarker) files.set(key,value);
+    }
   }
   let bindingReads = 0;
   const FLfile = {
@@ -230,6 +236,7 @@ function runHarness(options = {}) {
     outputClears,
     ownershipMarker: `${projectURI}/scripts/testhost_ownership.marker`,
     taintMarker: `${projectURI}/scripts/testhost_foreign_document.marker`,
+    hostDirectory,
   };
 }
 
@@ -501,4 +508,128 @@ function testFixedNativeOperations() {
   }
 }
 testFixedNativeOperations();
+
+function testColdAutomationHostRotatesAcrossWorktreesWithoutSharedPoison() {
+  const nonce = "e".repeat(32);
+  const projectA = "file:///C|/CF7/main";
+  const projectB = "file:///C|/CF7/worktree-b";
+  const nonAllowlistedXfl = `${projectA}/scripts/BaseSiegeNativeHost/BaseSiegeNativeHost.xfl`;
+
+  // 1. Cold-started automation host runs testMovie on a non-allowlisted XFL:
+  //    records cold.owner + owned-player in machine-global ledger, NEVER shared-player.
+  const coldTest = runHarness({
+    projectURI: projectA,
+    targetURI: nonAllowlistedXfl,
+    outputURI: `${projectA}/scripts/BaseSiegeNativeHost.swf`,
+    compileMode: "test",
+    coldStart: true,
+    initialDocuments: false,
+    globalLedger: true,
+  });
+  assert.equal(coldTest.files.get(coldTest.doneMarker), done);
+  assert.equal(coldTest.files.get(coldTest.hostDirectory + "/cold.owner"), token);
+  assert.equal(coldTest.files.get(coldTest.hostDirectory + "/owned-player"), "true");
+  assert.equal(coldTest.files.has(coldTest.hostDirectory + "/shared-player"), false);
+  assert.deepEqual(coldTest.playerEvents, ["close-players", "test"]);
+
+  // 2. From a DIFFERENT worktree (projectB), quit_owned_test_host sees the machine-global
+  //    cold.owner + document-6.uri, closes players + clean non-allowlisted doc (phase 0),
+  //    and quits cleanly (phase 1).
+  const rotateClose = runHarness({
+    projectURI: projectB,
+    targetURI: nonAllowlistedXfl,
+    previous: coldTest,
+    globalLedger: true,
+    controlRequest: `quit_owned_test_host\n${nonce}`,
+  });
+  assert.equal(rotateClose.closed.length, 1);
+  assert.deepEqual(rotateClose.playerEvents, ["close-players"]);
+  assert.deepEqual(rotateClose.quitCalls, []);
+  assert.match(rotateClose.files.get(rotateClose.controlReceipt), /\nowned=true\nexit_requested=false$/);
+  assert.equal(rotateClose.files.has(rotateClose.hostDirectory + "/owned-player"), false);
+
+  const rotateExit = runHarness({
+    projectURI: projectB,
+    previous: rotateClose,
+    globalLedger: true,
+    initialDocuments: false,
+    hadPlayers: false,
+    controlRequest: `quit_owned_test_host\n${nonce}`,
+  });
+  assert.deepEqual(rotateExit.quitCalls, [true]);
+  assert.match(rotateExit.files.get(rotateExit.controlReceipt), /\nowned=true\nexit_requested=true$/);
+
+  // 3. Earlier cold-started automation host can also honor -QuitFlashAfterPublish cleanly,
+  //    closing owned-player before quitting.
+  const laterPublishQuit = runHarness({
+    projectURI: projectB,
+    previous: coldTest,
+    globalLedger: true,
+    initialDocuments: false,
+    coldStart: false,
+    quitAfterPublish: true,
+  });
+  assert.equal(laterPublishQuit.files.get(laterPublishQuit.doneMarker), done);
+  assert.deepEqual(laterPublishQuit.playerEvents, ["close-players"]);
+  assert.deepEqual(laterPublishQuit.quitCalls, [true]);
+
+  // 4. Dirty document or foreign document in cold-started host STILL fail-closed!
+  const dirtyRotate = runHarness({
+    projectURI: projectA,
+    targetURI: nonAllowlistedXfl,
+    previous: coldTest,
+    globalLedger: true,
+    dirty: true,
+    controlRequest: `quit_owned_test_host\n${nonce}`,
+  });
+  assert.match(dirtyRotate.files.get(dirtyRotate.controlReceipt), /\nERROR\n.*DOCUMENT_CONFLICT/);
+  assert.deepEqual(dirtyRotate.closed, []);
+  assert.deepEqual(dirtyRotate.quitCalls, []);
+  assert.equal(dirtyRotate.files.get(dirtyRotate.hostDirectory + "/tainted"), "true");
+
+  const foreignRotate = runHarness({
+    projectURI: projectA,
+    targetURI: nonAllowlistedXfl,
+    previous: coldTest,
+    globalLedger: true,
+    includeForeignDocument: true,
+    controlRequest: `quit_owned_test_host\n${nonce}`,
+  });
+  assert.match(foreignRotate.files.get(foreignRotate.controlReceipt), /\nERROR\n.*DOCUMENT_CONFLICT/);
+  assert.deepEqual(foreignRotate.closed, []);
+  assert.deepEqual(foreignRotate.quitCalls, []);
+
+  // 5. Cross-worktree armHostGuard reads activeProject from 3-line opening record without false taint.
+  coldTest.files.set(coldTest.hostDirectory + "/opening", `${token}\n${platformPathToURI(uriToPlatformPath(`${projectB}/scripts/asLoader/asLoader.xfl`)).toLowerCase()}\n${projectB}`);
+  coldTest.files.set(`${projectB}/scripts/compile_state_uncertain.marker`, `fixture | token=${token} | in-flight`);
+  coldTest.fl.documents.push({ name: "asLoader.xfl", id: 99, canRevert: () => false, pathURI: `${projectB}/scripts/asLoader/asLoader.xfl` });
+  coldTest.eventListeners.get("documentOpened")();
+  assert.equal(coldTest.files.has(coldTest.hostDirectory + "/tainted"), false);
+  // Adding an unrelated foreign document STILL taints immediately.
+  coldTest.fl.documents.push({ name: "manual.fla*", id: 100, canRevert: () => true, pathURI: `${projectB}/flashswf/manual.fla` });
+  coldTest.eventListeners.get("documentOpened")();
+  assert.equal(coldTest.files.get(coldTest.hostDirectory + "/tainted"), "true");
+
+  // 6. Human-launched Flash (no cold.owner, no exclusive.owner) STILL marks shared-player and refuses quit.
+  const humanTest = runHarness({
+    projectURI: projectA,
+    compileMode: "test",
+    coldStart: false,
+    initialDocuments: false,
+    globalLedger: true,
+  });
+  assert.equal(humanTest.files.get(humanTest.hostDirectory + "/shared-player"), "true");
+  assert.deepEqual(humanTest.playerEvents, ["test"]);
+  const humanQuit = runHarness({
+    projectURI: projectA,
+    previous: humanTest,
+    globalLedger: true,
+    initialDocuments: false,
+    controlRequest: `quit_owned_test_host\n${nonce}`,
+  });
+  assert.match(humanQuit.files.get(humanQuit.controlReceipt), /Host ownership unavailable/);
+  assert.deepEqual(humanQuit.quitCalls, []);
+}
+testColdAutomationHostRotatesAcrossWorktreesWithoutSharedPoison();
+console.log("[OK] machine-global automation host rotates cleanly across worktrees while protecting human/dirty docs");
 console.log("[OK] explicit target, loader binding, authoring ownership and conflicting receipts");

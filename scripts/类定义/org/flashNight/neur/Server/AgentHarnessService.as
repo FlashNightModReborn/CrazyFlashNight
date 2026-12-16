@@ -398,6 +398,23 @@ class org.flashNight.neur.Server.AgentHarnessService {
             dialogue: { active: dlgActive, snapshot: dlgSnap }
         };
 
+        // 只在隔离测试槽被绑定时投影普通数值。禁止把 MC、来源或票据交给序列化器。
+        var ledger:Object = gw.__waveSpawnLedger;
+        if (_bound && ledger != null && ledger.open === true && ledger.observe === true
+                && ledger.identity === gw.__stageReturnWorldIdentity) {
+            var sp:Object = org.flashNight.arki.scene.WaveSpawner.instance;
+            var stageManager:Object = org.flashNight.arki.scene.StageManager.instance;
+            if (sp.gameworld === gw && sp.isActive === true && stageManager.gameworld === gw) {
+                var wheel:Object = org.flashNight.arki.scene.WaveSpawnWheel.instance.getTimeWheelStatus();
+                snap.wave = {subStage:stageManager.currentStage, index:sp.currentWave, total:sp.totalWave,
+                    pending:sp.hasPendingWave(), finished:sp.isFinished, tick:sp.tickCount,
+                    seconds:sp.countDownTime, fastFrame:wheel.fastFrame, pointer:wheel.currentPointer,
+                    retry:wheel.retryCount, active:ledger.allies, peak:ledger.peakAllies,
+                    peakWithActors:ledger.peakTotalAllies, admitted:ledger.admittedAllies,
+                    actors:ledger.admittedActors, rejected:ledger.rejected, committed:ledger.committed,
+                    released:ledger.released, flashMs:getTimer()};
+            }
+        }
         if (params != undefined && params.includePlayer === true && _root.agent != undefined && typeof _root.agent.构建存档投影 == "function") {
             snap.player = _root.agent.构建存档投影(snap.slot);
         }

@@ -1,0 +1,8 @@
+﻿trace("FocusedTestRunId wave-capacity Start: __FOCUSED_RUN_ID__");
+var capacityPreviousComplete:Function = _root.__waveCapacityComplete;
+_root.__waveCapacityComplete = function():Void {
+    trace("FocusedTestRunId wave-capacity Complete: __FOCUSED_RUN_ID__");
+    if (capacityPreviousComplete === undefined) delete _root.__waveCapacityComplete;
+    else _root.__waveCapacityComplete = capacityPreviousComplete;
+};
+org.flashNight.arki.scene.WaveCapacityLifecycleTest.runAllTests();

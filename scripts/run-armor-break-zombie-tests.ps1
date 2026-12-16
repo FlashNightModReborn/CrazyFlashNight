@@ -1,5 +1,6 @@
 ﻿[CmdletBinding()]
 param(
+    [switch]$OwnedReadOnlyHost,
     [ValidateRange(1, 3600)]
     [int]$TimeoutSeconds = 240,
     [switch]$SkipCompile
@@ -8,8 +9,9 @@ param(
 $ErrorActionPreference = 'Stop'
 $commonRunner = Join-Path $PSScriptRoot 'test-runners\run-focused-testloader.ps1'
 $focusedRun = @{
+    OwnedReadOnlyHost = $OwnedReadOnlyHost
     DomainId = 'armor-break-zombie'
-    TemplateRelativePath = 'scripts\test-runners\armor-break-zombie\TestLoader.as.template'
+    TemplateRelativePath = 'scripts/test-runners/armor-break-zombie/TestLoader.as.template'
     SuiteRelativePaths = @(
         'scripts\类定义\org\flashNight\arki\unit\UnitAI\Custom\ArmorBreakZombieControllerTest.as'
     )

@@ -1,0 +1,112 @@
+{
+  "baseline_ref": "0f9229fa13f1777dd849354b5f804e9a22e7989d",
+  "registered_ledger_owner": "shared",
+  "registered_ledger_swf": "scripts/asLoaderShared.swf",
+  "missing_owned_sources": [
+    {
+      "class": "CfxA24Patch",
+      "module": "boot",
+      "source": "scripts/类定义/CfxA24Patch.as",
+      "swf": "scripts/asLoaderLogic.swf",
+      "present_in_frozen_git": false,
+      "git_check_exit": 128
+    },
+    {
+      "class": "CfxBeamLightningPatch",
+      "module": "boot",
+      "source": "scripts/类定义/CfxBeamLightningPatch.as",
+      "swf": "scripts/asLoaderLogic.swf",
+      "present_in_frozen_git": false,
+      "git_check_exit": 128
+    },
+    {
+      "class": "CfxBoot",
+      "module": "boot",
+      "source": "scripts/类定义/CfxBoot.as",
+      "swf": "scripts/asLoaderLogic.swf",
+      "present_in_frozen_git": false,
+      "git_check_exit": 128
+    },
+    {
+      "class": "CfxRocketTrailPatch",
+      "module": "boot",
+      "source": "scripts/类定义/CfxRocketTrailPatch.as",
+      "swf": "scripts/asLoaderLogic.swf",
+      "present_in_frozen_git": false,
+      "git_check_exit": 128
+    },
+    {
+      "class": "CfxSalvoPatch",
+      "module": "boot",
+      "source": "scripts/类定义/CfxSalvoPatch.as",
+      "swf": "scripts/asLoaderLogic.swf",
+      "present_in_frozen_git": false,
+      "git_check_exit": 128
+    },
+    {
+      "class": "CfxSbcDiag",
+      "module": "boot",
+      "source": "scripts/类定义/CfxSbcDiag.as",
+      "swf": "scripts/asLoaderLogic.swf",
+      "present_in_frozen_git": false,
+      "git_check_exit": 128
+    },
+    {
+      "class": "CfxSbcPatch",
+      "module": "boot",
+      "source": "scripts/类定义/CfxSbcPatch.as",
+      "swf": "scripts/asLoaderLogic.swf",
+      "present_in_frozen_git": false,
+      "git_check_exit": 128
+    },
+    {
+      "class": "CfxXl2Patch",
+      "module": "boot",
+      "source": "scripts/类定义/CfxXl2Patch.as",
+      "swf": "scripts/asLoaderLogic.swf",
+      "present_in_frozen_git": false,
+      "git_check_exit": 128
+    }
+  ],
+  "tracked_filename_alias_matches": [
+    "sounds/cfx/charge.swf"
+  ],
+  "visible_git_history_name_matches": [],
+  "history_command_exit": 0,
+  "local_source_evidence": {
+    "file": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4Xl2Controller.as",
+    "sha256": "fa4c20f87cae469863afbfe3564ae42ba1b30405e7482fa973c94fc22a1bdd2c",
+    "references": [
+      {
+        "line": 6,
+        "text": " * 线上 asLoaderLogic.swf 里有一段 MTASC 注入的补丁 CfxXl2Patch，它包装本类的 init()，并在每个"
+      },
+      {
+        "line": 17,
+        "text": " * 补丁源码：D:\\cf7-jre-tmp\\work\\patch\\{CfxXl2Patch.as, CfxBoot.as}，回归台 Xl2Harness.as。"
+      }
+    ]
+  },
+  "build_state": "BLOCKED_PREEXISTING_MISSING_SOURCE",
+  "not_done": [
+    "No placeholder source",
+    "No catalog deletion",
+    "No patched SWF",
+    "No native compilation",
+    "No successful complete module plan"
+  ],
+  "generator_mode_boundary": "build-asloader-modules.py supports --check and --check-projects, but both call the same plan() and require every owned class before any output generation. No independent module-only plan bypass is available.",
+  "post_restore_commands": [
+    "node tools/assemble-collapsed-frame.js",
+    "python tools/build-asloader-modules.py",
+    "node tools/assemble-collapsed-frame.js --check",
+    "python tools/build-asloader-modules.py --check",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/publish-asloader-modules.ps1"
+  ],
+  "ledger_catalog_generated_delta_expected": [
+    "scripts/asLoaderModuleRoots/shared.as",
+    "scripts/asLoaderBootstrap/asLoaderBootstrap_exclude.xml",
+    "scripts/asLoader/asLoader_exclude.xml"
+  ],
+  "required_native_sources": "Restore each missing Cfx class from its maintained original injection source, with correct BOM and identity. Only CfxBoot/CfxXl2Patch currently have a documented D:\\cf7-jre-tmp\\work\\patch location; no source location is asserted for the other six."
+}

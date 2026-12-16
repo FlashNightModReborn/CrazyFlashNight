@@ -41,6 +41,15 @@ class org.flashNight.arki.scene.StageInfo {
 		if(info.Environment.Default === true){
 			info.Environment = WeatherSystem.getInstance().getEnvConfig().getDefaultEnvConfig();
 		}
+        if (info.AllyQuantityMax === undefined) info.AllyQuantityMax = 0;
+        else {
+            var allyLimit:Number = Number(info.AllyQuantityMax);
+            if (typeof info.AllyQuantityMax !== "number" || (allyLimit - allyLimit) != 0
+                    || allyLimit < 0 || allyLimit > 2147483647 || Math.floor(allyLimit) !== allyLimit) {
+                throw new Error("Invalid BasicInformation.AllyQuantityMax");
+            }
+            info.AllyQuantityMax = allyLimit;
+        }
         return info;
     }
 
@@ -142,6 +151,15 @@ class org.flashNight.arki.scene.StageInfo {
         for (var i:Number = 0; i < enemyGroupData.length; i++){
             var enemyInfo = enemyGroupData[i];
             enemyInfo.Attribute = parseEnemyAttribute(enemyInfo);
+            // 旧式参数串只在加载边界解析一次，容量满额重试不再 clone/split。
+            if (typeof enemyInfo.Parameters === "string") {
+                var normalizedParameters:Object = {};
+                ObjectUtil.cloneParameters(normalizedParameters, enemyInfo.Parameters);
+                enemyInfo.Parameters = normalizedParameters;
+            }
+            if (enemyInfo.AllyCapacityExempt !== undefined && typeof enemyInfo.AllyCapacityExempt !== "boolean") {
+                throw new Error("Invalid Enemy.AllyCapacityExempt");
+            }
             enemyInfo.Interval = isNaN(enemyInfo.Interval) ? 100 : enemyInfo.Interval;
             enemyInfo.Delay = isNaN(enemyInfo.Delay) ? 0 : enemyInfo.Delay;
             enemyInfo.Quantity = isNaN(enemyInfo.Quantity) ? 1 : Number(enemyInfo.Quantity);

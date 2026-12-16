@@ -461,6 +461,12 @@ namespace Launcher.Tests.Tasks
                     ["loadout"] = new JArray(new JObject { ["name"] = "弹簧", ["count"] = 1 }) });
                 Assert.Equal(count, sent.Count);
                 Assert.Equal("invalid_loadout", posted[posted.Count - 1].Value<string>("error"));
+                task.HandleWastelandRequest(new JObject { ["type"] = "panel", ["panel"] = "tasks", ["cmd"] = "wastelandRecruitStart",
+                    ["callId"] = "recruit.loadout.arsenic", ["panelInstanceId"] = "tasks.panel.1", ["token"] = "bookshelf.recruit.arsenic",
+                    ["route"] = new JArray("m0", "m1", "m2", "m3", "m4", "m5"),
+                    ["loadout"] = new JArray(new JObject { ["name"] = "砒霜", ["count"] = 1 }) });
+                Assert.Equal(count, sent.Count);
+                Assert.Equal("invalid_loadout", posted[posted.Count - 1].Value<string>("error"));
             }
             finally { if (previous == null) CF7Launcher.RagTerminal.AgentSaveContext.Clear(); else CF7Launcher.RagTerminal.AgentSaveContext.Set(previous); }
         }

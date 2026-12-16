@@ -574,6 +574,8 @@
     </SubStage>
     <SubStage id="2">
         <BasicInformation>
+            <!-- 普通波次友军共享并发预算；总配额与原出生坐标保持不变。 -->
+            <AllyQuantityMax>6</AllyQuantityMax>
             <Background>flashswf/backgrounds/gk15_3_BG.swf</Background>
             <PlayerX>400</PlayerX>
             <PlayerY>470</PlayerY>
@@ -659,6 +661,7 @@
                         <Quantity>1</Quantity>
                         <Level>50</Level>
                         <InstanceName>键盘</InstanceName>
+                        <AllyCapacityExempt>true</AllyCapacityExempt>
                         <Parameters>
                             <focusHudRole>protect</focusHudRole>
                             <focusHudLabel>键盘</focusHudLabel>
@@ -675,6 +678,7 @@
                         <Quantity>1</Quantity>
                         <Level>50</Level>
                         <InstanceName>贝斯</InstanceName>
+                        <AllyCapacityExempt>true</AllyCapacityExempt>
                         <IsHostile>false</IsHostile>
                         <x>700</x>
                         <y>510</y>

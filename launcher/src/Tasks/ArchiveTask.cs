@@ -141,6 +141,7 @@ namespace CF7Launcher.Tasks
                     // 写入已被接受：同一临界区内更新 accepted-state 基线。
                     // 克隆快照：调用方仍持有 data 所有权，可能继续复用/修改。
                     _prevSnapshots[safeName] = snapshot;
+                    _defeatedUnitCache.Remove(safeName);
                     acceptedPath = path;
                     return true;
                 }
@@ -259,6 +260,9 @@ namespace CF7Launcher.Tasks
                         }
                     }, () => !File.Exists(marker));
                     _prevSnapshots.Remove(key);
+                    _defeatedUnitCache.Remove(key);
+                    if (string.Equals(_lastActiveSlot, key, StringComparison.OrdinalIgnoreCase))
+                        _lastActiveSlot = null;
                 }
             });
         }
@@ -323,6 +327,7 @@ namespace CF7Launcher.Tasks
                         snapshot.ToString(Formatting.None), new UTF8Encoding(false));
                     File.Delete(marker);
                     _prevSnapshots[key] = snapshot;
+                    _defeatedUnitCache.Remove(key);
                     return true;
                 }
             });
@@ -378,6 +383,7 @@ namespace CF7Launcher.Tasks
                                     File.Delete(residue);
                         Cf6CheckpointStore.Retire(_savesDir, runSlot);
                         _prevSnapshots.Remove(runSlot);
+                        _defeatedUnitCache.Remove(runSlot);
                         retired = true;
                     }
                     return retired;
@@ -421,6 +427,80 @@ namespace CF7Launcher.Tasks
         // R3a：只在写入成功且被接受后更新，且与 tombstone 检查 / 物理写入同一 _lock
         // 临界区；失败或被拒候选不得污染基线。所有访问都在 _lock 下进行。
         private readonly Dictionary<string, JObject> _prevSnapshots = new Dictionary<string, JObject>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, (DateTime LastWriteUtc, long Length, JObject Source, string[] Keys)> _defeatedUnitCache =
+            new Dictionary<string, (DateTime LastWriteUtc, long Length, JObject Source, string[] Keys)>(StringComparer.OrdinalIgnoreCase);
+        private string _lastActiveSlot;
+
+        internal string LastActiveSlot
+        {
+            get { lock (_lock) return _lastActiveSlot; }
+        }
+
+        internal void ClearLastActiveSlot()
+        {
+            lock (_lock) _lastActiveSlot = null;
+        }
+
+        internal string[] GetDefeatedUnitKeys(string slot)
+        {
+            if (!SaveSlotKey.TryValidateExisting(slot ?? "", out string safeName))
+                return Array.Empty<string>();
+            string jsonPath = Path.Combine(_savesDir, safeName + ".json");
+            string tombPath = Path.Combine(_savesDir, safeName + ".tombstone");
+            lock (_lock)
+            {
+                if (File.Exists(tombPath)) return Array.Empty<string>();
+                if (_prevSnapshots.TryGetValue(safeName, out JObject liveSnap) && liveSnap != null)
+                {
+                    if (_defeatedUnitCache.TryGetValue(safeName, out var memCached) && ReferenceEquals(memCached.Source, liveSnap))
+                        return memCached.Keys;
+                    string[] liveKeys = ExtractDefeatedUnitKeys(liveSnap);
+                    _defeatedUnitCache[safeName] = (DateTime.MinValue, -1L, liveSnap, liveKeys);
+                    return liveKeys;
+                }
+                if (!File.Exists(jsonPath)) return Array.Empty<string>();
+                try
+                {
+                    var info = new FileInfo(jsonPath);
+                    if (_defeatedUnitCache.TryGetValue(safeName, out var cached)
+                        && cached.Source == null
+                        && cached.LastWriteUtc == info.LastWriteTimeUtc
+                        && cached.Length == info.Length)
+                        return cached.Keys;
+                    string content = File.ReadAllText(jsonPath, Encoding.UTF8);
+                    JObject parsed = JObject.Parse(content);
+                    string[] keys = ExtractDefeatedUnitKeys(parsed);
+                    _defeatedUnitCache[safeName] = (info.LastWriteTimeUtc, info.Length, null, keys);
+                    return keys;
+                }
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is JsonException)
+                {
+                    return Array.Empty<string>();
+                }
+            }
+        }
+
+        private static string[] ExtractDefeatedUnitKeys(JObject snapshot)
+        {
+            JObject byType = snapshot?["others"]?["击杀统计"]?["byType"] as JObject;
+            if (byType == null) return Array.Empty<string>();
+            var keys = new List<string>();
+            foreach (JProperty prop in byType.Properties())
+            {
+                JToken val = prop.Value;
+                if (val == null || val.Type == JTokenType.Null) continue;
+                double count;
+                if (val.Type == JTokenType.Integer || val.Type == JTokenType.Float)
+                    count = val.Value<double>();
+                else if (!double.TryParse(val.ToString(), System.Globalization.NumberStyles.Float,
+                        System.Globalization.CultureInfo.InvariantCulture, out count))
+                    continue;
+                if (count > 0 && !string.IsNullOrEmpty(prop.Name))
+                    keys.Add(prop.Name);
+            }
+            keys.Sort(StringComparer.Ordinal);
+            return keys.ToArray();
+        }
 
         // INV-4: save discovery admits exact safe ASCII stems only and excludes
         // hidden metadata, backup, repair, and other internal JSON files.
@@ -570,6 +650,7 @@ namespace CF7Launcher.Tasks
                 if (!_editorHistory.TryRestore(slot, Path.Combine(_savesDir, slot + ".json"), payload.Value<string>("undoToken")))
                     return BuildError("editor_snapshot_changed");
                 _prevSnapshots.Remove(slot);
+                _defeatedUnitCache.Remove(slot);
             }
             return new JObject { ["success"] = true, ["slot"] = slot }.ToString(Formatting.None);
         }
@@ -661,6 +742,8 @@ namespace CF7Launcher.Tasks
                     if (TryWriteShadowAtomicLocked(safeName, data, out writtenPath, out writeError, userEdit))
                     {
                         _prevSnapshots[safeName] = dataObj;
+                        _defeatedUnitCache.Remove(safeName);
+                        _lastActiveSlot = safeName;
                         accepted = true;
                     }
                 }
@@ -785,6 +868,7 @@ namespace CF7Launcher.Tasks
                     return BuildError("slot not found: " + safeName);
 
                 data = File.ReadAllText(targetPath, Encoding.UTF8);
+                _lastActiveSlot = safeName;
             }
 
             JObject result = new JObject();
@@ -815,6 +899,9 @@ namespace CF7Launcher.Tasks
             {
                 _editorHistory.InvalidateDuring(safeName, () => WriteDeletionMarkerLocked(safeName, null));
                 _prevSnapshots.Remove(safeName);
+                _defeatedUnitCache.Remove(safeName);
+                if (string.Equals(_lastActiveSlot, safeName, StringComparison.OrdinalIgnoreCase))
+                    _lastActiveSlot = null;
 
                 try { File.Delete(jsonPath); }
                 catch (Exception ex)
@@ -860,6 +947,9 @@ namespace CF7Launcher.Tasks
                 _editorHistory.InvalidateDuring(key, () => DurableFileWriter.WriteAllText(path,
                     marker.ToString(Formatting.None), new UTF8Encoding(false)));
                 _prevSnapshots.Remove(key);
+                _defeatedUnitCache.Remove(key);
+                if (string.Equals(_lastActiveSlot, key, StringComparison.OrdinalIgnoreCase))
+                    _lastActiveSlot = null;
                 var result = new JObject { ["success"] = true, ["slot"] = key, ["task"] = "archive", ["tombstoned"] = true };
                 if (residueOnly) result["reset"] = true;
                 try

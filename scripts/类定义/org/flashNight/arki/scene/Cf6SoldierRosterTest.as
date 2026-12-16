@@ -17,7 +17,7 @@ class org.flashNight.arki.scene.Cf6SoldierRosterTest {
     public static function runAllTests():Void {
         passed=0;failed=0;
         var groups:Array=Cf6FixedRosterFixture.groups(),seen:Object={},count:Number=0;
-        var falseMode:Object,trueMode:Object;
+        var falseMode:Object,trueMode:Object,falseSource:Object,trueSource:Object;
         for(var i:Number=0;i<groups.length;i++){
             var group:Object=groups[i],slots:Array=group.Parameters.cf6FixedSlots;
             check(group.Quantity==slots.length,"group quantity "+i);
@@ -35,15 +35,26 @@ class org.flashNight.arki.scene.Cf6SoldierRosterTest {
                     "fixed geometry "+id);
                 check(initial.cf6FixedSlots===undefined && initial.cf6EliteQuota===undefined
                     && typeof initial.cf6BirthIdentity=="object","old random overrides removed and fresh identity allocated "+id);
-                if(id=="CF6-M-XX")falseMode=initial;
-                if(id=="CF6-M-V")trueMode=initial;
+                if(id=="CF6-M-XX"){falseMode=initial;falseSource=expected.长枪.value;}
+                if(id=="CF6-M-V"){trueMode=initial;trueSource=expected.长枪.value;}
             }
         }
         check(count==158 && groups.length==101,"all158 people including three relocated support slots materialized");
         check(falseMode.cf6G1111FixedMode===false && falseMode.长枪.value.isRocketMode===false,"false is not treated as absent");
         check(trueMode.cf6G1111FixedMode===true && trueMode.长枪.value.isRocketMode===true,"rocket Boolean is preserved");
-        falseMode.长枪.value.shot=7;falseMode.长枪.value.mods.push("fixture");
-        check(trueMode.长枪.value.shot==0 && trueMode.长枪.value.mods.length==0,"G1111 actors do not share mutable equipment");
+        // Both fixed slots can already contain authored mods. Compare with those
+        // lists and check that mutating an actor cannot mutate its source.
+        var left:Object=falseMode.长枪.value,right:Object=trueMode.长枪.value;
+        var leftMods:String=falseSource.mods.join("|"),rightMods:String=trueSource.mods.join("|");
+        check(left.mods instanceof Array && right.mods instanceof Array
+            && left.mods!==right.mods && left.mods!==falseSource.mods && right.mods!==trueSource.mods
+            && left.mods.join("|")==leftMods && right.mods.join("|")==rightMods,
+            "materialized actors have independent authored lists");
+        left.shot=7;left.mods.push("fixture");
+        check(left.shot==7 && left.mods.length==falseSource.mods.length+1 && right.shot==0
+            && right.mods.join("|")==rightMods,"G1111 actors do not share mutable equipment");
+        check(falseSource.shot==0 && trueSource.shot==0 && falseSource.mods.join("|")==leftMods
+            && trueSource.mods.join("|")==rightMods,"runtime edits preserve both source slots");
         var original:Object=groups[0],a:Object={},b:Object={};
         Cf6SoldierRoster.prepare(original,0,a);Cf6SoldierRoster.prepare(original,0,b);
         check(a.cf6BirthIdentity!==b.cf6BirthIdentity,"each attach attempt has a fresh plain identity token");

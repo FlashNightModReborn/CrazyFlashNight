@@ -248,6 +248,7 @@ class org.flashNight.arki.scene.SceneManager {
         // 先停止帧更新，再在 gameworld/area 仍存活时清理碰撞层与 MC 引用。
         // 即使 gameworld 已为 null，也要收敛可能遗留的管理器状态。
         this.active = false;
+        org.flashNight.arki.scene.WaveSpawnLedger.retireWorld(gameworld);
         if (SceneCollisionManager.instance) {
             SceneCollisionManager.instance.dispose();
         }

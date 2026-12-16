@@ -3,6 +3,7 @@ const assert=require('assert');
 const fs=require('fs');
 const path=require('path');
 const vm=require('vm');
+const {eraseTypes}=require('./cf6-soldier-assets/offline/as2-source');
 const root=path.resolve(__dirname,'..');
 const source=fs.readFileSync(path.join(root,'scripts/类定义/org/flashNight/arki/scene/StageManager.as'),'utf8');
 function extract(name,input=source,prefix='public function ') {
@@ -10,7 +11,7 @@ function extract(name,input=source,prefix='public function ') {
     assert(start>=0);const open=input.indexOf('{',start);let depth=1,end=open+1;
     for(;depth&&end<input.length;end++) {if(input[end]==='{')depth++;else if(input[end]==='}')depth--;}
     assert.equal(depth,0);
-    return input.slice(open+1,end-1).replace(/\bvar ([\p{L}\p{N}_$]+):[\p{L}\p{N}_$.]+/gu,'var $1');
+    return eraseTypes(input.slice(open+1,end-1), ['Error','StageInfo']);
 }
 const body=extract('onPlayerReady');
 function fixture(mode,held=false) {
@@ -47,7 +48,7 @@ assert.equal(h.gate.startDispatching,false,'failed listener does not leave a liv
 h.ready();assert.equal(h.state.start,1,'failed initialization is not blindly replayed');
 const vehicleSource=fs.readFileSync(path.join(root,'scripts/类定义/org/flashNight/arki/scene/Cf6VehicleService.as'),'utf8');
 const context={current:()=>true,Cf6VehicleActorAdapter:{current:()=>true},
-    PauseManager:{isPaused:()=>false},_root:{场景转换中:false},
+    PauseManager:{isPaused:()=>false},_root:{场景转换中:false,GameInput:{passiveActive:false}},
     readInput:()=>{throw Error('live input polled');}};
 vm.createContext(context);
 const tickVehicle=vm.runInContext('(function(s){'+extract('tick',vehicleSource,'public static function ')+'})',context);

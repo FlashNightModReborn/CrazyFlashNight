@@ -48,9 +48,9 @@ namespace CF7Launcher.Tasks
                 if (!resume && (route == null || route.Count != 6 || route.Any(v => Text(v) == null || Text(v).Length > 64)))
                 { RejectAndRemember(call, "wastelandRecruitStart", instance, "invalid_route"); return; }
                 var loadout = parsed["loadout"] as JArray ?? new JArray();
-                var allowed = new HashSet<string>(new[] { "普通hp药剂", "普通mp药剂", "抗生素", "肾上腺素", "净化药剂", "砒霜" }, StringComparer.Ordinal);
+                var allowed = new HashSet<string>(new[] { "普通hp药剂", "普通mp药剂", "抗生素", "肾上腺素", "净化药剂" }, StringComparer.Ordinal);
                 var seen = new HashSet<string>(StringComparer.Ordinal);
-                if (!resume && (loadout.Count > 6 || loadout.Any(entry => entry is not JObject row
+                if (!resume && (loadout.Count > 5 || loadout.Any(entry => entry is not JObject row
                     || row.Properties().Count() != 2 || Text(row["name"]) == null || !allowed.Contains(Text(row["name"]))
                     || row["count"]?.Type != JTokenType.Integer || row.Value<int>("count") < 0 || row.Value<int>("count") > 5
                     || !seen.Add(Text(row["name"])))))

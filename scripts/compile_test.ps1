@@ -35,7 +35,8 @@ param(
     [string]$NativeCheckRun,
     [ValidatePattern('^[0-9a-f]{32}$')][string]$FocusedRunId,
     [ValidateSet('Mirror','Overlay')][string]$ModuleLayout,
-    [ValidateScript({ $_ -cmatch '^[a-z0-9][a-z0-9-]{0,55}$' })][string]$ExperimentOutput
+    [ValidateScript({ $_ -cmatch '^[a-z0-9][a-z0-9-]{0,55}$' })][string]$ExperimentOutput,
+    [ValidateRange(0, 3600)][int]$LockWaitSeconds = 300
 )
 
 $ErrorActionPreference = 'Stop'
@@ -109,6 +110,7 @@ if (($resolvedTarget.ResolvedAlias -eq 'publish' -or $routeDirect) -and (Test-Pa
     if($routeDirect){$moduleArgs+=@('-ForceModule',$directModule)}
     if($ModuleLayout){$moduleArgs+=@('-ModuleLayout',$ModuleLayout)}
     if($ExperimentOutput){$moduleArgs+=@('-ExperimentOutput',$ExperimentOutput)}
+    if($PSBoundParameters.ContainsKey('LockWaitSeconds')){$moduleArgs+=@('-LockWaitSeconds',[string]$LockWaitSeconds)}
     foreach ($switchName in @('PlanOnly','ForceFull','Incremental')) {
         if ($PSBoundParameters[$switchName]) { $moduleArgs += ('-' + $switchName) }
     }
@@ -404,18 +406,6 @@ if (-not $commandsDir) {
 
 $projectCfgPath = Join-Path $commandsDir 'flash_project_path.cfg'
 $expectedProjectUri = Convert-ToJsflUri $ProjectDir
-$actualProjectUri = if (Test-Path $projectCfgPath) {
-    (Get-Content -Raw -Encoding UTF8 $projectCfgPath).Trim()
-} else {
-    $null
-}
-if ($actualProjectUri -ne $expectedProjectUri) {
-    Write-Host '[ERROR] flash_project_path.cfg 与当前项目不匹配，请重新运行 scripts/setup_compile_env.bat'
-    Write-Host ('        期望: {0}' -f $expectedProjectUri)
-    Write-Host ('        当前: {0}' -f $actualProjectUri)
-    exit 1
-}
-
 $loaderPath = Join-Path $commandsDir $LoaderFileName
 if (-not (Test-Path $loaderPath)) {
     Write-Host ('[ERROR] 缺少 Loader: {0}' -f $loaderPath)
@@ -459,29 +449,45 @@ try {
 } finally {
     $compileHasher.Dispose()
 }
+$effectiveLockWait = if ($PSBoundParameters.ContainsKey('LockWaitSeconds')) { $LockWaitSeconds } else { Get-Cf7LockWaitSeconds -DefaultSeconds $LockWaitSeconds }
 $compileMutex = [System.Threading.Mutex]::new(
     $false, 'Local\CF7_FlashCompile_' + $compileRepoHash)
 $compileMutexAcquired = $false
-# 单机仅有一个共享 Flash.exe 实例、全局 Commands 配置与 ASO 缓存目录；增加机器级互斥锁防止多 worktree 并发抢占。
+# 单机仅有一个共享 Flash.exe 实例、全局 Commands 配置与 ASO 缓存目录；增加机器级互斥锁并支持有界排队。
 $machineCompileMutex = [System.Threading.Mutex]::new(
     $false, 'Local\CF7_FlashCompile_MachineGlobal')
 $machineCompileMutexAcquired = $false
+$activeLockMetaPath = $null
 $hostFence = $null
 $controlHandles = [Collections.Generic.List[IO.FileStream]]::new()
 $compileLease = [string]$env:CF7_FLASH_COMPILE_LEASE
+$machineLease = [string]$env:CF7_FLASH_MACHINE_LEASE
 $leaseOwnerPid = 0
 try {
     if ([string]::IsNullOrWhiteSpace($compileLease)) {
-        try {
-            $compileMutexAcquired = $compileMutex.WaitOne(0)
-        } catch [System.Threading.AbandonedMutexException] {
-            $compileMutexAcquired = $true
-            [void](Write-CompileUncertain 'repository compile mutex was abandoned')
-            Write-Host '[ERROR] 上一个编译进程异常退出；Flash/JSFL 可能仍会迟到写入，确认运行态与 marker 后再重试。'
-            exit 1
-        }
+        $repoWaitDeadline = [DateTime]::UtcNow.AddSeconds($effectiveLockWait)
+        $repoWaitAnnounced = $false
+        do {
+            $sliceMs = if ($effectiveLockWait -le 0) { 0 } else {
+                $remMs = [int][Math]::Ceiling(($repoWaitDeadline - [DateTime]::UtcNow).TotalMilliseconds)
+                if ($remMs -le 0) { 0 } else { [Math]::Min(1000, $remMs) }
+            }
+            try {
+                $compileMutexAcquired = $compileMutex.WaitOne($sliceMs)
+            } catch [System.Threading.AbandonedMutexException] {
+                $compileMutexAcquired = $true
+                [void](Write-CompileUncertain 'repository compile mutex was abandoned')
+                Write-Host '[ERROR] 上一个编译进程异常退出；Flash/JSFL 可能仍会迟到写入，确认运行态与 marker 后再重试。'
+                exit 1
+            }
+            if ($compileMutexAcquired) { break }
+            if ($effectiveLockWait -gt 0 -and -not $repoWaitAnnounced) {
+                $repoWaitAnnounced = $true
+                Write-Host ('[INFO] 同一仓库已有 Flash 编译在运行；自动排队等待，上限 {0}s...' -f $effectiveLockWait)
+            }
+        } while ($effectiveLockWait -gt 0 -and [DateTime]::UtcNow -lt $repoWaitDeadline)
         if (-not $compileMutexAcquired) {
-            Write-Host '[ERROR] 同一仓库已有 Flash 编译在运行；拒绝覆盖共享 cfg/marker/诊断文件。'
+            Write-Host ('[ERROR] 同一仓库已有 Flash 编译在运行（等待 {0}s 超时）；拒绝覆盖共享 cfg/marker/诊断文件。' -f $effectiveLockWait)
             exit 1
         }
     } else {
@@ -546,19 +552,64 @@ try {
         }
         Write-Host '[INFO] 复用父流程持有的仓库编译 mutex。'
     }
-    try {
-        $machineCompileMutexAcquired = $machineCompileMutex.WaitOne(0)
-    } catch [System.Threading.AbandonedMutexException] {
-        $machineCompileMutexAcquired = $true
-        [void](Write-CompileUncertain 'machine-global Flash compile mutex was abandoned')
-        Write-Host '[ERROR] 本机上一个 Flash 编译进程异常中断；请先确认 Flash/计划任务静止并核对 marker 后再重试。'
-        exit 1
+    if (-not [string]::IsNullOrWhiteSpace($compileLease) -and $machineLease -ceq $compileLease) {
+        $machineProbeAcquired = $false
+        try {
+            try {
+                $machineProbeAcquired = $machineCompileMutex.WaitOne(0)
+            } catch [System.Threading.AbandonedMutexException] {
+                $machineProbeAcquired = $true
+                [void](Write-CompileUncertain 'parent machine-global Flash compile mutex was abandoned')
+            }
+            if ($machineProbeAcquired) {
+                Write-Host '[ERROR] 机器级编译 lease 没有对应的父进程 mutex；拒绝无锁执行。'
+                exit 1
+            }
+        } finally {
+            if ($machineProbeAcquired) {
+                $machineCompileMutex.ReleaseMutex()
+            }
+        }
+    } else {
+        $machineWaitDeadline = [DateTime]::UtcNow.AddSeconds($effectiveLockWait)
+        $machineWaitAnnounced = $false
+        do {
+            $sliceMs = if ($effectiveLockWait -le 0) { 0 } else {
+                $remMs = [int][Math]::Ceiling(($machineWaitDeadline - [DateTime]::UtcNow).TotalMilliseconds)
+                if ($remMs -le 0) { 0 } else { [Math]::Min(1000, $remMs) }
+            }
+            try {
+                $machineCompileMutexAcquired = $machineCompileMutex.WaitOne($sliceMs)
+            } catch [System.Threading.AbandonedMutexException] {
+                $machineCompileMutexAcquired = $true
+                [void](Write-CompileUncertain 'machine-global Flash compile mutex was abandoned')
+                Write-Host '[ERROR] 本机上一个 Flash 编译进程异常中断；请先确认 Flash/计划任务静止并核对 marker 后再重试。'
+                exit 1
+            }
+            if ($machineCompileMutexAcquired) { break }
+            if ($effectiveLockWait -gt 0 -and -not $machineWaitAnnounced) {
+                $machineWaitAnnounced = $true
+                $holderText = ''
+                $metaPath = Get-Cf7ActiveLockMetadataPath -CommandsDirectory $commandsDir
+                if ($metaPath -and [IO.File]::Exists($metaPath)) {
+                    try {
+                        $meta = [IO.File]::ReadAllText($metaPath, [Text.UTF8Encoding]::new($false)) | ConvertFrom-Json
+                        if ($meta.pid) { $holderText = " (当前持锁 PID=$($meta.pid), op=$($meta.operation), root=$($meta.projectRoot))" }
+                    } catch {}
+                }
+                Write-Host ('[INFO] 本机另一工作树或会话正在驱动 Flash CS6{0}；自动排队等待，上限 {1}s...' -f $holderText, $effectiveLockWait)
+            }
+        } while ($effectiveLockWait -gt 0 -and [DateTime]::UtcNow -lt $machineWaitDeadline)
+        if (-not $machineCompileMutexAcquired) {
+            Write-Host ('[ERROR] 本机另一工作树或会话正在驱动 Flash CS6（等待 {0}s 超时）；拒绝跨目录并发抢占单实例宿主。' -f $effectiveLockWait)
+            exit 1
+        }
+        $activeLockMetaPath = Write-Cf7ActiveLockMetadata -ProjectRoot $ProjectDir -Operation $(if($controlOnly){'control'}else{"compile:$Target"}) -CommandsDirectory $commandsDir
     }
-    if (-not $machineCompileMutexAcquired) {
-        Write-Host '[ERROR] 本机另一工作树或会话正在驱动 Flash CS6；拒绝跨目录并发抢占单实例宿主。'
-        exit 1
+    $hostFence = Enter-Cf7HostMutex 'Global\CF7_FlashCompile_ScheduledTasks' $ProjectDir -WaitSeconds $effectiveLockWait -CommandsDirectory $commandsDir
+    if ($taskMode.IsNative) {
+        [void](Sync-Cf7CompileBinding -ProjectRoot $ProjectDir -CommandsDirectory $commandsDir -LoaderPath $loaderPath)
     }
-    $hostFence = Enter-Cf7HostMutex 'Global\CF7_FlashCompile_ScheduledTasks' $ProjectDir
     Assert-Cf7FontAdmission $ProjectDir
     $expectedLoader = Join-Path $ScriptDir 'flash-toolchain/cf7_compile_loader.jsfl'
     foreach ($path in @($PSCommandPath, $loaderPath, $projectCfgPath, $expectedLoader,
@@ -714,20 +765,20 @@ if ($null -ne $preCompileVa -and
             $preCompileVa.Pid, $preCompileVa.VirtualMiB, $vaRotateThresholdMiB)
         . (Join-Path $ScriptDir 'test-runners/testplayer-control.ps1')
         $rotateResult = Invoke-Cf7StopTestPlayers -ScriptsDirectory $ScriptDir `
-            -Operation 'quit_owned_test_host' -ControlTimeoutSeconds 15
-        $exitDeadline = [DateTime]::UtcNow.AddSeconds(10)
+            -Operation 'quit_owned_test_host' -ControlTimeoutSeconds 30
+        $exitDeadline = [DateTime]::UtcNow.AddSeconds(15)
         while ((Get-Process -Name Flash -ErrorAction SilentlyContinue) -and
                [DateTime]::UtcNow -lt $exitDeadline) {
             Start-Sleep -Milliseconds 250
         }
         if (Get-Process -Name Flash -ErrorAction SilentlyContinue) {
-            throw 'quit_owned_test_host receipt observed, but Flash.exe did not exit within 10 seconds.'
+            throw 'quit_owned_test_host receipt observed, but Flash.exe did not exit within 15 seconds.'
         }
         Write-Host ('[INFO] 脏宿主已安全退出（证据：{0}）；即将冷启动干净 CS6 实例。' -f $rotateResult.receipts)
     } catch {
         Write-Host ('[ERROR] CS6 当前 VirtualSize={0} MiB 超过安全水位 {1} MiB，且无法安全自动轮换宿主：{2}' -f
             $preCompileVa.VirtualMiB, $vaRotateThresholdMiB, $_.Exception.Message)
-        Write-Host '        若 CS6 中打开了未保存或非测试的美术/业务文档，请先人工保存并重启 CS6 后再执行编译。'
+        Write-Host '        若上述原因为人工启动的 CS6 或存在未保存文档，请先保存并关闭 CS6 后再执行编译。'
         exit 1
     }
 }
@@ -778,9 +829,9 @@ $editors = @(Get-Process -Name Flash -ErrorAction Stop)
 if ($editors.Count -ne 1) { throw 'One identifiable CS6 editor is required for dispatch.' }
 $expectedImage = if ($taskMode.IsNative) { $taskMode.Execute } else { Get-Cf7FlashImagePath $editors[0] }
 if ([IO.Path]::GetFileName($expectedImage) -ine 'Flash.exe') { throw 'Unexpected Flash editor image.' }
-$editorEpoch = Open-Cf7EditorEpoch $ScriptDir $editors[0] $expectedImage
+$editorEpoch = Open-Cf7EditorEpoch $ScriptDir $editors[0] $expectedImage -CommandsDirectory $commandsDir
 if ($startedEditorHere -or $taskMode.IsDirect) {
-    Confirm-Cf7EditorReady $ScriptDir $editorEpoch -RequireEmpty:([bool]$coldEditor)
+    Confirm-Cf7EditorReady $ScriptDir $editorEpoch -RequireEmpty:([bool]$coldEditor) -CommandsDirectory $commandsDir
 }
 $vaAtStart = Get-FlashVaSnapshot
 $startVirtualMiB = if ($null -ne $vaAtStart) { $vaAtStart.VirtualMiB } else { 0.0 }
@@ -1170,6 +1221,7 @@ exit 1
     } finally {
         foreach ($handle in $controlHandles) { $handle.Dispose() }
         if ($hostFence) { $hostFence.ReleaseMutex(); $hostFence.Dispose() }
+        if ($activeLockMetaPath) { Clear-Cf7ActiveLockMetadata -MetadataPath $activeLockMetaPath }
         if ($machineCompileMutexAcquired) {
             $machineCompileMutex.ReleaseMutex()
         }

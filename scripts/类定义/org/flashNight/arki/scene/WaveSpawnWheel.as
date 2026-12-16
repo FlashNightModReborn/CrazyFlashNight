@@ -14,10 +14,23 @@ class org.flashNight.arki.scene.WaveSpawnWheel {
 
     private var longDelaySlot:Array; // 长时间任务槽，处理延迟大等于6000毫秒的任务
 
-    private var minHeap:Array; // 最小堆，延迟小等于100毫秒的任务
-    private var minHeapSpeed:Number = 5; // 最小堆每帧的刷怪尝试次数
+    private var minHeap:Array; // 兼容名称：实际是 LIFO 快速栈，保持无阻塞时的原投放顺序
+    private var minHeapSpeed:Number = 5; // 快速栈与重试链共享的每游戏拍尝试预算
+    private var fastFrame:Number = 0;
+    private var retryFrames:Number = 30; // 30 个有效 minHeapTick，暂停不推进；不用墙钟
+    private var retryHead:Object;
+    private var retryTail:Object;
+    private var retryCount:Number = 0;
+
+    // spawn 可同步引起暂停、失败、过图或同一单例重新 init。
+    private var runIdentity:Object;
+    private var pendingSlot:Array;
+    private var pendingSlotIndex:Number = 0;
+    private var pendingLongIndex:Number = -1;
 
     private var eventDict:Object; // 事件字典，处理通过事件驱动的任务
+    private var eventCallbacks:Object;
+    private var eventDispatcher:Object;
 
     public static function getInstance():WaveSpawnWheel {
         return instance || (instance = new WaveSpawnWheel());
@@ -34,27 +47,41 @@ class org.flashNight.arki.scene.WaveSpawnWheel {
      * wheelSize固定为60，不需要自定义。
      */
     public function init():Void{
+        clear();
         this.waveSpawner = WaveSpawner.instance;
+        this.runIdentity = {};
         this.slots = new Array(this.wheelSize);
         this.currentPointer = 0;
 
         this.longDelaySlot = [];
         this.minHeap = [];
+        this.fastFrame = 0;
 
         this.eventDict = {};
+        this.eventCallbacks = {};
+        this.eventDispatcher = this.waveSpawner.gameworld.dispatcher;
     }
     
     public function clear():Void{
-        // 幂等检查
-        if (this.slots == null && this.longDelaySlot == null && this.minHeap == null) {
-            return;
+        // 先退休身份，事件分发栈上已捕获的旧回调也不能进入新场景。
+        this.runIdentity = null;
+        for (var eventName:String in this.eventCallbacks) {
+            this.eventDispatcher.unsubscribe(eventName, this.eventCallbacks[eventName], this);
         }
-
         this.slots = null;
         this.longDelaySlot = null;
         this.minHeap = null;
+        this.retryHead = null;
+        this.retryTail = null;
+        this.retryCount = 0;
+        this.pendingSlot = null;
+        this.pendingSlotIndex = 0;
+        this.pendingLongIndex = -1;
+        this.fastFrame = 0;
         this.currentPointer = 0;
         this.eventDict = null;
+        this.eventCallbacks = null;
+        this.eventDispatcher = null;
     }
 
     /**
@@ -93,7 +120,13 @@ class org.flashNight.arki.scene.WaveSpawnWheel {
         return {
             currentPointer: this.currentPointer, // 当前指针位置
             wheelSize: this.wheelSize, // 时间轮的大小
-            paramCounts: paramCounts // 每个槽位的参数数量
+            paramCounts: paramCounts, // 每个槽位的参数数量
+            fastCount: this.minHeap.length,
+            retryCount: this.retryCount,
+            fastFrame: this.fastFrame,
+            retryFrames: this.retryFrames,
+            pendingSlotIndex: this.pendingSlotIndex,
+            pendingLongIndex: this.pendingLongIndex
         };
     }
 
@@ -115,7 +148,7 @@ class org.flashNight.arki.scene.WaveSpawnWheel {
      * @param wrapper 包含 {param: Object, delay: Number, slotIndex: Number} 的包装对象。
      */
     private function _addToSlot(wrapper:Object, delay:Number):Void {
-        if(delay <= 0) delay = wrapper.interval;
+        if(!(delay > 0)) delay = wrapper.interval;
         // 规范化延迟，确保 slotIndex 非负且小于 wheelSize
         // (currentPointer + ((delay % wheelSize) + wheelSize) % wheelSize) % wheelSize
         // 这里的 ((delay % wheelSize) + wheelSize) % wheelSize 是为了确保结果为正数，即使 delay 是负数
@@ -136,7 +169,7 @@ class org.flashNight.arki.scene.WaveSpawnWheel {
      * @param wrapper 包装对象。
      */
     private function _addToLongDelaySlot(wrapper:Object, delay:Number):Void {
-        if(delay <= 0) delay = wrapper.interval;
+        if(!(delay > 0)) delay = wrapper.interval;
         // 将包装后的参数添加长时间任务列表中
         wrapper.delayCount = (delay / 10) | 0;
         this.longDelaySlot.push(wrapper);
@@ -157,28 +190,42 @@ class org.flashNight.arki.scene.WaveSpawnWheel {
      * @param delay 延迟的时间步数。
      */
     public function addTask(quantity:Number, interval:Number, delay:Number, attribute, index:Number, waveIndex:Number):Void {
+        if (this.runIdentity == null) return;
+        quantity = Number(quantity);
+        interval = Number(interval);
+        delay = Number(delay);
+        if ((quantity - quantity) != 0 || quantity < 0 || quantity > 2147483647 || quantity != Math.floor(quantity)
+            || (interval - interval) != 0 || interval < 0 || (delay - delay) != 0 || delay < 0) {
+            this.waveSpawner.failSpawnConfiguration("invalid Quantity/Interval/Delay", waveIndex, index);
+            return;
+        }
+        // Quantity=0 是现役配置的显式禁用条目；既不生成也不创建任务。
+        if (quantity == 0) return;
+        interval = interval / 100;
+        delay = delay / 100 + interval;
+        if (delay > 2147483647) {
+            this.waveSpawner.failSpawnConfiguration("scheduler delay exceeds Int32 range", waveIndex, index);
+            return;
+        }
         // 创建一个包装对象，包含原始参数和用于重新调度的延迟信息
         var wrapper:Object = {
             quantity:quantity,
             spawnOrdinal:0,
+            interval:interval | 0,
             attribute: attribute,
             index: index,
             waveIndex: waveIndex
         };
 
-        interval = interval / 100;
-        var delay = delay / 100 + interval;
         if(delay <= 1){
             // 如果 interval 小等于100（0.1秒），则加入最小堆
             this._addToMinHeap(wrapper);
         }else if(delay < this.wheelSize){
             // 如果 interval 小于6000（6秒），则加入任务槽
-            wrapper.interval = interval | 0;
             delay = delay | 0;
             this._addToSlot(wrapper, delay);
         }else{
             // 如果 interval 大于6000（6秒），则加入长时间任务槽
-            wrapper.interval = interval | 0;
             delay = delay | 0;
             this._addToLongDelaySlot(wrapper, delay);
         }
@@ -212,93 +259,159 @@ class org.flashNight.arki.scene.WaveSpawnWheel {
     }
 
 
-    /**
-     * slotTick 操作，每3帧一次：推进时间轮的当前指针，并执行当前槽位中的所有任务。
-     * 同时，自动将任务重新调度，实现循环任务。
-     */
-    public function slotTick():Void {
-        var i:Number;
-        var wrapper:Object;
-        var currentSlotTasks:Array = this.slots[this.currentPointer]; // 获取当前槽位中的任务参数数组
-        this.slots[this.currentPointer] = null; // 清空当前槽位，准备下一次填充
+    private function canTick(identity:Object):Boolean {
+        return identity != null && identity === this.runIdentity && _root.暂停 !== true
+            && this.waveSpawner.gameworld.__stageIntroExecutionHeld !== true
+            && this.waveSpawner.isCurrentScene();
+    }
 
-        this.currentPointer = (this.currentPointer + 1) % this.wheelSize; // 推进指针，循环回绕
+    /** 容量暂拒只移动原 wrapper；不用普通槽承接阻塞洪峰，也不复制 attribute。 */
+    private function queueRetry(wrapper:Object):Void {
+        wrapper.retryAt = this.fastFrame + this.retryFrames;
+        wrapper.retryNext = null;
+        if (this.retryTail == null) this.retryHead = wrapper;
+        else this.retryTail.retryNext = wrapper;
+        this.retryTail = wrapper;
+        this.retryCount++;
+    }
 
-        if (currentSlotTasks.length > 0) {
-            // 遍历并执行当前槽位中的所有任务
-            for (i = 0; i < currentSlotTasks.length; i++) {
-                wrapper = currentSlotTasks[i];
-                
-                // 执行 spawn 函数，若成功则减少计数
-                if(this.waveSpawner.spawn(wrapper.attribute, wrapper.index, wrapper.waveIndex, wrapper.quantity, wrapper.spawnOrdinal)) {
-                    wrapper.quantity--;wrapper.spawnOrdinal++;
-                }
-                // 若计数未归零则重新调度任务（实现循环任务）
-                if(wrapper.quantity > 0) this._addToSlot(wrapper);
-            }
-        }
+    private function takeRetry():Object {
+        var wrapper:Object = this.retryHead;
+        this.retryHead = wrapper.retryNext;
+        if (this.retryHead == null) this.retryTail = null;
+        wrapper.retryNext = null;
+        this.retryCount--;
+        return wrapper;
     }
 
     /**
-     * minHeapTick 操作，每帧一次。每次tick尝试生成5次，然后等待下一次tick。
+     * 每3帧一次。暂停中断保留原槽及游标，由 WaveSpawner 同一拍的 phase 继续。
+     * false 表示尚未完成此子步；不回拨指针，也不再次执行已提交的条目。
      */
-    public function minHeapTick():Void{
-        var len:Number = this.minHeap.length;
-        if(len <= 0) return;
+    public function slotTick():Boolean {
+        var identity:Object = this.runIdentity;
+        if (!canTick(identity)) return false;
+        var tasks:Array = this.pendingSlot;
+        if (tasks == null) {
+            tasks = this.slots[this.currentPointer];
+            this.slots[this.currentPointer] = null;
+            this.currentPointer = (this.currentPointer + 1) % this.wheelSize;
+            this.pendingSlot = tasks;
+            this.pendingSlotIndex = 0;
+        }
+        var spawner:WaveSpawner = this.waveSpawner;
+        if (tasks != null) {
+            while (this.pendingSlotIndex < tasks.length) {
+                if (!canTick(identity)) return false;
+                var wrapper:Object = tasks[this.pendingSlotIndex];
+                var accepted:Boolean = spawner.spawn(wrapper.attribute, wrapper.index, wrapper.waveIndex, wrapper.quantity, wrapper.spawnOrdinal);
+                if (identity !== this.runIdentity || !spawner.isCurrentScene()) return false;
+                if (accepted) {
+                    wrapper.quantity--;wrapper.spawnOrdinal++;
+                } else if (_root.暂停 === true || spawner.gameworld.__stageIntroExecutionHeld === true) {
+                    return false;
+                }
+                this.pendingSlotIndex++;
+                if (wrapper.quantity > 0) this._addToSlot(wrapper);
+            }
+        }
+        this.pendingSlot = null;
+        this.pendingSlotIndex = 0;
+        return true;
+    }
 
-        var wrapper:Object = this.minHeap[len - 1];
-        for(var i:Number = 0; i < this.minHeapSpeed; i++){
-            // 并发上限等暂拒不消耗待生成数量；保留任务，下帧继续受五次预算约束重试。
-            if(this.waveSpawner.spawn(wrapper.attribute, wrapper.index, wrapper.waveIndex, wrapper.quantity, wrapper.spawnOrdinal)) {
+    /**
+     * 每有效游戏拍至多5次 spawn。无阻塞时仍按 LIFO 连续消费当前任务。
+     * 拒绝项离栈进入 FIFO，至少30拍再试；有快任务时每拍为到期重试保留1次。
+     * 若入链时前面有 B 项，最迟30+B个有效快拍重新获得尝试（新任务不能插队）。
+     */
+    public function minHeapTick():Void {
+        var identity:Object = this.runIdentity;
+        if (!canTick(identity)) return;
+        this.fastFrame++;
+        var stack:Array = this.minHeap;
+        var spawner:WaveSpawner = this.waveSpawner;
+        var permitRetry:Boolean = true;
+        for (var i:Number = 0; i < this.minHeapSpeed; i++) {
+            if (!canTick(identity)) return;
+            var fromRetry:Boolean = this.retryHead != null && this.retryHead.retryAt <= this.fastFrame
+                && (permitRetry || stack.length == 0);
+            var wrapper:Object;
+            if (fromRetry) {
+                wrapper = takeRetry();
+                permitRetry = false;
+            } else if (stack.length > 0) {
+                wrapper = stack.pop();
+            } else {
+                return;
+            }
+            var accepted:Boolean = spawner.spawn(wrapper.attribute, wrapper.index, wrapper.waveIndex, wrapper.quantity, wrapper.spawnOrdinal);
+            if (identity !== this.runIdentity || !spawner.isCurrentScene()) return;
+            if (accepted) {
                 wrapper.quantity--;wrapper.spawnOrdinal++;
-            }
-            if(wrapper.quantity <= 0) {
-                len--;
-                if(len <= 0){
-                    this.minHeap = [];
-                    return;
-                }
-                wrapper = this.minHeap[len - 1];
+                if (wrapper.quantity > 0) stack.push(wrapper);
+            } else if (_root.暂停 === true || spawner.gameworld.__stageIntroExecutionHeld === true) {
+                // 暂停造成的未提交不是容量拒绝，不追加30拍退避。
+                if (fromRetry) {
+                    wrapper.retryNext = this.retryHead;
+                    this.retryHead = wrapper;
+                    if (this.retryTail == null) this.retryTail = wrapper;
+                    this.retryCount++;
+                } else stack.push(wrapper);
+                return;
+            } else {
+                queueRetry(wrapper);
             }
         }
-
-        if(len < this.minHeap.length) this.minHeap.splice(len);
     }
 
-    /**
-     * longDelaySlotTick 操作，每30帧一次
-     */
-    public function longDelaySlotTick():Void{
-        for(var i:Number = this.longDelaySlot.length - 1; i > -1; i--){
-            var wrapper:Object = longDelaySlot[i];
+    /** 每30帧一次；同栈暂停时保存逆序游标，恢复不重复减已处理任务的余延迟。 */
+    public function longDelaySlotTick():Boolean {
+        var identity:Object = this.runIdentity;
+        if (!canTick(identity)) return false;
+        var tasks:Array = this.longDelaySlot;
+        if (this.pendingLongIndex < 0) this.pendingLongIndex = tasks.length - 1;
+        var spawner:WaveSpawner = this.waveSpawner;
+        while (this.pendingLongIndex > -1) {
+            if (!canTick(identity)) return false;
+            var i:Number = this.pendingLongIndex;
+            var wrapper:Object = tasks[i];
             wrapper.delayCount--;
-            if(wrapper.delayCount <= 0){
-                if(this.waveSpawner.spawn(wrapper.attribute, wrapper.index, wrapper.waveIndex, wrapper.quantity, wrapper.spawnOrdinal)) {
+            if (wrapper.delayCount <= 0) {
+                var accepted:Boolean = spawner.spawn(wrapper.attribute, wrapper.index, wrapper.waveIndex, wrapper.quantity, wrapper.spawnOrdinal);
+                if (identity !== this.runIdentity || !spawner.isCurrentScene()) return false;
+                if (accepted) {
                     wrapper.quantity--;wrapper.spawnOrdinal++;
+                } else if (_root.暂停 === true || spawner.gameworld.__stageIntroExecutionHeld === true) {
+                    wrapper.delayCount++;
+                    return false;
                 }
-                if(wrapper.quantity > 0){
-                    if(wrapper.interval >= this.wheelSize){
+                if (wrapper.quantity > 0) {
+                    if (wrapper.interval >= this.wheelSize) {
                         wrapper.delayCount = (wrapper.interval / 10) | 0;
-                    }else{
-                        longDelaySlot.splice(i,1);
+                    } else {
+                        tasks.splice(i, 1);
                         this._addToSlot(wrapper);
                     }
-                }else{
-                    longDelaySlot.splice(i,1);
-                }
+                } else tasks.splice(i, 1);
             }
+            this.pendingLongIndex--;
         }
+        return true;
     }
-
 
 
     public function subscribeSpawnEvent(quantity:Number, interval:Number, delay:Number, attribute, index:Number, waveIndex:Number, eventInfo:Object):Void{
+        if (this.runIdentity == null) return;
         var eventName:String = eventInfo.EventName;
         if(eventDict[eventName] == null){
             eventDict[eventName] = [];
-            _root.gameworld.dispatcher.subscribe(eventName, function(){
-                this.handleEvent(eventName, arguments);
-            }, this);
+            var callback:Function = createEventCallback(eventName, this.runIdentity);
+            eventCallbacks[eventName] = callback;
+            if (eventDispatcher.subscribe(eventName, callback, this) !== true) {
+                this.waveSpawner.failSpawnConfiguration("spawn event subscription rejected", waveIndex, index);
+                return;
+            }
         }
         eventDict[eventName].push({
             quantity: quantity,
@@ -311,7 +424,15 @@ class org.flashNight.arki.scene.WaveSpawnWheel {
         });
     }
 
+    private function createEventCallback(eventName:String, identity:Object):Function {
+        return function():Void {
+            if (this.runIdentity === identity) this.handleEvent(eventName, arguments);
+        };
+    }
+
     private function handleEvent(eventName:String, args:FunctionArguments):Void{
+        var identity:Object = this.runIdentity;
+        if (identity == null || !this.waveSpawner.isCurrentScene()) return;
         var eventList = eventDict[eventName];
         var event:Object;
         var i:Number;
@@ -332,6 +453,7 @@ class org.flashNight.arki.scene.WaveSpawnWheel {
             if(checkParameter){
                 // 检测通过，执行并销毁事件
                 addTask(event.quantity, event.interval, event.delay, event.attribute, event.index, event.waveIndex);
+                if (identity !== this.runIdentity) return;
                 eventList.splice(i,1);
             }
         }

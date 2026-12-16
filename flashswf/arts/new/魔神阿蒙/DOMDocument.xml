@@ -1,6 +1,5 @@
 <DOMDocument xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" backgroundColor="#CCCCCC" frameRate="30" currentTimeline="1" xflVersion="2.2" creatorInfo="Adobe Flash Professional CS6" platform="Windows" versionInfo="Saved by Adobe Flash Windows 12.0 build 481" majorVersion="12" buildNumber="481" nextSceneIdentifier="2">
      <folders>
-          <DOMFolderItem name="合体巨魔" itemID="6b2f0000-0000f001"/>
           <DOMFolderItem name="阿蒙" itemID="6b0a0000-7fffffff"/>
           <DOMFolderItem name="阿蒙/DOT光环" itemID="6b1cfd4a-000007c5"/>
           <DOMFolderItem name="阿蒙/部件" itemID="6b0a0000-3a695a85"/>
@@ -35,7 +34,12 @@
           <DOMFolderItem name="赤龙/阿蒙" itemID="6b215088-00000f9c" isExpanded="true"/>
           <DOMFolderItem name="赤龙/二阶段" itemID="6b214b7c-00000e28"/>
           <DOMFolderItem name="赤龙/一阶段" itemID="6b214b7b-00000e21" isExpanded="true"/>
+          <DOMFolderItem name="合体巨魔" itemID="6b2f0000-0000f001" isExpanded="true"/>
           <DOMFolderItem name="火精灵" itemID="6b2162a7-0000118e" isExpanded="true"/>
+          <DOMFolderItem name="火精灵/阿蒙" itemID="6b22aed8-00001dfe"/>
+          <DOMFolderItem name="火精灵/阿蒙/火精灵" itemID="6b22aed8-00001dff"/>
+          <DOMFolderItem name="火精灵/阿蒙/火精灵/阿蒙" itemID="6b22b656-000028bc"/>
+          <DOMFolderItem name="火精灵/阿蒙/火精灵/阿蒙/火精灵" itemID="6b22b656-000028bd"/>
           <DOMFolderItem name="眷属单刀" itemID="6b1e5c9f-000013a3"/>
           <DOMFolderItem name="眷属双刀" itemID="6b1e5c9f-00001371"/>
           <DOMFolderItem name="特效用" itemID="6b0a0000-7cf4d599"/>
@@ -51,6 +55,10 @@
           <DOMFolderItem name="小兵/黑炎骑士素材/怪物通用模板/新近战子弹定位元件" itemID="66136bab-00001776" isExpanded="true"/>
           <DOMFolderItem name="小兵/黑炎骑士素材/怪物通用模板/新近战子弹定位元件/子弹素材" itemID="65ae79f3-00003b03"/>
           <DOMFolderItem name="伊夫利特" itemID="6b2162a7-00001236" isExpanded="true"/>
+          <DOMFolderItem name="伊夫利特/阿蒙" itemID="6b22aed9-00001eb1"/>
+          <DOMFolderItem name="伊夫利特/阿蒙/伊夫利特" itemID="6b22aed9-00001eb2"/>
+          <DOMFolderItem name="伊夫利特/阿蒙/伊夫利特/阿蒙" itemID="6b22b657-0000296f"/>
+          <DOMFolderItem name="伊夫利特/阿蒙/伊夫利特/阿蒙/伊夫利特" itemID="6b22b657-00002970"/>
      </folders>
      <media>
           <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0001.png" itemID="6b1bedb8-00000a66" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0001.png" bitmapDataHRef="M 128 1758542678.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
@@ -423,10 +431,203 @@
           <Include href="赤龙/一阶段/man-攻击.xml" loadImmediate="false" itemID="6b21492b-7497c920" lastModified="1797350358"/>
           <Include href="赤龙/一阶段/man-死亡.xml" loadImmediate="false" itemID="6b21492c-3999111c" lastModified="1797348865"/>
           <Include href="赤龙/一阶段/man-移动.xml" loadImmediate="false" itemID="6b214929-32c6f6a0" lastModified="1797348519"/>
-          <Include href="火精灵/阿蒙/火精灵/man-攻击.xml" loadImmediate="false" itemID="6b1ee9e5-00000693" lastModified="1797255707"/>
-          <Include href="火精灵/阿蒙/火精灵/man-死亡.xml" loadImmediate="false" itemID="6b1ee9e5-00000694" lastModified="1797188461"/>
-          <Include href="火精灵/阿蒙/火精灵/man-移动.xml" loadImmediate="false" itemID="6b1ee9e5-00000692" lastModified="1797188273"/>
-          <Include href="火精灵/阿蒙/火精灵/敌人-火精灵.xml" itemID="6b1eed62-4fbc099c" lastModified="1797350870"/>
+          <Include href="合体巨魔/Symbol 2.xml" loadImmediate="false" itemID="6577efbc-0000023e" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 17.xml" loadImmediate="false" itemID="6577efbc-0000024c" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 18.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-0000024d" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 21.xml" loadImmediate="false" itemID="6577efbc-0000024f" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 22.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-00000250" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 23.xml" loadImmediate="false" itemID="6577efbc-00000251" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 25.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-00000253" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 27.xml" loadImmediate="false" itemID="6577efbc-00000254" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 28.xml" loadImmediate="false" itemID="6577efbc-00000255" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 30.xml" loadImmediate="false" itemID="6577efbc-00000256" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 36.xml" loadImmediate="false" itemID="6577efbc-00000257" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 45.xml" loadImmediate="false" itemID="6577efbc-0000025f" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 48.xml" loadImmediate="false" itemID="6577efbc-00000262" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 54.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-00000266" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 55.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-00000267" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 57.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-00000269" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 62.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-0000026d" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 73.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-00000275" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 79.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-00000279" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 84.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-0000027c" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 85.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-0000027d" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 88.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-0000027f" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 89.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-00000280" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 90.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-00000281" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 93.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-00000283" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 99.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-00000287" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 102.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-00000289" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 106.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-0000028b" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 125.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-00000294" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 127.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-00000295" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 128.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-00000296" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 129.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-00000297" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 145.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000002a7" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 150.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000002ab" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 151.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000002ac" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 152.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000002ad" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 155.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000002af" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 157.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000002b1" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 159.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000002b3" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 160.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000002b4" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 161.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000002b5" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 162.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000002b6" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 167.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000002bb" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 168.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000002bc" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 170.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000002be" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 171.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000002bf" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 174.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000002c2" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 177.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000002c4" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 178.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000002c5" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 179.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000002c6" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 182.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000002c8" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 183.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000002c9" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 184.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000002ca" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 186.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000002cb" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 188.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000002cd" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 189.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000002ce" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 190.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000002cf" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 193.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000002d2" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 194.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000002d3" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 453.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000003a9" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 905.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-0000051f" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1157.xml" loadImmediate="false" itemID="6577efbc-0000059f" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1159.xml" loadImmediate="false" itemID="6577efbc-000005a0" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1161.xml" loadImmediate="false" itemID="6577efbc-000005a1" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1162.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005a2" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1163.xml" loadImmediate="false" itemID="6577efbc-000005a3" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1165.xml" loadImmediate="false" itemID="6577efbc-000005a4" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1167.xml" loadImmediate="false" itemID="6577efbc-000005a5" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1169.xml" loadImmediate="false" itemID="6577efbc-000005a6" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1171.xml" loadImmediate="false" itemID="6577efbc-000005a7" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1173.xml" loadImmediate="false" itemID="6577efbc-000005a8" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1175.xml" loadImmediate="false" itemID="6577efbc-000005a9" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1177.xml" loadImmediate="false" itemID="6577efbc-000005aa" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1179.xml" loadImmediate="false" itemID="6577efbc-000005ab" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1180.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005ac" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1181.xml" loadImmediate="false" itemID="6577efbc-000005ad" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1183.xml" loadImmediate="false" itemID="6577efbc-000005ae" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1185.xml" loadImmediate="false" itemID="6577efbc-000005af" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1187.xml" loadImmediate="false" itemID="6577efbc-000005b0" lastModified="1797435126"/>
+          <Include href="合体巨魔/Symbol 1188.xml" loadImmediate="false" itemID="6577efbc-000005b1" lastModified="1797431587"/>
+          <Include href="合体巨魔/Symbol 1189.xml" loadImmediate="false" itemID="6577efbc-000005b2" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1191.xml" loadImmediate="false" itemID="6577efbc-000005b3" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1193.xml" loadImmediate="false" itemID="6577efbc-000005b4" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1195.xml" loadImmediate="false" itemID="6577efbc-000005b5" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1196.xml" loadImmediate="false" itemID="6577efbc-000005b6" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1198.xml" loadImmediate="false" itemID="6577efbc-000005b8" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1199.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005b9" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1200.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005ba" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1201.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005bb" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1202.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005bc" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1203.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005bd" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1204.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005be" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1205.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005bf" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1206.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005c0" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1207.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005c1" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1208.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005c2" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1210.xml" loadImmediate="false" itemID="6577efbc-000005c3" lastModified="1716366566"/>
+          <Include href="合体巨魔/Symbol 1211.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005c4" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1214.xml" loadImmediate="false" itemID="6577efbc-000005c5" lastModified="1716366535"/>
+          <Include href="合体巨魔/Symbol 1215.xml" loadImmediate="false" itemID="6577efbc-000005c6" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1216.xml" loadImmediate="false" itemID="6577efbc-000005c7" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1217.xml" loadImmediate="false" itemID="6577efbc-000005c8" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1218.xml" loadImmediate="false" itemID="6577efbc-000005c9" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1219.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005ca" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1220.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005cb" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1221.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005cc" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1222.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005cd" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1223.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005ce" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1224.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005cf" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1225.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005d0" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1226.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005d1" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1227.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005d2" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1228.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005d3" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1229.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005d4" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1230.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005d5" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1231.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005d6" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1232.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005d7" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1233.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005d8" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1234.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005d9" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1236.xml" loadImmediate="false" itemID="6577efbc-000005da" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1237.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005db" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1238.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005dc" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1239.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005dd" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1240.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005de" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1241.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005df" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1242.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005e0" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1243.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005e1" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1245.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005e2" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1246.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005e3" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1247.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005e4" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1248.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005e5" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1249.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005e6" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1251.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005e7" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1253.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005e8" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1254.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005e9" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1255.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005ea" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1256.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005eb" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1257.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005ec" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1258.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005ed" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1260.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005ee" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1261.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005ef" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1262.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005f0" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1263.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005f1" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1264.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005f2" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1265.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005f3" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1266.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005f4" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1267.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005f5" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1268.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005f6" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1269.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005f7" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1270.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005f8" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1271.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005f9" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1272.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005fa" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1273.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005fb" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1274.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005fc" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1275.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005fd" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1277.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005fe" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1278.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005ff" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1279.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-00000600" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1280.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-00000601" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1281.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-00000602" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1282.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-00000603" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1283.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-00000604" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1284.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-00000605" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1285.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-00000606" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1286.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-00000607" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1287.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-00000608" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1288.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-00000609" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1289.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-0000060a" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1290.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-0000060b" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1291.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-0000060c" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1293.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-0000060d" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1294.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-0000060e" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1295.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-0000060f" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1296.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-00000610" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1298.xml" loadImmediate="false" itemID="6577efbc-00000611" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1299.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-00000612" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1300.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-00000613" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1301.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-00000614" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1303.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-00000615" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1304.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-00000616" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1305.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-00000617" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1306.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-00000618" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1307.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-00000619" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1308.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-0000061a" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1309.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-0000061b" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1310.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-0000061c" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1311.xml" loadImmediate="false" itemID="6577efbc-0000061d" lastModified="1747391437"/>
+          <Include href="合体巨魔/Symbol 4171.xml" itemIcon="1" loadImmediate="false" itemID="668e7c1e-00001040" lastModified="1720533000"/>
+          <Include href="合体巨魔/Symbol 4172.xml" loadImmediate="false" itemID="668e7c1e-00001041" lastModified="1720533000"/>
+          <Include href="合体巨魔/敌人-合体巨魔.xml" itemID="6b22b66d-0000299f" lastModified="1797437037"/>
+          <Include href="合体巨魔/近战子弹.xml" loadImmediate="false" itemID="65c3750a-00002de3" lastModified="1707308298"/>
+          <Include href="合体巨魔/思考标签.xml" loadImmediate="false" itemID="67e61556-000008cb" lastModified="1743132361"/>
+          <Include href="合体巨魔/透明控件.xml" loadImmediate="false" itemID="664afc48-000008ac" lastModified="1716190287"/>
+          <Include href="火精灵/阿蒙/火精灵/阿蒙/火精灵/阿蒙/火精灵/man-攻击.xml" loadImmediate="false" itemID="6b1ee9e5-00000693" lastModified="1797255707"/>
+          <Include href="火精灵/阿蒙/火精灵/阿蒙/火精灵/阿蒙/火精灵/man-死亡.xml" loadImmediate="false" itemID="6b1ee9e5-00000694" lastModified="1797188461"/>
+          <Include href="火精灵/阿蒙/火精灵/阿蒙/火精灵/阿蒙/火精灵/man-移动.xml" loadImmediate="false" itemID="6b1ee9e5-00000692" lastModified="1797188273"/>
+          <Include href="火精灵/阿蒙/火精灵/阿蒙/火精灵/阿蒙/火精灵/敌人-火精灵.xml" itemID="6b1eed62-4fbc099c" lastModified="1797350870"/>
           <Include href="眷属单刀/Symbol 1.xml" itemIcon="1" loadImmediate="false" itemID="6b0ad080-0000d100" lastModified="1691432164"/>
           <Include href="眷属单刀/Symbol 2.xml" loadImmediate="false" itemID="6b0ad080-0000d116" lastModified="1691432164"/>
           <Include href="眷属单刀/Symbol 31.xml" loadImmediate="false" itemID="6b0ad080-0000d117" lastModified="1691432164"/>
@@ -609,203 +810,10 @@
           <Include href="小兵/黑炎骑士素材/怪物通用模板 副本/新近战子弹定位元件/近战子弹定位用.xml" loadImmediate="false" itemID="65ae6c3a-000037f7" lastModified="1705929879"/>
           <Include href="小兵/黑炎骑士素材/怪物通用模板/新近战子弹定位元件/子弹素材/Symbol 13.xml" itemIcon="1" loadImmediate="false" itemID="68e1472b-000017e8" lastModified="1701884437"/>
           <Include href="小兵/黑炎骑士素材/怪物通用模板/新近战子弹定位元件/子弹素材/Symbol 14.xml" loadImmediate="false" itemID="68e1472b-000017e7" lastModified="1701884437"/>
-          <Include href="伊夫利特/阿蒙/伊夫利特/man-攻击.xml" loadImmediate="false" itemID="6b1ee9e6-00000696" lastModified="1797344402"/>
-          <Include href="伊夫利特/阿蒙/伊夫利特/man-死亡.xml" loadImmediate="false" itemID="6b1ee9e6-00000697" lastModified="1797252689"/>
-          <Include href="伊夫利特/阿蒙/伊夫利特/man-移动.xml" loadImmediate="false" itemID="6b1ee9e6-00000695" lastModified="1797344344"/>
-          <Include href="伊夫利特/阿蒙/伊夫利特/敌人-伊芙利特.xml" itemID="6b1eed62-7fffffff" lastModified="1797344367"/>
-          <Include href="合体巨魔/敌人-合体巨魔.xml" itemID="679482ad-000008c6" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 36.xml" loadImmediate="false" itemID="6577efbc-00000257" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 23.xml" loadImmediate="false" itemID="6577efbc-00000251" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 21.xml" loadImmediate="false" itemID="6577efbc-0000024f" lastModified="1797354832"/>
-          <Include href="合体巨魔/思考标签.xml" loadImmediate="false" itemID="67e61556-000008cb" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 48.xml" loadImmediate="false" itemID="6577efbc-00000262" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 17.xml" loadImmediate="false" itemID="6577efbc-0000024c" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1196.xml" loadImmediate="false" itemID="6577efbc-000005b6" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1198.xml" loadImmediate="false" itemID="6577efbc-000005b8" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1210.xml" loadImmediate="false" itemID="6577efbc-000005c3" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1214.xml" loadImmediate="false" itemID="6577efbc-000005c5" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1215.xml" loadImmediate="false" itemID="6577efbc-000005c6" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1216.xml" loadImmediate="false" itemID="6577efbc-000005c7" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1217.xml" loadImmediate="false" itemID="6577efbc-000005c8" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1218.xml" loadImmediate="false" itemID="6577efbc-000005c9" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1311.xml" loadImmediate="false" itemID="6577efbc-0000061d" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 30.xml" loadImmediate="false" itemID="6577efbc-00000256" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 22.xml" loadImmediate="false" itemID="6577efbc-00000250" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 18.xml" loadImmediate="false" itemID="6577efbc-0000024d" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1163.xml" loadImmediate="false" itemID="6577efbc-000005a3" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1195.xml" loadImmediate="false" itemID="6577efbc-000005b5" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1193.xml" loadImmediate="false" itemID="6577efbc-000005b4" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1191.xml" loadImmediate="false" itemID="6577efbc-000005b3" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1189.xml" loadImmediate="false" itemID="6577efbc-000005b2" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1187.xml" loadImmediate="false" itemID="6577efbc-000005b0" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1185.xml" loadImmediate="false" itemID="6577efbc-000005af" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1183.xml" loadImmediate="false" itemID="6577efbc-000005ae" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1181.xml" loadImmediate="false" itemID="6577efbc-000005ad" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1179.xml" loadImmediate="false" itemID="6577efbc-000005ab" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1177.xml" loadImmediate="false" itemID="6577efbc-000005aa" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1175.xml" loadImmediate="false" itemID="6577efbc-000005a9" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1173.xml" loadImmediate="false" itemID="6577efbc-000005a8" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1171.xml" loadImmediate="false" itemID="6577efbc-000005a7" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1169.xml" loadImmediate="false" itemID="6577efbc-000005a6" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1167.xml" loadImmediate="false" itemID="6577efbc-000005a5" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1165.xml" loadImmediate="false" itemID="6577efbc-000005a4" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1161.xml" loadImmediate="false" itemID="6577efbc-000005a1" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1159.xml" loadImmediate="false" itemID="6577efbc-000005a0" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1157.xml" loadImmediate="false" itemID="6577efbc-0000059f" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 2.xml" loadImmediate="false" itemID="6577efbc-0000023e" lastModified="1797354832"/>
-          <Include href="合体巨魔/近战子弹.xml" loadImmediate="false" itemID="65c3750a-00002de3" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1202.xml" loadImmediate="false" itemID="6577efbc-000005bc" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1204.xml" loadImmediate="false" itemID="6577efbc-000005be" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1205.xml" loadImmediate="false" itemID="6577efbc-000005bf" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1206.xml" loadImmediate="false" itemID="6577efbc-000005c0" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1201.xml" loadImmediate="false" itemID="6577efbc-000005bb" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1207.xml" loadImmediate="false" itemID="6577efbc-000005c1" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1208.xml" loadImmediate="false" itemID="6577efbc-000005c2" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1203.xml" loadImmediate="false" itemID="6577efbc-000005bd" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1200.xml" loadImmediate="false" itemID="6577efbc-000005ba" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1199.xml" loadImmediate="false" itemID="6577efbc-000005b9" lastModified="1797354832"/>
-          <Include href="合体巨魔/透明控件.xml" loadImmediate="false" itemID="664afc48-000008ac" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1211.xml" loadImmediate="false" itemID="6577efbc-000005c4" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 45.xml" loadImmediate="false" itemID="6577efbc-0000025f" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1271.xml" loadImmediate="false" itemID="6577efbc-000005f9" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1270.xml" loadImmediate="false" itemID="6577efbc-000005f8" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1263.xml" loadImmediate="false" itemID="6577efbc-000005f1" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1278.xml" loadImmediate="false" itemID="6577efbc-000005ff" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1289.xml" loadImmediate="false" itemID="6577efbc-0000060a" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1295.xml" loadImmediate="false" itemID="6577efbc-0000060f" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1255.xml" loadImmediate="false" itemID="6577efbc-000005ea" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1280.xml" loadImmediate="false" itemID="6577efbc-00000601" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1262.xml" loadImmediate="false" itemID="6577efbc-000005f0" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1279.xml" loadImmediate="false" itemID="6577efbc-00000600" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1277.xml" loadImmediate="false" itemID="6577efbc-000005fe" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1283.xml" loadImmediate="false" itemID="6577efbc-00000604" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1294.xml" loadImmediate="false" itemID="6577efbc-0000060e" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1301.xml" loadImmediate="false" itemID="6577efbc-00000614" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1288.xml" loadImmediate="false" itemID="6577efbc-00000609" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1249.xml" loadImmediate="false" itemID="6577efbc-000005e6" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1285.xml" loadImmediate="false" itemID="6577efbc-00000606" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1282.xml" loadImmediate="false" itemID="6577efbc-00000603" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 151.xml" loadImmediate="false" itemID="6577efbc-000002ac" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1300.xml" loadImmediate="false" itemID="6577efbc-00000613" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1248.xml" loadImmediate="false" itemID="6577efbc-000005e5" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1254.xml" loadImmediate="false" itemID="6577efbc-000005e9" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1273.xml" loadImmediate="false" itemID="6577efbc-000005fb" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1284.xml" loadImmediate="false" itemID="6577efbc-00000605" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1296.xml" loadImmediate="false" itemID="6577efbc-00000610" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 150.xml" loadImmediate="false" itemID="6577efbc-000002ab" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 155.xml" loadImmediate="false" itemID="6577efbc-000002af" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 905.xml" loadImmediate="false" itemID="6577efbc-0000051f" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1272.xml" loadImmediate="false" itemID="6577efbc-000005fa" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1291.xml" loadImmediate="false" itemID="6577efbc-0000060c" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 152.xml" loadImmediate="false" itemID="6577efbc-000002ad" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 128.xml" loadImmediate="false" itemID="6577efbc-00000296" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1290.xml" loadImmediate="false" itemID="6577efbc-0000060b" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1306.xml" loadImmediate="false" itemID="6577efbc-00000618" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1265.xml" loadImmediate="false" itemID="6577efbc-000005f3" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1264.xml" loadImmediate="false" itemID="6577efbc-000005f2" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 186.xml" loadImmediate="false" itemID="6577efbc-000002cb" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 453.xml" loadImmediate="false" itemID="6577efbc-000003a9" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 99.xml" loadImmediate="false" itemID="6577efbc-00000287" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 102.xml" loadImmediate="false" itemID="6577efbc-00000289" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 189.xml" loadImmediate="false" itemID="6577efbc-000002ce" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 85.xml" loadImmediate="false" itemID="6577efbc-0000027d" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1241.xml" loadImmediate="false" itemID="6577efbc-000005df" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1243.xml" loadImmediate="false" itemID="6577efbc-000005e1" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 106.xml" loadImmediate="false" itemID="6577efbc-0000028b" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1225.xml" loadImmediate="false" itemID="6577efbc-000005d0" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1228.xml" loadImmediate="false" itemID="6577efbc-000005d3" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1232.xml" loadImmediate="false" itemID="6577efbc-000005d7" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 90.xml" loadImmediate="false" itemID="6577efbc-00000281" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 55.xml" loadImmediate="false" itemID="6577efbc-00000267" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 57.xml" loadImmediate="false" itemID="6577efbc-00000269" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1251.xml" loadImmediate="false" itemID="6577efbc-000005e7" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1224.xml" loadImmediate="false" itemID="6577efbc-000005cf" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1227.xml" loadImmediate="false" itemID="6577efbc-000005d2" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1231.xml" loadImmediate="false" itemID="6577efbc-000005d6" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 84.xml" loadImmediate="false" itemID="6577efbc-0000027c" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 93.xml" loadImmediate="false" itemID="6577efbc-00000283" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1258.xml" loadImmediate="false" itemID="6577efbc-000005ed" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1267.xml" loadImmediate="false" itemID="6577efbc-000005f5" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1233.xml" loadImmediate="false" itemID="6577efbc-000005d8" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 125.xml" loadImmediate="false" itemID="6577efbc-00000294" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 127.xml" loadImmediate="false" itemID="6577efbc-00000295" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 129.xml" loadImmediate="false" itemID="6577efbc-00000297" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 89.xml" loadImmediate="false" itemID="6577efbc-00000280" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 62.xml" loadImmediate="false" itemID="6577efbc-0000026d" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1274.xml" loadImmediate="false" itemID="6577efbc-000005fc" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1242.xml" loadImmediate="false" itemID="6577efbc-000005e0" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 73.xml" loadImmediate="false" itemID="6577efbc-00000275" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1257.xml" loadImmediate="false" itemID="6577efbc-000005ec" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 79.xml" loadImmediate="false" itemID="6577efbc-00000279" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1305.xml" loadImmediate="false" itemID="6577efbc-00000617" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 54.xml" loadImmediate="false" itemID="6577efbc-00000266" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 88.xml" loadImmediate="false" itemID="6577efbc-0000027f" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1287.xml" loadImmediate="false" itemID="6577efbc-00000608" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1293.xml" loadImmediate="false" itemID="6577efbc-0000060d" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1299.xml" loadImmediate="false" itemID="6577efbc-00000612" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1247.xml" loadImmediate="false" itemID="6577efbc-000005e4" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1253.xml" loadImmediate="false" itemID="6577efbc-000005e8" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1261.xml" loadImmediate="false" itemID="6577efbc-000005ef" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1269.xml" loadImmediate="false" itemID="6577efbc-000005f7" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1304.xml" loadImmediate="false" itemID="6577efbc-00000616" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1309.xml" loadImmediate="false" itemID="6577efbc-0000061b" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1240.xml" loadImmediate="false" itemID="6577efbc-000005de" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1308.xml" loadImmediate="false" itemID="6577efbc-0000061a" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 177.xml" loadImmediate="false" itemID="6577efbc-000002c4" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 167.xml" loadImmediate="false" itemID="6577efbc-000002bb" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 168.xml" loadImmediate="false" itemID="6577efbc-000002bc" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 170.xml" loadImmediate="false" itemID="6577efbc-000002be" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 171.xml" loadImmediate="false" itemID="6577efbc-000002bf" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 179.xml" loadImmediate="false" itemID="6577efbc-000002c6" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 183.xml" loadImmediate="false" itemID="6577efbc-000002c9" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 184.xml" loadImmediate="false" itemID="6577efbc-000002ca" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 188.xml" loadImmediate="false" itemID="6577efbc-000002cd" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1256.xml" loadImmediate="false" itemID="6577efbc-000005eb" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1266.xml" loadImmediate="false" itemID="6577efbc-000005f4" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 190.xml" loadImmediate="false" itemID="6577efbc-000002cf" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 193.xml" loadImmediate="false" itemID="6577efbc-000002d2" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1220.xml" loadImmediate="false" itemID="6577efbc-000005cb" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1223.xml" loadImmediate="false" itemID="6577efbc-000005ce" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1219.xml" loadImmediate="false" itemID="6577efbc-000005ca" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1222.xml" loadImmediate="false" itemID="6577efbc-000005cd" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1229.xml" loadImmediate="false" itemID="6577efbc-000005d4" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1298.xml" loadImmediate="false" itemID="6577efbc-00000611" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 194.xml" loadImmediate="false" itemID="6577efbc-000002d3" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 160.xml" loadImmediate="false" itemID="6577efbc-000002b4" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 161.xml" loadImmediate="false" itemID="6577efbc-000002b5" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 162.xml" loadImmediate="false" itemID="6577efbc-000002b6" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 174.xml" loadImmediate="false" itemID="6577efbc-000002c2" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 178.xml" loadImmediate="false" itemID="6577efbc-000002c5" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 182.xml" loadImmediate="false" itemID="6577efbc-000002c8" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1310.xml" loadImmediate="false" itemID="6577efbc-0000061c" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1246.xml" loadImmediate="false" itemID="6577efbc-000005e3" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1221.xml" loadImmediate="false" itemID="6577efbc-000005cc" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 157.xml" loadImmediate="false" itemID="6577efbc-000002b1" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 159.xml" loadImmediate="false" itemID="6577efbc-000002b3" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1303.xml" loadImmediate="false" itemID="6577efbc-00000615" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1307.xml" loadImmediate="false" itemID="6577efbc-00000619" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1226.xml" loadImmediate="false" itemID="6577efbc-000005d1" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1230.xml" loadImmediate="false" itemID="6577efbc-000005d5" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1239.xml" loadImmediate="false" itemID="6577efbc-000005dd" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1245.xml" loadImmediate="false" itemID="6577efbc-000005e2" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1238.xml" loadImmediate="false" itemID="6577efbc-000005dc" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1237.xml" loadImmediate="false" itemID="6577efbc-000005db" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1236.xml" loadImmediate="false" itemID="6577efbc-000005da" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1275.xml" loadImmediate="false" itemID="6577efbc-000005fd" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1268.xml" loadImmediate="false" itemID="6577efbc-000005f6" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1281.xml" loadImmediate="false" itemID="6577efbc-00000602" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1260.xml" loadImmediate="false" itemID="6577efbc-000005ee" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1286.xml" loadImmediate="false" itemID="6577efbc-00000607" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1234.xml" loadImmediate="false" itemID="6577efbc-000005d9" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 145.xml" loadImmediate="false" itemID="6577efbc-000002a7" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 25.xml" loadImmediate="false" itemID="6577efbc-00000253" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 28.xml" loadImmediate="false" itemID="6577efbc-00000255" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 27.xml" loadImmediate="false" itemID="6577efbc-00000254" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1162.xml" loadImmediate="false" itemID="6577efbc-000005a2" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1188.xml" loadImmediate="false" itemID="6577efbc-000005b1" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 1180.xml" loadImmediate="false" itemID="6577efbc-000005ac" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 4172.xml" loadImmediate="false" itemID="668e7c1e-00001041" lastModified="1797354832"/>
-          <Include href="合体巨魔/Symbol 4171.xml" loadImmediate="false" itemID="668e7c1e-00001040" lastModified="1797354832"/>
+          <Include href="伊夫利特/阿蒙/伊夫利特/阿蒙/伊夫利特/阿蒙/伊夫利特/man-攻击.xml" loadImmediate="false" itemID="6b1ee9e6-00000696" lastModified="1797344402"/>
+          <Include href="伊夫利特/阿蒙/伊夫利特/阿蒙/伊夫利特/阿蒙/伊夫利特/man-死亡.xml" loadImmediate="false" itemID="6b1ee9e6-00000697" lastModified="1797252689"/>
+          <Include href="伊夫利特/阿蒙/伊夫利特/阿蒙/伊夫利特/阿蒙/伊夫利特/man-移动.xml" loadImmediate="false" itemID="6b1ee9e6-00000695" lastModified="1797344344"/>
+          <Include href="伊夫利特/阿蒙/伊夫利特/阿蒙/伊夫利特/阿蒙/伊夫利特/敌人-伊芙利特.xml" itemID="6b1eed62-7fffffff" lastModified="1797344367"/>
      </symbols>
      <timelines>
           <DOMTimeline name="场景 1">

@@ -1,0 +1,104 @@
+ConstantPool "_parent", "hp", "已加经验值", "是否为敌人", "_root", "敌人死亡计数", "gameworld", "产生源", "僵尸型敌人场上实际人数", "僵尸型敌人总个数", "计算经验值", "人物文字信息", "_visible", "add2map", "removeMovieClip"
+Push "_parent"
+GetVariable
+Push "hp"
+GetMember
+Push 0
+Greater
+Not
+Not
+If loc0227
+Push "_parent"
+GetVariable
+Push "已加经验值"
+GetMember
+Push true
+Equals2
+Not
+Not
+If loc0227
+Push "_parent"
+GetVariable
+Push "是否为敌人"
+GetMember
+Push true
+Equals2
+Not
+If loc01d9
+Push "_root"
+GetVariable
+Push "敌人死亡计数", "_root"
+GetVariable
+Push "敌人死亡计数"
+GetMember
+Push 1
+Add2
+SetMember
+Push "_root"
+GetVariable
+Push "gameworld"
+GetMember
+Push "_parent"
+GetVariable
+Push "产生源"
+GetMember
+GetMember
+Push "僵尸型敌人场上实际人数", "_root"
+GetVariable
+Push "gameworld"
+GetMember
+Push "_parent"
+GetVariable
+Push "产生源"
+GetMember
+GetMember
+Push "僵尸型敌人场上实际人数"
+GetMember
+Decrement
+SetMember
+Push "_root"
+GetVariable
+Push "gameworld"
+GetMember
+Push "_parent"
+GetVariable
+Push "产生源"
+GetMember
+GetMember
+Push "僵尸型敌人总个数", "_root"
+GetVariable
+Push "gameworld"
+GetMember
+Push "_parent"
+GetVariable
+Push "产生源"
+GetMember
+GetMember
+Push "僵尸型敌人总个数"
+GetMember
+Decrement
+SetMember
+Push 0, "_parent"
+GetVariable
+Push "计算经验值"
+CallMethod
+Pop
+loc01d9:Push "_parent"
+GetVariable
+Push "人物文字信息"
+GetMember
+Push "_visible", 0
+SetMember
+Push 2, "_parent"
+GetVariable
+Push 2, "_root"
+GetVariable
+Push "add2map"
+CallMethod
+Pop
+Push 0, "_parent"
+GetVariable
+Push "removeMovieClip"
+CallMethod
+Pop
+loc0227:Stop

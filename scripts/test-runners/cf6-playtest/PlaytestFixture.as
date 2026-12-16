@@ -212,19 +212,18 @@ import org.flashNight.arki.unit.UnitComponent.Deinitializer.*;
 _root.cf6ProductionDeathCheck = function(para) {
     // 主控怪物由本局玩家生命期接管，不能进入敌人掉落/尸体移除分支。
     if (_root.敌人动作.handleDeath(this) === true) return;
-    if (this.hp <= 0 && !this.已加经验值) {
+    if (this.hp <= 0 && !this.__deathFinalized) {
         var deathDepthOwner:Object = this.__dmOwner;
         if (this.斗兽标定隔离 === true) {
             return;
         }
+        // 经验值、死亡业务和容量是不同的一次性事实。先认领，防贴尸/卸载重入。
+        this.__deathFinalized = true;
+        var registered:Boolean = org.flashNight.arki.scene.WaveSpawnLedger.releaseUnit(this, para.noCount === true);
         this.man.stop();
         if (UnitUtil.isEnemy(this)) {
-            if (this.是否为敌人 === true && para.noCount !== true) {
-                // _root.敌人死亡计数++;
-                _root.gameworld[this.产生源].僵尸型敌人场上实际人数--;
-                _root.gameworld[this.产生源].僵尸型敌人总个数--;
-            }
-            this.计算经验值();
+            if (!registered) org.flashNight.arki.scene.WaveSpawnLedger.releaseLegacyDeath(this, para.noCount === true);
+            if (!this.已加经验值) this.计算经验值();
         }
         this.人物文字信息._visible = false;
         this.新版人物文字信息._visible = false;

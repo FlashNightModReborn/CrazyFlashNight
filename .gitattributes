@@ -8,6 +8,15 @@
 # 自动处理其他文件类型（跨平台推荐）
 * text=auto
 
+# CFN-451/452: preserve byte-bound generated fixture and read-only forensic output.
+/scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as text eol=lf
+/scripts/逻辑/单位函数/单位函数_fs_护盾函数.as text eol=lf
+/scripts/类定义/org/flashNight/arki/unit/UnitUtil.as text eol=lf
+# A captured unified diff contains old/context indentation, not new source whitespace.
+/scripts/类定义/org/flashNight/arki/scene/WaveCapacityProductionFixture.as -text whitespace=cr-at-eol
+/docs/reports/CFN-451-452/assets/warlord-flamethrower-pcode/*.pcode -text whitespace=cr-at-eol
+/docs/reports/CFN-451-452/assets/counter-source-patches.diff -text -whitespace
+
 /tools/asloader-modules.json text eol=lf
 # These helper bytes participate in the dressup and icon bake recipes.
 /tools/dressup_bake_guard.py text eol=lf

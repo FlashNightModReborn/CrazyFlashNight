@@ -263,6 +263,7 @@ org.flashNight.arki.unit.UnitComponent.Initializer.ElementComponent.BoxInteracti
 org.flashNight.arki.unit.UnitComponent.Initializer.ElementComponent.InteractionHandler;
 org.flashNight.arki.scene.WaveSpawner;
 org.flashNight.arki.scene.WaveSpawnWheel;
+org.flashNight.arki.scene.WaveSpawnLedger;
 org.flashNight.arki.scene.StageInfo;
 org.flashNight.arki.unit.UnitRegistry;
 org.flashNight.arki.scene.StageEvent;

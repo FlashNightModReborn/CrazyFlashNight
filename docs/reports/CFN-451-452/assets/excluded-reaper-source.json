@@ -1,0 +1,21 @@
+{
+  "project": "flashswf/arts/new/收割者无人机",
+  "xml_members": 145,
+  "parse_errors": [
+    {
+      "member": "DOMDocument.xml",
+      "sha256": "5591c8f37bd9d16563bebea80e2f13cd71ea891aabfc652a41088b72cc764d35",
+      "error": "invalid character in attribute value, line 86, column 42 (<string>, line 86)"
+    },
+    {
+      "member": "LIBRARY/sprite 96 (￧�ￍ￭￺￿垿￧ﾷ￹￨﾿ﾟ￦ﾗﾠ￤ﾺﾺ￦ﾜﾺ).xml",
+      "sha256": "a74f316e4b3940a6713c81878b74f8984113d2adc48e5f5f1f9e98ab7bf54e5c",
+      "error": "invalid character in attribute value, line 1, column 130 (<string>, line 1)"
+    },
+    {
+      "member": "MobileSettings.xml",
+      "sha256": "be12829676ce681f6bba9b70635e521df8b0cfaceb609119878cf0b781a3b08d",
+      "error": "Blank needed here, line 1, column 38 (<string>, line 1)"
+    }
+  ]
+}

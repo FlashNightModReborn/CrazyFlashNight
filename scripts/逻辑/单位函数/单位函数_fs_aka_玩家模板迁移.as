@@ -1667,7 +1667,7 @@ _root.主角函数.按键检测 = function(按键, ai使用率) {
 };
 
 //死亡检测
-_root.主角函数.死亡检测 = function() {
+_root.主角函数.死亡检测 = function(para) {
     // 早期返回：单位未死亡
     if (this.hp > 0)
         return;
@@ -1676,6 +1676,13 @@ _root.主角函数.死亡检测 = function() {
         return;
     }
 
+    var deathDepthOwner:Object = this.__dmOwner;
+    // 主角保留既有倒地/复活合同；非主角的死亡副作用独立于经验标志幂等。
+    if (this._name !== _root.控制目标) {
+        if (this.__deathFinalized === true) return;
+        this.__deathFinalized = true;
+        org.flashNight.arki.scene.WaveSpawnLedger.releaseUnit(this, false);
+    }
     org.flashNight.arki.unit.UnitBattleRecord.onDown(this);
 
     // _root.服务器.发布服务器消息("角色 " + this._name + " 死亡");
@@ -1702,8 +1709,8 @@ _root.主角函数.死亡检测 = function() {
         org.flashNight.arki.scene.StageRunSession.onHeroDeath();
     }
 
-    // 早期返回：已经处理过经验值
-    if (已加经验值 === true)
+    // 主角倒地保留原合同；NPC 的经验标志不能阻断退场业务。
+    if (this._name === _root.控制目标 && 已加经验值 === true)
         return;
 
     // === 处理佣兵死亡 ===
@@ -1729,10 +1736,12 @@ _root.主角函数.死亡检测 = function() {
                     _root.效果("逃跑烟雾", this._x, this._y, 100);
                 }
             }else{
-                _root.add2map(this, 2);
+                if (para.noCorpse !== true) _root.add2map(this, 2);
             }
+            if (deathDepthOwner !== undefined && this.__dmOwner !== deathDepthOwner) return;
             org.flashNight.arki.unit.UnitBattleRecord.onRetire(this);
-            this.removeMovieClip();
+            if (para.remainMovie === true) org.flashNight.arki.unit.UnitComponent.Deinitializer.StaticDeinitializer.deInitializeUnit(this);
+            else this.removeMovieClip();
             return;
         }
         已删除 = true;
@@ -1741,46 +1750,39 @@ _root.主角函数.死亡检测 = function() {
     // === 处理敌人死亡 ===
     if (UnitUtil.isEnemy(this)) {
         // 统计敌人数量
-        if (是否为敌人 === true) {
-            // _root.敌人死亡计数++;
-            _root.gameworld[产生源].僵尸型敌人场上实际人数--;
-            _root.gameworld[产生源].僵尸型敌人总个数--;
-        }
+        org.flashNight.arki.scene.WaveSpawnLedger.releaseLegacyDeath(this, false);
         // 计算经验值并清理
-        计算经验值();
+        if (已加经验值 !== true) 计算经验值();
         this.新版人物文字信息._visible = false;
         if(this.死亡撤退){
             if(this.状态 != "血腥死"){
                 _root.效果("逃跑烟雾", this._x, this._y, 100);
             }
         }else{
-            _root.add2map(this, 2);
+            if (para.noCorpse !== true) _root.add2map(this, 2);
         }
+        if (deathDepthOwner !== undefined && this.__dmOwner !== deathDepthOwner) return;
         org.flashNight.arki.unit.UnitBattleRecord.onRetire(this);
-        this.removeMovieClip();
+        if (para.remainMovie === true) org.flashNight.arki.unit.UnitComponent.Deinitializer.StaticDeinitializer.deInitializeUnit(this);
+        else this.removeMovieClip();
         return;
     }
 
     // === 处理友军死亡（非玩家角色） ===
     // 只有非玩家控制的友军单位才需要被删除
     if (this._name !== _root.控制目标) {
-        if (this.是否为敌人 === false && !this.__allySpawnReleased) {
-            var allySpawnSrc:Object = _root.gameworld[this.产生源];
-            if (allySpawnSrc != undefined && allySpawnSrc.友军场上实际人数 > 0) {
-                allySpawnSrc.友军场上实际人数--;
-            }
-            this.__allySpawnReleased = true;
-        }
         this.新版人物文字信息._visible = false;
         if(this.死亡撤退){
             if(this.状态 != "血腥死"){
                 _root.效果("逃跑烟雾", this._x, this._y, 100);
             }
         }else{
-            _root.add2map(this, 2);
+            if (para.noCorpse !== true) _root.add2map(this, 2);
         }
+        if (deathDepthOwner !== undefined && this.__dmOwner !== deathDepthOwner) return;
         org.flashNight.arki.unit.UnitBattleRecord.onRetire(this);
-        this.removeMovieClip();
+        if (para.remainMovie === true) org.flashNight.arki.unit.UnitComponent.Deinitializer.StaticDeinitializer.deInitializeUnit(this);
+        else this.removeMovieClip();
     }
 }
 

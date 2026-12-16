@@ -130,16 +130,21 @@
         return current;
     }
 
-    function resolveEntry(manifest, portraitRef) {
-        if (!manifest || !manifest.entries || !portraitRef) return null;
+    function resolveEntry(manifest, portraitRef, unitKey) {
+        if (!manifest) return null;
+        if (unitKey && manifest.unitEntries && typeof manifest.unitEntries === 'object') {
+            var unitEntry = manifest.unitEntries[String(unitKey).trim()];
+            if (unitEntry && unitEntry.url) return unitEntry;
+        }
+        if (!manifest.entries || !portraitRef) return null;
         var resolvedRef = resolveAlias(manifest, portraitRef);
         if (!resolvedRef) return null;
         var entry = manifest.entries[resolvedRef];
         return (entry && entry.url) ? entry : null;
     }
 
-    function peek(portraitRef) {
-        return _manifest ? resolveEntry(_manifest, portraitRef) : null;
+    function peek(portraitRef, unitKey) {
+        return _manifest ? resolveEntry(_manifest, portraitRef, unitKey) : null;
     }
 
     function isCurrent(container, token) {
@@ -176,20 +181,21 @@
             return Promise.resolve(null);
         }
         var requestedRef = context.portraitRef || context.identifier || '';
+        var unitKey = context.unitKey || '';
         var token = 'fb_' + (++_mountSeq) + '_' + Date.now();
         container.setAttribute('data-fullbody-request', token);
         clearAttributes(container);
         img.onload = null;
         img.onerror = null;
 
-        if (!requestedRef) {
+        if (!requestedRef && !unitKey) {
             if (typeof context.onFallback === 'function') context.onFallback('empty_ref', container);
             return Promise.resolve(null);
         }
 
         return loadManifest().then(function(manifest) {
             if (!isCurrent(container, token)) return null;
-            var entry = resolveEntry(manifest, requestedRef);
+            var entry = resolveEntry(manifest, requestedRef, unitKey);
             if (!entry) {
                 clearAttributes(container);
                 if (typeof context.onFallback === 'function') context.onFallback('missing', container);
@@ -215,7 +221,7 @@
                     }
                     img.hidden = false;
                     container.setAttribute('data-fullbody-source', 'enemy-fullbody');
-                    container.setAttribute('data-fullbody-ref', entry.portraitRef || requestedRef);
+                    container.setAttribute('data-fullbody-ref', entry.unitKey || entry.portraitRef || unitKey || requestedRef);
                     container.setAttribute('data-foot-anchor-x', String(entry.footAnchorX != null ? entry.footAnchorX : 0.5));
                     container.setAttribute('data-fullbody-width', String(entry.width || 0));
                     container.setAttribute('data-fullbody-height', String(entry.height || 0));

@@ -416,6 +416,69 @@ namespace CF7Launcher.Tests.Tasks
             domain.Process(unready, 1, () => true);
             Assert.Null(domain.GetTransitionProgressSnapshot());
         }
+        [Fact]
+        public void ArchiveTaskExtractsDefeatedUnitKeysAndHonorsZeroAndTombstone()
+        {
+            var archive = new ArchiveTask(root);
+            string savesDir = Path.Combine(root, "saves");
+            File.WriteAllText(Path.Combine(savesDir, "save1.json"), @"{
+                'others': {
+                    '击杀统计': {
+                        'total': 3,
+                        'byType': {
+                            '敌人-摇滚公园御姐': 2,
+                            '敌人-牛仔boss': 1,
+                            '敌人-零击杀': 0
+                        }
+                    }
+                }
+            }".Replace('\'', '"'));
+
+            Assert.Equal(new[] { "敌人-摇滚公园御姐", "敌人-牛仔boss" }, archive.GetDefeatedUnitKeys("save1"));
+            Assert.Empty(archive.GetDefeatedUnitKeys("nonexistent"));
+            Assert.Empty(archive.GetDefeatedUnitKeys(""));
+
+            File.WriteAllText(Path.Combine(savesDir, "save1.tombstone"), "{}");
+            Assert.Empty(archive.GetDefeatedUnitKeys("save1"));
+        }
+        [Fact]
+        public void LootFeedTaskTracksFixedUnitKillsWithoutDollAndClears()
+        {
+            string iconDir = Path.Combine(root, "icons");
+            Directory.CreateDirectory(iconDir);
+            using var catalog = new CF7Launcher.Guardian.Hud.Loot.LootIconCatalog(iconDir);
+            using var host = new System.Windows.Forms.Control();
+            var widget = new CF7Launcher.Guardian.Hud.Loot.LootFeedWidget(host, catalog);
+            var feedTask = new LootFeedTask(widget);
+
+            feedTask.Handle(new JObject
+            {
+                ["payload"] = new JObject
+                {
+                    ["kind"] = "kill",
+                    ["name"] = "主唱",
+                    ["count"] = 1,
+                    ["source"] = "kill",
+                    ["icon"] = "敌人-摇滚公园御姐"
+                }
+            });
+            feedTask.Handle(new JObject
+            {
+                ["payload"] = new JObject
+                {
+                    ["kind"] = "kill",
+                    ["name"] = "斗士",
+                    ["count"] = 1,
+                    ["source"] = "kill",
+                    ["icon"] = "斗士-1",
+                    ["doll"] = new JObject { ["face"] = "基本脸", ["gender"] = "女" }
+                }
+            });
+
+            Assert.Equal(new[] { "敌人-摇滚公园御姐" }, feedTask.GetLiveDefeatedUnitKeys());
+            feedTask.ClearLiveDefeatedUnits();
+            Assert.Empty(feedTask.GetLiveDefeatedUnitKeys());
+        }
         public void Dispose()
         {
             // task_sync 会写进程级槽位上下文（对话覆盖层据此定位）：清掉，不外溢到其他用例。

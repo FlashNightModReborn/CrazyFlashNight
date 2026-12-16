@@ -174,7 +174,7 @@ async function setupPage(browser, options = {}) {
             // Early game (主线=0, 大学=0):
             // - Bosses (黑铁, 黑龙, 火凤, 翅虎, general, Singer, Guitar, Keyboard, 牛仔, 忍者BOSS) render as SILHOUETTE
             // - Hidden NPCs (外交部长, 前治安官, artist, 幸存老兵, 学生妹, 宝石线人, 大学校内 NPC) NEVER spawn
-            // - Excluded NPCs (含 假肢仙人, Bat, soldier, fallen_city 市民, 黑仔, 诺亚同盟日常成员, The Serpent, 冷兵器商人, Tomboy) evaluate to hidden
+            // - Excluded NPCs (含 假肢仙人, Bat, soldier, fallen_city 市民, 黑仔, 诺亚同盟日常成员, The Serpent, 冷兵器商人, Tomboy, 厨师) evaluate to hidden
             const earlyProg = { chains: { '主线': 0, '大学': 0 }, finishedTasks: [] };
             const { page, errors, post } = await setupPage(browser, {
                 init: {
@@ -183,7 +183,7 @@ async function setupPage(browser, options = {}) {
                 }
             });
 
-            // 2a. Verify portrait encounter evaluation at 主线=0, 大学=0 (Tomboy & 冷兵器商人 excluded -> hidden)
+            // 2a. Verify portrait encounter evaluation at 主线=0, 大学=0 (Tomboy, 冷兵器商人, 厨师 excluded -> hidden)
             await post(snapshot('cover', 1, { requestId: 'tr:20', imageId: '过场1' }));
             await page.waitForFunction(() => window.TransitionCinema && window.TransitionCinema.status().ready, null, { timeout: 10000 });
             const evalCheck = await page.evaluate(() => {
@@ -196,6 +196,13 @@ async function setupPage(browser, options = {}) {
                     singer: tc.evaluatePortrait('Singer'),
                     tomboy: tc.evaluatePortrait('Tomboy'),
                     meleeMerchant: tc.evaluatePortrait('冷兵器商人'),
+                    chef: tc.evaluatePortrait('厨师'),
+                    littleF: tc.evaluatePortrait('小F'),
+                    barman: tc.evaluatePortrait('酒保'),
+                    diplomat: tc.evaluatePortrait('黑铁会外交部长'),
+                    peTeacher: tc.evaluatePortrait('体育老师'),
+                    roommateM: tc.evaluatePortrait('室友-男'),
+                    kendo: tc.evaluatePortrait('剑道社长'),
                     vanshuther: tc.evaluatePortrait('Vanshuther'),
                     ninja: tc.evaluatePortrait('忍者BOSS'),
                     prosthetic: tc.evaluatePortrait('假肢仙人'),
@@ -223,6 +230,13 @@ async function setupPage(browser, options = {}) {
                 singer: 'silhouette',
                 tomboy: 'hidden',
                 meleeMerchant: 'hidden',
+                chef: 'hidden',
+                littleF: 'hidden',
+                barman: 'hidden',
+                diplomat: 'hidden',
+                peTeacher: 'hidden',
+                roommateM: 'hidden',
+                kendo: 'hidden',
                 vanshuther: 'hidden',
                 ninja: 'silhouette',
                 prosthetic: 'hidden',
@@ -241,6 +255,61 @@ async function setupPage(browser, options = {}) {
                 serpent: 'hidden',
                 excluded: 'hidden'
             });
+            checks++;
+
+            // 2b. Verify anyDefeated backup unlock at 主线=0, 大学=0 (excluded 体育老师 stays hidden)
+            const defeatCheck = await page.evaluate(() => {
+                const tc = window.TransitionCinema;
+                const prog = {
+                    chains: { '主线': 0, '大学': 0 },
+                    finishedTasks: [],
+                    defeatedUnits: ['敌人-摇滚公园御姐', '敌人-牛仔boss', '敌人-前治安官', '敌人-体育老师']
+                };
+                return {
+                    singer: tc.evaluatePortrait('Singer', prog),
+                    sheriff: tc.evaluatePortrait('前治安官', prog),
+                    cowboy: tc.evaluatePortrait('牛仔', prog),
+                    guitar: tc.evaluatePortrait('Guitar', prog),
+                    keyboard: tc.evaluatePortrait('Keyboard', prog),
+                    kurogane: tc.evaluatePortrait('黑铁', prog),
+                    general: tc.evaluatePortrait('general', prog),
+                    peTeacher: tc.evaluatePortrait('体育老师', prog)
+                };
+            });
+            assert.deepEqual(defeatCheck, {
+                singer: 'unlocked',
+                sheriff: 'unlocked',
+                cowboy: 'unlocked',
+                guitar: 'silhouette',
+                keyboard: 'silhouette',
+                kurogane: 'silhouette',
+                general: 'silhouette',
+                peTeacher: 'hidden'
+            });
+            checks++;
+
+            // 2c. Verify disabled university_campus is never picked during normal initial/cycle selection
+            await page.evaluate(() => {
+                window.__prevTiming = window.__CINEMA_TIMING__;
+                window.__CINEMA_TIMING__ = { total: 1, stepMs: 15, holdFullMs: 15, switchFadeMs: 0 };
+                window.__seenCinemaBgs = [];
+                const img = document.querySelector('.tc-bg-img');
+                if (img) {
+                    window.__bgObserver = new MutationObserver(() => {
+                        if (img.src) window.__seenCinemaBgs.push(img.src);
+                    });
+                    window.__bgObserver.observe(img, { attributes: true, attributeFilter: ['src'] });
+                }
+            });
+            await post(snapshot('cover', 1, { requestId: 'tr:20b', imageId: '过场1' }));
+            await page.waitForFunction(() => window.TransitionCinema.status().switchCount >= 6, null, { timeout: 10000 });
+            const seenBgs = await page.evaluate(() => {
+                if (window.__bgObserver) window.__bgObserver.disconnect();
+                window.__CINEMA_TIMING__ = window.__prevTiming;
+                return window.__seenCinemaBgs;
+            });
+            assert.ok(seenBgs.length >= 6, 'Expected at least 6 background transitions');
+            assert.equal(seenBgs.some(u => u.includes('university_campus.webp')), false, 'Disabled university_campus must stay out of random rotation');
             checks++;
 
             // Verify auto-pick in university / noah_skynet / blackiron never returns hidden NPCs
