@@ -32,8 +32,13 @@ var compileRuntimeState = {phase:"bootstrap", projectURI:"", targetURI:"", token
 // process image, creation time and session before selecting this editor's ledger.
 function getHostState(projectURI, epoch) {
     if (!/^[1-9]\d*-[1-9]\d*-\d+$/.test(epoch)) throw new Error("Invalid editor identity");
-    var directory = projectURI + "/tmp/flash-toolchain/hosts/" + epoch;
-    if (!FLfile.exists(directory)) throw new Error("Missing editor identity");
+    // Prefer the machine-global host ledger under CS6 Commands/cf7-hosts so worktrees
+    // share the real ownership of the single Flash.exe process. Fall back to the
+    // legacy per-project directory only when an isolated test fixture uses it.
+    var globalDirectory = fl.configURI + "Commands/cf7-hosts/" + epoch;
+    var localDirectory = projectURI + "/tmp/flash-toolchain/hosts/" + epoch;
+    var directory = FLfile.exists(globalDirectory) ? globalDirectory : (FLfile.exists(localDirectory) ? localDirectory : "");
+    if (!directory) throw new Error("Missing editor identity");
     var cold = String(FLfile.read(directory + "/cold.owner") || "");
     var lease = String(FLfile.read(directory + "/exclusive.owner") || "");
     if ((cold && !/^[0-9a-f]{32}$/.test(cold)) || (lease && !/^[0-9a-f]{32}$/.test(lease)))
@@ -46,6 +51,12 @@ function recordHostFact(state, name, value) {
         if (FLfile.read(path) !== value) throw new Error("Conflicting editor record: " + name);
     } else if (!FLfile.write(path, value) || FLfile.read(path) !== value) {
         throw new Error("Could not record editor ownership: " + name);
+    }
+}
+function recordDocumentOwnership(state, docId, uri) {
+    var path = state.directory + "/document-" + docId + ".uri";
+    if (!FLfile.write(path, uri) || FLfile.read(path) !== uri) {
+        throw new Error("Could not record opened document ownership");
     }
 }
 function ownsDocument(state, doc) {
@@ -61,6 +72,12 @@ function closeOwnedDocument(state, doc) {
 function hasExclusiveLease(state, projectURI) {
     return state.lease && !FLfile.exists(state.directory + "/tainted") && !FLfile.exists(projectURI + "/scripts/testhost_foreign_document.marker") &&
         FLfile.read(projectURI + "/scripts/testhost_ownership.marker") === state.lease + "\nexclusive=true";
+}
+function hasAutomationHost(state, projectURI) {
+    var taintURI = projectURI + "/scripts/testhost_foreign_document.marker";
+    if (FLfile.exists(state.directory + "/tainted") || FLfile.exists(taintURI)) return false;
+    if (hasExclusiveLease(state, projectURI)) return true;
+    return !!(state.coldToken && !state.lease && !FLfile.exists(state.directory + "/shared-player"));
 }
 function recordForeignDocument(state, uri) {
     if (!state.lease && !state.coldToken) return;
@@ -81,24 +98,14 @@ function assertHostDocuments(state) {
     if (FLfile.exists(state.directory + "/tainted")) throw new Error("TAINTED_HOST");
     for (var i = 0; i < fl.documents.length; i++) requireCleanDocument(state, fl.documents[i]);
 }
-function isFocusedHostURI(projectURI, uri) {
-    var allowed = ["TestLoader/TestLoader.xfl","Cf6FixedSoldierNativeHost/Cf6FixedSoldierNativeHost.xfl",
-        "Cf6FixedProjectileHost/Cf6FixedProjectileHost.xfl","Cf6FixedChapterHost/Cf6FixedChapterHost.xfl",
-        "Cf6FirepowerProjectileHost/Cf6FirepowerProjectileHost.xfl","Cf6SoldierLootHost/Cf6SoldierLootHost.xfl",
-        "tmp-cf6-loot-cold-host/Cf6SoldierLootColdProbe.xfl","tmp-shoot-reload-native-host/ShootReloadNativeHost.xfl",
-        "tmp-cf6-vehicle-host/Cf6VehicleNativeHost.xfl"];
-    for (var i = 0; i < allowed.length; i++) {
-        if (normalizeDocumentURI(projectURI + "/scripts/" + allowed[i]) == normalizeDocumentURI(uri)) return true;
-    }
-    return false;
-}
 function armHostGuard(state, projectURI) {
     function check() {
         var opening = String(FLfile.read(state.directory + "/opening") || "").split("\n");
-        var gate = String(FLfile.read(projectURI + "/scripts/compile_state_uncertain.marker") || "");
+        var activeProject = opening.length >= 3 && opening[2] ? opening[2] : projectURI;
+        var gate = String(FLfile.read(activeProject + "/scripts/compile_state_uncertain.marker") || "");
         for (var i = 0; i < fl.documents.length; i++) {
             var doc = fl.documents[i], uri = normalizeDocumentURI(doc.pathURI);
-            if (opening.length == 2 && /^[0-9a-f]{32}$/.test(opening[0]) && opening[1] === uri &&
+            if ((opening.length == 2 || opening.length == 3) && /^[0-9a-f]{32}$/.test(opening[0]) && opening[1] === uri &&
                 gate.indexOf(" | token=" + opening[0] + " | ") >= 0) continue;
             if (!ownsDocument(state, doc) || !doc.canRevert || doc.canRevert() !== false || /\*$/.test(doc.name)) {
                 recordForeignDocument(state, uri);
@@ -201,13 +208,9 @@ function main() {
                 armHostGuard(state, projectURI);
                 if (!FLfile.write(ownershipURI, state.lease + "\nexclusive=true")) throw "Host lease write failed";
             } else {
-                var validLease = hasExclusiveLease(state, projectURI);
-                var idleOwnedEditor = request[1] == "quit_owned_test_host" && state.coldToken && !FLfile.exists(state.directory + "/shared-player") && !state.lease;
-                if ((!validLease && !idleOwnedEditor) || FLfile.exists(taintURI)) throw "Host ownership unavailable";
+                var automationOwned = hasAutomationHost(state, projectURI);
+                if (!automationOwned) throw "Host ownership unavailable";
                 assertHostDocuments(state);
-                for (var d = 0; d < fl.documents.length; d++) {
-                    if (!isFocusedHostURI(projectURI, fl.documents[d].pathURI)) throw "Document outside focused host scope";
-                }
             }
 			if (request[1] == "clear_owned_test_output") {
 				if (fl.documents.length != 1 || normalizeDocumentURI(fl.documents[0].pathURI) != normalizeDocumentURI(projectURI + "/scripts/TestLoader/TestLoader.xfl"))
@@ -218,7 +221,10 @@ function main() {
 				fl.outputPanel.clear();
 			}
 			var closedPlayers = (request[1] == "stop_test_players" || request[1] == "quit_owned_test_host") &&
-                hasExclusiveLease(state, projectURI) ? fl.closeAllPlayerDocuments() : false;
+                hasAutomationHost(state, projectURI) ? fl.closeAllPlayerDocuments() : false;
+            if ((request[1] == "stop_test_players" || request[1] == "quit_owned_test_host") && FLfile.exists(state.directory + "/owned-player")) {
+                FLfile.remove(state.directory + "/owned-player");
+            }
 			var exitRequested = false;
 			if (request[1] == "quit_owned_test_host") {
 				// 与目标重开相同：CS6 的 active document close 必须先返回宿主。
@@ -298,8 +304,8 @@ function main() {
     }
     if (state.lease && !hasExclusiveLease(state, projectURI)) throw new Error("Host lease changed");
     if (quitAfterPublish) {
-        if ((state.coldToken !== token[1] || FLfile.exists(state.directory + "/shared-player")) && !hasExclusiveLease(state, projectURI))
-            throw new Error("Quit requires an editor started for this request");
+        if (!hasAutomationHost(state, projectURI))
+            throw new Error("Quit requires an automation-owned editor");
         assertHostDocuments(state);
     }
 	var doc;
@@ -339,12 +345,12 @@ function main() {
 		// boundary so failure diagnosis never depends on the live Output panel.
 		try { fl.outputPanel.save(outputLog); } catch (preOpenOutputError) {}
 		compileRuntimeState.enteredHost = true;
-		recordHostFact(state, "opening", token[1] + "\n" + targetKey);
+		recordHostFact(state, "opening", token[1] + "\n" + targetKey + "\n" + projectURI);
 		try {
 			doc = fl.openDocument(targetOpenURI);
 			if (!doc || typeof doc.id != "number" || normalizeDocumentURI(doc.pathURI) !== targetKey)
 				throw new Error("OPENED_DOCUMENT_MISMATCH: expected " + targetURI + ", observed " + (doc ? doc.pathURI : "<none>"));
-			recordHostFact(state, "document-" + doc.id + ".uri", targetKey);
+			recordDocumentOwnership(state, doc.id, targetKey);
 		} finally {
 			if (!FLfile.remove(state.directory + "/opening")) throw new Error("Could not retire opening intent");
 		}
@@ -377,10 +383,17 @@ function main() {
 		try { fl.outputPanel.save(outputLog); } catch (prePublishOutputError) {}
 		doc.publish();
 	} else {
-		// 旧测试播放器可能继续写 trace；新测试前只关闭播放器，保留编辑文档。
+		// 自动化拥有的干净宿主（冷启动或独占租约，无人工/脏文档）：新测试前自动关闭旧测试播放器，
+		// 避免残留播放器重复写 trace 或毒化宿主导致后续无法自动轮换；
+		// 非自动化启动（人工打开）或已污染的宿主仍登记 shared-player 并保护已有播放器。
 		compileRuntimeState.phase = "close_previous_test_players";
-		if (state.lease) { assertHostDocuments(state); fl.closeAllPlayerDocuments(); }
-        else { recordHostFact(state, "shared-player", "true"); }
+		if (hasAutomationHost(state, projectURI)) {
+			assertHostDocuments(state);
+			fl.closeAllPlayerDocuments();
+			recordHostFact(state, "owned-player", "true");
+		} else {
+			recordHostFact(state, "shared-player", "true");
+		}
 		compileRuntimeState.phase = "test_movie";
 		fl.trace("[compile] testMovie: " + doc.name);
 		try { fl.outputPanel.save(outputLog); } catch (preTestOutputError) {}
@@ -419,6 +432,10 @@ function main() {
 	}
 	if (quitAfterPublish) {
 		assertHostDocuments(state);
+		if (FLfile.exists(state.directory + "/owned-player")) {
+			fl.closeAllPlayerDocuments();
+			FLfile.remove(state.directory + "/owned-player");
+		}
 		fl.trace("[compile] quit Flash after completed publish");
 	}
     fl.trace("[compile] actual document: " + observedDocumentURI);

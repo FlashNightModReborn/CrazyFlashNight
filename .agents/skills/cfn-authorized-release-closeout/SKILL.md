@@ -25,10 +25,13 @@ description: 收尾已获授权的 CrazyFlashNight 任务，逐卡核对完成�
 4. 获授权操作 Project 时，先设置最终 Status，再按授权归档。使用 machine ID 时，`gh project item-edit` 配 `--id`、`--project-id`、`--field-id`、`--single-select-option-id`，不得把 `--id` 与 `--field` 混用；跨机器或升级 `gh` 后先通过 `--help` 与只读查询核对参数及 ID，不做试写探测。
 5. 对实际执行的分支读回 issue 的 state/state reason 或准确 item 的 Status/`isArchived`。普通 `item-list` 中消失不能证明已归档；GraphQL 字段是 `ProjectV2Item.isArchived`，不是 `archived`。
 
+<a id="task-worktree-cleanup"></a>
 ## 3. 用完即清本任务工作树与沙盒
 
-1. 在创建时记下任务独占工作树、短路径 checkout/cache、构建沙盒与证据出口；收口时重读清单、活动任务及进程归属。历史任务目录、主检出、他人树与共享缓存不属于本次默认回收范围。
-2. 对每棵待回收树检查以下只读结果，确认提交已进入实际接收分支，并分别盘点 tracked、untracked、ignored 文件。普通 status 干净不代表存档、原画、日志、rollback 或 proofs 已保存。
+本节可独立用于任意普通开发、实验、失败、中断或仅交付候选的任务，不依赖正式发布或关单流程；先核对[工作树创建理由与消费者](../../../docs/contribution-workflow.md#worktree-policy)。只处理原任务允许回收的自建资源，不由本节触发提交、推送、发布或看板变更。
+
+1. 在创建时记下任务独占工作树、短路径 checkout/cache、构建沙盒与证据出口（含脚本代建的 `attempt-N`）；收口或放弃时重读清单、活动任务及进程归属。历史任务目录、主检出、他人树与共享缓存不属于本次默认回收范围。
+2. 对每棵待回收树检查以下只读结果，确认提交已进入实际接收分支（或本轮实验已明确废弃/导出补丁），并区分**唯一证据/存档/rollback** 与 **可再生缓存**（`tmp/`、`logs/`、普通构建产物、`node_modules` 等）。普通 status 干净不代表存档、原画、rollback 或 proofs 已保存；反过来，已合入或明确废弃的树不应仅因残留普通构建/测试缓存而永久滞留。
 
 ```sh
 git worktree list --porcelain

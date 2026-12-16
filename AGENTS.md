@@ -1,6 +1,6 @@
 # AGENTS.md
 
-**文档角色**：顶层路由与硬约束入口。**最后核对代码基线**：commit `258aa97299e0741fcced51186806e01fe788cdc7`（2026-12-01，核对 asLoader 三包与当前任务路由）。
+**文档角色**：顶层路由与硬约束入口。**最后核对代码基线**：commit `f9e45dbd877bdc9f35c9c5e9a0b9c3e86b5a60de`（2026-12-16，补齐工作区复用纪律与 CS6 全局宿主/排队约束）。
 
 ## 硬约束
 
@@ -12,6 +12,9 @@
 覆盖真实玩家存档、杀外部未知进程、正式 runtime promotion 或破坏性 Git 操作须有显式授权。
 commit/push、外部服务与凭据操作按任务已有授权执行；权限已明确就继续，不重复确认。
 仅新权限、不可逆取舍或必要的人类感官验收才中断，见 [人类注意力约束](agentsDoc/human-care.md)。
+
+**工作区。** 单线施工优先复用已核对的主检出（通常为 `main`）或本任务已有树；存在路径无重叠的他人未提交改动时用局部暂存，不因此新建工作树。
+单会话最多持有 1 棵附加树（非美术隔离优先 `sparse-checkout`）；隔离测试档、候选或证据不复制仓库。新建前与结束时执行[工作树纪律](docs/contribution-workflow.md#worktree-policy)，含脚本代建树。
 
 **证据不升级。** 源码成立、候选构建、实际运行、专项体验和正式部署是不同结论。
 保留 `compiled → candidate_built → candidate_executed → e2e_verified → promoted → standard_entry_verified`
@@ -33,6 +36,7 @@ marker 只结束等待，不证明编译成功；要求本轮新鲜 Compiler `0/
 publish 模式不出 trace 属正常；TestLoader 必须有本轮 suite 行为证据，Output Panel 副本不能称 trace。
 编译锁、scratch 恢复、异常 marker 不得靠删除锁或备份绕过。
 执行前读 [编译验证](agentsDoc/testing-guide.md#as2) 和 [CS6 操作](scripts/FlashCS6自动化编译.md)。
+同机多会话共享 CS6，编译入口按机器级锁自动有界排队并复用全局宿主账本；自动化冷启动且无人工/脏文档的宿主支持自动轮换与释放。遇人工或未保存文档仍保留现场，避免多会话各自要求用户关窗。
 
 **正式 runtime 是独立授权路径。** 文档/数据/Flash/XFL/Web-only 改动不自动触发 runtime 发布；native source-ahead 也不等于必须部署。
 只有部署闭包变更且获得发布授权才走 immutable request、受控源码 tag、local X509 与真实独立故障域 builder、

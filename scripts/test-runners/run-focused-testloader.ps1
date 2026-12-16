@@ -28,7 +28,9 @@ param(
     [switch]$OwnedDisposableSolHost,
     [switch]$OwnedSceneReviveHost,
     [string]$SolFixtureConfigPath = '',
-    [switch]$ExportAssetBitmaps
+    [switch]$ExportAssetBitmaps,
+    [ValidateRange(0, 3600)]
+    [int]$LockWaitSeconds = 300
 )
 
 $ErrorActionPreference = 'Stop'
@@ -143,9 +145,9 @@ try {
 } finally {
     $repoHasher.Dispose()
 }
-$compileMutex = [System.Threading.Mutex]::new(
-    $false, 'Local\CF7_FlashCompile_' + $repoHash)
-$compileMutexAcquired = $false
+$compileMutex = $null
+$machineCompileMutex = $null
+$activeLockMetaPath = $null
 $followImportCopy = $null
 $followImportHash = $null
 $compileLease = $null
@@ -202,9 +204,6 @@ if ($AutoStopReadOnlyPlayer -or $OwnedReadOnlyHost) {
         'sam4-weapons' = 'org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTest,org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannonTest'
         'd12-bastion' = 'org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.D12BastionControllerTest'
         'stage-intro' = 'org.flashNight.arki.scene.StageIntroServiceTest,org.flashNight.arki.ui.SceneTransitionServiceTest,org.flashNight.arki.scene.BookComicServiceTest,org.flashNight.arki.scene.BookComicSequenceTest,org.flashNight.arki.scene.Cf6BookRunStoryTest,org.flashNight.arki.scene.Cf6TutorialTurretServiceTest,org.flashNight.arki.scene.BookRunRulesTest'
-    }
-    if ($OwnedReadOnlyHost -and @(Get-Process -Name Flash -ErrorAction SilentlyContinue).Count -gt 0) {
-        throw 'OwnedReadOnlyHost requires a fresh host; an existing editor is preserved.'
     }
     # 这些 fixture 的附加源码也需要匹配已审阅的清单。
     $approvedAdditional = switch -CaseSensitive ($DomainId) {
@@ -337,9 +336,6 @@ if ($OwnedSceneReviveHost) {
         ($AdditionalAsRelativePaths -join ',') -cne 'scripts/类定义/org/flashNight/arki/scene/StageRunSession.as,scripts/类定义/org/flashNight/arki/unit/Action/Huofeng/HuofengRunState.as') {
         throw 'Owned scene host requires the exact scene-revive fixture.'
     }
-    if (@(Get-Process -Name Flash -ErrorAction SilentlyContinue).Count -gt 0) {
-        throw 'Owned scene host requires a fresh editor. Existing editors are preserved.'
-    }
 }
 if ($OwnedDisposableSolHost) {
     $ownedSolSuites=@{
@@ -350,7 +346,6 @@ if ($OwnedDisposableSolHost) {
         -or ($SuiteFqns -join ',') -cne $ownedSolSuites[$DomainId] `
         -or $TemplateRelativePath -cne ('scripts/test-runners/'+$DomainId+'/TestLoader.as.template') `
         -or $CompileTargetRelativePath -or $AdditionalAsRelativePaths.Count -gt 0) { throw 'Owned SOL host is restricted to the reviewed unique-slot fixture.' }
-    if(@(Get-Process -Name Flash -ErrorAction SilentlyContinue).Count -gt 0) { throw 'Owned SOL host requires a fresh editor; existing editors are preserved.' }
     $solFixtureJson=[IO.File]::ReadAllText((Resolve-Path -LiteralPath $SolFixtureConfigPath).Path,[Text.Encoding]::UTF8)
     $solFixture=$solFixtureJson | ConvertFrom-Json
     if($solFixture.slot -cnotmatch '^cf7_env_set_[0-9a-f]{20}$' -or $solFixture.metadata.slot -cne $solFixture.slot `
@@ -358,17 +353,10 @@ if ($OwnedDisposableSolHost) {
 }
 
 try {
-    try {
-        $compileMutexAcquired = $compileMutex.WaitOne(0)
-    } catch [System.Threading.AbandonedMutexException] {
-        $compileMutexAcquired = $true
-        Write-FocusedBehaviorUncertain `
-            -Reason 'focused runner observed abandoned compile mutex'
-        throw 'A previous compile abandoned the repository mutex. Confirm Flash/JSFL stopped and clear late markers before retrying.'
-    }
-    if (-not $compileMutexAcquired) {
-        throw 'Another Flash compile is using this repository; refusing to install a temporary TestLoader.'
-    }
+    $effectiveLockWait = if ($PSBoundParameters.ContainsKey('LockWaitSeconds')) { $LockWaitSeconds } else { Get-Cf7LockWaitSeconds -DefaultSeconds $LockWaitSeconds }
+    $compileMutex = Enter-Cf7HostMutex ('Local\CF7_FlashCompile_' + $repoHash) $projectDir -WaitSeconds $effectiveLockWait
+    $machineCompileMutex = Enter-Cf7HostMutex 'Local\CF7_FlashCompile_MachineGlobal' $projectDir -WaitSeconds $effectiveLockWait
+    $activeLockMetaPath = Write-Cf7ActiveLockMetadata -ProjectRoot $projectDir -Operation ('focused:' + $DomainId)
     if (Test-Path -LiteralPath $uncertainMarker) {
         throw 'Compile state is uncertain. Inspect the existing request token, host identity and late evidence before another run.'
     }
@@ -455,8 +443,10 @@ try {
         $started = [System.DateTime]::UtcNow
 
         $previousCompileLease = $env:CF7_FLASH_COMPILE_LEASE
+        $previousMachineLease = $env:CF7_FLASH_MACHINE_LEASE
         try {
             $env:CF7_FLASH_COMPILE_LEASE = $compileLease
+            $env:CF7_FLASH_MACHINE_LEASE = $compileLease
             $targetArgs = @('-Target', 'test')
             if ($CompileTargetRelativePath) {
                 $targetArgs = @('-Target', $CompileTargetRelativePath, '-VerifySwf', $CompileSwfRelativePath)
@@ -468,6 +458,11 @@ try {
                 Remove-Item Env:CF7_FLASH_COMPILE_LEASE -ErrorAction SilentlyContinue
             } else {
                 $env:CF7_FLASH_COMPILE_LEASE = $previousCompileLease
+            }
+            if ($null -eq $previousMachineLease) {
+                Remove-Item Env:CF7_FLASH_MACHINE_LEASE -ErrorAction SilentlyContinue
+            } else {
+                $env:CF7_FLASH_MACHINE_LEASE = $previousMachineLease
             }
         }
         if ($LASTEXITCODE -ne 0) {
@@ -676,9 +671,10 @@ try {
                     [IO.File]::Delete($followImportCopy)
                 }
             } finally {
-                if ($compileMutexAcquired) { $compileMutex.ReleaseMutex() }
+                if ($activeLockMetaPath) { Clear-Cf7ActiveLockMetadata -MetadataPath $activeLockMetaPath }
+                if ($machineCompileMutex) { $machineCompileMutex.ReleaseMutex(); $machineCompileMutex.Dispose() }
+                if ($compileMutex) { $compileMutex.ReleaseMutex(); $compileMutex.Dispose() }
             }
-            $compileMutex.Dispose()
             if ($scratchTransaction -and
                 (Test-Path -LiteralPath $scratchTransaction.MarkerPath)) {
                 Write-Warning ("TestLoader scratch transaction remains blocked; recovery backup: {0}" -f
