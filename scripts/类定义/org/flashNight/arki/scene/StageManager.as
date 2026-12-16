@@ -711,6 +711,8 @@ class org.flashNight.arki.scene.StageManager {
                 return;
             }
         }
+        // wavesStarted 是初始化闩；init 先建立可恢复的轮，再由 WaveSpawner 在
+        // 聚合暂停解除后的有效游戏帧提交首波配额/出生门/HUD/WaveStarted。
         gate.wavesStarted=true;
         if(currentStageInfo.waveInfo!=null) spawner.init(currentStageInfo);
         org.flashNight.arki.scene.StageIntroService.noteStart("waves_initialized");
@@ -1139,7 +1141,10 @@ class org.flashNight.arki.scene.StageManager {
 
     /** 每帧在 WaveSpawner.tick() 之后调用，使同帧通关优先于超时。 */
     public function tick():Void {
-        if (isActive && !isFinished && !isFailed && _root.暂停 !== true) {
+        if (org.flashNight.arki.dialogue.NativeDialogueService.isCompletingStage()) return;
+        if (isActive && !isFinished && !isFailed && _root.暂停 !== true
+                && _root.server.gameFrameAdvanced !== false
+                && gameworld.__stageIntroExecutionHeld !== true && gameworld.__combatAdmitted !== false) {
             StageRunSession.tick();
             if (!isCleared && gameworld != null && ++secondaryClock >= 15) {
                 secondaryClock = 0;
@@ -1160,7 +1165,8 @@ class org.flashNight.arki.scene.StageManager {
         }
         if (!isActive || isCleared || isFinished || isFailed
                 || gameworld == null || timePoolController == null
-                || _root.暂停 === true) {
+                || _root.暂停 === true || _root.server.gameFrameAdvanced === false
+                || gameworld.__stageIntroExecutionHeld === true || gameworld.__combatAdmitted === false) {
             return;
         }
 

@@ -122,7 +122,7 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponAmmoDataTest {
             check(typeof item.data.overload.chamber=="number" && typeof item.data.overload.ghost=="number","XML parser preserves numeric quota types "+key);
             if(item.data.overload.ghost>0)ghosts++;
         }
-        same(49,shotguns,"all shotgun records covered");
+        same(50,shotguns,"all shotgun records covered");
         same(9,ghosts,"ghost whitelist not inferred from tube or semi-auto");
     }
 

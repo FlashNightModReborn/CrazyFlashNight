@@ -166,6 +166,17 @@ if ($AutoStopReadOnlyPlayer -or $OwnedReadOnlyHost) {
     # This closed list is reviewed as in-memory/read-only fixture code. It never
     # covers real save, purchase, reward, or other DeliveryUnknown recovery.
     $readOnlySuites = @{
+        'wave-capacity' = 'org.flashNight.arki.scene.WaveCapacityLifecycleTest'
+        'wave-transaction' = 'org.flashNight.arki.scene.WaveTransactionTest'
+        'wave-spawn-wheel' = 'org.flashNight.arki.scene.WaveSpawnWheelLivenessTest'
+        'stage-m-control-room' = 'org.flashNight.arki.scene.StageMControlRoomTest'
+        'stage-time-pool' = 'org.flashNight.arki.scene.StageTimePoolControllerTest'
+        'native-dialogue' = 'org.flashNight.arki.dialogue.NativeDialogueServiceTest'
+        'cf6-fixed-roster' = 'org.flashNight.arki.scene.WaveSpawnWheelLivenessTest,org.flashNight.arki.scene.Cf6SoldierRosterTest'
+        'cf6-field-repair' = 'org.flashNight.arki.scene.WaveSpawnWheelLivenessTest,org.flashNight.arki.scene.Cf6TutorialTurretServiceTest,org.flashNight.arki.unit.Action.Shoot.WeaponAmmoRuntimeTest,org.flashNight.arki.unit.Action.Shoot.WeaponAmmoDataTest'
+        'armor-break-zombie' = 'org.flashNight.arki.unit.UnitAI.Custom.ArmorBreakZombieControllerTest'
+        'cf6-guard' = 'org.flashNight.arki.unit.Action.Melee.Cf6GuardAssetTest'
+        'cf6-elder' = 'org.flashNight.arki.unit.Action.Melee.Cf6ElderAssetTest'
         'infrastructure-debt' = 'org.flashNight.dev.InfrastructureDebtTest,org.flashNight.dev.InventorySortDebtTest,org.flashNight.dev.ProductionDomainDebtTest'
         'world-lighting' = 'org.flashNight.arki.weather.WorldLightingBridgeTest,org.flashNight.arki.weather.NightVisionUnitTintTest,org.flashNight.neur.Server.test.CaptureRecoveryPauseTest'
         'scheduler-debt' = 'org.flashNight.dev.SchedulerDebtTest'
@@ -197,6 +208,60 @@ if ($AutoStopReadOnlyPlayer -or $OwnedReadOnlyHost) {
     }
     # 这些 fixture 的附加源码也需要匹配已审阅的清单。
     $approvedAdditional = switch -CaseSensitive ($DomainId) {
+        'wave-capacity' {
+            @(
+                'scripts/类定义/org/flashNight/arki/scene/WaveSpawnLedger.as'
+                'scripts/类定义/org/flashNight/arki/scene/WaveSpawner.as'
+                'scripts/类定义/org/flashNight/arki/scene/WaveCapacityProductionFixture.as'
+                'scripts/类定义/org/flashNight/arki/unit/UnitComponent/Deinitializer/StaticDeinitializer.as'
+            ) -join ','
+        }
+        'wave-transaction' {
+            @(
+                'scripts/类定义/org/flashNight/arki/scene/WaveSpawner.as'
+                'scripts/类定义/org/flashNight/arki/scene/WaveSpawnWheel.as'
+                'scripts/类定义/org/flashNight/arki/scene/WaveSpawnLedger.as'
+                'scripts/类定义/org/flashNight/arki/scene/StageManager.as'
+                'scripts/类定义/org/flashNight/arki/scene/StageInfo.as'
+                'scripts/类定义/org/flashNight/arki/scene/StageEvent.as'
+                'scripts/类定义/org/flashNight/arki/scene/StageTimePoolController.as'
+                'scripts/类定义/org/flashNight/arki/scene/StageReturnFlow.as'
+                'scripts/类定义/org/flashNight/arki/scene/StageRunSession.as'
+                'scripts/类定义/org/flashNight/arki/scene/PlayerSceneLifecycle.as'
+                'scripts/类定义/org/flashNight/arki/dialogue/NativeDialogueService.as'
+                'scripts/类定义/org/flashNight/arki/interaction/NativeInteractionContext.as'
+                'scripts/类定义/org/flashNight/arki/pause/PauseManager.as'
+            ) -join ','
+        }
+        'wave-spawn-wheel' { 'scripts/类定义/org/flashNight/arki/scene/WaveSpawnWheel.as' }
+        'stage-m-control-room' { 'scripts/类定义/org/flashNight/arki/scene/WaveSpawner.as' }
+        'native-dialogue' {
+            @(
+                'scripts/类定义/FastJSON.as'
+                'scripts/类定义/org/flashNight/neur/Server/ServerManager.as'
+                'scripts/类定义/org/flashNight/arki/dialogue/NativeDialogueService.as'
+                'scripts/类定义/org/flashNight/arki/dialogue/NativeDialogueAppearance.as'
+                'scripts/类定义/org/flashNight/arki/pause/PauseManager.as'
+                'scripts/类定义/org/flashNight/boot/BootSequencer.as'
+            ) -join ','
+        }
+        'cf6-fixed-roster' {
+            @(
+                'scripts/类定义/org/flashNight/arki/scene/WaveSpawnWheel.as'
+                'scripts/类定义/org/flashNight/arki/scene/WaveSpawner.as'
+                'scripts/类定义/org/flashNight/arki/scene/Cf6SoldierRoster.as'
+                'scripts/类定义/org/flashNight/arki/scene/Cf6FixedRosterFixture.as'
+            ) -join ','
+        }
+        'cf6-field-repair' {
+            @(
+                'scripts/类定义/org/flashNight/arki/scene/WaveSpawnWheel.as'
+                'scripts/类定义/org/flashNight/arki/scene/Cf6TutorialTurretService.as'
+                'scripts/类定义/org/flashNight/arki/unit/Action/Shoot/WeaponAmmoRuntime.as'
+                'scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Movement/LinearBulletMovement.as'
+            ) -join ','
+        }
+        'armor-break-zombie' { 'scripts\类定义\org\flashNight\arki\unit\UnitAI\Custom\ArmorBreakZombieController.as' }
         'audio-v2' {
             @(
                 'scripts\类定义\org\flashNight\arki\audio\AudioBridge.as'

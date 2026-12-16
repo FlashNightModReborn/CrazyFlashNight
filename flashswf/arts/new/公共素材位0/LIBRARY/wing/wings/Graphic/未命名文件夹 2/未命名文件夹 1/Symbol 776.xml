@@ -1045,8 +1045,7 @@ myxscale = this._xscale;
                     <script><![CDATA[onClipEvent (load)
 {
     ++_root["电梯死亡敌人计数"];
-    --_root.gameworld[_parent["产生源"]]["僵尸型敌人场上实际人数"];
-    --_root.gameworld[_parent["产生源"]]["僵尸型敌人总个数"];
+    _root.敌人函数.释放波次计数(_parent);
     firesound = new Sound();
     firesound.attachSound("girldeadsound" + random(2));
     firesound.start(o, 1);

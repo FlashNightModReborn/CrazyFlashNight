@@ -7,7 +7,16 @@ NS={'x':'http://ns.adobe.com/xfl/2008/'}
 def function(path,name):
     text=path.read_text('utf-8-sig');start=text.index(name+' = function(')
     return text[start:text.index('\n};',start)+3]
-def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+def sha(p):
+    data=p.read_bytes()
+    # Git leaves previously checked out but unchanged CRLF files alone after an
+    # eol=lf attribute update. Hash these two inputs as their canonical blobs.
+    if p.relative_to(ROOT).as_posix() in (
+        'scripts/逻辑/单位函数/单位函数_fs_护盾函数.as',
+        'scripts/类定义/org/flashNight/arki/unit/UnitUtil.as',
+    ):
+        data=data.replace(b'\r\n',b'\n')
+    return hashlib.sha256(data).hexdigest()
 def expected():
     mapfile=ROOT/'scripts/逻辑/关卡系统/关卡系统_lsy_地图元件.as'
     shield=ROOT/'scripts/逻辑/单位函数/单位函数_fs_护盾函数.as'

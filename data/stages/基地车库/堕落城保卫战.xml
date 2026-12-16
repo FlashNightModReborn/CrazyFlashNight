@@ -4,6 +4,8 @@
     </Rewards>
     <SubStage id="0">
         <BasicInformation>
+            <!-- 普通波次友军共享并发预算；总配额与原出生坐标保持不变。 -->
+            <AllyQuantityMax>6</AllyQuantityMax>
             <Background>flashswf/backgrounds/堕落城保卫战1.swf</Background>
             <BGM>
                 <Command>play</Command>
@@ -128,6 +130,7 @@
                         <Level>60</Level>
                         <IsHostile>false</IsHostile>
                         <InstanceName>gazer</InstanceName>
+                        <AllyCapacityExempt>true</AllyCapacityExempt>
                         <x>1700</x>
                         <y>575</y>
                         <Parameters>
@@ -233,6 +236,7 @@
                         <Level>60</Level>
                         <IsHostile>false</IsHostile>
                         <InstanceName>itinerant</InstanceName>
+                        <AllyCapacityExempt>true</AllyCapacityExempt>
                         <SpawnIndex>right</SpawnIndex>
                         <Parameters>
                             <focusHudRole>protect</focusHudRole>
@@ -512,6 +516,9 @@
     </SubStage>
     <SubStage id="1">
         <BasicInformation>
+            <!-- 普通波次友军共享并发预算；总配额与原出生坐标保持不变。 -->
+            <!-- 前两波至多 8 名普通友军。为“学校的支援来了”保留首批 4 台空投的空间。 -->
+            <AllyQuantityMax>12</AllyQuantityMax>
             <Background>flashswf/backgrounds/堕落城保卫战2.swf</Background>
             <PlayerX>1900</PlayerX>
             <PlayerY>600</PlayerY>
@@ -634,6 +641,7 @@
                         <Level>60</Level>
                         <IsHostile>false</IsHostile>
                         <InstanceName>lee</InstanceName>
+                        <AllyCapacityExempt>true</AllyCapacityExempt>
                         <Parameters>
                             <focusHudRole>protect</focusHudRole>
                             <focusHudLabel>lee</focusHudLabel>
@@ -651,6 +659,7 @@
                         <Level>60</Level>
                         <IsHostile>false</IsHostile>
                         <InstanceName>surveyor</InstanceName>
+                        <AllyCapacityExempt>true</AllyCapacityExempt>
                         <x>1000</x>
                         <y>543</y>
                         <Parameters>
@@ -1327,6 +1336,8 @@
     </SubStage>
     <SubStage id="3">
         <BasicInformation>
+            <!-- 普通波次友军共享并发预算；总配额与原出生坐标保持不变。 -->
+            <AllyQuantityMax>6</AllyQuantityMax>
             <Background>flashswf/backgrounds/gk15_1_BG.swf</Background>
             <PlayerX>1700</PlayerX>
             <PlayerY>550</PlayerY>
@@ -1546,6 +1557,7 @@
                         <Level>60</Level>
                         <IsHostile>false</IsHostile>
                         <InstanceName>浮士德</InstanceName>
+                        <AllyCapacityExempt>true</AllyCapacityExempt>
                         <x>1400</x>
                         <y>573</y>
                         <Parameters>
@@ -1610,6 +1622,7 @@
                         <IsHostile>false</IsHostile>
                         <SpawnIndex>left</SpawnIndex>
                         <InstanceName>翅虎</InstanceName>
+                        <AllyCapacityExempt>true</AllyCapacityExempt>
                         <Parameters>
                             <focusHudRole>protect</focusHudRole>
                             <focusHudLabel>翅虎</focusHudLabel>
@@ -1753,6 +1766,7 @@
                         <IsHostile>false</IsHostile>
                         <SpawnIndex>left</SpawnIndex>
                         <InstanceName>火凤</InstanceName>
+                        <AllyCapacityExempt>true</AllyCapacityExempt>
                         <Parameters>
                             <focusHudRole>protect</focusHudRole>
                             <focusHudLabel>火凤</focusHudLabel>
@@ -1841,6 +1855,7 @@
                         <IsHostile>false</IsHostile>
                         <SpawnIndex>left</SpawnIndex>
                         <InstanceName>黑龙</InstanceName>
+                        <AllyCapacityExempt>true</AllyCapacityExempt>
                         <Parameters>
                             <focusHudRole>protect</focusHudRole>
                             <focusHudLabel>黑龙</focusHudLabel>
@@ -1986,6 +2001,8 @@
     </SubStage>
     <SubStage id="4">
         <BasicInformation>
+            <!-- 普通波次友军共享并发预算；总配额与原出生坐标保持不变。 -->
+            <AllyQuantityMax>6</AllyQuantityMax>
             <Background>flashswf/backgrounds/堕落城保卫战4.swf</Background>
             <PlayerX>2000</PlayerX>
             <PlayerY>650</PlayerY>
@@ -2242,6 +2259,7 @@
                         <spritename>特殊友军-保护仪器</spritename>
                         <Name>仪器</Name>
                         <InstanceName>保护仪器</InstanceName>
+                        <AllyCapacityExempt>true</AllyCapacityExempt>
                         <IsHostile>false</IsHostile>
                         <parameters>
                             <threat>30</threat>
@@ -2258,6 +2276,7 @@
                         <Level>60</Level>
                         <IsHostile>false</IsHostile>
                         <InstanceName>吉他</InstanceName>
+                        <AllyCapacityExempt>true</AllyCapacityExempt>
                         <Parameters>
                             <focusHudRole>protect</focusHudRole>
                             <focusHudLabel>吉他</focusHudLabel>
@@ -2275,6 +2294,7 @@
                         <Level>60</Level>
                         <IsHostile>false</IsHostile>
                         <InstanceName>键盘</InstanceName>
+                        <AllyCapacityExempt>true</AllyCapacityExempt>
                         <Parameters>
                             <focusHudRole>protect</focusHudRole>
                             <focusHudLabel>键盘</focusHudLabel>
@@ -2292,6 +2312,7 @@
                         <Level>60</Level>
                         <IsHostile>false</IsHostile>
                         <InstanceName>主唱</InstanceName>
+                        <AllyCapacityExempt>true</AllyCapacityExempt>
                         <Parameters>
                             <focusHudRole>protect</focusHudRole>
                             <focusHudLabel>主唱</focusHudLabel>
@@ -2308,6 +2329,7 @@
                         <Quantity>1</Quantity>
                         <Level>60</Level>
                         <InstanceName>tomboy</InstanceName>
+                        <AllyCapacityExempt>true</AllyCapacityExempt>
                         <Parameters>
                             <focusHudRole>protect</focusHudRole>
                             <focusHudLabel>Tomboy</focusHudLabel>

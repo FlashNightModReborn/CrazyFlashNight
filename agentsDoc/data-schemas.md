@@ -121,6 +121,12 @@ CF6 重制单位按系列归入 `data/enemy_properties/CF6重制敌人.xml`，�
 
 未声明时保留兼容行为：`hasDressup===true` 或 `主角-*` 类型生成纸娃娃与装备快照，并保留个体记录。终结者 T800、二足型机器人和 Codex 黑仔已声明固定外观；共用模板的终结者各兵种配置自动继承。该规则只用于新生成的快照，不重写已冻结、已持久化战报或其 fingerprint。
 
+### SubStage 波次友军共享容量
+
+`BasicInformation/AllyQuantityMax` 是可选非负整数，缺省或 `0` 保持不限量；正数让该子图各波次的普通友军共享在场预算。
+波次 `Enemy/AllyCapacityExempt=true` 只豁免这一共享预算，仍受数字出生点局部容量约束；名字、保护 HUD 和死亡事件不隐式豁免。
+字段位置、`CaseSwitch`、事件演员边界及校验/普查命令由 [关卡作者说明](../data/stages/README.md#波次友军共享容量) 维护。
+
 ### GameStage 跨 SubStage 计时池
 
 `data/stages/**/*.xml` 可在一个 `GameStage` 内声明会话级 `TimePools`，并由任意 `SubStage` 直接引用零到多个池。未声明 `TimePools` 的旧关卡保持原行为；计时状态不写存档或 `tasks_to_do`，离开、失败、完成、重开或返回基地时清空。

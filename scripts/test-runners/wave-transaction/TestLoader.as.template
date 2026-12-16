@@ -1,0 +1,3 @@
+﻿trace("FocusedTestRunId wave-transaction Start: __FOCUSED_RUN_ID__");
+org.flashNight.arki.scene.WaveTransactionTest.runAllTests();
+trace("FocusedTestRunId wave-transaction Complete: __FOCUSED_RUN_ID__");

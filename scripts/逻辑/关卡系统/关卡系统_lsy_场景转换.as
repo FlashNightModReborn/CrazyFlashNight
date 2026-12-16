@@ -454,7 +454,11 @@ _root.加载游戏世界人物 = function(id:String, name:String, depth:Number, 
 		initObject.兵种 = id;
 	}
     var nest:Object=_root.gameworld.__noahMotherEncounter;
-    if(nest!=null && !nest.acceptSpawn(id,initObject))return null;
+    if(nest!=null && !nest.acceptSpawn(id,initObject)) {
+        // 仅既有遭遇准入拒绝允许重试；attach 缺失/初始化失败不能伪装成容量满。
+        if(initObject.__waveSpawnTicket != undefined) initObject.__waveSpawnTicket.retryable = true;
+        return null;
+    }
     org.flashNight.arki.scene.PlayerSceneLifecycle.prepareSpawn(id,name,initObject);
 	// Only a newly born, currently controlled historical-CF6 hero gets mask history.
 	// Existing actors and other routes are never retroactively declared mask-free.

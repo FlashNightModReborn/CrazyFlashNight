@@ -13,7 +13,7 @@
     60~180秒 波次2：空波次计时；
     180秒时  WaveFinished(2)：虎妙重新入场 + 对话（场上存活敌人<1 则不触发）；
     180秒后  波次3：无限时波次，直到混沌王死亡；
-    混沌王死亡 UnitDeath(混沌王)：结束对话 + StageProgress Finish 立即结算，
+    混沌王死亡 UnitDeath(混沌王)：收尾对白完成后由 ChaosKingDialogueFinished 结算，
     因此无论玩家在第几秒击杀，都会跳过后续定时节点直接收尾。
   MinAliveEnemies 为 StageEvent 可选通用条件：<MinAliveEnemies>n</MinAliveEnemies>，
   场上存活敌人数 >= n 时事件才允许触发（缺失/<=0 = 不限制）。
@@ -189,6 +189,12 @@
                 <Char>虎妙</Char>
                 <Text>当然，没钱的活我可不随便接。</Text>
             </Dialogue>
+            <FollowingEvent>
+                <EventName>ChaosKingDialogueFinished</EventName>
+            </FollowingEvent>
+        </Event>
+        <Event>
+            <EventName>ChaosKingDialogueFinished</EventName>
             <StageProgress>Finish</StageProgress>
         </Event>
     </SubStage>
