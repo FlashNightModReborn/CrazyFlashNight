@@ -1,4 +1,4 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="sprite/Symbol 1000" itemID="6577b699-00000c05" lastModified="1769694921" lastUniqueIdentifier="16">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="sprite/Symbol 1000" itemID="6577b699-00000c05" lastModified="1797430630" lastUniqueIdentifier="16">
   <timeline>
     <DOMTimeline name="Symbol 1000">
       <layers>
@@ -236,7 +236,7 @@ else if(_parent.格斗架势 == true)
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 5" color="#E05494">
+        <DOMLayer name="Layer 5" color="#E05494" current="true" isSelected="true">
           <frames>
             <DOMFrame index="0" duration="45" keyMode="9728">
               <elements>
@@ -270,7 +270,7 @@ else if(_parent.格斗架势 == true)
             </DOMFrame>
             <DOMFrame index="51" duration="29" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="sprite/Symbol 847" centerPoint3DX="-16.2" centerPoint3DY="-98">
+                <DOMSymbolInstance libraryItemName="sprite/Symbol 847" selected="true" centerPoint3DX="-16.2" centerPoint3DY="-98">
                   <matrix>
                     <Matrix a="0.83026123046875" b="0.172409057617188" c="-0.172409057617188" d="0.83026123046875" tx="-34.65" ty="-155.75"/>
                   </matrix>
@@ -652,11 +652,11 @@ else if(_parent.格斗架势 == true)
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 13" color="#CADF77" current="true" isSelected="true">
+        <DOMLayer name="Layer 13" color="#CADF77">
           <frames>
             <DOMFrame index="0" duration="45" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="sprite/Symbol 872" selected="true" centerPoint3DX="61.25" centerPoint3DY="-142.5">
+                <DOMSymbolInstance libraryItemName="sprite/Symbol 872" centerPoint3DX="61.25" centerPoint3DY="-142.5">
                   <matrix>
                     <Matrix a="0.915084838867188" b="0.310546875" c="-0.310546875" d="0.915084838867188" tx="29.75" ty="-183.75"/>
                   </matrix>

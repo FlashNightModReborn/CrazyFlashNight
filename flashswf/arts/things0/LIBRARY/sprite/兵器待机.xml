@@ -1,6 +1,6 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="sprite/兵器待机" itemID="690df7b1-00000ba7" lastModified="1780960837" lastUniqueIdentifier="21">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="sprite/兵器待机" itemID="690df7b1-00000ba7" lastModified="1797437328" lastUniqueIdentifier="21">
   <timeline>
-    <DOMTimeline name="兵器待机" currentFrame="534" guides='&lt;guidelines&gt;&lt;guideline direction="h"&gt;261&lt;/guideline&gt;&lt;guideline direction="h"&gt;-239&lt;/guideline&gt;&lt;/guidelines&gt;'>
+    <DOMTimeline name="兵器待机" currentFrame="576" guides='&lt;guidelines&gt;&lt;guideline direction="h"&gt;261&lt;/guideline&gt;&lt;guideline direction="h"&gt;-239&lt;/guideline&gt;&lt;/guidelines&gt;'>
       <layers>
         <DOMLayer name="Labels Layer" color="#AD90CF">
           <frames>
@@ -60572,7 +60572,7 @@ else if(_parent.格斗架势 == true)
             </DOMFrame>
             <DOMFrame index="144" duration="22" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/刀-主手" selected="true" centerPoint3DX="-205.45" centerPoint3DY="101.75">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/刀-主手" centerPoint3DX="-205.45" centerPoint3DY="101.75">
                   <matrix>
                     <Matrix a="0.377471923828125" b="-0.916793823242188" c="-0.916793823242188" d="-0.377456665039063" tx="-12.85" ty="32.75"/>
                   </matrix>
@@ -61180,7 +61180,7 @@ else if(_parent.格斗架势 == true)
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="右大腿" color="#D77E93" current="true" isSelected="true" autoNamed="false">
+        <DOMLayer name="右大腿" color="#D77E93" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="29" keyMode="9728">
               <elements>
@@ -62028,13 +62028,13 @@ else if(_parent.格斗架势 == true)
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="左手" color="#05EDA2" autoNamed="false">
+        <DOMLayer name="左手" color="#05EDA2" current="true" isSelected="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="29" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="170.45" centerPoint3DY="-25.9">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" selected="true" centerPoint3DX="166.65" centerPoint3DY="-21.3">
                   <matrix>
-                    <Matrix a="0.843170166015625" b="-0.073455810546875" c="0.073455810546875" d="0.843170166015625" tx="140.95" ty="-47.35"/>
+                    <Matrix a="0.843170166015625" b="-0.073455810546875" c="0.073455810546875" d="0.843170166015625" tx="137.15" ty="-42.75"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -62044,9 +62044,9 @@ else if(_parent.格斗架势 == true)
             </DOMFrame>
             <DOMFrame index="29" duration="22" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="170.45" centerPoint3DY="-25.9">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" selected="true" centerPoint3DX="166.65" centerPoint3DY="-21.3">
                   <matrix>
-                    <Matrix a="0.843170166015625" b="-0.073455810546875" c="0.073455810546875" d="0.843170166015625" tx="140.95" ty="-47.35"/>
+                    <Matrix a="0.843170166015625" b="-0.073455810546875" c="0.073455810546875" d="0.843170166015625" tx="137.15" ty="-42.75"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -62056,9 +62056,9 @@ else if(_parent.格斗架势 == true)
             </DOMFrame>
             <DOMFrame index="51" duration="46" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="85.25" centerPoint3DY="17.65">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" selected="true" centerPoint3DX="81.45" centerPoint3DY="21.2">
                   <matrix>
-                    <Matrix a="0.385299682617188" b="0.730361938476563" c="-0.730361938476563" d="0.385299682617188" tx="55.05" ty="-1.45"/>
+                    <Matrix a="0.385299682617188" b="0.730361938476563" c="-0.730361938476563" d="0.385299682617188" tx="51.25" ty="2.1"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -62080,9 +62080,9 @@ else if(_parent.格斗架势 == true)
             </DOMFrame>
             <DOMFrame index="114" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="85.25" centerPoint3DY="17.65">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="81.45" centerPoint3DY="22.2">
                   <matrix>
-                    <Matrix a="0.385299682617188" b="0.730361938476563" c="-0.730361938476563" d="0.385299682617188" tx="55.05" ty="-1.45"/>
+                    <Matrix a="0.385299682617188" b="0.730361938476563" c="-0.730361938476563" d="0.385299682617188" tx="51.25" ty="3.1"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -62104,9 +62104,9 @@ else if(_parent.格斗架势 == true)
             </DOMFrame>
             <DOMFrame index="144" duration="22" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="170.45" centerPoint3DY="-25.9">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" selected="true" centerPoint3DX="166.65" centerPoint3DY="-21.3">
                   <matrix>
-                    <Matrix a="0.843170166015625" b="-0.073455810546875" c="0.073455810546875" d="0.843170166015625" tx="140.95" ty="-47.35"/>
+                    <Matrix a="0.843170166015625" b="-0.073455810546875" c="0.073455810546875" d="0.843170166015625" tx="137.15" ty="-42.75"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -62116,9 +62116,9 @@ else if(_parent.格斗架势 == true)
             </DOMFrame>
             <DOMFrame index="166" duration="46" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="85.25" centerPoint3DY="17.65">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" selected="true" centerPoint3DX="80.45" centerPoint3DY="23.2">
                   <matrix>
-                    <Matrix a="0.385299682617188" b="0.730361938476563" c="-0.730361938476563" d="0.385299682617188" tx="55.05" ty="-1.45"/>
+                    <Matrix a="0.385299682617188" b="0.730361938476563" c="-0.730361938476563" d="0.385299682617188" tx="50.25" ty="4.1"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -62140,9 +62140,9 @@ else if(_parent.格斗架势 == true)
             </DOMFrame>
             <DOMFrame index="229" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="85.25" centerPoint3DY="17.65">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="81.45" centerPoint3DY="23.2">
                   <matrix>
-                    <Matrix a="0.385299682617188" b="0.730361938476563" c="-0.730361938476563" d="0.385299682617188" tx="55.05" ty="-1.45"/>
+                    <Matrix a="0.385299682617188" b="0.730361938476563" c="-0.730361938476563" d="0.385299682617188" tx="51.25" ty="4.1"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -62156,9 +62156,9 @@ else if(_parent.格斗架势 == true)
           <frames>
             <DOMFrame index="0" duration="29" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="86.5" centerPoint3DY="-0.7">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" selected="true" centerPoint3DX="82.7" centerPoint3DY="3.9">
                   <matrix>
-                    <Matrix a="0.0965423583984375" b="-0.838912963867188" c="0.838912963867188" d="0.0965423583984375" tx="69.05" ty="-56.35"/>
+                    <Matrix a="0.0965423583984375" b="-0.838912963867188" c="0.838912963867188" d="0.0965423583984375" tx="65.25" ty="-51.75"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -62168,9 +62168,9 @@ else if(_parent.格斗架势 == true)
             </DOMFrame>
             <DOMFrame index="29" duration="22" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="86.5" centerPoint3DY="-0.7">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" selected="true" centerPoint3DX="82.7" centerPoint3DY="3.9">
                   <matrix>
-                    <Matrix a="0.0965423583984375" b="-0.838912963867188" c="0.838912963867188" d="0.0965423583984375" tx="69.05" ty="-56.35"/>
+                    <Matrix a="0.0965423583984375" b="-0.838912963867188" c="0.838912963867188" d="0.0965423583984375" tx="65.25" ty="-51.75"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -62180,9 +62180,9 @@ else if(_parent.格斗架势 == true)
             </DOMFrame>
             <DOMFrame index="51" duration="46" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="62.65" centerPoint3DY="-13.35">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" selected="true" centerPoint3DX="58.85" centerPoint3DY="-9.8">
                   <matrix>
-                    <Matrix a="0.84326171875" b="-0.0944366455078125" c="0.099395751953125" d="0.788665771484375" tx="44.35" ty="-64.25"/>
+                    <Matrix a="0.84326171875" b="-0.0944366455078125" c="0.099395751953125" d="0.788665771484375" tx="40.55" ty="-60.7"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -62204,9 +62204,9 @@ else if(_parent.格斗架势 == true)
             </DOMFrame>
             <DOMFrame index="114" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="62.65" centerPoint3DY="-13.35">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="58.85" centerPoint3DY="-8.8">
                   <matrix>
-                    <Matrix a="0.84326171875" b="-0.0944366455078125" c="0.099395751953125" d="0.788665771484375" tx="44.35" ty="-64.25"/>
+                    <Matrix a="0.84326171875" b="-0.0944366455078125" c="0.099395751953125" d="0.788665771484375" tx="40.55" ty="-59.7"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -62228,9 +62228,9 @@ else if(_parent.格斗架势 == true)
             </DOMFrame>
             <DOMFrame index="144" duration="22" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="86.5" centerPoint3DY="-0.7">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" selected="true" centerPoint3DX="82.7" centerPoint3DY="3.9">
                   <matrix>
-                    <Matrix a="0.0965423583984375" b="-0.838912963867188" c="0.838912963867188" d="0.0965423583984375" tx="69.05" ty="-56.35"/>
+                    <Matrix a="0.0965423583984375" b="-0.838912963867188" c="0.838912963867188" d="0.0965423583984375" tx="65.25" ty="-51.75"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -62240,9 +62240,9 @@ else if(_parent.格斗架势 == true)
             </DOMFrame>
             <DOMFrame index="166" duration="46" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="62.65" centerPoint3DY="-13.35">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" selected="true" centerPoint3DX="57.85" centerPoint3DY="-7.8">
                   <matrix>
-                    <Matrix a="0.84326171875" b="-0.0944366455078125" c="0.099395751953125" d="0.788665771484375" tx="44.35" ty="-64.25"/>
+                    <Matrix a="0.84326171875" b="-0.0944366455078125" c="0.099395751953125" d="0.788665771484375" tx="39.55" ty="-58.7"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -62264,9 +62264,9 @@ else if(_parent.格斗架势 == true)
             </DOMFrame>
             <DOMFrame index="229" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="62.65" centerPoint3DY="-13.35">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="58.85" centerPoint3DY="-7.8">
                   <matrix>
-                    <Matrix a="0.84326171875" b="-0.0944366455078125" c="0.099395751953125" d="0.788665771484375" tx="44.35" ty="-64.25"/>
+                    <Matrix a="0.84326171875" b="-0.0944366455078125" c="0.099395751953125" d="0.788665771484375" tx="40.55" ty="-58.7"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -62280,9 +62280,9 @@ else if(_parent.格斗架势 == true)
           <frames>
             <DOMFrame index="0" duration="29" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="74.75" centerPoint3DY="-71.8">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" selected="true" centerPoint3DX="70.95" centerPoint3DY="-67.2">
                   <matrix>
-                    <Matrix a="0.825958251953125" b="-0.1776123046875" c="0.1776123046875" d="0.825958251953125" tx="51.1" ty="-138.9"/>
+                    <Matrix a="0.825958251953125" b="-0.1776123046875" c="0.1776123046875" d="0.825958251953125" tx="47.3" ty="-134.3"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -62292,9 +62292,9 @@ else if(_parent.格斗架势 == true)
             </DOMFrame>
             <DOMFrame index="29" duration="22" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="74.75" centerPoint3DY="-71.8">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" selected="true" centerPoint3DX="70.95" centerPoint3DY="-67.2">
                   <matrix>
-                    <Matrix a="0.825958251953125" b="-0.1776123046875" c="0.1776123046875" d="0.825958251953125" tx="51.1" ty="-138.9"/>
+                    <Matrix a="0.825958251953125" b="-0.1776123046875" c="0.1776123046875" d="0.825958251953125" tx="47.3" ty="-134.3"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -62304,9 +62304,9 @@ else if(_parent.格斗架势 == true)
             </DOMFrame>
             <DOMFrame index="51" duration="46" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="65" centerPoint3DY="-83.8">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" selected="true" centerPoint3DX="61.2" centerPoint3DY="-80.25">
                   <matrix>
-                    <Matrix a="0.84600830078125" b="0.0599822998046875" c="-0.0599822998046875" d="0.84600830078125" tx="44.4" ty="-152.25"/>
+                    <Matrix a="0.84600830078125" b="0.0599822998046875" c="-0.0599822998046875" d="0.84600830078125" tx="40.6" ty="-148.7"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -62316,7 +62316,7 @@ else if(_parent.格斗架势 == true)
             </DOMFrame>
             <DOMFrame index="97" duration="17" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="65" centerPoint3DY="-87.7">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" selected="true" centerPoint3DX="65" centerPoint3DY="-87.7">
                   <matrix>
                     <Matrix a="0.84600830078125" b="0.0599822998046875" c="-0.0599822998046875" d="0.84600830078125" tx="44.4" ty="-156.15"/>
                   </matrix>
@@ -62328,9 +62328,9 @@ else if(_parent.格斗架势 == true)
             </DOMFrame>
             <DOMFrame index="114" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="65" centerPoint3DY="-83.8">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="61.2" centerPoint3DY="-79.25">
                   <matrix>
-                    <Matrix a="0.84600830078125" b="0.0599822998046875" c="-0.0599822998046875" d="0.84600830078125" tx="44.4" ty="-152.25"/>
+                    <Matrix a="0.84600830078125" b="0.0599822998046875" c="-0.0599822998046875" d="0.84600830078125" tx="40.6" ty="-147.7"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -62352,9 +62352,9 @@ else if(_parent.格斗架势 == true)
             </DOMFrame>
             <DOMFrame index="144" duration="22" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="74.75" centerPoint3DY="-71.8">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" selected="true" centerPoint3DX="70.95" centerPoint3DY="-67.2">
                   <matrix>
-                    <Matrix a="0.825958251953125" b="-0.1776123046875" c="0.1776123046875" d="0.825958251953125" tx="51.1" ty="-138.9"/>
+                    <Matrix a="0.825958251953125" b="-0.1776123046875" c="0.1776123046875" d="0.825958251953125" tx="47.3" ty="-134.3"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -62364,9 +62364,9 @@ else if(_parent.格斗架势 == true)
             </DOMFrame>
             <DOMFrame index="166" duration="46" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="65" centerPoint3DY="-83.8">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" selected="true" centerPoint3DX="60.2" centerPoint3DY="-78.25">
                   <matrix>
-                    <Matrix a="0.84600830078125" b="0.0599822998046875" c="-0.0599822998046875" d="0.84600830078125" tx="44.4" ty="-152.25"/>
+                    <Matrix a="0.84600830078125" b="0.0599822998046875" c="-0.0599822998046875" d="0.84600830078125" tx="39.6" ty="-146.7"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -62388,9 +62388,9 @@ else if(_parent.格斗架势 == true)
             </DOMFrame>
             <DOMFrame index="229" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="65" centerPoint3DY="-83.8">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="61.2" centerPoint3DY="-78.25">
                   <matrix>
-                    <Matrix a="0.84600830078125" b="0.0599822998046875" c="-0.0599822998046875" d="0.84600830078125" tx="44.4" ty="-152.25"/>
+                    <Matrix a="0.84600830078125" b="0.0599822998046875" c="-0.0599822998046875" d="0.84600830078125" tx="40.6" ty="-146.7"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>

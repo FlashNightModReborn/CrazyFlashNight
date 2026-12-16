@@ -1,19 +1,56 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="sprite/主角/枪械&amp;女体/Symbol 1176" itemID="6597607e-0000089b" linkageExportForAS="true" linkageIdentifier="女变装-裸体左下臂" lastModified="1704196122">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="sprite/主角/枪械&amp;女体/Symbol 1176" itemID="6597607e-0000089b" linkageExportForAS="true" linkageIdentifier="女变装-裸体左下臂" lastModified="1797431097">
   <timeline>
     <DOMTimeline name="Symbol 1176">
       <layers>
-        <DOMLayer name="Layer 1" color="#8876FB" current="true" isSelected="true">
+        <DOMLayer name="图层 2" color="#9933CC" current="true" isSelected="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="shape/Symbol 1175" symbolType="graphic" loop="loop">
-                  <matrix>
-                    <Matrix d="0.99908447265625"/>
-                  </matrix>
-                  <transformationPoint>
-                    <Point/>
-                  </transformationPoint>
-                </DOMSymbolInstance>
+                <DOMShape>
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#EBB498"/>
+                    </FillStyle>
+                    <FillStyle index="2">
+                      <SolidColor color="#D28B5D"/>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke scaleMode="normal" weight="0.8">
+                        <fill>
+                          <SolidColor color="#4F2A11"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                    <StrokeStyle index="2">
+                      <SolidStroke scaleMode="normal" weight="0.4">
+                        <fill>
+                          <SolidColor color="#4F2A11"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                    <StrokeStyle index="3">
+                      <SolidStroke scaleMode="normal" weight="0.4">
+                        <fill>
+                          <SolidColor color="#D28B5D"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge fillStyle0="1" strokeStyle="1" edges="!253 955|226 863!226 863[102 425 256 -198!256 -198[363 -541 301 -847!301 -847|208 -1037"/>
+                    <Edge fillStyle0="1" edges="!208 -1037[126 -1160 -81 -1143"/>
+                    <Edge fillStyle0="1" fillStyle1="2" edges="!-81 -1143[-253 -835 -278 -551!-278 -551[-89 607 -139 828"/>
+                    <Edge fillStyle0="1" fillStyle1="2" strokeStyle="2" edges="!-139 828|-66 1011"/>
+                    <Edge fillStyle0="1" fillStyle1="2" edges="!-66 1011|-69 1142"/>
+                    <Edge fillStyle0="1" edges="!-69 1142[26 1154 173 1114!173 1114[249 1084 253 955"/>
+                    <Edge fillStyle1="2" edges="!-302 -1032[-252 -1131 -81 -1143"/>
+                    <Edge fillStyle1="2" strokeStyle="1" edges="!-226 1023[-188 940 -232 797!-232 797[-217 708 -219 589!-219 589[-255 222 -333 -170!-333 -170[-408 -524 -300 -879!-300 -879|-302 -1032"/>
+                    <Edge fillStyle1="2" edges="!-69 1142[-189 1124 -226 1023"/>
+                    <Edge fillStyle0="1" fillStyle1="1" strokeStyle="3" edges="!-2 -418[-74 -710 215 -825"/>
+                  </edges>
+                </DOMShape>
               </elements>
             </DOMFrame>
           </frames>
