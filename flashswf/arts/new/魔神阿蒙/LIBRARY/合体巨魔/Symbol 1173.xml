@@ -9,18 +9,18 @@
                 <DOMShape isFloating="true">
                   <fills>
                     <FillStyle index="1">
-                      <SolidColor color="#842B35"/>
+                      <SolidColor color="#8F9CA6"/>
                     </FillStyle>
                     <FillStyle index="2">
                       <LinearGradient>
                         <matrix>
                           <Matrix a="0.0751800537109375" b="-0.0036163330078125" c="0.0016937255859375" d="0.0352783203125" tx="122.2" ty="200.1"/>
                         </matrix>
-                        <GradientEntry color="#170914" ratio="0"/>
-                        <GradientEntry color="#3A1B2E" ratio="0.129411764705882"/>
-                        <GradientEntry color="#3A1B2E" ratio="0.443137254901961"/>
-                        <GradientEntry color="#2B1325" ratio="0.713725490196078"/>
-                        <GradientEntry color="#1B0B18" ratio="1"/>
+                        <GradientEntry color="#3B464F" ratio="0"/>
+                        <GradientEntry color="#7C8A94" ratio="0.129411764705882"/>
+                        <GradientEntry color="#7C8A94" ratio="0.443137254901961"/>
+                        <GradientEntry color="#5C6A75" ratio="0.713725490196078"/>
+                        <GradientEntry color="#414D56" ratio="1"/>
                       </LinearGradient>
                     </FillStyle>
                     <FillStyle index="3">
@@ -28,26 +28,26 @@
                         <matrix>
                           <Matrix a="0.082855224609375" d="0.038116455078125" tx="99.9" ty="198.75"/>
                         </matrix>
-                        <GradientEntry color="#170914" ratio="0"/>
-                        <GradientEntry color="#3A1B2E" ratio="0.129411764705882"/>
-                        <GradientEntry color="#3A1B2E" ratio="0.443137254901961"/>
-                        <GradientEntry color="#2B1325" ratio="0.713725490196078"/>
-                        <GradientEntry color="#1B0B18" ratio="1"/>
+                        <GradientEntry color="#3B464F" ratio="0"/>
+                        <GradientEntry color="#7C8A94" ratio="0.129411764705882"/>
+                        <GradientEntry color="#7C8A94" ratio="0.443137254901961"/>
+                        <GradientEntry color="#5C6A75" ratio="0.713725490196078"/>
+                        <GradientEntry color="#414D56" ratio="1"/>
                       </LinearGradient>
                     </FillStyle>
                     <FillStyle index="4">
-                      <SolidColor color="#DD8375"/>
+                      <SolidColor color="#D2D9DF"/>
                     </FillStyle>
                     <FillStyle index="5">
                       <LinearGradient>
                         <matrix>
                           <Matrix a="0" b="0.00860595703125" c="-0.002166748046875" d="0" tx="5.9" ty="189.35"/>
                         </matrix>
-                        <GradientEntry color="#170914" ratio="0"/>
-                        <GradientEntry color="#3A1B2E" ratio="0.129411764705882"/>
-                        <GradientEntry color="#3A1B2E" ratio="0.443137254901961"/>
-                        <GradientEntry color="#2B1325" ratio="0.713725490196078"/>
-                        <GradientEntry color="#1B0B18" ratio="1"/>
+                        <GradientEntry color="#3B464F" ratio="0"/>
+                        <GradientEntry color="#7C8A94" ratio="0.129411764705882"/>
+                        <GradientEntry color="#7C8A94" ratio="0.443137254901961"/>
+                        <GradientEntry color="#5C6A75" ratio="0.713725490196078"/>
+                        <GradientEntry color="#414D56" ratio="1"/>
                       </LinearGradient>
                     </FillStyle>
                   </fills>

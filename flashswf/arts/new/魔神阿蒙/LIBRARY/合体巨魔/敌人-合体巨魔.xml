@@ -1,6 +1,6 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="合体巨魔/敌人-合体巨魔" itemID="679482ad-000008c6" linkageExportForAS="true" linkageIdentifier="敌人-合体巨魔" lastModified="1747143959" lastUniqueIdentifier="2">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="合体巨魔/敌人-合体巨魔" itemID="6b22b66d-0000299f" linkageExportForAS="true" linkageIdentifier="敌人-合体巨魔" lastModified="1797437037" lastUniqueIdentifier="2">
   <timeline>
-    <DOMTimeline name="敌人-普通爆炸僵尸" currentFrame="92">
+    <DOMTimeline name="敌人-合体巨魔">
       <layers>
         <DOMLayer name="Labels Layer" color="#5F5DC6">
           <frames>
@@ -274,7 +274,7 @@
           <frames>
             <DOMFrame index="0" duration="9" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="合体巨魔/Symbol 1196" name="man" centerPoint3DX="51.45" centerPoint3DY="30.95">
+                <DOMSymbolInstance libraryItemName="合体巨魔/Symbol 1196" name="man" selected="true" centerPoint3DX="51.45" centerPoint3DY="30.95">
                   <matrix>
                     <Matrix tx="-19.05" ty="-57.85"/>
                   </matrix>
@@ -335,7 +335,7 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="41" duration="10" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="合体巨魔/Symbol 1214" name="man" centerPoint3DX="109.8" centerPoint3DY="54.35">
+                <DOMSymbolInstance libraryItemName="合体巨魔/Symbol 1214" name="man" selected="true" centerPoint3DX="109.8" centerPoint3DY="54.35">
                   <matrix>
                     <Matrix tx="6.45" ty="-63.5"/>
                   </matrix>

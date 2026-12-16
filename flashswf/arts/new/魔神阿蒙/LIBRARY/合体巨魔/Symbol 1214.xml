@@ -1,8 +1,8 @@
 <DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="合体巨魔/Symbol 1214" itemID="6577efbc-000005c5" lastModified="1716366535" lastUniqueIdentifier="1">
   <timeline>
-    <DOMTimeline name="Symbol 1214" currentFrame="12">
+    <DOMTimeline name="Symbol 1214" currentFrame="21">
       <layers>
-        <DOMLayer name="Script Layer" color="#62EFFF" current="true" isSelected="true">
+        <DOMLayer name="Script Layer" color="#62EFFF">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <Actionscript>
@@ -85,7 +85,7 @@ _root.子弹区域shoot传递(子弹属性);]]></script>
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 4" color="#4B89B0" outline="true" useOutlineView="true">
+        <DOMLayer name="Layer 4" color="#4B89B0" outline="true" current="true" isSelected="true" useOutlineView="true">
           <frames>
             <DOMFrame index="0" duration="9" keyMode="9728">
               <elements/>
@@ -3630,10 +3630,7 @@ _root.子弹区域shoot传递(子弹属性);]]></script>
             <DOMFrame index="0" duration="8" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="8" duration="35" keyMode="9728" soundName="音效/sound599.mp3">
-              <SoundEnvelope>
-                <SoundEnvelopePoint level0="32768" level1="32768"/>
-              </SoundEnvelope>
+            <DOMFrame index="8" duration="35" keyMode="9728">
               <elements/>
             </DOMFrame>
           </frames>
