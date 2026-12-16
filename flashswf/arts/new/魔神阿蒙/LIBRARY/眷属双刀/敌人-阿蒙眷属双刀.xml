@@ -1,6 +1,6 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="眷属双刀/敌人-阿蒙眷属双刀" itemID="6b1e62a6-00001a33" linkageExportForAS="true" linkageIdentifier="敌人-阿蒙眷属双刀" lastModified="1797153446" lastUniqueIdentifier="1">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="眷属双刀/敌人-阿蒙眷属双刀" itemID="6b1e62a6-00001a33" linkageExportForAS="true" linkageIdentifier="敌人-阿蒙眷属双刀" lastModified="1797443331" lastUniqueIdentifier="1">
   <timeline>
-    <DOMTimeline name="敌人-阿蒙眷属双刀" currentFrame="12">
+    <DOMTimeline name="敌人-阿蒙眷属双刀">
       <layers>
         <DOMLayer name="Labels Layer" color="#9F5D91">
           <frames>
@@ -101,7 +101,7 @@
 男_击倒呐喊_库 = ["08_kyo_d_f-22.wav","07_ben_d_f-22.wav","06_cla_d_f-22.wav","04_and_df1-22.wav"];
 
 if(难度档 == undefined || 难度档 == ""){
-	难度档 = "Lv16";
+	难度档 = "超神级";
 }
 初始化敌人模板 = _root.初始化敌人模板;
 初始化敌人模板();]]></script>
@@ -312,7 +312,7 @@ if(难度档 == undefined || 难度档 == ""){
           <frames>
             <DOMFrame index="0" duration="9" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="眷属双刀/Symbol 912" name="man" centerPoint3DX="37.45" centerPoint3DY="18.65">
+                <DOMSymbolInstance libraryItemName="眷属双刀/Symbol 912" name="man" selected="true" centerPoint3DX="37.45" centerPoint3DY="18.65">
                   <matrix>
                     <Matrix tx="-19.05" ty="-57.85"/>
                   </matrix>
@@ -552,6 +552,19 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="120" duration="7" keyMode="9728">
               <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="DOT光环" color="#FF6600" locked="true">
+          <frames>
+            <DOMFrame index="0" duration="129" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="阿蒙/DOT光环/光环" name="DOT光环">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
             </DOMFrame>
           </frames>
         </DOMLayer>

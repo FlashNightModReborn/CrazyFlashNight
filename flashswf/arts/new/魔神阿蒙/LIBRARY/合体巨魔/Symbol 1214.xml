@@ -1,8 +1,8 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="合体巨魔/Symbol 1214" itemID="6577efbc-000005c5" lastModified="1716366535" lastUniqueIdentifier="1">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="合体巨魔/Symbol 1214" itemID="6577efbc-000005c5" lastModified="1797438902" lastUniqueIdentifier="1">
   <timeline>
-    <DOMTimeline name="Symbol 1214" currentFrame="21">
+    <DOMTimeline name="Symbol 1214">
       <layers>
-        <DOMLayer name="Script Layer" color="#62EFFF">
+        <DOMLayer name="Script Layer" color="#62EFFF" current="true" isSelected="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <Actionscript>
@@ -42,11 +42,11 @@
               <Actionscript>
                 <script><![CDATA[var 子弹属性 = _root.子弹属性初始化(this.攻击点);
 子弹属性.声音 = "";
-子弹属性.霰弹值 = 1;
+子弹属性.霰弹值 = 3;
 子弹属性.子弹散射度 = 0;
 子弹属性.发射效果 = "";
-子弹属性.子弹种类 = "近战子弹";
-子弹属性.子弹威力 = _parent.空手攻击力 * 5;
+子弹属性.子弹种类 = "近战联弹";
+子弹属性.子弹威力 = _parent.空手攻击力 * 1;
 子弹属性.子弹速度 = 0;
 子弹属性.击中地图效果 = "";
 子弹属性.Z轴攻击范围 = 30;
@@ -65,7 +65,7 @@ _root.子弹区域shoot传递(子弹属性);]]></script>
 子弹属性.子弹散射度 = 0;
 子弹属性.发射效果 = "";
 子弹属性.子弹种类 = "近战子弹";
-子弹属性.子弹威力 = _parent.空手攻击力 * 5;
+子弹属性.子弹威力 = _parent.空手攻击力 * 1;
 子弹属性.子弹速度 = 0;
 子弹属性.击中地图效果 = "";
 子弹属性.Z轴攻击范围 = 30;
@@ -85,14 +85,14 @@ _root.子弹区域shoot传递(子弹属性);]]></script>
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 4" color="#4B89B0" outline="true" current="true" isSelected="true" useOutlineView="true">
+        <DOMLayer name="Layer 4" color="#4B89B0" outline="true" useOutlineView="true">
           <frames>
             <DOMFrame index="0" duration="9" keyMode="9728">
               <elements/>
             </DOMFrame>
             <DOMFrame index="9" duration="2" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="合体巨魔/透明控件" name="攻击点" centerPoint3DX="-9.15" centerPoint3DY="-9.35">
+                <DOMSymbolInstance libraryItemName="合体巨魔/透明控件" name="攻击点" selected="true" centerPoint3DX="-9.15" centerPoint3DY="-9.35">
                   <matrix>
                     <Matrix a="4.75341796875" d="4.5831298828125" tx="31.45" ty="-72.8"/>
                   </matrix>
