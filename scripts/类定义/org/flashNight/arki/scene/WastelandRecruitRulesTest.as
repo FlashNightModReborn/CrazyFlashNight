@@ -30,7 +30,10 @@ class org.flashNight.arki.scene.WastelandRecruitRulesTest {
         var previous:Object = definition._data, previousItemData:Object = org.flashNight.arki.item.ItemUtil.itemDataDict;
         org.flashNight.arki.item.ItemUtil.itemDataDict = {
             PPK:{name:"PPK",use:"手枪",data:{level:1}}, 消防斧:{name:"消防斧",use:"刀",data:{level:10}},
-            弹簧:{name:"弹簧",use:"材料",data:{}}, 普通hp药剂:{name:"普通hp药剂",use:"药剂",data:{}}
+            弹簧:{name:"弹簧",use:"材料",data:{}}, 普通hp药剂:{name:"普通hp药剂",use:"药剂",price:100,data:{}},
+            普通mp药剂:{name:"普通mp药剂",use:"药剂",price:50,data:{}}, 抗生素:{name:"抗生素",use:"药剂",price:250,data:{}},
+            肾上腺素:{name:"肾上腺素",use:"药剂",price:200,data:{}}, 净化药剂:{name:"净化药剂",use:"药剂",price:6000,data:{}},
+            砒霜:{name:"砒霜",use:"材料",price:5000,data:{}}
         };
         var keys:Array = ["_saveExt", "savePath", "等级", "物品栏", "发布消息", "佣兵个数限制", "同伴数据",
             "可雇佣兵", "隐藏的可雇佣兵", "gameworld", "isEasyMode", "isChallengeMode", "基础身价值", "脸型库", "发型库", "units",
@@ -63,6 +66,13 @@ class org.flashNight.arki.scene.WastelandRecruitRulesTest {
             var run:Object = WastelandRecruitRules.createRun(route, "bookrun_recruit_fixture", "origin_fixture", 1000, 1729);
             check(run != null && run.actor.name === first.name && run.nextMapIndex === 0 && run.outcome === "active",
                 "new run binds random identity and origin");
+            var recruitPrices:Array = WastelandRecruitService.recruitPrices();
+            var hasArsenicPrice:Boolean = false;
+            for (var rp:Number = 0; rp < recruitPrices.length; rp++) if (recruitPrices[rp].name === "砒霜") hasArsenicPrice = true;
+            check(recruitPrices.length === 5 && !hasArsenicPrice, "pre-sortie potion list excludes non-combat arsenic");
+            check(WastelandRecruitService.validLoadout([{name:"普通hp药剂",count:2},{name:"净化药剂",count:1}]) === true
+                && WastelandRecruitService.validLoadout([{name:"砒霜",count:1}]) === false,
+                "pre-sortie loadout accepts combat potions and rejects arsenic");
             var skillActor:Object = org.flashNight.gesh.object.PersistedSnapshot.cloneData(first);
             skillActor.level = 10;
             var jumpTwo:Array = [{name:"小跳",level:2},{name:"兴奋剂",level:0},{name:"铁布衫",level:0}];

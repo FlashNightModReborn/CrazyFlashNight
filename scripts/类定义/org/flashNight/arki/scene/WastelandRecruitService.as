@@ -228,7 +228,7 @@ class org.flashNight.arki.scene.WastelandRecruitService {
         };
     }
     public static function recruitPrices():Array {
-        var names:Array = ["普通hp药剂", "普通mp药剂", "抗生素", "肾上腺素", "净化药剂", "砒霜"];
+        var names:Array = ["普通hp药剂", "普通mp药剂", "抗生素", "肾上腺素", "净化药剂"];
         var result:Array = [];
         for (var i:Number = 0; i < names.length; i++) {
             var data:Object = org.flashNight.arki.item.ItemUtil.getRawItemData(names[i]);
@@ -237,8 +237,8 @@ class org.flashNight.arki.scene.WastelandRecruitService {
         return result;
     }
     public static function validLoadout(value:Object):Boolean {
-        if (!(value instanceof Array) || value.length > 6) return false;
-        var allowed:Object = {普通hp药剂:true, 普通mp药剂:true, 抗生素:true, 肾上腺素:true, 净化药剂:true, 砒霜:true};
+        if (!(value instanceof Array) || value.length > 5) return false;
+        var allowed:Object = {普通hp药剂:true, 普通mp药剂:true, 抗生素:true, 肾上腺素:true, 净化药剂:true};
         var seen:Object = {};
         for (var i:Number = 0; i < value.length; i++) {
             var entry:Object = value[i];

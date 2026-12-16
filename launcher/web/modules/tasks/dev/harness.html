@@ -458,7 +458,7 @@
                                         {slot:9,label:'9'},{slot:10,label:'0'},{slot:11,label:'-'},{slot:12,label:'='}],
                                     starts: ['m0'], maps: maps, routeLength: 6, levelCap: 20,
                                     recruitFee: 1000, money: 10000,
-                                    prices: [{name:'普通hp药剂',price:100},{name:'普通mp药剂',price:50},{name:'砒霜',price:5000}] } } });
+                                    prices: [{name:'普通hp药剂',price:100},{name:'普通mp药剂',price:50},{name:'净化药剂',price:6000}] } } });
                             break;
                         }
                         resp({ success: true, detail: {
@@ -1576,17 +1576,18 @@
             await check('task-ui56', '局前药品：付费数量配置随出发请求提交，不提供局外换装', async function() {
                 await reopenDispatchBoard();
                 await waitFor(function() { return document.querySelector('[data-recruit-drug="普通hp药剂"]'); }, 4000);
+                if (document.querySelector('[data-recruit-drug="砒霜"]')) throw new Error('unexpected non-combat arsenic option');
                 document.querySelector('[data-recruit-drug="普通hp药剂"][data-recruit-delta="1"]').click();
                 document.querySelector('[data-recruit-drug="普通hp药剂"][data-recruit-delta="1"]').click();
-                document.querySelector('[data-recruit-drug="砒霜"][data-recruit-delta="1"]').click();
+                document.querySelector('[data-recruit-drug="净化药剂"][data-recruit-delta="1"]').click();
                 for (var i = 0; i < 6; i++) document.querySelector('.recruit-route-option').click();
-                if (document.querySelector('.dispatch-action-note').textContent.indexOf('6200') < 0)
+                if (document.querySelector('.dispatch-action-note').textContent.indexOf('7200') < 0)
                     throw new Error('unexpected cost: ' + document.querySelector('.dispatch-action-note').textContent);
                 document.querySelector('.recruit-start').click();
                 await waitFor(function() { return !Panels.isOpen(); }, 3000);
                 var loadout = host._lastRecruitStart.loadout;
                 if (!loadout || loadout.length !== 2 || loadout[0].name !== '普通hp药剂' || loadout[0].count !== 2 ||
-                    loadout[1].name !== '砒霜' || loadout[1].count !== 1) throw new Error('task-ui56-debug ' + JSON.stringify({open:Panels.isOpen(), loadout:loadout}));
+                    loadout[1].name !== '净化药剂' || loadout[1].count !== 1) throw new Error('task-ui56-debug ' + JSON.stringify({open:Panels.isOpen(), loadout:loadout}));
                 return true;
             });
 
