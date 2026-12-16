@@ -426,6 +426,42 @@ namespace Launcher.Tests.Guardian
         }
 
         [Fact]
+        public void TryLoadFullBodyForUnitResolvesProtagonistTemplateByUnitKey()
+        {
+            DirectoryInfo repository = new DirectoryInfo(AppContext.BaseDirectory);
+            while (repository != null && !File.Exists(Path.Combine(
+                repository.FullName, "launcher", "CRAZYFLASHER7MercenaryEmpire.csproj")))
+                repository = repository.Parent;
+            Assert.NotNull(repository);
+            string webRoot = Path.Combine(repository.FullName, "launcher", "web");
+            using var owner = new Form();
+            using var task = new ModifierTask(() => true, _ => true);
+            using var surface = new ModifierNativeSurface(owner, webRoot, "owned", task);
+            MethodInfo method = typeof(ModifierNativeSurface).GetMethod(
+                "TryLoadFullBodyForUnit", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.NotNull(method);
+
+            object[] pigArgs = { "联合军.Pig.地铁站NPC", "主角-男", null };
+            Assert.True((bool)method.Invoke(surface, pigArgs));
+            using var pigImage = pigArgs[2] as Image;
+            Assert.NotNull(pigImage);
+            Assert.True(pigImage.Width > 0 && pigImage.Height > 0);
+
+            object[] ancientArgs = { "彩蛋.远古流年.友军", "主角-男", null };
+            Assert.True((bool)method.Invoke(surface, ancientArgs));
+            using var ancientImage = ancientArgs[2] as Image;
+            Assert.NotNull(ancientImage);
+            Assert.True(ancientImage.Width > 0 && ancientImage.Height > 0);
+            Assert.NotEqual(pigImage.Size, ancientImage.Size);
+
+            object[] fallbackArgs = { "不存在的key", "敌人-终结者T800", null };
+            Assert.True((bool)method.Invoke(surface, fallbackArgs));
+            using var fallbackImage = fallbackArgs[2] as Image;
+            Assert.NotNull(fallbackImage);
+            Assert.True(fallbackImage.Width > 0 && fallbackImage.Height > 0);
+        }
+
+        [Fact]
         public void PortraitManifestResolvesAcceptedUnitPortrait()
         {
             DirectoryInfo repository = new DirectoryInfo(AppContext.BaseDirectory);

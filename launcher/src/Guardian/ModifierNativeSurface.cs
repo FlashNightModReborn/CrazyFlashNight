@@ -738,9 +738,13 @@ namespace CF7Launcher.Guardian
         }
 
         private bool TryLoadFullBody(string spriteName, out Image image)
+            => TryLoadFullBodyForUnit(null, spriteName, out image);
+
+        private bool TryLoadFullBodyForUnit(string unitKey, string spriteName, out Image image)
         {
             image = null;
-            if (string.IsNullOrEmpty(spriteName) || string.IsNullOrEmpty(_webRoot)) return false;
+            if ((string.IsNullOrEmpty(unitKey) && string.IsNullOrEmpty(spriteName))
+                || string.IsNullOrEmpty(_webRoot)) return false;
             if (!_fullBodyManifestLoaded)
             {
                 _fullBodyManifestLoaded = true;
@@ -754,22 +758,30 @@ namespace CF7Launcher.Guardian
             }
             if (_fullBodyManifest == null) return false;
 
-            string current = spriteName.Trim();
-            JObject aliases = _fullBodyManifest["aliases"] as JObject;
-            if (aliases != null)
+            JObject entry = null;
+            if (!string.IsNullOrEmpty(unitKey))
             {
-                var seen = new HashSet<string>(StringComparer.Ordinal);
-                int hops = 0;
-                while (hops < 8 && seen.Add(current))
+                entry = (_fullBodyManifest["unitEntries"] as JObject)?[unitKey.Trim()] as JObject;
+            }
+            if (entry == null && !string.IsNullOrEmpty(spriteName))
+            {
+                string current = spriteName.Trim();
+                JObject aliases = _fullBodyManifest["aliases"] as JObject;
+                if (aliases != null)
                 {
-                    string target = Text((aliases[current] as JObject)?["targetPortraitRef"]);
-                    if (string.IsNullOrEmpty(target)) break;
-                    current = target;
-                    hops++;
+                    var seen = new HashSet<string>(StringComparer.Ordinal);
+                    int hops = 0;
+                    while (hops < 8 && seen.Add(current))
+                    {
+                        string target = Text((aliases[current] as JObject)?["targetPortraitRef"]);
+                        if (string.IsNullOrEmpty(target)) break;
+                        current = target;
+                        hops++;
+                    }
                 }
+                entry = (_fullBodyManifest["entries"] as JObject)?[current] as JObject;
             }
 
-            JObject entry = (_fullBodyManifest["entries"] as JObject)?[current] as JObject;
             string url = Text(entry?["url"]);
             if (string.IsNullOrEmpty(url)) return false;
             try
@@ -875,7 +887,8 @@ namespace CF7Launcher.Guardian
                 if (image == null) return;
                 _unitFrames[spriteName] = image;
                 if (_selectedUnit >= 0 && _units != null && _selectedUnit < _units.Count
-                    && string.Equals(_units[_selectedUnit].SpriteName, spriteName, StringComparison.Ordinal))
+                    && string.Equals(_units[_selectedUnit].SpriteName, spriteName, StringComparison.Ordinal)
+                    && _unitFrame == null)
                 {
                     SetUnitFrame(image, spriteName);
                 }
@@ -897,19 +910,25 @@ namespace CF7Launcher.Guardian
             _unitLevel.Text = Math.Max(1, unit.Level).ToString();
             _unitCount.Text = "1";
             _unitFrameSprite = null;
+            string cacheKey = !string.IsNullOrEmpty(unit.Key) ? unit.Key : unit.SpriteName;
             Image cached;
-            if (_unitFrames.TryGetValue(unit.SpriteName, out cached))
+            if (_unitFrames.TryGetValue(cacheKey, out cached))
             {
-                SetUnitFrame(cached, unit.SpriteName);
+                SetUnitFrame(cached, cacheKey);
             }
-            else if (TryLoadFullBody(unit.SpriteName, out cached))
+            else if (TryLoadFullBodyForUnit(unit.Key, unit.SpriteName, out cached))
             {
-                _unitFrames[unit.SpriteName] = cached;
-                SetUnitFrame(cached, unit.SpriteName);
+                _unitFrames[cacheKey] = cached;
+                SetUnitFrame(cached, cacheKey);
             }
             else if (TryLoadPortrait(unit.SpriteName, out cached))
             {
-                _unitFrames[unit.SpriteName] = cached;
+                _unitFrames[cacheKey] = cached;
+                SetUnitFrame(cached, cacheKey);
+            }
+            else if (!string.Equals(cacheKey, unit.SpriteName, StringComparison.Ordinal)
+                && _unitFrames.TryGetValue(unit.SpriteName, out cached))
+            {
                 SetUnitFrame(cached, unit.SpriteName);
             }
             else

@@ -5,7 +5,8 @@
  * 离线生成并审计敌方全身静帧资源（launcher/web/assets/enemy-fullbody/）。
  *
  * 数据真源（只读）：
- *   - launcher/web/assets/enemy-portraits/manifest.json（246 条带原始全角色 SVG 的已审条目 + aliases）
+ *   - launcher/web/assets/enemy-portraits/manifest.json（带原始全角色 SVG 的已审条目 + aliases）
+ *   - tools/enemy-fullbody-sources/sources.json（Flash 原生采集的高清补充全身 PNG 真源）
  *   - data/units/units.json（仅读取 spritename -> height 作为参考身高元数据）
  *
  * 用法：
@@ -16,6 +17,7 @@
 const assert = require('assert');
 const crypto = require('crypto');
 const fs = require('fs');
+const http = require('http');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
@@ -23,6 +25,8 @@ const { spawnSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
 const WEB_ROOT = path.join(ROOT, 'launcher', 'web');
 const PORTRAIT_MANIFEST_PATH = path.join(WEB_ROOT, 'assets', 'enemy-portraits', 'manifest.json');
+const SUPPLEMENT_MANIFEST_PATH = path.join(ROOT, 'tools', 'enemy-fullbody-sources', 'sources.json');
+const DRESSUP_MANIFEST_PATH = path.join(WEB_ROOT, 'assets', 'dressup', 'manifest.json');
 const UNITS_JSON_PATH = path.join(ROOT, 'data', 'units', 'units.json');
 const OUTPUT_DIR = path.join(WEB_ROOT, 'assets', 'enemy-fullbody');
 const SPRITES_DIR = path.join(OUTPUT_DIR, 'sprites');
@@ -30,12 +34,35 @@ const OUTPUT_MANIFEST_PATH = path.join(OUTPUT_DIR, 'manifest.json');
 const PLAYWRIGHT_PATH = path.join(ROOT, 'launcher', 'perf', 'node_modules', 'playwright');
 
 const SCHEMA = 'cf7.enemy-fullbody-manifest.v1';
+const SUPPLEMENT_SCHEMA = 'cf7.enemy-fullbody-sources.v1';
 const GENERATOR = 'tools/bake-enemy-fullbody.js';
 const RENDER_LONG_EDGE = 640;
+const PROTAGONIST_RENDER_SIZE = 768;
 const MAX_DIMENSION = 384;
 const MAX_SINGLE_BYTES = 280 * 1024;
 const MAX_TOTAL_BYTES = 26 * 1024 * 1024;
 const WORKER_COUNT = 4;
+
+// data/units/units.json 中少数历史装备名与防具 XML / dressup manifest 存在别名/笔误差异，
+// 在烘焙层做只读兼容映射，不改动 units.json 真源。
+const UNIT_ITEM_ALIASES = {
+    '远古诛神手套': '黄金骑士牙狼手套',
+    'A兵团战术制式手套': 'A兵团制式战术手套',
+    '三阶黑色皮手套': '黑色皮手套',
+    '褐色圆头皮鞋': '棕色圆头皮鞋'
+};
+
+const WEB_MIME_TYPES = {
+    '.html': 'text/html; charset=utf-8',
+    '.js': 'application/javascript; charset=utf-8',
+    '.css': 'text/css; charset=utf-8',
+    '.json': 'application/json; charset=utf-8',
+    '.png': 'image/png',
+    '.svg': 'image/svg+xml',
+    '.webp': 'image/webp',
+    '.jpg': 'image/jpeg',
+    '.jpeg': 'image/jpeg'
+};
 
 function sha256Hex(buffer) {
     return crypto.createHash('sha256').update(buffer).digest('hex').toUpperCase();
@@ -80,7 +107,7 @@ function collectSourceJobs() {
     const manifest = JSON.parse(fs.readFileSync(PORTRAIT_MANIFEST_PATH, 'utf8'));
     const heights = readUnitHeights();
     const entries = manifest.entries || {};
-    const jobs = [];
+    const jobMap = new Map();
     for (const [portraitRef, entry] of Object.entries(entries)) {
         if (!entry || !entry.variants) continue;
         const variantKey = entry.defaultVariant || Object.keys(entry.variants)[0];
@@ -90,14 +117,44 @@ function collectSourceJobs() {
         if (!svgUrl) continue;
         const svgPath = path.join(WEB_ROOT, ...svgUrl.replace(/^\/+/, '').split('/'));
         if (!fs.existsSync(svgPath)) continue;
-        jobs.push({
+        jobMap.set(portraitRef, {
             portraitRef,
+            sourceKind: 'svg',
             svgUrl,
             svgPath,
-            sourceSvgSha256: normalizedTextSha256(svgPath),
+            flipX: false,
+            sourceSha256: normalizedTextSha256(svgPath),
             unitHeight: heights[portraitRef] || 175
         });
     }
+
+    assert(fs.existsSync(SUPPLEMENT_MANIFEST_PATH),
+        `Missing supplement manifest: ${path.relative(ROOT, SUPPLEMENT_MANIFEST_PATH)}`);
+    const supplement = JSON.parse(fs.readFileSync(SUPPLEMENT_MANIFEST_PATH, 'utf8'));
+    assert.strictEqual(supplement.schema, SUPPLEMENT_SCHEMA, `supplement schema mismatch: ${supplement.schema}`);
+    const supplementManifestSha = normalizedTextSha256(SUPPLEMENT_MANIFEST_PATH);
+    for (const item of Array.isArray(supplement.entries) ? supplement.entries : []) {
+        const ref = String(item && item.portraitRef || '').trim();
+        const relPng = String(item && item.png || '').trim();
+        assert(ref && relPng && item.sha256, `invalid supplement entry: ${JSON.stringify(item)}`);
+        const pngPath = path.join(ROOT, ...relPng.split('/'));
+        assert(fs.existsSync(pngPath), `missing supplement PNG: ${relPng}`);
+        const actualSha = sha256Hex(fs.readFileSync(pngPath));
+        assert.strictEqual(actualSha, item.sha256, `supplement PNG sha256 mismatch for ${ref}`);
+        if (jobMap.has(ref) && item.overridePortraitSvg !== true) {
+            throw new Error(`Supplement entry ${ref} collides with portrait manifest without overridePortraitSvg=true`);
+        }
+        jobMap.set(ref, {
+            portraitRef: ref,
+            sourceKind: 'swf-png',
+            pngPath,
+            flipX: item.flipX === true,
+            sourceSha256: actualSha,
+            unitHeight: heights[ref] || 175
+        });
+    }
+
+    const jobs = Array.from(jobMap.values());
     jobs.sort((a, b) => a.portraitRef.localeCompare(b.portraitRef, 'zh-CN'));
 
     const aliases = Object.create(null);
@@ -109,7 +166,82 @@ function collectSourceJobs() {
             aliases[aliasRef] = { targetPortraitRef: target };
         }
     }
-    return { manifest, jobs, aliases };
+    return { manifest, jobs, aliases, supplementManifestSha };
+}
+
+function collectProtagonistUnitJobs() {
+    assert(fs.existsSync(DRESSUP_MANIFEST_PATH),
+        `Missing dressup manifest: ${path.relative(ROOT, DRESSUP_MANIFEST_PATH)}`);
+    const rawUnits = fs.readFileSync(UNITS_JSON_PATH, 'utf8').replace(/^\uFEFF/, '');
+    const units = JSON.parse(rawUnits);
+    const unitsSourceSha256 = normalizedTextSha256(UNITS_JSON_PATH);
+    const dressupManifestSha256 = normalizedTextSha256(DRESSUP_MANIFEST_PATH);
+
+    const stripEquip = (val) => {
+        if (val === undefined || val === null) return '';
+        const trimmed = String(val).trim();
+        if (!trimmed) return '';
+        const base = trimmed.split('#')[0].trim();
+        if (!base) return '';
+        return UNIT_ITEM_ALIASES[base] || base;
+    };
+
+    const slotPairs = [
+        ['head', 'head'],
+        ['body', 'body'],
+        ['leg', 'leg'],
+        ['hand', 'hand'],
+        ['foot', 'foot'],
+        ['neck', 'neck'],
+        ['长枪', 'primary'],
+        ['手枪', 'secondary'],
+        ['手枪2', 'secondary2'],
+        ['刀', 'melee'],
+        ['手雷', 'grenade']
+    ];
+
+    const protagonistUnits = (Array.isArray(units) ? units : [])
+        .filter(u => u && String(u.spritename || '').trim() === '主角-男' && String(u.key || '').trim())
+        .sort((a, b) => String(a.key).trim().localeCompare(String(b.key).trim(), 'zh-CN'));
+
+    const unitJobs = [];
+    const uniqueMap = new Map();
+
+    for (const unit of protagonistUnits) {
+        const unitKey = String(unit.key).trim();
+        const data = unit.data || {};
+        const gender = data.gender === '女' ? '女' : '男';
+        const face = String(data.face || '').trim() || (gender === '女' ? '女变装-基本脸型' : '男变装-基本脸型');
+        const hair = String(data.hairstyle || '').trim();
+        const equipment = Object.create(null);
+        for (const [slotKey, dataKey] of slotPairs) {
+            const mapped = stripEquip(data[dataKey]);
+            if (mapped) equipment[slotKey] = mapped;
+        }
+        const merc = { gender, face, hair, equipment };
+        const sourceDataSha256 = sha256Hex(Buffer.from(JSON.stringify(merc), 'utf8'));
+        const heightNum = Number(unit.height);
+        const unitHeight = (Number.isFinite(heightNum) && heightNum > 0) ? heightNum : 175;
+
+        unitJobs.push({
+            unitKey,
+            portraitRef: '主角-男',
+            unitHeight,
+            sourceDataSha256,
+            merc
+        });
+        if (!uniqueMap.has(sourceDataSha256)) {
+            uniqueMap.set(sourceDataSha256, {
+                sourceDataSha256,
+                representativeKey: unitKey,
+                merc
+            });
+        }
+    }
+
+    const uniqueRenderJobs = Array.from(uniqueMap.values());
+    uniqueRenderJobs.sort((a, b) => a.representativeKey.localeCompare(b.representativeKey, 'zh-CN'));
+    return { unitJobs, uniqueRenderJobs, unitsSourceSha256, dressupManifestSha256 };
 }
 
 function readPngDimensions(filePath) {
@@ -129,6 +261,42 @@ function readPngDimensions(filePath) {
     };
 }
 
+function validateManifestEntry(entry, label, expectedPortraitRef, referencedFiles, budgetStats) {
+    assert(entry, `missing fullbody entry for ${label}`);
+    assert.strictEqual(entry.portraitRef, expectedPortraitRef, `portraitRef mismatch for ${label}`);
+    assert.strictEqual(entry.facing, 'right', `facing mismatch for ${label}`);
+    assert(typeof entry.url === 'string' && entry.url.startsWith('assets/enemy-fullbody/sprites/'),
+        `invalid url for ${label}: ${entry.url}`);
+    assert(typeof entry.footAnchorX === 'number' && entry.footAnchorX >= 0 && entry.footAnchorX <= 1,
+        `invalid footAnchorX for ${label}: ${entry.footAnchorX}`);
+    assert.strictEqual(entry.footAnchorY, 1, `footAnchorY must be 1 for ${label}`);
+    assert(typeof entry.nativeWidth === 'number' && Number.isFinite(entry.nativeWidth) && entry.nativeWidth > 0,
+        `invalid nativeWidth for ${label}: ${entry.nativeWidth}`);
+    assert(typeof entry.nativeHeight === 'number' && Number.isFinite(entry.nativeHeight) && entry.nativeHeight > 0,
+        `invalid nativeHeight for ${label}: ${entry.nativeHeight}`);
+    assert(typeof entry.inGameHeight === 'number' && Number.isFinite(entry.inGameHeight) && entry.inGameHeight > 0,
+        `invalid inGameHeight for ${label}: ${entry.inGameHeight}`);
+
+    const filePath = path.join(WEB_ROOT, ...entry.url.split('/'));
+    assert(fs.existsSync(filePath), `missing PNG file: ${entry.url}`);
+    const pngInfo = readPngDimensions(filePath);
+    assert.strictEqual(pngInfo.width, entry.width, `width mismatch for ${label}`);
+    assert.strictEqual(pngInfo.height, entry.height, `height mismatch for ${label}`);
+    assert.strictEqual(pngInfo.bytes, entry.bytes, `bytes mismatch for ${label}`);
+    assert.strictEqual(pngInfo.sha256, entry.sha256, `sha256 mismatch for ${label}`);
+    assert(pngInfo.width >= 8 && pngInfo.height >= 8, `degenerate image size for ${label}`);
+    assert(Math.max(pngInfo.width, pngInfo.height) <= MAX_DIMENSION,
+        `image exceeds maxDimension ${MAX_DIMENSION}: ${label}`);
+    assert(pngInfo.bytes <= MAX_SINGLE_BYTES,
+        `single PNG exceeds ${MAX_SINGLE_BYTES} bytes: ${label} (${pngInfo.bytes})`);
+
+    if (!referencedFiles.has(filePath)) {
+        referencedFiles.add(filePath);
+        budgetStats.totalBytes += pngInfo.bytes;
+        if (pngInfo.bytes > budgetStats.maxSingleBytes) budgetStats.maxSingleBytes = pngInfo.bytes;
+    }
+}
+
 function runCheck() {
     if (!fs.existsSync(OUTPUT_MANIFEST_PATH)) {
         throw new Error(`Missing manifest: ${path.relative(ROOT, OUTPUT_MANIFEST_PATH)}`);
@@ -142,14 +310,37 @@ function runCheck() {
         'sourceManifestSha256 mismatch with enemy-portraits/manifest.json'
     );
 
-    const { jobs, aliases: expectedAliases } = collectSourceJobs();
+    const { jobs, aliases: expectedAliases, supplementManifestSha } = collectSourceJobs();
+    assert.strictEqual(
+        outManifest.supplementSourceManifestSha256,
+        supplementManifestSha,
+        'supplementSourceManifestSha256 mismatch with enemy-fullbody-sources/sources.json'
+    );
+    const { unitJobs, unitsSourceSha256, dressupManifestSha256 } = collectProtagonistUnitJobs();
+    assert.strictEqual(
+        outManifest.unitsSourceSha256,
+        unitsSourceSha256,
+        'unitsSourceSha256 mismatch with data/units/units.json'
+    );
+    assert.strictEqual(
+        outManifest.dressupManifestSha256,
+        dressupManifestSha256,
+        'dressupManifestSha256 mismatch with dressup/manifest.json'
+    );
+
     const entries = outManifest.entries || {};
+    const unitEntries = outManifest.unitEntries || {};
     const outAliases = outManifest.aliases || {};
 
     assert.strictEqual(
         Object.keys(entries).length,
         jobs.length,
         `entryCount mismatch: expected ${jobs.length}, got ${Object.keys(entries).length}`
+    );
+    assert.strictEqual(
+        Object.keys(unitEntries).length,
+        unitJobs.length,
+        `unitEntryCount mismatch: expected ${unitJobs.length}, got ${Object.keys(unitEntries).length}`
     );
 
     for (const aliasRef of Object.keys(expectedAliases)) {
@@ -173,45 +364,21 @@ function runCheck() {
     }
 
     const referencedFiles = new Set();
-    let totalBytes = 0;
-    let maxSingleBytes = 0;
+    const budgetStats = { totalBytes: 0, maxSingleBytes: 0 };
 
     for (const job of jobs) {
         const entry = entries[job.portraitRef];
-        assert(entry, `missing fullbody entry for ${job.portraitRef}`);
-        assert.strictEqual(entry.portraitRef, job.portraitRef, `portraitRef mismatch for ${job.portraitRef}`);
-        assert.strictEqual(entry.sourceSvgSha256, job.sourceSvgSha256, `sourceSvgSha256 stale for ${job.portraitRef}`);
-        assert.strictEqual(entry.facing, 'right', `facing mismatch for ${job.portraitRef}`);
-        assert(typeof entry.url === 'string' && entry.url.startsWith('assets/enemy-fullbody/sprites/'),
-            `invalid url for ${job.portraitRef}: ${entry.url}`);
-        assert(typeof entry.footAnchorX === 'number' && entry.footAnchorX >= 0 && entry.footAnchorX <= 1,
-            `invalid footAnchorX for ${job.portraitRef}: ${entry.footAnchorX}`);
-        assert.strictEqual(entry.footAnchorY, 1, `footAnchorY must be 1 for ${job.portraitRef}`);
-        assert(typeof entry.nativeWidth === 'number' && Number.isFinite(entry.nativeWidth) && entry.nativeWidth > 0,
-            `invalid nativeWidth for ${job.portraitRef}: ${entry.nativeWidth}`);
-        assert(typeof entry.nativeHeight === 'number' && Number.isFinite(entry.nativeHeight) && entry.nativeHeight > 0,
-            `invalid nativeHeight for ${job.portraitRef}: ${entry.nativeHeight}`);
-        assert(typeof entry.inGameHeight === 'number' && Number.isFinite(entry.inGameHeight) && entry.inGameHeight > 0,
-            `invalid inGameHeight for ${job.portraitRef}: ${entry.inGameHeight}`);
+        validateManifestEntry(entry, job.portraitRef, job.portraitRef, referencedFiles, budgetStats);
+        assert.strictEqual(entry.sourceSvgSha256, job.sourceSha256, `sourceSha256 stale for ${job.portraitRef}`);
+        assert.strictEqual(entry.sourceKind, job.sourceKind, `sourceKind mismatch for ${job.portraitRef}`);
+    }
 
-        const filePath = path.join(WEB_ROOT, ...entry.url.split('/'));
-        assert(fs.existsSync(filePath), `missing PNG file: ${entry.url}`);
-        const pngInfo = readPngDimensions(filePath);
-        assert.strictEqual(pngInfo.width, entry.width, `width mismatch for ${job.portraitRef}`);
-        assert.strictEqual(pngInfo.height, entry.height, `height mismatch for ${job.portraitRef}`);
-        assert.strictEqual(pngInfo.bytes, entry.bytes, `bytes mismatch for ${job.portraitRef}`);
-        assert.strictEqual(pngInfo.sha256, entry.sha256, `sha256 mismatch for ${job.portraitRef}`);
-        assert(pngInfo.width >= 8 && pngInfo.height >= 8, `degenerate image size for ${job.portraitRef}`);
-        assert(Math.max(pngInfo.width, pngInfo.height) <= MAX_DIMENSION,
-            `image exceeds maxDimension ${MAX_DIMENSION}: ${job.portraitRef}`);
-        assert(pngInfo.bytes <= MAX_SINGLE_BYTES,
-            `single PNG exceeds ${MAX_SINGLE_BYTES} bytes: ${job.portraitRef} (${pngInfo.bytes})`);
-
-        if (!referencedFiles.has(filePath)) {
-            referencedFiles.add(filePath);
-            totalBytes += pngInfo.bytes;
-            if (pngInfo.bytes > maxSingleBytes) maxSingleBytes = pngInfo.bytes;
-        }
+    for (const ujob of unitJobs) {
+        const uentry = unitEntries[ujob.unitKey];
+        validateManifestEntry(uentry, ujob.unitKey, ujob.portraitRef, referencedFiles, budgetStats);
+        assert.strictEqual(uentry.unitKey, ujob.unitKey, `unitKey mismatch for ${ujob.unitKey}`);
+        assert.strictEqual(uentry.sourceKind, 'dressup-unit', `sourceKind mismatch for ${ujob.unitKey}`);
+        assert.strictEqual(uentry.sourceDataSha256, ujob.sourceDataSha256, `sourceDataSha256 stale for ${ujob.unitKey}`);
     }
 
     assert(fs.existsSync(SPRITES_DIR), 'missing sprites directory');
@@ -221,8 +388,10 @@ function runCheck() {
         assert(referencedFiles.has(fullPath), `orphan file in sprites dir: ${fileName}`);
     }
 
+    const { totalBytes, maxSingleBytes } = budgetStats;
     assert(totalBytes <= MAX_TOTAL_BYTES, `totalBytes ${totalBytes} exceeds budget ${MAX_TOTAL_BYTES}`);
     assert.strictEqual(outManifest.entryCount, jobs.length, 'manifest entryCount mismatch');
+    assert.strictEqual(outManifest.unitEntryCount, unitJobs.length, 'manifest unitEntryCount mismatch');
     assert.strictEqual(outManifest.uniqueSpriteCount, referencedFiles.size, 'manifest uniqueSpriteCount mismatch');
     assert.strictEqual(outManifest.totalBytes, totalBytes, 'manifest totalBytes mismatch');
     assert(
@@ -234,6 +403,7 @@ function runCheck() {
     console.log(JSON.stringify({
         status: 'check_passed',
         entryCount: jobs.length,
+        unitEntryCount: unitJobs.length,
         aliasCount: Object.keys(outAliases).length,
         uniqueSpriteCount: referencedFiles.size,
         totalMB: Number((totalBytes / (1024 * 1024)).toFixed(2)),
@@ -242,6 +412,26 @@ function runCheck() {
 }
 
 async function renderRawPngs(jobs, tempRawDir) {
+    const records = new Array(jobs.length);
+    const svgIndices = [];
+    for (let i = 0; i < jobs.length; i++) {
+        const job = jobs[i];
+        if (job.sourceKind === 'swf-png') {
+            records[i] = {
+                index: i,
+                portraitRef: job.portraitRef,
+                unitHeight: job.unitHeight,
+                sourceSha256: job.sourceSha256,
+                sourceKind: 'swf-png',
+                flipX: !!job.flipX,
+                rawPngPath: job.pngPath
+            };
+        } else {
+            svgIndices.push(i);
+        }
+    }
+    if (svgIndices.length === 0) return records;
+
     if (!fs.existsSync(PLAYWRIGHT_PATH)) {
         throw new Error('Missing Playwright dependency at launcher/perf/node_modules/playwright');
     }
@@ -256,7 +446,6 @@ async function renderRawPngs(jobs, tempRawDir) {
         args: ['--disable-gpu', '--no-first-run', '--disable-extensions']
     });
 
-    const records = new Array(jobs.length);
     let cursor = 0;
 
     async function worker(workerId) {
@@ -267,8 +456,9 @@ async function renderRawPngs(jobs, tempRawDir) {
         const page = await context.newPage();
         try {
             while (true) {
-                const index = cursor++;
-                if (index >= jobs.length) break;
+                const slot = cursor++;
+                if (slot >= svgIndices.length) break;
+                const index = svgIndices[slot];
                 const job = jobs[index];
                 const rawSvg = fs.readFileSync(job.svgPath, 'utf8');
                 const html = '<!doctype html><html><head><meta charset="utf-8"><style>'
@@ -282,6 +472,49 @@ async function renderRawPngs(jobs, tempRawDir) {
                 const info = await page.evaluate(async (targetLongEdge) => {
                     const svg = document.querySelector('svg');
                     if (!svg) return { ok: false, reason: 'missing svg' };
+
+                    // 剥离头像裁切遮罩，还原完整全身矢量范围（如 敌人-Codex黑仔 / 敌人-前治安官）
+                    const cropClip = svg.querySelector('#approvedPortraitCrop');
+                    if (cropClip) cropClip.remove();
+                    for (const clipped of svg.querySelectorAll('[clip-path]')) {
+                        if ((clipped.getAttribute('clip-path') || '').indexOf('#approvedPortraitCrop') >= 0) {
+                            clipped.removeAttribute('clip-path');
+                        }
+                    }
+
+                    // 剥离导致浏览器整组空白的无效 FFDec 滤镜（空 filter 或 divisor=0 / order 含 0 的 feConvolveMatrix）
+                    const badFilterIds = new Set();
+                    for (const filterNode of svg.querySelectorAll('filter[id]')) {
+                        const fid = filterNode.getAttribute('id');
+                        if (!fid) continue;
+                        let isBlank = !filterNode.children || filterNode.children.length === 0;
+                        if (!isBlank) {
+                            for (const conv of filterNode.querySelectorAll('feConvolveMatrix')) {
+                                const div = (conv.getAttribute('divisor') || '').trim();
+                                const km = (conv.getAttribute('kernelMatrix') || '').trim();
+                                const ord = (conv.getAttribute('order') || '').trim().split(/[\s,]+/);
+                                if (div === '0' || div === '0.0' || !km || ord.indexOf('0') >= 0) {
+                                    isBlank = true;
+                                    break;
+                                }
+                            }
+                        }
+                        if (isBlank) {
+                            badFilterIds.add(fid);
+                            filterNode.remove();
+                        }
+                    }
+                    if (badFilterIds.size > 0) {
+                        for (const filtered of svg.querySelectorAll('[filter]')) {
+                            const val = filtered.getAttribute('filter') || '';
+                            for (const fid of badFilterIds) {
+                                if (val.indexOf('#' + fid) >= 0) {
+                                    filtered.removeAttribute('filter');
+                                    break;
+                                }
+                            }
+                        }
+                    }
 
                     const ns = 'http://www.w3.org/2000/svg';
                     const root = document.createElementNS(ns, 'g');
@@ -380,7 +613,9 @@ async function renderRawPngs(jobs, tempRawDir) {
                     index,
                     portraitRef: job.portraitRef,
                     unitHeight: job.unitHeight,
-                    sourceSvgSha256: job.sourceSvgSha256,
+                    sourceSha256: job.sourceSha256,
+                    sourceKind: 'svg',
+                    flipX: false,
                     rawPngPath
                 };
             }
@@ -399,9 +634,155 @@ async function renderRawPngs(jobs, tempRawDir) {
     return records;
 }
 
-function postprocessWithPython(records, tempJsonPath) {
+function startWebRootServer() {
+    const webRootResolved = path.resolve(WEB_ROOT);
+    const bakerHtml = '<!doctype html><html><head><meta charset="utf-8"></head><body>'
+        + '<script src="/modules/asset-timeline.js"></script>'
+        + '<script src="/modules/merc-data.js"></script>'
+        + '<script src="/modules/dressup-doll-renderer.js"></script>'
+        + '<script src="/modules/merc-portrait-renderer.js"></script>'
+        + '</body></html>';
+
+    const server = http.createServer((req, res) => {
+        const reqPath = decodeURIComponent((req.url || '/').split('?')[0].split('#')[0]);
+        if (reqPath === '/__protag_baker.html') {
+            res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+            res.end(bakerHtml);
+            return;
+        }
+        const relPath = reqPath.replace(/^\/+/, '');
+        const fullPath = path.resolve(webRootResolved, relPath);
+        if (!fullPath.startsWith(webRootResolved + path.sep) || !fs.existsSync(fullPath) || fs.statSync(fullPath).isDirectory()) {
+            res.writeHead(404);
+            res.end('Not Found');
+            return;
+        }
+        const ext = path.extname(fullPath).toLowerCase();
+        res.writeHead(200, { 'Content-Type': WEB_MIME_TYPES[ext] || 'application/octet-stream' });
+        fs.createReadStream(fullPath).pipe(res);
+    });
+
+    return new Promise((resolve, reject) => {
+        server.once('error', reject);
+        server.listen(0, '127.0.0.1', () => {
+            const addr = server.address();
+            resolve({ server, port: addr.port });
+        });
+    });
+}
+
+async function renderProtagonistPngs(uniqueRenderJobs, tempRawDir) {
+    const renderedByHash = new Map();
+    if (!uniqueRenderJobs.length) return renderedByHash;
+
+    if (!fs.existsSync(PLAYWRIGHT_PATH)) {
+        throw new Error('Missing Playwright dependency at launcher/perf/node_modules/playwright');
+    }
+    const executablePath = findEdgeExecutable();
+    if (!executablePath) {
+        throw new Error('Microsoft Edge executable not found');
+    }
+
+    const { server, port } = await startWebRootServer();
+    const { chromium } = require(PLAYWRIGHT_PATH);
+    let browser = null;
+    try {
+        browser = await chromium.launch({
+            executablePath,
+            headless: true,
+            args: ['--disable-gpu', '--no-first-run', '--disable-extensions']
+        });
+        const context = await browser.newContext({
+            viewport: { width: PROTAGONIST_RENDER_SIZE + 64, height: PROTAGONIST_RENDER_SIZE + 64 },
+            deviceScaleFactor: 1
+        });
+        const page = await context.newPage();
+        try {
+            await page.goto(`http://127.0.0.1:${port}/__protag_baker.html`, { waitUntil: 'load' });
+            await page.evaluate(() => window.MercPortraits.loadManifest());
+
+            for (const job of uniqueRenderJobs) {
+                const result = await page.evaluate(async ({ merc, size }) => {
+                    const container = document.createElement('div');
+                    const img = document.createElement('img');
+                    container.appendChild(img);
+                    document.body.appendChild(container);
+                    try {
+                        const res = await window.MercPortraits.mount(container, img, merc, {
+                            variant: 'fullBody',
+                            size,
+                            zoom: 0.60,
+                            margin: 16,
+                            vAlign: 'center',
+                            cropToAlpha: false
+                        });
+                        const dataUrl = img.getAttribute('src') || img.src || '';
+                        if (res && dataUrl.startsWith('data:image/png;base64,')) {
+                            return { ok: true, dataUrl };
+                        }
+                        let diag = null;
+                        try {
+                            const manifest = await window.MercPortraits.loadManifest();
+                            const state = window.MercPortraits.buildState(merc, {
+                                manifest,
+                                fitFields: window.MercPortraits.FULLBODY_FIT_FIELDS,
+                                strictFields: true,
+                                zoom: 0.60,
+                                margin: 16,
+                                vAlign: 'center'
+                            });
+                            const canvas = document.createElement('canvas');
+                            const r = window.DressupDollRenderer.create(canvas, {
+                                manifest,
+                                width: size,
+                                height: size,
+                                pixelRatio: 1,
+                                animate: false
+                            });
+                            const meta = state ? r.render(state) : null;
+                            r.destroy();
+                            diag = {
+                                mountResult: res,
+                                srcPrefix: dataUrl.slice(0, 64),
+                                missing: meta && meta.missing,
+                                failedImages: meta && meta.failedImages,
+                                pendingImages: meta && meta.pendingImages,
+                                drawnImages: meta && meta.drawnImages,
+                                keyMap: state && state.keyMap
+                            };
+                        } catch (diagErr) {
+                            diag = { diagError: String(diagErr) };
+                        }
+                        return { ok: false, diag };
+                    } finally {
+                        window.MercPortraits.clear(container, img);
+                        container.remove();
+                        window.MercPortraits.clearCache();
+                    }
+                }, { merc: job.merc, size: PROTAGONIST_RENDER_SIZE });
+
+                if (!result || !result.ok) {
+                    throw new Error(`Protagonist render failed for ${job.representativeKey}: ${JSON.stringify(result && result.diag)}`);
+                }
+                const b64 = result.dataUrl.slice('data:image/png;base64,'.length);
+                const rawPngPath = path.join(tempRawDir, `protag_${job.sourceDataSha256.slice(0, 16).toLowerCase()}.png`);
+                fs.writeFileSync(rawPngPath, Buffer.from(b64, 'base64'));
+                renderedByHash.set(job.sourceDataSha256, rawPngPath);
+            }
+        } finally {
+            await context.close();
+        }
+    } finally {
+        if (browser) await browser.close();
+        await new Promise(resolve => server.close(() => resolve()));
+    }
+    return renderedByHash;
+}
+
+function postprocessWithPython(records, unitRecords, tempJsonPath) {
     fs.writeFileSync(tempJsonPath, JSON.stringify({
         records,
+        unitRecords,
         spritesDir: SPRITES_DIR,
         projectRoot: ROOT,
         maxDimension: MAX_DIMENSION
@@ -441,6 +822,10 @@ CF6_NATIVE_BODY_HEIGHT = {
     '敌人-CF6Wings': 130.3736450718499,
     '敌人-CF6特种兵': 131.81280009898865,
     '敌人-CF6持盾特种兵': 131.81280009898865,
+    '敌人-CF6特种精英': 131.81280009898865,
+    '敌人-CF6持盾特种精英': 131.81280009898865,
+    '敌人-CF6特种教官': 131.81280009898865,
+    '敌人-CF6持盾特种教官': 131.81280009898865,
     '敌人-CF6光头保安': 128.02282395,
     '敌人-CF6变身光头保安': 128.02282395,
 }
@@ -533,6 +918,7 @@ def parse_swf(path):
     pos = (bp >> 3) + 4
     shapes = {}
     sprites = {}
+    extra_man = {}
     exports = {}
     while pos + 2 <= len(body):
         hdr = struct.unpack_from('<H', body, pos)[0]
@@ -554,7 +940,9 @@ def parse_swf(path):
             cid = struct.unpack_from('<H', t, 0)[0]
             spos = 4
             placed = []
-            while spos + 2 <= len(t):
+            frame_idx = 1
+            first_man = None
+            while spos + 2 <= len(t) and frame_idx <= 4:
                 sh = struct.unpack_from('<H', t, spos)[0]
                 spos += 2
                 stag = sh >> 6
@@ -562,8 +950,11 @@ def parse_swf(path):
                 if slen == 0x3F:
                     slen = struct.unpack_from('<I', t, spos)[0]
                     spos += 4
-                if stag == 0 or stag == 1:
+                if stag == 0:
                     break
+                if stag == 1:
+                    frame_idx += 1
+                    continue
                 st = t[spos:spos + slen]
                 spos += slen
                 if stag in (26, 70):
@@ -620,8 +1011,14 @@ def parse_swf(path):
                     if flags & 0x40:
                         clip_depth = struct.unpack_from('<H', st, p)[0]; p += 2
                     if ch is not None:
-                        placed.append((depth, ch, mat, name, alpha_zero, clip_depth))
+                        entry_p = (depth, ch, mat, name, alpha_zero, clip_depth)
+                        if frame_idx == 1:
+                            placed.append(entry_p)
+                        elif name == 'man' and not alpha_zero and first_man is None:
+                            first_man = (ch, mat)
             sprites[cid] = placed
+            if first_man is not None:
+                extra_man[cid] = first_man
         elif tag == 56:
             cnt = struct.unpack_from('<H', t, 0)[0]
             p = 2
@@ -631,7 +1028,7 @@ def parse_swf(path):
                 nm = t[p:end].decode('utf-8', 'replace')
                 p = end + 1
                 exports[nm] = cid
-    return shapes, sprites, exports
+    return shapes, sprites, exports, extra_man
 
 def compute_bounds(cid, shapes, sprites, mat, depth=0, skip_names=True):
     if depth > 24:
@@ -665,7 +1062,7 @@ swf_files.extend(sorted(glob.glob(str(project_root / 'flashswf/arts/**/*.swf'), 
 
 swf_metrics = {}
 for swf_path in swf_files:
-    shapes, sprites, exports = parse_swf(swf_path)
+    shapes, sprites, exports, extra_man = parse_swf(swf_path)
     for name, cid in exports.items():
         if name not in target_refs or name in swf_metrics:
             continue
@@ -676,6 +1073,9 @@ for swf_path in swf_files:
                 man_b = compute_bounds(ch, shapes, sprites, cmat, 0, True)
             elif iname == 'area':
                 area_b = compute_bounds(ch, shapes, sprites, cmat, 0, False)
+        if man_b is None and cid in extra_man:
+            ech, ecmat = extra_man[cid]
+            man_b = compute_bounds(ech, shapes, sprites, ecmat, 0, True)
         if man_b is None:
             man_b = compute_bounds(cid, shapes, sprites, (1.0, 0.0, 0.0, 1.0, 0.0, 0.0), 0, True)
         if man_b:
@@ -713,22 +1113,18 @@ def compute_in_game_height(ref, native_h, unit_h):
 for old in sprites_dir.glob('*.png'):
     old.unlink()
 
-results = {}
-failed = []
-
-for rec in cfg['records']:
-    ref = rec['portraitRef']
-    raw_path = Path(rec['rawPngPath'])
+def process_png_to_sprite(raw_path, flip_x, key_seed):
     with Image.open(raw_path) as im:
         rgba = im.convert('RGBA')
+        if flip_x:
+            rgba = rgba.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
         w, h = rgba.size
         alpha = rgba.getchannel('A')
         # 使用 alpha > 8 作为可见包围盒，避免滤镜超微弱 1/255 噪点撑框
         mask = alpha.point(lambda a: 255 if a > 8 else 0)
         bbox = mask.getbbox()
         if not bbox:
-            failed.append({'portraitRef': ref, 'reason': 'empty_alpha'})
-            continue
+            return None, 'empty_alpha'
         pad = 2
         left = max(0, bbox[0] - pad)
         top = max(0, bbox[1] - pad)
@@ -743,8 +1139,7 @@ for rec in cfg['records']:
             cropped = cropped.resize((nw, nh), Image.Resampling.LANCZOS)
         fw, fh = cropped.size
         if fw < 8 or fh < 8:
-            failed.append({'portraitRef': ref, 'reason': f'too_small_{fw}x{fh}'})
-            continue
+            return None, f'too_small_{fw}x{fh}'
 
         # 计算底部 10% 行可见像素质心作为归一化脚底锚点 X
         c_alpha = cropped.getchannel('A')
@@ -762,15 +1157,11 @@ for rec in cfg['records']:
                         sum_x += (xx + 0.5) * a
                         sum_w += a
         if non_zero <= 20:
-            failed.append({'portraitRef': ref, 'reason': f'low_pixels_{non_zero}'})
-            continue
+            return None, f'low_pixels_{non_zero}'
         foot_x = (sum_x / sum_w / fw) if sum_w > 0 else 0.5
         foot_x = round(max(0.20, min(0.80, foot_x)), 4)
 
-        native_w, native_h = resolve_native_size(ref, fw, fh)
-        in_game_h = compute_in_game_height(ref, native_h, rec['unitHeight'])
-
-        tmp_out = sprites_dir / ('.tmp_' + hashlib.md5(ref.encode('utf-8')).hexdigest() + '.png')
+        tmp_out = sprites_dir / ('.tmp_' + hashlib.md5(key_seed.encode('utf-8')).hexdigest() + '.png')
         cropped.save(tmp_out, format='PNG', optimize=True)
         raw_bytes = tmp_out.read_bytes()
         sha = hashlib.sha256(raw_bytes).hexdigest().upper()
@@ -781,8 +1172,7 @@ for rec in cfg['records']:
         else:
             tmp_out.replace(final_path)
 
-        results[ref] = {
-            'portraitRef': ref,
+        return {
             'url': 'assets/enemy-fullbody/sprites/' + final_name,
             'width': fw,
             'height': fh,
@@ -791,15 +1181,60 @@ for rec in cfg['records']:
             'footAnchorX': foot_x,
             'footAnchorY': 1.0,
             'facing': 'right',
-            'nativeWidth': native_w,
-            'nativeHeight': native_h,
-            'unitHeight': rec['unitHeight'],
-            'inGameHeight': in_game_h,
-            'sourceSvgSha256': rec['sourceSvgSha256']
-        }
+        }, None
+
+results = {}
+unit_results = {}
+failed = []
+
+for rec in cfg['records']:
+    ref = rec['portraitRef']
+    sprite_info, err = process_png_to_sprite(Path(rec['rawPngPath']), bool(rec.get('flipX')), ref)
+    if err:
+        failed.append({'portraitRef': ref, 'reason': err})
+        continue
+    native_w, native_h = resolve_native_size(ref, sprite_info['width'], sprite_info['height'])
+    in_game_h = compute_in_game_height(ref, native_h, rec['unitHeight'])
+    results[ref] = {
+        'portraitRef': ref,
+        **sprite_info,
+        'nativeWidth': native_w,
+        'nativeHeight': native_h,
+        'unitHeight': rec['unitHeight'],
+        'inGameHeight': in_game_h,
+        'sourceKind': rec['sourceKind'],
+        'sourceSvgSha256': rec['sourceSha256']
+    }
+
+raw_unit_cache = {}
+for urec in cfg.get('unitRecords', []):
+    unit_key = urec['unitKey']
+    raw_path_str = urec['rawPngPath']
+    if raw_path_str in raw_unit_cache:
+        sprite_info, err = raw_unit_cache[raw_path_str]
+    else:
+        sprite_info, err = process_png_to_sprite(Path(raw_path_str), False, unit_key)
+        raw_unit_cache[raw_path_str] = (sprite_info, err)
+    if err:
+        failed.append({'unitKey': unit_key, 'reason': err})
+        continue
+    native_h = 145.19
+    native_w = round(native_h * (sprite_info['width'] / float(max(1, sprite_info['height']))), 1)
+    in_game_h = compute_in_game_height('主角-男', native_h, urec['unitHeight'])
+    unit_results[unit_key] = {
+        'unitKey': unit_key,
+        'portraitRef': '主角-男',
+        **sprite_info,
+        'nativeWidth': native_w,
+        'nativeHeight': native_h,
+        'unitHeight': urec['unitHeight'],
+        'inGameHeight': in_game_h,
+        'sourceKind': 'dressup-unit',
+        'sourceDataSha256': urec['sourceDataSha256']
+    }
 
 out_path = Path(sys.argv[1]).with_suffix('.out.json')
-out_path.write_text(json.dumps({'results': results, 'failed': failed}, ensure_ascii=False), encoding='utf-8')
+out_path.write_text(json.dumps({'results': results, 'unitResults': unit_results, 'failed': failed}, ensure_ascii=False), encoding='utf-8')
 `;
 
     const proc = spawnSync('python', ['-c', pyScript, tempJsonPath], {
@@ -815,13 +1250,14 @@ out_path.write_text(json.dumps({'results': results, 'failed': failed}, ensure_as
         console.error('Failed entries:', JSON.stringify(payload.failed, null, 2));
         throw new Error(`${payload.failed.length} entries failed postprocess`);
     }
-    return payload.results;
+    return { entries: payload.results, unitEntries: payload.unitResults };
 }
 
 async function runBake() {
     const startMs = Date.now();
-    const { jobs, aliases } = collectSourceJobs();
-    console.log(`[bake-enemy-fullbody] Found ${jobs.length} SVG-backed enemy entries, ${Object.keys(aliases).length} aliases.`);
+    const { jobs, aliases, supplementManifestSha } = collectSourceJobs();
+    const { unitJobs, uniqueRenderJobs, unitsSourceSha256, dressupManifestSha256 } = collectProtagonistUnitJobs();
+    console.log(`[bake-enemy-fullbody] Found ${jobs.length} fullbody jobs, ${Object.keys(aliases).length} aliases, ${unitJobs.length} protagonist units (${uniqueRenderJobs.length} unique).`);
 
     const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cf7-fullbody-'));
     const tempRawDir = path.join(tempDir, 'raw');
@@ -830,11 +1266,19 @@ async function runBake() {
 
     try {
         const records = await renderRawPngs(jobs, tempRawDir);
+        const renderedByHash = await renderProtagonistPngs(uniqueRenderJobs, tempRawDir);
+        const unitRecords = unitJobs.map(job => ({
+            unitKey: job.unitKey,
+            portraitRef: job.portraitRef,
+            unitHeight: job.unitHeight,
+            sourceDataSha256: job.sourceDataSha256,
+            rawPngPath: renderedByHash.get(job.sourceDataSha256)
+        }));
         const tempJsonPath = path.join(tempDir, 'jobs.json');
-        const entries = postprocessWithPython(records, tempJsonPath);
+        const { entries, unitEntries } = postprocessWithPython(records, unitRecords, tempJsonPath);
 
         const uniqueMap = new Map();
-        for (const entry of Object.values(entries)) {
+        for (const entry of [...Object.values(entries), ...Object.values(unitEntries)]) {
             if (!uniqueMap.has(entry.url)) uniqueMap.set(entry.url, entry.bytes);
         }
         let totalBytes = 0;
@@ -849,17 +1293,25 @@ async function runBake() {
             generator: GENERATOR,
             sourceManifest: 'assets/enemy-portraits/manifest.json',
             sourceManifestSha256: normalizedTextSha256(PORTRAIT_MANIFEST_PATH),
+            supplementSourceManifest: 'tools/enemy-fullbody-sources/sources.json',
+            supplementSourceManifestSha256: supplementManifestSha,
+            unitsSource: 'data/units/units.json',
+            unitsSourceSha256,
+            dressupSourceManifest: 'assets/dressup/manifest.json',
+            dressupManifestSha256,
             maxDimension: MAX_DIMENSION,
             entryCount: Object.keys(entries).length,
+            unitEntryCount: Object.keys(unitEntries).length,
             aliasCount: Object.keys(aliases).length,
             uniqueSpriteCount: uniqueMap.size,
             totalBytes,
             maxSingleBytes,
             aliases,
-            entries
+            entries,
+            unitEntries
         };
         fs.writeFileSync(OUTPUT_MANIFEST_PATH, JSON.stringify(outManifest, null, 2) + '\n', 'utf8');
-        console.log(`[bake-enemy-fullbody] Baked ${outManifest.entryCount} entries (${outManifest.uniqueSpriteCount} unique PNGs, ${(totalBytes / 1024 / 1024).toFixed(2)} MB) in ${((Date.now() - startMs) / 1000).toFixed(1)}s.`);
+        console.log(`[bake-enemy-fullbody] Baked ${outManifest.entryCount} entries + ${outManifest.unitEntryCount} protagonist units (${outManifest.uniqueSpriteCount} unique PNGs, ${(totalBytes / 1024 / 1024).toFixed(2)} MB) in ${((Date.now() - startMs) / 1000).toFixed(1)}s.`);
     } finally {
         fs.rmSync(tempDir, { recursive: true, force: true });
     }
