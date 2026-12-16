@@ -1180,6 +1180,7 @@ layer frame 应包含裁剪元数据 `cropX/cropY/cropWidth/cropHeight/canvasWid
 
 改 `DressupInitializer.updateDressupKeys`、`data/items` 装扮字段、`asset_source_map.xml`、或 `flashswf/UI/对话框界面` / `flashswf/arts/things0/LIBRARY/主角-男.xml` 主角模板/holder XFL 时，
 重跑 `python tools/bake-dressup-offline.py --export-assets --export-missing-assets --prune-orphan-assets` 写 `launcher/web/assets/dressup/manifest.json + report.json + skins/*.png`；
+仅改主角基础人体（holder `basic` 裸肢体/裸体身体等源图）时用 `python tools/bake-dressup-offline.py --export-assets --basic-assets-only --zoom 2` 定向重烘：battle rig 基础肢体取 `flashswf/arts/things0.swf`，dialogue rig 取 `flashswf/UI/对话框界面.swf`（两源同名 linkage 各自导出，不再共用），不重建皮肤目录、不重导装扮皮肤；
 若只需要规范化既有 PNG/manifest 的连续 hold，可先跑 `python tools/normalize-dressup-timelines.py` 补 `timelineFrames[] + durationFrames`，不重新调用 FFDec。
 
 **固定合同**：离线映射必须保持 `auto_opposite_gender=0`：`opposite_gender_only` 保持 uncovered，由当前性别 holder 的 `basic` fallback 承担；人工 alias 仍允许，但每条必须显式登记 reason。battle rig 固定七种状态，并证明男女 `手雷站立` 各有且仅有一个真实 `手雷_装扮` holder。男女必须按各自站姿分别遍历，不得把男 holder 桶 deepcopy 给女：`空手站立` 的女版 holder 取自 `sprite/空手待机` 的 `站立-女` 帧（`holders[*].path` 出现 `sprite/空手待机@<站立-女 index>`，当前为 167），其余六种站姿由无性别标签的 `移动射击动画层/*` 共用，男女数据可相同。

@@ -16,8 +16,8 @@
     "autoOppositeGenderCompatAliasSkinKeys": 0,
     "exportedSkinKeys": 2,
     "exportedFrames": 3189,
-    "exportedBasicKeys": 0,
-    "exportedBasicFrames": 0,
+    "exportedBasicKeys": 46,
+    "exportedBasicFrames": 64,
     "metadataErrors": 0,
     "timelineScriptErrors": 0,
     "spriteGraphErrors": 0,
@@ -44,7 +44,8 @@
     "animatedSkinKeys": 17,
     "staticCollapsedSkinKeys": 27,
     "preservedSkinKeyExports": 2914,
-    "preservedBasicHolderExports": 231
+    "preservedBasicHolderExports": 231,
+    "retiredBasicImageCount": 6
   },
   "missingSummary": {
     "byUse": {
@@ -7036,13 +7037,13 @@
     }
   },
   "assetExport": {
-    "selectedSkinKeys": 2,
-    "resolvedSkinKeys": 2,
-    "exportedSkinKeys": 2,
-    "exportedFrames": 2,
-    "resolvedBasicKeys": 0,
-    "exportedBasicKeys": 0,
-    "exportedBasicFrames": 0,
+    "selectedSkinKeys": 0,
+    "resolvedSkinKeys": 0,
+    "exportedSkinKeys": 0,
+    "exportedFrames": 0,
+    "resolvedBasicKeys": 46,
+    "exportedBasicKeys": 46,
+    "exportedBasicFrames": 64,
     "missingSymbol": [],
     "missingBasicSymbol": [],
     "symbolErrors": [],
@@ -7053,25 +7054,10 @@
     "missingBasicFrame": [],
     "timelineScriptErrors": [],
     "spriteGraphErrors": [],
-    "staticStopSkinKeys": 2,
-    "staticStopCollapsedFrames": 18,
+    "staticStopSkinKeys": 0,
+    "staticStopCollapsedFrames": 0,
     "purgedStaleFrames": 0,
-    "staticStopSamples": [
-      {
-        "skinKey": "女变装-基本脸型",
-        "characterId": 2865,
-        "sourceFrameCount": 10,
-        "playback": "static-first-frame",
-        "reason": "frame1_plain_stop"
-      },
-      {
-        "skinKey": "男变装-基本脸型",
-        "characterId": 45,
-        "sourceFrameCount": 10,
-        "playback": "static-first-frame",
-        "reason": "frame1_plain_stop"
-      }
-    ],
+    "staticStopSamples": [],
     "nestedAnimationSkinKeys": 0,
     "nestedAnimationSamples": [],
     "nestedLayerUnsupportedDescendants": 0,
@@ -7079,19 +7065,36 @@
     "exportedNestedLayerKeys": 0,
     "exportedNestedLayerFrames": 0,
     "missingNestedLayerFrame": [],
-    "uniqueFrameImages": 2,
-    "duplicateFrameRefs": 0,
-    "timelineLogicalFrames": 2,
-    "timelineFrameEntries": 2,
-    "timelineCompressedFrameRefs": 0,
-    "timelineCompressionSamples": [],
+    "uniqueFrameImages": 56,
+    "duplicateFrameRefs": 8,
+    "timelineLogicalFrames": 64,
+    "timelineFrameEntries": 56,
+    "timelineCompressedFrameRefs": 8,
+    "timelineCompressionSamples": [
+      {
+        "owner": "basic:flashswf/arts/things0.swf:女变装-基本脸型",
+        "logicalFrames": 10,
+        "timelineFrames": 6,
+        "savedFrameEntries": 4,
+        "uniqueUris": 6,
+        "longestHoldFrames": 5
+      },
+      {
+        "owner": "basic:flashswf/arts/things0.swf:男变装-基本脸型",
+        "logicalFrames": 10,
+        "timelineFrames": 6,
+        "savedFrameEntries": 4,
+        "uniqueUris": 6,
+        "longestHoldFrames": 5
+      }
+    ],
     "conditionalVariantSkinKeys": 0,
     "conditionalVariantFrames": 0,
     "conditionalVariantRemovedPlaceObjects": 0,
     "conditionalVariantSamples": [],
-    "expressionSkinKeys": 2,
-    "expressionFrames": 10,
-    "expressionFrameImages": 8,
+    "expressionSkinKeys": 0,
+    "expressionFrames": 0,
+    "expressionFrameImages": 0,
     "missingExpressionFrame": [],
     "toolIdentity": {
       "bake-dressup-offline.py": "c8fc5a7f45d21e4731208771606e33cc1dc0777b4d84c793b818bee99a191ba0",
@@ -7137,7 +7140,15 @@
       "Pillow": "13.0.0",
       "webRenderer": "0ac55ba38f205649f2d694b10c2a7e51d6ba2c717599c9411a14d4a7a9eb30a7"
     },
-    "preservedSkinKeyExports": 2914
+    "preservedSkinKeyExports": 2914,
+    "retiredImageUris": [
+      "skins/basic_db0204be_1.png",
+      "skins/basic_db0204be_2.png",
+      "skins/basic_db0204be_3.png",
+      "skins/basic_db0204be_4.png",
+      "skins/basic_db0204be_5.png",
+      "skins/basic_db0204be_6.png"
+    ]
   },
   "animatedSkinKeys": [
     {

@@ -147,7 +147,7 @@ class DressupGuardTests(unittest.TestCase):
                                                 frames=[{"uri": "skins/old.png"}], bakeProvenance=proof)}}
         (self.out / "manifest.json").write_text(json.dumps(existing), encoding="utf8")
         args = argparse.Namespace(genders="both", tmp_dir="tmp/test", ffdec=str(ffdec), audit_nested_sources=False,
-                                  expressions_only=False, export_assets=True, export_missing_assets=True,
+                                  expressions_only=False, basic_assets_only=False, export_assets=True, export_missing_assets=True,
                                   name=[], skip_basic_assets=True, expression_map=None, limit=0, no_write=True,
                                   zoom=2, fps=24, static_stop_policy="auto", ffdec_timeout_seconds=10, asset_dir="skins")
         for expected in (set(), {"skin"}):

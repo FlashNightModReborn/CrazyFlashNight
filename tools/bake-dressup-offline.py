@@ -604,6 +604,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--skip-basic-assets", action="store_true", help="Reuse existing rig basic exports during a selected-skin bake.")
     parser.add_argument("--expressions-only", action="store_true",
                         help="Update selected face exports on an existing manifest without rebuilding unrelated catalog records.")
+    parser.add_argument("--basic-assets-only", action="store_true",
+                        help="Re-export only rig basic (bare body parts) from 对话框界面.swf on an existing manifest; "
+                             "requires --export-assets and cannot combine with name/skip-basic/expressions-only/missing/prune/limit.")
     return parser.parse_args()
 
 
@@ -3633,59 +3636,51 @@ def attach_direct_layer_exports(
             nested["missingLayerExports"] = len(layer_plans) - len(exported_layers)
 
 
-def iter_basic_holders(manifest: dict[str, Any]) -> list[dict[str, Any]]:
-    holders: list[dict[str, Any]] = []
+def iter_basic_holders_by_source(manifest: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
+    """Yield (source SWF, holder) for every basic fallback holder.
 
-    def consider(holder: dict[str, Any]) -> None:
+    Dialogue rig bare parts come from 对话框界面.swf, battle rig bare parts come from
+    things0.swf: the two SWFs keep separate 女变装-裸体身体 / 男变装-裸体身体 art, so the
+    battle rig (used by the in-game dialogue hero portrait) must not reuse the dialogue
+    SWF's older body export.
+    """
+    holders: list[tuple[str, dict[str, Any]]] = []
+
+    def consider(swf_rel: str, holder: dict[str, Any]) -> None:
         basic = holder.get("basic")
-        if holder.get("fallbackBasic") and basic and basic.get("linkageId"):
-            holders.append(holder)
+        if holder.get("fallbackBasic") and isinstance(basic, dict) and basic.get("linkageId"):
+            holders.append((swf_rel, holder))
 
-    # 对话框 rig
+    # 对话框 rig（遗留顶层 rig 字段）
     for gender_data in (manifest.get("rig", {}).get("genders") or {}).values():
         for holder in gender_data.get("holders", []):
-            consider(holder)
-    # 具名 rig（battle 等）：gender → state → holders。必须一并导出裸肢体 basic，
-    # 否则无袖装（如军绿防弹衣）在战斗 rig 下臂 holder 无 export → 回退兜底失效 → 手臂直接缺失。
-    # 同 linkageId 的 holder 共享同一次导出（by_linkage 分组），故只多导 ~22 个基础肢体，开销小。
-    for rig in (manifest.get("rigs") or {}).values():
+            consider("flashswf/UI/对话框界面.swf", holder)
+    # 具名 rig（dialogue / battle 等）：gender → holders（对话框）或 gender → state → holders（battle）。
+    # 同 (源 SWF, linkageId) 的 holder 共享同一次导出。
+    for rig_name, rig in (manifest.get("rigs") or {}).items():
+        swf_rel = "flashswf/arts/things0.swf" if rig_name == "battle" else "flashswf/UI/对话框界面.swf"
         for gender_data in (rig.get("genders") or {}).values():
+            for holder in gender_data.get("holders", []):
+                consider(swf_rel, holder)
             for state in (gender_data.get("states") or {}).values():
                 for holder in state.get("holders", []):
-                    consider(holder)
+                    consider(swf_rel, holder)
     return holders
 
 
-def export_skin_assets(
-    manifest: dict[str, Any],
-    report: dict[str, Any],
-    project_root: Path,
-    output_dir: Path,
-    asset_dir_name: str,
-    tmp_dir: Path,
-    ffdec: Path,
-    zoom: int,
-    names: set[str],
-    limit: int,
-    require_name_match: bool,
-    no_write: bool,
-    fps: float,
-    static_stop_policy: str,
-    timeout_seconds: int,
-    export_basics: bool = True,
-    expression_plans: dict[str, dict[str, Any]] | None = None,
-) -> None:
-    if not ffdec.exists():
-        raise SystemExit(f"Missing FFDec CLI: {ffdec}")
-    validate_tmp_dir(tmp_dir, project_root)
-    if tmp_dir.exists():
-        remove_tree(tmp_dir)
-    tmp_dir.mkdir(parents=True, exist_ok=True)
-    asset_dir = output_dir / asset_dir_name
-    if not no_write:
-        asset_dir.mkdir(parents=True, exist_ok=True)
+def iter_basic_holders(manifest: dict[str, Any]) -> list[dict[str, Any]]:
+    holders: list[dict[str, Any]] = []
+    seen: set[int] = set()
+    for _swf_rel, holder in iter_basic_holders_by_source(manifest):
+        if id(holder) in seen:
+            continue
+        seen.add(id(holder))
+        holders.append(holder)
+    return holders
 
-    export_report: dict[str, Any] = {
+
+def new_export_report() -> dict[str, Any]:
+    return {
         "selectedSkinKeys": 0,
         "resolvedSkinKeys": 0,
         "exportedSkinKeys": 0,
@@ -3729,6 +3724,38 @@ def export_skin_assets(
         "expressionFrameImages": 0,
         "missingExpressionFrame": [],
     }
+
+
+def export_skin_assets(
+    manifest: dict[str, Any],
+    report: dict[str, Any],
+    project_root: Path,
+    output_dir: Path,
+    asset_dir_name: str,
+    tmp_dir: Path,
+    ffdec: Path,
+    zoom: int,
+    names: set[str],
+    limit: int,
+    require_name_match: bool,
+    no_write: bool,
+    fps: float,
+    static_stop_policy: str,
+    timeout_seconds: int,
+    export_basics: bool = True,
+    expression_plans: dict[str, dict[str, Any]] | None = None,
+) -> None:
+    if not ffdec.exists():
+        raise SystemExit(f"Missing FFDec CLI: {ffdec}")
+    validate_tmp_dir(tmp_dir, project_root)
+    if tmp_dir.exists():
+        remove_tree(tmp_dir)
+    tmp_dir.mkdir(parents=True, exist_ok=True)
+    asset_dir = output_dir / asset_dir_name
+    if not no_write:
+        asset_dir.mkdir(parents=True, exist_ok=True)
+
+    export_report: dict[str, Any] = new_export_report()
 
     keys = selected_skin_keys(manifest, names, limit, require_name_match=require_name_match)
     reviewed_keys = set(keys) & REVIEWED_BODY_EFFECT_KEYS
@@ -4298,99 +4325,101 @@ def export_basic_assets(
     symbol_maps: dict[str, dict[str, int]],
     timeout_seconds: int | None = None,
 ) -> None:
-    dialogue_swf = "flashswf/UI/对话框界面.swf"
-    holders = iter_basic_holders(manifest)
-    by_linkage: dict[str, list[dict[str, Any]]] = defaultdict(list)
-    for holder in holders:
+    holders_by_source: dict[str, dict[str, list[dict[str, Any]]]] = {}
+    for swf_rel, holder in iter_basic_holders_by_source(manifest):
         linkage_id = holder["basic"].get("linkageId")
         if linkage_id:
-            by_linkage[linkage_id].append(holder)
-    if not by_linkage:
+            holders_by_source.setdefault(swf_rel, {}).setdefault(linkage_id, []).append(holder)
+    if not holders_by_source:
         return
 
-    if dialogue_swf not in symbol_maps:
-        symbol_map, error = load_symbol_class(ffdec, project_root, tmp_dir, dialogue_swf, timeout_seconds)
-        symbol_maps[dialogue_swf] = symbol_map
+    for swf_rel in sorted(holders_by_source):
+        by_linkage = holders_by_source[swf_rel]
+        file_prefix_base = "basic_battle" if swf_rel == "flashswf/arts/things0.swf" else "basic"
+        if swf_rel not in symbol_maps:
+            symbol_map, error = load_symbol_class(ffdec, project_root, tmp_dir, swf_rel, timeout_seconds)
+            symbol_maps[swf_rel] = symbol_map
+            if error:
+                export_report["symbolErrors"].append(error)
+        symbol_map = symbol_maps[swf_rel]
+
+        targets: list[tuple[str, int]] = []
+        for linkage_id in sorted(by_linkage):
+            char_id = symbol_map.get(linkage_id)
+            if char_id is None:
+                export_report["missingBasicSymbol"].append({"linkageId": linkage_id, "swf": swf_rel})
+                continue
+            targets.append((linkage_id, char_id))
+            export_report["resolvedBasicKeys"] += 1
+        if not targets:
+            continue
+
+        error, fallback = export_sprites(
+            ffdec,
+            project_root,
+            tmp_dir,
+            swf_rel,
+            [char_id for _, char_id in targets],
+            zoom,
+            timeout_seconds,
+        )
+        if fallback:
+            export_report["exportFallbacks"].append(fallback)
         if error:
-            export_report["symbolErrors"].append(error)
-    symbol_map = symbol_maps[dialogue_swf]
+            export_report["exportErrors"].append(error)
+        metadata_error, _metadata_fallback = export_sprite_svgs(
+            ffdec,
+            project_root,
+            tmp_dir,
+            swf_rel,
+            [char_id for _, char_id in targets],
+            zoom,
+            timeout_seconds,
+        )
+        if metadata_error:
+            export_report["metadataErrors"].append(metadata_error)
 
-    targets: list[tuple[str, int]] = []
-    for linkage_id in sorted(by_linkage):
-        char_id = symbol_map.get(linkage_id)
-        if char_id is None:
-            export_report["missingBasicSymbol"].append({"linkageId": linkage_id, "swf": dialogue_swf})
-            continue
-        targets.append((linkage_id, char_id))
-        export_report["resolvedBasicKeys"] += 1
-    if not targets:
-        return
-
-    error, fallback = export_sprites(
-        ffdec,
-        project_root,
-        tmp_dir,
-        dialogue_swf,
-        [char_id for _, char_id in targets],
-        zoom,
-        timeout_seconds,
-    )
-    if fallback:
-        export_report["exportFallbacks"].append(fallback)
-    if error:
-        export_report["exportErrors"].append(error)
-    metadata_error, _metadata_fallback = export_sprite_svgs(
-        ffdec,
-        project_root,
-        tmp_dir,
-        dialogue_swf,
-        [char_id for _, char_id in targets],
-        zoom,
-        timeout_seconds,
-    )
-    if metadata_error:
-        export_report["metadataErrors"].append(metadata_error)
-
-    for linkage_id, char_id in targets:
-        frames = find_exported_frame_paths(tmp_dir, dialogue_swf, char_id)
-        if not frames:
-            export_report["missingBasicFrame"].append(
-                {"linkageId": linkage_id, "swf": dialogue_swf, "characterId": char_id}
+        for linkage_id, char_id in targets:
+            frames = find_exported_frame_paths(tmp_dir, swf_rel, char_id)
+            if not frames:
+                export_report["missingBasicFrame"].append(
+                    {"linkageId": linkage_id, "swf": swf_rel, "characterId": char_id}
+                )
+                continue
+            origins = svg_frame_origins(find_exported_svg_paths(tmp_dir, swf_rel, char_id))
+            file_prefix = f"{file_prefix_base}_{safe_key(linkage_id)}"
+            frame_entries = exported_frame_entries(
+                frames,
+                asset_dir,
+                asset_dir_name,
+                file_prefix,
+                no_write,
+                origins,
+                export_report,
             )
-            continue
-        origins = svg_frame_origins(find_exported_svg_paths(tmp_dir, dialogue_swf, char_id))
-        frame_entries = exported_frame_entries(
-            frames,
-            asset_dir,
-            asset_dir_name,
-            f"basic_{safe_key(linkage_id)}",
-            no_write,
-            origins,
-            export_report,
-        )
-        referenced_file_names = {Path(entry["uri"]).name for entry in frame_entries}
-        export_report["purgedStaleFrames"] += purge_unreferenced_frame_files(
-            asset_dir,
-            f"basic_{safe_key(linkage_id)}",
-            referenced_file_names,
-            no_write,
-        )
-        timeline_entries = compressed_timeline_entries(
-            frame_entries,
-            export_report,
-            owner=f"basic:{linkage_id}",
-            identity_keys=DRESSUP_TIMELINE_IDENTITY_KEYS,
-        )
-        metadata = export_metadata(frame_entries, zoom, fps, timeline_entries=timeline_entries)
-        for holder in by_linkage[linkage_id]:
-            holder["basic"]["export"] = metadata
-            holder["basic"]["frames"] = frame_entries
-            if len(timeline_entries) < len(frame_entries):
-                holder["basic"]["timelineFrames"] = timeline_entries
-            else:
-                holder["basic"].pop("timelineFrames", None)
-        export_report["exportedBasicKeys"] += 1
-        export_report["exportedBasicFrames"] += len(frame_entries)
+            referenced_file_names = {Path(entry["uri"]).name for entry in frame_entries}
+            export_report["purgedStaleFrames"] += purge_unreferenced_frame_files(
+                asset_dir,
+                file_prefix,
+                referenced_file_names,
+                no_write,
+            )
+            timeline_entries = compressed_timeline_entries(
+                frame_entries,
+                export_report,
+                owner=f"basic:{swf_rel}:{linkage_id}",
+                identity_keys=DRESSUP_TIMELINE_IDENTITY_KEYS,
+            )
+            metadata = export_metadata(frame_entries, zoom, fps, timeline_entries=timeline_entries)
+            for holder in by_linkage[linkage_id]:
+                holder["basic"]["export"] = metadata
+                holder["basic"]["frames"] = frame_entries
+                if len(timeline_entries) < len(frame_entries):
+                    holder["basic"]["timelineFrames"] = timeline_entries
+                else:
+                    holder["basic"].pop("timelineFrames", None)
+            export_report["exportedBasicKeys"] += 1
+            export_report["exportedBasicFrames"] += len(frame_entries)
 
 
 def attach_animation_summary(manifest: dict[str, Any], report: dict[str, Any]) -> None:
@@ -4596,11 +4625,117 @@ def basic_exports_missing(manifest: dict[str, Any], existing_manifest: dict[str,
     return False
 
 
+def refresh_basic_assets(args, project_root, output_dir, stage, inputs, manifest, report, existing_manifest):
+    if (existing_manifest is None or not args.export_assets or args.expressions_only
+            or args.export_missing_assets or args.prune_orphan_assets or args.limit
+            or args.name or args.skip_basic_assets):
+        raise SystemExit(
+            "--basic-assets-only requires an existing manifest and --export-assets; "
+            "no name/skip-basic-assets/expressions-only/export-missing-assets/prune-orphan-assets/limit flags."
+        )
+    ffdec = resolve_path(args.ffdec, project_root)
+    if not ffdec.exists():
+        raise SystemExit(f"Missing FFDec CLI: {ffdec}")
+    tmp_dir = resolve_path(args.tmp_dir, project_root)
+    validate_tmp_dir(tmp_dir, project_root)
+    if tmp_dir.exists():
+        remove_tree(tmp_dir)
+    tmp_dir.mkdir(parents=True, exist_ok=True)
+    asset_dir = stage / args.asset_dir
+    if not args.no_write:
+        asset_dir.mkdir(parents=True, exist_ok=True)
+    basic_sources = {
+        project_root / "flashswf/UI/对话框界面.swf",
+        project_root / "flashswf/arts/things0.swf",
+    }
+    inputs.update(bake_guard.snapshot(basic_sources))
+    prefix = args.asset_dir.rstrip("/") + "/"
+    old_basic_uris = {uri for holder in iter_basic_holders(existing_manifest)
+                      for uri in collect_entry_asset_uris(holder.get("basic") or {})}
+    old_basic_images = {output_dir / uri for uri in old_basic_uris if uri.startswith(prefix)}
+    if not args.no_write:
+        inputs.update(bake_guard.snapshot({path for path in old_basic_images if path.is_file()}))
+    export_report = new_export_report()
+    export_basic_assets(
+        manifest,
+        export_report,
+        project_root,
+        asset_dir,
+        args.asset_dir,
+        tmp_dir,
+        ffdec,
+        args.zoom,
+        args.no_write,
+        args.fps,
+        {},
+        args.ffdec_timeout_seconds,
+    )
+    # A holder whose basic linkage already stayed unexported in the existing manifest
+    # is not a new regression of this refresh; a previously exported one turning missing is.
+    previously_exported = {
+        (swf_rel, (holder.get("basic") or {}).get("linkageId"))
+        for swf_rel, holder in iter_basic_holders_by_source(existing_manifest)
+        if (holder.get("basic") or {}).get("export")
+    }
+    export_report["missingBasicSymbol"] = [
+        entry for entry in export_report["missingBasicSymbol"]
+        if (entry.get("swf"), entry.get("linkageId")) in previously_exported
+    ]
+    errors = bake_guard.publication_errors({"assetExport": export_report})
+    if errors:
+        raise bake_guard.Quarantined(errors)
+    if not args.no_write:
+        previous_by_source: dict[tuple[str, str], dict[str, Any]] = {}
+        for swf_rel, holder in iter_basic_holders_by_source(existing_manifest):
+            basic = holder.get("basic") or {}
+            linkage_id = basic.get("linkageId") or ""
+            if linkage_id and (swf_rel, linkage_id) not in previous_by_source:
+                previous_by_source[(swf_rel, linkage_id)] = basic
+        canonical_dir = project_root / "launcher/web/assets/dressup"
+        for swf_rel, holder in iter_basic_holders_by_source(manifest):
+            basic = holder.get("basic") or {}
+            linkage_id = basic.get("linkageId") or ""
+            previous = previous_by_source.get((swf_rel, linkage_id))
+            if previous and basic.get("export"):
+                bake_guard.retain_identical_uris(
+                    basic,
+                    collect_entry_asset_uris(basic),
+                    collect_entry_asset_uris(previous),
+                    stage,
+                    (output_dir, canonical_dir),
+                )
+        new_uris = collect_manifest_asset_uris(manifest, args.asset_dir)
+        if asset_dir.exists():
+            for image in asset_dir.glob("*.png"):
+                if image.relative_to(stage).as_posix() not in new_uris:
+                    image.unlink()
+        retired_uris = sorted(uri for uri in old_basic_uris - new_uris if uri.startswith(prefix))
+        export_report["retiredImageUris"] = retired_uris
+        retire_images = {uri: inputs[output_dir / uri] for uri in retired_uris
+                         if inputs.get(output_dir / uri)}
+        report["assetExport"] = {**(report.get("assetExport") or {}), **export_report}
+        counts = report.setdefault("counts", {})
+        counts.update({
+            "exportedBasicKeys": export_report["exportedBasicKeys"],
+            "exportedBasicFrames": export_report["exportedBasicFrames"],
+            "metadataErrors": len(export_report["metadataErrors"]),
+            "retiredBasicImageCount": len(retire_images),
+        })
+        write_json(stage / "manifest.json", manifest)
+        write_json(stage / "report.json", report)
+        bake_guard.promote(stage, output_dir, args.asset_dir, lambda: bake_guard.verify_snapshot(inputs), retire_images)
+    if not args.keep_tmp and tmp_dir.exists():
+        remove_tree(tmp_dir, required=False)
+    print(json.dumps(report.get("counts", {}), ensure_ascii=False, indent=2))
+    return 0
+
+
 def build_candidate(args, project_root, output_dir, stage, inputs):
     genders = genders_from_arg(args.genders)
     tmp_dir = resolve_path(args.tmp_dir, project_root)
     preserved_skin_exports = 0
     preserved_basic_exports = 0
+    export_basics_ran = False
     old_selected_uris = set()
     existing_manifest: dict[str, Any] | None = None
     existing_manifest_path = output_dir / "manifest.json"
@@ -4618,6 +4753,19 @@ def build_candidate(args, project_root, output_dir, stage, inputs):
         print(json.dumps({"records": records, "quarantined": [r for r in records if "reason" in r]},
                          ensure_ascii=False, indent=2))
         return 0
+    if args.basic_assets_only:
+        if (existing_manifest is None or not args.export_assets or args.expressions_only
+                or args.export_missing_assets or args.prune_orphan_assets or args.limit
+                or args.name or args.skip_basic_assets):
+            raise SystemExit(
+                "--basic-assets-only requires an existing manifest and --export-assets; "
+                "no name/skip-basic-assets/expressions-only/export-missing-assets/prune-orphan-assets/limit flags."
+            )
+        manifest = copy.deepcopy(existing_manifest)
+        manifest["generatedAt"] = time.strftime("%Y-%m-%dT%H:%M:%S%z")
+        old_report = output_dir / "report.json"
+        report = json.loads(old_report.read_text(encoding="utf-8-sig")) if old_report.exists() else {"counts": {}}
+        return refresh_basic_assets(args, project_root, output_dir, stage, inputs, manifest, report, existing_manifest)
     if args.expressions_only:
         if (existing_manifest is None or not args.export_assets or not args.export_expressions
                 or not args.skip_basic_assets or args.export_missing_assets or args.prune_orphan_assets
@@ -4718,6 +4866,9 @@ def build_candidate(args, project_root, output_dir, stage, inputs):
                 existing_manifest,
                 target_keys,
             )
+        export_basics_ran = (not args.skip_basic_assets
+                             and not (args.export_missing_assets
+                                      and not basic_exports_missing(manifest, existing_manifest)))
         export_skin_assets(
             manifest,
             report,
@@ -4734,8 +4885,7 @@ def build_candidate(args, project_root, output_dir, stage, inputs):
             args.fps,
             args.static_stop_policy,
             args.ffdec_timeout_seconds,
-            export_basics=not args.skip_basic_assets
-            and not (args.export_missing_assets and not basic_exports_missing(manifest, existing_manifest)),
+            export_basics=export_basics_ran,
             expression_plans=expression_plans,
         )
         errors = bake_guard.publication_errors(report)
@@ -4800,7 +4950,7 @@ def build_candidate(args, project_root, output_dir, stage, inputs):
         if preserved_skin_exports:
             report.setdefault("assetExport", {})["preservedSkinKeyExports"] = preserved_skin_exports
             report.setdefault("counts", {})["preservedSkinKeyExports"] = preserved_skin_exports
-    if existing_manifest is not None and not (args.export_assets and named_update):
+    if existing_manifest is not None and not (args.export_assets and named_update) and not export_basics_ran:
         preserved_basic_exports = preserve_basic_holder_exports(manifest, existing_manifest)
         if preserved_basic_exports:
             report.setdefault("assetExport", {})["preservedBasicHolderExports"] = preserved_basic_exports
