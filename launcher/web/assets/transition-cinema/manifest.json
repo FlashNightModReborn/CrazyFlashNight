@@ -2,7 +2,7 @@
   "schema": "cf7.transition-cinema.v2",
   "version": 2,
   "budgetBytes": 6291456,
-  "totalBgBytes": 2150364,
+  "totalBgBytes": 1734670,
   "bgCount": 34,
   "portraitCount": 24,
   "sectors": {
@@ -138,8 +138,8 @@
       "sector": "a_corps",
       "width": 1280,
       "height": 720,
-      "bytes": 46190,
-      "sha256": "9497f3026f33a159b46b68840d5689465290e8d637debd8d0bb9375c55e4345e",
+      "bytes": 38178,
+      "sha256": "f48d2731f2abc4be6971f0be9fe4ce99c230ade46e8562e10a1ed5cc5d65fc3c",
       "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
     },
     "base_gate_checkpoint": {
@@ -148,8 +148,8 @@
       "sector": "a_corps",
       "width": 1280,
       "height": 720,
-      "bytes": 86722,
-      "sha256": "76ad38ff4d36c3fc0b50d9553cd4087ff573385e67de5412818d3c484ea27f56",
+      "bytes": 70368,
+      "sha256": "6474d525f26441c4d6714b88843c07de79a8a8f6c57b5964493080a474680988",
       "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
     },
     "base_gate_metro": {
@@ -158,8 +158,8 @@
       "sector": "a_corps",
       "width": 1280,
       "height": 720,
-      "bytes": 96046,
-      "sha256": "f94334276e4d19c3341ca23192c6b70f04d69f55eeac1343884b5605b9588811",
+      "bytes": 73870,
+      "sha256": "6b076c80f30f42ba6d182ca6a41bf300f6ddda1b51e2319ca8416456b7dc0f30",
       "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
     },
     "acorp_trial_plant": {
@@ -168,8 +168,8 @@
       "sector": "a_corps",
       "width": 1280,
       "height": 720,
-      "bytes": 49254,
-      "sha256": "f2d17727bd4ae3c9264009fd455958433ff75a7500484b3f7a52428798f625b5",
+      "bytes": 36460,
+      "sha256": "3cc87833da8a1fc5733d54455b398eb73454defd3df7cac11ce8e48af7ca9508",
       "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
     },
     "base_gate_hospital": {
@@ -178,8 +178,8 @@
       "sector": "wasteland_outbreak",
       "width": 1280,
       "height": 720,
-      "bytes": 69816,
-      "sha256": "2c78acab341f119af7fc0d4cbf3fe0da02d5b592e5c5db5003fb589e2606c572",
+      "bytes": 57566,
+      "sha256": "bcf438f92398faf896ace32e35ce32be9d2c184df33c39697fdd75bcc208d9e4",
       "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
     },
     "fallen_sewer_gate": {
@@ -188,8 +188,8 @@
       "sector": "wasteland_outbreak",
       "width": 1280,
       "height": 720,
-      "bytes": 91964,
-      "sha256": "f06618196d7995f4ace207cfbe4ddb22b2ee537622bbc956be45539e02486a4b",
+      "bytes": 64398,
+      "sha256": "a295f99bee787d6e3a490edac3a5a5bf918540622c29839ad204d77ed6572eaf",
       "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
     },
     "base_gate_waterworks": {
@@ -198,8 +198,8 @@
       "sector": "wasteland_outbreak",
       "width": 1280,
       "height": 720,
-      "bytes": 42320,
-      "sha256": "6eed0a1361f42e944ccff0b8630d3b0bf89fb7952cea3f1118e28776643d0ab7",
+      "bytes": 34496,
+      "sha256": "f8654330b1d29818552cda80cdb760a33dca7a11fa50c6909d50a85c2c9a9115",
       "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
     },
     "base_gate_bus_yard": {
@@ -208,8 +208,8 @@
       "sector": "wasteland_outbreak",
       "width": 1280,
       "height": 720,
-      "bytes": 61132,
-      "sha256": "8b85e6d6aab931f12fd593e966ef1932904a69d78c9d50b60512881a7f8a4520",
+      "bytes": 53692,
+      "sha256": "3cd432850b7f05ddeb3098b826717963f52cc8431b541da3ca5793849332c88f",
       "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
     },
     "base_gate_ring_road": {
@@ -218,8 +218,8 @@
       "sector": "wasteland_outbreak",
       "width": 1280,
       "height": 720,
-      "bytes": 99444,
-      "sha256": "9b5c776372c11d56edec149668d64bdf4a9505a85e46201a9a7aa8dcb4c72d20",
+      "bytes": 94598,
+      "sha256": "f571bc0047e6cd9026d87dc2ee492f6ffd556377851501f9d77fef50f9064571",
       "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
     },
     "blackiron_gate": {
@@ -228,8 +228,8 @@
       "sector": "blackiron",
       "width": 1280,
       "height": 720,
-      "bytes": 85142,
-      "sha256": "306002219c13a939d098a414dcdd37fbc87017ecd11ef80c3208c6f59672bd3e",
+      "bytes": 67000,
+      "sha256": "0b00598ca40bf2259b22568c52de371e9a7a4349b9ff612c00f80899a4bae506",
       "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
     },
     "blackiron_sanctum": {
@@ -238,8 +238,8 @@
       "sector": "blackiron",
       "width": 1280,
       "height": 720,
-      "bytes": 74654,
-      "sha256": "59110812e854e97248737d874d9835b745ed21237c207bc5bf21f58bd2efc4d4",
+      "bytes": 52804,
+      "sha256": "e5200943b6c57c7e47adf5abeac29f02681030650f90ba2240f5a7635d556d03",
       "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
     },
     "blackiron_dragon_hall": {
@@ -248,8 +248,8 @@
       "sector": "blackiron",
       "width": 1280,
       "height": 720,
-      "bytes": 62156,
-      "sha256": "d4a90baf19959768049976734422f19e7be44c338e2c330751dd39d52a752ce0",
+      "bytes": 46996,
+      "sha256": "063e5c435b934c9d971bb56ff068620e4b3b9d44213acffca6bd9b31fc34a905",
       "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
     },
     "blackiron_tiger_hall": {
@@ -258,8 +258,8 @@
       "sector": "blackiron",
       "width": 1280,
       "height": 720,
-      "bytes": 83774,
-      "sha256": "65535ffc768dbcecc026c30487cb43d80e1848802abd3758d78e1f3ff3436fc4",
+      "bytes": 67296,
+      "sha256": "6fd9ae064464ea85642f83ea367e42fc36e738a0761196edee075bc705f47331",
       "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
     },
     "blackiron_phoenix_hall": {
@@ -268,8 +268,8 @@
       "sector": "blackiron",
       "width": 1280,
       "height": 720,
-      "bytes": 60290,
-      "sha256": "3f77aa66a817d3eaec69c1ebdb24ae677f8451916063fdd051c63b065cd17366",
+      "bytes": 51232,
+      "sha256": "c2108987d4753137eea66f74e50927e10b134c08a016cb971301c61b9bf45ed6",
       "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
     },
     "blackiron_training_court": {
@@ -278,8 +278,8 @@
       "sector": "blackiron",
       "width": 1280,
       "height": 720,
-      "bytes": 58486,
-      "sha256": "94dfecdb2819c1ff81524982a2c0841577faa535625af50e9a5d55c75342eddb",
+      "bytes": 51702,
+      "sha256": "d3f68ab0bd9c7aa0011ddf74aa6aef0e7da3f0d11cec98b3a36075ee36ac786c",
       "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
     },
     "fallen_street": {
@@ -288,8 +288,8 @@
       "sector": "fallen_city",
       "width": 1280,
       "height": 720,
-      "bytes": 64142,
-      "sha256": "45ee4b69ba324dd377f2d69602892e29284e1cbc6f4d9a309f22e1893a4893bf",
+      "bytes": 46944,
+      "sha256": "d41a87c002550e2e8dcd0d64d5ce50e10fd9668599653d359a0d3fcc961f47ec",
       "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
     },
     "rock_park_stage": {
@@ -298,8 +298,8 @@
       "sector": "fallen_city",
       "width": 1280,
       "height": 720,
-      "bytes": 63150,
-      "sha256": "52200d853783b8c16ff19b67964c6ea4a37ef9b71f060a5e6ffabd76c0283409",
+      "bytes": 48180,
+      "sha256": "8da477f388c1d3f9debc7becccafaa0737740d7b55c241b11a52ccd318cc010d",
       "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
     },
     "fallen_arena_gate": {
@@ -308,8 +308,8 @@
       "sector": "fallen_city",
       "width": 1280,
       "height": 720,
-      "bytes": 49560,
-      "sha256": "a95e640a64962724184632ee5861cd4ebaeea7ed5c6ac32ab7f431e1772fb8aa",
+      "bytes": 37554,
+      "sha256": "16087d245486b4226d1dc635cbed0f8364a9b8a1cbb16488eb1c2d3fe55705b9",
       "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
     },
     "fallen_market": {
@@ -318,8 +318,8 @@
       "sector": "fallen_city",
       "width": 1280,
       "height": 720,
-      "bytes": 74860,
-      "sha256": "fb02ff3badc8a22a2de28bdb04b232d84dce736eb6b46c6f285a4132b522c251",
+      "bytes": 56156,
+      "sha256": "d96064c5db1f40eafcc9e3be1489ce634bebb2e15f8f8af5bfa9ef5ec788306e",
       "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
     },
     "fallen_bar_alley": {
@@ -328,8 +328,8 @@
       "sector": "fallen_city",
       "width": 1280,
       "height": 720,
-      "bytes": 87152,
-      "sha256": "4d392f1f425a5ae94deba27885e8cc188c68b8ee9c97cdf3964cf8b67b5d529e",
+      "bytes": 63334,
+      "sha256": "eadf965cd9aef1285e09e48d76e45d4cd77afbb81acd461089545707eb620666",
       "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
     },
     "fallen_bandits_hq": {
@@ -338,8 +338,8 @@
       "sector": "bandits",
       "width": 1280,
       "height": 720,
-      "bytes": 64858,
-      "sha256": "bfe66c6f341a4381e76cf72e8143c2bb525b4f21f036f3d7378b022274e1c953",
+      "bytes": 51386,
+      "sha256": "8eefe95951f61aa986df6fb5256a3b0f8a2ab75924f8cf210e357e949680e526",
       "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
     },
     "university_campus": {
@@ -348,8 +348,8 @@
       "sector": "university",
       "width": 1280,
       "height": 720,
-      "bytes": 74880,
-      "sha256": "b86db61f218837928f7b3140ce1e544088bc8f59ff4f2381b5601dd534d1d0a5",
+      "bytes": 60566,
+      "sha256": "4c595cd422376230d051694e71decef1be13aff9cbda3a60ba8d4abbbff07835",
       "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
     },
     "warlord_frontbase": {
@@ -358,8 +358,8 @@
       "sector": "warlord",
       "width": 1280,
       "height": 720,
-      "bytes": 65236,
-      "sha256": "3d1e8d86d13ae6275313bea6415b369ae42f79a4ededdf455a2da9a071de65b6",
+      "bytes": 52212,
+      "sha256": "84396dae40a82a9fd0e0aabdd3e6fa793064adc8fefd646af11ab518f8cbf51c",
       "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
     },
     "warlord_citadel": {
@@ -368,8 +368,8 @@
       "sector": "warlord",
       "width": 1280,
       "height": 720,
-      "bytes": 60766,
-      "sha256": "ac5c9c8aae4c9c7c0551ca36e2ad7adf98735b44091d0ab3541bc8edf2970e85",
+      "bytes": 46892,
+      "sha256": "22d049ea27893ce7d75c4bfaaac9d8b12e549fc3886d12a303681ef027e5c83b",
       "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
     },
     "desert_depot": {
@@ -378,8 +378,8 @@
       "sector": "warlord",
       "width": 1280,
       "height": 720,
-      "bytes": 39148,
-      "sha256": "d0364d7064c1d03cc5f91509db8c43f8274a833a0bbf517bbadcabf53a76ad96",
+      "bytes": 33908,
+      "sha256": "a027ff14d815d7d087bbf319e8f299b11b6f200b3e37f6123c718bbd741b825d",
       "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
     },
     "warlord_fallen_outpost": {
@@ -388,8 +388,8 @@
       "sector": "warlord",
       "width": 1280,
       "height": 720,
-      "bytes": 47574,
-      "sha256": "ce6eb811dbfe667fbb1d8b3c35342b11d3720499a26636f3cc941acb2565235a",
+      "bytes": 42958,
+      "sha256": "3c333f885071919dd2fb1a6832ea70806c751c270b1818832a1cb32cdf9412e8",
       "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
     },
     "warlord_armor_compound": {
@@ -398,8 +398,8 @@
       "sector": "warlord",
       "width": 1280,
       "height": 720,
-      "bytes": 38406,
-      "sha256": "031268b900432580f6cae11a7e03f3d8cd1dcd9f200c8b61db6f68cf9698036f",
+      "bytes": 39122,
+      "sha256": "dc238865e6dd81f4823cacdac708f7cd1fea310c5c1655c996dbecd472740319",
       "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
     },
     "warlord_industry": {
@@ -408,8 +408,8 @@
       "sector": "warlord",
       "width": 1280,
       "height": 720,
-      "bytes": 55122,
-      "sha256": "2e8c91aad938ba60d001bce30656445597c7455075f234925b23f30e7578f35a",
+      "bytes": 38602,
+      "sha256": "620c5c0bfa901a43e24f08dd0fd79d932a3cc35c94d42385e31e3758297cc168",
       "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
     },
     "constitutional_hq": {
@@ -418,8 +418,8 @@
       "sector": "desert_polities",
       "width": 1280,
       "height": 720,
-      "bytes": 44570,
-      "sha256": "78f6e86ad2e3e946847d728bebe1412548d1cbea3cdd7d3e0ea7a4197a36834b",
+      "bytes": 33882,
+      "sha256": "14e9b8d7a9e721ed35be393120d8e9e75d035ef847b4c8a732bbc5999b776fd4",
       "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
     },
     "commune_fort": {
@@ -428,8 +428,8 @@
       "sector": "desert_polities",
       "width": 1280,
       "height": 720,
-      "bytes": 44778,
-      "sha256": "93e63e66ba320a1e7826e469eff0ce9c37f03005e80ec4322e63395bba21e206",
+      "bytes": 39928,
+      "sha256": "41d1cc4a378dc32129cb7389884d995bf22bef2dc34dda741bbbbf35c630be72",
       "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
     },
     "secret_facility": {
@@ -438,8 +438,8 @@
       "sector": "noah_skynet",
       "width": 1280,
       "height": 720,
-      "bytes": 55492,
-      "sha256": "df625ec758397f835ec7a1e37748a088be06f7cc58eb796c6b6548437416bcbf",
+      "bytes": 45996,
+      "sha256": "fe0d68d6931c6035413ea409d7b537f409cd4f0204d44505dc1ce60ccce06f0b",
       "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
     },
     "west_secret_base": {
@@ -448,8 +448,8 @@
       "sector": "noah_skynet",
       "width": 1280,
       "height": 720,
-      "bytes": 35772,
-      "sha256": "d7709a52826ebe5c9d2ce41721b4e6362163a2edf7246d0333252ae77a34e8a6",
+      "bytes": 30866,
+      "sha256": "a8b6456bd258c3deab32717a32b4c972a4d3a6ec8fc58f029fdc13ed2aeabb3b",
       "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
     },
     "snow_frontier": {
@@ -458,8 +458,8 @@
       "sector": "wilderness_frontier",
       "width": 1280,
       "height": 720,
-      "bytes": 46196,
-      "sha256": "bc10f78aeee6bfa6e3600956bc40b239fd9dfa1cf9bdb827e78b0f0da62012bb",
+      "bytes": 42124,
+      "sha256": "7f7b387d7f7b46e0f346b1e94cd112874af114694355764cd15eb3b56e243d80",
       "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
     },
     "southern_forest": {
@@ -468,8 +468,8 @@
       "sector": "wilderness_frontier",
       "width": 1280,
       "height": 720,
-      "bytes": 71312,
-      "sha256": "cd07ad36990e0563fe985587d79f0ab64f87ac8e4626f06b81a8bada4848be7a",
+      "bytes": 63404,
+      "sha256": "83cf03c049316f9b58c98857f22c88b869e1922a205c3326110a666abdff8bde",
       "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
     }
   },
