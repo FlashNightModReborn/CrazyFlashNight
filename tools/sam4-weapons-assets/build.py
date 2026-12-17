@@ -514,10 +514,13 @@ def weapon(symbols, source, spec, variant, parts, effects):
     scale = spec['dressupScale']
     mount = focus(spec['grip'], scale)
     muzzle = tuple(map(twip, base.point(spec['muzzle'], mount)))
+    # 后续作者只缩过普通XPML21动画，枪口/图标的既有校准保持原样。
+    animation_scale = variant.get('animationScale', scale)
+    animation_mount = animation_scale, 0, 0, animation_scale, mount[4], mount[5]
     symbol(symbols, PREFIX + '/' + dressup, [
         layer('停止', [frame(0, script=STOP)]),
         layer('枪口接口', [frame(0, [place(MUZZLE, move(*muzzle), movie=True, named='枪口位置')])]),
-        layer('原生分件', [frame(0, [place(animation, mount, movie=True, named='动画')])]),
+        layer('原生分件', [frame(0, [place(animation, animation_mount, movie=True, named='动画')])]),
     ], movie=True, linkage=dressup)
 
     crop = variant['iconCrop']
@@ -635,18 +638,11 @@ def flame_poses(symbols):
 
 
 CANNONBALL_START = '''stop();
-this.syncChargeVisual = function(stage:Number):Void {
-    if (stage != 2 && stage != 3) {
-        stage = 1;
-    }
-    if (this.烈焰层._currentframe != stage) {
-        this.烈焰层.gotoAndStop(stage);
-    }
-};
-this.syncChargeVisual(this.samChargeStage || 1);
-this.烈焰层.onEnterFrame = function():Void {
-    this._parent.syncChargeVisual(this._parent.samChargeStage || 1);
-};
+this.球体.gotoAndStop(1);
+var chargeStage:Number = this.samChargeStage;
+if (chargeStage != 2 && chargeStage != 3) chargeStage = 1;
+this.烈焰层.gotoAndStop(chargeStage);
+this.sam4BallRadius = __BALL_RADIUS__;
 '''
 
 
@@ -678,8 +674,10 @@ def bullets(symbols, art):
         <ellipse cx="40.5" cy="-0.1" rx="5.4" ry="2.6" fill="url(#glint)"/>
         <path d="M41 -1.2 L43 -0.1 L41 1Z" fill="#BDFEE8"/>
     ''')
+    rocket_vanish = rockets_vanish.replace('击中地图效果 = "";',
+        f'击中地图效果 = "{rocket["mapHitEffect"]}";')
     bullet(symbols, rocket['linkage'], rocket['hitbox'],
-           [flight_layer('火箭', [place(missile, transform)], 2)], rockets_vanish, flight_frames=2, start=None)
+           [flight_layer('火箭', [place(missile, transform)], 2)], rocket_vanish, flight_frames=2, start=None)
     bullet(symbols, rocket['guidedLinkage'], rocket['hitbox'], [
         flight_layer('制导光', [place(glint)], 2),
         flight_layer('火箭', [place(missile, transform)], 2),
@@ -736,11 +734,14 @@ def bullets(symbols, art):
         for i in range(roll_frames)
     ])], movie=True)
     flames = flame_poses(symbols)
+    contour = CONFIG['sources'][cannonball['source']]['contour']
+    radius = (contour[3] - contour[1]) * cannonball['scale'] / 2
+    cannon_start = CANNONBALL_START.replace('__BALL_RADIUS__', str(radius))
     bullet(symbols, cannonball['linkage'], cannonball['hitbox'], [
         flight_layer('滚动球体', [place(ball, movie=True, named='球体')], 1),
         flight_layer('蓄力烈焰', [place(flames, movie=True, named='烈焰层')], 1),
-    ], explosion_script(rockets_vanish, '高压爆炸', 'Math.round((子弹威力 || 10000) * 0.65)', 160),
-        start=CANNONBALL_START)
+    ], explosion_script(rockets_vanish, '高压爆炸', 'Math.round(子弹威力 || 10000)', 240),
+        start=cannon_start)
 
 
 def generate():

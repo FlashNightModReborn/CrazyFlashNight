@@ -1,4 +1,8 @@
 ﻿import org.flashNight.arki.item.ItemUtil;
+import org.flashNight.arki.scene.StageReturnFlow;
+import org.flashNight.neur.ScheduleTimer.EnhancedCooldownWheel;
+import org.flashNight.neur.Event.EventBus;
+import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding;
 import org.flashNight.arki.skill.SkillResourceService;
 import org.flashNight.arki.unit.Action.Regeneration.ResourceNumber;
 import org.flashNight.arki.unit.Action.Shoot.ShootCore;
@@ -12,8 +16,6 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xpml21Con
     private static var GUIDED_BULLET:String = "萨姆制导火箭弹";
     // 连续发射：第一发即刻出膛，后续每 SHOT_INTERVAL_MS 毫秒一发。
     private static var SHOT_INTERVAL_MS:Number = 120;
-    // 暂停期间的顺延重试间隔。
-    private static var PAUSE_RETRY_MS:Number = 100;
     // 弹道不再呈整齐扇形：五发共用同一朝向，每发只带一点随机偏移，形成"直线但不规整"的弹流。
     private static var SALVO_JITTER_DEG:Number = 4;
 
@@ -26,10 +28,15 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xpml21Con
     public static function init(ref:Object, param:Object):Void {
         var unit:MovieClip = ref.自机;
         ref.xpmlSlot = ref.装备类型 || "长枪";
+        if (ref.xpmlSlot == "长枪" && unit.__sam4Xpml21 != null && unit.__sam4Xpml21 !== ref) {
+            dispose(unit.__sam4Xpml21);
+        }
         ref.item = unit[ref.xpmlSlot];
         ref.guidedUpgrade = param.guidedUpgrade === true || param.guidedUpgrade === "true";
         var range:Number = Number(param.targetRange);
         ref.targetRange = range > 0 && isFinite(range) ? range : 900;
+        ref.xpmlDispatcher = unit.dispatcher;
+        ref.salvo = null;
         ref.salvoPending = 0;
         ref.salvoSeq = 0;
         ref.salvoInProgress = false;
@@ -41,7 +48,10 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xpml21Con
     private static function owns(ref:Object):Boolean {
         if (ref == null) return false;
         var unit:MovieClip = ref.自机;
-        return unit.__sam4Xpml21 === ref && unit.长枪 === ref.item && unit.version === ref.版本号;
+        return unit._parent != undefined && unit.__sam4Xpml21 === ref
+            && unit.长枪 === ref.item && unit.version === ref.版本号
+            && unit.dispatcher === ref.xpmlDispatcher
+            && (ref.gunBinding == null || GunLifecycleBinding.isLive(ref.gunBinding));
     }
 
     public static function tick(ref:Object):Void {
@@ -51,6 +61,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xpml21Con
             dispose(ref);
             return;
         }
+        if (ref.salvo != null && !validSalvo(ref, ref.salvo)) abortSalvo(ref);
         var cap:Number = WeaponAmmoRuntime.capacity(unit, slot);
         var reloading:Boolean = EquipmentFireIntent.isHeld(unit, slot) && !!unit.man.换弹标签;
         var animation:MovieClip = unit[slot + "_引用"].动画;
@@ -74,9 +85,9 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xpml21Con
     }
 
     /**
-     * 释放「制导火箭」：弹药与目标一次性结算，火箭按 SHOT_INTERVAL_MS 间隔逐发连续出膛。
-     * 首发立即发射，其余交给帧计时器排队；整轮发射期间 salvoInProgress 保持为 true，
-     * 防止连点重复释放。序列号 salvoSeq 用于作废换枪 / 死亡 / 换场后的残留任务。
+     * 一次费用提交、一条有效帧任务。先登记可取消的任务再结算资源，
+     * 失败登记不扣费；提交之后的中断不退款，也不重放已提交的库存写。
+     * 120ms 按累计帧期限量化，回调从实际执行帧安排下一发，绝不追债补发。
      */
     public static function tryFireSalvo(unit:Object):Boolean {
         if (!canFireSalvo(unit)) return false;
@@ -84,49 +95,63 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xpml21Con
         var muzzle:MovieClip = unit.长枪_引用.枪口位置;
         var template:Object = unit.man.子弹属性;
         if (!muzzle || !template || !isFinite(Number(template.子弹威力)) || !(Number(template.子弹速度) > 0)
+                || typeof ref.xpmlDispatcher.subscribe != "function" || typeof ref.xpmlDispatcher.unsubscribe != "function"
                 || _root.gameworld[unit._name] !== unit || typeof _root.子弹区域shoot传递 != "function") return false;
-
         var skill:Object = unit.主动战技.长枪;
         var mpCost:Number = skill && skill.名字 == "制导火箭" ? Number(skill.消耗mp) : 0;
         if (mpCost !== 0 && (!ResourceNumber.canPayMp(unit, mpCost) || unit.mp < mpCost)) {
             return SkillResourceService.reject(unit, "mp");
         }
-
         var origin:Object = {};
         MuzzleWorldShoot.populate(muzzle, MovieClip(unit), origin);
         if (!isFinite(origin.shootX) || !isFinite(origin.shootY) || !isFinite(origin.shootZ)) return false;
 
-        var salvoCount:Number = commitAmmo(unit);
-        if (!(salvoCount > 0)) return SkillResourceService.reject(unit, "item");
-        if (mpCost > 0) unit.mp -= mpCost;
-
-        var cache:Array = _root.帧计时器.获取敌人缓存(unit, 1);
-        var targets:Array = selectTargets(unit, cache, ref.targetRange, salvoCount);
-
+        var wheel:EnhancedCooldownWheel = EnhancedCooldownWheel.I();
+        var frameMs:Number = wheel.每帧毫秒;
+        if (!(frameMs > 0) || !isFinite(frameMs)) return false;
         var seq:Number = Number(ref.salvoSeq || 0) + 1;
-        ref.salvoSeq = seq;
-        ref.salvoPending = salvoCount;
-        ref.salvoInProgress = true;
-
-        // 第一发即刻出膛。
-        fireShot(unit, template, origin, targets, salvoCount, 0);
-        completeShot(ref);
-
-        // 其余各发按固定间隔排队，逐发连续发射。
-        if (typeof _root.帧计时器.添加单次任务 == "function") {
-            for (var i:Number = 1; i < salvoCount; i++) {
-                _root.帧计时器.添加单次任务(fireScheduledShot, SHOT_INTERVAL_MS * i,
-                    ref, template, targets, salvoCount, i, seq);
-            }
-        } else {
-            // 无调度器时退化为原来的齐射，避免吞掉已结算的弹药。
-            for (i = 1; i < salvoCount; i++) {
-                fireShot(unit, template, origin, targets, salvoCount, i);
-                completeShot(ref);
-            }
+        var targets:Array = selectTargets(unit, _root.帧计时器.获取敌人缓存(unit, 1), ref.targetRange, 5);
+        var snapshots:Array = [];
+        for (var i:Number = 0; i < targets.length; i++) {
+            snapshots.push({target:targets[i], dispatcher:targets[i].dispatcher});
         }
-
-        if (owns(ref)) {
+        var cast:Object = {world:StageReturnFlow.worldIdentity(_root.gameworld),
+            template:_root.对象浅拷贝(template), targets:snapshots, index:0,
+            intervalFrames:SHOT_INTERVAL_MS / frameMs, wheel:wheel, task:null, seq:seq,
+            dispatcher:ref.xpmlDispatcher, cancel:createCancel(ref, seq)};
+        ref.salvoSeq = seq;
+        ref.salvo = cast;
+        ref.salvoInProgress = true;
+        var committed:Boolean = false;
+        // This skill transaction is a cold boundary. A fault must retire its
+        // task/listeners; it must never escape into the wheel's dispatch loop.
+        try {
+            var bus:EventBus = EventBus.getInstance();
+            cast.bus = bus;
+            if (!bus.subscribe("SceneChanged", cast.cancel, cast)) { abortSalvo(ref); return false; }
+            if (!cast.dispatcher.subscribe("death", cast.cancel, cast)
+                    || !cast.dispatcher.subscribe("unload", cast.cancel, cast)) { abortSalvo(ref); return false; }
+            cast.task = wheel.addGameFrameTask(fireScheduledShot, nextDelay(cast), [ref, seq]);
+            if (cast.task == null) { abortSalvo(ref); return false; }
+            var salvoCount:Number = commitAmmo(unit);
+            if (!(salvoCount > 0)) {
+                abortSalvo(ref);
+                return SkillResourceService.reject(unit, "item");
+            }
+            committed = true;
+            if (mpCost > 0) unit.mp -= mpCost;
+            cast.count = salvoCount;
+            ref.salvoPending = salvoCount;
+            if (!validSalvo(ref, cast) || !fireShot(ref, cast)) {
+                abortSalvo(ref);
+            } else {
+                completeShot(ref, cast);
+            }
+        } catch (error) {
+            abortSalvo(ref);
+            trace("[Sam4Xpml21] cast aborted after fault; committed=" + committed + " " + error);
+        }
+        if (committed && owns(ref)) {
             tick(ref);
             if (_root.控制目标 === unit._name && unit.攻击模式 == "长枪") {
                 var man:MovieClip = unit.man;
@@ -138,53 +163,74 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xpml21Con
                 EquipmentFireIntent.publishMainLongGunUpdateBullet(unit.dispatcher, unit, "主手射击中", remaining);
             }
         }
-        return true;
+        return committed;
     }
 
-    /** 排队中的后续火箭：重新校验持有关系与枪口世界坐标，按当前姿态出膛。 */
-    private static function fireScheduledShot(ref:Object, template:Object, targets:Array,
-            count:Number, index:Number, seq:Number):Void {
-        if (ref == null || Number(ref.salvoSeq) !== seq) return;
+    private static function createCancel(ref:Object, seq:Number):Function {
+        return function():Void {
+            if (ref.salvoSeq === seq) Sam4Xpml21Controller.abortSalvo(ref);
+        };
+    }
+
+    private static function validSalvo(ref:Object, cast:Object):Boolean {
         var unit:MovieClip = ref.自机;
-        if (!owns(ref) || !(unit.hp > 0) || unit.倒地) {
-            abortSalvo(ref);
-            return;
-        }
-        if (_root.暂停) {
-            // 暂停帧内不发射也不消耗这一发，稍后顺延。
-            _root.帧计时器.添加单次任务(fireScheduledShot, PAUSE_RETRY_MS,
-                ref, template, targets, count, index, seq);
-            return;
-        }
-        var muzzle:MovieClip = unit[ref.xpmlSlot + "_引用"].枪口位置;
-        var origin:Object = {};
-        if (muzzle) MuzzleWorldShoot.populate(muzzle, unit, origin);
-        if (!muzzle || !isFinite(origin.shootX) || !isFinite(origin.shootY) || !isFinite(origin.shootZ)) {
-            abortSalvo(ref);
-            return;
-        }
-        fireShot(unit, template, origin, targets, count, index);
-        completeShot(ref);
+        return ref.salvo === cast && owns(ref) && cast.world != null
+            && cast.world === _root.gameworld.__stageReturnWorldIdentity
+            && _root.gameworld[unit._name] === unit && unit.hp > 0 && !unit.倒地
+            && unit.攻击模式 == "长枪" && unit.enableShoot !== false && !unit.man.换弹标签
+            && _root.gameworld.__stageIntroExecutionHeld !== true
+            && !ShootCore.isPresentationControlled(unit);
     }
 
-    private static function completeShot(ref:Object):Void {
-        var pending:Number = Number(ref.salvoPending);
-        if (!(pending > 0)) {
-            ref.salvoPending = 0;
-            ref.salvoInProgress = false;
-            return;
-        }
-        pending--;
-        ref.salvoPending = pending;
-        if (pending <= 0) ref.salvoInProgress = false;
+    private static function nextDelay(cast:Object):Number {
+        var index:Number = Math.max(0, cast.index - 1);
+        return Math.max(1, Math.ceil((index + 1) * cast.intervalFrames) - Math.ceil(index * cast.intervalFrames));
     }
 
-    /** 作废整轮发射：序列号自增使尚未执行的排队任务全部失效。 */
+    /** A repeating wheel node has at most one outstanding callback per cast. */
+    private static function fireScheduledShot(ref:Object, seq:Number):Number {
+        if (ref == null || Number(ref.salvoSeq) !== seq) return 0;
+        var cast:Object = ref.salvo;
+        if (cast == null || !validSalvo(ref, cast)) { abortSalvo(ref); return 0; }
+        // A pause acquired during this frame's event dispatch must also block
+        // emission; the effective frame wheel itself stays frozen afterwards.
+        if (_root.暂停 === true) return 1;
+        try {
+            if (!fireShot(ref, cast)) {
+                abortSalvo(ref); return 0;
+            }
+            completeShot(ref, cast);
+        } catch (error) {
+            abortSalvo(ref);
+            trace("[Sam4Xpml21] scheduled shot aborted: " + error);
+            return 0;
+        }
+        return ref.salvo === cast ? nextDelay(cast) : 0;
+    }
+
+    private static function completeShot(ref:Object, cast:Object):Void {
+        if (ref.salvo !== cast) return;
+        cast.index++;
+        ref.salvoPending = cast.count - cast.index;
+        if (!(ref.salvoPending > 0)) abortSalvo(ref);
+    }
+
+    /** Exact task/dispatcher retirement. Captured objects cannot bind to a new scene. */
     private static function abortSalvo(ref:Object):Void {
         if (ref == null) return;
+        var cast:Object = ref.salvo;
+        ref.salvo = null;
         ref.salvoSeq = Number(ref.salvoSeq || 0) + 1;
         ref.salvoPending = 0;
         ref.salvoInProgress = false;
+        if (cast == null) return;
+        if (cast.task != null) cast.wheel.removeTask(cast.task);
+        if (cast.bus != null) cast.bus.unsubscribe("SceneChanged", cast.cancel, cast);
+        if (cast.dispatcher != null) {
+            cast.dispatcher.unsubscribe("death", cast.cancel, cast);
+            cast.dispatcher.unsubscribe("unload", cast.cancel, cast);
+        }
+        cast.template = cast.targets = cast.cancel = cast.dispatcher = cast.bus = null;
     }
 
     private static function commitAmmo(unit:Object):Number {
@@ -245,9 +291,23 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xpml21Con
     }
 
     /** 单发出膛：每发都带自己的枪口火焰与音效，形成连续发射的视听反馈。 */
-    private static function fireShot(unit:Object, template:Object, origin:Object, targets:Array,
-            count:Number, index:Number):Void {
-        var prop:Object = _root.对象浅拷贝(template);
+    private static function fireShot(ref:Object, cast:Object):Boolean {
+        if (!validSalvo(ref, cast) || _root.暂停) return false;
+        var unit:MovieClip = ref.自机;
+        var man:Object = unit.man;
+        // Match ShootCore: the movement rig chooses the current pose BEFORE
+        // sampling its muzzle. Never force a standing/idle state after a cast.
+        if (typeof man.prepareStandardShotPose == "function") man.prepareStandardShotPose("射击");
+        else if (typeof man.gotoAndPlay == "function") man.gotoAndPlay("射击");
+        // A pose hook can synchronously unload/switch the equipment or acquire pause.
+        if (!validSalvo(ref, cast) || _root.暂停) return false;
+        var muzzle:MovieClip = unit[ref.xpmlSlot + "_引用"].枪口位置;
+        var origin:Object = {};
+        if (muzzle) MuzzleWorldShoot.populate(muzzle, unit, origin);
+        if (!muzzle || !isFinite(origin.shootX) || !isFinite(origin.shootY) || !isFinite(origin.shootZ)) return false;
+        var targets:Array = cast.targets;
+        var index:Number = cast.index;
+        var prop:Object = _root.对象浅拷贝(cast.template);
         prop.发射者 = unit._name;
         prop.子弹种类 = GUIDED_BULLET;
         prop.霰弹值 = 1;
@@ -262,20 +322,20 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xpml21Con
         prop.shootX = origin.shootX;
         prop.shootY = origin.shootY;
         prop.shootZ = origin.shootZ;
+        prop.sam4BoundTarget = null;
+        delete prop.sam4BoundTargetDispatcher;
         // 各自锁定按距离轮转分配到的目标（selectTargets 由近到远），保留齐射覆盖多目标的清场能力。
         if (targets.length > 0) {
-            prop.sam4BoundTarget = targets[index % targets.length];
-            prop.sam4BoundTargetDispatcher = prop.sam4BoundTarget.dispatcher;
+            var snapshot:Object = targets[index % targets.length];
+            var target:MovieClip = snapshot.target;
+            if (target.dispatcher === snapshot.dispatcher && target.hp > 0
+                    && _root.gameworld[target._name] === target) {
+                prop.sam4BoundTarget = target;
+                prop.sam4BoundTargetDispatcher = snapshot.dispatcher;
+            } else prop.sam4BoundTarget = null;
         } else {
             prop.sam4BoundTarget = null;
         }
-        // 与普通射击一致：出膛前让当前身体播一次「射击」姿态，否则角色会站着不动。
-        // 换弹动画期间不打断时间轴，否则换弹标签残留会把后续射击全部锁死。
-        var man:Object = unit.man;
-        if (man != undefined && man != null && man.换弹标签 != true
-                && typeof man.gotoAndPlay == "function") {
-            man.gotoAndPlay("射击");
-        }
-        _root.子弹区域shoot传递(prop);
+        return _root.子弹区域shoot传递(prop) != null;
     }
 }

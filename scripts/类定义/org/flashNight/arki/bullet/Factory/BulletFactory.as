@@ -17,6 +17,7 @@ import org.flashNight.arki.component.Damage.*;
 import org.flashNight.arki.bullet.Factory.*;
 import org.flashNight.arki.bullet.BulletComponent.Movement.Util.*;
 import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4PierceDetonate;
+import org.flashNight.arki.render.Sam4ProjectileTrail;
 
 class org.flashNight.arki.bullet.Factory.BulletFactory {
 
@@ -360,6 +361,12 @@ class org.flashNight.arki.bullet.Factory.BulletFactory {
         org.flashNight.arki.render.CombatFxBridge.tryBulletShake(
             Obj.baseAsset != undefined ? Obj.baseAsset : Obj.子弹种类, bulletInstance._x, bulletInstance._y);
         org.flashNight.arki.render.EquipmentLightBridge.registerBullet(bulletInstance, Obj, shooter);
+
+        if (!isTransparent && !isChain && !isUnitBullet && !isRay
+                && (Obj.子弹种类 == "萨姆地狱火箭弹" || Obj.子弹种类 == "萨姆制导火箭弹"
+                    || Obj.子弹种类 == "毁灭者穿刺榴弹")) {
+            Sam4ProjectileTrail.bind(bulletInstance, Obj.子弹种类);
+        }
 
         // === 向后兼容：安装 stateFlags 布尔属性访问器 ===
         // 必须在 bulletInstance 创建后安装，因为 Obj 的 addProperty 不会被浅拷贝

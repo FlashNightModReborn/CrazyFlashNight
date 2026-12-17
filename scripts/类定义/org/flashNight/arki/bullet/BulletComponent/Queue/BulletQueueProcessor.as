@@ -739,6 +739,14 @@ class org.flashNight.arki.bullet.BulletComponent.Queue.BulletQueueProcessor {
             return DamageResult.NULL;
         }
 
+        // SBC的逐目标ledger必须先于Damage/反制/事件；actual-hit回调才提交身份。
+        // 普通弹只付一次undefined检查，不增加可注入任意副作用的通用过滤器。
+        if (bullet.__sam4Sbc != undefined
+                && !org.flashNight.arki.bullet.BulletComponent.Lifecycle.Sam4SbcProjectile.acceptsContact(bullet, hitTarget)) {
+            ctx.actualHit = false;
+            return DamageResult.NULL;
+        }
+
         // 同步命中对象引用（幂等；caller 通常已设，供其 击中时触发函数 读取）
         bullet.hitTarget = hitTarget;
         bullet.命中对象 = hitTarget;

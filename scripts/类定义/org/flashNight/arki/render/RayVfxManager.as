@@ -1,5 +1,6 @@
 ﻿import org.flashNight.arki.render.VisualRandom;
 import org.flashNight.arki.render.RayVisualBridge;
+import org.flashNight.arki.render.Sam4DeathRayVisual;
 import org.flashNight.arki.bullet.BulletComponent.Config.TeslaRayConfig;
 import org.flashNight.arki.spatial.transform.SceneCoordinateManager;
 import org.flashNight.arki.render.RayStyleRegistry;
@@ -201,6 +202,10 @@ class org.flashNight.arki.render.RayVfxManager {
                                           endX:Number, endY:Number,
                                           config:TeslaRayConfig, meta:Object):Void {
         if (org.flashNight.arki.render.WorkerProjectionPolicy.isNone("ray")) return;
+        // XL2 alone needs authored gun occlusion. Success consumes only presentation;
+        // no capability/space/budget means the visible native prism remains the fallback.
+        if (bullet.子弹种类 == "XL2死亡激光射线"
+                && Sam4DeathRayVisual.trySpawn(bullet, startX, startY, endX, endY)) return;
         spawn(startX, startY, endX, endY, config, RayVisualBridge.channelMeta(bullet, meta));
     }
     public static function spawn(startX:Number, startY:Number,
@@ -313,6 +318,7 @@ class org.flashNight.arki.render.RayVfxManager {
      * 重置渲染器，清理所有活跃电弧
      */
     public static function reset():Void {
+        Sam4DeathRayVisual.reset();
         RayVisualBridge.resetScene();
         if (!_initialized) return;
 

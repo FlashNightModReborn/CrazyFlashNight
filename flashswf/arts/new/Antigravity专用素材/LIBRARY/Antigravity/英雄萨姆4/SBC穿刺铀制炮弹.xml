@@ -18,18 +18,11 @@
             <DOMFrame index="0" keyMode="9728">
               <Actionscript>
                 <script><![CDATA[stop();
-this.syncChargeVisual = function(stage:Number):Void {
-    if (stage != 2 && stage != 3) {
-        stage = 1;
-    }
-    if (this.烈焰层._currentframe != stage) {
-        this.烈焰层.gotoAndStop(stage);
-    }
-};
-this.syncChargeVisual(this.samChargeStage || 1);
-this.烈焰层.onEnterFrame = function():Void {
-    this._parent.syncChargeVisual(this._parent.samChargeStage || 1);
-};
+this.球体.gotoAndStop(1);
+var chargeStage:Number = this.samChargeStage;
+if (chargeStage != 2 && chargeStage != 3) chargeStage = 1;
+this.烈焰层.gotoAndStop(chargeStage);
+this.sam4BallRadius = 21.999435424804688;
 ]]></script>
               </Actionscript>
               <elements/>
@@ -41,11 +34,11 @@ this.烈焰层.onEnterFrame = function():Void {
 子弹散射度 = 8;
 发射效果 = "";
 子弹种类 = "高压爆炸";
-子弹威力 = Math.round((子弹威力 || 10000) * 0.65);
+子弹威力 = Math.round(子弹威力 || 10000);
 
 子弹速度 = 0;
 击中地图效果 = "";
-Z轴攻击范围 = 160;
+Z轴攻击范围 = 240;
 击倒率 = 1;
  击中后子弹的效果 = "";
  击退初速度 = 20;

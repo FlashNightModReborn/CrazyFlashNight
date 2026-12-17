@@ -147,6 +147,9 @@ class org.flashNight.arki.bullet.BulletComponent.Lifecycle.BulletLifecycle imple
                     this.polygonCollider = null;
                 }
                 // 调用原始的removeMovieClip完成MovieClip销毁
+                if (this.__sam4TrailOwner != null) {
+                    org.flashNight.arki.render.Sam4ProjectileTrail.release(this);
+                }
                 originalRemove.call(this);
             };
         }
