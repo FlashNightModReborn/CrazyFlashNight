@@ -50,7 +50,8 @@
           <DOMFolderItem name="小兵/黑炎骑士素材/怪物通用模板 副本/新近战子弹定位元件" itemID="6b1c3e7c-000027e3" isExpanded="true"/>
           <DOMFolderItem name="小兵/黑炎骑士素材/怪物通用模板/新近战子弹定位元件" itemID="66136bab-00001776" isExpanded="true"/>
           <DOMFolderItem name="小兵/黑炎骑士素材/怪物通用模板/新近战子弹定位元件/子弹素材" itemID="65ae79f3-00003b03"/>
-          <DOMFolderItem name="伊夫利特" itemID="6b2162a7-00001236" isExpanded="true"/>
+          <DOMFolderItem name="炎骷髅" itemID="6b22d8b5-7fffffff" isExpanded="true"/>
+          <DOMFolderItem name="伊芙利特" itemID="6b2162a7-00001236" isExpanded="true"/>
      </folders>
      <media>
           <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0001.png" itemID="6b1bedb8-00000a66" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0001.png" bitmapDataHRef="M 128 1758542678.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
@@ -519,7 +520,7 @@
           <Include href="合体巨魔/Symbol 1206.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005c0" lastModified="1702098593"/>
           <Include href="合体巨魔/Symbol 1207.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005c1" lastModified="1702098593"/>
           <Include href="合体巨魔/Symbol 1208.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005c2" lastModified="1702098593"/>
-          <Include href="合体巨魔/Symbol 1210.xml" loadImmediate="false" itemID="6577efbc-000005c3" lastModified="1797442889"/>
+          <Include href="合体巨魔/Symbol 1210.xml" loadImmediate="false" itemID="6577efbc-000005c3" lastModified="1797508084"/>
           <Include href="合体巨魔/Symbol 1211.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005c4" lastModified="1702098593"/>
           <Include href="合体巨魔/Symbol 1214.xml" loadImmediate="false" itemID="6577efbc-000005c5" lastModified="1797438902"/>
           <Include href="合体巨魔/Symbol 1215.xml" loadImmediate="false" itemID="6577efbc-000005c6" lastModified="1702098593"/>
@@ -802,10 +803,14 @@
           <Include href="小兵/黑炎骑士素材/怪物通用模板 副本/新近战子弹定位元件/近战子弹定位用.xml" loadImmediate="false" itemID="65ae6c3a-000037f7" lastModified="1705929879"/>
           <Include href="小兵/黑炎骑士素材/怪物通用模板/新近战子弹定位元件/子弹素材/Symbol 13.xml" itemIcon="1" loadImmediate="false" itemID="68e1472b-000017e8" lastModified="1701884437"/>
           <Include href="小兵/黑炎骑士素材/怪物通用模板/新近战子弹定位元件/子弹素材/Symbol 14.xml" loadImmediate="false" itemID="68e1472b-000017e7" lastModified="1701884437"/>
-          <Include href="伊夫利特/man-攻击.xml" loadImmediate="false" itemID="6b22c472-00002a9d" lastModified="1797440626"/>
-          <Include href="伊夫利特/man-死亡.xml" loadImmediate="false" itemID="6b22c475-00002a9e" lastModified="1797440629"/>
-          <Include href="伊夫利特/man-移动.xml" loadImmediate="false" itemID="6b22c478-00002a9f" lastModified="1797440632"/>
-          <Include href="伊夫利特/敌人-伊芙利特.xml" itemID="6b22c46c-00002a9c" lastModified="1797443336"/>
+          <Include href="炎骷髅/man-攻击.xml" loadImmediate="false" itemID="6b22d8a5-7fffffff" lastModified="1797508096"/>
+          <Include href="炎骷髅/man-死亡.xml" loadImmediate="false" itemID="6b22d8a6-7fffffff" lastModified="1797508124"/>
+          <Include href="炎骷髅/man-移动.xml" loadImmediate="false" itemID="6b22d8a4-7fffffff" lastModified="1797507704"/>
+          <Include href="炎骷髅/敌人-炎骷髅.xml" itemID="6b23c9df-00000520" lastModified="1797507576"/>
+          <Include href="伊芙利特/man-攻击.xml" loadImmediate="false" itemID="6b22c472-00002a9d" lastModified="1797440626"/>
+          <Include href="伊芙利特/man-死亡.xml" loadImmediate="false" itemID="6b22c475-00002a9e" lastModified="1797440629"/>
+          <Include href="伊芙利特/man-移动.xml" loadImmediate="false" itemID="6b22c478-00002a9f" lastModified="1797440632"/>
+          <Include href="伊芙利特/敌人-伊芙利特.xml" itemID="6b22c46c-00002a9c" lastModified="1797508087"/>
      </symbols>
      <timelines>
           <DOMTimeline name="场景 1">

@@ -59,6 +59,75 @@ class org.flashNight.arki.unit.Action.Shoot.ShootReloadTimelineTest {
         }
         shots.push(frame);trace("[TIMELINE_SHOT] case="+current.name+" frame="+frame+" man="+unit.man._currentframe+" task="+unit.keepshooting+" chain="+unit._gunslingerChain_keepshooting+" reload="+!!unit.man.换弹标签);
     }
+    // 模拟停止决策时仍在执行的控制块。保留输入以检验整条消费路径，包括行走冷却及 A/B。
+    private static function checkPausedHumanoid():Void {
+        var f:Object = saved.functions;
+        var actor:MovieClip = library.createEmptyMovieClip("pauseActor",library.getNextHighestDepth());
+        var ctrl:MovieClip = actor.createEmptyMovieClip("control",1);
+        var body:MovieClip = actor.createEmptyMovieClip("man",2);
+        var previous:Object = _root.主角函数;
+        _root.主角函数 = f;
+        actor.操控编号 = -1;
+        actor.移动射击 = actor.上下移动射击 = true;
+        actor.右行 = actor.下行 = true;
+        actor.行走X速度 = 6;
+        actor.行走Y速度 = 3;
+        var moves:Number = 0;
+        var actions:Number = 0;
+        actor.移动 = function(dir:String, speed:Number):Void { moves += speed; };
+        actor.方向改变 = function(dir:String):Void {};
+        actor.行走 = f.行走;
+        actor.状态改变 = function(state:String):Void { if (state != this.状态) actions++; };
+        actor.跳 = body.开始射击 = body.主手开始射击 = body.副手开始射击 = function():Void { actions++; };
+        var modes:Array = ["长枪","双枪","兵器","手雷"];
+        var controllers:Array = [f.持枪行走状态机,f.双枪行走状态机,f.拳刀行走状态机,f.手雷行走状态机];
+        for (var i:Number = 0; i < modes.length; i++) {
+            actor.攻击模式 = modes[i];
+            actor.状态 = modes[i] + "行走";
+            actor.动作A = true;
+            actor.动作B = (i == 1);
+            ctrl.onEnterFrame = controllers[i];
+            moves = actions = 0;
+            actor.行走冷却帧 = 2;
+            _root.暂停 = true;
+            ctrl.onEnterFrame();
+            check(actor.行走冷却帧 == 2 && actions == 0, modes[i] + " manual pause freezes input and cooldown");
+            actor.行走冷却帧 = 0;
+            ctrl.onEnterFrame();
+            ctrl.onEnterFrame();
+            actor.行走();
+            check(moves == 0 && actions == 0 && actor.动作A && actor.右行 && actor.下行, modes[i] + " paused stale input cannot move or attack");
+            _root.暂停 = false;
+            actor.动作A = actor.动作B = false;
+            ctrl.onEnterFrame();
+            check(moves == 9 && actions == 0, modes[i] + " resume advances exactly one diagonal step");
+            delete ctrl.onEnterFrame;
+        }
+        var starts:Number = 0;
+        var stops:Number = 0;
+        body.play = function():Void { starts++; };
+        body.stop = function():Void { stops++; };
+        actor.攻击模式 = "长枪";
+        actor.状态 = "长枪行走";
+        _root.暂停 = true;
+        f.行走暂停门(actor);
+        check(stops == 0, "gun walking upper body keeps its own timeline");
+        actor.状态 = "长枪跑";
+        body.换弹标签 = true;
+        f.行走暂停门(actor);
+        check(stops == 0, "pause leaves reload playback to its existing controller");
+        body.换弹标签 = false;
+        f.行走暂停门(actor);
+        f.行走暂停门(actor);
+        actor.状态 = "击倒";
+        _root.暂停 = false;
+        f.行走暂停门(actor);
+        check(stops == 1 && starts == 0 && body.__walkPauseState == undefined, "no replay after interrupted run");
+        actor.removeMovieClip();
+        _root.主角函数 = previous;
+        trace("Hero pause: manual pause, four control blocks and shared movement");
+    }
+
     public static function runAllTests():Void {
         passed=failed=frame=0;index=-1;stage="loading";shots=[];cases=[];unit=null;reloadProbe=null;
         cases=[{name:"type53-tapR-heldFire",semi:true,gs:false,hold:false},{name:"type53-priorShot-tapR-tapFire",semi:true,gs:false,hold:false,tap:true,prior:true},{name:"type53-priorShot-tapR-heldFire",semi:true,gs:false,hold:false,prior:true},{name:"type53-holdR-heldFire",semi:true,gs:false,hold:true},{name:"type53-gunslinger",semi:true,gs:true,hold:false},{name:"auto-control",semi:false,gs:false,hold:false}];
@@ -77,6 +146,7 @@ class org.flashNight.arki.unit.Action.Shoot.ShootReloadTimelineTest {
             cases.push({name:"cancel-live-idle-fire-reload",continuity:true,mode:"长枪",gs:false,cancelLive:true});
             cases.push({name:"native-same-path-late-completion",nativeIdentity:true,mode:"长枪",gs:false});
             cases.push({name:"primary-first",weaponName:"HK416战术版",coupled:true,primaryFirst:true,gs:false,semi:false});
+            cases.push({name:"pause-companion-run",runPause:true,companion:true,mode:"长枪",gs:false});
             cases.push({name:"secondary-first",weaponName:"HK416战术版",coupled:true,primaryFirst:false,gs:false,semi:false});
         }
         if(_root.__cadenceAwpOnly)cases=buildAwpCases();
@@ -121,6 +191,7 @@ class org.flashNight.arki.unit.Action.Shoot.ShootReloadTimelineTest {
             test.awp.stock-=count;test.awp.debits+=count;return true;
         };
         _root.初始化主角模板=function():Void {ShootReloadTimelineTest.initUnit(this);};
+        _root.主角函数.行走暂停门 = saved.functions.行走暂停门;
         _root.主角函数.初始化长枪射击函数=function():Void {ShootInitCore.initLongGun(this,this._parent);};
         _root.主角函数.初始化手枪射击函数=function():Void {ShootInitCore.initPistol(this,this._parent);};
         _root.主角函数.初始化手枪2射击函数=function():Void {ShootInitCore.initPistol2(this,this._parent);};
@@ -128,6 +199,7 @@ class org.flashNight.arki.unit.Action.Shoot.ShootReloadTimelineTest {
         _root.主角函数.换弹门禁=ReloadManager.handleReloadGate;
         _root.主角函数.换弹帧率控制=ReloadManager.controlReloadFrameRate;
         library=_root.createEmptyMovieClip("__cadenceLibrary",_root.getNextHighestDepth());library._visible=false;_root.gameworld=library;
+        if (!_root.__cadenceMagazineOnly && !_root.__cadenceAwpOnly) checkPausedHumanoid();
         driver=_root.createEmptyMovieClip("__cadenceTimelineDriver",_root.getNextHighestDepth());
         driver.onEnterFrame=function():Void {ShootReloadTimelineTest.step();};
         check(_root.__cadenceRsl!=null,"production things0 RSL anchor is instantiated");
@@ -183,6 +255,7 @@ class org.flashNight.arki.unit.Action.Shoot.ShootReloadTimelineTest {
             _root.主角函数.持枪行走状态机=awpController;
             _root.主角函数.行走公共体=saved.functions.行走公共体;
         }
+        if (current.runPause) _root.主角函数.持枪行走状态机 = saved.functions.持枪行走状态机;
         var actorName:String = current.companion ? "同伴1" : "cadenceHero";
         unit=library.attachMovie("主角-男",actorName,library.getNextHighestDepth());
         check(unit!=null,"attach production actor "+current.name);if(unit==null){finish();return;}
@@ -195,6 +268,7 @@ class org.flashNight.arki.unit.Action.Shoot.ShootReloadTimelineTest {
         if(frame>cases.length*200+(_root.__cadenceAwpOnly?600:300)){check(false,"native timeline bounded timeout");finish();return;}
         if(stage=="loading")return;
         if(stage=="attach"){stage="ready";unit.gotoAndStop((current.mode||"长枪")+"站立");return;}
+        if(current.runPause){stepRunPause();return;}
         if(current.coupled){stepCoupled();return;}
         if(current.awpNative){stepAwpNative();return;}
         if(current.nativeIdentity){stepNativeIdentity();return;}
@@ -587,6 +661,38 @@ class org.flashNight.arki.unit.Action.Shoot.ShootReloadTimelineTest {
         }
     }
     // 真实 AVM1 同路径重建；旧剪辑引用可重指向新 man，generation 故意相同。
+    // 生产 things0 主角，靠真实控制块和 Flash 的 onEnterFrame 推进。不能用替代计时器证明画面暂停。
+    private static function stepRunPause():Void {
+        if (stage == "ready") {
+            unit.状态 = "长枪跑";
+            unit.gotoAndStop("长枪跑");
+            stage = "pause-run";
+            age = 0;
+            return;
+        }
+        age++;
+        if (age == 4) {
+            check(unit.控制块.onEnterFrame === saved.functions.持枪行走状态机 && unit.man._totalframes > 1,
+                "production running clip and controller");
+            reloadProbe.pause = _root.暂停;
+            reloadProbe.paused = true;
+            _root.暂停 = true;
+        } else if (age == 6) {
+            reloadProbe.frozenFrame = unit.man._currentframe;
+            check(unit.man.__walkPauseState == "长枪跑", "pause latched to current body");
+        } else if (age >= 7 && age <= 12) {
+            check(unit.man._currentframe == reloadProbe.frozenFrame, "running pose frozen " + age);
+            if (age == 12) restoreProbePause();
+        } else if (age > 12) {
+            if (unit.man._currentframe != reloadProbe.frozenFrame) reloadProbe.progressed = true;
+            if (age == 19) {
+                check(reloadProbe.progressed && unit.man.__walkPauseState == undefined, "same running pose resumes");
+                trace("Hero pause: production run frame=" + reloadProbe.frozenFrame + " resumed=" + reloadProbe.progressed);
+                nextCase();
+            }
+        }
+    }
+
     private static function stepNativeIdentity():Void {
         age++;
         if(age>12){check(false,"native identity watchdog");if(reloadProbe.owner)reloadProbe.owner.removeMovieClip();nextCase();return;}

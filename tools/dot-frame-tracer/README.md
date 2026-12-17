@@ -40,7 +40,7 @@ Python 3.10 + `numpy` / `pillow` / `opencv-python` / `vtracer`（本机 `py -3.1
 | 共用色板 | MEDIANCUT(colors-2) + 强制 `#221410`/`#FDF8EC` + 灰阶 3 档 + 冷色强调（b-r>30） | 只给 22 色会把脸/角/眼并掉 |
 | 帧内补色 | 每帧离共用板 ΔRGB>55 的成片色（≥40px）再聚 6 色追加 | 火焰这类只出现在 1~2 帧的颜色会被共用色板丢掉，量化成米色/黑块 |
 | 量化 | 最近邻映射到色板 + `medianBlur(3)` | — |
-| vtracer | `mode='polygon'`, `filter_speckle=4`, `layer_difference=1`, `length_threshold=4`, `corner_threshold=45`, `splice_threshold=35` | **`filter_speckle=18` 是糊图元凶**：只留 234 paths/72KB，脸/鳞/爪全被删；改 4 后 2445 paths/236KB。此前火精灵/伊夫利特的旧档也用过 18，后续若返工可按本工具重描 |
+| vtracer | `mode='polygon'`, `filter_speckle=4`, `layer_difference=1`, `length_threshold=4`, `corner_threshold=45`, `splice_threshold=35` | **`filter_speckle=18` 是糊图元凶**：只留 234 paths/72KB，脸/鳞/爪全被删；改 4 后 2445 paths/236KB。此前火精灵/伊芙利特的旧档也用过 18，后续若返工可按本工具重描 |
 
 **体积账**：高保真是拿体积换的。赤龙 33 帧 SVG 合计 9.6MB → XFL 展开约 27MB → 2026-12-15 CS6 实测
 SWF 从 2.8MB 涨到 4.6MB（0 错 0 警，VA 峰值 42%）。要让体积回退，优先把

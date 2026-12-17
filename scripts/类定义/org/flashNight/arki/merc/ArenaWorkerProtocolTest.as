@@ -3,6 +3,10 @@ import org.flashNight.arki.merc.ArenaCalibrationService;
 import org.flashNight.arki.scene.StageRunSession;
 import org.flashNight.arki.scene.StageReturnFlow;
 import org.flashNight.arki.scene.SceneManager;
+import org.flashNight.arki.scene.SceneInteractionManager;
+import org.flashNight.arki.scene.SceneCollisionManager;
+import org.flashNight.gesh.depth.DepthManager;
+import org.flashNight.neur.Event.EventBus;
 import org.flashNight.arki.ui.SceneTransitionService;
 import org.flashNight.arki.weather.WorldLightingBridge;
 import org.flashNight.arki.weather.WeatherSystem;
@@ -183,14 +187,22 @@ class org.flashNight.arki.merc.ArenaWorkerProtocolTest {
             "Xmin", "Xmax", "Ymin", "Ymax", "启用后景", "斗兽标定模式", "斗兽标定禁存档", "_agentCalibrationNoSave"];
         for (var i:Number = 0; i < names.length; i++) saved[names[i]] = _root[names[i]];
         var oldSend:Function = SceneTransitionService.sendOverride;
-        var manager:SceneManager = SceneManager.getInstance();
-        var oldManagerWorld:MovieClip = manager.gameworld;
+        // 揭幕准备会校准真实世界深度，单独赋 manager.gameworld 无法生成镜头。
+        // 临时持有本组测试自己的世界、深度和交互服务，退出时恢复调用方。
+        var oldScene:SceneManager = SceneManager.instance;
+        var oldDepth:DepthManager = DepthManager.instance;
+        var oldInteraction:SceneInteractionManager = SceneInteractionManager.instance;
+        var oldCollision:SceneCollisionManager = SceneCollisionManager.instance;
         var weather:WeatherSystem = WeatherSystem.getInstance();
         var oldCycle:Boolean = weather.enableDayNightCycle;
         var holder:MovieClip = _root.createEmptyMovieClip("__arenaRevealProtocol", _root.getNextHighestDepth());
         var service:Object = ArenaCalibrationService;
         revealSpawns = 0; transitionMessages = []; lightingMessages = [];
         try {
+            SceneManager.instance = undefined;
+            DepthManager.instance = undefined;
+            SceneInteractionManager.instance = undefined;
+            SceneCollisionManager.instance = undefined;
             _root.server = {isSocketConnected:true,
                 sendSocketMessage:function(message:String):Boolean {
                     org.flashNight.arki.merc.ArenaWorkerProtocolTest.recordResponse(message); return true;
@@ -204,7 +216,7 @@ class org.flashNight.arki.merc.ArenaWorkerProtocolTest {
                 return org.flashNight.arki.merc.ArenaWorkerProtocolTest.makeRevealUnit(id, name, depth, init);
             };
             _root.gameworld层级定位器 = {};
-            _root.帧计时器 = {当前帧数:0, 帧率:30};
+            _root.帧计时器 = {当前帧数:0, 帧率:30, eventBus:EventBus.getInstance(), server:{currentFrame:0}};
             _root.天空盒 = undefined; _root.场景转换函数 = undefined; _root.soundEffectManager = undefined;
             weather.enableDayNightCycle = false;
 
@@ -222,6 +234,9 @@ class org.flashNight.arki.merc.ArenaWorkerProtocolTest {
                 "captured old same-path world identity cannot prepare the replacement");
             ArenaCalibrationService.onCalibrationStageReady(value.world, value.identity, value.token);
             var light:Object = lightingMessages[lightingMessages.length - 1];
+            trace("Calibration world: depth=" + (DepthManager.instance != null)
+                + " camera=" + (value.world.斗兽标定镜头 != undefined)
+                + " lighting=" + light.ready + " registered=" + value.ticket.presentationRegistered);
             check(value.ticket.presentationRegistered === true && light.ready === true
                 && light.scene == WorldLightingBridge.sceneNumber() && value.world.斗兽标定镜头 != undefined
                 && revealSpawns == 0 && value.world.斗兽标定时钟 == undefined,
@@ -316,11 +331,29 @@ class org.flashNight.arki.merc.ArenaWorkerProtocolTest {
             var cameraWorld:MovieClip=_root.gameworld;
             org.flashNight.arki.camera.HorizontalScroller.releaseScene(cameraWorld,cameraWorld.__stageReturnWorldIdentity,
                 org.flashNight.arki.camera.HorizontalScroller.sceneScope(cameraWorld,cameraWorld.__stageReturnWorldIdentity));
-            holder.removeMovieClip(); manager.gameworld = oldManagerWorld;
+            releaseRevealWorld(holder.world);
+            holder.removeMovieClip();
+            SceneManager.instance = oldScene;
+            DepthManager.instance = oldDepth;
+            SceneInteractionManager.instance = oldInteraction;
+            SceneCollisionManager.instance = oldCollision;
             weather.enableDayNightCycle = oldCycle;
             StageRunSession.resetForRestart();
             for (i = 0; i < names.length; i++) _root[names[i]] = saved[names[i]];
         }
+    }
+
+    private static function releaseRevealWorld(world:MovieClip):Void {
+        if (world == undefined) return;
+        if (SceneInteractionManager.instance != null) SceneInteractionManager.instance.dispose();
+        if (SceneCollisionManager.instance != null) SceneCollisionManager.instance.dispose();
+        var depth:DepthManager = DepthManager.instance;
+        if (depth != null) {
+            depth.beginTeardown();
+            depth.removeWorldContainer();
+            depth.finishTeardown();
+            DepthManager.instance = undefined;
+        } else world.removeMovieClip();
     }
 
     private static function revealFixture(holder:MovieClip, name:String):Object {
@@ -331,7 +364,7 @@ class org.flashNight.arki.merc.ArenaWorkerProtocolTest {
             var priorWorld:MovieClip=holder.world;
             org.flashNight.arki.camera.HorizontalScroller.releaseScene(priorWorld,priorWorld.__stageReturnWorldIdentity,
                 org.flashNight.arki.camera.HorizontalScroller.sceneScope(priorWorld,priorWorld.__stageReturnWorldIdentity));
-            priorWorld.removeMovieClip();
+            releaseRevealWorld(priorWorld);
         }
         var previous:MovieClip = holder.createEmptyMovieClip("world", 1); _root.gameworld = previous;
         var previousIdentity:Object = StageReturnFlow.worldIdentity(previous);
@@ -350,7 +383,7 @@ class org.flashNight.arki.merc.ArenaWorkerProtocolTest {
         world._arenaCalibrationStage = true;
         world.createEmptyMovieClip("deadbody", -3); world.deadbody.layers = [];
         world.createEmptyMovieClip("背景", 2); world.createEmptyMovieClip("地图", 3);
-        SceneManager.getInstance().gameworld = world;
+        SceneManager.getInstance().initGameWorld(world);
         var identity:Object = StageReturnFlow.worldIdentity(world);
         WorldLightingBridge.sceneChanged();
         return {params:params, ticket:ticket, token:load.token, previous:previous, previousIdentity:previousIdentity,

@@ -1,4 +1,6 @@
-﻿import org.flashNight.arki.unit.UnitAI.core.AIEnvironment;
+﻿import org.flashNight.arki.unit.UnitAI.combat.MovementResolver;
+import org.flashNight.arki.unit.UnitAI.combat.IncomingFire;
+import org.flashNight.arki.unit.UnitAI.core.AIEnvironment;
 import org.flashNight.arki.unit.UnitAI.core.UnitAIData;
 import org.flashNight.arki.unit.UnitAI.behavior.EnemyBehavior;
 import org.flashNight.arki.unit.UnitAI.behavior.HeroCombatBehavior;
@@ -14,6 +16,7 @@ class org.flashNight.arki.unit.UnitAI.BaseUnitAI{
     public var stateMachine;
     // 数据黑板，UnitAIData
     public var data:UnitAIData;
+    private var _incoming:IncomingFire;
 
     public function BaseUnitAI(_self:MovieClip, _type:String){
         this.self = _self;
@@ -65,12 +68,49 @@ class org.flashNight.arki.unit.UnitAI.BaseUnitAI{
         this.stateMachine.activate();
     }
 
+    private function _releaseIncoming():Void {
+        if (self != null && self._aiIncoming === _incoming) delete self._aiIncoming;
+        _incoming = null;
+        if (data != null) {
+            data.softFireFrame = data.softFireScan = -1;
+            data.targetObservedSince = -1;
+            MovementResolver.clearProgress(data);
+        }
+    }
+
     //更新函数
     // 反应(反应)驱动的throttle不在此层实现 — unitUpdateWheel已是4帧间隔，
     // 复合tickInterval会导致Z轴阈值(10-20px)内振荡永远无法进入Engaging。
     // 反应对AI灵敏度的影响通过 ActionExecutor.commitBody 的 commitFrames × tickInterval 实现。
     public function update():Void{
-        this.stateMachine.onAction();
+        if (type == "Hero" || _incoming != null) {
+            if (type == "Hero" && AIEnvironment.mayAssessFire(self)) {
+                if (_incoming == null) {
+                    _incoming = new IncomingFire(self);
+                    self._aiIncoming = _incoming;
+                }
+            } else if (_incoming != null) {
+                _releaseIncoming();
+            }
+        }
+        var trial:Object = self._aiTrial;
+        if (trial == null || !AIEnvironment.isFireTrial(self)) {
+            this.stateMachine.onAction();
+        } else {
+            if (!trial.drive(self)) this.stateMachine.onAction();
+            if (self != null && AIEnvironment.isFireTrial(self)) trial.record(self, data, _incoming != null);
+        }
+        if (type == "Hero" && self != null && data != null && data._progressFrame >= 0
+                && AIEnvironment.controlsHumanoid(self)) {
+            MovementResolver.finishInput(data,self);
+        }
+        if (self != null && _incoming != null && AIEnvironment.getAILogLevel() >= 3) {
+            AIEnvironment.log("[AI-INPUT] uid=" + self._name + " F:" + AIEnvironment.getFrame()
+                + " mode=" + self.攻击模式 + " state=" + self.状态 + " target=" + self.攻击目标
+                + " A=" + (!!self.动作A) + " B=" + (!!self.动作B)
+                + " dx=" + ((self.右行 ? 1 : 0) - (self.左行 ? 1 : 0))
+                + " dz=" + ((self.下行 ? 1 : 0) - (self.上行 ? 1 : 0)));
+        }
     }
 
     /**
@@ -81,6 +121,7 @@ class org.flashNight.arki.unit.UnitAI.BaseUnitAI{
      * dispatcher.destroy() 由 StaticDeinitializer 独立调用，此处不重复。
      */
     public function destroy():Void {
+        if (_incoming != null) _releaseIncoming();
         if (this.data != null && this.data.arbiter != null) {
             this.data.arbiter.destroy();
         }

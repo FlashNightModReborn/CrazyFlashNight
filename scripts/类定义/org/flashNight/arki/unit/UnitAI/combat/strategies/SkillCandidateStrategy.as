@@ -7,7 +7,7 @@ import org.flashNight.arki.unit.UnitAI.core.AIEnvironment;
  * SkillCandidateStrategy — 技能候选源（距离/冷却/buff 过滤）
  *
  * 从 OffenseStrategy 拆分。扫描 已学技能表 并生成通过过滤的技能候选。
- * 智力门控：evalDepth >= 2（智力≥0.13），低于此阈值的 AI 无法使用技能。
+ * 策略准入由 PipelineFactory 的注册表决定；追击只向已注册的技能源借用候选。
  *
  * 过滤顺序：距离范围 → 冷却时间 → 全局buff重复 → 单次施放保护
  * 优先级：解围霸体=0(emergency)，受威胁时躲避=0，其余=1
@@ -16,6 +16,29 @@ import org.flashNight.arki.unit.UnitAI.core.AIEnvironment;
 class org.flashNight.arki.unit.UnitAI.combat.strategies.SkillCandidateStrategy {
 
     private var p:Object;
+    public static var CHASE_MAX_X:Number = 380;
+    public static var CHASE_MAX_Z:Number = 28;
+
+    // 与真实追击候选共用 X 上限。这里只读当下可用的进攻动作，不消耗冷却或替角色选招。
+    private static function _openX(name:String, underFire:Boolean):Number {
+        if (name == "气动波" || name == "瞬步斩") return CHASE_MAX_X;
+        if (name == "拔刀术" && !underFire) return 235;
+        return 0;
+    }
+
+    public function openingReach(ctx:AIContext, base:Number):Number {
+        var u:MovieClip = ctx.self;
+        var skills:Array = u.已学技能表;
+        for (var j:Number = 0; j < skills.length; j++) {
+            var sk:Object = skills[j];
+            var limit:Number = Math.min(_openX(sk.技能名,ctx.underFire), sk.距离max);
+            if (!(limit > base && limit >= sk.距离min) || !AIEnvironment.canOfferSkill(u, sk)) continue;
+            if (!isNaN(sk.上次使用时间) && ctx.nowMs - sk.上次使用时间 <= sk.冷却 * 1000) continue;
+            base = limit;
+            if (base >= CHASE_MAX_X) break;
+        }
+        return base;
+    }
 
     public function SkillCandidateStrategy(personality:Object) {
         this.p = personality;
@@ -45,10 +68,11 @@ class org.flashNight.arki.unit.UnitAI.combat.strategies.SkillCandidateStrategy {
         for (var i:Number = 0; i < skills.length && skillCount < maxC; i++) {
             var sk:Object = skills[i];
             if (ctx.context == "chase" && AIEnvironment.isAutonomousMercenary(self)) {
-                if (sk.技能名 != "气动波" && sk.技能名 != "瞬步斩" && sk.技能名 != "拔刀术"
-                        && !(AIEnvironment.isAutonomousMercenary(self) && sk.技能名 == "能量盾" && p.evalDepth < 4 && p.技术 >= 0.65
+                var cap:Number = _openX(sk.技能名, ctx.underFire);
+                if (cap > 0) {
+                    if (sk.技能名 == "拔刀术" && xDist > cap) continue;
+                } else if (!(sk.技能名 == "能量盾" && p.evalDepth < 4 && p.技术 >= 0.65
                             && xDist >= 220 && ctx.hpRatio > 0.4 && !ctx.isRigid)) continue;
-                if (sk.技能名 == "拔刀术" && (xDist > 235 || ctx.underFire)) continue;
                 if (sk.技能名 == "气动波" && ctx.zDist > 16) continue;
                 if (sk.技能名 == "瞬步斩" && ctx.zDist > 26) continue;
             }
@@ -92,7 +116,7 @@ class org.flashNight.arki.unit.UnitAI.combat.strategies.SkillCandidateStrategy {
             var skillPri:Number = 1;
             if (sk.功能 == "解围霸体") {
                 skillPri = 0;
-            } else if (sk.类型 == "躲避" || sk.功能 == "躲避") {
+            } else if (AIEnvironment.isEvasion(sk)) {
                 skillPri = ctx.underFire ? 0 : 1;
             }
             out.push({

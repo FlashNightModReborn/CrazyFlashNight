@@ -24,6 +24,7 @@ org.flashNight.arki.unit.UnitAI.combat.strategies.RetreatMovementStrategy;
 org.flashNight.arki.unit.UnitAI.combat.MovementResolver;
 org.flashNight.arki.unit.UnitAI.behavior.HeroCombatModule;
 org.flashNight.arki.unit.UnitAI.combat.strategies.EngageMovementStrategy;
+org.flashNight.arki.unit.UnitAI.combat.strategies.ApproachLaneStrategy;
 org.flashNight.arki.unit.UnitAI.behavior.MecenaryBehavior;
 org.flashNight.neur.Navigation.AStarGrid;
 org.flashNight.arki.render.AABBRenderer;

@@ -1,7 +1,31 @@
-﻿_root.主角函数.持枪行走状态机 = function(){
+﻿// 控制块由 onEnterFrame 独立驱动。暂停时 AI 不更新，不能消费上次方向、攻击或换弹意图。
+// 仅冻结正在循环的全身移动姿态。持枪行走共用可独立换弹/射击的上身，不能对它随意 play。
+_root.主角函数.行走暂停门 = function(self:MovieClip):Boolean {
+	var body:MovieClip = self.man;
+	var saved:String = body.__walkPauseState;
+	if (_root.暂停 === true) {
+		if (body != null && saved == undefined && !body.换弹标签 && !body.reloadFrameControlActive) {
+			var mode:String = self.攻击模式;
+			if (self.状态 == mode + "跑" || ((mode == "空手" || mode == "兵器" || mode == "手雷") && self.状态 == mode + "行走")) {
+				body.__walkPauseState = self.状态;
+				body.stop();
+			}
+		}
+		return true;
+	}
+	// 标记放在原实例，避免同名 man 被替换后误启动新动作。
+	if (saved != undefined) {
+		delete body.__walkPauseState;
+		if (saved == self.状态 && !body.换弹标签 && !body.reloadFrameControlActive) body.play();
+	}
+	return false;
+};
+
+_root.主角函数.持枪行走状态机 = function(){
 	var self:MovieClip = this._parent;
 	if (_root.gameworld.__combatAdmitted === false) return;
 	if(self.__cf6TraversalOwner!==undefined || self.__cf6ElevatorPoseOwner!==undefined || self.__cf6VehicleOwner!==undefined) return;
+	if ((_root.暂停 === true || self.man.__walkPauseState != undefined) && _root.主角函数.行走暂停门(self)) return;
 	// 手枪搓招入口：→B / Shift→B / Shift←B（后射/前冲射击/后跳射击/瞬踢追射）。
 	// 覆盖 手枪站立/行走/跑 与 手枪2站立/行走/跑 全部六个状态；命中即接管本帧，
 	// B 不再落到下方换弹/射击分支。函数未加载时跳过（守卫防 include 顺序问题）。
@@ -151,6 +175,7 @@ _root.主角函数.双枪行走状态机 = function(){
 	var self:MovieClip = this._parent;
 	if (_root.gameworld.__combatAdmitted === false) return;
 	if(self.__cf6TraversalOwner!==undefined || self.__cf6ElevatorPoseOwner!==undefined || self.__cf6VehicleOwner!==undefined) return;
+	if ((_root.暂停 === true || self.man.__walkPauseState != undefined) && _root.主角函数.行走暂停门(self)) return;
 	//按攻击键后若需要转换状态则停止行走判定2帧
 	// _root.发布消息("双枪行走状态机", self.行走冷却帧)
 	if(self.行走冷却帧 > 0){
@@ -216,6 +241,7 @@ _root.主角函数.拳刀行走状态机 = function(){
 	var self:MovieClip = this._parent;
 	if (_root.gameworld.__combatAdmitted === false) return;
 	if(self.__cf6TraversalOwner!==undefined || self.__cf6ElevatorPoseOwner!==undefined || self.__cf6VehicleOwner!==undefined) return;
+	if ((_root.暂停 === true || self.man.__walkPauseState != undefined) && _root.主角函数.行走暂停门(self)) return;
 	self.行走();
 	/*
 	_root.服务器.发布服务器消息("拳刀行走状态机 " + "行走冷却帧:" + 行走冷却帧 +
@@ -262,6 +288,7 @@ _root.主角函数.手雷行走状态机 = function(){
 	var self:MovieClip = this._parent;
 	if (_root.gameworld.__combatAdmitted === false) return;
 	if(self.__cf6TraversalOwner!==undefined || self.__cf6ElevatorPoseOwner!==undefined || self.__cf6VehicleOwner!==undefined) return;
+	if ((_root.暂停 === true || self.man.__walkPauseState != undefined) && _root.主角函数.行走暂停门(self)) return;
 	// _root.发布消息("手雷行走状态机", 行走冷却帧)
 	self.行走();
     if (self.操控编号 != -1 && !_root.控制目标全自动){

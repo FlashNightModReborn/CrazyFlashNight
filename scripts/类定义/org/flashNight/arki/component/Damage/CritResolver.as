@@ -211,13 +211,28 @@ class org.flashNight.arki.component.Damage.CritResolver {
         return !isFinite(value) || value < 0 ? 0 : (value > 100 ? 100 : value);
     }
 
+    // 只有这里产生的普通概率函数具有可证明的倍率上限。标记跟随函数引用，
+    // 不向弹体写字段；满血、战术、叠加和外部回调不会继承。预警不能调用判定函数。
+    private static var _rateOrigin:Object = {};
+
+    public static function rateUpperBound(fn:Object):Number {
+        if (typeof fn != "function" || fn.__cf7RateOrigin !== _rateOrigin
+                || !fn.hasOwnProperty("__cf7RateOrigin")) return 0;
+        var bound:Number = fn.__cf7RateBound;
+        return bound > 1 && isFinite(bound) ? bound : 0;
+    }
+
     private static function makeRateCrit(rate:Number, mult:Number):Function {
-        return function(当前子弹:Object):Number {
+        var roll:Function = function(当前子弹:Object):Number {
             if (_root.成功率(rate)) {
                 return mult;
             }
             return 1.0;
         };
+        roll["__cf7RateOrigin"] = _rateOrigin;
+        roll["__cf7RateBound"] = mult;
+        _global.ASSetPropFlags(roll, ["__cf7RateOrigin", "__cf7RateBound"], 7, 0);
+        return roll;
     }
 
     private static function makeFullHpCrit(mult:Number):Function {

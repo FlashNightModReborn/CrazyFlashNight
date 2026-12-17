@@ -3,6 +3,7 @@ import org.flashNight.arki.unit.UnitAI.combat.ActionArbiter;
 import org.flashNight.arki.unit.UnitAI.combat.UtilityEvaluator;
 import org.flashNight.arki.unit.UnitAI.core.AIEnvironment;
 import org.flashNight.arki.unit.UnitAI.combat.AmmoHelper;
+import org.flashNight.arki.unit.UnitAI.combat.WeaponEvaluator;
 
 class org.flashNight.arki.unit.UnitAI.core.UnitAIData{
 
@@ -30,6 +31,7 @@ class org.flashNight.arki.unit.UnitAI.core.UnitAIData{
 
     // 目标速度追踪（T2-A 预测拦截）
     public var targetVX:Number;
+    public var targetObservedSince:Number = -1; // 同一目标连续可见的起始帧，复用下方速度跟踪的引用和帧钟
     private var _prevTx:Number;
     private var _prevUpdateFrame:Number;
     private var _prevTargetRef:MovieClip;  // 检测目标切换，归零速度历史
@@ -131,6 +133,14 @@ class org.flashNight.arki.unit.UnitAI.core.UnitAIData{
         this._usedGlobalBuffs = {};
     }
 
+    // 连射的发弹帧可能晚于 AI 决策，目标会在两者之间被击退。只复核有硬上限的自主长枪。
+    public function permitsPrimaryShot():Boolean {
+        if (self.攻击模式 != "长枪" || self.状态 == "技能" || self.状态 == "战技"
+                || !AIEnvironment.controlsHumanoid(self)) return true;
+        var limit:Number = WeaponEvaluator.strictGunLimit(self);
+        return !(limit > 0) || WeaponEvaluator.withinContact(this, self, limit);
+    }
+
     public function updateSelf():Void{
         this.state = self.状态;
         this.x = self._x;
@@ -160,6 +170,7 @@ class org.flashNight.arki.unit.UnitAI.core.UnitAIData{
         this.hpMax = self.hp满血值;
         this.isRigid = Boolean(self.刚体) || Boolean(self.man.刚体标签);
         this.attackMode = self.攻击模式;
+        this.shooting = AIEnvironment.isShooting(self);
         this.reloadTag = Boolean(self.man.换弹标签);
         this.unitState = self.状态;
 
@@ -179,6 +190,11 @@ class org.flashNight.arki.unit.UnitAI.core.UnitAIData{
             // T2-A：目标速度追踪（预测拦截用）
             var curFrame:Number = AIEnvironment.getFrame();
             // 目标切换检测：不同对象引用 → 归零速度历史，防止预测过冲
+            // 新目标、重入和时间断档都没有完整的观察窗口。一次更新内重复读取不会清掉历史。
+            if (target !== _prevTargetRef || targetObservedSince < 0
+                    || !(curFrame >= _prevUpdateFrame && curFrame - _prevUpdateFrame <= 6)) {
+                targetObservedSince = curFrame;
+            }
             if (target != _prevTargetRef) {
                 _prevTargetRef = target;
                 _prevTx = target._x;
@@ -207,9 +223,10 @@ class org.flashNight.arki.unit.UnitAI.core.UnitAIData{
 
             // ── target 聚合字段 ──
             this.targetHP = target.hp;
-            this.targetShooting = (target.射击中 == true);
+            this.targetShooting = AIEnvironment.isShooting(target);
             this.targetState = target.状态;
         }else{
+            targetObservedSince = -1;
             this.tx = null;
             this.ty = null;
             this.tz = null;
@@ -251,6 +268,10 @@ class org.flashNight.arki.unit.UnitAI.core.UnitAIData{
     public var _xNoProgressCount:Number = 0; // 分轴X检测：X方向单独无进展计数
     public var _lastProgressX:Number;
     public var _lastProgressZ:Number;
+    // 上次位置采样与同轮输入合成后的方向。未提交时沿用其他行为树既有检测。
+    public var _progressFrame:Number = -1;
+    public var _issuedMoveX:Number;
+    public var _issuedMoveZ:Number;
 
     // 探测全败计数：所有方向都不可行走时累计，达到阈值触发 pushOutFromCollision
     public var _probeFailCount:Number = 0;
@@ -283,9 +304,13 @@ class org.flashNight.arki.unit.UnitAI.core.UnitAIData{
     public var btCount:Number;
     public var btDirX:Number;
     public var btMinETA:Number;
+    // 原始事实保持不变。以下两个戳同时匹配才能仅对当前采样放宽还击。
+    public var softFireFrame:Number = -1;
+    public var softFireScan:Number = -1;
 
     // 弹药状态（当前武器模式）
     public var ammoRatio:Number;
+    public var shooting:Boolean;
 
     // ── target 侧 ──
     public var targetHP:Number;
