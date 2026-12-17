@@ -419,8 +419,10 @@ function Get-Cf7ProductionChecks {
         'generated\font-catalog.json', 'generated\font-catalog.css', 'generated\font-catalog.js',
         'assets\fonts\font-pack-manifest.json',
         'assets\buff-icons\manifest.json',
-        'assets\sleep\manifest.json', 'assets\sleep\day-face.svg', 'assets\sleep\night-face.svg',
-        'assets\sleep\day-card.svg', 'assets\sleep\night-card.svg', 'assets\sleep\palette.js', 'css\sleep\tokens.css'
+        'assets\sleep\manifest.json', 'assets\sleep\sun.svg', 'assets\sleep\moon.svg',
+        'assets\sleep\day-frame.svg', 'assets\sleep\night-frame.svg',
+        'assets\sleep\hourglass-day.svg', 'assets\sleep\hourglass-night.svg',
+        'assets\sleep\palette.js', 'css\sleep\tokens.css'
     )
     $checks += New-Cf7RequiredPathsCheck -Name 'required-web-runtime-assets' `
         -Root (Join-Path $ProjectRoot 'launcher\web') -Paths $requiredWebPaths
