@@ -472,6 +472,40 @@ class org.flashNight.arki.camera.HorizontalScroller {
             minZoom:Math.round(minZoom * 1000) / 1000, viewport:viewport
         };
     }
+    /**
+     * 只读世界视口。出生路径复用 out，不创建相机、不挑选目标、不消耗焦点。
+     * 使用最后实际写回的位置（含整数取整）；外部合法位移尚未被吸收时读取现场。
+     */
+    public static function getWorldViewport(out:Object):Object {
+        if (out == null) out = {};
+        out.available = false; out.followingPlayer = false;
+        out.left = out.right = out.top = out.bottom = 0; out.scale = 1;
+        var c:HorizontalScroller = instance;
+        if (c == undefined || c.state === "DETACHED" || c.poseCommitted !== true
+                || !currentWorld(c.gameWorld,c.worldIdentity)) return out;
+        var scale:Number = c.currentScale;
+        var width:Number = c.stageWidth;
+        var height:Number = c.stageHeight;
+        var x:Number = c.gameWorld._x === c.lastWrittenX ? c.lastWrittenX : c.gameWorld._x;
+        var y:Number = c.gameWorld._y === c.lastWrittenY ? c.lastWrittenY : c.gameWorld._y;
+        if (!inRange(scale,0.05,20) || !inRange(width,1,8192) || !inRange(height,1,8192)
+                || !inRange(x,-1000000,1000000) || !inRange(y,-1000000,1000000)) return out;
+        out.left = -x / scale; out.right = (width - x) / scale;
+        out.top = -y / scale; out.bottom = (height - y) / scale;
+        out.scale = scale; out.available = true;
+        // pushFocus 可发生在下一次相机写回之前；此时不得把旧的 player 选择报作跟随。
+        var target:MovieClip = c.base;
+        var identity:Object = c.baseIdentity;
+        var count:Number = c.focusStack.length;
+        var now:Number = c.frameTimer.当前帧数;
+        while (count > 0) {
+            var focus:Object = c.focusStack[--count];
+            if (c.validFocus(focus,now)) { target = focus.target; identity = focus.identity; break; }
+        }
+        out.followingPlayer = c.validTarget(target,identity) && target === c.player
+            && identity === c.playerIdentity && c.player === c.gameWorld[_root.控制目标];
+        return out;
+    }
     public function getDebugInfo():Object {
         return {hasScrollObj:scrollObj != undefined, enableParallax:enableParallax,
             bgDimensions:{width:bgWidth,height:bgHeight}, stageDimensions:{width:stageWidth,height:stageHeight},
