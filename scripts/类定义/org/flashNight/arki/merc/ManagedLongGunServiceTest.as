@@ -10,6 +10,7 @@ import org.flashNight.arki.item.itemCollection.DictCollection;
 import org.flashNight.arki.component.Effect.EffectSystem;
 import org.flashNight.arki.unit.Action.Shoot.ShootInitCore;
 import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.BladeFireSpinController;
+import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding;
 import org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer;
 import org.flashNight.arki.unit.UnitComponent.Initializer.StaticInitializer;
 import org.flashNight.gesh.object.ObjectUtil;
@@ -2036,28 +2037,27 @@ class org.flashNight.arki.merc.ManagedLongGunServiceTest {
     }
 
     private static function testM134SuccessfulShotIntent():Void {
+        var original:Object = {name:"M134", value:{shot:0}};
         var unit:Object = {
-            攻击模式:"长枪",
+            _parent:_root, version:1, 长枪:original, 攻击模式:"长枪",
             syncRefs:{},
             dispatcher:new EventDispatcher()
         };
         var gunAnim:Object = {_totalFrames:8, _currentFrame:1};
         gunAnim.gotoAndStop = function(frame:Number):Void { this._currentFrame = frame; };
         unit.长枪_引用 = {动画:gunAnim};
-        var ref:Object = {自机:unit, 生命周期函数列表:[]};
+        var ref:Object = {自机:unit, 装备类型:"长枪", 标签名:"M134-长枪",
+            版本号:unit.version, inputItem:original, 生命周期函数列表:[]};
         var init:Function = _root.装备生命周期函数.M134初始化;
         check(init != undefined,
             "聚焦测试已装载 M134 生命周期脚本");
         if (init == undefined) return;
 
-        init(ref, {
-            maxSpinCount:29,
-            spinUpAmount:5,
-            spinSpeedFactor:1,
-            spinDownRate:0.33
-        });
-
-        unit.dispatcher.publish("processShot", unit, "长枪", null, {});
+        var params:Object = {maxSpinCount:29, spinUpAmount:5, spinSpeedFactor:1, spinDownRate:0.33};
+        // Production installs the slot binding before invoking the weapon routine.
+        GunLifecycleBinding.begin(ref);
+        init(ref, params);
+        unit.dispatcher.publish("processShot", unit, "长枪", null, {}, original);
         check(ref.isFiring === true,
             "成功提交的主长枪 processShot 驱动 M134 枪管转动意图");
         BladeFireSpinController.tick(ref, unit.长枪_引用.动画);
@@ -2065,7 +2065,7 @@ class org.flashNight.arki.merc.ManagedLongGunServiceTest {
         check(gunAnim._currentFrame > 1,
             "M134 成功射击意图会推进当前规范长枪引用的可见动画帧");
 
-        unit.dispatcher.publish("processShot", unit, "长枪副武器", null, {});
+        unit.dispatcher.publish("processShot", unit, "长枪副武器", null, {}, original);
         check(ref.isFiring === false,
             "长枪副武器 processShot 不污染 M134 主枪转动意图");
 
@@ -2076,36 +2076,42 @@ class org.flashNight.arki.merc.ManagedLongGunServiceTest {
         check(ref.生命周期函数列表.length == 1
                 && Number(unit.dispatcher["_subCount"]) == 3,
             "M134 初始化把两个射击订阅和 placement 订阅登记为同一卸载资源");
-        init(ref, {
-            maxSpinCount:29,
-            spinUpAmount:5,
-            spinSpeedFactor:1,
-            spinDownRate:0.33
-        });
-        check(ref.生命周期函数列表.length == 1
-                && Number(unit.dispatcher["_subCount"]) == 3,
-            "M134 同一 lifecycle ref 防御性重入仍只保留三条当前订阅和一个卸载资源");
+        // Reinstall the same slot as the dressup loader does, with a fresh ref.
+        // A late cleanup of the first generation must not retire its successor.
+        var current:Object = {自机:unit, 装备类型:"长枪", 标签名:ref.标签名,
+            版本号:unit.version, inputItem:original, 生命周期函数列表:[]};
+        var stale:Function = ref.gunBinding.subscriptions[1].handler;
+        GunLifecycleBinding.begin(current);
+        init(current, params);
         var unload:Object = ref.生命周期函数列表[0];
         unload.动作(unload.额外参数);
         ref.isFiring = false;
-        unit.dispatcher.publish("processShot", unit, "长枪", null, {});
+        unit.dispatcher.publish("processShot", unit, "长枪", null, {}, original);
+        check(current.生命周期函数列表.length == 1 && current.isFiring && !ref.isFiring
+                && !ref.gunBinding.active && Number(unit.dispatcher["_subCount"]) == 3,
+            "M134 同槽重装只保留本代的三条订阅，旧卸载不影响新绑定");
+        unload = current.生命周期函数列表[0];
+        unload.动作(unload.额外参数);
+        current.isFiring = false;
+        unit.dispatcher.publish("processShot", unit, "长枪", null, {}, original);
         unit.dispatcher.publish("长枪射击");
-        check(ref.isFiring === false && Number(unit.dispatcher["_subCount"]) == 0,
+        check(!current.isFiring && !ref.isFiring && Number(unit.dispatcher["_subCount"]) == 0,
             "M134 生命周期卸载后旧 processShot/长枪射击/placement 回调全部移除");
 
-        var replacement:Object = {自机:unit, 生命周期函数列表:[]};
-        init(replacement, {
-            maxSpinCount:29,
-            spinUpAmount:5,
-            spinSpeedFactor:1,
-            spinDownRate:0.33
-        });
-        unit.dispatcher.publish("processShot", unit, "长枪", null, {});
-        check(replacement.isFiring === true && ref.isFiring === false
-                && Number(unit.dispatcher["_subCount"]) == 3,
-            "M134 换装后只有当前 lifecycle ref 接收成功射击，不累积旧匿名订阅");
-        replacement.生命周期函数列表[0].动作(
-            replacement.生命周期函数列表[0].额外参数);
+        unit.长枪 = {name:"M134", value:{shot:0}};
+        unit.version++;
+        var replacement:Object = {自机:unit, 装备类型:"长枪", 标签名:ref.标签名,
+            版本号:unit.version, inputItem:unit.长枪, 生命周期函数列表:[]};
+        GunLifecycleBinding.begin(replacement);
+        init(replacement, params);
+        stale(unit, "长枪", null, {}, original);
+        unit.dispatcher.publish("processShot", unit, "长枪", null, {}, original);
+        var rejectedOld:Boolean = !replacement.isFiring && !current.isFiring && !ref.isFiring;
+        unit.dispatcher.publish("processShot", unit, "长枪", null, {}, unit.长枪);
+        check(rejectedOld && replacement.isFiring === true && Number(unit.dispatcher["_subCount"]) == 3,
+            "M134 换装后只有新装备实例提交的射击能驱动新枪");
+        unload = replacement.生命周期函数列表[0];
+        unload.动作(unload.额外参数);
         unit.dispatcher.destroy();
     }
 

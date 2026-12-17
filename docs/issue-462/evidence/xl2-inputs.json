@@ -1,0 +1,101 @@
+{
+  "baseline": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95",
+  "inputs": [
+    {
+      "path": "data/items/bullets_cases.xml",
+      "bytes": 53205,
+      "sha256": "7271ddd568241410a1ff4b5281a36a5beacba7b4d1ef391799e89529a477d591"
+    },
+    {
+      "path": "data/items/武器_长枪_突击步枪.xml",
+      "bytes": 127824,
+      "sha256": "7591d38be5ebb4a1bc77246349830c91d24e7ce422bf97f2fd92f2f5702a0eb5"
+    },
+    {
+      "path": "sounds/README.md",
+      "bytes": 10690,
+      "sha256": "44fc97869b754325f30504c072402d260a29bfc1f91877051c1b2c2fbf3b283e"
+    },
+    {
+      "path": "launcher/native/world-compositor/Compositor.cpp",
+      "bytes": 177929,
+      "sha256": "6965abf0ce626caa7370e42bd2fe8926656367606a33942a1ae2924e2474bbfb"
+    },
+    {
+      "path": "launcher/src/Guardian/WorldCompositor/RayVisualEngine.cs",
+      "bytes": 18713,
+      "sha256": "fe60caa93bc32e3f5a9288541b53691aa42d3a7506e1b3e9b85b88958dd558ed"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/render/RayVisualBridge.as",
+      "bytes": 36884,
+      "sha256": "605865db493944529d695b07b0869cce393f73e0b67b3525b7b0f0c8c4b18637"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/枪-长枪-Antigravity-XL2.xml",
+      "bytes": 2021,
+      "sha256": "86c455308a556dc216e9d88162f3cd8675f3fa9c02fb380cbe7168aa129b0557"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/枪-长枪-Antigravity-XL2死亡激光.xml",
+      "bytes": 2069,
+      "sha256": "cd0efb46fcf000fdf4f84547381ba63af5bd59321a4ae159e93fc22b42f5a1ae"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/组件/枪-长枪-Antigravity-XL2-动画.xml",
+      "bytes": 12117,
+      "sha256": "7d95dbfbf31309c0a9c949c7e49278b6fa223f24a077090df44dda7e21770abc"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/组件/枪-长枪-Antigravity-XL2死亡激光-动画.xml",
+      "bytes": 12456,
+      "sha256": "fc1f46ad43a876e12fc58289a4fc6885d79c47317850dc3b89c98eaab76a49bb"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/组件/XL2-死亡激光辉光.xml",
+      "bytes": 3685,
+      "sha256": "7575991daf398925676d2262cc4f4e132bccf17b60bc09733784e2a68cc1fd8f"
+    },
+    {
+      "path": "sounds/export/武器/Laser_Cooldown.wav",
+      "bytes": 172188,
+      "sha256": "3ba4f8fb7d69b2e952e8dae237f0615078d64597a4cc2d9ec53a8dfe924a65e2",
+      "channels": 1,
+      "sampleRate": 44100,
+      "seconds": 1.9510657596371883
+    },
+    {
+      "path": "sounds/export/武器/Laser_DeathRay.wav",
+      "bytes": 319896,
+      "sha256": "0ea58fca5940b8ce232a0d87b9f6885b47c8e5da792c420b9d5c3c37aaf98c31",
+      "channels": 1,
+      "sampleRate": 44100,
+      "seconds": 3.6249886621315195
+    },
+    {
+      "path": "sounds/export/武器/Laser_DeathRay_Loop.wav",
+      "bytes": 37088,
+      "sha256": "20e45289fa44d95d461046d4650130636657f2d3d361c3fe4ae1b996d07146c2",
+      "channels": 1,
+      "sampleRate": 44100,
+      "seconds": 0.42
+    },
+    {
+      "path": "sounds/export/武器/Laser_DeathRay_Start.wav",
+      "bytes": 61782,
+      "sha256": "d136dec157570d76d5a2fd663bfd5a023404c768a6f94145c5913c8bd8e1fe66",
+      "channels": 1,
+      "sampleRate": 44100,
+      "seconds": 0.6999773242630386
+    },
+    {
+      "path": "sounds/export/武器/Laser_Fire_01.wav",
+      "bytes": 102108,
+      "sha256": "ab56ca633bde3c0a7c35d54c5ca6b7240d8e5631f98b408b2aa31c782c3f94a3",
+      "channels": 1,
+      "sampleRate": 44100,
+      "seconds": 1.1565079365079365
+    }
+  ],
+  "compiledOrDeployed": false
+}

@@ -1,0 +1,28 @@
+{
+  "baseline": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95",
+  "command": [
+    "node",
+    "tools/validate-doc-governance.js",
+    "--doc-only"
+  ],
+  "expectedExitCode": 1,
+  "creditedAsPass": false,
+  "missingTarget": ".workbuddy/memory/aigis-amon-dot-unpack.md",
+  "baselineTargetExists": false,
+  "candidateTargetExists": false,
+  "unchangedInputs": [
+    {
+      "path": ".workbuddy/memory/MEMORY.md",
+      "sameAsBaseline": true,
+      "sha256": "8fb43b59486ea36c01b7ba4387d1ec81d74315089ffc4d3ef8370d653f47d69e",
+      "baselineBlob": "3fadef855a30055621226ee4b79fece91b389eb0"
+    },
+    {
+      "path": "tools/validate-doc-governance.js",
+      "sameAsBaseline": true,
+      "sha256": "1c149a9c5787343dbbcc86159fecc6bd4f632fa52593efff5b89e01b293c6fb3",
+      "baselineBlob": "b73fb63630ecb3b295f2fac7b1d782ff786e5b5d"
+    }
+  ],
+  "scope": "pre-existing private-memory link absent from Git; no placeholder or unrelated memory edit"
+}

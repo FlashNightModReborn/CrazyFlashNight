@@ -213,6 +213,11 @@ class org.flashNight.arki.bullet.BulletComponent.Lifecycle.UnitBulletLifecycle
                 this.polygonCollider = null;
             }
 
+            // bindSafeRemove overrides the normal bullet cleanup. Release the
+            // attached XPML flame before the world depth can be reused.
+            if (this.__sam4TrailOwner != undefined) {
+                org.flashNight.arki.render.Sam4ProjectileTrail.release(this);
+            }
             // 3. 保留旧地址直到原生删除结束，解除生命与业务闩锁各自独立。
             if (owner !== undefined) manager.destroyMovieClip(this, owner);
             else originalRemove.call(this);

@@ -1,0 +1,109 @@
+{
+  "suite": "issue462-publication-closure-negative-controls",
+  "passed": true,
+  "checks": 20,
+  "cases": [
+    {
+      "case": "unchanged current closure",
+      "result": "accepted"
+    },
+    {
+      "case": "missing art",
+      "result": "rejected",
+      "reason": "complete unique Antigravity art publication matches the canonical assembly/profile"
+    },
+    {
+      "case": "duplicate art",
+      "result": "rejected",
+      "reason": "complete unique Antigravity art publication matches the canonical assembly/profile"
+    },
+    {
+      "case": "wrong art output",
+      "result": "rejected",
+      "reason": "complete unique Antigravity art publication matches the canonical assembly/profile"
+    },
+    {
+      "case": "wrong changed symbol",
+      "result": "rejected",
+      "reason": "complete unique Antigravity art publication matches the canonical assembly/profile"
+    },
+    {
+      "case": "missing art generator",
+      "result": "rejected",
+      "reason": "complete unique Antigravity art publication matches the canonical assembly/profile"
+    },
+    {
+      "case": "missing module",
+      "result": "rejected",
+      "reason": "publication has exactly the three canonical modules without duplicates"
+    },
+    {
+      "case": "duplicate module",
+      "result": "rejected",
+      "reason": "publication has exactly the three canonical modules without duplicates"
+    },
+    {
+      "case": "wrong module output",
+      "result": "rejected",
+      "reason": "publication matches canonical module catalog: resident"
+    },
+    {
+      "case": "wrong publish entry",
+      "result": "rejected",
+      "reason": "publication matches canonical module catalog: resident"
+    },
+    {
+      "case": "missing data",
+      "result": "rejected",
+      "reason": "publication contains the unique changed ray data source"
+    },
+    {
+      "case": "duplicate data",
+      "result": "rejected",
+      "reason": "publication contains the unique changed ray data source"
+    },
+    {
+      "case": "wrong data",
+      "result": "rejected",
+      "reason": "publication contains the unique changed ray data source"
+    },
+    {
+      "case": "missing retired dependency",
+      "result": "rejected",
+      "reason": "publication contains the unique retired sound dependency"
+    },
+    {
+      "case": "duplicate retired dependency",
+      "result": "rejected",
+      "reason": "publication contains the unique retired sound dependency"
+    },
+    {
+      "case": "fake consumer directory",
+      "result": "rejected",
+      "reason": "unchanged consumer has real tracked files: does-not-exist-cfn462-review/"
+    },
+    {
+      "case": "duplicate consumer",
+      "result": "rejected",
+      "reason": "unchanged consumer identities are unique"
+    },
+    {
+      "case": "non-atomic acceptance",
+      "result": "rejected",
+      "reason": "publication accepts one atomic candidate set"
+    },
+    {
+      "case": "false native proof",
+      "result": "rejected",
+      "reason": "source delivery never masquerades as native publication"
+    },
+    {
+      "case": "direct ImpactStateHandler patch",
+      "result": "rejected",
+      "reason": "no persistent diagnostics/global patch or root driver: scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4SbcCannonController.as"
+    }
+  ],
+  "nativeExecuted": false,
+  "manifestSha256": "1f2aea2dbf28210954b771363c0b3a6198c15aa73ca6226d7600374f2894924f",
+  "gateSha256": "a428f1bad8c0b8dec0e4151f4b1ca669f6ff0ce0687a95d286e8f9de23947f4f"
+}

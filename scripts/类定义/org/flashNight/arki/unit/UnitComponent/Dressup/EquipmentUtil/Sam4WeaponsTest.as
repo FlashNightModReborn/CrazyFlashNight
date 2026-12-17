@@ -1,6 +1,10 @@
 ﻿import org.flashNight.arki.bullet.BulletComponent.Movement.Util.SearchForTargetCallbacks;
 import org.flashNight.arki.bullet.BulletComponent.Movement.Util.TrackTargetCallbacks;
 import org.flashNight.arki.item.ItemUtil;
+import org.flashNight.neur.Event.EventBus;
+import org.flashNight.neur.Event.EventDispatcher;
+import org.flashNight.neur.ScheduleTimer.CooldownWheel;
+import org.flashNight.neur.ScheduleTimer.EnhancedCooldownWheel;
 import org.flashNight.arki.unit.Action.Shoot.WeaponAmmoRuntime;
 import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.*;
 
@@ -15,18 +19,32 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTe
     private static var submitAllowed:Boolean;
     private static var projectiles:Array;
     private static var enemies:Array;
-    private static var pendingTasks:Array;
+    private static var shotFrames:Array;
+    private static var testWheel:EnhancedCooldownWheel;
+    private static var testBus:EventBus;
 
     public static function runAllTests():Void {
         passed = failed = sequence = 0;
         pressed = false;
         projectiles = [];
         enemies = [];
-        pendingTasks = [];
+        shotFrames = [];
         var keys:Array = ["gameworld", "暂停", "控制目标", "存档系统", "帧计时器", "GameInput", "武器变形键",
-            "按键输入检测", "对象浅拷贝", "子弹区域shoot传递", "主动战技函数"];
+            "按键输入检测", "对象浅拷贝", "子弹区域shoot传递", "主动战技函数", "server"];
         var saved:Object = {};
         for (var i:Number = 0; i < keys.length; i++) saved[keys[i]] = _root[keys[i]];
+        // Isolated real scheduler / event bus; never advance the live game's tasks.
+        var oldBus:EventBus = EventBus.instance;
+        var dispatcherType:Object = EventDispatcher;
+        var oldDispatcherBus:Object = dispatcherType.bus;
+        var oldWheel:EnhancedCooldownWheel = EnhancedCooldownWheel.inst;
+        var oldFast:Function = CooldownWheel.I;
+        var busType:Function = EventBus;
+        testBus = new busType();
+        EventBus.instance = testBus;
+        dispatcherType.bus = testBus;
+        EnhancedCooldownWheel.inst = null;
+        CooldownWheel.I = function():CooldownWheel { return CooldownWheel.createDriven(); };
         var oldContain:Function = ItemUtil.singleContain;
         var oldSubmit:Function = ItemUtil.singleSubmit;
         var world:MovieClip = _root.createEmptyMovieClip("__sam4WeaponsTestWorld", _root.getNextHighestDepth());
@@ -36,14 +54,10 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTe
             _root.暂停 = false;
             _root.控制目标 = "test-hero";
             _root.存档系统 = {dirtyMark:false};
+            _root.server = {gameFrame:0, gameFrameAdvanced:false};
+            testWheel = EnhancedCooldownWheel.I();
             _root.帧计时器 = {帧率:30, 当前帧数:1,
-                获取敌人缓存:function():Array { return Sam4WeaponsTest.enemies; },
-                添加单次任务:function(action:Function, interval:Number):String {
-                    var parameters:Array = [];
-                    for (var a:Number = 2; a < arguments.length; a++) parameters.push(arguments[a]);
-                    Sam4WeaponsTest.pendingTasks.push({action:action, interval:interval, parameters:parameters});
-                    return String(Sam4WeaponsTest.pendingTasks.length);
-                }};
+                获取敌人缓存:function():Array { return Sam4WeaponsTest.enemies; }};
             _root.GameInput = {passiveActive:false};
             _root.武器变形键 = 81;
             _root.按键输入检测 = function():Boolean { return Sam4WeaponsTest.pressed; };
@@ -54,6 +68,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTe
             };
             _root.子弹区域shoot传递 = function(prop:Object):Object {
                 Sam4WeaponsTest.projectiles.push(prop);
+                Sam4WeaponsTest.shotFrames.push(_root.server.gameFrame);
                 return prop;
             };
             _root.主动战技函数 = {长枪:{existing:{}}};
@@ -74,10 +89,17 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTe
             testDevastator();
             testSalvoAmmo();
             testSalvoTargets();
-            testXl2();
+            testSalvoClockAndOwnership();
         } catch (error) {
             check(false, "unexpected exception: " + error);
         } finally {
+            if (testWheel != null) testWheel.reset();
+            EventBus.instance = oldBus;
+            dispatcherType.bus = oldDispatcherBus;
+            EnhancedCooldownWheel.inst = oldWheel;
+            CooldownWheel.I = oldFast;
+            testWheel = null;
+            testBus = null;
             ItemUtil.singleContain = oldContain;
             ItemUtil.singleSubmit = oldSubmit;
             for (i = 0; i < keys.length; i++) _root[keys[i]] = saved[keys[i]];
@@ -94,13 +116,18 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTe
         }
     }
 
-    /** 推进帧计时器：按排队顺序执行尚未出膛的后续火箭。 */
-    private static function flushSalvo():Void {
-        var guard:Number = 0;
-        while (pendingTasks.length > 0 && guard++ < 200) {
-            var task:Object = pendingTasks.shift();
-            task.action.apply(null, task.parameters);
+    /** Advance actual effective-frame dispatch, retaining raw-frame pause observations. */
+    private static function stepFrames(count:Number):Void {
+        for (var i:Number = 0; i < count; i++) {
+            _root.帧计时器.当前帧数++;
+            _root.server.gameFrameAdvanced = !_root.暂停;
+            if (_root.server.gameFrameAdvanced) _root.server.gameFrame++;
+            testBus.publish0("frameUpdate");
         }
+    }
+
+    private static function flushSalvo():Void {
+        stepFrames(20);
     }
 
     private static function projectile(limit:Number, timeout:Number, stage:Number):Object {
@@ -172,7 +199,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTe
         unit.长枪弹匣容量 = cap;
         unit.Z轴坐标 = 100;
         unit.version = 1;
-        unit.dispatcher = {publish:function():Void {}};
+        unit.dispatcher = new EventDispatcher();
         unit.主动战技 = {};
         unit.createEmptyMovieClip("man", 1);
         unit.man.子弹属性 = {子弹种类:bullet, 子弹威力:100, 子弹速度:40, 霰弹值:1};
@@ -228,7 +255,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTe
             expectedRockets:Number, expectedRemaining:Number, expectedSubmits:Number, allowSubmit:Boolean, label:String):Void {
         var unit:MovieClip = launcher(cap, remaining, hero, true);
         projectiles = [];
-        pendingTasks = [];
+        shotFrames = [];
         packs = inBag;
         submissions = 0;
         validSubmission = false;
@@ -297,7 +324,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTe
         unit.man.子弹属性.pierceLimit = 2;
 
         projectiles = [];
-        pendingTasks = [];
+        shotFrames = [];
         check(Sam4Xpml21Controller.tryFireSalvo(unit), "salvo with five distinct targets");
         flushSalvo();
         // 弹道不再是扇形：角度只是 ±4° 内的随机抖动（直线但不规整），目标仍按轮转分配。
@@ -320,7 +347,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTe
         enemies = [sorted[1], sorted[0]];
         unit.长枪.value.shot = 0;
         projectiles = [];
-        pendingTasks = [];
+        shotFrames = [];
         check(Sam4Xpml21Controller.tryFireSalvo(unit));
         flushSalvo();
         check(projectiles.length == 5, "salvo with two targets");
@@ -347,7 +374,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTe
         enemies = [];
         unit.长枪.value.shot = 0;
         projectiles = [];
-        pendingTasks = [];
+        shotFrames = [];
         check(Sam4Xpml21Controller.tryFireSalvo(unit));
         flushSalvo();
         check(projectiles.length == 5, "salvo without targets");
@@ -358,86 +385,53 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTe
             "an ordinary missile still uses the unmodified primary-target path");
     }
 
-    private static function testXl2():Void {
-        var unit:MovieClip = actor(100, 100, "XL2慢光脉冲弹");
-        _root.控制目标 = unit._name;
-        var ref:Object = reflector(unit);
-        Sam4Xl2Controller.init(ref, {hasDeathRay:"false"});
-        var props:Object = unit.man.子弹属性;
-        var muzzle:MovieClip = unit.长枪_引用.枪口位置;
-        var art:Object = unit.长枪_引用.动画;
+    private static function testSalvoClockAndOwnership():Void {
+        enemies = [];
+        packs = 0;
+        var unit:MovieClip = launcher(5, 5, true, true);
+        var ref:Object = unit.__sam4Xpml21;
         projectiles = [];
-        pressed = true;
-        Sam4Xl2Controller.tick(ref);
-        check(unit.长枪.value.xl2DeathRayMode !== true, "base XL2 rejects Death Ray toggle");
-        unit.长枪射击(muzzle, props);
-        check(projectiles[0].子弹威力 == 100 && art._currentframe == 2, "cold pulse and upper barrel");
-        for (var i:Number = 1; i <= 20; i++) {
-            _root.帧计时器.当前帧数 += 3;
-            Sam4Xl2Controller.tick(ref);
-            unit.长枪射击(muzzle, props);
-            if (i == 1) check(art._currentframe == 3, "next pulse kicks the lower barrel");
-        }
-        check(Math.abs(projectiles[20].子弹威力 - 135) < 0.00001 && props.子弹威力 == 100,
-            "sustained fire reaches exactly the 1.35x multiplier without changing the template");
-        _root.帧计时器.当前帧数++;
-        Sam4Xl2Controller.tick(ref);
-        check(art._currentframe == 2, "recoil remains visible for the next frame");
-        _root.帧计时器.当前帧数++;
-        Sam4Xl2Controller.tick(ref);
-        check(art._currentframe == 1, "barrels return to idle on the second frame");
-        _root.帧计时器.当前帧数 += 2;
-        Sam4Xl2Controller.tick(ref);
-        check(ref.heat < 1 && ref.heat > 0, "idle frames cool the emitter gradually");
+        shotFrames = [];
+        var first:Number = _root.server.gameFrame;
+        check(Sam4Xpml21Controller.tryFireSalvo(unit) && projectiles.length == 1,
+            "first shot is immediate and paid once");
+        unit.man.子弹属性.子弹威力 = 999;
+        unit.长枪_引用.枪口位置._x = 31;
+        stepFrames(3);
+        check(projectiles.length == 1, "no early second shot before four effective frames");
         _root.暂停 = true;
-        Sam4Xl2Controller.tick(ref);
-        check(ref.heat == 0 && art._currentframe == 1, "pause resets pulse heat and recoil");
+        stepFrames(100);
+        check(projectiles.length == 1 && _root.server.gameFrame == first + 3,
+            "raw pause frames neither emit nor accumulate debt");
         _root.暂停 = false;
-        Sam4Xl2Controller.dispose(ref);
+        stepFrames(1);
+        testBus.publish0("frameUpdate");
+        check(projectiles.length == 2 && projectiles[1].shootX == 31 && projectiles[1].子弹威力 == 100,
+            "resume emits once, samples current muzzle and retains release template");
+        stepFrames(11);
+        check(String(shotFrames) == String([first, first + 4, first + 8, first + 11, first + 15]),
+            "120 ms quantization is 0,4,8,11,15 and duplicate dispatch is inert");
+        check(testWheel.getActiveTaskCount() == 0 && !ref.salvoInProgress && unit.mp == 43,
+            "last shot retires its only task without repeating payment");
 
-        var upgraded:MovieClip = actor(5, 4, "XL2慢光脉冲弹");
-        _root.控制目标 = upgraded._name;
-        upgraded.长枪属性.overload.chamber = 1;
-        var value:Object = upgraded.长枪.value;
-        value.ammoState = {v:1,capacity:5,chamber:1,ghost:0,reward:0,paidNormal:3,paidChamber:1,
-            reserve:4,reserveName:"测试弹匣"};
-        ref = reflector(upgraded);
-        props = upgraded.man.子弹属性;
-        muzzle = upgraded.长枪_引用.枪口位置;
-        art = upgraded.长枪_引用.动画;
-        pressed = false;
-        Sam4Xl2Controller.init(ref, {hasDeathRay:"true"});
-        pressed = true;
-        _root.存档系统.dirtyMark = false;
-        Sam4Xl2Controller.tick(ref);
-        Sam4Xl2Controller.tick(ref);
-        check(art._currentframe == 4 && value.xl2DeathRayMode === true && _root.存档系统.dirtyMark,
-            "upgraded XL2 toggles once per Q press and stores the selected mode");
+        unit.长枪.value.shot = 0;
         projectiles = [];
-        check(upgraded.长枪射击(muzzle, props) && projectiles[0].子弹种类 == "XL2死亡激光射线"
-            && projectiles[0].子弹威力 == 400 && props.子弹种类 == "XL2慢光脉冲弹", "Death Ray uses the ray at 4x");
-        check(value.shot == 4 && value.ammoState.chamber == 0 && value.ammoState.paidChamber == 0
-            && value.ammoState.paidNormal == 1 && value.ammoState.reserve == 4, "three rounds debit their actual ammo sources");
-        check(upgraded.长枪射击(muzzle, props) && !upgraded.长枪射击(muzzle, props)
-            && value.shot == 5 && projectiles.length == 2 && value.ammoState.paidNormal == 0,
-            "last pulse clamps the extra burn and the next pulse is denied");
-        WeaponAmmoRuntime.setNormal(value, 5, 2);
-        check(upgraded.长枪射击(muzzle, props) && value.shot == 5 && projectiles.length == 3,
-            "a two-round battery supplies one extra round without overflowing capacity");
-        upgraded.攻击模式 = "手枪";
-        Sam4Xl2Controller.tick(ref);
-        check(art._currentframe == 1 && ref.heat == 0, "switching away resets the visual and heat");
-        upgraded.攻击模式 = "长枪";
-        Sam4Xl2Controller.tick(ref);
-        check(art._currentframe == 4, "switching back restores the selected ray mode");
-        upgraded.hp = 0;
-        Sam4Xl2Controller.tick(ref);
-        check(art._currentframe == 1 && ref.heat == 0, "death clears the active ray pose");
-        upgraded.hp = 100;
-        Sam4Xl2Controller.tick(ref);
-        Sam4Xl2Controller.dispose(ref);
-        check(art._currentframe == 1 && ref.heat == 0 && upgraded.__sam4Xl2 === undefined
-            && upgraded.长枪射击 === ref.originalFire && value.xl2DeathRayMode === true,
-            "dispose resets runtime state, releases the fire override and retains the saved mode");
+        check(Sam4Xpml21Controller.tryFireSalvo(unit));
+        _root.暂停 = true;
+        testBus.publish0("SceneChanged");
+        check(!ref.salvoInProgress && testWheel.getActiveTaskCount() == 0,
+            "scene cancellation is reachable even during pause");
+        _root.暂停 = false;
+        stepFrames(20);
+        check(projectiles.length == 1 && unit.mp == 36 && unit.长枪.value.shot == 5,
+            "canceled paid cast does not refund or replay");
+
+        unit.长枪.value.shot = 0;
+        Sam4Xpml21Controller.tryFireSalvo(unit);
+        unit.dispatcher.publish0("death");
+        check(!ref.salvoInProgress && testWheel.getActiveTaskCount() == 0,
+            "original death dispatcher retires pending task");
+        Sam4Xpml21Controller.dispose(ref);
     }
+
 }

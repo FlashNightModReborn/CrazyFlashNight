@@ -16,7 +16,9 @@ The build owns `Antigravity/英雄萨姆4` in the Antigravity library. It keeps 
 
 The SVG converter reuses the Tesla writer's affine and quadratic edge routines. Devastator arcs go through fontTools. User-space gradient transforms, XL2 stop opacity, CannonBall's object-bounding-box radial gradient, and even-odd mask holes are preserved as editable XFL. Eight clip groups have empty detail layers in the masters. Their native mask layers preserve the source structure. The XPML21 guidance upgrade is the small badge in the supplied `upgrade` layer.
 
-The two rocket vanish actions come from `重型火箭弹.xml`. The A-24 and SBC variants keep the same locked shooter attributes and set the specified splash power and depth. The SBC flame MovieClip checks `samChargeStage` through its own frame callback so the visual can catch a charge value assigned after attachment.
+The two rocket vanish actions come from `重型火箭弹.xml`. The A-24 and SBC variants keep the same locked shooter attributes and set the specified splash power and depth. SBC's first frame selects the authored charge flame and records its SVG-derived ball radius. Its formal `Sam4SbcProjectile` lifecycle also synchronizes that pose after attachment and rotates the ball by distance travelled; the flame has no separate frame driver. SBC's disappearance frame owns one full-power `高压爆炸` with a 240-pixel Z band. See `docs/issue-462/sbc.md` for the explicit behavior differences and native acceptance requirements.
+
+The manifest preserves the author's later normal-XPML21 animation-only scale of `0.4` and its `XPML21火箭爆炸` map-hit effect. These source edits predated #462 and are now reproducible by the generator without changing the existing muzzle, icon or guided-variant calibration.
 
 ## Phase 3 native save
 

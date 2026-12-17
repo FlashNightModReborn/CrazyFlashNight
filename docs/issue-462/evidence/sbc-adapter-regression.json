@@ -1,0 +1,63 @@
+{
+  "suite": "issue462-adapter-regression",
+  "adapterAssertions": 12,
+  "adapterLog": "sbc-adapter.log",
+  "regressions": [
+    {
+      "command": "node tools/cfn-396/test-focused-source.js",
+      "exitCode": 0,
+      "log": "sbc-test-focused-source.log",
+      "expectedExistingFailure": false,
+      "checks": 494,
+      "nativeExecuted": false
+    },
+    {
+      "command": "node tools/cfn-396/test-combo.js",
+      "exitCode": 0,
+      "log": "sbc-test-combo.log",
+      "expectedExistingFailure": false,
+      "checks": 446517,
+      "nativeExecuted": false
+    },
+    {
+      "command": "node tools/cfn-396/test-eligibility.js",
+      "exitCode": 0,
+      "log": "sbc-test-eligibility.log",
+      "expectedExistingFailure": false,
+      "checks": 479,
+      "nativeExecuted": false
+    },
+    {
+      "command": "node tools/cfn-396/test-execution.js",
+      "exitCode": 1,
+      "log": "sbc-test-execution.log",
+      "expectedExistingFailure": true
+    }
+  ],
+  "frozenAdapterCountercontrol": {
+    "ref": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95",
+    "exitCode": 1,
+    "log": "sbc-test-execution-frozen-adapter.log",
+    "nodeStdin": "const Module=require('node:module'),cp=require('node:child_process'),path=require('node:path');\nconst root=process.cwd(),ref='2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95';const files=new Set(['tools/cfn-396/as2-source-runtime.js','tools/cf6-soldier-assets/offline/as2-source.js']);\nconst original=Module._extensions['.js'];Module._extensions['.js']=function(mod,file){const rel=path.relative(root,file);if(files.has(rel))return mod._compile(cp.execFileSync('git',['show',ref+':'+rel],{encoding:'utf8'}),file);return original(mod,file);};\nrequire(path.join(root,'tools/cfn-396/test-execution.js'));\n",
+    "finding": "Same missing eventWorld fixture failure with frozen adapters; not introduced by candidate adapter changes."
+  },
+  "inputs": [
+    {
+      "path": "tools/cfn-396/as2-source-runtime.js",
+      "sha256": "c10bd66c0a905538798351a523dce9358ebf11946d2c00c08aac01b597e4b1b8"
+    },
+    {
+      "path": "tools/cf6-soldier-assets/offline/as2-source.js",
+      "sha256": "980cf15b6c213be1cbb7b6100579630c61c3d1159da9a03d8454506bd9ed888d"
+    },
+    {
+      "path": "tools/issue462/as2-runtime.cjs",
+      "sha256": "d83ef24f0b553f2c934a3713304b9006ee6acd0d2a5efdd3c9e4cf098d2613b2"
+    },
+    {
+      "path": "tools/tests/issue462-as2-runtime.cjs",
+      "sha256": "61d9b3d96795fa1b8223a99952e4275819b70befdcb7b0d228a72065ca3b920e"
+    }
+  ],
+  "nativeExecuted": false
+}

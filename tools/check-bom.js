@@ -22,13 +22,15 @@
 
 var fs = require("fs");
 var path = require("path");
+var moduleCatalog = require("./asloader-module-catalog");
 
 function hasBom(file) {
   var fd = fs.openSync(file, "r");
-  var buf = Buffer.alloc(3);
-  var n = fs.readSync(fd, buf, 0, 3, 0);
+  var buf = Buffer.alloc(6);
+  var n = fs.readSync(fd, buf, 0, 6, 0);
   fs.closeSync(fd);
-  return n === 3 && buf[0] === 0xEF && buf[1] === 0xBB && buf[2] === 0xBF;
+  return n >= 3 && buf[0] === 0xEF && buf[1] === 0xBB && buf[2] === 0xBF
+    && !(n === 6 && buf[3] === 0xEF && buf[4] === 0xBB && buf[5] === 0xBF);
 }
 
 function extractIncludes(text) {
@@ -54,6 +56,19 @@ function main() {
     else if (argv[i] === "--module-scope" || argv[i] === "--compile-scope") { scope = argv[i]; }
   }
   if (scope) {
+    // 与标准三包发布共用唯一 ownership 真源。裸类同样是编译输入；不扫描
+    // 类目录里的备份/夹具，也不维护一份容易再次漏掉顶层类的手写名单。
+    var catalog;
+    try { catalog = moduleCatalog.readCatalog(repo); }
+    catch (error) { console.error("[check-bom] " + error.message); process.exit(2); }
+    if (catalog) {
+      catalog.owners.forEach(function (owner, fqn) {
+        extraFiles.push(path.join(repo, "scripts", "类定义", fqn.replace(/\./g, "/") + ".as"));
+      });
+      moduleCatalog.ORDER.forEach(function (name) {
+        extraFiles.push(path.join(repo, "scripts", "asLoaderModuleRoots", name + ".as"));
+      });
+    }
     var classes = path.join(repo, "scripts", "类定义", "org", "flashNight");
     ["boot", "neur/Server", "neur/StateMachine", "arki/task", "arki/merc", "arki/skill",
       "arki/stageSelect", "arki/scene"].forEach(function (dir) { extraDirs.push(path.join(classes, dir)); });
@@ -122,7 +137,7 @@ function main() {
     process.exit(0);
   }
   if (missing.length) {
-    console.log("[FAIL] check-bom: " + missing.length + " 个 .as 缺 BOM（编译器会静默跳过其内容）:");
+    console.log("[FAIL] check-bom: " + missing.length + " 个 .as 缺少或重复 BOM（要求恰好一个 UTF-8 BOM）:");
     missing.forEach(function (x) { console.log("  - " + x.file + "  (included from " + x.from + ")"); });
   }
   process.exit(1);

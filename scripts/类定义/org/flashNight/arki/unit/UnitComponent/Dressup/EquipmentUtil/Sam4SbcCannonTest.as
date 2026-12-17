@@ -1,6 +1,10 @@
 ﻿import org.flashNight.arki.item.ItemUtil;
 import org.flashNight.arki.unit.Action.Shoot.*;
 import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannonController;
+import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4PierceDetonate;
+import org.flashNight.arki.bullet.BulletComponent.Lifecycle.Sam4SbcProjectile;
+import org.flashNight.arki.component.Damage.DamageManager;
+import org.flashNight.arki.component.Damage.UniversalDamageHandle;
 import org.flashNight.arki.unit.UnitComponent.Initializer.EventComponent.FireEventComponent;
 import org.flashNight.neur.Event.EventDispatcher;
 import org.flashNight.neur.Event.EventBus;
@@ -15,11 +19,13 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
     private static var actor:MovieClip;
     private static var shots:Array;
     private static var serial:Number;
+    private static var sounds:Array;
 
     public static function runAllTests():Void {
         passed = failed = serial = 0;
+        sounds = [];
         var keys:Array = ["gameworld", "暂停", "控制目标", "帧计时器", "GameInput", "玩家信息界面",
-            "对象浅拷贝", "子弹区域shoot传递", "server"];
+            "对象浅拷贝", "子弹区域shoot传递", "server", "soundEffectManager", "效果"];
         var saved:Object = {};
         for (var i:Number = 0; i < keys.length; i++) saved[keys[i]] = _root[keys[i]];
         var savedContain:Function = ItemUtil.singleContain;
@@ -36,6 +42,8 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
             _root.玩家信息界面 = {玩家必要信息界面:{}};
             _root.对象浅拷贝 = shallowCopy;
             _root.子弹区域shoot传递 = captureProjectile;
+            _root.soundEffectManager = {playSound:captureSound};
+            _root.效果 = function():Void {};
             ItemUtil.singleContain = availableStock;
             ItemUtil.singleSubmit = spendStock;
             ItemUtil.getTotal = countStock;
@@ -50,6 +58,8 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
             testBypasses();
             testTapAcrossUnreadyPose();
             testPoseAndCleanup();
+            testChargeSoundAndRejectedCommit();
+            testProjectileLifecycle();
         } catch (error) {
             check(false, "unexpected exception: " + error);
         } finally {
@@ -79,6 +89,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
     }
 
     private static function captureProjectile(props:Object):Void { shots.push(props); }
+    private static function captureSound(id:String):Void { sounds.push(id); }
 
     private static function availableStock(name:String, count:Number):Object {
         return name == "炮弹弹药" && stock >= count ? {} : null;
@@ -175,13 +186,21 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
         unit.动作A = unit.动作B = unit.动作C = false;
         unit.长枪 = {value:{shot:spent}};
         unit.长枪弹匣容量 = capacity;
-        unit.长枪属性 = {interval:800, clipname:"炮弹弹药", bullet:"SBC穿刺铀制炮弹"};
+        unit.长枪属性 = {overload:{}, interval:800, clipname:"炮弹弹药", bullet:"SBC穿刺铀制炮弹"};
         unit.长枪数据 = {weapontype:"发射器"};
         unit.被动技能 = {枪械师:{启用:false, 等级:10}};
         unit.攻击 = ensureAttack();
         unit.长枪射击 = WeaponFireCore.LONG_GUN_SHOOT;
+        if (param != null && param.__rejectFirst === true) {
+            unit.rejectFirstSbcShot = true;
+            unit.长枪射击 = function(muzzle:MovieClip, props:Object):Boolean {
+                if (this.rejectFirstSbcShot) { this.rejectFirstSbcShot = false; return false; }
+                return WeaponFireCore.LONG_GUN_SHOOT.call(this, muzzle, props);
+            };
+        }
         unit.attackCalls = 0;
         unit.syncRefs = {};
+        unit.__gunShotBindings = {};
         unit.dressupRegistry = {};
         unit.dispatcher = new EventDispatcher();
         unit.dispatcher.unsubscribeOriginal = unit.dispatcher.unsubscribe;
@@ -205,6 +224,89 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
 
     private static function recordAmmoDisplay(unit:MovieClip, shooting:String, remaining:Number):Void {
         unit.hudRemaining = remaining;
+    }
+
+    private static function testChargeSoundAndRejectedCommit():Void {
+        var unit:MovieClip = fixture(true, 4, 0, {__rejectFirst:true});
+        var first:Number = sounds.length;
+        press(unit, true);
+        ticks(unit, 46);
+        check(shots.length == 0, "held full charge does not bypass semiautomatic");
+        check(sounds[first] == "Cannon_Charging_04_Start.wav", "charge uses finite start cue");
+        var cues:Number = sounds.length;
+        unit.__sam4SbcCannon.tick();
+        check(sounds.length == cues, "same effective frame does not replay charge cue");
+        release(unit);
+        check(shots.length == 0 && unit.长枪.value.shot == 0, "rejected actual fire does not consume ammo");
+        ticks(unit, 1);
+        check(shots.length == 1 && shots[0].samChargeStage == 3,
+            "rejected fire retains charged payload until success");
+        check(unit.长枪.value.shot == 1, "retry commits one ammunition transaction");
+        cues = sounds.length;
+        ticks(unit, 30);
+        check(sounds.length == cues, "released charge owns no loop task");
+    }
+
+    private static function makeProjectile(unit:MovieClip, stage:Number, budget:Number):MovieClip {
+        var world:MovieClip = _root.gameworld;
+        var bullet:MovieClip = world.createEmptyMovieClip("sbcBall"+(++serial), world.getNextHighestDepth());
+        bullet._x = 0;
+        bullet._y = -30;
+        bullet.xmov = 18;
+        bullet.ymov = 0;
+        bullet.发射者名 = unit._name;
+        bullet.子弹种类 = "SBC穿刺铀制炮弹";
+        bullet.Z轴坐标 = unit.Z轴坐标;
+        bullet.damageManager = new DamageManager([UniversalDamageHandle.getInstance()]);
+        bullet.createEmptyMovieClip("球体", 1);
+        bullet.createEmptyMovieClip("烈焰层", 2);
+        bullet.onEnterFrame = function():Boolean { return true; };
+        bullet.vanishes = 0;
+        bullet.gotoAndPlay = function(label:String):Void { if (label == "消失") this.vanishes++; };
+        Sam4PierceDetonate.attachToProps(bullet, budget, 900, stage);
+        Sam4PierceDetonate.bindFlight(bullet);
+        return bullet;
+    }
+
+    /** 不用假伤害器；此处覆盖真实MovieClip绑定/驱动与退役，完整伤害另由BQP专项验收。 */
+    private static function testProjectileLifecycle():Void {
+        var unit:MovieClip = fixture(true, 4, 0, {});
+        var bullet:MovieClip = makeProjectile(unit, 3, 15);
+        var precheck:Function = bullet.onEnterFrame;
+        Sam4PierceDetonate.bindFlight(bullet);
+        check(bullet.onEnterFrame === precheck, "projectile binding is idempotent");
+        _root.server.gameFrameAdvanced = true;
+        _root.server.gameFrame++;
+        Sam4SbcProjectile.advance(bullet);
+        var x:Number = bullet._x;
+        Sam4SbcProjectile.advance(bullet);
+        check(bullet._x == x, "duplicate effective frame does not move twice");
+        _root.暂停 = true;
+        _root.server.gameFrame++;
+        Sam4SbcProjectile.advance(bullet);
+        check(bullet._x == x && !bullet.onEnterFrame(), "pause freezes movement and queue admission");
+        _root.暂停 = false;
+        var target:Object = {dispatcher:{}, 韧性:100, hp:100};
+        bullet.hitTarget = target;
+        Sam4SbcProjectile.handleHit(bullet);
+        check(bullet.__sam4HitsRemaining == 14 && target.韧性 == 60, "actual contact consumes one configured budget");
+        check(!Sam4SbcProjectile.acceptsContact(bullet, target), "same incarnation rejected before settlement");
+        target.dispatcher = {};
+        check(Sam4SbcProjectile.acceptsContact(bullet, target), "new incarnation accepted without name alias");
+        for (var i:Number = 0; i < 150; i++) {
+            _root.server.gameFrame++;
+            Sam4SbcProjectile.advance(bullet);
+        }
+        check(Math.abs(bullet._x-1500) < 0.001 && bullet.vanishes == 1, "stage3 complete finite arc and roll");
+        check(!Sam4SbcProjectile.detonate(bullet), "duplicate map/range explosion denied");
+        bullet.removeMovieClip();
+
+        bullet = makeProjectile(unit, 2, 0);
+        check(bullet.__sam4HitsRemaining == 8, "invalid zero budget falls back to actual stage config");
+        var callback:Function = bullet.onEnterFrame;
+        _root.gameworld.__stageReturnWorldIdentity = {};
+        callback.call(bullet);
+        check(!bullet._parent, "world retirement removes without explosion");
     }
 
     private static function closeFixture():Void {

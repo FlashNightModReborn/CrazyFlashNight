@@ -1,0 +1,110 @@
+PASS trail static geometry, effective pause, bounded births/pool, zero idle driver
+PASS trail scene/bullet ordinary token rejects stale handles and duplicate frame/callback
+PASS trail vanish, missing effects layer and visual-disabled/foreign bullet fallbacks
+PASS trail native TestLoader suite source replay (not AVM1 alias proof)
+PASS XPML production registered skill -> sender -> type/init -> factory -> lifecycle -> render
+PASS CfxRocketTrail independent source counterproof: unbounded rockets/raw-clock/vanish leak
+{
+  "suite": "issue462-projectile-trail",
+  "assertions": 666,
+  "costs": [
+    {
+      "sourceVmTimingOnly": true,
+      "medianUs": 2.03,
+      "p95Us": 10.2,
+      "requested": 0,
+      "admitted": 0,
+      "maxPuffs": 0,
+      "maxNewClipsInFrame": 0,
+      "birthDrawCalls": 0,
+      "warmDrawCalls": 0,
+      "poolHighWater": 0
+    },
+    {
+      "sourceVmTimingOnly": true,
+      "medianUs": 373.21,
+      "p95Us": 840.65,
+      "requested": 1,
+      "admitted": 1,
+      "maxPuffs": 64,
+      "maxNewClipsInFrame": 2,
+      "birthDrawCalls": 110,
+      "warmDrawCalls": 3374,
+      "poolHighWater": 64
+    },
+    {
+      "sourceVmTimingOnly": true,
+      "medianUs": 850.74,
+      "p95Us": 1824.79,
+      "requested": 5,
+      "admitted": 5,
+      "maxPuffs": 96,
+      "maxNewClipsInFrame": 4,
+      "birthDrawCalls": 550,
+      "warmDrawCalls": 5446,
+      "poolHighWater": 96
+    },
+    {
+      "sourceVmTimingOnly": true,
+      "medianUs": 1796.22,
+      "p95Us": 2697.65,
+      "requested": 32,
+      "admitted": 32,
+      "maxPuffs": 96,
+      "maxNewClipsInFrame": 4,
+      "birthDrawCalls": 3520,
+      "warmDrawCalls": 8416,
+      "poolHighWater": 96
+    },
+    {
+      "sourceVmTimingOnly": true,
+      "medianUs": 1798.66,
+      "p95Us": 5131.35,
+      "requested": 128,
+      "admitted": 32,
+      "maxPuffs": 96,
+      "maxNewClipsInFrame": 4,
+      "birthDrawCalls": 3520,
+      "warmDrawCalls": 8416,
+      "poolHighWater": 96
+    }
+  ],
+  "observations": [
+    {
+      "test": "trail static geometry, effective pause, bounded births/pool, zero idle driver",
+      "status": "pass"
+    },
+    {
+      "test": "trail scene/bullet ordinary token rejects stale handles and duplicate frame/callback",
+      "status": "pass"
+    },
+    {
+      "test": "trail vanish, missing effects layer and visual-disabled/foreign bullet fallbacks",
+      "status": "pass"
+    },
+    {
+      "sourceSuite": "Sam4ProjectileTrailTest",
+      "trace": "--- Sam4ProjectileTrailTest: 117/117 passed, 0 failed ---",
+      "nativeExecuted": false
+    },
+    {
+      "test": "trail native TestLoader suite source replay (not AVM1 alias proof)",
+      "status": "pass"
+    },
+    {
+      "test": "XPML production registered skill -> sender -> type/init -> factory -> lifecycle -> render",
+      "status": "pass"
+    },
+    {
+      "test": "historical trail structural cost",
+      "activeRockets": 128,
+      "flameLayers": 640,
+      "rawTicksWithoutGameAdvance": 2,
+      "vanishFlameRetained": true
+    },
+    {
+      "test": "CfxRocketTrail independent source counterproof: unbounded rockets/raw-clock/vanish leak",
+      "status": "pass"
+    }
+  ]
+}

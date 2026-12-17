@@ -212,6 +212,18 @@ AIEnvironment.getAILogLevel = () => 0;
 AIEnvironment.preferredSpacingEnabled = fn(env, "preferredSpacingEnabled", { _root, isFireTrial: () => false });
 const weapon = { _root, AIEnvironment };
 for (const m of ["contactRange", "contactMinimum", "withinContact", "preferredX"]) weapon[m] = fn(wp, m, weapon);
+// UnitAIData samples shooting once before both positioning strategies run.
+// Include all real ShootCore lanes even if the legacy aggregate flag is absent.
+const shootCore = read("unit/Action/Shoot/ShootCore");
+const isShooting = fn(env, "isShooting", {
+  ShootCore: {
+    isAnyShooting: fn(shootCore, "isAnyShooting", {
+      primaryParams: { shootingStateName: "主手射击中" },
+      secondaryParams: { shootingStateName: "副手射击中" },
+      subweaponParams: { shootingStateName: "副武器射击中" },
+    }),
+  },
+});
 const target = enemy(1360, 2);
 const merc = {
   ...actor,
@@ -261,7 +273,8 @@ let t = 0;
 function step(x, opts = {}, actorOpts = {}) {
   target._x = 1000 + x;
   t += 12;
-  return spacing.apply({ ...d, ...opts }, { ...merc, ...actorOpts }, t, false);
+  const self = { ...merc, ...actorOpts };
+  return spacing.apply({ ...d, shooting: isShooting(self), ...opts }, self, t, false);
 }
 for (const off of [undefined, 1, "true", false]) {
   _root.mercPreferredSpacing = off;
@@ -280,6 +293,9 @@ for (const bad of [
   { 是否为佣兵: false },
   { 攻击模式: "兵器" },
   { 射击中: true },
+  { 主手射击中: true },
+  { 副手射击中: true },
+  { 副武器射击中: true },
   { 刚体: true },
   { man: { 换弹标签: true } },
   { hp: 245 },
@@ -463,6 +479,7 @@ const radar = install(
   ["controlsHumanoid", "mayAssessFire", "isAutonomousMercenary", "isPaused", "isFireTrial"],
   { _root }
 );
+radar.isShooting = isShooting;
 radar.getAILogLevel = () => 0;
 const realCtx = read(unit + "core/AIContext").replace(/:(ActionExecutor|StanceManager)\b/g, "");
 const ret = read(unit + "combat/strategies/RetreatMovementStrategy");
@@ -588,6 +605,7 @@ function pulse(arm, bullet, amount = 3, options = {}) {
       ctx.underFire,
       ctx.rawBulletCount,
       cover._evaluateCoveringFire(snap, human),
+      ctx.targetThreat,
     ]);
   }
   return results;
@@ -677,7 +695,9 @@ assert(
 );
 assert(pulse("full", tiny, 3, { 硬直中: true }).every((r) => r[1]));
 assert(pulse("full", tiny, 3, { 硬直中: true, 状态: "被击" }).every((r) => !r[1]));
-assert(pulse("full", tiny, 0)[0][2], "target firing remains visible if no known weak bullet");
+const firingOnly = pulse("full", tiny, 0);
+assert(firingOnly.every(r => r[5] === true), "same-line target fire remains visible with no incoming bullets");
+assert(firingOnly.every(r => r[2] === false), "target fire alone does not request an emergency dodge");
 const defs = install(flagsSrc, ["definitionKey", "copyForUnit"], { length: (s) => s.length });
 const live = vm.createContext({
   _root: { 主角函数: {}, 技能缓存: {} },
@@ -1047,6 +1067,7 @@ console.log("PASS: alternating danger, calibration-only snapshot arm and frame r
     };
     return {
       self: u,
+      shooting: isShooting(u),
       target: t,
       absdiff_z: 0,
       diff_z: 0,
@@ -1072,10 +1093,9 @@ console.log("PASS: alternating danger, calibration-only snapshot arm and frame r
       ...over,
     };
   };
-  const shoot = read("unit/Action/Shoot/ShootCore");
   const clock = { gameFrame: 25 };
-  const timeline = { validFrame: fn(shoot, "validFrame") };
-  timeline.isShotWindowQuiet = fn(shoot, "isShotWindowQuiet", {
+  const timeline = { validFrame: fn(shootCore, "validFrame") };
+  timeline.isShotWindowQuiet = fn(shootCore, "isShotWindowQuiet", {
     ShootCore: timeline,
     EnhancedCooldownWheel: { nowGameFrame: () => clock.gameFrame },
     _root: { server: clock },
@@ -1124,7 +1144,7 @@ console.log("PASS: alternating danger, calibration-only snapshot arm and frame r
   let now = 90;
   const target = { _x: 120, _y: 50, hp: 200 };
   const history = install(read(unit + "core/UnitAIData"), ["updateTarget"], {
-    AIEnvironment: { getFrame: () => now }, _prevTargetRef: null, _prevUpdateFrame: -1,
+    AIEnvironment: { getFrame: () => now, isShooting }, _prevTargetRef: null, _prevUpdateFrame: -1,
     target, targetVX: 0, targetObservedSince: -1, _prevTx: NaN, x: 100, y: 20, z: 20,
   });
   const sense = (time, who, from) => {
