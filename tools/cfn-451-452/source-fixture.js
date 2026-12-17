@@ -44,7 +44,15 @@ function createFixture(options = {}) {
     rt.load(BASE + 'arki/dialogue/NativeDialogueAppearance.as');
     rt.load(BASE + 'arki/dialogue/NativeDialogueService.as');
     rt.load(BASE + 'arki/scene/StageTimePoolController.as');
-    if (!sourceRef) rt.load(BASE + 'arki/scene/WaveSpawnLedger.as');
+    if (!sourceRef) {
+        rt.load(BASE + 'arki/scene/WaveSpawnLedger.as');
+        // #464 adds production placement dependencies. Display hitTest remains
+        // a port; the resolver and Mover decision bodies are executed as source.
+        rt.load(BASE + 'sara/util/Vector.as');
+        rt.load(BASE + 'arki/spatial/move/Mover.as');
+        rt.load(BASE + 'arki/camera/HorizontalScroller.as');
+        rt.load(BASE + 'arki/scene/SpawnPlacementResolver.as');
+    }
     rt.load(BASE + 'arki/scene/WaveSpawnWheel.as');
     rt.load(BASE + 'arki/scene/WaveSpawner.as');
     rt.load(BASE + 'arki/scene/StageManager.as');
@@ -76,9 +84,12 @@ function createFixture(options = {}) {
     };
     let depth = 0;
     world.getNextHighestDepth = () => ++depth;
+    r.控制目标 = 'hero';
+    world.hero = rt.plain({_name:'hero',_x:500,_y:250,Z轴坐标:250,_xscale:100});
+    world.hero._parent = world;
     r.gameworld = world;
     c.SceneManager = {instance:{gameworld:world}};
-    c.LinearCongruentialEngine = {getInstance:() => ({randomIntegerStrict:(a,b)=>a})};
+    c.LinearCongruentialEngine = {getInstance:() => ({randomIntegerStrict:(a,b)=>a,nextFloat:()=>0.5})};
     rt.setPackage('org.flashNight.naki.RandomNumberEngine.LinearCongruentialEngine', c.LinearCongruentialEngine);
     const sp = c.WaveSpawner.getInstance(), wheel = c.WaveSpawnWheel.getInstance();
     const manager = c.StageManager.getInstance();

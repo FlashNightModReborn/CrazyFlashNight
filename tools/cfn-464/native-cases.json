@@ -1,0 +1,31 @@
+{
+  "schema": "cfn464-native-cases.v1",
+  "cases": [
+    {
+      "id": "rock-boss", "title": "摇滚公园 · 三姐妹对白 / 首刷", "stage": "摇滚公园", "subStage": 4, "wave": 0,
+      "entry": {"kind": "stage-select", "frameLabel": "基地车库", "difficulty": "简单"},
+      "requireDialogue": true, "maxSeconds": 420
+    },
+    {
+      "id": "rock-back", "title": "摇滚公园 · back 常规入口", "stage": "摇滚公园", "subStage": 1, "wave": 0,
+      "entry": {"kind": "stage-select", "frameLabel": "基地车库", "difficulty": "简单"},
+      "requireDialogue": false, "maxSeconds": 300
+    },
+    {
+      "id": "campus-first", "title": "修理大学 · 首图常规增援", "stage": "书中历险-修理大学", "subStage": 0, "wave": 0,
+      "entry": {"kind": "bookshelf", "adventure": "remake:repair-campus"},
+      "requireDialogue": false, "maxSeconds": 180
+    },
+    {
+      "id": "campus-right", "title": "修理大学 · 靠右等待第二波", "stage": "书中历险-修理大学", "subStage": 0, "wave": 1,
+      "entry": {"kind": "bookshelf", "adventure": "remake:repair-campus"},
+      "position": "right", "requireDialogue": false, "maxSeconds": 240
+    },
+    {
+      "id": "cf6-fixed", "title": "毒刺行动 · 61计划 A06 Fixed158", "stage": "书中历险-毒刺行动", "subStage": 6, "wave": 0,
+      "entry": {"kind": "bookshelf", "adventure": "remake:cf6-type61"},
+      "expectedFixedIdentity": "CF6-C-WA-P-01",
+      "requireDialogue": false, "maxSeconds": 900
+    }
+  ]
+}
