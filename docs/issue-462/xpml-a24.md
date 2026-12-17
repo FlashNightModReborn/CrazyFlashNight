@@ -87,7 +87,7 @@
 - 两种火箭消失标签 index=2，即 Flash 第 3 帧；A-24 index=1，即第 2 帧。模块按各自 `vanishFrame` 退休，不能统一写第 3 帧。
 - 火焰为弹体子 clip，自然继承旋转和缩放。烟团在现役 `gameworld.效果` 的专属容器中，避免旧实现把烟放入子弹容器与 bullet count 深度分配争用。这个烟层选择可能改变与单位的前后叠放，属于明确的本地视觉验收项。
 
-`BulletFactory` 只给三个明确名称且非透明/非联弹/非单位弹/非射线的 MovieClip 绑定表现。`BulletLifecycle.bindSafeRemove` 原有碰撞器回收后，只有存在尾焰 owner 时调用 release，再走原 remove。没有增加第二层全局 wrapper。非目标弹不会创建该模块的 clip、池项或 frame 订阅。
+两种 XPML 火箭的 XML 都含 `unitBullet`，由 `AttributeLoader` 置位，工厂把火箭挂在世界层，沿 `UnitBulletLifecycle` 处理拦截和深度。A-24 留在普通子弹区域。工厂只给这三个弹种的实体绑定尾焰，排除透明弹、联弹和射线。两种生命周期各自在回收碰撞器之后、原生删除之前释放自己的尾焰，保留原有深度和拦截逻辑。
 
 普通 record 和 session 对象承载所有权；旧记录读到同路径新 clip 的不同 owner 后只退旧记录，不删新 flame。SceneChanged 即使暂停也清场，raw frame 还能处理已卸载/失去身份的弹体。烟结束后取消 frameUpdate；场景监听保留以清理有限热池，过图后池和监听一并释放。
 
@@ -124,7 +124,7 @@ node tools/tests/issue462-xpml-a24-trail.cjs --candidate-only
 
 完整结果：XPML/A-24 **125** 条 Node 断言，尾焰/真实发射链 **666** 条；其中源执行了 `Sam4WeaponsTest` 的 115/115、新增 `Sam4A24Test` 的 13/13、`Sam4ProjectileTrailTest` 的 117/117，并将原始 trace 放入结果。candidate-only 分别为 116 和 663 条。原始日志和对应输入 hash 见 [xpml-a24.receipt.json](evidence/xpml-a24.receipt.json)。原生测试源码回放不代表原生测试已执行。
 
-关键真实链包含正式注册战技→根 sender 的真实函数体→BulletFactory prepare/create→BulletInitializer/Typesetter→NormalBulletLifecycle→Trail→既有 safeRemove；逐发得到五个 clip 端口、五次音效/枪火/弹壳和五次伤害管理器绑定。碰撞器、原生绘图、运动及音频是明确端口，未替换调度、资源控制器、属性/斩杀或尾焰业务方法。A-24 的实际 factory 产物仍携带 slay=8，普通弹既无尾焰又保留威力/霰弹值。
+云端原始回放没有加载弹体 XML，曾将 XPML 误送入普通弹路径。补入 `bullets_cases.xml` 后，真实 `AttributeLoader`、`BulletInitializer` 和 `UnitBulletLifecycle` 复现了五发都未绑定尾焰的问题。修正后复核制导齐射、直射、重复移除、A-24 穿刺与毒刺单位弹负例。显示对象、深度管理器、单位注册、运动和音频使用测试端口，原生位置与画面另行验收。
 
 薄适配器 `tools/issue462/as2-runtime.cjs` 复用既有 #396 source executor，只按真实 classpath / source-relative macro 根展开 include，缺失立即失败。源码字段作用域、合法默认 public static、类型注解擦除等适配修复由独立 adapter 端口回归约束。可选 transform 仅供调用者描述 Flash 原语，不允许替换业务实现。#396 focused suite 通过不等于其全部旧套件通过；全量 execution 的旧 StaticDeinitializer fixture 缺 world parent 问题由整单记录，不能隐去或宣称通过。
 

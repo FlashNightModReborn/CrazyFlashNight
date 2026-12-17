@@ -1,0 +1,1262 @@
+{
+  "schema": "cfn462.local-verification.v1",
+  "base": "a340f861466a2ca357f699d9c89b38c6cb2e6146",
+  "nativeBuildBase": "090146ec153209ebb09f4f8e026ba5a710e90b82",
+  "sourceCommit": "80d4a7eed7a40f9b3bc75fd160d78855be64cf16",
+  "sourceTree": "225042ba34416a5d0e571a184a16ffcd6ff18ff1",
+  "cloud": "4cdbbed90d7ad133491be830bb61a2b45646d1e1",
+  "cs6": {
+    "run": "20261217T150312Z-ec29e4b8160c4792918ac186683aafdf",
+    "sourceSnapshotId": "45dcb962d71b89a3a6defa55da58f2666bdd1439f9978516bbf2d5554470f5a1",
+    "toolchainId": "a250fccf39fb7b243b81588d413acd922abbf5964f8f09b38045913f3172e983",
+    "publishCount": 3,
+    "forceFull": true,
+    "wallSeconds": 261.143
+  },
+  "outputs": {
+    "scripts/asLoader.swf": {
+      "module": "resident",
+      "sha256": "8fc17820aa677e1e5d468c52a2f96c9a018bea18aebec062bbe6884058ceb9df",
+      "compilerErrors": 0,
+      "compilerWarnings": 0,
+      "retry32K": 0,
+      "compilerSha256": "6d64657e843cfa06c243b6b51f8732c1b5910ebd29940aa7f6f9342b38034fd3",
+      "outputSha256": "a8babb3cce6663990da3d304e940faa438421a8029fd1401e6495b109fc267f0",
+      "maximumFunctionBytes": 3913
+    },
+    "scripts/asLoaderShared.swf": {
+      "module": "shared",
+      "sha256": "1f4500dcfb52b4de7323d1e311610765c90306ce2d6e18193082cf09bacf49f8",
+      "compilerErrors": 0,
+      "compilerWarnings": 0,
+      "retry32K": 0,
+      "compilerSha256": "6d64657e843cfa06c243b6b51f8732c1b5910ebd29940aa7f6f9342b38034fd3",
+      "outputSha256": "af5a9995a7f67cdaf6feb3827f0d462fa76cfeacc5ac50ac9044bc942f8d491d",
+      "maximumFunctionBytes": 19066
+    },
+    "scripts/asLoaderLogic.swf": {
+      "module": "boot",
+      "sha256": "05c502c9b7336719e1eb08898e9a439dc3be7ead1ed563a5e764fe244c70a5c9",
+      "compilerErrors": 0,
+      "compilerWarnings": 0,
+      "retry32K": 0,
+      "compilerSha256": "6d64657e843cfa06c243b6b51f8732c1b5910ebd29940aa7f6f9342b38034fd3",
+      "outputSha256": "6867084b97b93fcdf517bcae6278e00fbe6abd19edd781d24b0a6eaadc9a9ca2",
+      "maximumFunctionBytes": 55201
+    },
+    "flashswf/arts/new/Antigravity专用素材.swf": {
+      "sha256": "068cfd3218022ec600be35dae766403426c238272a3423f9af6480678926bf79",
+      "compilerErrors": 0,
+      "compilerWarnings": 0,
+      "retry32K": 0,
+      "compilerSha256": "6d64657e843cfa06c243b6b51f8732c1b5910ebd29940aa7f6f9342b38034fd3",
+      "outputSha256": "4e6a340a80400a3e8945424ccb82173dcd7942eff13f5f8ce973c835bc087f5a",
+      "maximumFunctionBytes": 491
+    }
+  },
+  "pairedData": {
+    "data/items/bullets_cases.xml": "7271ddd568241410a1ff4b5281a36a5beacba7b4d1ef391799e89529a477d591"
+  },
+  "ownership": {
+    "files": 823,
+    "loaderClasses": 829,
+    "closureChecked": true,
+    "errors": []
+  },
+  "inheritance": {
+    "schema": "cf7-as2-inheritance-order.v1",
+    "classDefinitions": 829,
+    "inheritanceEdges": 113,
+    "errors": []
+  },
+  "sourceChecks": [
+    {
+      "candidateOnly": false,
+      "passed": 25,
+      "failed": 0,
+      "summarySha256": "48b9cb6b825792b01eccb3f9f7e2014205ac714242461f9f1c7913ba0d4436a6"
+    },
+    {
+      "candidateOnly": true,
+      "passed": 25,
+      "failed": 0,
+      "summarySha256": "84e8788d44e5fa6de8783bd7d4b8db4b51d6dbbb9c30393ef3e46e29edb8a070"
+    }
+  ],
+  "preFixtureRefresh": {
+    "run": "20261217T141514Z-4a01c37f098146b28424ce3bc2a22432",
+    "comparison": {
+      "asLoader.swf": {
+        "before": "50a47494c411e960f718c1b9fd4d88d2f78862b030341dc9e91026781498834d",
+        "after": "8fc17820aa677e1e5d468c52a2f96c9a018bea18aebec062bbe6884058ceb9df",
+        "actionTags": 1,
+        "sameActionTags": true,
+        "sameTagsExceptProductInfoAndMetadata": true
+      },
+      "asLoaderShared.swf": {
+        "before": "042b545855028fa5f5ce601f558f096155fa5923bfabee4325bc24651de3c402",
+        "after": "1f4500dcfb52b4de7323d1e311610765c90306ce2d6e18193082cf09bacf49f8",
+        "actionTags": 365,
+        "sameActionTags": true,
+        "sameTagsExceptProductInfoAndMetadata": true
+      },
+      "asLoaderLogic.swf": {
+        "before": "b44ec453c9f0e3fb20f14b86b6231cfba2495c73672c06871653792a3b1fdf38",
+        "after": "05c502c9b7336719e1eb08898e9a439dc3be7ead1ed563a5e764fe244c70a5c9",
+        "actionTags": 465,
+        "sameActionTags": true,
+        "sameTagsExceptProductInfoAndMetadata": true
+      }
+    }
+  },
+  "native": [
+    {
+      "domain": "sam4-weapons",
+      "runId": "21d83f2c0bdd4fbfbd566950b153f0ff",
+      "traceSha256": "a70d0a277079208d9b8872bb7f453386a058d0bfc889e6ab705c8783eb3060d7",
+      "compilerErrors": 0,
+      "compilerWarnings": 0,
+      "retry32K": 0,
+      "testLoaderSha256": "1d0e3244ff01f0939fa244786399ae9dec969a538076429f677075ace947eb4a",
+      "suites": {
+        "Sam4WeaponsTest": 115,
+        "Sam4SbcCannonTest": 170,
+        "Sam4Xl2Test": 70,
+        "Sam4A24Test": 13,
+        "Sam4ProjectileTrailTest": 117
+      },
+      "runner": "scripts/run-sam4-weapons-tests.ps1",
+      "runnerSha256": "34b632e10254d3619a0556faf5f0afb148c6595fe9f99f57a63c7c0acac298a8",
+      "compileSeconds": 373.35,
+      "completedAt": "2026-12-17T22:14:50+08:00"
+    },
+    {
+      "domain": "agent-harness",
+      "runId": "7ac6c4384f7043288468ff839a57acc1",
+      "traceSha256": "ed555d8b1f80e8cd7719c36c91c1747e92f3d5bda5abea90690795086658e5ca",
+      "compilerErrors": 0,
+      "compilerWarnings": 0,
+      "retry32K": 0,
+      "testLoaderSha256": "09e6038de816ac265f35f4f4a26bbaac245b47b512830759f71c7bd01d9aae4a",
+      "started": "2026-12-17T22:15:36.9259939+08:00",
+      "finished": "2026-12-17T22:25:03.9829070+08:00",
+      "suites": {
+        "AgentHarnessServiceTest": 45
+      },
+      "runner": "scripts/run-agent-harness-tests.ps1",
+      "runnerSha256": "fa71ceeaf88c540a818516895d9ed0c01f945a9868762eb8740523bf979d994d",
+      "compileSeconds": 318.84,
+      "completedAt": "2026-12-17T22:24:55+08:00"
+    },
+    {
+      "domain": "enemy-pause",
+      "runId": "b71711a751c24dd5aa453114f49eb531",
+      "traceSha256": "0b95e90b3b45b9dbe6faa7293cc05ab05442999f669df672c8cc073fa9d69e9e",
+      "compilerErrors": 0,
+      "compilerWarnings": 0,
+      "retry32K": 0,
+      "testLoaderSha256": "eb0393b8a78e48cbebe9b32ddc45d6b462d5b7a2a0076c112b8f1420ea470be7",
+      "started": "2026-12-17T22:25:25.9246579+08:00",
+      "finished": "2026-12-17T22:30:34.3873930+08:00",
+      "suites": {
+        "EnemyPauseMovementTest": 11
+      },
+      "runner": "scripts/run-enemy-pause-tests.ps1",
+      "runnerSha256": "ffd60e909379a4c67d2940581cc061cd02e36c1143cfab9ddeabcdb0e878396e",
+      "compileSeconds": 303.33,
+      "completedAt": "2026-12-17T22:30:34+08:00"
+    },
+    {
+      "domain": "fire-cadence-timer",
+      "runId": "48da7b172c9647b98a2446a9b935543c",
+      "traceSha256": "8584b4c6a842a6d59c9c6a2ce0dc75996b82d627a75f3dfa7c3035195069f2e0",
+      "compilerErrors": 0,
+      "compilerWarnings": 0,
+      "retry32K": 0,
+      "testLoaderSha256": "9cd5310a85726c385643a40a634d8264c614a96dc80d38449da34e0b15a79089",
+      "started": "2026-12-17T22:25:04.1152120+08:00",
+      "finished": "2026-12-17T22:25:25.8232090+08:00",
+      "suites": {
+        "FireCadenceStateTest": 21439
+      },
+      "runner": "scripts/run-fire-cadence-timer-tests.ps1",
+      "runnerSha256": "a2a2d9e9f184b8564a79a99bcc6e4943e3e708b3a681b66ac4e2beab9f48c6e5",
+      "compileSeconds": 4.18,
+      "completedAt": "2026-12-17T22:25:25+08:00"
+    },
+    {
+      "domain": "scheduler-boundary",
+      "runId": "adf814ca6c514c138448d988b9f44d80",
+      "traceSha256": "d7f172db13af8bd24771149d7f41dfb7068bc2524f328b610d179d24bc0ae09e",
+      "compilerErrors": 0,
+      "compilerWarnings": 0,
+      "retry32K": 0,
+      "testLoaderSha256": "f7d4a014d108025c8348b65c064bb2fdb7760f78a8a06e8d6d70137772f1ab06",
+      "started": "2026-12-17T22:30:34.4627291+08:00",
+      "finished": "2026-12-17T22:31:18.8865523+08:00",
+      "suites": {
+        "SchedulerBoundaryTests": 4
+      },
+      "runner": "scripts/run-scheduler-boundary-tests.ps1",
+      "runnerSha256": "1a31a8ffc2d83eb56ab60006b9bde492ca42d98c42c1c9ee32e810193ddf2352",
+      "compileSeconds": 6.37,
+      "completedAt": "2026-12-17T22:31:10+08:00"
+    },
+    {
+      "domain": "enemy-dual-gun",
+      "runId": "dc0fa5470fc047aab95a24afa5f5e2d4",
+      "traceSha256": "d4347a618e0e794227c83e221fb46e39a26c89b71a77beb46804504b0e1e33c8",
+      "compilerErrors": 0,
+      "compilerWarnings": 0,
+      "retry32K": 0,
+      "testLoaderSha256": "c81906c35ba81d53da9fef1ea331aab74d10541d0ac259d8108d07fadca94d54",
+      "started": "2026-12-17T22:43:33.0416944+08:00",
+      "finished": "2026-12-17T22:50:12.5536545+08:00",
+      "suites": {
+        "EnemyDualGunServiceTest": 184
+      },
+      "runner": "scripts/run-enemy-dual-gun-tests.ps1",
+      "runnerSha256": "3bf695b655e417367b8c5328ddc0fa29f8bf001fb1f80d2e43c874df57888ef1",
+      "compileSeconds": 357.43,
+      "completedAt": "2026-12-17T22:50:12+08:00"
+    },
+    {
+      "domain": "shoot-reload-cadence",
+      "runId": "5cd7e2be5f504fea8d408c7d8abab8b0",
+      "traceSha256": "c0e2c4a97e5d0eda8fb688fc36fed0e83897d1895a1997411191366923ab5f6f",
+      "compilerErrors": 0,
+      "compilerWarnings": 0,
+      "retry32K": 0,
+      "testLoaderSha256": "221f630ddff42fb708f06f8b16d2259d32383e9270d2e097bd7531d76e211d8b",
+      "started": "2026-12-17T22:31:21.4881194+08:00",
+      "finished": "2026-12-17T22:37:26.1952402+08:00",
+      "suites": {
+        "ShootReloadCadenceTest": 175
+      },
+      "runner": "scripts/run-shoot-reload-cadence-tests.ps1",
+      "runnerSha256": "a4062859f630c962280be6caeb7fe0f290671a878f0639cdc4ce3a33ce876a47",
+      "compileSeconds": 348.16,
+      "completedAt": "2026-12-17T22:37:25+08:00"
+    },
+    {
+      "domain": "weapon-ammo",
+      "runId": "983a4064df414d6585c6be1b21d431e3",
+      "traceSha256": "3443dc0590d6c919eb03aae78b6106900652a5a82d061af95b61d17fe1273430",
+      "compilerErrors": 0,
+      "compilerWarnings": 0,
+      "retry32K": 0,
+      "testLoaderSha256": "7b9e2ed879efd9060b92d92fef59f39736b403b29e088d3fe429340c0c737e21",
+      "started": "2026-12-17T22:37:26.3285677+08:00",
+      "finished": "2026-12-17T22:43:32.9424449+08:00",
+      "suites": {
+        "WeaponAmmoRuntimeTest": 516
+      },
+      "runner": "scripts/run-weapon-ammo-tests.ps1",
+      "runnerSha256": "a74c8a50d6c96e8214aef789bbadc5634cd133f5f0ea747f6b49a4cb05452853",
+      "compileSeconds": 338.68,
+      "completedAt": "2026-12-17T22:43:32+08:00"
+    },
+    {
+      "domain": "ai-diagnostics",
+      "runId": "d655d96593324711b371e1409c1a98ee",
+      "traceSha256": "ed394e9f7f84d4900ad7a5c1e98208d7d26dfd06ab435974efcd61d53c08c6fd",
+      "compilerErrors": 0,
+      "compilerWarnings": 0,
+      "retry32K": 0,
+      "testLoaderSha256": "85b72bb422ee3819595d648137e44785552e8b5062d49ab53430e771c79ef0c8",
+      "started": "2026-12-17T23:55:04.5123363+08:00",
+      "finished": "2026-12-17T23:58:15.5773629+08:00",
+      "suites": {
+        "AIDiagnosticsTest": 417
+      },
+      "runner": "scripts/run-ai-diagnostics-tests.ps1",
+      "runnerSha256": "6f911e61874b9f1caef3f34c44cfbdd61232ba4c44b61d2d56fe63bbc5a5f650",
+      "compileSeconds": 171.36,
+      "completedAt": "2026-12-17T23:58:15+08:00"
+    },
+    {
+      "domain": "equipment-lifecycle-policy",
+      "runId": "45d9642736354d6fa56c68e115111a66",
+      "traceSha256": "b15a95c359afb9b2b2f61994a5e3ba99cf25cc45e255d0deaee77742befe7abd",
+      "compilerErrors": 0,
+      "compilerWarnings": 0,
+      "retry32K": 0,
+      "testLoaderSha256": "adc0b301c74cd0b11cc69da510997ab8607aa0ff6c73238d85399bde7b119e85",
+      "started": "2026-12-17T23:03:09.1199823+08:00",
+      "finished": "2026-12-17T23:12:42.1987482+08:00",
+      "suites": {
+        "EquipmentLifecyclePolicyTest": 32
+      },
+      "runner": "scripts/run-equipment-lifecycle-policy-tests.ps1",
+      "runnerSha256": "0f1c9799dd31fa5903f40158b379933e2c22b68ceb86d6e17630a0ce79124d73",
+      "compileSeconds": 265.86,
+      "completedAt": "2026-12-17T23:12:42+08:00"
+    },
+    {
+      "domain": "half-pierce",
+      "runId": "6eb688c20c8f49c59db6ef9bca432ea2",
+      "traceSha256": "dedd4350b022048d02843fcccc5836b6c8476b25175a9f522331121c91d379ee",
+      "compilerErrors": 0,
+      "compilerWarnings": 0,
+      "retry32K": 0,
+      "testLoaderSha256": "d914ef791089e654b421896fccbc76bf9a0391ccfca460a05491421f5b7ba8c6",
+      "started": "2026-12-17T23:18:14.9367205+08:00",
+      "finished": "2026-12-17T23:25:07.8326644+08:00",
+      "suites": {
+        "HalfPierceBudgetTest": 502
+      },
+      "runner": "scripts/run-half-pierce-tests.ps1",
+      "runnerSha256": "7be86e7639c7cedf0c4c09d14af6178f4ffef1e0c4e101ee70f611767dcac058",
+      "compileSeconds": 227.63,
+      "completedAt": "2026-12-17T23:25:07+08:00"
+    },
+    {
+      "domain": "managed-longgun",
+      "runId": "43440c588afa4f4786ed8366729d97bd",
+      "traceSha256": "7ef0a11c9bdec955faec3bedc27f23de3f389aee32d19507288a98888924d0b9",
+      "compilerErrors": 0,
+      "compilerWarnings": 0,
+      "retry32K": 0,
+      "testLoaderSha256": "8992965fd9018bd1936bf5d4f7cefd71b6ee2d2378919746abcef14521501a72",
+      "started": "2026-12-17T22:57:28.4534774+08:00",
+      "finished": "2026-12-17T23:03:09.0097406+08:00",
+      "suites": {
+        "ManagedLongGunServiceTest": 127
+      },
+      "runner": "scripts/run-managed-longgun-tests.ps1",
+      "runnerSha256": "89b2a36b3f11ce981e0699fea84802ed0b665f8ccb477520fba2348c9efd6647",
+      "compileSeconds": 325.52,
+      "completedAt": "2026-12-17T23:03:08+08:00"
+    },
+    {
+      "domain": "pierce-bullet",
+      "runId": "fee8e1b2ec7f498cbbe3e6db680d282d",
+      "traceSha256": "58d885c52f050129c6b42eb97a66d97cae187fe78f567ae5b88ec91b08a79989",
+      "compilerErrors": 0,
+      "compilerWarnings": 0,
+      "retry32K": 0,
+      "testLoaderSha256": "c5233098bf215452dc4238b848a6c24b4a00009c2fb65113f4227c548c6008af",
+      "started": "2026-12-17T23:12:42.2820620+08:00",
+      "finished": "2026-12-17T23:18:14.8637870+08:00",
+      "suites": {
+        "PierceBulletLifecycleTest": 393
+      },
+      "runner": "scripts/run-pierce-bullet-tests.ps1",
+      "runnerSha256": "ac2d06b266438b9390437ca5ca9361aff9c7c7f2d52630f67c337d6dbdc6881b",
+      "compileSeconds": 294.63,
+      "completedAt": "2026-12-17T23:18:07+08:00"
+    },
+    {
+      "domain": "ray-rate",
+      "runId": "491d54a6710b46089fbba167593a718b",
+      "traceSha256": "30c22c34450fb25f097114eb867612fe289d395396bfa8d0afcb6d610ced4b7d",
+      "compilerErrors": 0,
+      "compilerWarnings": 0,
+      "retry32K": 0,
+      "testLoaderSha256": "f20bd74aaa326fc8a480d083944d7c453784b41770e56f4590088f0b9cdd877c",
+      "started": "2026-12-17T23:28:38.8912692+08:00",
+      "finished": "2026-12-17T23:51:39.8032494+08:00",
+      "suites": {
+        "RayRate": 11617
+      },
+      "visualChannelComparison": {
+        "equivalentPairs": 54,
+        "comparedHitRows": 48960,
+        "comparedHP": 5184
+      },
+      "runner": "scripts/run-ray-rate-tests.ps1",
+      "runnerSha256": "23be0794c23dfda0d6bbc8daceab2a99f9e7238a5b8f3755da11f0bc96167650",
+      "compileSeconds": 180.64,
+      "completedAt": "2026-12-17T23:51:39+08:00"
+    },
+    {
+      "domain": "ray-scan-geometry",
+      "runId": "51780d45c2444096a6838f9414d6a88b",
+      "traceSha256": "fe26a480279d67ff31a77e0856d39e1c57d18ffd16badaf4c8eddefd0cd7b6a3",
+      "compilerErrors": 0,
+      "compilerWarnings": 0,
+      "retry32K": 0,
+      "testLoaderSha256": "90b544e7f6a51245ff6a668f59610341754f4939190488fad705918a02090dab",
+      "started": "2026-12-17T23:51:39.8873853+08:00",
+      "finished": "2026-12-17T23:55:04.4320468+08:00",
+      "suites": {
+        "RayScanGeometryTest": 8646
+      },
+      "runner": "scripts/run-ray-scan-geometry-tests.ps1",
+      "runnerSha256": "33fdb8b670df5879ae6a153f84b6f2a61da44654269d5c4782e0ff88088b6aec",
+      "compileSeconds": 174.68,
+      "completedAt": "2026-12-17T23:55:04+08:00"
+    },
+    {
+      "domain": "ray-visual",
+      "runId": "fd28f49864194b3f94a7070ccdc22d9b",
+      "traceSha256": "e60e0698dc147fa7642673a23518ab66b91b4f98ddadc57ec5fcc03db9b100cf",
+      "compilerErrors": 0,
+      "compilerWarnings": 0,
+      "retry32K": 0,
+      "testLoaderSha256": "370ca9314ad4db89623413cb87317138ef036d240e21e67fff07f9e793d7a549",
+      "started": "2026-12-17T23:25:07.9178495+08:00",
+      "finished": "2026-12-17T23:28:38.8136263+08:00",
+      "suites": {
+        "RayVisualBridgeTest": 130,
+        "RayGuardContractTest": 193
+      },
+      "runner": "scripts/run-ray-visual-tests.ps1",
+      "runnerSha256": "a6988a4f314e5eed3ed2171076032eb06807c5bc44f6d804ad81279ad6e62151",
+      "compileSeconds": 190.86,
+      "completedAt": "2026-12-17T23:28:38+08:00"
+    }
+  ],
+  "roomE2E": {
+    "session": "ah_1797520483855_a72a2edddfbe",
+    "coreSha256": "83011449EBD8F5FA859DBDC5CA77EA8BAC767265AECABFC77A708DF36B880391",
+    "passed": true,
+    "cleanExit": true,
+    "protectedFiles": 274,
+    "shots": [
+      {
+        "name": "XPML21 火箭发射器",
+        "hold": 5,
+        "before": 0,
+        "ray": false,
+        "projectiles": [
+          {
+            "id": "b0",
+            "frame": 217,
+            "type": "萨姆地狱火箭弹",
+            "width": 80.05,
+            "height": 16.05,
+            "x": 388,
+            "y": 277,
+            "trail": true
+          }
+        ],
+        "beams": 0,
+        "origin": [
+          238,
+          388,
+          "右"
+        ],
+        "maxSampleGap": 3,
+        "after": 1
+      },
+      {
+        "name": "XPML21 制导火箭发射器",
+        "hold": 16,
+        "before": 0,
+        "ray": false,
+        "projectiles": [
+          {
+            "id": "b2",
+            "frame": 273,
+            "type": "萨姆制导火箭弹",
+            "width": 80.05,
+            "height": 16.05,
+            "x": 388,
+            "y": 277,
+            "trail": true
+          },
+          {
+            "id": "b3",
+            "frame": 277,
+            "type": "萨姆制导火箭弹",
+            "width": 80,
+            "height": 16,
+            "x": 388,
+            "y": 282,
+            "trail": true
+          },
+          {
+            "id": "b4",
+            "frame": 281,
+            "type": "萨姆制导火箭弹",
+            "width": 80,
+            "height": 16,
+            "x": 388,
+            "y": 282,
+            "trail": true
+          },
+          {
+            "id": "b5",
+            "frame": 284,
+            "type": "萨姆制导火箭弹",
+            "width": 80.05,
+            "height": 16.05,
+            "x": 388,
+            "y": 282,
+            "trail": true
+          },
+          {
+            "id": "b6",
+            "frame": 288,
+            "type": "萨姆制导火箭弹",
+            "width": 80.05,
+            "height": 16,
+            "x": 388,
+            "y": 282,
+            "trail": true
+          }
+        ],
+        "beams": 0,
+        "origin": [
+          238,
+          388,
+          "右"
+        ],
+        "maxSampleGap": 2,
+        "after": 5
+      },
+      {
+        "name": "A-24 毁灭者",
+        "hold": 5,
+        "before": 0,
+        "ray": false,
+        "projectiles": [
+          {
+            "id": "b13",
+            "frame": 349,
+            "type": "毁灭者穿刺榴弹",
+            "width": 32.05,
+            "height": 9,
+            "x": 368,
+            "y": 292,
+            "trail": true
+          }
+        ],
+        "beams": 0,
+        "origin": [
+          238,
+          392,
+          "右"
+        ],
+        "maxSampleGap": 2,
+        "after": 1
+      },
+      {
+        "name": "SBC 大炮",
+        "hold": 5,
+        "before": 0,
+        "ray": false,
+        "projectiles": [
+          {
+            "id": "b15",
+            "frame": 408,
+            "type": "SBC穿刺铀制炮弹",
+            "width": 40,
+            "height": 40,
+            "x": 355,
+            "y": 283,
+            "charge": 1,
+            "rolled": true
+          }
+        ],
+        "beams": 0,
+        "origin": [
+          238,
+          392,
+          "右"
+        ],
+        "maxSampleGap": 2,
+        "after": 1
+      },
+      {
+        "name": "SBC 大炮",
+        "hold": 30,
+        "before": 1,
+        "ray": false,
+        "projectiles": [
+          {
+            "id": "b17",
+            "frame": 499,
+            "type": "SBC穿刺铀制炮弹",
+            "width": 40,
+            "height": 40,
+            "x": 355,
+            "y": 283,
+            "charge": 2,
+            "rolled": true
+          }
+        ],
+        "beams": 0,
+        "origin": [
+          238,
+          392,
+          "右"
+        ],
+        "maxSampleGap": 2,
+        "after": 2
+      },
+      {
+        "name": "SBC 大炮",
+        "hold": 55,
+        "before": 2,
+        "ray": false,
+        "projectiles": [
+          {
+            "id": "b19",
+            "frame": 592,
+            "type": "SBC穿刺铀制炮弹",
+            "width": 40,
+            "height": 40,
+            "x": 355,
+            "y": 283,
+            "charge": 3
+          }
+        ],
+        "beams": 0,
+        "origin": [
+          238,
+          392,
+          "右"
+        ],
+        "maxSampleGap": 2,
+        "after": 3
+      },
+      {
+        "name": "XL2 激光枪",
+        "hold": 16,
+        "before": 0,
+        "ray": false,
+        "projectiles": [
+          {
+            "id": "b21",
+            "frame": 653,
+            "type": "XL2慢光脉冲弹",
+            "width": 31.05,
+            "height": 7.6,
+            "x": 374,
+            "y": 285
+          },
+          {
+            "id": "b22",
+            "frame": 655,
+            "type": "XL2慢光脉冲弹",
+            "width": 31.05,
+            "height": 7.65,
+            "x": 368,
+            "y": 293
+          },
+          {
+            "id": "b23",
+            "frame": 658,
+            "type": "XL2慢光脉冲弹",
+            "width": 31,
+            "height": 7.6,
+            "x": 374,
+            "y": 285
+          },
+          {
+            "id": "b24",
+            "frame": 661,
+            "type": "XL2慢光脉冲弹",
+            "width": 31,
+            "height": 7.65,
+            "x": 368,
+            "y": 293
+          },
+          {
+            "id": "b25",
+            "frame": 664,
+            "type": "XL2慢光脉冲弹",
+            "width": 31.05,
+            "height": 7.65,
+            "x": 374,
+            "y": 285
+          },
+          {
+            "id": "b26",
+            "frame": 668,
+            "type": "XL2慢光脉冲弹",
+            "width": 31.05,
+            "height": 7.65,
+            "x": 392,
+            "y": 294
+          }
+        ],
+        "beams": 0,
+        "origin": [
+          238,
+          392,
+          "右"
+        ],
+        "maxSampleGap": 2,
+        "after": 6
+      },
+      {
+        "name": "XL2 死亡激光枪",
+        "hold": 16,
+        "before": 0,
+        "ray": true,
+        "projectiles": [],
+        "beams": 1,
+        "origin": [
+          238,
+          392,
+          "右"
+        ],
+        "maxSampleGap": 3,
+        "after": 12
+      }
+    ],
+    "runner": "tools/cf7-agent/sam4-weapons-e2e.js",
+    "logSha256": "2df0ed39e5758dabfe03d7e638afc2cb5ad0914881fcdbf040e545445e9d065f",
+    "afterUpstream": {
+      "session": "ah_1797523138339_d68319fd1186",
+      "passed": true,
+      "cleanExit": true,
+      "protectedFiles": 274,
+      "shots": [
+        {
+          "name": "XPML21 火箭发射器",
+          "hold": 5,
+          "before": 0,
+          "ray": false,
+          "projectiles": [
+            {
+              "id": "b0",
+              "frame": 222,
+              "type": "萨姆地狱火箭弹",
+              "width": 80.05,
+              "height": 16.05,
+              "x": 363,
+              "y": 277,
+              "trail": true
+            }
+          ],
+          "beams": 0,
+          "origin": [
+            214,
+            388,
+            "右"
+          ],
+          "maxSampleGap": 3,
+          "after": 1
+        },
+        {
+          "name": "XPML21 制导火箭发射器",
+          "hold": 16,
+          "before": 0,
+          "ray": false,
+          "projectiles": [
+            {
+              "id": "b2",
+              "frame": 277,
+              "type": "萨姆制导火箭弹",
+              "width": 80,
+              "height": 16,
+              "x": 363,
+              "y": 277,
+              "trail": true
+            },
+            {
+              "id": "b3",
+              "frame": 281,
+              "type": "萨姆制导火箭弹",
+              "width": 80,
+              "height": 16,
+              "x": 363,
+              "y": 277,
+              "trail": true
+            },
+            {
+              "id": "b4",
+              "frame": 285,
+              "type": "萨姆制导火箭弹",
+              "width": 80,
+              "height": 16,
+              "x": 363,
+              "y": 277,
+              "trail": true
+            },
+            {
+              "id": "b5",
+              "frame": 288,
+              "type": "萨姆制导火箭弹",
+              "width": 80.05,
+              "height": 16,
+              "x": 363,
+              "y": 277,
+              "trail": true
+            },
+            {
+              "id": "b6",
+              "frame": 292,
+              "type": "萨姆制导火箭弹",
+              "width": 80,
+              "height": 16.05,
+              "x": 363,
+              "y": 277,
+              "trail": true
+            }
+          ],
+          "beams": 0,
+          "origin": [
+            214,
+            388,
+            "右"
+          ],
+          "maxSampleGap": 2,
+          "after": 5
+        },
+        {
+          "name": "A-24 毁灭者",
+          "hold": 5,
+          "before": 0,
+          "ray": false,
+          "projectiles": [
+            {
+              "id": "b13",
+              "frame": 356,
+              "type": "毁灭者穿刺榴弹",
+              "width": 32.05,
+              "height": 9.05,
+              "x": 343,
+              "y": 288,
+              "trail": true
+            }
+          ],
+          "beams": 0,
+          "origin": [
+            214,
+            388,
+            "右"
+          ],
+          "maxSampleGap": 3,
+          "after": 1
+        },
+        {
+          "name": "SBC 大炮",
+          "hold": 5,
+          "before": 0,
+          "ray": false,
+          "projectiles": [
+            {
+              "id": "b15",
+              "frame": 418,
+              "type": "SBC穿刺铀制炮弹",
+              "width": 40,
+              "height": 40,
+              "x": 330,
+              "y": 278,
+              "charge": 1,
+              "rolled": true
+            }
+          ],
+          "beams": 0,
+          "origin": [
+            214,
+            388,
+            "右"
+          ],
+          "maxSampleGap": 2,
+          "after": 1
+        },
+        {
+          "name": "SBC 大炮",
+          "hold": 30,
+          "before": 1,
+          "ray": false,
+          "projectiles": [
+            {
+              "id": "b17",
+              "frame": 509,
+              "type": "SBC穿刺铀制炮弹",
+              "width": 40,
+              "height": 40,
+              "x": 330,
+              "y": 278,
+              "charge": 2,
+              "rolled": true
+            }
+          ],
+          "beams": 0,
+          "origin": [
+            214,
+            388,
+            "右"
+          ],
+          "maxSampleGap": 2,
+          "after": 2
+        },
+        {
+          "name": "SBC 大炮",
+          "hold": 55,
+          "before": 2,
+          "ray": false,
+          "projectiles": [
+            {
+              "id": "b19",
+              "frame": 601,
+              "type": "SBC穿刺铀制炮弹",
+              "width": 40,
+              "height": 40,
+              "x": 330,
+              "y": 278,
+              "charge": 3
+            }
+          ],
+          "beams": 0,
+          "origin": [
+            214,
+            388,
+            "右"
+          ],
+          "maxSampleGap": 2,
+          "after": 3
+        },
+        {
+          "name": "XL2 激光枪",
+          "hold": 16,
+          "before": 0,
+          "ray": false,
+          "projectiles": [
+            {
+              "id": "b21",
+              "frame": 659,
+              "type": "XL2慢光脉冲弹",
+              "width": 31,
+              "height": 7.6,
+              "x": 350,
+              "y": 281
+            },
+            {
+              "id": "b22",
+              "frame": 661,
+              "type": "XL2慢光脉冲弹",
+              "width": 31.05,
+              "height": 7.65,
+              "x": 344,
+              "y": 289
+            },
+            {
+              "id": "b23",
+              "frame": 664,
+              "type": "XL2慢光脉冲弹",
+              "width": 31.05,
+              "height": 7.65,
+              "x": 350,
+              "y": 281
+            },
+            {
+              "id": "b24",
+              "frame": 667,
+              "type": "XL2慢光脉冲弹",
+              "width": 30.95,
+              "height": 7.65,
+              "x": 344,
+              "y": 289
+            },
+            {
+              "id": "b25",
+              "frame": 670,
+              "type": "XL2慢光脉冲弹",
+              "width": 30.95,
+              "height": 7.65,
+              "x": 350,
+              "y": 281
+            },
+            {
+              "id": "b26",
+              "frame": 673,
+              "type": "XL2慢光脉冲弹",
+              "width": 30.95,
+              "height": 7.65,
+              "x": 344,
+              "y": 289
+            }
+          ],
+          "beams": 0,
+          "origin": [
+            214,
+            388,
+            "右"
+          ],
+          "maxSampleGap": 2,
+          "after": 6
+        },
+        {
+          "name": "XL2 死亡激光枪",
+          "hold": 16,
+          "before": 0,
+          "ray": true,
+          "projectiles": [],
+          "beams": 1,
+          "origin": [
+            214,
+            388,
+            "右"
+          ],
+          "maxSampleGap": 2,
+          "after": 12
+        }
+      ],
+      "logSha256": "bc50617b1ea4d749dcac59ed15f7391886533d88c310336006714c52718138ad",
+      "base": "a340f861466a2ca357f699d9c89b38c6cb2e6146"
+    },
+    "repeat": {
+      "session": "ah_1797520553460_505d38c50f4e",
+      "passed": true,
+      "cleanExit": true,
+      "protectedFiles": 274,
+      "logSha256": "bfa04109c0ad4c3b597c3278e34130bd5c4ee1985f39b7eab5363c294d561d39",
+      "spent": [
+        1,
+        5,
+        1,
+        1,
+        1,
+        1,
+        6,
+        12
+      ],
+      "pulseY": [
+        281,
+        288,
+        281,
+        289,
+        281,
+        289
+      ]
+    }
+  },
+  "swaps": [
+    {
+      "from": "SBC 大炮",
+      "to": "A-24 毁灭者",
+      "passed": true,
+      "protectedFiles": 274,
+      "firstAfterSwap": {
+        "type": "毁灭者穿刺榴弹",
+        "asset": "毁灭者穿刺榴弹",
+        "areaWidth": 32,
+        "areaHeight": 9
+      }
+    },
+    {
+      "from": "A-24 毁灭者",
+      "to": "SBC 大炮",
+      "passed": true,
+      "protectedFiles": 274,
+      "firstAfterSwap": {
+        "type": "SBC穿刺铀制炮弹",
+        "asset": "SBC穿刺铀制炮弹",
+        "areaWidth": 40,
+        "areaHeight": 40
+      }
+    }
+  ],
+  "auxiliary": {
+    "humanoidChecks": 17,
+    "swfMetadataChecks": 39
+  },
+  "additionalRuns": [
+    {
+      "epoch": "ah_1797517320268_d1c6ce70341a",
+      "cleanExit": true,
+      "shadowConfirmed": true,
+      "protectedFiles": 274
+    },
+    {
+      "epoch": "ah_1797517624004_c3ed0287b7ba",
+      "cleanExit": true,
+      "shadowConfirmed": true,
+      "protectedFiles": 274
+    },
+    {
+      "epoch": "ah_1797517851123_291fb08f41eb",
+      "cleanExit": true,
+      "shadowConfirmed": true,
+      "protectedFiles": 274
+    },
+    {
+      "epoch": "ah_1797517910641_d9e9721527b9",
+      "cleanExit": true,
+      "shadowConfirmed": true,
+      "protectedFiles": 274
+    },
+    {
+      "epoch": "ah_1797518044489_910ee7389f5b",
+      "cleanExit": true,
+      "shadowConfirmed": true,
+      "protectedFiles": 274
+    },
+    {
+      "epoch": "ah_1797518095943_a8a77c1a1b92",
+      "cleanExit": true,
+      "shadowConfirmed": true,
+      "protectedFiles": 274
+    },
+    {
+      "epoch": "ah_1797518227724_15a182db04db",
+      "cleanExit": true,
+      "shadowConfirmed": true,
+      "protectedFiles": 274
+    }
+  ],
+  "gameplay": {
+    "coop": {
+      "stage": "超市废墟",
+      "difficulty": "地狱",
+      "alliesAtEntry": 4,
+      "alliesAfterDoor": 4,
+      "returnedAfterVictory": true,
+      "rayPause": {
+        "effectiveFrame": 406,
+        "sampleMs": 0,
+        "shot": 4,
+        "beams": 1,
+        "projectiles": 0
+      },
+      "sbcCharge3Rolled": true
+    },
+    "solo": {
+      "stage": "地铁站",
+      "difficulty": "修罗",
+      "distinctEnemyIdsDuringFirstRoomRayTrial": 9,
+      "firstRoomLedgerSha256": "a56edd4333353e5f7fe450361bb01b682b5e4b98289ce7eab4269ed4ec989ab2",
+      "cannon": [
+        {
+          "stage": 1,
+          "rolled": true,
+          "observedContacts": 3,
+          "spent": 1
+        },
+        {
+          "stage": 2,
+          "rolled": true,
+          "observedContacts": 7,
+          "spent": 1
+        },
+        {
+          "stage": 3,
+          "rolled": true,
+          "observedContacts": 3,
+          "spent": 1
+        }
+      ],
+      "thirdStageShotHits": [
+        {
+          "targetId": "僵尸_0_9_1",
+          "totalDamage": 24776,
+          "hitCount": 1
+        },
+        {
+          "targetId": "狂暴僵尸_0_8_1",
+          "totalDamage": 25422,
+          "hitCount": 1
+        },
+        {
+          "targetId": "僵尸_0_1_1",
+          "totalDamage": 25129,
+          "hitCount": 1
+        }
+      ],
+      "death": {
+        "hp": 0,
+        "beams": 0,
+        "shot": 76
+      },
+      "reopened": {
+        "name": "XL2 死亡激光枪",
+        "shot": 76,
+        "capacity": 100,
+        "rayMode": true
+      }
+    },
+    "boundaries": {
+      "guidedWithoutPack": {
+        "rockets": 2,
+        "emptySecondCast": 0
+      },
+      "guidedWithOnePack": {
+        "shotAfterFive": 3,
+        "explosions": 5,
+        "nextCastRockets": 2,
+        "pause": {
+          "effectiveFrame": 186,
+          "sampleMs": 0,
+          "shot": 3,
+          "beams": 0,
+          "projectiles": 2
+        }
+      },
+      "guidedInterrupted": {
+        "seen": 1,
+        "shotAfterSwitch": 5
+      },
+      "xl2ShotCounter": [
+        97,
+        99,
+        100
+      ],
+      "a24Mod": "KM型消声器"
+    }
+  },
+  "performance": {
+    "host": {
+      "cpu": "i7-9750H",
+      "adapters": [
+        "UHD Graphics 630",
+        "GeForce GTX 1650"
+      ]
+    },
+    "scope": "same room and session, host 1600x900, observed game frame deltas only, not scanout or a historical build comparison",
+    "idle": {
+      "samples": 87,
+      "effectiveFrames": 75,
+      "wallMs": 2506,
+      "observedGameHz": 29.93,
+      "localBeamCounts": [
+        0
+      ]
+    },
+    "heldAndReleased": [
+      {
+        "samples": 71,
+        "effectiveFrames": 87,
+        "wallMs": 2900,
+        "observedGameHz": 30.0,
+        "localBeamCounts": [
+          0,
+          1
+        ]
+      },
+      {
+        "samples": 99,
+        "effectiveFrames": 110,
+        "wallMs": 3648,
+        "observedGameHz": 30.15,
+        "localBeamCounts": [
+          0,
+          1
+        ]
+      },
+      {
+        "samples": 120,
+        "effectiveFrames": 135,
+        "wallMs": 4509,
+        "observedGameHz": 29.94,
+        "localBeamCounts": [
+          0,
+          1
+        ]
+      }
+    ],
+    "compositor": {
+      "samples": 14,
+      "advancing": 14,
+      "presentedDelta": 417,
+      "samplePeriodMs": 13338
+    }
+  },
+  "limits": {
+    "formalRuntimeOrSteamRelease": false,
+    "humanPixelInspection": false,
+    "unseen": [
+      "烟层遮挡",
+      "静态耀斑观感"
+    ],
+    "hardwareFrameTimeP95": null,
+    "audio": "system output audition of XL2 and SBC, no raw user audio retained in the repository"
+  }
+}

@@ -1,6 +1,6 @@
 # #462 本地标准发布与验收交接
 
-**当前没有候选 SWF、CS6 Compiler Errors、FP20 trace、原生截图或帧时间结果。** 本轮只完成云端源码 / 真源施工与相应回归；以下步骤交给获授权开发机执行。不要调用未授权机器，不要通过 MTASC 或手改旧 SWF 补入口。
+此文保留云端移交时的基线和复测步骤。本地实测以 [#462 的最新回执](https://github.com/FlashNightModReborn/CrazyFlashNight/issues/462) 为准。重建候选时使用标准 CS6 流程。
 
 ## 1. 接单与身份
 
@@ -12,7 +12,7 @@
 
 ## 2. 源码与发布输入复核
 
-从仓库根执行，任一失败先查原因，不带着失败继续部分部署：
+使用与 CI 一致的 Python 环境，安装 `fonttools==4.61.1` 和 `lxml==6.1.1`。在仓库根依次执行下列命令，失败时先核查相关输入。
 
 ```powershell
 python tools/build-asloader-modules.py

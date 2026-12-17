@@ -1,6 +1,6 @@
 # CFN-462-PRO-R0R6：云端候选施工与裁决
 
-**交付状态：源码候选已施工；标准 CS6 / FP20 / 标准游戏入口验收待获授权开发机执行。** 本目录的源执行、历史 SWF 解析、XFL 图审计均不代表原生编译或游戏验收。#462 保持 Open，候选分支不直接合入 main，也不触发 Runtime / Steam 发布。
+**当前验证请看[本地合流与实机记录](LOCAL_RESULTS.md)。** 以下保留云端候选的冻结点、原始裁决及当时的待验项。复测参考[本地交接](native-handoff.md)，最终状态与验收范围以 [#462](https://github.com/FlashNightModReborn/CrazyFlashNight/issues/462) 为准。
 
 - 工单：[CFN-462-PRO-R0R6](https://github.com/FlashNightModReborn/CrazyFlashNight/issues/462#issuecomment-7801081819)。领取记录：[7801311575](https://github.com/FlashNightModReborn/CrazyFlashNight/issues/462#issuecomment-7801311575)。
 - 执行冻结 main：`2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95`；tree：`fb7fc94e18a54046b9392b39b21d3c1840e874b1`。
