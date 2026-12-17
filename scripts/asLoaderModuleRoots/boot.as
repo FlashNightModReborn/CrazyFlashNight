@@ -425,6 +425,7 @@ org.flashNight.gesh.xml.LoadXml.SkillDataLoader;
 org.flashNight.arki.item.EquipmentTuningService;
 org.flashNight.arki.item.equipment.EquipmentStatProjector;
 org.flashNight.arki.ui.SleepPanelService;
+org.flashNight.arki.scene.DormBedService;
 org.flashNight.arki.item.KShopLegacyClaimSupport;
 org.flashNight.gesh.xml.LoadXml.InfrastructureLoader;
 org.flashNight.gesh.xml.LoadXml.MaterialDictionaryLoader;

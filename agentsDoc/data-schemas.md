@@ -318,7 +318,7 @@ XMLParser.parseXMLNode() 解析 → { items: ["消耗品_货币.xml", "武器_�
 | `ItemDataLoader` | `data/items/list.xml` | 并行加载 54 个物品分类文件与 `item_sets.xml`；合并数组附带中心套装元数据 |
 | `ArenaDropRulesLoader` | `data/arena/arena_drop_rules.xml` | 严格加载标准佣兵装备掉落规则，并为 `ItemObtainIndex` 提供静态竞技场来源投影 |
 | `EnemyPropertiesLoader` | `data/enemy_properties/list.xml` | 敌人属性（14 文件合并，按名称索引） |
-| `BulletsCasesLoader` | `data/items/bullets_cases.xml` | 弹药数据；联弹支持「模板×单元体」双层配置（`<chainTemplate>` + `<chainUnit>`，加载期由 `ChainBulletConfigResolver` 派生合并，显式条目优先） |
+| `BulletsCasesLoader` | `data/items/bullets_cases.xml` | 弹药数据；联弹支持「模板×单元体」双层配置（`<chainTemplate>` + `<chainUnit>`，加载期由 `ChainBulletConfigResolver` 派生合并，显式条目优先）；`<bullet>` 可选声明 `<displayname>` 作为 Tooltip 默认弹药展示名（联弹单元体默认向各模板组合继承，显式条目及装备/插件 `<bulletrename>` 优先） |
 | `MissileConfigLoader` | `data/items/missileConfigs.xml` | 投射物配置 |
 | `StageInfoLoader` | `data/stages/list.xml`（级联子目录） | 关卡元信息 |
 | `SceneEnvironmentLoader` | `data/environment/scene_environment.xml` | 场景环境 |

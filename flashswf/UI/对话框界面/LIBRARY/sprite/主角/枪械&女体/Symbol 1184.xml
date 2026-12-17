@@ -1,31 +1,50 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="sprite/主角/枪械&amp;女体/Symbol 1184" itemID="6597607e-000008a1" linkageExportForAS="true" linkageIdentifier="女变装-裸体左大腿" lastModified="1704196122">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="sprite/主角/枪械&amp;女体/Symbol 1184" itemID="6597607e-000008a1" linkageExportForAS="true" linkageIdentifier="女变装-裸体左大腿" lastModified="1797431183">
   <timeline>
     <DOMTimeline name="Symbol 1184">
       <layers>
-        <DOMLayer name="Layer 1" color="#D4DD21" current="true" isSelected="true">
+        <DOMLayer name="图层 2" color="#9933CC" current="true" isSelected="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
-                <DOMShape isFloating="true">
+                <DOMShape>
                   <fills>
                     <FillStyle index="1">
-                      <SolidColor color="#CBA389"/>
+                      <SolidColor color="#EBB498"/>
+                    </FillStyle>
+                    <FillStyle index="2">
+                      <SolidColor color="#D39A78"/>
+                    </FillStyle>
+                    <FillStyle index="3">
+                      <SolidColor color="#D6946C"/>
+                    </FillStyle>
+                    <FillStyle index="4">
+                      <SolidColor color="#E7A67D"/>
                     </FillStyle>
                   </fills>
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke scaleMode="normal">
+                      <SolidStroke scaleMode="normal" weight="0.8">
                         <fill>
-                          <SolidColor color="#5F3F29"/>
+                          <SolidColor color="#4F2A11"/>
                         </fill>
                       </SolidStroke>
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge fillStyle0="1" edges="!415 -1275[399 -1413 171 -1531!171 -1531[-203 -1612 -364 -1256!-364 -1256|-380 -1219"/>
-                    <Edge fillStyle0="1" strokeStyle="1" edges="!-380 -1219[-536 -835 -405 -1!-405 -1|-187 1385"/>
-                    <Edge fillStyle0="1" edges="!-187 1385[44 1723 265 1491"/>
-                    <Edge fillStyle0="1" strokeStyle="1" edges="!265 1491[664 299 415 -1275"/>
+                    <Edge fillStyle1="1" edges="!78 -1539[336 -1543 551 -1376"/>
+                    <Edge fillStyle1="2" strokeStyle="1" edges="!551 -1376[765 -566 545 283!545 283[443 628 418 966!418 966[413 1037 407 1104"/>
+                    <Edge fillStyle1="1" strokeStyle="1" edges="!407 1104[406 1107 405 1111!405 1111[372 1378 291 1569"/>
+                    <Edge fillStyle1="1" edges="!291 1569[139 1812 -63 1644"/>
+                    <Edge fillStyle1="3" edges="!-63 1644[-94 1620 -125 1585"/>
+                    <Edge fillStyle1="3" strokeStyle="1" edges="!-125 1585[-214 1184 -277 644!-277 644[-453 -20 -521 -941"/>
+                    <Edge fillStyle1="3" edges="!-521 -941[-549 -1269 -236 -1478!-236 -1478[-72 -1537 78 -1539"/>
+                    <Edge fillStyle0="2" fillStyle1="1" edges="!551 -1376[676 -71 424 434!424 434|407 62!407 62[362 489 255 845!255 845[336 749 386 627!386 627|407 1104"/>
+                    <Edge fillStyle0="1" fillStyle1="2" strokeStyle="1" edges="!196 1034[151 1177 75 1285"/>
+                    <Edge fillStyle0="1" fillStyle1="2" edges="!75 1285[-31 1206 -62 1082!-62 1082[79 1192 196 1034"/>
+                    <Edge fillStyle0="3" fillStyle1="1" edges="!-273 -28[-309 -374 -258 -751!-258 -751[-127 -1142 78 -1539"/>
+                    <Edge fillStyle0="1" fillStyle1="3" edges="!-237 423[-218 806 -144 1144!-144 1144[-116 1423 -63 1644"/>
+                    <Edge fillStyle0="4" fillStyle1="3" edges="!-273 -28[-261 77 -237 423"/>
+                    <Edge fillStyle0="4" fillStyle1="1" edges="!-237 423[-151 -209 52 -683!52 -683[-206 -344 -273 -28"/>
                   </edges>
                 </DOMShape>
               </elements>

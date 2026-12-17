@@ -136,6 +136,17 @@ class org.flashNight.arki.weather.NightVisionManager {
     }
 
     /**
+     * 只读预判：当前已注册的夜视仪在给定光照下是否会启动（不做装备校验、不改状态）。
+     * @param lightLevel 光照等级
+     * @return Boolean
+     */
+    public function wouldActivate(lightLevel:Number):Boolean {
+        var cfg:Object = this._registered;
+        if (cfg == null || cfg.视觉情况 == undefined) return false;
+        return lightLevel >= cfg.最小启动亮度 && lightLevel <= cfg.最大启动亮度;
+    }
+
+    /**
      * 返回当前是否处于激活状态。
      * @return Boolean
      */

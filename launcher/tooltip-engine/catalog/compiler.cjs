@@ -5,6 +5,7 @@ const { SaxesParser } = require('saxes');
 const directories = ['data/items', 'data/items/equipment_mods', 'data/crafting', 'data/enemy_properties'];
 const lists = directories.map((dir) => dir + '/list.xml');
 const equipment = 'data/equipment/equipment_config.xml';
+const bullets = 'data/items/bullets_cases.xml';
 const dict = () => Object.create(null);
 const asArray = (value) => (Array.isArray(value) ? value : value == null ? [] : [value]);
 const isMap = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -214,6 +215,7 @@ function sourcePaths(sources, tolerateRecipeList = false) {
         ...new Set([
             ...lists,
             equipment,
+            bullets,
             ...plan.sets,
             ...plan.items,
             ...plan.mods,
@@ -229,7 +231,8 @@ function compile(sources, checkout = false) {
         items = dict(),
         mods = dict(),
         recipesUsing = dict(),
-        enemyNames = dict();
+        enemyNames = dict(),
+        bulletDisplayNames = dict();
     const duplicateItems = [];
     for (const file of paths.sets)
         for (const node of children(parse(file), 'set')) {
@@ -292,6 +295,34 @@ function compile(sources, checkout = false) {
             const name = children(node, 'displayname')[0];
             enemyNames[node.name] = (name && directText(name)) || node.name;
         }
+    const bulletDoc = parse(bullets);
+    const chainPrefixes = [];
+    for (const node of children(bulletDoc, 'chainTemplate')) {
+        const prefixNode = children(node, 'prefix')[0];
+        const prefix = prefixNode ? directText(prefixNode).trim() : '';
+        if (prefix) chainPrefixes.push(prefix);
+    }
+    const chainUnits = [];
+    for (const node of children(bulletDoc, 'bullet')) {
+        const nameNode = children(node, 'name')[0];
+        const name = nameNode ? directText(nameNode).trim() : '';
+        if (!name) continue;
+        const displayNode = children(node, 'displayname')[0];
+        const display = displayNode ? directText(displayNode).trim() : '';
+        if (display) {
+            if (Object.hasOwn(bulletDisplayNames, name) && bulletDisplayNames[name] !== display) {
+                throw Error(bullets + ': conflicting displayname for bullet ' + name);
+            }
+            bulletDisplayNames[name] = display;
+            if (children(node, 'chainUnit').length) chainUnits.push({ name, display });
+        }
+    }
+    for (const prefix of chainPrefixes) {
+        for (const unit of chainUnits) {
+            const combo = prefix + '-' + unit.name;
+            if (!Object.hasOwn(bulletDisplayNames, combo)) bulletDisplayNames[combo] = unit.display;
+        }
+    }
     const magicDamageTypes = Object.fromEntries(TOOLTIP_MAGIC_TYPES.map((name) => [name, true]));
     const payload = {
         items,
@@ -301,6 +332,7 @@ function compile(sources, checkout = false) {
         recipesUsing,
         obtainRecords: {},
         enemyNames,
+        bulletDisplayNames,
         magicDamageTypes
     };
     if (diagnostic) {

@@ -1,5 +1,7 @@
 ﻿import org.flashNight.arki.weather.WeatherSystem;
 import org.flashNight.neur.Event.EventBus;
+import org.flashNight.neur.Server.SaveManager;
+import org.flashNight.neur.Server.SettingsAuthority;
 
 /** 床铺授权的睡眠会话。Web 只编辑目标分钟，AS2 一次性提交运行态时刻。 */
 class org.flashNight.arki.ui.SleepPanelService {
@@ -29,11 +31,16 @@ class org.flashNight.arki.ui.SleepPanelService {
         if (isNaN(time) || time < 0 || time >= 24) return false;
         var owner:Object = {};
         _root.gameworld.__sleepPanelOwner = owner;
+        var scene:String = String(_root.关卡标志);
+        var progress:Number = Number(_root.主线任务进度);
+        var bed:String = scene == "地图-大学宿舍" ? "university" : (progress > 19 ? "deluxe" : "normal");
         _active = {
             token:"sleep." + getTimer() + "." + (++_sequence), phase:"editing",
             currentMinutes:Math.floor(time * 60) % 1440, targetMinutes:Math.floor(time * 60) % 1440,
-            owner:owner, slot:String(_root.savePath), scene:String(_root.关卡标志),
-            cycleEnabled:weather.enableDayNightCycle === true, cyclePaused:weather.pauseDayNightCycle === true,
+            owner:owner, slot:String(_root.savePath), scene:scene,
+            cycleEnabled:weather.enableDayNightCycle === true, cyclePaused:weather.isClockFrozen(),
+            mode:prefMode(weather), modeChanged:false, modeSaved:false,
+            bed:bed, keepsake:bed == "deluxe" && progress >= 33,
             reason:""
         };
         _records[_active.token] = _active;
@@ -60,26 +67,68 @@ class org.flashNight.arki.ui.SleepPanelService {
         if (command != "snapshot" && command != "commit" && command != "query") return fail(command, token, "unsupported_cmd");
         if (params.v !== 1) return fail(command, token, "unsupported_version");
         if (!hasOnly(params, command == "commit"
-                ? ["v", "token", "targetMinutes", "task", "action", "callId"]
+                ? ["v", "token", "targetMinutes", "mode", "task", "action", "callId"]
                 : ["v", "token", "task", "action", "callId"]) || token == "") return fail(command, token, "invalid_payload");
         var record:Object = _records[token];
         if (record == undefined) return fail(command, token, "stale_token");
         if (command == "commit" && !minute(params.targetMinutes)) return fail(command, token, "invalid_payload");
+        if (command == "commit" && params.mode !== undefined && !validMode(params.mode)) return fail(command, token, "invalid_payload");
         if (record.phase == "editing" && !sameContext(record)) { record.phase = "expired"; record.reason = "context_changed"; }
         if (command == "snapshot" && record !== _active) return fail(command, token, "stale_token");
         if (command != "commit") return project(record, command);
         if (record.phase == "applied") {
-            if (params.targetMinutes !== record.targetMinutes) return fail(command, token, "token_conflict");
+            var replayMode:String = params.mode !== undefined ? String(params.mode) : record.mode;
+            if (params.targetMinutes !== record.targetMinutes || replayMode != record.mode) return fail(command, token, "token_conflict");
             return project(record, command);
         }
         if (record.phase == "expired") return project(record, command);
         var weather:WeatherSystem = WeatherSystem.getInstance();
-        if (!weather.enableDayNightCycle) return fail(command, token, "cycle_disabled");
-        if (!weather.setSleepTime(params.targetMinutes)) return fail(command, token, "clock_unavailable");
+        var currentPref:String = prefMode(weather);
+        var requestedMode:String = params.mode !== undefined ? String(params.mode) : currentPref;
+        var modeChanged:Boolean = requestedMode != currentPref;
+        if (!modeChanged && !weather.enableDayNightCycle) return fail(command, token, "cycle_disabled");
+        var frameCount:Number = _root.帧计时器.当前帧数;
+        if (requestedMode != "always_day"
+                && (typeof frameCount != "number" || isNaN(frameCount) || !isFinite(frameCount)))
+            return fail(command, token, "clock_unavailable");
+        var manager:SaveManager = SaveManager.getInstance();
+        if (modeChanged && !canWriteMode(manager)) return fail(command, token, "settings_unavailable");
+        var modeSaved:Boolean = false;
+        var targetChanged:Boolean = requestedMode != "always_day" && params.targetMinutes !== record.currentMinutes;
+        if (modeChanged) {
+            var nextEnable:Boolean = requestedMode != "always_day";
+            var nextPause:Boolean = requestedMode == "frozen";
+            if (!nextEnable) {
+                // 恒昼同时清除暂停偏好，避免重开时意外定格（D12）。
+                weather.setCyclePaused(false);
+                weather.setCycleEnabled(false);
+            } else {
+                weather.setCycleEnabled(true);
+                weather.setCyclePaused(nextPause);
+                if (!weather.setSleepTime(params.targetMinutes)) {
+                    weather.setCycleEnabled(currentPref != "always_day");
+                    weather.setCyclePaused(currentPref == "frozen");
+                    return fail(command, token, "clock_unavailable");
+                }
+            }
+            if (manager.settingsProtocolV2()) manager.captureSettingsAuthority();
+            if (manager.settingsProtocolV2() || typeof _root.存档系统.flushDurableNow == "function") {
+                try { modeSaved = manager.flushDurableNow("settings.apply") === true; }
+                catch (saveError) { modeSaved = false; }
+            }
+        } else {
+            if (!weather.setSleepTime(params.targetMinutes)) return fail(command, token, "clock_unavailable");
+        }
         record.targetMinutes = params.targetMinutes;
         record.currentMinutes = params.targetMinutes;
+        record.cycleEnabled = weather.enableDayNightCycle === true;
+        record.cyclePaused = weather.isClockFrozen();
+        record.mode = requestedMode;
+        record.modeChanged = modeChanged;
+        record.modeSaved = modeSaved;
         record.phase = "applied";
         record.owner = null;
+        announceWake(weather, params.targetMinutes, requestedMode, modeChanged, modeSaved, targetChanged);
         return project(record, command);
     }
 
@@ -98,14 +147,82 @@ class org.flashNight.arki.ui.SleepPanelService {
         var weather:WeatherSystem = WeatherSystem.getInstance();
         var editing:Boolean = record.phase == "editing";
         var enabled:Boolean = editing ? weather.enableDayNightCycle === true : record.cycleEnabled;
-        return {
+        var result:Object = {
             v:1, operation:operation, token:record.token, phase:record.phase,
             success:record.phase != "expired", changed:record.phase == "applied",
             currentMinutes:record.currentMinutes, targetMinutes:record.targetMinutes,
-            cycleEnabled:enabled, cyclePaused:editing ? weather.pauseDayNightCycle === true : record.cyclePaused,
+            cycleEnabled:enabled, cyclePaused:editing ? weather.isClockFrozen() : record.cyclePaused,
             canSleep:editing && enabled,
-            reason:record.phase == "expired" ? "context_changed" : (!enabled ? "cycle_disabled" : "")
+            reason:record.phase == "expired" ? "context_changed" : (editing && !enabled ? "cycle_disabled" : "")
         };
+        // 可选只读投影：Host 只校验必需字段并原样透传；Web 按目标时刻查表，不另抄光照公式。
+        var lightCurve:Array = [], bonusCurve:Array = [], visionCurve:Array = [];
+        var vision:Object = weather.getNightVisionManager();
+        for (var i:Number = 0; i < 48; i++) {
+            var light:Number = round2(weather.globalLightAt(i / 2));
+            var active:Boolean = vision.wouldActivate(light) === true;
+            lightCurve.push(light);
+            visionCurve.push(active);
+            bonusCurve.push(active ? 1 : round2(weather.coinMultiplierAt(light)));
+        }
+        result.lightCurve = lightCurve;
+        result.bonusCurve = bonusCurve;
+        result.nightVisionCurve = visionCurve;
+        result.bonusThreshold = weather.timeMultiplierStartLevel;
+        result.bed = record.bed;
+        result.keepsake = record.keepsake === true;
+        result.mode = editing ? prefMode(weather) : record.mode;
+        if (record.phase == "applied") {
+            result.modeChanged = record.modeChanged === true;
+            result.modeSaved = record.modeSaved === true;
+        }
+        return result;
+    }
+    private static function prefMode(weather:WeatherSystem):String {
+        if (weather.enableDayNightCycle !== true) return "always_day";
+        return weather.pauseDayNightCycle === true ? "frozen" : "flowing";
+    }
+    private static function validMode(value):Boolean {
+        return value === "flowing" || value === "frozen" || value === "always_day";
+    }
+    private static function modeLabel(mode:String):String {
+        return mode == "always_day" ? "恒昼" : (mode == "frozen" ? "定格" : "流动");
+    }
+    /** 床上改模式写前门禁：设置权威锁定、未知、预览中或存在未落盘设置变更时拒绝。 */
+    private static function canWriteMode(manager:SaveManager):Boolean {
+        if (manager == undefined) return false;
+        if (manager.settingsProtocolV2()) {
+            if (_root.允许存档 !== true || !manager.canBeginSettingsWrite()) return false;
+            var authority:SettingsAuthority = manager.getSettingsAuthority();
+            if (authority == null || authority.isUnknown() || authority.hasHostHold() || authority.hasPreview()) return false;
+            var pendingOp:Object = authority.operation();
+            if (pendingOp != null && pendingOp.applyState == "applied" && pendingOp.durable !== true) return false;
+            return true;
+        }
+        if (_root.存档系统 != undefined) return _root.允许存档 === true && manager.canBeginSettingsWrite();
+        return true;
+    }
+    private static function round2(value:Number):Number {
+        return isNaN(value) ? 0 : Math.round(value * 100) / 100;
+    }
+    /** 宿舍光照恒定，醒来或切模式后在世界内提示。仅首次应用时发一次。 */
+    private static function announceWake(weather:WeatherSystem, minutes:Number, mode:String,
+            modeChanged:Boolean, modeSaved:Boolean, targetChanged:Boolean):Void {
+        if (typeof _root.最上层发布文字提示 != "function") return;
+        var saveNote:String = (modeChanged && !modeSaved) ? "（模式尚未保存到存档，请手动保存）" : "";
+        if (mode == "always_day" || (modeChanged && !targetChanged)) {
+            _root.最上层发布文字提示("昼夜模式已切换为" + modeLabel(mode) + saveNote);
+            return;
+        }
+        var hour:Number = Math.floor(minutes / 60), rest:Number = minutes % 60;
+        var clock:String = (hour < 10 ? "0" : "") + hour + ":" + (rest < 10 ? "0" : "") + rest;
+        var light:Number = weather.globalLightAt(minutes / 60);
+        var mood:String;
+        if (light <= weather.timeMultiplierStartLevel) mood = light <= 0.5 ? "夜色正浓" : "夜幕低垂";
+        else if (light < 7) mood = hour < 12 ? "天将破晓" : "暮色渐沉";
+        else mood = hour < 11 ? "晨光正好" : (hour < 17 ? "日头正盛" : "天色尚明");
+        var prefix:String = modeChanged ? "已切为" + modeLabel(mode) + " · " : "";
+        _root.最上层发布文字提示(prefix + "一觉醒来 · 已是 " + clock + " · " + mood + saveNote);
     }
     private static function minute(value):Boolean {
         return typeof value == "number" && !isNaN(value) && value >= 0 && value < 1440 && Math.floor(value) == value;

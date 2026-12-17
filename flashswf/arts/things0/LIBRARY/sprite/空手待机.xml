@@ -1,8 +1,8 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="sprite/空手待机" itemID="6693d4ba-00000af2" lastModified="1778012391" lastUniqueIdentifier="279">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="sprite/空手待机" itemID="6693d4ba-00000af2" lastModified="1797435951" lastUniqueIdentifier="279">
   <timeline>
     <DOMTimeline name="空手待机" currentFrame="230">
       <layers>
-        <DOMLayer name="Labels Layer" color="#F2D495">
+        <DOMLayer name="Labels Layer" color="#F2D495" locked="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements/>
@@ -21,7 +21,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Script Layer" color="#4E9EC5">
+        <DOMLayer name="Script Layer" color="#4E9EC5" locked="true">
           <frames>
             <DOMFrame index="0" duration="52" keyMode="9728">
               <Actionscript>
@@ -72,7 +72,7 @@ if (_parent.性别 === "女")
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="右手" color="#FF9F1D" autoNamed="false">
+        <DOMLayer name="右手" color="#FF9F1D" locked="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="30" keyMode="9728">
               <elements>
@@ -172,9 +172,9 @@ if (_parent.性别 === "女")
             </DOMFrame>
             <DOMFrame index="116" duration="29" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/右手" centerPoint3DX="72.35" centerPoint3DY="-134.2">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/右手" centerPoint3DX="68.35" centerPoint3DY="-127.7">
                   <matrix>
-                    <Matrix a="0.10101318359375" b="-0.842758178710938" c="0.842758178710938" d="0.10101318359375" tx="39.7" ty="-150.3"/>
+                    <Matrix a="0.10101318359375" b="-0.842758178710938" c="0.842758178710938" d="0.10101318359375" tx="35.7" ty="-143.8"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -268,7 +268,7 @@ if (_parent.性别 === "女")
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="右下臂" color="#A551B9" autoNamed="false">
+        <DOMLayer name="右下臂" color="#A551B9" locked="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="30" keyMode="9728">
               <elements>
@@ -368,9 +368,9 @@ if (_parent.性别 === "女")
             </DOMFrame>
             <DOMFrame index="116" duration="29" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左下臂" centerPoint3DX="32.5" centerPoint3DY="-26.75">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左下臂" centerPoint3DX="27" centerPoint3DY="-20.25">
                   <matrix>
-                    <Matrix a="-0.796371459960938" b="-0.28662109375" c="0.28662109375" d="-0.796371459960938" tx="14.95" ty="-82"/>
+                    <Matrix a="-0.796371459960938" b="-0.28662109375" c="0.28662109375" d="-0.796371459960938" tx="9.45" ty="-75.5"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -464,7 +464,7 @@ if (_parent.性别 === "女")
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="右上臂" color="#CB88CB" autoNamed="false">
+        <DOMLayer name="右上臂" color="#CB88CB" locked="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="30" keyMode="9728">
               <elements>
@@ -660,7 +660,7 @@ if (_parent.性别 === "女")
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="手枪" color="#6540E7" autoNamed="false">
+        <DOMLayer name="手枪" color="#6540E7" locked="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="30" keyMode="9728">
               <elements>
@@ -784,7 +784,7 @@ if (_parent.性别 === "女")
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="右小腿" color="#F96BF3" autoNamed="false">
+        <DOMLayer name="右小腿" color="#F96BF3" locked="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="30" keyMode="9728">
               <elements>
@@ -908,7 +908,7 @@ if (_parent.性别 === "女")
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="右脚" color="#E0368C" autoNamed="false">
+        <DOMLayer name="右脚" color="#E0368C" locked="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="30" keyMode="9728">
               <elements>
@@ -1032,7 +1032,7 @@ if (_parent.性别 === "女")
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="右大腿" color="#65ECD5" autoNamed="false">
+        <DOMLayer name="右大腿" color="#65ECD5" locked="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="30" keyMode="9728">
               <elements>
@@ -1216,7 +1216,7 @@ if (_parent.性别 === "女")
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="左小腿" color="#E5953F" autoNamed="false">
+        <DOMLayer name="左小腿" color="#E5953F" locked="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="30" keyMode="9728">
               <elements>
@@ -1340,7 +1340,7 @@ if (_parent.性别 === "女")
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="左脚" color="#BDAF9B" autoNamed="false">
+        <DOMLayer name="左脚" color="#BDAF9B" locked="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="30" keyMode="9728">
               <elements>
@@ -1464,7 +1464,7 @@ if (_parent.性别 === "女")
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="屁股" color="#CE457F" autoNamed="false">
+        <DOMLayer name="屁股" color="#CE457F" locked="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="30" keyMode="9728">
               <elements>
@@ -1660,7 +1660,7 @@ if (_parent.性别 === "女")
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="头" color="#A0C35E" autoNamed="false">
+        <DOMLayer name="头" color="#A0C35E" locked="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="30" keyMode="9728">
               <elements>
@@ -1784,7 +1784,7 @@ if (_parent.性别 === "女")
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="身体" color="#FC2074" autoNamed="false">
+        <DOMLayer name="身体" color="#FC2074" locked="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="30" keyMode="9728">
               <elements>
@@ -1980,7 +1980,7 @@ if (_parent.性别 === "女")
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="左大腿" color="#F35486" autoNamed="false">
+        <DOMLayer name="左大腿" color="#F35486" locked="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="30" keyMode="9728">
               <elements>
@@ -2164,7 +2164,7 @@ if (_parent.性别 === "女")
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="手枪2" color="#C68FCC" autoNamed="false">
+        <DOMLayer name="手枪2" color="#C68FCC" locked="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="30" keyMode="9728">
               <elements>
@@ -2288,7 +2288,7 @@ if (_parent.性别 === "女")
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="左手" color="#EC4A92" autoNamed="false">
+        <DOMLayer name="左手" color="#EC4A92" current="true" isSelected="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="30" keyMode="9728">
               <elements>
@@ -2388,9 +2388,9 @@ if (_parent.性别 === "女")
             </DOMFrame>
             <DOMFrame index="116" duration="29" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="166.45" centerPoint3DY="-120">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="155.95" centerPoint3DY="-112">
                   <matrix>
-                    <Matrix a="0.170867919921875" b="-0.8236083984375" c="0.8236083984375" d="0.170867919921875" tx="134.1" ty="-136.75"/>
+                    <Matrix a="0.170867919921875" b="-0.8236083984375" c="0.8236083984375" d="0.170867919921875" tx="123.6" ty="-128.75"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -2400,9 +2400,9 @@ if (_parent.性别 === "女")
             </DOMFrame>
             <DOMFrame index="145" duration="16" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="166.45" centerPoint3DY="-120">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="152.45" centerPoint3DY="-113">
                   <matrix>
-                    <Matrix a="0.170867919921875" b="-0.8236083984375" c="0.8236083984375" d="0.170867919921875" tx="134.1" ty="-136.75"/>
+                    <Matrix a="0.170867919921875" b="-0.8236083984375" c="0.8236083984375" d="0.170867919921875" tx="120.1" ty="-129.75"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -2412,9 +2412,9 @@ if (_parent.性别 === "女")
             </DOMFrame>
             <DOMFrame index="161" duration="6" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="170.25" centerPoint3DY="-28.25">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="162.25" centerPoint3DY="-21.25">
                   <matrix>
-                    <Matrix a="0.83172607421875" b="0.160186767578125" c="-0.160186767578125" d="0.83172607421875" tx="140.75" ty="-49.7"/>
+                    <Matrix a="0.83172607421875" b="0.160186767578125" c="-0.160186767578125" d="0.83172607421875" tx="132.75" ty="-42.7"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -2424,9 +2424,9 @@ if (_parent.性别 === "女")
             </DOMFrame>
             <DOMFrame index="167" duration="29" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="86.35" centerPoint3DY="15.1">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="81.85" centerPoint3DY="23.6">
                   <matrix>
-                    <Matrix a="0.385299682617188" b="0.730361938476563" c="-0.730361938476563" d="0.385299682617188" tx="56.15" ty="-4"/>
+                    <Matrix a="0.385299682617188" b="0.730361938476563" c="-0.730361938476563" d="0.385299682617188" tx="51.65" ty="4.5"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -2436,9 +2436,9 @@ if (_parent.性别 === "女")
             </DOMFrame>
             <DOMFrame index="196" duration="10" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="86.4" centerPoint3DY="12.95">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="83.4" centerPoint3DY="21.45">
                   <matrix>
-                    <Matrix a="0.385299682617188" b="0.730361938476563" c="-0.730361938476563" d="0.385299682617188" tx="56.15" ty="-6"/>
+                    <Matrix a="0.385299682617188" b="0.730361938476563" c="-0.730361938476563" d="0.385299682617188" tx="53.15" ty="2.5"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -2448,9 +2448,9 @@ if (_parent.性别 === "女")
             </DOMFrame>
             <DOMFrame index="206" duration="11" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="86.5" centerPoint3DY="12.5">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="83" centerPoint3DY="20.5">
                   <matrix>
-                    <Matrix a="0.385299682617188" b="0.730361938476563" c="-0.730361938476563" d="0.385299682617188" tx="56.15" ty="-6"/>
+                    <Matrix a="0.385299682617188" b="0.730361938476563" c="-0.730361938476563" d="0.385299682617188" tx="52.65" ty="2"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -2460,9 +2460,9 @@ if (_parent.性别 === "女")
             </DOMFrame>
             <DOMFrame index="217" duration="13" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="86.4" centerPoint3DY="12.95">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="82.9" centerPoint3DY="20.95">
                   <matrix>
-                    <Matrix a="0.385299682617188" b="0.730361938476563" c="-0.730361938476563" d="0.385299682617188" tx="56.15" ty="-6"/>
+                    <Matrix a="0.385299682617188" b="0.730361938476563" c="-0.730361938476563" d="0.385299682617188" tx="52.65" ty="2"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -2472,9 +2472,9 @@ if (_parent.性别 === "女")
             </DOMFrame>
             <DOMFrame index="230" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="86.35" centerPoint3DY="15.1">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="81.35" centerPoint3DY="23.1">
                   <matrix>
-                    <Matrix a="0.385299682617188" b="0.730361938476563" c="-0.730361938476563" d="0.385299682617188" tx="56.15" ty="-4"/>
+                    <Matrix a="0.385299682617188" b="0.730361938476563" c="-0.730361938476563" d="0.385299682617188" tx="51.15" ty="4"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -2584,9 +2584,9 @@ if (_parent.性别 === "女")
             </DOMFrame>
             <DOMFrame index="116" duration="29" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="113.8" centerPoint3DY="-16.5">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="107.8" centerPoint3DY="-8.5">
                   <matrix>
-                    <Matrix a="-0.7374267578125" b="-0.40240478515625" c="0.40240478515625" d="-0.7374267578125" tx="96.5" ty="-71.7"/>
+                    <Matrix a="-0.7374267578125" b="-0.40240478515625" c="0.40240478515625" d="-0.7374267578125" tx="90.5" ty="-63.7"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -2596,9 +2596,9 @@ if (_parent.性别 === "女")
             </DOMFrame>
             <DOMFrame index="145" duration="16" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="113.8" centerPoint3DY="-16.5">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="103.3" centerPoint3DY="-7.5">
                   <matrix>
-                    <Matrix a="-0.7374267578125" b="-0.40240478515625" c="0.40240478515625" d="-0.7374267578125" tx="96.5" ty="-71.7"/>
+                    <Matrix a="-0.7374267578125" b="-0.40240478515625" c="0.40240478515625" d="-0.7374267578125" tx="86" ty="-62.7"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -2608,9 +2608,9 @@ if (_parent.性别 === "女")
             </DOMFrame>
             <DOMFrame index="161" duration="6" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="85.4" centerPoint3DY="-7.55">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="77.4" centerPoint3DY="-0.55">
                   <matrix>
-                    <Matrix a="0.17730712890625" b="-0.826797485351563" c="0.826797485351563" d="0.17730712890625" tx="67.95" ty="-63.2"/>
+                    <Matrix a="0.17730712890625" b="-0.826797485351563" c="0.826797485351563" d="0.17730712890625" tx="59.95" ty="-56.2"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -2620,9 +2620,9 @@ if (_parent.性别 === "女")
             </DOMFrame>
             <DOMFrame index="167" duration="29" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="62.45" centerPoint3DY="-24.65">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="57.95" centerPoint3DY="-16.15">
                   <matrix>
-                    <Matrix a="0.84326171875" b="-0.0944366455078125" c="0.099395751953125" d="0.788665771484375" tx="44.15" ty="-75.55"/>
+                    <Matrix a="0.84326171875" b="-0.0944366455078125" c="0.099395751953125" d="0.788665771484375" tx="39.65" ty="-67.05"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -2632,9 +2632,9 @@ if (_parent.性别 === "女")
             </DOMFrame>
             <DOMFrame index="196" duration="10" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="62.3" centerPoint3DY="-27.45">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="59.3" centerPoint3DY="-18.95">
                   <matrix>
-                    <Matrix a="0.84326171875" b="-0.0944366455078125" c="0.099395751953125" d="0.788665771484375" tx="44.15" ty="-77.55"/>
+                    <Matrix a="0.84326171875" b="-0.0944366455078125" c="0.099395751953125" d="0.788665771484375" tx="41.15" ty="-69.05"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -2644,9 +2644,9 @@ if (_parent.性别 === "女")
             </DOMFrame>
             <DOMFrame index="206" duration="11" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="62.5" centerPoint3DY="-27.55">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="59" centerPoint3DY="-19.55">
                   <matrix>
-                    <Matrix a="0.84326171875" b="-0.0944366455078125" c="0.099395751953125" d="0.788665771484375" tx="44.15" ty="-79.55"/>
+                    <Matrix a="0.84326171875" b="-0.0944366455078125" c="0.099395751953125" d="0.788665771484375" tx="40.65" ty="-71.55"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -2656,9 +2656,9 @@ if (_parent.性别 === "女")
             </DOMFrame>
             <DOMFrame index="217" duration="13" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="62.3" centerPoint3DY="-27.45">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="58.8" centerPoint3DY="-19.45">
                   <matrix>
-                    <Matrix a="0.84326171875" b="-0.0944366455078125" c="0.099395751953125" d="0.788665771484375" tx="44.15" ty="-77.55"/>
+                    <Matrix a="0.84326171875" b="-0.0944366455078125" c="0.099395751953125" d="0.788665771484375" tx="40.65" ty="-69.55"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -2668,9 +2668,9 @@ if (_parent.性别 === "女")
             </DOMFrame>
             <DOMFrame index="230" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="62.45" centerPoint3DY="-24.65">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="57.45" centerPoint3DY="-16.65">
                   <matrix>
-                    <Matrix a="0.84326171875" b="-0.0944366455078125" c="0.099395751953125" d="0.788665771484375" tx="44.15" ty="-75.55"/>
+                    <Matrix a="0.84326171875" b="-0.0944366455078125" c="0.099395751953125" d="0.788665771484375" tx="39.15" ty="-67.55"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -2780,9 +2780,9 @@ if (_parent.性别 === "女")
             </DOMFrame>
             <DOMFrame index="116" duration="29" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="71.5" centerPoint3DY="-71.8">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="65.5" centerPoint3DY="-63.8">
                   <matrix>
-                    <Matrix a="0.705963134765625" b="-0.465774536132813" c="0.465774536132813" d="0.705963134765625" tx="47.85" ty="-138.9"/>
+                    <Matrix a="0.705963134765625" b="-0.465774536132813" c="0.465774536132813" d="0.705963134765625" tx="41.85" ty="-130.9"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -2792,9 +2792,9 @@ if (_parent.性别 === "女")
             </DOMFrame>
             <DOMFrame index="145" duration="16" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="71.5" centerPoint3DY="-71.8">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="65.5" centerPoint3DY="-63.8">
                   <matrix>
-                    <Matrix a="0.705963134765625" b="-0.465774536132813" c="0.465774536132813" d="0.705963134765625" tx="47.85" ty="-138.9"/>
+                    <Matrix a="0.705963134765625" b="-0.465774536132813" c="0.465774536132813" d="0.705963134765625" tx="41.85" ty="-130.9"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -2804,9 +2804,9 @@ if (_parent.性别 === "女")
             </DOMFrame>
             <DOMFrame index="161" duration="6" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="68.25" centerPoint3DY="-75.05">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="60.25" centerPoint3DY="-68.05">
                   <matrix>
-                    <Matrix a="0.810745239257813" b="-0.238113403320313" c="0.238113403320313" d="0.810745239257813" tx="44.6" ty="-142.15"/>
+                    <Matrix a="0.810745239257813" b="-0.238113403320313" c="0.238113403320313" d="0.810745239257813" tx="36.6" ty="-135.15"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -2816,9 +2816,9 @@ if (_parent.性别 === "女")
             </DOMFrame>
             <DOMFrame index="167" duration="29" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="66.9" centerPoint3DY="-87.65">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="62.4" centerPoint3DY="-79.15">
                   <matrix>
-                    <Matrix a="0.84600830078125" b="0.0599822998046875" c="-0.0599822998046875" d="0.84600830078125" tx="46.3" ty="-156.1"/>
+                    <Matrix a="0.84600830078125" b="0.0599822998046875" c="-0.0599822998046875" d="0.84600830078125" tx="41.8" ty="-147.6"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -2828,9 +2828,9 @@ if (_parent.性别 === "女")
             </DOMFrame>
             <DOMFrame index="196" duration="10" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="66.8" centerPoint3DY="-89.95">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="63.8" centerPoint3DY="-81.45">
                   <matrix>
-                    <Matrix a="0.84600830078125" b="0.0599822998046875" c="-0.0599822998046875" d="0.84600830078125" tx="46.3" ty="-158.1"/>
+                    <Matrix a="0.84600830078125" b="0.0599822998046875" c="-0.0599822998046875" d="0.84600830078125" tx="43.3" ty="-149.6"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -2840,9 +2840,9 @@ if (_parent.性别 === "女")
             </DOMFrame>
             <DOMFrame index="206" duration="11" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="67" centerPoint3DY="-91.7">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="63.5" centerPoint3DY="-83.7">
                   <matrix>
-                    <Matrix a="0.84600830078125" b="0.0599822998046875" c="-0.0599822998046875" d="0.84600830078125" tx="46.3" ty="-160.1"/>
+                    <Matrix a="0.84600830078125" b="0.0599822998046875" c="-0.0599822998046875" d="0.84600830078125" tx="42.8" ty="-152.1"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -2852,9 +2852,9 @@ if (_parent.性别 === "女")
             </DOMFrame>
             <DOMFrame index="217" duration="13" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="66.8" centerPoint3DY="-89.95">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="63.3" centerPoint3DY="-81.95">
                   <matrix>
-                    <Matrix a="0.84600830078125" b="0.0599822998046875" c="-0.0599822998046875" d="0.84600830078125" tx="46.3" ty="-158.1"/>
+                    <Matrix a="0.84600830078125" b="0.0599822998046875" c="-0.0599822998046875" d="0.84600830078125" tx="42.8" ty="-150.1"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -2864,9 +2864,9 @@ if (_parent.性别 === "女")
             </DOMFrame>
             <DOMFrame index="230" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="66.9" centerPoint3DY="-87.65">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="61.9" centerPoint3DY="-79.65">
                   <matrix>
-                    <Matrix a="0.84600830078125" b="0.0599822998046875" c="-0.0599822998046875" d="0.84600830078125" tx="46.3" ty="-156.1"/>
+                    <Matrix a="0.84600830078125" b="0.0599822998046875" c="-0.0599822998046875" d="0.84600830078125" tx="41.3" ty="-148.1"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -2876,7 +2876,7 @@ if (_parent.性别 === "女")
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="刀" color="#13ACD3" current="true" isSelected="true" autoNamed="false">
+        <DOMLayer name="刀" color="#13ACD3" locked="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="30" keyMode="9728">
               <elements>
@@ -3012,7 +3012,7 @@ if (_parent.性别 === "女")
             </DOMFrame>
             <DOMFrame index="167" duration="29" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/刀" selected="true" centerPoint3DX="150.2" centerPoint3DY="-71.2">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/刀" centerPoint3DX="150.2" centerPoint3DY="-71.2">
                   <matrix>
                     <Matrix a="0.81744384765625" b="0.56890869140625" c="-0.56890869140625" d="0.81744384765625" tx="107.7" ty="-270.8"/>
                   </matrix>
@@ -3024,7 +3024,7 @@ if (_parent.性别 === "女")
             </DOMFrame>
             <DOMFrame index="196" duration="10" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/刀" selected="true" centerPoint3DX="148.05" centerPoint3DY="-68.85">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/刀" centerPoint3DX="148.05" centerPoint3DY="-68.85">
                   <matrix>
                     <Matrix a="0.81744384765625" b="0.56890869140625" c="-0.56890869140625" d="0.81744384765625" tx="105.7" ty="-268.8"/>
                   </matrix>
@@ -3036,7 +3036,7 @@ if (_parent.性别 === "女")
             </DOMFrame>
             <DOMFrame index="206" duration="11" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/刀" selected="true" centerPoint3DX="149.25" centerPoint3DY="-73.45">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/刀" centerPoint3DX="149.25" centerPoint3DY="-73.45">
                   <matrix>
                     <Matrix a="0.81744384765625" b="0.56890869140625" c="-0.56890869140625" d="0.81744384765625" tx="106.7" ty="-273.8"/>
                   </matrix>
@@ -3048,7 +3048,7 @@ if (_parent.性别 === "女")
             </DOMFrame>
             <DOMFrame index="217" duration="13" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/刀" selected="true" centerPoint3DX="146.55" centerPoint3DY="-68.85">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/刀" centerPoint3DX="146.55" centerPoint3DY="-68.85">
                   <matrix>
                     <Matrix a="0.81744384765625" b="0.56890869140625" c="-0.56890869140625" d="0.81744384765625" tx="104.2" ty="-268.8"/>
                   </matrix>
@@ -3072,7 +3072,7 @@ if (_parent.性别 === "女")
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="长枪" color="#37A8D3" autoNamed="false">
+        <DOMLayer name="长枪" color="#37A8D3" locked="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="30" keyMode="9728">
               <elements>
@@ -3268,7 +3268,7 @@ if (_parent.性别 === "女")
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 36" color="#DD04C3">
+        <DOMLayer name="Layer 36" color="#DD04C3" locked="true">
           <frames>
             <DOMFrame index="0" duration="231" keyMode="9728">
               <elements>

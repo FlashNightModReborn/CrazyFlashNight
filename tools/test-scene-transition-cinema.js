@@ -288,7 +288,8 @@ async function setupPage(browser, options = {}) {
             });
             checks++;
 
-            // 2c. Verify disabled university_campus is never picked during normal initial/cycle selection
+            // 2c. Verify early-game rotation skips sectors with only hidden portraits,
+            // late-game unlocks university/wasteland_outbreak, and a_corps never leaks to other sectors
             await page.evaluate(() => {
                 window.__prevTiming = window.__CINEMA_TIMING__;
                 window.__CINEMA_TIMING__ = { total: 1, stepMs: 15, holdFullMs: 15, switchFadeMs: 0 };
@@ -302,14 +303,57 @@ async function setupPage(browser, options = {}) {
                 }
             });
             await post(snapshot('cover', 1, { requestId: 'tr:20b', imageId: '过场1' }));
-            await page.waitForFunction(() => window.TransitionCinema.status().switchCount >= 6, null, { timeout: 10000 });
+            await page.waitForFunction(() => window.TransitionCinema.status().switchCount >= 8, null, { timeout: 10000 });
             const seenBgs = await page.evaluate(() => {
                 if (window.__bgObserver) window.__bgObserver.disconnect();
                 window.__CINEMA_TIMING__ = window.__prevTiming;
                 return window.__seenCinemaBgs;
             });
-            assert.ok(seenBgs.length >= 6, 'Expected at least 6 background transitions');
-            assert.equal(seenBgs.some(u => u.includes('university_campus.webp')), false, 'Disabled university_campus must stay out of random rotation');
+            assert.ok(seenBgs.length >= 8, 'Expected at least 8 background transitions');
+            const earlyBlockedBgs = [
+                'university_campus.webp',
+                'base_gate_hospital.webp',
+                'fallen_sewer_gate.webp',
+                'base_gate_waterworks.webp',
+                'base_gate_bus_yard.webp',
+                'base_gate_ring_road.webp'
+            ];
+            for (const blockedFile of earlyBlockedBgs) {
+                assert.equal(seenBgs.some(u => u.includes(blockedFile)), false, `Early-game rotation must skip hidden-portrait background ${blockedFile}`);
+            }
+
+            const poolChecks = await page.evaluate(async () => {
+                const tc = window.TransitionCinema;
+                const early = { chains: { '主线': 0, '大学': 0 }, finishedTasks: [], defeatedUnits: [] };
+                const late = { chains: { '主线': 78, '大学': 15 }, finishedTasks: [], defeatedUnits: [] };
+                const mf = await fetch('assets/transition-cinema/manifest.json').then(r => r.json());
+                const aCorpsSet = new Set(
+                    Object.keys(mf.portraits).filter(k => mf.portraits[k].sector === 'a_corps')
+                );
+                const nonACorpsSectors = Object.keys(mf.sectors).filter(s => s !== 'a_corps');
+                const leaks = [];
+                for (const sec of nonACorpsSectors) {
+                    const bgs = mf.sectors[sec].backgrounds || [];
+                    for (let i = 0; i < 40; i++) {
+                        const bg = bgs[i % bgs.length];
+                        const pk = tc.poolForSector(sec, bg, late);
+                        if (aCorpsSet.has(pk)) leaks.push({ sec, bg, pk });
+                    }
+                }
+                const wastelandBgs = ['base_gate_hospital', 'fallen_sewer_gate', 'base_gate_waterworks', 'base_gate_bus_yard', 'base_gate_ring_road'];
+                return {
+                    earlyUni: tc.poolForSector('university', 'university_campus', early),
+                    earlyWasteland: tc.poolForSector('wasteland_outbreak', 'base_gate_waterworks', early),
+                    lateUni: tc.poolForSector('university', 'university_campus', late),
+                    lateWastelandAll: wastelandBgs.map(bg => tc.poolForSector('wasteland_outbreak', bg, late)),
+                    leaks
+                };
+            });
+            assert.equal(poolChecks.earlyUni, '', 'university must yield empty portrait before encounter');
+            assert.equal(poolChecks.earlyWasteland, '', 'wasteland_outbreak must yield empty portrait before encounter');
+            assert.equal(poolChecks.lateUni, '学生妹', 'university must draw 学生妹 once unlocked');
+            assert.deepEqual(poolChecks.lateWastelandAll, ['前治安官', '前治安官', '前治安官', '前治安官', '前治安官'], 'All 5 wasteland_outbreak backgrounds must draw 前治安官');
+            assert.deepEqual(poolChecks.leaks, [], 'a_corps characters must never leak into other sectors');
             checks++;
 
             // Verify auto-pick in university / noah_skynet / blackiron never returns hidden NPCs

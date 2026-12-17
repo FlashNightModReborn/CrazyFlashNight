@@ -104,6 +104,23 @@ $portraitRequiredWebPaths = @(
     'modules\shop-portrait-resolver.js',
     'assets\shop-portraits\manifest.json'
 )
+$sleepRequiredWebPaths = @(
+    'assets\sleep\manifest.json',
+    'assets\sleep\sun.svg',
+    'assets\sleep\moon.svg',
+    'assets\sleep\day-frame.svg',
+    'assets\sleep\night-frame.svg',
+    'assets\sleep\hourglass-day.svg',
+    'assets\sleep\hourglass-night.svg',
+    'assets\sleep\palette.js',
+    'css\sleep\tokens.css'
+)
+$sleepRetiredWebPaths = @(
+    'assets\sleep\day-face.svg',
+    'assets\sleep\night-face.svg',
+    'assets\sleep\day-card.svg',
+    'assets\sleep\night-card.svg'
+)
 $requiredWebPathsMatch = [regex]::Match(
     $validatorSource,
     '(?s)\$requiredWebPaths\s*=\s*@\((?<body>.*?)\)\s*\r?\n\s*\$checks\s*\+=\s*New-Cf7RequiredPathsCheck\s+-Name\s+''required-web-runtime-assets''')
@@ -124,6 +141,14 @@ foreach ($relativePath in $jukeboxRequiredWebPaths) {
 foreach ($relativePath in $portraitRequiredWebPaths) {
     Assert-Cf7Test $requiredWebPathsMatch.Groups['body'].Value.Contains("'$relativePath'") `
         "production required-Web-assets must include the portrait runtime asset: $relativePath"
+}
+foreach ($relativePath in $sleepRequiredWebPaths) {
+    Assert-Cf7Test $requiredWebPathsMatch.Groups['body'].Value.Contains("'$relativePath'") `
+        "production required-Web-assets must include the sleep panel asset: $relativePath"
+}
+foreach ($relativePath in $sleepRetiredWebPaths) {
+    Assert-Cf7Test (-not $requiredWebPathsMatch.Groups['body'].Value.Contains("'$relativePath'")) `
+        "production required-Web-assets must not reference retired sleep asset: $relativePath"
 }
 Assert-Cf7Test (-not $requiredWebPathsMatch.Groups['body'].Value.Contains("'modules\jukebox.js'")) `
     'production required-Web-assets must not resurrect retired modules\jukebox.js'

@@ -158,7 +158,7 @@
     settings:clone(model.settings),keys:clone(model.keys),
     defaultKeys:model.keys.map(function(row){return{id:row.id,keyCode:row.keyCode}}),
     allowedKeyCodes:clone(allowed),hostPrefs:clone(model.hostPrefs),
-    challengeMode:model.challengeMode,modeLabel:model.challengeMode?'挑战':'困难',
+    challengeMode:model.challengeMode,modeLabel:model.challengeMode?'挑战':'困难',dayNightClock:{currentMinutes:1290,frozenMinutes:model.settings['暂停昼夜系统']?1290:-1,sceneHold:false},
     cheatHelp:help(),forceControls:{returnBaseAvailable:true,
       tryReviveAvailable:model.reviveAvailable,resurrectionRestricted:false},
     previewActive:previewBaseline!==null,migrationPending:false,keyMigrationNotice:'',

@@ -1,29 +1,37 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="sprite/女变装-裸体脚" itemID="668be6f1-0000064b" linkageExportForAS="true" linkageIdentifier="女变装-裸体脚" lastModified="1720444657">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="sprite/女变装-裸体脚" itemID="668be6f1-0000064b" linkageExportForAS="true" linkageIdentifier="女变装-裸体脚" lastModified="1797431535">
   <timeline>
     <DOMTimeline name="女变装-裸体脚">
       <layers>
-        <DOMLayer name="Layer 1" color="#FA5AF7" current="true" isSelected="true">
+        <DOMLayer name="图层 2" color="#9933CC" current="true" isSelected="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
-                <DOMShape isFloating="true">
+                <DOMShape>
                   <fills>
                     <FillStyle index="1">
-                      <SolidColor color="#CBA389"/>
+                      <SolidColor color="#EBB498"/>
                     </FillStyle>
                   </fills>
                   <strokes>
                     <StrokeStyle index="1">
-                      <SolidStroke scaleMode="normal">
+                      <SolidStroke scaleMode="normal" weight="0.8">
                         <fill>
-                          <SolidColor color="#5F3F29"/>
+                          <SolidColor color="#4F2A11"/>
                         </fill>
                       </SolidStroke>
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge fillStyle1="1" strokeStyle="1" edges="!51 -173|216 -2!216 -2|416 228!416 228|686 368!686 368[754 421 696 488!696 488[549 623 406 608!406 608[157 628 16 548!16 548[-94 411 -284 328!-284 328[-439 345 -584 278!-584 278[-754 93 -604 -162"/>
-                    <Edge fillStyle1="1" edges="!-604 -162|-593 -160!-593 -160[-526 -427 -377 -475!-377 -475[-229 -524 51 -173"/>
+                    <Edge fillStyle1="1" edges="!-601 -208S2[-485 -447 -409 -499!-409 -499[-286 -592 -48 -295"/>
+                    <Edge fillStyle1="1" strokeStyle="1" edges="!-48 -295S6[154 13 452 262!452 262[972 479 573 606!573 606[282 750 -94 450!-94 450[-174 336 -352 315!-352 315[-488 320 -601 242!-601 242[-764 130 -601 -208"/>
+                    <Edge cubics="!-601 -208(;-524,-367 -460,-464 -409,-499q-601 -208Q-485 -447q-409 -499);"/>
+                    <Edge cubics="!-409 -499(;-327,-561 -207,-493 -48,-295q-409 -499Q-286 -592q-48 -295);"/>
+                    <Edge cubics="!-94 450(;-147,374 -233,329 -352,315q-94 450Q-174 336q-352 315);"/>
+                    <Edge cubics="!-352 315(;-443,318 -526,294 -601,242q-352 315Q-488 320q-601 242);"/>
+                    <Edge cubics="!452 262(;799,407 839,521 573,606q452 262Q972 479q573 606);"/>
+                    <Edge cubics="!-48 -295(;87,-90 253,96 452,262q-48 -295Q154 13q452 262);"/>
+                    <Edge cubics="!573 606(;379,702 157,650 -94,450q573 606Q282 750q-94 450);"/>
+                    <Edge cubics="!-601 242(;-710,167 -710,17 -601,-208q-601 242Q-764 130q-601 -208);"/>
                   </edges>
                 </DOMShape>
               </elements>

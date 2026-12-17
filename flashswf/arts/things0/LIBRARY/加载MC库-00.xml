@@ -13,14 +13,14 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 6" color="#36E1A6" current="true" isSelected="true">
+        <DOMLayer name="Layer 6" color="#36E1A6">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements/>
             </DOMFrame>
             <DOMFrame index="1" duration="7" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="sprite/女头像" selected="true" centerPoint3DX="-27.35" centerPoint3DY="155.15">
+                <DOMSymbolInstance libraryItemName="sprite/女头像" centerPoint3DX="-27.35" centerPoint3DY="155.15">
                   <matrix>
                     <Matrix tx="-50.45" ty="128.4"/>
                   </matrix>
@@ -144,7 +144,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 11" color="#2DD9FC">
+        <DOMLayer name="Layer 11" color="#2DD9FC" current="true" isSelected="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
@@ -163,7 +163,7 @@
             </DOMFrame>
             <DOMFrame index="1" duration="7" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角-男" centerPoint3DX="521.3" centerPoint3DY="756.9">
+                <DOMSymbolInstance libraryItemName="主角-男" selected="true" centerPoint3DX="521.3" centerPoint3DY="756.9">
                   <matrix>
                     <Matrix tx="-260.55" ty="243.05"/>
                   </matrix>

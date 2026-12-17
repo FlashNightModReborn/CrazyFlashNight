@@ -1296,6 +1296,38 @@
         refreshPerformanceControls();
     }
 
+    // 昼夜三态：映射到既有“开启/暂停昼夜系统”两个存档设置；设置页只读显示时刻，不提供调时入口。
+    var DAY_NIGHT_MODES = [
+        {value:'flowing', label:'流动', sub:'时间照常推进', tooltip:'昼夜随时间推进，光影与夜间收益随之变化'},
+        {value:'frozen', label:'定格', sub:'停在某一时刻', tooltip:'时间停在当前时刻（或床铺选好的时刻），随存档保存'},
+        {value:'always_day', label:'恒昼', sub:'始终白天', tooltip:'关闭昼夜变化，场景固定为白天光照'}
+    ];
+    function formatClockMinutes(value) {
+        if (typeof value !== 'number' || !isFinite(value)) return '—';
+        return String(Math.floor(value / 60)).padStart(2, '0') + ':' + String(value % 60).padStart(2, '0');
+    }
+    function dayNightModeField() {
+        var row = node('div', 'settings-field settings-field-daynight');
+        var copy = node('span', 'settings-field-copy');
+        copy.appendChild(node('b', '', '昼夜模式'));
+        var clock = _snapshot && _snapshot.dayNightClock;
+        var savedMode = SettingsRuntime.dayNightMode(_snapshot && _snapshot.settings);
+        var parts = [];
+        if (clock && clock.currentMinutes !== null) parts.push((savedMode === 'always_day' ? '游戏内固定白天' : '当前 ' + formatClockMinutes(clock.currentMinutes)));
+        if (savedMode === 'frozen' && clock && clock.frozenMinutes !== null) parts.push('定格于 ' + formatClockMinutes(clock.frozenMinutes));
+        if (clock && clock.sceneHold) parts.push('本场景临时停表');
+        copy.appendChild(node('small', 'settings-daynight-clock', parts.length ? parts.join(' · ') + '。调整时刻请到宿舍床铺。' : '调整时刻请到宿舍床铺。'));
+        row.appendChild(copy);
+        var group = segmentedGroup(DAY_NIGHT_MODES, SettingsRuntime.dayNightMode(_draft.settings), function(mode) {
+            SettingsRuntime.applyDayNightMode(_draft.settings, mode);
+            syncSegmentedGroup(group, mode);
+            changed();
+        }, 'settings-daynight-modes');
+        group.setAttribute('aria-label', '昼夜模式');
+        row.appendChild(group);
+        return row;
+    }
+
     function renderWorldAndPortraitSection() {
         var box = section('游戏内画面与立绘',
             '以下设置归属角色存档，修改后点击右下角“应用并保存”即可生效并保存。',
@@ -1304,23 +1336,11 @@
 
         var split = node('div', 'settings-world-portrait-grid');
 
-        // 左：阴影 / 视觉元素 / 昼夜循环与从属开关
+        // 左：阴影 / 视觉元素 / 昼夜三态模式
         var toggles = node('div', 'settings-world-toggles');
         toggles.appendChild(checkbox('是否阴影', '角色阴影', '', null, '关闭可在大量单位同屏时减轻 Flash 绘制压力'));
         toggles.appendChild(checkbox('是否视觉元素', '场景视觉元素', '', null, '控制场景装饰特效与部分非关键粒子'));
-
-        var dayNightOn = _draft.settings['开启昼夜系统'] === true;
-        toggles.appendChild(checkbox('开启昼夜系统', '昼夜循环', '', function() {
-            renderCurrentTab();
-        }, '开启场景日夜时间推进与环境色温变化'));
-
-        var pauseRow = checkbox('暂停昼夜系统', '暂停昼夜变化', '', null,
-            dayNightOn ? '冻结当前时段光影，不再随时间推移变化' : '需先开启上方的“昼夜循环”');
-        pauseRow.classList.add('settings-field-subordinate');
-        var pauseInput = pauseRow.querySelector('input[type="checkbox"]');
-        if (pauseInput) pauseInput.disabled = !dayNightOn;
-        pauseRow.classList.toggle('is-disabled', !dayNightOn);
-        toggles.appendChild(pauseRow);
+        toggles.appendChild(dayNightModeField());
         split.appendChild(toggles);
 
         // 右：Andy Law 对话立绘风格双图实拍对比（直读已随包 dialogue-portraits）
@@ -2931,6 +2951,8 @@
                 _previewActive = false;
                 _snapshot.migrationPending = response.migrationPending === true;
                 _snapshot.keyMigrationNotice = String(response.keyMigrationNotice || '');
+                if (response.dayNightClock !== undefined)
+                    _snapshot.dayNightClock = SettingsRuntime.normalizeDayNightClock(response.dayNightClock);
                 _saveRetry.hidden = response.durable === true;
                 savedCleanly = response.durable === true;
                 setStatus(savedCleanly ? '设置已应用并持久化。' : '设置已生效，但未能保存到存档；请重试保存。',

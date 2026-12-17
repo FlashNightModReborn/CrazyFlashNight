@@ -439,3 +439,65 @@ test('non-equipment data follows the legacy stats selector, including explicit-n
     i.projection.baselineData = null;
     assert.throws(() => E.buildTooltip(i, c), /missing_baseline_data/);
 });
+
+test('bulletDisplayNames resolves default bullet display names while honoring bulletrename overrides', () => {
+    const c = catalog();
+    c.bulletDisplayNames = {
+        次级穿刺子弹: '常规穿甲弹',
+        新穿刺弹: '特制穿甲弹'
+    };
+    c.items.gun.data.bullet = '次级穿刺子弹';
+
+    const fallbackRes = E.buildProjection(input(c, 'gun', { presentation: 'native' }), c);
+    assert.equal(fallbackRes.document.magazine.ammo, '常规穿甲弹');
+    assert.ok(fallbackRes.introHTML.includes('子弹类型：常规穿甲弹'), fallbackRes.introHTML);
+
+    c.items.gun.data.bulletrename = '自定义穿甲弹';
+    const renamedRes = E.buildProjection(input(c, 'gun', { presentation: 'native' }), c);
+    assert.equal(renamedRes.document.magazine.ammo, '自定义穿甲弹');
+    assert.ok(renamedRes.introHTML.includes('子弹类型：自定义穿甲弹'), renamedRes.introHTML);
+
+    delete c.items.gun.data.bulletrename;
+    const moddedRes = E.buildProjection(input(c, 'gun', {
+        presentation: 'native',
+        value: { level: 1, mods: [] },
+        projection: {
+            calculated: {
+                ...c.items.gun,
+                data: { ...c.items.gun.data, bullet: '新穿刺弹' }
+            }
+        }
+    }), c);
+    assert.equal(moddedRes.document.magazine.ammo, '特制穿甲弹');
+    assert.ok(moddedRes.introHTML.includes("特制穿甲弹</FONT> (←常规穿甲弹)<BR>"), moddedRes.introHTML);
+
+    const ctx = { input: { version: 1, kind: 'item' }, catalog: c, projection: {} };
+    const overrideLines = [];
+    E.UseSwitchStatsBuilder.buildStatBlock(ctx, overrideLines, { override: { bullet: '次级穿刺子弹' } }, '');
+    assert.ok(overrideLines.join('').includes('子弹类型 → 常规穿甲弹'), overrideLines.join(''));
+    const overrideRenameLines = [];
+    E.UseSwitchStatsBuilder.buildStatBlock(ctx, overrideRenameLines, {
+        override: { bullet: '次级穿刺子弹', bulletrename: '专用穿甲弹' }
+    }, '');
+    assert.ok(overrideRenameLines.join('').includes('子弹类型 → 专用穿甲弹'), overrideRenameLines.join(''));
+
+    const subHtml = E.TooltipTextBuilder.buildSubweaponInfo({
+        input: { version: 1, kind: 'item' },
+        catalog: c,
+        projection: {
+            subweapon: {
+                name: '测试副武器', capacity: 6, reserveName: '00号鹿弹',
+                cd: 500, power: 120, bullet: '次级穿刺子弹', consumeMode: 'onLoadGroup', clipCostPerLoad: 1
+            }
+        }
+    }).join('');
+    assert.ok(subHtml.includes('子弹常规穿甲弹'), subHtml);
+
+    c.items.gun.data.bullet = 'toString';
+    const protoRes = E.buildProjection(input(c, 'gun', { presentation: 'native' }), c);
+    assert.equal(protoRes.document.magazine.ammo, 'toString');
+    assert.ok(protoRes.introHTML.includes('子弹类型：toString'), protoRes.introHTML);
+
+    const badCatalog = { ...catalog(), bulletDisplayNames: [] };
+    assert.throws(() => E.buildTooltip(input(badCatalog, 'gun'), badCatalog), /invalid_catalog_bulletDisplayNames/);
+});

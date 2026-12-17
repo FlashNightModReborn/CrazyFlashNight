@@ -81,7 +81,7 @@ function main() {
 
     assert.equal(manifest.schema, 'cf7.transition-cinema.v2');
     assert.equal(manifest.version, 2);
-    assert.equal(manifest.bgCount, 25);
+    assert.equal(manifest.bgCount, 34);
     assert.equal(manifest.portraitCount, 24);
     assert.equal(EXPECTED_EXCLUDED.size, 62);
 
@@ -89,7 +89,7 @@ function main() {
     assert.deepEqual(new Set(excludedList), EXPECTED_EXCLUDED, 'excludedPortraits must match exact 62-NPC exclusion list');
 
     const bgEntries = Object.entries(manifest.backgrounds || {});
-    assert.equal(bgEntries.length, 25, 'Expected exactly 25 background entries');
+    assert.equal(bgEntries.length, 34, 'Expected exactly 34 background entries');
     const sectorEntries = Object.entries(manifest.sectors || {});
     assert.equal(sectorEntries.length, 10, 'Expected exactly 10 sectors');
     const portraitList = Object.entries(manifest.portraits || {});
@@ -187,6 +187,9 @@ function main() {
         for (const gk of (sec.guestPool || [])) {
             assert.equal(EXPECTED_EXCLUDED.has(gk), false, `Sector ${secId}: guestPool contains excluded portrait ${gk}`);
             assert.ok(Object.hasOwn(manifest.portraits, gk), `Sector ${secId}: guestPool missing portrait ${gk}`);
+            if (secId !== 'a_corps') {
+                assert.notEqual(manifest.portraits[gk].sector, 'a_corps', `Sector ${secId}: guestPool must not contain a_corps portrait ${gk}`);
+            }
         }
         const totalAvailableForSector = sectorPortraitCount[secId] + (sec.guestPool ? sec.guestPool.length : 0);
         if (sec.disabled === true) {
@@ -196,7 +199,13 @@ function main() {
             assert.ok(totalAvailableForSector > 0, `Sector ${secId} has zero primary and guest portraits`);
         }
     }
-    assert.ok(activeBgCount > 0, 'Expected at least 1 active cinema background');
+    assert.equal(activeBgCount, 34, 'Expected all 34 cinema backgrounds to be enabled');
+    assert.notEqual(manifest.sectors.university.disabled, true, 'university sector must be enabled');
+    assert.notEqual(manifest.backgrounds.university_campus.disabled, true, 'university_campus background must be enabled');
+    assert.equal(manifest.portraits['学生妹'].sector, 'university', '学生妹 must belong to university sector');
+    assert.equal(manifest.portraits['前治安官'].sector, 'wasteland_outbreak', '前治安官 must belong to wasteland_outbreak sector');
+    assert.equal(manifest.portraits['丽丽丝'].sector, 'a_corps', '丽丽丝 must belong to a_corps sector');
+    assert.equal(manifest.portraits['格格巫'].sector, 'a_corps', '格格巫 must belong to a_corps sector');
 
     const catalogIds = loadCatalogIds();
     const routes = manifest.imageIdRoutes || {};

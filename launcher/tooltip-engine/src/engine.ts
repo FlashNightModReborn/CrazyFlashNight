@@ -12,6 +12,8 @@ namespace TooltipEngine {
         for (const field of ['items', 'mods', 'recipes', 'recipesUsing', 'magicDamageTypes']) {
             if (!isMap(value[field])) throw new InputError('invalid_catalog_' + field);
         }
+        if (value.bulletDisplayNames !== undefined && !isMap(value.bulletDisplayNames))
+            throw new InputError('invalid_catalog_bulletDisplayNames');
         if (!isMap(value.levelStatList) && !Array.isArray(value.levelStatList)) throw new InputError('invalid_catalog_levels');
     }
     /** Own-property validation is shared by direct Node callers and the ClearScript entry. */

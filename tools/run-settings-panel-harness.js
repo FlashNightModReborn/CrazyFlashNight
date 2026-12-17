@@ -609,4 +609,20 @@ test('v2 contradictory durability cannot admit a retry or a new intent',()=> {
   response.requiresReconcile=false;response.outcome.durable=true;assert.equal(runtime.parseAuthority(response),null);
   response.outcome.durable=false;response.outcome.confirmation='flush_true';assert.equal(runtime.parseAuthority(response),null);
 });
+test('day-night tri-state maps both stored switches and clears pause for always-day',()=> {
+  const settings={'开启昼夜系统':false,'暂停昼夜系统':true};
+  assert.equal(runtime.dayNightMode(settings),'always_day');
+  runtime.applyDayNightMode(settings,'flowing');assert.deepEqual(settings,{'开启昼夜系统':true,'暂停昼夜系统':false});
+  runtime.applyDayNightMode(settings,'frozen');assert.equal(runtime.dayNightMode(settings),'frozen');
+  runtime.applyDayNightMode(settings,'always_day');
+  assert.deepEqual(settings,{'开启昼夜系统':false,'暂停昼夜系统':false},'D12: always-day never keeps a hidden freeze');
+  runtime.applyDayNightMode(settings,'flowing');assert.equal(runtime.dayNightMode(settings),'flowing');
+});
+test('day-night clock projection is optional and read-only',()=> {
+  assert.equal(runtime.normalizeDayNightClock(undefined),null);
+  assert.deepEqual(runtime.normalizeDayNightClock({currentMinutes:1290,frozenMinutes:-1}),
+    {currentMinutes:1290,frozenMinutes:null,sceneHold:false});
+  assert.deepEqual(runtime.normalizeDayNightClock({currentMinutes:'9',frozenMinutes:0,sceneHold:true}),
+    {currentMinutes:null,frozenMinutes:0,sceneHold:true});
+});
 process.stdout.write("Settings panel harness: " + passed + "/" + passed + " passed\n");

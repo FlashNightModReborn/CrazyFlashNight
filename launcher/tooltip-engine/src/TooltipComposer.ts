@@ -136,12 +136,12 @@ namespace TooltipEngine {
             var out: any = { name: String(displayName) };
             if (as2NotEqual(clipData.icon, undefined) && as2NotEqual(clipData.icon, ""))
                 out.icon = String(clipData.icon);
-            var baseBullet: string = data.bulletrename ? data.bulletrename : data.bullet;
+            var baseBullet: string = lookupBulletDisplayName(ctx, data.bullet, data.bulletrename);
             var finalBullet: string = baseBullet;
             if (as2NotEqual(baseItem, null) && as2NotEqual(baseItem.getData, undefined) && (as2Greater(upgradeLevel, 1) || value.mods)) {
                 var bulletData: any = baseItem.getData().data;
                 if (as2NotEqual(bulletData, null) && bulletData.bullet) {
-                    finalBullet = bulletData.bulletrename ? bulletData.bulletrename : bulletData.bullet;
+                    finalBullet = lookupBulletDisplayName(ctx, bulletData.bullet, bulletData.bulletrename);
                 }
             }
             if (as2NotEqual(finalBullet, null) && as2NotEqual(finalBullet, ""))
