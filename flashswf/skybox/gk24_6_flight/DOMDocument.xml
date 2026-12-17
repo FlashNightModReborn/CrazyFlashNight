@@ -1,0 +1,17 @@
+<DOMDocument xmlns="http://ns.adobe.com/xfl/2008/" width="1024" height="576" frameRate="30" currentTimeline="1" xflVersion="2.2" creatorInfo="Adobe Flash Professional CS6" platform="Windows" majorVersion="12" buildNumber="481" nextSceneIdentifier="2">
+<media><DOMBitmapItem name="gk24_6_flight.png" itemID="e756b8bd-00000001" sourceExternalFilepath="./LIBRARY/gk24_6_flight.png" externalFileSize="4899" allowSmoothing="true" useImportedJPEGData="false" compressionType="lossless" originalCompressionType="lossless" href="gk24_6_flight.png" bitmapDataHRef="M 1 1797200000.dat" frameRight="3040" frameBottom="1680"/></media>
+<symbols><Include href="flyer.xml" itemIcon="1" loadImmediate="false" itemID="e756b8bd-00000002"/></symbols><timelines><DOMTimeline name="场景 1"><layers>
+  <DOMLayer name="脚本" color="#5599BB"><frames><DOMFrame index="0" duration="1" keyMode="9728"><Actionscript><script><![CDATA[stop();
+this.phase=1;
+// 后景只负责本层内的飞行。摄像机视差由天空盒统一处理。
+this.onEnterFrame=function():Void {
+    if(_root.暂停 || !_root.启用后景)return;
+    this.f0._x=1750-((1247+this.phase*1880/1590)%1880);
+    this.f1._x=1750-((822+this.phase*1880/1350)%1880);
+    this.f2._x=1750-((534+this.phase*1880/1110)%1880);
+    this.phase++;
+};]]></script></Actionscript><elements></elements></DOMFrame></frames></DOMLayer>
+  <DOMLayer name="f2" color="#5599BB"><frames><DOMFrame index="0" duration="1" keyMode="9728"><elements><DOMSymbolInstance libraryItemName="flyer" name="f2"><matrix><Matrix a="1.01894998" b="-0.04627025" c="0.04627025" d="1.01894998" tx="1216" ty="-63"/></matrix><color><Color alphaMultiplier="0.86"/></color></DOMSymbolInstance></elements></DOMFrame></frames></DOMLayer>
+  <DOMLayer name="f1" color="#5599BB"><frames><DOMFrame index="0" duration="1" keyMode="9728"><elements><DOMSymbolInstance libraryItemName="flyer" name="f1"><matrix><Matrix a="0.75733457" b="0.06359516" c="-0.06359516" d="0.75733457" tx="928" ty="-60"/></matrix><color><Color alphaMultiplier="0.74"/></color></DOMSymbolInstance></elements></DOMFrame></frames></DOMLayer>
+  <DOMLayer name="f0" color="#5599BB"><frames><DOMFrame index="0" duration="1" keyMode="9728"><elements><DOMSymbolInstance libraryItemName="flyer" name="f0"><matrix><Matrix a="0.4789447" b="-0.03181147" c="0.03181147" d="0.4789447" tx="503" ty="-44"/></matrix><color><Color alphaMultiplier="0.53"/></color></DOMSymbolInstance></elements></DOMFrame></frames></DOMLayer>
+</layers></DOMTimeline></timelines></DOMDocument>

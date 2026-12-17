@@ -721,6 +721,27 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer {
         return 装备;
     }
 
+    /** 只预装入场外观。复用同一件 BaseItem，留到正式初始化才装载属性和生命周期。 */
+    public static function prepareArrivalAppearance(target:MovieClip):Void {
+        if (target.hasDressup !== true) return;
+        var level:Number = getEquipmentDefaultLevel(target.等级, target.名字);
+        for (var key:String in equipmentKeys) {
+            if (!target[key]) continue;
+            var item:BaseItem = loadEquipment(target, key, level);
+            if (item == null) continue;
+            target[key] = item;
+            var data:Object = item.getData();
+            target[equipmentKeys[key]] = data;
+            // 仅读取装扮名，避免在正式装配前把物品数据直接挂成可写战斗属性。
+            if (weaponKeys[key]) {
+                var art:Object = data.data;
+                target[weaponKeys[key]] = {dressup:art.dressup, dressup1:art.dressup1,
+                    dressup2:art.dressup2, dressup3:art.dressup3, bladeCount:art.bladeCount};
+            }
+        }
+        updateDressupKeys(target);
+    }
+
     public static function loadHeroEquipment(target:MovieClip, equipKey:String):BaseItem{
         return _root.物品栏.装备栏.getItem(equipKey);
     }

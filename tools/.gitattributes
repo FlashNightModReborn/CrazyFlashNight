@@ -1,0 +1,10 @@
+# The vector and XFL manifests in these tools are checked byte for byte.
+/deep-zone-route/art/*.svg text eol=lf
+/deep-zone-route/*.json text eol=lf
+/deep-zone-s06/art/**/*.svg text eol=lf
+/deep-zone-s06/**/*.json text eol=lf
+/deep-zone-sector24/art/*.svg text eol=lf
+/deep-zone-sector24/**/*.json text eol=lf
+
+# This B03b source is verified against the original archive. Keep its four indented empty lines.
+/deep-zone-s06/art/parts/08-G08.svg whitespace=-blank-at-eol

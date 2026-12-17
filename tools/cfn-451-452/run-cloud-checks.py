@@ -58,8 +58,6 @@ for name, command in checks:
         code = 124
     (out / (name + ".log")).write_text(log, encoding="utf-8")
     status = "PASS" if code == 0 else "FAIL"
-    if name == "asloader-module-source-check" and code != 0 and "ValueError: Missing owned class: CfxA24Patch" in log:
-        status = "BLOCKED_BASELINE_MISSING_SOURCE"
     results.append({"name": name, "command": command, "exit_code": code, "status": status,
                     "seconds": round(time.monotonic()-started, 3), "log": name + ".log"})
     print(name + ": " + status, flush=True)

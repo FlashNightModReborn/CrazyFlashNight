@@ -1,0 +1,819 @@
+{
+  "release": "https://github.com/FlashNightModReborn/cf7-evidence/releases/download/deep-zone-indoor-svg-refs-20261215-v1/CFN-deep-zone-indoor-svg-refs-20261215-v1.zip",
+  "sha256": "46994d7b9298d9b4b41a9c48cf7b280f75ecda726b7d34c72bef4ea68b4330ab",
+  "sources": {
+    "t600_steel_stand": {
+      "path": "02_terminators_t700_t600/t600_steel_stand.svg",
+      "sha256": "46a3cb10201c3234e8be1123304642beaf151b545b71dcbe9970fa483591370d"
+    },
+    "07-silence": {
+      "path": "05_deep_zone_seam_context/room7_s06_parts/07-silence.svg",
+      "sha256": "1ab10b8884d28075adc1d459a67504efe02bb456b1cd4eb4d8704f190c698555"
+    },
+    "tigr_g05_42_right": {
+      "path": "03_vehicles_and_mechs/tigr_g05_42_right.svg",
+      "sha256": "20a1be0af0966e9c602e31f4cb74f9ac830ef7150302f8a0f209355d9e8d6e94"
+    },
+    "t7t_spider_corpse_wreck": {
+      "path": "03_vehicles_and_mechs/t7t_spider_corpse_wreck.svg",
+      "sha256": "9bf002b1733581486857560753891b2a136289559da0fac2ed10ba30e66633b7"
+    },
+    "moto_terminator_down_wreck": {
+      "path": "03_vehicles_and_mechs/moto_terminator_down_wreck.svg",
+      "sha256": "51413dae8e7170e6839f2c2a773100d48dc8978761740fbde273011b1d90adb2"
+    },
+    "flash_trooper_corpse_a0": {
+      "path": "01_flash_trooper/flash_trooper_corpse_a0.svg",
+      "sha256": "ad3ffd22d25697b892f68aeb6f61310115d764b4f2eb9b1e9cac85f1c1b46ba0"
+    },
+    "flash_trooper_corpse_prone": {
+      "path": "01_flash_trooper/flash_trooper_corpse_prone.svg",
+      "sha256": "ca43967ecde9cc4575e204522f57efdba865f894d136caf867471b9dd03546f9"
+    },
+    "arc_rifle_full": {
+      "path": "01_flash_trooper/parts/arc_rifle_full.svg",
+      "sha256": "ae0699f3c9e54aabdf802eeb8bdcce0727ed41c1477461ac2eac47de898ed8b9"
+    },
+    "flash_trooper_corpse_a1": {
+      "path": "01_flash_trooper/flash_trooper_corpse_a1.svg",
+      "sha256": "537f6fb4a41ecb3539efdbcb6e96d2fff30aa63ad9a501013e2a9be57d3aa942"
+    },
+    "t600_steel_severed_half": {
+      "path": "02_terminators_t700_t600/t600_steel_severed_half.svg",
+      "sha256": "6a6ac488971ac579d579b39779029ecea1b0ae7da3af91b4a478ed3dd8da1e86"
+    },
+    "t700_shattered_a1": {
+      "path": "02_terminators_t700_t600/t700_shattered_a1.svg",
+      "sha256": "8bb921e887c9599320b212c819b6ea6f607e4efbe540caf81211ca61d1eed713"
+    },
+    "t700_severed_half_corpse": {
+      "path": "02_terminators_t700_t600/t700_severed_half_corpse.svg",
+      "sha256": "0b75fe720c3542d1037ae66aa87eda76d6d0a97e218dcc0970229496f12dd071"
+    },
+    "t700_shattered_a0": {
+      "path": "02_terminators_t700_t600/t700_shattered_a0.svg",
+      "sha256": "25fe56a5f639cb713a9cdc7a1468fbda9b9ac770d105012724b28076cc05f2c0"
+    },
+    "helmet_visor": {
+      "path": "01_flash_trooper/parts/helmet_visor.svg",
+      "sha256": "3a1f831bcceef39d4e0549d6104ad03537b25159dc729ad2f70c3dded7df7967"
+    },
+    "chest_capacitor_pack": {
+      "path": "01_flash_trooper/parts/chest_capacitor_pack.svg",
+      "sha256": "351a76de09c0ba02063b1d8aa14680b37b953066997bb880f052662efc018339"
+    },
+    "player": {
+      "path": "CFN-446-A03/t_player.svg#mock_player_figure",
+      "sha256": "e4d7101fa05f902cc1942e2a9842842ad9d780939b538f7bf938e6e9da2f053e"
+    },
+    "t700_rifle_stand": {
+      "path": "02_terminators_t700_t600/t700_rifle_stand.svg",
+      "sha256": "7c403fe2bd5ebcd2b64fa6510062e6903348bfe7052081ae2cc1978cc35010f8"
+    },
+    "moto_terminator_live_side": {
+      "path": "03_vehicles_and_mechs/moto_terminator_live_side.svg",
+      "sha256": "0dfdf58b2148f3e9a93d65ffdf978aab9dfeabcda32a0f61239b8908f310c92e"
+    },
+    "t700_dual_stand": {
+      "path": "02_terminators_t700_t600/t700_dual_stand.svg",
+      "sha256": "24979c10f71c10cfc14559a0fc883ec1fef158b99c22166868b638d0e027cb7a"
+    },
+    "room5_05-crossing": {
+      "path": "05_deep_zone_seam_context/room5_05-crossing.svg",
+      "sha256": "e8fe978d5e24f609be3d9950cd70194c2c6bebd90dc9fb88e1f8c1ba2fefaf2e"
+    },
+    "00_world_scale_ruler_100px_per_m": {
+      "path": "00_world_scale_ruler_100px_per_m.svg",
+      "sha256": "d9dd5e18664effeffb69b0786d7af49be3f84bd6a8aa1c5cc41e164e0a8ac0e8"
+    },
+    "noah_arsenal_corridor_1_BG": {
+      "path": "04_noah_indoor_references/noah_arsenal_corridor_1_BG.png",
+      "sha256": "7d9eeeeb27d1ee52100f617749defca97aef55799287ae85d198f4f95855063d"
+    },
+    "noah_weapons_depot_datacenter_BG": {
+      "path": "04_noah_indoor_references/noah_weapons_depot_datacenter_BG.png",
+      "sha256": "7cc64f5502a96c0d60d1c889d6d47f9009a19125b6582a25bab799d9fd94533d"
+    },
+    "noah_defense_zone_ew_BG": {
+      "path": "04_noah_indoor_references/noah_defense_zone_ew_BG.png",
+      "sha256": "41d45f082d4cfe2f38052b9215e351052d7518ea9be6bcc647cc23d6608d5d6b"
+    },
+    "noah_arsenal_assembly_line_BG": {
+      "path": "04_noah_indoor_references/noah_arsenal_assembly_line_BG.png",
+      "sha256": "ef61c36e7f455a5ce54c09ea4a53d5c3e47b4ebe91518bc9390bc71343b30995"
+    },
+    "noah_arsenal_hub_BG": {
+      "path": "04_noah_indoor_references/noah_arsenal_hub_BG.png",
+      "sha256": "2ec8dd695433c971b20219eeeaf247c85437c0c5eceac4091974eb800f77c50d"
+    },
+    "room4_04-tigr-column": {
+      "path": "05_deep_zone_seam_context/room4_04-tigr-column.png",
+      "sha256": "bbe71b5398354afde372f4e611dc52996babd0f5600d9c1610b4489122e099d3"
+    },
+    "room5_base_plate": {
+      "path": "05_deep_zone_seam_context/room5_base_plate.png",
+      "sha256": "72e7ae678a50bf8ac85c41bd9b701b77218e15dd9c6c854bcdd6f594505d9b19"
+    },
+    "room7_gk24_6_BG_full": {
+      "path": "05_deep_zone_seam_context/room7_gk24_6_BG_full.png",
+      "sha256": "02f10228fefed1a959310ec9e6686f1aa058538e017dbef81e612ddfacd31be7"
+    },
+    "room7_s06_manifest": {
+      "path": "05_deep_zone_seam_context/room7_s06_manifest.json",
+      "sha256": "4a6b065edf43807e4b253e488c2229369f0095c0aed7eae07b6f9651a48a9309"
+    },
+    "room1_to_5_layout": {
+      "path": "05_deep_zone_seam_context/room1_to_5_layout.json",
+      "sha256": "e97a99d74c25d0896ebe6c61322b71507be7f24576240f359f2d5b9d9838f3ca"
+    },
+    "room7_s06_Flight": {
+      "path": "05_deep_zone_seam_context/room7_s06_Flight.json",
+      "sha256": "e5bf8b3d2a4c5f24f26ff47dac6646a86445c1827337671594ca6069c0588bd8"
+    },
+    "room7_s06_Ground": {
+      "path": "05_deep_zone_seam_context/room7_s06_Ground.json",
+      "sha256": "d6ff5865fde74cf7e4ff82d22c3e303acdd4de33def90a97d4565aec79cdb43b"
+    },
+    "room7_s06_Layers": {
+      "path": "05_deep_zone_seam_context/room7_s06_Layers.json",
+      "sha256": "de6baeb575000466f560a9515ee12ab990a0208dcc9dfeb3837927473a31e035"
+    },
+    "provenance": {
+      "path": "provenance.json",
+      "sha256": "5c19b042ded9d3527cf5a0db45fde6444e4d000b2d117201a173ed3a0619a985"
+    },
+    "01-light": {
+      "path": "05_deep_zone_seam_context/room7_s06_parts/01-light.svg",
+      "sha256": "f4bb0bf7473fb872dcb31fd171bef55f95643a9c814cafca53a7f6ad36553eee"
+    },
+    "02-oxide": {
+      "path": "05_deep_zone_seam_context/room7_s06_parts/02-oxide.svg",
+      "sha256": "24dc7bc4771b6ea76582411b876fe779dd87ea56a980f393822456e9e892b1ba"
+    },
+    "03-flight": {
+      "path": "05_deep_zone_seam_context/room7_s06_parts/03-flight.svg",
+      "sha256": "ece525f79fb95262df6f59c7186078ccb611a51274753e4822ca82c7af0c4972"
+    },
+    "04-city": {
+      "path": "05_deep_zone_seam_context/room7_s06_parts/04-city.svg",
+      "sha256": "357004a72eb00650ba126a449fc9e591d2a087c8b7a272feac4d18073296e442"
+    }
+  },
+  "placements": [
+    {
+      "id": "HANG-0",
+      "file": "t600_steel_stand",
+      "role": "hanging-b",
+      "xy": [
+        -1,
+        221
+      ],
+      "rotate": 4,
+      "scale": [
+        0.91,
+        0.91
+      ],
+      "tint": 0.51,
+      "visual_xyxy": [
+        326.66,
+        71.45,
+        384.88,
+        230.72
+      ]
+    },
+    {
+      "id": "HANG-1",
+      "file": "t600_steel_stand",
+      "role": "hanging-a",
+      "xy": [
+        -1,
+        221
+      ],
+      "rotate": -4,
+      "scale": [
+        0.91,
+        0.91
+      ],
+      "tint": 0.51,
+      "visual_xyxy": [
+        683.65,
+        68.69,
+        728.15,
+        217.43
+      ]
+    },
+    {
+      "id": "Tigr42",
+      "file": "tigr_g05_42_right",
+      "role": "door-wedge",
+      "xy": [
+        -86,
+        302
+      ],
+      "rotate": 0,
+      "scale": [
+        -0.41,
+        0.41
+      ],
+      "tint": 0.49,
+      "visual_xyxy": [
+        -368.37,
+        -6.5,
+        196.38,
+        306.31
+      ]
+    },
+    {
+      "id": "spider-wreck",
+      "file": "t7t_spider_corpse_wreck",
+      "role": "rear-wreck",
+      "xy": [
+        744,
+        365
+      ],
+      "rotate": 0,
+      "scale": [
+        1,
+        1
+      ],
+      "tint": 0.26,
+      "visual_xyxy": [
+        496.73,
+        169.86,
+        995.53,
+        365.0
+      ]
+    },
+    {
+      "id": "moto-wreck",
+      "file": "moto_terminator_down_wreck",
+      "role": "rear-wreck",
+      "xy": [
+        1210,
+        352
+      ],
+      "rotate": 4,
+      "scale": [
+        -1,
+        1
+      ],
+      "tint": 0.29,
+      "visual_xyxy": [
+        1034.94,
+        208.84,
+        1383.3,
+        362.2
+      ]
+    },
+    {
+      "id": "flash-1",
+      "file": "flash_trooper_corpse_a0",
+      "role": "flash",
+      "xy": [
+        141,
+        301
+      ],
+      "rotate": 5,
+      "scale": [
+        0.1754,
+        0.1754
+      ],
+      "tint": 0.1,
+      "visual_xyxy": [
+        8.66,
+        335.35,
+        233.79,
+        385.79
+      ]
+    },
+    {
+      "id": "flash-2",
+      "file": "flash_trooper_corpse_prone",
+      "role": "flash",
+      "xy": [
+        291,
+        312
+      ],
+      "rotate": 48,
+      "scale": [
+        -0.1895,
+        0.1895
+      ],
+      "tint": 0.1,
+      "visual_xyxy": [
+        243.65,
+        322.6,
+        406.46,
+        373.5
+      ]
+    },
+    {
+      "id": "dropped-2",
+      "file": "arc_rifle_full",
+      "role": "flash-equipment",
+      "xy": [
+        320,
+        357
+      ],
+      "rotate": 3,
+      "scale": [
+        -0.169,
+        0.169
+      ],
+      "tint": 0.26,
+      "visual_xyxy": [
+        231.85,
+        352.56,
+        319.98,
+        380.5
+      ]
+    },
+    {
+      "id": "flash-3",
+      "file": "flash_trooper_corpse_a1",
+      "role": "flash",
+      "xy": [
+        443,
+        312
+      ],
+      "rotate": 1,
+      "scale": [
+        -0.1754,
+        0.1754
+      ],
+      "tint": 0.1,
+      "visual_xyxy": [
+        447.07,
+        343.86,
+        602.0,
+        392.58
+      ]
+    },
+    {
+      "id": "dropped-3",
+      "file": "arc_rifle_full",
+      "role": "flash-equipment",
+      "xy": [
+        511,
+        377
+      ],
+      "rotate": 3,
+      "scale": [
+        -0.169,
+        0.169
+      ],
+      "tint": 0.26,
+      "visual_xyxy": [
+        422.85,
+        372.56,
+        510.98,
+        400.5
+      ]
+    },
+    {
+      "id": "flash-4",
+      "file": "flash_trooper_corpse_a0",
+      "role": "flash",
+      "xy": [
+        797,
+        314
+      ],
+      "rotate": -2,
+      "scale": [
+        -0.1754,
+        0.1754
+      ],
+      "tint": 0.1,
+      "visual_xyxy": [
+        700.35,
+        348.82,
+        925.86,
+        394.28
+      ]
+    },
+    {
+      "id": "flash-5",
+      "file": "flash_trooper_corpse_prone",
+      "role": "flash",
+      "xy": [
+        1060,
+        331
+      ],
+      "rotate": -35,
+      "scale": [
+        0.1895,
+        0.1895
+      ],
+      "tint": 0.1,
+      "visual_xyxy": [
+        938.61,
+        323.77,
+        1100.08,
+        392.38
+      ]
+    },
+    {
+      "id": "dropped-5",
+      "file": "arc_rifle_full",
+      "role": "flash-equipment",
+      "xy": [
+        1031,
+        361
+      ],
+      "rotate": -3,
+      "scale": [
+        0.169,
+        0.169
+      ],
+      "tint": 0.26,
+      "visual_xyxy": [
+        1031.02,
+        356.56,
+        1119.15,
+        384.5
+      ]
+    },
+    {
+      "id": "flash-6",
+      "file": "flash_trooper_corpse_a1",
+      "role": "flash",
+      "xy": [
+        1552,
+        297
+      ],
+      "rotate": 2,
+      "scale": [
+        0.1754,
+        0.1754
+      ],
+      "tint": 0.1,
+      "visual_xyxy": [
+        1390.42,
+        322.1,
+        1545.44,
+        373.55
+      ]
+    },
+    {
+      "id": "dropped-6",
+      "file": "arc_rifle_full",
+      "role": "flash-equipment",
+      "xy": [
+        1484,
+        362
+      ],
+      "rotate": -3,
+      "scale": [
+        0.169,
+        0.169
+      ],
+      "tint": 0.26,
+      "visual_xyxy": [
+        1484.02,
+        357.56,
+        1572.15,
+        385.5
+      ]
+    },
+    {
+      "id": "broken-1",
+      "file": "t600_steel_severed_half",
+      "role": "shattered",
+      "xy": [
+        255,
+        335
+      ],
+      "rotate": -4,
+      "scale": [
+        1,
+        1
+      ],
+      "tint": 0.23,
+      "visual_xyxy": [
+        194.85,
+        299.75,
+        324.62,
+        346.32
+      ]
+    },
+    {
+      "id": "broken-2",
+      "file": "t700_shattered_a1",
+      "role": "shattered",
+      "xy": [
+        779,
+        289
+      ],
+      "rotate": 1,
+      "scale": [
+        1,
+        1
+      ],
+      "tint": 0.23,
+      "visual_xyxy": [
+        548.35,
+        353.84,
+        823.1,
+        377.38
+      ]
+    },
+    {
+      "id": "broken-3",
+      "file": "t700_severed_half_corpse",
+      "role": "shattered",
+      "xy": [
+        1251,
+        372
+      ],
+      "rotate": 3,
+      "scale": [
+        -1,
+        1
+      ],
+      "tint": 0.23,
+      "visual_xyxy": [
+        1176.92,
+        340.57,
+        1306.99,
+        380.25
+      ]
+    },
+    {
+      "id": "broken-4",
+      "file": "t700_shattered_a0",
+      "role": "shattered",
+      "xy": [
+        1877,
+        263
+      ],
+      "rotate": -3,
+      "scale": [
+        1,
+        1
+      ],
+      "tint": 0.23,
+      "visual_xyxy": [
+        1530.13,
+        318.52,
+        1907.89,
+        359.74
+      ]
+    },
+    {
+      "id": "visor",
+      "file": "helmet_visor",
+      "role": "flash-equipment",
+      "xy": [
+        895,
+        364
+      ],
+      "rotate": 12,
+      "scale": [
+        0.147,
+        0.147
+      ],
+      "tint": 0.18,
+      "visual_xyxy": [
+        892.05,
+        365.53,
+        913.38,
+        391.73
+      ]
+    },
+    {
+      "id": "cap-pack",
+      "file": "chest_capacitor_pack",
+      "role": "flash-equipment",
+      "xy": [
+        1546,
+        327
+      ],
+      "rotate": 18,
+      "scale": [
+        -0.157,
+        0.157
+      ],
+      "tint": 0.18,
+      "visual_xyxy": [
+        1504.38,
+        321.01,
+        1539.99,
+        371.1
+      ]
+    },
+    {
+      "id": "Player",
+      "file": "player",
+      "role": "ACTOR-ONLY",
+      "xy": [
+        202,
+        526
+      ],
+      "rotate": 0,
+      "scale": [
+        1,
+        1
+      ],
+      "tint": 0,
+      "visual_xyxy": [
+        147.58,
+        366.84,
+        245.77,
+        527.0
+      ]
+    },
+    {
+      "id": "T700-R",
+      "file": "t700_rifle_stand",
+      "role": "ACTOR-ONLY",
+      "xy": [
+        476,
+        471
+      ],
+      "rotate": 0,
+      "scale": [
+        -1,
+        1
+      ],
+      "tint": 0,
+      "visual_xyxy": [
+        381.05,
+        305.1,
+        502.46,
+        484.82
+      ]
+    },
+    {
+      "id": "T700-F",
+      "file": "t700_rifle_stand",
+      "role": "ACTOR-ONLY",
+      "xy": [
+        789,
+        574
+      ],
+      "rotate": 0,
+      "scale": [
+        -1,
+        1
+      ],
+      "tint": 0,
+      "visual_xyxy": [
+        694.05,
+        408.1,
+        815.46,
+        587.82
+      ]
+    },
+    {
+      "id": "Moto",
+      "file": "moto_terminator_live_side",
+      "role": "ACTOR-ONLY",
+      "xy": [
+        1111,
+        525
+      ],
+      "rotate": 0,
+      "scale": [
+        -1,
+        1
+      ],
+      "tint": 0,
+      "visual_xyxy": [
+        940.7,
+        354.4,
+        1281.2,
+        525.6
+      ]
+    },
+    {
+      "id": "T700-S",
+      "file": "t700_rifle_stand",
+      "role": "ACTOR-ONLY",
+      "xy": [
+        1445,
+        466
+      ],
+      "rotate": 0,
+      "scale": [
+        -1,
+        1
+      ],
+      "tint": 0,
+      "visual_xyxy": [
+        1350.05,
+        300.1,
+        1471.46,
+        479.82
+      ]
+    },
+    {
+      "id": "T700-D",
+      "file": "t700_dual_stand",
+      "role": "ACTOR-ONLY",
+      "xy": [
+        1773,
+        565
+      ],
+      "rotate": 0,
+      "scale": [
+        -1,
+        1
+      ],
+      "tint": 0,
+      "visual_xyxy": [
+        1651.87,
+        399.1,
+        1799.46,
+        578.82
+      ]
+    }
+  ],
+  "stitch_summary_per_source": {
+    "t600_steel_stand": {
+      "paths": 44,
+      "cycles": 391
+    },
+    "tigr_g05_42_right": {
+      "paths": 5118,
+      "cycles": 6730
+    },
+    "t7t_spider_corpse_wreck": {
+      "paths": 424,
+      "cycles": 674
+    },
+    "moto_terminator_down_wreck": {
+      "paths": 46,
+      "cycles": 517
+    },
+    "flash_trooper_corpse_a0": {
+      "paths": 208,
+      "cycles": 580,
+      "rethreaded": 201
+    },
+    "flash_trooper_corpse_prone": {
+      "paths": 208,
+      "cycles": 580,
+      "rethreaded": 201
+    },
+    "arc_rifle_full": {
+      "paths": 23,
+      "cycles": 112,
+      "rethreaded": 23
+    },
+    "flash_trooper_corpse_a1": {
+      "paths": 210,
+      "cycles": 583,
+      "rethreaded": 201
+    },
+    "t600_steel_severed_half": {
+      "paths": 47,
+      "cycles": 382,
+      "rethreaded": 7,
+      "unchanged_open": 6
+    },
+    "t700_shattered_a1": {
+      "paths": 40,
+      "cycles": 155,
+      "rethreaded": 29,
+      "unchanged_open": 9
+    },
+    "t700_severed_half_corpse": {
+      "paths": 38,
+      "cycles": 236,
+      "rethreaded": 24,
+      "unchanged_open": 12
+    },
+    "t700_shattered_a0": {
+      "paths": 77,
+      "cycles": 382,
+      "rethreaded": 50,
+      "unchanged_open": 23
+    },
+    "helmet_visor": {
+      "paths": 20,
+      "cycles": 59,
+      "rethreaded": 20
+    },
+    "chest_capacitor_pack": {
+      "paths": 21,
+      "cycles": 82,
+      "rethreaded": 20
+    },
+    "t700_rifle_stand": {
+      "paths": 209,
+      "cycles": 602,
+      "rethreaded": 38,
+      "unchanged_open": 20
+    },
+    "moto_terminator_live_side": {
+      "paths": 46,
+      "cycles": 517
+    },
+    "t700_dual_stand": {
+      "paths": 356,
+      "cycles": 878,
+      "rethreaded": 37,
+      "unchanged_open": 21
+    }
+  }
+}

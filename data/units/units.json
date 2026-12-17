@@ -377,9 +377,9 @@
   {
     "id": 25,
     "key": "终结者.标准型",
-    "spritename": "敌人-终结者T800",
+    "spritename": "敌人-终结者T600纯钢骨",
     "level": 5,
-    "name": "终结者",
+    "name": "终结者T600",
     "is_hostile": true,
     "height": 190,
     "data": {
@@ -515,31 +515,6 @@
     }
   },
   {
-    "id": 32,
-    "key": "盗贼.女.雷明登870",
-    "spritename": "主角-男",
-    "level": 8,
-    "name": "盗贼",
-    "is_hostile": null,
-    "height": 165,
-    "data": {
-      "primary": "雷明登870",
-      "secondary": null,
-      "secondary2": null,
-      "melee": null,
-      "grenade": null,
-      "face": "女变装-基本脸型",
-      "hairstyle": "发型-女式-玫红色马尾",
-      "head": null,
-      "body": "盗贼纹身装",
-      "leg": "盗贼褐色皮裤",
-      "hand": null,
-      "foot": "褐色简单皮鞋",
-      "neck": "拦路游寇项链",
-      "gender": "女"
-    }
-  },
-  {
     "id": 31,
     "key": "盗贼.女桩子",
     "spritename": "主角-男",
@@ -561,6 +536,31 @@
       "hand": null,
       "foot": "褐色简单皮鞋",
       "neck": "角斗高手项链",
+      "gender": "女"
+    }
+  },
+  {
+    "id": 32,
+    "key": "盗贼.女.雷明登870",
+    "spritename": "主角-男",
+    "level": 8,
+    "name": "盗贼",
+    "is_hostile": null,
+    "height": 165,
+    "data": {
+      "primary": "雷明登870",
+      "secondary": null,
+      "secondary2": null,
+      "melee": null,
+      "grenade": null,
+      "face": "女变装-基本脸型",
+      "hairstyle": "发型-女式-玫红色马尾",
+      "head": null,
+      "body": "盗贼纹身装",
+      "leg": "盗贼褐色皮裤",
+      "hand": null,
+      "foot": "褐色简单皮鞋",
+      "neck": "拦路游寇项链",
       "gender": "女"
     }
   },
@@ -2595,9 +2595,9 @@
   {
     "id": 162,
     "key": "终结者.T700.常规",
-    "spritename": "敌人-终结者T800",
+    "spritename": "敌人-终结者T600纯钢骨",
     "level": 60,
-    "name": "终结者T700",
+    "name": "终结者T600·AK200",
     "is_hostile": true,
     "height": 180,
     "data": {
@@ -2610,9 +2610,9 @@
   {
     "id": 163,
     "key": "终结者.T750.常规",
-    "spritename": "敌人-终结者T800",
+    "spritename": "敌人-终结者T600纯钢骨",
     "level": 60,
-    "name": "终结者T750",
+    "name": "终结者T600·双管白火铳",
     "is_hostile": true,
     "height": 180,
     "data": {
@@ -2625,9 +2625,9 @@
   {
     "id": 164,
     "key": "终结者.T800.常规",
-    "spritename": "敌人-终结者T800",
+    "spritename": "敌人-终结者T600纯钢骨",
     "level": 60,
-    "name": "终结者T800",
+    "name": "终结者T600·FIM92",
     "is_hostile": true,
     "height": 180,
     "data": {
@@ -2640,9 +2640,9 @@
   {
     "id": 165,
     "key": "终结者.T850.常规",
-    "spritename": "敌人-终结者T800",
+    "spritename": "敌人-终结者T600纯钢骨",
     "level": 60,
-    "name": "终结者T850",
+    "name": "终结者T600·M134暴力版",
     "is_hostile": true,
     "height": 180,
     "data": {
@@ -2655,9 +2655,9 @@
   {
     "id": 166,
     "key": "终结者.T900.常规",
-    "spritename": "敌人-终结者T800",
+    "spritename": "敌人-终结者T600纯钢骨",
     "level": 60,
-    "name": "终结者T900",
+    "name": "终结者T600·极品巨兽",
     "is_hostile": true,
     "height": 180,
     "data": {
@@ -2670,9 +2670,9 @@
   {
     "id": 167,
     "key": "终结者.T950.常规",
-    "spritename": "敌人-终结者T800",
+    "spritename": "敌人-终结者T600纯钢骨",
     "level": 60,
-    "name": "终结者T950",
+    "name": "终结者T600·穿刺QBZ95",
     "is_hostile": true,
     "height": 180,
     "data": {
@@ -2685,9 +2685,9 @@
   {
     "id": 168,
     "key": "终结者.T1000.烈焰B100",
-    "spritename": "敌人-终结者T800",
+    "spritename": "敌人-终结者T600纯钢骨",
     "level": 60,
-    "name": "终结者T1000",
+    "name": "终结者T600·烈焰枪B100",
     "is_hostile": true,
     "height": 180,
     "data": {
@@ -2700,9 +2700,9 @@
   {
     "id": 169,
     "key": "终结者.T700.高大",
-    "spritename": "敌人-终结者T800",
+    "spritename": "敌人-终结者T600纯钢骨",
     "level": 60,
-    "name": "终结者T700",
+    "name": "终结者T600·AK200",
     "is_hostile": true,
     "height": 200,
     "data": {
@@ -2715,9 +2715,9 @@
   {
     "id": 170,
     "key": "终结者.T750.高大",
-    "spritename": "敌人-终结者T800",
+    "spritename": "敌人-终结者T600纯钢骨",
     "level": 60,
-    "name": "终结者T750",
+    "name": "终结者T600·双管白火铳",
     "is_hostile": true,
     "height": 200,
     "data": {
@@ -2730,9 +2730,9 @@
   {
     "id": 171,
     "key": "终结者.T800.高大",
-    "spritename": "敌人-终结者T800",
+    "spritename": "敌人-终结者T600纯钢骨",
     "level": 60,
-    "name": "终结者T800",
+    "name": "终结者T600·FIM92",
     "is_hostile": true,
     "height": 200,
     "data": {
@@ -2745,9 +2745,9 @@
   {
     "id": 172,
     "key": "终结者.T850.高大",
-    "spritename": "敌人-终结者T800",
+    "spritename": "敌人-终结者T600纯钢骨",
     "level": 60,
-    "name": "终结者T850",
+    "name": "终结者T600·M134暴力版",
     "is_hostile": true,
     "height": 200,
     "data": {
@@ -2760,9 +2760,9 @@
   {
     "id": 173,
     "key": "终结者.T900.高大",
-    "spritename": "敌人-终结者T800",
+    "spritename": "敌人-终结者T600纯钢骨",
     "level": 60,
-    "name": "终结者T900",
+    "name": "终结者T600·极品巨兽",
     "is_hostile": true,
     "height": 200,
     "data": {
@@ -2775,9 +2775,9 @@
   {
     "id": 174,
     "key": "终结者.T950.高大",
-    "spritename": "敌人-终结者T800",
+    "spritename": "敌人-终结者T600纯钢骨",
     "level": 60,
-    "name": "终结者T950",
+    "name": "终结者T600·穿刺QBZ95",
     "is_hostile": true,
     "height": 200,
     "data": {
@@ -2790,9 +2790,9 @@
   {
     "id": 175,
     "key": "终结者.T1000.量子能量枪",
-    "spritename": "敌人-终结者T800",
+    "spritename": "敌人-终结者T600纯钢骨",
     "level": 60,
-    "name": "终结者T1000",
+    "name": "终结者T600·量子能量枪",
     "is_hostile": true,
     "height": 200,
     "data": {
@@ -2805,9 +2805,9 @@
   {
     "id": 176,
     "key": "终结者.T1000.烈焰A100",
-    "spritename": "敌人-终结者T800",
+    "spritename": "敌人-终结者T600纯钢骨",
     "level": 60,
-    "name": "终结者T1000",
+    "name": "终结者T600·烈焰枪A100",
     "is_hostile": true,
     "height": 180,
     "data": {
@@ -2820,9 +2820,9 @@
   {
     "id": 177,
     "key": "终结者.狙击巨型",
-    "spritename": "敌人-终结者T800",
+    "spritename": "敌人-终结者T600纯钢骨",
     "level": 60,
-    "name": "终结者",
+    "name": "终结者T600·战术巴雷特",
     "is_hostile": true,
     "height": 230,
     "data": {
@@ -8089,10 +8089,10 @@
     "id": 486,
     "key": "终结者.T600.纯钢骨",
     "spritename": "敌人-终结者T600纯钢骨",
-    "level": 60,
+    "level": 34,
     "name": "终结者T600·纯钢骨",
     "is_hostile": true,
-    "height": 180,
+    "height": 224,
     "data": {
       "primary": "G36",
       "secondary": null,
@@ -8119,14 +8119,14 @@
     "id": 488,
     "key": "终结者.T600.橡胶头",
     "spritename": "敌人-终结者T600橡胶头",
-    "level": 60,
+    "level": 34,
     "name": "终结者T600·橡胶头",
     "is_hostile": true,
-    "height": 180,
+    "height": 224,
     "data": {
       "primary": null,
-      "secondary": "M1911",
-      "secondary2": "M1911",
+      "secondary": "P90",
+      "secondary2": "P90",
       "melee": null
     }
   },
@@ -8149,10 +8149,10 @@
     "id": 490,
     "key": "终结者.T600.织物伪装",
     "spritename": "敌人-终结者T600织物伪装",
-    "level": 60,
+    "level": 34,
     "name": "终结者T600·织物伪装",
     "is_hostile": true,
-    "height": 180,
+    "height": 224,
     "data": {
       "primary": null,
       "secondary": "M134",
@@ -8320,6 +8320,111 @@
     "height": 200,
     "data": {
       "primary": null,
+      "secondary": null,
+      "secondary2": null,
+      "melee": null
+    }
+  },
+  {
+    "id": 502,
+    "key": "天网.禁区T700.喷火",
+    "spritename": "敌人-终结者T700禁区型",
+    "level": 35,
+    "name": "终结者T700·喷火型",
+    "is_hostile": true,
+    "height": 180,
+    "data": {
+      "primary": "战术版喷火器",
+      "secondary": null,
+      "secondary2": null,
+      "melee": null
+    }
+  },
+  {
+    "id": 503,
+    "key": "天网.禁区T700.导弹",
+    "spritename": "敌人-终结者T700禁区型",
+    "level": 35,
+    "name": "终结者T700·导弹型",
+    "is_hostile": true,
+    "height": 200,
+    "data": {
+      "primary": "战术版FIM92",
+      "secondary": null,
+      "secondary2": null,
+      "melee": null
+    }
+  },
+  {
+    "id": 504,
+    "key": "天网.禁区T700.双机枪",
+    "spritename": "敌人-终结者T700禁区型",
+    "level": 35,
+    "name": "终结者T700·重装型",
+    "is_hostile": true,
+    "height": 180,
+    "data": {
+      "primary": null,
+      "secondary": "M134",
+      "secondary2": "M134",
+      "melee": null
+    }
+  },
+  {
+    "id": 505,
+    "key": "终结者.T700.半截",
+    "spritename": "敌人-终结者T700半截",
+    "level": 60,
+    "name": "损毁终结者T700",
+    "is_hostile": true,
+    "height": 180,
+    "data": {
+      "primary": null,
+      "secondary": null,
+      "secondary2": null,
+      "melee": null
+    }
+  },
+  {
+    "id": 506,
+    "spritename": "敌人-终结者猎杀摩托",
+    "level": 35,
+    "name": "猎杀摩托",
+    "is_hostile": true,
+    "height": 175,
+    "data": {
+      "primary": null,
+      "secondary": null,
+      "secondary2": null,
+      "melee": null
+    },
+    "key": "天网.猎杀摩托"
+  },
+  {
+    "id": 507,
+    "spritename": "敌人-天网T7T蜘蛛机甲",
+    "level": 35,
+    "name": "T7T蜘蛛机甲",
+    "is_hostile": true,
+    "height": 175,
+    "data": {
+      "primary": null,
+      "secondary": null,
+      "secondary2": null,
+      "melee": null
+    },
+    "key": "天网.T7T蜘蛛机甲"
+  },
+  {
+    "id": 508,
+    "key": "天网.禁区T700.步枪",
+    "spritename": "敌人-终结者T700禁区型",
+    "level": 35,
+    "name": "终结者T700",
+    "is_hostile": true,
+    "height": 180,
+    "data": {
+      "primary": "战术版AK200",
       "secondary": null,
       "secondary2": null,
       "melee": null

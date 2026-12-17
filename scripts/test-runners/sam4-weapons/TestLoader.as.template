@@ -4,4 +4,7 @@
 trace("FocusedTestRunId sam4-weapons Start: __FOCUSED_RUN_ID__");
 org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTest.runAllTests();
 org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannonTest.runAllTests();
+org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xl2Test.runAllTests();
+org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4A24Test.runAllTests();
+org.flashNight.arki.render.Sam4ProjectileTrailTest.runAllTests();
 trace("FocusedTestRunId sam4-weapons Complete: __FOCUSED_RUN_ID__");

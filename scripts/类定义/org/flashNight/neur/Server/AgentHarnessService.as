@@ -302,6 +302,12 @@ class org.flashNight.neur.Server.AgentHarnessService {
                 var child = gw[k];
                 if (typeof child != "movieclip") continue;
                 if (hero != null && child === hero) continue;
+                // Interceptable bullets are direct world children. Reuse this snapshot
+                // walk and the existing eight-projectile limit, without an extra scan.
+                if (hero != null && child.unitBulletConfig != undefined && child._parent === gw
+                        && child.发射者名 === hero._name && heroObj.combatResources.projectiles.length < 8) {
+                    heroObj.combatResources.projectiles.push(projectProjectile(child));
+                }
                 var cx:Number = Number(child._x);
                 var cy:Number = Number(child._y);
                 if (isNaN(cx) || isNaN(cy)) continue;
@@ -651,6 +657,29 @@ class org.flashNight.neur.Server.AgentHarnessService {
         return 0;
     }
 
+    private static function projectProjectile(clip:MovieClip):Object {
+        var shot:Object = {id:clip._name, type:clip.子弹种类, asset:clip.baseAsset};
+        if (typeof clip.area == "movieclip" && clip.area._parent === clip) {
+            var bounds:Object = clip.area.getBounds(clip);
+            shot.areaWidth = bounds.xMax - bounds.xMin;
+            shot.areaHeight = bounds.yMax - bounds.yMin;
+        }
+        // Only read existing state on a requested harness snapshot. Do not tick
+        // a projectile or create a visual record just to observe it.
+        var trail:Object = clip.__sam4TrailOwner;
+        if (trail != null) shot.trail = trail.flame.__sam4TrailOwner === trail && trail.flame._visible;
+        var ball:Object = clip.__sam4Sbc;
+        if (ball != null) {
+            shot.charge = clip.samChargeStage;
+            shot.rolling = ball.phase == 1;
+            shot.contacts = ball.hits;
+            shot.age = ball.age;
+        }
+        shot.x = Math.round(clip._x);
+        shot.y = Math.round(clip._y);
+        return shot;
+    }
+
     /** 隔离线束只读投影：不调用弹药ensure/修复，不推进套装周期或触发持久写。 */
     public static function projectCombatResources(hero:Object):Object {
         var slots:Array = ["手枪", "手枪2"];
@@ -685,16 +714,22 @@ class org.flashNight.neur.Server.AgentHarnessService {
         for (var key:String in region) {
             var clip:MovieClip = region[key];
             if (typeof clip != "movieclip" || clip._parent !== region || clip.发射者 !== hero._name) continue;
-            var shot:Object = {id:clip._name, type:clip.子弹种类, asset:clip.baseAsset};
-            if (typeof clip.area == "movieclip" && clip.area._parent === clip) {
-                var bounds:Object = clip.area.getBounds(clip);
-                shot.areaWidth = bounds.xMax - bounds.xMin;
-                shot.areaHeight = bounds.yMax - bounds.yMin;
-            }
-            shots.push(shot);
+            shots.push(projectProjectile(clip));
             if (shots.length == 8) break;
         }
-        return {weapons:weapons, titanium:titanium, unified:unified, emergencyInjection:emergency,
+        var gun:Object = hero.长枪;
+        var longGun:Object = gun == null ? null : {name:gun.name, shot:gun.value.shot,
+            capacity:hero.长枪弹匣容量, rayMode:gun.value.xl2DeathRayMode === true};
+        var rays:Object = hero._parent.__sam4DeathRayVisual.__sam4RayState;
+        var visibleBeams:Number = 0;
+        if (rays != null) {
+            for (var j:Number = 0; j < rays.pool.length && j < 10; j++) {
+                var beam:Object = rays.pool[j];
+                if (beam.used && beam.mc._visible && beam.mc._alpha > 0 && beam.len > 0) visibleBeams++;
+            }
+        }
+        return {weapons:weapons, longGun:longGun, visibleBeams:visibleBeams, gameFrame:_root.server.gameFrame,
+            titanium:titanium, unified:unified, emergencyInjection:emergency,
             longGunBullet:hero.长枪属性.bullet, primaryBullet:hero.man.子弹属性.子弹种类, projectiles:shots};
     }
 

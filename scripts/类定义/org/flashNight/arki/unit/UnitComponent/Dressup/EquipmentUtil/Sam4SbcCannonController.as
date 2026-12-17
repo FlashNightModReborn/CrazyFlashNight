@@ -1,5 +1,6 @@
 ﻿import org.flashNight.arki.pause.PauseManager;
 import org.flashNight.arki.scene.StageReturnFlow;
+import org.flashNight.neur.ScheduleTimer.EnhancedCooldownWheel;
 import org.flashNight.arki.unit.Action.Shoot.ReloadManager;
 import org.flashNight.arki.unit.Action.Shoot.ShootCore;
 import org.flashNight.arki.unit.UnitComponent.Dressup.DressupSubscriber;
@@ -37,6 +38,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
     private var pendingShot:Object;
     private var committing:Boolean;
     private var forwardingReload:Boolean;
+    private var chargeSoundFrames:Number;
 
     public static function initialize(ref:Object, param:Object):Void {
         if (ref.gunBinding != null && ref.装备类型 != "长枪") {
@@ -195,7 +197,9 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
             cancelSerial:input.cancelSerial, configInc:input.configInc};
         charging = true;
         chargeFrames = chargeStage = 1;
-        lastChargeFrame = _root.帧计时器.当前帧数;
+        lastChargeFrame = EnhancedCooldownWheel.nowGameFrame();
+        chargeSoundFrames = soundFrames(500);
+        playChargeSound("Cannon_Charging_04_Start.wav");
         syncVisual();
     }
 
@@ -248,11 +252,19 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
                 held = false;
             } else if (input != null && !held) { cancelCharge(); return; }
             if (held) {
-                var frame:Number = _root.帧计时器.当前帧数;
-                if (frame !== lastChargeFrame) {
+                var frame:Number = EnhancedCooldownWheel.nowGameFrame();
+                if (_root.server.gameFrameAdvanced === true && frame !== lastChargeFrame) {
                     lastChargeFrame = frame;
                     chargeFrames++;
+                    var previousStage:Number = chargeStage;
                     chargeStage = chargeFrames < stage2Frames ? 1 : (chargeFrames < stage3Frames ? 2 : 3);
+                    if (chargeStage == 3 && previousStage != 3) {
+                        playChargeSound("Cannon_Charging_04_Peak.wav");
+                        chargeSoundFrames = soundFrames(505);
+                    } else if (--chargeSoundFrames <= 0) {
+                        playChargeSound("Cannon_Charging_04_Loop.wav");
+                        chargeSoundFrames = soundFrames(320);
+                    }
                 }
                 syncVisual();
                 return;
@@ -291,18 +303,22 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
         shot.子弹速度 = stage.velocity;
         if (stage.knockbackMult != 1 && isFinite(shot.水平击退速度)) shot.水平击退速度 *= stage.knockbackMult;
         Sam4PierceDetonate.attachToProps(shot, stage.pierceLimit, stage.timeoutMs, stage.stage);
+        // 二/三档冲伤由SBC专用manager合入一次直击；真伤插件不追加冲伤，
+        // 避免普通Calculator的真伤盾路由把魔法分量也升级成无视盾。见#462裁决。
         return shot;
     }
 
     private function processShot(receiver:Object, original:Function, muzzle:MovieClip, props:Object):Boolean {
         if (!ownsEquipment() || unit.__borrowedLongGunShot != null) return original.call(receiver, muzzle, props);
+        if (props.子弹种类 != CANNONBALL) return original.call(receiver, muzzle, props);
         var stage:Object = stages[1];
+        var claimed:Object = null;
         if (ref.是否为主角 && unit.攻击模式 == "长枪") {
             if (committing && pendingShot != null && combatReady() && !unit.man.换弹标签 && gestureCurrent()) {
-                // 到达提交边界才领取载荷。射速锁挡在这里之前，下一周期可重试。
+                // 暂领载荷阻断同步重入；只有实际发射成功才销毁手势。
                 stage = pendingShot;
+                claimed = gesture;
                 pendingShot = null;
-                gesture = null;
             } else if (!forwardingReload) {
                 // 兜住刚重建尚未挂钩的上身，以及 ShootCore 自己调度的连射。
                 if (!committing && combatReady() && !unit.动作C && !unit.man.换弹标签 && hasAmmo()) beginCharge();
@@ -310,8 +326,22 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
                 return false;
             }
         }
-        if (props.子弹种类 != CANNONBALL) return original.call(receiver, muzzle, props);
-        return original.call(receiver, muzzle, stagePayload(props, stage));
+        var fired:Boolean = original.call(receiver, muzzle, stagePayload(props, stage));
+        if (claimed != null && gesture === claimed && ownsEquipment()) {
+            if (fired) gesture = null;
+            else pendingShot = stage;
+        }
+        return fired;
+    }
+
+    private static function soundFrames(milliseconds:Number):Number {
+        var fps:Number = _root.帧计时器.帧率;
+        if (!(fps > 0) || !isFinite(fps)) fps = 30;
+        return Math.ceil(milliseconds * fps / 1000);
+    }
+
+    private static function playChargeSound(id:String):Void {
+        if (_root.soundEffectManager != null) _root.soundEffectManager.playSound(id, "SBC");
     }
 
     private function onPlacement():Void {
@@ -346,6 +376,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannon
     private function clearChargeVisual():Void {
         charging = false;
         chargeFrames = chargeStage = 0;
+        chargeSoundFrames = 0;
         resetVisual();
     }
 

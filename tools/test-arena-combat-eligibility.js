@@ -34,7 +34,14 @@ const protectedType = type => !!(byType.get(type) && byType.get(type).NPC);
 const protectedMember = member => protectedType(member.type)
     || !!((member.parameters || member.Parameters || {}).NPC);
 
-test('arena projection keeps unit parameters and drops only story focus metadata', () => {
+test('sector 24 solo formation stays local to the stage', () => {
+    const source = { motoIndependent: true, avoidRearWrecks: true, motoEscortDelay: 84 };
+    assert.deepStrictEqual(arenaStageParameters(source), { avoidRearWrecks: true, motoEscortDelay: 84 });
+    assert.strictEqual(source.motoIndependent, true);
+    assert.strictEqual(arenaStageParameters({ motoIndependent: true }), undefined);
+});
+
+test('arena projection keeps unit parameters and drops story focus metadata', () => {
     const raw = {
         focusHudRole: 'protect', focusHudLabel: '黑龙', focusHudSuccessor: '步战',
         NPC: true, focusHudColor: 'red', empty: {}, off: false, blank: '', zero: 0,

@@ -89,6 +89,8 @@ org.flashNight.arki.render.VfxPresets;
 org.flashNight.arki.render.RayStyleRegistry;
 org.flashNight.arki.render.renderer.TeslaRenderer;
 org.flashNight.arki.render.RayVfxManager;
+org.flashNight.arki.render.Sam4DeathRayVisual;
+org.flashNight.arki.render.Sam4ProjectileTrail;
 org.flashNight.arki.spatial.transform.SceneCoordinateManager;
 org.flashNight.arki.spatial.move.GroundTargetMotion;
 org.flashNight.arki.spatial.move.Mover;
@@ -265,6 +267,7 @@ org.flashNight.arki.unit.UnitComponent.Initializer.ElementComponent.InteractionH
 org.flashNight.arki.scene.WaveSpawner;
 org.flashNight.arki.scene.WaveSpawnWheel;
 org.flashNight.arki.scene.WaveSpawnLedger;
+org.flashNight.arki.scene.WaveArrival;
 org.flashNight.arki.scene.StageInfo;
 org.flashNight.arki.unit.UnitRegistry;
 org.flashNight.arki.scene.StageEvent;

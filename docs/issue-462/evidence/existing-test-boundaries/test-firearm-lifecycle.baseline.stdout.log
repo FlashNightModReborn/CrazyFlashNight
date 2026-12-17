@@ -1,0 +1,27 @@
+{"case":"261 primary reload survives inherited J/K","status":"PASS","expectedFailure":false}
+{"case":"261 release and new K can interrupt with loaded subweapon","status":"PASS","expectedFailure":false}
+{"case":"261 subweapon-first empty requests its own reload","status":"PASS","expectedFailure":false}
+{"case":"261 manual subweapon reload survives inherited J","status":"PASS","expectedFailure":false}
+{"case":"261 no-stock empty K is bounded and notices replenishment","status":"PASS","expectedFailure":false}
+{"case":"261 AI empty subweapon must not spend player stock","status":"PASS","expectedFailure":false}
+{"case":"261 paused empty K cannot enter reload or scan inventory","status":"PASS","expectedFailure":false}
+{"case":"165 dual reload still requires a fresh press for each hand","status":"PASS","expectedFailure":false}
+{"case":"261 no-stock cache distinguishes replaced inventory at the same revision","status":"PASS","expectedFailure":false}
+{"case":"261 empty K from run waits for the new body initialization","status":"PASS","expectedFailure":false}
+{"case":"164 late rate owner cannot clear replacement budget","status":"PASS","expectedFailure":false}
+{"case":"265 competing hypothesis: R bypasses semi press and shooting flag","status":"PASS","expectedFailure":false}
+{"case":"reload completion rejects equal-generation replacement identity","status":"PASS","expectedFailure":false}
+{"case":"gunslinger dual release retires its polling task","status":"PASS","expectedFailure":false}
+{"case":"261 denied reserve probe invalidates on drug-container mutation","status":"PASS","expectedFailure":false}
+{"case":"261 failed subweapon payment restores both recovery fields and ammunition","status":"PASS","expectedFailure":false}
+{"case":"261 reserve denial does not hide later tactical-free eligibility","status":"PASS","expectedFailure":false}
+{"case":"261 failed primary commit never commits the linked secondary","status":"PASS","expectedFailure":false}
+{"case":"261 both-empty sequence commits each paid magazine exactly once","status":"PASS","expectedFailure":false}
+{"case":"deferred fire cannot cross equipment state replacement","status":"PASS","expectedFailure":false}
+{"case":"deferred old callback cannot steal a newer pending action","status":"PASS","expectedFailure":false}
+{"case":"deferred pause retires the pending action before shoot admission","status":"PASS","expectedFailure":false}
+{"case":"deferred readiness rechecks a renewed secondary cooldown","status":"PASS","expectedFailure":false}
+{"case":"deferred missing muzzle has a bounded retry count","status":"PASS","expectedFailure":false}
+{"case":"accepted state replacement cancels deferred fire before goto","status":"FAIL","expectedFailure":false,"reason":"Cannot read properties of undefined (reading 'ComboExecution')"}
+{"case":"real reload cleanup retires secondary readiness without refunding cooldown","status":"PASS","expectedFailure":false}
+{"source":"working-tree","evidence":"AS2_SOURCE_BODY_WITH_ADAPTERS_NOT_AVM1","cases":26,"passed":25,"failed":1,"unexpected":1,"baselineMode":false,"observations":{"emptyK100Requests":{"inventoryQueries":1,"inventoryCalls":{"getTotal":0,"singleContain":1},"pendingTasks":0},"gunslingerRelease":{"remainingTasks":0}}}

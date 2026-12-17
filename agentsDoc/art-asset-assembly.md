@@ -136,6 +136,8 @@ QJZ171 已验证的命名空间、当前 10 帧配置、GM6 对照和 JSFL 亚 t
 
 - 敌人元件以 `data/enemy_properties/` 的 XML key 为命名源头（先定 XML key → 元件 linkage 与文件名沿用该 key → 最后登记 `data/units/units.json`），不按 `displayname` 自造名称或为迁就元件名反向改 XML；除重名或既有已实装 linkage（如 `敌人-阿蒙眷属单刀/双刀`、`敌人-阿蒙-本体`、`敌人-阿蒙地形灼烧`）外不加阵营前缀（如 `敌人-火精灵`、`敌人-伊芙利特`〔固定用“芙”〕、`敌人-炎骷髅`）。
 - 所有 `itemID` 的第二段限制在有符号 31 位正整数范围内（`1..0x7fffffff`）。
+- [深入禁区的新增场景](../tools/deep-zone-route/README.md)以 SVG、矢量绘制代码或原生矢量元件为源。原游戏底片沿用旧资源，新增层可在游戏中贴位图，提升分辨率时从源稿重新绘制。
+- [T600 与 T700](../tools/t600-assets/README.md)切换动作后若露出反向旧名牌，检查时间轴是否重建了「人物文字信息」实例。全身和半截的旧锚点从首帧透明，保留坐标供新版名牌定位。
 - 实例的 `<color><Color alphaMultiplier="..."/></color>` 放在 `</transformationPoint>` 之后；用现役原生模板保持节点顺序，不因 XML 能解析便认定 CS6 语义正确。
 - 含 SVG 椭圆弧 `A/a` 或 `evenodd` 镂空时，选已验证能展开二次贝塞尔并保留填充语义的转换器，再对转换后的 XFL 和 CS6 产物核验。不得直接套仅支持基础指令的旧转换脚本。
 

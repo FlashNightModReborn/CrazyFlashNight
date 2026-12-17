@@ -266,6 +266,9 @@ _root.加载场景背景 = function (动画名){
 
 _root.横版卷屏 = function() {
     HorizontalScroller.update();
+    // 主场景实例可以在近、远景一起移完后对齐跨层特效，不重复推进战斗帧。
+    var stageFx:MovieClip = _root.gameworld.stageInstance0;
+    if (typeof stageFx.onCameraSettled == "function") stageFx.onCameraSettled();
 };
 
 _root.cameraZoomToggle = false;

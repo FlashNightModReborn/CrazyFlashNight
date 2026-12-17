@@ -46,9 +46,14 @@
 
     /** Factory seam after attachMovie and bindLifecycle. XML may have supplied its own pierceLimit. */
     public static function bindFlight(bullet:Object):Void {
+        if (bullet.__sam4PierceFlight === true) return;
         bullet.__sam4PierceFlight = true;
         bullet.pierceLimit = bullet.sam4PierceLimit;
         bullet.__sam4HitsRemaining = bullet.sam4PierceLimit;
+        if (bullet.子弹种类 == "SBC穿刺铀制炮弹") {
+            org.flashNight.arki.bullet.BulletComponent.Lifecycle.Sam4SbcProjectile.bind(bullet);
+            return;
+        }
         if (!(bullet.sam4TimeoutMs > 0)) return;
 
         #include "../macros/STATE_LONG_RANGE.as"

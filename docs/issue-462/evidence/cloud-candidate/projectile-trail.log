@@ -1,0 +1,98 @@
+PASS trail static geometry, effective pause, bounded births/pool, zero idle driver
+PASS trail scene/bullet ordinary token rejects stale handles and duplicate frame/callback
+PASS trail vanish, missing effects layer and visual-disabled/foreign bullet fallbacks
+PASS trail native TestLoader suite source replay (not AVM1 alias proof)
+PASS XPML production registered skill -> sender -> type/init -> factory -> lifecycle -> render
+{
+  "suite": "issue462-projectile-trail",
+  "assertions": 663,
+  "costs": [
+    {
+      "sourceVmTimingOnly": true,
+      "medianUs": 1.73,
+      "p95Us": 8.67,
+      "requested": 0,
+      "admitted": 0,
+      "maxPuffs": 0,
+      "maxNewClipsInFrame": 0,
+      "birthDrawCalls": 0,
+      "warmDrawCalls": 0,
+      "poolHighWater": 0
+    },
+    {
+      "sourceVmTimingOnly": true,
+      "medianUs": 547.51,
+      "p95Us": 884.43,
+      "requested": 1,
+      "admitted": 1,
+      "maxPuffs": 64,
+      "maxNewClipsInFrame": 2,
+      "birthDrawCalls": 110,
+      "warmDrawCalls": 3374,
+      "poolHighWater": 64
+    },
+    {
+      "sourceVmTimingOnly": true,
+      "medianUs": 667.51,
+      "p95Us": 1237.38,
+      "requested": 5,
+      "admitted": 5,
+      "maxPuffs": 96,
+      "maxNewClipsInFrame": 4,
+      "birthDrawCalls": 550,
+      "warmDrawCalls": 5446,
+      "poolHighWater": 96
+    },
+    {
+      "sourceVmTimingOnly": true,
+      "medianUs": 1698.87,
+      "p95Us": 2388.99,
+      "requested": 32,
+      "admitted": 32,
+      "maxPuffs": 96,
+      "maxNewClipsInFrame": 4,
+      "birthDrawCalls": 3520,
+      "warmDrawCalls": 8416,
+      "poolHighWater": 96
+    },
+    {
+      "sourceVmTimingOnly": true,
+      "medianUs": 1792.35,
+      "p95Us": 3305.41,
+      "requested": 128,
+      "admitted": 32,
+      "maxPuffs": 96,
+      "maxNewClipsInFrame": 4,
+      "birthDrawCalls": 3520,
+      "warmDrawCalls": 8416,
+      "poolHighWater": 96
+    }
+  ],
+  "observations": [
+    {
+      "test": "trail static geometry, effective pause, bounded births/pool, zero idle driver",
+      "status": "pass"
+    },
+    {
+      "test": "trail scene/bullet ordinary token rejects stale handles and duplicate frame/callback",
+      "status": "pass"
+    },
+    {
+      "test": "trail vanish, missing effects layer and visual-disabled/foreign bullet fallbacks",
+      "status": "pass"
+    },
+    {
+      "sourceSuite": "Sam4ProjectileTrailTest",
+      "trace": "--- Sam4ProjectileTrailTest: 117/117 passed, 0 failed ---",
+      "nativeExecuted": false
+    },
+    {
+      "test": "trail native TestLoader suite source replay (not AVM1 alias proof)",
+      "status": "pass"
+    },
+    {
+      "test": "XPML production registered skill -> sender -> type/init -> factory -> lifecycle -> render",
+      "status": "pass"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "archive": "CFN-461-sector24-art-A01.zip",
+  "archiveSha256": "f3e6637be7ffe443ee9f6383abb54d45f35b637dbb888a7cc197782ac338e089",
+  "source": "https://github.com/FlashNightModReborn/CrazyFlashNight/issues/461",
+  "status": "A01 with local intact inside face of door 24, paired with the outdoor shutter",
+  "files": {
+    "Sector24-A01.svg": "21a52c7f7a5fafa6dd4298f927b0e41a6ed6ff7102aaabe53eae10b7145298c7",
+    "layout.json": "dd26ada7f9254bb09ff49bfc83dd153e4ce6c0b31917642999439c3ad93369f7",
+    "sources.json": "4ca861b26509ff2a5a320c623303f69eed0ff6b3a5a6594ae808475ea6c3cd87"
+  },
+  "insideGate": {
+    "layer": "03-lock24",
+    "file": "lock24-inside.svg",
+    "sha256": "f44ae83744fb2b30a96ff289f210de51de2e896a1868045b01580138dfc60319"
+  }
+}

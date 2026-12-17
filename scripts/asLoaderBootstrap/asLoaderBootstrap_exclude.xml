@@ -94,6 +94,8 @@
   <asset name="org.flashNight.arki.render.RayStyleRegistry"/>
   <asset name="org.flashNight.arki.render.renderer.TeslaRenderer"/>
   <asset name="org.flashNight.arki.render.RayVfxManager"/>
+  <asset name="org.flashNight.arki.render.Sam4DeathRayVisual"/>
+  <asset name="org.flashNight.arki.render.Sam4ProjectileTrail"/>
   <asset name="org.flashNight.arki.spatial.transform.SceneCoordinateManager"/>
   <asset name="org.flashNight.arki.spatial.move.GroundTargetMotion"/>
   <asset name="org.flashNight.arki.spatial.move.Mover"/>
@@ -275,6 +277,7 @@
   <asset name="org.flashNight.arki.scene.WaveSpawner"/>
   <asset name="org.flashNight.arki.scene.WaveSpawnWheel"/>
   <asset name="org.flashNight.arki.scene.WaveSpawnLedger"/>
+  <asset name="org.flashNight.arki.scene.WaveArrival"/>
   <asset name="org.flashNight.arki.scene.StageInfo"/>
   <asset name="org.flashNight.arki.unit.UnitRegistry"/>
   <asset name="org.flashNight.arki.scene.StageEvent"/>
@@ -484,6 +487,7 @@
   <asset name="org.flashNight.arki.component.Damage.ExecuteDamageHandle"/>
   <asset name="org.flashNight.arki.component.Damage.ActualTerminalDamageHandle"/>
   <asset name="org.flashNight.arki.component.Damage.DamageManager"/>
+  <asset name="org.flashNight.arki.component.Damage.Sam4SbcDamageManager"/>
   <asset name="org.flashNight.arki.bullet.BulletComponent.Queue.BulletQueueProcessor"/>
   <asset name="org.flashNight.arki.bullet.BulletComponent.Queue.BulletQueue"/>
   <asset name="org.flashNight.arki.bullet.BulletComponent.Collider.BandRayCollider"/>
@@ -521,6 +525,7 @@
   <asset name="org.flashNight.arki.bullet.BulletComponent.Lifecycle.PierceBulletProfile"/>
   <asset name="org.flashNight.arki.bullet.BulletComponent.Lifecycle.ILifecycle"/>
   <asset name="org.flashNight.arki.bullet.BulletComponent.Lifecycle.BulletLifecycle"/>
+  <asset name="org.flashNight.arki.bullet.BulletComponent.Lifecycle.Sam4SbcProjectile"/>
   <asset name="org.flashNight.arki.bullet.BulletComponent.Lifecycle.ChainDetector"/>
   <asset name="org.flashNight.arki.bullet.BulletComponent.Lifecycle.NormalBulletLifecycle"/>
   <asset name="org.flashNight.arki.bullet.BulletComponent.Lifecycle.PierceBulletLifecycle"/>
@@ -823,12 +828,4 @@
   <asset name="org.flashNight.arki.ui.PlasticSurgeryPanelService"/>
   <asset name="org.flashNight.gesh.tooltip.TooltipInputProjection"/>
   <asset name="org.flashNight.arki.unit.MagamiFixedStats"/>
-  <asset name="CfxA24Patch"/>
-  <asset name="CfxBeamLightningPatch"/>
-  <asset name="CfxBoot"/>
-  <asset name="CfxRocketTrailPatch"/>
-  <asset name="CfxSalvoPatch"/>
-  <asset name="CfxSbcDiag"/>
-  <asset name="CfxSbcPatch"/>
-  <asset name="CfxXl2Patch"/>
 </excludeAssets>

@@ -108,6 +108,8 @@
       "org.flashNight.arki.render.RayStyleRegistry",
       "org.flashNight.arki.render.renderer.TeslaRenderer",
       "org.flashNight.arki.render.RayVfxManager",
+      "org.flashNight.arki.render.Sam4DeathRayVisual",
+      "org.flashNight.arki.render.Sam4ProjectileTrail",
       "org.flashNight.arki.spatial.transform.SceneCoordinateManager",
       "org.flashNight.arki.spatial.move.GroundTargetMotion",
       "org.flashNight.arki.spatial.move.Mover",
@@ -289,6 +291,7 @@
       "org.flashNight.arki.scene.WaveSpawner",
       "org.flashNight.arki.scene.WaveSpawnWheel",
       "org.flashNight.arki.scene.WaveSpawnLedger",
+      "org.flashNight.arki.scene.WaveArrival",
       "org.flashNight.arki.scene.StageInfo",
       "org.flashNight.arki.unit.UnitRegistry",
       "org.flashNight.arki.scene.StageEvent",
@@ -505,6 +508,7 @@
       "org.flashNight.arki.component.Damage.ExecuteDamageHandle",
       "org.flashNight.arki.component.Damage.ActualTerminalDamageHandle",
       "org.flashNight.arki.component.Damage.DamageManager",
+      "org.flashNight.arki.component.Damage.Sam4SbcDamageManager",
       "org.flashNight.arki.bullet.BulletComponent.Queue.BulletQueueProcessor",
       "org.flashNight.arki.bullet.BulletComponent.Queue.BulletQueue",
       "org.flashNight.arki.bullet.BulletComponent.Collider.BandRayCollider",
@@ -542,6 +546,7 @@
       "org.flashNight.arki.bullet.BulletComponent.Lifecycle.PierceBulletProfile",
       "org.flashNight.arki.bullet.BulletComponent.Lifecycle.ILifecycle",
       "org.flashNight.arki.bullet.BulletComponent.Lifecycle.BulletLifecycle",
+      "org.flashNight.arki.bullet.BulletComponent.Lifecycle.Sam4SbcProjectile",
       "org.flashNight.arki.bullet.BulletComponent.Lifecycle.ChainDetector",
       "org.flashNight.arki.bullet.BulletComponent.Lifecycle.NormalBulletLifecycle",
       "org.flashNight.arki.bullet.BulletComponent.Lifecycle.PierceBulletLifecycle",
@@ -843,15 +848,7 @@
       "org.flashNight.gesh.xml.LoadXml.StageEnvironmentLoader",
       "org.flashNight.arki.ui.PlasticSurgeryPanelService",
       "org.flashNight.gesh.tooltip.TooltipInputProjection",
-      "org.flashNight.arki.unit.MagamiFixedStats",
-      "CfxA24Patch",
-      "CfxBeamLightningPatch",
-      "CfxBoot",
-      "CfxRocketTrailPatch",
-      "CfxSalvoPatch",
-      "CfxSbcDiag",
-      "CfxSbcPatch",
-      "CfxXl2Patch"
+      "org.flashNight.arki.unit.MagamiFixedStats"
     ]
   }
 }

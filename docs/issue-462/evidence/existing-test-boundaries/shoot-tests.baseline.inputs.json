@@ -1,0 +1,177 @@
+{
+  "schema": "cfn462-existing-suite-inputs.v1",
+  "mode": "baseline",
+  "baseline": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95",
+  "nativeExecuted": false,
+  "ports": [
+    "fs.readFileSync byte observation/override",
+    "Module._compile byte observation/override"
+  ],
+  "node": "v24.24.0",
+  "v8": "13.6.233.17-node.66",
+  "exitCode": 1,
+  "uncaught": null,
+  "auditErrors": [],
+  "inputs": [
+    {
+      "path": "scripts/macros/WHEEL_MASK_MACRO.as",
+      "bytes": 1288,
+      "sha256": "bf020c71a5fccbc3d380025d63fbd149cabc4c1428d6e3041f1879eba72184f6",
+      "gitBlob": "3c34b0bb9f61dfb7c7c083f5c3b8fe538edf9229",
+      "baselineBlob": "3c34b0bb9f61dfb7c7c083f5c3b8fe538edf9229",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 38
+    },
+    {
+      "path": "scripts/macros/WHEEL_SIZE_MACRO.as",
+      "bytes": 1366,
+      "sha256": "0e330f6a2d8c1cdf9aab95dbc6b2c3e5d1ab471ac355f69c2752b7a48e1145b9",
+      "gitBlob": "189dc17f5c1579dc797a617a522ff08b54469499",
+      "baselineBlob": "189dc17f5c1579dc797a617a522ff08b54469499",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 38
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/FireCadenceState.as",
+      "bytes": 2892,
+      "sha256": "eeb272ec12cdc79e5ec88c5c74c92915900173dd41f4af020b8cdbae98cdd8b8",
+      "gitBlob": "cef4013c61f540fe3886b195fdcd57f57b894e0a",
+      "baselineBlob": "cef4013c61f540fe3886b195fdcd57f57b894e0a",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 38
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/LongGunSubWeaponCore.as",
+      "bytes": 50064,
+      "sha256": "06b07ff9b7a612e04f28c155c409f28979704197bdfada1b639c7641d625044f",
+      "gitBlob": "688ad71cae6ec8db0fac7b4a71c4341a0aa53ad1",
+      "baselineBlob": "688ad71cae6ec8db0fac7b4a71c4341a0aa53ad1",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 3
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootCore.as",
+      "bytes": 54925,
+      "sha256": "d5b8f488e0a794dfcb6dca6d417b4acb34d92d3a72cd670e4613cc23244e6a26",
+      "gitBlob": "96e5d8908fdfd5144dbfb1bddd0a9e62988706df",
+      "baselineBlob": "96e5d8908fdfd5144dbfb1bddd0a9e62988706df",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 38
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootInitCore.as",
+      "bytes": 47330,
+      "sha256": "4a7388d4c81b700557df446fa47c8dd8b436a5401bd0b9a403fcc4fd85de8252",
+      "gitBlob": "11e74d69427109917d949159fffb975d72526544",
+      "baselineBlob": "11e74d69427109917d949159fffb975d72526544",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 38
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/WeaponFireCore.as",
+      "bytes": 18733,
+      "sha256": "be5eb2b7b0e409b84fd5a8b08e26f1f94de7f668fc77c188858ff880a939b77f",
+      "gitBlob": "8852c8474e36fe7c4ac93627b9ba2baf51abd2d1",
+      "baselineBlob": "8852c8474e36fe7c4ac93627b9ba2baf51abd2d1",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 38
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Initializer/EventComponent/FireEventComponent.as",
+      "bytes": 2443,
+      "sha256": "e9d4168920c2750323c148740279378eeb6a5c4b16ed984427bf0ccb6444a8d7",
+      "gitBlob": "d1fa2f8967a96d3518f3fae805ce5c2267c17b81",
+      "baselineBlob": "d1fa2f8967a96d3518f3fae805ce5c2267c17b81",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 38
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/neur/ScheduleTimer/CooldownWheel.as",
+      "bytes": 12254,
+      "sha256": "dd48942624a98f8c24b04c820127a814d273b7ef3c568419946e16bcae4b2b58",
+      "gitBlob": "29e3119d74dc601e6287d73d1aa511eb9f3aa0b9",
+      "baselineBlob": "29e3119d74dc601e6287d73d1aa511eb9f3aa0b9",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 38
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/neur/ScheduleTimer/EnhancedCooldownWheel.as",
+      "bytes": 21796,
+      "sha256": "83eb8dede129d5f8e5091b164a7fd05f1a253ca7c07c98c575a962fcdad09158",
+      "gitBlob": "b76046d6f9dfe391543005152ddf5975cc40b766",
+      "baselineBlob": "b76046d6f9dfe391543005152ddf5975cc40b766",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 38
+    },
+    {
+      "path": "tools/cf6-soldier-assets/offline/as2-source.js",
+      "bytes": 3254,
+      "sha256": "ee05966b8e147cdd85cd5b2d5795aa08a01c3f0ae75f67698304994f1cde8f75",
+      "gitBlob": "79648063c0d3de07c2aab2cbb68b5bf3d7b50072",
+      "baselineBlob": "79648063c0d3de07c2aab2cbb68b5bf3d7b50072",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync",
+        "Module._compile"
+      ],
+      "reads": 2
+    },
+    {
+      "path": "tools/fire-cadence/shoot-tests.js",
+      "bytes": 25378,
+      "sha256": "4aa0b4c661a69ad68591338e4c73b7b10a0a7140cbb6141cf3b2a40be8d5541e",
+      "gitBlob": "b29cb99c81f8069db9286ad23e93663435ec25e5",
+      "baselineBlob": "b29cb99c81f8069db9286ad23e93663435ec25e5",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync",
+        "Module._compile"
+      ],
+      "reads": 2
+    },
+    {
+      "path": "tools/fire-cadence/timer-source.js",
+      "bytes": 4224,
+      "sha256": "3d94a338ea4d0c8fa72eaa0408b9417d39bd356857e2e9c176365bd25939bcc0",
+      "gitBlob": "b2ea04d3c31b8a17a47aed53b79858d1f327149e",
+      "baselineBlob": "b2ea04d3c31b8a17a47aed53b79858d1f327149e",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync",
+        "Module._compile"
+      ],
+      "reads": 2
+    }
+  ],
+  "untrackedRepositoryReads": []
+}

@@ -1,0 +1,17 @@
+scripts/类定义/org/flashNight/arki/unit/UnitComponent/Deinitializer/StaticDeinitializer.as:18
+            var eventIdentity = eventWorld.__stageReturnWorldIdentity;
+                                           ^
+
+TypeError: Cannot read properties of undefined (reading '__stageReturnWorldIdentity')
+    at StaticDeinitializer.deInitializeUnit (scripts/类定义/org/flashNight/arki/unit/UnitComponent/Deinitializer/StaticDeinitializer.as:18:44)
+    at /workspace/scratch/e929b4cc175a/cfn462/tools/cfn-396/test-execution.js:226:86
+    at group (/workspace/scratch/e929b4cc175a/cfn462/tools/cfn-396/test-execution.js:24:43)
+    at Object.<anonymous> (/workspace/scratch/e929b4cc175a/cfn462/tools/cfn-396/test-execution.js:219:1)
+    at Module._compile (node:internal/modules/cjs/loader:1941:14)
+    at Object..js (node:internal/modules/cjs/loader:2072:10)
+    at Module.load (node:internal/modules/cjs/loader:1663:32)
+    at Module._load (node:internal/modules/cjs/loader:1453:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+
+Node.js v24.24.0

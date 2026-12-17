@@ -2,17 +2,17 @@
   "schema": "cf7.enemy-fullbody-manifest.v1",
   "generator": "tools/bake-enemy-fullbody.js",
   "sourceManifest": "assets/enemy-portraits/manifest.json",
-  "sourceManifestSha256": "891725BD4C5B87571DE15D6D282F5DEABE5C3E70317BE2B811057D2707DB84C0",
+  "sourceManifestSha256": "805FE897188FE4123B4FF5C912C6242D86EE62AF4C63E71A9F0B2777BC47BEA1",
   "supplementSourceManifest": "tools/enemy-fullbody-sources/sources.json",
   "supplementSourceManifestSha256": "E980166F615EB7E537EF0E3967F0031E46756DC9384439EA67BC0FFBB671C408",
   "unitsSource": "data/units/units.json",
-  "unitsSourceSha256": "44B9CC636342ACC4582F2E90C36C848B4F353547198E2B06BDC203128ED0AF02",
+  "unitsSourceSha256": "727D293A32B16256CC27C82F741D4A250BE86538752559688757B8A537A3C380",
   "dressupSourceManifest": "assets/dressup/manifest.json",
   "dressupManifestSha256": "67FE126A617F2C143D3F3CCAC40A2A7B354B929B9888551F852B9CD8CC6C5DDB",
   "maxDimension": 384,
   "entryCount": 261,
   "unitEntryCount": 78,
-  "aliasCount": 2,
+  "aliasCount": 5,
   "uniqueSpriteCount": 323,
   "totalBytes": 26102611,
   "maxSingleBytes": 176024,
@@ -22,6 +22,15 @@
     },
     "敌人-锡蒙利范围光环发生器": {
       "targetPortraitRef": "敌人-锡蒙利"
+    },
+    "敌人-终结者T700": {
+      "targetPortraitRef": "敌人-终结者T800"
+    },
+    "敌人-终结者T700禁区型": {
+      "targetPortraitRef": "敌人-终结者T800"
+    },
+    "敌人-终结者T700半截": {
+      "targetPortraitRef": "敌人-终结者T800上半身完整mc"
     }
   },
   "entries": {
@@ -3658,8 +3667,8 @@
       "facing": "right",
       "nativeWidth": 94.8,
       "nativeHeight": 178.6,
-      "unitHeight": 180,
-      "inGameHeight": 182.2,
+      "unitHeight": 200,
+      "inGameHeight": 203.6,
       "sourceKind": "swf-png",
       "sourceSvgSha256": "D3FBEF878BEC7BE3537438B089CD8E3778912A7776C25843E590B006BE4C8858"
     },
@@ -3692,8 +3701,8 @@
       "facing": "right",
       "nativeWidth": 94.8,
       "nativeHeight": 180.9,
-      "unitHeight": 180,
-      "inGameHeight": 184.5,
+      "unitHeight": 224,
+      "inGameHeight": 231.6,
       "sourceKind": "swf-png",
       "sourceSvgSha256": "74560EEF9C8E75E8419F94FD7847A3D2B461EDE76074DF57BC9B4595D7E706E4"
     },
@@ -3726,8 +3735,8 @@
       "facing": "right",
       "nativeWidth": 94.8,
       "nativeHeight": 180.9,
-      "unitHeight": 180,
-      "inGameHeight": 184.5,
+      "unitHeight": 224,
+      "inGameHeight": 231.6,
       "sourceKind": "swf-png",
       "sourceSvgSha256": "311C73A4E85169A8DE7E4CED0154FDF228F5F5E3CF3E2AE125C639D930A8149A"
     },
@@ -3760,8 +3769,8 @@
       "facing": "right",
       "nativeWidth": 96.7,
       "nativeHeight": 177.5,
-      "unitHeight": 190,
-      "inGameHeight": 191.7,
+      "unitHeight": 180,
+      "inGameHeight": 181.1,
       "sourceKind": "svg",
       "sourceSvgSha256": "1728ADE91D8F6B21E93B098A96FDE8494E2033BBBFE2799A8B2FD0F70F57EBAB"
     },

@@ -68,5 +68,25 @@ class p.Child extends Base implements p.Interface {
             with self.assertRaisesRegex(ValueError,'escapes'):
                 builder.include_fingerprints(root,[p])
 
+    def test_retired_class_is_removed_from_all_owned_type_mirrors_only(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp);outputs={};retired=[]
+            for owner in builder.ORDER:
+                directory=root/'tmp/asloader-modules'/owner/'types'
+                (directory/'p').mkdir(parents=True)
+                for name in ('CfxBoot.as','p/Retired.as','p/Live.as'):
+                    file=directory/name;file.write_text('class Placeholder {}',encoding='utf-8')
+                    relative=file.relative_to(root).as_posix()
+                    if name=='p/Live.as': outputs[relative]=file.read_bytes()
+                    else: retired.append(relative)
+                (directory/'note.txt').write_text('not an AS source',encoding='utf-8')
+            outside=root/'tmp/asloader-modules/experiment/types/Unrelated.as'
+            outside.parent.mkdir(parents=True);outside.write_text('untouched',encoding='utf-8')
+            self.assertEqual(builder.obsolete_types(root,outputs),sorted(retired))
+            for relative in builder.obsolete_types(root,outputs): (root/relative).unlink()
+            self.assertEqual(builder.obsolete_types(root,outputs),[])
+            self.assertTrue(outside.exists())
+            self.assertTrue(all((root/relative).exists() for relative in outputs))
+
 if __name__=='__main__':
     unittest.main()

@@ -29,12 +29,19 @@ if($VerifyRecordedOutputs){
 Write-Output 'Native candidate: asLoader three modules plus 33 explicit art targets. No main/Things-new topology rebuild.'
 $closure.targets | Select-Object Target,VerifySwf | Format-Table -AutoSize
 if(-not $Publish){
-    Write-Output 'Plan only. Verify the integrated Cfx sources, author fonts, CS6 binding and URI lengths before -Publish. See LOCAL_RESULTS.md.'
+    Write-Output 'Plan only. Verify current module-owned sources, author fonts, CS6 binding and URI lengths before -Publish. See LOCAL_RESULTS.md.'
     return
 }
 $missing=@()
-foreach($name in @('CfxA24Patch','CfxBeamLightningPatch','CfxBoot','CfxRocketTrailPatch','CfxSalvoPatch','CfxSbcDiag','CfxSbcPatch','CfxXl2Patch')){
-    if(-not(Test-Path -LiteralPath (Join-Path $repo ('scripts/类定义/'+$name+'.as')))){$missing+=$name}
+# The historical Cfx list was an integration incident, not a permanent dependency.
+# Follow the same ownership catalog as the standard module generator after retirement.
+$modules=Get-Content -LiteralPath (Join-Path $repo 'tools/asloader-modules.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+if($modules.schema -ne 'cf7-asloader-modules.v1'){throw 'Unsupported production module catalog.'}
+foreach($module in @('resident','shared','boot')){
+    foreach($name in $modules.$module.classes){
+        $relative='scripts/类定义/'+$name.Replace('.','/')+'.as'
+        if(-not(Test-Path -LiteralPath (Join-Path $repo $relative))){$missing+=$name}
+    }
 }
 if($missing.Count -gt 0){throw ('Missing production module sources: '+($missing -join ', ')+'. Restore matching production sources; never generate placeholder classes.')}
 foreach($target in $closure.targets){

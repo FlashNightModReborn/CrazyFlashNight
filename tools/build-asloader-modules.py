@@ -66,6 +66,25 @@ def project_paths(catalog):
     return paths
 
 
+def obsolete_types(root, outputs):
+    """Only the three generator-owned type mirrors may be pruned.
+
+    Removing a class from source/catalog must also retire its old compile-path
+    copy. Otherwise a later accidental reference can compile against dead code.
+    Project checks intentionally do not require materialized temporary mirrors.
+    """
+    expected = set(outputs)
+    obsolete = []
+    for name in ORDER:
+        mirror = root / 'tmp/asloader-modules' / name / 'types'
+        if mirror.is_dir():
+            for file in mirror.rglob('*.as'):
+                relative = file.relative_to(root).as_posix()
+                if relative not in expected:
+                    obsolete.append(relative)
+    return sorted(obsolete)
+
+
 def plan(root=ROOT, *, class_sources=None, template_bytes=None):
     if not (root/'scripts/asLoaderBootstrap.as').read_bytes().startswith(BOM):
         raise ValueError('scripts/asLoaderBootstrap.as requires UTF-8 BOM before CS6 inclusion')
@@ -195,17 +214,20 @@ def main():
     outputs, manifest = plan()
     if args.check_projects:
         outputs = {p: data for p, data in outputs.items() if p.startswith('scripts/')}
+    obsolete = [] if args.check_projects else obsolete_types(ROOT, outputs)
     stale = [rel for rel,data in outputs.items() if not (ROOT/rel).is_file() or (ROOT/rel).read_bytes()!=data]
     if args.check or args.check_projects:
-        if stale:
-            print('Stale module outputs: '+', '.join(stale[:15]),file=sys.stderr);return 1
+        if stale or obsolete:
+            print('Stale module outputs: '+', '.join((stale+obsolete)[:15]),file=sys.stderr);return 1
     else:
+        for rel in obsolete:
+            (ROOT/rel).unlink()
         for rel in stale:
             target = ROOT/rel; target.parent.mkdir(parents=True,exist_ok=True)
             # Write fresh bytes when switching an intrinsic/implementation. copy2
             # can backdate sources behind a CS6 ASO and silently reuse the wrong kind.
             target.write_bytes(outputs[rel])
-    print(json.dumps({'ok':True,'check':args.check or args.check_projects,'updated':len(stale),'classes':manifest['owners'],'sourceFiles':len(manifest['inputs'])}))
+    print(json.dumps({'ok':True,'check':args.check or args.check_projects,'updated':len(stale),'retiredTypes':len(obsolete),'classes':manifest['owners'],'sourceFiles':len(manifest['inputs'])}))
     return 0
 
 if __name__=='__main__':

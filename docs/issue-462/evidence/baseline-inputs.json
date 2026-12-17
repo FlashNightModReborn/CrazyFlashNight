@@ -1,0 +1,2058 @@
+{
+  "schema": "cfn462-frozen-inputs.v1",
+  "baseline": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95",
+  "tree": "fb7fc94e18a54046b9392b39b21d3c1840e874b1",
+  "identity": "Git SHA-1 blob identities under immutable baseline; historical loader also independently SHA-256 in history.json",
+  "files": [
+    {
+      "path": "data/items/asset_source_map.xml",
+      "gitBlob": "cf4c5e7d660eec90f25b1df97e883c0c7c12e3cb",
+      "mode": "100644"
+    },
+    {
+      "path": "data/items/bullets_cases.xml",
+      "gitBlob": "2944c0d9855c0bc3bf566215c2d79242c7d4e2a4",
+      "mode": "100644"
+    },
+    {
+      "path": "data/items/武器_长枪_发射器.xml",
+      "gitBlob": "7ce259883514e65b53e6fe067495985d285e228d",
+      "mode": "100644"
+    },
+    {
+      "path": "data/items/武器_长枪_狙击步枪.xml",
+      "gitBlob": "6cdf9e2b90d55308c1f6b1a3f8d42b92b722c4c6",
+      "mode": "100644"
+    },
+    {
+      "path": "data/items/武器_长枪_突击步枪.xml",
+      "gitBlob": "54556c5496521e3ca8f31a8164bb93de0ee3996e",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材.swf",
+      "gitBlob": "68476a680021db45dfda983a201e9830de03614c",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/Antigravity专用素材.xfl",
+      "gitBlob": "860a820ec7b605a70e1f2b371e2c51b7e1e53bde",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/DOMDocument.xml",
+      "gitBlob": "fec00d1c9b1ed14f5c1d65d3e722f05a9d62b697",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/SBC穿刺铀制炮弹.xml",
+      "gitBlob": "d57ef87ed20da2ba3bc50f397ce266448ebc5d0a",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/XL2慢光脉冲弹.xml",
+      "gitBlob": "91aefe1c99cf6314d466f3261cc8726d07531ead",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/分件/Cannon/boss.xml",
+      "gitBlob": "16a23a61a33cc4a98da22996b37710135a29b6d8",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/分件/Cannon/lip.xml",
+      "gitBlob": "e46010d0bef82b9201b51757e1a808cbe9feeab7",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/分件/Cannon/rear-band.xml",
+      "gitBlob": "8076772420b0094ad8e05b56a1509a504731fa96",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/分件/Cannon/rear.xml",
+      "gitBlob": "387a3fba81e49cb7628d1f09063dcc08e8ccc80f",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/分件/Cannon/relief.xml",
+      "gitBlob": "047e987a875ad7d568b7ba523e92b090593e1d41",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/分件/Cannon/scroll.xml",
+      "gitBlob": "8d495cd05c83b673a3c73161dc96ea3869640633",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/分件/Cannon/shell.xml",
+      "gitBlob": "0f603195338670fea22f217a14a82b12f338a105",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/分件/Cannon/step.xml",
+      "gitBlob": "9b11e162fd85bff0ce2d14a1bbad55065c08df78",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/分件/Cannon/top.xml",
+      "gitBlob": "6fe714aca46bd609ccf1487ff70728d4c5d68f79",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/分件/CannonBall/ball.xml",
+      "gitBlob": "76662954643e06600529e4f30e3ee23f91b9b166",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/分件/Devastator/drum.xml",
+      "gitBlob": "6d2e401fd6954a5d3e79294405ee1fcef6b53121",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/分件/Devastator/fore-end.xml",
+      "gitBlob": "bf0e19c15c570b4ce45c29b7eed4c4c1f5e30924",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/分件/Devastator/grip.xml",
+      "gitBlob": "0c84ce7a1cafc44d39b2b5800f13eae0211c308d",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/分件/Devastator/hinge.xml",
+      "gitBlob": "004fcd3943f951bbc060618e71bc260b75c43355",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/分件/Devastator/lower.xml",
+      "gitBlob": "4101913876773c11748b6a7e3398a4a5b18be127",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/分件/Devastator/optic.xml",
+      "gitBlob": "f1c06522971db4a812b63e5cec9bc809699acba3",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/分件/Devastator/receiver.xml",
+      "gitBlob": "6e46db0f01da380059d2e4a7cf4be9317ac8fb66",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/分件/Devastator/side-rail.xml",
+      "gitBlob": "3c0773a340007d1397e6b15802863bef7dde95cf",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/分件/Devastator/stock.xml",
+      "gitBlob": "def87c1e76fe671e1312556d118323bfd42731be",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/分件/Devastator/upper-rail.xml",
+      "gitBlob": "12e7441f94ee66f8e9b72b8c521369d55c9ae6fc",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/分件/Laser/accessory.xml",
+      "gitBlob": "092df128379b63ecca258bdb6e795d3928c6f168",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/分件/Laser/chassis.xml",
+      "gitBlob": "f13b3ae4a4299475099b3a9f9350edba7e8d0679",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/分件/Laser/front.xml",
+      "gitBlob": "c528ce1e9045e09b4c7e2220f2bc02c604c30458",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/分件/Laser/gear-a.xml",
+      "gitBlob": "d2e70d837105e2004cebb45dc7c322d2e886355e",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/分件/Laser/gear-b.xml",
+      "gitBlob": "e921add1279dd60ed2573a77dc3276288c59b121",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/分件/Laser/grip.xml",
+      "gitBlob": "efc42042a9757a327defe885fb6378ae26920fa2",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/分件/Laser/lower.xml",
+      "gitBlob": "ff4e7f2452159229f8b6db63cf4582af8fb66ba9",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/分件/Laser/near-lower.xml",
+      "gitBlob": "3fdbed9b423cd30ebaf53528d71e3250b50b9ab7",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/分件/Laser/near-upper.xml",
+      "gitBlob": "db2ad181594350f8b4803b6ba086f651a174245e",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/分件/Laser/rear.xml",
+      "gitBlob": "d146a675448a3c831b545bb78fb105e8df5f2232",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/分件/Laser/shell.xml",
+      "gitBlob": "5258143475d534c68b92ca179e0a8f54caa30809",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/分件/Rocket/body.xml",
+      "gitBlob": "f09d107e4cae1026d4667c59453942797d9cd7a4",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/分件/Rocket/stabilizers.xml",
+      "gitBlob": "f2d6c5c2ee55ebc5c2946da267eb362422b414b5",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/分件/RocketLauncher/armor.xml",
+      "gitBlob": "d6114a61d438c5fb2fd24816d5de9fa67f6c9583",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/分件/RocketLauncher/cable.xml",
+      "gitBlob": "b82ede38ca19ce7dbf37920c1ef81e91aed5a36a",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/分件/RocketLauncher/chassis.xml",
+      "gitBlob": "3bf930cabeb54643c4cb9ebdecc568e4d68e0e8d",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/分件/RocketLauncher/frame.xml",
+      "gitBlob": "289bd31bb3d3153f292f7c67fb9e5ad784fa5593",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/分件/RocketLauncher/grip.xml",
+      "gitBlob": "d9056c0adb0162ca65c2970180bd6d541900b3f6",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/分件/RocketLauncher/lower.xml",
+      "gitBlob": "ff5c504f23f764ec9ad5dda7404bf3cd07cfac1c",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/分件/RocketLauncher/mouth.xml",
+      "gitBlob": "cbe953b629be13bb089e3db159009aa4cef61d11",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/分件/RocketLauncher/rear.xml",
+      "gitBlob": "6ea28479d7f853b4148d400ad43bc08aa1040f76",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/分件/RocketLauncher/rocket.xml",
+      "gitBlob": "6020a1f236b60b59ee8d1531bd5c512898113192",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/分件/RocketLauncher/upgrade.xml",
+      "gitBlob": "172abb3f6784a691927a72ce177eabcd4a62077d",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/分件/RocketLauncher/vents.xml",
+      "gitBlob": "65d3c6b2a0b4bc83ec1a5b1a5cab338a75775037",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/图标-Antigravity-A24毁灭者.xml",
+      "gitBlob": "cf9fa7957c05bde12925dbd783ade6ca245f0579",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/图标-Antigravity-SBC大炮.xml",
+      "gitBlob": "2804293dd1d157e252cac4ec5870b92e0727af4c",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/图标-Antigravity-XL2.xml",
+      "gitBlob": "cc646872e53efc53310c6b08d00c9af41ab52c47",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/图标-Antigravity-XL2死亡激光.xml",
+      "gitBlob": "414215b8464a1b17ec834a2efc3601487a88e6a2",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/图标-Antigravity-XPML21.xml",
+      "gitBlob": "4f1f2e2c7599be7d4ad87552633d17f9a225d946",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/图标-Antigravity-XPML21制导.xml",
+      "gitBlob": "017bf2d72d32fe545fecdc9c5a2c3fa61290c3cd",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/图标-Antigravity-炮弹弹药.xml",
+      "gitBlob": "2d044a874cf483748a5da0d91406ef6425d4ee51",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/枪-长枪-Antigravity-A24毁灭者.xml",
+      "gitBlob": "7f8852c3c60570c419c0f299154e290956f6fcf1",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/枪-长枪-Antigravity-SBC大炮.xml",
+      "gitBlob": "9617d7a115f521966fc6bed7c0b121c5169a9f5e",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/枪-长枪-Antigravity-XL2.xml",
+      "gitBlob": "cfe425bedb6bee93e9d2e8c72d161a526670e5c6",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/枪-长枪-Antigravity-XL2死亡激光.xml",
+      "gitBlob": "21c4842a7257351638a3ac484253b12a7c397fd7",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/枪-长枪-Antigravity-XPML21.xml",
+      "gitBlob": "848985bd4fbc883851105957410520310f0fefec",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/枪-长枪-Antigravity-XPML21制导.xml",
+      "gitBlob": "79e6f46b5b0636c0a908ec58e005e340176bbb5e",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/毁灭者穿刺榴弹.xml",
+      "gitBlob": "a4af17ff62c7bb26988a164117d608239247cfee",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/组件/24像素底影.xml",
+      "gitBlob": "d649f23a09f9f9135026f01c42c2abe45f195120",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/组件/24像素遮罩.xml",
+      "gitBlob": "a7cbea3f9857427ec1822dfc07235a6bbc99c6ca",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/组件/CannonBall-总装.xml",
+      "gitBlob": "7a60ef7520e45d5a62af7bb647c4eedbfae6a9e5",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/组件/Rocket-总装.xml",
+      "gitBlob": "80aedfa6c49ac1a145aae78e3692378caca920e1",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/组件/SBC-蓄力1.xml",
+      "gitBlob": "0bbc5cc89fd30f5ab03b0ab59eba890a8d6f26b7",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/组件/SBC-蓄力2.xml",
+      "gitBlob": "a491cab1e16acd5c1b6ff862d79b845c9975de5e",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/组件/SBC-蓄力3.xml",
+      "gitBlob": "af5018fc0cb6190db206f5324b3a286e8452f5dd",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/组件/XL2-慢光脉冲.xml",
+      "gitBlob": "8a4e58309f96fa93210a019da1855a320172b5dd",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/组件/XL2-死亡激光辉光.xml",
+      "gitBlob": "545e70ff58313538d6502d0a42bd4b3ce77ec2f9",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/组件/XL2-脉冲光.xml",
+      "gitBlob": "53d3c012094b2b0ee4171e828dcf0a2810e9a053",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/组件/制导火箭-制导光.xml",
+      "gitBlob": "3410c9da924e2187951798069201b0d872a0c8e3",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/组件/制导火箭-尾迹.xml",
+      "gitBlob": "47f4308857663de28a175fe6152ec0846e03c5a5",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/组件/图标-Antigravity-A24毁灭者-特写.xml",
+      "gitBlob": "23fa58363021fa790d44717a1ae3ced0080ee6ea",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/组件/图标-Antigravity-SBC大炮-特写.xml",
+      "gitBlob": "556fce973e47a51c52e38da3904d1a471cbfcb13",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/组件/图标-Antigravity-XL2-特写.xml",
+      "gitBlob": "03c3e1496244e2800616d738583e27694dd28ac6",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/组件/图标-Antigravity-XL2死亡激光-特写.xml",
+      "gitBlob": "9399a17cdd02731733f900d11f18d8aaf1098ecd",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/组件/图标-Antigravity-XPML21-特写.xml",
+      "gitBlob": "5c23572ab1cb821df8f044fc2e84e600881ed0e7",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/组件/图标-Antigravity-XPML21制导-特写.xml",
+      "gitBlob": "5447108e1b6d0f11eb2f0d3beab6aacdbc963665",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/组件/子弹碰撞框.xml",
+      "gitBlob": "3b9f9c84bd577270a2257a94ed27a821ccd252e9",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/组件/枪-长枪-Antigravity-A24毁灭者-动画.xml",
+      "gitBlob": "db9d03e5a2276b17d0942cc016b88ef822e2d6ac",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/组件/枪-长枪-Antigravity-A24毁灭者-整枪.xml",
+      "gitBlob": "093d07088a4daa23d7cf65b17684fcc0a86dda97",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/组件/枪-长枪-Antigravity-SBC大炮-动画.xml",
+      "gitBlob": "76ee53429933f42fc78e2def6188f7b6405198a2",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/组件/枪-长枪-Antigravity-SBC大炮-整枪.xml",
+      "gitBlob": "9a80d0fabf969f5e2d27012768762927b0de8f81",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/组件/枪-长枪-Antigravity-XL2-动画.xml",
+      "gitBlob": "2d88476b0aff6dd317eb5b4869bd130380c74356",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/组件/枪-长枪-Antigravity-XL2-整枪.xml",
+      "gitBlob": "4c430980eac98f0be76e261a1cad85f9c1bfb75f",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/组件/枪-长枪-Antigravity-XL2死亡激光-动画.xml",
+      "gitBlob": "82ad12a362c2c208f7787ddbe348a04ebf8c95b8",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/组件/枪-长枪-Antigravity-XL2死亡激光-整枪.xml",
+      "gitBlob": "c2af92353638a1aa510df3f297f4ebbeee5f9193",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/组件/枪-长枪-Antigravity-XPML21-动画.xml",
+      "gitBlob": "c4b958e3d423b98ba443acd0e718801f841bb973",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/组件/枪-长枪-Antigravity-XPML21-整枪.xml",
+      "gitBlob": "fd933ae21cb563b084b14121538648432578be3b",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/组件/枪-长枪-Antigravity-XPML21制导-动画.xml",
+      "gitBlob": "e85365196f06a203865e9e92a3ab3427846ee65e",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/组件/枪-长枪-Antigravity-XPML21制导-整枪.xml",
+      "gitBlob": "0a7a4be066e4e69fb711f03bf1dbf6520c7bdd2f",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/组件/枪口标记.xml",
+      "gitBlob": "617822115094d985c0a43c122c863b7e69de0bc2",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/组件/枪口标记图形.xml",
+      "gitBlob": "504b11e880b4a44e25b9fe499635b9673a5891c4",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/组件/毁灭者-穿刺榴弹.xml",
+      "gitBlob": "f493fed860a60d067c9daecaffe8d734887826a9",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/组件/炮弹弹药-取景.xml",
+      "gitBlob": "01f268e074289ee84d44786aff5763f9d1806d9b",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/组件/炮弹弹药-底徽.xml",
+      "gitBlob": "efb1ed96dcb4e95ffe2a370eb6c6b17c91234dcd",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/组件/烈焰层.xml",
+      "gitBlob": "8ad44ee2462ee5887b53e4f51735af0169be636e",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/组件/球体.xml",
+      "gitBlob": "b333ef7164eeb12d05dcd4205442c9944973ec82",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/萨姆制导火箭弹.xml",
+      "gitBlob": "ad7769ddeb13a79baf57f29f9f9d981ec464c763",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/萨姆地狱火箭弹.xml",
+      "gitBlob": "45a9de45170e34bea4cb6c77c9962012eb033e80",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Cannon/limit-1.xml",
+      "gitBlob": "cdc7236678ba523209402d0b431831097728086b",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Cannon/limit-11.xml",
+      "gitBlob": "e73ec03ea3eedf536794f4d01ad3ddf6b1d33c6b",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Cannon/limit-12.xml",
+      "gitBlob": "6dc91d2f2ab9c5eabaa2619138950566f410d860",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Cannon/limit-14.xml",
+      "gitBlob": "93102687df14b0bd6ecaf58cb264a3f77a5f2986",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Cannon/limit-15.xml",
+      "gitBlob": "375fa82b541938c3533767180002ba9d10070771",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Cannon/limit-18.xml",
+      "gitBlob": "54b5f95f99e30dbc790699723fd67f9fbac2364b",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Cannon/limit-19.xml",
+      "gitBlob": "ee1db5f988181ea5def157bfbd1082221f8c5389",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Cannon/limit-2.xml",
+      "gitBlob": "8f3cc27e6a6b847167a7ba64790db666bec5dee3",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Cannon/limit-20.xml",
+      "gitBlob": "90ad20df921a1dae6e5244ca5b03b8e786293b61",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Cannon/limit-24.xml",
+      "gitBlob": "132b94698103d71cf113ee06edda4599d82fd93c",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Cannon/limit-300.xml",
+      "gitBlob": "e007b5b0cefe68c34efea2c0cd2076a5f1ecad7b",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Cannon/limit-301.xml",
+      "gitBlob": "387598eba8afc9a7415fea6a0536d84ce5bb7f6f",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Cannon/limit-302.xml",
+      "gitBlob": "d163f8c84d1e3d0e91527ff0975a6f88672af032",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Cannon/limit-303.xml",
+      "gitBlob": "6467160cbfd7a0a9aedf2dc28948cb9513cf5577",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Cannon/limit-304.xml",
+      "gitBlob": "01736d7afe1e100c88625fb33d707b11b45a8f60",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Cannon/limit-305.xml",
+      "gitBlob": "a94a6cdfefcd8495162e358ddcf5a74eee137f81",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Cannon/limit-306.xml",
+      "gitBlob": "c7b6f481e33c53b88b701d56500c06f9f364f155",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Cannon/limit-307.xml",
+      "gitBlob": "ca52b550e2ec28b0f8f70c7a5e5f3ed8c6b2a8b7",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Cannon/limit-308.xml",
+      "gitBlob": "70d877011d80304043c4dd8e31a2989904a27a98",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Cannon/limit-309.xml",
+      "gitBlob": "51eefffd060030369f9c2522fa76aeeacfc3eb7e",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Cannon/limit-35.xml",
+      "gitBlob": "d30f94a5bdd9456eb4f4696bf46688c7c7cf4949",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Cannon/limit-400.xml",
+      "gitBlob": "945a18db2062dcf02969506a4e83f9d7ee92c754",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Cannon/limit-401.xml",
+      "gitBlob": "737a9dc6e2f6823a3d8a9ece60b09cb88d489746",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Cannon/limit-402.xml",
+      "gitBlob": "83a8f5f0df15c941f2d0dab103996d787115e545",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Cannon/limit-403.xml",
+      "gitBlob": "439c609465614edef4035780fe3b4eb15c398895",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Cannon/limit-404.xml",
+      "gitBlob": "ff417596c7de1d13aa69d4e05bf50461f46ff141",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Cannon/limit-5.xml",
+      "gitBlob": "926181804cbb505a2eee70151d697fda14b820af",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Cannon/limit-53.xml",
+      "gitBlob": "46ca3087b3056657227a54d6a33b1c554f6a1214",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Cannon/limit-54.xml",
+      "gitBlob": "f9bab75ef0db16b1d82254fd5a4f897330d55173",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Cannon/limit-58.xml",
+      "gitBlob": "db99d3183cf6267aa23617f456ae245b50dfe6d7",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Cannon/limit-9.xml",
+      "gitBlob": "4281b67331df8465e7895f397b601f6d1ab9173d",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/CannonBall/limit-1.xml",
+      "gitBlob": "04e0627438bb6baba9a8e5188e3208ed53849ae3",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-1.xml",
+      "gitBlob": "f20a92cd83d6283d60a56fef098d819dccd7cdce",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-112.xml",
+      "gitBlob": "4f620b01323b757c2938422cd38337c3785be86c",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-113.xml",
+      "gitBlob": "7aca35d1c5b9c56139545544b117e713db0fb161",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-115.xml",
+      "gitBlob": "6aea13576105aa6b40f6764609990dadd5814cd8",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-116.xml",
+      "gitBlob": "1ae06e6066c7a130ac826fa1e91f67c78e7c5835",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-117.xml",
+      "gitBlob": "a9714e0b654ae20a9158bccc4a9f0069357909df",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-118.xml",
+      "gitBlob": "89e4f63970e6ecc6a7d18b3ebd8f0476c7d07b51",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-119.xml",
+      "gitBlob": "b83b876f15bb5ffb76db331d67db2c0b41a99519",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-120.xml",
+      "gitBlob": "f2320e2684202035c204740e9c583a810cc52bd0",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-122.xml",
+      "gitBlob": "3f0b96c178b973697f6812f871120b305bad139b",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-123.xml",
+      "gitBlob": "fc25d1992a3c613d009c5cd4725c34c14db3bf70",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-124.xml",
+      "gitBlob": "4e96e1c940f6a29c8c5b55cbe8592ae770476850",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-125.xml",
+      "gitBlob": "2f5368c7d9e594085796d8b930788d98cd1dcae3",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-126.xml",
+      "gitBlob": "8f092b5a8224b3678dcee60baf0ea5e858ecaa05",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-127.xml",
+      "gitBlob": "7c6f9266b93cd96d6d3447a0ee3d4d73ab589d42",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-128.xml",
+      "gitBlob": "76224f1fd9827b8cc356679cf371efe9a8bda4a8",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-130.xml",
+      "gitBlob": "4c4694e8385669b121f516e16f4d3c92ecf593cc",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-131.xml",
+      "gitBlob": "dec84b43aeeecb9943f082b1b824f0c607970675",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-132.xml",
+      "gitBlob": "8eff380b06637fd0e0b330dc17f7ab48cf14ede7",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-133.xml",
+      "gitBlob": "70c046b1dacb48a708b056ec02e8abe73ee7222f",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-134.xml",
+      "gitBlob": "a45a6707d3eb97824a6865c20ffcf95fc9a572a1",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-136.xml",
+      "gitBlob": "6c3ae32166cd70331a58cff16651ed533cfdbf83",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-138.xml",
+      "gitBlob": "5520aa3cb7f1736003c3635801bb0cb265b92317",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-144.xml",
+      "gitBlob": "98df43dbeea2db8812e7e444844053c15bd4a74c",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-146.xml",
+      "gitBlob": "2d9d93dca9105c3aaf8ad8484f3f801c96bfb225",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-19.xml",
+      "gitBlob": "55cc0acccaa3e0958be63e257a68eff1016526a4",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-2.xml",
+      "gitBlob": "249454b74c55556a0090677071953257b580ef20",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-20.xml",
+      "gitBlob": "f030054ed4f7207961926e8f001d4a5b3144bb24",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-27.xml",
+      "gitBlob": "0beb359bb9fbf5ae1587bf37adf34ac50f24b0e8",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-28.xml",
+      "gitBlob": "cc6dfd2b0a825f5dd76f1f66634f3851fcf690f7",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-29.xml",
+      "gitBlob": "37345771e572e4c3646ca08a7e69f7cb91f8f7a1",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-3.xml",
+      "gitBlob": "7c8266499ba102344e2db77d6934bfba3608bf92",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-34.xml",
+      "gitBlob": "501eef84ee7f3c4549a5f42d8ce4bd42de548a40",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-35.xml",
+      "gitBlob": "349fe11d6bd25e4fc70f43bafb41f72abf1f2f15",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-36.xml",
+      "gitBlob": "55f518237c504e8dc3cc3876d4f64c1564154b44",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-38.xml",
+      "gitBlob": "115407db0089876dde536f6df431429c8cfb0998",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-39.xml",
+      "gitBlob": "8c06028109d27645f0cf3ae971eee09249721012",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-4.xml",
+      "gitBlob": "c0caa171b60e34733d2daca94c1c8558f9419ca8",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-41.xml",
+      "gitBlob": "181f75f76b2f44e2f1d727d11b1e253ccf665dd4",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-42.xml",
+      "gitBlob": "e90dbd20a16f737fa794a82aafce615d7e5e5106",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-43.xml",
+      "gitBlob": "02241df847937fe3a656f0120736cceb346926cf",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-45.xml",
+      "gitBlob": "bf607a8250bb554ce35c4232db72c369b8dae83a",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-46.xml",
+      "gitBlob": "0e2b97c14658b22f38207aaf120ae11bca875024",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-47.xml",
+      "gitBlob": "1642cf0cd7cf8207044910afc55cf81c8b569048",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-48.xml",
+      "gitBlob": "0d2b5c94e281bffdf0eebf1668f247747eeac309",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-49.xml",
+      "gitBlob": "a06bb6cd90f1b836d3480962280c51677c4ef041",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-5.xml",
+      "gitBlob": "444153bce075b2926f134fd6181dc7d7f82eb087",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-50.xml",
+      "gitBlob": "78ce21ccdc2fcdaf8f7c2426419ccdf0ae9a5969",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-51.xml",
+      "gitBlob": "2b6c66053fa57cb1aa376469e2b5eaf0f8441500",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-52.xml",
+      "gitBlob": "7ef6d2dee4f0b314883fc28e6b3e098822ebdc99",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-54.xml",
+      "gitBlob": "551be89e5776763aebf740e324d708f6bcd31d05",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-55.xml",
+      "gitBlob": "83015a2fb186077d81276c085e65e589487e52bc",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-56.xml",
+      "gitBlob": "f668076569be1fb2d405aa699cc4a026d8e4b3c4",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-58.xml",
+      "gitBlob": "3c9725c4e8c5538815b1854d73fd8c5c5f0e6aa0",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-6.xml",
+      "gitBlob": "e0b4ec7a7f4752ee8d265d883735e7bb437bc6a2",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-60.xml",
+      "gitBlob": "c97831019c9c9c1745377d0e5f9bd02a464dbc85",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-61.xml",
+      "gitBlob": "5ba7526ee9f07556bd191e984a7c8abc26d05397",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-64.xml",
+      "gitBlob": "1f35cd19431242de4f60cc6493465c3659ea8b7e",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-65.xml",
+      "gitBlob": "63c83c66036103b4890799a809b58cc8f533540d",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-68.xml",
+      "gitBlob": "efae1711c2999d6002d1be04594533a84140fdc3",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-69.xml",
+      "gitBlob": "6cde4c5afb8c72a2794a100b7e47c1c3cf94f94c",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-7.xml",
+      "gitBlob": "3a93e9619973128a997a170f4631a9a9ccf7204b",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-71.xml",
+      "gitBlob": "3f42c1481e13dfa7d82b8e8f2b10dc0725f2630e",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-73.xml",
+      "gitBlob": "ff14a43057463cc665ab34c9a93fa37a176a2d0b",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-74.xml",
+      "gitBlob": "754d2dbca21c31baf601ad57106c48f10038aa85",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-77.xml",
+      "gitBlob": "d310f943c0c12290b21a7f93f0d42c59138bb18c",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-78.xml",
+      "gitBlob": "7ef0c30aa074f430f19b371fc333a90a70388f1c",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-8.xml",
+      "gitBlob": "a09e9f1924b637ee1d294d78e490e4547f36fe74",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-81.xml",
+      "gitBlob": "6bbb6c349252955cc1beed20055a986350411ed7",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-82.xml",
+      "gitBlob": "30f08389fb5e10066cbec7cdaa462bfdeab25c1d",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-9.xml",
+      "gitBlob": "3987b03affaccd02dc738f887008a5e81a8f2c23",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-90.xml",
+      "gitBlob": "b690b955fbe82f0e16a6203683fdeb03d1750b44",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-95.xml",
+      "gitBlob": "ba4ba0560508c0e03adf6cfdac78223dc856952f",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-96.xml",
+      "gitBlob": "d5a2beb3905f8ad7bbc87dab0334509f0c9eb98e",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-97.xml",
+      "gitBlob": "85b0a2490cde8f3522b2474ee9110091f803ec3e",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Devastator/clip-98.xml",
+      "gitBlob": "318de57fac1b8f0a4cda45d00da451a0418a5c9a",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-1.xml",
+      "gitBlob": "0b749b6cf0b976aff2b99472b065f290432e4e20",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-10.xml",
+      "gitBlob": "a65240ef124483a4dd6a0e3981db96f930fbe737",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-100.xml",
+      "gitBlob": "34629f2315aa8060a5b3dd7cddddc931a5674802",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-103.xml",
+      "gitBlob": "afd51e6e3ccb7b0a23e302a00d1e50227709bad9",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-104.xml",
+      "gitBlob": "35c6877408fec46e74ab7da2692463bb31ae6318",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-107.xml",
+      "gitBlob": "31368ce85119246847bbe84450c375f34067a96a",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-125.xml",
+      "gitBlob": "d298c3db697d72135845b4017d00f846a70342c6",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-126.xml",
+      "gitBlob": "1bb5cf6f6d62906e3a32db02f1c08c356747c5c8",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-127.xml",
+      "gitBlob": "df6a00a99a98a7146ec9df5240dfa0e1cc5471ce",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-128.xml",
+      "gitBlob": "516db6fbcfdab908b18f75ae54a5abff191bb07c",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-13.xml",
+      "gitBlob": "ac746198768ad6f087eb83370349602c2cb39f4e",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-14.xml",
+      "gitBlob": "d2de3b4624332cc4170b560be25dbabeba3b8eee",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-15.xml",
+      "gitBlob": "d2ea7bc2816d10fa6d6bd74a322f5a4e0d224767",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-17.xml",
+      "gitBlob": "5db909d7ac63e07621e7fdd18d8982306e9a9a5f",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-18.xml",
+      "gitBlob": "7bba4afcd5f95fecab3e2ae6828be299b8ad309a",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-19.xml",
+      "gitBlob": "f1c18a630fb960aa56b3b77471f5f805d6200872",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-22.xml",
+      "gitBlob": "2102be9be1e7446b96b4e44af0de5797e18981d6",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-24.xml",
+      "gitBlob": "15ea293af4509a7de35f8748ff8c1f2dc6f8cc5e",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-26.xml",
+      "gitBlob": "a0e5d74faaedc54a5b7a8a3dcbd1afc160a37307",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-27.xml",
+      "gitBlob": "66a7cdf6dc9c9e8c0ab004398075235df01904b3",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-29.xml",
+      "gitBlob": "fe92746168187aae7749b9cb0ea253df8d1e276e",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-30.xml",
+      "gitBlob": "55bbbaf0a6003ac48fd7af20fe0cdef5e00a78f6",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-31.xml",
+      "gitBlob": "ec045ee211050f98e4855448523587c56047814a",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-33.xml",
+      "gitBlob": "6f647d22f7b27631ac2a58e5a3ca49f421475e46",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-34.xml",
+      "gitBlob": "d274758d0bb42ec886d9196443176bc47f7859c4",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-35.xml",
+      "gitBlob": "00607a25c106e8e026b5b712f5ecde65213527d5",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-38.xml",
+      "gitBlob": "3131301274c4418a2e7f5a0640d66cef03d09f5c",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-39.xml",
+      "gitBlob": "77d07f5a46ecfade9842319f0f27347361c9c449",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-4.xml",
+      "gitBlob": "b2db7a2cc1afcc822f836af00d421e4ab70e03ee",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-41.xml",
+      "gitBlob": "5f3687de330e3d3a985d36f937bc19931b7cce58",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-42.xml",
+      "gitBlob": "211a4d4e16ef3b336904a0f92cf58e93850b258a",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-44.xml",
+      "gitBlob": "1f0a8831c19cca8fee387ed1b397cc7c3e7c6304",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-45.xml",
+      "gitBlob": "bfde953356925c80d3a363c1c584d9f553c8821b",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-48.xml",
+      "gitBlob": "6004b6706999be39d7e2b063c7cbb40b32c8ac7d",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-5.xml",
+      "gitBlob": "7828395c175928a84984ecb13afe2f897b9060ed",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-51.xml",
+      "gitBlob": "5b59a6160a31012c7b04a25bb94a1b04bb8573f7",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-52.xml",
+      "gitBlob": "1d9b3001eeed6214a59fe077489b9870e37cf9f5",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-53.xml",
+      "gitBlob": "9dea5023f29853920c8988be886f7494cb1b795a",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-56.xml",
+      "gitBlob": "19217096a07f6a8beb56fbc61e93a014643e26a9",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-58.xml",
+      "gitBlob": "fd70aa3776fbe5a9cf411b2cd5fd0d6ba25ca03f",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-59.xml",
+      "gitBlob": "f2d96edf0aec7739eba1deb5dcde199ec9ac5648",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-6.xml",
+      "gitBlob": "8b292d7042c164ad405d1b4e275951e78fa5148c",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-60.xml",
+      "gitBlob": "630e36e8550a585b9674d39fe87d492c7f8cd760",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-61.xml",
+      "gitBlob": "c70cfc0e3f1c85ae0d8c44026665337cd69f77ca",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-65.xml",
+      "gitBlob": "e1b5f5403547705b411e2d30822af6c35153a832",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-66.xml",
+      "gitBlob": "cd77101348be6ee2a630f38e80fc7ae344745cb1",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-67.xml",
+      "gitBlob": "0bceb390d9ce41e8164cda11881f9d14112310e6",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-69.xml",
+      "gitBlob": "47d7bf3f624b87a8d1ad84c1fb39f9f0ed65ca54",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-7.xml",
+      "gitBlob": "6eb38f9b204d5054ab9efd34e2b9167f3401d35c",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-71.xml",
+      "gitBlob": "7ed548f824a7033450e482a6d5b69ad6853647bd",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-74.xml",
+      "gitBlob": "102f11cbc697b35fb5f17c08971b35521419b5e5",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-78.xml",
+      "gitBlob": "2536c7a0895c132c15e53a051b12d4c16e861fe3",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-79.xml",
+      "gitBlob": "535f045d459ad30d0240a28ad50209c84438b8a8",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-8.xml",
+      "gitBlob": "15d6289be3045119858750e9b7b4fc7852d0cdcd",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-80.xml",
+      "gitBlob": "cdbccba8ffdf31a3967e0541976ade156b772fa6",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-82.xml",
+      "gitBlob": "c6a709713407580d5c9c7f9c7deac14913546f2b",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-83.xml",
+      "gitBlob": "1711240883dba3f5e5a8adf703076125206ed7c9",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-85.xml",
+      "gitBlob": "448ba44ad00c6667bc1dd71902fd7390151f2681",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-86.xml",
+      "gitBlob": "c8ac040739ceb16109b08469de3e83f95188866f",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-89.xml",
+      "gitBlob": "96b75d500ce0dc36e192ce55cb6368457b050e98",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-9.xml",
+      "gitBlob": "2ab28e2008be4e4e8e77e9e2b9e3c784860c98cc",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-90.xml",
+      "gitBlob": "d12c18dd235f2e46e937190a7cd10f95a51ae5ff",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-91.xml",
+      "gitBlob": "3f9acd5a6c3a81cd4f6d87058c208c426c905310",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-95.xml",
+      "gitBlob": "e35f28ad876ed0ba1671083710310ba6667cfb7e",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-96.xml",
+      "gitBlob": "d3d9da8b8c05a757ea1fbfd6573fe175eada1438",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-97.xml",
+      "gitBlob": "9242887cbd6d5809cd096ac36de0f4810c0824ae",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-98.xml",
+      "gitBlob": "ea7e077ca4a41af6198248a6a50db27bc041e4b4",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Laser/limit-99.xml",
+      "gitBlob": "7c3b460921585eab969be204e91c4195b4383c94",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Rocket/limit-198.xml",
+      "gitBlob": "11fbbf986e8d0352692f9b7c6413ad9fb728b4be",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Rocket/limit-199.xml",
+      "gitBlob": "c4cb4e9f21c456bcaf0480ab1fb8e1b6c8059462",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/Rocket/limit-200.xml",
+      "gitBlob": "a631ac51c1842fce1bdcf630186430736386f654",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-1.xml",
+      "gitBlob": "699278d0f2e7a947d4bae3a844954d9c295a059d",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-10.xml",
+      "gitBlob": "29e5eb1258d60e5d0406a0cfc9498ec82c6b1056",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-103.xml",
+      "gitBlob": "a120f90afbeb195ef93ef6eb26c2790c6261fb6a",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-104.xml",
+      "gitBlob": "67db0f8aa4ed45867bac7017be099ce6c219d02d",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-106.xml",
+      "gitBlob": "1cb3803a3ee32e2586ae91a0ea0469e327fbeb64",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-109.xml",
+      "gitBlob": "166034f1861b653b220f193b2274b721812e88f5",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-111.xml",
+      "gitBlob": "99afc8186afba102a5d8c358514cb82d67c1a1d1",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-115.xml",
+      "gitBlob": "568d00b7af1149713da8b93455f6a7fc8a25fa8b",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-118.xml",
+      "gitBlob": "d779e266032a54cf33b4595934fa3d4c9110f241",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-119.xml",
+      "gitBlob": "2b29c11bcb95b57f78ba36666eee51d63019d528",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-120.xml",
+      "gitBlob": "20966dfe98daa3a1039c03af54fbd6aa45809500",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-122.xml",
+      "gitBlob": "24b9d6c612692da18ed9ccdfa4296ac01ce36dbf",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-123.xml",
+      "gitBlob": "f0fe6e30fb16e2ce5c700040d75033bcdd4b4534",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-125.xml",
+      "gitBlob": "3ff2384508e810c60dc0c547095f53367a1c30c9",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-128.xml",
+      "gitBlob": "4c584d7728d3d36bb121f95dd03b592a2c2d7d3e",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-129.xml",
+      "gitBlob": "c9e5027befcced1ec5a9e42f6234e11e881e82bf",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-131.xml",
+      "gitBlob": "2508a9887ef9967ec03a1ed47327682909c3779e",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-132.xml",
+      "gitBlob": "bbb09bcca3294dff4337a72b94ddfb871f9b575d",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-134.xml",
+      "gitBlob": "1c2122b45dedd6236ebdcabd21b49dec2f55924e",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-136.xml",
+      "gitBlob": "a552564a96cf59f8770d674997dc77fb0cd142e7",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-139.xml",
+      "gitBlob": "b525cb8eba2182daa617c4b0170f87e0b4bf7bb0",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-14.xml",
+      "gitBlob": "e9ed9b9c188dc1bc9924a4333335048df161863b",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-140.xml",
+      "gitBlob": "43ae9afd8b568fc60f5a6750ce6b74ca181b0969",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-141.xml",
+      "gitBlob": "73eb35b7b12dd7c29d30d8b511401dcf54c489de",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-143.xml",
+      "gitBlob": "db865870c3c6ee26753081337d60e3328c73cf7d",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-149.xml",
+      "gitBlob": "b818e3c8a2e99ccb1805f902e0f468c9cd50fc06",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-15.xml",
+      "gitBlob": "9d749f3a7c4820589e1a35f29ce14e2bedde1b8c",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-150.xml",
+      "gitBlob": "b0589ccb6fe9d3f0c2a73f7231957ec0a9cdb478",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-154.xml",
+      "gitBlob": "7058a8721d2383c35cbe68ebe65d216a6567ac30",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-156.xml",
+      "gitBlob": "f55a22ab244c8ba95bd6e2d3d90a1fd11290ec6d",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-157.xml",
+      "gitBlob": "b87591bd4280b615d32c0abc9c1ad8c034203cbf",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-16.xml",
+      "gitBlob": "0c54b1524b5a534513c5deec8fb4fbf015ce79ba",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-160.xml",
+      "gitBlob": "a13e6bd6f6c43fd96dc8475efb319d833ec21ccf",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-167.xml",
+      "gitBlob": "5ae49f5fcd5ebad6250f80910d011ea7655af1d4",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-170.xml",
+      "gitBlob": "e8d94c76074127dab9305c43ad390dc7951a9a33",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-172.xml",
+      "gitBlob": "b52d8692b957bcc251f5d312874d664f53e64a18",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-174.xml",
+      "gitBlob": "7f861c47861ca9b40bbbcb5074858558d09abc3f",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-179.xml",
+      "gitBlob": "86c80845659c31218588a79d855ca08801ba8e71",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-18.xml",
+      "gitBlob": "d97b862fc0f27160bb7de89447a73e217191091e",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-180.xml",
+      "gitBlob": "a7a00d4566a047e1ede26e26ebacde42e242ac84",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-181.xml",
+      "gitBlob": "5f425f1aab072d6260529cfb9fc705937d682303",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-182.xml",
+      "gitBlob": "814c8ec9ac34a5ce951bf56332e561aee8975406",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-184.xml",
+      "gitBlob": "5d5247a0b119b316a13b7d1e20052a43c857e09c",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-185.xml",
+      "gitBlob": "6726100f4b3106b1bd53d8f96149e96506047c01",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-196.xml",
+      "gitBlob": "e271654dac194cd8e697cb49f6337e275dd573fd",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-198.xml",
+      "gitBlob": "2ac3fe664c1928d98a80137a8a3d5fcf538729c2",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-199.xml",
+      "gitBlob": "0a09832a94f3f25b5d834de4724946970c9b907b",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-2.xml",
+      "gitBlob": "abad9d09273dcaf9690b722fe2e01713882fdaab",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-20.xml",
+      "gitBlob": "3a4a12abeaf3b4025cd5dff4be3e6cc9ccb4bcf3",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-200.xml",
+      "gitBlob": "e3ef0ef1030fcf5777fee30c50aab49c1d76031e",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-22.xml",
+      "gitBlob": "5f8c1e391e84f7f8c7beabb8e8a1d91bc16c3a6d",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-26.xml",
+      "gitBlob": "b10a19506c82b25f8d38880cd99dc0eae19249c8",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-27.xml",
+      "gitBlob": "4f6bee612948bc8f101ff4875e8d3175cfb9f852",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-28.xml",
+      "gitBlob": "a3d438f8a2ad8daab19d13ddca3f773ff9762c67",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-31.xml",
+      "gitBlob": "10c61cc55d27baa8e26deaf9367fedf20e4fe884",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-32.xml",
+      "gitBlob": "150eb1b6015c7f767f94156375268f77d4151b9b",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-34.xml",
+      "gitBlob": "79514567e9ab62f8cf1e0bc224e6cd379611ef90",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-35.xml",
+      "gitBlob": "a91a2f916965a10f08e4739545753faec5493208",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-36.xml",
+      "gitBlob": "3cb527007ec442a20dbd43d936ad5028d3cc2c13",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-37.xml",
+      "gitBlob": "655bafefd92d7add237ba74b2302800e89affd84",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-4.xml",
+      "gitBlob": "6640147f24daf5ad4777bd58b9de2d37d16a6c70",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-42.xml",
+      "gitBlob": "e0f926209b153a60bca7c30001fd252ffbff0aea",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-44.xml",
+      "gitBlob": "3515052963b799bdcb5b8cd702de5d610143ba8f",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-45.xml",
+      "gitBlob": "24f917a8d5df73ba2602cdde40026c8c5512e9bb",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-46.xml",
+      "gitBlob": "e6b693ca657afe04fe78826741a3759f2755c60d",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-5.xml",
+      "gitBlob": "28bdbf0717389d379af5687add04d2385a981f96",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-51.xml",
+      "gitBlob": "bd736e09064a8e0286c54bf0b6a2dd4d450e1d87",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-58.xml",
+      "gitBlob": "12b4b6b477f1f1ee7160939cdc72bc2a194049c7",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-63.xml",
+      "gitBlob": "0b396d7ec578123441afde2ba02a7edc6d08463d",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-64.xml",
+      "gitBlob": "72fd1b9dcdcc4da5221f82be35c2441b0c3aabe4",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-69.xml",
+      "gitBlob": "a71a188f449c0a59ff6f3a286aa192c961bc9109",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-7.xml",
+      "gitBlob": "bb54b97e6f282ffa893c6f9392254b0df0bcac0e",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-70.xml",
+      "gitBlob": "72dd8b401073de393898d6078074974660abed03",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-74.xml",
+      "gitBlob": "09313e6f2cdddb4698203d855adfa58160a3f65e",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-75.xml",
+      "gitBlob": "6239203e6ff72fc4fbab8f120009e4de4b25cbf3",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-83.xml",
+      "gitBlob": "611f9494cd6b53c6737606b42d82b1fc66a439ad",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-87.xml",
+      "gitBlob": "5d66e2a90693706500fe7a85cebc0f4f4df3471d",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-89.xml",
+      "gitBlob": "7146fba6a74a33af72107a90a55ee9730644ff69",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-92.xml",
+      "gitBlob": "f8249c8a79cc74b6a348908104c57085eff0cfa9",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-93.xml",
+      "gitBlob": "08044ed0ba874efab3c5ac2075c7bdbc04f8a950",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-95.xml",
+      "gitBlob": "f411e3c758c4f03e12ce2299ae235ce3e763f935",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-96.xml",
+      "gitBlob": "e82d3a0831eb71df1509b3cc5279faa2956036e3",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-97.xml",
+      "gitBlob": "5b68ae2bd66a669e00f7dea5c1cda94a09dac2bc",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/遮罩/RocketLauncher/limit-99.xml",
+      "gitBlob": "5d0e778674a8262797fb1ee8e5a1d2d73d79a3cb",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/PublishSettings.xml",
+      "gitBlob": "672d565ffa9679bf7cd3725adc546d99baf3d326",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity素材源稿/英雄萨姆4/.gitattributes",
+      "gitBlob": "00962e9def51b2889146d832290aca0a5b5c8281",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity素材源稿/英雄萨姆4/Cannon.svg",
+      "gitBlob": "63d42da821a004f41573cbcbcceaff11b1359779",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity素材源稿/英雄萨姆4/CannonBall.svg",
+      "gitBlob": "adcb72ce70a91c447fe8b6856d0f1e13061e3dbb",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity素材源稿/英雄萨姆4/Devastator.svg",
+      "gitBlob": "56905ba0a6e02a0a1e68b0d7b820cef21b4de192",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity素材源稿/英雄萨姆4/Laser.svg",
+      "gitBlob": "d5adf73365a7aff3d41db826e4c73a3987ae44d3",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity素材源稿/英雄萨姆4/Rocket.svg",
+      "gitBlob": "c6abd5b0683ec1073b2760f1c15d4af1dbaa979f",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity素材源稿/英雄萨姆4/RocketLauncher.svg",
+      "gitBlob": "ed25740921ac30016c77514ed598bc6bdeeee193",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity素材源稿/英雄萨姆4/四把总览.png",
+      "gitBlob": "d065df4994bf623cdb7c68db3b367b7310f04ffc",
+      "mode": "100644"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity素材源稿/英雄萨姆4/萨姆武器.txt",
+      "gitBlob": "0c4320077f664eda0f0f7208d8e1c6f318052e10",
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/asLoader.swf",
+      "gitBlob": "82ccb83a86f13668285c4a50950376f8207eb74e",
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/asLoaderBootstrap.as",
+      "gitBlob": "5b0b16fd1eaf7785b6296ce287a104bbfb375378",
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/asLoaderLogic.swf",
+      "gitBlob": "95993f17ed5147851d72633060ec30817f7ecb7f",
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/asLoaderManifest/frame37.as",
+      "gitBlob": "f406bd27118992d5aba379d3a3cdda8b97f2105c",
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/asLoaderShared.swf",
+      "gitBlob": "aacbfa1c90dca322f2b00b1c74ee2a1690316581",
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/逻辑/单位函数/单位函数_fs_装备生命周期配置.as",
+      "gitBlob": "d626ea32ceac9bd8f9d3fc1ee3cba3b792b6d1cc",
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/逻辑/装备函数/SBC大炮.as",
+      "gitBlob": "ac6b842f3ea609c6ac7191e3cd8b6e82edb843fd",
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/逻辑/装备函数/萨姆武器组.as",
+      "gitBlob": "4a137656e8dfb28c88edbb0149550677ac2fd335",
+      "mode": "100644"
+    },
+    {
+      "path": "sounds/cfx/charge.swf",
+      "gitBlob": "c57fb6bab8338e451d77b390d6def568108bb09b",
+      "mode": "100644"
+    },
+    {
+      "path": "sounds/export/武器/Cannon_Charging_04_Long.wav",
+      "gitBlob": "4f8bf6dd3afe65a36463d0ecae05b2d9a8098040",
+      "mode": "100644"
+    },
+    {
+      "path": "sounds/export/武器/Cannon_Charging_04_Loop.wav",
+      "gitBlob": "64c8ef9fd8a8627891358fdcaa398af0ae808b61",
+      "mode": "100644"
+    },
+    {
+      "path": "sounds/export/武器/Cannon_Charging_04_Peak.wav",
+      "gitBlob": "399b6557ed179764c99267548b33a1f69d6581c7",
+      "mode": "100644"
+    },
+    {
+      "path": "sounds/export/武器/Cannon_Charging_04_Start.wav",
+      "gitBlob": "21a7f48e2e044d776b7e4c61de20619720e2ae7e",
+      "mode": "100644"
+    },
+    {
+      "path": "sounds/export/武器/Cannon_Fire03.wav",
+      "gitBlob": "b409bf59d7cc28b6e1cfd91ac3fe27d64a5ad2b2",
+      "mode": "100644"
+    },
+    {
+      "path": "sounds/export/武器/Cannon_Projectile_Impact_1.wav",
+      "gitBlob": "f07c522f8ddc27a4b6188d25e3ff9a44a49cf2a8",
+      "mode": "100644"
+    },
+    {
+      "path": "sounds/export/武器/ExplosionHuge01.wav",
+      "gitBlob": "485dd5fdf16dfb15f74aea41fecf3e6dbaeec3f6",
+      "mode": "100644"
+    },
+    {
+      "path": "sounds/export/武器/Laser_Cooldown.wav",
+      "gitBlob": "6147edc80361fd1fc574eeb669f66ffec6648a89",
+      "mode": "100644"
+    },
+    {
+      "path": "sounds/export/武器/Laser_DeathRay.wav",
+      "gitBlob": "6597801fe62e27c0a1cc79ac3f1a96225dded39e",
+      "mode": "100644"
+    },
+    {
+      "path": "sounds/export/武器/Laser_DeathRay_Loop.wav",
+      "gitBlob": "98edcecd6a1fea892d9b553ff43d21e5b0b7f01c",
+      "mode": "100644"
+    },
+    {
+      "path": "sounds/export/武器/Laser_DeathRay_Start.wav",
+      "gitBlob": "6c6a7a20583452d8d91e5a68defed8155b866147",
+      "mode": "100644"
+    },
+    {
+      "path": "sounds/export/武器/Laser_Fire_01.wav",
+      "gitBlob": "79daf86bb9db3a3c0c863972d3437056663086bc",
+      "mode": "100644"
+    },
+    {
+      "path": "sounds/export/武器/ProjectileFly06_mono.wav",
+      "gitBlob": "20a2cfcea9810ee738adbcb1ddacb2d7d9762e48",
+      "mode": "100644"
+    },
+    {
+      "path": "sounds/export/武器/XPML21火箭发射器-1.wav",
+      "gitBlob": "21a279663cde07c719782404408e9253b6aee85b",
+      "mode": "100644"
+    },
+    {
+      "path": "tools/asloader-modules.json",
+      "gitBlob": "e047048a49dcf0a6f958d142d76deeaf173ab96f",
+      "mode": "100644"
+    },
+    {
+      "path": "tools/sam4-weapons-assets/README.md",
+      "gitBlob": "d67b3a53c1a128d3a7c51cc94059f3d7fb4f65eb",
+      "mode": "100644"
+    },
+    {
+      "path": "tools/sam4-weapons-assets/assembly.json",
+      "gitBlob": "96c0eace20eda0ceb51216562073a4058f04f6c8",
+      "mode": "100644"
+    },
+    {
+      "path": "tools/sam4-weapons-assets/build.py",
+      "gitBlob": "f478b0f5d097b5c0d42a8fe8292040356e1dd820",
+      "mode": "100644"
+    },
+    {
+      "path": "tools/sam4-weapons-assets/native_check.jsfl",
+      "gitBlob": "3f046562ba42f2065beb2df2a16b5c57f11cfd0f",
+      "mode": "100644"
+    },
+    {
+      "path": "tools/sam4-weapons-assets/prepare_native.py",
+      "gitBlob": "4c644e7ffcabb22647019e253b00d2af4d8a41b7",
+      "mode": "100644"
+    }
+  ]
+}

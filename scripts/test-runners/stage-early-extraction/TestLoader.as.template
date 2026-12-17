@@ -1,0 +1,3 @@
+﻿trace("FocusedTestRunId stage-early-extraction Start: __FOCUSED_RUN_ID__");
+org.flashNight.arki.scene.StageEarlyExtractionTest.runAllTests();
+trace("FocusedTestRunId stage-early-extraction Complete: __FOCUSED_RUN_ID__");

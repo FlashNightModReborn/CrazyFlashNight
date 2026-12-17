@@ -95,6 +95,8 @@
   <asset name="org.flashNight.arki.render.RayStyleRegistry"/>
   <asset name="org.flashNight.arki.render.renderer.TeslaRenderer"/>
   <asset name="org.flashNight.arki.render.RayVfxManager"/>
+  <asset name="org.flashNight.arki.render.Sam4DeathRayVisual"/>
+  <asset name="org.flashNight.arki.render.Sam4ProjectileTrail"/>
   <asset name="org.flashNight.arki.spatial.transform.SceneCoordinateManager"/>
   <asset name="org.flashNight.arki.spatial.move.GroundTargetMotion"/>
   <asset name="org.flashNight.arki.spatial.move.Mover"/>
@@ -276,6 +278,7 @@
   <asset name="org.flashNight.arki.scene.WaveSpawner"/>
   <asset name="org.flashNight.arki.scene.WaveSpawnWheel"/>
   <asset name="org.flashNight.arki.scene.WaveSpawnLedger"/>
+  <asset name="org.flashNight.arki.scene.WaveArrival"/>
   <asset name="org.flashNight.arki.scene.StageInfo"/>
   <asset name="org.flashNight.arki.unit.UnitRegistry"/>
   <asset name="org.flashNight.arki.scene.StageEvent"/>

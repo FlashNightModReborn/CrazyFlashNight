@@ -10,6 +10,17 @@
       "sourceMetadata": "flashswf/arts/things1/DOMDocument.xml",
       "affectedLinkages": ["敌人-诺亚克隆兽", "敌人-延寿克隆兽", "敌人-完全体克隆兽"],
       "reason": "Existing _root.播放音效 calls referenced a missing native-preload file; restore the exact original WAV without editing callers."
+    },
+    {
+      "source": "flashswf/arts/things0/LIBRARY/sound/sound143.mp3",
+      "target": "sounds/export/人物/sound143.mp3",
+      "sameAs": "sounds/export/人物/CF6_0303.mp3",
+      "sha256": "08769443aebc6ede963ffe72a5553b363f3e99f7ec8891fbf8ec97c1461c1601",
+      "bytes": 1976,
+      "sourceCrc32": 2117850371,
+      "sourceMetadata": "flashswf/arts/things0/DOMDocument.xml",
+      "affectedLinkages": ["敌人-前治安官", "敌人-Codex黑仔"],
+      "reason": "Native SFX preload uses the filename. Preserve the original getting-up cue for existing timelines and AS2 callers, byte-identical to CF6 sound 303."
     }
   ]
 }

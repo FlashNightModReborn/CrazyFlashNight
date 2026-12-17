@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="T600/纯钢骨/G36-lookHead" itemID="6cfd0600-02e3828d">
+  <timeline>
+    <DOMTimeline name="G36-lookHead">
+      <layers>
+        <DOMLayer name="分件" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements><DOMSymbolInstance libraryItemName="T600/纯钢骨/纯钢骨-s010" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.374252319335938" b="-0.0435943603515625" c="0.0435943603515625" d="0.374252319335938" tx="56" ty="2.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>
