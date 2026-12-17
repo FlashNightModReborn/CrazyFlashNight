@@ -19,8 +19,8 @@
       "sha256": "78707ccce5e7a686fb4d22352874aeeca7cb33e30e2b50015c4bdd17f6f6fa6e",
       "bytes": 55096
     },
-    "python": "3.14.10",
-    "pillow": "13.0.0",
+    "python": "3.13.7",
+    "pillow": "12.1.0",
     "ffdecVersion": "21.1.1",
     "ffdecCli": {
       "path": "tools/ffdec/ffdec-cli.exe",
@@ -381,7 +381,7 @@
       "frame1Based": 1,
       "extractedPngSha256": "f7d4b1440982510a8078aeffc9373473bc91c596646ba40c4b0dd10090c5b4be",
       "output": {
-        "uri": "subjects/2385500bcdcaf56d4da9bb2f7c269bd4506711498658d9cb12a98d6ce1615b3b.png",
+        "uri": "subjects/523c3e79f1d3dbc8cfa0a031635fdc03ceda6c1ac4b90cecb38096e3f4a0f4b0.png",
         "width": 256,
         "height": 256,
         "bounds": {
@@ -390,7 +390,7 @@
           "width": 91,
           "height": 224
         },
-        "sha256": "2385500bcdcaf56d4da9bb2f7c269bd4506711498658d9cb12a98d6ce1615b3b"
+        "sha256": "523c3e79f1d3dbc8cfa0a031635fdc03ceda6c1ac4b90cecb38096e3f4a0f4b0"
       }
     },
     "Boy": {
@@ -627,13 +627,13 @@
       "kind": "dialogue-ui-linkage",
       "sourceSwf": {
         "path": "flashswf/UI/对话框界面.swf",
-        "sha256": "ecbb29ea2c70725a16c38ad25dbeb4806b28696522880d61615aed39494ca8e3",
-        "bytes": 1077628
+        "sha256": "37e2cdd86f2181d50f946febe4c91cb39273cc73cff8aa0ed7928c05dc3f16d8",
+        "bytes": 1078177
       },
       "sourceXfl": {
         "path": "flashswf/UI/对话框界面/LIBRARY/对话框肖像.xml",
-        "sha256": "a4e7dd00b940097ec14263fd5185e03e3a75e4051ae311789c88047c8550de9b",
-        "bytes": 480727
+        "sha256": "9508a7d4f4b8aecd09d19356725b7b496064a7e63c014863b5befdb892422805",
+        "bytes": 480728
       },
       "linkage": "对话框肖像",
       "characterId": 982,
@@ -1209,13 +1209,13 @@
       "kind": "dialogue-ui-linkage",
       "sourceSwf": {
         "path": "flashswf/UI/对话框界面.swf",
-        "sha256": "ecbb29ea2c70725a16c38ad25dbeb4806b28696522880d61615aed39494ca8e3",
-        "bytes": 1077628
+        "sha256": "37e2cdd86f2181d50f946febe4c91cb39273cc73cff8aa0ed7928c05dc3f16d8",
+        "bytes": 1078177
       },
       "sourceXfl": {
         "path": "flashswf/UI/对话框界面/LIBRARY/对话框肖像.xml",
-        "sha256": "a4e7dd00b940097ec14263fd5185e03e3a75e4051ae311789c88047c8550de9b",
-        "bytes": 480727
+        "sha256": "9508a7d4f4b8aecd09d19356725b7b496064a7e63c014863b5befdb892422805",
+        "bytes": 480728
       },
       "linkage": "对话框肖像",
       "characterId": 982,
@@ -1223,9 +1223,9 @@
       "xflFrameIndex": 256,
       "frame1Based": 257,
       "duration": 6,
-      "extractedPngSha256": "b3bacef35ef4d61f924593b540beb220a4eb6220a8add4461ec59a03e27aeca5",
+      "extractedPngSha256": "d924aec26315151e3a078a8b6d835196e9cf8f51ffd215ae4c4550992eeea76e",
       "output": {
-        "uri": "subjects/138f38b24e7e39b4b35a540f1d0ab47ffe845441482f86f923842f4e66ae6586.png",
+        "uri": "subjects/4c9d59bd370f72260a8e286877096720362c454e8180f8c7acc2b8ce7e440418.png",
         "width": 256,
         "height": 256,
         "bounds": {
@@ -1234,7 +1234,7 @@
           "width": 224,
           "height": 204
         },
-        "sha256": "138f38b24e7e39b4b35a540f1d0ab47ffe845441482f86f923842f4e66ae6586"
+        "sha256": "4c9d59bd370f72260a8e286877096720362c454e8180f8c7acc2b8ce7e440418"
       }
     },
     "虎妙": {
