@@ -535,7 +535,25 @@
             cameraPreview:normalizeCameraPreview(response.cameraPreview),
             previewActive:response.previewActive === true,
             migrationPending:response.migrationPending === true,
-            keyMigrationNotice:response.keyMigrationNotice};
+            keyMigrationNotice:response.keyMigrationNotice,
+            dayNightClock:normalizeDayNightClock(response.dayNightClock)};
+    }
+    // 只读展示；缺失或畸形时返回 null，不影响快照可用性。
+    function normalizeDayNightClock(value) {
+        if (!value || typeof value !== 'object') return null;
+        var current = integer(value.currentMinutes, 0, 1439) ? value.currentMinutes : null;
+        var frozen = integer(value.frozenMinutes, 0, 1439) ? value.frozenMinutes : null;
+        return {currentMinutes:current, frozenMinutes:frozen, sceneHold:value.sceneHold === true};
+    }
+    // 三态模式与两个既有存档设置的双向映射；恒昼同时清除暂停，避免重开时意外定格（D12）。
+    function dayNightMode(settings) {
+        if (!settings || settings['开启昼夜系统'] !== true) return 'always_day';
+        return settings['暂停昼夜系统'] === true ? 'frozen' : 'flowing';
+    }
+    function applyDayNightMode(settings, mode) {
+        settings['开启昼夜系统'] = mode !== 'always_day';
+        settings['暂停昼夜系统'] = mode === 'frozen';
+        return settings;
     }
 
     function gameDraft(snapshot) {
@@ -587,5 +605,6 @@
         selectCheatHelpMarkdown:selectCheatHelpMarkdown,
         gameDraft:gameDraft, applyPayload:applyPayload, hasGameChanges:hasGameChanges,
         countGameChanges:countGameChanges,
+        normalizeDayNightClock:normalizeDayNightClock, dayNightMode:dayNightMode, applyDayNightMode:applyDayNightMode,
         keyLabel:keyLabel, copy:copy};
 });

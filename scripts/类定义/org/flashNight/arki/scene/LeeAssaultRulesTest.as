@@ -18,11 +18,12 @@ class org.flashNight.arki.scene.LeeAssaultRulesTest {
         var priorExt:Object = _root._saveExt, priorWorld:Object = _root.gameworld;
         var priorSlot = _root.savePath;
         var owner:Object = {}, run:Object = {outcome:"victory"};
-        var ws:Object = {minLight:0,maxLight:0.8,pauseDayNightCycle:true};
+        var ws:Object = {minLight:0,maxLight:0.8,pauseDayNightCycle:true,sceneClockHold:true,
+            setSceneClockHold:function(v:Boolean):Void { this.sceneClockHold = v; }};
         var mark:Object = {removeMovieClip:function():Void {}};
         var world:Object = {__stageReturnWorldIdentity:owner,__leeLightningMark:mark,__leeTrapEmitter:mark};
         var room:Object = {phase:"finished",run:run,slot:"lee.lighting.fixture",owner:owner,world:world,
-            lighting:{ws:ws,min:3,max:7,pause:false}};
+            lighting:{ws:ws,min:3,max:7,hold:false}};
         var watch:Object = {onEnterFrame:function():Void {}};
         _root._saveExt = {bookRun:run}; _root.gameworld = world; _root.savePath = room.slot;
         api["_room"] = room; api["_watch"] = watch;
@@ -31,7 +32,7 @@ class org.flashNight.arki.scene.LeeAssaultRulesTest {
             && watch.onEnterFrame == undefined,"completed finale keeps its outage until actual scene exit");
         _root.gameworld = {__stageReturnWorldIdentity:{}};
         api.tick();
-        check(ws.minLight==3 && ws.maxLight==7 && ws.pauseDayNightCycle === false
+        check(ws.minLight==3 && ws.maxLight==7 && ws.sceneClockHold === false && ws.pauseDayNightCycle === true
             && api["_room"] == null,"retired world returns its weather configuration exactly once");
         api["_room"] = priorRoom; api["_watch"] = priorWatch; api["_allowClear"] = priorAllow;
         _root._saveExt = priorExt; _root.gameworld = priorWorld; _root.savePath = priorSlot;
@@ -84,7 +85,8 @@ class org.flashNight.arki.scene.LeeAssaultRulesTest {
         var saved:Object={room:api["_room"],watch:api["_watch"],ext:_root._saveExt,world:_root.gameworld,
             slot:_root.savePath,control:_root.控制目标,pause:_root.暂停,transition:_root.场景转换中,run:session["_run"]};
         var owner:Object={},run:Object={bookId:"lee-trial",outcome:"active"},clock:Object={activeFrames:0};
-        var ws:Object={minLight:7,maxLight:7,pauseDayNightCycle:true};
+        var ws:Object={minLight:7,maxLight:7,pauseDayNightCycle:false,sceneClockHold:true,
+            setSceneClockHold:function(v:Boolean):Void { this.sceneClockHold = v; }};
         var actor:Object={__enemyActionPlayer:true,hp:100,hp满血值:100};
         var world:Object={__stageReturnWorldIdentity:owner,hero:actor};
         var room:Object={phase:"gap",index:0,run:run,slot:"lee.power.fixture",owner:owner,world:world,

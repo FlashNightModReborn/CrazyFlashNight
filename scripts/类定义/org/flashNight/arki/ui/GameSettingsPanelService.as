@@ -693,8 +693,18 @@ class org.flashNight.arki.ui.GameSettingsPanelService {
             forceControls:buildForceControls(),
             cameraPreview:org.flashNight.arki.camera.HorizontalScroller.buildPreviewSnapshot(),
             previewActive:_previewBaseline != undefined,
-            keyMigrationNotice:buildKeyMigrationNotice()
+            keyMigrationNotice:buildKeyMigrationNotice(),
+            dayNightClock:buildDayNightClock()
         };
+    }
+
+    /** 只读展示：当前游戏时刻与存档里的定格时刻（分钟，缺失为 -1）。设置页不提供调时入口。 */
+    private static function buildDayNightClock():Object {
+        var weather:org.flashNight.arki.weather.WeatherSystem = org.flashNight.arki.weather.WeatherSystem.getInstance();
+        var time:Number = weather.getCurrentTime();
+        var current:Number = isNaN(time) ? -1 : Math.floor(time * 60) % 1440;
+        return {currentMinutes:current, frozenMinutes:weather.getFrozenMinutes(),
+            sceneHold:weather.sceneClockHold === true};
     }
 
     private static function buildKeyMigrationNotice():String {

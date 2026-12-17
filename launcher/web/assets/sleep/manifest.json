@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "authority": "flashswf/UI/睡觉界面/LIBRARY",
   "generator": "tools/export-sleep-art.py",
   "sourceHashEncoding": "utf8-lf",
@@ -9,45 +9,75 @@
     "flashswf/UI/睡觉界面/LIBRARY/沙漏-昼.xml": "8ad2116e296ea00090638e1c0ed7da7ec4963ed61acca4285d15161d9207e5dc",
     "flashswf/UI/睡觉界面/LIBRARY/清晨选项.xml": "a291e58489a3a25ae7c1770de1b982d028009dafc5122e5687a1aa13e76b465b",
     "flashswf/UI/睡觉界面/LIBRARY/金色太阳.xml": "f48d792840080fa646a33cd86fc2f6e010b12a5d8dd30f1057a72afa51e1ae88",
-    "launcher/web/css/sleep/tokens.css": "8176b8b0385e6fce1e729360cec76b87acc5c5a96965202ccead5f304e712ac0",
-    "tools/export-sleep-art.py": "1bc685ad072d8ebb480621145b64154965bb1329941e2240994f32f53215ed01",
+    "launcher/web/css/sleep/tokens.css": "91a8a1bccd0632911f212936050877e87fc18489fdfdbbd19a7c491ff018625b",
+    "tools/export-sleep-art.py": "3795e5f6f5423e66467170575674b0465f6c3527b6ea23e459d3750c41b5527d",
     "tools/xfl-ui-svg/xfl_to_svg.py": "e4493c0a890e774eb9233e56cd0a332c4b4db7601040d1f817dad6904e5bc466"
   },
   "recipes": {
-    "day-face.svg": {
+    "sun.svg": {
       "symbol": "金色太阳",
       "frame": 0,
       "viewBox": [
-        0.0,
-        0.0,
-        617.5000000000001,
-        618.3000000000001
+        -4.0,
+        -4.0,
+        625.5,
+        625.5
       ],
-      "textFieldsExcluded": 0
+      "textFieldsExcluded": 0,
+      "filter": {
+        "layer": "图层_1",
+        "count": 12,
+        "include": [
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      }
     },
-    "night-face.svg": {
+    "moon.svg": {
       "symbol": "夜晚选项",
       "frame": 0,
       "viewBox": [
-        210,
-        135,
-        640,
-        640
+        330.9,
+        285.05,
+        394.35,
+        396.65
       ],
-      "textFieldsExcluded": 2
+      "textFieldsExcluded": 0,
+      "filter": {
+        "layer": "图层_1",
+        "count": 124,
+        "include": [
+          111,
+          112,
+          113,
+          114,
+          115
+        ]
+      }
     },
-    "day-card.svg": {
+    "day-frame.svg": {
       "symbol": "清晨选项",
       "frame": 0,
       "viewBox": [
         0.0,
         0.0,
-        1055.9499999999998,
-        1508.3500000000001
+        1055.95,
+        1508.35
       ],
-      "textFieldsExcluded": 2
+      "textFieldsExcluded": 2,
+      "filter": {
+        "layer": "图层_1",
+        "count": 33,
+        "exclude": [
+          30
+        ]
+      }
     },
-    "night-card.svg": {
+    "night-frame.svg": {
       "symbol": "夜晚选项",
       "frame": 0,
       "viewBox": [
@@ -56,16 +86,113 @@
         1056.4,
         1509.0
       ],
-      "textFieldsExcluded": 2
+      "textFieldsExcluded": 2,
+      "filter": {
+        "layer": "图层_1",
+        "count": 124,
+        "exclude": [
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87,
+          88,
+          89,
+          90,
+          111,
+          112,
+          113,
+          114,
+          115
+        ]
+      }
     },
     "hourglass-day.svg": {
       "symbol": "沙漏-昼",
       "frame": 0,
       "viewBox": [
-        0.019968414306902105,
-        0.018599700928348284,
-        90.74361648559585,
-        131.3333061218263
+        0.02,
+        0.019,
+        90.744,
+        131.333
       ],
       "textFieldsExcluded": 0
     },
@@ -82,21 +209,21 @@
     }
   },
   "files": {
-    "day-face.svg": {
-      "sha256": "c496e34a484e4f314d459e86cb70371fc100b4e763fe33b3485489d5ed9fd0a6",
-      "bytes": 167916
+    "sun.svg": {
+      "sha256": "b5691acd070ba4f09e05383a2363cb81f23db56f95ca813a256cc7879755d2d6",
+      "bytes": 162432
     },
-    "night-face.svg": {
-      "sha256": "f19e5e9afb378ab90d5dfa164710f1a39323bfe64554456dbdb8505e9a655a0a",
-      "bytes": 168528
+    "moon.svg": {
+      "sha256": "d9e140c2261f5df7611ae4caf841ec3a2ab81bd7c5f1b569394c5cb4c2cf4a33",
+      "bytes": 95071
     },
-    "day-card.svg": {
-      "sha256": "2f02d68ea2478f1f77cd4e553e287035e4333747d614618a5a8d91b2527d8a84",
-      "bytes": 240627
+    "day-frame.svg": {
+      "sha256": "0f3028d89752b8c7eaf4eb069ad451d663dfbfac81c435d84a09c8f73fa02883",
+      "bytes": 72812
     },
-    "night-card.svg": {
-      "sha256": "af4b5a6e16b2c96f84a005ecdc8446a0e7978c9f5a1e82241f9ecac9c58519f9",
-      "bytes": 168532
+    "night-frame.svg": {
+      "sha256": "f859336e6a2206f45c4a80488f806879288d260c4f99db35dbc10c3c8bac4400",
+      "bytes": 43049
     },
     "hourglass-day.svg": {
       "sha256": "f97a5edc30f3180952820c53ddb5ea66b393a67cc9e3edf1f3b735d92a1a2fbf",
@@ -107,8 +234,8 @@
       "bytes": 6288
     },
     "palette.js": {
-      "sha256": "4aaf80a442e4c2c40be480418924f7013add45db3fdb5123544ebdfacdbb85ea",
-      "bytes": 1361
+      "sha256": "c7942083d8906a937f281a0670be4d6704a545f41b61e49a9e2cda1b4812c252",
+      "bytes": 1562
     }
   }
 }

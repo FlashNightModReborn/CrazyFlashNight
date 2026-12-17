@@ -27,7 +27,7 @@ class org.flashNight.arki.weather.WorldLightingBridge {
     // or overwrite its quantized authoritative light/reward state.
     public static function visualLight(ws:Object, frame:Number):Number {
         var time:Number = ws.enableDayNightCycle ? ws.currentTime : 7;
-        if (ws.enableDayNightCycle && !ws.pauseDayNightCycle) time = (time + (frame - ws.currentFrame) / ws.hourFrames) % 24;
+        if (ws.enableDayNightCycle && !ws.pauseDayNightCycle && ws.sceneClockHold !== true) time = (time + (frame - ws.currentFrame) / ws.hourFrames) % 24;
         var level:Number = 0;
         if ((time < 4 && time > 1) || (time < 13 && time > 11) || (time < 21 && time > 18)) {
             var first:Number = Math.floor(time);
@@ -95,7 +95,7 @@ class org.flashNight.arki.weather.WorldLightingBridge {
             version:1, sequence:++_sequence, scene:_scene, ready:_ready,
             light:light, mode:_mode, parameters:values, visionVersion:1,
             visionActive:typeof ws.getNightVisionManager == "function" && ws.getNightVisionManager().isActive(),
-            paused:ws.pauseDayNightCycle === true, immediate:_snap,
+            paused:ws.pauseDayNightCycle === true || ws.sceneClockHold === true, immediate:_snap,
             sourceNeutral:true,
             weatherNative:WeatherParticleRenderer.isNativeEnabled(),
             weatherType:weatherType, weatherIntensity:weatherIntensity,
