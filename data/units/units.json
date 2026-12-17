@@ -8252,10 +8252,10 @@
   },
   {
     "id": 497,
-    "key": "魔神.阿蒙.伊夫利特",
+    "key": "魔神.阿蒙.伊芙利特",
     "spritename": "敌人-伊芙利特",
     "level": 60,
-    "name": "伊夫利特",
+    "name": "伊芙利特",
     "is_hostile": true,
     "height": 175,
     "data": {
@@ -8286,6 +8286,36 @@
     "spritename": "敌人-合体巨魔",
     "level": 60,
     "name": "合体巨魔",
+    "is_hostile": true,
+    "height": 200,
+    "data": {
+      "primary": null,
+      "secondary": null,
+      "secondary2": null,
+      "melee": null
+    }
+  },
+  {
+    "id": 500,
+    "key": "魔神.阿蒙.炎骷髅",
+    "spritename": "敌人-炎骷髅",
+    "level": 60,
+    "name": "炎骷髅",
+    "is_hostile": true,
+    "height": 175,
+    "data": {
+      "primary": null,
+      "secondary": null,
+      "secondary2": null,
+      "melee": null
+    }
+  },
+  {
+    "id": 501,
+    "key": "魔神.阿蒙.合体魔导师",
+    "spritename": "敌人-合体魔导师",
+    "level": 60,
+    "name": "合体魔导师",
     "is_hostile": true,
     "height": 200,
     "data": {

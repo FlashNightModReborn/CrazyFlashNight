@@ -2060,6 +2060,7 @@ var TooltipCatalog = (() => {
       var directories = ["data/items", "data/items/equipment_mods", "data/crafting", "data/enemy_properties"];
       var lists = directories.map((dir) => dir + "/list.xml");
       var equipment = "data/equipment/equipment_config.xml";
+      var bullets = "data/items/bullets_cases.xml";
       var dict = () => /* @__PURE__ */ Object.create(null);
       var asArray = (value) => Array.isArray(value) ? value : value == null ? [] : [value];
       var isMap = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
@@ -2254,6 +2255,7 @@ var TooltipCatalog = (() => {
           .../* @__PURE__ */ new Set([
             ...lists,
             equipment,
+            bullets,
             ...plan.sets,
             ...plan.items,
             ...plan.mods,
@@ -2265,7 +2267,7 @@ var TooltipCatalog = (() => {
       function compile(sources, checkout = false) {
         const paths = layout(sources, checkout);
         const parse = (file) => xml(sources[file], file);
-        const sets = dict(), items = dict(), mods = dict(), recipesUsing = dict(), enemyNames = dict();
+        const sets = dict(), items = dict(), mods = dict(), recipesUsing = dict(), enemyNames = dict(), bulletDisplayNames = dict();
         const duplicateItems = [];
         for (const file of paths.sets)
           for (const node of children(parse(file), "set")) {
@@ -2328,6 +2330,34 @@ var TooltipCatalog = (() => {
             const name = children(node, "displayname")[0];
             enemyNames[node.name] = name && directText(name) || node.name;
           }
+        const bulletDoc = parse(bullets);
+        const chainPrefixes = [];
+        for (const node of children(bulletDoc, "chainTemplate")) {
+          const prefixNode = children(node, "prefix")[0];
+          const prefix = prefixNode ? directText(prefixNode).trim() : "";
+          if (prefix) chainPrefixes.push(prefix);
+        }
+        const chainUnits = [];
+        for (const node of children(bulletDoc, "bullet")) {
+          const nameNode = children(node, "name")[0];
+          const name = nameNode ? directText(nameNode).trim() : "";
+          if (!name) continue;
+          const displayNode = children(node, "displayname")[0];
+          const display = displayNode ? directText(displayNode).trim() : "";
+          if (display) {
+            if (Object.hasOwn(bulletDisplayNames, name) && bulletDisplayNames[name] !== display) {
+              throw Error(bullets + ": conflicting displayname for bullet " + name);
+            }
+            bulletDisplayNames[name] = display;
+            if (children(node, "chainUnit").length) chainUnits.push({ name, display });
+          }
+        }
+        for (const prefix of chainPrefixes) {
+          for (const unit of chainUnits) {
+            const combo = prefix + "-" + unit.name;
+            if (!Object.hasOwn(bulletDisplayNames, combo)) bulletDisplayNames[combo] = unit.display;
+          }
+        }
         const magicDamageTypes = Object.fromEntries(define_TOOLTIP_MAGIC_TYPES_default.map((name) => [name, true]));
         const payload = {
           items,
@@ -2337,6 +2367,7 @@ var TooltipCatalog = (() => {
           recipesUsing,
           obtainRecords: {},
           enemyNames,
+          bulletDisplayNames,
           magicDamageTypes
         };
         if (diagnostic) {

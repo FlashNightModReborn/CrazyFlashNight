@@ -12,6 +12,7 @@ namespace TooltipEngine {
         recipes: Data;
         recipesUsing: { [key: string]: string[] };
         enemyNames?: { [key: string]: string };
+        bulletDisplayNames?: { [key: string]: string };
         magicDamageTypes: Data;
     }
     export interface ModProjection {
@@ -95,6 +96,14 @@ namespace TooltipEngine {
     }
     export function isInternalKey(key: string): boolean { return key.substr(0, 2) === '__'; }
     export function lookupItem(ctx: Context, name: string): Data { return ctx.catalog.items[name]; }
+    export function lookupBulletDisplayName(ctx: Context, bullet?: string, bulletRename?: string): string {
+        if (bulletRename) return String(bulletRename);
+        if (!bullet) return '';
+        const key = String(bullet);
+        const map = ctx.catalog.bulletDisplayNames;
+        const mapped = map && Object.prototype.hasOwnProperty.call(map, key) ? map[key] : undefined;
+        return typeof mapped === 'string' && mapped ? mapped : key;
+    }
     export function isEquipment(ctx: Context, name: string): boolean {
         if (name === ctx.input.itemName) return ctx.projection.isEquipment;
         const item = lookupItem(ctx, name);

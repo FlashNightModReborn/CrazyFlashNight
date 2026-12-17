@@ -134,10 +134,19 @@ class org.flashNight.arki.unit.UnitAI.combat.MovementResolver {
                 // 分轴X：捕获"Z有自由度但X被边界/障碍永久阻挡"（解决边界无限弹跳）
                 var noProgress:Boolean = false;
                 var curPlaneZ:Number = !isNaN(data.z) ? data.z : data.y;
+                // 两次采样之间的位移由上一轮最终按键产生。以本轮新方向反推，会把
+                // 直行→纯 Z / 后撤→回切误算成两次卡住，令正常转向被脱困窗口接管。
+                var measured:Boolean = data._issuedMoveX != undefined;
+                if (measured && (frameNow <= data._progressFrame || frameNow - data._progressFrame > 6)) {
+                    clearProgress(data);
+                    measured = false;
+                }
                 if (data._lastProgressX != undefined) {
                     var dpX:Number = data.x - data._lastProgressX;
                     var dpZ:Number = curPlaneZ - data._lastProgressZ;
-                    var prog:Number = dpX * wantX + dpZ * wantZ;
+                    var sampledX:Number = measured ? data._issuedMoveX : wantX;
+                    var sampledZ:Number = measured ? data._issuedMoveZ : wantZ;
+                    var prog:Number = dpX * sampledX + dpZ * sampledZ;
                     if (prog < 1.0) {
                         data._noProgressCount++;
                     } else {
@@ -145,8 +154,8 @@ class org.flashNight.arki.unit.UnitAI.combat.MovementResolver {
                     }
                     noProgress = (data._noProgressCount >= 2);
                     // 分轴X检测：wantX≠0 时单独追踪X方向进展
-                    if (wantX != 0) {
-                        if (dpX * wantX < 0.5) {
+                    if (sampledX != 0 && (!measured || sampledX == wantX)) {
+                        if (dpX * sampledX < 0.5) {
                             data._xNoProgressCount++;
                         } else {
                             data._xNoProgressCount = 0;
@@ -158,6 +167,8 @@ class org.flashNight.arki.unit.UnitAI.combat.MovementResolver {
                 }
                 data._lastProgressX = data.x;
                 data._lastProgressZ = curPlaneZ;
+                data._progressFrame = frameNow;
+                data._issuedMoveX = data._issuedMoveZ = undefined;
 
                 var stuck:Boolean = data.stuckProbeByCurrentPosition(true, 6, 3, 4);
 
@@ -317,10 +328,7 @@ class org.flashNight.arki.unit.UnitAI.combat.MovementResolver {
         } else if (!trying) {
             // 无移动意图：清空脱困窗口 + 进展计数，避免下一次移动继承旧状态
             data._unstuckUntilFrame = 0;
-            data._noProgressCount = 0;
-            data._xNoProgressCount = 0;
-            data._lastProgressX = undefined;
-            data._lastProgressZ = undefined;
+            clearProgress(data);
         }
 
         // ── Phase 1: X轴可行性检查 ──
@@ -406,6 +414,28 @@ class org.flashNight.arki.unit.UnitAI.combat.MovementResolver {
         }
 
         return result;
+    }
+
+    public static function clearProgress(data:UnitAIData):Void {
+        data._noProgressCount = data._xNoProgressCount = 0;
+        data._lastProgressX = data._lastProgressZ = undefined;
+        data._issuedMoveX = data._issuedMoveZ = undefined;
+        data._progressFrame = -1;
+    }
+
+    // 由 Hero 在整个行为树返回后提交，涵盖贴墙重定向和走打交替。
+    // 攻击插帧已取消移动时，不能用那段静止来证明方向不可走。
+    public static function finishInput(data:UnitAIData, self:MovieClip):Void {
+        if (data._progressFrame < 0 || data._progressFrame != AIEnvironment.getFrame()) return;
+        var x:Number = (self.右行 ? 1 : 0) - (self.左行 ? 1 : 0);
+        var z:Number = (self.下行 ? 1 : 0) - (self.上行 ? 1 : 0);
+        if ((x == 0 && z == 0) || self.操控编号 != -1 || data.standby) {
+            clearProgress(data);
+            data.stuckProbeByCurrentPosition(false,6,3,4);
+            return;
+        }
+        data._issuedMoveX = x;
+        data._issuedMoveZ = z;
     }
 
     // ═══════ 输入清除工具 ═══════

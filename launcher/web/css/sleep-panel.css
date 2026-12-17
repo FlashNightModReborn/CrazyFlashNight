@@ -1,158 +1,203 @@
-/* 睡眠为独立拟物面板；金属、皮革和珐琅色属于表体美术，不承载 DLS 语义。 */
+/* 睡眠为独立拟物面板：暗铁黄铜骨架固定不变，只有盘内天穹与宿舍窗景随目标时刻变化。
+   金属、木作与原版卡面属于表体美术，不承载 DLS 语义。 */
 #panel-container[data-panel="sleep"] #panel-content { inset:0; }
 .sleep-scale-shell { color:var(--sleep-ink); }
 .sleep-panel {
     width:1024px; height:576px; box-sizing:border-box; position:relative; isolation:isolate; overflow:hidden;
-    display:grid; grid-template-rows:82px 1fr 88px;
-    background:var(--sleep-bg); color:var(--sleep-ink); font-family:var(--font-ui,"Microsoft YaHei",sans-serif);
-    border:1px solid var(--sleep-line);
+    display:grid; grid-template-rows:60px 1fr 72px;
+    background:radial-gradient(110% 95% at 26% 46%, var(--sleep-raised), var(--sleep-bg) 68%);
+    color:var(--sleep-ink); font-family:var(--font-ui,"Microsoft YaHei",sans-serif);
+    border:1px solid var(--sleep-line); box-shadow:inset 0 0 0 5px var(--sleep-bg), inset 0 0 0 6px var(--sleep-line-soft);
 }
-
-.sleep-panel::before, .sleep-panel::after { content:""; position:absolute; inset:8px; z-index:0; border:24px solid transparent;
-    border-image:url("../assets/sleep/day-card.svg") 100 / 16px / 0 stretch; pointer-events:none; }
-.sleep-panel::after { opacity:var(--sleep-day-weight); }
-.sleep-panel::before { border-image-source:url("../assets/sleep/night-card.svg"); opacity:var(--sleep-night-weight); }
-.sleep-header, .sleep-body, .sleep-footer { position:relative; z-index:1; }
 .sleep-panel *, .sleep-panel *::before, .sleep-panel *::after { box-sizing:border-box; }
-.sleep-panel button, .sleep-panel input { font:inherit; color:inherit; }
+.sleep-panel button { font:inherit; color:inherit; }
 .sleep-panel button {
-    color:var(--sleep-control-ink,var(--sleep-ink));
-    cursor:pointer; background:var(--sleep-surface); border:1px solid var(--sleep-line);
+    color:var(--sleep-ink); cursor:pointer; background:var(--sleep-surface); border:1px solid var(--sleep-line);
     border-radius:5px; min-height:36px;
-    transition:border-color var(--wb-motion-micro) var(--wb-ease-standard), color var(--sleep-ink-duration) var(--wb-ease-standard);
+    transition:border-color var(--wb-motion-micro) var(--wb-ease-standard), box-shadow var(--wb-motion-micro) var(--wb-ease-standard);
 }
-.sleep-panel button:hover:not(:disabled) { border-color:var(--sleep-brass); background:var(--sleep-surface); }
+.sleep-panel button:hover:not(:disabled) { border-color:var(--sleep-brass); }
 .sleep-panel :focus-visible { outline:2px solid var(--sleep-brass); outline-offset:3px; box-shadow:var(--wb-ring-focus); }
-.sleep-panel button:disabled { cursor:default; opacity:.48; }
-.sleep-header { display:flex; align-items:center; gap:28px; padding:0 40px; border-bottom:1px solid var(--sleep-line); }
-.sleep-header h1 { font-family:var(--cf7-font-web-workbench-title,serif); font-size:27px; font-weight:900; letter-spacing:3px; margin:0; }
-.sleep-now { margin-left:auto; display:flex; align-items:center; gap:12px; color:var(--sleep-muted); font-size:13px; }
-.sleep-now strong { color:var(--sleep-ink); font:24px/1.2 Consolas,monospace; font-variant-numeric:tabular-nums; }
-.sleep-now span { border-left:1px solid var(--sleep-line); padding-left:12px; font-size:12px; }
-.sleep-panel .sleep-close { width:38px; height:38px; min-height:0; font-size:24px; background:transparent; border-color:transparent; }
-.sleep-body { display:grid; grid-template-columns:52% 48%; min-height:0; }
-.sleep-watch-space { position:relative; display:flex; align-items:center; justify-content:center; overflow:hidden; border-right:1px solid var(--sleep-line); }
-.sleep-dial { width:440px; height:412px; flex:none; touch-action:none; user-select:none; overflow:visible; cursor:grab; }
-.is-dragging .sleep-dial { cursor:grabbing; }
-.sleep-watch-help { position:absolute; bottom:8px; margin:0; padding:5px 12px; background:var(--sleep-bg); color:var(--sleep-muted); font-size:12px; pointer-events:none; }
-.sleep-dial-numbers { fill:var(--sleep-dial-color); font:28px Georgia,"Times New Roman",serif; text-anchor:middle; dominant-baseline:middle; pointer-events:none; }
-.sleep-tick { stroke:var(--sleep-dial-color); stroke-width:1; pointer-events:none; }
-.sleep-tick.major { stroke:var(--sleep-dial-color); stroke-width:2; }
-.sleep-face-art { pointer-events:none; }
+.sleep-panel button:disabled { cursor:default; opacity:.5; }
+.sleep-panel [hidden] { display:none; }
+
+/* 顶栏：标题 · 昼夜模式（支持切模式时为三态分段，旧 Host 降级只读） · 此刻 · 关闭。 */
+.sleep-header { display:flex; align-items:center; gap:16px; padding:0 22px 0 34px; border-bottom:1px solid var(--sleep-line); position:relative; z-index:1; }
+.sleep-header h1 { font-family:var(--cf7-font-web-workbench-title,serif); font-size:24px; font-weight:900; letter-spacing:3px; margin:0; color:var(--sleep-ink); white-space:nowrap; }
+.sleep-mode { display:flex; align-items:center; gap:8px; padding:4px 10px; border:1px solid var(--sleep-line); border-radius:999px; background:var(--sleep-surface); font-size:12px; color:var(--sleep-muted); white-space:nowrap; }
+.sleep-mode[data-changed="true"] { border-color:var(--sleep-brass); }
+.sleep-mode strong { color:var(--sleep-brass-light); font-size:14px; letter-spacing:2px; }
+.sleep-mode-seg { display:inline-flex; gap:2px; padding:2px; border:1px solid var(--sleep-line-soft); border-radius:999px; background:var(--sleep-bg); }
+.sleep-panel .sleep-mode-btn { min-height:24px; height:24px; padding:0 10px; border:1px solid transparent; border-radius:999px; background:transparent; color:var(--sleep-muted); font-size:12px; font-weight:600; letter-spacing:1px; line-height:1; }
+.sleep-panel .sleep-mode-btn:hover:not(:disabled) { color:var(--sleep-ink); border-color:var(--sleep-line); }
+.sleep-panel .sleep-mode-btn[aria-checked="true"] { background:var(--sleep-brass); border-color:var(--sleep-brass-light); color:var(--sleep-primary-ink); }
+.sleep-mode[data-mode="always_day"] .sleep-mode-btn[aria-checked="true"] { background:var(--sleep-raised); border-color:var(--sleep-brass); color:var(--sleep-ink); }
+.sleep-mode-guide { padding-left:8px; border-left:1px solid var(--sleep-line); font-size:11px; }
+.sleep-mode[data-changed="true"] .sleep-mode-guide { color:var(--sleep-brass-light); }
+.sleep-mode[data-mode="always_day"] strong { color:var(--sleep-ink); }
+.sleep-now { margin-left:auto; display:flex; align-items:center; gap:10px; color:var(--sleep-muted); font-size:13px; }
+.sleep-now strong { color:var(--sleep-ink); font:22px/1.2 Consolas,monospace; font-variant-numeric:tabular-nums; }
+.sleep-now span { border-left:1px solid var(--sleep-line); padding-left:10px; font-size:12px; }
+.sleep-panel .sleep-close { width:38px; height:38px; min-height:0; font-size:24px; line-height:1; background:transparent; border-color:transparent; color:var(--sleep-muted); }
+.sleep-panel .sleep-close:hover:not(:disabled) { color:var(--sleep-ink); border-color:var(--sleep-line); }
+
+.sleep-body { display:grid; grid-template-columns:464px 1fr; min-height:0; position:relative; z-index:1; }
+.sleep-watch-space { position:relative; display:flex; align-items:flex-start; justify-content:center; padding-top:8px; border-right:1px solid var(--sleep-line-soft); }
+.sleep-dial { width:404px; height:404px; flex:none; touch-action:none; user-select:none; overflow:visible; }
+.sleep-watch-help { position:absolute; bottom:6px; left:0; right:0; margin:0; text-align:center; color:var(--sleep-muted); font-size:11px; letter-spacing:.5px; pointer-events:none; }
+
+/* 天穹盘：铁质表圈、天色带、刻度与 24 小时数字；舞台在中央，指针只走外圈不劈开日月。 */
+.sleep-stop-iron { stop-color:var(--sleep-iron); }
+.sleep-stop-iron-dark { stop-color:var(--sleep-iron-dark); }
+.sleep-stop-brass-light { stop-color:var(--sleep-brass-light); }
+.sleep-stop-brass { stop-color:var(--sleep-brass); }
+.sleep-stop-brass-dim { stop-color:var(--sleep-brass-dim); }
+.sleep-stop-sky-top { stop-color:var(--sleep-sky-top,var(--sleep-sky-day-top)); }
+.sleep-stop-sky-bottom { stop-color:var(--sleep-sky-bottom,var(--sleep-sky-day-bottom)); }
+.sleep-stop-lamp { stop-color:var(--sleep-lamp); }
+.sleep-dial-shadow { fill:var(--sleep-curtain); opacity:.5; pointer-events:none; }
+.sleep-bezel { stroke:var(--sleep-brass-dim); stroke-width:1.5; }
+.sleep-rim { fill:none; stroke:url(#sleep-brass-grad); stroke-width:2.4; pointer-events:none; }
+.sleep-rim.thin { stroke:var(--sleep-brass-dim); stroke-width:1; }
 .sleep-skyring { pointer-events:none; }
-/* 天穹盘仅在草稿间迁移时平滑旋转；拖动与减少动态偏好下直接跟随。 */
-.sleep-panel.sky-ready:not(.is-dragging) .sleep-sky-disc { transition:transform var(--wb-motion-structural) var(--wb-ease-standard); }
-.sleep-sky-day { fill:var(--sleep-day-enamel-lower); }
-.sleep-sky-disc-day { fill:var(--sleep-day-enamel-lower); }
-.sleep-sky-disc-night { fill:var(--sleep-night-bg); }
-.sleep-disc-stars { fill:var(--sleep-needle-light); opacity:.9; }
-.sleep-arc-bed { stroke:var(--sleep-night-rim); stroke-width:19; stroke-linecap:round; opacity:.6; pointer-events:none; }
-.sleep-arc { stroke:var(--sleep-night-brass); stroke-width:13; stroke-linecap:round; opacity:.95; pointer-events:none; }
-.sleep-now-dot { fill:var(--sleep-needle-dark); stroke:var(--sleep-day-enamel-upper); stroke-width:1.5; pointer-events:none; }
-.sleep-face-small { fill:var(--sleep-face-caption); text-anchor:middle; font:10px Georgia,serif; letter-spacing:4px; pointer-events:none; }
-#sleep-enamel stop:first-child { stop-color:var(--sleep-enamel-upper); }
-#sleep-enamel stop:last-child { stop-color:var(--sleep-enamel-lower); }
-#sleep-hand-metal stop:first-child, #sleep-hand-metal stop:last-child { stop-color:var(--sleep-needle-color); }
-#sleep-hand-metal stop:nth-child(2) { stop-color:var(--sleep-needle-glint); }
-.sleep-panel, .sleep-controls, .sleep-panel input, .sleep-header, .sleep-now strong, .sleep-eyebrow, .sleep-now,
-.sleep-footer, .sleep-footer p, .sleep-typein, .sleep-status, .sleep-watch-help {
-    transition:color var(--sleep-ink-duration) var(--wb-ease-standard);
+.sleep-hit-ring { fill:none; stroke:transparent; pointer-events:stroke; cursor:pointer; }
+.is-dragging .sleep-hit-ring, .is-dragging .sleep-dial { cursor:grabbing; }
+.sleep-tick { stroke:var(--sleep-brass-dim); stroke-width:1; pointer-events:none; }
+.sleep-tick.hour { stroke:var(--sleep-brass); stroke-width:1.4; }
+.sleep-tick.major { stroke:var(--sleep-brass-light); stroke-width:2.4; }
+.sleep-dial-numbers { fill:var(--sleep-brass-light); font:14px Georgia,"Times New Roman",serif; text-anchor:middle; dominant-baseline:central; pointer-events:none; }
+.sleep-dial-numbers .cardinal { font-size:18px; font-weight:700; }
+.sleep-arc-bed { stroke:var(--sleep-iron-dark); stroke-width:17; stroke-linecap:round; opacity:.55; pointer-events:none; }
+.sleep-arc { stroke:var(--sleep-brass-light); stroke-width:9; stroke-linecap:round; opacity:.92; pointer-events:none; }
+.sleep-now-mark { pointer-events:none; }
+.sleep-now-dot { fill:var(--sleep-ink); stroke:var(--sleep-iron-dark); stroke-width:2.2; }
+.sleep-hand { pointer-events:none; transform-box:view-box; transform-origin:220px 220px; }
+.sleep-hand-marker { fill:var(--sleep-brass-light); stroke:var(--sleep-iron-dark); stroke-width:1.2; }
+.sleep-hand-bead { fill:none; stroke:var(--sleep-brass-light); stroke-width:3.4; filter:drop-shadow(0 1px 1.5px var(--sleep-curtain)); }
+.sleep-hand-pin { fill:var(--sleep-brass-light); }
+.sleep-stage { pointer-events:none; }
+.sleep-stage-rim { fill:none; stroke:url(#sleep-brass-grad); stroke-width:5; pointer-events:none; }
+
+/* 宿舍窗景。 */
+.sleep-wall { fill:var(--sleep-wall); }
+.sleep-wall-shade { fill:var(--sleep-wall-shade); }
+.sleep-floor { fill:var(--sleep-floor); }
+.sleep-floor-line { stroke:var(--sleep-wood-dark); stroke-width:2; }
+.sleep-veil { fill:var(--sleep-night-veil); opacity:0; }
+.sleep-glow { opacity:0; }
+.sleep-stars { fill:var(--sleep-star); opacity:0; }
+/* 天体图层（勿与外层网格容器 .sleep-body 重名，否则会继承屏蔽整块主区域的点击）。 */
+.sleep-celestial { pointer-events:none; }
+.sleep-window-frame { fill:none; stroke:var(--sleep-window-frame); stroke-width:6; }
+.sleep-window-sill { fill:var(--sleep-wood); stroke:var(--sleep-wood-dark); stroke-width:1; }
+.sleep-wood { fill:var(--sleep-wood); stroke:var(--sleep-wood-dark); stroke-width:1; }
+.sleep-wood-dark { fill:var(--sleep-wood-dark); }
+.sleep-wood-line { stroke:var(--sleep-wood-dark); stroke-width:2; }
+.sleep-metal-dark { fill:var(--sleep-metal-dark); stroke:var(--sleep-iron-dark); stroke-width:1; }
+.sleep-linen { fill:var(--sleep-linen); }
+.sleep-pillow { fill:var(--sleep-linen); stroke:var(--sleep-wall-shade); stroke-width:1; }
+.sleep-blanket { fill:var(--sleep-blanket); stroke:var(--sleep-blanket-fold); stroke-width:1; }
+.sleep-blanket-fold { fill:none; stroke:var(--sleep-blanket-fold); stroke-width:1.6; stroke-linecap:round; }
+.sleep-blanket-deluxe { fill:var(--sleep-deluxe-blanket); stroke:var(--sleep-deluxe-fold); stroke-width:1; }
+.sleep-blanket-stripe { stroke:var(--sleep-deluxe-fold); stroke-width:3; }
+.sleep-blanket-trim { stroke:var(--sleep-deluxe-trim); stroke-width:1.6; }
+.sleep-keepsake-string { stroke:var(--sleep-deluxe-trim); stroke-width:1; }
+.sleep-keepsake-heart { fill:var(--sleep-keepsake); stroke:var(--sleep-deluxe-fold); stroke-width:.8; }
+.sleep-post, .sleep-ladder path { stroke:var(--sleep-metal); stroke-width:3; stroke-linecap:round; }
+.sleep-post-wood, .sleep-ladder-wood path { stroke:var(--sleep-wood); stroke-width:4; stroke-linecap:round; }
+.sleep-leg, .sleep-chair { fill:none; stroke:var(--sleep-wood-dark); stroke-width:3; stroke-linecap:round; }
+.sleep-book-a { fill:var(--sleep-book-a); }
+.sleep-book-b { fill:var(--sleep-book-b); }
+.sleep-lamp-arm { fill:none; stroke:var(--sleep-iron-dark); stroke-width:2; stroke-linecap:round; }
+.sleep-lamp-shade { fill:var(--sleep-brass-dim); stroke:var(--sleep-iron-dark); stroke-width:1; }
+
+/* 入睡旅程：原版沙漏按原比例立在醒来提示两侧，与窗景快进同程翻转。 */
+.sleep-wake-row { display:flex; align-items:center; gap:26px; }
+.sleep-hg { width:46px; aspect-ratio:90.75 / 131.35; pointer-events:none;
+    transition:transform calc(var(--wb-motion-structural) * 4) var(--wb-ease-standard); }
+.is-journey .sleep-hg-day { transform:rotate(180deg); }
+.is-journey .sleep-hg-night { transform:rotate(-180deg); }
+
+/* 右栏：时段卡 → 时刻控件 → 夜色解读。 */
+.sleep-controls { padding:14px 30px 0 26px; display:flex; flex-direction:column; min-width:0; }
+.sleep-eyebrow { display:flex; align-items:center; gap:12px; color:var(--sleep-brass); font-size:13px; letter-spacing:2px; margin:0 0 10px; }
+.sleep-eyebrow::after { content:""; flex:1; border-top:1px solid var(--sleep-line); }
+.sleep-cards { display:flex; gap:15px; }
+/* 原版清晨/夜晚卡框按 1056:1509 原比例呈现，不做 border-image 拉伸；5×88 + 4×15 = 500px 占满右栏。 */
+.sleep-panel .sleep-card {
+    position:relative; flex:none; width:88px; aspect-ratio:1056 / 1509; min-height:0; padding:0; border:0; border-radius:3px;
+    background:url("../assets/sleep/day-frame.svg") center / contain no-repeat; color:var(--sleep-card-day-ink);
+    box-shadow:0 2px 8px var(--sleep-curtain);
+    transition:transform var(--wb-motion-micro) var(--wb-ease-standard), box-shadow var(--wb-motion-micro) var(--wb-ease-standard), filter var(--wb-motion-micro) var(--wb-ease-standard);
 }
-/* 底色、珐琅和刻度共用一条逐帧曲线，避免独立 CSS 动画互相追赶；仅墨色保留柔和换向。 */
-#sleep-hand-metal stop, .sleep-dial-numbers, .sleep-tick {
-    transition:stop-color var(--sleep-ink-duration) var(--wb-ease-standard), fill var(--sleep-ink-duration) var(--wb-ease-standard), stroke var(--sleep-ink-duration) var(--wb-ease-standard);
+.sleep-panel .sleep-card[data-tone="night"] { background-image:url("../assets/sleep/night-frame.svg"); color:var(--sleep-card-night-ink); }
+.sleep-panel .sleep-card.is-last:not(.is-empty) { box-shadow:0 0 0 1px var(--sleep-brass-dim), 0 2px 8px var(--sleep-curtain); }
+.sleep-panel .sleep-card.is-empty {
+    background:var(--sleep-surface); border:1px dashed var(--sleep-line); color:var(--sleep-muted); box-shadow:none;
 }
-.sleep-hand { pointer-events:none; transform-box:view-box; transform-origin:240px 225px; }
-.sleep-sky-disc { transform-box:view-box; transform-origin:240px 225px; }
-/* 入睡旅程：指针与天穹沿入睡方向快进，沙漏浮现；幕布延迟合拢，先看时间流逝。 */
-.is-journey .sleep-hand, .is-journey .sleep-sky-disc { transition:transform var(--sleep-mood-duration) var(--wb-ease-standard); }
-.sleep-hg { position:absolute; bottom:30px; width:72px; opacity:0; transform:translateY(12px) rotate(0deg); pointer-events:none;
-    transition:opacity var(--wb-motion-structural) var(--wb-ease-standard), transform var(--sleep-mood-duration) var(--wb-ease-standard);
-    filter:drop-shadow(0 3px 6px var(--sleep-night-rim)); }
-.sleep-hg-day { left:16px; }
-.sleep-hg-night { right:16px; }
-.is-journey .sleep-hg { opacity:.94; }
-/* 入睡旅程中沙漏整体翻转：昼顺夜逆，与天空快进同程。 */
-.is-journey .sleep-hg-day { transform:translateY(0) rotate(180deg); }
-.is-journey .sleep-hg-night { transform:translateY(0) rotate(-180deg); }
-.sleep-controls { padding:10px 32px 6px; display:flex; flex-direction:column; min-width:0; }
-.sleep-eyebrow { display:flex; align-items:center; gap:12px; color:var(--sleep-brass); font-size:13px; letter-spacing:2px; margin:0 0 8px; }
-.sleep-eyebrow::after { content:""; flex:1; border-top:1px solid var(--sleep-line); opacity:.7; }
-/* 分段步进器：蚀刻铭牌包住 HH:MM，箭头退为纯黄铜刻痕，手柄走同一焦点模型。 */
-.sleep-stepper {
-    display:flex; align-items:center; justify-content:center; gap:14px; margin-bottom:10px; padding:6px 18px;
-    background:linear-gradient(color-mix(in srgb,var(--sleep-enamel-upper) 22%,transparent), color-mix(in srgb,var(--sleep-enamel-lower) 22%,transparent)),
-        color-mix(in srgb,var(--sleep-surface) 55%,transparent);
-    border:1px solid var(--sleep-line); border-radius:10px;
-    box-shadow:inset 0 0 0 3px var(--sleep-bg), inset 0 0 0 4px var(--sleep-line), inset 0 8px 18px -12px var(--sleep-night-rim);
+.sleep-panel .sleep-card:hover:not(:disabled) {
+    transform:translateY(-2px); filter:brightness(1.08);
+    box-shadow:0 0 0 2px var(--sleep-brass), 0 6px 14px var(--sleep-curtain);
 }
-.sleep-seg-col { display:grid; grid-template-rows:22px 60px 22px; justify-items:center; }
-.sleep-seg {
-    display:inline-flex; align-items:center; justify-content:center; min-width:96px; height:60px; border-radius:8px;
+.sleep-panel .sleep-card:active:not(:disabled) { transform:translateY(0); filter:brightness(.98); }
+.sleep-panel .sleep-card[aria-pressed="true"] {
+    box-shadow:0 0 0 2px var(--sleep-brass-light), 0 0 16px var(--sleep-brass-dim);
+}
+.sleep-panel .sleep-card:disabled { opacity:.45; }
+.sleep-card-history { position:absolute; right:7px; top:7px; width:13px; height:13px; color:var(--sleep-brass-dim); pointer-events:none; }
+.sleep-card[data-tone="night"] .sleep-card-history { color:var(--sleep-brass); }
+.sleep-card-sky { position:absolute; left:22%; top:12%; width:56%; aspect-ratio:1; border-radius:50%; overflow:hidden; box-shadow:0 0 0 1px var(--sleep-brass-dim); pointer-events:none; }
+.sleep-card-sky.is-empty { display:flex; align-items:center; justify-content:center; box-shadow:0 0 0 1px var(--sleep-line); background:var(--sleep-bg); color:var(--sleep-muted); opacity:.7; }
+.sleep-card-recall { width:22px; height:22px; }
+.sleep-card-body { position:absolute; width:44%; transform:translate(-50%,-50%); }
+.sleep-card-body.is-moon { width:38%; }
+.sleep-card-label { position:absolute; left:0; right:0; top:55%; text-align:center; font:900 15px var(--cf7-font-web-workbench-title,serif); letter-spacing:2px; pointer-events:none; }
+.sleep-card-time { position:absolute; left:0; right:0; top:70%; text-align:center; font:12px Consolas,monospace; font-weight:400; pointer-events:none; }
+.sleep-timebox { display:flex; align-items:center; gap:14px; margin-top:20px; }
+.sleep-nextday { padding:2px 8px; border:1px solid var(--sleep-brass); border-radius:4px; color:var(--sleep-brass-light); font-size:13px; letter-spacing:2px; }
+.sleep-time {
+    min-width:178px; height:64px; padding:0 14px; display:inline-flex; align-items:center; justify-content:center;
     font:54px/1 Consolas,monospace; font-variant-numeric:tabular-nums; letter-spacing:1px; color:var(--sleep-ink);
-    border:1px solid transparent; cursor:ns-resize;
+    border:1px solid var(--sleep-line); border-radius:8px; background:var(--sleep-surface); cursor:ns-resize;
+    box-shadow:inset 0 8px 18px -12px var(--sleep-curtain);
 }
-.sleep-seg:hover { border-color:var(--sleep-line); }
-.sleep-seg:focus-visible { border-color:var(--sleep-brass); background:var(--sleep-bg); outline-offset:0; }
-.sleep-seg[aria-disabled="true"] { cursor:default; color:var(--sleep-muted); }
-.sleep-seg.is-invalid { color:var(--wb-semantic-danger); }
-.sleep-seg-colon { font:44px/1 Consolas,monospace; color:var(--sleep-brass); padding-bottom:4px; }
-.sleep-panel .sleep-step {
-    min-height:0; height:22px; width:64px; padding:0; font-size:12px; line-height:1;
-    color:var(--sleep-control-brass,var(--sleep-brass)); background:transparent; border-color:transparent; border-radius:6px;
-    transition:color var(--wb-motion-micro) var(--wb-ease-standard), text-shadow var(--wb-motion-micro) var(--wb-ease-standard);
-}
-.sleep-panel .sleep-step:hover:not(:disabled) { background:transparent; border-color:transparent; text-shadow:0 0 8px var(--sleep-brass); }
-#sleep-halfday {
-    align-self:center; width:38px; height:38px; min-height:0; border-radius:50%; padding:0;
-    font-size:11px; letter-spacing:.5px; color:var(--sleep-control-brass,var(--sleep-brass));
-    background:radial-gradient(circle at 35% 30%, var(--sleep-surface), var(--sleep-bg));
-    border:1px solid var(--sleep-line); box-shadow:inset 0 0 0 2px var(--sleep-bg), inset 0 0 0 3px var(--sleep-line);
-}
-#sleep-halfday:hover:not(:disabled) { border-color:var(--sleep-brass); box-shadow:inset 0 0 0 2px var(--sleep-bg), inset 0 0 0 3px var(--sleep-brass); background:radial-gradient(circle at 35% 30%, var(--sleep-surface), var(--sleep-bg)); }
-/* 快捷筹码：四枚同制式卡片，清晨/黄昏保留原画纸底。 */
-.sleep-chips { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:8px; }
-.sleep-chips button {
-    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-height:58px; padding:6px 8px;
-    border-radius:6px; background:var(--sleep-surface);
-}
-.sleep-chips button[data-chip="dawn"] { background:var(--sleep-day-paper); color:color-mix(in srgb,var(--sleep-day-gold) 80%,var(--sleep-needle-dark)); border-radius:0;
-    border:6px solid transparent; border-image:url("../assets/sleep/day-card.svg") 100 / 6px / 0 stretch; }
-.sleep-chips button[data-chip="dusk"] { background:var(--sleep-night-paper); color:var(--sleep-night-gold); border-radius:0;
-    border:6px solid transparent; border-image:url("../assets/sleep/night-card.svg") 100 / 6px / 0 stretch; }
-.sleep-panel .sleep-chips button[data-chip="dawn"]:hover:not(:disabled) { background:var(--sleep-day-hover); }
-.sleep-panel .sleep-chips button[data-chip="dusk"]:hover:not(:disabled) { background:var(--sleep-night-hover); }
-.sleep-chips button[aria-pressed="true"] { border-color:var(--sleep-brass); box-shadow:inset 0 0 0 1px var(--sleep-brass); }
-.sleep-chip-symbol { width:26px; height:26px; object-fit:contain; padding:2px; border-radius:50%; box-shadow:0 0 0 1px color-mix(in srgb,currentColor 35%,transparent); }
-.sleep-chips button > span:last-child { font:900 13px var(--cf7-font-web-workbench-title,serif); color:inherit; letter-spacing:1px; }
-.sleep-chips strong { display:block; font:12px Consolas,monospace; font-weight:400; color:inherit; opacity:.85; }
-/* 微调：一条分段铜条，内部发丝分隔。 */
-.sleep-adjust { display:grid; grid-template-columns:repeat(4,1fr); margin-bottom:8px; border:1px solid var(--sleep-line); border-radius:6px; background:color-mix(in srgb,var(--sleep-surface) 40%,transparent); }
-.sleep-adjust button { padding:5px; font-size:12px; min-height:32px; background:transparent; border:0; border-radius:0; }
-.sleep-adjust button + button { border-left:1px solid var(--sleep-line); }
-.sleep-adjust button:first-child { border-radius:5px 0 0 5px; }
-.sleep-adjust button:last-child { border-radius:0 5px 5px 0; }
-.sleep-adjust button:hover:not(:disabled) { background:transparent; color:var(--sleep-brass); }
-.sleep-typein { display:flex; align-items:baseline; gap:10px; font-size:12px; color:var(--sleep-muted); letter-spacing:1px; }
-.sleep-typein input {
-    width:190px; height:34px; padding:0 6px; background:transparent; border:0; border-bottom:1px solid var(--sleep-line);
-    font:20px/1 Consolas,monospace; letter-spacing:1px; font-variant-numeric:tabular-nums;
-}
-.sleep-typein input:focus-visible { outline:none; border-bottom-color:var(--sleep-brass); box-shadow:0 1px 0 var(--sleep-brass); }
-.sleep-typein input:disabled { opacity:1; }
-.sleep-time-hint { color:var(--sleep-brass); font-size:12px; }
-.sleep-status { color:var(--sleep-muted); font-size:12px; line-height:1.5; margin:10px 0 0; padding-top:8px; border-top:1px solid var(--sleep-line); letter-spacing:.5px; }
+.sleep-time:hover { border-color:var(--sleep-brass-dim); }
+.sleep-time:focus-visible { border-color:var(--sleep-brass); outline-offset:2px; }
+.sleep-time.is-typing { color:var(--sleep-brass-light); justify-content:flex-start; }
+.sleep-time.is-typing::after { content:""; width:3px; height:44px; margin-left:4px; background:var(--sleep-brass-light); }
+.sleep-time.is-invalid { border-color:var(--sleep-danger-line); }
+.sleep-time[aria-disabled="true"] { cursor:default; color:var(--sleep-muted); }
+.sleep-duration { display:flex; flex-direction:column; gap:3px; font-size:12px; color:var(--sleep-muted); }
+.sleep-duration strong { font-size:15px; color:var(--sleep-ink); font-weight:600; }
+.sleep-time-hint { margin:7px 0 0; font-size:11px; color:var(--sleep-muted); letter-spacing:.3px; min-height:16px; }
+.sleep-reading { position:relative; margin-top:12px; padding:10px 12px 8px; border:1px solid var(--sleep-line-soft); border-left:2px solid var(--sleep-brass-dim); border-radius:4px; background:var(--sleep-surface); }
+.sleep-reading[data-period="deep"], .sleep-reading[data-period="evening"] { border-left-color:var(--sleep-brass-light); }
+.sleep-risk { margin:0 56px 0 0; font-size:13px; line-height:1.55; color:var(--sleep-ink); }
+.sleep-panel .sleep-detail-toggle { position:absolute; right:8px; top:8px; min-height:24px; padding:1px 8px; font-size:11px; color:var(--sleep-muted); background:transparent; border-color:var(--sleep-line); }
+.sleep-detail { margin:6px 0 0; font-size:12px; line-height:1.5; color:var(--sleep-muted); visibility:hidden; min-height:18px; }
+.sleep-reading:hover .sleep-detail, .sleep-reading.is-open .sleep-detail, .sleep-detail-toggle:focus-visible ~ .sleep-detail { visibility:visible; }
+.sleep-notice { margin-top:12px; padding:10px 12px; border:1px solid var(--sleep-line); border-left:2px solid var(--sleep-brass); border-radius:4px; background:var(--sleep-surface); }
+.sleep-notice strong { color:var(--sleep-brass-light); font-size:14px; letter-spacing:1px; }
+.sleep-notice p { margin:6px 0 0; font-size:13px; line-height:1.6; color:var(--sleep-ink); }
+.sleep-status { color:var(--sleep-muted); font-size:12px; line-height:1.5; margin:10px 0 0; letter-spacing:.3px; }
 .sleep-status::before { content:"✦"; color:var(--sleep-brass); margin-right:6px; font-size:10px; }
-.sleep-error { color:var(--sleep-ink); border-left:2px solid var(--wb-semantic-danger); padding-left:8px; font-size:12px; line-height:1.5; margin:5px 0 0; }
-.sleep-footer { display:flex; align-items:center; padding:0 34px; gap:12px; border-top:1px solid var(--sleep-line); }
-.sleep-footer p { margin:0 auto 0 0; font-size:13px; color:var(--sleep-muted); }
-.sleep-footer p span { display:block; font-size:11px; margin-top:5px; }
-.sleep-footer button { height:43px; padding:0 24px; font-size:14px; }
-.sleep-panel .sleep-confirm { background:var(--sleep-primary-bg,var(--sleep-night-brass)); border-color:var(--sleep-primary-bg,var(--sleep-night-brass)); color:var(--sleep-primary-ink,var(--sleep-needle-dark)); min-width:190px; font-weight:600; }
-.sleep-panel .sleep-confirm:hover:not(:disabled) { background:var(--sleep-primary-bg,var(--sleep-night-brass)); box-shadow:var(--wb-inner-highlight); }
-.sleep-curtain { position:absolute; inset:0; z-index:5; background:var(--sleep-curtain); opacity:0; pointer-events:none; transition:opacity var(--wb-motion-structural) var(--wb-ease-standard); }
-.is-journey .sleep-curtain { transition-delay:calc(var(--sleep-mood-duration) * .7); }
-.is-asleep .sleep-curtain { opacity:1; pointer-events:auto; }
+.sleep-error { color:var(--sleep-ink); border-left:2px solid var(--sleep-danger-line); padding-left:8px; font-size:12px; line-height:1.5; margin:8px 0 0; }
+
+.sleep-footer { display:flex; align-items:center; padding:0 30px 0 34px; gap:12px; border-top:1px solid var(--sleep-line); position:relative; z-index:1; }
+.sleep-footer p { margin:0 auto 0 0; font-size:12px; color:var(--sleep-muted); }
+.sleep-footer button { height:44px; padding:0 22px; font-size:14px; }
+.sleep-panel .sleep-confirm { background:var(--sleep-primary-bg); border-color:var(--sleep-primary-bg); color:var(--sleep-primary-ink); min-width:232px; font-weight:700; letter-spacing:1px; }
+.sleep-panel .sleep-confirm:hover:not(:disabled) { box-shadow:var(--wb-inner-highlight), 0 0 12px var(--sleep-brass-dim); border-color:var(--sleep-brass-light); }
+
+/* 幕布：入睡后写出醒来时刻；点击任意处跳过。 */
+.sleep-curtain { position:absolute; inset:0; z-index:5; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;
+    background:var(--sleep-curtain); opacity:0; pointer-events:none; transition:opacity var(--wb-motion-structural) var(--wb-ease-standard); }
+.is-journey .sleep-curtain { transition-delay:calc(var(--wb-motion-structural) * 2); }
+.is-asleep .sleep-curtain { opacity:.9; pointer-events:auto; cursor:pointer; }
+.sleep-wake { margin:0; font:900 28px var(--cf7-font-web-workbench-title,serif); letter-spacing:4px; color:var(--sleep-brass-light); }
+.sleep-skip { font-size:11px; color:var(--sleep-muted); letter-spacing:1px; }
 @media (prefers-reduced-motion:reduce) {
     .sleep-panel, .sleep-panel *, .sleep-panel::before, .sleep-panel::after { transition:none; }
+    .sleep-panel .sleep-card:hover:not(:disabled) { transform:none; }
+    .is-journey .sleep-hg-day, .is-journey .sleep-hg-night { transform:none; }
 }

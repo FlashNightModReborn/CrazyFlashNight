@@ -93,6 +93,7 @@ class org.flashNight.arki.unit.UnitAI.combat.strategies.RetreatMovementStrategy 
 
         // 阶段 3: 掩护射击判定
         var wantFire:Boolean = _evaluateCoveringFire(data, self);
+        if (wantFire && self._aiAudit != null && self._arenaCalibrationUnit === true) self._aiAudit.cover++;
 
         // 阶段 4: 统一输出
         _applyRetreatOutput(data, self, wantFire);
@@ -111,7 +112,7 @@ class org.flashNight.arki.unit.UnitAI.combat.strategies.RetreatMovementStrategy 
     private function _trySafeReload(data:UnitAIData, self:MovieClip):Boolean {
         var distMult:Number = data.personality.safeReloadDistMult;
         if (isNaN(distMult)) distMult = 2.0;
-        var safeReloadDist:Number = data.xrange * distMult;
+        var safeReloadDist:Number = Math.min(data.xrange, WeaponEvaluator.GUN_REACH) * distMult;
         if (safeReloadDist < 400) safeReloadDist = 400;
 
         var urgMax:Number = data.personality.safeReloadUrgMax;
@@ -119,7 +120,7 @@ class org.flashNight.arki.unit.UnitAI.combat.strategies.RetreatMovementStrategy 
 
         if (isNaN(data.absdiff_x) || data.absdiff_x <= safeReloadDist
             || data.arbiter.getRetreatUrgency() >= urgMax
-            || self.射击中) {
+            || data.shooting) {
             return false;
         }
 
@@ -290,6 +291,10 @@ class org.flashNight.arki.unit.UnitAI.combat.strategies.RetreatMovementStrategy 
             else if (data.bndDownDist > data.bndUpDist) goalDirZ = 1;
             else goalDirZ = (Math.floor(frame / 30) % 2 == 0) ? -1 : 1;
         }
+        if (self._aiTrial != null && self._aiAudit.motion != null && AIEnvironment.isFireTrial(self)) {
+            var probe:Object = self._aiTrial.steer(data, _retMoveX, _retMoveZ, 3);
+            _retMoveX = probe.x;
+        }
         _setRetreatGoal(data, _retMoveX, goalDirZ);
     }
 
@@ -342,14 +347,14 @@ class org.flashNight.arki.unit.UnitAI.combat.strategies.RetreatMovementStrategy 
      */
     private function _evaluateCoveringFire(data:UnitAIData, self:MovieClip):Boolean {
         if (self.攻击模式 == "长枪") {
-            var limit:Number = WeaponEvaluator.contactRange(self);
+            var limit:Number = WeaponEvaluator.strictGunLimit(self);
             if (limit > 0 && !WeaponEvaluator.withinContact(data, self, limit)) return false;
         }
         var repoDir:Number = data.arbiter.getRepositionDir();
         var executor:Object = data.arbiter.getExecutor();
         var frame:Number = AIEnvironment.getFrame();
 
-        if (repoDir <= 0 || self.射击中 || executor.isAnimLocked()) {
+        if (repoDir <= 0 || data.shooting || executor.isAnimLocked()) {
             return false;
         }
 
@@ -377,8 +382,18 @@ class org.flashNight.arki.unit.UnitAI.combat.strategies.RetreatMovementStrategy 
         var btAge:Number = frame - self._btFrame;
         var imminent:Boolean = (btAge >= 0 && btAge <= 1
             && self._btCount > 0 && (self._btMinETA - btAge) < 8);
-        var canPause:Boolean = (urgency < 0.8 && !imminent);
+        var lowRisk:Boolean = data.softFireFrame === frame && data.softFireScan === self._btFrame;
+        var canPause:Boolean = (urgency < 0.8 && (!imminent || lowRisk));
 
+        if (self._aiAudit != null && self._arenaCalibrationUnit === true) {
+            var audit:Object = self._aiAudit;
+            if (!ammoOK) audit.blockedAmmo++;
+            else if (!zAligned) audit.blockedLane++;
+            else if (!xSafe) audit.blockedRange++;
+            else if (urgency >= 0.8) audit.blockedRisk++;
+            else if (imminent && !canPause) audit.coverBlocked++;
+            else if (imminent && lowRisk) audit.coverReleased++;
+        }
         var wantFire:Boolean = false;
         if (ammoOK && zAligned && xSafe && canPause) {
             var fireGap:Number = data.personality.coveringFireGap;
@@ -425,7 +440,7 @@ class org.flashNight.arki.unit.UnitAI.combat.strategies.RetreatMovementStrategy 
         }
 
         // 切换跑步（非射击期间才切，避免打断射击动作）
-        if (!self.射击中 && !self.动作A && !self.man.换弹标签) {
+        if (!data.shooting && !self.动作A && !self.man.换弹标签) {
             self.状态改变(self.攻击模式 + "跑");
         }
     }

@@ -114,3 +114,29 @@ test('XML scalar, entities, attributes, repeated nodes, unknown expressions and 
     );
     assert.throws(() => compiler.compile({ ...texts, [f]: '<!DOCTYPE x><x/>' }), /DTD/);
 });
+test('bulletDisplayNames compiles direct and chain-derived bullet display names with explicit override', () => {
+    const map = base.payload.bulletDisplayNames;
+    assert.equal(map['次级穿刺子弹'], '常规穿甲弹');
+    assert.equal(map['横向联弹-次级穿刺子弹'], '常规穿甲弹');
+    assert.equal(map['纵向机枪联弹-次级穿刺子弹'], '常规穿甲弹');
+    assert.equal(map['普通子弹'], undefined);
+
+    const bulletFile = 'data/items/bullets_cases.xml';
+    const appendBullet = (xml) => ({
+        ...texts,
+        [bulletFile]: texts[bulletFile].replace(/<\/bullets>\s*$/, () => xml + '</bullets>')
+    });
+    const overridden = compiler.compile(
+        appendBullet('<bullet><name>横向联弹-次级穿刺子弹</name><displayname>特制穿甲霰弹</displayname></bullet>')
+    ).payload.bulletDisplayNames;
+    assert.equal(overridden['横向联弹-次级穿刺子弹'], '特制穿甲霰弹');
+    assert.equal(overridden['纵向机枪联弹-次级穿刺子弹'], '常规穿甲弹');
+
+    assert.throws(
+        () =>
+            compiler.compile(
+                appendBullet('<bullet><name>次级穿刺子弹</name><displayname>冲突穿甲弹</displayname></bullet>')
+            ),
+        /conflicting displayname/
+    );
+});

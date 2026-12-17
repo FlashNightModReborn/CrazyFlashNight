@@ -2819,6 +2819,11 @@ class org.flashNight.neur.Server.SaveManager {
                 + String(packedDrugFeature.error));
         }
         mydata.ext = settingsProtocolV2() ? org.flashNight.gesh.object.PersistedSnapshot.cloneData(_root._saveExt) : _root._saveExt;
+        // 存盘打包时顺手写入昼夜定格/流动时刻（纯读采样，不触发额外 IO 或 markDirty）。
+        if (mydata.ext != undefined && typeof mydata.ext == "object") {
+            var clockExt:Object = WeatherSystem.getInstance().exportClockExt(mydata.ext.dayNight);
+            if (clockExt != null) mydata.ext.dayNight = clockExt;
+        }
         if (settingsProtocolV2()) {
             _settingsPackedProjection = settingsProjection;
             _settingsPackedReceipt = settingsReceipt;
@@ -3085,6 +3090,8 @@ class org.flashNight.neur.Server.SaveManager {
 
         // 预留命名空间恢复
         _root._saveExt = (mydata.ext != undefined) ? mydata.ext : {};
+        // 定格与流动时刻随 ext 往返；设置已应用后才能判定模式，旧存档缺字段保持默认。
+        WeatherSystem.getInstance().restoreClockTime();
         org.flashNight.arki.skill.SkillLoadoutService.refreshFeaturePreferences();
         org.flashNight.arki.ui.MeridianPanelService.resetContext();
         RewardInboxService.resetSession();
@@ -3749,8 +3756,8 @@ class org.flashNight.neur.Server.SaveManager {
         if (s.是否阴影 || s.是否阴影 === false) _root.是否阴影 = s.是否阴影;
         if (s.是否视觉元素 || s.是否视觉元素 === false) _root.是否视觉元素 = s.是否视觉元素;
         var ws:WeatherSystem = WeatherSystem.getInstance();
-        if (s.开启昼夜系统 || s.开启昼夜系统 === false) ws.enableDayNightCycle = s.开启昼夜系统;
-        if (s.暂停昼夜系统 || s.暂停昼夜系统 === false) ws.pauseDayNightCycle = s.暂停昼夜系统;
+        if (s.开启昼夜系统 || s.开启昼夜系统 === false) ws.setCycleEnabled(s.开启昼夜系统 === true);
+        if (s.暂停昼夜系统 || s.暂停昼夜系统 === false) ws.setCyclePaused(s.暂停昼夜系统 === true);
         if (s.使用滤镜渲染 || s.使用滤镜渲染 === false) ws.useFilterRendering = s.使用滤镜渲染;
         if (s.立绘类型) _root.立绘类型 = s.立绘类型;
         var sem:Object = _root.soundEffectManager;

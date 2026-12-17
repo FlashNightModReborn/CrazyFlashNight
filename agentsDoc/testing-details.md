@@ -1028,6 +1028,8 @@ AS2 只发送逐段结算事实，C# `HitNumberRuntime` / `HitNumberOverlay` 是
 
 改 HUD 冷却跑 `scripts/run-player-hud-tests.ps1` 与手动输入 runner；改资源提示另跑 `scripts/run-skill-resource-tests.ps1`。后者使用实际 ArrayInventory/DrugInventory/DictCollection，对照原 contain，并检查隐藏药剂槽、手雷 fallback、异常与非整数数量、同次采样去重、跨次变化和零内容/版本写入。两套独立 TestLoader 避免把 HUD 与库存的类注册图混成一个测试入口。
 
+人形预警专项核对基线为 commit `25f59930dd4bf4d4f9f88de7a7122c66638f04b8` 加本地施工。先跑 `node tools/test-humanoid-ai.cjs` 与 `node tools/arena-calibration/test-humanoid-report.js` 快速检查。修改人形技能定义、预警及标定输入，另跑下列 AI 诊断、`scripts/run-arena-skill-cache-tests.ps1` 与 `scripts/run-arena-worker-protocol-tests.ps1`。这三组验证不同的边界。标定场配对、阈值收紧与权限说明见[人形战斗 AI 的预警和标定](../docs/人形战斗AI-预警和标定.md)。
+
 改 AI 诊断跑 `scripts/run-ai-diagnostics-tests.ps1`：真实 UtilityEvaluator、ScoringPipeline、DecisionTrace 与 WeaponEvaluator，覆盖日志级别/调试开关组合、评分与候选顺序、随机数消耗、8 帧决策准入、30 帧 DPS 缓存时点、切换和失效。受控 estimator 与随机源只用于等价性，不证明战斗效果或 AI 频率收益。
 
 改冗余判空跑 `scripts/run-as2-guard-tests.ps1`；涉及射线还跑 `scripts/run-ray-visual-tests.ps1`。后者保留 ownership/lifecycle 门，并以固定表现 RNG 转发实际 MovieClip 绘制调用，输出各风格、LOD、缺失/存在 meta 的计数、双指纹及边界，供改前/改后比较；这不代签真人视觉验收。

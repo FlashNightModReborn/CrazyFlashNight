@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [ValidateRange(1, 3600)]
     [int]$TimeoutSeconds = 240,
@@ -33,8 +33,12 @@ if ($damageResultSource.IndexOf('_actualTerminal', [StringComparison]::Ordinal) 
         -or $damageCalculatorSource.IndexOf('_actualTerminal', [StringComparison]::Ordinal) -ge 0) {
     throw 'Combat hot-path contract failed: rare terminal bullets must not add a per-hit pooled-result reset slot.'
 }
-if ($bqpSource.IndexOf('fireMapHitHook(bullet);', [StringComparison]::Ordinal) -lt 0) {
-    throw 'Combat static contract failed: map finalization must use fireMapHitHook.'
+# 主循环只有在地图命中分支、当前钩子拥有消弹收尾且实际播放成功时才跳过统一收尾。
+# 查验现役双参数调用和返回值的消费，避免把声明、注释或测试调用算作生产接线。
+$mapFinalization = [regex]::Match($bqpSource, '(?m)^\s*if\s*\(\s*hitMapFinal\s*\)\s*\{(?<body>[^{}]*)\}')
+$mapCall = '(?m)^\s*if\s*\(\s*\(\s*!sam4PierceFlight\s*\|\|\s*sam4MapVanish\s*\)\s*&&\s*fireMapHitHook\s*\(\s*bullet\s*,\s*sam4MapVanish\s*\)\s*\)\s*continue\s*;'
+if (!$mapFinalization.Success -or $mapFinalization.Groups['body'].Value -cnotmatch $mapCall) {
+    throw 'Combat static contract failed: map finalization must consume fireMapHitHook(bullet, sam4MapVanish).'
 }
 
 $mapHookAssets = @(
@@ -81,10 +85,11 @@ $focusedRun = @{
     SuiteFqns = @(
         'org.flashNight.arki.bullet.BulletComponent.Queue.ToughnessVulnerabilityPipelineTest'
     )
+    # 与 run-gray-goo-tests.ps1 共用 ToughnessVulnerabilityPipelineTest，含单束射线易伤断言。
     ExpectedTracePatterns = @(
-        '(?m)^=== ToughnessVulnerabilityPipelineTest result: passed=191 failed=0 ===\r?$'
+        '(?m)^=== ToughnessVulnerabilityPipelineTest result: passed=238 failed=0 ===\r?$'
     )
-    SuccessSummary = 'ToughnessVulnerabilityPipelineTest 191/191 assertions'
+    SuccessSummary = 'ToughnessVulnerabilityPipelineTest 238/238 assertions'
     TimeoutSeconds = $TimeoutSeconds
     SkipCompile = $SkipCompile
 }

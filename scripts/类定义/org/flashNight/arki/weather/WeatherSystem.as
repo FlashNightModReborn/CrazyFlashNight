@@ -42,6 +42,8 @@ class org.flashNight.arki.weather.WeatherSystem {
     private var _nightVisionMgr:NightVisionManager;
     private var _envConfig:EnvironmentConfig;
     private var _initialized:Boolean;
+    // 设置/存档已接管时钟后，迟到的配置回调不得覆盖开关与时刻。
+    private var _clockOwnedByRuntime:Boolean;
 
     // ==================== 公共属性（带类型声明，编译期可检查） ====================
 
@@ -50,8 +52,11 @@ class org.flashNight.arki.weather.WeatherSystem {
     public var hourFrames:Number;
     public var lightUpdateThreshold:Number;
     public var useFilterRendering:Boolean;
+    // 玩家偏好（随设置与存档）；运行时改动统一走 setCycleEnabled/setCyclePaused。
     public var enableDayNightCycle:Boolean;
     public var pauseDayNightCycle:Boolean;
+    // 场景临时冻结覆盖层（如李突袭房间），不进入设置权威或存档。
+    public var sceneClockHold:Boolean;
     public var timeMultiplierStartLevel:Number;
     public var currentTime:Number;
     public var currentFrame:Number;
@@ -87,10 +92,10 @@ class org.flashNight.arki.weather.WeatherSystem {
      */
     public function setupLegacyBridge():Void {
         var self:WeatherSystem = this;
-        // 睡觉界面.swf: 读写 当前时间
+        // 睡觉界面.swf: 读写 当前时间（写入同步帧基准，避免下次读取补算旧差值）
         this.addProperty("当前时间",
             function():Number { return self.currentTime; },
-            function(v:Number):Void { self.currentTime = v; });
+            function(v:Number):Void { self.currentTime = v; self._syncFrameBase(); });
         // 新版人物文字信息.swf / things0: 只读 人物信息透明度
         this.addProperty("人物信息透明度",
             function():Number { return self.characterInfoOpacity; },
@@ -109,10 +114,10 @@ class org.flashNight.arki.weather.WeatherSystem {
         // 系统设置UI.swf: 读写 开启/暂停/滤镜
         this.addProperty("开启昼夜系统",
             function():Boolean { return self.enableDayNightCycle; },
-            function(v:Boolean):Void { self.enableDayNightCycle = v; });
+            function(v:Boolean):Void { self.setCycleEnabled(v); });
         this.addProperty("暂停昼夜系统",
             function():Boolean { return self.pauseDayNightCycle; },
-            function(v:Boolean):Void { self.pauseDayNightCycle = v; });
+            function(v:Boolean):Void { self.setCyclePaused(v); });
         this.addProperty("使用滤镜渲染",
             function():Boolean { return self.useFilterRendering; },
             function(v:Boolean):Void { self.useFilterRendering = v; });
@@ -132,6 +137,8 @@ class org.flashNight.arki.weather.WeatherSystem {
         this.useFilterRendering = false;
         this.enableDayNightCycle = true;
         this.pauseDayNightCycle = false;
+        this.sceneClockHold = false;
+        this._clockOwnedByRuntime = false;
         this.timeMultiplierStartLevel = 2.5;
         this.currentTime = 6;
         this.currentFrame = 0;
@@ -192,8 +199,11 @@ class org.flashNight.arki.weather.WeatherSystem {
                 // 否则 "false"（非空字符串）在 if() 中为 truthy，会冻结时间
                 // 且系统设置 UI 复选框用 == true/false 严格比较，字符串不匹配会导致按钮失效
                 self.useFilterRendering = (params.UseFilterRendering === true || params.UseFilterRendering === "true");
-                self.enableDayNightCycle = (params.EnableDayNightCycle === true || params.EnableDayNightCycle === "true");
-                self.pauseDayNightCycle = (params.PauseDayNightCycle === true || params.PauseDayNightCycle === "true");
+                var ownedClock:Boolean = self._clockOwnedByRuntime === true;
+                if (!ownedClock) {
+                    self.enableDayNightCycle = (params.EnableDayNightCycle === true || params.EnableDayNightCycle === "true");
+                    self.pauseDayNightCycle = (params.PauseDayNightCycle === true || params.PauseDayNightCycle === "true");
+                }
                 self.timeMultiplierStartLevel = params.TimeMultiplierStartLevel;
                 self.coinTimeMultiplier = params.CoinTimeMultiplier;
                 self.coinTimeMaxMultiplier = params.CoinTimeMaxMultiplier;
@@ -203,8 +213,10 @@ class org.flashNight.arki.weather.WeatherSystem {
                 self.weatherCondition = params.WeatherCondition;
                 self.spaceCondition = params.SpaceCondition;
                 self.visualCondition = params.VisualCondition;
-                self.currentTime = params.CurrentTime;
-                self.currentFrame = params.CurrentFrame;
+                if (!ownedClock) {
+                    self.currentTime = params.CurrentTime;
+                    self._syncFrameBase();
+                }
                 self.maxLightLevel = params.MaxLight;
                 self.minLightLevel = params.MinLight;
                 self.maxLight = self.maxLightLevel;
@@ -217,7 +229,9 @@ class org.flashNight.arki.weather.WeatherSystem {
                 for (var i:Number = 0; i < 24; i++) {
                     self.dayNightLightLevels[i] = lightLevels[i];
                 }
-                self.currentLightLevel = self.dayNightLightLevels[self.currentTime];
+                var lightIdx:Number = Math.floor(self.currentTime);
+                if (isNaN(lightIdx) || lightIdx < 0 || lightIdx > 23) lightIdx = 0;
+                self.currentLightLevel = self.dayNightLightLevels[lightIdx];
 
                 trace("天气系统配置已加载成功！");
                 if (onComplete != undefined) {
@@ -258,19 +272,182 @@ class org.flashNight.arki.weather.WeatherSystem {
                 || Math.floor(targetMinutes) != targetMinutes
                 || typeof frameCount != "number" || isNaN(frameCount) || !isFinite(frameCount)) return false;
         WorldLightingBridge.snapNext();
+        this._clockOwnedByRuntime = true;
         this.currentTime = targetMinutes / 60;
         this.currentFrame = frameCount;
+        this._recordFrozenTime();
         this.requestRefresh();
         return true;
     }
 
+    /** 时钟是否停走：玩家偏好冻结 ∨ 场景覆盖冻结。 */
+    public function isClockFrozen():Boolean {
+        return this.pauseDayNightCycle === true || this.sceneClockHold === true;
+    }
+
+    /** 停走或关闭期间也推进帧基准；解冻、重开时不再把期间帧数一次补算。 */
     public function getCurrentTime():Number {
-        if (!this.enableDayNightCycle) return 7;
-        if (this.pauseDayNightCycle) return this.currentTime;
         var frameCount:Number = _root.帧计时器.当前帧数;
+        var validFrame:Boolean = typeof frameCount == "number" && isFinite(frameCount);
+        if (!this.enableDayNightCycle || this.pauseDayNightCycle === true || this.sceneClockHold === true) {
+            if (validFrame) this.currentFrame = frameCount;
+            return this.enableDayNightCycle ? this.currentTime : 7;
+        }
+        if (!validFrame) return this.currentTime;
         this.currentTime = (this.currentTime + (frameCount - this.currentFrame) / this.hourFrames) % 24;
         this.currentFrame = frameCount;
         return this.currentTime;
+    }
+
+    /** 玩家偏好：开启/关闭昼夜。切换瞬间先结算到此刻再改开关。 */
+    public function setCycleEnabled(value:Boolean):Void {
+        this._clockOwnedByRuntime = true;
+        this._applyClockFlags(value === true, this.pauseDayNightCycle === true, this.sceneClockHold === true);
+    }
+
+    /** 玩家偏好：定格/流动。 */
+    public function setCyclePaused(value:Boolean):Void {
+        this._clockOwnedByRuntime = true;
+        this._applyClockFlags(this.enableDayNightCycle === true, value === true, this.sceneClockHold === true);
+    }
+
+    /** 场景覆盖冻结；不改玩家偏好，不进入设置捕获。 */
+    public function setSceneClockHold(value:Boolean):Void {
+        this._applyClockFlags(this.enableDayNightCycle === true, this.pauseDayNightCycle === true, value === true);
+    }
+
+    private function _applyClockFlags(enable:Boolean, pause:Boolean, hold:Boolean):Void {
+        if (enable === this.enableDayNightCycle && pause === this.pauseDayNightCycle
+                && hold === (this.sceneClockHold === true)) return;
+        // 先按旧开关结算到此刻（流动则推进，停走则只同步帧基准）。
+        this.getCurrentTime();
+        this.enableDayNightCycle = enable;
+        this.pauseDayNightCycle = pause;
+        this.sceneClockHold = hold;
+        this._syncFrameBase();
+        this._recordFrozenTime();
+        WorldLightingBridge.snapNext();
+        this.requestRefresh();
+    }
+
+    /** 帧基准对齐当前帧；帧计时器不可用时保持原值。 */
+    public function _syncFrameBase():Void {
+        var frameCount:Number = _root.帧计时器.当前帧数;
+        if (typeof frameCount == "number" && isFinite(frameCount)) this.currentFrame = frameCount;
+    }
+
+    // ==================== 时刻持久化（随存档 ext 往返） ====================
+
+    private static function _validMinute(value):Number {
+        if (typeof value != "number" || isNaN(value) || value < 0 || value >= 1440
+                || Math.floor(value) != value) return -1;
+        return value;
+    }
+
+    /** 定格模式下把当前时刻记入存档预留命名空间；保留已有流动时刻字段。 */
+    private function _recordFrozenTime():Void {
+        if (this.enableDayNightCycle !== true || this.pauseDayNightCycle !== true) return;
+        var ext:Object = _root._saveExt;
+        if (ext == undefined || typeof ext != "object") ext = _root._saveExt = {};
+        var minutes:Number = Math.floor(this.currentTime * 60 + 0.5) % 1440;
+        if (isNaN(minutes) || minutes < 0) return;
+        var prevFlow:Number = ext.dayNight.v === 1 ? _validMinute(ext.dayNight.flowMinutes) : -1;
+        var next:Object = {v:1, frozenMinutes:minutes};
+        if (prevFlow >= 0) next.flowMinutes = prevFlow;
+        ext.dayNight = next;
+    }
+
+    /**
+     * 纯读采样：供 SaveManager 打包 mydata.ext 时顺手记录定格与流动时刻，不改运行态也不触发 markDirty。
+     * 恒昼模式保留已有记录；帧计时器不可用时沿用 currentTime。
+     */
+    public function exportClockExt(existing:Object):Object {
+        var next:Object = {v:1};
+        var hasAny:Boolean = false;
+        if (existing != undefined && existing.v === 1) {
+            var oldFrozen:Number = _validMinute(existing.frozenMinutes);
+            var oldFlow:Number = _validMinute(existing.flowMinutes);
+            if (oldFrozen >= 0) { next.frozenMinutes = oldFrozen; hasAny = true; }
+            if (oldFlow >= 0) { next.flowMinutes = oldFlow; hasAny = true; }
+        }
+        if (this.enableDayNightCycle === true) {
+            var time:Number = this.currentTime;
+            if (!this.isClockFrozen() && this.hourFrames > 0) {
+                var frameCount:Number = _root.帧计时器.当前帧数;
+                if (typeof frameCount == "number" && isFinite(frameCount)) {
+                    time = (time + (frameCount - this.currentFrame) / this.hourFrames) % 24;
+                    if (time < 0) time += 24;
+                }
+            }
+            if (typeof time == "number" && !isNaN(time) && isFinite(time)) {
+                var minutes:Number = Math.floor(time * 60) % 1440;
+                if (minutes < 0) minutes += 1440;
+                next.flowMinutes = minutes;
+                if (this.pauseDayNightCycle === true) next.frozenMinutes = minutes;
+                hasAny = true;
+            }
+        }
+        return hasAny ? next : null;
+    }
+
+    /** 读取当前存档中的定格时刻；缺失或畸形返回 -1。 */
+    public function getFrozenMinutes():Number {
+        var record:Object = _root._saveExt.dayNight;
+        if (record.v !== 1) return -1;
+        return _validMinute(record.frozenMinutes);
+    }
+
+    /** 读取当前存档中的流动时刻；缺失或畸形返回 -1。 */
+    public function getFlowMinutes():Number {
+        var record:Object = _root._saveExt.dayNight;
+        if (record.v !== 1) return -1;
+        return _validMinute(record.flowMinutes);
+    }
+
+    /**
+     * 读档后恢复时刻：定格模式恢复 frozenMinutes，流动模式恢复 flowMinutes，恒昼不恢复。
+     * 旧存档缺字段或畸形时保持默认。返回是否实际恢复。
+     */
+    public function restoreClockTime():Boolean {
+        this._clockOwnedByRuntime = true;
+        if (this.enableDayNightCycle !== true) return false;
+        var minutes:Number = this.pauseDayNightCycle === true ? this.getFrozenMinutes() : this.getFlowMinutes();
+        if (minutes < 0) return false;
+        this.currentTime = minutes / 60;
+        this._syncFrameBase();
+        WorldLightingBridge.snapNext();
+        this.requestRefresh();
+        return true;
+    }
+
+    /** 兼容旧调用名：委托给 restoreClockTime。 */
+    public function restoreFrozenTime():Boolean {
+        return this.restoreClockTime();
+    }
+
+    // ==================== 只读投影（睡眠面板等） ====================
+
+    /** 全局昼夜光照（未经场景最大/最小光照截断），与 getCurrentLightLevel 同一插值规则。 */
+    public function globalLightAt(time:Number):Number {
+        var level:Number = 0;
+        if ((time < 4 && time > 1) || (time < 13 && time > 11) || (time < 21 && time > 18)) {
+            var baseIdx:Number = Math.floor(time);
+            var nextIdx:Number = Math.ceil(time);
+            level = Interpolatior.linear(time, baseIdx, nextIdx, this.dayNightLightLevels[baseIdx], this.dayNightLightLevels[nextIdx]);
+        } else if ((time <= 11 && time >= 4) || (time <= 18 && time >= 13)) {
+            level = 7;
+        }
+        return level;
+    }
+
+    /** 给定光照下的金币时间倍率（与 _onTimeRateUpdated 同式的只读投影）。 */
+    public function coinMultiplierAt(lightLevel:Number):Number {
+        if (!(lightLevel <= this.timeMultiplierStartLevel)) return 1;
+        return NumberUtil.clamp(
+            Interpolatior.linear(lightLevel, 0, this.timeMultiplierStartLevel, this.coinTimeMaxMultiplier, 1),
+            1,
+            this.coinTimeMaxMultiplier
+        );
     }
 
     /**
@@ -279,15 +456,7 @@ class org.flashNight.arki.weather.WeatherSystem {
      */
     public function getCurrentLightLevel():Number {
         var time:Number = this.getCurrentTime();
-        var level:Number = 0;
-
-        if ((time < 4 && time > 1) || (time < 13 && time > 11) || (time < 21 && time > 18)) {
-            var baseIdx:Number = Math.floor(time);
-            var nextIdx:Number = Math.ceil(time);
-            level = Interpolatior.linear(time, baseIdx, nextIdx, this.dayNightLightLevels[baseIdx], this.dayNightLightLevels[nextIdx]);
-        } else if ((time <= 11 && time >= 4) || (time <= 18 && time >= 13)) {
-            level = 7;
-        }
+        var level:Number = this.globalLightAt(time);
 
         level = NumberUtil.clamp(level, this.minLight, this.maxLight);
 

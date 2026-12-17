@@ -294,3 +294,28 @@ test('Greatsword 316 protocol renders staged progress and unlocked archive acros
     assert.ok(blackClawReady.document.title.includes('[黑爪]') && blackClawReady.descHTML.includes('待兑现（316/316）'), blackClawReady.descHTML);
     assert.ok(blackClawReady.descHTML.includes('交付保障协议待兑现或激活时持剑照亮近处'), blackClawReady.descHTML);
 });
+
+test('Issue #471: mini14 and secondary-pierce consumers display 常规穿甲弹 without exposing 次级穿刺子弹', () => {
+    for (const presentation of ['native', 'inventory', 'web']) {
+        const res = E.buildProjection(input(production, 'mini14', { presentation }), production);
+        assert.equal(res.document.magazine.ammo, '常规穿甲弹', presentation);
+        assert.ok(res.introHTML.includes('子弹类型：常规穿甲弹'), presentation);
+        assert.ok(res.details.includes('常规穿甲弹'), presentation);
+        assert.ok(!res.introHTML.includes('次级穿刺子弹'), presentation + ': introHTML');
+        assert.ok(!res.descHTML.includes('次级穿刺子弹'), presentation + ': descHTML');
+        assert.ok(!res.details.includes('次级穿刺子弹'), presentation + ': details');
+        assert.ok(!JSON.stringify(res.document).includes('次级穿刺子弹'), presentation + ': document');
+    }
+
+    const subMod = production.mods['下挂转轮霰弹枪'];
+    const subHtml = E.ModStatBuilder.build(
+        context(production, { registeredModName: '下挂转轮霰弹枪', subweapon: subMod.subweapon }),
+        '下挂转轮霰弹枪'
+    ).join('');
+    assert.ok(subHtml.includes('子弹常规穿甲弹'), subHtml);
+    assert.ok(!subHtml.includes('次级穿刺子弹'), subHtml);
+
+    const scout = E.buildProjection(input(production, 'SteyrScout', { presentation: 'native' }), production);
+    assert.equal(scout.document.magazine.ammo, '常规穿甲弹');
+    assert.ok(scout.introHTML.includes('子弹类型：常规穿甲弹'), scout.introHTML);
+});

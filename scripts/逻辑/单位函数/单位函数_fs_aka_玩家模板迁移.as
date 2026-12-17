@@ -370,15 +370,11 @@ _root.主角函数.初始化可用技能 = function() {
     var 有枪:Number = (this.长枪 || this.手枪 || this.手枪2) ? 2 : 0;
     var 装备组合:Number = 有刀 + 有枪;
     var 技术值:Number = (this.personality && this.personality.技术) ? this.personality.技术 : 0;
-    var 技术档位:Number = Math.round(技术值 * 4);
-    var 缓存键:String = 名字 + "_" + 等级 + "_t" + 技术档位;
-    if (标定技能隔离) {
-        缓存键 = org.flashNight.arki.merc.ArenaSkillCache.makeKey(名字, 等级, 装备组合, 技术值);
-    }
+    var 缓存键:String = 标定技能隔离
+        ? org.flashNight.arki.merc.ArenaSkillCache.makeKey(名字, 等级, 装备组合, 技术值)
+        : org.flashNight.arki.merc.ArenaSkillCache.definitionKey(名字, 等级, 装备组合, 技术值);
     if (技能缓存 && 技能缓存[缓存键] != undefined) {
-        this.已学技能表 = 标定技能隔离
-            ? org.flashNight.arki.merc.ArenaSkillCache.copyForUnit(技能缓存[缓存键])
-            : 技能缓存[缓存键];
+        this.已学技能表 = org.flashNight.arki.merc.ArenaSkillCache.copyForUnit(技能缓存[缓存键]);
         if (标定技能隔离) {
             org.flashNight.arki.merc.ArenaSkillCache.recordInitialState(this, this.已学技能表, 缓存键, true);
         }
@@ -492,11 +488,9 @@ _root.主角函数.初始化可用技能 = function() {
         this.已学技能表.push(可用技能强化表[i]);
     }
 
+    技能缓存[缓存键] = org.flashNight.arki.merc.ArenaSkillCache.copyForUnit(this.已学技能表);
     if (标定技能隔离) {
-        技能缓存[缓存键] = org.flashNight.arki.merc.ArenaSkillCache.copyForUnit(this.已学技能表);
         org.flashNight.arki.merc.ArenaSkillCache.recordInitialState(this, this.已学技能表, 缓存键, false);
-    } else {
-        技能缓存[缓存键] = this.已学技能表;
     }
 };
 
@@ -508,7 +502,7 @@ _root.主角函数.行走 = function() {
     _root.主角函数.行走公共体(this, false);
 };
 _root.主角函数.行走公共体 = function(self:MovieClip, isPlayer:Boolean):Void {
-    if (_root.gameworld.__combatAdmitted === false) return;
+    if (_root.暂停 === true || _root.gameworld.__combatAdmitted === false) return;
     if (self.__cf6TraversalOwner!==undefined || self.__cf6ElevatorPoseOwner!==undefined || self.__cf6VehicleOwner!==undefined) return;
     // 炮台只在进入时固定姿态。技能、击倒等接管后不能被行走逻辑写回站立。
     if (self.__d12TurretRooted === true) return;
@@ -2666,7 +2660,7 @@ _root.计算AI参数 = function(p:Object):Void {
     p.dodgeReactWindow    = 15 + Math.round(p.反应 * 30);   // 15~45帧
 
     // ── 预战buff参数（经验驱动）──
-    // 高经验→远距离就开始准备buff（预判战场），低经验→贴近才想起来用
+    // 经验越高，临时增益要求越大的安全距离。一次性增益可另按横距或纵深提名。
     p.preBuffDistMult     = 1.5 + p.经验 * 2.5;              // 安全距离倍率：1.5~4.0
     // 高经验→更短冷却（频繁尝试确保buff到位），低经验→节奏慢
     p.preBuffCooldown     = Math.round(30 - p.经验 * 20);    // 10~30帧

@@ -24,6 +24,7 @@
   <asset name="org.flashNight.arki.unit.UnitAI.combat.MovementResolver"/>
   <asset name="org.flashNight.arki.unit.UnitAI.behavior.HeroCombatModule"/>
   <asset name="org.flashNight.arki.unit.UnitAI.combat.strategies.EngageMovementStrategy"/>
+  <asset name="org.flashNight.arki.unit.UnitAI.combat.strategies.ApproachLaneStrategy"/>
   <asset name="org.flashNight.arki.unit.UnitAI.behavior.MecenaryBehavior"/>
   <asset name="org.flashNight.neur.Navigation.AStarGrid"/>
   <asset name="org.flashNight.arki.render.AABBRenderer"/>
@@ -429,6 +430,7 @@
   <asset name="org.flashNight.arki.item.EquipmentTuningService"/>
   <asset name="org.flashNight.arki.item.equipment.EquipmentStatProjector"/>
   <asset name="org.flashNight.arki.ui.SleepPanelService"/>
+  <asset name="org.flashNight.arki.scene.DormBedService"/>
   <asset name="org.flashNight.arki.item.KShopLegacyClaimSupport"/>
   <asset name="org.flashNight.gesh.xml.LoadXml.InfrastructureLoader"/>
   <asset name="org.flashNight.gesh.xml.LoadXml.MaterialDictionaryLoader"/>

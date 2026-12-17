@@ -1,11 +1,12 @@
-﻿import org.flashNight.arki.unit.UnitAI.core.UnitAIData;
+﻿import org.flashNight.arki.unit.UnitAI.combat.IncomingFire;
+import org.flashNight.arki.unit.UnitAI.core.UnitAIData;
 import org.flashNight.arki.unit.UnitAI.core.AIEnvironment;
 import org.flashNight.arki.unit.UnitComponent.Targetcache.*;
 
 // ThreatAssessor -- 威胁评估（从 ActionArbiter 提取）
 //
 // 前置条件：update 方法要求 data.updateSelf() 已在当帧执行。
-// 数据源：全部从 data.* 聚合字段读取，不直读 MC。
+// 原始 bt* 始终保留；人形预警快照只限制新增压力，不抹去损血和包围。
 class org.flashNight.arki.unit.UnitAI.combat.ThreatAssessor {
 
     private var p:Object;
@@ -14,9 +15,9 @@ class org.flashNight.arki.unit.UnitAI.combat.ThreatAssessor {
     private var _prevHpRatio:Number;
     private var _retreatUrgency:Number;
 
-    // 自主佣兵的近期血量损失。治疗不抵扣掉血，同一帧多次仲裁只衰减一次。
-    private var _mercHpLoss:Number = 0;
-    private var _mercHpFrame:Number = -1;
+    // 自主人形的近期生命损失。治疗不抵扣掉血，同一帧多次仲裁只衰减一次。
+    private var _recentLoss:Number = 0;
+    private var _lossFrame:Number = -1;
     // 按独立预警帧计数，重复仲裁不能制造持续压制。
     private var _lastWarningFrame:Number = -999;
     private var _warningSamples:Number = 0;
@@ -62,6 +63,11 @@ class org.flashNight.arki.unit.UnitAI.combat.ThreatAssessor {
         return _rightEnemyCount;
     }
 
+    public function canAngle(data:UnitAIData, frame:Number):Boolean {
+        var fire:IncomingFire = data.self._aiIncoming;
+        return fire != null && _recentLoss < 0.04 && fire.allowsAngle(data, frame);
+    }
+
     // ---- 撤退紧迫度（burst damage tracking）----
 
     // hpRatio 从 data.hp / data.hpMax 读取（聚合字段，零 MC 直读）
@@ -71,13 +77,13 @@ class org.flashNight.arki.unit.UnitAI.combat.ThreatAssessor {
         var hpDelta:Number = hpRatio - _prevHpRatio;
         _prevHpRatio = hpRatio;
         if (isNaN(hpDelta)) hpDelta = 0;
-        if ((data.self.是否为佣兵 === true || data.self.__mercArenaOpponent === true) && data.self.操控编号 == -1) {
-            if (_mercHpFrame != frame) {
-                var gap:Number = frame - _mercHpFrame;
-                _mercHpLoss = gap >= 40 || gap < 0 ? 0 : _mercHpLoss * (1 - gap / 40);
-                _mercHpFrame = frame;
+        if (data.self._aiIncoming != null || AIEnvironment.isAutonomousMercenary(data.self)) {
+            if (_lossFrame != frame) {
+                var gap:Number = frame - _lossFrame;
+                _recentLoss = gap >= 40 || gap < 0 ? 0 : _recentLoss * (1 - gap / 40);
+                _lossFrame = frame;
             }
-            if (hpDelta < 0) _mercHpLoss -= hpDelta;
+            if (hpDelta < 0) _recentLoss -= hpDelta;
         }
         if (hpDelta < -0.01) {
             _retreatUrgency = Math.min(1,
@@ -94,6 +100,8 @@ class org.flashNight.arki.unit.UnitAI.combat.ThreatAssessor {
     public function updateSpatialAwareness(data:UnitAIData, frame:Number, combatTarget:MovieClip):Void {
         var self:MovieClip = data.self;
 
+        data.softFireFrame = data.softFireScan = -1;
+        var merc:Boolean = AIEnvironment.isAutonomousMercenary(self);
         // 包围度 + 近距密度检测（周期性，每 16 帧）
         if (frame - _lastEncirclementFrame >= 16) {
             _lastEncirclementFrame = frame;
@@ -113,11 +121,10 @@ class org.flashNight.arki.unit.UnitAI.combat.ThreatAssessor {
             && combatTarget.hp > 0 && !combatTarget.element
             && typeof combatTarget.是否为敌人 == "boolean" && typeof self.是否为敌人 == "boolean"
             && combatTarget.是否为敌人 !== self.是否为敌人
-            && AIEnvironment.isAutonomousMercenary(self) && self.操控编号 == -1
-            && (self.是否为佣兵 === true || self.__mercArenaOpponent === true)
+            && merc
             && data.hpMax > 0 && data.hp > data.hpMax * (0.68 - 0.18 * p.勇气)
-            && (_mercHpLoss < 0.05 + p.勇气 * 0.05
-                || (AIEnvironment.isAutonomousMercenary(self) && data.hp > 0.72 * data.hpMax && _mercHpLoss < 0.115
+            && (_recentLoss < 0.05 + p.勇气 * 0.05
+                || (data.hp > 0.72 * data.hpMax && _recentLoss < 0.115
                     && _nearbyCount <= 1 && _encirclement <= 0.25));
         var strongSide:Boolean = holdLine && data.target != null && data.target.等级 > 0
             && self.等级 >= data.target.等级 + 8;
@@ -142,8 +149,7 @@ class org.flashNight.arki.unit.UnitAI.combat.ThreatAssessor {
                 * (1 - p.勇气 * 0.7);
             var lightWarningGrace:Boolean = false;
             var denseWarningGrace:Boolean = false;
-            if ((self.是否为佣兵 === true || self.__mercArenaOpponent === true)
-                && self.操控编号 == -1) {
+            if (merc) {
                 if (data.btFrame != _lastWarningFrame) {
                     var warningGap:Number = data.btFrame - _lastWarningFrame;
                     var warningAdjacent:Boolean = warningGap > 0 && warningGap <= 6;
@@ -154,7 +160,7 @@ class org.flashNight.arki.unit.UnitAI.combat.ThreatAssessor {
                 }
                 // 只扩大健康且近期几乎未失血者的预警预算适用范围。
                 // 稀疏预警可短暂换血。瞬时密集簇与持续密集压制分开判断。
-                if (data.hpMax > 0 && data.hp > data.hpMax * 0.80 && _mercHpLoss < 0.025) {
+                if (data.hpMax > 0 && data.hp > data.hpMax * 0.80 && _recentLoss < 0.025) {
                     lightWarningGrace = btCount <= 3 && _warningSamples <= 5;
                     denseWarningGrace = btCount > 5 && btCount < 10
                         && _denseWarningSamples <= (btCount == 6 ? 4 : 2);
@@ -162,9 +168,8 @@ class org.flashNight.arki.unit.UnitAI.combat.ThreatAssessor {
             }
             // 当前单一弱敌、同向预警且确实保有换血余量时，仅约束新增退意。
             // 方向一致无法排除多个来源，因此最后再检查全场敌人数。
-            if ((self.是否为佣兵 === true || self.__mercArenaOpponent === true)
-                && self.操控编号 == -1
-                && data.hpMax > 0 && data.hp > data.hpMax * 0.60 && _mercHpLoss < 0.05
+            if (merc
+                && data.hpMax > 0 && data.hp > data.hpMax * 0.60 && _recentLoss < 0.05
                 && _nearbyCount < 2 && _encirclement <= 0.2 && (btCount <= 5 || denseWarningGrace)
                 && Math.abs(data.btDirX) == btCount) {
                 var source:MovieClip = self._btShooter;
@@ -185,6 +190,43 @@ class org.flashNight.arki.unit.UnitAI.combat.ThreatAssessor {
                 && _nearbyCount < 4 && _encirclement <= 0.5) {
                 var budget:Number = (strongSide ? 0.21 : 0.32) - 0.10 * p.勇气;
                 btUrgency = Math.min(btUrgency, Math.max(0, budget - _retreatUrgency));
+            }
+            // 关卡人形、出战同伴与标定人形共享同一证据；旧佣兵专属的等级差规则仍只对原对象生效。
+            var fire:IncomingFire = self._aiIncoming;
+            if (fire != null && AIEnvironment.mayAssessFire(self)) {
+                var why:String = fire.assess(data, frame, combatTarget, _recentLoss, _encirclement, _nearbyCount);
+                fire.lightAt = why == "light" ? frame : -1;
+                var oldAdd:Number = btUrgency;
+                if (why == "light" || why == "steady") {
+                    if (fire.useBudget) {
+                        // 不降低既有压力，仍保留比人设更优先的真实危险。
+                        var ceiling:Number = 0.21 - 0.1 * p.勇气;
+                        btUrgency = fire.consumed == data.btFrame ? 0
+                            : Math.min(btUrgency, Math.max(0, ceiling - _retreatUrgency));
+                        fire.consumed = data.btFrame;
+                    }
+                    if (why == "light" && fire.useResponse && _retreatUrgency < 0.5) {
+                        data.softFireFrame = frame;
+                        data.softFireScan = data.btFrame;
+                    }
+                }
+                if (fire.reported == data.btFrame) {
+                    if (self._aiAudit != null && self._arenaCalibrationUnit === true) self._aiAudit.repeated++;
+                } else {
+                    fire.reported = data.btFrame;
+                    if (self._aiTrial != null && AIEnvironment.isFireTrial(self)) {
+                        self._aiTrial.recordWarning(data, frame, why, btETA, _recentLoss, _retreatUrgency, oldAdd, btUrgency);
+                    }
+                    if (AIEnvironment.getAILogLevel() >= 3) {
+                        AIEnvironment.log("[AI-FIRE] uid=" + self._name + " F:" + frame
+                            + " scan=" + data.btFrame + " count=" + btCount + " eta=" + btETA
+                            + " reason=" + why + " max=" + fire.peakRaw + " hpCost=" + fire.projected
+                            + " near=" + fire.nearCost + " covered=" + fire.nearCovered
+                            + " critCap=" + fire.rateBound + " impact=" + fire.impact + " recent=" + _recentLoss + " originalAdd=" + oldAdd
+                            + " gate=" + p.retreatEnterThreshold + " add=" + btUrgency
+                            + " before=" + _retreatUrgency + " response=" + (data.softFireFrame == frame));
+                    }
+                }
             }
             _retreatUrgency = Math.min(1, _retreatUrgency + btUrgency);
         }

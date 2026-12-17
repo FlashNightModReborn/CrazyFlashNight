@@ -284,6 +284,35 @@
         });
     }
 
+    function sectorHasVisiblePortrait(secId, prog) {
+        var sec = manifest && manifest.sectors && manifest.sectors[secId];
+        if (!sec || sec.disabled === true) return false;
+        var keys = Object.keys(manifest.portraits || {});
+        for (var i = 0; i < keys.length; i++) {
+            var k = keys[i];
+            if (manifest.portraits[k].sector === secId && evaluatePortrait(k, prog) !== 'hidden') {
+                return true;
+            }
+        }
+        var guests = Array.isArray(sec.guestPool) ? sec.guestPool : [];
+        for (var gi = 0; gi < guests.length; gi++) {
+            var gk = guests[gi];
+            if (Object.hasOwn(manifest.portraits, gk) && evaluatePortrait(gk, prog) !== 'hidden') {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    function eligibleBgIds(list, prog) {
+        var activeList = activeBgIds(list);
+        var filtered = activeList.filter(function (id) {
+            var bg = manifest.backgrounds[id];
+            return bg && sectorHasVisiblePortrait(bg.sector, prog);
+        });
+        return filtered.length > 0 ? filtered : activeList;
+    }
+
     function pickInitialSlide(reqImageId, prog) {
         if (typeof window.__CINEMA_PICK__ === 'function') {
             var hookPick = validatePick(window.__CINEMA_PICK__(manifest, {
@@ -295,12 +324,12 @@
             }));
             if (hookPick) return hookPick;
         }
-        var allBgIds = activeBgIds(Object.keys(manifest.backgrounds));
+        var allBgIds = eligibleBgIds(Object.keys(manifest.backgrounds), prog);
         var route = manifest.imageIdRoutes && manifest.imageIdRoutes[reqImageId];
         if (route && route.mode === 'sector' && Object.hasOwn(manifest.sectors, route.sector)) {
             var secObj = manifest.sectors[route.sector];
             var secBgs = secObj && !secObj.disabled ? activeBgIds(secObj.backgrounds) : [];
-            if (secBgs.length > 0) {
+            if (secBgs.length > 0 && sectorHasVisiblePortrait(route.sector, prog)) {
                 var secBg = randPick(secBgs, currentBgId);
                 return { bgId: secBg, portraitKey: poolForSector(route.sector, secBg, currentPortraitKey, prog) };
             }
@@ -332,7 +361,7 @@
             }));
             if (hookPick) return hookPick;
         }
-        var allBgIds = activeBgIds(Object.keys(manifest.backgrounds));
+        var allBgIds = eligibleBgIds(Object.keys(manifest.backgrounds), prog);
         var bgId = randPick(allBgIds, excludeBgId);
         var bg = manifest.backgrounds[bgId];
         return { bgId: bgId, portraitKey: poolForSector(bg.sector, bgId, excludePortraitKey, prog) };
@@ -753,6 +782,9 @@
         finishReveal: finishReveal,
         evaluatePortrait: function (portraitKey, progress) {
             return evaluatePortrait(portraitKey, progress || resolveProgress({ imageId: imageId }));
+        },
+        poolForSector: function (secId, bgId, progress) {
+            return poolForSector(secId, bgId, '', progress || resolveProgress({ imageId: imageId }));
         },
         status: function () {
             return {

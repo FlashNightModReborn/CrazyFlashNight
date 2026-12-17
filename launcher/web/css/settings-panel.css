@@ -904,6 +904,9 @@
     align-items: start;
 }
 .settings-world-toggles { display: grid; gap: 6px; }
+/* 昼夜三态：文案在上、分段控件占满宽度，避免与左侧说明挤压 */
+.settings-field-daynight { flex-direction: column; align-items: stretch; gap: 6px; padding: 6px 10px 8px; }
+.settings-field-daynight .settings-daynight-modes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .settings-portrait-picker {
     display: grid;
     gap: 8px;

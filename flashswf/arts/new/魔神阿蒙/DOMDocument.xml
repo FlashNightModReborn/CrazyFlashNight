@@ -30,17 +30,18 @@
           <DOMFolderItem name="阿蒙/一阶段/原生/通用ai元件" itemID="6b1ad6e3-0000112a"/>
           <DOMFolderItem name="阿蒙/重复项目文件夹" itemID="6b0a0000-01be192d"/>
           <DOMFolderItem name="阿蒙/子弹素材" itemID="6b0a0000-6c40fc82"/>
-          <DOMFolderItem name="赤龙" itemID="6b214b7b-00000e20" isExpanded="true"/>
+          <DOMFolderItem name="赤龙" itemID="6b214b7b-00000e20"/>
           <DOMFolderItem name="赤龙/阿蒙" itemID="6b215088-00000f9c" isExpanded="true"/>
           <DOMFolderItem name="赤龙/二阶段" itemID="6b214b7c-00000e28"/>
           <DOMFolderItem name="赤龙/一阶段" itemID="6b214b7b-00000e21" isExpanded="true"/>
-          <DOMFolderItem name="合体巨魔" itemID="6b2f0000-0000f001"/>
-          <DOMFolderItem name="火精灵" itemID="6b2162a7-0000118e" isExpanded="true"/>
+          <DOMFolderItem name="合体巨魔" itemID="6b2f0000-0000f001" isExpanded="true"/>
+          <DOMFolderItem name="合体魔导师" itemID="6b23d4ce-134da57a" isExpanded="true"/>
+          <DOMFolderItem name="火精灵" itemID="6b2162a7-0000118e"/>
           <DOMFolderItem name="眷属单刀" itemID="6b1e5c9f-000013a3"/>
           <DOMFolderItem name="眷属双刀" itemID="6b1e5c9f-00001371"/>
           <DOMFolderItem name="特效用" itemID="6b0a0000-7cf4d599"/>
           <DOMFolderItem name="特效用/变身" itemID="6b1bfacd-000017d3"/>
-          <DOMFolderItem name="特效用/菲尼克斯" itemID="6b1fe399-00000a5b" isExpanded="true"/>
+          <DOMFolderItem name="特效用/菲尼克斯" itemID="6b1fe399-00000a5b"/>
           <DOMFolderItem name="特效用/菲尼克斯/子弹构成" itemID="6604509e-0000268e" isExpanded="true"/>
           <DOMFolderItem name="特效用/火焰幕墙帧" itemID="6b1bedb8-0000087b"/>
           <DOMFolderItem name="小兵" itemID="66058966-00001417"/>
@@ -50,7 +51,8 @@
           <DOMFolderItem name="小兵/黑炎骑士素材/怪物通用模板 副本/新近战子弹定位元件" itemID="6b1c3e7c-000027e3" isExpanded="true"/>
           <DOMFolderItem name="小兵/黑炎骑士素材/怪物通用模板/新近战子弹定位元件" itemID="66136bab-00001776" isExpanded="true"/>
           <DOMFolderItem name="小兵/黑炎骑士素材/怪物通用模板/新近战子弹定位元件/子弹素材" itemID="65ae79f3-00003b03"/>
-          <DOMFolderItem name="伊夫利特" itemID="6b2162a7-00001236" isExpanded="true"/>
+          <DOMFolderItem name="炎骷髅" itemID="6b22d8b5-7fffffff"/>
+          <DOMFolderItem name="伊芙利特" itemID="6b2162a7-00001236"/>
      </folders>
      <media>
           <DOMBitmapItem name="特效用/火焰幕墙帧/火焰2_0001.png" itemID="6b1bedb8-00000a66" originalCompressionType="lossless" quality="50" href="特效用/火焰幕墙帧/火焰2_0001.png" bitmapDataHRef="M 128 1758542678.dat" frameLeft="-115200" frameTop="-115200" frameRight="-115200" frameBottom="-115200"/>
@@ -143,7 +145,7 @@
           <Include href="阿蒙/部件/Symbol 314.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-0e533c5f"/>
           <Include href="阿蒙/地形灼烧发生器 副本.xml" itemID="6b1e5ce2-0000155d"/>
           <Include href="阿蒙/地形灼烧发生器/控制.xml" loadImmediate="false" itemID="6b0ad070-0000d00a"/>
-          <Include href="阿蒙/敌人-阿蒙-二阶段.xml" itemID="6b0a0000-3b8b78c1" lastModified="1797443302"/>
+          <Include href="阿蒙/敌人-阿蒙-二阶段.xml" itemID="6b0a0000-3b8b78c1" lastModified="1797521084"/>
           <Include href="阿蒙/敌人-阿蒙-一阶段.xml" itemID="6b1bedb8-000009e2" lastModified="1797443294"/>
           <Include href="阿蒙/二阶段/Symbol 1.xml" itemIcon="1" loadImmediate="false" itemID="6b1bedb8-000009ee" lastModified="1701332846"/>
           <Include href="阿蒙/二阶段/Symbol 35.xml" loadImmediate="false" itemID="6b1bedb8-000009dd" lastModified="1701332846"/>
@@ -247,7 +249,7 @@
           <Include href="阿蒙/二阶段/Symbol 331.xml" itemIcon="1" loadImmediate="false" itemID="6b1bedb8-00000a21" lastModified="1701332846"/>
           <Include href="阿蒙/二阶段/Symbol 332.xml" itemIcon="1" loadImmediate="false" itemID="6b1bedb8-00000a22" lastModified="1701332846"/>
           <Include href="阿蒙/二阶段/Symbol 333.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-7fffffff" lastModified="1701332846"/>
-          <Include href="阿蒙/二阶段/Symbol 334.xml" loadImmediate="false" itemID="6b1bedb8-000009e0" lastModified="1797253260"/>
+          <Include href="阿蒙/二阶段/Symbol 334.xml" loadImmediate="false" itemID="6b1bedb8-000009e0" lastModified="1797515469"/>
           <Include href="阿蒙/二阶段/Symbol 335.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-724ca1a7" lastModified="1701332846"/>
           <Include href="阿蒙/二阶段/Symbol 336.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-6a185158" lastModified="1701332846"/>
           <Include href="阿蒙/二阶段/Symbol 337.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-7fffffff" lastModified="1701332846"/>
@@ -347,7 +349,7 @@
           <Include href="阿蒙/近战子弹定位用.xml" loadImmediate="false" itemID="6b1bedb8-00000a48"/>
           <Include href="阿蒙/静止动作.xml" loadImmediate="false" itemID="6b0a0000-5b937142"/>
           <Include href="阿蒙/跑步.xml" loadImmediate="false" itemID="6b0a0000-2a291391"/>
-          <Include href="阿蒙/普通攻击动作.xml" loadImmediate="false" itemID="6b1bedb8-000009e5" lastModified="1797440091"/>
+          <Include href="阿蒙/普通攻击动作.xml" loadImmediate="false" itemID="6b1bedb8-000009e5" lastModified="1797515876"/>
           <Include href="阿蒙/起身.xml" loadImmediate="false" itemID="6b0a0000-387b0096"/>
           <Include href="阿蒙/死亡.xml" loadImmediate="false" itemID="6b1bedb8-000009ec" lastModified="1797011172"/>
           <Include href="阿蒙/索敌框载体.xml" loadImmediate="false" itemID="6b0a0000-1002759a"/>
@@ -414,8 +416,8 @@
           <Include href="阿蒙/重复项目文件夹/元件 1.xml" loadImmediate="false" itemID="6b0a0000-7fffffff" lastModified="1770046795"/>
           <Include href="阿蒙/子弹素材/Symbol 13.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-508ad1e5"/>
           <Include href="阿蒙/走路.xml" loadImmediate="false" itemID="6b0a0000-1b588ca9"/>
-          <Include href="赤龙/敌人-赤龙-二阶段.xml" itemID="6b214932-7fffffff" lastModified="1797443389"/>
-          <Include href="赤龙/敌人-赤龙-一阶段.xml" itemID="6b21492d-7fffffff" lastModified="1797443393"/>
+          <Include href="赤龙/敌人-赤龙-二阶段.xml" itemID="6b214932-7fffffff" lastModified="1797514659"/>
+          <Include href="赤龙/敌人-赤龙-一阶段.xml" itemID="6b21492d-7fffffff" lastModified="1797514664"/>
           <Include href="赤龙/二阶段/man-攻击.xml" loadImmediate="false" itemID="6b21492f-7fffffff" lastModified="1797350409"/>
           <Include href="赤龙/二阶段/man-死亡.xml" loadImmediate="false" itemID="6b214931-7fffffff" lastModified="1797350864"/>
           <Include href="赤龙/二阶段/man-移动.xml" loadImmediate="false" itemID="6b21492d-4b21938d" lastModified="1797349561"/>
@@ -501,13 +503,13 @@
           <Include href="合体巨魔/Symbol 1181.xml" loadImmediate="false" itemID="6577efbc-000005ad" lastModified="1702098593"/>
           <Include href="合体巨魔/Symbol 1183.xml" loadImmediate="false" itemID="6577efbc-000005ae" lastModified="1702098593"/>
           <Include href="合体巨魔/Symbol 1185.xml" loadImmediate="false" itemID="6577efbc-000005af" lastModified="1702098593"/>
-          <Include href="合体巨魔/Symbol 1187.xml" loadImmediate="false" itemID="6577efbc-000005b0" lastModified="1797438759"/>
+          <Include href="合体巨魔/Symbol 1187.xml" loadImmediate="false" itemID="6577efbc-000005b0" lastModified="1797514193"/>
           <Include href="合体巨魔/Symbol 1188.xml" loadImmediate="false" itemID="6577efbc-000005b1" lastModified="1797431587"/>
           <Include href="合体巨魔/Symbol 1189.xml" loadImmediate="false" itemID="6577efbc-000005b2" lastModified="1702098593"/>
           <Include href="合体巨魔/Symbol 1191.xml" loadImmediate="false" itemID="6577efbc-000005b3" lastModified="1702098593"/>
           <Include href="合体巨魔/Symbol 1193.xml" loadImmediate="false" itemID="6577efbc-000005b4" lastModified="1702098593"/>
           <Include href="合体巨魔/Symbol 1195.xml" loadImmediate="false" itemID="6577efbc-000005b5" lastModified="1702098593"/>
-          <Include href="合体巨魔/Symbol 1196.xml" loadImmediate="false" itemID="6577efbc-000005b6" lastModified="1702098593"/>
+          <Include href="合体巨魔/Symbol 1196.xml" loadImmediate="false" itemID="6577efbc-000005b6" lastModified="1797514232"/>
           <Include href="合体巨魔/Symbol 1198.xml" loadImmediate="false" itemID="6577efbc-000005b8" lastModified="1702098593"/>
           <Include href="合体巨魔/Symbol 1199.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005b9" lastModified="1702098593"/>
           <Include href="合体巨魔/Symbol 1200.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005ba" lastModified="1702098593"/>
@@ -519,7 +521,7 @@
           <Include href="合体巨魔/Symbol 1206.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005c0" lastModified="1702098593"/>
           <Include href="合体巨魔/Symbol 1207.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005c1" lastModified="1702098593"/>
           <Include href="合体巨魔/Symbol 1208.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005c2" lastModified="1702098593"/>
-          <Include href="合体巨魔/Symbol 1210.xml" loadImmediate="false" itemID="6577efbc-000005c3" lastModified="1797442889"/>
+          <Include href="合体巨魔/Symbol 1210.xml" loadImmediate="false" itemID="6577efbc-000005c3" lastModified="1797508084"/>
           <Include href="合体巨魔/Symbol 1211.xml" itemIcon="1" loadImmediate="false" itemID="6577efbc-000005c4" lastModified="1702098593"/>
           <Include href="合体巨魔/Symbol 1214.xml" loadImmediate="false" itemID="6577efbc-000005c5" lastModified="1797438902"/>
           <Include href="合体巨魔/Symbol 1215.xml" loadImmediate="false" itemID="6577efbc-000005c6" lastModified="1702098593"/>
@@ -612,10 +614,138 @@
           <Include href="合体巨魔/Symbol 1311.xml" loadImmediate="false" itemID="6577efbc-0000061d" lastModified="1747391437"/>
           <Include href="合体巨魔/Symbol 4171.xml" itemIcon="1" loadImmediate="false" itemID="668e7c1e-00001040" lastModified="1720533000"/>
           <Include href="合体巨魔/Symbol 4172.xml" loadImmediate="false" itemID="668e7c1e-00001041" lastModified="1720533000"/>
-          <Include href="合体巨魔/敌人-合体巨魔.xml" itemID="6b22b66d-0000299f" lastModified="1797443313"/>
+          <Include href="合体巨魔/敌人-合体巨魔.xml" itemID="6b22b66d-0000299f" lastModified="1797521530"/>
           <Include href="合体巨魔/近战子弹.xml" loadImmediate="false" itemID="65c3750a-00002de3" lastModified="1707308298"/>
           <Include href="合体巨魔/思考标签.xml" loadImmediate="false" itemID="67e61556-000008cb" lastModified="1743132361"/>
           <Include href="合体巨魔/透明控件.xml" loadImmediate="false" itemID="664afc48-000008ac" lastModified="1716190287"/>
+          <Include href="合体魔导师/Symbol 2.xml" loadImmediate="false" itemID="6b23d4db-0010000c" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 17.xml" loadImmediate="false" itemID="6b23d4db-00100008" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 18.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100009" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 21.xml" loadImmediate="false" itemID="6b23d4db-00100013" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 22.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-0010001d" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 23.xml" loadImmediate="false" itemID="6b23d4db-00100026" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 25.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100031" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 27.xml" loadImmediate="false" itemID="6b23d4db-0010003c" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 28.xml" loadImmediate="false" itemID="6b23d4db-00100043" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 30.xml" loadImmediate="false" itemID="6b23d4db-00100053" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 36.xml" loadImmediate="false" itemID="6b23d4db-00100071" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 45.xml" loadImmediate="false" itemID="6b23d4db-00100072" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 54.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100073" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 55.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100074" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 57.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100075" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 62.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100076" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 73.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100077" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 79.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100078" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 84.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100079" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 85.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-0010007a" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 88.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-0010007b" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 123.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100000" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 125.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100001" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 127.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100002" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 128.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100003" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 129.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100004" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 145.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100005" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 151.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100006" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 155.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100007" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 186.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-0010000a" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 189.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-0010000b" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 204.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-0010000d" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 205.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-0010000e" lastModified="1797513956"/>
+          <Include href="合体魔导师/Symbol 206.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-0010000f" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 207.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100010" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 208.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100011" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 209.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100012" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 210.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100014" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 211.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100015" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 212.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100016" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 213.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100017" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 214.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100018" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 215.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100019" lastModified="1797514105"/>
+          <Include href="合体魔导师/Symbol 217.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-0010001a" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 218.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-0010001b" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 219.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-0010001c" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 220.xml" loadImmediate="false" itemID="6b23d4db-0010001e" lastModified="1797514131"/>
+          <Include href="合体魔导师/Symbol 222.xml" loadImmediate="false" itemID="6b23d4db-0010001f" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 223.xml" loadImmediate="false" itemID="6b23d4db-00100020" lastModified="1797521070"/>
+          <Include href="合体魔导师/Symbol 225.xml" loadImmediate="false" itemID="6b23d4db-00100021" lastModified="1797515970"/>
+          <Include href="合体魔导师/Symbol 226.xml" loadImmediate="false" itemID="6b23d4db-00100022" lastModified="1749702039"/>
+          <Include href="合体魔导师/Symbol 227.xml" loadImmediate="false" itemID="6b23d4db-00100023" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 228.xml" loadImmediate="false" itemID="6b23d4db-00100024" lastModified="1749702138"/>
+          <Include href="合体魔导师/Symbol 229.xml" loadImmediate="false" itemID="6b23d4db-00100025" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 230.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100027" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 231.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100028" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 232.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100029" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 234.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-0010002a" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 236.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-0010002b" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 241.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-0010002c" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 243.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-0010002d" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 244.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-0010002e" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 246.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-0010002f" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 249.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100030" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 250.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100032" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 253.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100033" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 254.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100034" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 258.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100035" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 259.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100036" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 261.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100037" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 262.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100038" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 263.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100039" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 266.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-0010003a" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 268.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-0010003b" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 270.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-0010003d" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 271.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-0010003e" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 273.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-0010003f" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 275.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100040" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 277.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100041" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 278.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100042" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 280.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100044" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 282.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100045" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 286.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100046" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 287.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100047" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 288.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100048" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 290.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100049" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 291.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-0010004a" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 292.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-0010004b" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 293.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-0010004c" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 294.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-0010004d" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 295.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-0010004e" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 296.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-0010004f" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 297.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100050" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 298.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100051" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 299.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100052" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 300.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100054" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 301.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100055" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 302.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100056" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 303.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100057" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 304.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100058" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 305.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100059" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 306.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-0010005a" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 307.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-0010005b" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 308.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-0010005c" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 309.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-0010005d" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 310.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-0010005e" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 311.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-0010005f" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 312.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100060" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 313.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100061" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 314.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100062" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 315.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100063" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 316.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100064" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 317.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100065" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 318.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100066" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 319.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100067" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 320.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100068" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 321.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-00100069" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 322.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-0010006a" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 323.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-0010006b" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 324.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-0010006c" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 328.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-0010006d" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 329.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-0010006e" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 333.xml" itemIcon="1" loadImmediate="false" itemID="6b23d4db-0010006f" lastModified="1702098593"/>
+          <Include href="合体魔导师/Symbol 334.xml" loadImmediate="false" itemID="6b23d4db-00100070" lastModified="1722587341"/>
+          <Include href="合体魔导师/敌人-合体魔导师.xml" itemID="6b23d4db-0010007d" lastModified="1797521444"/>
+          <Include href="合体魔导师/近战子弹.xml" loadImmediate="false" itemID="6b23d4db-0010007e" lastModified="1707308298"/>
+          <Include href="合体魔导师/思考标签.xml" loadImmediate="false" itemID="6b23d4db-0010007c" lastModified="1743132361"/>
+          <Include href="合体魔导师/透明控件.xml" loadImmediate="false" itemID="6b23d4db-0010007f" lastModified="1716190287"/>
           <Include href="火精灵/man-攻击.xml" loadImmediate="false" itemID="6b22c480-00002aa1" lastModified="1797440640"/>
           <Include href="火精灵/man-死亡.xml" loadImmediate="false" itemID="6b22c482-00002aa2" lastModified="1797440642"/>
           <Include href="火精灵/man-移动.xml" loadImmediate="false" itemID="6b22c485-00002aa3" lastModified="1797440645"/>
@@ -742,7 +872,8 @@
           <Include href="特效用/Symbol 12.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-7fffffff"/>
           <Include href="特效用/Symbol 13.xml" loadImmediate="false" itemID="6b0a0000-7fffffff"/>
           <Include href="特效用/阿蒙变身特效.xml" itemID="6b1d1428-000010b6" lastModified="1797067994"/>
-          <Include href="特效用/阿蒙火焰弹.xml" itemID="6b0a0000-0cc6ee65" lastModified="1797013073"/>
+          <Include href="特效用/阿蒙火焰弹.xml" itemID="6b0a0000-0cc6ee65" lastModified="1797515370"/>
+          <Include href="特效用/暴风火焰弹.xml" itemID="6b23e728-00001102" lastModified="1797521377"/>
           <Include href="特效用/变身/shape 585.xml" loadImmediate="false" itemID="6b0a0000-2fd62fbf"/>
           <Include href="特效用/变身/shape 586.xml" loadImmediate="false" itemID="6b0a0000-4cb7ba62"/>
           <Include href="特效用/变身/shape 587.xml" loadImmediate="false" itemID="6b0a0000-19ac7b75"/>
@@ -792,7 +923,7 @@
           <Include href="特效用/菲尼克斯/子弹构成/Symbol 35.xml" itemIcon="1" loadImmediate="false" itemID="654914b4-0000055c" lastModified="1698427802"/>
           <Include href="特效用/菲尼克斯/子弹构成/Symbol 36.xml" loadImmediate="false" itemID="654914b4-0000055b" lastModified="1698427802"/>
           <Include href="特效用/菲尼克斯/子弹构成/Symbol 38.xml" loadImmediate="false" itemID="654914b4-0000055d" lastModified="1698427802"/>
-          <Include href="特效用/火精灵火焰弹.xml" itemID="6b1fe906-00001bfd" lastModified="1797254380"/>
+          <Include href="特效用/火精灵火焰弹.xml" itemID="6b1fe906-00001bfd" lastModified="1797515378"/>
           <Include href="特效用/火焰弹控制.xml" loadImmediate="false" itemID="6b0a0000-18ba1cf0"/>
           <Include href="特效用/烈火燃烧.xml" itemID="6b1bf287-00000dee" lastModified="1797252536"/>
           <Include href="特效用/烈火燃烧位图容器.xml" itemIcon="1" loadImmediate="false" itemID="6b1bf287-00000def" lastModified="1796992611"/>
@@ -802,10 +933,14 @@
           <Include href="小兵/黑炎骑士素材/怪物通用模板 副本/新近战子弹定位元件/近战子弹定位用.xml" loadImmediate="false" itemID="65ae6c3a-000037f7" lastModified="1705929879"/>
           <Include href="小兵/黑炎骑士素材/怪物通用模板/新近战子弹定位元件/子弹素材/Symbol 13.xml" itemIcon="1" loadImmediate="false" itemID="68e1472b-000017e8" lastModified="1701884437"/>
           <Include href="小兵/黑炎骑士素材/怪物通用模板/新近战子弹定位元件/子弹素材/Symbol 14.xml" loadImmediate="false" itemID="68e1472b-000017e7" lastModified="1701884437"/>
-          <Include href="伊夫利特/man-攻击.xml" loadImmediate="false" itemID="6b22c472-00002a9d" lastModified="1797440626"/>
-          <Include href="伊夫利特/man-死亡.xml" loadImmediate="false" itemID="6b22c475-00002a9e" lastModified="1797440629"/>
-          <Include href="伊夫利特/man-移动.xml" loadImmediate="false" itemID="6b22c478-00002a9f" lastModified="1797440632"/>
-          <Include href="伊夫利特/敌人-伊芙利特.xml" itemID="6b22c46c-00002a9c" lastModified="1797443336"/>
+          <Include href="炎骷髅/man-攻击.xml" loadImmediate="false" itemID="6b22d8a5-7fffffff" lastModified="1797508096"/>
+          <Include href="炎骷髅/man-死亡.xml" loadImmediate="false" itemID="6b22d8a6-7fffffff" lastModified="1797508124"/>
+          <Include href="炎骷髅/man-移动.xml" loadImmediate="false" itemID="6b22d8a4-7fffffff" lastModified="1797507704"/>
+          <Include href="炎骷髅/敌人-炎骷髅.xml" itemID="6b23c9df-00000520" lastModified="1797507576"/>
+          <Include href="伊芙利特/man-攻击.xml" loadImmediate="false" itemID="6b22c472-00002a9d" lastModified="1797440626"/>
+          <Include href="伊芙利特/man-死亡.xml" loadImmediate="false" itemID="6b22c475-00002a9e" lastModified="1797440629"/>
+          <Include href="伊芙利特/man-移动.xml" loadImmediate="false" itemID="6b22c478-00002a9f" lastModified="1797440632"/>
+          <Include href="伊芙利特/敌人-伊芙利特.xml" itemID="6b22c46c-00002a9c" lastModified="1797508087"/>
      </symbols>
      <timelines>
           <DOMTimeline name="场景 1">
@@ -1165,6 +1300,13 @@
      </extendedSwatchLists>
      <PrinterSettings/>
      <publishHistory>
+          <PublishItem publishSize="5805358" publishTime="1797521206"/>
+          <PublishItem publishSize="5805360" publishTime="1797521143"/>
+          <PublishItem publishSize="5805295" publishTime="1797520863"/>
+          <PublishItem publishSize="5805291" publishTime="1797520801"/>
+          <PublishItem publishSize="5805287" publishTime="1797520610"/>
+          <PublishItem publishSize="5805293" publishTime="1797520542"/>
+          <PublishItem publishSize="5805082" publishTime="1797516123"/>
           <PublishItem publishSize="4061794" publishTime="1797442925"/>
           <PublishItem publishSize="4061777" publishTime="1797442364"/>
           <PublishItem publishSize="4061751" publishTime="1797441318"/>
@@ -1178,12 +1320,5 @@
           <PublishItem publishSize="3761889" publishTime="1797350095"/>
           <PublishItem publishSize="3776467" publishTime="1797348615"/>
           <PublishItem publishSize="4055136" publishTime="1797346088"/>
-          <PublishItem publishSize="4139584" publishTime="1797345929"/>
-          <PublishItem publishSize="1904095" publishTime="1797254534"/>
-          <PublishItem publishSize="1904081" publishTime="1797253455"/>
-          <PublishItem publishSize="1175188" publishTime="1797153355"/>
-          <PublishItem publishSize="1010592" publishTime="1797063491"/>
-          <PublishItem publishSize="1010594" publishTime="1797062163"/>
-          <PublishItem publishSize="1007076" publishTime="1797011177"/>
      </publishHistory>
 </DOMDocument>

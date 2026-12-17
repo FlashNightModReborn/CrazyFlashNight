@@ -2,8 +2,25 @@
   <timeline>
     <DOMTimeline name="Symbol 1180">
       <layers>
-<DOMLayer name="蒙版-红侧" color="#FF0000" locked="true" layerType="mask"><frames><DOMFrame index="0" duration="1" keyMode="9728"><elements><DOMShape isFloating="true"><fills><FillStyle index="1"><SolidColor color="#000000"/></FillStyle></fills><edges><Edge fillStyle1="1" edges="!5810 11068[5559 5400 5833 -268|-568 -268|-568 11068|5810 11068"/></edges></DOMShape></elements></DOMFrame></frames></DOMLayer>
-<DOMLayer name="Layer 1" color="#4F4FFF" parentLayerIndex="0">
+        <DOMLayer name="蒙版-红侧" color="#FF0000" locked="true" current="true" isSelected="true" layerType="mask">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle1="1" edges="!5833 -268|-568 -268!-568 -268|-568 11068!-568 11068|5810 11068!5810 11068[5559 5400 5833 -268"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 1" color="#4F4FFF" parentLayerIndex="0">
           <frames>
             <DOMFrame index="0" motionTweenScale="false" keyMode="8192">
               <elements>
@@ -36,7 +53,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-<DOMLayer name="Layer 2" color="#4F4FFF" parentLayerIndex="0">
+        <DOMLayer name="Layer 2" color="#4F4FFF" parentLayerIndex="0">
           <frames>
             <DOMFrame index="0" motionTweenScale="false" keyMode="8192">
               <elements>
@@ -62,7 +79,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-<DOMLayer name="Layer 3" color="#4F4FFF" parentLayerIndex="0">
+        <DOMLayer name="Layer 3" color="#4F4FFF" parentLayerIndex="0">
           <frames>
             <DOMFrame index="0" motionTweenScale="false" keyMode="8192">
               <elements>
@@ -89,7 +106,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-<DOMLayer name="Layer 4" color="#4F4FFF" parentLayerIndex="0">
+        <DOMLayer name="Layer 4" color="#4F4FFF" parentLayerIndex="0">
           <frames>
             <DOMFrame index="0" motionTweenScale="false" keyMode="8192">
               <elements>
@@ -149,8 +166,26 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-<DOMLayer name="蒙版-银侧" color="#00FFFF" locked="true" layerType="mask"><frames><DOMFrame index="0" duration="1" keyMode="9728"><elements><DOMShape isFloating="true"><fills><FillStyle index="1"><SolidColor color="#000000"/></FillStyle></fills><edges><Edge fillStyle1="1" edges="!5833 -268[5559 5400 5810 11068|12894 11068|12894 -268|5833 -268"/></edges></DOMShape></elements></DOMFrame></frames></DOMLayer>
-<DOMLayer name="Layer 1" color="#4F4FFF" parentLayerIndex="5">
+        <DOMLayer name="蒙版-银侧" color="#00FFFF" locked="true" layerType="mask">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle1="1" edges="
+!5833 -268[5559 5400 5810 11068!5810 11068|12894 11068!12894 11068|12894 -268!12894 -268|5833 -268"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 1" color="#4F4FFF" parentLayerIndex="5">
           <frames>
             <DOMFrame index="0" motionTweenScale="false" keyMode="8192">
               <elements>
@@ -161,7 +196,8 @@
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge fillStyle1="1" edges="!6773 1416[6965 1274 7101 1400!7101 1400[7224 1586 7029 1656!7029 1656|6773 1416!8093 3048[8243 3160 8045 3176!8045 3176|7965 3072!7965 3072[7954 2934 8093 3048!8197 2936[8086 2819 8125 2792!8125 2792[8095 2731 8232 2831!8232 2831[8357
+                    <Edge fillStyle1="1" edges="
+!6773 1416[6965 1274 7101 1400!7101 1400[7224 1586 7029 1656!7029 1656|6773 1416!8093 3048[8243 3160 8045 3176!8045 3176|7965 3072!7965 3072[7954 2934 8093 3048!8197 2936[8086 2819 8125 2792!8125 2792[8095 2731 8232 2831!8232 2831[8357
  2921 8197 2936!8605 2864[8498 2738 8645 2760!8645 2760[8787 2851 8725 2888!8725 2888[8695 2936 8605 2864!8405 2344[8373 2423 8309 2440!8309 2440[8192 2434 8037 2264!8037 2264[7937 2080 8133 2120!8133 2120[8434 2226 8405 2344!8421 3112
 [8447 2996 8597 3112!8597 3112[8674 3217 8527 3197!8527 3197[8402 3188 8421 3112"/>
                     <Edge fillStyle0="1" edges="
@@ -183,7 +219,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-<DOMLayer name="Layer 2" color="#4F4FFF" parentLayerIndex="5">
+        <DOMLayer name="Layer 2" color="#4F4FFF" parentLayerIndex="5">
           <frames>
             <DOMFrame index="0" motionTweenScale="false" keyMode="8192">
               <elements>
@@ -209,7 +245,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-<DOMLayer name="Layer 3" color="#4F4FFF" parentLayerIndex="5">
+        <DOMLayer name="Layer 3" color="#4F4FFF" parentLayerIndex="5">
           <frames>
             <DOMFrame index="0" motionTweenScale="false" keyMode="8192">
               <elements>
@@ -236,7 +272,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-<DOMLayer name="Layer 4" color="#4F4FFF" parentLayerIndex="5">
+        <DOMLayer name="Layer 4" color="#4F4FFF" parentLayerIndex="5">
           <frames>
             <DOMFrame index="0" motionTweenScale="false" keyMode="8192">
               <elements>
@@ -296,7 +332,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-</layers>
+      </layers>
     </DOMTimeline>
   </timeline>
 </DOMSymbolItem>

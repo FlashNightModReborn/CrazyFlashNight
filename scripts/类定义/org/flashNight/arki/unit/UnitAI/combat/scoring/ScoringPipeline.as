@@ -156,7 +156,7 @@ class org.flashNight.arki.unit.UnitAI.combat.scoring.ScoringPipeline {
             }
         }
 
-        // ═══ trace recording（所有候选，最终分数）═══
+        // ═══ 管线快照。仲裁器后排位完成后，DecisionTrace.sampled 对齐实际采样分 ═══
         if (trace.isEnabled()) {
             for (var tr:Number = 0; tr < len; tr++) {
                 var tc:Object = candidates[tr];

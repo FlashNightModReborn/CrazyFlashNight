@@ -14,18 +14,20 @@ namespace CF7Launcher.Tasks
     {
         private sealed class PendingRequest
         {
-            public string Cmd, Token, Instance;
+            public string Cmd, Token, Instance, Mode;
             public int? Target;
             public bool IsWrite;
         }
         private static readonly Regex SafeId = new Regex("^[A-Za-z0-9._~-]{1,128}$", RegexOptions.Compiled);
+        private static readonly HashSet<string> ValidModes = new HashSet<string>(StringComparer.Ordinal)
+        { "flowing", "frozen", "always_day" };
         private static readonly HashSet<string> DefinitiveErrors = new HashSet<string>(StringComparer.Ordinal)
-        { "unsupported_cmd", "unsupported_version", "invalid_payload", "stale_token", "token_conflict", "cycle_disabled", "clock_unavailable" };
+        { "unsupported_cmd", "unsupported_version", "invalid_payload", "stale_token", "token_conflict", "cycle_disabled", "clock_unavailable", "settings_unavailable" };
         private readonly object _gate = new object();
         private readonly PanelPendingCallTracker<PendingRequest> _pending;
         private Action<string> _post;
         private Action<Action> _invoke;
-        private string _unresolvedToken;
+        private string _unresolvedToken, _unresolvedMode;
         private int? _unresolvedTarget;
         private bool _writePending, _disposed;
 
@@ -66,7 +68,16 @@ namespace CF7Launcher.Tasks
             bool isWrite;
             if (!TryResolveCommand(cmd, out action, out isWrite)) { RejectAndRemember(callId, cmd, instance, "unsupported_cmd"); return; }
             var payload = parsed["payload"] as JObject;
-            if (!Exact(payload, isWrite ? new[] { "v", "token", "targetMinutes" } : new[] { "v", "token" })
+            string requestedMode = null;
+            bool validShape = isWrite
+                ? (Exact(payload, "v", "token", "targetMinutes") || Exact(payload, "v", "token", "targetMinutes", "mode"))
+                : Exact(payload, "v", "token");
+            if (isWrite && validShape && payload["mode"] != null)
+            {
+                requestedMode = Text(payload["mode"]);
+                if (requestedMode == null || !ValidModes.Contains(requestedMode)) validShape = false;
+            }
+            if (!validShape
                     || !Integer(payload?["v"], 1, 1) || !ValidToken(payload?["token"])
                     || (isWrite && !Integer(payload["targetMinutes"], 0, 1439)))
             { RejectAndRemember(callId, cmd, instance, "invalid_payload"); return; }
@@ -79,9 +90,9 @@ namespace CF7Launcher.Tasks
                 if (_unresolvedToken != null && (isWrite || cmd != "query" || Text(payload["token"]) != _unresolvedToken))
                 { RejectAndRemember(callId, cmd, instance, "reconcile_required"); return; }
                 var entry = new PendingRequest { Cmd = cmd, Token = Text(payload["token"]), Instance = instance,
-                    IsWrite = isWrite, Target = isWrite ? payload.Value<int>("targetMinutes") : (int?)null };
+                    Mode = requestedMode, IsWrite = isWrite, Target = isWrite ? payload.Value<int>("targetMinutes") : (int?)null };
                 if (!_pending.TryBegin(callId, entry, out fid)) return;
-                if (isWrite) { _writePending = true; _unresolvedToken = entry.Token; _unresolvedTarget = entry.Target; }
+                if (isWrite) { _writePending = true; _unresolvedToken = entry.Token; _unresolvedTarget = entry.Target; _unresolvedMode = entry.Mode; }
             }
             _pending.Send(fid, PanelBridge.BuildFlashCommand(action, fid, normalized).ToString(Formatting.None) + "\0");
         }
@@ -109,17 +120,21 @@ namespace CF7Launcher.Tasks
                 var entry = call.Context;
                 if (entry.IsWrite) _writePending = false;
                 bool state = ValidState(message, entry);
-                if (state && entry.Token == _unresolvedToken && Text(message["phase"]) == "applied"
-                        && message.Value<int>("targetMinutes") != _unresolvedTarget) state = false;
+                if (state && entry.Token == _unresolvedToken && Text(message["phase"]) == "applied")
+                {
+                    if (message.Value<int>("targetMinutes") != _unresolvedTarget) state = false;
+                    if (_unresolvedMode != null && Text(message["mode"]) != _unresolvedMode) state = false;
+                }
                 bool rejected = Integer(message?["v"], 1, 1) && Text(message?["operation"]) == entry.Cmd
                     && Text(message?["token"]) == entry.Token && message?["success"]?.Type == JTokenType.Boolean
                     && !message.Value<bool>("success") && DefinitiveErrors.Contains(Text(message["error"]) ?? "");
                 if (state || rejected)
                 {
                     response = (JObject)message.DeepClone();
+                    if (state) response["supportsModeSwitch"] = true;
                     // 只有原 token 的完整状态或本轮明确拒绝才能消除未知结果。
                     if (entry.Token == _unresolvedToken && (state || entry.IsWrite))
-                    { _unresolvedToken = null; _unresolvedTarget = null; }
+                    { _unresolvedToken = null; _unresolvedTarget = null; _unresolvedMode = null; }
                 }
                 else response = new JObject { ["success"] = false, ["error"] = "malformed_response" };
                 response["requiresReconcile"] = _unresolvedToken != null;
@@ -137,6 +152,14 @@ namespace CF7Launcher.Tasks
                     || !Integer(value?["currentMinutes"], 0, 1439) || !Integer(value?["targetMinutes"], 0, 1439)
                     || new[] { "success", "changed", "cycleEnabled", "cyclePaused", "canSleep" }.Any(k => value[k]?.Type != JTokenType.Boolean)
                     || value["reason"]?.Type != JTokenType.String) return false;
+            if (value["mode"] != null)
+            {
+                string mode = Text(value["mode"]);
+                if (mode == null || !ValidModes.Contains(mode)
+                        || (mode != "always_day") != value.Value<bool>("cycleEnabled")) return false;
+            }
+            if (value["modeChanged"] != null && value["modeChanged"].Type != JTokenType.Boolean) return false;
+            if (value["modeSaved"] != null && value["modeSaved"].Type != JTokenType.Boolean) return false;
             string phase = Text(value["phase"]), reason = Text(value["reason"]);
             bool success = value.Value<bool>("success"), changed = value.Value<bool>("changed"), canSleep = value.Value<bool>("canSleep");
             if (phase == "editing") return !entry.IsWrite && success && !changed && canSleep == value.Value<bool>("cycleEnabled")
@@ -144,7 +167,8 @@ namespace CF7Launcher.Tasks
             if (phase == "expired") return !success && !changed && !canSleep && reason == "context_changed";
             return phase == "applied" && success && changed && !canSleep && reason == ""
                 && value.Value<int>("targetMinutes") == value.Value<int>("currentMinutes")
-                && (!entry.Target.HasValue || value.Value<int>("targetMinutes") == entry.Target.Value);
+                && (!entry.Target.HasValue || value.Value<int>("targetMinutes") == entry.Target.Value)
+                && (entry.Mode == null || Text(value["mode"]) == entry.Mode);
         }
         private void RejectAndRemember(string callId, string cmd, string instance, string error)
         {

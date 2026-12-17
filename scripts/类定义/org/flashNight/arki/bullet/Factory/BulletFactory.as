@@ -368,6 +368,15 @@ class org.flashNight.arki.bullet.Factory.BulletFactory {
 
         // 统计钩子调用（注释关闭）
         // BulletFactoryDebugger.updateBulletStats(gameWorld, Obj, shooter);
+        // 只记已完成创建、威力为正的攻击实例。与开火节拍、实际命中三个指标不相加。
+        if (gameWorld._arenaCalibrationStage === true && shooter._aiAudit != null
+                && shooter._arenaCalibrationUnit === true && shooter._arenaRound === gameWorld._arenaRound
+                && bulletInstance.子弹威力 > 0) {
+            var audit:Object = shooter._aiAudit;
+            if (audit.instances == 0) audit.firstInstance = Math.max(0, _root.帧计时器.当前帧数 - audit.start);
+            audit.instances++;
+            audit.silence = 0;
+        }
 
         return bulletInstance;
     };

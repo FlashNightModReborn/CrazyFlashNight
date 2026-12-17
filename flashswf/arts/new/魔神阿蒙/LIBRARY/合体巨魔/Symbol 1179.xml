@@ -2,8 +2,25 @@
   <timeline>
     <DOMTimeline name="Symbol 1179">
       <layers>
-<DOMLayer name="蒙版-红侧" color="#FF0000" locked="true" layerType="mask"><frames><DOMFrame index="0" duration="1" keyMode="9728"><elements><DOMShape isFloating="true"><fills><FillStyle index="1"><SolidColor color="#000000"/></FillStyle></fills><edges><Edge fillStyle1="1" edges="!4118 16846[3787 8573 4573 300|-882 300|-882 16846|4118 16846"/></edges></DOMShape></elements></DOMFrame></frames></DOMLayer>
-<DOMLayer name="Layer 1" color="#F6B694" parentLayerIndex="0">
+        <DOMLayer name="蒙版-红侧" color="#FF0000" locked="true" current="true" isSelected="true" layerType="mask">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle1="1" edges="!4573 300|-882 300!-882 300|-882 16846!-882 16846|4118 16846!4118 16846[3787 8573 4573 300"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 1" color="#F6B694" parentLayerIndex="0">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
@@ -142,8 +159,26 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-<DOMLayer name="蒙版-银侧" color="#00FFFF" locked="true" layerType="mask"><frames><DOMFrame index="0" duration="1" keyMode="9728"><elements><DOMShape isFloating="true"><fills><FillStyle index="1"><SolidColor color="#000000"/></FillStyle></fills><edges><Edge fillStyle1="1" edges="!4573 300[3787 8573 4118 16846|14980 16846|14980 300|4573 300"/></edges></DOMShape></elements></DOMFrame></frames></DOMLayer>
-<DOMLayer name="Layer 1" color="#F6B694" parentLayerIndex="2">
+        <DOMLayer name="蒙版-银侧" color="#00FFFF" locked="true" layerType="mask">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape isFloating="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor/>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle1="1" edges="
+!4573 300[3787 8573 4118 16846!4118 16846|14980 16846!14980 16846|14980 300!14980 300|4573 300"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 1" color="#F6B694" parentLayerIndex="2">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
@@ -185,7 +220,8 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge fillStyle1="1" strokeStyle="1" edges="!1679 1565[2057 1274 2756 1096!2756 1096[3945 756 5095 650!5095 650[7537 475 9403 909!9403 909[11067 1236 12158 1704!12158 1704[13207 2182 13952 3615!13952 3615[14427 4541 14375 5873!14375 5873[14345 7215 13919 7896!13919 7896[13644 8336
+                    <Edge fillStyle1="1" strokeStyle="1" edges="
+!1679 1565[2057 1274 2756 1096!2756 1096[3945 756 5095 650!5095 650[7537 475 9403 909!9403 909[11067 1236 12158 1704!12158 1704[13207 2182 13952 3615!13952 3615[14427 4541 14375 5873!14375 5873[14345 7215 13919 7896!13919 7896[13644 8336
  13369 8666"/>
                     <Edge fillStyle1="2" strokeStyle="1" edges="
 !13369 8666[13359 8833 13324 9004"/>
@@ -282,7 +318,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-</layers>
+      </layers>
     </DOMTimeline>
   </timeline>
 </DOMSymbolItem>

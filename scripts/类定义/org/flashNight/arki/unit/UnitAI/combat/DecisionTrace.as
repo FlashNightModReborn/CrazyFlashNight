@@ -64,6 +64,11 @@ class org.flashNight.arki.unit.UnitAI.combat.DecisionTrace {
     private var _scored:Array;
 
     // ── 选中结果 ──
+    private var _drawName:String;
+    private var _drawType:String;
+    private var _drawProb:Number;
+    private var _drawScore:Number;
+    private var _overrideReason:String;
     private var _selectedName:String;
     private var _selectedType:String;
     private var _selectedProb:Number;
@@ -117,6 +122,10 @@ class org.flashNight.arki.unit.UnitAI.combat.DecisionTrace {
         }
         _rejectDetails.length = 0;
         _scored.length = 0;
+        _drawName = null;
+        _drawType = null;
+        _drawProb = 0;
+        _overrideReason = null;
         _selectedName = null;
         _selectedType = null;
         _selectedProb = 0;
@@ -180,11 +189,37 @@ class org.flashNight.arki.unit.UnitAI.combat.DecisionTrace {
         _scored.push({
             name: candidate.name,
             type: candidate.type,
-            score: candidate.score,
+            score: candidate.score, base: candidate.score,
             dims: dimScores,
             mods: modBreakdown,
             posts: postBreakdown
         });
+    }
+
+    // 仅在真实轮盘返回后读取；不二次采样，不改候选，不依赖候选名唯一。
+    // scoreAll 后只有原位调分，flush 排序的是诊断快照而不是输入数组。
+    public function sampled(list:Array, draw:Object, temp:Number):Void {
+        if (_level <= 0 || draw == null) return;
+        var sum:Number = 0;
+        var n:Number = list.length;
+        for (var i:Number = 0; i < n; i++) {
+            var c:Object = list[i];
+            if (_level >= LEVEL_TOP3 && i < _scored.length) _scored[i].score = c.score;
+            if (c._ew > 0) sum += c._ew;
+        }
+        _drawName = draw.name;
+        _drawType = draw.type;
+        _drawScore = draw.score;
+        _drawProb = sum > 0 && draw._ew > 0 ? draw._ew / sum : 0;
+        _temperature = temp;
+    }
+
+    public function overrideWith(reason:String):Void {
+        if (_level > 0) _overrideReason = reason;
+    }
+
+    public function committed(choice:Object, temp:Number):Void {
+        selected(choice, _overrideReason == null ? _drawProb : 0, temp);
     }
 
     /**
@@ -249,7 +284,7 @@ class org.flashNight.arki.unit.UnitAI.combat.DecisionTrace {
 
         if (_level >= LEVEL_FULL) {
             shouldOutput = true;
-        } else if (_ctx.underFire) {
+        } else if (_ctx.underFire || _overrideReason != null) {
             shouldOutput = true;
         } else if (hasSelection && _selectedName != _lastSelectedName) {
             shouldOutput = true;
@@ -282,6 +317,10 @@ class org.flashNight.arki.unit.UnitAI.combat.DecisionTrace {
                 msg += " → (NO_DECISION:" + r + ") ctx:" + _ctx.context;
             }
 
+            if (_drawName != null && (_level >= LEVEL_TOP3 || _overrideReason != null)) {
+                msg += " | draw:" + _drawType + "/" + _drawName + " score=" + _formatNum(_drawScore)
+                    + " drawP=" + _formatNum(_drawProb) + " override=" + _fmtStr(_overrideReason);
+            }
             if (_ctx.underFire) msg += " THREAT";
             if (_ctx.isRigid) msg += " RIGID";
             if (_ctx.lockSource != null) msg += " lock:" + _ctx.lockSource;
@@ -311,6 +350,7 @@ class org.flashNight.arki.unit.UnitAI.combat.DecisionTrace {
                 for (var i:Number = 0; i < topN; i++) {
                     var s:Object = _scored[i];
                     msg += " " + s.name + "=" + _formatNum(s.score);
+                    if (_level >= LEVEL_FULL && s.base != s.score) msg += "(base=" + _formatNum(s.base) + ")";
                 }
             }
             msg += " T=" + _formatNum(_temperature);
@@ -322,7 +362,7 @@ class org.flashNight.arki.unit.UnitAI.combat.DecisionTrace {
 
         // FULL: 黑板上下文摘要（发呆/卡死/无输出定位用）
         if (_level >= LEVEL_FULL && _ctx != null) {
-            msg += "\n  ctx:"
+            msg += "\n  ctx: uid=" + _ctx.self._name
                 + " hp=" + _formatNum(_ctx.hpRatio * 100) + "%"
                 + " xDist=" + _formatInt(_ctx.xDist)
                 + " zDist=" + _formatInt(_ctx.zDist)
@@ -336,6 +376,8 @@ class org.flashNight.arki.unit.UnitAI.combat.DecisionTrace {
                 + " urg=" + _formatNum(_ctx.retreatUrgency)
                 + " enc=" + _formatNum(_ctx.encirclement)
                 + " near=" + _formatInt(_ctx.nearbyCount)
+                + " rawBt=" + _formatInt(_ctx.rawBulletCount)
+                + " softFire=" + (_ctx.softFire ? "1" : "0")
                 + " bt=" + _formatInt(_ctx.bulletThreat)
                 + " eta=" + _formatInt(_ctx.bulletETA)
                 + " hitAge=" + _formatInt(_ctx.recentHitAge)

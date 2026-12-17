@@ -66,7 +66,7 @@ class org.flashNight.arki.scene.LeeAssaultService {
         _room = {run:run, slot:String(_root.savePath), owner:identity, world:world, index:index,
             state:run.leeAssault, record:run.leeAssault.rooms[index], config:config, dispatcher:world.dispatcher,
             phase:"entry", serial:0, lastFrame:-1, wait:0, fired:0,
-            lighting:{ws:ws,min:ws.minLight,max:ws.maxLight,pause:ws.pauseDayNightCycle}};
+            lighting:{ws:ws,min:ws.minLight,max:ws.maxLight,hold:ws.sceneClockHold === true}};
         setLighting(_room, false);
         var actor:Object = world[_root.控制目标];
         applyAwakening(actor, run.leeAssault);
@@ -325,7 +325,8 @@ class org.flashNight.arki.scene.LeeAssaultService {
     }
     private static function setLighting(room:Object, outage:Boolean):Void {
         var ws:Object = room.lighting.ws;
-        ws.pauseDayNightCycle = true;
+        // 场景覆盖冻结：不改玩家偏好，存档捕获设置时不会把房间临时冻结采纳为权威。
+        ws.setSceneClockHold(true);
         room.lightProgress = outage ? 1 : 0;
         room.lightFrames = 0;
         var bounds:Object = LeeAssaultRules.powerBounds(room.config.battleLight, room.config.outageLight, room.lightProgress);
@@ -360,7 +361,7 @@ class org.flashNight.arki.scene.LeeAssaultService {
         room.world.__leeTrapEmitter.removeMovieClip();
         var light:Object = room.lighting;
         light.ws.minLight = light.min; light.ws.maxLight = light.max;
-        light.ws.pauseDayNightCycle = light.pause;
+        light.ws.setSceneClockHold(light.hold === true);
         WorldLightingBridge.snapNext();
     }
 }

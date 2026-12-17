@@ -252,10 +252,13 @@ namespace TooltipEngine {
                             var bEffects: any[] = [];
                             if (bCase.override) {
                                 for (var oKey of as2Keys(bCase.override)) {
-                                    if (isInternalKey(oKey))
+                                    if (isInternalKey(oKey) || (as2Equal(oKey, "bulletrename") && bCase.override.bullet))
                                         continue;
                                     var oLabel: string = TooltipConstants.PROPERTY_DICT[oKey] || oKey;
-                                    bEffects.push(oLabel + "→" + bCase.override[oKey]);
+                                    var oVal: any = as2Equal(oKey, "bullet")
+                                        ? lookupBulletDisplayName(ctx, bCase.override.bullet, bCase.override.bulletrename)
+                                        : bCase.override[oKey];
+                                    bEffects.push(oLabel + "→" + oVal);
                                     break;
                                 }
                             }

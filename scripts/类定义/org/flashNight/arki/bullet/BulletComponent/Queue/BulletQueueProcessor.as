@@ -823,6 +823,12 @@ class org.flashNight.arki.bullet.BulletComponent.Queue.BulletQueueProcessor {
         // 有效命中在伤害结算后沉积层数；随后 HitUpdater 发布的 ToughnessBroken
         // 可为同一候选追加一次枪种等价命中。
         // 普通子弹没有该字段，不进入注册表，保持热路径成本接近零。
+        if (actualHit && shooter._aiAudit != null && shooter._arenaCalibrationUnit === true) {
+            var audit:Object = shooter._aiAudit;
+            if (audit.hits == 0) audit.firstHit = Math.max(0, _root.帧计时器.当前帧数 - audit.start);
+            audit.hits++;
+            audit.silence = 0;
+        }
         if (actualHit && bullet.hitBehavior != undefined) {
             BulletHitEffectRegistry.apply(bullet, shooter, hitTarget, damageResult);
         }
@@ -2931,6 +2937,7 @@ class org.flashNight.arki.bullet.BulletComponent.Queue.BulletQueueProcessor {
         #include "../macros/FLAG_PIERCE.as"
         #include "../macros/FLAG_VERTICAL.as"
         #include "../macros/FLAG_EXPLOSIVE.as"
+        #include "../macros/FLAG_GRENADE.as"
         #include "../macros/FLAG_UNIT_BULLET.as"
 
         // 实例状态标志位（用于硬直免疫检测和击中地图检测）
@@ -2942,6 +2949,7 @@ class org.flashNight.arki.bullet.BulletComponent.Queue.BulletQueueProcessor {
         var debugMode:Boolean = _root.调试模式;
         var MELEE_EXPLOSIVE_MASK:Number = FLAG_MELEE | FLAG_EXPLOSIVE;
         var VERTICAL_PIERCE_MASK:Number = FLAG_VERTICAL | FLAG_PIERCE;
+        var unsafeWarningMask:Number = MELEE_EXPLOSIVE_MASK | FLAG_GRENADE | FLAG_CHAIN | VERTICAL_PIERCE_MASK;
         var PIERCE_LIMIT_REMOVE:Number = KF_PIERCE_LIMIT_REMOVE;
         var MODE_VANISH:Number = KF_MODE_VANISH;
         var MODE_REMOVE:Number = KF_MODE_REMOVE;
@@ -3113,6 +3121,9 @@ class org.flashNight.arki.bullet.BulletComponent.Queue.BulletQueueProcessor {
         var warnEta:Number;             // 到达帧数估算
         var warnDx:Number;              // X 距离
         var warnSpd:Number;             // X 速度绝对值
+        // 同一弹、同一扫描方向内，记录最先可能被直击的友方。只参与退意估计，不改变碰撞或预警。
+        var warnFrontEta:Number;
+        var warnFrontTeam:Boolean;
         var warnPredictY:Number;        // Y 轴线性外推预测位置
         var wi:Number;                  // 左向预警反向扫描索引
 
@@ -3738,6 +3749,7 @@ class org.flashNight.arki.bullet.BulletComponent.Queue.BulletQueueProcessor {
 
                     // ── 右侧尾循环（xmov > 0：子弹向右飞，预警右方单位）──
                     if (hasTZ && bullet.xmov > 0 && (killFlags & (MODE_VANISH | MODE_REMOVE)) == 0) {
+                        warnFrontEta = 9999;
                         warnRb = Rb + WARN_PAD_X;
                         for (; unitIndex < len && unitLeftKeys[unitIndex] <= warnRb; ++unitIndex) {
                             warnTarget = unitMap[unitIndex];
@@ -3778,6 +3790,18 @@ class org.flashNight.arki.bullet.BulletComponent.Queue.BulletQueueProcessor {
                                 warnTarget._btShooter = shooter;
                             }
                             warnTarget._btDirX += 1;
+                            if (warnTarget._aiIncoming != null && warnTarget._btCount <= warnTarget._aiIncoming.capacity + 1) {
+                                warnTarget._aiIncoming.sample(warnTarget, bullet, shooter, warnEta, frameId,
+                                    (flags & unsafeWarningMask) != 0, ETA_MAX_FRAMES,
+                                    warnEta >= warnFrontEta + 1 && warnFrontTeam === warnTarget.是否为敌人);
+                                if (warnEta <= 4 && warnEta < warnFrontEta && warnPredictY >= uTop && warnPredictY <= uBottom
+                                        && warnZOff * warnZOff <= bulletZRange * bulletZRange * 0.49
+                                        && !warnTarget.浮空 && !warnTarget.倒地 && !warnTarget.无敌
+                                        && warnTarget.hp > warnTarget.hp满血值 * 0.35) {
+                                    warnFrontEta = warnEta;
+                                    warnFrontTeam = warnTarget.是否为敌人;
+                                }
+                            }
                         }
                     }
 
@@ -3785,6 +3809,7 @@ class org.flashNight.arki.bullet.BulletComponent.Queue.BulletQueueProcessor {
                     // startIndex 左侧的单位已被 sweepIndex 跳过（unitRightKeys < Lb），
                     // 其实际右边界 < Lb，即在子弹左方——正是左飞子弹的预警目标。
                     if (hasTZ && bullet.xmov < 0 && (killFlags & (MODE_VANISH | MODE_REMOVE)) == 0) {
+                        warnFrontEta = 9999;
                         warnSpd = -bullet.xmov; // 取绝对值（xmov < 0）
                         for (wi = startIndex - 1; wi >= 0; --wi) {
                             // 终止条件：单位左边界距子弹太远（WARN_PAD_X + 300 容许最大单位宽度）
@@ -3828,6 +3853,18 @@ class org.flashNight.arki.bullet.BulletComponent.Queue.BulletQueueProcessor {
                                 warnTarget._btShooter = shooter;
                             }
                             warnTarget._btDirX += -1;
+                            if (warnTarget._aiIncoming != null && warnTarget._btCount <= warnTarget._aiIncoming.capacity + 1) {
+                                warnTarget._aiIncoming.sample(warnTarget, bullet, shooter, warnEta, frameId,
+                                    (flags & unsafeWarningMask) != 0, ETA_MAX_FRAMES,
+                                    warnEta >= warnFrontEta + 1 && warnFrontTeam === warnTarget.是否为敌人);
+                                if (warnEta <= 4 && warnEta < warnFrontEta && warnPredictY >= uTop && warnPredictY <= uBottom
+                                        && warnZOff * warnZOff <= bulletZRange * bulletZRange * 0.49
+                                        && !warnTarget.浮空 && !warnTarget.倒地 && !warnTarget.无敌
+                                        && warnTarget.hp > warnTarget.hp满血值 * 0.35) {
+                                    warnFrontEta = warnEta;
+                                    warnFrontTeam = warnTarget.是否为敌人;
+                                }
+                            }
                         }
                     }
                 } // end if (!skipUnits)
