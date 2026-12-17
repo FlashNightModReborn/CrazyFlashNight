@@ -1,0 +1,67 @@
+{
+  "schema": "cfn462-delivery-receipt.v1",
+  "date": "2026-12-17",
+  "timezone": "Asia/Shanghai",
+  "baseline": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95",
+  "baselineTree": "fb7fc94e18a54046b9392b39b21d3c1840e874b1",
+  "testedSourceCommit": "5e2dce42430c2b03a44b5b909fd8b9db3c015a97",
+  "testedSourceTree": "c41906d216583d0af1c59c3c79e425753036d6b6",
+  "branch": "codex/cfn-462-pro-r0r6",
+  "state": "source_candidate_native_pending",
+  "cloudConstructionComplete": true,
+  "nativeExecuted": false,
+  "localDevelopmentMachineUsed": false,
+  "mergedMain": false,
+  "runtimePublished": false,
+  "issueClosed": false,
+  "gates": [
+    {
+      "mode": "cloud",
+      "passed": 25,
+      "failed": 0,
+      "summarySha256": "6528d0662b72eee3fad22a29fed1bf6e8ee2ad62a976666bd985e0fd65602db5"
+    },
+    {
+      "mode": "cloud-candidate",
+      "passed": 25,
+      "failed": 0,
+      "summarySha256": "f5105d26f4e9bbb4d5429c0723c3c9f2c520a4e5a4ce3f52a8b449840238a181"
+    }
+  ],
+  "docGovernance": {
+    "command": [
+      "node",
+      "tools/validate-doc-governance.js",
+      "--doc-only"
+    ],
+    "exitCode": 1,
+    "creditedAsPass": false,
+    "status": "blocked_by_proven_preexisting_missing_memory_note",
+    "boundary": "doc-governance-boundary.json",
+    "logSha256": "6d4cb01f3ed4c196831a4fa209d193dceb5e30f1295c88c4ed47170d8bc31fe9",
+    "scope": "doc-only; source/manifest reconciliation excluded by existing command"
+  },
+  "knownLegacyFailures": {
+    "failedSuites": 3,
+    "creditedAsPass": 0,
+    "receipt": "existing-test-boundaries/summary.json"
+  },
+  "nativeOnlyAssertions": {
+    "suite": "Sam4Xl2Test",
+    "portableSourceAssertions": 67,
+    "unmodeledAvm1Assertions": 2
+  },
+  "publishedArtifactChanges": {
+    "createdOrRecompiledSwfs": [],
+    "deletedOldOrphan": [
+      "sounds/cfx/charge.swf"
+    ]
+  },
+  "requiredNativeArtifacts": [
+    "scripts/asLoader.swf",
+    "scripts/asLoaderShared.swf",
+    "scripts/asLoaderLogic.swf",
+    "flashswf/arts/new/Antigravity专用素材.swf"
+  ],
+  "finalRemoteIdentity": "Record the final commit/tree and Draft PR in issue #462; this receipt does not recursively claim its own containing commit."
+}

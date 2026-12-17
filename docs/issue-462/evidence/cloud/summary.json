@@ -1,0 +1,398 @@
+{
+  "schema": "cfn462-cloud-checks.v1",
+  "historicalBaseline": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95",
+  "checkoutHead": "5e2dce42430c2b03a44b5b909fd8b9db3c015a97",
+  "checkoutTree": "c41906d216583d0af1c59c3c79e425753036d6b6",
+  "inputIdentity": "exact checkout commit/tree plus recorded changed and untracked input overlay",
+  "candidateOnly": false,
+  "nativeExecuted": false,
+  "scope": "configuration, XFL source graph and original AS2 source execution through explicit host ports",
+  "passed": 25,
+  "failed": 0,
+  "results": [
+    {
+      "name": "boot-assembly",
+      "command": [
+        "node",
+        "tools/assemble-collapsed-frame.js",
+        "--check"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 0.1207,
+      "log": "boot-assembly.log",
+      "logSha256": "569a32d62b9085b2ca44ea4c11fcecfdd8b0354958f9253d4b754622a775738b"
+    },
+    {
+      "name": "module-projects",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "tools/build-asloader-modules.py",
+        "--check-projects"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 2.6981,
+      "log": "module-projects.log",
+      "logSha256": "39e97c77aeee7f739cf68cb624d9f716c3fa5491818c4bcf74cbef3003e87d56"
+    },
+    {
+      "name": "module-api",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "tools/test_asloader_module_api.py"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 0.0603,
+      "log": "module-api.log",
+      "logSha256": "4d4a6166c527680a9db27b1b912c60bc7776e42ed9c219cb019d1869a32469ed"
+    },
+    {
+      "name": "bom-module",
+      "command": [
+        "node",
+        "tools/check-bom.js",
+        "--module-scope"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 0.1209,
+      "log": "bom-module.log",
+      "logSha256": "89377448c2a609e1a12306c2e32f15f65a95cd0a4bf41dd9ed595f023e1ae5f8"
+    },
+    {
+      "name": "bom-compile",
+      "command": [
+        "node",
+        "tools/check-bom.js",
+        "--compile-scope"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 0.1088,
+      "log": "bom-compile.log",
+      "logSha256": "89377448c2a609e1a12306c2e32f15f65a95cd0a4bf41dd9ed595f023e1ae5f8"
+    },
+    {
+      "name": "bom-negative-controls",
+      "command": [
+        "node",
+        "tools/test-check-bom.js"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 1.7985,
+      "log": "bom-negative-controls.log",
+      "logSha256": "f568249c08e543f39bc90e29c135d963d1ad4632abdedfb3c384a4bb95e345d5"
+    },
+    {
+      "name": "equipment-boot-coverage",
+      "command": [
+        "node",
+        "tools/validate-equip-fn-coverage.js"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 0.0628,
+      "log": "equipment-boot-coverage.log",
+      "logSha256": "7b6c9d77a538f238ae14dd3390a8ede53c1fe2656ecc568a5a570e36f600d9dc"
+    },
+    {
+      "name": "sam4-art-source",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "tools/sam4-weapons-assets/build.py",
+        "--check"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 1.0324,
+      "log": "sam4-art-source.log",
+      "logSha256": "889dc41afd87c46a4fda4f4213c38aa096b918e1618184f839424d7b6b746cb1"
+    },
+    {
+      "name": "sam4-art-history",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "tools/issue462/audit-sbc-assets.py"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 2.6775,
+      "log": "sam4-art-history.log",
+      "logSha256": "562cda658a91614c61ff36da6d5d49e73c02102c100baed4473768d3c3e6ae91"
+    },
+    {
+      "name": "antigravity-xfl",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "scripts/tools/xfl/audit.py",
+        "flashswf/arts/new/Antigravity专用素材"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 0.1813,
+      "log": "antigravity-xfl.log",
+      "logSha256": "d8a0a419a203150959c67aefe38a3eb638d652011351bd80e47dd4e4dc71f772"
+    },
+    {
+      "name": "source-adapter",
+      "command": [
+        "node",
+        "tools/tests/issue462-as2-runtime.cjs"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 0.2039,
+      "log": "source-adapter.log",
+      "logSha256": "d0475753dc534a7dd06ac56e8462e3fb126ed321b9e58a3a58b89c12d439fb98"
+    },
+    {
+      "name": "retirement-publication-closure",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "tools/issue462/check-closure.py"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 0.1904,
+      "log": "retirement-publication-closure.log",
+      "logSha256": "8b6020c6f994b4a5a8b7872e7d5f24c89d0d132b2b004cc6ea2a8254e488eb1c"
+    },
+    {
+      "name": "publication-closure-negative-controls",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "tools/issue462/test-closure.py"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 2.3569,
+      "log": "publication-closure-negative-controls.log",
+      "logSha256": "da87f945f29d2e7db8f072c9a57df74071c668cf5e6a320f7560ab5f841286ef"
+    },
+    {
+      "name": "production-entry",
+      "command": [
+        "node",
+        "tools/tests/issue462-production-entry.cjs"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 1.9387,
+      "log": "production-entry.log",
+      "logSha256": "d9ff047065d3e03ca0d26c1b305b261a5eb76224ef032df2e1a8b420c9fe70b8"
+    },
+    {
+      "name": "xpml-a24",
+      "command": [
+        "node",
+        "tools/tests/issue462-xpml-a24.cjs"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 3.2612,
+      "log": "xpml-a24.log",
+      "logSha256": "b9ea8594726580d1f919c661220d23cf7de78945cd4aab59532408d72573f9a4"
+    },
+    {
+      "name": "projectile-trail",
+      "command": [
+        "node",
+        "tools/tests/issue462-xpml-a24-trail.cjs"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 2.4935,
+      "log": "projectile-trail.log",
+      "logSha256": "4d6504068a97f2ff2bff27adb29a087af81311e142272bc17defa7fba4ef8ddd"
+    },
+    {
+      "name": "xl2",
+      "command": [
+        "node",
+        "tools/tests/issue462-xl2.cjs"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 7.8859,
+      "log": "xl2.log",
+      "logSha256": "69ee99a69d07701b013bb6484075d41350cd5f535c3e40a5b63f522ae2598108"
+    },
+    {
+      "name": "sbc",
+      "command": [
+        "node",
+        "tools/tests/issue462-sbc.cjs"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 2.5223,
+      "log": "sbc.log",
+      "logSha256": "a200ebd68fca86a03a3e41059428e4f4826b76da2c57465d2ce7541eb18fbe39"
+    },
+    {
+      "name": "game-frame-pause",
+      "command": [
+        "node",
+        "tools/test-game-frame-pause.js"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 0.5099,
+      "log": "game-frame-pause.log",
+      "logSha256": "998f9f8927e5f424a346d6e68c69265998fff1ff9dd261f4cf57efb114de4218"
+    },
+    {
+      "name": "existing-cadence-timer",
+      "command": [
+        "node",
+        "tools/fire-cadence/timer-tests.js"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 13.1964,
+      "log": "existing-cadence-timer.log",
+      "logSha256": "b3a54b039f30f758879ee59922b34e23bec6b86d2250f3bcfb78eca96a585f90"
+    },
+    {
+      "name": "existing-cadence-consumers",
+      "command": [
+        "node",
+        "tools/fire-cadence/consumer-tests.js"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 0.2719,
+      "log": "existing-cadence-consumers.log",
+      "logSha256": "711fe8b48e6ba3a82ba4b426889bdeb62897f74a5e2225ebc275e76f0c8ead8c"
+    },
+    {
+      "name": "existing-combo-focused",
+      "command": [
+        "node",
+        "tools/cfn-396/test-focused-source.js"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 0.1799,
+      "log": "existing-combo-focused.log",
+      "logSha256": "25ef48d095573e2233630f3befc87202438c8576cb85684b980502eba50f6076"
+    },
+    {
+      "name": "existing-combo",
+      "command": [
+        "node",
+        "tools/cfn-396/test-combo.js"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 15.7801,
+      "log": "existing-combo.log",
+      "logSha256": "ccf4ce405e8943bb205d406a54374dbf149322ac062e68b3405ca74fcda05fb9"
+    },
+    {
+      "name": "existing-eligibility",
+      "command": [
+        "node",
+        "tools/cfn-396/test-eligibility.js"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 0.1177,
+      "log": "existing-eligibility.log",
+      "logSha256": "9bdfee1d29f4ba1dae62192914b9eb12286094c8f02972f2c2c0f490dddc7a88"
+    },
+    {
+      "name": "whitespace",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exitCode": 0,
+      "status": "pass",
+      "seconds": 0.0306,
+      "log": "whitespace.log",
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "changedInputSha256": {
+    ".github/workflows/sam4-source-contract.yml": "a49745576962a212058ae83efeb77de5a112aec78cdfbfb4afbcfdbb99041350",
+    "data/items/bullets_cases.xml": "7271ddd568241410a1ff4b5281a36a5beacba7b4d1ef391799e89529a477d591",
+    "docs/issue-462/behavior-decisions.json": "f7c8d146e647012ddbc64b6031b632a042635e6d781bdebbe4b52981e707530f",
+    "docs/issue-462/evidence/history.json": "f3ce2304836d611dcb56abc48b44132297210b07f614324e3c5711ec2d13f8af",
+    "docs/issue-462/publication-closure.json": "1f2aea2dbf28210954b771363c0b3a6198c15aa73ca6226d7600374f2894924f",
+    "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/SBC穿刺铀制炮弹.xml": "5a25de84c8fd8da5d42002abedc12080849a2b65624361c76aacf9379018493e",
+    "scripts/asLoader/asLoader_exclude.xml": "fd3a68aa7eb32be56e6dbea97466f0afd5d987af9c1e6bd56a4d785a9b4a83a8",
+    "scripts/asLoaderBootstrap/asLoaderBootstrap_exclude.xml": "85903b10ffa7e378b75d9e70c06ec9d97f3652d92ff6f1f53495fcb166ce1ca9",
+    "scripts/asLoaderModuleRoots/boot.as": "6a0c1faa7c0c0c4271601a171892f276eba3ed7e2c78441b1d51fc807e88e0f9",
+    "scripts/asLoaderModuleRoots/shared.as": "8fa51739afeeda54c4d78b20db2ed12d28e2ac8d737ba5fbfa4d7021fad10b17",
+    "scripts/asLoaderShared/asLoaderShared_exclude.xml": "c1e48be6f619a00990572a361ce6e8b87542c7977c5744ec050d0b50af17f5e1",
+    "scripts/run-sam4-weapons-tests.ps1": "7158b25b9737af74a10e56eec93374793ea917ea0a1ed88fb8e0781de42269f9",
+    "scripts/test-runners/run-focused-testloader.ps1": "61156e5de0d1076743b6f5b0d6d97f9a87d95a0967a6bc51367ba5200aa11df2",
+    "scripts/test-runners/sam4-weapons/TestLoader.as.template": "efa740f563c3b2c5022630db93f6d038aa922ddb6873d185dd4e401785207e8f",
+    "scripts/类定义/CfxA24Patch.as": null,
+    "scripts/类定义/CfxBeamLightningPatch.as": null,
+    "scripts/类定义/CfxBoot.as": null,
+    "scripts/类定义/CfxRocketTrailPatch.as": null,
+    "scripts/类定义/CfxSalvoPatch.as": null,
+    "scripts/类定义/CfxSbcDiag.as": null,
+    "scripts/类定义/CfxSbcPatch.as": null,
+    "scripts/类定义/CfxXl2Patch.as": null,
+    "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Lifecycle/BulletLifecycle.as": "7157eaadd6ec82ca48abe9ae00e2ab132cddd129f7d7a8bd150cd8db4e053dd6",
+    "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Lifecycle/Sam4SbcProjectile.as": "521b896c73a0a51b09059a5d0d6a06996bb3712ad983205c64c43f4c9d1ad096",
+    "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Queue/BulletQueueProcessor.as": "da59d52df4222ee6d620ec6042c7c1d4dfdf5cd23661ac2a9d5ce715694570fe",
+    "scripts/类定义/org/flashNight/arki/bullet/Factory/BulletFactory.as": "c85706de6c70fc7c6669ed3d0254442a58a84dbc5fdfa0c68c93b0206cfb039c",
+    "scripts/类定义/org/flashNight/arki/component/Damage/Sam4SbcDamageManager.as": "a05fb64bf8d70128c8ebcb7d6127bcf933dde7d306788c0ba26da9ebbc6247dc",
+    "scripts/类定义/org/flashNight/arki/render/RayVfxManager.as": "21c9e1147b5ef2ab8fe1cd7ce37563d9dae17ec4fb44d6be5635e93a5a770998",
+    "scripts/类定义/org/flashNight/arki/render/Sam4DeathRayVisual.as": "6dd8b2746f92d4f38294b70674ee8ed6410f92e72b83634d1d5b2004c6dce4fd",
+    "scripts/类定义/org/flashNight/arki/render/Sam4ProjectileTrail.as": "1df8fa4ec35f6c53623b580c90c66ea5ea6641628cef2315d6061c1cbd37e8f4",
+    "scripts/类定义/org/flashNight/arki/render/Sam4ProjectileTrailTest.as": "7adec0d921705cf6fb40c2772d49f1585882d08bb31cf730be07988bd0e1997c",
+    "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4A24Test.as": "1cf9c33633b2e24cdbc69c228a022a66b75fac1506599864cf6bd2beaf23e844",
+    "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4PierceDetonate.as": "2578a73acc51e476c05dd224781c206baff22c4cf2b0b70450d8d79db0769732",
+    "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4SbcCannonController.as": "226fda9a37c3e6dd7397cf933b31b7f828f51d48a8264fffc3d9200b4ec6f820",
+    "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4SbcCannonTest.as": "31c2255f297c7b1758bf23b8bc24b932ca4e000d7f925b61b1dafbec8e36855f",
+    "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4WeaponsTest.as": "f3e0961cad5791f25972d6b998a8f5d66ab434cb15eacba7a1cb20c4df526074",
+    "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4Xl2Controller.as": "07429cf9db227555331d1b6d8159eb2e340b2da6d1c80e12bbd9fac663a0ef7b",
+    "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4Xl2Test.as": "6de230c1cb001423cbf62bf134ec4af3e105685d16dd66af2fd4c39be2812f7d",
+    "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4Xpml21Controller.as": "93e05f4d716d48af37ecd45ce13fc0876ce58ed9b8aabbd0223a6d949c75ee75",
+    "sounds/cfx/charge.swf": null,
+    "tools/asloader-modules.json": "18539f4d6eb334529181849d9138edb8fcb12c3f04b4f4ff85ae9bac0177201f",
+    "tools/build-asloader-modules.py": "72b745476c4aeba1ee17bddb76a95e535401e21c254a1b249f5ec634d317f489",
+    "tools/cf6-soldier-assets/offline/as2-source.js": "980cf15b6c213be1cbb7b6100579630c61c3d1159da9a03d8454506bd9ed888d",
+    "tools/cfn-396/as2-source-runtime.js": "c10bd66c0a905538798351a523dce9358ebf11946d2c00c08aac01b597e4b1b8",
+    "tools/cfn-451-452/publish-native-candidate.ps1": "429fe45615d1a8c2dd43c7fc80dcf03765ca24eceee016057a7c13ac4fdec877",
+    "tools/cfn-451-452/run-cloud-checks.py": "7ace600b5838bd1ecfd054876dfdb44aa99738f2bacd33de2425f5f66ad2e1a9",
+    "tools/check-bom.js": "2484bee2c897072116395cae481ef41f2e9e3b977b9a98a753119857e16036f9",
+    "tools/issue462/as2-runtime.cjs": "d83ef24f0b553f2c934a3713304b9006ee6acd0d2a5efdd3c9e4cf098d2613b2",
+    "tools/issue462/audit-existing-test-boundaries.cjs": "51de9e04ae21521b8d0edb22b674e62c530ccbb845c2fa8245ecbbf95a2b4c99",
+    "tools/issue462/audit-history.cjs": "f755596c32cc1f527b63ecb5c7bc57cd92876197b262509e3e97060bd5f2ed19",
+    "tools/issue462/audit-sbc-assets.py": "ef8f9929c124f9f71cc50e1747fee08c74ad68a7edbf73a03cf3da983921fa40",
+    "tools/issue462/check-closure.py": "a428f1bad8c0b8dec0e4151f4b1ca669f6ff0ce0687a95d286e8f9de23947f4f",
+    "tools/issue462/fixtures/FixtureBase.as": "997e645a38d26833cb8b98727921763e9fae29eb5506a42a82e68f7f2da98bd1",
+    "tools/issue462/fixtures/FixtureChild.as": "f086669a1e05b8af1ed664e08d64e31a1940b5cac956ddbb10f314de1319636e",
+    "tools/issue462/fixtures/RuntimeFixture.as": "5ac87d714077f547c5c4b9eaca10810cf203217a1167489100ea96990f7d122c",
+    "tools/issue462/flash-display-port.cjs": "5aa5cda8d90525146cad9107df3ba4660ab5d5b7a101aa245b0ff4a5af01725b",
+    "tools/issue462/run-cloud-checks.py": "41258760e27ca2fe903e205d6a0568a39b9971fbf1bddca029db163a59a7d3fc",
+    "tools/issue462/test-closure.py": "4c7f742258a633525b1b26a79e857dfb6f97d73f67ae5019840b8adcca0cccf6",
+    "tools/sam4-weapons-assets/README.md": "fa89a191c461ad4db9155880a8e8bcdf46c7db59ac64b8d356153eaf25b47372",
+    "tools/sam4-weapons-assets/assembly.json": "a13db0c28b024ce6f23fd252b42b95c9d0e845d6b5e473fff260c831234c931e",
+    "tools/sam4-weapons-assets/build.py": "1c94261802766331ded001c5fa2f1f9aa2027472bd1e1cc6fecfdda6c3f02428",
+    "tools/test-check-bom.js": "af868698731b41324188ba19c27e92362bbe74396769649269c7d8cbd7097bfb",
+    "tools/test_asloader_module_api.py": "6fd8a14daa3e29c3fa2ce97dda67db27b67527ffaba5be10e36be16931473fb1",
+    "tools/tests/issue462-as2-runtime.cjs": "61d9b3d96795fa1b8223a99952e4275819b70befdcb7b0d228a72065ca3b920e",
+    "tools/tests/issue462-production-entry.cjs": "f7287017544cbdb95dfadf60ac6deebd0d0a28bab9345df9521e3abd9e400cd3",
+    "tools/tests/issue462-sbc.cjs": "17798e5aa2428fa9f10d0cb3b6ce239a6542759cd51b6f431047c9e44a42f5e2",
+    "tools/tests/issue462-xl2.cjs": "5f796dac63c0ea4aeac57b663ebda24d832605e4cfde17432760084b6a1fca38",
+    "tools/tests/issue462-xpml-a24-trail.cjs": "a091b541fcf417cf249c4ec2cd383b1f86e9cfb29b05129de80862ae90abd412",
+    "tools/tests/issue462-xpml-a24.cjs": "f159da133d767e95fb38fe31c0b805e6d8833ab2f790789b1d47a759ea0eeb29"
+  },
+  "nativePending": [
+    "standard CS6 three modules and Antigravity publish",
+    "AVM1/FP20 focused suites",
+    "standard game paths, rendering, audio, native frame timing",
+    "fresh SWF artifact ownership gates"
+  ]
+}

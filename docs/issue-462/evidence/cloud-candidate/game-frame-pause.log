@@ -1,0 +1,4 @@
+PASS four initial bucket positions x 4096 pause sequences, system consumers continue
+PASS acquire and release after frame entry, including existing Huofeng live guard
+PASS 32 paused registrations / 8 removals, 3 resumed cycles: 0,0,0,24,0,0,0,24,0,0,0,24
+PASS startup before PauseManager installation and scene reset during a 300-frame pause

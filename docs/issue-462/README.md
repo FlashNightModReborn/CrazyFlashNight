@@ -74,6 +74,21 @@ python tools/issue462/run-cloud-checks.py --candidate-only --output tmp/issue462
 
 默认完整模式读取冻结 Git 对象，执行基线反例和候选正例；浅 checkout 使用 `--candidate-only`，只省略不可取得的历史比较，不省略当前生产行为门。最终原始输出 / 命令 / exit code / log SHA256 / 变更输入 SHA256 分别保存在 [cloud](evidence/cloud/summary.json) 与 [cloud-candidate](evidence/cloud-candidate/summary.json)。每次结果的 `checkoutHead` 与输入 hash 一起标识被测源码，后续证据提交不改变生产输入。
 
+**最终整单完整模式 25/25、candidate-only 模式 25/25，均 0 个失败；nativeExecuted=false。** 关键分项计数如下，计数是对应源合同的断言 / 检查数，不是原生游戏案例数：
+
+| 分项 | 完整模式结果 |
+|---|---:|
+| 标准装备生产入口 | 133 断言，24 组合 |
+| XPML / A-24 | 125 断言 |
+| 真实发射链 / 尾焰 | 666 断言 |
+| XL2 / 持久射线 / 可见回退 | 277 断言 |
+| SBC / 伤害 / XFL 唯一爆炸 | 119 断言 |
+| Source adapter 原语 | 12 检查 |
+| 退役 / 发布闭包 | 81 检查 |
+| 发布闭包负控 | 20 案例：1 接受、19 拒绝 |
+| BOM 范围及缺失 / 重复负控 | 19 案例 |
+| 模块 API / 退休镜像 | 9 项 |
+
 关键覆盖：
 
 - 真实标准 boot assembly 中两份装备安装脚本 → 真实物品 XML → 正式装备生命周期 / GunLifecycleBinding → 实际控制器：**6 个物品 × 主角长枪、佣兵长枪、佣兵双手槽共 24 组合**。删除安装脚本的负控失败，即使类仍存在。
@@ -90,6 +105,8 @@ python tools/issue462/run-cloud-checks.py --candidate-only --output tmp/issue462
 它们是既有夹具缺口：`test-execution` 缺世界 parent / eventWorld 端口；`test-firearm-lifecycle` 的路由夹具缺 ComboExecution 包，两侧均 25/26；`fire-cadence/shoot-tests` 缺当前装备绑定结构，两侧均 2/33。三个套件共六次进程均 exit 1，**不计通过**。没有修改正式战斗代码迎合夹具，也没有把失败改为 pass。新的 Sam4 源链覆盖其本单相关真实生产路径；这些旧套件不得在本地报告中笼统称为全部通过。
 
 五套原生测试类已登记，但仍须本地编译执行。云端可回放部分中，XL2 有 67 个可移植断言成立，另 2 个真实 AVM1 同路径 MovieClip 重绑定断言明确超出对象端口能力；保留真实原生断言，不伪造为 69/69。详见 XL2 回执及本地五套 fresh trace 要求。
+
+文档治理命令 `node tools/validate-doc-governance.js --doc-only` 也实际执行，当前唯一阻断为 `.workbuddy/memory/MEMORY.md` 对未入库 `aigis-amon-dot-unpack.md` 的既有链接。已验证该入口及检查器与冻结基线字节相同，缺失目标在冻结树中也不存在；本单新文档未报断链。该全局门保持 exit 1，**不列入 25 个通过门，也不计作通过**；未为消除错误创建空壳笔记或改动无关阿蒙记录。证据见 [doc-governance-boundary.json](evidence/doc-governance-boundary.json) 和原始日志。
 
 ### 性能：给结构上界，不伪造 FPS
 
