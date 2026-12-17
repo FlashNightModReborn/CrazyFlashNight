@@ -51,19 +51,22 @@ class org.flashNight.arki.render.Sam4DeathRayVisual {
         owner.policy = "Ground";
         state = {space:space, manager:manager, owner:owner, layer:layer, pool:[], active:0,
             bus:EventBus.getInstance(), watching:false, lastFrame:-1, buildFrame:-1, builds:0};
+        // Keep a stable callback per world. Static methods have no AS2 receiver.
+        var scope:Object = state;
+        scope.onFrame = function():Void { Sam4DeathRayVisual.tick(scope); };
         layer.__sam4RayState = state;
         return true;
     }
 
     private static function watch():Boolean {
         if (state.watching) return true;
-        state.watching = state.bus.subscribe("frameUpdate", Sam4DeathRayVisual.tick, state);
+        state.watching = state.bus.subscribe("frameUpdate", state.onFrame, state);
         return state.watching;
     }
 
     private static function unwatch():Void {
         if (state == null || !state.watching) return;
-        state.bus.unsubscribe("frameUpdate", Sam4DeathRayVisual.tick, state);
+        state.bus.unsubscribe("frameUpdate", state.onFrame, state);
         state.watching = false;
     }
 
@@ -226,9 +229,8 @@ class org.flashNight.arki.render.Sam4DeathRayVisual {
         rec.shown = variant;
     }
 
-    public static function tick():Void {
-        // EventBus delivers the captured ordinary state as scope; late callbacks have no rights.
-        if (state == null || this !== state) return;
+    private static function tick(scope:Object):Void {
+        if (state == null || scope !== state) return;
         if (state.space !== _root.gameworld.__worldDepthSpace || !state.space.isOpen()
                 || state.layer.__sam4RayState !== state) { reset(); return; }
         if (_root.暂停) return;

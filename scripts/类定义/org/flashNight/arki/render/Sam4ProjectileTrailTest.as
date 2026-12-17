@@ -33,8 +33,9 @@ class org.flashNight.arki.render.Sam4ProjectileTrailTest {
             _root.gameworld = world; _root.server = {gameFrame:0,gameFrameAdvanced:false};
             _root.暂停 = false; _root.是否视觉元素 = true;
             for (var i:Number = 0; i < 33; i++) {
-                var b:MovieClip = world.子弹区域.createEmptyMovieClip("b"+i,i);
-                var admitted:Boolean = Sam4ProjectileTrail.bind(b,"萨姆制导火箭弹");
+                // Both authored XPML assets attach to the world, outside the normal region.
+                var b:MovieClip = world.createEmptyMovieClip("b"+i,100+i);
+                var admitted:Boolean = Sam4ProjectileTrail.bind(b, i % 2 == 0 ? "萨姆制导火箭弹" : "萨姆地狱火箭弹");
                 check(admitted == (i < 32), "bounded flame admission " + i);
             }
             for (i = 0; i < 80; i++) {

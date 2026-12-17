@@ -691,7 +691,13 @@ orchestration without requiring desktop Computer Use:
   existing Titanium set shield/synthesis/MP counters for resource acceptance. It also projects
   Unified61's existing buffer state and the shared emergency authorization/crisis/consumption
   counters; these are detached snapshots, not mutation or trigger controls. Observation never
-  calls ammo migration, ticks the set, synthesizes rounds, or writes a save; normal unbound play remains inert.
+  calls ammo migration, ticks the set, synthesizes rounds, or writes a save. Normal unbound play remains inert.
+  For the [Sam4 regression](../../docs/issue-462/native-handoff.md), `longGun` reports
+  the equipped name, observed `shot`, capacity and XL2 mode alongside `gameFrame`.
+  The pistol array retains its two slots. Projectile observations include local x/y and,
+  where applicable, a trail attachment or SBC charge, phase, age and contact count.
+  `visibleBeams` counts active, visible, nonzero-length clips in the local beam pool.
+  It cannot establish occlusion, final screen pixels or native fallback visibility.
 
 Register into Codex (`[mcp_servers.cf7_harness]`):
 
@@ -714,3 +720,15 @@ $env:DOTNET_ROOT_X64 = $env:DOTNET_ROOT
 node tools/cf7-agent/live-e2e-journey.js --mode isolated_candidate
 node tools/cf7-agent/live-e2e-journey.js --mode formal_runtime
 ```
+
+### Sam4 room regression
+
+Run `node tools/cf7-agent/sam4-weapons-e2e.js <cf7_agent_seed>` with the
+matching three loader modules, Antigravity SWF and bullet data installed.
+Use a level 60+ agent slot in 房间 with visuals enabled, no Sam4 guns equipped
+or in the bag and at least six free cells. The command enters a new clone,
+uses the equipment panel and normal inputs, and checks real attachments,
+ammo changes, muzzle alternation and visible local ray records. It reports
+sample gaps so callers can investigate a missed short-lived projectile.
+The command checks save-and-exit and protected files. A successful run
+deletes its clone. Preserve any failed slot until its exit has been verified.

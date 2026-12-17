@@ -16,6 +16,12 @@ function createDisplayPort() {
     const old=this.children.get(depth);if(old)old.removeMovieClip();
     return new MovieClip(this,name,depth);
   };
+  MovieClip.prototype.attachMovie=function(linkage,name,depth){
+    if(linkage!=='TestTimelineHolder')throw Error('Unknown test linkage: '+linkage);
+    const mc=this.createEmptyMovieClip(name,depth);
+    mc._totalframes=2;
+    return mc;
+  };
   MovieClip.prototype.getDepth=function(){return this._depth;};
   MovieClip.prototype.getInstanceAtDepth=function(depth){return this.children.get(depth);};
   MovieClip.prototype.getNextHighestDepth=function(){return Math.max(-1,...this.children.keys())+1;};

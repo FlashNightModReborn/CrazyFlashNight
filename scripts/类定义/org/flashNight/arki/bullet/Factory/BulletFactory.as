@@ -362,9 +362,10 @@ class org.flashNight.arki.bullet.Factory.BulletFactory {
             Obj.baseAsset != undefined ? Obj.baseAsset : Obj.子弹种类, bulletInstance._x, bulletInstance._y);
         org.flashNight.arki.render.EquipmentLightBridge.registerBullet(bulletInstance, Obj, shooter);
 
-        if (!isTransparent && !isChain && !isUnitBullet && !isRay
+        // XPML uses the interceptable WorldY unit path. A-24 uses the ordinary region.
+        if (!isTransparent && !isChain && !isRay
                 && (Obj.子弹种类 == "萨姆地狱火箭弹" || Obj.子弹种类 == "萨姆制导火箭弹"
-                    || Obj.子弹种类 == "毁灭者穿刺榴弹")) {
+                    || (!isUnitBullet && Obj.子弹种类 == "毁灭者穿刺榴弹"))) {
             Sam4ProjectileTrail.bind(bulletInstance, Obj.子弹种类);
         }
 

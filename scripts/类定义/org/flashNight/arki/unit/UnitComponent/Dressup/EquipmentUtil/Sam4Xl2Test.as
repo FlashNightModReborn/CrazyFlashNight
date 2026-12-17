@@ -71,11 +71,18 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xl2Test {
         u.dispatcher=new EventDispatcher();
         u.dispatcher.subscribe("processShot",FireEventComponent.processShot,u);
         u[slot+"射击"]=WeaponFireCore.createWeaponFireFunction(slot);
-        var man:MovieClip=u.createEmptyMovieClip("man",1);
+        // The pose alternates two authored frames. Empty clips have no such
+        // timeline in AVM1, even when a source test supplies a frame property.
+        var man:MovieClip=u.attachMovie("TestTimelineHolder","man",1);
+        man.gotoAndStop(1);
         man.射击许可标签=true;man.换弹标签=false;man.是否单发=false;man.射击速度=100;man.剩余弹匣数=10;
-        // The blank native clip has one frame. Observe calls without pretending it contains gun art.
+        // Game-specific labels are absent from the fixture. Keep native frame navigation.
         man.gotoAndPlay=function(label:String):Void { this.testLabel=label;this.testPlaying=true; };
-        man.gotoAndStop=function(frame:Number):Void { this.testStoppedAt=frame;this.testPlaying=false; };
+        var stopAt:Function = man.gotoAndStop;
+        man.gotoAndStop=function(frame:Number):Void {
+            stopAt.call(this,frame);
+            this.testStoppedAt=frame; this.testPlaying=false;
+        };
         man.play=function():Void { this.testPlaying=true; };
         var holder:MovieClip=man.createEmptyMovieClip("holder",1);
         var muzzle:MovieClip=holder.createEmptyMovieClip("muzzle",1);muzzle._x=373.15;muzzle._y=-57.5;
@@ -124,7 +131,11 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xl2Test {
         for(i=0;i<shots.length;i++)check(shots[i].frame==start+i*3,"Never-Early death ray frame "+i);
         check(shots[0].prop.子弹威力==400&&shots[0].prop.子弹散射度==0&&shots[0].prop.霰弹值==1,"ray payload preserves established power and single ray");
         check(sounds.length==3&&sounds[0]=="Laser_DeathRay_Start.wav"&&sounds[1]=="Laser_DeathRay_Loop.wav","start and loop are successful-commit effects");
+        trace("[XL2 pose] current="+a.man._currentframe+" total="+a.man._totalframes+" requested="+a.man.testStoppedAt
+            +" slot="+a.ref.xl2Slot+" moving="+a.u.standardShotMoving+" state="+a.u.状态+" reload="+a.man.换弹标签);
         check(a.ref.poseMan===a.man&&a.man.testPlaying===false,"standing body pose owned while firing");
+        check(a.man._totalframes==2 && a.man._currentframe==2 && a.man.testStoppedAt==2,
+            "eleventh standing pulse reaches the second authored frame");
         tick(5);check(sounds.length==4&&sounds[3]=="Laser_Cooldown.wav"&&a.man.testPlaying,"one tail releases current body");
         tick(10);check(sounds.length==4,"tail cannot repeat while idle");
         a.item.value.shot=999;check(fire(a)&&a.item.value.shot==1000,"last single round cannot overdraw");
@@ -186,7 +197,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xl2Test {
         space=new WorldDepthSpace(world);DepthManager.instance=new DepthManager(world,undefined,undefined,undefined,space);
         check(oldWorld===world,"actual AVM1 same-path world rebinding is exercised");
         var next:Object=actor("长枪","长枪",true);draw(next,900);var newer:Object=visual.state;
-        Sam4DeathRayVisual.tick.call(oldState);
+        oldState.onFrame();
         check(visual.state===newer&&Sam4DeathRayVisual.getStats().active==1,"late old-world callback has no rights in new world");
         next.u.dispatcher.publish0("death");
         check(next.ref.xl2Disposed&&Sam4DeathRayVisual.getStats().active==0,"formal death event retires even without another TTL tick");

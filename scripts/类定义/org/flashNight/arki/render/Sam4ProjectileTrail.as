@@ -70,7 +70,7 @@ class org.flashNight.arki.render.Sam4ProjectileTrail {
         return null;
     }
 
-    /** Called only for the three explicit nontransparent/nonchain/nonunit types. */
+    /** XPML unit bullets and A-24 region bullets share the same local effect owner. */
     public static function bind(bullet:MovieClip, kind:String):Boolean {
         var cfg:Object = config(kind);
         if (cfg == null || bullet._parent == undefined || _root.是否视觉元素 === false) return false;
@@ -82,14 +82,18 @@ class org.flashNight.arki.render.Sam4ProjectileTrail {
         if (rockets.length >= MAX_ROCKETS) return false;
         if (bus == null) {
             bus = EventBus.getInstance();
-            session = {world:token};
-            bus.subscribe("SceneChanged", onSceneChanged, session);
+            session = createSession(token);
+            bus.subscribe("SceneChanged", session.onSceneChanged, session);
         }
         if (smoke == null && world.效果 != null && world.效果._parent != undefined) {
             smoke = world.效果.createEmptyMovieClip("__sam4ProjectileSmoke", world.效果.getNextHighestDepth());
             if (smoke != null) {
                 smoke.__sam4SmokeOwner = token;
-                pool = new ObjectPool(createPuff, showPuff, hidePuff, smoke, MAX_PUFFS, 0, true, false, []);
+                // ObjectPool applies both callbacks to the clip it lends or reclaims.
+                pool = new ObjectPool(createPuff,
+                    function():Void { this._visible = true; },
+                    function():Void { this._visible = false; },
+                    smoke, MAX_PUFFS, 0, true, false, []);
             }
         }
         var flame:MovieClip = bullet.createEmptyMovieClip("__sam4ProjectileFlame", bullet.getNextHighestDepth());
@@ -113,7 +117,7 @@ class org.flashNight.arki.render.Sam4ProjectileTrail {
         updateFlame(record);
         if (!listening) {
             lastFrame = _root.server.gameFrame;
-            listening = bus.subscribe("frameUpdate", tick, session);
+            listening = bus.subscribe("frameUpdate", session.onFrame, session);
         }
         return true;
     }
@@ -137,8 +141,8 @@ class org.flashNight.arki.render.Sam4ProjectileTrail {
 
     public static function resetScene():Void {
         if (bus != null) {
-            bus.unsubscribe("frameUpdate", tick, session);
-            bus.unsubscribe("SceneChanged", onSceneChanged, session);
+            bus.unsubscribe("frameUpdate", session.onFrame, session);
+            bus.unsubscribe("SceneChanged", session.onSceneChanged, session);
         }
         listening = false;
         while (rockets.length > 0) retire(rockets[rockets.length - 1]);
@@ -153,12 +157,19 @@ class org.flashNight.arki.render.Sam4ProjectileTrail {
         lastFrame = -1; emitCursor = 0;
     }
 
-    private static function onSceneChanged():Void {
-        if (this === session) resetScene();
+    // Capture this scene once, outside bind's bullet scope. CS6 static methods
+    // have no receiver, and a callback already in flight can outlive unsubscribe.
+    private static function createSession(token:Object):Object {
+        var owner:Object = {world:token};
+        owner.onFrame = function():Void { Sam4ProjectileTrail.tick(owner); };
+        owner.onSceneChanged = function():Void {
+            if (owner === Sam4ProjectileTrail.session) Sam4ProjectileTrail.resetScene();
+        };
+        return owner;
     }
 
-    private static function tick():Void {
-        if (this !== session) return;
+    private static function tick(owner:Object):Void {
+        if (owner !== session) return;
         // Cancellation stays reachable on raw frames while PauseManager holds combat.
         if (worldToken !== _root.gameworld.__stageReturnWorldIdentity || _root.gameworld._parent == undefined
                 || (smoke != null && (smoke._parent == undefined || smoke.__sam4SmokeOwner !== worldToken))) { resetScene(); return; }
@@ -176,7 +187,7 @@ class org.flashNight.arki.render.Sam4ProjectileTrail {
             if (pool != null) emitAll();
         }
         if (rockets.length == 0 && puffs.length == 0 && listening) {
-            bus.unsubscribe("frameUpdate", tick, session);
+            bus.unsubscribe("frameUpdate", session.onFrame, session);
             listening = false;
         }
     }
@@ -213,8 +224,6 @@ class org.flashNight.arki.render.Sam4ProjectileTrail {
         drawPuff(clip, VisualRandom.nextFloat());
         return clip;
     }
-    private static function showPuff():Void { this._visible = true; }
-    private static function hidePuff():Void { this._visible = false; }
 
     private static function emitPuff(record:Object, fraction:Number):Void {
         var c:Object = record.cfg;
@@ -255,7 +264,7 @@ class org.flashNight.arki.render.Sam4ProjectileTrail {
             p.age++;
             if (p.age >= p.life || p._parent == undefined) {
                 if (p._parent != undefined) pool.releaseObject(p);
-                var last:MovieClip = puffs.pop();
+                var last:MovieClip = MovieClip(puffs.pop());
                 if (i < puffs.length) puffs[i] = last;
                 continue;
             }

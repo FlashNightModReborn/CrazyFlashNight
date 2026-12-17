@@ -7,6 +7,11 @@ const path = require('node:path');
 const cp = require('node:child_process');
 const vm = require('node:vm');
 const {createRuntime: createSourceRuntime, ROOT} = require('../cfn-396/as2-source-runtime');
+// Only consume horizontal whitespace. A macro may end in a // comment
+// without a final newline, so preserve the caller's entire line separator.
+function expandIncludes(source, readMacro) {
+  return source.replace(/^[ \t]*#include[ \t]+"([^"\r\n]+)"[ \t]*$/gm, (_, target) => readMacro(target));
+}
 function createRuntime(options = {}) {
   const includes = [];
   const sourceRef = options.sourceRef;
@@ -18,7 +23,7 @@ function createRuntime(options = {}) {
     return knownIncludes.get(input);
   }
   function expand(source, relative) {
-    const expanded=source.replace(/^\s*#include\s+"([^"\r\n]+)"\s*$/gm, (_, target) => {
+    const expanded=expandIncludes(source, target => {
       // Resolve the source's literal ../macros path, then the configured
       // scripts/类定义 class-path root's ../macros. Never invent macro values.
       if (!/^\.\.\/macros\/[A-Za-z_][A-Za-z_0-9]*\.as$/.test(target))
@@ -43,4 +48,4 @@ function createRuntime(options = {}) {
   runtime.includes=includes;
   return runtime;
 }
-module.exports={ROOT,createRuntime};
+module.exports={ROOT,createRuntime,expandIncludes};

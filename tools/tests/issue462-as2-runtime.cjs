@@ -2,7 +2,13 @@
 const assert=require('node:assert/strict');
 const vm=require('node:vm');
 const {eraseTypes}=require('../cf6-soldier-assets/offline/as2-source');
-const {createRuntime}=require('../issue462/as2-runtime.cjs');
+const {createRuntime,expandIncludes}=require('../issue462/as2-runtime.cjs');
+for (const eol of ['\n','\r\n']) {
+  const input=['  #include "../macros/A.as"  ','\t#include "../macros/B.as"','a+b'].join(eol);
+  const expanded=expandIncludes(input, path=>path.endsWith('/A.as') ? 'var a=1; // no final newline' : '/** second */ var b=2;');
+  assert.equal(expanded, ['var a=1; // no final newline','/** second */ var b=2;','a+b'].join(eol));
+  assert.equal(vm.runInNewContext(expanded),3);
+}
 const input='function pick(value:thing.Type):Number { var held:thing.Type = value; return held ? Number.MAX_VALUE : Number.MIN_VALUE; }';
 const erased=eraseTypes(input,['thing.Type']);
 assert.ok(!erased.includes(':thing.Type'));
@@ -24,4 +30,4 @@ rt.load('tools/issue462/fixtures/FixtureBase.as');
 const Child=rt.load('tools/issue462/fixtures/FixtureChild.as');
 assert.equal(new Child(4).next(2),7);
 assert.equal(typeof Child.FixtureBase,'object');
-console.log('PASS issue462 AS2 adapter: type erasure, qualified types, static-member ternary, literals, default-public fields, instance static scope, real CooldownWheel pos=127, same-name static/base super lookup (12 assertions)');
+console.log('PASS issue462 AS2 adapter: type erasure, qualified types, static-member ternary, literals, default-public fields, instance static scope, real CooldownWheel pos=127, same-name static/base super lookup LF/CRLF adjacent macros (16 assertions)');

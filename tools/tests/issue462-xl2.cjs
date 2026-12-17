@@ -191,6 +191,25 @@ function run({candidateOnly=false}={}){
      [2,heat,barrel,0],'failure has no ammo/heat/barrel/voice commit');
    f.setCreated(true);check(f.fire(a),'failed cadence is retryable');equal(a.item.value.shot,3,'retry consumes once');
  });
+ test('XL2 obeys the current mercenary primary-shot gate across reload and pause',()=>{
+   const f=fixture(),a=f.actor({ray:true});
+   f.r.控制目标='player';
+   let admitted=false,calls=0;
+   // The AI owns reach/target selection. Exercise its decision at ShootCore's actual entry.
+   a.u.unitAI={data:{permitsPrimaryShot(){calls++;return admitted;}}};
+   check(!f.fire(a)&&calls>0,'rejected mercenary shot reaches the AI boundary');
+   equal([f.shots.length,a.item.value.shot,f.sounds.length],[0,0,0],'veto precedes dispatch, cost and sound');
+   admitted=true;
+   check(f.fire(a),'admission can recover in the same frame');
+   f.tick(3);a.man.换弹标签=true;
+   check(!f.fire(a),'reload blocks the permitted lane');
+   a.man.换弹标签=false;f.r.暂停=true;f.tick(10);
+   check(!f.fire(a),'paused lane stays quiet');
+   equal([f.shots.length,a.item.value.shot],[1,2],'no deferred burst or duplicate cost');
+   f.r.暂停=false;f.tick();
+   check(f.fire(a),'post-reload and post-pause emission resumes');
+   equal([f.shots.length,a.item.value.shot],[2,4],'exactly one new paid ray');
+ });
  test('XL2 ray preserves standard 100ms cadence, bounded 2-round payment and per-equipment voice',()=>{
    const f=fixture(),a=f.actor({ray:true});
    for(let i=0;i<=30;i++){f.fire(a);if(i<30)f.tick();}
@@ -301,7 +320,7 @@ function run({candidateOnly=false}={}){
    f.r.gameworld=f.r.createEmptyMovieClip('gameworld',1);const space=new f.c.WorldDepthSpace(f.r.gameworld);
    f.c.DepthManager.instance=new f.c.DepthManager(f.r.gameworld,undefined,undefined,undefined,space);
    const next=f.actor({ray:true,name:a.u._name});const b={子弹种类:'XL2死亡激光射线',sam4RaySource:next.ref.gunBinding,sam4RayWorld:space,sam4RayEpoch:next.ref.gunBinding.sam4RayVisualEpoch,sam4RayShot:{}};
-   f.beam(next,800,0,b);const state=visual.state,active=visual.getStats().active;visual.tick.call(oldScope);
+   f.beam(next,800,0,b);const state=visual.state,active=visual.getStats().active;oldScope.onFrame();
    check(visual.state===state&&visual.getStats().active===active,'old ordinary callback token rejected');
    visual.reset();equal([visual.getStats().active,visual.getStats().pooled,visual.getStats().subscriptions],[0,0,0],'reset closes pool and subscription');
    check(f.r.gameworld.__sam4DeathRayVisual===undefined,'DepthManager removes owned ground allocation');
@@ -426,7 +445,7 @@ function run({candidateOnly=false}={}){
      const newBullet={子弹种类:'XL2死亡激光射线',sam4RaySource:next.ref.gunBinding,sam4RayWorld:currentSpace,
        sam4RayEpoch:next.ref.gunBinding.sam4RayVisualEpoch,sam4RayShot:{}};
      f.beam(next,600,0,newBullet);const before=[visual.getStats().accepted,f.c.RayVisualBridge.getStats().active];
-     f.beam(a,900,0,old);visual.tick.call(oldState);
+     f.beam(a,900,0,old);oldState.onFrame();
      equal([visual.getStats().accepted,f.c.RayVisualBridge.getStats().active],before,mode+' stale inputs cannot rebuild local or native visuals');
      equal(visual.getStats().active,1,mode+' new owner remains intact');
    }

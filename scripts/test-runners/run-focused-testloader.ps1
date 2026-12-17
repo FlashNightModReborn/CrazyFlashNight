@@ -312,6 +312,7 @@ if ($AutoStopReadOnlyPlayer -or $OwnedReadOnlyHost) {
                 'scripts/类定义/org/flashNight/arki/render/RayVfxManager.as'
                 'scripts/类定义/org/flashNight/arki/bullet/Factory/BulletFactory.as'
                 'scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Lifecycle/BulletLifecycle.as'
+                'scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Lifecycle/UnitBulletLifecycle.as'
                 'scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Lifecycle/Sam4SbcProjectile.as'
                 'scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Queue/BulletQueueProcessor.as'
                 'scripts/类定义/org/flashNight/arki/component/Damage/Sam4SbcDamageManager.as'
