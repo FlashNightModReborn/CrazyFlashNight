@@ -266,9 +266,7 @@ namespace TooltipEngine {
                     result.push(indent, TooltipConstants.LBL_BULLET_TYPE, " → 聚能独芯弹（放弃穿刺，转为单目标实弹）<BR>");
                 }
                 if (statsObj.override.bullet || statsObj.override.bulletrename) {
-                    var bulletDisplay: string = statsObj.override.bulletrename
-                        ? statsObj.override.bulletrename
-                        : statsObj.override.bullet;
+                    var bulletDisplay: string = lookupBulletDisplayName(ctx, statsObj.override.bullet, statsObj.override.bulletrename);
                     result.push(indent, "<FONT COLOR='", TooltipConstants.COL_HL, "'>" + TooltipConstants.TAG_OVERRIDE + " </FONT>");
                     result.push(TooltipConstants.LBL_BULLET_TYPE, " → ", bulletDisplay, "<BR>");
                 }

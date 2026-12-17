@@ -612,9 +612,9 @@ var TooltipEngine;
                     result.push(TooltipEngine.TooltipConstants.LBL_RELOAD_TYPE, "：", finalReloadDisplay, "<BR>");
                 }
             }
-            var baseBullet = data.bulletrename ? data.bulletrename : data.bullet;
+            var baseBullet = TooltipEngine.lookupBulletDisplayName(ctx, data.bullet, data.bulletrename);
             var finalBullet = (equipData && equipData.bullet)
-                ? (equipData.bulletrename ? equipData.bulletrename : equipData.bullet)
+                ? TooltipEngine.lookupBulletDisplayName(ctx, equipData.bullet, equipData.bulletrename)
                 : baseBullet;
             if (finalBullet && !(TooltipEngine.as2NotEqual(nativeOpt, null) && nativeOpt.omitBulletType === true)) {
                 if (equipData && TooltipEngine.as2NotEqual(finalBullet, baseBullet)) {
@@ -1430,10 +1430,13 @@ var TooltipEngine;
                             var bEffects = [];
                             if (bCase.override) {
                                 for (var oKey of TooltipEngine.as2Keys(bCase.override)) {
-                                    if (TooltipEngine.isInternalKey(oKey))
+                                    if (TooltipEngine.isInternalKey(oKey) || (TooltipEngine.as2Equal(oKey, "bulletrename") && bCase.override.bullet))
                                         continue;
                                     var oLabel = TooltipEngine.TooltipConstants.PROPERTY_DICT[oKey] || oKey;
-                                    bEffects.push(oLabel + "→" + bCase.override[oKey]);
+                                    var oVal = TooltipEngine.as2Equal(oKey, "bullet")
+                                        ? TooltipEngine.lookupBulletDisplayName(ctx, bCase.override.bullet, bCase.override.bulletrename)
+                                        : bCase.override[oKey];
+                                    bEffects.push(oLabel + "→" + oVal);
                                     break;
                                 }
                             }
@@ -2931,12 +2934,12 @@ var TooltipEngine;
             var out = { name: String(displayName) };
             if (TooltipEngine.as2NotEqual(clipData.icon, undefined) && TooltipEngine.as2NotEqual(clipData.icon, ""))
                 out.icon = String(clipData.icon);
-            var baseBullet = data.bulletrename ? data.bulletrename : data.bullet;
+            var baseBullet = TooltipEngine.lookupBulletDisplayName(ctx, data.bullet, data.bulletrename);
             var finalBullet = baseBullet;
             if (TooltipEngine.as2NotEqual(baseItem, null) && TooltipEngine.as2NotEqual(baseItem.getData, undefined) && (TooltipEngine.as2Greater(upgradeLevel, 1) || value.mods)) {
                 var bulletData = baseItem.getData().data;
                 if (TooltipEngine.as2NotEqual(bulletData, null) && bulletData.bullet) {
-                    finalBullet = bulletData.bulletrename ? bulletData.bulletrename : bulletData.bullet;
+                    finalBullet = TooltipEngine.lookupBulletDisplayName(ctx, bulletData.bullet, bulletData.bulletrename);
                 }
             }
             if (TooltipEngine.as2NotEqual(finalBullet, null) && TooltipEngine.as2NotEqual(finalBullet, ""))
@@ -3698,7 +3701,7 @@ var TooltipEngine;
             result.push("<font color='" + TooltipEngine.TooltipConstants.COL_HL + "'>" + TooltipEngine.TooltipConstants.LBL_SUBWEAPON_INFO + "</font>");
             result.push("装填", sub.capacity, "发，弹药", sub.reserveName);
             result.push("，冷却", sub.cd / 1000, TooltipEngine.TooltipConstants.SUF_SECOND);
-            result.push("，威力", sub.power, "，子弹", sub.bullet);
+            result.push("，威力", sub.power, "，子弹", TooltipEngine.lookupBulletDisplayName(ctx, sub.bullet, sub.bulletrename));
             if (sub.damageType)
                 result.push("，伤害类型", sub.damageType);
             if (sub.magicType)
@@ -4519,9 +4522,7 @@ var TooltipEngine;
                     result.push(indent, TooltipEngine.TooltipConstants.LBL_BULLET_TYPE, " → 聚能独芯弹（放弃穿刺，转为单目标实弹）<BR>");
                 }
                 if (statsObj.override.bullet || statsObj.override.bulletrename) {
-                    var bulletDisplay = statsObj.override.bulletrename
-                        ? statsObj.override.bulletrename
-                        : statsObj.override.bullet;
+                    var bulletDisplay = TooltipEngine.lookupBulletDisplayName(ctx, statsObj.override.bullet, statsObj.override.bulletrename);
                     result.push(indent, "<FONT COLOR='", TooltipEngine.TooltipConstants.COL_HL, "'>" + TooltipEngine.TooltipConstants.TAG_OVERRIDE + " </FONT>");
                     result.push(TooltipEngine.TooltipConstants.LBL_BULLET_TYPE, " → ", bulletDisplay, "<BR>");
                 }
@@ -5158,6 +5159,17 @@ var TooltipEngine;
     TooltipEngine.isInternalKey = isInternalKey;
     function lookupItem(ctx, name) { return ctx.catalog.items[name]; }
     TooltipEngine.lookupItem = lookupItem;
+    function lookupBulletDisplayName(ctx, bullet, bulletRename) {
+        if (bulletRename)
+            return String(bulletRename);
+        if (!bullet)
+            return '';
+        const key = String(bullet);
+        const map = ctx.catalog.bulletDisplayNames;
+        const mapped = map && Object.prototype.hasOwnProperty.call(map, key) ? map[key] : undefined;
+        return typeof mapped === 'string' && mapped ? mapped : key;
+    }
+    TooltipEngine.lookupBulletDisplayName = lookupBulletDisplayName;
     function isEquipment(ctx, name) {
         if (name === ctx.input.itemName)
             return ctx.projection.isEquipment;
@@ -5208,6 +5220,8 @@ var TooltipEngine;
             if (!isMap(value[field]))
                 throw new TooltipEngine.InputError('invalid_catalog_' + field);
         }
+        if (value.bulletDisplayNames !== undefined && !isMap(value.bulletDisplayNames))
+            throw new TooltipEngine.InputError('invalid_catalog_bulletDisplayNames');
         if (!isMap(value.levelStatList) && !Array.isArray(value.levelStatList))
             throw new TooltipEngine.InputError('invalid_catalog_levels');
     }

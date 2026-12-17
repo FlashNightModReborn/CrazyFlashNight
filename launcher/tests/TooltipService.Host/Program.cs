@@ -388,7 +388,8 @@ internal static partial class Program
                     "tools/tooltip-catalog.cjs",
                     "launcher/scripts/dist/tooltip-catalog-compiler.js",
                     "launcher/scripts/dist/tooltip-bundle.js",
-                    "data/equipment/equipment_config.xml"
+                    "data/equipment/equipment_config.xml",
+                    "data/items/bullets_cases.xml"
                 })
                 {
                     string target = Path.Combine(temp, relative);

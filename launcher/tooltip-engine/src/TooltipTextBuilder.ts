@@ -173,7 +173,7 @@ namespace TooltipEngine {
             result.push("<font color='" + TooltipConstants.COL_HL + "'>" + TooltipConstants.LBL_SUBWEAPON_INFO + "</font>");
             result.push("装填", sub.capacity, "发，弹药", sub.reserveName);
             result.push("，冷却", sub.cd / 1000, TooltipConstants.SUF_SECOND);
-            result.push("，威力", sub.power, "，子弹", sub.bullet);
+            result.push("，威力", sub.power, "，子弹", lookupBulletDisplayName(ctx, sub.bullet, sub.bulletrename));
             if (sub.damageType)
                 result.push("，伤害类型", sub.damageType);
             if (sub.magicType)

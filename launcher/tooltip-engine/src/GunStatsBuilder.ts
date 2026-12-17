@@ -37,9 +37,9 @@ namespace TooltipEngine {
                     result.push(TooltipConstants.LBL_RELOAD_TYPE, "：", finalReloadDisplay, "<BR>");
                 }
             }
-            var baseBullet: string = data.bulletrename ? data.bulletrename : data.bullet;
+            var baseBullet: string = lookupBulletDisplayName(ctx, data.bullet, data.bulletrename);
             var finalBullet: string = (equipData && equipData.bullet)
-                ? (equipData.bulletrename ? equipData.bulletrename : equipData.bullet)
+                ? lookupBulletDisplayName(ctx, equipData.bullet, equipData.bulletrename)
                 : baseBullet;
             if (finalBullet && !(as2NotEqual(nativeOpt, null) && nativeOpt.omitBulletType === true)) {
                 if (equipData && as2NotEqual(finalBullet, baseBullet)) {
