@@ -1,0 +1,542 @@
+{
+  "scene": "CF7 / S06 / B03b / offline art",
+  "default": "B pitched with side-rolled wheel frame",
+  "stage_ref": [
+    2688,
+    680
+  ],
+  "extra_nonwalk_right_px": 128,
+  "world_canvas": [
+    2816,
+    680
+  ],
+  "Horizon": 130,
+  "root_scale": 1,
+  "order_back_to_front": [
+    {
+      "file": "parts/01-light.svg",
+      "order": 1,
+      "native_viewbox_xywh": [
+        0,
+        -130,
+        1376,
+        376
+      ],
+      "origin_svg_xy": [
+        0,
+        0
+      ],
+      "top_left_xy_if_using_full_export": [
+        0,
+        -130
+      ],
+      "host": "skybox",
+      "SpeedRate": 8,
+      "depth": 24,
+      "delay": 2,
+      "skybox_local_pivot": [
+        0,
+        0
+      ],
+      "screen_1664_0_anchor": [
+        -208.0,
+        130
+      ]
+    },
+    {
+      "file": "parts/02-oxide.svg",
+      "order": 2,
+      "native_viewbox_xywh": [
+        0,
+        -130,
+        1600,
+        376
+      ],
+      "origin_svg_xy": [
+        0,
+        0
+      ],
+      "top_left_xy_if_using_full_export": [
+        0,
+        -130
+      ],
+      "host": "skybox",
+      "SpeedRate": 4,
+      "depth": 28,
+      "delay": 1,
+      "skybox_local_pivot": [
+        0,
+        0
+      ],
+      "screen_1664_0_anchor": [
+        -416.0,
+        130
+      ]
+    },
+    {
+      "file": "parts/03-flight.svg",
+      "order": 3,
+      "native_viewbox_xywh": [
+        0,
+        -130,
+        1750,
+        376
+      ],
+      "origin_svg_xy": [
+        0,
+        0
+      ],
+      "top_left_xy_if_using_full_export": [
+        0,
+        -130
+      ],
+      "host": "skybox",
+      "SpeedRate": 3,
+      "depth": 29,
+      "delay": 1,
+      "skybox_local_pivot": [
+        0,
+        0
+      ],
+      "screen_1664_0_anchor": [
+        -554.66666667,
+        130
+      ]
+    },
+    {
+      "file": "parts/04-city.svg",
+      "order": 4,
+      "native_viewbox_xywh": [
+        0,
+        -130,
+        2048,
+        376
+      ],
+      "origin_svg_xy": [
+        0,
+        0
+      ],
+      "top_left_xy_if_using_full_export": [
+        0,
+        -130
+      ],
+      "host": "skybox",
+      "SpeedRate": 2,
+      "depth": 30,
+      "delay": 1,
+      "skybox_local_pivot": [
+        0,
+        0
+      ],
+      "screen_1664_0_anchor": [
+        -832.0,
+        130
+      ]
+    },
+    {
+      "file": "parts/05-asphalt.svg",
+      "order": 5,
+      "native_viewbox_xywh": [
+        0,
+        0,
+        2816,
+        680
+      ],
+      "origin_svg_xy": [
+        0,
+        0
+      ],
+      "top_left_xy_if_using_full_export": [
+        0,
+        0
+      ],
+      "host": "gameworld.背景",
+      "world_pivot": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "parts/06-viaduct.svg",
+      "order": 6,
+      "native_viewbox_xywh": [
+        0,
+        0,
+        2816,
+        680
+      ],
+      "origin_svg_xy": [
+        0,
+        0
+      ],
+      "top_left_xy_if_using_full_export": [
+        0,
+        0
+      ],
+      "host": "gameworld.背景",
+      "world_pivot": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "parts/07-silence.svg",
+      "order": 7,
+      "native_viewbox_xywh": [
+        0,
+        0,
+        2816,
+        680
+      ],
+      "origin_svg_xy": [
+        0,
+        0
+      ],
+      "top_left_xy_if_using_full_export": [
+        0,
+        0
+      ],
+      "host": "gameworld.背景",
+      "world_pivot": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "parts/08-G08.svg",
+      "order": 8,
+      "native_viewbox_xywh": [
+        0,
+        0,
+        2816,
+        680
+      ],
+      "origin_svg_xy": [
+        0,
+        0
+      ],
+      "top_left_xy_if_using_full_export": [
+        0,
+        0
+      ],
+      "host": "gameworld.背景",
+      "world_pivot": [
+        0,
+        0
+      ],
+      "local_reference_point": [
+        1985,
+        295
+      ],
+      "projection": "G08_body_cut"
+    },
+    {
+      "file": "parts/09-foundation.svg",
+      "order": 9,
+      "native_viewbox_xywh": [
+        0,
+        0,
+        2816,
+        680
+      ],
+      "origin_svg_xy": [
+        0,
+        0
+      ],
+      "top_left_xy_if_using_full_export": [
+        0,
+        0
+      ],
+      "host": "gameworld.背景",
+      "world_pivot": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "parts/10-hull.svg",
+      "order": 10,
+      "native_viewbox_xywh": [
+        0,
+        0,
+        2816,
+        680
+      ],
+      "origin_svg_xy": [
+        0,
+        0
+      ],
+      "top_left_xy_if_using_full_export": [
+        0,
+        0
+      ],
+      "host": "gameworld.背景",
+      "world_pivot": [
+        0,
+        0
+      ],
+      "original_pivot_xy": [
+        2954,
+        435
+      ],
+      "pose_pivot_xy": [
+        2515,
+        349
+      ],
+      "arrival_reference_xy": [
+        2371,
+        431
+      ],
+      "rotation_degrees_B": -20,
+      "rotation_degrees_A": -7,
+      "opposite_shoe_xy_offset": [
+        46,
+        -3
+      ]
+    },
+    {
+      "file": "parts/11-loose.svg",
+      "order": 11,
+      "native_viewbox_xywh": [
+        0,
+        0,
+        2816,
+        680
+      ],
+      "origin_svg_xy": [
+        0,
+        0
+      ],
+      "top_left_xy_if_using_full_export": [
+        0,
+        0
+      ],
+      "host": "gameworld.背景",
+      "world_pivot": [
+        0,
+        0
+      ],
+      "post_pose_anchor_xy": [
+        1515,
+        164
+      ],
+      "source_origin_xy": [
+        2160.725,
+        0.17
+      ],
+      "roll_matrix": [
+        1,
+        0.01,
+        0,
+        0.367,
+        0,
+        0
+      ],
+      "approx_x_extent_original_contour": [
+        1515,
+        2134.501
+      ],
+      "alignment": "Rotation and projection only affect artwork. See Ground.json for separate on-ground coordinates."
+    },
+    {
+      "file": "parts/12-fracture.svg",
+      "order": 12,
+      "native_viewbox_xywh": [
+        0,
+        0,
+        2816,
+        680
+      ],
+      "origin_svg_xy": [
+        0,
+        0
+      ],
+      "top_left_xy_if_using_full_export": [
+        0,
+        0
+      ],
+      "host": "gameworld.背景",
+      "world_pivot": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "parts/12b-cold.svg",
+      "order": 13,
+      "native_viewbox_xywh": [
+        0,
+        0,
+        2816,
+        680
+      ],
+      "origin_svg_xy": [
+        0,
+        0
+      ],
+      "top_left_xy_if_using_full_export": [
+        0,
+        0
+      ],
+      "host": "gameworld.背景",
+      "world_pivot": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "parts/12c-settled.svg",
+      "order": 14,
+      "native_viewbox_xywh": [
+        0,
+        0,
+        2816,
+        680
+      ],
+      "origin_svg_xy": [
+        0,
+        0
+      ],
+      "top_left_xy_if_using_full_export": [
+        0,
+        0
+      ],
+      "host": "gameworld.背景",
+      "world_pivot": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "parts/13-rim.svg",
+      "order": 15,
+      "native_viewbox_xywh": [
+        0,
+        0,
+        2816,
+        680
+      ],
+      "origin_svg_xy": [
+        0,
+        0
+      ],
+      "top_left_xy_if_using_full_export": [
+        0,
+        0
+      ],
+      "host": "gameworld.背景",
+      "world_pivot": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "parts/14-lip.svg",
+      "order": 16,
+      "native_viewbox_xywh": [
+        0,
+        0,
+        2816,
+        680
+      ],
+      "origin_svg_xy": [
+        0,
+        0
+      ],
+      "top_left_xy_if_using_full_export": [
+        0,
+        0
+      ],
+      "host": "gameworld.背景 or Foreground, never both",
+      "world_pivot": [
+        0,
+        0
+      ]
+    }
+  ],
+  "assembly": "For a camera C,K, place each sky SVG local root at x=-C/r,y=130-K and world layers at x=-C,y=-K. For an overlaid native-local SVG use local coordinates without subtracting viewBox. Standalone files contain their own defs. Merge children under each transform preserving defs; exclude 03a library symbol, review and options from default.",
+  "widths_before_rotation": {
+    "G08": 670,
+    "W6": 1593,
+    "near_track": 619.501
+  },
+  "proxies_final": {
+    "player": [
+      1862,
+      554
+    ],
+    "bikeA": [
+      2043,
+      404
+    ],
+    "spider": [
+      2267,
+      561
+    ],
+    "bikeB": [
+      2525,
+      511
+    ]
+  },
+  "proxies_approach": {
+    "player": [
+      1430,
+      535
+    ]
+  },
+  "cameras": [
+    {
+      "camera_xy": [
+        1192,
+        0
+      ],
+      "viewport": [
+        1024,
+        576
+      ],
+      "walk_width_in_frame": 1024,
+      "walk_depth_in_frame": 226,
+      "front_in_frame": 136,
+      "front_out_of_frame": 62
+    },
+    {
+      "camera_xy": [
+        1664,
+        0
+      ],
+      "viewport": [
+        1024,
+        576
+      ],
+      "walk_width_in_frame": 954,
+      "walk_depth_in_frame": 226,
+      "front_in_frame": 136,
+      "front_out_of_frame": 62
+    }
+  ],
+  "light_option": [
+    "light-option/09-foundation.svg",
+    "light-option/10-hull.svg",
+    "light-option/12-fracture.svg",
+    "light-option/12b-cold.svg"
+  ],
+  "rollback_B02": {
+    "disable_while_rolling_back": [
+      "parts/09-foundation.svg",
+      "parts/10-hull.svg",
+      "parts/11-loose.svg",
+      "parts/12-fracture.svg",
+      "parts/12b-cold.svg",
+      "parts/12c-settled.svg"
+    ],
+    "restore_before_13_rim": [
+      "rollback-B02/09-W6.svg",
+      "rollback-B02/10-shared.svg",
+      "rollback-B02/11-veins.svg",
+      "rollback-B02/12-echo.svg"
+    ],
+    "note": "For original optional geometry use only rollback-B02/Ground.json and rollback-B02/options. 09-W6 is in rollback-B02."
+  },
+  "static_assembly": "World-B03b.svg contains rows 5-16. Do not load them twice. 03a is a symbol, not an extra layer. Actor previews not for production.",
+  "rollback_B03": "Replace only 11-loose.svg with rollback-B03/11-loose.svg. For the light option restore B03 before substituting the extra four light-option files."
+}

@@ -6,6 +6,7 @@
           <DOMFolderItem name="强化兽化僵尸" itemID="689b71f6-00000c4c" isExpanded="true"/>
           <DOMFolderItem name="重复项目文件夹" itemID="68daa281-00001d86"/>
           <DOMFolderItem name="终结者双持" itemID="6cfd0018-b095af6f"/>
+          <DOMFolderItem name="终结者T700" itemID="6cfd0700-58338a74"/>
      </folders>
      <fonts>
           <DOMFontItem name="Font 27" itemID="6577f78a-00000eca" font="MicrosoftYaHei" size="0" id="27" embeddedCharacters=".LV"/>
@@ -1089,6 +1090,29 @@
           <Include href="终结者双持/行走.xml" itemID="6cfd0018-65b5d7cf"/>
           <Include href="终结者双持/跑.xml" itemID="6cfd0018-d674691c"/>
           <Include href="终结者双持/攻击.xml" itemID="6cfd0018-8226ca02"/>
+          <Include href="敌人-终结者T700.xml" itemID="6cfd0700-38cdf739"/>
+          <Include href="敌人-终结者T700半截.xml" itemID="6cfd0700-1044afca"/>
+          <Include href="敌人-终结者T700禁区型.xml" itemID="6cfd0700-67e267df"/>
+          <Include href="终结者T700/双持-Symbol 128.xml" itemID="6cfd0700-73b7ed47"/>
+          <Include href="终结者T700/双持-Symbol 4.xml" itemID="6cfd0700-1a43d8ac"/>
+          <Include href="终结者T700/双持-Symbol 6.xml" itemID="6cfd0700-76c38a9f"/>
+          <Include href="终结者T700/双持-躯干.xml" itemID="6cfd0700-31a85a42"/>
+          <Include href="终结者T700/双持-躯干-lookChest.xml" itemID="6cfd0700-76e6dc90"/>
+          <Include href="终结者T700/双持-躯干-lookHead.xml" itemID="6cfd0700-0ced79e1"/>
+          <Include href="终结者T700/双持基准.xml" itemID="6cfd0700-3188ca46"/>
+          <Include href="终结者T700/双持瞄准.xml" itemID="6cfd0700-618a94fa"/>
+          <Include href="终结者T700/长枪-lookChest.xml" itemID="6cfd0700-3f894f62"/>
+          <Include href="终结者T700/长枪-lookHead.xml" itemID="6cfd0700-5c619c90"/>
+          <Include href="终结者T700/长枪-reloadGuide.xml" itemID="6cfd0700-733818b9"/>
+          <Include href="终结者T700/长枪-supportLower.xml" itemID="6cfd0700-534626a1"/>
+          <Include href="终结者T700/长枪-supportPalm.xml" itemID="6cfd0700-6aac3b2e"/>
+          <Include href="终结者T700/长枪-supportUpper.xml" itemID="6cfd0700-424198c0"/>
+          <Include href="终结者T700/长枪-triggerLower.xml" itemID="6cfd0700-351a6c8c"/>
+          <Include href="终结者T700/长枪-triggerPalm.xml" itemID="6cfd0700-15752bd5"/>
+          <Include href="终结者T700/长枪-triggerUpper.xml" itemID="6cfd0700-7b60122c"/>
+          <Include href="终结者T700/长枪瞄准.xml" itemID="6cfd0700-00ad947e"/>
+          <Include href="终结者T700断身.xml" itemID="6cfd0700-70ae2aca"/>
+          <Include href="终结者T700近战.xml" itemID="6cfd0700-7237e572"/>
      </symbols>
      <timelines>
           <DOMTimeline name="Scene 1">

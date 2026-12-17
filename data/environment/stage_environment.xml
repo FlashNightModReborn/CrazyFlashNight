@@ -2016,10 +2016,74 @@
         <Ymax>680</Ymax>
         <Width>1730</Width>
         <Height>900</Height>
+        <Door>
+            <Index>1</Index>
+            <Direction>右</Direction>
+            <x0>1320</x0>
+            <y0>342</y0>
+            <x1>1590</x1>
+            <y1>518</y1>
+        </Door>
         <Collision>
-            <Point>1295,250</Point>
+            <Point>1289,250</Point>
             <Point>1590,250</Point>
+            <Point>1590,317</Point>
+            <Point>1524,329</Point>
+            <Point>1414,321</Point>
+            <Point>1350,302</Point>
+            <Point>1289,283</Point>
+        </Collision>
+        <Collision>
+            <Point>1470,545</Point>
+            <Point>1590,531</Point>
             <Point>1590,685</Point>
+            <Point>1540,680</Point>
+            <Point>1450,627</Point>
+            <Point>1434,589</Point>
+        </Collision>
+    </Environment>
+    <Environment>
+        <BackgroundURL>gk24_6_BG.swf</BackgroundURL>
+        <Alignment>true</Alignment>
+        <Xmin>50</Xmin>
+        <Xmax>2618</Xmax>
+        <Ymin>350</Ymin>
+        <Ymax>638</Ymax>
+        <Width>2688</Width>
+        <Height>680</Height>
+        <Horizon>130</Horizon>
+        <DisableSky>true</DisableSky>
+        <Skybox>
+            <url>gk24_6_light.swf</url>
+            <SpeedRate>8</SpeedRate>
+        </Skybox>
+        <Skybox>
+            <url>gk24_6_oxide.swf</url>
+            <SpeedRate>4</SpeedRate>
+        </Skybox>
+        <Skybox>
+            <url>gk24_6_flight.swf</url>
+            <SpeedRate>3</SpeedRate>
+        </Skybox>
+        <Skybox>
+            <url>gk24_6_city.swf</url>
+            <SpeedRate>2</SpeedRate>
+        </Skybox>
+        <!-- 侧倒轮架、右车体分别接至后界。两者间留空，前方 z=440 起全宽可用。 -->
+        <Collision>
+            <Point>1535,349</Point>
+            <Point>2118,349</Point>
+            <Point>2118,377</Point>
+            <Point>2081,394</Point>
+            <Point>1581,394</Point>
+            <Point>1535,376</Point>
+        </Collision>
+        <Collision>
+            <Point>2235,349</Point>
+            <Point>2620,349</Point>
+            <Point>2620,426</Point>
+            <Point>2355,426</Point>
+            <Point>2235,401</Point>
         </Collision>
     </Environment>
     <Environment>

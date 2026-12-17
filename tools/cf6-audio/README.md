@@ -31,7 +31,9 @@ Wings、特种兵及光头保安的死亡片段从自然首帧进入时原先会
 
 ## 来源与资源
 
-原 CF6 SWF 的 SHA-256 为 `b52af10e2dda43332e0b2ffb9549d2fad474f298b9f6c67d848ffc33ff589b01`。只读解析 DefineSound、StartSound、导出表及实例闭包，不改写原文件。[assets.json](assets.json) 绑定 44 份提取资源、soundId、原包元信息与每文件哈希，总计 1,401,498 字节；其中 41 份为原 MP3 载荷，3 份为按原音量包络离线生成的 PCM WAV。加上恢复的旧 WAV，总增量为 45 份、1,537,990 字节。
+原 CF6 SWF 的 SHA-256 为 `b52af10e2dda43332e0b2ffb9549d2fad474f298b9f6c67d848ffc33ff589b01`。只读解析 DefineSound、StartSound、导出表及实例闭包，不改写原文件。[assets.json](assets.json) 绑定 44 份提取资源、soundId、原包元信息与每文件哈希，总计 1,401,498 字节；其中 41 份为原 MP3 载荷，3 份为按原音量包络离线生成的 PCM WAV。加上恢复的旧 WAV 和 MP3 旧名，共 46 份、1,539,966 字节。
+
+前治安官和黑仔的起身动作仍调用 `sound143.mp3`。人物目录按旧文件名收录 `things0/LIBRARY/sound/sound143.mp3`，它和 `CF6_0303.mp3` 是同一段 1,976 字节的原始声音。恢复工具同时查验 XFL 库内路径、CRC、长度、摘要及两份文件的字节。原生预载按文件名解析，每次调用只播放一个 ID。
 
 [legacy-assets.json](legacy-assets.json) 单独绑定旧资源恢复。[audit.py](audit.py) 解码全部新提取音效，检查非空、非静音、有限采样及完整解码；它不是原生输出端听音验收。原 male-zombie 和旧女特工的 CF7 叫声改编保留，通用血肉／金属碰撞继续由正式伤害管线负责。
 

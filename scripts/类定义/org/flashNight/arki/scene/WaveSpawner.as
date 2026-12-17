@@ -41,6 +41,7 @@ class org.flashNight.arki.scene.WaveSpawner {
     private var sceneStage:Number;
     public var scheduleGeneration:Number = 0;
     private var pendingWave:Object;
+    private var arrivals:Object; // 仅由场景演出按需创建，不持有出生票
     // 暂停可能在一次 spawn/event 中建立；恢复只续未完成的子步，不重放快队列。
     private var tickPhase:Number = 0;
 
@@ -62,6 +63,7 @@ class org.flashNight.arki.scene.WaveSpawner {
 
     /** Bind spawn coordinates/depth before Start events; do not start waves here. */
     public function prepareScene(_stageInfo:StageInfo):Void {
+        if (arrivals != null) cancelArrivals();
         sceneManager = SceneManager.instance;
         stageManager = StageManager.instance;
         gameworld = sceneManager.gameworld;
@@ -126,6 +128,7 @@ class org.flashNight.arki.scene.WaveSpawner {
     }
 
     public function close():Void{
+        if (arrivals != null) cancelArrivals();
         pendingWave = null;
         tickPhase = 0;
         scheduleGeneration++;
@@ -459,6 +462,7 @@ class org.flashNight.arki.scene.WaveSpawner {
         // 发布波次结束事件
         org.flashNight.arki.scene.Cf6Type61Service.finishField(gameworld,currentWave+1);
         if (pendingWave !== pending || pending.generation !== scheduleGeneration || !isCurrentScene()) return;
+        if (arrivals != null) cancelArrivals(currentWave);
         gameworld.dispatcher.publish("WaveFinished", currentWave);
         if (pendingWave !== pending) return;
         pending.ready = true;
@@ -480,6 +484,63 @@ class org.flashNight.arki.scene.WaveSpawner {
         else close();
     }
 
+    private static function enemyParameters(attribute:Object, 兵种信息:Object, spawnIndex, side:Number):Object {
+        var enemyPara:Object = ObjectUtil.clone(attribute);
+        enemyPara.等级 = isNaN(兵种信息.Level) ? 1 : Number(兵种信息.Level);
+        enemyPara.兵种名 = null;
+        if (spawnIndex === "front") enemyPara.方向 = "左";
+        if (兵种信息.Parameters) ObjectUtil.cloneParameters(enemyPara, 兵种信息.Parameters);
+        // 登记、准入和实际模板初始化共享同一阵营解释；中立值仍保留。
+        if (side === 1) enemyPara.是否为敌人 = true;
+        else if (side === -1) enemyPara.是否为敌人 = false;
+
+        return enemyPara;
+    }
+
+    /** loadMovie 会清空占位元件。外部演出可在场景实例就绪后再登记。 */
+    public function canPrepareArrival(carrier:MovieClip):Boolean {
+        return isCurrentScene() && !isFinished && gameworld.__noahMotherEncounter == null
+            && carrier != null && carrier._parent === gameworld && gameworld[carrier._name] === carrier
+            && WaveArrival.isCarrierReady(carrier);
+    }
+
+    /**
+     * wave / entry 从 0 开始。同一条单体预约只交给一个载具，显式确认其模板兼容。
+     * 不提前消费时间轮、限流、关卡事件、出生票或随机坐标；不可接管时返回 null。
+     */
+    public function prepareArrival(carrier:MovieClip, wave:Number, entry:Number, linkage:String, dir:String):WaveArrival {
+        if (!canPrepareArrival(carrier) || wave !== Math.floor(wave) || wave < currentWave || wave >= totalWave
+                || entry !== Math.floor(entry) || entry < 0 || entry + 1 >= waveInfo[wave].length) return null;
+        var info:Object = waveInfo[wave][entry + 1];
+        if (info == null || info.Attribute.兵种名 !== linkage || !linkage || Number(info.Quantity) !== 1
+                || WaveSpawnLedger.faction(info) !== 1 || info.InstanceName || info.TriggerEvent.EventName
+                || info.DifficultyMin || info.DifficultyMax || info.Parameters.cf6FixedSlots !== undefined) return null;
+        var key:String = wave + "_" + entry;
+        if (arrivals == null) arrivals = {};
+        var current:WaveArrival = arrivals[key];
+        if (current != null && !current.closed) return current.heldBy(carrier) ? current : null;
+        var params:Object = enemyParameters(info.Attribute, info, info.SpawnIndex, 1);
+        if (params.登场动画 || params.focusHudRole || params.__waveSpawnTicket != undefined
+                || gameworld[info.Attribute.名字 + "_" + wave + "_" + (entry + 1) + "_1"] != undefined) return null;
+        var slot:WaveArrival = new WaveArrival(carrier, wave, entry, scheduleGeneration, linkage, dir);
+        if (!slot.load(params)) {
+            slot.cancel();
+            return null;
+        }
+        arrivals[key] = slot;
+        return slot;
+    }
+
+    private function cancelArrivals(through:Number):Void {
+        for (var key:String in arrivals) {
+            var slot:WaveArrival = arrivals[key];
+            if (through != undefined && slot.wave > through) continue;
+            delete arrivals[key];
+            slot.cancel();
+        }
+        if (through == undefined) arrivals = null;
+    }
+
     public function spawn(attribute:Object, index:Number, waveIndex:Number, quantity:Number, spawnOrdinal:Number):Boolean{
         if (!isCurrentScene() || isFinished) return false;
         var generation:Number = scheduleGeneration;
@@ -499,15 +560,7 @@ class org.flashNight.arki.scene.WaveSpawner {
         if (!WaveSpawnLedger.canSpawn(gameworld, spawnPiontInstance, side, managed,
                 stageInfo.basicInfo.AllyQuantityMax, localPoint ? spawnPiontInstance.QuantityMax : 0)) return false;
 
-        var enemyPara:Object = ObjectUtil.clone(attribute);
-        enemyPara.等级 = isNaN(兵种信息.Level) ? 1 : Number(兵种信息.Level);
-        enemyPara.兵种名 = null;
-        if (spawnIndex === "front") enemyPara.方向 = "左";
-        if (兵种信息.Parameters) ObjectUtil.cloneParameters(enemyPara, 兵种信息.Parameters);
-        // 登记、准入和实际模板初始化共享同一阵营解释；中立值仍保留。
-        if (side === 1) enemyPara.是否为敌人 = true;
-        else if (side === -1) enemyPara.是否为敌人 = false;
-
+        var enemyPara:Object = enemyParameters(attribute, 兵种信息, spawnIndex, side);
         var instanceName:String;
         if (兵种信息.InstanceName) {
             instanceName = 兵种信息.InstanceName;
@@ -633,6 +686,16 @@ class org.flashNight.arki.scene.WaveSpawner {
         initObject._x = x;
         initObject._y = y;
 
+        if (arrivals != null && initObject.__waveSpawnTicket != undefined) {
+            var key:String = (initObject.cf6SpawnWave - 1) + "_" + initObject.cf6SpawnEntry;
+            var slot:WaveArrival = arrivals[key];
+            if (slot != null) {
+                delete arrivals[key];
+                var arrived:MovieClip = slot.admit(id, instanceName, initObject);
+                if (arrived != null) return arrived;
+                slot.cancel();
+            }
+        }
         return _root.加载游戏世界人物(id, instanceName, gameworld.getNextHighestDepth(), initObject);
     }
 

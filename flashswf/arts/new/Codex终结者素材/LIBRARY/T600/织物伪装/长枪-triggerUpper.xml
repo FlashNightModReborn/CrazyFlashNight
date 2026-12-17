@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="T600/织物伪装/长枪-triggerUpper" itemID="6cfd0600-7871ac5b">
+  <timeline>
+    <DOMTimeline name="长枪-triggerUpper">
+      <layers>
+        <DOMLayer name="分件" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements><DOMSymbolInstance libraryItemName="T600/织物伪装/织物伪装-s004" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.37451171875" b="0.0386810302734375" c="-0.0386810302734375" d="0.37451171875" tx="87.85" ty="28.7"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

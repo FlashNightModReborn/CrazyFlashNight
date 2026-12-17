@@ -11,7 +11,13 @@ for row in config['files']:
     source=ROOT/row['source'];target=ROOT/row['target'];data=source.read_bytes()
     assert hashlib.sha256(data).hexdigest()==row['sha256'] and len(data)==row['bytes']
     assert zlib.crc32(data)&0xffffffff==row['sourceCrc32']
-    metadata=E.parse(str(ROOT/row['sourceMetadata'])).find('.//x:DOMSoundItem[@name="'+source.name+'"]',NS)
+    document=ROOT/row['sourceMetadata']
+    library_name=source.relative_to(document.parent/'LIBRARY').as_posix()
+    metadata=E.parse(str(document)).find('.//x:DOMSoundItem[@name="'+library_name+'"]',NS)
+    assert metadata is not None,library_name
+    if 'sameAs' in row:
+        assert (ROOT/row['sameAs']).read_bytes()==data,'Legacy linkage differs from canonical SFX'
+        assert target.name==source.name
     assert int(metadata.get('externalFileCRC32'))==row['sourceCrc32'] and int(metadata.get('externalFileSize'))==row['bytes']
     if args.write:
         if target.exists():assert target.read_bytes()==data,'Preserve an independently supplied SFX'

@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="T600/共用/共用-元件127" itemID="6cfd0600-a7b77665">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="T600/共用/共用-元件127" itemID="6cfd0600-27b77665">
   <timeline>
     <DOMTimeline name="共用-元件127">
       <layers>
@@ -16,14 +16,19 @@
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent(load){
-   this.基本款._visible = 0;
-   var 长枪 = _parent._parent._parent.长枪_装扮;
-   if(长枪 != undefined)
-   {
-      // 与人形怪/二足机器人共用标准 placement 注册，使生命周期
-      // 稳定获得 unit.长枪_引用，并在换装重建时正确发布就绪事件。
-      _root.装备引用配置.配置装扮(this,长枪,"装扮","长枪_引用");
-   }
+    var unit = _parent._parent._parent;
+    if (unit.tnMount) {
+        unit.tnMount(this, "长枪");
+    } else {
+       this.基本款._visible = 0;
+       var 长枪 = _parent._parent._parent.长枪_装扮;
+       if(长枪 != undefined)
+       {
+          // 与人形怪/二足机器人共用标准 placement 注册，使生命周期
+          // 稳定获得 unit.长枪_引用，并在换装重建时正确发布就绪事件。
+          _root.装备引用配置.配置装扮(this,长枪,"装扮","长枪_引用");
+       }
+    }
 }
 ]]></script>
                   </Actionscript>

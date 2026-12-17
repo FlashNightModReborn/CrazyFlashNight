@@ -10,7 +10,12 @@ PRESETS=json.loads((V.ROOT/'data/environment/scene_lights.v1.json').read_text(en
 
 class SceneLightValidationTests(unittest.TestCase):
     def test_live_candidate_references(self):
-        rows=V.validate_tree();self.assertEqual(len(rows),18)
+        rows=V.validate_tree()
+        # 编号从 0 开始。4 是撤离通道，5 是升降机房，两处都不挂载具灯。6 是室外终战。
+        zone='data/stages/地下2层/深入禁区.xml'
+        self.assertEqual(len([r for r in rows if r['path']!=zone]),18)
+        self.assertCountEqual([(r['scope'],r['lights']) for r in rows if r['path']==zone],
+                              [('SubStage '+str(i),1) for i in (0,1,2,3,6)])
         coil_scopes={r['scope'] for r in rows if r['path']=='data/stages/基地房顶/基地.xml' and r['lights']==1}
         self.assertEqual(coil_scopes,{'SubStage 1','SubStage 2'})
         self.assertIn(9,[r['lights'] for r in rows])
