@@ -2,8 +2,8 @@
   "schema": "cf7.transition-cinema.v2",
   "version": 2,
   "budgetBytes": 6291456,
-  "totalBgBytes": 1603816,
-  "bgCount": 25,
+  "totalBgBytes": 2150364,
+  "bgCount": 34,
   "portraitCount": 24,
   "sectors": {
     "a_corps": {
@@ -24,13 +24,12 @@
       "portraitGlaze": "rgba(96, 174, 120, 0.06)",
       "backgrounds": [
         "base_gate_hospital",
-        "fallen_sewer_gate"
+        "fallen_sewer_gate",
+        "base_gate_waterworks",
+        "base_gate_bus_yard",
+        "base_gate_ring_road"
       ],
-      "guestPool": [
-        "The Girl",
-        "幸存老兵",
-        "前治安官"
-      ]
+      "guestPool": []
     },
     "blackiron": {
       "name": "黑铁会总部",
@@ -39,7 +38,10 @@
       "backgrounds": [
         "blackiron_gate",
         "blackiron_sanctum",
-        "blackiron_dragon_hall"
+        "blackiron_dragon_hall",
+        "blackiron_tiger_hall",
+        "blackiron_phoenix_hall",
+        "blackiron_training_court"
       ],
       "guestPool": []
     },
@@ -54,9 +56,7 @@
         "fallen_market",
         "fallen_bar_alley"
       ],
-      "guestPool": [
-        "The Girl"
-      ]
+      "guestPool": []
     },
     "bandits": {
       "name": "游寇与通缉犯势力",
@@ -77,8 +77,7 @@
       "backgrounds": [
         "university_campus"
       ],
-      "guestPool": [],
-      "disabled": true
+      "guestPool": []
     },
     "warlord": {
       "name": "莱昂利亚自由革命军（军阀）",
@@ -87,7 +86,10 @@
       "backgrounds": [
         "warlord_frontbase",
         "warlord_citadel",
-        "desert_depot"
+        "desert_depot",
+        "warlord_fallen_outpost",
+        "warlord_armor_compound",
+        "warlord_industry"
       ],
       "guestPool": []
     },
@@ -101,8 +103,7 @@
       ],
       "guestPool": [
         "general",
-        "前治安官",
-        "幸存老兵"
+        "前治安官"
       ]
     },
     "noah_skynet": {
@@ -124,12 +125,9 @@
         "southern_forest"
       ],
       "guestPool": [
-        "artist",
-        "幸存老兵",
-        "The Girl",
-        "Boy",
-        "King",
-        "Pig"
+        "忍者BOSS",
+        "general",
+        "牛仔"
       ]
     }
   },
@@ -194,6 +192,36 @@
       "sha256": "f06618196d7995f4ace207cfbe4ddb22b2ee537622bbc956be45539e02486a4b",
       "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
     },
+    "base_gate_waterworks": {
+      "file": "bg/base_gate_waterworks.webp",
+      "title": "废城外围 · 废弃水务泵站",
+      "sector": "wasteland_outbreak",
+      "width": 1280,
+      "height": 720,
+      "bytes": 42320,
+      "sha256": "6eed0a1361f42e944ccff0b8630d3b0bf89fb7952cea3f1118e28776643d0ab7",
+      "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
+    },
+    "base_gate_bus_yard": {
+      "file": "bg/base_gate_bus_yard.webp",
+      "title": "废城外围 · 废弃公交枢纽",
+      "sector": "wasteland_outbreak",
+      "width": 1280,
+      "height": 720,
+      "bytes": 61132,
+      "sha256": "8b85e6d6aab931f12fd593e966ef1932904a69d78c9d50b60512881a7f8a4520",
+      "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
+    },
+    "base_gate_ring_road": {
+      "file": "bg/base_gate_ring_road.webp",
+      "title": "废城外围 · 环城高架废墟",
+      "sector": "wasteland_outbreak",
+      "width": 1280,
+      "height": 720,
+      "bytes": 99444,
+      "sha256": "9b5c776372c11d56edec149668d64bdf4a9505a85e46201a9a7aa8dcb4c72d20",
+      "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
+    },
     "blackiron_gate": {
       "file": "bg/blackiron_gate.webp",
       "title": "黑铁会总部 · 山门大道",
@@ -222,6 +250,36 @@
       "height": 720,
       "bytes": 62156,
       "sha256": "d4a90baf19959768049976734422f19e7be44c338e2c330751dd39d52a752ce0",
+      "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
+    },
+    "blackiron_tiger_hall": {
+      "file": "bg/blackiron_tiger_hall.webp",
+      "title": "黑铁会总部 · 翅虎堂",
+      "sector": "blackiron",
+      "width": 1280,
+      "height": 720,
+      "bytes": 83774,
+      "sha256": "65535ffc768dbcecc026c30487cb43d80e1848802abd3758d78e1f3ff3436fc4",
+      "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
+    },
+    "blackiron_phoenix_hall": {
+      "file": "bg/blackiron_phoenix_hall.webp",
+      "title": "黑铁会总部 · 火凤堂",
+      "sector": "blackiron",
+      "width": 1280,
+      "height": 720,
+      "bytes": 60290,
+      "sha256": "3f77aa66a817d3eaec69c1ebdb24ae677f8451916063fdd051c63b065cd17366",
+      "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
+    },
+    "blackiron_training_court": {
+      "file": "bg/blackiron_training_court.webp",
+      "title": "黑铁会总部 · 练武偏院",
+      "sector": "blackiron",
+      "width": 1280,
+      "height": 720,
+      "bytes": 58486,
+      "sha256": "94dfecdb2819c1ff81524982a2c0841577faa535625af50e9a5d55c75342eddb",
       "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
     },
     "fallen_street": {
@@ -292,8 +350,7 @@
       "height": 720,
       "bytes": 74880,
       "sha256": "b86db61f218837928f7b3140ce1e544088bc8f59ff4f2381b5601dd534d1d0a5",
-      "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)",
-      "disabled": true
+      "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
     },
     "warlord_frontbase": {
       "file": "bg/warlord_frontbase.webp",
@@ -323,6 +380,36 @@
       "height": 720,
       "bytes": 39148,
       "sha256": "d0364d7064c1d03cc5f91509db8c43f8274a833a0bbf517bbadcabf53a76ad96",
+      "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
+    },
+    "warlord_fallen_outpost": {
+      "file": "bg/warlord_fallen_outpost.webp",
+      "title": "莱昂利亚军阀 · 荒漠临时哨所",
+      "sector": "warlord",
+      "width": 1280,
+      "height": 720,
+      "bytes": 47574,
+      "sha256": "ce6eb811dbfe667fbb1d8b3c35342b11d3720499a26636f3cc941acb2565235a",
+      "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
+    },
+    "warlord_armor_compound": {
+      "file": "bg/warlord_armor_compound.webp",
+      "title": "莱昂利亚军阀 · 装甲营地",
+      "sector": "warlord",
+      "width": 1280,
+      "height": 720,
+      "bytes": 38406,
+      "sha256": "031268b900432580f6cae11a7e03f3d8cd1dcd9f200c8b61db6f68cf9698036f",
+      "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
+    },
+    "warlord_industry": {
+      "file": "bg/warlord_industry.webp",
+      "title": "莱昂利亚军阀 · 军工制造厂",
+      "sector": "warlord",
+      "width": 1280,
+      "height": 720,
+      "bytes": 55122,
+      "sha256": "2e8c91aad938ba60d001bce30656445597c7455075f234925b23f30e7578f35a",
       "bgFilter": "contrast(1.06) saturate(0.92) brightness(0.94)"
     },
     "constitutional_hq": {
@@ -607,7 +694,7 @@
     },
     "前治安官": {
       "uri": "assets/dialogue-portraits/external/p_dc4f9eb56dfb/e_7cda072d452b.webp",
-      "sector": "a_corps",
+      "sector": "wasteland_outbreak",
       "crop": {
         "x": 169,
         "y": 155,
@@ -615,9 +702,11 @@
         "h": 663
       },
       "preferredBackgrounds": [
-        "base_gate_checkpoint",
-        "acorp_trial_plant",
-        "base_citadel"
+        "base_gate_hospital",
+        "fallen_sewer_gate",
+        "base_gate_waterworks",
+        "base_gate_bus_yard",
+        "base_gate_ring_road"
       ],
       "layout": {
         "targetHeight": 544,
@@ -637,7 +726,7 @@
     },
     "学生妹": {
       "uri": "assets/dialogue-portraits/external/p_d4de374c952d/e_7cda072d452b.webp",
-      "sector": "a_corps",
+      "sector": "university",
       "crop": {
         "x": 261,
         "y": 149,
@@ -645,10 +734,7 @@
         "h": 666
       },
       "preferredBackgrounds": [
-        "base_citadel",
-        "base_gate_checkpoint",
-        "base_gate_metro",
-        "acorp_trial_plant"
+        "university_campus"
       ],
       "layout": {
         "targetHeight": 556,
@@ -720,7 +806,7 @@
     },
     "丽丽丝": {
       "uri": "assets/dialogue-portraits/external/p_f3c00d063a27/e_7cda072d452b.webp",
-      "sector": "wasteland_outbreak",
+      "sector": "a_corps",
       "crop": {
         "x": 244,
         "y": 156,
@@ -728,8 +814,10 @@
         "h": 655
       },
       "preferredBackgrounds": [
-        "base_gate_hospital",
-        "fallen_sewer_gate"
+        "base_citadel",
+        "base_gate_checkpoint",
+        "base_gate_metro",
+        "acorp_trial_plant"
       ],
       "layout": {
         "targetHeight": 556,
@@ -746,7 +834,7 @@
     },
     "格格巫": {
       "uri": "assets/dialogue-portraits/external/p_b5e7b14bc845/e_7cda072d452b.webp",
-      "sector": "wasteland_outbreak",
+      "sector": "a_corps",
       "crop": {
         "x": 280,
         "y": 115,
@@ -754,8 +842,10 @@
         "h": 697
       },
       "preferredBackgrounds": [
-        "base_gate_hospital",
-        "fallen_sewer_gate"
+        "base_citadel",
+        "base_gate_checkpoint",
+        "base_gate_metro",
+        "acorp_trial_plant"
       ],
       "layout": {
         "targetHeight": 556,
@@ -782,7 +872,10 @@
       "preferredBackgrounds": [
         "blackiron_sanctum",
         "blackiron_dragon_hall",
-        "blackiron_gate"
+        "blackiron_tiger_hall",
+        "blackiron_phoenix_hall",
+        "blackiron_gate",
+        "blackiron_training_court"
       ],
       "layout": {
         "targetHeight": 556,
@@ -812,7 +905,8 @@
       },
       "preferredBackgrounds": [
         "blackiron_dragon_hall",
-        "blackiron_sanctum"
+        "blackiron_sanctum",
+        "blackiron_training_court"
       ],
       "layout": {
         "targetHeight": 440,
@@ -841,8 +935,8 @@
         "h": 728
       },
       "preferredBackgrounds": [
+        "blackiron_phoenix_hall",
         "blackiron_sanctum",
-        "blackiron_dragon_hall",
         "blackiron_gate"
       ],
       "layout": {
@@ -871,8 +965,8 @@
         "h": 684
       },
       "preferredBackgrounds": [
-        "blackiron_sanctum",
-        "blackiron_dragon_hall",
+        "blackiron_tiger_hall",
+        "blackiron_training_court",
         "blackiron_gate"
       ],
       "layout": {
@@ -1015,7 +1109,11 @@
       },
       "preferredBackgrounds": [
         "warlord_citadel",
-        "warlord_frontbase"
+        "warlord_frontbase",
+        "warlord_armor_compound",
+        "warlord_industry",
+        "warlord_fallen_outpost",
+        "desert_depot"
       ],
       "layout": {
         "targetHeight": 544,
