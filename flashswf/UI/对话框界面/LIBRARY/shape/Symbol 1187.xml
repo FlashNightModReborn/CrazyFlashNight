@@ -1,62 +1,109 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="shape/Symbol 1187" itemID="6597607e-000008a4" symbolType="graphic" lastModified="1797431477">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="shape/Symbol 1187" itemID="6597607e-000008a4" symbolType="graphic" lastModified="1797521554">
   <timeline>
     <DOMTimeline name="Symbol 1187">
       <layers>
-        <DOMLayer name="图层 2" color="#9933CC" current="true" isSelected="true">
+        <DOMLayer name="图层 4" color="#FF4FFF">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
                 <DOMShape>
                   <fills>
                     <FillStyle index="1">
-                      <SolidColor color="#EBB498"/>
-                    </FillStyle>
-                    <FillStyle index="2">
-                      <SolidColor color="#9E7157"/>
-                    </FillStyle>
-                    <FillStyle index="3">
-                      <SolidColor color="#CE8D68"/>
-                    </FillStyle>
-                    <FillStyle index="4">
-                      <SolidColor color="#DB9B73"/>
-                    </FillStyle>
-                    <FillStyle index="5">
                       <SolidColor color="#5E5E5E"/>
                     </FillStyle>
-                    <FillStyle index="6">
+                    <FillStyle index="2">
                       <SolidColor color="#424242"/>
-                    </FillStyle>
-                    <FillStyle index="7">
-                      <SolidColor color="#C88962"/>
-                    </FillStyle>
-                    <FillStyle index="8">
-                      <SolidColor color="#D69575"/>
-                    </FillStyle>
-                    <FillStyle index="9">
-                      <SolidColor color="#C08060"/>
-                    </FillStyle>
-                    <FillStyle index="10">
-                      <SolidColor color="#E9A47D"/>
-                    </FillStyle>
-                    <FillStyle index="11">
-                      <SolidColor color="#CC8B66"/>
-                    </FillStyle>
-                    <FillStyle index="12">
-                      <SolidColor color="#D4946C"/>
                     </FillStyle>
                   </fills>
                   <strokes>
                     <StrokeStyle index="1">
                       <SolidStroke scaleMode="normal" weight="0.8">
                         <fill>
-                          <SolidColor color="#4F2A11"/>
+                          <SolidColor/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge fillStyle1="1" strokeStyle="1" edges="!-709 71[-709 70 -707 70!-707 70[-609 6 -527 -41!-527 -41[-506 -53 -486 -64!-486 -64[-463 -76 -442 -87!-442 -87[-346 -137 -283 -152!-283 -152[6 -265 531 -89!531 -89[603 -73 671 -65!671 -65[696 -62 721 -59!721 -59[779 -56 834 -58!834 -58
+[930 -63 1010 -89!1010 -89[1232 -170 1388 -163!1388 -163[1466 10 1458 148"/>
+                    <Edge fillStyle1="2" strokeStyle="1" edges="
+!1458 148[1444 391 1169 524!1169 524[1106 544 1052 548!1052 548[1017 606 1020 664!1020 664|999 677!999 677[973 683 934 677"/>
+                    <Edge fillStyle1="1" strokeStyle="1" edges="
+!934 677[902 672 859 660!859 660[837 657 815 655!815 655[788 653 762 651!762 651[731 649 701 649!701 649[671 646 639 648!639 648[606 648 572 649!572 649[512 651 453 657!453 657[406 662 360 668!360 668[78 730 -473 656"/>
+                    <Edge fillStyle1="2" strokeStyle="1" edges="
+!-473 656[-548 630 -600 653!-600 653|-932 191!-932 191[-772 111 -709 71"/>
+                    <Edge fillStyle0="1" fillStyle1="2" edges="
+!725 163|850 198!850 198|776 231!776 231[1018 424 1307 327!1307 327[1411 274 1458 148"/>
+                    <Edge fillStyle0="2" fillStyle1="1" edges="
+!-411 207[-281 544 10 611!10 611[302 677 576 480!576 480[708 460 800 524!800 524|893 557!893 557[934 627 934 677"/>
+                    <Edge fillStyle0="2" fillStyle1="2" strokeStyle="1" edges="
+!725 163[695 291 583 411!583 411[675 380 790 433!790 433[748 384 718 312"/>
+                    <Edge fillStyle0="1" fillStyle1="2" edges="
+!-475 5[-206 432 230 400!230 400[489 348 644 231!644 231|576 231!576 231|725 163"/>
+                    <Edge fillStyle0="1" fillStyle1="1" strokeStyle="1" edges="
+!725 163[747 71 726 -25"/>
+                    <Edge fillStyle0="2" fillStyle1="2" strokeStyle="1" edges="
+!583 411[568 428 551 443!551 443[22 761 -336 330!-336 330[-379 274 -411 207!1052 548[891 560 790 433"/>
+                    <Edge fillStyle0="1" fillStyle1="2" strokeStyle="1" edges="
+!-411 207[-454 115 -475 5"/>
+                    <Edge fillStyle0="2" fillStyle1="1" edges="
+!-473 656[-655 429 -709 71"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="图层 3" color="#FF800A" current="true" isSelected="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape>
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#9E7157"/>
+                    </FillStyle>
+                    <FillStyle index="2">
+                      <SolidColor color="#EBB498"/>
+                    </FillStyle>
+                    <FillStyle index="3">
+                      <SolidColor color="#DB9B73"/>
+                    </FillStyle>
+                    <FillStyle index="4">
+                      <SolidColor color="#CE8D68"/>
+                    </FillStyle>
+                    <FillStyle index="5">
+                      <SolidColor color="#D69575"/>
+                    </FillStyle>
+                    <FillStyle index="6">
+                      <SolidColor color="#C88962"/>
+                    </FillStyle>
+                    <FillStyle index="7">
+                      <SolidColor color="#C08060"/>
+                    </FillStyle>
+                    <FillStyle index="8">
+                      <SolidColor color="#E9A47D"/>
+                    </FillStyle>
+                    <FillStyle index="9">
+                      <SolidColor color="#CC8B66"/>
+                    </FillStyle>
+                    <FillStyle index="10">
+                      <SolidColor color="#D4946C"/>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke scaleMode="normal" weight="0.4">
+                        <fill>
+                          <SolidColor color="#BF8764"/>
                         </fill>
                       </SolidStroke>
                     </StrokeStyle>
                     <StrokeStyle index="2">
                       <SolidStroke scaleMode="normal" weight="0.8">
                         <fill>
-                          <SolidColor color="#CC8B66"/>
+                          <SolidColor color="#4F2A11"/>
                         </fill>
                       </SolidStroke>
                     </StrokeStyle>
@@ -70,33 +117,19 @@
                     <StrokeStyle index="4">
                       <SolidStroke scaleMode="normal" weight="0.4">
                         <fill>
-                          <SolidColor color="#BF8764"/>
+                          <SolidColor color="#C08060"/>
                         </fill>
                       </SolidStroke>
                     </StrokeStyle>
                     <StrokeStyle index="5">
                       <SolidStroke scaleMode="normal" weight="0.8">
                         <fill>
-                          <SolidColor/>
+                          <SolidColor color="#9E7157"/>
                         </fill>
                       </SolidStroke>
                     </StrokeStyle>
                     <StrokeStyle index="6">
                       <SolidStroke scaleMode="normal" weight="0.4">
-                        <fill>
-                          <SolidColor color="#C08060"/>
-                        </fill>
-                      </SolidStroke>
-                    </StrokeStyle>
-                    <StrokeStyle index="7">
-                      <SolidStroke scaleMode="normal" weight="0.4">
-                        <fill>
-                          <SolidColor color="#9E7157"/>
-                        </fill>
-                      </SolidStroke>
-                    </StrokeStyle>
-                    <StrokeStyle index="8">
-                      <SolidStroke scaleMode="normal" weight="0.8">
                         <fill>
                           <SolidColor color="#9E7157"/>
                         </fill>
@@ -104,93 +137,147 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge fillStyle1="1" edges="!1021 -1369[1196 -1294 1262 -1044!1262 -1044[1328 -795 1321 -582!1321 -582[1317 -458 1305 -441"/>
-                    <Edge fillStyle1="1" strokeStyle="1" edges="!1305 -441[1350 -376 1373 -308"/>
-                    <Edge fillStyle1="5" strokeStyle="5" edges="!1373 -308[1451 -135 1443 3"/>
-                    <Edge fillStyle1="6" strokeStyle="5" edges="!1443 3[1429 246 1154 379!1154 379[1091 399 1037 403!1037 403[1002 461 1005 519!1005 519|984 532"/>
-                    <Edge fillStyle1="7" strokeStyle="1" edges="!984 532[965 737 876 1022!876 1022[859 1132 865 1240"/>
-                    <Edge fillStyle1="7" edges="!865 1240|865 1241"/>
-                    <Edge fillStyle1="1" strokeStyle="1" edges="!865 1241[867 1325 887 1409!887 1409[932 1556 967 1709"/>
-                    <Edge fillStyle1="7" strokeStyle="1" edges="!967 1709[1020 1932 1051 2167"/>
-                    <Edge fillStyle1="1" strokeStyle="1" edges="!1051 2167[1050 2168 1051 2169!1051 2169[1069 2260 1008 2310!1008 2310[902 2383 753 2445"/>
-                    <Edge fillStyle1="10" strokeStyle="1" edges="!753 2445|672 2480"/>
-                    <Edge fillStyle1="1" strokeStyle="1" edges="!672 2480[458 2556 118 2464"/>
-                    <Edge fillStyle1="10" strokeStyle="1" edges="!118 2464|9 2428"/>
-                    <Edge fillStyle1="1" strokeStyle="1" edges="!9 2428[-323 2325 -743 2169!-743 2169[-806 2142 -837 2103"/>
-                    <Edge fillStyle1="12" strokeStyle="1" edges="!-837 2103[-884 2045 -858 1959!-858 1959|-780 1824!-780 1824[-716 1560 -485 1215!-485 1215[-374 933 -615 508"/>
-                    <Edge fillStyle1="6" strokeStyle="5" edges="!-615 508|-947 46"/>
-                    <Edge fillStyle1="11" strokeStyle="1" edges="!-947 46|-1277 -541"/>
-                    <Edge fillStyle1="11" edges="!-1277 -541[-1311 -641 -1321 -840!-1321 -840[-1331 -1040 -1119 -1242"/>
-                    <Edge fillStyle1="1" edges="!-1119 -1242[-1059 -1302 -971 -1353"/>
-                    <Edge fillStyle1="1" strokeStyle="1" edges="!-971 -1353[-908 -1365 -843 -1360!-843 -1360[-630 -1465 -459 -1632!-459 -1632[-348 -1848 -349 -2098"/>
-                    <Edge fillStyle1="3" strokeStyle="1" edges="!-349 -2098[-350 -2203 -372 -2314"/>
-                    <Edge fillStyle1="3" edges="!-372 -2314[-287 -2341 -202 -2333"/>
-                    <Edge fillStyle1="2" edges="!-202 -2333[-89 -2324 16 -2283!16 -2283[289 -2179 278 -1932"/>
-                    <Edge fillStyle1="2" strokeStyle="1" edges="!278 -1932[265 -1685 249 -1629"/>
-                    <Edge fillStyle1="3" strokeStyle="1" edges="!249 -1629[230 -1561 224 -1495"/>
-                    <Edge fillStyle1="4" strokeStyle="1" edges="!224 -1495[375 -1340 700 -1350"/>
-                    <Edge fillStyle1="1" strokeStyle="1" edges="!700 -1350[922 -1380 1021 -1369"/>
-                    <Edge fillStyle0="1" fillStyle1="1" strokeStyle="2" edges="!249 -1256|247 -1262!247 -1262[247 -1263 246 -1264"/>
-                    <Edge fillStyle0="1" fillStyle1="3" edges="!246 -1264[209 -1374 160 -1485!160 -1485[-30 -1596 -123 -1882!-123 -1882[-184 -2001 -219 -2125!-219 -2125[-274 -2198 -349 -2098"/>
-                    <Edge fillStyle0="3" fillStyle1="1" strokeStyle="2" edges="!246 -1264[240 -1285 237 -1307"/>
-                    <Edge fillStyle0="3" fillStyle1="4" strokeStyle="2" edges="!237 -1307[217 -1399 224 -1495"/>
-                    <Edge fillStyle0="1" fillStyle1="1" strokeStyle="3" edges="!39 -1184[103 -1173 157 -1109!157 -1109|192 -1109"/>
-                    <Edge fillStyle0="4" fillStyle1="1" edges="!84 -1137[-47 -1163 -178 -1169!-178 -1169|164 -1043!164 -1043[142 -1098 84 -1137!316 -1047|453 -1132!453 -1132|340 -1096!340 -1096[325 -1072 316 -1047"/>
-                    <Edge fillStyle0="1" fillStyle1="1" strokeStyle="3" edges="!278 -1101[257 -1169 375 -1190"/>
-                    <Edge fillStyle0="1" fillStyle1="4" edges="!375 -1190|237 -1307"/>
-                    <Edge fillStyle0="4" fillStyle1="1" edges="!729 -1173[658 -1131 551 -1121!551 -1121[656 -1105 729 -1024!729 -1024[700 -1093 729 -1173!581 -1217|700 -1350"/>
-                    <Edge fillStyle0="1" fillStyle1="1" strokeStyle="4" edges="!581 -1217[588 -1220 595 -1223"/>
-                    <Edge fillStyle0="4" fillStyle1="1" strokeStyle="3" edges="!375 -1190[516 -1192 581 -1217"/>
-                    <Edge fillStyle0="1" fillStyle1="1" strokeStyle="4" edges="!622 -396[475 -660 204 -761"/>
-                    <Edge fillStyle0="4" fillStyle1="4" strokeStyle="4" edges="!622 -396[662 -324 693 -241"/>
-                    <Edge fillStyle0="1" fillStyle1="5" strokeStyle="5" edges="!-457 -232[-361 -282 -298 -297!-298 -297[-9 -410 516 -234!516 -234[588 -218 656 -210"/>
-                    <Edge fillStyle0="1" fillStyle1="4" edges="!656 -210[667 -284 622 -396"/>
-                    <Edge fillStyle0="4" fillStyle1="5" strokeStyle="5" edges="!656 -210[681 -207 706 -204!706 -204[764 -201 819 -203"/>
-                    <Edge fillStyle0="4" fillStyle1="1" edges="!819 -203[710 -267 622 -396"/>
-                    <Edge fillStyle0="1" fillStyle1="1" strokeStyle="1" edges="!835 -941[972 -809 994 -715!994 -715[1141 -624 1235 -526!1235 -526[1261 -498 1283 -470!1283 -470[1294 -456 1305 -441"/>
-                    <Edge fillStyle0="1" fillStyle1="5" strokeStyle="5" edges="!819 -203[915 -208 995 -234!995 -234[1217 -315 1373 -308"/>
-                    <Edge fillStyle0="5" fillStyle1="6" edges="!710 18|835 53!835 53|761 86!761 86[1003 279 1292 182!1292 182[1396 129 1443 3"/>
-                    <Edge fillStyle0="6" fillStyle1="7" strokeStyle="5" edges="!919 532[958 538 984 532"/>
-                    <Edge fillStyle0="7" fillStyle1="5" strokeStyle="5" edges="!919 532[887 527 844 515"/>
-                    <Edge fillStyle0="7" fillStyle1="1" edges="!844 515[919 597 918 679!918 679[906 772 885 847!885 847[862 927 830 986!830 986[767 1236 797 1497!797 1497[797 1350 865 1241"/>
-                    <Edge fillStyle0="6" fillStyle1="5" edges="!-426 62[-296 399 -5 466!-5 466[287 532 561 335!561 335[693 315 785 379!785 379|878 412!878 412[919 482 919 532"/>
-                    <Edge fillStyle0="6" fillStyle1="6" strokeStyle="5" edges="!1037 403[876 415 775 288!775 288[660 235 568 266!568 266[553 283 536 298!536 298[7 616 -351 185!-351 185[-394 129 -426 62!775 288[733 239 703 167!710 18[680 146 568 266"/>
-                    <Edge fillStyle0="5" fillStyle1="6" edges="!-490 -140[-221 287 215 255!215 255[474 203 629 86!629 86|561 86!561 86|710 18"/>
-                    <Edge fillStyle0="5" fillStyle1="5" strokeStyle="5" edges="!710 18[732 -74 711 -170"/>
-                    <Edge fillStyle0="8" fillStyle1="5" strokeStyle="5" edges="!800 510[773 508 747 506"/>
-                    <Edge fillStyle0="8" fillStyle1="1" edges="!747 506[830 649 867 785!867 785[872 676 800 510"/>
-                    <Edge fillStyle0="1" fillStyle1="5" strokeStyle="5" edges="!624 503[591 503 557 504"/>
-                    <Edge fillStyle0="1" fillStyle1="8" edges="!557 504[352 633 230 780!230 780[293 666 438 512"/>
-                    <Edge fillStyle0="1" fillStyle1="5" strokeStyle="5" edges="!438 512[391 517 345 523!345 523[63 585 -488 511"/>
-                    <Edge fillStyle0="1" fillStyle1="12" edges="!-488 511[-497 593 -444 655!-444 655[-319 871 -145 1036!-145 1036|-338 903!-338 903|-338 1064!-338 1064|-610 1550!-610 1550|-563 1627!-563 1627|-650 1726!-650 1726[-811 1894 -837 2103"/>
-                    <Edge fillStyle0="1" fillStyle1="5" strokeStyle="5" edges="!747 506[716 504 686 504"/>
-                    <Edge fillStyle0="1" fillStyle1="8" edges="!686 504[579 802 561 1122!561 1122[572 834 624 503"/>
-                    <Edge fillStyle0="8" fillStyle1="5" strokeStyle="5" edges="!557 504[497 506 438 512!686 504[656 501 624 503"/>
-                    <Edge fillStyle0="1" fillStyle1="1" strokeStyle="6" edges="!804 1530[824 1714 759 1848"/>
-                    <Edge fillStyle0="9" fillStyle1="1" edges="!541 1530|521 1503!521 1503|569 1203!569 1203[514 1394 501 1477!501 1477[490 1542 493 1602!493 1602[518 1700 526 1766!526 1766[554 1648 541 1530"/>
-                    <Edge fillStyle0="7" fillStyle1="1" edges="!967 1709|966 1957!966 1957|1051 2167"/>
-                    <Edge fillStyle0="1" fillStyle1="5" strokeStyle="5" edges="!844 515[822 512 800 510"/>
-                    <Edge fillStyle0="10" fillStyle1="1" edges="!753 2445[832 2354 858 1940!858 1940[831 2219 672 2480"/>
-                    <Edge fillStyle0="1" fillStyle1="1" strokeStyle="3" edges="!-574 -1297[-370 -1241 -156 -1209"/>
-                    <Edge fillStyle0="1" fillStyle1="4" edges="!-156 -1209[-86 -1218 -65 -1277!-65 -1277|-143 -1586"/>
-                    <Edge fillStyle0="1" fillStyle1="1" strokeStyle="4" edges="!-143 -1586[-145 -1593 -147 -1598"/>
-                    <Edge fillStyle0="1" fillStyle1="4" edges="!-387 -1149[-604 -1117 -602 -988!-602 -988[-609 -1136 -735 -1221!-735 -1221[-628 -1234 -387 -1149"/>
-                    <Edge fillStyle0="1" fillStyle1="1" strokeStyle="1" edges="!-843 -1360[-790 -1355 -740 -1339!-740 -1339[-720 -1333 -702 -1326"/>
-                    <Edge fillStyle0="11" fillStyle1="1" edges="!-457 -232[-518 -371 -518 -530!-518 -530|-655 -608!-655 -608[-808 -735 -917 -879!-917 -879[-1046 -1048 -1119 -1242"/>
-                    <Edge fillStyle0="11" fillStyle1="11" strokeStyle="7" edges="!-631 -447|-682 -488!-682 -488|-937 -376"/>
-                    <Edge fillStyle0="11" fillStyle1="5" strokeStyle="5" edges="!-724 -74[-724 -75 -722 -75"/>
-                    <Edge fillStyle0="11" fillStyle1="1" edges="!-722 -75[-742 -215 -633 -347!-633 -347[-556 -271 -542 -186"/>
-                    <Edge fillStyle0="11" fillStyle1="5" strokeStyle="5" edges="!-542 -186[-521 -198 -501 -209!-501 -209[-478 -221 -457 -232"/>
-                    <Edge fillStyle0="11" fillStyle1="11" strokeStyle="8" edges="!-546 -384[-542 -298 -515 -218"/>
-                    <Edge fillStyle0="1" fillStyle1="5" strokeStyle="5" edges="!-722 -75[-624 -139 -542 -186"/>
-                    <Edge fillStyle0="11" fillStyle1="11" strokeStyle="7" edges="!-693 -544[-825 -664 -1016 -687"/>
-                    <Edge fillStyle0="12" fillStyle1="6" strokeStyle="5" edges="!-488 511[-563 485 -615 508"/>
-                    <Edge fillStyle0="6" fillStyle1="5" edges="!-488 511[-670 284 -724 -74"/>
-                    <Edge fillStyle0="6" fillStyle1="11" strokeStyle="5" edges="!-724 -74[-787 -34 -947 46"/>
-                    <Edge fillStyle0="5" fillStyle1="6" strokeStyle="5" edges="!-426 62[-469 -30 -490 -140"/>
-                    <Edge fillStyle0="3" fillStyle1="2" edges="!249 -1629[44 -1739 -202 -2333"/>
-                    <Edge fillStyle0="10" fillStyle1="1" edges="!118 2464[13 2098 -280 1730!-280 1730[-30 2079 9 2428"/>
-                    <Edge fillStyle0="4" fillStyle1="1" strokeStyle="3" edges="!-156 -1209[-59 -1194 39 -1184!39 -1184[-68 -1354 -143 -1586"/>
+                    <Edge fillStyle1="1" edges="
+!-186.5 -2186.5[#FFFF45.53 #FFF774.C8 -187 -2188!-187 -2188[#FFFF48.C9 #FFF774.52 -131 -2188.5!-131 -2188.5[#FFFFB1.5F #FFF772.69 49.5 -2169.5!49.5 -2169.5[#B1.A8 #FFF79A.AA 212.5 -2042"/>
+                    <Edge fillStyle1="1" strokeStyle="2" edges="
+!212.5 -2042[#F7.56 #FFF871.88 251 -1489"/>
+                    <Edge fillStyle1="4" strokeStyle="2" edges="
+!251 -1489|251 -1488"/>
+                    <Edge fillStyle1="3" strokeStyle="2" edges="
+!251 -1488[#11E.CF #FFFAB0.16 389 -1253!389 -1253[#209.7A #FFFB50.F4 715 -1205"/>
+                    <Edge fillStyle1="2" strokeStyle="2" edges="
+!715 -1205[937 -1235 1161 -1088"/>
+                    <Edge fillStyle1="2" edges="
+!1161 -1088[#4DC.49 -964.03125 1279.5 -762.5!1279.5 -762.5[#522.DC #FFFDCF.3D 1319.5 -450!1319.5 -450[#52B.FE #FFFEAC.B3 1320 -296"/>
+                    <Edge fillStyle1="2" strokeStyle="2" edges="
+!1320 -296[1365 -231 1388 -163!1388 -163[1466 10 1458 148"/>
+                    <Edge fillStyle1="9" strokeStyle="2" edges="
+!1458 148[1444 391 1169 524!1169 524[1106 544 1052 548"/>
+                    <Edge fillStyle1="1" strokeStyle="2" edges="
+!1052 548[1017 606 1020 664!1020 664|999 677"/>
+                    <Edge fillStyle1="6" strokeStyle="2" edges="
+!999 677[980 882 891 1167!891 1167[874 1277 880 1385"/>
+                    <Edge fillStyle1="6" edges="
+!880 1385|880 1386"/>
+                    <Edge fillStyle1="2" strokeStyle="2" edges="
+!880 1386[882 1470 902 1554!902 1554[947 1701 982 1854"/>
+                    <Edge fillStyle1="6" strokeStyle="2" edges="
+!982 1854[1035 2077 1066 2312"/>
+                    <Edge fillStyle1="2" strokeStyle="2" edges="
+!1066 2312[1065 2313 1066 2314!1066 2314[1084 2405 1023 2455!1023 2455[917 2528 768 2590"/>
+                    <Edge fillStyle1="8" strokeStyle="2" edges="
+!768 2590|687 2625"/>
+                    <Edge fillStyle1="2" strokeStyle="2" edges="
+!687 2625[473 2701 133 2609"/>
+                    <Edge fillStyle1="8" strokeStyle="2" edges="
+!133 2609|24 2573"/>
+                    <Edge fillStyle1="2" strokeStyle="2" edges="
+!24 2573[-308 2470 -728 2314!-728 2314[-791 2287 -822 2248"/>
+                    <Edge fillStyle1="10" strokeStyle="2" edges="
+!-822 2248[-869 2190 -843 2104!-843 2104|-765 1969!-765 1969[-701 1705 -470 1360!-470 1360[-359 1078 -600 653!-600 653|-932 191"/>
+                    <Edge fillStyle1="9" strokeStyle="2" edges="
+!-932 191|-1142 -391"/>
+                    <Edge fillStyle1="9" edges="
+!-1142 -391[-1180 -513 -1201 -710!-1201 -710[-1222 -908 -1112 -1051"/>
+                    <Edge fillStyle1="2" edges="
+!-1112 -1051[#FFFBDB.F9 #FFFBA0.FA -979 -1127"/>
+                    <Edge fillStyle1="2" strokeStyle="2" edges="
+!-979 -1127[#FFFC7C.64 #FFFB89.A9 -768 -1175!-768 -1175|-768.5 -1175.5!-768.5 -1175.5[#FFFD0F.CA #FFFB62.23 -644.5 -1250.5!-644.5 -1250.5[#FFFDE7.3A #FFFAD9.04 -444 -1487!-444 -1487[-333 -1703 -285 -1930!-285 -1930[#FFFEE5.6A #FFF86A.96
+ -280 -1951"/>
+                    <Edge fillStyle1="4" strokeStyle="2" edges="
+!-280 -1951|-224 -2184"/>
+                    <Edge fillStyle1="4" edges="
+!-224 -2184[#FFFF3A.C7 #FFF776.81 -186.5 -2186.5"/>
+                    <Edge fillStyle0="4" fillStyle1="1" edges="
+!251 -1489[#FA.7A #FFFA2E.B7 250 -1489.5!250 -1489.5[#3A.99 #FFF9C4.87 -186.5 -2186.5"/>
+                    <Edge fillStyle0="4" fillStyle1="3" edges="
+!252 -1162[232 -1254 239 -1350!239 -1350[#F4.F3 #FFFA78.8F 251 -1488"/>
+                    <Edge fillStyle0="2" fillStyle1="4" edges="
+!252 -1162[255 -1140 261 -1119!261 -1119[#D6.E3 #FFFB10.D4 150 -1326!150 -1326[-15 -1451 -108 -1737!-108 -1737[-169 -1856 -204 -1980!-204 -1980[#FFFF09.15 #FFF827.76 -280 -1951"/>
+                    <Edge fillStyle0="2" fillStyle1="3" edges="
+!390 -1045|252 -1162"/>
+                    <Edge fillStyle0="3" fillStyle1="2" edges="
+!596 -1072|715 -1205"/>
+                    <Edge fillStyle0="2" fillStyle1="2" strokeStyle="1" edges="
+!596 -1072[603 -1075 610 -1078"/>
+                    <Edge fillStyle0="3" fillStyle1="2" strokeStyle="3" edges="
+!390 -1045[531 -1047 596 -1072"/>
+                    <Edge fillStyle0="2" fillStyle1="2" strokeStyle="1" edges="
+!637 -251[490 -515 219 -616"/>
+                    <Edge fillStyle0="2" fillStyle1="3" edges="
+!607 217|671 -65!671 -65[682 -139 637 -251"/>
+                    <Edge fillStyle0="3" fillStyle1="2" edges="
+!331 -902|468 -987!468 -987|355 -951!355 -951[340 -927 331 -902"/>
+                    <Edge fillStyle0="2" fillStyle1="2" strokeStyle="3" edges="
+!54 -1039[118 -1028 172 -964!172 -964|207 -964"/>
+                    <Edge fillStyle0="3" fillStyle1="2" edges="
+!744 -879[715 -948 744 -1028!744 -1028[673 -986 566 -976!566 -976[671 -960 744 -879!845 196.5|830 -58!830 -58[#340.11 #FFFFC6.12 834 -58!834 -58[725 -122 637 -251"/>
+                    <Edge fillStyle0="3" fillStyle1="3" strokeStyle="1" edges="
+!637 -251[738.75 -83.125 725 163"/>
+                    <Edge fillStyle0="3" fillStyle1="9" edges="
+!725 163|845 196.5"/>
+                    <Edge fillStyle0="2" fillStyle1="2" strokeStyle="2" edges="
+!850 -796[987 -664 1009 -570!1009 -570[1156 -479 1250 -381!1250 -381[1276 -353 1298 -325!1298 -325[1309 -311 1320 -296"/>
+                    <Edge fillStyle0="3" fillStyle1="2" edges="
+!99 -992[-32 -1018 -163 -1024!-163 -1024|179 -898!179 -898[157 -953 99 -992"/>
+                    <Edge fillStyle0="2" fillStyle1="2" strokeStyle="3" edges="
+!293 -956[272 -1024 390 -1045!-768.5 -1175.5[#FFFD4D.17 #FFFB68.62 -634 -1159"/>
+                    <Edge fillStyle0="2" fillStyle1="3" edges="
+!-141 -1064[-71 -1073 -50 -1132!-50 -1132|-128 -1441"/>
+                    <Edge fillStyle0="2" fillStyle1="2" strokeStyle="1" edges="
+!-128 -1441[-130 -1448 -132 -1453"/>
+                    <Edge fillStyle0="2" fillStyle1="3" edges="
+!-372 -1004[-589 -972 -587 -843!-587 -843[-594 -991 -720 -1076!-720 -1076[-613 -1089 -372 -1004"/>
+                    <Edge fillStyle0="2" fillStyle1="2" strokeStyle="3" edges="
+!-559 -1152[-355 -1096 -141 -1064"/>
+                    <Edge fillStyle0="9" fillStyle1="2" edges="
+!607 217|576 231!576 231|644 231!644 231[489 348 230 400!230 400[#FFFF92.C2 #1A8.E6 -364.5 135.5!-364.5 135.5[#FFFE55.1E 24.25 -442 -87!-442 -87[-503 -226 -503 -385!-503 -385|-640 -463!-640 -463[-793 -590 -902 -734!-902 -734[-1031 -903
+ -1112 -1051!-709 71[-709 70 -707 70!-707 70[-727 -70 -618 -202!-618 -202[-541 -126 -527 -41!-527 -41[#FFFE3A.0E #73.1E -411 207"/>
+                    <Edge fillStyle0="9" fillStyle1="1" edges="
+!-411 207[-379 274 -336 330!-336 330[22 761 551 443!551 443[568 428 583 411!583 411[675 380 790 433!790 433[891 560 1052 548"/>
+                    <Edge fillStyle0="9" fillStyle1="9" strokeStyle="5" edges="
+!-531 -239[-527 -153 -500 -73"/>
+                    <Edge fillStyle0="9" fillStyle1="9" strokeStyle="6" edges="
+!-616 -302|-667 -343!-667 -343|-922 -231!-678 -399[-810 -519 -1001 -542"/>
+                    <Edge fillStyle0="2" fillStyle1="10" edges="
+!-709 71[-655 429 -473 656!-473 656[-482 738 -429 800!-429 800[-304 1016 -130 1181!-130 1181|-323 1048!-323 1048|-323 1209!-323 1209|-595 1695!-595 1695|-548 1772!-548 1772|-635 1871!-635 1871[-796 2039 -822 2248"/>
+                    <Edge fillStyle0="10" fillStyle1="9" edges="
+!-709 71[-772 111 -932 191"/>
+                    <Edge fillStyle0="2" fillStyle1="9" edges="
+!845 196.5|850 198!850 198|776 231!776 231[1018 424 1307 327!1307 327[1411 274 1458 148"/>
+                    <Edge fillStyle0="1" fillStyle1="2" edges="
+!686.5 479[#2ED.5 #1E8.BD 800 524!800 524[#320.25 #210.A4 839 542!839 542[#39A.C1 #236.6F 964 607"/>
+                    <Edge fillStyle0="1" fillStyle1="6" edges="
+!964 607[973 683 999 677"/>
+                    <Edge fillStyle0="6" fillStyle1="2" edges="
+!964 607[934 742 933 824!933 824[921 917 900 992!900 992[877 1072 845 1131!845 1131[782 1381 812 1642!812 1642[812 1495 880 1386"/>
+                    <Edge fillStyle0="1" fillStyle1="2" edges="
+!673 477.5[#2A2.F9 #1DD.B5 677 478"/>
+                    <Edge fillStyle0="1" fillStyle1="5" edges="
+!677 478[#2A9.C8 #1DE.72 686.5 479"/>
+                    <Edge fillStyle0="5" fillStyle1="2" edges="
+!576 480[308 811 245 925!245 925[367 778 555 649!555 649[#26C.14 #24F.8D 646 553!646 553[#24A.68 #3E2.86 576 1267!576 1267[#251.59 #3BE.9F 730.5 559!730.5 559[#351.CD #32B.A4 882 930!882 930[887 821 777 511!777 511[#2F0.C1 #1F0.2E 719
+ 487!719 487|720 487!720 487[#2CE.C9 #1E6.D 717.5 486.5!717.5 486.5[#2B3.AD #1E2.78 686.5 479"/>
+                    <Edge fillStyle0="5" fillStyle1="1" edges="
+!673 477.5[#291.08 #1DB.A3 640.5 475.5!640.5 475.5[#25F.BF #1D0.FF 576 480"/>
+                    <Edge fillStyle0="5" fillStyle1="2" edges="
+!677 478[#2A3.AE #1DE.81 674.5 479.5!674.5 479.5[#2A1.CF #1DE.56 673 477.5"/>
+                    <Edge fillStyle0="3" fillStyle1="9" edges="
+!607 217|725 163"/>
+                    <Edge fillStyle0="1" fillStyle1="2" edges="
+!-411 207[-281 544 10 611!10 611[302 677 576 480"/>
+                    <Edge fillStyle0="7" fillStyle1="2" edges="
+!556 1675|536 1648!536 1648|584 1348!584 1348[529 1539 516 1622!516 1622[505 1687 508 1747!508 1747[533 1845 541 1911!541 1911[569 1793 556 1675"/>
+                    <Edge fillStyle0="6" fillStyle1="2" edges="
+!982 1854|981 2102!981 2102|1066 2312"/>
+                    <Edge fillStyle0="8" fillStyle1="2" edges="
+!768 2590[847 2499 873 2085!873 2085[846 2364 687 2625"/>
+                    <Edge fillStyle0="2" fillStyle1="2" strokeStyle="4" edges="
+!819 1675[839 1859 774 1993"/>
+                    <Edge fillStyle0="3" fillStyle1="2" strokeStyle="3" edges="
+!-141 -1064[-44 -1049 54 -1039!54 -1039[-53 -1209 -128 -1441"/>
+                    <Edge fillStyle0="8" fillStyle1="2" edges="
+!133 2609[28 2243 -265 1875!-265 1875[-15 2224 24 2573"/>
                   </edges>
                 </DOMShape>
               </elements>
