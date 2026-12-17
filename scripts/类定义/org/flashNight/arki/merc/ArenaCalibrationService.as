@@ -1,4 +1,5 @@
-﻿/**
+﻿import org.flashNight.arki.merc.HumanoidTrial;
+/**
  * 文件：org/flashNight/arki/merc/ArenaCalibrationService.as
  * 说明：竞技场斗兽标定的 AS2 端 runner。
  *
@@ -563,6 +564,11 @@ class org.flashNight.arki.merc.ArenaCalibrationService {
         finish("aborted", "none", errors);
     }
 
+    private static function hasPressure(units:Array):Boolean {
+        for (var i:Number = 0; i < units.length; i++) if (units[i].pressure != null) return true;
+        return false;
+    }
+
     public static function tick():Void {
         if (_active == undefined) return;
         _active.frames++;
@@ -586,12 +592,18 @@ class org.flashNight.arki.merc.ArenaCalibrationService {
                 captureStartSnapshots(_active.blueUnits, _active.errors, true);
                 captureStartSnapshots(_active.redUnits, _active.errors, true);
                 primeTargets(_active.blueUnits, _active.redUnits);
+                _active.recordPressure = hasPressure(_active.blueUnits) || hasPressure(_active.redUnits);
                 _active.primed = true;
                 updateSpectatorCamera(true);
             }
             return;
         }
 
+        if (_active.recordPressure) {
+            var now:Number = _root.帧计时器.当前帧数;
+            HumanoidTrial.snapshot(_active.blueUnits, now);
+            HumanoidTrial.snapshot(_active.redUnits, now);
+        }
         observeDeadUnits(_active.blueUnits);
         observeDeadUnits(_active.redUnits);
         updateSpectatorCamera(false);
@@ -945,7 +957,16 @@ class org.flashNight.arki.merc.ArenaCalibrationService {
             var position:Object = resolveFormationPosition(formation, side, i, roster.length, x, y, spacing);
             init._x = position.x;
             init._y = position.y;
-            init.名字 = "斗兽标定" + side + i;
+            // 只有标定清单显式请求的普通人形对照才按原名生成人格、技能。
+            // MovieClip 的唯一实例名、来源、阵营和存档语义不变。
+            delete init._aiMoveTick;
+            delete init._aiLightTick;
+            delete init._aiLightScan;
+            delete init._aiTrial;
+            delete init._aiAudit;
+            if (isPetProjection || attr.兵种名 != "主角-男" || !HumanoidTrial.prepare(init, unit.兵种)) {
+                init.名字 = "斗兽标定" + side + i;
+            }
 
             if (isEnemy) {
                 _root.gameworld.斗兽标定源.僵尸型敌人场上实际人数++;
@@ -968,6 +989,8 @@ class org.flashNight.arki.merc.ArenaCalibrationService {
                     this.已加经验值 = true;
                 };
                 mc._arenaCalibrationUnit = true;
+                // 只有显式的标定单位挂接观测器。一般人形 AI 不依赖控制标定场的类。
+                if (mc._aiAudit != null) mc._aiTrial = HumanoidTrial;
                 mc._arenaCalibrationSide = side;
                 mc._arenaCalibrationRun = runKey;
                 mc._arenaRound = _root.gameworld._arenaRound;
@@ -979,6 +1002,7 @@ class org.flashNight.arki.merc.ArenaCalibrationService {
                 out.push({
                     mc: mc,
                     skillState: captureSkillState(mc),
+                    pressure: mc._aiAudit,
                     startMaxHp: startMaxHp,
                     estimatedStartMaxHp: estimatedMaxHp,
                     startSnapshotReady: (startMaxHp > 0),
@@ -2360,9 +2384,11 @@ class org.flashNight.arki.merc.ArenaCalibrationService {
         var rows:Array = [];
         for (var i:Number = 0; i < units.length; i++) {
             var record:Object = units[i];
-            rows.push({unit:String(record.unitType || ""), sourceId:String(record.sourceId || ""),
+            var row:Object = {unit:String(record.unitType || ""), sourceId:String(record.sourceId || ""),
                 name:String(record.spawnName || ""), observed:record.skillState != undefined,
-                state:record.skillState != undefined ? ObjectUtil.clone(record.skillState) : null});
+                state:record.skillState != undefined ? ObjectUtil.clone(record.skillState) : null};
+            if (record.pressure != undefined) row.pressure = ObjectUtil.clone(record.pressure);
+            rows.push(row);
         }
         return rows;
     }

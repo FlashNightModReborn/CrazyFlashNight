@@ -83,6 +83,8 @@ class org.flashNight.arki.unit.UnitAI.core.AIContext {
     public var enemyDominantSide:Number; // -1=左侧明显更多, 1=右侧明显更多, 0=近似均衡
 
     // ── 射弹预警（BulletQueueProcessor 尾循环写入 _bt* 动态属性）──
+    public var softFire:Boolean;
+    public var rawBulletCount:Number;
     public var bulletThreat:Number;      // 威胁子弹计数（0=无）
     public var bulletThreatDir:Number;   // -1=从左, +1=从右, 0=混合/无
     public var bulletETA:Number;         // 最近子弹到达帧数（9999=无）
@@ -137,13 +139,13 @@ class org.flashNight.arki.unit.UnitAI.core.AIContext {
         // ── 目标/距离（从 data 聚合字段读取）──
         var t:MovieClip = data.target;
         this.target = t;
+        var usingSkill:Boolean = t != null && (data.targetState == "技能" || data.targetState == "战技");
         if (t == null) {
             this.targetValid = false;
             this.targetThreat = false;
         } else {
             this.targetValid = (data.targetHP > 0);
-            this.targetThreat = (data.targetShooting == true
-                || data.targetState == "技能" || data.targetState == "战技");
+            this.targetThreat = usingSkill || (data.targetShooting && data.absdiff_z < 36);
         }
         this.xDist = data.absdiff_x;
         this.zDist = data.absdiff_z;
@@ -169,7 +171,18 @@ class org.flashNight.arki.unit.UnitAI.core.AIContext {
             this.bulletETA = 9999;
         }
 
-        this.underFire = hitThreat || this.targetThreat
+        // 决策侧忽略可承受的普通弹。真实受击、目标放技能、状态锁与原始预警不受影响。
+        this.rawBulletCount = this.bulletThreat;
+        this.softFire = this.bulletThreat > 0 && data.softFireFrame === this.frame
+            && data.softFireScan === data.btFrame && this.self._btFrame === data.btFrame;
+        if (this.softFire) {
+            this.bulletThreat = 0;
+            this.bulletThreatDir = 0;
+            this.bulletETA = 9999;
+            this.targetThreat = usingSkill;
+        }
+        // 同线开火会关闭慢准备窗口。只有受击、技能或即将抵达的弹丸才请求紧急闪避。
+        this.underFire = hitThreat || usingSkill
             || (this.bulletThreat > 0 && this.bulletETA < dodgeWin);
 
         // ── Stance / Tactical（只读快照，过期清理由 ActionArbiter 负责）──

@@ -1,4 +1,7 @@
-﻿import org.flashNight.arki.spatial.move.Mover;
+﻿import org.flashNight.arki.unit.Action.Shoot.ShootCore;
+import org.flashNight.arki.unit.UnitAI.combat.strategies.SkillCandidateStrategy;
+import org.flashNight.arki.unit.UnitAI.combat.strategies.PreBuffStrategy;
+import org.flashNight.arki.spatial.move.Mover;
 import org.flashNight.arki.unit.UnitAI.core.UnitAIData;
 import org.flashNight.arki.unit.UnitAI.combat.UtilityEvaluator;
 import org.flashNight.arki.unit.UnitAI.combat.ActionExecutor;
@@ -11,6 +14,7 @@ import org.flashNight.arki.unit.UnitAI.combat.WeaponEvaluator;
 import org.flashNight.arki.unit.UnitAI.combat.HealExecutor;
 import org.flashNight.arki.unit.UnitAI.combat.scoring.ScoringPipeline;
 import org.flashNight.arki.unit.UnitAI.combat.ThreatAssessor;
+import org.flashNight.arki.unit.UnitAI.combat.IncomingFire;
 import org.flashNight.arki.unit.UnitComponent.Targetcache.*;
 import org.flashNight.naki.RandomNumberEngine.LinearCongruentialEngine;
 import org.flashNight.arki.bullet.BulletComponent.Queue.BulletThreatScanProcessor;
@@ -27,10 +31,10 @@ import org.flashNight.arki.bullet.BulletComponent.Queue.BulletThreatScanProcesso
  *   retreat  → [PreBuffStrategy]
  *
  * 智力门控（PipelineFactory.STRATEGY_DEPTH）：
- *   depth 1: BasicAttack + Skill（技能始终可用，低智力靠评分维度削减体现差距）
+ *   depth 1: BasicAttack + Skill + 一次性预战增益
  *   depth 2: + engage紧急换弹
  *   depth 3: + chase战术换弹
- *   depth 4: + PreBuff预战准备
+ *   depth 4: + 临时预战增益和撤退解围
  *
  * 过滤器（顺序执行）：
  *   AnimLockFilter   → 技能期仅保留 skill/preBuff；换弹期仅保留 priority=0
@@ -315,20 +319,16 @@ class org.flashNight.arki.unit.UnitAI.combat.ActionArbiter {
             }
         }
         // 追击中仅借用已注册的普通技能源，保留原有冷却、资源门和候选上限。
-        if (AIEnvironment.isAutonomousMercenary(self) && context == "chase" && _ctx.targetValid && !_ctx.isAnimLocked && !self.射击中
+        if (AIEnvironment.isAutonomousMercenary(self) && context == "chase" && _ctx.targetValid && !_ctx.isAnimLocked && !data.shooting
                 && (_ctx.attackMode == "空手" || _ctx.attackMode == "兵器")
-                && _ctx.xDist > _ctx.xrange && _ctx.xDist <= 380 && _ctx.zDist <= 28) {
-            var closeSources:Array = _sources["engage"];
-            for (var acIndex:Number = 0; acIndex < closeSources.length; acIndex++) {
-                if (closeSources[acIndex].getName() == "Skill") {
-                    closeSources[acIndex].collect(_ctx, data, candidates, _trace);
-                    break;
-                }
-            }
+                && _ctx.xDist > _ctx.xrange && _ctx.xDist <= SkillCandidateStrategy.CHASE_MAX_X
+                && _ctx.zDist <= SkillCandidateStrategy.CHASE_MAX_Z) {
+            var chaseSource:Object = _chaseSkillSource();
+            if (chaseSource != null) chaseSource.collect(_ctx, data, candidates, _trace);
         }
         // 预战和交战候选在此汇合，不能让同一增益换个来源就绕过先手判断。
-        if (AIEnvironment.isAutonomousMercenary(self) && _ctx.targetValid
-                && (context == "engage" || context == "chase")) {
+        if (_ctx.targetValid && candidates.length > 0 && context != "selector"
+                && (AIEnvironment.isAutonomousMercenary(self) || AIEnvironment.controlsHumanoid(self))) {
             _checkPreparation(data, self, candidates, frame);
         }
         // 远程仍能有效输出时，别为追一名倒地目标冲到另一名强敌的身前。
@@ -424,14 +424,24 @@ class org.flashNight.arki.unit.UnitAI.combat.ActionArbiter {
                 if (lifted12) _airScore12(data, self, candidates);
                 if (burstEnabled14 && !panicGate) _rankBurst14(candidates);
                 var selected:Object = _scorer.boltzmannSelect(candidates, T);
-                if (AIEnvironment.isAutonomousMercenary(self) && selected != null && (selected.type == "skill" || selected.type == "preBuff")
+                if (_trace.isEnabled()) _trace.sampled(candidates, selected, T);
+                if ((AIEnvironment.isAutonomousMercenary(self) || (_ctx.softFire && !_ctx.underFire))
+                        && selected != null && (selected.type == "skill" || selected.type == "preBuff")
                     && _ctx.isAnimLocked && _ctx.isBodyCommitted && self.状态 == "技能") {
                     var keep09:Number = _continue09(data, self, frame, selected, panicGate);
-                    if (keep09 > 0) selected = {type:"continue", name:"Continue", priority:-1};
+                    if (self._aiAudit != null && self._arenaCalibrationUnit === true) {
+                        self._aiAudit.continueChecks++;
+                        if (keep09 > 0) self._aiAudit.kept++;
+                    }
+                    if (keep09 > 0) {
+                        _trace.overrideWith("continue09:firstImpact");
+                        selected = {type:"continue", name:"Continue", priority:-1};
+                    }
                 }
 
                 if (protect14 && !panicGate && selected != null && selected.priority > 0
                         && !selected._reflexBoosted && selected.type != "continue") {
+                    _trace.overrideWith("protect14:burst");
                     selected = {type:"continue", name:"Continue", priority:-1};
                 }
                 if (selected != null) {
@@ -442,6 +452,7 @@ class org.flashNight.arki.unit.UnitAI.combat.ActionArbiter {
                         var facing14:String = data.target._x < origin14 ? "左" : "右";
                         if (self.方向 != facing14) self.方向改变(facing14);
                         if (self.方向 != facing14) {
+                            _trace.noDecision("FACING_REJECT", T);
                             _burst14 = null;
                             return;
                         }
@@ -485,6 +496,7 @@ class org.flashNight.arki.unit.UnitAI.combat.ActionArbiter {
                     // 同帧 self.man 可能仍指向旧跳跃剪辑。只在容器明确失败时撤销本次冷却。
                     if (checkAir12 || burstStep14 > 0) {
                         if (attachStatus12 == -1) {
+                            _trace.noDecision("ATTACH_REJECT", T);
                             if (burstStep14 > 0) {
                                 _burst14 = null;
                             }
@@ -531,18 +543,7 @@ class org.flashNight.arki.unit.UnitAI.combat.ActionArbiter {
                         holdAttack = false;
                     }
 
-                    var prob:Number = 0;
-                    if (_trace.isEnabled()) {
-                        var sumExp:Number = 0;
-                        for (var pi:Number = 0; pi < candidates.length; pi++) {
-                            var ew:Number = candidates[pi]._ew;
-                            if (!isNaN(ew) && ew > 0) sumExp += ew;
-                        }
-                        if (sumExp > 0 && selected._ew != undefined && !isNaN(selected._ew)) {
-                            prob = selected._ew / sumExp;
-                        }
-                    }
-                    _trace.selected(selected, prob, T);
+                    if (_trace.isEnabled()) _trace.committed(selected, T);
                 }
             }
 
@@ -593,8 +594,7 @@ class org.flashNight.arki.unit.UnitAI.combat.ActionArbiter {
     }
 
     private function _isDodgeSkill(skill:Object):Boolean {
-        if (skill == null) return false;
-        return skill.类型 == "躲避" || skill.功能 == "躲避";
+        return AIEnvironment.isEvasion(skill);
     }
 
     private function _isMobilitySkill(skill:Object):Boolean {
@@ -722,12 +722,14 @@ class org.flashNight.arki.unit.UnitAI.combat.ActionArbiter {
             _stanceMgr.triggerTacticalBias(selected.skill, frame);
         }
 
-        // 全局buff单次施放记录（兴奋剂/铁布衫/觉醒霸体等永久buff仅施放一次）
+        // 只对标记为 global 的兴奋剂、铁布衫记录单次施放。标定另记效果首次可见帧。
         if (selected.type == "skill" || selected.type == "preBuff") {
             var pbMark:Object = AIEnvironment.getPreBuffMarks()[selected.name];
-            if (AIEnvironment.isAutonomousMercenary(data.self)) {
+            if (AIEnvironment.isAutonomousMercenary(data.self) || AIEnvironment.controlsHumanoid(data.self)) {
                 var used:Object = _skillRows09["技能容器-" + selected.name];
                 if (used.kind == "buff") {
+                    if (data.self._aiTrial != null && AIEnvironment.isFireTrial(data.self))
+                        data.self._aiTrial.recordPreparation(data, selected.name, _ctx.context, frame);
                     _nextPreparation = frame + used.frames + 22;
                     _prepUntil = 0;
                     _prepOpponent = null;
@@ -994,8 +996,8 @@ class org.flashNight.arki.unit.UnitAI.combat.ActionArbiter {
         if (!_ctx.targetValid || self.操控编号 != -1 || self._name == _root.控制目标
                 || !(self.是否为佣兵 === true || self.__mercArenaOpponent === true)
                 || target._parent !== self._parent || target.element || target.hp < target.hp满血值 * 0.3) return;
-        var focus:String = AIEnvironment.getFocusTarget();
-        if (self.是否为敌人 === false && focus && focus != "无") return;
+        var focus:String = AIEnvironment.getFocusTarget(self);
+        if (focus && focus != "无") return;
         var slot:Object = target._mercLead;
         var first:MovieClip = self._parent[slot.name];
         if (slot == undefined || first == null || !(first.hp > 0) || !AIEnvironment.isAutonomousMercenary(first)
@@ -1038,6 +1040,54 @@ class org.flashNight.arki.unit.UnitAI.combat.ActionArbiter {
     private var _prepOpponent:MovieClip;
     private var _prepSide:Number;
 
+    // 仅在已脱离火线时允许提前退出撤退。不动进退阈值，也不中止换弹或准备动作。
+    public function canRejoinAfterFire(data:UnitAIData, frame:Number):Boolean {
+        var u:MovieClip = data.self;
+        var fire:IncomingFire = u._aiIncoming;
+        var t:MovieClip = data.target;
+        if (fire == null || t == null || !fire.afterVolley(data,frame) || !AIEnvironment.controlsHumanoid(u)
+                || t._parent !== u._parent || !(t.hp > 0) || t.element || t.NPC
+                || typeof t.是否为敌人 != "boolean" || t.是否为敌人 === u.是否为敌人
+                || !(Math.abs(t._x - u._x) >= 350 && Math.abs(t.Z轴坐标 - u.Z轴坐标) >= 52)) return false;
+        var mode:String = t.攻击模式;
+        if (mode != "手枪" && mode != "手枪2" && mode != "双枪" && mode != "长枪") return false;
+        if (data.standby || u.待机 || u.浮空 || u.倒地 || u.状态 == "被击" || u.状态 == "击倒"
+                || u.状态 == "倒地" || u.状态 == "技能" || u.状态 == "战技" || u.man.换弹标签
+                || _executor.isAnimLocked() || t.状态 == "技能" || t.状态 == "战技") return false;
+        return frame - _recentHitFrame >= 9 && _threat.getEncirclement() <= 0.2 && _threat.getNearbyCount() <= 1
+            && _threat.canAngle(data,frame) && !AIEnvironment.isShooting(t) && ShootCore.isShotWindowQuiet(t,8);
+    }
+
+    public function canAngle(data:UnitAIData, frame:Number):Boolean {
+        return _ctx.context == "chase" && _ctx.targetValid && _ctx.target === data.target
+            && _threat.canAngle(data,frame);
+    }
+
+    // 已在可用追击技能的最远起手档。仅在当前目标安静、没有受击压力或原始预警时保留这条直线。
+    // 上游已核对当前目标、姿态、技能资源和冷却。不能用实验臂放宽后的计数掩盖真实来袭。
+    public function hasQuietOpener(reach:Number, base:Number, observed:Number):Boolean {
+        var windowFrames:Number = 8;
+        return observed >= windowFrames && reach > base && reach >= SkillCandidateStrategy.CHASE_MAX_X
+            && _ctx.underFire === false && _ctx.rawBulletCount === 0
+            && ShootCore.isShotWindowQuiet(_ctx.target, windowFrames);
+    }
+
+    public function approachReach(data:UnitAIData):Number {
+        var u:MovieClip = data.self;
+        var reach:Number = data.xrange;
+        if (!AIEnvironment.isAutonomousMercenary(u) || (u.攻击模式 != "空手" && u.攻击模式 != "兵器")) return reach;
+        var source:Object = _chaseSkillSource();
+        return source == null ? reach : source.openingReach(_ctx,reach);
+    }
+
+    private function _chaseSkillSource():Object {
+        var sources:Array = _sources["engage"];
+        for (var i:Number = 0; i < sources.length; i++) {
+            if (sources[i].getName() == "Skill") return sources[i];
+        }
+        return null;
+    }
+
     public function getPreparationStep(data:UnitAIData, frame:Number):Number {
         if (_prepOpponent == null) return 0;
         if (frame >= _prepUntil || data.target !== _prepOpponent || !(_prepOpponent.hp > 0)
@@ -1051,6 +1101,19 @@ class org.flashNight.arki.unit.UnitAI.combat.ActionArbiter {
         return _prepSide;
     }
 
+    // X、Z 可同时移动。按自己最早能对线开火的时刻，限制主动准备占用的整段动画。
+    private function _gunOpensFirst(self:MovieClip, frames:Number):Boolean {
+        if (_ctx.context == "retreat" || !(_ctx.ammoRatio > 0)) return false;
+        var mode:String = _ctx.attackMode;
+        if (mode != "长枪" && mode != "手枪" && mode != "手枪2" && mode != "双枪") return false;
+        if (mode == "长枪" && WeaponEvaluator.contactRange(self) > 0) return false;
+        var dx:Number = self.跑X速度;
+        var dz:Number = self.跑Y速度;
+        if (!(dx > 0)) dx = 5;
+        if (!(dz > 0)) dz = 3;
+        return _ctx.xDist <= _ctx.xrange + dx * frames && _ctx.zDist <= _ctx.zrange + dz * frames;
+    }
+
     // 预估对面接触所需的帧数。错开纵深能争取时间，但不能抵消贴身、夹击或在途伤害。
     private function _checkPreparation(data:UnitAIData, self:MovieClip, choices:Array, frame:Number):Void {
         for (var i:Number = choices.length - 1; i >= 0; i--) {
@@ -1058,6 +1121,11 @@ class org.flashNight.arki.unit.UnitAI.combat.ActionArbiter {
             if (c.type != "skill" && c.type != "preBuff") continue;
             var row:Object = _skillRows09["技能容器-" + c.name];
             if (row == null || row.kind != "buff") continue;
+            if (_ctx.context == "retreat" && c.priority == 0) continue;
+            if (!AIEnvironment.canOfferSkill(self, c.skill)) {
+                choices.splice(i, 1);
+                continue;
+            }
 
             var x:Number = _ctx.xDist;
             var z:Number = _ctx.zDist;
@@ -1090,8 +1158,15 @@ class org.flashNight.arki.unit.UnitAI.combat.ActionArbiter {
                         && self.mp >= 30 + (c.skill.消耗 || 0) && !_ctx.isAnimLocked
                         && frame >= _nextPreparation && !(_ctx.bulletThreat > 0 && _ctx.bulletETA <= 3)) continue;
             }
+            // 有可靠先手机会时不延误射击，也不为这个被拒的增益另走一条绕行路线。
+            if (!urgentShield && ((x < 240 && z < 52) || _gunOpensFirst(self, row.frames))) {
+                choices.splice(i, 1);
+                continue;
+            }
             // 已经在出招时保留连段。击倒后只容许一次短增益，濒危短盾需赶得上生效。
+            var once:Boolean = AIEnvironment.getPreBuffMarks()[c.name].global === true;
             if (frame < _nextPreparation || _ctx.isAnimLocked || lastHit || shot
+                    || (once && !PreBuffStrategy.hasRoom(x, z))
                     || (slow && (close || exposed || immediate || !ready))
                     || (!slow && !urgentShield && (exposed || immediate || !ready))) {
                 choices.splice(i, 1);
@@ -1120,7 +1195,7 @@ class org.flashNight.arki.unit.UnitAI.combat.ActionArbiter {
                 || actor.刀 || actor.长枪 || !(actor.手枪 || actor.手枪2)
                 || (mode != "双枪" && mode != "手枪" && mode != "手枪2")
                 || (actor.状态 != mode + "站立" && actor.状态 != mode + "行走" && actor.状态 != mode + "跑")
-                || actor.浮空 || actor.倒地 || actor.射击中 || actor.man.换弹标签 || data.standby
+                || actor.浮空 || actor.倒地 || data.shooting || actor.man.换弹标签 || data.standby
                 || _executor.isBodyCommitted(frame) || frame - data.closeCombatUntil < 0) return false;
         actor.攻击模式切换("空手");
         if (actor.攻击模式 != "空手") return false;
@@ -1143,16 +1218,7 @@ class org.flashNight.arki.unit.UnitAI.combat.ActionArbiter {
 
     private function _exposedDash(data:UnitAIData, self:MovieClip):Boolean {
         var gap:Number = data.diff_x;
-        var enemies:Array = TargetCacheManager.getCachedEnemy(self, 1);
-        var count:Number = Math.min(enemies.length, 12);
-        for (var i:Number = 0; i < count; i++) {
-            var u:MovieClip = enemies[i];
-            if (u == data.target || !(u.hp > 0) || u._parent !== self._parent || u.element || u.NPC
-                    || u.是否为敌人 !== true || !(u.hp满血值 >= self.hp满血值 * 1.6)) continue;
-            var ahead:Number = (u._x - self._x) * (gap > 0 ? 1 : -1);
-            if (ahead >= 115 && ahead < 630 && Math.abs(u.Z轴坐标 - self.Z轴坐标) < 54) return true;
-        }
-        return false;
+        return AIEnvironment.localOpponents(self, 12, 630, 54, gap > 0 ? 1 : -1, data.target).length > 0;
     }
 
     // 只评价已经过普通技能源、资源门与中断过滤的候选。浮空高度与战场 Z 差分开。
@@ -1267,7 +1333,7 @@ class org.flashNight.arki.unit.UnitAI.combat.ActionArbiter {
     private function _burstIdle14(self:MovieClip):Boolean {
         var mode:String = self.攻击模式;
         return (self.状态 == mode + "站立" || self.状态 == mode + "行走" || self.状态 == mode + "跑")
-            && !self.射击中 && !self.man.换弹标签;
+            && !AIEnvironment.isShooting(self) && !self.man.换弹标签;
     }
 
     private function _burstLegal14(self:MovieClip, sk:Object):Boolean {

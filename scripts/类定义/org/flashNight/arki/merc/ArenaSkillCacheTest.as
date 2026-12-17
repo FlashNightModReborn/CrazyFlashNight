@@ -76,9 +76,33 @@ class org.flashNight.arki.merc.ArenaSkillCacheTest {
             "different actual skill budgets cannot alias through rounded technique buckets");
 
         var normal:MovieClip = makeUnit("OrdinarySubject", 0.21, false, false, false);
-        check(normal._arenaCalibrationSkillState == undefined
-            && _root.技能缓存["OrdinarySubject_30_t1"] === normal.已学技能表,
-            "ordinary player template retains its existing cache path");
+        var key:String = ArenaSkillCache.definitionKey("OrdinarySubject", 30, 0, 0.21);
+        var normalTemplate:Array = _root.技能缓存[key];
+        check(normal._arenaCalibrationSkillState == undefined && normalTemplate.length > 0
+            && _root.技能缓存["OrdinarySubject_30_t1"] == undefined,
+            "ordinary template uses a separate definition key and no bench metadata");
+        check(normalTemplate !== normal.已学技能表 && normalTemplate[0] !== normal.已学技能表[0],
+            "ordinary cold unit never writes through to its template");
+        var originalLevel:Number = normal.已学技能表[0].技能等级;
+        normal.已学技能表[0].上次使用时间 = 900;
+        normal.已学技能表[0].技能等级 = 100;
+        var second:MovieClip = makeUnit("OrdinarySubject", 0.21, false, false, false);
+        check(second.已学技能表[0] !== normal.已学技能表[0]
+            && second.已学技能表[0] !== normalTemplate[0] && second.已学技能表[0].技能等级 == originalLevel
+            && isNaN(second.已学技能表[0].上次使用时间), "ordinary hot unit gets fresh runtime entries");
+        second.已学技能表[0].上次使用时间 = 600;
+        check(normal.已学技能表[0].上次使用时间 == 900 && isNaN(normalTemplate[0].上次使用时间),
+            "ordinary cooldowns diverge while stored definitions stay clean");
+        var otherMode:MovieClip = makeUnit("OrdinarySubject", 0.21, false, true, false);
+        check(_root.技能缓存[ArenaSkillCache.definitionKey("OrdinarySubject",30,2,0.21)].length > 0
+            && otherMode.已学技能表 !== normal.已学技能表, "ordinary equipment group is part of the key");
+        var precise:MovieClip = makeUnit("OrdinarySubject", 0.24, false, false, false);
+        check(_root.技能缓存[ArenaSkillCache.definitionKey("OrdinarySubject",30,0,0.24)] !== normalTemplate
+            && _root.技能缓存[ArenaSkillCache.definitionKey("OrdinarySubject",30,0,0.24)].length > 0
+            && precise._arenaCalibrationSkillState == undefined, "ordinary technique bucket collisions are separated");
+        var bench:MovieClip = makeUnit("OrdinarySubject", 0.21, false, false, true);
+        check(bench._arenaCalibrationSkillState.cacheHit === false
+            && bench._arenaCalibrationSkillState.cacheKey != key, "calibration cache is distinct from ordinary cache");
         var preset:MovieClip = makeEmptyUnit("PresetSubject", true);
         var registered:Array = [{技能名:"预注册", 技能等级:7, 上次使用时间:222}];
         preset.已学技能表 = registered;

@@ -47,6 +47,8 @@ class org.flashNight.arki.unit.UnitAI.combat.WeaponEvaluator {
     // min/max 定义每种武器的最优作战距离区间
     // 在区间内 → +0.1，偏离 → 按距离线性惩罚，封顶 -0.3
 
+    public static var GUN_REACH:Number = 600;
+    private static var MARKSMAN_REACH:Number = 900;
     private static var WEAPON_RANGES:Object = initWeaponRanges();
 
     private static function initWeaponRanges():Object {
@@ -214,6 +216,11 @@ class org.flashNight.arki.unit.UnitAI.combat.WeaponEvaluator {
             }
         }
 
+        // 在普通枪射程外，已装弹的远射长枪是唯一能先手的枪。进入 600 后沿用 DPS、切换代价和姿态承诺。
+        var longOpener:Boolean = has长枪 && dist > GUN_REACH && data.target.hp > 0
+            && data.target._parent === self._parent && !data.standby && hasLongReach(self)
+            && self.长枪弹匣容量 > 0 && getAmmoRatio(self, "长枪") > 0;
+        if (longOpener) bestMode = "长枪";
         var heldByEdgePressure:Boolean = false;
         var heldByRangedCommit:Boolean = false;
         var currentAmmo:Number = getAmmoRatio(self, self.攻击模式);
@@ -228,7 +235,7 @@ class org.flashNight.arki.unit.UnitAI.combat.WeaponEvaluator {
         }
 
         var rangedCommitBias:Number = 0;
-        if (!heldByEdgePressure
+        if (!longOpener && !heldByEdgePressure
             && bestMode != self.攻击模式
             && _isRangedMode(bestMode)
             && _isRangedMode(self.攻击模式)) {
@@ -284,6 +291,7 @@ class org.flashNight.arki.unit.UnitAI.combat.WeaponEvaluator {
             wmsg += " [dist=" + Math.round(dist) + " hp=" + Math.round(hpRatio * 100) + "% pr=" + (Math.round(healthPressure * 100) / 100);
             if (data._retreatFailCount >= 2) wmsg += " retFail=" + data._retreatFailCount;
             if (edgeMeleePressure > 0) wmsg += " edgePr=" + (Math.round(edgeMeleePressure * 100) / 100);
+            if (longOpener) wmsg += " longOpener=1";
             if (heldByRangedCommit) wmsg += " commitPr=" + (Math.round(rangedCommitBias * 100) / 100);
             wmsg += "]";
             AIEnvironment.log(wmsg);
@@ -588,7 +596,7 @@ class org.flashNight.arki.unit.UnitAI.combat.WeaponEvaluator {
             case "手枪":
             case "手枪2":
             case "双枪":
-                self.x轴攻击范围 = 600;
+                self.x轴攻击范围 = GUN_REACH;
                 self.y轴攻击范围 = 25;
                 self.x轴保持距离 = 350;
                 break;
@@ -651,7 +659,31 @@ class org.flashNight.arki.unit.UnitAI.combat.WeaponEvaluator {
                 data.xdistance = maxKeep;
             }
         }
+        // 保持距离与性格修正仍用普通枪的基准。只让交战和射线协同看到扩展后的开火窗。
+        if (self.攻击模式 == "长枪" && limited <= 0 && hasLongReach(self)) {
+            data.xrange = self.x轴攻击范围 = MARKSMAN_REACH;
+        }
     }
+
+    public static function hasLongReach(self:MovieClip):Boolean {
+        if (self.长枪 == null || self.长枪.name === "") return false;
+        var info:Object = self.长枪数据;
+        var props:Object = self.长枪属性;
+        var kind:String = info.weapontype != undefined ? info.weapontype : props.weapontype;
+        if (kind != "战斗步枪" && kind != "狙击步枪" && kind != "反器材武器") return false;
+        // 形态明确声明的短射程优先。装备数据尚未同步时不把上一把枪的类别带过来。
+        if (info.name != null && self.长枪.name != null && info.name != self.长枪.name) return false;
+        var hard:Number = props.aiRangeX;
+        if (typeof hard == "number" && !isNaN(hard) && hard >= 40 && hard <= GUN_REACH
+                && self.长枪.value.weaponMode != "机枪") return false;
+        return AIEnvironment.controlsHumanoid(self);
+    }
+
+    // 短程形态和三类远射长枪都有明确上限，不能再乘退场滞回或掩护射击倍率。
+    public static function strictGunLimit(self:MovieClip):Number {
+        return self.x轴攻击范围 == MARKSMAN_REACH ? MARKSMAN_REACH : contactRange(self);
+    }
+
     // 仅供自主 AI 选招和走位。读取当前姿态属性，不修改装备、动画或判定。
     public static function contactRange(self:MovieClip):Number {
         if (!(AIEnvironment.isAutonomousMercenary(self)) || self.操控编号 != -1 || self._name == _root.控制目标) return 0;
@@ -661,6 +693,28 @@ class org.flashNight.arki.unit.UnitAI.combat.WeaponEvaluator {
         if (!(limit >= 40 && limit <= 600)) return 0;
         if (self.长枪.value.weaponMode == "机枪") return 0;
         return limit;
+    }
+
+    // 软站位只决定是否多走一步，不改变接敌/开火边界、近战分类、持枪属性或人格。
+    // 形态标识来自当前装备 value；缺项或非法值回落武器默认，仍不合法则返回 0 沿用原行为。
+    public static function preferredX(self:MovieClip, range:Number):Number {
+        if (self.攻击模式 != "长枪" || !AIEnvironment.isAutonomousMercenary(self)
+                || self.长枪 == null || self.长枪属性 == null || self.长枪.value == null
+                || (range - range) != 0 || range < 40 || range > 600) return 0;
+        var props:Object = self.长枪属性;
+        var mode:String = self.长枪.value.weaponMode;
+        var hard:Number = contactRange(self);
+        // 切形态后黑板可能仍是旧量程，宁停一次也不套用另一态的站位。
+        if (range != (hard > 0 ? hard : 600)) return 0;
+        var low:Number = contactMinimum(self, hard) + 24;
+        var high:Number = (hard > 0 && hard < range ? hard : range) - 24;
+        var preferred:Number;
+        if (typeof mode == "string" && mode != "") preferred = props["aiPreferredX_" + mode];
+        if (typeof preferred != "number" || (preferred - preferred) != 0
+                || preferred < low || preferred > high) preferred = props.aiPreferredX;
+        if (typeof preferred != "number" || (preferred - preferred) != 0
+                || preferred < low || preferred > high) return 0;
+        return preferred;
     }
 
     public static function contactMinimum(self:MovieClip, limit:Number):Number {

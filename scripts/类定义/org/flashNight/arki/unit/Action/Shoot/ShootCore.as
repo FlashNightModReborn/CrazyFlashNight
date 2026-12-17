@@ -255,7 +255,10 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
         var root:Object = _root;
         var man:Object  = core.man;
         // 动作准入撤销须先结束本通道表现，不能被“尚在冷却”早退吞掉；正预算保留。
-        if (man.换弹标签 || !man.射击许可标签) {
+        if (man.换弹标签 || !man.射击许可标签
+                || (attackMode == "长枪" && request == null && params === ShootCore.primaryParams
+                    && core.unitAI != null && core.unitAI.data != null && typeof core.unitAI.data.permitsPrimaryShot == "function"
+                    && !core.unitAI.data.permitsPrimaryShot())) {
             ShootCore.cleanupLane(core, params, true);
             return false;
         }
@@ -382,7 +385,10 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
         var weaponType:String = context.weaponType;
         var interval:Number = (context.interval > 0) ? context.interval : effectiveInterval;
         if (_root.暂停 || core.hp <= 0) return false;
-        if (man.换弹标签 || !man.射击许可标签) {
+        if (man.换弹标签 || !man.射击许可标签
+                || (weaponType == "长枪" && params === ShootCore.primaryParams
+                    && core.unitAI != null && core.unitAI.data != null && typeof core.unitAI.data.permitsPrimaryShot == "function"
+                    && !core.unitAI.data.permitsPrimaryShot())) {
             ShootCore.cleanupLane(core, params, true);
             return false;
         }
@@ -775,6 +781,21 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
         return typeof frame == "number" && (frame - frame) == 0 && frame >= 0 && frame < 9007199254680000;
     }
 
+    // 只读已提交的射击节拍。射击动作标志在两发之间可能已清掉。
+    // 这里不能调用 getCadence，它会建立通道、创建相位或清理旧任务。
+    public static function isShotWindowQuiet(core:Object, frames:Number):Boolean {
+        var now:Number = EnhancedCooldownWheel.nowGameFrame();
+        if (core == null || !(frames > 0) || !ShootCore.validFrame(now)) return false;
+        for (var i:Number = 0; i < 3; i++) {
+            var config:Object = i == 0 ? primaryParams : (i == 1 ? secondaryParams : subweaponParams);
+            var lane:Object = core[CADENCE_PREFIX + config.taskName];
+            if (lane == null || lane.retired || lane.clock !== _root.server) continue;
+            var last:Number = lane.lastFrame;
+            if (lane.busy || !(last == -1 || (ShootCore.validFrame(last) && now - last >= frames))) return false;
+        }
+        return true;
+    }
+
     /** continuous=true is reserved for the already-owned continuation, never a fresh manual press. */
     public static function isRateLimited(core:Object, taskName:String, continuous:Boolean):Boolean {
         var now:Number = EnhancedCooldownWheel.nowGameFrame();
@@ -900,6 +921,13 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
             lane.phase.discard(); lane.chain = false; return;
         }
         lane.phase.commit();
+        if (core._aiAudit != null && core._arenaCalibrationUnit === true) {
+            var audit:Object = core._aiAudit;
+            if (audit.fires == 0) audit.firstFire = Math.max(0, _root.帧计时器.当前帧数 - audit.start);
+            audit.fires++;
+            if (core._aiTrial != null && audit.driver == "auto") core._aiTrial.recordShot(core);
+            audit.silence = 0;
+        }
         lane.lastFrame = lane.candidateFrame;
         lane.due = lane.lastFrame + lane.phase.plannedFrames;
         lane.manualDue = lane.lastFrame + lane.candidateManual;

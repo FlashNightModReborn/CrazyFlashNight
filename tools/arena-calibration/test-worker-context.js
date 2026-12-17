@@ -354,6 +354,22 @@ async function main() {
     const bytes = Buffer.from(rows.map(JSON.stringify).join("\n") + "\n");
     assert.strictEqual(validateRawRows(bytes, manifest, tuple, true).length, 2);
     assert.throws(() => validateRawRows(bytes, manifest, { ...tuple, workerId: "w02" }, true), /identity mismatch/);
+    // Diagnostic arms extend skillStateAudit explicitly, with no defaults on production rows.
+    const counters = Object.fromEntries((["ticks", "warnings", "events", "light", "stagger", "health", "source", "damage", "control", "partial", "unknown", "other", "pinned", "stale", "defense", "special", "critical", "held", "responded", "retreat", "drops", "input", "cover", "coverBlocked", "fires", "hits", "start", "firstFire", "firstHit", "peak", "maxSilence", "silence", "disabled", "rawPower", "def", "stability", "seed", "maxCost", "hook", "chain", "attribute", "poison", "sustained", "spacing", "instances", "omittedFrames", "omittedScans", "enter", "inRetreat", "blockedAmmo", "blockedLane", "blockedRange", "blockedRisk", "continueChecks", "kept", "coverReleased", "repeated", "firstHeld", "firstResponse", "firstLight", "actualMaxHp", "warningCrossings", "avoidedCrossings", "firstInstance", "spacingChecks", "spacingValid", "spacingX"]).map(name => [name, 0]));
+    const actorTrial = { ...counters, scans: [], tape: "00118a", arm: "full", actor: "fixture", merc: false, driver: "auto" };
+    const withTrial = pressure => ({ ...rows[0], skillStateAudit: {
+      blue: [{ ...rows[0].skillStateAudit.blue[0], pressure }], red: [] } });
+    assert.deepStrictEqual(normalizeResultRow(withTrial(actorTrial)).skillStateAudit.blue[0].pressure, actorTrial);
+    const trackedTrial = { ...actorTrial, driver: "track", hpFrames: 2, hpTrail: [[0, 120], [1, 118]] };
+    assert.deepStrictEqual(normalizeResultRow(withTrial(trackedTrial)).skillStateAudit.blue[0].pressure, trackedTrial);
+    const routeTrial = { ...actorTrial, arm: "budget", motion: { stage: "lane", policy: "live",
+      trials: 0, changes: 0, omitted: 0, lane: [], rows: [], laneChecks: Array(12).fill(0) } };
+    assert.deepStrictEqual(normalizeResultRow(withTrial(routeTrial)).skillStateAudit.blue[0].pressure, routeTrial);
+    for (const change of [{arm:"unknown"}, {light:-1}, {peak:"1"}, {extra:0}, {tape:"1234"}, {scans:[[1]]},
+        {driver:"untracked"}, {hpFrames:161}, {hpTrail:[[0,-1]]}, {hpTrail:[[0,1,2]]},
+        {motion:{...routeTrial.motion, policy:"fast"}}, {motion:{...routeTrial.motion, laneChecks:[1]}}]) {
+      assert.throws(() => normalizeResultRow(withTrial({ ...actorTrial, ...change })), /skillStateAudit/);
+    }
     const invalidSkill = { ...rows[0], skillStateAudit: { blue: [{ ...rows[0].skillStateAudit.blue[0], state: {} }], red: [] } };
     assert.throws(() => normalizeResultRow(invalidSkill), /skillStateAudit/);
     const unknownPresentation = { observed: false, qualityApplied: "LOW", performanceLevel: null,

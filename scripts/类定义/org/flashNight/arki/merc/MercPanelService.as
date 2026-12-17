@@ -859,8 +859,9 @@ class org.flashNight.arki.merc.MercPanelService {
     // ═══════════════════════════════════════════════════════════
     // public：角斗场面板 (ArenaPanelService) 复用同一份技能重算（含 _root.技能缓存 命中优先）
     public static function buildSkills(mercName:String, mercLevel:Number, merc:Array, personality:Object):Array {
-        var 技术档位:Number = (personality && personality.技术) ? Math.round(personality.技术 * 4) : 0;
-        var 缓存键:String = mercName + "_" + mercLevel + "_t" + 技术档位;
+        var 技术值:Number = (personality && personality.技术) ? personality.技术 : 0;
+        var 装备掩码:Number = (merc[15] ? 1 : 0) + ((merc[12] || merc[13] || merc[14]) ? 2 : 0);
+        var 缓存键:String = org.flashNight.arki.merc.ArenaSkillCache.definitionKey(mercName, mercLevel, 装备掩码, 技术值);
         var learned:Array = merc[19] != null && merc[19].招募技能 != undefined
             ? org.flashNight.arki.scene.WastelandRecruitService.buildRuntimeSkills(merc[19].招募技能) : _root.技能缓存[缓存键];
         if (learned == undefined) {

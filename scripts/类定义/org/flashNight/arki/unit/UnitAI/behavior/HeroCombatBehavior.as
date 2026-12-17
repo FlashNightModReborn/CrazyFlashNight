@@ -6,6 +6,7 @@ import org.flashNight.arki.unit.UnitAI.core.UnitAIData;
 import org.flashNight.arki.unit.UnitAI.behavior.HeroCombatModule;
 import org.flashNight.arki.unit.UnitAI.combat.UtilityEvaluator;
 import org.flashNight.arki.unit.UnitAI.combat.ActionArbiter;
+import org.flashNight.arki.unit.UnitAI.combat.WeaponEvaluator;
 import org.flashNight.arki.unit.UnitAI.combat.MovementResolver;
 import org.flashNight.arki.unit.UnitAI.combat.strategies.RetreatMovementStrategy;
 import org.flashNight.arki.unit.UnitComponent.Targetcache.*;
@@ -134,7 +135,9 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatBehavior extends BaseUn
                 var spent:Number = AIEnvironment.getFrame() - behavior._retreatMovement.getStartFrame();
                 var ratio:Number = data.self.hp / data.self.hp满血值;
                 var safeLane:Boolean = Math.abs(data.diff_z) > 35 || data.absdiff_x > 350;
-                var inDanger:Boolean = data.btCount > 0 && AIEnvironment.getFrame() - data.btFrame <= 3;
+                var inDanger:Boolean = data.btCount > 0 && AIEnvironment.getFrame() - data.btFrame <= 3
+                    && !(data.softFireScan === data.btFrame && data.softFireScan === data.self._btFrame
+                         && AIEnvironment.getFrame() - data.softFireFrame <= 1);
                 if (ratio > 0.55 && spent >= 20 && urgency < 0.56 && (!inDanger || safeLane)) return true;
                 if (spent >= 48 && !inDanger && urgency < 0.28 && safeLane) return true;
                 if (spent >= 104 && urgency < 0.35 && !inDanger) return true;
@@ -155,6 +158,15 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatBehavior extends BaseUn
                     if (isNaN(maxDur)) maxDur = 120;
                     var retreatDur:Number = AIEnvironment.getFrame() - behavior._retreatMovement.getStartFrame();
                     if (retreatDur > maxDur) return true;
+                    var now:Number = AIEnvironment.getFrame();
+                    if (retreatDur >= 20 && data.arbiter.canRejoinAfterFire(data,now)) {
+                        if (AIEnvironment.isFireTrial(data.self)) {
+                            var a:Object = data.self._aiAudit;
+                            a.rejoined++;
+                            if (a.rejoined == 1) a.firstRejoin = Math.max(0,now - a.start);
+                        }
+                        return true;
+                    }
                 }
                 return false;
             }
@@ -215,11 +227,11 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatBehavior extends BaseUn
 
         // 4-6. 武器模式 + 血包评估（统一管线）
         // 重新索敌时先确认敌人，再用本轮距离评估姿态。每次 selector 仍只决策一次。
-        var afterSearch:Boolean = AIEnvironment.isAutonomousMercenary(self);
+        var afterSearch:Boolean = AIEnvironment.isAutonomousMercenary(self) || WeaponEvaluator.hasLongReach(self);
         if (!afterSearch) data.arbiter.tick(data, "selector");
 
         // 5. 命令同步
-        self.命令 = AIEnvironment.getCommand();
+        AIEnvironment.syncPlayerCommand(self);
 
         // 7. 目标搜索（复刻原 aggroClear → 寻找攻击目标）
         self.dispatcher.publish("aggroClear", self);
@@ -231,9 +243,10 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatBehavior extends BaseUn
 
         if (!self.是否为敌人) {
             // 己方佣兵
-            if (AIEnvironment.getFocusTarget() != "无" && AIEnvironment.getFocusTarget()) {
+            var orderedName:String = AIEnvironment.getFocusTarget(self);
+            if (orderedName && orderedName != "无") {
                 // 集中攻击目标覆盖（复刻原 aggroSet + 强制进入攻击）
-                var focusTarget = AIEnvironment.resolveUnit(AIEnvironment.getFocusTarget());
+                var focusTarget = AIEnvironment.resolveUnit(orderedName);
                 if (focusTarget && focusTarget.hp > 0) {
                     data.target = focusTarget;
                     self.dispatcher.publish("aggroSet", self, focusTarget);
@@ -354,6 +367,10 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatBehavior extends BaseUn
      */
     public function retreat_enter():Void {
         MovementResolver.clearInput(data.self);
+        if (data.self._aiAudit != null && data.self._arenaCalibrationUnit === true) {
+            data.self._aiAudit.enter++;
+            data.self._aiAudit.inRetreat = 1;
+        }
         _retreatMovement.enter(AIEnvironment.getFrame());
     }
 
@@ -365,6 +382,7 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatBehavior extends BaseUn
      *     WeaponEvaluator 据此偏置近战（刷怪场景下远程撤退=负收益循环）。
      */
     public function retreat_exit():Void {
+        if (data.self._aiAudit != null && data.self._arenaCalibrationUnit === true) data.self._aiAudit.inRetreat = 0;
         var frame:Number = AIEnvironment.getFrame();
 
         // S6: 再入冷却
@@ -423,6 +441,7 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatBehavior extends BaseUn
         }
 
         // 调用管线（retreat context → PreBuff，无 Offense）
+        if (self._aiAudit != null && self._arenaCalibrationUnit === true) self._aiAudit.retreat++;
         data.arbiter.tick(data, "retreat");
 
         // 技能期不移动
@@ -438,9 +457,9 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatBehavior extends BaseUn
     // 自主索敌时的短期预约，仅分开扎堆的同伴。无需全局名单或额外随机数。
     // 当场可以输出、玩家集火、正在收尾或附近没有可接替目标时保留原选择。
     private function _chooseApproach(actor:MovieClip, first:MovieClip, threshold:Number):MovieClip {
-        if (actor.是否为佣兵 !== true || actor.是否为敌人 !== false || actor.操控编号 != -1
+        if (actor.是否为佣兵 !== true || actor.是否为敌人 !== false || !AIEnvironment.isAutonomousMercenary(actor)
                 || first.element || !(first.hp > 0) || first._parent !== actor._parent) return first;
-        var focus:String = AIEnvironment.getFocusTarget();
+        var focus:String = AIEnvironment.getFocusTarget(actor);
         if (focus && focus != "无") return first;
         var frame:Number = AIEnvironment.getFrame();
         // 状态机首次激活会连续索敌。短时间内重复选敌延续已分配的方向。
@@ -464,8 +483,8 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatBehavior extends BaseUn
                 && Math.abs(actor._x - ally._x) <= 80 && Math.abs(actor.Z轴坐标 - ally.Z轴坐标) <= 32
                 && (nearX > data.xrange || nearZ > data.zrange)
                 && !(first.hp < first.hp满血值 * 0.35)) {
-            var foes:Array = TargetCacheManager.getCachedEnemy(actor, 1);
-            var limit:Number = Math.min(foes.length, 16);
+            var foes:Array = AIEnvironment.localOpponents(actor, 16, nearX + 72, 88, first._x == actor._x ? 0 : (first._x > actor._x ? 1 : -1));
+            var limit:Number = foes.length;
             var best:Number = nearX + 2 * nearZ + 72;
             var keepThreat:Boolean = first.threat != undefined && first.threat >= threshold;
             for (var i:Number = 0; i < limit; ++i) {

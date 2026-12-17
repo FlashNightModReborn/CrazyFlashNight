@@ -68,6 +68,29 @@ function positiveInteger(value, defaultValue, label) {
   return result;
 }
 
+// v2 keeps moving attacks on the clip. Standing fire uses the ordinary rifle controller.
+function validateFireAuthority(profile, tactical) {
+  const expected = { retreat: [4, 4], run: [8, 0], slide: [5, 0], reload: [0, 0] };
+  if (profile.schema !== "cf6-soldier.elite-motion.v2" || !profile.actions
+      || Object.keys(profile.actions).length !== Object.keys(expected).length) {
+    throw Error("Elite motion profile changed");
+  }
+  const counts = {};
+  for (const [action, [primary, secondary]] of Object.entries(expected)) {
+    const events = profile.actions[action]?.fireEvents;
+    if (!Array.isArray(events) || events.length !== primary + secondary
+        || events.filter((event) => event.weapon === "primary").length !== primary
+        || events.filter((event) => event.weapon === "secondary").length !== secondary) {
+      throw Error("Elite motion fire-event authority changed for " + action);
+    }
+    counts[action] = { primary, secondary };
+  }
+  const eliteStandShots = tactical.roles?.elite?.eliteStandShots;
+  if (tactical.schema !== "cf6-tactical-profiles.v1" || eliteStandShots !== 4)
+    throw Error("Elite tactical standing burst changed");
+  return { fireEventCounts: counts, eliteStandShots };
+}
+
 function validateAuthorities(root = ROOT) {
   const units = JSON.parse(fs.readFileSync(path.join(root, "data/units/units.json"), "utf8"));
   const byId = new Map(units.map((unit) => [unit.id, unit]));
@@ -81,19 +104,12 @@ function validateAuthorities(root = ROOT) {
     throw Error("Elite toughness/sidearm tuning authority changed");
   }
   const profile = JSON.parse(fs.readFileSync(path.join(root, "tools/cf6-soldier-assets/elite-motion-profile.json"), "utf8"));
-  const counts = {};
-  for (const action of ["retreat", "stand", "run", "slide"]) {
-    const events = profile.actions[action].fireEvents;
-    counts[action] = {
-      primary: events.filter((event) => event.weapon === "primary").length,
-      secondary: events.filter((event) => event.weapon === "secondary").length,
-    };
-  }
-  if (counts.retreat.primary !== 4 || counts.retreat.secondary !== 4
-      || counts.stand.primary !== 5 || counts.stand.secondary !== 0
-      || counts.run.primary !== 8 || counts.run.secondary !== 0
-      || counts.slide.primary !== 5 || counts.slide.secondary !== 0) {
-    throw Error("Elite motion fire-event authority changed");
+  const tactical = JSON.parse(fs.readFileSync(path.join(root, "tools/cf6-soldier-assets/tactical-profiles.json"), "utf8"));
+  const fire = validateFireAuthority(profile, tactical);
+  const soldierAi = fs.readFileSync(path.join(root, "tools/cf6-soldier-assets/SoldierAI.as"), "utf8");
+  if (!soldierAi.includes("this.soldierTacticalConfig.eliteStandShots")
+      || !soldierAi.includes("shotLimit:standLimit,standUnified:unifiedStand")) {
+    throw Error("Elite standing shots no longer use the shared rifle burst");
   }
   const eliteAi = fs.readFileSync(path.join(root, "tools/cf6-soldier-assets/EliteAI.as"), "utf8");
   if (!eliteAi.includes('eliteAbstraction!="noSidearm"')
@@ -106,7 +122,7 @@ function validateAuthorities(root = ROOT) {
   if (!fr506 || !/<weight>5<\/weight>/.test(fr506) || !/<reloadType>tube<\/reloadType>/.test(fr506)) {
     throw Error("FR506 weight=5 and tube reload authority are required");
   }
-  return { units: byId, tuning, profile, fireEventCounts: counts, sidearmWeight: 5 };
+  return { units: byId, tuning, profile, ...fire, sidearmWeight: 5 };
 }
 
 function defaultWhenUndefined(value, defaultValue) {
@@ -346,4 +362,5 @@ module.exports = {
   hashFile,
   positiveInteger,
   validateAuthorities,
+  validateFireAuthority,
 };

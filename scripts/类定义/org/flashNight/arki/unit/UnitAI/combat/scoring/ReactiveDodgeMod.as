@@ -1,4 +1,5 @@
-﻿import org.flashNight.arki.unit.UnitAI.combat.scoring.ScoringModifier;
+﻿import org.flashNight.arki.unit.UnitAI.core.AIEnvironment;
+import org.flashNight.arki.unit.UnitAI.combat.scoring.ScoringModifier;
 
 /**
  * ReactiveDodgeMod — 反应性躲避
@@ -11,7 +12,7 @@ class org.flashNight.arki.unit.UnitAI.combat.scoring.ReactiveDodgeMod extends Sc
     public function getName():String { return "ReactiveDodge"; }
 
     public function modify(c:Object, ctx, p:Object, scratch:Object):Number {
-        if (c.type == "skill" && c.skill.功能 == "躲避" && ctx.underFire) {
+        if (c.type == "skill" && AIEnvironment.isReflexSkill(c.skill) && ctx.underFire) {
             return 0.5;
         }
         return 0;

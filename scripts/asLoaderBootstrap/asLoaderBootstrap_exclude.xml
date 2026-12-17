@@ -143,6 +143,7 @@
   <asset name="org.flashNight.arki.render.BulletVisualProbe"/>
   <asset name="org.flashNight.arki.render.VisualWireService"/>
   <asset name="org.flashNight.arki.merc.ArenaCalibrationService"/>
+  <asset name="org.flashNight.arki.merc.HumanoidTrial"/>
   <asset name="org.flashNight.arki.ui.SceneTransitionService"/>
   <asset name="org.flashNight.dev.PanelTiming"/>
   <asset name="org.flashNight.arki.item.LootContainerService"/>
@@ -307,6 +308,7 @@
   <asset name="org.flashNight.arki.unit.UnitAI.core.AIContext"/>
   <asset name="org.flashNight.arki.unit.UnitAI.combat.DecisionTrace"/>
   <asset name="org.flashNight.arki.unit.UnitAI.combat.ThreatAssessor"/>
+  <asset name="org.flashNight.arki.unit.UnitAI.combat.IncomingFire"/>
   <asset name="org.flashNight.arki.bullet.BulletComponent.Queue.BulletThreatScanProcessor"/>
   <asset name="org.flashNight.arki.unit.UnitAI.combat.PipelineFactory"/>
   <asset name="org.flashNight.arki.unit.UnitAI.combat.scoring.ScoringModifier"/>
@@ -383,6 +385,7 @@
   <asset name="org.flashNight.arki.unit.UnitAI.combat.MovementResolver"/>
   <asset name="org.flashNight.arki.unit.UnitAI.behavior.HeroCombatModule"/>
   <asset name="org.flashNight.arki.unit.UnitAI.combat.strategies.EngageMovementStrategy"/>
+  <asset name="org.flashNight.arki.unit.UnitAI.combat.strategies.ApproachLaneStrategy"/>
   <asset name="org.flashNight.arki.unit.UnitAI.behavior.MecenaryBehavior"/>
   <asset name="org.flashNight.neur.Navigation.AStarGrid"/>
   <asset name="org.flashNight.arki.render.AABBRenderer"/>

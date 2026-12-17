@@ -59,7 +59,7 @@ class org.flashNight.arki.unit.UnitAI.combat.strategies.ReloadStrategy {
             if (ctx.underFire || ctx.retreatUrgency >= 0.3
                 || (ctx.bulletThreat > 0 && ctx.bulletETA < 12)
                 || ctx.nearbyCount > 0 || ctx.encirclement > 0.2
-                || ctx.self.射击中) {
+                || data.shooting) {
                 trace.reject("Reload", DecisionTrace.REASON_THREAT);
                 return;
             }

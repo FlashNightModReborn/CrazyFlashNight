@@ -80,10 +80,10 @@ class org.flashNight.arki.unit.UnitAI.combat.PipelineFactory {
     //
     // | depth | 智力范围   | 新增能力                    |
     // |-------|-----------|---------------------------|
-    // | 1     | 0~0.12    | BasicAttack + Skill        |
+    // | 1     | 0~0.12    | BasicAttack + Skill + 一次性增益 |
     // | 2     | 0.13~0.37 | + engage紧急换弹            |
     // | 3     | 0.38~0.62 | + chase战术换弹             |
-    // | 4     | 0.63~0.87 | + PreBuff预战准备            |
+    // | 4     | 0.63~0.87 | + 临时增益与撤退解围         |
     // | 5     | 0.88~1.0  | 预留（战术模块）              |
     //
     public static var STRATEGY_DEPTH:Object;
@@ -94,7 +94,7 @@ class org.flashNight.arki.unit.UnitAI.combat.PipelineFactory {
         STRATEGY_DEPTH["*:Skill"]       = 1;   // 始终启用（低智力通过 evalDepth 削减评分维度 + decisionNoise 体现差距）
         STRATEGY_DEPTH["*:Reload"]      = 3;   // 默认：战术性换弹需 depth 3
         STRATEGY_DEPTH["engage:Reload"] = 2;   // 覆盖：engage 中紧急换弹仅需 depth 2
-        STRATEGY_DEPTH["*:PreBuff"]     = 4;   // 智力≥0.63
+        STRATEGY_DEPTH["*:PreBuff"]     = 1;  // 一次性增益是基础能力，临时增益/撤退解围仍需深度 4   // 智力≥0.63
         return true;
     }
 

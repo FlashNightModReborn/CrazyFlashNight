@@ -1,5 +1,7 @@
 ﻿import org.flashNight.arki.unit.UnitAI.core.UnitAIData;
 import org.flashNight.arki.unit.UnitAI.combat.MovementResolver;
+import org.flashNight.arki.unit.UnitAI.combat.WeaponEvaluator;
+import org.flashNight.arki.spatial.move.Mover;
 import org.flashNight.arki.unit.UnitAI.core.AIEnvironment;
 import org.flashNight.naki.RandomNumberEngine.LinearCongruentialEngine;
 
@@ -29,6 +31,7 @@ class org.flashNight.arki.unit.UnitAI.combat.strategies.EngageMovementStrategy {
     private var _strafePulseEnd:Number;   // 当前移动脉冲结束帧
     private var _strafeNextStart:Number;  // 下次移动脉冲开始帧
     private var _lastBreakoutLogFrame:Number;
+    private var _spacingFrame:Number;
 
     // 确定性随机源（可复现行为）
     private var _rng:LinearCongruentialEngine;
@@ -48,6 +51,67 @@ class org.flashNight.arki.unit.UnitAI.combat.strategies.EngageMovementStrategy {
         _strafePulseEnd = 0;
         _strafeNextStart = 0;
         _lastBreakoutLogFrame = -999;
+        _spacingFrame = -999;
+    }
+
+    // 只提供向前的低优先级走位脉冲；偏近不主动后退，避免与人格风筝、追击来回抢方向。
+    // 复用原合成器的走打交替和保底。无动画授权、硬性闪避、绕墙或任何附加随机抽样。
+    private function _trySpacing(data:UnitAIData, self:MovieClip, frame:Number):Number {
+        var preferred:Number = WeaponEvaluator.preferredX(self, data.xrange);
+        var audit:Object = self._arenaCalibrationUnit === true ? self._aiAudit : null;
+        if (audit != null) audit.spacingChecks++;
+        if (preferred == 0) return 0;
+        if (audit != null) {
+            audit.spacingValid++;
+            audit.spacingX = preferred;
+        }
+
+        // 在原有优先级上记录第一道拒绝条件。只在专用标定对象上写计数。
+        var reject:String = null;
+        var target:MovieClip = data.target;
+        var focus:String = AIEnvironment.getFocusTarget(self);
+        var step:Number;
+        if (data.standby || self.浮空 || self.man.换弹标签 || self.状态 == "攻击模式切换") reject = "state";
+        else if (self.刚体 || self.man.刚体标签) reject = "rigid";
+        else if (data.shooting && !self.移动射击) reject = "firing";
+        else if (frame < self._pureMoveUntilFrame || frame < data._unstuckUntilFrame
+                || frame - _spacingFrame < 12) reject = "cooldown";
+        else if (self.hp <= self.hp满血值 * 0.6
+                || (self._btCount > 0 && frame - self._btFrame <= 1)) reject = "danger";
+        else if (focus && focus != "无") reject = "command";
+        else if (target == null || !(target.hp > 0) || target._parent !== self._parent
+                || target._name !== self.攻击目标 || target.NPC || target.element || target.无敌
+                || typeof target.是否为敌人 != "boolean" || target.是否为敌人 === self.是否为敌人) reject = "target";
+        else if (typeof self.是否为敌人 != "boolean" || !(data.zrange > 0)
+                || !(self.hp满血值 > 0) || !(self.hp > 0)) reject = "invalid";
+        else {
+            var delta:Number = target._x - self._x;
+            var distance:Number = Math.abs(delta);
+            var depth:Number = Math.abs(target.Z轴坐标 - self.Z轴坐标);
+            if ((distance - distance) != 0 || (depth - depth) != 0) reject = "invalid";
+            else if (depth > data.zrange) reject = "lane";
+            else if (distance <= preferred + 24) reject = "close";
+            else if (distance > data.xrange) reject = "outside";
+            else {
+                var hard:Number = WeaponEvaluator.contactRange(self);
+                step = delta > 0 ? 1 : -1;
+                if (hard > 0 && !WeaponEvaluator.withinContact(data, self, hard)) reject = "contact";
+                else if ((step > 0 ? data.bndRightDist : data.bndLeftDist) < 80
+                        || !Mover.isDirectionWalkable(self, step, 0, 28)) reject = "wall";
+            }
+        }
+        if (reject != null) {
+            if (audit != null) audit.spacingBlocks[reject]++;
+            return 0;
+        }
+        _spacingFrame = frame;
+        if (audit != null) audit.spacing++;
+        var boundary:Number = MovementResolver.applyBoundaryAwareMovement(data, self, step, 0);
+        if (AIEnvironment.getAILogLevel() >= 3) {
+            AIEnvironment.log("[MERC-STEP] uid=" + self._name + " F:" + frame
+                + " wantX=" + step + " preferred=" + preferred + " gap=" + distance + " bnd=" + boundary);
+        }
+        return boundary > 0 ? 3 : 1;
     }
 
     /**
@@ -94,7 +158,11 @@ class org.flashNight.arki.unit.UnitAI.combat.strategies.EngageMovementStrategy {
         var wantsEvade:Boolean = (urgency > evadeUrg) || (enc > evadeEnc);
 
         // 仅在远程风筝 / 受创 / 被围时启动走位脉冲
-        if (!wantsKite && !wantsEvade) return 0;
+        if (!wantsKite && !wantsEvade) {
+            if (self.攻击模式 == "长枪" && AIEnvironment.preferredSpacingEnabled(self)
+                    && urgency < 0.25 && enc <= 0.2) return _trySpacing(data, self, frame);
+            return 0;
+        }
 
         var inPulse:Boolean = frame < _strafePulseEnd;
         if (!inPulse && frame >= _strafeNextStart) {
@@ -164,6 +232,11 @@ class org.flashNight.arki.unit.UnitAI.combat.strategies.EngageMovementStrategy {
         }
 
         // 统一处理边界碰撞：沿墙滑行 / 角落突围 / 正常输出
+        if (self._aiTrial != null && self._aiAudit.motion != null && AIEnvironment.isFireTrial(self) && safeX == 0 && edgeEscapeX == 0) {
+            var probe:Object = self._aiTrial.steer(data, moveX, moveZ, 2);
+            moveX = probe.x;
+            moveZ = probe.z;
+        }
         var bndResult:Number = MovementResolver.applyBoundaryAwareMovement(data, self, moveX, moveZ);
         // SLIDE(1) 和 CORNER(2) 都视为贴墙
         var wallBlocked:Boolean = (bndResult >= 1);
@@ -212,7 +285,8 @@ class org.flashNight.arki.unit.UnitAI.combat.strategies.EngageMovementStrategy {
         if (wantsEvade) {
             var btAge:Number = frame - self._btFrame;
             var bulletSoon:Boolean = (btAge >= 0 && btAge <= 1
-                && self._btCount > 0 && self._btMinETA < 12);
+                && self._btCount > 0 && self._btMinETA < 12
+                && !(data.softFireFrame === frame && data.softFireScan === self._btFrame));
             if (bulletSoon || urgency > 0.75 || enc > 0.55) return 2;
         }
 
