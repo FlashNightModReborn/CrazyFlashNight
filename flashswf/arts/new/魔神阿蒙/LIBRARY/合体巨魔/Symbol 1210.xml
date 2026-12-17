@@ -1,6 +1,6 @@
 <DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="合体巨魔/Symbol 1210" itemID="6577efbc-000005c3" lastModified="1797508084" lastUniqueIdentifier="4">
   <timeline>
-    <DOMTimeline name="Symbol 1210" currentFrame="14">
+    <DOMTimeline name="Symbol 1210" currentFrame="11">
       <layers>
         <DOMLayer name="Labels Layer" color="#CFEB7C">
           <frames>
@@ -66,14 +66,14 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 4" color="#70F491" outline="true" useOutlineView="true">
+        <DOMLayer name="Layer 4" color="#70F491" outline="true" current="true" isSelected="true" useOutlineView="true">
           <frames>
             <DOMFrame index="0" duration="11" keyMode="9728">
               <elements/>
             </DOMFrame>
             <DOMFrame index="11" duration="2" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="小兵/黑炎骑士素材/怪物通用模板 副本/新近战子弹定位元件/近战子弹定位用" centerPoint3DX="-68.9" centerPoint3DY="-29.15">
+                <DOMSymbolInstance libraryItemName="小兵/黑炎骑士素材/怪物通用模板 副本/新近战子弹定位元件/近战子弹定位用" selected="true" centerPoint3DX="-68.9" centerPoint3DY="-29.15">
                   <matrix>
                     <Matrix a="1.73558044433594" d="6.60565185546875" tx="-34.95" ty="-29.15"/>
                   </matrix>
@@ -134,7 +134,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 5" color="#DF8AB3" current="true" isSelected="true">
+        <DOMLayer name="Layer 5" color="#DF8AB3">
           <frames>
             <DOMFrame index="0" duration="11" keyMode="9728">
               <elements/>
@@ -144,7 +144,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
             <DOMFrame index="13" duration="2" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="小兵/黑炎骑士素材/怪物通用模板 副本/新近战子弹定位元件/近战子弹定位用" selected="true" centerPoint3DX="-168.8" centerPoint3DY="164.65">
+                <DOMSymbolInstance libraryItemName="小兵/黑炎骑士素材/怪物通用模板 副本/新近战子弹定位元件/近战子弹定位用" centerPoint3DX="-168.8" centerPoint3DY="164.65">
                   <matrix>
                     <Matrix a="0.0735626220703125" d="0.409530639648438" tx="-9.35" ty="164.65"/>
                   </matrix>

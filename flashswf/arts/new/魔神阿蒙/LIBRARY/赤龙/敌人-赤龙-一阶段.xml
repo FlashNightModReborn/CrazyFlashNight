@@ -1,4 +1,4 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="赤龙/敌人-赤龙-一阶段" itemID="6b21492d-7fffffff" linkageExportForAS="true" linkageIdentifier="敌人-赤龙-一阶段" lastModified="1797443393" lastUniqueIdentifier="3">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="赤龙/敌人-赤龙-一阶段" itemID="6b21492d-7fffffff" linkageExportForAS="true" linkageIdentifier="敌人-赤龙-一阶段" lastModified="1797514664" lastUniqueIdentifier="3">
   <timeline>
     <DOMTimeline name="敌人-赤龙-一阶段">
       <layers>
@@ -90,7 +90,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Script Layer" color="#F5BD1D" locked="true" current="true" isSelected="true">
+        <DOMLayer name="Script Layer" color="#F5BD1D" locked="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <Actionscript>
@@ -620,13 +620,13 @@ onClipEvent(load){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="阴影" color="#FF800A">
+        <DOMLayer name="阴影" color="#FF800A" current="true" isSelected="true">
           <frames>
             <DOMFrame index="0" duration="120" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 2" centerPoint3DX="86.65" centerPoint3DY="86.65">
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 2" selected="true" centerPoint3DX="87.9" centerPoint3DY="89.2">
                   <matrix>
-                    <Matrix a="0.319610595703125" d="0.130126953125"/>
+                    <Matrix a="0.538894653320313" d="0.219406127929688" tx="1.25" ty="2.55"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
