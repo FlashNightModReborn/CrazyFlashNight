@@ -1,6 +1,6 @@
 {
   "schema": "cf7-dressup-manifest-v1",
-  "generatedAt": "2026-12-17T23:40:45+0800",
+  "generatedAt": "2026-12-18T01:45:31+0800",
   "genders": [
     "男",
     "女"
@@ -57277,26 +57277,43 @@
       "sourceFiles": [
         "防具_20-39级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/things.swf",
+        "sourceSha256": "76443c5c4d2752ef19921ef6c668e0ce35e82958ea20f6f0c2410b1752811e0f",
+        "rootId": 1143,
+        "linkage": "女变装-剑圣胸甲上臂",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "8e1dc4c1e4a47218ed1ee62d71fe916b17c9054664e0facb86ff4d56d43ee3a4",
+        "placements": [],
+        "images": {
+          "skins/75c0cc55_1__df4a60ecdfc449597d77.png": {
+            "fileSha256": "df4a60ecdfc449597d778959e69c8a37d3fd6975e53e5604fe585d98a34e07ad",
+            "rgbaSha256": "8b00f7b831ab85db7ed0f0eb2b02663975bedcf3b115859bcde519bce7622829"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
-        "fps": 24,
+        "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/75c0cc55_1.png",
+        "uri": "skins/75c0cc55_1__df4a60ecdfc449597d77.png",
         "width": 189,
-        "height": 296,
+        "height": 297,
         "playback": "static",
         "sourceFrameCount": 1
       },
       "frames": [
         {
-          "uri": "skins/75c0cc55_1.png",
+          "uri": "skins/75c0cc55_1__df4a60ecdfc449597d77.png",
           "frame": 1,
           "sourceFrame": 1,
           "width": 189,
-          "height": 296,
-          "originX": 121,
-          "originY": 175
+          "height": 297,
+          "originX": 121.0,
+          "originY": 175.0
         }
       ]
     },
@@ -57317,26 +57334,43 @@
       "sourceFiles": [
         "防具_20-39级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/things.swf",
+        "sourceSha256": "76443c5c4d2752ef19921ef6c668e0ce35e82958ea20f6f0c2410b1752811e0f",
+        "rootId": 1145,
+        "linkage": "女变装-剑圣胸甲右下臂",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "8e1dc4c1e4a47218ed1ee62d71fe916b17c9054664e0facb86ff4d56d43ee3a4",
+        "placements": [],
+        "images": {
+          "skins/35ab0c56_1__68ac3bca1003e9559d13.png": {
+            "fileSha256": "68ac3bca1003e9559d1396fd5855473961881a3ba730f82c5872e30240892f1b",
+            "rgbaSha256": "d40e4839e9bb154800890655c8c1327bb229ff1261fbba1678b33fd43b8b019a"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
-        "fps": 24,
+        "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/35ab0c56_1.png",
+        "uri": "skins/35ab0c56_1__68ac3bca1003e9559d13.png",
         "width": 119,
-        "height": 259,
+        "height": 258,
         "playback": "static",
         "sourceFrameCount": 1
       },
       "frames": [
         {
-          "uri": "skins/35ab0c56_1.png",
+          "uri": "skins/35ab0c56_1__68ac3bca1003e9559d13.png",
           "frame": 1,
           "sourceFrame": 1,
           "width": 119,
-          "height": 259,
+          "height": 258,
           "originX": 63.5,
-          "originY": 111.2
+          "originY": 109.8
         }
       ]
     },
@@ -57357,24 +57391,41 @@
       "sourceFiles": [
         "防具_20-39级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/things.swf",
+        "sourceSha256": "76443c5c4d2752ef19921ef6c668e0ce35e82958ea20f6f0c2410b1752811e0f",
+        "rootId": 1147,
+        "linkage": "女变装-剑圣胸甲左下臂",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "8e1dc4c1e4a47218ed1ee62d71fe916b17c9054664e0facb86ff4d56d43ee3a4",
+        "placements": [],
+        "images": {
+          "skins/5665f7f7_1__4885fd6c8e15e820b33e.png": {
+            "fileSha256": "4885fd6c8e15e820b33e9a49cbcf7c44eab995efab2de1ef105f8e9c30ebfe8c",
+            "rgbaSha256": "10b0e424e4d698922d9d898da0e1bd08b370190359d16bc82b6d28f704e54903"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
-        "fps": 24,
+        "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/5665f7f7_1.png",
+        "uri": "skins/5665f7f7_1__4885fd6c8e15e820b33e.png",
         "width": 103,
-        "height": 228,
+        "height": 236,
         "playback": "static",
         "sourceFrameCount": 1
       },
       "frames": [
         {
-          "uri": "skins/5665f7f7_1.png",
+          "uri": "skins/5665f7f7_1__4885fd6c8e15e820b33e.png",
           "frame": 1,
           "sourceFrame": 1,
           "width": 103,
-          "height": 228,
+          "height": 236,
           "originX": 62.7,
           "originY": 117.2
         }
@@ -57397,26 +57448,43 @@
       "sourceFiles": [
         "防具_20-39级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/things.swf",
+        "sourceSha256": "76443c5c4d2752ef19921ef6c668e0ce35e82958ea20f6f0c2410b1752811e0f",
+        "rootId": 1141,
+        "linkage": "女变装-剑圣胸甲身体",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "8e1dc4c1e4a47218ed1ee62d71fe916b17c9054664e0facb86ff4d56d43ee3a4",
+        "placements": [],
+        "images": {
+          "skins/264f90fa_1__781352b1b6a77cbe78f6.png": {
+            "fileSha256": "781352b1b6a77cbe78f6a1aac1e573660f2745f635ceb0a549b5dd2ed8b5f0e3",
+            "rgbaSha256": "5e63ad5557ff240b9094ef7a94b76e2c4abfbeeebb19a2ae34bcbf2d1fac6b3d"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
-        "fps": 24,
+        "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/264f90fa_1.png",
-        "width": 276,
-        "height": 483,
+        "uri": "skins/264f90fa_1__781352b1b6a77cbe78f6.png",
+        "width": 307,
+        "height": 485,
         "playback": "static",
         "sourceFrameCount": 1
       },
       "frames": [
         {
-          "uri": "skins/264f90fa_1.png",
+          "uri": "skins/264f90fa_1__781352b1b6a77cbe78f6.png",
           "frame": 1,
           "sourceFrame": 1,
-          "width": 276,
-          "height": 483,
-          "originX": 138.7,
-          "originY": 246
+          "width": 307,
+          "height": 485,
+          "originX": 158.6,
+          "originY": 221.7
         }
       ]
     },
@@ -57437,10 +57505,27 @@
       "sourceFiles": [
         "防具_20-39级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/things.swf",
+        "sourceSha256": "76443c5c4d2752ef19921ef6c668e0ce35e82958ea20f6f0c2410b1752811e0f",
+        "rootId": 1151,
+        "linkage": "女变装-剑圣腿甲右大腿",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "8e1dc4c1e4a47218ed1ee62d71fe916b17c9054664e0facb86ff4d56d43ee3a4",
+        "placements": [],
+        "images": {
+          "skins/5eecd68b_1.png": {
+            "fileSha256": "6397154e1b55c17e86ad5099e7ea509f72d64dbc199bbf8d81f772667d9911b4",
+            "rgbaSha256": "02a31ee1b6f6b99fbf132da68db2b8f0e2f04461779a4ff81c063626b72ede49"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
-        "fps": 24,
+        "fps": 24.0,
         "frameCount": 1,
         "uri": "skins/5eecd68b_1.png",
         "width": 210,
@@ -57477,10 +57562,27 @@
       "sourceFiles": [
         "防具_20-39级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/things.swf",
+        "sourceSha256": "76443c5c4d2752ef19921ef6c668e0ce35e82958ea20f6f0c2410b1752811e0f",
+        "rootId": 1149,
+        "linkage": "女变装-剑圣腿甲小腿",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "8e1dc4c1e4a47218ed1ee62d71fe916b17c9054664e0facb86ff4d56d43ee3a4",
+        "placements": [],
+        "images": {
+          "skins/d9055baa_1.png": {
+            "fileSha256": "92ffa6bdebb0bd8efda32b29b907a88fdba26cd731100fd69e50848606697bec",
+            "rgbaSha256": "7eff087026f9b96c7b13435c46f5bbbbb89133d4d76c9fef6e5651ff56d92a3e"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
-        "fps": 24,
+        "fps": 24.0,
         "frameCount": 1,
         "uri": "skins/d9055baa_1.png",
         "width": 152,
@@ -57517,25 +57619,42 @@
       "sourceFiles": [
         "防具_20-39级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/things.swf",
+        "sourceSha256": "76443c5c4d2752ef19921ef6c668e0ce35e82958ea20f6f0c2410b1752811e0f",
+        "rootId": 1139,
+        "linkage": "女变装-剑圣腿甲屁股",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "8e1dc4c1e4a47218ed1ee62d71fe916b17c9054664e0facb86ff4d56d43ee3a4",
+        "placements": [],
+        "images": {
+          "skins/b1f4ae8d_1__3fd1166b9a83359dfcd1.png": {
+            "fileSha256": "3fd1166b9a83359dfcd1d50af2ac4ee57dd5c3c7ce8c2ba5afde6d934c830d69",
+            "rgbaSha256": "bc0589bc8dc1bb6438576c46f3a91c9dc1b76bddec8ef15e2c70dd4f63de6fb5"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
-        "fps": 24,
+        "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/b1f4ae8d_1.png",
-        "width": 191,
+        "uri": "skins/b1f4ae8d_1__3fd1166b9a83359dfcd1.png",
+        "width": 229,
         "height": 263,
         "playback": "static",
         "sourceFrameCount": 1
       },
       "frames": [
         {
-          "uri": "skins/b1f4ae8d_1.png",
+          "uri": "skins/b1f4ae8d_1__3fd1166b9a83359dfcd1.png",
           "frame": 1,
           "sourceFrame": 1,
-          "width": 191,
+          "width": 229,
           "height": 263,
-          "originX": 99.4,
+          "originX": 113.8,
           "originY": 92.6
         }
       ]
@@ -57557,10 +57676,27 @@
       "sourceFiles": [
         "防具_20-39级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/things.swf",
+        "sourceSha256": "76443c5c4d2752ef19921ef6c668e0ce35e82958ea20f6f0c2410b1752811e0f",
+        "rootId": 1153,
+        "linkage": "女变装-剑圣腿甲左大腿",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "8e1dc4c1e4a47218ed1ee62d71fe916b17c9054664e0facb86ff4d56d43ee3a4",
+        "placements": [],
+        "images": {
+          "skins/3d222d2a_1.png": {
+            "fileSha256": "fcf31639af6d06121bef932e78fd634a487b2ce5e84624d3d91f75f707f67a2d",
+            "rgbaSha256": "53d13d99bc4b1abefb9115f5fedeae84124a39e9dab9c6c0bdf25a434d0775cb"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
-        "fps": 24,
+        "fps": 24.0,
         "frameCount": 1,
         "uri": "skins/3d222d2a_1.png",
         "width": 166,
@@ -57575,7 +57711,7 @@
           "sourceFrame": 1,
           "width": 166,
           "height": 318,
-          "originX": 56,
+          "originX": 56.0,
           "originY": 161.6
         }
       ]
@@ -59202,7 +59338,7 @@
         "zoom": 4,
         "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/f84992cd_1__0b8009beb4033f6a9b10.png",
+        "uri": "skins/f84992cd_1__e83bee345ffd1c6260ae.png",
         "width": 283,
         "height": 337,
         "playback": "static-first-frame",
@@ -59216,59 +59352,59 @@
       },
       "frames": [
         {
-          "uri": "skins/f84992cd_1__0b8009beb4033f6a9b10.png",
+          "uri": "skins/f84992cd_1__e83bee345ffd1c6260ae.png",
           "frame": 1,
           "sourceFrame": 1,
           "width": 283,
           "height": 337,
-          "originX": 137.4,
+          "originX": 149.0,
           "originY": 165.6
         }
       ],
       "expressions": {
         "普通": {
-          "uri": "skins/f84992cd_1__0b8009beb4033f6a9b10.png",
+          "uri": "skins/f84992cd_1__e83bee345ffd1c6260ae.png",
           "frame": 1,
           "sourceFrame": 1,
           "width": 283,
           "height": 337,
-          "originX": 137.4,
+          "originX": 149.0,
           "originY": 165.6
         },
         "愤怒": {
-          "uri": "skins/f84992cd_expr_2__7dba3fa81b58cea47eb6.png",
+          "uri": "skins/f84992cd_expr_2__279f82e88170c5c9ab44.png",
           "frame": 2,
           "sourceFrame": 2,
           "width": 283,
           "height": 337,
-          "originX": 137.4,
+          "originX": 149.0,
           "originY": 165.6
         },
         "微笑": {
-          "uri": "skins/f84992cd_expr_3__44a302dd69d101643484.png",
+          "uri": "skins/f84992cd_expr_3__e3642d1fa755e502b50d.png",
           "frame": 3,
           "sourceFrame": 3,
           "width": 283,
           "height": 337,
-          "originX": 137.4,
+          "originX": 149.0,
           "originY": 165.6
         },
         "大笑": {
-          "uri": "skins/f84992cd_expr_4__5c5c285fabc4511f62e0.png",
+          "uri": "skins/f84992cd_expr_4__65ab36fd481ce0d18092.png",
           "frame": 4,
           "sourceFrame": 4,
           "width": 283,
           "height": 337,
-          "originX": 137.4,
+          "originX": 149.0,
           "originY": 165.6
         },
         "严肃": {
-          "uri": "skins/f84992cd_expr_5__4b81d0aa504076094a23.png",
+          "uri": "skins/f84992cd_expr_5__dae7611bd4f39bebc725.png",
           "frame": 5,
           "sourceFrame": 5,
           "width": 283,
           "height": 337,
-          "originX": 137.4,
+          "originX": 149.0,
           "originY": 165.6
         }
       },
@@ -59285,34 +59421,34 @@
       },
       "bakeProvenance": {
         "source": "flashswf/arts/things0.swf",
-        "sourceSha256": "4c13f600c155e87ecf557979dcdbf7fcb0311e11da6eaf097b5cf0daac3b41be",
+        "sourceSha256": "08d3d0dd91288e8705cdf9193c970ee3fe81a61aa2713493bc3bc8005365ed89",
         "rootId": 2865,
         "linkage": "女变装-基本脸型",
         "zoom": 4,
         "fps": 24.0,
         "staticStopPolicy": "auto",
-        "toolSha256": "0f8641b3fb8ff4dba78832294be5ffe3c2ff6ff06051011bcdf0d8016c97eedb",
+        "toolSha256": "8e1dc4c1e4a47218ed1ee62d71fe916b17c9054664e0facb86ff4d56d43ee3a4",
         "placements": [],
         "images": {
-          "skins/f84992cd_1__0b8009beb4033f6a9b10.png": {
-            "fileSha256": "0b8009beb4033f6a9b10c816578235e647236df10542f491f7c04ea20bd25c66",
-            "rgbaSha256": "4d9dd54948de9f3495b6da05b75b6d7c6f35f819dada880ceca473e2ecd7933b"
+          "skins/f84992cd_1__e83bee345ffd1c6260ae.png": {
+            "fileSha256": "e83bee345ffd1c6260ae2279f29df863285aa57e0b989c997a7f2d503a221339",
+            "rgbaSha256": "76c6215086dc99c2b0b06c85d60d407d078976f2d6591ad12c09e6d2c41e0df6"
           },
-          "skins/f84992cd_expr_2__7dba3fa81b58cea47eb6.png": {
-            "fileSha256": "7dba3fa81b58cea47eb6c541e2e5540df80a24f26784618a913065f1e6d13166",
-            "rgbaSha256": "47cbbac1193121e1507c2f6f575bcf0ae1438f236f4865601dd019001a8254a9"
+          "skins/f84992cd_expr_2__279f82e88170c5c9ab44.png": {
+            "fileSha256": "279f82e88170c5c9ab443117aedafcd86180470324b4395e6a6cca3ec59067bf",
+            "rgbaSha256": "d35fd0df3571e485283d6017952b2be53b243f72fc08ef17aa336cc63fae37b2"
           },
-          "skins/f84992cd_expr_3__44a302dd69d101643484.png": {
-            "fileSha256": "44a302dd69d101643484146a7ddc62d15951cfe3e11ce258069f4e1b222d1e8d",
-            "rgbaSha256": "9341f4318f35dd8671ae19050627c284115b1263cc4c7ab74860028dd2c3d958"
+          "skins/f84992cd_expr_3__e3642d1fa755e502b50d.png": {
+            "fileSha256": "e3642d1fa755e502b50d2048eb000bbdd0995d0f0e38ec9008685b008c90afb3",
+            "rgbaSha256": "d002bc8be6c3dd46ab1f33fefd589179b91ea04cb79effa304dd9f05c359117d"
           },
-          "skins/f84992cd_expr_4__5c5c285fabc4511f62e0.png": {
-            "fileSha256": "5c5c285fabc4511f62e04896b13e8bbe03a78ac0be225e41080ab303add6e2d6",
-            "rgbaSha256": "ff3ec6e86bd186ec78bbd416622cd3e53c19f0caefb3f88d36531fc33c3735bd"
+          "skins/f84992cd_expr_4__65ab36fd481ce0d18092.png": {
+            "fileSha256": "65ab36fd481ce0d18092db9e2c11cf5ccb85f3c030f0bc2d18de1c9ba5c13009",
+            "rgbaSha256": "e01a1db5a982e09ae9b8eb604937a9be542f642fdb2063b29d0602dab6db31cf"
           },
-          "skins/f84992cd_expr_5__4b81d0aa504076094a23.png": {
-            "fileSha256": "4b81d0aa504076094a23cac2a77d6b2b98dcf8488263ba8aa7e5c11dee139a62",
-            "rgbaSha256": "1fbf6c4a3df26fe6efbb8a7454d65e67a8b3cc1c63234c5ed345f8fdccc7f152"
+          "skins/f84992cd_expr_5__dae7611bd4f39bebc725.png": {
+            "fileSha256": "dae7611bd4f39bebc7250105f1fd1beb29f3336733b8c3aac36ff46c5755ce1a",
+            "rgbaSha256": "c50555621ab087fe9d6ec4d55944cefcc43ba95890cc1c0ea28a1a31fe6aaa90"
           }
         },
         "expressionPlanSha256": "67dfccb9e6240c4b57866d9aa52ec68d211e21cf025fbfb7a33a8156b0d05d6e"
@@ -161388,13 +161524,13 @@
                 "zoom": 2,
                 "fps": 24.0,
                 "frameCount": 1,
-                "uri": "skins/basic_680a91eb_1__4d390a24608ac3972056.png",
+                "uri": "skins/basic_680a91eb_1__75775d5feaa247d23ab8.png",
                 "width": 227,
                 "height": 153
               },
               "frames": [
                 {
-                  "uri": "skins/basic_680a91eb_1__4d390a24608ac3972056.png",
+                  "uri": "skins/basic_680a91eb_1__75775d5feaa247d23ab8.png",
                   "frame": 1,
                   "sourceFrame": 1,
                   "width": 227,
@@ -163476,13 +163612,13 @@
                   "zoom": 2,
                   "fps": 24.0,
                   "frameCount": 1,
-                  "uri": "skins/basic_680a91eb_1__4d390a24608ac3972056.png",
+                  "uri": "skins/basic_680a91eb_1__75775d5feaa247d23ab8.png",
                   "width": 227,
                   "height": 153
                 },
                 "frames": [
                   {
-                    "uri": "skins/basic_680a91eb_1__4d390a24608ac3972056.png",
+                    "uri": "skins/basic_680a91eb_1__75775d5feaa247d23ab8.png",
                     "frame": 1,
                     "sourceFrame": 1,
                     "width": 227,
@@ -174279,7 +174415,7 @@
                       "zoom": 2,
                       "fps": 24.0,
                       "frameCount": 10,
-                      "uri": "skins/basic_battle_f84992cd_1__5f36bce63f4f0094dc6b.png",
+                      "uri": "skins/basic_battle_f84992cd_1__0787b10a6fae4a377bdd.png",
                       "width": 141,
                       "height": 168,
                       "logicalFrameCount": 10,
@@ -174288,48 +174424,48 @@
                     },
                     "frames": [
                       {
-                        "uri": "skins/basic_battle_f84992cd_1__5f36bce63f4f0094dc6b.png",
+                        "uri": "skins/basic_battle_f84992cd_1__0787b10a6fae4a377bdd.png",
                         "frame": 1,
                         "sourceFrame": 1,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_2__53f9ed4339e3e8ff8d74.png",
+                        "uri": "skins/basic_battle_f84992cd_2__3599b61fea9e1e3d7bdd.png",
                         "frame": 2,
                         "sourceFrame": 2,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_3__a20283bf71cf0cca492d.png",
+                        "uri": "skins/basic_battle_f84992cd_3__8b2586fb9a30c78f8b0a.png",
                         "frame": 3,
                         "sourceFrame": 3,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_4__9a725194babf79095aaf.png",
+                        "uri": "skins/basic_battle_f84992cd_4__bb1aadd9d0eae3e5b6d9.png",
                         "frame": 4,
                         "sourceFrame": 4,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_5__e93957923d72453bfbb3.png",
+                        "uri": "skins/basic_battle_f84992cd_5__cc444a377d69402c7e73.png",
                         "frame": 5,
                         "sourceFrame": 5,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
@@ -174338,7 +174474,7 @@
                         "sourceFrame": 6,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
@@ -174348,7 +174484,7 @@
                         "duplicateOfFrame": 6,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
@@ -174358,7 +174494,7 @@
                         "duplicateOfFrame": 6,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
@@ -174368,7 +174504,7 @@
                         "duplicateOfFrame": 6,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
@@ -174378,54 +174514,54 @@
                         "duplicateOfFrame": 6,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       }
                     ],
                     "timelineFrames": [
                       {
-                        "uri": "skins/basic_battle_f84992cd_1__5f36bce63f4f0094dc6b.png",
+                        "uri": "skins/basic_battle_f84992cd_1__0787b10a6fae4a377bdd.png",
                         "frame": 1,
                         "sourceFrame": 1,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_2__53f9ed4339e3e8ff8d74.png",
+                        "uri": "skins/basic_battle_f84992cd_2__3599b61fea9e1e3d7bdd.png",
                         "frame": 2,
                         "sourceFrame": 2,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_3__a20283bf71cf0cca492d.png",
+                        "uri": "skins/basic_battle_f84992cd_3__8b2586fb9a30c78f8b0a.png",
                         "frame": 3,
                         "sourceFrame": 3,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_4__9a725194babf79095aaf.png",
+                        "uri": "skins/basic_battle_f84992cd_4__bb1aadd9d0eae3e5b6d9.png",
                         "frame": 4,
                         "sourceFrame": 4,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_5__e93957923d72453bfbb3.png",
+                        "uri": "skins/basic_battle_f84992cd_5__cc444a377d69402c7e73.png",
                         "frame": 5,
                         "sourceFrame": 5,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
@@ -174434,7 +174570,7 @@
                         "sourceFrame": 6,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8,
                         "durationFrames": 5,
                         "frameEnd": 10,
@@ -174553,13 +174689,13 @@
                       "zoom": 2,
                       "fps": 24.0,
                       "frameCount": 1,
-                      "uri": "skins/basic_battle_680a91eb_1__3274ee6cd6952328d42f.png",
+                      "uri": "skins/basic_battle_680a91eb_1__9b2bc6bb3f8dab7499d9.png",
                       "width": 227,
                       "height": 153
                     },
                     "frames": [
                       {
-                        "uri": "skins/basic_battle_680a91eb_1__3274ee6cd6952328d42f.png",
+                        "uri": "skins/basic_battle_680a91eb_1__9b2bc6bb3f8dab7499d9.png",
                         "frame": 1,
                         "sourceFrame": 1,
                         "width": 227,
@@ -175026,13 +175162,13 @@
                       "zoom": 2,
                       "fps": 24.0,
                       "frameCount": 1,
-                      "uri": "skins/basic_battle_fe9b03d4_1__622e3445f8987038f7e6.png",
+                      "uri": "skins/basic_battle_fe9b03d4_1__5dd22cc3995a3c98877b.png",
                       "width": 66,
                       "height": 221
                     },
                     "frames": [
                       {
-                        "uri": "skins/basic_battle_fe9b03d4_1__622e3445f8987038f7e6.png",
+                        "uri": "skins/basic_battle_fe9b03d4_1__5dd22cc3995a3c98877b.png",
                         "frame": 1,
                         "sourceFrame": 1,
                         "width": 66,
@@ -175758,13 +175894,13 @@
                       "zoom": 2,
                       "fps": 24.0,
                       "frameCount": 1,
-                      "uri": "skins/basic_battle_680a91eb_1__3274ee6cd6952328d42f.png",
+                      "uri": "skins/basic_battle_680a91eb_1__9b2bc6bb3f8dab7499d9.png",
                       "width": 227,
                       "height": 153
                     },
                     "frames": [
                       {
-                        "uri": "skins/basic_battle_680a91eb_1__3274ee6cd6952328d42f.png",
+                        "uri": "skins/basic_battle_680a91eb_1__9b2bc6bb3f8dab7499d9.png",
                         "frame": 1,
                         "sourceFrame": 1,
                         "width": 227,
@@ -175821,7 +175957,7 @@
                       "zoom": 2,
                       "fps": 24.0,
                       "frameCount": 10,
-                      "uri": "skins/basic_battle_f84992cd_1__5f36bce63f4f0094dc6b.png",
+                      "uri": "skins/basic_battle_f84992cd_1__0787b10a6fae4a377bdd.png",
                       "width": 141,
                       "height": 168,
                       "logicalFrameCount": 10,
@@ -175830,48 +175966,48 @@
                     },
                     "frames": [
                       {
-                        "uri": "skins/basic_battle_f84992cd_1__5f36bce63f4f0094dc6b.png",
+                        "uri": "skins/basic_battle_f84992cd_1__0787b10a6fae4a377bdd.png",
                         "frame": 1,
                         "sourceFrame": 1,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_2__53f9ed4339e3e8ff8d74.png",
+                        "uri": "skins/basic_battle_f84992cd_2__3599b61fea9e1e3d7bdd.png",
                         "frame": 2,
                         "sourceFrame": 2,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_3__a20283bf71cf0cca492d.png",
+                        "uri": "skins/basic_battle_f84992cd_3__8b2586fb9a30c78f8b0a.png",
                         "frame": 3,
                         "sourceFrame": 3,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_4__9a725194babf79095aaf.png",
+                        "uri": "skins/basic_battle_f84992cd_4__bb1aadd9d0eae3e5b6d9.png",
                         "frame": 4,
                         "sourceFrame": 4,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_5__e93957923d72453bfbb3.png",
+                        "uri": "skins/basic_battle_f84992cd_5__cc444a377d69402c7e73.png",
                         "frame": 5,
                         "sourceFrame": 5,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
@@ -175880,7 +176016,7 @@
                         "sourceFrame": 6,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
@@ -175890,7 +176026,7 @@
                         "duplicateOfFrame": 6,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
@@ -175900,7 +176036,7 @@
                         "duplicateOfFrame": 6,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
@@ -175910,7 +176046,7 @@
                         "duplicateOfFrame": 6,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
@@ -175920,54 +176056,54 @@
                         "duplicateOfFrame": 6,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       }
                     ],
                     "timelineFrames": [
                       {
-                        "uri": "skins/basic_battle_f84992cd_1__5f36bce63f4f0094dc6b.png",
+                        "uri": "skins/basic_battle_f84992cd_1__0787b10a6fae4a377bdd.png",
                         "frame": 1,
                         "sourceFrame": 1,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_2__53f9ed4339e3e8ff8d74.png",
+                        "uri": "skins/basic_battle_f84992cd_2__3599b61fea9e1e3d7bdd.png",
                         "frame": 2,
                         "sourceFrame": 2,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_3__a20283bf71cf0cca492d.png",
+                        "uri": "skins/basic_battle_f84992cd_3__8b2586fb9a30c78f8b0a.png",
                         "frame": 3,
                         "sourceFrame": 3,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_4__9a725194babf79095aaf.png",
+                        "uri": "skins/basic_battle_f84992cd_4__bb1aadd9d0eae3e5b6d9.png",
                         "frame": 4,
                         "sourceFrame": 4,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_5__e93957923d72453bfbb3.png",
+                        "uri": "skins/basic_battle_f84992cd_5__cc444a377d69402c7e73.png",
                         "frame": 5,
                         "sourceFrame": 5,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
@@ -175976,7 +176112,7 @@
                         "sourceFrame": 6,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8,
                         "durationFrames": 5,
                         "frameEnd": 10,
@@ -176190,13 +176326,13 @@
                       "zoom": 2,
                       "fps": 24.0,
                       "frameCount": 1,
-                      "uri": "skins/basic_battle_fe9b03d4_1__622e3445f8987038f7e6.png",
+                      "uri": "skins/basic_battle_fe9b03d4_1__5dd22cc3995a3c98877b.png",
                       "width": 66,
                       "height": 221
                     },
                     "frames": [
                       {
-                        "uri": "skins/basic_battle_fe9b03d4_1__622e3445f8987038f7e6.png",
+                        "uri": "skins/basic_battle_fe9b03d4_1__5dd22cc3995a3c98877b.png",
                         "frame": 1,
                         "sourceFrame": 1,
                         "width": 66,
@@ -177175,7 +177311,7 @@
                       "zoom": 2,
                       "fps": 24.0,
                       "frameCount": 10,
-                      "uri": "skins/basic_battle_f84992cd_1__5f36bce63f4f0094dc6b.png",
+                      "uri": "skins/basic_battle_f84992cd_1__0787b10a6fae4a377bdd.png",
                       "width": 141,
                       "height": 168,
                       "logicalFrameCount": 10,
@@ -177184,48 +177320,48 @@
                     },
                     "frames": [
                       {
-                        "uri": "skins/basic_battle_f84992cd_1__5f36bce63f4f0094dc6b.png",
+                        "uri": "skins/basic_battle_f84992cd_1__0787b10a6fae4a377bdd.png",
                         "frame": 1,
                         "sourceFrame": 1,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_2__53f9ed4339e3e8ff8d74.png",
+                        "uri": "skins/basic_battle_f84992cd_2__3599b61fea9e1e3d7bdd.png",
                         "frame": 2,
                         "sourceFrame": 2,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_3__a20283bf71cf0cca492d.png",
+                        "uri": "skins/basic_battle_f84992cd_3__8b2586fb9a30c78f8b0a.png",
                         "frame": 3,
                         "sourceFrame": 3,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_4__9a725194babf79095aaf.png",
+                        "uri": "skins/basic_battle_f84992cd_4__bb1aadd9d0eae3e5b6d9.png",
                         "frame": 4,
                         "sourceFrame": 4,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_5__e93957923d72453bfbb3.png",
+                        "uri": "skins/basic_battle_f84992cd_5__cc444a377d69402c7e73.png",
                         "frame": 5,
                         "sourceFrame": 5,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
@@ -177234,7 +177370,7 @@
                         "sourceFrame": 6,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
@@ -177244,7 +177380,7 @@
                         "duplicateOfFrame": 6,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
@@ -177254,7 +177390,7 @@
                         "duplicateOfFrame": 6,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
@@ -177264,7 +177400,7 @@
                         "duplicateOfFrame": 6,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
@@ -177274,54 +177410,54 @@
                         "duplicateOfFrame": 6,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       }
                     ],
                     "timelineFrames": [
                       {
-                        "uri": "skins/basic_battle_f84992cd_1__5f36bce63f4f0094dc6b.png",
+                        "uri": "skins/basic_battle_f84992cd_1__0787b10a6fae4a377bdd.png",
                         "frame": 1,
                         "sourceFrame": 1,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_2__53f9ed4339e3e8ff8d74.png",
+                        "uri": "skins/basic_battle_f84992cd_2__3599b61fea9e1e3d7bdd.png",
                         "frame": 2,
                         "sourceFrame": 2,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_3__a20283bf71cf0cca492d.png",
+                        "uri": "skins/basic_battle_f84992cd_3__8b2586fb9a30c78f8b0a.png",
                         "frame": 3,
                         "sourceFrame": 3,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_4__9a725194babf79095aaf.png",
+                        "uri": "skins/basic_battle_f84992cd_4__bb1aadd9d0eae3e5b6d9.png",
                         "frame": 4,
                         "sourceFrame": 4,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_5__e93957923d72453bfbb3.png",
+                        "uri": "skins/basic_battle_f84992cd_5__cc444a377d69402c7e73.png",
                         "frame": 5,
                         "sourceFrame": 5,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
@@ -177330,7 +177466,7 @@
                         "sourceFrame": 6,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8,
                         "durationFrames": 5,
                         "frameEnd": 10,
@@ -177449,13 +177585,13 @@
                       "zoom": 2,
                       "fps": 24.0,
                       "frameCount": 1,
-                      "uri": "skins/basic_battle_680a91eb_1__3274ee6cd6952328d42f.png",
+                      "uri": "skins/basic_battle_680a91eb_1__9b2bc6bb3f8dab7499d9.png",
                       "width": 227,
                       "height": 153
                     },
                     "frames": [
                       {
-                        "uri": "skins/basic_battle_680a91eb_1__3274ee6cd6952328d42f.png",
+                        "uri": "skins/basic_battle_680a91eb_1__9b2bc6bb3f8dab7499d9.png",
                         "frame": 1,
                         "sourceFrame": 1,
                         "width": 227,
@@ -177607,13 +177743,13 @@
                       "zoom": 2,
                       "fps": 24.0,
                       "frameCount": 1,
-                      "uri": "skins/basic_battle_fe9b03d4_1__622e3445f8987038f7e6.png",
+                      "uri": "skins/basic_battle_fe9b03d4_1__5dd22cc3995a3c98877b.png",
                       "width": 66,
                       "height": 221
                     },
                     "frames": [
                       {
-                        "uri": "skins/basic_battle_fe9b03d4_1__622e3445f8987038f7e6.png",
+                        "uri": "skins/basic_battle_fe9b03d4_1__5dd22cc3995a3c98877b.png",
                         "frame": 1,
                         "sourceFrame": 1,
                         "width": 66,
@@ -178528,7 +178664,7 @@
                       "zoom": 2,
                       "fps": 24.0,
                       "frameCount": 10,
-                      "uri": "skins/basic_battle_f84992cd_1__5f36bce63f4f0094dc6b.png",
+                      "uri": "skins/basic_battle_f84992cd_1__0787b10a6fae4a377bdd.png",
                       "width": 141,
                       "height": 168,
                       "logicalFrameCount": 10,
@@ -178537,48 +178673,48 @@
                     },
                     "frames": [
                       {
-                        "uri": "skins/basic_battle_f84992cd_1__5f36bce63f4f0094dc6b.png",
+                        "uri": "skins/basic_battle_f84992cd_1__0787b10a6fae4a377bdd.png",
                         "frame": 1,
                         "sourceFrame": 1,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_2__53f9ed4339e3e8ff8d74.png",
+                        "uri": "skins/basic_battle_f84992cd_2__3599b61fea9e1e3d7bdd.png",
                         "frame": 2,
                         "sourceFrame": 2,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_3__a20283bf71cf0cca492d.png",
+                        "uri": "skins/basic_battle_f84992cd_3__8b2586fb9a30c78f8b0a.png",
                         "frame": 3,
                         "sourceFrame": 3,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_4__9a725194babf79095aaf.png",
+                        "uri": "skins/basic_battle_f84992cd_4__bb1aadd9d0eae3e5b6d9.png",
                         "frame": 4,
                         "sourceFrame": 4,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_5__e93957923d72453bfbb3.png",
+                        "uri": "skins/basic_battle_f84992cd_5__cc444a377d69402c7e73.png",
                         "frame": 5,
                         "sourceFrame": 5,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
@@ -178587,7 +178723,7 @@
                         "sourceFrame": 6,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
@@ -178597,7 +178733,7 @@
                         "duplicateOfFrame": 6,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
@@ -178607,7 +178743,7 @@
                         "duplicateOfFrame": 6,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
@@ -178617,7 +178753,7 @@
                         "duplicateOfFrame": 6,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
@@ -178627,54 +178763,54 @@
                         "duplicateOfFrame": 6,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       }
                     ],
                     "timelineFrames": [
                       {
-                        "uri": "skins/basic_battle_f84992cd_1__5f36bce63f4f0094dc6b.png",
+                        "uri": "skins/basic_battle_f84992cd_1__0787b10a6fae4a377bdd.png",
                         "frame": 1,
                         "sourceFrame": 1,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_2__53f9ed4339e3e8ff8d74.png",
+                        "uri": "skins/basic_battle_f84992cd_2__3599b61fea9e1e3d7bdd.png",
                         "frame": 2,
                         "sourceFrame": 2,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_3__a20283bf71cf0cca492d.png",
+                        "uri": "skins/basic_battle_f84992cd_3__8b2586fb9a30c78f8b0a.png",
                         "frame": 3,
                         "sourceFrame": 3,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_4__9a725194babf79095aaf.png",
+                        "uri": "skins/basic_battle_f84992cd_4__bb1aadd9d0eae3e5b6d9.png",
                         "frame": 4,
                         "sourceFrame": 4,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_5__e93957923d72453bfbb3.png",
+                        "uri": "skins/basic_battle_f84992cd_5__cc444a377d69402c7e73.png",
                         "frame": 5,
                         "sourceFrame": 5,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
@@ -178683,7 +178819,7 @@
                         "sourceFrame": 6,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8,
                         "durationFrames": 5,
                         "frameEnd": 10,
@@ -178802,13 +178938,13 @@
                       "zoom": 2,
                       "fps": 24.0,
                       "frameCount": 1,
-                      "uri": "skins/basic_battle_680a91eb_1__3274ee6cd6952328d42f.png",
+                      "uri": "skins/basic_battle_680a91eb_1__9b2bc6bb3f8dab7499d9.png",
                       "width": 227,
                       "height": 153
                     },
                     "frames": [
                       {
-                        "uri": "skins/basic_battle_680a91eb_1__3274ee6cd6952328d42f.png",
+                        "uri": "skins/basic_battle_680a91eb_1__9b2bc6bb3f8dab7499d9.png",
                         "frame": 1,
                         "sourceFrame": 1,
                         "width": 227,
@@ -178928,13 +179064,13 @@
                       "zoom": 2,
                       "fps": 24.0,
                       "frameCount": 1,
-                      "uri": "skins/basic_battle_fe9b03d4_1__622e3445f8987038f7e6.png",
+                      "uri": "skins/basic_battle_fe9b03d4_1__5dd22cc3995a3c98877b.png",
                       "width": 66,
                       "height": 221
                     },
                     "frames": [
                       {
-                        "uri": "skins/basic_battle_fe9b03d4_1__622e3445f8987038f7e6.png",
+                        "uri": "skins/basic_battle_fe9b03d4_1__5dd22cc3995a3c98877b.png",
                         "frame": 1,
                         "sourceFrame": 1,
                         "width": 66,
@@ -179945,7 +180081,7 @@
                       "zoom": 2,
                       "fps": 24.0,
                       "frameCount": 10,
-                      "uri": "skins/basic_battle_f84992cd_1__5f36bce63f4f0094dc6b.png",
+                      "uri": "skins/basic_battle_f84992cd_1__0787b10a6fae4a377bdd.png",
                       "width": 141,
                       "height": 168,
                       "logicalFrameCount": 10,
@@ -179954,48 +180090,48 @@
                     },
                     "frames": [
                       {
-                        "uri": "skins/basic_battle_f84992cd_1__5f36bce63f4f0094dc6b.png",
+                        "uri": "skins/basic_battle_f84992cd_1__0787b10a6fae4a377bdd.png",
                         "frame": 1,
                         "sourceFrame": 1,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_2__53f9ed4339e3e8ff8d74.png",
+                        "uri": "skins/basic_battle_f84992cd_2__3599b61fea9e1e3d7bdd.png",
                         "frame": 2,
                         "sourceFrame": 2,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_3__a20283bf71cf0cca492d.png",
+                        "uri": "skins/basic_battle_f84992cd_3__8b2586fb9a30c78f8b0a.png",
                         "frame": 3,
                         "sourceFrame": 3,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_4__9a725194babf79095aaf.png",
+                        "uri": "skins/basic_battle_f84992cd_4__bb1aadd9d0eae3e5b6d9.png",
                         "frame": 4,
                         "sourceFrame": 4,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_5__e93957923d72453bfbb3.png",
+                        "uri": "skins/basic_battle_f84992cd_5__cc444a377d69402c7e73.png",
                         "frame": 5,
                         "sourceFrame": 5,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
@@ -180004,7 +180140,7 @@
                         "sourceFrame": 6,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
@@ -180014,7 +180150,7 @@
                         "duplicateOfFrame": 6,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
@@ -180024,7 +180160,7 @@
                         "duplicateOfFrame": 6,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
@@ -180034,7 +180170,7 @@
                         "duplicateOfFrame": 6,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
@@ -180044,54 +180180,54 @@
                         "duplicateOfFrame": 6,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       }
                     ],
                     "timelineFrames": [
                       {
-                        "uri": "skins/basic_battle_f84992cd_1__5f36bce63f4f0094dc6b.png",
+                        "uri": "skins/basic_battle_f84992cd_1__0787b10a6fae4a377bdd.png",
                         "frame": 1,
                         "sourceFrame": 1,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_2__53f9ed4339e3e8ff8d74.png",
+                        "uri": "skins/basic_battle_f84992cd_2__3599b61fea9e1e3d7bdd.png",
                         "frame": 2,
                         "sourceFrame": 2,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_3__a20283bf71cf0cca492d.png",
+                        "uri": "skins/basic_battle_f84992cd_3__8b2586fb9a30c78f8b0a.png",
                         "frame": 3,
                         "sourceFrame": 3,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_4__9a725194babf79095aaf.png",
+                        "uri": "skins/basic_battle_f84992cd_4__bb1aadd9d0eae3e5b6d9.png",
                         "frame": 4,
                         "sourceFrame": 4,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_5__e93957923d72453bfbb3.png",
+                        "uri": "skins/basic_battle_f84992cd_5__cc444a377d69402c7e73.png",
                         "frame": 5,
                         "sourceFrame": 5,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
@@ -180100,7 +180236,7 @@
                         "sourceFrame": 6,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8,
                         "durationFrames": 5,
                         "frameEnd": 10,
@@ -180219,13 +180355,13 @@
                       "zoom": 2,
                       "fps": 24.0,
                       "frameCount": 1,
-                      "uri": "skins/basic_battle_680a91eb_1__3274ee6cd6952328d42f.png",
+                      "uri": "skins/basic_battle_680a91eb_1__9b2bc6bb3f8dab7499d9.png",
                       "width": 227,
                       "height": 153
                     },
                     "frames": [
                       {
-                        "uri": "skins/basic_battle_680a91eb_1__3274ee6cd6952328d42f.png",
+                        "uri": "skins/basic_battle_680a91eb_1__9b2bc6bb3f8dab7499d9.png",
                         "frame": 1,
                         "sourceFrame": 1,
                         "width": 227,
@@ -180377,13 +180513,13 @@
                       "zoom": 2,
                       "fps": 24.0,
                       "frameCount": 1,
-                      "uri": "skins/basic_battle_fe9b03d4_1__622e3445f8987038f7e6.png",
+                      "uri": "skins/basic_battle_fe9b03d4_1__5dd22cc3995a3c98877b.png",
                       "width": 66,
                       "height": 221
                     },
                     "frames": [
                       {
-                        "uri": "skins/basic_battle_fe9b03d4_1__622e3445f8987038f7e6.png",
+                        "uri": "skins/basic_battle_fe9b03d4_1__5dd22cc3995a3c98877b.png",
                         "frame": 1,
                         "sourceFrame": 1,
                         "width": 66,
@@ -181109,7 +181245,7 @@
                       "zoom": 2,
                       "fps": 24.0,
                       "frameCount": 10,
-                      "uri": "skins/basic_battle_f84992cd_1__5f36bce63f4f0094dc6b.png",
+                      "uri": "skins/basic_battle_f84992cd_1__0787b10a6fae4a377bdd.png",
                       "width": 141,
                       "height": 168,
                       "logicalFrameCount": 10,
@@ -181118,48 +181254,48 @@
                     },
                     "frames": [
                       {
-                        "uri": "skins/basic_battle_f84992cd_1__5f36bce63f4f0094dc6b.png",
+                        "uri": "skins/basic_battle_f84992cd_1__0787b10a6fae4a377bdd.png",
                         "frame": 1,
                         "sourceFrame": 1,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_2__53f9ed4339e3e8ff8d74.png",
+                        "uri": "skins/basic_battle_f84992cd_2__3599b61fea9e1e3d7bdd.png",
                         "frame": 2,
                         "sourceFrame": 2,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_3__a20283bf71cf0cca492d.png",
+                        "uri": "skins/basic_battle_f84992cd_3__8b2586fb9a30c78f8b0a.png",
                         "frame": 3,
                         "sourceFrame": 3,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_4__9a725194babf79095aaf.png",
+                        "uri": "skins/basic_battle_f84992cd_4__bb1aadd9d0eae3e5b6d9.png",
                         "frame": 4,
                         "sourceFrame": 4,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_5__e93957923d72453bfbb3.png",
+                        "uri": "skins/basic_battle_f84992cd_5__cc444a377d69402c7e73.png",
                         "frame": 5,
                         "sourceFrame": 5,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
@@ -181168,7 +181304,7 @@
                         "sourceFrame": 6,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
@@ -181178,7 +181314,7 @@
                         "duplicateOfFrame": 6,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
@@ -181188,7 +181324,7 @@
                         "duplicateOfFrame": 6,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
@@ -181198,7 +181334,7 @@
                         "duplicateOfFrame": 6,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
@@ -181208,54 +181344,54 @@
                         "duplicateOfFrame": 6,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       }
                     ],
                     "timelineFrames": [
                       {
-                        "uri": "skins/basic_battle_f84992cd_1__5f36bce63f4f0094dc6b.png",
+                        "uri": "skins/basic_battle_f84992cd_1__0787b10a6fae4a377bdd.png",
                         "frame": 1,
                         "sourceFrame": 1,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_2__53f9ed4339e3e8ff8d74.png",
+                        "uri": "skins/basic_battle_f84992cd_2__3599b61fea9e1e3d7bdd.png",
                         "frame": 2,
                         "sourceFrame": 2,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_3__a20283bf71cf0cca492d.png",
+                        "uri": "skins/basic_battle_f84992cd_3__8b2586fb9a30c78f8b0a.png",
                         "frame": 3,
                         "sourceFrame": 3,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_4__9a725194babf79095aaf.png",
+                        "uri": "skins/basic_battle_f84992cd_4__bb1aadd9d0eae3e5b6d9.png",
                         "frame": 4,
                         "sourceFrame": 4,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_5__e93957923d72453bfbb3.png",
+                        "uri": "skins/basic_battle_f84992cd_5__cc444a377d69402c7e73.png",
                         "frame": 5,
                         "sourceFrame": 5,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
@@ -181264,7 +181400,7 @@
                         "sourceFrame": 6,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8,
                         "durationFrames": 5,
                         "frameEnd": 10,
@@ -181572,13 +181708,13 @@
                       "zoom": 2,
                       "fps": 24.0,
                       "frameCount": 1,
-                      "uri": "skins/basic_battle_680a91eb_1__3274ee6cd6952328d42f.png",
+                      "uri": "skins/basic_battle_680a91eb_1__9b2bc6bb3f8dab7499d9.png",
                       "width": 227,
                       "height": 153
                     },
                     "frames": [
                       {
-                        "uri": "skins/basic_battle_680a91eb_1__3274ee6cd6952328d42f.png",
+                        "uri": "skins/basic_battle_680a91eb_1__9b2bc6bb3f8dab7499d9.png",
                         "frame": 1,
                         "sourceFrame": 1,
                         "width": 227,
@@ -181919,13 +182055,13 @@
                       "zoom": 2,
                       "fps": 24.0,
                       "frameCount": 1,
-                      "uri": "skins/basic_battle_fe9b03d4_1__622e3445f8987038f7e6.png",
+                      "uri": "skins/basic_battle_fe9b03d4_1__5dd22cc3995a3c98877b.png",
                       "width": 66,
                       "height": 221
                     },
                     "frames": [
                       {
-                        "uri": "skins/basic_battle_fe9b03d4_1__622e3445f8987038f7e6.png",
+                        "uri": "skins/basic_battle_fe9b03d4_1__5dd22cc3995a3c98877b.png",
                         "frame": 1,
                         "sourceFrame": 1,
                         "width": 66,
@@ -182589,7 +182725,7 @@
                       "zoom": 2,
                       "fps": 24.0,
                       "frameCount": 10,
-                      "uri": "skins/basic_battle_f84992cd_1__5f36bce63f4f0094dc6b.png",
+                      "uri": "skins/basic_battle_f84992cd_1__0787b10a6fae4a377bdd.png",
                       "width": 141,
                       "height": 168,
                       "logicalFrameCount": 10,
@@ -182598,48 +182734,48 @@
                     },
                     "frames": [
                       {
-                        "uri": "skins/basic_battle_f84992cd_1__5f36bce63f4f0094dc6b.png",
+                        "uri": "skins/basic_battle_f84992cd_1__0787b10a6fae4a377bdd.png",
                         "frame": 1,
                         "sourceFrame": 1,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_2__53f9ed4339e3e8ff8d74.png",
+                        "uri": "skins/basic_battle_f84992cd_2__3599b61fea9e1e3d7bdd.png",
                         "frame": 2,
                         "sourceFrame": 2,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_3__a20283bf71cf0cca492d.png",
+                        "uri": "skins/basic_battle_f84992cd_3__8b2586fb9a30c78f8b0a.png",
                         "frame": 3,
                         "sourceFrame": 3,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_4__9a725194babf79095aaf.png",
+                        "uri": "skins/basic_battle_f84992cd_4__bb1aadd9d0eae3e5b6d9.png",
                         "frame": 4,
                         "sourceFrame": 4,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_5__e93957923d72453bfbb3.png",
+                        "uri": "skins/basic_battle_f84992cd_5__cc444a377d69402c7e73.png",
                         "frame": 5,
                         "sourceFrame": 5,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
@@ -182648,7 +182784,7 @@
                         "sourceFrame": 6,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
@@ -182658,7 +182794,7 @@
                         "duplicateOfFrame": 6,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
@@ -182668,7 +182804,7 @@
                         "duplicateOfFrame": 6,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
@@ -182678,7 +182814,7 @@
                         "duplicateOfFrame": 6,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
@@ -182688,54 +182824,54 @@
                         "duplicateOfFrame": 6,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       }
                     ],
                     "timelineFrames": [
                       {
-                        "uri": "skins/basic_battle_f84992cd_1__5f36bce63f4f0094dc6b.png",
+                        "uri": "skins/basic_battle_f84992cd_1__0787b10a6fae4a377bdd.png",
                         "frame": 1,
                         "sourceFrame": 1,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_2__53f9ed4339e3e8ff8d74.png",
+                        "uri": "skins/basic_battle_f84992cd_2__3599b61fea9e1e3d7bdd.png",
                         "frame": 2,
                         "sourceFrame": 2,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_3__a20283bf71cf0cca492d.png",
+                        "uri": "skins/basic_battle_f84992cd_3__8b2586fb9a30c78f8b0a.png",
                         "frame": 3,
                         "sourceFrame": 3,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_4__9a725194babf79095aaf.png",
+                        "uri": "skins/basic_battle_f84992cd_4__bb1aadd9d0eae3e5b6d9.png",
                         "frame": 4,
                         "sourceFrame": 4,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
-                        "uri": "skins/basic_battle_f84992cd_5__e93957923d72453bfbb3.png",
+                        "uri": "skins/basic_battle_f84992cd_5__cc444a377d69402c7e73.png",
                         "frame": 5,
                         "sourceFrame": 5,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8
                       },
                       {
@@ -182744,7 +182880,7 @@
                         "sourceFrame": 6,
                         "width": 141,
                         "height": 168,
-                        "originX": 68.7,
+                        "originX": 74.5,
                         "originY": 82.8,
                         "durationFrames": 5,
                         "frameEnd": 10,
@@ -182863,13 +182999,13 @@
                       "zoom": 2,
                       "fps": 24.0,
                       "frameCount": 1,
-                      "uri": "skins/basic_battle_680a91eb_1__3274ee6cd6952328d42f.png",
+                      "uri": "skins/basic_battle_680a91eb_1__9b2bc6bb3f8dab7499d9.png",
                       "width": 227,
                       "height": 153
                     },
                     "frames": [
                       {
-                        "uri": "skins/basic_battle_680a91eb_1__3274ee6cd6952328d42f.png",
+                        "uri": "skins/basic_battle_680a91eb_1__9b2bc6bb3f8dab7499d9.png",
                         "frame": 1,
                         "sourceFrame": 1,
                         "width": 227,
@@ -183336,13 +183472,13 @@
                       "zoom": 2,
                       "fps": 24.0,
                       "frameCount": 1,
-                      "uri": "skins/basic_battle_fe9b03d4_1__622e3445f8987038f7e6.png",
+                      "uri": "skins/basic_battle_fe9b03d4_1__5dd22cc3995a3c98877b.png",
                       "width": 66,
                       "height": 221
                     },
                     "frames": [
                       {
-                        "uri": "skins/basic_battle_fe9b03d4_1__622e3445f8987038f7e6.png",
+                        "uri": "skins/basic_battle_fe9b03d4_1__5dd22cc3995a3c98877b.png",
                         "frame": 1,
                         "sourceFrame": 1,
                         "width": 66,

@@ -1,0 +1,77 @@
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="备份/女变装-剑圣胸甲右下臂 副本" itemID="6b2417b7-00003290" lastModified="1797527479">
+  <timeline>
+    <DOMTimeline name="女变装-剑圣胸甲右下臂 副本">
+      <layers>
+        <DOMLayer name="Layer 1" color="#93FC01">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="无AS链接/Symbol 1951" symbolType="graphic" loop="loop">
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="图层 3" color="#FF800A" current="true" isSelected="true">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="图层 2" color="#9933CC">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMShape>
+                  <fills>
+                    <FillStyle index="1">
+                      <SolidColor color="#DA966F"/>
+                    </FillStyle>
+                    <FillStyle index="2">
+                      <SolidColor color="#EBB498"/>
+                    </FillStyle>
+                    <FillStyle index="3">
+                      <SolidColor color="#CD9369"/>
+                    </FillStyle>
+                    <FillStyle index="4">
+                      <SolidColor color="#DA9E6F"/>
+                    </FillStyle>
+                  </fills>
+                  <strokes>
+                    <StrokeStyle index="1">
+                      <SolidStroke scaleMode="normal" weight="0.4">
+                        <fill>
+                          <SolidColor color="#3E2213"/>
+                        </fill>
+                      </SolidStroke>
+                    </StrokeStyle>
+                  </strokes>
+                  <edges>
+                    <Edge fillStyle0="1" fillStyle1="2" edges="!73 -1074[137 -956 174 -809!174 -809[177 -801 178 -793!178 -793[246 -542 190 -357!190 -357[106 12 159 417"/>
+                    <Edge fillStyle0="1" strokeStyle="1" edges="!159 417[159 226 188 17!188 17|248 -208!248 -208[322 -486 267 -788!267 -788|231 -910"/>
+                    <Edge fillStyle0="1" edges="!231 -910[180 -1041 73 -1074"/>
+                    <Edge fillStyle0="2" strokeStyle="1" edges="!221 1013[233 973 224 946!224 946[235 877 190 785!190 785[162 614 159 427!159 427[159 422 159 417"/>
+                    <Edge fillStyle1="2" edges="!221 1013[215 1030 208 1049!208 1049[47 1147 -129 1094!-129 1094[-168 1076 -209 1007"/>
+                    <Edge fillStyle1="2" strokeStyle="1" edges="!-209 1007[-199 914 -246 818!-246 818|-227 620!-227 620[-235 442 -267 260"/>
+                    <Edge fillStyle1="4" strokeStyle="1" edges="!-267 260[-293 108 -337 -46!-337 -46[-352 -128 -358 -211"/>
+                    <Edge fillStyle1="2" strokeStyle="1" edges="!-358 -211[-378 -483 -309 -767!-309 -767[-341 -891 -277 -953!-277 -953[-214 -1016 -154 -1070"/>
+                    <Edge fillStyle1="2" edges="!-154 -1070[-94 -1124 73 -1074"/>
+                    <Edge fillStyle0="2" fillStyle1="2" strokeStyle="1" edges="!177 872[170 971 221 1013"/>
+                    <Edge fillStyle0="3" fillStyle1="2" edges="!-255 -591[-216 -771 -129 -984!-129 -984|-231 -882!-231 -882|-255 -591"/>
+                    <Edge fillStyle0="1" fillStyle1="2" edges="!-11 -89.5[#FFFF90.9E #FFFEC4.9F -109 -553!-109 -553[-144 -294 -11 -89.5"/>
+                    <Edge fillStyle0="2" fillStyle1="4" edges="!-358 -211[-296 -335 -263 -513!-263 -513[-293 -126 -148 252!-148 252[-184 169 -262 62!-262 62[-242 178 -267 260"/>
+                    <Edge fillStyle0="2" fillStyle1="2" strokeStyle="1" edges="!-108 833[-130 875 -93 937"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>
