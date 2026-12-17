@@ -2,9 +2,17 @@
 
 [工单 #462](https://github.com/FlashNightModReborn/CrazyFlashNight/issues/462) · [PR #472](https://github.com/FlashNightModReborn/CrazyFlashNight/pull/472) · [原始行为裁决](behavior-decisions.md) · [复测步骤](native-handoff.md)
 
-## 与云端候选的差异
+## 最终合入版本
 
-以 `4cdbbed90d7ad133491be830bb61a2b45646d1e1` 接入主线 `090146ec153209ebb09f4f8e026ba5a710e90b82`。保留佣兵预警、标定统计和长枪开火许可。原生专项完成时主线又合入合体魔导师 `a340f861466a2ca357f699d9c89b38c6cb2e6146`，涉及单位表、魔神阿蒙素材与图鉴，和本单没有重叠路径。同步后重跑了全仓产物检查、六武器实机脚本和两套源检查。最终源码和二进制提交为 [`80d4a7eed7`](https://github.com/FlashNightModReborn/CrazyFlashNight/commit/80d4a7eed7a40f9b3bc75fd160d78855be64cf16)。融合后登记 resident 1、shared 364、boot 464。原始报告中的 826 类是云端冻结值。
+合入前，主线先更新对话与换装素材 `dfd4113637`，随后在 `2cc423b6bf` 加入深入禁区的 `WaveArrival`。第二次更新与本单同时改动三个 SWF。合并双方源码和模块清单后重新生成项目，使用 CS6 从源码编译三包。最终源和产物见 [`415948461a`](https://github.com/FlashNightModReborn/CrazyFlashNight/commit/415948461a56e015eb871fdc284e3ca3fc3bb3a0)，复查数据见[最终验证记录](evidence/merged-verification.json)。下文保留前一轮验证，便于核对哪些项目在主线更新后重跑。
+
+- 三包共 830 类，resident 1、shared 365、boot 464，均为 0 错误、0 警告、零次 32K 重试。Antigravity 专用素材与射线数据未变，按 SHA-256 对照前次编译。全仓 841 件产物归属和 113 条继承边通过。四件产物中的最大函数体为 55,380 字节。
+- 最终源检查两种模式各 25/25。重新编译 TestLoader，武器专项五套共 485/485，另测提前撤离 6 个场景、36/36。此前 15 组相邻专项的原始运行编号与哈希保留在[首轮验证记录](evidence/native-verification.json)。
+- 新三包进入正式游戏，隔离测试槽从装备面板完整换装六武器并实射。另进修罗地铁站，入场记录到 11 名敌人，XL2 死亡激光逐次扣 2 发，已用量从 0 到 26。SBC 三档消耗 1 发，滚行接触 3 次并出现高压爆炸。两轮正常退出，274 个受保护文件检查通过。沿用下文的未目测项与性能边界。
+
+## 首轮合流与云端候选的差异
+
+以 `4cdbbed90d7ad133491be830bb61a2b45646d1e1` 接入主线 `090146ec153209ebb09f4f8e026ba5a710e90b82`。保留佣兵预警、标定统计和长枪开火许可。原生专项完成时主线又合入合体魔导师 `a340f861466a2ca357f699d9c89b38c6cb2e6146`，涉及单位表、魔神阿蒙素材与图鉴，和本单没有重叠路径。同步后重跑了全仓产物检查、六武器实机脚本和两套源检查。首轮源码和二进制提交为 [`80d4a7eed7`](https://github.com/FlashNightModReborn/CrazyFlashNight/commit/80d4a7eed7a40f9b3bc75fd160d78855be64cf16)。融合后登记 resident 1、shared 364、boot 464。原始报告中的 826 类是云端冻结值。
 
 - 独立读回历史 `c0b2748a` 的根时间轴，额外 69 字节 DoAction 执行 `CfxBoot.main(this)`。`090146ec15` 在这里执行 GetVariable 和 Pop。交付版本去掉八个旧类，按装备、弹体、场景分别管理行为。
 - 真实 CS6 首次编译报告六处错误。帧回调改为捕获所属场景，烟雾池用实例回调，出栈显式转换 MovieClip。保留旧场景回调测试。下一次编译成功，但空剪辑上的三条身体姿态断言失败。改用 TestLoader 已有两帧 `TestTimelineHolder` 并调用真实帧跳转，保留原断言且增加第 11 次脉冲实际停在第 2 帧的检查。
@@ -15,12 +23,12 @@
 
 维护者于 2026-12-17 明确接受松手发射、真伤不追加冲伤、零预算回落到 4/8/15，以及同次复合结算带来的盾阈值差异。例子中主伤 1200、冲伤 600、盾强度 1300，单次吸收后 HP 下降 500。二、三档仍按各自比例计算，保留合法正数预算。
 
-## 可复测的验收记录
+## 首轮可复测的验收记录
 
 构建身份、各产物 SHA-256、各轮 runId 和 trace 摘要见[本地验证数据](evidence/native-verification.json)。云端 `publication-closure.json` 继续记录当时的源码交付边界。
 
 1. 运行 `python tools/issue462/run-cloud-checks.py` 和附带 `--candidate-only` 的浅检出模式。两次各通过 25 项。另用 `node tools/test-humanoid-ai.cjs` 复验 17 组佣兵检查。原主线上的 `tools/test-humanoid-ai.cjs` 能独立复现第 289 行失败，测试需要按 UnitAIData 读取聚合射击状态，并区分同线射击威胁和紧急闪避。修订只触及夹具和断言，额外覆盖主手、副手及副武器。
-2. 真实 CS6 用 `scripts/publish-asloader-modules.ps1 -ForceFull` 全量发布。Antigravity 独立 XFL 用 `scripts/compile_test.ps1` 的 PublishOnly 和 VerifySwf 配对发布。四件均为 0 错误、0 警告、零 32K 重试。全量归属扫描 823 件、829 个类，继承检查 113 条边。最大函数体 55,201 字节，低于 60,000 检查线。托管长枪测试调整后又全量发布一次，读取两轮三包，对比发现只有元数据标签 77 变化。共 831 个 DoAction / DoInitAction 标签逐字节相同。最终三包和专用素材又通过了两轮六武器脚本。同步合体魔导师后用同一套文件再次通过。
+2. 真实 CS6 用 `scripts/publish-asloader-modules.ps1 -ForceFull` 全量发布。Antigravity 独立 XFL 用 `scripts/compile_test.ps1` 的 PublishOnly 和 VerifySwf 配对发布。四件均为 0 错误、0 警告、零 32K 重试。全量归属扫描 823 件、829 个类，继承检查 113 条边。最大函数体 55,201 字节，低于 60,000 检查线。托管长枪测试调整后又全量发布一次，读取两轮三包，对比发现只有元数据标签 77 变化。共 831 个 DoAction / DoInitAction 标签逐字节相同。首轮三包和专用素材又通过了两轮六武器脚本。同步合体魔导师后用同一套文件再次通过。
 3. 武器专项共 485 条通过，五套分别为 115、170、70、13、117。相邻专项共 15 组全部通过，含本次新增观测字段和佣兵 AI 诊断。射速组 11,617 条断言通过，54 组开关表现通道的对照覆盖 48,960 条命中记录，战斗结果全部一致。射线扫描几何 8,646 项通过。双持用现有的拾荒者宿主验证，184 条通过。托管长枪的旧 M134 夹具在首轮直接初始化，缺少 #430 引入的绑定和 processShot 第五参，7 项失败。更新夹具以验证重装、卸载、旧提交及同名新武器，保留原 127 项验收数。未更改 M134、拾荒者或托管长枪的生产逻辑。
 4. 用真实 Core 和 Flash Player 20 在隔离槽进入游戏。可用 `node tools/cf7-agent/sam4-weapons-e2e.js <cf7_agent_测试槽>` 重跑[六武器房间回归](../../tools/cf7-agent/README.md#sam4-room-regression)。装备面板换枪，正常按键发射。轮询曾未捕获部分短命脉冲。一次失败记录显示角色朝左、横坐标 199，弹体已在房间左界外。改为每轮开火前复核方向和射程，并在采样中检查朝向。每个相邻脉冲都核对枪口交替。旧隔离种子读档失败的场次未计通过。三轮均正常退出，确认 JSON 影子已落盘，274 个受保护文件检查通过，清理本次克隆。
 
