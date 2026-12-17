@@ -1,0 +1,3222 @@
+{
+  "schema": "cfn462-history.v1",
+  "baseline": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95",
+  "baselineTree": "fb7fc94e18a54046b9392b39b21d3c1840e874b1",
+  "historical": "c0b2748a4a22589760204827cf523fb4f994d877",
+  "scope": "read_only_git_source_and_avm1_structure; not runtime execution; compiler invocation not reconstructed",
+  "inventory": [
+    {
+      "name": "CfxBoot",
+      "path": "scripts/类定义/CfxBoot.as",
+      "sha256": "e964835733f4a73d289956f57f24cc1d3526d53b6e80d776fbb24b9096f18349",
+      "bytes": 291,
+      "lines": 11,
+      "staticFields": [],
+      "methods": [
+        {
+          "name": "main",
+          "line": 2,
+          "lastLine": 11,
+          "bytes": 268,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "CfxSalvoPatch",
+      "path": "scripts/类定义/CfxSalvoPatch.as",
+      "sha256": "e9488601a924d29ffef5b4b55483a8c018966e5a5342451cc996ae33b51ca82e",
+      "bytes": 17079,
+      "lines": 392,
+      "staticFields": [
+        "BOOT_FLAG:String = \"__cfxXpml21SalvoBootstrap\"",
+        "HOOK_FLAG:String = \"__cfxSeqPatch\"",
+        "DESC_FLAG:String = \"__cfxSeq\"",
+        "SEND_FLAG:String = \"__cfxSendCount\"",
+        "HERO_FLAG:String = \"__cfxHeroHook\"",
+        "interval:Number = 120",
+        "retry:Number = 100",
+        "jitterDeg:Number = 4",
+        "busy:Boolean = false",
+        "busyAt:Number = 0",
+        "seq:Number = 0",
+        "unit:Object = null",
+        "grace:Number = 1700",
+        "root:Object = null",
+        "diagSo:SharedObject = null",
+        "diagLog:String = \"\"",
+        "diagSeq:Number = 0",
+        "lastFail:String = \"\"",
+        "releaseCalls:Number = 0",
+        "shots:Number = 0",
+        "pollId:Number = 0",
+        "beats:Number = 0",
+        "fast:Boolean = true"
+      ],
+      "methods": [
+        {
+          "name": "diag",
+          "line": 45,
+          "lastLine": 56,
+          "bytes": 514,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": true
+          }
+        },
+        {
+          "name": "boot",
+          "line": 56,
+          "lastLine": 92,
+          "bytes": 1632,
+          "uses": {
+            "root": true,
+            "global": false,
+            "frameDriver": true,
+            "wallClock": false,
+            "movieClip": true,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "poll",
+          "line": 92,
+          "lastLine": 110,
+          "bytes": 705,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": true,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "blocked",
+          "line": 110,
+          "lastLine": 119,
+          "bytes": 327,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": true,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "util",
+          "line": 119,
+          "lastLine": 139,
+          "bytes": 708,
+          "uses": {
+            "root": false,
+            "global": true,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "rewrite",
+          "line": 139,
+          "lastLine": 215,
+          "bytes": 3628,
+          "uses": {
+            "root": true,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": true,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "straighten",
+          "line": 215,
+          "lastLine": 230,
+          "bytes": 794,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "playShotPose",
+          "line": 230,
+          "lastLine": 243,
+          "bytes": 576,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "endBurst",
+          "line": 243,
+          "lastLine": 249,
+          "bytes": 172,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "deferredShot",
+          "line": 249,
+          "lastLine": 306,
+          "bytes": 2291,
+          "uses": {
+            "root": true,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "hookSend",
+          "line": 306,
+          "lastLine": 320,
+          "bytes": 646,
+          "uses": {
+            "root": true,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "hookHero",
+          "line": 320,
+          "lastLine": 345,
+          "bytes": 1161,
+          "uses": {
+            "root": true,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "tryInstall",
+          "line": 345,
+          "lastLine": 392,
+          "bytes": 1721,
+          "uses": {
+            "root": true,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "CfxA24Patch",
+      "path": "scripts/类定义/CfxA24Patch.as",
+      "sha256": "14db5d5340d790af6ea2f658d08644faf7cf994036450628aa09948c427ec402",
+      "bytes": 4040,
+      "lines": 92,
+      "staticFields": [
+        "EXECUTE:Number = 8",
+        "BULLET:String = \"毁灭者穿刺榴弹\"",
+        "HOOK_FLAG:String = \"__cfxA24ExecuteHook\"",
+        "BOOT_FLAG:String = \"__cfxA24ExecuteBoot\"",
+        "beats:Number = 0",
+        "lastFail:String = \"\""
+      ],
+      "methods": [
+        {
+          "name": "pkg",
+          "line": 31,
+          "lastLine": 43,
+          "bytes": 379,
+          "uses": {
+            "root": false,
+            "global": true,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "boot",
+          "line": 43,
+          "lastLine": 67,
+          "bytes": 858,
+          "uses": {
+            "root": true,
+            "global": false,
+            "frameDriver": true,
+            "wallClock": false,
+            "movieClip": true,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "tryInstall",
+          "line": 67,
+          "lastLine": 92,
+          "bytes": 1309,
+          "uses": {
+            "root": true,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "CfxXl2Patch",
+      "path": "scripts/类定义/CfxXl2Patch.as",
+      "sha256": "7e4208440361df5156bee24df3f03d25fcf2d991c665ea30aaf9f0992be65694",
+      "bytes": 22168,
+      "lines": 475,
+      "staticFields": [
+        "BOOT_FLAG:String = \"__cfxXl2Boot\"",
+        "HOOK_FLAG:String = \"__cfxXl2InitHook\"",
+        "WRAP_FLAG:String = \"__cfxXl2FireWrapped\"",
+        "PULSE:String = \"XL2慢光脉冲弹\"",
+        "RAY_START_SOUND:String = \"Laser_DeathRay_Start.wav\"",
+        "RAY_LOOP_SOUND:String = \"Laser_DeathRay_Loop.wav\"",
+        "RAY_STOP_SOUND:String = \"Laser_Cooldown.wav\"",
+        "RAY_BURST_GAP:Number = 420",
+        "RAY_LOOP_GAP:Number = 380",
+        "lastRaySound:Number = -100000",
+        "RAY_INTERVAL_MS:Number = 50",
+        "RAY_TAIL_MS:Number = 130",
+        "RAY_STOP_MIN_GAP:Number = 320",
+        "rayHot:Boolean = false",
+        "lastRayFire:Number = -100000",
+        "lastRayStop:Number = -100000",
+        "LOWER_DX:Number = -20.2",
+        "LOWER_DY:Number = 26.2",
+        "SHORT_DX:Number = -70.6",
+        "SHORT_DY:Number = 8.2",
+        "POSE_HOLD_MS:Number = 260",
+        "poseList:Array = null",
+        "lastFail:String = \"\"",
+        "beats:Number = 0",
+        "diagSo:SharedObject = null",
+        "diagLog:String = \"\"",
+        "diagSeq:Number = 0"
+      ],
+      "methods": [
+        {
+          "name": "diag",
+          "line": 85,
+          "lastLine": 97,
+          "bytes": 568,
+          "uses": {
+            "root": false,
+            "global": true,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": true
+          }
+        },
+        {
+          "name": "pkg",
+          "line": 97,
+          "lastLine": 112,
+          "bytes": 548,
+          "uses": {
+            "root": false,
+            "global": true,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "boot",
+          "line": 112,
+          "lastLine": 142,
+          "bytes": 1236,
+          "uses": {
+            "root": true,
+            "global": false,
+            "frameDriver": true,
+            "wallClock": false,
+            "movieClip": true,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "ensureTick",
+          "line": 142,
+          "lastLine": 154,
+          "bytes": 449,
+          "uses": {
+            "root": true,
+            "global": false,
+            "frameDriver": true,
+            "wallClock": true,
+            "movieClip": true,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "equip",
+          "line": 154,
+          "lastLine": 166,
+          "bytes": 444,
+          "uses": {
+            "root": false,
+            "global": true,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "isRay",
+          "line": 166,
+          "lastLine": 173,
+          "bytes": 277,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "stateOf",
+          "line": 173,
+          "lastLine": 177,
+          "bytes": 121,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "isMoving",
+          "line": 177,
+          "lastLine": 182,
+          "bytes": 185,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "restore",
+          "line": 182,
+          "lastLine": 196,
+          "bytes": 642,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": true,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "tickTail",
+          "line": 196,
+          "lastLine": 221,
+          "bytes": 1342,
+          "uses": {
+            "root": true,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": true,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "aimKey",
+          "line": 221,
+          "lastLine": 230,
+          "bytes": 335,
+          "uses": {
+            "root": true,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "clampShotPose",
+          "line": 230,
+          "lastLine": 267,
+          "bytes": 1732,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": true,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "track",
+          "line": 267,
+          "lastLine": 285,
+          "bytes": 590,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": true,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "pump",
+          "line": 285,
+          "lastLine": 300,
+          "bytes": 559,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": true,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "ammoRuntime",
+          "line": 300,
+          "lastLine": 316,
+          "bytes": 716,
+          "uses": {
+            "root": false,
+            "global": true,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "patchRayCost",
+          "line": 316,
+          "lastLine": 337,
+          "bytes": 963,
+          "uses": {
+            "root": true,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "tryInstall",
+          "line": 337,
+          "lastLine": 367,
+          "bytes": 1145,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "attach",
+          "line": 367,
+          "lastLine": 385,
+          "bytes": 825,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "callFire",
+          "line": 385,
+          "lastLine": 390,
+          "bytes": 192,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "shot",
+          "line": 390,
+          "lastLine": 475,
+          "bytes": 4237,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": true,
+            "movieClip": false,
+            "sound": true,
+            "persistentWrite": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "CfxRocketTrailPatch",
+      "path": "scripts/类定义/CfxRocketTrailPatch.as",
+      "sha256": "0d7963ef310898c86bf9ca79a3ed1ad2fc049d80c4b564dcd12ce2bbe3fcf7ae",
+      "bytes": 21911,
+      "lines": 519,
+      "staticFields": [
+        "BULLETS:Array = [\"萨姆地狱火箭弹\", \"萨姆制导火箭弹\", \"毁灭者穿刺榴弹\"]",
+        "BOOT_FLAG:String = \"__cfxRocketTrailBoot\"",
+        "FACTORY_FLAG:String = \"__cfxRocketTrailFactory\"",
+        "DRIVER_NAME:String = \"__cfxRocketTrailFx\"",
+        "MAX_PUFFS:Number = 96",
+        "EMIT_BUDGET:Number = 4",
+        "RAD:Number = 0.0174532925199433",
+        "DEG:Number = 57.2957795130823",
+        "TAU:Number = 6.283185307179586",
+        "ROCKET_CFG:Object = {",
+        "GRENADE_CFG:Object = {",
+        "rockets:Array = []",
+        "puffs:Array = []",
+        "frame:Number = 0",
+        "emitCursor:Number = 0",
+        "rngState:Number = 1357911",
+        "lastFail:String = \"\""
+      ],
+      "methods": [
+        {
+          "name": "rnd",
+          "line": 79,
+          "lastLine": 84,
+          "bytes": 192,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "pkg",
+          "line": 84,
+          "lastLine": 96,
+          "bytes": 379,
+          "uses": {
+            "root": false,
+            "global": true,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "boot",
+          "line": 96,
+          "lastLine": 120,
+          "bytes": 922,
+          "uses": {
+            "root": true,
+            "global": false,
+            "frameDriver": true,
+            "wallClock": false,
+            "movieClip": true,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "tryInstall",
+          "line": 120,
+          "lastLine": 143,
+          "bytes": 1051,
+          "uses": {
+            "root": true,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "cfgFor",
+          "line": 143,
+          "lastLine": 151,
+          "bytes": 335,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "ensureDriver",
+          "line": 151,
+          "lastLine": 161,
+          "bytes": 397,
+          "uses": {
+            "root": true,
+            "global": false,
+            "frameDriver": true,
+            "wallClock": false,
+            "movieClip": true,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "arm",
+          "line": 161,
+          "lastLine": 211,
+          "bytes": 1861,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": true,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "tailWorld",
+          "line": 211,
+          "lastLine": 226,
+          "bytes": 673,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "tick",
+          "line": 226,
+          "lastLine": 234,
+          "bytes": 322,
+          "uses": {
+            "root": true,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "updateRockets",
+          "line": 234,
+          "lastLine": 258,
+          "bytes": 882,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "updateFlame",
+          "line": 258,
+          "lastLine": 291,
+          "bytes": 1668,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "drawTongue",
+          "line": 291,
+          "lastLine": 322,
+          "bytes": 1389,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "emitAll",
+          "line": 322,
+          "lastLine": 352,
+          "bytes": 1177,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "acquirePuff",
+          "line": 352,
+          "lastLine": 381,
+          "bytes": 974,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": true,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "emitPuff",
+          "line": 381,
+          "lastLine": 440,
+          "bytes": 2993,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": true,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "updatePuffs",
+          "line": 440,
+          "lastLine": 466,
+          "bytes": 874,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "applyPuff",
+          "line": 466,
+          "lastLine": 479,
+          "bytes": 552,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "drawPuff",
+          "line": 479,
+          "lastLine": 519,
+          "bytes": 1684,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "CfxBeamLightningPatch",
+      "path": "scripts/类定义/CfxBeamLightningPatch.as",
+      "sha256": "d5ed1e3a9be995fb340f37611ebcf353c7ddcc7dd4b56f33543caff621a6436d",
+      "bytes": 36779,
+      "lines": 851,
+      "staticFields": [
+        "BOOT_FLAG:String = \"__cfxBeamLightningBoot\"",
+        "WRAP_FLAG:String = \"__cfxBeamLightningWrap\"",
+        "DRIVER_NAME:String = \"__cfxBeamLightningDrv\"",
+        "BULLET:String = \"XL2死亡激光射线\"",
+        "BEAM_LEN:Number = 900",
+        "THICK:Number = 5.0",
+        "COL_PRIMARY:Number = 0x39FF14",
+        "COL_SECONDARY:Number = 0xD8FFD8",
+        "COL_CORE:Number = 0xFFFFFF",
+        "FLARE_MUL:Number = 4.5",
+        "FLARE_BASE:Number = 30",
+        "AMP:Number = 16",
+        "VARIANTS:Number = 3",
+        "COL_ARC_GLOW:Number = 0x1FD6FF",
+        "COL_ARC_MID:Number = 0x4CF5FF",
+        "COL_ARC_CORE:Number = 0xEEFFFF",
+        "LIFE_MS:Number = 380",
+        "FADE_MS:Number = 120",
+        "SWAP_MS:Number = 48",
+        "MAX_BEAMS:Number = 10",
+        "DIR_DOT:Number = 0.985",
+        "ORIGIN_NEAR:Number = 96",
+        "LINE_TOL:Number = 40",
+        "MUZZLE_LINK:String = \"铁枪能量弹枪火\"",
+        "MUZZLE_SHIFT:Number = 9",
+        "MAX_MUZZLES:Number = 8",
+        "muzzles:Array = []",
+        "muzzleByKey:Object = {}",
+        "muzzleCount:Number = 0",
+        "muzzleSeq:Number = 0",
+        "DEG:Number = 57.2957795130823",
+        "TAU:Number = 6.283185307179586",
+        "rngState:Number = 2463534242",
+        "spawnSeq:Number = 0",
+        "live:Array = []",
+        "pool:Array = []",
+        "active:Boolean = false",
+        "beats:Number = 0",
+        "lastFail:String = \"\"",
+        "scCache:Object = null"
+      ],
+      "methods": [
+        {
+          "name": "rnd",
+          "line": 92,
+          "lastLine": 98,
+          "bytes": 210,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "pkg",
+          "line": 98,
+          "lastLine": 110,
+          "bytes": 379,
+          "uses": {
+            "root": false,
+            "global": true,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "boot",
+          "line": 110,
+          "lastLine": 134,
+          "bytes": 938,
+          "uses": {
+            "root": true,
+            "global": false,
+            "frameDriver": true,
+            "wallClock": false,
+            "movieClip": true,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "tryInstall",
+          "line": 134,
+          "lastLine": 169,
+          "bytes": 1729,
+          "uses": {
+            "root": true,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "ensureDriver",
+          "line": 169,
+          "lastLine": 177,
+          "bytes": 323,
+          "uses": {
+            "root": true,
+            "global": false,
+            "frameDriver": true,
+            "wallClock": false,
+            "movieClip": true,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "sceneCoords",
+          "line": 177,
+          "lastLine": 187,
+          "bytes": 402,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "depthOf",
+          "line": 187,
+          "lastLine": 204,
+          "bytes": 628,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "hostDepth",
+          "line": 204,
+          "lastLine": 220,
+          "bytes": 594,
+          "uses": {
+            "root": true,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "resetPool",
+          "line": 220,
+          "lastLine": 230,
+          "bytes": 409,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "beamLayerFor",
+          "line": 230,
+          "lastLine": 266,
+          "bytes": 1366,
+          "uses": {
+            "root": true,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": true,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "worldCoords",
+          "line": 266,
+          "lastLine": 296,
+          "bytes": 1289,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "unitScale",
+          "line": 296,
+          "lastLine": 306,
+          "bytes": 344,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "findContinuation",
+          "line": 306,
+          "lastLine": 334,
+          "bytes": 1431,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "applyGeometry",
+          "line": 334,
+          "lastLine": 373,
+          "bytes": 1669,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "onBeam",
+          "line": 373,
+          "lastLine": 483,
+          "bytes": 4550,
+          "uses": {
+            "root": true,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": true,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "spawnMuzzle",
+          "line": 483,
+          "lastLine": 528,
+          "bytes": 1711,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": true,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "acquire",
+          "line": 528,
+          "lastLine": 562,
+          "bytes": 1180,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "createRec",
+          "line": 562,
+          "lastLine": 610,
+          "bytes": 2319,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": true,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "makeChild",
+          "line": 610,
+          "lastLine": 622,
+          "bytes": 347,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": true,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "tick",
+          "line": 622,
+          "lastLine": 672,
+          "bytes": 2134,
+          "uses": {
+            "root": true,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": true,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "applyRec",
+          "line": 672,
+          "lastLine": 685,
+          "bytes": 606,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "showVariant",
+          "line": 685,
+          "lastLine": 696,
+          "bytes": 341,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "drawBar",
+          "line": 696,
+          "lastLine": 708,
+          "bytes": 377,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "disc",
+          "line": 708,
+          "lastLine": 721,
+          "bytes": 471,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "drawFlare",
+          "line": 721,
+          "lastLine": 729,
+          "bytes": 346,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "drawVariant",
+          "line": 729,
+          "lastLine": 753,
+          "bytes": 1217,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "buildJagged",
+          "line": 753,
+          "lastLine": 794,
+          "bytes": 1739,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "strokeBundle",
+          "line": 794,
+          "lastLine": 803,
+          "bytes": 430,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "strokeThin",
+          "line": 803,
+          "lastLine": 812,
+          "bytes": 391,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "drawFork",
+          "line": 812,
+          "lastLine": 840,
+          "bytes": 1317,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "strokePath",
+          "line": 840,
+          "lastLine": 851,
+          "bytes": 446,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "CfxSbcPatch",
+      "path": "scripts/类定义/CfxSbcPatch.as",
+      "sha256": "9673e019c222b3491a0f6c249de3889e7a5e366d54d76421d795c37f5fdceebf",
+      "bytes": 114594,
+      "lines": 2380,
+      "staticFields": [
+        "SHELL:String = \"SBC穿刺铀制炮弹\"",
+        "CANNON_DRESS:String = \"枪-长枪-Antigravity-SBC大炮\"",
+        "FACTORY_HOOK:String = \"__cfxSbcFactoryHook\"",
+        "CANNON_HOOK:String = \"__cfxSbcCannonHook\"",
+        "BOOT_FLAG:String = \"__cfxSbcBoot\"",
+        "AIR_BASE:Number = 15",
+        "ARC_H:Number = 16",
+        "ARC_H_AIM_GAIN:Number = 2.6",
+        "ARC_H_MIN:Number = 6",
+        "ARC_H_MAX:Number = 64",
+        "STAGE_V:Array = [18, 24, 30]",
+        "STAGE_FLY:Array = [200, 400, 700]",
+        "STAGE_ROLL:Array = [200, 500, 800]",
+        "AIM_FLY_GAIN:Number = 0.70",
+        "AIM_FLY_MIN:Number = 0.55",
+        "AIM_FLY_MAX:Number = 1.60",
+        "ROLL_MAX_FRAMES:Number = 120",
+        "CHARGE_LIBS:Array = [\"sounds/cfx/charge.swf\", \"../sounds/cfx/charge.swf\"]",
+        "SND_CHARGE_FALLBACK:String = \"Cannon_Charging_04_Long.wav\"",
+        "SND_IMPACT:String = \"Cannon_Projectile_Impact_1.wav\"",
+        "SND_BOOM:String = \"ExplosionHuge01.wav\"",
+        "SND_ROLL:String = \"ProjectileFly06_mono.wav\"",
+        "AUTO_FIRE_AT:Number = 45",
+        "MAX_CRUSH:Number = 4",
+        "CRUSH_TOUGHNESS:Number = 40",
+        "CRUSH_RADIUS:Number = 120",
+        "SCAN_AHEAD:Number = 1700",
+        "SCAN_BEHIND:Number = 30",
+        "SCAN_R:Number = 2100",
+        "SCAN_Z:Number = 200",
+        "BLAST_POWER_IN:Number = 0.65",
+        "BLAST_Z_BASE:Number = 160",
+        "BLAST_Z_MULT:Number = 1.5",
+        "BLAST_BULLET:String = \"高压爆炸\"",
+        "blastHook:Number = 0",
+        "BONUS_STAGE2:Number = 0.25",
+        "BONUS_STAGE3:Number = 1 / 3",
+        "BONUS_TYPE:String = \"魔法\"",
+        "BONUS_ATTR:String = \"冲\"",
+        "bonusQueue:Array = []",
+        "bonusPump:Object = null",
+        "hitHook:Number = 0",
+        "impactHook:Number = 0",
+        "dodgeHook:Number = 0",
+        "HOLSTER_LEN:Number = 0.4855",
+        "HOLSTER_CX:Number = -0.0609",
+        "HOLSTER_CY:Number = -0.5394",
+        "HOLSTER_ANGLE:Number = -91.1",
+        "HOLSTER_MIRROR:Boolean = true",
+        "HOLSTER_ART_W:Number = 336.5",
+        "HOLSTER_DX:Number = -0.07",
+        "HOLSTER_DY:Number = 0",
+        "HOLSTER_ROT:Number = 0",
+        "DUST_LIFE:Number = 16",
+        "DUST_DROP:Number = 74",
+        "dustSeq:Number = 0",
+        "DUST_ROLL_STEP:Number = 34",
+        "DUST_ROLL_SCALE:Number = 0.62",
+        "SHELL_ART_H:Number = 149",
+        "SHELL_RATIO:Number = 1.4",
+        "SHELL_SCALE_MIN:Number = 0.5",
+        "SHELL_SCALE_MAX:Number = 2.05",
+        "beats:Number = 0",
+        "chargeNote:String = \"\"",
+        "lastFail:String = \"\"",
+        "diagDone:Boolean = false",
+        "cacheOk:Number = 0",
+        "flowLog:String = \"\"",
+        "flowDirty:Boolean = false",
+        "flowCount:Number = 0",
+        "FIRE_ART_R:Number = 74.5",
+        "FIRE_TAIL_MID:Number = 2.60",
+        "FIRE_TAIL_HOT:Number = 3.20",
+        "FIRE_TAIL_MAX_MID:Number = 340",
+        "FIRE_TAIL_MAX_HOT:Number = 420",
+        "FIRE_EDGE_N:Number = 26",
+        "FIRE_BASE_U:Number = 0.30",
+        "FIRE_PROF_A:Number = 0.70",
+        "FIRE_PROF_B:Number = 0.50",
+        "FIRE_NOISE:Number = 0.36",
+        "FIRE_ROLL_TILT:Number = 18",
+        "FIRE_SPEED_REF:Number = 30",
+        "FIRE_SPARK_N:Number = 10",
+        "FIRE_LIFETIME:Number = 260",
+        "FIRE_HUG_N:Number = 14",
+        "FIRE_SHELLS:Array = [",
+        "FIRE_WRAP:Array = [",
+        "fireSeq:Number = 0",
+        "fxX:Array = null",
+        "fxY:Array = null",
+        "fwW:Array = null",
+        "fwB:Array = null"
+      ],
+      "methods": [
+        {
+          "name": "pkg",
+          "line": 183,
+          "lastLine": 197,
+          "bytes": 464,
+          "uses": {
+            "root": false,
+            "global": true,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "boot",
+          "line": 197,
+          "lastLine": 224,
+          "bytes": 1035,
+          "uses": {
+            "root": true,
+            "global": false,
+            "frameDriver": true,
+            "wallClock": false,
+            "movieClip": true,
+            "sound": true,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "tryInstall",
+          "line": 224,
+          "lastLine": 242,
+          "bytes": 959,
+          "uses": {
+            "root": true,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "installHitHook",
+          "line": 242,
+          "lastLine": 264,
+          "bytes": 1092,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "installImpactHook",
+          "line": 264,
+          "lastLine": 284,
+          "bytes": 1027,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "installDodgeHook",
+          "line": 284,
+          "lastLine": 302,
+          "bytes": 894,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "installBonusPump",
+          "line": 302,
+          "lastLine": 320,
+          "bytes": 668,
+          "uses": {
+            "root": true,
+            "global": false,
+            "frameDriver": true,
+            "wallClock": false,
+            "movieClip": true,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "bonusFraction",
+          "line": 320,
+          "lastLine": 327,
+          "bytes": 282,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "queueBonus",
+          "line": 327,
+          "lastLine": 355,
+          "bytes": 1077,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "pumpBonus",
+          "line": 355,
+          "lastLine": 413,
+          "bytes": 2814,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "installBlast",
+          "line": 413,
+          "lastLine": 437,
+          "bytes": 1087,
+          "uses": {
+            "root": true,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "installFactory",
+          "line": 437,
+          "lastLine": 458,
+          "bytes": 944,
+          "uses": {
+            "root": true,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "installCannon",
+          "line": 458,
+          "lastLine": 489,
+          "bytes": 1395,
+          "uses": {
+            "root": true,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "bodyHeight",
+          "line": 489,
+          "lastLine": 499,
+          "bytes": 466,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "artLen",
+          "line": 499,
+          "lastLine": 512,
+          "bytes": 570,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "holsterTarget",
+          "line": 512,
+          "lastLine": 530,
+          "bytes": 823,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "invert",
+          "line": 530,
+          "lastLine": 542,
+          "bytes": 443,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "concat",
+          "line": 542,
+          "lastLine": 553,
+          "bytes": 360,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "toMan",
+          "line": 553,
+          "lastLine": 569,
+          "bytes": 746,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "nodeInMan",
+          "line": 569,
+          "lastLine": 583,
+          "bytes": 673,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "applyMatrix",
+          "line": 583,
+          "lastLine": 604,
+          "bytes": 1041,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "solveHolster",
+          "line": 604,
+          "lastLine": 629,
+          "bytes": 1255,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "fmt",
+          "line": 629,
+          "lastLine": 641,
+          "bytes": 512,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "diag",
+          "line": 641,
+          "lastLine": 653,
+          "bytes": 349,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": true
+          }
+        },
+        {
+          "name": "placeHolster",
+          "line": 653,
+          "lastLine": 705,
+          "bytes": 2304,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": true,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "cannonTick",
+          "line": 705,
+          "lastLine": 720,
+          "bytes": 495,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "flow",
+          "line": 720,
+          "lastLine": 728,
+          "bytes": 312,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "flowFlush",
+          "line": 728,
+          "lastLine": 739,
+          "bytes": 324,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": true
+          }
+        },
+        {
+          "name": "hasVal",
+          "line": 739,
+          "lastLine": 750,
+          "bytes": 593,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "allowHeldRecharge",
+          "line": 750,
+          "lastLine": 770,
+          "bytes": 902,
+          "uses": {
+            "root": true,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "resumeCharge",
+          "line": 770,
+          "lastLine": 809,
+          "bytes": 1934,
+          "uses": {
+            "root": true,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "tryCommit",
+          "line": 809,
+          "lastLine": 825,
+          "bytes": 739,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "isAiming",
+          "line": 825,
+          "lastLine": 832,
+          "bytes": 265,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "rememberBodyHeight",
+          "line": 832,
+          "lastLine": 843,
+          "bytes": 528,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "playSnd",
+          "line": 843,
+          "lastLine": 858,
+          "bytes": 679,
+          "uses": {
+            "root": true,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": true,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "chargeLib",
+          "line": 858,
+          "lastLine": 878,
+          "bytes": 977,
+          "uses": {
+            "root": true,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": true,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "chargeOn",
+          "line": 878,
+          "lastLine": 895,
+          "bytes": 660,
+          "uses": {
+            "root": true,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "noteCharge",
+          "line": 895,
+          "lastLine": 906,
+          "bytes": 327,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": true
+          }
+        },
+        {
+          "name": "chargeOff",
+          "line": 906,
+          "lastLine": 922,
+          "bytes": 752,
+          "uses": {
+            "root": true,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": true,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "rollOn",
+          "line": 922,
+          "lastLine": 938,
+          "bytes": 551,
+          "uses": {
+            "root": true,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "rollOff",
+          "line": 938,
+          "lastLine": 958,
+          "bytes": 973,
+          "uses": {
+            "root": true,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "chargeTick",
+          "line": 958,
+          "lastLine": 1003,
+          "bytes": 2328,
+          "uses": {
+            "root": true,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "autoFireFrame",
+          "line": 1003,
+          "lastLine": 1013,
+          "bytes": 583,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "releaseSemiLock",
+          "line": 1013,
+          "lastLine": 1075,
+          "bytes": 2558,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "autoFire",
+          "line": 1075,
+          "lastLine": 1116,
+          "bytes": 2630,
+          "uses": {
+            "root": true,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "shellScale",
+          "line": 1116,
+          "lastLine": 1143,
+          "bytes": 1334,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "applyShellScale",
+          "line": 1143,
+          "lastLine": 1155,
+          "bytes": 608,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "bindBall",
+          "line": 1155,
+          "lastLine": 1167,
+          "bytes": 478,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "spinBall",
+          "line": 1167,
+          "lastLine": 1185,
+          "bytes": 1009,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": true,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "killStillFlame",
+          "line": 1185,
+          "lastLine": 1275,
+          "bytes": 5074,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": true,
+            "wallClock": false,
+            "movieClip": true,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "dropClip",
+          "line": 1275,
+          "lastLine": 1284,
+          "bytes": 229,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": true,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "fireInit",
+          "line": 1284,
+          "lastLine": 1301,
+          "bytes": 615,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "fireEdge",
+          "line": 1301,
+          "lastLine": 1308,
+          "bytes": 321,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "fireHalo",
+          "line": 1308,
+          "lastLine": 1327,
+          "bytes": 761,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "fireEmber",
+          "line": 1327,
+          "lastLine": 1341,
+          "bytes": 551,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "watchTrail",
+          "line": 1341,
+          "lastLine": 1360,
+          "bytes": 930,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": true,
+            "wallClock": true,
+            "movieClip": true,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "bindFire",
+          "line": 1360,
+          "lastLine": 1442,
+          "bytes": 3062,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": true,
+            "movieClip": true,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "killFire",
+          "line": 1442,
+          "lastLine": 1460,
+          "bytes": 824,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "fireShell",
+          "line": 1460,
+          "lastLine": 1544,
+          "bytes": 4257,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "fireShellPath",
+          "line": 1544,
+          "lastLine": 1566,
+          "bytes": 1153,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "fireHug",
+          "line": 1566,
+          "lastLine": 1610,
+          "bytes": 2051,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "fireWrap",
+          "line": 1610,
+          "lastLine": 1642,
+          "bytes": 1548,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "fire",
+          "line": 1642,
+          "lastLine": 1789,
+          "bytes": 6988,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": true,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": true
+          }
+        },
+        {
+          "name": "inShellSpace",
+          "line": 1789,
+          "lastLine": 1812,
+          "bytes": 1163,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "groundLine",
+          "line": 1812,
+          "lastLine": 1843,
+          "bytes": 1647,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "halfHeight",
+          "line": 1843,
+          "lastLine": 1849,
+          "bytes": 207,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "restY",
+          "line": 1849,
+          "lastLine": 1856,
+          "bytes": 352,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "airFrames",
+          "line": 1856,
+          "lastLine": 1863,
+          "bytes": 364,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "airFramesFor",
+          "line": 1863,
+          "lastLine": 1869,
+          "bytes": 186,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "arm",
+          "line": 1869,
+          "lastLine": 2023,
+          "bytes": 7539,
+          "uses": {
+            "root": true,
+            "global": false,
+            "frameDriver": true,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "step",
+          "line": 2023,
+          "lastLine": 2135,
+          "bytes": 5850,
+          "uses": {
+            "root": true,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "stageRow",
+          "line": 2135,
+          "lastLine": 2152,
+          "bytes": 602,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "unitScale",
+          "line": 2152,
+          "lastLine": 2164,
+          "bytes": 519,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "dustBurst",
+          "line": 2164,
+          "lastLine": 2179,
+          "bytes": 944,
+          "uses": {
+            "root": true,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "dustLand",
+          "line": 2179,
+          "lastLine": 2232,
+          "bytes": 2378,
+          "uses": {
+            "root": true,
+            "global": false,
+            "frameDriver": true,
+            "wallClock": false,
+            "movieClip": true,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "dustRoll",
+          "line": 2232,
+          "lastLine": 2240,
+          "bytes": 441,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "blob",
+          "line": 2240,
+          "lastLine": 2254,
+          "bytes": 490,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "onHit",
+          "line": 2254,
+          "lastLine": 2281,
+          "bytes": 1064,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "cacheReady",
+          "line": 2281,
+          "lastLine": 2293,
+          "bytes": 652,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "bodiesAhead",
+          "line": 2293,
+          "lastLine": 2339,
+          "bytes": 2371,
+          "uses": {
+            "root": true,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "onMapHit",
+          "line": 2339,
+          "lastLine": 2345,
+          "bytes": 196,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "crush",
+          "line": 2345,
+          "lastLine": 2352,
+          "bytes": 233,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "boom",
+          "line": 2352,
+          "lastLine": 2380,
+          "bytes": 1646,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "CfxSbcDiag",
+      "path": "scripts/类定义/CfxSbcDiag.as",
+      "sha256": "c7c5571fb5b9ed8237b8a76cd778862b36b4f3ce408a23c69a3939aacd6b77b1",
+      "bytes": 5309,
+      "lines": 118,
+      "staticFields": [
+        "gradDead:Boolean = false",
+        "gradNote:String = \"\"",
+        "live:Boolean = true",
+        "seq:Number = 0",
+        "len:Number = 0",
+        "log:String = \"\"",
+        "bbErr:String = \"-\"",
+        "act:Boolean = false",
+        "minX:Number = 0",
+        "maxX:Number = 0",
+        "minY:Number = 0",
+        "maxY:Number = 0",
+        "pts:Number = 0"
+      ],
+      "methods": [
+        {
+          "name": "spawn",
+          "line": 40,
+          "lastLine": 78,
+          "bytes": 1737,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "n1",
+          "line": 78,
+          "lastLine": 83,
+          "bytes": 135,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "start",
+          "line": 83,
+          "lastLine": 92,
+          "bytes": 227,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "pt",
+          "line": 92,
+          "lastLine": 100,
+          "bytes": 318,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "line",
+          "line": 100,
+          "lastLine": 106,
+          "bytes": 201,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": false
+          }
+        },
+        {
+          "name": "flush",
+          "line": 106,
+          "lastLine": 118,
+          "bytes": 364,
+          "uses": {
+            "root": false,
+            "global": false,
+            "frameDriver": false,
+            "wallClock": false,
+            "movieClip": false,
+            "sound": false,
+            "persistentWrite": true
+          }
+        }
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "ref": "c0b2748a4a22589760204827cf523fb4f994d877",
+      "path": "scripts/asLoaderLogic.swf",
+      "sha256": "2fb937e458dfbc7a5dd1f4c43e5b0eb2a79d10d120b42fafb1aaea12d6599077",
+      "bytes": 4407261,
+      "signature": "FWS",
+      "cfxClasses": [
+        {
+          "fqn": "CfxXl2Patch",
+          "spriteId": 20480,
+          "actionBytes": 7805,
+          "actionSha256": "9268602b393d08d9e2e7ccb448469d602e8981876c5a681f743840f2a1a4faee"
+        },
+        {
+          "fqn": "CfxA24Patch",
+          "spriteId": 20481,
+          "actionBytes": 1509,
+          "actionSha256": "eb8f19fa1f8b6c9de888b58548c7b1a5eb1390348173c7a1de87f2bd4d19bb5b"
+        },
+        {
+          "fqn": "CfxBoot",
+          "spriteId": 20482,
+          "actionBytes": 368,
+          "actionSha256": "e32086366e0b3f0e3f4ffa3186a197e062832908c2b9101c4e8f2365fa18e48c"
+        },
+        {
+          "fqn": "CfxRocketTrailPatch",
+          "spriteId": 20483,
+          "actionBytes": 11846,
+          "actionSha256": "d1d718be8c6f71b01593ce70611cef6fd536467bf6167b00346274b5ac1d79bf"
+        },
+        {
+          "fqn": "CfxSbcPatch",
+          "spriteId": 20484,
+          "actionBytes": 45171,
+          "actionSha256": "229db54bb95cf55c9b7cea17ab54030aac00a4d1dc81de68dfad9cb4218577e6"
+        },
+        {
+          "fqn": "CfxBeamLightningPatch",
+          "spriteId": 20485,
+          "actionBytes": 16345,
+          "actionSha256": "0172d25efc68af4eefbb87842d79b1fb91b93c5625aae921cce1d1af30112cd6"
+        },
+        {
+          "fqn": "CfxSbcDiag",
+          "spriteId": 20486,
+          "actionBytes": 2624,
+          "actionSha256": "b02185e6851f3047a029f492c8896af39271332cb35432526d7766d2849e0744"
+        },
+        {
+          "fqn": "CfxSalvoPatch",
+          "spriteId": 20487,
+          "actionBytes": 7396,
+          "actionSha256": "7ec6d7e9858a33c587aa6de86601ebcf6133c9c4270b8b40d14871361b88c9bc"
+        }
+      ],
+      "maxFunction": {
+        "owner": "DoAction[sprite=1 frame=1]",
+        "type": "DefineFunction2",
+        "name": "(anon)",
+        "codeSize": 55201
+      },
+      "rootDoActions": [
+        {
+          "frame": 0,
+          "bodyOffset": 976054,
+          "bytes": 27301,
+          "sha256": "38c6146016b309b7d2480851e7748295b21f42c016276c66c79a671900176a3f",
+          "cfxReads": [],
+          "cfxCalls": [],
+          "smallBlockDisassembly": []
+        },
+        {
+          "frame": 0,
+          "bodyOffset": 4407180,
+          "bytes": 69,
+          "sha256": "6462b1574e5d632ca059d2126cbb4e4b33db5bb2d6f55cd10c8d0032f0347b0a",
+          "cfxReads": [
+            {
+              "at": 60,
+              "name": "CfxBoot"
+            }
+          ],
+          "cfxCalls": [
+            {
+              "at": 66,
+              "receiver": "CfxBoot",
+              "method": "main",
+              "count": 1,
+              "args": [
+                {
+                  "variable": "this"
+                }
+              ]
+            }
+          ],
+          "smallBlockDisassembly": [
+            {
+              "at": 0,
+              "opcode": "0x88",
+              "detail": [
+                "MTASC_MAIN",
+                "this",
+                "CfxBoot",
+                "main"
+              ]
+            },
+            {
+              "at": 34,
+              "opcode": "0x96",
+              "detail": [
+                "MTASC_MAIN"
+              ]
+            },
+            {
+              "at": 39,
+              "opcode": "0x87",
+              "detail": {
+                "register": 0
+              }
+            },
+            {
+              "at": 43,
+              "opcode": "0x17"
+            },
+            {
+              "at": 44,
+              "opcode": "0x96",
+              "detail": [
+                "this"
+              ]
+            },
+            {
+              "at": 49,
+              "opcode": "0x1c"
+            },
+            {
+              "at": 50,
+              "opcode": "0x96",
+              "detail": [
+                1,
+                "CfxBoot"
+              ]
+            },
+            {
+              "at": 60,
+              "opcode": "0x1c"
+            },
+            {
+              "at": 61,
+              "opcode": "0x96",
+              "detail": [
+                "main"
+              ]
+            },
+            {
+              "at": 66,
+              "opcode": "0x52",
+              "detail": {
+                "receiver": {
+                  "variable": "CfxBoot"
+                },
+                "method": "main",
+                "count": 1
+              }
+            },
+            {
+              "at": 67,
+              "opcode": "0x17"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95",
+      "path": "scripts/asLoaderLogic.swf",
+      "sha256": "92cb701adc4d8ccc1a49e9fa81ad73849491965eca334cf5a066ce3108510c4a",
+      "bytes": 4454744,
+      "signature": "FWS",
+      "cfxClasses": [
+        {
+          "fqn": "CfxA24Patch",
+          "spriteId": 391,
+          "actionBytes": 1525,
+          "actionSha256": "f41635d734d1a9965574f836101bad439c3e7f065945a441c788dd38ed1f0322"
+        },
+        {
+          "fqn": "CfxSalvoPatch",
+          "spriteId": 408,
+          "actionBytes": 7421,
+          "actionSha256": "89a292fb1dec7291508d4ccd76d14da8c4f4cfde880e42fdc6276a17526805fb"
+        },
+        {
+          "fqn": "CfxXl2Patch",
+          "spriteId": 415,
+          "actionBytes": 7887,
+          "actionSha256": "4ab7ad3b3d370fcbd1be8d7cd6caff452b9ae952cd58a268c943798c88963c43"
+        },
+        {
+          "fqn": "CfxSbcPatch",
+          "spriteId": 422,
+          "actionBytes": 45836,
+          "actionSha256": "09e63be536ba8d1c3c08c9498e55acb7d5e0eeb43df11c84c664c8804e6073d0"
+        },
+        {
+          "fqn": "CfxSbcDiag",
+          "spriteId": 423,
+          "actionBytes": 2670,
+          "actionSha256": "bb20dc3478b54b9f32e2765c401e69ada67a99d3dc1ae6586ce368ee58525d19"
+        },
+        {
+          "fqn": "CfxBeamLightningPatch",
+          "spriteId": 444,
+          "actionBytes": 16693,
+          "actionSha256": "cfefbc024b6801fca98f77ce596fcddc7a626bf96d4b4011e5d923edadc99da7"
+        },
+        {
+          "fqn": "CfxRocketTrailPatch",
+          "spriteId": 451,
+          "actionBytes": 12083,
+          "actionSha256": "1e5d5d941c5f95dbdfe6d704930476ec6f6d963a62f9537da5847b4c648f4057"
+        },
+        {
+          "fqn": "CfxBoot",
+          "spriteId": 452,
+          "actionBytes": 387,
+          "actionSha256": "4e8b76f13c5d36e75c9206b9158322fff5ec6a2b48ff93622e0d6eeb5554b7db"
+        }
+      ],
+      "maxFunction": {
+        "owner": "DoAction[sprite=1 frame=1]",
+        "type": "DefineFunction2",
+        "name": "(anon)",
+        "codeSize": 55201
+      },
+      "rootDoActions": [
+        {
+          "frame": 0,
+          "bodyOffset": 977157,
+          "bytes": 27657,
+          "sha256": "3a376e4dc32ebb37166330711d5916f1eb295649ec0e8261bcb5147875b5f9a3",
+          "cfxReads": [
+            {
+              "at": 27598,
+              "name": "CfxA24Patch"
+            },
+            {
+              "at": 27606,
+              "name": "CfxBeamLightningPatch"
+            },
+            {
+              "at": 27614,
+              "name": "CfxBoot"
+            },
+            {
+              "at": 27622,
+              "name": "CfxRocketTrailPatch"
+            },
+            {
+              "at": 27630,
+              "name": "CfxSalvoPatch"
+            },
+            {
+              "at": 27638,
+              "name": "CfxSbcDiag"
+            },
+            {
+              "at": 27646,
+              "name": "CfxSbcPatch"
+            },
+            {
+              "at": 27654,
+              "name": "CfxXl2Patch"
+            }
+          ],
+          "cfxCalls": [],
+          "smallBlockDisassembly": []
+        }
+      ]
+    }
+  ]
+}

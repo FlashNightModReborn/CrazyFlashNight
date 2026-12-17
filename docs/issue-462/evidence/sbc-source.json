@@ -1,0 +1,861 @@
+{
+  "suite": "issue462-sbc",
+  "candidateOnly": false,
+  "runtime": {
+    "node": "v24.24.0",
+    "v8": "13.6.233.17-node.66"
+  },
+  "assertions": 119,
+  "observations": [
+    {
+      "test": "SBC three item-authored stages enter real BQP + Calculator + Universal + Shield",
+      "status": "pass"
+    },
+    {
+      "test": "SBC MISS, invulnerability, element, dispatcher reincarnation and terminal budget",
+      "status": "pass"
+    },
+    {
+      "test": "SBC finite arc/roll, effective pause, exact range, map termination and owner cleanup",
+      "status": "pass"
+    },
+    {
+      "test": "SBC real shield, slay, crumble and true-damage compatibility decisions",
+      "status": "pass"
+    },
+    {
+      "test": "SBC effective-frame idempotence, malformed budgets, UID bounds and stale closure",
+      "status": "pass"
+    },
+    {
+      "test": "SBC actual Universal resistance mapping, one shooter/plugin application and non-SBC controls",
+      "status": "pass"
+    },
+    {
+      "test": "A24 versus SBC execute threshold uses real BQP, Calculator, Execute and Shield together",
+      "status": "pass"
+    },
+    {
+      "test": "SBC real XFL initial/disappear frame scripts own one full-power locked blast",
+      "status": "pass"
+    },
+    {
+      "stress": {
+        "projectiles": 128,
+        "renderSteps": 150,
+        "maxDust": 23,
+        "elapsedNodeMs": 124,
+        "note": "Node source execution timing only; not AVM1 frame-rate evidence"
+      }
+    },
+    {
+      "test": "SBC 128 concurrent source projectiles have bounded work and complete finite retirement",
+      "status": "pass"
+    },
+    {
+      "suiteTrace": [
+        "--- Sam4SbcCannonTest: 170/170 passed, 0 failed ---"
+      ]
+    },
+    {
+      "test": "Existing AS2 Sam4SbcCannonTest runs real ShootCore/reload/half-auto with new projectile cases",
+      "status": "pass"
+    },
+    {
+      "test": "Frozen formal/Cfx SBC independent counterexamples reproduce premature vanish and duplicate base hits",
+      "status": "pass"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "data/items/武器_长枪_发射器.xml",
+      "bytes": 50741,
+      "sha256": "632afc4a7a2bdc414962c62af6bd08f7a117dd56bf94b52cb052d7f481efbf41"
+    },
+    {
+      "path": "data/items/武器_长枪_狙击步枪.xml",
+      "bytes": 35270,
+      "sha256": "1c5d16c04725a0056f56313009e0a6a738bb7dbaf4ff1f8e55906f09f9696506"
+    },
+    {
+      "path": "tools/sam4-weapons-assets/assembly.json",
+      "bytes": 4425,
+      "sha256": "a13db0c28b024ce6f23fd252b42b95c9d0e845d6b5e473fff260c831234c931e"
+    },
+    {
+      "path": "tools/sam4-weapons-assets/build.py",
+      "bytes": 45101,
+      "sha256": "1c94261802766331ded001c5fa2f1f9aa2027472bd1e1cc6fecfdda6c3f02428"
+    },
+    {
+      "path": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/SBC穿刺铀制炮弹.xml",
+      "bytes": 5500,
+      "sha256": "5a25de84c8fd8da5d42002abedc12080849a2b65624361c76aacf9379018493e"
+    },
+    {
+      "path": "sounds/export/武器/Cannon_Charging_04_Start.wav",
+      "bytes": 44144,
+      "sha256": "fa97e31195f5e172f0d399bc4fe3dd3616def3ad68b41306a7a7376c1b187692"
+    },
+    {
+      "path": "sounds/export/武器/Cannon_Charging_04_Loop.wav",
+      "bytes": 28268,
+      "sha256": "8cf8dab4c366c9a255e3c7b77e1d7a3882f052a40c48622ad00f670e49633c25"
+    },
+    {
+      "path": "sounds/export/武器/Cannon_Charging_04_Peak.wav",
+      "bytes": 44584,
+      "sha256": "8f4c7bc970f31ab68e8c3ae66e77b37f84d3f5094495f522611841eb53448d36"
+    },
+    {
+      "path": "sounds/export/武器/Cannon_Projectile_Impact_1.wav",
+      "bytes": 75083,
+      "sha256": "f98f712be61341e92d50b73efc4b184dceebc780199dc5b9fcc59bee59fc87fd"
+    },
+    {
+      "path": "sounds/export/武器/ProjectileFly06_mono.wav",
+      "bytes": 87288,
+      "sha256": "140c4ed1891dd5a9b5196e0ed7026bdc23a75371df8cea7ccbdc17d51902bfdb"
+    },
+    {
+      "path": "sounds/export/武器/ExplosionHuge01.wav",
+      "bytes": 203014,
+      "sha256": "3b29c12860bf845fb459d2a679c325a383309bac7f94018bcfc81aa294d7ac21"
+    }
+  ],
+  "sources": [
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffCalculationType.as",
+      "sha256": "02fc2c11ebbe0d9f5a2cdf76d45bbe2262d6f13d1979f63246762fac98536013",
+      "methods": 0,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/BaseBuff.as",
+      "sha256": "ff053cb9462dc9b3094d2369791c76e378ec4b2b7d8069dcf458163ebbd875a3",
+      "methods": 9,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/StateInfo.as",
+      "sha256": "c4823292b4aa50fec37786789f43af919ee3faae11342840f1f1dadb42bbe1ae",
+      "methods": 3,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffContext.as",
+      "sha256": "23efb2a9d1a2f9a9495eab4e28978737acc154101076aef12af4bc44a2c3b49b",
+      "methods": 1,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffCalculator.as",
+      "sha256": "b5a6a233f7c9d7e547cce3af78560ae5c69371f6259b42f4452abd40342518e8",
+      "methods": 8,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/PodBuff.as",
+      "sha256": "ceb23f517210a345cd617e2d80cd075053ff0a62a31c2e558cdc9e85d9772706",
+      "methods": 8,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/Component/TimeLimitComponent.as",
+      "sha256": "738a8cf5c61dd23a2d027d6d659bdae2cadbd8122ec0d5e4f05956f69cf5d996",
+      "methods": 12,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/gesh/property/PropertyAccessor.as",
+      "sha256": "1a158a1abb6d11f067268f2140ae3e7781ea75d33c8a6daba58b4fc5aa2ddaef",
+      "methods": 8,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/PropertyContainer.as",
+      "sha256": "a692c6716a103b5aa0ca08922648817261e51d4a6f2b97e87c9a65b2f767f811",
+      "methods": 26,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/MetaBuff.as",
+      "sha256": "9d2998e086cb78600aa59096d4c777c07ac7c24abf4d8f6678e16f7ea01d2079",
+      "methods": 21,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffManager.as",
+      "sha256": "01f99661cbc14b3299c9c38b44c7ccd5cd3fc64a45bf234eba7edc84e216ca7b",
+      "methods": 69,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/naki/DataStructures/Dictionary.as",
+      "sha256": "75c6132556c3ced009bf9403d173f97dca45159071e56255440d8b59f34e17f7",
+      "methods": 14,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/neur/Event/EventBus.as",
+      "sha256": "021db055e520ca2d26f9fb1cbc97393d19f535a2d2e957d0343247f18233763e",
+      "methods": 18,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/neur/Event/EventDispatcher.as",
+      "sha256": "d3c27a8965044f0d1ad7db8440eb64c9f877de9f4fa8ad7eeafc82288a9672e0",
+      "methods": 19,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/neur/ScheduleTimer/CooldownWheel.as",
+      "sha256": "dd48942624a98f8c24b04c820127a814d273b7ef3c568419946e16bcae4b2b58",
+      "methods": 9,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/neur/ScheduleTimer/EnhancedCooldownWheel.as",
+      "sha256": "83eb8dede129d5f8e5091b164a7fd05f1a253ca7c07c98c575a962fcdad09158",
+      "methods": 20,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/scene/StageReturnFlow.as",
+      "sha256": "207c849411822a334527041b275d6d9765bcec2948a6be6903b8268ec437d0fa",
+      "methods": 20,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Init/BulletInitializer.as",
+      "sha256": "0ae5fc8a850f9091fc3d120865ebe721b62329e81226ef91fb163506245c1a7a",
+      "methods": 11,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Type/BulletTypeUtil.as",
+      "sha256": "241e1373d3c23400e907261e1715c364d43b6e090cca2bfb8de9b9daba20cddc",
+      "methods": 14,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Type/BulletTypesetter.as",
+      "sha256": "fcd63cd6bbfc59b93ea1a948917ad9014cad05a0b13e62282a9bcc3eb4197fb0",
+      "methods": 6,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/naki/RandomNumberEngine/BaseRandomNumberEngine.as",
+      "sha256": "cbf52746d37afe6df283058eb3ad0046d26e54955b9abbb2d9cde9ea36b0ec6a",
+      "methods": 57,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/naki/RandomNumberEngine/LinearCongruentialEngine.as",
+      "sha256": "0d0aa915dc266a8750898315df5a8dc9a1854eb7ad44bd09daade1e9b4c1a95c",
+      "methods": 13,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/naki/RandomNumberEngine/PinkNoiseEngine.as",
+      "sha256": "39852512a5b77b5b4685d0a1f5c21b5b05cee2fe1101b421037cd9017512e5ed",
+      "methods": 5,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/StatHandler/DodgeStatus.as",
+      "sha256": "5227161b2d42bb5b5f8504ee63ca914b9e0831af352c8ec34207a6ac260f6834",
+      "methods": 1,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Damage/MagicDamageTypes.as",
+      "sha256": "dfa569d99fd1f481fd1caf12d406eb2c60531f1bd00498fc7c8708f50b92d386",
+      "methods": 3,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Damage/DamageResult.as",
+      "sha256": "99d852320817bb463837077fd07692cb6b96efa99698666781f116c877b1533a",
+      "methods": 10,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Damage/BaseDamageHandle.as",
+      "sha256": "fef5177a5fd405ad551b45ed8cb476bce0babe008c6aefb102e70bd0906fb0e6",
+      "methods": 5,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Damage/CritResolver.as",
+      "sha256": "d03c2a27f2c54aeb455b28ad86818829decdec7859347722330ad6e539ad735e",
+      "methods": 15,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Damage/CritDamageHandle.as",
+      "sha256": "5a3aa15c43d19c08f2dae76f22c605d11a79dbca0113c438203ef520d042e154",
+      "methods": 5,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Damage/UniversalDamageHandle.as",
+      "sha256": "bfde244b3d0cfde327ae63fd5b6d6d55291adc483cfd344273403597bd4f226a",
+      "methods": 5,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Damage/DodgeStateDamageHandle.as",
+      "sha256": "5d2cbd84d02b12486e214f423602b4cd04ebcc4ad6111f99f0bcc049552fedf2",
+      "methods": 5,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Damage/MultiShotDamageHandle.as",
+      "sha256": "5d99556472a9af5a13a338bf1d60f3bd2c12e123a7f6c636281fa1bbf71af7db",
+      "methods": 5,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Damage/NanoToxicDamageHandle.as",
+      "sha256": "3d3033bf78db7fdf49676a8d6aeaea44f5cd12dfafba455c84935879bb9cc55f",
+      "methods": 5,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Damage/LifeStealDamageHandle.as",
+      "sha256": "b032cc41664d7a4cc16366d66ae969c114321bec5f70b42b95379df1233b9757",
+      "methods": 5,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Damage/CrumbleDamageHandle.as",
+      "sha256": "9dbde0bf3bdd5b86e0c45db03937242d0b04f052477e191f6010631d93913267",
+      "methods": 5,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Damage/ExecuteDamageHandle.as",
+      "sha256": "2e757acd835d68ca8d74da004eae62617422a9f88e1171dbdace6f4385ed13d0",
+      "methods": 5,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Damage/ActualTerminalDamageHandle.as",
+      "sha256": "6856521ed5a4824f53d754190be1c22a8304a8834aea9eb0fe98641076f0003c",
+      "methods": 5,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Damage/DamageManager.as",
+      "sha256": "38e55b99b36c6d852c1fa892c4aeeadb8ce95400b7aa2ab5ed4f8dd35883691d",
+      "methods": 13,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Damage/DamageManagerFactory.as",
+      "sha256": "146beb6481a271d05e90c15029368f7687a0539163759281ca1b50e91c2f7b56",
+      "methods": 24,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Damage/DamageCalculator.as",
+      "sha256": "4481805449cc52797f33e35b55efaa35d41f961b77efafa406e4f6489f366755",
+      "methods": 3,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Regeneration/ResourceNumber.as",
+      "sha256": "1b34f42a3cd9c7a0732d292a9324c5b7dd203dd1b7c73e6075599fc30795995a",
+      "methods": 6,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Regeneration/HealApplier.as",
+      "sha256": "2d4fbf0c5649a8d525fc86b14451a137e0d7095dbc89711d8f041b5132817911",
+      "methods": 8,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Shield/ShieldIdAllocator.as",
+      "sha256": "bed9a6707cee7907396d2a8d4a7ee338c05d630e7e83de21a7a61d6201f2cf19",
+      "methods": 3,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Shield/BaseShield.as",
+      "sha256": "836f084871cb6af8ced3ae2425a3ca25b86bca148c87d4c601e838ca34bec05f",
+      "methods": 35,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Shield/Shield.as",
+      "sha256": "3cc2fba8633c65be5ddf29649f8a54921bc04037a936a14af3c23376c58eaefe",
+      "methods": 18,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/sara/util/Vector.as",
+      "sha256": "250d4371fba81870fc088bd78e1ef6e0f79a1d5190592174591170b2ccec66e1",
+      "methods": 39,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Collider/CollisionResult.as",
+      "sha256": "a6e81a38abb2300664a185cb57f61f4ef11d08616140b7dfa162e65a41254439",
+      "methods": 10,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Queue/BulletHitEffectRegistry.as",
+      "sha256": "00d4e455eb2d85649eb6c14832d02e70834385c9c2e102d0f8b69c7c99c26918",
+      "methods": 3,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Queue/BulletQueueProcessor.as",
+      "sha256": "da59d52df4222ee6d620ec6042c7c1d4dfdf5cd23661ac2a9d5ce715694570fe",
+      "methods": 31,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Damage/Sam4SbcDamageManager.as",
+      "sha256": "a05fb64bf8d70128c8ebcb7d6127bcf933dde7d306788c0ba26da9ebbc6247dc",
+      "methods": 2,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Lifecycle/Sam4SbcProjectile.as",
+      "sha256": "521b896c73a0a51b09059a5d0d6a06996bb3712ad983205c64c43f4c9d1ad096",
+      "methods": 13,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4PierceDetonate.as",
+      "sha256": "2578a73acc51e476c05dd224781c206baff22c4cf2b0b70450d8d79db0769732",
+      "methods": 17,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4SbcCannonController.as",
+      "sha256": "226fda9a37c3e6dd7397cf933b31b7f828f51d48a8264fffc3d9200b4ec6f820",
+      "methods": 30,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/pause/PauseManager.as",
+      "sha256": "8c5a93ef275238e4b8f8a0aa95003d807a9daf3b77b9afb2e7198e7d95a584ac",
+      "methods": 14,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/FireCadenceState.as",
+      "sha256": "eeb272ec12cdc79e5ec88c5c74c92915900173dd41f4af020b8cdbae98cdd8b8",
+      "methods": 5,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/WeaponAmmoRuntime.as",
+      "sha256": "8f53f7abf851a56b56defb9c153ce990d10743e8b4f5825e34c6fc925bc0792a",
+      "methods": 26,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootCore.as",
+      "sha256": "d5b8f488e0a794dfcb6dca6d417b4acb34d92d3a72cd670e4613cc23244e6a26",
+      "methods": 45,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootInitCore.as",
+      "sha256": "4a7388d4c81b700557df446fa47c8dd8b436a5401bd0b9a403fcc4fd85de8252",
+      "methods": 22,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/WeaponSpreadRuntime.as",
+      "sha256": "965bfb25cc577d620bc19d5be902b6eda3b28f9a9e397a958e123cc2b2a2d81d",
+      "methods": 4,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/BorrowedLongGunShot.as",
+      "sha256": "ff91b59663dc9e00fc59cb4013f633fecefe2efeb668d2247559faf1f3e3be64",
+      "methods": 5,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/LongGunSubWeaponCore.as",
+      "sha256": "06b07ff9b7a612e04f28c155c409f28979704197bdfada1b639c7641d625044f",
+      "methods": 85,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ReloadManager.as",
+      "sha256": "40738a719fc0e4696e4abcbf3e22442baf68e74f3b83437fa333ba394a694f23",
+      "methods": 37,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/WeaponFireCore.as",
+      "sha256": "be5eb2b7b0e409b84fd5a8b08e26f1f94de7f668fc77c188858ff880a939b77f",
+      "methods": 5,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/GunLifecycleBinding.as",
+      "sha256": "387e215b2586258aec872f9b9a9d2950fcab3829841cc31c5b76d2e0b7431ce8",
+      "methods": 12,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/EquipmentFireIntent.as",
+      "sha256": "9b339bc0b7156e02bb4a14dfd2cd1706d921c28d91b9f6095e0675f2f207af7a",
+      "methods": 7,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/DressupSubscriber.as",
+      "sha256": "150147efd83b05ec8069cfaa45c4981c3d64304af0a87a37bda4b2b7169e099c",
+      "methods": 3,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Initializer/EventComponent/FireEventComponent.as",
+      "sha256": "e9d4168920c2750323c148740279378eeb6a5c4b16ed984427bf0ccb6444a8d7",
+      "methods": 2,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/render/WorkerProjectionPolicy.as",
+      "sha256": "1e1736e94e6bda61b0fad1cf8ef9b25eb029c3baacf2ccace44158d6fee9029b",
+      "methods": 24,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/render/RayVisualBridge.as",
+      "sha256": "605865db493944529d695b07b0869cce393f73e0b67b3525b7b0f0c8c4b18637",
+      "methods": 33,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4SbcCannonTest.as",
+      "sha256": "31c2255f297c7b1758bf23b8bc24b932ca4e000d7f925b61b1dafbec8e36855f",
+      "methods": 32,
+      "sourceRef": "candidate"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffCalculationType.as",
+      "sha256": "02fc2c11ebbe0d9f5a2cdf76d45bbe2262d6f13d1979f63246762fac98536013",
+      "methods": 0,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/BaseBuff.as",
+      "sha256": "ff053cb9462dc9b3094d2369791c76e378ec4b2b7d8069dcf458163ebbd875a3",
+      "methods": 9,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/StateInfo.as",
+      "sha256": "c4823292b4aa50fec37786789f43af919ee3faae11342840f1f1dadb42bbe1ae",
+      "methods": 3,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffContext.as",
+      "sha256": "23efb2a9d1a2f9a9495eab4e28978737acc154101076aef12af4bc44a2c3b49b",
+      "methods": 1,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffCalculator.as",
+      "sha256": "b5a6a233f7c9d7e547cce3af78560ae5c69371f6259b42f4452abd40342518e8",
+      "methods": 8,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/PodBuff.as",
+      "sha256": "ceb23f517210a345cd617e2d80cd075053ff0a62a31c2e558cdc9e85d9772706",
+      "methods": 8,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/Component/TimeLimitComponent.as",
+      "sha256": "738a8cf5c61dd23a2d027d6d659bdae2cadbd8122ec0d5e4f05956f69cf5d996",
+      "methods": 12,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/gesh/property/PropertyAccessor.as",
+      "sha256": "1a158a1abb6d11f067268f2140ae3e7781ea75d33c8a6daba58b4fc5aa2ddaef",
+      "methods": 8,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/PropertyContainer.as",
+      "sha256": "a692c6716a103b5aa0ca08922648817261e51d4a6f2b97e87c9a65b2f767f811",
+      "methods": 26,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/MetaBuff.as",
+      "sha256": "9d2998e086cb78600aa59096d4c777c07ac7c24abf4d8f6678e16f7ea01d2079",
+      "methods": 21,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffManager.as",
+      "sha256": "01f99661cbc14b3299c9c38b44c7ccd5cd3fc64a45bf234eba7edc84e216ca7b",
+      "methods": 69,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/naki/DataStructures/Dictionary.as",
+      "sha256": "75c6132556c3ced009bf9403d173f97dca45159071e56255440d8b59f34e17f7",
+      "methods": 14,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/neur/Event/EventBus.as",
+      "sha256": "021db055e520ca2d26f9fb1cbc97393d19f535a2d2e957d0343247f18233763e",
+      "methods": 18,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/neur/Event/EventDispatcher.as",
+      "sha256": "d3c27a8965044f0d1ad7db8440eb64c9f877de9f4fa8ad7eeafc82288a9672e0",
+      "methods": 19,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/neur/ScheduleTimer/CooldownWheel.as",
+      "sha256": "dd48942624a98f8c24b04c820127a814d273b7ef3c568419946e16bcae4b2b58",
+      "methods": 9,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/neur/ScheduleTimer/EnhancedCooldownWheel.as",
+      "sha256": "83eb8dede129d5f8e5091b164a7fd05f1a253ca7c07c98c575a962fcdad09158",
+      "methods": 20,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/scene/StageReturnFlow.as",
+      "sha256": "207c849411822a334527041b275d6d9765bcec2948a6be6903b8268ec437d0fa",
+      "methods": 20,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Init/BulletInitializer.as",
+      "sha256": "0ae5fc8a850f9091fc3d120865ebe721b62329e81226ef91fb163506245c1a7a",
+      "methods": 11,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Type/BulletTypeUtil.as",
+      "sha256": "241e1373d3c23400e907261e1715c364d43b6e090cca2bfb8de9b9daba20cddc",
+      "methods": 14,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Type/BulletTypesetter.as",
+      "sha256": "fcd63cd6bbfc59b93ea1a948917ad9014cad05a0b13e62282a9bcc3eb4197fb0",
+      "methods": 6,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/naki/RandomNumberEngine/BaseRandomNumberEngine.as",
+      "sha256": "cbf52746d37afe6df283058eb3ad0046d26e54955b9abbb2d9cde9ea36b0ec6a",
+      "methods": 57,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/naki/RandomNumberEngine/LinearCongruentialEngine.as",
+      "sha256": "0d0aa915dc266a8750898315df5a8dc9a1854eb7ad44bd09daade1e9b4c1a95c",
+      "methods": 13,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/naki/RandomNumberEngine/PinkNoiseEngine.as",
+      "sha256": "39852512a5b77b5b4685d0a1f5c21b5b05cee2fe1101b421037cd9017512e5ed",
+      "methods": 5,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/StatHandler/DodgeStatus.as",
+      "sha256": "5227161b2d42bb5b5f8504ee63ca914b9e0831af352c8ec34207a6ac260f6834",
+      "methods": 1,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Damage/MagicDamageTypes.as",
+      "sha256": "dfa569d99fd1f481fd1caf12d406eb2c60531f1bd00498fc7c8708f50b92d386",
+      "methods": 3,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Damage/DamageResult.as",
+      "sha256": "99d852320817bb463837077fd07692cb6b96efa99698666781f116c877b1533a",
+      "methods": 10,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Damage/BaseDamageHandle.as",
+      "sha256": "fef5177a5fd405ad551b45ed8cb476bce0babe008c6aefb102e70bd0906fb0e6",
+      "methods": 5,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Damage/CritResolver.as",
+      "sha256": "d03c2a27f2c54aeb455b28ad86818829decdec7859347722330ad6e539ad735e",
+      "methods": 15,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Damage/CritDamageHandle.as",
+      "sha256": "5a3aa15c43d19c08f2dae76f22c605d11a79dbca0113c438203ef520d042e154",
+      "methods": 5,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Damage/UniversalDamageHandle.as",
+      "sha256": "bfde244b3d0cfde327ae63fd5b6d6d55291adc483cfd344273403597bd4f226a",
+      "methods": 5,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Damage/DodgeStateDamageHandle.as",
+      "sha256": "5d2cbd84d02b12486e214f423602b4cd04ebcc4ad6111f99f0bcc049552fedf2",
+      "methods": 5,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Damage/MultiShotDamageHandle.as",
+      "sha256": "5d99556472a9af5a13a338bf1d60f3bd2c12e123a7f6c636281fa1bbf71af7db",
+      "methods": 5,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Damage/NanoToxicDamageHandle.as",
+      "sha256": "3d3033bf78db7fdf49676a8d6aeaea44f5cd12dfafba455c84935879bb9cc55f",
+      "methods": 5,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Damage/LifeStealDamageHandle.as",
+      "sha256": "b032cc41664d7a4cc16366d66ae969c114321bec5f70b42b95379df1233b9757",
+      "methods": 5,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Damage/CrumbleDamageHandle.as",
+      "sha256": "9dbde0bf3bdd5b86e0c45db03937242d0b04f052477e191f6010631d93913267",
+      "methods": 5,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Damage/ExecuteDamageHandle.as",
+      "sha256": "2e757acd835d68ca8d74da004eae62617422a9f88e1171dbdace6f4385ed13d0",
+      "methods": 5,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Damage/ActualTerminalDamageHandle.as",
+      "sha256": "6856521ed5a4824f53d754190be1c22a8304a8834aea9eb0fe98641076f0003c",
+      "methods": 5,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Damage/DamageManager.as",
+      "sha256": "38e55b99b36c6d852c1fa892c4aeeadb8ce95400b7aa2ab5ed4f8dd35883691d",
+      "methods": 13,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Damage/DamageManagerFactory.as",
+      "sha256": "146beb6481a271d05e90c15029368f7687a0539163759281ca1b50e91c2f7b56",
+      "methods": 24,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Damage/DamageCalculator.as",
+      "sha256": "4481805449cc52797f33e35b55efaa35d41f961b77efafa406e4f6489f366755",
+      "methods": 3,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Regeneration/ResourceNumber.as",
+      "sha256": "1b34f42a3cd9c7a0732d292a9324c5b7dd203dd1b7c73e6075599fc30795995a",
+      "methods": 6,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Regeneration/HealApplier.as",
+      "sha256": "2d4fbf0c5649a8d525fc86b14451a137e0d7095dbc89711d8f041b5132817911",
+      "methods": 8,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Shield/ShieldIdAllocator.as",
+      "sha256": "bed9a6707cee7907396d2a8d4a7ee338c05d630e7e83de21a7a61d6201f2cf19",
+      "methods": 3,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Shield/BaseShield.as",
+      "sha256": "836f084871cb6af8ced3ae2425a3ca25b86bca148c87d4c601e838ca34bec05f",
+      "methods": 35,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Shield/Shield.as",
+      "sha256": "3cc2fba8633c65be5ddf29649f8a54921bc04037a936a14af3c23376c58eaefe",
+      "methods": 18,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/sara/util/Vector.as",
+      "sha256": "250d4371fba81870fc088bd78e1ef6e0f79a1d5190592174591170b2ccec66e1",
+      "methods": 39,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Collider/CollisionResult.as",
+      "sha256": "a6e81a38abb2300664a185cb57f61f4ef11d08616140b7dfa162e65a41254439",
+      "methods": 10,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Queue/BulletHitEffectRegistry.as",
+      "sha256": "00d4e455eb2d85649eb6c14832d02e70834385c9c2e102d0f8b69c7c99c26918",
+      "methods": 3,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Queue/BulletQueueProcessor.as",
+      "sha256": "87ca34b40aa8b16f95dd0ec3971586c99770db9fd799773e5358ca1608f746e0",
+      "methods": 31,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4PierceDetonate.as",
+      "sha256": "62ec5e11512d0bf7ff23487e988baabbb15ef3187d0c1a4de0dba0367eb1b800",
+      "methods": 17,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4SbcCannonController.as",
+      "sha256": "6a0e70efda1cc820b6ca31e1d8dc5d47d7cfa69446273e15b13be0e218bfb2e3",
+      "methods": 28,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    },
+    {
+      "path": "scripts/类定义/CfxSbcPatch.as",
+      "sha256": "9673e019c222b3491a0f6c249de3889e7a5e366d54d76421d795c37f5fdceebf",
+      "methods": 83,
+      "sourceRef": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95"
+    }
+  ],
+  "evidence": "AS2 source execution; no AVM1/CS6/native/render/audio claim"
+}

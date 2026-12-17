@@ -201,7 +201,7 @@ if ($AutoStopReadOnlyPlayer -or $OwnedReadOnlyHost) {
         'lee-action-asset' = 'org.flashNight.arki.unit.Action.Input.EnemyActionAssetTest'
         'wing-tiger' = 'org.flashNight.arki.unit.UnitAI.Custom.WingTigerTest'
         'pierce-bullet' = 'org.flashNight.arki.bullet.BulletComponent.Lifecycle.PierceBulletLifecycleTest'
-        'sam4-weapons' = 'org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTest,org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannonTest'
+        'sam4-weapons' = 'org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4WeaponsTest,org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4SbcCannonTest,org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xl2Test,org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4A24Test,org.flashNight.arki.render.Sam4ProjectileTrailTest'
         'd12-bastion' = 'org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.D12BastionControllerTest'
         'stage-intro' = 'org.flashNight.arki.scene.StageIntroServiceTest,org.flashNight.arki.ui.SceneTransitionServiceTest,org.flashNight.arki.scene.BookComicServiceTest,org.flashNight.arki.scene.BookComicSequenceTest,org.flashNight.arki.scene.Cf6BookRunStoryTest,org.flashNight.arki.scene.Cf6TutorialTurretServiceTest,org.flashNight.arki.scene.BookRunRulesTest'
     }
@@ -307,6 +307,14 @@ if ($AutoStopReadOnlyPlayer -or $OwnedReadOnlyHost) {
                 'scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4Xpml21Controller.as'
                 'scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4Xl2Controller.as'
                 'scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4SbcCannonController.as'
+                'scripts/类定义/org/flashNight/arki/render/Sam4DeathRayVisual.as'
+                'scripts/类定义/org/flashNight/arki/render/Sam4ProjectileTrail.as'
+                'scripts/类定义/org/flashNight/arki/render/RayVfxManager.as'
+                'scripts/类定义/org/flashNight/arki/bullet/Factory/BulletFactory.as'
+                'scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Lifecycle/BulletLifecycle.as'
+                'scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Lifecycle/Sam4SbcProjectile.as'
+                'scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Queue/BulletQueueProcessor.as'
+                'scripts/类定义/org/flashNight/arki/component/Damage/Sam4SbcDamageManager.as'
             ) -join ','
         }
         'd12-bastion' {

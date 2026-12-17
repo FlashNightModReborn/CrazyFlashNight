@@ -1,0 +1,81 @@
+{
+  "schema": "cfn462-publication-closure.v1",
+  "baseline": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95",
+  "baselineTree": "fb7fc94e18a54046b9392b39b21d3c1840e874b1",
+  "state": "source_candidate_native_pending",
+  "nativeExecuted": false,
+  "atomicAcceptance": true,
+  "modules": [
+    {
+      "name": "resident",
+      "xfl": "scripts/asLoaderBootstrap/asLoaderBootstrap.xfl",
+      "output": "scripts/asLoader.swf",
+      "entry": "scripts/publish-asloader-modules.ps1",
+      "reason": "ownership retirement and current production source closure"
+    },
+    {
+      "name": "shared",
+      "xfl": "scripts/asLoaderShared/asLoaderShared.xfl",
+      "output": "scripts/asLoaderShared.swf",
+      "entry": "scripts/publish-asloader-modules.ps1",
+      "reason": "ownership retirement and current production source closure"
+    },
+    {
+      "name": "boot",
+      "xfl": "scripts/asLoader/asLoader.xfl",
+      "output": "scripts/asLoaderLogic.swf",
+      "entry": "scripts/publish-asloader-modules.ps1",
+      "reason": "ownership retirement and current production source closure"
+    }
+  ],
+  "art": [
+    {
+      "xfl": "flashswf/arts/new/Antigravity专用素材/Antigravity专用素材.xfl",
+      "output": "flashswf/arts/new/Antigravity专用素材.swf",
+      "generator": "tools/sam4-weapons-assets/build.py",
+      "manifest": "tools/sam4-weapons-assets/assembly.json",
+      "changedSymbol": "flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/SBC穿刺铀制炮弹.xml",
+      "linkage": "SBC穿刺铀制炮弹",
+      "reason": "SBC projectile first-frame lifecycle data and unique detonation blast; preserve eighteen export names and authored SVGs"
+    }
+  ],
+  "data": [
+    "data/items/bullets_cases.xml"
+  ],
+  "retired": [
+    "sounds/cfx/charge.swf"
+  ],
+  "unchangedConsumers": [
+    {
+      "path": "CRAZYFLASHER7MercenaryEmpire.swf",
+      "reason": "main code and original resident RSL export/import topology unchanged; fresh core ownership audit still required"
+    },
+    {
+      "path": "flashswf/arts/things-new.swf",
+      "reason": "existing Antigravity resource mapping and all export IDs unchanged; verify loading in standard game"
+    },
+    {
+      "path": "flashswf/arts/things0.swf",
+      "reason": "no Sam4-owned matching projectile/weapon source symbol was found; unchanged common effects remain consumers"
+    },
+    {
+      "path": "launcher/",
+      "reason": "current D3D ray compositor remains native fallback; no host ABI or binary change"
+    },
+    {
+      "path": "sounds/export/武器/",
+      "reason": "reuse existing WAV linkage IDs; no codec or name change and no new SFX stop-voice API"
+    }
+  ],
+  "nativeGates": [
+    "fresh CS6 compiler 0 errors / 0 warnings per target",
+    "retry32K=0; source-owned function and inheritance gates",
+    "three module artifact-set receipt and sha256",
+    "Antigravity fresh exports and true XFL source mapping",
+    "sam4 focused suites + related standard runners",
+    "standard game input/action/impact/audio/visual matrix",
+    "same-configuration performance comparison, no inactive-baseline optimization claim"
+  ],
+  "rollback": "Revert candidate commits as a set and restore the matching baseline three-module/art/data artifact set; never mix new data with historical injected loaders.",
+  "remoteRule": "independent candidate only; no merge, no runtime release, no issue close"
+}

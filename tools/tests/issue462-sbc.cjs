@@ -1,0 +1,312 @@
+'use strict';
+// Executes production AS2 controller, projectile, BQP settlement, damage managers
+// and Shield bodies. Flash display/coordinates, audio and entropy are explicit
+// ports; this runner does not emulate AVM1 frame construction or publish a SWF.
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const crypto=require('node:crypto');
+const vm=require('node:vm');
+const {performance}=require('node:perf_hooks');
+const {eraseTypes}=require('../cf6-soldier-assets/offline/as2-source');
+const path=require('node:path');
+const {ROOT,createRuntime}=require('../issue462/as2-runtime.cjs');
+const {flashClip}=require('./issue462-xpml-a24.cjs');
+const BASE='2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95';
+const P='scripts/类定义/org/flashNight/';
+let assertions=0;
+const observations=[], sourceRows=new Map();
+function check(v,label){assert.ok(v,label);assertions++;}
+function equal(a,b,label){assert.deepEqual(a,b,label);assertions++;}
+function near(a,b,label){check(Math.abs(a-b)<1e-6,label+': '+a+' vs '+b);}
+function test(name,fn){fn();observations.push({test:name,status:'pass'});console.log('PASS '+name);}
+function runtime(sourceRef){
+ const rt=createRuntime({sourceRef,transformSource(source,relative){
+  // AVM1 permits a read through undefined; JS does not. This one read is an
+  // existing legacy-ammunition path, not a replacement for its arithmetic.
+  if(relative.endsWith('/WeaponAmmoRuntime.as'))return source.replace('unit[slot].value.ammoState.ghost','unit[slot].value.ammoState?.ghost');
+  if(relative.endsWith('/LongGunSubWeaponCore.as'))return source.replace(/request\.kind ==/g, 'request?.kind ==');
+  return source;
+ }}),c=rt.context,r=c._root;
+ Object.assign(r,flashClip(null,'_root'));c.length=value=>value==null?0:String(value).length;
+ r.gameworld=flashClip(r,'gameworld');r.暂停=false;r.帧计时器.帧率=30;
+ r.GameInput={passiveActive:false};r.对象浅拷贝=o=>Object.assign({},o);
+ const sounds=[],dust=[];
+ r.soundEffectManager={playSound:(id,owner)=>sounds.push({id,owner,frame:r.帧计时器.当前帧数})};
+ r.效果=(id,x,y,scale)=>dust.push({id,x,y,scale});r.受击变红=()=>{};
+ const load=p=>rt.load(P+p+'.as');
+ load('naki/DataStructures/Dictionary');load('neur/Event/EventBus');load('neur/Event/EventDispatcher');
+ load('neur/ScheduleTimer/CooldownWheel');load('neur/ScheduleTimer/EnhancedCooldownWheel');
+ load('arki/scene/StageReturnFlow');
+ load('arki/bullet/BulletComponent/Init/BulletInitializer');load('arki/bullet/BulletComponent/Type/BulletTypeUtil');load('arki/bullet/BulletComponent/Type/BulletTypesetter');
+ load('naki/RandomNumberEngine/BaseRandomNumberEngine');
+ load('naki/RandomNumberEngine/LinearCongruentialEngine');
+ load('naki/RandomNumberEngine/PinkNoiseEngine');
+ c.PinkNoiseEngine.getInstance();
+ // A fixed entropy port makes arithmetic/duplicate-roll assertions exact. The
+ // entropy injection does not replace any damage/resistance/HP calculation.
+ let randomCalls=0;c.PinkNoiseEngine.instance.randomFluctuation=()=>{randomCalls++;return 1;};
+ load('arki/component/StatHandler/DodgeStatus');
+ for(const n of ['MagicDamageTypes','DamageResult','BaseDamageHandle','CritResolver',
+  'CritDamageHandle','UniversalDamageHandle','DodgeStateDamageHandle','MultiShotDamageHandle',
+  'NanoToxicDamageHandle','LifeStealDamageHandle','CrumbleDamageHandle','ExecuteDamageHandle',
+  'ActualTerminalDamageHandle','DamageManager','DamageManagerFactory','DamageCalculator'])load('arki/component/Damage/'+n);
+ load('arki/unit/Action/Regeneration/ResourceNumber');load('arki/unit/Action/Regeneration/HealApplier');
+ load('arki/component/Shield/ShieldIdAllocator');load('arki/component/Shield/BaseShield');load('arki/component/Shield/Shield');
+ load('sara/util/Vector');load('arki/component/Collider/CollisionResult');
+ load('arki/bullet/BulletComponent/Queue/BulletHitEffectRegistry');
+ load('arki/bullet/BulletComponent/Queue/BulletQueueProcessor');
+ c.HitNumberBatchProcessor={isHostEnabled:()=>false};
+ c.DamageManagerFactory.init();
+ if(!sourceRef){load('arki/component/Damage/Sam4SbcDamageManager');load('arki/bullet/BulletComponent/Lifecycle/Sam4SbcProjectile');}
+ load('arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4PierceDetonate');
+ load('arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4SbcCannonController');
+ const shooter=flashClip(r.gameworld,'shooter');
+ Object.assign(shooter,{hp:10000,hp满血值:10000,伤害加成:0,Z轴坐标:100,dispatcher:new c.EventDispatcher()});
+ const layer=flashClip(r.gameworld,'子弹区域');let serial=0;
+ const data=fs.readFileSync(path.join(ROOT,'data/items/武器_长枪_发射器.xml'),'utf8');
+ const item=[...data.matchAll(/<item(?:\s[^>]*)?>[\s\S]*?<\/item>/g)].map(match=>match[0]).find(text=>text.includes('<name>SBC 大炮</name>'));
+ assert.ok(item,'actual SBC item block');
+ function param(stage,key){const m=new RegExp('<stage'+stage+key+'>([^<]+)</stage'+stage+key+'>').exec(item);assert.ok(m,'actual item stage param '+key);return +m[1];}
+ function projectile(stage=1,overrides={}){
+  const b=flashClip(layer,'shell'+(++serial));
+  Object.assign(b,{_x:0,_y:30,_rotation:0,_xscale:90,_yscale:90,xmov:18,ymov:0,
+   子弹种类:'SBC穿刺铀制炮弹',发射者名:shooter._name,子弹威力:1200,子弹速度:18,
+   伤害类型:'物理',魔法伤害属性:'能',固伤:0,百分比伤害:0,斩杀:5,击溃:0,吸血:0,nanoToxic:0,
+   霰弹值:1,最小霰弹值:1,flags:4,stateFlags:0,hitCount:0,additionalEffectDamage:0,
+   hitBehavior:{},chainGroup:{},Z轴坐标:100,...overrides});
+  if(b.子弹种类==='SBC穿刺铀制炮弹')Object.assign(b,c.Sam4SbcCannonController.stagePayload(b,{stage,
+   powerMult:param(stage,'PowerMult'),velocity:param(stage,'Velocity'),pierceLimit:param(stage,'PierceLimit'),
+   timeoutMs:param(stage,'TimeoutMs'),knockbackMult:1}));
+  else if(b.子弹种类==='毁灭者穿刺榴弹') c.Sam4PierceDetonate.attachToProps(b,3,0,stage);
+  b.flags=overrides.flags===undefined?c.BulletTypesetter.getFlags({子弹种类:b.子弹种类}):overrides.flags;
+  if('rawStage' in overrides)b.samChargeStage=overrides.rawStage;
+  if('rawBudget' in overrides)b.sam4PierceLimit=overrides.rawBudget;
+  b.damageManager=c.DamageManagerFactory.resolveForBullet(b);
+  b.球体=flashClip(b,'球体');b.烈焰层=flashClip(b,'烈焰层');
+  b.prechecks=0;b.onEnterFrame=function(){this.prechecks++;return true;};
+  b.vanishes=0;b.gotoAndPlay=function(label){this.lastAnimation=label;this.vanishes++;this._currentframe=2;};
+  b.removals=0;const remove=b.removeMovieClip;b.removeMovieClip=function(){this.removals++;remove.call(this);};
+  if(b.sam4PierceLimit!==undefined)c.Sam4PierceDetonate.bindFlight(b);return b;
+ }
+ function target(overrides={}){
+  const t=flashClip(r.gameworld,'target'+(++serial));
+  Object.assign(t,{hp:100000,hp满血值:100000,防御力:300,魔法抗性:{冲:0,基础:0},等级:1,
+   man:{},buffManager:{},韧性:100,damageTakenMultiplier:1,shield:new c.Shield(0,0,0,0),
+   dispatcher:new c.EventDispatcher(),hits:0,kills:0,...overrides});
+  t.dispatcher.subscribe('hit',()=>t.hits++);
+  t.dispatcher.subscribe('kill',()=>{t.kills++;t._killed=true;});
+  return t;
+ }
+ function settle(b,t,dodge='未躲闪'){
+  b.additionalEffectDamage=0;
+  const ctx={bullet:b,shooter,Damage:c.DamageCalculator,flags:b.flags,meleeMask:1|32};
+  const result=c.BulletQueueProcessor.settleHit(ctx,t,{overlapCenter:{x:t._x,y:t._y}},1,dodge,true,null,0);
+  return {ctx,result};
+ }
+ function tick(b,n=1){for(let i=0;i<n;i++){r.帧计时器.当前帧数++;r.server.gameFrameAdvanced=!r.暂停;if(r.server.gameFrameAdvanced)r.server.gameFrame++;if(b.updateMovement)b.updateMovement(b);}}
+ function record(){for(const s of rt.sources)sourceRows.set(s.path+'@'+(sourceRef||'candidate'),{...s,sourceRef:sourceRef||'candidate'});}
+ return {rt,c,r,load,shooter,layer,sounds,dust,projectile,target,settle,tick,record,randomCalls:()=>randomCalls};
+}
+
+function run(){
+test('SBC three item-authored stages enter real BQP + Calculator + Universal + Shield',()=>{
+ const f=runtime();
+ for(const [stage,damage,limit] of [[1,600,4],[2,1800,8],[3,3000,15]]){
+  const b=f.projectile(stage),t=f.target();const before=f.randomCalls();f.settle(b,t);
+  equal(100000-t.hp,damage,'actual item stage '+stage+' damage');
+  equal([b.samChargeStage,b.__sam4HitsRemaining,t.hits,t.韧性],[stage,limit-1,1,60],'single stage ledger/impact');
+  equal(f.randomCalls()-before,1,'no second variance roll');
+  f.settle(b,t);equal([t.hp,t.hits,b.__sam4HitsRemaining],[100000-damage,1,limit-1],'repeat overlap is rejected before damage/event');
+ }
+ f.record();
+});
+
+test('SBC MISS, invulnerability, element, dispatcher reincarnation and terminal budget',()=>{
+ const f=runtime(),b=f.projectile(2),t=f.target();
+ f.settle(b,t,'躲闪');equal([t.hp,t.hits,b.__sam4Sbc.hits],[100000,0,0],'MISS does not claim');
+ t.无敌=true;f.settle(b,t);equal([t.hp,b.__sam4Sbc.hits],[100000,0],'invulnerable geometry does not claim');
+ t.无敌=false;f.settle(b,t);equal(t.hp,98200,'valid later contact works');
+ const incarnation=f.target();incarnation._name=t._name;f.settle(b,incarnation);equal(incarnation.hp,98200,'same name new dispatcher gets its own hit');
+ const element=f.target({element:'metal'});f.settle(b,element);equal(element.hp,98800,'element excludes bonus');
+ const cap=f.projectile(1);for(let i=0;i<4;i++)f.settle(cap,f.target());
+ equal([cap.vanishes,cap._samDetonated],[1,true],'four actual configured contacts claim one vanish');
+ check(!f.c.Sam4SbcProjectile.detonate(cap),'duplicate explosion denied');
+ const late=f.target();f.settle(cap,late);equal([late.hp,late.hits],[100000,0],'same frame target after terminal claim denied');
+ f.record();
+});
+
+test('SBC finite arc/roll, effective pause, exact range, map termination and owner cleanup',()=>{
+ const f=runtime();
+ for(const [stage,end] of [[1,400],[2,900],[3,1500]]){
+  const b=f.projectile(stage),state=b.__sam4Sbc;f.tick(b,5);const saved=[b._x,b._y,state.age];
+  f.r.暂停=true;f.tick(b,200);equal([b._x,b._y,state.age],saved,'pause freezes movement');f.r.暂停=false;
+  f.tick(b,150);near(b._x,end,'stage '+stage+' authored range');near(b._y,state.restY,'floor follows source radius');
+  equal(b.vanishes,1,'one terminal animation');check(state.dustCount<=24,'bounded dust budget');
+  check(!b.onEnterFrame,'terminal owns no per-frame callback');
+ }
+ const b=f.projectile(3);const oldFrame=b.onEnterFrame;f.c.Sam4PierceDetonate.bindFlight(b);equal(b.onEnterFrame,oldFrame,'bind idempotent');
+ check(b.onEnterFrame(),'formal precheck delegated');f.r.暂停=true;check(!b.onEnterFrame(),'pause blocks queue');f.r.暂停=false;
+ b.击中地图时触发函数();equal(b.vanishes,1,'map claim');b.removeMovieClip();b.removeMovieClip();equal(b.removals,1,'safe remove idempotent');
+ const stale=f.projectile(2),callback=stale.onEnterFrame;f.r.gameworld.__stageReturnWorldIdentity={};callback.call(stale);
+ equal([stale.removals,stale.vanishes],[1,0],'world retirement removes without late blast');
+ const ownerStale=f.projectile(1);f.r.gameworld[ownerStale.发射者名]={dispatcher:{}};ownerStale.onEnterFrame();equal(ownerStale.removals,1,'reused shooter name retires old shell');
+ f.record();
+});
+
+test('SBC real shield, slay, crumble and true-damage compatibility decisions',()=>{
+ const f=runtime(),b=f.projectile(2),t=f.target({shield:new f.c.Shield(10000,1300,0,0)});
+ f.settle(b,t);equal([t.hp,t.shield.getCapacity(),t.hits],[99500,8700,1],'combined 1800 consumes one 1300 strength slice');
+ const slay=f.projectile(2,{子弹威力:120}),victim=f.target({hp:10,hp满血值:1000});let awards=0;
+ f.shooter.dispatcher.subscribe('enemyKilled',()=>awards++);f.settle(slay,victim);f.settle(slay,victim);
+ equal([victim.hp,victim.kills,awards],[0,1,1],'direct kill and reward once, no bonus reentry');
+ const crumble=f.projectile(2,{击溃:10}),ceiling=f.target({hp:5000,hp满血值:5000,shield:new f.c.Shield(10000,100,0,0)});
+ f.settle(crumble,ceiling);equal([ceiling.hp满血值,ceiling.hp,ceiling.shield.getCapacity()],[4500,2800,9900],'real crumble paired HP survives shared shield settlement');
+ const truth=f.projectile(2,{伤害类型:'真伤'}),shielded=f.target({shield:new f.c.Shield(10000,10000,0,0)});
+ f.settle(truth,shielded);equal([shielded.hp,shielded.shield.getCapacity()],[97600,10000],'explicit true-primary exclusion does not turn magic bonus into shield bypass');
+ f.record();
+});
+
+test('SBC effective-frame idempotence, malformed budgets, UID bounds and stale closure',()=>{
+ const f=runtime();
+ for(const budget of [0,-1,NaN,Infinity,-Infinity]){
+  const b=f.projectile(2,{rawBudget:budget});equal(b.__sam4HitsRemaining,8,'invalid budget uses actual item stage fallback');
+ }
+ const malformed=f.projectile(2,{rawStage:NaN,rawBudget:0});
+ equal([malformed.samChargeStage,malformed.__sam4HitsRemaining,malformed.烈焰层._currentframe],[1,4,1],'finite stage fallback also controls authored flame');
+ const big=f.projectile(2,{rawBudget:65536});equal(big.__sam4HitsRemaining,65536,'positive custom budget preserved');
+ const a=f.target(),other=f.target();f.settle(big,a);f.settle(big,a);f.settle(big,other);
+ equal([big.__sam4Sbc.hits,Object.keys(big.__sam4Sbc.seen).length,big.__sam4HitsRemaining],[2,2,65534],'ledger allocates only actual unique contacts, no budget-sized storage');
+ f.c.Sam4PierceDetonate.bindFlight(big);equal(big.__sam4HitsRemaining,65534,'rebinding cannot reset spent budget');
+ const b=f.projectile(1),st=b.__sam4Sbc;
+ f.r.server.gameFrameAdvanced=false;b.updateMovement(b);equal(st.age,0,'non-advancing render frame is inert');
+ f.r.server.gameFrameAdvanced=true;f.r.server.gameFrame=20;b.updateMovement(b);b.updateMovement(b);
+ equal(st.age,1,'same effective frame advances once');
+ f.r.帧计时器.当前帧数+=500;b.updateMovement(b);equal(st.age,1,'raw frame jumps cannot bypass clock');
+ f.r.暂停=true;check(!b.onEnterFrame(),'late pause claim blocks even with advanced flag');f.r.暂停=false;
+ check(b.onEnterFrame(),'pause did not consume queue admission');check(!b.onEnterFrame(),'same effective frame queues once');
+ f.r.gameworld.__stageIntroExecutionHeld=true;f.r.server.gameFrame++;b.updateMovement(b);equal(st.age,1,'stage hold blocks');
+ f.r.gameworld.__stageIntroExecutionHeld=false;b.updateMovement(b);equal(st.age,2,'hold did not consume movement frame');
+ const replacement=f.projectile(1),oldFrame=b.onEnterFrame,oldRemove=b.removeMovieClip;
+ check(!oldFrame.call(replacement),'old callback cannot enter another projectile');oldRemove.call(replacement);equal(replacement.removals,0,'old remove cannot retire new projectile');
+ f.record();
+});
+
+test('SBC actual Universal resistance mapping, one shooter/plugin application and non-SBC controls',()=>{
+ const f=runtime();
+ for(const [resistance,damage] of [[0,1800],[95,1230],[106,1224],[150,1200],[999,1200],[-2000,7800],[NaN,1680]]){
+  const b=f.projectile(2),t=f.target({魔法抗性:{冲:resistance}});f.settle(b,t);
+  equal(100000-t.hp,damage,'real impact resistance '+resistance);
+ }
+ f.shooter.伤害加成=100;const p=f.projectile(2,{固伤:200,百分比伤害:1}),t=f.target({damageTakenMultiplier:0.5});
+ const before=f.randomCalls();f.settle(p,t);equal([100000-t.hp,f.randomCalls()-before],[1225,1],'one primary shooter/fixed/percent application and one bonus taken multiplier');
+ f.shooter.伤害加成=0;
+ for(const kind of ['普通子弹','萨姆地狱火箭弹','萨姆制导火箭弹','毁灭者穿刺榴弹','透明子弹','普通联弹']){
+  const b=f.projectile(1,{子弹种类:kind}),victim=f.target();
+  equal(b.__sam4Sbc,undefined,kind+' has no SBC lifecycle');
+  check(!(b.damageManager instanceof f.c.Sam4SbcDamageManager),kind+' keeps its own damage manager');
+  f.settle(b,victim);equal(victim.hp,99400,kind+' retains ordinary physical settlement');
+ }
+ const dead=f.projectile(2),corpse=f.target({hp:0});f.settle(dead,corpse);equal([dead.__sam4Sbc.hits,corpse.hp],[0,0],'dead target claims no ledger');
+ f.record();
+});
+
+test('A24 versus SBC execute threshold uses real BQP, Calculator, Execute and Shield together',()=>{
+ const f=runtime();
+ const data=fs.readFileSync(path.join(ROOT,'data/items/武器_长枪_狙击步枪.xml'),'utf8');
+ const item=[...data.matchAll(/<item\b[^>]*>[\s\S]*?<\/item>/g)].map(m=>m[0]).find(s=>s.includes('<name>A-24 毁灭者</name>'));
+ const slay=Number(/<slay>([^<]+)<\/slay>/.exec(item)[1]);equal(slay,8,'A24 slay sourced from current data');
+ const a=f.projectile(1,{子弹种类:'毁灭者穿刺榴弹',子弹威力:100,斩杀:slay}),victim=f.target({hp:129,hp满血值:1000});
+ f.settle(a,victim);equal([victim.hp,victim.kills,a.vanishes],[0,1,0],'below 8 percent executes and A24 continues through killed target');
+ const s=f.projectile(1,{子弹威力:100}),survivor=f.target({hp:129,hp满血值:1000});f.settle(s,survivor);
+ equal([survivor.hp,survivor.kills,s.vanishes],[79,0,0],'SBC5 remains distinct and rolls through living contact');
+ const at=f.projectile(1,{子弹种类:'毁灭者穿刺榴弹',子弹威力:100,斩杀:slay}),edge=f.target({hp:130,hp满血值:1000});f.settle(at,edge);
+ equal([edge.hp,at.vanishes],[80,1],'exact8 percent does not execute; A24 surviving contact explodes once');
+ const blocked=f.projectile(1,{子弹种类:'毁灭者穿刺榴弹',子弹威力:100,斩杀:slay}),shielded=f.target({hp:129,hp满血值:1000,shield:new f.c.Shield(1000,100,0,0)});f.settle(blocked,shielded);
+ equal([shielded.hp,shielded.kills,shielded.shield.getCapacity()],[129,0,950],'equal raw-power shield strength blocks execute and absorbs ordinary damage');
+ const allowed=f.projectile(1,{子弹种类:'毁灭者穿刺榴弹',子弹威力:100,斩杀:slay}),weak=f.target({hp:129,hp满血值:1000,shield:new f.c.Shield(50,99,0,0)});f.settle(allowed,weak);
+ equal([weak.hp,weak.kills,weak.shield.getCapacity()],[0,1,0],'lower-strength shield consumed once by real execute path');
+ f.record();
+});
+
+test('SBC real XFL initial/disappear frame scripts own one full-power locked blast',()=>{
+ const f=runtime(),relative='flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/SBC穿刺铀制炮弹.xml';
+ const xml=fs.readFileSync(path.join(ROOT,relative),'utf8'),scripts=[...xml.matchAll(/<script><!\[CDATA\[([\s\S]*?)\]\]><\/script>/g)].map(m=>m[1]);
+ equal(scripts.length,2,'two authored action frames');
+ // AVM1 timeline scope and display methods are ports; execute the actual CDATA.
+ // Bullet-property construction/emission is captured at its existing host boundary.
+ const blasts=[];f.r.子弹属性初始化=()=>({});f.r.子弹区域shoot传递=prop=>blasts.push(prop);
+ function frame(b,source){
+  const globals=new Set(['_root','Math','Number','String','isFinite','undefined']);
+  f.c.__timeline=new Proxy(b,{has:(obj,key)=>typeof key==='string'&&!globals.has(key),get:(obj,key)=>key===Symbol.unscopables?undefined:Reflect.get(obj,key)});
+  vm.runInContext('(function(){with(this){'+eraseTypes(source)+'}}).call(__timeline);',f.c,{filename:relative+'#action'});
+  delete f.c.__timeline;
+ }
+ const b=f.projectile(3,{斩杀:7,吸血:9,防御粉碎:2,百分比伤害:4});b.stop=()=>{};frame(b,scripts[0]);near(b.sam4BallRadius,21.999435424804688,'radius derived from actual SVG contour');
+ b.gotoAndPlay=function(label){this.vanishes++;this.lastAnimation=label;if(label==='消失')frame(this,scripts[1]);};
+ const originalPower=b.子弹威力;check(f.c.Sam4SbcProjectile.detonate(b),'first terminal claim');
+ check(!f.c.Sam4SbcProjectile.detonate(b),'repeat terminal denied');
+ equal([blasts.length,b.vanishes,b.removals],[1,1,1],'one disappearance, payload and safe removal');
+ const blast=blasts[0];equal([blast.子弹种类,blast.子弹威力,blast.Z轴攻击范围,blast.lockShooterAttributes],['高压爆炸',originalPower,240,true],'full stage power and per-SBC Z range in real XFL');
+ equal([blast.斩杀,blast.吸血,blast.防御粉碎,blast.百分比伤害],[7,9,2,4],'authored shot traits survive disappearance');
+ check(!blast.__sam4Sbc&&!blast.damageManager&&!blast.sam4PierceLimit,'blast remains ordinary independent payload');
+ equal(f.sounds.filter(s=>s.id==='ExplosionHuge01.wav').length,1,'one finite explosion sound');
+ f.record();
+});
+
+test('SBC 128 concurrent source projectiles have bounded work and complete finite retirement',()=>{
+ const f=runtime(),start=performance.now(),bullets=Array.from({length:128},(_,i)=>f.projectile(i%3+1));
+ for(let n=0;n<150;n++){
+  f.r.server.gameFrameAdvanced=true;f.r.server.gameFrame++;f.r.帧计时器.当前帧数++;
+  for(const b of bullets)b.updateMovement(b);
+ }
+ check(bullets.every(b=>b.vanishes===1&&b.__sam4Sbc.done&&b.__sam4Sbc.seen===null),'every projectile retired once with identity references released');
+ check(bullets.every(b=>b.__sam4Sbc.dustCount<=24),'dust bounded per projectile');
+ equal(f.sounds.filter(s=>s.id==='ExplosionHuge01.wav').length,128,'one boom per concurrent projectile');
+ check(f.sounds.filter(s=>s.id==='ProjectileFly06_mono.wav').length<=4*128,'finite active-frame sound budget');
+ observations.push({stress:{projectiles:128,renderSteps:150,maxDust:Math.max(...bullets.map(b=>b.__sam4Sbc.dustCount)),elapsedNodeMs:Math.round(performance.now()-start),note:'Node source execution timing only; not AVM1 frame-rate evidence'}});f.record();
+});
+
+test('Existing AS2 Sam4SbcCannonTest runs real ShootCore/reload/half-auto with new projectile cases',()=>{
+ const f=runtime(),{c,r,rt,load}=f;
+ r.watch=function(key,fn){let value=this[key];Object.defineProperty(this,key,{get(){return value;},set(next){value=fn(key,value,next);},configurable:true,enumerable:true});};
+ rt.setPackage('org.flashNight.arki.input.IsolatedInputPolicy',{forbidsLegacyDrivers:()=>false});
+ load('arki/pause/PauseManager');c.PauseManager.install();
+ for(const n of ['FireCadenceState','WeaponAmmoRuntime','ShootCore','ShootInitCore','WeaponSpreadRuntime','BorrowedLongGunShot','LongGunSubWeaponCore','ReloadManager','WeaponFireCore'])load('arki/unit/Action/Shoot/'+n);
+ for(const n of ['GunLifecycleBinding','EquipmentFireIntent'])load('arki/unit/UnitComponent/Dressup/EquipmentUtil/'+n);
+ load('arki/unit/UnitComponent/Dressup/DressupSubscriber');
+ load('arki/unit/UnitComponent/Initializer/EventComponent/FireEventComponent');
+ load('arki/bullet/BulletComponent/Type/BulletTypeUtil');
+ load('arki/render/WorkerProjectionPolicy');load('arki/render/RayVisualBridge');
+ c.ItemUtil={singleContain(){},singleSubmit(){},getTotal(){}};
+ c.TargetCacheManager={findHero:()=>r.gameworld[r.控制目标]};
+ load('arki/unit/UnitComponent/Dressup/EquipmentUtil/Sam4SbcCannonTest');
+ vm.runInContext('Error.prototype.toString=function(){return this.stack;}',c);
+ c.Sam4SbcCannonTest.runAllTests();
+ const failures=rt.logs.filter(s=>s.includes('[TEST_FAIL]'));
+ equal(failures,[],'source-run native suite failure details');
+ check(rt.logs.some(s=>/Sam4SbcCannonTest: \d+\/\d+ passed, 0 failed/.test(s)),'native suite source summary exists');
+ observations.push({suiteTrace:rt.logs.filter(s=>s.includes('Sam4SbcCannonTest:'))});f.record();
+});
+
+if(!process.argv.includes('--candidate-only'))test('Frozen formal/Cfx SBC independent counterexamples reproduce premature vanish and duplicate base hits',()=>{
+ const formal=runtime(BASE),b=formal.projectile(2),t=formal.target();formal.settle(b,t);
+ equal([100000-t.hp,b.vanishes],[1200,1],'frozen formal alive hit immediately vanishes and lacks impact component');formal.record();
+ const old=runtime(BASE);old.rt.load('scripts/类定义/CfxSbcPatch.as');old.c._global.org=old.c.org;
+ const shell=old.projectile(1),victim=old.target();
+ shell.__cfxSbc={stage:0,done:false,seen:{},hits:0,maxHits:4,shooter:old.shooter,ground:100};
+ shell.击中时触发函数=function(){return old.c.CfxSbcPatch.onHit(this);};
+ old.settle(shell,victim);old.settle(shell,victim);
+ equal([100000-victim.hp,victim.hits,shell.__cfxSbc.hits],[1200,2,1],'old name ledger runs after BQP: repeated contact still pays direct damage twice');
+ const newer=old.target();newer._name=victim._name;old.settle(shell,newer);
+ equal([newer.hp,shell.__cfxSbc.hits],[99400,1],'old name ledger conflates separate dispatcher incarnation');old.record();
+});
+
+const inputs=['data/items/武器_长枪_发射器.xml','data/items/武器_长枪_狙击步枪.xml','tools/sam4-weapons-assets/assembly.json','tools/sam4-weapons-assets/build.py',
+ 'flashswf/arts/new/Antigravity专用素材/LIBRARY/Antigravity/英雄萨姆4/SBC穿刺铀制炮弹.xml',
+ ...['Cannon_Charging_04_Start.wav','Cannon_Charging_04_Loop.wav','Cannon_Charging_04_Peak.wav','Cannon_Projectile_Impact_1.wav','ProjectileFly06_mono.wav','ExplosionHuge01.wav'].map(n=>'sounds/export/武器/'+n)]
+ .map(relative=>{const bytes=fs.readFileSync(path.join(ROOT,relative));return {path:relative,bytes:bytes.length,sha256:crypto.createHash('sha256').update(bytes).digest('hex')};});
+console.log(JSON.stringify({suite:'issue462-sbc',candidateOnly:process.argv.includes('--candidate-only'),runtime:{node:process.version,v8:process.versions.v8},assertions,observations,inputs,sources:[...sourceRows.values()],evidence:'AS2 source execution; no AVM1/CS6/native/render/audio claim'},null,2));
+
+}
+if(require.main===module)run();
+module.exports={runtime,BASE,P,run};

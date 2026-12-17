@@ -29,8 +29,8 @@ function functionBody(source, name) {
 
 function eraseTypes(source, extraTypes = []) {
   const kinds = ['Number','String','Boolean','Void','MovieClip','Object','Array','Function',...extraTypes];
-  for (const kind of kinds) if (!/^[A-Za-z_][A-Za-z_0-9]*$/.test(kind)) throw new Error('Invalid erased type');
-  return source.replace(new RegExp('("(?:\\\\.|[^"\\\\])*"|\'(?:\\\\.|[^\'\\\\])*\'|//[^\\n]*|/\\*[\\s\\S]*?\\*/)|:\\s*(' + kinds.join('|') + ')\\b(?!\\s*\\()', 'g'),
+  for (const kind of kinds) if (!/^[A-Za-z_][A-Za-z_0-9]*(?:\.[A-Za-z_][A-Za-z_0-9]*)*$/.test(kind)) throw new Error('Invalid erased type');
+  return source.replace(new RegExp('("(?:\\\\.|[^"\\\\])*"|\'(?:\\\\.|[^\'\\\\])*\'|//[^\\n]*|/\\*[\\s\\S]*?\\*/)|:\\s*(' + kinds.sort((a,b)=>b.length-a.length).map(kind=>kind.replace(/\./g,'\\.')).join('|') + ')\\b(?!\\s*[.(])', 'g'),
     (whole, literal) => literal || '');
 }
 

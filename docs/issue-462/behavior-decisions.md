@@ -1,0 +1,34 @@
+# #462 历史行为逐项裁决
+
+冻结基线与全部方法、状态和历史DoAction见 [history.json](evidence/history.json)。本表以行为归属分组，精确覆盖八类175个命名方法，无遗漏/重叠；JSON保留逐方法可机读映射。验证状态以本轮cloud日志和本地验收表为准，表内“native待验”不表示通过。
+
+| 历史类 / 方法 | 裁决 | 正式归属 | 证据与边界 |
+|---|---|---|---|
+| `CfxBoot`：`main` | 退役整体启动旁路；标准装备与子弹入口直接到达正式消费者 | BootSequencer / 装备生命周期配置 / factory / ray entry | 历史69B DoAction + production-entry omit-installer负控 |
+| `CfxSalvoPatch`：`diag`, `boot`, `poll`, `util`, `hookSend`, `hookHero`, `tryInstall` | 退役全局busy、root sender临时替换、轮询安装与SharedObject诊断；已有正式逐发不能再套齐射拆分 | Sam4Xpml21Controller.installSkill | XPML旧patch q=1重叠、异常未恢复sender反例 |
+| `CfxSalvoPatch`：`blocked`, `rewrite`, `straighten`, `deferredShot`, `endBurst` | 合并到现有正式单序列；模板快照、120ms有效帧、逐发枪口/目标、取消不退款 | Sam4Xpml21Controller / EnhancedCooldownWheel / GunLifecycleBinding | 真实wheel/pause/双单位/拒绝与取消源执行；native待验 |
+| `CfxSalvoPatch`：`playShotPose` | 保留正式prepareStandardShotPose优先路径及每发音画；不引入强制站立复位（冻结方法本身也没有该行为） | Sam4Xpml21Controller emit path / ShootCore pose hook | 移动rig端口与原始patch反证；真实动作待验 |
+| `CfxA24Patch`：`pkg`, `boot`, `tryInstall` | 退役强制最小8的工厂包装；8%已来自真实A24物品data并进入标准execute权威，显式禁用不被旧patch抬回 | item XML / ShootInitCore / BulletInitializer / ExecuteDamageHandle | A24三槽、execute阈值/插件/非A24反例；盾链见SBC共同DamageCalculator回归 |
+| `CfxXl2Patch`：`diag`, `pkg`, `boot`, `ensureTick`, `pump`, `tryInstall`, `attach`, `callFire` | 退役根tick/global射击wrapper/持久诊断；使用装备正式周期与prepare/commit/dispose | Sam4Xl2Controller / GunLifecycleBinding | 真实WeaponFireCore和拒绝创建；重复装卸/事件退订 |
+| `CfxXl2Patch`：`equip`, `isRay`, `stateOf`, `ammoRuntime`, `patchRayCost`, `shot` | 状态移至槽位/装备实例，成功发射才推进交替、热量和声音；恢复已生效的最多2发耗弹，沿用正式射击间隔权威及默认100ms；未生效的历史50ms意图不激活 | Sam4Xl2Controller / existing ShootCore cadence / WeaponAmmoRuntime | 冻结正式+旧patch实执行仍为0/3/6帧；候选默认100ms、其他装备/增益间隔沿用、2/1尾弹、模板不变；不以注释批准翻倍射速 |
+| `CfxXl2Patch`：`isMoving`, `restore`, `tickTail`, `aimKey`, `clampShotPose`, `track` | 保留双管/短枪口、站立连续pose、起手/loop/尾音；取消wall-clock泵，用有效帧及身份戳，短音段自然收尾 | Sam4Xl2Controller / existing SoundEffectManager | 左右/上下/移动/双手/暂停/scene source tests；像素与听感待本地 |
+| `CfxRocketTrailPatch`：`pkg`, `boot`, `tryInstall`, `ensureDriver` | 退役BulletFactory全函数包装和独立根驱动；仅三种真实弹型出生/安全销毁接缝 | BulletFactory / BulletLifecycle / Sam4ProjectileTrail | 真实sender→Factory→Lifecycle接入；非目标弹负例 |
+| `CfxRocketTrailPatch`：`rnd`, `cfgFor`, `arm`, `tailWorld`, `tick`, `updateRockets`, `updateFlame`, `drawTongue` | 保留三型缩放与静态尾焰几何；视觉RNG、普通owner身份、有效帧，32尾焰上限 | Sam4ProjectileTrail / VisualRandom | 旧128焰无上限/暂停仍动/vanish残留反例；新同名MC所有权native待验 |
+| `CfxRocketTrailPatch`：`emitAll`, `acquirePuff`, `emitPuff`, `updatePuffs`, `applyPuff`, `drawPuff` | 96烟团、每有效帧最多4团、轮转公平与现役ObjectPool；静态几何复用、空闲退订 | Sam4ProjectileTrail / ObjectPool / EventBus | 多弹体压力与分配/驱动计数；FP20 frame timing待验 |
+| `CfxBeamLightningPatch`：`pkg`, `boot`, `tryInstall`, `ensureDriver` | 退役RayVfxManager包装、根onEnterFrame和隐式黑细线契约；显式单消费者接缝、绿色可见回退 | RayVfxManager.spawnForBullet / bullets_cases.xml | 真实射线入口、能力/池失败与非XL2 prism负例 |
+| `CfxBeamLightningPatch`：`sceneCoords`, `depthOf`, `hostDepth`, `resetPool`, `beamLayerFor`, `worldCoords`, `unitScale` | 改用当前SceneCoordinateManager/WorldDepthSpace正式Ground预留与owner；不沿用旧Unity宿主注释 | Sam4DeathRayVisual / DepthManager | 现役D3D后置ray源码证据；占位失败/换世界/同名替换源执行 |
+| `CfxBeamLightningPatch`：`findContinuation`, `applyGeometry`, `onBeam`, `acquire`, `createRec`, `makeChild`, `tick`, `applyRec`, `showVariant` | 保留十束有界静态池、多目标延长与连续束复用；用普通shot/record身份、有效TTL，不复制攻击逻辑 | Sam4DeathRayVisual | 真实BQP持久pierce/连续发射、跨TTL后续命中、10束压力 |
+| `CfxBeamLightningPatch`：`spawnMuzzle` | 用池内静态枪口/端点耀斑等价替代gunfire MC及removeMovieClip替换，不再争抢枪焰池 | Sam4DeathRayVisual static flare | 61 MC稳定上界；像素差异需本地签收 |
+| `CfxBeamLightningPatch`：`rnd`, `drawBar`, `disc`, `drawFlare`, `drawVariant`, `buildJagged`, `strokeBundle`, `strokeThin`, `drawFork`, `strokePath` | 保留原作者绿色束体/蓝白电弧、分层几何与三组静态变体；仅冷创建绘制 | Sam4DeathRayVisual | 5000有效帧资源/重绘计数；渲染观感待验 |
+| `CfxSbcPatch`：`pkg`, `boot`, `tryInstall`, `installBlast`, `installFactory`, `installCannon` | 退役全局安装泵；SBC真源爆炸帧+既有工厂bindFlight进入专用弹体 | Sam4SbcCannonController / Sam4PierceDetonate / SBC XFL | 生产装载/工厂/真源消失帧回归 |
+| `CfxSbcPatch`：`installHitHook`, `installImpactHook`, `installDodgeHook`, `installBonusPump`, `bonusFraction`, `queueBonus`, `pumpBonus` | 退役HitUpdater/Impact/Dodge全局替换与下一帧injectHit；同一DamageCalculator提交二/三档1/4、1/3冲伤；真伤组合明确裁剪 | Sam4SbcDamageManager / one guarded BQP contact seam | 真实damage/Shield/execute/crumble/MISS/重复目标负控；差异见sbc.md |
+| `CfxSbcPatch`：`bodyHeight`, `artLen`, `holsterTarget`, `invert`, `concat`, `toMan`, `nodeInMan`, `applyMatrix`, `solveHolster`, `placeHolster`, `cannonTick`, `rememberBodyHeight` | 裁剪临时肩持/收枪矩阵求解；cannonTick原来还聚合重蓄力、声音与诊断，分别由下列正式周期/音频裁决收口，不再覆盖man骨架 | existing Dressup placement / Sam4SbcCannonController | 真人不同体型/姿态美术接受项；避免独立覆盖man骨架 |
+| `CfxSbcPatch`：`fmt`, `diag`, `flow`, `flowFlush`, `hasVal` | 退役SharedObject与高频流程日志；通用字段存在辅助hasVal随旧消费者退出，不作为新独立业务能力 | source/native regression receipts | 无生产持久诊断写入 |
+| `CfxSbcPatch`：`allowHeldRecharge`, `resumeCharge`, `tryCommit`, `isAiming`, `autoFireFrame`, `releaseSemiLock`, `autoFire` | 保留正式三档蓄力、松键射击、半自动/换弹/暂停取消；不搬无限按住自动重蓄/自动放炮旁路 | Sam4SbcCannonController / ShootCore / EquipmentFireIntent | 三档、拒绝保留pending、暂停/换枪/borrowed与双手stage1；连续蓄力差异需裁决 |
+| `CfxSbcPatch`：`playSnd`, `chargeLib`, `chargeOn`, `noteCharge`, `chargeOff`, `rollOn`, `rollOff`, `chargeTick` | 退役仅二进制charge.swf及自建Sound驱动；有限原有WAV片段走宿主SFX；chargeTick内AUTO_FIRE_AT自动开火退役，已提交短片段自然收尾 | Sam4SbcCannonController / Sam4SbcProjectile / SoundEffectManager | 声段数/有效帧/退休计数；不可声称每voice可立即stop，听感待验 |
+| `CfxSbcPatch`：`shellScale`, `applyShellScale`, `bindBall`, `spinBall`, `killStillFlame`, `dropClip` | 以现役414px SVG×0.10627外观为半径依据，保留真实球体/三档火焰；不改碰撞体尺寸或重复缩放 | SBC XFL / Sam4SbcProjectile | 生成器差分与原图hash；尺寸/接地需FP20截图 |
+| `CfxSbcPatch`：`fireInit`, `fireEdge`, `fireHalo`, `fireEmber`, `watchTrail`, `bindFire`, `killFire`, `fireShell`, `fireShellPath`, `fireHug`, `fireWrap`, `fire`, `inShellSpace` | 裁剪动态矢量重绘火衣、火星与额外MC驱动；使用作者可维护三档静态火焰和旋转球体 | SBC original artwork / Sam4SbcProjectile | 不重画每帧矢量；动画及高速滚行表现待签收 |
+| `CfxSbcPatch`：`groundLine`, `halfHeight`, `restY`, `airFrames`, `airFramesFor`, `arm`, `step`, `stageRow`, `unitScale` | 恢复档位/仰角驱动抛物线与滚动；规范匀减速积分替代低速尾步跳跃；原队列地图裁决与单爆炸 | Sam4SbcProjectile / normal collision lifecycle | 三档有效帧/终点/暂停/旧世界/stale callbacks |
+| `CfxSbcPatch`：`dustBurst`, `dustLand`, `dustRoll`, `blob` | 复用既有灰尘1效果，按距离触发且每弹限量；退役手绘fallback puff，不恢复第二套尘土绘制器 | Sam4SbcProjectile / existing effect authority | 分配上界与压力；密集尘土需实机比较 |
+| `CfxSbcPatch`：`onHit`, `cacheReady`, `bodiesAhead`, `onMapHit`, `crush`, `boom` | 只用正式碰撞候选；退役全场预测扫描及额外命中注入，真实接触保留韧性-40。按dispatcher身份一次命中，真实档位预算4/8/15而非旧注释MAX_CRUSH=4 | BQP.settleHit / Sam4SbcProjectile / XFL vanish | 重复接触/新实例/死亡/闪避/地图/超时与唯一爆炸；扫描边缘差异见sbc.md |
+| `CfxSbcDiag`：`spawn`, `n1`, `start`, `pt`, `line`, `flush` | 全部退役默认live=true的SharedObject诊断；不伪装第七业务功能 | test evidence / bounded counters | 静态无生产诊断持久写；历史文件保留于Git |

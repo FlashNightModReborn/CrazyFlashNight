@@ -1,0 +1,3 @@
+PASS missing muzzle and empty magazine have no debit or cadence success
+PASS finite invalid periods reject without allocating active firing tasks
+{"suite":"source-shoot-cadence","cases":33,"passed":2,"failed":31,"assertions":33,"evidence":"actual AS2 method bodies in Node; not AVM1 or SWF execution"}
