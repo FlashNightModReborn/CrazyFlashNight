@@ -16,8 +16,8 @@
     "autoOppositeGenderCompatAliasSkinKeys": 0,
     "exportedSkinKeys": 2,
     "exportedFrames": 3189,
-    "exportedBasicKeys": 46,
-    "exportedBasicFrames": 64,
+    "exportedBasicKeys": 10,
+    "exportedBasicFrames": 10,
     "metadataErrors": 0,
     "timelineScriptErrors": 0,
     "spriteGraphErrors": 0,
@@ -45,7 +45,7 @@
     "staticCollapsedSkinKeys": 27,
     "preservedSkinKeyExports": 2914,
     "preservedBasicHolderExports": 231,
-    "retiredBasicImageCount": 4
+    "retiredBasicImageCount": 10
   },
   "missingSummary": {
     "byUse": {
@@ -7041,9 +7041,9 @@
     "resolvedSkinKeys": 0,
     "exportedSkinKeys": 0,
     "exportedFrames": 0,
-    "resolvedBasicKeys": 46,
-    "exportedBasicKeys": 46,
-    "exportedBasicFrames": 64,
+    "resolvedBasicKeys": 10,
+    "exportedBasicKeys": 10,
+    "exportedBasicFrames": 10,
     "missingSymbol": [],
     "missingBasicSymbol": [],
     "symbolErrors": [],
@@ -7065,29 +7065,12 @@
     "exportedNestedLayerKeys": 0,
     "exportedNestedLayerFrames": 0,
     "missingNestedLayerFrame": [],
-    "uniqueFrameImages": 56,
-    "duplicateFrameRefs": 8,
-    "timelineLogicalFrames": 64,
-    "timelineFrameEntries": 56,
-    "timelineCompressedFrameRefs": 8,
-    "timelineCompressionSamples": [
-      {
-        "owner": "basic:flashswf/arts/things0.swf:女变装-基本脸型",
-        "logicalFrames": 10,
-        "timelineFrames": 6,
-        "savedFrameEntries": 4,
-        "uniqueUris": 6,
-        "longestHoldFrames": 5
-      },
-      {
-        "owner": "basic:flashswf/arts/things0.swf:男变装-基本脸型",
-        "logicalFrames": 10,
-        "timelineFrames": 6,
-        "savedFrameEntries": 4,
-        "uniqueUris": 6,
-        "longestHoldFrames": 5
-      }
-    ],
+    "uniqueFrameImages": 10,
+    "duplicateFrameRefs": 0,
+    "timelineLogicalFrames": 10,
+    "timelineFrameEntries": 10,
+    "timelineCompressedFrameRefs": 0,
+    "timelineCompressionSamples": [],
     "conditionalVariantSkinKeys": 0,
     "conditionalVariantFrames": 0,
     "conditionalVariantRemovedPlaceObjects": 0,
@@ -7142,10 +7125,16 @@
     },
     "preservedSkinKeyExports": 2914,
     "retiredImageUris": [
-      "skins/basic_battle_680a91eb_1__fd4ddf586b8a7f911635.png",
-      "skins/basic_battle_a6572209_1__d0d0beaff432cffa7b3a.png",
-      "skins/basic_battle_f5d87ea6_1__ec0843d65d04a7fbc631.png",
-      "skins/basic_battle_fe9b03d4_1__da31f0554845e6803331.png"
+      "skins/basic_680a91eb_1__64befce0cee52866a11d.png",
+      "skins/basic_9d55f875_1__c3d55ddc20bbfb1f591f.png",
+      "skins/basic_a6572209_1__515d56d8f56755f37022.png",
+      "skins/basic_battle_680a91eb_1__2d23286602c51de9bc1f.png",
+      "skins/basic_battle_9d55f875_1__c3d55ddc20bbfb1f591f.png",
+      "skins/basic_battle_a6572209_1__22bec8a7806c02c1e9be.png",
+      "skins/basic_battle_f5d87ea6_1__1ee1302ef6a6b0eacad8.png",
+      "skins/basic_battle_fe9b03d4_1__c932ecde16dd0132ed35.png",
+      "skins/basic_f5d87ea6_1__c30181cb329797b0594d.png",
+      "skins/basic_fe9b03d4_1__c932ecde16dd0132ed35.png"
     ]
   },
   "animatedSkinKeys": [

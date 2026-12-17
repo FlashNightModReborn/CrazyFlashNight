@@ -1,18 +1,18 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="sprite/主角/枪械&amp;女体/Symbol 1176" itemID="6597607e-0000089b" linkageExportForAS="true" linkageIdentifier="女变装-裸体左下臂" lastModified="1797431097">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="sprite/主角/枪械&amp;女体/Symbol 1176" itemID="6597607e-0000089b" linkageExportForAS="true" linkageIdentifier="女变装-裸体左下臂" lastModified="1797521574">
   <timeline>
     <DOMTimeline name="Symbol 1176">
       <layers>
-        <DOMLayer name="图层 2" color="#9933CC" current="true" isSelected="true">
+        <DOMLayer name="图层 3" color="#FF800A" current="true" isSelected="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
                 <DOMShape>
                   <fills>
                     <FillStyle index="1">
-                      <SolidColor color="#EBB498"/>
+                      <SolidColor color="#D28B5D"/>
                     </FillStyle>
                     <FillStyle index="2">
-                      <SolidColor color="#D28B5D"/>
+                      <SolidColor color="#EBB498"/>
                     </FillStyle>
                   </fills>
                   <strokes>
@@ -24,31 +24,43 @@
                       </SolidStroke>
                     </StrokeStyle>
                     <StrokeStyle index="2">
-                      <SolidStroke scaleMode="normal" weight="0.4">
+                      <SolidStroke scaleMode="normal" weight="0.2">
                         <fill>
                           <SolidColor color="#4F2A11"/>
                         </fill>
                       </SolidStroke>
                     </StrokeStyle>
-                    <StrokeStyle index="3">
-                      <SolidStroke scaleMode="normal" weight="0.4">
-                        <fill>
-                          <SolidColor color="#D28B5D"/>
-                        </fill>
-                      </SolidStroke>
-                    </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge fillStyle0="1" strokeStyle="1" edges="!253 955|226 863!226 863[102 425 256 -198!256 -198[363 -541 301 -847!301 -847|208 -1037"/>
-                    <Edge fillStyle0="1" edges="!208 -1037[126 -1160 -81 -1143"/>
-                    <Edge fillStyle0="1" fillStyle1="2" edges="!-81 -1143[-253 -835 -278 -551!-278 -551[-89 607 -139 828"/>
-                    <Edge fillStyle0="1" fillStyle1="2" strokeStyle="2" edges="!-139 828|-66 1011"/>
-                    <Edge fillStyle0="1" fillStyle1="2" edges="!-66 1011|-69 1142"/>
-                    <Edge fillStyle0="1" edges="!-69 1142[26 1154 173 1114!173 1114[249 1084 253 955"/>
-                    <Edge fillStyle1="2" edges="!-302 -1032[-252 -1131 -81 -1143"/>
-                    <Edge fillStyle1="2" strokeStyle="1" edges="!-226 1023[-188 940 -232 797!-232 797[-217 708 -219 589!-219 589[-255 222 -333 -170!-333 -170[-408 -524 -300 -879!-300 -879|-302 -1032"/>
-                    <Edge fillStyle1="2" edges="!-69 1142[-189 1124 -226 1023"/>
-                    <Edge fillStyle0="1" fillStyle1="1" strokeStyle="3" edges="!-2 -418[-74 -710 215 -825"/>
+                    <Edge fillStyle0="2" strokeStyle="1" edges="!246 1008|236 911!236 911[112 473 266 -150!266 -150[373 -493 311 -799!311 -799|218 -989"/>
+                    <Edge fillStyle0="2" edges="!218 -989[88 -1104 -71 -1095"/>
+                    <Edge fillStyle0="2" fillStyle1="1" edges="!-71 -1095[-243 -787 -268 -503!-268 -503[-79 655 -129 876"/>
+                    <Edge fillStyle0="2" fillStyle1="1" strokeStyle="2" edges="!-129 876|-56 1059"/>
+                    <Edge fillStyle0="2" fillStyle1="1" edges="!-56 1059|-59 1190"/>
+                    <Edge fillStyle0="2" edges="!-59 1190[36 1202 183 1162!183 1162[259 1132 246 1008"/>
+                    <Edge fillStyle0="1" fillStyle1="2" edges="!95 -89[104 -523 225 -777!225 -777[79 -642 95 -89"/>
+                    <Edge fillStyle1="1" strokeStyle="1" edges="!-194 1078[-178 988 -222 845!-222 845[-207 756 -209 637!-209 637[-245 270 -323 -122!-323 -122[-398 -476 -290 -831!-290 -831|-227 -990"/>
+                    <Edge fillStyle1="1" edges="!-227 -990[-164 -1079 -71 -1095!-59 1190[-179 1172 -194 1078"/>
+                    <Edge cubics="!95 -89(;84,-458 128,-687 225,-777q95 -89Q79 -642q225 -777);"/>
+                    <Edge cubics="!95 -89(;101,-378 144,-608 225,-777q95 -89Q104 -523q225 -777);"/>
+                    <Edge cubics="!311 -799(;311,-799 218,-989 218,-989q311 -799 218 -989);"/>
+                    <Edge cubics="!266 -150(;337,-379 352,-595 311,-799q266 -150Q373 -493q311 -799);"/>
+                    <Edge cubics="!236 911(;153,619 163,265 266,-150q236 911Q112 473q266 -150);"/>
+                    <Edge cubics="!-290 -831(;-290,-831 -227,-990 -227,-990q-290 -831 -227 -990);"/>
+                    <Edge cubics="!-323 -122(;-373,-358 -362,-594 -290,-831q-323 -122Q-398 -476q-290 -831);"/>
+                    <Edge cubics="!-227 -990(;-185,-1049 -133,-1084 -71,-1095q-227 -990Q-164 -1079q-71 -1095);"/>
+                    <Edge cubics="!-71 -1095(;-186,-890 -251,-692 -268,-503q-71 -1095Q-243 -787q-268 -503);"/>
+                    <Edge cubics="!-222 845(;-212,786 -208,716 -209,637q-222 845Q-207 756q-209 637);"/>
+                    <Edge cubics="!-56 1059(;-56,1059 -59,1190 -59,1190q-56 1059 -59 1190);"/>
+                    <Edge cubics="!-129 876(;-129,876 -56,1059 -56,1059q-129 876 -56 1059);"/>
+                    <Edge cubics="!-209 637(;-233,392 -271,139 -323,-122q-209 637Q-245 270q-323 -122);"/>
+                    <Edge cubics="!-268 -503(;-142,269 -96,729 -129,876q-268 -503Q-79 655q-129 876);"/>
+                    <Edge cubics="!218 -989(;131,-1066 35,-1101 -71,-1095q218 -989Q88 -1104q-71 -1095);"/>
+                    <Edge cubics="!-59 1190(;4,1198 85,1189 183,1162q-59 1190Q36 1202q183 1162);"/>
+                    <Edge cubics="!183 1162(;234,1142 255,1091 246,1008q183 1162Q259 1132q246 1008);"/>
+                    <Edge cubics="!246 1008(;246,1008 236,911 236,911q246 1008 236 911);"/>
+                    <Edge cubics="!-59 1190(;-139,1178 -184,1141 -194,1078q-59 1190Q-179 1172q-194 1078);"/>
+                    <Edge cubics="!-194 1078(;-183,1018 -193,940 -222,845q-194 1078Q-178 988q-222 845);"/>
                   </edges>
                 </DOMShape>
               </elements>
