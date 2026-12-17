@@ -67,8 +67,10 @@ def number_or(value, default):
     return parsed if numeric(parsed) else default
 
 
-def parse_xml(path):
-    raw = path.read_bytes()
+def parse_xml(path, raw=None):
+    # Optional exact bytes let related audits inspect a frozen Git tree without
+    # creating another checkout; the normal on-disk validation path is unchanged.
+    raw = path.read_bytes() if raw is None else raw
     parser = expat.ParserCreate()
     lines = []
     parser.StartElementHandler = lambda tag, attrs: lines.append((tag, parser.CurrentLineNumber))
@@ -395,16 +397,17 @@ def substage_topology(stage, path, sub_index, choices, scenario):
                 spawn_points=point_rows, waves=wave_rows, following_dependencies=follows)
 
 
-def reachability(root, files):
+def reachability(root, files, parse_tree=None):
     indexed = defaultdict(list)
     missing, duplicates = [], []
-    list_root = ET.parse(root / "data/stages/list.xml").getroot()
+    read_tree = parse_tree or (lambda path: ET.parse(path).getroot())
+    list_root = read_tree(root / "data/stages/list.xml")
     folders = [node.text for node in list_root.findall("stages")]
     counts = Counter(folders)
     duplicates = [{"folder": folder, "count": count} for folder, count in counts.items() if count > 1]
     for folder in dict.fromkeys(folders):
         index_file = root / "data/stages" / folder / "__list__.xml"
-        for entry in ET.parse(index_file).getroot().findall("StageInfo"):
+        for entry in read_tree(index_file).findall("StageInfo"):
             relative = f"data/stages/{folder}/{entry.findtext('Name')}.xml"
             indexed[relative].append({"index": index_file.relative_to(root).as_posix(), "type": entry.findtext("Type")})
             if not (root / relative).exists() and entry.findtext("Type") != "外交地图":

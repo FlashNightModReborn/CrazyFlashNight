@@ -1,0 +1,3865 @@
+{
+  "schema": "spawn-visibility-exceptions.v1",
+  "baseline_commit": "090146ec153209ebb09f4f8e026ba5a710e90b82",
+  "baseline_tree": "879e636c748d3802fc55ea0617b6f785e0c62f7f",
+  "policy": "Only exact spatial fingerprints are grandfathered. No blanket path exemptions; native review remains pending.",
+  "entries": [
+    {
+      "id": "f23a109c42d8f391cce1ade4",
+      "fingerprint": "f7b6eb40ca9a76d57f5a3b21001a63d05bde1b9c3ecd4326619db86a2221682c",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/books/wasteland-recruit.json",
+      "source": "$.SubStage[12].player[0]",
+      "substage": 12,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "343ba329f2f35ce443b31a2c",
+      "fingerprint": "16b59366f5ddcb2e176c35247de66ef5f6fb7391517ab483e784ad9460344851",
+      "category": "legacy_front",
+      "file": "data/stages/副本任务/92式装甲副本.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 1,
+      "reason": "冻结 main 已有 front 配置；候选引擎统一实时视口/玩家选点，原生待核；新增 front 仍须审阅。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "1b5d36f9e5cf3b41b1c1de20",
+      "fingerprint": "c4c467915eda17b6297a498023ab391dc66df2a1d7f619628149165fbb8eb7ab",
+      "category": "beyond_ring",
+      "file": "data/stages/副本任务/AVP.xml",
+      "source": "/GameStage/SubStage[13]/Instances[1]/Instance[1]",
+      "substage": 12,
+      "reason": "冻结 main 已有界外几何项；先核载体语义与镜头用途，不把非战斗 Instance 擅自改成敌军刷新修复。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "823445ef165cdc0ed4c25bfb",
+      "fingerprint": "a42550f9fe3b9bf163984064bf64a77acb9d763e82bfed464840c45e236d7530",
+      "category": "beyond_ring",
+      "file": "data/stages/副本任务/AVP.xml",
+      "source": "/GameStage/SubStage[14]/Instances[1]/Instance[1]",
+      "substage": 13,
+      "reason": "冻结 main 已有界外几何项；先核载体语义与镜头用途，不把非战斗 Instance 擅自改成敌军刷新修复。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "f1e9837d335af81c722193f7",
+      "fingerprint": "923c71498c9f93e47316ef40fbf4f8ae043b0418601da05902c7b319ccfc3db9",
+      "category": "legacy_front",
+      "file": "data/stages/副本任务/制霸黑铁会.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 2,
+      "reason": "冻结 main 已有 front 配置；候选引擎统一实时视口/玩家选点，原生待核；新增 front 仍须审阅。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "e985f8a556392b4d33721df7",
+      "fingerprint": "731b7ea56bb8f3101676fdd42be6cdb4c1450434e35d60d7101946a645f390fb",
+      "category": "legacy_front",
+      "file": "data/stages/副本任务/制霸黑铁会.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 4,
+      "reason": "冻结 main 已有 front 配置；候选引擎统一实时视口/玩家选点，原生待核；新增 front 仍须审阅。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "6b1ec2f9c252398b6ce8adfc",
+      "fingerprint": "731b7ea56bb8f3101676fdd42be6cdb4c1450434e35d60d7101946a645f390fb",
+      "category": "legacy_front",
+      "file": "data/stages/副本任务/制霸黑铁会.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 4,
+      "reason": "冻结 main 已有 front 配置；候选引擎统一实时视口/玩家选点，原生待核；新增 front 仍须审阅。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "b5ee1471c2fe114b108dc26c",
+      "fingerprint": "731b7ea56bb8f3101676fdd42be6cdb4c1450434e35d60d7101946a645f390fb",
+      "category": "legacy_front",
+      "file": "data/stages/副本任务/制霸黑铁会.xml",
+      "source": "/GameStage/SubStage[6]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 5,
+      "reason": "冻结 main 已有 front 配置；候选引擎统一实时视口/玩家选点，原生待核；新增 front 仍须审阅。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "f379480f9cf57f4bb5c62495",
+      "fingerprint": "731b7ea56bb8f3101676fdd42be6cdb4c1450434e35d60d7101946a645f390fb",
+      "category": "legacy_front",
+      "file": "data/stages/副本任务/制霸黑铁会.xml",
+      "source": "/GameStage/SubStage[7]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 6,
+      "reason": "冻结 main 已有 front 配置；候选引擎统一实时视口/玩家选点，原生待核；新增 front 仍须审阅。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "16a514b46869bd0ab9bedfa3",
+      "fingerprint": "1b12f709a1d63b820115e7a5efbaa50fb3f84677b83358f4702ebaaddd87c6d0",
+      "category": "start_fixed_visible",
+      "file": "data/stages/副本任务/密林中央.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 1,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "26eb31a92c0e970007caf721",
+      "fingerprint": "45451c2c274c1b748827bb1a3dd037f892112f203f2e0219c9e58f738ac468bb",
+      "category": "start_fixed_visible",
+      "file": "data/stages/副本任务/密林中央.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 1,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "f7411da4f55d722da31fdaa4",
+      "fingerprint": "dbe592b8c2bc4a585d61eb57910f74690e6e78fddbcb1153c5211bd90294c83e",
+      "category": "start_fixed_visible",
+      "file": "data/stages/副本任务/总备处站清理.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 0,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "6e70ac644f9b7195395c5386",
+      "fingerprint": "e6521eb9d39e44ae03b0e75b60ef3f838485ac8c73c931c950eac0c751588914",
+      "category": "start_fixed_visible",
+      "file": "data/stages/副本任务/总备处站清理.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 0,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "4dfccad66775c92d613d97e6",
+      "fingerprint": "7b9ffc3be1dc79a39eaecf1d32d7ff5b275e3315b264306d9cdd2f1e1eb09b7a",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/副本任务/总备处站清理.xml",
+      "source": "/GameStage/SubStage[2]/BasicInformation[1]",
+      "substage": 1,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "b400c5d0fc225be5f2a45cd7",
+      "fingerprint": "da2342955f95d5d13f07f460266760d834be8c337fc820ba9a372921dc912326",
+      "category": "start_fixed_visible",
+      "file": "data/stages/副本任务/新人救援.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 1,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "5cd1588aaac4e554b0476575",
+      "fingerprint": "02ecc41164e5f1c0ce16e053baa1eb029cca891373198a567a0d7361b33665f5",
+      "category": "start_fixed_visible",
+      "file": "data/stages/副本任务/新人救援.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 1,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "eacfe659c5e697dd9ce33c17",
+      "fingerprint": "bca396787ed702d68774b970dd86c73996822755757522e9d338e396f8b3543a",
+      "category": "start_fixed_visible",
+      "file": "data/stages/副本任务/新人救援.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3]",
+      "substage": 1,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "8134cdc416e84d7386346a33",
+      "fingerprint": "3eec56b05e1de69c10279025d07a3a434bb60a51e65f671c06a06c7f81179998",
+      "category": "start_fixed_visible",
+      "file": "data/stages/副本任务/新人救援.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 2,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "16d1410053f954e75dbbced8",
+      "fingerprint": "fc077712486c48df1b8e5c2b8d0be233d0ea98fcdf5d032d8fab24d9e8f7f930",
+      "category": "start_fixed_visible",
+      "file": "data/stages/副本任务/新人救援.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 2,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "795f51e7d8d7663c824e5266",
+      "fingerprint": "02377b358e5c4f205f9c9dc1ab74676924bfe14eefbbdc6644456c12132c8f78",
+      "category": "start_fixed_visible",
+      "file": "data/stages/副本任务/新人救援.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3]",
+      "substage": 2,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "5eb82ce20009950b115c11a6",
+      "fingerprint": "120478154e83fa7adc3b6ca11f3b3d0d9f02ec3001617f379b13acbcbedb7e4d",
+      "category": "start_fixed_visible",
+      "file": "data/stages/副本任务/新人救援.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[4]",
+      "substage": 2,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "51daf4fa09948c5773d3a348",
+      "fingerprint": "9dc4793fd177a4d45a103e6a28795ea364a575cac9452d9fdd78c00a97585d93",
+      "category": "start_fixed_visible",
+      "file": "data/stages/副本任务/新人救援.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 4,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "85648b780c206eda30d69d76",
+      "fingerprint": "1b5bd66b5a1cbc71aaf90ec6204e6b009f491941d55ab4c3b7ac2cc396adeb1a",
+      "category": "start_fixed_visible",
+      "file": "data/stages/副本任务/新人救援.xml",
+      "source": "/GameStage/SubStage[6]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 5,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "a9b0cb008937d375cd313260",
+      "fingerprint": "c7e993ab917cf6c4d92d63b79ac92f440fa363c28854f1e075fcb2297333331f",
+      "category": "start_fixed_visible",
+      "file": "data/stages/副本任务/新人救援.xml",
+      "source": "/GameStage/SubStage[7]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 6,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "e647a01f5ea54dcb0cefdf7b",
+      "fingerprint": "0a77814500aa3d491e72fb46ccc9bb79c74abd4d01971b45cc03aeb4adce1efd",
+      "category": "start_fixed_visible",
+      "file": "data/stages/副本任务/新人救援.xml",
+      "source": "/GameStage/SubStage[7]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 6,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "775a715de73649fce316701d",
+      "fingerprint": "e87085a16504c509bb4379ca96a01389363fad3186c95c0afe6aaa92b5a5c84e",
+      "category": "start_fixed_visible",
+      "file": "data/stages/地下2层/禁区边缘.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3]",
+      "substage": 1,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "cfcb539fc60624a058760079",
+      "fingerprint": "8e0d06d46ad0fadd367444b13b44f58a835ba991e29041c363e5b478fbdace63",
+      "category": "start_fixed_visible",
+      "file": "data/stages/地下2层/禁区边缘.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[4]",
+      "substage": 1,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "3b452774d2fa0ee9754ec014",
+      "fingerprint": "9bb94a4ada66e008cd24f41fbf9b32d9c31881724057544515d6ad91ea010e9f",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[1]/BasicInformation[1]",
+      "substage": 0,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "88c6a09744f1327124097232",
+      "fingerprint": "81689f8012c65014854167c6e7a6278400f24b55678ce6e6afa482050d38a6e3",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 0,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "89cc7e4872924eb4657ac6c4",
+      "fingerprint": "81689f8012c65014854167c6e7a6278400f24b55678ce6e6afa482050d38a6e3",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 0,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "21448affbd3300529fcb7285",
+      "fingerprint": "32ce1796158ddf2f8753f2f6e9ba6ffa8bd7d4cf16d7fc4a0c2eceab2167a6a6",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[2]/EnemyGroup[1]/Enemy[1]",
+      "substage": 0,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "36266f6fe0d2f00337ba627d",
+      "fingerprint": "01a5e919189c3ed9f1be0c9a59ff183cce015adcc166e4bc7dea07c8190e0eab",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[2]/EnemyGroup[1]/Enemy[2]",
+      "substage": 0,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "f30e2ff5c6decbfe404741d0",
+      "fingerprint": "01a5e919189c3ed9f1be0c9a59ff183cce015adcc166e4bc7dea07c8190e0eab",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[2]/EnemyGroup[1]/Enemy[3]",
+      "substage": 0,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "6e5c676b2831ef3c5aac9412",
+      "fingerprint": "01a5e919189c3ed9f1be0c9a59ff183cce015adcc166e4bc7dea07c8190e0eab",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[2]/EnemyGroup[1]/Enemy[4]",
+      "substage": 0,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "1e24523a1d3056e3815d2922",
+      "fingerprint": "01a5e919189c3ed9f1be0c9a59ff183cce015adcc166e4bc7dea07c8190e0eab",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[3]/EnemyGroup[1]/Enemy[1]",
+      "substage": 0,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "ecbd0dc2bbcd49b7dab01e3a",
+      "fingerprint": "01a5e919189c3ed9f1be0c9a59ff183cce015adcc166e4bc7dea07c8190e0eab",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[3]/EnemyGroup[1]/Enemy[2]",
+      "substage": 0,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "d24607b5ebbcd0e3d4accaa7",
+      "fingerprint": "01a5e919189c3ed9f1be0c9a59ff183cce015adcc166e4bc7dea07c8190e0eab",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[3]/EnemyGroup[1]/Enemy[3]",
+      "substage": 0,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "ac5d41330ccac978158a519e",
+      "fingerprint": "01a5e919189c3ed9f1be0c9a59ff183cce015adcc166e4bc7dea07c8190e0eab",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[3]/EnemyGroup[1]/Enemy[4]",
+      "substage": 0,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "de36fa60da1c575509a0c558",
+      "fingerprint": "01a5e919189c3ed9f1be0c9a59ff183cce015adcc166e4bc7dea07c8190e0eab",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[4]/EnemyGroup[1]/Enemy[1]",
+      "substage": 0,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "61bff84b78be96f57539ba1f",
+      "fingerprint": "01a5e919189c3ed9f1be0c9a59ff183cce015adcc166e4bc7dea07c8190e0eab",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[4]/EnemyGroup[1]/Enemy[2]",
+      "substage": 0,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "2bde783fbd3d1be212b83a48",
+      "fingerprint": "01a5e919189c3ed9f1be0c9a59ff183cce015adcc166e4bc7dea07c8190e0eab",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[4]/EnemyGroup[1]/Enemy[3]",
+      "substage": 0,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "6f914d62f3e241a32457aea8",
+      "fingerprint": "01a5e919189c3ed9f1be0c9a59ff183cce015adcc166e4bc7dea07c8190e0eab",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[4]/EnemyGroup[1]/Enemy[4]",
+      "substage": 0,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "07809c475c963527f7a4c968",
+      "fingerprint": "516ed412d3d1880865bb91703792cf7d827537b8daea342369ce43871c438aec",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 1,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "00564e79d835225b9e9a4587",
+      "fingerprint": "516ed412d3d1880865bb91703792cf7d827537b8daea342369ce43871c438aec",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 1,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "67113e82a9b8cd85cb37d9be",
+      "fingerprint": "50789d9b90b55fc4d1597f0a9d815a24ca4c5f492c3c1266e60256a90cb7c12a",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[2]/EnemyGroup[1]/Enemy[1]",
+      "substage": 1,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "84c8320b95d94b028a229172",
+      "fingerprint": "50789d9b90b55fc4d1597f0a9d815a24ca4c5f492c3c1266e60256a90cb7c12a",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[2]/EnemyGroup[1]/Enemy[2]",
+      "substage": 1,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "48a948882cb00538cda30706",
+      "fingerprint": "50789d9b90b55fc4d1597f0a9d815a24ca4c5f492c3c1266e60256a90cb7c12a",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[2]/EnemyGroup[1]/Enemy[3]",
+      "substage": 1,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "60759d45bda8a919bd23559f",
+      "fingerprint": "50789d9b90b55fc4d1597f0a9d815a24ca4c5f492c3c1266e60256a90cb7c12a",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[2]/EnemyGroup[1]/Enemy[4]",
+      "substage": 1,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "fbbe056fe7c215b09c68091c",
+      "fingerprint": "50789d9b90b55fc4d1597f0a9d815a24ca4c5f492c3c1266e60256a90cb7c12a",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[3]/EnemyGroup[1]/Enemy[1]",
+      "substage": 1,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "df0b8c9f2c819f0023bb53c6",
+      "fingerprint": "50789d9b90b55fc4d1597f0a9d815a24ca4c5f492c3c1266e60256a90cb7c12a",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[3]/EnemyGroup[1]/Enemy[2]",
+      "substage": 1,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "9f3d1ef88b452cf8df11cc74",
+      "fingerprint": "50789d9b90b55fc4d1597f0a9d815a24ca4c5f492c3c1266e60256a90cb7c12a",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[3]/EnemyGroup[1]/Enemy[3]",
+      "substage": 1,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "a1cd0094052866ab88a96d85",
+      "fingerprint": "50789d9b90b55fc4d1597f0a9d815a24ca4c5f492c3c1266e60256a90cb7c12a",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[3]/EnemyGroup[1]/Enemy[4]",
+      "substage": 1,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "fb940a56c9e23a81998c2fa4",
+      "fingerprint": "50789d9b90b55fc4d1597f0a9d815a24ca4c5f492c3c1266e60256a90cb7c12a",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[4]/EnemyGroup[1]/Enemy[1]",
+      "substage": 1,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "d227ec76b72da955b21d1788",
+      "fingerprint": "50789d9b90b55fc4d1597f0a9d815a24ca4c5f492c3c1266e60256a90cb7c12a",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[4]/EnemyGroup[1]/Enemy[2]",
+      "substage": 1,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "62972f8dc41a1542d776732d",
+      "fingerprint": "50789d9b90b55fc4d1597f0a9d815a24ca4c5f492c3c1266e60256a90cb7c12a",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[4]/EnemyGroup[1]/Enemy[3]",
+      "substage": 1,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "cbddc61231cbd18e0537bdab",
+      "fingerprint": "50789d9b90b55fc4d1597f0a9d815a24ca4c5f492c3c1266e60256a90cb7c12a",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[4]/EnemyGroup[1]/Enemy[4]",
+      "substage": 1,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "b55e34615f22ea407553d027",
+      "fingerprint": "837b612584b6f59fc67cae11b3d642631e21369ba7484c96e6c8c71a0f9d5e26",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[3]/BasicInformation[1]",
+      "substage": 2,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "9273c4d06ba5873c16648edb",
+      "fingerprint": "65c7e10b63070e4ddb58addf6c975de65d36d3609c6d00ed76700e62281cab58",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 2,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "048a2a1f47de38fbf882d5cb",
+      "fingerprint": "65c7e10b63070e4ddb58addf6c975de65d36d3609c6d00ed76700e62281cab58",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 2,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "3d9c3f52d4dfc0988406e185",
+      "fingerprint": "eecbc5f818714cb8225e90859c7ae8470f019ce2cfc16adfccba09f93882eca2",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[2]/EnemyGroup[1]/Enemy[1]",
+      "substage": 2,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "1587a4461bea66c0a83171d3",
+      "fingerprint": "eecbc5f818714cb8225e90859c7ae8470f019ce2cfc16adfccba09f93882eca2",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[2]/EnemyGroup[1]/Enemy[2]",
+      "substage": 2,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "ff37c1594f3646f86737f911",
+      "fingerprint": "eecbc5f818714cb8225e90859c7ae8470f019ce2cfc16adfccba09f93882eca2",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[2]/EnemyGroup[1]/Enemy[3]",
+      "substage": 2,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "293461e9ca52fdce044fd637",
+      "fingerprint": "eecbc5f818714cb8225e90859c7ae8470f019ce2cfc16adfccba09f93882eca2",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[2]/EnemyGroup[1]/Enemy[4]",
+      "substage": 2,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "4695b9efe17db0f476f350d5",
+      "fingerprint": "eecbc5f818714cb8225e90859c7ae8470f019ce2cfc16adfccba09f93882eca2",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[3]/EnemyGroup[1]/Enemy[1]",
+      "substage": 2,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "c7955d647126a2b4137c0e35",
+      "fingerprint": "eecbc5f818714cb8225e90859c7ae8470f019ce2cfc16adfccba09f93882eca2",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[3]/EnemyGroup[1]/Enemy[2]",
+      "substage": 2,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "44b82c6784bb9937613e6c2c",
+      "fingerprint": "eecbc5f818714cb8225e90859c7ae8470f019ce2cfc16adfccba09f93882eca2",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[3]/EnemyGroup[1]/Enemy[3]",
+      "substage": 2,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "ecc392f9786d60a3a1aae064",
+      "fingerprint": "eecbc5f818714cb8225e90859c7ae8470f019ce2cfc16adfccba09f93882eca2",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[3]/EnemyGroup[1]/Enemy[4]",
+      "substage": 2,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "8a7dc868aae11ba880519b4f",
+      "fingerprint": "eecbc5f818714cb8225e90859c7ae8470f019ce2cfc16adfccba09f93882eca2",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[4]/EnemyGroup[1]/Enemy[1]",
+      "substage": 2,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "ee09b17e2d2d11246febd872",
+      "fingerprint": "eecbc5f818714cb8225e90859c7ae8470f019ce2cfc16adfccba09f93882eca2",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[4]/EnemyGroup[1]/Enemy[2]",
+      "substage": 2,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "41072495186ba4eafcc2e69b",
+      "fingerprint": "eecbc5f818714cb8225e90859c7ae8470f019ce2cfc16adfccba09f93882eca2",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[4]/EnemyGroup[1]/Enemy[3]",
+      "substage": 2,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "e35fbb7685db7f06e61d629b",
+      "fingerprint": "eecbc5f818714cb8225e90859c7ae8470f019ce2cfc16adfccba09f93882eca2",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[4]/EnemyGroup[1]/Enemy[4]",
+      "substage": 2,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "aaedee8f4604cb91d7773752",
+      "fingerprint": "50789d9b90b55fc4d1597f0a9d815a24ca4c5f492c3c1266e60256a90cb7c12a",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 3,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "49ecc0a68288b20697e5824e",
+      "fingerprint": "50789d9b90b55fc4d1597f0a9d815a24ca4c5f492c3c1266e60256a90cb7c12a",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 3,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "b2d34b55165024d62e1a9fca",
+      "fingerprint": "50789d9b90b55fc4d1597f0a9d815a24ca4c5f492c3c1266e60256a90cb7c12a",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3]",
+      "substage": 3,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "062da4ec9cbba72eb2b8c2ab",
+      "fingerprint": "50789d9b90b55fc4d1597f0a9d815a24ca4c5f492c3c1266e60256a90cb7c12a",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[4]",
+      "substage": 3,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "bcce6d37cd70aa3927769ac6",
+      "fingerprint": "50789d9b90b55fc4d1597f0a9d815a24ca4c5f492c3c1266e60256a90cb7c12a",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[2]/EnemyGroup[1]/Enemy[1]",
+      "substage": 3,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "c534e98b0f7fbf729e8dee2e",
+      "fingerprint": "50789d9b90b55fc4d1597f0a9d815a24ca4c5f492c3c1266e60256a90cb7c12a",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[2]/EnemyGroup[1]/Enemy[2]",
+      "substage": 3,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "6655b2d09c0e1c7a2ea685ab",
+      "fingerprint": "50789d9b90b55fc4d1597f0a9d815a24ca4c5f492c3c1266e60256a90cb7c12a",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[2]/EnemyGroup[1]/Enemy[3]",
+      "substage": 3,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "b6c916d7dc7a38ed9ecb2fe7",
+      "fingerprint": "50789d9b90b55fc4d1597f0a9d815a24ca4c5f492c3c1266e60256a90cb7c12a",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[2]/EnemyGroup[1]/Enemy[4]",
+      "substage": 3,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "fce30c277c5cc324059f9411",
+      "fingerprint": "50789d9b90b55fc4d1597f0a9d815a24ca4c5f492c3c1266e60256a90cb7c12a",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[3]/EnemyGroup[1]/Enemy[1]",
+      "substage": 3,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "3293a4f4c318396090d7298c",
+      "fingerprint": "50789d9b90b55fc4d1597f0a9d815a24ca4c5f492c3c1266e60256a90cb7c12a",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[3]/EnemyGroup[1]/Enemy[2]",
+      "substage": 3,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "f0487748f67df9c28efe1c1b",
+      "fingerprint": "50789d9b90b55fc4d1597f0a9d815a24ca4c5f492c3c1266e60256a90cb7c12a",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[3]/EnemyGroup[1]/Enemy[3]",
+      "substage": 3,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "28183408b05c8c66614da93f",
+      "fingerprint": "50789d9b90b55fc4d1597f0a9d815a24ca4c5f492c3c1266e60256a90cb7c12a",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[3]/EnemyGroup[1]/Enemy[4]",
+      "substage": 3,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "4c4c028527a46e91b3257922",
+      "fingerprint": "9bb94a4ada66e008cd24f41fbf9b32d9c31881724057544515d6ad91ea010e9f",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[5]/BasicInformation[1]",
+      "substage": 4,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "64898e1bec8bac99238b41de",
+      "fingerprint": "01a5e919189c3ed9f1be0c9a59ff183cce015adcc166e4bc7dea07c8190e0eab",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 4,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "25ade495aaae989742d0880a",
+      "fingerprint": "01a5e919189c3ed9f1be0c9a59ff183cce015adcc166e4bc7dea07c8190e0eab",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 4,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "2ef51bbd51ed6790ddadd83c",
+      "fingerprint": "01a5e919189c3ed9f1be0c9a59ff183cce015adcc166e4bc7dea07c8190e0eab",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3]",
+      "substage": 4,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "b089da09fc8fb06e84ae0d1b",
+      "fingerprint": "01a5e919189c3ed9f1be0c9a59ff183cce015adcc166e4bc7dea07c8190e0eab",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[4]",
+      "substage": 4,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "fb207f4e8ae37cf3ff8ade08",
+      "fingerprint": "01a5e919189c3ed9f1be0c9a59ff183cce015adcc166e4bc7dea07c8190e0eab",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[2]/EnemyGroup[1]/Enemy[1]",
+      "substage": 4,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "66d6211dd9968b4191eb7d8d",
+      "fingerprint": "01a5e919189c3ed9f1be0c9a59ff183cce015adcc166e4bc7dea07c8190e0eab",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[2]/EnemyGroup[1]/Enemy[2]",
+      "substage": 4,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "3838c8858944677607b050fb",
+      "fingerprint": "01a5e919189c3ed9f1be0c9a59ff183cce015adcc166e4bc7dea07c8190e0eab",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[2]/EnemyGroup[1]/Enemy[3]",
+      "substage": 4,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "bd478769da076c0110f9a928",
+      "fingerprint": "01a5e919189c3ed9f1be0c9a59ff183cce015adcc166e4bc7dea07c8190e0eab",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[2]/EnemyGroup[1]/Enemy[4]",
+      "substage": 4,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "63292ad13a8d7dcf573bb109",
+      "fingerprint": "01a5e919189c3ed9f1be0c9a59ff183cce015adcc166e4bc7dea07c8190e0eab",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[3]/EnemyGroup[1]/Enemy[1]",
+      "substage": 4,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "8470d454034428fb44b51f02",
+      "fingerprint": "01a5e919189c3ed9f1be0c9a59ff183cce015adcc166e4bc7dea07c8190e0eab",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[3]/EnemyGroup[1]/Enemy[2]",
+      "substage": 4,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "4c664959c62977457f1f1698",
+      "fingerprint": "01a5e919189c3ed9f1be0c9a59ff183cce015adcc166e4bc7dea07c8190e0eab",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[3]/EnemyGroup[1]/Enemy[3]",
+      "substage": 4,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "311e29097b6f9700fa468596",
+      "fingerprint": "01a5e919189c3ed9f1be0c9a59ff183cce015adcc166e4bc7dea07c8190e0eab",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[3]/EnemyGroup[1]/Enemy[4]",
+      "substage": 4,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "cf734489d86c0b5c02f5781a",
+      "fingerprint": "01a5e919189c3ed9f1be0c9a59ff183cce015adcc166e4bc7dea07c8190e0eab",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[4]/EnemyGroup[1]/Enemy[1]",
+      "substage": 4,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "627f28c60badb487dd356ae9",
+      "fingerprint": "01a5e919189c3ed9f1be0c9a59ff183cce015adcc166e4bc7dea07c8190e0eab",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[4]/EnemyGroup[1]/Enemy[2]",
+      "substage": 4,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "a35581b228120f0549c205b1",
+      "fingerprint": "01a5e919189c3ed9f1be0c9a59ff183cce015adcc166e4bc7dea07c8190e0eab",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[4]/EnemyGroup[1]/Enemy[3]",
+      "substage": 4,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "cb6dac9a7f389962e728ad1a",
+      "fingerprint": "01a5e919189c3ed9f1be0c9a59ff183cce015adcc166e4bc7dea07c8190e0eab",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[4]/EnemyGroup[1]/Enemy[4]",
+      "substage": 4,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "e03c52ceccc9b2f5b3144472",
+      "fingerprint": "01a5e919189c3ed9f1be0c9a59ff183cce015adcc166e4bc7dea07c8190e0eab",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/地下2层/被偷袭的基地.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[4]/EnemyGroup[1]/Enemy[5]",
+      "substage": 4,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "37245f0bf9bbe34243284e7b",
+      "fingerprint": "8cbcfd33b50ead6911da4a4967a150ad3d3f6471500e1e05f4694c530a5d89b6",
+      "category": "legacy_front",
+      "file": "data/stages/地下2层/诺亚前线基地兵工厂.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 0,
+      "reason": "冻结 main 已有 front 配置；候选引擎统一实时视口/玩家选点，原生待核；新增 front 仍须审阅。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "c3e392fc7150390163edc3d4",
+      "fingerprint": "64d038b2d80f9cb26f748c4be77ec5e7acf9b3cec1efca59a582d770b9b16e20",
+      "category": "legacy_front",
+      "file": "data/stages/地下2层/诺亚前线基地兵工厂.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3]",
+      "substage": 1,
+      "reason": "冻结 main 已有 front 配置；候选引擎统一实时视口/玩家选点，原生待核；新增 front 仍须审阅。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "fb8194f9509f270c917f8720",
+      "fingerprint": "c28155e141a7fed1da64f3c460159f6846181bae2e1c04037dde5543878b1dff",
+      "category": "legacy_front",
+      "file": "data/stages/地下2层/诺亚前线基地兵工厂.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 3,
+      "reason": "冻结 main 已有 front 配置；候选引擎统一实时视口/玩家选点，原生待核；新增 front 仍须审阅。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "be8ca48eda377b97c1e51d1c",
+      "fingerprint": "bcdb4bac1b898d8e7d9393037333fc96d2354ff7eea17751973dee9cf6705f31",
+      "category": "legacy_front",
+      "file": "data/stages/地下2层/诺亚前线基地兵工厂.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[5]",
+      "substage": 3,
+      "reason": "冻结 main 已有 front 配置；候选引擎统一实时视口/玩家选点，原生待核；新增 front 仍须审阅。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "a805353583864e23cf4014db",
+      "fingerprint": "bcdb4bac1b898d8e7d9393037333fc96d2354ff7eea17751973dee9cf6705f31",
+      "category": "legacy_front",
+      "file": "data/stages/地下2层/诺亚前线基地兵工厂.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[6]",
+      "substage": 3,
+      "reason": "冻结 main 已有 front 配置；候选引擎统一实时视口/玩家选点，原生待核；新增 front 仍须审阅。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "7f0a079156f1a60b9beafccd",
+      "fingerprint": "f507a7e658101a8c060ee65c0b3e9dc789a36292f8418209cdb792c0820c7853",
+      "category": "start_fixed_visible",
+      "file": "data/stages/地下2层/诺亚前线基地兵工厂.xml",
+      "source": "/GameStage/SubStage[6]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 5,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "80e91d9549b66c8938afcaac",
+      "fingerprint": "76ed8f0d3735aeedfc13960543f93957f734744fde1dd6d1f91a5635f0f571b3",
+      "category": "start_fixed_visible",
+      "file": "data/stages/地下2层/诺亚前线基地兵工厂.xml",
+      "source": "/GameStage/SubStage[6]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3]",
+      "substage": 5,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "458801717eb74fff0f509cb6",
+      "fingerprint": "e127c35d42bee177b9ea3644de8de25fb8fb2403ca8c97ebe75352bfd9770d01",
+      "category": "start_fixed_visible",
+      "file": "data/stages/地下2层/诺亚前线基地兵工厂.xml",
+      "source": "/GameStage/SubStage[6]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[4]",
+      "substage": 5,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "ac3aeac622ed30150bc093a8",
+      "fingerprint": "fd983bbffc7a1c8cf9aae50b405c5c41a974588a80d9865f5d954f1033f2f444",
+      "category": "start_fixed_visible",
+      "file": "data/stages/地下2层/诺亚前线基地兵工厂.xml",
+      "source": "/GameStage/SubStage[6]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[5]",
+      "substage": 5,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "ca1916b69f5341076ea08ddf",
+      "fingerprint": "2d64433a28739e693c50b45d079e3efcdc9cdeb7b7cd02739c7dc9ae69486b7c",
+      "category": "legacy_front",
+      "file": "data/stages/地下2层/诺亚前线基地哨岗.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[4]",
+      "substage": 0,
+      "reason": "冻结 main 已有 front 配置；候选引擎统一实时视口/玩家选点，原生待核；新增 front 仍须审阅。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "20e5e8ff9fda233902bf3436",
+      "fingerprint": "2d64433a28739e693c50b45d079e3efcdc9cdeb7b7cd02739c7dc9ae69486b7c",
+      "category": "legacy_front",
+      "file": "data/stages/地下2层/诺亚前线基地哨岗.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[5]",
+      "substage": 0,
+      "reason": "冻结 main 已有 front 配置；候选引擎统一实时视口/玩家选点，原生待核；新增 front 仍须审阅。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "3fd16722c11bf2d7ec2beb7a",
+      "fingerprint": "2d64433a28739e693c50b45d079e3efcdc9cdeb7b7cd02739c7dc9ae69486b7c",
+      "category": "legacy_front",
+      "file": "data/stages/地下2层/诺亚前线基地哨岗.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[6]",
+      "substage": 0,
+      "reason": "冻结 main 已有 front 配置；候选引擎统一实时视口/玩家选点，原生待核；新增 front 仍须审阅。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "767a1c6f7debd99b2e2381dc",
+      "fingerprint": "2d64433a28739e693c50b45d079e3efcdc9cdeb7b7cd02739c7dc9ae69486b7c",
+      "category": "legacy_front",
+      "file": "data/stages/地下2层/诺亚前线基地哨岗.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[7]",
+      "substage": 0,
+      "reason": "冻结 main 已有 front 配置；候选引擎统一实时视口/玩家选点，原生待核；新增 front 仍须审阅。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "9ef7f7d37f6baa00664d9e9b",
+      "fingerprint": "fe6fdaf539be504e2ef6797a4495295e5b0e0843e1eba677de8d19058c1a16bf",
+      "category": "legacy_front",
+      "file": "data/stages/地下2层/诺亚前线基地哨岗.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 4,
+      "reason": "冻结 main 已有 front 配置；候选引擎统一实时视口/玩家选点，原生待核；新增 front 仍须审阅。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "77dff202ffe07d38b93085ec",
+      "fingerprint": "3bbf2384282f6277de7d1f9e7f5a3eb0ddfec62dd4369003ffa8d5121aaee48b",
+      "category": "start_fixed_visible",
+      "file": "data/stages/地下2层/诺亚前线基地哨岗.xml",
+      "source": "/GameStage/SubStage[6]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 6,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "2248560f1b8ff865ce95b689",
+      "fingerprint": "04678be96dbd239ef7c33e76cf5c78db8fc557fa0950195117d187f4aa15eb95",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/坠毁战舰/坠毁的飞船入口.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 0,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "dcbbaca9842d182a2ec5c2b3",
+      "fingerprint": "344ef839fe065071fbb3cb311d98910d07cbee3df4cebe4fa085e13488926a09",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/坠毁战舰/坠毁的飞船入口.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 0,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "66b4ac631db34038220d5d4b",
+      "fingerprint": "344ef839fe065071fbb3cb311d98910d07cbee3df4cebe4fa085e13488926a09",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/坠毁战舰/坠毁的飞船入口.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3]",
+      "substage": 0,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "21f89d558f55246377990fdc",
+      "fingerprint": "344ef839fe065071fbb3cb311d98910d07cbee3df4cebe4fa085e13488926a09",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/坠毁战舰/坠毁的飞船入口.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[4]",
+      "substage": 0,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "6fe4917f632356ac44a63c40",
+      "fingerprint": "04678be96dbd239ef7c33e76cf5c78db8fc557fa0950195117d187f4aa15eb95",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/坠毁战舰/坠毁的飞船入口.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[2]/EnemyGroup[1]/Enemy[1]",
+      "substage": 0,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "4579abd07a55581fce2c667f",
+      "fingerprint": "344ef839fe065071fbb3cb311d98910d07cbee3df4cebe4fa085e13488926a09",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/坠毁战舰/坠毁的飞船入口.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[2]/EnemyGroup[1]/Enemy[2]",
+      "substage": 0,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "decf801ec2dcce40828cc9ca",
+      "fingerprint": "344ef839fe065071fbb3cb311d98910d07cbee3df4cebe4fa085e13488926a09",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/坠毁战舰/坠毁的飞船入口.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[2]/EnemyGroup[1]/Enemy[3]",
+      "substage": 0,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "22755cbc175b413348d7452a",
+      "fingerprint": "344ef839fe065071fbb3cb311d98910d07cbee3df4cebe4fa085e13488926a09",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/坠毁战舰/坠毁的飞船入口.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[2]/EnemyGroup[1]/Enemy[4]",
+      "substage": 0,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "8939d68ca13992e39c52dd02",
+      "fingerprint": "04678be96dbd239ef7c33e76cf5c78db8fc557fa0950195117d187f4aa15eb95",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/坠毁战舰/坠毁的飞船入口.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[3]/EnemyGroup[1]/Enemy[1]",
+      "substage": 0,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "20a2ea7a6dec75e553dcfdc0",
+      "fingerprint": "344ef839fe065071fbb3cb311d98910d07cbee3df4cebe4fa085e13488926a09",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/坠毁战舰/坠毁的飞船入口.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[3]/EnemyGroup[1]/Enemy[2]",
+      "substage": 0,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "da1b8b1f90b13c84a0a78aef",
+      "fingerprint": "344ef839fe065071fbb3cb311d98910d07cbee3df4cebe4fa085e13488926a09",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/坠毁战舰/坠毁的飞船入口.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[3]/EnemyGroup[1]/Enemy[3]",
+      "substage": 0,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "9d42e5e30b68ea5ace7f2251",
+      "fingerprint": "344ef839fe065071fbb3cb311d98910d07cbee3df4cebe4fa085e13488926a09",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/坠毁战舰/坠毁的飞船入口.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[3]/EnemyGroup[1]/Enemy[4]",
+      "substage": 0,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "f488dd5a9bb55922b0bfaa8f",
+      "fingerprint": "04678be96dbd239ef7c33e76cf5c78db8fc557fa0950195117d187f4aa15eb95",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/坠毁战舰/坠毁的飞船入口.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[3]/EnemyGroup[1]/Enemy[5]",
+      "substage": 0,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "79fba0176b415953ade6c8cf",
+      "fingerprint": "04678be96dbd239ef7c33e76cf5c78db8fc557fa0950195117d187f4aa15eb95",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/坠毁战舰/坠毁的飞船外围.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 4,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "c55ed64b9fa990ae48c34630",
+      "fingerprint": "344ef839fe065071fbb3cb311d98910d07cbee3df4cebe4fa085e13488926a09",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/坠毁战舰/坠毁的飞船外围.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 4,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "36f7c8cce3dc69a0bbb2e00e",
+      "fingerprint": "344ef839fe065071fbb3cb311d98910d07cbee3df4cebe4fa085e13488926a09",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/坠毁战舰/坠毁的飞船外围.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3]",
+      "substage": 4,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "c59a1e1b06dd1d3244354c96",
+      "fingerprint": "344ef839fe065071fbb3cb311d98910d07cbee3df4cebe4fa085e13488926a09",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/坠毁战舰/坠毁的飞船外围.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[4]",
+      "substage": 4,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "88591d03ada219b71ea30372",
+      "fingerprint": "04678be96dbd239ef7c33e76cf5c78db8fc557fa0950195117d187f4aa15eb95",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/坠毁战舰/坠毁的飞船外围.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[2]/EnemyGroup[1]/Enemy[1]",
+      "substage": 4,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "7d8bfdfe81867529ec5205c7",
+      "fingerprint": "344ef839fe065071fbb3cb311d98910d07cbee3df4cebe4fa085e13488926a09",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/坠毁战舰/坠毁的飞船外围.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[2]/EnemyGroup[1]/Enemy[2]",
+      "substage": 4,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "2090e64f5d127dc1dc5748c8",
+      "fingerprint": "344ef839fe065071fbb3cb311d98910d07cbee3df4cebe4fa085e13488926a09",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/坠毁战舰/坠毁的飞船外围.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[2]/EnemyGroup[1]/Enemy[3]",
+      "substage": 4,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "a1300c812394958debbd8f6b",
+      "fingerprint": "344ef839fe065071fbb3cb311d98910d07cbee3df4cebe4fa085e13488926a09",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/坠毁战舰/坠毁的飞船外围.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[2]/EnemyGroup[1]/Enemy[4]",
+      "substage": 4,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "57a7dea61549cfc5375e0ae6",
+      "fingerprint": "04678be96dbd239ef7c33e76cf5c78db8fc557fa0950195117d187f4aa15eb95",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/坠毁战舰/坠毁的飞船外围.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[3]/EnemyGroup[1]/Enemy[1]",
+      "substage": 4,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "ec41712c5b8b1124dde69e96",
+      "fingerprint": "344ef839fe065071fbb3cb311d98910d07cbee3df4cebe4fa085e13488926a09",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/坠毁战舰/坠毁的飞船外围.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[3]/EnemyGroup[1]/Enemy[2]",
+      "substage": 4,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "5e9916aa066ea194a24aa50a",
+      "fingerprint": "344ef839fe065071fbb3cb311d98910d07cbee3df4cebe4fa085e13488926a09",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/坠毁战舰/坠毁的飞船外围.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[3]/EnemyGroup[1]/Enemy[3]",
+      "substage": 4,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "51a9ab18d053e263a7e45cec",
+      "fingerprint": "344ef839fe065071fbb3cb311d98910d07cbee3df4cebe4fa085e13488926a09",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/坠毁战舰/坠毁的飞船外围.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[3]/EnemyGroup[1]/Enemy[4]",
+      "substage": 4,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "0e697bd3228e03caf1e30263",
+      "fingerprint": "04678be96dbd239ef7c33e76cf5c78db8fc557fa0950195117d187f4aa15eb95",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/坠毁战舰/坠毁的飞船外围.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[3]/EnemyGroup[1]/Enemy[5]",
+      "substage": 4,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "1818603e471f51d1e3ba67c8",
+      "fingerprint": "c2152a1918df58e24c0ac8b7f6678b78f54e8282553058aa0e3ae5de3ea41913",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地房顶/军阀前线基地.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "86e4366676839ca695bc34fe",
+      "fingerprint": "de8a30064b684d086f163f38dd870c0704c278c5992c14c3c9df5351d6eada08",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地房顶/军阀据点.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "3b338d762b94fbcad909c394",
+      "fingerprint": "2873623de345339f5e6340eb77c57a7563d0391467ebd684e3781d76c71f69ff",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地房顶/军阀据点.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "7a0e0bdcaf137df687974774",
+      "fingerprint": "bef866c71f0ee85e702121964e4c6afd8fb37c7518f12a984d7ce181a6778392",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地房顶/军阀秘密基地.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 0,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "15a519cefb407a72cb6f4321",
+      "fingerprint": "333367839af4f6c1dd442a223d2d18b46180b8f01ccc0de9fc9cb0c4a5f01457",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地房顶/军阀秘密基地.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 1,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "8d72baf3bfb37c092cf7f126",
+      "fingerprint": "da88b47e6a0ec46506b9fc3aac559ce1ebc17def05b84fd3830fad6755391243",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地房顶/军阀秘密基地.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 1,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "f2ab34acbcf4a81d2910f1ce",
+      "fingerprint": "3cd511515eb3815c6ad30b74eede4ebfb996272e2151b225faf1d740241a915d",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地房顶/军阀秘密基地.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3]",
+      "substage": 1,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "6d66ac2749ccdbe99cdf0530",
+      "fingerprint": "4de2d318ad6a240f155d1e1dca0bfddc2b6823b47d75c2ee1bf1142f9c40b728",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地房顶/军阀秘密基地.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 4,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "24209533501860fcde554910",
+      "fingerprint": "1852fb3845a4736aad483f0af637859f20e1ccc0cd033a0f221e23ccb7d46cfb",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地房顶/基地.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "07eb3132de7c498a0745c53c",
+      "fingerprint": "d1262810c5fad452649bde4a454dbeb17b64d8a44854fa751f62f8471191ba80",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地房顶/基地.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[4]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "08fe8e8401ea263f13289c4e",
+      "fingerprint": "9cdcbfd6aa820e73eef015a72ca8ab2fb5580cf2db2ee3d22a9c7424d739a405",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地房顶/基地.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 4,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "89035343ac949b74f4bf9b3a",
+      "fingerprint": "01115eb6549a8be2168a919449c0a25e6019b14300f775dc23f2652ccffa4b75",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地房顶/基地.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 4,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "9937971e659055e4cae84364",
+      "fingerprint": "caa338a10c3bcbc1a3a598f4d583c98250e31c4833bcd7dd2b58ee1f7078cc7c",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地房顶/基地.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3]",
+      "substage": 4,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "81bfb35e318a975caf6b4915",
+      "fingerprint": "b09e59ac7d4c531bee1bcc0b5f5e2e94ae7f4a11fc2aed3941eb85d662186564",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地房顶/基地.xml",
+      "source": "/GameStage/SubStage[6]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 5,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "20e9c9de2c3d9a1e2f61f04f",
+      "fingerprint": "b479fc7d3910495c6ee450e16de0d3a6060d42833dd23a15254336751eaac922",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地房顶/基地.xml",
+      "source": "/GameStage/SubStage[6]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 5,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "bf269cf1efc35ac3a3f72c25",
+      "fingerprint": "0f5b9a2d7c41b82b0215ff1bd572e167716b248f88201486537965efa57a711e",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地房顶/基地.xml",
+      "source": "/GameStage/SubStage[6]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3]",
+      "substage": 5,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "f183244434f803dc683a49bf",
+      "fingerprint": "7cacec06ff559c458f83671bf0bbcbd7f9ab7322196f2a598cad95b331ad4fd4",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地房顶/基地.xml",
+      "source": "/GameStage/SubStage[7]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 6,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "ecda25e00a852dbabd5ddb14",
+      "fingerprint": "3129e7608246ef5316a8b13e6d7a74a4532ddc84edc818beb43a884f41ff3f5e",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地房顶/基地.xml",
+      "source": "/GameStage/SubStage[7]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 6,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "316e7dd3a6a00df1eda09beb",
+      "fingerprint": "a654a427b64e01b4b59ceb4710d2f11448ef9c6ecab20dc5d3f02c881a1b56f9",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地房顶/基地.xml",
+      "source": "/GameStage/SubStage[7]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3]",
+      "substage": 6,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "d5718dff95f18f4957470ce1",
+      "fingerprint": "311e219413a919ef2db7cc07bb899b392542bf51ce3372497f086936f936d369",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地房顶/基地.xml",
+      "source": "/GameStage/SubStage[8]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 7,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "a0e24ab0dd9b74e6fe40036c",
+      "fingerprint": "9136a56b082f099916fe430728aed8d559424e17358b17b08164035adcd1d4ed",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地房顶/基地.xml",
+      "source": "/GameStage/SubStage[8]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 7,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "f30b4fecd340286bfc05d805",
+      "fingerprint": "30f4d744c006396d79a2d3b1be395841fcf90aba25e5328a1cf27afd7e2cd43f",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地房顶/残垣断壁.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 2,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "b1ea5e9c996caf5c68c7cd9d",
+      "fingerprint": "3576c7a1de441a0f6fdedcdb57fb88cb9da0bba926132349a866aa3d358be137",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地房顶/残垣断壁.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 2,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "4cdfa0a859c9f274ba8026ad",
+      "fingerprint": "868ba24d55f16f0e61998bcea0accc9981b293d32c9cba266139c6c71db3e3f9",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地房顶/残垣断壁.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3]",
+      "substage": 2,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "ae56caa6bcc7edd16d235b68",
+      "fingerprint": "c79164b315957f142964d7e35c4365821188b780692e4d566faca305feb64bed",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地房顶/残垣断壁.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[4]",
+      "substage": 2,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "7380c79522c688e063c7eca1",
+      "fingerprint": "6d9e2f265b6d5785f0ba8dad2a248d93f49a5bbbc7bbcf1e2d5c3010f69d6a6f",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地房顶/残垣断壁.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "0d4a696b1e08765469070ef4",
+      "fingerprint": "b39588193fb4f8533bd8fdd2bb3d45c76a7aecf70927b56c93f81a522486efc5",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地房顶/残垣断壁.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "30d6fcb963081cf1a423161a",
+      "fingerprint": "80e5cc4b1f77286c06362e714b7dec7fe81f430c8f7a437934edd775ffc39fef",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地房顶/残垣断壁.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 4,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "77d5cd25453a1bd3439d0189",
+      "fingerprint": "a1f2e2f5cfe3e532bc5af009c15507b4e917a1efbf0fcbfe03baf90b1affb643",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地房顶/残垣断壁.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3]",
+      "substage": 4,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "13388d049c599ba8ee7b4ad4",
+      "fingerprint": "90b0f80e23ca55c7b61dea32fa6e7adbc695451b466f8ec64ab50b3b76d6296a",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地房顶/残垣断壁.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[4]",
+      "substage": 4,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "1db4c67cbe496fb9ac0fda7a",
+      "fingerprint": "4a402ce1bc089fdafba5f0ed7de8d0fa418bccd4fe8ff2e3b0180674a948a90b",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地房顶/难民营地.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 0,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "ed1e82244da4d64720a9e93a",
+      "fingerprint": "a0df5fd7fc7e73b826ae60ba21f0e289dd8ca0e96da0a64c77e492a06e9a9e92",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地房顶/难民营地.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 0,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "bc330165885c42228ca7092d",
+      "fingerprint": "c63f62fffbf22af34bc1935207e93fcc335d20f959f6388362432f382788b94b",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地房顶/难民营地.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3]",
+      "substage": 0,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "4c37e1b4f18f79dc991d79c3",
+      "fingerprint": "64b63cb19d264e6a5bffef50033217c3f0dc65ff3159c1cd446c06ab06a6c35d",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地房顶/难民营地.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 1,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "f18e087b28ca20767a83f5c7",
+      "fingerprint": "e0df2238e9ec62d900de3fa5fc276d8f54ea2223988197230783f293b2add175",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地房顶/难民营地.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 1,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "aa403d3c37c97ab85ecb76f1",
+      "fingerprint": "2ff08db1c3a4fe402e5b611527fcd37288064e79cca05056a1f36c5bc92a371f",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/A兵团试炼场.xml",
+      "source": "/GameStage/SubStage[6]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 5,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "28a70bc76c110f0c528197c2",
+      "fingerprint": "399f4ed7fb78c82eced5229f39484b08674a86106365d874701fc581cdc566b1",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/压制摇滚公园.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 4,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "6f1906ab4f3bb63b614181b7",
+      "fingerprint": "a7b4a3c60753418e3b94568f547fa79cdd643c893ab75610b24076a76434a4f0",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/压制摇滚公园.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 4,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "decbee2400aca08882c20d0e",
+      "fingerprint": "0763ceb08e88039907c15fd1c9e967ea32a4e9bf1e8a276b3a8c88ab51648279",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/压制摇滚公园.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3]",
+      "substage": 4,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "17ddf273ceeea6fcc4acc0de",
+      "fingerprint": "6c0def883a3cb37c3f385ba5318819fcbf9c880d3a6885a31209a4d4a29dfcf4",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/压制摇滚公园.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[4]",
+      "substage": 4,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "2109fa997753484eb616d396",
+      "fingerprint": "ac1fded08a7b85bae6a51e96e31c7387cc1825ba98806b10b42f167c60a34b7b",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/压制摇滚公园.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[5]",
+      "substage": 4,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "4a53c5bb973606b1e1a659df",
+      "fingerprint": "7e03a02f93e7019d4c4c3c4d05244c7514a20180dad7f09a28b487f3428030a4",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/压制摇滚公园.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[6]",
+      "substage": 4,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "d0cb9c9c30858ed9a2304334",
+      "fingerprint": "20d4a34d20b780be591da4df5b10fa4eca49ee0dd16159b27726dd2008ffd100",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/压制摇滚公园.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[7]",
+      "substage": 4,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "b0bea8c645e0b80b770d1eb7",
+      "fingerprint": "ebe10085fd367ea41c7fc8bb1280452bd6e5ea53291b2752cadec7895a27c6e3",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/堕落城下水道入口.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 0,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "21116d22880a1d9450116d96",
+      "fingerprint": "2f3c4994aa61ba6f83b193bb04b7a5f27f5d8a61beb2d868579df19960710376",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/堕落城下水道入口.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 0,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "915913ae7642c657bf5a8d38",
+      "fingerprint": "f620f25e5c244a161745a92c8e707a5dcbc3859da11bb0f077317ab87f434ec3",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/堕落城下水道入口.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3]",
+      "substage": 0,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "bb2d52cd647675e6ac3d02dc",
+      "fingerprint": "7860186cdb09c1722590af07e90599fc4009f5412e8e404c17feb1716b157de3",
+      "category": "legacy_front",
+      "file": "data/stages/基地车库/堕落城下水道入口.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[4]",
+      "substage": 0,
+      "reason": "冻结 main 已有 front 配置；候选引擎统一实时视口/玩家选点，原生待核；新增 front 仍须审阅。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "7ee8eb0a4fd28ce944edf489",
+      "fingerprint": "7860186cdb09c1722590af07e90599fc4009f5412e8e404c17feb1716b157de3",
+      "category": "legacy_front",
+      "file": "data/stages/基地车库/堕落城下水道入口.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[5]",
+      "substage": 0,
+      "reason": "冻结 main 已有 front 配置；候选引擎统一实时视口/玩家选点，原生待核；新增 front 仍须审阅。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "c151636f5810804b5f94757d",
+      "fingerprint": "2c9e6b619ca39bc18b6cf85d459397ee73b3f1735e740c1c38a9e4a54fc5b4c5",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/堕落城保卫战.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 1,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "c71a54a5fec2c824b84eb522",
+      "fingerprint": "a8e606f1ab2483b23d0dd07593505d5f2c36778df29e676e2dc794fcc7fcb040",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/堕落城保卫战.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 1,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "8dbde620197e4dd9a70f52d3",
+      "fingerprint": "359ed491fb7571826945e6aaec718e1bcb6278a256f3487264fe86db84d46a30",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/堕落城保卫战.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3]",
+      "substage": 1,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "83d8ca14623ab5f84e26a459",
+      "fingerprint": "67d93182b266f6014c04e34c909d4d7118c70875923ea623983e612adf812bba",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/堕落城保卫战.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[4]",
+      "substage": 1,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "1180aaa2aeeaa68428080d3a",
+      "fingerprint": "5a7d776b202a26e8f0911c29a7294f4f41dff1904b3ffbe6944f905855ba9f78",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/堕落城保卫战.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[5]",
+      "substage": 1,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "06038a9ed2337d5f43e3b5ac",
+      "fingerprint": "f05b9bcbbbdf9ad0f01557273d2f7d9079de30b700a5d38542fae0fcabe08cd6",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/堕落城保卫战.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[6]",
+      "substage": 1,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "45494792db91095f2004d6dd",
+      "fingerprint": "b195ac01e9d8a755af3401624ca43af2d7d54f7b13af0c772312de6b69e7267a",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/堕落城保卫战.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[7]",
+      "substage": 1,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "83782482857aa8b91b672722",
+      "fingerprint": "6c0391e3f6a0df43e1b15f98da11fd246c9c4b3b0f3bd608fb15256de5d30e49",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/堕落城保卫战.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[8]",
+      "substage": 1,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "348506757253e47a16542407",
+      "fingerprint": "efe980b1fc2195c89c5aace23e74e994d4a2680a045122c37f82fc7cc993bb73",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/堕落城保卫战.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 2,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "2664be7813e4015cd1bd9574",
+      "fingerprint": "fc8ac6c8256501a39a5adbcf8e2f95cba9cfd898caa3e4748274deef25c14cd5",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/堕落城保卫战.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 2,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "839173bc5ce9ae3013047a0a",
+      "fingerprint": "96a6e8ce864f5e9af00a8769eb7f826f5d6b00cc86054864afdfb5dd87527a44",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/堕落城保卫战.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[5]",
+      "substage": 2,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "bb2f6d71e17af48e1cd88c2e",
+      "fingerprint": "4dbc807e02bd76ac3f73b252e187d33bcdaaaf489bef75df6577ebbe0fb5b241",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/堕落城保卫战.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "edf644d7e536af26a158d861",
+      "fingerprint": "6031e33ca83a5c828b29c78867859f85e1d9c50f4d42fbda024ea0d91c735b25",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/堕落城保卫战.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "0259713b7f3eeefdf1c249eb",
+      "fingerprint": "301545b8556e5fdf8d2650153214a175e19fe2caceafd5403fb1f840f390f5ea",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/堕落城保卫战.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "e7b271160a73d88761aac6c5",
+      "fingerprint": "84ad5c5ab9c3233b626077dcbc3f4fb3ae157114b7aaf98ea6c48b99c18e9fa6",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/堕落城保卫战.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[4]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "74232922e5655c406ed15038",
+      "fingerprint": "4da6271b04b7fd4f09a61ed40b7d272f8d77486880cdbbae236187a9c95134da",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/堕落城保卫战.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[5]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "d9d33824d5214e219f554bba",
+      "fingerprint": "113e1e92a2f50cce3647f8922a2d4da76c42c12f108594db2963d0c8235bf22d",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/堕落城保卫战.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[6]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "404e48c958723c624dc5cca4",
+      "fingerprint": "499d434a1b94080724833c5c86e2c91d42b80ab68e310b42dd217a10fea05829",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/堕落城保卫战.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 4,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "f8ea01941e50f9e5a66f7eb7",
+      "fingerprint": "88070cd525617164d00b61fef4c6ac1d290fa7f91540b26d0d3e35c9b53d2316",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/堕落城保卫战.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3]",
+      "substage": 4,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "ee20f38769fc7df4fc3ce212",
+      "fingerprint": "75818be41376c9d67870f13ca34ff4404567322652d03cd8531a5e06d501ad72",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/堕落城保卫战.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[4]",
+      "substage": 4,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "f42e87e5c562402691acbca9",
+      "fingerprint": "70bb07637958c5299e7f566424f9b038896de9c7a325a8d5715b4ae916ffb1c2",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/堕落城保卫战.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[5]",
+      "substage": 4,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "d8c41b7c877251e180a6543f",
+      "fingerprint": "5e7af02420e0662997d3a00762662d2e9022cb030ccbebb4d1a92418b100ca2c",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/堕落城保卫战.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[7]",
+      "substage": 4,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "e436cd1dc8ffe847fafd1d8a",
+      "fingerprint": "a2aa0fd736606a03c52774bda47fa9f3dc0c9eb2df62f414996f934ced48f97a",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/大学城周边.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[5]",
+      "substage": 0,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "a552c31de229e0cb03c8be2e",
+      "fingerprint": "b72b81cf5decc9b6cc9ea0b3fc5d01f16d42ccdc7d97716085fafa82a1dd824b",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/大学城周边.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[6]",
+      "substage": 0,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "4193eafe73a6fa362400b2e9",
+      "fingerprint": "0eae1d9b4534ca09d7df21bc3e0e814b738a40d09609cb742a0c7e88d9934c1e",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/大学城周边.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "57f3e0a24fc780b50eb1efa3",
+      "fingerprint": "8369c035a3d997b4a05716ddc6508baf0bda404262e4c776b2875435f2c1fde4",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/大学城周边.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "dc9ef3adb337d5d9b9218cff",
+      "fingerprint": "f2268022d77e25a39e6655def70ee6cd6a0d0eea2bd2a06c82cb86f93cb663cf",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/大学城周边.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "50bc63c242d455dba096465c",
+      "fingerprint": "764acb4cda55dd2c0bc92bbb245389c41b689de28bc085308c07dedf1067596c",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/大学城周边.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[5]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "31efbf5eb6935a532431d784",
+      "fingerprint": "cefa0b7d23b76be3efd79c0210f6422130dff3c1b1d22a8febfbdb4cab75629a",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/基地车库/据点M.xml",
+      "source": "/GameStage/SubStage[2]/Instances[1]/Instance[1]",
+      "substage": 1,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "b0ad21357536c4bad25a3964",
+      "fingerprint": "5ea099277cda01b8f1e97fd81ade9632992d24200aa6406a8d68acb61a19d1aa",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/据点M.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 1,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "f963231ece8103982a1fc314",
+      "fingerprint": "7fb2d8b4ba8c6fbce54249ca719e5a71a4639f95549331fcca3f1604bbc422e9",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/基地车库/据点M.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[2]/EnemyGroup[1]/Enemy[4]",
+      "substage": 1,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "770a3cbc73870a1b30cfea49",
+      "fingerprint": "2c60de43b428eca87c0c475e66024fea58ffcf430ef44f932463c947415234ec",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/基地车库/据点M.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[2]/EnemyGroup[1]/Enemy[5]",
+      "substage": 1,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "f6916ab546205ab40c57110a",
+      "fingerprint": "6c25a7b5dd88a5b6bb4366b9d1e75562fb530dd9fcb1a1bbf528ce0e9f8700a1",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/基地车库/据点M.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[2]/EnemyGroup[1]/Enemy[6]",
+      "substage": 1,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "3ee348e27e59976cdb4bc5e4",
+      "fingerprint": "ce73ae12a2ecd3cab5fd37b259c7f2e1251982de6b3150381d2953f79edfb206",
+      "category": "legacy_front",
+      "file": "data/stages/基地车库/据点M.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 2,
+      "reason": "冻结 main 已有 front 配置；候选引擎统一实时视口/玩家选点，原生待核；新增 front 仍须审阅。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "f36d966c136d4757ecf71fd5",
+      "fingerprint": "1243b781dfd07b1c3ce8f8f60a63cdc1b1e325ee5c7a8cdeaa4c440db8dfaa23",
+      "category": "legacy_front",
+      "file": "data/stages/基地车库/据点M.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 2,
+      "reason": "冻结 main 已有 front 配置；候选引擎统一实时视口/玩家选点，原生待核；新增 front 仍须审阅。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "67e68ef3b759ff256cd309e1",
+      "fingerprint": "ce73ae12a2ecd3cab5fd37b259c7f2e1251982de6b3150381d2953f79edfb206",
+      "category": "legacy_front",
+      "file": "data/stages/基地车库/据点M.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3]",
+      "substage": 2,
+      "reason": "冻结 main 已有 front 配置；候选引擎统一实时视口/玩家选点，原生待核；新增 front 仍须审阅。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "a8cc032e9735c50fc40a19f9",
+      "fingerprint": "8e22eaa2590574cf4c60460764f9ea8a0d127c837643a0e661f127c21a97a1a4",
+      "category": "legacy_front",
+      "file": "data/stages/基地车库/摇滚公园.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[5]",
+      "substage": 3,
+      "reason": "冻结 main 已有 front 配置；候选引擎统一实时视口/玩家选点，原生待核；新增 front 仍须审阅。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "2645ff8c1c914a6ab468bfa4",
+      "fingerprint": "aec043913dc5fea2f1b3a6cf39b9bcb84c0613b1b2e0255536b552fde94ae304",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/摇滚公园.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 4,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending",
+      "reviewed_variants": [
+        {
+          "fingerprint": "399643c6bc55f09f92fb2dea598443a0768b40df2079a68cbf50294ccd7d24ce",
+          "review_status": "source-reviewed-native-pending",
+          "reason": "CFN-464 候选只将 PlayerX 1114→400：安全间距增加，但吉他 (1007,434) 仍落在1024/scale1左端视口；此精确候选变体保留已知可见风险，绝不声称完成凭空出现修复。须经本地采样及后续演出裁决。"
+        }
+      ]
+    },
+    {
+      "id": "6e955609b7899bb65f1663e1",
+      "fingerprint": "2f36898a8aa37c6a7b5f8aad6be5b02045cb0c755cb441d2739eb268d0c492d4",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/摇滚公园.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 4,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "a2d23ebaea44a60024cf7197",
+      "fingerprint": "3d663ffb5b2e2ec49891ebebe3adcbfa55c61417e553b1ab2d04ab7daad214c9",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/摇滚公园.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3]",
+      "substage": 4,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "aa6af449c33f6b2f752c5f94",
+      "fingerprint": "568634627bf505623e985b2c06475ac613ac272eaf6d3cbdb722f5acd62138d9",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/摇滚内战.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 0,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "3788764a1dd2623a84927dd9",
+      "fingerprint": "652d5ef54fd424234f982ae091be1f30b1f3523befc6b514c210791a936f9712",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/摇滚内战.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 1,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "c992eebf3b22bc06f122fdec",
+      "fingerprint": "7e8f45eea1332d8011f4f902e211f0e65f4cf3d2e3c59d36ed6efbd5d5116428",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/摇滚内战.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 2,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "1cf59492bfecfb1ba5d6eed7",
+      "fingerprint": "db923e98a000b7e8a6309f606b3152897c5d817fec9e0fcf09659f8e434217b9",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/摇滚内战.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 2,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "794ddfc4d711ca104dd30c6c",
+      "fingerprint": "774190f7c492f9cc8a4e7e15d5b864ba8b3bdd03de2a987a7a912d00f5af13fc",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/摇滚内战.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3]",
+      "substage": 2,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "b187ff0cd0eee2b4fbc31d02",
+      "fingerprint": "f4ea04632a457a9bc8ee910bebf0ba467657047e130d26a2a77339ba2b150074",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/摇滚内战.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[4]",
+      "substage": 2,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "987daa329e175e44b071ef25",
+      "fingerprint": "683b8f4bdcac1b7b9f761ef1ea16ef8e2729f107dea2f8112db267b17804b9a3",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/摇滚内战.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "eb26f25de675204ebeb1eecb",
+      "fingerprint": "652d5ef54fd424234f982ae091be1f30b1f3523befc6b514c210791a936f9712",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/摇滚内战.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "afb6aaf9690dd6f1c731d314",
+      "fingerprint": "d4c2c5c763bb01aa668b909cf5ead5a306728d45be8f43922aae7579c88ed314",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/摇滚内战.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "abec191f7afc594c3fa8ac5a",
+      "fingerprint": "bad063a325cb32c4fe68333286c9d290931cff4f7ff6a1bc0a37bd71af5a0480",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/摇滚内战.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 4,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "07f604a9e99e3c93c419ecb4",
+      "fingerprint": "9977d839f0342e61f6d8b70503441f5c2d2b430f5a312b4cebfd5b79e49200b4",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/摇滚内战.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 4,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "4c6e2e84009e0f586630bc1d",
+      "fingerprint": "7e8f45eea1332d8011f4f902e211f0e65f4cf3d2e3c59d36ed6efbd5d5116428",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/摇滚内战.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3]",
+      "substage": 4,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "65380ac4e0b0995afce7d105",
+      "fingerprint": "1a12482085e21f725b049c41341eeada608e40c30c2608ff8e22407013c3baac",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/摇滚内战.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[4]",
+      "substage": 4,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "1c29e6d7d17ebe5b08feef87",
+      "fingerprint": "fb8e36f6e8edc038f6fe42602b2ff7d0efe5147634f2021cfdc8807eb6a7284b",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/革命军哨所.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 0,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "0f31016ec815520e1ae0c0ba",
+      "fingerprint": "943d9bba04840e648bb22b1bb833208b6e512e8829ea2cda0a7d12eced9fd99a",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/革命军哨所.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[4]",
+      "substage": 0,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "0009725f053ec66f9ed294da",
+      "fingerprint": "d4d88fd866fbce4f9d6a8f091352e071ab160caab5baf2d3287f21c27ad52fb4",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/革命军哨所.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 1,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "ee3b36d0f74bd86a4f709066",
+      "fingerprint": "83b2b5a86cf94d9e585b5c6491df5aadede8e5e15dfb0c5e7f996c13ffab2909",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/革命军哨所.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3]",
+      "substage": 1,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "7ff09971b9042ef5e9c2c13c",
+      "fingerprint": "19ce737a060201138bf27ddc6d992b3061881b3fe57bf4902adb1686dc3b5a40",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/革命军哨所.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[4]",
+      "substage": 1,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "f2c344a8997dfc87840b9bd6",
+      "fingerprint": "638ead762fe8dadde844aa867d307d0d47833fd2efaa45c0568b1c1821140f91",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/黑铁会.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 0,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "0e2a84360f6021326de1e344",
+      "fingerprint": "9d549d123ca63a5ae311d30787950c1783a80578877a4ae8025cfb665ae35ee1",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/黑铁会.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 0,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "0be48ac0d0e44e5b37279901",
+      "fingerprint": "a032fc94de6acd03cd122805f9d25e4cf5b5b5ff330282919099a7567db05de6",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地车库/黑铁会.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3]",
+      "substage": 0,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "217e209e56823b57cd903ea3",
+      "fingerprint": "683b9f60d2e004445ed1fba06d6abf5baecfae7c4787202fc514cb0ec2ebf140",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/基地门口/医院.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[4]",
+      "substage": 2,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "379ef77e04bf25769d1b9255",
+      "fingerprint": "7b414735e24224c4dbe689b9ea625d75f39bce04779b0a711e906fc40042ba6b",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/基地门口/医院.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[5]",
+      "substage": 2,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "f72f8b3267d091d049b4bcd9",
+      "fingerprint": "683b9f60d2e004445ed1fba06d6abf5baecfae7c4787202fc514cb0ec2ebf140",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/基地门口/医院.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[2]/EnemyGroup[1]/Enemy[1]",
+      "substage": 2,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "0193bc184ba457f33c30a9f9",
+      "fingerprint": "683b9f60d2e004445ed1fba06d6abf5baecfae7c4787202fc514cb0ec2ebf140",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/基地门口/医院.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[2]/EnemyGroup[1]/Enemy[2]",
+      "substage": 2,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "920a7408db9953ba2659e860",
+      "fingerprint": "683b9f60d2e004445ed1fba06d6abf5baecfae7c4787202fc514cb0ec2ebf140",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/基地门口/医院.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[2]/EnemyGroup[1]/Enemy[3]",
+      "substage": 2,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "c7a0f49abaea411217f35168",
+      "fingerprint": "1c57d1b7d17240fb88f9136533622983ebe263d0d464e0c735140c3bde265c9e",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地门口/地铁站隧道.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 0,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "12859a0d57f346205cb2cbaf",
+      "fingerprint": "a35a9d92eb3109c70cc7aa1f78258565b093e1f92675b2f4d0500f839e8e7f24",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地门口/地铁站隧道.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3]",
+      "substage": 0,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "783c1385f03746c39b4eac61",
+      "fingerprint": "f3845ac09350d4fb449207e8c23a031bc9d454c3a9f23b9d84ede8bd63a217f2",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地门口/地铁站隧道.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[8]",
+      "substage": 0,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "3a57da1ac85f10180467546d",
+      "fingerprint": "75aba3383f9a24f2ca1a69050feef6244cbb4b916b3350f0099381447986fa72",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/基地门口/地铁站隧道.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 1,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "165de5d6b8ddb7ccb013a7d1",
+      "fingerprint": "f0bf7e9bd5b77e028353792eb1c921510df3f40379a3d8020c7a29f1a148053f",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地门口/地铁站隧道.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[11]",
+      "substage": 2,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "ab91bce7c39919f4945c34ec",
+      "fingerprint": "c53c9a36ec33e602b88b2c157e48104157f280608430ecfea34d216b2f762715",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地门口/地铁站隧道.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[12]",
+      "substage": 2,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "17a6df3445ef3d27e55629ef",
+      "fingerprint": "b9d6ef29a3919f7bf8174a7a1f0080deed6e8c6eea80d906bc8a152cdb38b31c",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地门口/地铁站隧道.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[13]",
+      "substage": 2,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "ab73f95efbd87e401f5c8c17",
+      "fingerprint": "819e3499fbab497365500b0e93eb7fb197b030680235f978633a059f61be4613",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地门口/地铁站隧道.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 2,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "edf181902c19370cbf4f0575",
+      "fingerprint": "70e648eb5691625bf2b141ec21744bfc654a810e26d3a3fdfd94c6f2e66864b9",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地门口/地铁站隧道.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 2,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "3337914e9e632ab18509f8e6",
+      "fingerprint": "3850e2b347f48e8a5c1d1b54d1dea0b18ee97cc7b291c5a7d248e2b1e25c4170",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地门口/地铁站隧道.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3]",
+      "substage": 2,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "bbf43a8eace3e6affd156437",
+      "fingerprint": "f7b9bd238ffb39658f0f1fc1e3a5e7679b6acded9c63d9770bfebe1fe1cf12e0",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地门口/地铁站隧道.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[5]",
+      "substage": 2,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "f73b34a0dd15fb6d46a50078",
+      "fingerprint": "2d5497d1f2579dd14107b387a2123696985414de8e81daa9726ea3c453bac94c",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地门口/地铁站隧道.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[6]",
+      "substage": 2,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "4400a5bee93332147c09d7a6",
+      "fingerprint": "df3fae19fec31624920a41d916cbab1353690405b704274c3665e3489f2b2b36",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地门口/地铁站隧道.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[7]",
+      "substage": 2,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "183574b8d86839b55f95906a",
+      "fingerprint": "cafa7329756e0ab10a78194732eccc4e052c9f9c2cf2a3d8737ef8dec9cec30c",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地门口/地铁站隧道.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[8]",
+      "substage": 2,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "adb4d27d1441be4871073fe8",
+      "fingerprint": "ef5168ce91302dedf738f124eae98a251d7f8fad526bb97792a490eaf1a3b2fa",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地门口/地铁站隧道.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[9]",
+      "substage": 2,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "5c09b06c64c12c048b0de1c4",
+      "fingerprint": "46b8d2d0dcce43a4a4be2d11edbda83f983df1079c9fbf9deaf9ed811c435ea5",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地门口/地铁站隧道.xml",
+      "source": "/GameStage/SubStage[8]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 5,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "3bbf288a2c7dc645149ee88b",
+      "fingerprint": "d86ae0600170632243671903252144399601c915fd57cb1b0a1e4be507c650dd",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地门口/地铁站隧道.xml",
+      "source": "/GameStage/SubStage[8]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[4]",
+      "substage": 5,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "3e32b3e1625613906ca38c5a",
+      "fingerprint": "6998660f754c3b3347f4fc14f155fa52055f1be04fca1b54a15743e881d54dc7",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地门口/废城环线.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 0,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "6b3e44dc9ce5fb34e70f0e9a",
+      "fingerprint": "4027b29d520d23ef66b768ec41962058590bad486f6f1001dc7b1a5df60553c2",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地门口/废城环线.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 0,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "2ce7cf820589317f401cf03d",
+      "fingerprint": "d026705f9452789d7a5508abd27d2de2873e78f98cbf97fbe8df32b872f3472d",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地门口/废城环线.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[5]",
+      "substage": 0,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "9a64edb361487eb0db9b8712",
+      "fingerprint": "d026705f9452789d7a5508abd27d2de2873e78f98cbf97fbe8df32b872f3472d",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地门口/废城环线.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[6]",
+      "substage": 0,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "101e6fbf8de7ea7b0cac778e",
+      "fingerprint": "78f691e5d889352763b272301555cc608124a0c610dd15e649cd393a090471d1",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地门口/废城环线.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[6]",
+      "substage": 2,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "f7c4168f9cc133c036e6aef0",
+      "fingerprint": "9ddcc158823d9bd5f8713bf42c547064523e1a49913039691c0da312ae34f5be",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地门口/废墟武器店.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "714e6eace1d6bbefce2f494d",
+      "fingerprint": "fafd1c014577dcd029552a564477da3bd26ebb9f25836e0ec972c92ab4901b4f",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地门口/第三集结点.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[15]",
+      "substage": 1,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "fddfedc01ecf94b8df0ec559",
+      "fingerprint": "81d57655077bf66a1673c38f46655848e3e413277843cbb6415cdb822ef95a15",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地门口/第三集结点.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[16]",
+      "substage": 1,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "7b653078f11762a7d6128827",
+      "fingerprint": "1296afe586e51a8dd103bd5da1d03ae0bbaf62b9f1e8a45f39fa8b5818b5f383",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地门口/超市废墟.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 1,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "5efbe1026b850c00f0ddc60e",
+      "fingerprint": "729ed968830c113239d2fb4b69b005091b6de9c679cd49d59e7fe8c7a6d825de",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地门口/闹市区.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "b0bf64aec1a98a3aaad7a2ec",
+      "fingerprint": "1c05c028c3b9488f8d606cf8335a9cf325f18c5222cfb5d54b28d7dbfa596802",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地门口/闹市区.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "9d915ec5983b47462b1e52b2",
+      "fingerprint": "50ce8dadc80a80a744d30856357f1858a3806185eb7afc42099173650f547ba4",
+      "category": "start_fixed_visible",
+      "file": "data/stages/基地门口/闹市区.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[4]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "67ecafa340a5d5458809ea89",
+      "fingerprint": "65afc6a19a25d4f159487188fbd798094fa17d153fadea7c23687d4fad6d2254",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/异界战场/飞船入口.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 0,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "fb7661e220ed7a51506e52fd",
+      "fingerprint": "65afc6a19a25d4f159487188fbd798094fa17d153fadea7c23687d4fad6d2254",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/异界战场/飞船入口.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 0,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "9724e457a7ba21445844ec34",
+      "fingerprint": "44dc9dca4f6c03738837f8c21361d36cb7062c81e4d77961019368357b346d8c",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/异界战场/飞船入口.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3]",
+      "substage": 0,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "f15d3138de3003681f3c9054",
+      "fingerprint": "44dc9dca4f6c03738837f8c21361d36cb7062c81e4d77961019368357b346d8c",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/异界战场/飞船入口.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[4]",
+      "substage": 0,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "f907639324e1cfa42a041782",
+      "fingerprint": "65afc6a19a25d4f159487188fbd798094fa17d153fadea7c23687d4fad6d2254",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/异界战场/飞船入口.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[2]/EnemyGroup[1]/Enemy[1]",
+      "substage": 0,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "0a65bab922856689288921bd",
+      "fingerprint": "65afc6a19a25d4f159487188fbd798094fa17d153fadea7c23687d4fad6d2254",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/异界战场/飞船入口.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[2]/EnemyGroup[1]/Enemy[2]",
+      "substage": 0,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "8dafbe13b838d76d8583c1bd",
+      "fingerprint": "44dc9dca4f6c03738837f8c21361d36cb7062c81e4d77961019368357b346d8c",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/异界战场/飞船入口.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[2]/EnemyGroup[1]/Enemy[3]",
+      "substage": 0,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "e59fcf00d7b930e62acab84f",
+      "fingerprint": "44dc9dca4f6c03738837f8c21361d36cb7062c81e4d77961019368357b346d8c",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/异界战场/飞船入口.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[2]/EnemyGroup[1]/Enemy[4]",
+      "substage": 0,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "05a80ddfcec0b6d5534ba653",
+      "fingerprint": "65afc6a19a25d4f159487188fbd798094fa17d153fadea7c23687d4fad6d2254",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/异界战场/飞船入口.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[3]/EnemyGroup[1]/Enemy[1]",
+      "substage": 0,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "eb5b24261a904a34c22d54d3",
+      "fingerprint": "65afc6a19a25d4f159487188fbd798094fa17d153fadea7c23687d4fad6d2254",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/异界战场/飞船入口.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[3]/EnemyGroup[1]/Enemy[2]",
+      "substage": 0,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "effefb6d9aaffebcb1b002a4",
+      "fingerprint": "44dc9dca4f6c03738837f8c21361d36cb7062c81e4d77961019368357b346d8c",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/异界战场/飞船入口.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[3]/EnemyGroup[1]/Enemy[3]",
+      "substage": 0,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "805e2e26e464f02b37dde4fd",
+      "fingerprint": "44dc9dca4f6c03738837f8c21361d36cb7062c81e4d77961019368357b346d8c",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/异界战场/飞船入口.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[3]/EnemyGroup[1]/Enemy[4]",
+      "substage": 0,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "eb67e83e2dd38a572f844e25",
+      "fingerprint": "344ef839fe065071fbb3cb311d98910d07cbee3df4cebe4fa085e13488926a09",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/异界战场/飞船监视点.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 4,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "8438a5dc114ea407decf1ea4",
+      "fingerprint": "344ef839fe065071fbb3cb311d98910d07cbee3df4cebe4fa085e13488926a09",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/异界战场/飞船监视点.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 4,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "97c1d98aca2291defdbebeb1",
+      "fingerprint": "04678be96dbd239ef7c33e76cf5c78db8fc557fa0950195117d187f4aa15eb95",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/异界战场/飞船监视点.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3]",
+      "substage": 4,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "ccf3872e5d3eff568e7ebb91",
+      "fingerprint": "04678be96dbd239ef7c33e76cf5c78db8fc557fa0950195117d187f4aa15eb95",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/异界战场/飞船监视点.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[4]",
+      "substage": 4,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "7ac4ddd1f0a670454b08bc58",
+      "fingerprint": "344ef839fe065071fbb3cb311d98910d07cbee3df4cebe4fa085e13488926a09",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/异界战场/飞船监视点.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[2]/EnemyGroup[1]/Enemy[1]",
+      "substage": 4,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "d54b7a080c5aed206373a092",
+      "fingerprint": "344ef839fe065071fbb3cb311d98910d07cbee3df4cebe4fa085e13488926a09",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/异界战场/飞船监视点.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[2]/EnemyGroup[1]/Enemy[2]",
+      "substage": 4,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "1706d85262b312d46b6fd1c0",
+      "fingerprint": "04678be96dbd239ef7c33e76cf5c78db8fc557fa0950195117d187f4aa15eb95",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/异界战场/飞船监视点.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[2]/EnemyGroup[1]/Enemy[3]",
+      "substage": 4,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "b9a0634a4acc7c48d8456cc4",
+      "fingerprint": "44dc9dca4f6c03738837f8c21361d36cb7062c81e4d77961019368357b346d8c",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/异界战场/飞船监视点.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[2]/EnemyGroup[1]/Enemy[4]",
+      "substage": 4,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "dbd0a2c8cd07a0820f88dbe6",
+      "fingerprint": "344ef839fe065071fbb3cb311d98910d07cbee3df4cebe4fa085e13488926a09",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/异界战场/飞船监视点.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[3]/EnemyGroup[1]/Enemy[1]",
+      "substage": 4,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "e1cee99e55e33e4b7fb9edbf",
+      "fingerprint": "344ef839fe065071fbb3cb311d98910d07cbee3df4cebe4fa085e13488926a09",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/异界战场/飞船监视点.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[3]/EnemyGroup[1]/Enemy[2]",
+      "substage": 4,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "789fe769494d5ff6d5d23d76",
+      "fingerprint": "344ef839fe065071fbb3cb311d98910d07cbee3df4cebe4fa085e13488926a09",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/异界战场/飞船监视点.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[3]/EnemyGroup[1]/Enemy[3]",
+      "substage": 4,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "221b9209533de73861e9c89a",
+      "fingerprint": "344ef839fe065071fbb3cb311d98910d07cbee3df4cebe4fa085e13488926a09",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/异界战场/飞船监视点.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[3]/EnemyGroup[1]/Enemy[4]",
+      "substage": 4,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "3b6d6bfa0b1d7fdb424f40d2",
+      "fingerprint": "344ef839fe065071fbb3cb311d98910d07cbee3df4cebe4fa085e13488926a09",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/异界战场/飞船监视点.xml",
+      "source": "/GameStage/SubStage[5]/Wave[1]/SubWave[3]/EnemyGroup[1]/Enemy[5]",
+      "substage": 4,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "05308da508eb43c371a0af8e",
+      "fingerprint": "258c08754e69fa96199909b19987789181932ac5de677b05b327784fe6d85bec",
+      "category": "start_fixed_visible",
+      "file": "data/stages/试炼场深处/电子战接入设备间.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3]",
+      "substage": 2,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "b0799160e503d0c56992f4b3",
+      "fingerprint": "888b352c0908272a05337bae153d5b5b86dd2d8a681f155e09bafb7b864f8c20",
+      "category": "start_fixed_visible",
+      "file": "data/stages/试炼场深处/电子战接入设备间.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "73770151b1bc04544df17c5f",
+      "fingerprint": "6b84c987b5e93e3482e4dc7e5acfb7080610ad3e96d79a66761a8dc27c3bb0c4",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/试炼场深处/电子战接入设备间.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 3,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "ccc1c47e06b094e67d61812b",
+      "fingerprint": "379f3f322aff5ba052fde948eef38de2a5f2be6ff29ddd44acef788abed6f60b",
+      "category": "start_fixed_visible",
+      "file": "data/stages/试炼场深处/电子战接入设备间.xml",
+      "source": "/GameStage/SubStage[6]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 5,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "d1e28d465fd289e7c5c638ad",
+      "fingerprint": "b6f41fe23c63ca28538de009b06989e4e95e86b71a1ce33846acb61ebe22efe5",
+      "category": "start_fixed_visible",
+      "file": "data/stages/试炼场深处/电子战接入设备间.xml",
+      "source": "/GameStage/SubStage[6]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3]",
+      "substage": 5,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "6340b91e9c9583e8c0a42ae8",
+      "fingerprint": "b4e036f31b78a1a2fa6da5f737aebaa170171e49449e8298a008843c29550cb7",
+      "category": "start_fixed_visible",
+      "file": "data/stages/试炼场深处/电子战接入设备间.xml",
+      "source": "/GameStage/SubStage[6]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[4]",
+      "substage": 5,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "40f15c1b2c4cb5754d320960",
+      "fingerprint": "337b7973d183a1f1b5d2658cb99ed8b93c36424047af3395d472a1f68f53a792",
+      "category": "beyond_ring",
+      "file": "data/stages/试炼场深处/电子战接入设备间.xml",
+      "source": "/GameStage/SubStage[7]/Instances[1]/Instance[1]",
+      "substage": 6,
+      "reason": "冻结 main 已有界外几何项；先核载体语义与镜头用途，不把非战斗 Instance 擅自改成敌军刷新修复。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "bebf6bf5cb054069b703ed1b",
+      "fingerprint": "888b352c0908272a05337bae153d5b5b86dd2d8a681f155e09bafb7b864f8c20",
+      "category": "start_fixed_visible",
+      "file": "data/stages/试炼场深处/电子战接入设备间.xml",
+      "source": "/GameStage/SubStage[7]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 6,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "8f1e6d85dfac3fb992ab67d4",
+      "fingerprint": "6b84c987b5e93e3482e4dc7e5acfb7080610ad3e96d79a66761a8dc27c3bb0c4",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/试炼场深处/电子战接入设备间.xml",
+      "source": "/GameStage/SubStage[7]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 6,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "d2e288456b00b80dd793ff40",
+      "fingerprint": "fad98b445158c89450f52881be7152adda6f001e57717cb16f3f9baff46aeab9",
+      "category": "beyond_ring",
+      "file": "data/stages/试炼场深处/电子战接入设备间.xml",
+      "source": "/GameStage/SubStage[8]/Instances[1]/Instance[1]",
+      "substage": 7,
+      "reason": "冻结 main 已有界外几何项；先核载体语义与镜头用途，不把非战斗 Instance 擅自改成敌军刷新修复。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "9d97941a8c19e9552c78ec98",
+      "fingerprint": "4a5799b3190742ada16e3bf5a4402cca6ddd60b62b23c9bb3fda535d8ed6400c",
+      "category": "legacy_front",
+      "file": "data/stages/试炼场深处/电子战接入设备间.xml",
+      "source": "/GameStage/SubStage[8]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[4]",
+      "substage": 7,
+      "reason": "冻结 main 已有 front 配置；候选引擎统一实时视口/玩家选点，原生待核；新增 front 仍须审阅。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "90443a99866774f0e36b7481",
+      "fingerprint": "4a5799b3190742ada16e3bf5a4402cca6ddd60b62b23c9bb3fda535d8ed6400c",
+      "category": "legacy_front",
+      "file": "data/stages/试炼场深处/电子战接入设备间.xml",
+      "source": "/GameStage/SubStage[8]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[5]",
+      "substage": 7,
+      "reason": "冻结 main 已有 front 配置；候选引擎统一实时视口/玩家选点，原生待核；新增 front 仍须审阅。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "105630ef1a55022d5980782f",
+      "fingerprint": "4a5799b3190742ada16e3bf5a4402cca6ddd60b62b23c9bb3fda535d8ed6400c",
+      "category": "legacy_front",
+      "file": "data/stages/试炼场深处/电子战接入设备间.xml",
+      "source": "/GameStage/SubStage[8]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[6]",
+      "substage": 7,
+      "reason": "冻结 main 已有 front 配置；候选引擎统一实时视口/玩家选点，原生待核；新增 front 仍须审阅。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "526bf9c8f088e0f38d8160e1",
+      "fingerprint": "bc85c8f3d7f5a7d0970e01877e35cea0a1ebd99fbbd95ef9c1f23fdf2649ae45",
+      "category": "start_fixed_visible",
+      "file": "data/stages/试炼场深处/试炼场深处入口.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 0,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "48613acf21760bd9e7a1a66f",
+      "fingerprint": "60523e909b6bd23ba53f3b6f0d1ae3ac537a970d445f88c30a0d7f7dca5f8235",
+      "category": "start_fixed_visible",
+      "file": "data/stages/试炼场深处/试炼场深处入口.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 0,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "0682b2b947ef739ba08032b3",
+      "fingerprint": "ed9942ddf44c6326c098fb5a981e489925cab5a507e5581099a58f0e41aa6e09",
+      "category": "start_fixed_visible",
+      "file": "data/stages/试炼场深处/试炼场深处入口.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3]",
+      "substage": 0,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "ced80df629350dfc3bec0fef",
+      "fingerprint": "ba057ae59ed9d2cc5a67bb6d4c13e43b77147616db509bea9170bd8e7727bbc0",
+      "category": "start_fixed_visible",
+      "file": "data/stages/试炼场深处/试炼场深处入口.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[4]",
+      "substage": 0,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "cb471605fc4e28521ca2904d",
+      "fingerprint": "b2ea325e2a5899af7d2d4ad34255c95177150aad906568d8b830f13b653815ab",
+      "category": "start_fixed_visible",
+      "file": "data/stages/试炼场深处/试炼场深处入口.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[5]",
+      "substage": 0,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "a6d31449863cad40edac3e73",
+      "fingerprint": "3f274ec7646a44ac7020f118e4dd6855ead448ce3e7636cc41399ab5f4f9bc96",
+      "category": "start_fixed_visible",
+      "file": "data/stages/试炼场深处/锯刺陷阱.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 0,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "022de5bc851054dd97b75ca0",
+      "fingerprint": "069c6ea09a11efa8ffaeec2088e2b31ce7cdcef8273f840d35df02f027138f3b",
+      "category": "start_fixed_visible",
+      "file": "data/stages/试炼场深处/锯刺陷阱.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 0,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "f12f31d7f272947d92d9dbc1",
+      "fingerprint": "17af75f38e2f2ecaa2344f51eb97d889c57b29a157533bccfcaa2d17beeb4952",
+      "category": "start_fixed_visible",
+      "file": "data/stages/试炼场深处/锯刺陷阱.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3]",
+      "substage": 0,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "0c50a9fcd6c2b4000d6fe6d0",
+      "fingerprint": "411bad4033d0d72373d27235b2174feda844c3d5dcd9ae3ffcae5267177739ea",
+      "category": "start_fixed_visible",
+      "file": "data/stages/试炼场深处/锯刺陷阱.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[4]",
+      "substage": 0,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "33d73cacd3aa029cf0d58d79",
+      "fingerprint": "67aac1c2fc48f27199524bbce52ed5e769b78be2c46528b8fa9f01b7635de980",
+      "category": "start_fixed_visible",
+      "file": "data/stages/试炼场深处/锯刺陷阱.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[6]",
+      "substage": 0,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "eef3ad849b3fa524724af601",
+      "fingerprint": "0c65b916b686e128ea4b593b3373180067cedb063a1b26422284799330e1721d",
+      "category": "legacy_front",
+      "file": "data/stages/诺亚前线基地深处/尸母巢穴.xml",
+      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 1,
+      "reason": "冻结 main 已有 front 配置；候选引擎统一实时视口/玩家选点，原生待核；新增 front 仍须审阅。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "337082c16c64b8c22431a2fe",
+      "fingerprint": "0c5432369eb53e6efc2bdf38ce523400effbb5d64d1ed527723a0d6a924ebea1",
+      "category": "beyond_ring",
+      "file": "data/stages/诺亚前线基地深处/尸母巢穴.xml",
+      "source": "/GameStage/SubStage[8]/Instances[1]/Instance[1]",
+      "substage": 7,
+      "reason": "冻结 main 已有界外几何项；先核载体语义与镜头用途，不把非战斗 Instance 擅自改成敌军刷新修复。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "ef22ede40dab913007c77427",
+      "fingerprint": "d63c5c9d1ae1f69990c24a177fd44dc8880e8021ceb877d014788c883adfeac8",
+      "category": "inside_collision_polygon",
+      "file": "data/stages/诺亚前线基地深处/指挥部外围.xml",
+      "source": "/GameStage/SubStage[2]/BasicInformation[1]",
+      "substage": 1,
+      "reason": "冻结 main 已有碰撞点/偏移极值；脚点静态测试不能证明真实角色可达性，保留作者位置并登记原生待核。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "1dbb53d851b1d29be3d17164",
+      "fingerprint": "9bfae286e567bff49f1e396a79920cd0468a2b770e4e0e33f8396c6733526556",
+      "category": "start_fixed_visible",
+      "file": "data/stages/诺亚前线基地深处/武器仓库.xml",
+      "source": "/GameStage/SubStage[8]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 7,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "f83fb4ef6b91449b657e9cd8",
+      "fingerprint": "31909e2b11e88455e6797edd012b9d727d452d3c3329aec1f07544c9652b6406",
+      "category": "start_fixed_visible",
+      "file": "data/stages/诺亚前线基地深处/研究院.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 2,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "d40291619045d33ad6cf5efe",
+      "fingerprint": "18c5b07d1c3fdde696a0745599c0f2bf21622e4062d59f87b754e789ee067711",
+      "category": "start_fixed_visible",
+      "file": "data/stages/诺亚前线基地深处/研究院.xml",
+      "source": "/GameStage/SubStage[6]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 5,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "db7f49da027167f8525bb353",
+      "fingerprint": "ea1b410673b33f94d0249fc372f1d472436b480340030697f67573a4b8133c3a",
+      "category": "start_fixed_visible",
+      "file": "data/stages/诺亚前线基地深处/防御地带.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 0,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "04dfc040b73e790bbf8aef83",
+      "fingerprint": "1b1571622b8a6004daa0ded551a85edac621f7449622145ec3b0210852cc8b3d",
+      "category": "start_fixed_visible",
+      "file": "data/stages/诺亚前线基地深处/防御地带.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 0,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "10f238bca3434768a8d3f0b3",
+      "fingerprint": "34195aa56bd7137797512c262fd896133792f24269a2aee398df303fd4b087a5",
+      "category": "start_fixed_visible",
+      "file": "data/stages/诺亚前线基地深处/防御地带.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3]",
+      "substage": 0,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "ad2705da3b3a024fe1c98c60",
+      "fingerprint": "0671fb882c6a2ff7bcd9ea86cbc34c82f527c50fdf3fe3d8b215c785cf220abe",
+      "category": "start_fixed_visible",
+      "file": "data/stages/诺亚前线基地深处/防御地带.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "a20486cbc737a1b3baded193",
+      "fingerprint": "107c360f149b995e70507a0e364863a6687e6ffa74882bae13d397e8d64036ba",
+      "category": "start_fixed_visible",
+      "file": "data/stages/诺亚前线基地深处/防御地带.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "42649f4ed1b9e96c2e241fd1",
+      "fingerprint": "c9e9132056a3a53cc0250d6dc72e0784c2c7fe9a892f724d0b496d58a26f88d3",
+      "category": "start_fixed_visible",
+      "file": "data/stages/诺亚前线基地深处/防御地带.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "60c71dfd46ce1fb10957e1bd",
+      "fingerprint": "180bf763481767782e558ee8bd36fdc34b841fbc7c5e0a50dbe6c07dbf6d6028",
+      "category": "start_fixed_visible",
+      "file": "data/stages/诺亚前线基地深处/防御地带.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[4]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "5dad4288c25fe7862664a048",
+      "fingerprint": "264eefbe4a56d670a37a4a7167fcd9399c5aacd0e00936bfd2d9f36e325fba3c",
+      "category": "start_fixed_visible",
+      "file": "data/stages/诺亚前线基地深处/防御地带.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[5]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "2ce18496c913e1f2dc90c25d",
+      "fingerprint": "7bc4d13edd0e58c74ab078d5c71919be921af5238a12ef9083dfbf2bf4357271",
+      "category": "start_fixed_visible",
+      "file": "data/stages/诺亚前线基地深处/防御地带.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[6]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "5408782b6f0a27a9a71c2454",
+      "fingerprint": "108a53a044f469658a787934dd9eb50bf5bd2e32e3e940a3e97cacb3ee5828f4",
+      "category": "start_fixed_visible",
+      "file": "data/stages/诺亚前线基地深处/防御地带.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[7]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "4a178cf7f980c5ca76e037f7",
+      "fingerprint": "cf9f16ccda17e73b2ee7f6f0903a990dd71c90ce8fca7b9f1f8e9888417d1a80",
+      "category": "start_fixed_visible",
+      "file": "data/stages/诺亚前线基地深处/防御地带.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[8]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "f852cacab51671dc5ebbe24f",
+      "fingerprint": "74d52427109e5ff905d2144a993fc4fab07d9f948dbcb181ab34afdb9806223c",
+      "category": "start_fixed_visible",
+      "file": "data/stages/诺亚前线基地深处/防御地带.xml",
+      "source": "/GameStage/SubStage[6]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 5,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "9860600efe716766978d912e",
+      "fingerprint": "c1712d48918440d1d652eb60ecc42f28c60601335ee646b8c402f0848e87d18c",
+      "category": "start_fixed_visible",
+      "file": "data/stages/诺亚前线基地深处/防御地带.xml",
+      "source": "/GameStage/SubStage[6]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 5,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "0c8850cc95165a98d0e36159",
+      "fingerprint": "02d089d2c4351d7d3b91ee5f705b2f6acca42eebb38a7c2c3862a535907fb594",
+      "category": "start_fixed_visible",
+      "file": "data/stages/诺亚前线基地深处/防御地带.xml",
+      "source": "/GameStage/SubStage[6]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3]",
+      "substage": 5,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "ecb271ab8ace2c729233a4b5",
+      "fingerprint": "5756938f6f167222873e2f04d1ad8cd2c9e851496cc7ceaf7aff3c64141a965d",
+      "category": "start_fixed_visible",
+      "file": "data/stages/诺亚前线基地深处/防御地带.xml",
+      "source": "/GameStage/SubStage[6]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[4]",
+      "substage": 5,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "a996d6f1465949f857cf2908",
+      "fingerprint": "6b5b7682141886bd4f6149f6aefddf6012a5b52ce37c37b69bcac15e0cc96dcc",
+      "category": "start_fixed_visible",
+      "file": "data/stages/诺亚前线基地深处/防御地带.xml",
+      "source": "/GameStage/SubStage[8]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 7,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "dff03ac0bbacd9122f4dd41f",
+      "fingerprint": "5ef4255792b9d684950d5f834e912814e286caf3e2e5f4a2409a96f1a1470a7a",
+      "category": "legacy_front",
+      "file": "data/stages/黑铁会总部/被攻击的黑铁会.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 0,
+      "reason": "冻结 main 已有 front 配置；候选引擎统一实时视口/玩家选点，原生待核；新增 front 仍须审阅。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "f6919b3388ae914034abb1c6",
+      "fingerprint": "5ef4255792b9d684950d5f834e912814e286caf3e2e5f4a2409a96f1a1470a7a",
+      "category": "legacy_front",
+      "file": "data/stages/黑铁会总部/被攻击的黑铁会.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3]",
+      "substage": 0,
+      "reason": "冻结 main 已有 front 配置；候选引擎统一实时视口/玩家选点，原生待核；新增 front 仍须审阅。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "d47b52992eed4bd4512472fa",
+      "fingerprint": "856585389573c70545b58fcb9ed38dda88e9c80676df4c26312571a3d8462bd1",
+      "category": "legacy_front",
+      "file": "data/stages/黑铁会总部/被攻击的黑铁会.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[4]",
+      "substage": 0,
+      "reason": "冻结 main 已有 front 配置；候选引擎统一实时视口/玩家选点，原生待核；新增 front 仍须审阅。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "eaa51b5a51c43e20fd568495",
+      "fingerprint": "7d962959b0d5c94596fdaff310282e9939274a6719cfde37c0d138e72325cd26",
+      "category": "start_fixed_visible",
+      "file": "data/stages/黑铁会总部/被攻击的黑铁会.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[4]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "d453500ec208973c59d7b4dc",
+      "fingerprint": "12a5579a1d5edb322c7581202dd08711c1d0b9b7c0337d640f252ced9b65d194",
+      "category": "start_fixed_visible",
+      "file": "data/stages/黑铁会总部/被攻击的黑铁会.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[5]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "c5dbace4644e51dbd2d93c52",
+      "fingerprint": "1b2034d4b94180b8befd391678527f5c8cf8361edc34fe07165f8dc55030a8ba",
+      "category": "start_fixed_visible",
+      "file": "data/stages/黑铁会总部/被攻击的黑铁会.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[6]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "6446108129674f32d1a8b5c1",
+      "fingerprint": "acd2b15e93d759af1fe4b8cc7f17ae7895e1d41edba8272a2ad256658e59f5af",
+      "category": "start_fixed_visible",
+      "file": "data/stages/黑铁会总部/黑铁会总堂.xml",
+      "source": "/GameStage/SubStage[6]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 5,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "14967b0a324209793d9bdfd8",
+      "fingerprint": "c7a6704e5d8579c73b8434c57a60a189020a83cf78f7acd3beb0869f65b1e652",
+      "category": "start_fixed_visible",
+      "file": "data/stages/黑铁会总部/黑铁会火凤堂内部.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "e478c3ce3d8898e68766dac0",
+      "fingerprint": "5aa4b4a24181ab86b1032eada2e5eea87fa12d54095fabce82ca7af50857b2ca",
+      "category": "start_fixed_visible",
+      "file": "data/stages/黑铁会总部/黑铁会火凤堂内部.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "61bae1744e31138d25cf58c0",
+      "fingerprint": "43b4dade8afd1b0b2fdb7e7d21f518dfd2dc9c580b0e10c215ab7609939aed8b",
+      "category": "start_fixed_visible",
+      "file": "data/stages/黑铁会总部/黑铁会火凤堂内部.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "21dd164474e6a6e521572f41",
+      "fingerprint": "720426047eaeae487025bc14279ba068b6b93336edf6ab8b73aad8f6857d8c85",
+      "category": "legacy_front",
+      "file": "data/stages/黑铁会总部/黑铁会火凤堂外围.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 0,
+      "reason": "冻结 main 已有 front 配置；候选引擎统一实时视口/玩家选点，原生待核；新增 front 仍须审阅。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "c1850e88986d43de40e4ce2b",
+      "fingerprint": "720426047eaeae487025bc14279ba068b6b93336edf6ab8b73aad8f6857d8c85",
+      "category": "legacy_front",
+      "file": "data/stages/黑铁会总部/黑铁会火凤堂外围.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 0,
+      "reason": "冻结 main 已有 front 配置；候选引擎统一实时视口/玩家选点，原生待核；新增 front 仍须审阅。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "7249d57e14ba85dad04d9845",
+      "fingerprint": "d0b38450d3b8312197c9d8da42e024d634e8a4d9b8b4f8880347803d3d0dd8b2",
+      "category": "legacy_front",
+      "file": "data/stages/黑铁会总部/黑铁会火凤堂外围.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 2,
+      "reason": "冻结 main 已有 front 配置；候选引擎统一实时视口/玩家选点，原生待核；新增 front 仍须审阅。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "ffd887e8b1f4c11d758ac7e7",
+      "fingerprint": "d0b38450d3b8312197c9d8da42e024d634e8a4d9b8b4f8880347803d3d0dd8b2",
+      "category": "legacy_front",
+      "file": "data/stages/黑铁会总部/黑铁会火凤堂外围.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 2,
+      "reason": "冻结 main 已有 front 配置；候选引擎统一实时视口/玩家选点，原生待核；新增 front 仍须审阅。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "cfad6cc21c86e0a69cfcc4cc",
+      "fingerprint": "c2ce7acc2e8d89dc92371e57ddb83c714b0864f9978ef1b9c9e230075ec5df11",
+      "category": "start_fixed_visible",
+      "file": "data/stages/黑铁会总部/黑铁会翅虎堂内部.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "46171eba468a10e33f99603b",
+      "fingerprint": "f97b1dfb0726c028191bedf377cd9bad4469b8dd581d6a7209b1e798cb80908a",
+      "category": "start_fixed_visible",
+      "file": "data/stages/黑铁会总部/黑铁会翅虎堂内部.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "94e09d57ab0e157aeb12c7b3",
+      "fingerprint": "4a181a3795a941cba62d6cdf1413011ca710a7f5488d98be0764a4e2f26b5427",
+      "category": "start_fixed_visible",
+      "file": "data/stages/黑铁会总部/黑铁会翅虎堂内部.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "4dd87939b21cacb484921511",
+      "fingerprint": "37dcab1a9574b2fb68d6216e65288fa412fc8a7ab3d5ed4fd43ab16ed41da89f",
+      "category": "start_fixed_visible",
+      "file": "data/stages/黑铁会总部/黑铁会翅虎堂内部.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[4]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "5d697cd62cbb57eebfe39e42",
+      "fingerprint": "b38ff26cb6cf8a5285a3ef36048290d615a25e5c99ebf346930da959da841c09",
+      "category": "start_fixed_visible",
+      "file": "data/stages/黑铁会总部/黑铁会翅虎堂内部.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[5]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "38ceb307cdbed96e71251959",
+      "fingerprint": "8a5231abd48c142b7e76c3974191c3d6f8a768dbc5bc2f7da45f765375bc5056",
+      "category": "start_fixed_visible",
+      "file": "data/stages/黑铁会总部/黑铁会翅虎堂内部.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[6]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "fc61ce5a397636368f17a1ab",
+      "fingerprint": "d1481c423fc7fc9410898902b234362ca056c2ded60a53cf38757e070af6cefa",
+      "category": "start_fixed_visible",
+      "file": "data/stages/黑铁会总部/黑铁会翅虎堂内部.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[7]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "fbe64d123fca4d03a99293cc",
+      "fingerprint": "3b5415bd0c7d15de3806a961b2c4851b5b6348eb271b97cf80e13d9f6d16568e",
+      "category": "start_fixed_visible",
+      "file": "data/stages/黑铁会总部/黑铁会翅虎堂内部.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[8]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "144c24e65e75d78f31dbd506",
+      "fingerprint": "a93cb283d8dbdda17f5aa0d8d5813fa7c590bdafe95a47f854cf12e964eba8f4",
+      "category": "start_fixed_visible",
+      "file": "data/stages/黑铁会总部/黑铁会翅虎堂外围.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 2,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "2c0d070414e48ee3b9e264c7",
+      "fingerprint": "427796c197825c30cb541c0cd5dbc61db6992bf53585f2e97f66bdc21291f73a",
+      "category": "start_fixed_visible",
+      "file": "data/stages/黑铁会总部/黑铁会翅虎堂外围.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2]",
+      "substage": 2,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "e5b608679268df3616b77810",
+      "fingerprint": "3138887733c2a4b7c1f9161c0ccfa6cea5ef6e943fa6185ea2443b4fda039423",
+      "category": "start_fixed_visible",
+      "file": "data/stages/黑铁会总部/黑铁会翅虎堂外围.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3]",
+      "substage": 2,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "e6f00cf551a88780b9d471f1",
+      "fingerprint": "b7fd28a1733b0ce81587bf414627b613cd69f735cf5d2ef3d644855273be9160",
+      "category": "start_fixed_visible",
+      "file": "data/stages/黑铁会总部/黑铁会翅虎堂外围.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[4]",
+      "substage": 2,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "9931985e06012cb3dad6a159",
+      "fingerprint": "21c8ad33df21ade6d2e77539b9d5cd92860d37071c7031750e89bd36f8c32365",
+      "category": "start_fixed_visible",
+      "file": "data/stages/黑铁会总部/黑铁会翅虎堂外围.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[5]",
+      "substage": 2,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "27837202601c6f6c9b677504",
+      "fingerprint": "6559b6bb438df8cdd52bf6cdfa7a730922ea3c19c31828c87e3a1200d83f46f4",
+      "category": "start_fixed_visible",
+      "file": "data/stages/黑铁会总部/黑铁会翅虎堂外围.xml",
+      "source": "/GameStage/SubStage[3]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[6]",
+      "substage": 2,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "4137c806435ba0c27a65ee2a",
+      "fingerprint": "9f5fb84ca528586a94f764bce9080acc1d0fa43a6a6a84dc69cdd2ac1459250a",
+      "category": "start_fixed_visible",
+      "file": "data/stages/黑铁会总部/黑铁会黑龙堂内部.xml",
+      "source": "/GameStage/SubStage[4]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
+      "substage": 3,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "ffed7250d8527ac8a4878af7",
+      "fingerprint": "bf7baaf0a9b9428bef468cbfa4f71f831ef5089d02e098a1e001e7e3db7e05c8",
+      "category": "start_fixed_visible",
+      "file": "data/stages/黑铁会总部/黑铁会黑龙堂外围.xml",
+      "source": "/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[4]",
+      "substage": 0,
+      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
+      "review_status": "source-reviewed-native-pending"
+    }
+  ]
+}
