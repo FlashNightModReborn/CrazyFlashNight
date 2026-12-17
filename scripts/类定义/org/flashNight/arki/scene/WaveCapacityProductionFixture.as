@@ -6,7 +6,7 @@ import org.flashNight.arki.spatial.animation.*;
 class org.flashNight.arki.scene.WaveCapacityProductionFixture {
     public static function install():Void {
         _root.敌人函数 = {}; _root.主角函数 = {};
-        // scripts/逻辑/单位函数/单位函数_lsy_敌人模板迁移.as sha256=6de9b7a164bc612f18fb0904cd8fc4e7c3f24d7aa03c50bdbd9c840f156f1de0
+        // scripts/逻辑/单位函数/单位函数_lsy_敌人模板迁移.as sha256=7a49283a320d2f6f11ca9c312a2b8f6df2cb56bbf7166fc3cddc77b9878b70ac
         _root.敌人函数.死亡检测 = function(para) {
 with(this) {
 
@@ -73,7 +73,7 @@ with(this) {
 
 }
 };
-        // scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as sha256=3f528d2c43a559bb28d6bb79e988d63c6b1dbb1cf112fd527793bf61552114e5
+        // scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as sha256=2f72d4577be580d709b2388a6de7955806fa2b8a9a8a5c05f57c7550a845010f
         _root.主角函数.死亡检测 = function(para) {
 with(this) {
 

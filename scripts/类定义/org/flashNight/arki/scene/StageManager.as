@@ -69,6 +69,8 @@ class org.flashNight.arki.scene.StageManager {
     private var preparedStageRewards:Array;
     private var preparedStageRewardConfig:Array;
     private var preparedStageDropName:String = "";
+    private var activeStageRewards:Array;
+    private var earlyExtractionHandle:Object;
     public var currentStage:Number = -1;
     private var secondaryClock:Number = 0;
     private var secondaryCode:String = "none";
@@ -474,6 +476,7 @@ class org.flashNight.arki.scene.StageManager {
         }
 
         if (!isWarlordAction) {
+            syncUnlockedStageRewards(currentStage);
             timePoolController.enterStage(currentStage);
             flushTimePoolUi();
         }
@@ -1265,6 +1268,9 @@ class org.flashNight.arki.scene.StageManager {
                     // 共享场景 SWF 的门自带旧函数；在开放出口时接管，避免其首帧覆盖早期绑定。
                     bindStageExit(gameworld);
                     gameworld.允许通行 = true;
+                    if (currentStageInfo.earlyExtraction != null) {
+                        spawnEarlyExtractionBeacon(gameworld, currentStageInfo.earlyExtraction);
+                    }
                 }
                 var hero:MovieClip = TargetCacheManager.findHero();
                 if (!org.flashNight.arki.scene.Cf6ExitGuideService.hasClearCue(this, gameworld)) {
@@ -1329,6 +1335,8 @@ class org.flashNight.arki.scene.StageManager {
             return;
         }
         isFinished = true;
+        destroyEarlyExtractionBeacon();
+        syncUnlockedStageRewards(currentStage);
         org.flashNight.arki.hud.FocusTargetHudService.endEncounter(focusScope);
         clearTimePoolBestEffort(timePoolController);
         org.flashNight.arki.scene.StageReturnFlow.setStoryReturn(currentStageInfo.basicInfo.EndFrame);
@@ -1351,6 +1359,7 @@ class org.flashNight.arki.scene.StageManager {
             return;
         }
         isFailed = true;
+        destroyEarlyExtractionBeacon();
         org.flashNight.arki.hud.FocusTargetHudService.endEncounter(focusScope);
 
         clearTimePoolBestEffort(timePoolController);
@@ -1505,6 +1514,8 @@ class org.flashNight.arki.scene.StageManager {
             return false;
         }
         if(currentStage < stageInfoList.length - 1){
+            // 只有接收方已接受过图，才撤下本间的另一条出口。
+            var accepted:Boolean;
             if (gameworld != null) gameworld.__autoAdvanceOnClearPending = false;
             org.flashNight.arki.scene.WastelandRecruitService.noteAdvance();
             var destination:StageInfo=stageInfoList[currentStage+1];
@@ -1512,11 +1523,14 @@ class org.flashNight.arki.scene.StageManager {
                     && gameworld.允许通行 === true && isCleared && stageMode == "action"
                     && !currentStageInfo.autoAdvanceOnClear && destination.basicInfo.Intro == null
                     && _root.当前为战斗地图 === true && gameworld._arenaCalibrationStage !== true) {
-                return org.flashNight.arki.scene.PlayerSceneLifecycle.requestDoor("wuxianguotu_1","出生地",null,true);
+                accepted = org.flashNight.arki.scene.PlayerSceneLifecycle.requestDoor("wuxianguotu_1","出生地",null,true);
+            } else {
+                _root.场景进入位置名 = "出生地";
+                _root.转场景记录数据();
+                accepted = org.flashNight.arki.scene.PlayerSceneLifecycle.requestFade("wuxianguotu_1");
             }
-            _root.场景进入位置名 = "出生地";
-            _root.转场景记录数据();
-            return org.flashNight.arki.scene.PlayerSceneLifecycle.requestFade("wuxianguotu_1");
+            if (accepted) destroyEarlyExtractionBeacon();
+            return accepted;
         }else{
             _root.返回基地();
             return true;
@@ -1524,6 +1538,7 @@ class org.flashNight.arki.scene.StageManager {
     }
 
     public function closeStage():Void{
+        destroyEarlyExtractionBeacon();
         org.flashNight.arki.hud.FocusTargetHudService.endEncounter(focusScope);
         focusScope = null;
         org.flashNight.arki.scene.DefenseElevatorController.closeForStage(gameworld, currentStage);
@@ -1574,6 +1589,7 @@ class org.flashNight.arki.scene.StageManager {
         // 淡出获准后就停止刷怪/关卡事件，不依赖主时间轴 unload 与全局 tick 的顺序。
         // 先置 inactive，清理期间同步或迟到的 Clear/StageFinished 也不能重新判胜。
         closeStage();
+        activeStageRewards = null;
         stageInfoList = null;
         currentStageInfo = null;
         currentStage = -1;
@@ -1624,7 +1640,8 @@ class org.flashNight.arki.scene.StageManager {
                 org.flashNight.arki.item.obtain.ItemObtainIndex.getInstance()
                     .updateStageDrops(stageName, rewardConfig);
             }
-            _root.关卡可获得奖励品 = rewards instanceof Array ? rewards : [];
+            activeStageRewards = rewards instanceof Array ? rewards.slice() : [];
+            _root.关卡可获得奖励品 = filterRewardsForSubStage(activeStageRewards, 0);
         } catch (rewardCacheError) {
             trace("[StageManager] prepared reward cache commit failed: "
                 + rewardCacheError);
@@ -1658,6 +1675,7 @@ class org.flashNight.arki.scene.StageManager {
         stageMode = "invalid";
         warlordConfig = null;
         clearPreparedStageRewardCache();
+        activeStageRewards = null;
         clearTimePoolBestEffort(abandonedTimePool);
         retireWarlordRunnerBestEffort(
             abandonedWarlordRunner, "stage.parent-prepared-abort");
@@ -1728,6 +1746,7 @@ class org.flashNight.arki.scene.StageManager {
         isCleared = false;
         isFinished = false;
         isFailed = true;
+        activeStageRewards = null;
         stageInfoList = null;
         currentStageInfo = null;
         currentStage = -1;
@@ -2161,6 +2180,7 @@ class org.flashNight.arki.scene.StageManager {
         StageRunSession.resetForRestart();
         cancelStoredStageStart();
         closeStage();
+        activeStageRewards = null;
         var disposedTimePool:StageTimePoolController = timePoolController;
         var disposedWarlordRunner:WarlordSubStageRunner = warlordRunner;
         timePoolController = null;
@@ -2242,6 +2262,286 @@ class org.flashNight.arki.scene.StageManager {
     }
 
 
+
+    public static function filterRewardsForSubStage(rewards:Array, subStageIndex:Number):Array {
+        if (!(rewards instanceof Array)) return [];
+        var stageIdx:Number = (typeof subStageIndex == "number" && (subStageIndex - subStageIndex) == 0 && subStageIndex >= 0)
+            ? Math.floor(subStageIndex) : 0;
+        var filtered:Array = [];
+        for (var i:Number = 0; i < rewards.length; i++) {
+            var row = rewards[i];
+            if (!(row instanceof Array) || row.length < 3) continue;
+            if (row.length >= 4 && row[3] != null) {
+                var minStage:Number = Number(row[3]);
+                if ((minStage - minStage) == 0 && minStage > 0 && stageIdx < Math.floor(minStage)) {
+                    continue;
+                }
+            }
+            filtered.push([row[0], row[1], row[2]]);
+        }
+        return filtered;
+    }
+
+    private function syncUnlockedStageRewards(subStageIndex:Number):Void {
+        if (!(activeStageRewards instanceof Array)) return;
+        _root.关卡可获得奖励品 = filterRewardsForSubStage(activeStageRewards, subStageIndex);
+    }
+
+    // 场景已画好电台和留言。只在被交互管理器选中时显示当前键位。
+    private static function drawFieldRadio(clip:MovieClip, label:String, selected:Boolean):Void {
+        clip._visible = selected;
+        if (!selected) return;
+        var vk:Number = Number(_root.互动键);
+        var key:TextField = clip.keyCap;
+        var action:TextField = clip.labelField;
+        // 从右边返回时把提示让到左边。机身中线两边各留 24 像素，避免站定时来回跳。
+        var dx:Number = clip._parent[_root.控制目标]._x - clip._x;
+        var left:Boolean = dx > 24 || (dx >= -24 && clip.__radioLeft === true);
+        // HeroMoved 会重复高亮同一个对象，复用字框和矢量底板。
+        if (key != undefined && clip.__radioKey === vk && action.text == label && clip.__radioLeft === left) return;
+        clip.__radioLeft = left;
+        clip.__radioKey = vk;
+        var name:String = typeof _root.keyshow == "function" ? _root.keyshow(vk) : "";
+        if (!name) name = (vk >= 65 && vk <= 90) ? String.fromCharCode(vk) : "互动键";
+        if (key == undefined) {
+            clip.createTextField("keyCap", 1, 71, -80, 64, 23);
+            clip.createTextField("labelField", 2, 102, -80, 136, 23);
+            key = clip.keyCap;
+            action = clip.labelField;
+            key.selectable = action.selectable = false;
+        }
+        var fmt:TextFormat = new TextFormat("Microsoft YaHei", 14, 0x10201F, true);
+        fmt.align = "center";
+        key.text = name;
+        key.setTextFormat(fmt);
+        var w:Number = Math.max(24, Math.ceil(key.textWidth) + 10);
+        key._width = w;
+        fmt.color = 0xF0F4DE;
+        action.text = label;
+        action.setTextFormat(fmt);
+        action._width = Math.ceil(action.textWidth) + 10;
+        var end:Number = 82 + w + action._width;
+        var side:Number = left ? -1 : 1;
+        key._x = left ? 5 - end : 71;
+        action._x = key._x + w + 5;
+        clip.clear();
+        clip.lineStyle(1, 0xA1D8CE, 95);
+        clip.beginFill(0x101D22, 94);
+        clip.moveTo(56 * side, -68);
+        clip.lineTo(66 * side, -76);
+        clip.lineTo(66 * side, -83);
+        clip.lineTo(end * side, -83);
+        clip.lineTo(end * side, -54);
+        clip.lineTo(66 * side, -54);
+        clip.lineTo(66 * side, -61);
+        clip.lineTo(56 * side, -68);
+        clip.endFill();
+        clip.lineStyle();
+        clip.beginFill(0xB1F3D4, 100);
+        clip.moveTo(key._x, -79);
+        clip.lineTo(key._x + w, -79);
+        clip.lineTo(key._x + w, -58);
+        clip.lineTo(key._x, -58);
+        clip.endFill();
+    }
+
+
+    public static function drawEarlyExtractionBeacon(clip:MovieClip, labelText:String, highlighted:Boolean):Void {
+        if (clip == null) return;
+        if (clip.__earlyExtractState.fieldRadio === true) {
+            drawFieldRadio(clip, labelText, highlighted);
+            return;
+        }
+        var ringPad:MovieClip = clip.ringPad;
+        if (ringPad == undefined) ringPad = clip.createEmptyMovieClip("ringPad", 1);
+        ringPad.clear();
+        var accent:Number = highlighted ? 0xFFE066 : 0x00E5B8;
+        var fillAlpha:Number = highlighted ? 38 : 22;
+        ringPad.lineStyle(2, accent, highlighted ? 100 : 85);
+        ringPad.beginFill(0x092620, fillAlpha);
+        ringPad.moveTo(-46, 0);
+        ringPad.curveTo(-46, -18, 0, -18);
+        ringPad.curveTo(46, -18, 46, 0);
+        ringPad.curveTo(46, 18, 0, 18);
+        ringPad.curveTo(-46, 18, -46, 0);
+        ringPad.endFill();
+
+        ringPad.lineStyle(1.5, accent, highlighted ? 95 : 65);
+        ringPad.moveTo(-28, 0);
+        ringPad.curveTo(-28, -10, 0, -10);
+        ringPad.curveTo(28, -10, 28, 0);
+        ringPad.curveTo(28, 10, 0, 10);
+        ringPad.curveTo(-28, 10, -28, 0);
+
+        // 向上撤离双折箭头
+        ringPad.lineStyle(2, accent, 100);
+        ringPad.moveTo(-10, -22);
+        ringPad.lineTo(0, -31);
+        ringPad.lineTo(10, -22);
+        ringPad.moveTo(-7, -14);
+        ringPad.lineTo(0, -21);
+        ringPad.lineTo(7, -14);
+
+        // 顶部悬浮底板与文字提示
+        var badge:MovieClip = clip.badgeBg;
+        if (badge == undefined) badge = clip.createEmptyMovieClip("badgeBg", 2);
+        badge.clear();
+        badge.lineStyle(1, accent, highlighted ? 100 : 75);
+        badge.beginFill(0x0E161D, highlighted ? 92 : 78);
+        badge.moveTo(-108, -60);
+        badge.lineTo(108, -60);
+        badge.lineTo(108, -36);
+        badge.lineTo(-108, -36);
+        badge.lineTo(-108, -60);
+        badge.endFill();
+
+        var tf:TextField = clip.labelField;
+        if (tf == undefined) {
+            clip.createTextField("labelField", 3, -106, -59, 212, 22);
+            tf = clip.labelField;
+            tf.selectable = false;
+        }
+        var fmt:TextFormat = new TextFormat();
+        fmt.font = "Microsoft YaHei";
+        fmt.size = 12;
+        fmt.bold = true;
+        fmt.align = "center";
+        fmt.color = highlighted ? 0xFFE066 : 0x7FFFD4;
+        tf.text = highlighted ? ("▶ 按互动键 · " + labelText + "结算 ◀") : ("[" + labelText + "] 可达标撤离");
+        tf.setTextFormat(fmt);
+    }
+
+    public static function handleEarlyExtractionInteract(clip:MovieClip, state:Object):Void {
+        if (clip == null || state == null) return;
+        var manager:StageManager = state.manager;
+        var world:MovieClip = state.world;
+        var currentWorld:MovieClip = _root.gameworld;
+        if (manager !== StageManager.instance || !manager.isActive || !manager.isCleared
+                || manager.isFinished || manager.isFailed || manager.currentStage !== state.expectedStage
+                || manager.gameworld !== world || currentWorld !== world
+                || world.__stageIntroExecutionHeld === true || world.__combatAdmitted === false
+                || manager.stageMode == "warlord"
+                || StageReturnFlow.worldIdentity(currentWorld) !== state.owner
+                || clip.__earlyExtractToken !== state.token || clip.enableInteractionKey !== true
+                || _root.暂停 === true || _root.场景转换中 === true
+                || org.flashNight.arki.dialogue.NativeDialogueService.hasActiveSession()) {
+            return;
+        }
+        var actor:MovieClip = currentWorld[_root.控制目标];
+        var actorZ:Number = isNaN(actor.Z轴坐标) ? actor._y : actor.Z轴坐标;
+        if (!(actor.hp > 0) || Math.abs(actor._x - state.bx) > state.distX
+                || Math.abs(actorZ - state.by) > state.distZ) {
+            return;
+        }
+        clip.enableInteractionKey = false;
+        currentWorld.允许通行 = false;
+        manager.destroyEarlyExtractionBeacon();
+        try {
+            if (typeof _root.播放音效 == "function") _root.播放音效(state.fieldRadio ? "dz_radio.wav" : "触电.wav");
+            if (state.fieldRadio && typeof _root.最上层发布文字提示 == "function") {
+                _root.最上层发布文字提示("资料已传回A兵团，撤离！");
+            }
+            EffectSystem.Effect("小过关提示动画", actor._x, actor._y, 100);
+        } catch (extractFxError) {
+            trace("[StageManager] early extraction cue failed: " + extractFxError);
+        }
+        manager.finishStage();
+    }
+
+    private function spawnEarlyExtractionBeacon(world:MovieClip, spec:Object):Void {
+        destroyEarlyExtractionBeacon();
+        if (world == null || spec == null || sceneManager == null || sceneManager.gameworld !== world) return;
+        var worldIdentity:Object = StageReturnFlow.worldIdentity(world);
+        if (worldIdentity == null) return;
+        var bx:Number = Number(spec.x);
+        var by:Number = Number(spec.y);
+        if ((bx - bx) != 0 || (by - by) != 0) return;
+        // 实物在美术层。只有近身操作提示需要越过主角和战宠，不新建常驻场景物件。
+        var policy:String = spec.fieldRadio === true ? "Foreground" : "Ground";
+        var clip:MovieClip = sceneManager.addInstance({x:bx, y:by, DepthPolicy:policy}, "__earlyExtractionBeacon");
+        if (clip == undefined) return;
+        var token:Object = {};
+        var distX:Number = Number(spec.distX) > 0 ? Number(spec.distX) : 85;
+        var distZ:Number = Number(spec.distZ) > 0 ? Number(spec.distZ) : 70;
+        var labelText:String = String(spec.label || "撤离信标");
+        var state:Object = {
+            manager:this,
+            world:world,
+            owner:worldIdentity,
+            token:token,
+            expectedStage:currentStage,
+            bx:bx,
+            by:by,
+            distX:distX,
+            distZ:distZ,
+            fieldRadio:spec.fieldRadio === true,
+            label:labelText
+        };
+        clip.__earlyExtractToken = token;
+        clip.__earlyExtractState = state;
+        clip.enableInteractionKey = true;
+        drawEarlyExtractionBeacon(clip, labelText, false);
+
+        clip.onHighlight = function():Void {
+            var st:Object = this.__earlyExtractState;
+            if (st != null && this.__earlyExtractToken === st.token) {
+                StageManager.drawEarlyExtractionBeacon(this, st.label, true);
+            }
+        };
+        clip.onUnhighlight = function():Void {
+            var st:Object = this.__earlyExtractState;
+            if (st != null && this.__earlyExtractToken === st.token) {
+                StageManager.drawEarlyExtractionBeacon(this, st.label, false);
+            }
+        };
+        clip.onInteract = function():Void {
+            StageManager.handleEarlyExtractionInteract(this, this.__earlyExtractState);
+        };
+
+        earlyExtractionHandle = {
+            world:world,
+            owner:worldIdentity,
+            clip:clip,
+            token:token,
+            depthOwner:clip.__dmOwner
+        };
+        if (typeof world.addInteraction == "function") {
+            world.addInteraction(clip, distX, distZ, bx, by);
+        }
+        var hero:MovieClip = world[_root.控制目标];
+        if (hero != undefined && hero._name != undefined) {
+            var heroZ:Number = isNaN(hero.Z轴坐标) ? hero._y : hero.Z轴坐标;
+            SceneInteractionManager.getInstance().update(hero._x, heroZ);
+        }
+        if (spec.hint != null && String(spec.hint) != "") {
+            try {
+                if (typeof _root.最上层发布文字提示 == "function") {
+                    _root.最上层发布文字提示(String(spec.hint));
+                }
+            } catch (extractHintError) {
+                trace("[StageManager] early extraction hint failed: " + extractHintError);
+            }
+        }
+    }
+
+    public function destroyEarlyExtractionBeacon():Void {
+        var h:Object = earlyExtractionHandle;
+        earlyExtractionHandle = null;
+        if (h == null) return;
+        var clip:MovieClip = h.clip;
+        if (clip != undefined && clip.__earlyExtractToken === h.token) {
+            clip.enableInteractionKey = false;
+            delete clip.__earlyExtractState;
+            delete clip.onInteract;
+            delete clip.onHighlight;
+            delete clip.onUnhighlight;
+            if (h.world != null && clip._parent === h.world
+                    && StageReturnFlow.worldIdentity(h.world) === h.owner
+                    && sceneManager != null) {
+                sceneManager.destroyWorldClip(clip, h.depthOwner);
+            }
+        }
+    }
 
     // 执行压力板事件，目前每个压力板只能被踩下一次
     private function handleTriggers(heroX:Number, heroZ:Number){

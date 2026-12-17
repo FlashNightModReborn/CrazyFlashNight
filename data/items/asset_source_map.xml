@@ -5,7 +5,7 @@
   <!-- orphan="true" = XML present in LIBRARY/ but not in DOMDocument <Include>; 
        Flash IDE library panel cannot see it but .swf compile may still expose linkage -->
 
-  <!-- 6146 unique assets -->
+  <!-- 6152 unique assets -->
   <asset id="(劣质)蓝色刀光" swf="flashswf/arts/new/雾人整合特效.swf" symbolName="尚未整理/(劣质)蓝色刀光/(劣质)蓝色刀光" />
   <asset id="0" swf="flashswf/arts/new/3XD的素材.swf" symbolName="1主武器/一部分武器/武器部分/mk23/MK23手枪" />
   <asset id="1" swf="flashswf/arts/new/3XD的素材.swf" symbolName="1主武器/一部分武器1/武器本体/PKM战术版/元件 16" />
@@ -3778,7 +3778,7 @@
   <asset id="敌人-二足型机器人" swf="flashswf/arts/new/原体融合生物.swf" />
   <asset id="敌人-人修罗" swf="flashswf/arts/new/阿特拉斯素材.swf" symbolName="人修罗/敌人-人修罗" />
   <asset id="敌人-人面蛛" swf="flashswf/arts/new/素材库-下水道怪物.swf" />
-  <asset id="敌人-伊芙利特" swf="flashswf/arts/new/魔神阿蒙.swf" symbolName="伊芙利特/阿蒙/伊芙利特/敌人-伊芙利特" />
+  <asset id="敌人-伊芙利特" swf="flashswf/arts/new/魔神阿蒙.swf" symbolName="伊芙利特/敌人-伊芙利特" />
   <asset id="敌人-体育老师" swf="flashswf/arts/new/体育老师.swf" />
   <asset id="敌人-僵尸1-狗" swf="flashswf/arts/things1.swf" />
   <asset id="敌人-光头军人僵尸1" swf="flashswf/arts/things1.swf" />
@@ -3828,6 +3828,7 @@
   <asset id="敌人-变异犬" swf="flashswf/arts/new/素材库-下水道怪物.swf" />
   <asset id="敌人-古辛" swf="flashswf/arts/new/魔神古辛.swf" />
   <asset id="敌人-合体巨魔" swf="flashswf/arts/new/魔神阿蒙.swf" symbolName="合体巨魔/敌人-合体巨魔" />
+  <asset id="敌人-合体魔导师" swf="flashswf/arts/new/魔神阿蒙.swf" symbolName="合体魔导师/敌人-合体魔导师" />
   <asset id="敌人-吐酸者异形" swf="flashswf/arts/new/3XD做的npc.swf" symbolName="吐酸者异形/敌人-吐酸者异形" />
   <asset id="敌人-唐装剑侠" swf="flashswf/arts/things5.swf" />
   <asset id="敌人-圣诞白忍" swf="flashswf/arts/new/蓝环章鱼烧.swf" symbolName="A.个人编辑单位/圣诞白忍" />
@@ -3892,8 +3893,9 @@
   <asset id="敌人-渗透者" swf="flashswf/arts/things6.swf" />
   <asset id="敌人-火柴人剑士" swf="flashswf/arts/new/彩蛋支线.swf" />
   <asset id="敌人-火焰骑士" swf="flashswf/arts/new/魔神锡蒙利.swf" symbolName="小兵/敌人-火焰骑士" />
-  <asset id="敌人-火精灵" swf="flashswf/arts/new/魔神阿蒙.swf" symbolName="火精灵/阿蒙/火精灵/敌人-火精灵" />
+  <asset id="敌人-火精灵" swf="flashswf/arts/new/魔神阿蒙.swf" symbolName="火精灵/敌人-火精灵" />
   <asset id="敌人-灰面肌肉男" swf="flashswf/arts/new/闪三兄贵.swf" symbolName="敌人-灰面肌肉男/敌人-灰面肌肉男" />
+  <asset id="敌人-炎骷髅" swf="flashswf/arts/new/魔神阿蒙.swf" symbolName="炎骷髅/敌人-炎骷髅" />
   <asset id="敌人-爆胖僵尸" swf="flashswf/arts/new/3XD做的npc.swf" symbolName="爆胖僵尸/敌人-爆胖僵尸" />
   <asset id="敌人-牛仔boss" swf="flashswf/arts/things4.swf" />
   <asset id="敌人-特殊冰块" swf="flashswf/arts/new/伊恩的素材.swf" symbolName="冰块/特殊冰块" />
@@ -3932,6 +3934,9 @@
   <asset id="敌人-终结者T600纯钢骨半截" swf="flashswf/arts/new/Codex终结者素材.swf" />
   <asset id="敌人-终结者T600织物伪装" swf="flashswf/arts/new/Codex终结者素材.swf" />
   <asset id="敌人-终结者T600织物伪装半截" swf="flashswf/arts/new/Codex终结者素材.swf" />
+  <asset id="敌人-终结者T700" swf="flashswf/arts/things1.swf" />
+  <asset id="敌人-终结者T700半截" swf="flashswf/arts/things1.swf" />
+  <asset id="敌人-终结者T700禁区型" swf="flashswf/arts/things1.swf" />
   <asset id="敌人-终结者T800" swf="flashswf/arts/things1.swf" />
   <asset id="敌人-终结者T800上半身完整mc" swf="flashswf/arts/things1.swf" />
   <asset id="敌人-终结者猎杀摩托" swf="flashswf/arts/new/Codex猎杀摩托素材.swf" />
@@ -4041,6 +4046,7 @@
   <asset id="普通麻醉子弹" swf="flashswf/arts/new/瓦巴杰克.swf" symbolName="特效与子弹/普通麻醉子弹" />
   <asset id="暗箭" swf="flashswf/arts/new/公共素材位0.swf" symbolName="暗箭/暗箭" />
   <asset id="暴君收割机锯片" swf="flashswf/arts/原版素材库-子弹.swf" symbolName="子弹-普通与穿刺组/暴君收割机锯片" />
+  <asset id="暴风火焰弹" swf="flashswf/arts/new/魔神阿蒙.swf" symbolName="特效用/暴风火焰弹" />
   <asset id="最上层文字提示" swf="flashswf/arts/素材库-文字效果.swf" symbolName="特效-动画与文字组/最上层文字提示" />
   <asset id="月光陨落" swf="flashswf/arts/原版素材库-子弹.swf" symbolName="子弹-持续组/月光陨落" />
   <asset id="月华下斩" swf="flashswf/arts/new/雾人整合特效.swf" symbolName="1.特效文件夹/06.青蓝色系/月华下斩/月华下斩" />

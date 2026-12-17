@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="T600/共用/共用-双持-主手枪架" itemID="6cfd0600-e7c662a5">
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="T600/共用/共用-双持-主手枪架" itemID="6cfd0600-67c662a5">
   <timeline>
     <DOMTimeline name="共用-双持-主手枪架">
       <layers>
@@ -15,13 +15,18 @@
                     <Point/>
                   </transformationPoint>
                   <Actionscript>
-                    <script><![CDATA[onClipEvent (load) {
-    this.基本款._visible = false;
+                    <script><![CDATA[onClipEvent(load){
     var unit = _parent._parent._parent;
-    if (unit.手枪_装扮 != undefined) {
-        _root.装备引用配置.配置装扮(this, unit.手枪_装扮, "装扮", "手枪_引用");
+    if (unit.tnMount) {
+        unit.tnMount(this, "手枪");
+    } else {
+        this.基本款._visible = false;
+        if (unit.手枪_装扮 != undefined) {
+            _root.装备引用配置.配置装扮(this, unit.手枪_装扮, "装扮", "手枪_引用");
+        }
     }
-}]]></script>
+}
+]]></script>
                   </Actionscript>
                 </DOMSymbolInstance>
               </elements>

@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="T600/纯钢骨/G36-supportLower" itemID="6cfd0600-537d7054">
+  <timeline>
+    <DOMTimeline name="G36-supportLower">
+      <layers>
+        <DOMLayer name="分件" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements><DOMSymbolInstance libraryItemName="T600/纯钢骨/纯钢骨-s006" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.1297607421875" b="0.35284423828125" c="-0.35284423828125" d="0.1297607421875" tx="68.55" ty="61.35"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

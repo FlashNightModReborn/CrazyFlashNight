@@ -2,6 +2,7 @@
 import org.flashNight.arki.scene.StageInfo;
 import org.flashNight.arki.scene.StageEvent;
 import org.flashNight.arki.scene.BookDefinition;
+import org.flashNight.arki.item.ChoiceRewardDefinition;
 import org.flashNight.gesh.xml.XMLParser;
 import org.flashNight.gesh.json.LoadJson.BaseJSONLoader;
 import org.flashNight.gesh.path.PathManager;
@@ -290,8 +291,15 @@ class org.flashNight.arki.unit.UnitRegistryTest {
         milinXml.load(PathManager.resolvePath("data/stages/副本任务/密林深处.xml"));
 
         BookDefinition.load("repair-campus");
-        BookDefinition.load("cf6-sting", "historical");
-        BookDefinition.load("cf6-sting", "type61");
+        // 正式启动先装入自选奖励池，历史路线会在接收剧情书时校验它。
+        var rewards:BaseJSONLoader = new BaseJSONLoader("data/rewards/choice-rewards.runtime.json", "CatalogJSON");
+        rewards.load(function(data:Object):Void {
+            if (!ChoiceRewardDefinition.accept(data)) return;
+            BookDefinition.load("cf6-sting", "historical");
+            BookDefinition.load("cf6-sting", "type61");
+        }, function(err:String):Void {
+            trace("[FAIL] UnitRegistry: could not load choice rewards " + err);
+        });
 
         var watch:MovieClip = _root.createEmptyMovieClip("__unitRegistryWatch", 78199);
         watch.onEnterFrame = function():Void {
@@ -316,7 +324,7 @@ class org.flashNight.arki.unit.UnitRegistryTest {
             check(state.listValue === "units.json", "production data/units/list.xml entry");
             var units:Array = state.unitsData instanceof Array ? state.unitsData : null;
             unitCount = units != null ? units.length : 0;
-            check(unitCount === 475, "production data/units/units.json 475 units");
+            check(unitCount === 502, "production data/units/units.json 502 units");
             if (units != null) {
                 UnitRegistry.initialize(units);
                 _root.兵种库 = buildProductionLibrary(units);
@@ -331,7 +339,7 @@ class org.flashNight.arki.unit.UnitRegistryTest {
                     }
                 }
             }
-            check(resolvedKeyCount === 475, "all 475 production semantic keys resolve to library templates");
+            check(resolvedKeyCount === 502, "all 502 production semantic keys resolve to library templates");
 
             var duoluoStage:Object = state.duoluoXml != null ? XMLParser.parseStageXMLNode(state.duoluoXml.firstChild) : null;
             var duoluoWaves:Array = duoluoStage != null ? StageInfo.parseWaveInfo(duoluoStage.SubStage) : null;
@@ -371,14 +379,20 @@ class org.flashNight.arki.unit.UnitRegistryTest {
             }
             check(campusOk, "production repair-campus.runtime.json enemies resolve");
 
+            check(ChoiceRewardDefinition.ready(), "production choice rewards loaded before CF6 books");
+            // 第零张是空的教学房。第一场实战 A01 才有可验证的单位。
             var cf6:Object = BookDefinition.get("cf6-sting", "historical");
-            var cf6Waves:Array = (cf6 != null && cf6.maps instanceof Array) ? StageInfo.parseWaveInfo(ObjectUtil.clone(cf6.maps[0].stage)) : null;
-            check(cf6Waves != null && cf6Waves.length > 0 && cf6Waves[0][1].Attribute.兵种名 !== "",
+            var cf6Waves:Array = (cf6 != null && cf6.maps instanceof Array && cf6.maps[1].id === "A01")
+                ? StageInfo.parseWaveInfo(ObjectUtil.clone(cf6.maps[1].stage)) : null;
+            check(cf6Waves != null && cf6Waves.length > 0 && cf6Waves[0][1].Type === "兵种461" &&
+                cf6Waves[0][1].Attribute.兵种名 === "敌人-CF6普通男僵尸",
                 "production cf6-sting.runtime.json wave enemies resolve");
 
             var type61:Object = BookDefinition.get("cf6-sting", "type61");
-            var type61Waves:Array = (type61 != null && type61.maps instanceof Array) ? StageInfo.parseWaveInfo(ObjectUtil.clone(type61.maps[0].stage)) : null;
-            check(type61Waves != null && type61Waves.length > 0 && type61Waves[0][1].Attribute.兵种名 !== "",
+            var type61Waves:Array = (type61 != null && type61.maps instanceof Array && type61.maps[1].id === "A01")
+                ? StageInfo.parseWaveInfo(ObjectUtil.clone(type61.maps[1].stage)) : null;
+            check(type61Waves != null && type61Waves.length > 0 && type61Waves[0][1].Type === "兵种461" &&
+                type61Waves[0][1].Attribute.兵种名 === "敌人-CF6普通男僵尸",
                 "production cf6-type61.runtime.json wave enemies resolve");
         } finally {
             restoreGlobals();
@@ -386,8 +400,8 @@ class org.flashNight.arki.unit.UnitRegistryTest {
         trace("UnitRegistryTest Production Summary: units=" + unitCount + ", keys=" + resolvedKeyCount + ", stageEnemies=" + totalStageEnemies + ", books=3/3");
         trace("UnitRegistryTest Tests Passed: " + passed);
         trace("UnitRegistryTest Tests Failed: " + failed);
-        if (failed > 0 || passed != 62) {
-            throw new Error("UnitRegistryTest failed: " + passed + "/62 passed, " + failed + " failed");
+        if (failed > 0 || passed != 63) {
+            throw new Error("UnitRegistryTest failed: " + passed + "/63 passed, " + failed + " failed");
         }
         trace("UnitRegistryTest Cases Passed: 9/9");
         if (typeof _root.__unitRegistryRunId === "string" && _root.__unitRegistryRunId.length > 0) {

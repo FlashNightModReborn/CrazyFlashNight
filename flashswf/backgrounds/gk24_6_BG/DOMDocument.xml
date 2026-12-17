@@ -1,0 +1,7 @@
+<DOMDocument xmlns="http://ns.adobe.com/xfl/2008/" width="2688" height="680" frameRate="30" currentTimeline="1" xflVersion="2.2" creatorInfo="Adobe Flash Professional CS6" platform="Windows" majorVersion="12" buildNumber="481" nextSceneIdentifier="2">
+<media><DOMBitmapItem name="gk24_6_BG.png" itemID="f8ac9761-00000001" sourceExternalFilepath="./LIBRARY/gk24_6_BG.png" externalFileSize="1596604" allowSmoothing="false" useImportedJPEGData="false" compressionType="lossless" originalCompressionType="lossless" href="gk24_6_BG.png" bitmapDataHRef="M 1 1797200000.dat" frameRight="53760" frameBottom="13600"/></media>
+<timelines><DOMTimeline name="场景 1"><layers>
+  <DOMLayer name="脚本" color="#5599BB"><frames><DOMFrame index="0" duration="1" keyMode="9728"><Actionscript><script><![CDATA[stop();
+_root.贴背景图();]]></script></Actionscript><elements></elements></DOMFrame></frames></DOMLayer>
+  <DOMLayer name="world" color="#5599BB"><frames><DOMFrame index="0" duration="1" keyMode="9728"><elements><DOMBitmapInstance libraryItemName="gk24_6_BG.png"><matrix><Matrix tx="0" ty="0"/></matrix></DOMBitmapInstance></elements></DOMFrame></frames></DOMLayer>
+</layers></DOMTimeline></timelines></DOMDocument>

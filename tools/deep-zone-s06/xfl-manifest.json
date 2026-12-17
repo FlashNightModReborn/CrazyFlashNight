@@ -1,0 +1,167 @@
+{
+  "art": "b243ae3b77282fe2c7bb948ffac1507820209f43fc475cd7fd78ab11980b7210",
+  "world": [
+    2688,
+    680
+  ],
+  "horizon": 130,
+  "sharp": "0.35.6",
+  "vips": "8.18.8",
+  "rsvg": "2.63.4",
+  "xfl": {
+    "gk24_6_light": {
+      "dir": "flashswf/skybox/gk24_6_light",
+      "pixels": [
+        1376,
+        376
+      ],
+      "depth": 24,
+      "files": {
+        "LIBRARY/gk24_6_light.png": {
+          "bytes": 249500,
+          "sha256": "9a43800fed9d9618ff56a2bc657952b79f2beaba6c1b2b1be03dbeb789108b02"
+        },
+        "bin/M 1 1797200000.dat": {
+          "bytes": 247968,
+          "sha256": "fc0e35327b5d93684a8e73181a497e254052ab91eb705c58a7d2f710ec71f100"
+        },
+        "gk24_6_light.xfl": {
+          "bytes": 9,
+          "sha256": "29ac2e403620428ee4130686b456aefb0cc6d45e3be6e9c3191af906c1301f38"
+        },
+        "DOMDocument.xml": {
+          "bytes": 1565,
+          "sha256": "31b787d862e81a3da90558f57fa10b1923e9bb09babb96b1a352f6f9e77d4b88"
+        },
+        "PublishSettings.xml": {
+          "bytes": 7722,
+          "sha256": "a40b8596f64dffdc57202ab4cf2d836326d553416d0708df8dd49902ee321a5a"
+        }
+      }
+    },
+    "gk24_6_oxide": {
+      "dir": "flashswf/skybox/gk24_6_oxide",
+      "pixels": [
+        1600,
+        376
+      ],
+      "depth": 28,
+      "files": {
+        "LIBRARY/gk24_6_oxide.png": {
+          "bytes": 299136,
+          "sha256": "cd361d55f426f1e2005bd5adc8abdc94c909d69972e68ab0d06ab8aa7477ef4f"
+        },
+        "bin/M 1 1797200000.dat": {
+          "bytes": 293232,
+          "sha256": "abb9e4062144e1aace36f0efbeaac9efcd6dd0ce515f7bcb7c8f812022481b35"
+        },
+        "gk24_6_oxide.xfl": {
+          "bytes": 9,
+          "sha256": "29ac2e403620428ee4130686b456aefb0cc6d45e3be6e9c3191af906c1301f38"
+        },
+        "DOMDocument.xml": {
+          "bytes": 1206,
+          "sha256": "b962d96676ad562f42c01b9ee97d89851d6c2a70821f40f18725f094b41f7186"
+        },
+        "PublishSettings.xml": {
+          "bytes": 7722,
+          "sha256": "7d40bbd8c4b715f5f0bfc80e2df97d6da4b8cfd954ab41f1062750adf501f33e"
+        }
+      }
+    },
+    "gk24_6_flight": {
+      "dir": "flashswf/skybox/gk24_6_flight",
+      "pixels": [
+        152,
+        84
+      ],
+      "depth": 29,
+      "files": {
+        "LIBRARY/flyer.xml": {
+          "bytes": 482,
+          "sha256": "ced589175163174346943c0274f33117d06ce44394d1c202951644305f0f0ff8"
+        },
+        "LIBRARY/gk24_6_flight.png": {
+          "bytes": 4899,
+          "sha256": "936a229bc897f24293502554163f0373e71914e3dc92e83bc252a136e388d18f"
+        },
+        "bin/M 1 1797200000.dat": {
+          "bytes": 5057,
+          "sha256": "86adc5cf2fd2c650130f6ac1c0b76afdf369f8f776505f71b3ddb15f5034f475"
+        },
+        "gk24_6_flight.xfl": {
+          "bytes": 9,
+          "sha256": "29ac2e403620428ee4130686b456aefb0cc6d45e3be6e9c3191af906c1301f38"
+        },
+        "DOMDocument.xml": {
+          "bytes": 2528,
+          "sha256": "f6bc402d6464b7af2d992edc0664dcb5c617b0dd6f85656946198bc22640e662"
+        },
+        "PublishSettings.xml": {
+          "bytes": 7723,
+          "sha256": "50c886170d10dbc61d46a88f8e08bfdaecc888c647a7019ec2f37e04fd2a0094"
+        }
+      }
+    },
+    "gk24_6_city": {
+      "dir": "flashswf/skybox/gk24_6_city",
+      "pixels": [
+        2048,
+        376
+      ],
+      "depth": 30,
+      "files": {
+        "LIBRARY/gk24_6_city.png": {
+          "bytes": 293613,
+          "sha256": "18ba3da00a435540b940bb79069ce0f2ffee6c90e15c8d8a2539b4544147636f"
+        },
+        "bin/M 1 1797200000.dat": {
+          "bytes": 295124,
+          "sha256": "29ba5c79fac8bbbbc23d23ca214f09a6e37fd58570cf04ed93deae147865f6df"
+        },
+        "gk24_6_city.xfl": {
+          "bytes": 9,
+          "sha256": "29ac2e403620428ee4130686b456aefb0cc6d45e3be6e9c3191af906c1301f38"
+        },
+        "DOMDocument.xml": {
+          "bytes": 1201,
+          "sha256": "3a71340b6ec060af2884b3dde39b34e674914456c291092dece9045481963d9c"
+        },
+        "PublishSettings.xml": {
+          "bytes": 7721,
+          "sha256": "5c421aa585cbfbc5a550837ca4e018dfece8a9a4e3dac0649deee8717d14e61f"
+        }
+      }
+    },
+    "gk24_6_BG": {
+      "dir": "flashswf/backgrounds/gk24_6_BG",
+      "pixels": [
+        2688,
+        680
+      ],
+      "depth": 0,
+      "files": {
+        "LIBRARY/gk24_6_BG.png": {
+          "bytes": 1596604,
+          "sha256": "4603d3064c88c26c5d9c904dabfa910c58fc9a748f4d237ef1495fbcc6694fa4"
+        },
+        "bin/M 1 1797200000.dat": {
+          "bytes": 1590118,
+          "sha256": "cb29c19016d0edbfcd8341c264d20f8052809e63fc6161af488134b4e2428c50"
+        },
+        "gk24_6_BG.xfl": {
+          "bytes": 9,
+          "sha256": "29ac2e403620428ee4130686b456aefb0cc6d45e3be6e9c3191af906c1301f38"
+        },
+        "DOMDocument.xml": {
+          "bytes": 1215,
+          "sha256": "4e95405521efeca7a2e3074ca47164c923f36eb960a99a5c8825cff4a5991975"
+        },
+        "PublishSettings.xml": {
+          "bytes": 7719,
+          "sha256": "6364ca2f253bbfbd446b29d769111d395af7adc633d21f8641061a4a717c1fcd"
+        }
+      }
+    }
+  }
+}

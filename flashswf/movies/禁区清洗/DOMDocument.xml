@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<DOMDocument xmlns="http://ns.adobe.com/xfl/2008/" width="1024" height="576" frameRate="30" xflVersion="2.2" creatorInfo="Adobe Flash Professional CS6" platform="Windows" majorVersion="12" buildNumber="481" versionInfo="Saved by Adobe Flash Windows 12.0 build 481">
+  <symbols>
+    <Include href="HK脉冲波.xml" itemIcon="1" loadImmediate="false"/>
+  </symbols>
+  <timelines>
+    <DOMTimeline name="场景 1">
+      <layers>
+        <DOMLayer name="禁区地图事件" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <Actionscript><script><![CDATA[stop();
+#include "Impact.as"
+#include "Overflight.as"
+#include "Front.as"
+#include "Skyline.as"
+#include "Ion.as"
+#include "Refraction.as"
+#include "Glass.as"
+#include "AirStrike.as"
+#include "Ground.as"
+#include "Shutter.as"
+#include "Finale.as"
+#include "Encounter.as"
+]]></script></Actionscript>
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="右发脉冲" color="#2FCFFF">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="HK脉冲波" name="hkShellR">
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="左发脉冲" color="#2FCFFF">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="HK脉冲波" name="hkShellL">
+                  <transformationPoint><Point/></transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timelines>
+</DOMDocument>

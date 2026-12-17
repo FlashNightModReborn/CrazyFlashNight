@@ -1,0 +1,154 @@
+{
+  "scope": "B03b only / 2D visual guides, not gameplay data",
+  "default": "none",
+  "states": [
+    "none",
+    "loose",
+    "body",
+    "both"
+  ],
+  "walk_reference": [
+    50,
+    350,
+    2618,
+    638
+  ],
+  "front_strip_reference": [
+    50,
+    440,
+    2618,
+    638
+  ],
+  "lane_test_probes_z_only": [
+    492,
+    582
+  ],
+  "B": {
+    "loose": {
+      "source": "parts/11-loose.svg",
+      "post_pose_anchor_xz": [
+        1825,
+        395
+      ],
+      "world_xz": [
+        [
+          1549,
+          356
+        ],
+        [
+          2088,
+          356
+        ],
+        [
+          2118,
+          377
+        ],
+        [
+          2081,
+          394
+        ],
+        [
+          1581,
+          394
+        ],
+        [
+          1535,
+          376
+        ]
+      ],
+      "local_xz": [
+        [
+          -276,
+          -39
+        ],
+        [
+          263,
+          -39
+        ],
+        [
+          293,
+          -18
+        ],
+        [
+          256,
+          -1
+        ],
+        [
+          -244,
+          -1
+        ],
+        [
+          -290,
+          -19
+        ]
+      ],
+      "offset_rule": "Projected ground anchor only. Already posed. Translate with prop on X,Z. The illustration starts at different Y. Do not reapply any roll or include shadows."
+    },
+    "body": {
+      "source": "parts/10-hull.svg",
+      "post_pose_anchor_xz": [
+        2371,
+        431
+      ],
+      "world_xz": [
+        [
+          2255,
+          381
+        ],
+        [
+          2510,
+          381
+        ],
+        [
+          2618,
+          394
+        ],
+        [
+          2618,
+          426
+        ],
+        [
+          2355,
+          426
+        ],
+        [
+          2235,
+          401
+        ]
+      ],
+      "local_xz": [
+        [
+          -116,
+          -50
+        ],
+        [
+          139,
+          -50
+        ],
+        [
+          247,
+          -37
+        ],
+        [
+          247,
+          -5
+        ],
+        [
+          -16,
+          -5
+        ],
+        [
+          -136,
+          -30
+        ]
+      ],
+      "offset_rule": "Already posed. Translate with prop; no second rotation. Re-register after further pose change."
+    }
+  },
+  "restrictions": [
+    "Keep the empty gap empty. No claim about actor passage. Do not occupy the shoulder based on visual shadow.",
+    "A requires re-registration. Do not reuse the B02 G08 footprint under the B03 W6 track.",
+    "The flight rig and all props are behind actors. The optional foreground lip is y>=642 only, not tested in Flash.",
+    "Confirm map extents, actor clips and turns, lane changes, back row contrast, telegraphs and moto tail clearance in game."
+  ]
+}

@@ -12,13 +12,13 @@
     "arenaCompatible": true
   },
   "counts": {
-    "identityCount": 251,
+    "identityCount": 254,
     "variantCount": 252,
     "humanAcceptedIdentityCount": 246,
     "humanAcceptedVariantCount": 247,
     "pendingHumanReviewIdentityCount": 2,
     "excludedUnimplementedIdentityCount": 1,
-    "aliasedIdentityCount": 2,
+    "aliasedIdentityCount": 5,
     "teamIdentityCount": 98,
     "arenaInventoryIdentityCount": 214,
     "arenaSupplementalIdentityCount": 5,
@@ -350,6 +350,18 @@
         "bytes": 3582,
         "sha256": "18183B27AD56CCDCF19E629E3E67D18906B39856F247FDC6234D11FFAACC4BF6"
       }
+    },
+    "敌人-终结者T700": {
+      "targetPortraitRef": "敌人-终结者T800",
+      "variantKey": "default"
+    },
+    "敌人-终结者T700禁区型": {
+      "targetPortraitRef": "敌人-终结者T800",
+      "variantKey": "default"
+    },
+    "敌人-终结者T700半截": {
+      "targetPortraitRef": "敌人-终结者T800上半身完整mc",
+      "variantKey": "default"
     }
   },
   "entries": {

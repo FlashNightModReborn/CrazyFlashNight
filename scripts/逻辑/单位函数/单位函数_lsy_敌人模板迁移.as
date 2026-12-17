@@ -572,6 +572,7 @@ _root.敌人函数.配置音效 = function(类型:String, target:MovieClip) {
 
 
 _root.初始化敌人模板 = function() {
+    if (this.__waveArrival !== undefined && org.flashNight.arki.scene.WaveArrival.hold(this)) return;
     org.flashNight.arki.scene.PlayerSceneLifecycle.checkSeed(this);
     //以下14个是原版敌人的必要函数
     this.根据等级初始数值 = this.根据等级初始数值 ? this.根据等级初始数值 : _root.敌人函数.根据等级初始数值;
@@ -659,14 +660,14 @@ _root.初始化敌人模板 = function() {
     if (!this.label)
         this.label = new Object();
     for (var key in 敌人属性.label) {
-        if (!label[key])
-            label[key] = 敌人属性.label[key];
+        if (!this.label[key])
+            this.label[key] = 敌人属性.label[key];
     }
     //魔法抗性
     if (!this.魔法抗性)
         this.魔法抗性 = new Object();
     for (var key in 敌人属性.魔法抗性) {
-        if (isNaN(魔法抗性[key]))
+        if (isNaN(this.魔法抗性[key]))
             this.魔法抗性[key] = 敌人属性.魔法抗性[key];
     }
 
@@ -675,7 +676,7 @@ _root.初始化敌人模板 = function() {
     // 遍历每个抗性类型进行补全
     for (var i = 0; i < _root.敌人函数.魔法伤害种类.length; i++) {
         var type = _root.敌人函数.魔法伤害种类[i];
-        if (isNaN(魔法抗性[type])) {
+        if (isNaN(this.魔法抗性[type])) {
             this.魔法抗性[type] = baseResist;
         }
     }
@@ -758,8 +759,8 @@ _root.初始化敌人模板 = function() {
     // 应用新版人物文字信息
     if (this.人物文字信息) {
         this.attachMovie("新版人物文字信息", "新版人物文字信息", this.getNextHighestDepth());
-        this.新版人物文字信息._x = 人物文字信息._x;
-        this.新版人物文字信息._y = 人物文字信息._y;
+        this.新版人物文字信息._x = this.人物文字信息._x;
+        this.新版人物文字信息._y = this.人物文字信息._y;
 
         this.人物文字信息.unloadMovie();
     }

@@ -6,6 +6,7 @@
     <DOMFolderItem name="MotoTerminator/Debris" itemID="6cfd4d05-4589a0e2"/>
     <DOMFolderItem name="MotoTerminator/Parts" itemID="6cfd4d05-3b280a6a"/>
     <DOMFolderItem name="MotoTerminator/VFX" itemID="6cfd4d05-5e9d9815"/>
+    <DOMFolderItem name="MotoTerminator/CF7" itemID="6af00000-b2474d8d"/>
   </folders>
   <media/>
   <symbols>
@@ -53,6 +54,39 @@
     <Include href="MotoTerminator/VFX/vfx_tire_sparks.xml" itemID="6cfd4d05-40940e75" loadImmediate="false"/>
     <Include href="MotoTerminator/VFX/vfx_wheel_slam_arc.xml" itemID="6cfd4d05-441e0674" loadImmediate="false"/>
     <Include href="敌人-终结者猎杀摩托.xml" itemID="6cfd4d05-2de506db" loadImmediate="false"/>
+    <Include href="MotoTerminator/CF7/Symbol 16.xml" itemID="6af00000-2750fca6" loadImmediate="false"/>
+    <Include href="MotoTerminator/CF7/Symbol 18.xml" itemID="6af00000-9697e498" loadImmediate="false"/>
+    <Include href="MotoTerminator/CF7/Symbol 19.xml" itemID="6af00000-3a16b701" loadImmediate="false"/>
+    <Include href="MotoTerminator/CF7/Symbol 21.xml" itemID="6af00000-afcf99fa" loadImmediate="false"/>
+    <Include href="MotoTerminator/CF7/Symbol 23.xml" itemID="6af00000-1927ffcd" loadImmediate="false"/>
+    <Include href="MotoTerminator/CF7/Symbol 24.xml" itemID="6af00000-28dbfa38" loadImmediate="false"/>
+    <Include href="MotoTerminator/CF7/Symbol 26.xml" itemID="6af00000-bf757ce0" loadImmediate="false"/>
+    <Include href="MotoTerminator/CF7/Symbol 32.xml" itemID="6af00000-ef9689a1" loadImmediate="false"/>
+    <Include href="MotoTerminator/CF7/boost_flame_b.xml" itemID="6af00000-b161560d" loadImmediate="false"/>
+    <Include href="MotoTerminator/CF7/chassis.xml" itemID="6af00000-3775799c" loadImmediate="false"/>
+    <Include href="MotoTerminator/CF7/exhaust_idle.xml" itemID="6af00000-3789f9d1" loadImmediate="false"/>
+    <Include href="MotoTerminator/CF7/gun_far.xml" itemID="6af00000-9b6fbd21" loadImmediate="false"/>
+    <Include href="MotoTerminator/CF7/gun_near.xml" itemID="6af00000-57cf8aee" loadImmediate="false"/>
+    <Include href="MotoTerminator/CF7/muzzle_flash_a.xml" itemID="6af00000-9a9882f0" loadImmediate="false"/>
+    <Include href="MotoTerminator/CF7/muzzle_flash_b.xml" itemID="6af00000-c6a3afe7" loadImmediate="false"/>
+    <Include href="MotoTerminator/CF7/tire_sparks.xml" itemID="6af00000-8069ae51" loadImmediate="false"/>
+    <Include href="MotoTerminator/CF7/wheel_front.xml" itemID="6af00000-8c6a4cd2" loadImmediate="false"/>
+    <Include href="MotoTerminator/CF7/wheel_front_spin.xml" itemID="6af00000-39928b6c" loadImmediate="false"/>
+    <Include href="MotoTerminator/CF7/wheel_rear.xml" itemID="6af00000-4d15cc97" loadImmediate="false"/>
+    <Include href="MotoTerminator/CF7/wheel_rear_spin.xml" itemID="6af00000-eee3e145" loadImmediate="false"/>
+    <Include href="MotoTerminator/CF7/思考标签.xml" itemID="6af00000-a5ad4527" loadImmediate="false"/>
+    <Include href="MotoTerminator/CF7/行驶.xml" itemID="6af00000-76e26d40" loadImmediate="false"/>
+    <Include href="MotoTerminator/CF7/驱动.xml" itemID="6af00000-c107f633" loadImmediate="false"/>
+    <Include href="MotoTerminator/CF7/招式.xml" itemID="6af00000-43dc43f1" loadImmediate="false"/>
+    <Include href="MotoTerminator/CF7/旋轮突袭.xml" itemID="6af00000-54a29e05" loadImmediate="false"/>
+    <Include href="MotoTerminator/CF7/仰射.xml" itemID="6af00000-0927a757" loadImmediate="false"/>
+    <Include href="MotoTerminator/CF7/平射.xml" itemID="6af00000-c0e08538" loadImmediate="false"/>
+    <Include href="MotoTerminator/CF7/拾取.xml" itemID="6af00000-fba6f3eb" loadImmediate="false"/>
+    <Include href="MotoTerminator/CF7/爆裂死.xml" itemID="6af00000-afa33a6c" loadImmediate="false"/>
+    <Include href="MotoTerminator/CF7/登场.xml" itemID="6af00000-0e6ddcf5" loadImmediate="false"/>
+    <Include href="MotoTerminator/CF7/空手攻击.xml" itemID="6af00000-761c13af" loadImmediate="false"/>
+    <Include href="MotoTerminator/CF7/近战.xml" itemID="6af00000-046a08b8" loadImmediate="false"/>
+    <Include href="MotoTerminator/CF7/空手跳.xml" itemID="6af00000-386ad23c" loadImmediate="false"/>
   </symbols>
   <timelines>
     <DOMTimeline name="场景 1">

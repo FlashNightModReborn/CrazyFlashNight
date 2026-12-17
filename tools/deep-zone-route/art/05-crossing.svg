@@ -1,0 +1,233 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1324" height="527" viewBox="-300 0 1324 527" stroke-linejoin="round" stroke-linecap="round">
+  <title>深入禁区第五间 · 压塌的罐车与纵队车辙</title>
+  <!-- 用原图最右侧 1024 像素作绘制参考。局部原点对应世界 (706,151)。 -->
+  <defs>
+    <linearGradient id="road" x2="0" y2="1">
+      <stop stop-color="#373433"/><stop offset=".32" stop-color="#454342"/>
+      <stop offset=".6" stop-color="#413f3c"/><stop offset="1" stop-color="#19191b"/>
+    </linearGradient>
+    <linearGradient id="dust" x2="0" y2="1">
+      <stop stop-color="#958372" stop-opacity="0"/><stop offset=".27" stop-color="#a68c70" stop-opacity=".25"/>
+      <stop offset=".51" stop-color="#978974" stop-opacity=".29"/><stop offset=".82" stop-color="#947d62" stop-opacity=".25"/>
+      <stop offset="1" stop-color="#5f4b42" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="fan"><stop stop-color="white" stop-opacity="0"/><stop offset=".4" stop-color="white" stop-opacity=".41"/><stop offset=".82" stop-color="white"/></linearGradient>
+    <linearGradient id="wear"><stop stop-color="white" stop-opacity="0"/><stop offset=".24" stop-color="white" stop-opacity=".23"/>
+      <stop offset=".41" stop-color="white" stop-opacity=".59"/><stop offset=".54" stop-color="white" stop-opacity=".28"/>
+      <stop offset=".74" stop-color="white" stop-opacity=".74"/><stop offset=".91" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity=".76"/>
+    </linearGradient>
+    <linearGradient id="shell" x1="0" x2=".2" y2="1">
+      <stop stop-color="#aba9a5"/><stop offset=".44" stop-color="#726e6a"/><stop offset=".73" stop-color="#524e4b"/><stop offset="1" stop-color="#2a292a"/>
+    </linearGradient>
+    <linearGradient id="rust" x1=".35" x2=".63" y2="1">
+      <stop stop-color="#19181b"/><stop offset=".56" stop-color="#2c2525"/><stop offset="1" stop-color="#594a3b"/>
+    </linearGradient>
+    <linearGradient id="fold" x2=".24" y2="1">
+      <stop stop-color="#494543"/><stop offset=".38" stop-color="#98938b"/><stop offset=".54" stop-color="#645d54"/><stop offset="1" stop-color="#46423f"/>
+    </linearGradient>
+    <filter id="grit" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".47 .75" numOctaves="3" seed="71"/>
+      <feColorMatrix type="matrix" values="1.5 0 0 0 -.51  1.4 0 0 0 -.46  1.28 0 0 0 -.40  0 0 0 0 1"/>
+    </filter>
+    <filter id="scuff" x="-3%" y="-8%" width="106%" height="116%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".048 .135" numOctaves="3" seed="46" result="r"/>
+      <feDisplacementMap in="SourceGraphic" in2="r" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <linearGradient id="feather" gradientUnits="userSpaceOnUse" x1="590" x2="713"><stop stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="white"/></linearGradient>
+    <mask id="clear"><rect x="552" y="0" width="510" height="520" fill="url(#feather)"/></mask>
+    <path id="bed" d="M619 218L646 189 672 138 712 139 737 91 751 102 785 82 923 74 968 95 1001 92 1057 120V435L963 459 896 488 850 483 818 453 779 423 741 406 654 400 605 373 655 345 585 289 640 250Z"/>
+    <clipPath id="bedClip"><use xlink:href="#bed"/></clipPath>
+    <path id="drift" d="M-279 280L-199 253 -130 263 -77 237 49 246 167 227 296 234 404 218 502 226 571 210 661 207 716 179 875 162 1054 153V396L993 399 886 392 821 417 743 407 693 419 589 404 552 416 493 390 370 402 211 380 118 393 26 376 -42 391 -121 377 -265 410Z"/>
+    <mask id="driftMask"><use xlink:href="#drift" fill="url(#fan)"/></mask>
+    <path id="rock" fill="#423e3b" stroke="#171617" stroke-width="1.4" d="M-19 1l8-9 11-4 9 4 8 7 1 6-14 3-15-3-10-2Z"/>
+    <g id="stone">
+      <use xlink:href="#rock"/><path fill="#706961" d="M-18 2l8-9 10-4 7 3-8 2-7 6Z"/>
+      <path fill="#252323" d="M-20 5l10-6 13 4 12-6 3 8-15 4Z"/>
+      <path d="M-10-6l9-4 4 1" stroke="#a29582" fill="none"/>
+    </g>
+    <g id="offcut">
+      <path fill="#514943" stroke="#1e1b1a" stroke-width="1.4" d="M-21 4l14-8 5-2 3-8 5 8 14 4-8 4-3 6-12-4-9 3Z"/>
+      <path fill="#9c9283" d="M-16 3l16-9 1-4 1 7 13 2-4 1-11-1-7 4Z"/>
+      <path fill="#302e2d" d="M-11 6l10-6 11 2-1 5-12-4Z"/>
+    </g>
+    <!-- 花纹在局部 x 轴重复，印痕分段换相，较早的一组被尘土盖住。 -->
+    <pattern id="shoe" width="23" height="38" patternUnits="userSpaceOnUse">
+      <path d="M1 2h15l5 6-2 6-8-1-2-3H3ZM4 17h17l-2 4H2ZM1 35l4-10 11-1 5 3-5 7-8 1Z" fill="#211f1c"/>
+      <path d="M2 1h14l3 4-12-1ZM2 33l6-7 9-1-3 3-7 1ZM7 18h8" fill="#100f10" stroke="#131212" stroke-width="1.2"/>
+      <path d="M2 4l3 7 5 1 2 2 6 1m3 13-5 7-8 1m-4-14h13" fill="none" stroke="#b3a083" stroke-width="1.05"/>
+      <path d="M9 3l2 4m-1 16-4 5m12 1-4 3" opacity=".57" stroke="#695c49" stroke-width=".9"/>
+    </pattern>
+    <mask id="trail" maskUnits="userSpaceOnUse" x="-320" y="0" width="1400" height="520">
+      <path d="M-283 136h1330v338H-283Z" fill="url(#wear)"/>
+      <path stroke="#151515" opacity=".75" fill="none" stroke-dasharray="32 27 13 71 42 22 62 89 47 168" stroke-width="7" d="M-170 286L1060 245M-73 355L1094 318"/>
+      <path stroke="#222" stroke-width="3" fill="none" d="M260 359l39-15m-26 15 36-14m225-93 31-4 18 1m32 99 29-16m2 4 19-6m76-99 19 4 9-11m54 103 26-14m-49 24 22-14m42-98 30 2 27-5m-134 75 20-5m180-44 33-15"/>
+    </mask>
+    <g id="imprint">
+      <path fill="#211e19" opacity=".43" d="M0-3H1336V40H0Z"/>
+      <path fill="url(#shoe)" d="M0 0H1336V38H0Z"/>
+      <path d="M0 38H1336M0 14H1336" stroke="#e7d2b1" opacity=".42" stroke-width="1.3" stroke-dasharray="83 21 47 36 98 7 24 6"/>
+      <path d="M0-3H1336M0 18H1336" stroke="#111113" opacity=".72" stroke-width="1.4" stroke-dasharray="48 11 33 4 69 30 174 12"/>
+    </g>
+  </defs>
+
+  <!-- 以低饱和的路面和烟灰覆盖原图高耸的半截罐身，轮槽外沿留出碎屑。 -->
+  <g mask="url(#clear)">
+    <use xlink:href="#bed" fill="url(#road)"/>
+    <g clip-path="url(#bedClip)"><rect x="581" y="65" width="480" height="449" filter="url(#grit)" opacity=".29"/></g>
+  </g>
+  <g mask="url(#driftMask)">
+    <use xlink:href="#drift" fill="url(#dust)"/>
+    <rect x="-274" y="204" width="1320" height="214" opacity=".11" filter="url(#grit)"/>
+    <path fill="#b09f89" opacity=".13" d="M-243 365L-25 305 248 294 525 239 860 205 1030 201V332L793 364 410 356 330 367 66 331Z"/>
+    <path fill="#beb094" opacity=".13" d="M294 326l170-26 251-26 313-20v25l-219-4-238 33Zm420 29 319-27v30l-136 7Z"/>
+  </g>
+
+  <!-- 后段罐壳。保留车头、顶部舱盖，罐内的箍环只在断面露出。 -->
+  <path fill="#151417" opacity=".71" d="M608 170l25-12 41-5 46-28 188-26 83 12-51 32 15 8-37 19-66 4-40 18-60-8-66 18-34-5 37-14Z"/>
+  <g fill="url(#rust)" stroke="#100f12" stroke-width="1.9">
+    <path d="M696 187l18-25 3-17 20-30 13-33 45-21 106-18 41 18 20 3 40 32-33 1 6 19-15-3-15 16-42 6-25 16-65 5-32 16-26-2-23 10Z"/>
+    <path fill="#131214" d="M729 158l40-51 29-22 51-11-12 9 29-14 56-7 23 7-12 7-35 7-33 28 3 17-43 11-14 13-26-2-24 10Z"/>
+    <path fill="#302e30" d="M751 160l31-30 10-17 20 14 13-9 21 4 28-25 20 12 11-7 16 6 22-21 19 20-34 25-72 13-60 15Z"/>
+    <path fill="#4f4945" d="M748 165l39-11 38-20 26 6 36-19 19 4 24-23 24 20-19 19-50 3-80 24Z"/>
+    <path fill="#2a2829" d="M786 153l3-24 19-44 13 2-16 39-3 23 7 2-14 4Zm103-25 1-18 11-18 20-15 7 6-21 14-8 33Z"/>
+    <path fill="url(#shell)" d="M750 170q-7-46 41-71l9 7q-41 15-39 62l-6-2Zm61-10 6-4q-8-57 36-84l12 4q-41 18-37 84Zm30-36 3-29q9-31 45-32l4 7q-43 4-40 60Zm99-5-12-21-13-37 10-4 15 37 9 17-2 10Z"/>
+    <path fill="#55514f" d="M805 133l47-12 2 9-48 12Zm-53-1 17-7 1 8-18 6Zm138-22 18-6 1 8-18 5Z"/>
+  </g>
+  <path d="M754 161l2-21m66-22q-4 11-2 34m29-53 6-13m-5 17v14m88-18 7 13" stroke="#8a837b" fill="none" stroke-width="1.3"/>
+  <path stroke="#211f20" stroke-width="3" stroke-dasharray="1 33" d="M760 131l8-24m44 30 37-11m-26 17 5-51m66 19 12-30m34 20 4 13"/>
+  <g stroke="#171516" stroke-width="1.6">
+    <path fill="url(#shell)" d="M693 182l10-19 16-16 10-28 9-26 14-27q27-40 53-48l-3 18 19 4 24 2 18-6 30-2 18-14q21 2 40 34l17 24 26 3 14 14-20-3-5 8-16-3-14-15-14-2-14-11-14 3-9-9-24 1-15 13-9-2-24 15-10-1-15 6-10 14-17 3-15 17-15 24-14 4-13 15Z"/>
+    <path fill="#868480" d="M708 161l11-22 12-5-1-15 10-31 15-25 20-15-14 27-10 46-12 18-16 8Z"/>
+    <path fill="#afaead" d="M759 104l11-29 15-23 9-7 17-12 52 3 32-1 19-14 21 9 19 22 15 26-15-4-23-13-18-5-29-4-13 6-41 6-35 17-18 12Z" stroke="none"/>
+    <path fill="#675f5a" d="M734 137l31-47 20-13 29-10 21-16 37-5 35 2 20 9-27-3-31 3-16 9-11 9-13 5-22 9-22 3-17 20-10 1Z" stroke="none"/>
+    <path fill="#312f30" d="M751 126q52-71 124-74l-31 7-18 10-22 3-12 9-20 19Zm122-71 35-2 36 10 24 19-31-16-20 1Z" stroke="none"/>
+    <path fill="#514540" d="M694 184l24-25-5 1 26-19 18-22 21-7 10-14 15-5 24-5 13-12 21-4 17-10 21 1 16 7 13-3 20 9 15 15 18-2 15 6-11 2-5 9-24-9-10-12-18-7-15 4-14-9-23 1-9 8-10-1-18 13-11 2-9 8-15-3-16 8-5 9-20 3-20 20-1 8-13 4-10 16Z"/>
+    <path fill="url(#fold)" d="M692 191l3-13 14-16-11 4 17-15 17-6 13-11-7 20-13 8-15 22-12 10Z"/>
+  </g>
+  <path fill="none" stroke="#dfd9c9" stroke-width="1.5" d="M700 185l14-19 11-3 9-11m21-29 10-10 16-3 9-9 20-6m16-1 17-12 8 2 12-8m18-8 16 1 13 6m17-6 13 5 6 7m11 7 17 6 5-3 20 3"/>
+  <path fill="#4e4a49" d="M757 87l19-41 28-29-9 21-24 26Zm37-27 25-18-11 12 6-1Zm100-17 24-10-4 6 16 5Zm-40 14-18 14 5-9-24 10 15-12Zm93 3-9-16 12 12 13 18Z"/>
+  <path fill="none" stroke="#766457" stroke-width="2.5" d="M713 165l18-12m42-44 9-6m136-32 9 2 13 5m-113 2 10-6"/>
+  <g transform="translate(852 34) rotate(-8)" stroke="#161517" stroke-width="1.6">
+    <ellipse cy="2" rx="36" ry="15" fill="#3e3c3b"/>
+    <ellipse cy="-1" rx="34" ry="14" fill="#7f7b77"/>
+    <ellipse cy="-3" rx="28" ry="11" fill="#525151"/>
+    <path fill="#aaa9a7" d="M-25-2q4-11 27-11 23 0 23 7 0 9-25 10-25 0-25-6Z"/>
+    <path fill="#c5c3bf" stroke="none" d="M-21-3l9-6 13-2 14 3-15 1-11 4Z"/>
+    <path d="M-30-3h.6M30-1h.6M-9 11h.7M14 9h.6" stroke-width="2.5"/>
+  </g>
+  <path stroke="#a59a8a" opacity=".79" d="M732 138l9-5m-32 42 3-2m69-69 7-4m-15 10 2-2m77-36 7-3m20 1 8 1m17-5 4 1m54 21 5 2m-133 88 7-2m-40 15 5-2m36-15 13-3m52 2 9-6m-25 8 2-1m-158 22 4-1m18 7 8-2"/>
+  <!-- 被挤向两侧的钣金及痕迹。路面贴片尽量压平，边缘留高光。 -->
+  <g stroke-linejoin="miter" stroke="#262325" stroke-width="1.45">
+    <path fill="url(#fold)" d="M706 193l15-15 34-19 17 2 23-9 10 1 24-13 19-1 19-11 22 5 23-12 20 9 7 18 34 10-17 10-30-4-44 19-29-3-47 18-31-9-27 6-12-5Z"/>
+    <path fill="#282729" d="M713 189l35-19 27 1 11-7 25 9 24-4 21 4-16 9-51 6-40-4Z"/>
+    <path fill="url(#shell)" d="M722 183l32-15 15 1 26-10 12 3 16-13 22 4 16-9 24 4-30 9-17 13-17 2-17 8-24-8-14 6Z"/>
+    <path fill="#6a625a" d="M633 202l46-3 24-13 14 2 30-12 19 5 54-5 23-13 24-7 21-14 13-4 20-12 10 19 26 12-24 1-22 20-29 8-43 9-45 20-27-12-46 10-14-6-55 5Z"/>
+  </g>
+  <path fill="#898078" d="M638 204l69-12 35-13 26 7-14 4-45 14Zm111 4 28-18 28-9 21-5 25-12-15 17-34 14-9 15-19-9Zm75-9 76-35 21-32 3 15-14 19-23 7Zm-20-37-21 3 18 1 11 8Zm123-17 4 7 14 4Z"/>
+  <path fill="#463f39" d="M677 207l53-15 28-5-38 13Zm79-6 28-16 27-3-16 5Zm43 9 39-16 8-13 38-13-14 10Zm67-23 41-19 25-18-10 15-15 9Z"/>
+  <path fill="none" stroke="#c6bca7" stroke-width="1.35" d="M665 206l46 1 24-9m16 0 17 5 34-15m-77-5 34-11 17 1 16-6 17 7m4 0 10-3 13 1 28-17m-72 59 29-12m36-13 23-7 17-8m20-10 8-9 15 1m-215 25 11-6"/>
+  <path stroke="#ba8757" fill="none" stroke-width="1.35" d="M754 193l37-5m17 6 43-12 32-14m-39 17 39-15m36-29 3 7"/>
+  <use xlink:href="#stone" transform="translate(625 158) scale(.87 .6)"/>
+  <use xlink:href="#stone" transform="translate(662 156) scale(1.59 1.18)"/>
+  <use xlink:href="#offcut" transform="translate(656 181) rotate(-16) scale(1.71 .9)"/>
+  <use xlink:href="#stone" transform="translate(681 187) scale(.73 .62)"/>
+  <use xlink:href="#offcut" transform="translate(955 135) rotate(-14) scale(1.3 1.12)"/>
+  <use xlink:href="#offcut" transform="translate(989 121) rotate(-24) scale(1.14 .9)"/>
+  <use xlink:href="#stone" transform="translate(962 162) scale(.68 .63)"/>
+  <use xlink:href="#stone" transform="translate(990 172) scale(.38 .31)"/>
+
+  <!-- 平贴地面的碎铁皮掩在车辙下。 -->
+  <path fill="#6d645e" opacity=".77" d="M662 259l75-13 50 1 34-6 57 4 85-7 77-11-3 27-92 5-47 12-45-4-63 15-44-9-20 5-49-15Z"/>
+  <path fill="#948a7c" opacity=".65" d="M696 268l57-3 15 3 71-12 33 3 53-6-36 8-36-1-62 14-25-3-21 1Zm193 1 60-15 39 1-38 5Z"/>
+  <path fill="none" stroke="#c3b7a3" stroke-width="1.2" d="M693 266l38 9 20-6 11 3m15 4 47-8 19-6 13 2m26 1 24-5 29-9m-143 10 34-7m107 6 18-4"/>
+  <!-- 前段压扁的端盖及断轴。车尾的红黑条纹也随钢梁折了两道。 -->
+  <path fill="#131314" opacity=".83" d="M625 384l73-24 345-15v125l-48 6-53 16-62 7-70-7-71-21 34-23-30-1 25-21-51-6-20-12-16 3-25-11Z"/>
+  <path fill="#211f20" stroke="#121214" stroke-width="2" d="M698 390l48-15 78 4 24-9 76 12 108-33 4 90-61 25-18-3-82 30-19-5-18-17-24 7-61-21 23-35-32 16-13-3 9-24-20-14Z"/>
+  <g stroke="#131314" stroke-width="1.7">
+    <path fill="url(#shell)" d="M838 448l17-37 29-28 22-5 9-14 18 10 34-15 24 8 22-6 23 17 10 49-55 19-29 3-30 13-54 8Z"/>
+    <path fill="#333133" d="M871 447l7-33 29-34 24-2-28 11-16 20-6 22 37-9 38-10 29 1-30 4-35 16-20 1Zm80-40 13-28 21-5 26 6 13 24-24-13-34-3Z" stroke="none"/>
+    <path fill="#a19b91" d="M854 436l19-28 24-21-18 26-9 19-2-10Zm27-5 26-36 27-6 13-10 14-2-15 27 6 6-35 8-15-10 3 8Zm44 19 19-17 31-13 20-2 23-9-24 16-26-1-29 16Zm44-85 28 5-11-6Z" stroke="none"/>
+    <path fill="#3b3837" d="M854 457q28-54 77-83l5 9q-56 45-60 73Zm-40 9 43-8 16 8 45 7 62-33 32-11 23-26 4 24-26 26-72 14-64 18-33-11-29 5-10-7Z"/>
+    <path fill="url(#fold)" d="M828 451l37-3 23-20 11 7 49-19 45-5 39-20 4 12-43 18-34 2-52 19-12 1-5-6-24 21-34 1Z"/>
+    <g transform="translate(981 391) rotate(11)">
+      <ellipse rx="34" ry="14" fill="#302e30"/>
+      <ellipse cy="-4" rx="31" ry="13" fill="url(#shell)"/>
+      <ellipse cy="-5" rx="24" ry="9" fill="#928d88"/>
+      <path stroke-width="1" d="M-20-5l6-6 17-2 12 3-12 1-16 2-4 5Z" fill="#c1bbb2" stroke="none"/>
+      <path d="M-27-6h1m52 3h2M-5 6h2m4-21h1" stroke-width="2.4"/>
+    </g>
+    <path fill="#282628" d="M819 467l40-20 35 16 25 1 31-11 44-8 38-21 4 13-39 21-39 7-40 13-28 1-35-17-32 13Z"/>
+    <path fill="#0e0e11" d="M876 469l39 1 48-17 27-5 38-21 5 18-45 23-20 2-46 17-44 3Z"/>
+    <path fill="#78403b" stroke="none" d="M879 471l11 1 15 14-23 1Zm27 1 14-2 16 11-13 5Zm28-6 18-6 16 10-17 6Zm34-11 14-3 15 9-11 5-5-1Zm30-10 17-9 12 11-13 6Z"/>
+    <path fill="url(#shell)" d="M781 474l32-17 22-20 31 11 26-3 16 13 51-16 23-4 49-24 3 9-38 23-32 7-50 18-19-9-29-9-27 3-12 10Z"/>
+    <path fill="#262427" d="M826 420l11-28 8 9 24-24-11 30-23 43-31-3Z"/>
+    <path fill="url(#fold)" d="M817 412l14-39 8-10 11 16-8 31-9 12 1 23-14-7Z"/>
+  </g>
+  <path fill="none" stroke="#b8afa2" stroke-width="1.5" d="M826 421l5-30 8-16m-44 94 23-9 15-16 13 4m16 1 29 1 10 7m13 2 39-12 22-3 31-15m-97 7 37-15 44-4 21-10m-143 19 5-9"/>
+  <g transform="translate(805 437) rotate(39)" stroke="#0b0b0d" stroke-width="1.5">
+    <path fill="#242222" d="M-10-47l23 2q19 5 20 42 2 36-18 50L-6 49Z"/>
+    <path stroke="#423c37" d="M10-39q17 14 16 40T12 41M19-35q13 19 13 34T20 36" fill="none" stroke-width="2"/>
+    <path stroke="#161516" d="M15-38l13 3M19-28l11 3M21-15l12 2M21-3l12 1M21 10l10 2m-13 9 9 3m-14 8 10 2M6 40l10 3"/>
+    <ellipse cx="-6" rx="25" ry="49" fill="#302e2d"/>
+    <ellipse cx="-9" rx="22" ry="43" fill="#453f39"/>
+    <ellipse cx="-12" rx="17" ry="36" fill="url(#shell)"/>
+    <ellipse cx="-13" rx="13" ry="29" fill="#918a80"/>
+    <path fill="#595550" d="M-24 0q0-29 13-27l-3 14 7 7-5 24-11 5Z"/>
+    <ellipse rx="7" ry="13" cx="-14" fill="#575450"/>
+    <ellipse rx="5" ry="11" cx="-17" fill="#918e89"/>
+    <path stroke-width="2.7" d="M-9-20l1-1m-1 39 1-1m1-19v2m-16 16v2m2-33v1"/>
+    <path stroke="#bbb6ae" fill="none" d="M-27 1q0-32 14-34M-10 28l4-6 3-14m-19-9 3-7"/>
+  </g>
+  <g stroke="#181719" stroke-width="1.5">
+    <path fill="url(#fold)" d="M711 438l18-11 17-9 19-26 35-6-20 20-14 15-25 14Z"/>
+    <path fill="#383638" d="M639 375l57-20 24 3 31-12 59 7 72-25 81 18 78-22v28l-25 15-18-7-16 10-22-3-30 11-16-7-40 19-18-4-20 13-22-8-24 9-45-3-25 7-26-19-16 3Z"/>
+    <path fill="url(#fold)" d="M615 375l43-13 36-10 29 4 94-16 26 4 42-6 65-9 37 11 57-19-7 26-48 12-33-3-27 9-18 2-36 19-23-14-25 9-44 14-23-5-16-9-36 7-40-8Z"/>
+    <path fill="url(#shell)" d="M780 390l38-11 48-26 29-2 31-6 28 10 19-2-33 7-26 3-20 13-32-3-14 6-25 13-13-8Z"/>
+    <path fill="#756d62" stroke="none" d="M647 364l93-17 76-4 23-8 103 1 64-7 41-3-15 13-91 6-54 4-67 1-44 14-65-2-28 7-31 4Z"/>
+  </g>
+  <path fill="#49423f" d="M639 374l30-9 31-4 48 1-63 6-11 8Zm55 9 49-18 85-16-44 13-24 13-40-2Zm61 4 52-17 15-12 41-7-47 22Zm50 0 49-22 18-4 8 2-34 14Zm90-18 18-16 11 3 22-2-29 6Z"/>
+  <path fill="#aba194" d="M666 379l45-17 25-2-40 12-9 9Zm64 0 39-14 33-5-37 13-21 11Zm57-25 62-9 22-6 62-3-54 9Zm69 13 41-14 20-2-31 11Zm105-17 24-5 28-2-20 9Z"/>
+  <path fill="none" stroke="#cec3b1" stroke-width="1.35" d="M635 370l40-15 10 2m-8 21 16 2 30-8m-4 14 41-10 51-19m-25 31 31-10 26-16m-29 25 10 3 28-13m-74-24 30-4m55 23 24-8 17 1 35-14m20 2 38-5 13 3"/>
+  <path stroke="#a77648" stroke-width="2" d="M728 373l42-10 24-10m29 27 18-12 49-15m-56 22 38-13m38-7 56-11"/>
+  <path stroke="#1d1b1b" stroke-width="2.8" d="M718 437l1-1m13-4h2m13-8 2-1m23-26 3-1m-21 71 1-1m-66-80 2-1"/>
+  <use xlink:href="#offcut" transform="translate(656 382) rotate(-12) scale(1.62 .82)"/>
+  <use xlink:href="#stone" transform="translate(673 393) scale(1.37 .94)"/>
+  <use xlink:href="#stone" transform="translate(713 400) scale(.88 .55)"/>
+  <use xlink:href="#stone" transform="translate(737 464) rotate(-6) scale(.86 .83)"/>
+  <use xlink:href="#offcut" transform="translate(823 473) rotate(-15) scale(1.19 .7)"/>
+  <use xlink:href="#stone" transform="translate(809 484) scale(.57 .42)"/>
+  <use xlink:href="#stone" transform="translate(745 482) scale(.43 .42)"/>
+  <use xlink:href="#stone" transform="translate(993 473) scale(1.36 .74)"/>
+  <use xlink:href="#stone" transform="translate(952 488) scale(.6 .39)"/>
+  <path fill="none" stroke="#171617" stroke-width="1.1" d="M675 379l11 1 10-3m-4 5 1-1m28 2 17-3m-23 5 2-1m31 0 8-3m67-14 14-7m-61 11 4-2m30 12 8-2m34-4 5-2m38-7 17-2m-12 3 1-1m-52 34 4-10m53 69 7-1m-51-3 1-1m-3-2 1-1m100-9 12-2m-76-20 13-2m-5-3 2-1"/>
+  <path stroke="#c6bbaf" stroke-width="1.25" d="M692 372l14-4m15 12 9-3m19 3 12-3m18 5 4-1m2 0 19-7m91 43 5-1m36-31-3 6m-1-3-5 7m-18 61 2 1m18-4 8-3m40-28 4-1"/>
+
+  <!-- 不同车次错开的旧辙。两道新印经过铁皮后继续穿出地图右侧。 -->
+  <g mask="url(#trail)">
+    <g filter="url(#scuff)">
+      <g opacity=".37">
+        <use xlink:href="#imprint" transform="matrix(1 -.065 .20 1 -268 311)"/>
+        <use xlink:href="#imprint" transform="matrix(1 -.058 .18 1 -263 401)"/>
+      </g>
+      <g opacity=".9">
+        <use xlink:href="#imprint" transform="matrix(1 -.047 .16 1 -285 274)"/>
+        <use xlink:href="#imprint" transform="matrix(1 -.031 .12 1 -276 350)"/>
+      </g>
+    </g>
+    <path d="M-39 299l359-20 81 1 81-8 228-8 53-5 105 1 179-13M-20 339l130-3 57-3 106 3 20-8 55 3 167-6 45 2 119-6 181-6 202-5" stroke-width="1.5" stroke="#c5ab8b" opacity=".56" stroke-dasharray="65 12 21 75 33 54 109 49" fill="none"/>
+    <path d="M574 266l42-5 71-1 24-5 71-4 97 2 159-6M27 382l214-10 93-3 40 1 42-4 29 1 190-5 111-5 31 1 204-8 57 1" stroke-width="2" stroke="#231f1f" opacity=".6" stroke-dasharray="33 44 12 71 48 37 25 57" fill="none"/>
+    <path d="M-12 348l89-7 32 1-60 3ZM229 288l79-6 38 2-35 1-19 4Zm234 64 38 1 30-7 27 2-32 1-18 7Zm158-77 25-4 49-2-35 5Zm189-16 75-11-43 10Zm103 83 52-9 19 3-43 2Z" fill="#a89779" opacity=".38"/>
+  </g>
+  <!-- 细石分布在车辙外沿，通道中央只留剐擦和压平的小片。 -->
+  <g fill="#211f1e" stroke="#131213" stroke-width=".8">
+    <path d="M190 294l4-2 3 2Zm187-49 7-4 9 4-6 1Zm67 69 6-4 7 1-1 2Zm83-33 7-3 9 4-5 1Zm24-60 5-6 12 5-4 2Zm78 50 5-4 7 3-4 2Zm188-60 6-3 4 1-4 2Zm33 80 5-4 4 2-3 3Z"/>
+    <path d="M458 394l11-3 5 1-6 2Zm138-26 7-4 7 1-1 2Zm5 53 9-5 8 2-11 3Zm186-124 12-4-5 5Zm-34 109 9-4 6 1-1 3Zm199-206 8-5 7 3-4 3Z"/>
+  </g>
+  <path stroke="#b5a790" stroke-width="1.2" fill="none" d="M376 244l7-3 4 2m57 70 5-3 4 1m76-30 5-2 4 2m16-62 5-2 2 1m66 52 6-3 3 1m-41 100 8-3m218-155 2-2m126-9 10-4m-343 219 5-1"/>
+  <use xlink:href="#offcut" transform="translate(596 201) scale(.81 .41)"/>
+  <use xlink:href="#stone" transform="translate(582 222) scale(.29 .26)"/>
+  <use xlink:href="#offcut" transform="translate(569 373) rotate(-18) scale(1.05 .71)"/>
+  <use xlink:href="#stone" transform="translate(685 287) scale(.46 .24)"/>
+  <use xlink:href="#offcut" transform="translate(928 277) rotate(-6) scale(.79 .23)"/>
+
+</svg>
