@@ -1,4 +1,4 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="赤龙/敌人-赤龙-二阶段" itemID="6b214932-7fffffff" linkageExportForAS="true" linkageIdentifier="敌人-赤龙-二阶段" lastModified="1797443389" lastUniqueIdentifier="4">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="赤龙/敌人-赤龙-二阶段" itemID="6b214932-7fffffff" linkageExportForAS="true" linkageIdentifier="敌人-赤龙-二阶段" lastModified="1797514659" lastUniqueIdentifier="4">
   <timeline>
     <DOMTimeline name="敌人-赤龙-二阶段">
       <layers>
@@ -457,9 +457,9 @@ if(难度档 == undefined || 难度档 == ""){
           <frames>
             <DOMFrame index="0" duration="120" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 2" centerPoint3DX="86.6" centerPoint3DY="87.6">
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 2" centerPoint3DX="87.9" centerPoint3DY="89.2">
                   <matrix>
-                    <Matrix a="0.319610595703125" d="0.130126953125" tx="-0.05" ty="0.95"/>
+                    <Matrix a="0.538894653320313" d="0.219406127929688" tx="1.25" ty="2.55"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>

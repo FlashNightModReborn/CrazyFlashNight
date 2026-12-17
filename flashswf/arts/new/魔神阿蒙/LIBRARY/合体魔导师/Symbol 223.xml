@@ -1,0 +1,1959 @@
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="合体魔导师/Symbol 223" itemID="6b23d4db-00100020" lastModified="1797521070">
+  <timeline>
+    <DOMTimeline name="Symbol 223" currentFrame="3">
+      <layers>
+        <DOMLayer name="Labels Layer" color="#F6BD67">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="1" duration="18" name="a0" labelType="name" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="19" duration="9" name="攻击结束" labelType="name" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Script Layer" color="#C3449E">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[function 攻击时移动(慢速度, 快速度)
+{
+   if(_parent.方向 == "右")
+   {
+      _parent.移动("右",慢速度);
+   }
+   else if(_parent.方向 == "左")
+   {
+      _parent.移动("左",慢速度);
+   }
+}
+//gotoAndPlay(_parent.近战招式);
+]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="1" duration="7" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="8" duration="3" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="11" duration="3" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="14" duration="3" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="17" duration="10" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="27" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_parent.动画完毕();
+]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 3" color="#E4931B" outline="true" current="true" isSelected="true" useOutlineView="true">
+          <frames>
+            <DOMFrame index="0" duration="2" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="2" duration="17" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/透明控件" name="攻击点" selected="true" centerPoint3DX="-69" centerPoint3DY="127.05">
+                  <matrix>
+                    <Matrix a="0.526702880859375" d="0.516220092773438" tx="-81.5" ty="114.55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <Actionscript>
+                    <script><![CDATA[onClipEvent (load) {
+	子弹属性 = _root.子弹属性初始化(this);
+	子弹属性.子弹种类 = "暴风火焰弹";
+	子弹属性.子弹威力 = _parent._parent.空手攻击力 * 0.125;
+	子弹属性.子弹速度 = 30;
+	子弹属性.子弹散射度 = 0;
+	子弹属性.Z轴攻击范围 = 40;
+	子弹属性.击倒率 = 10;
+	子弹属性.伤害类型 = "魔法";
+
+	var 发射者 = _parent._parent;
+	var 范围X = 380;
+	var 范围Z = 180;
+
+	// 同时锁定范围内全部目标，一人一发。上限 5 防止齐射数量失控。
+	var 目标名单 = _root.范围内敌人列表(发射者, 范围X, 范围Z, 5);
+	if (目标名单.length == 0 and 发射者.攻击目标 != undefined and 发射者.攻击目标 != "无")
+	{
+		目标名单 = [发射者.攻击目标];
+	}
+	帧数 = 0;
+	目标位数 = 0;
+}
+onClipEvent (enterFrame) {
+	帧数++;
+	if (帧数 == 4 && 目标位数 < 目标名单.length)
+	{
+		帧数 = 0;
+		var 目标 = _root.gameworld[目标名单[目标位数]];
+		目标位数++;
+		if (目标)
+		{
+
+			// 每发独立属性对象，否则队列里的多份会共用最后一次赋值
+			var 单发 = _root.对象浅拷贝(子弹属性);
+
+			// Z 轴追踪：速度X/Y 定死直线，ZY比例 交给引擎把 _y 现算成纵深
+			var 距离X = 目标._x - 单发.shootX;
+			var 距离Y = 目标._y - 50 - 单发.shootY;
+			var 水平距离 = Math.abs(距离X);
+			单发.速度X = (距离X >= 0) ? 30 : -30;
+			单发.速度Y = (水平距离 < 1) ? ((距离Y >= 0) ? 30 : -30) : (30 * 距离Y / 水平距离);
+			单发.ZY比例 = 目标.Z轴坐标 / (目标._y - 50);
+			// 固定 30 速度下跑完水平距离的帧数，子弹元件按这个数到点自爆
+			单发.命中帧数 = Math.round(水平距离 / 30);
+			if (单发.命中帧数 < 1)
+			{
+				单发.命中帧数 = 1;
+			}
+
+			_root.子弹区域shoot传递(单发);
+		}
+	}
+}]]></script>
+                  </Actionscript>
+                  <color>
+                    <Color alphaMultiplier="0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="19" duration="9" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 4" color="#D943A2">
+          <frames>
+            <DOMFrame index="0" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 219" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="34.6" ty="95.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 219" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" b="-0.000274658203125" c="0.000274658203125" d="0.59442138671875" tx="33.45" ty="95.35"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 219" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.594345092773438" b="0.0099945068359375" c="-0.0099945068359375" d="0.594345092773438" tx="36" ty="94.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 219" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.5943603515625" b="-0.0080413818359375" c="0.0080413818359375" d="0.5943603515625" tx="34.6" ty="95.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 219" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="34.6" ty="95.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 219" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" b="-0.000274658203125" c="0.000274658203125" d="0.59442138671875" tx="33.45" ty="95.35"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 219" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.594345092773438" b="0.0099945068359375" c="-0.0099945068359375" d="0.594345092773438" tx="36" ty="94.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 219" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.5943603515625" b="-0.0080413818359375" c="0.0080413818359375" d="0.5943603515625" tx="34.6" ty="95.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 219" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="34.6" ty="95.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="18" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 219" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" b="-0.000274658203125" c="0.000274658203125" d="0.59442138671875" tx="33.45" ty="95.35"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="20" duration="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 219" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.594345092773438" b="0.0099945068359375" c="-0.0099945068359375" d="0.594345092773438" tx="36" ty="94.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 5" color="#5CFA34">
+          <frames>
+            <DOMFrame index="0" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 218" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="106.25" ty="61.45"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 218" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.594375610351563" b="0.0070648193359375" c="-0.0070648193359375" d="0.594375610351563" tx="105.75" ty="61.4"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 218" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" b="-0.0003814697265625" c="0.0003814697265625" d="0.59442138671875" tx="107.35" ty="61.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 218" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.5943603515625" b="-0.0080413818359375" c="0.0080413818359375" d="0.5943603515625" tx="105.75" ty="61.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 218" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="106.25" ty="61.45"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 218" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.594375610351563" b="0.0070648193359375" c="-0.0070648193359375" d="0.594375610351563" tx="105.75" ty="61.4"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 218" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" b="-0.0003814697265625" c="0.0003814697265625" d="0.59442138671875" tx="107.35" ty="61.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 218" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.5943603515625" b="-0.0080413818359375" c="0.0080413818359375" d="0.5943603515625" tx="105.75" ty="61.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 218" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="106.25" ty="61.45"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="18" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 218" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.594375610351563" b="0.0070648193359375" c="-0.0070648193359375" d="0.594375610351563" tx="105.75" ty="61.4"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="20" duration="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 218" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" b="-0.0003814697265625" c="0.0003814697265625" d="0.59442138671875" tx="107.35" ty="61.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 6" color="#C561FE">
+          <frames>
+            <DOMFrame index="0" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 217" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="102.7" ty="15.2"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 217" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59417724609375" b="0.0169219970703125" c="-0.0169219970703125" d="0.59417724609375" tx="103.55" ty="14.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 217" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.594314575195313" b="-0.0107574462890625" c="0.0107574462890625" d="0.594314575195313" tx="102.95" ty="16.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 217" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.5943603515625" b="-0.0080413818359375" c="0.0080413818359375" d="0.5943603515625" tx="101.6" ty="15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 217" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="102.7" ty="15.2"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 217" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59417724609375" b="0.0169219970703125" c="-0.0169219970703125" d="0.59417724609375" tx="103.55" ty="14.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 217" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.594314575195313" b="-0.0107574462890625" c="0.0107574462890625" d="0.594314575195313" tx="102.95" ty="16.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 217" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.5943603515625" b="-0.0080413818359375" c="0.0080413818359375" d="0.5943603515625" tx="101.6" ty="15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 217" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="102.7" ty="15.2"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="18" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 217" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59417724609375" b="0.0169219970703125" c="-0.0169219970703125" d="0.59417724609375" tx="103.55" ty="14.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="20" duration="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 217" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.594314575195313" b="-0.0107574462890625" c="0.0107574462890625" d="0.594314575195313" tx="102.95" ty="16.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 7" color="#DB416B">
+          <frames>
+            <DOMFrame index="0" duration="2" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="2" duration="2" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="4" duration="2" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="6" duration="2" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="8" duration="2" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="10" duration="2" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="12" duration="2" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="14" duration="2" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="16" duration="2" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="18" duration="2" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="20" duration="8" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 8" color="#B5FBD5">
+          <frames>
+            <DOMFrame index="0" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 215" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="49.7" ty="-20.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 215" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.594406127929688" b="0.004638671875" c="-0.004638671875" d="0.594406127929688" tx="50.65" ty="-22.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 215" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.594406127929688" b="0.004638671875" c="-0.004638671875" d="0.594406127929688" tx="50.65" ty="-20.2"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 215" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.5943603515625" b="-0.0080413818359375" c="0.0080413818359375" d="0.5943603515625" tx="48.15" ty="-20.4"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 215" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="49.7" ty="-20.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 215" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.594406127929688" b="0.004638671875" c="-0.004638671875" d="0.594406127929688" tx="50.65" ty="-22.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 215" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.594406127929688" b="0.004638671875" c="-0.004638671875" d="0.594406127929688" tx="50.65" ty="-20.2"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 215" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.5943603515625" b="-0.0080413818359375" c="0.0080413818359375" d="0.5943603515625" tx="48.15" ty="-20.4"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 215" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="49.7" ty="-20.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="18" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 215" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.594406127929688" b="0.004638671875" c="-0.004638671875" d="0.594406127929688" tx="50.65" ty="-22.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="20" duration="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 215" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.594406127929688" b="0.004638671875" c="-0.004638671875" d="0.594406127929688" tx="50.65" ty="-20.2"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 9" color="#C2B96C">
+          <frames>
+            <DOMFrame index="0" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 214" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="59.3" ty="3.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 214" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.594406127929688" b="0.004638671875" c="-0.004638671875" d="0.594406127929688" tx="60.05" ty="2.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 214" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.594406127929688" b="0.004638671875" c="-0.004638671875" d="0.594406127929688" tx="60.05" ty="4.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 214" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.5943603515625" b="-0.0080413818359375" c="0.0080413818359375" d="0.5943603515625" tx="58.1" ty="3.85"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 214" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="59.3" ty="3.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 214" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.594406127929688" b="0.004638671875" c="-0.004638671875" d="0.594406127929688" tx="60.05" ty="2.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 214" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.594406127929688" b="0.004638671875" c="-0.004638671875" d="0.594406127929688" tx="60.05" ty="4.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 214" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.5943603515625" b="-0.0080413818359375" c="0.0080413818359375" d="0.5943603515625" tx="58.1" ty="3.85"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 214" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="59.3" ty="3.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="18" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 214" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.594406127929688" b="0.004638671875" c="-0.004638671875" d="0.594406127929688" tx="60.05" ty="2.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="20" duration="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 214" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.594406127929688" b="0.004638671875" c="-0.004638671875" d="0.594406127929688" tx="60.05" ty="4.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 10" color="#E12AA9">
+          <frames>
+            <DOMFrame index="0" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 213" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="59.2" ty="35.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 213" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.594406127929688" b="0.004638671875" c="-0.004638671875" d="0.594406127929688" tx="59.65" ty="34.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 213" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.594406127929688" b="0.004638671875" c="-0.004638671875" d="0.594406127929688" tx="59.65" ty="36.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 213" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.5943603515625" b="-0.0080413818359375" c="0.0080413818359375" d="0.5943603515625" tx="58.4" ty="36.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 213" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="59.2" ty="35.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 213" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.594406127929688" b="0.004638671875" c="-0.004638671875" d="0.594406127929688" tx="59.65" ty="34.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 213" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.594406127929688" b="0.004638671875" c="-0.004638671875" d="0.594406127929688" tx="59.65" ty="36.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 213" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.5943603515625" b="-0.0080413818359375" c="0.0080413818359375" d="0.5943603515625" tx="58.4" ty="36.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 213" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="59.2" ty="35.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="18" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 213" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.594406127929688" b="0.004638671875" c="-0.004638671875" d="0.594406127929688" tx="59.65" ty="34.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="20" duration="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 213" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.594406127929688" b="0.004638671875" c="-0.004638671875" d="0.594406127929688" tx="59.65" ty="36.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 11" color="#D03381">
+          <frames>
+            <DOMFrame index="0" duration="28" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 212" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="122.1" ty="172.35"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 12" color="#68B5CD">
+          <frames>
+            <DOMFrame index="0" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 211" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="110.15" ty="141.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 211" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.594406127929688" b="0.0032806396484375" c="-0.0032806396484375" d="0.594406127929688" tx="110.35" ty="140.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 211" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="110.15" ty="141.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 211" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.594329833984375" b="-0.0103759765625" c="0.0103759765625" d="0.594329833984375" tx="109.5" ty="141.55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 211" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="110.15" ty="141.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 211" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.594406127929688" b="0.0032806396484375" c="-0.0032806396484375" d="0.594406127929688" tx="110.35" ty="140.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 211" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="110.15" ty="141.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 211" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.594329833984375" b="-0.0103759765625" c="0.0103759765625" d="0.594329833984375" tx="109.5" ty="141.55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 211" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="110.15" ty="141.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="18" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 211" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.594406127929688" b="0.0032806396484375" c="-0.0032806396484375" d="0.594406127929688" tx="110.35" ty="140.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="20" duration="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 211" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="110.15" ty="141.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 13" color="#ABBE2A">
+          <frames>
+            <DOMFrame index="0" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 210" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="83.8" ty="94"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 210" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.594314575195313" b="0.011322021484375" c="-0.011322021484375" d="0.594314575195313" tx="85.1" ty="93.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 210" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="83.8" ty="94"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 210" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="83.4" ty="94.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 210" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="83.8" ty="94"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 210" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.594314575195313" b="0.011322021484375" c="-0.011322021484375" d="0.594314575195313" tx="85.1" ty="93.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 210" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="83.8" ty="94"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 210" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="83.4" ty="94.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 210" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="83.8" ty="94"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="18" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 210" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.594314575195313" b="0.011322021484375" c="-0.011322021484375" d="0.594314575195313" tx="85.1" ty="93.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="20" duration="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 210" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="83.8" ty="94"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 14" color="#DB3BE9">
+          <frames>
+            <DOMFrame index="0" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 209" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="61.2" ty="64.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 209" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="61.2" ty="62.2"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 209" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="61.2" ty="65.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 209" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="61.2" ty="64.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 209" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="61.2" ty="62.2"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 209" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="61.2" ty="65.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" duration="4" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 209" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="61.2" ty="64.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="18" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 209" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="61.2" ty="62.2"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="20" duration="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 209" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="61.2" ty="65.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 15" color="#6EB5EC">
+          <frames>
+            <DOMFrame index="0" duration="28" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 208" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="47.95" ty="147.7"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 16" color="#B948B5">
+          <frames>
+            <DOMFrame index="0" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 207" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="43.15" ty="119"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 207" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.594329833984375" b="0.0103759765625" c="-0.0103759765625" d="0.594329833984375" tx="43.75" ty="118.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 207" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="43.15" ty="119"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 207" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.594284057617188" b="-0.0127105712890625" c="0.0127105712890625" d="0.594284057617188" tx="42.45" ty="119.55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 207" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="43.15" ty="119"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 207" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.594329833984375" b="0.0103759765625" c="-0.0103759765625" d="0.594329833984375" tx="43.75" ty="118.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 207" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="43.15" ty="119"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 207" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.594284057617188" b="-0.0127105712890625" c="0.0127105712890625" d="0.594284057617188" tx="42.45" ty="119.55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 207" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="43.15" ty="119"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="18" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 207" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.594329833984375" b="0.0103759765625" c="-0.0103759765625" d="0.594329833984375" tx="43.75" ty="118.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="20" duration="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 207" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="43.15" ty="119"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 17" color="#DD9688">
+          <frames>
+            <DOMFrame index="0" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 206" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="43.1" ty="83.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 206" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.594329833984375" b="0.0103759765625" c="-0.0103759765625" d="0.594329833984375" tx="44.35" ty="82.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 206" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="43.1" ty="83.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 206" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="43.1" ty="84.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 206" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="43.1" ty="83.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 206" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.594329833984375" b="0.0103759765625" c="-0.0103759765625" d="0.594329833984375" tx="44.35" ty="82.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 206" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="43.1" ty="83.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 206" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="43.1" ty="84.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 206" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="43.1" ty="83.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="18" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 206" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.594329833984375" b="0.0103759765625" c="-0.0103759765625" d="0.594329833984375" tx="44.35" ty="82.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="20" duration="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 206" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="43.1" ty="83.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 18" color="#9D7684">
+          <frames>
+            <DOMFrame index="0" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 205" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="-89.5" ty="21.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 205" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59423828125" b="0.0151214599609375" c="-0.0151214599609375" d="0.59423828125" tx="-82.45" ty="15.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 205" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.5943603515625" b="-0.00811767578125" c="0.00811767578125" d="0.5943603515625" tx="-86.35" ty="23.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 205" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.594406127929688" b="-0.0048675537109375" c="0.0048675537109375" d="0.594406127929688" tx="-84.8" ty="21.7"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 205" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="-89.5" ty="21.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 205" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59423828125" b="0.0151214599609375" c="-0.0151214599609375" d="0.59423828125" tx="-82.45" ty="15.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 205" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.5943603515625" b="-0.00811767578125" c="0.00811767578125" d="0.5943603515625" tx="-86.35" ty="23.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 205" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.594406127929688" b="-0.0048675537109375" c="0.0048675537109375" d="0.594406127929688" tx="-84.8" ty="21.7"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 205" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="-89.5" ty="21.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="18" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 205" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59423828125" b="0.0151214599609375" c="-0.0151214599609375" d="0.59423828125" tx="-82.45" ty="15.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="20" duration="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 205" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.5943603515625" b="-0.00811767578125" c="0.00811767578125" d="0.5943603515625" tx="-86.35" ty="23.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 19" color="#E0A430">
+          <frames>
+            <DOMFrame index="0" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 204" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="43.9" ty="17.35"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 204" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59234619140625" b="-0.0494384765625" c="0.0494384765625" d="0.59234619140625" tx="43.7" ty="18.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="4" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 204" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.592330932617188" b="-0.0496978759765625" c="0.0496978759765625" d="0.592330932617188" tx="42.85" ty="20.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="6" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 204" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.58868408203125" b="-0.0823974609375" c="0.0823974609375" d="0.58868408203125" tx="40.95" ty="20.7"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="8" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 204" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="43.9" ty="17.35"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="10" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 204" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59234619140625" b="-0.0494384765625" c="0.0494384765625" d="0.59234619140625" tx="43.7" ty="18.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="12" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 204" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.592330932617188" b="-0.0496978759765625" c="0.0496978759765625" d="0.592330932617188" tx="42.85" ty="20.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 204" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.58868408203125" b="-0.0823974609375" c="0.0823974609375" d="0.58868408203125" tx="40.95" ty="20.7"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="16" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 204" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59442138671875" d="0.59442138671875" tx="43.9" ty="17.35"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="18" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 204" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.59234619140625" b="-0.0494384765625" c="0.0494384765625" d="0.59234619140625" tx="43.7" ty="18.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="20" duration="8" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 204" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.592330932617188" b="-0.0496978759765625" c="0.0496978759765625" d="0.592330932617188" tx="42.85" ty="20.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>
