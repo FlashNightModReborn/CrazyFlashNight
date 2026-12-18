@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -180,6 +180,8 @@ describe.skipIf(process.platform !== "win32")("Windows 每日 ZIP 与局部升�
     ok(ps(`Add-Type -TypeDefinition ${q(code)} -OutputAssembly ${q(exe)} -OutputType ConsoleApplication`));
     bootstrap = fs.readFileSync(exe);
   }, 60_000);
+  // 同步 PowerShell 探针连续阻塞事件循环时，给 Vitest 留出处理 worker 回执的机会。
+  afterEach(() => new Promise<void>(resolve => setImmediate(resolve)));
   afterAll(() => { if (scratch) fs.rmSync(scratch, { recursive: true, force: true }); });
 
   it("官方 v2 校验通过；runtime、bootstrap、consensus 均与当前仓库一致", () => {
@@ -223,6 +225,93 @@ describe.skipIf(process.platform !== "win32")("Windows 每日 ZIP 与局部升�
     const result = audit(f.source, f.target);
     expect(result.status).not.toBe(0); expect(text(result)).toContain("个人数据或凭据");
   });
+  function interactive(f: ReturnType<typeof installFixture>, input: string) {
+    return spawnSync("powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+      path.join(f.bundle, "install.ps1"), "-FromBatch", "-GamePath", f.game],
+    { input, encoding:"utf8", timeout:60_000, maxBuffer:4*1024*1024 });
+  }
+  it("回车确认立即给出回执，五步完成，日志保留计数，不二次暂停", () => {
+    const f=installFixture();
+    const r=interactive(f,"\r\n"); ok(r);
+    const output=text(r);
+    expect(output).toMatch(/已确认[\s\S]*\[1\/5\][\s\S]*\[2\/5\][\s\S]*\[3\/5\][\s\S]*\[4\/5\][\s\S]*\[5\/5\][\s\S]*安装完成/);
+    expect(output).not.toContain("按 Enter 退出");
+    const log=output.match(/日志：([^\r\n]+)/)?.[1];
+    expect(log).toBeTruthy();
+    expect(fs.readFileSync(log!.trim(),"utf8")).toMatch(/复核文件.*100%[\s\S]*verify-only exit code=0/);
+    checkPlayers(f);
+  }, 60_000);
+  it("误输入不确认，N 取消不写入，M 换目标后 Y 只安装到新目录", () => {
+    const a=installFixture(), b=installFixture();
+    const cancel=interactive(a,"x\r\nN\r\n");
+    expect(text(cancel)).toMatch(/未识别输入[\s\S]*已取消/);
+    expect(text(cancel)).not.toContain("已确认");
+    ok(interactive(a,`m\r\n"${b.game}"\r\nY\r\n`));
+    expect(fs.readFileSync(path.join(a.game,"resources/config.xml"),"utf8")).toBe("old-config");
+    expect(fs.readFileSync(path.join(b.game,"resources/config.xml"))).toEqual(fs.readFileSync(path.join(a.bundle,"resources/config.xml")));
+    checkPlayers(a); checkPlayers(b);
+  }, 60_000);
+  it("重复启动被拒绝，游戏进程在写入前二次检查", () => {
+    const f=installFixture();
+    const script=q(path.join(f.bundle,"install.ps1"));
+    const busy=ps(`$m=[Threading.Mutex]::new($true,'Global\\CF7-Daily-Installer-2402310');
+      try { & powershell.exe -NoProfile -NonInteractive -File ${script} -NoPause -GamePath ${q(f.game)}; exit $LASTEXITCODE }
+      finally { $m.ReleaseMutex(); $m.Dispose() }`);
+    expect(busy.status).not.toBe(0); expect(text(busy)).toContain("已有安装程序");
+    const running=ps(`. ${script}; $script:calls=0
+      function Get-Process { if (++$script:calls -eq 2) { [pscustomobject]@{ProcessName='CRAZYFLASHER7MercenaryEmpire.Core'; Id=27} } }
+      Install-Update -GamePath ${q(f.game)}`);
+    expect(running.status).not.toBe(0); expect(text(running)).toContain("正在运行");
+    expect(fs.readFileSync(path.join(f.game,"resources/config.xml"),"utf8")).toBe("old-config");
+    expect(fs.readdirSync(f.game).filter(n=>n.startsWith(".cf7-update-backup-"))).toEqual([]);
+    checkPlayers(f);
+  }, 60_000);
+  it("重复安装不重写相同文件，时间和长度相同但字节不同仍须更新", () => {
+    const f=installFixture(); ok(install(f));
+    const dest=path.join(f.game,"resources/config.xml");
+    const old=new Date("2020-01-01T00:00:00Z");
+    fs.utimesSync(dest,old,old);
+    const same=install(f); ok(same); expect(text(same)).toContain("需处理 0 项");
+    expect(fs.statSync(dest).mtimeMs).toBe(+old);
+    const src=path.join(f.bundle,"resources/config.xml");
+    const bytes=fs.readFileSync(src); bytes[0]^=1;fs.writeFileSync(dest,bytes);
+    fs.utimesSync(dest,fs.statSync(src).mtime,fs.statSync(src).mtime);
+    const corrected=install(f);ok(corrected);
+    expect(text(corrected)).toContain("需处理 1 项");
+    expect(fs.readFileSync(dest)).toEqual(fs.readFileSync(src));
+    checkPlayers(f);
+  }, 60_000);
+  it("未写入的同内容文件也必须通过最终 SHA256 复核", () => {
+    const f=installFixture();
+    const dest=path.join(f.game,"resources/config.xml");
+    fs.copyFileSync(path.join(f.bundle,"resources/config.xml"),dest);
+    const result=ps(`. ${q(path.join(f.bundle,"install.ps1"))}
+      $script:done=$false
+      function Copy-Cf7Payload([string]$Source,[string]$Destination) {
+        [IO.File]::Copy($Source,$Destination,$false)
+        if (!$script:done) {
+          $script:done=$true; $p=${q(dest)}
+          $b=[IO.File]::ReadAllBytes($p); $b[0]=$b[0] -bxor 1; [IO.File]::WriteAllBytes($p,$b)
+        }
+      }; Install-Update -GamePath ${q(f.game)}`);
+    expect(result.status).not.toBe(0);expect(text(result)).toContain("安装后字节不一致：resources/config.xml");
+    expect(text(result)).toContain("已回滚"); checkPlayers(f);
+  },60_000);
+  it("恢复受阻时保留备份，禁止报成功", () => {
+    const f=installFixture();
+    const r=ps(`. ${q(path.join(f.bundle,"install.ps1"))}
+      function Copy-Cf7Payload([string]$Source,[string]$Destination) {
+        [IO.File]::Copy($Source,$Destination,$false)
+        if ($Destination -eq ${q(path.join(f.game,"resources/config.xml"))}) {
+          $script:lock=[IO.File]::OpenRead($Destination); throw 'fixture blocked'
+        }
+      }; try { Install-Update -GamePath ${q(f.game)} } finally { if ($script:lock) { $script:lock.Dispose() } }`);
+    expect(r.status).not.toBe(0);expect(text(r)).toContain("回滚未完成");
+    expect(text(r)).not.toContain("[OK] 安装完成");
+    const backup=fs.readdirSync(f.game).find(n=>n.startsWith(".cf7-update-backup-"))!;
+    expect(fs.readFileSync(path.join(f.game,backup,"resources/config.xml"),"utf8")).toBe("old-config");
+    checkPlayers(f);
+  },60_000);
   it("移除清单内旧 runtime/旧终端，保留玩家文件与原版底座", () => {
     const f = installFixture(); const result = install(f); ok(result);
     expect(text(result)).toContain("exit code=0");
@@ -247,8 +336,8 @@ describe.skipIf(process.platform !== "win32")("Windows 每日 ZIP 与局部升�
   it("普通资源发生同大小复制损坏时拒绝成功并回滚", () => {
     const f = installFixture();
     const result = ps(`. ${q(path.join(f.bundle, "install.ps1"))};
-      function Copy-Item { param([string]$LiteralPath, [string]$Destination)
-        Microsoft.PowerShell.Management\\Copy-Item -LiteralPath $LiteralPath -Destination $Destination
+      function Copy-Cf7Payload { param([string]$LiteralPath, [string]$Destination)
+        [IO.File]::Copy($LiteralPath,$Destination,$false)
         if ($Destination -eq ${q(path.join(f.game, "resources/config.xml"))}) {
           $bytes=[IO.File]::ReadAllBytes($Destination); $bytes[0]=$bytes[0] -bxor 1; [IO.File]::WriteAllBytes($Destination,$bytes)
         }
@@ -260,6 +349,16 @@ describe.skipIf(process.platform !== "win32")("Windows 每日 ZIP 与局部升�
     expect(fs.readFileSync(path.join(f.game, "resources/runtime/old.dll"), "utf8")).toBe("retired-runtime");
     checkPlayers(f);
   });
+  it("目标父目录是 junction 时拒绝写入外部位置", () => {
+    const f = installFixture();
+    const outside=path.join(f.root,"outside");
+    fs.mkdirSync(outside);
+    fs.symlinkSync(outside,path.join(f.game,"resources","linked"),"junction");
+    write(f.bundle,"resources/linked/asset.txt","asset");
+    const r=install(f);
+    expect(r.status).not.toBe(0); expect(text(r)).toContain("目标含链接");
+    expect(fs.readdirSync(outside)).toEqual([]); checkPlayers(f);
+  },60_000);
   it("未知 runtime 文件阻止升级且不删除玩家文件", () => {
     const f = installFixture(); write(f.game, "resources/runtime/personal.txt", "keep");
     const result = install(f); expect(result.status).not.toBe(0);
@@ -300,6 +399,8 @@ describe.skipIf(process.platform !== "win32")("Windows 每日 ZIP 与局部升�
     expect(entryNames.filter(name => name.includes("\\"))).toEqual([]);
     const bat = fs.readFileSync(path.join(extracted, "安装更新.bat"));
     expect([...bat].every(b => b < 128)).toBe(true);
+    expect(bat.toString()).toContain('install.ps1" -FromBatch');
+    expect(bat.toString()).toContain('set "result=%errorlevel%"\r\npause\r\nexit /b %result%');
     expect(bat.toString().replace(/\r\n/g, "")).not.toMatch(/[\r\n]/);
     expect([...fs.readFileSync(path.join(extracted, "install.ps1")).subarray(0, 3)]).toEqual([239, 187, 191]);
     const zipReceipt = JSON.parse(fs.readFileSync(zip + ".receipt.json", "utf8").replace(/^\uFEFF/, ""));

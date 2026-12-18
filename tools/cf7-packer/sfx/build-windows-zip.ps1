@@ -130,7 +130,7 @@ if errorlevel 1 (
     pause
     exit /b 1
 )
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0install.ps1"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0install.ps1" -FromBatch
 set "result=%errorlevel%"
 pause
 exit /b %result%
@@ -140,9 +140,11 @@ exit /b %result%
 闪客快打7重置计划 每日包（$Version）
 
 1. 退出游戏，将整个 ZIP 解压到游戏目录以外，不要直接解压到 resources。
-2. 双击「安装更新.bat」，确认 Steam 游戏目录后安装。
+2. 双击「安装更新.bat」。回车或 Y 开始，M 更换目录，N 取消。目标应为包含游戏 EXE 的根目录。
+   看到确认回执后请等待五步检查和更新完成。期间不要关窗、重复运行或启动游戏。最后按任意键退出。
+   安装日志默认位于 %LOCALAPPDATA%\CF7Installer\Logs，实际位置见窗口末尾。
 3. 本包支持干净 Steam 原版底座直接安装、正常旧每日包覆盖升级；不需要依次安装历史包。
-   安装器逐文件备份覆盖项，只移除旧清单声明而新包不再使用的 runtime 文件。
+   大小及 SHA-256 均相同的文件跳过写入，安装器逐文件备份覆盖项，只移除旧清单声明而新包不再使用的 runtime 文件。
    不清空 resources，不覆盖存档、Agent 状态或个人凭据；未声明的旧 runtime 文件会阻止安装。
 4. 必带终端 $($rag.Name)，放在游戏根目录；旧版本终端也会备份后替换。
 5. 全部安装文件按大小/SHA256 核验，复制或 bootstrap --verify-only 失败时恢复覆盖项。
@@ -160,7 +162,7 @@ exit /b %result%
     $inventory = @{}
     foreach ($file in Get-Cf7Files $staging) {
         $rel = $file.FullName.Substring($staging.Length + 1)
-        $inventory[$rel] = @{ Size=$file.Length; Hash=(Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash }
+        $inventory[$rel] = @{ Size=$file.Length; Hash=(Get-Cf7Hash $file.FullName) }
     }
     # .NET Framework 的 CreateFromDirectory 会把条目名写成反斜杠，违反 ZIP 规范的正斜杠约定，
     # 部分解压工具会把整棵子树当成单个文件名；这里逐条以正斜杠写条目并当场断言。
@@ -184,7 +186,7 @@ exit /b %result%
     foreach ($file in $actual) {
         $rel = $file.FullName.Substring($extracted.Length + 1)
         if (-not $inventory.ContainsKey($rel) -or $file.Length -ne $inventory[$rel].Size -or
-            (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash -ne $inventory[$rel].Hash) {
+            (Get-Cf7Hash $file.FullName) -ne $inventory[$rel].Hash) {
             throw "ZIP 解压后路径/大小/SHA256 不符：$rel"
         }
     }
