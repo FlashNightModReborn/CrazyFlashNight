@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
+import { pathToFileURL } from "node:url";
 
 const tool = path.resolve(import.meta.dirname, "../../..");
 const repo = path.resolve(tool, "../..");
@@ -18,7 +19,7 @@ function write(root: string, name: string, content: string | Buffer) {
   return file;
 }
 function ps(command: string, timeout = 60_000) {
-  return spawnSync("powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-EncodedCommand",
+  return spawnSync("powershell.exe", ["-NoProfile", "-InputFormat", "None", "-ExecutionPolicy", "Bypass", "-EncodedCommand",
     Buffer.from("chcp.com 65001 > $null; $ErrorActionPreference='Stop'; " + command, "utf16le").toString("base64")],
   { encoding: "utf8", timeout, maxBuffer: 4 * 1024 * 1024 });
 }
@@ -33,6 +34,9 @@ const required = [
   "data/rewards/choice-rewards.runtime.json", "fscommand/launch_rag.bat",
   "launcher/web/bootstrap.html", "launcher/web/bootstrap-main.js", "launcher/web/overlay.html",
   "launcher/web/scene-transition.html", "launcher/web/composition-help.html", "launcher/web/composition-intelligence.html",
+  "launcher/scripts/dist/tooltip-bundle.js", "launcher/scripts/dist/tooltip-catalog-compiler.js",
+  "data/combat_visuals/bullet_styles.v2.json", "data/combat_visuals/bullets-atlas.v2.png", "data/combat_visuals/effects.v1.json",
+  "launcher/web/modules/minigames/warlord/runtime/main.js",
   "launcher/data/save_repair_dict.json", "launcher/data/save_schema.json", "launcher/data/guidance-catalog.json",
   "launcher/data/tutorial-journeys.json", "launcher/data/scene-transition/catalog.manifest.json",
   "launcher/data/world-lighting/preset.json", "launcher/data/world-lighting/render-schedule.json",
@@ -60,12 +64,48 @@ function runtime(root: string, extra = false) {
 }
 function payload(root: string) {
   for (const name of required) write(root, name, name.endsWith(".json") ? "{}" : name.endsWith(".xml") ? "<root/>" : "fixture");
+  write(root, "data/stages/list.xml", "<root><stages>fixture</stages></root>");
+  write(root, "data/stages/fixture/__list__.xml", "<Stages><StageInfo><Name>stage</Name><Type>无限过图</Type></StageInfo></Stages>");
+  write(root, "data/stages/fixture/stage.xml", "<StageInfo/>");
   runtime(root);
+  const catalog = Buffer.from('{"books":[]}\n');
+  const original = Buffer.from("fixture-original-swf");
+  write(root, "launcher/web/assets/bookshelf/catalog.json", catalog);
+  write(root, "flashswf/originals/crazy-flasher-1.swf", original);
+  const warlordRoot = "launcher/web/modules/minigames/warlord/";
+  const warlordPaths = ["runtime/main.js", "vendor/three.module.min.js", "vendor/three.core.min.js", "vendor/three-LICENSE.txt"];
+  const warlord = JSON.parse(fs.readFileSync(path.join(repo, warlordRoot, "runtime-manifest.json"), "utf8"));
+  warlord.files = warlordPaths.map(name => {
+    write(root, warlordRoot + name, "fixture-warlord");
+    const bytes = fs.readFileSync(path.join(root, warlordRoot + name));
+    return { path: name, bytes: bytes.length, sha256: sha(bytes) };
+  });
+  write(root, warlordRoot + "runtime-manifest.json", JSON.stringify(warlord));
+  const tooltipSource = "data/rewards/choice-rewards.runtime.json";
+  const tooltip = JSON.stringify({ contentVersion: "sha256:" + "d".repeat(64), items: [] });
+  write(root, "data/tooltip/tooltip-catalog.json", tooltip);
+  write(root, "data/tooltip/tooltip-catalog.manifest.json", JSON.stringify({
+    version: 1, output: "data/tooltip/tooltip-catalog.json", contentVersion: "sha256:" + "d".repeat(64),
+    outputSha256: sha(tooltip).toLowerCase(), sourceFiles: { [tooltipSource]: sha(fs.readFileSync(path.join(root, tooltipSource))).toLowerCase() }
+  }));
+  write(root, "launcher/web/generated/archive-equipment.json", "{}");
+  write(root, "launcher/web/assets/bookshelf/library-manifest.json", JSON.stringify({
+    schema: "bookshelf-library.v1", files: { "catalog.json": { bytes: catalog.length, sha256: sha(catalog).toLowerCase() } },
+    totalBytes: catalog.length, originalMovie: { file: "flashswf/originals/crazy-flasher-1.swf", bytes: original.length, sha256: sha(original).toLowerCase() }
+  }));
 }
 function copyOfficial(root: string) {
   for (const name of ["verify-runtime-bundle-v2.ps1", "runtime-build-common.ps1", "runtime-build-v2-common.ps1", "asloader-module-catalog.js", "asloader-modules.json"]) {
     write(root, "tools/" + name, fs.readFileSync(path.join(repo, "tools", name)));
   }
+}
+function fixtureGit(source: string, args: string[]) {
+  const result = spawnSync("git", ["-C", source, ...args], { encoding: "utf8", timeout: 15_000 });
+  expect(result.status, result.stderr + (result.error?.message ?? "")).toBe(0);
+}
+function commitFixture(source: string) {
+  fixtureGit(source, ["add", "."]);
+  fixtureGit(source, ["-c", "user.name=CF7 fixture", "-c", "user.email=fixture@example.invalid", "commit", "--quiet", "-m", "fixture"]);
 }
 function auditFixture() {
   const root = fixture();
@@ -74,6 +114,10 @@ function auditFixture() {
   payload(source);
   fs.cpSync(source, target, { recursive: true });
   copyOfficial(source);
+  // 生产审计必须在真实冻结 Git 输入上工作；fixture 同样建立完整小树，不按缺 .git 放宽门。
+  fixtureGit(source, ["init", "--quiet"]);
+  fixtureGit(source, ["config", "core.autocrlf", "false"]);
+  commitFixture(source);
   return { root, source, target };
 }
 function audit(source: string, target: string) {
@@ -103,16 +147,21 @@ function install(f: ReturnType<typeof installFixture>) {
 function checkPlayers(f: ReturnType<typeof installFixture>) {
   for (const name of f.protectedFiles) expect(fs.readFileSync(path.join(f.game, name), "utf8")).toBe("player:" + name);
 }
-function buildFixture() {
+function buildFixture(mutateProducerDuringPack = false) {
   const f = auditFixture();
   const fixtureTool = path.join(f.source, "tools/cf7-packer");
-  for (const name of ["sfx/install.ps1", "sfx/build-windows-zip.ps1", "scripts/audit-runtime-closure.mjs"]) {
+  for (const name of ["sfx/install.ps1", "sfx/build-windows-zip.ps1", "sfx/prepare-player-acceptance.ps1"]) {
     write(fixtureTool, name, fs.readFileSync(path.join(tool, name)));
   }
+  // 审计仍执行生产模块（含真实 selector/config/字节合同）；避免复制依赖树进入 fixture。
+  write(fixtureTool, "scripts/audit-runtime-closure.mjs", `import ${JSON.stringify(pathToFileURL(path.join(tool, "scripts/audit-runtime-closure.mjs")).href)};`);
   write(fixtureTool, "assets/CrazyFlasher7StandAloneStarter_Data/Managed/Assembly-CSharp.dll", "unity");
   // 只替代昂贵的 npm 上游采集；构建、官方校验、ZipFile、解压和安装均执行生产脚本。
   write(fixtureTool, "package.json", JSON.stringify({ scripts: { pack: "node fixture-pack.cjs" } }));
-  write(fixtureTool, "fixture-pack.cjs", `const fs=require('fs'); const a=process.argv; if(!a.includes('--require-worktree')) process.exit(7); const out=a[a.indexOf('--output')+1]; fs.cpSync(${JSON.stringify(f.target)},out,{recursive:true}); fs.writeFileSync('pack-called',out);`);
+  write(fixtureTool, "pack.config.yaml", fs.readFileSync(path.join(tool, "pack.config.yaml")));
+  const mutation = mutateProducerDuringPack ? "fs.appendFileSync('sfx/install.ps1','\\n# fixture concurrent producer edit\\n');" : "";
+  write(fixtureTool, "fixture-pack.cjs", `const fs=require('fs'); const a=process.argv; if(!a.includes('--require-worktree')) process.exit(7); const out=a[a.indexOf('--output')+1]; fs.cpSync(${JSON.stringify(f.target)},out,{recursive:true}); fs.writeFileSync('pack-called',out);${mutation}`);
+  commitFixture(f.source);
   const rag = write(f.root, "CFN-RAG-v3.0.1.exe", bootstrap);
   const out = path.join(f.root, "zip-output");
   return { ...f, fixtureTool, rag, out };
@@ -195,11 +244,39 @@ describe.skipIf(process.platform !== "win32")("Windows 每日 ZIP 与局部升�
     checkPlayers(f);
     expect(text(install(f))).toContain("上轮安装备份");
   });
+  it("普通资源发生同大小复制损坏时拒绝成功并回滚", () => {
+    const f = installFixture();
+    const result = ps(`. ${q(path.join(f.bundle, "install.ps1"))};
+      function Copy-Item { param([string]$LiteralPath, [string]$Destination)
+        Microsoft.PowerShell.Management\\Copy-Item -LiteralPath $LiteralPath -Destination $Destination
+        if ($Destination -eq ${q(path.join(f.game, "resources/config.xml"))}) {
+          $bytes=[IO.File]::ReadAllBytes($Destination); $bytes[0]=$bytes[0] -bxor 1; [IO.File]::WriteAllBytes($Destination,$bytes)
+        }
+      }; Install-Update -GamePath ${q(f.game)}`);
+    expect(result.status).not.toBe(0);
+    expect(text(result)).toContain("安装后字节不一致：resources/config.xml");
+    expect(text(result)).not.toContain("[OK] 安装完成");
+    expect(fs.readFileSync(path.join(f.game, "resources/config.xml"), "utf8")).toBe("old-config");
+    expect(fs.readFileSync(path.join(f.game, "resources/runtime/old.dll"), "utf8")).toBe("retired-runtime");
+    checkPlayers(f);
+  });
   it("未知 runtime 文件阻止升级且不删除玩家文件", () => {
     const f = installFixture(); write(f.game, "resources/runtime/personal.txt", "keep");
     const result = install(f); expect(result.status).not.toBe(0);
     expect(text(result)).toContain("未声明文件"); checkPlayers(f);
     expect(fs.readFileSync(path.join(f.game, "resources/runtime/personal.txt"), "utf8")).toBe("keep");
+  });
+  it("实际事务备份路径超长时在写入前拒绝", () => {
+    const f = installFixture();
+    const deepGame = path.join(f.root, "p".repeat(Math.max(1, 180 - f.root.length)), "game");
+    fs.mkdirSync(path.dirname(deepGame), { recursive: true });
+    fs.renameSync(f.game, deepGame); f.game = deepGame;
+    const result = install(f);
+    expect(result.status).not.toBe(0);
+    expect(text(result)).toContain("事务备份路径超过");
+    expect(fs.readFileSync(path.join(f.game, "resources/config.xml"), "utf8")).toBe("old-config");
+    expect(fs.readdirSync(f.game).filter(n => n.startsWith(".cf7-update-backup-"))).toEqual([]);
+    checkPlayers(f);
   });
   it("损坏安装源在任何覆盖发生前被拒绝", () => {
     const f = installFixture(); write(f.bundle, "resources/runtime/CRAZYFLASHER7MercenaryEmpire.Core.dll", "bad");
@@ -207,7 +284,9 @@ describe.skipIf(process.platform !== "win32")("Windows 每日 ZIP 与局部升�
     expect(fs.readFileSync(path.join(f.game, "resources/config.xml"), "utf8")).toBe("old-config");
   });
   it("真正生成并解压小 ZIP：中文路径、RAG 字节、闭包与 BAT/PS1 编码通过", () => {
-    const f = buildFixture(); ok(build(f));
+    const f = buildFixture();
+    write(f.source, "docs/unrelated-task.md", "uncommitted unrelated documentation must not block release");
+    ok(build(f));
     const zip = path.join(f.out, "CF7-每日包-fixture.zip");
     const extracted = path.join(f.root, "独立解压");
     ok(ps(`Add-Type -AssemblyName System.IO.Compression.FileSystem; [IO.Compression.ZipFile]::ExtractToDirectory(${q(zip)},${q(extracted)})`));
@@ -223,6 +302,48 @@ describe.skipIf(process.platform !== "win32")("Windows 每日 ZIP 与局部升�
     expect([...bat].every(b => b < 128)).toBe(true);
     expect(bat.toString().replace(/\r\n/g, "")).not.toMatch(/[\r\n]/);
     expect([...fs.readFileSync(path.join(extracted, "install.ps1")).subarray(0, 3)]).toEqual([239, 187, 191]);
+    const zipReceipt = JSON.parse(fs.readFileSync(zip + ".receipt.json", "utf8").replace(/^\uFEFF/, ""));
+    expect(zipReceipt.zipSha256).toBe(sha(fs.readFileSync(zip)));
+    expect(zipReceipt.producerInputs).toBe("CLEAN_AT_START_AND_FINISH");
+    expect(zipReceipt.sourceCommit).toMatch(/^[a-f\d]{40}$/);
+    expect(zipReceipt.installedGameRuntime).toBe("NOT_RUN");
+    const base = path.join(f.root, "steam-base");
+    write(base, "CrazyFlasher7StandAloneStarter.exe", "steam-shell-not-executed");
+    write(base, "resources/original/base.swf", "original-base");
+    const prior = installFixture();
+    const sandbox = path.join(f.root, "player-check");
+    const prepareCommand = `& ${q(path.join(f.fixtureTool, "sfx/prepare-player-acceptance.ps1"))} -ZipPath ${q(zip)} -CleanSteamRoot ${q(base)} -OldDailyRoot ${q(prior.game)} -SandboxRoot ${q(sandbox)}`;
+    ok(ps(prepareCommand, 90_000));
+    const acceptance = JSON.parse(fs.readFileSync(path.join(sandbox, "acceptance.json"), "utf8").replace(/^\uFEFF/, ""));
+    expect(acceptance.state).toBe("INSTALLED_AWAITING_GAME");
+    expect(acceptance.zipSha256).toBe(zipReceipt.zipSha256);
+    expect(acceptance.gameRuntime).toBe("NOT_RUN");
+    expect(acceptance.cases.map((c: { name: string }) => c.name)).toEqual(["clean", "upgrade"]);
+    expect(fs.readFileSync(path.join(sandbox, "upgrade/resources/saves/player.json"), "utf8")).toBe("player:resources/saves/player.json");
+    expect(fs.existsSync(path.join(sandbox, "upgrade/resources/runtime/old.dll"))).toBe(false);
+    expect(fs.existsSync(path.join(sandbox, "clean/resources/tools/tooltip-catalog.cjs"))).toBe(false);
+    expect(text(ps(prepareCommand))).toContain("全新目录");
+    checkPlayers(prior);
+
+  }, 120_000);
+  it.each(["tools/cf7-packer/pack.config.yaml", "tools/cf7-packer/sfx/install.ps1", "tools/tooltip-catalog.cjs"])("拒绝未提交 producer 控制输入 %s", name => {
+    const f = buildFixture();
+    fs.appendFileSync(path.join(f.source, name), "\n# fixture dirty producer\n");
+    const result = build(f);
+    expect(result.status, text(result)).not.toBe(0);
+    expect(text(result)).toContain("producer 控制输入存在未提交改动");
+    expect(fs.existsSync(path.join(f.fixtureTool, "pack-called"))).toBe(false);
+    expect(fs.existsSync(path.join(f.out, "CF7-每日包-fixture.zip"))).toBe(false);
+  });
+  it("构建期间 producer 改变时拒绝最终 ZIP 与回执", () => {
+    const f = buildFixture(true);
+    const result = build(f);
+    expect(result.status, text(result)).not.toBe(0);
+    expect(text(result)).toContain("producer 控制输入存在未提交改动");
+    expect(fs.existsSync(path.join(f.fixtureTool, "pack-called"))).toBe(true);
+    const zip = path.join(f.out, "CF7-每日包-fixture.zip");
+    expect(fs.existsSync(zip)).toBe(false);
+    expect(fs.existsSync(zip + ".receipt.json")).toBe(false);
   }, 120_000);
   it.each(["missing", "bad-name", "missing-audit", "missing-unity", "missing-official"])("ZIP 前置缺失 %s 必须失败，不调用 pack", kind => {
     const f = buildFixture();

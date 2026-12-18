@@ -270,10 +270,22 @@ function Install-Update {
         if ($file.Name -cnotmatch '^CFN-RAG-v\d+\.\d+\.\d+\.exe$') { throw "旧终端命名异常，请人工核对：$($file.Name)" }
         if (-not $copy.ContainsKey($file.Name)) { $obsolete += $file.Name }
     }
+    # 固定本轮安装输入；普通 data/Web/SWF 也必须逐文件验证，不能只用 runtime 自检代签。
+    $expected = @{}
+    foreach ($rel in $copy.Keys) {
+        $source = Get-Item -LiteralPath $copy[$rel]
+        $expected[$rel] = @{ Size=$source.Length; Hash=(Get-FileHash -LiteralPath $source.FullName -Algorithm SHA256).Hash }
+    }
     $changes = @(@($copy.Keys) + $obsolete | Sort-Object -Unique)
+    $backup = Join-Path $GamePath ('.cf7-update-backup-' + [Guid]::NewGuid().ToString('N'))
+    # Windows PowerShell 5.1/当前 Host 不声明 longPathAware；同时预算实际目标和事务备份路径。
+    # 只按本次真实前缀判定，不用假想 Steam 根或固定相对路径长度误杀正常资产。
     # 逐条预检目标及其父路径，拒绝目录冲突和 junction，防止写到玩家路径外。
     foreach ($rel in $changes) {
         $dest = Join-Path $GamePath $rel
+        foreach ($candidate in @($dest, (Join-Path $backup $rel))) {
+            if ($candidate.Length -ge 260) { throw "安装或事务备份路径超过当前 Windows 路径预算（259 字符），请改用更短的游戏目录：$candidate" }
+        }
         if (Test-Path -LiteralPath $dest -PathType Container) { throw "目标文件被目录占用：$dest" }
         $p = $dest
         while ($p.Length -ge $GamePath.Length) {
@@ -283,7 +295,6 @@ function Install-Update {
             $p = Split-Path -Parent $p
         }
     }
-    $backup = Join-Path $GamePath ('.cf7-update-backup-' + [Guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $backup | Out-Null
     $changed = New-Object 'System.Collections.Generic.List[string]'
     # 中断时留下原文件和清单供人工恢复；下次安装不自动吞掉未知状态。
@@ -304,8 +315,11 @@ function Install-Update {
             }
         }
         Assert-Cf7Runtime $resDst
-        foreach ($rel in @($unityRel, $ragExes[0].Name)) {
-            if ((Get-FileHash -LiteralPath $copy[$rel] -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath (Join-Path $GamePath $rel) -Algorithm SHA256).Hash) {
+        foreach ($rel in $copy.Keys) {
+            $dest = Join-Path $GamePath $rel
+            if (-not (Test-Path -LiteralPath $dest -PathType Leaf) -or
+                (Get-Item -LiteralPath $dest).Length -ne $expected[$rel].Size -or
+                (Get-FileHash -LiteralPath $dest -Algorithm SHA256).Hash -ne $expected[$rel].Hash) {
                 throw "安装后字节不一致：$rel"
             }
         }
