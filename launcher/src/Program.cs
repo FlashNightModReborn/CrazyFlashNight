@@ -3820,11 +3820,13 @@ class Program
         // 退出前杀 Flash + 停音频（在 DoExit 的 ExitThread 之前执行）
         form.OnKillFlash = delegate
         {
+            var exitingFlash = processManager.FlashProcess;
+            IntPtr exitingWindow = windowManager.FlashHwnd;
             windowManager.DetachFlash();
             if (frontdoorBgmLease != null)
                 frontdoorBgmLease.Dispose();
             CF7Launcher.Audio.AudioEngine.Shutdown();
-            processManager.KillFlash();
+            processManager.KillFlash(exitingFlash, exitingWindow);
         };
 
         // 11b-α: ThreadPool embed + form.Show/Activate + SetReady 整块迁入 GameLaunchFlow.TransitionToEmbedding / TransitionToReady

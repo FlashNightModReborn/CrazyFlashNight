@@ -20,6 +20,10 @@ namespace CF7Launcher.Guardian
         [DllImport("user32.dll")]
         private static extern IntPtr GetParent(IntPtr window);
 
+        [DllImport("user32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool IsWindowVisible(IntPtr window);
+
         [DllImport("user32.dll", SetLastError = true)]
         [return: MarshalAs(UnmanagedType.Bool)]
         private static extern bool PostMessageW(IntPtr window, uint message, IntPtr wParam, IntPtr lParam);
@@ -128,7 +132,7 @@ namespace CF7Launcher.Guardian
             KillFlash(FlashProcess);
         }
 
-        internal void KillFlash(Process target)
+        internal void KillFlash(Process target, IntPtr detachedWindow = default)
         {
             if (target == null) return;
             lock (_lock)
@@ -137,19 +141,39 @@ namespace CF7Launcher.Guardian
             {
                 if (!target.HasExited)
                 {
-                    target.CloseMainWindow();
+                    bool requested = target.CloseMainWindow();
+                    if (!requested && detachedWindow != IntPtr.Zero)
+                    {
+                        // DetachFlash hides the projector before restoring it to the
+                        // desktop. CloseMainWindow can no longer find that window.
+                        lock (_lock)
+                        {
+                            if (!ReferenceEquals(target, _flashProcess) || target.HasExited) return;
+                            requested = TryPostDetachedFlashClose(detachedWindow, (uint)target.Id);
+                        }
+                        LogManager.Log($"[Guardian] detached Flash close pid={target.Id} posted={requested}");
+                    }
                     // 2000ms 让 Flash 走完正常 cleanup 自然退出 (exit code 0).
                     // 之前 500ms 不够—Flash 收到 WM_CLOSE 后约 140ms 断 socket, 但 cleanup 总时长可达 700-1200ms,
                     // 超时落到 Kill() 时 exit code = -1 (abnormal), 触发 Windows Error Reporting / Flash projector 自身 crash dialog,
                     // 一闪而过的白色系统对话框. 8s ExitGuard 仍在兜底.
                     if (!target.WaitForExit(2000))
                     {
+                        LogManager.Log($"[Guardian] Flash close timed out pid={target.Id} requested={requested}");
                         target.Kill();
                         try { target.WaitForExit(1000); } catch { }
                     }
                 }
             }
             catch { }
+        }
+
+        internal static bool TryPostDetachedFlashClose(IntPtr window, uint pid)
+        {
+            return window != IntPtr.Zero && pid != 0
+                && !IsWindowVisible(window) && GetParent(window) == IntPtr.Zero
+                && GetWindowThreadProcessId(window, out uint owner) != 0 && owner == pid
+                && PostMessageW(window, CloseWindowMessage, IntPtr.Zero, IntPtr.Zero);
         }
 
         internal static bool TryPostUnpublishedBootstrapClose(
