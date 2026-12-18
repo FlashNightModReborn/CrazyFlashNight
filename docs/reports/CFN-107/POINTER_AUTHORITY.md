@@ -8,7 +8,7 @@
 
 默认目镜继续自动选敌、键盘开火。只有显式开启实验鼠标瞄准并由目镜当前会话主动取样，才发送 `WorldAimRequest`。无请求的旧客户端不会收到不认识的 I1 命令；不支持该命令的旧 Host 拒绝/忽略请求，调用者超时回退自动模式。
 
-没有新增窗口、独立鼠标钩子、全局输入监听器或第二个输入权威。Host 的新 partial 已登记到 `launcher/contracts/window-topology.v1.json`。AS2 入口位于已有 Shared 模块的 `ServerManager`，只读取现有 world 身份戳，不从 Shared 反向 import Logic 场景类。
+没有新增窗口、独立鼠标钩子、全局输入监听器或第二个输入权威。Host 的新 partial 已登记到 `launcher/contracts/window-topology.v1.json`，其声明点增长由[独立拓扑 ADR](POINTER_TOPOLOGY_ADR.md)限定在同一会话权威。AS2 入口位于已有 Shared 模块的 `ServerManager`，只读取现有 world 身份戳，不从 Shared 反向 import Logic 场景类。
 
 ## 消费接口
 

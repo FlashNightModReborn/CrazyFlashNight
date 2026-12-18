@@ -295,6 +295,7 @@
     {
       "id": "session-authority",
       "scope": "authority",
+      "decision": "docs/reports/CFN-107/POINTER_TOPOLOGY_ADR.md",
       "role": "SessionInputAuthority 是游戏会话逻辑权威。KeyboardHook 和 InputBroker 是输入时序/投递适配；WebOverlay hook 仅用于光标相关观测。",
       "topology": "这些入口自身不新增应用窗。R4 防止旧 guard 进程、旧焦点恢复入口复活。",
       "lifetime": "每正常具备被动输入链的会话一个逻辑权威；低层 hook 随安装或目标线程变化重新绑定。",

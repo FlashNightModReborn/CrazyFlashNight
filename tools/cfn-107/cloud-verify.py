@@ -107,7 +107,7 @@ def main():
       n('door-input','tools/test-battle-door-input.js'),
       n('legacy-mouse','tools/legacy-mouse-retirement/tests_as2.js'),
       n('world-drag','tools/input-authority-review/world-drag-resume-transcript.cjs'),
-      ('window-topology',[node,'tools/validate-window-topology.js'],'source-topology'),
+      ('window-topology',[node,'tools/validate-window-topology.js','--base',BASE],'source-topology-and-growth-admission'),
       ('window-negatives',[node,'--test','tools/test-window-topology.js'],'source-topology-negative-controls'),
       ('diff-check',['git','diff','--check',BASE],'patch-hygiene'),
       ('doc-governance',[node,'tools/validate-doc-governance.js','--doc-only'],'existing-doc-gate')
