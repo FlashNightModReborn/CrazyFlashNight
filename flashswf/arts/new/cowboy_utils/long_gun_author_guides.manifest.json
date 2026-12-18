@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "generator": "flashswf/arts/new/cowboy_utils/build_long_gun_author_guides.py",
+  "generatorSha256": "e213e8eb02df345167da760b97068e37c2d0bf7c5c83783001fc44f0cea065a7",
+  "parentGeneratorSha256": "1087150b78eaec0f89060c7ab454a7c04e0f164f9122f1c2392aaf1b30ddf54d",
+  "normalizedAuthorSha256": "972ea73ff97b555e7c2738958540a92d4258d2fd0d6dddaba7fb1c3f62a195de",
+  "normalizedDocumentSha256": "44ac0f141f371c1fde9ef02735747759a1843e6d48fccd7cae87d8ee1026322e",
+  "tracks": [
+    {
+      "sourceLayer": "身体",
+      "instance": "__cowboyBodyAuthor",
+      "keyframes": 38,
+      "frames": 130
+    },
+    {
+      "sourceLayer": "头",
+      "instance": "__cowboyHeadAuthor",
+      "keyframes": 38,
+      "frames": 130
+    }
+  ],
+  "outputs": {
+    "LIBRARY/主角模板牛仔/动作/长枪动作模板.xml": {
+      "sha256": "49a0292faa29657c29cf0e077997a7daa25e41c8c3b5862e7589da62fc9f0a82",
+      "bytes": 450551
+    },
+    "DOMDocument.xml": {
+      "sha256": "7061ee2073e33679ccd2b7f99258d6e31ce595879937ba45145bceda24d7eb51",
+      "bytes": 51706
+    },
+    "LIBRARY/主角模板牛仔/动作/CFN107-姿态基准.xml": {
+      "sha256": "cc2a68bfccb1b04405043589eeaa386826a1e824f48c8fcf9fb5a4bb57ce5f49",
+      "bytes": 528
+    }
+  },
+  "physicalMovieClips": 2,
+  "sharedEmptySymbols": 1,
+  "nativeTweenResampled": false,
+  "scriptsOrDressupCopied": false,
+  "swfWritten": false
+}

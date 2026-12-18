@@ -237,6 +237,11 @@
   <asset name="org.flashNight.arki.unit.Action.Shoot.ShootCore"/>
   <asset name="org.flashNight.arki.unit.Action.Shoot.FireCadenceState"/>
   <asset name="org.flashNight.arki.unit.Action.Shoot.ReloadManager"/>
+  <asset name="org.flashNight.arki.unit.Action.Shoot.GunPoseMath"/>
+  <asset name="org.flashNight.arki.unit.Action.Shoot.GunRecoilState"/>
+  <asset name="org.flashNight.arki.unit.Action.Shoot.PlayerGunPoseProfile"/>
+  <asset name="org.flashNight.arki.unit.Action.Shoot.TacticalAimController"/>
+  <asset name="org.flashNight.arki.unit.Action.Shoot.PersistentGunRig"/>
   <asset name="org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig"/>
   <asset name="org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCore"/>
   <asset name="org.flashNight.arki.unit.Action.Input.UnitActionIntentService"/>
@@ -829,4 +834,5 @@
   <asset name="org.flashNight.arki.ui.PlasticSurgeryPanelService"/>
   <asset name="org.flashNight.gesh.tooltip.TooltipInputProjection"/>
   <asset name="org.flashNight.arki.unit.MagamiFixedStats"/>
+  <asset name="org.flashNight.arki.unit.UnitComponent.Routing.PersistentGunMan"/>
 </excludeAssets>

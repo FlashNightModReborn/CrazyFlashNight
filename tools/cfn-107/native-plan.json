@@ -1,0 +1,75 @@
+{
+  "schema": "cfn107.native-plan.v1",
+  "baselineSha": "68bc44be588dd42e735ce3a078ad14bdcc0d2a24",
+  "scope": "isolated candidate and cf7_agent_* slots only; no main merge or publication",
+  "fixture": {
+    "actor": "主角-男",
+    "longGun": "AK47",
+    "primary": "M1911",
+    "secondary": "Glock 18",
+    "dataSources": ["data/items/武器_长枪_突击步枪.xml", "data/items/武器_手枪_手枪.xml", "data/items/武器_手枪_冲锋枪.xml"],
+    "freezeTogether": ["save clone SHA-256", "item identities and ammo", "same scene and target positions/X/Y/Z", "camera and DPI", "input sequence", "skill level", "candidate/source/SWF/Host hashes"]
+  },
+  "constraints": [
+    "Host passive input disables AgentHarness virtual keys; physical-input cases need an authorized native operator",
+    "observer never changes pilot flags, aim, ammo, input gate, target or reload ownership",
+    "observer timing includes instrumentation cost and is not a frame-time performance benchmark",
+    "web.screenshot captures an actual open WebView only; it cannot be reported as a Flash/world screenshot",
+    "record mode only reads an explicitly named existing isolated Harness session; it never starts or stops the game"
+  ],
+  "cases": [
+    {
+      "id": "standing-longgun",
+      "conditionsKey": "cfn107-ordinary-standing-v1",
+      "modes": ["长枪"], "directions": ["左", "右"], "minFrames": 60, "minCommits": 2,
+      "candidateReady": true, "candidateMaxRebuilds": 0, "maxSamples": 360,
+      "operator": ["同一隔离地图右向站立，键盘连续射击", "左向重复，保持装备/目标/镜头一致", "baseline 和 candidate 重放相同顺序"],
+      "automated": ["run-local ordinary unit/world/pose identities and rebuild count", "actual rig-frame advance stamp plus one non-accumulating active-frame phase allowance", "processShot attempt versus committed cadence", "bound profile and solve/write counters", "muzzle/world projection residuals"]
+    },
+    {
+      "id": "walk-aim",
+      "conditionsKey": "cfn107-ordinary-walk-aim-v1",
+      "modes": ["长枪"], "directions": ["左", "右"], "minFrames": 90, "minCommits": 2,
+      "candidateReady": true, "maxSamples": 450,
+      "operator": ["站立、前走、倒退和突然转身时继续使用原键开火", "启用真正的战术目镜，自动锁敌跨 X/Y/Z 目标", "追加蹲/跑/技能/换弹，确认退出已证明姿态范围时撤销"],
+      "automated": ["state/mode/direction", "ready and sample counters", "target-to-velocity angular residual", "affine target Z residual"]
+    },
+    {
+      "id": "dual-persistent",
+      "conditionsKey": "cfn107-dual-m1911-glock18-v1",
+      "modes": ["双枪"], "directions": ["左", "右"], "minFrames": 90, "minCommits": 4,
+      "candidateReady": true, "candidateMaxRebuilds": 0, "maxSamples": 450,
+      "requiredLanes": [
+        {"mode": "双枪", "channel": "keepshooting", "slot": "手枪", "minCommits": 1, "rigCounter": "commitsMain"},
+        {"mode": "双枪", "channel": "keepshooting2", "slot": "手枪2", "minCommits": 1, "rigCounter": "commitsSub"}
+      ],
+      "operator": ["仅在当前隔离角色开启 __persistentGunPilot", "双枪左右向站立/行走互换并按原键分别射击", "保持这一段不换装、不切模式，用同一 man 验证站走复用"],
+      "automated": ["one ordinary man token", "attach count", "both exact slot/cadence lanes must commit; candidate requires each lane's actual rig receipt delta", "same-frame sample/advance separation"]
+    },
+    {
+      "id": "four-firearm-states",
+      "conditionsKey": "cfn107-four-firearms-v1",
+      "modes": ["长枪", "手枪", "手枪2", "双枪"], "directions": [], "minFrames": 90, "minCommits": 4,
+      "candidateReady": true, "maxSamples": 600,
+      "operator": ["按原有武器切换流程依次进入四种枪态", "各枪态完成站立、行走、开火和换弹", "验证单持手枪2使用主射击 lane，双持副手使用 keepshooting2"],
+      "automated": ["all four modes observed", "per-mode ready evidence", "ordinary tokens for accepted body replacement", "per-slot emission observations"]
+    },
+    {
+      "id": "mouse-authority",
+      "conditionsKey": "cfn107-host-mouse-v1",
+      "modes": ["长枪"], "directions": [], "minFrames": 90, "minCommits": 1,
+      "candidateReady": true, "candidatePointer": true, "candidatePointerRevocation": true, "maxSamples": 900,
+      "operator": ["真正目镜会话开启后显式调用 TacticalAimController.setMouseAim(hero,true)", "移动和静止指针，镜头移动，保持键盘开火", "指针过 HUD/黑边/窗口外；暂停/Alt-Tab 后返回；最后显式关鼠标模式"],
+      "automated": ["Host pointer epoch/geometry/sequence", "a valid Host sample followed by withdrawal while manual mode remains enabled; initial unavailability does not count", "no valid pointer during pause/reload/closed input gate", "manual ballistic/muzzle residuals"],
+      "remainingNative": ["real focus and native capture timing", "DPI/resize/scene-replacement runs from POINTER_AUTHORITY P03-P06", "world visual evidence"]
+    },
+    {
+      "id": "reload-equipment-lifecycle",
+      "conditionsKey": "cfn107-reload-equipment-v1",
+      "modes": [], "directions": [], "minFrames": 60, "minCommits": 1,
+      "candidateReady": true, "maxSamples": 900,
+      "operator": ["使用隔离物品栏换装，过程中开始/取消换弹和技能", "旧 onUnload 迟到及同路径新 man 由原生专项 fixture 触发", "切场景时观察 probe identity-retired 自动结束，并在新 world 开新 runId"],
+      "automated": ["ordinary token retirement", "readiness and reload control", "current slot identities", "END markers and trace truncation detection"]
+    }
+  ]
+}

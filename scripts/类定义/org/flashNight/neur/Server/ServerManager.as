@@ -83,6 +83,9 @@ class org.flashNight.neur.Server.ServerManager {
 
     private var _inputCell:Object;
     private var _inputWire:Object;
+    private var _worldAim:Object;
+    private var _worldAimRequest:Number = 0;
+    private var _worldAimScope:Number = 0;
     private var _authoredWorldDrag:Object;
     private var _authoredWorldDragMouse:Object;
     private var _inputResetPending:Boolean = false;
@@ -673,6 +676,7 @@ class org.flashNight.neur.Server.ServerManager {
             case "InputBatch": stageInputBatch(state, parts, null); break;
             case "CarryBatch": stageInputBatch(state, parts.slice(0, 11), parts); break;
             case "WorldPointerCancel": stageWorldPointerCancel(state, parts); break;
+            case "WorldAim": stageWorldAim(state, parts); break;
             case "Cancel": stageInputCancel(state, parts); break;
             case "Cancelled":
                 if (parts.length == 11 && parts[9] === "1" && parts[10] === "1"
@@ -899,11 +903,112 @@ class org.flashNight.neur.Server.ServerManager {
     }
 
     private function closeInputSnapshot(cell:Object, epoch:Number):Void {
+        revokeWorldAim(null);
         cell.gateOpen = false;
         cell.battleDoor = null;
         cell.snapshot = {systemFrame:currentFrame, inputFrameSeq:cell.bound ? _inputWire.inputFrameSeq : 0,
             keyboardEpoch:epoch, words:cell.neutralWords, edges:cell.noEdges,
             observationGeneration:0, observedThrough:0};
+    }
+
+    /**
+     * Optional read-only Host hover. owner is a plain object captured by the
+     * current manual-eyepiece session, never a MovieClip reference. Reuse out.
+     * The world stamp belongs to StageReturnFlow; Shared only reads that stamp.
+     * One in-flight request, one request per system frame, bounded freshness.
+     */
+    public function sampleWorldAim(owner:Object, world:MovieClip, out:Object):Boolean {
+        if (out == null) return false;
+        out.valid = false;
+        var state:Object = _inputWire;
+        var stamp:Object = world.__stageReturnWorldIdentity;
+        if (owner == null || world == null || world !== _root.gameworld || stamp == null
+                || typeof world.globalToLocal != "function" || _root.暂停 === true
+                || state == null || !canAcceptAuthoredWorldPointer(state)) {
+            revokeWorldAim(owner);
+            return false;
+        }
+        var epoch:Number = _inputCell.snapshot.keyboardEpoch;
+        var sample:Object = _worldAim;
+        if (sample == null || sample.owner !== owner || sample.world !== stamp
+                || sample.epoch !== epoch || sample.state !== state) {
+            if (_worldAimScope >= 2147483647) return false;
+            sample = {owner:owner, world:stamp, state:state, epoch:epoch, scope:++_worldAimScope,
+                pendingRequest:0, pendingFrame:0, lastRequest:0, acceptedRequest:0,
+                lastSendFrame:-1, nextRequestFrame:0, sequence:0, valid:false, receivedFrame:-10};
+            _worldAim = sample;
+        }
+        if (sample.pendingRequest > 0 && currentFrame - sample.pendingFrame > 6) {
+            sample.pendingRequest = 0;
+            sample.valid = false;
+            sample.nextRequestFrame = currentFrame + 15;
+        }
+        if (sample.pendingRequest == 0 && currentFrame >= sample.nextRequestFrame
+                && sample.lastSendFrame !== currentFrame && _worldAimRequest < 2147483647) {
+            sample.pendingRequest = ++_worldAimRequest;
+            sample.lastRequest = sample.pendingRequest;
+            sample.pendingFrame = sample.lastSendFrame = currentFrame;
+            if (!sendSocketMessage("I1|WorldAimRequest|" + state.session + "|" + state.connection
+                    + "|" + epoch + "|" + sample.pendingRequest + "|" + sample.scope)) {
+                sample.pendingRequest = 0;
+                sample.valid = false;
+                sample.nextRequestFrame = currentFrame + 15;
+            }
+        }
+        var age:Number = currentFrame - sample.receivedFrame;
+        if (sample.valid !== true || age < 0 || age > 3) return false;
+        // Host already mapped display viewport -> source client -> logical stage.
+        // Apply the CURRENT camera/world matrix instead of retaining world coords.
+        out.x = sample.stageX;
+        out.y = sample.stageY;
+        world.globalToLocal(out);
+        if ((out.x - out.x) != 0 || (out.y - out.y) != 0) return false;
+        out.pointerEpoch = sample.pointerEpoch;
+        out.geometryVersion = sample.geometryVersion;
+        out.sequence = sample.sequence;
+        out.valid = true;
+        return true;
+    }
+
+    public function revokeWorldAim(owner:Object):Void {
+        if (owner == null || (_worldAim != null && _worldAim.owner === owner)) _worldAim = null;
+    }
+
+    // Socket callback only stages this optional projection; it never applies an
+    // angle, writes the gameplay target or synthesizes an input edge.
+    private function stageWorldAim(state:Object, parts:Array):Void {
+        var sample:Object = _worldAim;
+        if (sample == null || sample.state !== state || parts.length != 13
+                || _root.暂停 === true || !canAcceptAuthoredWorldPointer(state)
+                || _root.gameworld.__stageReturnWorldIdentity !== sample.world) return;
+        var epoch:Number = inputUInt(parts[4], 1);
+        var request:Number = inputUInt(parts[5], 1);
+        var scope:Number = inputUInt(parts[6], 1);
+        var sequence:Number = inputUInt(parts[7], 1);
+        var pointerEpoch:Number = inputUInt(parts[8], 1);
+        var geometry:Number = inputUInt(parts[9], 1);
+        var valid:Number = inputUInt(parts[10], 0);
+        var x:Number = inputUInt(parts[11], 0);
+        var y:Number = inputUInt(parts[12], 0);
+        if (epoch !== sample.epoch || epoch !== _inputCell.snapshot.keyboardEpoch || scope !== sample.scope
+                || request < 1 || request > sample.lastRequest || request < sample.acceptedRequest
+                || sequence <= sample.sequence || pointerEpoch < 1 || geometry < 1
+                || (sample.pointerEpoch > 0 && (pointerEpoch < sample.pointerEpoch || geometry < sample.geometryVersion))
+                || (valid !== 0 && valid !== 1) || x < 0 || x >= 262144 || y < 0 || y >= 147456
+                || (valid == 0 && (x != 0 || y != 0))) return;
+        // Positive replies must settle the one exact outstanding request.
+        // A later invalidation may revoke that same accepted reply without a new poll.
+        if (valid == 1 && (request !== sample.pendingRequest
+                || currentFrame < sample.pendingFrame || currentFrame - sample.pendingFrame > 3)) return;
+        if (request === sample.pendingRequest) sample.pendingRequest = 0;
+        sample.acceptedRequest = request;
+        sample.sequence = sequence;
+        sample.pointerEpoch = pointerEpoch;
+        sample.geometryVersion = geometry;
+        sample.stageX = x / 256;
+        sample.stageY = y / 256;
+        sample.receivedFrame = valid == 1 ? sample.pendingFrame : currentFrame;
+        sample.valid = valid == 1;
     }
 
     public function beginAuthoredWorldDrag(instance:Object):Boolean {
@@ -1011,6 +1116,7 @@ class org.flashNight.neur.Server.ServerManager {
             return;
         }
         if (ticket <= state.worldPointerCancelTicket || state.worldPointerCancel != null) return;
+        revokeWorldAim(null);
         state.mouseWorldClose = null;
         state.worldPointerCancel = {ticket:ticket, identity:identity};
     }

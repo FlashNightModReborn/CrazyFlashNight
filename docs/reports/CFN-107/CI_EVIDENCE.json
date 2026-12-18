@@ -1,0 +1,892 @@
+{
+  "schema": "cfn107-ci-evidence.v1",
+  "capturedAt": "2026-12-18T06:03:04Z",
+  "sourceCommit": "8876c0d68f2db89362dbd3298876b899dcafbd2a",
+  "sourceTree": "764c9d59e5414b1c0b529a6ecf64fc012d992513",
+  "frozenMainCommit": "68bc44be588dd42e735ce3a078ad14bdcc0d2a24",
+  "frozenMainTree": "14770cb701f75f30a3c1947734074a62505448e6",
+  "allChecksGreen": false,
+  "checkRunSnapshot": [
+    {
+      "id": 154936972081,
+      "name": "verify",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/FlashNightModReborn/CrazyFlashNight/actions/runs/50235979408/job/154936972081"
+    },
+    {
+      "id": 154936972069,
+      "name": "audit-native-runtime",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/FlashNightModReborn/CrazyFlashNight/actions/runs/50235979465/job/154936972069"
+    },
+    {
+      "id": 154936971650,
+      "name": "generated-path-regressions",
+      "status": "in_progress",
+      "conclusion": null,
+      "url": "https://github.com/FlashNightModReborn/CrazyFlashNight/actions/runs/50235979465/job/154936971650"
+    },
+    {
+      "id": 154936971196,
+      "name": "source-only-upgrade",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/FlashNightModReborn/CrazyFlashNight/actions/runs/50235979418/job/154936971196"
+    },
+    {
+      "id": 154936971140,
+      "name": "path-budget (read-only)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/FlashNightModReborn/CrazyFlashNight/actions/runs/50235979357/job/154936971140"
+    },
+    {
+      "id": 154936970948,
+      "name": "source-contracts",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/FlashNightModReborn/CrazyFlashNight/actions/runs/50235979361/job/154936970948"
+    },
+    {
+      "id": 154936970927,
+      "name": "ownership",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/FlashNightModReborn/CrazyFlashNight/actions/runs/50235979420/job/154936970927"
+    },
+    {
+      "id": 154936970859,
+      "name": "healing-contract",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/FlashNightModReborn/CrazyFlashNight/actions/runs/50235979359/job/154936970859"
+    },
+    {
+      "id": 154936970775,
+      "name": "source-topology",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/FlashNightModReborn/CrazyFlashNight/actions/runs/50235979374/job/154936970775"
+    },
+    {
+      "id": 154936970770,
+      "name": "production-consumers",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/FlashNightModReborn/CrazyFlashNight/actions/runs/50235979362/job/154936970770"
+    },
+    {
+      "id": 154936970691,
+      "name": "windows-host",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/FlashNightModReborn/CrazyFlashNight/actions/runs/50235979332/job/154936970691"
+    },
+    {
+      "id": 154936970643,
+      "name": "武器合成蓝图覆盖提醒",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/FlashNightModReborn/CrazyFlashNight/actions/runs/50235979351/job/154936970643"
+    }
+  ],
+  "sourceJobs": [
+    {
+      "name": "source-topology",
+      "jobId": 154936970775,
+      "runId": 50235979374,
+      "url": "https://github.com/FlashNightModReborn/CrazyFlashNight/actions/runs/50235979374/job/154936970775",
+      "checkout": "7714e9d773db499d7ec9b4e13434cf8a7c1f01dd",
+      "kind": "temporary PR merge checkout, not merged into candidate branch",
+      "base": "14b46c2fb7b0b3d8a02cdf5f24b811cd70d353d0",
+      "conclusion": "success",
+      "sourceSites": 149,
+      "classifiedGroups": 28,
+      "guardTestsPassed": 8,
+      "initialFailure": {
+        "jobId": 154934121829,
+        "reason": "Same-authority new partial declaration increased session-authority site count without the separately registered ADR.",
+        "repair": "Added POINTER_TOPOLOGY_ADR.md and decision link; cloud runner now invokes --base frozen main. Guard algorithm and thresholds unchanged."
+      }
+    },
+    {
+      "name": "source-contracts",
+      "jobId": 154936970948,
+      "runId": 50235979361,
+      "url": "https://github.com/FlashNightModReborn/CrazyFlashNight/actions/runs/50235979361/job/154936970948",
+      "checkout": "7714e9d773db499d7ec9b4e13434cf8a7c1f01dd",
+      "command": "python tools/issue462/run-cloud-checks.py --candidate-only --output tmp/issue462-ci",
+      "passed": 25,
+      "failed": 0,
+      "nativeExecuted": false,
+      "conclusion": "success"
+    },
+    {
+      "name": "ownership",
+      "jobId": 154936970927,
+      "runId": 50235979420,
+      "url": "https://github.com/FlashNightModReborn/CrazyFlashNight/actions/runs/50235979420/job/154936970927",
+      "checkout": "7714e9d773db499d7ec9b4e13434cf8a7c1f01dd",
+      "conclusion": "failure",
+      "reason": "Committed SWFs predate the six newly registered candidate classes. Actual CS6 bundle publication is outside this cloud work order.",
+      "missingOwnedClasses": {
+        "scripts/asLoaderShared.swf": [
+          "org.flashNight.arki.unit.Action.Shoot.GunPoseMath",
+          "org.flashNight.arki.unit.Action.Shoot.GunRecoilState",
+          "org.flashNight.arki.unit.Action.Shoot.PlayerGunPoseProfile",
+          "org.flashNight.arki.unit.Action.Shoot.TacticalAimController",
+          "org.flashNight.arki.unit.Action.Shoot.PersistentGunRig"
+        ],
+        "scripts/asLoaderLogic.swf": [
+          "org.flashNight.arki.unit.UnitComponent.Routing.PersistentGunMan"
+        ]
+      },
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Run actions/cache@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Install two config readers without packer UI dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Run node tools/test-swf-metadata.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Run node tools/audit-as2-class-embedding.js --json",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 7
+        },
+        {
+          "name": "Run node tools/check-as2-inheritance-order.js --modules",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 8
+        },
+        {
+          "name": "Run node tools/swf-function-sizes.js scripts/asLoader.swf --max 60000 --top 3",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9
+        },
+        {
+          "name": "Run node tools/swf-function-sizes.js scripts/asLoaderShared.swf --max 60000 --top 3",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 10
+        },
+        {
+          "name": "Run node tools/swf-function-sizes.js scripts/asLoaderLogic.swf --max 60000 --top 3",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 11
+        },
+        {
+          "name": "Post Run actions/cache@v4",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 20
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 21
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23
+        }
+      ],
+      "resolution": "Retain module ownership registration and failing native gate. Build all three bundles through the existing CS6 publisher, then run ownership, inheritance-order and function-size gates. No guard exemption and no manual SWF edit.",
+      "metadataTestsPassed": 39,
+      "files": 841,
+      "cacheHits": 841,
+      "loaderClasses": 837,
+      "closureChecked": true,
+      "policy": "production"
+    }
+  ],
+  "limits": [
+    "GitHub Actions source jobs use the temporary PR merge checkout stated per job; the candidate branch remains rooted in frozen main with no later main merge.",
+    "Hosted Windows tests exercise C# and owned-window synthetic fixtures on an isolated runner; they do not validate actual FP20/game mouse timing, visual appearance, CS6, or native-game performance.",
+    "A full-suite NPC failure and the SWF ownership failure remain failures. Passing focused/WorldAim subsets do not make the whole PR green.",
+    "The final delivery commit only updates documentation/evidence after the source commit identified above; its full identity is in the PR and Issue receipt.",
+    "Pending check runs in this timestamped snapshot are not treated as passed."
+  ],
+  "hostedWindows": {
+    "jobId": 154934121799,
+    "runId": 50235106995,
+    "url": "https://github.com/FlashNightModReborn/CrazyFlashNight/actions/runs/50235106995/job/154934121799",
+    "head": "94d321450a12d76517c3a2938a2f4b9fc54bc053",
+    "result": "failure",
+    "reason": "Only full-suite failure is existing NPC policy/data count mismatch; no CFN-107 source failure observed. Do not call full suite green.",
+    "artifact": {
+      "id": 17200101627,
+      "sha256": "2e9331cfa36fab9cadf447c8cebe782d32ce64e16eb5d26499a9030a56d070fa",
+      "bytes": 4028277,
+      "url": "https://github.com/FlashNightModReborn/CrazyFlashNight/actions/runs/50235106995/artifacts/17200101627"
+    },
+    "trs": [
+      {
+        "path": "issue432-tests/baseline/recheck.trx",
+        "sha256": "03e0bb1c2326fe3eb69633328cef547ab919fdbbe8a784e2be1a6a8ce61edc76",
+        "counters": {
+          "total": 3,
+          "executed": 3,
+          "passed": 0,
+          "failed": 3,
+          "error": 0,
+          "timeout": 0,
+          "aborted": 0,
+          "inconclusive": 0,
+          "passedButRunAborted": 0,
+          "notRunnable": 0,
+          "notExecuted": 0,
+          "disconnected": 0,
+          "warning": 0,
+          "completed": 0,
+          "inProgress": 0,
+          "pending": 0
+        },
+        "byOutcome": {
+          "Failed": 3
+        },
+        "failures": [
+          {
+            "testName": "CF7Launcher.Tests.Guardian.Issue432BaselineRegressionTests.DeadlineIsInclusiveForTheActualController",
+            "message": "Assert.NotNull() Failure: Value is null",
+            "stack": "   at CF7Launcher.Tests.Guardian.Issue432BaselineRegressionTests.DeadlineIsInclusiveForTheActualController() in D:\\a\\CrazyFlashNight\\CrazyFlashNight\\baseline\\launcher\\tests\\Guardian\\Issue432BaselineRegressionTests.cs:line 40\r\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\r\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+          },
+          {
+            "testName": "CF7Launcher.Tests.Guardian.Issue432BaselineRegressionTests.SourceRebuildCannotRenewAContinuousObligation",
+            "message": "Assert.NotNull() Failure: Value is null",
+            "stack": "   at CF7Launcher.Tests.Guardian.Issue432BaselineRegressionTests.SourceRebuildCannotRenewAContinuousObligation() in D:\\a\\CrazyFlashNight\\CrazyFlashNight\\baseline\\launcher\\tests\\Guardian\\Issue432BaselineRegressionTests.cs:line 52\r\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\r\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+          },
+          {
+            "testName": "CF7Launcher.Tests.Guardian.Issue432BaselineRegressionTests.LegalHiddenOwnerRetiresWaitDuringAnOutstandingAwait",
+            "message": "Assert.Null() Failure: Value is not null\r\nExpected: null\r\nActual:   System.Reflection.TargetInvocationException: Exception has been thrown by the target of an invocation.\r\n ---> CF7Launcher.Guardian.WorldCompositor.WorldCompositorController+GeometryRecoveryTimeout: 世界捕获几何没有恢复有效范围\r\n   at CF7Launcher.Guardian.WorldCompositor.WorldCompositorController.CheckGeometryRecoveryTimeout(Double now)\r\n   at InvokeStub_WorldCompositorController.CheckGeometryRecoveryTimeout(Object, Span`1)\r\n   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)\r\n   --- End of inner exception stack trace ---\r\n   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)\r\n   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)\r\n   at System.Reflection.MethodBase.Invoke(Object obj, Object[] parameters)\r\n   at CF7Launcher.Tests.Guardian.Issue432BaselineRegressionTests.Wait(WorldCompositorController controller, Double now) in D:\\a\\CrazyFlashNight\\CrazyFlashNight\\baseline\\launcher\\tests\\Guardian\\Issue432BaselineRegressionTests.cs:line 16\r\n   at CF7Launcher.Tests.Guardian.Issue432BaselineRegressionTests.<>c__DisplayClass1_0.<LegalHiddenOwnerRetiresWaitDuringAnOutstandingAwait>b__0() in D:\\a\\CrazyFlashNight\\CrazyFlashNight\\baseline\\launcher\\tests\\Guardian\\Issue432BaselineRegressionTests.cs:line 30\r\n   at Xunit.Record.Exception(Action testCode) in /_/src/xunit.core/Record.cs:line 25",
+            "stack": "   at CF7Launcher.Tests.Guardian.Issue432BaselineRegressionTests.LegalHiddenOwnerRetiresWaitDuringAnOutstandingAwait() in D:\\a\\CrazyFlashNight\\CrazyFlashNight\\baseline\\launcher\\tests\\Guardian\\Issue432BaselineRegressionTests.cs:line 30\r\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\r\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+          }
+        ],
+        "worldAimCases": []
+      },
+      {
+        "path": "issue432-tests/baseline-npc-policy/recheck.trx",
+        "sha256": "cdede2d25bb05479eb9273b8091867f7f136fd1a1a291c2a68f3a72b62f043c0",
+        "counters": {
+          "total": 1,
+          "executed": 1,
+          "passed": 0,
+          "failed": 1,
+          "error": 0,
+          "timeout": 0,
+          "aborted": 0,
+          "inconclusive": 0,
+          "passedButRunAborted": 0,
+          "notRunnable": 0,
+          "notExecuted": 0,
+          "disconnected": 0,
+          "warning": 0,
+          "completed": 0,
+          "inProgress": 0,
+          "pending": 0
+        },
+        "byOutcome": {
+          "Failed": 1
+        },
+        "failures": [
+          {
+            "testName": "CF7Launcher.Tests.Tasks.NpcShopAccessPolicyTests.PolicyCoversAllCurrentMaterialAndRecipeSourceShopsAndBindsEveryInput",
+            "message": "Assert.Equal() Failure: Values differ\r\nExpected: 36\r\nActual:   37",
+            "stack": "   at CF7Launcher.Tests.Tasks.NpcShopAccessPolicyTests.PolicyCoversAllCurrentMaterialAndRecipeSourceShopsAndBindsEveryInput() in D:\\a\\CrazyFlashNight\\CrazyFlashNight\\baseline\\launcher\\tests\\Tasks\\NpcShopAccessPolicyTests.cs:line 141\r\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\r\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+          }
+        ],
+        "worldAimCases": []
+      },
+      {
+        "path": "issue432-tests/candidate/recheck.trx",
+        "sha256": "d222edb6d9d24d5ec103e80e42b36528e981de11dba3e596dd0beb059b3004b9",
+        "counters": {
+          "total": 1047,
+          "executed": 1045,
+          "passed": 1045,
+          "failed": 0,
+          "error": 0,
+          "timeout": 0,
+          "aborted": 0,
+          "inconclusive": 0,
+          "passedButRunAborted": 0,
+          "notRunnable": 0,
+          "notExecuted": 0,
+          "disconnected": 0,
+          "warning": 0,
+          "completed": 0,
+          "inProgress": 0,
+          "pending": 0
+        },
+        "byOutcome": {
+          "NotExecuted": 2,
+          "Passed": 1045
+        },
+        "failures": [],
+        "worldAimCases": []
+      },
+      {
+        "path": "issue432-tests/portable/runneradmin_runnervm4wwbs_2026-12-18_05_50_58_net10.0.trx",
+        "sha256": "9214c9c3efbdf5beb6644d7c0f797266e83f7d819c3d7ac2180435f7d2f45d63",
+        "counters": {
+          "total": 20,
+          "executed": 20,
+          "passed": 20,
+          "failed": 0,
+          "error": 0,
+          "timeout": 0,
+          "aborted": 0,
+          "inconclusive": 0,
+          "passedButRunAborted": 0,
+          "notRunnable": 0,
+          "notExecuted": 0,
+          "disconnected": 0,
+          "warning": 0,
+          "completed": 0,
+          "inProgress": 0,
+          "pending": 0
+        },
+        "byOutcome": {
+          "Passed": 20
+        },
+        "failures": [],
+        "worldAimCases": []
+      },
+      {
+        "path": "focus-sol-20261013/integration-20261218T055358319Z/recheck.trx",
+        "sha256": "84948eb4870e700993cb708e1c1742296ce0252ad9ac9780d95dd8755b3cf388",
+        "counters": {
+          "total": 9965,
+          "executed": 9918,
+          "passed": 9917,
+          "failed": 1,
+          "error": 0,
+          "timeout": 0,
+          "aborted": 0,
+          "inconclusive": 0,
+          "passedButRunAborted": 0,
+          "notRunnable": 0,
+          "notExecuted": 0,
+          "disconnected": 0,
+          "warning": 0,
+          "completed": 0,
+          "inProgress": 0,
+          "pending": 0
+        },
+        "byOutcome": {
+          "Failed": 1,
+          "NotExecuted": 47,
+          "Passed": 9917
+        },
+        "failures": [
+          {
+            "testName": "CF7Launcher.Tests.Tasks.NpcShopAccessPolicyTests.PolicyCoversAllCurrentMaterialAndRecipeSourceShopsAndBindsEveryInput",
+            "message": "Assert.Equal() Failure: Values differ\r\nExpected: 36\r\nActual:   37",
+            "stack": "   at CF7Launcher.Tests.Tasks.NpcShopAccessPolicyTests.PolicyCoversAllCurrentMaterialAndRecipeSourceShopsAndBindsEveryInput() in D:\\a\\CrazyFlashNight\\CrazyFlashNight\\launcher\\tests\\Tasks\\NpcShopAccessPolicyTests.cs:line 141\r\n   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)\r\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+          }
+        ],
+        "worldAimCases": [
+          {
+            "testName": "CF7Launcher.Tests.Guardian.WorldAimInputTests.StageProjectionPreservesCenterAcrossScaleAndLetterbox(width: 1024, height: 576, x: 512, y: 288)",
+            "outcome": "Passed"
+          },
+          {
+            "testName": "CF7Launcher.Tests.Guardian.WorldAimInputTests.GeometryAndHudLeaveReplaceQueuedPositiveAndStayInvalid(geometry: False)",
+            "outcome": "Passed"
+          },
+          {
+            "testName": "CF7Launcher.Tests.Guardian.WorldAimInputTests.StageProjectionPreservesCenterAcrossScaleAndLetterbox(width: 1200, height: 900, x: 600, y: 450)",
+            "outcome": "Passed"
+          },
+          {
+            "testName": "CF7Launcher.Tests.Guardian.WorldAimInputTests.StageProjectionRefusesBarsOutsideAndInvalidSize",
+            "outcome": "Passed"
+          },
+          {
+            "testName": "CF7Launcher.Tests.Guardian.WorldAimInputTests.StationaryRefreshCannotDisplaceAnotherNativeCapture",
+            "outcome": "Passed"
+          },
+          {
+            "testName": "CF7Launcher.Tests.Guardian.WorldAimInputTests.DefaultPeerGetsNoAimPacketAndSampleCannotCreateFire",
+            "outcome": "Passed"
+          },
+          {
+            "testName": "CF7Launcher.Tests.Guardian.WorldAimInputTests.RevokeDropsPositiveBeforeCancelAndRefusesLateRequest",
+            "outcome": "Passed"
+          },
+          {
+            "testName": "CF7Launcher.Tests.Guardian.WorldAimInputTests.StageProjectionPreservesCenterAcrossScaleAndLetterbox(width: 1600, height: 900, x: 800, y: 450)",
+            "outcome": "Passed"
+          },
+          {
+            "testName": "CF7Launcher.Tests.Guardian.WorldAimInputTests.ScopeConnectionEpochAndMonotonicRequestFenceReplies",
+            "outcome": "Passed"
+          },
+          {
+            "testName": "CF7Launcher.Tests.Guardian.WorldAimInputTests.OptionalOutputCoalescesAndStalledSamplingExpires",
+            "outcome": "Passed"
+          },
+          {
+            "testName": "CF7Launcher.Tests.Guardian.WorldAimInputTests.QueuedWorldHoverCannotReviveAimAfterHudTookOwnership",
+            "outcome": "Passed"
+          },
+          {
+            "testName": "CF7Launcher.Tests.Guardian.WorldAimInputTests.GeometryAndHudLeaveReplaceQueuedPositiveAndStayInvalid(geometry: True)",
+            "outcome": "Passed"
+          }
+        ]
+      }
+    ],
+    "identityChecks": [
+      {
+        "path": "data/shops",
+        "gitObjects": {
+          "68bc44be588dd42e735ce3a078ad14bdcc0d2a24": "2c3d34161029b9fd34624023057fae67185dbbff",
+          "94d321450a12d76517c3a2938a2f4b9fc54bc053": "2c3d34161029b9fd34624023057fae67185dbbff",
+          "8876c0d68f2db89362dbd3298876b899dcafbd2a": "2c3d34161029b9fd34624023057fae67185dbbff"
+        },
+        "allEqual": true
+      },
+      {
+        "path": "data/crafting",
+        "gitObjects": {
+          "68bc44be588dd42e735ce3a078ad14bdcc0d2a24": "819678413b33be51775236ad279f33bce7d7ae4d",
+          "94d321450a12d76517c3a2938a2f4b9fc54bc053": "819678413b33be51775236ad279f33bce7d7ae4d",
+          "8876c0d68f2db89362dbd3298876b899dcafbd2a": "819678413b33be51775236ad279f33bce7d7ae4d"
+        },
+        "allEqual": true
+      },
+      {
+        "path": "data/dictionaries/material_catalog.xml",
+        "gitObjects": {
+          "68bc44be588dd42e735ce3a078ad14bdcc0d2a24": "f67e8e3bdfb785d615ce1e5497c81abe872342a3",
+          "94d321450a12d76517c3a2938a2f4b9fc54bc053": "f67e8e3bdfb785d615ce1e5497c81abe872342a3",
+          "8876c0d68f2db89362dbd3298876b899dcafbd2a": "f67e8e3bdfb785d615ce1e5497c81abe872342a3"
+        },
+        "allEqual": true
+      },
+      {
+        "path": "data/shops/remote-access.json",
+        "gitObjects": {
+          "68bc44be588dd42e735ce3a078ad14bdcc0d2a24": "7590adddd0d2cc0bd2e172dd0a292328591d363c",
+          "94d321450a12d76517c3a2938a2f4b9fc54bc053": "7590adddd0d2cc0bd2e172dd0a292328591d363c",
+          "8876c0d68f2db89362dbd3298876b899dcafbd2a": "7590adddd0d2cc0bd2e172dd0a292328591d363c"
+        },
+        "allEqual": true
+      },
+      {
+        "path": "launcher/src/Data/NpcShopAccessPolicy.cs",
+        "gitObjects": {
+          "68bc44be588dd42e735ce3a078ad14bdcc0d2a24": "52d24c3ec2959e902e4c747955e9d7ca708baa91",
+          "94d321450a12d76517c3a2938a2f4b9fc54bc053": "52d24c3ec2959e902e4c747955e9d7ca708baa91",
+          "8876c0d68f2db89362dbd3298876b899dcafbd2a": "52d24c3ec2959e902e4c747955e9d7ca708baa91"
+        },
+        "allEqual": true
+      },
+      {
+        "path": "launcher/tests/Tasks/NpcShopAccessPolicyTests.cs",
+        "gitObjects": {
+          "68bc44be588dd42e735ce3a078ad14bdcc0d2a24": "24507015fed8277f2db2518b5afd0f646dedd17c",
+          "94d321450a12d76517c3a2938a2f4b9fc54bc053": "24507015fed8277f2db2518b5afd0f646dedd17c",
+          "8876c0d68f2db89362dbd3298876b899dcafbd2a": "24507015fed8277f2db2518b5afd0f646dedd17c"
+        },
+        "allEqual": true
+      },
+      {
+        "path": "launcher/web/assets/tablet/contacts.json",
+        "gitObjects": {
+          "68bc44be588dd42e735ce3a078ad14bdcc0d2a24": "835c3192dec6a57519dbb9351ca8717dddd40972",
+          "94d321450a12d76517c3a2938a2f4b9fc54bc053": "835c3192dec6a57519dbb9351ca8717dddd40972",
+          "8876c0d68f2db89362dbd3298876b899dcafbd2a": "835c3192dec6a57519dbb9351ca8717dddd40972"
+        },
+        "allEqual": true
+      },
+      {
+        "path": ".github/workflows/capture-recovery-tests.yml",
+        "gitObjects": {
+          "68bc44be588dd42e735ce3a078ad14bdcc0d2a24": "3badd2ee78fd999564e9f1e599b092ab5d72e9a1",
+          "94d321450a12d76517c3a2938a2f4b9fc54bc053": "3badd2ee78fd999564e9f1e599b092ab5d72e9a1",
+          "8876c0d68f2db89362dbd3298876b899dcafbd2a": "3badd2ee78fd999564e9f1e599b092ab5d72e9a1"
+        },
+        "allEqual": true
+      }
+    ],
+    "scope": "GitHub hosted windows-2022 runner; owned-window synthetic fixtures; no developer desktop, real player slots, CS6, FP20 or real game mouse E2E.",
+    "full-runner.json": {
+      "sha256": "c1ec149f78b2c98c0625846aff763c2376b2d119a117e4c5c6503edb327ba5ef",
+      "data": {
+        "runId": "50235106995",
+        "attempt": "1",
+        "runner": "GitHub Actions 1000004661",
+        "runnerOs": "Windows",
+        "sessionId": 2,
+        "scope": "Owned-window synthetic fixtures on this isolated CI runner; no developer desktop or game Runtime."
+      }
+    },
+    "command.json": {
+      "sha256": "dd0f7f8477731b349d52dc0c835c23dcbd3836873afefa1d47739b42cc613df3",
+      "data": {
+        "phase": "integration",
+        "head": "94d321450a12d76517c3a2938a2f4b9fc54bc053",
+        "sdk": "10.0.300",
+        "dotnet": "C:\\Program Files\\dotnet\\dotnet.exe",
+        "filter": "canonical-all",
+        "evidenceKind": "production-path fixtures; owned HWND synthetic input; no player saves",
+        "node": "C:\\hostedtoolcache\\windows\\node\\22.24.0\\x64\\node.exe",
+        "sourceInputsSha256": "b2a61b2615b9da309fc39a82a9d79650f32066a926d69a32021a51b325066651",
+        "inputTick": "44718",
+        "expiresUtc": "2026-12-18T06:04:07.4088148+00:00",
+        "testSeams": "CF7TestSeams=true; separate Core output; absent from production build"
+      }
+    },
+    "loaded-binaries.json": {
+      "sha256": "7940cff3f5a98f9d9a5e83da7e54374c57740e2a51798a97d944d6676942fc68",
+      "data": {
+        "utc": "2026-12-18T05:54:36.3371708+00:00",
+        "pid": 1732,
+        "processStartUtc": "2026-12-18T05:54:12.7865382Z",
+        "runtime": "10.0.16",
+        "corePath": "D:\\a\\CrazyFlashNight\\CrazyFlashNight\\launcher\\tests\\bin\\Release\\CRAZYFLASHER7MercenaryEmpire.Core.dll",
+        "coreSha256": "132EECD0E3A5C49ADBA1A92F3564B31C3AC667D2E51DCAAA404BB099953C3106",
+        "coreMvid": "b958b51f-cc26-49df-a9e4-a2439a3ac155",
+        "testsPath": "D:\\a\\CrazyFlashNight\\CrazyFlashNight\\launcher\\tests\\bin\\Release\\Launcher.Tests.dll",
+        "testsSha256": "BC4199A400367350658684E85F7755AE643D31F91B8D1AAA2E37C963064BD3CD",
+        "testsMvid": "13777b7e-90ac-4933-8f61-10be61fadf4c"
+      }
+    },
+    "workflowBaselineHead": "674ea5d7213d72da167f55bb6ee930c4975fe793",
+    "cfn107FrozenBaselineHead": "68bc44be588dd42e735ce3a078ad14bdcc0d2a24",
+    "laterJobObservation": {
+      "head": "8876c0d68f2db89362dbd3298876b899dcafbd2a",
+      "jobId": 154936970691,
+      "runId": 50235979332,
+      "url": "https://github.com/FlashNightModReborn/CrazyFlashNight/actions/runs/50235979332/job/154936970691",
+      "observedUtc": "2026-12-18T06:02:07Z",
+      "focused": "success",
+      "full": "in_progress",
+      "nativeGameOrCS6Executed": false,
+      "note": "This is a pending observation; do not transfer old exact-head results to this run.",
+      "supersededBy": "currentRun completed artifact/TRX"
+    },
+    "currentRun": {
+      "jobId": 154936970691,
+      "runId": 50235979332,
+      "url": "https://github.com/FlashNightModReborn/CrazyFlashNight/actions/runs/50235979332/job/154936970691",
+      "head": "8876c0d68f2db89362dbd3298876b899dcafbd2a",
+      "result": "failure",
+      "reason": "Only full-suite failure is existing NPC policy/data count mismatch; no CFN-107 source failure observed. Do not call full suite green.",
+      "artifact": {
+        "id": 17199153883,
+        "sha256": "b72537e1fec377c8fc7cd8a81b2067a41456f5b91bb228371eae2a59196e6d53",
+        "bytes": 4023229,
+        "url": "https://github.com/FlashNightModReborn/CrazyFlashNight/actions/runs/50235979332/artifacts/17199153883"
+      },
+      "trs": [
+        {
+          "path": "issue432-tests/baseline/recheck.trx",
+          "sha256": "ac4159e364c61d0716c375c38b605ff6cffa21fc6f55e3ecab2a07d27f298869",
+          "counters": {
+            "total": 3,
+            "executed": 3,
+            "passed": 0,
+            "failed": 3,
+            "error": 0,
+            "timeout": 0,
+            "aborted": 0,
+            "inconclusive": 0,
+            "passedButRunAborted": 0,
+            "notRunnable": 0,
+            "notExecuted": 0,
+            "disconnected": 0,
+            "warning": 0,
+            "completed": 0,
+            "inProgress": 0,
+            "pending": 0
+          },
+          "byOutcome": {
+            "Failed": 3
+          },
+          "failures": [
+            {
+              "testName": "CF7Launcher.Tests.Guardian.Issue432BaselineRegressionTests.DeadlineIsInclusiveForTheActualController",
+              "message": "Assert.NotNull() Failure: Value is null",
+              "stack": "   at CF7Launcher.Tests.Guardian.Issue432BaselineRegressionTests.DeadlineIsInclusiveForTheActualController() in D:\\a\\CrazyFlashNight\\CrazyFlashNight\\baseline\\launcher\\tests\\Guardian\\Issue432BaselineRegressionTests.cs:line 40\r\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\r\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+            },
+            {
+              "testName": "CF7Launcher.Tests.Guardian.Issue432BaselineRegressionTests.LegalHiddenOwnerRetiresWaitDuringAnOutstandingAwait",
+              "message": "Assert.Null() Failure: Value is not null\r\nExpected: null\r\nActual:   System.Reflection.TargetInvocationException: Exception has been thrown by the target of an invocation.\r\n ---> CF7Launcher.Guardian.WorldCompositor.WorldCompositorController+GeometryRecoveryTimeout: 世界捕获几何没有恢复有效范围\r\n   at CF7Launcher.Guardian.WorldCompositor.WorldCompositorController.CheckGeometryRecoveryTimeout(Double now)\r\n   at InvokeStub_WorldCompositorController.CheckGeometryRecoveryTimeout(Object, Span`1)\r\n   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)\r\n   --- End of inner exception stack trace ---\r\n   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)\r\n   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)\r\n   at System.Reflection.MethodBase.Invoke(Object obj, Object[] parameters)\r\n   at CF7Launcher.Tests.Guardian.Issue432BaselineRegressionTests.Wait(WorldCompositorController controller, Double now) in D:\\a\\CrazyFlashNight\\CrazyFlashNight\\baseline\\launcher\\tests\\Guardian\\Issue432BaselineRegressionTests.cs:line 16\r\n   at CF7Launcher.Tests.Guardian.Issue432BaselineRegressionTests.<>c__DisplayClass1_0.<LegalHiddenOwnerRetiresWaitDuringAnOutstandingAwait>b__0() in D:\\a\\CrazyFlashNight\\CrazyFlashNight\\baseline\\launcher\\tests\\Guardian\\Issue432BaselineRegressionTests.cs:line 30\r\n   at Xunit.Record.Exception(Action testCode) in /_/src/xunit.core/Record.cs:line 25",
+              "stack": "   at CF7Launcher.Tests.Guardian.Issue432BaselineRegressionTests.LegalHiddenOwnerRetiresWaitDuringAnOutstandingAwait() in D:\\a\\CrazyFlashNight\\CrazyFlashNight\\baseline\\launcher\\tests\\Guardian\\Issue432BaselineRegressionTests.cs:line 30\r\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\r\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+            },
+            {
+              "testName": "CF7Launcher.Tests.Guardian.Issue432BaselineRegressionTests.SourceRebuildCannotRenewAContinuousObligation",
+              "message": "Assert.NotNull() Failure: Value is null",
+              "stack": "   at CF7Launcher.Tests.Guardian.Issue432BaselineRegressionTests.SourceRebuildCannotRenewAContinuousObligation() in D:\\a\\CrazyFlashNight\\CrazyFlashNight\\baseline\\launcher\\tests\\Guardian\\Issue432BaselineRegressionTests.cs:line 52\r\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\r\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+            }
+          ],
+          "worldAimCases": []
+        },
+        {
+          "path": "issue432-tests/baseline-npc-policy/recheck.trx",
+          "sha256": "d818a3f698ab3b1e1a62028012bf6e6732fe7ba1c87b301a7c24169663d3acfb",
+          "counters": {
+            "total": 1,
+            "executed": 1,
+            "passed": 0,
+            "failed": 1,
+            "error": 0,
+            "timeout": 0,
+            "aborted": 0,
+            "inconclusive": 0,
+            "passedButRunAborted": 0,
+            "notRunnable": 0,
+            "notExecuted": 0,
+            "disconnected": 0,
+            "warning": 0,
+            "completed": 0,
+            "inProgress": 0,
+            "pending": 0
+          },
+          "byOutcome": {
+            "Failed": 1
+          },
+          "failures": [
+            {
+              "testName": "CF7Launcher.Tests.Tasks.NpcShopAccessPolicyTests.PolicyCoversAllCurrentMaterialAndRecipeSourceShopsAndBindsEveryInput",
+              "message": "Assert.Equal() Failure: Values differ\r\nExpected: 36\r\nActual:   37",
+              "stack": "   at CF7Launcher.Tests.Tasks.NpcShopAccessPolicyTests.PolicyCoversAllCurrentMaterialAndRecipeSourceShopsAndBindsEveryInput() in D:\\a\\CrazyFlashNight\\CrazyFlashNight\\baseline\\launcher\\tests\\Tasks\\NpcShopAccessPolicyTests.cs:line 141\r\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\r\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+            }
+          ],
+          "worldAimCases": []
+        },
+        {
+          "path": "issue432-tests/candidate/recheck.trx",
+          "sha256": "52138514a4a1c23ec9940377b22fef1ab1a2a3ad222072d74ef27ba530df8b55",
+          "counters": {
+            "total": 1047,
+            "executed": 1045,
+            "passed": 1045,
+            "failed": 0,
+            "error": 0,
+            "timeout": 0,
+            "aborted": 0,
+            "inconclusive": 0,
+            "passedButRunAborted": 0,
+            "notRunnable": 0,
+            "notExecuted": 0,
+            "disconnected": 0,
+            "warning": 0,
+            "completed": 0,
+            "inProgress": 0,
+            "pending": 0
+          },
+          "byOutcome": {
+            "NotExecuted": 2,
+            "Passed": 1045
+          },
+          "failures": [],
+          "worldAimCases": []
+        },
+        {
+          "path": "issue432-tests/portable/runneradmin_runnervm4wwbs_2026-12-18_05_58_09_net10.0.trx",
+          "sha256": "bebd40de129bf355d87bf05666dd869c5cabeea6fc8936bea4629255057354d8",
+          "counters": {
+            "total": 20,
+            "executed": 20,
+            "passed": 20,
+            "failed": 0,
+            "error": 0,
+            "timeout": 0,
+            "aborted": 0,
+            "inconclusive": 0,
+            "passedButRunAborted": 0,
+            "notRunnable": 0,
+            "notExecuted": 0,
+            "disconnected": 0,
+            "warning": 0,
+            "completed": 0,
+            "inProgress": 0,
+            "pending": 0
+          },
+          "byOutcome": {
+            "Passed": 20
+          },
+          "failures": [],
+          "worldAimCases": []
+        },
+        {
+          "path": "focus-sol-20261013/integration-20261218T060007106Z/recheck.trx",
+          "sha256": "60b119e1e6bee324e228a93fffabf615acc6d74153e78320d83df03ba94420ee",
+          "counters": {
+            "total": 9965,
+            "executed": 9918,
+            "passed": 9917,
+            "failed": 1,
+            "error": 0,
+            "timeout": 0,
+            "aborted": 0,
+            "inconclusive": 0,
+            "passedButRunAborted": 0,
+            "notRunnable": 0,
+            "notExecuted": 0,
+            "disconnected": 0,
+            "warning": 0,
+            "completed": 0,
+            "inProgress": 0,
+            "pending": 0
+          },
+          "byOutcome": {
+            "Failed": 1,
+            "NotExecuted": 47,
+            "Passed": 9917
+          },
+          "failures": [
+            {
+              "testName": "CF7Launcher.Tests.Tasks.NpcShopAccessPolicyTests.PolicyCoversAllCurrentMaterialAndRecipeSourceShopsAndBindsEveryInput",
+              "message": "Assert.Equal() Failure: Values differ\r\nExpected: 36\r\nActual:   37",
+              "stack": "   at CF7Launcher.Tests.Tasks.NpcShopAccessPolicyTests.PolicyCoversAllCurrentMaterialAndRecipeSourceShopsAndBindsEveryInput() in D:\\a\\CrazyFlashNight\\CrazyFlashNight\\launcher\\tests\\Tasks\\NpcShopAccessPolicyTests.cs:line 141\r\n   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)\r\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\r\n   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)"
+            }
+          ],
+          "worldAimCases": [
+            {
+              "testName": "CF7Launcher.Tests.Guardian.WorldAimInputTests.RevokeDropsPositiveBeforeCancelAndRefusesLateRequest",
+              "outcome": "Passed"
+            },
+            {
+              "testName": "CF7Launcher.Tests.Guardian.WorldAimInputTests.GeometryAndHudLeaveReplaceQueuedPositiveAndStayInvalid(geometry: False)",
+              "outcome": "Passed"
+            },
+            {
+              "testName": "CF7Launcher.Tests.Guardian.WorldAimInputTests.StageProjectionPreservesCenterAcrossScaleAndLetterbox(width: 1024, height: 576, x: 512, y: 288)",
+              "outcome": "Passed"
+            },
+            {
+              "testName": "CF7Launcher.Tests.Guardian.WorldAimInputTests.GeometryAndHudLeaveReplaceQueuedPositiveAndStayInvalid(geometry: True)",
+              "outcome": "Passed"
+            },
+            {
+              "testName": "CF7Launcher.Tests.Guardian.WorldAimInputTests.QueuedWorldHoverCannotReviveAimAfterHudTookOwnership",
+              "outcome": "Passed"
+            },
+            {
+              "testName": "CF7Launcher.Tests.Guardian.WorldAimInputTests.StageProjectionPreservesCenterAcrossScaleAndLetterbox(width: 1600, height: 900, x: 800, y: 450)",
+              "outcome": "Passed"
+            },
+            {
+              "testName": "CF7Launcher.Tests.Guardian.WorldAimInputTests.DefaultPeerGetsNoAimPacketAndSampleCannotCreateFire",
+              "outcome": "Passed"
+            },
+            {
+              "testName": "CF7Launcher.Tests.Guardian.WorldAimInputTests.OptionalOutputCoalescesAndStalledSamplingExpires",
+              "outcome": "Passed"
+            },
+            {
+              "testName": "CF7Launcher.Tests.Guardian.WorldAimInputTests.ScopeConnectionEpochAndMonotonicRequestFenceReplies",
+              "outcome": "Passed"
+            },
+            {
+              "testName": "CF7Launcher.Tests.Guardian.WorldAimInputTests.StageProjectionPreservesCenterAcrossScaleAndLetterbox(width: 1200, height: 900, x: 600, y: 450)",
+              "outcome": "Passed"
+            },
+            {
+              "testName": "CF7Launcher.Tests.Guardian.WorldAimInputTests.StationaryRefreshCannotDisplaceAnotherNativeCapture",
+              "outcome": "Passed"
+            },
+            {
+              "testName": "CF7Launcher.Tests.Guardian.WorldAimInputTests.StageProjectionRefusesBarsOutsideAndInvalidSize",
+              "outcome": "Passed"
+            }
+          ]
+        }
+      ],
+      "scope": "GitHub hosted windows-2022 runner; owned-window synthetic fixtures; no developer desktop, real player slots, CS6, FP20 or real game mouse E2E.",
+      "workflowBaselineHead": "674ea5d7213d72da167f55bb6ee930c4975fe793",
+      "cfn107FrozenBaselineHead": "68bc44be588dd42e735ce3a078ad14bdcc0d2a24",
+      "full-runner.json": {
+        "sha256": "84fc74b3207b1b1e354910a5bc9e27b305fefbee7d071402c8eceb485b52c8d1",
+        "data": {
+          "runId": "50235979332",
+          "attempt": "1",
+          "runner": "GitHub Actions 1000004674",
+          "runnerOs": "Windows",
+          "sessionId": 2,
+          "scope": "Owned-window synthetic fixtures on this isolated CI runner; no developer desktop or game Runtime."
+        }
+      },
+      "command.json": {
+        "sha256": "85ddccbce448107c92137a0a6fbb80d9324d7650c1bcf1e4332ffa8c4c62986b",
+        "data": {
+          "phase": "integration",
+          "head": "8876c0d68f2db89362dbd3298876b899dcafbd2a",
+          "sdk": "10.0.300",
+          "dotnet": "C:\\Program Files\\dotnet\\dotnet.exe",
+          "filter": "canonical-all",
+          "evidenceKind": "production-path fixtures; owned HWND synthetic input; no player saves",
+          "node": "C:\\hostedtoolcache\\windows\\node\\22.24.0\\x64\\node.exe",
+          "sourceInputsSha256": "e74ead1d4bb4bd26f597b43e33c19c9dde8811a2af092fd5fc97ebb946ddb4d8",
+          "inputTick": "35312",
+          "expiresUtc": "2026-12-18T06:10:10.9409674+00:00",
+          "testSeams": "CF7TestSeams=true; separate Core output; absent from production build"
+        }
+      },
+      "loaded-binaries.json": {
+        "sha256": "cd2ac5df01932a384c9194800033adc70505c7448537368393f3674c3e3f3194",
+        "data": {
+          "utc": "2026-12-18T06:00:35.8481056+00:00",
+          "pid": 1296,
+          "processStartUtc": "2026-12-18T06:00:14.0510767Z",
+          "runtime": "10.0.16",
+          "corePath": "D:\\a\\CrazyFlashNight\\CrazyFlashNight\\launcher\\tests\\bin\\Release\\CRAZYFLASHER7MercenaryEmpire.Core.dll",
+          "coreSha256": "132EECD0E3A5C49ADBA1A92F3564B31C3AC667D2E51DCAAA404BB099953C3106",
+          "coreMvid": "b958b51f-cc26-49df-a9e4-a2439a3ac155",
+          "testsPath": "D:\\a\\CrazyFlashNight\\CrazyFlashNight\\launcher\\tests\\bin\\Release\\Launcher.Tests.dll",
+          "testsSha256": "579E2842C0C77813FB140C7A8F52D816A9601376DD88FF3E809C36F06D33E61A",
+          "testsMvid": "be8a0bc8-3ddd-4f28-b878-3d78465afce1"
+        }
+      }
+    }
+  }
+}

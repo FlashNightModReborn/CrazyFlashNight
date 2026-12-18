@@ -56,6 +56,6 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.EventComponent.FireEven
             bulletProps.站立子弹散射度;
         
         // 应用瞄准逻辑
-        WeaponFireCore.applyAimingLogic(target, weaponType, bulletProps);
+        WeaponFireCore.applyAimingLogic(target, weaponType, bulletProps, muzzlePosition);
     }
 }
