@@ -1356,7 +1356,7 @@ _root.技能函数.登上明星攻击 = function(){
  *
  * 【衰减护盾设计】
  * - 超高容量：(hp满血值+1000) × (10+技能等级)，确保战斗消耗不会导致提前破碎
- * - 低强度（10-100）：提供保底防御，不破坏平衡
+ * - 中等强度（30+2×技能等级，1级32，满级50）：提供保底防御，不破坏平衡
  * - 衰减速率与buff持续时间同步：buff结束时盾刚好消失
  * - 视觉反馈：玩家可通过盾槽条直观看到buff剩余时间
  *
@@ -1393,7 +1393,7 @@ _root.技能函数.能量盾释放 = function(target:Object, 技能等级:Number
 
 	// === 添加衰减护盾（视觉提示+保底防御） ===
 	var 护盾容量:Number = (target.hp满血值 + 1000) * (10 + 技能等级);  // 等级1→11倍，等级10→20倍
-	var 护盾强度:Number = 10 * 技能等级;  // 等级1→10, 等级10→100
+	var 护盾强度:Number = 30 + 技能等级 * 2;  // 等级1→32, 等级10→50
 	var 衰减速率:Number = 护盾容量 / 持续帧数;
 
 	_root.护盾函数.添加衰减护盾(
@@ -1713,10 +1713,13 @@ _root.技能函数.扭转乾坤护盾释放 = function(target:Object, 技能等�
 	var 护盾容量:Number = target.hp满血值 * (5 + 技能等级)/30 +  (target.mp满血值? target.mp满血值 : 0) + target.内力 * 技能等级;
 	var 护盾强度:Number = 99999999;
 	target.man.扭转乾坤护盾容量 = 护盾容量;
+	// 新一轮技能开始时重置击破标记；技能期间护盾被耗尽时由 onBreak 置 true
+	target.man.扭转乾坤护盾破损 = false;
 	
 	// 创建护盾时记录onExpire回调
 	var 当前护盾ID:Number = _root.护盾函数.添加抗真伤护盾(target, 护盾容量, 护盾强度, 持续帧数, "扭转乾坤护盾", {
 		onBreak: function(shield):Void {
+			target.man.扭转乾坤护盾破损 = true;
 			if(target.man.扭转乾坤护盾容量){
 				target.man.扭转乾坤护盾承伤量 = target.man.扭转乾坤护盾容量;
 			}
@@ -1733,6 +1736,34 @@ _root.技能函数.扭转乾坤护盾释放 = function(target:Object, 技能等�
 	// 记录护盾ID
 	target.扭转乾坤护盾ID = 当前护盾ID;
 
+	return true;
+};
+
+/**
+ * 扭转乾坤结束后的【真气护盾】
+ *
+ * 数值（技能等级 1-10 线性成长）：
+ * - 强度：10 × 技能等级（1级10，满级100），不衰减
+ * - 容量：1-5 倍最大 MP 值
+ * - 持续：10-15 秒；若技能期间的【吸收】护盾被耗尽击破，额外 +5 秒
+ *
+ * @param target 目标单位
+ * @param 技能等级 技能等级 (1-10)
+ * @param 是否击破 技能期间【吸收】护盾是否被消耗完击破
+ * @return Boolean 是否成功生成
+ */
+_root.技能函数.扭转乾坤真气护盾释放 = function(target:Object, 技能等级:Number, 是否击破:Boolean):Boolean {
+	if (!target || !target.shield) return false;
+	if (技能等级 == undefined || isNaN(技能等级) || 技能等级 < 1) 技能等级 = 1;
+
+	var 等级成长:Number = (技能等级 - 1) / 9;  // 1级→0，10级→1
+	var 护盾强度:Number = 10 * 技能等级;  // 1级→10，10级→100
+	var 护盾容量:Number = (target.mp满血值 ? target.mp满血值 : 0) * (1 + 4 * 等级成长);  // 1倍→5倍MP满血值
+	if (护盾容量 <= 0) return false;
+	var 持续秒数:Number = 10 + 5 * 等级成长 + (是否击破 ? 5 : 0);  // 10-15秒，击破额外+5秒
+	var 持续帧数:Number = Math.round(持续秒数 * 30);
+
+	_root.护盾函数.添加临时护盾(target, 护盾容量, 护盾强度, 持续帧数, "真气护盾");
 	return true;
 };
 
