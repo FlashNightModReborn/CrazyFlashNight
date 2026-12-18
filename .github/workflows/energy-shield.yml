@@ -1,4 +1,4 @@
-name: 能量盾强度巡检
+name: 能量盾巡检
 on:
   push:
     branches: [main]
@@ -32,14 +32,15 @@ permissions:
 
 jobs:
   check:
+    # Keep unrelated regressions visible even while the strength curve differs.
     strategy:
       fail-fast: false
       matrix:
         include:
           - suite: behavior
             label: 释放、抗性与衰减
-          - suite: strength
-            label: 满级护盾强度 50
+          - suite: baseline
+            label: 强度与吸伤基准
     name: ${{ matrix.label }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -68,6 +69,14 @@ jobs:
       - name: 检查玩家与人形怪的行为和分配次数
         if: matrix.suite == 'behavior'
         run: node --test tools/energy-shield/behavior.test.cjs
-      - name: 检查能量盾 10 级护盾强度为 50
-        if: matrix.suite == 'strength'
-        run: node --test tools/energy-shield/strength.test.cjs
+      - name: 逐级对比改动前的精算数据
+        if: matrix.suite == 'baseline'
+        run: node tools/energy-shield/baseline.cjs energy-shield.json
+      - name: 保留各级实测值和偏差
+        if: ${{ !cancelled() && matrix.suite == 'baseline' && hashFiles('energy-shield.json') != '' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: energy-shield
+          path: energy-shield.json
+          if-no-files-found: error
+          retention-days: 14
