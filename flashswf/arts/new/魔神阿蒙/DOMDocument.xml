@@ -41,6 +41,7 @@
           <DOMFolderItem name="眷属双刀" itemID="6b1e5c9f-00001371"/>
           <DOMFolderItem name="魔界蚁赤" itemID="6b254f05-7fffffff" isExpanded="true"/>
           <DOMFolderItem name="魔界蚁青" itemID="6b254f05-6f3d49c4" isExpanded="true"/>
+          <DOMFolderItem name="熔岩魔虫" itemID="6b2574aa-45660560" isExpanded="true"/>
           <DOMFolderItem name="特效用" itemID="6b0a0000-7cf4d599"/>
           <DOMFolderItem name="特效用/变身" itemID="6b1bfacd-000017d3"/>
           <DOMFolderItem name="特效用/菲尼克斯" itemID="6b1fe399-00000a5b"/>
@@ -878,6 +879,12 @@
           <Include href="魔界蚁青/敌人-魔界蚁青.xml" itemID="6b2555f0-00000990" lastModified="1797612439"/>
           <Include href="魔界蚁青/近战定位用.xml" loadImmediate="false" itemID="6b254eea-2c0c824a" lastModified="1797607146"/>
           <Include href="魔神阿蒙.xml" itemID="6b1c0cc3-00000491" lastModified="1797611702"/>
+          <Include href="熔岩魔虫/man-待机.xml" loadImmediate="false" itemID="6b2579d3-7fffffff" lastModified="1797618131"/>
+          <Include href="熔岩魔虫/man-攻击.xml" loadImmediate="false" itemID="6b2579d5-7fffffff" lastModified="1797618790"/>
+          <Include href="熔岩魔虫/man-死亡.xml" loadImmediate="false" itemID="6b2579d6-7fffffff" lastModified="1797618134"/>
+          <Include href="熔岩魔虫/man-移动.xml" loadImmediate="false" itemID="6b2579d4-7c05c2b1" lastModified="1797618132"/>
+          <Include href="熔岩魔虫/敌人-熔岩魔虫.xml" itemID="6b2579d6-2d34fd88" lastModified="1797618886"/>
+          <Include href="熔岩魔虫/近战定位用.xml" loadImmediate="false" itemID="6b257a8e-000028fd" lastModified="1797618134"/>
           <Include href="特效用/area40X40.xml" loadImmediate="false" itemID="6b0a0000-7abdf634"/>
           <Include href="特效用/area40X40 副本.xml" loadImmediate="false" itemID="6b1beeb2-00000aae"/>
           <Include href="特效用/Symbol 12.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-7fffffff"/>
@@ -1311,6 +1318,8 @@
      </extendedSwatchLists>
      <PrinterSettings/>
      <publishHistory>
+          <PublishItem publishSize="8093721" publishTime="1797618807"/>
+          <PublishItem publishSize="8094528" publishTime="1797618665"/>
           <PublishItem publishSize="7073189" publishTime="1797612382"/>
           <PublishItem publishSize="7095912" publishTime="1797611782"/>
           <PublishItem publishSize="7095912" publishTime="1797611766"/>
@@ -1329,7 +1338,5 @@
           <PublishItem publishSize="4061743" publishTime="1797441207"/>
           <PublishItem publishSize="4061730" publishTime="1797440739"/>
           <PublishItem publishSize="4061730" publishTime="1797440681"/>
-          <PublishItem publishSize="4067081" publishTime="1797438332"/>
-          <PublishItem publishSize="3760880" publishTime="1797350879"/>
      </publishHistory>
 </DOMDocument>
