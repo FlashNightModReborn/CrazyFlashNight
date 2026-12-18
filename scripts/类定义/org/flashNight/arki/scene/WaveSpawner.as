@@ -578,6 +578,16 @@ class org.flashNight.arki.scene.WaveSpawner {
         enemyPara.cf6SpawnWave = waveIndex + 1;
         enemyPara.cf6SpawnEntry = index - 1;
         enemyPara.cf6SpawnOrdinal = spawnOrdinal;
+        if (attribute.兵种名 == "敌人-CF6大刀机器人") {
+            // 在 attachMovie 之前绑定。出生重试与相邻入口交错不能消耗别人的位置。
+            var bladeSlot:Number = spawnOrdinal;
+            for (var prior:Number=1; prior<index; prior++) {
+                var entryInfo:Object=waveInfo[waveIndex][prior];
+                if (Number(entryInfo.Attribute.单位编号)==465) bladeSlot+=Number(entryInfo.Quantity);
+            }
+            org.flashNight.gesh.string.Cf6NameRandomizer.bindBladebotSlot(enemyPara,
+                stageManager.currentBookMapId(),waveIndex+1,bladeSlot);
+        }
         org.flashNight.arki.hud.FocusTargetHudService.stampSpawn(gameworld, enemyPara);
         var ticket:Object = WaveSpawnLedger.reserve(gameworld, spawnPiontInstance, side, managed);
         ticket.name = instanceName;

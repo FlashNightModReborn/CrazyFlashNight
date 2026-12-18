@@ -1,5 +1,5 @@
 ﻿// 起手到发力段同时持有刚体与抗位移；收招恢复原状态，不减免伤害。
-// CF6 重劈和横扫把敌人推入波属性光束射程；伤害与位移使用 CF7 权威。
+// 星轨机兵共享动作，外放技由出招时的槽位和机型决定。
 bladebotClock=0;
 bladebotReadyAt=6;
 bladebotNextSweep=0;
@@ -15,7 +15,7 @@ bladebotHitCount=0;
 bladebotDeathFxPlayed=false;
 bladebotIdentity={};
 bladebotTuning={cleaveRange:245,sweepRange:205,dashMinRange:250,dashRange:380,laneRange:30,keepDistance:85,
-    reactionFrames:6,recoveryFrames:0,sweepCooldown:36,dashCooldown:45,dashSpeed:14,
+    reactionFrames:6,recoveryFrames:6,sweepCooldown:36,dashCooldown:45,dashSpeed:14,
     spinShieldCapacity:0.30,spinShieldStrength:3.0,maximumTargetHeight:150,airSweepRange:190,cleaveTargetHeight:80,
     beamMinRange:250,beamRange:600,beamCooldown:45,comboWindow:45};
 
@@ -31,6 +31,16 @@ bladebotCancelAttack=function():Void {
     var owner:Object=this.bladebotAttackOwner;
     if(owner==null) return;
     owner.active=false;
+    this.bladebotReleaseSlots(owner);
+    if(this.man.bladebotToken===owner.token){
+        this.man.bladeCue.removeMovieClip();
+        this.man.bladeEdgeF.removeMovieClip();
+        this.man.bladeEdgeB.removeMovieClip();
+    }
+    if(owner.powered)this.bladebotNextElement=this.bladebotClock+12;
+    if(owner.action=="sweep")this.bladebotNextSweep=this.bladebotClock+this.bladebotTuning.sweepCooldown;
+    if(owner.action=="dash")this.bladebotNextDash=this.bladebotClock+this.bladebotTuning.dashCooldown;
+    if(owner.action=="beam")this.bladebotNextBeam=this.bladebotClock+this.bladebotTuning.beamCooldown;
     if(owner.ownsRigid) {this.刚体=owner.previousRigid;this.免疫击退=owner.previousImmune;}
     this.bladebotAttackOwner=null;
 };
@@ -39,6 +49,9 @@ bladebotBeginAttack=function(body:MovieClip,action:String):Void {
     this.bladebotCancelAttack();
     this.bladebotCombo=null;
     if(!(this.hp>0) || this.状态!=this.bladebotState(action)) {body.stop();return;}
+    if(action=="beam" && this.bladebotPhase!=3 && this.bladebotPhase!=5){
+        body.stop();this.动画完毕();return;
+    }
     var token:Object={}; body.bladebotToken=token;
     this.bladebotAttackOwner={token:token,action:action,active:true,
         previousRigid:this.刚体===true,previousImmune:this.免疫击退===true,ownsRigid:true,lastHitFrame:0,target:this.攻击目标};
@@ -47,17 +60,23 @@ bladebotBeginAttack=function(body:MovieClip,action:String):Void {
         if(target.__bladebotComboIdentity==undefined)target.__bladebotComboIdentity={};
         this.bladebotAttackOwner.targetIdentity=target.__bladebotComboIdentity;
     }
+    var attack:Object=this.bladebotAttackOwner;
+    this.bladebotArmPhase(attack,target);
     if(action=="beam")this.bladebotLockBeamAim(body,target);
     this.刚体=true;this.免疫击退=true;
     this.bladebotAttackCount++;
-    if(action=="sweep") this.bladebotNextSweep=this.bladebotClock+this.bladebotTuning.sweepCooldown;
-    if(action=="dash") this.bladebotNextDash=this.bladebotClock+this.bladebotTuning.dashCooldown;
-    if(action=="beam") {this.bladebotNextBeam=this.bladebotClock+this.bladebotTuning.beamCooldown;this.bladebotCombo=null;}
     if((action=="sweep" || action=="dash") && _root.护盾函数!=null && typeof _root.护盾函数.添加临时护盾=="function") {
         var shieldCap:Number=Math.max(300,Math.floor(this.hp满血值*this.bladebotTuning.spinShieldCapacity));
         var shieldStr:Number=Math.max(220,Math.floor(this.空手攻击力*this.bladebotTuning.spinShieldStrength));
-        this.bladebotSpinShield=_root.护盾函数.添加临时护盾(this,shieldCap,shieldStr,action=="sweep"?78:50,"大刀旋刃护盾",null);
+        var hooks:Object=null;
+        if(this.bladebotPhase==5) {
+            hooks={onBreak:function():Void {
+                if(attack.active)attack.broken=true;
+            }};
+        }
+        this.bladebotSpinShield=_root.护盾函数.添加临时护盾(this,shieldCap,shieldStr,action=="sweep"?78:50,"大刀旋刃护盾",hooks);
     }
+    if(attack.powered && action=="dash")this.bladebotSpinLight(body,attack,1);
 };
 
 // 起手锁定实际受击框中心；光束图形与接触框共用同一眼部支点和旋转。
@@ -76,6 +95,12 @@ bladebotAimPart=function(part:MovieClip):Void {
     var owner:Object=this.bladebotAttackOwner;
     if(owner==null || owner.action!="beam" || part._parent!==this.man || part.bladebotAimToken===owner.token)return;
     part.bladebotAimToken=owner.token;
+    if(part._name=="bladebotBeamVisual"){
+        // 分件/可瞄准光束内建 24 帧（1-12 β 青，13-24 蛇夫座血绯），不再做矩阵乘色。
+        var cur:Number=part._parent._currentframe;
+        var bf0:Number=(this.bladebotPhase==5?12:0)+Math.max(1,Math.min(12,cur-13));
+        if(part._currentframe!=bf0)part.gotoAndStop(bf0);
+    }
     var angle:Number=owner.beamAngle*Math.PI/180,c:Number=Math.cos(angle),s:Number=Math.sin(angle);
     var m:flash.geom.Matrix=part.transform.matrix,a:Number=m.a,b:Number=m.b,cc:Number=m.c,d:Number=m.d;
     var x:Number=m.tx-7.1,y:Number=m.ty+31.9;
@@ -93,12 +118,12 @@ bladebotCanAct=function(body:MovieClip):Boolean {
 bladebotFinishAttack=function(body:MovieClip):Void {
     var owner:Object=this.bladebotAttackOwner;
     if(owner==null || body!==this.man || owner.token!==body.bladebotToken) return;
-    if((owner.action=="cleave" || owner.action=="sweep" || owner.action=="dash") && owner.lastHitFrame>0 && owner.targetIdentity!=undefined){
+    if(this.bladebotPhase==3 && owner.action!="beam" && owner.meleeConnected && owner.targetIdentity!=undefined){
         this.bladebotCombo={target:owner.target,identity:owner.targetIdentity,
             expires:this.bladebotClock+this.bladebotTuning.comboWindow};
     }
     this.bladebotCancelAttack();
-    this.bladebotReadyAt=this.bladebotClock+this.bladebotTuning.recoveryFrames;
+    this.bladebotReadyAt=this.bladebotClock+(this.bladebotPhase==5 && (owner.powered || owner.broken)?15:this.bladebotTuning.recoveryFrames);
     this.动画完毕();
 };
 
@@ -151,7 +176,7 @@ bladebotStrike=function(body:MovieClip,point:MovieClip,multiplier:Number):Void {
         || point.bladebotToken!==body.bladebotToken || point.bladebotHitFrame!=body._currentframe) return;
     var owner:Object=this.bladebotAttackOwner;
     var frame:Number=body._currentframe;
-    if(!this.bladebotContactDue(owner.action,frame)) return;
+    if(owner.waiting || owner.broken || !this.bladebotContactDue(owner.action,frame)) return;
     if(owner.lastHitFrame>=frame) return;
     owner.lastHitFrame=body._currentframe;
     var p:Object={x:point._x,y:point._y};
@@ -165,26 +190,17 @@ bladebotStrike=function(body:MovieClip,point:MovieClip,multiplier:Number):Void {
         Z轴攻击范围:30,击中地图效果:"",发射者:this._name,shootX:p.x,shootY:p.y,
         shootZ:this.Z轴坐标,击倒率:heavy?3:10,击中后子弹的效果:"空手攻击火花",
         水平击退速度:heavy?29:beam?2:dash?(frame>=49?26:4):3,垂直击退速度:heavy || beam || dash?0:2,区域定位area:point.area,
-        伤害类型:beam?"魔法":"物理",魔法伤害属性:beam?"波":undefined,
+        伤害类型:beam?"魔法":"破击",魔法伤害属性:beam?"波":"立场",
         bladebotShooterIdentity:this.bladebotIdentity,bladebotAction:owner.action,bladebotHitFrame:frame};
-    bullet.击中时触发函数=function():Void {
-        if(this.bladebotStrikeRewarded===true) return;
-        this.bladebotStrikeRewarded=true;
-        var shooter:MovieClip=_root.gameworld[this.发射者];
-        var target:MovieClip=this.hitTarget;
-        if(!(shooter.hp>0) || shooter.bladebotIdentity!==this.bladebotShooterIdentity) return;
-        if(target!=null && target.hp>0 && target.area!=null) {
-            if((this.bladebotAction=="cleave" && this.bladebotHitFrame>=22)
-                || (this.bladebotAction=="sweep" && this.bladebotHitFrame>=75)
-                || (this.bladebotAction=="dash" && this.bladebotHitFrame>=49)) {
-                if(target.__bladebotComboIdentity==undefined) target.__bladebotComboIdentity={};
-                shooter.bladebotCombo={target:target._name,identity:target.__bladebotComboIdentity,
-                    expires:shooter.bladebotClock+shooter.bladebotTuning.comboWindow};
-                shooter.bladebotNextBeam=0;
-                shooter.bladebotReadyAt=0;
-            }
-        }
-    };
+    // 破击、立场抗性与穿盾均沿用通用结算。仅在真实命中的既有回调里记本招状态。
+    if(!beam && (owner.powered || this.bladebotPhase==3)) {
+        bullet.击中时触发函数=function():Void {
+            if(!owner.active)return;
+            owner.bladeTouched=true;
+            if(owner.targetIdentity!=undefined && this.hitTarget.__bladebotComboIdentity===owner.targetIdentity
+                    && this.hitTarget._name==owner.target)owner.meleeConnected=true;
+        };
+    }
     _root.子弹区域shoot传递(bullet);
 };
 
@@ -196,6 +212,31 @@ bladebotBodyTick=function(body:MovieClip):Void {
     }
     if(!this.bladebotCanAct(body))return;
     var owner:Object=this.bladebotAttackOwner,frame:Number=body._currentframe;
+    if(owner.waiting) {
+        if(!this.bladebotBeamReady())return;
+        _root.gameworld.__bladeCast=owner;owner.waiting=false;owner.powered=true;
+    }
+    if(owner.broken && !owner.retreating) {
+        owner.retreating=true;
+        this.bladebotReleaseSlots(owner);
+        body.gotoAndStop(owner.action=="sweep"?77:51);
+        // 收尾帧可能还跨在同一个预警关键帧上，破盾立刻熄灭。
+        if(owner.action=="sweep")body.bladeWind.gotoAndStop(1);
+        if(owner.action=="dash"){
+            body.bladeDashWind.gotoAndStop(1);
+            body.bladeInner.gotoAndStop(1);body.bladeGhost.gotoAndStop(1);body.bladeBodyGhost.gotoAndStop(1);
+            body.bladeArc.gotoAndStop(1);body.bladeArcGhost.gotoAndStop(1);
+        }
+        body.bladeLampF.gotoAndStop(1);
+        body.bladeLampB.gotoAndStop(1);
+        return;
+    }
+    if(owner.action=="sweep" && this.bladebotPhase==5 && owner.powered && frame>=9 && frame<=14)
+        this.bladebotAdvance(body,6);
+    if(owner.paintFrame!==frame){
+        owner.paintFrame=frame;
+        this.bladebotPaint(body,owner,frame);
+    }
     var due:Boolean=this.bladebotContactDue(owner.action,frame);
     if(due && owner.lastHitFrame<frame){
         this.bladebotStrike(body,body.攻击点,owner.action=="cleave"?2.4:(owner.action=="dash"?0.85:1));
@@ -204,16 +245,19 @@ bladebotBodyTick=function(body:MovieClip):Void {
     if(owner.action=="dash" && frame>=2 && frame<=48){
         this.bladebotDashAdvance(body,this.bladebotTuning.dashSpeed);
     }
-    if(frame<body._totalframes)body.nextFrame();
+    if(frame<body._totalframes) {
+        body.nextFrame();
+        this.bladebotLight(body);
+    }
 };
 
 bladebotComboReady=function(target:MovieClip,dx:Number,dz:Number,height:Number):Boolean {
     var combo:Object=this.bladebotCombo,tune:Object=this.bladebotTuning;
-    if(combo==null || isNaN(dx) || isNaN(dz) || isNaN(height))return false;
+    if(this.bladebotPhase!=3 || combo==null || isNaN(dx) || isNaN(dz) || isNaN(height))return false;
     if(this.bladebotClock>combo.expires || !(target.hp>0) || target._parent!==this._parent
         || target._name!=combo.target || target.__bladebotComboIdentity!==combo.identity){this.bladebotCombo=null;return false;}
     return dx>=tune.beamMinRange && dx<=tune.beamRange && dz<=tune.laneRange && height<=tune.cleaveTargetHeight
-        && this.bladebotClock>=this.bladebotNextBeam && this.bladebotClock>=this.bladebotReadyAt;
+        && this.bladebotBeamReady() && this.bladebotClock>=this.bladebotReadyAt;
 };
 
 bladebotChooseAttack=function(dx:Number,dz:Number,height:Number):String {
@@ -226,9 +270,10 @@ bladebotChooseAttack=function(dx:Number,dz:Number,height:Number):String {
     if(dx<=tune.sweepRange && this.bladebotClock>=this.bladebotNextSweep) return "sweep";
     if(dx<=tune.cleaveRange) return "cleave";
     if(dx>=tune.dashMinRange && dx<=tune.dashRange && height<=tune.cleaveTargetHeight
-        && this.bladebotClock>=this.bladebotNextDash) return "dash";
+        && this.bladebotClock>=this.bladebotNextDash
+        && this.bladebotSlotFree(_root.gameworld[this.攻击目标].__bladeDash)) return "dash";
     if(dx>=tune.beamMinRange && dx<=tune.beamRange && height<=tune.cleaveTargetHeight
-        && this.bladebotClock>=this.bladebotNextBeam)return "beam";
+        && this.bladebotBeamReady())return "beam";
     return "none";
 };
 
@@ -254,7 +299,7 @@ bladebotTick=function():Void {
         if(this.状态!=state || this.man.bladebotToken!==owner.token) this.bladebotCancelAttack();
         else {
             var frame:Number=this.man._currentframe;
-            var active:Boolean=owner.action=="sweep"?(frame>=1 && frame<=75):owner.action=="dash"?(frame>=1 && frame<=49):owner.action=="beam"?(frame>=1 && frame<=28):(frame>=1 && frame<=38);
+            var active:Boolean=!owner.waiting && !owner.broken && (owner.action=="sweep"?(frame>=1 && frame<=75):owner.action=="dash"?(frame>=1 && frame<=49):owner.action=="beam"?(frame>=1 && frame<=28):(frame>=1 && frame<=22));
             if(active && !owner.ownsRigid) {
                 owner.previousRigid=this.刚体===true;owner.previousImmune=this.免疫击退===true;
                 owner.ownsRigid=true;this.刚体=true;this.免疫击退=true;

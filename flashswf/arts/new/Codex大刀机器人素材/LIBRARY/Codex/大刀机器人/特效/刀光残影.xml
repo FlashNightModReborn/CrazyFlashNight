@@ -1,0 +1,85 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="Codex/大刀机器人/特效/刀光残影" itemID="6af00000-3c31d965">
+  <timeline>
+    <DOMTimeline name="刀光残影">
+      <layers>
+        <DOMLayer name="残影刀光" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[stop();]]></script>
+              </Actionscript>
+              <elements>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="pad">
+                        <matrix>
+                          <Matrix a="0.00977" b="0.03662" c="-0.03662" d="0.00977" tx="44" ty="30"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#9BA8BC" alpha="0.5"/>
+                        <GradientEntry ratio="0.42" color="#526075" alpha="0.22"/>
+                        <GradientEntry ratio="1" color="#242C3A" alpha="0"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-84 10[-76 350 62 555[200 760 440 910[680 1060 920 1140[1160 1220 1480 1260[1120 960 1040 760[960 560 1080 400[1200 240 1400 140[1600 40 1380 24[1160 8 800 2[440 -4 -84 10"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[stop();]]></script>
+              </Actionscript>
+              <elements>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="pad">
+                        <matrix>
+                          <Matrix a="0.00977" b="0.03662" c="-0.03662" d="0.00977" tx="44" ty="30"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#38E8FF" alpha="0.76"/>
+                        <GradientEntry ratio="0.42" color="#095FD4" alpha="0.46"/>
+                        <GradientEntry ratio="1" color="#041C4F" alpha="0"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-84 10[-76 350 62 555[200 760 440 910[680 1060 920 1140[1160 1220 1480 1260[1120 960 1040 760[960 560 1080 400[1200 240 1400 140[1600 40 1380 24[1160 8 800 2[440 -4 -84 10"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[stop();]]></script>
+              </Actionscript>
+              <elements>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="pad">
+                        <matrix>
+                          <Matrix a="0.00977" b="0.03662" c="-0.03662" d="0.00977" tx="44" ty="30"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#FF1C3A" alpha="0.76"/>
+                        <GradientEntry ratio="0.42" color="#A80624" alpha="0.46"/>
+                        <GradientEntry ratio="1" color="#6E0420" alpha="0"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-84 10[-76 350 62 555[200 760 440 910[680 1060 920 1140[1160 1220 1480 1260[1120 960 1040 760[960 560 1080 400[1200 240 1400 140[1600 40 1380 24[1160 8 800 2[440 -4 -84 10"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

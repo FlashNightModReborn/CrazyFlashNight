@@ -32,6 +32,7 @@ audio = module('cf6_audio_native',ROOT/'tools/cf6-audio/build.py')
 common = module('bladebot_common', ROOT / 'tools/cf6-manman-assets/build.py')
 vector = module('bladebot_vector', HERE / 'vector.py')
 art = module('bladebot_art_r10', HERE / 'art_r10.py')
+zodiac = module('bladebot_zodiac', HERE / 'zodiac.py')
 death = module('bladebot_death', ROOT/'tools/cf6-headbot-assets/robot_death.py')
 native = common.native
 for key, value in {'ROOT': ROOT, 'HERE': HERE, 'OWNER': OWNER, 'ARCHIVE': ARCHIVE,
@@ -57,13 +58,16 @@ ATTACKS = {'cleave': {'id': 910, 'state': '空手攻击', 'hits': [20, 22], 'hit
            'dash': {'id': 902, 'state': '旋刃冲刺', 'hits': DASH_HITS, 'hitboxSourceFrames': DASH_HITBOX_SOURCE, 'power': 0.85},
            'beam': {'id': 906, 'state': '激光束', 'hits': [14], 'hitboxSourceFrames': {14: 11}, 'power': 1.0, 'damageType': '魔法', 'magicAttribute': '波'}}
 
+for melee in ('cleave','sweep','dash'):
+    ATTACKS[melee].update(damageType='破击',magicAttribute='立场')
+
 
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def build_inputs():
-    paths = [HERE / 'build.py', HERE / 'vector.py', HERE / 'BladebotAI.as',
+    paths = [HERE / 'build.py', HERE / 'vector.py', HERE / 'BladebotAI.as', HERE / 'BladebotPhase.as',
         ROOT / 'tools/cf6-wings-assets/vector.py', ROOT / 'tools/cf6-manman-assets/build.py',
         ROOT / 'tools/cf6-zombie-assets/build.py', ROOT / 'tools/gamma-echo-assets/build.py',
         ROOT / 'tools/tesla-map-assets/native_vector/svg_to_xfl_legacy.py',
@@ -72,7 +76,7 @@ def build_inputs():
     paths += [native.THINGS1 / (old + '.xml') for old in sorted(H)]
     paths += death.input_paths()
     paths += sorted(R8_BAKED.glob('*.xml'))
-    paths += art.input_paths()
+    paths += art.input_paths() + zodiac.inputs()
     return [{'path': p.relative_to(ROOT).as_posix(), 'sha256': sha(p)} for p in paths]
 
 
@@ -292,7 +296,7 @@ onEnterFrame=updateBladebotShadow; updateBladebotShadow(); stop();''')]))
     init = '''x轴攻击范围=0; y轴攻击范围=30; x轴保持距离=85; 攻击欲望=3; 击中效果="火花"; 命中率=30;
 女_攻击呐喊_库=[]; 女_中招呐喊_库=[]; 女_击倒呐喊_库=[];
 初始化敌人模板=_root.初始化敌人模板; 初始化敌人模板();
-'''+(HERE/'BladebotAI.as').read_text(encoding='utf-8-sig')+'\n'+(ROOT/'tools/cf6-headbot-assets/RobotDeath.as').read_text('utf-8-sig')
+'''+(HERE/'BladebotPhase.as').read_text(encoding='utf-8-sig')+'\n'+(HERE/'BladebotAI.as').read_text(encoding='utf-8-sig')+'\n'+(ROOT/'tools/cf6-headbot-assets/RobotDeath.as').read_text('utf-8-sig')
     bodies = {0:(9,body(901)),9:(10,body(902)),19:(10,body(902)),29:(8,body(901)),
         37:(4,body(912)),41:(10,body(910)),51:(10,body(906)),61:(10,body(901)),71:(5,body(901)),
         76:(5,body(902,name=dash_symbol_name)),
@@ -313,6 +317,7 @@ onEnterFrame=updateBladebotShadow; updateBladebotShadow(); stop();''')]))
         native.make_sparse_layer('全状态接地阴影',135,{0:{'duration':130,'elements':[native.instance(H['Symbol 2'],matrix=(0.95,0,0,0.2,0,0),symbol_type='movie clip',name='bladebotShadow')]}}),
     ], symbol_type='movie clip', linkage=LINKAGE, export_first_frame=True)
     art.project(sys.modules[__name__],result,stats)
+    zodiac.project(sys.modules[__name__], result)
     return result, root_name, stats
 
 
@@ -363,6 +368,6 @@ if __name__ == '__main__':
     parser.add_argument('--force',action='store_true')
     args=parser.parse_args()
     if args.import_art:
-        art.import_art(sys.modules[__name__])
+        import_assets()  # A06 includes variant selectors and their action references.
     elif args.import_approved: import_assets(args.force)
     check()

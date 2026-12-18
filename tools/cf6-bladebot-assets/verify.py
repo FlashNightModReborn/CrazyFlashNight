@@ -83,7 +83,7 @@ def main():
     entry = E.fromstring(members['LIBRARY/things-new.xml'])
     instances = entry.findall('.//x:DOMFrame[@index="3"]//x:DOMSymbolInstance', build.NS)
     assert sum(r.get('libraryItemName') == build.ANCHOR for r in instances) == 1
-    for path in [build.HERE / 'BladebotAI.as', build.ROOT / 'scripts/类定义/org/flashNight/arki/unit/Action/Melee/Cf6BladebotAssetTest.as']:
+    for path in [build.HERE / 'BladebotAI.as', build.HERE / 'BladebotPhase.as', build.ROOT / 'scripts/类定义/org/flashNight/arki/unit/Action/Melee/Cf6BladebotAssetTest.as']:
         assert path.read_bytes().startswith(b'\xef\xbb\xbf'), 'AS2 file must retain UTF-8 BOM: ' + str(path)
     scanner = build.module('manman_swfscan', build.ROOT / 'tools/swf-audit/swfscan.py')
     pixels = scanner.scan(swf)

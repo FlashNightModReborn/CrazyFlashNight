@@ -1,5 +1,7 @@
 ﻿import flash.display.BitmapData;
 import flash.geom.Matrix;
+import org.flashNight.arki.ui.ModifierPanelService;
+import org.flashNight.arki.unit.UnitComponent.Initializer.DisplayNameInitializer;
 import org.flashNight.arki.component.Damage.*;
 import org.flashNight.arki.unit.UnitComponent.Status.ImpactStateHandler;
 import org.flashNight.arki.unit.Action.Melee.Cf6RobotCombatTest;
@@ -9,7 +11,7 @@ class org.flashNight.arki.unit.Action.Melee.Cf6BladebotAssetTest {
     private static var library:MovieClip,driver:MovieClip,loader:MovieClipLoader,listener:Object;
     private static var passed:Number,failed:Number,ticks:Number,fxCount:Number;
     private static var ready:Boolean,finished:Boolean;
-    private static var cases:Array,probes:Array,images:Object,combos:Array;
+    private static var cases:Array,probes:Array,images:Object,combos:Array,variants:Array;
     private static var link:String="敌人-CF6大刀机器人";
 
     private static function check(ok:Boolean,label:String):Void {
@@ -20,7 +22,7 @@ class org.flashNight.arki.unit.Action.Melee.Cf6BladebotAssetTest {
             physics:0,powerOk:true,areaOk:true,contractOk:true};
     }
     public static function runAllTests():Void {
-        passed=failed=ticks=fxCount=0;ready=finished=false;cases=[];probes=[];images={};combos=[];
+        passed=failed=ticks=fxCount=0;ready=finished=false;cases=[];probes=[];images={};combos=[];variants=[];
         Cf6RobotCombatTest.reset("bladebot");
         library=_root.createEmptyMovieClip("__bladebotLibrary",_root.getNextHighestDepth());
         driver=_root.createEmptyMovieClip("__bladebotTestDriver",_root.getNextHighestDepth());
@@ -67,21 +69,26 @@ class org.flashNight.arki.unit.Action.Melee.Cf6BladebotAssetTest {
         mc.stop();
         var states:Array=["空手站立","空手行走","空手跑","空手跳","近战","空手攻击","激光束","拾取","躲闪","旋刃冲刺","被击","击倒","倒地","被投","血腥死","消失"];
         for(var side:Number=0;side<2;side++)for(var s:Number=0;s<states.length;s++) {
-            var p:MovieClip=library.attachMovie(link,"bladebotProbe"+probes.length,library.getNextHighestDepth(),{fixtureRecord:record()});
+            var p:MovieClip=library.attachMovie(link,"bladebotProbe"+probes.length,library.getNextHighestDepth(),{fixtureRecord:record(),bladebotPhase:states[s]=="激光束"?3:1});
             check(p!=null,"attach state "+states[s]);
             probes.push({actor:p,state:states[s],side:side,bodySeen:false});
         }
         var moves:Array=["cleave","sweep","hit0","hit1","down","knockdown","death","interrupt","dead","interruptSweep","deadSweep","beam","interruptBeam","deadBeam","dash"];
         for(var j:Number=0;j<2;j++)for(var m:Number=0;m<moves.length;m++) {
             var rec:Object=record();
-            var u:MovieClip=library.attachMovie(link,"bladebotCase"+cases.length,library.getNextHighestDepth(),{fixtureRecord:rec});
+            var u:MovieClip=library.attachMovie(link,"bladebotCase"+cases.length,library.getNextHighestDepth(),{fixtureRecord:rec,bladebotPhase:moves[m].toLowerCase().indexOf("beam")>=0?3:1});
             check(u!=null,"attach "+moves[m]+" "+j);
             cases.push({actor:u,move:moves[m],side:j,record:rec});
         }
         for(var ci:Number=0;ci<3;ci++){
             var rec:Object=record();rec.comboShots=0;rec.impacts=0;rec.laserHits=0;
-            var u:MovieClip=library.attachMovie(link,"comboActor"+ci,library.getNextHighestDepth(),{fixtureRecord:rec});
+            var u:MovieClip=library.attachMovie(link,"comboActor"+ci,library.getNextHighestDepth(),{fixtureRecord:rec,bladebotPhase:3});
             combos.push({actor:u,record:rec,side:ci==1?1:0,immune:ci==2});
+        }
+        for(var phase:Number=1;phase<=5;phase++) {
+            var init:Object={fixtureRecord:record(),单位编号:phase==5?482:465,bladebotPhase:phase==5?1:phase};
+            init.fixtureRecord.edges=0;
+            variants[phase]=library.attachMovie(link,"variant"+phase,library.getNextHighestDepth(),init);
         }
         ready=true;ticks=0;
     }
@@ -93,6 +100,17 @@ class org.flashNight.arki.unit.Action.Melee.Cf6BladebotAssetTest {
             check(u.man._currentframe==32,"death burst covers the first broken-body atlas frame "+u._name);
             if(rec.deathBursts==1)Cf6RobotCombatTest.captureDeath(data,u);return;
         }
+        if(data.区域定位area._name.indexOf("bladeEdge")==0) {
+            rec.edges++;
+            var heavyEdge:Boolean=data.bladebotAction=="cleave";
+            var spinEdge:Boolean=data.bladebotAction=="sweep";
+            check(u.bladebotAttackOwner.powered && u.man._currentframe==(heavyEdge?23:spinEdge?76:50),
+                "powered terminal edge "+u._name+" "+u.man._currentframe);
+            check(data.伤害类型=="魔法" && data.魔法伤害属性==(heavyEdge?"波":"冲") &&
+                Math.abs(data.子弹威力-(heavyEdge?55:40))<0.01 && data.Z轴攻击范围==30 &&
+                Math.abs(data.区域定位area._width-(heavyEdge?60:spinEdge?48:40))<0.2,"outer edge geometry and damage");
+            return;
+        }
         rec.shots++;
         var heavy:Boolean=u.bladebotAttackOwner.action=="cleave",beam:Boolean=u.bladebotAttackOwner.action=="beam",dash:Boolean=u.bladebotAttackOwner.action=="dash";
         rec.powerOk=rec.powerOk && Math.abs(data.子弹威力-(heavy?240:dash?85:100))<0.01;
@@ -100,7 +118,7 @@ class org.flashNight.arki.unit.Action.Melee.Cf6BladebotAssetTest {
             && data.霰弹值==1 && data.Z轴攻击范围==30 && data.shootZ==u.Z轴坐标
             && data.击倒率==(heavy?3:10) && data.百分比伤害==undefined && data.血量上限击溃==undefined
             && data.水平击退速度==(heavy?29:beam?2:dash?(u.man._currentframe>=49?26:4):3) && data.垂直击退速度==(heavy || beam || dash?0:2)
-            && data.伤害类型==(beam?"魔法":"物理") && (beam?data.魔法伤害属性=="波":data.魔法伤害属性==undefined);
+            && data.伤害类型==(beam?"魔法":"破击") && data.魔法伤害属性==(beam?"波":"立场");
         var bounds:Object=data.区域定位area.getBounds(library);
         if(beam){
             var transform:Matrix=u.man.攻击点.transform.matrix;
@@ -125,6 +143,7 @@ class org.flashNight.arki.unit.Action.Melee.Cf6BladebotAssetTest {
         if(beam && u._name=="bladebotCase26" && !images["beam-left"])render(u,"beam-left");
         var before:Number=rec.shots;u.bladebotStrike(u.man,u.man.攻击点,heavy?2.4:dash?0.85:1);
         check(rec.shots==before,"contact duplicate cannot replay damage");
+        if(rec.simulateHit && !beam && data.击中时触发函数!=undefined)data.击中时触发函数();
         if(u._name.indexOf("comboActor")==0){
             var target:MovieClip=library[u.攻击目标];
             if(data.区域定位area.hitTest(target.area)){
@@ -133,6 +152,8 @@ class org.flashNight.arki.unit.Action.Melee.Cf6BladebotAssetTest {
                 bullet.破坏力=data.子弹威力;
                 var result:DamageResult=DamageResult.getIMPACT();
                 UniversalDamageHandle.getInstance().handleBulletDamage(bullet,u,target,null,result);
+                bullet.hitTarget=target;
+                if(bullet.击中时触发函数!=undefined)bullet.击中时触发函数();
                 target.hp-=target.损伤值;
                 ImpactStateHandler.handleImpactState(target,bullet,result,u.方向,true);
                 if(heavy)rec.impacts++;if(beam)rec.laserHits++;
@@ -151,11 +172,12 @@ class org.flashNight.arki.unit.Action.Melee.Cf6BladebotAssetTest {
         if(u==null)return;
         var info:Boolean=u.人物文字信息._visible;u.人物文字信息._visible=false;
         var wide:Boolean=key.indexOf("beam-")==0;
-        var imageWidth:Number=wide?1300:640;
+        var spread:Boolean=key.indexOf("snake-")==0 || key.indexOf("edge-")==0;
+        var imageWidth:Number=wide?1300:spread?1120:640;
         var bd:BitmapData=new BitmapData(imageWidth,430,true,0xffe8e6e2);
         var matrix:Matrix=u.transform.matrix;
-        var scale:Number=key=="airborne-shadow"?0.65:1.4;
-        matrix.a*=scale;matrix.b*=scale;matrix.c*=scale;matrix.d*=scale;matrix.tx=wide?(u.方向=="左"?1050:250):320;matrix.ty=350;
+        var scale:Number=key=="airborne-shadow"?0.65:spread?1.08:1.4;
+        matrix.a*=scale;matrix.b*=scale;matrix.c*=scale;matrix.d*=scale;matrix.tx=wide?(u.方向=="左"?1050:250):imageWidth/2;matrix.ty=350;
         bd.draw(u,matrix);u.人物文字信息._visible=info;
         var visible:Number=0,edge:Number=0;
         for(var y:Number=0;y<430;y+=3)for(var x:Number=0;x<imageWidth;x+=3)if(bd.getPixel(x,y)!=0xe8e6e2)visible++;
@@ -187,6 +209,9 @@ class org.flashNight.arki.unit.Action.Melee.Cf6BladebotAssetTest {
     }
     private static function decisions():Void {
         var u:MovieClip=probes[0].actor;
+        var savedCast:Object=library.__bladeCast;
+        delete library.__bladeCast;
+        u.bladebotPhase=3;
         check(u.命中率==30,"mechanical aim is applied at initialization");
         u.bladebotClock=100;u.bladebotReadyAt=0;u.bladebotNextSweep=0;u.bladebotNextDash=0;u.bladebotNextBeam=0;
         check(u.bladebotChooseAttack(180,0,0)=="sweep","close sweep");
@@ -200,6 +225,11 @@ class org.flashNight.arki.unit.Action.Melee.Cf6BladebotAssetTest {
         check(u.bladebotChooseAttack(340,0,0)=="beam","dash cooldown falls back to beam");
         u.bladebotNextDash=0;
         check(u.bladebotChooseAttack(400,0,0)=="beam","beam covers displaced target");
+        for(var phase:Number=1;phase<=5;phase++){
+            u.bladebotPhase=phase;
+            check(u.bladebotChooseAttack(400,0,0)==(phase==3 || phase==5?"beam":"none"),"beam eligibility "+phase);
+        }
+        u.bladebotPhase=3;
         check(u.bladebotChooseAttack(601,0,0)=="none","beam finite end");
         u.bladebotNextBeam=101;
         check(u.bladebotChooseAttack(340,0,0)=="dash","beam cooldown still allows blade dash");
@@ -277,12 +307,14 @@ class org.flashNight.arki.unit.Action.Melee.Cf6BladebotAssetTest {
         u._y=160;u._rotation=25;u._xscale=-160;u._yscale=160;
         u.bladebotShadow.updateBladebotShadow();shadowCheck(u,"lifted rotated mirrored");render(u,"airborne-shadow");
         u._y=200;u._rotation=0;u._xscale=u._yscale=100;u.bladebotShadow.updateBladebotShadow();
+        u.bladebotPhase=1;
+        library.__bladeCast=savedCast;
     }
 
     private static function comboTick():Void {
         if(ticks==3)for(var i:Number=0;i<combos.length;i++){
             var c:Object=combos[i],u:MovieClip=c.actor;
-            u.方向改变(c.side==0?"右":"左");u.bladebotNextSweep=10000;
+            u.方向改变(c.side==0?"右":"左");u.bladebotNextSweep=u.bladebotNextDash=10000;
             var target:MovieClip=library.createEmptyMovieClip("comboTarget"+i,library.getNextHighestDepth());
             target._x=u._x+(c.side==0?185:-185);target._y=target.Z轴坐标=u.Z轴坐标;
             target.hp=10000;target.防御力=300;target.等级=30;target.韧性系数=100;target.躲闪率=50;
@@ -299,7 +331,7 @@ class org.flashNight.arki.unit.Action.Melee.Cf6BladebotAssetTest {
             u.动画完毕=function():Void {this.fixtureRecord.done++;this.状态改变("空手站立");};
             u.状态改变("空手攻击");c.target=target;
         }
-        if(ticks==70)for(i=0;i<combos.length;i++){
+        if(ticks==98)for(i=0;i<combos.length;i++){
             c=combos[i];u=c.actor;var dx:Number=Math.abs(c.target._x-u._x);
             trace("[BLADEBOT_COMBO_RESULT] case="+i+" x="+u._x+" targetX="+c.target._x+" dx="+dx+" impacts="+c.record.impacts+" beams="+c.record.comboShots+" beamHits="+c.record.laserHits+" combo="+u.bladebotComboCount);
             check(c.record.impacts>=1,"actual heavy geometry contacts target "+i);
@@ -314,6 +346,7 @@ class org.flashNight.arki.unit.Action.Melee.Cf6BladebotAssetTest {
     private static function tick():Void {
         if(finished)return;ticks++;
         if(!ready){if(ticks>300){check(false,"load timeout");finish();}return;}
+        if(ticks>100){variantTick();return;}
         comboTick();
         if(ticks==3) {
             for(var s:Number=0;s<probes.length;s++) {
@@ -397,6 +430,214 @@ class org.flashNight.arki.unit.Action.Melee.Cf6BladebotAssetTest {
             check(fxCount==20,"death presentation once per entered death clip, got="+fxCount);
             var required:Array=["stand","death-start","death-fragments","death-late","cleave-impact","sweep-front","sweep-back","airborne-shadow","beam-right","beam-left"];
             for(var h:Number=0;h<required.length;h++)check(images[required[h]]===true,"capture exists "+required[h]);
+            for(var k2:Number=0;k2<probes.length;k2++)probes[k2].actor.removeMovieClip();
+            for(var n2:Number=0;n2<cases.length;n2++)cases[n2].actor.removeMovieClip();
+        }
+    }
+    private static var direct:Array;
+    // Exercise the modifier's spawn payload. Only the world, transport and catalog are fixtures.
+    private static function spawnFromModifier():Void {
+        direct=[];
+        var saved:Object={server:_root.server,input:_root.GameInput,save:_root.存档系统,
+            load:_root.加载游戏世界人物,units:_root.兵种库};
+        var hero:MovieClip=library.createEmptyMovieClip(_root.控制目标,library.getNextHighestDepth());
+        _root.server={sendSocketMessage:function(payload:String):Boolean {this.payload=payload;return true;}};
+        _root.GameInput=null;_root.存档系统={};
+        _root.兵种库={
+            兵种465:{单位编号:465,单位键:"cf6.大刀机器人",兵种名:link,名字:"星轨斩铁机兵",身高:185},
+            兵种482:{单位编号:482,单位键:"cf6.大刀机器人.蛇夫座",兵种名:link,名字:"星轨特装机·蛇夫",身高:185}
+        };
+        _root.加载游戏世界人物=function(kind:String,name:String,depth:Number,init:Object):MovieClip {
+            init.兵种=kind;
+            init.fixtureRecord=Cf6BladebotAssetTest.record();
+            var mc:MovieClip=_root.gameworld.attachMovie(kind,name,depth,init);
+            Cf6BladebotAssetTest.direct.push(mc);
+            return mc;
+        };
+        ModifierPanelService._resetForTests();
+        check(ModifierPanelService.openPanel(),"open modifier");
+        var token:String=String(_root.server.payload).split('"token":"')[1].split('"')[0];
+        for(var i:Number=0;i<2;i++){
+            var result:Object=ModifierPanelService.execute("spawnUnit",{v:1,token:token,operationId:"mod.direct."+i,
+                expectedRevision:i,unitId:i==0?482:465,level:45,count:1,hostile:true});
+            check(result.success && result.spawned==1,"spawnUnit "+i+" "+result.error);
+        }
+        ModifierPanelService._resetForTests();
+        hero.removeMovieClip();
+        _root.server=saved.server;_root.GameInput=saved.input;_root.存档系统=saved.save;
+        _root.加载游戏世界人物=saved.load;_root.兵种库=saved.units;
+    }
+    private static function verifyDirectSpawn():Void {
+        for(var i:Number=0;i<2;i++){
+            var mc:MovieClip=direct[i];
+            var phase:Number=i==0?5:1;
+            DisplayNameInitializer.initialize(mc);
+            DisplayNameInitializer.initialize(mc);
+            check(mc.单位编号==(i==0?482:465) && mc.单位键==(i==0?"cf6.大刀机器人.蛇夫座":"cf6.大刀机器人"),"catalog identity "+i);
+            check(mc.bladebotPhase==phase && mc.man.bladePart892._currentframe==phase &&
+                mc.man.bladePart898._currentframe==phase && mc.man.bladePart899._currentframe==phase,"direct skin "+i);
+            check(i==0 ? mc.称号=="第十三序列·蛇夫座" : String(mc.称号).indexOf("·δ")>0,"direct title "+mc.称号);
+            check(mc.hp满血值==(i==0?1250:1000) && mc.空手攻击力==(i==0?115:100),"boost once "+i);
+            trace("[BLADEBOT_DIRECT] "+mc.单位编号+" "+mc.称号+" phase="+mc.bladebotPhase+" hp="+mc.hp满血值+" atk="+mc.空手攻击力);
+            mc.removeMovieClip();
+        }
+    }
+    private static function variantTick():Void {
+        var delta:MovieClip=variants[1],gamma:MovieClip=variants[2],beta:MovieClip=variants[3];
+        var alpha:MovieClip=variants[4],snake:MovieClip=variants[5];
+        if(ticks==102) {
+            spawnFromModifier();
+            for(var n:Number=1;n<=5;n++){
+                var unit:MovieClip=variants[n];
+                check(unit.bladebotPhase==n,"phase on attach "+n);
+                check(unit.man.bladePart892._currentframe==n && unit.man.bladePart898._currentframe==n
+                    && unit.man.bladePart899._currentframe==n,"native skin "+n+" got "+unit.man.bladePart892._currentframe+
+                    ","+unit.man.bladePart898._currentframe+","+unit.man.bladePart899._currentframe);
+                render(unit,"skin-"+n);
+            }
+            var sample:Object={单位编号:465};
+            org.flashNight.gesh.string.Cf6NameRandomizer.bindBladebotSlot(sample,"A20",5,7);
+            check(sample.bladebotPhase==3 && sample.__zodiacTitle=="黄道星链·双鱼座·β","route slot and title");
+            var elite:Object={单位编号:482};
+            org.flashNight.gesh.string.Cf6NameRandomizer.bindBladebotSlot(elite,"A20",5,0);
+            check(elite.bladebotPhase==5,"independent elite");
+            var target:Object={防御力:2700,魔法抗性:{立场:50}};
+            var bullet:Object={伤害类型:"破击",魔法伤害属性:"立场",破坏力:300};
+            UniversalDamageHandle.getInstance().handleBulletDamage(bullet,delta,target,null,DamageResult.getIMPACT());
+            check(target.损伤值==105,"native stance resistance contributes to crush");
+            delete target.魔法抗性.立场;
+            UniversalDamageHandle.getInstance().handleBulletDamage(bullet,delta,target,null,DamageResult.getIMPACT());
+            check(target.损伤值==30,"native crush without stance key");
+            alpha.状态改变("空手攻击");
+        }
+        if(ticks==106) {
+            verifyDirectSpawn();
+            check(library.__bladeCast===alpha.bladebotAttackOwner && !beta.bladebotBeamReady(),"element slot blocks another beam");
+            snake.状态改变("空手攻击");
+        }
+        if(ticks==112){
+            check(!snake.bladebotAttackOwner.powered && alpha.bladebotAttackOwner.powered,"occupied element slot keeps plain blade");
+        }
+        if(ticks==121){
+            check(alpha.man.bladeLampF._currentframe==2 && snake.man.bladeLampF._currentframe==1,
+                "amber prewarning and no false warning on a plain cleave");
+            render(alpha,"edge-alpha");
+        }
+        if(ticks==215){
+            check(gamma.man.bladeInner._currentframe==2 && gamma.man.bladeGhost._currentframe==2 &&
+                gamma.man.bladeArc._currentframe==2 && gamma.man.bladeArcGhost._currentframe==2 &&
+                gamma.man.bladeWind._currentframe==gamma.man._currentframe-14 &&
+                gamma.man.bladeWake==null && gamma.man.bladeOuter==null &&
+                gamma.man.bladeLampF._currentframe==3 && gamma.man.bladeLampB._currentframe==3,
+                "powered sweep has cyan blade, outer arc, wind and two edges");
+            render(gamma,"edge-gamma");
+        }
+        if(ticks==145){
+            check(alpha.fixtureRecord.edges==1 && snake.fixtureRecord.edges==0 && alpha.fixtureRecord.shots==2,"alpha land wave only");
+            gamma.状态改变("近战");alpha.状态改变("旋刃冲刺");
+        }
+        if(ticks>=146 && ticks<=152 && alpha.man._currentframe>=2 && alpha.man._currentframe<=5){
+            var f:Number=alpha.man._currentframe;
+            check(alpha.man.bladePart892._currentframe==(f<5?f+4:4),"amber dash and reset F"+f+" got "+alpha.man.bladePart892._currentframe);
+            check(alpha.man.bladeInner._currentframe==1 && alpha.man.bladeArc._currentframe==1 &&
+                alpha.man.bladeDashWind._currentframe==1 && alpha.man.bladeWind==null,
+                "ordinary dash stays on steel with blank outer arc and dash wind");
+            alpha.fixtureRecord["lit"+f]=true;
+        }
+        if(ticks==213){
+            check(alpha.fixtureRecord.lit2 && alpha.fixtureRecord.lit3 && alpha.fixtureRecord.lit4 && alpha.fixtureRecord.lit5,
+                "all dash light transitions observed");
+            check(alpha.fixtureRecord.edges==1 && alpha.fixtureRecord.shots==18,"alpha dash never enhanced");
+        }
+        if(ticks==243){
+            check(gamma.fixtureRecord.edges==2 && gamma.fixtureRecord.shots==20 && gamma.fixtureRecord.moves==0,"stationary gamma two outer strips");
+            check(gamma.bladebotNextSweep>gamma.bladebotClock,"cooldown starts on recovery");
+            snake.攻击目标=delta._name;
+            delta._x=snake._x+340;
+            snake.状态改变("旋刃冲刺");
+        }
+        if(ticks==248){
+            check(snake.bladebotAttackOwner.powered && !delta.bladebotSlotFree(snake.bladebotAttackOwner),"snake uses the same element slot");
+            alpha.攻击目标=delta._name;
+            check(delta.__bladeDash===snake.bladebotAttackOwner && alpha.bladebotChooseAttack(340,0,0)=="none",
+                "second dash cannot select claimed target");
+            alpha.攻击目标="无";
+            check(snake.man.bladeWake==null && snake.man.bladeOuter==null &&
+                snake.man.bladeInner._currentframe==3 && snake.man.bladeArc._currentframe==5 &&
+                snake.man.bladeArcGhost._currentframe==5 &&
+                snake.man.bladeDashWind._currentframe>=2 && snake.man.bladeDashWind._currentframe<=7 &&
+                snake.man.bladeWind==null,"red dash with outer arc and dash cyclone, no sweep wind");
+            snake.fixtureRecord.arcX248=snake.man.bladeArc._x;
+            snake.fixtureRecord.arcY248=snake.man.bladeArc._y;
+            render(snake,"snake-dash");
+        }
+        if(ticks==249){
+            check(Math.abs(snake.man.bladeArc._x-snake.fixtureRecord.arcX248)>10 ||
+                Math.abs(snake.man.bladeArc._y-snake.fixtureRecord.arcY248)>10,
+                "outer arc advances instead of freezing via AVM1 isScriptMoved");
+        }
+        if(ticks==302){
+            check(snake.fixtureRecord.shots==18 && snake.fixtureRecord.edges==1 && snake.bladebotReadyAt>snake.bladebotClock,"snake dash edge and recovery");
+            check(delta.__bladeDash==undefined,"dash slot freed");
+            beta.状态改变("激光束");
+        }
+        if(ticks==310){
+            check(beta.man.bladePart898._currentframe==6,"beta guide on");
+            render(beta,"beam-guide");
+        }
+        if(ticks==322)check(beta.man.bladePart898._currentframe==3,"beta guide reset");
+        if(ticks==341){
+            check(beta.fixtureRecord.shots==1 && beta.fixtureRecord.contractOk,"beta beam only");
+            snake.fixtureRecord.simulateHit=true;
+            snake.状态改变("空手攻击");
+        }
+        if(ticks==356){
+            check(snake.man.bladePart899._currentframe==6 && snake.man.bladePart898._currentframe==8,"blood groove and dim visor");
+            render(snake,"snake-raise");
+        }
+        if(ticks==382){
+            check(snake.fixtureRecord.edges==1 && snake.fixtureRecord.shots==20,"connected heavy suppresses outer wave");
+            check(snake.man.bladePart899._currentframe==5 && snake.man.bladePart898._currentframe==5,"snake reset");
+        }
+        if(ticks==399){
+            _root.护盾函数={添加临时护盾:function(unit:MovieClip,cap:Number,str:Number,dur:Number,tag:String,hooks:Object):Number {
+                unit.fixtureRecord.hooks=hooks;return 12;
+            },移除护盾:function(unit:MovieClip,id:Number):Void {unit.fixtureRecord.removedShield=id;}};
+            snake.fixtureRecord.moves=0;snake.方向改变("右");
+            snake.攻击目标=delta._name;delta._x=snake._x+180;
+            snake.状态改变("近战");
+        }
+        if(ticks==412){
+            check(snake.fixtureRecord.moves>0 && snake.fixtureRecord.moves<=6,"short windup pursuit");
+            snake.fixtureRecord.hooks.onBreak();
+        }
+        // F77 still owns both signal instances. They are removed at F79.
+        if(ticks>412 && ticks<437 && snake.man._currentframe==77){
+            snake.fixtureRecord.checkedRetreat=true;
+            check(snake.man.bladeWind._currentframe==1 && snake.man.bladeLampF._currentframe==1 &&
+                snake.man.bladeLampB._currentframe==1 && library.__bladeCast==undefined,
+                "broken sweep clears wind and both signals at F77");
+        }
+        if(ticks==437){
+            check(snake.fixtureRecord.checkedRetreat,"observed the first retreat frame");
+            check(snake.fixtureRecord.shots==20 && snake.fixtureRecord.removedShield==12 && snake.bladebotAttackOwner==null &&
+                library.__bladeCast==undefined && !snake.刚体,"broken spin skips remaining hits and releases slot");
+        }
+        if(ticks==450)snake.状态改变("激光束");
+        if(ticks==460)check(snake.man.bladePart898._currentframe==7,"snake guide on");
+        if(ticks==465)render(snake,"beam-xiii");
+        if(ticks==487){
+            check(snake.fixtureRecord.shots==21 && snake.man.bladePart898._currentframe==5,"snake one wave and guide off");
+            beta.状态改变("血腥死");snake.状态改变("血腥死");
+        }
+        if(ticks==529){
+            check(beta.man._currentframe>32 && snake.man._currentframe>32 && !beta.man.cf6DeathPoint && !snake.man.cf6DeathPoint,
+                "preview uses broken parts without a stale burst");
+            render(beta,"beta-shards");render(snake,"snake-shards");
+            for(var i:Number=1;i<=5;i++)check(variants[i].fixtureRecord.contractOk && variants[i].fixtureRecord.powerOk,
+                "variant contracts "+i);
+            trace("[BLADEBOT_A06] alpha="+alpha.fixtureRecord.edges+" gamma="+gamma.fixtureRecord.edges+
+                " beta="+beta.fixtureRecord.shots+" XIII="+snake.fixtureRecord.edges);
             finish();
         }
     }
