@@ -759,8 +759,8 @@
     <Skill id="57">
         <Name>能量盾</Name>
         <Type>科技</Type>
-        <Description>消耗一个能量电池，获得21秒32点全属性魔法抗性，同时生成能量护盾提供30点护盾强度。
-每升一级额外增加2点抗性、2秒持续时间和2点护盾强度。
+        <Description>消耗一个能量电池，获得21秒32点全属性魔法抗性，同时生成强度为10点的能量护盾。
+每升一级额外增加2点抗性、2秒持续时间和10点护盾强度。
 基础强度：正常，升级收益：正常。</Description>
         <UnlockLevel>10</UnlockLevel>
         <MaxLevel>10</MaxLevel>
