@@ -70,6 +70,7 @@ jobs:
             '/launcher/web/bootstrap.html', '/crossdomain.xml', '/tools/cf7-packer/',
             '/runtime/cf7-runtime-manifest.tsv', '/runtime/*.json',
             '/launcher/web/assets/bookshelf/', '/launcher/web/modules/minigames/warlord/runtime-manifest.json',
+            '/launcher/web/modules/minigames/warlord/tools/verify-runtime.mjs',
             '/tools/asloader-module-catalog.js', '/tools/asloader-modules.json',
             '/tools/assert-asloader-consumers-idle.ps1', '/config.xml') |
             git sparse-checkout add --stdin
@@ -90,6 +91,12 @@ jobs:
         shell: powershell
         run: |
           chcp.com 65001 > $null
+          # Node can inherit RUNNER~1 while WinPS resolves runneradmin. Keep the
+          # isolated integration fixtures on one unambiguous absolute path.
+          $packerTemp = Join-Path $env:RUNNER_TEMP 'cf7-package-fixtures'
+          New-Item -ItemType Directory -Force -Path $packerTemp | Out-Null
+          $env:TEMP = $packerTemp
+          $env:TMP = $packerTemp
           npm ci --prefix tools/cf7-packer --ignore-scripts --no-audit --no-fund
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Push-Location tools/cf7-packer
@@ -148,3 +155,310 @@ jobs:
           path: tmp/runtime-candidates/v2/core-startup-ci/
           if-no-files-found: error
           retention-days: 7
+
+  # Temporary #485 attribution only. Remove this job after preserving the
+  # baseline/candidate evidence; telemetry is not a permanent CET acceptance gate.
+  # The existing full Host job keeps its original test and failure policy.
+  windows-telemetry-counterprobe:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    env:
+      GIT_CONFIG_COUNT: 1
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+      CF7_TELEMETRY_CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      # Same proven sparse build/preflight scope as capture-recovery's baseline.
+      # Both checkouts are independent; no generated test or patched source is copied.
+      - name: Check out exact frozen main for the counterprobe
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7
+        with:
+          ref: 7793323c5206788e686936805f8a0ea9fceacf7b
+          path: telemetry-baseline
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.gitignore
+            /.gitattributes
+            /global.json
+            /AGENTS.md
+            /launcher/*.csproj
+            /launcher/*.props
+            /launcher/*.json
+            /launcher/*.ps1
+            /launcher/app.ico
+            /launcher/app.manifest
+            /launcher/THIRD-PARTY-NOTICES.txt
+            /launcher/src/
+            /launcher/tests/
+            /launcher/data/
+            /launcher/contracts/
+            /launcher/native/
+            /launcher/web/*.html
+            /launcher/web/*.js
+            /launcher/web/modules/
+            /launcher/web/assets/tablet/contacts.json
+            /data/
+            /config/
+            /docs/
+            /tools/validate-window-topology.js
+            /scripts/**/*.as
+            /scripts/*.ps1
+            !*.dll
+            !*.exe
+            !*.swf
+            !*.png
+            !*.jpg
+            !*.webp
+            /flashswf/portraits/icons/
+      - name: Check out exact candidate for the counterprobe
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          path: telemetry-candidate
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.gitignore
+            /.gitattributes
+            /global.json
+            /AGENTS.md
+            /launcher/*.csproj
+            /launcher/*.props
+            /launcher/*.json
+            /launcher/*.ps1
+            /launcher/app.ico
+            /launcher/app.manifest
+            /launcher/THIRD-PARTY-NOTICES.txt
+            /launcher/src/
+            /launcher/tests/
+            /launcher/data/
+            /launcher/contracts/
+            /launcher/native/
+            /launcher/web/*.html
+            /launcher/web/*.js
+            /launcher/web/modules/
+            /launcher/web/assets/tablet/contacts.json
+            /data/
+            /config/
+            /docs/
+            /tools/validate-window-topology.js
+            /scripts/**/*.as
+            /scripts/*.ps1
+            !*.dll
+            !*.exe
+            !*.swf
+            !*.png
+            !*.jpg
+            !*.webp
+            /flashswf/portraits/icons/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Require the same exact SDK contract
+        shell: pwsh
+        run: |
+          foreach ($checkout in @('telemetry-baseline', 'telemetry-candidate')) {
+            $contract = Get-Content -Raw -Encoding utf8 (Join-Path $checkout 'global.json') | ConvertFrom-Json
+            if ($contract.sdk.version -cne '10.0.300' -or $contract.sdk.rollForward -cne 'disable') {
+              throw "The counterprobe requires unchanged exact SDK 10.0.300/disable: $checkout"
+            }
+          }
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: telemetry-candidate/global.json
+      - name: Collect one unchanged telemetry test on each source
+        shell: pwsh
+        run: |
+          chcp.com 65001 > $null
+          $ErrorActionPreference = 'Stop'
+          # Nonzero test exits are data here, not success. The final gate below
+          # rejects a failed candidate, after both sides and artifacts are preserved.
+          $PSNativeCommandUseErrorActionPreference = $false
+          $name = 'CF7Launcher.Tests.AgentRuntime.Integration.CombatTelemetryStoreTests.HttpCapsInFlightWritesAndReopensCapacityAfterTheyFinish'
+          $evidenceRoot = Join-Path $env:GITHUB_WORKSPACE 'tmp/core-startup-telemetry-counterprobe'
+          New-Item -ItemType Directory -Force $evidenceRoot | Out-Null
+          $sources = @(
+            @{ label = 'baseline'; directory = 'telemetry-baseline'; expected = '7793323c5206788e686936805f8a0ea9fceacf7b' },
+            @{ label = 'candidate'; directory = 'telemetry-candidate'; expected = $env:CF7_TELEMETRY_CANDIDATE_SHA }
+          )
+          $boundFiles = @(
+            'launcher/tests/AgentRuntime/Integration/CombatTelemetryStoreTests.cs',
+            'launcher/src/Guardian/CombatTelemetryStore.cs',
+            'launcher/src/Bus/HttpApiServer.cs',
+            'launcher/src/Bus/LegacyHttpAccessPolicy.cs',
+            'launcher/src/AgentRuntime/TrustedRunner/TrustedRegressionSlots.cs',
+            'launcher/src/Guardian/LogManager.cs',
+            'launcher/tests/run_tests.ps1', 'launcher/tests/xunit.runner.json',
+            'launcher/tests/Launcher.Tests.csproj', 'launcher/Directory.Packages.props',
+            'launcher/packages.lock.json', 'global.json'
+          )
+          function Read-Cf7CounterprobeGit([string]$Root, [string[]]$Arguments) {
+            $value = @(& git -C $Root @Arguments 2>&1)
+            if ($LASTEXITCODE -ne 0) { throw "git failed: $($Arguments -join ' ')" }
+            return ($value -join "`n").Trim()
+          }
+          $receipts = @()
+          foreach ($source in $sources) {
+            $elapsed = [Diagnostics.Stopwatch]::StartNew()
+            $checkout = Join-Path $env:GITHUB_WORKSPACE $source.directory
+            $results = Join-Path $evidenceRoot $source.label
+            New-Item -ItemType Directory -Force $results | Out-Null
+            $logPath = Join-Path $results 'canonical-runner.log'
+            $receipt = [ordered]@{
+              label = $source.label; expectedSource = $source.expected; sourceCommit = $null; sourceTree = $null
+              sourceBlobs = [ordered]@{}; sdkVersion = $null; sdkHost = $null
+              testName = $name; startedUtc = [DateTime]::UtcNow.ToString('o'); finishedUtc = $null
+              elapsedMilliseconds = $null
+              canonicalExitCode = $null; counters = $null; outcome = $null; duration = $null
+              failureMessage = $null; failureStack = $null; trackedSourceUnchanged = $false
+              validObservation = $false; infrastructureError = $null
+            }
+            try {
+              $receipt.sourceCommit = Read-Cf7CounterprobeGit -Root $checkout -Arguments @('rev-parse', 'HEAD')
+              $receipt.sourceTree = Read-Cf7CounterprobeGit -Root $checkout -Arguments @('rev-parse', 'HEAD^{tree}')
+              if ($source.expected -notmatch '^[0-9a-f]{40}$' -or $receipt.sourceCommit -cne $source.expected) {
+                throw 'Counterprobe source commit mismatch.'
+              }
+              foreach ($file in $boundFiles) {
+                $receipt.sourceBlobs[$file] = Read-Cf7CounterprobeGit -Root $checkout -Arguments @('rev-parse', "HEAD:$file")
+              }
+              . (Join-Path $checkout 'launcher/resolve-dotnet.ps1')
+              $receipt.sdkHost = Resolve-Cf7Dotnet -ProjectRoot $checkout
+              Push-Location -LiteralPath $checkout
+              try {
+                $receipt.sdkVersion = (@(& $receipt.sdkHost --version 2>&1) -join "`n").Trim()
+                if ($LASTEXITCODE -ne 0 -or $receipt.sdkVersion -cne '10.0.300') { throw 'Effective SDK mismatch.' }
+                & $receipt.sdkHost --info *> (Join-Path $results 'dotnet-info.txt')
+                if ($LASTEXITCODE -ne 0) { throw 'dotnet --info failed.' }
+                # Exact existing test only. No -NoBuild, copied tests, deadline
+                # edits, thread-pool tuning, display/input setup or UI automation.
+                $winps = Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0'
+                $testInfo = [Diagnostics.ProcessStartInfo]::new((Join-Path $winps 'powershell.exe'))
+                $testInfo.UseShellExecute = $false
+                $testInfo.WorkingDirectory = $checkout
+                $testInfo.RedirectStandardOutput = $true
+                $testInfo.RedirectStandardError = $true
+                # Keep the canonical WinPS runner and isolate only its module
+                # discovery from the PowerShell 7 collection process.
+                $testInfo.Environment['PSModulePath'] = Join-Path $winps 'Modules'
+                foreach ($arg in @('-NoProfile','-InputFormat','None','-ExecutionPolicy','Bypass',
+                    '-File',(Join-Path $checkout 'launcher/tests/run_tests.ps1'),
+                    '-Filter',"FullyQualifiedName=$name",'-ResultsDirectory',$results)) {
+                  $testInfo.ArgumentList.Add($arg)
+                }
+                $testProcess = [Diagnostics.Process]::Start($testInfo)
+                try {
+                  $stdout = $testProcess.StandardOutput.ReadToEndAsync()
+                  $stderr = $testProcess.StandardError.ReadToEndAsync()
+                  if (-not $testProcess.WaitForExit(720000)) { throw 'Canonical focused test exceeded the job budget.' }
+                  $outText = $stdout.GetAwaiter().GetResult()
+                  $errText = $stderr.GetAwaiter().GetResult()
+                  $outText | Set-Content -Encoding utf8 (Join-Path $results 'canonical-runner.stdout.log')
+                  $errText | Set-Content -Encoding utf8 (Join-Path $results 'canonical-runner.stderr.log')
+                  ($outText + "`n" + $errText) | Set-Content -Encoding utf8 $logPath
+                  $receipt.canonicalExitCode = $testProcess.ExitCode
+                } finally { $testProcess.Dispose() }
+              } finally { Pop-Location }
+              Get-Content -LiteralPath $logPath
+              $trxPath = Join-Path $results 'recheck.trx'
+              if (-not (Test-Path -LiteralPath $trxPath -PathType Leaf)) { throw 'Canonical runner did not produce a TRX.' }
+              [xml]$report = Get-Content -Raw -Encoding utf8 -LiteralPath $trxPath
+              $cases = @($report.TestRun.Results.UnitTestResult)
+              if ($cases.Count -ne 1 -or $cases[0].testName -cne $name -or $cases[0].outcome -notin @('Passed', 'Failed')) {
+                throw 'TRX must contain exactly the original executed test, with Passed or Failed outcome.'
+              }
+              $counts = [ordered]@{}
+              foreach ($attribute in $report.TestRun.ResultSummary.Counters.Attributes) {
+                $counts[$attribute.Name] = [int]$attribute.Value
+              }
+              $receipt.counters = $counts
+              $receipt.outcome = [string]$cases[0].outcome
+              $receipt.duration = [string]$cases[0].duration
+              $receipt.failureMessage = [string]$cases[0].Output.ErrorInfo.Message
+              $receipt.failureStack = [string]$cases[0].Output.ErrorInfo.StackTrace
+              if ($counts['total'] -ne 1 -or $counts['executed'] -ne 1 -or
+                  ($counts['passed'] + $counts['failed']) -ne 1 -or $counts['error'] -ne 0 -or $counts['timeout'] -ne 0) {
+                throw 'TRX counters do not prove one completed test execution.'
+              }
+              $passed = $receipt.outcome -ceq 'Passed'
+              if (($receipt.canonicalExitCode -eq 0) -ne $passed -or
+                  $counts['passed'] -ne [int]$passed -or $counts['failed'] -ne [int](-not $passed)) {
+                throw 'Canonical exit, TRX outcome and counters disagree.'
+              }
+              $logText = Get-Content -Raw -LiteralPath $logPath
+              if ([regex]::Matches($logText, '(?m)^\[xunit-policy\] testhost confirmed parallel test collections = off\r?$').Count -ne 1) {
+                throw 'Canonical runner did not confirm its serial xUnit execution policy.'
+              }
+              & git -C $checkout diff --quiet HEAD -- .
+              $receipt.trackedSourceUnchanged = $LASTEXITCODE -eq 0
+              if (-not $receipt.trackedSourceUnchanged) { throw 'Tracked source changed during counterprobe.' }
+              $receipt.validObservation = $true
+            } catch {
+              $receipt.infrastructureError = $_.Exception.Message
+              Write-Warning "$($source.label) observation invalid: $($receipt.infrastructureError)"
+            } finally {
+              $elapsed.Stop()
+              $receipt.elapsedMilliseconds = $elapsed.ElapsedMilliseconds
+              $receipt.finishedUtc = [DateTime]::UtcNow.ToString('o')
+              $receipt | ConvertTo-Json -Depth 8 | Set-Content -Encoding utf8 (Join-Path $results 'result.json')
+              $receipts += [pscustomobject]$receipt
+            }
+          }
+          [ordered]@{
+            scope = 'Temporary #485 attribution; not a replacement for full Host or CET hardware acceptance.'
+            order = @('baseline', 'candidate'); runnerOs = $env:RUNNER_OS; image = $env:ImageOS
+            imageVersion = $env:ImageVersion; logicalProcessors = [Environment]::ProcessorCount
+            observations = $receipts
+          } | ConvertTo-Json -Depth 10 | Set-Content -Encoding utf8 (Join-Path $evidenceRoot 'comparison.json')
+          @(
+            '## Temporary telemetry counterprobe',
+            'Both sources run the unchanged single test through their own canonical runner on this Windows runner.',
+            '',
+            '| Source | Commit | Outcome | Runner exit | Valid TRX |',
+            '| --- | --- | --- | --- | --- |'
+          ) | Add-Content -Encoding utf8 $env:GITHUB_STEP_SUMMARY
+          foreach ($receipt in $receipts) {
+            "| $($receipt.label) | $($receipt.sourceCommit) | $($receipt.outcome) | $($receipt.canonicalExitCode) | $($receipt.validObservation) |" |
+              Add-Content -Encoding utf8 $env:GITHUB_STEP_SUMMARY
+          }
+          'This comparison does not remove, skip or reclassify either failure from the full Host run.' |
+            Add-Content -Encoding utf8 $env:GITHUB_STEP_SUMMARY
+          exit 0
+      - name: Preserve both counterprobe results even on failure
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: telemetry-counterprobe-${{ github.event.pull_request.head.sha || github.sha }}
+          path: tmp/core-startup-telemetry-counterprobe/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Enforce honest counterprobe status
+        if: always()
+        shell: pwsh
+        run: |
+          $path = Join-Path $env:GITHUB_WORKSPACE 'tmp/core-startup-telemetry-counterprobe/comparison.json'
+          if (-not (Test-Path -LiteralPath $path)) { throw 'Counterprobe did not complete both observations.' }
+          $comparison = Get-Content -Raw -Encoding utf8 -LiteralPath $path | ConvertFrom-Json
+          $observations = @($comparison.observations)
+          if ($observations.Count -ne 2 -or @($observations | Where-Object { -not $_.validObservation }).Count -ne 0) {
+            throw 'A counterprobe observation is missing or invalid; inspect the preserved logs.'
+          }
+          $baseline = @($observations | Where-Object label -eq 'baseline')
+          $candidate = @($observations | Where-Object label -eq 'candidate')
+          if ($baseline.Count -ne 1 -or $candidate.Count -ne 1) { throw 'Counterprobe source labels are invalid.' }
+          $testPath = 'launcher/tests/AgentRuntime/Integration/CombatTelemetryStoreTests.cs'
+          if ($baseline[0].sourceBlobs.$testPath -cne $candidate[0].sourceBlobs.$testPath) {
+            throw 'The compared test sources differ; this is not the unchanged-test counterprobe.'
+          }
+          if ($candidate[0].outcome -cne 'Passed') {
+            throw 'Candidate telemetry test failed. Baseline data is preserved; the failure is not converted to green.'
+          }
+          if ($baseline[0].outcome -ceq 'Failed') {
+            Write-Warning 'The unchanged frozen-main test failed in this focused probe; this is attribution evidence only.'
+          }
+          'Candidate focused probe passed; full Host outcomes remain independent and unchanged.'
