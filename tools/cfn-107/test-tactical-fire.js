@@ -17,7 +17,7 @@ const mutations={
 };
 if(mutation){
  const change=mutations[mutation];assert.ok(change,'known mutation');const read=fs.readFileSync;
- fs.readFileSync=function(file,...args){const value=read.call(fs,file,...args);if(typeof value==='string'&&String(file).endsWith('/'+change[0])){assert.ok(value.includes(change[1]),'mutation applies');return value.split(change[1]).join(change[2]);}return value;};
+ fs.readFileSync=function(file,...args){const value=read.call(fs,file,...args);if(typeof value==='string'&&path.basename(String(file))===change[0]){assert.ok(value.includes(change[1]),'mutation applies');return value.split(change[1]).join(change[2]);}return value;};
 }
 let checks=0;const cases=[];
 const eq=(a,b,label)=>{assert.deepEqual(a,b,label);checks++;},ok=(a,label)=>{assert.ok(a,label);checks++;};
@@ -43,6 +43,21 @@ function setup(options={}){
  const target={_name:'target',_x:500,_y:0,Z轴坐标:80,hp:100,身高:175};r.gameworld.target=target;u.攻击目标='target';
  return Object.assign(e,{f,u,m,samples,scope,target,feedback,emissions,begin(){c.TacticalAimController.begin(u);return u.__tacticalAimSession;}});
 }
+test('review mode is restricted to the selected hero and exact slots, without control grants',()=>{
+ const e=setup(),{r,u,c}=e;
+ const service=fs.readFileSync(path.join(ROOT,PREFIX,'neur/Server/AgentHarnessService.as'),'utf8');
+ const source=service.replace(/^[ \t]*public static function gunPoseTrial\(hero:Object\):Number/m,'gunPoseTrial=function(hero)');
+ const fn=vm.runInContext('('+eraseTypes(functionBody(source,'gunPoseTrial'))+')',c);
+ c._bound=false;u.兵种='主角-男';r.gameworld[r.控制目标]=u;r._agentHarnessBridge={gunPoseTrial:fn};
+ for(const name of ['normal','cf7_agent_normal','cf7_agent_cfn107_mouse_copy','bookrun_cf7_agent_cfn107_mouse']){
+  r.savePath=name;eq(fn(u),0,'refuse '+name);
+ }
+ r.savePath='cf7_agent_cfn107_auto';eq(fn(u),1);e.begin();eq(u.__tacticalMouseAim===true,false);
+ r.savePath='cf7_agent_cfn107_mouse';eq(fn(u),2);eq(fn({...u}),0,'identity');
+ c._bound=true;c._boundSlot='cf7_agent_unrelated';eq(fn(u),0);c._bound=false;
+ e.begin();eq(u.__tacticalMouseAim,true);eq(c._bound,false);eq(r._agentHarnessActive,undefined);
+ r.savePath='normal';eq(c.TacticalAimController.samplePoint(u,e.m,'长枪',{}),false);eq(u.__tacticalAimSession,null);eq(u.__tacticalMouseAim,undefined);
+});
 test('shared auto-aim flag cannot create a scope session or pointer owner',()=>{
  const e=setup();eq(e.c.TacticalAimController.sampleAngle(e.u,e.m,'长枪'),NaN);eq(e.samples.owners.length,0);eq(e.u.__tacticalAimSession,undefined);
 });
@@ -159,6 +174,18 @@ test('manual projection samples current muzzle and removes temporary aim fields 
  const p=e.emissions[0];close(p.速度X,30,'primary-axis speed');close(p.速度Y,-16,'muzzle-relative vertical speed');close(p.ZY比例,0,'same corridor');close(p.Z偏移,0,'same depth');ok(Number.isFinite(p.fixedRotation));
  for(const k of ['速度X','速度Y','ZY比例','Z偏移','fixedRotation','__tacticalProjection'])eq(e.m.子弹属性[k],undefined,'ephemeral '+k);
  eq(e.u.攻击目标,'target');eq(e.feedback.length,1);
+});
+test('same-point, near-tip and reversed manual shots keep keyboard trajectory without reacquiring rear target',()=>{
+ for(const delta of [-20,0,0.02,1,200]){
+  const e=setup(),s=e.begin();e.c.TacticalAimController.setMouseAim(e.u,true);
+  const tip=e.m.枪.枪.装扮.枪口位置;tip._x=50;
+  e.samples.x=e.target._x=50+delta;e.samples.y=0;e.target._y=75;
+  e.f.start();eq(e.emissions.length,1);eq(e.feedback.length,1);
+  const p=e.emissions[0];
+  if(delta<1){
+   eq(p.fixedRotation,undefined);eq(p.速度X,undefined);eq(s.projectionCount,0);eq(s.lastReason,'manual-behind-muzzle');
+  }else{eq(p.速度X,30);eq(p.fixedRotation,0);eq(s.projectionCount,1);}
+ }
 });
 test('authored fixed barrel bypasses scope and never consumes manual pointer',()=>{
  const e=setup();e.begin();e.c.TacticalAimController.setMouseAim(e.u,true);const p={固定枪口方向:true,速度X:5,速度Y:6,ZY比例:7,Z偏移:8,fixedRotation:123};

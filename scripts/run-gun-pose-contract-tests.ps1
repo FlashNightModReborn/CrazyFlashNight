@@ -11,7 +11,7 @@ if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
 # with the same transactional TestLoader include and fresh-compiler evidence.
 $focusedRun=@{
     DomainId='gun-pose-contract'
-    CompileTargetRelativePath='tmp-cfn107-gun-pose-host/Cf6ActorAppearanceNativeHost.xfl'
+    CompileTargetRelativePath='scripts/tmp-cfn107-gun-pose-host/Cf6ActorAppearanceNativeHost.xfl'
     CompileSwfRelativePath='Cf6ActorAppearanceNativeHost.swf'
     TemplateRelativePath='scripts/test-runners/gun-pose-contract/TestLoader.as.template'
     SuiteRelativePaths=@('scripts/类定义/org/flashNight/arki/unit/Action/Shoot/tests/GunPoseContractTest.as',

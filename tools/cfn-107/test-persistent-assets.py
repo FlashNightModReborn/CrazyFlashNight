@@ -44,7 +44,7 @@ for row in meta:
     for role in ('nearHand','farHand','枪','holsterPrimary','holsterSecondary','nearShin','farFoot'):
         check(role in direct,'flat direct role '+role+' '+row['mode'])
     check(not any(p.get('name') in ('man2','upperBody','lowerBody') for p in candidate.iter(b.N+'DOMSymbolInstance')),'no added fixed-parent ancestry')
-    check(sum(1 for s in candidate.iter(b.N+'script') if 'PersistentGunMan.initialize' in (s.text or ''))==1,'one first-frame adapter')
+    check(sum(1 for s in candidate.iter(b.N+'script') if '_global.org.flashNight.arki.unit.UnitComponent.Routing.PersistentGunMan.initialize' in (s.text or ''))==1,'one first-frame adapter')
     guides=[l for l in b.layers(candidate) if l.get('name','').startswith('CFN107-author-')]
     check(len(guides)==row['authorGuideCount'],'one empty guide per script-written upper track')
     check(all(not list(g.iter(b.N+'Actionscript')) and all(p.get('libraryItemName')==b.GUIDE_SYMBOL

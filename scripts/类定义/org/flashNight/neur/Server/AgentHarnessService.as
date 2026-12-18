@@ -45,6 +45,9 @@ class org.flashNight.neur.Server.AgentHarnessService {
         };
         if (_root._agentHarnessBridge == undefined) {
             _root._agentHarnessBridge = {
+                gunPoseTrial: function(hero:MovieClip):Number {
+                    return org.flashNight.neur.Server.AgentHarnessService.gunPoseTrial(hero);
+                },
                 sampleMask: function(hero:MovieClip, currentFrame:Number):Number {
                     return org.flashNight.neur.Server.AgentHarnessService.sampleMask(hero, currentFrame);
                 },
@@ -54,6 +57,15 @@ class org.flashNight.neur.Server.AgentHarnessService {
             };
         }
         syncRootFlag();
+    }
+
+    // 正常窗口可在这两个精确隔离档里用实体键鼠验收。此查询不授予自动化权限。
+    public static function gunPoseTrial(hero:Object):Number {
+        var slot:String = _root.savePath;
+        if (slot !== "cf7_agent_cfn107_mouse" && slot !== "cf7_agent_cfn107_auto") return 0;
+        if ((_bound && _boundSlot !== slot) || hero == null
+                || hero !== _root.gameworld[_root.控制目标] || hero.兵种 != "主角-男") return 0;
+        return slot === "cf7_agent_cfn107_mouse" ? 2 : 1;
     }
 
     public static function onTransportDisconnected():Void {
@@ -292,6 +304,17 @@ class org.flashNight.neur.Server.AgentHarnessService {
                 navActive: _navActive,
                 combatResources: projectCombatResources(hero)
             };
+            if (gunPoseTrial(hero) > 0) {
+                var pose:Object = hero.man.__gunPoseProbe;
+                var aim:Object = hero.__tacticalAimSession;
+                heroObj.gunPose = {
+                    mode: String(hero.man.__persistentGunMode || ""), ready: pose.ready === true,
+                    retired: hero.__persistentGunPilot === false, attaches: Number(hero.__persistentGunAttachCount) || 0,
+                    advances: Number(pose.advances) || 0, commits: Number(pose.commits) || 0,
+                    rejected: Number(pose.rejected) || 0, mouse: hero.__tacticalMouseAim === true,
+                    reason: String(aim.lastReason || ""), projections: Number(aim.projectionCount) || 0
+                };
+            }
         }
 
         var units:Array = [];

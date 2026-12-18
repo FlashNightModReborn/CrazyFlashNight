@@ -101,6 +101,14 @@ if(require.main===module){
    c.PersistentGunMan.initialize(m,mode);eq(m.__persistentGunRig,f.rig,'initialization idempotent');
   }
   const off=e.fixture('双枪',{__persistentGunPilot:false});eq(off.unit.man,undefined,'gate default legacy');
+  const blank={__persistentGunPilot:undefined};
+  eq(e.fixture('长枪',blank).man,undefined,'no opt-in on ordinary saves');
+  c._root._agentHarnessBridge={gunPoseTrial:()=>0};
+  eq(e.fixture('长枪',blank).man,undefined,'unrelated harness slot');
+  c._root._agentHarnessBridge.gunPoseTrial=()=>2;
+  check(e.fixture('长枪',blank).man.__gunPoseProbe.ready,'bound review slot');
+  eq(e.fixture('长枪',{__persistentGunPilot:false}).man,undefined,'retire wins over trial');
+  delete c._root._agentHarnessBridge;
   const other=e.fixture('双枪',{兵种:'主角-女'});eq(other.unit.man,undefined,'deprecated/other template not silently migrated');
  });
  test('independent hands, keyboard angles, shared-gun grip and matrix staging',()=>{

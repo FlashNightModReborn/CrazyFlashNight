@@ -1,6 +1,28 @@
 # CFN-107 原生验收与低人工注意力交接
 
-本页是后续获准开发机的操作单；本轮未占用开发机、执行 CS6/FP20 或真实游戏鼠标链路。既有 GitHub workflow 已在隔离 Windows runner 完成 C# 编译/测试，12 个新增 WorldAim case 通过；Launcher 全量仍有一项冻结基线也存在的 NPC policy 失败，详见 [CI_EVIDENCE.json](CI_EVIDENCE.json)。这不授予游戏原生验收资格。候选范围、源码身份和精确产物见 [README.md](README.md)。使用仓库现役互斥锁、scratch 备份/恢复及运行时隔离政策，不绕过 busy/uncertain 状态。
+## 本机 main 试点（#476 合并后）
+
+保留 Pro 七个提交及下方原方案。普通角色沿用现有枪态。只有共享主角模板、当前控制对象、两个精确验收槽位同时满足时，才从存档入口选择持久容器。脚本测试仍可按原方法显式授权单个单位。当前代次明确退出后不再自动重试。查询验收模式不会绑定 AgentHarness 或打开虚拟输入。
+
+| 隔离槽位 | 行为 |
+| --- | --- |
+| `cf7_agent_cfn107_auto` | 持枪试点和原有战术目镜自动索敌 |
+| `cf7_agent_cfn107_mouse` | 同样的持枪试点。开启战术目镜后，长枪可以采用有效世界指针。目镜结束或身份变化后撤销 |
+
+实体键鼠须从正常的隔离开发候选窗口进入。无人值守工具用于检查状态和回执，窗口不会主动取得前台。两种模式都保留原开火键。极近点按这一发实际枪口和枪管方向判断，越过后方或几乎重合时拒绝手动投影，并保留现役键盘方向。该发不会再用同一个反向点计算自瞄。
+
+完整 Windows 检出逐个读取数万份素材时，可给 `cloud-verify.py` 加 `--timeout-seconds 2400`，保留所有断言和前后源码一致性检查。
+
+先用 `python -B tools/cfn-107/check-gun-assets.py --self-test` 校验当前物品表和变体、资源映射以及发布 SWF 中的具名枪口。重新编译后加 `--published` 回读四个容器的首帧调用和牛仔身体、头部基准。资源 SWF 通过 `_global` 调用已装载的逻辑类。生成器和校验器均要求保留这一边界。
+
+- 铁枪、wa90 变形款、Six12-Matryoshka 使用专用双枪口。设备控制器决定当发端点，Six12 只在成功发射后切换。
+- MACSIII 当前参数只调用 1–16 帧。改动循环或过渡参数时需重新核对。
+- 黑洞军工旧版追风邀月弩具有两个同名端点。仅记录这一份既有导出，新增缺失、歧义或位置层级变化均报错。推广前须解决该歧义并通过 `--strict`。
+- 资源完整性在入库和发布前检查。运行期仅防御未就绪、旧引用、错代次和已有明确退出条件。装扮未就绪期间禁止用旧端点发射。没有按帧猜测永久缺件的计时器。
+
+下文保留云端阶段的交接记录。最新范围以本节为准。人验、性能和正式发布分别记录。
+
+Pro 云端阶段没有占用开发机、执行 CS6/FP20 或真实游戏鼠标链路。既有 GitHub workflow 已在隔离 Windows runner 完成 C# 编译/测试，12 个新增 WorldAim case 通过；Launcher 全量仍有一项冻结基线也存在的 NPC policy 失败，详见 [CI_EVIDENCE.json](CI_EVIDENCE.json)。这不授予游戏原生验收资格。候选范围、源码身份和精确产物见 [README.md](README.md)。使用仓库现役互斥锁、scratch 备份/恢复及运行时隔离政策，不绕过 busy/uncertain 状态。
 
 ## 一、接手顺序
 
@@ -31,7 +53,7 @@ powershell -File launcher/tests/run_tests.ps1 -Filter 'FullyQualifiedName~WorldA
 
 原生接手仍需仓库要求的 Launcher 全量串行回归：`powershell -File launcher/tests/run_tests.ps1`。本单的 GitHub 隔离 Windows 已对精确候选执行 canonical-all：9,917 通过、1 失败、47 跳过；唯一失败为已有 NPC policy 的 36/37 计数失配。本轮没有改掉该断言，不能把全量记为通过，也不以 focused 集代替。源码及原生构建变更后的开发机资格须重新登记。
 
-`run-gun-pose-contract-tests.ps1` 复用现役 focused runner 和 Cf6ActorAppearanceNativeHost 的生成配方及 things0/things RSL。旧 tracked CF6 宿主的目镜素材已经落后于冻结源，本轮不改它；`prepare-native-host.py` 从当前真源生成到 `tmp-cfn107-gun-pose-host`，并保留输入/输出指纹。数学/recoil、真实 MovieClip 身份、指针端口及四态 native placement 各有日志标记。夹具 sentinel 初始化验证 placement/回调，不是完整真实弹药/玩法链；游戏内矩阵仍需下一节。`-SkipCompile` 只检查入口/恢复，不是 native 通过。
+`run-gun-pose-contract-tests.ps1` 复用现役 focused runner 和 Cf6ActorAppearanceNativeHost 的生成配方及 things0/things RSL。旧 tracked CF6 宿主的目镜素材已经落后于冻结源，本轮不改它；`prepare-native-host.py` 从当前真源生成到 `scripts/tmp-cfn107-gun-pose-host`，并保留输入/输出指纹。数学/recoil、真实 MovieClip 身份、指针端口及四态 native placement 各有日志标记。夹具 sentinel 初始化验证 placement/回调，不是完整真实弹药/玩法链；游戏内矩阵仍需下一节。`-SkipCompile` 只检查入口/恢复，不是 native 通过。
 
 三包 publishing 的归属检查必须完成；不能只验证新类 child 包，漏掉旧包重复嵌入。四态新增类不从各 XFL 偷带另一套生产类真值。Cowboy loader 还须从实际游戏资源表读取到新 SWF，不能用“磁盘存在”代替运行时已加载。
 
@@ -59,7 +81,7 @@ powershell -File launcher/tests/run_tests.ps1 -Filter 'FullyQualifiedName~WorldA
 | G08 | Alt-Tab、暂停、Host HUD、文本框、对话、窗口/geometry变化、拖拽 | epoch/geometry/scope撤销；迟到消息无恢复；pause advance=0；原输入事务配对 | 恢复后无突然朝旧点射击，拾取/NPC/拖拽未被抢 |
 | G09 | P90 免费弹、XM214 暖机、M134、QJZ171/GM6、铁枪与榴弹、XL2/XPML21/A24、D-12 | 每项对应武器原控制器/端点/回执；高射速不重复积分、不重复弹耗 | 内部机械与人体动作叠加，特殊枪线/射线/盾炮台不偏移 |
 | G10 | 六种手枪搓招、死亡绽放/追猎、CF6/佣兵/战宠及其他现役共享模板 | 旧无probe路径保持；共享准星不能建立目镜手动会话 | 典型旧动作无回归；不宣称它们已迁移 |
-| G11 | compact数据姿态，四态代表枪；撤掉候选linkage或装扮缺件 | 失败一次回到作者动作；禁止无限重attach、旧枪口继续发射 | 新姿态不要求重铺主角时间轴，回退可辨识 |
+| G11 | compact 数据姿态、四态代表枪、撤掉候选 linkage、缺件素材 | 缺件由资源检查拦下。容器或基准缺失只退出一次。换装过渡不得发射或使用旧枪口 | 新姿态无需重铺主角时间轴，回退可辨识 |
 
 G09 是逐项兼容资格，不要求同一次长录像包含所有武器。先各取一次开火/换弹/变形的短片，再只对出现差异的武器延长验证。失败时保留现场，不机械把矩阵全部重跑一遍。
 

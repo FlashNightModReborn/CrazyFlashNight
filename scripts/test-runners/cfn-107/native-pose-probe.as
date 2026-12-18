@@ -96,7 +96,7 @@ _root.attachCfn107PoseProbe = function(unit:Object, runId:String, options:Object
     probe.geometry = function(muzzle:Object, props:Object):Object {
         var u:Object = probe.unit;
         if (props == null) props = {};
-        var result:Object = {muzzleX:null,muzzleY:null,muzzleZ:probe.num(u.Z轴坐标),boreDegrees:null,
+        var result:Object = {manualProjection:props.__tacticalProjection === true,muzzleX:null,muzzleY:null,muzzleZ:probe.num(u.Z轴坐标),boreDegrees:null,
             shootX:probe.num(props.shootX),shootY:probe.num(props.shootY),shootZ:probe.num(props.shootZ),
             velocityX:probe.num(props.速度X),velocityY:probe.num(props.速度Y),
             zRatio:probe.num(props.ZY比例),zOffset:probe.num(props.Z偏移),

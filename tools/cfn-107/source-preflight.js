@@ -19,6 +19,15 @@ for(const file of files){
   if(/^\s*#include/m.test(source))throw Error('unhandled include; add its existing authoritative adapter');
   // AS2's dynamic class declaration has no equivalent JS modifier.
   source=source.replace(/^([ \t]*)dynamic[ \t]+class\b/gm,'$1class');
+  // AS2 constructors use the class name. JS permits super() only inside constructor().
+  const derived=source.match(/^[ \t]*class\s+([\w.]+)\s+extends\s+/m);
+  if(derived){
+   const className=derived[1].split('.').at(-1);
+   // AVM1 also permits super.property inside a nested function. Keep the property access in the JS parse.
+   source=source.replace(/^([ \t]*)super(?=\.\w+\s*=)/gm,'$1__as2Super');
+   source=source.replace(/^([ \t]*(?:public|private)\s+function\s+)(\w+)(\s*\()/gm,
+    (all,lead,name,open)=>name===className?lead+'constructor'+open:all);
+  }
   new vm.Script(shape(source).source,{filename:file+' (type-erased shape)'});ok=true;
  }catch(e){error=e.message;}
  rows.push({path:file,ok,error});

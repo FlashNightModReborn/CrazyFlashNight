@@ -11,7 +11,7 @@ import importlib.util
 import json
 
 ROOT = Path(__file__).resolve().parents[2]
-DEST = ROOT / "tmp-cfn107-gun-pose-host"
+DEST = ROOT / "scripts/tmp-cfn107-gun-pose-host"
 RECIPE = ROOT / "tools/cf6-scene-completion/build_actor_appearance_fixture.py"
 
 
@@ -24,6 +24,23 @@ def main():
     spec.loader.exec_module(recipe)
     outputs, source_manifest = recipe.build()
     mapped = {DEST / path.relative_to(recipe.DEST): data for path, data in outputs.items()}
+    # Match run-shoot-reload-timeline-tests.ps1. CS6 resolves ../macros from
+    # the XFL directory. Keep the SWF in the repository root for the two RSLs.
+    def replace(name, old, new):
+        key = DEST / name
+        if mapped[key].count(old.encode()) != 1:
+            raise ValueError(f"unexpected {name} setting: {old}")
+        mapped[key] = mapped[key].replace(old.encode(), new.encode())
+
+    replace("DOMDocument.xml", "../scripts/TestLoader.as", "../TestLoader.as")
+    for old, new in (
+        ("<PackagePaths>scripts/类定义;scripts;</PackagePaths>", "<PackagePaths>类定义;</PackagePaths>"),
+        ("<defaultNames>1</defaultNames>", "<defaultNames>0</defaultNames>"),
+        ("<flashDefaultName>1</flashDefaultName>", "<flashDefaultName>0</flashDefaultName>"),
+        ("<flashFileName>Cf6ActorAppearanceNativeHost.swf</flashFileName>",
+         "<flashFileName>../Cf6ActorAppearanceNativeHost.swf</flashFileName>"),
+    ):
+        replace("PublishSettings.xml", old, new)
     inputs = dict(source_manifest["inputs"])
     adapter = Path(__file__).resolve()
     inputs[adapter.relative_to(ROOT).as_posix()] = hashlib.sha256(adapter.read_bytes()).hexdigest()

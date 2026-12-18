@@ -48,7 +48,8 @@ function fixture(variant='candidate',settings={}) {
   function shot(offhand=false) {
     const slot=dual?(offhand?'手枪2':'手枪'):'长枪',item=unit[slot],lane=offhand?subLane:mainLane;
     dispatcher.publish('processShot',unit,slot,muzzle,
-      {shootX:120,shootY:100,shootZ:200,速度X:30,速度Y:0,ZY比例:0,Z偏移:200},item);
+      {shootX:120,shootY:100,shootZ:200,速度X:30,速度Y:0,ZY比例:0,Z偏移:200,
+        fixedRotation:0,__tacticalProjection:mouse && unit.__tacticalAimSession.manualValid},item);
     lane.count++;lane.lastFrame=root.server.gameFrame;
     if (!settings.noRigReceipt) {
       pose.commits++;pose.projectiles++;
@@ -155,6 +156,16 @@ const initialInvalid=fixture('candidate',{caseId:'mouse-authority',initialInvali
 bad(()=>verify(initialInvalid,'mouse-authority'),'negative control: initial unavailability is not revocation',/no withdrawal after a valid Host sample/);
 const disabled=fixture('candidate',{caseId:'mouse-authority',disableInsteadOfRevoke:true});
 bad(()=>verify(disabled,'mouse-authority'),'turning manual mode off alone does not qualify authority revocation');
+ok(mouseResult.manualCommits===1,'only the first shot uses the admitted pointer');
+const mouseRows=rows(mouse.lines.join('\n'));
+const mouseCheck=fn=>checkTrace(mutate(list=>fn(list.find(row=>row.kind==='attempt').data),mouseRows),
+  {...expectation,caseId:'mouse-authority'},manifest);
+bad(()=>mouseCheck(a=>a.geometry.boreVelocityError=180),'opposite bore');
+bad(()=>mouseCheck(a=>a.geometry.velocityX=-30),'forged angle with backwards velocity');
+bad(()=>mouseCheck(a=>a.geometry={}),'missing geometry');
+bad(()=>mouseCheck(a=>a.geometry.manualProjection=false),'no manual projection');
+bad(()=>mouseCheck(a=>a.pose.pointerValid=false),'pointer only in other frames');
+bad(()=>verify(fixture('candidate',{caseId:'mouse-authority',noRigReceipt:true}),'mouse-authority'),'no manual receipt');
 const doubleAdvance=fixture('candidate',{advanceStep:2});
 bad(()=>verify(doubleAdvance),'negative control: sustained two advances per frame',/one advance per distinct actual rig frame/);
 bad(()=>checkTrace(mutate(list=>{

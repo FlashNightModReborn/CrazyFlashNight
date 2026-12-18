@@ -37,6 +37,17 @@ for(const kind of ['cowboy','persistent'])for(const mirror of [false,true]){
   x.c._root.暂停=true;eq(x.c.TacticalAimController.manualShotPoint(x.u,x.m,'长枪'),null);ok(x.c.revoked>0,'paused pointer revoked');
   x.c._root.暂停=false;x.c.scopeLive=false;x.pose();eq(x.u.__tacticalAimSession,null,'expiry ends the actual rig consumer');
  });
+ test(kind+' '+(mirror?'left':'right')+' reject between shoulder and current muzzle, accept distant aim',()=>{
+  const x=setup(kind,mirror), {c,u,m,world}=x, tip=m.枪.枪.装扮.枪口位置, point={x:0,y:0};
+  tip.localToGlobal(point);world.globalToLocal(point);
+  c.ServerManager.instance.sampleWorldAim=(owner,w,out)=>{out.x=point.x;out.y=point.y;return true;};
+  c.TacticalAimController.setMouseAim(u,true);
+  point.x=mirror?-20:20;x.pose();
+  eq(c.TacticalAimController.manualShotPoint(u,m,'长枪'),null,'do not project backwards');
+  eq(u.__tacticalAimSession.lastReason,'manual-behind-muzzle');
+  point.x=mirror?-400:400;x.pose();
+  ok(c.TacticalAimController.manualShotPoint(u,m,'长枪'),'forward point recovers without a new scope');
+ });
  test(kind+' '+(mirror?'left':'right')+' canonical replacement and reload handover',()=>{
   const x=setup(kind,mirror);x.c.TacticalAimController.setMouseAim(x.u,true);x.pose();
   const old=x.u.长枪_引用;x.u.长枪_引用={};x.pose();ok(!x.m.__gunPoseProbe.ready,'canonical mismatch blocks firing');

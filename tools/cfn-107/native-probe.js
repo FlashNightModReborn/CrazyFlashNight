@@ -195,6 +195,37 @@ function checkTrace(text, expectation, manifest = plan()) {
     if (scenario.candidatePointer) assert.ok(poses.some(p=>p.pointerValid),'no real admitted Host sample');
     if (scenario.candidatePointerRevocation) assert.ok(pointerRevocation,'no withdrawal after a valid Host sample');
   }
+  let manualCommits=0;
+  if (expectation.variant==='candidate' && scenario.candidatePointer) {
+    // This case uses an ordinary, positive-speed long gun. A frame with hover
+    // cannot qualify a different shot. Validate each actual manual projection.
+    for (const row of commits) {
+      const attempt=attempts.get(row.data.attemptSeq).data;
+      const g=attempt.geometry, before=attempt.pose, after=row.data.pose;
+      if (g?.manualProjection!==true) continue;
+      assert.ok(before?.pointerValid && before.manualValid && before.manualEnabled &&
+        before.ready && before.basisValid && !before.paused && !before.reloading &&
+        before.inputGate && before.mode==='长枪' && attempt.slot==='长枪' &&
+        row.data.channel==='keepshooting','manual projection needs a live admitted long-gun attempt');
+      for (const name of ['pointerEpoch','geometry','pointerSequence']) integer(before[name],name,1);
+      assert.ok(before.poseId>0 && before.poseId===after.poseId && before.manId===after.manId &&
+        Number.isInteger(before.commits) && after.commits===before.commits+1,
+        'manual shot needs the actual pose receipt on the same placement');
+      for (const name of ['shootX','shootY','muzzleX','muzzleY','muzzleError','boreDegrees',
+        'velocityX','velocityY','boreVelocityError','targetX','targetY','targetVelocityError','fixedRotation'])
+        finite(g[name],'manual geometry '+name);
+      const a=Math.atan2(g.velocityY,g.velocityX)*180/Math.PI;
+      const err=b=>Math.abs((a-b+540)%360-180);
+      assert.ok(Math.hypot(g.velocityX,g.velocityY)>0 && Math.hypot(g.shootX-g.muzzleX,g.shootY-g.muzzleY)<=0.25 &&
+        g.muzzleError>=0 && g.muzzleError<=0.25 && g.boreVelocityError>=0 && g.boreVelocityError<90 &&
+        err(g.boreDegrees)<90 && err(g.fixedRotation)<0.5 && g.targetVelocityError>=0 && g.targetVelocityError<0.5 &&
+        Math.hypot(g.targetX-g.shootX,g.targetY-g.shootY)>0 &&
+        err(Math.atan2(g.targetY-g.shootY,g.targetX-g.shootX)*180/Math.PI)<0.5,
+        'invalid or reversed manual geometry');
+      manualCommits++;
+    }
+    assert.ok(manualCommits>0,'a valid pointer and actual manual shot must coincide');
+  }
   const geometry=commits.map(row=>attempts.get(row.data.attemptSeq).data.geometry);
   const metric=name=>distribution(geometry.map(g=>g[name]).filter(Number.isFinite));
   return {ok:true,evidence:'native-observer-transcript; build/SWF/native-input evidence remains separate',
@@ -203,7 +234,7 @@ function checkTrace(text, expectation, manifest = plan()) {
     modes:[...modes],directions:[...directions],profiles:[...profiles],rebuilds:end.rebuilds,
     identities:{scope:begin.identityScope,unitId:begin.unitId,worldId:begin.worldId,poseIds:[...identityGenerations.keys()]},
     advanceEvidence:{observations:advanceObservations,actualFrameStampChecked:advanceObservations>0,activeFramePhaseAllowance:1},
-    laneCoverage,pointerRevocation,
+    laneCoverage,pointerRevocation,manualCommits,
     frameMsInstrumented:distribution(frames.slice(1).map((row,i)=>row.flashMs-frames[i].flashMs)),
     muzzleError:metric('muzzleError'),boreVelocityError:metric('boreVelocityError'),
     targetVelocityError:metric('targetVelocityError'),targetZResidual:metric('targetZResidual'),

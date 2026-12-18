@@ -282,6 +282,12 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponFireCore {
                 && muzzlePosition === owner.man.枪.枪.装扮.枪口位置
                 && !isFinite(bulletProps.fixedRotation)) {
             var point:Object = TacticalAimController.manualShotPoint(owner, owner.man, weaponType);
+            // A hovered enemy may itself be the automatic target behind the tip.
+            // Use this shot's original keyboard trajectory instead of aiming back at it.
+            if (point == null && owner.__tacticalAimSession.lastReason === "manual-behind-muzzle") {
+                resetAimingProperties(bulletProps);
+                return;
+            }
             if (point != null && projectAimPoint(bulletProps, point.worldX, point.worldY, point.worldZ)) {
                 bulletProps.fixedRotation = Math.atan2(bulletProps.速度Y, bulletProps.速度X) * 180 / Math.PI;
                 bulletProps.__tacticalProjection = true;

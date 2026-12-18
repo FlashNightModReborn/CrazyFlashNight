@@ -218,7 +218,7 @@ def build(repo):
             keyboard.append(angles)
         # Preserve all authored reload scripts, audio, frame numbers and labels.
         script = next(s for s in body.iter(N+"script") if "初始化" in (s.text or ""))
-        script.text=ET.CDATA('org.flashNight.arki.unit.UnitComponent.Routing.PersistentGunMan.initialize(this,"'+mode+'");')
+        script.text=ET.CDATA('_global.org.flashNight.arki.unit.UnitComponent.Routing.PersistentGunMan.initialize(this,"'+mode+'");')
         for side in ("near","far"):
             insertion = 0 if side=="near" else len(layers(body))
             for placement_side,inst in placements:

@@ -9,7 +9,9 @@ import org.flashNight.arki.unit.UnitComponent.Dressup.DressupReferenceManager;
  */
 class org.flashNight.arki.unit.UnitComponent.Routing.PersistentGunMan {
     public static function eligible(unit:Object):Boolean {
-        return unit.__persistentGunPilot === true && unit.兵种 == "主角-男";
+        if (unit.兵种 != "主角-男") return false;
+        if (unit.__persistentGunPilot !== undefined) return unit.__persistentGunPilot === true;
+        return _root._agentHarnessBridge != null && _root._agentHarnessBridge.gunPoseTrial(unit) > 0;
     }
 
     public static function matches(unit:Object):Boolean {

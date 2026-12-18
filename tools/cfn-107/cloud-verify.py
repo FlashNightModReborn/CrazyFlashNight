@@ -43,13 +43,13 @@ def structured(text):
             if isinstance(value,dict):return value
         except ValueError:pass
     return None
-def run(job,out):
+def run(job,out,timeout):
     name,cmd,kind=job
     started=time.monotonic()
     print(json.dumps({'event':'start','job':name},ensure_ascii=False),flush=True)
     try:
         p=subprocess.run(cmd,cwd=ROOT,env={**os.environ,'PYTHONDONTWRITEBYTECODE':'1'},
-                         stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=240)
+                         stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=timeout)
         stdout=p.stdout.decode('utf-8','replace');stderr=p.stderr.decode('utf-8','replace')
         result=structured(stdout)
         ok=p.returncode==0 and not (isinstance(result,dict) and
@@ -67,7 +67,10 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--output',type=Path,required=True)
     p.add_argument('--jobs',type=int,default=3,choices=range(1,5))
+    p.add_argument('--timeout-seconds',type=int,default=240,
+                   help='per-job limit, increase for full Windows XFL inventories on slow storage')
     args=p.parse_args();out=args.output.resolve()
+    if not 1 <= args.timeout_seconds <= 3600: p.error('--timeout-seconds must be 1..3600')
     if out==ROOT or ROOT in out.parents: p.error('--output must be outside the checkout')
     if out.exists() and (not out.is_dir() or any(out.iterdir())):p.error('--output must be new or empty')
     (out/'logs').mkdir(parents=True,exist_ok=True)
@@ -87,6 +90,7 @@ def main():
       ('asset-build',[python,'tools/cfn-107/build-persistent-assets.py','--check'],'XFL-generated-source-consistency'),
       ('cowboy-author-guides',[python,'-B','flashswf/arts/new/cowboy_utils/build_long_gun_author_guides.py','--check','--self-test'],'author-timeline-guide-source-and-negative-controls'),
       ('asset-negatives',[python,'tools/cfn-107/test-persistent-assets.py'],'XFL-source-and-negative-controls'),
+      ('gun-swf-placements',[python,'-B','tools/cfn-107/check-gun-assets.py','--self-test'],'published-weapon-placements'),
       ('asset-inventory',[python,'tools/cfn-107/inventory-assets.py','--output',str(out/'inventory')],'source-inventory-with-coverage-limit'),
       n('rig','tools/cfn-107/rig-tests.js'),n('persistent','tools/cfn-107/persistent-tests.js'),
       n('tactical-fire','tools/cfn-107/test-tactical-fire.js'),
@@ -112,14 +116,14 @@ def main():
       ('diff-check',['git','diff','--check',BASE],'patch-hygiene'),
       ('doc-governance',[node,'tools/validate-doc-governance.js','--doc-only'],'existing-doc-gate')
     ]
-    reports=[run(job,out) for job in preparation]
+    reports=[run(job,out,args.timeout_seconds) for job in preparation]
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
-        futures=[pool.submit(run,job,out) for job in jobs]
+        futures=[pool.submit(run,job,out,args.timeout_seconds) for job in jobs]
         for f in as_completed(futures):reports.append(f.result())
     after=snapshot();stable=before==after
     report={'schema':'cfn107-cloud-verification.v1','capturedAt':datetime.now(timezone.utc).isoformat(),
       'baselineCommit':BASE,'baselineTree':git('rev-parse',BASE+'^{tree}').decode().strip(),
-      'testedSources':before,'sourceStableDuringRun':stable,
+      'testedSources':before,'sourceStableDuringRun':stable,'jobTimeoutSeconds':args.timeout_seconds,
       'passed':stable and all(r['passed'] for r in reports),'jobs':sorted(reports,key=lambda r:r['id']),
       'native':{k:'not-executed' for k in ['freshCS6Compiler','candidateSWF','FP20Timing','HostXunit','HostMouseE2E','nativePerformance','humanVisual','runtimePromotion']}}
     (out/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')

@@ -206,8 +206,8 @@ def main():
     document = (root / "DOMDocument.xml").read_bytes()
     output, tracks, author, doc = render(source, document)
     tests = self_test(source, document) if args.self_test else None
-    paths = {str(path): {"sha256": sha256(data).hexdigest(), "bytes": len(data)} for path, data in output.items()}
-    manifest = {"schema": 1, "generator": str(Path(__file__).resolve().relative_to(REPO)),
+    paths = {path.as_posix(): {"sha256": sha256(data).hexdigest(), "bytes": len(data)} for path, data in output.items()}
+    manifest = {"schema": 1, "generator": Path(__file__).resolve().relative_to(REPO).as_posix(),
                 "generatorSha256": sha256(Path(__file__).read_bytes()).hexdigest(),
                 "parentGeneratorSha256": sha256((HERE / "build_long_gun_pose_table.ps1").read_bytes()).hexdigest(),
                 "normalizedAuthorSha256": sha256(author).hexdigest(), "normalizedDocumentSha256": sha256(doc).hexdigest(),
