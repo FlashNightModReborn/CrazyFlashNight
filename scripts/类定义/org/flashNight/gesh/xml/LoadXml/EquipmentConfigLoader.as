@@ -136,6 +136,7 @@ class org.flashNight.gesh.xml.LoadXml.EquipmentConfigLoader extends BaseXMLLoade
                 var tierMappings:Object = tierSystem.TierMapping;
                 var tierNameToKey:Object = {};
                 var tierToMaterial:Object = {};
+                var tierPriceDelta:Object = {};
 
                 if (!(tierMappings instanceof Array)) {
                     tierMappings = [tierMappings];
@@ -146,11 +147,19 @@ class org.flashNight.gesh.xml.LoadXml.EquipmentConfigLoader extends BaseXMLLoade
                     if (mapping.name && mapping.key && mapping.material) {
                         tierNameToKey[mapping.name] = mapping.key;
                         tierToMaterial[mapping.key] = mapping.material;
+                        if (mapping.priceDelta !== undefined && mapping.priceDelta !== null
+                                && mapping.priceDelta !== "" && typeof mapping.priceDelta != "boolean") {
+                            var delta:Number = Number(mapping.priceDelta);
+                            if (!isNaN(delta) && isFinite(delta) && delta >= 0) {
+                                tierPriceDelta[mapping.name] = Math.floor(delta);
+                            }
+                        }
                     }
                 }
 
                 result.tierNameToKeyDict = tierNameToKey;
                 result.tierToMaterialDict = tierToMaterial;
+                result.tierPriceDeltaDict = tierPriceDelta;
                 trace("EquipmentConfigLoader: 成功解析 TierMapping，共 " + tierMappings.length + " 个进阶等级");
             }
 

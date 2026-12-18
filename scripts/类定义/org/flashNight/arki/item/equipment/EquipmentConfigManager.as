@@ -65,6 +65,13 @@ class org.flashNight.arki.item.equipment.EquipmentConfigManager {
     // 进阶材料->进阶名称反向字典
     private static var _tierMaterialToNameDict:Object = null;
 
+    // 进阶名称->累计有效标价增量字典（k=1.00 对齐标准合成造价；XML 显式配置优先）
+    private static var _tierPriceDeltaDict:Object = {
+        二阶: 26000,
+        三阶: 109000,
+        四阶: 329000
+    };
+
     // tierDataList
     private static var _tierDataList:Array = ["data_2", "data_3", "data_4", "data_ice", "data_fire"];
 
@@ -133,6 +140,11 @@ class org.flashNight.arki.item.equipment.EquipmentConfigManager {
         // 4. 加载 tierToMaterialDict
         if (configData.tierToMaterialDict != null) {
             _tierToMaterialDict = configData.tierToMaterialDict;
+        }
+
+        // 4.5 加载 tierPriceDeltaDict
+        if (configData.tierPriceDeltaDict != null) {
+            _tierPriceDeltaDict = configData.tierPriceDeltaDict;
         }
 
         // 5. 加载 defaultTierDataDict
@@ -282,6 +294,13 @@ class org.flashNight.arki.item.equipment.EquipmentConfigManager {
     }
 
     /**
+     * 获取进阶名称到累计有效标价增量的字典
+     */
+    public static function getTierPriceDeltaDict():Object {
+        return _tierPriceDeltaDict;
+    }
+
+    /**
      * 根据进阶键获取材料名称
      */
     public static function getTierMaterial(tierKey:String):String {
@@ -354,6 +373,7 @@ class org.flashNight.arki.item.equipment.EquipmentConfigManager {
             materialToTierDict: _materialToTierDict,
             tierNameToMaterialDict: _tierNameToMaterialDict,
             tierMaterialToNameDict: _tierMaterialToNameDict,
+            tierPriceDeltaDict: _tierPriceDeltaDict,
             tierDataList: _tierDataList,
             defaultTierDataDict: _defaultTierDataDict,
             rifleConversionProfiles: _rifleConversionProfiles,

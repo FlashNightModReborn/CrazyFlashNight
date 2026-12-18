@@ -174,10 +174,95 @@ class org.flashNight.arki.item.equipment.TierSystem {
 
         // 应用进阶数据
         applyTierDataToItem(itemData, tierData, tierKey);
+        var effectivePrice:Number = resolveEffectivePrice(itemData, tier, config);
+        if (!isNaN(effectivePrice)) {
+            itemData.price = effectivePrice;
+        }
 
         if (_debugMode) {
             trace("[TierSystem] 已应用进阶 '" + tier + "' 到装备");
         }
+    }
+
+    /**
+     * 解析指定进阶相对基础标价的累计有效标价增量。
+     * 优先使用 TierMapping 显式声明的 priceDelta（含 0）；未声明时回退到对应进阶材料标价。
+     * 仅由进阶配置决定，不混入普通可拆卸配件，也不修改原始目录数据。
+     *
+     * @param tier 进阶名称
+     * @param config 配置对象或 null（null 时使用全局配置）
+     * @return 非负整数增量，无法解析时返回 0
+     */
+    public static function resolveTierPriceDelta(tier:String, config:Object):Number {
+        if (!tier) return 0;
+
+        var priceDeltaDict:Object;
+        var tierNameToMaterial:Object;
+        var tierNameToKey:Object;
+        var tierToMaterial:Object;
+
+        if (config != null) {
+            priceDeltaDict = config.tierPriceDeltaDict;
+            tierNameToMaterial = config.tierNameToMaterialDict;
+            tierNameToKey = config.tierNameToKeyDict;
+            tierToMaterial = config.tierToMaterialDict;
+        } else {
+            priceDeltaDict = EquipmentConfigManager.getTierPriceDeltaDict();
+            tierNameToMaterial = EquipmentConfigManager.getTierNameToMaterialDict();
+            tierNameToKey = EquipmentConfigManager.getTierNameToKeyDict();
+            tierToMaterial = EquipmentConfigManager.getTierToMaterialDict();
+        }
+
+        if (priceDeltaDict != null) {
+            var rawDelta = priceDeltaDict[tier];
+            if (rawDelta !== undefined && rawDelta !== null && rawDelta !== ""
+                    && typeof rawDelta != "boolean") {
+                var configured:Number = Number(rawDelta);
+                if (!isNaN(configured) && isFinite(configured) && configured >= 0) {
+                    return Math.floor(configured);
+                }
+            }
+        }
+
+        var materialName:String = tierNameToMaterial != null ? tierNameToMaterial[tier] : null;
+        if (!materialName && tierNameToKey != null && tierToMaterial != null) {
+            var tierKey:String = tierNameToKey[tier];
+            if (tierKey) materialName = tierToMaterial[tierKey];
+        }
+        if (materialName && ItemUtil.itemDataDict != null) {
+            var matData:Object = ItemUtil.getRawItemData(materialName);
+            if (matData != null) {
+                var rawMatPrice = matData.price;
+                if (rawMatPrice !== undefined && rawMatPrice !== null && rawMatPrice !== ""
+                        && typeof rawMatPrice != "boolean") {
+                    var matPrice:Number = Number(rawMatPrice);
+                    if (!isNaN(matPrice) && isFinite(matPrice) && matPrice > 0) {
+                        return Math.floor(matPrice);
+                    }
+                }
+            }
+        }
+        return 0;
+    }
+
+    /**
+     * 解析装备在指定进阶下的有效标价（基础标价 + 累计进阶增量）。
+     * 基础标价缺失、非数值或为负时返回 NaN，避免改写无价/测试占位对象。
+     */
+    public static function resolveEffectivePrice(itemData:Object, tier:String, config:Object):Number {
+        if (!itemData) return Number.NaN;
+        var rawPrice = itemData.price;
+        if (rawPrice === undefined || rawPrice === null || rawPrice === ""
+                || typeof rawPrice == "boolean") {
+            return Number.NaN;
+        }
+        var basePrice:Number = Number(rawPrice);
+        if (isNaN(basePrice) || !isFinite(basePrice) || basePrice < 0) {
+            return Number.NaN;
+        }
+        var baseInt:Number = Math.floor(basePrice);
+        if (!tier) return baseInt;
+        return baseInt + resolveTierPriceDelta(tier, config);
     }
 
     /**
@@ -190,7 +275,8 @@ class org.flashNight.arki.item.equipment.TierSystem {
             for (var prop:String in tierData) {
                 // 跳过非数据属性
                 if (prop == "icon" || prop == "displayname" ||
-                    prop == "description" || prop == "skill" || prop == "lifecycle") {
+                    prop == "description" || prop == "skill" || prop == "lifecycle" ||
+                    prop == "price" || prop == "priceDelta") {
                     continue;
                 }
                 itemData.data[prop] = tierData[prop];

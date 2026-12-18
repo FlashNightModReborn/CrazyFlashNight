@@ -37,10 +37,10 @@ function loadStaticClass(file, exports, context) {
 function fixture() {
   const calls = [];
   const state = {ready:true, records:[{kind:'drop', dropType:'enemy', enemyType:'enemy.known', variants:[{unused:true}], probability:20}]};
-  const item = {name:'test.gun', displayname:'配置名', icon:'base.icon', type:'武器', use:'长枪',
+  const item = {name:'test.gun', displayname:'配置名', icon:'base.icon', price:900, type:'武器', use:'长枪',
     weapontype:'霰弹枪', data:{power:100, bullet:'普通子弹', level:2, modslot:2}};
   const mod = {name:'test.mod', grantsUseDict:{手枪:true}, stats:{}, subweapon:{name:'副武器'}};
-  const calculated = {displayname:'真实涂装名', icon:'real.icon', use:'长枪', weapontype:'霰弹枪',
+  const calculated = {displayname:'真实涂装名', icon:'real.icon', price:26900, use:'长枪', weapontype:'霰弹枪',
     description:'真实实例说明', data:{power:333, bullet:'穿刺子弹', level:2, modslot:2},
     lifecycle:{lamp:{__modName:'test.mod', init:{initRoutines:'装备光源初始化', initParam:{kind:'flashlight'}}}},
     transactionJournal:{secret:'never send'}, elite:{power:999}};
@@ -55,6 +55,8 @@ function fixture() {
   const registry = {
     getModDict:() => equipment.modDict,
     getModDataByDisplayName:name => name === 'display.mod' ? mod : null,
+    activeMods:(name, mods) => mods || [],
+    isDormantForHost:() => false,
     buildItemUseLookup:(use, type, granted) => { calls.push(['lookup',use,type,plain(granted)]); return {use,type,granted}; },
     matchUseSwitchAll:(value, lookup) => { calls.push(['use',value.name,lookup.type]); return [{name:'weapontype:霰弹枪',_isDefault:false,override:{power:222}}]; },
     matchBulletSwitchAll:(value, bullet) => { calls.push(['bullet',value.name,bullet]); return [{name:'normal',multiplier:{power:0.2}}]; },
@@ -88,6 +90,7 @@ test('real calculated values, baseline, branch decisions and narrow identity sur
   assert.equal(input.projection.baselineData.power,100);
   assert.equal(input.projection.levelMultiplier,1.75);
   assert.equal(input.projection.calculated.icon,'real.icon');
+  assert.equal(input.projection.calculated.price,26900);
   assert.equal(input.projection.calculated.lifecycle.lamp.__modName,'test.mod');
   assert.equal(input.projection.calculated.transactionJournal,undefined);
   assert.equal(input.projection.calculated.elite,undefined);

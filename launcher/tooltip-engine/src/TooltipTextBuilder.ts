@@ -299,10 +299,14 @@ namespace TooltipEngine {
             var value: any = baseItem && baseItem.value ? baseItem.value : (externalValue ? externalValue : 1);
             var upgradeLevel: any = value.level ? value.level : 1;
             var displayName: string = item.displayname;
+            var displayPrice: any = item.price;
             if (baseItem && as2NotEqual(baseItem.getData, undefined)) {
                 var calculatedData: any = baseItem.getData();
                 if (calculatedData && calculatedData.displayname !== undefined) {
                     displayName = calculatedData.displayname;
+                }
+                if (calculatedData && calculatedData.price !== undefined) {
+                    displayPrice = calculatedData.price;
                 }
             }
             var result: any = [];
@@ -314,7 +318,7 @@ namespace TooltipEngine {
                     result.push(TooltipConstants.LBL_WEAPON_TYPE, "：", item.weapontype, "<BR>");
                 }
             }
-            result.push("$", item.price, "<BR>");
+            result.push("$", displayPrice, "<BR>");
             if (as2Greater(upgradeLevel, 1) && (as2Equal(item.type, ItemUseTypes.TYPE_WEAPON) || as2Equal(item.type, ItemUseTypes.TYPE_ARMOR))) {
                 var levelMultiplier: number = ctx.projection.levelMultiplier;
                 if (levelMultiplier && !as2IsNaN(levelMultiplier)) {

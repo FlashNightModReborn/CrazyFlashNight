@@ -3816,10 +3816,14 @@ var TooltipEngine;
             var value = baseItem && baseItem.value ? baseItem.value : (externalValue ? externalValue : 1);
             var upgradeLevel = value.level ? value.level : 1;
             var displayName = item.displayname;
+            var displayPrice = item.price;
             if (baseItem && TooltipEngine.as2NotEqual(baseItem.getData, undefined)) {
                 var calculatedData = baseItem.getData();
                 if (calculatedData && calculatedData.displayname !== undefined) {
                     displayName = calculatedData.displayname;
+                }
+                if (calculatedData && calculatedData.price !== undefined) {
+                    displayPrice = calculatedData.price;
                 }
             }
             var result = [];
@@ -3831,7 +3835,7 @@ var TooltipEngine;
                     result.push(TooltipEngine.TooltipConstants.LBL_WEAPON_TYPE, "：", item.weapontype, "<BR>");
                 }
             }
-            result.push("$", item.price, "<BR>");
+            result.push("$", displayPrice, "<BR>");
             if (TooltipEngine.as2Greater(upgradeLevel, 1) && (TooltipEngine.as2Equal(item.type, TooltipEngine.ItemUseTypes.TYPE_WEAPON) || TooltipEngine.as2Equal(item.type, TooltipEngine.ItemUseTypes.TYPE_ARMOR))) {
                 var levelMultiplier = ctx.projection.levelMultiplier;
                 if (levelMultiplier && !TooltipEngine.as2IsNaN(levelMultiplier)) {

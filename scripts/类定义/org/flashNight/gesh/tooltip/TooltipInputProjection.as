@@ -21,7 +21,7 @@ import org.flashNight.gesh.string.StringUtils;
 class org.flashNight.gesh.tooltip.TooltipInputProjection {
     private static var _bladeCounts:Object = {};
     private static var CALCULATED_FIELDS:Array = [
-        "description", "displayname", "icon", "use", "weapontype", "actiontype",
+        "description", "displayname", "icon", "price", "use", "weapontype", "actiontype",
         "data", "skill", "subweapon", "lifecycle"
     ];
     private static var VALUE_FIELDS:Array = [

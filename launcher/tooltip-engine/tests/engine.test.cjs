@@ -55,13 +55,19 @@ test('source-defined formatter assertions keep null, zero and float-tail distinc
 
 test('effective instance values, title and icon remain separate from base catalog', () => {
     const c = catalog(); const i = input(c, 'gun', { value: { level: 2, tier: '冷凝' }, projection: {
-        calculated: { ...c.items.gun, displayname: '实际涂装枪', icon: '涂装图标', data: { ...c.items.gun.data, power: 151, weight: 30.2 } }, levelMultiplier: 1.5
+        calculated: { ...c.items.gun, displayname: '实际涂装枪', icon: '涂装图标', price: 329900, data: { ...c.items.gun.data, power: 151, weight: 30.2 } }, levelMultiplier: 1.5
     }});
     const r = E.buildProjection(i, c);
     assert.equal(r.document.title, '[冷凝]实际涂装枪');
     assert.equal(r.document.icon.name, '涂装图标');
+    assert.ok(r.introHTML.includes('$329900<BR>'));
     assert.match(r.introHTML, /151/); assert.match(r.introHTML, /100 \+ 51/); assert.match(r.introHTML, /\+50%/);
     assert.equal(c.items.gun.data.power, 100);
+    const basePrice = c.items.gun.price;
+    const zeroPrice = E.buildProjection(input(c, 'gun', { projection: { calculated: { ...c.items.gun, price: 0 } } }), c);
+    assert.ok(zeroPrice.introHTML.includes('$0<BR>'));
+    const fallbackPrice = E.buildProjection(input(c, 'gun', { projection: { calculated: { data: { ...c.items.gun.data } } } }), c);
+    assert.ok(fallbackPrice.introHTML.includes('$' + basePrice + '<BR>'));
 });
 
 test('Inventory explicit display identity preserves the prior no-dedupe edge', () => {

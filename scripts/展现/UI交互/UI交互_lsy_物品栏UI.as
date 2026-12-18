@@ -27,11 +27,18 @@ _root.物品UI函数.计算售卖总价 = function(item, 数量) {
 
 	if (!item || !item.name) return result;
 	var itemData = ItemUtil.getRawItemData(item.name);
-	if (!itemData || !itemData.price) return result;
-	// 61计划的所有单卖/批售共用此报价，强化与档级材料不再产生循环套现收益。
-	if (org.flashNight.arki.scene.Cf6Type61Service.isActive()
-			&& (itemData.type == "武器" || itemData.type == "防具")) {
-		result.基础价格 = Math.floor(Number(itemData.price) * 数量 * 0.25);
+	if (!itemData || itemData.price === undefined || itemData.price === null
+			|| itemData.price === "" || typeof itemData.price == "boolean") return result;
+	var rawPrice:Number = Number(itemData.price);
+	if (isNaN(rawPrice) || !isFinite(rawPrice) || rawPrice < 0) return result;
+	var 单价:Number = Math.floor(rawPrice);
+	var isEquipment:Boolean = (itemData.type == "武器" || itemData.type == "防具");
+	// 61计划与修理大学的所有单卖/批售共用此报价，强化与进阶材料不再产生循环套现收益。
+	var bookRun:Object = _root._saveExt.bookRun;
+	var repairCampusLocked:Boolean = bookRun != null && bookRun.bookId === "repair-campus"
+		&& bookRun.outcome === "active" && bookRun.slot === String(_root.savePath);
+	if ((org.flashNight.arki.scene.Cf6Type61Service.isActive() || repairCampusLocked) && isEquipment) {
+		result.基础价格 = Math.floor(单价 * 数量 * 0.25);
 		result.总价 = result.基础价格;
 		result.原总价 = result.基础价格;
 		return result;
@@ -41,28 +48,21 @@ _root.物品UI函数.计算售卖总价 = function(item, 数量) {
 		result.售卖倍率 += _root.主角被动技能.口才.等级 * 0.025;
 	}
 
-	var 单价 = parseInt(itemData.price);
-	result.基础价格 = Math.floor(单价 * 数量 * result.售卖倍率);
-	result.总价 = result.基础价格;
-	result.原总价 = Math.floor(单价 * 数量 * 0.25);
-
-	if (item.value && item.value.tier) {
-		var tierMaterialName = EquipmentUtil.tierNameToMaterialDict[item.value.tier];
-		if (tierMaterialName) {
-			var tierMaterialData = ItemUtil.getRawItemData(tierMaterialName);
-			if (tierMaterialData && tierMaterialData.price) {
-				var tierPrice = parseInt(tierMaterialData.price);
-				if (!isNaN(tierPrice)) {
-					result.tier价格 = Math.floor(tierPrice * result.售卖倍率);
-					result.总价 += result.tier价格;
-					result.原总价 += Math.floor(tierPrice * 0.25);
-				}
-			}
-		}
+	var tierDelta:Number = 0;
+	if (isEquipment && item.value && item.value.tier) {
+		tierDelta = org.flashNight.arki.item.equipment.TierSystem.resolveTierPriceDelta(item.value.tier, null);
 	}
+	var 有效单价:Number = 单价 + tierDelta;
+	if (isNaN(有效单价) || !isFinite(有效单价) || !(有效单价 > 0)) return result;
+
+	result.基础价格 = Math.floor(单价 * 数量 * result.售卖倍率);
+	var 有效基础总价:Number = Math.floor(有效单价 * 数量 * result.售卖倍率);
+	result.tier价格 = 有效基础总价 - result.基础价格;
+	result.总价 = 有效基础总价;
+	result.原总价 = Math.floor(有效单价 * 数量 * 0.25);
 
 	if (item.value && item.value.level && item.value.level > 1) {
-		result.强化收益 = this.计算强化收益(result.基础价格, item.value.level);
+		result.强化收益 = this.计算强化收益(有效基础总价, item.value.level);
 		result.总价 += result.强化收益;
 	}
 	return result;
