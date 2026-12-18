@@ -97,6 +97,7 @@ class org.flashNight.arki.unit.UnitComponent.Routing.RoutingLifecycle {
             var needReset:Boolean = RoutingLifecycleCore.shouldResetOnEndCleanup(targetUnit.状态, excluded);
             if (needReset) {
                 targetUnit.temp_y = 0;
+                org.flashNight.arki.unit.Action.Skill.ComboExecution.resetChainCommands(targetUnit);
             }
             targetUnit.UpdateBigSmallState(endState, endState);
             targetUnit.根据模式重新读取武器加成(targetUnit.攻击模式);
@@ -207,6 +208,7 @@ class org.flashNight.arki.unit.UnitComponent.Routing.RoutingLifecycle {
             unit.__preserveFloatFlagOnUnload = "技能浮空";
         }
 
+        org.flashNight.arki.unit.Action.Skill.ComboExecution.resetChainCommands(unit);
         unit.动画完毕();
         man.removeMovieClip();
 

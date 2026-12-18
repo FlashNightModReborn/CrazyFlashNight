@@ -7,6 +7,41 @@ import org.flashNight.arki.component.Buff.BuffManager;
  * 不订阅无身份 skillEnd，不新增逐帧任务、600/700 帧看门狗或第二套连招历史。
  */
 class org.flashNight.arki.unit.Action.Skill.ComboExecution {
+    /** 单次攻击链内限制切入一次的受限招式族（切招重挂容器不刷新额度）。 */
+    private static var chainFamilies:Object = {
+        次元斩:"次元斩", 追地祀:"次元斩",
+        十六夜月华:"十六夜月华", 千山破晓钟:"十六夜月华", 双龙连斩:"十六夜月华",
+        日曜三段突:"十六夜月华", 迅捷连斩:"十六夜月华",
+        粉碎切割:"粉碎切割", 狂乱龙卷:"粉碎切割", 双旋轮切:"粉碎切割", 疾空旋风破:"粉碎切割"
+    };
+
+    public static function chainFamily(actionName:String):String {
+        var name:String = ComboEligibility.canonicalName(actionName);
+        var family = chainFamilies[name];
+        return typeof family == "string" ? String(family) : "";
+    }
+
+    public static function canEnterChainCommand(unit:Object, actionName:String):Boolean {
+        if (!unit) return false;
+        var family:String = chainFamily(actionName);
+        if (family == "") return true;
+        return !(unit.__comboChainUsed != null && unit.__comboChainUsed[family] === true);
+    }
+
+    public static function recordChainCommand(unit:Object, actionName:String, fromCommand:Boolean):Void {
+        if (!unit || fromCommand !== true) return;
+        var family:String = chainFamily(actionName);
+        if (family == "") return;
+        if (unit.__comboChainUsed == null) unit.__comboChainUsed = {};
+        unit.__comboChainUsed[family] = true;
+    }
+
+    public static function resetChainCommands(unit:Object):Void {
+        if (unit != null && unit.__comboChainUsed != null) {
+            delete unit.__comboChainUsed;
+        }
+    }
+
     public static function canRelease(unit:Object):Boolean {
         if (!unit || unit.__comboReleasePending != null) return false;
         var manager:BuffManager = unit.buffManager;
