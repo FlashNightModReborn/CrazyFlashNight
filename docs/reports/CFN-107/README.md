@@ -7,7 +7,9 @@
 | 冻结 main commit | `68bc44be588dd42e735ce3a078ad14bdcc0d2a24` |
 | 冻结 main tree | `14770cb701f75f30a3c1947734074a62505448e6` |
 | 独立分支 | `codex/cfn-107-pro-r0r6` |
-| 候选源码 commit / tree | 交付时写入本页源码身份，并由 Issue / Draft PR 登记最终文档 HEAD |
+| 已验证候选源码 commit | `0c9803bf45df19ed608c854fedfe697518ce161e` |
+| 已验证候选源码 tree | `1a370a5f0f42495f1941ac118efe74d4eac9816f` |
+| 最终交付 HEAD | 仅在上述源码后补文档与证据；完整 HEAD / tree 由 Draft PR 与 Issue 回执登记 |
 | 原生构建及正式发布 | 未执行；没有使用开发机、修改 SWF、合并 main 或关闭 Issue |
 
 ## 交付结论
@@ -94,9 +96,23 @@ python tools/cfn-107/cloud-verify.py --output ../cfn107-cloud-final
 node tools/cfn-107/rig-montage.js ../cfn107-rig.svg
 ```
 
-`cloud-verify.py` 不构建 SWF、不连接开发机；记录测试前后源码身份、每个命令和 exit code、每组独立证据、baseline commit/tree 及明确的 native 未执行字段。`sourceStableDuringRun=false` 或任一 gate 失败均整体失败，不能只截最后几行通过输出。完整结果摘要在交付记录中冻结。
+`cloud-verify.py` 不构建 SWF、不连接开发机；记录测试前后源码身份、每个命令和 exit code、每组独立证据、baseline commit/tree 及明确的 native 未执行字段。`sourceStableDuringRun=false` 或任一 gate 失败均整体失败，不能只截最后几行通过输出。本轮固定源码的 **33 项全部通过**，`sourceStableDuringRun=true`；完整命令、源指纹、每项结果与日志指纹见 [CLOUD_EVIDENCE.json](CLOUD_EVIDENCE.json)。
 
 专项包括生产 AS2 方法体的运动学/双手/路由/装扮/目镜/回执/输入，移除关键保护的负控，冻结基线枪械生命周期，现役 timer/cadence/warmup/spread，XFL 确定性/角色/路径负控，BOM/声明擦除后的全文件 shape，以及模块/折叠帧/拓扑/文档 gate。声明擦除的 JavaScript 运行不等价于 AS2 编译，更不等价于 AVM1 的同路径引用和 load flush。
+
+| 核心专项 | 已执行结果 |
+| --- | --- |
+| Cowboy/共用运动学 | 15 cases / 464 checks，5 个负控 |
+| 四态持久路由与装扮 | 12 cases / 184 checks，4 个负控；包含 10,080 组聚合姿态网格 |
+| 目镜与真实发射回执 | 24 cases / 1,558 assertions，5 个负控 |
+| 真实 Aim × 两种 rig 集成 | 8 cases / 68 checks |
+| Host 指针 AS2 端口 | 14 cases，4 个负控；不等于 Host C# 或鼠标 E2E |
+| 原生观察器/回放器自证 | 110 assertions，24 个负控；不等于原生观察结果 |
+| 源资产与作者轨 | 四态 8 项输出一致；67 checks / 7 个资产负控；Cowboy 76 keys / 4 个源漂移负控 |
+| 既有射击与生命周期 | cadence 33 cases / 434 assertions；生命周期候选与冻结基线各 26 cases；timer、warmup、spread、搓招、装扮、拖拽及输入专项均通过 |
+| 资产闭包 | 185 份精确冻结符号，0 相关读取失败；12 份候选资产独立指纹 |
+
+上述项目属于 33 个独立执行命令，不把内部网格点累计包装成原生测试数量。交付时另核对 12 个候选资产指纹与测试树一致；补齐稀疏检出遗漏的冻结 runtime manifest 文本后，无参全量 `validate-doc-governance.js` 也通过，未构建或修改运行时二进制。领取后 main 曾前进到 `14b46c2fb7b0b3d8a02cdf5f24b811cd70d353d0`（#474）；20 个变动路径与本候选无交集，没有将其混入冻结基线。
 
 两处旧测试夹具已按冻结源码修正：shoot fixture 缺 `__gunShotBindings`（AS2 未定义链宽容而 JS 抛错）；firearm lifecycle fixture 缺新增 ComboExecution 外部端口，并把任何 `--source-ref` 都误当旧 wall-clock 实现。均先在基线复现后修正测试适配，不改生产逻辑以迎合 JS。
 

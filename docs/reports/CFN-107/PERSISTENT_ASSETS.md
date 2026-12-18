@@ -119,7 +119,7 @@ Cowboy 原长枪 holder 直接 attach 装扮，没有 `长枪_引用` 登记。�
 
 可重跑入口 [inventory-assets.py](../../../tools/cfn-107/inventory-assets.py) 复用现役 `tools/fire-cadence/inventory-xfl.py` 的完整 CDATA/引用读取和 `inventory_text.py` 解码；新函数 `extract_document` 仅允许同一解析器读取精确 git blob。完整 `git ls-tree` 定位候选，稀疏缺件通过冻结 `git show`/有界 blob 批读取，不复制全仓或将全部美术物化。
 
-本次冻结树中 `flashswf/` 与主 XFL 工程下 XML 索引 **85,292**。广域工作树扫描为 **6,782 个已物化、78,510 个未物化、0 解码错误**，它是单独的 `broadHeadCommit` 观察值，后续候选提交可增加计数；不是冻结树内容全审。78,510 个无关/未审文件不等于 #107 迁移欠账。
+本次冻结树中 `flashswf/` 与主 XFL 工程下 XML 索引 **85,292**。广域工作树扫描为 **6,788 个已物化、78,510 个未物化、0 解码错误**，它是单独的 `broadHeadCommit` 观察值，后续候选提交可增加计数；不是冻结树内容全审。78,510 个无关/未审文件不等于 #107 迁移欠账。
 
 完整树选择 75 个主角/四态/共享动画源，再按控制与装扮 holder 的限定引用闭包读到 **185 个冻结源符号**；其中 **126 个**在稀疏工作树外读取，另有 **6 个**冻结发布元数据/FLA 输入在稀疏工作树外读取。五个命名主角根、八个上身源全部实读，相关读取失败为零。185 不是加入候选 guide 得到的数量；新增候选资产另列。逐符号路径、blob、SHA-256、帧、标签、直接引用和迁移分类见 [ASSET_SYMBOLS.json](ASSET_SYMBOLS.json)，完整帧脚本合同由工具输出 `player-and-upper-contracts.json`。
 

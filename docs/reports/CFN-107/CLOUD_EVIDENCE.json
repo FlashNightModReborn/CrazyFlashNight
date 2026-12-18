@@ -1,0 +1,2073 @@
+{
+  "schema": "cfn107-cloud-delivery-evidence.v1",
+  "workOrder": "CFN-107-PRO-R0R6",
+  "workOrderUrl": "https://github.com/FlashNightModReborn/CrazyFlashNight/issues/107#issuecomment-7830605640",
+  "baselineCommit": "68bc44be588dd42e735ce3a078ad14bdcc0d2a24",
+  "baselineTree": "14770cb701f75f30a3c1947734074a62505448e6",
+  "testedSourceCommit": "0c9803bf45df19ed608c854fedfe697518ce161e",
+  "testedSourceTree": "1a370a5f0f42495f1941ac118efe74d4eac9816f",
+  "branch": "codex/cfn-107-pro-r0r6",
+  "capturedAt": "2026-12-18T05:44:56.579710+00:00",
+  "passed": true,
+  "jobCount": 33,
+  "sourceStableDuringRun": true,
+  "sourceIdentity": {
+    "head": "0c9803bf45df19ed608c854fedfe697518ce161e",
+    "tree": "1a370a5f0f42495f1941ac118efe74d4eac9816f",
+    "branch": "codex/cfn-107-pro-r0r6",
+    "statusSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "changedInputs": [
+      {
+        "path": ".gitattributes",
+        "sha256": "68b337f55eb0aff9defb82cb6fb6d33fa1d01063ef7e2093af5dc0e9611758f8"
+      },
+      {
+        "path": ".workbuddy/memory/MEMORY.md",
+        "sha256": "1f872887b0d82e13770a60a4ed3db2ce219c33c32304f63cc9b4afbe5ae4693e"
+      },
+      {
+        "path": "data/items/asset_source_map.xml",
+        "sha256": "b525eee27db0094c4f0e394bffb0eae1b63fb2a5275e799829ee6a033d0aa42d"
+      },
+      {
+        "path": "docs/reports/CFN-107/ASSET_SYMBOLS.json",
+        "sha256": "2b1764bcad693911b45dc07edf01636c63383af221c8b24f4880583a19fae0fe"
+      },
+      {
+        "path": "docs/reports/CFN-107/KINEMATICS.md",
+        "sha256": "fd7f5bd2f86f4bb4bc7ed3314fad155324d272248ee3a6306d2d02c713cc9511"
+      },
+      {
+        "path": "docs/reports/CFN-107/NATIVE_HANDOFF.md",
+        "sha256": "087ca2c3c264876fa345088179f1e810f281ca89543d8fc9887106035131686a"
+      },
+      {
+        "path": "docs/reports/CFN-107/NATIVE_PROBE.md",
+        "sha256": "3f2038aa064856a83367f6cce9dda01531b4adc3780c37bcbb1b7cfd450a3881"
+      },
+      {
+        "path": "docs/reports/CFN-107/PERSISTENT_ASSETS.md",
+        "sha256": "bfe94da6c94ceea2a6b35e5c2053b9e46d0236afa192e5b7a674a264b3e5940f"
+      },
+      {
+        "path": "docs/reports/CFN-107/POINTER_AUTHORITY.md",
+        "sha256": "173ba0dd31a1a6049beb06e4158b3ee88f07b18904c8efcaeacdd6588d7620ed"
+      },
+      {
+        "path": "docs/reports/CFN-107/README.md",
+        "sha256": "d80372df431eb421e23f764f832dc9d4e5a8dc01859d00a276e159323ebd3cdf"
+      },
+      {
+        "path": "docs/reports/CFN-107/cowboy-geometry.svg",
+        "sha256": "1ee399e19d4793c6648a4275cdde48386b303647aa22cd1cde28e5a9a9b08167"
+      },
+      {
+        "path": "docs/枪械射击姿态容器化-目标范围与分期草案-2026-09-20.md",
+        "sha256": "2288d6a3f69552bd83c42ef1512195ba05ec6ca8aebdc270442dc1847a915830"
+      },
+      {
+        "path": "flashswf/arts/new/cowboy_utils/build_long_gun_author_guides.py",
+        "sha256": "e213e8eb02df345167da760b97068e37c2d0bf7c5c83783001fc44f0cea065a7"
+      },
+      {
+        "path": "flashswf/arts/new/cowboy_utils/build_long_gun_pose_table.ps1",
+        "sha256": "1087150b78eaec0f89060c7ab454a7c04e0f164f9122f1c2392aaf1b30ddf54d"
+      },
+      {
+        "path": "flashswf/arts/new/cowboy_utils/long_gun_author_guides.manifest.json",
+        "sha256": "9574cf1a2e7aba87aeff45e42f3b2719c59219a3a992f23cc17e1cd469771dbc"
+      },
+      {
+        "path": "flashswf/arts/new/素材库-牛仔支线/DOMDocument.xml",
+        "sha256": "7061ee2073e33679ccd2b7f99258d6e31ce595879937ba45145bceda24d7eb51"
+      },
+      {
+        "path": "flashswf/arts/new/素材库-牛仔支线/LIBRARY/主角模板牛仔/动作/CFN107-姿态基准.xml",
+        "sha256": "cc2a68bfccb1b04405043589eeaa386826a1e824f48c8fcf9fb5a4bb57ce5f49"
+      },
+      {
+        "path": "flashswf/arts/new/素材库-牛仔支线/LIBRARY/主角模板牛仔/动作/长枪动作模板.xml",
+        "sha256": "49a0292faa29657c29cf0e077997a7daa25e41c8c3b5862e7589da62fc9f0a82"
+      },
+      {
+        "path": "flashswf/arts/new/素材库-牛仔支线/LIBRARY/主角模板牛仔/长枪.xml",
+        "sha256": "8443a724c3f551149853199fae48ad3f0ff18fe2d96a25d2c772347bf6800df1"
+      },
+      {
+        "path": "flashswf/arts/things0/DOMDocument.xml",
+        "sha256": "31b7c7ee09350e8b4e7f193f4b10ad116939c60b34bc6080a83a1b335c026c2a"
+      },
+      {
+        "path": "flashswf/arts/things0/LIBRARY/CFN107/AuthorPoseAnchor.xml",
+        "sha256": "440ff83715cbdb21bf7b51f98ba095fe9e0cccddf2559db5cfbe838408e8b1ce"
+      },
+      {
+        "path": "flashswf/arts/things0/LIBRARY/CFN107/持枪容器-双枪.xml",
+        "sha256": "caea26824f288fbbe479353c824036e13c26f556c8f2a05a3dc0d9983ab0419c"
+      },
+      {
+        "path": "flashswf/arts/things0/LIBRARY/CFN107/持枪容器-手枪.xml",
+        "sha256": "805e483ceac534b6a84c1e7d080719bfa173dc2d19232f6de9d2d621c38a9b5d"
+      },
+      {
+        "path": "flashswf/arts/things0/LIBRARY/CFN107/持枪容器-手枪2.xml",
+        "sha256": "5a60c8554ed674f0ae98356cd43c5ecb1fb0eb0dd3838cddacbe82fdf100321c"
+      },
+      {
+        "path": "flashswf/arts/things0/LIBRARY/CFN107/持枪容器-长枪.xml",
+        "sha256": "2c767660a9337d49a7a443ea449b787bfc21cf60a2942a53cd78ebf0a8608415"
+      },
+      {
+        "path": "launcher/README.md",
+        "sha256": "2fc82746ed78f58731a9269e795362bb78c3befedfa9226b834a5fe024b21738"
+      },
+      {
+        "path": "launcher/contracts/window-topology.v1.json",
+        "sha256": "a5fccfdfa4102fbce67da6d0ba02d69913d198459db44cd4f29cc9bc2965c1e5"
+      },
+      {
+        "path": "launcher/src/Guardian/InputOwnership/SessionInputAuthority.Pointer.cs",
+        "sha256": "893123acf4135230625b293489c639aabbdd0e04663802065030c836386bbb9b"
+      },
+      {
+        "path": "launcher/src/Guardian/InputOwnership/SessionInputAuthority.WorldAim.cs",
+        "sha256": "b32fbf3dd5f228978827a4eb9fa7256aa8baca86f21876523e4f6dbdae580e2a"
+      },
+      {
+        "path": "launcher/src/Guardian/InputOwnership/SessionInputAuthority.cs",
+        "sha256": "2864fb36a5678c63e34e482ab9a19073fca6325ad344afa1091b4e68162989bb"
+      },
+      {
+        "path": "launcher/src/Guardian/WorldCompositor/WorldCompositionSurface.cs",
+        "sha256": "c4dcd7b767c79a96c7214c70180c450e350eded69209b35a19e5316079943683"
+      },
+      {
+        "path": "launcher/src/Guardian/WorldCompositor/WorldPointerMapper.cs",
+        "sha256": "cefc3e8065e5a4db923e8a8b519e215affe23305d839b0b724e59926b990e0e0"
+      },
+      {
+        "path": "launcher/tests/Guardian/WorldAimInputTests.cs",
+        "sha256": "adf2ffb3ba607b04eb9cc6e752a3326d673f00044d4360ab9318ec81e2c31ac2"
+      },
+      {
+        "path": "scripts/asLoader/asLoader_exclude.xml",
+        "sha256": "f2639018d905dc4435287f30da49a3aadd554421a09a3a297dc1ab895ee1eb1d"
+      },
+      {
+        "path": "scripts/asLoaderBootstrap/asLoaderBootstrap_exclude.xml",
+        "sha256": "8bfa1daeccf502be1259aa81ddb6a88a2cf39c6d045a00acbaf357fbda754121"
+      },
+      {
+        "path": "scripts/asLoaderModuleRoots/boot.as",
+        "sha256": "f07a51be0af644ef9839830f2a9c8f1ca21bcaca450113d4dd17a11dedfd22f3"
+      },
+      {
+        "path": "scripts/asLoaderModuleRoots/shared.as",
+        "sha256": "1e12fb6a86166daddc54ba7b20b58beb3cd3122b87bb5929f8a597249abeec74"
+      },
+      {
+        "path": "scripts/asLoaderShared/asLoaderShared_exclude.xml",
+        "sha256": "9a927839ee4c05bdc6d9c9154063cf301e48f923c640ae1bb64d77f5f0eba1c7"
+      },
+      {
+        "path": "scripts/run-gun-pose-contract-tests.ps1",
+        "sha256": "18e5f004bebfd416f6ac971a9ef785f405fa244dd696f0775a25abdb29adb34b"
+      },
+      {
+        "path": "scripts/test-runners/cfn-107/native-pose-probe.as",
+        "sha256": "a684da74351036148a78954c00bea5e68ee51f6e56937f6ea1faf2ce8f94ab36"
+      },
+      {
+        "path": "scripts/test-runners/gun-pose-contract/TestLoader.as.template",
+        "sha256": "db4eb21f2e50b7036f92e3f31450303c18c0757536704dbc80ed339b0f81640f"
+      },
+      {
+        "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/CowboyLongGunRig.as",
+        "sha256": "c21f8f347570f88c857a4b0bff491dc4904491a63c859d65f3e9080679071b54"
+      },
+      {
+        "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/GunPoseMath.as",
+        "sha256": "b26cee10e8e4c09a01824601d6afccb7f86ef3770e1fb4659bdf49b135cf0bda"
+      },
+      {
+        "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/GunRecoilState.as",
+        "sha256": "2e689c8d3bb4483515bb26a58d19c64a45568f4a82eba27c4c233b4482d6b27e"
+      },
+      {
+        "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/PersistentGunNativeTest.as",
+        "sha256": "4605c10fac84e76dda9bf9a8ed0b0182c204cd643be001c92afd9e1e59cf0e7b"
+      },
+      {
+        "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/PersistentGunRig.as",
+        "sha256": "b208d7bcf42951922158a3988cd50af22f64f1f240379e7dfed42554acf2fc70"
+      },
+      {
+        "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/PlayerGunPoseProfile.as",
+        "sha256": "b9b53ffbaa833113ad385bb84d16e61cbd216d83a9dbecda777b5c1b300fc486"
+      },
+      {
+        "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootCore.as",
+        "sha256": "0abb3bb70b9565a7624fe1ce1975de2383673a86c89cddcbf7ae2b81caef82c3"
+      },
+      {
+        "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/TacticalAimController.as",
+        "sha256": "b5dda897470b9b9dd745d08c465a66f2461348bd912bc101b78fb9d15a2b1194"
+      },
+      {
+        "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/WeaponFireCore.as",
+        "sha256": "dd3a503aa5eddc71c743e84fd96697d2ccee897145d51675a077c9d7a8be0b5d"
+      },
+      {
+        "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/tests/GunPoseContractTest.as",
+        "sha256": "c4cb5ba9852815223b37a24db7e53ab6586d9426baea1d21461e7d791b0cb6dd"
+      },
+      {
+        "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/WeaponSkillPower.as",
+        "sha256": "8a29ff1a4d917ab696367da139fe0cde2b4eda970d227f81f91ed9ed1ba6e5e4"
+      },
+      {
+        "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/DressupReferenceManager.as",
+        "sha256": "ae5ea505b8afcd60a7c96f3db38379110ae1a1112e4ff389f80cfc4d9fad3569"
+      },
+      {
+        "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/SkinReadyClass.as",
+        "sha256": "e19873e1720b4ed7421e7614ff04f76a1f3e6c029a771afb65a9b6cf2f5d43a9"
+      },
+      {
+        "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Initializer/EventComponent/FireEventComponent.as",
+        "sha256": "8db7a29c9bce32843b9e2985050bbee7d1816ccc738e846cc7ea727d041c6da9"
+      },
+      {
+        "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/ContainerSpec.as",
+        "sha256": "47f93896f8a38273eeb18d7ae91e7aed8ced853b4cb7039b024cd3d15280c059"
+      },
+      {
+        "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/ContainerSpecTest.as",
+        "sha256": "9926cced9e9b048cb942ed2767dab6c7cef6b1eed006064bb4ef3bb4e35e9f1b"
+      },
+      {
+        "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/PersistentGunMan.as",
+        "sha256": "1850549dc0d1f2f02ea804e301a2d2cdf17d710a74173fad11854cdc592557f1"
+      },
+      {
+        "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/StateTransition.as",
+        "sha256": "985c334ebc478be8eff46c8ec2b4ca1ed716eedce0e8c33d4b6eca27ac3a9473"
+      },
+      {
+        "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/StateTransitionPlan.as",
+        "sha256": "6b72ca1248bf16066676cfcd87a4371bfa1a897f0813c2762a8a86320eb2f1f2"
+      },
+      {
+        "path": "scripts/类定义/org/flashNight/neur/Server/ServerManager.as",
+        "sha256": "64b038fd3e28ea527f3bb649ec2b383ba2cd6199801319ea6804a0a9d45ff0c1"
+      },
+      {
+        "path": "scripts/类定义/org/flashNight/neur/Server/WorldAimInputTest.as",
+        "sha256": "b6fc568df677aaaf02e29399678d63af3cbbcf981ad1f39ca64bf6879980b87c"
+      },
+      {
+        "path": "tools/asloader-modules.json",
+        "sha256": "d724ef66d2db3801ccf016e0c4bf2055752fe79fe2dfdda484603a321a76e0b8"
+      },
+      {
+        "path": "tools/cfn-107/build-persistent-assets.py",
+        "sha256": "7e0497678f7819a38900090b9bce4e645c79d628801fe12c9dcaea3812b75fab"
+      },
+      {
+        "path": "tools/cfn-107/cloud-verify.py",
+        "sha256": "b702ab158fd4d31f7498b7a93d85676f4ae8c00e201806aa36825ea80bc59eee"
+      },
+      {
+        "path": "tools/cfn-107/inventory-assets.py",
+        "sha256": "399b987e3cb9870375c1f81684b1c24c3673aef2d0460a45ad8d961ea0ec015d"
+      },
+      {
+        "path": "tools/cfn-107/native-plan.json",
+        "sha256": "8cba8e222fee3240d46197fc3328fc7cbcd32c0b694cd3c266cedd23c075417d"
+      },
+      {
+        "path": "tools/cfn-107/native-probe.js",
+        "sha256": "3dd07983661292f19575ba6c03844cd1f3ae8816b4fffc345193a3d0f5a317cb"
+      },
+      {
+        "path": "tools/cfn-107/persistent-tests.js",
+        "sha256": "8ef65716e8833ef79e35718fc971228d98675cf7a662f747fe70bd2c2a7cac14"
+      },
+      {
+        "path": "tools/cfn-107/prepare-native-host.py",
+        "sha256": "5c064b079829be67557c1917813d993be51cf206333154abecd70a4628ad8ea1"
+      },
+      {
+        "path": "tools/cfn-107/rig-montage.js",
+        "sha256": "e7056b33dc041ac27105e259d590542253bc7e7f8fa9fd1adfcee83a444a3289"
+      },
+      {
+        "path": "tools/cfn-107/rig-tests.js",
+        "sha256": "ef74a7601442833ece0584029a186582d4bd88076b8f6c84a1f538d93a9b1727"
+      },
+      {
+        "path": "tools/cfn-107/source-costs.js",
+        "sha256": "77b8f87e0f11992f31f02b4aa7ac7cc8d6f99d2face085fc7efadcbfdd839bf2"
+      },
+      {
+        "path": "tools/cfn-107/source-preflight.js",
+        "sha256": "0d0c6d20938a90dcd063c6248efdf032581e8dc98b65857924be745869900d4c"
+      },
+      {
+        "path": "tools/cfn-107/test-aim-rig-integration.js",
+        "sha256": "87f2fccb8d4d7dab0c7ec3f235b99f21826118253af1f07adcb5f40745ebb8f0"
+      },
+      {
+        "path": "tools/cfn-107/test-native-probe.js",
+        "sha256": "0dd82e10609198416a3658a24977840cfb2370b947fbef3ecbb72759d79686dd"
+      },
+      {
+        "path": "tools/cfn-107/test-persistent-assets.py",
+        "sha256": "9d0a02c0bf8374a226ea8a4268655a4c0d15ced2ab17ee44d243295f0fb62641"
+      },
+      {
+        "path": "tools/cfn-107/test-tactical-fire.js",
+        "sha256": "b10ab028ef652f7a81e26a72398c6030c4dc3b16df41828e6405b92575b7df29"
+      },
+      {
+        "path": "tools/cfn-107/test-world-aim.js",
+        "sha256": "915a4b548757f0c325f21aa53a8f738cc0fff95b423b1be8215ddd7b95160967"
+      },
+      {
+        "path": "tools/fire-cadence/inventory-xfl.py",
+        "sha256": "b0fc9da07930cca17aa8eff2476df4f1f10f3a950d1d75a533a2c6c61707cc85"
+      },
+      {
+        "path": "tools/fire-cadence/shoot-tests.js",
+        "sha256": "d8c8e0b4b9181a744d87ec22b8c666358373e7f9631287d67d0530133636ec1e"
+      },
+      {
+        "path": "tools/input-authority-review/world-drag-resume-transcript.cjs",
+        "sha256": "5f53a2346e2fbb78695b84220105230cc394bdf144d31caeedf8ab1766d2edd9"
+      },
+      {
+        "path": "tools/test-firearm-lifecycle.js",
+        "sha256": "4eaf331bdc57caaade2d99d2181f4f2441f7ac74f40933e30e2a644f6fcdee63"
+      }
+    ]
+  },
+  "jobs": [
+    {
+      "id": "aim-rig-integration",
+      "command": [
+        "node",
+        "tools/cfn-107/test-aim-rig-integration.js"
+      ],
+      "evidence": "production-source-with-explicit-ports",
+      "passed": true,
+      "exitCode": 0,
+      "seconds": 0.631,
+      "report": {
+        "suite": "cfn107-real-aim-rig-integration",
+        "passed": true,
+        "cases": [
+          {
+            "name": "cowboy right real scope basis, ready, pause and expiry",
+            "checks": 12
+          },
+          {
+            "name": "cowboy right canonical replacement and reload handover",
+            "checks": 5
+          },
+          {
+            "name": "cowboy left real scope basis, ready, pause and expiry",
+            "checks": 12
+          },
+          {
+            "name": "cowboy left canonical replacement and reload handover",
+            "checks": 5
+          },
+          {
+            "name": "persistent right real scope basis, ready, pause and expiry",
+            "checks": 12
+          },
+          {
+            "name": "persistent right canonical replacement and reload handover",
+            "checks": 5
+          },
+          {
+            "name": "persistent left real scope basis, ready, pause and expiry",
+            "checks": 12
+          },
+          {
+            "name": "persistent left canonical replacement and reload handover",
+            "checks": 5
+          }
+        ],
+        "checks": 68,
+        "evidence": "Real Cowboy/Persistent/GunPoseMath/TacticalAimController bodies; explicit display and Host ports, not AVM1"
+      },
+      "stdoutSha256": "1dbb56423f208f0cb465a41b2bb923fbdaf98000f48cca163ffb7be8917b10d5",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "as2-preflight",
+      "command": [
+        "node",
+        "tools/cfn-107/source-preflight.js"
+      ],
+      "evidence": "production-source-with-explicit-ports",
+      "passed": true,
+      "exitCode": 0,
+      "seconds": 0.537,
+      "report": {
+        "suite": "cfn107-changed-as2-preflight",
+        "baseline": "68bc44be588dd42e735ce3a078ad14bdcc0d2a24",
+        "files": 24,
+        "bridgeSelfChecks": 8,
+        "passed": true,
+        "failed": 0,
+        "rows": [
+          {
+            "path": "scripts/asLoaderModuleRoots/boot.as",
+            "ok": true,
+            "error": null
+          },
+          {
+            "path": "scripts/asLoaderModuleRoots/shared.as",
+            "ok": true,
+            "error": null
+          },
+          {
+            "path": "scripts/test-runners/cfn-107/native-pose-probe.as",
+            "ok": true,
+            "error": null
+          },
+          {
+            "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/CowboyLongGunRig.as",
+            "ok": true,
+            "error": null
+          },
+          {
+            "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/GunPoseMath.as",
+            "ok": true,
+            "error": null
+          },
+          {
+            "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/GunRecoilState.as",
+            "ok": true,
+            "error": null
+          },
+          {
+            "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/PersistentGunNativeTest.as",
+            "ok": true,
+            "error": null
+          },
+          {
+            "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/PersistentGunRig.as",
+            "ok": true,
+            "error": null
+          },
+          {
+            "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/PlayerGunPoseProfile.as",
+            "ok": true,
+            "error": null
+          },
+          {
+            "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootCore.as",
+            "ok": true,
+            "error": null
+          },
+          {
+            "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/TacticalAimController.as",
+            "ok": true,
+            "error": null
+          },
+          {
+            "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/WeaponFireCore.as",
+            "ok": true,
+            "error": null
+          },
+          {
+            "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/tests/GunPoseContractTest.as",
+            "ok": true,
+            "error": null
+          },
+          {
+            "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/WeaponSkillPower.as",
+            "ok": true,
+            "error": null
+          },
+          {
+            "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/DressupReferenceManager.as",
+            "ok": true,
+            "error": null
+          },
+          {
+            "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/SkinReadyClass.as",
+            "ok": true,
+            "error": null
+          },
+          {
+            "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Initializer/EventComponent/FireEventComponent.as",
+            "ok": true,
+            "error": null
+          },
+          {
+            "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/ContainerSpec.as",
+            "ok": true,
+            "error": null
+          },
+          {
+            "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/ContainerSpecTest.as",
+            "ok": true,
+            "error": null
+          },
+          {
+            "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/PersistentGunMan.as",
+            "ok": true,
+            "error": null
+          },
+          {
+            "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/StateTransition.as",
+            "ok": true,
+            "error": null
+          },
+          {
+            "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/StateTransitionPlan.as",
+            "ok": true,
+            "error": null
+          },
+          {
+            "path": "scripts/类定义/org/flashNight/neur/Server/ServerManager.as",
+            "ok": true,
+            "error": null
+          },
+          {
+            "path": "scripts/类定义/org/flashNight/neur/Server/WorldAimInputTest.as",
+            "ok": true,
+            "error": null
+          }
+        ],
+        "evidence": "BOM and whole-file JS shape after existing AS2 declaration erasure; not CS6 compilation"
+      },
+      "stdoutSha256": "c5bbc67f0f0625c53f758a6c7427cc120bdefbe3f36992beffde9049ba232527",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "asset-build",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "tools/cfn-107/build-persistent-assets.py",
+        "--check"
+      ],
+      "evidence": "XFL-generated-source-consistency",
+      "passed": true,
+      "exitCode": 0,
+      "seconds": 1.289,
+      "report": {
+        "schema": "cfn107-persistent-assets.v1",
+        "check": true,
+        "outputs": 8,
+        "candidates": [
+          {
+            "mode": "长枪",
+            "source": "flashswf/arts/things0/LIBRARY/移动射击动画层/长枪上身.xml",
+            "candidate": "flashswf/arts/things0/LIBRARY/CFN107/持枪容器-长枪.xml",
+            "linkage": "持枪容器-长枪",
+            "frames": 78,
+            "status": "native_gate_required",
+            "authorGuideCount": 11,
+            "keyboardAngles": [
+              [
+                0.0,
+                -20.089386281799293,
+                21.613326140710488
+              ]
+            ],
+            "sourceSha256": "8ef615d39fd572acbcff9d439392b8d61d6eb54510347b068523f1b13bb73f99"
+          },
+          {
+            "mode": "手枪",
+            "source": "flashswf/arts/things0/LIBRARY/移动射击动画层/手枪上身.xml",
+            "candidate": "flashswf/arts/things0/LIBRARY/CFN107/持枪容器-手枪.xml",
+            "linkage": "持枪容器-手枪",
+            "frames": 76,
+            "status": "native_gate_required",
+            "authorGuideCount": 12,
+            "keyboardAngles": [
+              [
+                0.0,
+                -25.60184775425054,
+                20.296831291895938
+              ]
+            ],
+            "sourceSha256": "3b1b3cd8f310a94a561c06337b5cb827cbb2c07e43fa2ea3e836ce0d820917ed"
+          },
+          {
+            "mode": "手枪2",
+            "source": "flashswf/arts/things0/LIBRARY/移动射击动画层/手枪2上身.xml",
+            "candidate": "flashswf/arts/things0/LIBRARY/CFN107/持枪容器-手枪2.xml",
+            "linkage": "持枪容器-手枪2",
+            "frames": 128,
+            "status": "native_gate_required",
+            "authorGuideCount": 12,
+            "keyboardAngles": [
+              [
+                0.0,
+                -21.11300724957448,
+                26.568957171898955
+              ]
+            ],
+            "sourceSha256": "124c82e7113f7e6ef67088f7ce09219f7f072555415c5550780630089e18e764"
+          },
+          {
+            "mode": "双枪",
+            "source": "flashswf/arts/things0/LIBRARY/移动射击动画层/双枪上身.xml",
+            "candidate": "flashswf/arts/things0/LIBRARY/CFN107/持枪容器-双枪.xml",
+            "linkage": "持枪容器-双枪",
+            "frames": 107,
+            "status": "native_gate_required",
+            "authorGuideCount": 13,
+            "keyboardAngles": [
+              [
+                0.0,
+                -30.356732043612325,
+                17.26272704971674
+              ],
+              [
+                0.0,
+                -18.827929217521447,
+                26.320825456268096
+              ]
+            ],
+            "sourceSha256": "46a539df0a14e053068086a1a6f12f9662b4130c67f42eccbf1e44d13ed36442"
+          }
+        ],
+        "evidence": "source-composition-only; native CS6/FP20/human acceptance pending"
+      },
+      "stdoutSha256": "f14d339467f52581b5fef1b5693f609ea53d59d30df1356835632d7243e3bba2",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "asset-inventory",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "tools/cfn-107/inventory-assets.py",
+        "--output",
+        "/workspace/scratch/47887c0a6372/cfn107-cloud-final-01/inventory"
+      ],
+      "evidence": "source-inventory-with-coverage-limit",
+      "passed": true,
+      "exitCode": 0,
+      "seconds": 17.918,
+      "report": {
+        "schema": "cfn107-frozen-firearm-source-closure.v1",
+        "baseline": "68bc44be588dd42e735ce3a078ad14bdcc0d2a24",
+        "baselineTree": "14770cb701f75f30a3c1947734074a62505448e6",
+        "frozenXmlIndexed": 85292,
+        "broadHeadCommit": "0c9803bf45df19ed608c854fedfe697518ce161e",
+        "broadHeadXmlIndexed": 85298,
+        "broadHeadMaterializedXml": 6788,
+        "broadHeadUnmaterializedXml": 78510,
+        "broadHeadDecodeErrors": 0,
+        "exactRelevantFrozenDocuments": 185,
+        "selectedByCompleteTree": 75,
+        "lazyRelevantFrozenDocuments": 126,
+        "namedPlayerRoots": 5,
+        "upperSources": 8,
+        "relevantReadFailures": 0,
+        "migrationScope": "source candidate only: opt-in shared runtime template 主角-男, 4 stand/walk modes; male/female appearance native acceptance both pending; deprecated 女 root and other independent templates retained",
+        "limits": [
+          "Frozen tree counts and broad HEAD/materialization counts are separate; the latter may grow after candidate commits.",
+          "Complete tree indexing is not all-art content review. Missing unrelated XML is not a CFN-107 backlog.",
+          "All selected player roots/eight upper sources/animation families and their bounded control-holder closure are exact frozen blobs.",
+          "Broad materialized script candidates outside this closure are lexical evidence, not executable or native proof.",
+          "Runtime attachMovie reachability, current SWF parity, child load timing and visual layer order require native gates."
+        ],
+        "lazyOtherFrozenInputs": 6,
+        "candidateSourceArtifacts": 12
+      },
+      "stdoutSha256": "ede53552b3296d6450d5f0b38dc879077c2ba01aeb1691efa774d6dc1c98d932",
+      "stderrSha256": "e9c1e943ba36926d8826ec0e39b9c3ed51ed7e2e7378647493a6f81ccb4c7e01"
+    },
+    {
+      "id": "asset-negatives",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "tools/cfn-107/test-persistent-assets.py"
+      ],
+      "evidence": "XFL-source-and-negative-controls",
+      "passed": true,
+      "exitCode": 0,
+      "seconds": 2.305,
+      "report": {
+        "suite": "cfn-107-persistent-assets",
+        "passed": true,
+        "checks": 67,
+        "cases": [
+          {
+            "name": "deterministic four source compositions and author contracts",
+            "status": "passed"
+          },
+          {
+            "name": "missing authored hand anchor",
+            "status": "caught"
+          },
+          {
+            "name": "missing secondary gun role",
+            "status": "caught"
+          },
+          {
+            "name": "out-of-bounds source matrix",
+            "status": "caught"
+          },
+          {
+            "name": "wrong symbol path",
+            "status": "caught"
+          },
+          {
+            "name": "traversal source path",
+            "status": "caught"
+          },
+          {
+            "name": "duplicate linkage not hidden by last-wins index",
+            "status": "caught"
+          },
+          {
+            "name": "unsupported author easing rejects approximate bake",
+            "status": "caught"
+          }
+        ],
+        "outputs": {
+          "flashswf/arts/things0/LIBRARY/CFN107/AuthorPoseAnchor.xml": "440ff83715cbdb21bf7b51f98ba095fe9e0cccddf2559db5cfbe838408e8b1ce",
+          "flashswf/arts/things0/LIBRARY/CFN107/持枪容器-长枪.xml": "2c767660a9337d49a7a443ea449b787bfc21cf60a2942a53cd78ebf0a8608415",
+          "flashswf/arts/things0/LIBRARY/CFN107/持枪容器-手枪.xml": "805e483ceac534b6a84c1e7d080719bfa173dc2d19232f6de9d2d621c38a9b5d",
+          "flashswf/arts/things0/LIBRARY/CFN107/持枪容器-手枪2.xml": "5a60c8554ed674f0ae98356cd43c5ecb1fb0eb0dd3838cddacbe82fdf100321c",
+          "flashswf/arts/things0/LIBRARY/CFN107/持枪容器-双枪.xml": "caea26824f288fbbe479353c824036e13c26f556c8f2a05a3dc0d9983ab0419c",
+          "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/PlayerGunPoseProfile.as": "b9b53ffbaa833113ad385bb84d16e61cbd216d83a9dbecda777b5c1b300fc486",
+          "flashswf/arts/things0/DOMDocument.xml": "31b7c7ee09350e8b4e7f193f4b10ad116939c60b34bc6080a83a1b335c026c2a",
+          "data/items/asset_source_map.xml": "b525eee27db0094c4f0e394bffb0eae1b63fb2a5275e799829ee6a033d0aa42d"
+        },
+        "evidence": "Source-only deterministic composition. Native interpolation, child load/placement/layer and RSL reachability remain pending."
+      },
+      "stdoutSha256": "44df3495823e0197f9b056999de3a7cdfd0902dd7ec3a0029e18994f9110af69",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "collapsed",
+      "command": [
+        "node",
+        "tools/assemble-collapsed-frame.js",
+        "--check"
+      ],
+      "evidence": "generator-consistency",
+      "passed": true,
+      "exitCode": 0,
+      "seconds": 0.171,
+      "report": null,
+      "stdoutSha256": "5387c58615b61ce88e4d42bd1da9a337b7b3bc95f1f01c07a6fdbbed58e165b5",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "embeddedLineReports": [],
+      "stdoutTail": "[OK] boot 母版、11 个定义帧及符号引用可由唯一 BOOT_SOURCES 字节级重建\n  联合头 82 包 + 具体类 9 | live 29 (staged 13 + loader-fire 16) | stages 6\n  源闭包度量仅供调查（非 hard gate），最大项 f3_1=147273B；>=70000B: f3_1=147273B, f36_2=142418B, f10=106631B, f2_3=102051B, f41_1=99894B, f36_6=90115B, f39_1=85605B, f37_7=78309B, f37_8=77829B, f36_7=74988B, f40=72412B"
+    },
+    {
+      "id": "combo-focused",
+      "command": [
+        "node",
+        "tools/cfn-396/test-focused-source.js"
+      ],
+      "evidence": "production-source-with-explicit-ports",
+      "passed": true,
+      "exitCode": 0,
+      "seconds": 0.275,
+      "report": {
+        "passed": true,
+        "assertions": 494,
+        "failed": 0,
+        "nativeExecuted": false,
+        "timelineClassParsed": true
+      },
+      "stdoutSha256": "25ef48d095573e2233630f3befc87202438c8576cb85684b980502eba50f6076",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "cowboy-author-guides",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "flashswf/arts/new/cowboy_utils/build_long_gun_author_guides.py",
+        "--check",
+        "--self-test"
+      ],
+      "evidence": "author-timeline-guide-source-and-negative-controls",
+      "passed": true,
+      "exitCode": 0,
+      "seconds": 0.448,
+      "report": {
+        "check": true,
+        "outputs": 4,
+        "tracks": [
+          {
+            "sourceLayer": "身体",
+            "instance": "__cowboyBodyAuthor",
+            "keyframes": 38,
+            "frames": 130
+          },
+          {
+            "sourceLayer": "头",
+            "instance": "__cowboyHeadAuthor",
+            "keyframes": 38,
+            "frames": 130
+          }
+        ],
+        "tests": {
+          "negativeControls": 4,
+          "copiedKeys": 76,
+          "idempotent": true,
+          "authorBytesPreserved": true
+        },
+        "swfWritten": false
+      },
+      "stdoutSha256": "b1f6517bbc495996284b9366e3109528d6d71233eeb0f76dcb8550b8f35cc3e7",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "diff-check",
+      "command": [
+        "git",
+        "diff",
+        "--check",
+        "68bc44be588dd42e735ce3a078ad14bdcc0d2a24"
+      ],
+      "evidence": "patch-hygiene",
+      "passed": true,
+      "exitCode": 0,
+      "seconds": 0.13,
+      "report": null,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "embeddedLineReports": [],
+      "stdoutTail": ""
+    },
+    {
+      "id": "doc-governance",
+      "command": [
+        "node",
+        "tools/validate-doc-governance.js",
+        "--doc-only"
+      ],
+      "evidence": "existing-doc-gate",
+      "passed": true,
+      "exitCode": 0,
+      "seconds": 2.773,
+      "report": null,
+      "stdoutSha256": "9ae006a628ee15c041eedd85c5f9c354760ab4750846b41db9ef9362871b9f75",
+      "stderrSha256": "d66ebcd120cd1efee3d8160f892b81ff8b633c9149347b394539312cb870b8aa",
+      "embeddedLineReports": [],
+      "stdoutTail": "[doc-governance] notice: --doc-only skips Launcher source/manifest reconciliation; run without flags for the full gate\n[doc-governance] notice: --doc-only skips validate-equip-fn-coverage.js; run without flags for equipment coverage\n[doc-governance] ok"
+    },
+    {
+      "id": "door-input",
+      "command": [
+        "node",
+        "tools/test-battle-door-input.js"
+      ],
+      "evidence": "production-source-with-explicit-ports",
+      "passed": true,
+      "exitCode": 0,
+      "seconds": 0.175,
+      "report": {
+        "evidenceTier": "node-source-extraction",
+        "cases": 13,
+        "passed": 13
+      },
+      "stdoutSha256": "0dcd7a33d15c71c01cf7cc3fd4588829b2644904dd2b159df1c6c80b2be6b4e9",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "dressup-rear",
+      "command": [
+        "node",
+        "tools/test-dressup-rear-attachments.js"
+      ],
+      "evidence": "production-source-with-explicit-ports",
+      "passed": true,
+      "exitCode": 0,
+      "seconds": 0.241,
+      "report": null,
+      "stdoutSha256": "c502cd716bad2cd4a4fa9805d1303d3d4727d5e1ad19bf653633fa695d8b01c5",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "embeddedLineReports": [],
+      "stdoutTail": "PASS rear attachments: paint order, exact mirrored transform, set gate, appearance override, unequip, missing asset"
+    },
+    {
+      "id": "dressup-visible",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "tools/test-dressup-initial-visibility.py"
+      ],
+      "evidence": "source-guard",
+      "passed": true,
+      "exitCode": 0,
+      "seconds": 0.117,
+      "report": null,
+      "stdoutSha256": "5c2322a81c767f87ccf10274657f260f9638b9e30442d4aeb9f6d85a543d84fb",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "embeddedLineReports": [],
+      "stdoutTail": "PASS: load-hidden effect preview, ambiguous-script refusal, exact placement isolation"
+    },
+    {
+      "id": "firearm-frozen",
+      "command": [
+        "node",
+        "tools/test-firearm-lifecycle.js",
+        "--source-ref",
+        "68bc44be588dd42e735ce3a078ad14bdcc0d2a24"
+      ],
+      "evidence": "production-source-with-explicit-ports",
+      "passed": true,
+      "exitCode": 0,
+      "seconds": 0.459,
+      "report": {
+        "source": "68bc44be588dd42e735ce3a078ad14bdcc0d2a24",
+        "evidence": "AS2_SOURCE_BODY_WITH_ADAPTERS_NOT_AVM1",
+        "cases": 26,
+        "passed": 26,
+        "failed": 0,
+        "unexpected": 0,
+        "baselineMode": false,
+        "observations": {
+          "emptyK100Requests": {
+            "inventoryQueries": 1,
+            "inventoryCalls": {
+              "getTotal": 0,
+              "singleContain": 1
+            },
+            "pendingTasks": 0
+          },
+          "gunslingerRelease": {
+            "remainingTasks": 0
+          }
+        }
+      },
+      "stdoutSha256": "42aaacad5771f2fa25b33a6978a910955ed375bd20abf18c339716e16bfc1f8b",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "firearm-lifecycle",
+      "command": [
+        "node",
+        "tools/test-firearm-lifecycle.js"
+      ],
+      "evidence": "production-source-with-explicit-ports",
+      "passed": true,
+      "exitCode": 0,
+      "seconds": 0.459,
+      "report": {
+        "source": "working-tree",
+        "evidence": "AS2_SOURCE_BODY_WITH_ADAPTERS_NOT_AVM1",
+        "cases": 26,
+        "passed": 26,
+        "failed": 0,
+        "unexpected": 0,
+        "baselineMode": false,
+        "observations": {
+          "emptyK100Requests": {
+            "inventoryQueries": 1,
+            "inventoryCalls": {
+              "getTotal": 0,
+              "singleContain": 1
+            },
+            "pendingTasks": 0
+          },
+          "gunslingerRelease": {
+            "remainingTasks": 0
+          }
+        }
+      },
+      "stdoutSha256": "c1e76d019104e117c2c00779fa4aa617fdc692c0db01c6baa1536222067c6da7",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "legacy-mouse",
+      "command": [
+        "node",
+        "tools/legacy-mouse-retirement/tests_as2.js"
+      ],
+      "evidence": "production-source-with-explicit-ports",
+      "passed": true,
+      "exitCode": 0,
+      "seconds": 0.261,
+      "report": {
+        "sourceRef": "worktree",
+        "evidenceTier": "node-source-extraction",
+        "cases": 73,
+        "passed": 73,
+        "failed": 0,
+        "output": null
+      },
+      "stdoutSha256": "58dc375cd81eb3d61bb929c6223acee69a8dbf34ba9c6f941e238b3d021f50a8",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "module-projects",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "tools/build-asloader-modules.py",
+        "--check-projects"
+      ],
+      "evidence": "generator-consistency",
+      "passed": true,
+      "exitCode": 0,
+      "seconds": 3.989,
+      "report": {
+        "ok": true,
+        "check": true,
+        "updated": 0,
+        "retiredTypes": 0,
+        "classes": {
+          "resident": 1,
+          "shared": 371,
+          "boot": 465
+        },
+        "sourceFiles": 2416
+      },
+      "stdoutSha256": "1b47e98d9b2305ca12cc0ebddb837cd0532492a9477600095319c1218e091528",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "modules",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "tools/build-asloader-modules.py",
+        "--check"
+      ],
+      "evidence": "generator-consistency",
+      "passed": true,
+      "exitCode": 0,
+      "seconds": 4.822,
+      "report": {
+        "ok": true,
+        "check": true,
+        "updated": 0,
+        "retiredTypes": 0,
+        "classes": {
+          "resident": 1,
+          "shared": 371,
+          "boot": 465
+        },
+        "sourceFiles": 2416
+      },
+      "stdoutSha256": "1b47e98d9b2305ca12cc0ebddb837cd0532492a9477600095319c1218e091528",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "native-host-check",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "tools/cfn-107/prepare-native-host.py",
+        "--check"
+      ],
+      "evidence": "isolated-test-XFL-source-consistency",
+      "passed": true,
+      "exitCode": 0,
+      "seconds": 0.078,
+      "report": {
+        "host": "tmp-cfn107-gun-pose-host",
+        "sourceFiles": 9,
+        "check": true,
+        "swfWritten": false
+      },
+      "stdoutSha256": "124f928aa86c4be9035af706b7ef1628b462285706e2f7cc55886091db2c6c41",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "native-host-source",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "tools/cfn-107/prepare-native-host.py"
+      ],
+      "evidence": "isolated-test-XFL-source-generation",
+      "passed": true,
+      "exitCode": 0,
+      "seconds": 0.079,
+      "report": {
+        "host": "tmp-cfn107-gun-pose-host",
+        "sourceFiles": 9,
+        "check": false,
+        "swfWritten": false
+      },
+      "stdoutSha256": "2b73d0d3148e86c218967a8cf657bf1d6e94439f27df623f9a3b6c9cf4f1e2da",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "native-probe-oracle",
+      "command": [
+        "node",
+        "tools/cfn-107/test-native-probe.js"
+      ],
+      "evidence": "production-source-with-explicit-ports",
+      "passed": true,
+      "exitCode": 0,
+      "seconds": 0.214,
+      "report": {
+        "suite": "cfn107-native-observer-source-and-replay",
+        "assertions": 110,
+        "negativeControls": 24,
+        "passed": true,
+        "evidence": "tracked AS2 observer type erasure + transcript negative oracles; native unrun"
+      },
+      "stdoutSha256": "2d0506700162aa6686f9ecdcaa21bb9c509c8a68bbfd20e1e3ff4c352b10b2b2",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "persistent",
+      "command": [
+        "node",
+        "tools/cfn-107/persistent-tests.js"
+      ],
+      "evidence": "production-source-with-explicit-ports",
+      "passed": true,
+      "exitCode": 0,
+      "seconds": 6.461,
+      "report": {
+        "suite": "cfn-107-persistent-production-source",
+        "passed": true,
+        "checks": 184,
+        "cases": [
+          {
+            "name": "four actual generated profiles, explicit gate, stable repeated and standing/walking routes",
+            "checks": 30,
+            "status": "passed"
+          },
+          {
+            "name": "independent hands, keyboard angles, shared-gun grip and matrix staging",
+            "checks": 30,
+            "status": "passed"
+          },
+          {
+            "name": "cross-review grid: 10080 four-mode/profile/angle/recoil boundary poses",
+            "checks": 3,
+            "status": "passed"
+          },
+          {
+            "name": "receipt authority, same-frame multi-emission, zero allocations from resampling, pause",
+            "checks": 12,
+            "status": "passed"
+          },
+          {
+            "name": "reload owns author matrices, rest stance, backward gait and continuous long-gun basis",
+            "checks": 9,
+            "status": "passed"
+          },
+          {
+            "name": "author guides restore moving reload after procedural ownership, serial phases and safe missing-guide exit",
+            "checks": 48,
+            "status": "passed"
+          },
+          {
+            "name": "accepted exits/equipment changes retire; late old callbacks cannot own successor",
+            "checks": 10,
+            "status": "passed"
+          },
+          {
+            "name": "missing native linkage falls back once without polling/reattach loop",
+            "checks": 5,
+            "status": "passed"
+          },
+          {
+            "name": "closed holders stay closed across refresh; inactive refs and actual knife skin slots",
+            "checks": 16,
+            "status": "passed"
+          },
+          {
+            "name": "deferred ready identity rejects stale/closed placements; Cowboy scale refresh preserved",
+            "checks": 6,
+            "status": "passed"
+          },
+          {
+            "name": "tracked native class/source BOM and syntax port",
+            "checks": 8,
+            "status": "passed"
+          },
+          {
+            "name": "existing ContainerSpecTest and StateTransitionPlanTest method bodies remain compatible",
+            "checks": 3,
+            "status": "passed"
+          }
+        ],
+        "negativeControls": [
+          {
+            "name": "remove dynamic retention",
+            "status": "caught"
+          },
+          {
+            "name": "lose receipt token",
+            "status": "caught"
+          },
+          {
+            "name": "reopen hidden role on refresh",
+            "status": "caught"
+          },
+          {
+            "name": "replace authored keyboard angles with uniform +/-30",
+            "status": "caught"
+          }
+        ],
+        "sources": [
+          {
+            "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/SkinReadyClass.as",
+            "sha256": "e19873e1720b4ed7421e7614ff04f76a1f3e6c029a771afb65a9b6cf2f5d43a9",
+            "methods": 4
+          },
+          {
+            "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Dressup/DressupReferenceManager.as",
+            "sha256": "ae5ea505b8afcd60a7c96f3db38379110ae1a1112e4ff389f80cfc4d9fad3569",
+            "methods": 6
+          },
+          {
+            "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/PlayerGunPoseProfile.as",
+            "sha256": "b9b53ffbaa833113ad385bb84d16e61cbd216d83a9dbecda777b5c1b300fc486",
+            "methods": 3
+          },
+          {
+            "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/GunPoseMath.as",
+            "sha256": "b26cee10e8e4c09a01824601d6afccb7f86ef3770e1fb4659bdf49b135cf0bda",
+            "methods": 4
+          },
+          {
+            "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/GunRecoilState.as",
+            "sha256": "2e689c8d3bb4483515bb26a58d19c64a45568f4a82eba27c4c233b4482d6b27e",
+            "methods": 4
+          },
+          {
+            "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/PersistentGunRig.as",
+            "sha256": "b208d7bcf42951922158a3988cd50af22f64f1f240379e7dfed42554acf2fc70",
+            "methods": 18
+          },
+          {
+            "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/ContainerSpec.as",
+            "sha256": "47f93896f8a38273eeb18d7ae91e7aed8ced853b4cb7039b024cd3d15280c059",
+            "methods": 4
+          },
+          {
+            "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/RoutingRuntime.as",
+            "sha256": "0fd28acf76c4753c2059971487182009025710bfd24ef74914fef287b37a022c",
+            "methods": 14
+          },
+          {
+            "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/ContainerAttachAction.as",
+            "sha256": "eac6a0d43556fdef8cc66f5f2e4cc346837546b899f7536d5685ee7c36d59737",
+            "methods": 1
+          },
+          {
+            "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/RoutingIntent.as",
+            "sha256": "a8c4a7a60e0b74f45806be864f6b14adf4265eecaffa674b428bd4925fdd82ed",
+            "methods": 14
+          },
+          {
+            "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/PersistentGunMan.as",
+            "sha256": "1850549dc0d1f2f02ea804e301a2d2cdf17d710a74173fad11854cdc592557f1",
+            "methods": 7
+          },
+          {
+            "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/StateTransitionCore.as",
+            "sha256": "b406070d16ba0310eeeecd5b5bbfb0407b1790fc2086afa20f3287ba6208bcba",
+            "methods": 6
+          },
+          {
+            "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/StateTransitionPlan.as",
+            "sha256": "6b72ca1248bf16066676cfcd87a4371bfa1a897f0813c2762a8a86320eb2f1f2",
+            "methods": 3
+          },
+          {
+            "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/StateTransition.as",
+            "sha256": "985c334ebc478be8eff46c8ec2b4ca1ed716eedce0e8c33d4b6eca27ac3a9473",
+            "methods": 1
+          },
+          {
+            "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/ContainerSpecTest.as",
+            "sha256": "9926cced9e9b048cb942ed2767dab6c7cef6b1eed006064bb4ef3bb4e35e9f1b",
+            "methods": 14
+          },
+          {
+            "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/StateTransitionPlanTest.as",
+            "sha256": "8660b96c4b346e9e7777c0506b595d0529d9e71b808cfa08ebe072e2f32c9066",
+            "methods": 42
+          }
+        ],
+        "evidence": "Original production AS2 bodies via the existing #396 source executor. Attach, initializer, Matrix and MovieClip APIs are explicit test ports.",
+        "unverified": [
+          "CS6 compile and actual child load order",
+          "AVM1 same-path reference rebinding",
+          "native matrix/layer occlusion and reload audio/frame commit",
+          "FP20 latency, frame-time percentiles and allocations hidden in transform.matrix"
+        ]
+      },
+      "stdoutSha256": "eaceacc751e9df1d3050b79c7cfcec4851f8ad33d17c8416b8e6c583836dbf25",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "rig",
+      "command": [
+        "node",
+        "tools/cfn-107/rig-tests.js"
+      ],
+      "evidence": "production-source-with-explicit-ports",
+      "passed": true,
+      "exitCode": 0,
+      "seconds": 0.513,
+      "report": {
+        "suite": "cfn-107-rig-production-source",
+        "passed": true,
+        "checks": 464,
+        "cases": [
+          {
+            "name": "source shape and BOM for exact candidate files",
+            "checks": 9,
+            "status": "passed"
+          },
+          {
+            "name": "two-bone annulus, mirrors, unreachable and singular counterexamples",
+            "checks": 293,
+            "status": "passed"
+          },
+          {
+            "name": "one shared-gun translation preserves both grip separation and exact bone lengths",
+            "checks": 11,
+            "status": "passed"
+          },
+          {
+            "name": "bore-offset aim hits exact projected target, limits and near-point rejection",
+            "checks": 23,
+            "status": "passed"
+          },
+          {
+            "name": "immutable binding matrices preserve negative determinant and never accumulate drift",
+            "checks": 7,
+            "status": "passed"
+          },
+          {
+            "name": "committed receipts, free/multibody shot, independent hands and one integration per tick",
+            "checks": 17,
+            "status": "passed"
+          },
+          {
+            "name": "Cowboy live binding, keyboard three angles, continuous sample and stable authored baseline",
+            "checks": 10,
+            "status": "passed"
+          },
+          {
+            "name": "Cowboy actual grip invariant across angles, torso motion and facing mirror",
+            "checks": 44,
+            "status": "passed"
+          },
+          {
+            "name": "Cowboy untouched author guides survive sticky driven transforms and changing body frames",
+            "checks": 9,
+            "status": "passed"
+          },
+          {
+            "name": "Cowboy missing author guides preserve untouched legacy or revoke previously driven pose",
+            "checks": 10,
+            "status": "passed"
+          },
+          {
+            "name": "Cowboy tick dedup, per-shot resampling, pause and actual commit authority",
+            "checks": 6,
+            "status": "passed"
+          },
+          {
+            "name": "Cowboy reload owns all matrices and commits the author frame once",
+            "checks": 5,
+            "status": "passed"
+          },
+          {
+            "name": "Cowboy unreachable shared pose falls back to authored keyboard without stale mouse projection",
+            "checks": 4,
+            "status": "passed"
+          },
+          {
+            "name": "Cowboy rejects missing shoulder anchors and malformed idle data before installing hooks",
+            "checks": 4,
+            "status": "passed"
+          },
+          {
+            "name": "Cowboy changed skin/item and old same-path callbacks fail closed",
+            "checks": 7,
+            "status": "passed"
+          }
+        ],
+        "negativeControls": [
+          {
+            "name": "remove per-tick guard",
+            "status": "caught"
+          },
+          {
+            "name": "remove receipt token check",
+            "status": "caught"
+          },
+          {
+            "name": "multiply recoil by pellet count",
+            "status": "caught"
+          },
+          {
+            "name": "read driven body as author guide",
+            "status": "caught"
+          },
+          {
+            "name": "lose gun-axis offset",
+            "status": "caught"
+          }
+        ],
+        "sources": [
+          {
+            "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/GunPoseMath.as",
+            "sha256": "b26cee10e8e4c09a01824601d6afccb7f86ef3770e1fb4659bdf49b135cf0bda"
+          },
+          {
+            "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/GunRecoilState.as",
+            "sha256": "2e689c8d3bb4483515bb26a58d19c64a45568f4a82eba27c4c233b4482d6b27e"
+          },
+          {
+            "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/CowboyLongGunRig.as",
+            "sha256": "c21f8f347570f88c857a4b0bff491dc4904491a63c859d65f3e9080679071b54"
+          },
+          {
+            "path": "flashswf/arts/new/cowboy_utils/CowboyLongGunPoseData.as",
+            "sha256": "ceacf164b5f429d283a0000c8a47e8f3e6dc444f5a85a88635c48ce4e286cea5"
+          }
+        ],
+        "evidence": "Production AS2 bodies executed by tools/cfn-396/as2-source-runtime.js; Matrix and MovieClip geometry are explicit test ports.",
+        "unverified": [
+          "CS6 compilation, AVM1 MovieClip same-path rebinding and load phase",
+          "native authored layer occlusion/limb visual quality",
+          "FP20 timing, allocation cost and frame-time percentiles",
+          "real scope/Host/manual-input authority is covered separately"
+        ]
+      },
+      "stdoutSha256": "e3d8900a08fc5ab42f831c406a9b86a9c07c4ea827197f47b6d754a6d01573c1",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "shoot-cadence",
+      "command": [
+        "node",
+        "tools/fire-cadence/shoot-tests.js"
+      ],
+      "evidence": "production-source-with-explicit-ports",
+      "passed": true,
+      "exitCode": 0,
+      "seconds": 3.61,
+      "report": {
+        "suite": "source-shoot-cadence",
+        "cases": 33,
+        "passed": 33,
+        "failed": 0,
+        "assertions": 434,
+        "evidence": "actual AS2 method bodies in Node; not AVM1 or SWF execution"
+      },
+      "stdoutSha256": "af687df5249274bf2722921382e5ad9057489cb2e608892b49e974765fca821b",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "source-costs",
+      "command": [
+        "node",
+        "tools/cfn-107/source-costs.js"
+      ],
+      "evidence": "production-source-with-explicit-ports",
+      "passed": true,
+      "exitCode": 0,
+      "seconds": 0.313,
+      "report": {
+        "suite": "cfn107-source-operation-counts",
+        "passed": true,
+        "baselineCommit": "68bc44be588dd42e735ce3a078ad14bdcc0d2a24",
+        "scenarios": [
+          {
+            "variant": "frozen-baseline",
+            "gameFrames": 30,
+            "sameFramePosePreparations": 90,
+            "bodyStepCalls": 90,
+            "bodyFrameChanges": 90,
+            "poseCalls": 180,
+            "matrixCtorCallsInDisplayPort": 1620,
+            "activityAdvances": null,
+            "pausedBodyChanges": 0,
+            "pausedMatrixPortCalls": 0
+          },
+          {
+            "variant": "candidate",
+            "gameFrames": 30,
+            "sameFramePosePreparations": 90,
+            "bodyStepCalls": 90,
+            "bodyFrameChanges": 30,
+            "poseCalls": 180,
+            "matrixCtorCallsInDisplayPort": 1740,
+            "activityAdvances": 30,
+            "pausedBodyChanges": 0,
+            "pausedMatrixPortCalls": 0
+          }
+        ],
+        "limits": "Matrix constructor count includes explicit fixture clone/setter behavior and is NOT native allocation count. Repeated same-frame sync is an adversarial source scenario, not a measured production frequency. No runtime FPS/performance claim.",
+        "nativeRequired": [
+          "same scenario attach/rebuild counts",
+          "observer-off FP20 p50/p95/p99 and GC",
+          "actual Matrix setter costs"
+        ]
+      },
+      "stdoutSha256": "719932ebcf458d851026e86532672b8a49c6cce5b5bfa18b63cd50f27d7b55d5",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "spread-consumers",
+      "command": [
+        "node",
+        "tools/fire-cadence/consumer-tests.js"
+      ],
+      "evidence": "production-source-with-explicit-ports",
+      "passed": true,
+      "exitCode": 0,
+      "seconds": 0.392,
+      "report": {
+        "suite": "fire-cadence-consumers",
+        "evidence": "source-backed Node execution; not AVM1",
+        "assertions": 149907,
+        "sources": {
+          "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/WeaponSpreadRuntime.as": "965bfb25cc577d620bc19d5be902b6eda3b28f9a9e397a958e123cc2b2a2d81d",
+          "scripts/逻辑/战斗系统/战斗系统_fs_联弹管理.as": "cd553387dcfe407906ced51d8b1410edd26df218b31bd017b0a64701589b263d"
+        },
+        "result": "passed",
+        "pending": [
+          "Flash CS6 compiler",
+          "real same-tick ordering",
+          "visual spread and chain timing"
+        ]
+      },
+      "stdoutSha256": "711fe8b48e6ba3a82ba4b426889bdeb62897f74a5e2225ebc275e76f0c8ead8c",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "tactical-fire",
+      "command": [
+        "node",
+        "tools/cfn-107/test-tactical-fire.js"
+      ],
+      "evidence": "production-source-with-explicit-ports",
+      "passed": true,
+      "exitCode": 0,
+      "seconds": 3.269,
+      "report": {
+        "suite": "cfn107-tactical-fire-production-source",
+        "cases": 24,
+        "passed": 24,
+        "failed": 0,
+        "assertions": 1558,
+        "negativeControls": 5,
+        "evidence": "AS2 method bodies with isolated display/transport ports; native CS6/FP20 not executed"
+      },
+      "stdoutSha256": "ec94822a390ddaac533be9f820cc7d2d855b3e1d0a5f9d15214ad9d5608349d3",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "timer",
+      "command": [
+        "node",
+        "tools/fire-cadence/timer-tests.js"
+      ],
+      "evidence": "production-source-with-explicit-ports",
+      "passed": true,
+      "exitCode": 0,
+      "seconds": 15.643,
+      "report": {
+        "suite": "fire-cadence-timer-source-backed",
+        "status": "passed",
+        "checks": 4381267,
+        "cases": [
+          {
+            "name": "integer milliseconds 1..10000: independent cumulative BigInt deadline oracle",
+            "checks": 1920000,
+            "status": "passed"
+          },
+          {
+            "name": "long chains: no cumulative frame quantization drift; bounded state above 2^53 cumulative units",
+            "checks": 1800000,
+            "status": "passed"
+          },
+          {
+            "name": "fractional milliseconds and plugin/skill products: represented deadline oracle",
+            "checks": 460800,
+            "status": "passed"
+          },
+          {
+            "name": "exact frame boundaries and adjacent binary64 values; representation error is separate",
+            "checks": 88,
+            "status": "passed"
+          },
+          {
+            "name": "dynamic intervals, successful commit only, saturation and stop do not bank debt",
+            "checks": 200011,
+            "status": "passed"
+          },
+          {
+            "name": "invalid periods discard candidate without changing committed state",
+            "checks": 20,
+            "status": "passed"
+          },
+          {
+            "name": "old default Never-Early and repeat API preserved",
+            "checks": 1,
+            "status": "passed"
+          },
+          {
+            "name": "game-frame task uses exact absolute registration frame before/after tick, including slot wrap",
+            "checks": 280,
+            "status": "passed"
+          },
+          {
+            "name": "pause, duplicate frame event and in-dispatch pause changes follow sampled gameFrame",
+            "checks": 4,
+            "status": "passed"
+          },
+          {
+            "name": "absolute frame mask across signed/unsigned Int32 boundaries remains exact",
+            "checks": 5,
+            "status": "passed"
+          },
+          {
+            "name": "callback cancellation, retirement, scene deactivation and reset cannot revive tasks",
+            "checks": 4,
+            "status": "passed"
+          },
+          {
+            "name": "label retirement cannot cancel a later reused ID or erase a replacement label",
+            "checks": 6,
+            "status": "passed"
+          },
+          {
+            "name": "invalid callback delays retire and invalid registrations have no hidden task",
+            "checks": 37,
+            "status": "passed"
+          },
+          {
+            "name": "one task/node/trigger/argument array reused across 100000 successful callbacks",
+            "checks": 4,
+            "status": "passed"
+          },
+          {
+            "name": "plain identity token simulation rejects same-path replacement; native MovieClip proof remains required",
+            "checks": 2,
+            "status": "passed"
+          },
+          {
+            "name": "AS2 BOM and absence of wall-clock/independent frame counter in new scheduling code",
+            "checks": 5,
+            "status": "passed"
+          }
+        ],
+        "sequences": {
+          "40": [
+            2,
+            1,
+            1,
+            1,
+            1,
+            2,
+            1,
+            1,
+            1,
+            1,
+            2,
+            1,
+            1,
+            1,
+            1,
+            2
+          ],
+          "75": [
+            3,
+            2,
+            2,
+            2,
+            3,
+            2,
+            2,
+            2,
+            3,
+            2,
+            2,
+            2,
+            3,
+            2,
+            2,
+            2
+          ],
+          "80": [
+            3,
+            2,
+            3,
+            2,
+            2,
+            3,
+            2,
+            3,
+            2,
+            2,
+            3,
+            2,
+            3,
+            2,
+            2,
+            3
+          ],
+          "100": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ],
+          "150": [
+            5,
+            4,
+            5,
+            4,
+            5,
+            4,
+            5,
+            4,
+            5,
+            4,
+            5,
+            4,
+            5,
+            4,
+            5,
+            4
+          ],
+          "250": [
+            8,
+            7,
+            8,
+            7,
+            8,
+            7,
+            8,
+            7,
+            8,
+            7,
+            8,
+            7,
+            8,
+            7,
+            8,
+            7
+          ],
+          "4275": [
+            129,
+            128,
+            128,
+            128,
+            129,
+            128,
+            128,
+            128,
+            129,
+            128,
+            128,
+            128,
+            129,
+            128,
+            128,
+            128
+          ]
+        },
+        "evidence": "Node executes extracted AS2 method bodies plus deterministic BigInt oracles. No Flash CS6 compilation or AVM1 execution claimed."
+      },
+      "stdoutSha256": "b3a54b039f30f758879ee59922b34e23bec6b86d2250f3bcfb78eca96a585f90",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "warmup",
+      "command": [
+        "node",
+        "tools/fire-cadence/warmup-tests.js"
+      ],
+      "evidence": "production-source-with-explicit-ports",
+      "passed": true,
+      "exitCode": 0,
+      "seconds": 0.252,
+      "report": {
+        "suite": "source-fire-cadence-warmup",
+        "status": "passed",
+        "checks": 345,
+        "cases": [
+          {
+            "name": "logic-time warmup reaches 300..600RPM with integer heat and global phase",
+            "checks": 171,
+            "status": "passed"
+          },
+          {
+            "name": "dormant equipment does not warm before its first successful shot",
+            "checks": 14,
+            "status": "passed"
+          },
+          {
+            "name": "successful-shot warmup uses five post-first successful increments; evaluation stays pure",
+            "checks": 61,
+            "status": "passed"
+          },
+          {
+            "name": "failure preserves heat/count/phase and does not create catch-up debt",
+            "checks": 22,
+            "status": "passed"
+          },
+          {
+            "name": "pause freezes warmup and lazy idle decay; resume inherits remaining heat",
+            "checks": 12,
+            "status": "passed"
+          },
+          {
+            "name": "reload interruption preserves positive cadence and only decays equipment heat",
+            "checks": 7,
+            "status": "passed"
+          },
+          {
+            "name": "live base/form change composes before warmup; replacement equipment resets heat but not gate",
+            "checks": 12,
+            "status": "passed"
+          },
+          {
+            "name": "gunslinger skill multiplies the equipment warmup period after evaluation",
+            "checks": 10,
+            "status": "passed"
+          },
+          {
+            "name": "provider identities reject wrong hand, same-path replacement and old clock epoch",
+            "checks": 6,
+            "status": "passed"
+          },
+          {
+            "name": "committed stop cannot be resurrected by the outer firing stack",
+            "checks": 7,
+            "status": "passed"
+          },
+          {
+            "name": "invalid inputs cannot mutate sample progress or persistent attributes",
+            "checks": 23,
+            "status": "passed"
+          }
+        ],
+        "contract": {
+          "baseIntervalMs": 200,
+          "rpm": [
+            300,
+            600
+          ],
+          "heatRange": [
+            0,
+            60
+          ],
+          "warmupGameFrames": 60,
+          "postFirstSuccessfulShots": 5,
+          "idleDecayGameFrames": 60
+        },
+        "evidence": "Actual AS2 equipment provider, ShootCore, WeaponFireCore and timer source methods in Node. Not CS6/AVM1 execution or performance evidence."
+      },
+      "stdoutSha256": "7e583aeaa00a5b0737934ec30ca0dc6e17b38e8e7b40896789ad1498048c0910",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "window-negatives",
+      "command": [
+        "node",
+        "--test",
+        "tools/test-window-topology.js"
+      ],
+      "evidence": "source-topology-negative-controls",
+      "passed": true,
+      "exitCode": 0,
+      "seconds": 0.188,
+      "report": null,
+      "stdoutSha256": "c0b401216b00c8d634aa6e081150b711fac61a98c11f26e08f9a2a83c7677233",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "embeddedLineReports": [],
+      "stdoutTail": "✔ rejects a new native focus alias even when its binding uses a different name (0.539866ms)\n✔ makes missing sites reviewable and requires an ADR for increased allowance (0.549751ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 107.149907"
+    },
+    {
+      "id": "window-topology",
+      "command": [
+        "node",
+        "tools/validate-window-topology.js"
+      ],
+      "evidence": "source-topology",
+      "passed": true,
+      "exitCode": 0,
+      "seconds": 2.8,
+      "report": null,
+      "stdoutSha256": "7acd38fd568094b6ac9733cd175d122232b7b48f8c6c5dfda14e99f22e05c3f6",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "embeddedLineReports": [],
+      "stdoutTail": "Window topology passed: 149 source sites, 28 classified groups. This is static evidence."
+    },
+    {
+      "id": "world-aim",
+      "command": [
+        "node",
+        "tools/cfn-107/test-world-aim.js",
+        "--negative-controls"
+      ],
+      "evidence": "production-source-with-explicit-ports",
+      "passed": true,
+      "exitCode": 0,
+      "seconds": 1.337,
+      "report": null,
+      "stdoutSha256": "80ff0e9dbed5d308a283af9f618cb208221738fac26a329decff1f97f97e2677",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "embeddedLineReports": [
+        {
+          "suite": "CFN-107-world-aim-source",
+          "passed": 14,
+          "failed": 0,
+          "evidence": "production-AS2-method-bodies/type-erasure; not AVM1 or Host execution",
+          "source": {
+            "path": "scripts/类定义/org/flashNight/neur/Server/ServerManager.as",
+            "marker": "function inputUInt(",
+            "sha256": "64b038fd3e28ea527f3bb649ec2b383ba2cd6199801319ea6804a0a9d45ff0c1",
+            "firstLine": 615,
+            "lastLine": 626
+          }
+        }
+      ],
+      "stdoutTail": "PASS pause, game gate and authored drag revoke the query instead of reusing coordinates\nPASS input close and world-pointer cancellation retire the exact local cache\nPASS invalid grammar/coordinates are refused without granting a new gameplay authority\nPASS missing stamp, retired world and nonfinite camera transform cannot yield a point\nPASS revoked session and epoch cannot consume a late positive response\n{\"suite\":\"CFN-107-world-aim-source\",\"passed\":14,\"failed\":0,\"evidence\":\"production-AS2-method-bodies/type-erasure; not AVM1 or Host execution\",\"source\":{\"path\":\"scripts/类定义/org/flashNight/neur/Server/ServerManager.as\",\"marker\":\"function inputUInt(\",\"sha256\":\"64b038fd3e28ea527f3bb649ec2b383ba2cd6199801319ea6804a0a9d45ff0c1\",\"firstLine\":615,\"lastLine\":626}}\nPASS negative-control freshness rejected by positive sample expires\nPASS negative-control owner rejected by exact owner and ordinary world stamp\nPASS negative-control world rejected by exact owner and ordinary world stamp\nPASS negative-control sequence rejected by duplicate/reordered packets"
+    },
+    {
+      "id": "world-drag",
+      "command": [
+        "node",
+        "tools/input-authority-review/world-drag-resume-transcript.cjs"
+      ],
+      "evidence": "production-source-with-explicit-ports",
+      "passed": true,
+      "exitCode": 0,
+      "seconds": 0.081,
+      "report": {
+        "status": "PASS",
+        "level": "T0 source transcript",
+        "starts": 28,
+        "stops": 28,
+        "closes": 5,
+        "receipts": [
+          "I1|WorldPointerCancelled|session|1|7|103|1",
+          "I1|WorldPointerCancelled|session|1|7|103|1",
+          "I1|WorldPointerCancelled|session|1|8|105|1",
+          "I1|WorldPointerCancelled|session|1|9|106|1",
+          "I1|WorldPointerCancelled|session|1|10|107|1",
+          "I1|WorldPointerCancelled|session|1|11|108|1",
+          "I1|WorldPointerCancelled|session|1|12|109|1",
+          "I1|WorldPointerCancelled|session|1|13|110|1",
+          "I1|WorldPointerCancelled|session|1|14|111|1",
+          "I1|WorldPointerCancelled|session|1|15|112|1",
+          "I1|WorldPointerCancelled|session|1|16|113|1",
+          "I1|WorldPointerCancelled|session|1|20|140|1",
+          "I1|WorldPointerCancelled|session|1|21|141|1",
+          "I1|WorldPointerCancelled|session|1|22|142|1",
+          "I1|WorldPointerCancelled|session|1|23|143|1",
+          "I1|WorldPointerCancelled|session|1|24|144|1",
+          "I1|WorldPointerCancelled|session|1|25|145|1",
+          "I1|WorldPointerCancelled|session|1|26|146|1",
+          "I1|WorldPointerCancelled|session|1|27|147|1",
+          "I1|WorldPointerCancelled|session|1|28|148|1",
+          "I1|WorldPointerCancelled|session|1|29|149|1",
+          "I1|WorldPointerCancelled|session|1|30|150|1",
+          "I1|WorldPointerCancelled|session|1|31|151|1",
+          "I1|WorldPointerCancelled|session|1|31|151|1",
+          "I1|WorldPointerCancelled|session|1|32|152|1",
+          "I1|WorldPointerCancelled|session|1|33|153|1",
+          "I1|WorldPointerCancelled|session|1|34|154|1"
+        ],
+        "checks": [
+          "paired normal and recovered start/release",
+          "exact, duplicate and pending cancellation",
+          "active I1 grant and replacement token",
+          "outside hit, covering screen and disabled Button",
+          "other drag lease retained",
+          "same published hit artwork",
+          "first exact post-cancel close",
+          "authored/native ordering and repeated Up",
+          "miss and outside X release",
+          "gate or epoch loss",
+          "subsequent and duplicate cancel",
+          "unload, same-path replacement and disconnect",
+          "first genuine X on reloaded current instance with the former drag ticket retired"
+        ],
+        "runtimeStillRequired": [
+          "native AVM1 MouseDown/Up behavior for secondary buttons",
+          "alpha-zero exact shape hitTest in FP20"
+        ]
+      },
+      "stdoutSha256": "627f23c68df84783389d88853f1f4cbf2d6d7c486db3d705be3665cfcc03a858",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "native": {
+    "freshCS6Compiler": "not-executed",
+    "candidateSWF": "not-executed",
+    "FP20Timing": "not-executed",
+    "HostXunit": "not-executed",
+    "HostMouseE2E": "not-executed",
+    "nativePerformance": "not-executed",
+    "humanVisual": "not-executed",
+    "runtimePromotion": "not-executed"
+  },
+  "observedUpstreamMain": {
+    "commit": "14b46c2fb7b0b3d8a02cdf5f24b811cd70d353d0",
+    "changedPathsSinceBaseline": 20,
+    "overlapWithCandidate": [],
+    "mergedIntoCandidate": false
+  },
+  "publication": {
+    "transport": "authorized GitHub Git Data API; every uploaded blob and commit tree matched local Git objects",
+    "mainMerged": false,
+    "runtimePublished": false,
+    "issueClosed": false
+  },
+  "limits": [
+    "Source tests and source fixtures are not CS6 compilation, AVM1 timing, Host E2E or visual acceptance.",
+    "Only delivery evidence and documentation are updated after this tested source commit; final delivery HEAD is recorded by the Draft PR and Issue receipt.",
+    "Raw stdout/stderr are reproducible via cloud-verify.py; their SHA-256 and parsed reports are retained here, not large temporary logs."
+  ],
+  "supplementalChecks": [
+    {
+      "command": [
+        "node",
+        "tools/validate-doc-governance.js"
+      ],
+      "passed": true,
+      "exitCode": 0,
+      "logSha256": "deb447d3f8e202d2f28433c14bc42f5da5a3c3f3dfa0049a713fbcba6dcd863c",
+      "evidence": "Full static governance including Launcher source/manifest and equipment-function reconciliation; not a native build.",
+      "precondition": "Materialized only the unchanged frozen runtime/cf7-runtime-manifest.tsv omitted by sparse checkout."
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "passed": true,
+      "exitCode": 0,
+      "evidence": "Final documentation/evidence patch hygiene"
+    }
+  ]
+}
