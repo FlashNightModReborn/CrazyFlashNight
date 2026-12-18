@@ -25,6 +25,7 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunNativeTest {
     private static var callback:Function;
     private static var token:Object;
     private static var body:MovieClip;
+    private static var reference:MovieClip;
     private static var oldUnload:Function;
     private static var commits:Number;
     private static var finishes:Number;
@@ -47,6 +48,9 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunNativeTest {
     public static function commitSentinel():Void {commits++;current.commitFrames.push(body._currentframe);}
     public static function finishSentinel():Void {finishes++;}
     public static function initActor(unit:MovieClip):Void {
+        // 主角-男 的首帧脚本覆盖容器帧。迟到的首帧不能重建已绑定的装备和登记表。
+        if (unit.__cfn107FixtureInitialized === true) return;
+        unit.__cfn107FixtureInitialized = true;
         unit.stop();unit.兵种="主角-男";unit.性别=current.sex;unit.攻击模式=current.mode;
         unit.状态=current.mode+"站立";unit.__stateGotoLabel=unit.状态;
         unit.__persistentGunPilot=true;unit.hp=unit.hp满血值=100;unit.身高=175;
@@ -71,7 +75,14 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunNativeTest {
         check(_root.__cadenceRsl!=undefined && _root.__appearanceEquipmentRsl!=undefined,"real things0 + equipment shared-import placements");
         if (failed>0) {finish();return;}
         _root.暂停=false;_root.是否阴影=false;_root.播放音效=noop;_root.帧计时器={当前帧数:0};
-        _root.装备引用配置={配置装扮:DressupReferenceManager.attach,刷新所有装扮:DressupReferenceManager.refreshAll};
+        _root.装备引用配置={
+            配置装扮:function(mc:MovieClip,skin:String,name:String,ref:String):MovieClip {
+                return org.flashNight.arki.unit.UnitComponent.Dressup.DressupReferenceManager.attach(mc,skin,name,ref);
+            },
+            刷新所有装扮:function(unit:MovieClip,key:String):Void {
+                org.flashNight.arki.unit.UnitComponent.Dressup.DressupReferenceManager.refreshAll(unit,key);
+            }
+        };
         _root.主角函数={持枪行走状态机:noop,双枪行走状态机:noop,
             初始化换弹负担:noop,换弹门禁:noop,换弹帧率控制:noop,
             双枪初始化换弹负担:noop,双枪换弹门禁:noop,双枪换弹帧率控制:noop};
@@ -97,20 +108,47 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunNativeTest {
             hero.removeMovieClip();
         }
         if (++index>=cases.length) {finish();return;}
-        current=cases[index];age=commits=finishes=0;stage="warm";
+        current=cases[index];age=commits=finishes=0;stage="attach";
         current.commitFrames=[];current.authorSamples=0;current.guideMismatches=0;current.motion=0;
         var name:String="cfn107NativeActor"+index;_root.控制目标=name;
         hero=world.attachMovie("主角-男",name,10+index,{_x:300,_y:330,Z轴坐标:330});
         check(hero!=undefined,"native hero linkage "+index);
         if (hero==undefined) {finish();return;}
-        initActor(hero);hero.状态改变(current.mode+"站立");
+        // 与现役换弹测试一致，等待原生角色完成 attach 和首帧，再申请状态。
+        initActor(hero);
+    }
+    private static function describeActor():String {
+        var m:MovieClip=hero.man;var p:Object=m.__gunPoseProbe;
+        var skin:MovieClip=m.枪.枪.装扮;
+        var slot:String=current.mode=="双枪"?"手枪":current.mode;
+        return "case="+index+" mode="+current.mode+" label="+hero.__stateGotoLabel
+            +" heroFrame="+hero._currentframe+" man="+m+" frame="+m._currentframe
+            +" pilot="+hero.__persistentGunPilot+" attaches="+hero.__persistentGunAttachCount
+            +" matches="+PersistentGunMan.matches(hero)+" tokenReady="+hero.__persistentGunToken.ready
+            +" advances="+p.advances+" rejected="+p.rejected+" fallbacks="+p.fallbacks
+            +" skin="+skin+" placement="+(skin.__dressupPlacementIdentity!=null)
+            +" owned="+(skin===hero[slot+"_引用"])+" tip="+skin.枪口位置;
+    }
+    // Flash 以 1/20 像素存放位移。让独立空片段执行原生量化，保留严格的局部和世界误差门槛。
+    private static function followsGuide(part:MovieClip,guide:MovieClip,dx:Number,dy:Number):Boolean {
+        if (part==null || guide==null || reference==null || guide._parent!==body || part._parent!==body) return false;
+        var expected:flash.geom.Matrix=guide.transform.matrix;
+        expected.translate(dx,dy);
+        reference.transform.matrix=expected;
+        if (!(Math.abs(part._x-reference._x)<=0.01 && Math.abs(part._y-reference._y)<=0.01)) return false;
+        var actualWorld:Object={x:0,y:0};var guideWorld:Object={x:0,y:0};
+        part.localToGlobal(actualWorld);reference.localToGlobal(guideWorld);
+        return Math.abs(actualWorld.x-guideWorld.x)<=0.02 && Math.abs(actualWorld.y-guideWorld.y)<=0.02;
     }
     public static function tick():Void {
         if (done) return;
         _root.帧计时器.当前帧数++;age++;
+        if (stage=="attach") {
+            hero.状态改变(current.mode+"站立");stage="warm";age=0;return;
+        }
         if (stage=="warm") {
             if (hero.man.__gunPoseProbe.ready!==true) {
-                if (age>45) {check(false,"bounded initial readiness "+index);nextCase();}
+                if (age>45) {check(false,"bounded initial readiness "+describeActor());nextCase();}
                 return;
             }
             body=hero.man;token=body.__gunPoseToken;oldUnload=body.onUnload;
@@ -134,6 +172,7 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunNativeTest {
         if(stage=="reload") {
             if(age<3) return;
             body.prepareStandardShotPose("射击");check(body.__gunPoseProbe.ready,"ready after native skin refresh "+index);
+            reference=body.createEmptyMovieClip("__cfn107Reference",body.getNextHighestDepth());
             current.nearX=body.nearHand._x;current.nearY=body.nearHand._y;
             current.farX=body.farHand._x;current.farY=body.farHand._y;
             body.换弹标签=true;body.startReloadPose(current.mode=="双枪"?"主手换弹匣":"换弹匣");
@@ -146,21 +185,17 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunNativeTest {
                 var dx:Number=profile.walkOffset[0];var dy:Number=profile.walkOffset[1];
                 var near:MovieClip=body.nearHand;var far:MovieClip=body.farHand;
                 current.authorSamples++;
-                if(Math.abs(near._x-body.__author_nearHand._x-dx)>0.01
-                        || Math.abs(near._y-body.__author_nearHand._y-dy)>0.01
-                        || Math.abs(far._x-body.__author_farHand._x-dx)>0.01
-                        || Math.abs(far._y-body.__author_farHand._y-dy)>0.01) current.guideMismatches++;
+                if (current.authorSamples==1) {
+                    check(!followsGuide(near,body.__author_nearHand,dx+0.1,dy),"two-twip displacement rejected "+index);
+                }
+                if (!followsGuide(near,body.__author_nearHand,dx,dy)
+                        || !followsGuide(far,body.__author_farHand,dx,dy)) current.guideMismatches++;
                 current.motion=Math.max(current.motion,Math.abs(near._x-current.nearX)+Math.abs(near._y-current.nearY)
                     +Math.abs(far._x-current.farX)+Math.abs(far._y-current.farY));
-                var handWorld:Object={x:0,y:0};var guideWorld:Object={x:dx,y:dy};
-                near.localToGlobal(handWorld);
-                // Compare in man coordinates instead of applying the guide's own
-                // rotation to the parent's walking offset.
-                guideWorld.x=body.__author_nearHand._x+dx;guideWorld.y=body.__author_nearHand._y+dy;
-                body.localToGlobal(guideWorld);
-                if(Math.abs(handWorld.x-guideWorld.x)>0.02||Math.abs(handWorld.y-guideWorld.y)>0.02) current.guideMismatches++;
             }
             if(finishes==0 && age<90) return;
+            trace("[CFN107-CASE] "+describeActor()+" samples="+current.authorSamples
+                +" mismatch="+current.guideMismatches+" commits="+current.commitFrames.join(","));
             check(finishes==1,"author reload finish callback "+index);
             check(commits==(current.mode=="双枪"?2:1),"author reload commit frame count only "+index);
             check(current.authorSamples>0&&current.motion>0.1,"native author upper moves after program pose "+index);
@@ -173,7 +208,7 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunNativeTest {
         if(stage=="return") {
             if(hero.man.__gunPoseProbe.ready!==true && age<45) return;
             var currentToken:Object=hero.man.__gunPoseToken;
-            check(currentToken!==token&&hero.man.__gunPoseProbe.ready,"native return ready "+index);
+            check(currentToken!==token&&hero.man.__gunPoseProbe.ready,"native return ready "+describeActor());
             if(oldUnload!=undefined) oldUnload();
             check(hero.__persistentGunToken===currentToken&&hero.man.__gunPoseToken===currentToken,"late unload cannot own successor "+index);
             nextCase();
