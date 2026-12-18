@@ -101,6 +101,14 @@ inline Stage Classify(bool issued, Wait wait, bool exitKnown, uint32_t exitCode,
     return evidence.managedEntered ? Stage::ManagedEntered : Stage::Pending;
 }
 
+inline bool PreserveManagedFailure(const Evidence& evidence, bool exited)
+{
+    // A bare Exit marker can precede report construction while the Core is
+    // alive. Once it exits, only an actual terminal report suppresses the native
+    // fallback: integrity/audio invocation failures can exit without any UI.
+    return evidence.terminalReport || (evidence.startupFailed && !exited);
+}
+
 inline const wchar_t* Name(Stage stage)
 {
     switch (stage) {

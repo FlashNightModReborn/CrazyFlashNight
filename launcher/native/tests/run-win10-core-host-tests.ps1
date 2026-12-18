@@ -199,3 +199,5 @@ if ($EvidenceDirectory) {
     Copy-Item -LiteralPath $log -Destination (Join-Path $EvidenceDirectory 'bootstrap-fixture.log')
 }
 Write-Host 'PASS SDK host identity, private closure counterexamples, single launch and consumer exclusion'
+# Do not leak the deliberately nonzero consumer-guard probe to a script caller.
+exit 0

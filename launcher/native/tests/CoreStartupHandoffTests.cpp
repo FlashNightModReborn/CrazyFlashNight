@@ -65,6 +65,11 @@ int main()
     EXPECT(!MatchesTerminalReport(misplaced.data(), misplaced.size(), own));
     Evidence summaryOnly = {}; summaryOnly.terminalReport = true;
     EXPECT(Classify(true, Wait::Running, false, 0, summaryOnly) == Stage::StartupFailed);
+    EXPECT(PreserveManagedFailure(summaryOnly, true));
+    EXPECT(PreserveManagedFailure(summaryOnly, false));
+    EXPECT(PreserveManagedFailure(failed, false));
+    EXPECT(!PreserveManagedFailure(failed, true)); // bare Exit without report/UI needs native fallback
+    EXPECT(!PreserveManagedFailure(none, false));
     EXPECT(Classify(true, Wait::Exited, true, 0, scan(entered)) == Stage::ExitedZero); // singleton acknowledgement
     other = own; other.attempt[0] = 'G';
     EXPECT(!Valid(other));

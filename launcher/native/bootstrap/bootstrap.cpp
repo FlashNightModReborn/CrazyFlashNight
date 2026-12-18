@@ -1591,7 +1591,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR cmdLine, int)
     }
     // A same-attempt managed terminal report can precede process exit (its
     // dialog may still be open). Preserve the first cause without a second box.
-    if (launch.evidence.startupFailed || launch.evidence.terminalReport) {
+    if (CoreStartupHandoff::PreserveManagedFailure(launch.evidence, launch.earlyExitObserved)) {
         Log("INFO", L"Same-attempt managed startup failure observed; preserving Core diagnostics and dialog");
         LogClose();
         return 1;
