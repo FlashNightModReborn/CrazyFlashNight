@@ -17,6 +17,11 @@ namespace CF7Launcher.Guardian
         internal bool NonActivating { get; }
         internal bool AllowsHeadlessPresentation { get; }
 
+        // Version 3 hands the already painted cover to a dedicated comic endpoint.
+        // Admission to that handoff never grants keyboard focus or replaces the scene fence.
+        internal bool AllowsBackgroundIntro(bool connected, bool exactIntro, bool bookshelfReturn, bool settlement)
+            => AllowsHeadlessPresentation && connected && exactIntro && !bookshelfReturn && !settlement;
+
         internal bool AllowsBackgroundCurtain(JObject projection, bool connected,
             bool retainedSettlement, bool bookshelfActive, bool exclusive)
         {

@@ -66,9 +66,11 @@ namespace CF7Launcher.Guardian
             Tick();
         }
         internal bool DeferIntroResumeTail(string instance,Action tail) => _intro?.DeferTail(instance,tail)==true;
+        private bool BackgroundIntroAllowed => _presentationPolicy.AllowsBackgroundIntro(Task.Connected,
+            _intro?.Matches(_latest,Task.Epoch)==true, _bookshelfReturn?.Active==true, _surface.SettlementInstance.Length>0);
         private bool IntroCanPresent => _admitted() && _owner.Visible && _owner.WindowState!=FormWindowState.Minimized
-            && (_intro?.HasPresentationForeground(_surface.CanRestoreGameFocus,_introOwnsForeground)
-                ?? _surface.CanRestoreGameFocus);
+            && (BackgroundIntroAllowed || (_intro?.HasPresentationForeground(_surface.CanRestoreGameFocus,_introOwnsForeground)
+                ?? _surface.CanRestoreGameFocus));
         private void PresentIntroCover()
         {
             if(_intro==null || !IntroCanPresent) { _fallback.Hide(); _surface.SuppressTransition(); return; }
@@ -86,7 +88,7 @@ namespace CF7Launcher.Guardian
                 if(!_fallback.Visible)_fallback.Show();
                 SceneTransitionWindowOrder.RaiseIfCovered(_fallback,_owner);
             } else {
-                _surface.PresentTransition(bounds);
+                _surface.PresentTransition(bounds,BackgroundIntroAllowed);
                 var projection=(JObject)_latest.DeepClone();
                 projection["type"]="scene_transition";projection["generation"]=Task.Epoch;
                 projection["connected"]=Task.Connected;projection["revealAllowed"]=false;
