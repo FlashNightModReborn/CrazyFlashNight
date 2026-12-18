@@ -13,12 +13,12 @@
   },
   "counts": {
     "identityCount": 254,
-    "variantCount": 252,
+    "variantCount": 255,
     "humanAcceptedIdentityCount": 246,
     "humanAcceptedVariantCount": 247,
     "pendingHumanReviewIdentityCount": 2,
     "excludedUnimplementedIdentityCount": 1,
-    "aliasedIdentityCount": 5,
+    "aliasedIdentityCount": 2,
     "teamIdentityCount": 98,
     "arenaInventoryIdentityCount": 214,
     "arenaSupplementalIdentityCount": 5,
@@ -26,7 +26,8 @@
     "directSupplementalIdentityCount": 2,
     "nativeDogSupplementalIdentityCount": 3,
     "cf6SupplementalIdentityCount": 14,
-    "t600SupplementalIdentityCount": 6
+    "t600SupplementalIdentityCount": 6,
+    "reusedIdentityCount": 3
   },
   "sourceEnvelope": {
     "inputs": [
@@ -350,18 +351,6 @@
         "bytes": 3582,
         "sha256": "18183B27AD56CCDCF19E629E3E67D18906B39856F247FDC6234D11FFAACC4BF6"
       }
-    },
-    "敌人-终结者T700": {
-      "targetPortraitRef": "敌人-终结者T800",
-      "variantKey": "default"
-    },
-    "敌人-终结者T700禁区型": {
-      "targetPortraitRef": "敌人-终结者T800",
-      "variantKey": "default"
-    },
-    "敌人-终结者T700半截": {
-      "targetPortraitRef": "敌人-终结者T800上半身完整mc",
-      "variantKey": "default"
     }
   },
   "entries": {
@@ -24190,6 +24179,296 @@
           }
         }
       }
+    },
+    "敌人-终结者T700": {
+      "portraitRef": "敌人-终结者T700",
+      "petIds": [],
+      "enemyIds": [
+        "敌人-终结者T700"
+      ],
+      "status": "ready",
+      "defaultVariant": "default",
+      "variants": {
+        "default": {
+          "status": "human_accepted",
+          "subject": {
+            "preferredFormat": "svg",
+            "svg": {
+              "url": "assets/enemy-portraits/subjects/1728ade91d8f6b21e93b098a.svg",
+              "bytes": 278091,
+              "sha256": "1728ADE91D8F6B21E93B098A96FDE8494E2033BBBFE2799A8B2FD0F70F57EBAB",
+              "viewBox": [
+                36.09243882849999,
+                -2.200413006001785,
+                49.53383949750357,
+                49.53383949750357
+              ],
+              "flipX": true,
+              "embeddedRasterCount": 0,
+              "isRasterHeavy": false,
+              "runtimeAllowed": true,
+              "convolutionFilterCount": 0
+            },
+            "pngFallback": {
+              "url": "assets/enemy-portraits/subjects/2d161814a7f141209977c91b.png",
+              "bytes": 150283,
+              "sha256": "2D161814A7F141209977C91BEB96ABA814ACDE58FA729EE995B61578DBA37FE2",
+              "size": [
+                512,
+                512
+              ],
+              "alphaExtrema": [
+                0,
+                255
+              ],
+              "visibleBounds": [
+                0,
+                33,
+                409,
+                512
+              ]
+            }
+          },
+          "provenance": {
+            "reviewKey": "敌人-终结者T800::default",
+            "resolution": "human_guided_adjustment",
+            "decisionStatus": "adjustment",
+            "decisionNotes": "还可以继续放大以凸显头部， 并且翻转图像使得脸朝向右",
+            "orientationAction": "flip_x",
+            "orientationSource": "explicit_production_orientation_human_audit",
+            "rasterOrientationTransform": "none",
+            "humanReceipt": {
+              "path": "tmp/portrait-pilot/campaign-shard-r22-v4-feedback-fast6-20260806T080559Z/human-review-receipt.json",
+              "bytes": 4315,
+              "sha256": "A9032C8603147D1A4FADF34F376F581A0C71916867764E9FA969431FC5570A66"
+            },
+            "acceptedRenderReport": {
+              "path": "tmp/portrait-pilot/campaign-guided-orientation-r26-t800-20260806T083915Z/guided-orientation-render-report.json",
+              "bytes": 8773,
+              "sha256": "F4E2175203FD3BA5692A6EDCD0C27CA37B03F304F64ECED66057A0BD69F16F67"
+            },
+            "acceptedRenderDigest": "6F2E167EDCEBE262A11A9399E0780D1744DBB41A70D759686EC799E187CF98FE",
+            "vectorGeometryReport": {
+              "path": "tmp/portrait-pilot/campaign-shard-r22-v4-feedback-fast6-20260806T080559Z/render-report.json",
+              "bytes": 169897,
+              "sha256": "EF691886552487875293FD2AAB9C1164A137624C4482B1DB64D93E4637943540"
+            },
+            "sourceVectorFrame": {
+              "path": "tmp/portrait-pilot/campaign-shard-r21-v4-base-20260806T080323Z/ffdec-svg/source-002/DefineSprite_1787/6.svg",
+              "bytes": 278365,
+              "sha256": "F4AC6C8AEEAF2C1FC92401A0B64C47A54CAF88CE07100247E7571EAAC8E65B97"
+            },
+            "orientationAudit": {
+              "schema": "cf7.portrait-orientation-production-lineage.v1",
+              "disposition": "human_review_ambiguous_or_disagreed",
+              "decision": "keep",
+              "sourceProductionAction": "flip_x",
+              "sourceOrientationSource": "explicit_human_post_crop_flip",
+              "sourceRasterOrientationTransform": "none",
+              "relativeMirrorApplied": false,
+              "finalAction": "flip_x",
+              "finalRasterOrientationTransform": "none",
+              "modelReportDigest": "CB6EF3AEAAE222C3F7DD24E765C089EC31D6BABB964BFAC9C096CE83D2BF68F4",
+              "reviewDigest": "D4555C9153A84AEF5CFD79FCE0A29E6D94E7F0BCE4F457A726D1B9BB31671FA0",
+              "humanReceiptDigest": "15828B45BC3C84D574BEDB778264F1DDFA925D381B194FC098703DD947D30243"
+            }
+          },
+          "legacyUrl": "assets/pets/pet_66.png"
+        }
+      }
+    },
+    "敌人-终结者T700禁区型": {
+      "portraitRef": "敌人-终结者T700禁区型",
+      "petIds": [],
+      "enemyIds": [
+        "敌人-终结者T700禁区型"
+      ],
+      "status": "ready",
+      "defaultVariant": "default",
+      "variants": {
+        "default": {
+          "status": "human_accepted",
+          "subject": {
+            "preferredFormat": "svg",
+            "svg": {
+              "url": "assets/enemy-portraits/subjects/1728ade91d8f6b21e93b098a.svg",
+              "bytes": 278091,
+              "sha256": "1728ADE91D8F6B21E93B098A96FDE8494E2033BBBFE2799A8B2FD0F70F57EBAB",
+              "viewBox": [
+                36.09243882849999,
+                -2.200413006001785,
+                49.53383949750357,
+                49.53383949750357
+              ],
+              "flipX": true,
+              "embeddedRasterCount": 0,
+              "isRasterHeavy": false,
+              "runtimeAllowed": true,
+              "convolutionFilterCount": 0
+            },
+            "pngFallback": {
+              "url": "assets/enemy-portraits/subjects/2d161814a7f141209977c91b.png",
+              "bytes": 150283,
+              "sha256": "2D161814A7F141209977C91BEB96ABA814ACDE58FA729EE995B61578DBA37FE2",
+              "size": [
+                512,
+                512
+              ],
+              "alphaExtrema": [
+                0,
+                255
+              ],
+              "visibleBounds": [
+                0,
+                33,
+                409,
+                512
+              ]
+            }
+          },
+          "provenance": {
+            "reviewKey": "敌人-终结者T800::default",
+            "resolution": "human_guided_adjustment",
+            "decisionStatus": "adjustment",
+            "decisionNotes": "还可以继续放大以凸显头部， 并且翻转图像使得脸朝向右",
+            "orientationAction": "flip_x",
+            "orientationSource": "explicit_production_orientation_human_audit",
+            "rasterOrientationTransform": "none",
+            "humanReceipt": {
+              "path": "tmp/portrait-pilot/campaign-shard-r22-v4-feedback-fast6-20260806T080559Z/human-review-receipt.json",
+              "bytes": 4315,
+              "sha256": "A9032C8603147D1A4FADF34F376F581A0C71916867764E9FA969431FC5570A66"
+            },
+            "acceptedRenderReport": {
+              "path": "tmp/portrait-pilot/campaign-guided-orientation-r26-t800-20260806T083915Z/guided-orientation-render-report.json",
+              "bytes": 8773,
+              "sha256": "F4E2175203FD3BA5692A6EDCD0C27CA37B03F304F64ECED66057A0BD69F16F67"
+            },
+            "acceptedRenderDigest": "6F2E167EDCEBE262A11A9399E0780D1744DBB41A70D759686EC799E187CF98FE",
+            "vectorGeometryReport": {
+              "path": "tmp/portrait-pilot/campaign-shard-r22-v4-feedback-fast6-20260806T080559Z/render-report.json",
+              "bytes": 169897,
+              "sha256": "EF691886552487875293FD2AAB9C1164A137624C4482B1DB64D93E4637943540"
+            },
+            "sourceVectorFrame": {
+              "path": "tmp/portrait-pilot/campaign-shard-r21-v4-base-20260806T080323Z/ffdec-svg/source-002/DefineSprite_1787/6.svg",
+              "bytes": 278365,
+              "sha256": "F4AC6C8AEEAF2C1FC92401A0B64C47A54CAF88CE07100247E7571EAAC8E65B97"
+            },
+            "orientationAudit": {
+              "schema": "cf7.portrait-orientation-production-lineage.v1",
+              "disposition": "human_review_ambiguous_or_disagreed",
+              "decision": "keep",
+              "sourceProductionAction": "flip_x",
+              "sourceOrientationSource": "explicit_human_post_crop_flip",
+              "sourceRasterOrientationTransform": "none",
+              "relativeMirrorApplied": false,
+              "finalAction": "flip_x",
+              "finalRasterOrientationTransform": "none",
+              "modelReportDigest": "CB6EF3AEAAE222C3F7DD24E765C089EC31D6BABB964BFAC9C096CE83D2BF68F4",
+              "reviewDigest": "D4555C9153A84AEF5CFD79FCE0A29E6D94E7F0BCE4F457A726D1B9BB31671FA0",
+              "humanReceiptDigest": "15828B45BC3C84D574BEDB778264F1DDFA925D381B194FC098703DD947D30243"
+            }
+          },
+          "legacyUrl": "assets/pets/pet_66.png"
+        }
+      }
+    },
+    "敌人-终结者T700半截": {
+      "portraitRef": "敌人-终结者T700半截",
+      "petIds": [],
+      "enemyIds": [
+        "敌人-终结者T700半截"
+      ],
+      "status": "ready",
+      "defaultVariant": "default",
+      "variants": {
+        "default": {
+          "status": "human_accepted",
+          "subject": {
+            "preferredFormat": "svg",
+            "svg": {
+              "url": "assets/enemy-portraits/subjects/59e449ea989794143668ed3a.svg",
+              "bytes": 128699,
+              "sha256": "59E449EA989794143668ED3A94B3D9A2D6CD9E0AF2F404DB08A56DB2D60C44FE",
+              "viewBox": [
+                67.72085424051375,
+                4.6964408863,
+                31.951598969222523,
+                31.951598969222523
+              ],
+              "flipX": false,
+              "embeddedRasterCount": 0,
+              "isRasterHeavy": false,
+              "runtimeAllowed": true,
+              "convolutionFilterCount": 0
+            },
+            "pngFallback": {
+              "url": "assets/enemy-portraits/subjects/7833274a62d28620ac8908e7.png",
+              "bytes": 158412,
+              "sha256": "7833274A62D28620AC8908E7A7F1F7BD45B7C8C45886914519CFCC9CF44BB094",
+              "size": [
+                512,
+                512
+              ],
+              "alphaExtrema": [
+                0,
+                255
+              ],
+              "visibleBounds": [
+                0,
+                4,
+                512,
+                512
+              ]
+            }
+          },
+          "provenance": {
+            "reviewKey": "敌人-终结者T800上半身完整mc::default",
+            "resolution": "human_guided_adjustment",
+            "decisionStatus": "adjustment",
+            "decisionNotes": "未成功捕捉到头部作为特写",
+            "orientationAction": "keep",
+            "orientationSource": "explicit_production_orientation_human_audit",
+            "rasterOrientationTransform": "none",
+            "humanReceipt": {
+              "path": "tmp/portrait-pilot/campaign-shard-r52-v9-feedback-fast6-20260806T115116Z/human-review-receipt.json",
+              "bytes": 4313,
+              "sha256": "7878D6E8C2DA67DBEEF2696422EA3A9013443D06E10489DB292C0A2A25E5BE3E"
+            },
+            "acceptedRenderReport": {
+              "path": "tmp/portrait-pilot/campaign-render-r54-r53-human-guided-20260806T123028Z/human-framing-render-report.json",
+              "bytes": 42088,
+              "sha256": "67BEC63407914F246ABCE6A16EEF4D0421FFEDC5C8E377706B2C4E3DA407A90A"
+            },
+            "acceptedRenderDigest": "767F6A20B48FA9AC4587E36B73F2D5FAB0E19794465362DB5F5545AB9A8B197C",
+            "vectorGeometryReport": {
+              "path": "tmp/portrait-pilot/campaign-shard-r52-v9-feedback-fast6-20260806T115116Z/render-report.json",
+              "bytes": 174335,
+              "sha256": "DC713722C2A5E380A2ED41654A14EE3ADE693648B2976D1D701B4D0BA7F181C7"
+            },
+            "sourceVectorFrame": {
+              "path": "tmp/portrait-pilot/campaign-shard-r51-v9-base-20260806T114713Z/ffdec-svg/source-002/DefineSprite_2008/1.svg",
+              "bytes": 128709,
+              "sha256": "5F499C6E3ECCE47208F9FE282A360D650A7AE36EA0BE0E681D8EBF07DAC90DEF"
+            },
+            "orientationAudit": {
+              "schema": "cf7.portrait-orientation-production-lineage.v1",
+              "disposition": "human_review_flip_candidate",
+              "decision": "keep",
+              "sourceProductionAction": "keep",
+              "sourceOrientationSource": "legacy_orientation_unassessed",
+              "sourceRasterOrientationTransform": "none",
+              "relativeMirrorApplied": false,
+              "finalAction": "keep",
+              "finalRasterOrientationTransform": "none",
+              "modelReportDigest": "CB6EF3AEAAE222C3F7DD24E765C089EC31D6BABB964BFAC9C096CE83D2BF68F4",
+              "reviewDigest": "D4555C9153A84AEF5CFD79FCE0A29E6D94E7F0BCE4F457A726D1B9BB31671FA0",
+              "humanReceiptDigest": "15828B45BC3C84D574BEDB778264F1DDFA925D381B194FC098703DD947D30243"
+            }
+          }
+        }
+      }
     }
   },
   "supplementalPromotion": {
@@ -24421,7 +24700,7 @@
     "historicalCampaignEvidence": "preserved_without_recertification",
     "closureDigest": "D9DACD3023002E945AA592659D2E9EC76C8F46D87D3715C4F91163A34CC32337"
   },
-  "manifestDigest": "E45006BF379D139067E773725177D03C5A29374AD3ED0EF7AA6FFF55DB09EBAA",
+  "manifestDigest": "ECE479649522CE50084ACC200456DAD4154113F62CDD947957A0892D8A5E9D36",
   "t600SupplementalPromotion": {
     "schema": "cf7.t600-portrait-supplement.v1",
     "baseManifestDigest": "3F0380217E3DC21393F643C703DEB081D7C7621107415F8D843860DD0505B981",
@@ -24461,5 +24740,14 @@
       }
     },
     "closureDigest": "96CF801825F9FCF5F79D22854A65880D92345EEEE6A24131958EDE926B3C3A4C"
+  },
+  "t700PortraitBindings": {
+    "sourceCommit": "2cc423b6bf2197cbc3e89c05cf3080c63a39c853",
+    "sourceSha256": "805FE897188FE4123B4FF5C912C6242D86EE62AF4C63E71A9F0B2777BC47BEA1",
+    "subjectsFrom": {
+      "敌人-终结者T700": "敌人-终结者T800",
+      "敌人-终结者T700禁区型": "敌人-终结者T800",
+      "敌人-终结者T700半截": "敌人-终结者T800上半身完整mc"
+    }
   }
 }

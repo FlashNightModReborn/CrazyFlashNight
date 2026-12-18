@@ -309,8 +309,8 @@ def validate_provenance(active: list[str], entries: dict[str, dict[str, Any]]) -
             "sourceSwf": "flashswf/UI/对话框界面.swf",
             "sourceXfl": "flashswf/UI/对话框界面/LIBRARY/对话框肖像.xml",
             "linkage": "对话框肖像",
-            # 对话框界面 da5df27642 重发布后 对话框肖像 characterId 由 981 变为 982。
-            "characterId": 982,
+            # 789e355a92 重发对话框界面后，对话框肖像恢复为 DefineSprite 981。
+            "characterId": 981,
             "declaredFrameCount": 262,
             "xflFrameIndex": 256,
             "frame1Based": 257,
@@ -395,7 +395,7 @@ def main() -> None:
                     "subjects": len({entry["uri"] for entry in entries.values()}),
                     "subjectBytes": subject_bytes,
                     "assetTreeBytes": tree_bytes,
-                    "weaponMaster": {"characterId": 982, "frame1Based": 257},
+                    "weaponMaster": {"characterId": 981, "frame1Based": 257},
                     "heeho": {"characterId": 268, "frame1Based": 1},
                     "subjectsFirst": True,
                     "manifestLast": True,

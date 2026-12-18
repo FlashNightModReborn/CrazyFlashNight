@@ -1042,6 +1042,11 @@ def check_manifest(manifest_path: Path, *, logical_output: Path | None = None) -
     # Detect a bounded supplement before loading the historical campaign state.
     # That state has its own provenance gate, independent of the direct delta.
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if "t700PortraitBindings" in manifest:
+        spec = importlib.util.spec_from_file_location("cf7_t700_check", Path(__file__).with_name("bind-t700-portraits.py"))
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module.check_manifest(manifest_path, logical_output=logical_output)
     if "directSupplementalPromotion" in manifest:
         # 有限增补独立验证本轮原生帧、人审和完整保持集，不重签旧 campaign 来源审计。
         spec = importlib.util.spec_from_file_location("cf7_direct_portrait_check", Path(__file__).with_name("promote-direct-portraits-v1.py"))
