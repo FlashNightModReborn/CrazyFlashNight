@@ -36,9 +36,15 @@ AS2 保留游戏业务、物资和存档写入权威；Web 仅展示授权数据
 
 ### 入口与进程
 
-正式入口为根 `CRAZYFLASHER7MercenaryEmpire.exe`，长跑宿主为 `runtime/CRAZYFLASHER7MercenaryEmpire.Core.exe`；后者装配 Guardian、Flash SA、WebView2/V8、HUD/Panel 与总线。
+玩家始终从 Steam 或根目录的 `CRAZYFLASHER7MercenaryEmpire.exe` 进入。原生 Bootstrap 选择 apphost，两个入口均加载同一份 `CRAZYFLASHER7MercenaryEmpire.Core.dll`，由它装配 Guardian、Flash SA、WebView2/V8、HUD/Panel 与总线。
 
-Bootstrap 使用纯 Win32/CRT，在启动 Core 前验证正式 runtime manifest、必要文件和 .NET Desktop Runtime。它把绝对项目根以 `--project-root` 传给 Core，并把剩余参数继续转发。启动 Core 后保留 5 秒早退观察窗：Core 非零或未知退出时写启动失败摘要；Core 仍在运行时 bootstrap 才退出。长跑进程始终是 `runtime/CRAZYFLASHER7MercenaryEmpire.Core.exe`。
+Bootstrap 使用纯 Win32/CRT，先验证 runtime manifest、必要文件和 .NET Desktop Runtime。它把绝对项目根以 `--project-root` 传给 Core，并转发剩余参数。启动 Core 后保留 5 秒早退观察窗。非零或未知退出时优先保留本次托管失败摘要。观察期内进程存活仅表示完成交接。
+
+**Windows 10 启动兼容性（#485）**　新候选默认使用保留 CET 标记的 `runtime/CRAZYFLASHER7MercenaryEmpire.Core.exe`。
+仅限原生 x64 Windows 10 客户端 19041–19045、CPU 支持影子栈，且系统明确缺少 [CoreCLR 要求的特殊 APC 能力](https://github.com/dotnet/runtime/blob/v10.0.11/src/coreclr/vm/threads.cpp#L7639-L7701) 时，选择同目录的 `CRAZYFLASHER7MercenaryEmpire.Core.Win10.exe`。
+探测结果未知、Windows 11、服务器和模拟架构均保留普通入口。兼容入口由 .NET SDK 生成，仅此入口不主动请求 CET，仍遵循系统强制策略。无需写注册表、管理员指令或重复启动游戏。两个文件须成套进入候选清单，禁止单独替换已发布文件。
+
+排查时查看 `logs/bootstrap.log` 中的 `[core-host]`、实际子进程保护状态和早退记录。仅凭 `0x80131506` 不能认定 CET 故障。复测使用 PowerShell 7.2+ 运行 `launcher/native/tests/run-win10-core-host-tests.ps1 -CandidateRoot <候选目录>`。自动检查覆盖选路、宿主启动和清单拒绝，受影响实机仍需从 Steam 进入游戏后保存、重启、读档。不要在工单粘贴未脱敏日志、转储或账号信息。
 
 Core 创建的 Flash SA 与 `--embedded` 通讯终端通过 `OwnedChildProcessJob` 绑定宿主生命周期。正常关闭仍先完成原保存屏障和优雅清理；宿主被外部强制结束时，Windows 回收其私有 Job 中的子进程，避免只关窗口后留下后台游戏。已由用户独立启动的通讯终端不加入该 Job。绑定失败视为启动失败并清理本次创建的进程，不接管或按名称结束其他进程。Windows 的关闭句柄回收语义见 [Job Objects](https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects)。
 

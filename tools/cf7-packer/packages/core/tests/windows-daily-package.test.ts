@@ -276,6 +276,20 @@ describe.skipIf(process.platform !== "win32")("Windows 每日 ZIP 与局部升�
     expect(fs.readdirSync(f.game).filter(n=>n.startsWith(".cf7-update-backup-"))).toEqual([]);
     checkPlayers(f);
   }, 60_000);
+  it("Win10 兼容入口运行时同样禁止安装", () => {
+    const f=installFixture();
+    const running=ps(`. ${q(path.join(f.bundle,"install.ps1"))}
+      function Get-Process { param([string[]]$Name, $ErrorAction)
+        if ($Name -contains 'CRAZYFLASHER7MercenaryEmpire.Core.Win10') {
+          [pscustomobject]@{ProcessName='CRAZYFLASHER7MercenaryEmpire.Core.Win10'; Id=27}
+        }
+      }
+      Install-Update -GamePath ${q(f.game)}`);
+    expect(running.status).not.toBe(0);
+    expect(text(running)).toContain("正在运行");
+    expect(fs.readFileSync(path.join(f.game,"resources/config.xml"),"utf8")).toBe("old-config");
+    checkPlayers(f);
+  });
   it("重复安装不重写相同文件，时间和长度相同但字节不同仍须更新", () => {
     const f=installFixture(); ok(install(f));
     const dest=path.join(f.game,"resources/config.xml");

@@ -10,10 +10,10 @@
 //      tools\dotnet-runtime\windowsdesktop-runtime-10.0.x-win-x64.exe
 //      /install /passive /norestart（UAC 一次性提示）
 //   4. 等 installer 退出 + 二次确认 runtime 已就位
-//   5. ShellExecute runtime\CRAZYFLASHER7MercenaryEmpire.Core.exe（FDD apphost）
+//   5. 校验后选择普通或 Win10 兼容 apphost，两者加载同一 Core.dll
 //      用 --project-root "<bootstrap 所在目录绝对路径>" 显式把 projectRoot 传给 Core
 //      （Core 在子目录，AppContext.BaseDirectory ≠ projectRoot；不传 Core 会 fallback walk-up）
-//   6. bootstrap 自身立刻退出
+//   6. 观察 Core 早退并交接，不重复启动
 //
 // 设计原则：纯 Win32 + CRT（静态链接 /MT），零 STL，单文件 ~150KB；能在裸 Windows 跑
 // 日志原则：每次启动 append；> LOG_ROTATE_BYTES 时滚动一次到 .old（保留前一份诊断）
@@ -31,6 +31,7 @@
 #include <time.h>
 #include <string.h>
 #include <limits.h>
+#include "Win10CoreHost.h"
 
 #pragma comment(lib, "shell32.lib")
 #pragma comment(lib, "user32.lib")
@@ -52,7 +53,6 @@ static const wchar_t* TITLE = L"CF7:FlashNight";
 // 不存在「需要 10.0.5+」的场景。未来真要卡 min patch 时在 ScanOneDotnetRoot 内做版本字符串比较。
 static const wchar_t* RUNTIME_INSTALLER_DIR_REL = L"\\tools\\dotnet-runtime";
 static const wchar_t* RUNTIME_INSTALLER_GLOB = L"\\tools\\dotnet-runtime\\windowsdesktop-runtime-10.*-win-x64.exe";
-static const wchar_t* CORE_EXE_REL = L"\\runtime\\CRAZYFLASHER7MercenaryEmpire.Core.exe";
 static const wchar_t* RUNTIME_MANIFEST_REL = L"\\runtime\\cf7-runtime-manifest.tsv";
 static const wchar_t* LOG_DIR_REL = L"\\logs";
 static const wchar_t* LOG_FILE_REL = L"\\logs\\bootstrap.log";
@@ -523,7 +523,8 @@ static void ConfigureCoreCrashDumps(const wchar_t* exeDir)
     Logf("INFO", L"[dump] Core crash dump capture enabled: %s", dumpPattern);
 }
 
-static void WriteBootstrapStartupFailure(const wchar_t* exeDir, bool exitCodeKnown, DWORD exitCode, const wchar_t* corePath)
+static void WriteBootstrapStartupFailure(const wchar_t* exeDir, bool exitCodeKnown, DWORD exitCode,
+                                         const wchar_t* corePath, bool suspectCet)
 {
     wchar_t summaryPath[MAX_PATH];
     wchar_t startupExitPath[MAX_PATH];
@@ -556,8 +557,10 @@ static void WriteBootstrapStartupFailure(const wchar_t* exeDir, bool exitCodeKno
         L"\r\n"
         L"最近 dump 文件:\r\n%s"
         L"\r\n"
-        L"建议: 请把 bootstrap.log、startup-failure-latest.txt，以及 logs\\dumps 下最新 .dmp 文件发给开发组。\r\n",
-        CORE_EARLY_EXIT_GRACE_MS, exitCodeText, corePath, exeDir, exeDir, dumpDir, dumpList);
+        L"建议: %s\r\n",
+        CORE_EARLY_EXIT_GRACE_MS, exitCodeText, corePath, exeDir, exeDir, dumpDir, dumpList,
+        suspectCet ? L"疑似 Windows 影子栈兼容问题。请安装适用的系统更新并重启，勿关闭系统安全保护。"
+                   : L"请向开发组提供已脱敏的 bootstrap.log 和 startup-failure-latest.txt。");
     WriteUtf8File(summaryPath, summary, false);
 
     wchar_t escapedRoot[MAX_PATH * 2];
@@ -565,7 +568,8 @@ static void WriteBootstrapStartupFailure(const wchar_t* exeDir, bool exitCodeKno
     EscapeJsonWide(exeDir, escapedRoot, MAX_PATH * 2);
     if (exitCodeKnown) {
         StringCchPrintfW(escapedDetail, 512,
-            L"code=CF7-BOOT-CORE-EARLY-EXIT exitCode=%lu hex=0x%08lX", exitCode, exitCode);
+            L"code=CF7-BOOT-CORE-EARLY-EXIT exitCode=%lu hex=0x%08lX%s", exitCode, exitCode,
+            suspectCet ? L" hint=cet_compatibility_suspected" : L"");
     } else {
         StringCchCopyW(escapedDetail, 512,
             L"code=CF7-BOOT-CORE-EARLY-EXIT exitCode=unknown");
@@ -997,7 +1001,8 @@ static bool PreflightRuntimeFiles(const wchar_t* exeDir, IntegrityFailures& fail
 {
     bool ok = true;
 
-    ok = LogRelativePathProbe(exeDir, L"Core apphost", L"\\runtime\\CRAZYFLASHER7MercenaryEmpire.Core.exe", true, failures) && ok;
+    ok = LogRelativePathProbe(exeDir, L"Core apphost", Win10CoreHost::StandardPath, true, failures) && ok;
+    ok = LogRelativePathProbe(exeDir, L"Win10 Core apphost", Win10CoreHost::CompatibilityPath, true, failures) && ok;
     ok = LogRelativePathProbe(exeDir, L"Core assembly", L"\\runtime\\CRAZYFLASHER7MercenaryEmpire.Core.dll", true, failures) && ok;
     ok = LogRelativePathProbe(exeDir, L"Core deps", L"\\runtime\\CRAZYFLASHER7MercenaryEmpire.Core.deps.json", true, failures) && ok;
     ok = LogRelativePathProbe(exeDir, L"Core runtimeconfig", L"\\runtime\\CRAZYFLASHER7MercenaryEmpire.Core.runtimeconfig.json", true, failures) && ok;
@@ -1231,11 +1236,12 @@ struct CoreLaunchResult
     DWORD waitStatus;
     bool launchTimeKnown;
     FILETIME launchTime;
+    bool shadowStackActive;
 };
 
 static CoreLaunchResult LaunchCore(const wchar_t* exeDir, const wchar_t* corePath, LPWSTR origCmdLine)
 {
-    CoreLaunchResult result = { false, false, false, 0, 0, WAIT_FAILED, false, { 0, 0 } };
+    CoreLaunchResult result = { false, false, false, 0, 0, WAIT_FAILED, false, { 0, 0 }, false };
     g_lastCoreLaunchError = 0;
     // 构造 args: --project-root "<exeDir>" <origCmdLine>
     // NTFS 路径分量禁止 `"`（连同 < > : / \ | ? * 都是保留字符），
@@ -1272,6 +1278,12 @@ static CoreLaunchResult LaunchCore(const wchar_t* exeDir, const wchar_t* corePat
         result.launchIssued = true;
         Log("INFO", L"Core launch issued OK");
         if (sei.hProcess != NULL) {
+            PROCESS_MITIGATION_USER_SHADOW_STACK_POLICY policy = {};
+            const BOOL observed = GetProcessMitigationPolicy(sei.hProcess, ProcessUserShadowStackPolicy,
+                                                             &policy, sizeof(policy));
+            result.shadowStackActive = observed && policy.EnableUserShadowStack;
+            Logf("INFO", L"[core-host] childPid=%lu shadowStack=%s", GetProcessId(sei.hProcess),
+                 !observed ? L"unknown" : (result.shadowStackActive ? L"enabled" : L"disabled"));
             DWORD wait = WaitForSingleObject(sei.hProcess, CORE_EARLY_EXIT_GRACE_MS);
             result.waitStatus = wait;
             if (wait == WAIT_OBJECT_0) {
@@ -1466,10 +1478,16 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR cmdLine, int)
 
     ConfigureCoreCrashDumps(exeDir);
 
+    // Probe only for a real launch after preflight. Both apphosts are in
+    // the manifest; neither the command line nor the environment selects one.
+    const Win10CoreHost::Probe probe = Win10CoreHost::Detect();
+    const bool compat = Win10CoreHost::UseCompatibilityHost(probe);
+    Logf("INFO", L"[core-host] build=%lu apc=%s error=%lu selected=%s",
+         probe.build, Win10CoreHost::ApcName(probe.apc), probe.error,
+         compat ? L"win10-compat" : L"standard");
     // 6. 启动 Core
     wchar_t corePath[MAX_PATH];
-    if (FAILED(StringCchCopyW(corePath, MAX_PATH, exeDir)) ||
-        FAILED(StringCchCatW(corePath, MAX_PATH, CORE_EXE_REL))) {
+    if (!BuildRootPath(exeDir, Win10CoreHost::SelectPath(probe), corePath, MAX_PATH)) {
         return FatalExit(L"CF7-BOOT-PATH",
             L"内部错误：路径拼接溢出。",
             L"请把 logs\\bootstrap.log 发给开发组。");
@@ -1494,7 +1512,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR cmdLine, int)
             L"无法启动主程序（系统错误码 %lu）。",
             err);
         return FatalExit(L"CF7-BOOT-CORE-LAUNCH", buf,
-            L"请重试一次；如果仍失败，请检查杀毒软件是否拦截 runtime\\CRAZYFLASHER7MercenaryEmpire.Core.exe。");
+            L"请检查 logs\\bootstrap.log 中的主程序路径及系统错误码。");
     }
     if (launch.earlyExitObserved && (!launch.exitCodeKnown || launch.exitCode != 0)) {
         if (launch.launchTimeKnown && HasFreshManagedStartupFailure(exeDir, &launch.launchTime)) {
@@ -1503,7 +1521,14 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR cmdLine, int)
             LogClose();
             return 1;
         }
-        WriteBootstrapStartupFailure(exeDir, launch.exitCodeKnown, launch.exitCode, corePath);
+        const bool suspectCet = Win10CoreHost::SuspectCet(probe, launch.exitCodeKnown, launch.exitCode,
+                                                         launch.shadowStackActive);
+        WriteBootstrapStartupFailure(exeDir, launch.exitCodeKnown, launch.exitCode, corePath, suspectCet);
+        if (suspectCet) {
+            return FatalExit(L"CF7-BOOT-CORE-EARLY-EXIT",
+                L"兼容入口仍启用了影子栈，主程序启动失败（0x80131506）。可能与 Windows 的 CET 支持有关。",
+                L"请安装适用的 Windows 更新并重启。无需关闭系统安全保护。若仍失败，请提供脱敏后的启动日志。");
+        }
 
         wchar_t buf[1024];
         if (launch.exitCodeKnown) {
@@ -1518,7 +1543,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR cmdLine, int)
                 CORE_EARLY_EXIT_GRACE_MS, launch.systemError);
         }
         return FatalExit(L"CF7-BOOT-CORE-EARLY-EXIT", buf,
-            L"请把 logs\\bootstrap.log、logs\\startup-failure-latest.txt，以及 logs\\dumps 下最新 .dmp 文件发给开发组。");
+            L"请向开发组提供脱敏后的 logs\\bootstrap.log 和 logs\\startup-failure-latest.txt。");
     }
 
     Log("INFO", L"==== bootstrap exit OK ====");

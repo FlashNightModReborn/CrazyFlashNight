@@ -147,7 +147,7 @@ function Show-Cf7Progress([string]$Phase,[int]$Done=0,[int]$Total=0) {
 }
 
 function Assert-Cf7GameStopped([string]$Target) {
-    $apps = Get-Process -Name 'CrazyFlasher7StandAloneStarter','CRAZYFLASHER7MercenaryEmpire','CRAZYFLASHER7MercenaryEmpire.Core','CFN-RAG-v*','Adobe Flash Player 20' -ErrorAction SilentlyContinue
+    $apps = Get-Process -Name 'CrazyFlasher7StandAloneStarter','CRAZYFLASHER7MercenaryEmpire','CRAZYFLASHER7MercenaryEmpire.Core','CRAZYFLASHER7MercenaryEmpire.Core.Win10','CFN-RAG-v*','Adobe Flash Player 20' -ErrorAction SilentlyContinue
     foreach ($app in $apps) {
         # 独立 Flash 播放器也可运行其他作品，仅识别本目录中的实例。
         if ($app.ProcessName -eq 'Adobe Flash Player 20' -and $app.Path -and

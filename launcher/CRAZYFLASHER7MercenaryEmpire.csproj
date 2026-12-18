@@ -11,6 +11,7 @@
          (CRAZYFLASHER7MercenaryEmpire.exe)，bootstrap 检测 .NET 10 runtime + ShellExecute Core.exe.
          FDD apphost 输出名固定为 AssemblyName + ".exe"，故 Core 拿 .Core 后缀避免与 bootstrap 同名冲突 -->
     <AssemblyName>CRAZYFLASHER7MercenaryEmpire.Core</AssemblyName>
+    <CetCompat>true</CetCompat>
     <Nullable>disable</Nullable>
     <LangVersion>latest</LangVersion>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -98,4 +99,15 @@
           CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!-- Both apphosts start the same managed entry point. Only the Win10
+       compatibility host omits the CET opt-in. Never edit deployed PE bytes. -->
+  <Target Name="CreateWin10CompatibilityHost" AfterTargets="Publish"
+          Condition="'$(RuntimeIdentifier)' == 'win-x64' and '$(SelfContained)' != 'true' and '$(UseAppHost)' == 'true'">
+    <CreateAppHost AppHostSourcePath="$(AppHostSourcePath)"
+                   AppHostDestinationPath="$(PublishDir)$(AssemblyName).Win10.exe"
+                   AppBinaryName="$(AssemblyName)$(TargetExt)"
+                   IntermediateAssembly="@(IntermediateAssembly->'%(FullPath)')"
+                   WindowsGraphicalUserInterface="true"
+                   DisableCetCompat="true" />
+  </Target>
 </Project>
