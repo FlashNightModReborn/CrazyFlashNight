@@ -51,6 +51,10 @@ class org.flashNight.arki.unit.UnitComponent.Routing.StateTransition {
         self.攻击模式 = plan.attackMode;
         self.旧状态   = plan.oldState;
 
+        if (replacing && retiring != null && retiring.__persistentGunMode != undefined) {
+            PersistentGunMan.retire(self, retiring);
+        }
+
         if (plan.removeDynamicMan) {
             // AVM1 keeps a removed clip alive until its unload phase. Reusing its
             // path immediately can resolve the new first-frame area through the
@@ -67,10 +71,25 @@ class org.flashNight.arki.unit.UnitComponent.Routing.StateTransition {
 
         self.__stateGotoLabel = plan.gotoLabel;
 
+        if (plan.retainPersistentMan) {
+            self.状态 = plan.newLogicalState;
+            PersistentGunMan.updatePose(self);
+            self.读取当前飞行状态();
+            RoutingIntent.clearStateTransitionJob(self);
+            if (plan.transition) org.flashNight.arki.scene.Cf6SoldierSignals.playerState(self, plan.newLogicalState);
+            return;
+        }
+
         if (plan.transition) {
             self.状态 = plan.newLogicalState;
             self.gotoAndStop(plan.gotoLabel);
             self.读取当前飞行状态();
+            if (plan.persistentGun && !PersistentGunMan.enter(self, plan.attackMode)) {
+                // Missing native candidate is an explicit return to the maintained
+                // author timeline, never a half-ready persistent body.
+                self.__stateGotoLabel = plan.newLogicalState;
+                self.gotoAndStop(plan.newLogicalState);
+            }
             RoutingIntent.executeStateTransitionJob(self);
             if(self.状态===plan.newLogicalState)
                 org.flashNight.arki.scene.Cf6SoldierSignals.playerState(self,plan.newLogicalState);

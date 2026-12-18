@@ -251,6 +251,11 @@
       "org.flashNight.arki.unit.Action.Shoot.ShootCore",
       "org.flashNight.arki.unit.Action.Shoot.FireCadenceState",
       "org.flashNight.arki.unit.Action.Shoot.ReloadManager",
+      "org.flashNight.arki.unit.Action.Shoot.GunPoseMath",
+      "org.flashNight.arki.unit.Action.Shoot.GunRecoilState",
+      "org.flashNight.arki.unit.Action.Shoot.PlayerGunPoseProfile",
+      "org.flashNight.arki.unit.Action.Shoot.TacticalAimController",
+      "org.flashNight.arki.unit.Action.Shoot.PersistentGunRig",
       "org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig",
       "org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCore",
       "org.flashNight.arki.unit.Action.Input.UnitActionIntentService",
@@ -849,7 +854,8 @@
       "org.flashNight.gesh.xml.LoadXml.StageEnvironmentLoader",
       "org.flashNight.arki.ui.PlasticSurgeryPanelService",
       "org.flashNight.gesh.tooltip.TooltipInputProjection",
-      "org.flashNight.arki.unit.MagamiFixedStats"
+      "org.flashNight.arki.unit.MagamiFixedStats",
+      "org.flashNight.arki.unit.UnitComponent.Routing.PersistentGunMan"
     ]
   }
 }
