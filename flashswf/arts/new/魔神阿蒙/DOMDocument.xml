@@ -34,11 +34,13 @@
           <DOMFolderItem name="赤龙/阿蒙" itemID="6b215088-00000f9c" isExpanded="true"/>
           <DOMFolderItem name="赤龙/二阶段" itemID="6b214b7c-00000e28"/>
           <DOMFolderItem name="赤龙/一阶段" itemID="6b214b7b-00000e21" isExpanded="true"/>
-          <DOMFolderItem name="合体巨魔" itemID="6b2f0000-0000f001" isExpanded="true"/>
-          <DOMFolderItem name="合体魔导师" itemID="6b23d4ce-134da57a" isExpanded="true"/>
+          <DOMFolderItem name="合体巨魔" itemID="6b2f0000-0000f001"/>
+          <DOMFolderItem name="合体魔导师" itemID="6b23d4ce-134da57a"/>
           <DOMFolderItem name="火精灵" itemID="6b2162a7-0000118e"/>
           <DOMFolderItem name="眷属单刀" itemID="6b1e5c9f-000013a3"/>
           <DOMFolderItem name="眷属双刀" itemID="6b1e5c9f-00001371"/>
+          <DOMFolderItem name="魔界蚁赤" itemID="6b254f05-7fffffff" isExpanded="true"/>
+          <DOMFolderItem name="魔界蚁青" itemID="6b254f05-6f3d49c4" isExpanded="true"/>
           <DOMFolderItem name="特效用" itemID="6b0a0000-7cf4d599"/>
           <DOMFolderItem name="特效用/变身" itemID="6b1bfacd-000017d3"/>
           <DOMFolderItem name="特效用/菲尼克斯" itemID="6b1fe399-00000a5b"/>
@@ -866,6 +868,15 @@
           <Include href="眷属双刀/Symbol 956.xml" loadImmediate="false" itemID="6b0ad080-0000d22e" lastModified="1691432164"/>
           <Include href="眷属双刀/敌人-阿蒙眷属双刀.xml" itemID="6b1e62a6-00001a33" lastModified="1797443331"/>
           <Include href="眷属双刀/思考标签1.xml" loadImmediate="false" itemID="6b0ad080-0000d22f" lastModified="1746554210"/>
+          <Include href="魔界蚁赤/man-攻击.xml" loadImmediate="false" itemID="6b2555cf-0000098d" lastModified="1797611120"/>
+          <Include href="魔界蚁赤/man-死亡.xml" loadImmediate="false" itemID="6b254eec-1e41ae8e" lastModified="1797607148"/>
+          <Include href="魔界蚁赤/man-移动.xml" loadImmediate="false" itemID="6b254eec-7fffffff" lastModified="1797607148"/>
+          <Include href="魔界蚁赤/敌人-魔界蚁赤.xml" itemID="6b25567e-00000991" lastModified="1797609972"/>
+          <Include href="魔界蚁青/man-攻击.xml" loadImmediate="false" itemID="6b254eea-7fffffff" lastModified="1797611047"/>
+          <Include href="魔界蚁青/man-死亡.xml" loadImmediate="false" itemID="6b254eea-639a621e" lastModified="1797607146"/>
+          <Include href="魔界蚁青/man-移动.xml" loadImmediate="false" itemID="6b254eea-57ec3d08" lastModified="1797607146"/>
+          <Include href="魔界蚁青/敌人-魔界蚁青.xml" itemID="6b2555f0-00000990" lastModified="1797610929"/>
+          <Include href="魔界蚁青/近战定位用.xml" loadImmediate="false" itemID="6b254eea-2c0c824a" lastModified="1797607146"/>
           <Include href="魔神阿蒙.xml" itemID="6b1c0cc3-00000491" lastModified="1797440292"/>
           <Include href="特效用/area40X40.xml" loadImmediate="false" itemID="6b0a0000-7abdf634"/>
           <Include href="特效用/area40X40 副本.xml" loadImmediate="false" itemID="6b1beeb2-00000aae"/>
@@ -1300,6 +1311,7 @@
      </extendedSwatchLists>
      <PrinterSettings/>
      <publishHistory>
+          <PublishItem publishSize="7095840" publishTime="1797610028"/>
           <PublishItem publishSize="5805358" publishTime="1797521206"/>
           <PublishItem publishSize="5805360" publishTime="1797521143"/>
           <PublishItem publishSize="5805295" publishTime="1797520863"/>
@@ -1319,6 +1331,5 @@
           <PublishItem publishSize="3761677" publishTime="1797350329"/>
           <PublishItem publishSize="3761889" publishTime="1797350095"/>
           <PublishItem publishSize="3776467" publishTime="1797348615"/>
-          <PublishItem publishSize="4055136" publishTime="1797346088"/>
      </publishHistory>
 </DOMDocument>

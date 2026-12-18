@@ -218,7 +218,7 @@ class org.flashNight.arki.scene.StageManager {
             if (warlordActionSlot.phase == "entering") {
                 initWarlordActionStage();
             } else if (warlordActionSlot.phase == "returning") {
-                completeWarlordActionReturn();
+                enterWarlordBoard(warlordActionSlot, "");
             } else {
                 trace("[StageManager] unexpected Warlord Action reentry phase: "
                     + String(warlordActionSlot.phase));
@@ -303,11 +303,7 @@ class org.flashNight.arki.scene.StageManager {
             warlordRunner = new WarlordSubStageRunner(
                 StageRunSession.getCurrentRunId(), warlordConfig.id,
                 warlordConfig.scenarioRef, this, null);
-            var warlordStarted:Boolean = warlordRunner.start();
-            if (!warlordStarted
-                    && warlordRunner.getPhase() == "idle") {
-                throw new Error("Warlord SubStage runner could not start");
-            }
+            enterWarlordBoard(null, initStageToken);
             return;
         }
 
@@ -315,6 +311,30 @@ class org.flashNight.arki.scene.StageManager {
         } catch (stageSetupError) {
             handleInitStageFailure(calibrationFirstStage, initStageToken, stageSetupError);
         }
+    }
+
+    /** 战略面板与转场互斥。首入和内层返回都绑定原 runner，取消或换局后不再开窗。 */
+    private function enterWarlordBoard(returnSlot:Object, token:String):Void {
+        var owner:StageManager = this;
+        var runner:WarlordSubStageRunner = warlordRunner;
+        var openBoard:Function = function():Void {
+            if (!owner.isActive || owner.isFinished || owner.isFailed
+                    || owner.stageMode != "warlord" || runner == null
+                    || owner.warlordRunner !== runner || owner.warlordActionSlot != returnSlot) return;
+            if (returnSlot != null) {
+                owner.completeWarlordActionReturn();
+                return;
+            }
+            if (runner.getPhase() != "idle") return;
+            try {
+                if (!runner.start() && runner.getPhase() == "idle") {
+                    throw new Error("Warlord SubStage runner could not start");
+                }
+            } catch (boardError) {
+                owner.handleInitStageFailure(false, token, boardError);
+            }
+        };
+        if (!org.flashNight.arki.ui.SceneTransitionService.deferWarlordBoard(openBoard)) openBoard();
     }
 
     /** 普通子图与 Warlord 临时战场共用同一套物理 world 初始化。 */

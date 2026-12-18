@@ -198,6 +198,7 @@ onClipEvent (unload) {
 	{
 		_parent.扭转乾坤恢复(_parent.扭转乾坤护盾承伤量,_parent._parent.技能等级);
 	}
+	_root.技能函数.扭转乾坤真气护盾释放(_parent._parent,_parent._parent.技能等级,_parent.扭转乾坤护盾破损 == true);
 }]]></script>
                   </Actionscript>
                 </DOMSymbolInstance>

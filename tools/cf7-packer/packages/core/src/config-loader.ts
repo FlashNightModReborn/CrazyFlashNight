@@ -44,6 +44,9 @@ function buildConfig(parsed: ReturnType<typeof packConfigSchema.parse>, resolved
   if (parsed.source.tag != null) {
     config.source.tag = parsed.source.tag;
   }
+  if (parsed.source.requireClean !== undefined) {
+    config.source.requireClean = parsed.source.requireClean;
+  }
 
   return config;
 }

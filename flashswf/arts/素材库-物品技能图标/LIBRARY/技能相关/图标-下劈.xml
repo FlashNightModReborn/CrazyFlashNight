@@ -1,4 +1,4 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="技能相关/图标-下劈" itemID="663fa350-00000e8a" linkageExportForAS="true" linkageIdentifier="图标-下劈" lastModified="1715446846" lastUniqueIdentifier="3">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="技能相关/图标-下劈" itemID="663fa350-00000e8a" linkageExportForAS="true" linkageIdentifier="图标-下劈" lastModified="1797606000" lastUniqueIdentifier="3">
   <timeline>
     <DOMTimeline name="图标-下劈">
       <layers>
@@ -25,12 +25,12 @@
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
-                <DOMBitmapInstance libraryItemName="技能相关/图标素材/位图 106">
+                <DOMBitmapInstance libraryItemName="技能相关/位图/下劈.png">
                   <matrix>
-                    <Matrix a="-0.167083740234375" d="0.167083740234375" tx="12.4" ty="-12.3"/>
+                    <Matrix a="0.190625" d="0.190625" tx="-12.2" ty="-12.2"/>
                   </matrix>
                   <transformationPoint>
-                    <Point x="74.5" y="73.9"/>
+                    <Point x="64" y="64"/>
                   </transformationPoint>
                 </DOMBitmapInstance>
               </elements>

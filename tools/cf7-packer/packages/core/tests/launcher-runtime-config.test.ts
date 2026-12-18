@@ -105,20 +105,31 @@ describe("launcher-runtime pack config", () => {
     expect(manifestRuntimePaths.filter((runtimePath) => !selectedPaths.has(runtimePath))).toEqual([]);
   });
 
-  it("preserves exact bytes and manifest hashes for integrity-governed JSON payloads", async () => {
+  it("preserves daily JSON/XML bytes including Runtime and bookshelf hash contracts", async () => {
     const { config } = getLauncherRuntimeLayer();
+    // This focused byte-copy fixture selects a subset; full release-input
+    // completeness is covered by release-inputs.test.ts and the daily build.
+    config.source.requireClean = false;
     const manifestJsonEntries = getManifestRuntimeEntries()
       .filter((entry) => entry.path.toLowerCase().endsWith(".json"));
     const shouldMinify = createMinifyPathMatcher(config.output.minify);
 
-    expect(config.output.minify?.enabled).toBe(true);
+    expect(config.output.minify?.enabled).toBe(false);
     expect(config.output.minify?.extensions).toContain(".json");
     expect(manifestJsonEntries.length).toBeGreaterThan(0);
     expect(manifestJsonEntries.every((entry) => !shouldMinify(entry.path))).toBe(true);
     expect(shouldMinify("config/build/runtime-release-consensus.json")).toBe(false);
-    expect(shouldMinify("data/map/map_definition.json")).toBe(true);
+    expect(shouldMinify("data/map/map_definition.json")).toBe(false);
+    expect(shouldMinify("data/future-module/new-contract.json")).toBe(false);
 
-    const filterResult = filterFiles(manifestJsonEntries.map((entry) => entry.path), config);
+    // These real generated JSON files end in LF, which parse/stringify removes.
+    // Daily byte fidelity must not depend on adding every new manifest to exclude.
+    const payloadPaths = [...manifestJsonEntries.map((entry) => entry.path),
+      "launcher/web/assets/bookshelf/catalog.json",
+      "launcher/web/assets/bookshelf/guardian/index.json",
+      "launcher/web/assets/bookshelf/sail-twins/index.json",
+      "config.xml"];
+    const filterResult = filterFiles(payloadPaths, config);
     const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "cf7-runtime-byte-test-"));
     tempDirs.push(tempRoot);
     const outputDir = path.join(tempRoot, "output");
@@ -129,7 +140,10 @@ describe("launcher-runtime pack config", () => {
     });
 
     expect(result.errors).toEqual([]);
-    expect(result.copiedFiles).toBe(manifestJsonEntries.length);
+    expect(result.copiedFiles).toBe(payloadPaths.length);
+    for (const relative of payloadPaths) {
+      expect(fs.readFileSync(path.join(outputDir, relative))).toEqual(fs.readFileSync(path.join(REPO_ROOT, relative)));
+    }
     for (const entry of manifestJsonEntries) {
       const sourceBytes = fs.readFileSync(path.join(REPO_ROOT, entry.path));
       const packedBytes = fs.readFileSync(path.join(outputDir, entry.path));

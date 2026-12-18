@@ -189,6 +189,15 @@ try {
         Assert-Equal "AS2 ownership workflow and execution closure are policy-bound: $as2PolicyInput" 'policy' `
             $repositoryInputOwners[$as2PolicyInput]
     }
+    foreach ($shieldInput in @(
+        '.github/workflows/energy-shield.yml', 'tools/energy-shield/inputs.py',
+        'tools/energy-shield/source.cjs', 'tools/energy-shield/behavior.test.cjs',
+        'tools/energy-shield/baseline.cjs', 'tools/cfn-396/as2-source-runtime.js',
+        'tools/cf6-soldier-assets/offline/as2-source.js'
+    )) {
+        Assert-Equal "Energy shield workflow and source runner are policy-bound: $shieldInput" 'policy' `
+            $repositoryInputOwners[$shieldInput]
+    }
     foreach ($blueprintInput in @(
         '.github/workflows/weapon-blueprints.yml', 'tools/bake-armory-blueprints.js',
         'tools/lib/armory-blueprint-coverage.js', 'tools/lib/blueprint-svg.js', 'tools/lib/item-icons.js'
