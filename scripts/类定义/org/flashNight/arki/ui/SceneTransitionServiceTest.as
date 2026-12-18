@@ -333,12 +333,25 @@ class org.flashNight.arki.ui.SceneTransitionServiceTest {
         cam._x=1200; cam._y=400;
         var scope:Object=HorizontalScroller.bindExplicitScene(w,ident,cam,{},true);
         var current:Object=fade.__transitionProjectionIdentity;
+        var originalServer:Object=_root.server;
+        var originalWeather:Object=_root.天气系统;
+        var frames:Array=[];
+        _root.天气系统={enableDayNightCycle:false,minLight:0,maxLight:7};
+        _root.server={isSocketConnected:true,sendTaskToNode:function(task:String,p:Object,cb:Object):Boolean {
+            if (task=="world_lighting") frames.push(p);
+            return true;
+        }};
+        org.flashNight.arki.weather.WorldLightingBridge.sceneChanged();
         check(!SceneTransitionService.warlordCombatReady(w,ident,scope,current),"unposed camera cannot reveal");
         HorizontalScroller.update();
         check(!SceneTransitionService.warlordCombatReady(w,ident,scope,{}),"reject previous transition");
         check(!SceneTransitionService.warlordCombatReady(w,ident,{},current),"reject stale tactical camera");
         check(!SceneTransitionService.warlordCombatReady(w,{},scope,current),"reject stale tactical world");
+        check(frames.length==0,"rejected combat handoffs must not mark the world visible");
         check(SceneTransitionService.warlordCombatReady(w,ident,scope,current),"admit posed tactical encounter");
+        _root.server=originalServer; _root.天气系统=originalWeather;
+        check(frames.length==1 && frames[0].ready===true && frames[0].scene===sent[sent.length-1].targetScene,
+            "the actual lighting projection must mark this exact combat scene ready before host presentation");
         var reveal:Object=sent[sent.length-1];
         check(reveal.phase=="reveal" && counters.plays==1,"must await actual reveal receipt");
         SceneTransitionService.presented({requestId:reveal.requestId,revision:reveal.revision,kind:"revealed"});

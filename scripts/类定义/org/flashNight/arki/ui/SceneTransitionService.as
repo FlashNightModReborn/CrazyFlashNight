@@ -356,6 +356,12 @@ class org.flashNight.arki.ui.SceneTransitionService {
         if (!backgroundReady(s)) return;
         if (s.cameraScope == undefined) s.cameraScope = org.flashNight.arki.camera.HorizontalScroller.sceneScope(s.readyWorld,s.readyIdentity);
         if (!org.flashNight.arki.camera.HorizontalScroller.hasInitialPose(s.readyWorld,s.readyIdentity,s.cameraScope)) return;
+        if (s.warlordCombat === true) {
+            // 无玩家的战斗没有 WeatherSystem._onSceneReady。仅给同一场景提交已就绪的光照，
+            // 由合成器继续等待新帧并回执；不发布玩家事件，不提前解除 AI 冻结。
+            WorldLightingBridge.sceneReady();
+            WorldLightingBridge.publish(_root.天气系统, true);
+        }
         org.flashNight.dev.PanelTiming.finish("transition.reveal_requested",s.timingStarted,_sequence);
         s.phase = "reveal"; s.revision++; publish();
     }
@@ -372,7 +378,7 @@ class org.flashNight.arki.ui.SceneTransitionService {
         if (p == null || !owns(s,s.fade) || p.requestId !== s.requestId
             || typeof p.revision != "number" || p.revision < 1 || p.revision > s.revision
             || p.revision != Math.floor(p.revision)) return;
-        if (s.calibrationOwner != null && s.targetScene != WorldLightingBridge.sceneNumber()) return;
+        if ((s.calibrationOwner != null || s.warlordCombat === true) && s.targetScene != WorldLightingBridge.sceneNumber()) return;
         if (p.kind == "covered" && !s.covered && s.phase != "error" && s.phase != "reveal") {
             org.flashNight.dev.PanelTiming.finish("transition.covered",s.timingStarted,_sequence);
             s.covered = true;
