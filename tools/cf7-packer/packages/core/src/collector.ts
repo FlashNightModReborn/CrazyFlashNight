@@ -55,7 +55,7 @@ function gitLsTree(repoRoot: string, tag: string, signal?: AbortSignal): Promise
   return new Promise((resolve, reject) => {
     const child = execFile(
       "git",
-      ["ls-tree", "-r", "--name-only", tag],
+      ["ls-tree", "-r", "-z", "--name-only", tag],
       { cwd: repoRoot, maxBuffer: 50 * 1024 * 1024, signal, timeout: 60_000 },
       (error, stdout) => {
         if (error) {
@@ -66,7 +66,7 @@ function gitLsTree(repoRoot: string, tag: string, signal?: AbortSignal): Promise
           reject(new Error(`git ls-tree failed: ${error.message}`));
           return;
         }
-        const files = stdout.trim().split("\n").filter(Boolean);
+        const files = stdout.split("\0").filter(Boolean);
         resolve(files);
       }
     );
@@ -104,7 +104,12 @@ export async function collect(config: PackConfig, signal?: AbortSignal): Promise
   }
 
   // worktree 模式：文件系统扫描
-  const files = walkDirectory(repoRoot, signal);
+  const diskFiles = walkDirectory(repoRoot, signal);
+  // A deleted/sparse tracked runtime input must reach the strict pack preflight,
+  // rather than disappearing from the filesystem selector without an error.
+  const files = config.source.requireClean && !signal?.aborted
+    ? [...new Set([...await gitLsTree(repoRoot, "HEAD", signal), ...diskFiles])]
+    : diskFiles;
   return {
     files,
     source: "worktree",

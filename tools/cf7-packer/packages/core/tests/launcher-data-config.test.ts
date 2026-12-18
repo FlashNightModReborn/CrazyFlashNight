@@ -61,12 +61,15 @@ describe("launcher startup data in the player package", () => {
 
   it("copies every required JSON into a real output and preserves its content", async () => {
     const config = loadConfig(CONFIG_PATH);
-    const selected = filterFiles(RUNTIME_DATA, config);
+    // This is a layer-level integration fixture, not a deliberately incomplete
+    // full daily release. Keep the same strict input policy for the scoped layer.
+    config.layers = config.layers.filter(layer => layer.name === "launcher-data");
+    const selected = filterFiles(listWorktreeDataFiles(config.source.repoRoot), config);
     const outputDir = fs.mkdtempSync(path.join(os.tmpdir(), "cf7-launcher-data-"));
     try {
       const result = await pack(selected, config, { dryRun: false, outputDir, clean: false });
       expect(result.errors).toEqual([]);
-      expect(result.copiedFiles).toBe(RUNTIME_DATA.length);
+      expect(result.copiedFiles).toBe(selected.included.length);
       for (const file of RUNTIME_DATA) {
         expect(JSON.parse(fs.readFileSync(path.join(outputDir, file), "utf8"))).toEqual(
           JSON.parse(fs.readFileSync(path.join(config.source.repoRoot, file), "utf8"))

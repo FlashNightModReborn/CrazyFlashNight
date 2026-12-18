@@ -147,6 +147,8 @@ Phase A.6 另增加玩家误排撤销：只在该阵营尚未提交的结算规�
 - Three.js：精确 `0.185.1`，MIT
 - `package-lock.json` 固定 npm integrity；禁止提交 `node_modules`。
 - `npm run build` 从安装包复制 `three.module.min.js`、其依赖的 `three.core.min.js` 和许可证，编译 `runtime/**`，并生成 `runtime-manifest.json` 与 `vendor/manifest.json`。manifest 为每个 runtime/vendor 文件记录字节数和 SHA-256。
+- 编译输出固定 LF；Git 对 runtime 与 manifest 保持 LF，vendor 保留锁定 npm 包原始字节。源改动后须重新运行构建，不手填摘要。
+- `node tools/verify-runtime.mjs --root <已打包的warlord目录>` 复用同一只读完整性门验证发行字节；目标目录无需 `src/`、`tools/` 或 `node_modules/`。省略 `--root` 时仍核对当前模块。
 
 规则身份：`wargame-demo-v0.1.1`。其中 `baseRulesVersion=wargame-demo-v0.1`，`rulesExtensionVersion=phase-a-production-cancel-v1`；旧录像不会被误标为兼容新取消命令。
 

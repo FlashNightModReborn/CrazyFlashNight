@@ -9,6 +9,8 @@ class org.flashNight.arki.ui.SceneTransitionService {
     private static var _sequence:Number = 0;
     private static var _session:Object = null;
     private static var _retired:Object = null;
+    // 战略沙盘没有英雄和可供揭幕的 Action 世界。仅在该次遮罩正常走完后交还开窗权。
+    private static var _boardAfterHide:Object = null;
     private static var _lastRetiredSend:Number = -1000;
     private static var _background:Object = null;
     private static var _pump:MovieClip;
@@ -149,6 +151,7 @@ class org.flashNight.arki.ui.SceneTransitionService {
         if (owns(_session,fade) && _session.phase == "cover") return;
         clear();
         _retired = null;
+        _boardAfterHide = null;
         var list:Array = backgroundList();
         var identity:Object = {};
         fade.__transitionProjectionIdentity = identity;
@@ -217,6 +220,19 @@ class org.flashNight.arki.ui.SceneTransitionService {
     public static function isPresentationPending():Boolean {
         return owns(_session,_root.淡出动画);
     }
+    /** 仅由 StageManager 的战略占位分支调用。普通关卡和内层战斗仍须逐项确认 SceneReady。 */
+    public static function deferWarlordBoard(openBoard:Function):Boolean {
+        var s:Object = _session;
+        if (!owns(s,_root.淡出动画)) return false;
+        if (typeof openBoard != "function" || s.covered !== true
+                || (s.phase != "cover" && s.phase != "loading")
+                || s.report != null || s.intro != null || s.calibrationOwner != null
+                || s.doorCarry != null || s.worldReady === true) {
+            throw new Error("Invalid Warlord transition handoff");
+        }
+        if (s.openBoard == null) s.openBoard = openBoard;
+        return true;
+    }
     public static function setTip(fade:Object, text:String):Void {
         var s:Object = _session;
         if (!owns(s,fade)) return;
@@ -263,7 +279,7 @@ class org.flashNight.arki.ui.SceneTransitionService {
     }
     private static function onSceneReady(world:Object, token:String, identity:Object):Void {
         var s:Object = _session;
-        if (s != null && s.calibrationOwner != null) return;
+        if (s != null && (s.calibrationOwner != null || s.warlordCombat === true)) return;
         if (!owns(s,_root.淡出动画) || world != _root.gameworld || identity == null
             || identity !== _root.gameworld.__stageReturnWorldIdentity || identity === s.oldWorld) return;
         if (s.worldReady && (s.readyIdentity !== identity || s.targetScene != WorldLightingBridge.sceneNumber())) {
@@ -282,6 +298,27 @@ class org.flashNight.arki.ui.SceneTransitionService {
                 + " scene=" + String(world.场景名));
         }
         requestReveal();
+    }
+
+    /** 内层战斗已完成双方出生。只允许当前世界的专属镜头申请揭幕，不能替代玩家出生。 */
+    public static function warlordCombatReady(world:MovieClip, identity:Object,
+            cameraScope:Object, transitionIdentity:Object):Boolean {
+        var s:Object = _session;
+        if (!owns(s,_root.淡出动画) || transitionIdentity == null || transitionIdentity !== s.identity
+                || s.covered !== true || (s.phase != "cover" && s.phase != "loading")
+                || s.report != null || s.intro != null || s.doorCarry != null || s.calibrationOwner != null
+                || s.openBoard != null || s.worldReady === true || world !== _root.gameworld
+                || identity == null || identity !== world.__stageReturnWorldIdentity || identity === s.oldWorld
+                || world.军阀动作镜头 == undefined || world.军阀动作镜头._parent !== world
+                || !org.flashNight.arki.camera.HorizontalScroller.hasInitialPose(world,identity,cameraScope)) return false;
+        s.warlordCombat = true;
+        s.cameraScope = cameraScope;
+        s.worldReady = true;
+        s.readyWorld = world;
+        s.readyIdentity = identity;
+        s.targetScene = WorldLightingBridge.sceneNumber();
+        requestReveal();
+        return true;
     }
 
     /** Presentation-only admission for the exact no-player calibration world. */
@@ -319,6 +356,12 @@ class org.flashNight.arki.ui.SceneTransitionService {
         if (!backgroundReady(s)) return;
         if (s.cameraScope == undefined) s.cameraScope = org.flashNight.arki.camera.HorizontalScroller.sceneScope(s.readyWorld,s.readyIdentity);
         if (!org.flashNight.arki.camera.HorizontalScroller.hasInitialPose(s.readyWorld,s.readyIdentity,s.cameraScope)) return;
+        if (s.warlordCombat === true) {
+            // 无玩家的战斗没有 WeatherSystem._onSceneReady。仅给同一场景提交已就绪的光照，
+            // 由合成器继续等待新帧并回执；不发布玩家事件，不提前解除 AI 冻结。
+            WorldLightingBridge.sceneReady();
+            WorldLightingBridge.publish(_root.天气系统, true);
+        }
         org.flashNight.dev.PanelTiming.finish("transition.reveal_requested",s.timingStarted,_sequence);
         s.phase = "reveal"; s.revision++; publish();
     }
@@ -335,7 +378,7 @@ class org.flashNight.arki.ui.SceneTransitionService {
         if (p == null || !owns(s,s.fade) || p.requestId !== s.requestId
             || typeof p.revision != "number" || p.revision < 1 || p.revision > s.revision
             || p.revision != Math.floor(p.revision)) return;
-        if (s.calibrationOwner != null && s.targetScene != WorldLightingBridge.sceneNumber()) return;
+        if ((s.calibrationOwner != null || s.warlordCombat === true) && s.targetScene != WorldLightingBridge.sceneNumber()) return;
         if (p.kind == "covered" && !s.covered && s.phase != "error" && s.phase != "reveal") {
             org.flashNight.dev.PanelTiming.finish("transition.covered",s.timingStarted,_sequence);
             s.covered = true;
@@ -432,7 +475,14 @@ class org.flashNight.arki.ui.SceneTransitionService {
         var s:Object = _session;
         if (s == null) {
             if (_retired != null && getTimer()-_lastRetiredSend >= 1000) {
-                _lastRetiredSend = getTimer(); send(_retired);
+                _lastRetiredSend = getTimer();
+                if (send(_retired) && _boardAfterHide != null) _boardAfterHide.sent = true;
+            }
+            var board:Object = _boardAfterHide;
+            if (board != null && board.sent === true) {
+                _boardAfterHide = null;
+                if (board.retired === _retired && board.fade === _root.淡出动画
+                        && board.fade._currentframe == 36) board.openBoard();
             }
             return;
         }
@@ -440,6 +490,14 @@ class org.flashNight.arki.ui.SceneTransitionService {
         if (!owns(s,_root.淡出动画) || s.fade._currentframe == 1 || s.fade._currentframe == 36) { clear(); return; }
         if (s.phase == "cover" && s.covered && s.fade._currentframe >= 6) {
             s.phase = "loading"; s.revision++;
+        }
+        // 第 6 帧清场和第 17 帧存档收尾已执行。先走正式尾帧发 hide，
+        // 下一帧才允许发送沙盘请求，不伪造玩家/相机就绪，也不发布普通世界的成功事件。
+        if (s.openBoard != null && s.phase == "loading" && s.fade._currentframe == 30) {
+            s.finishBoard = true;
+            s.fade.gotoAndStop(36);
+            if (_session === s && s.fade._currentframe == 36) clear();
+            return;
         }
         if (s.advance != null) {
             var advance:Object = s.advance;
@@ -500,7 +558,11 @@ class org.flashNight.arki.ui.SceneTransitionService {
                 _retired.version=4;_retired.doorCarry=s.doorCarry;
                 if (!released) BattleDoorInput.finish(s.requestId,false,s.readyWorld,s.readyIdentity,s.targetScene);
             }
-            _lastRetiredSend = getTimer(); send(_retired);
+            _lastRetiredSend = getTimer();
+            var sent:Boolean = send(_retired);
+            if (s.finishBoard === true && owns(s,_root.淡出动画) && s.fade._currentframe == 36) {
+                _boardAfterHide = {retired:_retired,fade:s.fade,openBoard:s.openBoard,sent:sent};
+            }
             // hide 先于任何会暂停世界的报告开窗；重复 clear 或取消都不发布成功交接。
             if (released) {
                 org.flashNight.dev.PanelTiming.finish("transition.released",s.timingStarted,_sequence);
@@ -509,7 +571,7 @@ class org.flashNight.arki.ui.SceneTransitionService {
                     s.calibrationReleased = null;
                     if (typeof callback == "function") callback(s.calibrationOwner,s.calibrationContext,
                         s.readyWorld,s.readyIdentity,s.fade,s.identity);
-                } else {
+                } else if (s.warlordCombat !== true) {
                     EventBus.getInstance().publish("SceneTransitionReleased",s.readyWorld,s.arrivalToken,s.readyIdentity);
                 }
             }

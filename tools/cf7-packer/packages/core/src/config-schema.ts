@@ -17,7 +17,8 @@ const packConfigSchema = z.object({
   source: z.object({
     mode: z.enum(["worktree", "git-tag"]),
     tag: z.string().nullable().optional().default(null),
-    repoRoot: z.string().min(1)
+    repoRoot: z.string().min(1),
+    requireClean: z.boolean().optional()
   }).refine(
     (s) => s.mode !== "git-tag" || (s.tag != null && s.tag.length > 0),
     { message: "git-tag 模式必须指定非空 tag" }

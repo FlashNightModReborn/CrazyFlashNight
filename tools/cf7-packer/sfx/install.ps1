@@ -4,6 +4,8 @@ param(
     [switch]$DeleteSelf,
     [string]$GamePath = "",
     [switch]$NoPause,
+    [switch]$FromBatch,
+    [string]$WindowSha256,
     [ValidateRange(1, 600)][int]$VerifyTimeoutSeconds = 120
 )
 
@@ -11,6 +13,183 @@ $ErrorActionPreference = "Stop"
 
 $STEAM_APP_ID = "2402310"
 $GAME_DIR_NAME = "CRAZYFLASHER7StandAloneStarter"
+
+# 单独运行时才建立反馈上下文。ZIP 审计会点加载本文件中的只读函数。
+$script:Cf7Status = $null
+
+function Write-Cf7Log([string]$Text) {
+    $ui = $script:Cf7Status
+    if (!$ui -or !$ui.Log) { return }
+    try {
+        [IO.File]::AppendAllText($ui.Log, ('{0:yyyy-MM-dd HH:mm:ss.fff} {1}' -f [DateTime]::Now,$Text) + [Environment]::NewLine, [Text.Encoding]::UTF8)
+    } catch {
+        $ui.Log = $null
+        Write-Host '  日志文件不可写，请保留窗口中的提示。' -ForegroundColor Yellow
+    }
+}
+
+function Start-Cf7Status {
+    $script:Cf7Status = @{
+        Clock=[Diagnostics.Stopwatch]::new(); Next=0L; Log=$null; Line=$false; View=$null
+        Live=(!$NoPause -and ![Console]::IsOutputRedirected); Phase=''; LastLog=-1L
+    }
+    $name = 'install-{0:yyyyMMdd-HHmmss}-{1}.log' -f [DateTime]::Now,$PID
+    foreach ($base in @([Environment]::GetFolderPath('LocalApplicationData'),[IO.Path]::GetTempPath())) {
+        if (!$base) { continue }
+        try {
+            $dir = [IO.Directory]::CreateDirectory([IO.Path]::Combine($base,'CF7Installer','Logs'))
+            $path = [IO.Path]::Combine($dir.FullName,$name)
+            [IO.File]::WriteAllText($path, '', [Text.Encoding]::UTF8)
+            $script:Cf7Status.Log = $path
+            break
+        } catch { continue }
+    }
+    if (!$script:Cf7Status.Log) { throw '无法创建安装日志，请检查本地和临时目录的写入权限。' }
+    Write-Cf7Log "安装器 PID=$PID 自动模式=$([bool]$NoPause)"
+}
+
+# 图形入口只提交一次明确的目录或取消。所有文件决策仍在本进程。
+function Send-Cf7View([string]$Kind,[string]$Text) {
+    $ui=$script:Cf7Status
+    if (!$ui -or !$ui.View) { return }
+    try {
+        $ui.View.StandardInput.WriteLine($Kind+' '+[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($Text)))
+    } catch {
+        # 窗口意外退出也不能打断复制或回滚。未取得确认时则直接终止。
+        if ($Kind -eq 'target') { throw '确认窗口不可用，未开始安装。' }
+        Write-Cf7Log '安装窗口已关闭，继续使用控制台和日志。'
+        $ui.View.Dispose()
+        $ui.View=$null
+    }
+}
+
+function Open-Cf7View {
+    $exe=[IO.Path]::Combine($PSScriptRoot,'installer','CF7Daily.exe')
+    if (!(Test-Cf7Entry ([IO.Path]::GetDirectoryName($exe)) $true) -or !(Test-Cf7Entry $exe $false) -or
+            $WindowSha256 -notmatch '^[0-9a-f]{64}$' -or (Get-Cf7Hash $exe) -ne $WindowSha256) {
+        throw '安装界面缺失或已损坏。请完整解压原始 ZIP 后重试。'
+    }
+    $info=[Diagnostics.ProcessStartInfo]::new()
+    $info.FileName=$exe
+    $info.WorkingDirectory=[IO.Path]::GetDirectoryName($exe)
+    $info.UseShellExecute=$false
+    $info.CreateNoWindow=$true
+    $info.RedirectStandardInput=$true
+    $info.RedirectStandardOutput=$true
+    $script:Cf7Status.View=[Diagnostics.Process]::Start($info)
+    Send-Cf7View 'log' $script:Cf7Status.Log
+    Write-Host "  请在每日包安装窗口中确认目录并查看进度。" -ForegroundColor Cyan
+    Write-Cf7Log "安装窗口 PID=$($script:Cf7Status.View.Id) SHA256=$WindowSha256"
+}
+
+function Read-Cf7ViewTarget([string]$Path) {
+    if (!$script:Cf7Status.View) { throw '无法打开安装窗口。' }
+    Send-Cf7View 'target' $Path
+    $response=$script:Cf7Status.View.StandardOutput.ReadLine()
+    if ($response -ceq 'CANCEL') { return }
+    if ($response -cnotmatch '^OK ([A-Za-z0-9+/=]+)$') { throw '未收到有效的目录确认，未开始安装。' }
+    $dir=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($Matches[1]))
+    if (![IO.Path]::IsPathRooted($dir) -or ![IO.File]::Exists([IO.Path]::Combine($dir,'CrazyFlasher7StandAloneStarter.exe'))) {
+        throw '选择的目录缺少 Steam 游戏程序，请重新选择游戏根目录。'
+    }
+    return [IO.Path]::GetFullPath($dir)
+}
+
+function Write-Cf7Notice([string]$Text,[ConsoleColor]$Color='Gray') {
+    if ($script:Cf7Status -and $script:Cf7Status.Line) {
+        Write-Host ''
+        $script:Cf7Status.Line = $false
+    }
+    Write-Host "  $Text" -ForegroundColor $Color
+    Write-Cf7Log $Text
+    Send-Cf7View 'note' $Text
+}
+
+function Start-Cf7Stage([string]$Name) {
+    if (!$script:Cf7Status) { return }
+    $ui = $script:Cf7Status
+    $ui.Next=0L
+    Send-Cf7View 'stage' $Name
+    $ui.Phase=''
+    Write-Cf7Notice ('{0}    已用 {1:mm\:ss}' -f $Name,$ui.Clock.Elapsed) Cyan
+}
+
+function Show-Cf7Progress([string]$Phase,[int]$Done=0,[int]$Total=0) {
+    $ui = $script:Cf7Status
+    if (!$ui) { return }
+    $ms = $ui.Clock.ElapsedMilliseconds
+    $boundary = $ui.Phase -ne $Phase -or ($Total -gt 0 -and $Done -ge $Total)
+    if (!$boundary -and $ms -lt $ui.Next) { return }
+    $ui.Next = $ms + 650
+    Send-Cf7View 'progress' "$Phase|$Done|$Total"
+    $ui.Phase = $Phase
+    $time = '{0:mm\:ss}' -f $ui.Clock.Elapsed
+    if ($Total -gt 0) {
+        $pct = [int][Math]::Floor(100.0 * $Done / $Total)
+        $filled = [int][Math]::Floor($pct / 10)
+        $bar = ('#' * $filled) + ('-' * (10 - $filled))
+        $line = '{0}  [{1}] {2,3}%  {3}/{4}  {5}' -f $Phase,$bar,$pct,$Done,$Total,$time
+    } else {
+        $pulse = @('|','/','-','\')[[int][Math]::Floor($ms / 650) % 4]
+        $line = "$pulse $Phase  $time"
+        if ($Done -gt 0) { $line += "  已扫描 $Done 项" }
+    }
+    $sample = $boundary -or $ms - $ui.LastLog -ge 5000
+    if ($sample) {
+        Write-Cf7Log $line
+        $ui.LastLog=$ms
+    }
+    if ($ui.Live) {
+        if ($ui.Line -and $boundary -and $Done -eq 0) { Write-Host '' }
+        Write-Host -NoNewline ("`r    " + $line.PadRight(55)) -ForegroundColor Gray
+        $ui.Line=$true
+    } elseif ($sample) { Write-Host "    $line" }
+}
+
+function Assert-Cf7GameStopped([string]$Target) {
+    $apps = Get-Process -Name 'CrazyFlasher7StandAloneStarter','CRAZYFLASHER7MercenaryEmpire','CRAZYFLASHER7MercenaryEmpire.Core','CFN-RAG-v*','Adobe Flash Player 20' -ErrorAction SilentlyContinue
+    foreach ($app in $apps) {
+        # 独立 Flash 播放器也可运行其他作品，仅识别本目录中的实例。
+        if ($app.ProcessName -eq 'Adobe Flash Player 20' -and $app.Path -and
+                !$app.Path.StartsWith($Target + '\',[StringComparison]::OrdinalIgnoreCase)) { continue }
+        throw "检测到游戏或配套终端正在运行（$($app.ProcessName)，PID $($app.Id)）。请保存并完全退出后再安装。"
+    }
+}
+
+function Get-Cf7Hash([string]$Path) {
+    $sha = [Security.Cryptography.SHA256]::Create()
+    try {
+        $stream = [IO.File]::OpenRead($Path)
+        try { return [BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-','') }
+        finally { $stream.Dispose() }
+    } finally { $sha.Dispose() }
+}
+
+function Copy-Cf7Payload([string]$Source,[string]$Destination) {
+    [IO.File]::Copy($Source,$Destination,$false)
+}
+
+# 缺失文件可以新建。访问被拒绝、链接、文件/目录冲突都必须阻止写入。
+function Test-Cf7Entry([string]$Path,[bool]$Directory) {
+    try { $attr=[IO.File]::GetAttributes($Path) }
+    catch [IO.FileNotFoundException] { return $false }
+    catch [IO.DirectoryNotFoundException] { return $false }
+    if ($attr -band [IO.FileAttributes]::ReparsePoint) { throw "目标含链接，停止安装：$Path" }
+    if ([bool]($attr -band [IO.FileAttributes]::Directory) -ne $Directory) {
+        throw "目标文件或目录类型冲突：$Path"
+    }
+    return $true
+}
+
+function Assert-Cf7Parents([string]$Path,[string]$Root,[hashtable]$Checked) {
+    $p = [IO.Path]::GetDirectoryName($Path)
+    while ($p.Length -ge $Root.Length) {
+        if ($Checked.ContainsKey($p)) { break }
+        $null = Test-Cf7Entry $p $true
+        $Checked[$p]=$true
+        $p=[IO.Path]::GetDirectoryName($p)
+    }
+}
 
 function Write-Header {
     Write-Host ""
@@ -70,8 +249,8 @@ function Find-SteamLibraries {
 }
 
 function Find-GamePath {
-    $libraries = Find-SteamLibraries
     Write-Host "  扫描 Steam 库..." -ForegroundColor Gray
+    $libraries = Find-SteamLibraries
 
     foreach ($lib in $libraries) {
         # 检查 appmanifest
@@ -115,13 +294,12 @@ function Assert-Cf7File([string]$Path) {
 }
 
 function Get-Cf7Files([string]$Root) {
-    if (-not (Test-Path -LiteralPath $Root -PathType Container)) { throw "目录不存在：$Root" }
-    if ((Get-Item -LiteralPath $Root -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) {
-        throw "不接受链接目录：$Root"
-    }
-    foreach ($item in Get-ChildItem -LiteralPath $Root -Force) {
+    $directory=[IO.DirectoryInfo]::new($Root)
+    if (!$directory.Exists) { throw "目录不存在：$Root" }
+    if ($directory.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw "不接受链接目录：$Root" }
+    foreach ($item in $directory.EnumerateFileSystemInfos()) {
         if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw "不接受链接：$($item.FullName)" }
-        if ($item.PSIsContainer) { Get-Cf7Files $item.FullName } else { $item }
+        if ($item -is [IO.DirectoryInfo]) { Get-Cf7Files $item.FullName } else { $item }
     }
 }
 
@@ -202,11 +380,19 @@ function Invoke-Cf7BootstrapVerify([string]$Root, [int]$TimeoutSeconds = 120) {
     $info.Arguments = '--verify-only'
     $info.WorkingDirectory = $Root
     $info.UseShellExecute = $false
+    $info.CreateNoWindow = $true
     $process = New-Object Diagnostics.Process
     $process.StartInfo = $info
     try {
         if (-not $process.Start()) { throw 'bootstrap 校验进程未启动' }
-        if (-not $process.WaitForExit($TimeoutSeconds * 1000)) {
+        $wait=[Diagnostics.Stopwatch]::StartNew()
+        do {
+            $remaining=$TimeoutSeconds*1000-$wait.ElapsedMilliseconds
+            if ($remaining -le 0) { break }
+            if ($process.WaitForExit([int][Math]::Min(650L,$remaining))) { break }
+            Show-Cf7Progress "等待启动器（最长 $TimeoutSeconds 秒）"
+        } while (!$process.HasExited)
+        if (!$process.HasExited) {
             $process.Kill()
             if (-not $process.WaitForExit(5000)) { throw 'bootstrap 超时且未退出；保留备份，禁止重试' }
             throw "bootstrap --verify-only 超时（$TimeoutSeconds 秒）"
@@ -215,11 +401,73 @@ function Invoke-Cf7BootstrapVerify([string]$Root, [int]$TimeoutSeconds = 120) {
     } finally { $process.Dispose() }
 }
 
+# 只并发读取，不让工作线程操作事务或界面。每个线程使用相同的路径门和独立哈希实例。
+function Assert-Cf7InstalledFiles([hashtable]$Expected,[string]$Root) {
+    $paths = [string[]]@($Expected.Keys)
+    $total = $paths.Length
+    $workers = [Math]::Min(4, [Environment]::ProcessorCount)
+    $complete = [Collections.Concurrent.ConcurrentDictionary[int,byte]]::new()
+    $verify = {
+        param($Paths,$Expected,$Root,$Start,$Stride,$Complete)
+        $ErrorActionPreference='Stop'
+        $parents=@{}
+        for ($i=$Start; $i -lt $Paths.Length; $i+=$Stride) {
+            $rel=$Paths[$i]
+            $entry=$Expected[$rel]
+            Assert-Cf7Parents $entry.Dest $Root $parents
+            if (!(Test-Cf7Entry $entry.Dest $false) -or [IO.FileInfo]::new($entry.Dest).Length -ne $entry.Size -or
+                (Get-Cf7Hash $entry.Dest) -ne $entry.Hash) { throw "安装后字节不一致：$rel" }
+            if (!$Complete.TryAdd($i,1)) { throw "重复核验：$rel" }
+        }
+    }
+    Show-Cf7Progress '复核文件' 0 $total
+    if ($total -lt 256 -or $workers -lt 2) {
+        & $verify $paths $Expected $Root 0 1 $complete
+    } else {
+        $initial = [Management.Automation.Runspaces.InitialSessionState]::CreateDefault2()
+        foreach ($fn in 'Assert-Cf7Parents','Test-Cf7Entry','Get-Cf7Hash') {
+            $definition=(Get-Command -Name $fn -CommandType Function).Definition
+            $initial.Commands.Add([Management.Automation.Runspaces.SessionStateFunctionEntry]::new($fn,$definition))
+        }
+        $pool = [RunspaceFactory]::CreateRunspacePool($initial)
+        $runs = @()
+        try {
+            if (!$pool.SetMaxRunspaces($workers)) { throw '无法建立只读复核队列' }
+            $pool.Open()
+            for ($i=0; $i -lt $workers; $i++) {
+                $job=[PowerShell]::Create()
+                $job.RunspacePool=$pool
+                $runs += @{ job=$job; wait=$null }
+                $null=$job.AddScript($verify.ToString()).AddArgument($paths).AddArgument($Expected).AddArgument($Root).AddArgument($i).AddArgument($workers).AddArgument($complete)
+                $runs[-1].wait=$job.BeginInvoke()
+            }
+            foreach ($run in $runs) {
+                while (!$run.wait.AsyncWaitHandle.WaitOne(300)) {
+                    Show-Cf7Progress '复核文件' $complete.Count $total
+                }
+                $null=$run.job.EndInvoke($run.wait)
+                if ($run.job.HadErrors) { throw $run.job.Streams.Error[0] }
+            }
+        } finally {
+            # 等待所有文件句柄释放，才能返回到外层进行回滚。
+            foreach ($run in $runs) { $run.job.Dispose() }
+            $pool.Dispose()
+        }
+    }
+    if ($complete.Count -ne $total) { throw "复核不完整：$($complete.Count) / $total" }
+    Show-Cf7Progress '复核文件' $total $total
+}
+
 function Install-Update {
     param([string]$GamePath)
+    Start-Cf7Stage '[1/5] 检查游戏进程、目录和运行环境'
     $scriptDir = $PSScriptRoot
     $resourcesSrc = Join-Path $scriptDir 'resources'
     $GamePath = [IO.Path]::GetFullPath($GamePath).TrimEnd('\','/')
+    Assert-Cf7GameStopped $GamePath
+    if (!(Test-Cf7Entry $GamePath $true)) { throw '找不到游戏根目录' }
+    $null=Test-Cf7Entry ([IO.Path]::Combine($GamePath,'resources')) $true
+    $null=Test-Cf7Entry ([IO.Path]::Combine($GamePath,'resources','runtime')) $true
     if ($scriptDir.StartsWith($GamePath + '\', [StringComparison]::OrdinalIgnoreCase) -or
         ($GamePath + '\').StartsWith($scriptDir.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)) {
         throw '请先把安装包完整解压到游戏目录以外'
@@ -227,14 +475,18 @@ function Install-Update {
     if (@(Get-ChildItem -LiteralPath $GamePath -Force -Filter '.cf7-update-backup-*').Count) {
         throw '发现上轮安装备份；请先核对恢复结果，不自动覆盖或清除备份'
     }
+    Show-Cf7Progress '检查运行环境'
     Assert-Cf7Runtime $resourcesSrc
     if (Test-Path -LiteralPath (Join-Path $resourcesSrc 'data/rag')) { throw 'data/rag 不得进包' }
-    $files = @(Get-Cf7Files $resourcesSrc)
     $copy = @{}
-    foreach ($file in $files) {
+    Show-Cf7Progress '扫描资源'
+    Get-Cf7Files $resourcesSrc | ForEach-Object {
+        $file=$_
         $rel = $file.FullName.Substring($resourcesSrc.Length + 1).Replace('\','/')
         if (Test-Cf7PrivatePath $rel) { throw "包内含玩家状态或凭据：$rel" }
+        if ($copy.ContainsKey('resources/' + $rel)) { throw "重复资源路径：$rel" }
         $copy['resources/' + $rel] = $file.FullName
+        Show-Cf7Progress '扫描资源' $copy.Count
     }
     $unityRel = 'CrazyFlasher7StandAloneStarter_Data/Managed/Assembly-CSharp.dll'
     Assert-Cf7File (Join-Path $scriptDir $unityRel)
@@ -270,131 +522,222 @@ function Install-Update {
         if ($file.Name -cnotmatch '^CFN-RAG-v\d+\.\d+\.\d+\.exe$') { throw "旧终端命名异常，请人工核对：$($file.Name)" }
         if (-not $copy.ContainsKey($file.Name)) { $obsolete += $file.Name }
     }
-    $changes = @(@($copy.Keys) + $obsolete | Sort-Object -Unique)
-    # 逐条预检目标及其父路径，拒绝目录冲突和 junction，防止写到玩家路径外。
-    foreach ($rel in $changes) {
-        $dest = Join-Path $GamePath $rel
-        if (Test-Path -LiteralPath $dest -PathType Container) { throw "目标文件被目录占用：$dest" }
-        $p = $dest
-        while ($p.Length -ge $GamePath.Length) {
-            if ((Test-Path -LiteralPath $p) -and ((Get-Item -LiteralPath $p -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) {
-                throw "目标含链接，停止安装：$p"
-            }
-            $p = Split-Path -Parent $p
+    # 同一次预检内按父目录去重；写入和最终验证各自重新检查，不复用上一步的结论。
+    Start-Cf7Stage '[2/5] 核验安装包和现有文件'
+    $backup = [IO.Path]::Combine($GamePath,('.cf7-update-backup-' + [Guid]::NewGuid().ToString('N')))
+    $paths = @(@($copy.Keys) + $obsolete | Sort-Object -Unique)
+    $writes = [Collections.Generic.List[object]]::new()
+    $expected = @{}
+    $checked = @{}
+    $skip = 0
+    $index = 0
+    Show-Cf7Progress '比对文件' 0 $paths.Count
+    foreach ($rel in $paths) {
+        $dest = [IO.Path]::GetFullPath([IO.Path]::Combine($GamePath,$rel))
+        $saved = [IO.Path]::GetFullPath([IO.Path]::Combine($backup,$rel))
+        if (!$dest.StartsWith($GamePath + '\',[StringComparison]::OrdinalIgnoreCase) -or
+            !$saved.StartsWith($backup + '\',[StringComparison]::OrdinalIgnoreCase)) { throw "文件路径越界：$rel" }
+        if ($dest.Length -ge 260 -or $saved.Length -ge 260) {
+            throw "安装或事务备份路径超过当前 Windows 路径预算（259 字符），请改用更短的游戏目录：$dest"
         }
+        Assert-Cf7Parents $dest $GamePath $checked
+        $existed = Test-Cf7Entry $dest $false
+        $oldHash = if ($existed) { Get-Cf7Hash $dest } else { $null }
+        $unchanged = $false
+        if ($copy.ContainsKey($rel)) {
+            $source = [IO.FileInfo]::new($copy[$rel])
+            $hash = Get-Cf7Hash $source.FullName
+            $expected[$rel] = @{Size=$source.Length; Hash=$hash; Dest=$dest}
+            $unchanged = $existed -and [IO.FileInfo]::new($dest).Length -eq $source.Length -and $oldHash -eq $hash
+        }
+        if ($unchanged) { $skip++ }
+        elseif ($existed -or $copy.ContainsKey($rel)) {
+            $writes.Add([pscustomobject]@{path=$rel; existed=$existed; oldHash=$oldHash; dest=$dest; saved=$saved})
+        }
+        $index++
+        Show-Cf7Progress '比对文件' $index $paths.Count
     }
-    $backup = Join-Path $GamePath ('.cf7-update-backup-' + [Guid]::NewGuid().ToString('N'))
-    New-Item -ItemType Directory -Path $backup | Out-Null
-    $changed = New-Object 'System.Collections.Generic.List[string]'
-    # 中断时留下原文件和清单供人工恢复；下次安装不自动吞掉未知状态。
-    @($changes | ForEach-Object { [pscustomobject]@{ path=$_; existed=(Test-Path -LiteralPath (Join-Path $GamePath $_)) } }) |
-        ConvertTo-Json -Depth 3 | Set-Content -LiteralPath (Join-Path $backup 'files.json') -Encoding UTF8
+    if ($script:Cf7Status) { $script:Cf7Status.Summary="共复核 $($expected.Count) 个文件。相同 $skip 项，实际处理 $($writes.Count) 项。存档和个人设置已保留。" }
+    Write-Cf7Notice "比对完成。相同 $skip 项，需处理 $($writes.Count) 项，安装后将全量复核 $($expected.Count) 项。"
+    Assert-Cf7GameStopped $GamePath
+    Start-Cf7Stage '[3/5] 备份旧文件并安装更新'
+    $changed = [Collections.Generic.List[object]]::new()
+    if ($writes.Count) {
+        Write-Cf7Log "事务备份 $backup"
+        $null = [IO.Directory]::CreateDirectory($backup)
+        Show-Cf7Progress '写入恢复清单'
+        $journal = ConvertTo-Json -InputObject $writes.ToArray() -Depth 3 -Compress
+        [IO.File]::WriteAllText([IO.Path]::Combine($backup,'files.json'),$journal,[Text.Encoding]::UTF8)
+        Show-Cf7Progress '备份与写入' 0 $writes.Count
+    } else { Write-Cf7Notice '文件已一致，跳过备份和写入，继续执行完整校验。' }
     try {
-        foreach ($rel in $changes) {
-            $dest = Join-Path $GamePath $rel
-            if (Test-Path -LiteralPath $dest) {
-                $saved = Join-Path $backup $rel
-                New-Item -ItemType Directory -Path (Split-Path -Parent $saved) -Force | Out-Null
-                Move-Item -LiteralPath $dest -Destination $saved
+        $checked=@{}
+        foreach ($item in $writes) {
+            $rel = $item.path
+            $dest = $item.dest
+            Assert-Cf7Parents $dest $GamePath $checked
+            if ((Test-Cf7Entry $dest $false) -ne $item.existed) { throw "比对后目标发生变化：$rel" }
+            if ($item.existed) {
+                $null = [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($item.saved))
+                [IO.File]::Move($dest,$item.saved)
             }
-            $changed.Add($rel)
+            $changed.Add($item)
             if ($copy.ContainsKey($rel)) {
-                New-Item -ItemType Directory -Path (Split-Path -Parent $dest) -Force | Out-Null
-                Copy-Item -LiteralPath $copy[$rel] -Destination $dest
+                $null = [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($dest))
+                Copy-Cf7Payload $copy[$rel] $dest
             }
+            Show-Cf7Progress '备份与写入' $changed.Count $writes.Count
         }
+
+        Start-Cf7Stage '[4/5] 复核全部安装文件和运行环境'
+        Show-Cf7Progress '检查运行环境'
         Assert-Cf7Runtime $resDst
-        foreach ($rel in @($unityRel, $ragExes[0].Name)) {
-            if ((Get-FileHash -LiteralPath $copy[$rel] -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath (Join-Path $GamePath $rel) -Algorithm SHA256).Hash) {
-                throw "安装后字节不一致：$rel"
-            }
-        }
+        Assert-Cf7InstalledFiles $expected $GamePath
+        Start-Cf7Stage '[5/5] 启动器自检'
+        Show-Cf7Progress "等待启动器（最长 $VerifyTimeoutSeconds 秒）"
         Invoke-Cf7BootstrapVerify $resDst $VerifyTimeoutSeconds
     } catch {
         $failure = $_.Exception.Message
+        Write-Cf7Notice "安装失败。$failure" Red
+        if (!$changed.Count) { throw }
+        Write-Cf7Notice '正在恢复安装前的文件，请保持窗口打开。' Yellow
         $restoreErrors = @()
+        $checked=@{}
         for ($i = $changed.Count - 1; $i -ge 0; $i--) {
-            $rel = $changed[$i]
+            $item=$changed[$i]
             try {
-                $dest = Join-Path $GamePath $rel
-                if (Test-Path -LiteralPath $dest -PathType Leaf) { Remove-Item -LiteralPath $dest -Force }
-                $saved = Join-Path $backup $rel
-                if (Test-Path -LiteralPath $saved -PathType Leaf) { Move-Item -LiteralPath $saved -Destination $dest }
-            } catch { $restoreErrors += "$rel : $($_.Exception.Message)" }
+                Assert-Cf7Parents $item.dest $GamePath $checked
+                if ($item.existed -and (!(Test-Cf7Entry $item.saved $false) -or (Get-Cf7Hash $item.saved) -ne $item.oldHash)) {
+                    throw '备份缺失或内容已改变'
+                }
+                if (Test-Cf7Entry $item.dest $false) { [IO.File]::Delete($item.dest) }
+                if ($item.existed) {
+                    [IO.File]::Move($item.saved,$item.dest)
+                    if ((Get-Cf7Hash $item.dest) -ne $item.oldHash) { throw '恢复后内容不一致' }
+                } elseif (Test-Cf7Entry $item.dest $false) { throw '未能撤回新增文件' }
+            } catch {
+                $restoreErrors += $item.path
+                Write-Cf7Log "恢复失败 $($item.path) $($_.Exception.Message)"
+            }
+            Show-Cf7Progress '恢复旧文件' ($changed.Count-$i) $changed.Count
         }
-        throw "安装失败：$failure；已尝试逐文件恢复。备份/清单位于 $backup；恢复错误：$($restoreErrors -join '; ')"
+        if ($restoreErrors.Count) {
+            throw "回滚未完成，$($restoreErrors.Count) 项恢复失败。不要启动游戏或重新安装。请保留备份和日志：$backup。原始错误：$failure"
+        }
+        throw "本次改动已回滚，已还原 $($changed.Count) 项。请保留清单并核对后再重试：$backup。原始错误：$failure"
     }
-    Remove-Item -LiteralPath $backup -Recurse -Force
-    Write-Host '  [OK] 安装完成，bootstrap --verify-only exit code=0（不代表实机可玩验收）' -ForegroundColor Green
+    if ($writes.Count) {
+        Write-Cf7Notice '自检通过，正在清理本次备份。'
+        try {
+            $actual = (Resolve-Path -LiteralPath $backup).Path
+            if ($actual -ine $backup -or [IO.Path]::GetDirectoryName($actual) -ine $GamePath -or
+                !(Test-Cf7Entry $actual $true)) { throw '备份路径已变化' }
+            Remove-Item -LiteralPath $actual -Recurse -Force
+        } catch { throw "文件复核和自检均通过，但备份清理未完成。请保留目录并核对：$backup。$($_.Exception.Message)" }
+    }
+    Write-Cf7Notice "[OK] 安装完成，已复核 $($expected.Count) 个文件。可从 Steam 启动游戏。" Green
+    Write-Cf7Log 'bootstrap --verify-only exit code=0'
+    if ($NoPause) { Write-Host '  bootstrap --verify-only exit code=0' }
+}
+
+function Read-Cf7Target([string]$Initial) {
+    $candidate = $Initial
+    if (!$candidate) { $candidate = Find-GamePath }
+    if ($WindowSha256 -and !$NoPause) { return Read-Cf7ViewTarget $candidate }
+    while ($true) {
+        if (!$candidate -and !$NoPause) {
+            Write-Cf7Notice '请粘贴游戏根目录（含 CrazyFlasher7StandAloneStarter.exe），不要选择 resources。'
+            $inputPath = Read-Host '  游戏目录（回车浏览文件夹，N 取消）'
+            if ($null -eq $inputPath -or $inputPath.Trim() -eq 'n') { return }
+            $candidate=$inputPath.Trim().Trim('"')
+            if (!$candidate) {
+                $candidate=Select-FolderDialog
+                if (!$candidate) { return }
+            }
+        }
+        if (!$candidate) { throw '找不到 Steam 游戏目录。' }
+        $ok=$false
+        try {
+            $dir=(Resolve-Path -LiteralPath $candidate).ProviderPath
+            $ok=[IO.File]::Exists([IO.Path]::Combine($dir,'CrazyFlasher7StandAloneStarter.exe'))
+        } catch { $ok=$false }
+        if (!$ok) {
+            if ($NoPause) { throw "目标目录不是 Steam 版游戏目录：$candidate" }
+            Write-Cf7Notice '找不到 Steam 版游戏程序，请重新选择安装目录。' Yellow
+            $candidate=$null
+            continue
+        }
+        Write-Cf7Notice "游戏目录：$dir" White
+        if ($NoPause) { return $dir }
+        Write-Cf7Notice '将更新 resources、启动组件和终端，保留存档和个人设置。'
+        Write-Cf7Notice '请先退出游戏。安装可能需要几分钟，进行中请勿关闭窗口或启动游戏。' Yellow
+        while ($true) {
+            $answer=Read-Host '  回车或 Y 开始，M 更换目录，N 取消'
+            if ($null -eq $answer) { return }
+            $choice=$answer.Trim()
+            if ($answer -eq '' -or $choice -eq 'y') { return $dir }
+            if ($choice -eq 'n') { return }
+            if ($choice -eq 'm') { $candidate=$null; break }
+            Write-Cf7Notice '未识别输入，尚未开始。请输入 Y、M 或 N，也可直接回车。' Yellow
+        }
+    }
 }
 
 # ── 主流程 ──
 if ($MyInvocation.InvocationName -eq '.') { return }
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $Host.UI.RawUI.WindowTitle = '闪客快打7 更新安装'
-if ([Environment]::OSVersion.Version.Major -lt 10) { throw '最低要求 Windows 10' }
-
 Write-Header
-
-# 1. 定位安装目标：显式指定优先，否则自动扫描 Steam 库
-if ($GamePath) {
-    $gamePath = (Resolve-Path $GamePath).Path
-    Write-Host "  使用指定游戏目录: $gamePath" -ForegroundColor Gray
-} else {
-    $gamePath = Find-GamePath
-}
-
-# 2. 找不到则手动选择
-if (-not $gamePath) {
-    Write-Host "  未能自动找到游戏目录。" -ForegroundColor Yellow
-    Write-Host ""
-    Write-Host "  请手动选择 $GAME_DIR_NAME 文件夹..." -ForegroundColor White
-    $gamePath = Select-FolderDialog
-    if (-not $gamePath) {
-        Write-Host "  [X] 已取消。" -ForegroundColor Red
-        if (-not $NoPause) { Write-Host ""; Read-Host "  按 Enter 退出" }
-        exit 1
+$mutex=$null
+$ownsLock=$false
+$result=1
+$outcome="error"
+$message=""
+try {
+    Start-Cf7Status
+    if ($WindowSha256 -and !$NoPause) { Open-Cf7View }
+    if ([Environment]::OSVersion.Version.Major -lt 10) { throw '最低要求 Windows 10' }
+    # 从询问前就拦截重复双击，直到清理或回滚完成。异常遗留的备份仍会阻止重装。
+    $mutex=[Threading.Mutex]::new($false,'Global\CF7-Daily-Installer-2402310')
+    try { $ownsLock=$mutex.WaitOne(0) }
+    catch [Threading.AbandonedMutexException] { $ownsLock=$true }
+    if (!$ownsLock) { throw '已有安装程序正在运行。请切回原窗口查看进度，不要重复启动。' }
+    $selected=Read-Cf7Target $GamePath
+    if ($selected) {
+        $script:Cf7Status.Clock.Start()
+        Write-Cf7Notice '已确认，开始安装。请保持窗口打开。' Green
+        Write-Cf7Log "游戏目录：$selected"
+        Write-Cf7Notice ('安装日志：' + $script:Cf7Status.Log)
+        Install-Update -GamePath $selected
+        if ($DeleteSelf) { Write-Cf7Notice '安装完成后可手动删除解压目录。' }
+        $result=0
+        $outcome='ok'
+        $message=$script:Cf7Status.Summary
+    } else {
+        $outcome='cancel'
+        $message='已取消安装。'
+        Write-Cf7Notice '已取消，游戏文件未改动。' Yellow
+    }
+} catch {
+    $message=$_.Exception.Message
+    Write-Cf7Notice ('[X] ' + $message) Red
+} finally {
+    if ($ownsLock) { $mutex.ReleaseMutex() }
+    if ($mutex) { $mutex.Dispose() }
+    if ($script:Cf7Status) {
+        $script:Cf7Status.Clock.Stop()
+        Write-Cf7Notice ('用时 {0:mm\:ss}　退出码 {1}' -f $script:Cf7Status.Clock.Elapsed,$result)
+        if ($script:Cf7Status.Log) { Write-Host "  日志：$($script:Cf7Status.Log)" -ForegroundColor Gray }
     }
 }
-
-# 3. 验证目录
-$exePath = Join-Path $gamePath "CrazyFlasher7StandAloneStarter.exe"
-if (-not (Test-Path $exePath)) {
-    Write-Host "  [!] 目录中未找到 CrazyFlasher7StandAloneStarter.exe" -ForegroundColor Yellow
-    Write-Host "  选择的路径: $gamePath" -ForegroundColor Gray
-    if ($NoPause) { throw "目标目录不是 Steam 版游戏目录：$gamePath" }
-    Write-Host ""
-    $confirm = Read-Host "  仍然继续？(y/N)"
-    if ($confirm -ne "y" -and $confirm -ne "Y") {
-        Write-Host "  已取消。" -ForegroundColor Red
-        Write-Host ""; Read-Host "  按 Enter 退出"
-        exit 1
+if ($script:Cf7Status -and $script:Cf7Status.View) {
+    Send-Cf7View $outcome $message
+    if ($script:Cf7Status.View) {
+        $script:Cf7Status.View.StandardInput.Close()
+        $script:Cf7Status.View.WaitForExit()
+        $script:Cf7Status.View.Dispose()
     }
+} elseif (!$NoPause -and (!$FromBatch -or ($WindowSha256 -and ![Console]::IsInputRedirected))) {
+    $null = Read-Host '  按 Enter 退出'
 }
-
-# 4. 确认安装
-if (-not $NoPause) {
-    Write-Host ""
-    Write-Host "  即将更新: $gamePath" -ForegroundColor White
-    $confirm = Read-Host "  确认开始？(Y/n)"
-    if ($confirm -eq "n" -or $confirm -eq "N") {
-        Write-Host "  已取消。" -ForegroundColor Red
-        Write-Host ""; Read-Host "  按 Enter 退出"
-        exit 1
-    }
-}
-
-# 5. 执行安装
-Install-Update -GamePath $gamePath
-
-# 6. 可选删除自身
-$sfxExe = [System.Environment]::GetCommandLineArgs() | Where-Object { $_ -match '\.exe$' } | Select-Object -First 1
-if ($DeleteSelf -and $sfxExe -and (Test-Path $sfxExe)) {
-    Write-Host "  正在删除安装包..." -ForegroundColor Gray
-    Start-Process cmd.exe -ArgumentList "/c ping 127.0.0.1 -n 2 >nul & del /f `"$sfxExe`"" -WindowStyle Hidden
-} else {
-    Write-Host "  提示: 安装包可以安全删除。" -ForegroundColor Gray
-}
-
-Write-Host ""
-if (-not $NoPause) { Read-Host "  按 Enter 退出" }
+exit $result

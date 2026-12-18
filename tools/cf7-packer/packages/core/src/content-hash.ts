@@ -16,7 +16,7 @@ export function getTagBlobInfo(
   return new Promise((resolve, reject) => {
     const child = execFile(
       "git",
-      ["ls-tree", "-rl", tag],
+      ["ls-tree", "-rlz", tag],
       { cwd: repoRoot, maxBuffer: 50 * 1024 * 1024, signal, timeout: 60_000 },
       (error, stdout) => {
         if (error) {
@@ -25,7 +25,7 @@ export function getTagBlobInfo(
           return;
         }
         const result = new Map<string, { hash: string; size: number }>();
-        for (const line of stdout.split("\n")) {
+        for (const line of stdout.split("\0")) {
           if (!line) continue;
           // 格式: "<mode> <type> <hash>    <size>\t<path>"
           // 注意 size 和 path 之间是 tab 分隔，其余是空格
@@ -85,7 +85,9 @@ export function getWorktreeBlobHashes(
     );
 
     // 通过 stdin 传入文件路径列表
-    child.stdin?.write(filePaths.join("\n") + "\n");
+    // Git --stdin-paths accepts C-quoted paths; this preserves spaces/quotes and
+    // avoids splitting a filename into another input line.
+    child.stdin?.write(filePaths.map(p => JSON.stringify(p)).join("\n") + "\n");
     child.stdin?.end();
 
     if (signal) {
@@ -110,7 +112,7 @@ export function getModifiedPathsBetweenTags(
   return new Promise((resolve, reject) => {
     const child = execFile(
       "git",
-      ["diff", "--name-only", baseTag, targetTag],
+      ["diff", "--name-only", "-z", baseTag, targetTag],
       { cwd: repoRoot, maxBuffer: 50 * 1024 * 1024, signal, timeout: 60_000 },
       (error, stdout) => {
         if (error) {
@@ -118,7 +120,7 @@ export function getModifiedPathsBetweenTags(
           reject(new Error(`git diff --name-only failed: ${error.message}`));
           return;
         }
-        const paths = new Set(stdout.trim().split("\n").filter(Boolean));
+        const paths = new Set(stdout.split("\0").filter(Boolean));
         resolve(paths);
       }
     );
