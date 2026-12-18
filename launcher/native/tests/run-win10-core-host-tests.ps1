@@ -190,7 +190,8 @@ if ($EvidenceDirectory) {
         verifierDidNotLaunch = $true
         singleProbeLaunch = $true
         consumerNamesRejected = @("$baseName.exe", "$baseName.Win10.exe")
-        candidateExecuted = 'Guardian exit probe only'
+        candidateExecuted = 'Guardian exit probes and production Main invalid-option rejection through both apphosts'
+        managedHandoffExecuted = $true
         affectedWindows10 = 'NOT_RUN'
         cetEnabledNormalDevice = 'NOT_RUN'
         gameReadySaveReload = 'NOT_RUN'

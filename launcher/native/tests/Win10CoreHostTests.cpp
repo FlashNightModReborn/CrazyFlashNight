@@ -100,6 +100,26 @@ int wmain(int argc, wchar_t** argv)
                    result.shadowStack.error, CoreStartupHandoff::Name(result.stage));
             EXPECT(result.launchIssued && result.earlyExitObserved && result.exitCodeKnown && result.exitCode == 0);
         }
+        // Exercise the production Main handoff without entering game/Steam/save
+        // handling. The existing argument validator rejects this unknown option
+        // after Main's correlated entry and reverse verifier, before Run.
+        EXPECT(SetEnvironmentVariableW(L"CF7_EXITGUARD_PROBE", nullptr));
+        for (const Probe& p : cases) {
+            wchar_t file[MAX_PATH] = {};
+            wchar_t rejectedArgument[] = L"--cfn485-invalid-option";
+            EXPECT(BuildRootPath(argv[1], SelectPath(p), file, MAX_PATH));
+            const auto result = LaunchCore(argv[1], file, rejectedArgument);
+            printf("production Main argument-rejection probe %ls exit=%lu managedEntered=%d terminalFailure=%d terminalReport=%d stage=%ls\n",
+                   SelectPath(p), result.exitCode, result.evidence.managedEntered,
+                   result.evidence.startupFailed, result.evidence.terminalReport,
+                   CoreStartupHandoff::Name(result.stage));
+            EXPECT(result.launchIssued && result.earlyExitObserved && result.exitCodeKnown && result.exitCode == 2);
+            EXPECT(result.evidence.managedEntered);
+            // A reverse-verifier failure also returns 2, but emits startup-failed.
+            // Reject that false positive for this successful Main-entry probe.
+            EXPECT(!result.evidence.startupFailed && !result.evidence.terminalReport);
+            EXPECT(result.stage == CoreStartupHandoff::Stage::StartupFailed);
+        }
     } else if (argc != 1) return 2;
     printf("PASS %u checks\n", checks);
     return 0;

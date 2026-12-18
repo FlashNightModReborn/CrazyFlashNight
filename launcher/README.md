@@ -38,7 +38,14 @@ AS2 保留游戏业务、物资和存档写入权威；Web 仅展示授权数据
 
 玩家始终从 Steam 或根目录的 `CRAZYFLASHER7MercenaryEmpire.exe` 进入。原生 Bootstrap 选择 apphost，两个入口均加载同一份 `CRAZYFLASHER7MercenaryEmpire.Core.dll`，由它装配 Guardian、Flash SA、WebView2/V8、HUD/Panel 与总线。
 
-Bootstrap 使用纯 Win32/CRT，先验证 runtime manifest、必要文件和 .NET Desktop Runtime。它把绝对项目根以 `--project-root` 传给 Core，并转发剩余参数。启动 Core 后保留 5 秒观察窗；存活不代表 CoreCLR 已进入 Main，更不代表游戏 Ready。`[startup-handoff]` 区分 `process-created`、`managed-entered`、`handoff-pending`、`handoff-unknown`、`startup-failed` 与 `exited-zero`。托管证据复用 `bootstrap.log` 的 `core.handoff` 记录，绑定本次随机 attempt、实际子进程 PID 与创建时间；旧日志、并发启动、残缺记录和只有文件更新时间的摘要不能代签。Core 消费后即清除内部环境标识，反向 verifier 和后续子进程不继承。只读最多 64 KiB 日志尾部，并在现有启动摘要前 8 KiB 核对同一身份的 terminal 首行；后者仅由终止报告写入，防止日志拒写时覆盖 Steam 等托管首因。无可靠证据或慢启动只保留 pending/unknown，不额外等待、重试、结束进程或弹框。退出码 0 保留“已派发启动”的既有含义，不是游戏成功回执；同次明确托管终止失败返回 1 并保留 Core 首因与原对话框。
+Bootstrap 使用纯 Win32/CRT，先验证 runtime manifest、必要文件和 .NET Desktop Runtime。
+它把绝对项目根以 `--project-root` 传给 Core，并转发剩余参数。启动后保留 5 秒观察窗；存活不代表 CoreCLR 已进入 Main，更不代表游戏 Ready。
+`[startup-handoff]` 区分 `process-created`、`managed-entered`、`handoff-pending`、`handoff-unknown`、`startup-failed` 与 `exited-zero`。
+托管证据复用 `bootstrap.log` 的 `core.handoff` 记录，绑定本次随机 attempt、实际子进程 PID 与创建时间；旧日志、并发启动、残缺记录和只有文件更新时间的摘要不能代签。
+Core 消费后即清除内部 `CF7_BOOTSTRAP_ATTEMPT` 环境标识，反向 verifier 和后续子进程不继承；该标识不是玩家配置或宿主选路开关。
+只读最多 64 KiB 日志尾部，并在现有启动摘要前 8 KiB 核对同一身份的 terminal 首行；后者仅由终止报告写入，防止日志拒写时覆盖 Steam 等托管首因。
+无可靠证据或慢启动只保留 pending/unknown，不额外等待、重试、结束进程或弹框。退出码 0 保留“已派发启动”的既有含义，不是游戏成功回执。
+同次明确托管终止失败返回 1 并保留 Core 首因；进程已异常退出但只有裸失败标记、没有同次终止报告时，仍提供原生失败兜底。
 
 **Windows 10 启动兼容性（#485）**　新候选默认使用保留 CET 标记的 `runtime/CRAZYFLASHER7MercenaryEmpire.Core.exe`。
 仅限原生 x64 Windows 10 客户端 19041–19045、CPU 支持影子栈，且系统明确缺少 [CoreCLR 要求的特殊 APC 能力](https://github.com/dotnet/runtime/blob/v10.0.11/src/coreclr/vm/threads.cpp#L7639-L7701) 时，选择同目录的 `CRAZYFLASHER7MercenaryEmpire.Core.Win10.exe`。

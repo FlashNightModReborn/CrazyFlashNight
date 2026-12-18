@@ -72,7 +72,7 @@ jobs:
             '/launcher/web/assets/bookshelf/', '/launcher/web/modules/minigames/warlord/runtime-manifest.json',
             '/tools/asloader-module-catalog.js', '/tools/asloader-modules.json',
             '/tools/assert-asloader-consumers-idle.ps1', '/config.xml') |
-            git sparse-checkout add --no-cone --stdin
+            git sparse-checkout add --stdin
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           New-Item -ItemType Directory -Force tmp/core-startup-tests | Out-Null
           git diff --exit-code
