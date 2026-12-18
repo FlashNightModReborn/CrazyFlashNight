@@ -640,14 +640,35 @@ data/stages/list.xml
 | 值 | 生成位置 |
 |---|---|
 | `0`、`1`…… | `SpawnPoint/Point` 的物理数组位置 |
-| `left` | 地图左侧 |
-| `right` | 地图右侧 |
-| `front` | 玩家前方区域，并默认令单位朝左 |
-| `back` | 地图后段区域 |
+| `left` | 优先左侧合法出生线；指定侧贴脸且对侧安全时换边 |
+| `right` | 优先右侧合法出生线；指定侧贴脸且对侧安全时换边 |
+| `front` | 依实时玩家朝向优先前侧，结合实时视口及行走带选点；未显式指定朝向时面向玩家 |
+| `back` | 依实时玩家朝向优先后侧，结合实时视口及行走带选点，不再用固定屏宽作为坐标 |
 | `door` | 出口门位置 |
 | 省略或其他非数字值 | 默认在左右两侧随机 |
 
 数字索引越界会把后续逻辑指向不存在的出生点，属于配置错误。使用数字索引时，先核对本 `SubStage` 的 `Point` 数量和物理顺序。
+
+### 出生空间与可见位置
+
+`SpawnPlacementResolver` 只在出生时解析非固定通道，最多检查 8 个候选。视口只读自 `HorizontalScroller`；安全间距取实时玩家的 X 与地面 Z 坐标，镜头暂时切离玩家也不能把屏外直接视为安全。
+候选优先屏外且远离玩家，其次合法边界/环境出生线；单屏图无法隐藏两端时选择较远合法边界。禁止把常规增援移出 `[Xmin, Xmax] × [Ymin, Ymax]`，碰撞检测沿用 `Mover.isPointValid`。
+这是有限点搜索，不能承诺任意障碍布局都存在可用候选；地图连实时玩家站立点都无合法候选时，在预留出生票据前报告配置错误，不进入无限重试。
+
+本轮只收口三种消费语义，由已有字段推导，**没有新增可填写的 XML 枚举字段**：
+
+| 语义 | 现役字段与行为 |
+|---|---|
+| `edge_dynamic` | 缺省、`-1`、`left/right/front/back`；有限选点，常规左右都安全且可隐藏时保留原约 1:2 随机侧偏好 |
+| `portal` | 带 `Identifier` 的数字出生点、`door`、CF6 门/培养皿/运输车；保留作者出口及开门合同，散布撞墙时有限重试再回中心 |
+| `fixed` | 显式 `x/y`、CF6 `cf6FixedSlots`、剧情固定演员及登场动画；原样传递坐标，`cf6BirthX/Z` 与实际出生锚点一致 |
+
+两项有效显式 `x/y` 的优先级高于侧边通道；不能用默认解析器偷偷纠正作者坐标。只有 `BiasX` 与 `BiasY` 同时启用才散布；中心本身受阻时保留中心并记诊断，交给配置审查，不能跨图搬迁出口。
+本轮未实现 `preplaced`、空间等待状态或全局开火宽限。`PauseManager` 的暂停标志不能自动冻结所有旧资源 `onClipEvent`；不要给固定演员添加未经支持的字段来假装预放置。
+
+存量例外保存在 [spawn-visibility-exceptions.json](spawn-visibility-exceptions.json)，每项带原因、类别与审阅状态；`source-reviewed-native-pending`/历史冻结不表示视觉或碰撞已通过。
+提交者运行 `python -X utf8 -B tools/audit-stage-spawn-visibility.py --repo-root . --output <仓外目录> --check`，查看 JSON/CSV 与离线 HTML/SVG；未登记的新增高危项必须处理。
+候选及保留原因见 [空间治理台账](../../docs/stage-spawn-visibility-candidates.md)，原生证据边界见 [#464 交接](../../docs/reports/CFN-464/NATIVE_HANDOFF.md)。
 
 ### 内联人形配置
 

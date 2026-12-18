@@ -1,0 +1,114 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>刷怪位置静态审查</title>
+<style>body{font:15px system-ui;margin:2em;color:#182231}summary{cursor:pointer}svg{width:100%;max-height:420px;background:#f8fafc}details{border:1px solid #cbd5e1;padding:1em;margin:1em 0}code{word-break:break-all}.legend{position:sticky;top:0;background:white;padding:.8em}</style>
+<h1>#464 刷怪位置静态审查</h1><p>云端几何/源码证据，未运行 Flash。红=高风险；黄=待审；黑边=历史例外（未表示安全）。蓝点 P=初始玩家；虚线为初始/左右端 1024×576、scale=1 视口。其他视口见 stages.json。</p>
+<p class="legend">灰=碰撞多边形，浅绿=行走区，青框=出生线。显式坐标/固定席位均保持原值。可展开每个子图查看；悬停点显示来源。</p>
+<h2>五个代表场景；仅为静态几何，不是游戏截图</h2>
+<h3>data/stages/基地车库/摇滚公园.xml#4/0</h3><svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -30 2180 860" role="img">
+<rect x="50" y="400" width="2070" height="400" fill="#e7f1e8" stroke="#334155" stroke-width="3"/>
+<rect x="50" y="400" width="50" height="400" fill="none" stroke="#0891b2" stroke-width="4"/>
+<rect x="2070" y="400" width="50" height="400" fill="none" stroke="#0891b2" stroke-width="4"/>
+<rect x="0.0" y="149.0" width="1024.0" height="512.0" fill="none" stroke="#2563eb" stroke-dasharray="12 10" stroke-width="3"/>
+<rect x="0.0" y="149.0" width="1024.0" height="512.0" fill="none" stroke="#7c3aed" stroke-dasharray="12 10" stroke-width="3"/>
+<rect x="1096.0" y="149.0" width="1024.0" height="512.0" fill="none" stroke="#c026d3" stroke-dasharray="12 10" stroke-width="3"/>
+<circle cx="400" cy="561" r="13" fill="#2563eb"/><text x="418" y="561" font-size="25">P</text>
+<circle cx="1007" cy="434" r="8" fill="#dc2626" stroke="#111827" stroke-width="3"><title>/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1] / wave 0 / hostile / fixed / [&#x27;start_fixed_visible&#x27;]</title></circle>
+<circle cx="1200" cy="437" r="8" fill="#15803d" stroke="#15803d" stroke-width="3"><title>/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2] / wave 0 / hostile / fixed / []</title></circle>
+<circle cx="1105" cy="452" r="8" fill="#15803d" stroke="#15803d" stroke-width="3"><title>/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3] / wave 0 / hostile / fixed / []</title></circle>
+<circle cx="50" cy="490" r="8" fill="#ca8a04" stroke="#ca8a04" stroke-width="3"><title>/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[4] / wave 0 / hostile / fixed / [&#x27;unexplained_fixed_or_point&#x27;]</title></circle>
+<circle cx="1300" cy="550" r="8" fill="#15803d" stroke="#15803d" stroke-width="3"><title>/GameStage/SubStage[5]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[5] / wave 0 / ally / fixed / []</title></circle>
+<circle cx="400" cy="561" r="8" fill="#15803d" stroke="#15803d" stroke-width="3"><title>/GameStage/SubStage[5]/BasicInformation[1] / wave -1 / non-combat-anchor / fixed / []</title></circle>
+<circle cx="50" cy="490" r="8" fill="#15803d" stroke="#15803d" stroke-width="3"><title>/GameStage/SubStage[5]/SpawnPoint[1]/Point[1] / wave -1 / non-combat-anchor / fixed / []</title></circle>
+<circle cx="900" cy="264" r="8" fill="#ca8a04" stroke="#ca8a04" stroke-width="3"><title>/GameStage/SubStage[5]/Instances[1]/Instance[1] / wave -1 / non-combat-anchor / fixed / [&#x27;boundary_ring&#x27;]</title></circle>
+<circle cx="1313" cy="265" r="8" fill="#ca8a04" stroke="#ca8a04" stroke-width="3"><title>/GameStage/SubStage[5]/Instances[1]/Instance[2] / wave -1 / non-combat-anchor / fixed / [&#x27;boundary_ring&#x27;]</title></circle>
+<circle cx="1681" cy="462" r="8" fill="#15803d" stroke="#15803d" stroke-width="3"><title>/GameStage/SubStage[5]/Instances[1]/Instance[3] / wave -1 / non-combat-anchor / fixed / []</title></circle>
+</svg>
+<p>玩家坐标：[400, 561]；背景：gk15_5_BG.swf</p>
+<p><strong>已知未解决：</strong>左移 PlayerX 只增加间距。1024/scale1 仍可见吉他；宽屏/缩小视口还能看见更多演员。必须保留原生感官验收与演出设计裁决。</p>
+<h3>data/stages/副本任务/92式装甲副本.xml#0/0</h3><svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -30 1790 740" role="img">
+<rect x="50" y="290" width="1680" height="390" fill="#e7f1e8" stroke="#334155" stroke-width="3"/>
+<polygon points="520.0,280.0 520.0,330.0 610.0,365.0 860.0,280.0" fill="#64748b" opacity=".55"/>
+<rect x="50" y="290" width="50" height="390" fill="none" stroke="#0891b2" stroke-width="4"/>
+<rect x="1680" y="290" width="50" height="390" fill="none" stroke="#0891b2" stroke-width="4"/>
+<rect x="0.0" y="38.0" width="1024.0" height="512.0" fill="none" stroke="#2563eb" stroke-dasharray="12 10" stroke-width="3"/>
+<rect x="0.0" y="38.0" width="1024.0" height="512.0" fill="none" stroke="#7c3aed" stroke-dasharray="12 10" stroke-width="3"/>
+<rect x="706.0" y="38.0" width="1024.0" height="512.0" fill="none" stroke="#c026d3" stroke-dasharray="12 10" stroke-width="3"/>
+<circle cx="200" cy="450" r="13" fill="#2563eb"/><text x="218" y="450" font-size="25">P</text>
+<circle cx="1024" cy="320" r="8" fill="#ca8a04" stroke="#ca8a04" stroke-width="3"><title>/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1] / wave 0 / hostile / edge_dynamic / [&#x27;dynamic_visible_or_near&#x27;]</title></circle>
+<circle cx="1024" cy="650" r="8" fill="#ca8a04" stroke="#ca8a04" stroke-width="3"><title>/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1] / wave 0 / hostile / edge_dynamic / [&#x27;dynamic_visible_or_near&#x27;]</title></circle>
+<circle cx="1529" cy="320" r="8" fill="#ca8a04" stroke="#ca8a04" stroke-width="3"><title>/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1] / wave 0 / hostile / edge_dynamic / [&#x27;dynamic_visible_or_near&#x27;]</title></circle>
+<circle cx="1529" cy="650" r="8" fill="#ca8a04" stroke="#ca8a04" stroke-width="3"><title>/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1] / wave 0 / hostile / edge_dynamic / [&#x27;dynamic_visible_or_near&#x27;]</title></circle>
+<circle cx="750" cy="362" r="8" fill="#15803d" stroke="#15803d" stroke-width="3"><title>/GameStage/SubStage[1]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3] / wave 0 / hostile / portal / []</title></circle>
+<circle cx="200" cy="450" r="8" fill="#15803d" stroke="#15803d" stroke-width="3"><title>/GameStage/SubStage[1]/BasicInformation[1] / wave -1 / non-combat-anchor / fixed / []</title></circle>
+<circle cx="750" cy="360" r="8" fill="#15803d" stroke="#15803d" stroke-width="3"><title>/GameStage/SubStage[1]/SpawnPoint[1]/Point[1] / wave -1 / non-combat-anchor / fixed / []</title></circle>
+</svg>
+<p>玩家坐标：[200, 450]；背景：gk24_2_BG.swf</p>
+<h3>data/stages/books/repair-campus.runtime.json#0/0</h3><svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -30 1860 860" role="img">
+<rect x="290" y="390" width="1510" height="410" fill="#e7f1e8" stroke="#334155" stroke-width="3"/>
+<polygon points="280.0,480.0 410.0,660.0 790.0,660.0 800.0,800.0 280.0,800.0" fill="#64748b" opacity=".55"/>
+<rect x="290" y="390" width="50" height="410" fill="none" stroke="#0891b2" stroke-width="4"/>
+<rect x="1750" y="390" width="50" height="410" fill="none" stroke="#0891b2" stroke-width="4"/>
+<rect x="0.0" y="38.0" width="1024.0" height="512.0" fill="none" stroke="#2563eb" stroke-dasharray="12 10" stroke-width="3"/>
+<rect x="0.0" y="38.0" width="1024.0" height="512.0" fill="none" stroke="#7c3aed" stroke-dasharray="12 10" stroke-width="3"/>
+<rect x="776.0" y="38.0" width="1024.0" height="512.0" fill="none" stroke="#c026d3" stroke-dasharray="12 10" stroke-width="3"/>
+<circle cx="340" cy="450" r="13" fill="#2563eb"/><text x="358" y="450" font-size="25">P</text>
+<circle cx="1750" cy="390" r="8" fill="#ca8a04" stroke="#ca8a04" stroke-width="3"><title>$.maps[0].generatedSpatialAlternative[0] / wave 0 / hostile / edge_dynamic / [&#x27;dynamic_visible_or_near&#x27;]</title></circle>
+<circle cx="1800" cy="800" r="8" fill="#ca8a04" stroke="#ca8a04" stroke-width="3"><title>$.maps[0].generatedSpatialAlternative[0] / wave 0 / hostile / edge_dynamic / [&#x27;dynamic_visible_or_near&#x27;]</title></circle>
+<circle cx="1750" cy="800" r="8" fill="#ca8a04" stroke="#ca8a04" stroke-width="3"><title>$.maps[0].generatedSpatialAlternative[0] / wave 0 / hostile / edge_dynamic / [&#x27;dynamic_visible_or_near&#x27;]</title></circle>
+<circle cx="1800" cy="390" r="8" fill="#ca8a04" stroke="#ca8a04" stroke-width="3"><title>$.maps[0].generatedSpatialAlternative[0] / wave 0 / hostile / edge_dynamic / [&#x27;dynamic_visible_or_near&#x27;]</title></circle>
+<circle cx="1775.0" cy="595.0" r="8" fill="#ca8a04" stroke="#ca8a04" stroke-width="3"><title>$.maps[0].generatedSpatialAlternative[0] / wave 0 / hostile / edge_dynamic / [&#x27;dynamic_visible_or_near&#x27;]</title></circle>
+<circle cx="340" cy="450" r="8" fill="#15803d" stroke="#15803d" stroke-width="3"><title>$.SubStage[0].player[0] / wave -1 / non-combat-anchor / fixed / []</title></circle>
+</svg>
+<p>玩家坐标：[340, 450]；背景：gk12_1_BG.swf</p>
+<h3>data/stages/副本任务/92式装甲副本.xml#2/0</h3><svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -30 1084 760" role="img">
+<rect x="50" y="300" width="720" height="400" fill="#e7f1e8" stroke="#334155" stroke-width="3"/>
+<rect x="50" y="300" width="50" height="400" fill="none" stroke="#0891b2" stroke-width="4"/>
+<rect x="720" y="300" width="50" height="400" fill="none" stroke="#0891b2" stroke-width="4"/>
+<rect x="0.0" y="88.0" width="1024.0" height="512.0" fill="none" stroke="#2563eb" stroke-dasharray="12 10" stroke-width="3"/>
+<rect x="0.0" y="88.0" width="1024.0" height="512.0" fill="none" stroke="#7c3aed" stroke-dasharray="12 10" stroke-width="3"/>
+<rect x="0.0" y="88.0" width="1024.0" height="512.0" fill="none" stroke="#c026d3" stroke-dasharray="12 10" stroke-width="3"/>
+<circle cx="200" cy="500" r="13" fill="#2563eb"/><text x="218" y="500" font-size="25">P</text>
+<circle cx="765" cy="420" r="8" fill="#15803d" stroke="#15803d" stroke-width="3"><title>/GameStage/SubStage[3]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1] / wave 0 / hostile / fixed / []</title></circle>
+<circle cx="500" cy="600" r="8" fill="#15803d" stroke="#15803d" stroke-width="3"><title>/GameStage/SubStage[3]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[2] / wave 0 / hostile / fixed / []</title></circle>
+<circle cx="50" cy="620" r="8" fill="#ca8a04" stroke="#ca8a04" stroke-width="3"><title>/GameStage/SubStage[3]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[3] / wave 0 / hostile / fixed / [&#x27;unexplained_fixed_or_point&#x27;]</title></circle>
+<circle cx="200" cy="500" r="8" fill="#15803d" stroke="#15803d" stroke-width="3"><title>/GameStage/SubStage[3]/BasicInformation[1] / wave -1 / non-combat-anchor / fixed / []</title></circle>
+<circle cx="50" cy="620" r="8" fill="#15803d" stroke="#15803d" stroke-width="3"><title>/GameStage/SubStage[3]/SpawnPoint[1]/Point[1] / wave -1 / non-combat-anchor / fixed / []</title></circle>
+</svg>
+<p>玩家坐标：[200, 500]；背景：禁区大钻头入口_BG.swf</p>
+<h3>data/stages/books/cf6-type61.runtime.json#6/0</h3><svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -30 2620 913.3333" role="img">
+<rect x="85.3333" y="256" width="2474.6667" height="597.3333" fill="#e7f1e8" stroke="#334155" stroke-width="3"/>
+<polygon points="85.3333,256.0 2560.0,256.0 2560.0,346.4533 85.3333,346.4533" fill="#64748b" opacity=".55"/>
+<polygon points="85.3333,346.4533 2098.944,346.4533 2099.0293,348.16 85.3333,348.16" fill="#64748b" opacity=".55"/>
+<polygon points="2558.0373,346.4533 2560.0,346.4533 2560.0,356.6933 2558.0373,356.6933" fill="#64748b" opacity=".55"/>
+<polygon points="2170.624,762.7947 2560.0,762.7947 2560.0,766.208 2170.624,766.208" fill="#64748b" opacity=".55"/>
+<polygon points="1723.4773,766.208 2560.0,766.208 2560.0,767.9147 1723.4773,767.9147" fill="#64748b" opacity=".55"/>
+<polygon points="85.3333,767.9147 2560.0,767.9147 2560.0,853.3333 85.3333,853.3333" fill="#64748b" opacity=".55"/>
+<rect x="100.6933" y="358.4" width="3.41340000000001" height="392.53330000000005" fill="none" stroke="#0891b2" stroke-width="4"/>
+<rect x="2541.2267" y="358.4" width="3.4132999999997082" height="392.53330000000005" fill="none" stroke="#0891b2" stroke-width="4"/>
+<rect x="1027.0" y="255.0" width="1024.0" height="512.0" fill="none" stroke="#2563eb" stroke-dasharray="12 10" stroke-width="3"/>
+<rect x="0.0" y="255.0" width="1024.0" height="512.0" fill="none" stroke="#7c3aed" stroke-dasharray="12 10" stroke-width="3"/>
+<rect x="1536.0" y="255.0" width="1024.0" height="512.0" fill="none" stroke="#c026d3" stroke-dasharray="12 10" stroke-width="3"/>
+<circle cx="1439.488" cy="697.5147" r="13" fill="#2563eb"/><text x="1457.488" y="697.5147" font-size="25">P</text>
+<circle cx="102.4" cy="358.4" r="8" fill="#15803d" stroke="#15803d" stroke-width="3"><title>$.maps[6].stage.Wave.SubWave[0].EnemyGroup.Enemy[0].Parameters.cf6FixedSlots[0] / wave 0 / hostile / fixed / []</title></circle>
+<circle cx="2542.9334" cy="358.4" r="8" fill="#15803d" stroke="#15803d" stroke-width="3"><title>$.maps[6].stage.Wave.SubWave[0].EnemyGroup.Enemy[1].Parameters.cf6FixedSlots[0] / wave 0 / hostile / fixed / []</title></circle>
+<circle cx="102.4" cy="358.4" r="8" fill="#ca8a04" stroke="#ca8a04" stroke-width="3"><title>$.maps[6].stage.Wave.SubWave[0].EnemyGroup.Enemy[2] / wave 0 / hostile / fixed / [&#x27;unexplained_fixed_or_point&#x27;]</title></circle>
+<circle cx="98.4" cy="356.4" r="8" fill="#ca8a04" stroke="#ca8a04" stroke-width="3"><title>$.maps[6].stage.Wave.SubWave[0].EnemyGroup.Enemy[2] / wave 0 / hostile / fixed / [&#x27;unexplained_fixed_or_point&#x27;]</title></circle>
+<circle cx="98.4" cy="360.4" r="8" fill="#ca8a04" stroke="#ca8a04" stroke-width="3"><title>$.maps[6].stage.Wave.SubWave[0].EnemyGroup.Enemy[2] / wave 0 / hostile / fixed / [&#x27;unexplained_fixed_or_point&#x27;]</title></circle>
+<circle cx="106.4" cy="356.4" r="8" fill="#ca8a04" stroke="#ca8a04" stroke-width="3"><title>$.maps[6].stage.Wave.SubWave[0].EnemyGroup.Enemy[2] / wave 0 / hostile / fixed / [&#x27;unexplained_fixed_or_point&#x27;]</title></circle>
+<circle cx="106.4" cy="360.4" r="8" fill="#ca8a04" stroke="#ca8a04" stroke-width="3"><title>$.maps[6].stage.Wave.SubWave[0].EnemyGroup.Enemy[2] / wave 0 / hostile / fixed / [&#x27;unexplained_fixed_or_point&#x27;]</title></circle>
+<circle cx="2542.9334" cy="358.4" r="8" fill="#ca8a04" stroke="#ca8a04" stroke-width="3"><title>$.maps[6].stage.Wave.SubWave[0].EnemyGroup.Enemy[3] / wave 0 / hostile / fixed / [&#x27;unexplained_fixed_or_point&#x27;]</title></circle>
+<circle cx="98.4" cy="356.4" r="8" fill="#15803d" stroke="#15803d" stroke-width="3"><title>$.maps[6].stage.Wave.SubWave[0].EnemyGroup.Enemy[4] / wave 0 / hostile / fixed / []</title></circle>
+<circle cx="98.4" cy="360.4" r="8" fill="#15803d" stroke="#15803d" stroke-width="3"><title>$.maps[6].stage.Wave.SubWave[0].EnemyGroup.Enemy[4] / wave 0 / hostile / fixed / []</title></circle>
+<circle cx="106.4" cy="356.4" r="8" fill="#15803d" stroke="#15803d" stroke-width="3"><title>$.maps[6].stage.Wave.SubWave[0].EnemyGroup.Enemy[4] / wave 0 / hostile / fixed / []</title></circle>
+<circle cx="106.4" cy="360.4" r="8" fill="#15803d" stroke="#15803d" stroke-width="3"><title>$.maps[6].stage.Wave.SubWave[0].EnemyGroup.Enemy[4] / wave 0 / hostile / fixed / []</title></circle>
+<circle cx="1467.0507" cy="354.304" r="8" fill="#ca8a04" stroke="#ca8a04" stroke-width="3"><title>$.maps[6].stage.Wave.SubWave[2].EnemyGroup.Enemy[0] / wave 2 / hostile / fixed / [&#x27;unexplained_fixed_or_point&#x27;]</title></circle>
+<circle cx="102.4" cy="449.7067" r="8" fill="#15803d" stroke="#15803d" stroke-width="3"><title>$.maps[6].bossEncounter.groups[0].enemies[0] / wave -1 / hostile / fixed / []</title></circle>
+<circle cx="102.4" cy="440.832" r="8" fill="#15803d" stroke="#15803d" stroke-width="3"><title>$.maps[6].bossEncounter.groups[0].enemies[1] / wave -1 / hostile / fixed / []</title></circle>
+<circle cx="2542.9334" cy="475.648" r="8" fill="#15803d" stroke="#15803d" stroke-width="3"><title>$.maps[6].bossEncounter.groups[0].enemies[2] / wave -1 / hostile / fixed / []</title></circle>
+<circle cx="2542.9334" cy="633.344" r="8" fill="#15803d" stroke="#15803d" stroke-width="3"><title>$.maps[6].bossEncounter.groups[0].enemies[3] / wave -1 / hostile / fixed / []</title></circle>
+<circle cx="102.4" cy="648.8747" r="8" fill="#15803d" stroke="#15803d" stroke-width="3"><title>$.maps[6].bossEncounter.groups[0].enemies[4] / wave -1 / hostile / fixed / []</title></circle>
+<circle cx="102.4" cy="521.216" r="8" fill="#15803d" stroke="#15803d" stroke-width="3"><title>$.maps[6].bossEncounter.groups[0].enemies[5] / wave -1 / hostile / fixed / []</title></circle>
+<circle cx="2542.9334" cy="521.216" r="8" fill="#15803d" stroke="#15803d" stroke-width="3"><title>$.maps[6].bossEncounter.groups[0].enemies[6] / wave -1 / hostile / fixed / []</title></circle>
+<circle cx="1439.488" cy="697.5147" r="8" fill="#15803d" stroke="#15803d" stroke-width="3"><title>$.maps[6].stage.BasicInformation / wave -1 / non-combat-anchor / fixed / []</title></circle>
+</svg>
+<p>玩家坐标：[1439.488, 697.5147]；背景：CF6_A06_BG.swf</p>
+</html>

@@ -44,6 +44,7 @@ class org.flashNight.arki.scene.WaveSpawner {
     private var arrivals:Object; // 仅由场景演出按需创建，不持有出生票
     // 暂停可能在一次 spawn/event 中建立；恢复只续未完成的子步，不重放快队列。
     private var tickPhase:Number = 0;
+    private var placement:Object; // 生成冷路径复用的坐标缓冲，不在帧循环分配
 
 
     /**
@@ -58,6 +59,7 @@ class org.flashNight.arki.scene.WaveSpawner {
     // ————————————————————————
     private function WaveSpawner() {
         linearEngine = LinearCongruentialEngine.getInstance();
+        placement = {};
     }
 
 
@@ -72,30 +74,9 @@ class org.flashNight.arki.scene.WaveSpawner {
         sceneStage = stageManager.currentStage;
         spawnPoints = stageManager.spawnPoints;
         stageInfo = _stageInfo;
-        // 确定左右刷怪线
-        var environment = stageManager.environment;
-        if (environment.左侧出生线) {
-            var left = environment.左侧出生线;
-            this.getLeft = function() {
-                return {
-                    x: linearEngine.randomIntegerStrict(left.x0, left.x1),
-                    y: linearEngine.randomIntegerStrict(left.y0, left.y1)
-                };
-            };
-        } else {
-            this.getLeft = this.defaultGetLeft;
-        }
-        if (environment.右侧出生线) {
-            var right = environment.右侧出生线;
-            this.getRight = function() {
-                return {
-                    x: linearEngine.randomIntegerStrict(right.x0, right.x1),
-                    y: linearEngine.randomIntegerStrict(right.y0, right.y1)
-                };
-            };
-        } else {
-            this.getRight = this.defaultGetRight;
-        }
+        // 保留公开 getLeft/getRight 入口；实际选点统一由 resolver 读取现役环境。
+        this.getLeft = this.defaultGetLeft;
+        this.getRight = this.defaultGetRight;
 
     }
 
@@ -488,8 +469,8 @@ class org.flashNight.arki.scene.WaveSpawner {
         var enemyPara:Object = ObjectUtil.clone(attribute);
         enemyPara.等级 = isNaN(兵种信息.Level) ? 1 : Number(兵种信息.Level);
         enemyPara.兵种名 = null;
-        if (spawnIndex === "front") enemyPara.方向 = "左";
         if (兵种信息.Parameters) ObjectUtil.cloneParameters(enemyPara, 兵种信息.Parameters);
+        if (spawnIndex === "front" && 兵种信息.Parameters.方向 === undefined) delete enemyPara.方向;
         // 登记、准入和实际模板初始化共享同一阵营解释；中立值仍保留。
         if (side === 1) enemyPara.是否为敌人 = true;
         else if (side === -1) enemyPara.是否为敌人 = false;
@@ -571,6 +552,29 @@ class org.flashNight.arki.scene.WaveSpawner {
         var fixedPosition:Object;
         if (兵种信息.Parameters.cf6FixedSlots !== undefined)
             fixedPosition = org.flashNight.arki.scene.Cf6SoldierRoster.prepare(兵种信息, spawnOrdinal, enemyPara);
+        var spawnX:Number = fixedPosition == null ? 兵种信息.x : fixedPosition.x;
+        var spawnY:Number = fixedPosition == null ? 兵种信息.y : fixedPosition.y;
+        if (isNaN(spawnX) || isNaN(spawnY)) {
+            if (localPoint && ((spawnPiontInstance._x-spawnPiontInstance._x) != 0
+                    || (spawnPiontInstance._y-spawnPiontInstance._y) != 0)) {
+                failSpawnConfiguration("placement:invalid_point",waveIndex,index); return false;
+            }
+            if (spawnIndex === "door") {
+                spawnX = gameworld.门1._x + 0.5 * gameworld.门1._width;
+                spawnY = gameworld.门1._y + 0.5 * gameworld.门1._height;
+                if ((spawnX-spawnX) != 0 || (spawnY-spawnY) != 0) {
+                    failSpawnConfiguration("placement:invalid_exit_portal",waveIndex,index); return false;
+                }
+            }
+        }
+        if (!localPoint && spawnIndex !== "door" && (isNaN(spawnX) || isNaN(spawnY))) {
+            SpawnPlacementResolver.resolveEdge(placement,spawnIndex,gameworld,stageManager.environment,random(3),linearEngine.nextFloat());
+            if (placement.available !== true) {
+                // 无合法站立点是地图配置错误，不是可重试空间占用；在登记票据之前终结。
+                failSpawnConfiguration("placement:" + placement.reason,waveIndex,index); return false;
+            }
+            spawnX = placement.x; spawnY = placement.y;
+        }
         enemyPara.cf6SpawnWave = waveIndex + 1;
         enemyPara.cf6SpawnEntry = index - 1;
         enemyPara.cf6SpawnOrdinal = spawnOrdinal;
@@ -583,7 +587,7 @@ class org.flashNight.arki.scene.WaveSpawner {
         var born:MovieClip;
         try {
             born = spawnEnemy(attribute.兵种名, instanceName, enemyPara, spawnIndex,
-                fixedPosition == null ? 兵种信息.x : fixedPosition.x, fixedPosition == null ? 兵种信息.y : fixedPosition.y);
+                spawnX, spawnY);
         } catch (birthError) {
             WaveSpawnLedger.abortBirth(ticket);
             if (generation === scheduleGeneration && isCurrentScene())
@@ -636,51 +640,40 @@ class org.flashNight.arki.scene.WaveSpawner {
                         if (resume != null) delete entry.__waveDoorResume;
                     }
                 }
-                if(spawnPiontInstance.BiasX && spawnPiontInstance.BiasY){
-                    x += linearEngine.randomIntegerStrict(-spawnPiontInstance.BiasX, spawnPiontInstance.BiasX);
-                    y += linearEngine.randomIntegerStrict(-spawnPiontInstance.BiasY, spawnPiontInstance.BiasY);
+                var biasX:Number = Number(spawnPiontInstance.BiasX);
+                var biasY:Number = Number(spawnPiontInstance.BiasY);
+                if (isNaN(biasX) || (biasX-biasX) != 0) biasX = 0;
+                if (isNaN(biasY) || (biasY-biasY) != 0) biasY = 0;
+                biasX = Math.abs(biasX); biasY = Math.abs(biasY);
+                if (!(biasX > 0) || !(biasY > 0)) { biasX = 0; biasY = 0; }
+                SpawnPlacementResolver.resolvePoint(placement,spawnPiontInstance,y-spawnPiontInstance._y,
+                    biasX > 0 ? linearEngine.randomIntegerStrict(-biasX,biasX) : 0,
+                    biasY > 0 ? linearEngine.randomIntegerStrict(-biasY,biasY) : 0);
+                if (placement.available !== true) {
+                    trace("[SpawnPlacement] " + placement.reason + " point=" + spawnIndex); return null;
                 }
+                x = placement.x; y = placement.y;
             }
-        }else if(isNaN(x) || isNaN(y)){
-            switch(spawnIndex){
-                case "left":
-                //左侧刷新
-                var pt = this.getLeft();
-                x = pt.x;
-                y = pt.y;
-                break;
-                case "right":
-                //右侧刷新
-                var pt = this.getRight();
-                x = pt.x;
-                y = pt.y;
-                break;
-                case "front":
-                //在x∈(PlayerX+150,PlayerX+700)，y∈(Ymin+30,PlayerY-30)∪(PlayerY+30,Ymax-30)范围内随机刷新
-                var bounding = _root.Ymax - _root.Ymin > 200 ? 30 : 0;
-                x = stageInfo.basicInfo.PlayerX + 150 + random(550);
-                x = x >= _root.Xmax ? _root.Xmax : x;
-                y = _root.Ymin + bounding + random(_root.Ymax - _root.Ymin - 60 - 2*bounding);
-                if(Math.abs(stageInfo.basicInfo.PlayerY - y) < 30){
-                    y += 60;
-                }
-                break;
-                case "back":
-                //在x∈(1024,Xmax-200)，y∈(Ymin+30,Ymax-30)范围内随机刷新
-                x = _root.Xmax > 1224 ? 1024 + random(_root.Xmax - 1224) : _root.Xmax - random(50);
-                y = linearEngine.randomIntegerStrict(_root.Ymin + 30, _root.Ymax - 30);
-                break;
-                case "door":
-                //在关卡出口处刷新
+        } else if (isNaN(x) || isNaN(y)) {
+            if (spawnIndex === "door") {
+                // 出口属于 portal，保留原门中心，不把作者出口静默搬到另一侧。
                 x = gameworld.门1._x + 0.5 * gameworld.门1._width;
                 y = gameworld.门1._y + 0.5 * gameworld.门1._height;
-                break;
-                default:
-                //默认设置，1/3概率在左侧刷新，2/3概率在右侧刷新
-                var pt = (random(3) === 0) ? this.getLeft() : this.getRight();
-                x = pt.x;
-                y = pt.y;
+                if ((x-x) != 0 || (y-y) != 0) {
+                    trace("[SpawnPlacement] invalid_exit_portal"); return null;
+                }
+            } else {
+                SpawnPlacementResolver.resolveEdge(placement,spawnIndex,gameworld,stageManager.environment,random(3),linearEngine.nextFloat());
+                if (placement.available !== true) {
+                    trace("[SpawnPlacement] " + placement.reason); return null;
+                }
+                x = placement.x; y = placement.y;
             }
+        }
+        // Parameters 明确给出的朝向优先；front 默认始终面向实时玩家。
+        if (spawnIndex === "front" && initObject.方向 == undefined) {
+            var playerX:Number = gameworld[_root.控制目标]._x;
+            initObject.方向 = (playerX-playerX) == 0 && x < playerX ? "右" : "左";
         }
         if(initObject.产生源 == null) initObject.产生源 = spawnPiontInstance._name;
         initObject._x = x;
@@ -717,16 +710,10 @@ class org.flashNight.arki.scene.WaveSpawner {
 
 
     public function defaultGetLeft():Object{
-        return {
-            x: _root.Xmin + linearEngine.randomIntegerStrict(0, 50),
-            y: linearEngine.randomIntegerStrict(_root.Ymin, _root.Ymax)
-        };
+        return SpawnPlacementResolver.resolveEdge({},"left",gameworld,stageManager.environment,0,linearEngine.nextFloat());
     }
 
     public function defaultGetRight():Object{
-        return {
-            x: _root.Xmax - linearEngine.randomIntegerStrict(0, 50),
-            y: linearEngine.randomIntegerStrict(_root.Ymin, _root.Ymax)
-        };
+        return SpawnPlacementResolver.resolveEdge({},"right",gameworld,stageManager.environment,1,linearEngine.nextFloat());
     }
 }

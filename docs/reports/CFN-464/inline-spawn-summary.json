@@ -1,0 +1,244 @@
+{
+  "schema": "cfn464-inline-spawn-inventory.v1",
+  "revision": "090146ec153209ebb09f4f8e026ba5a710e90b82",
+  "tree": "879e636c748d3802fc55ea0617b6f785e0c62f7f",
+  "scanner_sha256": "3f9a4ab187fea8b33ef3a5ca60de8f64f7eec810e6969936904445bf3c5c20fe",
+  "inventory_sha256": "ffed0ed023a613c48b71764391f5c41e07f6b4daa9dfcd0b703db4c961b8ea1e",
+  "xml_paths": 85090,
+  "unique_xml_blobs": 75237,
+  "inspected_paths": 3553,
+  "inspected_blobs": 3109,
+  "inspected_unique_bytes": 51800583,
+  "unknown_paths": 81537,
+  "unknown_blobs": 72128,
+  "calls": [
+    {
+      "file": "flashswf/arts/things2/LIBRARY/敌人-黄色铁血战士.xml",
+      "line": 104,
+      "blob_sha": "22846f14f83f95f5f7120192ad19ccbf11a93f6a",
+      "sha256": "b9e1f36fcd1943c8bce53f3cde00482e7be160436679d79cd27412410e8d0a39",
+      "source_kind": "asset-inline-release-use-unverified",
+      "snippet": "_root.加载游戏世界人物(\"敌人-铁血小飞机\",this._name + 兵种,_root.gameworld.getNextHighestDepth(),{_x:this._x, _y:this._y, 等级:this.等级, 名字:\"铁血鹰\", 是否为敌人:this.是否为敌人, 身高:175, 长枪:this.长枪, 手枪:this.手枪, 手枪2:this.手枪2, 刀:this.刀, 手雷:this.手雷, 产生源:this.产生源}); }]]>",
+      "registered_units": [
+        {
+          "id": 23,
+          "key": "铁血.驯鹰者"
+        },
+        {
+          "id": 152,
+          "key": "铁血.暴走追踪者"
+        },
+        {
+          "id": 153,
+          "key": "铁血.远古追踪者"
+        }
+      ],
+      "source_role": "current-registered-unit-publishing-source; native SWF not executed",
+      "linkage_identifier": "敌人-黄色铁血战士",
+      "publishing_dom": "flashswf/arts/things2/DOMDocument.xml",
+      "publishing_dom_sha256": "dfa2c49ed45995624003f269cc52bcd7b4ad52c0e6b492e9ec9eeee913f4c7a8",
+      "included_by_publishing_dom": true
+    },
+    {
+      "file": "flashswf/arts/new/Codex光头保安素材/LIBRARY/Codex/光头保安/敌人-CF6光头保安.xml",
+      "line": 401,
+      "blob_sha": "6a0e0a789529b478b1badea47638453e40a2651e",
+      "sha256": "11789e333434537248a6324137707154bc0afeff41ea74e522c2b3846fae228b",
+      "source_kind": "asset-inline-release-use-unverified",
+      "snippet": "_root.加载游戏世界人物(\"敌人-完全体克隆兽\",phase.name,phase.world.getNextHighestDepth(),params);     if(phase.child==null){this.guardTransformError(\"spawn-returned-empty\");return;} };  guardTransformTick=function(body:MovieClip):Void {",
+      "registered_units": [
+        {
+          "id": 468,
+          "key": "cf6.光头保安.普通型"
+        }
+      ],
+      "source_role": "current-registered-unit-publishing-source; native SWF not executed",
+      "linkage_identifier": "敌人-CF6光头保安",
+      "publishing_dom": "flashswf/arts/new/Codex光头保安素材/DOMDocument.xml",
+      "publishing_dom_sha256": "6fb6097ef19dc02e67bf50fe69bb12271b5e383e5066910174ecfb07371ae272",
+      "included_by_publishing_dom": true,
+      "embedded_helper": "tools/cf6-guard-assets/GuardTransform.as",
+      "embedded_helper_sha256": "925ef9713e8c00190d7e00594310590e280db63642464a49307639ad68747ef9",
+      "complete_helper_text_is_embedded": true
+    },
+    {
+      "file": "flashswf/arts/things5/LIBRARY/敌人-唐装剑侠.xml",
+      "line": 235,
+      "blob_sha": "844dde4d5c617ac5c41c37dcb379f1de8c392662",
+      "sha256": "737f258f1edd6c33537d03a661d941f00be6cf2fe2675434f5e959205e73b0cc",
+      "source_kind": "asset-inline-release-use-unverified",
+      "snippet": "_root.加载游戏世界人物(兵种,僵尸型敌人newname,_root.gameworld.getNextHighestDepth(),{_x:_parent._x, _y:_parent._y, 分身类型:\"黑铁之影\", 攻击目标:_parent.攻击目标, 等级:this.等级, 名字:this.名字, 是否为敌人:this.是否为敌人, 身高:this.身高, 长枪:this.长枪, 手枪:this.手枪, 手枪2:this.手枪2, 刀:this.刀, 手雷:this.手雷, 产生源:this._name}); \t\t\t\t_parent.黑铁之影列表[_parent.召唤黑铁之影] = 黑铁之影; \t\t\t\t_parent.召唤黑铁之影 += 1; \t\t\t\t_parent.召唤等待帧 = 0; \t\t\t\ti",
+      "registered_units": [
+        {
+          "id": 69,
+          "key": "黑铁会.黑铁"
+        },
+        {
+          "id": 106,
+          "key": "黑铁会.黑铁.友军"
+        },
+        {
+          "id": 227,
+          "key": "黑铁会.史诗黑铁.NPC"
+        }
+      ],
+      "source_role": "current-registered-unit-publishing-source; native SWF not executed",
+      "linkage_identifier": "敌人-唐装剑侠",
+      "publishing_dom": "flashswf/arts/things5/DOMDocument.xml",
+      "publishing_dom_sha256": "597147ee01460a75c7b8d1d45ee9b0d24819c6602b2912cff5e112a071efe884",
+      "included_by_publishing_dom": true
+    },
+    {
+      "file": "flashswf/arts/things5/LIBRARY/敌人-唐装剑侠.xml",
+      "line": 261,
+      "blob_sha": "844dde4d5c617ac5c41c37dcb379f1de8c392662",
+      "sha256": "737f258f1edd6c33537d03a661d941f00be6cf2fe2675434f5e959205e73b0cc",
+      "source_kind": "asset-inline-release-use-unverified",
+      "snippet": "_root.加载游戏世界人物(兵种,僵尸型敌人newname,_root.gameworld.getNextHighestDepth(),{_x:_parent._x, _y:_parent._y, 分身类型:\"黑铁剑魂\", 攻击目标:_parent.攻击目标, 等级:this.等级, 名字:this.名字, 是否为敌人:this.是否为敌人, 身高:this.身高, 长枪:this.长枪, 手枪:this.手枪, 手枪2:this.手枪2, 刀:this.刀, 手雷:this.手雷, 产生源:this._name}); \t\t\t\t_parent.黑铁剑魂列表[_parent.召唤黑铁剑魂] = 黑铁剑魂; \t\t\t\t_parent.召唤黑铁剑魂 += 1; \t\t\t\t_parent.召唤等待帧 = 0; \t\t\t\ti",
+      "registered_units": [
+        {
+          "id": 69,
+          "key": "黑铁会.黑铁"
+        },
+        {
+          "id": 106,
+          "key": "黑铁会.黑铁.友军"
+        },
+        {
+          "id": 227,
+          "key": "黑铁会.史诗黑铁.NPC"
+        }
+      ],
+      "source_role": "current-registered-unit-publishing-source; native SWF not executed",
+      "linkage_identifier": "敌人-唐装剑侠",
+      "publishing_dom": "flashswf/arts/things5/DOMDocument.xml",
+      "publishing_dom_sha256": "597147ee01460a75c7b8d1d45ee9b0d24819c6602b2912cff5e112a071efe884",
+      "included_by_publishing_dom": true
+    },
+    {
+      "file": "flashswf/arts/new/Codex老头素材/LIBRARY/Codex/老头/敌人-CF6老头人形.xml",
+      "line": 1953,
+      "blob_sha": "ad64e9c195a2ad21ed7dcbae3bd7c3d61f4d5d7a",
+      "sha256": "1fa9841b09ab0cd70f180dbe9c2b157714f014a34015a172429c39ea44602393",
+      "source_kind": "asset-inline-release-use-unverified",
+      "snippet": "_root.加载游戏世界人物(\"敌人-CF6老头机器人\",phase.name,phase.world.getNextHighestDepth(),params);     if(phase.child==null)this.elderTransformError(\"spawn-returned-empty\"); }; elderTransformTick=function(body:MovieClip):Void {     var phase:Object=this.elderTransform;",
+      "registered_units": [
+        {
+          "id": 473,
+          "key": "cf6.老头"
+        }
+      ],
+      "source_role": "current-registered-unit-publishing-source; native SWF not executed",
+      "linkage_identifier": "敌人-CF6老头人形",
+      "publishing_dom": "flashswf/arts/new/Codex老头素材/DOMDocument.xml",
+      "publishing_dom_sha256": "3e60f09207a3b3beb2f8e77dd0076d25b60b9c8c2c0792c0ba1f2be58db5c5de",
+      "included_by_publishing_dom": true,
+      "embedded_helper": "tools/cf6-elder-assets/ElderTransform.as",
+      "embedded_helper_sha256": "cff214559e9604c0de6740b1c973834c3c0a07c984dabb3aa58f08e3433b122e",
+      "complete_helper_text_is_embedded": true
+    },
+    {
+      "file": "flashswf/arts/new/Codex光头保安素材/LIBRARY/Codex/光头保安/敌人-CF6变身光头保安.xml",
+      "line": 401,
+      "blob_sha": "edaec50b0db874138e7001c62e14288d4410956e",
+      "sha256": "d4803421790c005c28886bb6f968c8df72e2162e127bf02d8f1ee260c49293a4",
+      "source_kind": "asset-inline-release-use-unverified",
+      "snippet": "_root.加载游戏世界人物(\"敌人-完全体克隆兽\",phase.name,phase.world.getNextHighestDepth(),params);     if(phase.child==null){this.guardTransformError(\"spawn-returned-empty\");return;} };  guardTransformTick=function(body:MovieClip):Void {",
+      "registered_units": [
+        {
+          "id": 469,
+          "key": "cf6.光头保安.变身型"
+        }
+      ],
+      "source_role": "current-registered-unit-publishing-source; native SWF not executed",
+      "linkage_identifier": "敌人-CF6变身光头保安",
+      "publishing_dom": "flashswf/arts/new/Codex光头保安素材/DOMDocument.xml",
+      "publishing_dom_sha256": "6fb6097ef19dc02e67bf50fe69bb12271b5e383e5066910174ecfb07371ae272",
+      "included_by_publishing_dom": true,
+      "embedded_helper": "tools/cf6-guard-assets/GuardTransform.as",
+      "embedded_helper_sha256": "925ef9713e8c00190d7e00594310590e280db63642464a49307639ad68747ef9",
+      "complete_helper_text_is_embedded": true
+    }
+  ],
+  "hit_files": 5,
+  "source_kind_counts": {
+    "asset-inline-release-use-unverified": 6
+  },
+  "boundary": "Cached frozen XML only; no network, no asset writes; unknown is not clear. Direct calls in script blocks only; dynamic aliases and FLA/SWF-only bodies are not proven absent. Asset release status requires source-chain review.",
+  "all_xml_path_bytes": 2590941726,
+  "all_unique_xml_bytes": 2508036803,
+  "size_metadata_method": "GitHub Git Trees API per frozen subtree, all non-truncated; every XML path+SHA matches local git ls-tree -rz exactly. ls-tree -rl on this partial clone attempts missing-blob retrieval, so metadata was obtained without asset content checkout.",
+  "size_subtrees": [
+    {
+      "prefix": "flashswf/ComicTool",
+      "tree_sha": "5a58dba46029f2f150b583a1089bcacd8ac97bfa",
+      "api_truncated": false,
+      "xml_paths": 1,
+      "xml_path_bytes": 260621
+    },
+    {
+      "prefix": "flashswf/UI",
+      "tree_sha": "a2b78906f82367fb28a00fd5bf98922f62145d12",
+      "api_truncated": false,
+      "xml_paths": 2673,
+      "xml_path_bytes": 102567297
+    },
+    {
+      "prefix": "flashswf/arts",
+      "tree_sha": "8121a3b839bc43495dbbd9b55046189754cc053f",
+      "api_truncated": false,
+      "xml_paths": 37519,
+      "xml_path_bytes": 2084691430
+    },
+    {
+      "prefix": "flashswf/backgrounds",
+      "tree_sha": "8a0d147c2b04514aedc0aa479d51090654625515",
+      "api_truncated": false,
+      "xml_paths": 40889,
+      "xml_path_bytes": 274676138
+    },
+    {
+      "prefix": "flashswf/levels",
+      "tree_sha": "02193ee5ae1e20eb0dd9a8c62491c6dd6ddfd803",
+      "api_truncated": false,
+      "xml_paths": 3256,
+      "xml_path_bytes": 112317641
+    },
+    {
+      "prefix": "flashswf/miniGames",
+      "tree_sha": "de93454d7ec91223ca3bd4b74b8025acbf7dd901",
+      "api_truncated": false,
+      "xml_paths": 21,
+      "xml_path_bytes": 248310
+    },
+    {
+      "prefix": "flashswf/movies",
+      "tree_sha": "6bd0fcce33ef8a7ee51d1c1b42fa7aaefce4160d",
+      "api_truncated": false,
+      "xml_paths": 104,
+      "xml_path_bytes": 4744824
+    },
+    {
+      "prefix": "flashswf/portraits",
+      "tree_sha": "0dde72c223b8b99d68713d063f201282253fd2bc",
+      "api_truncated": false,
+      "xml_paths": 6,
+      "xml_path_bytes": 9795610
+    },
+    {
+      "prefix": "scripts",
+      "tree_sha": "d6e734feb1fc23c3bd76b912ef79b029b35463f3",
+      "api_truncated": false,
+      "xml_paths": 621,
+      "xml_path_bytes": 1639855
+    }
+  ],
+  "selected_acquisition": {
+    "paths": 392,
+    "unique_blobs": 387,
+    "unique_bytes": 34214730,
+    "rule": "DOMDocument.xml OR exact frozen UnitRegistry spritename.xml OR filename starts 敌人-/boss-",
+    "method": "Missing selected Git blobs only, fetch batches <=100 with timeout45 and http.sslVerify=false in this cloud certificate environment; no asset working-tree writes."
+  },
+  "unit_registry_sha256": "4dd63b9af5a6e31fbfba088591a42e65acc06cd0a95577619e7cb78d29d9237a"
+}

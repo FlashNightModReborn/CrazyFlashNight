@@ -1,0 +1,47 @@
+{
+  "schema": "cfn-464.publication.v1",
+  "repository": "FlashNightModReborn/CrazyFlashNight",
+  "branch": "codex/cfn-464-pro-r0r6",
+  "baseline_commit": "090146ec153209ebb09f4f8e026ba5a710e90b82",
+  "baseline_tree": "879e636c748d3802fc55ea0617b6f785e0c62f7f",
+  "method": "GitHub Git Data API after CLI push failed for missing credentials",
+  "tree_validation": "Every created complete Git tree equals the corresponding local committed tree; unchanged content inherited from exact parent base_tree.",
+  "tested_code_commit": "b43af14d253aac2d30068f6b345e355c53bd7b3b",
+  "tested_code_tree": "1be06007fa18c221a21659fc407581b3e40757cd",
+  "commits": [
+    {
+      "stage": "engine",
+      "local_commit": "b3fe71a62cc813e537692b8c7560ee85d3f126df",
+      "remote_commit": "2ce12ef42c1c1378909f93e0d203a36cad93c0e0",
+      "tree": "870dc36767f228a1ba87ea15ae4a1f198a245074",
+      "full_tree_verified": true
+    },
+    {
+      "stage": "audit",
+      "local_commit": "3879dcd76ae9b02c74a43f7f028b7c5abbc3d920",
+      "remote_commit": "f63756fe46c32134394e82a7267cfb4cbc0d9697",
+      "tree": "c820974666670e3febf8ab7d0f74ff0b60f9ba01",
+      "full_tree_verified": true
+    },
+    {
+      "stage": "rock_sample",
+      "local_commit": "e6138ccd3e089a661f3eebd83cc103f675f53bee",
+      "remote_commit": "fcefe9758db635d6fd98fe6d2a2a077e202a9ae2",
+      "tree": "c54a0cf1bd4d12b799649705ec5fa02c3da1eb2e",
+      "full_tree_verified": true
+    },
+    {
+      "stage": "tests_and_handoff",
+      "local_commit": "63880606cf62dcef479675c54768cd974c9d1483",
+      "remote_commit": "b43af14d253aac2d30068f6b345e355c53bd7b3b",
+      "tree": "1be06007fa18c221a21659fc407581b3e40757cd",
+      "full_tree_verified": true
+    }
+  ],
+  "final_report_commit": "A later metadata-only commit adds README.md, cloud-summary.json and this publication.json. Its exact head/tree are recorded in the PR and the single #464 delivery comment to avoid a self-referential hash.",
+  "claim_comment_url": "https://github.com/FlashNightModReborn/CrazyFlashNight/issues/464#issuecomment-7810407056",
+  "main_modified": false,
+  "merged": false,
+  "issue_closed": false,
+  "native_or_runtime_published": false
+}
