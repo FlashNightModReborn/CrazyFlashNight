@@ -123,18 +123,6 @@
                     <FinishRequirement>-1</FinishRequirement>
                 </WaveInformation>
                 <EnemyGroup>
-                    <Enemy id="99">
-                        <Type>魔神.阿蒙.地形灼烧</Type>
-                        <Interval>100</Interval>
-                        <Delay>0</Delay>
-                        <Quantity>1</Quantity>
-                        <Level>100</Level>
-                        <SpawnIndex>0</SpawnIndex>
-                        <Parameters>
-                            <难度档>Lv16</难度档>
-                            <待机>999999</待机>
-                        </Parameters>
-                    </Enemy>
                     <Enemy id="0">
                         <Type>魔神.阿蒙.火精霊</Type>
                         <Interval>100</Interval>
@@ -188,56 +176,6 @@
                         </Parameters>
                     </Enemy>
                     <Enemy id="4">
-                        <Type>魔神.阿蒙.火精霊</Type>
-                        <Interval>100</Interval>
-                        <Delay>0</Delay>
-                        <Quantity>1</Quantity>
-                        <Level>100</Level>
-                        <SpawnIndex>10</SpawnIndex>
-                        <x>998</x>
-                        <y>667</y>
-                        <Parameters>
-                            <难度档>Lv16</难度档>
-                        </Parameters>
-                    </Enemy>
-                    <Enemy id="5">
-                        <Type>魔神.阿蒙.火精霊</Type>
-                        <Interval>100</Interval>
-                        <Delay>0</Delay>
-                        <Quantity>1</Quantity>
-                        <Level>100</Level>
-                        <SpawnIndex>5</SpawnIndex>
-                        <x>643</x>
-                        <y>619</y>
-                        <Parameters>
-                            <难度档>Lv16</难度档>
-                        </Parameters>
-                    </Enemy>
-                    <Enemy id="6">
-                        <Type>魔神.阿蒙.火精霊</Type>
-                        <Interval>100</Interval>
-                        <Delay>0</Delay>
-                        <Quantity>1</Quantity>
-                        <Level>100</Level>
-                        <SpawnIndex>6</SpawnIndex>
-                        <x>1324</x>
-                        <y>617</y>
-                        <Parameters>
-                            <难度档>Lv16</难度档>
-                        </Parameters>
-                    </Enemy>
-                    <Enemy id="7">
-                        <Type>魔神.阿蒙.火精霊</Type>
-                        <Interval>100</Interval>
-                        <Delay>2000</Delay>
-                        <Quantity>1</Quantity>
-                        <Level>100</Level>
-                        <SpawnIndex>10</SpawnIndex>
-                        <Parameters>
-                            <难度档>Lv16</难度档>
-                        </Parameters>
-                    </Enemy>
-                    <Enemy id="8">
                         <Type>魔神.阿蒙.合体魔导师</Type>
                         <Interval>100</Interval>
                         <Delay>100</Delay>
@@ -251,7 +189,7 @@
                             <待机>120000</待机>
                         </Parameters>
                     </Enemy>
-                    <Enemy id="9">
+                    <Enemy id="5">
                         <Type>魔神.阿蒙.合体魔导师</Type>
                         <Interval>100</Interval>
                         <Delay>200</Delay>
@@ -265,7 +203,7 @@
                             <待机>120000</待机>
                         </Parameters>
                     </Enemy>
-                    <Enemy id="10">
+                    <Enemy id="6">
                         <Type>魔神.阿蒙.合体巨魔</Type>
                         <Interval>100</Interval>
                         <Delay>300</Delay>
@@ -279,7 +217,7 @@
                             <待机>120000</待机>
                         </Parameters>
                     </Enemy>
-                    <Enemy id="11">
+                    <Enemy id="7">
                         <Type>魔神.阿蒙.合体巨魔</Type>
                         <Interval>100</Interval>
                         <Delay>400</Delay>
@@ -293,7 +231,7 @@
                             <待机>120000</待机>
                         </Parameters>
                     </Enemy>
-                    <Enemy id="12">
+                    <Enemy id="8">
                         <Type>魔神.阿蒙.本体</Type>
                         <Interval>100</Interval>
                         <Delay>0</Delay>
@@ -307,7 +245,7 @@
                             <待机>180000</待机>
                         </Parameters>
                     </Enemy>
-                    <Enemy id="13">
+                    <Enemy id="9">
                         <Type>魔神.阿蒙.熔岩魔虫</Type>
                         <Interval>100</Interval>
                         <Delay>10400</Delay>
@@ -400,39 +338,6 @@
                             <难度档>Lv16</难度档>
                         </Parameters>
                     </Enemy>
-                    <Enemy id="4">
-                        <Type>魔神.阿蒙.人型魔界蚁</Type>
-                        <Interval>100</Interval>
-                        <Delay>6400</Delay>
-                        <Quantity>1</Quantity>
-                        <Level>100</Level>
-                        <SpawnIndex>0</SpawnIndex>
-                        <Parameters>
-                            <难度档>Lv16</难度档>
-                        </Parameters>
-                    </Enemy>
-                    <Enemy id="5">
-                        <Type>魔神.阿蒙.人型魔界蚁</Type>
-                        <Interval>100</Interval>
-                        <Delay>7000</Delay>
-                        <Quantity>1</Quantity>
-                        <Level>100</Level>
-                        <SpawnIndex>0</SpawnIndex>
-                        <Parameters>
-                            <难度档>Lv16</难度档>
-                        </Parameters>
-                    </Enemy>
-                    <Enemy id="6">
-                        <Type>魔神.阿蒙.人型魔界蚁</Type>
-                        <Interval>100</Interval>
-                        <Delay>7000</Delay>
-                        <Quantity>1</Quantity>
-                        <Level>100</Level>
-                        <SpawnIndex>0</SpawnIndex>
-                        <Parameters>
-                            <难度档>Lv16</难度档>
-                        </Parameters>
-                    </Enemy>
                 </EnemyGroup>
             </SubWave>
             <SubWave id="3">
@@ -453,28 +358,6 @@
                         </Parameters>
                     </Enemy>
                     <Enemy id="1">
-                        <Type>魔神.阿蒙.眷属单刀</Type>
-                        <Interval>100</Interval>
-                        <Delay>1900</Delay>
-                        <Quantity>1</Quantity>
-                        <Level>100</Level>
-                        <SpawnIndex>12</SpawnIndex>
-                        <Parameters>
-                            <难度档>Lv16</难度档>
-                        </Parameters>
-                    </Enemy>
-                    <Enemy id="2">
-                        <Type>魔神.阿蒙.眷属单刀</Type>
-                        <Interval>100</Interval>
-                        <Delay>1900</Delay>
-                        <Quantity>1</Quantity>
-                        <Level>100</Level>
-                        <SpawnIndex>12</SpawnIndex>
-                        <Parameters>
-                            <难度档>Lv16</难度档>
-                        </Parameters>
-                    </Enemy>
-                    <Enemy id="3">
                         <Type>魔神.阿蒙.眷属单刀</Type>
                         <Interval>100</Interval>
                         <Delay>1900</Delay>
@@ -515,28 +398,6 @@
                             <难度档>Lv16</难度档>
                         </Parameters>
                     </Enemy>
-                    <Enemy id="2">
-                        <Type>魔神.阿蒙.眷属单刀</Type>
-                        <Interval>100</Interval>
-                        <Delay>1700</Delay>
-                        <Quantity>1</Quantity>
-                        <Level>100</Level>
-                        <SpawnIndex>12</SpawnIndex>
-                        <Parameters>
-                            <难度档>Lv16</难度档>
-                        </Parameters>
-                    </Enemy>
-                    <Enemy id="3">
-                        <Type>魔神.阿蒙.眷属单刀</Type>
-                        <Interval>100</Interval>
-                        <Delay>1700</Delay>
-                        <Quantity>1</Quantity>
-                        <Level>100</Level>
-                        <SpawnIndex>12</SpawnIndex>
-                        <Parameters>
-                            <难度档>Lv16</难度档>
-                        </Parameters>
-                    </Enemy>
                 </EnemyGroup>
             </SubWave>
             <SubWave id="5">
@@ -557,28 +418,6 @@
                         </Parameters>
                     </Enemy>
                     <Enemy id="1">
-                        <Type>魔神.阿蒙.眷属单刀</Type>
-                        <Interval>100</Interval>
-                        <Delay>1700</Delay>
-                        <Quantity>1</Quantity>
-                        <Level>100</Level>
-                        <SpawnIndex>0</SpawnIndex>
-                        <Parameters>
-                            <难度档>Lv16</难度档>
-                        </Parameters>
-                    </Enemy>
-                    <Enemy id="2">
-                        <Type>魔神.阿蒙.眷属单刀</Type>
-                        <Interval>100</Interval>
-                        <Delay>1700</Delay>
-                        <Quantity>1</Quantity>
-                        <Level>100</Level>
-                        <SpawnIndex>0</SpawnIndex>
-                        <Parameters>
-                            <难度档>Lv16</难度档>
-                        </Parameters>
-                    </Enemy>
-                    <Enemy id="3">
                         <Type>魔神.阿蒙.眷属单刀</Type>
                         <Interval>100</Interval>
                         <Delay>1700</Delay>
@@ -718,50 +557,6 @@
                         <Type>魔神.阿蒙.眷属单刀</Type>
                         <Interval>100</Interval>
                         <Delay>4700</Delay>
-                        <Quantity>1</Quantity>
-                        <Level>100</Level>
-                        <SpawnIndex>0</SpawnIndex>
-                        <Parameters>
-                            <难度档>Lv16</难度档>
-                        </Parameters>
-                    </Enemy>
-                    <Enemy id="4">
-                        <Type>魔神.阿蒙.眷属单刀</Type>
-                        <Interval>100</Interval>
-                        <Delay>4700</Delay>
-                        <Quantity>1</Quantity>
-                        <Level>100</Level>
-                        <SpawnIndex>0</SpawnIndex>
-                        <Parameters>
-                            <难度档>Lv16</难度档>
-                        </Parameters>
-                    </Enemy>
-                    <Enemy id="5">
-                        <Type>魔神.阿蒙.眷属单刀</Type>
-                        <Interval>100</Interval>
-                        <Delay>6500</Delay>
-                        <Quantity>1</Quantity>
-                        <Level>100</Level>
-                        <SpawnIndex>0</SpawnIndex>
-                        <Parameters>
-                            <难度档>Lv16</难度档>
-                        </Parameters>
-                    </Enemy>
-                    <Enemy id="6">
-                        <Type>魔神.阿蒙.眷属单刀</Type>
-                        <Interval>100</Interval>
-                        <Delay>6500</Delay>
-                        <Quantity>1</Quantity>
-                        <Level>100</Level>
-                        <SpawnIndex>0</SpawnIndex>
-                        <Parameters>
-                            <难度档>Lv16</难度档>
-                        </Parameters>
-                    </Enemy>
-                    <Enemy id="7">
-                        <Type>魔神.阿蒙.眷属单刀</Type>
-                        <Interval>100</Interval>
-                        <Delay>6500</Delay>
                         <Quantity>1</Quantity>
                         <Level>100</Level>
                         <SpawnIndex>0</SpawnIndex>
@@ -960,61 +755,6 @@
                         <Type>魔神.阿蒙.人型魔界蚁</Type>
                         <Interval>100</Interval>
                         <Delay>8400</Delay>
-                        <Quantity>1</Quantity>
-                        <Level>100</Level>
-                        <SpawnIndex>0</SpawnIndex>
-                        <Parameters>
-                            <难度档>Lv16</难度档>
-                        </Parameters>
-                    </Enemy>
-                    <Enemy id="12">
-                        <Type>魔神.阿蒙.人型魔界蚁</Type>
-                        <Interval>100</Interval>
-                        <Delay>9400</Delay>
-                        <Quantity>1</Quantity>
-                        <Level>100</Level>
-                        <SpawnIndex>0</SpawnIndex>
-                        <Parameters>
-                            <难度档>Lv16</难度档>
-                        </Parameters>
-                    </Enemy>
-                    <Enemy id="13">
-                        <Type>魔神.阿蒙.人型魔界蚁</Type>
-                        <Interval>100</Interval>
-                        <Delay>9400</Delay>
-                        <Quantity>1</Quantity>
-                        <Level>100</Level>
-                        <SpawnIndex>0</SpawnIndex>
-                        <Parameters>
-                            <难度档>Lv16</难度档>
-                        </Parameters>
-                    </Enemy>
-                    <Enemy id="14">
-                        <Type>魔神.阿蒙.人型魔界蚁</Type>
-                        <Interval>100</Interval>
-                        <Delay>10400</Delay>
-                        <Quantity>1</Quantity>
-                        <Level>100</Level>
-                        <SpawnIndex>0</SpawnIndex>
-                        <Parameters>
-                            <难度档>Lv16</难度档>
-                        </Parameters>
-                    </Enemy>
-                    <Enemy id="15">
-                        <Type>魔神.阿蒙.人型魔界蚁</Type>
-                        <Interval>100</Interval>
-                        <Delay>10400</Delay>
-                        <Quantity>1</Quantity>
-                        <Level>100</Level>
-                        <SpawnIndex>0</SpawnIndex>
-                        <Parameters>
-                            <难度档>Lv16</难度档>
-                        </Parameters>
-                    </Enemy>
-                    <Enemy id="16">
-                        <Type>魔神.阿蒙.人型魔界蚁</Type>
-                        <Interval>100</Interval>
-                        <Delay>10400</Delay>
                         <Quantity>1</Quantity>
                         <Level>100</Level>
                         <SpawnIndex>0</SpawnIndex>
