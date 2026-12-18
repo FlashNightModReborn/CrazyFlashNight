@@ -90,13 +90,16 @@ resources/                              当前 worktree 的正式 runtime 运行
 CrazyFlasher7StandAloneStarter_Data/    Unity 外壳补丁（Assembly-CSharp.dll）
 install.ps1                             安装脚本
 安装更新.bat                             玩家双击的入口
+installer/CF7Daily.exe                   窗口组件，只在解压目录运行
 使用说明.txt
 CFN-RAG-v<实际版本>.exe                  必带且已验证合同的终端程序
 ```
 
 构建门禁：审计脚本、安装器、Unity 补丁、官方 `verify-runtime-bundle-v2.ps1` 与终端均不可缺失；runtime 按 manifest 与当前仓库逐条核对大小、SHA-256、文件集合及 v2 consensus；ZIP 生成后完整解压，再逐文件核对相对路径、大小、字节和中文条目，并对解压出的 `resources/` 执行闭包审计与 bootstrap `--verify-only`。
 
-将 ZIP 完整解压到游戏目录外，双击“安装更新.bat”。安装器按 AppID 2402310 查找 Steam 游戏根目录。按回车或输入 Y 开始，输入 M 后可粘贴其他根目录或回车浏览，N 取消。不要选 resources 子目录。安装期间请勿启动游戏或关闭窗口。完成后按任意键退出一次。默认日志在 `%LOCALAPPDATA%\CF7Installer\Logs`，无法写入时改用临时目录，实际路径见窗口。可用 `install.ps1 -GamePath <游戏根目录> -NoPause` 做无人值守安装。`-FromBatch` 只将结束等待交给外层 BAT，仍须交互确认。`-DeleteSelf` 兼容旧参数，不自动删除文件。
+将 ZIP 完整解压到游戏目录外，双击“安装更新.bat”。安装器按 AppID 2402310 查找 Steam 游戏根目录。按回车或输入 Y 开始，按 M 编辑目录或点击“浏览”，N 取消。编辑路径时按回车或点按钮确认。不要选 resources 子目录。安装期间请勿启动游戏或关闭窗口。完成后关闭一次结果窗口即可。默认日志在 `%LOCALAPPDATA%\CF7Installer\Logs`，无法写入时改用临时目录，可从结果窗口打开日志。可用 `install.ps1 -GamePath <游戏根目录> -NoPause` 做无人值守安装。`-FromBatch` 配合 BAT 中的 -WindowSha256 验证界面文件并进入窗口确认。直接执行脚本仍可使用控制台交互。`-DeleteSelf` 兼容旧参数，不自动删除文件。
+
+Windows 构建机用系统 .NET Framework 编译 DailyWindow.cs。窗口只回传一次目标目录或取消，校验、事务和回滚均由同一份 install.ps1 执行。窗口丢失不能触发默认确认。请保留完整解压目录，勿单独移动 BAT。
 
 安装器阻止重复运行，并在检查和写入前检查游戏及终端进程。五步覆盖环境检查、安装包及原文件比对、备份写入、全量复核、启动器自检。大小和 SHA-256 相同的文件跳过写入，但仍须逐一核验。只替换需要更新的文件，只退役旧清单声明的 runtime 文件和符合命名合同的旧终端，保留用户存档、Agent 状态和个人配置。写入、复核或自检失败时按相反顺序撤回本次改动并校验恢复文件。看到回滚未完成或残留备份时，请保留日志和备份目录，先核对再重试。
 

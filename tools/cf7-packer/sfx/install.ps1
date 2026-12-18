@@ -5,6 +5,7 @@ param(
     [string]$GamePath = "",
     [switch]$NoPause,
     [switch]$FromBatch,
+    [string]$WindowSha256,
     [ValidateRange(1, 600)][int]$VerifyTimeoutSeconds = 120
 )
 
@@ -29,7 +30,7 @@ function Write-Cf7Log([string]$Text) {
 
 function Start-Cf7Status {
     $script:Cf7Status = @{
-        Clock=[Diagnostics.Stopwatch]::new(); Next=0L; Log=$null; Line=$false
+        Clock=[Diagnostics.Stopwatch]::new(); Next=0L; Log=$null; Line=$false; View=$null
         Live=(!$NoPause -and ![Console]::IsOutputRedirected); Phase=''; LastLog=-1L
     }
     $name = 'install-{0:yyyyMMdd-HHmmss}-{1}.log' -f [DateTime]::Now,$PID
@@ -47,6 +48,53 @@ function Start-Cf7Status {
     Write-Cf7Log "安装器 PID=$PID 自动模式=$([bool]$NoPause)"
 }
 
+# 图形入口只提交一次明确的目录或取消。所有文件决策仍在本进程。
+function Send-Cf7View([string]$Kind,[string]$Text) {
+    $ui=$script:Cf7Status
+    if (!$ui -or !$ui.View) { return }
+    try {
+        $ui.View.StandardInput.WriteLine($Kind+' '+[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($Text)))
+    } catch {
+        # 窗口意外退出也不能打断复制或回滚。未取得确认时则直接终止。
+        if ($Kind -eq 'target') { throw '确认窗口不可用，未开始安装。' }
+        Write-Cf7Log '安装窗口已关闭，继续使用控制台和日志。'
+        $ui.View.Dispose()
+        $ui.View=$null
+    }
+}
+
+function Open-Cf7View {
+    $exe=[IO.Path]::Combine($PSScriptRoot,'installer','CF7Daily.exe')
+    if (!(Test-Cf7Entry ([IO.Path]::GetDirectoryName($exe)) $true) -or !(Test-Cf7Entry $exe $false) -or
+            $WindowSha256 -notmatch '^[0-9a-f]{64}$' -or (Get-Cf7Hash $exe) -ne $WindowSha256) {
+        throw '安装界面缺失或已损坏。请完整解压原始 ZIP 后重试。'
+    }
+    $info=[Diagnostics.ProcessStartInfo]::new()
+    $info.FileName=$exe
+    $info.WorkingDirectory=[IO.Path]::GetDirectoryName($exe)
+    $info.UseShellExecute=$false
+    $info.CreateNoWindow=$true
+    $info.RedirectStandardInput=$true
+    $info.RedirectStandardOutput=$true
+    $script:Cf7Status.View=[Diagnostics.Process]::Start($info)
+    Send-Cf7View 'log' $script:Cf7Status.Log
+    Write-Host "  请在每日包安装窗口中确认目录并查看进度。" -ForegroundColor Cyan
+    Write-Cf7Log "安装窗口 PID=$($script:Cf7Status.View.Id) SHA256=$WindowSha256"
+}
+
+function Read-Cf7ViewTarget([string]$Path) {
+    if (!$script:Cf7Status.View) { throw '无法打开安装窗口。' }
+    Send-Cf7View 'target' $Path
+    $response=$script:Cf7Status.View.StandardOutput.ReadLine()
+    if ($response -ceq 'CANCEL') { return }
+    if ($response -cnotmatch '^OK ([A-Za-z0-9+/=]+)$') { throw '未收到有效的目录确认，未开始安装。' }
+    $dir=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($Matches[1]))
+    if (![IO.Path]::IsPathRooted($dir) -or ![IO.File]::Exists([IO.Path]::Combine($dir,'CrazyFlasher7StandAloneStarter.exe'))) {
+        throw '选择的目录缺少 Steam 游戏程序，请重新选择游戏根目录。'
+    }
+    return [IO.Path]::GetFullPath($dir)
+}
+
 function Write-Cf7Notice([string]$Text,[ConsoleColor]$Color='Gray') {
     if ($script:Cf7Status -and $script:Cf7Status.Line) {
         Write-Host ''
@@ -54,12 +102,14 @@ function Write-Cf7Notice([string]$Text,[ConsoleColor]$Color='Gray') {
     }
     Write-Host "  $Text" -ForegroundColor $Color
     Write-Cf7Log $Text
+    Send-Cf7View 'note' $Text
 }
 
 function Start-Cf7Stage([string]$Name) {
     if (!$script:Cf7Status) { return }
     $ui = $script:Cf7Status
     $ui.Next=0L
+    Send-Cf7View 'stage' $Name
     $ui.Phase=''
     Write-Cf7Notice ('{0}    已用 {1:mm\:ss}' -f $Name,$ui.Clock.Elapsed) Cyan
 }
@@ -71,6 +121,7 @@ function Show-Cf7Progress([string]$Phase,[int]$Done=0,[int]$Total=0) {
     $boundary = $ui.Phase -ne $Phase -or ($Total -gt 0 -and $Done -ge $Total)
     if (!$boundary -and $ms -lt $ui.Next) { return }
     $ui.Next = $ms + 650
+    Send-Cf7View 'progress' "$Phase|$Done|$Total"
     $ui.Phase = $Phase
     $time = '{0:mm\:ss}' -f $ui.Clock.Elapsed
     if ($Total -gt 0) {
@@ -449,6 +500,7 @@ function Install-Update {
         $index++
         Show-Cf7Progress '比对文件' $index $paths.Count
     }
+    if ($script:Cf7Status) { $script:Cf7Status.Summary="共复核 $($expected.Count) 个文件。相同 $skip 项，实际处理 $($writes.Count) 项。存档和个人设置已保留。" }
     Write-Cf7Notice "比对完成。相同 $skip 项，需处理 $($writes.Count) 项，安装后将全量复核 $($expected.Count) 项。"
     Assert-Cf7GameStopped $GamePath
     Start-Cf7Stage '[3/5] 备份旧文件并安装更新'
@@ -544,6 +596,7 @@ function Install-Update {
 function Read-Cf7Target([string]$Initial) {
     $candidate = $Initial
     if (!$candidate) { $candidate = Find-GamePath }
+    if ($WindowSha256 -and !$NoPause) { return Read-Cf7ViewTarget $candidate }
     while ($true) {
         if (!$candidate -and !$NoPause) {
             Write-Cf7Notice '请粘贴游戏根目录（含 CrazyFlasher7StandAloneStarter.exe），不要选择 resources。'
@@ -591,8 +644,11 @@ Write-Header
 $mutex=$null
 $ownsLock=$false
 $result=1
+$outcome="error"
+$message=""
 try {
     Start-Cf7Status
+    if ($WindowSha256 -and !$NoPause) { Open-Cf7View }
     if ([Environment]::OSVersion.Version.Major -lt 10) { throw '最低要求 Windows 10' }
     # 从询问前就拦截重复双击，直到清理或回滚完成。异常遗留的备份仍会阻止重装。
     $mutex=[Threading.Mutex]::new($false,'Global\CF7-Daily-Installer-2402310')
@@ -603,15 +659,21 @@ try {
     if ($selected) {
         $script:Cf7Status.Clock.Start()
         Write-Cf7Notice '已确认，开始安装。请保持窗口打开。' Green
+        Write-Cf7Log "游戏目录：$selected"
         Write-Cf7Notice ('安装日志：' + $script:Cf7Status.Log)
         Install-Update -GamePath $selected
         if ($DeleteSelf) { Write-Cf7Notice '安装完成后可手动删除解压目录。' }
         $result=0
+        $outcome='ok'
+        $message=$script:Cf7Status.Summary
     } else {
+        $outcome='cancel'
+        $message='已取消安装。'
         Write-Cf7Notice '已取消，游戏文件未改动。' Yellow
     }
 } catch {
-    Write-Cf7Notice ('[X] ' + $_.Exception.Message) Red
+    $message=$_.Exception.Message
+    Write-Cf7Notice ('[X] ' + $message) Red
 } finally {
     if ($ownsLock) { $mutex.ReleaseMutex() }
     if ($mutex) { $mutex.Dispose() }
@@ -621,5 +683,14 @@ try {
         if ($script:Cf7Status.Log) { Write-Host "  日志：$($script:Cf7Status.Log)" -ForegroundColor Gray }
     }
 }
-if (!$NoPause -and !$FromBatch) { $null = Read-Host '  按 Enter 退出' }
+if ($script:Cf7Status -and $script:Cf7Status.View) {
+    Send-Cf7View $outcome $message
+    if ($script:Cf7Status.View) {
+        $script:Cf7Status.View.StandardInput.Close()
+        $script:Cf7Status.View.WaitForExit()
+        $script:Cf7Status.View.Dispose()
+    }
+} elseif (!$NoPause -and (!$FromBatch -or ($WindowSha256 -and ![Console]::IsInputRedirected))) {
+    $null = Read-Host '  按 Enter 退出'
+}
 exit $result

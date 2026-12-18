@@ -15,6 +15,7 @@ $ToolRoot = Split-Path -Parent $PSScriptRoot
 $RepoRoot = [IO.Path]::GetFullPath((Join-Path $ToolRoot '../..'))
 $audit = Join-Path $ToolRoot 'scripts/audit-runtime-closure.mjs'
 $installer = Join-Path $PSScriptRoot 'install.ps1'
+$viewSource = Join-Path $PSScriptRoot 'DailyWindow.cs'
 $unityRel = 'CrazyFlasher7StandAloneStarter_Data/Managed/Assembly-CSharp.dll'
 $unityDll = Join-Path (Join-Path $ToolRoot 'assets') $unityRel
 
@@ -37,6 +38,7 @@ $producerPaths = @(
     'tools/cf7-packer/scripts/release-byte-contracts.mjs',
     'tools/cf7-packer/scripts/snapshot-asloader.ps1',
     'tools/cf7-packer/sfx/build-windows-zip.ps1', 'tools/cf7-packer/sfx/install.ps1',
+    'tools/cf7-packer/sfx/DailyWindow.cs',
     ('tools/cf7-packer/assets/' + $unityRel),
     'tools/tooltip-catalog.cjs', 'tools/audit-as2-class-embedding.js',
     'tools/swf-metadata.js', 'tools/asloader-module-catalog.js',
@@ -63,7 +65,7 @@ if ($LASTEXITCODE -ne 0) { throw '无法记录候选源码 tree' }
 Assert-Cf7ProducerInputsClean
 
 # 缺依赖立即失败，不能在门禁不存在时继续出包。
-foreach ($required in @($audit, $installer, $unityDll, (Join-Path $RepoRoot 'tools/verify-runtime-bundle-v2.ps1'))) {
+foreach ($required in @($audit, $installer, $viewSource, $unityDll, (Join-Path $RepoRoot 'tools/verify-runtime-bundle-v2.ps1'))) {
     if (-not (Test-Path -LiteralPath $required -PathType Leaf) -or (Get-Item -LiteralPath $required).Length -eq 0) {
         throw "必需资产/审计缺失或为空：$required"
     }
@@ -113,7 +115,13 @@ try {
     Copy-Item -LiteralPath $installer -Destination $staging
     Copy-Item -LiteralPath $rag.FullName -Destination $staging
 
-    # cmd.exe：纯 ASCII、CRLF、无 BOM。保留安装脚本真实退出码，不被 pause 覆盖。
+    # 仅在构建端编译窗口，不要求玩家安装开发环境。窗口不复制到 Steam 游戏目录。
+    $viewDir = [IO.Directory]::CreateDirectory((Join-Path $staging 'installer'))
+    $viewExe = Join-Path $viewDir.FullName 'CF7Daily.exe'
+    $viewCode = [IO.File]::ReadAllText($viewSource).Replace('__VERSION__',$Version)
+    Add-Type -TypeDefinition $viewCode -Language CSharp -ReferencedAssemblies System.Windows.Forms,System.Drawing,System.Core -OutputType WindowsApplication -OutputAssembly $viewExe
+    $viewHash=Get-Cf7Hash $viewExe
+    # cmd.exe：纯 ASCII、CRLF、无 BOM。正常情况下只需在结果窗口关闭一次。
     $bat = @'
 @echo off
 title CF7 Daily Update Installer
@@ -130,19 +138,18 @@ if errorlevel 1 (
     pause
     exit /b 1
 )
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0install.ps1" -FromBatch
-set "result=%errorlevel%"
-pause
-exit /b %result%
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0install.ps1" -FromBatch -WindowSha256 __VIEW_SHA__
+exit /b %errorlevel%
 '@
+    $bat = $bat.Replace('__VIEW_SHA__',$viewHash)
     [IO.File]::WriteAllText((Join-Path $staging '安装更新.bat'), (($bat -replace "`r?`n", "`r`n") + "`r`n"), [Text.Encoding]::ASCII)
     $readme = @"
 闪客快打7重置计划 每日包（$Version）
 
 1. 退出游戏，将整个 ZIP 解压到游戏目录以外，不要直接解压到 resources。
 2. 双击「安装更新.bat」。回车或 Y 开始，M 更换目录，N 取消。目标应为包含游戏 EXE 的根目录。
-   看到确认回执后请等待五步检查和更新完成。期间不要关窗、重复运行或启动游戏。最后按任意键退出。
-   安装日志默认位于 %LOCALAPPDATA%\CF7Installer\Logs，实际位置见窗口末尾。
+   看到确认回执后请等待五步检查和更新完成。期间不要关窗、重复运行或启动游戏。最后关闭结果窗口即可。
+   可点击“查看安装日志”，默认位于 %LOCALAPPDATA%\CF7Installer\Logs。installer 目录需要保留在解压目录里。
 3. 本包支持干净 Steam 原版底座直接安装、正常旧每日包覆盖升级；不需要依次安装历史包。
    大小及 SHA-256 均相同的文件跳过写入，安装器逐文件备份覆盖项，只移除旧清单声明而新包不再使用的 runtime 文件。
    不清空 resources，不覆盖存档、Agent 状态或个人凭据；未声明的旧 runtime 文件会阻止安装。
@@ -190,7 +197,7 @@ exit /b %result%
             throw "ZIP 解压后路径/大小/SHA256 不符：$rel"
         }
     }
-    foreach ($rel in @('安装更新.bat', '使用说明.txt', 'install.ps1', $unityRel, $rag.Name, 'resources/CRAZYFLASHER7MercenaryEmpire.exe')) {
+    foreach ($rel in @('安装更新.bat', '使用说明.txt', 'install.ps1', 'installer/CF7Daily.exe', $unityRel, $rag.Name, 'resources/CRAZYFLASHER7MercenaryEmpire.exe')) {
         Assert-Cf7File (Join-Path $extracted $rel)
     }
     if ((Get-FileHash -LiteralPath (Join-Path $extracted $rag.Name) -Algorithm SHA256).Hash -ne $ragHash -or
@@ -215,6 +222,7 @@ exit /b %result%
         manifestSha256=(Get-FileHash -LiteralPath (Join-Path $extractedResources 'runtime/cf7-runtime-manifest.tsv') -Algorithm SHA256).Hash
         consensusSha256=(Get-FileHash -LiteralPath (Join-Path $extractedResources 'config/build/runtime-release-consensus.json') -Algorithm SHA256).Hash
         terminal=[ordered]@{ file=$rag.Name; sha256=$ragHash }; unitySha256=$unityHash
+        installerViewSha256=$viewHash; installerScriptSha256=(Get-Cf7Hash $installer)
         zipRoundtrip='PASS'; closureAudit='PASS'; bootstrapVerifyOnly='PASS'; installedGameRuntime='NOT_RUN'
         generatedAtUtc=[DateTime]::UtcNow.ToString('o')
     } | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath ($zipPath + '.receipt.json') -Encoding UTF8

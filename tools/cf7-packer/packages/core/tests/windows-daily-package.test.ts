@@ -150,7 +150,7 @@ function checkPlayers(f: ReturnType<typeof installFixture>) {
 function buildFixture(mutateProducerDuringPack = false) {
   const f = auditFixture();
   const fixtureTool = path.join(f.source, "tools/cf7-packer");
-  for (const name of ["sfx/install.ps1", "sfx/build-windows-zip.ps1", "sfx/prepare-player-acceptance.ps1"]) {
+  for (const name of ["sfx/install.ps1", "sfx/DailyWindow.cs", "sfx/build-windows-zip.ps1", "sfx/prepare-player-acceptance.ps1"]) {
     write(fixtureTool, name, fs.readFileSync(path.join(tool, name)));
   }
   // 审计仍执行生产模块（含真实 selector/config/字节合同）；避免复制依赖树进入 fixture。
@@ -251,6 +251,16 @@ describe.skipIf(process.platform !== "win32")("Windows 每日 ZIP 与局部升�
     expect(fs.readFileSync(path.join(b.game,"resources/config.xml"))).toEqual(fs.readFileSync(path.join(a.bundle,"resources/config.xml")));
     checkPlayers(a); checkPlayers(b);
   }, 60_000);
+  it("图形组件与 BAT 固定摘要不同则拒绝启动和写入", () => {
+    const f=installFixture();
+    write(f.bundle,"installer/CF7Daily.exe","invalid");
+    const run=spawnSync("powershell.exe",["-NoProfile","-NonInteractive","-File",
+      path.join(f.bundle,"install.ps1"),"-FromBatch","-WindowSha256","A".repeat(64),"-GamePath",f.game],
+      {encoding:"utf8",timeout:15_000});
+    expect(run.status).not.toBe(0);expect(text(run)).toContain("安装界面缺失或已损坏");
+    expect(fs.readFileSync(path.join(f.game,"resources/config.xml"),"utf8")).toBe("old-config");
+    checkPlayers(f);
+  }, 25_000);
   it("重复启动被拒绝，游戏进程在写入前二次检查", () => {
     const f=installFixture();
     const script=q(path.join(f.bundle,"install.ps1"));
@@ -400,11 +410,14 @@ describe.skipIf(process.platform !== "win32")("Windows 每日 ZIP 与局部升�
     const bat = fs.readFileSync(path.join(extracted, "安装更新.bat"));
     expect([...bat].every(b => b < 128)).toBe(true);
     expect(bat.toString()).toContain('install.ps1" -FromBatch');
-    expect(bat.toString()).toContain('set "result=%errorlevel%"\r\npause\r\nexit /b %result%');
+    const view=fs.readFileSync(path.join(extracted,"installer/CF7Daily.exe"));
+    expect(bat.toString()).toContain("-WindowSha256 "+sha(view)+"\r\nexit /b %errorlevel%");
+    expect(entryNames).toContain("installer/CF7Daily.exe");
     expect(bat.toString().replace(/\r\n/g, "")).not.toMatch(/[\r\n]/);
     expect([...fs.readFileSync(path.join(extracted, "install.ps1")).subarray(0, 3)]).toEqual([239, 187, 191]);
     const zipReceipt = JSON.parse(fs.readFileSync(zip + ".receipt.json", "utf8").replace(/^\uFEFF/, ""));
     expect(zipReceipt.zipSha256).toBe(sha(fs.readFileSync(zip)));
+    expect(zipReceipt.installerViewSha256).toBe(sha(view));
     expect(zipReceipt.producerInputs).toBe("CLEAN_AT_START_AND_FINISH");
     expect(zipReceipt.sourceCommit).toMatch(/^[a-f\d]{40}$/);
     expect(zipReceipt.installedGameRuntime).toBe("NOT_RUN");
@@ -433,7 +446,7 @@ describe.skipIf(process.platform !== "win32")("Windows 每日 ZIP 与局部升�
     checkPlayers(prior);
 
   }, 120_000);
-  it.each(["tools/cf7-packer/pack.config.yaml", "tools/cf7-packer/sfx/install.ps1", "tools/tooltip-catalog.cjs"])("拒绝未提交 producer 控制输入 %s", name => {
+  it.each(["tools/cf7-packer/pack.config.yaml", "tools/cf7-packer/sfx/install.ps1", "tools/cf7-packer/sfx/DailyWindow.cs", "tools/tooltip-catalog.cjs"])("拒绝未提交 producer 控制输入 %s", name => {
     const f = buildFixture();
     fs.appendFileSync(path.join(f.source, name), "\n# fixture dirty producer\n");
     const result = build(f);
