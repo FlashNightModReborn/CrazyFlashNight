@@ -313,6 +313,12 @@ describe.skipIf(process.platform !== "win32")("Windows 每日 ZIP 与局部升�
     const prior = installFixture();
     const sandbox = path.join(f.root, "player-check");
     const prepareCommand = `& ${q(path.join(f.fixtureTool, "sfx/prepare-player-acceptance.ps1"))} -ZipPath ${q(zip)} -CleanSteamRoot ${q(base)} -OldDailyRoot ${q(prior.game)} -SandboxRoot ${q(sandbox)}`;
+    const unknownPlayer = write(base, "resources/CRAZYFLASHER7MercenaryEmpire.exe", Buffer.alloc(18_398_776, 0x41));
+    const refused = ps(prepareCommand);
+    expect(refused.status).not.toBe(0);
+    expect(text(refused)).toContain("同名播放器");
+    expect(fs.existsSync(sandbox)).toBe(false);
+    fs.unlinkSync(unknownPlayer);
     ok(ps(prepareCommand, 90_000));
     const acceptance = JSON.parse(fs.readFileSync(path.join(sandbox, "acceptance.json"), "utf8").replace(/^\uFEFF/, ""));
     expect(acceptance.state).toBe("INSTALLED_AWAITING_GAME");

@@ -74,8 +74,21 @@ $SandboxRoot = Get-Canonical $SandboxRoot
 if ($OldDailyRoot) { $OldDailyRoot = Get-Canonical $OldDailyRoot }
 Assert-Cf7File $ZipPath
 Assert-PlayerTree $CleanSteamRoot
-foreach ($rel in @('resources/runtime', 'resources/data/rag', 'resources/saves', 'resources/CRAZYFLASHER7MercenaryEmpire.exe')) {
+foreach ($rel in @('resources/runtime', 'resources/data/rag', 'resources/saves')) {
     if (Test-Path -LiteralPath (Join-Path $CleanSteamRoot $rel)) { throw "CleanSteamRoot 含 Mod/玩家残留：$rel；Steam 验证完整性不会删除额外文件，请使用已恢复的干净底座。" }
+}
+# Steam 2402310 的原版 Flash 投影仪与 Mod bootstrap 同名。仅允许核过的原版字节。
+# Depot 2402311 / manifest 6848917281076910372，原版 SHA1 2833e3b6ea8ecb1db1c7e70e6c6bb2b48e29d148。
+$stockPlayer = Join-Path $CleanSteamRoot 'resources/CRAZYFLASHER7MercenaryEmpire.exe'
+$stockPlayerHash = $null
+if (Test-Path -LiteralPath $stockPlayer) {
+    Assert-Cf7File $stockPlayer
+    $item = Get-Item -LiteralPath $stockPlayer -Force
+    if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw '原版播放器不能是链接' }
+    $stockPlayerHash = (Get-FileHash -LiteralPath $stockPlayer -Algorithm SHA256).Hash
+    if ($item.Length -ne 18398776 -or $stockPlayerHash -ne '73B9541D784A43FF8CE8FD332712968EB68F14826EE8F0A7BA4B2FCD3BAC9C63') {
+        throw 'CleanSteamRoot 含非原版或尚未核实的同名播放器，请核对 Steam depot 清单。'
+    }
 }
 if ($OldDailyRoot) {
     if (Test-Overlap $CleanSteamRoot $OldDailyRoot) { throw '干净底座与旧每日输入必须是彼此独立的目录，不能嵌套或相同。' }
@@ -109,6 +122,7 @@ New-Item -ItemType Directory -Path $SandboxRoot | Out-Null
 $receiptPath = Join-Path $SandboxRoot 'acceptance.json'
 $receipt = [ordered]@{
     schema='cf7-daily-player-acceptance.v1'; zipPath=$ZipPath; zipSha256=$zipHash
+    stockPlayerSha256=$stockPlayerHash
     zipBytes=(Get-Item -LiteralPath $ZipPath).Length; startedAtUtc=[DateTime]::UtcNow.ToString('o')
     state='PREPARING'; gameRuntime='NOT_RUN'; verdict='NO-GO (actual game journeys not run)'
     cases=@(); oldDailyCoverage=$(if ($OldDailyRoot) { 'REAL_INPUT_COPY' } else { 'NOT_RUN (no representative old daily supplied)' })
@@ -146,7 +160,7 @@ try {
         $err = Join-Path $SandboxRoot ($inputCase.Name + '-install.stderr.log')
         $arguments = '-NoProfile -InputFormat None -ExecutionPolicy Bypass -File "' + (Join-Path $unpacked 'install.ps1') + '" -NoPause -GamePath "' + $game + '"'
         $started = [DateTime]::UtcNow
-        $process = Start-Process -FilePath $ps -ArgumentList $arguments -PassThru -RedirectStandardOutput $log -RedirectStandardError $err
+        $process = Start-Process -FilePath $ps -ArgumentList $arguments -WindowStyle Hidden -PassThru -RedirectStandardOutput $log -RedirectStandardError $err
         try {
             $null = $process.Handle # 固定句柄，避免短进程退出后 PowerShell 5.1 丢失 ExitCode。
             if (-not $process.WaitForExit($InstallTimeoutSeconds * 1000)) {
