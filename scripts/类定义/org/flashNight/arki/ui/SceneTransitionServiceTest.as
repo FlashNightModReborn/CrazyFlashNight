@@ -257,6 +257,7 @@ class org.flashNight.arki.ui.SceneTransitionServiceTest {
             "unmanaged legacy cleanup can resume its original fade timeline");
         testCalibrationPresentation();
         testWarlordBoardHandoff();
+        testWarlordCombatReveal();
         testBackgroundPresentation();
         testLoadingDeadline();
         HorizontalScroller.releaseScene(_root.gameworld,_root.gameworld.__stageReturnWorldIdentity,
@@ -316,6 +317,36 @@ class org.flashNight.arki.ui.SceneTransitionServiceTest {
         }
         check(released.length==oldCount,"a strategic board never claims a playable world release");
         _root.淡出动画=oldFade;
+    }
+    private static function testWarlordCombatReveal():Void {
+        var oldFade:Object=_root.淡出动画;
+        var oldWorld:Object=_root.gameworld;
+        var count:Number=released.length;
+        var fade:Object=fixture(5); _root.淡出动画=fade;
+        SceneTransitionService.begin(fade);
+        var cover:Object=sent[sent.length-1];
+        SceneTransitionService.presented({requestId:cover.requestId, revision:cover.revision, kind:"covered"});
+        fade._currentframe=30; SceneTransitionService.tick();
+        var w:MovieClip=cameraWorld("",false);
+        var ident:Object=w.__stageReturnWorldIdentity;
+        var cam:MovieClip=w.createEmptyMovieClip("军阀动作镜头",2);
+        cam._x=1200; cam._y=400;
+        var scope:Object=HorizontalScroller.bindExplicitScene(w,ident,cam,{},true);
+        var current:Object=fade.__transitionProjectionIdentity;
+        check(!SceneTransitionService.warlordCombatReady(w,ident,scope,current),"unposed camera cannot reveal");
+        HorizontalScroller.update();
+        check(!SceneTransitionService.warlordCombatReady(w,ident,scope,{}),"reject previous transition");
+        check(!SceneTransitionService.warlordCombatReady(w,ident,{},current),"reject stale tactical camera");
+        check(!SceneTransitionService.warlordCombatReady(w,{},scope,current),"reject stale tactical world");
+        check(SceneTransitionService.warlordCombatReady(w,ident,scope,current),"admit posed tactical encounter");
+        var reveal:Object=sent[sent.length-1];
+        check(reveal.phase=="reveal" && counters.plays==1,"must await actual reveal receipt");
+        SceneTransitionService.presented({requestId:reveal.requestId,revision:reveal.revision,kind:"revealed"});
+        check(counters.plays==2,"matching presentation permits tactical timeline to finish");
+        fade._currentframe=36; SceneTransitionService.tick();
+        check(released.length==count && !SceneTransitionService.isPresentationPending(),"no ordinary player release on tactical return");
+        HorizontalScroller.releaseScene(w,ident,scope);
+        w.removeMovieClip(); _root.淡出动画=oldFade; _root.gameworld=oldWorld;
     }
     private static var backgroundLoads:Array;
     private static var rejectBackground:Boolean;

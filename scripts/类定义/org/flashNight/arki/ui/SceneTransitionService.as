@@ -279,7 +279,7 @@ class org.flashNight.arki.ui.SceneTransitionService {
     }
     private static function onSceneReady(world:Object, token:String, identity:Object):Void {
         var s:Object = _session;
-        if (s != null && s.calibrationOwner != null) return;
+        if (s != null && (s.calibrationOwner != null || s.warlordCombat === true)) return;
         if (!owns(s,_root.淡出动画) || world != _root.gameworld || identity == null
             || identity !== _root.gameworld.__stageReturnWorldIdentity || identity === s.oldWorld) return;
         if (s.worldReady && (s.readyIdentity !== identity || s.targetScene != WorldLightingBridge.sceneNumber())) {
@@ -298,6 +298,27 @@ class org.flashNight.arki.ui.SceneTransitionService {
                 + " scene=" + String(world.场景名));
         }
         requestReveal();
+    }
+
+    /** 内层战斗已完成双方出生。只允许当前世界的专属镜头申请揭幕，不能替代玩家出生。 */
+    public static function warlordCombatReady(world:MovieClip, identity:Object,
+            cameraScope:Object, transitionIdentity:Object):Boolean {
+        var s:Object = _session;
+        if (!owns(s,_root.淡出动画) || transitionIdentity == null || transitionIdentity !== s.identity
+                || s.covered !== true || (s.phase != "cover" && s.phase != "loading")
+                || s.report != null || s.intro != null || s.doorCarry != null || s.calibrationOwner != null
+                || s.openBoard != null || s.worldReady === true || world !== _root.gameworld
+                || identity == null || identity !== world.__stageReturnWorldIdentity || identity === s.oldWorld
+                || world.军阀动作镜头 == undefined || world.军阀动作镜头._parent !== world
+                || !org.flashNight.arki.camera.HorizontalScroller.hasInitialPose(world,identity,cameraScope)) return false;
+        s.warlordCombat = true;
+        s.cameraScope = cameraScope;
+        s.worldReady = true;
+        s.readyWorld = world;
+        s.readyIdentity = identity;
+        s.targetScene = WorldLightingBridge.sceneNumber();
+        requestReveal();
+        return true;
     }
 
     /** Presentation-only admission for the exact no-player calibration world. */
@@ -544,7 +565,7 @@ class org.flashNight.arki.ui.SceneTransitionService {
                     s.calibrationReleased = null;
                     if (typeof callback == "function") callback(s.calibrationOwner,s.calibrationContext,
                         s.readyWorld,s.readyIdentity,s.fade,s.identity);
-                } else {
+                } else if (s.warlordCombat !== true) {
                     EventBus.getInstance().publish("SceneTransitionReleased",s.readyWorld,s.arrivalToken,s.readyIdentity);
                 }
             }
