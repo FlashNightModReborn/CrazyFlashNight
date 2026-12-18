@@ -28,6 +28,7 @@ shootZ = _root.gameworld[_parent.攻击目标].Z轴坐标;]]></script>
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[
+
 onClipEvent(load){
 	子弹属性 = _root.子弹属性初始化(this);
 	
@@ -63,12 +64,25 @@ onClipEvent(load){
 	子弹属性.发射者 = 子弹属性.发射者.
 	子弹属性.子弹敌我属性 = 子弹属性.子弹敌我属性;
 	*/
-	子弹属性.shootX = _parent.shootX;
-	子弹属性.shootY = _parent.shootY;
-	子弹属性.shootZ = _parent.shootZ;
-	_root.子弹区域shoot传递(子弹属性);
-}
-]]></script>
+	// 原版是超大范围暴风：范围内遍历全部目标，一人一发伊芙利特之吻（上限 5）
+	var 发射者 = _parent._parent;
+	var 范围X = 320;
+	var 范围Z = 160;
+	var 目标名单 = _root.范围内敌人列表(发射者, 范围X, 范围Z, 5);
+	if(目标名单.length == 0 and 发射者.攻击目标 != undefined and 发射者.攻击目标 != "无"){
+		目标名单 = [发射者.攻击目标];
+	}
+	for(var i = 0; i < 目标名单.length; i++){
+		var 目标 = _root.gameworld[目标名单[i]];
+		if(目标 == undefined){ continue; }
+		// 每发独立属性对象，否则队列里的多份会共用最后一次赋值
+		var 单发 = _root.对象浅拷贝(子弹属性);
+		单发.shootX = 目标._x;
+		单发.shootY = 目标._y;
+		单发.shootZ = 目标.Z轴坐标;
+		_root.子弹区域shoot传递(单发);
+	}
+}]]></script>
                   </Actionscript>
                 </DOMSymbolInstance>
               </elements>
