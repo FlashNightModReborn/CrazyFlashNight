@@ -5,13 +5,15 @@ import os from 'node:os';
 import { loadConfig } from '../src/config-loader.js';
 import { filterFiles } from '../src/filter.js';
 // @ts-expect-error Node audit helper intentionally has no separate generated declarations.
-import { compareReleaseSelection, auditStageRegistrations } from '../../../scripts/release-selection.mjs';
+import { compareReleaseSelection, auditStageRegistrations, resolveListRegistration } from '../../../scripts/release-selection.mjs';
 
 const config = loadConfig(path.resolve(import.meta.dirname, '../../../pack.config.yaml'));
 const runtime = [
   'launcher/web/modules/minigames/warlord/warlord-panel.js',
   'launcher/web/modules/minigames/warlord/runtime/main.js',
   'launcher/web/modules/minigames/warlord/runtime/data/new-catalog.json',
+  'launcher/web/modules/minigames/warlord/runtime/dev/quickBattle.js',
+  'launcher/web/modules/minigames/warlord/runtime/dev/quickBattle.js.map',
   'launcher/web/modules/minigames/warlord/vendor/three.core.min.js',
   'launcher/web/modules/minigames/warlord/runtime-manifest.json',
   'flashswf/_ruffle/core.new.wasm', 'flashswf/arts/new/new-production.swf',
@@ -26,6 +28,8 @@ const development = [
   'flashswf/arts/new/Codex素材源稿/new.png', 'flashswf/arts/new/Antigravity素材源稿/new.swf',
   'flashswf/UI/玩家信息界面.html', 'data/stages/books/cf6-sting-source/maps.fragment.json',
   'data/books/sources/guardian-index.json',
+  'launcher/web/modules/map/dev/preview.html',
+  'launcher/web/modules/minigames/warlord/dev/sandbox.html',
   'launcher/web/modules/minigames/warlord/src/main.ts',
   'launcher/web/modules/minigames/warlord/tests/new.test.ts',
   'launcher/web/modules/minigames/warlord/tools/build-runtime.mjs',
@@ -45,6 +49,14 @@ describe('每日发行目录归属与双向闭包', () => {
   it('自动承接运行资产，保留名称含 test/preparation 的实际消费者', () => {
     expect(filterFiles([...runtime, ...development], config).included.map(e => e.path)).toEqual(runtime);
   });
+  it('Warlord 生成清单的完整 runtime/vendor 字节闭包均由每日 selector 收入', () => {
+    const manifestPath = path.resolve(import.meta.dirname,
+      '../../../../../launcher/web/modules/minigames/warlord/runtime-manifest.json');
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as { files: { path: string }[] };
+    const required = manifest.files.map(entry => 'launcher/web/modules/minigames/warlord/' + entry.path);
+    expect(required.length).toBeGreaterThan(0);
+    expect(filterFiles(required, config).included.map(entry => entry.path)).toEqual(required);
+  });
   it('合法新文件自动收入；漏掉同一 selector 选中的必需文件立即失败', () => {
     expect(compareReleaseSelection(config, runtime, runtime)).toMatchObject({ missing: [], unexpected: [] });
     expect(compareReleaseSelection(config, runtime, runtime.slice(1)).missing).toEqual([runtime[0]]);
@@ -59,6 +71,20 @@ describe('每日发行目录归属与双向闭包', () => {
     expect(compareReleaseSelection(config, runtime, runtime, generated).missing).toEqual(generated);
     expect(compareReleaseSelection(config, runtime, [...runtime, ...generated, '.cf7-packer-output'], generated))
       .toMatchObject({ missing: [], unexpected: [] });
+  });
+  it('list.xml 按 Windows 文件名语义闭合，缺少打包目标时区分漏收与无源', () => {
+    const files = new Set(['flashswf/portraits/Boy.swf'].map(relative => relative.toLowerCase()));
+    const empty = new Set<string>();
+    expect(resolveListRegistration('flashswf/portraits/list.xml', 'boy', files, files)).toBe('payload');
+    expect(resolveListRegistration('flashswf/portraits/list.xml', 'boy', empty, files)).toBe('repo');
+    expect(resolveListRegistration('flashswf/portraits/list.xml', 'boy', empty, empty)).toBe('none');
+  });
+  it('关卡目录存在不能替代被消费的 __list__.xml 文件', () => {
+    const directory = new Set(['data/stages/基地门口']);
+    const registry = new Set(['data/stages/基地门口/__list__.xml']);
+    expect(resolveListRegistration('data/stages/list.xml', '基地门口', directory, directory)).toBe('none');
+    expect(resolveListRegistration('data/stages/list.xml', '基地门口', registry, registry)).toBe('payload');
+    expect(resolveListRegistration('data/stages/list.xml', '基地门口', directory, registry)).toBe('repo');
   });
   it('关卡注册逐级闭合；仅保留已有不可用条目，新无源目标失败', () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cfn-stage-release-'));

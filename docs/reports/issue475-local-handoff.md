@@ -92,6 +92,27 @@ node -e "require(process.argv[1]).startStdioServer({projectRoot:process.argv[2]}
 
 现役 `live-e2e-journey.js` 从自身目录选根，直接照抄其命令会测开发树；因此本单用上述显式 projectRoot 的同一 harness 接口。harness 直启受验 Core 会改变部分启动、焦点和终端装配，**不能代签标准根 EXE、Steam 外壳、物理输入/显示/音频与 RAG 旅程**。这些仍从 `acceptance.json` 的 `standardEntry` / `steamShellEntry` 真实启动。准备脚本不自动创建能玩的旧档，缺旧档样本应记 NOT RUN。
 
+### 最小夹具与地图参数
+
+现有 MCP 的最短旧档路线（参数中的槽位由本机读取，后缀每次唯一）：
+
+```text
+cf7_save_list {}
+cf7_save_clone {"fromSlot":"<安装副本中的现存源槽>","toSlot":"cf7_agent_475_<唯一后缀>"}
+cf7_session_start {"slot":"cf7_agent_475_<唯一后缀>","runtimeMode":"formal_runtime","fresh":false,"allowHeadlessFallback":false}
+```
+
+不打补丁的克隆用于旧档保存/退出/新 PID 回读。商店与合成测试另建唯一克隆，可仅补 `patches:{"gold":100000,"kpoints":10000}`；沿用原装备。`level` 不补经验/技能/装备，`addItems` 不校验完整装备状态，不用来伪造可玩旧档。**不要用 `patches.mainProgress` 解锁地图**：它只改旧数组投影，真实读档随后由 `tasks.task_chains_progress.主线` 覆盖。选择实际已达主线 24 的隔离旧档，最终以 live admission 为准。
+
+| 代表路线 | 区域 / 关卡 | 当前 UI ID | 原生条件 |
+|---|---|---|---|
+| 传统段 | `基地门口` / `新手练习场` | `stage_0_0` | 主线 ≥ 1 |
+| 新环境 | `地下2层` / `深入禁区` | `stage_25_1` | 主线 ≥ 24；第 0 小节即可覆盖多层环境、实例与 realtime 探照灯 |
+
+先 `cf7_panel_open {"panel":"stage-select","timeoutMs":12000}`，再 `cf7_web_snapshot {"rootSelector":".stage-select-panel","maxElements":120}` 观察实际 DOM。通过 `cf7_web_act` 的 click 使用 `#stage-select-frame-toggle`、`.stage-select-tab[data-frame-label="地下2层"]`、`.stage-select-stage-button[data-stage-name="深入禁区"]` 与 `#stage-select-inspector-difficulties .stage-select-difficulty[data-stage-name="深入禁区"][data-difficulty="简单"]`。每步读取实际状态，最后 `cf7_world_snapshot {"includePlayer":true}` 核场景/主角/波次；点击成功回执不等于已入关。传统段替换对应区域/关卡。
+
+需要判断 live 数据时可用 `cf7_web_act {"action":"eval_readonly","script":"StageSelectPanel._debugGetState()"}` 查看非空 `runtimeSnapshot.admissionCatalog`、目标 `nativeUnlockedStages` 与 `lastError`；不调用 `_debugSet*`、不注入快照、不使用 `stage-select-test` 页面。若无可解锁旧档，记新环境旅程 NOT RUN，不能靠修改任务完成记录签通过。
+
 ## 4. 60 分钟主动验收与裁决
 
 | 时间 | 路线 | 必须留下的证据 |

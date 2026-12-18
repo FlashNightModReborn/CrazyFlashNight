@@ -24,7 +24,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { collect, loadConfig } from "../packages/core/dist/index.js";
-import { compareReleaseSelection, auditStageRegistrations } from "./release-selection.mjs";
+import { compareReleaseSelection, auditStageRegistrations, resolveListRegistration } from "./release-selection.mjs";
 import { auditBookshelfLibrary, auditTooltipPackage } from "./release-byte-contracts.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -352,16 +352,10 @@ function stripXmlComments(text) {
     return text.replace(/<!--[\s\S]*?-->/g, "");
 }
 
-function resolveListEntry(baseDir, name, repoBaseDir) {
-    const candidates = [name, name + ".xml", name + ".json", name + ".swf", name + ".txt"];
-    for (const candidate of candidates) {
-        if (fs.existsSync(path.join(baseDir, candidate.split("/").join(path.sep)))) return "payload";
-    }
-    for (const candidate of candidates) {
-        if (fs.existsSync(path.join(repoBaseDir, candidate.split("/").join(path.sep)))) return "repo";
-    }
-    return "none";
-}
+// The daily target is Windows. boy/king/pig intentionally resolve to Boy/King/Pig.swf;
+// do not turn Linux filesystem casing into three invented missing-asset exceptions.
+const payloadReferenceFiles = new Set(payloadPaths.map(relative => relative.toLowerCase()));
+const sourceReferenceFiles = new Set(collected.files.map(relative => relative.toLowerCase()));
 
 // list.xml 中指向运行时状态的项：数据层已明确排除，加载器也支持文件缺失。
 const INTENTIONALLY_ABSENT = new Set([
@@ -379,7 +373,7 @@ for (const listFile of walk(payloadRoot).filter((f) => path.basename(f) === "lis
         if (INTENTIONALLY_ABSENT.has(targetRel)) continue;
         // StageAdmissionCatalog consumes each registered folder/ __list__.xml, not just an empty directory.
         const reference = rel === "data/stages/list.xml" ? name + "/__list__.xml" : name;
-        const where = resolveListEntry(path.dirname(listFile), reference, path.join(repoRoot, path.dirname(rel)));
+        const where = resolveListRegistration(rel, name, payloadReferenceFiles, sourceReferenceFiles);
         if (where === "payload") continue;
         if (where === "repo") fail("list.xml 注册项缺失", rel + " -> " + name);
         else fail("list.xml 无来源引用", rel + " -> " + reference);

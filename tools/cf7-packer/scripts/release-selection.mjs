@@ -14,6 +14,17 @@ export function compareReleaseSelection(config, sourcePaths, payloadPaths, gener
     };
 }
 
+/** list.xml names are consumed on Windows; Git path enumeration retains casing. */
+export function resolveListRegistration(listPath, name, payloadFiles, sourceFiles) {
+    const base = path.posix.dirname(listPath);
+    const reference = listPath === 'data/stages/list.xml' ? name + '/__list__.xml' : name;
+    const candidates = [reference, reference + '.xml', reference + '.json', reference + '.swf', reference + '.txt']
+        .map(candidate => path.posix.normalize(path.posix.join(base, candidate)).toLowerCase());
+    if (candidates.some(candidate => payloadFiles.has(candidate))) return 'payload';
+    if (candidates.some(candidate => sourceFiles.has(candidate))) return 'repo';
+    return 'none';
+}
+
 /** StageAdmissionCatalog.Load: folder list -> __list__.xml -> non-diplomacy Name.xml. */
 export function auditStageRegistrations(payloadRoot, repoRoot) {
     const failures = [], warnings = [];

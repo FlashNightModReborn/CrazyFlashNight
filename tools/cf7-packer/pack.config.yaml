@@ -292,8 +292,9 @@ layers:
       # 开发期工具（font-probe）与早期 welcome 风格 mockup
       - "dev/**"
       - "mockups/**"
-      # 各模块的 dev harness / preview / QA suite（map、stage-select、intelligence、arena、各 minigame）
-      - "modules/**/dev/**"
+      # 仅排除模块入口的 dev harness；Warlord runtime/dev 是生成清单绑定的运行代码。
+      - "modules/*/dev/**"
+      - "modules/minigames/*/dev/**"
       # pinalign 视觉参考快照（不被 panel 加载）
       - "modules/**/reference/**"
       # minigame 与 cursor/fonts 的开发 README

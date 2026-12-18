@@ -129,7 +129,7 @@ CFN-RAG-v<实际版本>.exe                  必带且已验证合同的终端�
 
 Tooltip 的三项派生文件从实际已选输入重新生成，旧工作区派生字节不被读取。asLoader 保留成套快照与生产类归属检查；源码新鲜度仍须按交接在可信 CS6 环境读取 `PlanOnly` / compile origin，三包字节一致本身不代签编译来源。
 
-**每日包默认 `output.minify.enabled: false`，JSON/XML 原样复制。** #475 当前 selector 全量 A/B：755 个 JSON/XML、615 个发生字节变化；旧策略逐文件 DEFLATE level 6 只省 237,910 B（约 232 KiB），却会破坏书架等原始字节摘要并增加 XML 空白风险。故退役每日默认致密化，不继续扩张例外名单。通用工具仍保留 `extensions` / `exclude` 能力，独立使用者可明确启用；`minify.exclude` 只控制字节变换，不影响文件收录。
+**每日包默认 `output.minify.enabled: false`，JSON/XML 原样复制。** #475 当前 selector 全量 A/B：755 个 JSON/XML、615 个发生字节变化；旧策略逐文件 DEFLATE level 6 只省 237,909 B（约 232 KiB），却会破坏书架等原始字节摘要并增加 XML 空白风险。故退役每日默认致密化，不继续扩张例外名单。通用工具仍保留 `extensions` / `exclude` 能力，独立使用者可明确启用；`minify.exclude` 只控制字节变换，不影响文件收录。
 
 可重复生成输入差异和压缩测量：
 

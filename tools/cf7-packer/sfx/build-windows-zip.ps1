@@ -23,7 +23,7 @@ foreach ($command in @('node', 'npm.cmd', 'powershell.exe', 'git')) {
 }
 
 # Payload 的 requireClean 不覆盖开发工具。只约束本流水线实际执行的生产控制输入，
-# 不因其他任务的文档、测试、Web UI 或输出目录修改而阻断每日包。
+# 此门不约束无关文档/测试/输出；已选中的玩家 Web 资源仍受 payload requireClean 约束。
 $producerPaths = @(
     'tools/cf7-packer/pack.config.yaml', 'tools/cf7-packer/package.json',
     'tools/cf7-packer/package-lock.json', 'tools/cf7-packer/.npmrc',
