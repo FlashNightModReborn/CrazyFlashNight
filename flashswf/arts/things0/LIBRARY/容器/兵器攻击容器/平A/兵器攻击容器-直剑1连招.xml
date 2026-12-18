@@ -280,7 +280,7 @@ function 兵器攻击(子弹威力, Z轴攻击范围, 击倒率, 水平击退速
 		子弹参数.子弹威力 += _parent.mp攻击加成;
 	}
 	子弹参数.Z轴攻击范围 = Z轴攻击范围;
-	子弹属性.击中后子弹的效果 = "斩打命中特效";
+	子弹参数.击中后子弹的效果 = "斩打命中特效";
 	子弹参数.击倒率 = 击倒率;
 	子弹参数.水平击退速度 = 水平击退速度;
 	子弹参数.不硬直 = true;
@@ -303,7 +303,7 @@ function 进阶刀剑攻击(子弹威力, Z轴攻击范围, 击倒率, 水平击
 		子弹参数.子弹威力 += _parent.mp攻击加成;
 	}
 	子弹参数.Z轴攻击范围 = Z轴攻击范围;
-	子弹属性.击中后子弹的效果 = "斩打命中特效";
+	子弹参数.击中后子弹的效果 = "斩打命中特效";
 	子弹参数.击倒率 = 击倒率;
 	子弹参数.水平击退速度 = 水平击退速度;
 	子弹参数.不硬直 = true;
@@ -538,20 +538,20 @@ _root.兵器攻击路由.动画完毕(this, _parent);
             <DOMFrame index="0" duration="4" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="4" duration="2" keyMode="9728">
+            <DOMFrame index="4" keyMode="9728">
               <Actionscript>
                 <script><![CDATA[子弹威力 = _parent.空手攻击力 / 5 + _parent.刀属性.power;
-Z轴攻击范围 = 30;
+Z轴攻击范围 = 40;
 击倒率 = 10;
 水平击退速度 = 10;
 进阶刀剑攻击(子弹威力, Z轴攻击范围, 击倒率, 水平击退速度);]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="6" keyMode="9728">
+            <DOMFrame index="5" duration="2" keyMode="9728">
               <Actionscript>
                 <script><![CDATA[子弹威力 = _parent.空手攻击力 / 5 + _parent.刀属性.power;
-Z轴攻击范围 = 30;
+Z轴攻击范围 = 40;
 击倒率 = 10;
 水平击退速度 = 10;
 进阶刀剑攻击(子弹威力, Z轴攻击范围, 击倒率, 水平击退速度);]]></script>
@@ -564,7 +564,7 @@ Z轴攻击范围 = 30;
             <DOMFrame index="18" duration="2" keyMode="9728">
               <Actionscript>
                 <script><![CDATA[子弹威力 = _parent.空手攻击力 / 5 + _parent.刀属性.power;
-Z轴攻击范围 = 30;
+Z轴攻击范围 = 40;
 击倒率 = 10;
 水平击退速度 = 10;
 进阶刀剑攻击(子弹威力, Z轴攻击范围, 击倒率, 水平击退速度);]]></script>
@@ -574,7 +574,7 @@ Z轴攻击范围 = 30;
             <DOMFrame index="20" keyMode="9728">
               <Actionscript>
                 <script><![CDATA[子弹威力 = _parent.空手攻击力 / 3 + _parent.刀属性.power * 1.5;
-Z轴攻击范围 = 30;
+Z轴攻击范围 = 40;
 击倒率 = 10;
 水平击退速度 = 10;
 进阶刀剑攻击(子弹威力, Z轴攻击范围, 击倒率, 水平击退速度);]]></script>
@@ -587,7 +587,7 @@ Z轴攻击范围 = 30;
             <DOMFrame index="22" duration="10" keyMode="9728">
               <Actionscript>
                 <script><![CDATA[子弹威力 = _parent.空手攻击力 / 3 + _parent.刀属性.power * 1.5;
-Z轴攻击范围 = 30;
+Z轴攻击范围 = 40;
 击倒率 = 10;
 水平击退速度 = 10;
 进阶刀剑攻击(子弹威力, Z轴攻击范围, 击倒率, 水平击退速度);]]></script>
@@ -597,7 +597,7 @@ Z轴攻击范围 = 30;
             <DOMFrame index="32" duration="2" keyMode="9728">
               <Actionscript>
                 <script><![CDATA[子弹威力 = _parent.空手攻击力 / 3 + _parent.刀属性.power * 1.5;
-Z轴攻击范围 = 30;
+Z轴攻击范围 = 45;
 击倒率 = 10;
 水平击退速度 = 10;
 进阶刀剑攻击(子弹威力, Z轴攻击范围, 击倒率, 水平击退速度);]]></script>
@@ -607,7 +607,7 @@ Z轴攻击范围 = 30;
             <DOMFrame index="34" duration="12" keyMode="9728">
               <Actionscript>
                 <script><![CDATA[子弹威力 = _parent.空手攻击力 / 3 + _parent.刀属性.power * 1.5;
-Z轴攻击范围 = 30;
+Z轴攻击范围 = 45;
 击倒率 = 10;
 水平击退速度 = 10;
 进阶刀剑攻击(子弹威力, Z轴攻击范围, 击倒率, 水平击退速度);]]></script>
@@ -670,77 +670,77 @@ Z轴攻击范围 = 30;
             <DOMFrame index="76" duration="2" keyMode="9728">
               <Actionscript>
                 <script><![CDATA[子弹威力 = _parent.空手攻击力 / 5 + _parent.刀属性.power;
-Z轴攻击范围 = 30;
+Z轴攻击范围 = 50;
 击倒率 = 10;
 水平击退速度 = 10;
 进阶刀剑攻击(子弹威力, Z轴攻击范围, 击倒率, 水平击退速度);]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="78" duration="13" keyMode="9728">
+            <DOMFrame index="78" duration="14" keyMode="9728">
               <Actionscript>
                 <script><![CDATA[子弹威力 = _parent.空手攻击力 / 5 + _parent.刀属性.power;
-Z轴攻击范围 = 30;
+Z轴攻击范围 = 50;
 击倒率 = 10;
 水平击退速度 = 10;
 进阶刀剑攻击(子弹威力, Z轴攻击范围, 击倒率, 水平击退速度);]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="91" duration="2" keyMode="9728">
+            <DOMFrame index="92" keyMode="9728">
               <Actionscript>
                 <script><![CDATA[子弹威力 = _parent.空手攻击力 / 5 + _parent.刀属性.power;
-Z轴攻击范围 = 30;
+Z轴攻击范围 = 50;
 击倒率 = 10;
 水平击退速度 = 10;
 进阶刀剑攻击(子弹威力, Z轴攻击范围, 击倒率, 水平击退速度);]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="93" duration="13" keyMode="9728">
+            <DOMFrame index="93" duration="14" keyMode="9728">
               <Actionscript>
                 <script><![CDATA[子弹威力 = _parent.空手攻击力 / 3 + _parent.刀属性.power * 1.5;
-Z轴攻击范围 = 30;
+Z轴攻击范围 = 50;
 击倒率 = 10;
 水平击退速度 = 10;
 进阶刀剑攻击(子弹威力, Z轴攻击范围, 击倒率, 水平击退速度);]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="106" duration="2" keyMode="9728">
+            <DOMFrame index="107" duration="4" keyMode="9728">
               <Actionscript>
                 <script><![CDATA[子弹威力 = _parent.空手攻击力 / 5 + _parent.刀属性.power * 1.5;
-Z轴攻击范围 = 30;
+Z轴攻击范围 = 60;
 击倒率 = 10;
 水平击退速度 = 10;
 进阶刀剑攻击(子弹威力, Z轴攻击范围, 击倒率, 水平击退速度);]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="108" duration="2" keyMode="9728">
+            <DOMFrame index="111" keyMode="9728">
               <Actionscript>
                 <script><![CDATA[子弹威力 = _parent.空手攻击力 / 5 + _parent.刀属性.power * 1.5;
-Z轴攻击范围 = 30;
+Z轴攻击范围 = 60;
 击倒率 = 10;
 水平击退速度 = 10;
 进阶刀剑攻击(子弹威力, Z轴攻击范围, 击倒率, 水平击退速度);]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="110" duration="2" keyMode="9728">
+            <DOMFrame index="112" keyMode="9728">
               <Actionscript>
                 <script><![CDATA[子弹威力 = _parent.空手攻击力 / 5 + _parent.刀属性.power * 1.5;
-Z轴攻击范围 = 30;
+Z轴攻击范围 = 60;
 击倒率 = 10;
 水平击退速度 = 10;
 进阶刀剑攻击(子弹威力, Z轴攻击范围, 击倒率, 水平击退速度);]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
-            <DOMFrame index="112" duration="11" keyMode="9728">
+            <DOMFrame index="113" duration="10" keyMode="9728">
               <Actionscript>
                 <script><![CDATA[子弹威力 = _parent.空手攻击力 / 5 + _parent.刀属性.power * 1.5;
-Z轴攻击范围 = 30;
+Z轴攻击范围 = 60;
 击倒率 = 10;
 水平击退速度 = 10;
 进阶刀剑攻击(子弹威力, Z轴攻击范围, 击倒率, 水平击退速度);]]></script>
@@ -1499,7 +1499,7 @@ Z轴攻击范围 = 30;
 	子弹属性.子弹威力 += _parent._parent.mp攻击加成 * 1;
 	}
 	子弹属性.子弹速度 = 0;
-	子弹属性.Z轴攻击范围 = 30;
+	子弹属性.Z轴攻击范围 = 40;
 	子弹属性.击倒率 = 10;
 	子弹属性.水平击退速度 = 2;
 	子弹属性.击中后子弹的效果 = "空手攻击火花";
@@ -1579,7 +1579,7 @@ Z轴攻击范围 = 30;
 	子弹属性.子弹威力 += _parent._parent.mp攻击加成 * 1;
 	}
 	子弹属性.子弹速度 = 0;
-	子弹属性.Z轴攻击范围 = 30;
+	子弹属性.Z轴攻击范围 = 40;
 	子弹属性.击倒率 = 10;
 	子弹属性.水平击退速度 = 2;
 	子弹属性.击中后子弹的效果 = "空手攻击火花";
@@ -1649,7 +1649,7 @@ Z轴攻击范围 = 30;
 	子弹属性.子弹威力 += _parent._parent.mp攻击加成 * 1;
 	}
 	子弹属性.子弹速度 = 0;
-	子弹属性.Z轴攻击范围 = 30;
+	子弹属性.Z轴攻击范围 = 40;
 	子弹属性.击倒率 = 10;
 	子弹属性.水平击退速度 = 2;
 	子弹属性.击中后子弹的效果 = "空手攻击火花";
@@ -1688,7 +1688,74 @@ Z轴攻击范围 = 30;
             <DOMFrame index="21" keyMode="9728">
               <elements/>
             </DOMFrame>
-            <DOMFrame index="22" duration="24" keyMode="9728">
+            <DOMFrame index="22" duration="11" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="33" duration="2" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="sprite/近战子弹 副本" centerPoint3DX="726.25" centerPoint3DY="352.25">
+                  <matrix>
+                    <Matrix a="33.8760375976563" d="21.6105194091797" tx="245" ty="76.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point x="-12.5" y="12.7"/>
+                  </transformationPoint>
+                  <Actionscript>
+                    <script><![CDATA[onClipEvent(load){
+	子弹属性 = _root.子弹属性初始化(this);
+	
+	//以下部分只需要更改需要更改的属性,其余部分可注释掉
+	子弹属性.声音 = "";
+	子弹属性.霰弹值 = 1;
+	子弹属性.子弹散射度 = 0;
+	子弹属性.子弹种类 = "近战联弹";
+	子弹属性.子弹威力 =  _parent._parent.空手攻击力 / 3 + _parent._parent.刀属性.power * 0.5;
+	if (_parent._parent.被动技能.刀剑攻击 && _parent._parent.被动技能.刀剑攻击.启用)
+	{
+		子弹属性.子弹威力 *= 1 + _parent._parent.被动技能.刀剑攻击.等级 * 0.075;
+	}
+	if (_parent._parent.mp攻击加成)
+	{
+	子弹属性.子弹威力 += _parent._parent.mp攻击加成 * 1;
+	}
+	子弹属性.子弹速度 = 0;
+	子弹属性.Z轴攻击范围 = 45;
+	子弹属性.击倒率 = 10;
+	子弹属性.水平击退速度 = 2;
+	子弹属性.击中后子弹的效果 = "空手攻击火花";
+	子弹属性.不硬直 = true;
+	
+	//非常用
+	/*
+	子弹属性.垂直击退速度 = NaN;
+	子弹属性.发射效果 = "";
+	子弹属性.击中地图效果 = "火花".
+	子弹属性.命中率 = NaN.
+	子弹属性.固伤 = NaN;
+	子弹属性.百分比伤害 = NaN;
+	子弹属性.血量上限击溃 = NaN;
+	子弹属性.防御粉碎 = NaN;
+	*/
+	子弹属性.区域定位area = this.area;
+	/*
+	//已初始化内容，通常不需要重复赋值，可注释掉
+	子弹属性.发射者 = 子弹属性.发射者.
+	子弹属性.shootX = 子弹属性.shootX;
+	子弹属性.shootY = 子弹属性.shootY;
+	子弹属性.shootZ = 子弹属性.shootZ;
+	子弹属性.子弹敌我属性 = 子弹属性.子弹敌我属性;
+	*/
+	_root.子弹区域shoot传递(子弹属性);
+}
+]]></script>
+                  </Actionscript>
+                  <color>
+                    <Color alphaMultiplier="0"/>
+                  </color>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="35" duration="11" keyMode="9728">
               <elements/>
             </DOMFrame>
             <DOMFrame index="46" duration="2" keyMode="9728">
@@ -1838,7 +1905,7 @@ Z轴攻击范围 = 30;
               <elements>
                 <DOMSymbolInstance libraryItemName="sprite/近战子弹 副本" selected="true" centerPoint3DX="696.25" centerPoint3DY="241.5">
                   <matrix>
-                    <Matrix a="35.6163787841797" d="19.1306762695313" tx="236.6" ty="-2.9"/>
+                    <Matrix a="35.6163787841797" d="19.1306762695313" tx="236.6" ty="45"/>
                   </matrix>
                   <transformationPoint>
                     <Point x="-12.5" y="12.7"/>
@@ -1862,7 +1929,7 @@ Z轴攻击范围 = 30;
 	子弹属性.子弹威力 += _parent._parent.mp攻击加成 * 1;
 	}
 	子弹属性.子弹速度 = 0;
-	子弹属性.Z轴攻击范围 = 30;
+	子弹属性.Z轴攻击范围 = 50;
 	子弹属性.击倒率 = 10;
 	子弹属性.水平击退速度 = 2;
 	子弹属性.击中后子弹的效果 = "空手攻击火花";
@@ -1929,7 +1996,7 @@ Z轴攻击范围 = 30;
 	子弹属性.子弹威力 += _parent._parent.mp攻击加成 * 1;
 	}
 	子弹属性.子弹速度 = 0;
-	子弹属性.Z轴攻击范围 = 30;
+	子弹属性.Z轴攻击范围 = 50;
 	子弹属性.击倒率 = 10;
 	子弹属性.水平击退速度 = 2;
 	子弹属性.击中后子弹的效果 = "空手攻击火花";
