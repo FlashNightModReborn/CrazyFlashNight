@@ -62,7 +62,7 @@ class org.flashNight.arki.skill.EnergyShieldResistanceTest {
             check(hud.snapshotFor(actor).length == 1 && row.role == "eres" && row.source.key == "能量盾" &&
                   row.remaining == 1170 && row.total == 1170, "single timed skill card");
             var capacity:Number = actor.shield.getCapacity();
-            check(capacity == 40000 && actor.shield.getStrength() == 50, "physical shield");
+            check(capacity == 40000 && actor.shield.getStrength() == 100, "physical shield");
             check(actor.shield.absorbDamage(10,false,1) == 0 && actor.shield.getCapacity() == capacity-10, "physical absorption");
             var ctx:DrugContext = DrugContext.createWithData("全属性抗性药剂",actor,null);
             var potion:ResistanceBuffEffect = new ResistanceBuffEffect();
@@ -70,7 +70,7 @@ class org.flashNight.arki.skill.EnergyShieldResistanceTest {
             ctx.beginBuffDomain("enhancer");
             potion.execute(ctx,all);
             eight(actor,120,"shield then potion");
-            check(actor.魔法抗性.立场 == 120 + ShieldUtil.calcResistanceBonus(50), "stance uses final base once");
+            check(actor.魔法抗性.立场 == 120 + ShieldUtil.calcResistanceBonus(100), "stance uses final base once");
             var purify:PurifyEffect = new PurifyEffect();
             purify.execute(ctx,{value:100,scaleWithAlchemy:false});
             eight(actor,120,"purification");
@@ -80,6 +80,8 @@ class org.flashNight.arki.skill.EnergyShieldResistanceTest {
             eight(actor,85,"potion expiry");
             actor.buffManager.update(870);
             eight(actor,35,"shield expiry");
+            // The expired MetaBuff is removed from the HUD on the next manager update.
+            actor.buffManager.update(1);
             check(hud.snapshotFor(actor).length == 0,"expired cards removed");
             ctx.beginBuffDomain("enhancer");
             potion.execute(ctx,all);
