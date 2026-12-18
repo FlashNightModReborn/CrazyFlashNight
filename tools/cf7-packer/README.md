@@ -36,7 +36,7 @@ GUI 功能：
 - 文件树浏览 + 搜索过滤
 - 右键菜单：打开文件 / 在资源管理器中显示 / **排除文件** / **删除并排除**
 - 排除操作会自动写入 `pack.config.yaml` 对应层级的 `exclude` 规则
-- 基础编辑器可维护致密化的字节保真规则，避免完整性文件被打包期改写
+- 每日配置默认原样复制 JSON/XML；通用编辑器仍可按需设置致密化
 - 层级统计会显示估算大小，方便做空间审视
 - 差异对比：对比任意两个 git tag 的打包结果差异（含内容变更检测）
 - 打包后可一键构建 SFX 安装包（需要 7-Zip，有 7z.sfx 时生成单文件自解压包）
@@ -45,7 +45,7 @@ GUI 功能：
 
 ```bash
 cd tools/cf7-packer
-npm install          # 首次使用（GUI 模式无需手动执行）
+npm ci               # 按锁定依赖安装（GUI 模式无需手动执行）
 
 # 预览（不复制文件，只统计）
 npm run pack:dry-run
@@ -54,10 +54,10 @@ npm run pack:dry-run
 npm run pack
 
 # 从指定 git tag 打包
-npx tsx packages/cli/src/index.ts pack --tag "闪客快打7重置计划2.71整包"
+node --import tsx packages/cli/src/index.ts pack --tag "闪客快打7重置计划2.71整包"
 
 # 对比两个版本的打包差异
-npx tsx packages/cli/src/index.ts diff --base "闪客快打7重置计划2.66整包" --target "闪客快打7重置计划2.71整包"
+node --import tsx packages/cli/src/index.ts diff --base "闪客快打7重置计划2.66整包" --target "闪客快打7重置计划2.71整包"
 
 # 校验配置文件
 npm run validate-config
@@ -71,16 +71,16 @@ npm run list-tags
 
 ### 生成可直接安装到 Steam resources 的 zip（Windows，不需要 7-Zip）
 
-每日 ZIP 入口每次从当前 worktree 重新执行 `npm run pack`，不复用旧 `PackOutput`；必须显式提供合法版本化终端 exe。当前配套版本为 `CFN-RAG-v3.0.2.exe`：
+每日 ZIP 入口每次从当前 worktree 重新执行 `npm run pack`，不复用旧 `PackOutput`；必须显式提供本机可信、与当前 Host 合同匹配的版本化终端 exe。版本和路径从 `config.toml` 的 `ragTerminalExePath`、`CF7_RAG_EXE` 及实际安装目录发现，不从历史 README 示例猜测。完整准备与验收入口见 [#475 本机交接](../../docs/reports/issue475-local-handoff.md)：
 
 ```powershell
 cd tools/cf7-packer
-npm install
+npm ci
 npm run typecheck
 npm test -- windows-daily-package.test.ts
 powershell -ExecutionPolicy Bypass -File sfx/build-windows-zip.ps1 `
-  -Version 2026-11-10 `
-  -RagExe "E:\Steam\steamapps\common\CRAZYFLASHER7StandAloneStarter\project\CFN-RAG-v3.0.2.exe"
+  -Version 2026-12-18-candidate `
+  -RagExe $ragExe # 前面按现役合同解析出的可信绝对路径
 ```
 
 产物 `output/CF7-每日包-<版本>.zip`，解压后顶层是：
@@ -91,14 +91,16 @@ CrazyFlasher7StandAloneStarter_Data/    Unity 外壳补丁（Assembly-CSharp.dll
 install.ps1                             安装脚本
 安装更新.bat                             玩家双击的入口
 使用说明.txt
-CFN-RAG-v3.0.2.exe                      必带终端程序
+CFN-RAG-v<实际版本>.exe                  必带且已验证合同的终端程序
 ```
 
 构建门禁：审计脚本、安装器、Unity 补丁、官方 `verify-runtime-bundle-v2.ps1` 与终端均不可缺失；runtime 按 manifest 与当前仓库逐条核对大小、SHA-256、文件集合及 v2 consensus；ZIP 生成后完整解压，再逐文件核对相对路径、大小、字节和中文条目，并对解压出的 `resources/` 执行闭包审计与 bootstrap `--verify-only`。
 
-玩家解压到任意位置后双击 `安装更新.bat`：脚本按 AppID `2402310` 定位 Steam 库，逐文件备份覆盖项，只移除旧 runtime manifest 声明而新包不再使用的文件；不清空 `resources`，不覆盖存档、Agent 状态、个人配置或凭据。旧版本终端会备份后由新包替换。安装后重新校验 runtime、终端、Unity 补丁并等待 bootstrap `--verify-only` 的真实退出码；失败即恢复已备份文件，不报告成功。
+玩家解压到任意位置后双击 `安装更新.bat`：脚本按 AppID `2402310` 定位 Steam 库，逐文件备份覆盖项，只移除旧 runtime manifest 声明而新包不再使用的文件；不清空 `resources`，不覆盖存档、Agent 状态、个人配置或凭据。旧版本终端会备份后由新包替换。安装后重新校验全部复制资源的大小/SHA256、runtime、终端、Unity 补丁并等待 bootstrap `--verify-only` 的真实退出码；失败即恢复已备份文件，不报告成功。
 
 注意：这份 zip 的顶层是 `resources/`，不能把日期文件夹直接塞进 `resources`；zip 由 .NET 写入，不要改用系统压缩或 `tar` 重打。`--verify-only` 与闭包审计只证明文件完整，不启动 Core，也不等于新建存档、转场、终端和插话已实机可玩；交付前仍需独立沙箱运行游戏。测试夹具必须使用短路径，例如 `E:\cf7-daily-tests`，避免 Windows 深路径导致 bootstrap 探针失败。`build-sfx.sh` 的 `.7z` 路线仍需构建机安装 7-Zip。
+
+构建同时生成 `<ZIP>.receipt.json`，绑定源码 commit/tree、ZIP SHA256、Runtime manifest/consensus 与外部输入哈希。它明确标记真实游戏 `NOT_RUN`。`sfx/prepare-player-acceptance.ps1` 从此实际 ZIP 向全新 clean/upgrade 副本安装，保护源树并生成 `acceptance.json`；它不会自动启动游戏或签 GO。只支持干净 Steam 底座和正常旧每日包，异常混装安全拒绝后按交接重置。
 
 ### 输出目录模板
 
@@ -118,25 +120,26 @@ CFN-RAG-v3.0.2.exe                      必带终端程序
 
 | 模式 | 采集方式 | 适用场景 |
 |------|---------|---------|
-| worktree | 文件系统递归扫描 | 日常打包（包含未提交的新文件） |
+| worktree | 文件系统扫描；每日配置另合并 HEAD 路径并校验实际字节 | 发行只接受已提交且未变更的选中输入；不会混入未审阅现场 |
 | git-tag | `git ls-tree` | 精确还原历史版本 |
 
-### 致密化与字节保真
+### 发行输入与字节保真
 
-`output.minify.extensions` 决定哪些文本后缀会被致密化；`output.minify.exclude` 是基于 `repoRoot` 的完整相对路径 glob。命中 `exclude` 的文件**仍会进入包**，只是按原始字节复制，它不同于层级 `exclude` 或 `globalExclude` 的“不打包”。worktree 与 git-tag 共用同一判定规则。
+每日配置启用 `source.requireClean: true`：对实际选中路径检查 Git HEAD、缺失、未跟踪/ignored、链接及修改；读入前后比对 HEAD 和原始字节，复制后核 SHA256。与发行无关的开发改动不阻断。Windows 保留名、大小写冲突和文件/目录冲突在复制前拒绝；Windows 输出及安装事务按真实路径预算检查，不凭猜测的 Steam 前缀拒绝 Linux 构建。
 
-```yaml
-output:
-  minify:
-    enabled: true
-    extensions: [ ".json", ".xml" ]
-    exclude:
-      - "runtime/**"
-      - "config/build/runtime-release-consensus.json"
-      - "fonts/**"
+Tooltip 的三项派生文件从实际已选输入重新生成，旧工作区派生字节不被读取。asLoader 保留成套快照与生产类归属检查；源码新鲜度仍须按交接在可信 CS6 环境读取 `PlanOnly` / compile origin，三包字节一致本身不代签编译来源。
+
+**每日包默认 `output.minify.enabled: false`，JSON/XML 原样复制。** #475 当前 selector 全量 A/B：755 个 JSON/XML、615 个发生字节变化；旧策略逐文件 DEFLATE level 6 只省 237,909 B（约 232 KiB），却会破坏书架等原始字节摘要并增加 XML 空白风险。故退役每日默认致密化，不继续扩张例外名单。通用工具仍保留 `extensions` / `exclude` 能力，独立使用者可明确启用；`minify.exclude` 只控制字节变换，不影响文件收录。
+
+可重复生成输入差异和压缩测量：
+
+```bash
+npm run audit:inputs -- --base d512245666d2c0bbddc3aff3649f708655f31415
+# --minify-config 指向欲比较的旧策略配置；selector 始终取当前配置
+npm run compare:minify -- --minify-config /path/to/previous-pack.config.yaml
 ```
 
-`runtime/**` 由 runtime manifest 按大小和 SHA-256 校验，正式部署共识也属于发布原始记录，因此必须保持 promotion 落盘时的字节。`fonts/fonts.xml` 的字节被 `RuntimeFontCatalog`（`projection.sourceSha256`）与 `FontPackTask`（manifest 的 `sourceSha256`）直接校验，压缩后两处都会失配、字体目录与字体包一起降级，因此整个 `fonts/**` 保持原始字节。新增同类完整性或签名产物时，应先把稳定的路径范围加入该列表；不得通过改写 manifest 或共识哈希来迁就打包期致密化。
+生成器与运行消费者各自保留 schema 契约：书架检查 `files` 与 `originalMovie` 的大小/摘要，`sourceArchive` 等只作上游溯源；Tooltip 校验随包 receipt 与实际输入；Warlord 复用自身 `verify-runtime.mjs --root <包内模块>`。不通过重写摘要来迁就意外字节变换。
 
 ### 出包前闭包审计
 
@@ -146,9 +149,9 @@ output:
 npm run audit:closure -- --payload ./output/2026-10-28
 ```
 
-审计覆盖：关键运行时文件与 runtime manifest；`runtime/**`、`launcher/web/**`、`launcher/data/**`、`launcher/agent-assets/**`、`fonts/**`、`flashswf`、`sounds` 与仓库的差异；运行时状态不得进包（Agent 任务/文本、`data/rag/**`）；`list.xml` 注册项、`bgm_list.xml` 曲目与关卡 `<Path>` 引用；页面 / CSS / JS 引用；字体哈希链与转场图片清单。判定规则固定为：**仓库里存在、包里没有 = 缺口（失败）；数据里引用了仓库也不存在的旧路径 = 告警（不阻塞）**。
+审计覆盖：关键运行时文件与 runtime manifest；`runtime/**`、`launcher/web/**`、`launcher/data/**`、`launcher/agent-assets/**`、`fonts/**`、`flashswf`、`sounds` 与仓库的差异；运行时状态不得进包（Agent 任务/文本、`data/rag/**`）；`list.xml` 注册项、`bgm_list.xml` 曲目与关卡 `<Path>` 引用；页面 / CSS / JS 引用；字体哈希链与转场图片清单。双向集合直接复用 production selector：应收未收和应拒误收都失败，不维护第二份排除名单。新增生产引用即使源码也不存在仍失败；唯一确认的历史不可用关卡 `基地门口/突围.xml` 有精确告警，且源码一旦补齐便不再豁免。
 
-新增运行时目录或文件类型时，优先把整个运行时目录纳入 `include: [ "**/*" ]` 再用 `exclude` 收窄，而不是逐个列文件名——历史上逐文件白名单漏过 `world-lighting/`、`scene-transition.html` 等合成表面页面和两个 about 文档。确属开发产物的路径要写进审计的允许缺失列表，并注明为什么运行时不需要。
+新增运行时目录或文件类型时，优先把整个运行时目录纳入 `include: [ "**/*" ]` 再用 `exclude` 收窄，而不是逐个列文件名——历史上逐文件白名单漏过 `world-lighting/`、`scene-transition.html` 等合成表面页面和两个 about 文档。确属开发产物的路径只在 `pack.config.yaml` 中排除，并注明消费者依据。Flash 源稿、军阀沙盘 src/tests/tools、构建副产物和上游导入源均排除；合法 runtime/vendor、Ruffle、书架、音视频和 `cowboy-test.json` 生产注册仍保留。
 
 ### 层级概览
 
@@ -167,7 +170,7 @@ npm run audit:closure -- --payload ./output/2026-10-28
 | runtime-fonts | 根 `fonts/` 整目录收（XML/XSD、许可证、README 与 `permanent/runtime/` 常驻字体）；仅排除 `temporary/**` 临时覆盖与缓存 |
 | launcher-data | Launcher 运行时数据整目录收（存档修复字典、存档 schema、`guidance-catalog.json`、`tutorial-journeys.json`、`scene-transition/`、`world-lighting/` 等）；仅排除运行时生成的 `dialogue-portraits/**`、`doll-portraits/**` 立绘缓存。新增启动期数据子目录无需改配置 |
 | launcher-agent-assets | 精确收编 Wings 运行时直接读取的 `launcher/agent-assets/lore/public-companion.v1.json`；schema 与 fixtures 仍留在开发/测试链 |
-| launcher-scripts | V8 运行时 bundle（历史兼容名 `launcher/scripts/dist/hit-number-bundle.js`；现役仅含搓招 `GameInput` DFA） |
+| launcher-scripts | V8 运行时 bundle（搓招 `GameInput`、Tooltip bundle 与随包生成器等实际 dist JS） |
 | rapfi | 五子棋引擎与权重文件：5 个 Windows CPU 变体 + `*.bin` / `*.bin.lz4` 权重 + `config.toml` + `AUTHORS`（`tools/rapfi/`） |
 | root-dirs | 教程（`0.说明文件与教程/`）、Flash fscommand 桥（`fscommand/**`，含 RAG dev 桥 + 后续 DLC 预留的外部启动通道）；`闪7重置版字体/` 是 Flash 作者目录，不进入 C#/Web 玩家包 |
 

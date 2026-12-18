@@ -31,6 +31,8 @@ export interface PackConfig {
     mode: "worktree" | "git-tag";
     tag?: string | null | undefined;
     repoRoot: string;
+    /** 发行模式：只读取 HEAD 中已认可且未改动的输入；包内受控派生物例外。 */
+    requireClean?: boolean | undefined;
   };
   output: {
     dir: string;
