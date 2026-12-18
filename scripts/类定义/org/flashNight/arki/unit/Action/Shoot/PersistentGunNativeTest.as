@@ -153,6 +153,7 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunNativeTest {
             }
             body=hero.man;token=body.__gunPoseToken;oldUnload=body.onUnload;
             var attaches:Number=hero.__persistentGunAttachCount;
+            current.attachCount=attaches;
             for (var i:Number=0;i<6;i++) {
                 hero.状态改变(current.mode+"站立");hero.状态改变(current.mode+"行走");
             }
@@ -194,14 +195,36 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunNativeTest {
                     +Math.abs(far._x-current.farX)+Math.abs(far._y-current.farY));
             }
             if(finishes==0 && age<90) return;
-            trace("[CFN107-CASE] "+describeActor()+" samples="+current.authorSamples
-                +" mismatch="+current.guideMismatches+" commits="+current.commitFrames.join(","));
+            // 切回空闲的帧脚本可能早于新枪架的 load。只观察当前实例，不补挂、不切姿态。
+            var firstSkin:MovieClip=body.枪.枪.装扮;
+            if (firstSkin==null || firstSkin.枪口位置==null) {
+                trace("[CFN107-LOAD] "+describeActor());
+                body.prepareStandardShotPose("射击");
+                check(!body.__gunPoseProbe.ready,"missing post-reload muzzle rejects shot "+index);
+            }
             check(finishes==1,"author reload finish callback "+index);
             check(commits==(current.mode=="双枪"?2:1),"author reload commit frame count only "+index);
             check(current.authorSamples>0&&current.motion>0.1,"native author upper moves after program pose "+index);
             check(current.guideMismatches==0,"native mirrored hand follows untouched author guide "+index);
             var expected:String=current.mode=="双枪"?"76,100":(current.mode=="长枪"?"74":"72");
             check(current.commitFrames.join(",")==expected,"native author commit keyframes "+index);
+            stage="postReload";age=0;return;
+        }
+        if(stage=="postReload") {
+            if (body.__gunPoseProbe.ready!==true && age<45) return;
+            var slot:String=current.mode=="双枪"?"手枪":current.mode;
+            var skin:MovieClip=body.枪.枪.装扮;
+            check(hero.man===body && hero.__persistentGunToken===token && token.ready && !token.retired
+                && hero.__persistentGunAttachCount==current.attachCount,"same instance through reload "+index);
+            check(body.__gunPoseProbe.ready===true && skin!=null && skin===hero[slot+"_引用"]
+                && skin.__dressupPlacementIdentity!=null && skin.枪口位置._parent===skin,"ready owned muzzle after reload "+index);
+            if (current.mode=="双枪") {
+                var secondary:MovieClip=body.枪2.枪.装扮;
+                check(secondary!=null && secondary===hero.手枪2_引用 && secondary.__dressupPlacementIdentity!=null
+                    && secondary.枪口位置._parent===secondary,"ready secondary muzzle after reload "+index);
+            }
+            trace("[CFN107-CASE] "+describeActor()+" resumedAt="+age+" samples="+current.authorSamples
+                +" mismatch="+current.guideMismatches+" commits="+current.commitFrames.join(","));
             hero.状态改变(current.mode+"跑");check(token.retired,"accepted run retires identity "+index);
             hero.状态改变(current.mode+"站立");stage="return";age=0;return;
         }
