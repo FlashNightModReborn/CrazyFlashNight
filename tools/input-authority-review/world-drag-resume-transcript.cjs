@@ -26,7 +26,7 @@ function action(text, prefix) {
 const code = [];
 for (const name of ['installAuthoredWorldDragMouse', 'onAuthoredWorldMouseDown', 'onAuthoredWorldMouseUp',
   'retireAuthoredWorldDragInstance', 'beginAuthoredWorldDrag', 'endAuthoredWorldDrag', 'cancelAuthoredWorldDrag',
-  'stageWorldPointerCancel', 'settleWorldPointerCancel']) code.push(action(serverSource, 'function ' + name));
+  'stageWorldPointerCancel', 'settleWorldPointerCancel', 'revokeWorldAim']) code.push(action(serverSource, 'function ' + name));
 for (const name of ['cf7BindBountyDrag', 'cf7BeginBountyDrag', 'cf7EndBountyDrag']) code.push(action(bountySource, 'function ' + name));
 for (const name of ['canRecoverAuthoredWorldPointer', 'canAcceptAuthoredWorldPointer', 'settleInputObligations']) {
   if (serverSource.includes('function ' + name)) code.push(action(serverSource, 'function ' + name));
@@ -55,6 +55,7 @@ const fullScreen = { _visible: true, 当前UI: { _visible: false } };
 const stage = { 通用UI层: uiLayer, 全屏UI层: fullScreen, 帧计时器: {}, cf7R1PassiveInput: '1', _xmouse: 199, _ymouse: 134,
   鼠标: { gotoAndStop(value) { cursor = value; } } };
 const context = vm.createContext({ _inputCell: input, _inputWire: transport, _authoredWorldDrag: null,
+  _worldAim: null,
   _authoredWorldDragMouse: null, _root: stage, Mouse: { addListener(value) { listeners.push(value); } },
   KeyManager: { cancelPassiveInput() {} }, FrameBroadcaster: { cancelVersionedInput() {} },
   inputUInt: (value) => /^\d+$/.test(value) ? Number(value) : 0,

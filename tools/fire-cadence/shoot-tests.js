@@ -32,7 +32,7 @@ function env(){
  c.org.flashNight.arki.unit={Action:{Shoot:{ShootCore:c.ShootCore,WeaponFireCore:c.WeaponFireCore}}};
  function fixture({name='hero',interval=75,semi=false,gs=false,level=10,dual=false,offInterval=80,hero=true}={}){
   const handlers=new Map(),shots=[];
-  const u={_name:name,hp:100,Z轴坐标:0,状态:dual?'双枪站立':'长枪站立',攻击模式:dual?'双枪':'长枪',
+  const u={_name:name,hp:100,__gunShotBindings:{},Z轴坐标:0,状态:dual?'双枪站立':'长枪站立',攻击模式:dual?'双枪':'长枪',
    动作A:false,动作B:false,上下移动射击:false,被动技能:{枪械师:{启用:gs,等级:level}},
    长枪:{name:'main',value:{shot:0}},手枪:{name:'pistol',value:{shot:0}},手枪2:{name:'off',value:{shot:0}},
    长枪弹匣容量:1000000,手枪弹匣容量:1000000,手枪2弹匣容量:1000000,

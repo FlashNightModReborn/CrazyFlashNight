@@ -1,0 +1,6507 @@
+{
+  "summary": {
+    "schema": "cfn107-frozen-firearm-source-closure.v1",
+    "baseline": "68bc44be588dd42e735ce3a078ad14bdcc0d2a24",
+    "baselineTree": "14770cb701f75f30a3c1947734074a62505448e6",
+    "frozenXmlIndexed": 85292,
+    "broadHeadCommit": "68bc44be588dd42e735ce3a078ad14bdcc0d2a24",
+    "broadHeadXmlIndexed": 85292,
+    "broadHeadMaterializedXml": 6782,
+    "broadHeadUnmaterializedXml": 78510,
+    "broadHeadDecodeErrors": 0,
+    "exactRelevantFrozenDocuments": 185,
+    "selectedByCompleteTree": 75,
+    "lazyRelevantFrozenDocuments": 126,
+    "namedPlayerRoots": 5,
+    "upperSources": 8,
+    "relevantReadFailures": 0,
+    "migrationScope": "source candidate only: opt-in shared runtime template 主角-男, 4 stand/walk modes; male/female appearance native acceptance both pending; deprecated 女 root and other independent templates retained",
+    "limits": [
+      "Frozen tree counts and broad HEAD/materialization counts are separate; the latter may grow after candidate commits.",
+      "Complete tree indexing is not all-art content review. Missing unrelated XML is not a CFN-107 backlog.",
+      "All selected player roots/eight upper sources/animation families and their bounded control-holder closure are exact frozen blobs.",
+      "Broad materialized script candidates outside this closure are lexical evidence, not executable or native proof.",
+      "Runtime attachMovie reachability, current SWF parity, child load timing and visual layer order require native gates."
+    ],
+    "lazyOtherFrozenInputs": 6,
+    "candidateSourceArtifacts": 12
+  },
+  "symbols": [
+    {
+      "path": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/前治安官/原生/主角肢体素材/Symbol 3.xml",
+      "symbol": "Codex/前治安官/原生/主角肢体素材/Symbol 3",
+      "sha256": "a5b1b360ed68d7221d4c808c4e62e91acbe3427b7c52b146e67e542968cbb016",
+      "frozenBlob": "a335776b6ee85c06d501eb86c6b65532b39a4960",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/前治安官/原生/主角肢体素材/Symbol 6.xml",
+      "symbol": "Codex/前治安官/原生/主角肢体素材/Symbol 6",
+      "sha256": "8a94a34e691ffcc15d7965eb865bc773c3c0b661ae211041d94a4607cee7807c",
+      "frozenBlob": "c3bd900c6b13ff13591f9e1d657bbb5ebaf4379f",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "Codex/前治安官/原生/shape/Symbol 5"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/前治安官/原生/主角肢体素材/上臂.xml",
+      "symbol": "Codex/前治安官/原生/主角肢体素材/上臂",
+      "sha256": "b8a9952b0ae4c986ee99fb144a78237cb51a6fa5cb787eb14994500707cba7b9",
+      "frozenBlob": "e506f5d3f1ef012a29318779a86b3708ed511f73",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "Codex/重装特勤/部件/上臂"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/前治安官/原生/主角肢体素材/刀.xml",
+      "symbol": "Codex/前治安官/原生/主角肢体素材/刀",
+      "sha256": "f9f799df323dca76433835dde24e5374eb6cc1026ac5453febf0a31f4b256702",
+      "frozenBlob": "d4e84e351585de103021bc668844ebe4a4cfd64f",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "Codex/前治安官/固定装备/刀_引用"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/前治安官/原生/主角肢体素材/右大腿.xml",
+      "symbol": "Codex/前治安官/原生/主角肢体素材/右大腿",
+      "sha256": "87be3103312b77ae4d95cd38bfa06a390e58fc9ac0be0650d9aa80fe3aad9c2e",
+      "frozenBlob": "c523d5b230126c25cc02943ddc2733b78b40ab8f",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "Codex/重装特勤/部件/右大腿"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/前治安官/原生/主角肢体素材/右手.xml",
+      "symbol": "Codex/前治安官/原生/主角肢体素材/右手",
+      "sha256": "d52b59efe64b3cd3dcbca59252ab1237d42f56b30833d279c83e134c04e7ee4e",
+      "frozenBlob": "cef4bea84991a94619c93d8a9d20de824e38c576",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "Codex/重装特勤/部件/右手"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/前治安官/原生/主角肢体素材/头.xml",
+      "symbol": "Codex/前治安官/原生/主角肢体素材/头",
+      "sha256": "90a4728cedafd5cbbfa0a361842abb0d9ce72ec184cb4405d292b2a06b05e750",
+      "frozenBlob": "1163fe2203db981f7c71abaf45b0e7b7cb1eb128",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "Codex/前治安官/固定装备/头部"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/前治安官/原生/主角肢体素材/小腿.xml",
+      "symbol": "Codex/前治安官/原生/主角肢体素材/小腿",
+      "sha256": "39ad11934900584fe63b9b94e2e17d11699680fe83afe9a9ce69cb0d1a9ae954",
+      "frozenBlob": "97382d665af0e6bc779e1a1772db7c4160df8294",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "Codex/重装特勤/部件/小腿"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/前治安官/原生/主角肢体素材/屁股.xml",
+      "symbol": "Codex/前治安官/原生/主角肢体素材/屁股",
+      "sha256": "f5a51322922ff981e8474276cb79f4290b6c348be294b3b6fe4bc40d8695541b",
+      "frozenBlob": "7e4e5023c0e3a11159dd84cb2455637c524c8bd0",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "Codex/重装特勤/部件/屁股"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/前治安官/原生/主角肢体素材/左下臂.xml",
+      "symbol": "Codex/前治安官/原生/主角肢体素材/左下臂",
+      "sha256": "e59ecf0882b5fccb541d150ab0794e7c42afcae8e26e129ceacf16055ad7f60a",
+      "frozenBlob": "b6b258b74dfe8ad1d1bbd5e83a7a1e7085039f44",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "Codex/重装特勤/部件/右下臂"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/前治安官/原生/主角肢体素材/左大腿.xml",
+      "symbol": "Codex/前治安官/原生/主角肢体素材/左大腿",
+      "sha256": "3dc06bd2b9989774bb4840c3b2143f99fd51292024e4c99656fb76bb684f8b3b",
+      "frozenBlob": "bba3780756121c250040bd611d7d12e16de54d4b",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "Codex/重装特勤/部件/左大腿"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/前治安官/原生/主角肢体素材/左手.xml",
+      "symbol": "Codex/前治安官/原生/主角肢体素材/左手",
+      "sha256": "b7f104ad16d63fae8eb82b7ed490676df7dbfda913df124b9c0547bef46d54cf",
+      "frozenBlob": "42ed53b4d29e3e15ee6b7148025be92ed39261a4",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "Codex/重装特勤/部件/左手"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/前治安官/原生/主角肢体素材/左手臂.xml",
+      "symbol": "Codex/前治安官/原生/主角肢体素材/左手臂",
+      "sha256": "918a862c46cbd69da00daa9f02cabbad8752036233aacca4bb50665c1abba30a",
+      "frozenBlob": "79d3b09a8130d91210e44b66e977ae474417d1cf",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "Codex/重装特勤/部件/左下臂"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/前治安官/原生/主角肢体素材/手枪.xml",
+      "symbol": "Codex/前治安官/原生/主角肢体素材/手枪",
+      "sha256": "3dfd8f9f89a5d02e1d8b87b28b737d40aeb9c6332c8a8b5445eff2d7813a9451",
+      "frozenBlob": "c64ef3d2a8039d0a20a2e526177b8aa298813f2f",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "Codex/前治安官/固定装备/手枪_引用"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/前治安官/原生/主角肢体素材/手枪2.xml",
+      "symbol": "Codex/前治安官/原生/主角肢体素材/手枪2",
+      "sha256": "1ab02970b7b04ab8baf938dcae07f350011ed4b0379ff918804ae6571110b28e",
+      "frozenBlob": "e65d41b56ee863970ab0c951ce3fe3a170c35597",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/前治安官/原生/主角肢体素材/脚.xml",
+      "symbol": "Codex/前治安官/原生/主角肢体素材/脚",
+      "sha256": "2b3473de926b5fac50a4e7fa6010163d8a009451efb6da84231f0820cd0895be",
+      "frozenBlob": "f6cee09e6599689dc110c2b22e55f07cda0bc15b",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "Codex/重装特勤/部件/脚"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/前治安官/原生/主角肢体素材/身体.xml",
+      "symbol": "Codex/前治安官/原生/主角肢体素材/身体",
+      "sha256": "157eca8b985e145e2b23d81eb16792b3ec0b6912b8430e37bc3e9197da890350",
+      "frozenBlob": "a1f6c0220a2fb405e3ac0706163a74e9e1b6efcd",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "Codex/重装特勤/部件/身体"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/前治安官/原生/主角肢体素材/长枪.xml",
+      "symbol": "Codex/前治安官/原生/主角肢体素材/长枪",
+      "sha256": "6dc6c6dec37a691ad5ea7d072cff867dbe41fad9181c7dd1dc331568979b9c3f",
+      "frozenBlob": "4aead3d32fde1436239a0e2a7ee6ba5856b1f7a9",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "Codex/前治安官/固定装备/长枪_引用"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/前治安官/原生/属性标签标志元件/射击许可标签.xml",
+      "symbol": "Codex/前治安官/原生/属性标签标志元件/射击许可标签",
+      "sha256": "2b00c27568e6bd453016b9c29dee51786ea76f202d46d4bd5cd47de786861c9c",
+      "frozenBlob": "1334cc447324e3593351e69c5cd0b587a437df69",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/前治安官/原生/属性标签标志元件/换弹标签.xml",
+      "symbol": "Codex/前治安官/原生/属性标签标志元件/换弹标签",
+      "sha256": "4db76a109f76f3295e2fadb5beb87b47a820fc57ab44dc1d1ca5a6bf2b35da81",
+      "frozenBlob": "db0c3b2932e357ee8c0645d7bfffaf86e51a7e29",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/前治安官/原生/移动射击动画层/手枪-双枪站立右腿.xml",
+      "symbol": "Codex/前治安官/原生/移动射击动画层/手枪-双枪站立右腿",
+      "sha256": "73f44f5eeac011b589155d760e3e47b266ca25b19471d3625ee18628d907404b",
+      "frozenBlob": "efb1b183043bf66f683deffd972a05151de6366b",
+      "linkage": null,
+      "frames": 13,
+      "labels": [
+        {
+          "label": "格斗架势",
+          "frame": 1,
+          "duration": 8,
+          "line": 7
+        },
+        {
+          "label": "站立",
+          "frame": 9,
+          "duration": 5,
+          "line": 10
+        }
+      ],
+      "directReferences": [
+        "Codex/前治安官/原生/主角肢体素材/右大腿",
+        "Codex/前治安官/原生/主角肢体素材/小腿",
+        "Codex/前治安官/原生/主角肢体素材/脚"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/前治安官/原生/移动射击动画层/手枪-双枪行走右腿.xml",
+      "symbol": "Codex/前治安官/原生/移动射击动画层/手枪-双枪行走右腿",
+      "sha256": "cab06cf2e667b3c463f099b8941451e9e31b30d714cb5ee26c98512977d8631c",
+      "frozenBlob": "f320f46e3a34afa66d43104c13a52128dd57b3db",
+      "linkage": null,
+      "frames": 22,
+      "labels": [
+        {
+          "label": "end",
+          "frame": 22,
+          "duration": 1,
+          "line": 10
+        }
+      ],
+      "directReferences": [
+        "Codex/前治安官/原生/主角肢体素材/右大腿",
+        "Codex/前治安官/原生/主角肢体素材/小腿",
+        "Codex/前治安官/原生/主角肢体素材/脚"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/前治安官/原生/移动射击动画层/手枪上身.xml",
+      "symbol": "Codex/前治安官/原生/移动射击动画层/手枪上身",
+      "sha256": "f7e56e7fb19055f297544039af72215432a128523a5387174b223ef80791860d",
+      "frozenBlob": "c0a07fa2dafbe53d02143fbdf09e9de6f32d2931",
+      "linkage": null,
+      "frames": 76,
+      "labels": [
+        {
+          "label": "空闲",
+          "frame": 2,
+          "duration": 5,
+          "line": 10
+        },
+        {
+          "label": "射击",
+          "frame": 7,
+          "duration": 7,
+          "line": 13
+        },
+        {
+          "label": "上射击",
+          "frame": 14,
+          "duration": 8,
+          "line": 16
+        },
+        {
+          "label": "下射击",
+          "frame": 22,
+          "duration": 8,
+          "line": 19
+        },
+        {
+          "label": "换弹匣",
+          "frame": 30,
+          "duration": 47,
+          "line": 22
+        }
+      ],
+      "directReferences": [
+        "Codex/前治安官/原生/主角肢体素材/上臂",
+        "Codex/前治安官/原生/主角肢体素材/刀",
+        "Codex/前治安官/原生/主角肢体素材/右手",
+        "Codex/前治安官/原生/主角肢体素材/头",
+        "Codex/前治安官/原生/主角肢体素材/屁股",
+        "Codex/前治安官/原生/主角肢体素材/左下臂",
+        "Codex/前治安官/原生/主角肢体素材/左手",
+        "Codex/前治安官/原生/主角肢体素材/左手臂",
+        "Codex/前治安官/原生/主角肢体素材/手枪",
+        "Codex/前治安官/原生/主角肢体素材/身体",
+        "Codex/前治安官/原生/主角肢体素材/长枪",
+        "Codex/前治安官/原生/属性标签标志元件/射击许可标签",
+        "Codex/前治安官/原生/属性标签标志元件/换弹标签"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/前治安官/原生/移动射击动画层/长枪-手枪2站立右腿.xml",
+      "symbol": "Codex/前治安官/原生/移动射击动画层/长枪-手枪2站立右腿",
+      "sha256": "5f9108f350b0c0e5366ffb90bea3361ccf191de9a70b81da46033dd15bab5d4a",
+      "frozenBlob": "40097079175ab9acccc98057fa8f8e02af6c26f7",
+      "linkage": null,
+      "frames": 13,
+      "labels": [
+        {
+          "label": "格斗架势",
+          "frame": 1,
+          "duration": 8,
+          "line": 7
+        },
+        {
+          "label": "站立",
+          "frame": 9,
+          "duration": 5,
+          "line": 10
+        }
+      ],
+      "directReferences": [
+        "Codex/前治安官/原生/主角肢体素材/右大腿",
+        "Codex/前治安官/原生/主角肢体素材/小腿",
+        "Codex/前治安官/原生/主角肢体素材/手枪",
+        "Codex/前治安官/原生/主角肢体素材/脚"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/前治安官/原生/移动射击动画层/长枪-手枪2行走右腿.xml",
+      "symbol": "Codex/前治安官/原生/移动射击动画层/长枪-手枪2行走右腿",
+      "sha256": "07bdee61cdb62ab20ce7758933e25af231333bba8c47e30aad498e85e5d26b5b",
+      "frozenBlob": "08462330a8cd202230d6f736c43e1945b15829ae",
+      "linkage": null,
+      "frames": 22,
+      "labels": [
+        {
+          "label": "end",
+          "frame": 22,
+          "duration": 1,
+          "line": 10
+        }
+      ],
+      "directReferences": [
+        "Codex/前治安官/原生/主角肢体素材/右大腿",
+        "Codex/前治安官/原生/主角肢体素材/小腿",
+        "Codex/前治安官/原生/主角肢体素材/手枪",
+        "Codex/前治安官/原生/主角肢体素材/脚"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/前治安官/原生/移动射击动画层/长枪-手枪站立左腿.xml",
+      "symbol": "Codex/前治安官/原生/移动射击动画层/长枪-手枪站立左腿",
+      "sha256": "837466909fc3c385f9171dc04ca753362be3ea50d4eea7a17d6a34b0da14e80e",
+      "frozenBlob": "f556531d7d54a2118f4825d3301a75affddef8a2",
+      "linkage": null,
+      "frames": 13,
+      "labels": [
+        {
+          "label": "格斗架势",
+          "frame": 1,
+          "duration": 8,
+          "line": 7
+        },
+        {
+          "label": "站立",
+          "frame": 9,
+          "duration": 5,
+          "line": 10
+        }
+      ],
+      "directReferences": [
+        "Codex/前治安官/原生/主角肢体素材/Symbol 3",
+        "Codex/前治安官/原生/主角肢体素材/小腿",
+        "Codex/前治安官/原生/主角肢体素材/左大腿",
+        "Codex/前治安官/原生/主角肢体素材/手枪2",
+        "Codex/前治安官/原生/主角肢体素材/脚"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/前治安官/原生/移动射击动画层/长枪-手枪行走左腿.xml",
+      "symbol": "Codex/前治安官/原生/移动射击动画层/长枪-手枪行走左腿",
+      "sha256": "8598dff26670bced9346dea5ecd602c6610419f60dc69f11e114432228f4bfdb",
+      "frozenBlob": "dbca8b1f3618678176084285eb461fe80a52d849",
+      "linkage": null,
+      "frames": 22,
+      "labels": [
+        {
+          "label": "end",
+          "frame": 22,
+          "duration": 1,
+          "line": 10
+        }
+      ],
+      "directReferences": [
+        "Codex/前治安官/原生/主角肢体素材/Symbol 3",
+        "Codex/前治安官/原生/主角肢体素材/小腿",
+        "Codex/前治安官/原生/主角肢体素材/左大腿",
+        "Codex/前治安官/原生/主角肢体素材/手枪2",
+        "Codex/前治安官/原生/主角肢体素材/脚"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/前治安官/原生/移动射击动画层/长枪上身.xml",
+      "symbol": "Codex/前治安官/原生/移动射击动画层/长枪上身",
+      "sha256": "9d66b8d1207216b2cc6721850fcc15ae7868ee3ee8841a794cdce1fc91be4641",
+      "frozenBlob": "7833eb02cd221518296d53abbbba7e294975a740",
+      "linkage": null,
+      "frames": 78,
+      "labels": [
+        {
+          "label": "空闲",
+          "frame": 2,
+          "duration": 5,
+          "line": 10
+        },
+        {
+          "label": "射击",
+          "frame": 7,
+          "duration": 7,
+          "line": 13
+        },
+        {
+          "label": "上射击",
+          "frame": 14,
+          "duration": 14,
+          "line": 16
+        },
+        {
+          "label": "下射击",
+          "frame": 28,
+          "duration": 14,
+          "line": 19
+        },
+        {
+          "label": "换弹匣",
+          "frame": 42,
+          "duration": 37,
+          "line": 22
+        }
+      ],
+      "directReferences": [
+        "Codex/前治安官/原生/主角肢体素材/上臂",
+        "Codex/前治安官/原生/主角肢体素材/刀",
+        "Codex/前治安官/原生/主角肢体素材/右手",
+        "Codex/前治安官/原生/主角肢体素材/头",
+        "Codex/前治安官/原生/主角肢体素材/屁股",
+        "Codex/前治安官/原生/主角肢体素材/左下臂",
+        "Codex/前治安官/原生/主角肢体素材/左手",
+        "Codex/前治安官/原生/主角肢体素材/左手臂",
+        "Codex/前治安官/原生/主角肢体素材/身体",
+        "Codex/前治安官/原生/主角肢体素材/长枪",
+        "Codex/前治安官/原生/属性标签标志元件/射击许可标签",
+        "Codex/前治安官/原生/属性标签标志元件/换弹标签"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/前治安官/固定装备/手枪_引用.xml",
+      "symbol": "Codex/前治安官/固定装备/手枪_引用",
+      "sha256": "d18bf53408407ff9773f6c4164fd5c20f79cf7553cf6bd78e315bf941d7f2fd3",
+      "frozenBlob": "1948b3168e9b6ba46e24202a2cd77d1429a948a2",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "Codex/重装特勤/枪-手枪-Codex-特勤沙鹰"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/前治安官/固定装备/长枪_引用.xml",
+      "symbol": "Codex/前治安官/固定装备/长枪_引用",
+      "sha256": "ef373d4950506fc934a42cd78801ceba944b670fc613a8dc1e52ef7ab0c110b5",
+      "frozenBlob": "031d4ac78db56178929309e2844d99f1d43a4f54",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "Codex/重装特勤/枪-长枪-Codex-特勤霰弹枪"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/前治安官/敌人-前治安官.xml",
+      "symbol": "Codex/前治安官/敌人-前治安官",
+      "sha256": "fc71eed355411338e182149ea39a85f40b59f23bf5054b9eeb33d586c523db81",
+      "frozenBlob": "5622e0a05d31f8112589f70382030c47fb07b144",
+      "linkage": "敌人-前治安官",
+      "frames": 19,
+      "labels": [
+        {
+          "label": "容器",
+          "frame": 2,
+          "duration": 1,
+          "line": 10
+        },
+        {
+          "label": "空手站立",
+          "frame": 3,
+          "duration": 1,
+          "line": 13
+        },
+        {
+          "label": "长枪站立",
+          "frame": 4,
+          "duration": 1,
+          "line": 16
+        },
+        {
+          "label": "长枪行走",
+          "frame": 5,
+          "duration": 1,
+          "line": 19
+        },
+        {
+          "label": "长枪跑",
+          "frame": 6,
+          "duration": 1,
+          "line": 22
+        },
+        {
+          "label": "手枪站立",
+          "frame": 7,
+          "duration": 1,
+          "line": 25
+        },
+        {
+          "label": "手枪行走",
+          "frame": 8,
+          "duration": 1,
+          "line": 28
+        },
+        {
+          "label": "手枪跑",
+          "frame": 9,
+          "duration": 1,
+          "line": 31
+        },
+        {
+          "label": "兵器站立",
+          "frame": 10,
+          "duration": 1,
+          "line": 34
+        },
+        {
+          "label": "兵器行走",
+          "frame": 11,
+          "duration": 1,
+          "line": 37
+        },
+        {
+          "label": "兵器跑",
+          "frame": 12,
+          "duration": 1,
+          "line": 40
+        },
+        {
+          "label": "被击",
+          "frame": 13,
+          "duration": 1,
+          "line": 43
+        },
+        {
+          "label": "击倒",
+          "frame": 14,
+          "duration": 1,
+          "line": 46
+        },
+        {
+          "label": "倒地",
+          "frame": 15,
+          "duration": 1,
+          "line": 49
+        },
+        {
+          "label": "血腥死",
+          "frame": 16,
+          "duration": 1,
+          "line": 52
+        },
+        {
+          "label": "转阶段击倒",
+          "frame": 17,
+          "duration": 1,
+          "line": 55
+        },
+        {
+          "label": "转阶段落地",
+          "frame": 18,
+          "duration": 1,
+          "line": 58
+        },
+        {
+          "label": "转阶段起身",
+          "frame": 19,
+          "duration": 1,
+          "line": 61
+        }
+      ],
+      "directReferences": [
+        "Codex/前治安官/原生/sprite/Symbol 137",
+        "Codex/前治安官/原生/sprite/Symbol 144",
+        "Codex/前治安官/原生/sprite/Symbol 627",
+        "Codex/前治安官/原生/sprite/Symbol 639",
+        "Codex/前治安官/原生/sprite/Symbol 825",
+        "Codex/前治安官/原生/sprite/兵器待机",
+        "Codex/前治安官/原生/sprite/兵器走路",
+        "Codex/前治安官/原生/sprite/兵器跑",
+        "Codex/前治安官/原生/sprite/新版人物文字信息",
+        "Codex/前治安官/原生/sprite/空手待机",
+        "Codex/前治安官/原生/sprite/被击飞击倒",
+        "Codex/前治安官/原生/主角肢体素材/Symbol 6",
+        "Codex/前治安官/原生/容器/容器",
+        "Codex/前治安官/原生/属性标签标志元件/底层背景标签",
+        "Codex/前治安官/原生/移动射击动画层/手枪-双枪站立右腿",
+        "Codex/前治安官/原生/移动射击动画层/手枪-双枪行走右腿",
+        "Codex/前治安官/原生/移动射击动画层/手枪上身",
+        "Codex/前治安官/原生/移动射击动画层/长枪-手枪2站立右腿",
+        "Codex/前治安官/原生/移动射击动画层/长枪-手枪2行走右腿",
+        "Codex/前治安官/原生/移动射击动画层/长枪-手枪站立左腿",
+        "Codex/前治安官/原生/移动射击动画层/长枪-手枪行走左腿",
+        "Codex/前治安官/原生/移动射击动画层/长枪上身",
+        "Codex/前治安官/转阶段击倒",
+        "Codex/前治安官/转阶段落地",
+        "Codex/前治安官/转阶段起身"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/重装特勤/枪-手枪-Codex-特勤沙鹰.xml",
+      "symbol": "Codex/重装特勤/枪-手枪-Codex-特勤沙鹰",
+      "sha256": "a2b8649dab31a86f723130bf7e649c6528584636296e123302dd89e1c583f8c5",
+      "frozenBlob": "f0320d1521d8a4dc0b73b7cbc3b6c81f258596a8",
+      "linkage": "枪-手枪-Codex-特勤沙鹰",
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "Codex/重装特勤/接口/透明判定",
+        "Codex/重装特勤/武器/沙鹰静态动画"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/重装特勤/枪-长枪-Codex-特勤霰弹枪.xml",
+      "symbol": "Codex/重装特勤/枪-长枪-Codex-特勤霰弹枪",
+      "sha256": "ddc3ca6149500996b1d974c89cc835bd0e057f77b52b70a2d1bff482ddb7d1ea",
+      "frozenBlob": "7828ba320aaf25d37b791c3f6e06f202d9bd1c55",
+      "linkage": "枪-长枪-Codex-特勤霰弹枪",
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "Codex/重装特勤/接口/透明判定",
+        "Codex/重装特勤/武器/特勤手电光束",
+        "Codex/重装特勤/武器/霰弹枪静态动画"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/体育老师/LIBRARY/主角肢体素材/Symbol 3.xml",
+      "symbol": "主角肢体素材/Symbol 3",
+      "sha256": "11a886c41ca41bfbf4895db43109852aecf7eab30385e7bef403454d7aab02a7",
+      "frozenBlob": "278084882ce33298eaad66f5a670c33cacdfab4c",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/体育老师/LIBRARY/主角肢体素材/Symbol 6.xml",
+      "symbol": "主角肢体素材/Symbol 6",
+      "sha256": "52dc69bad21b48a1aeffb20366e614d000d23ad6ac631304780b3b2c78edd204",
+      "frozenBlob": "fab0043836f713b9f6b7159b0d6cc2d80716b220",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "shape/Symbol 5"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/体育老师/LIBRARY/敌人-体育老师.xml",
+      "symbol": "敌人-体育老师",
+      "sha256": "bbfa6ab0ac9b9b65a3a62e2805419dec650db3dc426e49777ece35d9f1174b55",
+      "frozenBlob": "2ea8e80632ee5b7741f5ba1770985f59b2ecafc1",
+      "linkage": "敌人-体育老师",
+      "frames": 75,
+      "labels": [
+        {
+          "label": "空手站立",
+          "frame": 2,
+          "duration": 7,
+          "line": 10
+        },
+        {
+          "label": "空手行走",
+          "frame": 9,
+          "duration": 10,
+          "line": 13
+        },
+        {
+          "label": "空手跑",
+          "frame": 19,
+          "duration": 6,
+          "line": 16
+        },
+        {
+          "label": "近战",
+          "frame": 25,
+          "duration": 7,
+          "line": 19
+        },
+        {
+          "label": "空手攻击",
+          "frame": 32,
+          "duration": 10,
+          "line": 22
+        },
+        {
+          "label": "击倒",
+          "frame": 42,
+          "duration": 9,
+          "line": 25
+        },
+        {
+          "label": "被击",
+          "frame": 51,
+          "duration": 11,
+          "line": 28
+        },
+        {
+          "label": "血腥死",
+          "frame": 62,
+          "duration": 14,
+          "line": 31
+        }
+      ],
+      "directReferences": [
+        "sprite/Symbol 120",
+        "sprite/Symbol 136",
+        "sprite/Symbol 825",
+        "sprite/空手待机",
+        "sprite/空手跑",
+        "sprite/空手跑攻",
+        "主角肢体素材/Symbol 3",
+        "主角肢体素材/Symbol 6",
+        "容器/空手攻击容器/空手攻击容器-后撤步",
+        "容器/空手攻击容器/空手攻击容器-燃烧指节",
+        "思考标签",
+        "素材/Symbol 19",
+        "素材/Symbol 23",
+        "素材/Symbol 38"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/原体融合生物/LIBRARY/人物素材/原体融合生物.xml",
+      "symbol": "人物素材/原体融合生物",
+      "sha256": "b5e84dc197ff73dd0393b774bd2c7f565fc9032b6ed1bed9620cdb57223467d2",
+      "frozenBlob": "297616c6fc5822cc40c3d20587860796027e62df",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/原体融合生物/LIBRARY/敌人-不明士兵.xml",
+      "symbol": "敌人-不明士兵",
+      "sha256": "a5af2b465bd2e12a2ee6f2e444689e8ecb0503f4a83db77518dc90688122e384",
+      "frozenBlob": "f0a0a0ef9dc83a7b5fefdf0bd4d1b7b62661ab1b",
+      "linkage": "敌人-不明士兵",
+      "frames": 121,
+      "labels": [
+        {
+          "label": "空手站立",
+          "frame": 2,
+          "duration": 5,
+          "line": 10
+        },
+        {
+          "label": "空手行走",
+          "frame": 10,
+          "duration": 7,
+          "line": 16
+        },
+        {
+          "label": "空手跑",
+          "frame": 20,
+          "duration": 6,
+          "line": 22
+        },
+        {
+          "label": "空手跳",
+          "frame": 30,
+          "duration": 6,
+          "line": 28
+        },
+        {
+          "label": "近战",
+          "frame": 38,
+          "duration": 3,
+          "line": 34
+        },
+        {
+          "label": "空手攻击",
+          "frame": 42,
+          "duration": 7,
+          "line": 40
+        },
+        {
+          "label": "拾取",
+          "frame": 52,
+          "duration": 6,
+          "line": 46
+        },
+        {
+          "label": "躲闪",
+          "frame": 62,
+          "duration": 6,
+          "line": 52
+        },
+        {
+          "label": "被击",
+          "frame": 72,
+          "duration": 4,
+          "line": 58
+        },
+        {
+          "label": "击倒",
+          "frame": 80,
+          "duration": 5,
+          "line": 64
+        },
+        {
+          "label": "倒地",
+          "frame": 89,
+          "duration": 4,
+          "line": 70
+        },
+        {
+          "label": "被投",
+          "frame": 96,
+          "duration": 5,
+          "line": 76
+        },
+        {
+          "label": "血腥死",
+          "frame": 105,
+          "duration": 8,
+          "line": 82
+        },
+        {
+          "label": "消失",
+          "frame": 121,
+          "duration": 1,
+          "line": 88
+        }
+      ],
+      "directReferences": [
+        "不明士兵/不明士兵动画/击飞",
+        "不明士兵/不明士兵动画/拾取动作",
+        "不明士兵/不明士兵动画/攻击动作",
+        "不明士兵/不明士兵动画/普通攻击动作",
+        "不明士兵/不明士兵动画/死亡",
+        "不明士兵/不明士兵动画/被击",
+        "不明士兵/不明士兵动画/走路动作",
+        "不明士兵/不明士兵动画/起身",
+        "不明士兵/不明士兵动画/跑步动作",
+        "不明士兵/不明士兵动画/静止动作",
+        "思考标签 短",
+        "怪物通用模板/area框/hitbox-area框载体",
+        "怪物通用模板/area框/按钮框",
+        "怪物通用模板/area框/索敌框载体",
+        "怪物通用模板/血条与名称/新版血条位置示意",
+        "怪物通用模板/通用ai元件/行走ai载体",
+        "阴影"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/原体融合生物/LIBRARY/敌人-二足型机器人.xml",
+      "symbol": "敌人-二足型机器人",
+      "sha256": "c35b6dbe3f9a39623edd5a01661f0619df0b7ffbaf0de485c7106218eba424fd",
+      "frozenBlob": "267b099b1d184f51b7cf1154cb4b488aeafda5ed",
+      "linkage": "敌人-二足型机器人",
+      "frames": 121,
+      "labels": [
+        {
+          "label": "长枪站立",
+          "frame": 2,
+          "duration": 5,
+          "line": 10
+        },
+        {
+          "label": "长枪行走",
+          "frame": 10,
+          "duration": 7,
+          "line": 16
+        },
+        {
+          "label": "长枪跑",
+          "frame": 20,
+          "duration": 6,
+          "line": 22
+        },
+        {
+          "label": "长枪跳",
+          "frame": 30,
+          "duration": 6,
+          "line": 28
+        },
+        {
+          "label": "近战",
+          "frame": 38,
+          "duration": 4,
+          "line": 34
+        },
+        {
+          "label": "长枪攻击",
+          "frame": 42,
+          "duration": 7,
+          "line": 37
+        },
+        {
+          "label": "拾取",
+          "frame": 52,
+          "duration": 6,
+          "line": 43
+        },
+        {
+          "label": "躲闪",
+          "frame": 62,
+          "duration": 6,
+          "line": 49
+        },
+        {
+          "label": "被击",
+          "frame": 72,
+          "duration": 4,
+          "line": 55
+        },
+        {
+          "label": "击倒",
+          "frame": 80,
+          "duration": 5,
+          "line": 61
+        },
+        {
+          "label": "倒地",
+          "frame": 89,
+          "duration": 4,
+          "line": 67
+        },
+        {
+          "label": "被投",
+          "frame": 96,
+          "duration": 5,
+          "line": 73
+        },
+        {
+          "label": "血腥死",
+          "frame": 105,
+          "duration": 8,
+          "line": 79
+        },
+        {
+          "label": "消失",
+          "frame": 121,
+          "duration": 1,
+          "line": 85
+        }
+      ],
+      "directReferences": [
+        "怪物通用模板/area框/hitbox-area框载体",
+        "怪物通用模板/area框/按钮框",
+        "怪物通用模板/area框/索敌框载体",
+        "怪物通用模板/血条与名称/新版血条位置示意",
+        "怪物通用模板/通用ai元件/思考标签",
+        "怪物通用模板/通用ai元件/行走ai载体",
+        "旧型机器人2式/动画合集/击飞",
+        "旧型机器人2式/动画合集/攻击动作",
+        "旧型机器人2式/动画合集/普通攻击动作",
+        "旧型机器人2式/动画合集/死亡",
+        "旧型机器人2式/动画合集/被击",
+        "旧型机器人2式/动画合集/走路",
+        "旧型机器人2式/动画合集/起身",
+        "旧型机器人2式/动画合集/跑步动作",
+        "旧型机器人2式/动画合集/静止动作",
+        "阴影"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/原体融合生物/LIBRARY/敌人-原体融合生物.xml",
+      "symbol": "敌人-原体融合生物",
+      "sha256": "1515287efb0208d2eccdc09a7b09f316bf87cf6139df936434c0461902b261dc",
+      "frozenBlob": "521aaf34c4bb1415959534c403c848dd8a505044",
+      "linkage": "敌人-原体融合生物",
+      "frames": 121,
+      "labels": [
+        {
+          "label": "空手站立",
+          "frame": 2,
+          "duration": 5,
+          "line": 10
+        },
+        {
+          "label": "空手行走",
+          "frame": 10,
+          "duration": 7,
+          "line": 16
+        },
+        {
+          "label": "空手跑",
+          "frame": 20,
+          "duration": 6,
+          "line": 22
+        },
+        {
+          "label": "空手跳",
+          "frame": 30,
+          "duration": 6,
+          "line": 28
+        },
+        {
+          "label": "近战",
+          "frame": 38,
+          "duration": 4,
+          "line": 34
+        },
+        {
+          "label": "空手攻击",
+          "frame": 42,
+          "duration": 7,
+          "line": 37
+        },
+        {
+          "label": "拾取",
+          "frame": 52,
+          "duration": 6,
+          "line": 43
+        },
+        {
+          "label": "躲闪",
+          "frame": 62,
+          "duration": 6,
+          "line": 49
+        },
+        {
+          "label": "被击",
+          "frame": 72,
+          "duration": 4,
+          "line": 55
+        },
+        {
+          "label": "击倒",
+          "frame": 80,
+          "duration": 5,
+          "line": 61
+        },
+        {
+          "label": "倒地",
+          "frame": 89,
+          "duration": 4,
+          "line": 67
+        },
+        {
+          "label": "被投",
+          "frame": 96,
+          "duration": 5,
+          "line": 73
+        },
+        {
+          "label": "血腥死",
+          "frame": 105,
+          "duration": 8,
+          "line": 79
+        },
+        {
+          "label": "登场",
+          "frame": 113,
+          "duration": 8,
+          "line": 82
+        },
+        {
+          "label": "消失",
+          "frame": 121,
+          "duration": 1,
+          "line": 85
+        }
+      ],
+      "directReferences": [
+        "cs6用动画/击倒",
+        "cs6用动画/攻击动作",
+        "cs6用动画/普通攻击动作",
+        "cs6用动画/死亡",
+        "cs6用动画/融合生物 登场",
+        "cs6用动画/被击",
+        "cs6用动画/走路",
+        "cs6用动画/跑步动作",
+        "cs6用动画/静止动作",
+        "思考标签 短",
+        "怪物通用模板/area框/hitbox-area框载体",
+        "怪物通用模板/area框/索敌框载体",
+        "怪物通用模板/血条与名称/新版血条位置示意",
+        "怪物通用模板/通用ai元件/行走ai载体",
+        "阴影"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/原体融合生物/LIBRARY/敌人-家用机器人.xml",
+      "symbol": "敌人-家用机器人",
+      "sha256": "e108f05567c4f1f30215d0f234c73bc4da73d17974f40fd0a67de929b39a36c5",
+      "frozenBlob": "c6eef8b49e75034fd2dc18304580138505489b58",
+      "linkage": "敌人-家用机器人",
+      "frames": 121,
+      "labels": [
+        {
+          "label": "空手站立",
+          "frame": 2,
+          "duration": 5,
+          "line": 10
+        },
+        {
+          "label": "空手行走",
+          "frame": 10,
+          "duration": 7,
+          "line": 16
+        },
+        {
+          "label": "空手跑",
+          "frame": 20,
+          "duration": 6,
+          "line": 22
+        },
+        {
+          "label": "空手跳",
+          "frame": 30,
+          "duration": 6,
+          "line": 28
+        },
+        {
+          "label": "近战",
+          "frame": 38,
+          "duration": 3,
+          "line": 34
+        },
+        {
+          "label": "空手攻击",
+          "frame": 42,
+          "duration": 7,
+          "line": 40
+        },
+        {
+          "label": "拾取",
+          "frame": 52,
+          "duration": 6,
+          "line": 46
+        },
+        {
+          "label": "躲闪",
+          "frame": 62,
+          "duration": 6,
+          "line": 52
+        },
+        {
+          "label": "被击",
+          "frame": 72,
+          "duration": 4,
+          "line": 58
+        },
+        {
+          "label": "击倒",
+          "frame": 80,
+          "duration": 5,
+          "line": 64
+        },
+        {
+          "label": "倒地",
+          "frame": 89,
+          "duration": 4,
+          "line": 70
+        },
+        {
+          "label": "被投",
+          "frame": 96,
+          "duration": 5,
+          "line": 76
+        },
+        {
+          "label": "血腥死",
+          "frame": 105,
+          "duration": 8,
+          "line": 82
+        },
+        {
+          "label": "消失",
+          "frame": 121,
+          "duration": 1,
+          "line": 88
+        }
+      ],
+      "directReferences": [
+        "家用机器人/技能",
+        "家用机器人/死亡",
+        "家用机器人/空手攻击",
+        "家用机器人/被击",
+        "家用机器人/走路动作",
+        "家用机器人/起身",
+        "家用机器人/跑步动作",
+        "家用机器人/静止动作",
+        "思考标签 短",
+        "怪物通用模板/area框/hitbox-area框载体",
+        "怪物通用模板/area框/按钮框",
+        "怪物通用模板/area框/索敌框载体",
+        "怪物通用模板/血条与名称/新版血条位置示意",
+        "怪物通用模板/通用ai元件/行走ai载体",
+        "阴影"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/原体融合生物/LIBRARY/敌人-旧型号机器人改.xml",
+      "symbol": "敌人-旧型号机器人改",
+      "sha256": "dd17f75eac66eedfce9727ac1226952d06b2a11b0928817cd519eddb382c45d0",
+      "frozenBlob": "1b43ff5017b2585c8353d3b4a028dc397e56f2ca",
+      "linkage": "敌人-旧型号机器人改",
+      "frames": 121,
+      "labels": [
+        {
+          "label": "空手站立",
+          "frame": 2,
+          "duration": 5,
+          "line": 10
+        },
+        {
+          "label": "空手行走",
+          "frame": 10,
+          "duration": 7,
+          "line": 16
+        },
+        {
+          "label": "空手跑",
+          "frame": 20,
+          "duration": 6,
+          "line": 22
+        },
+        {
+          "label": "空手跳",
+          "frame": 30,
+          "duration": 6,
+          "line": 28
+        },
+        {
+          "label": "近战",
+          "frame": 38,
+          "duration": 3,
+          "line": 34
+        },
+        {
+          "label": "空手攻击",
+          "frame": 42,
+          "duration": 7,
+          "line": 40
+        },
+        {
+          "label": "拾取",
+          "frame": 52,
+          "duration": 6,
+          "line": 46
+        },
+        {
+          "label": "躲闪",
+          "frame": 62,
+          "duration": 6,
+          "line": 52
+        },
+        {
+          "label": "被击",
+          "frame": 72,
+          "duration": 4,
+          "line": 58
+        },
+        {
+          "label": "击倒",
+          "frame": 80,
+          "duration": 5,
+          "line": 64
+        },
+        {
+          "label": "倒地",
+          "frame": 89,
+          "duration": 4,
+          "line": 70
+        },
+        {
+          "label": "被投",
+          "frame": 96,
+          "duration": 5,
+          "line": 76
+        },
+        {
+          "label": "血腥死",
+          "frame": 105,
+          "duration": 8,
+          "line": 82
+        },
+        {
+          "label": "登场",
+          "frame": 113,
+          "duration": 8,
+          "line": 85
+        },
+        {
+          "label": "消失",
+          "frame": 121,
+          "duration": 1,
+          "line": 88
+        }
+      ],
+      "directReferences": [
+        "修改登场动画cs6用",
+        "思考标签 短",
+        "怪物通用模板/area框/hitbox-area框载体",
+        "怪物通用模板/area框/按钮框",
+        "怪物通用模板/area框/索敌框载体",
+        "怪物通用模板/血条与名称/新版血条位置示意",
+        "怪物通用模板/通用ai元件/行走ai载体",
+        "旧型号机器人改/攻击动作",
+        "旧型号机器人改/普通攻击动作",
+        "旧型号机器人改/死亡",
+        "旧型号机器人改/被击",
+        "旧型号机器人改/走路",
+        "旧型号机器人改/起身",
+        "旧型号机器人改/跑步动作",
+        "旧型号机器人改/静止动作",
+        "阴影"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/原体融合生物/LIBRARY/素材合集-原体融合生物.xml",
+      "symbol": "素材合集-原体融合生物",
+      "sha256": "5140cd839564b2383cf0959d260103277287c2760fd269a9479f51647c7f631a",
+      "frozenBlob": "345fb9b3cd0e023aaca3d516800e26d75b4df988",
+      "linkage": "原体融合生物",
+      "frames": 2,
+      "labels": [],
+      "directReferences": [
+        "敌人-原体融合生物",
+        "阿修罗闪空"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/主角肢体素材/Symbol 6.xml",
+      "symbol": "主角肢体素材/Symbol 6",
+      "sha256": "8b581cc581b026a4b0b707366f49442fcbaf443b03e6cdc7010776e58284ef82",
+      "frozenBlob": "4e4500b3e2f12be9c4cb2176e0dc3445c671f894",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "双枪狂徒/shape/Symbol 5"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/军阀派杂兵/主角动画层/杂兵长枪攻击.xml",
+      "symbol": "军阀派杂兵/主角动画层/杂兵长枪攻击",
+      "sha256": "6325a83de32c4d686eb60b3aa621e878040b6db60d04520dba2da343d5199988",
+      "frozenBlob": "cd16df6259a9571dfe9c4b9615d437dedaabb0ef",
+      "linkage": null,
+      "frames": 71,
+      "labels": [
+        {
+          "label": "长枪射击",
+          "frame": 1,
+          "duration": 11,
+          "line": 7
+        },
+        {
+          "label": "射击",
+          "frame": 12,
+          "duration": 6,
+          "line": 10
+        },
+        {
+          "label": "上射击",
+          "frame": 19,
+          "duration": 7,
+          "line": 16
+        },
+        {
+          "label": "下射击",
+          "frame": 27,
+          "duration": 7,
+          "line": 22
+        },
+        {
+          "label": "结束",
+          "frame": 35,
+          "duration": 7,
+          "line": 28
+        },
+        {
+          "label": "换弹匣",
+          "frame": 42,
+          "duration": 30,
+          "line": 31
+        }
+      ],
+      "directReferences": [
+        "军阀派杂兵/主角肢体素材/Symbol 3",
+        "军阀派杂兵/主角肢体素材/上臂",
+        "军阀派杂兵/主角肢体素材/右大腿",
+        "军阀派杂兵/主角肢体素材/右手",
+        "军阀派杂兵/主角肢体素材/头",
+        "军阀派杂兵/主角肢体素材/小刀",
+        "军阀派杂兵/主角肢体素材/小腿",
+        "军阀派杂兵/主角肢体素材/屁股",
+        "军阀派杂兵/主角肢体素材/左下臂",
+        "军阀派杂兵/主角肢体素材/左大腿",
+        "军阀派杂兵/主角肢体素材/左手",
+        "军阀派杂兵/主角肢体素材/左手臂",
+        "军阀派杂兵/主角肢体素材/手枪2",
+        "军阀派杂兵/主角肢体素材/脚",
+        "军阀派杂兵/主角肢体素材/身体",
+        "军阀派杂兵/主角肢体素材/长枪",
+        "属性标签标志元件/射击许可标签"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/军阀派杂兵/主角肢体素材/Symbol 3.xml",
+      "symbol": "军阀派杂兵/主角肢体素材/Symbol 3",
+      "sha256": "41bd93c2633027d96a77dc1e7871c80c7d4393212dc38854cd7e6bea182397d3",
+      "frozenBlob": "c439a990260e9d9b7078a4b59523a1d93ea7d40b",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/军阀派杂兵/主角肢体素材/上臂.xml",
+      "symbol": "军阀派杂兵/主角肢体素材/上臂",
+      "sha256": "7d9e307d30549e79ebab5194ee3c68fd466ac5f58196ecee07521f2b3194c5a6",
+      "frozenBlob": "c95329a6e48007c3b346515b6a7aa3dde74139e5",
+      "linkage": null,
+      "frames": 2,
+      "labels": [],
+      "directReferences": [
+        "军阀派杂兵/校服相关/男变装-蓝色立领校服上臂",
+        "无AS链接/Symbol 1815"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/军阀派杂兵/主角肢体素材/右大腿.xml",
+      "symbol": "军阀派杂兵/主角肢体素材/右大腿",
+      "sha256": "9be7314e6b08eea383b8b10348865191dcf3ff593bc497192c18aa984122518c",
+      "frozenBlob": "6212f71ab7cacefd9a7d830619ff26964c057f9f",
+      "linkage": null,
+      "frames": 2,
+      "labels": [],
+      "directReferences": [
+        "军阀派杂兵/校服相关/男变装-蓝色校服裤子右大腿",
+        "无AS链接/Symbol 1821"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/军阀派杂兵/主角肢体素材/右手.xml",
+      "symbol": "军阀派杂兵/主角肢体素材/右手",
+      "sha256": "2a76671fceb06f75cc79928d5f427044641eac69729a3972bed8448451e15aa2",
+      "frozenBlob": "8dfe970d9170361a7574af3a4c83bed7ae2f8766",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "军阀派杂兵/sprite/Symbol 70"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/军阀派杂兵/主角肢体素材/头.xml",
+      "symbol": "军阀派杂兵/主角肢体素材/头",
+      "sha256": "4d540f6f294b06c3563a5b745fac04ceb7c1364c21e7b0101dbb88e47a082f8e",
+      "frozenBlob": "23504791fa732084c2feb549d0897ca967c0fee9",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "军阀派杂兵/sprite/男变装-基本脸型"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/军阀派杂兵/主角肢体素材/小刀.xml",
+      "symbol": "军阀派杂兵/主角肢体素材/小刀",
+      "sha256": "eaff4e07a7e7f20d64ab34f2a05f53e606c400514cc4f2f1b9c17c5dcad0d8fb",
+      "frozenBlob": "78015f4b784bb554eca3d8a527ea63328090945f",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "军阀派杂兵/匕首"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/军阀派杂兵/主角肢体素材/小腿.xml",
+      "symbol": "军阀派杂兵/主角肢体素材/小腿",
+      "sha256": "e69c421d3ceaff3c811f7794a0db8eb908edb7db7c3719f3771db51432efbd55",
+      "frozenBlob": "4a0b9902db64ce46bbfe8e7da0baf3fc43f1cc53",
+      "linkage": null,
+      "frames": 2,
+      "labels": [],
+      "directReferences": [
+        "军阀派杂兵/校服相关/男变装-蓝色校服裤子小腿",
+        "无AS链接/Symbol 1819"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/军阀派杂兵/主角肢体素材/屁股.xml",
+      "symbol": "军阀派杂兵/主角肢体素材/屁股",
+      "sha256": "17be6a2efbc98ff4229261bb34f28d7d6cbc9ae1669d48f92d2879ae24308fc3",
+      "frozenBlob": "b92449b68395077aa6ce276626b54a5a00eede4f",
+      "linkage": null,
+      "frames": 2,
+      "labels": [],
+      "directReferences": [
+        "军阀派杂兵/校服相关/男变装-蓝色校服裤子屁股",
+        "无AS链接/Symbol 1825"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/军阀派杂兵/主角肢体素材/左下臂.xml",
+      "symbol": "军阀派杂兵/主角肢体素材/左下臂",
+      "sha256": "f1a8b0a044f421b3ff08a844a9b486a4a6e10bd5e9976796a53c849e2b2f473c",
+      "frozenBlob": "73d40a6406c686055c50a56435f2a1b0ccb16ab8",
+      "linkage": null,
+      "frames": 2,
+      "labels": [],
+      "directReferences": [
+        "军阀派杂兵/校服相关/男变装-蓝色立领校服右下臂",
+        "无AS链接/Symbol 1817"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/军阀派杂兵/主角肢体素材/左大腿.xml",
+      "symbol": "军阀派杂兵/主角肢体素材/左大腿",
+      "sha256": "6bd46649d48c532e4a12f7237fe01a0f02a544f4ec3107e743bd9bf0984d40c3",
+      "frozenBlob": "b5f50238d6b8e28cbb3f8d499eab8d945dfdc62f",
+      "linkage": null,
+      "frames": 2,
+      "labels": [],
+      "directReferences": [
+        "军阀派杂兵/校服相关/男变装-蓝色校服裤子左大腿",
+        "无AS链接/Symbol 1823"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/军阀派杂兵/主角肢体素材/左手.xml",
+      "symbol": "军阀派杂兵/主角肢体素材/左手",
+      "sha256": "73c6cf1f8e8d8f9f2bbf248d329959befa08899c762b708ba03983b2909189da",
+      "frozenBlob": "491c8d33a3dc3cbed62a26d8ed2935071ebf621d",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "军阀派杂兵/sprite/Symbol 24"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/军阀派杂兵/主角肢体素材/左手臂.xml",
+      "symbol": "军阀派杂兵/主角肢体素材/左手臂",
+      "sha256": "b5746eaef2b74685fda4c176d161ecda1f6cb6ef0e26ffe074cc8f78ab0ac083",
+      "frozenBlob": "98db1d19ccf59fbe77c75acace30d29515572be0",
+      "linkage": null,
+      "frames": 2,
+      "labels": [],
+      "directReferences": [
+        "军阀派杂兵/校服相关/男变装-蓝色立领校服左下臂",
+        "无AS链接/Symbol 1811"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/军阀派杂兵/主角肢体素材/手枪2.xml",
+      "symbol": "军阀派杂兵/主角肢体素材/手枪2",
+      "sha256": "ae48c5ed10c35a0a08b4e3a3348a275e3b4326712e007f1f8eb85c17b9deb0cf",
+      "frozenBlob": "b6a02a41bedf5082cfa4ea40bc505c528044980c",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "军阀派杂兵/sprite/Symbol 28"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/军阀派杂兵/主角肢体素材/脚.xml",
+      "symbol": "军阀派杂兵/主角肢体素材/脚",
+      "sha256": "5a876b204bcb8b5f5c12791d318eb697764db9d40196134711f1461ffe572ac6",
+      "frozenBlob": "ca3b25a1f2228947938c26b6110e3bfe637f0ef5",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "军阀派杂兵/待整理防具相关汇总/男变装-黑色条纹运动鞋"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/军阀派杂兵/主角肢体素材/身体.xml",
+      "symbol": "军阀派杂兵/主角肢体素材/身体",
+      "sha256": "5520293d2f1cf16caf913544eef882704d405b035b80659bc822290d7c85c114",
+      "frozenBlob": "680339056b608667c9a6b8da7c526cd69d5001d4",
+      "linkage": null,
+      "frames": 2,
+      "labels": [],
+      "directReferences": [
+        "军阀派杂兵/校服相关/男变装-蓝色立领校服身体",
+        "无AS链接/Symbol 1813"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/军阀派杂兵/主角肢体素材/长枪.xml",
+      "symbol": "军阀派杂兵/主角肢体素材/长枪",
+      "sha256": "cc42a7a5b2b5ff2e77ca53fd5a3539ec3c551f5adb1a0c749d20865c7db394f4",
+      "frozenBlob": "6a8a47fcb46d0c0fa4810e6c4e3e22533df937cd",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "军阀派杂兵/sprite/Symbol 8"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/军阀派杂兵/移动射击动画层/杂兵移动.xml",
+      "symbol": "军阀派杂兵/移动射击动画层/杂兵移动",
+      "sha256": "ca1bd665576c02246e607d50437c3f9ac553edeff5dcba4953c75254c476d3c8",
+      "frozenBlob": "341d040c6fe043323807c70dd4bcd0b6f8124ed3",
+      "linkage": null,
+      "frames": 21,
+      "labels": [],
+      "directReferences": [
+        "军阀派杂兵/主角肢体素材/Symbol 3",
+        "军阀派杂兵/主角肢体素材/上臂",
+        "军阀派杂兵/主角肢体素材/右手",
+        "军阀派杂兵/主角肢体素材/头",
+        "军阀派杂兵/主角肢体素材/屁股",
+        "军阀派杂兵/主角肢体素材/左下臂",
+        "军阀派杂兵/主角肢体素材/左手",
+        "军阀派杂兵/主角肢体素材/左手臂",
+        "军阀派杂兵/主角肢体素材/身体",
+        "军阀派杂兵/主角肢体素材/长枪",
+        "军阀派杂兵/移动射击动画层/长枪-手枪2行走右腿",
+        "军阀派杂兵/移动射击动画层/长枪-手枪行走左腿"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/军阀派杂兵/移动射击动画层/长枪-手枪2行走右腿.xml",
+      "symbol": "军阀派杂兵/移动射击动画层/长枪-手枪2行走右腿",
+      "sha256": "319e33b146550cdd48125ca9d88ac1898869dabb4d4fd92da510149416e75418",
+      "frozenBlob": "6d47cabbc4160d60cbc3146e94a38edf23f1c411",
+      "linkage": null,
+      "frames": 35,
+      "labels": [
+        {
+          "label": "end",
+          "frame": 31,
+          "duration": 5,
+          "line": 13
+        }
+      ],
+      "directReferences": [
+        "军阀派杂兵/主角肢体素材/右大腿",
+        "军阀派杂兵/主角肢体素材/小刀",
+        "军阀派杂兵/主角肢体素材/小腿",
+        "军阀派杂兵/主角肢体素材/脚"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/军阀派杂兵/移动射击动画层/长枪-手枪行走左腿.xml",
+      "symbol": "军阀派杂兵/移动射击动画层/长枪-手枪行走左腿",
+      "sha256": "0701b9d24de836475e641d4665a6906b04ec4a9096aed3fcbf5452817ffbaa75",
+      "frozenBlob": "2d67b5036a2873503f3f724428081751b27fc611",
+      "linkage": null,
+      "frames": 35,
+      "labels": [
+        {
+          "label": "end",
+          "frame": 31,
+          "duration": 5,
+          "line": 13
+        }
+      ],
+      "directReferences": [
+        "军阀派杂兵/主角肢体素材/小腿",
+        "军阀派杂兵/主角肢体素材/左大腿",
+        "军阀派杂兵/主角肢体素材/手枪2",
+        "军阀派杂兵/主角肢体素材/脚"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/军阀派精英/主角动画层/长枪攻击.xml",
+      "symbol": "军阀派精英/主角动画层/长枪攻击",
+      "sha256": "4f0490726192e7893b88550b708816224e49ed629d6a7816dd0e98ebdda430dd",
+      "frozenBlob": "139e05efbe098b591f0336dd5842881bf7400a12",
+      "linkage": null,
+      "frames": 163,
+      "labels": [
+        {
+          "label": "长枪射击",
+          "frame": 1,
+          "duration": 11,
+          "line": 7
+        },
+        {
+          "label": "射击",
+          "frame": 12,
+          "duration": 6,
+          "line": 10
+        },
+        {
+          "label": "上射击",
+          "frame": 19,
+          "duration": 7,
+          "line": 16
+        },
+        {
+          "label": "下射击",
+          "frame": 27,
+          "duration": 7,
+          "line": 22
+        },
+        {
+          "label": "结束",
+          "frame": 35,
+          "duration": 7,
+          "line": 28
+        },
+        {
+          "label": "换弹匣",
+          "frame": 42,
+          "duration": 48,
+          "line": 31
+        }
+      ],
+      "directReferences": [
+        "军阀派精英/sprite/Symbol 135",
+        "军阀派精英/主角肢体素材/Symbol 3",
+        "军阀派精英/主角肢体素材/上臂",
+        "军阀派精英/主角肢体素材/右大腿",
+        "军阀派精英/主角肢体素材/头",
+        "军阀派精英/主角肢体素材/小刀",
+        "军阀派精英/主角肢体素材/小腿",
+        "军阀派精英/主角肢体素材/屁股",
+        "军阀派精英/主角肢体素材/左下臂",
+        "军阀派精英/主角肢体素材/左大腿",
+        "军阀派精英/主角肢体素材/左手臂",
+        "军阀派精英/主角肢体素材/手枪2",
+        "军阀派精英/主角肢体素材/身体",
+        "军阀派精英/主角肢体素材/长枪",
+        "军阀派精英/校服相关/男变装-废城军装手套右手",
+        "军阀派精英/校服相关/男变装-废城军装手套左手",
+        "军阀派精英/校服相关/男变装-废城军装脚",
+        "军阀派精英/移动射击动画层/长枪-手枪2站立右腿",
+        "军阀派精英/移动射击动画层/长枪-手枪2行走右腿",
+        "军阀派精英/移动射击动画层/长枪-手枪站立左腿",
+        "军阀派精英/移动射击动画层/长枪-手枪行走左腿",
+        "属性标签标志元件/射击许可标签"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/军阀派精英/主角肢体素材/Symbol 3.xml",
+      "symbol": "军阀派精英/主角肢体素材/Symbol 3",
+      "sha256": "47d50769bc60f69b21a2beacee7bc7c432bf361e2ae84fee37233aa173223ff8",
+      "frozenBlob": "321dd399ef3141ff526da7d68be8dd81ad1f4f62",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/军阀派精英/主角肢体素材/上臂.xml",
+      "symbol": "军阀派精英/主角肢体素材/上臂",
+      "sha256": "eb3992cd874834a0ab4710e072cc629f17956887c9c68cf363e75d514b00e166",
+      "frozenBlob": "53353c848af3a5ac9aa204b2e99313f72b7dab04",
+      "linkage": null,
+      "frames": 2,
+      "labels": [],
+      "directReferences": [
+        "军阀派精英/校服相关/男变装-废城军装上装上臂"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/军阀派精英/主角肢体素材/右大腿.xml",
+      "symbol": "军阀派精英/主角肢体素材/右大腿",
+      "sha256": "8f2788fb9a7e58597e5d36f2dcc8ecd59fde62dab25bdc1264b35f76a1a1fcbf",
+      "frozenBlob": "61d693c406af8a28c6d04ce81414b7a56e351b56",
+      "linkage": null,
+      "frames": 2,
+      "labels": [],
+      "directReferences": [
+        "军阀派精英/校服相关/男变装-废城军装下装右大腿"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/军阀派精英/主角肢体素材/头.xml",
+      "symbol": "军阀派精英/主角肢体素材/头",
+      "sha256": "5142a4c09ef34a8bb2ee2c598539c775161f09905519df56244431b3c5177873",
+      "frozenBlob": "dd6d3151868c29b35c1400728a3ff3ebd4f6cee2",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "军阀派精英/sprite/男变装-基本脸型",
+        "军阀派精英/黑铁派杂兵素材/4.参考发型/发型-男式-亚麻短发"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/军阀派精英/主角肢体素材/小刀.xml",
+      "symbol": "军阀派精英/主角肢体素材/小刀",
+      "sha256": "53a32b9db8562a2631b881aec2152f506c93e342f1ee76eeca70c48628672c5c",
+      "frozenBlob": "1e553f316d3c194e1efb554fda3f544db3287638",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "军阀派精英/匕首"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/军阀派精英/主角肢体素材/小腿.xml",
+      "symbol": "军阀派精英/主角肢体素材/小腿",
+      "sha256": "a234896b24ea2620468f519ba43d27100fbf7a8d57cca4c02f8dbc00d9826295",
+      "frozenBlob": "1269a297f914098f38a1009cf82784ee67b66234",
+      "linkage": null,
+      "frames": 2,
+      "labels": [],
+      "directReferences": [
+        "军阀派精英/校服相关/男变装-废城军装小腿"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/军阀派精英/主角肢体素材/屁股.xml",
+      "symbol": "军阀派精英/主角肢体素材/屁股",
+      "sha256": "7143657ba42f12fae6eb5214ce39eb3b942a2c9b6477c646b01c1e21c945a0b8",
+      "frozenBlob": "8df1584a150dc9a5ecc739393a425f569b02c60b",
+      "linkage": null,
+      "frames": 2,
+      "labels": [],
+      "directReferences": [
+        "军阀派精英/校服相关/男变装-废城军装屁股"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/军阀派精英/主角肢体素材/左下臂.xml",
+      "symbol": "军阀派精英/主角肢体素材/左下臂",
+      "sha256": "66775cf78ff9cda3d0038a95a955bbc2a8ae170ec79872ae067a8652f080487d",
+      "frozenBlob": "91bc720d42d19a5078f0815904c438c9b46c3043",
+      "linkage": null,
+      "frames": 2,
+      "labels": [],
+      "directReferences": [
+        "军阀派精英/校服相关/男变装-废城防弹军装上装右下臂"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/军阀派精英/主角肢体素材/左大腿.xml",
+      "symbol": "军阀派精英/主角肢体素材/左大腿",
+      "sha256": "920dd1e9622a4bdd744fe694f4ec8c9d58193c7d6d8f07d163cd7efb0f3e9e2a",
+      "frozenBlob": "03e3ab9bc0e21f10068a423b2300d2e44286439b",
+      "linkage": null,
+      "frames": 2,
+      "labels": [],
+      "directReferences": [
+        "军阀派精英/校服相关/男变装-废城军装下装左大腿"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/军阀派精英/主角肢体素材/左手臂.xml",
+      "symbol": "军阀派精英/主角肢体素材/左手臂",
+      "sha256": "201a4140bc8cf423b6547364612914092d944a3f02b73fb9eced4752339ed86b",
+      "frozenBlob": "ce5ca0f66138661bb9575eec96cca15f42cdb8d9",
+      "linkage": null,
+      "frames": 2,
+      "labels": [],
+      "directReferences": [
+        "军阀派精英/校服相关/男变装-废城防弹军装上装左下臂"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/军阀派精英/主角肢体素材/手枪2.xml",
+      "symbol": "军阀派精英/主角肢体素材/手枪2",
+      "sha256": "afec6c1025346fafad6b3f9776f39541df08d7cc39d1e458d7e34c2107d62c19",
+      "frozenBlob": "fdab58eedbdc7f7840ac3ee4e9ce07397fe35c86",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "军阀派精英/sprite/Symbol 28"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/军阀派精英/主角肢体素材/身体.xml",
+      "symbol": "军阀派精英/主角肢体素材/身体",
+      "sha256": "c63e80b6f2ab6e2b0a5d76a8a528c3f60157b5ca10e64fbfcf532a808661aec7",
+      "frozenBlob": "52fe85216a20646c48be698013c122f0ef14c8f6",
+      "linkage": null,
+      "frames": 2,
+      "labels": [],
+      "directReferences": [
+        "军阀派精英/校服相关/男变装-废城军装上装身体"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/军阀派精英/主角肢体素材/长枪.xml",
+      "symbol": "军阀派精英/主角肢体素材/长枪",
+      "sha256": "0033a8a876ba00c75c99ed32db4ae267a02e6ad8578b0ba57dfd6780b78ec58e",
+      "frozenBlob": "5e918948feb2cdb45557a395e815c7f5e36a7e95",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "军阀派精英/sprite/Symbol 8"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/军阀派精英/移动射击动画层/杂兵移动.xml",
+      "symbol": "军阀派精英/移动射击动画层/杂兵移动",
+      "sha256": "18b89f491bd2a12763956a0e28c734fb2a673b3160d50fa0352d13bfe9c3442b",
+      "frozenBlob": "b64e7095e96b63582d44d652e386a9828e61ee4f",
+      "linkage": null,
+      "frames": 21,
+      "labels": [],
+      "directReferences": [
+        "军阀派精英/主角肢体素材/Symbol 3",
+        "军阀派精英/主角肢体素材/上臂",
+        "军阀派精英/主角肢体素材/头",
+        "军阀派精英/主角肢体素材/屁股",
+        "军阀派精英/主角肢体素材/左下臂",
+        "军阀派精英/主角肢体素材/左手臂",
+        "军阀派精英/主角肢体素材/身体",
+        "军阀派精英/主角肢体素材/长枪",
+        "军阀派精英/校服相关/男变装-废城军装手套右手",
+        "军阀派精英/校服相关/男变装-废城军装手套左手",
+        "军阀派精英/移动射击动画层/长枪-手枪2行走右腿",
+        "军阀派精英/移动射击动画层/长枪-手枪行走左腿"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/军阀派精英/移动射击动画层/长枪-手枪2站立右腿.xml",
+      "symbol": "军阀派精英/移动射击动画层/长枪-手枪2站立右腿",
+      "sha256": "df53a7cbbb73a9bfd2a7d2ac0141a8b91b2ba8d9b1b9c7b06f9e3bef20bec6c1",
+      "frozenBlob": "d1fecd0afc5cd1f013b2d0a9e10a830b678ac405",
+      "linkage": null,
+      "frames": 8,
+      "labels": [
+        {
+          "label": "格斗架势",
+          "frame": 1,
+          "duration": 8,
+          "line": 7
+        }
+      ],
+      "directReferences": [
+        "军阀派精英/主角肢体素材/右大腿",
+        "军阀派精英/主角肢体素材/小刀",
+        "军阀派精英/主角肢体素材/小腿",
+        "军阀派精英/校服相关/男变装-废城军装脚"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/军阀派精英/移动射击动画层/长枪-手枪2行走右腿.xml",
+      "symbol": "军阀派精英/移动射击动画层/长枪-手枪2行走右腿",
+      "sha256": "ad2e7f4be6f4fef336099162f7cafcdfe1f4a466db6729f2c507865ba5535dc4",
+      "frozenBlob": "ff2df84cbd7de386b7fd3e85b2218f201bafbc92",
+      "linkage": null,
+      "frames": 35,
+      "labels": [
+        {
+          "label": "end",
+          "frame": 31,
+          "duration": 5,
+          "line": 13
+        }
+      ],
+      "directReferences": [
+        "军阀派精英/主角肢体素材/右大腿",
+        "军阀派精英/主角肢体素材/小刀",
+        "军阀派精英/主角肢体素材/小腿",
+        "军阀派精英/校服相关/男变装-废城军装脚"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/军阀派精英/移动射击动画层/长枪-手枪站立左腿.xml",
+      "symbol": "军阀派精英/移动射击动画层/长枪-手枪站立左腿",
+      "sha256": "dc68e5198829d3f8bb8c5176eb5e4ca40db50ad119ad0c3fa118a9d5b5d8a639",
+      "frozenBlob": "c43eeb835c3dcbb46cf0196ca25fa9d52f3ef98a",
+      "linkage": null,
+      "frames": 8,
+      "labels": [
+        {
+          "label": "格斗架势",
+          "frame": 1,
+          "duration": 8,
+          "line": 7
+        }
+      ],
+      "directReferences": [
+        "军阀派精英/主角肢体素材/小腿",
+        "军阀派精英/主角肢体素材/左大腿",
+        "军阀派精英/主角肢体素材/手枪2",
+        "军阀派精英/校服相关/男变装-废城军装脚"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/军阀派精英/移动射击动画层/长枪-手枪行走左腿.xml",
+      "symbol": "军阀派精英/移动射击动画层/长枪-手枪行走左腿",
+      "sha256": "32d2d4086cd5364c76919b6fdf54fc3e45181f9803a626e1961462999e214afa",
+      "frozenBlob": "d28534927e1e6df4a1f2e461324ffddd2aa7296f",
+      "linkage": null,
+      "frames": 35,
+      "labels": [
+        {
+          "label": "end",
+          "frame": 31,
+          "duration": 5,
+          "line": 13
+        }
+      ],
+      "directReferences": [
+        "军阀派精英/主角肢体素材/小腿",
+        "军阀派精英/主角肢体素材/左大腿",
+        "军阀派精英/主角肢体素材/手枪2",
+        "军阀派精英/校服相关/男变装-废城军装脚"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/双枪狂徒/sprite/双枪射击.xml",
+      "symbol": "双枪狂徒/sprite/双枪射击",
+      "sha256": "4a21178a117011c2bb86dfb713d155ed9caa2e16f65c8439a3b4ae41a3044d85",
+      "frozenBlob": "94b5add3854630a683943455bbb88abc22a4a03b",
+      "linkage": null,
+      "frames": 70,
+      "labels": [
+        {
+          "label": "射击",
+          "frame": 1,
+          "duration": 43,
+          "line": 7
+        },
+        {
+          "label": "踢",
+          "frame": 45,
+          "duration": 26,
+          "line": 13
+        }
+      ],
+      "directReferences": [
+        "主角肢体素材/Symbol 6",
+        "双枪狂徒/Symbol 3",
+        "双枪狂徒/上臂",
+        "双枪狂徒/主角肢体素材/Symbol 6",
+        "双枪狂徒/主角肢体素材/手枪",
+        "双枪狂徒/右大腿",
+        "双枪狂徒/右手",
+        "双枪狂徒/头",
+        "双枪狂徒/小腿",
+        "双枪狂徒/屁股",
+        "双枪狂徒/左下臂",
+        "双枪狂徒/左大腿",
+        "双枪狂徒/左手",
+        "双枪狂徒/左手臂",
+        "双枪狂徒/怪物通用模板/新近战子弹定位元件/近战子弹定位用 副本",
+        "双枪狂徒/手枪2",
+        "双枪狂徒/脚",
+        "双枪狂徒/身体",
+        "属性标签标志元件/刚体标签",
+        "怪物通用模板/新近战子弹定位元件/近战子弹定位用",
+        "近战子弹定位用"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/双枪狂徒/主角动画层/双枪跑.xml",
+      "symbol": "双枪狂徒/主角动画层/双枪跑",
+      "sha256": "f26f0385d261144f3680b1ead21d366834849e9c74f6d0024d4e07a53594193f",
+      "frozenBlob": "8969d9d729406b3122dd5b0df6daa817696dc6d5",
+      "linkage": null,
+      "frames": 22,
+      "labels": [],
+      "directReferences": [
+        "双枪狂徒/Symbol 3",
+        "双枪狂徒/上臂",
+        "双枪狂徒/主角肢体素材/手枪",
+        "双枪狂徒/右大腿",
+        "双枪狂徒/右手",
+        "双枪狂徒/头",
+        "双枪狂徒/小腿",
+        "双枪狂徒/屁股",
+        "双枪狂徒/左下臂",
+        "双枪狂徒/左大腿",
+        "双枪狂徒/左手",
+        "双枪狂徒/左手臂",
+        "双枪狂徒/手枪2",
+        "双枪狂徒/脚",
+        "双枪狂徒/身体"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/双枪狂徒/主角肢体素材/Symbol 6.xml",
+      "symbol": "双枪狂徒/主角肢体素材/Symbol 6",
+      "sha256": "75d0a6c97695f093f625dbcae0129e8c6c14270c19162c7df5f2be1dc6bce43e",
+      "frozenBlob": "f7b13d6f006866c0081b4e56f81279ed9821e6f9",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "双枪狂徒/shape/Symbol 5"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/双枪狂徒/主角肢体素材/手枪.xml",
+      "symbol": "双枪狂徒/主角肢体素材/手枪",
+      "sha256": "1915fbb817717efe3ea692e067a01336a0c374e174e121232678965b557de64f",
+      "frozenBlob": "478fdcda52b19296a207ff2212c40e91b477c9d1",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "双枪狂徒/特殊手枪"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/双枪狂徒/手枪2.xml",
+      "symbol": "双枪狂徒/手枪2",
+      "sha256": "2d97b8361aebdb2ffe6e0979f9bae07631c21a9a5d4f7e5d292fcccf460eae1f",
+      "frozenBlob": "e1ac73711f14819ea64260d1237a7c6f507be1c1",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "双枪狂徒/特殊手枪"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/双枪狂徒/特殊手枪.xml",
+      "symbol": "双枪狂徒/特殊手枪",
+      "sha256": "5988a80b057fd58cfd16b32d29cf6aa1795a910416d12efe9b83ac2c35d62d37",
+      "frozenBlob": "486fcb98490818511f6b19ae21eabf013134cbc5",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "双枪狂徒/诺亚/Symbol 5853",
+        "双枪狂徒/诺亚/Symbol 5856"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/双枪狂徒/移动射击动画层/双枪移动.xml",
+      "symbol": "双枪狂徒/移动射击动画层/双枪移动",
+      "sha256": "bc7d03d33244d9a6a447204779af20631c668a671f51c79569c2783c68507b0a",
+      "frozenBlob": "719cbac41e23d466624db9739a7e0b07a934c5f0",
+      "linkage": null,
+      "frames": 21,
+      "labels": [],
+      "directReferences": [
+        "双枪狂徒/移动射击动画层/待机",
+        "双枪狂徒/移动射击动画层/手枪2-双枪行走左腿",
+        "双枪狂徒/重复项目文件夹/长枪-手枪2行走右腿"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/双枪狂徒/移动射击动画层/待机 复制.xml",
+      "symbol": "双枪狂徒/移动射击动画层/待机 复制",
+      "sha256": "8b2c69ca909f32c08c5a731f7a4e17fab790702cb3402f0fc69867effd1a6de7",
+      "frozenBlob": "6fdf87f654d7a9e557c4f18d79018b522a623bec",
+      "linkage": null,
+      "frames": 20,
+      "labels": [],
+      "directReferences": [
+        "双枪狂徒/Symbol 3",
+        "双枪狂徒/上臂",
+        "双枪狂徒/主角肢体素材/手枪",
+        "双枪狂徒/右大腿",
+        "双枪狂徒/右手",
+        "双枪狂徒/头",
+        "双枪狂徒/小腿",
+        "双枪狂徒/屁股",
+        "双枪狂徒/左下臂",
+        "双枪狂徒/左大腿",
+        "双枪狂徒/左手",
+        "双枪狂徒/左手臂",
+        "双枪狂徒/手枪2",
+        "双枪狂徒/脚",
+        "双枪狂徒/身体"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/双枪狂徒/移动射击动画层/待机.xml",
+      "symbol": "双枪狂徒/移动射击动画层/待机",
+      "sha256": "05419918743e00fb423d716884317a66bd1a48be987aa530e37414d988652107",
+      "frozenBlob": "9810e9b89e784b2af183580e4cab67c624ec342f",
+      "linkage": null,
+      "frames": 20,
+      "labels": [],
+      "directReferences": [
+        "双枪狂徒/重复项目文件夹/上臂",
+        "双枪狂徒/重复项目文件夹/右手",
+        "双枪狂徒/重复项目文件夹/头",
+        "双枪狂徒/重复项目文件夹/屁股",
+        "双枪狂徒/重复项目文件夹/左下臂",
+        "双枪狂徒/重复项目文件夹/左手",
+        "双枪狂徒/重复项目文件夹/左手臂",
+        "双枪狂徒/重复项目文件夹/手枪",
+        "双枪狂徒/重复项目文件夹/手枪2",
+        "双枪狂徒/重复项目文件夹/身体"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/双枪狂徒/移动射击动画层/手枪2-双枪行走左腿.xml",
+      "symbol": "双枪狂徒/移动射击动画层/手枪2-双枪行走左腿",
+      "sha256": "a15c7f72e15f086606f317a77fdae545394c1440ef54a7eece37c7742961f147",
+      "frozenBlob": "b18b9820b70ec5e07fe5c246cd9f5f4eda096634",
+      "linkage": null,
+      "frames": 22,
+      "labels": [
+        {
+          "label": "end",
+          "frame": 22,
+          "duration": 1,
+          "line": 10
+        }
+      ],
+      "directReferences": [
+        "双枪狂徒/重复项目文件夹/Symbol 3",
+        "双枪狂徒/重复项目文件夹/小腿",
+        "双枪狂徒/重复项目文件夹/左大腿",
+        "双枪狂徒/重复项目文件夹/脚"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/双枪狂徒/重复项目文件夹/手枪.xml",
+      "symbol": "双枪狂徒/重复项目文件夹/手枪",
+      "sha256": "88fc56bdff7ae5d33b5d414449ae8b6fb3ee1cd40a30f97c9fdee84204465ebe",
+      "frozenBlob": "ee3855f065f5ddfaa97a6f3944af50275a53f06d",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "双枪狂徒/重复项目文件夹/特殊手枪"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/双枪狂徒/重复项目文件夹/手枪2.xml",
+      "symbol": "双枪狂徒/重复项目文件夹/手枪2",
+      "sha256": "869c6f616a72073963463e545b737780245153fb30587c2102a37647c7178718",
+      "frozenBlob": "241e16a18f838972e5296cdf88465641299df805",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "双枪狂徒/重复项目文件夹/特殊手枪"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/双枪狂徒/重复项目文件夹/特殊手枪.xml",
+      "symbol": "双枪狂徒/重复项目文件夹/特殊手枪",
+      "sha256": "a364af6a90513e803b3eb5c9cae3f91f552bffe4e52ffbdc0b15533c0da47af2",
+      "frozenBlob": "019a4767f7f3f18ee40737d3334d859c467f7e98",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "双枪狂徒/重复项目文件夹/Symbol 5853",
+        "双枪狂徒/重复项目文件夹/Symbol 5856"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/双枪狂徒/重复项目文件夹/长枪-手枪2行走右腿.xml",
+      "symbol": "双枪狂徒/重复项目文件夹/长枪-手枪2行走右腿",
+      "sha256": "c0b86374386626eb0d5057b52f0cfc6c7dbdd0a5aa7f7848028e8d7e01aa556d",
+      "frozenBlob": "870901c2766c2f3c37143fe79fb1fc41d1680ae5",
+      "linkage": null,
+      "frames": 22,
+      "labels": [
+        {
+          "label": "end",
+          "frame": 22,
+          "duration": 1,
+          "line": 10
+        }
+      ],
+      "directReferences": [
+        "双枪狂徒/重复项目文件夹/右大腿",
+        "双枪狂徒/重复项目文件夹/小腿",
+        "双枪狂徒/重复项目文件夹/脚"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/大学人员.xml",
+      "symbol": "大学人员",
+      "sha256": "bc3522b8c8f60367d906b4c4dd40ce9ed40cc97f99624c946e2e0d4a8b4355d6",
+      "frozenBlob": "c2f40f90315386cd986e55df33c02858ee7bd386",
+      "linkage": "大学人员",
+      "frames": 2,
+      "labels": [],
+      "directReferences": [
+        "敌人动画合集/敌人-军阀派学员",
+        "敌人动画合集/敌人-剑道社社员",
+        "敌人动画合集/敌人-大学军校生",
+        "敌人动画合集/敌人-诺亚圣战军",
+        "敌人动画合集/敌人-诺亚虔信者",
+        "敌人动画合集/敌人-黑铁派学员"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/属性标签标志元件/射击许可标签.xml",
+      "symbol": "属性标签标志元件/射击许可标签",
+      "sha256": "77bfd656b61741ef803b406fec2c663b51e6ef6a73a89ffd1c3c6eca18d99a09",
+      "frozenBlob": "165f93666cdc87ed9573bfc994baaea9be14d632",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/敌人动画合集/敌人-军阀派学员.xml",
+      "symbol": "敌人动画合集/敌人-军阀派学员",
+      "sha256": "2bf844432fae8da5f219495c4280b75d6d0586e44b7e9b6dd8ac6f40e9c0064a",
+      "frozenBlob": "6bbb046373593783400291e6e7454afebe07f0a5",
+      "linkage": "敌人-军阀派学员",
+      "frames": 121,
+      "labels": [
+        {
+          "label": "长枪站立",
+          "frame": 2,
+          "duration": 8,
+          "line": 10
+        },
+        {
+          "label": "长枪行走",
+          "frame": 10,
+          "duration": 10,
+          "line": 13
+        },
+        {
+          "label": "长枪跑",
+          "frame": 20,
+          "duration": 10,
+          "line": 16
+        },
+        {
+          "label": "空手跳",
+          "frame": 30,
+          "duration": 6,
+          "line": 19
+        },
+        {
+          "label": "近战",
+          "frame": 38,
+          "duration": 4,
+          "line": 25
+        },
+        {
+          "label": "长枪攻击",
+          "frame": 42,
+          "duration": 10,
+          "line": 28
+        },
+        {
+          "label": "拾取",
+          "frame": 52,
+          "duration": 6,
+          "line": 31
+        },
+        {
+          "label": "躲闪",
+          "frame": 62,
+          "duration": 6,
+          "line": 37
+        },
+        {
+          "label": "被击",
+          "frame": 72,
+          "duration": 8,
+          "line": 43
+        },
+        {
+          "label": "击倒",
+          "frame": 80,
+          "duration": 9,
+          "line": 46
+        },
+        {
+          "label": "倒地",
+          "frame": 89,
+          "duration": 7,
+          "line": 49
+        },
+        {
+          "label": "被投",
+          "frame": 96,
+          "duration": 9,
+          "line": 52
+        },
+        {
+          "label": "血腥死",
+          "frame": 105,
+          "duration": 16,
+          "line": 55
+        },
+        {
+          "label": "消失",
+          "frame": 121,
+          "duration": 1,
+          "line": 58
+        }
+      ],
+      "directReferences": [
+        "军阀派杂兵/sprite/Symbol 627",
+        "军阀派杂兵/sprite/军阀平a",
+        "军阀派杂兵/sprite/军阀杂兵被击",
+        "军阀派杂兵/sprite/军阀杂兵起身",
+        "军阀派杂兵/sprite/军阀死亡",
+        "军阀派杂兵/sprite/待机动作",
+        "军阀派杂兵/sprite/被击飞击倒",
+        "军阀派杂兵/主角动画层/杂兵长枪攻击",
+        "军阀派杂兵/怪物通用模板/area框/hitbox-area框载体",
+        "军阀派杂兵/怪物通用模板/area框/索敌框载体",
+        "军阀派杂兵/怪物通用模板/血条与名称/新版血条位置示意",
+        "军阀派杂兵/怪物通用模板/通用ai元件/思考标签",
+        "军阀派杂兵/怪物通用模板/通用ai元件/行走ai载体",
+        "军阀派杂兵/移动射击动画层/杂兵移动"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/敌人动画合集/敌人-剑道社社员.xml",
+      "symbol": "敌人动画合集/敌人-剑道社社员",
+      "sha256": "da2e9022bc7fd3accb5f1286794579c0d4bfbbffda0c684069c40cb4db313a1f",
+      "frozenBlob": "238149915b87dc55103deb942b484e84fb895e9e",
+      "linkage": "敌人-剑道社社员",
+      "frames": 121,
+      "labels": [
+        {
+          "label": "空手站立",
+          "frame": 2,
+          "duration": 5,
+          "line": 10
+        },
+        {
+          "label": "空手行走",
+          "frame": 10,
+          "duration": 7,
+          "line": 16
+        },
+        {
+          "label": "空手跑",
+          "frame": 20,
+          "duration": 6,
+          "line": 22
+        },
+        {
+          "label": "空手跳",
+          "frame": 30,
+          "duration": 6,
+          "line": 28
+        },
+        {
+          "label": "近战",
+          "frame": 38,
+          "duration": 3,
+          "line": 34
+        },
+        {
+          "label": "空手攻击",
+          "frame": 42,
+          "duration": 7,
+          "line": 40
+        },
+        {
+          "label": "拾取",
+          "frame": 52,
+          "duration": 6,
+          "line": 46
+        },
+        {
+          "label": "躲闪",
+          "frame": 62,
+          "duration": 6,
+          "line": 52
+        },
+        {
+          "label": "被击",
+          "frame": 72,
+          "duration": 4,
+          "line": 58
+        },
+        {
+          "label": "击倒",
+          "frame": 80,
+          "duration": 5,
+          "line": 64
+        },
+        {
+          "label": "倒地",
+          "frame": 89,
+          "duration": 4,
+          "line": 70
+        },
+        {
+          "label": "被投",
+          "frame": 96,
+          "duration": 5,
+          "line": 76
+        },
+        {
+          "label": "血腥死",
+          "frame": 105,
+          "duration": 8,
+          "line": 82
+        },
+        {
+          "label": "消失",
+          "frame": 121,
+          "duration": 1,
+          "line": 88
+        }
+      ],
+      "directReferences": [
+        "黑铁派精英/sprite/Symbol 136",
+        "黑铁派精英/sprite/精英平a",
+        "黑铁派精英/sprite/精英待机",
+        "黑铁派精英/sprite/精英技能",
+        "黑铁派精英/sprite/精英死亡",
+        "黑铁派精英/sprite/精英走路",
+        "黑铁派精英/sprite/精英跑",
+        "黑铁派精英/sprite/黑铁杂兵被击",
+        "黑铁派精英/怪物通用模板/area框/hitbox-area框载体",
+        "黑铁派精英/怪物通用模板/area框/索敌框载体",
+        "黑铁派精英/怪物通用模板/血条与名称/新版血条位置示意",
+        "黑铁派精英/怪物通用模板/通用ai元件/思考标签",
+        "黑铁派精英/怪物通用模板/通用ai元件/行走ai载体"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/敌人动画合集/敌人-大学军校生.xml",
+      "symbol": "敌人动画合集/敌人-大学军校生",
+      "sha256": "315450f04a93a19ba78e105d2011e193d416b12d0286f52d2fdc5bc06c41787c",
+      "frozenBlob": "469e1ded6f7a8d657aafa89343a6ccd1bacc7ba7",
+      "linkage": "敌人-大学军校生",
+      "frames": 121,
+      "labels": [
+        {
+          "label": "长枪站立",
+          "frame": 2,
+          "duration": 8,
+          "line": 10
+        },
+        {
+          "label": "长枪行走",
+          "frame": 10,
+          "duration": 10,
+          "line": 13
+        },
+        {
+          "label": "长枪跑",
+          "frame": 20,
+          "duration": 10,
+          "line": 16
+        },
+        {
+          "label": "空手跳",
+          "frame": 30,
+          "duration": 6,
+          "line": 19
+        },
+        {
+          "label": "近战",
+          "frame": 38,
+          "duration": 4,
+          "line": 25
+        },
+        {
+          "label": "长枪攻击",
+          "frame": 42,
+          "duration": 7,
+          "line": 28
+        },
+        {
+          "label": "拾取",
+          "frame": 52,
+          "duration": 6,
+          "line": 34
+        },
+        {
+          "label": "躲闪",
+          "frame": 62,
+          "duration": 6,
+          "line": 40
+        },
+        {
+          "label": "被击",
+          "frame": 72,
+          "duration": 4,
+          "line": 46
+        },
+        {
+          "label": "击倒",
+          "frame": 80,
+          "duration": 5,
+          "line": 52
+        },
+        {
+          "label": "倒地",
+          "frame": 89,
+          "duration": 4,
+          "line": 58
+        },
+        {
+          "label": "被投",
+          "frame": 96,
+          "duration": 5,
+          "line": 64
+        },
+        {
+          "label": "血腥死",
+          "frame": 105,
+          "duration": 8,
+          "line": 70
+        },
+        {
+          "label": "消失",
+          "frame": 121,
+          "duration": 1,
+          "line": 76
+        }
+      ],
+      "directReferences": [
+        "军阀派精英/sprite/Symbol 627",
+        "军阀派精英/sprite/军阀平a",
+        "军阀派精英/sprite/军阀杂兵被击",
+        "军阀派精英/sprite/军阀死亡",
+        "军阀派精英/sprite/军阀精英击飞",
+        "军阀派精英/sprite/待机动作",
+        "军阀派精英/主角动画层/长枪攻击",
+        "军阀派精英/怪物通用模板/area框/hitbox-area框载体",
+        "军阀派精英/怪物通用模板/area框/索敌框载体",
+        "军阀派精英/怪物通用模板/血条与名称/新版血条位置示意",
+        "军阀派精英/怪物通用模板/通用ai元件/思考标签",
+        "军阀派精英/怪物通用模板/通用ai元件/行走ai载体",
+        "军阀派精英/移动射击动画层/杂兵移动"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/敌人动画合集/敌人-诺亚圣战军.xml",
+      "symbol": "敌人动画合集/敌人-诺亚圣战军",
+      "sha256": "13c8ed73453cf3a2abcefc9dbd40cd921535f65810babb1af19fcfcb2c938334",
+      "frozenBlob": "9591bc3403e0dcaaa32b89c4887644dde634c175",
+      "linkage": "敌人-诺亚圣战军",
+      "frames": 121,
+      "labels": [
+        {
+          "label": "空手站立",
+          "frame": 2,
+          "duration": 5,
+          "line": 10
+        },
+        {
+          "label": "空手行走",
+          "frame": 10,
+          "duration": 7,
+          "line": 16
+        },
+        {
+          "label": "空手跑",
+          "frame": 20,
+          "duration": 6,
+          "line": 22
+        },
+        {
+          "label": "空手跳",
+          "frame": 30,
+          "duration": 6,
+          "line": 28
+        },
+        {
+          "label": "近战",
+          "frame": 38,
+          "duration": 3,
+          "line": 34
+        },
+        {
+          "label": "空手攻击",
+          "frame": 42,
+          "duration": 7,
+          "line": 40
+        },
+        {
+          "label": "拾取",
+          "frame": 52,
+          "duration": 6,
+          "line": 46
+        },
+        {
+          "label": "躲闪",
+          "frame": 62,
+          "duration": 6,
+          "line": 52
+        },
+        {
+          "label": "被击",
+          "frame": 72,
+          "duration": 4,
+          "line": 58
+        },
+        {
+          "label": "击倒",
+          "frame": 80,
+          "duration": 5,
+          "line": 64
+        },
+        {
+          "label": "倒地",
+          "frame": 89,
+          "duration": 4,
+          "line": 70
+        },
+        {
+          "label": "被投",
+          "frame": 96,
+          "duration": 5,
+          "line": 76
+        },
+        {
+          "label": "血腥死",
+          "frame": 105,
+          "duration": 8,
+          "line": 82
+        },
+        {
+          "label": "消失",
+          "frame": 121,
+          "duration": 1,
+          "line": 88
+        }
+      ],
+      "directReferences": [
+        "双枪狂徒/怪物通用模板/通用ai元件/行走ai载体",
+        "长枪小登/sprite/Symbol 627",
+        "长枪小登/sprite/军阀平a",
+        "长枪小登/sprite/军阀杂兵被击",
+        "长枪小登/sprite/军阀死亡",
+        "长枪小登/sprite/军阀精英击飞",
+        "长枪小登/sprite/待机动作",
+        "长枪小登/主角动画层/长枪攻击",
+        "长枪小登/怪物通用模板/area框/hitbox-area框载体",
+        "长枪小登/怪物通用模板/area框/索敌框载体",
+        "长枪小登/怪物通用模板/血条与名称/新版血条位置示意",
+        "长枪小登/怪物通用模板/通用ai元件/思考标签",
+        "长枪小登/移动射击动画层/杂兵移动"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/敌人动画合集/敌人-诺亚虔信者.xml",
+      "symbol": "敌人动画合集/敌人-诺亚虔信者",
+      "sha256": "428b3ff23074ec7bd057d6f7137efb1027774c22bcf473221a2e6be5ff0465cb",
+      "frozenBlob": "91e4c4c79ee16d3dece258d5302f941162dd15b9",
+      "linkage": "敌人-诺亚虔信者",
+      "frames": 121,
+      "labels": [
+        {
+          "label": "空手站立",
+          "frame": 2,
+          "duration": 5,
+          "line": 10
+        },
+        {
+          "label": "空手行走",
+          "frame": 10,
+          "duration": 7,
+          "line": 16
+        },
+        {
+          "label": "空手跑",
+          "frame": 20,
+          "duration": 6,
+          "line": 22
+        },
+        {
+          "label": "空手跳",
+          "frame": 30,
+          "duration": 6,
+          "line": 28
+        },
+        {
+          "label": "近战",
+          "frame": 38,
+          "duration": 3,
+          "line": 34
+        },
+        {
+          "label": "空手攻击",
+          "frame": 42,
+          "duration": 7,
+          "line": 40
+        },
+        {
+          "label": "拾取",
+          "frame": 52,
+          "duration": 6,
+          "line": 46
+        },
+        {
+          "label": "躲闪",
+          "frame": 62,
+          "duration": 6,
+          "line": 52
+        },
+        {
+          "label": "被击",
+          "frame": 72,
+          "duration": 4,
+          "line": 58
+        },
+        {
+          "label": "击倒",
+          "frame": 80,
+          "duration": 5,
+          "line": 64
+        },
+        {
+          "label": "倒地",
+          "frame": 89,
+          "duration": 4,
+          "line": 70
+        },
+        {
+          "label": "被投",
+          "frame": 96,
+          "duration": 5,
+          "line": 76
+        },
+        {
+          "label": "血腥死",
+          "frame": 105,
+          "duration": 8,
+          "line": 82
+        },
+        {
+          "label": "消失",
+          "frame": 121,
+          "duration": 1,
+          "line": 88
+        }
+      ],
+      "directReferences": [
+        "双枪狂徒/sprite/Symbol 136",
+        "双枪狂徒/sprite/Symbol 825",
+        "双枪狂徒/sprite/双枪射击",
+        "双枪狂徒/sprite/平a",
+        "双枪狂徒/主角动画层/双枪跑",
+        "双枪狂徒/怪物通用模板/area框/hitbox-area框载体",
+        "双枪狂徒/怪物通用模板/area框/索敌框载体",
+        "双枪狂徒/怪物通用模板/血条与名称/新版血条位置示意",
+        "双枪狂徒/怪物通用模板/通用ai元件/思考标签",
+        "双枪狂徒/怪物通用模板/通用ai元件/行走ai载体",
+        "双枪狂徒/移动射击动画层/双枪移动",
+        "双枪狂徒/移动射击动画层/待机 复制"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/敌人动画合集/敌人-黑铁派学员.xml",
+      "symbol": "敌人动画合集/敌人-黑铁派学员",
+      "sha256": "14076cc3a226ec8147f5815b430cd34b2e0414e152df975bcb4b48426d58ae6a",
+      "frozenBlob": "b7fadd3e14dba345d2c874eb02d290ec8d1477f8",
+      "linkage": "敌人-黑铁派学员",
+      "frames": 121,
+      "labels": [
+        {
+          "label": "空手站立",
+          "frame": 2,
+          "duration": 8,
+          "line": 10
+        },
+        {
+          "label": "空手行走",
+          "frame": 10,
+          "duration": 10,
+          "line": 13
+        },
+        {
+          "label": "空手跑",
+          "frame": 20,
+          "duration": 10,
+          "line": 16
+        },
+        {
+          "label": "空手跳",
+          "frame": 30,
+          "duration": 8,
+          "line": 19
+        },
+        {
+          "label": "近战",
+          "frame": 38,
+          "duration": 4,
+          "line": 22
+        },
+        {
+          "label": "空手攻击",
+          "frame": 42,
+          "duration": 10,
+          "line": 25
+        },
+        {
+          "label": "拾取",
+          "frame": 52,
+          "duration": 6,
+          "line": 28
+        },
+        {
+          "label": "躲闪",
+          "frame": 62,
+          "duration": 6,
+          "line": 34
+        },
+        {
+          "label": "被击",
+          "frame": 72,
+          "duration": 4,
+          "line": 40
+        },
+        {
+          "label": "击倒",
+          "frame": 80,
+          "duration": 5,
+          "line": 46
+        },
+        {
+          "label": "倒地",
+          "frame": 89,
+          "duration": 4,
+          "line": 52
+        },
+        {
+          "label": "被投",
+          "frame": 96,
+          "duration": 5,
+          "line": 58
+        },
+        {
+          "label": "血腥死",
+          "frame": 105,
+          "duration": 8,
+          "line": 64
+        },
+        {
+          "label": "消失",
+          "frame": 121,
+          "duration": 1,
+          "line": 70
+        }
+      ],
+      "directReferences": [
+        "黑铁派杂兵/sprite/Symbol 144",
+        "黑铁派杂兵/sprite/兵器待机",
+        "黑铁派杂兵/sprite/兵器走路",
+        "黑铁派杂兵/sprite/兵器跑",
+        "黑铁派杂兵/sprite/平a",
+        "黑铁派杂兵/sprite/杂兵技能",
+        "黑铁派杂兵/sprite/杂兵死亡",
+        "黑铁派杂兵/sprite/黑铁杂兵击飞",
+        "黑铁派杂兵/sprite/黑铁杂兵被击",
+        "黑铁派杂兵/怪物通用模板/area框/hitbox-area框载体",
+        "黑铁派杂兵/怪物通用模板/area框/索敌框载体",
+        "黑铁派杂兵/怪物通用模板/血条与名称/新版血条位置示意",
+        "黑铁派杂兵/怪物通用模板/通用ai元件/思考标签",
+        "黑铁派杂兵/怪物通用模板/通用ai元件/行走ai载体"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/长枪小登/主角动画层/长枪攻击.xml",
+      "symbol": "长枪小登/主角动画层/长枪攻击",
+      "sha256": "4a29a3e525dc9a00b43e4fc8eb7cec44418f869874989c3d0da7b81bfb5382f3",
+      "frozenBlob": "bab50f36e62fd385f32ca4daf4c24615b1b8c317",
+      "linkage": null,
+      "frames": 90,
+      "labels": [
+        {
+          "label": "有榴弹！！！",
+          "frame": 13,
+          "duration": 78,
+          "line": 10
+        },
+        {
+          "label": "射击",
+          "frame": 12,
+          "duration": 6,
+          "line": 23
+        },
+        {
+          "label": "上射击",
+          "frame": 19,
+          "duration": 7,
+          "line": 29
+        },
+        {
+          "label": "下射击",
+          "frame": 27,
+          "duration": 7,
+          "line": 35
+        },
+        {
+          "label": "结束",
+          "frame": 35,
+          "duration": 7,
+          "line": 41
+        },
+        {
+          "label": "换弹夹",
+          "frame": 45,
+          "duration": 6,
+          "line": 47
+        }
+      ],
+      "directReferences": [
+        "长枪小登/sprite/Symbol 135",
+        "长枪小登/sprite/Symbol 630",
+        "长枪小登/主角肢体素材/Symbol 3",
+        "长枪小登/主角肢体素材/上臂",
+        "长枪小登/主角肢体素材/右大腿",
+        "长枪小登/主角肢体素材/右手",
+        "长枪小登/主角肢体素材/头",
+        "长枪小登/主角肢体素材/小腿",
+        "长枪小登/主角肢体素材/屁股",
+        "长枪小登/主角肢体素材/左下臂",
+        "长枪小登/主角肢体素材/左大腿",
+        "长枪小登/主角肢体素材/左手",
+        "长枪小登/主角肢体素材/左手臂",
+        "长枪小登/主角肢体素材/手枪2",
+        "长枪小登/主角肢体素材/脚",
+        "长枪小登/主角肢体素材/身体",
+        "长枪小登/小刀",
+        "长枪小登/长枪"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/长枪小登/主角肢体素材/Symbol 3.xml",
+      "symbol": "长枪小登/主角肢体素材/Symbol 3",
+      "sha256": "e53aee9e0ed58c149eb4624850729662e903e1413b41f33dd4b3cc8b7a9d03cb",
+      "frozenBlob": "71eb4c02ed30e8923a8c46d605c0ef375584fa5c",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/长枪小登/主角肢体素材/上臂.xml",
+      "symbol": "长枪小登/主角肢体素材/上臂",
+      "sha256": "21d0c6143d61e3ac0a291ccb25979dcb3b30cf6619a85a5ef705545abb02dcd6",
+      "frozenBlob": "c8e275bc9b408e96363932b2d9828eb45d880d41",
+      "linkage": null,
+      "frames": 2,
+      "labels": [],
+      "directReferences": [
+        "3.防具/04.科技潜入/女变装-科技潜入上装上臂",
+        "3.防具/04.科技潜入/男变装-科技潜入上装上臂"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/长枪小登/主角肢体素材/右大腿.xml",
+      "symbol": "长枪小登/主角肢体素材/右大腿",
+      "sha256": "84f425f85452e1720c81177ae072a6192f8461ac14616bc9a429dbc309e36785",
+      "frozenBlob": "70e61e65b5e441fcd4146011dc968d665468f4ce",
+      "linkage": null,
+      "frames": 2,
+      "labels": [],
+      "directReferences": [
+        "3.防具/04.科技潜入/女变装-科技潜入裤子右大腿",
+        "3.防具/04.科技潜入/男变装-科技潜入裤子右大腿"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/长枪小登/主角肢体素材/右手.xml",
+      "symbol": "长枪小登/主角肢体素材/右手",
+      "sha256": "a728e4b38fd7178465c5d7d4c90b28cddbd3d3bbc162c6ace7845a30fe55c017",
+      "frozenBlob": "2f4523f5fe9ec65e1fb51efd5ccb31f235dfd934",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "3.防具/04.科技潜入/男变装-科技潜入手套右手"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/长枪小登/主角肢体素材/头.xml",
+      "symbol": "长枪小登/主角肢体素材/头",
+      "sha256": "bbacf20361a8144bac587dfe621576c947a669635b2a42cb49f977174fb62062",
+      "frozenBlob": "9254b458cf19400934008d44631deda080c5b945",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "3.防具/04.科技潜入/男变装-科技潜入头盔"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/长枪小登/主角肢体素材/小腿.xml",
+      "symbol": "长枪小登/主角肢体素材/小腿",
+      "sha256": "397cc2a4e5b7d9ea729d1b6b6fab10a2a4d2a126b605c1ece5567d8f90d0779b",
+      "frozenBlob": "ec829b4c1940ac0f85085f04e27b26bc8a04e1b1",
+      "linkage": null,
+      "frames": 2,
+      "labels": [],
+      "directReferences": [
+        "3.防具/04.科技潜入/女变装-科技潜入裤子小腿",
+        "3.防具/04.科技潜入/男变装-科技潜入裤子小腿"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/长枪小登/主角肢体素材/屁股.xml",
+      "symbol": "长枪小登/主角肢体素材/屁股",
+      "sha256": "ae71183fff3df7d256230914228d5303bf17776c59961127e0e7599430513656",
+      "frozenBlob": "92955f768b91cddc357aa463db00c64a1c4b0944",
+      "linkage": null,
+      "frames": 2,
+      "labels": [],
+      "directReferences": [
+        "3.防具/04.科技潜入/女变装-科技潜入裤子屁股",
+        "3.防具/04.科技潜入/男变装-科技潜入裤子屁股"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/长枪小登/主角肢体素材/左下臂.xml",
+      "symbol": "长枪小登/主角肢体素材/左下臂",
+      "sha256": "dbfb8fc8abd79a3878aa53f498fc7b4b8fb8fa75dfeac4187861e1d7e0fe3978",
+      "frozenBlob": "4afd96c2ca1c84ab502a04a501aa201a7b188d97",
+      "linkage": null,
+      "frames": 2,
+      "labels": [],
+      "directReferences": [
+        "3.防具/04.科技潜入/女变装-科技潜入上装右下臂",
+        "3.防具/04.科技潜入/男变装-科技潜入上装右下臂"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/长枪小登/主角肢体素材/左大腿.xml",
+      "symbol": "长枪小登/主角肢体素材/左大腿",
+      "sha256": "d0a9d699cdb764196f2dd1ddbfb0f2f45a8849406770ed77ea16f270e6a55364",
+      "frozenBlob": "39a23a01cc1cdc757abd4440ffcd9874359640f9",
+      "linkage": null,
+      "frames": 2,
+      "labels": [],
+      "directReferences": [
+        "3.防具/04.科技潜入/女变装-科技潜入裤子左大腿",
+        "3.防具/04.科技潜入/男变装-科技潜入裤子左大腿"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/长枪小登/主角肢体素材/左手.xml",
+      "symbol": "长枪小登/主角肢体素材/左手",
+      "sha256": "fa1a9a3107c855746ba19024603092f621db4cbd82b49e4e142bbbc3332af656",
+      "frozenBlob": "2f63421e161ee9b9cc5a798bd3302e62e31c9e61",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "3.防具/04.科技潜入/男变装-科技潜入手套左手"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/长枪小登/主角肢体素材/左手臂.xml",
+      "symbol": "长枪小登/主角肢体素材/左手臂",
+      "sha256": "fb050e8c4f3e09b7e0698c755428fde0ea9f28b0e8229ac2520120bcc11a11f6",
+      "frozenBlob": "d6ada9ee02f92595bee1fce4bd31cda588657270",
+      "linkage": null,
+      "frames": 2,
+      "labels": [],
+      "directReferences": [
+        "3.防具/04.科技潜入/女变装-科技潜入上装左下臂",
+        "3.防具/04.科技潜入/男变装-科技潜入上装左下臂"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/长枪小登/主角肢体素材/手枪2.xml",
+      "symbol": "长枪小登/主角肢体素材/手枪2",
+      "sha256": "b20d480f0a25afdf6f75ee21514a30e296b200a9767088670467ec376825671e",
+      "frozenBlob": "82ceb9d2bead3431c58c62d0ed42ce44466814e6",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "长枪小登/sprite/Symbol 28"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/长枪小登/主角肢体素材/脚.xml",
+      "symbol": "长枪小登/主角肢体素材/脚",
+      "sha256": "209f447a85c919c6e3892f5951ac4e8e9fed0747e02637b0033a9917a754a3f5",
+      "frozenBlob": "2391713458140752343fb449e991051647b0f62e",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "3.防具/04.科技潜入/男变装-科技潜入靴"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/长枪小登/主角肢体素材/身体.xml",
+      "symbol": "长枪小登/主角肢体素材/身体",
+      "sha256": "2c7e83e113da4d3898807d2ae3685764f000df1ec31de33b7baf0006d5900c93",
+      "frozenBlob": "eb938781a2122c550e1af4b0da821e4174eecb92",
+      "linkage": null,
+      "frames": 2,
+      "labels": [],
+      "directReferences": [
+        "3.防具/04.科技潜入/女变装-科技潜入上装身体",
+        "3.防具/04.科技潜入/男变装-科技潜入上装身体"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/长枪小登/移动射击动画层/杂兵移动.xml",
+      "symbol": "长枪小登/移动射击动画层/杂兵移动",
+      "sha256": "96254f0f1d41b1887b012d545fc4053922b03b8b408d15b944d77caa726be4e3",
+      "frozenBlob": "afe25bb711d9277aef4c94c718ee04b025435e3a",
+      "linkage": null,
+      "frames": 21,
+      "labels": [],
+      "directReferences": [
+        "长枪小登/主角肢体素材/上臂",
+        "长枪小登/主角肢体素材/右手",
+        "长枪小登/主角肢体素材/头",
+        "长枪小登/主角肢体素材/屁股",
+        "长枪小登/主角肢体素材/左下臂",
+        "长枪小登/主角肢体素材/左手",
+        "长枪小登/主角肢体素材/左手臂",
+        "长枪小登/主角肢体素材/身体",
+        "长枪小登/移动射击动画层/长枪-手枪2行走右腿",
+        "长枪小登/移动射击动画层/长枪-手枪行走左腿",
+        "长枪小登/长枪"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/长枪小登/移动射击动画层/长枪-手枪2行走右腿.xml",
+      "symbol": "长枪小登/移动射击动画层/长枪-手枪2行走右腿",
+      "sha256": "c438349c5e10599fec1fe0e7d694055244b6088f4e5686c24bf6df97727d532e",
+      "frozenBlob": "c8334b09d2c28e2d866307f77494275310aca02e",
+      "linkage": null,
+      "frames": 35,
+      "labels": [
+        {
+          "label": "end",
+          "frame": 31,
+          "duration": 5,
+          "line": 13
+        }
+      ],
+      "directReferences": [
+        "长枪小登/主角肢体素材/右大腿",
+        "长枪小登/主角肢体素材/小腿",
+        "长枪小登/主角肢体素材/脚",
+        "长枪小登/小刀"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/长枪小登/移动射击动画层/长枪-手枪行走左腿.xml",
+      "symbol": "长枪小登/移动射击动画层/长枪-手枪行走左腿",
+      "sha256": "c1e1f7619b4b73caca93807be7b217a7a860d66132d530cea2c5b4f3a665c623",
+      "frozenBlob": "6f8818ddb5d4ba42a7edf10dc7dff752bed336c7",
+      "linkage": null,
+      "frames": 35,
+      "labels": [
+        {
+          "label": "end",
+          "frame": 31,
+          "duration": 5,
+          "line": 13
+        }
+      ],
+      "directReferences": [
+        "长枪小登/主角肢体素材/小腿",
+        "长枪小登/主角肢体素材/左大腿",
+        "长枪小登/主角肢体素材/手枪2",
+        "长枪小登/主角肢体素材/脚"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/长枪小登/诺亚长枪枪身.xml",
+      "symbol": "长枪小登/诺亚长枪枪身",
+      "sha256": "22d06c271cc056089d7707ee9c4ec622956d1acb15412a8894341eaa208ce9d9",
+      "frozenBlob": "005cbb328a4112e30bf18d4e3171b22762653149",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/大学人员/LIBRARY/长枪小登/长枪.xml",
+      "symbol": "长枪小登/长枪",
+      "sha256": "4e1a01c095bef875d52ba72e32bbb159a12943333a9e8dfc2e2ea0f871141c60",
+      "frozenBlob": "205820c4ea8ac5bda70e610a88acb6b447041442",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "长枪小登/Ammunitions &#038 Magazines/Magazines/STANAG 4179 Magazine/STANAG 4179 Magazine (30 rounds)",
+        "长枪小登/Specials/F.N.H Mk.13/F.N.H Mk.13 EGLM/F.N.H Mk.13 EGLM Handguard",
+        "长枪小登/诺亚长枪枪身"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/瓦巴杰克/LIBRARY/瓦巴杰克.xml",
+      "symbol": "瓦巴杰克",
+      "sha256": "5f2231890e312859710b81be466e87c884e9403bdd25b8833f53369258581b41",
+      "frozenBlob": "434ebf4e0d4d9dbcb5c74e86760a05b7e23a003d",
+      "linkage": "瓦巴杰克",
+      "frames": 1,
+      "labels": [],
+      "directReferences": [],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/素材库-牛仔支线/LIBRARY/主角模板牛仔/主角-牛仔.xml",
+      "symbol": "主角模板牛仔/主角-牛仔",
+      "sha256": "78b0129e051d0d535d85a9f101966bf811e58754fdda6ddf7ebe0318375f5d44",
+      "frozenBlob": "c9546325fcb7857ed4fc0aaff7dc14a67d87508d",
+      "linkage": "主角-牛仔",
+      "frames": 182,
+      "labels": [
+        {
+          "label": "空手站立",
+          "frame": 2,
+          "duration": 8,
+          "line": 10
+        },
+        {
+          "label": "空手行走",
+          "frame": 10,
+          "duration": 8,
+          "line": 13
+        },
+        {
+          "label": "空手跑",
+          "frame": 18,
+          "duration": 7,
+          "line": 16
+        },
+        {
+          "label": "空手跳",
+          "frame": 25,
+          "duration": 7,
+          "line": 19
+        },
+        {
+          "label": "近战",
+          "frame": 32,
+          "duration": 5,
+          "line": 22
+        },
+        {
+          "label": "空手攻击",
+          "frame": 37,
+          "duration": 10,
+          "line": 25
+        },
+        {
+          "label": "拾取",
+          "frame": 47,
+          "duration": 6,
+          "line": 28
+        },
+        {
+          "label": "双枪站立",
+          "frame": 53,
+          "duration": 8,
+          "line": 31
+        },
+        {
+          "label": "双枪行走",
+          "frame": 61,
+          "duration": 8,
+          "line": 34
+        },
+        {
+          "label": "双枪蹲",
+          "frame": 69,
+          "duration": 7,
+          "line": 37
+        },
+        {
+          "label": "双枪跑",
+          "frame": 76,
+          "duration": 7,
+          "line": 40
+        },
+        {
+          "label": "长枪站立",
+          "frame": 83,
+          "duration": 8,
+          "line": 43
+        },
+        {
+          "label": "长枪行走",
+          "frame": 91,
+          "duration": 8,
+          "line": 46
+        },
+        {
+          "label": "长枪蹲",
+          "frame": 99,
+          "duration": 7,
+          "line": 49
+        },
+        {
+          "label": "长枪跑",
+          "frame": 106,
+          "duration": 7,
+          "line": 52
+        },
+        {
+          "label": "攻击模式切换",
+          "frame": 118,
+          "duration": 12,
+          "line": 58
+        },
+        {
+          "label": "躲闪",
+          "frame": 130,
+          "duration": 5,
+          "line": 61
+        },
+        {
+          "label": "被击-无",
+          "frame": 135,
+          "duration": 8,
+          "line": 64
+        },
+        {
+          "label": "击倒",
+          "frame": 143,
+          "duration": 9,
+          "line": 67
+        },
+        {
+          "label": "倒地",
+          "frame": 152,
+          "duration": 7,
+          "line": 70
+        },
+        {
+          "label": "血腥死",
+          "frame": 159,
+          "duration": 8,
+          "line": 73
+        },
+        {
+          "label": "刷新人物装扮",
+          "frame": 167,
+          "duration": 11,
+          "line": 76
+        },
+        {
+          "label": "消失",
+          "frame": 178,
+          "duration": 5,
+          "line": 79
+        }
+      ],
+      "directReferences": [
+        "主角模板牛仔/Symbol 44",
+        "主角模板牛仔/controller",
+        "主角模板牛仔/动作/倒地",
+        "主角模板牛仔/动作/击倒",
+        "主角模板牛仔/动作/切换攻击",
+        "主角模板牛仔/动作/原版空手攻击",
+        "主角模板牛仔/动作/原版近战",
+        "主角模板牛仔/动作/手枪上身",
+        "主角模板牛仔/动作/手枪站立",
+        "主角模板牛仔/动作/手枪行走",
+        "主角模板牛仔/动作/手枪跑",
+        "主角模板牛仔/动作/手枪蹲",
+        "主角模板牛仔/动作/空手站立",
+        "主角模板牛仔/动作/空手行走",
+        "主角模板牛仔/动作/空手跑",
+        "主角模板牛仔/动作/血腥死",
+        "主角模板牛仔/动作/被击",
+        "主角模板牛仔/动作/长枪动作模板",
+        "旧版血条/Symbol 57"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/素材库-牛仔支线/LIBRARY/主角模板牛仔/动作/手枪上身.xml",
+      "symbol": "主角模板牛仔/动作/手枪上身",
+      "sha256": "fd94d7873fd3fef9bcd8b7632af35fe063858d653d3bc89e2169298fceb1e6df",
+      "frozenBlob": "bc2d6ab65465619a9b85af808f78618175e2863f",
+      "linkage": null,
+      "frames": 78,
+      "labels": [
+        {
+          "label": "空闲",
+          "frame": 2,
+          "duration": 10,
+          "line": 10
+        },
+        {
+          "label": "副手交替射击",
+          "frame": 12,
+          "duration": 4,
+          "line": 13
+        },
+        {
+          "label": "主手交替射击",
+          "frame": 16,
+          "duration": 10,
+          "line": 16
+        },
+        {
+          "label": "主手单独射击",
+          "frame": 26,
+          "duration": 8,
+          "line": 19
+        },
+        {
+          "label": "副手单独射击",
+          "frame": 34,
+          "duration": 11,
+          "line": 22
+        },
+        {
+          "label": "换弹夹",
+          "frame": 45,
+          "duration": 34,
+          "line": 25
+        },
+        {
+          "label": "主手射击结束",
+          "frame": 30,
+          "duration": 8,
+          "line": 35
+        },
+        {
+          "label": "副手射击结束",
+          "frame": 38,
+          "duration": 41,
+          "line": 38
+        }
+      ],
+      "directReferences": [
+        "主角模板牛仔/牛仔素材-骨骼/右上臂2",
+        "主角模板牛仔/牛仔素材-骨骼/右下臂",
+        "主角模板牛仔/牛仔素材-骨骼/右手",
+        "主角模板牛仔/牛仔素材-骨骼/头",
+        "主角模板牛仔/牛仔素材-骨骼/左上臂",
+        "主角模板牛仔/牛仔素材-骨骼/左下臂",
+        "主角模板牛仔/牛仔素材-骨骼/左手",
+        "主角模板牛仔/牛仔素材-骨骼/身体",
+        "主角模板牛仔/牛仔素材/左轮弹匣",
+        "主角模板牛仔/牛仔素材/手枪",
+        "主角模板牛仔/透明控件"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/素材库-牛仔支线/LIBRARY/主角模板牛仔/动作/手枪站立.xml",
+      "symbol": "主角模板牛仔/动作/手枪站立",
+      "sha256": "92d666a2bf70bd7bdb96ecc017b9363da0e681979e80b633fd78cf1d100bb1a7",
+      "frozenBlob": "78f2ef3b46a644811fd08820c26a4f32a9aad35c",
+      "linkage": null,
+      "frames": 54,
+      "labels": [],
+      "directReferences": [
+        "主角模板牛仔/controller",
+        "主角模板牛仔/牛仔素材-骨骼/右大腿",
+        "主角模板牛仔/牛仔素材-骨骼/右小腿",
+        "主角模板牛仔/牛仔素材-骨骼/屁股",
+        "主角模板牛仔/牛仔素材-骨骼/左大腿",
+        "主角模板牛仔/牛仔素材-骨骼/左小腿",
+        "主角模板牛仔/牛仔素材-骨骼/腰带",
+        "主角模板牛仔/牛仔素材-骨骼/腰部",
+        "主角模板牛仔/牛仔素材-骨骼/鞋子",
+        "主角模板牛仔/牛仔素材/Symbol 2",
+        "主角模板牛仔/牛仔素材/Symbol 435",
+        "主角模板牛仔/牛仔素材/Symbol 436",
+        "主角模板牛仔/长枪"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/素材库-牛仔支线/LIBRARY/主角模板牛仔/动作/手枪行走.xml",
+      "symbol": "主角模板牛仔/动作/手枪行走",
+      "sha256": "a2c8eb2cc15e79a3c4117b8d57eb63d82992905e8646fa289a2fa3112c992322",
+      "frozenBlob": "a37c804a3d678018c7a48153f5d1a76ba491f8ba",
+      "linkage": null,
+      "frames": 24,
+      "labels": [
+        {
+          "label": "end",
+          "frame": 24,
+          "duration": 1,
+          "line": 10
+        }
+      ],
+      "directReferences": [
+        "主角模板牛仔/controller",
+        "主角模板牛仔/牛仔素材-骨骼/右大腿",
+        "主角模板牛仔/牛仔素材-骨骼/右小腿",
+        "主角模板牛仔/牛仔素材-骨骼/屁股",
+        "主角模板牛仔/牛仔素材-骨骼/左大腿",
+        "主角模板牛仔/牛仔素材-骨骼/左小腿",
+        "主角模板牛仔/牛仔素材-骨骼/腰带",
+        "主角模板牛仔/牛仔素材-骨骼/腰部",
+        "主角模板牛仔/牛仔素材-骨骼/鞋子",
+        "主角模板牛仔/牛仔素材/Symbol 2",
+        "主角模板牛仔/牛仔素材/Symbol 435",
+        "主角模板牛仔/牛仔素材/Symbol 436",
+        "主角模板牛仔/长枪"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/素材库-牛仔支线/LIBRARY/主角模板牛仔/动作/手枪跑.xml",
+      "symbol": "主角模板牛仔/动作/手枪跑",
+      "sha256": "9f936da56b13059a4c455c9af4ffcc09e9b4416f37e551e4abd12f3c779e9c33",
+      "frozenBlob": "85b459c2bb8c74cf737a58d362ce9b6c51b173bc",
+      "linkage": null,
+      "frames": 20,
+      "labels": [],
+      "directReferences": [
+        "主角模板牛仔/controller",
+        "主角模板牛仔/牛仔素材-骨骼/右大腿",
+        "主角模板牛仔/牛仔素材-骨骼/右小腿",
+        "主角模板牛仔/牛仔素材-骨骼/屁股",
+        "主角模板牛仔/牛仔素材-骨骼/左大腿",
+        "主角模板牛仔/牛仔素材-骨骼/左小腿",
+        "主角模板牛仔/牛仔素材-骨骼/腰带",
+        "主角模板牛仔/牛仔素材-骨骼/腰部",
+        "主角模板牛仔/牛仔素材-骨骼/鞋子",
+        "主角模板牛仔/牛仔素材/Symbol 2",
+        "主角模板牛仔/牛仔素材/Symbol 435",
+        "主角模板牛仔/牛仔素材/Symbol 436",
+        "主角模板牛仔/长枪"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/素材库-牛仔支线/LIBRARY/主角模板牛仔/动作/手枪蹲.xml",
+      "symbol": "主角模板牛仔/动作/手枪蹲",
+      "sha256": "f2a819cc2004001b36ba3a3e2e1d592edb3eadf3e81f755ba576b26e6af22087",
+      "frozenBlob": "79e1cc422ff03c8891494625d95bacb064d8bb38",
+      "linkage": null,
+      "frames": 11,
+      "labels": [
+        {
+          "label": "set",
+          "frame": 5,
+          "duration": 7,
+          "line": 10
+        }
+      ],
+      "directReferences": [
+        "主角模板牛仔/controller",
+        "主角模板牛仔/牛仔素材-骨骼/右大腿",
+        "主角模板牛仔/牛仔素材-骨骼/右小腿",
+        "主角模板牛仔/牛仔素材-骨骼/屁股",
+        "主角模板牛仔/牛仔素材-骨骼/左大腿",
+        "主角模板牛仔/牛仔素材-骨骼/左小腿",
+        "主角模板牛仔/牛仔素材-骨骼/腰带",
+        "主角模板牛仔/牛仔素材-骨骼/腰部",
+        "主角模板牛仔/牛仔素材-骨骼/鞋子",
+        "主角模板牛仔/牛仔素材/Symbol 2",
+        "主角模板牛仔/牛仔素材/Symbol 435",
+        "主角模板牛仔/牛仔素材/Symbol 436",
+        "主角模板牛仔/长枪"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/素材库-牛仔支线/LIBRARY/主角模板牛仔/动作/长枪上身.xml",
+      "symbol": "主角模板牛仔/动作/长枪上身",
+      "sha256": "501c162c8f074e8fd6ec18eee40aaa5e7c531ad6130d9ea8694cfd92b8251440",
+      "frozenBlob": "8eaca81ee28e74a92f47ee509e31e4df6243a593",
+      "linkage": null,
+      "frames": 58,
+      "labels": [
+        {
+          "label": "空闲",
+          "frame": 2,
+          "duration": 5,
+          "line": 10
+        },
+        {
+          "label": "射击",
+          "frame": 7,
+          "duration": 6,
+          "line": 13
+        },
+        {
+          "label": "换弹匣",
+          "frame": 13,
+          "duration": 26,
+          "line": 16
+        },
+        {
+          "label": "跑",
+          "frame": 39,
+          "duration": 20,
+          "line": 19
+        }
+      ],
+      "directReferences": [
+        "主角模板牛仔/牛仔素材-骨骼/右上臂2",
+        "主角模板牛仔/牛仔素材-骨骼/右下臂",
+        "主角模板牛仔/牛仔素材-骨骼/右手",
+        "主角模板牛仔/牛仔素材-骨骼/头",
+        "主角模板牛仔/牛仔素材-骨骼/左上臂",
+        "主角模板牛仔/牛仔素材-骨骼/左下臂",
+        "主角模板牛仔/牛仔素材-骨骼/左手",
+        "主角模板牛仔/牛仔素材-骨骼/身体",
+        "主角模板牛仔/长枪"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/素材库-牛仔支线/LIBRARY/主角模板牛仔/动作/长枪动作模板.xml",
+      "symbol": "主角模板牛仔/动作/长枪动作模板",
+      "sha256": "972ea73ff97b555e7c2738958540a92d4258d2fd0d6dddaba7fb1c3f62a195de",
+      "frozenBlob": "91f9fdab7a091c0f20677120809152885ab0c9a2",
+      "linkage": null,
+      "frames": 130,
+      "labels": [
+        {
+          "label": "站立",
+          "frame": 2,
+          "duration": 54,
+          "line": 11
+        },
+        {
+          "label": "行走",
+          "frame": 56,
+          "duration": 25,
+          "line": 14
+        },
+        {
+          "label": "跑",
+          "frame": 84,
+          "duration": 20,
+          "line": 20
+        },
+        {
+          "label": "蹲",
+          "frame": 104,
+          "duration": 6,
+          "line": 23
+        },
+        {
+          "label": "蹲姿",
+          "frame": 110,
+          "duration": 3,
+          "line": 26
+        },
+        {
+          "label": "跳",
+          "frame": 113,
+          "duration": 12,
+          "line": 29
+        },
+        {
+          "label": "结束蹲姿",
+          "frame": 125,
+          "duration": 6,
+          "line": 32
+        },
+        {
+          "label": "起跳",
+          "frame": 113,
+          "duration": 9,
+          "line": 42
+        },
+        {
+          "label": "落地",
+          "frame": 122,
+          "duration": 2,
+          "line": 45
+        },
+        {
+          "label": "回到蹲姿",
+          "frame": 124,
+          "duration": 7,
+          "line": 48
+        }
+      ],
+      "directReferences": [
+        "主角模板牛仔/牛仔素材-骨骼/右上臂2",
+        "主角模板牛仔/牛仔素材-骨骼/右下臂",
+        "主角模板牛仔/牛仔素材-骨骼/右大腿",
+        "主角模板牛仔/牛仔素材-骨骼/右小腿",
+        "主角模板牛仔/牛仔素材-骨骼/右手",
+        "主角模板牛仔/牛仔素材-骨骼/头",
+        "主角模板牛仔/牛仔素材-骨骼/屁股",
+        "主角模板牛仔/牛仔素材-骨骼/左上臂",
+        "主角模板牛仔/牛仔素材-骨骼/左下臂",
+        "主角模板牛仔/牛仔素材-骨骼/左大腿",
+        "主角模板牛仔/牛仔素材-骨骼/左小腿",
+        "主角模板牛仔/牛仔素材-骨骼/左手",
+        "主角模板牛仔/牛仔素材-骨骼/腰带",
+        "主角模板牛仔/牛仔素材-骨骼/腰部",
+        "主角模板牛仔/牛仔素材-骨骼/身体",
+        "主角模板牛仔/牛仔素材-骨骼/鞋子",
+        "主角模板牛仔/牛仔素材/Symbol 2",
+        "主角模板牛仔/牛仔素材/手枪",
+        "主角模板牛仔/长枪"
+      ],
+      "classification": "static-cowboy-pilot-source"
+    },
+    {
+      "path": "flashswf/arts/new/素材库-牛仔支线/LIBRARY/主角模板牛仔/又套一层的长枪.xml",
+      "symbol": "主角模板牛仔/又套一层的长枪",
+      "sha256": "1794c732d829980f6b854ad6e39fb2b2b85139d586778913a29ecab8211c74a3",
+      "frozenBlob": "f7abba2ea754b5f57fe0c6f92803f5113acc15e4",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "主角模板牛仔/基本款"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/素材库-牛仔支线/LIBRARY/主角模板牛仔/牛仔素材/手枪.xml",
+      "symbol": "主角模板牛仔/牛仔素材/手枪",
+      "sha256": "32b232ec4dcdfcad2d2cfce6c71c6ec42ba2677693960a4f842d0b09a3ee4285",
+      "frozenBlob": "0caa7e0dbc9ca904719d32df178278764e78aac9",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/new/素材库-牛仔支线/LIBRARY/主角模板牛仔/长枪.xml",
+      "symbol": "主角模板牛仔/长枪",
+      "sha256": "dda88420b088fbb2ae7da4767778de94a76790c751df2fa11bdd8dfd86b979e3",
+      "frozenBlob": "11679f454ff91944adb5bf924beff5793e674356",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "主角模板牛仔/又套一层的长枪"
+      ],
+      "classification": "static-cowboy-pilot-source"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/sprite/主角-女（弃用）.xml",
+      "symbol": "sprite/主角-女（弃用）",
+      "sha256": "46d60abcafdce8ca7fef4d20f7ec986c06e7cd4ce3593fca61db61259797a0b5",
+      "frozenBlob": "7e5aa3d818220899e190aa516e27cbcd50b08d97",
+      "linkage": null,
+      "frames": 678,
+      "labels": [
+        {
+          "label": "空手站立",
+          "frame": 2,
+          "duration": 1,
+          "line": 10
+        },
+        {
+          "label": "空手行走",
+          "frame": 10,
+          "duration": 1,
+          "line": 16
+        },
+        {
+          "label": "空手跑",
+          "frame": 20,
+          "duration": 1,
+          "line": 22
+        },
+        {
+          "label": "空手跳",
+          "frame": 30,
+          "duration": 1,
+          "line": 28
+        },
+        {
+          "label": "空手攻击",
+          "frame": 42,
+          "duration": 1,
+          "line": 34
+        },
+        {
+          "label": "空手冲击",
+          "frame": 50,
+          "duration": 1,
+          "line": 40
+        },
+        {
+          "label": "拾取",
+          "frame": 60,
+          "duration": 1,
+          "line": 46
+        },
+        {
+          "label": "躲闪",
+          "frame": 70,
+          "duration": 1,
+          "line": 52
+        },
+        {
+          "label": "被击",
+          "frame": 80,
+          "duration": 1,
+          "line": 58
+        },
+        {
+          "label": "击倒",
+          "frame": 88,
+          "duration": 1,
+          "line": 64
+        },
+        {
+          "label": "倒地",
+          "frame": 97,
+          "duration": 1,
+          "line": 70
+        },
+        {
+          "label": "攻击模式切换",
+          "frame": 111,
+          "duration": 1,
+          "line": 76
+        },
+        {
+          "label": "技能",
+          "frame": 126,
+          "duration": 1,
+          "line": 82
+        },
+        {
+          "label": "乘骑",
+          "frame": 135,
+          "duration": 1,
+          "line": 88
+        },
+        {
+          "label": "被投",
+          "frame": 141,
+          "duration": 1,
+          "line": 94
+        },
+        {
+          "label": "挂机",
+          "frame": 148,
+          "duration": 1,
+          "line": 100
+        },
+        {
+          "label": "长枪站立",
+          "frame": 161,
+          "duration": 1,
+          "line": 106
+        },
+        {
+          "label": "长枪行走",
+          "frame": 170,
+          "duration": 1,
+          "line": 112
+        },
+        {
+          "label": "长枪跑",
+          "frame": 180,
+          "duration": 1,
+          "line": 118
+        },
+        {
+          "label": "长枪跳",
+          "frame": 190,
+          "duration": 1,
+          "line": 124
+        },
+        {
+          "label": "长枪攻击",
+          "frame": 210,
+          "duration": 1,
+          "line": 130
+        },
+        {
+          "label": "手枪站立",
+          "frame": 244,
+          "duration": 1,
+          "line": 136
+        },
+        {
+          "label": "手枪行走",
+          "frame": 253,
+          "duration": 1,
+          "line": 142
+        },
+        {
+          "label": "手枪跑",
+          "frame": 263,
+          "duration": 1,
+          "line": 148
+        },
+        {
+          "label": "手枪跳",
+          "frame": 273,
+          "duration": 1,
+          "line": 154
+        },
+        {
+          "label": "手枪攻击",
+          "frame": 293,
+          "duration": 1,
+          "line": 160
+        },
+        {
+          "label": "手枪2站立",
+          "frame": 324,
+          "duration": 1,
+          "line": 166
+        },
+        {
+          "label": "手枪2行走",
+          "frame": 333,
+          "duration": 1,
+          "line": 172
+        },
+        {
+          "label": "手枪2跑",
+          "frame": 343,
+          "duration": 1,
+          "line": 178
+        },
+        {
+          "label": "手枪2跳",
+          "frame": 353,
+          "duration": 1,
+          "line": 184
+        },
+        {
+          "label": "手枪2攻击",
+          "frame": 373,
+          "duration": 1,
+          "line": 190
+        },
+        {
+          "label": "手雷站立",
+          "frame": 409,
+          "duration": 1,
+          "line": 196
+        },
+        {
+          "label": "手雷行走",
+          "frame": 418,
+          "duration": 1,
+          "line": 202
+        },
+        {
+          "label": "手雷跑",
+          "frame": 428,
+          "duration": 1,
+          "line": 208
+        },
+        {
+          "label": "手雷攻击",
+          "frame": 438,
+          "duration": 1,
+          "line": 214
+        },
+        {
+          "label": "双枪站立",
+          "frame": 478,
+          "duration": 1,
+          "line": 220
+        },
+        {
+          "label": "双枪行走",
+          "frame": 487,
+          "duration": 1,
+          "line": 226
+        },
+        {
+          "label": "双枪跑",
+          "frame": 497,
+          "duration": 1,
+          "line": 232
+        },
+        {
+          "label": "双枪跳",
+          "frame": 507,
+          "duration": 1,
+          "line": 238
+        },
+        {
+          "label": "双枪攻击",
+          "frame": 527,
+          "duration": 1,
+          "line": 244
+        },
+        {
+          "label": "兵器站立",
+          "frame": 570,
+          "duration": 1,
+          "line": 250
+        },
+        {
+          "label": "兵器行走",
+          "frame": 579,
+          "duration": 1,
+          "line": 256
+        },
+        {
+          "label": "兵器跑",
+          "frame": 589,
+          "duration": 1,
+          "line": 262
+        },
+        {
+          "label": "兵器跳",
+          "frame": 599,
+          "duration": 1,
+          "line": 268
+        },
+        {
+          "label": "兵器攻击",
+          "frame": 619,
+          "duration": 1,
+          "line": 274
+        },
+        {
+          "label": "兵器冲击",
+          "frame": 629,
+          "duration": 1,
+          "line": 280
+        },
+        {
+          "label": "血腥死",
+          "frame": 653,
+          "duration": 1,
+          "line": 286
+        },
+        {
+          "label": "刷新装扮",
+          "frame": 667,
+          "duration": 1,
+          "line": 292
+        },
+        {
+          "label": "消失",
+          "frame": 672,
+          "duration": 1,
+          "line": 298
+        }
+      ],
+      "directReferences": [
+        "sprite/Symbol 1000",
+        "sprite/Symbol 1002",
+        "sprite/Symbol 1003",
+        "sprite/Symbol 1004",
+        "sprite/Symbol 1005",
+        "sprite/Symbol 1006",
+        "sprite/Symbol 1007",
+        "sprite/Symbol 1008",
+        "sprite/Symbol 1009",
+        "sprite/Symbol 1010",
+        "sprite/Symbol 1012",
+        "sprite/Symbol 1018",
+        "sprite/Symbol 1030",
+        "sprite/Symbol 1031",
+        "sprite/Symbol 1032",
+        "sprite/Symbol 1033",
+        "sprite/Symbol 1034",
+        "sprite/Symbol 1035",
+        "sprite/Symbol 1036",
+        "sprite/Symbol 1037",
+        "sprite/Symbol 1039",
+        "sprite/Symbol 1040",
+        "sprite/Symbol 1041",
+        "sprite/Symbol 1042",
+        "sprite/Symbol 1043",
+        "sprite/Symbol 1046",
+        "sprite/Symbol 1047",
+        "sprite/Symbol 1048",
+        "sprite/Symbol 1049",
+        "sprite/Symbol 1050",
+        "sprite/Symbol 1051",
+        "sprite/Symbol 1052",
+        "sprite/Symbol 1053",
+        "sprite/Symbol 1054",
+        "sprite/Symbol 1055",
+        "sprite/Symbol 1056",
+        "sprite/Symbol 1057",
+        "sprite/Symbol 1058",
+        "sprite/Symbol 1059",
+        "sprite/Symbol 1060",
+        "sprite/Symbol 1061",
+        "sprite/Symbol 1062",
+        "sprite/Symbol 1063",
+        "sprite/Symbol 1064",
+        "sprite/Symbol 1069",
+        "sprite/Symbol 1070",
+        "sprite/Symbol 1096",
+        "sprite/Symbol 119",
+        "sprite/Symbol 620",
+        "sprite/Symbol 74",
+        "sprite/Symbol 76",
+        "sprite/Symbol 78",
+        "sprite/丑陋无比的连按方向奔跑键控",
+        "sprite/新版人物文字信息",
+        "sprite/防止无限飞元件（弃用）",
+        "主角肢体素材/Symbol 6"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/sprite/主角模板npc.xml",
+      "symbol": "sprite/主角模板npc",
+      "sha256": "fb0a17a8a73b637127f2ad01e058c9f88ca589a96f44bc0b06c9b78b9c5f72a3",
+      "frozenBlob": "a837097de4492fdc5e256052cdee17e80ce70881",
+      "linkage": "主角模板npc",
+      "frames": 20,
+      "labels": [
+        {
+          "label": "描边",
+          "frame": 16,
+          "duration": 5,
+          "line": 10
+        }
+      ],
+      "directReferences": [
+        "sprite/Symbol 839",
+        "sprite/Symbol 840",
+        "sprite/Symbol 842",
+        "主角肢体素材/Symbol 6"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/sprite/木偶-主角-男.xml",
+      "symbol": "sprite/木偶-主角-男",
+      "sha256": "f63326a46d2b60309a03368eb3d5401ef58bc42dd91fa757613ac8c52f7db28b",
+      "frozenBlob": "8a0b6a93fc52324a1cf84ea6543d70bdc786d036",
+      "linkage": "木偶-主角-男",
+      "frames": 42,
+      "labels": [
+        {
+          "label": "空手站立",
+          "frame": 2,
+          "duration": 7,
+          "line": 10
+        },
+        {
+          "label": "空手行走",
+          "frame": 10,
+          "duration": 9,
+          "line": 16
+        },
+        {
+          "label": "空手跑",
+          "frame": 20,
+          "duration": 9,
+          "line": 22
+        },
+        {
+          "label": "空手跳",
+          "frame": 30,
+          "duration": 7,
+          "line": 28
+        },
+        {
+          "label": "刷新装扮",
+          "frame": 37,
+          "duration": 4,
+          "line": 31
+        },
+        {
+          "label": "消失",
+          "frame": 42,
+          "duration": 1,
+          "line": 37
+        }
+      ],
+      "directReferences": [
+        "sprite/Symbol 102",
+        "sprite/Symbol 74",
+        "sprite/Symbol 903",
+        "sprite/Symbol 904",
+        "sprite/Symbol 905",
+        "sprite/Symbol 906",
+        "主角肢体素材/Symbol 6"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/主角-男.xml",
+      "symbol": "主角-男",
+      "sha256": "e83bf992159ee8b1d03f7512b566e0f6ecd095b7499638a0f144b9995e38dd2f",
+      "frozenBlob": "5c1fb55ed25e582f04d2e180ac6d0d1b4af9b001",
+      "linkage": "主角-男",
+      "frames": 506,
+      "labels": [
+        {
+          "label": "容器",
+          "frame": 2,
+          "duration": 1,
+          "line": 10
+        },
+        {
+          "label": "空手站立",
+          "frame": 3,
+          "duration": 7,
+          "line": 13
+        },
+        {
+          "label": "空手行走",
+          "frame": 10,
+          "duration": 10,
+          "line": 16
+        },
+        {
+          "label": "空手跑",
+          "frame": 20,
+          "duration": 10,
+          "line": 19
+        },
+        {
+          "label": "空手跳",
+          "frame": 30,
+          "duration": 12,
+          "line": 22
+        },
+        {
+          "label": "空手冲击",
+          "frame": 42,
+          "duration": 10,
+          "line": 25
+        },
+        {
+          "label": "拾取",
+          "frame": 52,
+          "duration": 10,
+          "line": 28
+        },
+        {
+          "label": "躲闪",
+          "frame": 62,
+          "duration": 10,
+          "line": 31
+        },
+        {
+          "label": "被击",
+          "frame": 72,
+          "duration": 8,
+          "line": 34
+        },
+        {
+          "label": "击倒",
+          "frame": 80,
+          "duration": 9,
+          "line": 37
+        },
+        {
+          "label": "倒地",
+          "frame": 89,
+          "duration": 14,
+          "line": 40
+        },
+        {
+          "label": "攻击模式切换",
+          "frame": 103,
+          "duration": 14,
+          "line": 43
+        },
+        {
+          "label": "乘骑",
+          "frame": 117,
+          "duration": 6,
+          "line": 46
+        },
+        {
+          "label": "被投",
+          "frame": 123,
+          "duration": 7,
+          "line": 49
+        },
+        {
+          "label": "挂机",
+          "frame": 130,
+          "duration": 13,
+          "line": 52
+        },
+        {
+          "label": "长枪站立",
+          "frame": 143,
+          "duration": 9,
+          "line": 55
+        },
+        {
+          "label": "长枪行走",
+          "frame": 152,
+          "duration": 10,
+          "line": 58
+        },
+        {
+          "label": "长枪跑",
+          "frame": 162,
+          "duration": 10,
+          "line": 61
+        },
+        {
+          "label": "长枪跳",
+          "frame": 172,
+          "duration": 20,
+          "line": 64
+        },
+        {
+          "label": "手枪站立",
+          "frame": 192,
+          "duration": 9,
+          "line": 67
+        },
+        {
+          "label": "手枪行走",
+          "frame": 201,
+          "duration": 10,
+          "line": 70
+        },
+        {
+          "label": "手枪跑",
+          "frame": 211,
+          "duration": 10,
+          "line": 73
+        },
+        {
+          "label": "手枪跳",
+          "frame": 221,
+          "duration": 20,
+          "line": 76
+        },
+        {
+          "label": "手枪2站立",
+          "frame": 241,
+          "duration": 9,
+          "line": 79
+        },
+        {
+          "label": "手枪2行走",
+          "frame": 250,
+          "duration": 10,
+          "line": 82
+        },
+        {
+          "label": "手枪2跑",
+          "frame": 260,
+          "duration": 10,
+          "line": 85
+        },
+        {
+          "label": "手枪2跳",
+          "frame": 270,
+          "duration": 20,
+          "line": 88
+        },
+        {
+          "label": "手雷站立",
+          "frame": 290,
+          "duration": 9,
+          "line": 91
+        },
+        {
+          "label": "手雷行走",
+          "frame": 299,
+          "duration": 10,
+          "line": 94
+        },
+        {
+          "label": "手雷跑",
+          "frame": 309,
+          "duration": 10,
+          "line": 97
+        },
+        {
+          "label": "手雷攻击",
+          "frame": 319,
+          "duration": 40,
+          "line": 100
+        },
+        {
+          "label": "双枪站立",
+          "frame": 359,
+          "duration": 9,
+          "line": 103
+        },
+        {
+          "label": "双枪行走",
+          "frame": 368,
+          "duration": 10,
+          "line": 106
+        },
+        {
+          "label": "双枪跑",
+          "frame": 378,
+          "duration": 10,
+          "line": 109
+        },
+        {
+          "label": "双枪跳",
+          "frame": 388,
+          "duration": 20,
+          "line": 112
+        },
+        {
+          "label": "兵器站立",
+          "frame": 408,
+          "duration": 9,
+          "line": 115
+        },
+        {
+          "label": "兵器行走",
+          "frame": 417,
+          "duration": 10,
+          "line": 118
+        },
+        {
+          "label": "兵器跑",
+          "frame": 427,
+          "duration": 10,
+          "line": 121
+        },
+        {
+          "label": "兵器跳",
+          "frame": 437,
+          "duration": 20,
+          "line": 124
+        },
+        {
+          "label": "兵器冲击",
+          "frame": 457,
+          "duration": 24,
+          "line": 127
+        },
+        {
+          "label": "血腥死",
+          "frame": 481,
+          "duration": 14,
+          "line": 130
+        },
+        {
+          "label": "刷新装扮",
+          "frame": 495,
+          "duration": 5,
+          "line": 133
+        },
+        {
+          "label": "消失",
+          "frame": 500,
+          "duration": 7,
+          "line": 136
+        }
+      ],
+      "directReferences": [
+        "sprite/Symbol 119",
+        "sprite/Symbol 120",
+        "sprite/Symbol 131",
+        "sprite/Symbol 136",
+        "sprite/Symbol 137",
+        "sprite/Symbol 144",
+        "sprite/Symbol 618",
+        "sprite/Symbol 619",
+        "sprite/Symbol 624",
+        "sprite/Symbol 627",
+        "sprite/Symbol 628",
+        "sprite/Symbol 639",
+        "sprite/Symbol 640",
+        "sprite/Symbol 646",
+        "sprite/Symbol 647",
+        "sprite/Symbol 74",
+        "sprite/Symbol 76",
+        "sprite/Symbol 78",
+        "sprite/Symbol 825",
+        "sprite/兵器待机",
+        "sprite/兵器走路",
+        "sprite/兵器跑",
+        "sprite/兵器跑攻",
+        "sprite/兵器跳跃",
+        "sprite/手雷攻击",
+        "sprite/手雷站立",
+        "sprite/手雷行走",
+        "sprite/手雷跑",
+        "sprite/攻击模式切换",
+        "sprite/新版人物文字信息",
+        "sprite/空手待机",
+        "sprite/空手跑",
+        "sprite/空手跑攻",
+        "sprite/空手跳",
+        "sprite/被击飞击倒",
+        "主角动画层/双枪跑",
+        "主角动画层/双枪跳",
+        "主角肢体素材/Symbol 6",
+        "容器/容器",
+        "属性标签标志元件/底层背景标签",
+        "移动射击动画层/双枪上身",
+        "移动射击动画层/手枪-双枪站立右腿",
+        "移动射击动画层/手枪-双枪行走右腿",
+        "移动射击动画层/手枪2-双枪站立左腿",
+        "移动射击动画层/手枪2-双枪行走左腿",
+        "移动射击动画层/手枪2上身",
+        "移动射击动画层/手枪上身",
+        "移动射击动画层/长枪-手枪2站立右腿",
+        "移动射击动画层/长枪-手枪2行走右腿",
+        "移动射击动画层/长枪-手枪站立左腿",
+        "移动射击动画层/长枪-手枪行走左腿",
+        "移动射击动画层/长枪上身"
+      ],
+      "classification": "opt-in-runtime-template-root-retained"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/主角动画层/双枪攻击.xml",
+      "symbol": "主角动画层/双枪攻击",
+      "sha256": "8c30bcd1dd7d552a631aca30ba0998094cf61292e39a84c212d6a8ba589418d1",
+      "frozenBlob": "851e3bc7e81a2143bd28ce5596eb4cb1d4b9503d",
+      "linkage": null,
+      "frames": 117,
+      "labels": [
+        {
+          "label": "射击",
+          "frame": 3,
+          "duration": 7,
+          "line": 10
+        },
+        {
+          "label": "上射击",
+          "frame": 10,
+          "duration": 8,
+          "line": 13
+        },
+        {
+          "label": "下射击",
+          "frame": 18,
+          "duration": 8,
+          "line": 16
+        },
+        {
+          "label": "射击2",
+          "frame": 26,
+          "duration": 7,
+          "line": 19
+        },
+        {
+          "label": "上射击2",
+          "frame": 33,
+          "duration": 8,
+          "line": 22
+        },
+        {
+          "label": "下射击2",
+          "frame": 41,
+          "duration": 8,
+          "line": 25
+        },
+        {
+          "label": "结束",
+          "frame": 49,
+          "duration": 6,
+          "line": 28
+        },
+        {
+          "label": "空枪",
+          "frame": 55,
+          "duration": 6,
+          "line": 31
+        },
+        {
+          "label": "换弹夹",
+          "frame": 61,
+          "duration": 7,
+          "line": 34
+        }
+      ],
+      "directReferences": [
+        "sprite/Symbol 630",
+        "sprite/Symbol 660",
+        "主角肢体素材/Symbol 3",
+        "主角肢体素材/上臂",
+        "主角肢体素材/刀",
+        "主角肢体素材/右大腿",
+        "主角肢体素材/右手",
+        "主角肢体素材/头",
+        "主角肢体素材/小腿",
+        "主角肢体素材/屁股",
+        "主角肢体素材/左下臂",
+        "主角肢体素材/左大腿",
+        "主角肢体素材/左手",
+        "主角肢体素材/左手臂",
+        "主角肢体素材/手枪",
+        "主角肢体素材/手枪2",
+        "主角肢体素材/脚",
+        "主角肢体素材/身体",
+        "主角肢体素材/长枪"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/主角动画层/双枪站立.xml",
+      "symbol": "主角动画层/双枪站立",
+      "sha256": "0b3df028db29c5ccb3a8c3e4fdb6672d9b44bdb76167407c131d223b66e779ee",
+      "frozenBlob": "f2e2d6677bf5f004611f2cf483186b62031e4673",
+      "linkage": null,
+      "frames": 115,
+      "labels": [
+        {
+          "label": "格斗架势",
+          "frame": 1,
+          "duration": 51,
+          "line": 7
+        },
+        {
+          "label": "站立",
+          "frame": 52,
+          "duration": 1,
+          "line": 10
+        }
+      ],
+      "directReferences": [
+        "主角肢体素材/Symbol 3",
+        "主角肢体素材/上臂",
+        "主角肢体素材/刀",
+        "主角肢体素材/右大腿",
+        "主角肢体素材/右手",
+        "主角肢体素材/头",
+        "主角肢体素材/小腿",
+        "主角肢体素材/屁股",
+        "主角肢体素材/左下臂",
+        "主角肢体素材/左大腿",
+        "主角肢体素材/左手",
+        "主角肢体素材/左手臂",
+        "主角肢体素材/手枪",
+        "主角肢体素材/手枪2",
+        "主角肢体素材/脚",
+        "主角肢体素材/身体",
+        "主角肢体素材/长枪"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/主角动画层/双枪行走.xml",
+      "symbol": "主角动画层/双枪行走",
+      "sha256": "88c483a41a5f71cc5183693d2fb451166708f11c8ef97b8d13d69701329dbd9d",
+      "frozenBlob": "43f484564ef7f56a0f8c8a2a5055c830dbc46a93",
+      "linkage": null,
+      "frames": 22,
+      "labels": [],
+      "directReferences": [
+        "主角肢体素材/Symbol 3",
+        "主角肢体素材/上臂",
+        "主角肢体素材/刀",
+        "主角肢体素材/右大腿",
+        "主角肢体素材/右手",
+        "主角肢体素材/头",
+        "主角肢体素材/小腿",
+        "主角肢体素材/屁股",
+        "主角肢体素材/左下臂",
+        "主角肢体素材/左大腿",
+        "主角肢体素材/左手",
+        "主角肢体素材/左手臂",
+        "主角肢体素材/手枪",
+        "主角肢体素材/手枪2",
+        "主角肢体素材/脚",
+        "主角肢体素材/身体",
+        "主角肢体素材/长枪"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/主角动画层/双枪跑.xml",
+      "symbol": "主角动画层/双枪跑",
+      "sha256": "2738aab3b81ea7529fdb8573e9ae8d31805735fbb1d82dd07aa4981b67a4d8ab",
+      "frozenBlob": "b4d8171bcd7065206e7e2213a75f100ddc4fb90c",
+      "linkage": null,
+      "frames": 22,
+      "labels": [],
+      "directReferences": [
+        "主角肢体素材/Symbol 3",
+        "主角肢体素材/上臂",
+        "主角肢体素材/刀",
+        "主角肢体素材/右大腿",
+        "主角肢体素材/右手",
+        "主角肢体素材/头",
+        "主角肢体素材/小腿",
+        "主角肢体素材/屁股",
+        "主角肢体素材/左下臂",
+        "主角肢体素材/左大腿",
+        "主角肢体素材/左手",
+        "主角肢体素材/左手臂",
+        "主角肢体素材/手枪",
+        "主角肢体素材/手枪2",
+        "主角肢体素材/脚",
+        "主角肢体素材/身体",
+        "主角肢体素材/长枪"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/主角动画层/双枪跳.xml",
+      "symbol": "主角动画层/双枪跳",
+      "sha256": "965d0c5cf093f8bbb6072827e0cf125a5db1218f7938221b3bea5334d5f9b355",
+      "frozenBlob": "6baf32e57f93bedae321668915be799feac63750",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "主角肢体素材/上臂",
+        "主角肢体素材/刀",
+        "主角肢体素材/右大腿",
+        "主角肢体素材/右手",
+        "主角肢体素材/头",
+        "主角肢体素材/小腿",
+        "主角肢体素材/屁股",
+        "主角肢体素材/左下臂",
+        "主角肢体素材/左大腿",
+        "主角肢体素材/左手",
+        "主角肢体素材/左手臂",
+        "主角肢体素材/手枪",
+        "主角肢体素材/手枪2",
+        "主角肢体素材/脚",
+        "主角肢体素材/身体",
+        "主角肢体素材/长枪"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/主角动画层/手枪2攻击.xml",
+      "symbol": "主角动画层/手枪2攻击",
+      "sha256": "9e7dcb05201f2d99d716c1439e7f27549e823f9aa4897cb4c9d0c8cdd4b35c25",
+      "frozenBlob": "90911be6d01115f9a5e2415121a1a44c3fd48bb5",
+      "linkage": null,
+      "frames": 84,
+      "labels": [
+        {
+          "label": "射击",
+          "frame": 3,
+          "duration": 1,
+          "line": 10
+        },
+        {
+          "label": "上射击",
+          "frame": 10,
+          "duration": 1,
+          "line": 16
+        },
+        {
+          "label": "下射击",
+          "frame": 18,
+          "duration": 1,
+          "line": 22
+        },
+        {
+          "label": "结束",
+          "frame": 26,
+          "duration": 1,
+          "line": 28
+        },
+        {
+          "label": "空枪",
+          "frame": 32,
+          "duration": 1,
+          "line": 34
+        },
+        {
+          "label": "换弹夹",
+          "frame": 38,
+          "duration": 1,
+          "line": 40
+        }
+      ],
+      "directReferences": [
+        "sprite/Symbol 630",
+        "主角肢体素材/Symbol 3",
+        "主角肢体素材/上臂",
+        "主角肢体素材/刀",
+        "主角肢体素材/右大腿",
+        "主角肢体素材/右手",
+        "主角肢体素材/头",
+        "主角肢体素材/小腿",
+        "主角肢体素材/屁股",
+        "主角肢体素材/左下臂",
+        "主角肢体素材/左大腿",
+        "主角肢体素材/左手",
+        "主角肢体素材/左手臂",
+        "主角肢体素材/手枪",
+        "主角肢体素材/手枪2",
+        "主角肢体素材/脚",
+        "主角肢体素材/身体",
+        "主角肢体素材/长枪"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/主角动画层/手枪2站立.xml",
+      "symbol": "主角动画层/手枪2站立",
+      "sha256": "6138c5fabaf6ec72c9628cfaf026b4b857a8834e1456e5aec4ca13d6fdcd8a91",
+      "frozenBlob": "1928650cbbd0eb2cee35844a0ded7024bead8002",
+      "linkage": null,
+      "frames": 115,
+      "labels": [
+        {
+          "label": "格斗架势",
+          "frame": 1,
+          "duration": 1,
+          "line": 7
+        },
+        {
+          "label": "站立",
+          "frame": 52,
+          "duration": 1,
+          "line": 13
+        }
+      ],
+      "directReferences": [
+        "主角肢体素材/Symbol 3",
+        "主角肢体素材/上臂",
+        "主角肢体素材/刀",
+        "主角肢体素材/右大腿",
+        "主角肢体素材/右手",
+        "主角肢体素材/头",
+        "主角肢体素材/小腿",
+        "主角肢体素材/屁股",
+        "主角肢体素材/左下臂",
+        "主角肢体素材/左大腿",
+        "主角肢体素材/左手",
+        "主角肢体素材/左手臂",
+        "主角肢体素材/手枪",
+        "主角肢体素材/手枪2",
+        "主角肢体素材/脚",
+        "主角肢体素材/身体",
+        "主角肢体素材/长枪"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/主角动画层/手枪攻击.xml",
+      "symbol": "主角动画层/手枪攻击",
+      "sha256": "1476ac6546a0d4a0f7eb59fcf160e9329d107a81d9d493d142463bd158ae0d94",
+      "frozenBlob": "96fbbcb1729057e887e2dcc28e5adf156519b17a",
+      "linkage": null,
+      "frames": 84,
+      "labels": [
+        {
+          "label": "射击",
+          "frame": 3,
+          "duration": 1,
+          "line": 10
+        },
+        {
+          "label": "上射击",
+          "frame": 10,
+          "duration": 1,
+          "line": 16
+        },
+        {
+          "label": "下射击",
+          "frame": 18,
+          "duration": 1,
+          "line": 22
+        },
+        {
+          "label": "结束",
+          "frame": 26,
+          "duration": 1,
+          "line": 28
+        },
+        {
+          "label": "空枪",
+          "frame": 32,
+          "duration": 1,
+          "line": 34
+        },
+        {
+          "label": "换弹夹",
+          "frame": 38,
+          "duration": 1,
+          "line": 40
+        }
+      ],
+      "directReferences": [
+        "sprite/Symbol 630",
+        "主角肢体素材/Symbol 3",
+        "主角肢体素材/上臂",
+        "主角肢体素材/刀",
+        "主角肢体素材/右大腿",
+        "主角肢体素材/右手",
+        "主角肢体素材/头",
+        "主角肢体素材/小腿",
+        "主角肢体素材/屁股",
+        "主角肢体素材/左下臂",
+        "主角肢体素材/左大腿",
+        "主角肢体素材/左手",
+        "主角肢体素材/左手臂",
+        "主角肢体素材/手枪",
+        "主角肢体素材/手枪2",
+        "主角肢体素材/脚",
+        "主角肢体素材/身体",
+        "主角肢体素材/长枪"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/主角动画层/手枪行走.xml",
+      "symbol": "主角动画层/手枪行走",
+      "sha256": "fd8662d58ebf678f7f0a48792bdfe9f5d05299edb3e4e0edeba87a1af3431286",
+      "frozenBlob": "fdfbef440fad80f2a0504383b0516b630e911298",
+      "linkage": null,
+      "frames": 22,
+      "labels": [],
+      "directReferences": [
+        "主角肢体素材/Symbol 3",
+        "主角肢体素材/上臂",
+        "主角肢体素材/刀",
+        "主角肢体素材/右大腿",
+        "主角肢体素材/右手",
+        "主角肢体素材/头",
+        "主角肢体素材/小腿",
+        "主角肢体素材/屁股",
+        "主角肢体素材/左下臂",
+        "主角肢体素材/左大腿",
+        "主角肢体素材/左手",
+        "主角肢体素材/左手臂",
+        "主角肢体素材/手枪",
+        "主角肢体素材/手枪2",
+        "主角肢体素材/脚",
+        "主角肢体素材/身体",
+        "主角肢体素材/长枪"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/主角动画层/长枪攻击.xml",
+      "symbol": "主角动画层/长枪攻击",
+      "sha256": "6ad8d97d068b450a30fe4ff3f671c562684b23ee320fdedd7cfbd5502c27703d",
+      "frozenBlob": "a053ec1fc8f903dba3e07c3ebcebc2be6abc3eb1",
+      "linkage": null,
+      "frames": 72,
+      "labels": [
+        {
+          "label": "射击",
+          "frame": 3,
+          "duration": 6,
+          "line": 10
+        },
+        {
+          "label": "上射击",
+          "frame": 10,
+          "duration": 7,
+          "line": 16
+        },
+        {
+          "label": "下射击",
+          "frame": 18,
+          "duration": 7,
+          "line": 22
+        },
+        {
+          "label": "结束",
+          "frame": 26,
+          "duration": 5,
+          "line": 28
+        },
+        {
+          "label": "空枪",
+          "frame": 32,
+          "duration": 5,
+          "line": 34
+        },
+        {
+          "label": "换弹夹",
+          "frame": 41,
+          "duration": 6,
+          "line": 40
+        }
+      ],
+      "directReferences": [
+        "sprite/Symbol 630",
+        "主角肢体素材/Symbol 3",
+        "主角肢体素材/上臂",
+        "主角肢体素材/刀",
+        "主角肢体素材/右大腿",
+        "主角肢体素材/右手",
+        "主角肢体素材/头",
+        "主角肢体素材/小腿",
+        "主角肢体素材/屁股",
+        "主角肢体素材/左下臂",
+        "主角肢体素材/左大腿",
+        "主角肢体素材/左手",
+        "主角肢体素材/左手臂",
+        "主角肢体素材/手枪",
+        "主角肢体素材/手枪2",
+        "主角肢体素材/脚",
+        "主角肢体素材/身体",
+        "主角肢体素材/长枪"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/主角动画层/长枪站立.xml",
+      "symbol": "主角动画层/长枪站立",
+      "sha256": "39712a28494387363b85fbcdaadc3d891f9fc989101555d1712b436a5fcde295",
+      "frozenBlob": "35113f1674a1be2f72219ea60b1167f865501e36",
+      "linkage": null,
+      "frames": 115,
+      "labels": [
+        {
+          "label": "格斗架势",
+          "frame": 1,
+          "duration": 1,
+          "line": 7
+        },
+        {
+          "label": "站立",
+          "frame": 52,
+          "duration": 1,
+          "line": 13
+        }
+      ],
+      "directReferences": [
+        "主角肢体素材/Symbol 3",
+        "主角肢体素材/上臂",
+        "主角肢体素材/刀",
+        "主角肢体素材/右大腿",
+        "主角肢体素材/右手",
+        "主角肢体素材/头",
+        "主角肢体素材/小腿",
+        "主角肢体素材/屁股",
+        "主角肢体素材/左下臂",
+        "主角肢体素材/左大腿",
+        "主角肢体素材/左手",
+        "主角肢体素材/左手臂",
+        "主角肢体素材/手枪",
+        "主角肢体素材/手枪2",
+        "主角肢体素材/脚",
+        "主角肢体素材/身体",
+        "主角肢体素材/长枪"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/主角动画层/长枪行走.xml",
+      "symbol": "主角动画层/长枪行走",
+      "sha256": "ba7136a442bca616b781cebdfee11e93337103e6486647607be0ced875219689",
+      "frozenBlob": "f50933f98c75e95d7d289985fc0f8145fecb505a",
+      "linkage": null,
+      "frames": 22,
+      "labels": [],
+      "directReferences": [
+        "主角肢体素材/Symbol 3",
+        "主角肢体素材/上臂",
+        "主角肢体素材/刀",
+        "主角肢体素材/右大腿",
+        "主角肢体素材/右手",
+        "主角肢体素材/头",
+        "主角肢体素材/小腿",
+        "主角肢体素材/屁股",
+        "主角肢体素材/左下臂",
+        "主角肢体素材/左大腿",
+        "主角肢体素材/左手",
+        "主角肢体素材/左手臂",
+        "主角肢体素材/手枪",
+        "主角肢体素材/手枪2",
+        "主角肢体素材/脚",
+        "主角肢体素材/身体",
+        "主角肢体素材/长枪"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/主角肢体素材/Symbol 3.xml",
+      "symbol": "主角肢体素材/Symbol 3",
+      "sha256": "11a886c41ca41bfbf4895db43109852aecf7eab30385e7bef403454d7aab02a7",
+      "frozenBlob": "278084882ce33298eaad66f5a670c33cacdfab4c",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/主角肢体素材/Symbol 6.xml",
+      "symbol": "主角肢体素材/Symbol 6",
+      "sha256": "52dc69bad21b48a1aeffb20366e614d000d23ad6ac631304780b3b2c78edd204",
+      "frozenBlob": "fab0043836f713b9f6b7159b0d6cc2d80716b220",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "shape/Symbol 5"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/主角肢体素材/上臂.xml",
+      "symbol": "主角肢体素材/上臂",
+      "sha256": "7d53da1547fb2b85b66f2c4b7c29d0482b139fcf825518c1111fbe0b80539e4d",
+      "frozenBlob": "dd6df6866fafca82d926ab6c6b9af9629fc53d59",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "sprite/Symbol 16"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/主角肢体素材/刀.xml",
+      "symbol": "主角肢体素材/刀",
+      "sha256": "b3998717a5c4b8e3e24afc458af222cb5dedcc336eb92f9a9f80c131db41db6f",
+      "frozenBlob": "103f33f8f509b92562e6bc4a61b9e4e484c327ae",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "sprite/Symbol 12"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/主角肢体素材/右大腿.xml",
+      "symbol": "主角肢体素材/右大腿",
+      "sha256": "426773c0442ff6e83b5199ba78ab44225e8e6f647cd4dedcad9f1bcb253c7017",
+      "frozenBlob": "c50694b2943a9eda406d4a6cb20ee8c30008fd09",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "sprite/Symbol 61"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/主角肢体素材/右手.xml",
+      "symbol": "主角肢体素材/右手",
+      "sha256": "25bcb78ff2038e11b0d707bb7ec9e890a333ca66fc786aac6bf8b60c0aefcc03",
+      "frozenBlob": "093def6a57c2b649a678de8aa30b455497f91760",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "sprite/Symbol 70"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/主角肢体素材/头.xml",
+      "symbol": "主角肢体素材/头",
+      "sha256": "9e8a375327e30eaa71ebb8a4433b870bdd42c1e4ee53a15d6ecbfc58cef03401",
+      "frozenBlob": "7322bfe6d71f5ece0e269d55513195b6181dc45f",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "sprite/Symbol 45"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/主角肢体素材/小腿.xml",
+      "symbol": "主角肢体素材/小腿",
+      "sha256": "3ff584837011b1c2a041d9606c2b7d3c1022fde47e0b19f387837824644cc77d",
+      "frozenBlob": "ffa82383d234f8e59ddd437b1a810b55cf99ddf9",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "sprite/Symbol 57"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/主角肢体素材/屁股.xml",
+      "symbol": "主角肢体素材/屁股",
+      "sha256": "243993c036746b7d6b879c32dcd7567c9e4cffd833fd2eee5bb1421da7aff664",
+      "frozenBlob": "2273e712afc4d2e0832464df2768cec5fc74fe22",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "sprite/Symbol 49"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/主角肢体素材/左下臂.xml",
+      "symbol": "主角肢体素材/左下臂",
+      "sha256": "759d91adc1f4f2117a503077b9e6b12fb810a6be2551acd6995ef737c8e48274",
+      "frozenBlob": "fbb61106d6fefa0b7b87e048db2aa3610c4fb82b",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "sprite/Symbol 66"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/主角肢体素材/左大腿.xml",
+      "symbol": "主角肢体素材/左大腿",
+      "sha256": "8729c04399f85212e7e7444a76a3542ae6db0b87234ec6d564d86f58dbc0de84",
+      "frozenBlob": "571e56b37e002756ec29c1bd78a0512f91d3ceab",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "sprite/Symbol 32"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/主角肢体素材/左手.xml",
+      "symbol": "主角肢体素材/左手",
+      "sha256": "e7987bc0ef0cab32934f3d40915213df97d99be9c9ebd5f268a1e488cee6aef8",
+      "frozenBlob": "2d2cd0b3a8427a04256b70b1ba904d1cb3348ffc",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "sprite/Symbol 24"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/主角肢体素材/左手臂.xml",
+      "symbol": "主角肢体素材/左手臂",
+      "sha256": "418df206bce8c4f4df252eff276a3dfadfaeb154da104c8e55c6c146f56fccc0",
+      "frozenBlob": "6de72a13fd176ee59bd08e00a12c95cfe880928e",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "sprite/Symbol 20"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/主角肢体素材/手枪.xml",
+      "symbol": "主角肢体素材/手枪",
+      "sha256": "8089ef4b0164cbbffe714c31537e3de4f05f33d58f745810666a3793654dbd3c",
+      "frozenBlob": "3030214f7ef49dec728553d859e6a9de35ba6c21",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "sprite/Symbol 28"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/主角肢体素材/手枪2.xml",
+      "symbol": "主角肢体素材/手枪2",
+      "sha256": "322bd05e2a4887a020e1b1b0af8dbcab796dcd7cc47845ddb6a452fa6b416c76",
+      "frozenBlob": "5216b220609182eac378f5cd5ec8d99c382d753a",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "sprite/Symbol 28"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/主角肢体素材/脚.xml",
+      "symbol": "主角肢体素材/脚",
+      "sha256": "69eacee0c0a8b5834d821a743b758c2f16f2674eead6e84e6019ad0784b10669",
+      "frozenBlob": "8530b8d04fbcce517bf710eb9c74e0d5ddf013bb",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "sprite/Symbol 53"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/主角肢体素材/身体.xml",
+      "symbol": "主角肢体素材/身体",
+      "sha256": "4c603844d7a8d85370c044dffde7f8ec542c2fefb19f2e3500f785674a06601b",
+      "frozenBlob": "9efa8fec82afb8e72a3642f21ed4aa2df7f53f57",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "sprite/Symbol 12刀鞘元件",
+        "sprite/Symbol 12副手刀元件",
+        "sprite/Symbol 36"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/主角肢体素材/长枪.xml",
+      "symbol": "主角肢体素材/长枪",
+      "sha256": "5e0321529521448e1f5d5cab4fc5d0d27fd4c4290dc327054df31733d8c8e228",
+      "frozenBlob": "dcb716b881db37d46246dd95844b0b60ed20355f",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [
+        "sprite/Symbol 8"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/属性标签标志元件/射击许可标签.xml",
+      "symbol": "属性标签标志元件/射击许可标签",
+      "sha256": "89d86b8d75b5cb109de09e219e52f4c2870a0b45fbf538c779ac1aa13a85b43a",
+      "frozenBlob": "1a3a0f3a36dae9cdc67c55e955b6b78c6a9afbe0",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/属性标签标志元件/换弹标签.xml",
+      "symbol": "属性标签标志元件/换弹标签",
+      "sha256": "177322a3c1142c1a68f2f7b69a2afc825130daf4436ff274505ff724558790c4",
+      "frozenBlob": "395bde42ac91d67b9df6dd6070e469f1979a6af4",
+      "linkage": null,
+      "frames": 1,
+      "labels": [],
+      "directReferences": [],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/移动射击动画层/双枪上身.xml",
+      "symbol": "移动射击动画层/双枪上身",
+      "sha256": "46a539df0a14e053068086a1a6f12f9662b4130c67f42eccbf1e44d13ed36442",
+      "frozenBlob": "1e7054db62c1e2ff45d9b34bb0a87fdb3d2bef66",
+      "linkage": null,
+      "frames": 107,
+      "labels": [
+        {
+          "label": "空闲",
+          "frame": 2,
+          "duration": 5,
+          "line": 10
+        },
+        {
+          "label": "射击",
+          "frame": 7,
+          "duration": 7,
+          "line": 13
+        },
+        {
+          "label": "上射击",
+          "frame": 14,
+          "duration": 8,
+          "line": 16
+        },
+        {
+          "label": "下射击",
+          "frame": 22,
+          "duration": 8,
+          "line": 19
+        },
+        {
+          "label": "射击2",
+          "frame": 30,
+          "duration": 7,
+          "line": 22
+        },
+        {
+          "label": "上射击2",
+          "frame": 37,
+          "duration": 8,
+          "line": 25
+        },
+        {
+          "label": "下射击2",
+          "frame": 45,
+          "duration": 8,
+          "line": 28
+        },
+        {
+          "label": "主手换弹匣",
+          "frame": 53,
+          "duration": 24,
+          "line": 31
+        },
+        {
+          "label": "副手换弹匣",
+          "frame": 77,
+          "duration": 24,
+          "line": 34
+        },
+        {
+          "label": "换弹结束",
+          "frame": 101,
+          "duration": 7,
+          "line": 37
+        }
+      ],
+      "directReferences": [
+        "主角肢体素材/上臂",
+        "主角肢体素材/刀",
+        "主角肢体素材/右手",
+        "主角肢体素材/头",
+        "主角肢体素材/屁股",
+        "主角肢体素材/左下臂",
+        "主角肢体素材/左手",
+        "主角肢体素材/左手臂",
+        "主角肢体素材/手枪",
+        "主角肢体素材/手枪2",
+        "主角肢体素材/身体",
+        "主角肢体素材/长枪",
+        "属性标签标志元件/射击许可标签",
+        "属性标签标志元件/换弹标签"
+      ],
+      "classification": "persistent-candidate-author-source"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/移动射击动画层/手枪-双枪站立右腿.xml",
+      "symbol": "移动射击动画层/手枪-双枪站立右腿",
+      "sha256": "67b39ff543f48e7d50599da7894eeb5281fda4f3a1a7c17c19aa36f71e33abc3",
+      "frozenBlob": "148659b563136155257e18d38772e00159a96552",
+      "linkage": null,
+      "frames": 13,
+      "labels": [
+        {
+          "label": "格斗架势",
+          "frame": 1,
+          "duration": 8,
+          "line": 7
+        },
+        {
+          "label": "站立",
+          "frame": 9,
+          "duration": 5,
+          "line": 10
+        }
+      ],
+      "directReferences": [
+        "主角肢体素材/右大腿",
+        "主角肢体素材/小腿",
+        "主角肢体素材/脚"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/移动射击动画层/手枪-双枪行走右腿.xml",
+      "symbol": "移动射击动画层/手枪-双枪行走右腿",
+      "sha256": "58024e371ad6a5b139221f883457ecc73bda5314fdb023c548ecad256130ed71",
+      "frozenBlob": "1731b76c8e169a3e18b44ab5a27c283551620081",
+      "linkage": null,
+      "frames": 22,
+      "labels": [
+        {
+          "label": "end",
+          "frame": 22,
+          "duration": 1,
+          "line": 10
+        }
+      ],
+      "directReferences": [
+        "主角肢体素材/右大腿",
+        "主角肢体素材/小腿",
+        "主角肢体素材/脚"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/移动射击动画层/手枪2-双枪站立左腿.xml",
+      "symbol": "移动射击动画层/手枪2-双枪站立左腿",
+      "sha256": "638d26951011303bda205a44757c28398301a260641770c7b5cba345f73273e7",
+      "frozenBlob": "a902f0156ce39ffdb0691f6bd9e44db4d0996c6f",
+      "linkage": null,
+      "frames": 13,
+      "labels": [
+        {
+          "label": "格斗架势",
+          "frame": 1,
+          "duration": 8,
+          "line": 7
+        },
+        {
+          "label": "站立",
+          "frame": 9,
+          "duration": 5,
+          "line": 10
+        }
+      ],
+      "directReferences": [
+        "主角肢体素材/Symbol 3",
+        "主角肢体素材/小腿",
+        "主角肢体素材/左大腿",
+        "主角肢体素材/脚"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/移动射击动画层/手枪2-双枪行走左腿.xml",
+      "symbol": "移动射击动画层/手枪2-双枪行走左腿",
+      "sha256": "c8e8e8e0e6a277e590a82d3ea6bb9b2c16c4d0a36c69329de6623065adb73a21",
+      "frozenBlob": "7d1aedc9644df4104ffd08484f25f5dd8c6e372b",
+      "linkage": null,
+      "frames": 22,
+      "labels": [
+        {
+          "label": "end",
+          "frame": 22,
+          "duration": 1,
+          "line": 10
+        }
+      ],
+      "directReferences": [
+        "主角肢体素材/Symbol 3",
+        "主角肢体素材/小腿",
+        "主角肢体素材/左大腿",
+        "主角肢体素材/脚"
+      ],
+      "classification": "retained-source-not-migrated"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/移动射击动画层/手枪2上身.xml",
+      "symbol": "移动射击动画层/手枪2上身",
+      "sha256": "124c82e7113f7e6ef67088f7ce09219f7f072555415c5550780630089e18e764",
+      "frozenBlob": "454ec0f163b8f11becaf272cbc4f558405879190",
+      "linkage": null,
+      "frames": 128,
+      "labels": [
+        {
+          "label": "空闲",
+          "frame": 2,
+          "duration": 5,
+          "line": 10
+        },
+        {
+          "label": "射击",
+          "frame": 7,
+          "duration": 7,
+          "line": 13
+        },
+        {
+          "label": "上射击",
+          "frame": 14,
+          "duration": 8,
+          "line": 16
+        },
+        {
+          "label": "下射击",
+          "frame": 22,
+          "duration": 8,
+          "line": 19
+        },
+        {
+          "label": "换弹匣",
+          "frame": 30,
+          "duration": 99,
+          "line": 22
+        }
+      ],
+      "directReferences": [
+        "主角肢体素材/上臂",
+        "主角肢体素材/刀",
+        "主角肢体素材/右手",
+        "主角肢体素材/头",
+        "主角肢体素材/屁股",
+        "主角肢体素材/左下臂",
+        "主角肢体素材/左手",
+        "主角肢体素材/左手臂",
+        "主角肢体素材/手枪2",
+        "主角肢体素材/身体",
+        "主角肢体素材/长枪",
+        "属性标签标志元件/射击许可标签",
+        "属性标签标志元件/换弹标签"
+      ],
+      "classification": "persistent-candidate-author-source"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/移动射击动画层/手枪上身.xml",
+      "symbol": "移动射击动画层/手枪上身",
+      "sha256": "3b1b3cd8f310a94a561c06337b5cb827cbb2c07e43fa2ea3e836ce0d820917ed",
+      "frozenBlob": "b49a7da631726498bf7d5676a4976c71fc68d10b",
+      "linkage": null,
+      "frames": 76,
+      "labels": [
+        {
+          "label": "空闲",
+          "frame": 2,
+          "duration": 5,
+          "line": 10
+        },
+        {
+          "label": "射击",
+          "frame": 7,
+          "duration": 7,
+          "line": 13
+        },
+        {
+          "label": "上射击",
+          "frame": 14,
+          "duration": 8,
+          "line": 16
+        },
+        {
+          "label": "下射击",
+          "frame": 22,
+          "duration": 8,
+          "line": 19
+        },
+        {
+          "label": "换弹匣",
+          "frame": 30,
+          "duration": 47,
+          "line": 22
+        }
+      ],
+      "directReferences": [
+        "主角肢体素材/上臂",
+        "主角肢体素材/刀",
+        "主角肢体素材/右手",
+        "主角肢体素材/头",
+        "主角肢体素材/屁股",
+        "主角肢体素材/左下臂",
+        "主角肢体素材/左手",
+        "主角肢体素材/左手臂",
+        "主角肢体素材/手枪",
+        "主角肢体素材/身体",
+        "主角肢体素材/长枪",
+        "属性标签标志元件/射击许可标签",
+        "属性标签标志元件/换弹标签"
+      ],
+      "classification": "persistent-candidate-author-source"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/移动射击动画层/长枪-手枪2站立右腿.xml",
+      "symbol": "移动射击动画层/长枪-手枪2站立右腿",
+      "sha256": "20bd4ceec75bc6c0e4f09f103aecac4c13c38ed406a19c5e670930e772429a18",
+      "frozenBlob": "01827d5a6990da8898a2211bc51813ed938c695d",
+      "linkage": null,
+      "frames": 13,
+      "labels": [
+        {
+          "label": "格斗架势",
+          "frame": 1,
+          "duration": 8,
+          "line": 7
+        },
+        {
+          "label": "站立",
+          "frame": 9,
+          "duration": 5,
+          "line": 10
+        }
+      ],
+      "directReferences": [
+        "主角肢体素材/右大腿",
+        "主角肢体素材/小腿",
+        "主角肢体素材/手枪",
+        "主角肢体素材/脚"
+      ],
+      "classification": "persistent-candidate-author-source"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/移动射击动画层/长枪-手枪2行走右腿.xml",
+      "symbol": "移动射击动画层/长枪-手枪2行走右腿",
+      "sha256": "826826660e43d30bfa994f50e6e6476c4f4c30cb1ec93b4794b2d79b4ae7ba31",
+      "frozenBlob": "9f4174dd51b8c3cecfbe6464dce1e977936a047c",
+      "linkage": null,
+      "frames": 22,
+      "labels": [
+        {
+          "label": "end",
+          "frame": 22,
+          "duration": 1,
+          "line": 10
+        }
+      ],
+      "directReferences": [
+        "主角肢体素材/右大腿",
+        "主角肢体素材/小腿",
+        "主角肢体素材/手枪",
+        "主角肢体素材/脚"
+      ],
+      "classification": "persistent-candidate-author-source"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/移动射击动画层/长枪-手枪站立左腿.xml",
+      "symbol": "移动射击动画层/长枪-手枪站立左腿",
+      "sha256": "dee68386552047959a33e42fd8f071decdc2ac121bb4ca42d5f58cc9e6c39e1c",
+      "frozenBlob": "30596096ac8fffda0de9f972eb707c004f4034d6",
+      "linkage": null,
+      "frames": 13,
+      "labels": [
+        {
+          "label": "格斗架势",
+          "frame": 1,
+          "duration": 8,
+          "line": 7
+        },
+        {
+          "label": "站立",
+          "frame": 9,
+          "duration": 5,
+          "line": 10
+        }
+      ],
+      "directReferences": [
+        "主角肢体素材/Symbol 3",
+        "主角肢体素材/小腿",
+        "主角肢体素材/左大腿",
+        "主角肢体素材/手枪2",
+        "主角肢体素材/脚"
+      ],
+      "classification": "persistent-candidate-author-source"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/移动射击动画层/长枪-手枪行走左腿.xml",
+      "symbol": "移动射击动画层/长枪-手枪行走左腿",
+      "sha256": "fd7c5ff217a5b1a98fc4c6ac2383c26c219a59024c5c305fee9273ab77c3fbe9",
+      "frozenBlob": "0a3a650142423a9ad28dd37fbf2122d90a4ada65",
+      "linkage": null,
+      "frames": 22,
+      "labels": [
+        {
+          "label": "end",
+          "frame": 22,
+          "duration": 1,
+          "line": 10
+        }
+      ],
+      "directReferences": [
+        "主角肢体素材/Symbol 3",
+        "主角肢体素材/小腿",
+        "主角肢体素材/左大腿",
+        "主角肢体素材/手枪2",
+        "主角肢体素材/脚"
+      ],
+      "classification": "persistent-candidate-author-source"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/移动射击动画层/长枪上身.xml",
+      "symbol": "移动射击动画层/长枪上身",
+      "sha256": "8ef615d39fd572acbcff9d439392b8d61d6eb54510347b068523f1b13bb73f99",
+      "frozenBlob": "c8a48a9dcf8a3b6bcc6e2deab3c22e35a909bad6",
+      "linkage": null,
+      "frames": 78,
+      "labels": [
+        {
+          "label": "空闲",
+          "frame": 2,
+          "duration": 5,
+          "line": 10
+        },
+        {
+          "label": "射击",
+          "frame": 7,
+          "duration": 7,
+          "line": 13
+        },
+        {
+          "label": "上射击",
+          "frame": 14,
+          "duration": 14,
+          "line": 16
+        },
+        {
+          "label": "下射击",
+          "frame": 28,
+          "duration": 14,
+          "line": 19
+        },
+        {
+          "label": "换弹匣",
+          "frame": 42,
+          "duration": 37,
+          "line": 22
+        }
+      ],
+      "directReferences": [
+        "主角肢体素材/上臂",
+        "主角肢体素材/刀",
+        "主角肢体素材/右手",
+        "主角肢体素材/头",
+        "主角肢体素材/屁股",
+        "主角肢体素材/左下臂",
+        "主角肢体素材/左手",
+        "主角肢体素材/左手臂",
+        "主角肢体素材/身体",
+        "主角肢体素材/长枪",
+        "属性标签标志元件/射击许可标签",
+        "属性标签标志元件/换弹标签"
+      ],
+      "classification": "persistent-candidate-author-source"
+    }
+  ],
+  "consumers": {
+    "projects": [
+      {
+        "owner": "flashswf/arts/new/Codex专用素材",
+        "sourceXfl": [
+          "flashswf/arts/new/Codex专用素材/Codex专用素材.xfl"
+        ],
+        "sourceFla": [],
+        "publishSetting": "flashswf/arts/new/Codex专用素材/PublishSettings.xml",
+        "configuredFlashFileName": "Codex专用素材.swf",
+        "nativePublishedPath": "flashswf/arts/new/Codex专用素材.swf"
+      },
+      {
+        "owner": "flashswf/arts/new/体育老师",
+        "sourceXfl": [
+          "flashswf/arts/new/体育老师/体育老师.xfl"
+        ],
+        "sourceFla": [],
+        "publishSetting": "flashswf/arts/new/体育老师/PublishSettings.xml",
+        "configuredFlashFileName": "体育老师.swf",
+        "nativePublishedPath": "flashswf/arts/new/体育老师.swf"
+      },
+      {
+        "owner": "flashswf/arts/new/原体融合生物",
+        "sourceXfl": [
+          "flashswf/arts/new/原体融合生物/原体融合生物.xfl"
+        ],
+        "sourceFla": [],
+        "publishSetting": "flashswf/arts/new/原体融合生物/PublishSettings.xml",
+        "configuredFlashFileName": "原体融合生物.swf",
+        "nativePublishedPath": "flashswf/arts/new/原体融合生物.swf"
+      },
+      {
+        "owner": "flashswf/arts/new/大学人员",
+        "sourceXfl": [
+          "flashswf/arts/new/大学人员/大学人员.xfl"
+        ],
+        "sourceFla": [],
+        "publishSetting": "flashswf/arts/new/大学人员/PublishSettings.xml",
+        "configuredFlashFileName": "大学人员.swf",
+        "nativePublishedPath": "flashswf/arts/new/大学人员.swf"
+      },
+      {
+        "owner": "flashswf/arts/new/瓦巴杰克",
+        "sourceXfl": [
+          "flashswf/arts/new/瓦巴杰克/瓦巴杰克.xfl"
+        ],
+        "sourceFla": [],
+        "publishSetting": "flashswf/arts/new/瓦巴杰克/PublishSettings.xml",
+        "configuredFlashFileName": "瓦巴杰克.swf",
+        "nativePublishedPath": "flashswf/arts/new/瓦巴杰克.swf"
+      },
+      {
+        "owner": "flashswf/arts/new/素材库-牛仔支线",
+        "sourceXfl": [
+          "flashswf/arts/new/素材库-牛仔支线/素材库-牛仔支线.xfl"
+        ],
+        "sourceFla": [],
+        "publishSetting": "flashswf/arts/new/素材库-牛仔支线/PublishSettings.xml",
+        "configuredFlashFileName": "素材库-牛仔支线.swf",
+        "nativePublishedPath": "flashswf/arts/new/素材库-牛仔支线.swf"
+      },
+      {
+        "owner": "flashswf/arts/things0",
+        "sourceXfl": [
+          "flashswf/arts/things0/things0.xfl"
+        ],
+        "sourceFla": [],
+        "publishSetting": "flashswf/arts/things0/PublishSettings.xml",
+        "configuredFlashFileName": "things0.swf",
+        "nativePublishedPath": "flashswf/arts/things0.swf"
+      }
+    ],
+    "rslImports": [
+      {
+        "path": "flashswf/arts/things0/LIBRARY/sprite/新版人物文字信息.xml",
+        "symbol": "sprite/新版人物文字信息",
+        "linkage": "新版人物文字信息",
+        "url": "flashswf/arts/新版人物文字信息.swf"
+      }
+    ],
+    "directUpperConsumers": [
+      {
+        "path": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/前治安官/敌人-前治安官.xml",
+        "symbol": "Codex/前治安官/敌人-前治安官",
+        "references": [
+          "Codex/前治安官/原生/移动射击动画层/手枪上身",
+          "Codex/前治安官/原生/移动射击动画层/长枪上身"
+        ],
+        "ownerScoped": "flashswf/arts/new/Codex专用素材"
+      },
+      {
+        "path": "flashswf/arts/new/素材库-牛仔支线/LIBRARY/主角模板牛仔/主角-牛仔.xml",
+        "symbol": "主角模板牛仔/主角-牛仔",
+        "references": [
+          "主角模板牛仔/动作/手枪上身"
+        ],
+        "ownerScoped": "flashswf/arts/new/素材库-牛仔支线"
+      },
+      {
+        "path": "flashswf/arts/things0/LIBRARY/主角-男.xml",
+        "symbol": "主角-男",
+        "references": [
+          "移动射击动画层/双枪上身",
+          "移动射击动画层/手枪2上身",
+          "移动射击动画层/手枪上身",
+          "移动射击动画层/长枪上身"
+        ],
+        "ownerScoped": "flashswf/arts/things0"
+      }
+    ],
+    "sharedControlConsumers": [
+      {
+        "path": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/前治安官/原生/移动射击动画层/手枪上身.xml",
+        "symbol": "Codex/前治安官/原生/移动射击动画层/手枪上身",
+        "frozenRead": true,
+        "matches": [
+          {
+            "line": 31,
+            "features": [
+              "shot_entry"
+            ]
+          }
+        ]
+      },
+      {
+        "path": "flashswf/arts/new/Codex专用素材/LIBRARY/Codex/前治安官/原生/移动射击动画层/长枪上身.xml",
+        "symbol": "Codex/前治安官/原生/移动射击动画层/长枪上身",
+        "frozenRead": true,
+        "matches": [
+          {
+            "line": 31,
+            "features": [
+              "shot_entry"
+            ]
+          }
+        ]
+      },
+      {
+        "path": "flashswf/arts/new/大学人员/LIBRARY/军阀派精英/主角动画层/长枪攻击.xml",
+        "symbol": "军阀派精英/主角动画层/长枪攻击",
+        "frozenRead": true,
+        "matches": [
+          {
+            "line": 472,
+            "features": [
+              "shot_entry"
+            ]
+          }
+        ]
+      },
+      {
+        "path": "flashswf/arts/things0/LIBRARY/主角-男.xml",
+        "symbol": "主角-男",
+        "frozenRead": true,
+        "matches": [
+          {
+            "line": 422,
+            "features": []
+          },
+          {
+            "line": 445,
+            "features": []
+          },
+          {
+            "line": 468,
+            "features": []
+          },
+          {
+            "line": 514,
+            "features": []
+          }
+        ]
+      },
+      {
+        "path": "flashswf/arts/things0/LIBRARY/移动射击动画层/双枪上身.xml",
+        "symbol": "移动射击动画层/双枪上身",
+        "frozenRead": true,
+        "matches": [
+          {
+            "line": 46,
+            "features": []
+          }
+        ]
+      },
+      {
+        "path": "flashswf/arts/things0/LIBRARY/移动射击动画层/手枪2上身.xml",
+        "symbol": "移动射击动画层/手枪2上身",
+        "frozenRead": true,
+        "matches": [
+          {
+            "line": 31,
+            "features": [
+              "shot_entry"
+            ]
+          }
+        ]
+      },
+      {
+        "path": "flashswf/arts/things0/LIBRARY/移动射击动画层/手枪上身.xml",
+        "symbol": "移动射击动画层/手枪上身",
+        "frozenRead": true,
+        "matches": [
+          {
+            "line": 31,
+            "features": [
+              "shot_entry"
+            ]
+          }
+        ]
+      },
+      {
+        "path": "flashswf/arts/things0/LIBRARY/移动射击动画层/长枪上身.xml",
+        "symbol": "移动射击动画层/长枪上身",
+        "frozenRead": true,
+        "matches": [
+          {
+            "line": 31,
+            "features": [
+              "shot_entry"
+            ]
+          }
+        ]
+      }
+    ],
+    "assetSourceMap": [
+      {
+        "id": "主角-牛仔",
+        "swf": "flashswf/arts/new/素材库-牛仔支线.swf",
+        "symbolName": "主角模板牛仔/主角-牛仔"
+      },
+      {
+        "id": "主角-男",
+        "swf": "flashswf/arts/things0.swf"
+      },
+      {
+        "id": "主角模板npc",
+        "swf": "flashswf/arts/things0.swf",
+        "symbolName": "sprite/主角模板npc"
+      },
+      {
+        "id": "原体融合生物",
+        "swf": "flashswf/arts/new/原体融合生物.swf",
+        "symbolName": "素材合集-原体融合生物"
+      },
+      {
+        "id": "大学人员",
+        "swf": "flashswf/arts/new/大学人员.swf"
+      },
+      {
+        "id": "敌人-不明士兵",
+        "swf": "flashswf/arts/new/原体融合生物.swf"
+      },
+      {
+        "id": "敌人-二足型机器人",
+        "swf": "flashswf/arts/new/原体融合生物.swf"
+      },
+      {
+        "id": "敌人-体育老师",
+        "swf": "flashswf/arts/new/体育老师.swf"
+      },
+      {
+        "id": "敌人-军阀派学员",
+        "swf": "flashswf/arts/new/大学人员.swf",
+        "symbolName": "敌人动画合集/敌人-军阀派学员"
+      },
+      {
+        "id": "敌人-前治安官",
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "symbolName": "Codex/前治安官/敌人-前治安官"
+      },
+      {
+        "id": "敌人-剑道社社员",
+        "swf": "flashswf/arts/new/大学人员.swf",
+        "symbolName": "敌人动画合集/敌人-剑道社社员"
+      },
+      {
+        "id": "敌人-原体融合生物",
+        "swf": "flashswf/arts/new/原体融合生物.swf"
+      },
+      {
+        "id": "敌人-大学军校生",
+        "swf": "flashswf/arts/new/大学人员.swf",
+        "symbolName": "敌人动画合集/敌人-大学军校生"
+      },
+      {
+        "id": "敌人-家用机器人",
+        "swf": "flashswf/arts/new/原体融合生物.swf"
+      },
+      {
+        "id": "敌人-旧型号机器人改",
+        "swf": "flashswf/arts/new/原体融合生物.swf"
+      },
+      {
+        "id": "敌人-诺亚圣战军",
+        "swf": "flashswf/arts/new/大学人员.swf",
+        "symbolName": "敌人动画合集/敌人-诺亚圣战军"
+      },
+      {
+        "id": "敌人-诺亚虔信者",
+        "swf": "flashswf/arts/new/大学人员.swf",
+        "symbolName": "敌人动画合集/敌人-诺亚虔信者"
+      },
+      {
+        "id": "敌人-黑铁派学员",
+        "swf": "flashswf/arts/new/大学人员.swf",
+        "symbolName": "敌人动画合集/敌人-黑铁派学员"
+      },
+      {
+        "id": "木偶-主角-男",
+        "swf": "flashswf/arts/things0.swf",
+        "symbolName": "sprite/木偶-主角-男"
+      },
+      {
+        "id": "枪-手枪-Codex-特勤沙鹰",
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "symbolName": "Codex/重装特勤/枪-手枪-Codex-特勤沙鹰"
+      },
+      {
+        "id": "枪-长枪-Codex-特勤霰弹枪",
+        "swf": "flashswf/arts/new/Codex专用素材.swf",
+        "symbolName": "Codex/重装特勤/枪-长枪-Codex-特勤霰弹枪"
+      },
+      {
+        "id": "瓦巴杰克",
+        "swf": "flashswf/arts/new/瓦巴杰克.swf"
+      }
+    ],
+    "cowboyAggregateRsl": {
+      "source": "flashswf/arts/things-new.fla",
+      "frozenBlob": "60f616c67650ddd55a713ee9a00f3a14c13e900d",
+      "sha256": "99a24b1785eed3d81c69f91607a7edb660c50f6d738c5787933fef886961931a",
+      "member": "LIBRARY/素材库-牛仔支线.xml",
+      "memberSha256": "73299f4a5cc11c9e05503e4fd817d4f9b265b1e4fa105db488a44ce2a6890b84",
+      "memberAttributes": {
+        "name": "素材库-牛仔支线",
+        "itemID": "66410112-0000029b",
+        "linkageImportForRS": "true",
+        "linkageExportInFirstFrame": "false",
+        "linkageIdentifier": "素材库-牛仔支线",
+        "linkageURL": "flashswf/arts/new/素材库-牛仔支线.swf",
+        "lastModified": "1715536167",
+        "lastUniqueIdentifier": "1"
+      },
+      "exportAnchor": "flashswf/arts/new/素材库-牛仔支线/LIBRARY/素材库-牛仔支线.xml",
+      "exportAttributes": {
+        "name": "素材库-牛仔支线",
+        "itemID": "65f488ad-00000223",
+        "linkageExportForAS": "true",
+        "linkageIdentifier": "素材库-牛仔支线",
+        "lastModified": "1791206725",
+        "lastUniqueIdentifier": "14"
+      },
+      "mainConsumer": "CRAZYFLASHER7MercenaryEmpire/LIBRARY/import/arts/things-new.xml",
+      "mainImportAttributes": {
+        "name": "import/arts/things-new",
+        "itemID": "6599827a-00000c51",
+        "linkageImportForRS": "true",
+        "linkageExportInFirstFrame": "false",
+        "linkageIdentifier": "things-new",
+        "linkageURL": "flashswf/arts/things-new.swf",
+        "lastModified": "1704559398"
+      },
+      "decision": "things-new.swf remains a runtime/readback consumer; no recompile while import URL and export anchor stay unchanged"
+    }
+  },
+  "candidateSourceArtifacts": [
+    {
+      "path": "data/items/asset_source_map.xml",
+      "sha256": "b525eee27db0094c4f0e394bffb0eae1b63fb2a5275e799829ee6a033d0aa42d",
+      "bytes": 917854,
+      "origin": "candidate-working-tree-source; native publication pending"
+    },
+    {
+      "path": "flashswf/arts/new/素材库-牛仔支线/DOMDocument.xml",
+      "sha256": "7061ee2073e33679ccd2b7f99258d6e31ce595879937ba45145bceda24d7eb51",
+      "bytes": 51706,
+      "origin": "candidate-working-tree-source; native publication pending"
+    },
+    {
+      "path": "flashswf/arts/new/素材库-牛仔支线/LIBRARY/主角模板牛仔/动作/CFN107-姿态基准.xml",
+      "sha256": "cc2a68bfccb1b04405043589eeaa386826a1e824f48c8fcf9fb5a4bb57ce5f49",
+      "bytes": 528,
+      "origin": "candidate-working-tree-source; native publication pending"
+    },
+    {
+      "path": "flashswf/arts/new/素材库-牛仔支线/LIBRARY/主角模板牛仔/动作/长枪动作模板.xml",
+      "sha256": "49a0292faa29657c29cf0e077997a7daa25e41c8c3b5862e7589da62fc9f0a82",
+      "bytes": 450551,
+      "origin": "candidate-working-tree-source; native publication pending"
+    },
+    {
+      "path": "flashswf/arts/new/素材库-牛仔支线/LIBRARY/主角模板牛仔/长枪.xml",
+      "sha256": "8443a724c3f551149853199fae48ad3f0ff18fe2d96a25d2c772347bf6800df1",
+      "bytes": 1659,
+      "origin": "candidate-working-tree-source; native publication pending"
+    },
+    {
+      "path": "flashswf/arts/things0/DOMDocument.xml",
+      "sha256": "31b7c7ee09350e8b4e7f193f4b10ad116939c60b34bc6080a83a1b335c026c2a",
+      "bytes": 506407,
+      "origin": "candidate-working-tree-source; native publication pending"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/CFN107/AuthorPoseAnchor.xml",
+      "sha256": "440ff83715cbdb21bf7b51f98ba095fe9e0cccddf2559db5cfbe838408e8b1ce",
+      "bytes": 437,
+      "origin": "candidate-working-tree-source; native publication pending"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/CFN107/持枪容器-双枪.xml",
+      "sha256": "caea26824f288fbbe479353c824036e13c26f556c8f2a05a3dc0d9983ab0419c",
+      "bytes": 275526,
+      "origin": "candidate-working-tree-source; native publication pending"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/CFN107/持枪容器-手枪.xml",
+      "sha256": "805e483ceac534b6a84c1e7d080719bfa173dc2d19232f6de9d2d621c38a9b5d",
+      "bytes": 216896,
+      "origin": "candidate-working-tree-source; native publication pending"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/CFN107/持枪容器-手枪2.xml",
+      "sha256": "5a60c8554ed674f0ae98356cd43c5ecb1fb0eb0dd3838cddacbe82fdf100321c",
+      "bytes": 233613,
+      "origin": "candidate-working-tree-source; native publication pending"
+    },
+    {
+      "path": "flashswf/arts/things0/LIBRARY/CFN107/持枪容器-长枪.xml",
+      "sha256": "2c767660a9337d49a7a443ea449b787bfc21cf60a2942a53cd78ebf0a8608415",
+      "bytes": 281176,
+      "origin": "candidate-working-tree-source; native publication pending"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/PlayerGunPoseProfile.as",
+      "sha256": "b9b53ffbaa833113ad385bb84d16e61cbd216d83a9dbecda777b5c1b300fc486",
+      "bytes": 18211,
+      "origin": "candidate-working-tree-source; native publication pending"
+    }
+  ],
+  "fullFrameContracts": "player-and-upper-contracts.json (reproduce with inventory-assets.py --output <dir>)"
+}

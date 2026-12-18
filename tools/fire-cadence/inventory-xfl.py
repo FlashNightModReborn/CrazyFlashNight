@@ -20,6 +20,22 @@ FEATURES={
     'shot_entry':re.compile(r'开始射击|持续射击|长枪射击|手枪2?射击'),
 }
 
+def extract_document(name, raw):
+    """Shared source reader; callers may supply exact git-show blobs without a checkout."""
+    s,encoding,encoding_evidence=decode_source(raw)
+    scripts=[]
+    for m in re.finditer(r'<script[^>]*>\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*</script>',s):
+        body=m.group(1);digest=hashlib.sha256(body.encode('utf-8')).hexdigest()
+        scripts.append({'line':s[:m.start(1)].count('\n')+1,'sha256':digest,
+            'features':[key for key,pattern in FEATURES.items() if pattern.search(body)],'text':body})
+    header=re.search(r'<DOMSymbolItem\b([^>]*)>',s)
+    attrs=dict(re.findall(r'([A-Za-z]+)="([^"]*)"',header.group(1))) if header else {}
+    return {'path':name,'sha256':hashlib.sha256(raw).hexdigest(),'encoding':encoding,'encodingEvidence':encoding_evidence,
+        'symbol':html.unescape(attrs.get('name','')),'exportedForAS':attrs.get('linkageExportForAS')=='true',
+        'linkageIdentifier':attrs.get('linkageIdentifier'),
+        'directReferences':sorted(set(html.unescape(v) for v in re.findall(r'\blibraryItemName="([^"]+)"',s))),
+        'scripts':scripts}
+
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--repo',type=Path,default=Path(__file__).resolve().parents[2])
@@ -32,26 +48,17 @@ def main():
         p=repo/name
         if not p.is_file():missing.append(name);continue
         raw=p.read_bytes()
-        try:s,encoding,encoding_evidence=decode_source(raw)
+        try:row=extract_document(name,raw)
         except (UnicodeDecodeError,LookupError) as error:
             decode_errors.append({'path':name,'sha256':hashlib.sha256(raw).hexdigest(),'bytes':len(raw),'error':str(error)})
             continue
-        scripts=[]
-        for m in re.finditer(r'<script[^>]*>\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*</script>',s):
-            body=m.group(1);digest=hashlib.sha256(body.encode('utf-8')).hexdigest()
-            line=s[:m.start(1)].count('\n')+1
-            features=[key for key,pattern in FEATURES.items() if pattern.search(body)]
-            scripts.append({'line':line,'sha256':digest,'features':features,'text':body})
+        for script in row['scripts']:
+            body=script['text'];digest=script['sha256'];line=script['line'];features=script['features']
             if features:
                 group=groups.setdefault(digest,{'sha256':digest,'features':features,'text':body,'locations':[]})
                 group['locations'].append({'path':name,'line':line})
                 for feature in features:feature_files[feature].add(name)
-        header=re.search(r'<DOMSymbolItem\b([^>]*)>',s)
-        attrs=dict(re.findall(r'([A-Za-z]+)="([^"]*)"',header.group(1))) if header else {}
-        rows.append({'path':name,'sha256':hashlib.sha256(raw).hexdigest(),'encoding':encoding,'encodingEvidence':encoding_evidence,'symbol':html.unescape(attrs.get('name','')),
-            'exportedForAS':attrs.get('linkageExportForAS')=='true','linkageIdentifier':attrs.get('linkageIdentifier'),
-            'directReferences':sorted(set(html.unescape(v) for v in re.findall(r'\blibraryItemName="([^"]+)"',s))),
-            'scripts':scripts})
+        rows.append(row)
     summary={'schema':'cfn-fire-cadence-xfl-source.v2','baseline':subprocess.check_output(['git','rev-parse','HEAD'],cwd=repo,text=True).strip(),
         'materializedXml':len(rows),'missingXml':len(missing),'decodeErrors':len(decode_errors),
         'filesWithScript':sum(bool(r['scripts']) for r in rows),'encodingCounts':dict(Counter(r['encoding'] for r in rows)),
