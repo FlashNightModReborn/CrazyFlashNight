@@ -1,4 +1,4 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="魔界蚁青/敌人-魔界蚁青" itemID="6b2555f0-00000990" linkageExportForAS="true" linkageIdentifier="敌人-魔界蚁青" lastModified="1797612439" lastUniqueIdentifier="8">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="魔界蚁青/敌人-魔界蚁青" itemID="6b2555f0-00000990" linkageExportForAS="true" linkageIdentifier="敌人-魔界蚁青" lastModified="1797622408" lastUniqueIdentifier="8">
   <timeline>
     <DOMTimeline name="敌人-魔界蚁青">
       <layers>
@@ -90,7 +90,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="代码层" color="#F5BD1D" current="true" isSelected="true" autoNamed="false">
+        <DOMLayer name="代码层" color="#F5BD1D" autoNamed="false">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <Actionscript>
@@ -458,11 +458,11 @@ if(难度档 == undefined || 难度档 == ""){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="阴影" color="#FF800A">
+        <DOMLayer name="阴影" color="#FF800A" current="true" isSelected="true">
           <frames>
             <DOMFrame index="0" duration="120" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 2" centerPoint3DX="87.9" centerPoint3DY="89.2">
+                <DOMSymbolInstance libraryItemName="合体魔导师/Symbol 2" selected="true" centerPoint3DX="87.9" centerPoint3DY="89.2">
                   <matrix>
                     <Matrix a="0.538894653320313" d="0.219406127929688" tx="1.25" ty="2.55"/>
                   </matrix>

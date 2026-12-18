@@ -1,6 +1,6 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="熔岩魔虫/敌人-熔岩魔虫" itemID="6b2579d6-2d34fd88" linkageExportForAS="true" linkageIdentifier="敌人-熔岩魔虫" lastModified="1797618886" lastUniqueIdentifier="5">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="熔岩魔虫/敌人-熔岩魔虫" itemID="6b2579d6-2d34fd88" linkageExportForAS="true" linkageIdentifier="敌人-熔岩魔虫" lastModified="1797622402" lastUniqueIdentifier="5">
   <timeline>
-    <DOMTimeline name="敌人-熔岩魔虫" currentFrame="106">
+    <DOMTimeline name="敌人-熔岩魔虫">
       <layers>
         <DOMLayer name="Labels Layer" color="#F95194">
           <frames>
@@ -180,7 +180,7 @@ if(难度档 == undefined || 难度档 == ""){
           <frames>
             <DOMFrame index="0" duration="120" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 970" selected="true" symbolType="button">
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 970" symbolType="button">
                   <matrix>
                     <Matrix a="4.90385437011719" d="6.39999389648438" tx="-61.25" ty="-147.65"/>
                   </matrix>
@@ -210,7 +210,7 @@ if(难度档 == undefined || 难度档 == ""){
               <elements>
                 <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 37" name="area" centerPoint3DX="22.95" centerPoint3DY="-1.25">
                   <matrix>
-                    <Matrix a="2.71284484863281" d="3.28543090820313" tx="-38.35" ty="-81.25"/>
+                    <Matrix a="2.71282958984375" d="3.28543090820313" tx="-38.35" ty="-81.25"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
