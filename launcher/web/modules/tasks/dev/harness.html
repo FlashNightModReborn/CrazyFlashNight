@@ -411,6 +411,25 @@
                     }
                     // 副本任务（委托任务）：镜像 AS2 TaskPanelService.handleDungeon*（harness mock）
                     case 'dungeonDetail':
+                        if (Number(m.taskId) === 20051) {
+                            resp({ success: true, detail: {
+                                taskId: 20051, stageName: '挑战Andylaw', stageDifficulty: '简单', stageFound: true,
+                                normalLabel: '限能实训', normalSubtitle: '简单 · 低能级配装',
+                                title: '挑战Andylaw', description: '和Andy Law进行对决',
+                                npcName: 'Andy Law', rewards: ['经验值#75000'],
+                                imageurl: '',
+                                hasChallenge: true, challengeDifficulty: '简单',
+                                challenges: [
+                                    { id: 'ew_full', label: '电子战·全装', subtitle: '简单 · 假想对抗', stageName: '挑战Andylaw_电子战推演', stageFound: true, difficulty: '简单', limits: [], recommendedLevel: '40-50', description: '接入电子战环境重构完整武装模型，无需顾虑基地损耗。' },
+                                    { id: 'ew_king', label: '电子战·拼命之王', subtitle: '地狱 · 历史重构', stageName: '挑战Andylaw', stageFound: true, difficulty: '地狱', limits: [], recommendedLevel: '50', description: 'Andylaw拿出了往日的武器……以及手段。' }
+                                ],
+                                normalLimits: [], challengeLimits: [],
+                                limitLevel: '', deposit: 0, kDeposit: 0, restrictedLevel: 20, recommendedLevel: '40-50',
+                                playerMoney: 999999, playerVCoin: 999, playerLevel: 60,
+                                affordMoney: true, affordVCoin: true, levelOk: true, alreadyActive: false
+                            } });
+                            break;
+                        }
                         resp({ success: true, detail: {
                             taskId: m.taskId, stageName: '通缉任务之模拟coser', stageDifficulty: '困难', stageFound: true,
                             title: '通缉任务之模拟coser', description: '丛林深处发现一艘坠毁飞船，肃清盘踞其中、会使用武器的盔甲怪物。',
@@ -430,6 +449,7 @@
                         ] });
                         break;
                     case 'dungeonEnter':
+                        self._lastDungeonEnter = { taskId: m.taskId, mode: m.mode || 'normal' };
                         resp({ success: true, entered: true, mode: m.mode || 'normal' });
                         break;
                     case 'dispatchBoardSnapshot':
@@ -1441,6 +1461,33 @@
                 if (canScroll) await waitFor(function() { return scroller.scrollTop > 0; }, 1200);
                 var autoFollowOk = !canScroll || scroller.scrollTop > 0;
                 return firstCount === 1 && stillOne && finalCount === 2 && autoFollowOk;
+            });
+
+            await check('task-ui45b', '副本多档选择：渲染3档统一前缀标签，切换更新推荐等级与简介并提交精确 mode', async function() {
+                host._lastDungeonEnter = null;
+                host._respDelay = 20;
+                host.close();
+                await waitFor(function() { return !Panels.isOpen(); }, 2000);
+                host.open({ view: 'dungeon', taskId: 20051 });
+                await waitFor(function() { return document.querySelectorAll('.dgn-mode').length === 3; }, 4000);
+                var btns = document.querySelectorAll('.dgn-mode');
+                var labelsOk = btns[0].querySelector('.dgn-mode-name').textContent === '限能实训' &&
+                    btns[0].querySelector('.dgn-mode-diff').textContent === '简单 · 低能级配装' &&
+                    btns[1].querySelector('.dgn-mode-name').textContent === '电子战·全装' &&
+                    btns[2].querySelector('.dgn-mode-name').textContent === '电子战·拼命之王';
+                btns[2].click();
+                await waitFor(function() {
+                    var b = document.querySelector('.dgn-mode[data-mode="ew_king"]');
+                    return b && b.classList.contains('active');
+                }, 1000);
+                var metaText = document.querySelector('.dgn-meta').textContent;
+                var descText = document.querySelector('.dgn-desc').textContent;
+                var enterText = document.querySelector('#dgn-enter').textContent;
+                var briefOk = metaText.indexOf('推荐等级 50') >= 0 && metaText.indexOf('难度 地狱') >= 0 &&
+                    descText.indexOf('往日的武器') >= 0 && enterText === '进入挑战';
+                document.querySelector('#dgn-enter').click();
+                await waitFor(function() { return host._lastDungeonEnter && host._lastDungeonEnter.mode === 'ew_king'; }, 2000);
+                return labelsOk && briefOk && host._lastDungeonEnter.taskId === 20051;
             });
 
             await check('task-ui46', '调度板聚合模式：独立页头 + 委托目录，不暴露通用任务标签', async function() {

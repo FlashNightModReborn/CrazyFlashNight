@@ -744,10 +744,10 @@ class org.flashNight.arki.merc.MercPanelService {
         var mercLevel:Number = Number(merc[0]);
         var mercName:String = String(merc[1]);
         var mercId:String = String(merc[2]);
-        var defaultEquipLevel:Number = DressupInitializer.getEquipmentDefaultLevel(mercLevel, mercName);
         // 装备托管一期：有效装备视图——托管槽为冻结克隆（BaseItem），其余槽为预设字符串；
         // 手雷槽（16）不开放托管，维持原样。设计 §4：equips 按有效装备投影。
         var spawnLoadout:Object = MercLoadoutService.buildSpawnLoadout(merc);
+        var defaultEquipLevel:Number = DressupInitializer.getEquipmentDefaultLevel(mercLevel, spawnLoadout["颈部装备"]);
 
         var equips:Array = [];
         for (var slot:Number = 6; slot <= 16; slot++) {

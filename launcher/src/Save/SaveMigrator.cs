@@ -471,6 +471,7 @@ namespace CF7Launcher.Save
                 || string.Equals(key, "requirements", StringComparison.Ordinal)
                 || string.Equals(key, "stages", StringComparison.Ordinal)
                 || string.Equals(key, "challenge", StringComparison.Ordinal)
+                || string.Equals(key, "challenges", StringComparison.Ordinal)
                 || string.Equals(key, "finished", StringComparison.Ordinal);
         }
 

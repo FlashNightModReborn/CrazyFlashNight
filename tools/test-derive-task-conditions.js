@@ -124,7 +124,61 @@ const CASES = [
     { name: '正式文本引用不能由本机Agent文本补齐', expect: 'missing text key', legacy: true,
       agentText: JSON.stringify({ '$LOCAL_ONLY':'private' }), tasks: [task(1, 'A#1', {title:'$LOCAL_ONLY'})] },
     { name: '普通必需源缺失继续失败', expect: 'cannot read', missingRequired: true, tasks: [] },
-    { name: '缺失的可选源重复登记仍失败', expect: 'duplicate manifest source', legacy: true, duplicateAgent: true, tasks: [task(1, 'A#1')] }
+    { name: '缺失的可选源重复登记仍失败', expect: 'duplicate manifest source', legacy: true, duplicateAgent: true, tasks: [task(1, 'A#1')] },
+    // ── 多档副本 challenges 校验 ──
+    { name: '【委托多档】合法 challenges + normal_label（应通过）', expect: null,
+      tasks: [task(20900, '委托', {
+        finish_requirements: ['主关#简单'],
+        normal_label: '限能实训', normal_subtitle: '简单 · 低能级配装',
+        challenges: [
+          { id: 'ew_full', label: '电子战·全装', subtitle: '简单 · 假想对抗', stage: '主关_推演', difficulty: '简单', recommended_level: '40-50', description: '推演' },
+          { id: 'ew_king', label: '电子战·拼命之王', difficulty: '地狱' }
+        ]
+      })] },
+    { name: '【委托多档】同时声明 challenge 与 challenges', expect: 'cannot specify both "challenge" and "challenges"',
+      tasks: [task(20901, '委托', {
+        challenge: { difficulty: '地狱' },
+        challenges: [{ id: 'ew_full', difficulty: '简单' }]
+      })] },
+    { name: '【委托多档】空 challenges 数组', expect: 'challenges must be a non-empty array',
+      tasks: [task(20902, '委托', { challenges: [] })] },
+    { name: '【委托多档】id 为 normal', expect: 'cannot be "normal"',
+      tasks: [task(20903, '委托', { challenges: [{ id: 'normal', difficulty: '简单' }] })] },
+    { name: '【委托多档】id 重复', expect: 'duplicate challenge id "ew_full"',
+      tasks: [task(20904, '委托', { challenges: [{ id: 'ew_full', difficulty: '简单' }, { id: 'ew_full', difficulty: '地狱' }] })] },
+    { name: '【委托多档】id 含非法字符', expect: 'cannot be "normal"',
+      tasks: [task(20905, '委托', { challenges: [{ id: 'bad id!', difficulty: '简单' }] })] },
+    { name: '【委托多档】非法 difficulty', expect: 'difficulty must be one of',
+      tasks: [task(20906, '委托', { challenges: [{ id: 'ew_full', difficulty: '噩梦' }] })] },
+    { name: '【委托多档】label 缺失 $KEY 文本', expect: 'missing text key "$NO_SUCH_TIER"',
+      tasks: [task(20907, '委托', { challenges: [{ id: 'ew_full', label: '$NO_SUCH_TIER', difficulty: '简单' }] })] },
+    { name: '【委托多档】normal_label 缺失 $KEY 文本', expect: 'missing text key "$NO_SUCH_NORM"',
+      tasks: [task(20908, '委托', { normal_label: '$NO_SUCH_NORM' })] },
+    { name: '【委托多档】id 为保留名 challenge（首档）', expect: 'cannot be "normal" or "challenge"',
+      tasks: [task(20909, '委托', { finish_requirements: ['主关#简单'], challenges: [{ id: 'challenge', difficulty: '地狱' }] })] },
+    { name: '【委托多档】id 为保留名 challenge（第二档）', expect: 'cannot be "normal" or "challenge"',
+      tasks: [task(20910, '委托', {
+        finish_requirements: ['主关#简单'],
+        challenges: [{ id: 'ew_full', stage: '主关_推演', difficulty: '简单' }, { id: 'challenge', difficulty: '地狱' }]
+      })] },
+    { name: '【委托多档】挑战档与普通档重合（隐式主关）', expect: 'duplicate challenge target "主关#简单" (already used by normal)',
+      tasks: [task(20911, '委托', {
+        finish_requirements: ['主关#简单'],
+        challenges: [{ id: 'ew_full', difficulty: '简单' }]
+      })] },
+    { name: '【委托多档】挑战档与普通档重合（显式主关）', expect: 'duplicate challenge target "主关#简单" (already used by normal)',
+      tasks: [task(20912, '委托', {
+        finish_requirements: ['主关#简单'],
+        challenges: [{ id: 'ew_full', stage: '主关', difficulty: '简单' }]
+      })] },
+    { name: '【委托多档】两挑战档目标重合', expect: 'duplicate challenge target "主关_推演#简单" (already used by challenges[0] ("ew_a"))',
+      tasks: [task(20913, '委托', {
+        finish_requirements: ['主关#简单'],
+        challenges: [
+          { id: 'ew_a', stage: '主关_推演', difficulty: '简单' },
+          { id: 'ew_b', stage: '主关_推演', difficulty: '简单' }
+        ]
+      })] }
 ];
 
 // ── 夹具写盘 + 跑 derive ──

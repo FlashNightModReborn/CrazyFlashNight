@@ -31,6 +31,85 @@ class org.flashNight.arki.task.TaskUtil{
         return tasks[index];
     }
 
+    public static function getPrimaryStageName(taskData:Object):String{
+        if(taskData == undefined || !(taskData.finish_requirements instanceof Array)
+                || taskData.finish_requirements.length == 0) return "";
+        return String(taskData.finish_requirements[0]).split("#")[0];
+    }
+
+    public static function getPrimaryStageDifficulty(taskData:Object):String{
+        if(taskData == undefined || !(taskData.finish_requirements instanceof Array)
+                || taskData.finish_requirements.length == 0) return "";
+        var parts:Array = String(taskData.finish_requirements[0]).split("#");
+        return parts.length > 1 ? String(parts[1]) : "";
+    }
+
+    /** 归一化副本任务的挑战档位列表（优先 challenges 数组，向后兼容旧单对象 challenge）。 */
+    public static function getChallengeTiers(taskData:Object):Array{
+        if(taskData == undefined || taskData == null) return [];
+        if(taskData.challenges instanceof Array && taskData.challenges.length > 0){
+            return taskData.challenges;
+        }
+        if(taskData.challenge != undefined && taskData.challenge != null){
+            return [taskData.challenge];
+        }
+        return [];
+    }
+
+    /** 按请求 mode 解析挑战档位；旧 "challenge" 兼容映射到首档，未命中返回 null（fail-closed）。 */
+    public static function resolveChallengeTier(taskData:Object, mode:String):Object{
+        if(taskData == undefined || taskData == null
+                || mode == undefined || mode == null || mode == "" || mode == "normal"){
+            return null;
+        }
+        if(taskData.challenges instanceof Array && taskData.challenges.length > 0){
+            if(mode == "challenge"){
+                var first:Object = taskData.challenges[0];
+                return (first != undefined && first != null && typeof first == "object") ? first : null;
+            }
+            for(var i:Number = 0; i < taskData.challenges.length; i++){
+                var tier:Object = taskData.challenges[i];
+                if(tier != undefined && tier != null && typeof tier.id == "string"
+                        && tier.id != "normal" && tier.id == mode){
+                    return tier;
+                }
+            }
+            return null;
+        }
+        if(mode == "challenge" && taskData.challenge != undefined && taskData.challenge != null
+                && typeof taskData.challenge == "object"){
+            return taskData.challenge;
+        }
+        return null;
+    }
+
+    public static function getChallengeTierStage(taskData:Object, tier:Object):String{
+        if(tier != undefined && tier != null && typeof tier.stage == "string" && tier.stage != ""){
+            return String(tier.stage);
+        }
+        return getPrimaryStageName(taskData);
+    }
+
+    /** 为多档挑战任务创建存入 tasks_to_do.requirements.challenges 的进度数组；单档/无挑战返回 null。 */
+    public static function createChallengeProgress(taskData:Object):Array{
+        if(taskData == undefined || taskData == null
+                || !(taskData.challenges instanceof Array) || taskData.challenges.length == 0){
+            return null;
+        }
+        var progress:Array = [];
+        for(var i:Number = 0; i < taskData.challenges.length; i++){
+            var tier:Object = taskData.challenges[i];
+            if(tier == undefined || tier == null) continue;
+            progress.push({
+                id: typeof tier.id == "string" ? String(tier.id) : ("tier_" + i),
+                stage: getChallengeTierStage(taskData, tier),
+                difficulty: tier.difficulty != undefined ? String(tier.difficulty) : "",
+                finished: false
+            });
+        }
+        return progress.length > 0 ? progress : null;
+    }
+
     /** 参数保留给旧 XFL；优先读 C# 投影，投影未就绪时回退本地旧任务字段检索，不阻断常规交互。 */
     public static function getTasksForNpc(npcName:String, hotspotId:String):Array{
         var projection:Object = org.flashNight.arki.map.MapDomainBridge.getProjection();

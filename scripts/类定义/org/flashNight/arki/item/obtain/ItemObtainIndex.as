@@ -1483,8 +1483,20 @@ class org.flashNight.arki.item.obtain.ItemObtainIndex {
             if (isNaN(questId) || questId < 0 || questId >= tasksData.length) continue;
 
             var taskData:Object = tasksData[questId];
-            if (!taskData || !taskData.challenge ||
-                !taskData.challenge.rewards || taskData.challenge.rewards.length == 0) continue;
+            if (!taskData) continue;
+            var savedChallengeRewards:Array = null;
+            if (taskData.challenges instanceof Array && taskData.challenges.length > 0) {
+                savedChallengeRewards = [];
+                for (var ti:Number = 0; ti < taskData.challenges.length; ti++) {
+                    var tierObj:Object = taskData.challenges[ti];
+                    if (tierObj && tierObj.rewards instanceof Array && tierObj.rewards.length > 0) {
+                        savedChallengeRewards = savedChallengeRewards.concat(tierObj.rewards);
+                    }
+                }
+            } else if (taskData.challenge && taskData.challenge.rewards instanceof Array) {
+                savedChallengeRewards = taskData.challenge.rewards;
+            }
+            if (!savedChallengeRewards || savedChallengeRewards.length == 0) continue;
 
             // 保留展示标题的原始来源状态，不把内部 questId 预先伪装成标题，
             // 也不让 TaskUtil 的错误类型结果在进入 projection 前被 String 强转。
@@ -1503,7 +1515,7 @@ class org.flashNight.arki.item.obtain.ItemObtainIndex {
             var added:Boolean = this.appendQuestRewards(
                 questIdStr,
                 questTitle,
-                taskData.challenge.rewards,
+                savedChallengeRewards,
                 false  // 不重复标记，只恢复奖励
             );
             if (added) {

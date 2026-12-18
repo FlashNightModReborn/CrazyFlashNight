@@ -282,41 +282,143 @@ _root.FinishTask = function(index, expectedInstance) {
 }
 
 _root.FinishStage = function(name, difficulty, deferProjection) {
-    for (var i in _root.tasks_to_do) {
-        var task = _root.tasks_to_do[i];
-        var stageArr = task.requirements.stages;
-        var len = stageArr.length;
-        if (task.requirements.challenge && len == 1 && stageArr[0].name == name) {
-            if (task.requirements.challenge.difficulty == difficulty) {
-                task.requirements.challenge.finished = true;
-                task.requirements.stages = [];
-            } else if (stageArr[0].difficulty == difficulty) {
-                task.requirements.stages = [];
-            }
-        } else {
-            for (var j = len - 1; j > -1; j--) {
-                if (stageArr[j].name == name && stageArr[j].difficulty == difficulty) {
-                    task.requirements.stages.splice(j, 1);
+    // 一次胜利共享已访问集合并用队列遍历，避免互指级联导致无限递归。
+    var queue = [{name: name, difficulty: difficulty}];
+    var visited = {};
+    visited[String(name) + "#" + String(difficulty)] = true;
+    var hasTaskUtil = (typeof TaskUtil != "undefined" && TaskUtil != null && TaskUtil.tasks != null);
+    var qHead = 0;
+    while (qHead < queue.length) {
+        var cur = queue[qHead++];
+        var curName = cur.name;
+        var curDiff = cur.difficulty;
+        for (var i in _root.tasks_to_do) {
+            var task = _root.tasks_to_do[i];
+            var req = task.requirements;
+            var stageArr = req.stages;
+            var len = stageArr.length;
+            var rawTask = hasTaskUtil ? TaskUtil.getRawTaskData(task.id) : null;
+            var reqChallenges = (req.challenges instanceof Array && req.challenges.length > 0) ? req.challenges : null;
+            var useRawTiers = (rawTask != null && rawTask.challenges instanceof Array && rawTask.challenges.length > 0);
+            var hasMulti = (reqChallenges != null) || useRawTiers;
+            if (hasMulti) {
+                var mainStage = (rawTask != null) ? TaskUtil.getPrimaryStageName(rawTask) : (len > 0 ? stageArr[0].name : "");
+                var mainDiff = (rawTask != null) ? TaskUtil.getPrimaryStageDifficulty(rawTask) : (len > 0 ? stageArr[0].difficulty : "");
+                var tierList = useRawTiers ? rawTask.challenges : reqChallenges;
+                var matchedIdx = -1;
+                for (var ti = tierList.length - 1; ti >= 0; ti--) {
+                    var tier = tierList[ti];
+                    if (tier == null) continue;
+                    var tierStage = (typeof tier.stage == "string" && tier.stage != "") ? tier.stage : mainStage;
+                    if (tierStage == curName && tier.difficulty == curDiff) {
+                        matchedIdx = ti;
+                        break;
+                    }
                 }
+                if (matchedIdx >= 0) {
+                    if (useRawTiers) {
+                        // 按稳定 tier.id 对齐重建进度，保留已完成 id，避免改序后按旧下标误标高档。
+                        var aligned = TaskUtil.createChallengeProgress(rawTask);
+                        if (aligned != null) {
+                            if (reqChallenges != null) {
+                                var prevHasId = false;
+                                var prevFinishedById = {};
+                                for (var pi = 0; pi < reqChallenges.length; pi++) {
+                                    var prevEntry = reqChallenges[pi];
+                                    if (prevEntry == null) continue;
+                                    if (typeof prevEntry.id == "string" && prevEntry.id != "") {
+                                        prevHasId = true;
+                                        if (prevEntry.finished === true) prevFinishedById[prevEntry.id] = true;
+                                    }
+                                }
+                                for (var ai = 0; ai < aligned.length; ai++) {
+                                    if (prevHasId) {
+                                        if (prevFinishedById[aligned[ai].id] === true) aligned[ai].finished = true;
+                                    } else if (ai < reqChallenges.length && reqChallenges[ai] != null
+                                            && reqChallenges[ai].finished === true) {
+                                        aligned[ai].finished = true;
+                                    }
+                                }
+                            }
+                            reqChallenges = aligned;
+                            req.challenges = aligned;
+                        }
+                    }
+                    if (reqChallenges != null) {
+                        if (useRawTiers) {
+                            var markIds = {};
+                            for (var mi = 0; mi <= matchedIdx; mi++) {
+                                var mTier = tierList[mi];
+                                if (mTier == null) continue;
+                                var mId = (typeof mTier.id == "string") ? String(mTier.id) : ("tier_" + mi);
+                                markIds[mId] = true;
+                            }
+                            for (var ci = 0; ci < reqChallenges.length; ci++) {
+                                if (reqChallenges[ci] != null && markIds[reqChallenges[ci].id] === true) {
+                                    reqChallenges[ci].finished = true;
+                                }
+                            }
+                        } else {
+                            for (var ci2 = 0; ci2 <= matchedIdx && ci2 < reqChallenges.length; ci2++) {
+                                if (reqChallenges[ci2] != null) reqChallenges[ci2].finished = true;
+                            }
+                        }
+                    }
+                    if (req.challenge != null && matchedIdx == tierList.length - 1) {
+                        req.challenge.finished = true;
+                    }
+                    req.stages = [];
+                    // 独立 stage XML 档位通关后，顺带通知主关卡低档以便依赖主关卡的外部任务（如预览任务）一并完成
+                    if (mainStage != "" && mainStage != curName && mainDiff != "") {
+                        var cKey = String(mainStage) + "#" + String(mainDiff);
+                        if (visited[cKey] !== true) {
+                            visited[cKey] = true;
+                            queue.push({name: mainStage, difficulty: mainDiff});
+                        }
+                    }
+                } else if (len == 1 && stageArr[0].name == curName && stageArr[0].difficulty == curDiff) {
+                    req.stages = [];
+                }
+            } else if (req.challenge && len == 1 && stageArr[0].name == curName) {
+                if (req.challenge.difficulty == curDiff) {
+                    req.challenge.finished = true;
+                    req.stages = [];
+                } else if (stageArr[0].difficulty == curDiff) {
+                    req.stages = [];
+                }
+            } else {
+                for (var j = len - 1; j > -1; j--) {
+                    if (stageArr[j].name == curName && stageArr[j].difficulty == curDiff) {
+                        req.stages.splice(j, 1);
+                    }
+                }
+            }
+        }
+        //检测更低难度的任务完成
+        var lowerDiff = null;
+        switch (curDiff) {
+            case "地狱":
+                lowerDiff = "修罗";
+                break;
+            case "修罗":
+                lowerDiff = "冒险";
+                break;
+            case "冒险":
+                lowerDiff = "简单";
+                break;
+            case "简单":
+                break;
+        }
+        if (lowerDiff != null) {
+            var lKey = String(curName) + "#" + lowerDiff;
+            if (visited[lKey] !== true) {
+                visited[lKey] = true;
+                queue.push({name: curName, difficulty: lowerDiff});
             }
         }
     }
     // Plan A audit: FinishStage 写 tasks_to_do[i].requirements，必须标脏
     _root.存档系统.dirtyMark = true;
-    //检测更低难度的任务完成
-    switch (difficulty) {
-        case "地狱":
-            FinishStage(name, "修罗", true);
-            break;
-        case "修罗":
-            FinishStage(name, "冒险", true);
-            break;
-        case "冒险":
-            FinishStage(name, "简单", true);
-            break;
-        case "简单":
-            break;
-    }
     // 一次关卡胜利会递归完成全部较低难度要求；只在最外层统一重算，
     // 避免逐层广播中间态，并让 Launcher 的“前往交付”无需等待后续心跳。
     if (deferProjection !== true) {
@@ -351,8 +453,13 @@ _root.AddTask = function(id) {
         stageArr.push(stage);
     }
     关卡要求.stages = stageArr;
-    //记录挑战难度
-    if (taskData.challenge.difficulty) {
+    //记录挑战难度（多档挑战写入 challenges 并镜像最高档到 legacy challenge；单档维持原样）
+    var challengeProgress = TaskUtil.createChallengeProgress(taskData);
+    if (challengeProgress != null) {
+        关卡要求.challenges = challengeProgress;
+        var lastChallenge = challengeProgress[challengeProgress.length - 1];
+        关卡要求.challenge = {difficulty: lastChallenge.difficulty, finished: false};
+    } else if (taskData.challenge.difficulty) {
         关卡要求.challenge = {};
         关卡要求.challenge.difficulty = taskData.challenge.difficulty;
         关卡要求.challenge.finished = false;

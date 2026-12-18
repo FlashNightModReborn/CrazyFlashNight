@@ -38,9 +38,9 @@ class org.flashNight.arki.task.TaskRewardCommit {
         var taskData:Object = TaskUtil.getTaskData(taskId);
         if (taskData == null) return fail("task_not_found");
         var rewards:Array = taskData.rewards;
-        var challenge:Boolean = taskData.challenge.rewards.length > 0
-            && instance.requirements.challenge.finished === true;
-        if (challenge) rewards = rewards.concat(taskData.challenge.rewards);
+        var extraRewards:Array = collectFinishedChallengeRewards(taskData, instance.requirements);
+        var challenge:Boolean = extraRewards.length > 0;
+        if (challenge) rewards = (rewards != null ? rewards : []).concat(extraRewards);
         var definitions:Array = ItemUtil.getRequirementFromTask(rewards);
         for (var i:Number = 0; i < definitions.length; i++) {
             if (_root.isChallengeMode()) {
@@ -54,6 +54,7 @@ class org.flashNight.arki.task.TaskRewardCommit {
         var operationId:String = RewardStashService.nextOperationId("quest_finish");
         var context:Object = {source:"quest_reward", reason:"quest_complete", operationId:operationId, mergeScope:"operation"};
         var domain:Object = {taskId:taskId, taskData:taskData, beforeLevel:Number(_root.等级), challenge:challenge,
+            grantedRewards:rewards,
             overflowMoney:0, hasOverflow:false,growthOwner:org.flashNight.arki.unit.Action.Regeneration.LevelUpRecovery.captureIntentOwner(operationId)};
         if (!RewardStashService.begin(operationId, context, resolved, domain)) return fail(RewardStashService.lastError);
         try {
@@ -135,12 +136,64 @@ class org.flashNight.arki.task.TaskRewardCommit {
         } catch (noticeError) { }
         try {
             if (domain.challenge) org.flashNight.arki.item.obtain.ItemObtainIndex.getInstance().updateQuestRewards(
-                domain.taskId, String(domain.taskData.title || domain.taskId), domain.taskData.rewards.concat(domain.taskData.challenge.rewards));
+                domain.taskId, String(domain.taskData.title || domain.taskId), domain.grantedRewards);
         } catch (discoveryError) { }
         try { _root.UpdateTaskProgress(); } catch (listError) { }
         try { _root.SetDialogue(TaskUtil.getTaskText(domain.taskData.finish_conversation), undefined, "task_post", domain.taskId); } catch (dialogueError) { }
         try { TaskUtil.requestAutoAcceptAfterFinish(domain.taskId); } catch (nextTaskError) { }
         try { _root.是否达成任务检测(); } catch (completionError) { }
         return true;
+    }
+
+    private static function collectFinishedChallengeRewards(taskData:Object, requirements:Object):Array {
+        var extra:Array = [];
+        if (taskData == null || requirements == null) return extra;
+        if (taskData.challenges instanceof Array && taskData.challenges.length > 0) {
+            var states:Array = (requirements.challenges instanceof Array) ? requirements.challenges : null;
+            if (states != null) {
+                for (var i:Number = 0; i < taskData.challenges.length; i++) {
+                    var tierDef:Object = taskData.challenges[i];
+                    if (tierDef == null || !(tierDef.rewards instanceof Array) || tierDef.rewards.length == 0) continue;
+                    var matched:Object = findChallengeState(states, tierDef, i);
+                    if (matched != null && matched.finished === true) extra = extra.concat(tierDef.rewards);
+                }
+            } else if (requirements.challenge != null && requirements.challenge.finished === true) {
+                var legacyDiff:String = String(requirements.challenge.difficulty || "");
+                var upto:Number = -1;
+                for (var j:Number = taskData.challenges.length - 1; j >= 0; j--) {
+                    var def:Object = taskData.challenges[j];
+                    if (def != null && String(def.difficulty || "") == legacyDiff) { upto = j; break; }
+                }
+                if (upto < 0) upto = taskData.challenges.length - 1;
+                for (var k:Number = 0; k <= upto; k++) {
+                    var tier:Object = taskData.challenges[k];
+                    if (tier != null && tier.rewards instanceof Array && tier.rewards.length > 0) {
+                        extra = extra.concat(tier.rewards);
+                    }
+                }
+            }
+            return extra;
+        }
+        if (taskData.challenge.rewards.length > 0 && requirements.challenge.finished === true) {
+            return taskData.challenge.rewards;
+        }
+        return extra;
+    }
+
+    private static function findChallengeState(states:Array, tierDef:Object, index:Number):Object {
+        var hasAnyId:Boolean = false;
+        var tierId:String = (typeof tierDef.id == "string" && tierDef.id != "") ? tierDef.id : "";
+        for (var i:Number = 0; i < states.length; i++) {
+            var entry:Object = states[i];
+            if (entry == null) continue;
+            var entryId:String = (typeof entry.id == "string") ? entry.id : "";
+            if (entryId != "") {
+                hasAnyId = true;
+                if (tierId != "" && entryId == tierId) return entry;
+            }
+        }
+        // 配置与存档均带稳定 id 时禁止回退数组下标，避免改序/删档错领其他档位奖励。
+        if (tierId != "" && hasAnyId) return null;
+        return (index >= 0 && index < states.length) ? states[index] : null;
     }
 }

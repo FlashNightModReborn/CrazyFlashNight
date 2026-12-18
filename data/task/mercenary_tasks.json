@@ -797,11 +797,27 @@
         "经验值#75000"
       ],
 
-      "challenge": {
-        "difficulty":"地狱",
-        "recommended_level": "50",
-        "description":"Andylaw拿出了往日的武器……以及手段。"
-      },
+      "normal_label": "限能实训",
+      "normal_subtitle": "简单 · 低能级配装",
+      "challenges": [
+        {
+          "id": "ew_full",
+          "label": "电子战·全装",
+          "subtitle": "简单 · 假想对抗",
+          "stage": "挑战Andylaw_电子战推演",
+          "difficulty": "简单",
+          "recommended_level": "40-50",
+          "description": "接入电子战环境重构完整武装模型，无需顾虑基地损耗。"
+        },
+        {
+          "id": "ew_king",
+          "label": "电子战·拼命之王",
+          "subtitle": "地狱 · 历史重构",
+          "difficulty": "地狱",
+          "recommended_level": "50",
+          "description": "Andylaw拿出了往日的武器……以及手段。"
+        }
+      ],
 
       "chain": "委托"
     },
@@ -824,6 +840,20 @@
 
       "rewards": [
         "经验值#75000"
+      ],
+
+      "normal_label": "限能实训",
+      "normal_subtitle": "简单 · 低能级配装",
+      "challenges": [
+        {
+          "id": "ew_full",
+          "label": "电子战·全装",
+          "subtitle": "简单 · 假想对抗",
+          "stage": "挑战BPK_电子战推演",
+          "difficulty": "简单",
+          "recommended_level": "30-40",
+          "description": "接入电子战推演，还原 BPK 三人组不受能级限制的满编武装。"
+        }
       ],
 
       "chain": "委托"

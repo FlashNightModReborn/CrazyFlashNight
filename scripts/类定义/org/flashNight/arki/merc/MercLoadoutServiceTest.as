@@ -1,6 +1,7 @@
 ﻿import org.flashNight.arki.merc.MercLoadoutService;
 import org.flashNight.arki.merc.MercPanelService;
 import org.flashNight.arki.merc.MercSpawner;
+import org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer;
 import org.flashNight.arki.item.BaseItem;
 import org.flashNight.arki.item.ItemUtil;
 import org.flashNight.arki.item.InventoryPanelService;
@@ -45,6 +46,7 @@ class org.flashNight.arki.merc.MercLoadoutServiceTest {
             // 依赖上一条用例已跑过 install()：install 带 _inited 静态守卫，
             // 重复调用跳过注册与 _json 初始化，故本用例必须排在其后。
             testCandidatesScopeHandler();
+            testVipNeckEquipmentDefaultLevel();
         } finally {
             restoreCatalogFixture(catalogReceipt);
         }
@@ -109,6 +111,14 @@ class org.flashNight.arki.merc.MercLoadoutServiceTest {
         ItemUtil.itemDataDict["测试占位"] = {
             name:"测试占位", displayname:"测试占位", icon:"测试占位",
             type:"材料", use:"材料"
+        };
+        ItemUtil.itemDataDict["测试VIP项链"] = {
+            name:"测试VIP项链", displayname:"测试VIP项链", icon:"测试VIP项链",
+            type:"防具", use:"颈部装备", equipLevelProfile:"vip", data:{level:1}
+        };
+        ItemUtil.itemDataDict["测试普通项链"] = {
+            name:"测试普通项链", displayname:"测试普通项链", icon:"测试普通项链",
+            type:"防具", use:"颈部装备", data:{level:1}
         };
         // 本测试验证托管/库存原子性，不重复测试 EquipmentCalculator；保持空字典
         // 可令 getData 返回上述目录克隆，同时避免 focused fixture 伪装完整强化配置。
@@ -1151,6 +1161,45 @@ class org.flashNight.arki.merc.MercLoadoutServiceTest {
         } finally {
             restoreRoot(s);
         }
+    }
+
+    private static function testVipNeckEquipmentDefaultLevel():Void {
+        check(DressupInitializer.getEquipmentDefaultLevel(70, "测试VIP项链") == 13
+                && DressupInitializer.getEquipmentDefaultLevel(60, "测试VIP项链") == 11
+                && DressupInitializer.getEquipmentDefaultLevel(70, "测试VIP项链#1") == 13,
+            "VIP 项链字符串（含 # 编码）按 VIP 曲线计算默认强化度");
+        check(DressupInitializer.getEquipmentDefaultLevel(70, new BaseItem("测试VIP项链", {level:1}, 0)) == 13
+                && DressupInitializer.getEquipmentDefaultLevel(60, new BaseItem("测试VIP项链", {level:1}, 0)) == 11,
+            "VIP 项链 BaseItem 实例同样按 VIP 曲线计算默认强化度");
+        check(DressupInitializer.getEquipmentDefaultLevel(70, "测试普通项链") == 8
+                && DressupInitializer.getEquipmentDefaultLevel(70, "") == 8
+                && DressupInitializer.getEquipmentDefaultLevel(70, null) == 8
+                && DressupInitializer.getEquipmentDefaultLevel(70, "Andy") == 8,
+            "非 VIP 项链/空值/旧硬编码人名字符串不再触发 VIP 强化曲线");
+
+        var plainAndy:Array = merc(70, "vip-none");
+        plainAndy[1] = "Andy";
+        plainAndy[11] = "测试普通项链";
+        var vipAndyLaw:Array = merc(70, "vip-preset");
+        vipAndyLaw[1] = "Andy Law";
+        vipAndyLaw[11] = "测试VIP项链";
+        check(MercLoadoutService.buildLoadoutProjection(plainAndy, -1).slots["12"].preset.level == 8
+                && MercLoadoutService.buildLoadoutProjection(vipAndyLaw, -1).slots["12"].preset.level == 13,
+            "佣兵预设投影按颈部装备而非名字判定默认强化度");
+
+        var custodyVip:Array = merc(70, "vip-custody");
+        custodyVip[11] = "测试普通项链";
+        var vipSlots:Object = {};
+        vipSlots["11"] = {version:1, item:{name:"测试VIP项链", value:{level:1}}};
+        custodyVip[19] = {装备托管:{version:1, loadoutRevision:1, slots:vipSlots}};
+        var custodyPlain:Array = merc(70, "vip-custody-off");
+        custodyPlain[11] = "测试VIP项链";
+        var plainSlots:Object = {};
+        plainSlots["11"] = {version:1, item:{name:"测试普通项链", value:{level:1}}};
+        custodyPlain[19] = {装备托管:{version:1, loadoutRevision:1, slots:plainSlots}};
+        check(MercLoadoutService.buildLoadoutProjection(custodyVip, -1).slots["12"].preset.level == 13
+                && MercLoadoutService.buildLoadoutProjection(custodyPlain, -1).slots["12"].preset.level == 8,
+            "佣兵托管颈部装备覆盖预设槽的 VIP 默认强化判定");
     }
 
     private static function check(condition:Boolean, message:String):Void {

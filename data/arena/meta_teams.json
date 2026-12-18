@@ -2,12 +2,12 @@
   "generatedBy": "tools/derive-arena-meta-teams.js",
   "granularity": "subwave",
   "note": "竞技场元战队目录。teams[]=逐组真实组合(provenance/真实小队，npc=true 标记保护成员); rosters{}=排除 NPC 保护与人形模板的自动势力兵种池(按等级带采样K体用); mercenaries[]=混编人形侧优先池(来自 data/merc/mercenaries.json，排除 hidden)。请勿手改——改采集规则后重跑。",
-  "stageFilesScanned": 217,
-  "stagesWithTeams": 198,
-  "teamCount": 2106,
+  "stageFilesScanned": 219,
+  "stagesWithTeams": 199,
+  "teamCount": 2107,
   "mercenaryCount": 199,
   "factionBreakdown": {
-    "unknown": 368,
+    "unknown": 369,
     "僵尸": 130,
     "天网": 133,
     "异形": 154,
@@ -29072,6 +29072,33 @@
       "factionConfidence": "unknown",
       "members": [
         {
+          "type": "兵种385",
+          "id": 385,
+          "name": "拼命之王",
+          "spritename": "敌人-拼命之王",
+          "level": 70,
+          "count": 1,
+          "random": false,
+          "isHostile": true,
+          "humanoid": false
+        }
+      ],
+      "unitCount": 1,
+      "distinctTypes": 1,
+      "avgLevel": 70,
+      "levelMin": 70,
+      "levelMax": 70,
+      "powerRating": 70
+    },
+    {
+      "id": "副本任务/挑战Andylaw_电子战推演.xml#0.0",
+      "sourceStage": "副本任务/挑战Andylaw_电子战推演.xml",
+      "sourceName": "挑战Andylaw_电子战推演",
+      "group": "0.0",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
+      "members": [
+        {
           "type": "兵种275",
           "id": 275,
           "name": "Andy",
@@ -29090,30 +29117,19 @@
               "概率": 100
             }
           }
-        },
-        {
-          "type": "兵种385",
-          "id": 385,
-          "name": "拼命之王",
-          "spritename": "敌人-拼命之王",
-          "level": 70,
-          "count": 1,
-          "random": false,
-          "isHostile": true,
-          "humanoid": false
         }
       ],
-      "unitCount": 2,
-      "distinctTypes": 2,
+      "unitCount": 1,
+      "distinctTypes": 1,
       "avgLevel": 70,
       "levelMin": 70,
       "levelMax": 70,
-      "powerRating": 140
+      "powerRating": 70
     },
     {
-      "id": "副本任务/挑战BPK.xml#0.0",
-      "sourceStage": "副本任务/挑战BPK.xml",
-      "sourceName": "挑战BPK",
+      "id": "副本任务/挑战BPK_电子战推演.xml#0.0",
+      "sourceStage": "副本任务/挑战BPK_电子战推演.xml",
+      "sourceName": "挑战BPK_电子战推演",
       "group": "0.0",
       "faction": "unknown",
       "factionConfidence": "unknown",
