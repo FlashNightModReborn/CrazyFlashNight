@@ -176,7 +176,10 @@ class AuditTests(unittest.TestCase):
         subprocess.run(["git", "-C", str(self.root), "add", "."], check=True, capture_output=True)
         subprocess.run(["git", "-C", str(self.root), "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
                         "commit", "-qm", "isolated audit fixture"], check=True, capture_output=True)
-        expected = hashlib.sha256(self.stage.read_bytes()).hexdigest()
+        # The frozen manifest must hash the Git blob, including on a CRLF checkout.
+        rel = self.stage.relative_to(self.root).as_posix()
+        blob = subprocess.check_output(["git", "-C", str(self.root), "show", "HEAD:" + rel])
+        expected = hashlib.sha256(blob).hexdigest()
         self.room("<x>5000</x><y>450</y>")
         frozen = A.audit(self.root, "HEAD")
         self.assertNotIn("beyond_ring", self.high(frozen))

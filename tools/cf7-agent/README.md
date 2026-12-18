@@ -683,6 +683,15 @@ orchestration without requiring desktop Computer Use:
   `events.wait_for` & `logs.query`, panel opener across `WebOverlayForm` / `CompositionHelpSurface` /
   `ModifierOverlay` / AS2 panels, durable `save_and_exit` fence, and headless `SceneTransition`
   fence support under locked desktops.
+- **Owned book sessions**. Check the live Host status for `bookDialogueProofVersion: 1` before
+  requesting `advance_dialogue` inside an agent's book. The Host checks the current AS2 session
+  and the persisted active book against the bound agent slot. Verify `provedBookSlot` in the reply.
+  Return to the original agent role before saving. This does not grant permission to flush the book.
+- **Optional isolated book setup**. Set `CF7_AGENT_TEST_ASSIST=1` only for the test process that
+  launches the isolated candidate. Check `bookTestAssist` before requesting `assist_clear` or
+  `assist_heal`. Pass `expectedSlot`, `expectedStage`, `expectedSubStage` and `expectedWave`
+  from the current snapshot. A successful reply confirms dispatch. Check the next observation
+  for actual health, death and wave transitions. Ordinary play and formal runtimes keep this disabled.
 - **AS2 world observation & virtual input (`AgentHarnessService.as`)**:
   isolated `_root._agentHarnessActive` world snapshot, virtual input mask, key overrides (including
   the five weapon-mode keys through the authored player consumer, retaining admission/ownership guards),

@@ -204,3 +204,62 @@ test('book provenance hashes the exact immutable read, even if live save changes
   assert.equal(JSON.parse(proof.archiveBytes).ext.bookRun.originSlot,'cf7_agent_test');
   assert.ok(!JSON.stringify(proof).includes('archiveBytes'));
 });
+
+test('book dialogue binds the request and verifies Host receipt', async()=>{
+  const slot='bookrun_0123456789abcdef01234567';
+  const world={slot,dialogue:{active:true}};
+  const invoke=provedBookSlot=>api.navigate({worldAct:async args=>{
+    assert.deepEqual(args,{act:'advance_dialogue',expectedSlot:slot});
+    return {ok:true,provedBookSlot};
+  }},world,c,1);
+  await invoke(slot);
+  await assert.rejects(invoke(undefined),/proof mismatch/);
+  await assert.rejects(invoke('other'),/proof mismatch/);
+});
+
+test('test assistance stops before all five target waves and checks campus position',async()=>{
+  const calls=[];
+  const orch={worldAct:async a=>{calls.push(a);return {ok:true,provedBookSlot:a.expectedSlot,wave:{subStage:a.expectedSubStage,index:a.expectedWave}};}};
+  for(const c of plan.cases){
+    const world={frame:30,slot:'bookrun_0123456789abcdef01234567',scene:{stageName:c.stage,inCombat:true},
+      hero:{present:true,x:1780,z:766,hp:162,maxHp:200},bounds:{xmax:1800,ymin:390,ymax:800},dialogue:{active:false},
+      wave:{subStage:c.subStage,index:c.wave,finished:false},units:[{faction:'enemy',hp:100,x:1553,z:700}]};
+    calls.length=0;await api.navigate(orch,world,c,1,{assist:true});assert.equal(calls.length,0);
+    if(c.id==='campus-right'||c.id==='cf6-fixed'){
+      if(c.id==='campus-right')world.wave.index=0;else world.wave.subStage=5;
+      await api.navigate(orch,world,c,1,{assist:true});assert.deepEqual(calls.map(a=>a.act),['assist_heal','assist_clear']);
+      if(c.id==='campus-right'){
+        calls.length=0;world.hero.x=530;await api.navigate(orch,world,c,1,{assist:true});
+        assert.deepEqual(calls.map(a=>a.act),['assist_heal','move_to']);
+      }
+    }
+  }
+});
+
+test('book assist requires opt-in and refuses a mismatched receipt', async()=>{
+  const calls=[];
+  const sample=plan.cases.find(s=>s.id==='campus-right');
+  const state={slot:'bookrun_0123456789abcdef01234567',scene:{stageName:sample.stage,inCombat:true},
+    hero:{present:true,hp:100,maxHp:100,x:1800,z:444},bounds:{xmax:1800,ymin:390,ymax:800},
+    wave:{index:0,subStage:0},units:[{faction:'enemy',hp:1,x:1750,z:444}]};
+  const orch={worldAct:async a=>{calls.push(a.act);return {ok:true,provedBookSlot:'other'};}};
+  await api.navigate(orch,state,sample,1);
+  assert.ok(!calls.some(a=>a.startsWith('assist_')));
+  await assert.rejects(api.navigate(orch,state,sample,1,{assist:true}),/receipt mismatch/);
+});
+
+test('CF6 prelude resolves zero-HP occupancy and takes its authored exit, then stops at A06',async()=>{
+  const calls=[];
+  const sample=plan.cases.find(s=>s.id==='cf6-fixed');
+  const state={slot:'bookrun_0123456789abcdef01234567',scene:{stageName:sample.stage,inCombat:true},frame:190,
+    hero:{present:true,x:950,z:500,hp:100,maxHp:100},wave:{index:1,subStage:4},
+    units:[{faction:'enemy',state:'站立',hp:0,x:500,z:420}]};
+  const orch={worldAct:async a=>{calls.push(a);return {ok:true};}};
+  const maps=[];maps[4]={mechanism:{traversal:{depart:{gate:{x:186,z:378}}}}};
+  const step=()=>api.navigate(orch,state,sample,1,{assist:true},maps);
+  await step();assert.equal(calls.at(-1).act,'move_to');assert.equal(calls.at(-1).z,420);
+  state.wave.finished=true;
+  await step();assert.equal(calls.at(-1).x,186);
+  state.wave={subStage:6,index:0}; calls.length=0;
+  await step();assert.equal(calls.length,0);
+});

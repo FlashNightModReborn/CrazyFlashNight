@@ -18,6 +18,8 @@ function createFixture(options = {}) {
     c.Object = vm.runInContext('Object', c);
     c.Object.__instanceNames = [];
     c.Object.__initialize = function() {};
+    // Dictionary extends native Object. The source executor resolves super() via its type table.
+    c.__as2Types.Object = c.Object;
     c.Function = value => value;
     r.watch = function(name, callback) {
         let value = this[name];

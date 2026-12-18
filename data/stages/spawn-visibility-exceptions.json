@@ -3860,6 +3860,36 @@
       "substage": 0,
       "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
       "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "fbd1fd1e117c79cf93e9472a",
+      "fingerprint": "305a8c947bd730469e8957a9d4d5ced8d9b176f3e5254a468b404db1fc743439",
+      "category": "beyond_ring",
+      "file": "data/stages/地下2层/深入禁区.xml",
+      "source": "/GameStage/SubStage[4]/Instances[1]/Instance[1]",
+      "substage": 3,
+      "reason": "上游 2cc423b6bf 的禁区清洗演出（hkRoom=4）以 (0, -1) 为容器原点，探照灯跟随 hk-sky。该位置属于演出容器，实际投送另有出生点，保留原位。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "39eba97e5b82595335f85f41",
+      "fingerprint": "b272dbd74eab9123a237dfa01940e89bcaf9fdf3291aa404f418081c2c5fc397",
+      "category": "beyond_ring",
+      "file": "data/stages/地下2层/深入禁区.xml",
+      "source": "/GameStage/SubStage[6]/Instances[1]/Instance[1]",
+      "substage": 5,
+      "reason": "上游 2cc423b6bf 的第六图升降梯背景以 (0, 0) 为画布原点，DepthPolicy 明确为 Background。此坐标不用于单位落地，保留原位。",
+      "review_status": "source-reviewed-native-pending"
+    },
+    {
+      "id": "6eaac2db3d95d5ad66b97a80",
+      "fingerprint": "389ba2737f4a4c5eaff0a5e39bc34389d0dac4266653b142247aef2d91df45bb",
+      "category": "beyond_ring",
+      "file": "data/stages/地下2层/深入禁区.xml",
+      "source": "/GameStage/SubStage[7]/Instances[1]/Instance[1]",
+      "substage": 6,
+      "reason": "上游 2cc423b6bf 的禁区清洗演出（hkRoom=6）以 (0, -1) 为容器原点，探照灯跟随 hk-sky。该位置属于演出容器，实际投送另有出生点，保留原位。",
+      "review_status": "source-reviewed-native-pending"
     }
   ]
 }

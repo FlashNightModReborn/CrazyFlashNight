@@ -14,6 +14,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 public static class Cfn464Window {
+  [DllImport("user32.dll")] public static extern IntPtr SetThreadDpiAwarenessContext(IntPtr ctx);
   public delegate bool EnumProc(IntPtr h, IntPtr data);
   [StructLayout(LayoutKind.Sequential)] public struct Rect { public int L,T,R,B; }
   [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc p, IntPtr data);
@@ -36,6 +37,10 @@ public static class Cfn464Window {
   }
 }
 '@
+# This worker owns its thread. Refuse DPI virtualisation, which crops the Flash child.
+if ([Cfn464Window]::SetThreadDpiAwarenessContext([IntPtr](-4)) -eq [IntPtr]::Zero) {
+    throw 'Per-monitor DPI awareness unavailable for the capture worker.'
+}
 $ownedProcess = Get-Process -Id $CorePid -ErrorAction Stop
 $ownedStart = $ownedProcess.StartTime.ToUniversalTime().ToString('o')
 $ownedExe = [IO.Path]::GetFullPath($ownedProcess.Path)
@@ -72,6 +77,8 @@ while ($null -ne ($line = [Console]::ReadLine())) {
             try { $printed = [Cfn464Window]::PrintWindow($hwnd,$dc,2) }
             finally { $graphics.ReleaseHdc($dc) }
             if (!$printed) { throw 'PrintWindow failed; no web/desktop fallback is permitted.' }
+            $acquired = [DateTime]::UtcNow.ToString('o')
+            Emit @{pixels=$true;id=$request.id;acquiredUtc=$acquired}
             $colors = [Collections.Generic.HashSet[int]]::new()
             for ($y=1;$y -lt 8;$y++) { for ($x=1;$x -lt 8;$x++) {
                 [void]$colors.Add($bitmap.GetPixel([int]($width*$x/8),[int]($height*$y/8)).ToArgb())
@@ -80,7 +87,7 @@ while ($null -ne ($line = [Console]::ReadLine())) {
         } finally { $graphics.Dispose(); $bitmap.Dispose() }
         Emit @{id=$request.id;ok=$true;path=$dest;corePid=$CorePid;coreStartUtc=$ownedStart;
             hwnd=$hwnd.ToInt64().ToString();ownerPid=$owner;executable=$ownedExe;method='owned_launcher_PrintWindow';
-            width=$width;height=$height;startedUtc=$started;finishedUtc=[DateTime]::UtcNow.ToString('o');
+            width=$width;height=$height;startedUtc=$started;acquiredUtc=$acquired;threadDpi='per_monitor_v2';finishedUtc=[DateTime]::UtcNow.ToString('o');
             sampledColors=$colors.Count;possibleBlank=($colors.Count -lt 3);
             renderFrameExact=$false}
     } catch {

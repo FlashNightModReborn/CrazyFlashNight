@@ -52,10 +52,10 @@ function createRuntime(options={}) {
     const signature=/\bclass\s+([\w.]+)(?:\s+extends\s+([\w.]+))?/.exec(clean);
     if(!signature) throw Error('Missing AS2 class declaration: '+relative);
     const full=signature[1], name=full.split('.').at(-1), base=signature[2]&&signature[2].split('.').at(-1);
-    const methods=[], fields=[], re=/(?:(?:public|private)\s+)?(static\s+)?function\s+(\w+)\s*\(/g;
+    const methods=[], fields=[], re=/(?:(?:public|private)\s+)?(static\s+)?function\s+([\w\u0080-\uffff]+)\s*\(/g;
     let row;
     while((row=re.exec(clean))) {
-      const normalized=source.slice(row.index).replace(/^(?:(?:public|private)\s+)?(?:static\s+)?function\s+\w+\s*\(/,'member=function(');
+      const normalized=source.slice(row.index).replace(/^(?:(?:public|private)\s+)?(?:static\s+)?function\s+[\w\u0080-\uffff]+\s*\(/,'member=function(');
       const body=functionBody(normalized,'member');
       methods.push({name:row[2],static:!!row[1],body});
       re.lastIndex=row.index+normalized.indexOf(body)+body.length-(normalized.length-source.slice(row.index).length);
@@ -73,7 +73,7 @@ function createRuntime(options={}) {
       fields.push({name:f[2],static:!!f[1],initial:f[3]||'undefined'});
     const foundTypes=[];
     for(const match of clean.matchAll(/\bvar\s+[\w\u0080-\uffff]+\s*:\s*([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)|\)\s*:\s*([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)\s*\{/g))foundTypes.push(match[1]||match[2]);
-    for(const match of clean.matchAll(/\bfunction\s*(?:\w+\s*)?\(([^)]*)\)/g))
+    for(const match of clean.matchAll(/\bfunction\s*(?:[\w\u0080-\uffff]+\s*)?\(([^)]*)\)/g))
       for(const annotation of match[1].matchAll(/:\s*([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)/g))foundTypes.push(annotation[1]);
     for(const match of clean.matchAll(/\bcatch\s*\(\s*[\w\u0080-\uffff]+\s*:\s*([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)/g))foundTypes.push(match[1]);
     const extraTypes=[...new Set(foundTypes)];

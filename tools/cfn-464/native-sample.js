@@ -175,6 +175,7 @@ class WindowCapture {
         let r; try { r = JSON.parse(line.replace(/^\uFEFF/,'')); } catch (_) { return; }
         if (r.ready) { clearTimeout(timer); this.identity = r; resolve(r); return; }
         const p = this.pending.get(r.id);
+        if(r.pixels){if(p?.onPixels)p.onPixels(r);return;}
         if (p) { clearTimeout(p.timer); this.pending.delete(r.id); r.ok ? p.resolve(r) : p.reject(new Error(r.error)); }
       });
       this.child.once('exit', code => {
@@ -185,12 +186,12 @@ class WindowCapture {
     });
     this.child.stderr.on('data', data => { this.lastError = String(data).slice(-4000); });
   }
-  async take(basename) {
+  async take(basename,onPixels) {
     await this.ready;
     const id = String(++this.seq);
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => { this.pending.delete(id); reject(new Error('Owned-window screenshot timed out.')); }, 15000);
-      this.pending.set(id, {resolve,reject,timer});
+      this.pending.set(id, {resolve,reject,timer,onPixels});
       this.child.stdin.write(JSON.stringify({id,basename}) + '\n');
     });
   }
@@ -209,7 +210,17 @@ async function clickObserved(orch, spec, ms=15000) {
   while (Date.now()<end) {
     last = await orch.webSnapshot({maxElements:500});
     const matches = (last.elements || []).filter(e => matchElement(e,spec));
-    if (matches.length === 1) return checked(await orch.webAct({action:'click',ref:matches[0].ref}), 'web click');
+    if (matches.length === 1) {
+      const response=await orch.webAct({action:'click',ref:matches[0].ref});
+      // The stage picker may re-render between a snapshot and click.
+      // Re-resolve the exact, enabled control only after an explicit stale-ref rejection.
+      if (spec.data?.difficulty && response?.success===false && response.error==='target_element_not_found'
+        && response.activePanel==='stage-select' && last.activePanel==='stage-select') {
+        await delay(180);
+        continue;
+      }
+      return checked(response, 'web click');
+    }
     if (matches.length > 1) throw new Error(`Ambiguous observed UI control: ${JSON.stringify(spec)}`);
     await delay(100);
   }
@@ -220,6 +231,7 @@ async function enterCase(orch, c) {
   if (c.entry.kind === 'stage-select') {
     checked(await orch.worldAct({act:'open_panel',panel:'stage-select',frameLabel:c.entry.frameLabel,returnFrameLabel:c.entry.frameLabel}), 'stage selector');
     await clickObserved(orch, {data:{'stage-name':c.stage,'entry-kind':'difficulty'}});
+    await delay(300);
     // The tracked renderer's programmatic click opens the inspector (MouseEvent.detail=0).
     await clickObserved(orch, {data:{'stage-name':c.stage,'difficulty':c.entry.difficulty}});
     // Newer focus layouts separate picking difficulty from entering. Only click an observed CTA.
@@ -239,7 +251,18 @@ async function enterCase(orch, c) {
 }
 
 async function returnToOrigin(orch, snapshot, origin, c) {
-  const before=await snapshot(); // snapshot has already checked exact durable bookrun origin.
+  let before=await snapshot();
+  // A map request during scene reveal can defer indefinitely and retire presentation.
+  // Wait for authored intro, combat or dialogue; only the observed comic may advance here.
+  for(let i=0;i<100 && BOOK_SLOT.test(before.slot) && before.scene?.inCombat && !before.wave && !before.dialogue?.active;i++){
+    if(i%5===0){
+      const v=await orch.webSnapshot({maxElements:500});
+      const next=(v.elements||[]).filter(e=>!e.disabled&&e.data?.comic==='continue');
+      if(next.length===1)checked(await orch.webAct({action:'click',ref:next[0].ref}),'finish comic');
+    }
+    await delay(140);before=await snapshot();
+  }
+  if(BOOK_SLOT.test(before.slot)&&before.scene?.inCombat&&!before.wave&&!before.dialogue?.active)throw new Error('No map during scene reveal');
   if(before.slot===origin) return {ok:true,needed:false,slot:origin};
   if(!BOOK_SLOT.test(before.slot||'') || c.entry.kind!=='bookshelf') throw new Error('Cannot exit a non-owned/non-book scene.');
   checked(await orch.worldAct({act:'release_all'}),'release bookrun input');
@@ -250,19 +273,29 @@ async function returnToOrigin(orch, snapshot, origin, c) {
   const deadline=Date.now()+30000;
   let after,clickedReturn=false,selectedTab=false,selectedAdventure=false;
   while(Date.now()<deadline) {
-    after=await snapshot();
+    try {
+      after=await snapshot();
+    } catch(e) {
+      // The owned file may be retired before Flash switches back to the origin.
+      // Wait read-only. Mismatched proofs are always fatal.
+      if (!e.message.startsWith('Cannot prove bookrun origin: ') ||
+          path.basename(e.message.slice('Cannot prove bookrun origin: '.length))!==before.slot+'.json') throw e;
+      await delay(200); continue;
+    }
     if(after.slot===origin && after.worldPresent && after.hero && after.hero.present) {
       return {ok:true,needed:true,from:before.slot,to:origin,method:'observed_map_then_bookshelf_return',clickedReturn,after};
     }
+    if (!after.slot || after.slot===origin) {await delay(100); continue;}
+    if (after.slot!==before.slot) throw new Error('Book changed while returning to origin.');
     const web=await orch.webSnapshot({maxElements:500});
     const elements=(web.elements || []).filter(e=>!e.disabled);
     const returning=elements.filter(e=>e.data && e.data['action-cmd']==='return');
     if(!clickedReturn && returning.length===1) {
       checked(await orch.webAct({action:'click',ref:returning[0].ref}),'owned bookshelf return');clickedReturn=true;
-    } else if(!clickedReturn && !selectedTab) {
+    } else if(!clickedReturn && !selectedTab && after.slot===before.slot && Date.now()>deadline-24500) {
       const tab=elements.find(e=>e.data && e.data.tab==='adventures');
       if(tab) {checked(await orch.webAct({action:'click',ref:tab.ref}),'return adventures tab');selectedTab=true;}
-    } else if(!clickedReturn && !selectedAdventure) {
+    } else if(!clickedReturn && !selectedAdventure && after.slot===before.slot && Date.now()>deadline-23300) {
       const entry=elements.find(e=>e.data && e.data.adventure===c.entry.adventure);
       if(entry) {checked(await orch.webAct({action:'click',ref:entry.ref}),'return owned adventure');selectedAdventure=true;}
     }
@@ -271,10 +304,14 @@ async function returnToOrigin(orch, snapshot, origin, c) {
   throw new Error(`Return-to-origin not confirmed; current slot=${after && after.slot}`);
 }
 
-async function navigate(orch, w, c, counter) {
+async function navigate(orch, w, c, counter,policy={},cfMaps=[]) {
   // Host-owned action: AgentHarnessController.HandleWorldActAsync intercepts this
   // before the general AS2 dispatch and invokes the real NativeDialogue Enter path.
-  if (w.dialogue && w.dialogue.active) return checked(await orch.worldAct({act:'advance_dialogue'}), 'advance dialogue');
+  if (w.dialogue && w.dialogue.active) {
+    const reply=checked(await orch.worldAct({act:'advance_dialogue',expectedSlot:w.slot}), 'advance dialogue');
+    if(BOOK_SLOT.test(w.slot)&&reply.provedBookSlot!==w.slot) throw new Error('book dialogue proof mismatch');
+    return reply;
+  }
   // Comics are real visible controls; no arbitrary page script or business API calls.
   if (counter % 8 === 0) {
     const web = await orch.webSnapshot({maxElements:100});
@@ -283,26 +320,92 @@ async function navigate(orch, w, c, counter) {
   }
   if (!w.hero || !w.hero.present || !w.scene || !w.scene.inCombat) return;
   if (w.hero.hp <= 0) throw new Error('navigation_blocked: isolated hero died before target capture.');
-  if (targetScene(w,c) && w.wave.index >= c.wave) return; // observation window: do not alter the target wave.
-  const living = enemies(w);
-  if(living.length || (w.wave && w.wave.finished)) checked(await orch.worldAct({act:'release_all'}),'replace previous navigation/input');
-  if (living.length) {
-    const target = living[0];
-    if (c.position === 'right' && targetScene(w,c) && finite(w.bounds.xmax) && w.hero.x < w.bounds.xmax-100) {
-      return checked(await orch.worldAct({act:'move_to',x:w.bounds.xmax-60,z:w.hero.z,run:true,maxFrames:90}), 'move right');
+  // Wait for a ready wave before acting. Book assistance is limited to setup waves below.
+  const hero=w.hero, wave=w.wave, x=hero.x, z=hero.z;
+  const act=(act,params={})=>orch.worldAct({act,...params}).then(r=>checked(r,act));
+  const move=(tx,tz,tol=13,run=true)=>act('move_to',{x:tx,z:tz,tolerance:tol,run,maxFrames:45});
+  const hold=(mask,durationFrames=11)=>act('hold_mask',{mask,durationFrames});
+  if(!wave)return;
+  if(c.id==='cf6-fixed' && wave.subStage===0 && !wave.finished)return;
+  if (targetScene(w,c) && wave.index>=c.wave) return;
+  if (wave.finished) {
+    await act('release_all');
+    if(c.id==='cf6-fixed') {
+      const map=cfMaps[wave.subStage], mech=map?.mechanism;
+      const gate=mech?.traversal?.depart?.gate || mech?.guidePoint;
+      if(gate){
+        if(Math.abs(x-gate.x)<30&&Math.abs(z-gate.z)<28){
+          if(mech.guidePoint)return act('tap_key',{key:'right',durationFrames:12});
+          return act('release_all');
+        }
+        return move(gate.x,gate.z,12);
+      }
     }
-    if (Math.abs(target.z-w.hero.z)>22 || Math.abs(target.x-w.hero.x)>300) {
-      return checked(await orch.worldAct({act:'move_to',x:target.x-(target.x>w.hero.x ? 140 : -140),z:target.z,tolerance:15,run:true,maxFrames:60}), 'navigate combat');
+    const ds=(w.doors||[]).filter(d=>finite(d.x)&&d.x>0).sort((a,b)=>b.x-a.x);
+    const d=ds[0], tx=d?.x||w.bounds.xmax-10, tz=finite(w.bounds?.ymax)&&d?.y===w.bounds?.ymin?Math.min(w.bounds.ymax-16,Math.max(d.y+110,z)):d?.y||z;
+    if(x>tx-45 && Math.abs(z-tz)<38) return act('tap_key',{key:'right',durationFrames:13});
+    return move(tx,tz,13);
+  }
+  // Only prepare earlier book waves. Neither target wave nor normal park play is assisted.
+  const fixed=c.id==='cf6-fixed' && wave.subStage>0 && wave.subStage<6;
+  const campus=c.id==='campus-right' && wave.subStage===0 && wave.index===0;
+  if (policy.assist===true && /^bookrun_[0-9a-f]{24}$/.test(w.slot) && w.scene.stageName===c.stage && (fixed||campus)) {
+    const intent={expectedSlot:w.slot,expectedStage:w.scene.stageName,expectedSubStage:wave.subStage,expectedWave:wave.index};
+    const assist=async kind=>{
+      const res=await orch.worldAct({act:kind,...intent});
+      policy.record?.({utc:new Date().toISOString(),act:kind,...intent,reply:res});
+      if(res?.error==='assist_precondition_failed')return;
+      checked(res,kind);
+      if(res.provedBookSlot!==w.slot || res.wave.subStage!==wave.subStage || res.wave.index!==wave.index)
+        throw new Error('assist receipt mismatch');
+    };
+    if(hero.hp<hero.maxHp*0.88)await assist('assist_heal');
+    if(campus) {
+      // Alternate the approach lane if contact repeatedly stops the run to the right.
+      if (policy.bestX===undefined || x>policy.bestX+32) {
+        policy.bestX=x; policy.laneFrame=w.frame;
+      } else if(w.frame-policy.laneFrame>110) {
+        policy.lowLane=!policy.lowLane; policy.laneFrame=w.frame; policy.bestX=x;
+      }
+      const safe=policy.lowLane ? Math.min(w.bounds.ymax-12,w.bounds.ymin+163) : w.bounds.ymin+12;
+      if(x<480&&Math.abs(z-safe)>38)return move(x,safe,10);
+      if(x<w.bounds.xmax-64)return move(w.bounds.xmax-28,safe,10);
+      if(hero.navActive)await act('release_all');
     }
-    // hold_keys ORs into the old mask. hold_mask replaces it (left=1,right=2,attack=16).
-    return checked(await orch.worldAct({act:'hold_mask',mask:16|(target.x>w.hero.x ? 2:1),durationFrames:12}), 'ordinary combat input');
+    if(enemies(w).length) return assist('assist_clear');
+    // CF6 actors at zero HP can occupy quota until the next hit resolves death.
+    if(fixed && w.frame-(policy.lastHit ?? -100)>11) {
+      const pending=(w.units||[]).filter(u=>u.faction==='enemy' && u.hp<=0 && !/死/.test(u.state||''));
+      const distance=u=>Math.abs(u.x-x)+2*Math.abs(u.z-z);
+      const unit=pending.sort((a,b)=>distance(a)-distance(b))[0];
+      if(!unit) return;
+      policy.lastHit=w.frame;
+      if(pending.length>=2 && w.frame-(policy.lastSkill ?? -300)>250) {
+        policy.lastSkill=w.frame;
+        return act('tap_key',{key:'quick_skill_8',durationFrames:6});
+      }
+      const right=unit.x>x;
+      if(Math.abs(unit.x-x)>68 || Math.abs(unit.z-z)>24) return move(unit.x+(right?-26:26),unit.z,12);
+      return hold(16 | (hero.direction===(right?'右':'左') ? 0 : right?2:1),13);
+    }
+    return;
   }
-  if (w.wave && w.wave.finished) {
-    const doors=(w.doors||[]).filter(d=>finite(d.x));
-    const door=doors.sort((a,b)=>b.x-a.x)[0];
-    if (counter%5===0) return checked(await orch.worldAct({act:'interact'}), 'ordinary door interaction');
-    return checked(await orch.worldAct({act:'move_to',x:door ? door.x : w.bounds.xmax-10,z:door && finite(door.y) ? door.y : w.hero.z,run:true,maxFrames:60}), 'navigate exit');
+  const living=enemies(w).sort((a,b)=>Math.hypot(a.x-x,(a.z-z)*1.5)-Math.hypot(b.x-x,(b.z-z)*1.5));
+  const right=c.position==='right'&&targetScene(w,c)&&wave.index<c.wave;
+  if(right&&x<w.bounds.xmax-77)return move(w.bounds.xmax-28,z,10);
+  if(!living.length)return;
+  const u=living[0], dx=u.x-x, dz=u.z-z, far=Math.abs(dx), dzAbs=Math.abs(dz);
+  const dir=dx<0?1:2, sameDir=hero.direction===(dx<0?'左':'右');
+  const melee=/空手|刀|近战|格斗/.test(hero.attackMode||'');
+  const reach=melee ? 68 : 430;
+  const ztol=melee ? 24 : 18;
+  if((far>reach&&!right)||dzAbs>ztol) {
+    const tz=Math.min(w.bounds.ymax||1e6,Math.max(w.bounds.ymin||0,u.z));
+    const tx=right?w.bounds.xmax-30:far>reach?u.x-Math.sign(dx)*(melee?32:195):x;
+    return move(tx,tz,melee?10:12,far>180||dzAbs>72);
   }
+  if(hero.navActive)await act('release_all');
+  return hold(16|(sameDir?0:dir),sameDir?12:4);
 }
 
 function fingerprint(root, expected) {
@@ -332,12 +435,24 @@ async function runAttempt(ctx, c, attempt) {
   let dialogueAdvanceCount=0,lastAdvanceSample,nativeUiPending;
   result.nativeUiRequests=[];
   const allowedBooks=new Set();
+  const cfMaps=c.id==='cf6-fixed' ? json(path.join(root,'data/stages/books/cf6-type61.json')).maps : [];
+  const receipts=path.join(dir,'guide.jsonl');
+  const policy={assist:false,record:r=>fs.appendFileSync(receipts,JSON.stringify(r)+'\n')};
+
   const observationPath=path.join(dir,'observations.jsonl');
-  async function snapshot() {
+  async function snapshot(deadline=Date.now()+8000) {
     const w=unwrap(checked(await orch.worldSnapshot({includePlayer:false}),'world snapshot'));
     if (!w || !finite(w.frame) || !w.scene) throw new Error('world.snapshot did not return the documented game frame/scene shape.');
     // Slot identity may temporarily be empty during world replacement. Never act/capture until proven.
-    if (!w.slot) return w;
+    if (!w.slot) {latest=null;return w;}
+    // Flash can acknowledge the switch before the first shadow JSON is durable.
+    // Missing proof is a read-only wait. Wrong proof or changed enrollment still fails.
+    if(/^bookrun_[0-9a-f]{24}$/.test(w.slot) && !allowedBooks.has(w.slot)
+        && !fs.existsSync(path.join(root,'saves',w.slot+'.json')) && Date.now()<deadline) {
+      latest=null;
+      await delay(60);
+      return snapshot(deadline);
+    }
     const proof=verifySlot(root,w.slot,slot,allowedBooks);
     if (proof.kind==='existing_bookrun_derivation') {
       const wanted=c.entry.adventure==='remake:repair-campus' ? {bookId:'repair-campus'}
@@ -353,11 +468,12 @@ async function runAttempt(ctx, c, attempt) {
     }
     return w;
   }
-  async function take(kind,event) {
-    const before=await snapshot();
+  async function take(kind,event,beforeSample) {
+    const before=beforeSample || await snapshot();
     if (!before.slot) throw new Error('Capture blocked during slot replacement.');
-    const shot=await capture.take(kind+'.png');
-    const after=await snapshot();
+    let post;
+    const shot=await capture.take(kind+'.png',()=>{post=snapshot();post.catch(()=>{});});
+    const after=await (post||snapshot());
     const timing=captureTiming(before,after,event);
     if (shot.possibleBlank) {timing.issues.push('possibly_blank_native_capture');timing.grade='red';}
     const enemyRows=enemies(before).map(u=>({id:u.id,name:u.name,x:u.x,y:u.y,z:u.z,hp:u.hp,state:u.state,
@@ -374,6 +490,10 @@ async function runAttempt(ctx, c, attempt) {
       throw new Error('Candidate pointer changed or actual launched executable does not match the frozen descriptor.');
     }
     result.sessionStatus=await orch.status();
+    // Optional book preparation is opt-in at both ends. Legacy hosts still use the UI wait.
+    policy.assist=process.env.CF7_AGENT_TEST_ASSIST==='1' && result.sessionStatus.bookTestAssist===true
+      && result.sessionStatus.bookDialogueProofVersion===1;
+    result.bookPreparationEnabled=policy.assist;
     if (!result.sessionStatus.active || result.sessionStatus.desktopLocked) throw new Error('Owned session is unavailable or desktop locked; no native screenshot claim.');
     capture=new WindowCapture(result.launch.corePid,result.launch.executable,dir); result.captureIdentity=await capture.ready;
     monitor=(async()=>{
@@ -395,27 +515,52 @@ async function runAttempt(ctx, c, attempt) {
               prior.timing={...prior.timing,grade:'red',issues:[...prior.timing.issues,'host_playback_index_unavailable']};
               result.samples.push(prior);
             }
-            await take('dialogue-end',dialogueEnd);
+            const endShot=await take('dialogue-end',dialogueEnd,w);
+            const simultaneous=birthTransition(prev,w,c);
+            if (!birth && simultaneous) {
+              birth=simultaneous;
+              const timing=captureTiming(endShot.before,endShot.after,birth);
+              if (endShot.screenshot.possibleBlank) {
+                timing.issues.push('possibly_blank_native_capture'); timing.grade='red';
+              }
+              result.samples.push({...endShot,kind:'first-spawn',derivedFrom:'dialogue-end',event:birth,timing});
+              writeJson(path.join(dir,'samples.json'),result.samples);
+            }
           }
           if (!birth) {
             const event=birthTransition(prev,w,c);
-            if (event) {birth=event;await take('first-spawn',event);}
-          }
-          if (birth && w.frame>=birth.targetFrame+15 && !result.samples.some(s=>s.kind==='plus-15')) {
-            await take('plus-15',{targetFrame:birth.targetFrame+15,lowerFrame:birth.targetFrame+15,upperFrame:birth.targetFrame+15});
-            stop=true;
+            if (event) {birth=event;await take('first-spawn',event,w);}
+          } else if (w.wave.index===c.wave) {
+            // Capture at most once per observation. Late samples retain the real skew.
+            const approach=c.id==='campus-first' || c.id==='cf6-fixed';
+            const offsets=approach ? [15,33,65,115,165] : [15,33,65];
+            const next=offsets.find(n=>!result.samples.some(s=>s.kind==='plus-'+n));
+            if (next && w.frame>=birth.targetFrame+next) {
+              const targetFrame=birth.targetFrame+next;
+              const shot=await take('plus-'+next,{targetFrame,lowerFrame:targetFrame,upperFrame:targetFrame},w);
+              if (next===65 && approach && sceneKey(w)===sceneKey(shot.after) && shot.after.wave.index===c.wave) {
+                const point=c.id==='campus-first' ? {x:1190,z:586,maxFrames:128} : {x:664,z:410,maxFrames:135};
+                checked(await orch.worldAct({act:'move_to',...point,run:true,tolerance:25}),'approach after capture');
+              }
+              if (next===offsets.at(-1)) stop=true;
+            }
+          } else {
+            throw new Error('Target wave changed before follow-up screenshots.');
           }
         }
         prev=w;
-        await delay(25);
+        await delay(w.wave && w.wave.subStage===c.subStage?4:24);
       }
     })().catch(e=>{navError=e;stop=true;});
     await enterCase(orch,c);
     const end=Date.now()+c.maxSeconds*1000;
     while(!stop && Date.now()<end) {
+      if (latest?.dialogue?.active && BOOK_SLOT.test(latest.slot) && !latest.wave && Date.now()-lastNavigation<350) {
+        await delay(30); continue;
+      }
       if(latest && latest.slot && Date.now()-lastNavigation>=140) {
         const active=latest.dialogue && latest.dialogue.active;
-        if(active && BOOK_SLOT.test(latest.slot)) {
+        if(active && BOOK_SLOT.test(latest.slot) && result.sessionStatus.bookDialogueProofVersion!==1) {
           if(!nativeUiPending) {
             nativeUiPending={event:'pending_native_ui_enter',slot:latest.slot,exactOrigin:slot,
               corePid:result.launch.corePid,flashPid:result.sessionStatus.flashPid,sessionEpoch:result.launch.sessionEpoch,
@@ -431,11 +576,21 @@ async function runAttempt(ctx, c, attempt) {
         } else {
           nativeUiPending=null;
           if(active && targetScene(latest,c)) {
+            await delay(440);if(!latest?.dialogue?.active) continue;
             // Host v2 advances lines locally; AS2 snapshot.index stays at its initial value.
             // Capture every real advance rather than pretending that index identifies the last line.
             lastAdvanceSample=await take('dialogue-before-advance-'+(++dialogueAdvanceCount),{targetFrame:latest.frame,lowerFrame:latest.frame,upperFrame:latest.frame});
           }
-          await navigate(orch,latest,c,++lastCounter);lastNavigation=Date.now();
+          if (stop || !latest?.slot) continue;
+          try {
+            await navigate(orch,latest,c,++lastCounter,policy,cfMaps);
+          } catch(e) {
+            // Re-evaluate the next live snapshot after a rejected input during a transition.
+            // Never replay an action after timeout or uncertain dispatch.
+            if(!/dialogue_not_ready|book_dialogue_unverified|^move_to: .*"error":"hero_missing"/.test(e.message)) throw e;
+            policy.record({utc:new Date().toISOString(),retry:e.message});
+          }
+          lastNavigation=Date.now();
         }
       }
       await delay(35);
@@ -492,7 +647,10 @@ function renderReport(runs) {
   const cols=runs.map(run=>`<th>${esc(run.label)}<br><code>${esc(run.fingerprint && run.fingerprint.commit)}</code></th>`).join('');
   const cells=(run,id)=>{
     const c=chooseCase(run,id); if(!c) return '<td class="red">未采集</td>';
-    const shots=['dialogue-before-last-advance','dialogue-end','first-spawn','plus-15'].map(kind=>{
+    const kinds=['first-spawn','plus-15'];
+    if(c.case.requireDialogue) kinds.unshift('dialogue-before-last-advance','dialogue-end');
+    for (const k of ['plus-33','plus-65','plus-115','plus-165']) if(c.samples.some(s=>s.kind===k)) kinds.push(k);
+    const shots=kinds.map(kind=>{
       const s=c.samples.find(x=>x.kind===kind);
       if(!s) return `<section class="red"><b>${kind}</b>：${kind.startsWith('dialogue') && !c.case.requireDialogue ? '本场景未要求对白节点' : '缺少证据'}</section>`;
       const data=imageData(s.screenshot);
