@@ -8429,5 +8429,35 @@
       "secondary2": null,
       "melee": null
     }
+  },
+  {
+    "id": 509,
+    "key": "魔神.阿蒙.魔界蚁青",
+    "spritename": "敌人-魔界蚁青",
+    "level": 60,
+    "name": "青色魔界蚁",
+    "is_hostile": true,
+    "height": 175,
+    "data": {
+      "primary": null,
+      "secondary": null,
+      "secondary2": null,
+      "melee": null
+    }
+  },
+  {
+    "id": 510,
+    "key": "魔神.阿蒙.魔界蚁赤",
+    "spritename": "敌人-魔界蚁赤",
+    "level": 60,
+    "name": "赤色魔界蚁",
+    "is_hostile": true,
+    "height": 175,
+    "data": {
+      "primary": null,
+      "secondary": null,
+      "secondary2": null,
+      "melee": null
+    }
   }
 ]
