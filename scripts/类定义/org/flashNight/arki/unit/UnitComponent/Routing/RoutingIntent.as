@@ -78,6 +78,9 @@ class org.flashNight.arki.unit.UnitComponent.Routing.RoutingIntent {
             if (prevOnUnload != undefined) {
                 prevOnUnload.apply(this);
             }
+            if (smallEnd === RoutingIntent.SMALL_END_WEAPON) {
+                org.flashNight.arki.unit.Action.Skill.ComboExecution.resetChainCommands(targetUnit);
+            }
             targetUnit.UpdateBigSmallState(bigEnd, smallEnd);
         };
     }

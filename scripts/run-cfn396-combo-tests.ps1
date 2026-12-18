@@ -12,6 +12,8 @@ $focusedRun=@{
         'scripts\类定义\org\flashNight\arki\unit\Action\Skill\ComboEligibility.as'
         'scripts\类定义\org\flashNight\arki\unit\Action\Skill\ComboExecution.as'
         'scripts\类定义\org\flashNight\arki\unit\UnitComponent\Routing\ContainerAttachAction.as'
+        'scripts\类定义\org\flashNight\arki\unit\UnitComponent\Routing\RoutingIntent.as'
+        'scripts\类定义\org\flashNight\arki\unit\UnitComponent\Routing\RoutingLifecycle.as'
         'scripts\类定义\org\flashNight\arki\unit\UnitComponent\Routing\RoutingRuntime.as'
         'scripts\类定义\org\flashNight\arki\component\Buff\BuffManager.as'
         'scripts\类定义\org\flashNight\arki\component\Buff\MetaBuff.as'
