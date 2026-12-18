@@ -85,16 +85,20 @@ jobs:
         with:
           node-version: 22
       - name: Verify package selection and installer process exclusion
-        shell: pwsh
+        # The suite spawns Windows PowerShell 5.1; inherit its module path so
+        # built-ins such as Get-FileHash can auto-load in those child processes.
+        shell: powershell
         run: |
           chcp.com 65001 > $null
           npm ci --prefix tools/cf7-packer --ignore-scripts --no-audit --no-fund
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Push-Location tools/cf7-packer
           try {
-            npm test -- launcher-runtime-config.test.ts windows-daily-package.test.ts
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            # Existing typecheck uses tsc -b and emits the core dist imported by
+            # production audit scripts inside the Windows integration suite.
             npm run typecheck
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            npm test -- launcher-runtime-config.test.ts windows-daily-package.test.ts
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           } finally { Pop-Location }
       - name: Provision the existing byte-pinned toolchain

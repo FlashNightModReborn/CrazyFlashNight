@@ -168,9 +168,27 @@ foreach ($name in "$baseName.exe", "$baseName.Win10.exe") {
     Copy-Item -LiteralPath $suite -Destination $fixture
     $heldProcess = Start-Process -FilePath $fixture -ArgumentList '--hold-consumer' -PassThru
     try {
-        $guardOutput = @(& powershell.exe -NoProfile -InputFormat None -ExecutionPolicy Bypass `
-            -File (Join-Path $root 'tools\assert-asloader-consumers-idle.ps1') -ProjectRoot $consumerRoot 2>&1)
-        if ($LASTEXITCODE -eq 0 -or ($guardOutput -join "`n") -notmatch "PID $($heldProcess.Id) can still read") {
+        $windowsPowerShell = Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0'
+        $guardInfo = [Diagnostics.ProcessStartInfo]::new((Join-Path $windowsPowerShell 'powershell.exe'))
+        $guardInfo.UseShellExecute = $false
+        $guardInfo.CreateNoWindow = $true
+        $guardInfo.RedirectStandardOutput = $true
+        $guardInfo.RedirectStandardError = $true
+        # Do not pass PowerShell 7 module paths to this Windows PowerShell child.
+        # This affects only our owned guard process, never the runner or machine.
+        $guardInfo.Environment['PSModulePath'] = Join-Path $windowsPowerShell 'Modules'
+        foreach ($arg in @('-NoProfile','-InputFormat','None','-ExecutionPolicy','Bypass',
+                          '-File',(Join-Path $root 'tools\assert-asloader-consumers-idle.ps1'),
+                          '-ProjectRoot',$consumerRoot)) { $guardInfo.ArgumentList.Add($arg) }
+        $guardProcess = [Diagnostics.Process]::Start($guardInfo)
+        try {
+            $guardStdout = $guardProcess.StandardOutput.ReadToEndAsync()
+            $guardStderr = $guardProcess.StandardError.ReadToEndAsync()
+            if (!$guardProcess.WaitForExit(20000)) { throw 'Consumer guard probe timed out' }
+            $guardOutput = $guardStdout.GetAwaiter().GetResult() + $guardStderr.GetAwaiter().GetResult()
+            $guardExit = $guardProcess.ExitCode
+        } finally { $guardProcess.Dispose() }
+        if ($guardExit -eq 0 -or $guardOutput -notmatch "PID $($heldProcess.Id) can still read") {
             throw "Consumer guard did not reject the exact held $name fixture"
         }
         if (!$heldProcess.WaitForExit(20000) -or $heldProcess.ExitCode -ne 0) { throw 'Consumer fixture did not exit normally' }
