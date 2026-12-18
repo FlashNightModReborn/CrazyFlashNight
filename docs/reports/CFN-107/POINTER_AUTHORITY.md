@@ -67,7 +67,7 @@ ServerManager.instance.revokeWorldAim(owner);
 | `node --test tools/test-window-topology.js` | 8/8 | 拓扑验证器负例 |
 | `git diff --check` | PASS | 文本补丁卫生 |
 
-新增 `launcher/tests/Guardian/WorldAimInputTests.cs` 覆盖实际 Host authority 的默认关闭、scope 新采样、geometry/HUD 撤销、控制优先级、连接/epoch/request 单调性、单槽覆盖和固定点映射。云端无所需 Windows/.NET 原生环境，**未运行**，不能把源码存在写成 Host 验收通过。
+新增 `launcher/tests/Guardian/WorldAimInputTests.cs` 覆盖实际 Host authority 的默认关闭、scope 新采样、geometry/HUD 撤销、控制优先级、连接/epoch/request 单调性、单槽覆盖和固定点映射。Linux 源验证没有运行这些 C# 测试；提交后，既有 GitHub 隔离 Windows CI 的 canonical-all 实际运行并通过本类 12 个 case。全量结果为 9,917 通过、1 项已有 NPC policy 失败、47 跳过，详见 [CI_EVIDENCE.json](CI_EVIDENCE.json)。它是 C# authority/映射测试证据，仍不等于 FP20/真实游戏鼠标 E2E、焦点切换或实际 DPI 人验。
 
 新增 `org.flashNight.neur.Server.WorldAimInputTest.run()` 是聚焦的原生 AS2 端口：用隔离 receiver 调用生产 ServerManager 方法，使用真实 MovieClip matrix，恢复测试前的 root world/暂停状态；不建立 socket、不触碰存档、不驱动真实角色。期望日志为 `[CFN107Pointer] SUMMARY ... failed=0`。它依然只证明端口/AVM1 语义，不能代替真 Host 鼠标链路。
 

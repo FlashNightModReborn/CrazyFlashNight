@@ -1,6 +1,6 @@
 # CFN-107 原生验收与低人工注意力交接
 
-本页是后续获准开发机的操作单；云端未执行任何 Windows/CS6/FP20/Host 操作。候选范围、源码身份和精确产物见 [README.md](README.md)。使用仓库现役互斥锁、scratch 备份/恢复及运行时隔离政策，不绕过 busy/uncertain 状态。
+本页是后续获准开发机的操作单；本轮未占用开发机、执行 CS6/FP20 或真实游戏鼠标链路。既有 GitHub workflow 已在隔离 Windows runner 完成 C# 编译/测试，12 个新增 WorldAim case 通过；Launcher 全量仍有一项冻结基线也存在的 NPC policy 失败，详见 [CI_EVIDENCE.json](CI_EVIDENCE.json)。这不授予游戏原生验收资格。候选范围、源码身份和精确产物见 [README.md](README.md)。使用仓库现役互斥锁、scratch 备份/恢复及运行时隔离政策，不绕过 busy/uncertain 状态。
 
 ## 一、接手顺序
 
@@ -29,11 +29,13 @@ powershell -File scripts/run-shoot-reload-cadence-tests.ps1
 powershell -File launcher/tests/run_tests.ps1 -Filter 'FullyQualifiedName~WorldAimInputTests|FullyQualifiedName~WorldPointerBridgeBoundaryTests|FullyQualifiedName~R3ConsumerCutoverTests'
 ```
 
-正式交付前还需仓库要求的 Launcher 全量串行回归：`powershell -File launcher/tests/run_tests.ps1`。本单没有执行它，不以 focused 集代替。
+原生接手仍需仓库要求的 Launcher 全量串行回归：`powershell -File launcher/tests/run_tests.ps1`。本单的 GitHub 隔离 Windows 已对精确候选执行 canonical-all：9,917 通过、1 失败、47 跳过；唯一失败为已有 NPC policy 的 36/37 计数失配。本轮没有改掉该断言，不能把全量记为通过，也不以 focused 集代替。源码及原生构建变更后的开发机资格须重新登记。
 
 `run-gun-pose-contract-tests.ps1` 复用现役 focused runner 和 Cf6ActorAppearanceNativeHost 的生成配方及 things0/things RSL。旧 tracked CF6 宿主的目镜素材已经落后于冻结源，本轮不改它；`prepare-native-host.py` 从当前真源生成到 `tmp-cfn107-gun-pose-host`，并保留输入/输出指纹。数学/recoil、真实 MovieClip 身份、指针端口及四态 native placement 各有日志标记。夹具 sentinel 初始化验证 placement/回调，不是完整真实弹药/玩法链；游戏内矩阵仍需下一节。`-SkipCompile` 只检查入口/恢复，不是 native 通过。
 
 三包 publishing 的归属检查必须完成；不能只验证新类 child 包，漏掉旧包重复嵌入。四态新增类不从各 XFL 偷带另一套生产类真值。Cowboy loader 还须从实际游戏资源表读取到新 SWF，不能用“磁盘存在”代替运行时已加载。
+
+现有 PR ownership CI 正确报告旧 `asLoaderShared.swf` 缺 `GunPoseMath`、`GunRecoilState`、`PlayerGunPoseProfile`、`TacticalAimController`、`PersistentGunRig`，旧 `asLoaderLogic.swf` 缺 `PersistentGunMan`。保持该门，完成真实三包构建后再跑完整 ownership、inheritance-order 与 function-size 检查；当前后两组被前项失败跳过，未获通过证据。
 
 ## 三、实验入口与保护
 
@@ -77,7 +79,7 @@ G09 是逐项兼容资格，不要求同一次长录像包含所有武器。先�
 
 ## 七、产物与关闭条件
 
-以下七种证据独立列：云端源码、CS6 fresh Compiler、目标 SWF 读回、FP20 时间轴/引用、Host 鼠标链路、性能、新旧观感。只有前一种本轮已执行。
+以下七种证据独立列：云端源码、CS6 fresh Compiler、目标 SWF 读回、FP20 时间轴/引用、Host 鼠标链路、性能、新旧观感。本轮已执行云端源码验证；另有独立 GitHub Windows C# 编译/测试证据，不替代其余六种游戏原生/感官证据。
 
 回填 Issue 时注明每个 G 编号通过/失败/未执行、确切源码与产物、关闭开关后的回退状态，以及仍未迁移符号。当前男女装扮及适用的特殊模板未验收时，不写“全量四枪态迁移完成”。方向帧与旧资产只有消费者闭包和原生验证齐备才退役。
 

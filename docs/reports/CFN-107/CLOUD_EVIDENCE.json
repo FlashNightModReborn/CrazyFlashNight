@@ -4,16 +4,16 @@
   "workOrderUrl": "https://github.com/FlashNightModReborn/CrazyFlashNight/issues/107#issuecomment-7830605640",
   "baselineCommit": "68bc44be588dd42e735ce3a078ad14bdcc0d2a24",
   "baselineTree": "14770cb701f75f30a3c1947734074a62505448e6",
-  "testedSourceCommit": "0c9803bf45df19ed608c854fedfe697518ce161e",
-  "testedSourceTree": "1a370a5f0f42495f1941ac118efe74d4eac9816f",
+  "testedSourceCommit": "8876c0d68f2db89362dbd3298876b899dcafbd2a",
+  "testedSourceTree": "764c9d59e5414b1c0b529a6ecf64fc012d992513",
   "branch": "codex/cfn-107-pro-r0r6",
-  "capturedAt": "2026-12-18T05:44:56.579710+00:00",
+  "capturedAt": "2026-12-18T05:56:38.881586+00:00",
   "passed": true,
   "jobCount": 33,
   "sourceStableDuringRun": true,
   "sourceIdentity": {
-    "head": "0c9803bf45df19ed608c854fedfe697518ce161e",
-    "tree": "1a370a5f0f42495f1941ac118efe74d4eac9816f",
+    "head": "8876c0d68f2db89362dbd3298876b899dcafbd2a",
+    "tree": "764c9d59e5414b1c0b529a6ecf64fc012d992513",
     "branch": "codex/cfn-107-pro-r0r6",
     "statusSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "changedInputs": [
@@ -31,7 +31,11 @@
       },
       {
         "path": "docs/reports/CFN-107/ASSET_SYMBOLS.json",
-        "sha256": "2b1764bcad693911b45dc07edf01636c63383af221c8b24f4880583a19fae0fe"
+        "sha256": "d0f3d0ba09d9e6185e0daa9a5d167478cdba7052b85ec6cedd0ef82b654675fa"
+      },
+      {
+        "path": "docs/reports/CFN-107/CLOUD_EVIDENCE.json",
+        "sha256": "14c385dffb5ca1bbbb612dd75d98b776435c38bacdb2367169a7db2ab7562202"
       },
       {
         "path": "docs/reports/CFN-107/KINEMATICS.md",
@@ -47,15 +51,19 @@
       },
       {
         "path": "docs/reports/CFN-107/PERSISTENT_ASSETS.md",
-        "sha256": "bfe94da6c94ceea2a6b35e5c2053b9e46d0236afa192e5b7a674a264b3e5940f"
+        "sha256": "bf64cdc5088976add2eca8e7ccde3b09cff2c90817136fdc4c0a9c002b808804"
       },
       {
         "path": "docs/reports/CFN-107/POINTER_AUTHORITY.md",
-        "sha256": "173ba0dd31a1a6049beb06e4158b3ee88f07b18904c8efcaeacdd6588d7620ed"
+        "sha256": "178a4736668d74fcc5d5273bea1098b5574e6fd38158e9fa22d9d70284aeb118"
+      },
+      {
+        "path": "docs/reports/CFN-107/POINTER_TOPOLOGY_ADR.md",
+        "sha256": "6f6622303ec634c8890861113a59d9c8fdf15247fc0fe25d8d3622a6701eb6c4"
       },
       {
         "path": "docs/reports/CFN-107/README.md",
-        "sha256": "d80372df431eb421e23f764f832dc9d4e5a8dc01859d00a276e159323ebd3cdf"
+        "sha256": "562874c4e499be760a3b4d049643eb223594da02e0ad87c864a0cbe3e6cebcc3"
       },
       {
         "path": "docs/reports/CFN-107/cowboy-geometry.svg",
@@ -123,7 +131,7 @@
       },
       {
         "path": "launcher/contracts/window-topology.v1.json",
-        "sha256": "a5fccfdfa4102fbce67da6d0ba02d69913d198459db44cd4f29cc9bc2965c1e5"
+        "sha256": "af46fa8f35c2dc257688f6b2c65b106e28e787b3b886ed55dbbd9bf5432f0eac"
       },
       {
         "path": "launcher/src/Guardian/InputOwnership/SessionInputAuthority.Pointer.cs",
@@ -275,7 +283,7 @@
       },
       {
         "path": "tools/cfn-107/cloud-verify.py",
-        "sha256": "b702ab158fd4d31f7498b7a93d85676f4ae8c00e201806aa36825ea80bc59eee"
+        "sha256": "eb732ba1a68e201d8741926242cb97a1daef3746309f5695e2c545e91cbf227e"
       },
       {
         "path": "tools/cfn-107/inventory-assets.py",
@@ -361,7 +369,7 @@
       "evidence": "production-source-with-explicit-ports",
       "passed": true,
       "exitCode": 0,
-      "seconds": 0.631,
+      "seconds": 0.632,
       "report": {
         "suite": "cfn107-real-aim-rig-integration",
         "passed": true,
@@ -414,7 +422,7 @@
       "evidence": "production-source-with-explicit-ports",
       "passed": true,
       "exitCode": 0,
-      "seconds": 0.537,
+      "seconds": 0.423,
       "report": {
         "suite": "cfn107-changed-as2-preflight",
         "baseline": "68bc44be588dd42e735ce3a078ad14bdcc0d2a24",
@@ -559,7 +567,7 @@
       "evidence": "XFL-generated-source-consistency",
       "passed": true,
       "exitCode": 0,
-      "seconds": 1.289,
+      "seconds": 1.36,
       "report": {
         "schema": "cfn107-persistent-assets.v1",
         "check": true,
@@ -650,18 +658,18 @@
         "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
         "tools/cfn-107/inventory-assets.py",
         "--output",
-        "/workspace/scratch/47887c0a6372/cfn107-cloud-final-01/inventory"
+        "/workspace/scratch/47887c0a6372/cfn107-cloud-final-02/inventory"
       ],
       "evidence": "source-inventory-with-coverage-limit",
       "passed": true,
       "exitCode": 0,
-      "seconds": 17.918,
+      "seconds": 19.047,
       "report": {
         "schema": "cfn107-frozen-firearm-source-closure.v1",
         "baseline": "68bc44be588dd42e735ce3a078ad14bdcc0d2a24",
         "baselineTree": "14770cb701f75f30a3c1947734074a62505448e6",
         "frozenXmlIndexed": 85292,
-        "broadHeadCommit": "0c9803bf45df19ed608c854fedfe697518ce161e",
+        "broadHeadCommit": "8876c0d68f2db89362dbd3298876b899dcafbd2a",
         "broadHeadXmlIndexed": 85298,
         "broadHeadMaterializedXml": 6788,
         "broadHeadUnmaterializedXml": 78510,
@@ -683,7 +691,7 @@
         "lazyOtherFrozenInputs": 6,
         "candidateSourceArtifacts": 12
       },
-      "stdoutSha256": "ede53552b3296d6450d5f0b38dc879077c2ba01aeb1691efa774d6dc1c98d932",
+      "stdoutSha256": "5963e5cf8e59857e75bb5372ed15c01c04ccd8e18969db417733f54cd8bd896b",
       "stderrSha256": "e9c1e943ba36926d8826ec0e39b9c3ed51ed7e2e7378647493a6f81ccb4c7e01"
     },
     {
@@ -695,7 +703,7 @@
       "evidence": "XFL-source-and-negative-controls",
       "passed": true,
       "exitCode": 0,
-      "seconds": 2.305,
+      "seconds": 1.588,
       "report": {
         "suite": "cfn-107-persistent-assets",
         "passed": true,
@@ -759,12 +767,10 @@
       "evidence": "generator-consistency",
       "passed": true,
       "exitCode": 0,
-      "seconds": 0.171,
+      "seconds": 0.168,
       "report": null,
       "stdoutSha256": "5387c58615b61ce88e4d42bd1da9a337b7b3bc95f1f01c07a6fdbbed58e165b5",
-      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "embeddedLineReports": [],
-      "stdoutTail": "[OK] boot 母版、11 个定义帧及符号引用可由唯一 BOOT_SOURCES 字节级重建\n  联合头 82 包 + 具体类 9 | live 29 (staged 13 + loader-fire 16) | stages 6\n  源闭包度量仅供调查（非 hard gate），最大项 f3_1=147273B；>=70000B: f3_1=147273B, f36_2=142418B, f10=106631B, f2_3=102051B, f41_1=99894B, f36_6=90115B, f39_1=85605B, f37_7=78309B, f37_8=77829B, f36_7=74988B, f40=72412B"
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
       "id": "combo-focused",
@@ -775,7 +781,7 @@
       "evidence": "production-source-with-explicit-ports",
       "passed": true,
       "exitCode": 0,
-      "seconds": 0.275,
+      "seconds": 0.237,
       "report": {
         "passed": true,
         "assertions": 494,
@@ -798,7 +804,7 @@
       "evidence": "author-timeline-guide-source-and-negative-controls",
       "passed": true,
       "exitCode": 0,
-      "seconds": 0.448,
+      "seconds": 0.178,
       "report": {
         "check": true,
         "outputs": 4,
@@ -838,12 +844,10 @@
       "evidence": "patch-hygiene",
       "passed": true,
       "exitCode": 0,
-      "seconds": 0.13,
+      "seconds": 0.174,
       "report": null,
       "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "embeddedLineReports": [],
-      "stdoutTail": ""
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
       "id": "doc-governance",
@@ -855,12 +859,10 @@
       "evidence": "existing-doc-gate",
       "passed": true,
       "exitCode": 0,
-      "seconds": 2.773,
+      "seconds": 2.348,
       "report": null,
       "stdoutSha256": "9ae006a628ee15c041eedd85c5f9c354760ab4750846b41db9ef9362871b9f75",
-      "stderrSha256": "d66ebcd120cd1efee3d8160f892b81ff8b633c9149347b394539312cb870b8aa",
-      "embeddedLineReports": [],
-      "stdoutTail": "[doc-governance] notice: --doc-only skips Launcher source/manifest reconciliation; run without flags for the full gate\n[doc-governance] notice: --doc-only skips validate-equip-fn-coverage.js; run without flags for equipment coverage\n[doc-governance] ok"
+      "stderrSha256": "d66ebcd120cd1efee3d8160f892b81ff8b633c9149347b394539312cb870b8aa"
     },
     {
       "id": "door-input",
@@ -871,7 +873,7 @@
       "evidence": "production-source-with-explicit-ports",
       "passed": true,
       "exitCode": 0,
-      "seconds": 0.175,
+      "seconds": 0.112,
       "report": {
         "evidenceTier": "node-source-extraction",
         "cases": 13,
@@ -889,12 +891,10 @@
       "evidence": "production-source-with-explicit-ports",
       "passed": true,
       "exitCode": 0,
-      "seconds": 0.241,
+      "seconds": 0.088,
       "report": null,
       "stdoutSha256": "c502cd716bad2cd4a4fa9805d1303d3d4727d5e1ad19bf653633fa695d8b01c5",
-      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "embeddedLineReports": [],
-      "stdoutTail": "PASS rear attachments: paint order, exact mirrored transform, set gate, appearance override, unequip, missing asset"
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
       "id": "dressup-visible",
@@ -905,12 +905,10 @@
       "evidence": "source-guard",
       "passed": true,
       "exitCode": 0,
-      "seconds": 0.117,
+      "seconds": 0.113,
       "report": null,
       "stdoutSha256": "5c2322a81c767f87ccf10274657f260f9638b9e30442d4aeb9f6d85a543d84fb",
-      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "embeddedLineReports": [],
-      "stdoutTail": "PASS: load-hidden effect preview, ambiguous-script refusal, exact placement isolation"
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
       "id": "firearm-frozen",
@@ -923,7 +921,7 @@
       "evidence": "production-source-with-explicit-ports",
       "passed": true,
       "exitCode": 0,
-      "seconds": 0.459,
+      "seconds": 0.705,
       "report": {
         "source": "68bc44be588dd42e735ce3a078ad14bdcc0d2a24",
         "evidence": "AS2_SOURCE_BODY_WITH_ADAPTERS_NOT_AVM1",
@@ -958,7 +956,7 @@
       "evidence": "production-source-with-explicit-ports",
       "passed": true,
       "exitCode": 0,
-      "seconds": 0.459,
+      "seconds": 0.603,
       "report": {
         "source": "working-tree",
         "evidence": "AS2_SOURCE_BODY_WITH_ADAPTERS_NOT_AVM1",
@@ -993,7 +991,7 @@
       "evidence": "production-source-with-explicit-ports",
       "passed": true,
       "exitCode": 0,
-      "seconds": 0.261,
+      "seconds": 0.228,
       "report": {
         "sourceRef": "worktree",
         "evidenceTier": "node-source-extraction",
@@ -1015,7 +1013,7 @@
       "evidence": "generator-consistency",
       "passed": true,
       "exitCode": 0,
-      "seconds": 3.989,
+      "seconds": 3.56,
       "report": {
         "ok": true,
         "check": true,
@@ -1041,7 +1039,7 @@
       "evidence": "generator-consistency",
       "passed": true,
       "exitCode": 0,
-      "seconds": 4.822,
+      "seconds": 6.035,
       "report": {
         "ok": true,
         "check": true,
@@ -1068,7 +1066,7 @@
       "evidence": "isolated-test-XFL-source-consistency",
       "passed": true,
       "exitCode": 0,
-      "seconds": 0.078,
+      "seconds": 0.053,
       "report": {
         "host": "tmp-cfn107-gun-pose-host",
         "sourceFiles": 9,
@@ -1088,7 +1086,7 @@
       "evidence": "isolated-test-XFL-source-generation",
       "passed": true,
       "exitCode": 0,
-      "seconds": 0.079,
+      "seconds": 0.096,
       "report": {
         "host": "tmp-cfn107-gun-pose-host",
         "sourceFiles": 9,
@@ -1127,7 +1125,7 @@
       "evidence": "production-source-with-explicit-ports",
       "passed": true,
       "exitCode": 0,
-      "seconds": 6.461,
+      "seconds": 7.47,
       "report": {
         "suite": "cfn-107-persistent-production-source",
         "passed": true,
@@ -1314,7 +1312,7 @@
       "evidence": "production-source-with-explicit-ports",
       "passed": true,
       "exitCode": 0,
-      "seconds": 0.513,
+      "seconds": 0.683,
       "report": {
         "suite": "cfn-107-rig-production-source",
         "passed": true,
@@ -1456,7 +1454,7 @@
       "evidence": "production-source-with-explicit-ports",
       "passed": true,
       "exitCode": 0,
-      "seconds": 3.61,
+      "seconds": 3.485,
       "report": {
         "suite": "source-shoot-cadence",
         "cases": 33,
@@ -1477,7 +1475,7 @@
       "evidence": "production-source-with-explicit-ports",
       "passed": true,
       "exitCode": 0,
-      "seconds": 0.313,
+      "seconds": 0.414,
       "report": {
         "suite": "cfn107-source-operation-counts",
         "passed": true,
@@ -1527,7 +1525,7 @@
       "evidence": "production-source-with-explicit-ports",
       "passed": true,
       "exitCode": 0,
-      "seconds": 0.392,
+      "seconds": 0.401,
       "report": {
         "suite": "fire-cadence-consumers",
         "evidence": "source-backed Node execution; not AVM1",
@@ -1555,7 +1553,7 @@
       "evidence": "production-source-with-explicit-ports",
       "passed": true,
       "exitCode": 0,
-      "seconds": 3.269,
+      "seconds": 3.824,
       "report": {
         "suite": "cfn107-tactical-fire-production-source",
         "cases": 24,
@@ -1577,7 +1575,7 @@
       "evidence": "production-source-with-explicit-ports",
       "passed": true,
       "exitCode": 0,
-      "seconds": 15.643,
+      "seconds": 15.68,
       "report": {
         "suite": "fire-cadence-timer-source-backed",
         "status": "passed",
@@ -1806,7 +1804,7 @@
       "evidence": "production-source-with-explicit-ports",
       "passed": true,
       "exitCode": 0,
-      "seconds": 0.252,
+      "seconds": 0.257,
       "report": {
         "suite": "source-fire-cadence-warmup",
         "status": "passed",
@@ -1897,28 +1895,26 @@
       "evidence": "source-topology-negative-controls",
       "passed": true,
       "exitCode": 0,
-      "seconds": 0.188,
+      "seconds": 0.222,
       "report": null,
-      "stdoutSha256": "c0b401216b00c8d634aa6e081150b711fac61a98c11f26e08f9a2a83c7677233",
-      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "embeddedLineReports": [],
-      "stdoutTail": "✔ rejects a new native focus alias even when its binding uses a different name (0.539866ms)\n✔ makes missing sites reviewable and requires an ADR for increased allowance (0.549751ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 107.149907"
+      "stdoutSha256": "18ebbbc3f8a648e37d5c8c1cac817334167fc0bfce0ec6468ab601c6b159dd8d",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
       "id": "window-topology",
       "command": [
         "node",
-        "tools/validate-window-topology.js"
+        "tools/validate-window-topology.js",
+        "--base",
+        "68bc44be588dd42e735ce3a078ad14bdcc0d2a24"
       ],
-      "evidence": "source-topology",
+      "evidence": "source-topology-and-growth-admission",
       "passed": true,
       "exitCode": 0,
-      "seconds": 2.8,
+      "seconds": 3.129,
       "report": null,
       "stdoutSha256": "7acd38fd568094b6ac9733cd175d122232b7b48f8c6c5dfda14e99f22e05c3f6",
-      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "embeddedLineReports": [],
-      "stdoutTail": "Window topology passed: 149 source sites, 28 classified groups. This is static evidence."
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
       "id": "world-aim",
@@ -1930,26 +1926,10 @@
       "evidence": "production-source-with-explicit-ports",
       "passed": true,
       "exitCode": 0,
-      "seconds": 1.337,
+      "seconds": 1.114,
       "report": null,
       "stdoutSha256": "80ff0e9dbed5d308a283af9f618cb208221738fac26a329decff1f97f97e2677",
-      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "embeddedLineReports": [
-        {
-          "suite": "CFN-107-world-aim-source",
-          "passed": 14,
-          "failed": 0,
-          "evidence": "production-AS2-method-bodies/type-erasure; not AVM1 or Host execution",
-          "source": {
-            "path": "scripts/类定义/org/flashNight/neur/Server/ServerManager.as",
-            "marker": "function inputUInt(",
-            "sha256": "64b038fd3e28ea527f3bb649ec2b383ba2cd6199801319ea6804a0a9d45ff0c1",
-            "firstLine": 615,
-            "lastLine": 626
-          }
-        }
-      ],
-      "stdoutTail": "PASS pause, game gate and authored drag revoke the query instead of reusing coordinates\nPASS input close and world-pointer cancellation retire the exact local cache\nPASS invalid grammar/coordinates are refused without granting a new gameplay authority\nPASS missing stamp, retired world and nonfinite camera transform cannot yield a point\nPASS revoked session and epoch cannot consume a late positive response\n{\"suite\":\"CFN-107-world-aim-source\",\"passed\":14,\"failed\":0,\"evidence\":\"production-AS2-method-bodies/type-erasure; not AVM1 or Host execution\",\"source\":{\"path\":\"scripts/类定义/org/flashNight/neur/Server/ServerManager.as\",\"marker\":\"function inputUInt(\",\"sha256\":\"64b038fd3e28ea527f3bb649ec2b383ba2cd6199801319ea6804a0a9d45ff0c1\",\"firstLine\":615,\"lastLine\":626}}\nPASS negative-control freshness rejected by positive sample expires\nPASS negative-control owner rejected by exact owner and ordinary world stamp\nPASS negative-control world rejected by exact owner and ordinary world stamp\nPASS negative-control sequence rejected by duplicate/reordered packets"
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
       "id": "world-drag",
@@ -1960,7 +1940,7 @@
       "evidence": "production-source-with-explicit-ports",
       "passed": true,
       "exitCode": 0,
-      "seconds": 0.081,
+      "seconds": 0.09,
       "report": {
         "status": "PASS",
         "level": "T0 source transcript",
@@ -2024,7 +2004,7 @@
     "freshCS6Compiler": "not-executed",
     "candidateSWF": "not-executed",
     "FP20Timing": "not-executed",
-    "HostXunit": "not-executed",
+    "HostXunit": "executed-on-isolated-GitHub-Windows; WorldAim 12 passed; full suite has 1 pre-existing NPC policy failure; see CI_EVIDENCE.json",
     "HostMouseE2E": "not-executed",
     "nativePerformance": "not-executed",
     "humanVisual": "not-executed",
@@ -2045,7 +2025,8 @@
   "limits": [
     "Source tests and source fixtures are not CS6 compilation, AVM1 timing, Host E2E or visual acceptance.",
     "Only delivery evidence and documentation are updated after this tested source commit; final delivery HEAD is recorded by the Draft PR and Issue receipt.",
-    "Raw stdout/stderr are reproducible via cloud-verify.py; their SHA-256 and parsed reports are retained here, not large temporary logs."
+    "Raw stdout/stderr are reproducible via cloud-verify.py; their SHA-256 and parsed reports are retained here, not large temporary logs.",
+    "GitHub CI checkout identities and Windows results are recorded separately; the source runner itself did not execute C# or native-game tests."
   ],
   "supplementalChecks": [
     {
@@ -2056,8 +2037,8 @@
       "passed": true,
       "exitCode": 0,
       "logSha256": "deb447d3f8e202d2f28433c14bc42f5da5a3c3f3dfa0049a713fbcba6dcd863c",
-      "evidence": "Full static governance including Launcher source/manifest and equipment-function reconciliation; not a native build.",
-      "precondition": "Materialized only the unchanged frozen runtime/cf7-runtime-manifest.tsv omitted by sparse checkout."
+      "evidence": "Full static governance after the final delivery documentation updates; historical non-blocking warnings remain. Not a native build.",
+      "precondition": "Unchanged frozen runtime/cf7-runtime-manifest.tsv materialized from sparse checkout."
     },
     {
       "command": [
@@ -2069,5 +2050,24 @@
       "exitCode": 0,
       "evidence": "Final documentation/evidence patch hygiene"
     }
-  ]
+  ],
+  "previousVerifiedRun": {
+    "testedSourceCommit": "0c9803bf45df19ed608c854fedfe697518ce161e",
+    "testedSourceTree": "1a370a5f0f42495f1941ac118efe74d4eac9816f",
+    "capturedAt": "2026-12-18T05:44:56.579710+00:00",
+    "passed": true,
+    "jobCount": 33,
+    "sourceStableDuringRun": true
+  },
+  "sourceRunnerNative": {
+    "freshCS6Compiler": "not-executed",
+    "candidateSWF": "not-executed",
+    "FP20Timing": "not-executed",
+    "HostXunit": "not-executed",
+    "HostMouseE2E": "not-executed",
+    "nativePerformance": "not-executed",
+    "humanVisual": "not-executed",
+    "runtimePromotion": "not-executed"
+  },
+  "supplementalHostedCI": "CI_EVIDENCE.json"
 }

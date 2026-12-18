@@ -7,10 +7,10 @@
 | 冻结 main commit | `68bc44be588dd42e735ce3a078ad14bdcc0d2a24` |
 | 冻结 main tree | `14770cb701f75f30a3c1947734074a62505448e6` |
 | 独立分支 | `codex/cfn-107-pro-r0r6` |
-| 已验证候选源码 commit | `0c9803bf45df19ed608c854fedfe697518ce161e` |
-| 已验证候选源码 tree | `1a370a5f0f42495f1941ac118efe74d4eac9816f` |
+| 已验证候选源码 commit | `8876c0d68f2db89362dbd3298876b899dcafbd2a` |
+| 已验证候选源码 tree | `764c9d59e5414b1c0b529a6ecf64fc012d992513` |
 | 最终交付 HEAD | 仅在上述源码后补文档与证据；完整 HEAD / tree 由 Draft PR 与 Issue 回执登记 |
-| 原生构建及正式发布 | 未执行；没有使用开发机、修改 SWF、合并 main 或关闭 Issue |
+| 原生游戏及正式发布 | CS6/FP20/游戏鼠标 E2E 未执行；GitHub 隔离 Windows 已执行 C# 编译/测试，结果见下文。没有使用开发机、修改 SWF、合并 main 或关闭 Issue |
 
 ## 交付结论
 
@@ -31,7 +31,7 @@
 | R2 | 现役 `CowboyLongGunRig` 接共用内核；同步预射姿态、作者换弹接管；真实目镜会话连续角、可选 Host 鼠标投影 | 当前 Cowboy XFL/装备 skin 的原生加载；鼠标与 Host 焦点/撤销端到端 |
 | R3 | `PersistentGunMan` 正式路由适配、`PersistentGunRig` 独立双手；同模式站走/重复状态保留；关闭重开/挂载角色/迟到 ready 防护 | 真实 CS6 placement 层序、首帧就绪、双手续换和同名卸载时序 |
 | R4 | 当前主角共享运行模板四态源符号与确定性转换器；统一下身轨道；真实刀/刀2/刀3 skinKey；第二份 compact 姿态数据入口 | 当前男/女装扮均待原生验收；旧弃用女模板、木偶/NPC及其他独立模板未迁移；旧方向/特殊帧尚未删 |
-| R5 | 一键云端回归、负控、源指纹；tracked focused TestLoader、Host tests、姿态探针与几何图 | CS6 fresh 0/0、目标 SWF 读回、FP20/Host、人眼和性能均未执行 |
+| R5 | 一键云端回归、负控、源指纹；tracked focused TestLoader、Host tests、姿态探针与几何图；GitHub 隔离 Windows C# 测试 | CS6 fresh 0/0、目标 SWF 读回、FP20/真实游戏鼠标链路、人眼和性能未执行；Launcher 全量保留已有 NPC policy 失败 |
 | R6 | 独立候选分支、分逻辑提交、Draft PR、精确发布闭包、接手矩阵与 Issue 回填 | 所有原生 gate 后由维护者决定下一轮推广；本轮不合并/发布/关单 |
 
 ## 对先行结论的独立裁决
@@ -113,6 +113,21 @@ node tools/cfn-107/rig-montage.js ../cfn107-rig.svg
 | 资产闭包 | 185 份精确冻结符号，0 相关读取失败；12 份候选资产独立指纹 |
 
 上述项目属于 33 个独立执行命令，不把内部网格点累计包装成原生测试数量。交付时另核对 12 个候选资产指纹与测试树一致；补齐稀疏检出遗漏的冻结 runtime manifest 文本后，无参全量 `validate-doc-governance.js` 也通过，未构建或修改运行时二进制。领取后 main 曾前进到 `14b46c2fb7b0b3d8a02cdf5f24b811cd70d353d0`（#474）；20 个变动路径与本候选无交集，没有将其混入冻结基线。
+
+### GitHub CI 的附加证据与未通过项
+
+这些结果独立于上述 33 项源回归，精确 job、checkout 身份、计数和反例见 [CI_EVIDENCE.json](CI_EVIDENCE.json)。不能把 PR 检查栏描述为全绿。
+
+| 检查 | 实际结果与处理 |
+| --- | --- |
+| source-topology | 初次 `--base` 增长检查发现缺少独立 ADR。本轮补 [POINTER_TOPOLOGY_ADR.md](POINTER_TOPOLOGY_ADR.md)，登记同一 SessionInputAuthority 的新增 partial 声明，并让云端入口默认带冻结基线检查增长。未放宽 guard；修正后 149 sites / 28 groups、8 项守卫测试通过 |
+| source-contracts | 既有生产源合同 25 项通过，`nativeExecuted=false` |
+| Windows C# 编译与聚焦集 | GitHub `windows-2022` 隔离 runner 实际完成编译；聚焦集 1,045 通过、0 失败、2 跳过，便携事务集 20 通过 |
+| Windows 全量 Launcher | 精确实测候选 `8876c0d68f2db89362dbd3298876b899dcafbd2a`：9,917 通过、1 失败、47 跳过；本次 `WorldAimInputTests` 的 12 个实际 case 全部通过。不是全量通过，更不是 FP20/真实游戏鼠标 E2E |
+| 唯一 Launcher 失败 | `NpcShopAccessPolicyTests.PolicyCoversAllCurrentMaterialAndRecipeSourceShopsAndBindsEveryInput`，Expected 36 / Actual 37。既有 workflow 的冻结 `674ea5d...` counterprobe 同样失败；本单冻结 `68bc44...` 到候选的相关 shops/crafting tree、配置、生产及测试文件身份一致。保留已有失配，未改断言或借此扩单 |
+| SWF ownership | **未通过，保留为原生构建门。** 仓库旧 shared/logic SWF 缺少本轮登记的 6 个新类；未删类登记、豁免审计或手工改 SWF。后续 inheritance/function-size 检查被跳过，不能计通过 |
+
+source-topology / source-contracts / ownership 的第二轮 CI checkout 是 GitHub 临时 PR 合并态 `7714e9d773db499d7ec9b4e13434cf8a7c1f01dd`，用于兼容检查；没有把它合并到候选分支。Windows workflow 分别对精确候选 `94d321...` 和 `8876c0...` 完成两轮，均为上述通过/失败/跳过计数，当前源的 12 个 WorldAim case 全部通过；两次 TRX、实际载入 DLL 身份及 artifact 指纹分别保存。`94d321...` 到 `8876c0...` 的变化限于拓扑 ADR/登记、文档链接和源回归 `--base` 参数，C# 生产/测试源未变。
 
 两处旧测试夹具已按冻结源码修正：shoot fixture 缺 `__gunShotBindings`（AS2 未定义链宽容而 JS 抛错）；firearm lifecycle fixture 缺新增 ComboExecution 外部端口，并把任何 `--source-ref` 都误当旧 wall-clock 实现。均先在基线复现后修正测试适配，不改生产逻辑以迎合 JS。
 
