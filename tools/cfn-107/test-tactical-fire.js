@@ -27,7 +27,7 @@ function setup(options={}){
  const e=env(),{c,r}=e;
  c.GunLifecycleBinding={isLive:b=>b.live!==false};c.EquipmentFireIntent={isHeld:()=>true};
  const samples={valid:true,x:500,y:-75,revocations:[],owners:[],targets:[]};
- c.ServerManager={instance:{sampleWorldAim(owner,world,out){samples.owners.push(owner);if(!samples.valid)return false;Object.assign(out,{x:samples.x,y:samples.y,pointerEpoch:5,geometryVersion:2,sequence:4});return true;},revokeWorldAim(owner){samples.revocations.push(owner);}}};
+ c.ServerManager={instance:{sampleWorldAim(owner,world,out){samples.owners.push(owner);if(!samples.valid)return false;Object.assign(out,{x:samples.x,y:samples.y,pointerEpoch:5,geometryVersion:2,sequence:4,trigger:samples.trigger||0});return true;},revokeWorldAim(owner){samples.revocations.push(owner);}}};
  c.TargetCacheManager.getCachedEnemy=()=>samples.targets;
  for(const [name,folder] of [['StageReturnFlow','arki/scene/'],['UnitUtil','arki/unit/'],['GunPoseMath','arki/unit/Action/Shoot/'],['TacticalAimController','arki/unit/Action/Shoot/']])loadClass(c,path.join(ROOT,PREFIX,folder,name+'.as'),name,['Matrix']);
  c.org.flashNight.arki.unit.Action.Shoot.TacticalAimController=c.TacticalAimController;
@@ -48,15 +48,40 @@ test('review mode is restricted to the selected hero and exact slots, without co
  const service=fs.readFileSync(path.join(ROOT,PREFIX,'neur/Server/AgentHarnessService.as'),'utf8');
  const source=service.replace(/^[ \t]*public static function gunPoseTrial\(hero:Object\):Number/m,'gunPoseTrial=function(hero)');
  const fn=vm.runInContext('('+eraseTypes(functionBody(source,'gunPoseTrial'))+')',c);
+ u.被动技能.战术目镜={启用:true,等级:10};r.快捷技能栏2='战术目镜';
  c._bound=false;u.兵种='主角-男';r.gameworld[r.控制目标]=u;r._agentHarnessBridge={gunPoseTrial:fn};
  for(const name of ['normal','cf7_agent_normal','cf7_agent_cfn107_mouse_copy','bookrun_cf7_agent_cfn107_mouse']){
   r.savePath=name;eq(fn(u),0,'refuse '+name);
  }
  r.savePath='cf7_agent_cfn107_auto';eq(fn(u),1);e.begin();eq(u.__tacticalMouseAim===true,false);
+ r.savePath='cf7_agent_cfn107_wide';eq(fn(u),2);
  r.savePath='cf7_agent_cfn107_mouse';eq(fn(u),2);eq(fn({...u}),0,'identity');
  c._bound=true;c._boundSlot='cf7_agent_unrelated';eq(fn(u),0);c._bound=false;
  e.begin();eq(u.__tacticalMouseAim,true);eq(c._bound,false);eq(r._agentHarnessActive,undefined);
+ u.兵种='主角-牛仔';r.savePath='bookrun_107';r._saveExt={bookRun:{bookId:'cowboy-test',slot:r.savePath,debug:true,outcome:'active',originSlot:'cf7_agent_cfn107_wide'}};
+ eq(fn(u),2,'cowboy enabled from mouse trial only');
+ for(const [key,value] of [['originSlot','normal'],['outcome','settled'],['slot','bookrun_other'],['debug',false],['bookId','lee-trial']]){
+  const run=r._saveExt.bookRun,old=run[key];run[key]=value;eq(fn(u),0);run[key]=old;
+ }
+ u.兵种='主角-男';
  r.savePath='normal';eq(c.TacticalAimController.samplePoint(u,e.m,'长枪',{}),false);eq(u.__tacticalAimSession,null);eq(u.__tacticalMouseAim,undefined);
+});
+test('cowboy notebook equips only the active temporary character from an exact pilot slot',()=>{
+ const {r,c}=setup();
+ const source=fs.readFileSync(path.join(ROOT,PREFIX,'arki/scene/CowboyTestDefinition.as'),'utf8')
+  .replace(/^[ \t]*public static function initializeActor\(run:Object\):Void/m,'initializeActor=function(run)');
+ c._data=JSON.parse(fs.readFileSync(path.join(ROOT,'data/stages/books/cowboy-test.json'),'utf8'));
+ c.org.flashNight.arki.item={BaseItem:{create:(name,value)=>({name,value})}};
+ const init=vm.runInContext('('+eraseTypes(functionBody(source,'initializeActor'))+')',c);
+ const items={};r.物品栏={装备栏:{add:(k,v)=>items[k]=v},背包:{add:(k,v)=>items[k]=v}};
+ r.技能表对象={战术目镜:{Type:'被动&主动'}};r.savePath='bookrun_107';let rebuild=0;
+ r.重建主角被动技能领域=()=>rebuild++;
+ const run={bookId:'cowboy-test',slot:r.savePath,originSlot:'cf7_agent_cfn107_wide',debug:true,outcome:'active'};
+ for(const delta of [{originSlot:'ordinary'},{slot:'bookrun_wrong'},{outcome:'done'},{debug:false},{bookId:'other'}]){
+  r.主角技能表=[];init({...run,...delta});eq(r.主角技能表.length,0);eq(rebuild,0);
+ }
+ init(run);eq(items.长枪.name,'AK47');eq(items[0].value,5);eq(r.快捷技能栏2,'战术目镜');
+ eq(Array.from(r.主角技能表[0]),['战术目镜',10,true,'被动&主动',true]);eq(rebuild,1);
 });
 test('shared auto-aim flag cannot create a scope session or pointer owner',()=>{
  const e=setup();eq(e.c.TacticalAimController.sampleAngle(e.u,e.m,'长枪'),NaN);eq(e.samples.owners.length,0);eq(e.u.__tacticalAimSession,undefined);
@@ -115,6 +140,48 @@ test('manual point beyond the posture angle window cannot take ballistic ownersh
 test('behind/near target does not force direction or grant manual ballistic control',()=>{
  const e=setup();e.begin();e.c.TacticalAimController.setMouseAim(e.u,true);e.samples.x=-300;
  eq(e.c.TacticalAimController.samplePoint(e.u,e.m,'长枪',{}),false);eq(e.u.方向,'右');eq(e.u.__tacticalAimSession.manualValid,false);
+});
+function passive(options={}){
+ const e=setup(options),{u,m,c,r,samples}=e;
+ u.自瞄中=false;u.被动技能.战术目镜={启用:true,等级:10};r.快捷技能栏2='战术目镜';
+ r._agentHarnessBridge={gunPoseTrial:()=>2};
+ m.__gunPoseProbe={ready:true};m.prepareStandardShotPose=()=>c.TacticalAimController.sampleAngle(u,m,'长枪');
+ e.drive=()=>{m.prepareStandardShotPose();c.TacticalAimController.driveMouse(u,m);};
+ e.drive();return e;
+}
+test('left hold uses keyboard cadence, paired release, semi lock and no synthetic A',()=>{
+ for(const options of [{},{semi:true},{semi:true,gs:true}]){
+  const e=passive(options),j=setup(options);
+  eq(e.emissions.length,0,'hover never fires');
+  e.samples.trigger=1;e.drive();j.f.start();
+  e.tick(50,{input:e.drive});j.tick(50,{input:()=>j.f.start()});
+  eq(e.f.shots.map(v=>v.frame),j.f.shots.map(v=>v.frame),'identical trigger schedule');
+  ok(e.f.shots.length>0,'at least one admitted');
+  if(!options.semi||options.gs)ok(e.f.shots.length>2,'hold fires');
+  eq(e.u.动作A,false);eq(e.u.长枪.value.shot,e.emissions.length);
+  ok(e.emissions.every(p=>Number.isFinite(p.fixedRotation)),'only actual left shots projected');
+  const total=e.emissions.length;e.samples.trigger=0;e.tick(12,{input:e.drive});
+  eq(e.emissions.length,total,'release clears repeat');
+  e.samples.trigger=1;e.drive();eq(e.emissions.length,total+1,'fresh down after release');
+  e.samples.valid=false;e.tick(20,{input:e.drive});eq(e.emissions.length,total+1,'HUD leave cancels');
+ }
+});
+test('invalid left never spends ammo and J keeps scope Z even behind the muzzle',()=>{
+ const e=passive();e.samples.trigger=1;e.m.枪.枪.装扮.枪口位置._x=90;
+ e.samples.x=70;e.samples.y=0;e.drive();eq(e.u.长枪.value.shot,0);
+ e.samples.x=-80;e.drive();eq(e.emissions.length,0);
+ e.u.自瞄中=true;e.begin();e.target._x=-250;e.target.Z轴坐标=-135;
+ e.samples.x=500;e.samples.y=550;e.f.start();
+ const p=e.emissions[0];ok(p.速度X<0,'original auto fire still reaches rear target');
+ close(p.ZY比例*(-75)+p.Z偏移,-135,'auto depth preserved');eq(p.fixedRotation,undefined);
+ eq(e.u.攻击目标,'target');
+});
+test('unequip, reload, stale owner and replaced book sessions cannot keep a trigger',()=>{
+ for(const change of [e=>e.r.快捷技能栏2='',e=>e.u.被动技能.战术目镜.启用=false,e=>e.m.换弹标签=true,
+  e=>e.r.gameworld.__stageReturnWorldIdentity={},e=>e.r.控制目标='other',e=>e.r.暂停=true]){
+  const e=passive();e.samples.trigger=1;e.drive();eq(e.emissions.length,1);change(e);
+  eq(e.c.TacticalAimController.held(e.u),false);
+ }
 });
 test('ordinary emission observer does not treat legacy return or ammo debit as creation success',()=>{
  const e=setup();e.r.子弹区域shoot传递=()=>({fakeLastBullet:true});e.f.start();eq(e.u.长枪.value.shot,1,'legacy debit unchanged');eq(e.feedback.length,0,'no positive creation receipt');

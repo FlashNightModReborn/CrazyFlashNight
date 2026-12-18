@@ -934,6 +934,7 @@ class org.flashNight.neur.Server.ServerManager {
                 || sample.epoch !== epoch || sample.state !== state) {
             if (_worldAimScope >= 2147483647) return false;
             sample = {owner:owner, world:stamp, state:state, epoch:epoch, scope:++_worldAimScope,
+                left:owner.worldLeft === true, trigger:0,
                 pendingRequest:0, pendingFrame:0, lastRequest:0, acceptedRequest:0,
                 lastSendFrame:-1, nextRequestFrame:0, sequence:0, valid:false, receivedFrame:-10};
             _worldAim = sample;
@@ -949,7 +950,7 @@ class org.flashNight.neur.Server.ServerManager {
             sample.lastRequest = sample.pendingRequest;
             sample.pendingFrame = sample.lastSendFrame = currentFrame;
             if (!sendSocketMessage("I1|WorldAimRequest|" + state.session + "|" + state.connection
-                    + "|" + epoch + "|" + sample.pendingRequest + "|" + sample.scope)) {
+                    + "|" + epoch + "|" + sample.pendingRequest + "|" + sample.scope + (sample.left ? "|L1" : ""))) {
                 sample.pendingRequest = 0;
                 sample.valid = false;
                 sample.nextRequestFrame = currentFrame + 15;
@@ -966,6 +967,10 @@ class org.flashNight.neur.Server.ServerManager {
         out.pointerEpoch = sample.pointerEpoch;
         out.geometryVersion = sample.geometryVersion;
         out.sequence = sample.sequence;
+        // A tap arriving after the rig's tick must still be visible to the first
+        // consumer. Preparation and emission can re-read it in that same frame.
+        if (sample.trigger==2 && sample.firstTapFrame==null) sample.firstTapFrame=currentFrame;
+        out.trigger = sample.trigger == 2 && sample.firstTapFrame != currentFrame ? 0 : sample.trigger;
         out.valid = true;
         return true;
     }
@@ -978,7 +983,7 @@ class org.flashNight.neur.Server.ServerManager {
     // angle, writes the gameplay target or synthesizes an input edge.
     private function stageWorldAim(state:Object, parts:Array):Void {
         var sample:Object = _worldAim;
-        if (sample == null || sample.state !== state || parts.length != 13
+        if (sample == null || sample.state !== state || parts.length != (sample.left ? 14 : 13)
                 || _root.暂停 === true || !canAcceptAuthoredWorldPointer(state)
                 || _root.gameworld.__stageReturnWorldIdentity !== sample.world) return;
         var epoch:Number = inputUInt(parts[4], 1);
@@ -990,6 +995,8 @@ class org.flashNight.neur.Server.ServerManager {
         var valid:Number = inputUInt(parts[10], 0);
         var x:Number = inputUInt(parts[11], 0);
         var y:Number = inputUInt(parts[12], 0);
+        var trigger:Number = sample.left ? inputUInt(parts[13], 0) : 0;
+        if ((trigger !== 0 && trigger !== 1 && trigger !== 2) || (valid != 1 && trigger != 0)) return;
         if (epoch !== sample.epoch || epoch !== _inputCell.snapshot.keyboardEpoch || scope !== sample.scope
                 || request < 1 || request > sample.lastRequest || request < sample.acceptedRequest
                 || sequence <= sample.sequence || pointerEpoch < 1 || geometry < 1
@@ -1007,6 +1014,8 @@ class org.flashNight.neur.Server.ServerManager {
         sample.geometryVersion = geometry;
         sample.stageX = x / 256;
         sample.stageY = y / 256;
+        sample.trigger = trigger;
+        sample.firstTapFrame = null;
         sample.receivedFrame = valid == 1 ? sample.pendingFrame : currentFrame;
         sample.valid = valid == 1;
     }

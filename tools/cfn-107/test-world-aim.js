@@ -53,6 +53,19 @@ function fixture() {
     return {owner, world, output, cell, state, globals, sent, faults, api, sample, request, reply};
 }
 
+test('left capability requires an exact packet, a short tap lasts one frame and cancellation wins', () => {
+    const f=fixture();
+    f.owner.worldLeft=true;
+    f.sample();assert.equal(f.request()[7],'L1');
+    f.reply();assert.equal(f.sample(),false);
+    f.reply({mutate:a=>a.push('3')});assert.equal(f.sample(),false);
+    f.reply({mutate:a=>a.push('2')});f.globals.currentFrame++;assert.equal(f.sample(),true);assert.equal(f.output.trigger,2);
+    f.globals.currentFrame++;assert.equal(f.sample(),true);assert.equal(f.output.trigger,0);
+    f.reply({sequence:2,mutate:a=>a.push('1')});assert.equal(f.sample(),true);assert.equal(f.output.trigger,1);
+    f.reply({sequence:3,valid:0,x:0,y:0,mutate:a=>a.push('0')});assert.equal(f.sample(),false);
+    const old=fixture();old.sample();old.reply({mutate:a=>a.push('1')});assert.equal(old.sample(),false);
+});
+
 test('manual polling uses one outstanding request and never creates a fire edge', () => {
     const f = fixture();
     assert.equal(f.sent.length, 0);

@@ -51,7 +51,7 @@ class org.flashNight.arki.scene.CowboyTestDefinition {
         var cloned = org.flashNight.gesh.object.PersistedSnapshot.clone(_data.stages);
         return cloned;
     }
-    public static function initializeActor():Void {
+    public static function initializeActor(run:Object):Void {
         var cowboyActor:Object = _data.actor;
         _root.角色名 = cowboyActor.name;
         _root.性别 = cowboyActor.gender;
@@ -68,5 +68,14 @@ class org.flashNight.arki.scene.CowboyTestDefinition {
         _root.转场景数据 = [0, 0, "长枪"];
         _root.物品栏.装备栏.add("长枪", org.flashNight.arki.item.BaseItem.create(cowboyActor.longGun, 1));
         _root.物品栏.背包.add("0", org.flashNight.arki.item.BaseItem.create(cowboyActor.ammoName, cowboyActor.ammoCount));
+        // The book has a fresh player inventory and skill domain. Never edit its origin snapshot.
+        if (run!=null && run.bookId==="cowboy-test" && run.debug===true && run.outcome==="active"
+                && run.slot===_root.savePath && String(run.slot).indexOf("bookrun_")==0
+                && (run.originSlot==="cf7_agent_cfn107_wide" || run.originSlot==="cf7_agent_cfn107_mouse"
+                    || run.originSlot==="cf7_agent_cfn107_auto")) {
+            _root.主角技能表[0]=["战术目镜",10,true,_root.技能表对象.战术目镜.Type,true];
+            _root.快捷技能栏2="战术目镜";
+            _root.重建主角被动技能领域();
+        }
     }
 }

@@ -69,9 +69,29 @@ class org.flashNight.neur.Server.WorldAimInputTest {
             world.__stageReturnWorldIdentity = {};
             check(!port.sampleWorldAim(nextOwner, world, out) && port._worldAim.world !== oldStamp,
                 "plain world stamp fences reused path");
+            var left:Object={worldLeft:true};
+            check(!port.sampleWorldAim(left,world,out),"new left owner waits");
+            var request:Array=port.sent[port.sent.length-1].split("|");
+            check(request.length==8 && request[7]=="L1","explicit left capability");
+            var packet:String="I1|WorldAim|"+request[2]+"|1|4|"+request[5]+"|"+request[6];
+            port.onInputWire(packet+"|4|3|8|1|40000|30000|3");
+            check(!port.sampleWorldAim(left,world,out),"invalid trigger rejected");
+            port.onInputWire(packet+"|5|3|8|1|40000|30000|2");
+            port.currentFrame++;
+            check(port.sampleWorldAim(left,world,out) && out.trigger==2,"tap delivered on first consumer frame");
+            port.currentFrame++;
+            check(port.sampleWorldAim(left,world,out) && out.trigger==0,"tap does not latch");
+            request=port.sent[port.sent.length-1].split("|");
+            packet="I1|WorldAim|"+request[2]+"|1|4|"+request[5]+"|"+request[6];
+            port.onInputWire(packet+"|6|3|8|1|40000|30000|1");
+            check(port.sampleWorldAim(left,world,out) && out.trigger==1,"left hold");
+            port.onInputWire(packet+"|7|3|8|0|0|0|0");
+            check(!port.sampleWorldAim(left,world,out),"left cancellation");
             _root.暂停 = true;
-            check(!port.sampleWorldAim(nextOwner, world, out) && port._worldAim == null,
-                "pause revokes optional query");
+            check(!port.sampleWorldAim(nextOwner,world,out) && port._worldAim.owner===left,
+                "paused older owner cannot retire the replacement");
+            check(!port.sampleWorldAim(left, world, out) && port._worldAim == null,
+                "pause revokes current optional query");
             check(port._inputCell.gateOpen === true && port._inputCell.snapshot.keyboardEpoch == 4,
                 "read-only adapter does not mutate input authority");
         } catch (error) {

@@ -217,10 +217,14 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponFireCore {
         // 普通枪仍在 processShot 扣原来的一发；只为采用姿态的实例请求创建观察回执。
         // 它不进入特殊武器的耗弹提交分支，也不解释 legacy 返回的最后一个弹体。
         var emissionReceipt:Object = receipt != null ? receipt : poseReceipt;
+        var aimedFx:Boolean=weaponType=="长枪" && poseReceipt!=null && owner.__tacticalAimSession!=null
+            && poseMan.__gunAimBasis.plan!=null && bulletProps.固定枪口方向!==true;
+        if (aimedFx) bulletProps.__tacticalMuzzle=TacticalAimController.muzzleRotation(owner,muzzlePosition);
         if (emissionReceipt != null) {
             emissionReceipt.rounds = 0;
             _root.子弹区域shoot传递(bulletProps, emissionReceipt);
         } else _root.子弹区域shoot传递(bulletProps);
+        if (aimedFx) delete bulletProps.__tacticalMuzzle;
         var createdRounds:Number = emissionReceipt == null ? 0 : emissionReceipt.rounds;
         if (tacticalProjection) clearTacticalProjection(bulletProps);
         if (stealthApplied) {
@@ -284,7 +288,8 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponFireCore {
             var point:Object = TacticalAimController.manualShotPoint(owner, owner.man, weaponType);
             // A hovered enemy may itself be the automatic target behind the tip.
             // Use this shot's original keyboard trajectory instead of aiming back at it.
-            if (point == null && owner.__tacticalAimSession.lastReason === "manual-behind-muzzle") {
+            if (point == null && owner.__tacticalAimSession!=null && !owner.__tacticalAimSession.trialMouse
+                    && owner.__tacticalAimSession.lastReason === "manual-behind-muzzle") {
                 resetAimingProperties(bulletProps);
                 return;
             }

@@ -79,6 +79,15 @@ class org.flashNight.arki.unit.Action.Shoot.tests.GunPoseContractTest {
         check(near((a.wx+out.dx)-(b.wx+out.dx),5),"one rigid gun grip spacing");
         b.sx=1000;
         check(!GunPoseMath.fitSharedGrip(out,a,b),"impossible shared pose rejects");
+        var longBasis:Object={pivotX:0,pivotY:0,span:70,boreOffset:12,bindBoreAngle:0,lengthAlong:180};
+        for (var quadrant:Number=-1;quadrant<=1;quadrant+=2) {
+            check(GunPoseMath.planLongAim(out,longBasis,130,quadrant*240)
+                && !out.limited && out.angle*quadrant>50 && out.turn*quadrant>0,"waist and shoulder assist");
+            check(GunPoseMath.planLongAim(out,longBasis,0,quadrant*280) && !out.limited
+                && out.angle*quadrant>80,"vertical reach");
+            check(near(out.cos*(quadrant*280-out.dy)+out.sin*out.dx,12),"shifted bore closes");
+        }
+        check(GunPoseMath.planLongAim(out,longBasis,170,12) && out.tuck>0 && out.lean==0,"axial near tuck");
         var bind:Matrix=new Matrix(-0.5,0.2,0.1,0.7,12,-3);
         var result:Matrix=new Matrix();
         check(GunPoseMath.writeDelta(result,bind,10,-2,13,4,0.4),"matrix solve");

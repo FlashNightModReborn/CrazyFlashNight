@@ -20,6 +20,49 @@ public sealed class WorldAimInputTests
         public long EndpointConsumedSeq => 0;
     }
 
+    private sealed class AimHud : IWorldHudInput
+    {
+        internal bool Covers;
+        public object HitTest(Point screen) => Covers ? this : null!;
+        public void Dispatch(int message, Point screen, uint data, object target) { }
+        public void Cancel() { }
+    }
+
+    [Fact]
+    public void PostedWorldLeftHasToBeginInWorldAndCannotReenterAfterHud()
+    {
+        var input = Game();
+        using var source = new Form { ClientSize = new Size(1024, 576) };
+        var sink = new AimSink();
+        using var surface = new WorldCompositionSurface(() => source.Handle, sink, physicalButtons: () => 0);
+        surface.ClientSize = new Size(1024, 576);
+        surface.BindPassiveInput(input, () => true);
+        surface.Show();
+        var hud = new AimHud { Covers = true };
+        surface.SetHudInput(hud);
+        Point p = surface.PointToScreen(new Point(400, 200));
+        Assert.Equal("0", PollLeft(input, 1));
+        surface.IntakePointer(0x201, p, 0);
+        surface.IntakePointer(0x202, p, 0);
+        surface.Drain();
+        Assert.Equal("0", PollLeft(input, 2));
+        hud.Covers = false;
+        surface.IntakePointer(0x201, p, 0);
+        surface.Drain();
+        Assert.Equal("1", PollLeft(input, 3));
+        hud.Covers = true;
+        surface.IntakePointer(0x200, p, 0);
+        surface.IntakePointer(0x202, p, 0);
+        surface.Drain();
+        Assert.Equal("0", PollLeft(input, 4));
+        hud.Covers = false;
+        surface.IntakePointer(0x201, p, 0);
+        surface.IntakePointer(0x202, p, 0);
+        surface.Drain();
+        Assert.Equal("2", PollLeft(input, 5));
+        Assert.Equal("0", PollLeft(input, 6));
+    }
+
     private static SessionInputAuthority Game()
     {
         var input = new SessionInputAuthority();
@@ -36,13 +79,66 @@ public sealed class WorldAimInputTests
     private static string Request(SessionInputAuthority input, int request, int scope = 1, int? epoch = null) =>
         $"I1|WorldAimRequest|{input.CurrentSessionId}|1|{epoch ?? input.CurrentKeyboardEpoch}|{request}|{scope}";
 
-    private static string[] Reply(SessionInputAuthority input)
+    private static string[] Reply(SessionInputAuthority input, int length = 13)
     {
         Assert.True(input.TryTakeOutput(out var output));
         var fields = output.Payload.Split('|');
-        Assert.Equal(13, fields.Length);
+        Assert.Equal(length, fields.Length);
         Assert.Equal("WorldAim", fields[1]);
         return fields;
+    }
+
+    private static string PollLeft(SessionInputAuthority input, int request, int scope = 1)
+    {
+        Assert.True(input.Receive(1, Request(input, request, scope) + "|L1"));
+        return Reply(input, 14)[13];
+    }
+
+    [Fact]
+    public void LeftNeedsOwnPostedDownAndFreshScopeAndNeverChangesKeyboard()
+    {
+        var input = Game();
+        string keys = input.AdmittedHex;
+        var p = new Point(11111, 22222);
+        Assert.Equal("0", PollLeft(input, 1));
+        input.ObserveWorldAimPacket(p, 0x200, 1, 5);
+        Assert.Equal("0", PollLeft(input, 2));
+        input.ObserveWorldAimPacket(p, 0x201, 1, 5);
+        Assert.Equal("1", PollLeft(input, 3));
+        input.ObserveWorldAimPacket(p, 0x200, 1, 5);
+        Assert.Equal("1", PollLeft(input, 4));
+        input.ObserveWorldAimPacket(p, 0x202, 0, 5);
+        Assert.Equal("0", Reply(input, 14)[10]);
+        Assert.Equal("0", PollLeft(input, 5));
+        input.ObserveWorldAimPacket(p, 0x201, 1, 6);
+        Assert.Equal("0", PollLeft(input, 6, 2));
+        input.ObserveWorldAimPacket(p, 0x200, 1, 6);
+        Assert.Equal("0", PollLeft(input, 7, 2));
+        Assert.Equal(keys, input.AdmittedHex);
+    }
+
+    [Fact]
+    public void LeftTapIsOneSampleAndHudCancelOrMixedDragCannotRearm()
+    {
+        var input = Game();
+        var p = new Point(900, 700);
+        Assert.Equal("0", PollLeft(input, 1));
+        input.ObserveWorldAimPacket(p, 0x201, 1, 1);
+        input.ObserveWorldAimPacket(p, 0x202, 0, 1);
+        Assert.Equal("2", PollLeft(input, 2));
+        Assert.Equal("0", PollLeft(input, 3));
+        input.ObserveWorldAimPacket(p, 0x201, 1, 2);
+        input.InvalidateWorldAim();
+        input.ObserveWorldAimPacket(p, 0x200, 1, 2);
+        Assert.Equal("0", PollLeft(input, 4));
+        input.ObserveWorldAimPacket(p, 0x201, 1, 3);
+        input.ObserveWorldAimPacket(p, 0x200, 3, 3);
+        Assert.Equal("0", PollLeft(input, 5));
+        input.ObserveWorldAimPacket(p, 0x201, 1, 4);
+        input.ChangeWorldGeometry();
+        Assert.Equal("0", PollLeft(input, 6));
+        Assert.True(input.Receive(1, Request(input, 7)));
+        Assert.Equal("0", Reply(input)[10]);
     }
 
     private static void Arm(SessionInputAuthority input)

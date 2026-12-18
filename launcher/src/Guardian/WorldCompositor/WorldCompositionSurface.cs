@@ -131,6 +131,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
             if (_physicalButtons!=0 || _hudPointer.IsDragging) {
                 GetWindowThreadProcessId(GetForegroundWindow(),out uint pid);
                 GetWindowThreadProcessId(_getFlash(),out uint flashPid);
+                if (!owned) _r1?.InvalidateWorldAim();
                 if (pid!=(uint)Environment.ProcessId && pid!=flashPid) { CancelPointer("foreground_lost"); return false; }
             } else if (!owned) {
                 _r1?.InvalidateWorldAim();
@@ -382,9 +383,10 @@ namespace CF7Launcher.Guardian.WorldCompositor
                     // point with its new pointer epoch between these operations.
                     // _inside is current routing ownership, not the old packet's
                     // location. A queued hover before HUD leave cannot revive aim.
-                    if(_inside && status==PointerPostStatus.Posted && packet.Message==0x200 && (packet.Flags&0x73)==0 &&
+                    if(_inside && status==PointerPostStatus.Posted &&
+                            (packet.Gesture==0 || !_hudPointer.CoversWorldAim(packet.Screen)) &&
                             WorldPointerMapper.TryMapStage(point,new Size(bounds.Right,bounds.Bottom),out var stagePoint))
-                        _r1.ObserveWorldAim(stagePoint);
+                        _r1.ObserveWorldAimPacket(stagePoint,packet.Message,packet.Flags&0x73,packet.Gesture);
                     else _r1.InvalidateWorldAim();
                 })) {
                     _r1.InvalidateWorldAim();

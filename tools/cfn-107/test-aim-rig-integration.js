@@ -48,6 +48,53 @@ for(const kind of ['cowboy','persistent'])for(const mirror of [false,true]){
   point.x=mirror?-400:400;x.pose();
   ok(c.TacticalAimController.manualShotPoint(u,m,'长枪'),'forward point recovers without a new scope');
  });
+ test(kind+' '+(mirror?'left':'right')+' equipped passive, both extremes, tuck and muzzle closure',()=>{
+  const {u,m,c,f,world,pose}=setup(kind,mirror), holder=m.枪.枪, skin=holder.装扮, tip=skin.枪口位置;
+  const put=(o,x,y)=>{o._x=o._matrix.tx=x;o._y=o._matrix.ty=y;};
+  // Local pivots from M4A1 + things0 long gun, and AK47 + cowboy's mirrored 80% skin.
+  if(kind==='cowboy')put(tip,223.6,-39.15);else{put(tip,246.95,-37.55);put(holder,44.95,-5.5);}
+  const dir=mirror?-1:1;u._xscale=100*dir;
+  const aim=c.TacticalAimController, b=m.__gunAimBasis;
+  let px=400*dir,py=0,trigger=1;
+  c.ServerManager.instance.sampleWorldAim=(owner,w,p)=>{ok(owner.worldLeft,'left query negotiated');p.x=px;p.y=py;p.trigger=trigger;return true;};
+  c._root._agentHarnessBridge={gunPoseTrial:()=>2};
+  u.被动技能={战术目镜:{启用:true,等级:10}};c._root.快捷技能栏2='战术目镜';
+  aim.end(u);u.自瞄中=false;c.scopeLive=false;
+  const xy=(o,x=0,y=0)=>{const p={x,y};o.localToGlobal(p);world.globalToLocal(p);return p;};
+  pose();const pivot=xy(m,b.pivotX,b.pivotY);
+  let tucked=false;
+  function solve(x,y,back){
+   px=x;py=y;
+   const recoil=kind==='cowboy'?f.rig._recoil:f.rig._recoil[0];recoil.back=back;recoil.pitch=-2;
+   pose();
+   const a=xy(tip),d=xy(skin,tip._x+256,tip._y);
+   const barrel=Math.atan2(d.y-a.y,dir*(d.x-a.x))*180/Math.PI;
+   const path=Math.atan2(py-a.y,dir*(px-a.x))*180/Math.PI;
+   ok(m.__gunPoseProbe.ready && b.plan && !b.plan.limited,'ready, within profile');
+   if(b.plan.tuck>0)tucked=true;
+   ok(aim.manualShotPoint(u,m,'长枪'),'admitted actual muzzle');
+   ok(Math.abs(barrel-path)<0.12,'bore ray reaches cursor');
+   ok(Math.abs(aim.muzzleRotation(u,tip)-barrel*dir)<0.001,'signed FX after mirror');
+   return barrel;
+  }
+  for(const back of [0,kind==='cowboy'?7.5:20])for(const distance of [100,130,225,510]){
+   let last;
+   for(let i=-90;i<=90;i++){
+    const angle=i*Math.PI/180;
+    const value=solve(dir*distance*Math.cos(angle),pivot.y+distance*Math.sin(angle),back);
+    ok(last===undefined||Math.abs(value-last)<2.2,'continuous shoulder transition');
+    last=value;
+   }
+  }
+  if(kind==='persistent')ok(tucked,'short reach retracts the M4A1');
+  const sandbag=solve(dir*118,90,0);ok(sandbag>56&&sandbag<62,'training sandbag');
+  trigger=0;pose();eq(aim.held(u),false,'hover cannot shoot');
+  u.动作A=true;pose();eq(b.plan,null,'no idle cursor influence on J');
+  c.scopeLive=true;u.自瞄中=true;aim.begin(u);pose();eq(u.__tacticalAimSession.point.source,'scope-auto');
+  u.动作A=false;c.scopeLive=false;u.自瞄中=false;pose();
+  eq(u.__tacticalAimSession.scope,null,'passive recovers after active ends');
+  c._root.快捷技能栏2='';pose();eq(u.__tacticalAimSession,null,'unequip ends passive immediately');
+ });
  test(kind+' '+(mirror?'left':'right')+' canonical replacement and reload handover',()=>{
   const x=setup(kind,mirror);x.c.TacticalAimController.setMouseAim(x.u,true);x.pose();
   const old=x.u.长枪_引用;x.u.长枪_引用={};x.pose();ok(!x.m.__gunPoseProbe.ready,'canonical mismatch blocks firing');

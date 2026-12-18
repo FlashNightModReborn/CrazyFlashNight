@@ -147,6 +147,65 @@ class org.flashNight.arki.unit.Action.Shoot.GunPoseMath {
         return true;
     }
 
+    private static function ease(value:Number):Number {
+        if (value <= 0) return 0;
+        if (value >= 1) return 1;
+        return value*value*(3-2*value);
+    }
+
+    /**
+     * 腰和肩先分担转角，再以移动后的肩点重解偏心枪管。长度统一用两肩间距，
+     * 主角和牛仔的局部比例不同。轴向收枪不改变瞄线，极限处只平移所需的横向误差。
+     */
+    public static function planLongAim(out:Object, b:Object, x:Number, y:Number):Boolean {
+        var span:Number=b.span;
+        var deg:Number=57.29577951308232;
+        var bind:Number=b.bindBoreAngle*deg;
+        var lo:Number=-90-bind;
+        var hi:Number=90-bind;
+        if (!(span>0) || !GunPoseMath.aimAngle(out,b.pivotX,b.pivotY,x,y,b.boreOffset,b.bindBoreAngle,lo,hi)) return false;
+        var raw:Number=out.angle+bind;
+        var sign:Number=raw<0 ? -1 : 1;
+        var size:Number=raw*sign;
+        var mid:Number=GunPoseMath.ease((size-24)/33);
+        var endRange:Number=GunPoseMath.ease((size-54)/36);
+        var lean:Number=sign*(8*mid+9*endRange)/deg;
+        var dx:Number=span*(0.12*mid+0.17*endRange)*sign;
+        var dy:Number=span*(sign>0 ? 0.055*mid+0.15*endRange : -0.065*endRange);
+        if (!GunPoseMath.aimAngle(out,b.pivotX+dx,b.pivotY+dy,x,y,b.boreOffset,b.bindBoreAngle,lo,hi)) return false;
+        var bore:Number=(out.angle+bind)/deg;
+        var cosine:Function=Math.cos;
+        var sine:Function=Math.sin;
+        var c:Number=cosine(bore);
+        var s:Number=sine(bore);
+        var vx:Number=x-b.pivotX-dx;
+        var vy:Number=y-b.pivotY-dy;
+        if (out.limited) {
+            var lateral:Number=c*vy-s*vx-b.boreOffset;
+            if (lateral>=-span*0.8 && lateral<=span*0.8) {
+                dx-=s*lateral;
+                dy+=c*lateral;
+                out.limited=false;
+            }
+        }
+        var retract:Number=b.lengthAlong+span*0.10-(vx*c+vy*s);
+        out.tuck=retract>0 ? (retract>span*0.52 ? span*0.52 : retract) : 0;
+        out.dx=dx; out.dy=dy; out.lean=lean;
+        out.turn=sign*(29*mid+35*endRange)/deg;
+        out.cos=c; out.sin=s;
+        return true;
+    }
+
+    /** Rotate a shoulder socket from its immutable rack around the same pivot as both grips. */
+    public static function turnSocket(arm:Object, px:Number, py:Number, a:Number):Void {
+        var cosine:Function=Math.cos;
+        var sine:Function=Math.sin;
+        var c:Number=cosine(a); var s:Number=sine(a);
+        var x:Number=arm.sx-px; var y:Number=arm.sy-py;
+        arm.sx=px+c*x-s*y;
+        arm.sy=py+s*x+c*y;
+    }
+
     /**
      * Aim a bore offset from its pivot at a point. bindBoreAngle is radians;
      * out.angle/min/max are degrees relative to that bind axis. Near/tangent

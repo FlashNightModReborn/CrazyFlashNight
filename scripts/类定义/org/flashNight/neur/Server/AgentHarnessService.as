@@ -59,13 +59,19 @@ class org.flashNight.neur.Server.AgentHarnessService {
         syncRootFlag();
     }
 
-    // 正常窗口可在这两个精确隔离档里用实体键鼠验收。此查询不授予自动化权限。
+    // 仅精确的隔离槽及其在役牛仔临时关。此查询不授予自动化权限。
     public static function gunPoseTrial(hero:Object):Number {
         var slot:String = _root.savePath;
-        if (slot !== "cf7_agent_cfn107_mouse" && slot !== "cf7_agent_cfn107_auto") return 0;
         if ((_bound && _boundSlot !== slot) || hero == null
-                || hero !== _root.gameworld[_root.控制目标] || hero.兵种 != "主角-男") return 0;
-        return slot === "cf7_agent_cfn107_mouse" ? 2 : 1;
+                || hero !== _root.gameworld[_root.控制目标]) return 0;
+        if (hero.兵种=="主角-牛仔") {
+            var run:Object=_root._saveExt.bookRun;
+            if (run==null || run.slot!==slot || slot.indexOf("bookrun_")!=0
+                    || run.bookId!=="cowboy-test" || run.outcome!=="active" || run.debug!==true) return 0;
+            slot=run.originSlot;
+        } else if (hero.兵种!="主角-男") return 0;
+        if (slot==="cf7_agent_cfn107_wide" || slot==="cf7_agent_cfn107_mouse") return 2;
+        return slot==="cf7_agent_cfn107_auto" ? 1 : 0;
     }
 
     public static function onTransportDisconnected():Void {
@@ -312,7 +318,8 @@ class org.flashNight.neur.Server.AgentHarnessService {
                     retired: hero.__persistentGunPilot === false, attaches: Number(hero.__persistentGunAttachCount) || 0,
                     advances: Number(pose.advances) || 0, commits: Number(pose.commits) || 0,
                     rejected: Number(pose.rejected) || 0, mouse: hero.__tacticalMouseAim === true,
-                    reason: String(aim.lastReason || ""), projections: Number(aim.projectionCount) || 0
+                    reason: String(aim.lastReason || ""), projections: Number(aim.projectionCount) || 0,
+                    left: aim.trigger === true, scope: aim.scope != null, angle: Number(hero.man.__gunAimBasis.appliedAngle) || 0
                 };
             }
         }

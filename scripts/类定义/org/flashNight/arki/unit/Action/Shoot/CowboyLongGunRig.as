@@ -233,6 +233,7 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig {
         stepUpperState();
         _recoil.advance(frame,false);
         applyPose();
+        if (_owner.__tacticalAimSession!=null && _owner.__tacticalAimSession.trigger && _probe.ready) TacticalAimController.driveMouse(_owner,_man);
     }
 
     public function syncBodyState():Void {
@@ -250,7 +251,9 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig {
         _upperState = "shoot";
         _poseFrame = _cfg.shootStart;
         // Preparation is not a recoil receipt. It only places the real muzzle.
+        _basis.preparing=true;
         applyPose();
+        _basis.preparing=false;
     }
 
     public function onCommittedShot(slot:String, item:Object, token:Object, createdCount:Number):Void {
@@ -610,6 +613,10 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig {
         _basis.pivotY=pry;
         _basis.boreOffset=(dx*(my-pry)-dy*(mx-prx))/norm;
         _basis.bindBoreAngle=Math.atan2(dy,dx);
+        _basis.lengthAlong=(dx*(mx-prx)+dy*(my-pry))/norm;
+        var spanX:Number=_bindMats[4].tx-_bindMats[0].tx;
+        var spanY:Number=_bindMats[4].ty-_bindMats[0].ty;
+        _basis.span=Math.sqrt(spanX*spanX+spanY*spanY);
         _basis.item=item;
         _basis.valid=true;
         _probe.ready=true;
@@ -702,7 +709,8 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig {
         var sample:Number=TacticalAimController.sampleAngle(_owner,_man,"长枪");
         var pitch:Number=(sample-sample) == 0 ? sample : _aimPitch;
         _resolvedPitch=pitch;
-        var rad:Number=(pitch+_recoil.pitch)*0.017453292519943295;
+        var plan:Object=_basis.plan;
+        var rad:Number=(pitch+(plan!=null && _basis.preparing ? 0 : _recoil.pitch))*0.017453292519943295;
         var cosine:Function=Math.cos;
         var sine:Function=Math.sin;
         var c:Number=cosine(rad);
@@ -714,15 +722,23 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig {
         if ((torso-torso) != 0 || torso < 0 || torso > 1) torso=0;
         // Body and head share the small shoulder displacement; arm/grip targets
         // include the whole impulse, so this does not multiply recoil amplitude.
-        _bodyPose.tx+=kickX*torso;
-        _bodyPose.ty+=kickY*torso;
+        var moveX:Number=kickX*torso;
+        var moveY:Number=kickY*torso;
+        var lean:Number=0;
+        if (plan!=null) {
+            lean=plan.lean;
+            moveX+=plan.dx;moveY+=plan.dy;
+            kickX+=plan.dx-plan.cos*plan.tuck;
+            kickY+=plan.dy-plan.sin*plan.tuck;
+        }
+        GunPoseMath.writeDelta(_bodyPose,_bodyBind,prx,pry,prx+moveX,pry+moveY,lean);
         body.transform.matrix=_bodyPose;
         if (head != undefined) {
             var follow:Number=_profile.headFollow;
             if ((follow-follow) != 0 || follow < 0 || follow > 1) follow=0;
+            GunPoseMath.writeDelta(_headPose,_headBind,prx,pry,prx+moveX,pry+moveY,lean);
             GunPoseMath.writeDelta(_headPose,_headBind,_headBind.tx,_headBind.ty,
-                _headBind.tx+kickX*torso,_headBind.ty+kickY*torso,
-                pitch*follow*0.017453292519943295);
+                _headPose.tx,_headPose.ty,lean+pitch*follow*0.017453292519943295);
             head.transform.matrix=_headPose;
         }
         var right:Matrix=_bindMats[2];
@@ -734,10 +750,14 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig {
         var ry:Number=right.ty-pry;
         var lx:Number=gun.tx+_leftGripX-prx;
         var ly:Number=gun.ty+_leftGripY-pry;
-        setArm(_rightArm,0,_bindMats[0].tx+kickX*torso,_bindMats[0].ty+kickY*torso,
+        setArm(_rightArm,0,_bindMats[0].tx+moveX,_bindMats[0].ty+moveY,
             prx+c*rx-sn*ry+kickX,pry+sn*rx+c*ry+kickY);
-        setArm(_leftArm,4,_bindMats[4].tx+kickX*torso,_bindMats[4].ty+kickY*torso,
+        setArm(_leftArm,4,_bindMats[4].tx+moveX,_bindMats[4].ty+moveY,
             prx+c*lx-sn*ly+kickX,pry+sn*lx+c*ly+kickY);
+        if (plan!=null) {
+            GunPoseMath.turnSocket(_rightArm,prx+moveX,pry+moveY,plan.turn);
+            GunPoseMath.turnSocket(_leftArm,prx+moveX,pry+moveY,plan.turn);
+        }
         if (!GunPoseMath.fitSharedGrip(_shared,_rightArm,_leftArm)
                 || !GunPoseMath.solveTwoBone(_rightSolve,_rightArm.sx,_rightArm.sy,
                     _rightArm.wx+_shared.dx,_rightArm.wy+_shared.dy,_rightArm.upper,_rightArm.lower,_rightArm.bend)
@@ -767,7 +787,7 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig {
         _probe.poseMode="procedural";
         _basis.reachShiftX=_shared.dx;
         _basis.reachShiftY=_shared.dy;
-        _basis.appliedAngle=pitch+_recoil.pitch;
+        _basis.appliedAngle=rad*57.29577951308232;
         _probe.poseWrites++;
     }
 

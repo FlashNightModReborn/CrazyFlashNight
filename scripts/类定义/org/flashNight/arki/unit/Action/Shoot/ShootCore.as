@@ -11,6 +11,13 @@ import org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCore;
 
 class org.flashNight.arki.unit.Action.Shoot.ShootCore {
 
+    /** Do not expose world clicks as keyboard input to combos, skills or other weapons. */
+    private static function triggerHeld(core:Object, flag:String):Boolean {
+        if (core[flag]) return true;
+        return flag=="动作A" && core.攻击模式=="长枪" && core.__tacticalAimSession!=null
+            && org.flashNight.arki.unit.Action.Shoot.TacticalAimController.held(core);
+    }
+
     // 缓存的参数对象，仅有两种配置：主手与副手（保持原样）
     public static var primaryParams:Object = {
         shootingStateName: "主手射击中",
@@ -323,7 +330,9 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
         core[shootStateName] = false;
 
         var fired:Boolean = false;
-        if (request != null || core[actionFlagName]) {
+        var pointerShot:Boolean=request==null && attackMode=="长枪" && params===ShootCore.primaryParams
+            && !core[actionFlagName] && ShootCore.triggerHeld(core,actionFlagName);
+        if (request != null || core[actionFlagName] || pointerShot) {
             // Capture an ordinary identity before callbacks or prepare can retire
             // this placement. MovieClip path rebinding must not authorize a shot.
             var preparedPoseToken:Object = man.__gunPoseToken;
@@ -350,6 +359,14 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
             // 调用具体射击方法，并将结果缓存
             var shootBulletAttrKey:String = config.shootBulletAttrKey;
             var bulletAttr:Object = man[shootBulletAttrKey];
+            // Validate after preparation but before processShot can debit ammo or commit a weapon effect.
+            if (pointerShot && (!ShootCore.triggerHeld(core,actionFlagName)
+                    || bulletAttr.固定枪口方向===true || isFinite(bulletAttr.fixedRotation)
+                    || org.flashNight.arki.unit.Action.Shoot.TacticalAimController.manualShotPoint(core,man,attackMode,true)==null)) {
+                ShootCore.finishCadence(core,cadence,false);
+                ShootCore.removeStoredTask(core,config.taskName);
+                return false;
+            }
             // _root.发布消息(bulletAttr.子弹种类, bulletAttr.击中地图)
             ShootCore.exposeCadence(core, cadence);
             fired = core[shootMethodName](gunRef, bulletAttr);
@@ -692,7 +709,7 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
         if (!core[lockProp]) return; // MC已重建或被cleanup清理
 
         // 按键已释放，直接解锁
-        if (!core[actionFlagName]) {
+        if (!ShootCore.triggerHeld(core,actionFlagName)) {
             delete core[lockProp];
             delete core[lockProp + "_owner"];
             return;
@@ -724,7 +741,7 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
             if (owner.pollId != null) EnhancedCooldownWheel.I().removeTask(owner.pollId);
             return;
         }
-        if (!core[actionFlagName]) {
+        if (!ShootCore.triggerHeld(core,actionFlagName)) {
             var task = core[lockProp];
             delete core[lockProp];
             delete core[lockProp + "_owner"];
@@ -757,7 +774,7 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
             owner.releasePollId = null;
             return;
         }
-        if (core[actionFlagName]) return;
+        if (ShootCore.triggerHeld(core,actionFlagName)) return;
         var lane:Object = core[CADENCE_PREFIX + taskName];
         if (lane != null) { lane.chain = false; lane.handoff = false; lane.phase.resetPhase(); }
 
@@ -970,7 +987,7 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
             interval:Number, semi:Boolean, request:Object):Void {
         var lane:Object = ShootCore.getCadence(core, params);
         var gs:Boolean = semi && core.被动技能.枪械师 && core.被动技能.枪械师.启用;
-        var held:Boolean = lane.handoff && core[params.actionFlagName];
+        var held:Boolean = lane.handoff && ShootCore.triggerHeld(core,params.actionFlagName);
         if (core[params.taskName] != null || core[GUNSLINGER_CHAIN_PREFIX + params.taskName] != null
             || ShootCore.isRateLimited(core, params.taskName, held)) return;
         lane.mode = gs ? "hold" : (semi ? "tap" : "auto");
@@ -992,7 +1009,7 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
         }
         if (request != null) {
             lane.chain = false;
-            lane.handoff = gs && core[params.actionFlagName];
+            lane.handoff = gs && ShootCore.triggerHeld(core,params.actionFlagName);
             if (lane.handoff) ShootCore.ensureHoldReleasePoll(core, params);
             ShootCore.scheduleRecoil(core, params.taskName, Math.min(interval,300), params.shootingStateName);
             return;
@@ -1025,7 +1042,7 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
         var params:Object = lane.params;
         if (core[CADENCE_PREFIX + params.taskName] !== lane || lane.retired || lane.clock !== _root.server) return 0;
         var man:Object = core.man;
-        if (core.hp <= 0 || !core[params.actionFlagName] || ShootCore.isPresentationControlled(core)
+        if (core.hp <= 0 || !ShootCore.triggerHeld(core,params.actionFlagName) || ShootCore.isPresentationControlled(core)
                 || lane.weapon !== core[lane.weaponType] || man.换弹标签 || !man.射击许可标签) {
             ShootCore.cleanupLane(core, params, true); return 0;
         }
@@ -1094,7 +1111,7 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
             // committed/post-fire 回调也可能停止射击；外层不得在回调返回后复活此链。
             cadence.stopAfterCommit = true;
             if (!cadence.busy) cadence.phase.resetPhase();
-            cadence.handoff = preserveCooldown && core[params.actionFlagName] && cadence.mode == "hold";
+            cadence.handoff = preserveCooldown && ShootCore.triggerHeld(core,params.actionFlagName) && cadence.mode == "hold";
             cadence.context = null;
             if (!cadence.busy && core.__pendingFireCadence === cadence) {
                 delete core.__pendingFireCadence;
@@ -1105,7 +1122,7 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
                 ShootCore.retireRateLimit(core, params.taskName);
             }
         }
-        if (!preserveCooldown || !core[params.actionFlagName]) {
+        if (!preserveCooldown || !ShootCore.triggerHeld(core,params.actionFlagName)) {
             _cleanupSemiLock(core, wheel, SEMI_LOCK_PREFIX + params.taskName);
         }
         var pollProp:String = GUNSLINGER_RELEASE_POLL_PREFIX + params.taskName;
