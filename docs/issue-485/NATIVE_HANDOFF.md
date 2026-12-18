@@ -4,14 +4,14 @@
 
 ## 1. 交付身份与两台设备
 
-使用随完整候选交付的 `CFN-485-Delivery-Receipt-20261219.json`。它绑定实际构建的源码、Actions run、原样 ZIP、manifest 和闭包；不从分支最新 HEAD 猜测已有 ZIP 的身份。缺该回执或任一摘要不符即 `NOT_RUN`，不得拼接历史候选。
+每个交付目录只放一份可信回执及其对应 ZIP。优先复测包含保存退出修复的本机候选 `23e381e54e`（`CFN-486-Local-Receipt.json`），原云端候选 `2023646d21`（`CFN-485-Delivery-Receipt-20261219.json`）用于对照。两者均未签署正式发布共识。缺回执或摘要不符时停止，不得混用。
 
 | 项目 | 固定值 |
 |---|---|
 | 分支 / PR | `codex/cfn-485-cet-compat-r0r6` / `#486` |
 | 冻结 main | `7793323c5206788e686936805f8a0ea9fceacf7b` |
 | 候选源码 SHA / tree | 回执 `candidate.sourceCommit` / `candidate.sourceTree` |
-| Actions run / artifact | 回执 `candidate.runUrl` / `candidate.artifactId` |
+| Actions run / artifact | 仅原云端候选有 `candidate.runUrl` / `candidate.artifactId`。本机候选标记为 local，不能沿用云端产物编号 |
 | 原样 ZIP SHA-256 | 回执 `candidate.archiveSha256` |
 | buildIdentityHash | 回执 `candidate.buildIdentityHash` |
 | payloadClosureHash | 回执 `candidate.payloadClosureHash` |
@@ -24,7 +24,7 @@
 
 ## 2. 装配一次：新目录 + 全套候选
 
-在普通 Windows PowerShell 5.1 中逐段执行。先从已审阅的仓库取得 [FieldHandoff.ps1](../../tools/issue-485/FieldHandoff.ps1)，与可信回执、原样 ZIP 放在交付目录。以 [#485 最终回执](https://github.com/FlashNightModReborn/CrazyFlashNight/issues/485#issuecomment-7850164928) 独立核对来源、ZIP 和 manifest 摘要。不要采信候选包自行提供的脚本或摘要。
+在普通 Windows PowerShell 5.1 中逐段执行。先从已审阅的仓库取得 [FieldHandoff.ps1](../../tools/issue-485/FieldHandoff.ps1)，与可信回执、原样 ZIP 放在交付目录。通过下方固定值或 [#485 云端回执](https://github.com/FlashNightModReborn/CrazyFlashNight/issues/485#issuecomment-7850164928) 核对来源、ZIP 和 manifest 摘要。不要采信候选包自行提供的脚本或摘要。
 
 现场填写交付目录、干净资源根、已授权的 Steam 本体目录和全新的短路径 `$CaseRoot`。脚本从核验后的 ZIP 新解压候选。末级游戏根固定为 `resources`，不接受另一个解压目录或从旧包补 Runtime 文件。
 
@@ -40,16 +40,28 @@ $R7Resources = 'C:\<干净已授权r7资源根>'
 $BaseGameRoot = 'C:\<Steam本体根目录>'
 $CaseRoot = 'C:\CF7-485-<设备代号>-<唯一时间戳>'
 . (Join-Path $DeliveryRoot 'FieldHandoff.ps1')
-$receipt = Get-Content -LiteralPath (Join-Path $DeliveryRoot 'CFN-485-Delivery-Receipt-20261219.json') -Raw -Encoding UTF8 |
-    ConvertFrom-Json
-if ($receipt.schema -cne 'cfn-485-cloud-delivery.v1' -or
-    $receipt.candidate.sourceCommit -cne '2023646d21b498f871e24b6624885463156c5d08' -or
-    $receipt.candidate.sourceTree -cne '6efcc84f4c25cc69d1bea29d5092650c10940d9e' -or
-    $receipt.candidate.artifactId -ne '17255972801' -or
-    $receipt.candidate.archiveSha256 -ine '9ebc3f9a4038805de530231231e518a81996148acc009c562efde52a6ce6a24c' -or
-    $receipt.candidate.manifestSha256 -ine '050dada65c6a860b9a7138613a1784f7261aae750f107f5daa3faee8512021bd') {
-    throw '交付回执与 #485 已核准候选不一致'
+$receipts = @('CFN-486-Local-Receipt.json','CFN-485-Delivery-Receipt-20261219.json' |
+    Where-Object { Test-Path -LiteralPath (Join-Path $DeliveryRoot $_) -PathType Leaf })
+if ($receipts.Count -ne 1) { throw '请在独立交付目录中放入唯一一份对应回执' }
+$receipt = Get-Content -LiteralPath (Join-Path $DeliveryRoot $receipts[0]) -Raw -Encoding UTF8 | ConvertFrom-Json
+$id = $receipt.candidate
+if ($receipts[0] -eq 'CFN-486-Local-Receipt.json') {
+    if ($receipt.schema -cne 'cfn-486-local-delivery.v1' -or
+        $id.sourceCommit -cne '23e381e54e2b6f33e2342c29a62b6d716de0b10f' -or
+        $id.sourceTree -cne 'c625a3e3859f8b01f13fedb24046ccf04350e104' -or
+        $id.archiveSha256 -ine 'a50bc043e9d4a26e82a351e91ac044017d9dbc808f5ee3b9806bab8c146f0e89' -or
+        $id.manifestSha256 -ine '09c980c28d03df78d7c80684b6f24d21b2c97bbfb2bcc8bd3278d1fc964327db') {
+        throw '本机交付回执不匹配'
+    }
+} elseif ($receipt.schema -cne 'cfn-485-cloud-delivery.v1' -or
+    $id.sourceCommit -cne '2023646d21b498f871e24b6624885463156c5d08' -or
+    $id.sourceTree -cne '6efcc84f4c25cc69d1bea29d5092650c10940d9e' -or
+    $id.artifactId -ne '17255972801' -or
+    $id.archiveSha256 -ine '9ebc3f9a4038805de530231231e518a81996148acc009c562efde52a6ce6a24c' -or
+    $id.manifestSha256 -ine '050dada65c6a860b9a7138613a1784f7261aae750f107f5daa3faee8512021bd') {
+    throw '云端交付回执不匹配'
 }
+if (!$id.archiveFileName -or [IO.Path]::GetFileName($id.archiveFileName) -cne $id.archiveFileName) { throw 'ZIP 名称无效' }
 $archive = Join-Path $DeliveryRoot $receipt.candidate.archiveFileName
 $ExpectedIdentity = [string]$receipt.candidate.buildIdentityHash
 $ExpectedClosure = [string]$receipt.candidate.payloadClosureHash
@@ -76,7 +88,7 @@ foreach ($source in @($R7Resources,$Candidate)) {
 }
 $manifest = Join-Path $Candidate 'runtime\cf7-runtime-manifest.tsv'
 if ((Get-FileHash -LiteralPath $manifest -Algorithm SHA256).Hash -ine $ExpectedManifest) {
-    throw 'manifest 与云端交付字节不一致'
+    throw 'manifest 与交付字节不一致'
 }
 $metadata = Get-Content -LiteralPath (Join-Path $Candidate 'runtime-build-metadata.v2.json') -Raw |
     ConvertFrom-Json
@@ -206,6 +218,17 @@ A 的目标匹配样本应记录 `selected=win10-compat`、实际兼容 Core 路
 
 启动器存活 5 秒、窗口可见、`core.main_enter`、`managed-entered`、`bootstrap.ready` 都不单独证明游戏 Ready。JSON 存在或一次 save ack 也不单独证明持久化；本单要求明确保存终态与新进程实际读回同时成立。显示名及物理槽规则依据 `SaveSlotKey.CreateNew()`、`GameLaunchFlow.TryCreateUnusedSlotKey()`；SOL 定位限定当前资源根，但全局配额仍需沿用既有测试 profile。
 
+**每次退出后、下次启动前**，确认保存成功且本轮进程已结束，再在同一 PowerShell 会话中留存该轮日志。按本轮 PID 和输入会话核查实际出帧及播放器退出码。失败则保留原始记录并停止，不能拿另一次的成功覆盖。
+
+```powershell
+if (Get-Process -Id $CorePid -ErrorAction SilentlyContinue) { throw '本次 Core 尚未退出' }
+$logCopy = Join-Path $RunEvidence 'launcher.log'
+[IO.File]::Copy((Join-Path $TestRoot 'logs\launcher.log'), $logCopy, $false)
+Assert-Cf7FieldPresentation -LogPath $logCopy -CorePid $CorePid
+```
+
+现场出现过 `install_hook win32=126`。即使已进入 Main、收到 Ready 并完成一次后台保存，该轮仍按画面失败记录，不能按 CET 初始化故障处理。优先使用事先确定的隔离测试路径，切换候选时先在所有消费者退出后完整归档旧目录，再在原位置创建空目录。禁止在现有安装上原地拼装。
+
 ## 5. 失败停止与回执
 
 任一验证、启动、Ready、保存或重载失败即 `FAIL`，其后阶段 `NOT_RUN`。保存原始错误和首次失败时间；不点“重试”、不换 host、不改 DEP/CFG/CET/Exploit Protection、不改注册表、不安装更新、不重置 SOL。能正常关闭诊断框则正常关闭；不能关闭就保留现场交给操作者处理，不自动杀进程。
@@ -225,6 +248,7 @@ full_install_verify: PASS | FAIL | NOT_RUN
 entry: isolated_root_with_steam_running
 attempt_1 / pid_1 / selected_host / apc / image_policy / actual_shadow_stack:
 managed_entry: PASS | FAIL | NOT_RUN
+input_bridge_ready / frames_presented / flash_exit_code:
 game_ready: PASS | FAIL | NOT_RUN
 scene_name / scene_result: ... / PASS | FAIL | NOT_RUN
 new_physical_slot / save_exit_result / isolated_json_sha256:

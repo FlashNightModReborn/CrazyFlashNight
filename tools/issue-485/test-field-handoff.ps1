@@ -88,4 +88,20 @@ if ((Export-Cf7FieldStartup $log $failure 31 10) -cne $old -or
     !(Select-String -LiteralPath $failure -Pattern 'core\.handoff .*phase=startup-failed' -Quiet)) {
     throw 'Managed terminal cause omitted'
 }
-Write-Host 'PASS verified extraction, bootstrap hash, Steam library, stale/ambiguous process, distinct receipts and managed failure'
+$render = @(
+    '01:02:03.100 event=world_pointer_bridge_start session=12 hostPid=31 source=0x01'
+    '01:02:03.200 event=world_pointer_bridge READY imports=121 hostSession=12 brokerPid=77'
+    '01:02:03.300 event=world_compositor_frame received=5 presented=6'
+    '01:02:03.400 [Guardian] Flash Player exited, code=0, uptime=15.0s'
+) -join [Environment]::NewLine
+[IO.File]::WriteAllText($log, $render)
+Assert-Cf7FieldPresentation $log 31
+Assert-FieldRejection { Assert-Cf7FieldPresentation $log 32 } '*current Core*'
+foreach ($invalid in @($render.Replace('hostSession=12','hostSession=1'),
+                       $render.Replace('presented=6','presented=0'),
+                       $render.Replace('code=0','code=-1'),
+                       ($render + ' event=world_compositor_failed reason=tick'))) {
+    [IO.File]::WriteAllText($log, $render + [Environment]::NewLine + $invalid)
+    Assert-FieldRejection { Assert-Cf7FieldPresentation $log 31 } '*'
+}
+Write-Host 'PASS extraction, root hash, Steam library, process receipts, terminal failure, rendering and Flash exit'

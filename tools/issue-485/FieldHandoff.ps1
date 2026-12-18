@@ -110,3 +110,31 @@ function Export-Cf7FieldStartup {
     } finally { $stream.Dispose() }
     return $attempt
 }
+
+function Assert-Cf7FieldPresentation {
+    [CmdletBinding()]
+    param([Parameter(Mandatory)][string]$LogPath,
+          [Parameter(Mandatory)][int]$CorePid)
+    $ErrorActionPreference = 'Stop'
+    # Use the private log copied immediately after this exit. Ready is emitted
+    # before the compositor necessarily presents a frame. Never infer rendering
+    # from a save confirmation, a process exit, or a preceding launch.
+    $log = Get-Content -LiteralPath $LogPath -Encoding UTF8 -Raw
+    $starts = [regex]::Matches($log, '(?m)^[0-9:.]+ event=world_pointer_bridge_start session=(\d+) hostPid=(\d+) ')
+    if (!$starts.Count -or $starts[$starts.Count - 1].Groups[2].Value -ne [string]$CorePid) {
+        throw 'Missing input bridge for the current Core'
+    }
+    $last = $starts[$starts.Count - 1]
+    $session = $last.Groups[1].Value
+    $tail = $log.Substring($last.Index)
+    if ($tail -match 'event=world_pointer_bridge FAIL|event=world_compositor_failed|Flash close timed out|Exit guard fired') {
+        throw 'Input, rendering or shutdown failure in this launch'
+    }
+    if ($tail -notmatch "(?m)^[0-9:.]+ event=world_pointer_bridge READY .*hostSession=$session\b" -or
+        $tail -notmatch '(?m)^[0-9:.]+ event=world_compositor_frame .*presented=[1-9]\d*\b') {
+        throw 'Input readiness or presented frame missing'
+    }
+    if ($tail -notmatch '\[Guardian\] Flash Player exited, code=0,') {
+        throw 'Flash exit code 0 not observed'
+    }
+}

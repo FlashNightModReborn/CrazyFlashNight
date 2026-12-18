@@ -1,6 +1,6 @@
 # #485 · CET 兼容候选与启动交接
 
-本文件记录 `CFN-485-CET-COMPAT-PRO-R0R6` 的云端施工裁决与证据边界。已接收原始 11 文件候选并完成必要补强，云端 Windows 完整候选和专项门禁已有新鲜成功证据；全量 Host 仍保留两项失败，现场游戏验收未代签。
+本文件记录 `CFN-485-CET-COMPAT-PRO-R0R6` 的云端施工与阶段证据。下文两项 Host 失败属于中间构建，最终云端回执及本机复测均剩一项商店计数失败。后续交接修正、播放器退出修复、原始失败和真实存档重载结果见[本机验收](LOCAL_ACCEPTANCE.md)。
 生产入口合同在 [Launcher README](../../launcher/README.md#入口与进程)，现场交接见 [NATIVE_HANDOFF](NATIVE_HANDOFF.md)。
 本卡保持 Open / P1；PR 为 Draft，不合并、不发布、不重打每日包、不晋升 Runtime。
 
