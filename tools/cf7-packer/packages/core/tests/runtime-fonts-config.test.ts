@@ -53,6 +53,11 @@ describe("runtime-fonts pack config", () => {
     expect(filtered.included.map((entry) => [entry.path, entry.layer])).toEqual(
       generatedClosure.map((file) => [file, "launcher-web"])
     );
+    // Scope the package to the projection under test; a full daily selector may
+    // no longer silently omit the rest of its declared runtime closure.
+    config.layers = config.layers.filter(layer => layer.name === "launcher-web").map(layer => ({
+      ...layer, include: generatedClosure.map(file => file.slice("launcher/web/".length))
+    }));
 
     const outputDir = fs.mkdtempSync(path.join(os.tmpdir(), "cf7-packer-font-closure-"));
     try {

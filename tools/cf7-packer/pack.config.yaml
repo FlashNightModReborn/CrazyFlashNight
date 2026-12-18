@@ -1,5 +1,5 @@
 # CF7-Packer 打包配置
-# 基线：2026-08-16 按 c75099a6f56..cd088afd0ca 的 442 个提交重扫。
+# 发行输入与双向闭包：#475；目录归属以现役消费者/生成器为准。
 #   已吸收 NativeHud SVG 闭包、Audio Platform v2 格式、双栏工作台、头像与选关预览等运行时变化；
 #   Agent Runtime / Wings 的 public companion catalog 现由独立层承接。
 #   config/audio-v2 与 config/build 中除正式 promotion consensus 外仍归资格验证/构建治理链；
@@ -13,6 +13,9 @@ source:
   mode: worktree
   tag: null
   repoRoot: "../../"
+  # 只接受已提交的实际发行输入；未入包的其他施工不阻塞。
+  # Tooltip 三项输出由 Packer 从当次输入重生，不采信工作区旧副本。
+  requireClean: true
 
 output:
   # 每日包风格：按打包当日日期落目录（{date}=YYYY-MM-DD），同日重打会被 clean 覆盖
@@ -20,7 +23,9 @@ output:
   dir: "./output/{date}"
   clean: true
   minify:
-    enabled: true
+    # ZIP 已压缩文本；默认原样复制，避免破坏字节摘要和 XML 混合文本。
+    # 通用致密化能力保留给显式定制配置，不再逐个追加发行例外。
+    enabled: false
     extensions: [ ".json", ".xml" ]
     # 匹配项仍会进入包，但保持仓库中的原始字节；路径相对于 repoRoot。
     # runtime manifest 校验的是发布字节，正式部署共识也不允许被打包期重写。
@@ -68,6 +73,10 @@ layers:
       - "**/*.py"
       # 测试加载器
       - "**/test_loader.as"
+      # CF6 编译器输入；运行时消费编译后的 cf6-sting.json 等产物。
+      - "stages/books/cf6-sting-source/**"
+      # 阅读库导入真源；玩家消费 launcher/web/assets/bookshelf 的生成闭包。
+      - "books/sources/**"
 
   - name: scripts
     description: "运行时代码模块（原入口、共享类库、启动逻辑；源码不打包）"
@@ -120,6 +129,10 @@ layers:
       - "arts/素材库-物品技能图标/**"
       # AI 草稿目录（落在 XFL 工程 LIBRARY/ 之外的设计稿，**/*.png 会误收进发行包）
       - "**/AI草稿/**"
+      - "arts/new/Codex素材源稿/**"
+      - "arts/new/Antigravity素材源稿/**"
+      # CS6 Publish HTML 副产物；实际 UI 消费 SWF。
+      - "UI/*.html"
       # 其他排除
       - "**/*.fla"
       - "**/*.xlsx"
@@ -279,8 +292,9 @@ layers:
       # 开发期工具（font-probe）与早期 welcome 风格 mockup
       - "dev/**"
       - "mockups/**"
-      # 各模块的 dev harness / preview / QA suite（map、stage-select、intelligence、arena、各 minigame）
-      - "modules/**/dev/**"
+      # 仅排除模块入口的 dev harness；Warlord runtime/dev 是生成清单绑定的运行代码。
+      - "modules/*/dev/**"
+      - "modules/minigames/*/dev/**"
       # pinalign 视觉参考快照（不被 panel 加载）
       - "modules/**/reference/**"
       # minigame 与 cursor/fonts 的开发 README
@@ -291,6 +305,17 @@ layers:
       - "assets/**/_copy_bg.py"
       # 烘焙/导出审计报告（开发产物，非运行时加载）
       - "assets/**/report.json"
+      - "assets/book-comic/cf6/integrity-audit.json"
+      - "assets/stage-diorama/desert-region/export-report.json"
+      - "assets/cursor/native/review/**"
+      # 沙盘 facade 动态 import runtime/main.js；保留 runtime、vendor 和运行清单。
+      - "modules/minigames/warlord/src/**"
+      - "modules/minigames/warlord/tests/**"
+      - "modules/minigames/warlord/tools/**"
+      - "modules/minigames/warlord/.test-dist/**"
+      - "modules/minigames/warlord/artifacts/**"
+      - "modules/minigames/warlord/package*.json"
+      - "modules/minigames/warlord/tsconfig*.json"
 
   - name: runtime-fonts
     description: "C#/Web 字体真源、许可证与常驻运行时字体（临时覆盖/缓存整体排除）"
@@ -363,6 +388,12 @@ layers:
     exclude: []
 
 globalExclude:
+  # collector 已排除 node_modules；此处还约束 git-tag、反向审计和未来收集器。
+  - "**/node_modules/**"
+  - "**/.git/**"
+  - "**/.gitignore"
+  - "**/.gitattributes"
+  - "**/*.tsbuildinfo"
   - "**/.DS_Store"
   - "**/Thumbs.db"
   - "**/*.bak"

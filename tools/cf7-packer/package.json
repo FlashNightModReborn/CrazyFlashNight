@@ -15,15 +15,17 @@
     "test:watch": "vitest",
     "prebuild:core": "npm run build -w @cf7-packer/core",
     "ensure:runtime": "node scripts/ensure-runtime.mjs",
-    "pack:dry-run": "npm run prebuild:core && tsx packages/cli/src/index.ts pack --dry-run",
-    "pack": "npm run prebuild:core && tsx packages/cli/src/index.ts pack",
+    "pack:dry-run": "npm run prebuild:core && node --import tsx packages/cli/src/index.ts pack --dry-run",
+    "pack": "npm run prebuild:core && node --import tsx packages/cli/src/index.ts pack",
     "audit:closure": "node scripts/audit-runtime-closure.mjs",
-    "validate-config": "npm run prebuild:core && tsx packages/cli/src/index.ts validate-config",
-    "list-tags": "npm run prebuild:core && tsx packages/cli/src/index.ts list-tags",
-    "diff": "npm run prebuild:core && tsx packages/cli/src/index.ts diff",
+    "validate-config": "npm run prebuild:core && node --import tsx packages/cli/src/index.ts validate-config",
+    "list-tags": "npm run prebuild:core && node --import tsx packages/cli/src/index.ts list-tags",
+    "diff": "npm run prebuild:core && node --import tsx packages/cli/src/index.ts diff",
     "build:sfx": "bash sfx/build-sfx.sh",
     "dev:web": "npm run dev:renderer --workspace @cf7-packer/web",
-    "dev:electron": "npm run dev:electron --workspace @cf7-packer/web"
+    "dev:electron": "npm run dev:electron --workspace @cf7-packer/web",
+    "audit:inputs": "npm run prebuild:core && node scripts/audit-release-inputs.mjs",
+    "compare:minify": "npm run prebuild:core && node scripts/compare-minify.mjs"
   },
   "devDependencies": {
     "@testing-library/dom": "^10.4.1",

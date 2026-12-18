@@ -6,15 +6,13 @@
  * launcher/web 的三个合成表面页面，导致装机后启动崩溃 / 转场卡死。
  * 本脚本在出 zip 之前核对：
  *   1. 关键运行时文件与 runtime manifest；
- *   2. launcher/web、launcher/data、fonts、launcher/agent-assets 与仓库的差异
- *      （只允许明确列出的开发产物缺失）；
+ *   2. 实际 selector 的应收未收 / 应拒误收（复用配置，不维护第二份 exclude）；
  *   3. 页面 / CSS / JS 里能静态解析出的资源引用；
- *   4. 字体哈希链与转场图片目录清单；
+ *   4. 字体、书架发行引用的原始字节哈希链与转场图片目录清单；
  *   5. flashswf / sounds 的运行时扩展名对比、list.xml 注册项、BGM 曲目与关卡
- *      <Path> 交叉引用（仓库有而包内缺 = 失败；仓库本身也没有 = 告警）。
+ *      <Path> 交叉引用；新增生产引用缺失均失败。
  *
- * 判定原则：只把「仓库里存在、包里没有」当成打包缺口；数据里引用了仓库
- * 也不存在的旧路径时只告警，避免把既有的数据陈旧问题算到打包头上。
+ * 生产引用即使在源码目录也不存在仍失败；历史例外必须逐项记录，禁止全局吞警告。
  *
  * 用法：node scripts/audit-runtime-closure.mjs --payload <打包目录> [--repo <仓库根>]
  * 退出码：0 通过；1 有缺口；2 参数错误。
@@ -24,6 +22,10 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
+import { collect, loadConfig } from "../packages/core/dist/index.js";
+import { compareReleaseSelection, auditStageRegistrations, resolveListRegistration } from "./release-selection.mjs";
+import { auditBookshelfLibrary, auditTooltipPackage } from "./release-byte-contracts.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const defaultRepo = path.resolve(here, "../../..");
@@ -61,7 +63,8 @@ function walk(root) {
     if (!fs.existsSync(root)) return out;
     for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
         const full = path.join(root, entry.name);
-        if (entry.isDirectory()) out.push(...walk(full));
+        if (entry.isSymbolicLink()) fail("资源树包含链接", full);
+        else if (entry.isDirectory()) out.push(...walk(full));
         else if (entry.isFile()) out.push(full);
     }
     return out;
@@ -74,46 +77,6 @@ function relFrom(root, file) {
 function sha256(file) {
     return crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
 }
-
-function globToRegExp(pattern) {
-    let re = "";
-    for (let i = 0; i < pattern.length; i++) {
-        const c = pattern[i];
-        if (c === "*") {
-            if (pattern[i + 1] === "*") {
-                i++;
-                if (pattern[i + 1] === "/") {
-                    i++;
-                    re += "(?:.*/)?";
-                } else {
-                    re += ".*";
-                }
-            } else {
-                re += "[^/]*";
-            }
-        } else if (c === "?") {
-            re += "[^/]";
-        } else {
-            re += c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        }
-    }
-    return new RegExp("^" + re + "$");
-}
-
-function matchesAny(relative, patterns) {
-    return patterns.some((p) => globToRegExp(p).test(relative));
-}
-
-const GLOBAL_JUNK = [
-    "**/.DS_Store",
-    "**/Thumbs.db",
-    "**/*.bak",
-    "**/__pycache__/**",
-    "**/.vs/**",
-    "**/*.log",
-    "**/*.obj",
-    "**/~$*",
-];
 
 function existsInPayload(relative) {
     return fs.existsSync(path.join(payloadRoot, relative.split("/").join(path.sep)));
@@ -157,6 +120,12 @@ const REQUIRED = [
     "scripts/asLoaderLogic.swf",
     "data/rewards/choice-rewards.runtime.json",
     "fscommand/launch_rag.bat",
+    "launcher/scripts/dist/tooltip-bundle.js",
+    "launcher/scripts/dist/tooltip-catalog-compiler.js",
+    "data/combat_visuals/bullet_styles.v2.json",
+    "data/combat_visuals/bullets-atlas.v2.png",
+    "data/combat_visuals/effects.v1.json",
+    "launcher/web/modules/minigames/warlord/runtime/main.js",
 ];
 for (const relative of REQUIRED) {
     if (!existsInPayload(relative)) fail("关键运行时文件缺失", relative);
@@ -242,39 +211,28 @@ try {
     fail("consensus 与 manifest 绑定", error.message);
 }
 
-// ── 3. 整目录收的运行时目录：仓库 vs 包 ─────────────────────────────
-
-const PARITY = [
-    {
-        root: "launcher/web",
-        allowMissing: [
-            "modules/help.js",
-            "dev/**",
-            "mockups/**",
-            "modules/**/dev/**",
-            "modules/**/reference/**",
-            "modules/**/README.md",
-            "assets/**/README.md",
-            "assets/**/_copy_bg.py",
-            "assets/**/report.json",
-        ],
-    },
-    { root: "launcher/data", allowMissing: ["dialogue-portraits/**", "doll-portraits/**"] },
-    { root: "fonts", allowMissing: ["temporary/**"] },
-    { root: "launcher/agent-assets", allowMissing: ["lore/fixtures/**", "lore/*.schema.json"] },
-];
-
-for (const rule of PARITY) {
-    const repoFiles = walk(path.join(repoRoot, rule.root)).map((f) => relFrom(path.join(repoRoot, rule.root), f));
-    const payloadFiles = new Set(
-        walk(path.join(payloadRoot, rule.root)).map((f) => relFrom(path.join(payloadRoot, rule.root), f))
-    );
-    for (const relative of repoFiles) {
-        if (payloadFiles.has(relative)) continue;
-        if (matchesAny(relative, GLOBAL_JUNK) || matchesAny(relative, rule.allowMissing)) continue;
-        fail(rule.root + " 与仓库不一致", "缺 " + relative);
-    }
-}
+// ── 3. 用实际 selector 做双向集合审计，排除规则只在 pack.config.yaml 维护 ──
+const config = loadConfig(path.join(here, "../pack.config.yaml"));
+config.source = { ...config.source, mode: "worktree", tag: null, repoRoot,
+    requireClean: true };
+const collected = await collect(config);
+const payloadPaths = walk(payloadRoot).map(file => relFrom(payloadRoot, file));
+const producer = createRequire(import.meta.url)("../../tooltip-catalog.cjs");
+const generated = payloadPaths.includes(producer.compilerPath)
+    ? [producer.catalogPath, producer.receiptPath, producer.archivePath] : [];
+const selection = compareReleaseSelection(config, collected.files, payloadPaths, generated);
+for (const relative of selection.missing) fail("selector 应收未收", relative);
+for (const relative of selection.unexpected) fail("selector 应拒误收", relative);
+const bookshelf = auditBookshelfLibrary(payloadRoot);
+for (const message of bookshelf.failures) fail("书架字节契约", message);
+const tooltip = auditTooltipPackage(payloadRoot);
+for (const message of tooltip.failures) fail("Tooltip 字节契约", message);
+// Reuse the sandtable's own exact runtime/vendor manifest verifier on package bytes.
+const warlordVerifier = path.join(defaultRepo, "launcher/web/modules/minigames/warlord/tools/verify-runtime.mjs");
+const warlord = spawnSync(process.execPath, [warlordVerifier, "--root",
+    path.join(payloadRoot, "launcher/web/modules/minigames/warlord")],
+    { encoding: "utf8", timeout: 30_000, maxBuffer: 1024 * 1024 });
+if (warlord.error || warlord.status !== 0) fail("军阀沙盘派生闭包", warlord.error?.message || warlord.stdout + warlord.stderr);
 
 // ── 4. 页面 / CSS / JS 资源引用 ─────────────────────────────────────
 
@@ -315,7 +273,7 @@ for (const css of walk(webRoot).filter((f) => f.endsWith(".css"))) {
 }
 
 const JS_PREFIXES = ["assets/", "content/", "generated/", "config/", "help/", "icons/", "lib/", "modules/"];
-const JS_EXT = "json|md|js|css|png|webp|svg|html|xml|woff2?|ttf|otf|flv|swf|mp3|wav|ogg";
+const JS_EXT = "json|md|js|css|png|webp|avif|webm|wasm|svg|html|xml|woff2?|ttf|otf|flv|swf|mp3|wav|ogg";
 const jsRefRe = new RegExp("['\"]([^'\"\\s]{2,200}?\\.(?:" + JS_EXT + "))['\"]", "g");
 for (const script of walk(webRoot).filter((f) => f.endsWith(".js"))) {
     const text = fs.readFileSync(script, "utf8");
@@ -384,71 +342,8 @@ if (fs.existsSync(lightingPreset)) {
     }
 }
 
-// ── 7. flashswf / sounds 与仓库的运行时对比 ─────────────────────────
-
 function existsInRepo(relative) {
     return fs.existsSync(path.join(repoRoot, relative.split("/").join(path.sep)));
-}
-
-const FLASHSWF_DEV = [
-    // XFL 源工程与源美术：运行时只认 .swf/.png/.flv/.html 与 portraits 的 xml
-    "arts/new/**",
-    "arts/things*/**",
-    "arts/renew/**",
-    "arts/AI草稿/**",
-    "arts/原版素材库-子弹/**",
-    "arts/新版人物文字信息/**",
-    "arts/素材库-物品技能图标/**",
-    "ComicTool/**",
-    "miniGames/**",
-    "unused/**",
-    "**/LIBRARY/**",
-    "**/META-INF/**",
-    "**/bin/**",
-    "**/*.xfl",
-    "**/*.fla",
-    "**/*.as",
-    "**/*.md",
-    "**/*.svg",
-    "**/*.py",
-    "**/*.txt",
-    "**/*.jpg",
-    "**/*.bin",
-    "**/*.mp3",
-    "**/*.psd",
-    "**/*.xlsx",
-    "**/DOMDocument.xml*",
-    "**/MobileSettings.xml",
-    "**/PublishSettings.xml",
-    "**/mimetype",
-    "**/*.bak-*",
-    "**/*-备份.swf",
-    "_ruffle/README.md",
-    "_ruffle/LICENSE_*",
-    "_ruffle/package.json",
-    // 非运行时来源清单 / 生成溯源
-    "movies/前线基地过场动画.mp4",
-    "backgrounds/black-dragon-original/source-manifest.json",
-    "portraits/postprocess.json",
-    "portraits/profiles/generated-manifest.json",
-    "portraits/前治安官（无线电）/postprocess-source.json",
-];
-
-const SOUNDS_DEV = ["**/LIBRARY/**", "**/META-INF/**", "**/bin/**", "**/DOMDocument.xml", "**/PublishSettings.xml", "**/MobileSettings.xml", "**/*.swf"];
-
-for (const rule of [
-    { root: "flashswf", allowMissing: FLASHSWF_DEV },
-    { root: "sounds", allowMissing: SOUNDS_DEV },
-]) {
-    const repoFiles = walk(path.join(repoRoot, rule.root)).map((f) => relFrom(path.join(repoRoot, rule.root), f));
-    const payloadFiles = new Set(
-        walk(path.join(payloadRoot, rule.root)).map((f) => relFrom(path.join(payloadRoot, rule.root), f))
-    );
-    for (const relative of repoFiles) {
-        if (payloadFiles.has(relative)) continue;
-        if (matchesAny(relative, GLOBAL_JUNK) || matchesAny(relative, rule.allowMissing)) continue;
-        fail(rule.root + " 与仓库不一致", "缺 " + relative);
-    }
 }
 
 // ── 8. list.xml 注册项 ────────────────────────────────────────────
@@ -457,16 +352,10 @@ function stripXmlComments(text) {
     return text.replace(/<!--[\s\S]*?-->/g, "");
 }
 
-function resolveListEntry(baseDir, name, repoBaseDir) {
-    const candidates = [name, name + ".xml", name + ".json", name + ".swf", name + ".txt"];
-    for (const candidate of candidates) {
-        if (fs.existsSync(path.join(baseDir, candidate.split("/").join(path.sep)))) return "payload";
-    }
-    for (const candidate of candidates) {
-        if (fs.existsSync(path.join(repoBaseDir, candidate.split("/").join(path.sep)))) return "repo";
-    }
-    return "none";
-}
+// The daily target is Windows. boy/king/pig intentionally resolve to Boy/King/Pig.swf;
+// do not turn Linux filesystem casing into three invented missing-asset exceptions.
+const payloadReferenceFiles = new Set(payloadPaths.map(relative => relative.toLowerCase()));
+const sourceReferenceFiles = new Set(collected.files.map(relative => relative.toLowerCase()));
 
 // list.xml 中指向运行时状态的项：数据层已明确排除，加载器也支持文件缺失。
 const INTENTIONALLY_ABSENT = new Set([
@@ -482,12 +371,18 @@ for (const listFile of walk(payloadRoot).filter((f) => path.basename(f) === "lis
         if (!name || name.startsWith("<?") || name.includes("\n")) continue;
         const targetRel = path.posix.normalize(path.posix.join(path.posix.dirname(rel), name));
         if (INTENTIONALLY_ABSENT.has(targetRel)) continue;
-        const where = resolveListEntry(path.dirname(listFile), name, path.join(repoRoot, path.dirname(rel)));
+        // StageAdmissionCatalog consumes each registered folder/ __list__.xml, not just an empty directory.
+        const reference = rel === "data/stages/list.xml" ? name + "/__list__.xml" : name;
+        const where = resolveListRegistration(rel, name, payloadReferenceFiles, sourceReferenceFiles);
         if (where === "payload") continue;
         if (where === "repo") fail("list.xml 注册项缺失", rel + " -> " + name);
-        else warn("list.xml 陈旧引用（仓库也没有）", rel + " -> " + name);
+        else fail("list.xml 无来源引用", rel + " -> " + reference);
     }
 }
+
+const stages = auditStageRegistrations(payloadRoot, repoRoot);
+for (const message of stages.failures) fail("关卡注册闭包", message);
+for (const message of stages.warnings) warn("已确认历史缺项", message);
 
 // ── 9. BGM 曲目 ───────────────────────────────────────────────────
 
@@ -499,7 +394,7 @@ if (fs.existsSync(bgmPath)) {
         if (!ref || ref === "stop") continue;
         if (existsInPayload(ref)) continue;
         if (existsInRepo(ref)) fail("BGM 曲目缺失", ref);
-        else warn("BGM 陈旧引用（仓库也没有）", ref);
+        else fail("BGM 无来源引用", ref);
     }
 }
 
@@ -507,13 +402,13 @@ if (fs.existsSync(bgmPath)) {
 
 const DATA_REF_PREFIX = /^(flashswf|sounds|fonts|launcher|data|config)\//;
 for (const xml of walk(path.join(payloadRoot, "data")).filter((f) => f.endsWith(".xml"))) {
-    const text = fs.readFileSync(xml, "utf8");
+    const text = stripXmlComments(fs.readFileSync(xml, "utf8"));
     for (const m of text.matchAll(/<Path>([^<]+)<\/Path>/g)) {
         const ref = m[1].trim().replace(/\\/g, "/");
         if (!DATA_REF_PREFIX.test(ref)) continue;
         if (existsInPayload(ref)) continue;
         if (existsInRepo(ref)) fail("数据资源引用缺失", relFrom(payloadRoot, xml) + " -> " + ref);
-        else warn("数据陈旧引用（仓库也没有）", relFrom(payloadRoot, xml) + " -> " + ref);
+        else fail("数据无来源引用", relFrom(payloadRoot, xml) + " -> " + ref);
     }
 }
 
