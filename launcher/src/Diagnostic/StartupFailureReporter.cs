@@ -26,6 +26,7 @@ namespace CF7Launcher.Diagnostic
         public bool PackageOk;
         public string PackageError;
         public List<string> Warnings = new List<string>();
+        internal string TerminalBootstrapIdentity;
 
         public string BuildClipboardText()
         {
@@ -110,7 +111,7 @@ namespace CF7Launcher.Diagnostic
             StartupDiagnostics.Exit(reason, DetailWithCode(code, detail));
             StartupFailureReport report = CreateReport(
                 projectRoot, reason, code, title, detail, recommendation,
-                slot, swfPath, solLocator, true);
+                slot, swfPath, solLocator, true, terminal: true);
             ShowDialog(owner, report);
             return report;
         }
@@ -145,10 +146,14 @@ namespace CF7Launcher.Diagnostic
             string slot,
             string swfPath,
             ISolFileLocator solLocator,
-            bool packageDiagnostics)
+            bool packageDiagnostics,
+            bool terminal = false)
         {
             StartupFailureReport report = new StartupFailureReport();
             report.ProjectRoot = NormalizeRoot(projectRoot);
+            report.TerminalBootstrapIdentity = terminal
+                ? StartupDiagnostics.GetBootstrapIdentityForRoot(report.ProjectRoot)
+                : null;
             report.Reason = string.IsNullOrWhiteSpace(reason) ? "unknown" : reason;
             report.Code = string.IsNullOrWhiteSpace(code) ? "CF7-LAUNCH-UNKNOWN" : code;
             report.Title = string.IsNullOrWhiteSpace(title) ? "启动失败" : title;
@@ -284,7 +289,12 @@ namespace CF7Launcher.Diagnostic
             if (report == null || string.IsNullOrEmpty(report.SummaryPath)) return;
             try
             {
-                File.WriteAllText(report.SummaryPath, report.BuildClipboardText(), new UTF8Encoding(false));
+                // First line is bounded ASCII for the native fallback reader.
+                // Keep protocol details out of the player dialog/clipboard body.
+                string terminalLine = report.TerminalBootstrapIdentity == null
+                    ? ""
+                    : "core.terminal_report " + report.TerminalBootstrapIdentity + "\r\n";
+                File.WriteAllText(report.SummaryPath, terminalLine + report.BuildClipboardText(), new UTF8Encoding(false));
             }
             catch { }
         }

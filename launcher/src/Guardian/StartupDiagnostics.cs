@@ -21,8 +21,62 @@ namespace CF7Launcher.Guardian
         private static string _logPath;
         private static string _startupExitPath;
         private static bool _enabled;
+        private static string _bootstrapIdentity;
+        internal const string BootstrapAttemptEnvironment = "CF7_BOOTSTRAP_ATTEMPT";
 
         public static string LogPath { get { return _logPath; } }
+
+        // Called once by the ordinary Main path, after trusted/probe dispatch.
+        // Consume the nonce before the Core starts verifier/Flash/other children.
+        // No disk marker or event survives to impersonate a later launch.
+        public static void BeginBootstrapAttempt()
+        {
+            string identity = null;
+            try
+            {
+                string attempt = Environment.GetEnvironmentVariable(BootstrapAttemptEnvironment);
+                Environment.SetEnvironmentVariable(BootstrapAttemptEnvironment, null);
+                using (Process process = Process.GetCurrentProcess())
+                    identity = FormatBootstrapIdentity(attempt, process.Id, process.StartTime.ToFileTimeUtc());
+            }
+            catch { }
+            lock (_lock) { _bootstrapIdentity = identity; }
+        }
+
+        internal static string FormatBootstrapIdentity(string attempt, int pid, long created)
+        {
+            if (attempt == null || attempt.Length != 32 || pid <= 0 || created <= 0) return null;
+            foreach (char c in attempt)
+                if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))) return null;
+            return "v=1 attempt=" + attempt + " pid=" + pid.ToString(CultureInfo.InvariantCulture)
+                + " created=" + created.ToString("X16", CultureInfo.InvariantCulture);
+        }
+
+        // A terminal summary is a second sink for the same attempt identity,
+        // not a second authority. It remains usable if bootstrap.log is locked.
+        internal static string GetBootstrapIdentityForRoot(string projectRoot)
+        {
+            if (string.IsNullOrWhiteSpace(projectRoot)) return null;
+            try
+            {
+                string fullRoot = Path.GetFullPath(projectRoot).TrimEnd('\\', '/');
+                lock (_lock)
+                {
+                    return _enabled && string.Equals(fullRoot, _projectRoot, StringComparison.OrdinalIgnoreCase)
+                        ? _bootstrapIdentity
+                        : null;
+                }
+            }
+            catch { return null; }
+        }
+
+        private static void WriteBootstrapHandoff(string phase)
+        {
+            string identity;
+            lock (_lock) { identity = _bootstrapIdentity; }
+            if (identity != null) Write("INFO", "core.handoff", identity + " phase=" + phase);
+        }
+
 
         public static void Init(string projectRoot)
         {
@@ -63,6 +117,7 @@ namespace CF7Launcher.Guardian
         public static void Mark(string stage, string detail)
         {
             Write("INFO", stage, detail);
+            if (stage == "core.main_enter") WriteBootstrapHandoff("managed-entered");
         }
 
         public static void Warn(string stage, string detail)
@@ -75,10 +130,11 @@ namespace CF7Launcher.Guardian
             Exit(reason, null);
         }
 
-        public static void Exit(string reason, string detail)
+        public static void Exit(string reason, string detail, bool startupFailed = true)
         {
             Write("ERROR", "exit:" + reason, detail);
             RecordStartupIssue("exit", reason, detail, true);
+            if (startupFailed) WriteBootstrapHandoff("startup-failed");
         }
 
         public static void Failure(string reason)

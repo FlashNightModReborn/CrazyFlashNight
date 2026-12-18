@@ -32,6 +32,7 @@
 #include <string.h>
 #include <limits.h>
 #include "Win10CoreHost.h"
+#include "CoreStartupHandoff.h"
 
 #pragma comment(lib, "shell32.lib")
 #pragma comment(lib, "user32.lib")
@@ -470,24 +471,67 @@ static bool WriteStartupExitLineRetained(const wchar_t* path, const wchar_t* lin
     return ok;
 }
 
-static bool HasFreshManagedStartupFailure(const wchar_t* exeDir, const FILETIME* launchTime)
+static CoreStartupHandoff::Evidence ReadCoreStartupEvidence(
+    const wchar_t* exeDir, const CoreStartupHandoff::Identity& identity)
 {
-    if (launchTime == NULL) return false;
-
-    wchar_t summaryPath[MAX_PATH];
-    if (!BuildRootPath(exeDir, STARTUP_FAILURE_REL, summaryPath, MAX_PATH)) return false;
-
-    WIN32_FILE_ATTRIBUTE_DATA fad;
-    if (!GetFileAttributesExW(summaryPath, GetFileExInfoStandard, &fad) ||
-        (fad.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0) {
-        return false;
+    CoreStartupHandoff::Evidence evidence = {};
+    if (!CoreStartupHandoff::Valid(identity)) return evidence;
+    wchar_t path[MAX_PATH];
+    if (!BuildRootPath(exeDir, LOG_FILE_REL, path, MAX_PATH)) return evidence;
+    FILE* file = _wfsopen(path, L"rb", _SH_DENYNO);
+    if (!file) return evidence;
+    const size_t budget = 64 * 1024;
+    if (_fseeki64(file, 0, SEEK_END) != 0) { fclose(file); return evidence; }
+    const __int64 length = _ftelli64(file);
+    if (length < 0) { fclose(file); return evidence; }
+    const __int64 offset = length > (__int64)budget ? length - budget : 0;
+    if (_fseeki64(file, offset, SEEK_SET) != 0) { fclose(file); return evidence; }
+    char* bytes = (char*)malloc(budget);
+    if (bytes) {
+        const size_t count = fread(bytes, 1, budget, file);
+        if (!ferror(file)) evidence = CoreStartupHandoff::Scan(bytes, count, identity, offset == 0);
+        free(bytes);
     }
+    fclose(file);
+    return evidence;
+}
 
-    if (CompareFileTimeAsc(fad.ftLastWriteTime, *launchTime) >= 0) {
-        Logf("INFO", L"[startup-failure] managed failure summary is fresh; preserving Core report: %s", summaryPath);
-        return true;
+static const wchar_t* CORE_STARTUP_ATTEMPT_ENV = L"CF7_BOOTSTRAP_ATTEMPT";
+
+static bool HasCorrelatedTerminalReport(const wchar_t* exeDir, const CoreStartupHandoff::Identity& identity)
+{
+    if (!CoreStartupHandoff::Valid(identity)) return false;
+    wchar_t path[MAX_PATH];
+    if (!BuildRootPath(exeDir, STARTUP_FAILURE_REL, path, MAX_PATH)) return false;
+    FILE* file = _wfsopen(path, L"rb", _SH_DENYNO);
+    if (!file) return false;
+    char header[8192];
+    const size_t count = fread(header, 1, sizeof(header), file);
+    const bool matched = !ferror(file) && CoreStartupHandoff::MatchesTerminalReport(header, count, identity);
+    fclose(file);
+    return matched;
+}
+
+static void PrepareCoreStartupAttempt(CoreStartupHandoff::Identity& identity)
+{
+    // Best-effort diagnostics only; a failed RNG/environment operation never
+    // changes the host, retries launch or promotes an inherited/stale marker.
+    SetEnvironmentVariableW(CORE_STARTUP_ATTEMPT_ENV, NULL);
+    HCRYPTPROV provider = 0;
+    BYTE random[16];
+    if (!CryptAcquireContextW(&provider, NULL, NULL, PROV_RSA_FULL, CRYPT_VERIFYCONTEXT)) return;
+    const BOOL generated = CryptGenRandom(provider, sizeof(random), random);
+    CryptReleaseContext(provider, 0);
+    if (!generated) return;
+    wchar_t token[33] = {};
+    const char* hex = "0123456789abcdef";
+    for (unsigned i = 0; i < sizeof(random); ++i) {
+        identity.attempt[2 * i] = hex[random[i] >> 4];
+        identity.attempt[2 * i + 1] = hex[random[i] & 15];
+        token[2 * i] = identity.attempt[2 * i];
+        token[2 * i + 1] = identity.attempt[2 * i + 1];
     }
-    return false;
+    if (!SetEnvironmentVariableW(CORE_STARTUP_ATTEMPT_ENV, token)) identity.attempt[0] = '\0';
 }
 
 static void ConfigureCoreCrashDumps(const wchar_t* exeDir)
@@ -1236,12 +1280,17 @@ struct CoreLaunchResult
     DWORD waitStatus;
     bool launchTimeKnown;
     FILETIME launchTime;
-    bool shadowStackActive;
+    Win10CoreHost::ShadowStackObservation shadowStack;
+    CoreStartupHandoff::Identity identity;
+    CoreStartupHandoff::Evidence evidence;
+    CoreStartupHandoff::Stage stage;
 };
 
 static CoreLaunchResult LaunchCore(const wchar_t* exeDir, const wchar_t* corePath, LPWSTR origCmdLine)
 {
-    CoreLaunchResult result = { false, false, false, 0, 0, WAIT_FAILED, false, { 0, 0 }, false };
+    CoreLaunchResult result = {};
+    result.waitStatus = WAIT_FAILED;
+    result.stage = CoreStartupHandoff::Stage::Unknown;
     g_lastCoreLaunchError = 0;
     // 构造 args: --project-root "<exeDir>" <origCmdLine>
     // NTFS 路径分量禁止 `"`（连同 < > : / \ | ? * 都是保留字符），
@@ -1254,10 +1303,14 @@ static CoreLaunchResult LaunchCore(const wchar_t* exeDir, const wchar_t* corePat
         return result;
     }
     wchar_t args[4096];
-    if (origCmdLine && origCmdLine[0] != L'\0') {
-        StringCchPrintfW(args, 4096, L"--project-root \"%s\" %s", exeDir, origCmdLine);
-    } else {
-        StringCchPrintfW(args, 4096, L"--project-root \"%s\"", exeDir);
+    const HRESULT formatted = origCmdLine && origCmdLine[0] != L'\0'
+        ? StringCchPrintfW(args, 4096, L"--project-root \"%s\" %s", exeDir, origCmdLine)
+        : StringCchPrintfW(args, 4096, L"--project-root \"%s\"", exeDir);
+    if (FAILED(formatted)) {
+        result.systemError = ERROR_BAD_LENGTH;
+        g_lastCoreLaunchError = result.systemError;
+        Log("ERROR", L"Core command line exceeds the bounded launch buffer; launch not issued");
+        return result;
     }
 
     Logf("INFO", L"launching Core: %s", corePath);
@@ -1272,21 +1325,32 @@ static CoreLaunchResult LaunchCore(const wchar_t* exeDir, const wchar_t* corePat
     sei.lpDirectory = exeDir;
     sei.nShow = SW_SHOWNORMAL;
 
+    PrepareCoreStartupAttempt(result.identity);
     GetSystemTimeAsFileTime(&result.launchTime);
     result.launchTimeKnown = true;
-    if (ShellExecuteExW(&sei)) {
+    const BOOL issued = ShellExecuteExW(&sei);
+    const DWORD launchError = issued ? ERROR_SUCCESS : GetLastError();
+    SetEnvironmentVariableW(CORE_STARTUP_ATTEMPT_ENV, NULL);
+    if (issued) {
         result.launchIssued = true;
-        Log("INFO", L"Core launch issued OK");
+        Log("INFO", L"Core launch issued; startup not yet confirmed");
+        CoreStartupHandoff::Wait observation = CoreStartupHandoff::Wait::NoHandle;
         if (sei.hProcess != NULL) {
-            PROCESS_MITIGATION_USER_SHADOW_STACK_POLICY policy = {};
-            const BOOL observed = GetProcessMitigationPolicy(sei.hProcess, ProcessUserShadowStackPolicy,
-                                                             &policy, sizeof(policy));
-            result.shadowStackActive = observed && policy.EnableUserShadowStack;
-            Logf("INFO", L"[core-host] childPid=%lu shadowStack=%s", GetProcessId(sei.hProcess),
-                 !observed ? L"unknown" : (result.shadowStackActive ? L"enabled" : L"disabled"));
+            result.identity.pid = GetProcessId(sei.hProcess);
+            FILETIME created = {}, exited = {}, kernel = {}, user = {};
+            if (GetProcessTimes(sei.hProcess, &created, &exited, &kernel, &user) &&
+                CompareFileTimeAsc(created, result.launchTime) >= 0) {
+                result.identity.created = ((uint64_t)created.dwHighDateTime << 32) | created.dwLowDateTime;
+            }
+            Logf("INFO", L"[startup-handoff] phase=process-created childPid=%lu identityKnown=%d",
+                 result.identity.pid, CoreStartupHandoff::Valid(result.identity));
+            result.shadowStack = Win10CoreHost::QueryShadowStack(sei.hProcess);
+            Logf("INFO", L"[core-host] childPid=%lu shadowStack=%s queryError=%lu",
+                 result.identity.pid, Win10CoreHost::EvidenceName(result.shadowStack.state), result.shadowStack.error);
             DWORD wait = WaitForSingleObject(sei.hProcess, CORE_EARLY_EXIT_GRACE_MS);
             result.waitStatus = wait;
             if (wait == WAIT_OBJECT_0) {
+                observation = CoreStartupHandoff::Wait::Exited;
                 result.earlyExitObserved = true;
                 DWORD exitCode = 0;
                 if (GetExitCodeProcess(sei.hProcess, &exitCode)) {
@@ -1301,9 +1365,11 @@ static CoreLaunchResult LaunchCore(const wchar_t* exeDir, const wchar_t* corePat
                         CORE_EARLY_EXIT_GRACE_MS, result.systemError);
                 }
             } else if (wait == WAIT_TIMEOUT) {
-                Logf("INFO", L"Core still running after %lu ms; bootstrap handoff considered alive",
-                    CORE_EARLY_EXIT_GRACE_MS);
+                observation = CoreStartupHandoff::Wait::Running;
+                Logf("INFO", L"Core remains unexited after %lu ms; checking correlated managed evidence",
+                     CORE_EARLY_EXIT_GRACE_MS);
             } else {
+                observation = CoreStartupHandoff::Wait::Failed;
                 result.systemError = GetLastError();
                 Logf("WARN", L"Core early-exit wait failed (wait=%lu GetLastError=%lu)",
                     wait, result.systemError);
@@ -1312,9 +1378,16 @@ static CoreLaunchResult LaunchCore(const wchar_t* exeDir, const wchar_t* corePat
         } else {
             Log("WARN", L"Core launch returned no process handle; cannot observe early exit");
         }
+        result.evidence = ReadCoreStartupEvidence(exeDir, result.identity);
+        result.evidence.terminalReport = HasCorrelatedTerminalReport(exeDir, result.identity);
+        result.stage = CoreStartupHandoff::Classify(true, observation, result.exitCodeKnown,
+                                                   result.exitCode, result.evidence);
+        Logf("INFO", L"[startup-handoff] phase=%s childPid=%lu managedEntered=%d terminalFailure=%d terminalReport=%d logReadable=%d gameReady=not-observed",
+             CoreStartupHandoff::Name(result.stage), result.identity.pid, result.evidence.managedEntered,
+             result.evidence.startupFailed, result.evidence.terminalReport, result.evidence.logReadable);
         return result;
     }
-    DWORD err = GetLastError();
+    DWORD err = launchError;
     g_lastCoreLaunchError = err;
     result.systemError = err;
     Logf("ERROR", L"Core launch failed (GetLastError=%lu)", err);
@@ -1482,8 +1555,10 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR cmdLine, int)
     // the manifest; neither the command line nor the environment selects one.
     const Win10CoreHost::Probe probe = Win10CoreHost::Detect();
     const bool compat = Win10CoreHost::UseCompatibilityHost(probe);
-    Logf("INFO", L"[core-host] build=%lu apc=%s error=%lu selected=%s",
-         probe.build, Win10CoreHost::ApcName(probe.apc), probe.error,
+    Logf("INFO", L"[core-host] build=%lu win10Client=%s nativeAmd64=%s shadowStackCpu=%s apc=%s error=%lu imagePolicy=%s policyError=%lu selected=%s",
+         probe.build, Win10CoreHost::EvidenceName(probe.win10Client), Win10CoreHost::EvidenceName(probe.nativeAmd64),
+         Win10CoreHost::EvidenceName(probe.shadowStackCpu), Win10CoreHost::ApcName(probe.apc), probe.error,
+         Win10CoreHost::ImagePolicyName(probe.imagePolicy), probe.policyError,
          compat ? L"win10-compat" : L"standard");
     // 6. 启动 Core
     wchar_t corePath[MAX_PATH];
@@ -1514,19 +1589,20 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR cmdLine, int)
         return FatalExit(L"CF7-BOOT-CORE-LAUNCH", buf,
             L"请检查 logs\\bootstrap.log 中的主程序路径及系统错误码。");
     }
+    // A same-attempt managed terminal report can precede process exit (its
+    // dialog may still be open). Preserve the first cause without a second box.
+    if (launch.evidence.startupFailed || launch.evidence.terminalReport) {
+        Log("INFO", L"Same-attempt managed startup failure observed; preserving Core diagnostics and dialog");
+        LogClose();
+        return 1;
+    }
     if (launch.earlyExitObserved && (!launch.exitCodeKnown || launch.exitCode != 0)) {
-        if (launch.launchTimeKnown && HasFreshManagedStartupFailure(exeDir, &launch.launchTime)) {
-            Log("INFO", L"Core early exit already produced a managed startup failure report; no bootstrap override dialog");
-            Log("INFO", L"==== bootstrap exit after managed startup failure ====");
-            LogClose();
-            return 1;
-        }
-        const bool suspectCet = Win10CoreHost::SuspectCet(probe, launch.exitCodeKnown, launch.exitCode,
-                                                         launch.shadowStackActive);
+        const bool suspectCet = !launch.evidence.managedEntered &&
+            Win10CoreHost::SuspectCet(probe, launch.exitCodeKnown, launch.exitCode, launch.shadowStack.state);
         WriteBootstrapStartupFailure(exeDir, launch.exitCodeKnown, launch.exitCode, corePath, suspectCet);
         if (suspectCet) {
             return FatalExit(L"CF7-BOOT-CORE-EARLY-EXIT",
-                L"兼容入口仍启用了影子栈，主程序启动失败（0x80131506）。可能与 Windows 的 CET 支持有关。",
+                L"主程序进程启用了影子栈，但未确认进入托管入口并异常退出（0x80131506）。可能与 Windows 的 CET 支持有关。",
                 L"请安装适用的 Windows 更新并重启。无需关闭系统安全保护。若仍失败，请提供脱敏后的启动日志。");
         }
 
@@ -1546,7 +1622,9 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, LPWSTR cmdLine, int)
             L"请向开发组提供脱敏后的 logs\\bootstrap.log 和 logs\\startup-failure-latest.txt。");
     }
 
-    Log("INFO", L"==== bootstrap exit OK ====");
+    // Keep the existing launch-dispatch exit-code contract for pending/unknown
+    // observations. Exit 0 is NOT a managed/game-ready receipt.
+    Logf("INFO", L"==== bootstrap observation complete: %s ====", CoreStartupHandoff::Name(launch.stage));
     LogClose();
     return 0;
 }
