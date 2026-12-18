@@ -401,6 +401,63 @@ function Invoke-Cf7BootstrapVerify([string]$Root, [int]$TimeoutSeconds = 120) {
     } finally { $process.Dispose() }
 }
 
+# 只并发读取，不让工作线程操作事务或界面。每个线程使用相同的路径门和独立哈希实例。
+function Assert-Cf7InstalledFiles([hashtable]$Expected,[string]$Root) {
+    $paths = [string[]]@($Expected.Keys)
+    $total = $paths.Length
+    $workers = [Math]::Min(4, [Environment]::ProcessorCount)
+    $complete = [Collections.Concurrent.ConcurrentDictionary[int,byte]]::new()
+    $verify = {
+        param($Paths,$Expected,$Root,$Start,$Stride,$Complete)
+        $ErrorActionPreference='Stop'
+        $parents=@{}
+        for ($i=$Start; $i -lt $Paths.Length; $i+=$Stride) {
+            $rel=$Paths[$i]
+            $entry=$Expected[$rel]
+            Assert-Cf7Parents $entry.Dest $Root $parents
+            if (!(Test-Cf7Entry $entry.Dest $false) -or [IO.FileInfo]::new($entry.Dest).Length -ne $entry.Size -or
+                (Get-Cf7Hash $entry.Dest) -ne $entry.Hash) { throw "安装后字节不一致：$rel" }
+            if (!$Complete.TryAdd($i,1)) { throw "重复核验：$rel" }
+        }
+    }
+    Show-Cf7Progress '复核文件' 0 $total
+    if ($total -lt 256 -or $workers -lt 2) {
+        & $verify $paths $Expected $Root 0 1 $complete
+    } else {
+        $initial = [Management.Automation.Runspaces.InitialSessionState]::CreateDefault2()
+        foreach ($fn in 'Assert-Cf7Parents','Test-Cf7Entry','Get-Cf7Hash') {
+            $definition=(Get-Command -Name $fn -CommandType Function).Definition
+            $initial.Commands.Add([Management.Automation.Runspaces.SessionStateFunctionEntry]::new($fn,$definition))
+        }
+        $pool = [RunspaceFactory]::CreateRunspacePool($initial)
+        $runs = @()
+        try {
+            if (!$pool.SetMaxRunspaces($workers)) { throw '无法建立只读复核队列' }
+            $pool.Open()
+            for ($i=0; $i -lt $workers; $i++) {
+                $job=[PowerShell]::Create()
+                $job.RunspacePool=$pool
+                $runs += @{ job=$job; wait=$null }
+                $null=$job.AddScript($verify.ToString()).AddArgument($paths).AddArgument($Expected).AddArgument($Root).AddArgument($i).AddArgument($workers).AddArgument($complete)
+                $runs[-1].wait=$job.BeginInvoke()
+            }
+            foreach ($run in $runs) {
+                while (!$run.wait.AsyncWaitHandle.WaitOne(300)) {
+                    Show-Cf7Progress '复核文件' $complete.Count $total
+                }
+                $null=$run.job.EndInvoke($run.wait)
+                if ($run.job.HadErrors) { throw $run.job.Streams.Error[0] }
+            }
+        } finally {
+            # 等待所有文件句柄释放，才能返回到外层进行回滚。
+            foreach ($run in $runs) { $run.job.Dispose() }
+            $pool.Dispose()
+        }
+    }
+    if ($complete.Count -ne $total) { throw "复核不完整：$($complete.Count) / $total" }
+    Show-Cf7Progress '复核文件' $total $total
+}
+
 function Install-Update {
     param([string]$GamePath)
     Start-Cf7Stage '[1/5] 检查游戏进程、目录和运行环境'
@@ -535,17 +592,7 @@ function Install-Update {
         Start-Cf7Stage '[4/5] 复核全部安装文件和运行环境'
         Show-Cf7Progress '检查运行环境'
         Assert-Cf7Runtime $resDst
-        $checked=@{}
-        $index=0
-        Show-Cf7Progress '复核文件' 0 $expected.Count
-        foreach ($rel in $expected.Keys) {
-            $entry = $expected[$rel]
-            Assert-Cf7Parents $entry.Dest $GamePath $checked
-            if (!(Test-Cf7Entry $entry.Dest $false) -or [IO.FileInfo]::new($entry.Dest).Length -ne $entry.Size -or
-                (Get-Cf7Hash $entry.Dest) -ne $entry.Hash) { throw "安装后字节不一致：$rel" }
-            $index++
-            Show-Cf7Progress '复核文件' $index $expected.Count
-        }
+        Assert-Cf7InstalledFiles $expected $GamePath
         Start-Cf7Stage '[5/5] 启动器自检'
         Show-Cf7Progress "等待启动器（最长 $VerifyTimeoutSeconds 秒）"
         Invoke-Cf7BootstrapVerify $resDst $VerifyTimeoutSeconds
@@ -588,7 +635,7 @@ function Install-Update {
             Remove-Item -LiteralPath $actual -Recurse -Force
         } catch { throw "文件复核和自检均通过，但备份清理未完成。请保留目录并核对：$backup。$($_.Exception.Message)" }
     }
-    Write-Cf7Notice "[OK] 安装完成，已复核 $index 个文件。可从 Steam 启动游戏。" Green
+    Write-Cf7Notice "[OK] 安装完成，已复核 $($expected.Count) 个文件。可从 Steam 启动游戏。" Green
     Write-Cf7Log 'bootstrap --verify-only exit code=0'
     if ($NoPause) { Write-Host '  bootstrap --verify-only exit code=0' }
 }

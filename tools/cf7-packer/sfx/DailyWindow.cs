@@ -59,8 +59,11 @@ internal sealed class DailyWindow : Form
         Caption(28,136,645,26,"游戏根目录",9,muted,true);
         folder.SetBounds(30,170,526,30);folder.ReadOnly=true;folder.Font = new Font("Segoe UI",10);
         folder.AccessibleName="游戏根目录"; Controls.Add(folder);
-        folder.Enter += delegate {
-            if(state=="ready") { invalidKey=false; info.ForeColor=muted;info.Text="请核对游戏根目录，按回车或点击“开始安装”确认。"; }
+        folder.TextChanged += delegate {
+            if (state!="ready") return;
+            invalidKey=false;
+            info.ForeColor=muted;
+            info.Text="目录已更改。请核对游戏根目录，按回车或点击“开始安装”确认。";
         };
         change=ActionButton(566,164,110,"浏览…",false,Browse);
         counter=Caption(28,212,457,28,"尚未开始",10,ink,true);
@@ -106,10 +109,11 @@ internal sealed class DailyWindow : Form
             if (keys==Keys.Escape) { Respond(""); return true; }
             if (keys==Keys.Enter && !cancel.Focused && !change.Focused && !logLink.Focused) { Submit(); return true; }
             if (!folder.Focused) {
-                if (keys==Keys.Y) {Submit();return true;}
-                if (keys==Keys.N) {Respond("");return true;}
-                if (keys==Keys.M) {folder.Focus();folder.SelectAll();return true;}
-                if ((int)keys>=(int)Keys.A && (int)keys<=(int)Keys.Z) {
+                var letter=keys & ~Keys.Shift;
+                if (letter==Keys.Y) {Submit();return true;}
+                if (letter==Keys.N) {Respond("");return true;}
+                if (letter==Keys.M) {invalidKey=false;folder.Focus();folder.SelectAll();info.ForeColor=muted;info.Text="请粘贴游戏根目录，或点击右侧的“浏览”。";return true;}
+                if ((int)letter>=(int)Keys.A && (int)letter<=(int)Keys.Z) {
                     invalidKey=true;info.ForeColor=error;info.Text="未识别按键。请按 Y 开始、M 更换目录或 N 取消。";return true;
                 }
             }
@@ -128,14 +132,15 @@ internal sealed class DailyWindow : Form
                 Respond(dir);return;
             }
         } catch (Exception) { }
-        info.ForeColor=error;info.Text="目录无效，请选择包含游戏 EXE 的根目录，不要选择 resources。";
         folder.Focus();folder.SelectAll();
+        info.ForeColor=error;info.Text="目录无效，请选择包含游戏 EXE 的根目录，不要选择 resources。";
     }
     void Respond(string dir)
     {
         if(state!="ready" || responded)return;
         responded=true;state="busy";confirm.Enabled=cancel.Enabled=change.Enabled=false;
-        folder.ReadOnly=true;detail.Clear();
+        folder.ReadOnly=true;folder.Select(0,0);detail.Clear();
+        cancel.Visible=confirm.Visible=false;
         heading.Text=dir.Length>0 ? "已确认，正在准备安装" : "正在取消";
         info.Text="请保持窗口打开，不要启动游戏或重复安装。";info.ForeColor=muted;
         clock.Start();
@@ -160,7 +165,7 @@ internal sealed class DailyWindow : Form
         counter.Text=ok?"全部 5 项检查通过":(cancelled?"安装未开始":"已停止");
         elapsed.Text="用时 "+clock.Elapsed.ToString(@"mm\:ss");
         detail.Text=message; detail.SelectionStart=0;detail.ScrollToCaret();
-        confirm.Text="关闭";confirm.Enabled=true;cancel.Visible=false;change.Enabled=false;folder.ReadOnly=true;
+        confirm.Text="关闭";confirm.Visible=true;confirm.Enabled=true;cancel.Visible=false;change.Enabled=false;folder.ReadOnly=true;
         if (string.IsNullOrEmpty(folder.Text)) folder.Text="未选择目录";
         confirm.Focus();
     }
@@ -176,11 +181,11 @@ internal sealed class DailyWindow : Form
                     var value=Encoding.UTF8.GetString(Convert.FromBase64String(line.Substring(at+1)));
                     if(key=="log") {logPath=value;logLink.Enabled=true;}
                     else if(key=="target") {
-                        state="ready";heading.Text="准备更新";folder.Text=value;folder.ReadOnly=false;
+                        folder.Text=value;folder.ReadOnly=false;state="ready";heading.Text="准备更新";
                         info.Text="回车或 Y 开始，M 更换目录，N 取消。请先退出游戏和终端。";
                         detail.Text="将更新 resources、启动组件和配套终端，保留存档与个人设置。\r\n\r\n安装可能需要几分钟。相同文件跳过写入，完成后仍会逐项核验。";
                         confirm.Enabled=cancel.Enabled=change.Enabled=true;Activate();confirm.Focus();
-                        if(value.Length==0)folder.Focus();
+                        if(value.Length==0) { info.Text="未找到 Steam 安装目录。请粘贴目录或点击“浏览”。";folder.Focus(); }
                     } else if(key=="stage") {
                         heading.Text=value;counter.Text="正在处理…";bar.Style=ProgressBarStyle.Marquee;
                     } else if(key=="note") {

@@ -293,6 +293,8 @@ describe.skipIf(process.platform !== "win32")("Windows 每日 ZIP 与局部升�
   }, 60_000);
   it("未写入的同内容文件也必须通过最终 SHA256 复核", () => {
     const f=installFixture();
+    // 同一份真实检查代码，强制进入大包的并行分支。
+    for (let i=0;i<262;i++) write(f.bundle,"resources/parallel/"+i+".bin",String(i));
     const dest=path.join(f.game,"resources/config.xml");
     fs.copyFileSync(path.join(f.bundle,"resources/config.xml"),dest);
     const result=ps(`. ${q(path.join(f.bundle,"install.ps1"))}
@@ -306,6 +308,18 @@ describe.skipIf(process.platform !== "win32")("Windows 每日 ZIP 与局部升�
       }; Install-Update -GamePath ${q(f.game)}`);
     expect(result.status).not.toBe(0);expect(text(result)).toContain("安装后字节不一致：resources/config.xml");
     expect(text(result)).toContain("已回滚"); checkPlayers(f);
+  },60_000);
+  it("大包复核覆盖全部条目且重装仍全量核对", () => {
+    const f=installFixture();
+    for (let i=0;i<270;i++) write(f.bundle,"resources/parallel/"+i+".bin",String(i));
+    ok(install(f));
+    const r=install(f);ok(r);
+    expect(text(r)).toContain("需处理 0 项");
+    const count=Number(text(r).match(/全量复核 (\d+) 项/)?.[1]);
+    expect(count).toBeGreaterThan(270);
+    expect(text(r)).toContain("已复核 "+count+" 个文件");
+    expect(fs.readFileSync(path.join(f.game,"resources/parallel/269.bin"),"utf8")).toBe("269");
+    checkPlayers(f);
   },60_000);
   it("恢复受阻时保留备份，禁止报成功", () => {
     const f=installFixture();
