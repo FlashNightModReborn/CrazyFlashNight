@@ -79,6 +79,10 @@ builder 自动写 `<ZIP>.receipt.json`：源码 commit/tree、ZIP SHA256/大小/
 
 **普通标准入口旅程在专用 Windows 测试用户/隔离系统快照中执行**，使用已授权的旧档副本。准备脚本不会创建账号或启动游戏。仅设 APPDATA/LOCALAPPDATA 环境变量不能证明 `.NET GetFolderPath` 或 Flash 已隔离，不能据此触碰真实玩家状态。
 
+**独立副本的 Steam 启动环境。** 请使用已登录且拥有游戏的 Steam 客户端。2026-12-18 本机复验时，在独立路径直接运行根 EXE 或 harness，即使 Steam 在运行也会因启动环境缺失收到 `CF7-LAUNCH-STEAM-NOT-RUNNING`。在本次测试专用的子进程中设置 `$env:SteamAppId='2402310'` 和 `$env:SteamGameId='2402310'`，再启动根 EXE 或下方 MCP。必须在对应本轮日志中核实 `No valid .git entry found`、`SteamAPI initialized` 和 `BIsSubscribedApp(2402310) = True`。不得跳过所有权检查或将环境设置写入系统。启动独立 Steam 外壳前，按 [Steamworks 开发启动文档](https://partner.steamgames.com/doc/api/steam_api#SteamAPI_RestartAppIfNecessary) 避免重新定位到玩家主安装，测试用 `steam_appid.txt` 只放在临时副本外壳旁，退出后移走，严禁入包。
+
+原版 Steam 底座本身包含与 Mod 启动器同名的播放器。准备脚本按已核对的原版长度和摘要准入。保留下载清单，并独立验证原版文件全集。识别新版原版时先复核 Steam depot，不能放宽为任意同名 EXE。
+
 已有 harness 可从仓库作为外部控制器连接安装树，不必把工具装进玩家目录：
 
 ```powershell
@@ -93,6 +97,8 @@ node -e "require(process.argv[1]).startStdioServer({projectRoot:process.argv[2]}
 现役 `live-e2e-journey.js` 从自身目录选根，直接照抄其命令会测开发树；因此本单用上述显式 projectRoot 的同一 harness 接口。harness 直启受验 Core 会改变部分启动、焦点和终端装配，**不能代签标准根 EXE、Steam 外壳、物理输入/显示/音频与 RAG 旅程**。这些仍从 `acceptance.json` 的 `standardEntry` / `steamShellEntry` 真实启动。准备脚本不自动创建能玩的旧档，缺旧档样本应记 NOT RUN。
 
 ### 最小夹具与地图参数
+
+背包工作台的有效入口为 `cf7_panel_open {"panel":"workbench","profile":"battlebox","view":"storage"}`。等待 `success=true` 和匹配的 `activePanel` 后再使用 `cf7_web_screenshot`。隐藏的 WebView 上请求截图可能造成测试通道超时。`view:"inventory"` 不在现行 AS2 的准入列表。军阀沙盘走 `warlord-test` 打开真实战役目录，选择九节点教学，核对转场先退幕再开沙盘，至少执行一回合。勿将仅见到选关页当成沙盘运行。
 
 现有 MCP 的最短旧档路线（参数中的槽位由本机读取，后缀每次唯一）：
 
