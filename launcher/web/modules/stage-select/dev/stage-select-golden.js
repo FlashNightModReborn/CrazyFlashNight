@@ -8,23 +8,23 @@
 // 不再各自手抄计数。
 var StageSelectGolden = {
     schema: 'stage-select-golden-inventory-v1',
-    updated: '2026-12-10',
+    updated: '2026-12-19',
     expected: {
         labels: 16,
         // 冻结 .fla 源统计，退役后恒定不变。
         sourceStageButtonInstances: 182,
         // 运行时渲染实例 = 164（.fla 渲染基线）+ 3（web 手写新增：隧道据点 + 据点M + 地下研究所）。
-        stageButtonInstances: 167,
+        stageButtonInstances: 169,
         // entryKind != 'difficulty' 的直达入口（外交绿点 + 副本任务）。
-        directStageButtonInstances: 15,
+        directStageButtonInstances: 17,
         // entryKind == 'map'（外交地图绿点直达）。
         mapStageButtonInstances: 11,
         // entryKind == 'task'（副本任务 → Web tasks 面板 dungeon 视图）。
-        taskStageButtonInstances: 4,
+        taskStageButtonInstances: 6,
         decorationInstances: 2,
         navButtons: 28,
         // 165 个原有目标，加两处重复节点改绑后接入的关卡。
-        uniqueStageNames: 167
+        uniqueStageNames: 169
     },
     // .fla 退役后 Web 新增入口和改绑目标的来源记录。
     provenance: [
@@ -62,6 +62,20 @@ var StageSelectGolden = {
             frameLabel: '雪山第二层',
             entryKind: 'difficulty',
             note: '#429 左侧重复节点接入已注册的雪原防御带'
+        }
+        ,{
+            id: 'stage_25_14',
+            stageName: '阿蒙Lv16',
+            frameLabel: '地下2层',
+            entryKind: 'task',
+            note: '2026-12-19 实装魔神阿蒙 Lv16 副本入口，位于菲尼克斯Lv16与锡蒙利Lv16之间（锡蒙利下移一格）'
+        },
+        {
+            id: 'stage_25_15',
+            stageName: '阿蒙Lv10',
+            frameLabel: '地下2层',
+            entryKind: 'task',
+            note: '2026-12-19 实装魔神阿蒙 Lv10 副本入口，位于菲尼克斯Lv10与锡蒙利Lv10之间（锡蒙利下移一格）'
         }
     ]
 };
