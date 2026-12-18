@@ -83,6 +83,28 @@
       ]
     },
     {
+      "id": "campus.initial.blade-heavy",
+      "grade": "low",
+      "name": "书中重刃配给包",
+      "title": "初阶·重刃破韧",
+      "description": "9级天王剑、手柄皮、石英磨刀石、中蓝6瓶、手雷4枚。狂野重刃路线搭配凶斩与物理磨刀，提升前中期破韧能力。",
+      "weapon": "天王剑",
+      "mods": [
+        "手柄皮",
+        "石英磨刀石"
+      ],
+      "consumables": [
+        {
+          "name": "加强mp药剂",
+          "count": 6
+        },
+        {
+          "name": "普通手雷",
+          "count": 4
+        }
+      ]
+    },
+    {
       "id": "campus.advanced.1",
       "grade": "medium",
       "name": "书中机枪配给包",
@@ -151,6 +173,28 @@
       "weapon": "战术双刀",
       "mods": [
         "绳扣穿孔片",
+        "石英磨刀石"
+      ],
+      "consumables": [
+        {
+          "name": "大MP药剂",
+          "count": 6
+        },
+        {
+          "name": "普通手雷",
+          "count": 6
+        }
+      ]
+    },
+    {
+      "id": "campus.advanced.blade-heavy",
+      "grade": "medium",
+      "name": "书中重斩配给包",
+      "title": "进阶·重斩破防",
+      "description": "12级风暴、手柄皮、石英磨刀石、大蓝6瓶、手雷6枚。高威力重斩路线兼顾凶斩与削韧，应对中后期高韧性目标。",
+      "weapon": "风暴",
+      "mods": [
+        "手柄皮",
         "石英磨刀石"
       ],
       "consumables": [
@@ -1510,6 +1554,96 @@
       ]
     },
     {
+      "id": "campus.style.gun.6.pair",
+      "grade": "low",
+      "name": "书中枪械后跳射击与瞬踢追射双技能流派选项",
+      "title": "枪械·后跳射击＋瞬踢追射",
+      "description": "直接获得后跳射击1级与瞬踢追射1级，不消耗SP；按当前角色等级与流派标签筛选。",
+      "items": [],
+      "skills": [
+        {
+          "skillKey": "后跳射击",
+          "level": 1
+        },
+        {
+          "skillKey": "瞬踢追射",
+          "level": 1
+        }
+      ]
+    },
+    {
+      "id": "campus.style.gun.7.pair",
+      "grade": "low",
+      "name": "书中枪械瞬踢追射与换弹打击双技能流派选项",
+      "title": "枪械·瞬踢追射＋换弹打击",
+      "description": "直接获得瞬踢追射1级与换弹打击1级，不消耗SP；按当前角色等级与流派标签筛选。",
+      "items": [],
+      "skills": [
+        {
+          "skillKey": "瞬踢追射",
+          "level": 1
+        },
+        {
+          "skillKey": "换弹打击",
+          "level": 1
+        }
+      ]
+    },
+    {
+      "id": "campus.style.gun.8.pair",
+      "grade": "low",
+      "name": "书中枪械换弹打击与后跳射击双技能流派选项",
+      "title": "枪械·换弹打击＋后跳射击",
+      "description": "直接获得换弹打击1级与后跳射击1级，不消耗SP；按当前角色等级与流派标签筛选。",
+      "items": [],
+      "skills": [
+        {
+          "skillKey": "换弹打击",
+          "level": 1
+        },
+        {
+          "skillKey": "后跳射击",
+          "level": 1
+        }
+      ]
+    },
+    {
+      "id": "campus.style.gun.9.pair",
+      "grade": "low",
+      "name": "书中枪械后撩上射与换弹打击双技能流派选项",
+      "title": "枪械·后撩上射＋换弹打击",
+      "description": "直接获得后撩上射1级与换弹打击1级，不消耗SP；按当前角色等级与流派标签筛选。",
+      "items": [],
+      "skills": [
+        {
+          "skillKey": "后撩上射",
+          "level": 1
+        },
+        {
+          "skillKey": "换弹打击",
+          "level": 1
+        }
+      ]
+    },
+    {
+      "id": "campus.style.gun.10.pair",
+      "grade": "medium",
+      "name": "书中枪械后射与多重打击双技能流派选项",
+      "title": "枪械·后射＋多重打击",
+      "description": "直接获得后射1级与多重打击1级，不消耗SP；按当前角色等级与流派标签筛选。",
+      "items": [],
+      "skills": [
+        {
+          "skillKey": "后射",
+          "level": 1
+        },
+        {
+          "skillKey": "多重打击",
+          "level": 1
+        }
+      ]
+    },
+    {
       "id": "campus.style.blade.21",
       "grade": "low",
       "name": "书中刀剑上挑流派选项",
@@ -2253,6 +2387,10 @@
               "weight": 1
             },
             {
+              "bundleId": "campus.initial.blade-heavy",
+              "weight": 1
+            },
+            {
               "bundleId": "campus.initial.fist",
               "weight": 1
             }
@@ -2321,6 +2459,10 @@
             },
             {
               "bundleId": "campus.advanced.4",
+              "weight": 1
+            },
+            {
+              "bundleId": "campus.advanced.blade-heavy",
               "weight": 1
             },
             {
@@ -2913,6 +3055,26 @@
             {
               "bundleId": "campus.style.gun.5",
               "weight": 1
+            },
+            {
+              "bundleId": "campus.style.gun.6.pair",
+              "weight": 1
+            },
+            {
+              "bundleId": "campus.style.gun.7.pair",
+              "weight": 1
+            },
+            {
+              "bundleId": "campus.style.gun.8.pair",
+              "weight": 1
+            },
+            {
+              "bundleId": "campus.style.gun.9.pair",
+              "weight": 1
+            },
+            {
+              "bundleId": "campus.style.gun.10.pair",
+              "weight": 1
             }
           ]
         },
@@ -3137,6 +3299,26 @@
             },
             {
               "bundleId": "campus.style.gun.5",
+              "weight": 1
+            },
+            {
+              "bundleId": "campus.style.gun.6.pair",
+              "weight": 1
+            },
+            {
+              "bundleId": "campus.style.gun.7.pair",
+              "weight": 1
+            },
+            {
+              "bundleId": "campus.style.gun.8.pair",
+              "weight": 1
+            },
+            {
+              "bundleId": "campus.style.gun.9.pair",
+              "weight": 1
+            },
+            {
+              "bundleId": "campus.style.gun.10.pair",
               "weight": 1
             }
           ]
@@ -3363,6 +3545,26 @@
             {
               "bundleId": "campus.style.gun.5",
               "weight": 1
+            },
+            {
+              "bundleId": "campus.style.gun.6.pair",
+              "weight": 1
+            },
+            {
+              "bundleId": "campus.style.gun.7.pair",
+              "weight": 1
+            },
+            {
+              "bundleId": "campus.style.gun.8.pair",
+              "weight": 1
+            },
+            {
+              "bundleId": "campus.style.gun.9.pair",
+              "weight": 1
+            },
+            {
+              "bundleId": "campus.style.gun.10.pair",
+              "weight": 1
             }
           ]
         }
@@ -3561,6 +3763,26 @@
             },
             {
               "bundleId": "campus.style.gun.5",
+              "weight": 1
+            },
+            {
+              "bundleId": "campus.style.gun.6.pair",
+              "weight": 1
+            },
+            {
+              "bundleId": "campus.style.gun.7.pair",
+              "weight": 1
+            },
+            {
+              "bundleId": "campus.style.gun.8.pair",
+              "weight": 1
+            },
+            {
+              "bundleId": "campus.style.gun.9.pair",
+              "weight": 1
+            },
+            {
+              "bundleId": "campus.style.gun.10.pair",
               "weight": 1
             }
           ]
@@ -3761,6 +3983,26 @@
             {
               "bundleId": "campus.style.gun.5",
               "weight": 1
+            },
+            {
+              "bundleId": "campus.style.gun.6.pair",
+              "weight": 1
+            },
+            {
+              "bundleId": "campus.style.gun.7.pair",
+              "weight": 1
+            },
+            {
+              "bundleId": "campus.style.gun.8.pair",
+              "weight": 1
+            },
+            {
+              "bundleId": "campus.style.gun.9.pair",
+              "weight": 1
+            },
+            {
+              "bundleId": "campus.style.gun.10.pair",
+              "weight": 1
             }
           ]
         }
@@ -3959,6 +4201,26 @@
             },
             {
               "bundleId": "campus.style.gun.5",
+              "weight": 1
+            },
+            {
+              "bundleId": "campus.style.gun.6.pair",
+              "weight": 1
+            },
+            {
+              "bundleId": "campus.style.gun.7.pair",
+              "weight": 1
+            },
+            {
+              "bundleId": "campus.style.gun.8.pair",
+              "weight": 1
+            },
+            {
+              "bundleId": "campus.style.gun.9.pair",
+              "weight": 1
+            },
+            {
+              "bundleId": "campus.style.gun.10.pair",
               "weight": 1
             }
           ]

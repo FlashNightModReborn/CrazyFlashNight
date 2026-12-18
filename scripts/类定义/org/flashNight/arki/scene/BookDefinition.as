@@ -569,6 +569,8 @@ class org.flashNight.arki.scene.BookDefinition {
             ],
             equipment: [
                 "破旧的军刀",
+                "唐朝直刀",
+                "天王剑",
                 "UZI",
                 "AK47",
                 "M1915Chauchat",
@@ -665,6 +667,7 @@ class org.flashNight.arki.scene.BookDefinition {
             equipment: [
                 "铁钉球棒",
                 "破旧的军刀",
+                "雷铁斩斧",
                 "M16A1",
                 "雷明登870",
                 "HKG3",
@@ -758,6 +761,8 @@ class org.flashNight.arki.scene.BookDefinition {
             equipment: [
                 "单刀",
                 "消防斧",
+                "西洋重剑",
+                "风暴",
                 "M16A1",
                 "雷明登870",
                 "HKSL8",
@@ -819,6 +824,8 @@ class org.flashNight.arki.scene.BookDefinition {
             equipment: [
                 "单刀",
                 "战术双刀",
+                "风暴",
+                "大剑",
                 "HKG3",
                 "M4A1",
                 "雷明登870",
@@ -893,6 +900,8 @@ class org.flashNight.arki.scene.BookDefinition {
             equipment: [
                 "战术双刀",
                 "消防斧",
+                "大剑",
+                "战术黑刀",
                 "M4A1",
                 "雷明登870警用型",
                 "HKSL8",
@@ -960,6 +969,7 @@ class org.flashNight.arki.scene.BookDefinition {
             ],
             equipment: [
                 "战术双刀",
+                "战术黑刀",
                 "雷明登870警用型"
             ],
             armor: [
@@ -985,6 +995,13 @@ class org.flashNight.arki.scene.BookDefinition {
         "单刀",
         "消防斧",
         "战术双刀",
+        "唐朝直刀",
+        "天王剑",
+        "雷铁斩斧",
+        "西洋重剑",
+        "风暴",
+        "大剑",
+        "战术黑刀",
         "白色中山上装",
         "白色中山装裤子",
         "黑色板鞋",
