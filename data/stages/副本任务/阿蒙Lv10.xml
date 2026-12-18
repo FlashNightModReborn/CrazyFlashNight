@@ -202,10 +202,12 @@
                     <Enemy id="6">
                         <Type>魔神.阿蒙.合体巨魔</Type>
                         <Interval>100</Interval>
-                        <Delay>2500</Delay>
+                        <Delay>100</Delay>
                         <Quantity>1</Quantity>
                         <Level>60</Level>
                         <SpawnIndex>6</SpawnIndex>
+                        <x>980</x>
+                        <y>570</y>
                         <Parameters>
                             <难度档>Lv10</难度档>
                             <待机>120000</待机>
@@ -214,10 +216,12 @@
                     <Enemy id="7">
                         <Type>魔神.阿蒙.合体魔导师</Type>
                         <Interval>100</Interval>
-                        <Delay>6500</Delay>
+                        <Delay>200</Delay>
                         <Quantity>1</Quantity>
                         <Level>60</Level>
                         <SpawnIndex>6</SpawnIndex>
+                        <x>1060</x>
+                        <y>620</y>
                         <Parameters>
                             <难度档>Lv10</难度档>
                             <待机>120000</待机>
@@ -226,10 +230,12 @@
                     <Enemy id="8">
                         <Type>魔神.阿蒙.本体</Type>
                         <Interval>100</Interval>
-                        <Delay>9500</Delay>
+                        <Delay>0</Delay>
                         <Quantity>1</Quantity>
                         <Level>60</Level>
                         <SpawnIndex>6</SpawnIndex>
+                        <x>900</x>
+                        <y>520</y>
                         <Parameters>
                             <难度档>Lv10</难度档>
                             <待机>180000</待机>

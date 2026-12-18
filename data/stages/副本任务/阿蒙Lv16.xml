@@ -240,10 +240,12 @@
                     <Enemy id="8">
                         <Type>魔神.阿蒙.合体魔导师</Type>
                         <Interval>100</Interval>
-                        <Delay>2600</Delay>
+                        <Delay>100</Delay>
                         <Quantity>1</Quantity>
                         <Level>100</Level>
                         <SpawnIndex>6</SpawnIndex>
+                        <x>905</x>
+                        <y>535</y>
                         <Parameters>
                             <难度档>Lv16</难度档>
                             <待机>120000</待机>
@@ -252,10 +254,12 @@
                     <Enemy id="9">
                         <Type>魔神.阿蒙.合体魔导师</Type>
                         <Interval>100</Interval>
-                        <Delay>3200</Delay>
+                        <Delay>200</Delay>
                         <Quantity>1</Quantity>
                         <Level>100</Level>
                         <SpawnIndex>6</SpawnIndex>
+                        <x>980</x>
+                        <y>580</y>
                         <Parameters>
                             <难度档>Lv16</难度档>
                             <待机>120000</待机>
@@ -264,10 +268,12 @@
                     <Enemy id="10">
                         <Type>魔神.阿蒙.合体巨魔</Type>
                         <Interval>100</Interval>
-                        <Delay>4400</Delay>
+                        <Delay>300</Delay>
                         <Quantity>1</Quantity>
                         <Level>100</Level>
                         <SpawnIndex>5</SpawnIndex>
+                        <x>1055</x>
+                        <y>625</y>
                         <Parameters>
                             <难度档>Lv16</难度档>
                             <待机>120000</待机>
@@ -276,10 +282,12 @@
                     <Enemy id="11">
                         <Type>魔神.阿蒙.合体巨魔</Type>
                         <Interval>100</Interval>
-                        <Delay>7400</Delay>
+                        <Delay>400</Delay>
                         <Quantity>1</Quantity>
                         <Level>100</Level>
                         <SpawnIndex>6</SpawnIndex>
+                        <x>1130</x>
+                        <y>670</y>
                         <Parameters>
                             <难度档>Lv16</难度档>
                             <待机>120000</待机>
@@ -288,10 +296,12 @@
                     <Enemy id="12">
                         <Type>魔神.阿蒙.本体</Type>
                         <Interval>100</Interval>
-                        <Delay>10400</Delay>
+                        <Delay>0</Delay>
                         <Quantity>1</Quantity>
                         <Level>100</Level>
                         <SpawnIndex>6</SpawnIndex>
+                        <x>830</x>
+                        <y>490</y>
                         <Parameters>
                             <难度档>Lv16</难度档>
                             <待机>180000</待机>
