@@ -333,6 +333,7 @@
         "tools/runtime-release-admission.ps1",
         "tools/invoke-runtime-publication.ps1",
         "tools/cf7-packer/assets/patch-assembly.cs",
+        "tools/cf7-packer/sfx/DailyWindow.cs",
         "tools/get-runtime-build-request-status.ps1",
         "tools/invoke-runtime-build-worker.ps1",
         "tools/invoke-runtime-github-build.ps1",
