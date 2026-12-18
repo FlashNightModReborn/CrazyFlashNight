@@ -172,7 +172,9 @@
           <Include href="主角模板牛仔/又套一层的长枪.xml" loadImmediate="false" itemID="6641991b-00000223" lastModified="1728136082"/>
           <Include href="主角模板牛仔/长枪.xml" loadImmediate="false" itemID="64cfd639-000010b4" lastModified="1728136082"/>
           <Include href="主角模板牛仔/主角-牛仔.xml" itemID="64ce80fe-00000ffb" lastModified="1797352762"/>
-     </symbols>
+     <!-- CFN107_AUTHOR_GUIDE_INCLUDE_BEGIN -->
+<Include href="主角模板牛仔/动作/CFN107-姿态基准.xml" loadImmediate="false" itemID="6b206900-0bf859da" lastModified="1797368274"/>
+<!-- CFN107_AUTHOR_GUIDE_INCLUDE_END --></symbols>
      <timelines>
           <DOMTimeline name="场景 1">
                <layers>

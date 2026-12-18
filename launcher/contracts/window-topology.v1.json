@@ -307,6 +307,7 @@
         "launcher/src/Guardian/InputOwnership/SessionInputAuthority.Combo.cs": ["class:SessionInputAuthority partial"],
         "launcher/src/Guardian/InputOwnership/SessionInputAuthority.cs": ["class:SessionInputAuthority ITextInputAuthority"],
         "launcher/src/Guardian/InputOwnership/SessionInputAuthority.Pointer.cs": ["class:SessionInputAuthority partial"],
+        "launcher/src/Guardian/InputOwnership/SessionInputAuthority.WorldAim.cs": ["class:SessionInputAuthority partial"],
         "launcher/src/Guardian/KeyboardHook.cs": ["api:SetWindowsHookEx privatestaticexternIntPtr(int)","api:SetWindowsHookEx IntPtrhook=(WH_KEYBOARD_LL)"],
         "launcher/src/Guardian/WebOverlayForm.cs": ["api:SetWindowsHookEx privatestaticexternIntPtr(int)","api:SetWindowsHookEx _cursorHook=(WH_MOUSE_LL)"],
         "launcher/src/Program.cs": ["new:SessionInputAuthority r1="]

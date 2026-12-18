@@ -324,10 +324,21 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
 
         var fired:Boolean = false;
         if (request != null || core[actionFlagName]) {
+            // Capture an ordinary identity before callbacks or prepare can retire
+            // this placement. MovieClip path rebinding must not authorize a shot.
+            var preparedPoseToken:Object = man.__gunPoseToken;
             dispatcher.publish(attackMode + "射击");
             // _root.发布消息(attackMode + "射击");
             if (typeof man.prepareStandardShotPose == "function") man.prepareStandardShotPose(jumpFrameName);
             else man.gotoAndPlay(jumpFrameName);
+
+            if ((preparedPoseToken != null && (preparedPoseToken.retired === true
+                    || man.__gunPoseToken !== preparedPoseToken || core.man !== man))
+                    || (man.__gunPoseProbe != null && man.__gunPoseProbe.ready !== true)) {
+                ShootCore.finishCadence(core, cadence, false);
+                ShootCore.removeStoredTask(core, config.taskName);
+                return false;
+            }
 
             // 利用缓存的 gunPathArray 快速获取枪口位置引用
             var gunRef:Object = man;
@@ -421,11 +432,20 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
         core[shootStateName] = false;
         var fired:Boolean = false;
         if (core[actionFlagName]) {
+            var preparedPoseToken:Object = man.__gunPoseToken;
             if (context.preFireEventName != null) {
                 dispatcher.publish(context.preFireEventName, core, weaponType, context);
             }
             if (typeof man.prepareStandardShotPose == "function") man.prepareStandardShotPose(jumpFrameName);
             else man.gotoAndPlay(jumpFrameName);
+
+            if ((preparedPoseToken != null && (preparedPoseToken.retired === true
+                    || man.__gunPoseToken !== preparedPoseToken || core.man !== man))
+                    || (man.__gunPoseProbe != null && man.__gunPoseProbe.ready !== true)) {
+                ShootCore.finishCadence(core, cadence, false);
+                ShootCore.removeStoredTask(core, config.taskName);
+                return false;
+            }
 
             var gunRef:Object = man;
             var gunPath:Array = config.gunPathArray;
@@ -1114,6 +1134,9 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
 
     public static function cleanup(core:Object, preserveCooldown:Boolean):Void {
         if (!core) return;
+
+        if (core.__tacticalAimSession != null)
+            org.flashNight.arki.unit.Action.Shoot.TacticalAimController.suspend(core);
 
         // 清理各射击 lane 任务
         ShootCore.cleanupLane(core, primaryParams, preserveCooldown);

@@ -19,6 +19,20 @@ namespace CF7Launcher.Guardian.WorldCompositor
             return new Point((int)Math.Floor((display.X - left) / scale), (int)Math.Floor((display.Y - top) / scale));
         }
         internal static IntPtr Pack(Point point) => new IntPtr(unchecked((int)((uint)(ushort)point.X | ((uint)(ushort)point.Y << 16))));
+
+        // Same centered showAll 1024x576 stage as ComputeSourceStageRect. Return
+        // fixed-point coordinates so I1 has an integer-only bounded grammar.
+        internal static bool TryMapStage(Point sourcePoint, Size source, out Point stage256)
+        {
+            stage256 = Point.Empty;
+            if (source.Width < 1 || source.Height < 1) return false;
+            double scale = Math.Min(source.Width / 1024.0, source.Height / 576.0);
+            double x = (sourcePoint.X - (source.Width - 1024 * scale) / 2) / scale;
+            double y = (sourcePoint.Y - (source.Height - 576 * scale) / 2) / scale;
+            if (x < 0 || x >= 1024 || y < 0 || y >= 576) return false;
+            stage256 = new Point((int)(x * 256), (int)(y * 256));
+            return true;
+        }
         internal static Point Unpack(IntPtr value) => new Point((short)(value.ToInt64() & 65535), (short)((value.ToInt64() >> 16) & 65535));
 
         // v4 bounded envelope, mirrors the WPARAM/LPARAM layout documented in InputBridge.h.

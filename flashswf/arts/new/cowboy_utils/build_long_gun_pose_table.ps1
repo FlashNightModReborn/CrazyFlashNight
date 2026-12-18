@@ -255,3 +255,9 @@ Write-Output ("Generated $OutFile : frames=$totalFrames, floats=$($totalFrames *
 if ($maxPosErr -gt 0.05 -or $maxRotErr -gt 0.05) {
     throw "Roundtrip accuracy exceeded tolerance!"
 }
+
+# Keep native body/head tweens as untouched empty author tracks. No SWF is written.
+& python -B (Join-Path $PSScriptRoot "build_long_gun_author_guides.py") --xfl-root $XflRoot
+if ($LASTEXITCODE -ne 0) {
+    throw "Cowboy author-guide source generation failed."
+}

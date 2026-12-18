@@ -9,6 +9,7 @@ import org.flashNight.arki.render.RayVisualBridge;
 import org.flashNight.arki.unit.Action.Shoot.WeaponSpreadRuntime;
 import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding;
 import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.EquipmentFireIntent;
+import org.flashNight.arki.unit.Action.Shoot.TacticalAimController;
 
 /**
  * @class WeaponFireCore
@@ -122,6 +123,19 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponFireCore {
         var dispatcher:EventDispatcher = owner.dispatcher;
 
         var firedWeapon:Object = owner[weaponType];
+        // MC 引用会同路径重定向，必须在任何 processShot 回调之前捕获普通对象代次。
+        var poseMan:Object = owner.man;
+        var poseToken:Object = poseMan.__gunPoseToken;
+        var poseReceipt:Object = null;
+        if (poseToken != null && typeof poseMan.commitGunPoseShot == "function"
+                && poseMan.射击许可标签 && !poseMan.换弹标签) {
+            var heldMuzzle:Object = weaponType == "手枪2" && owner.攻击模式 == "双枪"
+                ? poseMan.枪2.枪.装扮.枪口位置 : poseMan.枪.枪.装扮.枪口位置;
+            if (heldMuzzle === muzzlePosition) {
+                poseReceipt = poseToken[weaponType];
+                if (poseReceipt == null) { poseReceipt = {rounds:0}; poseToken[weaponType] = poseReceipt; }
+            }
+        }
         // 条件百分比只投影到这一发；持久枪械模板和人物全局属性不承接套装贡献。
         if (owner.__titaniumType61) {
             bulletProps = owner.__titaniumType61.projectShot(owner, weaponType, firedWeapon, bulletProps);
@@ -158,6 +172,10 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponFireCore {
         var receipt:Object = shot != null && shotBinding.commitShot != null ? shot : null;
         if (receipt == null) dispatcher.publish("processShot", owner, weaponType, muzzlePosition, bulletProps, firedWeapon);
         else dispatcher.publish("processShot", owner, weaponType, muzzlePosition, bulletProps, firedWeapon, receipt);
+        // 特殊武器可在 prepareShot 替换端点；默认不把这种发射承接为持枪表现。
+        if (poseReceipt != null && heldMuzzle !== muzzlePosition) poseReceipt = null;
+        var tacticalProjection:Boolean = bulletProps.__tacticalProjection === true;
+        delete bulletProps.__tacticalProjection;
         WeaponSpreadRuntime.applyShot(owner, weaponType, firedWeapon, bulletProps);
         // 只扩大本发弹群角度，不修改原始散射或旧远距衰减参照；移动额外散射不重复放大。
         if (ghostSpread > 1 && bulletProps.子弹散射度 > 0) {
@@ -169,9 +187,11 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponFireCore {
         }
 
         if(fixedActor && !owner.cf6FixedFinalizeShot(weaponType,bulletProps)) {
+            if (tacticalProjection) clearTacticalProjection(bulletProps);
             ShootCore.finishCadence(owner,cadence,false); return false;
         }
         if (shot != null && !GunLifecycleBinding.isLive(shotBinding)) {
+            if (tacticalProjection) clearTacticalProjection(bulletProps);
             ShootCore.finishCadence(owner, cadence, false);
             return false;
         }
@@ -194,10 +214,15 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponFireCore {
             previousSource = bulletProps.gunLifecycleSource;
             bulletProps.gunLifecycleSource = shotBinding.killStamp;
         }
-        if (receipt != null) {
-            receipt.rounds = 0;
-            _root.子弹区域shoot传递(bulletProps, receipt);
+        // 普通枪仍在 processShot 扣原来的一发；只为采用姿态的实例请求创建观察回执。
+        // 它不进入特殊武器的耗弹提交分支，也不解释 legacy 返回的最后一个弹体。
+        var emissionReceipt:Object = receipt != null ? receipt : poseReceipt;
+        if (emissionReceipt != null) {
+            emissionReceipt.rounds = 0;
+            _root.子弹区域shoot传递(bulletProps, emissionReceipt);
         } else _root.子弹区域shoot传递(bulletProps);
+        var createdRounds:Number = emissionReceipt == null ? 0 : emissionReceipt.rounds;
+        if (tacticalProjection) clearTacticalProjection(bulletProps);
         if (stealthApplied) {
             delete bulletProps.__tacticalCritMult;
             if (bulletProps.slotWeaponProjected === true) {
@@ -226,6 +251,11 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponFireCore {
         if (borrow != null) BorrowedLongGunShot.dispatched(owner, borrow);
         if(fixedActor)owner.cf6FixedShotDispatched(weaponType,bulletProps);
 
+        if (poseReceipt != null && createdRounds > 0 && owner.man === poseMan
+                && poseMan.__gunPoseToken === poseToken && owner[weaponType] === firedWeapon) {
+            poseMan.commitGunPoseShot(weaponType, firedWeapon, poseToken, createdRounds);
+        }
+
         return true;
     }
     
@@ -241,11 +271,22 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponFireCore {
      * 
      * @return Void
      */
-    public static function applyAimingLogic(owner, weaponType:String, bulletProps:Object):Void {
+    public static function applyAimingLogic(owner, weaponType:String, bulletProps:Object, muzzlePosition:MovieClip):Void {
         // 原生演出已固定枪管方向的战技仍走正常弹药/枪口提交，但不追踪自瞄目标。
         if (bulletProps.固定枪口方向 === true) {
             resetAimingProperties(bulletProps);
             return;
+        }
+        // 只在本次目镜/当前姿态和有效 Host 指针身份内投影，不改共享准星目标。
+        if (owner.__tacticalAimSession != null && muzzlePosition != null
+                && muzzlePosition === owner.man.枪.枪.装扮.枪口位置
+                && !isFinite(bulletProps.fixedRotation)) {
+            var point:Object = TacticalAimController.manualShotPoint(owner, owner.man, weaponType);
+            if (point != null && projectAimPoint(bulletProps, point.worldX, point.worldY, point.worldZ)) {
+                bulletProps.fixedRotation = Math.atan2(bulletProps.速度Y, bulletProps.速度X) * 180 / Math.PI;
+                bulletProps.__tacticalProjection = true;
+                return;
+            }
         }
         // 只有长枪且处于自瞄模式时才应用自动瞄准逻辑
         if (weaponType == "长枪" && owner.自瞄中) {
@@ -254,52 +295,12 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponFireCore {
             // 2026-12-03 修复：显式判空。目标名失效/被覆盖时此前靠 undefined.hp>0 隐式降级，
             // 现显式走重置分支，语义一致且防御明确。
             if (target != null && target.hp > 0) {
-                // 计算到目标的轨迹
-                var distX:Number = target._x - bulletProps.shootX;
-                // 瞄准点高度：身体中心 + 浮空抬升（2026-12-03 修复：此前不含浮空高度，
-                // 与准星端 自瞄准星/手枪搓招瞄准角 的口径不一致，打浮空目标时子弹
-                // 从准星上方掠过）。浮空抬升同样乘身高系数，与准星端一致。
                 var defaultHeight:Number = UnitUtil.calculateCenterOffset(target);
                 var airCoef:Number = (target.身高 != undefined && isFinite(Number(target.身高)) && Number(target.身高) > 0)
                     ? Number(target.身高) / 175 : 1;
                 if (target.浮空高度) defaultHeight += Number(target.浮空高度) * airCoef;
-                var distY:Number = target._y - defaultHeight - bulletProps.shootY;
-                
-                // 计算水平速度，保持子弹速度恒定
-                var speedX:Number = distX >= 0 ? bulletProps.子弹速度 : -bulletProps.子弹速度;
-                var speedY:Number = speedX * distY / distX;
-                
-                // 限制垂直速度，确保不超过子弹速度上限
-                // 如果垂直速度超限，则重新计算水平速度
-                if (speedY > bulletProps.子弹速度 || speedY < -bulletProps.子弹速度) {
-                    speedY = speedY >= 0 ? bulletProps.子弹速度 : -bulletProps.子弹速度;
-                    speedX = speedY * distX / distY;
-                }
-                
-                // 设置子弹速度和Z轴比例参数
-                bulletProps.速度X = speedX;
-                bulletProps.速度Y = speedY;
-
-                // 2026-12-04 吞子弹修复：Z 改为仿射映射（Z = _y × ZY比例 + Z偏移）。
-                // 旧纯比例式 ZY比例 = 目标瞄准点Z/目标瞄准点Y 锚在目标端，而子弹出生在
-                // 枪口（_y = shootY ≠ 0），出生帧 Z 跳到 shootY × 比例 ≠ shootZ ——
-                // 深度向镜头侧过冲，扫进碰撞层障碍足迹就被 NormalBulletLifecycle 判
-                // "撞墙"销毁（表现为锁定子弹偶尔像打到墙壁一样消失）。
-                // 仿射锚定出生点：Z(shootY) = shootZ、Z(瞄准Y) = 目标Z，
-                // 深度全程在 [shootZ, 目标Z] 间线性推进，收敛点不变、过冲消失。
-                var aimY:Number = target._y - defaultHeight;
-                var dz:Number = Number(target.Z轴坐标) - Number(bulletProps.shootZ);
-                var dyAim:Number = aimY - Number(bulletProps.shootY);
-                if (isFinite(dz) && isFinite(dyAim) && Math.abs(dyAim) >= 1
-                        && isFinite(bulletProps.shootZ) && isFinite(bulletProps.shootY)) {
-                    bulletProps.ZY比例 = dz / dyAim;
-                    bulletProps.Z偏移 = Number(bulletProps.shootZ) - bulletProps.ZY比例 * Number(bulletProps.shootY);
-                } else {
-                    // 退化（Y 向几乎不前进 / shootZ 缺失）：Z 冻结在出生深度（等价无 Z 跟随），
-                    // 避免比例爆炸把 Z 抛到碰撞层外或障碍里。
-                    bulletProps.ZY比例 = 0;
-                    bulletProps.Z偏移 = isFinite(bulletProps.shootZ) ? Number(bulletProps.shootZ) : 0;
-                }
+                if (!projectAimPoint(bulletProps, target._x, target._y - defaultHeight, Number(target.Z轴坐标)))
+                    resetAimingProperties(bulletProps);
             } else {
                 // 目标已死亡，重置瞄准属性
                 resetAimingProperties(bulletProps);
@@ -310,6 +311,45 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponFireCore {
         }
     }
     
+    /**
+     * 保留现役主轴速度上限和 Y→Z 仿射映射。只修正同投影点的 0/0；
+     * |dy|<1 仍冻结出生 Z，不在姿态试点中改全局运动/碰撞模型。
+     */
+    public static function projectAimPoint(props:Object, px:Number, py:Number, pz:Number):Boolean {
+        var dx:Number = px - Number(props.shootX);
+        var dy:Number = py - Number(props.shootY);
+        var speed:Number = props.子弹速度;
+        if ((dx - dx) != 0 || (dy - dy) != 0 || (speed - speed) != 0) return false;
+        var ax:Number = dx < 0 ? -dx : dx;
+        var ay:Number = dy < 0 ? -dy : dy;
+        var dominant:Number = ax > ay ? ax : ay;
+        if (!(dominant > 0.000001)) return false;
+        // 沿用原有速度符号/主轴限幅顺序；负速自定义弹种不在本单重新解释。
+        var vx:Number = dx >= 0 ? speed : -speed;
+        var vy:Number = vx * dy / dx;
+        if (vy > speed || vy < -speed) {
+            vy = vy >= 0 ? speed : -speed;
+            vx = vy * dx / dy;
+        }
+        if ((vx - vx) != 0 || (vy - vy) != 0) return false;
+        props.速度X = vx;
+        props.速度Y = vy;
+        var dz:Number = pz - Number(props.shootZ);
+        if ((dz - dz) == 0 && ay >= 1 && isFinite(props.shootZ) && isFinite(props.shootY)) {
+            props.ZY比例 = dz / dy;
+            props.Z偏移 = Number(props.shootZ) - props.ZY比例 * Number(props.shootY);
+        } else {
+            props.ZY比例 = 0;
+            props.Z偏移 = isFinite(props.shootZ) ? Number(props.shootZ) : 0;
+        }
+        return true;
+    }
+
+    private static function clearTacticalProjection(props:Object):Void {
+        resetAimingProperties(props);
+        delete props.fixedRotation;
+    }
+
     /**
      * 重置瞄准属性
      * 

@@ -1,4 +1,7 @@
 ﻿import flash.geom.Matrix;
+import org.flashNight.arki.unit.Action.Shoot.GunPoseMath;
+import org.flashNight.arki.unit.Action.Shoot.GunRecoilState;
+import org.flashNight.arki.unit.Action.Shoot.TacticalAimController;
 
 /**
  * 主角牛仔长枪统一动作模板双状态机控制器。
@@ -39,17 +42,98 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig {
     private var _partSx:Array;
     private var _partSy:Array;
     private var _partMats:Array;
+    private var _parts:Array;
+    private var _bindMats:Array;
+    private var _owner:MovieClip;
+    private var _token:Object;
+    private var _profile:Object;
+    private var _basis:Object;
+    private var _probe:Object;
+    private var _rightArm:Object;
+    private var _leftArm:Object;
+    private var _rightSolve:Object;
+    private var _leftSolve:Object;
+    private var _shared:Object;
+    private var _mouth:Object;
+    private var _front:Object;
+    private var _bodyBind:Matrix;
+    private var _headBind:Matrix;
+    private var _bodyPose:Matrix;
+    private var _headPose:Matrix;
+    private var _recoil:GunRecoilState;
+    private var _item:Object;
+    private var _skin:MovieClip;
+    private var _skinIdentity:Object;
+    private var _lastTick:Number;
+    private var _bodySampleFrame:Number;
+    private var _bodyWasDriven:Boolean;
+    private var _leftGripX:Number;
+    private var _leftGripY:Number;
+    private var _gripsBound:Boolean;
+    private var _resolvedPitch:Number;
+    private var _disposed:Boolean;
 
     public static function attach(man:MovieClip, poseConfig:Object):CowboyLongGunRig {
-        if (man == undefined || poseConfig == undefined) return null;
+        if (man == undefined || !validPoseConfig(poseConfig)) return null;
+        var previous:CowboyLongGunRig = man.__cowboyLongGunRig;
+        if (previous != undefined && previous.owns(man)) return previous;
         var rig:CowboyLongGunRig = new CowboyLongGunRig(man, poseConfig);
         man.__cowboyLongGunRig = rig;
         return rig;
     }
 
+    private static function validPoseConfig(cfg:Object):Boolean {
+        if (cfg == undefined || cfg.stride !== 21 || !(cfg.frameCount > 0)
+                || (cfg.frameCount-cfg.frameCount) != 0 || (cfg.idleFrame-cfg.idleFrame) != 0
+                || cfg.idleFrame < 0 || !(cfg.idleFrame < cfg.frameCount)
+                || !(cfg.poses.length > cfg.idleFrame*21+20)
+                || (cfg.rightMtX-cfg.rightMtX) != 0 || (cfg.rightMtY-cfg.rightMtY) != 0
+                || (cfg.leftMtX-cfg.leftMtX) != 0 || (cfg.leftMtY-cfg.leftMtY) != 0) return false;
+        var base:Number=cfg.idleFrame*21;
+        for(var i:Number=0;i<21;i++) {
+            var value:Number=cfg.poses[base+i];
+            if ((value-value) != 0) return false;
+        }
+        return true;
+    }
+
     public function CowboyLongGunRig(man:MovieClip, poseConfig:Object) {
         _man = man;
         _cfg = poseConfig;
+        _owner = man._parent;
+        _token = {};
+        _disposed = false;
+        _lastTick = -1;
+        _bodySampleFrame = -1;
+        _bodyWasDriven = false;
+        _resolvedPitch = 0;
+        _gripsBound = false;
+        _profile = poseConfig.gunPoseProfile;
+        if (_profile == undefined) {
+            // Default amplitude is the authored f6..11 gun delta, not weapon damage.
+            _profile = {minAngle:-55,maxAngle:55,torsoShare:0.12,headFollow:0.12,
+                kickBack:2.5,kickPitch:-3.74,maxBack:7.5,maxPitch:9,spring:0.5,damping:0.55};
+        }
+        _recoil = new GunRecoilState(_profile);
+        _basis = {valid:false,token:_token,item:null,pivotX:0,pivotY:0,boreOffset:0,
+            bindBoreAngle:0,minAngle:_profile.minAngle,maxAngle:_profile.maxAngle};
+        _probe = {advances:0,samples:0,poseWrites:0,fallbacks:0,commits:0,ready:false,
+            lastAdvanceFrame:-1,profileName:poseConfig.gunPoseProfile == undefined ? "default" : "custom",
+            profileMinAngle:_profile.minAngle,profileMaxAngle:_profile.maxAngle};
+        _rightArm = {};
+        _leftArm = {};
+        _rightSolve = {};
+        _leftSolve = {};
+        _shared = {};
+        _mouth = {x:0,y:0};
+        _front = {x:0,y:0};
+        _bodyBind = new Matrix();
+        _headBind = new Matrix();
+        _bodyPose = new Matrix();
+        _headPose = new Matrix();
+        man.__gunPoseToken = _token;
+        man.__gunAimBasis = _basis;
+        man.__gunPoseProbe = _probe;
         _bodyState = "";
         _bodyFrame = BODY_STAND_START;
         _upperState = "idle";
@@ -62,7 +146,9 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig {
         _partSx = [];
         _partSy = [];
         _partMats = [];
-        var initParts:Array = [man.右上臂, man.右下臂, man.右手, man.枪, man.左上臂, man.左下臂, man.左手];
+        _parts = [man.右上臂, man.右下臂, man.右手, man.枪, man.左上臂, man.左下臂, man.左手];
+        _bindMats = [];
+        var initParts:Array = _parts;
         var defaultSx:Array = [-0.4920, -0.4912, -0.4912, -0.3279, -0.4919, -0.4912, -0.4911];
         var defaultSy:Array = [ 0.4920,  0.4912,  0.4912,  0.3279,  0.4919,  0.4912,  0.4911];
         for (var i:Number = 0; i < 7; i++) {
@@ -78,6 +164,15 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig {
                 _partSy[i] = defaultSy[i];
             }
             _partMats[i] = new Matrix();
+            var bind:Matrix = new Matrix();
+            var radians:Number = _cfg.poses[_cfg.idleFrame*_cfg.stride+i*3+2]*0.017453292519943295;
+            var c:Number = Math.cos(radians);
+            var sn:Number = Math.sin(radians);
+            bind.a = _partSx[i]*c;
+            bind.b = _partSx[i]*sn;
+            bind.c = -_partSy[i]*sn;
+            bind.d = _partSy[i]*c;
+            _bindMats[i] = bind;
         }
 
         // 标记统一持枪动作模板，供 StateTransitionPlan.poseOnly 在 站立/行走/蹲 互切时保留换弹与连射
@@ -101,6 +196,9 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig {
         man.cancelReloadPose = function():Void {
             self.onCancelReloadPose();
         };
+        man.commitGunPoseShot = function(slot:String, item:Object, token:Object, createdCount:Number):Void {
+            self.onCommittedShot(slot,item,token,createdCount);
+        };
         man.onRigUnload = function():Void {
             self.dispose();
         };
@@ -112,37 +210,68 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig {
         };
 
         // 立即完成首帧定位，避免第 0 帧闪烁
-        stepBodyState();
+        stepBodyState(true);
+        var initialFrame:Number = _root.帧计时器.当前帧数;
+        if ((initialFrame-initialFrame) == 0) _lastTick=initialFrame;
         applyPose();
     }
 
+    public function owns(man:MovieClip):Boolean {
+        return !_disposed && _man === man && man.__gunPoseToken === _token
+            && _owner.man === man;
+    }
+
     public function tick():Void {
-        if (_root.暂停) return;
-        stepBodyState();
+        if (_root.暂停 || !owns(_man)) return;
+        var frame:Number = _root.帧计时器.当前帧数;
+        if ((frame-frame) != 0 || !(frame > _lastTick)) return;
+        _lastTick = frame;
+        _probe.advances++;
+        _probe.lastAdvanceFrame=frame;
+        stepBodyState(true);
+        if (!owns(_man)) return;
         stepUpperState();
+        _recoil.advance(frame,false);
         applyPose();
     }
 
     public function syncBodyState():Void {
-        stepBodyState();
-        applyPose();
+        if (_root.暂停 || !owns(_man)) return;
+        // A routing refresh selects a body state; only the game tick advances it.
+        stepBodyState(false);
+        if (owns(_man)) applyPose();
     }
 
     public function onShotPose(jumpFrameName:String):Void {
-        if (jumpFrameName == "上射击") {
-            _aimPitch = -30;
-        } else if (jumpFrameName == "下射击") {
-            _aimPitch = 30;
-        } else {
-            _aimPitch = 0;
-        }
+        if (_root.暂停 || !owns(_man) || _man.换弹标签 === true) return;
+        if (jumpFrameName == "上射击") _aimPitch = -30;
+        else if (jumpFrameName == "下射击") _aimPitch = 30;
+        else _aimPitch = 0;
         _upperState = "shoot";
         _poseFrame = _cfg.shootStart;
-        // 同步更新当帧姿态，保证紧随其后的枪口坐标采样精准无延迟
+        // Preparation is not a recoil receipt. It only places the real muzzle.
         applyPose();
     }
 
+    public function onCommittedShot(slot:String, item:Object, token:Object, createdCount:Number):Void {
+        if (_root.暂停 || !owns(_man) || token !== _token || slot != "长枪"
+                || _owner.长枪 !== item || item !== _item || !_probe.ready || !_basis.valid
+                || _man.换弹标签 === true) return;
+        var skin:MovieClip = _man.枪.枪.装扮;
+        if (skin !== _owner.长枪_引用 || skin !== _skin
+                || skin.__dressupPlacementIdentity !== _skinIdentity
+                || skin.枪口位置._parent !== skin) return;
+        if (_recoil.commit(_root.帧计时器.当前帧数,createdCount)) {
+            _probe.commits++;
+            applyPose();
+        }
+    }
+
     public function onStartReloadPose(label:String):Void {
+        if (!owns(_man)) return;
+        _recoil.reset();
+        _basis.valid = false;
+        _probe.ready = false;
         _upperState = "reload";
         _aimPitch = 0;
         _poseFrame = _cfg.reloadStart;
@@ -151,6 +280,7 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig {
     }
 
     public function onCancelReloadPose():Void {
+        if (!owns(_man)) return;
         if (_upperState == "reload") {
             _upperState = (_bodyState == "长枪跑") ? "run" : "idle";
             _aimPitch = 0;
@@ -161,23 +291,40 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig {
     }
 
     public function dispose():Void {
-        if (_man == undefined) return;
+        if (_disposed) return;
+        // AVM1 may rebind an old MovieClip reference to a replacement with the
+        // same path. The ordinary token is captured before that can happen.
+        var live:Boolean = owns(_man);
+        _disposed = true;
+        if (!live) {_man=null;_owner=null;return;}
+        _basis.valid = false;
+        _probe.ready = false;
         delete _man.onEnterFrame;
+        delete _man.prepareStandardShotPose;
+        delete _man.commitGunPoseShot;
+        delete _man.startReloadPose;
+        delete _man.cancelReloadPose;
+        delete _man.syncCowboyBodyState;
         if (_root.主角函数 != undefined) {
             if (typeof _root.主角函数.清理射击任务 == "function") {
-                _root.主角函数.清理射击任务(_man._parent, true);
+                _root.主角函数.清理射击任务(_owner, true);
             }
             if (_man.换弹标签 && typeof _root.主角函数.取消混合换弹 == "function") {
                 _root.主角函数.取消混合换弹.call(_man);
             }
         }
         delete _man.__cowboyLongGunRig;
+        delete _man.__gunPoseToken;
+        delete _man.__gunAimBasis;
+        _man=null;
+        _owner=null;
     }
 
-    private function stepBodyState():Void {
+    private function stepBodyState(advance:Boolean):Void {
         var unit:MovieClip = _man._parent;
         var st:String = unit.状态;
         var stateChanged:Boolean = (st != _bodyState);
+        if (!advance && !stateChanged) return;
 
         if (st == "长枪行走") {
             _man.射击许可标签 = true;
@@ -246,6 +393,7 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig {
         }
 
         _initialized = true;
+        _bodySampleFrame = -1;
         _man.gotoAndStop(_bodyFrame);
     }
 
@@ -316,13 +464,7 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig {
         mc.transform.matrix = mat;
     }
 
-    public function applyPose():Void {
-        var bodyMc:MovieClip = _man.身体;
-        if (bodyMc == undefined) return;
-
-        var m:Matrix = bodyMc.transform.matrix;
-        if (m == undefined) return;
-
+    private function applyAuthoredPose(m:Matrix):Void {
         var prx:Number = m.a * _cfg.rightMtX + m.c * _cfg.rightMtY + m.tx;
         var pry:Number = m.b * _cfg.rightMtX + m.d * _cfg.rightMtY + m.ty;
         var plx:Number = m.a * _cfg.leftMtX  + m.c * _cfg.leftMtY  + m.tx;
@@ -381,4 +523,252 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig {
             writePartTransform(6, p6, prx + vx * cosA - vy * sinA, pry + vx * sinA + vy * cosA, poses[base + 20] + pitch);
         }
     }
+
+    private function copyMatrix(out:Matrix, src:Matrix):Void {
+        out.a=src.a;out.b=src.b;out.c=src.c;out.d=src.d;out.tx=src.tx;out.ty=src.ty;
+    }
+
+    private function validAuthorMatrix(m:Matrix):Boolean {
+        if (m == undefined || (m.a-m.a) != 0 || (m.b-m.b) != 0 || (m.c-m.c) != 0
+                || (m.d-m.d) != 0 || (m.tx-m.tx) != 0 || (m.ty-m.ty) != 0) return false;
+        var det:Number=m.a*m.d-m.b*m.c;
+        return (det-det) == 0 && Math.abs(det) > 0.00000001;
+    }
+
+    private function sampleAuthorGuides():Boolean {
+        // A scripted transform can retain ownership across gotoAndStop. These
+        // two empty native tracks are never written and retain authored easing.
+        var bodyGuide:MovieClip=_man.__cowboyBodyAuthor;
+        var headGuide:MovieClip=_man.__cowboyHeadAuthor;
+        if (bodyGuide == undefined || headGuide == undefined
+                || bodyGuide._parent !== _man || headGuide._parent !== _man) {
+            _bodySampleFrame=-1;
+            return false;
+        }
+        if (_bodySampleFrame == _bodyFrame) return true;
+        var body:Matrix=bodyGuide.transform.matrix;
+        var head:Matrix=headGuide.transform.matrix;
+        if (!validAuthorMatrix(body) || !validAuthorMatrix(head)) {
+            _bodySampleFrame=-1;
+            return false;
+        }
+        copyMatrix(_bodyBind,body);
+        copyMatrix(_headBind,head);
+        _bodySampleFrame=_bodyFrame;
+        return true;
+    }
+
+    private function updateBindParts(prx:Number, pry:Number, plx:Number, ply:Number):Void {
+        var poses:Array = _cfg.poses;
+        var base:Number = _cfg.idleFrame*_cfg.stride;
+        var i:Number;
+        var mat:Matrix;
+        for (i=0;i<7;i++) {
+            mat=_bindMats[i];
+            mat.tx=(i<4 ? prx : plx)+poses[base+i*3];
+            mat.ty=(i<4 ? pry : ply)+poses[base+i*3+1];
+        }
+        if (!_gripsBound) {
+            _leftGripX=_bindMats[6].tx-_bindMats[3].tx;
+            _leftGripY=_bindMats[6].ty-_bindMats[3].ty;
+            _gripsBound=true;
+        }
+    }
+
+    private function updateAimBasis(prx:Number, pry:Number):Boolean {
+        _basis.valid=false;
+        _probe.ready=false;
+        var gun:MovieClip=_man.枪;
+        var holder:MovieClip=gun.枪;
+        var skin:MovieClip=holder.装扮;
+        var tip:MovieClip=skin.枪口位置;
+        var item:Object=_owner.长枪;
+        if (item == undefined || skin == undefined || skin !== _owner.长枪_引用
+                || skin._parent !== holder || holder._parent !== gun
+                || tip._parent !== skin || gun._parent !== _man
+                || skin.__dressupPlacementIdentity == null) return false;
+        for (var i:Number=0;i<7;i++) {
+            if (_parts[i]._parent !== _man) return false;
+        }
+        if (_item !== item || _skin !== skin || _skinIdentity !== skin.__dressupPlacementIdentity) {
+            _item=item;_skin=skin;_skinIdentity=skin.__dressupPlacementIdentity;_recoil.reset();
+        }
+        // Convert through the live skin, then cancel its outer rack transform.
+        // This preserves weapon-internal mechanics and negative skin scaling.
+        _mouth.x=0;_mouth.y=0;
+        tip.localToGlobal(_mouth);gun.globalToLocal(_mouth);
+        _front.x=tip._x+256;_front.y=tip._y;
+        skin.localToGlobal(_front);gun.globalToLocal(_front);
+        var bind:Matrix=_bindMats[3];
+        var mx:Number=bind.a*_mouth.x+bind.c*_mouth.y+bind.tx;
+        var my:Number=bind.b*_mouth.x+bind.d*_mouth.y+bind.ty;
+        var dx:Number=bind.a*(_front.x-_mouth.x)+bind.c*(_front.y-_mouth.y);
+        var dy:Number=bind.b*(_front.x-_mouth.x)+bind.d*(_front.y-_mouth.y);
+        var norm:Number=Math.sqrt(dx*dx+dy*dy);
+        if (!(norm > 0.00001) || (mx-mx) != 0 || (my-my) != 0 || (norm-norm) != 0) return false;
+        _basis.pivotX=prx;
+        _basis.pivotY=pry;
+        _basis.boreOffset=(dx*(my-pry)-dy*(mx-prx))/norm;
+        _basis.bindBoreAngle=Math.atan2(dy,dx);
+        _basis.item=item;
+        _basis.valid=true;
+        _probe.ready=true;
+        return true;
+    }
+
+    private function setArm(arm:Object, first:Number, sx:Number, sy:Number, wx:Number, wy:Number):Void {
+        var upper:Matrix=_bindMats[first];
+        var lower:Matrix=_bindMats[first+1];
+        var hand:Matrix=_bindMats[first+2];
+        var ux:Number=lower.tx-upper.tx;
+        var uy:Number=lower.ty-upper.ty;
+        var lx:Number=hand.tx-lower.tx;
+        var ly:Number=hand.ty-lower.ty;
+        arm.sx=sx;arm.sy=sy;arm.wx=wx;arm.wy=wy;
+        arm.upper=Math.sqrt(ux*ux+uy*uy);
+        arm.lower=Math.sqrt(lx*lx+ly*ly);
+        arm.upperBindAngle=Math.atan2(uy,ux);
+        arm.lowerBindAngle=Math.atan2(ly,lx);
+        arm.bend=ux*ly-uy*lx < 0 ? -1 : 1;
+    }
+
+    private function writeArm(first:Number, arm:Object, solved:Object):Void {
+        var upper:Matrix=_bindMats[first];
+        var lower:Matrix=_bindMats[first+1];
+        GunPoseMath.writeDelta(_partMats[first],upper,upper.tx,upper.ty,arm.sx,arm.sy,
+            solved.upperAngle-arm.upperBindAngle);
+        GunPoseMath.writeDelta(_partMats[first+1],lower,lower.tx,lower.ty,solved.elbowX,solved.elbowY,
+            solved.lowerAngle-arm.lowerBindAngle);
+        _parts[first].transform.matrix=_partMats[first];
+        _parts[first+1].transform.matrix=_partMats[first+1];
+    }
+
+    public function applyPose():Void {
+        if (!owns(_man) || _root.暂停) return;
+        var body:MovieClip=_man.身体;
+        var head:MovieClip=_man.头;
+        if (body == undefined || head == undefined || body._parent !== _man || head._parent !== _man) {
+            _basis.valid=false;_probe.ready=false;_probe.poseMode="not-ready";return;
+        }
+        _probe.samples++;
+        if (!sampleAuthorGuides()) {
+            _basis.valid=false;_probe.ready=false;_probe.fallbacks++;
+            _probe.poseMode="not-ready-author-guide";
+            // Never read a previously driven body/head as an authored baseline.
+            // An older asset may still use the original keyboard path as long
+            // as this controller has never claimed body/head matrix ownership.
+            if (_bodyWasDriven) return;
+            var author:Matrix=body.transform.matrix;
+            if (!validAuthorMatrix(author)) return;
+            var arx:Number=author.a*_cfg.rightMtX+author.c*_cfg.rightMtY+author.tx;
+            var ary:Number=author.b*_cfg.rightMtX+author.d*_cfg.rightMtY+author.ty;
+            var alx:Number=author.a*_cfg.leftMtX+author.c*_cfg.leftMtY+author.tx;
+            var aly:Number=author.b*_cfg.leftMtX+author.d*_cfg.leftMtY+author.ty;
+            updateBindParts(arx,ary,alx,aly);
+            updateAimBasis(arx,ary);
+            _basis.valid=false;
+            if (_upperState == "reload" || _bodyState == "长枪跑") _probe.ready=false;
+            _probe.poseMode="authored-no-guide";
+            _resolvedPitch=_aimPitch;
+            applyAuthoredPose(author);
+            return;
+        }
+        _bodyWasDriven=true;
+        copyMatrix(_bodyPose,_bodyBind);
+        copyMatrix(_headPose,_headBind);
+        if (_upperState == "reload" || _bodyState == "长枪跑") {
+            _probe.poseMode="authored-control";
+            _basis.valid=false;
+            _probe.ready=false;
+            body.transform.matrix=_bodyPose;
+            if (head != undefined) head.transform.matrix=_headPose;
+            applyAuthoredPose(_bodyBind);
+            return;
+        }
+        var m:Matrix=_bodyPose;
+        var prx:Number=m.a*_cfg.rightMtX+m.c*_cfg.rightMtY+m.tx;
+        var pry:Number=m.b*_cfg.rightMtX+m.d*_cfg.rightMtY+m.ty;
+        var plx:Number=m.a*_cfg.leftMtX+m.c*_cfg.leftMtY+m.tx;
+        var ply:Number=m.b*_cfg.leftMtX+m.d*_cfg.leftMtY+m.ty;
+        updateBindParts(prx,pry,plx,ply);
+        if (!updateAimBasis(prx,pry)) {
+            _probe.poseMode="not-ready";
+            _probe.fallbacks++;
+            body.transform.matrix=_bodyPose;
+            if (head != undefined) head.transform.matrix=_headPose;
+            applyAuthoredPose(_bodyBind);
+            return;
+        }
+        var sample:Number=TacticalAimController.sampleAngle(_owner,_man,"长枪");
+        var pitch:Number=(sample-sample) == 0 ? sample : _aimPitch;
+        _resolvedPitch=pitch;
+        var rad:Number=(pitch+_recoil.pitch)*0.017453292519943295;
+        var cosine:Function=Math.cos;
+        var sine:Function=Math.sin;
+        var c:Number=cosine(rad);
+        var sn:Number=sine(rad);
+        var bore:Number=_basis.bindBoreAngle+pitch*0.017453292519943295;
+        var kickX:Number=-_recoil.back*cosine(bore);
+        var kickY:Number=-_recoil.back*sine(bore);
+        var torso:Number=_profile.torsoShare;
+        if ((torso-torso) != 0 || torso < 0 || torso > 1) torso=0;
+        // Body and head share the small shoulder displacement; arm/grip targets
+        // include the whole impulse, so this does not multiply recoil amplitude.
+        _bodyPose.tx+=kickX*torso;
+        _bodyPose.ty+=kickY*torso;
+        body.transform.matrix=_bodyPose;
+        if (head != undefined) {
+            var follow:Number=_profile.headFollow;
+            if ((follow-follow) != 0 || follow < 0 || follow > 1) follow=0;
+            GunPoseMath.writeDelta(_headPose,_headBind,_headBind.tx,_headBind.ty,
+                _headBind.tx+kickX*torso,_headBind.ty+kickY*torso,
+                pitch*follow*0.017453292519943295);
+            head.transform.matrix=_headPose;
+        }
+        var right:Matrix=_bindMats[2];
+        var gun:Matrix=_bindMats[3];
+        var left:Matrix=_bindMats[6];
+        // Keep the support grip at its bound offset on this same gun as the
+        // live shoulder sockets move with breathing/walking/crouching.
+        var rx:Number=right.tx-prx;
+        var ry:Number=right.ty-pry;
+        var lx:Number=gun.tx+_leftGripX-prx;
+        var ly:Number=gun.ty+_leftGripY-pry;
+        setArm(_rightArm,0,_bindMats[0].tx+kickX*torso,_bindMats[0].ty+kickY*torso,
+            prx+c*rx-sn*ry+kickX,pry+sn*rx+c*ry+kickY);
+        setArm(_leftArm,4,_bindMats[4].tx+kickX*torso,_bindMats[4].ty+kickY*torso,
+            prx+c*lx-sn*ly+kickX,pry+sn*lx+c*ly+kickY);
+        if (!GunPoseMath.fitSharedGrip(_shared,_rightArm,_leftArm)
+                || !GunPoseMath.solveTwoBone(_rightSolve,_rightArm.sx,_rightArm.sy,
+                    _rightArm.wx+_shared.dx,_rightArm.wy+_shared.dy,_rightArm.upper,_rightArm.lower,_rightArm.bend)
+                || !GunPoseMath.solveTwoBone(_leftSolve,_leftArm.sx,_leftArm.sy,
+                    _leftArm.wx+_shared.dx,_leftArm.wy+_shared.dy,_leftArm.upper,_leftArm.lower,_leftArm.bend)) {
+            _basis.valid=false;
+            _probe.poseMode="authored";
+            _probe.fallbacks++;
+            body.transform.matrix=_bodyBind;
+            if (head != undefined) head.transform.matrix=_headBind;
+            applyAuthoredPose(_bodyBind);
+            return;
+        }
+        writeArm(0,_rightArm,_rightSolve);
+        writeArm(4,_leftArm,_leftSolve);
+        var shiftX:Number=kickX+_shared.dx;
+        var shiftY:Number=kickY+_shared.dy;
+        GunPoseMath.writeDelta(_partMats[2],right,prx,pry,prx+shiftX,pry+shiftY,rad);
+        GunPoseMath.writeDelta(_partMats[3],gun,prx,pry,prx+shiftX,pry+shiftY,rad);
+        // The original left hand matrix is translated onto the fixed grip first.
+        left.tx=gun.tx+_leftGripX;
+        left.ty=gun.ty+_leftGripY;
+        GunPoseMath.writeDelta(_partMats[6],left,prx,pry,prx+shiftX,pry+shiftY,rad);
+        _parts[2].transform.matrix=_partMats[2];
+        _parts[3].transform.matrix=_partMats[3];
+        _parts[6].transform.matrix=_partMats[6];
+        _probe.poseMode="procedural";
+        _basis.reachShiftX=_shared.dx;
+        _basis.reachShiftY=_shared.dy;
+        _basis.appliedAngle=pitch+_recoil.pitch;
+        _probe.poseWrites++;
+    }
+
 }

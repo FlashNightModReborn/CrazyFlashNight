@@ -116,7 +116,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
         // capture, or synchronously call the Flash thread from inside that hook.
         internal bool RouteCapturedPointer(int x,int y,int message,uint mouseData)
         {
-            if (!Visible || IsDisposed || !IsHandleCreated) return false;
+            if (!Visible || IsDisposed || !IsHandleCreated) { _r1?.InvalidateWorldAim(); return false; }
             if(_exactForeground?.Invoke()==false) { _r1.SetForeground(false); return false; }
             IntPtr capture=_readCapture();
             if(_physicalButtons==0 && !_hudPointer.IsDragging && capture!=IntPtr.Zero && capture!=Handle)
@@ -133,6 +133,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
                 GetWindowThreadProcessId(_getFlash(),out uint flashPid);
                 if (pid!=(uint)Environment.ProcessId && pid!=flashPid) { CancelPointer("foreground_lost"); return false; }
             } else if (!owned) {
+                _r1?.InvalidateWorldAim();
                 ObserveUnroutedRelease(message, mouseData);
                 _hudPointer.Leave();
                 if (_inside) { _inside=false; Enqueue(new PointerPacket(0x2A3,Point.Empty,Point.Empty,0,0,_inputEpoch,0,_geometryVersion,NextSequence())); }
@@ -289,6 +290,9 @@ namespace CF7Launcher.Guardian.WorldCompositor
         {
             SynchronizePassiveGrant();
             if(_captureBlocked)return;
+            // Reuse the existing compositor tick/viewport mapping only while a
+            // current manual consumer is polling. A stationary cursor is valid.
+            if (_r1?.WantsWorldAimSample == true) RefreshPointer();
             int physical=_readPhysicalButtons();
             _hudPointer.ObserveReleased(physical);
             if(_awaitRelease && !_renewing && physical==0) { _awaitRelease=false;_physicalButtons=0; }
@@ -323,14 +327,22 @@ namespace CF7Launcher.Guardian.WorldCompositor
             var sink=_bridge;
             if(_exactForeground?.Invoke()==false){_r1.SetForeground(false);return;}
             IntPtr rootWindow=_getFlash();
-            if (rootWindow==IntPtr.Zero || !IsWindow(rootWindow)) { if(_openGesture!=0 || _postedButtons!=0) CancelPointer("source_gone"); return; }
+            if (rootWindow==IntPtr.Zero || !IsWindow(rootWindow)) {
+                _r1?.InvalidateWorldAim();
+                if(_openGesture!=0 || _postedButtons!=0) CancelPointer("source_gone");
+                return;
+            }
             // A rebuilt target never receives packets chosen for the old one.
             if (_inputTarget!=IntPtr.Zero && rootWindow!=_inputTarget) { CancelPointer("target_rebuilt"); return; }
             if (packet.Message==0x2A3) {
+                _r1?.InvalidateWorldAim();
                 if (_postedButtons==0) Post(new PointerPacket(0x200,Point.Empty,Point.Empty,0,0,packet.Epoch,0,packet.Geometry,packet.Sequence),new Point(-1,-1));
                 return;
             }
-            if (!Visible || !GetClientRect(rootWindow,out Rect bounds) || bounds.Right<1 || bounds.Bottom<1) return;
+            if (!Visible || !GetClientRect(rootWindow,out Rect bounds) || bounds.Right<1 || bounds.Bottom<1) {
+                _r1?.InvalidateWorldAim();
+                return;
+            }
             uint geometry=TrackGeometry(new Size(bounds.Right,bounds.Bottom));
             // In gameplay only an unheld hover can be remapped from its physical screen point.
             // Button edges and drags belong to the geometry of their pointer ticket.
@@ -363,12 +375,25 @@ namespace CF7Launcher.Guardian.WorldCompositor
                     if(!_worldClaims.TryGetValue((packet.Gesture,held & -held),out var drag))return;
                     claim=drag;
                 }
-                if(!_r1.DispatchWorldPointer(claim,WorldTarget,()=>status=sink.Send(mapped,point))) {
+                if(!_r1.DispatchWorldPointer(claim,WorldTarget,()=> {
+                    status=sink.Send(mapped,point);
+                    // Publish the read-only sample under the SAME admission lock
+                    // as Post. A concurrent geometry/revoke cannot relabel an old
+                    // point with its new pointer epoch between these operations.
+                    // _inside is current routing ownership, not the old packet's
+                    // location. A queued hover before HUD leave cannot revive aim.
+                    if(_inside && status==PointerPostStatus.Posted && packet.Message==0x200 && (packet.Flags&0x73)==0 &&
+                            WorldPointerMapper.TryMapStage(point,new Size(bounds.Right,bounds.Bottom),out var stagePoint))
+                        _r1.ObserveWorldAim(stagePoint);
+                    else _r1.InvalidateWorldAim();
+                })) {
+                    _r1.InvalidateWorldAim();
                     if(packet.Gesture!=0)CancelPointer("grant_revoked");
                     return;
                 }
             }
             if (status!=PointerPostStatus.Posted) {
+                _r1?.InvalidateWorldAim();
                 // A failed post must not leave a half-open gesture, and a local
                 // rejection is never evidence of delivery.
                 if (_openGesture!=0 || _postedButtons!=0 || down) CancelPointer("post_"+StatusName(status));
@@ -403,14 +428,16 @@ namespace CF7Launcher.Guardian.WorldCompositor
             _=>"unknown" };
         internal void RefreshPointer()
         {
-            if(!Visible || IsDisposed || _renewing || _captureBlocked) return;
+            if(!Visible || IsDisposed || _renewing || _captureBlocked) { _r1?.InvalidateWorldAim(); return; }
             Point screen=Cursor.Position;
-            if(WindowFromPoint(screen)==Handle && _hudPointer.TryRoute(0x200,screen,0,_physicalButtons!=0))LeaveFlashForHud();
-            else if(WindowFromPoint(screen)==Handle)
-                Enqueue(new PointerPacket(0x200,screen,PointToClient(screen),_physicalButtons,0,_inputEpoch,_openGesture,_geometryVersion,NextSequence()));
+            // A timer refresh has no authority beyond an observed hover. Reuse
+            // the exact foreground/capture/HUD/world gate of the hook path;
+            // WindowFromPoint alone cannot displace another native capture.
+            RouteCapturedPointer(screen.X,screen.Y,0x200,0);
         }
         private void LeaveFlashForHud()
         {
+            _r1?.InvalidateWorldAim();
             if(!_inside)return;
             _inside=false;
             Enqueue(new PointerPacket(0x2A3,Point.Empty,Point.Empty,0,0,_inputEpoch,0,_geometryVersion,NextSequence()));
