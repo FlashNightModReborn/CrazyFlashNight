@@ -45,6 +45,8 @@ $producerPaths = @(
     'tools/asloader-modules.json', 'tools/asloader-git-set.ps1',
     'tools/verify-runtime-bundle-v2.ps1', 'tools/runtime-build-common.ps1',
     'tools/runtime-build-v2-common.ps1',
+    'tools/assert-settings-compat.cs', 'tools/generate-settings-authority-schema.js',
+    'launcher/contracts/settings-authority.v2.json', 'launcher/src/Save/SettingsCanonical.Schema.cs',
     'launcher/web/modules/minigames/warlord/tools/verify-runtime.mjs'
 )
 function Assert-Cf7ProducerInputsClean {

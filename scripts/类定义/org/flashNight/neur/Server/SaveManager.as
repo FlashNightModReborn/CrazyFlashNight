@@ -6,6 +6,8 @@ import org.flashNight.arki.item.itemCollection.EquipmentInventory;
 import org.flashNight.arki.item.itemCollection.DictCollection;
 import org.flashNight.arki.item.itemCollection.InformationCollection;
 import org.flashNight.neur.Server.SettingsAuthority;
+import org.flashNight.neur.Server.SettingsCanonical;
+import org.flashNight.neur.Server.SettingsCanonicalSchema;
 import org.flashNight.arki.item.*;
 import org.flashNight.neur.Event.*;
 import org.flashNight.arki.weather.*;
@@ -345,7 +347,7 @@ class org.flashNight.neur.Server.SaveManager {
     private var _runtimeSaveSource:String;
     private static var _settingsBootstrap:Object;
     private static var _settingsContextBootstraps:Object = {};
-    private static var _settingsLegacyReadOnly:Boolean = false;
+    private static var _settingsLegacyReadOnly:Boolean = true;
     private static var _settingsContextGeneration:Number = 0;
     private static var _settingsAuthorityNamespace:String;
     private var _settingsAuthority:SettingsAuthority;
@@ -364,6 +366,8 @@ class org.flashNight.neur.Server.SaveManager {
     // lane 闭集：full / shop_partial / delete_tombstone / preload_tombstone / read_migration。
     // lane 只增不改：物理八分桶 flushAttempt/flushSuccess/flushPending/flushFalse 原样累计。
     private function flushSO(so:SharedObject, lane:String):Boolean {
+        // Final physical gate also covers frozen reward retries and re-entrant hooks.
+        if (!settingsWriteAllowed()) return false;
         var exactAttempt:Object = lane == "full" && _fullSaveAttempt != null && _fullSaveAttempt.so === so ? _fullSaveAttempt : null;
         var exactSettings:Object = exactAttempt == null ? null : exactAttempt.settings;
         var exactReward:Object = _rewardCandidate;
@@ -451,38 +455,53 @@ class org.flashNight.neur.Server.SaveManager {
             && _fullSaveAttempt.rawConfirmed === true;
     }
 
+    public static function beginSettingsAuthorityBootstrap():Void {
+        // Revoke live admission without erasing receipts, pending operations or their owner.
+        _settingsLegacyReadOnly = true;
+    }
     public static function installSettingsAuthorityBootstrap(metadata:Object):Boolean {
-        if (metadata == undefined) { _settingsLegacyReadOnly = true; return true; }
-        if (metadata.protocol !== 2 || typeof metadata.contextId != "string"
-                || typeof metadata.saveOwnerId != "string" || typeof metadata.authorityEpoch != "string"
-                || typeof metadata.originNamespaceDigest != "string" || typeof metadata.slot != "string"
+        beginSettingsAuthorityBootstrap();
+        if (!SettingsCanonical.supportsLiveMetadata(metadata) || !SettingsCanonical.isOpaque(metadata.contextId)
+                || !SettingsCanonical.isOpaque(metadata.saveOwnerId) || !SettingsCanonical.isOpaque(metadata.authorityEpoch)
+                || !SettingsCanonical.isDigest(metadata.originNamespaceDigest) || !SettingsCanonical.isValidSlot(metadata.slot)
                 || (metadata.writeAdmission != "allowed" && metadata.writeAdmission != "blocked_by_operation"
                     && metadata.writeAdmission != "blocked_by_metadata" && metadata.writeAdmission != "blocked_by_context")) return false;
         _settingsBootstrap = org.flashNight.gesh.object.PersistedSnapshot.cloneData(metadata);
+        _settingsContextBootstraps = {};
         _settingsContextBootstraps["slot." + metadata.slot] = _settingsBootstrap;
+        _settingsLegacyReadOnly = false;
         return true;
     }
     public function settingsLegacyReadOnly():Boolean { return _settingsLegacyReadOnly; }
     public static function registerSettingsDestination(metadata:Object, slot:String):Boolean {
-        if (_settingsBootstrap == null) return true;
-        if (metadata == null || metadata.protocol !== 2 || metadata.slot !== slot || metadata.writeAdmission != "allowed"
+        if (_settingsLegacyReadOnly || _settingsBootstrap == null) return false;
+        if (!SettingsCanonical.supportsLiveMetadata(metadata) || !SettingsCanonical.isValidSlot(slot)
+                || metadata.slot !== slot || metadata.writeAdmission != "allowed"
+                || !SettingsCanonical.isDigest(metadata.originNamespaceDigest)
                 || metadata.originNamespaceDigest !== _settingsBootstrap.originNamespaceDigest
-                || typeof metadata.contextId != "string" || typeof metadata.saveOwnerId != "string"
-                || typeof metadata.authorityEpoch != "string") return false;
+                || !SettingsCanonical.isOpaque(metadata.contextId) || !SettingsCanonical.isOpaque(metadata.saveOwnerId)
+                || !SettingsCanonical.isOpaque(metadata.authorityEpoch)) return false;
         _settingsContextBootstraps["slot." + slot] = org.flashNight.gesh.object.PersistedSnapshot.cloneData(metadata);
         return true;
     }
-    public function settingsProtocolV2():Boolean { return _settingsBootstrap != null && _settingsBootstrap.protocol === 2; }
+    public function settingsProtocolV2():Boolean { return !_settingsLegacyReadOnly && _settingsBootstrap != null
+        && _settingsBootstrap.protocol === SettingsCanonicalSchema.PROTOCOL; }
+    private function settingsAuthorityCurrent():Boolean {
+        return _settingsAuthority == null || (_settingsAuthority.sameOwner(_root.存档系统, String(_root.savePath))
+            && _settingsAuthority.contextId() === _settingsBootstrap.contextId
+            && _settingsAuthority.ownerId() === _settingsBootstrap.saveOwnerId
+            && _settingsAuthority.originDigest() === _settingsBootstrap.originNamespaceDigest
+            && _settingsAuthorityNamespace === _settingsBootstrap.saveOwnerId + "|" + _settingsBootstrap.authorityEpoch);
+    }
     public function settingsWriteAllowed():Boolean {
-        if (!settingsProtocolV2()) return true;
+        if (!settingsProtocolV2()) return false;
         if (_settingsBootstrap.slot !== String(_root.savePath) || _settingsBootstrap.writeAdmission != "allowed") return false;
-        if (_settingsAuthority != null && !_settingsAuthority.sameOwner(_root.存档系统, String(_root.savePath))) return false;
+        if (!settingsAuthorityCurrent()) return false;
         return _settingsAuthority == null || _settingsAuthority.writeAdmission() == "allowed";
     }
     public function getSettingsAuthority():SettingsAuthority {
         if (!settingsProtocolV2() || _settingsBootstrap.slot !== String(_root.savePath)
-                || _root.存档系统 == undefined || _settingsAuthority != null
-                && !_settingsAuthority.sameOwner(_root.存档系统, String(_root.savePath))) return null;
+                || _root.存档系统 == undefined || !settingsAuthorityCurrent()) return null;
         if (_settingsAuthority == null) {
             // Host starts a fresh VM namespace at .1 for each admitted owner.
             // Keep generations monotonic only while that exact namespace survives.
@@ -991,6 +1010,9 @@ class org.flashNight.neur.Server.SaveManager {
             mydataBefore = _root.mydata === so.data[SAVE_KEY] ? before[SAVE_KEY]
                 : org.flashNight.gesh.object.PersistedSnapshot.cloneData(_root.mydata);
         } catch (freezeBeforeError) { _saveInFlight = false; return false; }
+        // A getter/clone may re-enter Bootstrap. Do not expose a detached SO image
+        // after admission was revoked; no reward operation has started yet.
+        if (!settingsWriteAllowed()) { _saveInFlight = false; return false; }
         _rewardCandidate = {operationId:operationId, so:so, owner:_root.存档系统,
             savePath:String(_root.savePath), role:String(_root.角色名),
             before:before, mydataBefore:mydataBefore,
@@ -1092,8 +1114,10 @@ class org.flashNight.neur.Server.SaveManager {
         }
         var ok:Boolean = c.phase == "confirmed";
         if (!ok) {
+            if (!settingsWriteAllowed()) return "pending";
             try {
                 var retryImage:Object = org.flashNight.gesh.object.PersistedSnapshot.cloneData(c.after);
+                if (!settingsWriteAllowed()) return "pending";
                 installRewardImage(c.so.data, retryImage);
                 ok = flushSO(c.so, "full");
             } catch (retryError) { ok = _rewardPhysicalResult === true; }
@@ -1437,6 +1461,9 @@ class org.flashNight.neur.Server.SaveManager {
         if (_rewardCandidate != null) _rewardTiming.packMs = getTimer()-rewardPhaseStart;
         var so:SharedObject = getSO();
         var soData:Object = so.data;
+        // Packing and SO acquisition can call getters. Recheck before the first
+        // mutation: refusing only flush() leaves an in-memory image Flash can save.
+        if (!settingsWriteAllowed()) return false;
         _fullSaveAttempt = {serial:++_fullSaveSerial, so:so, owner:_root.存档系统,
             slot:String(_root.savePath), role:String(_root.角色名), generation:_dirtyGeneration,
             settings:_settingsFlushAttempt, rawConfirmed:false};
@@ -1461,6 +1488,7 @@ class org.flashNight.neur.Server.SaveManager {
             after.商城购物车 = _root.商城购物车;
             after = org.flashNight.gesh.object.PersistedSnapshot.cloneData(after);
             var exposure:Object = org.flashNight.gesh.object.PersistedSnapshot.cloneData(after);
+            if (!settingsWriteAllowed()) return false;
             exactReward.after = after;
             exactReward.saveAttempt = exactAttempt;
             exactReward.phase = "after_ready";
@@ -1616,6 +1644,7 @@ class org.flashNight.neur.Server.SaveManager {
         // （saveAll → shadow 是 tombstone 唯一安全清除路径；这里不碰 launcher tombstone）
         var safeSlot:String = (slot == undefined || slot.length == 0) ? _root.savePath : slot;
         var so:SharedObject = SharedObject.getLocal(safeSlot);
+        if (!settingsWriteAllowed()) return false;
         var flushOk:Boolean = false;
         if (so != null) {
             so.data._deleted = true;
@@ -1636,7 +1665,7 @@ class org.flashNight.neur.Server.SaveManager {
     }
 
     public function preload():Void {
-        if (!settingsWriteAllowed()) { _root._bootstrapFailed = "settings_recovery_required"; return; }
+        if (!settingsWriteAllowed()) { _root._bootstrapFailed = _settingsLegacyReadOnly ? "protocol_mismatch" : "settings_recovery_required"; return; }
         if (_rewardCandidate != null) return;
         var sm:ServerManager = ServerManager.getInstance();
         _runtimeSaveLoaded = false;
@@ -1702,6 +1731,7 @@ class org.flashNight.neur.Server.SaveManager {
             }
             if (decision == "deleted") {
                 var soDel:SharedObject = getSO();
+                if (!settingsWriteAllowed()) { _root._bootstrapFailed = _settingsLegacyReadOnly ? "protocol_mismatch" : "settings_recovery_required"; return; }
                 soDel.clear();
                 soDel.data._deleted = true;
                 var flushOk:Boolean = flushSO(soDel, "preload_tombstone");
@@ -2036,6 +2066,7 @@ class org.flashNight.neur.Server.SaveManager {
         clearPrefetch();
 
         var so:SharedObject = getSO();
+        if (!settingsWriteAllowed()) return false;
         so.clear();
 
         // P3a: 写入墓碑——防止 Launcher JSON 复活已删存档
@@ -3137,6 +3168,7 @@ class org.flashNight.neur.Server.SaveManager {
         if (!settingsWriteAllowed()) return;
         if (_rewardCandidate != null) return;
         var so:SharedObject = getSO();
+        if (!settingsWriteAllowed()) return;
         var soData:Object = so.data;
         ensureShopNode(soData);
         soData[SAVE_KEY].shop.商城购物车 = _root.商城购物车;
@@ -3158,6 +3190,7 @@ class org.flashNight.neur.Server.SaveManager {
         if (!settingsWriteAllowed()) return;
         if (_rewardCandidate != null) return;
         var so:SharedObject = getSO();
+        if (!settingsWriteAllowed()) return;
         var soData:Object = so.data;
         ensureShopNode(soData);
         soData[SAVE_KEY].shop.商城已购买物品 = _root.商城已购买物品;

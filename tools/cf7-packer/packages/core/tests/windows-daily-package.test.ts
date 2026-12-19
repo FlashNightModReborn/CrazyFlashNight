@@ -12,6 +12,7 @@ const sha = (bytes: Buffer | string) => createHash("sha256").update(bytes).diges
 const q = (s: string) => "'" + s.replace(/'/g, "''") + "'";
 let scratch: string;
 let bootstrap: Buffer;
+let managedCore: Buffer;
 function write(root: string, name: string, content: string | Buffer) {
   const file = path.join(root, name);
   fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -30,7 +31,7 @@ function fixture() { return fs.mkdtempSync(path.join(scratch, "case-")); }
 const required = [
   "CRAZYFLASHER7MercenaryEmpire.swf", "CRAZYFLASHER7MercenaryEmpire.bat", "Adobe Flash Player 20.exe",
   "config.toml", "config.xml", "crossdomain.xml", "hotkey_guard.exe",
-  "scripts/asLoader.swf", "scripts/asLoaderShared.swf", "scripts/asLoaderLogic.swf",
+  "scripts/asLoader.swf", "scripts/asLoaderShared.swf", "scripts/asLoaderLogic.swf", "scripts/asLoader.settings-compat.json",
   "data/rewards/choice-rewards.runtime.json", "fscommand/launch_rag.bat",
   "launcher/web/bootstrap.html", "launcher/web/bootstrap-main.js", "launcher/web/overlay.html",
   "launcher/web/scene-transition.html", "launcher/web/composition-help.html", "launcher/web/composition-intelligence.html",
@@ -46,7 +47,7 @@ const required = [
 ];
 function runtime(root: string, extra = false) {
   write(root, "CRAZYFLASHER7MercenaryEmpire.exe", bootstrap);
-  write(root, "runtime/CRAZYFLASHER7MercenaryEmpire.Core.dll", "fixture-core");
+  write(root, "runtime/CRAZYFLASHER7MercenaryEmpire.Core.dll", managedCore);
   write(root, "runtime/CRAZYFLASHER7MercenaryEmpire.Core.exe", "never-executed");
   if (extra) write(root, "runtime/old.dll", "retired-runtime");
   const names = ["CRAZYFLASHER7MercenaryEmpire.exe", "runtime/CRAZYFLASHER7MercenaryEmpire.Core.dll", "runtime/CRAZYFLASHER7MercenaryEmpire.Core.exe", ...(extra ? ["runtime/old.dll"] : [])].sort();
@@ -68,6 +69,32 @@ function payload(root: string) {
   write(root, "data/stages/fixture/__list__.xml", "<Stages><StageInfo><Name>stage</Name><Type>无限过图</Type></StageInfo></Stages>");
   write(root, "data/stages/fixture/stage.xml", "<StageInfo/>");
   runtime(root);
+  // Real managed metadata, synthetic CS6-origin records: this fixture exercises
+  // packaging admission and never claims a native Flash compilation.
+  const schema = fs.readFileSync(path.join(repo, "launcher/src/Save/SettingsCanonical.Schema.cs"), "utf8");
+  const contract: Record<string, string | number> = {};
+  for (const name of ["Protocol", "CanonicalSchema", "ReceiptSchema", "DigestSchema", "KeySchema"]) {
+    contract[name[0].toLowerCase() + name.slice(1)] = Number(schema.match(new RegExp(`const int ${name} = (\\d+);`))![1]);
+  }
+  contract.contractFingerprint = schema.match(/const string ContractFingerprint = "([0-9a-f]{64})"/)![1];
+  const modules = Object.fromEntries(Object.entries({resident: "asLoader.swf", shared: "asLoaderShared.swf", boot: "asLoaderLogic.swf"}).map(([name, file]) => {
+    const hash = sha(fs.readFileSync(path.join(root, "scripts", file))).toLowerCase();
+    return [name, {sha256: hash, compileOrigin: {run: "20261219T000000Z-" + "e".repeat(32), module: name,
+      sha256: hash, buildKey: "b".repeat(64), compilerErrors: 0, compilerWarnings: 0, retry32K: 0,
+      compilerSha256: "c".repeat(64), outputSha256: "d".repeat(64), consoleSha256: "e".repeat(64), effectiveInputsSha256: "f".repeat(64)}}];
+  }));
+  const compiledInput = (module: string, name: string) => {
+    const bytes = fs.readFileSync(path.join(repo, name));
+    return {module, path: name, sha256: sha(bytes).toLowerCase(),
+      textSha256: sha(bytes.toString("utf8").replace(/\r\n/g, "\n")).toLowerCase()};
+  };
+  write(root, "scripts/asLoader.settings-compat.json", JSON.stringify({schema: "cf7-asloader-settings-compatibility.v1", state: "compiled",
+    sourceSnapshotId: "a".repeat(64), contract, modules, compiledInputs: {
+      schema: compiledInput("shared", "scripts/类定义/org/flashNight/neur/Server/SettingsCanonicalSchema.as"),
+      bootstrap: compiledInput("boot", "scripts/通信/通信_fs_bootstrap.as")
+    }}));
+  write(root, "launcher/web/modules/panels-lazy-registry.js", "Panels.registerLazy('settings',['modules/settings-runtime.js'],noop);");
+  write(root, "launcher/web/modules/settings-runtime.js", "// fixture settings Web");
   const catalog = Buffer.from('{"books":[]}\n');
   const original = Buffer.from("fixture-original-swf");
   write(root, "launcher/web/assets/bookshelf/catalog.json", catalog);
@@ -95,9 +122,11 @@ function payload(root: string) {
   }));
 }
 function copyOfficial(root: string) {
-  for (const name of ["verify-runtime-bundle-v2.ps1", "runtime-build-common.ps1", "runtime-build-v2-common.ps1", "asloader-module-catalog.js", "asloader-modules.json"]) {
+  for (const name of ["verify-runtime-bundle-v2.ps1", "runtime-build-common.ps1", "runtime-build-v2-common.ps1", "asloader-module-catalog.js", "asloader-modules.json", "assert-settings-compat.cs", "generate-settings-authority-schema.js"]) {
     write(root, "tools/" + name, fs.readFileSync(path.join(repo, "tools", name)));
   }
+  for (const name of ["launcher/contracts/settings-authority.v2.json", "launcher/src/Save/SettingsCanonical.Schema.cs",
+    "scripts/类定义/org/flashNight/neur/Server/SettingsCanonicalSchema.as", "scripts/通信/通信_fs_bootstrap.as"]) write(root, name, fs.readFileSync(path.join(repo, name)));
 }
 function fixtureGit(source: string, args: string[]) {
   const result = spawnSync("git", ["-C", source, ...args], { encoding: "utf8", timeout: 15_000 });
@@ -179,6 +208,10 @@ describe.skipIf(process.platform !== "win32")("Windows 每日 ZIP 与局部升�
     const code = `using System; using System.IO; using System.Threading; public class Probe { public static int Main(string[] a) { if(a.Length!=1 || a[0]!="--verify-only") return 64; if(File.Exists("fixture-timeout")) Thread.Sleep(10000); if(File.Exists("fixture-fail")) return 23; Console.WriteLine("fixture verify-only executed"); return 0; } }`;
     ok(ps(`Add-Type -TypeDefinition ${q(code)} -OutputAssembly ${q(exe)} -OutputType ConsoleApplication`));
     bootstrap = fs.readFileSync(exe);
+    const dll = path.join(scratch, "fixture-core.dll");
+    const settingsSchema = fs.readFileSync(path.join(repo, "launcher/src/Save/SettingsCanonical.Schema.cs"), "utf8");
+    ok(ps(`Add-Type -TypeDefinition ${q(settingsSchema)} -OutputAssembly ${q(dll)} -OutputType Library`));
+    managedCore = fs.readFileSync(dll);
   }, 60_000);
   // 同步 PowerShell 探针连续阻塞事件循环时，给 Vitest 留出处理 worker 回执的机会。
   afterEach(() => new Promise<void>(resolve => setImmediate(resolve)));
@@ -189,7 +222,15 @@ describe.skipIf(process.platform !== "win32")("Windows 每日 ZIP 与局部升�
     const result = audit(f.source, f.target);
     ok(result);
     expect(text(result)).toContain("RuntimeBundleV2] OK");
-  });
+    expect(text(result)).toContain("SettingsCompatibility] OK");
+  }, 30_000);
+  it("拒绝实际旧 SWF，不允许现有 manifest 代签协议", () => {
+    const f = auditFixture();
+    write(f.target, "scripts/asLoaderLogic.swf", "old-swf");
+    const result = audit(f.source, f.target);
+    expect(result.status).not.toBe(0);
+    expect(text(result)).toContain("Actual SWF differs");
+  }, 30_000);
   it.each(["runtime/CRAZYFLASHER7MercenaryEmpire.Core.dll", "CRAZYFLASHER7MercenaryEmpire.exe"])("拒绝同大小损坏 %s", name => {
     const f = auditFixture();
     const bytes = fs.readFileSync(path.join(f.target, name)); bytes[bytes.length - 1] ^= 1;
@@ -197,7 +238,7 @@ describe.skipIf(process.platform !== "win32")("Windows 每日 ZIP 与局部升�
     const result = audit(f.source, f.target);
     expect(result.status).not.toBe(0);
     expect(text(result)).toContain("sha256");
-  });
+  }, 30_000);
   it("拒绝大小错误与多余 runtime 文件", () => {
     const f = auditFixture();
     write(f.target, "runtime/CRAZYFLASHER7MercenaryEmpire.Core.dll", "short");
@@ -206,25 +247,25 @@ describe.skipIf(process.platform !== "win32")("Windows 每日 ZIP 与局部升�
     expect(result.status).not.toBe(0);
     expect(text(result)).toContain("size");
     expect(text(result)).toContain("undeclared deployment file");
-  });
+  }, 30_000);
   it("即使包内清单自洽，也拒绝与当前仓库不同的旧 runtime", () => {
     const f = auditFixture(); runtime(f.target, true);
     const result = audit(f.source, f.target);
     expect(result.status).not.toBe(0);
     expect(text(result)).toContain("字节不同");
-  });
+  }, 30_000);
   it("拒绝 consensus 与 manifest 脱钩", () => {
     const f = auditFixture();
     const name = "config/build/runtime-release-consensus.json";
     const record = JSON.parse(fs.readFileSync(path.join(f.target, name), "utf8")); record.manifestSha256 = "0".repeat(64);
     write(f.target, name, JSON.stringify(record));
     expect(text(audit(f.source, f.target))).toContain("manifestSha256 不符");
-  });
+  }, 30_000);
   it("审计拒绝玩家状态与凭据", () => {
     const f = auditFixture(); write(f.target, "data/rag/player.json", "{}"); write(f.target, "config/.env", "fixture-only");
     const result = audit(f.source, f.target);
     expect(result.status).not.toBe(0); expect(text(result)).toContain("个人数据或凭据");
-  });
+  }, 30_000);
   function interactive(f: ReturnType<typeof installFixture>, input: string) {
     return spawnSync("powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
       path.join(f.bundle, "install.ps1"), "-FromBatch", "-GamePath", f.game],

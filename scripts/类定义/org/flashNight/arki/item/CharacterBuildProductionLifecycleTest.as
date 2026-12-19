@@ -1,4 +1,5 @@
-﻿import org.flashNight.arki.item.CharacterBuildService;
+﻿import org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture;
+import org.flashNight.arki.item.CharacterBuildService;
 import org.flashNight.arki.unit.PlayerStatRefreshCoordinator;
 import org.flashNight.arki.unit.UnitComponent.Initializer.StaticInitializer;
 import org.flashNight.arki.bullet.BulletComponent.Collider.AABBColliderFactory;
@@ -47,6 +48,7 @@ class org.flashNight.arki.item.CharacterBuildProductionLifecycleTest {
         var oldDepth:DepthManager=DepthManager.instance;
         var oldFactory:IColliderFactory=StaticInitializer.factory;
         fixture=org.flashNight.arki.item.CharacterBuildServiceTest;
+        var admissionFixture:Object = LegacySettingsAdmissionFixture.begin();
         try {
             setup(); runJointCase(); if(failed==0) runMultiSlotCase();
             var modes:Array=["visual_absent","mode_commands","host_recovery","host_tail","exit_matrix"];
@@ -72,6 +74,7 @@ class org.flashNight.arki.item.CharacterBuildProductionLifecycleTest {
         }
         catch(error) {diagnostic("exception",{error:String(error.message==undefined ? error : error.message)});check(false,"exception in "+phase);}
         finally {
+            LegacySettingsAdmissionFixture.end(admissionFixture);
             CharacterBuildService.testOnlyReset();
             if(coordinator!=null) coordinator.resetContext(null,"fixture_finished",null);
             if(world!=undefined) world.removeMovieClip();

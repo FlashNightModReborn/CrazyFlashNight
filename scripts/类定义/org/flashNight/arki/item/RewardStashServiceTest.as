@@ -1,4 +1,5 @@
-﻿import org.flashNight.arki.item.RewardStashStore;
+﻿import org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture;
+import org.flashNight.arki.item.RewardStashStore;
 import org.flashNight.arki.item.RewardStashService;
 import org.flashNight.arki.item.RewardInboxService;
 import org.flashNight.arki.item.ItemUtil;
@@ -22,12 +23,17 @@ class org.flashNight.arki.item.RewardStashServiceTest {
     public static function runAllTests():Boolean {
         passed = 0; failed = 0;
         _fixtureNonce = _root.__ownedSettingsSolConfig.slot || ("cf7_env_reward_" + new Date().getTime() + "_" + Math.floor(Math.random()*1000000000));
-        testSnapshots();
-        testStore();
-        testSummaryPurity();
-        testSaveFence();
-        testSourceTransactions();
-        testTargetedTakeAndPageFilter();
+        var admissionFixture:Object = LegacySettingsAdmissionFixture.begin();
+        try {
+            testSnapshots();
+            testStore();
+            testSummaryPurity();
+            testSaveFence();
+            testSourceTransactions();
+            testTargetedTakeAndPageFilter();
+        } finally {
+            LegacySettingsAdmissionFixture.end(admissionFixture);
+        }
         trace("RewardStashServiceTest Tests Passed: " + passed);
         trace("RewardStashServiceTest Tests Failed: " + failed);
         return failed == 0;

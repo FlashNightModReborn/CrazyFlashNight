@@ -108,6 +108,9 @@ namespace CF7Launcher.Tasks
                     Payload=(JObject)normalized.DeepClone(),Root=_authorityRoot==null ? null : (JObject)_authorityRoot.DeepClone() };
                 call.Payload["v"]=2;call.Payload["contextId"]=call.Context.ContextId;call.Payload["saveOwnerId"]=call.Owner;call.Payload["authorityEpoch"]=call.Epoch;
                 if(command=="apply") {
+                    if((normalized["settings"] as JObject)?.Count!=SettingsCanonicalSchema.Settings.Length) {
+                        if(_pendingCalls.TryRememberRejected(webId))RespondError(webId,command,panel,"invalid_settings");return;
+                    }
                     if(!SettingsCanonical.Integer(normalized["expectedRevision"],0,SettingsCanonical.MaxSafeInteger,false,out long revision)
                         || revision!=(long)_authorityState["revision"]
                         || !SettingsCanonical.TryEncode(normalized["settings"] as JObject,normalized["keys"] as JArray,false,out call.Canonical)
@@ -194,7 +197,7 @@ namespace CF7Launcher.Tasks
                 finally { lock(_lock)_authorityCalls.Remove(call.Id); } // No transport can produce a late response.
             });
         }
-        private void HandleAuthorityPendingEnded(AuthorityCall call,PanelPendingCall<PendingRequest> pending,PanelPendingCallEndReason reason)
+        private void HandleAuthorityPendingEnded(AuthorityCall call,PanelPendingCall<PendingRequest> pending,PanelPendingCallEndReason reason,string responseError=null)
         {
             lock(_lock) { if(call.Write && IsCurrentAuthorityCall(call)) { _requiresReconcile=true;_nonPreviewWritePending=false;_authorityBusy=false; } }
             if(call.Write) {
@@ -215,8 +218,28 @@ namespace CF7Launcher.Tasks
                     });
                 }
             }
-            if(reason!=PanelPendingCallEndReason.Cleared && !_disposed)PostAuthorityError(call,reason==PanelPendingCallEndReason.Timeout ? "timeout" : "delivery_unknown");
+            if(reason!=PanelPendingCallEndReason.Cleared && !_disposed) {
+                // Only apply/save dispatched a durable intent. A failed observation must
+                // neither invent one nor conceal an older operation's existing hold.
+                string error=call.Write ? (reason==PanelPendingCallEndReason.Timeout ? "timeout" : "delivery_unknown")
+                    : responseError ?? (call.Command is "snapshot" or "reconcile"
+                        ? (reason==PanelPendingCallEndReason.Timeout ? "read_timeout" : "read_failed")
+                        : call.Command=="cancel" ? "audio_restore_unconfirmed" : "audio_preview_unconfirmed");
+                PostAuthorityError(call,error);
+            }
             if(!call.Write)lock(_lock)_authorityCalls.Remove(call.Id);
+        }
+        private bool CanReconcileAuthorityLocked()
+        {
+            // Derived from the journal bound by the existing recovery owner. This is
+            // a Web capability, not a new receipt or another persistent state latch.
+            return _settingsContext!=null && _authorityRoot!=null
+                && (string)_authorityRoot["contextId"]==_settingsContext.ContextId
+                && (string)_authorityRoot["saveOwnerId"]==_authorityOwner
+                && SettingsCanonical.IsOpaque((string)_authorityRoot["operationToken"])
+                && SettingsCanonical.IsOpaque((string)_authorityRoot["sourceAuthorityEpoch"])
+                && SettingsCanonical.IsOpaque((string)_authorityRoot["currentAttempt"]?["saveAttemptId"])
+                && SettingsCanonical.IsDigest((string)_authorityRoot["originMutationRequestDigest"]);
         }
         private bool SendAuthorityGate(AuthorityCall call,string admission)
         {
@@ -249,10 +272,14 @@ namespace CF7Launcher.Tasks
                     ["error"]=error,["resolution"]=root==null ? "none" : knownApplied ? "applied" : "unresolved" };
                 response=BuildError(call.WebId,call.Command,call.Panel,error);response["v"]=2;response["operation"]=call.Command;
                 response["contextId"]=call.Context.ContextId;response["saveOwnerId"]=call.Owner;response["authorityEpoch"]=call.Epoch;
-                response["requiresReconcile"]=call.Write || _requiresReconcile;
-                response["writeAdmission"]=_metadataBlocked ? "blocked_by_metadata" : "blocked_by_operation";
-                response["state"]=_authoritySnapshot!=null && IsCurrentAuthorityCall(call) ? _authorityState?.DeepClone() : JValue.CreateNull();
-                if(response["state"] is JObject state)state["needsSaveRetry"]=false;
+                bool current=IsCurrentAuthorityCall(call);
+                bool blocked=call.Write || _requiresReconcile || _authorityBusy || _authorityControlPending;
+                response["requiresReconcile"]=call.Write || current && _requiresReconcile;
+                response["writeAdmission"]=!current || !_backendV2 ? "blocked_by_context" : _metadataBlocked ? "blocked_by_metadata"
+                    : blocked ? "blocked_by_operation" : _authorityState==null ? "blocked_by_context" : "allowed";
+                response["reconcileAvailable"]=current && CanReconcileAuthorityLocked();
+                response["state"]=call.Command!="snapshot" && _authoritySnapshot!=null && current ? _authorityState?.DeepClone() : JValue.CreateNull();
+                if(response["state"] is JObject state && (string)response["writeAdmission"]!="allowed")state["needsSaveRetry"]=false;
                 response["snapshot"]=response["state"].Type==JTokenType.Null ? JValue.CreateNull() : _authoritySnapshot.DeepClone();
                 response["outcome"]=outcome;response["warnings"]=new JArray("current_authority_unavailable");
             }
@@ -262,9 +289,14 @@ namespace CF7Launcher.Tasks
         {
             AuthorityCall call;
             lock(_lock)if(!_authorityCalls.TryGetValue(id,out call))return false;
-            if(!SettingsV2Response.TryParse(message,call.Command,out var parsed) || parsed.Context!=call.Context.ContextId || parsed.Owner!=call.Owner
-                || (call.Command=="snapshot" ? !ValidAuthorityEpoch(parsed.Epoch,call.EpochPrefix) : parsed.Epoch!=call.Epoch)) {
-                if(_pendingCalls.TryComplete(id,out var malformed))HandleAuthorityPendingEnded(call,malformed,PanelPendingCallEndReason.DeliveryUnknown);
+            bool valid=SettingsV2Response.TryParse(message,call.Command,out var parsed,out string responseError);
+            if(valid && (parsed.Context!=call.Context.ContextId || parsed.Owner!=call.Owner
+                || (call.Command=="snapshot" ? !ValidAuthorityEpoch(parsed.Epoch,call.EpochPrefix) : parsed.Epoch!=call.Epoch))) {
+                valid=false;responseError="context_changed";
+            }
+            if(!valid) {
+                LogManager.Log("[SettingsTask] authority response rejected cmd="+call.Command+" error="+responseError);
+                if(_pendingCalls.TryComplete(id,out var malformed))HandleAuthorityPendingEnded(call,malformed,PanelPendingCallEndReason.DeliveryUnknown,responseError);
                 return true;
             }
             if(call.Write || call.Command=="reconcile") {
@@ -330,13 +362,16 @@ namespace CF7Launcher.Tasks
                         if(call.Command=="snapshot" && parsed.Envelope["holdActive"]?.Type==JTokenType.Boolean
                             && !(bool)parsed.Envelope["holdActive"] && !_metadataBlocked && !_requiresReconcile)_authorityControlPending=false;
                         if((call.Write || call.Command=="reconcile") && metadataOk && !parsed.RequiresReconcile)_requiresReconcile=false;
-                        else _requiresReconcile|=parsed.RequiresReconcile;
+                        else if(!(call.Command=="snapshot" && !parsed.Success && parsed.WriteAdmission=="blocked_by_context"
+                            && (string)parsed.Outcome["applyState"]=="none" && !CanReconcileAuthorityLocked()))
+                            _requiresReconcile|=parsed.RequiresReconcile;
                     }
                     var web=(JObject)parsed.Envelope.DeepClone();web.Remove("task");web["type"]="panel_resp";web["panel"]="settings";web["domain"]="settings";
                     web["cmd"]=call.Command;web["callId"]=call.WebId;web["panelInstanceId"]=call.Panel;
                     if(call.Command is "snapshot" or "reconcile")web["hostPrefs"]=BuildHostPrefs();
                     lock(_lock)if(IsCurrentAuthorityCall(call)) {
                         web["requiresReconcile"]=_requiresReconcile;
+                        web["reconcileAvailable"]=CanReconcileAuthorityLocked();
                         if(_metadataBlocked)web["writeAdmission"]="blocked_by_metadata";
                         else if(_requiresReconcile)web["writeAdmission"]="blocked_by_operation";
                         else if(_authorityControlPending)web["writeAdmission"]="blocked_by_operation";

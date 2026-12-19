@@ -218,7 +218,7 @@ namespace CF7Launcher.Tasks
                 return;
             }
             if(_authorityConfigured && !_backendV2 && (cmd is "apply" or "save" or "preview" or "reconcile")) {
-                RejectAndRemember(callId,cmd,requestedInstance,"settings_protocol_required");return;
+                RejectAndRemember(callId,cmd,requestedInstance,"protocol_mismatch");return;
             }
             if(_authorityConfigured && _backendV2 && (cmd is "snapshot" or "preview" or "apply" or "save" or "cancel" or "reconcile")) {
                 HandleAuthorityRequest(callId,cmd,requestedInstance,action,normalized,isWrite);
@@ -1194,9 +1194,9 @@ namespace CF7Launcher.Tasks
                 pendingCall.WebCallId,
                 entry.WebCmd,
                 entry.PanelInstanceId,
-                reason == PanelPendingCallEndReason.Timeout
-                    ? "timeout"
-                    : "delivery_unknown");
+                entry.WebCmd=="snapshot"
+                    ? (reason==PanelPendingCallEndReason.Timeout ? "read_timeout" : "read_failed")
+                    : reason == PanelPendingCallEndReason.Timeout ? "timeout" : "delivery_unknown");
             if ((reason == PanelPendingCallEndReason.Timeout
                     || reason == PanelPendingCallEndReason.DeliveryUnknown)
                 && IsReconcileRequiredWrite(entry))

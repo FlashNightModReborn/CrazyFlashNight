@@ -330,7 +330,7 @@
         _dirtyBadge = node('span', 'settings-dirty-badge', '');
         _dirtyBadge.hidden = true;
         footerMeta.appendChild(_dirtyBadge);
-        _persistenceStatus = node('div', 'settings-persistence-status', '正在读取保存确认…');
+        _persistenceStatus = node('div', 'settings-persistence-status', '正在读取游戏设置…');
         _persistenceStatus.setAttribute('role', 'status');
         _persistenceStatus.setAttribute('aria-live', 'polite');
         footerMeta.appendChild(_persistenceStatus);
@@ -369,8 +369,8 @@
             var model = SettingsRuntime.normalizeSnapshot(response);
             if (!model) {
                 setStatus(_requiresReconcile
-                    ? '游戏设置读取失败，修改仍保持锁定：' + errorText(response && response.error)
-                    : '读取失败：' + errorText(response && response.error), 'error');
+                    ? '游戏设置读取失败，修改仍保持锁定：' + errorText(response && response.error, 'snapshot')
+                    : '读取失败：' + errorText(response && response.error, 'snapshot'), 'error');
                 renderCurrentTab();
                 refreshFooter();
                 return;
@@ -449,9 +449,12 @@
     function adoptAuthority(response) {
         _authority = SettingsRuntime.reduceAuthority(_authority, response);
         if (_authority) _requiresReconcile = _authority.requiresReconcile;
+        if(response && (response.error==='protocol_mismatch' || response.error==='settings_protocol_required'))_readOnlyProtocol=true;
+        else if(response && response.v===2 && response.success===true && response.cmd==='snapshot')_readOnlyProtocol=false;
     }
     function requestReconcile() {
         if (_busy) return;
+        if (!SettingsRuntime.persistenceView(_authority).canReconcile) { requestSnapshot(); return; }
         _busy = true;
         refreshFooter();
         setStatus('正在核对上次操作与保存结果…', 'loading');
@@ -504,11 +507,14 @@
         retireKeySearchFocus();
         clear(_content);
         if (_requiresReconcile) {
+            var canReconcile = SettingsRuntime.persistenceView(_authority).canReconcile;
             var reconcile = node('div', 'settings-empty');
-            reconcile.appendChild(node('h2', '', '上次保存结果待确认'));
-            reconcile.appendChild(node('p', '', '设置可能还没保存完成，请重新读取并确认上次保存结果后再修改。'));
-            var retry = button('重新读取设置', 'settings-button primary', function() {
-                if (_authority) requestReconcile();
+            reconcile.appendChild(node('h2', '', canReconcile ? '上次保存结果待确认' : '保存入口暂不可用'));
+            reconcile.appendChild(node('p', '', canReconcile
+                ? '设置可能还没保存完成，请核对上次保存结果后再修改。'
+                : '暂时无法确认当前设置，请重新同步；已有保存保护会继续保留。'));
+            var retry = button(canReconcile ? '核对状态' : '重新同步', 'settings-button primary', function() {
+                if (canReconcile) requestReconcile();
                 else requestSnapshot('正在重新读取并确认游戏设置；不会自动重复保存。');
             });
             retry.disabled = _busy;
@@ -518,8 +524,10 @@
         }
         if (!_snapshot || !_draft) {
             var empty = node('div', 'settings-empty');
-            empty.appendChild(node('h2', '', '设置暂不可用'));
-            empty.appendChild(node('p', '', '请确认游戏已完成读档，然后重试同步。'));
+            empty.appendChild(node('h2', '', _readOnlyProtocol ? '版本尚未配套' : '设置暂不可用'));
+            empty.appendChild(node('p', '', _readOnlyProtocol
+                ? '请等待更新配套完成后重启游戏，再重新同步设置。'
+                : '请确认游戏已完成读档，然后重试同步。'));
             empty.appendChild(button('重新同步', 'settings-button primary', requestSnapshot));
             _content.appendChild(empty);
             return;
@@ -2804,7 +2812,7 @@
                 } else if (response && response.requiresReconcile === true) {
                     reconcileUnknownWrite('关闭前试听恢复结果还不确定，正在重新读取游戏设置；面板保持打开。');
                 } else {
-                    setStatus('关闭前恢复试听失败：' + errorText(response && response.error), 'error');
+                    setStatus('关闭前恢复试听失败：' + errorText(response && response.error, 'cancel'), 'error');
                     refreshFooter();
                 }
             });
@@ -2996,8 +3004,11 @@
                 _previewActive = true;
                 if (sample === 'sfx') setStatus('已播放试听音效。', 'ready');
             } else {
-                setStatus('试听失败：' + errorText(response && response.error), 'error');
+                if(response && (response.previewActive===true || ['audio_preview_unconfirmed','timeout','client_timeout',
+                    'delivery_unknown','malformed_response'].indexOf(response.error)>=0))_previewActive=true;
+                setStatus('试听失败：' + errorText(response && response.error, 'preview'), 'error');
             }
+            refreshFooter();
         });
     }
 
@@ -3075,7 +3086,7 @@
                 reconcileUnknownWrite('还不确定试听音量是否恢复，正在重新读取游戏设置；面板保持打开。');
                 return;
             } else {
-                setStatus('恢复试听音量失败：' + errorText(response && response.error), 'error');
+                setStatus('恢复试听音量失败：' + errorText(response && response.error, 'cancel'), 'error');
             }
             renderCurrentTab();
             refreshFooter();
@@ -3180,8 +3191,9 @@
                 _dirtyBadge.hidden = true;
             }
         }
-        if (_persistenceStatus && _snapshot) _persistenceStatus.textContent = persistence.text;
-        if (_persistenceStatus && _readOnlyProtocol) _persistenceStatus.textContent = '当前版本仅支持查看设置，未提供保存确认。';
+        if (_persistenceStatus) _persistenceStatus.textContent = _authority || _snapshot ? persistence.text
+            : _busy ? '正在读取游戏设置…' : '尚未读取游戏设置。';
+        if (_persistenceStatus && _readOnlyProtocol) _persistenceStatus.textContent = '版本尚未配套，暂不能修改游戏设置。';
         if (_reconcileButton) {
             _reconcileButton.hidden = !persistence.canReconcile;
             _reconcileButton.disabled = _busy;
@@ -3203,7 +3215,14 @@
         }[value] || value;
     }
 
-    function errorText(error) {
+    function errorText(error, command) {
+        // Older Hosts and browser timeouts may still use generic transport codes.
+        // A read has no save outcome; audio restore retains its own visible retry.
+        if(command==='snapshot') {
+            if(error==='timeout' || error==='client_timeout')error='read_timeout';
+            else if(error==='delivery_unknown')error='read_failed';
+        } else if(command==='cancel' && (error==='timeout' || error==='client_timeout' || error==='delivery_unknown'))error='audio_restore_unconfirmed';
+        else if(command==='preview' && (error==='timeout' || error==='client_timeout' || error==='delivery_unknown'))error='audio_preview_unconfirmed';
         var known = {
             reconcile_required: '请先重新读取游戏设置',
             invalid_payload: '请求内容无效',

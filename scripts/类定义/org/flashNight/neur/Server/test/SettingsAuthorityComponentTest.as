@@ -30,6 +30,47 @@ class org.flashNight.neur.Server.test.SettingsAuthorityComponentTest {
         settings.levelUpPolicy = "immediate";
         return {settings:settings, keys:keys};
     }
+    private static function withContract(value:Object):Object {
+        value.canonicalSchema=SettingsCanonicalSchema.CANONICAL_SCHEMA;
+        value.receiptSchema=SettingsCanonicalSchema.RECEIPT_SCHEMA;
+        value.digestSchema=SettingsCanonicalSchema.DIGEST_SCHEMA;
+        value.keySchema=SettingsCanonicalSchema.KEY_SCHEMA;
+        value.contractFingerprint=SettingsCanonicalSchema.CONTRACT_FINGERPRINT;
+        return value;
+    }
+    private static function testProtocolGate(manager:SaveManager):Void {
+        check(!SaveManager.installSettingsAuthorityBootstrap(undefined) && !manager.settingsWriteAllowed(),
+            "missing handshake rejects ordinary writers before any SOL access");
+        var m:Object=manager;
+        var flushes:Number=0;
+        var fake:Object={flush:function():Boolean {flushes++;return true;}};
+        check(!m.flushSO(fake,"full") && flushes==0,"physical flush cannot bypass protocol admission");
+        check(!m._doSaveAll("durable"),"ordinary save refuses incompatible protocol before packing");
+        check(!manager.beginRewardCommit("op.blocked",null,null),"reward begin refuses incompatible protocol");
+        check(!manager.newCharacter() && !manager.deleteSlot(),"creation and deletion cannot bypass protocol gate");
+        check(!manager.replacePlayerContext("other",{},null),"slot replacement cannot bypass protocol gate");
+        check(!SaveManager.registerSettingsDestination({},"other"),"destination cannot confer missing admission");
+        var metadata:Object=withContract({protocol:2,contextId:"ctx.gate",saveOwnerId:"owner.gate",authorityEpoch:"vm.gate",
+            originNamespaceDigest:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            slot:_root.savePath,writeAdmission:"allowed"});
+        check(SaveManager.installSettingsAuthorityBootstrap(metadata) && manager.settingsWriteAllowed(),"matching capability admits current source");
+        metadata.canonicalSchema=99;
+        check(!SaveManager.installSettingsAuthorityBootstrap(metadata) && !manager.settingsWriteAllowed(),"future capability revokes old admission");
+        metadata.canonicalSchema=SettingsCanonicalSchema.CANONICAL_SCHEMA;metadata.contractFingerprint="wrong";
+        check(!SaveManager.installSettingsAuthorityBootstrap(metadata) && !manager.settingsWriteAllowed(),"same version field drift revokes old admission");
+        metadata.contractFingerprint=SettingsCanonicalSchema.CONTRACT_FINGERPRINT;
+        metadata.contextId="";
+        check(!SaveManager.installSettingsAuthorityBootstrap(metadata) && !manager.settingsWriteAllowed(),"empty contextId cannot obtain admission");
+        metadata.contextId="ctx.gate";metadata.saveOwnerId="";
+        check(!SaveManager.installSettingsAuthorityBootstrap(metadata) && !manager.settingsWriteAllowed(),"empty saveOwnerId cannot obtain admission");
+        metadata.saveOwnerId="owner.gate";metadata.authorityEpoch="";
+        check(!SaveManager.installSettingsAuthorityBootstrap(metadata) && !manager.settingsWriteAllowed(),"empty authorityEpoch cannot obtain admission");
+        metadata.authorityEpoch="vm.gate";metadata.originNamespaceDigest="not-a-digest";
+        check(!SaveManager.installSettingsAuthorityBootstrap(metadata) && !manager.settingsWriteAllowed(),"malformed originNamespaceDigest cannot obtain admission");
+        metadata.originNamespaceDigest="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+        metadata.slot="";
+        check(!SaveManager.installSettingsAuthorityBootstrap(metadata) && !manager.settingsWriteAllowed(),"empty slot cannot obtain admission");
+    }
     public static function runAllTests():Void {
         passed=0; failed=0;
         var v:Object=sample();
@@ -51,6 +92,7 @@ class org.flashNight.neur.Server.test.SettingsAuthorityComponentTest {
             getPlayMode:function():String {return this.playMode;},setJukeboxOverride:function(n:Boolean):Void {this.jukeboxOverride=n;},
             setTrueRandom:function(n:Boolean):Void {this.trueRandom=n;},setPlayMode:function(n:String):Void {this.playMode=n;},playSound:function():Void {}};
         var manager:SaveManager=SaveManager.getInstance();
+        testProtocolGate(manager);
         // Upgrade preference admission is deliberately separate from growth settlement.
         var originalGrowth:Function = _root.主角是否升级;
         var growthCalls:Number = 0;
@@ -66,9 +108,9 @@ class org.flashNight.neur.Server.test.SettingsAuthorityComponentTest {
         _root.主角是否升级 = originalGrowth;
         manager.clearPendingSettingsMigration();
         manager._configureSaveFlowForTest({saveInFlight:false});
-        check(SaveManager.installSettingsAuthorityBootstrap({protocol:2,contextId:"ctx.fixture",saveOwnerId:"owner.fixture",
+        check(SaveManager.installSettingsAuthorityBootstrap(withContract({protocol:2,contextId:"ctx.fixture",saveOwnerId:"owner.fixture",
             authorityEpoch:"vm.fixture",originNamespaceDigest:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-            slot:_root.savePath,writeAdmission:"allowed"}),"trusted metadata installed before authority");
+            slot:_root.savePath,writeAdmission:"allowed"})),"trusted metadata installed before authority");
         var params:Object={v:2,contextId:"ctx.fixture",saveOwnerId:"owner.fixture",authorityEpoch:"vm.fixture.1"};
         var wire:Object;
         _root.server={sendSocketMessage:function(text:String):Void {wire=new LiteJSON().parse(text);}};
@@ -102,12 +144,14 @@ class org.flashNight.neur.Server.test.SettingsAuthorityComponentTest {
         var firstOwner:Object=_root.存档系统;
         var firstSlot:String=_root.savePath;
         var firstAuthority:Object=manager.getSettingsAuthority();
+        var saveClass:Object=SaveManager;
+        var firstNamespace:String=saveClass._settingsAuthorityNamespace;
         var managerState:Object=manager;
         _root.savePath="bookrun_fixture"; _root.存档系统={dirtyMark:false};
         managerState._settingsAuthority=null;
-        SaveManager.installSettingsAuthorityBootstrap({protocol:2,contextId:"ctx.book",saveOwnerId:"owner.book",
+        SaveManager.installSettingsAuthorityBootstrap(withContract({protocol:2,contextId:"ctx.book",saveOwnerId:"owner.book",
             authorityEpoch:"vm.book",originNamespaceDigest:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-            slot:_root.savePath,writeAdmission:"allowed"});
+            slot:_root.savePath,writeAdmission:"allowed"}));
         var bookParams:Object={v:2,contextId:"ctx.book",saveOwnerId:"owner.book",authorityEpoch:"vm.book.1"};
         check(GameSettingsPanelService.execute("snapshot",bookParams).success,
             "fresh character namespace accepts Host's first generation");
@@ -117,15 +161,16 @@ class org.flashNight.neur.Server.test.SettingsAuthorityComponentTest {
             && !GameSettingsPanelService.execute("snapshot",bookParams).success,
             "same owner namespace still rejects a retired generation");
         _root.savePath=firstSlot; _root.存档系统={dirtyMark:false}; managerState._settingsAuthority=null;
-        SaveManager.installSettingsAuthorityBootstrap({protocol:2,contextId:"ctx.return",saveOwnerId:"owner.return",
+        SaveManager.installSettingsAuthorityBootstrap(withContract({protocol:2,contextId:"ctx.return",saveOwnerId:"owner.return",
             authorityEpoch:"vm.return",originNamespaceDigest:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-            slot:_root.savePath,writeAdmission:"allowed"});
+            slot:_root.savePath,writeAdmission:"allowed"}));
         check(GameSettingsPanelService.execute("snapshot",{v:2,contextId:"ctx.return",saveOwnerId:"owner.return",
             authorityEpoch:"vm.return.1"}).success,"returning original character gets the new owner's first generation");
         _root.存档系统=firstOwner; managerState._settingsAuthority=firstAuthority;
-        SaveManager.installSettingsAuthorityBootstrap({protocol:2,contextId:"ctx.fixture",saveOwnerId:"owner.fixture",
+        saveClass._settingsAuthorityNamespace=firstNamespace;
+        SaveManager.installSettingsAuthorityBootstrap(withContract({protocol:2,contextId:"ctx.fixture",saveOwnerId:"owner.fixture",
             authorityEpoch:"vm.fixture",originNamespaceDigest:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-            slot:firstSlot,writeAdmission:"allowed"});
+            slot:firstSlot,writeAdmission:"allowed"}));
         var keys:Array=[];
         for(var i:Number=0;i<v.keys.length;i++)keys.push({id:v.keys[i][1],keyCode:v.keys[i][2]});
         v.settings.setGlobalVolume=43;

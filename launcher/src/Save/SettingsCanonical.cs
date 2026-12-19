@@ -17,6 +17,22 @@ namespace CF7Launcher.Save
         private static readonly Regex Hex=new("\\A[0-9a-f]{64}\\z",RegexOptions.CultureInvariant);
         internal static bool IsOpaque(string value)=>value!=null && Opaque.IsMatch(value);
         internal static bool IsDigest(string value)=>value!=null && Hex.IsMatch(value);
+        // Live writers must agree on the entire current projection. Legacy 14-field cold
+        // receipts continue through TryEncode below, retaining their original bytes.
+        internal static bool SupportsLiveProtocol(JObject payload)
+        {
+            if(payload?["settingsProtocolVersions"] is not JArray versions || versions.Count is <1 or >4
+                || !Integer(payload["settingsCanonicalSchema"],SettingsCanonicalSchema.CanonicalSchema,SettingsCanonicalSchema.CanonicalSchema,false,out _)
+                || !Integer(payload["settingsReceiptSchema"],SettingsCanonicalSchema.ReceiptSchema,SettingsCanonicalSchema.ReceiptSchema,false,out _)
+                || !Integer(payload["settingsDigestSchema"],SettingsCanonicalSchema.DigestSchema,SettingsCanonicalSchema.DigestSchema,false,out _)
+                || !Integer(payload["settingsKeySchema"],SettingsCanonicalSchema.KeySchema,SettingsCanonicalSchema.KeySchema,false,out _)
+                || payload["settingsContractFingerprint"]?.Type!=JTokenType.String
+                || (string)payload["settingsContractFingerprint"]!=SettingsCanonicalSchema.ContractFingerprint)return false;
+            var seen=new HashSet<long>();
+            foreach(var version in versions)
+                if(!Integer(version,1,SettingsCanonicalSchema.Protocol,false,out long parsed) || !seen.Add(parsed))return false;
+            return seen.Contains(SettingsCanonicalSchema.Protocol);
+        }
         internal static string Digest(string canonical)=>Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(canonical))).ToLowerInvariant();
         internal static bool Integer(JToken value,long minimum,long maximum,bool rawAmf,out long number)
         {

@@ -63,8 +63,10 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         _passed = 0;
         _failed = 0;
         trace("=== StageRunSessionTest start ===");
+        var settingsAdmission:Object = org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.begin();
         backupWorld();
         installMetadata();
+        try {
 
         testStageClearHistory();
         testOutcomeLifeAndFrameClock();
@@ -130,8 +132,10 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         StageAdmissionHostTestFixture.restore();
         testArenaDeferredLoadAuthority();
         testSoftlockObservationOwnerIsReadOnly();
-
-        restoreWorld();
+        } finally {
+            restoreWorld();
+            org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.end(settingsAdmission);
+        }
         trace("StageRunSessionTest Tests Passed: " + _passed);
         trace("StageRunSessionTest Tests Failed: " + _failed);
         trace("=== StageRunSessionTest end ===");

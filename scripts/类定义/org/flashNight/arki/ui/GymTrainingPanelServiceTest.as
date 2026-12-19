@@ -1,4 +1,5 @@
-﻿import org.flashNight.arki.ui.GymTrainingPanelService;
+﻿import org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture;
+import org.flashNight.arki.ui.GymTrainingPanelService;
 
 /** 健身付费边界的 TestLoader 回归；所有存档、货币播报均为内存替身。 */
 class org.flashNight.arki.ui.GymTrainingPanelServiceTest {
@@ -8,6 +9,7 @@ class org.flashNight.arki.ui.GymTrainingPanelServiceTest {
     public static function runAllTests():Void {
         passed = 0; failed = 0;
         var saved:Object = capture();
+        var admissionFixture:Object = LegacySettingsAdmissionFixture.begin();
         try {
             testAppearanceOnOpenWire();
             testStartCancelAndClock();
@@ -23,6 +25,7 @@ class org.flashNight.arki.ui.GymTrainingPanelServiceTest {
             failed++;
             trace("[FAIL] GymTraining: unexpected exception: " + error.message);
         } finally {
+            LegacySettingsAdmissionFixture.end(admissionFixture);
             restore(saved);
             GymTrainingPanelService._resetForTests();
         }
