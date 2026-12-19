@@ -207,6 +207,17 @@ const TOOLS = [
     }
   },
   {
+    name: 'cf7_combat_hit_ledger',
+    description: 'Read the existing detached Host hit-number ledger for the active isolated combat session.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        offset: { type: 'integer', minimum: 0 },
+        limit: { type: 'integer', minimum: 1, maximum: 100 }
+      }
+    }
+  },
+  {
     name: 'cf7_wait_for',
     description: 'Zero-polling await on host event watermark (panel_changed, panel_closed, launch_state, archive_shadow_saved, scene_transition, as2_*).',
     inputSchema: {
@@ -283,6 +294,8 @@ function createMcpServer({ projectRoot, orchestrator } = {}) {
         return await orch.worldSnapshot(args);
       case 'cf7_world_act':
         return await orch.worldAct(args);
+      case 'cf7_combat_hit_ledger':
+        return await orch.hitLedger(args);
       case 'cf7_wait_for':
         return await orch.waitFor(args);
       case 'cf7_logs_query':

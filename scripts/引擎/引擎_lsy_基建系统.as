@@ -1,11 +1,23 @@
 ﻿if(_root.基建系统 == null) _root.基建系统 = new Object();
 _root.基建系统.infrastructure = new Object();
+_root.基建系统._stageTargets = [];
 
 // 进场与实物基建共用发现权威；重复进入或已升级时保留已有等级。
 _root.基建系统.发现项目 = function(key:String):Void{
     if (this.dict[key] == null || this.infrastructure == null || this.infrastructure[key] != null) return;
     this.infrastructure[key] = 0;
     if (typeof _root.发布消息 == "function") _root.发布消息("发现新的基建项目：" + key);
+}
+
+_root.基建系统.清理失效基建元件 = function():Void{
+	var list:Array = this._stageTargets;
+	if(!(list instanceof Array)) return;
+	for(var i:Number = list.length - 1; i >= 0; i--){
+		var mc = list[i];
+		if(mc == null || mc._parent == undefined || mc.基建项目 == undefined){
+			list.splice(i, 1);
+		}
+	}
 }
 
 _root.基建系统.初始化基建元件 = function(target:MovieClip, key:String, args:Array):Void{
@@ -17,6 +29,18 @@ _root.基建系统.初始化基建元件 = function(target:MovieClip, key:String
     // });
 	target.基建项目 = key;
 	target.基建等级列表 = args.length > 0 ? args : null;
+	if(target.基建等级列表 != null){
+		if(!(this._stageTargets instanceof Array)) this._stageTargets = [];
+		this.清理失效基建元件();
+		var exists:Boolean = false;
+		for(var ti:Number = 0; ti < this._stageTargets.length; ti++){
+			if(this._stageTargets[ti] === target){
+				exists = true;
+				break;
+			}
+		}
+		if(!exists) this._stageTargets.push(target);
+	}
 	this.发现项目(key);
 	_root.基建系统.更新基建元件(target);
 }
@@ -31,6 +55,21 @@ _root.基建系统.更新基建元件 = function(target:MovieClip):Void{
 	}else{
 		target._visible = true;
 		target.gotoAndStop(frame); // 否则，跳转到指定的帧
+	}
+}
+
+_root.基建系统.刷新场景基建元件 = function(key:String):Void{
+	var list:Array = this._stageTargets;
+	if(!(list instanceof Array) || list.length == 0) return;
+	for(var i:Number = list.length - 1; i >= 0; i--){
+		var mc = list[i];
+		if(mc == null || mc._parent == undefined || mc.基建项目 == undefined){
+			list.splice(i, 1);
+			continue;
+		}
+		if(key == undefined || key == "" || mc.基建项目 == key){
+			this.更新基建元件(mc);
+		}
 	}
 }
 
@@ -256,8 +295,27 @@ _root.gameCommands["tabletInfraUpgrade"] = function(params:Object):Void{
 		throw assetError;
 	}
 	_root.发布消息(name + " 升级至 " + infraMap[name] + " 级");
-	if(_root.天气系统 != undefined && typeof _root.天气系统.requestRefresh == "function"){
-		_root.天气系统.requestRefresh();
+	// 以下均为提交后的可选场景/任务/天气投影，各自隔离异常，避免吞掉平板回执导致 DeliveryUnknown。
+	try {
+		if(typeof sys.刷新场景基建元件 == "function"){
+			sys.刷新场景基建元件(name);
+		}
+	} catch(stageRefreshError) {
+		trace("[tabletInfraUpgrade] stage refresh failed: " + stageRefreshError);
+	}
+	try {
+		if(typeof _root.是否达成任务检测 == "function"){
+			_root.是否达成任务检测();
+		}
+	} catch(taskDetectError) {
+		trace("[tabletInfraUpgrade] task completion detect failed: " + taskDetectError);
+	}
+	try {
+		if(_root.天气系统 != undefined && typeof _root.天气系统.requestRefresh == "function"){
+			_root.天气系统.requestRefresh();
+		}
+	} catch(weatherRefreshError) {
+		trace("[tabletInfraUpgrade] weather refresh failed: " + weatherRefreshError);
 	}
 	_root.平板回执(params, {task:"tablet_response", success:true, name:name, level:infraMap[name],
 		infrastructure:_root.平板基建等级快照(),

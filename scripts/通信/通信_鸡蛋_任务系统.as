@@ -156,6 +156,34 @@ _root.修复错位的任务存档 = function():Void {
     trace("[任务存档修复] 抢救 " + 抢救数 + " / 清理 " + 错位键.length);
 };
 
+// 任务条件引用 infraLevel 时，自动将对应基建项目纳入已发现列表：
+// 接取新任务走 _root.基建系统.发现项目（带提示，AddTask 已标脏）；
+// 读档完整性检查走静默补齐（不弹提示、不额外改 dirtyMark，兼容已接任务旧档）。
+_root.同步任务基建发现 = function(taskData:Object, silent:Boolean):Void {
+    if (taskData == null || !(taskData.conditions instanceof Array) || taskData.conditions.length == 0) {
+        return;
+    }
+    var infraSys:Object = _root.基建系统;
+    if (infraSys == undefined || infraSys.dict == undefined || infraSys.infrastructure == undefined) {
+        return;
+    }
+    for (var ci:Number = 0; ci < taskData.conditions.length; ci++) {
+        var cond:Object = taskData.conditions[ci];
+        if (cond != null && cond.type == "infraLevel" && cond.params != undefined && cond.params.name != undefined) {
+            var infraKey:String = String(cond.params.name);
+            if (infraKey.length > 0 && infraSys.dict[infraKey] != null && infraSys.infrastructure[infraKey] == null) {
+                if (silent === true) {
+                    infraSys.infrastructure[infraKey] = 0;
+                } else if (typeof infraSys.发现项目 == "function") {
+                    infraSys.发现项目(infraKey);
+                } else {
+                    infraSys.infrastructure[infraKey] = 0;
+                }
+            }
+        }
+    }
+};
+
 _root.检查任务数据完整性 = function() {
     //先检查任务数据是否加载完毕
     if (TaskUtil.tasks == null)
@@ -166,6 +194,15 @@ _root.检查任务数据完整性 = function() {
     for (var index in _root.tasks_to_do) {
         if (TaskUtil.getTaskData(_root.tasks_to_do[index].id).title == null) {
             _root.DeleteTask(index);
+        }
+    }
+    // 兼容已接取含 infraLevel 条件任务的既有存档：静默补齐对应基建发现态
+    if (_root.tasks_to_do instanceof Array) {
+        for (var ti:Number = 0; ti < _root.tasks_to_do.length; ti++) {
+            var activeEntry:Object = _root.tasks_to_do[ti];
+            if (activeEntry != null) {
+                _root.同步任务基建发现(TaskUtil.getTaskData(activeEntry.id), true);
+            }
         }
     }
     //检查主线任务链是否完整
@@ -476,6 +513,7 @@ _root.AddTask = function(id) {
                 : 0);
         }
         关卡要求.condBase = condBase;
+        _root.同步任务基建发现(taskData, false);
     }
     var task = {};
     task.id = id;

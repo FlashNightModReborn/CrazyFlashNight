@@ -149,13 +149,28 @@ namespace CF7Launcher.Guardian
         // 必须 O(1) 返回；实现侧异常按 false 处理，绝不让宿主代码异常逃出钩子回调。
         private volatile Func<bool> _interactionEscProbe;
         private volatile Func<uint, Action> _dialogueKeyProbe;
+        private volatile Action<uint> _dialogueKeyReleaseProbe;
         private volatile Func<uint, Action> _stageHubKeyProbe;
         private readonly HashSet<uint> _physicalKeysDown = new HashSet<uint>();
         private readonly HashSet<uint> _shortcutConsumedKeys = new HashSet<uint>();
         private readonly HashSet<uint> _dialogueConsumedKeys = new HashSet<uint>();
         public void SetDialogueKeyProbe(Func<uint, Action> probe) { _dialogueKeyProbe = probe; }
+        public void SetDialogueKeyReleaseProbe(Action<uint> probe) { _dialogueKeyReleaseProbe = probe; }
         public void SetStageHubKeyProbe(Func<uint, Action> probe) { _stageHubKeyProbe = probe; }
         public void SetInteractionEscapeProbe(Func<bool> probe) { _interactionEscProbe = probe; }
+
+        private void NotifyDialogueKeyReleased(uint vk)
+        {
+            Action<uint> probe = _dialogueKeyReleaseProbe;
+            if (probe == null) return;
+            void Deliver() { try { probe(vk); } catch { } }
+            if (_postShortcut == null) ThreadPool.QueueUserWorkItem(_ => Deliver());
+            else
+            {
+                try { _postShortcut(Deliver); }
+                catch (InvalidOperationException) { ThreadPool.QueueUserWorkItem(_ => Deliver()); }
+            }
+        }
 
         public bool TextInputActive => _r1?.CurrentTextLease.HasValue == true;
         public bool InteractionEscActive
@@ -326,7 +341,9 @@ namespace CF7Launcher.Guardian
                 bool up = msg == WM_KEYUP || msg == WM_SYSKEYUP;
                 if(_r1 is { } input && !CanObserveForeground(input)) {
                     if(up) {
-                        _physicalKeysDown.Remove(vk);_dialogueConsumedKeys.Remove(vk);_shortcutConsumedKeys.Remove(vk);
+                        _physicalKeysDown.Remove(vk);
+                        if (_dialogueConsumedKeys.Remove(vk)) NotifyDialogueKeyReleased(vk);
+                        _shortcutConsumedKeys.Remove(vk);
                         input.ObserveSuppressedRelease((int)vk,(Marshal.ReadInt32(lParam,8)&0x10)!=0 ?
                             InputObservationSource.Injected : InputObservationSource.Unmarked);
                     }
@@ -335,7 +352,11 @@ namespace CF7Launcher.Guardian
                 if (_r1 is { } session && _lastObservationGeneration != session.ObservationGeneration) {
                     _physicalKeysDown.Clear();
                     _shortcutConsumedKeys.Clear();
-                    _dialogueConsumedKeys.Clear();
+                    if (_dialogueConsumedKeys.Count > 0)
+                    {
+                        _dialogueConsumedKeys.Clear();
+                        NotifyDialogueKeyReleased(0);
+                    }
                     _lastObservationGeneration = session.ObservationGeneration;
                 }
                 ReconcileKeyState(vk, down);
@@ -354,7 +375,7 @@ namespace CF7Launcher.Guardian
                 if (TextInputActive || (_r1 != null && !_shortcutForeground()))
                 {
                     _shortcutConsumedKeys.Remove(vk);
-                    _dialogueConsumedKeys.Remove(vk);
+                    if (_dialogueConsumedKeys.Remove(vk)) NotifyDialogueKeyReleased(vk);
                     return TraceDecision(vk, msg, lParam, false);
                 }
 
@@ -368,7 +389,7 @@ namespace CF7Launcher.Guardian
                 // 捕获的 Action 已绑定当时行号；不得在异步执行时重新选择当前对话。
                 if (_dialogueConsumedKeys.Contains(vk))
                 {
-                    if (up) _dialogueConsumedKeys.Remove(vk);
+                    if (up && _dialogueConsumedKeys.Remove(vk)) NotifyDialogueKeyReleased(vk);
                     if ((down || up) && IsLiveApplicationForeground()) return TraceDecision(vk, msg, lParam, true);
                 }
                 // A held key on return from a text field, modal or another app
@@ -444,7 +465,7 @@ namespace CF7Launcher.Guardian
                 bool down = message is WM_KEYDOWN or WM_SYSKEYDOWN;
                 if (!CanObserveForeground(input)) {
                     _shortcutConsumedKeys.Remove(vk);
-                    _dialogueConsumedKeys.Remove(vk);
+                    if (_dialogueConsumedKeys.Remove(vk)) NotifyDialogueKeyReleased(vk);
                     if (!down) input.ObserveSuppressedRelease((int)vk,source);
                     return IntPtr.Zero;
                 }
@@ -453,7 +474,7 @@ namespace CF7Launcher.Guardian
                 if (!hostKeyboard) input.SetBusinessEligible(false, "local_window");
                 if (blocked && (!hostKeyboard || !stamp.HasValue)) {
                     _shortcutConsumedKeys.Remove(vk);
-                    _dialogueConsumedKeys.Remove(vk);
+                    if (_dialogueConsumedKeys.Remove(vk)) NotifyDialogueKeyReleased(vk);
                     blocked = false;
                 }
                 input.ObserveKey((int)vk,down,!blocked && hostKeyboard && stamp.HasValue,source:source);
