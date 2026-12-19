@@ -3,10 +3,10 @@
   "workOrder": "CFN-488-GROWTH-LIFECYCLE-PRO-R0R6",
   "baselineCommit": "9ea2a04af6b508eedc337e793954f28b1d137cc8",
   "baselineTree": "6c9e4c4e1037eceebf1fdecc548d3a5e85733341",
-  "testedHead": "3b72c29aa64d36514262c640d0b682c86ba029ed",
-  "testedHeadTree": "10db7b5be84bbcb3e673f3fc13eeb5ca38f5c6cb",
+  "testedHead": "cf81cec577f402e70c47cddb084e28ff1ffd6a87",
+  "testedHeadTree": "e20b9578af976dc427e8b1041e0c33accec3fdd7",
   "worktreeChanges": [],
-  "inputFingerprintSha256": "e925b148e4c940ab23dd7b71c2b82a2ad0548ebe72c04494c15c0a86974d0c68",
+  "inputFingerprintSha256": "f79c2d93a3931dae1f766714a5ab420a796839374f0f6b359a4bb1eacae2b618",
   "inputFiles": [
     {
       "path": "agentsDoc/as2-web-panel-migration.md",
@@ -46,7 +46,7 @@
     },
     {
       "path": "launcher/src/Tasks/SettingsTask.cs",
-      "sha256": "d38a04c3a744b2b8227330d2a69bca6b50c0b7ac43795da09a4cdd21f14f7a19"
+      "sha256": "030267a43c3e0b8600b069a2d7cb413daebcf55f42b676023d9744ae3dd16ed9"
     },
     {
       "path": "launcher/src/Tasks/SettingsV2Response.cs",
@@ -292,12 +292,12 @@
         "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
         "tools/cfn488/save-conservation.js",
         "--json",
-        "/workspace/scratch/a5180b307305/CrazyFlashNight/tmp/cfn488-cloud/save-conservation.json"
+        "/workspace/scratch/a5180b307305/CrazyFlashNight/tmp/cfn488-cloud-verified/save-conservation.json"
       ],
       "exitCode": 0,
       "status": "passed",
       "error": null,
-      "elapsedSeconds": 6.699,
+      "elapsedSeconds": 6.334,
       "log": "save-conservation.log",
       "logSha256": "9ba2caff1ab7593efe5dd120e5d9e5a8f96f3463e4a3ecb9722ceedffed025ef"
     },
@@ -307,12 +307,12 @@
         "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
         "tools/cfn488/repair-conservation.js",
         "--json",
-        "/workspace/scratch/a5180b307305/CrazyFlashNight/tmp/cfn488-cloud/repair-conservation.json"
+        "/workspace/scratch/a5180b307305/CrazyFlashNight/tmp/cfn488-cloud-verified/repair-conservation.json"
       ],
       "exitCode": 0,
       "status": "passed",
       "error": null,
-      "elapsedSeconds": 0.222,
+      "elapsedSeconds": 0.217,
       "log": "repair-conservation.log",
       "logSha256": "512f0154720cc042c3823c6c3e2e8e7148bd011d4cc08bc9a71e7c9f413d8228"
     },
@@ -322,12 +322,12 @@
         "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
         "tools/cfn488/growth-lifecycle.js",
         "--json",
-        "/workspace/scratch/a5180b307305/CrazyFlashNight/tmp/cfn488-cloud/growth-lifecycle.json"
+        "/workspace/scratch/a5180b307305/CrazyFlashNight/tmp/cfn488-cloud-verified/growth-lifecycle.json"
       ],
       "exitCode": 0,
       "status": "passed",
       "error": null,
-      "elapsedSeconds": 0.515,
+      "elapsedSeconds": 0.566,
       "log": "growth-lifecycle.log",
       "logSha256": "08b99a064c9c90956e0e8e307693349b02049e24799bba61e368d757cc553d09"
     },
@@ -337,12 +337,12 @@
         "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
         "tools/cfn488/skill-sp-conservation.js",
         "--json",
-        "/workspace/scratch/a5180b307305/CrazyFlashNight/tmp/cfn488-cloud/skill-sp-conservation.json"
+        "/workspace/scratch/a5180b307305/CrazyFlashNight/tmp/cfn488-cloud-verified/skill-sp-conservation.json"
       ],
       "exitCode": 0,
       "status": "passed",
       "error": null,
-      "elapsedSeconds": 0.415,
+      "elapsedSeconds": 0.521,
       "log": "skill-sp-conservation.log",
       "logSha256": "bd1d1389348cb20fac00a0092210ba3a3a4f01a02e1a42cb0d63b124afab94db"
     },
@@ -352,12 +352,12 @@
         "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
         "tools/cfn488/settings-contract.js",
         "--json",
-        "/workspace/scratch/a5180b307305/CrazyFlashNight/tmp/cfn488-cloud/settings-contract.json"
+        "/workspace/scratch/a5180b307305/CrazyFlashNight/tmp/cfn488-cloud-verified/settings-contract.json"
       ],
       "exitCode": 0,
       "status": "passed",
       "error": null,
-      "elapsedSeconds": 0.316,
+      "elapsedSeconds": 0.215,
       "log": "settings-contract.log",
       "logSha256": "848e1eb35d1df427454b426586f7458330ef1f566f14e242f4da3c65c58c9c24"
     },
@@ -367,12 +367,12 @@
         "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
         "tools/cfn488/balance-probe.js",
         "--output",
-        "/workspace/scratch/a5180b307305/CrazyFlashNight/tmp/cfn488-cloud/balance-probe.json"
+        "/workspace/scratch/a5180b307305/CrazyFlashNight/tmp/cfn488-cloud-verified/balance-probe.json"
       ],
       "exitCode": 0,
       "status": "passed",
       "error": null,
-      "elapsedSeconds": 0.268,
+      "elapsedSeconds": 0.165,
       "log": "balance-probe.log",
       "logSha256": "2da73ad2f9aab7ab2b4ee8ab98b6393380befa078f58ed0c4661324b8863593a"
     },
@@ -399,9 +399,9 @@
       "exitCode": 0,
       "status": "passed",
       "error": null,
-      "elapsedSeconds": 0.114,
+      "elapsedSeconds": 0.115,
       "log": "settings-runtime.log",
-      "logSha256": "d665fcc5795515696291e3e89d64b0b3feb966df96caee9d96a42cac42f8ddca"
+      "logSha256": "613678ce2f8c3b0b3807d5cecc0db0baeb206c06ad5f8d4af9f3ee260a1269b8"
     },
     {
       "name": "module-generate",
@@ -412,9 +412,9 @@
       "exitCode": 0,
       "status": "passed",
       "error": null,
-      "elapsedSeconds": 4.351,
+      "elapsedSeconds": 4.033,
       "log": "module-generate.log",
-      "logSha256": "e4494ed80ebd25669ca42040f69afe3bbd95cac4d10a6c3b9c590743dc8c10b8"
+      "logSha256": "28cf530780c2ce702837d97ae641368df21c2dd5fd5501283e9620e8fb65a12c"
     },
     {
       "name": "module-check",
@@ -426,7 +426,7 @@
       "exitCode": 0,
       "status": "passed",
       "error": null,
-      "elapsedSeconds": 3.288,
+      "elapsedSeconds": 3.834,
       "log": "module-check.log",
       "logSha256": "e9b10967b350b9f1c3350755ab8ae9601515ed7fed899c00546831c5fe1327cc"
     },
@@ -439,9 +439,9 @@
       "exitCode": 0,
       "status": "passed",
       "error": null,
-      "elapsedSeconds": 0.115,
+      "elapsedSeconds": 0.116,
       "log": "module-api-tests.log",
-      "logSha256": "5684d13977a1f6829bcd5f644c72b35ab6f8d42951d571a5f230c4cc35a359f3"
+      "logSha256": "7c758af7411e05fc2e6c4fb89045f7a03d9a5957d5305092903a23a66373d034"
     },
     {
       "name": "boot-assembly",
@@ -453,7 +453,7 @@
       "exitCode": 0,
       "status": "passed",
       "error": null,
-      "elapsedSeconds": 0.219,
+      "elapsedSeconds": 0.115,
       "log": "boot-assembly.log",
       "logSha256": "ffe6d6dffa44b96056661fb54e9bea3484e3608b1baa611df235dd5d05d1b4f5"
     },
@@ -476,14 +476,14 @@
       "command": [
         "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
         "tools/resource-transfer/test-scene-ready.js",
-        "--output=/workspace/scratch/a5180b307305/CrazyFlashNight/tmp/cfn488-cloud/resource-ready.json"
+        "--output=/workspace/scratch/a5180b307305/CrazyFlashNight/tmp/cfn488-cloud-verified/resource-ready.json"
       ],
       "exitCode": 0,
       "status": "passed",
       "error": null,
-      "elapsedSeconds": 0.115,
+      "elapsedSeconds": 0.114,
       "log": "resource-ready.log",
-      "logSha256": "33bd0034c663d6c6346b17e4c3d99076653b44c3e6c1bd15e9b3030041afa6a0"
+      "logSha256": "c719e7e73cbf6ce58a153a1ff8fc1f0ea912cb38a6c5ae72413a7e5c3c152742"
     },
     {
       "name": "resource-failure",
@@ -520,7 +520,7 @@
       "exitCode": 0,
       "status": "passed",
       "error": null,
-      "elapsedSeconds": 0.115,
+      "elapsedSeconds": 0.114,
       "log": "clean-unblock.log",
       "logSha256": "7a5e6bd4361c528b5b856a48e595f205bf206d98998cab0bcc054fe2c7d85735"
     },
@@ -533,7 +533,7 @@
       "exitCode": 0,
       "status": "passed",
       "error": null,
-      "elapsedSeconds": 0.115,
+      "elapsedSeconds": 0.114,
       "log": "write-checker-tests.log",
       "logSha256": "6f9416eba78eb23f15d15f4c29574cf9c2400de9685e8382781349ddfb0b8b91"
     },
@@ -545,14 +545,14 @@
         "--base",
         "9ea2a04af6b508eedc337e793954f28b1d137cc8",
         "--output",
-        "/workspace/scratch/a5180b307305/CrazyFlashNight/tmp/cfn488-cloud/write-owners.json"
+        "/workspace/scratch/a5180b307305/CrazyFlashNight/tmp/cfn488-cloud-verified/write-owners.json"
       ],
       "exitCode": 0,
       "status": "passed",
       "error": null,
-      "elapsedSeconds": 2.425,
+      "elapsedSeconds": 2.126,
       "log": "write-owners.log",
-      "logSha256": "556eaaef81eff8f83779a3a4506bac7f175292c710ac26b6c87fb599ea7fd229"
+      "logSha256": "18a6b3df6b4567e4d0496676ad05b081f241469cea8e61405e7a65d9c0e92e56"
     },
     {
       "name": "stage-entry",
@@ -563,7 +563,7 @@
       "exitCode": 0,
       "status": "passed",
       "error": null,
-      "elapsedSeconds": 0.115,
+      "elapsedSeconds": 0.114,
       "log": "stage-entry.log",
       "logSha256": "324ed6c478fae7363ab82696fec0abf94a6a5a2d8c9c2cf7295ec062ddc8f21a"
     },
@@ -578,7 +578,7 @@
       "exitCode": 0,
       "status": "passed",
       "error": null,
-      "elapsedSeconds": 0.567,
+      "elapsedSeconds": 0.566,
       "log": "legacy-ui-reachability.log",
       "logSha256": "ed5a2d049b8b1292555abd4a56ea7a1bc1586f2b332bf5541c0e14e7b1e02ec3"
     },
@@ -591,7 +591,7 @@
       "exitCode": 1,
       "status": "pre_existing_failure",
       "error": null,
-      "elapsedSeconds": 2.524,
+      "elapsedSeconds": 2.384,
       "log": "documentation.log",
       "logSha256": "c16c92960c2e4570dc9895a5164541b4891036f3fa7f7d27add44c9e3b863688"
     },
@@ -601,14 +601,14 @@
         "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
         "tools/cfn488/regression-evidence.js",
         "--output-dir",
-        "/workspace/scratch/a5180b307305/CrazyFlashNight/tmp/cfn488-cloud/regression"
+        "/workspace/scratch/a5180b307305/CrazyFlashNight/tmp/cfn488-cloud-verified/regression"
       ],
       "exitCode": 0,
       "status": "passed",
       "error": null,
-      "elapsedSeconds": 65.773,
+      "elapsedSeconds": 70.657,
       "log": "existing-gate-classification.log",
-      "logSha256": "8ff31402f8048f149925275fb2f7ceefadff2cc045bb9c6e317fbcaf9b75bc14"
+      "logSha256": "ed3c987022a16bc693b0a7fe989c2b9d5ea3f91a8bce4f5d39221b69e6dedbc0"
     },
     {
       "name": "full-growth-inventory",
@@ -616,12 +616,12 @@
         "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
         "tools/cfn488/audit-growth.py",
         "--output",
-        "/workspace/scratch/a5180b307305/CrazyFlashNight/tmp/cfn488-cloud/growth-inventory.json"
+        "/workspace/scratch/a5180b307305/CrazyFlashNight/tmp/cfn488-cloud-verified/growth-inventory.json"
       ],
       "exitCode": 0,
       "status": "passed",
       "error": null,
-      "elapsedSeconds": 85.226,
+      "elapsedSeconds": 85.964,
       "log": "full-growth-inventory.log",
       "logSha256": "bf5d3f2d063e327c2f6a7bab2e5209965d792f61557d8541a475de717888c3fc"
     },
@@ -636,7 +636,7 @@
       "exitCode": 0,
       "status": "passed",
       "error": null,
-      "elapsedSeconds": 0.268,
+      "elapsedSeconds": 0.275,
       "log": "diff-check.log",
       "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }
@@ -671,7 +671,7 @@
       "productionRootFactWrites": 62,
       "completeMaterializedTextCoverage": true
     },
-    "worktreeInputSha256": "bf9942ef10fd862864ac4ae0ea2b6607c6bc8af9b34c90f2bad232669a46e855",
+    "worktreeInputSha256": "50d5e55a6e542680e0b535b791a12ce43edaef6545cac374637b42c592e2bb5b",
     "includedExtensions": [
       ".as",
       ".bat",

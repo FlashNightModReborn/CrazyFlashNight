@@ -17,7 +17,9 @@
 | 主 XFL/其他独立 UI SWF | 本次未修改这些源码 | 不要求为已退役 Flash HUD/设置/奖励 UI 复活 fallback 或全量重编 |
 
 具体类归属以 `tools/asloader-modules.json` 和生成 manifest 为准，不根据旧文档的单 asLoader 名字推断。
-本次没有提交任何新 SWF/EXE，现有二进制仍可能与新源不一致。
+本次没有提交任何新 SWF/EXE。PR首轮ownership已确证：现有 `scripts/asLoaderShared.swf` 缺少新增的 `org.flashNight.arki.unit.PlayerGrowthRules`。
+这项红门是本次源码/产物不同步，不能归为旧基线失败。须完成以下真实三包编译后再跑ownership、继承顺序及尺寸检查，不得删catalog或绕过守卫。
+Windows CI可提供C#编译/单元回归证据，但不代签CS6、FP20、真实SOL和Host/WebView2游戏旅程；其最终结果另见PR与交付CI补充。
 
 ```powershell
 git status --short

@@ -63,3 +63,13 @@ GitHub 连接器提交元数据与本地不同，但逐 blob 和完整 tree 均�
 两个属性探针仍有既有 `CritResolver` 端口缺失；Save API仍为相同83项manifest错误，新增/删除调用为0。
 文档守卫的一处活跃记忆断链已按冻结源码归因，保留退出1；KShop因缺少仓库Playwright与可用浏览器未执行。
 真实 CS6/FP20、SOL、Host/WebView2及视觉仍未验，按接手单签收；本候选继续保持 Draft，Issue保持Open。
+
+## PR首轮CI与原生构建阻塞
+
+首轮候选 `29dade8208e32bb55eaa071a2e9b1315a05fb1b1` 的12项CI全部结束，10通过、2失败。
+Windows Host编译暴露SettingsTask缺少 `System.Linq` / `CF7Launcher.Save` 两条using；已按最小范围补齐，并重新运行完整云端runner。
+后续CI的编译/测试终态以PR后续回填与交付补充证据为准，不能沿用首轮被skip的完整Launcher回归作为通过证据。
+
+AS2 ownership的唯一错误为 `scripts/asLoaderShared.swf missing owned class: org.flashNight.arki.unit.PlayerGrowthRules`。
+这是本次新增源码尚未经过真实CS6编译产生的候选产物欠账，**不是既有基线失败**。现有SWF、审计脚本及workflow均未修改。
+必须保持红门，待授权本地完成三包fresh编译与归属/尺寸/继承检查；不能删除catalog声明或修改守卫来变绿。
