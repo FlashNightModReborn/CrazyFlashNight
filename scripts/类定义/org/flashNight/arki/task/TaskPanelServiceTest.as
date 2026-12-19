@@ -356,6 +356,143 @@ class org.flashNight.arki.task.TaskPanelServiceTest {
                      "UpdateTaskProgress", "是否达成任务检测"],
                     savedStageRoot);
             }
+
+            // #496 D2: 基建原地升级刷新场景元件、触发任务达成检测、隔离投影异常，以及 infraLevel 自动发现
+            var savedInfraRoot:Object = snapshotFields(_root,
+                ["基建系统", "天气系统", "发布消息", "金钱", "捕获玩家物资快照", "恢复玩家物资快照",
+                 "开始玩家物资事务", "标记玩家物资存档脏", "提交玩家物资事务", "结算玩家物资事务异常",
+                 "记录玩家货币变化", "平板回执", "是否达成任务检测", "存档系统",
+                 "tasks_to_do", "tasks_finished", "task_chains_progress"]);
+            var savedInfraUtil:Object = snapshotFields(taskUtil, ["tasks", "task_chains", "task_in_chains_by_sequence"]);
+            var sys:Object = _root.基建系统;
+            var savedSysFields:Object = snapshotFields(sys, ["dict", "infrastructure", "_stageTargets", "刷新场景基建元件"]);
+            var liveMc:MovieClip = null;
+            var deadMc:MovieClip = null;
+            try {
+                var testDict:Object = {};
+                testDict["前线调度板"] = {Name:"前线调度板", Level:[{Price:5000, Material:[], Skill:[]}, {}]};
+                testDict["自行车"] = {Name:"自行车", Level:[{Price:8000, Material:[], Skill:[]}, {}]};
+                testDict["铁枪图腾"] = {Name:"铁枪图腾", Level:[{Price:100000, Material:[], Skill:[]}, {}]};
+                sys.dict = testDict;
+                sys.infrastructure = {};
+                sys._stageTargets = [];
+
+                var notices:Array = [];
+                _root.发布消息 = function(msg:String):Void { notices.push(msg); };
+                var detectCalls:Number = 0;
+                _root.是否达成任务检测 = function():Boolean { detectCalls++; return true; };
+                var weatherCalls:Number = 0;
+                _root.天气系统 = {requestRefresh:function():Void { weatherCalls++; }};
+                var receipts:Array = [];
+                _root.平板回执 = function(params:Object, body:Object):Void { receipts.push({params:params, body:body}); };
+                _root.金钱 = 20000;
+                _root.捕获玩家物资快照 = function():Object { return {}; };
+                _root.恢复玩家物资快照 = function(snap:Object):Boolean { return true; };
+                _root.开始玩家物资事务 = function(ctx:Object):Object { return {id:1}; };
+                _root.标记玩家物资存档脏 = function():Void {};
+                _root.提交玩家物资事务 = function(tx:Object):Void {};
+                _root.结算玩家物资事务异常 = function(tx:Object, loss:Boolean):Void {};
+                _root.记录玩家货币变化 = function(gold:Number, k:Number, ctx:Object):Void {};
+
+                liveMc = _root.createEmptyMovieClip("__infraLiveBoard", _root.getNextHighestDepth());
+                deadMc = _root.createEmptyMovieClip("__infraDeadBoard", _root.getNextHighestDepth());
+                var trackedMock:Object = {_parent:{}, _visible:true, lastFrame:null,
+                    stop:function():Void {},
+                    gotoAndStop:function(f):Void { this.lastFrame = f; }};
+                var noArgsMock:Object = {_parent:{}, _visible:true, stop:function():Void {}};
+                var otherMock:Object = {_parent:{}, _visible:true, lastFrame:null,
+                    stop:function():Void {},
+                    gotoAndStop:function(f):Void { this.lastFrame = f; }};
+
+                sys.初始化基建元件(liveMc, "前线调度板", [null, 1]);
+                sys.初始化基建元件(liveMc, "前线调度板", [null, 1]);
+                sys.初始化基建元件(deadMc, "前线调度板", [null, 1]);
+                sys.初始化基建元件(trackedMock, "前线调度板", [null, 1]);
+                sys.初始化基建元件(noArgsMock, "自行车");
+                sys.初始化基建元件(otherMock, "铁枪图腾", [null, 1]);
+                deadMc.removeMovieClip();
+                sys.刷新场景基建元件("前线调度板");
+                check(liveMc._visible === false && trackedMock._visible === false && otherMock._visible === false
+                        && sys._stageTargets.length == 3 && sys.infrastructure["前线调度板"] === 0
+                        && sys.infrastructure["自行车"] === 0,
+                    "初始化基建元件 dedupes targets, skips no-args clips, hides lv0, and prunes unloaded AVM1 clips");
+
+                _root.gameCommands["tabletInfraUpgrade"]({callId:901, name:"前线调度板"});
+                check(sys.infrastructure["前线调度板"] === 1 && liveMc._visible === true
+                        && trackedMock._visible === true && trackedMock.lastFrame === 1
+                        && otherMock._visible === false && detectCalls == 1 && weatherCalls == 1
+                        && receipts.length == 1 && receipts[0].body.success === true && receipts[0].body.level === 1,
+                    "tabletInfraUpgrade refreshes live stage targets in-place and triggers task completion detect");
+
+                // 投影全部抛错时，已提交的升级仍须正常回执 success=true（不得降级成 DeliveryUnknown）
+                sys.infrastructure["前线调度板"] = 0;
+                receipts = [];
+                var savedRefreshFn:Function = sys.刷新场景基建元件;
+                sys.刷新场景基建元件 = function(k:String):Void { throw new Error("stage boom"); };
+                _root.是否达成任务检测 = function():Boolean { throw new Error("detect boom"); return false; };
+                _root.天气系统 = {requestRefresh:function():Void { throw new Error("weather boom"); }};
+                _root.gameCommands["tabletInfraUpgrade"]({callId:902, name:"前线调度板"});
+                sys.刷新场景基建元件 = savedRefreshFn;
+                check(sys.infrastructure["前线调度板"] === 1 && receipts.length == 1
+                        && receipts[0].body.success === true && receipts[0].body.level === 1,
+                    "tabletInfraUpgrade isolates post-commit projection errors and still emits success receipt");
+
+                // AddTask 自动发现 infraLevel 基建，且不覆写已建成等级
+                var infraTaskDef:Object = {
+                    id:70001, title:"前线调度板", chain:["铁枪会", 1],
+                    finish_requirements:[], rewards:[],
+                    conditions:[{type:"infraLevel", params:{name:"前线调度板"}, target:1, label:"在平板「基建」中升级前线调度板"}]
+                };
+                var infraTasks:Object = {};
+                infraTasks[70001] = infraTaskDef;
+                taskUtil.tasks = infraTasks;
+                var emptyChains:Object = {};
+                emptyChains["主线"] = {};
+                taskUtil.task_chains = emptyChains;
+                var emptySeq:Object = {};
+                emptySeq["主线"] = [];
+                taskUtil.task_in_chains_by_sequence = emptySeq;
+                _root.tasks_to_do = [];
+                _root.tasks_finished = {};
+                var zeroProgress:Object = {};
+                zeroProgress["主线"] = 0;
+                _root.task_chains_progress = zeroProgress;
+                _root.存档系统 = {dirtyMark:false};
+                sys.infrastructure = {};
+                notices = [];
+                _root.AddTask(70001);
+                check(sys.infrastructure["前线调度板"] === 0 && notices.length == 1
+                        && notices[0].indexOf("前线调度板") >= 0 && _root.存档系统.dirtyMark === true,
+                    "AddTask auto-discovers infraLevel infrastructure at level 0 with discovery notice");
+
+                _root.tasks_to_do = [];
+                sys.infrastructure = {};
+                sys.infrastructure["前线调度板"] = 1;
+                notices = [];
+                _root.AddTask(70001);
+                check(sys.infrastructure["前线调度板"] === 1 && notices.length == 0,
+                    "AddTask preserves existing upgraded infra level without duplicate discovery notice");
+
+                // 检查任务数据完整性对已接取旧档静默补齐发现态，不弹提示、不误标 dirtyMark
+                sys.infrastructure = {};
+                notices = [];
+                _root.存档系统 = {dirtyMark:false};
+                _root.检查任务数据完整性();
+                check(sys.infrastructure["前线调度板"] === 0 && notices.length == 0
+                        && _root.存档系统.dirtyMark === false,
+                    "检查任务数据完整性 silently restores missing infraLevel discovery for active saves without dirtying");
+            } finally {
+                if (liveMc != null) liveMc.removeMovieClip();
+                if (deadMc != null) deadMc.removeMovieClip();
+                restoreFields(sys, ["dict", "infrastructure", "_stageTargets", "刷新场景基建元件"], savedSysFields);
+                restoreFields(taskUtil, ["tasks", "task_chains", "task_in_chains_by_sequence"], savedInfraUtil);
+                restoreFields(_root,
+                    ["基建系统", "天气系统", "发布消息", "金钱", "捕获玩家物资快照", "恢复玩家物资快照",
+                     "开始玩家物资事务", "标记玩家物资存档脏", "提交玩家物资事务", "结算玩家物资事务异常",
+                     "记录玩家货币变化", "平板回执", "是否达成任务检测", "存档系统",
+                     "tasks_to_do", "tasks_finished", "task_chains_progress"],
+                    savedInfraRoot);
+            }
         } catch(error) { _failed++; trace("[FAIL] unexpected task panel test exception: " + error); }
         finally {
             bridge.snapshot = oldSnapshot; bridge.endpoint = oldEndpoint; bridge.taskNpcLabel = oldNpcLabel;
