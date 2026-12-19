@@ -110,9 +110,11 @@ if(!身高){
 
 if (待机)
 {
+	免疫击退 = true;
 	_root.帧计时器.添加单次任务(function (自机)
 	{
 		自机.待机 = false;
+		自机.免疫击退 = false;
 	},待机,this);
 }
 ]]></script>
