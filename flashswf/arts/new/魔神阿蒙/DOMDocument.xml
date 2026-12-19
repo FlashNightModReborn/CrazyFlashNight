@@ -36,12 +36,12 @@
           <DOMFolderItem name="赤龙/一阶段" itemID="6b214b7b-00000e21" isExpanded="true"/>
           <DOMFolderItem name="合体巨魔" itemID="6b2f0000-0000f001"/>
           <DOMFolderItem name="合体魔导师" itemID="6b23d4ce-134da57a"/>
-          <DOMFolderItem name="火精灵" itemID="6b2162a7-0000118e" isExpanded="true"/>
+          <DOMFolderItem name="火精灵" itemID="6b2162a7-0000118e"/>
           <DOMFolderItem name="眷属单刀" itemID="6b1e5c9f-000013a3"/>
           <DOMFolderItem name="眷属双刀" itemID="6b1e5c9f-00001371"/>
-          <DOMFolderItem name="魔界蚁赤" itemID="6b254f05-7fffffff" isExpanded="true"/>
-          <DOMFolderItem name="魔界蚁青" itemID="6b254f05-6f3d49c4" isExpanded="true"/>
-          <DOMFolderItem name="人型魔界蚁" itemID="6b2588f0-54d47585" isExpanded="true"/>
+          <DOMFolderItem name="魔界蚁赤" itemID="6b254f05-7fffffff"/>
+          <DOMFolderItem name="魔界蚁青" itemID="6b254f05-6f3d49c4"/>
+          <DOMFolderItem name="人型魔界蚁" itemID="6b2588f0-54d47585"/>
           <DOMFolderItem name="熔岩魔虫" itemID="6b2574aa-45660560" isExpanded="true"/>
           <DOMFolderItem name="特效用" itemID="6b0a0000-7cf4d599"/>
           <DOMFolderItem name="特效用/变身" itemID="6b1bfacd-000017d3"/>
@@ -147,9 +147,9 @@
           <Include href="阿蒙/部件/Symbol 312.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-4062f38b"/>
           <Include href="阿蒙/部件/Symbol 313.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-6245d99e"/>
           <Include href="阿蒙/部件/Symbol 314.xml" itemIcon="1" loadImmediate="false" itemID="6b0a0000-0e533c5f"/>
-          <Include href="阿蒙/地形灼烧发生器 副本.xml" itemID="6b1e5ce2-0000155d"/>
+          <Include href="阿蒙/地形灼烧发生器 副本.xml" itemID="6b1e5ce2-0000155d" lastModified="1797660754"/>
           <Include href="阿蒙/地形灼烧发生器/控制.xml" loadImmediate="false" itemID="6b0ad070-0000d00a"/>
-          <Include href="阿蒙/敌人-阿蒙-二阶段.xml" itemID="6b0a0000-3b8b78c1" lastModified="1797521084"/>
+          <Include href="阿蒙/敌人-阿蒙-二阶段.xml" itemID="6b0a0000-3b8b78c1" lastModified="1797660200"/>
           <Include href="阿蒙/敌人-阿蒙-一阶段.xml" itemID="6b1bedb8-000009e2" lastModified="1797611726"/>
           <Include href="阿蒙/二阶段/Symbol 1.xml" itemIcon="1" loadImmediate="false" itemID="6b1bedb8-000009ee" lastModified="1701332846"/>
           <Include href="阿蒙/二阶段/Symbol 35.xml" loadImmediate="false" itemID="6b1bedb8-000009dd" lastModified="1701332846"/>
@@ -885,11 +885,11 @@
           <Include href="人型魔界蚁/man-移动.xml" loadImmediate="false" itemID="6b2588ee-535015c1" lastModified="1797621998"/>
           <Include href="人型魔界蚁/敌人-人型魔界蚁.xml" itemID="6b258a8e-00002d16" lastModified="1797622442"/>
           <Include href="人型魔界蚁/近战定位用.xml" loadImmediate="false" itemID="6b2588f0-05063e45" lastModified="1797622000"/>
-          <Include href="熔岩魔虫/man-待机.xml" loadImmediate="false" itemID="6b2579d3-7fffffff" lastModified="1797618131"/>
-          <Include href="熔岩魔虫/man-攻击.xml" loadImmediate="false" itemID="6b2579d5-7fffffff" lastModified="1797618790"/>
+          <Include href="熔岩魔虫/man-待机.xml" loadImmediate="false" itemID="6b2579d3-7fffffff" lastModified="1797661308"/>
+          <Include href="熔岩魔虫/man-攻击.xml" loadImmediate="false" itemID="6b2579d5-7fffffff" lastModified="1797661541"/>
           <Include href="熔岩魔虫/man-死亡.xml" loadImmediate="false" itemID="6b2579d6-7fffffff" lastModified="1797618134"/>
           <Include href="熔岩魔虫/man-移动.xml" loadImmediate="false" itemID="6b2579d4-7c05c2b1" lastModified="1797618132"/>
-          <Include href="熔岩魔虫/敌人-熔岩魔虫.xml" itemID="6b2579d6-2d34fd88" lastModified="1797622402"/>
+          <Include href="熔岩魔虫/敌人-熔岩魔虫.xml" itemID="6b2579d6-2d34fd88" lastModified="1797661355"/>
           <Include href="熔岩魔虫/近战定位用.xml" loadImmediate="false" itemID="6b257a8e-000028fd" lastModified="1797618134"/>
           <Include href="特效用/area40X40.xml" loadImmediate="false" itemID="6b0a0000-7abdf634"/>
           <Include href="特效用/area40X40 副本.xml" loadImmediate="false" itemID="6b1beeb2-00000aae"/>
@@ -1324,6 +1324,10 @@
      </extendedSwatchLists>
      <PrinterSettings/>
      <publishHistory>
+          <PublishItem publishSize="8684503" publishTime="1797661321"/>
+          <PublishItem publishSize="8746728" publishTime="1797660876"/>
+          <PublishItem publishSize="8746706" publishTime="1797660389"/>
+          <PublishItem publishSize="8746323" publishTime="1797660362"/>
           <PublishItem publishSize="8812720" publishTime="1797622428"/>
           <PublishItem publishSize="8833293" publishTime="1797622227"/>
           <PublishItem publishSize="8093721" publishTime="1797618807"/>
@@ -1340,9 +1344,5 @@
           <PublishItem publishSize="5805287" publishTime="1797520610"/>
           <PublishItem publishSize="5805293" publishTime="1797520542"/>
           <PublishItem publishSize="5805082" publishTime="1797516123"/>
-          <PublishItem publishSize="4061794" publishTime="1797442925"/>
-          <PublishItem publishSize="4061777" publishTime="1797442364"/>
-          <PublishItem publishSize="4061751" publishTime="1797441318"/>
-          <PublishItem publishSize="4061743" publishTime="1797441207"/>
      </publishHistory>
 </DOMDocument>

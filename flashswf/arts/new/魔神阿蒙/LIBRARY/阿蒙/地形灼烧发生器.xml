@@ -38,7 +38,16 @@ onClipEvent(enterFrame){
       if(!(u.hp > 50)){ continue; }
       u.hp -= 数值;
    }
-}]]></script>
+}
+
+if (待机)
+{
+	_root.帧计时器.添加单次任务(function (自机)
+	{
+		自机.待机 = false;
+	},待机,this);
+}
+]]></script>
                   </Actionscript>
                 </DOMSymbolInstance>
               </elements>

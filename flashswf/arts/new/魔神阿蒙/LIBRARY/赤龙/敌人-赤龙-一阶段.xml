@@ -120,6 +120,15 @@ if(难度档 == undefined || 难度档 == ""){
 浮动y = 0;
 浮动方向 = "上";
 浮动偏移y = -浮空高度;
+
+
+if (待机)
+{
+	_root.帧计时器.添加单次任务(function (自机)
+	{
+		自机.待机 = false;
+	},待机,this);
+}
 ]]></script>
               </Actionscript>
               <elements/>

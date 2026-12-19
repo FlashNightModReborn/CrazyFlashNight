@@ -104,7 +104,16 @@ if(难度档 == undefined || 难度档 == ""){
 	难度档 = "超神级";
 }
 初始化敌人模板 = _root.初始化敌人模板;
-初始化敌人模板();]]></script>
+初始化敌人模板();
+
+if (待机)
+{
+	_root.帧计时器.添加单次任务(function (自机)
+	{
+		自机.待机 = false;
+	},待机,this);
+}
+]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
