@@ -139,6 +139,7 @@ class org.flashNight.neur.Server.test.SaveManagerTest {
         test_launcher_snapshot_migrates_reward_inbox();
         test_replacePlayerContext_isolates_character_and_temporary_run();
         test_quickItem4_unpack_pack_and_context();
+        test_growth_conservation_and_rejection();
         test_loadFromMydata_clamps_skill_level_above_maxLevel_without_sp_refund();
     }
 
@@ -1645,6 +1646,123 @@ class org.flashNight.neur.Server.test.SaveManagerTest {
         }
         var total:Number=testCount-beforeTotal, passed:Number=passedCount-beforePassed;
         trace("SaveManagerQuickItem4Tests END: "+passed+"/"+total+" passed, "+(total-passed)+" failed");
+    }
+
+    /** Exact production reader/packer; memory-only, never flushes a player slot. */
+    private static function test_growth_conservation_and_rejection():Void {
+        var beforePassed:Number = passedCount, beforeTotal:Number = testCount;
+        var keys:Array = ["savePath", "gameworld", "场景转换中", "当前为战斗地图", "基础身价值",
+            "允许存档", "限制系统", "转场景数据", "转场景记录数据第一次记录", "新出生",
+            "当前关卡名", "当前关卡难度", "当前通关的关卡", "难度等级", "关卡地图帧值",
+            "场景进入位置名", "关卡可获得奖励品", "等级", "经验值", "技能点数", "身价", "mydata",
+            "_launcherSaveDecision", "_launcherSnapshot", "_launcherSnapshotSource", "_saveRestoreError"];
+        var saved:Object = {};
+        for (var k:Number = 0; k < keys.length; k++) saved[keys[k]] = _root[keys[k]];
+        var sm:SaveManager = SaveManager.getInstance();
+        setUpForLoadTest();
+        try {
+            sm._configureSaveFlowForTest({saveInFlight:false, resetDirty:true,
+                resetScheduler:true, flushResult:undefined, beforeLocalCommit:null});
+            StageRunSession.testOnlyReset();
+            _root.gameworld = undefined; _root.场景转换中 = true; _root.当前为战斗地图 = false;
+            _root.限制系统 = undefined; _root.基础身价值 = 1000;
+            sm._resetSavePhysicalStatsForTest();
+            var cases:Array = [[1,0], [35,0], [40,0], [30,0], [60,0], [40,500], [40,33280499],
+                [40,33280500], [40,33280501], [40,40000000], [60,200000000],
+                [100,2000000000], [40,9007199254740991], ["40","40000000"]];
+            for (var i:Number = 0; i < cases.length; i++) {
+                var data:Object = buildValidMydata();
+                data[0][3] = cases[i][0]; data[0][4] = cases[i][1];
+                data[0][6] = 123; data[0][8] = 1000 * Number(cases[i][0]);
+                var expectedXp:Number = Number(cases[i][1]);
+                assert(sm.loadFromMydata(data, "growth_fixture"), "growth_read_" + i + ": valid snapshot admitted");
+                var packed:Object = sm.packGameState();
+                assert(_root.等级 == Number(cases[i][0]) && _root.经验值 == expectedXp
+                        && _root.技能点数 == 123 && _root.身价 == Number(cases[i][0]) * 1000
+                        && packed[0][4] == expectedXp,
+                    "growth_roundtrip_" + i + ": XP/Lv/SP/net worth exact; no level-derived clamp or grant");
+                assert(sm.unpackGameState(packed) && _root.经验值 == expectedXp && _root.技能点数 == 123,
+                    "growth_repeat_" + i + ": repeat unpack is idempotent");
+            }
+            var invalid:Array = [undefined, null, NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY,
+                -1, 1.5, 9007199254740992, true, {}, [], "", "  ", "\t\r\n", "　", "broken"];
+            var growthSlots:Array = [4,6,8];
+            for (var si:Number = 0; si < growthSlots.length; si++) {
+                for (i = 0; i < invalid.length; i++) {
+                    if (growthSlots[si] == 8 && invalid[i] === 9007199254740992) continue;
+                    data = buildValidMydata(); data[0][growthSlots[si]] = invalid[i];
+                    _root.等级 = 40; _root.经验值 = 40000000; _root.技能点数 = 123; _root.身价 = 40000;
+                    var oldSlot:String = _root.savePath;
+                    var oldData:Object = _root.mydata;
+                    assert(!sm.unpackGameState(data) && !sm.loadFromMydata(data, "growth_invalid")
+                            && !sm.replacePlayerContext(TEST_SLOT + "_growth_rejected", data, null),
+                        "growth_reject_" + growthSlots[si] + "_" + i + ": corrupt growth rejected before direct, JSON and context replacement");
+                    assert(_root.savePath == oldSlot && _root.mydata === oldData && _root.等级 == 40
+                            && _root.经验值 == 40000000 && _root.技能点数 == 123 && _root.身价 == 40000,
+                        "growth_preserve_" + growthSlots[si] + "_" + i + ": failed read preserves current character and snapshot");
+                }
+            }
+            var independent:Array = [[0,0],[5000000,1],[9007199254740991,9007199254740992],
+                ["5000","123456"],[17,9007199254740991*1000]];
+            for (i = 0; i < independent.length; i++) {
+                data = buildValidMydata(); data[0][3] = 35; data[0][4] = 0;
+                data[0][6] = independent[i][0]; data[0][8] = independent[i][1];
+                assert(sm.loadFromMydata(data,"independent_growth") && _root.等级 == 35 && _root.经验值 == 0
+                        && _root.技能点数 == Number(independent[i][0]) && _root.身价 == Number(independent[i][1]),
+                    "growth_independent_" + i + ": SP independent of level; worth has its finite derived-value domain");
+                packed = sm.packGameState();
+                assert(packed[0][6] == Number(independent[i][0]) && packed[0][8] == 35000,
+                    "growth_independent_pack_" + i + ": SP retained, existing pack rederives worth");
+            }
+            data = buildValidMydata(); data[0][3] = 9007199254740991; data[0][4] = 0;
+            data[0][8] = 1000 * data[0][3];
+            var highLevelRead:Boolean = sm.unpackGameState(data);
+            packed = sm.packGameState();
+            assert(highLevelRead && packed[0][8] == data[0][8],
+                "growth_large_derived_worth: safe saved level cannot produce a self-rejected worth");
+            data = buildValidMydata(); data[0] = data[0].slice(0,8);
+            assert(!sm.unpackGameState(data),"growth_tuple_missing_worth: all four growth slots required");
+            _root.等级 = 40; _root.经验值 = 40000000; _root.技能点数 = 123; _root.身价 = 40000;
+            sm._resetProtocol2ForTest();
+            data = buildValidMydata(); data[0][4] = Number.POSITIVE_INFINITY;
+            oldData = _root.mydata;
+            _root._launcherSaveDecision = "snapshot"; _root._launcherSnapshot = data;
+            _root._launcherSnapshotSource = "json_shadow";
+            sm.preload();
+            assert(_root.mydata === oldData && !sm.loadAll() && _root.mydata === oldData
+                    && _root.经验值 == 40000000,
+                "growth_launcher_reject: protocol-2 admission and apply retain the old context");
+            sm._resetProtocol2ForTest();
+            data = buildValidMydata(); data[0][4] = "4�0";
+            _root._launcherSaveDecision = "repairable"; _root._launcherSnapshot = data;
+            _root._launcherSnapshotSource = "sol";
+            sm.preload(); sm.applyRepairResolved({success:true, forced:true});
+            assert(sm.isRepairPending() && _root.mydata === oldData,
+                "growth_forced_repair_reject: force cannot authorize guessed numeric growth");
+            data[0][4] = 40000000;
+            sm.applyRepairResolved({success:true, forced:true});
+            assert(!sm.isRepairPending() && _root.mydata === data && data[0][4] == 40000000,
+                "growth_forced_repair_valid: valid numeric growth retains existing force behavior");
+            sm._resetProtocol2ForTest();
+            data = buildValidMydata(); data[0][3] = 40; data[0][4] = 40000000;
+            assert(sm.replacePlayerContext(TEST_SLOT + "_growth_origin", data, null)
+                    && _root.经验值 == 40000000,
+                "growth_context_origin: restoring origin keeps pending XP");
+            var temporary:Object = buildValidMydata(); temporary[0][3] = 30; temporary[0][4] = 0;
+            assert(sm.replacePlayerContext(TEST_SLOT + "_growth_temporary", temporary, null)
+                    && _root.经验值 == 0 && sm.replacePlayerContext(TEST_SLOT + "_growth_origin", data, null)
+                    && _root.经验值 == 40000000 && temporary[0][4] == 0 && data[0][4] == 40000000,
+                "growth_context_isolation: temporary zero-XP actor never changes origin's pending XP");
+            var stats:Object = sm._getSavePhysicalStatsForTest();
+            assert(stats.doSaveAll == 0 && stats.flushAttempt == 0 && stats.shadowDispatch == 0,
+                "growth_memory_only: no real slot write during reader/packer/replacement checks");
+        } finally {
+            sm._configureSaveFlowForTest({saveInFlight:false, resetDirty:true, resetScheduler:true});
+            sm.clearPrefetch(); sm._resetProtocol2ForTest(); StageRunSession.testOnlyReset();
+            for (k = 0; k < keys.length; k++) _root[keys[k]] = saved[keys[k]];
+        }
+        var total:Number = testCount - beforeTotal, passed:Number = passedCount - beforePassed;
+        trace("SaveGrowthConservationTests END: " + passed + "/" + total + " passed, " + (total-passed) + " failed");
     }
 
     private static function test_loadFromMydata_v3_succeeds():Void {

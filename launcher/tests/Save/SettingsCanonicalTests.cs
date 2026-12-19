@@ -28,6 +28,29 @@ namespace CF7Launcher.Tests.Save
             Assert.Equal("af8bc4415f182363388034e249e8299b8da9534310912787fccb136b8953f31f",
                 SettingsCanonical.MutationDigest("ctx.demo","owner.demo","vm.2","op.1","base.7",7,digest));
         }
+        [Fact] public void GrowthPolicyUsesExplicitV2BytesAndPreservesLegacyReceiptBytes()
+        {
+            var v=Vector(); Assert.True(SettingsCanonical.TryEncode(v.settings,v.keys,false,out var legacy));
+            v.settings["levelUpPolicy"]="immediate";
+            Assert.True(SettingsCanonical.TryEncode(v.settings,v.keys,false,out var immediate));
+            Assert.StartsWith("cf7.settings.payload.v2|",immediate); Assert.Contains("|s14=0|",immediate);
+            Assert.Equal(348,Encoding.UTF8.GetByteCount(immediate));
+            Assert.Equal("5a6af13a43cbe17bf657d05bca8627a3177dfada30718793d02f2af0474f2e01",SettingsCanonical.Digest(immediate));
+            Assert.NotEqual(SettingsCanonical.Digest(legacy),SettingsCanonical.Digest(immediate));
+            v.settings["levelUpPolicy"]="transition";
+            Assert.True(SettingsCanonical.TryEncode(v.settings,v.keys,false,out var deferred));
+            Assert.Contains("|s14=1|",deferred); Assert.NotEqual(immediate,deferred);
+            Assert.Equal("e096d9854dacfed95af81446e5ba775471320d3267380bb80772f34315b865c2",SettingsCanonical.Digest(deferred));
+            v.settings.Remove("levelUpPolicy");
+            Assert.True(SettingsCanonical.TryEncode(v.settings,v.keys,false,out var readBack)); Assert.Equal(legacy,readBack);
+        }
+        [Theory][InlineData("\"deferred\"")][InlineData("1")][InlineData("null")][InlineData("true")]
+        public void GrowthPolicyRejectsUnknownValuesWithoutCanonicalFallback(string json)
+        {
+            var v=Vector(); v.settings["levelUpPolicy"]=JToken.Parse(json);
+            Assert.False(SettingsCanonical.TryEncode(v.settings,v.keys,false,out _));
+            Assert.False(SettingsCanonical.TryEncode(v.settings,v.keys,true,out _));
+        }
         [Theory][InlineData(1.24)][InlineData(1.25)][InlineData(0.49)][InlineData(3.01)]
         public void EncoderNeverRoundsOrClampsRawZoom(double value)
         {

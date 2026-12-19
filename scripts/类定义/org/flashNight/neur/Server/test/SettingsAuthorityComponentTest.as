@@ -27,6 +27,7 @@ class org.flashNight.neur.Server.test.SettingsAuthorityComponentTest {
                 i == 6 ? values[i] / 10 : i == 13 ? SettingsCanonicalSchema.PLAY_MODES[values[i]] : values[i];
         }
         for (var k:Number = 0; k < 36; k++) keys.push(["label", SettingsCanonicalSchema.KEY_IDS[k], codes[k]]);
+        settings.levelUpPolicy = "immediate";
         return {settings:settings, keys:keys};
     }
     public static function runAllTests():Void {
@@ -40,7 +41,7 @@ class org.flashNight.neur.Server.test.SettingsAuthorityComponentTest {
         _root.刷新键值设定=function():Void {};
         _root.帧计时器={性能等级上限:1};
         _root.是否阴影=true; _root.是否视觉元素=true; _root.cameraZoomToggle=true;
-        _root.basicZoomScale=1.2; _root.立绘类型=1;
+        _root.basicZoomScale=1.2; _root.立绘类型=1; _root.levelUpPolicy="immediate";
         var weather:WeatherSystem=WeatherSystem.getInstance();
         weather.enableDayNightCycle=true; weather.pauseDayNightCycle=false; weather.useFilterRendering=true;
         _root.soundEffectManager={globalVolume:42,bgmVolume:55,jukeboxOverride:false,trueRandom:false,playMode:"albumLoop",
@@ -50,6 +51,20 @@ class org.flashNight.neur.Server.test.SettingsAuthorityComponentTest {
             getPlayMode:function():String {return this.playMode;},setJukeboxOverride:function(n:Boolean):Void {this.jukeboxOverride=n;},
             setTrueRandom:function(n:Boolean):Void {this.trueRandom=n;},setPlayMode:function(n:String):Void {this.playMode=n;},playSound:function():Void {}};
         var manager:SaveManager=SaveManager.getInstance();
+        // Upgrade preference admission is deliberately separate from growth settlement.
+        var originalGrowth:Function = _root.主角是否升级;
+        var growthCalls:Number = 0;
+        _root.主角是否升级 = function():Void { growthCalls++; };
+        manager.applySettings({levelUpPolicy:"transition"});
+        check(_root.levelUpPolicy == "transition" && growthCalls == 0 && _root.等级 == 1,
+            "preference apply does not settle growth or rebuild actor");
+        manager.applySettings({});
+        check(_root.levelUpPolicy == "immediate" && manager.hasPendingSettingsMigration(),
+            "legacy missing preference defaults to immediate through existing migration latch");
+        manager.applySettings({levelUpPolicy:"corrupt"});
+        check(_root.levelUpPolicy == "immediate" && growthCalls == 0,"invalid saved preference cannot activate deferred growth");
+        _root.主角是否升级 = originalGrowth;
+        manager.clearPendingSettingsMigration();
         manager._configureSaveFlowForTest({saveInFlight:false});
         check(SaveManager.installSettingsAuthorityBootstrap({protocol:2,contextId:"ctx.fixture",saveOwnerId:"owner.fixture",
             authorityEpoch:"vm.fixture",originNamespaceDigest:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",

@@ -44,6 +44,7 @@ class org.flashNight.neur.Server.test.SettingsOwnedSolTest {
                 i == 6 ? values[i] / 10 : i == 13 ? SettingsCanonicalSchema.PLAY_MODES[values[i]] : values[i];
         }
         for (var k:Number = 0; k < 36; k++) keys.push(["label", SettingsCanonicalSchema.KEY_IDS[k], codes[k]]);
+        settings.levelUpPolicy = "immediate";
         return {settings:settings, keys:keys};
     }
     public static function runAllTests():Void {
@@ -75,7 +76,7 @@ class org.flashNight.neur.Server.test.SettingsOwnedSolTest {
         _root.默认键值设定=KeyManager.copyKeySettings(v.keys);_root.键值设定=v.keys;_root.按键设定表=[[0,0,0,0]];
         _root.刷新键值设定=function():Void {};
         _root.帧计时器={性能等级上限:1};_root.是否阴影=true;_root.是否视觉元素=true;
-        _root.cameraZoomToggle=true;_root.basicZoomScale=1.2;_root.立绘类型=1;
+        _root.cameraZoomToggle=true;_root.basicZoomScale=1.2;_root.立绘类型=1; _root.levelUpPolicy="immediate";
         var weather:WeatherSystem=WeatherSystem.getInstance();weather.enableDayNightCycle=true;weather.pauseDayNightCycle=false;weather.useFilterRendering=true;
         _root.soundEffectManager={globalVolume:42,bgmVolume:55,jukeboxOverride:false,trueRandom:false,playMode:"albumLoop",
             getGlobalVolume:function():Number{return this.globalVolume;},getBGMVolume:function():Number{return this.bgmVolume;},
