@@ -477,8 +477,8 @@ namespace CF7Launcher.Guardian.Hud.Dialogue
             return true;
         }
 
-        /// <summary>设置 Enter 长按快进状态；释放或遇到停闸自动复位。</summary>
-        internal void SetFastForwardHeld(bool held)
+        /// <summary>设置 Enter 长按快进状态；释放或遇到停闸自动复位。resumeChained=true 用于连续串联对话免重等首拍延迟。</summary>
+        internal void SetFastForwardHeld(bool held, bool resumeChained = false)
         {
             bool repaint = false;
             bool animChanged;
@@ -487,7 +487,14 @@ namespace CF7Launcher.Guardian.Hud.Dialogue
                 if (held)
                 {
                     if (_frame == null || _suppressed || _disposed || _frame.IsPlaceholder) return;
-                    if (!_fastForwardHeld)
+                    if (resumeChained)
+                    {
+                        _fastForwardHeld = true;
+                        if (!_fastForwardActive) repaint = true;
+                        _fastForwardActive = true;
+                        _fastForwardNextAtMs = TypingClock() + FAST_FORWARD_STEP_MS;
+                    }
+                    else if (!_fastForwardHeld)
                     {
                         _fastForwardHeld = true;
                         _fastForwardActive = false;

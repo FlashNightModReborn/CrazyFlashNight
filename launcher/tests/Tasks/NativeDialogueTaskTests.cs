@@ -688,5 +688,54 @@ namespace CF7Launcher.Tests.Tasks
             Assert.False(widget.FastForwardHeldForTest);
             Assert.Contains(sent, wire => wire.Contains("\"verb\":\"close\""));
         }
+
+        [Fact]
+        public void ChainedDialogue_HoldEnter_ResumesWithinWindow_StopsAfterExpiryOrSceneChange()
+        {
+            long now = 10000;
+            using var anchor = new Control { Size = new Size(1024, 576) };
+            using var widget = new NativeDialogueWidget(anchor, () => new Rectangle(0, 0, 1024, 576));
+            widget.TypingClock = () => now;
+            var task = new NativeDialogueTask(widget, a => a(), _ => true);
+            task.ChainClock = () => now;
+
+            // 同场景 800ms 内衔接下一段对话：保持按住 Enter 直接进入快进活跃态
+            task.Adopt(Frame(sequence: 1, revision: 1));
+            task.CaptureKeyboardAction(13)();
+            Assert.True(widget.FastForwardHeldForTest);
+
+            task.Adopt(new JObject { ["version"] = 1, ["op"] = "hide", ["requestId"] = "nd:1", ["sceneId"] = "scene.1" });
+            now += 200;
+            task.Adopt(Frame(sequence: 2, revision: 1));
+            Assert.True(widget.FastForwardHeldForTest);
+            Assert.True(widget.FastForwardActiveForTest);
+
+            // 超过 800ms 窗口（例如中间已回到战斗）：不再自动续跳
+            task.Adopt(new JObject { ["version"] = 1, ["op"] = "hide", ["requestId"] = "nd:2", ["sceneId"] = "scene.1" });
+            now += NativeDialogueTask.CHAIN_FAST_FORWARD_WINDOW_MS + 100;
+            task.Adopt(Frame(sequence: 3, revision: 1));
+            Assert.False(widget.FastForwardHeldForTest);
+
+            // 跨场景：即使在窗口内也不再自动续跳
+            task.CaptureKeyboardAction(13)();
+            Assert.True(widget.FastForwardHeldForTest);
+            task.Adopt(new JObject { ["version"] = 1, ["op"] = "hide", ["requestId"] = "nd:3", ["sceneId"] = "scene.1" });
+            now += 100;
+            var otherScene = Frame(sequence: 4, revision: 1);
+            otherScene["sceneId"] = "scene.2";
+            task.Adopt(otherScene);
+            Assert.False(widget.FastForwardHeldForTest);
+
+            // 释放 Enter 后：即使在窗口内且同场景也不再自动续跳
+            task.CaptureKeyboardAction(13)();
+            Assert.True(widget.FastForwardHeldForTest);
+            task.HandleKeyboardRelease(13);
+            task.Adopt(new JObject { ["version"] = 1, ["op"] = "hide", ["requestId"] = "nd:4", ["sceneId"] = "scene.2" });
+            now += 100;
+            var sameSceneAfterRelease = Frame(sequence: 5, revision: 1);
+            sameSceneAfterRelease["sceneId"] = "scene.2";
+            task.Adopt(sameSceneAfterRelease);
+            Assert.False(widget.FastForwardHeldForTest);
+        }
     }
 }
