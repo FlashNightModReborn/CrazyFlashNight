@@ -19,6 +19,44 @@ namespace CF7Launcher.Tests.Save
             for(int i=0;i<36;i++)keys.Add(new JObject { ["id"]=SettingsCanonicalSchema.KeyIds[i],["keyCode"]=k[i] });
             return (settings,keys);
         }
+        internal static JObject LiveCapabilities()=>new() {
+            ["settingsProtocolVersions"]=new JArray(SettingsCanonicalSchema.Protocol),
+            ["settingsCanonicalSchema"]=SettingsCanonicalSchema.CanonicalSchema,
+            ["settingsReceiptSchema"]=SettingsCanonicalSchema.ReceiptSchema,
+            ["settingsDigestSchema"]=SettingsCanonicalSchema.DigestSchema,
+            ["settingsKeySchema"]=SettingsCanonicalSchema.KeySchema,
+            ["settingsContractFingerprint"]=SettingsCanonicalSchema.ContractFingerprint };
+        [Fact] public void LiveHandshakeRequiresExactCapabilitiesIndependentlyOfColdReceiptSupport()
+        {
+            Assert.True(SettingsCanonical.SupportsLiveProtocol(LiveCapabilities()));
+            Assert.False(SettingsCanonical.SupportsLiveProtocol(null));
+            Assert.False(SettingsCanonical.SupportsLiveProtocol(new JObject()));
+            foreach(var field in LiveCapabilities().Properties().Select(p=>p.Name)) {
+                var missing=LiveCapabilities();missing.Remove(field);
+                Assert.False(SettingsCanonical.SupportsLiveProtocol(missing));
+            }
+            var old=LiveCapabilities();old["settingsCanonicalSchema"]=1;
+            Assert.False(SettingsCanonical.SupportsLiveProtocol(old));
+            var drift=LiveCapabilities();drift["settingsContractFingerprint"]=new string('0',64);
+            Assert.False(SettingsCanonical.SupportsLiveProtocol(drift));
+            var legacy=Vector();Assert.True(SettingsCanonical.TryEncode(legacy.settings,legacy.keys,true,out _));
+        }
+        [Theory]
+        [InlineData("settingsCanonicalSchema")][InlineData("settingsReceiptSchema")]
+        [InlineData("settingsDigestSchema")][InlineData("settingsKeySchema")]
+        public void LiveCapabilityRejectsFutureAndNonIntegerSchemas(string field)
+        {
+            var p=LiveCapabilities();p[field]=99;Assert.False(SettingsCanonical.SupportsLiveProtocol(p));
+            p=LiveCapabilities();p[field]=new JValue((double)p[field]);Assert.False(SettingsCanonical.SupportsLiveProtocol(p));
+            p=LiveCapabilities();p[field]=p[field].ToString();Assert.False(SettingsCanonical.SupportsLiveProtocol(p));
+        }
+        [Theory][InlineData("[]")][InlineData("[1]")][InlineData("[2,2]")]
+        [InlineData("[2,3]")][InlineData("[2.0]")][InlineData("[\"2\"]")][InlineData("null")]
+        public void LiveCapabilityRejectsMalformedAndUnsupportedVersionSets(string json)
+        {
+            var p=LiveCapabilities();p["settingsProtocolVersions"]=JToken.Parse(json);
+            Assert.False(SettingsCanonical.SupportsLiveProtocol(p));
+        }
         [Fact] public void FixedPayloadAndMutationMatchIndependentPublishedVectors()
         {
             var v=Vector(); Assert.True(SettingsCanonical.TryEncode(v.settings,v.keys,false,out var canonical));

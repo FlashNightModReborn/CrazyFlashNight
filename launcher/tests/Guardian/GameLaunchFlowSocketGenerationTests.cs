@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using CF7Launcher.Bus;
 using CF7Launcher.Guardian;
 using CF7Launcher.Guardian.Hud;
+using CF7Launcher.Tests.Save;
 using Newtonsoft.Json.Linq;
 using Xunit;
 
@@ -15,6 +16,57 @@ namespace CF7Launcher.Tests.Guardian
 {
     public sealed class GameLaunchFlowSocketGenerationTests
     {
+        private static string Handshake(int callId)
+        {
+            var message=SettingsCanonicalTests.LiveCapabilities();
+            message["task"]="bootstrap_handshake";message["callId"]=callId;
+            return message.ToString(Newtonsoft.Json.Formatting.None);
+        }
+
+        [Theory]
+        [InlineData(GameLaunchFlow.State.WaitingConnect, false)]
+        [InlineData(GameLaunchFlow.State.WaitingConnect, true)]
+        [InlineData(GameLaunchFlow.State.WaitingHandshake, false)]
+        [InlineData(GameLaunchFlow.State.WaitingHandshake, true)]
+        public void IncompatibleHandshakeRejectsBeforeSaveOrPrewarmHold(GameLaunchFlow.State state, bool hasSlot)
+        {
+            var router = new MessageRouter();
+            using var server = new XmlSocketServer(router, AllowLoopbackXmlSocketPeerAuthority.Instance);
+            using var processManager = new ProcessManager("unused-flash.exe", "unused.swf");
+            var flow = new GameLaunchFlow(server, router, processManager, new WindowManager(), null, null, null, null, null);
+            SetPrivateField(flow, "_state", state);
+            SetPrivateField(flow, "_pendingSlot", hasSlot ? "cf7_agent_protocol" : null);
+            SetPrivateField(flow, "_settingsBackendV2", true);
+            string response = null;
+            typeof(GameLaunchFlow).GetMethod("HandleBootstrapHandshakeAsync", BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(flow, new object[] { new JObject { ["settingsProtocolVersions"] = new JArray(2) },
+                    new Action<string>(value => response = value) });
+            var reply = JObject.Parse(response);
+            Assert.False(reply.Value<bool>("success"));
+            Assert.Equal("protocol_mismatch", reply.Value<string>("error"));
+            Assert.Equal(nameof(GameLaunchFlow.State.Error), flow.CurrentState);
+            Assert.False(GetPrivateField<bool>(flow, "_settingsBackendV2"));
+            Assert.Null(GetPrivateField<Action<string>>(flow, "_heldHandshakeCallback"));
+            Assert.Null(reply["saveSnapshot"]);
+            Assert.Null(reply["settingsAuthority"]);
+        }
+
+        [Fact]
+        public void LateHandshakeDoesNotOverwriteAcceptedCapabilities()
+        {
+            var router = new MessageRouter();
+            using var server = new XmlSocketServer(router, AllowLoopbackXmlSocketPeerAuthority.Instance);
+            using var processManager = new ProcessManager("unused-flash.exe", "unused.swf");
+            var flow = new GameLaunchFlow(server, router, processManager, new WindowManager(), null, null, null, null, null);
+            SetPrivateField(flow, "_state", GameLaunchFlow.State.Ready);
+            SetPrivateField(flow, "_settingsBackendV2", true);
+            string response = null;
+            typeof(GameLaunchFlow).GetMethod("HandleBootstrapHandshakeAsync", BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(flow, new object[] { new JObject(), new Action<string>(value => response = value) });
+            Assert.Equal("invalid_state", JObject.Parse(response).Value<string>("error"));
+            Assert.True(GetPrivateField<bool>(flow, "_settingsBackendV2"));
+            Assert.Equal(nameof(GameLaunchFlow.State.Ready), flow.CurrentState);
+        }
         [Theory]
         [InlineData(GameLaunchFlow.State.Spawning)]
         [InlineData(GameLaunchFlow.State.WaitingConnect)]
@@ -315,7 +367,7 @@ namespace CF7Launcher.Tests.Guardian
             Assert.True(SpinWait.SpinUntil(() => server.HasClient,
                 TimeSpan.FromSeconds(2)));
             int firstGeneration = server.CurrentGeneration;
-            Send(first, "{\"task\":\"bootstrap_handshake\",\"callId\":1}");
+            Send(first, Handshake(1));
             Assert.True(SpinWait.SpinUntil(
                 () => flow.CurrentState == GameLaunchFlow.State.PrewarmHandshakeHeld.ToString(),
                 TimeSpan.FromSeconds(2)));
@@ -327,7 +379,7 @@ namespace CF7Launcher.Tests.Guardian
                 TimeSpan.FromSeconds(2)));
             Assert.Equal(GameLaunchFlow.State.WaitingConnect.ToString(), flow.CurrentState);
 
-            Send(replacement, "{\"task\":\"bootstrap_handshake\",\"callId\":2}");
+            Send(replacement, Handshake(2));
             Assert.True(SpinWait.SpinUntil(
                 () => flow.CurrentState == GameLaunchFlow.State.PrewarmHandshakeHeld.ToString(),
                 TimeSpan.FromSeconds(2)));
@@ -360,7 +412,7 @@ namespace CF7Launcher.Tests.Guardian
             Assert.True(SpinWait.SpinUntil(() => server.HasClient,
                 TimeSpan.FromSeconds(2)));
             int firstGeneration = server.CurrentGeneration;
-            Send(first, "{\"task\":\"bootstrap_handshake\",\"callId\":11}");
+            Send(first, Handshake(11));
             Assert.True(SpinWait.SpinUntil(
                 () => flow.CurrentState == GameLaunchFlow.State.PrewarmHandshakeHeld.ToString(),
                 TimeSpan.FromSeconds(2)));
@@ -406,7 +458,7 @@ namespace CF7Launcher.Tests.Guardian
                         && flow.CurrentState == GameLaunchFlow.State.WaitingConnect.ToString(),
                     TimeSpan.FromSeconds(2)));
 
-                Send(replacement, "{\"task\":\"bootstrap_handshake\",\"callId\":12}");
+                Send(replacement, Handshake(12));
                 JObject response = ReadJsonFrame(replacement);
                 Assert.True(response.Value<bool>("success"));
                 Assert.Equal(12, response.Value<int>("callId"));
@@ -447,7 +499,7 @@ namespace CF7Launcher.Tests.Guardian
             Assert.True(SpinWait.SpinUntil(() => server.HasClient,
                 TimeSpan.FromSeconds(2)));
             int firstGeneration = server.CurrentGeneration;
-            Send(first, "{\"task\":\"bootstrap_handshake\",\"callId\":21}");
+            Send(first, Handshake(21));
             Assert.True(SpinWait.SpinUntil(
                 () => flow.CurrentState == GameLaunchFlow.State.PrewarmHandshakeHeld.ToString(),
                 TimeSpan.FromSeconds(2)));

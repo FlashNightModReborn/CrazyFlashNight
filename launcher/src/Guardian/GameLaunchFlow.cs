@@ -3401,7 +3401,6 @@ namespace CF7Launcher.Guardian
         /// </summary>
         private void HandleBootstrapHandshakeAsync(JObject msg, Action<string> respond)
         {
-            ReadSettingsCapabilities(msg);
             string syncJsonToSend = null;
             // C2-β: 同步快路径下若 saveDecision="repairable", 锁外 push repair_required 给 BootstrapPanel JS,
             // 让前端打开修复卡片. 锁内 snapshot 字段, 锁外 PostToWeb (避免 reentrancy).
@@ -3413,6 +3412,13 @@ namespace CF7Launcher.Guardian
                 {
                     LogManager.Log("[LaunchFlow] bootstrap_handshake rejected: state=" + _state);
                     syncJsonToSend = "{\"task\":\"bootstrap_handshake\",\"success\":false,\"error\":\"invalid_state\"}";
+                }
+                else if (!ReadSettingsCapabilities(msg))
+                {
+                    // Reject before returning a save snapshot, entering preload, or holding a
+                    // prewarm callback. A settings-only read-only fallback cannot protect XP.
+                    syncJsonToSend = "{\"task\":\"bootstrap_handshake\",\"success\":false,\"error\":\"protocol_mismatch\"}";
+                    TransitionToError("protocol_mismatch");
                 }
                 else if (_pendingSlot != null)
                 {
@@ -3486,7 +3492,7 @@ namespace CF7Launcher.Guardian
             resp["attemptId"] = _currentAttemptId;
             resp["savePath"] = _pendingSlot != null ? _pendingSlot : "default";
             if(_settingsAdmission!=null && _settingsBackendV2) {
-                resp["settingsProtocol"]=2;
+                resp["settingsProtocol"]=SettingsCanonicalSchema.Protocol;
                 resp["settingsAuthority"]=_settingsAdmission.BootstrapMetadata();
             }
             if(_settingsBoundAttempt!=_currentAttemptId) {
@@ -3834,6 +3840,7 @@ namespace CF7Launcher.Guardian
                     _heldHandshakeCallback = null;
                     _heldHandshakeReceivedMs = 0;
                     _heldHandshakeGeneration = 0;
+                    _settingsBackendV2 = false;
                     CancelWaitTimerLocked();
                     SetState(State.WaitingConnect, "");
                     ArmWaitTimeoutLocked(WAIT_CONNECT_MS, "socket_replacement_ready_timeout");

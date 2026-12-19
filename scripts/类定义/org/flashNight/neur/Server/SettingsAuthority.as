@@ -1,4 +1,5 @@
 ﻿import org.flashNight.neur.Server.SettingsCanonical;
+import org.flashNight.neur.Server.SettingsCanonicalSchema;
 import org.flashNight.gesh.object.PersistedSnapshot;
 
 /** Per save-owner authority. Preview is never a persistence projection. */
@@ -248,11 +249,11 @@ class org.flashNight.neur.Server.SettingsAuthority {
     public function freezeReceipt(projection:Object):Object {
         if (_operation == null || _operation.applyState != "applied" || _operation.targetStateToken != projection.stateToken
                 || _operation.canonical != projection.canonical || projection.authorityEpoch != _epoch) return null;
-        return {schema:1, contextId:contextId(), saveOwnerId:ownerId(), originNamespaceDigest:originDigest(),
+        return {schema:SettingsCanonicalSchema.RECEIPT_SCHEMA, contextId:contextId(), saveOwnerId:ownerId(), originNamespaceDigest:originDigest(),
             sourceAuthorityEpoch:_operation.sourceAuthorityEpoch, stateToken:projection.stateToken,
             // A recovered operation belongs to its original epoch and revision, not this VM's observation revision.
             operationToken:_operation.operationToken, saveAttemptId:_operation.saveAttemptId, revision:_operation.targetRevision,
-            originMutationRequestDigest:_operation.originMutationRequestDigest, settingsDigest:_operation.settingsDigest, digestSchema:1};
+            originMutationRequestDigest:_operation.originMutationRequestDigest, settingsDigest:_operation.settingsDigest, digestSchema:SettingsCanonicalSchema.DIGEST_SCHEMA};
     }
     public function confirmPacked(projection:Object, receipt:Object):Boolean {
         if (projection == null || projection.authorityEpoch != _epoch || projection.stateToken != _stateToken

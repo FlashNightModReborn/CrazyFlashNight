@@ -2,6 +2,15 @@
 
 /** Pure encoding of the actual fixed projection. It never rounds, fills, migrates or hashes. */
 class org.flashNight.neur.Server.SettingsCanonical {
+    /** Capability receipt for live writes; independent of historical canonical/receipt bytes. */
+    public static function supportsLiveMetadata(metadata:Object):Boolean {
+        return metadata != null && metadata.protocol === SettingsCanonicalSchema.PROTOCOL
+            && metadata.canonicalSchema === SettingsCanonicalSchema.CANONICAL_SCHEMA
+            && metadata.receiptSchema === SettingsCanonicalSchema.RECEIPT_SCHEMA
+            && metadata.digestSchema === SettingsCanonicalSchema.DIGEST_SCHEMA
+            && metadata.keySchema === SettingsCanonicalSchema.KEY_SCHEMA
+            && metadata.contractFingerprint === SettingsCanonicalSchema.CONTRACT_FINGERPRINT;
+    }
     public static function encode(settings:Object, keys:Array, savedRows:Boolean):String {
         if (settings == null || typeof settings != "object" || settings instanceof Array
                 || !(keys instanceof Array) || keys.length != 36) return null;
