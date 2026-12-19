@@ -41,12 +41,6 @@ namespace CF7Launcher.Guardian
         [DllImport("user32.dll")]
         private static extern bool UpdateWindow(IntPtr hWnd);
 
-        [DllImport("user32.dll")]
-        private static extern IntPtr GetForegroundWindow();
-
-        [DllImport("user32.dll")]
-        private static extern bool IsChild(IntPtr hWndParent, IntPtr hWnd);
-
         [DllImport("user32.dll", SetLastError = true)]
         private static extern bool SystemParametersInfo(
             uint uiAction, uint uiParam, out int pvParam, uint fWinIni);
@@ -71,6 +65,7 @@ namespace CF7Launcher.Guardian
 
         private readonly Form _owner;
         private readonly Control _anchor;
+        private readonly Func<bool> _canPresent;
         private Action _onCompleted;
         private Timer _fadeTimer;
         private Stopwatch _fadeStopwatch;
@@ -80,14 +75,14 @@ namespace CF7Launcher.Guardian
         private bool _cleanupStarted;
 
         private readonly EventHandler _boundsChangedHandler;
-        private readonly EventHandler _ownerResizeHandler;
         private readonly EventHandler _ownerDeactivateHandler;
         private readonly FormClosingEventHandler _ownerClosingHandler;
 
-        private BootstrapRevealCurtain(Form owner, Control anchor, Action onCompleted)
+        private BootstrapRevealCurtain(Form owner, Control anchor, Func<bool> canPresent, Action onCompleted)
         {
             _owner = owner;
             _anchor = anchor;
+            _canPresent = canPresent;
             _onCompleted = onCompleted;
 
             FormBorderStyle = FormBorderStyle.None;
@@ -99,16 +94,10 @@ namespace CF7Launcher.Guardian
             Owner = owner;
 
             _boundsChangedHandler = delegate { SyncBoundsAndOrder(); };
-            _ownerResizeHandler = delegate
+            _ownerDeactivateHandler = delegate
             {
-                if (_owner == null || _owner.IsDisposed || _owner.WindowState == FormWindowState.Minimized)
-                {
-                    CancelAndDispose();
-                    return;
-                }
-                SyncBoundsAndOrder();
+                if (!PresentationAllowed(_canPresent)) CancelAndDispose();
             };
-            _ownerDeactivateHandler = delegate { HandleOwnerDeactivate(); };
             _ownerClosingHandler = delegate { CancelAndDispose(); };
         }
 
@@ -180,10 +169,13 @@ namespace CF7Launcher.Guardian
 
         /// <summary>
         /// 在目标锚点控件的屏幕矩形上同步铺设一层全不透明玄黑遮幕。
+        /// 资格由本次 reveal 与现役会话的真实前台共同提供；后台/未知归属不创建幕窗。
         /// 若宿主不可见、最小化、未建句柄、已关闭系统动画或任意异常，安全返回 null。
         /// </summary>
-        internal static BootstrapRevealCurtain TryCover(Form owner, Control anchor, Action onCompleted = null)
+        internal static BootstrapRevealCurtain TryCover(Form owner, Control anchor,
+            Func<bool> canPresent, Action onCompleted = null)
         {
+            if (!PresentationAllowed(canPresent)) return null;
             if (owner == null || anchor == null) return null;
             if (owner.IsDisposed || owner.Disposing || anchor.IsDisposed || anchor.Disposing) return null;
             if (!owner.IsHandleCreated || !anchor.IsHandleCreated) return null;
@@ -204,7 +196,7 @@ namespace CF7Launcher.Guardian
             BootstrapRevealCurtain curtain = null;
             try
             {
-                curtain = new BootstrapRevealCurtain(owner, anchor, onCompleted);
+                curtain = new BootstrapRevealCurtain(owner, anchor, canPresent, onCompleted);
                 curtain.CreateHandle();
                 IntPtr handle = curtain.Handle;
                 if (handle == IntPtr.Zero)
@@ -218,6 +210,13 @@ namespace CF7Launcher.Guardian
                     return null;
                 }
                 curtain.HookOwnerEvents();
+                // Handle creation/owner callbacks may re-enter the message pump.
+                // Recheck exact attempt, root and foreground immediately before show.
+                if (!PresentationAllowed(canPresent))
+                {
+                    curtain.CancelAndDispose();
+                    return null;
+                }
                 SetWindowPos(
                     handle,
                     HWND_TOP,
@@ -227,6 +226,7 @@ namespace CF7Launcher.Guardian
                     rect.Height,
                     SWP_NOACTIVATE | SWP_SHOWWINDOW | SWP_NOOWNERZORDER);
                 UpdateWindow(handle);
+                curtain.TraceLifecycle("shown");
                 return curtain;
             }
             catch (Exception ex)
@@ -243,7 +243,8 @@ namespace CF7Launcher.Guardian
         internal void SyncBoundsAndOrder()
         {
             if (_cleanupStarted || IsDisposed || Disposing || !IsHandleCreated) return;
-            if (_owner == null || _owner.IsDisposed || !_owner.Visible || _owner.WindowState == FormWindowState.Minimized)
+            if (!PresentationAllowed(_canPresent) || _owner == null || _owner.IsDisposed
+                || !_owner.Visible || _owner.WindowState == FormWindowState.Minimized)
             {
                 CancelAndDispose();
                 return;
@@ -279,6 +280,11 @@ namespace CF7Launcher.Guardian
         internal void BeginFadeOut(int holdMs = DefaultHoldMs, int fadeMs = DefaultFadeMs)
         {
             if (_cleanupStarted || IsDisposed || Disposing || !IsHandleCreated) return;
+            if (!PresentationAllowed(_canPresent))
+            {
+                CancelAndDispose();
+                return;
+            }
             if (_fadeTimer != null) return;
 
             _holdMs = holdMs < 0 ? 0 : holdMs;
@@ -294,6 +300,7 @@ namespace CF7Launcher.Guardian
         internal void CancelAndDispose()
         {
             if (_cleanupStarted) return;
+            TraceLifecycle("hide_dispose");
             _cleanupStarted = true;
 
             StopTimer();
@@ -327,7 +334,8 @@ namespace CF7Launcher.Guardian
                 CancelAndDispose();
                 return;
             }
-            if (_owner == null || _owner.IsDisposed || !_owner.Visible || _owner.WindowState == FormWindowState.Minimized)
+            if (!PresentationAllowed(_canPresent) || _owner == null || _owner.IsDisposed
+                || !_owner.Visible || _owner.WindowState == FormWindowState.Minimized)
             {
                 CancelAndDispose();
                 return;
@@ -358,29 +366,17 @@ namespace CF7Launcher.Guardian
             }
         }
 
-        private void HandleOwnerDeactivate()
+        private static bool PresentationAllowed(Func<bool> canPresent)
         {
-            if (_cleanupStarted || IsDisposed || Disposing) return;
-            if (_owner == null || _owner.IsDisposed || !_owner.IsHandleCreated)
-            {
-                CancelAndDispose();
-                return;
-            }
+            try { return canPresent?.Invoke() == true; }
+            catch { return false; }
+        }
 
-            // 嵌入的 Flash 子进程窗口拿到焦点时会让 GuardianForm 失活，此时仍在同一游戏窗口内，
-            // 允许遮幕走完剩余 ~300ms 淡出；只有真正切到外部应用才立刻撤幕。
-            try
-            {
-                IntPtr fg = GetForegroundWindow();
-                IntPtr ownerHwnd = _owner.Handle;
-                if (fg != IntPtr.Zero && (fg == ownerHwnd || IsChild(ownerHwnd, fg)))
-                {
-                    return;
-                }
-            }
-            catch { }
-
-            CancelAndDispose();
+        private void TraceLifecycle(string phase)
+        {
+            if (FocusTrace.Enabled) FocusTrace.Record("reveal.curtain", new {
+                phase, hwnd = IsHandleCreated ? Handle.ToInt64() : 0,
+                owner = _owner?.IsHandleCreated == true ? _owner.Handle.ToInt64() : 0 });
         }
 
         private void HookOwnerEvents()
@@ -388,7 +384,7 @@ namespace CF7Launcher.Guardian
             if (_owner != null && !_owner.IsDisposed)
             {
                 _owner.Move += _boundsChangedHandler;
-                _owner.Resize += _ownerResizeHandler;
+                _owner.Resize += _boundsChangedHandler;
                 _owner.Deactivate += _ownerDeactivateHandler;
                 _owner.FormClosing += _ownerClosingHandler;
             }
@@ -406,7 +402,7 @@ namespace CF7Launcher.Guardian
                 if (_owner != null)
                 {
                     _owner.Move -= _boundsChangedHandler;
-                    _owner.Resize -= _ownerResizeHandler;
+                    _owner.Resize -= _boundsChangedHandler;
                     _owner.Deactivate -= _ownerDeactivateHandler;
                     _owner.FormClosing -= _ownerClosingHandler;
                 }
@@ -452,6 +448,7 @@ namespace CF7Launcher.Guardian
         {
             if (disposing)
             {
+                if (!_cleanupStarted) TraceLifecycle("dispose");
                 _cleanupStarted = true;
                 StopTimer();
                 UnhookOwnerEvents();

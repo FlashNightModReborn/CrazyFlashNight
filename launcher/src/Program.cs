@@ -2,6 +2,7 @@
 // C# 5 语法
 
 using System;
+using System.Linq;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -2290,11 +2291,13 @@ class Program
             bool audited = (frontDoor && windowManager.FlashHwnd == IntPtr.Zero) || windowManager.RefreshPassiveFocusAdmission();
             bool sessionAvailable = !form.IsShutdownAdmissionClosed && !form.IsSessionLocked
                 && !form.ActivationState.IsMinimized && !form.NativeInteractionActive;
-            bool ownedForeground = sessionAvailable && windowManager.PassiveSessionForeground();
+            bool exactForeground = windowManager.PassiveSessionForeground();
+            form.ActivationState.ObserveSessionForeground(exactForeground);
+            bool ownedForeground = sessionAvailable && exactForeground;
             bool live=!worldCompositor.ProbeWithoutWgc && ownedForeground && physicalHook!=null;
             bool probe=isolatedRuntimeCandidate && sessionAvailable && agentControlTask?.HasPassiveProbeGrant()==true && (ownedForeground ||
                 (worldCompositor.ProbeWithoutWgc && windowManager.IsForegroundVacuum()));
-            bool eligible=audited && (live || probe);
+            bool eligible=audited && !windowManager.UserReturnInputBlocked && (live || probe);
             if(!eligible)r1.SetForeground(false);
             bool revealed = gameplayViewRevealed();
             bool business = eligible && revealed && (windowManager.PassiveShortcutForeground() || (probe && !ownedForeground))
@@ -2309,6 +2312,15 @@ class Program
         }
         if(r1!=null) {
             worldCompositor.ConfigurePassiveInput(r1,windowManager,gameBusinessAdmitted);
+            webOverlay.UserReturnPointerRouter=windowManager.ObserveUserReturnPointer;
+            var returnHuds=worldOverlays.OfType<NativeHudOverlay>().Distinct().ToArray();
+            foreach(var hud in returnHuds)hud.UserReturnWindowMessage=windowManager.HandleUserReturnWindowMessage;
+            windowManager.UserReturnBoundaryChanged=() => {
+                foreach(var hud in returnHuds)
+                    if(!hud.IsDisposed && !hud.Disposing)
+                        try { hud.CancelPointerGesture("user_return_boundary"); }
+                        catch(Exception error) { LogManager.Log("[NativeHud] return boundary cancel failed: " + error.Message); }
+            };
             worldCompositor.PassiveAdmissionChanged=refreshPassiveAdmission;
             windowManager.PassiveForegroundChanged += refreshPassiveAdmission;
             form.FlashHostPanel.VisibleChanged += (_, _) => refreshPassiveAdmission();

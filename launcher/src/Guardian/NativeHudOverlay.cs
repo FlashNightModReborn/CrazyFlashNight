@@ -1166,9 +1166,16 @@ namespace CF7Launcher.Guardian
         // Win32: 防止点击 NativeHud 转移激活状态（否则 GuardianForm.Deactivate → OverlayBase.HideOverlay → SW_HIDE）
         private const int WM_MOUSEACTIVATE = 0x0021;
         private const int MA_NOACTIVATE = 3;
+        internal Func<Form,int,IntPtr,bool> UserReturnWindowMessage;
 
         protected override void WndProc(ref Message m)
         {
+            if (UserReturnWindowMessage?.Invoke(this,m.Msg,m.LParam) == true)
+            {
+                m.Result = m.Msg == WM_MOUSEACTIVATE ? new IntPtr(4) : IntPtr.Zero;
+                TraceFocusMouseActivate(m);
+                return;
+            }
             bool pointer = IsFocusMouseMessage(m.Msg);
             var traceLease = pointer ? FocusTrace.TryCaptureLease() : null;
             _pointerSourceSucceeded = null; _pointerSourceDevice = _pointerSourceOrigin = null; _pointerSourceFailure = null;

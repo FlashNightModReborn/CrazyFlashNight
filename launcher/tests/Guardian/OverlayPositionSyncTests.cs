@@ -9,12 +9,25 @@ namespace CF7Launcher.Tests.Guardian;
 
 public class OverlayPositionSyncTests
 {
+    private sealed class OwnerProbe : Form
+    {
+        internal void RaiseResize() => OnResize(EventArgs.Empty);
+        internal void RaiseActivated() => OnActivated(EventArgs.Empty);
+        internal void RaiseDeactivated() => OnDeactivate(EventArgs.Empty);
+    }
+
     private sealed class Probe : OverlayBase
     {
         internal Point MeasuredOrigin;internal int Measurements;
+        internal int VisibilityGains, VisibleHooks;
+        internal bool NonModalForeground;
         private readonly Control _probeAnchor;
         internal Probe(Form owner,Control anchor):base(owner,anchor,1024,576){_probeAnchor=anchor;}
         protected override void OnPositionChanged(){Measurements++;MeasuredOrigin=_probeAnchor.PointToScreen(Point.Empty);}
+        protected override bool ShouldKeepPresentedOnOwnerDeactivate => NonModalForeground;
+        protected override void OnOwnerVisibilityChanged(bool visible) { if (visible) VisibilityGains++; }
+        protected override void OnOwnerBecameVisible() { VisibleHooks++; }
+        internal void RequestPresentation() => ShowOverlay();
     }
     [Fact] public void AnchorTranslationWithoutResizeImmediatelyRemeasuresNativeOverlay()
     {
@@ -45,6 +58,76 @@ public class OverlayPositionSyncTests
             Assert.Equal(anchor.PointToScreen(Point.Empty),overlay.MeasuredOrigin);
             Assert.False(overlay.Visible); // a geometry refresh never grants visibility
             overlay.Dispose();Assert.Equal(0,GuardianForm.SyncNativeOwnedSurfaces(owner));
+        });
+    }
+
+    [Fact] public void BackgroundResizeKeepsHiddenAndOnlyUpdatesGeometry()
+    {
+        Sta(()=>{
+            using var owner=new OwnerProbe();using var anchor=new Panel {Size=new Size(400,240)};
+            owner.Controls.Add(anchor);_=owner.Handle;_=anchor.Handle;
+            using var overlay=new Probe(owner,anchor);
+            owner.RaiseDeactivated();
+            int measured=overlay.Measurements;
+            for(int i=0;i<5;i++) owner.RaiseResize();
+            Assert.True(overlay.Measurements>measured);
+            Assert.False(overlay.OwnerVisibleForTest);
+            Assert.Equal(0,overlay.VisibilityGains);
+            Assert.Equal(0,overlay.VisibleHooks);
+        });
+    }
+
+    [Fact] public void ForegroundResizeDoesNotRepeatActivationOrRestoreHooks()
+    {
+        Sta(()=>{
+            using var owner=new OwnerProbe();using var anchor=new Panel {Size=new Size(400,240)};
+            owner.Controls.Add(anchor);_=owner.Handle;_=anchor.Handle;
+            using var overlay=new Probe(owner,anchor);
+            overlay.RequestPresentation();
+            owner.RaiseDeactivated();owner.RaiseActivated();
+            int visible=overlay.VisibleHooks, gains=overlay.VisibilityGains;
+            for(int i=0;i<5;i++) owner.RaiseResize();
+            Assert.True(overlay.OwnerVisibleForTest);
+            Assert.Equal(gains,overlay.VisibilityGains);
+            Assert.Equal(visible,overlay.VisibleHooks);
+        });
+    }
+
+    [Fact] public void NonModalPresentationSurvivesGeometryButMinimizeAlwaysSuppresses()
+    {
+        Sta(()=>{
+            using var owner=new OwnerProbe();using var anchor=new Panel {Size=new Size(400,240)};
+            owner.Controls.Add(anchor);_=owner.Handle;_=anchor.Handle;
+            using var overlay=new Probe(owner,anchor) {NonModalForeground=true};
+            owner.RaiseDeactivated();owner.RaiseResize();
+            Assert.True(overlay.OwnerVisibleForTest);
+            owner.WindowState=FormWindowState.Minimized;owner.RaiseResize();
+            Assert.False(overlay.OwnerVisibleForTest);
+            // An activation callback while minimized cannot make the surface presentable.
+            owner.RaiseActivated();
+            Assert.False(overlay.OwnerVisibleForTest);
+            owner.WindowState=FormWindowState.Normal;owner.RaiseResize();
+            Assert.True(overlay.OwnerVisibleForTest);
+            Assert.Equal(1,overlay.VisibilityGains);
+        });
+    }
+
+    [Fact] public void BackgroundRestoreDoesNotResumeOrLetLaterResizeMasqueradeAsActivation()
+    {
+        Sta(()=>{
+            using var owner=new OwnerProbe();using var anchor=new Panel {Size=new Size(400,240)};
+            owner.Controls.Add(anchor);_=owner.Handle;_=anchor.Handle;
+            using var overlay=new Probe(owner,anchor);
+            owner.WindowState=FormWindowState.Minimized;owner.RaiseResize();
+            owner.WindowState=FormWindowState.Normal;owner.RaiseResize();
+            Assert.False(overlay.OwnerVisibleForTest);
+            overlay.NonModalForeground=true;
+            owner.RaiseResize();
+            Assert.False(overlay.OwnerVisibleForTest);
+            // The existing non-modal foreground observer, not geometry, owns this transition.
+            overlay.RestoreForNonModalForeground();
+            Assert.True(overlay.OwnerVisibleForTest);
+            Assert.Equal(1,overlay.VisibilityGains);
         });
     }
     private static void Sta(Action action)
