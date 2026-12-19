@@ -461,9 +461,9 @@ class org.flashNight.neur.Server.SaveManager {
     }
     public static function installSettingsAuthorityBootstrap(metadata:Object):Boolean {
         beginSettingsAuthorityBootstrap();
-        if (!SettingsCanonical.supportsLiveMetadata(metadata) || typeof metadata.contextId != "string"
-                || typeof metadata.saveOwnerId != "string" || typeof metadata.authorityEpoch != "string"
-                || typeof metadata.originNamespaceDigest != "string" || typeof metadata.slot != "string"
+        if (!SettingsCanonical.supportsLiveMetadata(metadata) || !SettingsCanonical.isOpaque(metadata.contextId)
+                || !SettingsCanonical.isOpaque(metadata.saveOwnerId) || !SettingsCanonical.isOpaque(metadata.authorityEpoch)
+                || !SettingsCanonical.isDigest(metadata.originNamespaceDigest) || !SettingsCanonical.isValidSlot(metadata.slot)
                 || (metadata.writeAdmission != "allowed" && metadata.writeAdmission != "blocked_by_operation"
                     && metadata.writeAdmission != "blocked_by_metadata" && metadata.writeAdmission != "blocked_by_context")) return false;
         _settingsBootstrap = org.flashNight.gesh.object.PersistedSnapshot.cloneData(metadata);
@@ -475,10 +475,12 @@ class org.flashNight.neur.Server.SaveManager {
     public function settingsLegacyReadOnly():Boolean { return _settingsLegacyReadOnly; }
     public static function registerSettingsDestination(metadata:Object, slot:String):Boolean {
         if (_settingsLegacyReadOnly || _settingsBootstrap == null) return false;
-        if (!SettingsCanonical.supportsLiveMetadata(metadata) || metadata.slot !== slot || metadata.writeAdmission != "allowed"
+        if (!SettingsCanonical.supportsLiveMetadata(metadata) || !SettingsCanonical.isValidSlot(slot)
+                || metadata.slot !== slot || metadata.writeAdmission != "allowed"
+                || !SettingsCanonical.isDigest(metadata.originNamespaceDigest)
                 || metadata.originNamespaceDigest !== _settingsBootstrap.originNamespaceDigest
-                || typeof metadata.contextId != "string" || typeof metadata.saveOwnerId != "string"
-                || typeof metadata.authorityEpoch != "string") return false;
+                || !SettingsCanonical.isOpaque(metadata.contextId) || !SettingsCanonical.isOpaque(metadata.saveOwnerId)
+                || !SettingsCanonical.isOpaque(metadata.authorityEpoch)) return false;
         _settingsContextBootstraps["slot." + slot] = org.flashNight.gesh.object.PersistedSnapshot.cloneData(metadata);
         return true;
     }
@@ -1642,6 +1644,7 @@ class org.flashNight.neur.Server.SaveManager {
         // （saveAll → shadow 是 tombstone 唯一安全清除路径；这里不碰 launcher tombstone）
         var safeSlot:String = (slot == undefined || slot.length == 0) ? _root.savePath : slot;
         var so:SharedObject = SharedObject.getLocal(safeSlot);
+        if (!settingsWriteAllowed()) return false;
         var flushOk:Boolean = false;
         if (so != null) {
             so.data._deleted = true;
@@ -1728,6 +1731,7 @@ class org.flashNight.neur.Server.SaveManager {
             }
             if (decision == "deleted") {
                 var soDel:SharedObject = getSO();
+                if (!settingsWriteAllowed()) { _root._bootstrapFailed = _settingsLegacyReadOnly ? "protocol_mismatch" : "settings_recovery_required"; return; }
                 soDel.clear();
                 soDel.data._deleted = true;
                 var flushOk:Boolean = flushSO(soDel, "preload_tombstone");
@@ -2062,6 +2066,7 @@ class org.flashNight.neur.Server.SaveManager {
         clearPrefetch();
 
         var so:SharedObject = getSO();
+        if (!settingsWriteAllowed()) return false;
         so.clear();
 
         // P3a: 写入墓碑——防止 Launcher JSON 复活已删存档
@@ -3163,6 +3168,7 @@ class org.flashNight.neur.Server.SaveManager {
         if (!settingsWriteAllowed()) return;
         if (_rewardCandidate != null) return;
         var so:SharedObject = getSO();
+        if (!settingsWriteAllowed()) return;
         var soData:Object = so.data;
         ensureShopNode(soData);
         soData[SAVE_KEY].shop.商城购物车 = _root.商城购物车;
@@ -3184,6 +3190,7 @@ class org.flashNight.neur.Server.SaveManager {
         if (!settingsWriteAllowed()) return;
         if (_rewardCandidate != null) return;
         var so:SharedObject = getSO();
+        if (!settingsWriteAllowed()) return;
         var soData:Object = so.data;
         ensureShopNode(soData);
         soData[SAVE_KEY].shop.商城已购买物品 = _root.商城已购买物品;

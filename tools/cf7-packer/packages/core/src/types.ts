@@ -85,6 +85,8 @@ export interface PackerOptions {
   clean: boolean;
   /** 跳过输出目录标记检查，由调用方负责确认。不可绕过路径安全校验。 */
   forceClean?: boolean | undefined;
+  /** 仅允许在明确归档复现 #499 前历史 git-tag 时显式跳过设置产物兼容门；正式/工作区打包禁止使用。 */
+  allowLegacyUnverifiedTagArchive?: boolean | undefined;
   signal?: AbortSignal | undefined;
   onProgress?: ((event: PackerProgressEvent) => void) | undefined;
 }

@@ -18,12 +18,17 @@ function element() {
         setAttribute(k, v) { this[k] = v; }, getAttribute(k) { return this[k]; }, appendChild() {} };
 }
 function controller() {
-    const sent = [], cues = [], events = [];
+    const sent = [], cues = [], events = [], timers = new Map();
+    let nextTimer = 1;
     const c = vm.createContext({ storageAlertEl: element(), storageAlertTitleEl: element(),
         storageAlertDetailEl: element(), storageAlertFixBtn: element(),
+        setTimeout: (fn, ms) => { const id = nextTimer++; timers.set(id, { fn, ms }); return id; },
+        clearTimeout: id => { timers.delete(id); },
         send: msg => { sent.push(msg); return true; }, playUiCue: x => cues.push(x), channelEvent: x => events.push(x) });
     vm.runInContext(source.slice(start, end), c);
-    return { c, sent, cues, events, query() { assert(c.requestFlashStorageStatus()); return sent.at(-1).requestId; },
+    return { c, sent, cues, events, timers,
+        fireTimers() { for (const [id, t] of [...timers.entries()]) { timers.delete(id); t.fn(); } },
+        query() { assert(c.requestFlashStorageStatus()); return sent.at(-1).requestId; },
         reply(msg, isSet = false) { c.applyFlashStorageResponse(msg, isSet); },
         state() { return c._flashStorageStatus; } };
 }
@@ -140,5 +145,42 @@ test('display low headroom differs from exceeded and read success retains failed
     t.reply(known(t.query(), -2)); d.update();
     assert(d.elems['display-storage-note'].textContent.includes('上次调整：'));
     assert(d.elems['display-storage-note'].textContent.includes('尚未确认'));
+});
+test('dropped status response times out and allows a fresh read-only retry without accepting stale reply', () => {
+    const t = controller(); const id1 = t.query();
+    assert.equal(t.c.requestFlashStorageStatus(), false);
+    t.fireTimers();
+    const id2 = t.query();
+    assert.notEqual(id2, id1);
+    t.reply(known(id1, 100)); assert.equal(t.state(), null);
+    t.reply(known(id2, 10240)); assert.equal(t.state().limitKb, 10240);
+});
+test('dropped or mismatched set response times out to unknown without auto-retrying writes', () => {
+    const t = controller(); t.reply(known(t.query(), 100));
+    t.c.setFlashStorageLimit(10240); const id = t.sent.at(-1).requestId;
+    t.reply(known(id + 99, 10240), true);
+    assert.equal(t.c._flashStorageBusy, true);
+    const sendsBefore = t.sent.length;
+    t.fireTimers();
+    assert.equal(t.c._flashStorageBusy, false);
+    assert.equal(t.sent.length, sendsBefore);
+    assert.equal(t.c._flashStorageLastSetResult.ok, false);
+    assert.equal(t.c._flashStorageLastSetResult.writeState, 'unknown');
+    assert.equal(t.c._flashStorageLastSetResult.error, 'write_unconfirmed:timeout');
+    assert.equal(t.cues.at(-1), 'playError');
+    // Subsequent read-only refresh works while retaining unknown write result.
+    t.reply(known(t.query(), 100));
+    assert.equal(t.state().limitKb, 100);
+    assert.equal(t.c._flashStorageLastSetResult.writeState, 'unknown');
+});
+test('post-commit readback mismatch is rendered as unconfirmed error instead of confirm cue', () => {
+    const t = controller(); t.reply(known(t.query(), 100));
+    t.c.setFlashStorageLimit(10240); const id = t.sent.at(-1).requestId;
+    t.reply({ ...known(id, 100), ok: false, error: 'readback_mismatch', writeState: 'unknown', needsAttention: true }, true);
+    assert.equal(t.cues.at(-1), 'playError');
+    assert.equal(t.c._flashStorageLastSetResult.ok, false);
+    assert.equal(t.c._flashStorageLastSetResult.writeState, 'unknown');
+    assert.equal(t.state().limitKb, 100);
+    assert(t.c.storageAlertDetailEl.textContent.includes('回读结果与目标不一致'));
 });
 console.log(JSON.stringify({ suite: 'flash-storage-ui', evidence: 'production JavaScript in Node VM + minimal DOM', passed: assertions }));

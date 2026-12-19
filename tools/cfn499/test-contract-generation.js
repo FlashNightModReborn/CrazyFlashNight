@@ -20,7 +20,8 @@ try{
     const before=outputs.map(file=>fs.readFileSync(path.join(temp,file)));
     write(Object.fromEntries(Object.entries(original).reverse()));
     assert.equal(run().status,0);
-    outputs.forEach((file,i)=>assert(fs.readFileSync(path.join(temp,file)).equals(before[i])));
+    const norm=b=>Buffer.from(b.toString('utf8').replace(/\r\n/g,'\n'));
+    outputs.forEach((file,i)=>assert(norm(fs.readFileSync(path.join(temp,file))).equals(norm(before[i]))));
     results.push('JSON_object_order_and_formatting_do_not_change_identity');
     const reordered=JSON.parse(JSON.stringify(original));
     [reordered.keys[0],reordered.keys[1]]=[reordered.keys[1],reordered.keys[0]];

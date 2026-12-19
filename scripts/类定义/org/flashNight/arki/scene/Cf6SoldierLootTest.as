@@ -532,6 +532,7 @@ class org.flashNight.arki.scene.Cf6SoldierLootTest {
         var roller:Object=DropLuckRoller;roller.rollDropWithContext=gate;LinearCongruentialEngine.instance.nextFloat=random;
         slot="cf7_env_cf6_fixed_loot_"+new Date().getTime()+"_"+Math.floor(Math.random()*1000000000);
         sm=SaveManager.getInstance();storage=SharedObject.getLocal(slot);var owns:Boolean=false;
+        var settingsAdmission:Object=org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.begin();
         try {
             for(var occupied:String in storage.data)throw new Error("owned_fixture_collision");owns=true;
             trace("[CF6_LOOT_FIXTURE] nonceSlot="+slot+" playerSavesOpened=false");
@@ -575,6 +576,7 @@ class org.flashNight.arki.scene.Cf6SoldierLootTest {
             for(k=0;k<keys.length;k++)if(present[keys[k]])_root[keys[k]]=previous[keys[k]];else delete _root[keys[k]];
             loot.context=null;loot.queue=[];loot.captured={};loot.legacyOperation="";
             if(owns)storage.clear();RewardInboxService.resetForTests();
+            org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.end(settingsAdmission);
         }
         trace("Cf6SoldierLootTest: "+passed+" passed, "+failed+" failed; isolated real save boundary");
         if(failed>0)trace("[TEST_FAIL] Cf6SoldierLootTest failed");return failed==0;

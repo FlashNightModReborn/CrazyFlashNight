@@ -376,7 +376,10 @@ async function packFiles(filterResult: FilterResult, config: PackConfig, options
 
   // The package must prove the actually copied Core/SWF/Web combination. This
   // does not run for previews or data-only custom packs, and never promotes runtime.
-  if (!dryRun && !cancelled && errors.length === 0 &&
+  // Historical archive reproduction of pre-#499 tags requires an explicit caller opt-in;
+  // a missing proof file alone never relaxes formal or workspace packing.
+  const skipLegacyTagArchive = isGitTag && Boolean(tag) && options.allowLegacyUnverifiedTagArchive === true;
+  if (!dryRun && !cancelled && errors.length === 0 && !skipLegacyTagArchive &&
       filterResult.included.some(entry => entry.path === "runtime/CRAZYFLASHER7MercenaryEmpire.Core.dll")) {
     let schemaProjection: string | undefined;
     try {

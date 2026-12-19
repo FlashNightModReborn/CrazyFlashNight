@@ -67,6 +67,7 @@ class org.flashNight.arki.item.CharacterBuildCf6LoadoutTest {
         var oldDepth:DepthManager=DepthManager.instance;
         var oldFactory:IColliderFactory=StaticInitializer.factory;
         fixture=org.flashNight.arki.item.CharacterBuildServiceTest;
+        var settingsAdmission:Object=org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.begin();
         try { setup(); runJointCase(); }
         catch(error) {diagnostic("exception",{error:String(error.message==undefined ? error : error.message)});check(false,"exception in "+phase);}
         finally {
@@ -76,6 +77,7 @@ class org.flashNight.arki.item.CharacterBuildCf6LoadoutTest {
             if(DepthManager.instance!=null && DepthManager.instance!==oldDepth) DepthManager.instance.dispose();
             DepthManager.instance=oldDepth;StaticInitializer.factory=oldFactory;
             for(i=0;i<rootKeys.length;i++) _root[rootKeys[i]]=saved[rootKeys[i]];
+            org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.end(settingsAdmission);
         }
     }
     private static function setup():Void {

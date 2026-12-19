@@ -36,6 +36,9 @@ namespace CF7Launcher.Tests.Guardian
             var flow = new GameLaunchFlow(server, router, processManager, new WindowManager(), null, null, null, null, null);
             SetPrivateField(flow, "_state", state);
             SetPrivateField(flow, "_pendingSlot", hasSlot ? "cf7_agent_protocol" : null);
+            var resolved = CF7Launcher.Save.SolResolveResult.NewSnapshot(new JObject { ["version"] = "3.0" }, "sol");
+            resolved.DeferredShadowSeed = true;
+            SetPrivateField(flow, "_resolvedSave", hasSlot ? resolved : null);
             SetPrivateField(flow, "_settingsBackendV2", true);
             string response = null;
             typeof(GameLaunchFlow).GetMethod("HandleBootstrapHandshakeAsync", BindingFlags.Instance | BindingFlags.NonPublic)
@@ -47,8 +50,11 @@ namespace CF7Launcher.Tests.Guardian
             Assert.Equal(nameof(GameLaunchFlow.State.Error), flow.CurrentState);
             Assert.False(GetPrivateField<bool>(flow, "_settingsBackendV2"));
             Assert.Null(GetPrivateField<Action<string>>(flow, "_heldHandshakeCallback"));
-            Assert.Null(reply["saveSnapshot"]);
+            Assert.Null(reply["snapshot"]);
+            Assert.Null(reply["saveDecision"]);
+            Assert.Null(reply["snapshotSource"]);
             Assert.Null(reply["settingsAuthority"]);
+            if (hasSlot) Assert.True(resolved.DeferredShadowSeed);
         }
 
         [Fact]

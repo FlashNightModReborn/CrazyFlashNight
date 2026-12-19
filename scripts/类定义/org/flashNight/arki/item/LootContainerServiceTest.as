@@ -51,7 +51,9 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         _passed = 0;
         _failed = 0;
         trace("=== LootContainerServiceTest start ===");
+        var settingsAdmission:Object = org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.begin();
         installMetadata();
+        try {
         // 2026-09-11 accepted contract: nonempty map close/expiry stashes the source; v1 fresh
         // pack writes are retired. Their former suspend/roll-again expectations below remain
         // historical references. Current replacements: testLegacyMapStash and RewardStashServiceTest.
@@ -118,8 +120,10 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         testRewardRootTimeSliceRestart();
         testRewardRootPendingResponseCarriesNoProjection();
         testItemUseConsumeReceiptFailureRestoresBackpack();
-
-        restoreMetadata();
+        } finally {
+            restoreMetadata();
+            org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.end(settingsAdmission);
+        }
         trace("LootContainerServiceTest Tests Passed: " + _passed);
         trace("LootContainerServiceTest Tests Failed: " + _failed);
         trace("=== LootContainerServiceTest end ===");

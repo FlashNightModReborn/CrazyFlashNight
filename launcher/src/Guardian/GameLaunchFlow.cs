@@ -690,7 +690,7 @@ namespace CF7Launcher.Guardian
             {
                 try
                 {
-                    resolved = _saveCtx.Resolver.Resolve(slot, _saveCtx.SwfPath);
+                    resolved = _saveCtx.Resolver.Resolve(slot, _saveCtx.SwfPath, seedShadow: false);
                     LogManager.Log("[LaunchFlow] save resolved: wire=" + resolved.WireDecision
                         + " kind=" + resolved.Kind
                         + " source=" + (resolved.Source != null ? resolved.Source : "n/a"));
@@ -717,6 +717,8 @@ namespace CF7Launcher.Guardian
 
             Action<string> heldCbToInvoke = null;
             string heldJsonToSend = null;
+            CF7Launcher.Save.SolResolveResult resolvedToSeedOnHeld = null;
+            string slotToSeedOnHeld = null;
             // C2-β: prewarm consume 路径下若 saveDecision="repairable", 锁外通知 JS 打开修复卡片.
             JObject repairNotifyForJs = null;
             string repairNotifySlotPrewarm = null;
@@ -851,6 +853,11 @@ namespace CF7Launcher.Guardian
                             _heldHandshakeCallback = null;
                             _heldHandshakeGeneration = 0;
                             heldJsonToSend = BuildHandshakeResponseJsonLocked();
+                            if (_resolvedSave != null && _resolvedSave.DeferredShadowSeed)
+                            {
+                                resolvedToSeedOnHeld = _resolvedSave;
+                                slotToSeedOnHeld = _pendingSlot;
+                            }
                             if (_resolvedSave != null
                                 && _resolvedSave.Kind == CF7Launcher.Save.DecisionKind.Repairable
                                 && _resolvedSave.CorruptionReport != null)
@@ -870,6 +877,8 @@ namespace CF7Launcher.Guardian
                         // and the state recheck above retains the slot for its new handshake.
                         if (sendHeld)
                         {
+                            if (resolvedToSeedOnHeld != null && _saveCtx != null && _saveCtx.Resolver != null)
+                                _saveCtx.Resolver.CommitDeferredShadowSeed(slotToSeedOnHeld, resolvedToSeedOnHeld);
                             Action beforeHeldSend = BeforeHeldCallbackSendForTests;
                             if (beforeHeldSend != null) beforeHeldSend();
                             SendHeldCallback(heldCbToInvoke, heldJsonToSend, "normal_flush");
@@ -3281,6 +3290,11 @@ namespace CF7Launcher.Guardian
 
         private void TransitionToError(string msg)
         {
+            TransitionToErrorCore(msg, allowPrewarmDegrade: true);
+        }
+
+        private void TransitionToErrorCore(string msg, bool allowPrewarmDegrade)
+        {
             CF7Launcher.Tasks.AudioTask.CancelBootstrapBgmGate();
             Process toKill = null;
             State previousState = State.Idle;
@@ -3293,7 +3307,10 @@ namespace CF7Launcher.Guardian
                 // Phase D Step D7: prewarm 路径走 silent degrade 不入 Error 态.
                 // _pendingSlot == null 表示 user 未点 play (prewarm 上下文);
                 // 当前 state ∈ prewarm 活跃集合 (PrewarmHandshakeHeld 也在内, 防 held 状态下 WAIT_* 超时误伤).
-                if (_pendingSlot == null
+                // 确定的 protocol_mismatch 不可通过静默重开自愈，必须直接进入 Error 态。
+                if (allowPrewarmDegrade
+                    && !string.Equals(msg, "protocol_mismatch", StringComparison.Ordinal)
+                    && _pendingSlot == null
                     && (_state == State.Spawning
                         || _state == State.WaitingConnect
                         || _state == State.WaitingHandshake
@@ -3402,6 +3419,9 @@ namespace CF7Launcher.Guardian
         private void HandleBootstrapHandshakeAsync(JObject msg, Action<string> respond)
         {
             string syncJsonToSend = null;
+            bool protocolMismatch = false;
+            CF7Launcher.Save.SolResolveResult resolvedToSeed = null;
+            string slotToSeed = null;
             // C2-β: 同步快路径下若 saveDecision="repairable", 锁外 push repair_required 给 BootstrapPanel JS,
             // 让前端打开修复卡片. 锁内 snapshot 字段, 锁外 PostToWeb (避免 reentrancy).
             JObject repairNotifyForJs = null;
@@ -3415,16 +3435,26 @@ namespace CF7Launcher.Guardian
                 }
                 else if (!ReadSettingsCapabilities(msg))
                 {
-                    // Reject before returning a save snapshot, entering preload, or holding a
-                    // prewarm callback. A settings-only read-only fallback cannot protect XP.
+                    // Reject before returning a save snapshot, seeding JSON shadow, entering preload,
+                    // or holding a prewarm callback. A settings-only read-only fallback cannot protect XP.
+                    _heldHandshakeCallback = null;
+                    _heldHandshakeReceivedMs = 0;
+                    _heldHandshakeGeneration = 0;
+                    CancelWaitTimerLocked();
+                    CancelPrewarmDeadlineLocked();
                     syncJsonToSend = "{\"task\":\"bootstrap_handshake\",\"success\":false,\"error\":\"protocol_mismatch\"}";
-                    TransitionToError("protocol_mismatch");
+                    protocolMismatch = true;
                 }
                 else if (_pendingSlot != null)
                 {
                     // legacy / prewarm-fast-path: StartGame 已发生 (或 slot 在 handshake 前到达).
-                    // 锁内构造 JSON + TransitionToEmbedding, 锁外 respond.
+                    // 锁内构造 JSON + TransitionToEmbedding, 锁外先提交延迟 shadow 再 respond.
                     syncJsonToSend = BuildHandshakeResponseJsonLocked();
+                    if (_resolvedSave != null && _resolvedSave.DeferredShadowSeed)
+                    {
+                        resolvedToSeed = _resolvedSave;
+                        slotToSeed = _pendingSlot;
+                    }
                     if (_resolvedSave != null
                         && _resolvedSave.Kind == CF7Launcher.Save.DecisionKind.Repairable
                         && _resolvedSave.CorruptionReport != null)
@@ -3450,10 +3480,17 @@ namespace CF7Launcher.Guardian
                     // syncJsonToSend 保持 null → 锁外不 invoke (callback 留 held, deadline / consume 时 fire)
                 }
             }
+            if (resolvedToSeed != null && _saveCtx != null && _saveCtx.Resolver != null)
+                _saveCtx.Resolver.CommitDeferredShadowSeed(slotToSeed, resolvedToSeed);
             // 锁外 send: state 已经是 Embedding (同步快路径) 或 PrewarmHandshakeHeld (hold 路径),
-            // 两种状态下 WAIT_HANDSHAKE timer 都已 cancel, 不会有 stale timer fire.
+            // 或已取消超时等待并即将进入 Error (protocol_mismatch 路径).
             if (syncJsonToSend != null && respond != null)
                 respond(syncJsonToSend);
+            if (protocolMismatch)
+            {
+                TransitionToErrorCore("protocol_mismatch", allowPrewarmDegrade: false);
+                return;
+            }
             if (repairNotifyForJs != null && _bootstrapPanel != null)
                 NotifyRepairRequiredToJs(repairNotifySlot, repairNotifyForJs);
         }

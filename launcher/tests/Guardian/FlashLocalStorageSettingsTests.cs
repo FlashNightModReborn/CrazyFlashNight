@@ -468,6 +468,112 @@ namespace CF7Launcher.Tests.Guardian
         }
 
         [Fact]
+        public void GlobalWithoutDomainsPropertyIsSafelyPatchedPreservingOtherFields()
+        {
+            string local = WriteLocal(RepresentativeLocal(100));
+            var globalDoc = new FlashLocalStorageSettings.SolDocument("settings");
+            globalDoc.SetNumber("defaultklimit", 100.0);
+            globalDoc.Properties.Add(new FlashLocalStorageSettings.SolProperty
+            {
+                Name = "customRaw",
+                RawValue = new byte[] { 0x02, 0x00, 0x02, (byte)'o', (byte)'k' }
+            });
+            string global = FlashLocalStorageSettings.GetGlobalSettingsSolPath(_root);
+            Directory.CreateDirectory(Path.GetDirectoryName(global));
+            File.WriteAllBytes(global, globalDoc.Serialize());
+
+            var write = FlashLocalStorageSettings.SetLocalLimitKb(10240, _root);
+            Assert.True(write.Ok);
+            Assert.Equal("completed", write.WriteState);
+            Assert.Equal(10240.0, write.LimitKb);
+            Assert.True(FlashLocalStorageSettings.SolDocument.TryParse(File.ReadAllBytes(global), out var parsed, out _));
+            Assert.True(parsed.TryEnsureDomainFlag("domains", "local", true, out bool changedAgain));
+            Assert.False(changedAgain);
+            Assert.Equal(new byte[] { 0x02, 0x00, 0x02, (byte)'o', (byte)'k' },
+                parsed.Properties.Single(p => p.Name == "customRaw").RawValue);
+        }
+
+        [Theory]
+        [InlineData("bool")]
+        [InlineData("neg3")]
+        public void UnknownExistingLocalKlimitIsPreservedWithoutOverwrite(string shape)
+        {
+            var doc = new FlashLocalStorageSettings.SolDocument("local/settings");
+            doc.SetBool("allow", true);
+            if (shape == "bool") doc.SetBool("klimit", true);
+            else doc.SetNumber("klimit", -3.0);
+            string local = WriteLocal(doc.Serialize());
+            byte[] beforeLocal = File.ReadAllBytes(local);
+
+            var status = FlashLocalStorageSettings.ReadStatus(_root);
+            Assert.False(status.Ok);
+            Assert.Equal("unknown", status.Status);
+            Assert.Null(status.LimitKb);
+
+            var write = FlashLocalStorageSettings.SetLocalLimitKb(10240, _root);
+            Assert.False(write.Ok);
+            Assert.Equal("sol_parse_failed:local_unknown_limit", write.Error);
+            Assert.Equal("not_started", write.WriteState);
+            Assert.Equal(beforeLocal, File.ReadAllBytes(local));
+        }
+
+        [Fact]
+        public void NonBooleanGlobalDomainLocalEntryFailsClosedPreservingBytes()
+        {
+            string local = WriteLocal(RepresentativeLocal(100));
+            string global = WriteGlobal();
+            Assert.True(FlashLocalStorageSettings.SolDocument.TryParse(File.ReadAllBytes(global), out var doc, out _));
+            doc.Properties.Single(p => p.Name == "domains").RawValue = new byte[]
+            {
+                3,
+                0, 5, (byte)'l', (byte)'o', (byte)'c', (byte)'a', (byte)'l', 2, 0, 3, (byte)'y', (byte)'e', (byte)'s',
+                0, 0, 9
+            };
+            File.WriteAllBytes(global, doc.Serialize());
+            byte[] beforeLocal = File.ReadAllBytes(local), beforeGlobal = File.ReadAllBytes(global);
+
+            var write = FlashLocalStorageSettings.SetLocalLimitKb(10240, _root);
+            Assert.False(write.Ok);
+            Assert.Equal("global_domains_unsupported", write.Error);
+            Assert.Equal("not_started", write.WriteState);
+            Assert.Equal(beforeLocal, File.ReadAllBytes(local));
+            Assert.Equal(beforeGlobal, File.ReadAllBytes(global));
+        }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void PostCommitReadbackDriftOrCorruptionDoesNotReportCompleted(bool revertToOldLimit)
+        {
+            string local = WriteLocal(RepresentativeLocal(100));
+            WriteGlobal();
+            byte[] oldLocal = File.ReadAllBytes(local);
+
+            var write = FlashLocalStorageSettings.SetLocalLimitKb(10240, _root, (path, bytes) =>
+            {
+                File.WriteAllBytes(path, bytes);
+                if (string.Equals(path, local, StringComparison.OrdinalIgnoreCase))
+                {
+                    File.WriteAllBytes(path, revertToOldLimit ? oldLocal : new byte[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 });
+                }
+            });
+
+            Assert.False(write.Ok);
+            Assert.Equal("unknown", write.WriteState);
+            Assert.True(write.NeedsAttention);
+            if (revertToOldLimit)
+            {
+                Assert.Equal("readback_mismatch", write.Error);
+                Assert.Equal(100.0, write.LimitKb);
+            }
+            else
+            {
+                Assert.StartsWith("readback_failed:", write.Error);
+                Assert.Null(write.LimitKb);
+            }
+        }
+
+        [Fact]
         public void DuplicateLocalDomainFailsClosedEvenWhenFirstValueAlreadyMatches()
         {
             string local = WriteLocal(RepresentativeLocal(100));

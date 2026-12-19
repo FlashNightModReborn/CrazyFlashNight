@@ -29,7 +29,7 @@ function Invoke-Step([string]$Name,[string]$Executable,[string[]]$CommandArgs) {
     if ($code -ne 0) { throw "$Name failed (exit=$code); preserve its exact blocker and native ownership evidence: $dir" }
 }
 function Invoke-PS([string]$Name,[string]$Relative,[string[]]$ScriptArgs=@()) {
-    Invoke-Step $Name $shell (@('-NoProfile','-ExecutionPolicy','Bypass','-File',(Join-Path $repo $Relative))+$ScriptArgs)
+    Invoke-Step $Name $shell (@('-NoProfile','-InputFormat','None','-ExecutionPolicy','Bypass','-File',(Join-Path $repo $Relative))+$ScriptArgs)
 }
 Push-Location $repo
 try {
@@ -69,7 +69,12 @@ try {
                 if ($proof.state -ne 'compiled') { throw 'An uncompiled receipt is not native evidence; run the canonical CS6 publisher first.' }
                 if (!$FixturePath) { $FixturePath=([IO.File]::ReadAllText((Join-Path $EvidenceRoot 'storage-fixture.txt'))).Trim() }
                 if (!(Test-Path -LiteralPath $FixturePath -PathType Leaf) -or !$OlderCandidateRoot) { throw 'Candidate recovery requires this run owned fixture.json and an explicit older candidate root.' }
-                if (!$CandidateRoot) { $CandidateRoot=Join-Path $repo ('tmp/runtime-candidates/v2/cfn499-'+$token) }
+                if (!$CandidateRoot) {
+                    $headShort = (& git rev-parse --short=12 HEAD).Trim()
+                    $treeShort = (& git rev-parse --short=10 'HEAD^{tree}').Trim()
+                    $leafToken = $token.ToLowerInvariant().Replace('-', '').Substring(0, 20)
+                    $CandidateRoot=Join-Path $repo ("tmp/runtime-candidates/v2/c-$headShort-$treeShort-$leafToken")
+                }
                 $report.candidate=$CandidateRoot; $report.fixture=$FixturePath; $report.olderCandidate=$OlderCandidateRoot
                 Invoke-PS 'candidate-build' 'launcher/build-runtime-candidate.ps1' @('-BuilderId',$BuilderId,'-CandidateRoot',$CandidateRoot)
                 Invoke-PS 'candidate-policy' 'tools/validate-launcher-release-policy.ps1' @('-ProjectRoot',$repo,'-CandidateRoot',$CandidateRoot,'-ReceiptPath',(Join-Path $runRoot 'candidate-policy.json'))

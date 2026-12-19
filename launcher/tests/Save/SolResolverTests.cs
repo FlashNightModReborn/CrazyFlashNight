@@ -722,5 +722,31 @@ namespace CF7Launcher.Tests.Save
             Assert.Single(items);
             Assert.Equal("key", (string)((JObject)items[0])["spot"]);
         }
+
+        [Fact]
+        public void Resolve_DeferredShadowSeed_DoesNotWriteUntilExplicitCommit()
+        {
+            var loc = new StubLocator { Result = @"C:\fake\slot.sol" };
+            var arch = new StubArchive { Shadow = null };
+            var parser = new StubParser { Data = new JObject { ["test"] = ValidMydata("2026-02-02 12:00:00") } };
+            var writer = new StubShadowWriter();
+            var resolver = new SolResolver(loc, arch, parser, writer);
+
+            var r = resolver.Resolve(SLOT, SWF, seedShadow: false);
+
+            Assert.Equal(DecisionKind.Snapshot, r.Kind);
+            Assert.Equal("sol", r.Source);
+            Assert.True(r.DeferredShadowSeed);
+            Assert.Equal(0, writer.Calls);
+
+            resolver.CommitDeferredShadowSeed(SLOT, r);
+            Assert.False(r.DeferredShadowSeed);
+            Assert.Equal(1, writer.Calls);
+            Assert.Equal(SLOT, writer.LastSlot);
+
+            // Second commit is idempotent and does not write again.
+            resolver.CommitDeferredShadowSeed(SLOT, r);
+            Assert.Equal(1, writer.Calls);
+        }
     }
 }

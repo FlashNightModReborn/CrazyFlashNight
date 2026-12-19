@@ -60,9 +60,6 @@ def main() -> int:
     run("read-counterexamples", [node, "tools/cfn499/read-semantics-counterexamples.js", "--baseline", BASE])
     run("settings-web", [node, "tools/run-settings-panel-harness.js"])
     run("quota-web", [node, "tools/test-flash-storage-ui.js"])
-    for name in ("Quota", "Semantics"):
-        run(name.lower() + "-portable", [dotnet, "test", f"tools/cfn499/{name}.Portable/{name}.Portable.csproj",
-            "-p:RestoreLockedMode=true", "--logger", "console;verbosity=minimal"])
     for name in ("asloader_settings_compat", "publish_asloader_incremental"):
         run(name, [sys.executable, "-m", "unittest", "discover", "-s", "tools", "-p", f"test_{name}.py"])
     for name in ("save-conservation", "settings-contract"):

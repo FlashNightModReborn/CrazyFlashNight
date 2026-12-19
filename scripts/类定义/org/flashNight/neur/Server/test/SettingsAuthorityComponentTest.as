@@ -58,6 +58,18 @@ class org.flashNight.neur.Server.test.SettingsAuthorityComponentTest {
         check(!SaveManager.installSettingsAuthorityBootstrap(metadata) && !manager.settingsWriteAllowed(),"future capability revokes old admission");
         metadata.canonicalSchema=SettingsCanonicalSchema.CANONICAL_SCHEMA;metadata.contractFingerprint="wrong";
         check(!SaveManager.installSettingsAuthorityBootstrap(metadata) && !manager.settingsWriteAllowed(),"same version field drift revokes old admission");
+        metadata.contractFingerprint=SettingsCanonicalSchema.CONTRACT_FINGERPRINT;
+        metadata.contextId="";
+        check(!SaveManager.installSettingsAuthorityBootstrap(metadata) && !manager.settingsWriteAllowed(),"empty contextId cannot obtain admission");
+        metadata.contextId="ctx.gate";metadata.saveOwnerId="";
+        check(!SaveManager.installSettingsAuthorityBootstrap(metadata) && !manager.settingsWriteAllowed(),"empty saveOwnerId cannot obtain admission");
+        metadata.saveOwnerId="owner.gate";metadata.authorityEpoch="";
+        check(!SaveManager.installSettingsAuthorityBootstrap(metadata) && !manager.settingsWriteAllowed(),"empty authorityEpoch cannot obtain admission");
+        metadata.authorityEpoch="vm.gate";metadata.originNamespaceDigest="not-a-digest";
+        check(!SaveManager.installSettingsAuthorityBootstrap(metadata) && !manager.settingsWriteAllowed(),"malformed originNamespaceDigest cannot obtain admission");
+        metadata.originNamespaceDigest="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+        metadata.slot="";
+        check(!SaveManager.installSettingsAuthorityBootstrap(metadata) && !manager.settingsWriteAllowed(),"empty slot cannot obtain admission");
     }
     public static function runAllTests():Void {
         passed=0; failed=0;
@@ -132,6 +144,8 @@ class org.flashNight.neur.Server.test.SettingsAuthorityComponentTest {
         var firstOwner:Object=_root.存档系统;
         var firstSlot:String=_root.savePath;
         var firstAuthority:Object=manager.getSettingsAuthority();
+        var saveClass:Object=SaveManager;
+        var firstNamespace:String=saveClass._settingsAuthorityNamespace;
         var managerState:Object=manager;
         _root.savePath="bookrun_fixture"; _root.存档系统={dirtyMark:false};
         managerState._settingsAuthority=null;
@@ -153,6 +167,7 @@ class org.flashNight.neur.Server.test.SettingsAuthorityComponentTest {
         check(GameSettingsPanelService.execute("snapshot",{v:2,contextId:"ctx.return",saveOwnerId:"owner.return",
             authorityEpoch:"vm.return.1"}).success,"returning original character gets the new owner's first generation");
         _root.存档系统=firstOwner; managerState._settingsAuthority=firstAuthority;
+        saveClass._settingsAuthorityNamespace=firstNamespace;
         SaveManager.installSettingsAuthorityBootstrap(withContract({protocol:2,contextId:"ctx.fixture",saveOwnerId:"owner.fixture",
             authorityEpoch:"vm.fixture",originNamespaceDigest:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
             slot:firstSlot,writeAdmission:"allowed"}));

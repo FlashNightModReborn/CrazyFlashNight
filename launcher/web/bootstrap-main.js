@@ -1081,7 +1081,21 @@
   var _flashStorageLegacyReadAccepted = false;
   var _flashStorageNextReqId = 1;
   var _flashStorageInFlightReqId = null;
+  var _flashStorageStatusTimer = null;
+  var _flashStorageSetTimer = null;
+  var _flashStorageStatusTimeoutMs = 10000;
+  var _flashStorageSetTimeoutMs = 15000;
   var _flashStorageListeners = [];
+
+  function clearFlashStorageTimer(which) {
+    if (which === 'status') {
+      if (_flashStorageStatusTimer != null && typeof clearTimeout === 'function') clearTimeout(_flashStorageStatusTimer);
+      _flashStorageStatusTimer = null;
+    } else {
+      if (_flashStorageSetTimer != null && typeof clearTimeout === 'function') clearTimeout(_flashStorageSetTimer);
+      _flashStorageSetTimer = null;
+    }
+  }
 
   function fmtStorageSize(bytes) {
     var b = Number(bytes) || 0;
@@ -1104,6 +1118,7 @@
     if (code === 'not_idle') return '游戏或建角正在运行，请先取消返回首页后再调整。';
     if (code === 'invalid_limit') return '不支持的存储上限档位。';
     if (String(code).indexOf('write_unconfirmed') >= 0) return '写入结果尚未确认；重新读取只反映当前配置，不代表上次调整成功。';
+    if (String(code).indexOf('readback_mismatch') >= 0 || String(code).indexOf('readback_failed') >= 0) return '写入后回读结果与目标不一致，未确认生效；请检查当前配额或诊断日志。';
     if (String(code).indexOf('partial_write_failed') >= 0) return '本地配额已写入，全局标记更新未完成。';
     if (String(code).indexOf('sol_parse_failed') >= 0 || code === 'global_domains_unsupported') return '现有 Flash 配置无法安全修改，已保留原文件。';
     if (code === 'quota_unknown') return '暂时无法确认 Flash 配额，原文件保持不变，可重新读取。';
@@ -1172,7 +1187,17 @@
     if (_flashStorageBusy || _flashStorageStatusReqId != null) return false;
     var reqId = _flashStorageNextReqId++;
     _flashStorageStatusReqId = reqId;
+    clearFlashStorageTimer('status');
+    if (typeof setTimeout === 'function') {
+      _flashStorageStatusTimer = setTimeout(function() {
+        if (_flashStorageStatusReqId !== reqId) return;
+        _flashStorageStatusReqId = null;
+        _flashStorageStatusTimer = null;
+        notifyFlashStorageListeners();
+      }, _flashStorageStatusTimeoutMs);
+    }
     if (!send({ cmd: 'flash_storage_status', requestId: reqId })) {
+      clearFlashStorageTimer('status');
       _flashStorageStatusReqId = null;
       return false;
     }
@@ -1185,11 +1210,27 @@
     _flashStorageBusy = true;
     _flashStorageInFlightReqId = reqId;
     _flashStorageLastSetResult = null;
+    clearFlashStorageTimer('status');
+    clearFlashStorageTimer('set');
     _flashStorageStatusReqId = null; // 写入开始后，先前只读采样不再可投影
     _flashStorageLastSetReqId = reqId;
+    if (typeof setTimeout === 'function') {
+      _flashStorageSetTimer = setTimeout(function() {
+        if (!_flashStorageBusy || _flashStorageInFlightReqId !== reqId) return;
+        _flashStorageBusy = false;
+        _flashStorageInFlightReqId = null;
+        _flashStorageSetTimer = null;
+        // 超时后只释放忙态以允许只读重查，绝不自动重写或伪造成功。
+        _flashStorageLastSetResult = { ok: false, error: 'write_unconfirmed:timeout', writeState: 'unknown', requestId: reqId };
+        playUiCue('playError');
+        renderWelcomeStorageAlert();
+        notifyFlashStorageListeners();
+      }, _flashStorageSetTimeoutMs);
+    }
     renderWelcomeStorageAlert();
     notifyFlashStorageListeners();
     if (!send({ cmd: 'flash_storage_set', limitKb: limitKb, requestId: reqId })) {
+      clearFlashStorageTimer('set');
       _flashStorageBusy = false;
       _flashStorageInFlightReqId = null;
       _flashStorageLastSetResult = { ok: false, error: 'send_failed', writeState: 'not_started', requestId: reqId };
@@ -1205,6 +1246,7 @@
     var reqId = typeof msg.requestId === 'number' ? msg.requestId : null;
     if (isSet) {
       if (_flashStorageInFlightReqId == null || reqId !== _flashStorageInFlightReqId) return;
+      clearFlashStorageTimer('set');
       _flashStorageBusy = false;
       _flashStorageInFlightReqId = null;
       _flashStorageLastSetResult = {
@@ -1220,11 +1262,13 @@
       if (reqId == null) {
         // 旧 Host 只允许一次无写入的初始观察。其无身份回包不能在新写入后覆盖状态。
         if (_flashStorageLastSetReqId > 0 || _flashStorageLegacyReadAccepted) {
+          clearFlashStorageTimer('status');
           _flashStorageStatusReqId = null;
           return;
         }
         _flashStorageLegacyReadAccepted = true;
       } else if (reqId !== _flashStorageStatusReqId) return;
+      clearFlashStorageTimer('status');
       _flashStorageStatusReqId = null;
     }
     var known = typeof msg.limitKb === 'number' && isFinite(msg.limitKb)

@@ -11,7 +11,7 @@ const schemaPath='scripts/类定义/org/flashNight/neur/Server/SettingsCanonical
 const source=createSource(root), schema={};
 for(const match of source.read(schemaPath).text.matchAll(/public static var (\w+):(Number|String) = ([^;]+);/g))
     schema[match[1]]=JSON.parse(match[3]);
-const canonical=source.methods(canonicalPath,['supportsLiveMetadata'],{SettingsCanonicalSchema:schema});
+const canonical=source.methods(canonicalPath,['supportsLiveMetadata','isOpaque','isDigest','isValidSlot'],{SettingsCanonicalSchema:schema});
 const clone=x=>x===undefined?undefined:JSON.parse(JSON.stringify(x));
 const results=[];
 function check(name,run){run();results.push(name);}
@@ -29,7 +29,7 @@ function build(reader=source,old=false){
     const names=['installSettingsAuthorityBootstrap','registerSettingsDestination','settingsProtocolV2','settingsWriteAllowed'];
     if(!old)names.push('beginSettingsAuthorityBootstrap','settingsAuthorityCurrent','flushSO','_doSaveAll',
         'beginRewardCommit','deleteSlot','newCharacter','replacePlayerContext','prepareNewCharacter','preload',
-        'loadAll','loadFromMydata','resolveRewardCommit');
+        'loadAll','loadFromMydata','resolveRewardCommit','saveShopCart','saveShopPurchased');
     const methods=reader.methods(savePath,names,g);
     return {g,r,methods};
 }
@@ -162,6 +162,44 @@ check('reward_retry_clone_reentry_preserves_pending_without_SO_mutation',()=>{
         f.methods.beginSettingsAuthorityBootstrap();return clone(x);};
     assert.equal(f.methods.resolveRewardCommit(candidate.operationId),'pending');
     assert.equal(f.g._rewardCandidate,candidate);assert.equal(JSON.stringify(so.data),before);
+});
+check('empty_or_malformed_identity_fields_cannot_obtain_admission',()=>{
+    for(const patch of [
+        {contextId:''},{saveOwnerId:''},{authorityEpoch:''},{slot:''},
+        {contextId:'bad space'},{originNamespaceDigest:'not-a-digest'},{originNamespaceDigest:'A'.repeat(64)}
+    ]){
+        const f=build();f.methods.installSettingsAuthorityBootstrap(metadata());
+        assert.equal(f.methods.installSettingsAuthorityBootstrap({...metadata(),...patch}),false);
+        assert.equal(f.methods.settingsWriteAllowed(),false);
+    }
+});
+check('getSO_reentry_revocation_blocks_clear_and_shop_memory_mutations',()=>{
+    for(const kind of ['deleteSlot','preloadDeleted','saveShopCart','saveShopPurchased']){
+        const f=build(),so=ready(f),before=JSON.stringify(so.data);
+        let clears=0;
+        so.clear=()=>{clears++;so.data={};};
+        f.g.Cf6SoldierLootRules={prepareLegacyReplacement:()=>true};
+        f.g.clearPrefetch=()=>{};
+        f.g.ensureShopNode=d=>{if(!d[f.g.SAVE_KEY])d[f.g.SAVE_KEY]={};if(!d[f.g.SAVE_KEY].shop)d[f.g.SAVE_KEY].shop={};};
+        f.g.getSO=()=>{f.methods.beginSettingsAuthorityBootstrap();return so;};
+        if(kind==='deleteSlot'){
+            assert.equal(f.methods.deleteSlot(),false);
+        }else if(kind==='preloadDeleted'){
+            f.g._protocol2Consumed=false;
+            f.g._drugLoadoutMigrationSlot=f.r.savePath;
+            f.r._launcherSaveDecision='deleted';
+            f.methods.preload();
+            assert.equal(f.r._bootstrapFailed,'protocol_mismatch');
+        }else if(kind==='saveShopCart'){
+            f.r.商城购物车=['item1'];
+            f.methods.saveShopCart();
+        }else{
+            f.r.商城已购买物品=['item2'];
+            f.methods.saveShopPurchased();
+        }
+        assert.equal(clears,0,kind+' must not clear SO after revocation');
+        assert.equal(JSON.stringify(so.data),before,kind+' must not mutate SO data after revocation');
+    }
 });
 const evidence={schema:'cfn499.protocol-source.v1',baseline,passed:results.length,failed:0,results,
     boundary:'Actual production AS2 functions executed by Node; no AVM1, physical SOL or CS6 claim.',

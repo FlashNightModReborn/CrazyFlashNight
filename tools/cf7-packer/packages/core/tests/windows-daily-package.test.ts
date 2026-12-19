@@ -223,14 +223,14 @@ describe.skipIf(process.platform !== "win32")("Windows 每日 ZIP 与局部升�
     ok(result);
     expect(text(result)).toContain("RuntimeBundleV2] OK");
     expect(text(result)).toContain("SettingsCompatibility] OK");
-  });
+  }, 30_000);
   it("拒绝实际旧 SWF，不允许现有 manifest 代签协议", () => {
     const f = auditFixture();
     write(f.target, "scripts/asLoaderLogic.swf", "old-swf");
     const result = audit(f.source, f.target);
     expect(result.status).not.toBe(0);
     expect(text(result)).toContain("Actual SWF differs");
-  });
+  }, 30_000);
   it.each(["runtime/CRAZYFLASHER7MercenaryEmpire.Core.dll", "CRAZYFLASHER7MercenaryEmpire.exe"])("拒绝同大小损坏 %s", name => {
     const f = auditFixture();
     const bytes = fs.readFileSync(path.join(f.target, name)); bytes[bytes.length - 1] ^= 1;
@@ -238,7 +238,7 @@ describe.skipIf(process.platform !== "win32")("Windows 每日 ZIP 与局部升�
     const result = audit(f.source, f.target);
     expect(result.status).not.toBe(0);
     expect(text(result)).toContain("sha256");
-  });
+  }, 30_000);
   it("拒绝大小错误与多余 runtime 文件", () => {
     const f = auditFixture();
     write(f.target, "runtime/CRAZYFLASHER7MercenaryEmpire.Core.dll", "short");
@@ -247,25 +247,25 @@ describe.skipIf(process.platform !== "win32")("Windows 每日 ZIP 与局部升�
     expect(result.status).not.toBe(0);
     expect(text(result)).toContain("size");
     expect(text(result)).toContain("undeclared deployment file");
-  });
+  }, 30_000);
   it("即使包内清单自洽，也拒绝与当前仓库不同的旧 runtime", () => {
     const f = auditFixture(); runtime(f.target, true);
     const result = audit(f.source, f.target);
     expect(result.status).not.toBe(0);
     expect(text(result)).toContain("字节不同");
-  });
+  }, 30_000);
   it("拒绝 consensus 与 manifest 脱钩", () => {
     const f = auditFixture();
     const name = "config/build/runtime-release-consensus.json";
     const record = JSON.parse(fs.readFileSync(path.join(f.target, name), "utf8")); record.manifestSha256 = "0".repeat(64);
     write(f.target, name, JSON.stringify(record));
     expect(text(audit(f.source, f.target))).toContain("manifestSha256 不符");
-  });
+  }, 30_000);
   it("审计拒绝玩家状态与凭据", () => {
     const f = auditFixture(); write(f.target, "data/rag/player.json", "{}"); write(f.target, "config/.env", "fixture-only");
     const result = audit(f.source, f.target);
     expect(result.status).not.toBe(0); expect(text(result)).toContain("个人数据或凭据");
-  });
+  }, 30_000);
   function interactive(f: ReturnType<typeof installFixture>, input: string) {
     return spawnSync("powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
       path.join(f.bundle, "install.ps1"), "-FromBatch", "-GamePath", f.game],

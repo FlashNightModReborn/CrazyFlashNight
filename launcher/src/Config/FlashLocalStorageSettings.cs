@@ -79,6 +79,7 @@ namespace CF7Launcher.Config
         private const int MaxSolFileBytes = 1024 * 1024;
         private const int MaxAmfDepth = 16;
         private const int MaxReadSamples = 3;
+        private const int TransientRetryDelayMs = 15;
 
         internal static readonly double[] AllowedPresetLimitsKb = new[]
         {
@@ -271,6 +272,12 @@ namespace CF7Launcher.Config
                 byte[] newLocalBytes;
                 if (TryParseSolFile(localSolPath, "local", out SolDocument localDoc, out string parseErr))
                 {
+                    // 未识别的 klimit 类型或取值（如 bool、-3）必须保留原件，禁止借改额顺手覆写。
+                    if (!localDoc.TryGetNumber("klimit", out double existingLimit)
+                        || (existingLimit != -1.0 && !IsKnownLimit(existingLimit)))
+                    {
+                        return WriteFailure(roamingAppData, "sol_parse_failed:local_unknown_limit", "not_started");
+                    }
                     localDoc.SetNumber("klimit", normalizedLimit);
                     newLocalBytes = localDoc.Serialize();
                 }
@@ -280,7 +287,8 @@ namespace CF7Launcher.Config
                 }
                 else return WriteFailure(roamingAppData, "sol_parse_failed:" + parseErr, "not_started");
 
-                // 两份文件均先解析/规划成功再写。只修既有 domains 的 local 标志，不动其他全局权限。
+                // 两份文件均先解析/规划成功再写。仅允许对合法缺失 domains 或合法 bool domains.local 补齐，
+                // 不动其他全局权限；非对象 domains、重复键或非布尔 local 值一律拒写护原件。
                 byte[] patchedGlobalBytes = null;
                 if (TryParseSolFile(globalSolPath, "global", out SolDocument globalDoc, out string globalErr))
                 {
@@ -314,6 +322,19 @@ namespace CF7Launcher.Config
                 }
 
                 var updated = ReadStatus(roamingAppData);
+                if (!updated.Ok
+                    || !updated.LimitKb.HasValue
+                    || Math.Abs(updated.LimitKb.Value - normalizedLimit) >= 0.0001
+                    || !string.Equals(updated.Source, "local_settings", StringComparison.Ordinal))
+                {
+                    updated.Error = string.IsNullOrEmpty(updated.Error)
+                        ? "readback_mismatch"
+                        : "readback_failed:" + updated.Error;
+                    updated.Ok = false;
+                    updated.WriteState = "unknown";
+                    updated.NeedsAttention = true;
+                    return updated;
+                }
                 updated.WriteState = "completed";
                 return updated;
             }
@@ -416,12 +437,14 @@ namespace CF7Launcher.Config
 
         private static bool TryParseSolFile(string path, string role, out SolDocument doc, out string error)
         {
-            // Windows 上拒绝与现存 writer 共用句柄，避免把撕裂中的字节当稳定样本；仅有界即时重采样，无 UI sleep。
+            // Windows 上拒绝与现存 writer 共用句柄，避免把撕裂中的字节当稳定样本；
+            // 仅在后台线程对暂态 IO/长度变化做最多两次短退避重采样（总计 <=30ms），绝不阻塞 UI。
             return TryReadSolSamples(() => new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read),
-                role, out doc, out error);
+                role, out doc, out error, TransientRetryDelayMs);
         }
 
-        internal static bool TryReadSolSamples(Func<Stream> openRead, string role, out SolDocument doc, out string error)
+        internal static bool TryReadSolSamples(Func<Stream> openRead, string role, out SolDocument doc, out string error,
+            int retryDelayMs = 0)
         {
             doc = null;
             error = null;
@@ -480,6 +503,7 @@ namespace CF7Launcher.Config
                         + " result=" + (error ?? "ok") + " final=" + final);
                 }
                 if (final) return error == null;
+                if (retryDelayMs > 0) System.Threading.Thread.Sleep(retryDelayMs);
             }
             return false;
         }
@@ -633,7 +657,25 @@ namespace CF7Launcher.Config
                         break;
                     }
                 }
-                if (prop == null || prop.RawValue == null || prop.RawValue.Length < 4 || prop.RawValue[0] != 0x03)
+                // 合法全局文件尚无 domains 对象时，保留所有既有属性原字节并新建最小 domains={key:flagValue}；
+                // 若 domains 已存在但不是合法 AMF0 Object，则拒写护原件。
+                if (prop == null)
+                {
+                    using (var ms = new MemoryStream())
+                    {
+                        ms.WriteByte(0x03);
+                        WriteUtf8Short(ms, key);
+                        ms.WriteByte(0x01);
+                        ms.WriteByte(flagValue ? (byte)0x01 : (byte)0x00);
+                        ms.WriteByte(0x00);
+                        ms.WriteByte(0x00);
+                        ms.WriteByte(0x09);
+                        Properties.Add(new SolProperty { Name = objectPropName, RawValue = ms.ToArray() });
+                    }
+                    changed = true;
+                    return true;
+                }
+                if (prop.RawValue == null || prop.RawValue.Length < 4 || prop.RawValue[0] != 0x03)
                     return false;
 
                 byte[] objBytes = prop.RawValue;
@@ -657,10 +699,12 @@ namespace CF7Launcher.Config
                     if (string.Equals(memberName, key, StringComparison.Ordinal))
                     {
                         found = true;
+                        // 既有同名键非 AMF0 Boolean（例如 string/number）属于未知语义，拒写护原件。
+                        if (memberVal.Length != 2 || memberVal[0] != 0x01) return false;
                         byte expected = flagValue ? (byte)0x01 : (byte)0x00;
                         // Scan the whole object before accepting an equal first entry;
                         // a duplicate local flag has ambiguous Flash semantics.
-                        if (!(memberVal.Length == 2 && memberVal[0] == 0x01 && memberVal[1] == expected))
+                        if (memberVal[1] != expected)
                         {
                             memberVal = new byte[] { 0x01, expected };
                             changed = true;

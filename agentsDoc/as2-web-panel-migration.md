@@ -1190,7 +1190,8 @@ localhost `/console`。
 新 15 项投影编码为 `cf7.settings.payload.v2`，第 15 项 `s14=0|1`；冷读兼容原 14 项 `cf7.settings.payload.v1` **原字节**。receipt/digest schema 仍为 1，SHA-256 覆盖完整 canonical 前缀与字节。
 Host 对旧 Confirmed/Unknown receipt 只按旧 raw SOL 精确核对；AS2 为旧档补即时后投影已变，`installRecovery` 不继承旧 durable/operation，须一次正规保存才能确认新 15 项投影。未解锁的未知结果不能借迁移放行；旧 14 项仅保留历史 canonical/冷读兼容，live snapshot/apply 必须完整当前 15 项，Web 不给不支持的 runtime 虚构策略字段。
 
-Bootstrap 双向核对生成合同的 protocol/canonical/receipt/digest/key schema 与语义 fingerprint，缺失、未来版本或错配均在载入存档前拒绝。新 AS2 未取得匹配元数据时普通存档、迁移、删档与奖励重试也禁写；重握手只撤销准入，不丢弃历史 receipt/未决事务。现役 Runtime v2 policy、promotion 与最终每日包共同验证实际 Core 常量、三包编译来源和部署 Web；源码领先正式 runtime 仍只是 `pending_promotion`，不要求每提交编译或晋升。详见 [#499 交付与原生门](../docs/reports/CFN-499/README.md)。
+Bootstrap 双向核对生成合同的 protocol/canonical/receipt/digest/key schema 与语义 fingerprint，缺失、未来版本或错配均在载入存档前拒绝。新 AS2 未取得匹配元数据时普通存档、迁移、删档与奖励重试也禁写；重握手只撤销准入，不丢弃历史 receipt/未决事务。
+现役 Runtime v2 policy、promotion 与最终每日包共同验证实际 Core 常量、三包编译来源和部署 Web；源码领先正式 runtime 仍只是 `pending_promotion`，不要求每提交编译或晋升。详见 [#499 交付与原生门](../docs/reports/CFN-499/README.md)。
 
 “画面与战斗”中的策略控件显式区分保存偏好和 AS2 只读 `growthPolicy.effective`。普通战斗允许过图升级；基地/非战斗、健身、挑战和书中临时角色按领域规则即时成长，偏好保留。切回即时在下一次合法成长入口或成功过图结算。过图只提交等级、技能点和身价并合入新角色初始化，沿原转场继承 HP/MP 绝对值，不另补升级回满或升级特效。文案须提示即时重建会清场内 Buff、过图期间没有局内升级回血/回蓝，以及旧包读档可能裁剪合法溢出经验的回退风险。生产玩家 HUD 由 Native 绘制，XP 轨道和百分比仅显示钳制，累计经验/分子事实保留；不恢复已归档 Flash HUD 或设置 fallback。
 

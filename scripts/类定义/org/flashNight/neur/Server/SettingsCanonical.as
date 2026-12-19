@@ -11,6 +11,40 @@ class org.flashNight.neur.Server.SettingsCanonical {
             && metadata.keySchema === SettingsCanonicalSchema.KEY_SCHEMA
             && metadata.contractFingerprint === SettingsCanonicalSchema.CONTRACT_FINGERPRINT;
     }
+    public static function isOpaque(value:Object):Boolean {
+        if (typeof value != "string") return false;
+        var s:String = String(value);
+        var len:Number = s.length;
+        if (len < 1 || len > 160) return false;
+        for (var i:Number = 0; i < len; i++) {
+            var c:Number = s.charCodeAt(i);
+            var ok:Boolean = (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122)
+                || c == 46 || c == 95 || c == 126 || c == 45;
+            if (!ok) return false;
+        }
+        return true;
+    }
+    public static function isDigest(value:Object):Boolean {
+        if (typeof value != "string") return false;
+        var s:String = String(value);
+        if (s.length != 64) return false;
+        for (var i:Number = 0; i < 64; i++) {
+            var c:Number = s.charCodeAt(i);
+            if (!((c >= 48 && c <= 57) || (c >= 97 && c <= 102))) return false;
+        }
+        return true;
+    }
+    public static function isValidSlot(value:Object):Boolean {
+        if (typeof value != "string") return false;
+        var s:String = String(value);
+        var len:Number = s.length;
+        if (len < 1 || len > 128) return false;
+        for (var i:Number = 0; i < len; i++) {
+            var c:Number = s.charCodeAt(i);
+            if (c < 32 || c == 47 || c == 92) return false;
+        }
+        return true;
+    }
     public static function encode(settings:Object, keys:Array, savedRows:Boolean):String {
         if (settings == null || typeof settings != "object" || settings instanceof Array
                 || !(keys instanceof Array) || keys.length != 36) return null;
