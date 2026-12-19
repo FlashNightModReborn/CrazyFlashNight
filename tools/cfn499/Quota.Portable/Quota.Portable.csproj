@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../../launcher/src/Config/FlashLocalStorageSettings.cs" />
+    <Compile Include="../../../launcher/src/Config/FlashStorageEnvironment.cs" />
+    <Compile Include="../../../launcher/src/Save/DurableFileWriter.cs" />
+    <Compile Include="../../../launcher/tests/Guardian/FlashLocalStorageSettingsTests.cs" />
+    <Compile Include="PlatformStubs.cs" />
+    <None Include="../../../launcher/tests/xunit.runner.json" Link="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

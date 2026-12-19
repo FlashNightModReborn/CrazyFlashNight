@@ -1075,7 +1075,10 @@
   // ── Flash 本地存储配额状态（#local\settings.sol + #SharedObjects\*\localhost）──
   var _flashStorageStatus = null;
   var _flashStorageBusy = false;
-  var _flashStorageLastError = null;
+  var _flashStorageLastSetResult = null;
+  var _flashStorageStatusReqId = null;
+  var _flashStorageLastSetReqId = 0;
+  var _flashStorageLegacyReadAccepted = false;
   var _flashStorageNextReqId = 1;
   var _flashStorageInFlightReqId = null;
   var _flashStorageListeners = [];
@@ -1088,7 +1091,7 @@
   }
 
   function fmtStorageLimit(status) {
-    if (!status) return '未知';
+    if (!status || status.quotaKnown === false || typeof status.limitKb !== 'number') return '未知';
     if (status.unlimited) return '无限制';
     var kb = Number(status.limitKb);
     if (!isFinite(kb) || kb <= 0) return '已禁用 (0 KB)';
@@ -1100,16 +1103,21 @@
     if (!code) return '';
     if (code === 'not_idle') return '游戏或建角正在运行，请先取消返回首页后再调整。';
     if (code === 'invalid_limit') return '不支持的存储上限档位。';
-    if (String(code).indexOf('sol_parse_failed') >= 0) return '现有 Flash 配置文件格式异常，为安全起见未覆写。';
+    if (String(code).indexOf('write_unconfirmed') >= 0) return '写入结果尚未确认；重新读取只反映当前配置，不代表上次调整成功。';
+    if (String(code).indexOf('partial_write_failed') >= 0) return '本地配额已写入，全局标记更新未完成。';
+    if (String(code).indexOf('sol_parse_failed') >= 0 || code === 'global_domains_unsupported') return '现有 Flash 配置无法安全修改，已保留原文件。';
+    if (code === 'quota_unknown') return '暂时无法确认 Flash 配额，原文件保持不变，可重新读取。';
+    if (code === 'protocol_mismatch') return '存储查询回包缺少关联标识，请使用配套启动器重新打开。';
     if (String(code).indexOf('write_failed') >= 0) return '无法写入 Flash 配置文件，请检查磁盘空间与权限。';
-    return '调整失败：' + code;
+    return '暂时无法确认 Flash 存储配置，请重新读取或检查诊断日志。';
   }
 
   function notifyFlashStorageListeners() {
     var snap = {
       status: _flashStorageStatus,
       busy: _flashStorageBusy,
-      error: _flashStorageLastError
+      error: _flashStorageStatus && _flashStorageStatus.error,
+      lastSetResult: _flashStorageLastSetResult
     };
     for (var i = 0; i < _flashStorageListeners.length; i++) {
       try { _flashStorageListeners[i](snap); } catch (e) {}
@@ -1119,7 +1127,7 @@
   function renderWelcomeStorageAlert() {
     if (!storageAlertEl) return;
     var st = _flashStorageStatus;
-    if (!st || !st.needsAttention) {
+    if (!st || (!st.needsAttention && (!_flashStorageLastSetResult || _flashStorageLastSetResult.ok))) {
       storageAlertEl.hidden = true;
       return;
     }
@@ -1128,19 +1136,26 @@
     var usedStr = fmtStorageSize(st.usedBytes);
     var limitStr = fmtStorageLimit(st);
     if (storageAlertTitleEl) {
-      storageAlertTitleEl.textContent = st.status === 'blocked'
-        ? 'Flash 本地存储已禁用'
-        : (st.status === 'exceeded' ? 'Flash 本地存储已满' : 'Flash 本地存储上限偏低');
+      storageAlertTitleEl.textContent = !st.quotaKnown ? 'Flash 本地存储配额未知'
+        : (st.status === 'blocked' ? 'Flash 本地存储已禁用'
+          : (st.status === 'exceeded' ? 'Flash 估算用量达到配置上限'
+            : (st.status === 'low_headroom' ? 'Flash 本地存储余量偏低' : 'Flash 本地存储提示')));
     }
     if (storageAlertDetailEl) {
-      if (_flashStorageLastError) {
-        storageAlertDetailEl.textContent = formatFlashStorageError(_flashStorageLastError);
+      if (!st.quotaKnown) {
+        storageAlertDetailEl.textContent = '估算用量 ' + usedStr + '，当前配额未确认；不据此判断已超限。'
+          + (_flashStorageLastSetResult && !_flashStorageLastSetResult.ok
+            ? '上次调整：' + formatFlashStorageError(_flashStorageLastSetResult.error) : '');
+      } else if (_flashStorageLastSetResult && !_flashStorageLastSetResult.ok) {
+        storageAlertDetailEl.textContent = '当前读取上限 ' + limitStr + '。上次调整：' + formatFlashStorageError(_flashStorageLastSetResult.error);
       } else if (st.status === 'blocked') {
-        storageAlertDetailEl.textContent = '当前上限 0 KB，将无法创建角色或保存进度。';
+        storageAlertDetailEl.textContent = '配置上限 0 KB；请调整后重启核对 Flash 保存结果。';
       } else if (st.status === 'exceeded') {
-        storageAlertDetailEl.textContent = '已用 ' + usedStr + ' / 上限 ' + limitStr + '，继续游戏将无法建角或存盘。';
+        storageAlertDetailEl.textContent = '估算用量 ' + usedStr + ' / 配置上限 ' + limitStr + '，建议调整后核对实际保存结果。';
       } else {
-        storageAlertDetailEl.textContent = '已用 ' + usedStr + ' / 上限 ' + limitStr + '，建议设为无限制避免存盘失败。';
+        storageAlertDetailEl.textContent = st.globalError
+          ? '本地配置上限 ' + limitStr + '；全局默认配额读取失败，原文件保持不变。'
+          : '估算用量 ' + usedStr + ' / 配置上限 ' + limitStr + '，可调整配额后核对实际保存结果。';
       }
     }
     if (storageAlertFixBtn) {
@@ -1154,7 +1169,14 @@
   }
 
   function requestFlashStorageStatus() {
-    send({ cmd: 'flash_storage_status' });
+    if (_flashStorageBusy || _flashStorageStatusReqId != null) return false;
+    var reqId = _flashStorageNextReqId++;
+    _flashStorageStatusReqId = reqId;
+    if (!send({ cmd: 'flash_storage_status', requestId: reqId })) {
+      _flashStorageStatusReqId = null;
+      return false;
+    }
+    return true;
   }
 
   function setFlashStorageLimit(limitKb) {
@@ -1162,13 +1184,15 @@
     var reqId = _flashStorageNextReqId++;
     _flashStorageBusy = true;
     _flashStorageInFlightReqId = reqId;
-    _flashStorageLastError = null;
+    _flashStorageLastSetResult = null;
+    _flashStorageStatusReqId = null; // 写入开始后，先前只读采样不再可投影
+    _flashStorageLastSetReqId = reqId;
     renderWelcomeStorageAlert();
     notifyFlashStorageListeners();
     if (!send({ cmd: 'flash_storage_set', limitKb: limitKb, requestId: reqId })) {
       _flashStorageBusy = false;
       _flashStorageInFlightReqId = null;
-      _flashStorageLastError = 'send_failed';
+      _flashStorageLastSetResult = { ok: false, error: 'send_failed', writeState: 'not_started', requestId: reqId };
       renderWelcomeStorageAlert();
       notifyFlashStorageListeners();
       return false;
@@ -1178,39 +1202,49 @@
 
   function applyFlashStorageResponse(msg, isSet) {
     if (!msg) return;
+    var reqId = typeof msg.requestId === 'number' ? msg.requestId : null;
     if (isSet) {
-      var reqId = typeof msg.requestId === 'number' ? msg.requestId : null;
-      if (_flashStorageInFlightReqId != null && reqId != null && reqId !== _flashStorageInFlightReqId) {
-        return; // 丢弃乱序/过时回包
-      }
+      if (_flashStorageInFlightReqId == null || reqId !== _flashStorageInFlightReqId) return;
       _flashStorageBusy = false;
       _flashStorageInFlightReqId = null;
+      _flashStorageLastSetResult = {
+        ok: msg.ok === true, error: msg.error || null,
+        writeState: msg.writeState || (msg.ok ? 'completed' : 'unknown'), requestId: reqId
+      };
       if (msg.ok === true) {
-        _flashStorageLastError = null;
         playUiCue('playConfirm');
         channelEvent('Flash 存储上限 · ' + fmtStorageLimit(msg));
-      } else {
-        _flashStorageLastError = msg.error || 'write_failed';
-        playUiCue('playError');
-      }
+      } else playUiCue('playError');
+    } else {
+      if (_flashStorageBusy || _flashStorageStatusReqId == null) return;
+      if (reqId == null) {
+        // 旧 Host 只允许一次无写入的初始观察。其无身份回包不能在新写入后覆盖状态。
+        if (_flashStorageLastSetReqId > 0 || _flashStorageLegacyReadAccepted) {
+          _flashStorageStatusReqId = null;
+          return;
+        }
+        _flashStorageLegacyReadAccepted = true;
+      } else if (reqId !== _flashStorageStatusReqId) return;
+      _flashStorageStatusReqId = null;
     }
-    if (typeof msg.limitKb === 'number') {
-      _flashStorageStatus = {
-        ok: msg.ok === true,
-        limitKb: msg.limitKb,
-        unlimited: msg.unlimited === true,
-        limitBytes: typeof msg.limitBytes === 'number' ? msg.limitBytes : null,
-        usedBytes: Number(msg.usedBytes) || 0,
-        usedFiles: Number(msg.usedFiles) || 0,
-        source: msg.source || 'flash_default',
-        status: msg.status || 'ok',
-        needsAttention: msg.needsAttention === true,
-        canModifyNow: msg.canModifyNow !== false,
-        error: msg.error || null
-      };
-    } else if (_flashStorageStatus && typeof msg.canModifyNow === 'boolean') {
-      _flashStorageStatus.canModifyNow = msg.canModifyNow;
-    }
+    var known = typeof msg.limitKb === 'number' && isFinite(msg.limitKb)
+      && (msg.limitKb === -2 || msg.limitKb >= 0) && msg.quotaKnown !== false
+      && (msg.quotaKnown === true || msg.ok === true);
+    _flashStorageStatus = {
+      ok: known,
+      quotaKnown: known,
+      limitKb: known ? msg.limitKb : null,
+      unlimited: known && msg.unlimited === true && msg.limitKb === -2,
+      limitBytes: known && typeof msg.limitBytes === 'number' ? msg.limitBytes : null,
+      usedBytes: Number(msg.usedBytes) || 0,
+      usedFiles: Number(msg.usedFiles) || 0,
+      source: known ? (msg.source || 'flash_default') : 'unknown',
+      status: known ? (msg.status || 'ok') : 'unknown',
+      needsAttention: !known || msg.needsAttention === true,
+      canModifyNow: msg.canModifyNow !== false,
+      globalError: msg.globalError || null,
+      error: known ? null : (isSet ? 'quota_unknown' : (msg.error || 'quota_unknown'))
+    };
     renderWelcomeStorageAlert();
     notifyFlashStorageListeners();
   }
@@ -1820,7 +1854,8 @@
       return {
         status: _flashStorageStatus,
         busy: _flashStorageBusy,
-        error: _flashStorageLastError
+        error: _flashStorageStatus && _flashStorageStatus.error,
+        lastSetResult: _flashStorageLastSetResult
       };
     },
     refreshFlashStorageStatus: requestFlashStorageStatus,
