@@ -481,6 +481,7 @@ try {
     foreach ($required in @(
         $userFacingExe,
         (Join-Path $runtimeDir 'CRAZYFLASHER7MercenaryEmpire.Core.exe'),
+        (Join-Path $runtimeDir 'CRAZYFLASHER7MercenaryEmpire.Core.Win10.exe'),
         (Join-Path $runtimeDir 'CRAZYFLASHER7MercenaryEmpire.Core.dll'),
         (Join-Path $runtimeDir 'miniaudio.dll'),
         (Join-Path $runtimeDir 'sol_parser.dll'),

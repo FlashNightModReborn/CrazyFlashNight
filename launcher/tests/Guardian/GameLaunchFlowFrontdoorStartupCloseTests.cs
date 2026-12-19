@@ -17,6 +17,28 @@ namespace CF7Launcher.Tests.Guardian;
 public sealed class GameLaunchFlowFrontdoorStartupCloseTests
 {
     [Fact]
+    public void DetachedProjectorCloseTargetsOnlyTheHiddenTopLevelWindowOfTheCapturedProcess() => R1UiAdapterTests.Sta(() =>
+    {
+        using var projector = new Form { ShowInTaskbar = false, Enabled = false };
+        using var child = new Panel { Parent = projector };
+        var window = projector.Handle;
+        uint pid = (uint)Environment.ProcessId;
+        int closes = 0;
+        projector.FormClosing += (_, _) => closes++;
+
+        Assert.False(ProcessManager.TryPostDetachedFlashClose(IntPtr.Zero, pid));
+        Assert.False(ProcessManager.TryPostDetachedFlashClose(window, 0));
+        Assert.False(ProcessManager.TryPostDetachedFlashClose(window, pid + 1));
+        Assert.False(ProcessManager.TryPostDetachedFlashClose(child.Handle, pid));
+        Application.DoEvents();
+        Assert.Equal(0, closes);
+        Assert.True(ProcessManager.TryPostDetachedFlashClose(window, pid));
+        Application.DoEvents();
+        Assert.Equal(1, closes);
+        Assert.False(ProcessManager.TryPostDetachedFlashClose(window, pid));
+    });
+
+    [Fact]
     public void ReadyBeforeAnyEntryUsesStartupCloseAndStillHonorsPersistenceFence() => R1UiAdapterTests.Sta(() =>
     {
         using var launch = new LaunchFixture();
