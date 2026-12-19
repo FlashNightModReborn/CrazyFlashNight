@@ -892,7 +892,7 @@
             box.appendChild(node('p', 'settings-card-footnote', '当前版本不支持升级策略设置。'));
         }
         box.appendChild(node('p', 'settings-card-footnote',
-            '基地、健身、挑战及书中临时角色按各自即时规则成长；偏好会保留。过图升级期间没有局内升级回血、回蓝；过图沿原有资源继承，不另补升级回满。'));
+            '基地、健身、挑战及书中肉鸽等临时角色按各自即时规则成长，保留你的偏好。过图升级期间没有局内升级回血、回蓝；过图沿原有资源继承，不另补升级回满。'));
         box.appendChild(node('p', 'settings-card-footnote',
             '切回即时不会在设置页触发升级。保存待升级经验后，请勿直接用旧版本打开此存档，旧读档逻辑可能裁剪溢出经验。'));
         _content.appendChild(box);

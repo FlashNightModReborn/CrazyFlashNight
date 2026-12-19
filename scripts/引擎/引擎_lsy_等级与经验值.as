@@ -36,6 +36,9 @@ _root.提交经验成长 = function(强制即时:Boolean):Object {
     _root.等级 = 计划.level;
     _root.技能点数 = 技能点;
     _root.身价 = 新身价;
+    // 新世界首次 HUD 快照可能早于任何击杀或 UI 回调。这里只同步派生区间，不投影旧体。
+    _root.上次升级需要经验值 = _root.根据等级得升级所需经验(计划.level - 1);
+    _root.升级需要经验值 = _root.根据等级得升级所需经验(计划.level);
     return 计划;
 }
 

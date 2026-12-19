@@ -167,6 +167,25 @@ test('actual skill production bodies survive delayed XP without manager/actor mu
     assert.equal(e.root.等级,40);assert.equal(hero.buffManager,manager);assert.equal(hero.dispatcher,dispatcher);assert.equal(hero.__playerStatBody,body);
     assert.equal(JSON.stringify(hero),snapshot);assert.equal(JSON.stringify(buffs),buffSnapshot);
 });
+test('first HUD sample after deferred growth uses the new interval even without a kill',()=>{
+    const e=environment('transition'),r=e.root;
+    r.经验值=40000000;r.主角是否升级(40,r.经验值);
+    assert.equal(r.升级需要经验值,E(40));
+    assert.equal(scene(e).remove(),true);
+    const file=prefix+'arki/hud/PlayerHudService.as';
+    const methods=source.methods(file,['finiteValue','text']);
+    const body=source.extract(file,'function readVitals(').replace(/(,\s*\w+):(Number|Boolean|String)(?=\s*=)/g,'$1');
+    const sample=vm.runInNewContext('('+body+')',{...methods,_root:r,rawGroups:{},
+        poiseDetailsEnabled:false,poiseVisualsEnabled:false,shieldDetailsEnabled:false});
+    const v=sample({shield:{}});
+    assert.equal(v.level,42);assert.equal(v.sp,143);
+    assert.deepEqual(Array.from(v.experience),[40000000,E(41),E(42)]);
+    const refresh=source.fn('scripts/展现/UI交互/UI交互_fs_玩家信息界面.as','_root.UI系统.防御性刷新等级经验 =',e.globals);
+    // The preceding role already set valid numeric thresholds. A slot change must still replace them.
+    r.等级=35;r.经验值=0;refresh();
+    assert.deepEqual(Array.from(sample({shield:{}}).experience),[0,E(34),E(35)]);
+    assert.equal(e.counters.projection,0);
+});
 test('successful real SceneManager body commits once after teardown with no recovery',()=>{
     const e=environment('transition');e.root.经验值=40000000;const s=scene(e);
     assert.equal(s.remove(),true);assert.deepEqual(state(e),[40000000,42,143,420]);

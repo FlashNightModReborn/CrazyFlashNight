@@ -46,7 +46,8 @@ function build(reader = source) {
         根据等级得升级所需经验:l=>Math.floor(13*l*l*l*l+500),
         发布消息:noop, 更新主角被动技能:noop};
     const schema = source.methods(schemaPath,
-        ['savedGrowthNumber','validateGrowthData','validate','normalizeLearnedSkillLevels'],
+        ['savedGrowthNumber','validateGrowthData','validate','normalizeLearnedSkillLevels',
+         'normalizeTaskAndPetShapes','isEmptyOwnObject','repairEmptyArrayShape','repairPetsInfoShape','defaultPetsInfo'],
         {Array,Number:as2Number,isNaN,Math});
     const scene = {
         StageRunSession:{normalizeSaveData:()=>({changed:false}),resetForRestart:noop,restorePendingSettlement:()=>({success:true}),canNavigateAwayFromStage:()=>true},
@@ -78,7 +79,7 @@ function build(reader = source) {
         DictCollection:Inventory,InformationCollection:Inventory,
         PlayerAssetTransaction:{current:()=>null},settingsWriteAllowed:()=>true,settingsProtocolV2:()=>false,
         savePhysicalStats:()=>({packGameState:0}),packSettings:()=>({}),packTimestamp:()=>fixture().lastSaved,
-        normalizeCompanionData:noop,normalizeTaskAndPetShapes:noop,
+        normalizeCompanionData:noop,SaveSnapshotSchema:schema,
         normalizeDrugLoadoutSchema:()=>({ok:true,changed:false}),rebindKillStatsExtensions:noop,
         persistedDrugKeyValidator:()=>noop,applySettings:noop,clearPrefetch:noop,
         markRuntimeSaveLoaded:()=>counts.published++,

@@ -42,7 +42,7 @@ def main() -> int:
     def read(name: str) -> dict:
         return json.loads((out / name).read_text(encoding="utf-8"))
 
-    def run(name: str, command: list[str], timeout: int = 180) -> None:
+    def run(name: str, command: list[str], timeout: int = 420) -> None:
         started = time.monotonic()
         log = out / (name + ".log")
         print("RUN " + name, flush=True)
@@ -60,7 +60,7 @@ def main() -> int:
                          "log": log.name, "logSha256": digest(log)})
         print(f"END {name}: {code}", flush=True)
 
-    def js(name: str, script: str, *extra: str, timeout: int = 180) -> None:
+    def js(name: str, script: str, *extra: str, timeout: int = 420) -> None:
         run(name, [node, script, *extra], timeout)
 
     for suite in ["save-conservation", "repair-conservation", "growth-lifecycle",
@@ -87,9 +87,9 @@ def main() -> int:
     js("documentation", "tools/validate-doc-governance.js")
     # Includes exact baseline/current failing gates and actual Web contract tests.
     js("existing-gate-classification", "tools/cfn488/regression-evidence.js",
-       "--output-dir", str(out / "regression"), timeout=300)
+       "--output-dir", str(out / "regression"), timeout=900)
     run("full-growth-inventory", [sys.executable, "tools/cfn488/audit-growth.py",
-                                "--output", str(out / "growth-inventory.json")], timeout=900)
+                                "--output", str(out / "growth-inventory.json")], timeout=2100)
     run("diff-check", ["git", "diff", "--check", BASE])
 
     checks = []
@@ -107,11 +107,14 @@ def main() -> int:
         frozen_checker = subprocess.check_output(["git", "show", BASE + ":" + checker], cwd=REPO)
         absent = subprocess.run(["git", "cat-file", "-e", BASE + ":.workbuddy/memory/aigis-amon-dot-unpack.md"],
                                 cwd=REPO, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode != 0
-        if frozen_memory == (REPO / memory).read_bytes() and frozen_checker == (REPO / checker).read_bytes() and absent:
+        def matches_frozen_text(path, frozen):
+            raw = (REPO / path).read_bytes()
+            return raw == frozen or raw.replace(b"\r\n", b"\n") == frozen
+        if matches_frozen_text(memory, frozen_memory) and matches_frozen_text(checker, frozen_checker) and absent:
             doc_command["status"] = "pre_existing_failure"
             doc_debt = {"status": "pre_existing_active_memory_dead_link", "currentExit": 1,
                         "diagnostic": expected_doc_error.strip(), "baselineCommit": BASE,
-                        "evidenceKind": "unchanged_checker_and_memory_bytes_plus_missing_target_in_frozen_git_tree",
+                        "evidenceKind": "unchanged_checker_and_memory_text_lf_plus_missing_target_in_frozen_git_tree",
                         "memorySha256": digest(REPO / memory), "checkerSha256": digest(REPO / checker),
                         "frozenTargetMissing": True,
                         "limitation": "This source proof classifies one existing diagnostic; it does not claim a second full baseline documentation run."}

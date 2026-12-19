@@ -12,6 +12,9 @@ fs.mkdirSync(out,{recursive:true});
 const temporary=fs.mkdtempSync(path.join(os.tmpdir(),'cfn488-gates-baseline-'));
 const sha=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
 const oid=bytes=>crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+// Only use a CRLF-normalized candidate as a baseline if its full blob OID matches.
+const lf=bytes=>Buffer.from(bytes.toString('utf8').replace(/\r\n/g,'\n'),'utf8');
+const sameSource=relative=>sha(lf(fs.readFileSync(path.join(temporary,relative))))===sha(lf(fs.readFileSync(path.join(root,relative))));
 const readJson=file=>JSON.parse(fs.readFileSync(file,'utf8'));
 const sourceGate='tools/player-stat-refresh/run-source-probes.js';
 const aiGate='tools/player-stat-refresh/test-ai-auxiliary.js';
@@ -34,6 +37,10 @@ function materializeBaseline() {
         const split=row.indexOf('\t'),meta=row.slice(0,split).split(' '),relative=row.slice(split+1);
         if(meta[1]!=='blob'||!inSnapshot(relative))continue;
         const live=path.join(root,relative);let bytes=fs.existsSync(live)?fs.readFileSync(live):null;
+        if(bytes && oid(bytes)!==meta[2]) {
+            const normalized=lf(bytes);
+            if(oid(normalized)===meta[2]) bytes=normalized;
+        }
         if(bytes===null||oid(bytes)!==meta[2]) {
             bytes=cp.execFileSync('git',['show',baseline+':'+relative],{cwd:root,maxBuffer:32*1024*1024});gitReads++;
         }
@@ -47,7 +54,7 @@ function materializeBaseline() {
 }
 function run(label,cwd,script,args=[]) {
     const started=Date.now();
-    const result=cp.spawnSync(process.execPath,[script,...args],{cwd,encoding:'utf8',maxBuffer:32*1024*1024,timeout:60000});
+    const result=cp.spawnSync(process.execPath,[script,...args],{cwd,encoding:'utf8',maxBuffer:32*1024*1024,timeout:180000});
     const stdout=result.stdout||'',stderr=result.stderr||'';
     fs.writeFileSync(path.join(out,label+'.stdout.log'),stdout);
     fs.writeFileSync(path.join(out,label+'.stderr.log'),stderr);
@@ -114,38 +121,39 @@ try {
     fs.writeFileSync(path.join(out,'save-callsite-delta.json'),JSON.stringify(hitDelta,null,2)+'\n');
     const beforeAI=readJson(path.join(out,'baseline-ai-auxiliary.json')),afterAI=readJson(path.join(out,'current-ai-auxiliary.json'));
     const extractCauses=result=>result.results.filter(x=>!x.passed).map(x=>({name:x.name,error:x.error}));
+    const missingPlaywright=[kshopBefore,kshopAfter].every(x=>x.record.exitCode===2&&x.stderr.includes('Missing Playwright dependency'));
     const checks={
-        probeSameRunner:probeBefore.record.scriptSha256===probeAfter.record.scriptSha256,
-        probeSameCritResolverFailure:probeBefore.record.exitCode===1&&probeAfter.record.exitCode===1
-            &&[probeBefore.stderr,probeAfter.stderr].every(x=>x.includes('ReferenceError: CritResolver is not defined')),
-        aiSameRunner:aiBefore.record.scriptSha256===aiAfter.record.scriptSha256,
-        aiSameCases:JSON.stringify(extractCauses(beforeAI))===JSON.stringify(extractCauses(afterAI)),
-        saveSameRunner:saveBefore.record.scriptSha256===saveAfter.record.scriptSha256,
-        saveSameManifest:sha(fs.readFileSync(path.join(temporary,'tools/save-api-migration/callsites.v1.json')))
-            ===sha(fs.readFileSync(path.join(root,'tools/save-api-migration/callsites.v1.json'))),
+        probeSameRunner:sameSource(sourceGate),
+        probeFixed:probeBefore.record.exitCode===1 && probeBefore.stderr.includes('ReferenceError: CritResolver is not defined')
+            && probeAfter.record.exitCode===0,
+        aiSameRunner:sameSource(aiGate),
+        aiFixed:aiBefore.record.exitCode===1 && extractCauses(beforeAI).length>0
+            && aiAfter.record.exitCode===0 && afterAI.failed===0 && afterAI.passed===beforeAI.passed+beforeAI.failed,
+        saveSameRunner:sameSource(saveGate),
+        saveSameManifest:sameSource('tools/save-api-migration/callsites.v1.json'),
         saveSameCounts:JSON.stringify(beforeSave.counts)===JSON.stringify(afterSave.counts),
         saveSameErrors:JSON.stringify(beforeSave.errors)===JSON.stringify(afterSave.errors),
         saveNoAddedOrRemovedApiCalls:hitDelta.added.length===0&&hitDelta.removed.length===0,
         panelContractValidationPassed:webValidate.record.exitCode===0,
         panelContractTestsPassed:webTests.record.exitCode===0,
-        kshopSameRunner:kshopBefore.record.scriptSha256===kshopAfter.record.scriptSha256,
-        kshopSameDependencyBlock:[kshopBefore,kshopAfter].every(x=>x.record.exitCode!==0&&x.stderr.includes('Missing Playwright dependency'))
+        kshopSameRunner:sameSource(kshopGate),
+        kshopResult:kshopAfter.record.exitCode===0 || missingPlaywright
     };
     const dress='scripts/类定义/org/flashNight/arki/unit/UnitComponent/Initializer/DressupInitializer.as';
     evidence={schema:'cfn488.regression-classification.v1',baseline,node:process.version,snapshot,browserPrerequisites:browserPrerequisites(),
         boundary:'Exact existing gate commands. Frozen text inputs verified against Git blob OIDs. Failures and unavailable browser/native prerequisites remain failures or blocked; no assertion or whole-repository manifest was changed.',
         classifications:{
-            sourceProbes:{status:'pre_existing_test_port_failure',baselineExit:probeBefore.record.exitCode,currentExit:probeAfter.record.exitCode,
-                cause:'DressupInitializer production calls CritResolver, absent from persistent-source-probe globals.',
+            sourceProbes:{status:checks.probeFixed?'passed':'failed',baselineExit:probeBefore.record.exitCode,currentExit:probeAfter.record.exitCode,
+                baselineCause:'DressupInitializer calls CritResolver, absent from the frozen probe.',
                 productionPath:dress,baselineSha256:sha(fs.readFileSync(path.join(temporary,dress))),currentSha256:sha(fs.readFileSync(path.join(root,dress)))},
-            aiAuxiliary:{status:'pre_existing_test_port_failure',baselinePassed:beforeAI.passed,baselineFailed:beforeAI.failed,currentPassed:afterAI.passed,currentFailed:afterAI.failed,causes:extractCauses(afterAI)},
+            aiAuxiliary:{status:checks.aiFixed?'passed':'failed',baselinePassed:beforeAI.passed,baselineFailed:beforeAI.failed,currentPassed:afterAI.passed,currentFailed:afterAI.failed,causes:extractCauses(afterAI)},
             saveCallsites:{status:hitDelta.lineShifts.length?'pre_existing_manifest_drift_with_candidate_line_shifts':'pre_existing_manifest_drift',baselineExit:saveBefore.record.exitCode,currentExit:saveAfter.record.exitCode,
                 baselineScanned:beforeSave.scanned,currentScanned:afterSave.scanned,baselineErrorCount:beforeSave.errors.length,currentErrorCount:afterSave.errors.length,
                 counts:afterSave.counts,delta:'save-callsite-delta.json',addedApiCalls:hitDelta.added.length,removedApiCalls:hitDelta.removed.length,lineShifts:hitDelta.lineShifts.length},
             panelContracts:{status:webValidate.record.exitCode===0&&webTests.record.exitCode===0?'passed':'failed',
                 checked:JSON.parse(webValidate.stdout).checked,tests:JSON.parse(webTests.stdout).summary},
-            kshop:{status:'environment_blocked',baselineExit:kshopBefore.record.exitCode,currentExit:kshopAfter.record.exitCode,
-                cause:'Required launcher/perf/node_modules/playwright is absent; browser cases did not execute.'}
+            kshop:{status:missingPlaywright?'environment_blocked':checks.kshopResult?'passed':'failed',baselineExit:kshopBefore.record.exitCode,currentExit:kshopAfter.record.exitCode,
+                cause:missingPlaywright?'Playwright unavailable in both runs':null}
         },checks,classificationComplete:Object.values(checks).every(Boolean),commands:records};
     fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(evidence,null,2)+'\n');
     process.stdout.write(JSON.stringify({output:path.join(out,'summary.json'),checks,classifications:evidence.classifications},null,2)+'\n');

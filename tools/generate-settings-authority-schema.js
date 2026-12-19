@@ -15,7 +15,11 @@ const outputs=[['launcher/src/Save/SettingsCanonical.Schema.cs',Buffer.from(csha
 for(const [relative,bytes] of outputs){
   const file=path.join(root,relative);
   if(process.argv.includes('--check')){
-    if(!fs.existsSync(file)||!fs.readFileSync(file).equals(bytes))throw new Error('Stale generated schema: '+relative);
+    // Git text=auto can materialize the entire generated file as CRLF on Windows.
+    // Accept exactly either checkout form, including the required AS2 BOM.
+    const actual=fs.existsSync(file)?fs.readFileSync(file):null;
+    if(!actual||(!actual.equals(bytes)&&!actual.equals(Buffer.from(bytes.toString('utf8').replace(/\n/g,'\r\n')))))
+      throw new Error('Stale generated schema: '+relative);
   }else {
     if(relative.endsWith('.as')&&!fs.existsSync(file))fs.copyFileSync(path.join(root,'scripts/类定义/org/flashNight/neur/Server/SaveManager.as'),file);
     fs.writeFileSync(file,bytes);

@@ -495,7 +495,9 @@ class org.flashNight.arki.ui.GameSettingsPanelService {
         // 并把异常报告为需对账的未知写，不能把部分写伪装成确定未执行。
         if (mayWriteSave) markDirty();
         try {
-            _root.cheatCode(command);
+            // 设级和 SP 仅在资产首写前明确返回 false。复用 Host 已有的确定拒绝，
+            // command_failed 表示执行结果可能不明，会让后续修改等待对账。
+            if (_root.cheatCode(command) === false) return fail("invalid_payload");
         } catch (cheatError) {
             if (mayWriteSave) {
                 return {

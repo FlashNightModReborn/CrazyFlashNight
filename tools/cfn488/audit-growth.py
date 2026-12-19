@@ -6,6 +6,7 @@ Missing sparse-checkout text paths are explicit; binary SWFs are never source pr
 """
 import argparse
 import collections
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 from pathlib import Path
@@ -89,6 +90,19 @@ def surfaces(path, text):
         yield "text", 0, text
 
 
+def read_sources(repo, paths):
+    """Overlap small-file I/O in bounded batches, retaining the exact sorted traversal."""
+    def load(path):
+        try:
+            return path, (repo / path).read_bytes()
+        except (FileNotFoundError, IsADirectoryError):
+            return path, None
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        for start in range(0, len(paths), 24):
+            yield from pool.map(load, paths[start:start + 24])
+
+
 def run(repo):
     paths = sorted(set(git(repo, "ls-files", "-z").decode("utf-8").split("\0")) - {""})
     # New task sources belong in the scan before staging as well.
@@ -97,17 +111,14 @@ def run(repo):
     ledger, missing, invalid, files, excluded_binary = [], [], [], [], []
     counts = collections.Counter()
     attempted = 0
-    for path in paths:
-        if Path(path).suffix.lower() not in TEXT or path.startswith("docs/reports/CFN-488/"):
-            continue
+    paths = [p for p in paths if Path(p).suffix.lower() in TEXT and not p.startswith("docs/reports/CFN-488/")]
+    for path, data in read_sources(repo, paths):
         attempted += 1
         if attempted % 5000 == 0:
             print(f"[growth-audit] visited={attempted} text={len(files)} path={path}", file=sys.stderr, flush=True)
-        target = repo / path
-        if not target.is_file():
+        if data is None:
             missing.append(path)
             continue
-        data = target.read_bytes()
         try:
             binary = swf_alias_record(path, data)
         except (ValueError, zlib.error) as error:

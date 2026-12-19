@@ -513,16 +513,6 @@ _root.cheatCode = function(作弊码){
 		}else{
 			_root.最上层发布文字提示("当前操作目标恢复！"+"-切换场景生效");
 		}
-	}else if(作弊码.indexOf("#level:")>-1){
-		执行代码  = 作弊码.split("#level:")[1].split(" ").join("");
-
-		_root.等级 = Number(执行代码);
-		_root.经验值 = _root.根据等级得升级所需经验(_root.等级-1);
-		_root.升级需要经验值 = _root.根据等级得升级所需经验(_root.等级);
-		_root.上次升级需要经验值 = _root.等级 > 1 ? _root.根据等级得升级所需经验(_root.等级 - 1) : 0;
-		_root.玩家信息界面.刷新经验值显示();
-		_root.最上层发布文字提示("当前等级变更为："+_root.等级+",经验值变更为："+_root.经验值+"-切换场景生效");
-
 	}else if(作弊码.indexOf("#eval:")>-1){
 		// 表达式求值：#eval:player.stats.attack + 10
 		var evalExpr:String = 作弊码.split("#eval:")[1];
@@ -646,18 +636,29 @@ _root.cheatCode = function(作弊码){
 			tpHero._y = Number(tpParts[1]);
 			_root.最上层发布文字提示("传送到: (" + tpHero._x + ", " + tpHero._y + ")");
 		}
-	}else if(作弊码.substring(0,2)==".."){
-		执行代码  = 作弊码.split("..")[1].split(" ").join("");
-		if(!isNaN(Number(执行代码))){
-			_root.等级 = Number(执行代码);
-			_root.经验值 = _root.根据等级得升级所需经验(_root.等级-1);
-			_root.升级需要经验值 = _root.根据等级得升级所需经验(_root.等级);
-			_root.上次升级需要经验值 = _root.等级 > 1 ? _root.根据等级得升级所需经验(_root.等级 - 1) : 0;
-			_root.玩家信息界面.刷新经验值显示();
-			_root.最上层发布文字提示("当前等级变更为："+_root.等级+",经验值变更为："+_root.经验值+"-切换场景生效");
-		}
-
-	}
+	}else if(作弊码.indexOf("#level:")>-1 || 作弊码.substring(0,2)==".."){
+        // 两种设级语法共用准入。先算出完整成长字段，禁止写入会被本版本拒读的档。
+        var 设级文本:String = (作弊码.indexOf("#level:")>-1 ? 作弊码.split("#level:")[1] : 作弊码.substring(2)).split(" ").join("");
+        var 目标等级:Number = Number(设级文本);
+        if (isNaN(parseFloat(设级文本)) || !(目标等级 >= 1)
+                || !org.flashNight.arki.unit.PlayerGrowthRules.whole(目标等级)) {
+            _root.最上层发布文字提示("等级须为正整数");
+            return false;
+        }
+        var 目标经验:Number = _root.根据等级得升级所需经验(目标等级 - 1);
+        if (!org.flashNight.arki.unit.PlayerGrowthRules.whole(目标经验)) {
+            _root.最上层发布文字提示("目标等级的经验超出存档范围");
+            return false;
+        }
+        try { org.flashNight.arki.item.PlayerAssetTransaction.markDirtyRequired(_root.存档系统); }
+        catch (levelSaveError) { _root.最上层发布文字提示("当前存档状态不允许修改等级"); return false; }
+        _root.等级 = 目标等级;
+        _root.经验值 = 目标经验;
+        _root.升级需要经验值 = _root.根据等级得升级所需经验(目标等级);
+        _root.上次升级需要经验值 = 目标等级 > 1 ? 目标经验 : 0;
+        _root.玩家信息界面.刷新经验值显示();
+        _root.最上层发布文字提示("当前等级变更为："+_root.等级+",经验值变更为："+_root.经验值+"-切换场景生效");
+    }
 	//_root.发布消息(作弊码.substring(0,2));
 }
 

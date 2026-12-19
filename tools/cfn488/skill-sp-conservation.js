@@ -120,9 +120,25 @@ function logicalAliases(text){return (text.match(/\/\*[\s\S]*?\*\/|\/\/[^\r\n]*|
 function debugSp(options={}){
     const f=build(source,options);f.r.cheatFunction={};f.notices=[];f.r.最上层发布文字提示=text=>f.notices.push(text);
     f.org.flashNight.arki.unit.PlayerGrowthRules=source.methods('scripts/类定义/org/flashNight/arki/unit/PlayerGrowthRules.as',['whole'],{isFinite,Math});
+    f.r.等级=40;f.r.经验值=40000000;f.r.玩家信息界面={刷新经验值显示(){}};
+    f.r.根据等级得升级所需经验=source.fn('scripts/引擎/引擎_lsy_等级与经验值.as','_root.根据等级得升级所需经验 =',{Math,isNaN});
     const body=source.extract('scripts/引擎/引擎_aka_作弊码.as','_root.cheatCode =');
     f.cheat=vm.runInNewContext('('+logicalAliases(body)+')',{_root:f.r,org:f.org,Number,Math,isNaN,parseFloat});
     return f;
+}
+// Test the actual settings dispatch, including explicit false vs legacy Void handlers.
+for(const command of ['#level:0','#level:1.5','#level:-1','#level:6000','#level:NaN','..0','..1.5','#sp:-1','#level:15','..15']) {
+    check('panel_growth_command_'+command,()=>{
+        const f=debugSp();f.r.cheatCode=f.cheat;
+        const api=source.methods('scripts/类定义/org/flashNight/arki/ui/GameSettingsPanelService.as',
+            ['executeCheat','hasOnly','classifyCheat','markDirty','trim','startsWith','modeLabel','isChallengeMode','buildCheatHelp','fail'],
+            {_root:f.r,SaveManager:{getInstance:()=>({settingsWriteAllowed:()=>true,markDirty(){}})}});
+        const valid=command==='#level:15'||command==='..15';
+        const result=api.executeCheat({v:1,command,confirmed:true});
+        assert.equal(result.success,valid);assert.equal(result.accepted===true,valid);
+        if (!valid) assert.equal(result.error,'invalid_payload');
+        assert.deepEqual([f.r.等级,f.r.经验值,f.r.技能点数],valid?[15,499908,50]:[40,40000000,50]);
+    });
 }
 for(const [input,expected] of [['0',0],['123',123],['9007199254740991',9007199254740991],['1e3',1000],[' 123 ',123]])
     check('debug_sp_valid_'+input,()=>{const f=debugSp();assert.notEqual(f.cheat('#sp:'+input),false);

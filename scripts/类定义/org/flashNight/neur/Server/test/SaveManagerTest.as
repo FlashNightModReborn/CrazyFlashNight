@@ -28,6 +28,9 @@ class org.flashNight.neur.Server.test.SaveManagerTest {
         TEST_SLOT = _root.__ownedSettingsSolConfig.slot ? _root.__ownedSettingsSolConfig.slot + "_storage"
             : "cf7_env_storage_" + new Date().getTime() + "_" + Math.floor(Math.random()*1000000000);
 
+        // TestLoader 不装载游戏常量，真实组包前显式建立合法的初始角色。
+        var previousGrowth:Array = [_root.等级,_root.经验值,_root.技能点数,_root.基础身价值,_root.身价,_root.levelUpPolicy];
+        _root.等级=1; _root.经验值=0; _root.技能点数=0; _root.基础身价值=1000; _root.身价=1000;
         var itemCatalogReceipt:Object = beginDrugItemCatalogFixture();
         try {
             runMigrationAndCoreTests();
@@ -39,6 +42,8 @@ class org.flashNight.neur.Server.test.SaveManagerTest {
             runRecoveryAndTombstoneTests();
         } finally {
             endDrugItemCatalogFixture(itemCatalogReceipt);
+            _root.等级=previousGrowth[0]; _root.经验值=previousGrowth[1]; _root.技能点数=previousGrowth[2];
+            _root.基础身价值=previousGrowth[3]; _root.身价=previousGrowth[4]; _root.levelUpPolicy=previousGrowth[5];
         }
 
         trace("========== SaveManagerTest END: " + passedCount + "/" + testCount + " passed, " + failedCount + " failed ==========");
@@ -339,6 +344,7 @@ class org.flashNight.neur.Server.test.SaveManagerTest {
             allowSave: _root.允许存档,
             roleName: _root.角色名,
             level: _root.等级,
+            experience: _root.经验值, skillPoints: _root.技能点数,
             baseWorth: _root.基础身价值,
             calibrationNoSave: _root.斗兽标定禁存档,
             agentCalibrationNoSave: _root._agentCalibrationNoSave,
@@ -359,6 +365,8 @@ class org.flashNight.neur.Server.test.SaveManagerTest {
         _root.允许存档 = true;
         _root.角色名 = "SaveManagerTest";
         _root.等级 = 1;
+        _root.经验值 = 0;
+        _root.技能点数 = 0;
         _root.基础身价值 = 1000;
         _root.斗兽标定禁存档 = false;
         _root._agentCalibrationNoSave = false;
@@ -393,6 +401,8 @@ class org.flashNight.neur.Server.test.SaveManagerTest {
         _root.允许存档 = saved.allowSave;
         _root.角色名 = saved.roleName;
         _root.等级 = saved.level;
+        _root.经验值 = saved.experience;
+        _root.技能点数 = saved.skillPoints;
         _root.基础身价值 = saved.baseWorth;
         _root.斗兽标定禁存档 = saved.calibrationNoSave;
         _root._agentCalibrationNoSave = saved.agentCalibrationNoSave;
@@ -570,6 +580,21 @@ class org.flashNight.neur.Server.test.SaveManagerTest {
                    "flushNow_write_gate: invalid role is rejected");
             assert(sm.hasPendingChanges() == true,
                    "flushNow_write_gate: dirty remains pending");
+            _root.角色名 = "SaveManagerTest";
+            var so:SharedObject = SharedObject.getLocal(TEST_SLOT);
+            var prior:Object = buildValidMydata();
+            so.data["test"] = prior;
+            sm._resetSavePhysicalStatsForTest();
+            for (var i:Number=0;i<4;i++) {
+                _root.等级 = i == 0 ? 1.5 : 40;
+                _root.经验值 = i == 1 ? -1 : 40000000;
+                _root.技能点数 = i == 2 ? 0.5 : 123;
+                _root.基础身价值 = i == 3 ? Number.NaN : 1000;
+                assert(!sm.flushNow() && so.data["test"] === prior && sm.hasPendingChanges(),
+                    "growth_write_gate: invalid tuple preserves previous data " + i);
+            }
+            assert(sm._getSavePhysicalStatsForTest().flushAttempt == 0,
+                "growth_write_gate: invalid tuple never reaches SharedObject.flush");
         } finally {
             endSaveFlowTest(saved);
         }
@@ -1376,7 +1401,10 @@ class org.flashNight.neur.Server.test.SaveManagerTest {
         md.inventory = { 背包:[], 装备栏:{}, 药剂栏:[], 仓库:[], 战备箱:[] };
         md.collection = { 材料:{}, 情报:{} };
         md.infrastructure = {};
-        md.others = {};
+        md.others = {设置:{setGlobalVolume:42,setBGMVolume:55,性能等级上限:1,
+            是否阴影:true,是否视觉元素:true,cameraZoomToggle:true,basicZoomScale:1.2,
+            开启昼夜系统:true,暂停昼夜系统:false,使用滤镜渲染:true,立绘类型:1,
+            jukeboxOverride:false,jukeboxTrueRandom:false,jukeboxPlayMode:"albumLoop",levelUpPolicy:"immediate"}};
         md.tasks = { tasks_to_do:[], tasks_finished:{}, task_chains_progress:{} };
         md.pets = { 宠物信息:[[], [], [], [], []], 宠物领养限制:5 };
         md.shop = { 商城已购买物品:[], 商城购物车:[] };
@@ -2215,6 +2243,13 @@ class org.flashNight.neur.Server.test.SaveManagerTest {
             "loadAll_sol_resets_settings_latch: native SOL load succeeds");
         assert(!sm.hasPendingSettingsMigration(),
             "loadAll_sol_resets_settings_latch: clean SOL does not inherit previous-save latch");
+        var legacy:Object = buildValidMydata();
+        delete legacy.others.设置.levelUpPolicy;
+        _root.levelUpPolicy = "transition";
+        assert(sm.loadFromMydata(legacy, "legacy_settings") && sm.hasPendingSettingsMigration()
+            && _root.levelUpPolicy == "immediate", "legacy 14-field settings must migrate without inheriting a previous policy");
+        assert(sm.loadFromMydata(buildValidMydata(), "current_settings") && !sm.hasPendingSettingsMigration(),
+            "current settings clear the previous migration request");
 
         cleanTestSO();
         _root.savePath = oldPath;
