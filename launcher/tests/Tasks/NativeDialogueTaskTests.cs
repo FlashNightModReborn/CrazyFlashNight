@@ -641,5 +641,52 @@ namespace CF7Launcher.Tests.Tasks
                 try { _server?.Dispose(); } catch { }
             }
         }
+
+        [Fact]
+        public void HoldEnterArmsFastForward_ReleaseDisarms_ChoiceBlocks_SpaceUntouched()
+        {
+            using var anchor = new Control { Size = new Size(1024, 576) };
+            using var widget = new NativeDialogueWidget(anchor, () => new Rectangle(0, 0, 1024, 576));
+            var sent = new List<string>();
+            bool choiceOpen = false;
+            var task = new NativeDialogueTask(widget, a => a(), wire => { sent.Add(wire); return true; });
+            task.InterjectChoiceActive = () => choiceOpen;
+            task.Adopt(Frame());
+
+            // 空格默认不接管（保留用户决策）
+            Assert.Null(task.CaptureKeyboardAction(32));
+
+            // 按下 Enter → 推进并布防长按快进
+            Action enterAction = task.CaptureKeyboardAction(13);
+            Assert.NotNull(enterAction);
+            enterAction();
+            Assert.True(widget.FastForwardHeldForTest);
+
+            // 释放 Enter（或失焦清零 0）→ 取消快进
+            task.HandleKeyboardRelease(13);
+            Assert.False(widget.FastForwardHeldForTest);
+
+            enterAction();
+            Assert.True(widget.FastForwardHeldForTest);
+            task.HandleKeyboardRelease(0);
+            Assert.False(widget.FastForwardHeldForTest);
+
+            // 选项展开时 Enter 不再布防快进
+            choiceOpen = true;
+            Action enterChoice = task.CaptureKeyboardAction(13);
+            Assert.NotNull(enterChoice);
+            enterChoice();
+            Assert.False(widget.FastForwardHeldForTest);
+
+            // Esc 停止快进并发起 close
+            choiceOpen = false;
+            task.CaptureKeyboardAction(13)();
+            Assert.True(widget.FastForwardHeldForTest);
+            Action esc = task.CaptureKeyboardAction(27);
+            Assert.NotNull(esc);
+            esc();
+            Assert.False(widget.FastForwardHeldForTest);
+            Assert.Contains(sent, wire => wire.Contains("\"verb\":\"close\""));
+        }
     }
 }

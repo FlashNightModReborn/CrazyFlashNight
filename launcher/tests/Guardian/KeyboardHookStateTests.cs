@@ -208,5 +208,41 @@ namespace CF7Launcher.Tests.Guardian
                 Assert.False(Edge(hook, 0x20, true));
             }
         }
+
+        [Fact]
+        public void DialogueConsumedEnterNotifiesReleaseOnKeyUpAndGenerationReset()
+        {
+            var released = new List<uint>();
+            int presses = 0;
+            using (var hook = new KeyboardHook())
+            {
+                var authority = R1UiAdapterTests.StartGameAuthority();
+                var pending = new Queue<Action>();
+                hook.BindPassiveInput(authority, () => true, a => pending.Enqueue(a));
+                hook.LiveForegroundProbeForTests = () => true;
+                hook.ReadAsyncKeyState = _ => 0;
+                hook.SetDialogueKeyProbe(vk => vk == 13 ? () => Interlocked.Increment(ref presses) : null);
+                hook.SetDialogueKeyReleaseProbe(vk => released.Add(vk));
+
+                Assert.True(Edge(hook, 13, true));
+                Assert.True(Edge(hook, 13, true)); // 重复按下被拦截，不再次触发 probe
+                while (pending.Count > 0) pending.Dequeue()();
+                Assert.Equal(1, presses);
+                Assert.Empty(released);
+
+                // 物理抬起触发释放回调(13)
+                Assert.True(Edge(hook, 13, false));
+                while (pending.Count > 0) pending.Dequeue()();
+                Assert.Equal(new uint[] { 13 }, released);
+
+                // 再次按住后切换观察代际 → 清空消费表并通知释放回调(0)
+                Assert.True(Edge(hook, 13, true));
+                authority.SetForeground(false);
+                authority.SetForeground(true, _ => false);
+                Edge(hook, 0x41, true);
+                while (pending.Count > 0) pending.Dequeue()();
+                Assert.Contains(0u, released);
+            }
+        }
     }
 }

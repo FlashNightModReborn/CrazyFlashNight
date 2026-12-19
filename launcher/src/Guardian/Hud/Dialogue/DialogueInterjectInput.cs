@@ -458,6 +458,12 @@ namespace CF7Launcher.Guardian.Hud.Dialogue
             return _activeLease is { } lease && _textAuthority?.CurrentTextLease == lease;
         }
 
+        /// <summary>当前插话面板是否正展开显示确认选项按钮。</summary>
+        public bool IsChoiceActive()
+        {
+            return !IsDisposed && Visible && _expanded && ShowChoices;
+        }
+
         /// <summary>终端未启动：展开面板里显示“启动”，点击只拉起终端、不发送输入。</summary>
         internal void SetStartRequired(bool value)
         {

@@ -46,6 +46,8 @@ namespace CF7Launcher.Tasks
         /// 空格与 E 正常打字）。鼠标点击推进不受此影响——输入态下左键照常进下一条。
         /// 默认 null = 未接线，既有行为不变。</summary>
         internal Func<bool> InterjectInputFocused;
+        /// <summary>插话面板当前是否展开显示选择确认按钮（true 时阻止长按 Enter 连跳）。</summary>
+        internal Func<bool> InterjectChoiceActive;
         /// <summary>任务插话上下文组装（P4）：(dialogueTaskId, dialogueKind) → {completed, upcoming}
         /// 或 null。只在 task_pre/task_post 组使用；未注册或返回 null 时任务插话 fail-closed
         /// （输入保持 Hidden，不显示也不报错）。</summary>
@@ -84,6 +86,7 @@ namespace CF7Launcher.Tasks
             _send = send ?? throw new ArgumentNullException(nameof(send));
             _inputAllowed = inputAllowed ?? (() => true);
             _widget.InputRequested = OnInput;
+            _widget.FastForwardBlocked = () => InterjectInputActive || InterjectChoiceOpen || !_inputAllowed();
         }
 
         public string Handle(JObject message)
@@ -673,12 +676,34 @@ namespace CF7Launcher.Tasks
                     _dispatch(() =>
                     {
                         if (!ReferenceEquals(frame, _current) || !_widget.Visible || !_inputAllowed()) return;
-                        if (close) _widget.TryClose(); else _widget.TryAdvance();
+                        if (close)
+                        {
+                            _widget.SetFastForwardHeld(false);
+                            _widget.TryClose();
+                        }
+                        else if (virtualKey == 13)
+                        {
+                            _widget.TryAdvance();
+                            if (!InterjectChoiceOpen) _widget.SetFastForwardHeld(true);
+                        }
+                        else
+                        {
+                            _widget.TryAdvance();
+                        }
                     });
                 }
                 catch (ObjectDisposedException) { }
                 catch (InvalidOperationException) { }
             };
+        }
+
+        /// <summary>低级钩子释放或失焦清空时停止 Enter 长按快进（0 = 清空全部已消费键）。</summary>
+        internal void HandleKeyboardRelease(uint virtualKey)
+        {
+            if (virtualKey != 0 && virtualKey != 13) return;
+            try { _dispatch(() => _widget.SetFastForwardHeld(false)); }
+            catch (ObjectDisposedException) { }
+            catch (InvalidOperationException) { }
         }
 
         /// <summary>测试观测：当前 book 会话（无会话为 null）。</summary>
@@ -705,6 +730,21 @@ namespace CF7Launcher.Tasks
                 {
                     LogManager.Log("[NativeDialogue] interject focus probe: " + ex.Message);
                     return false;
+                }
+            }
+        }
+
+        private bool InterjectChoiceOpen
+        {
+            get
+            {
+                Func<bool> probe = InterjectChoiceActive;
+                if (probe == null) return false;
+                try { return probe(); }
+                catch (Exception ex)
+                {
+                    LogManager.Log("[NativeDialogue] interject choice probe: " + ex.Message);
+                    return true;
                 }
             }
         }

@@ -875,6 +875,11 @@ namespace CF7Launcher.Guardian
             if (_kbHook != null) _kbHook.SetDialogueKeyProbe(captureAction);
         }
 
+        public void SetDialogueKeyboardReleaseSurface(Action<uint> releaseAction)
+        {
+            if (_kbHook != null) _kbHook.SetDialogueKeyReleaseProbe(releaseAction);
+        }
+
         public void SetStageHubKeyProbe(Func<uint, Action> captureAction)
         {
             if (_kbHook != null) _kbHook.SetStageHubKeyProbe(captureAction);

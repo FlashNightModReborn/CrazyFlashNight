@@ -3264,6 +3264,7 @@ class Program
         // wire v2 能力握手：每代客户端 ready 时经代际绑定发送下发一次 dialogue_caps。
         socketServer.OnClientReadyForGeneration += nativeDialogueTask.PushCapsForGeneration;
         form.SetDialogueKeyboardSurface(key => worldCompositor.KeyboardBlockRequested ? null : nativeDialogueTask.CaptureKeyboardAction(key));
+        form.SetDialogueKeyboardReleaseSurface(nativeDialogueTask.HandleKeyboardRelease);
         if (stageHubWidget != null)
         {
             nativeDialogueTask.DialogueClosed += stageHubWidget.NotifyContextChanged;
@@ -3293,6 +3294,7 @@ class Program
                 form, dialogueWidget, interjectOverlay);
             // 输入框持焦点时键盘推进键让位给 TextBox；面板展开但没聚焦时照常推进。
             nativeDialogueTask.InterjectInputFocused = () => interjectOverlay.IsTextInputActive();
+            nativeDialogueTask.InterjectChoiceActive = () => interjectOverlay.IsChoiceActive();
             dialogueInterject = new CF7Launcher.Tasks.NativeDialogueInterjectController(
                 nativeDialogueTask, dialogueWidget,
                 action =>
