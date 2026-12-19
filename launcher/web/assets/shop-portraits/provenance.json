@@ -137,8 +137,8 @@
       },
       {
         "path": "data/shops/npcs/书中-迷之盔甲君.json",
-        "sha256": "02fbe792d9a29167ae823bd4e09458aee5d93daa42a09b418f797dbc2f46afde",
-        "bytes": 3070
+        "sha256": "1efb47d98353c4a2ad6a80c2514cdf49888e884f0386b7555e5781cc5a975821",
+        "bytes": 3244
       },
       {
         "path": "data/shops/npcs/诺艾尔.json",
@@ -1493,5 +1493,14 @@
         "sha256": "243f48ee6ea051d7cd442563ff446fba350fb3797285ee8f9a4b49ffd0d582cf"
       }
     }
+  },
+  "shopSourceRefresh": {
+    "mode": "shop-id-metadata-only",
+    "tool": {
+      "path": "tools/refresh-shop-portrait-sources.py",
+      "sha256": "9604d32c42147990b2720237bc9b3aaf261b2b4dd5fe8c51f9fdc4ea3367e949",
+      "bytes": 12118
+    },
+    "previousActiveSourceSha256": "5bde3add5a4c55f6038b5640d7fa78a60b0dc0fde658ec50cb4e1848fa957ea5"
   }
 }
