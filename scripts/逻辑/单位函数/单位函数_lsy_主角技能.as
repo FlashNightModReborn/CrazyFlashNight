@@ -1529,7 +1529,7 @@ _root.技能函数.兴奋剂释放 = function(target:Object, 技能等级:Number
 
 	// 计算buff值
 	var 技能空手攻击力加成:Number = 10 * 技能等级;
-	var 技能速度倍率:Number = 1 + 0.05 * 技能等级;
+	var 技能速度倍率:Number = 1.1 + 0.03 * 技能等级;
 
 	// 构建MetaBuff：空手攻击力加算 + 行走X速度倍率
 	// 由于行走Y速度、跑X速度、跑Y速度已通过getter从行走X速度派生，
@@ -1561,15 +1561,15 @@ _root.技能函数.兴奋剂释放 = function(target:Object, 技能等级:Number
  * @return Boolean 是否成功释放
  *
  * 效果：
- *   - 防御力倍率 = 0.99 + 0.08×技能等级 + min(内力/7000, 0.1)
- *   - 实际加成比例 = -1 + 8×技能等级 + floor(min(内力/70, 10)) %
+ *   - 防御力倍率 = 1.1 + 0.06×技能等级 + min(内力/7000, 0.1)
+ *   - 实际加成比例 = 10 + 6×技能等级 + floor(min(内力/70, 10)) %
  *   - 使用固定ID添加buff，重复使用会替换而非叠加
  */
 _root.技能函数.铁布衫释放 = function(target:Object, 技能等级:Number):Boolean {
 	if (!target) return false;
 
 	// 计算防御力加成倍率
-	var 技能防御力加成:Number = 0.99 + 0.08 * 技能等级 + Math.min(target.内力 / 7000, 0.1);
+	var 技能防御力加成:Number = 1.1 + 0.06 * 技能等级 + Math.min(target.内力 / 7000, 0.1);
 
 	// 通过 BuffManager 设置防御力加成（使用保守语义，多个防御buff只取最强效果）
 	var podBuff:PodBuff = new PodBuff(
@@ -1589,7 +1589,7 @@ _root.技能函数.铁布衫释放 = function(target:Object, 技能等级:Number
 	target.buffManager.addBuffImmediate(metaBuff, "铁布衫");
 
 	// 计算并显示加成比例
-	var 加成比例:Number = -1 + 8 * 技能等级 + Math.floor(Math.min(target.内力 / 60, 11));
+	var 加成比例:Number = 10 + 6 * 技能等级 + Math.floor(Math.min(target.内力 / 70, 10));
 	if(target._name == _root.控制目标){
 		_root.发布消息("防御力上升" + 加成比例 + "%！目前防御力为" + Math.floor(target.防御力) + "点！");
 	}
