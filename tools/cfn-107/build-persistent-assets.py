@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Derive the native-gated flat firearm sample from maintained things0 sources.
+"""Derive the controllable player firearm poses from maintained things0 sources.
 
 Uses the shared XFL index and source decoder; this is a narrow composition recipe,
 not a general timeline parser. Only finite classic linear matrix tweens are accepted
@@ -23,7 +23,7 @@ PARSER = ET.XMLParser(strip_cdata=False, resolve_entities=False)
 ART = Path("flashswf/arts/things0")
 LIB = ART / "LIBRARY"
 PREFIX = "CFN107/持枪容器-"
-GUIDE_SYMBOL = "CFN107/AuthorPoseAnchor"
+SOUND_SYMBOL = "CFN107/ReloadSounds"
 PROFILE = Path("scripts/类定义/org/flashNight/arki/unit/Action/Shoot/PlayerGunPoseProfile.as")
 ASSET_MAP = Path("data/items/asset_source_map.xml")
 MODES = ("长枪", "手枪", "手枪2", "双枪")
@@ -36,6 +36,8 @@ def load_module(name, relative):
     return obj
 
 
+rt = load_module("cfn107_reload", "tools/cfn-107/reload_tracks.py")
+cb = load_module("cfn107_cowboy", "tools/cfn-107/build-cowboy-pistols.py")
 xfl = load_module("cfn107_xfl_index", "scripts/tools/xfl/_common.py")
 decoder = load_module("cfn107_source_decoder", "tools/fire-cadence/inventory_text.py")
 
@@ -45,7 +47,13 @@ def read_symbol(repo, name):
         raise ValueError('Invalid symbol path: '+name)
     path = repo / LIB / (name + ".xml")
     text, _, _ = decoder.decode_source(path.read_bytes())
-    return ET.fromstring(text.encode("utf-8"), PARSER)
+    root = ET.fromstring(text.encode("utf-8"), PARSER)
+    # Exclude CS6 reference drawings from pose binding, even if they contain
+    # a duplicate of a real limb. Only the parsed copy is used for derivation.
+    tracks = layers(root)
+    for guide in tracks.findall(N+"DOMLayer[@layerType='guide']"):
+        tracks.remove(guide)
+    return root
 
 
 def layers(root):
@@ -157,15 +165,65 @@ def lower_sources(repo):
     return names,binds,rest,walk,placements,shadow
 
 
+def standing_rest(repo, mode, upper, lower, lower_bind):
+    """Sample the intact pre-split stance in the same man coordinate system.
+
+    Layer numbers and display names change during the handoff in 手枪2.
+    Bind by anatomical role and by equipped slot, never by track index.
+    """
+    source = ("sprite/" if mode == "手枪" else "主角动画层/") + mode + "站立"
+    body = read_symbol(repo, source)
+    roles = {"右手":"nearHand","左下臂":"nearFore","左手":"farHand","左手臂":"farFore",
+             "头":"head","身体":"body","屁股":"pelvis","刀":"backBlade",
+             "右大腿":"nearThigh","左大腿":"farThigh",
+             "长枪":"枪" if mode == "长枪" else "backLongGun",
+             "手枪":"枪" if mode in ("手枪","双枪") else "holsterPrimary",
+             "手枪2":{"手枪2":"枪","双枪":"枪2"}.get(mode,"holsterSecondary")}
+    paired = {"上臂":"Upper","小腿":"Shin","脚":"Foot"}
+    result = []
+    for at in (44 if mode == "长枪" else 43, 51, {"长枪":91,"手枪":94}.get(mode,95)):
+        rows = {}
+        for layer in layers(body):
+            if layer.find(f"{N}frames/{N}DOMFrame/{N}elements/{N}DOMSymbolInstance") is None:
+                continue
+            frame = selected(layer,at)
+            if frame.find(f"{N}elements/{N}DOMSymbolInstance") is None:
+                continue
+            inst = first_instance(frame)
+            leaf = inst.get("libraryItemName").split("/")[-1]
+            if leaf == "Symbol 3": continue  # the live ground shadow never moves
+            if leaf in paired:
+                suffix = paired[leaf]
+                name = ("far" if "near"+suffix in rows else "near")+suffix
+            else:
+                name = roles[leaf]
+            if name in rows: raise ValueError(f"Duplicate rest role {mode}/{at}/{name}")
+            rows[name] = matrix(inst)
+        # Only the in-use slots have no holstered copy in the intact source.
+        absent = set()
+        if mode in ("手枪","双枪"): absent.add("holsterPrimary")
+        if mode in ("手枪2","双枪"): absent.add("holsterSecondary")
+        if set(rows) != (set(upper) | set(lower)) - absent:
+            raise ValueError(f"Review {mode} standing anatomy at {at+1}: {sorted(rows)}")
+        if at >= 51 and mode in ("手枪2","双枪"):
+            # The live far grip draws in front of the belt during downward fire.
+            # Fan the whole relaxed arm out at its socket to clear a long magazine.
+            x,y = rows["farUpper"][4:]
+            angle = math.radians(-12)
+            co,sn = math.cos(angle), math.sin(angle)
+            for role in ("farUpper","farFore","farHand","枪2" if mode=="双枪" else "枪"):
+                a,b,c,e,tx,ty = rows[role]
+                rows[role] = [co*a-sn*b,sn*a+co*b,co*c-sn*e,sn*c+co*e,
+                              x+(tx-x)*co-(ty-y)*sn,y+(tx-x)*sn+(ty-y)*co]
+        result.append([[rows[key] for key in upper],
+                       [rows.get(key,lower_bind[i]) for i,key in enumerate(lower)]])
+    return result
+
+
 def build(repo):
     outputs = {}; metadata = []
     source_index=xfl.index_library(str(repo/LIB))
-    empty=ET.Element(N+'DOMSymbolItem',nsmap={None:N[1:-1]},name=GUIDE_SYMBOL,itemID='6cfd0107-00000001')
-    timeline=ET.SubElement(ET.SubElement(empty,N+'timeline'),N+'DOMTimeline',name='AuthorPoseAnchor')
-    layer=ET.SubElement(ET.SubElement(timeline,N+'layers'),N+'DOMLayer',name='Empty')
-    frame=ET.SubElement(ET.SubElement(layer,N+'frames'),N+'DOMFrame',index='0',keyMode='9728')
-    ET.SubElement(frame,N+'elements')
-    outputs[LIB/(GUIDE_SYMBOL+'.xml')]=ET.tostring(empty,encoding='utf-8',pretty_print=True)
+    plans={}; poses={}; cues={}
     names,binds,rest,walk,placements,shadow = lower_sources(repo)
     hero = read_symbol(repo,"主角-男")
     hero_labels = {f.get("name"):int(f.get("index",0)) for l in layers(hero) for f in frames(l) if f.get("name")}
@@ -204,7 +262,7 @@ def build(repo):
                 for placed in fr.findall(f"{N}elements/{N}DOMSymbolInstance"): placed.set("name",name)
             parts.append(name);pose.append(matrix(inst));visual_layers.append(layer)
             if name in ('枪','枪2'):gun_layers[name]=layer
-        required={"nearHand","nearFore","nearUpper","farHand","farFore","farUpper","head","body","枪"}
+        required={"pelvis","nearHand","nearFore","nearUpper","farHand","farFore","farUpper","head","body","枪"}
         if mode=="双枪": required.add("枪2")
         if not required.issubset(parts) or len(parts)!=len(set(parts)):
             raise ValueError("Missing/duplicate arm anchor or role in "+mode)
@@ -216,11 +274,22 @@ def build(repo):
                 delta=(math.atan2(authored[1],authored[0])-bind_angle+math.pi)%(2*math.pi)-math.pi
                 angles.append(math.degrees(delta))
             keyboard.append(angles)
-        # Preserve all authored reload scripts, audio, frame numbers and labels.
-        script = next(s for s in body.iter(N+"script") if "初始化" in (s.text or ""))
-        script.text=ET.CDATA('_global.org.flashNight.arki.unit.UnitComponent.Routing.PersistentGunMan.initialize(this,"'+mode+'");')
+        plans[mode]=rt.events(body,cues)
+        poses["h"+mode]=rt.tracks(visual_layers,plans[mode],matrix,first_instance)
+        if mode!="长枪":
+            poses["c"+mode]=cb.reload_tracks(mode,plans[mode],repo/cb.ACTOR.relative_to(ROOT)/"动作/手枪上身.xml")
+        init='_global.org.flashNight.arki.unit.UnitComponent.Routing.PersistentGunMan.initialize(this,"'+mode+'");'
+        # XFL draws the first track on top. Use the belt as a depth boundary:
+        # the near leg and holster cover the hip but never the firing hand.
+        # With two independent guns the off hand also swings across the belt.
+        # Keep the head in front of it and the far shoulder behind the torso.
+        tracks=dict(zip(parts,visual_layers))
+        belt=tracks["pelvis"]
+        if mode=="双枪":
+            for role in ("head","farHand","farFore","枪2"):
+                belt.addprevious(tracks[role])
         for side in ("near","far"):
-            insertion = 0 if side=="near" else len(layers(body))
+            insertion = layers(body).index(belt) if side=="near" else len(layers(body))
             for placement_side,inst in placements:
                 if side!=placement_side: continue
                 layer=ET.Element(N+"DOMLayer",name="CFN107-"+inst.get("name"),color="#557799")
@@ -229,25 +298,17 @@ def build(repo):
         layer=ET.SubElement(layers(body),N+"DOMLayer",name="CFN107-shadow",color="#557799")
         fs=ET.SubElement(layer,N+"frames");fr=ET.SubElement(fs,N+"DOMFrame",index="0",duration=str(total),keyMode="9728")
         shadow_copy=deepcopy(shadow);shadow_copy.set("name","poseShadow");ET.SubElement(fr,N+"elements").append(shadow_copy)
-        # Script-written display matrices cannot be assumed to surrender their
-        # timeline properties on reload. Each authored upper track gets one
-        # empty, never-written guide. No paper-doll contents/scripts are copied.
-        for layer,name in zip(visual_layers,parts):
-            guide=deepcopy(layer);guide.set('name','CFN107-author-'+name)
-            for frame in frames(guide):
-                for key in list(frame.attrib):
-                    if key in ('name','labelType') or key.startswith('sound'):del frame.attrib[key]
-            for script in list(guide.iter(N+'Actionscript')):script.getparent().remove(script)
-            for placed in guide.iter(N+'DOMSymbolInstance'):
-                placed.set('libraryItemName',GUIDE_SYMBOL);placed.set('name','__author_'+name)
-                for child in list(placed):
-                    if child.tag not in (N+'matrix',N+'transformationPoint'):placed.remove(child)
-            layers(body).append(guide)
+        keep=set(visual_layers)|{l for l in layers(body) if l.get("name","").startswith("CFN107-")}
+        # Validate all source transforms, including layers removed from the static rack.
+        for m in body.iter(N+"Matrix"):
+            if any(not math.isfinite(float(v)) or abs(float(v)) >= 100000 for v in m.attrib.values()):
+                raise ValueError("Non-finite/out-of-range input matrix")
+        rt.freeze(body,init,keep)
         for m in body.iter(N+"Matrix"):
             if any(not math.isfinite(float(v)) or abs(float(v)) >= 100000 for v in m.attrib.values()):
                 raise ValueError("Non-finite/out-of-range generated matrix")
         for inst in body.iter(N+"DOMSymbolInstance"):
-            if inst.get('libraryItemName')!=GUIDE_SYMBOL and inst.get('libraryItemName') not in source_index['name_to_file']:
+            if inst.get('libraryItemName')!=SOUND_SYMBOL and inst.get('libraryItemName') not in source_index['name_to_file']:
                 raise ValueError('Missing symbol reference: '+str(inst.get('libraryItemName')))
         outputs[LIB/(target_name+".xml")]=ET.tostring(body,encoding="utf-8",pretty_print=True)
         stand = matrix(first_instance(selected(hero_man_layer,hero_labels[mode+"站立"])))
@@ -255,12 +316,13 @@ def build(repo):
         # All profiles retain the same man hierarchy and source scale.
         if abs(stand[1])+abs(stand[2])+abs(move[1])+abs(move[2])>1e-8: raise ValueError("Review parent skew")
         profiles[mode]={"names":parts,"bind":pose,"unitBind":stand,
+                        "relax":standing_rest(repo, mode, parts, names, binds),
                         "keyboardAngles":keyboard,"minAuthoredAngle":min(a for hand in keyboard for a in hand),
                         "maxAuthoredAngle":max(a for hand in keyboard for a in hand),
                         "walkOffset":[(move[4]-stand[4])/stand[0],(move[5]-stand[5])/stand[3]]}
         metadata.append({"mode":mode,"source":str(LIB/(source+".xml")),"candidate":str(LIB/(target_name+".xml")),
                          "linkage":"持枪容器-"+mode,"frames":total,"status":"native_gate_required",
-                         "authorGuideCount":len(parts),
+                         "authorGuideCount":0,"reload":plans[mode],"reloadTracks":len(parts),
                          "keyboardAngles":keyboard,
                          "sourceSha256":hashlib.sha256((repo/LIB/(source+".xml")).read_bytes()).hexdigest()})
     # Shared arrays are cached only on first profile request, never at class registration.
@@ -274,19 +336,21 @@ def build(repo):
     text+='    // A second posture changes data, never the player root timeline.\n'
     text+='    public static function posture(name:String):Object {\n        if (name == "compact") return {minAngle:-45,maxAngle:45,bodyFollow:0.08,headFollow:0.2};\n        return {minAngle:-30,maxAngle:30,bodyFollow:0.04,headFollow:0.12};\n    }\n}\n'
     outputs[PROFILE]=text.encode("utf-8")
+    outputs[PROFILE.with_name("GunReloadData.as")]=rt.data_source(plans,poses,as2)
+    outputs[LIB/(SOUND_SYMBOL+".xml")]=rt.sound_bank(cues)
     document=(repo/ART/"DOMDocument.xml").read_text(encoding="utf-8")
     document=re.sub(r'\s*<DOMFolderItem\b[^>]*name="CFN107"[^>]*/>','',document)
     if document.count('</folders>')!=1:raise ValueError('Missing native library folder owner')
     before,after=document.split('</folders>')
     document=before.rstrip()+'\n    <DOMFolderItem name="CFN107" itemID="6cfd0107-00000002"/>\n  </folders>'+after
     document=re.sub(r'\s*<Include\b[^>]*href="CFN107/持枪容器-[^"]+"[^>]*/>','',document)
-    document=re.sub(r'\s*<Include\b[^>]*href="CFN107/AuthorPoseAnchor.xml"[^>]*/>','',document)
+    document=re.sub(r'\s*<Include\b[^>]*href="CFN107/(?:AuthorPoseAnchor|ReloadSounds).xml"[^>]*/>','',document)
     additions=[]
     for m in metadata:
         name="CFN107/持枪容器-"+m["mode"]+".xml"
         item="6cfd0107-"+hashlib.sha256((PREFIX+m["mode"]).encode()).hexdigest()[:8]
         additions.append('    <Include href="'+name+'" itemID="'+item+'"/>')
-    additions.append('    <Include href="CFN107/AuthorPoseAnchor.xml" itemID="6cfd0107-00000001"/>')
+    additions.append('    <Include href="CFN107/ReloadSounds.xml" itemID="6cfd0107-00000001"/>')
     if document.count("</symbols>")!=1: raise ValueError("Missing symbol include owner")
     before,after=document.split("</symbols>")
     document=before.rstrip()+"\n"+"\n".join(additions)+"\n  </symbols>"+after
@@ -321,7 +385,9 @@ def main():
         path=repo/relative
         if args.check:
             if not path.is_file() or path.read_bytes()!=content: stale.append(str(relative))
-        else: path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(content)
+        elif not path.is_file() or path.read_bytes()!=content:
+            path.parent.mkdir(parents=True,exist_ok=True)
+            path.write_bytes(content)
     if stale: raise SystemExit('Stale generated files:\n'+'\n'.join(stale))
     verify_linkages(repo,metadata)
     print(json.dumps({"schema":"cfn107-persistent-assets.v1","check":args.check,"outputs":len(outputs),"candidates":metadata,

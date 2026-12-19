@@ -1,4 +1,5 @@
 ﻿import org.flashNight.neur.Event.Delegate;
+import org.flashNight.neur.Server.WorldAimWire;
 import org.flashNight.neur.Event.EventBus;
 import org.flashNight.gesh.path.PathManager;
 import org.flashNight.arki.item.LootContainerService;
@@ -934,15 +935,17 @@ class org.flashNight.neur.Server.ServerManager {
                 || sample.epoch !== epoch || sample.state !== state) {
             if (_worldAimScope >= 2147483647) return false;
             sample = {owner:owner, world:stamp, state:state, epoch:epoch, scope:++_worldAimScope,
-                left:owner.worldLeft === true, trigger:0,
+                left:owner.worldLeft === true, both:owner.worldBoth === true, trigger:0, secondary:0, turn:0,
                 pendingRequest:0, pendingFrame:0, lastRequest:0, acceptedRequest:0,
                 lastSendFrame:-1, nextRequestFrame:0, sequence:0, valid:false, receivedFrame:-10};
             _worldAim = sample;
         }
-        if (sample.pendingRequest > 0 && currentFrame - sample.pendingFrame > 6) {
+        // LR1 的正回包最多认 3 帧。过期就在本帧换请求号，迟到的旧按压不能复活。
+        // 旧悬停兼容模式保留原退避，实际发送失败仍走下方的退避。
+        if (sample.pendingRequest > 0 && currentFrame - sample.pendingFrame > (sample.both ? 3 : 6)) {
             sample.pendingRequest = 0;
             sample.valid = false;
-            sample.nextRequestFrame = currentFrame + 15;
+            sample.nextRequestFrame = sample.both ? currentFrame : currentFrame + 15;
         }
         if (sample.pendingRequest == 0 && currentFrame >= sample.nextRequestFrame
                 && sample.lastSendFrame !== currentFrame && _worldAimRequest < 2147483647) {
@@ -950,29 +953,13 @@ class org.flashNight.neur.Server.ServerManager {
             sample.lastRequest = sample.pendingRequest;
             sample.pendingFrame = sample.lastSendFrame = currentFrame;
             if (!sendSocketMessage("I1|WorldAimRequest|" + state.session + "|" + state.connection
-                    + "|" + epoch + "|" + sample.pendingRequest + "|" + sample.scope + (sample.left ? "|L1" : ""))) {
+                    + "|" + epoch + "|" + sample.pendingRequest + "|" + sample.scope + (sample.both ? "|LR1" : (sample.left ? "|L1" : "")))) {
                 sample.pendingRequest = 0;
                 sample.valid = false;
                 sample.nextRequestFrame = currentFrame + 15;
             }
         }
-        var age:Number = currentFrame - sample.receivedFrame;
-        if (sample.valid !== true || age < 0 || age > 3) return false;
-        // Host already mapped display viewport -> source client -> logical stage.
-        // Apply the CURRENT camera/world matrix instead of retaining world coords.
-        out.x = sample.stageX;
-        out.y = sample.stageY;
-        world.globalToLocal(out);
-        if ((out.x - out.x) != 0 || (out.y - out.y) != 0) return false;
-        out.pointerEpoch = sample.pointerEpoch;
-        out.geometryVersion = sample.geometryVersion;
-        out.sequence = sample.sequence;
-        // A tap arriving after the rig's tick must still be visible to the first
-        // consumer. Preparation and emission can re-read it in that same frame.
-        if (sample.trigger==2 && sample.firstTapFrame==null) sample.firstTapFrame=currentFrame;
-        out.trigger = sample.trigger == 2 && sample.firstTapFrame != currentFrame ? 0 : sample.trigger;
-        out.valid = true;
-        return true;
+        return WorldAimWire.readPoint(sample,world,out,currentFrame);
     }
 
     public function revokeWorldAim(owner:Object):Void {
@@ -983,41 +970,10 @@ class org.flashNight.neur.Server.ServerManager {
     // angle, writes the gameplay target or synthesizes an input edge.
     private function stageWorldAim(state:Object, parts:Array):Void {
         var sample:Object = _worldAim;
-        if (sample == null || sample.state !== state || parts.length != (sample.left ? 14 : 13)
+        if (sample == null || sample.state !== state || parts.length != (sample.both ? 16 : (sample.left ? 14 : 13))
                 || _root.暂停 === true || !canAcceptAuthoredWorldPointer(state)
                 || _root.gameworld.__stageReturnWorldIdentity !== sample.world) return;
-        var epoch:Number = inputUInt(parts[4], 1);
-        var request:Number = inputUInt(parts[5], 1);
-        var scope:Number = inputUInt(parts[6], 1);
-        var sequence:Number = inputUInt(parts[7], 1);
-        var pointerEpoch:Number = inputUInt(parts[8], 1);
-        var geometry:Number = inputUInt(parts[9], 1);
-        var valid:Number = inputUInt(parts[10], 0);
-        var x:Number = inputUInt(parts[11], 0);
-        var y:Number = inputUInt(parts[12], 0);
-        var trigger:Number = sample.left ? inputUInt(parts[13], 0) : 0;
-        if ((trigger !== 0 && trigger !== 1 && trigger !== 2) || (valid != 1 && trigger != 0)) return;
-        if (epoch !== sample.epoch || epoch !== _inputCell.snapshot.keyboardEpoch || scope !== sample.scope
-                || request < 1 || request > sample.lastRequest || request < sample.acceptedRequest
-                || sequence <= sample.sequence || pointerEpoch < 1 || geometry < 1
-                || (sample.pointerEpoch > 0 && (pointerEpoch < sample.pointerEpoch || geometry < sample.geometryVersion))
-                || (valid !== 0 && valid !== 1) || x < 0 || x >= 262144 || y < 0 || y >= 147456
-                || (valid == 0 && (x != 0 || y != 0))) return;
-        // Positive replies must settle the one exact outstanding request.
-        // A later invalidation may revoke that same accepted reply without a new poll.
-        if (valid == 1 && (request !== sample.pendingRequest
-                || currentFrame < sample.pendingFrame || currentFrame - sample.pendingFrame > 3)) return;
-        if (request === sample.pendingRequest) sample.pendingRequest = 0;
-        sample.acceptedRequest = request;
-        sample.sequence = sequence;
-        sample.pointerEpoch = pointerEpoch;
-        sample.geometryVersion = geometry;
-        sample.stageX = x / 256;
-        sample.stageY = y / 256;
-        sample.trigger = trigger;
-        sample.firstTapFrame = null;
-        sample.receivedFrame = valid == 1 ? sample.pendingFrame : currentFrame;
-        sample.valid = valid == 1;
+        WorldAimWire.accept(sample,parts,currentFrame,_inputCell.snapshot.keyboardEpoch,inputUInt);
     }
 
     public function beginAuthoredWorldDrag(instance:Object):Boolean {

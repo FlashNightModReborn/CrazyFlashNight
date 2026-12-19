@@ -27,11 +27,12 @@ function setup(options={}){
  const e=env(),{c,r}=e;
  c.GunLifecycleBinding={isLive:b=>b.live!==false};c.EquipmentFireIntent={isHeld:()=>true};
  const samples={valid:true,x:500,y:-75,revocations:[],owners:[],targets:[]};
- c.ServerManager={instance:{sampleWorldAim(owner,world,out){samples.owners.push(owner);if(!samples.valid)return false;Object.assign(out,{x:samples.x,y:samples.y,pointerEpoch:5,geometryVersion:2,sequence:4,trigger:samples.trigger||0});return true;},revokeWorldAim(owner){samples.revocations.push(owner);}}};
+ c.ServerManager={instance:{sampleWorldAim(owner,world,out){samples.owners.push(owner);if(!samples.valid)return false;Object.assign(out,{x:samples.x,y:samples.y,pointerEpoch:5,geometryVersion:2,sequence:4,lastReleaseSequence:samples.lastReleaseSequence,trigger:samples.trigger||0,secondary:samples.secondary||0,turn:samples.turn||0});return true;},revokeWorldAim(owner){samples.revocations.push(owner);}}};
  c.TargetCacheManager.getCachedEnemy=()=>samples.targets;
- for(const [name,folder] of [['StageReturnFlow','arki/scene/'],['UnitUtil','arki/unit/'],['GunPoseMath','arki/unit/Action/Shoot/'],['TacticalAimController','arki/unit/Action/Shoot/']])loadClass(c,path.join(ROOT,PREFIX,folder,name+'.as'),name,['Matrix']);
+ for(const [name,folder] of [['StageReturnFlow','arki/scene/'],['UnitUtil','arki/unit/'],['GunRigPolicy','arki/unit/Action/Shoot/'],['GunPoseMath','arki/unit/Action/Shoot/'],['TacticalAimController','arki/unit/Action/Shoot/']])loadClass(c,path.join(ROOT,PREFIX,folder,name+'.as'),name,['Matrix']);
  c.org.flashNight.arki.unit.Action.Shoot.TacticalAimController=c.TacticalAimController;
  const f=e.fixture(options),{u,m}=f;
+ u.兵种="主角-男";r.gameworld[r.控制目标]=u;
  r.gameworld.localToGlobal=()=>{};m.globalToLocal=()=>{};
  const scope={};u.buffManager={getBuffById:()=>scope};u.自瞄特效={索敌距离:1000};u.自瞄中=true;u.方向='右';u._x=0;u._y=0;u.移动射击=true;
  m.__gunPoseToken={};m.__gunAimBasis={valid:true,token:m.__gunPoseToken,item:u.长枪,pivotX:0,pivotY:0,boreOffset:0,bindBoreAngle:0,minAngle:-70,maxAngle:70};
@@ -43,30 +44,28 @@ function setup(options={}){
  const target={_name:'target',_x:500,_y:0,Z轴坐标:80,hp:100,身高:175};r.gameworld.target=target;u.攻击目标='target';
  return Object.assign(e,{f,u,m,samples,scope,target,feedback,emissions,begin(){c.TacticalAimController.begin(u);return u.__tacticalAimSession;}});
 }
-test('review mode is restricted to the selected hero and exact slots, without control grants',()=>{
- const e=setup(),{r,u,c}=e;
- const service=fs.readFileSync(path.join(ROOT,PREFIX,'neur/Server/AgentHarnessService.as'),'utf8');
- const source=service.replace(/^[ \t]*public static function gunPoseTrial\(hero:Object\):Number/m,'gunPoseTrial=function(hero)');
- const fn=vm.runInContext('('+eraseTypes(functionBody(source,'gunPoseTrial'))+')',c);
- u.被动技能.战术目镜={启用:true,等级:10};r.快捷技能栏2='战术目镜';
- c._bound=false;u.兵种='主角-男';r.gameworld[r.控制目标]=u;r._agentHarnessBridge={gunPoseTrial:fn};
- for(const name of ['normal','cf7_agent_normal','cf7_agent_cfn107_mouse_copy','bookrun_cf7_agent_cfn107_mouse']){
-  r.savePath=name;eq(fn(u),0,'refuse '+name);
+test('ordinary controlled actors use gun input without a save allowlist, harness or debug flag',()=>{
+ for(const kind of ['主角-男','主角-牛仔']){
+  for(const slot of ['ordinary','cf7_agent_other','bookrun_new',undefined]){
+   const e=setup(),{r,u,c}=e;
+   r.savePath=slot;u.兵种=kind;delete r._agentHarnessBridge;
+   u.被动技能.战术目镜={启用:true,等级:10};
+   eq(c.TacticalAimController.equipped(u),false,'learned only');
+   r.快捷技能栏2='战术目镜';e.begin();
+   eq(u.__tacticalMouseAim,true);eq(r._agentHarnessActive,undefined);
+   eq(c.GunRigPolicy.controls({...u}),false,'actor identity');
+   r.gameworld[r.控制目标]={};eq(c.TacticalAimController.samplePoint(u,e.m,'长枪',{}),false);
+   eq(u.__tacticalAimSession,null);eq(u.__tacticalMouseAim,undefined);
+  }
  }
- r.savePath='cf7_agent_cfn107_auto';eq(fn(u),1);e.begin();eq(u.__tacticalMouseAim===true,false);
- r.savePath='cf7_agent_cfn107_wide';eq(fn(u),2);
- r.savePath='cf7_agent_cfn107_mouse';eq(fn(u),2);eq(fn({...u}),0,'identity');
- c._bound=true;c._boundSlot='cf7_agent_unrelated';eq(fn(u),0);c._bound=false;
- e.begin();eq(u.__tacticalMouseAim,true);eq(c._bound,false);eq(r._agentHarnessActive,undefined);
- u.兵种='主角-牛仔';r.savePath='bookrun_107';r._saveExt={bookRun:{bookId:'cowboy-test',slot:r.savePath,debug:true,outcome:'active',originSlot:'cf7_agent_cfn107_wide'}};
- eq(fn(u),2,'cowboy enabled from mouse trial only');
- for(const [key,value] of [['originSlot','normal'],['outcome','settled'],['slot','bookrun_other'],['debug',false],['bookId','lee-trial']]){
-  const run=r._saveExt.bookRun,old=run[key];run[key]=value;eq(fn(u),0);run[key]=old;
+ const {r,c,u}=setup();
+ r._agentHarnessBridge={};r.快捷技能栏1='战术目镜';u.被动技能.战术目镜={启用:true,等级:10};
+ for(const kind of ['佣兵','敌人-牛仔',undefined]){
+  u.兵种=kind;eq(c.TacticalAimController.equipped(u),false);
  }
- u.兵种='主角-男';
- r.savePath='normal';eq(c.TacticalAimController.samplePoint(u,e.m,'长枪',{}),false);eq(u.__tacticalAimSession,null);eq(u.__tacticalMouseAim,undefined);
+ u.兵种='主角-男';u.__gunRigUnavailable=true;eq(c.TacticalAimController.equipped(u),false);
 });
-test('cowboy notebook equips only the active temporary character from an exact pilot slot',()=>{
+test('cowboy notebook equips the active temporary character regardless of origin',()=>{
  const {r,c}=setup();
  const source=fs.readFileSync(path.join(ROOT,PREFIX,'arki/scene/CowboyTestDefinition.as'),'utf8')
   .replace(/^[ \t]*public static function initializeActor\(run:Object\):Void/m,'initializeActor=function(run)');
@@ -76,12 +75,20 @@ test('cowboy notebook equips only the active temporary character from an exact p
  const items={};r.物品栏={装备栏:{add:(k,v)=>items[k]=v},背包:{add:(k,v)=>items[k]=v}};
  r.技能表对象={战术目镜:{Type:'被动&主动'}};r.savePath='bookrun_107';let rebuild=0;
  r.重建主角被动技能领域=()=>rebuild++;
- const run={bookId:'cowboy-test',slot:r.savePath,originSlot:'cf7_agent_cfn107_wide',debug:true,outcome:'active'};
- for(const delta of [{originSlot:'ordinary'},{slot:'bookrun_wrong'},{outcome:'done'},{debug:false},{bookId:'other'}]){
+ const run={bookId:'cowboy-test',slot:r.savePath,originSlot:'ordinary',debug:false,outcome:'active'};
+ for(const delta of [{slot:'bookrun_wrong'},{outcome:'done'},{bookId:'other'}]){
   r.主角技能表=[];init({...run,...delta});eq(r.主角技能表.length,0);eq(rebuild,0);
  }
- init(run);eq(items.长枪.name,'AK47');eq(items[0].value,5);eq(r.快捷技能栏2,'战术目镜');
- eq(Array.from(r.主角技能表[0]),['战术目镜',10,true,'被动&主动',true]);eq(rebuild,1);
+ eq(items.手枪,undefined);eq(items.手枪2,undefined);
+ for(const originSlot of [run.originSlot,'cf7_agent_other',undefined]){
+  for(const key in items)delete items[key];
+  rebuild=0;r.主角技能表=[];r.快捷技能栏2=null;
+  init({...run,originSlot});
+  eq(items.手枪.name,'牛仔的左轮');eq(items.手枪2.name,'牛仔的左轮');ok(items.手枪!==items.手枪2);
+  eq(items[1].name,'马格南手枪弹药');eq(items[1].value,30);
+  eq(items.长枪.name,'AK47');eq(items[0].value,5);eq(r.快捷技能栏2,'战术目镜');
+  eq(Array.from(r.主角技能表[0]),['战术目镜',10,true,'被动&主动',true]);eq(rebuild,1);
+ }
 });
 test('shared auto-aim flag cannot create a scope session or pointer owner',()=>{
  const e=setup();eq(e.c.TacticalAimController.sampleAngle(e.u,e.m,'长枪'),NaN);eq(e.samples.owners.length,0);eq(e.u.__tacticalAimSession,undefined);
@@ -96,7 +103,7 @@ test('floating prone target and real transformed local coordinate are sampled',(
  e.m.globalToLocal=p=>{p.x=-p.x;p.y=p.y*2;};const out={};
  ok(e.c.TacticalAimController.samplePoint(e.u,e.m,'长枪',out));eq(out.worldY,-65);eq(out.x,-500);eq(out.y,-130);eq(out.worldZ,80);
 });
-test('manual empty space remains shooter Z without writing target or fire intent',()=>{
+test('manual sky above the floor retains shooter Z without writing target or fire intent',()=>{
  const e=setup();const s=e.begin();e.c.TacticalAimController.setMouseAim(e.u,true);const out={};
  ok(e.c.TacticalAimController.samplePoint(e.u,e.m,'长枪',out));eq(out.source,'mouse-corridor');eq(out.worldZ,0);eq(e.u.攻击目标,'target');eq(e.u.动作A,false);ok(s.pointerOwner);
 });
@@ -104,7 +111,7 @@ test('hover locks actual target depth and overlapping ties are deterministic',()
  const e=setup();e.begin();e.c.TacticalAimController.setMouseAim(e.u,true);
  const other={...e.target,_name:'aaa',Z轴坐标:-40};e.samples.targets=[e.target,other];const out={};
  ok(e.c.TacticalAimController.samplePoint(e.u,e.m,'长枪',out));eq(out.source,'mouse-target');eq(out.worldZ,-40);eq(e.u.__tacticalAimSession.hoverName,'aaa');eq(e.u.攻击目标,'target');
- e.samples.x+=28;ok(e.c.TacticalAimController.samplePoint(e.u,e.m,'长枪',out));eq(out.source,'mouse-target','hysteresis retains inside 36');
+ e.samples.x+=28;ok(e.c.TacticalAimController.samplePoint(e.u,e.m,'长枪',out));eq(out.source,'mouse-target','center fallback inside 32');
  e.samples.x+=30;ok(e.c.TacticalAimController.samplePoint(e.u,e.m,'长枪',out));eq(out.source,'mouse-corridor');
 });
 test('invalid pointer falls back to current automatic target, never stale pointer',()=>{
@@ -144,11 +151,164 @@ test('behind/near target does not force direction or grant manual ballistic cont
 function passive(options={}){
  const e=setup(options),{u,m,c,r,samples}=e;
  u.自瞄中=false;u.被动技能.战术目镜={启用:true,等级:10};r.快捷技能栏2='战术目镜';
- r._agentHarnessBridge={gunPoseTrial:()=>2};
  m.__gunPoseProbe={ready:true};m.prepareStandardShotPose=()=>c.TacticalAimController.sampleAngle(u,m,'长枪');
  e.drive=()=>{m.prepareStandardShotPose();c.TacticalAimController.driveMouse(u,m);};
  e.drive();return e;
 }
+function subTrial(){
+ const e=passive(),{u,c}=e;
+ let paid=0,allow=true;
+ e.r.玩家信息界面.刷新mp显示=()=>{};
+ c.ItemUtil={getTotal:()=>1000-paid,singleContain:()=>({}),singleSubmit:()=>{if(!allow)return false;paid++;return true;}};
+ c.SubweaponDataUtil={getSubweaponData:data=>data.subweapon};
+ c.UnitActionIntentService={cancelKind(){}};
+ c.org.flashNight.arki.skill={SkillFeaturePolicy:{isEnabled:()=>false}};
+ loadClass(c,path.join(ROOT,PREFIX,'arki/unit/Action/Shoot/LongGunSubWeaponCore.as'),'LongGunSubWeaponCore');
+ c.org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCore=c.LongGunSubWeaponCore;
+ c.org.flashNight.arki.unit.Action.Shoot.ReloadManager=c.ReloadManager;
+ u.mp=1000;
+ ok(c.LongGunSubWeaponCore.configureUnit(u,{data:{},weapontype:'突击步枪',
+  subweapon:{cd:100,capacity:100,initialLoaded:100,mp:3,velocity:25,split:1,range:50,bullet:'榴弹',
+  consumeMode:'onFire',fireCost:1,hitBehavior:{},power:100,impact:1}}));
+ return Object.assign(e,{paid:()=>paid,pay:v=>{allow=v;},frames:slot=>e.f.shots.filter(x=>x.slot===slot).map(x=>x.frame)});
+}
+function shotMovement(e,p) {
+ const file=path.join(ROOT,PREFIX,'arki/bullet/BulletComponent/Movement/LinearBulletMovement.as');
+ const linear=e.c.LinearBulletMovement || loadClass(e.c,file,'LinearBulletMovement',['LinearBulletMovement']);
+ const b={_x:p.shootX,_y:p.shootY,Z轴坐标:p.shootZ};
+ const m=linear.create(p.速度X,p.速度Y,p.ZY比例,p.Z偏移,p.__tacticalDepth);
+ return {b,m,step:()=>m.updateMovement(b)};
+}
+test('manual depth never moves aim XY, keeps no sticky victim and uses the airborne hit box',()=>{
+ const e=passive(),{u,m,samples:s,r,target:t}=e;
+ r.Ymin=-100;r.Ymax=600;
+ Object.assign(t,{_x:445,_y:142,Z轴坐标:142,浮空高度:350,aabbCollider:{left:410,right:480,top:-145,bottom:-8}});
+ const aim=e.c.TacticalAimController;
+ const out={}; s.targets=[t]; s.trigger=1;
+ const sample=(x,y,z,source)=>{
+  s.x=x;s.y=y;ok(aim.samplePoint(u,m,'长枪',out));
+  eq(out.source,source);eq([out.worldX,out.worldY,out.worldZ],[x,y,z]);
+ };
+ sample(412,-43,142,'mouse-target');
+ sample(487,-15,142,'mouse-target');
+ sample(497,-15,-15,'mouse-ground');
+ sample(466,-141,142,'mouse-target');
+ t.aabbCollider.left+=140;t.aabbCollider.right+=140;t._x+=140;
+ sample(466,-141,0,'mouse-corridor');
+ sample(589,-142,142,'mouse-target');
+ const other={...t,_name:'second',Z轴坐标:99,aabbCollider:{left:588,right:595,top:-144,bottom:-140}};
+ s.targets=[t,other];sample(590,-142,99,'mouse-target');
+ other.hp=0; sample(590,-142,142,'mouse-target');
+ t.hp=0;sample(590,-142,0,'mouse-corridor');
+ sample(213,218,218,'mouse-ground');sample(213,628,600,'mouse-ground');eq(u.攻击目标,'target');
+});
+test('real primary shot lands at the pointed floor across depths, independent of muzzle height',()=>{
+ for(const [x,y,z] of [[361,167,80],[293,54,120],[510,0,125],[180,190,125]]){
+  const e=passive(); e.r.Ymin=0;e.r.Ymax=700;e.u.Z轴坐标=z;
+  Object.assign(e.samples,{x,y,trigger:1});e.drive(); eq(e.emissions.length,1);
+  const p=e.emissions[0],{step,b}=shotMovement(e,p),a=p.__tacticalDepth;
+  ok(a.ground);eq(a.z,y);eq(e.m.子弹属性.__tacticalDepth,undefined);
+  for(let i=1;i<Math.ceil(a.frames);i++){
+   step();ok(b._y<=b.Z轴坐标,'no premature floor');
+   close(b.Z轴坐标,z+(y-z)*i/a.frames,'Z from travel progress');
+  }
+  step();close(b._x,x,'impact x');close(b.Z轴坐标,y,'impact depth');
+  ok(b._y>b.Z轴坐标 && b._y-b.Z轴坐标<0.051);
+ }
+});
+test('horizontal lead and near-level airborne shots cross depth without homing or XY correction',()=>{
+ for(const y of [0,0.05,-0.25,1,-45]){
+  const e=passive();const s=e.samples;
+  Object.assign(e.target,{_x:335,_y:140,Z轴坐标:140,aabbCollider:{left:280,right:350,top:-70,bottom:15}});
+  Object.assign(s,{targets:[e.target],x:300,y,trigger:1});e.drive();eq(e.emissions.length,1);
+  const p=e.emissions[0];ok(p.__tacticalDepth);eq(p.__tacticalDepth.ground,false);
+  const {step,b}=shotMovement(e,p);
+  e.target._x=1200;e.target.Z轴坐标=456;s.x=80;s.y=62;
+  for(let i=1;i<=12;i++){
+   step();close(b._x,p.shootX+i*p.速度X,'unmodified X');
+   close(b._y,p.shootY+i*p.速度Y,'unmodified Y');
+   close(b.Z轴坐标,140*Math.min(i/p.__tacticalDepth.frames,1),'snapshot depth');
+  }
+  close(p.速度Y/p.速度X,(y-p.shootY)/(300-p.shootX),'manual angle');
+ }
+});
+test('a depressed muzzle that passes below the foot plane can reach a farther floor point',()=>{
+ const e=passive(),{u,m}=e;
+ const tip=m.枪.枪.装扮.枪口位置;
+ tip._x=1;tip._y=4.23;
+ m.__gunAimBasis.maxAngle=90;
+ Object.assign(e.samples,{x:27,y:216,trigger:1});e.drive();
+ eq(e.emissions.length,1);
+ const p=e.emissions[0],{b,step}=shotMovement(e,p);
+ ok(p.__tacticalDepth.ground);
+ eq([p.shootX,p.shootY],[1,4.23]);
+ ok(b.Z轴坐标>=b._y,'muzzle starts above its local ground');
+ for(let i=1;i<Math.ceil(p.__tacticalDepth.frames);i++){step();ok(b._y<=b.Z轴坐标,'clear on every earlier step');}
+ step();eq(b._x,27);eq(b.Z轴坐标,216);ok(b._y>216);
+ eq(m.子弹属性.shootZ,u.Z轴坐标,'shared template restored');
+});
+test('manual depth is per bullet and never persists on the shared keyboard or scope template',()=>{
+ const e=passive();Object.assign(e.samples,{trigger:1,x:375,y:120}); e.drive();
+ const p=e.emissions[0];ok(p.__tacticalDepth);
+ const first=shotMovement(e,p),second=shotMovement(e,p);first.step();first.step();second.step();
+ ok(first.b.Z轴坐标>second.b.Z轴坐标);
+ e.samples.trigger=0;e.drive();e.tick(8,{input:e.drive});e.u.动作A=true;e.f.start();
+ ok(e.emissions.length>=2);eq(e.emissions.at(-1).__tacticalDepth,undefined);
+});
+
+test('secondary world press enters real subweapon payment and cadence without writing K',()=>{
+ const e=subTrial(),k=subTrial(),{u,samples}=e;
+ samples.secondary=1;e.drive();
+ k.u.动作B=true;const fire=()=>k.c.LongGunSubWeaponCore.requestShoot(k.u);fire();
+ e.tick(40,{input:e.drive});k.tick(40,{input:fire});
+ const times=e.frames('长枪副武器');ok(times.length>1);eq(times,k.frames('长枪副武器'));
+ eq(e.paid(),times.length);eq(u.mp,1000-times.length*3);eq(u.长枪.value.subweaponShot,times.length);
+ eq(u.长枪.value.shot,0);eq(u.动作A,false);eq(u.动作B,false);
+ ok(e.emissions.every(p=>Number.isFinite(p.fixedRotation)&&p.速度Y<0),'right lane follows the pointed muzzle');
+ samples.secondary=0;e.drive();e.tick(8,{input:e.drive});eq(e.paid(),times.length);
+});
+test('chord release leaves the other lane firing and inactive hand has no ammo effect',()=>{
+ for(const release of ['trigger','secondary']){
+  const e=subTrial();e.samples.trigger=e.samples.secondary=1;e.drive();e.tick(15,{input:e.drive});
+  const a=e.frames('长枪').length,b=e.paid();ok(a>1&&b>1);
+  e.samples[release]=0;e.drive();e.tick(15,{input:e.drive});
+  eq(e.frames('长枪').length>a,release!=='trigger');eq(e.paid()>b,release!=='secondary');
+  eq(e.u.长枪.value.subweaponShot,e.paid());
+ }
+ const e=passive();e.samples.secondary=2;e.drive();eq(e.f.shots.length,0);
+});
+test('right release, invalid muzzle, loss of admission and failed cost never commit a phantom round',()=>{
+ for(const veto of [e=>e.samples.valid=false,e=>e.samples.secondary=0,e=>e.pay(false),e=>e.u.mp=1,
+     e=>e.m.枪.枪.装扮.枪口位置._x=600,e=>e.m.换弹标签=true]){
+  const e=subTrial();e.samples.secondary=1;veto(e);e.drive();eq(e.paid(),0);eq(e.u.长枪副武器.value.shot,0);eq(e.emissions.length,0);
+ }
+});
+test('walking opposite a live aim strafes only with moving fire and gives way to running',()=>{
+ const {c,u,m,samples,drive}=passive();
+ const source=fs.readFileSync(path.join(ROOT,'scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as'),'utf8')
+  .replace('_root.主角函数.行走公共体 = function(', 'walk=function(');
+ const walk=vm.runInContext('('+eraseTypes(functionBody(source,'walk'))+')',c);
+ c.org.flashNight.arki.scene={StageRunSession:{observeMovementDecision(){}}};
+ u.方向改变=dir=>{u.方向=dir;};u.状态改变=state=>{u.状态=state;};
+ const moves=[];u.移动=dir=>moves.push(dir);u.左行=true;samples.turn=2;
+ drive();walk(u,true);eq(u.方向,'右');eq(u.状态,'长枪行走');eq(u.移动射击倒退,true);
+ eq(moves,['左']);eq(u.动作A,false);eq(u.动作B,false);
+ u.强制奔跑=true;walk(u,true);eq(u.方向,'左');eq(u.状态,'长枪跑');eq(u.移动射击倒退,false);
+ u.状态='长枪站立';u.强制奔跑=false;u.方向='右';drive();
+ m.__gunPoseToken={};walk(u,true);eq(u.方向,'左','retired pose cannot steer');
+ u.状态='长枪站立';u.方向='右';u.移动射击=false;walk(u,true);eq(u.方向,'左');eq(u.移动射击倒退,false);
+});
+test('matching keyboard action keeps its trajectory and never double debits under mixed input',()=>{
+ const e=subTrial(),{u,samples}=e;
+ u.动作A=true;samples.trigger=samples.secondary=1;
+ e.drive();e.f.start();
+ eq(e.frames('长枪'),[0]);eq(e.frames('长枪副武器'),[0]);eq(e.paid(),1);
+ eq(e.emissions.filter(p=>Number.isFinite(p.fixedRotation)).length,1);
+ const k=subTrial();k.u.动作B=true;k.samples.trigger=k.samples.secondary=1;
+ k.drive();k.c.LongGunSubWeaponCore.requestShoot(k.u);
+ eq(k.frames('长枪'),[0]);eq(k.frames('长枪副武器'),[0]);eq(k.paid(),1);
+ eq(k.emissions.filter(p=>Number.isFinite(p.fixedRotation)).length,1);
+});
 test('left hold uses keyboard cadence, paired release, semi lock and no synthetic A',()=>{
  for(const options of [{},{semi:true},{semi:true,gs:true}]){
   const e=passive(options),j=setup(options);
@@ -187,6 +347,185 @@ test('ordinary emission observer does not treat legacy return or ammo debit as c
  const e=setup();e.r.子弹区域shoot传递=()=>({fakeLastBullet:true});e.f.start();eq(e.u.长枪.value.shot,1,'legacy debit unchanged');eq(e.feedback.length,0,'no positive creation receipt');
  e.f.release();e.tick(10);e.r.子弹区域shoot传递=(p,receipt)=>{receipt.rounds=2;return undefined;};e.f.start();eq(e.feedback.length,1);eq(e.feedback[0][3],2);
 });
+
+function pistol(mode,options={}){
+ const dual=mode==='双枪';
+ const e=setup({dual,...options}),{m,u,c,r,samples}=e;
+ const first=dual?'手枪':mode;
+ u.攻击模式=mode;u.状态=mode+'站立';u.自瞄中=false;u.兵种='主角-男';m.__persistentGunMode=mode;
+ u.被动技能.战术目镜={启用:true,等级:10};r.快捷技能栏2='战术目镜';
+ const basis=(slot,y)=>({valid:true,token:m.__gunPoseToken,item:u[slot],pivotX:0,pivotY:y,
+  boreOffset:0,bindBoreAngle:0,minAngle:-70,maxAngle:70,span:50,lengthAlong:15,independent:dual});
+ m.__gunPoseProbe={ready:true};m.__gunAimBasis=basis(first,0);
+ if(dual)m.__gunAimBasis.second=basis('手枪2',-22);
+ m.枪2.枪.装扮.枪口位置={_x:27,_y:-22,_parent:{localToGlobal(){}}};
+ m.prepareStandardShotPose=()=>c.TacticalAimController.sampleAngle(u,m,first);
+ e.drive=(left=0,right=0)=>{samples.trigger=left;samples.secondary=right;m.prepareStandardShotPose();c.TacticalAimController.driveMouse(u,m);};
+ e.drive();
+ return e;
+}
+test('single primary pistol stays on A for either slot and never spends the other magazine',()=>{
+ for(const mode of ['手枪','手枪2']){
+  const e=pistol(mode);e.samples.y=186;e.drive(0,1);eq(e.emissions.length,0);
+  e.drive(1,0);eq(e.u[mode].value.shot,1);eq(e.feedback[0][0],mode);ok(e.emissions[0].__tacticalDepth.ground);
+  eq(e.u[mode==='手枪'?'手枪2':'手枪'].value.shot,0);
+  e.drive();e.tick(8);eq(e.emissions.length,1);
+ }
+});
+test('dual real A/B dispatch, mixed keyboard input, independent muzzle origins, depth and recoil receipts',()=>{
+ for(const [l,r] of [[2,0],[0,2],[1,1],[2,2]]){
+  const e=pistol('双枪');e.samples.y=120;e.drive(l,r);
+  eq(e.u.手枪.value.shot,+!!l);eq(e.u.手枪2.value.shot,+!!r);
+  eq(e.emissions.length,+!!l + +!!r);
+  for(let i=0;i<e.feedback.length;i++){
+   const [slot,item,token]=e.feedback[i],p=e.emissions[i],sub=slot==='手枪2';
+   eq(item,e.u[slot]);eq(token,e.m.__gunPoseToken);ok(p.__tacticalDepth.ground);
+   close(p.shootX,sub?27:0,'own muzzle');close(p.shootY,sub?-22:0,'own vertical origin');
+   close(p.速度Y/p.速度X,(120-p.shootY)/(500-p.shootX),'gun axis slope');
+  }
+  eq(e.m.子弹属性2.__tacticalDepth,undefined);eq(e.m.子弹属性.__tacticalDepth,undefined);
+  e.drive();e.tick(12);eq(e.emissions.length,+!!l + +!!r);
+ }
+ for(const key of [0,1]){
+  const e=pistol('双枪');e.f.start(key);e.drive(1,1);
+  eq(e.u.手枪.value.shot,1);eq(e.u.手枪2.value.shot,1);
+  eq(e.emissions[0].__tacticalDepth,undefined);ok(e.emissions[1].__tacticalDepth);
+ }
+});
+test('releasing either trigger keeps opposite cadence, switching hands revokes both, no stale shot after skill',()=>{
+ for(const sub of [true,false]){
+  const e=pistol('双枪');e.drive(1,1);e.drive(+!sub,+sub);e.tick(18);
+  ok(e.u[sub?'手枪2':'手枪'].value.shot>2);eq(e.u[sub?'手枪':'手枪2'].value.shot,1);
+  e.u.状态='技能';e.drive(1,1);const n=e.emissions.length;e.tick(15);eq(e.emissions.length,n);
+  eq(e.u.__tacticalAimSession.pointerOwner,null);
+ }
+ for(const slot of ['手枪','手枪2']){
+  const e=pistol('双枪');e.u[slot]={value:{shot:0}};e.drive(1,1);
+  eq(e.emissions.length,0);eq(e.u.__tacticalAimSession.pointerOwner,null);
+ }
+});
+function installCombos(e,passive){
+ const {r,c,u,m}=e,base=path.join(ROOT,'scripts/逻辑/单位函数');
+ const source=fs.readFileSync(path.join(base,'单位函数_雾人_手枪搓招指令.as'),'utf8');
+ const names=['手枪搓招枪类型','手枪搓招发射器允许','_手枪按后','_手枪后键有效','_手枪后键采样','_手枪是否移动中','_手枪前冲奔跑修饰','_手枪方向命中','_手枪后向朝向回正','手枪搓招单持允许','手枪搓招模式允许','手枪搓招已学习','手枪搓招检查','手枪搓招发数上限','手枪搓招弹丸免费',
+  '手枪搓招标签跳转','__job_挂载手枪搓招容器','释放手枪搓招方向守卫'];
+ const fn=r.技能函数={被动技能启用:s=>s.启用};
+ for(const n of [...names,'_按前']){
+  const text=n==='_按前'?fs.readFileSync(path.join(base,'单位函数_黑猫_技能搓招指令.as'),'utf8'):source;
+  const code=text.replace('_root.技能函数.'+n+' = function(', 'inputHook=function(');
+  fn[n]=vm.runInContext('('+eraseTypes(functionBody(code,'inputHook'))+')',c);
+ }
+ fn.手枪搓招表=vm.runInContext(source.match(/_root\.技能函数\.手枪搓招表\s*=\s*(\[[\s\S]+?\]);/)[1],c);
+ r.帧计时器.当前帧数=14;r.帧计时器.readBattleDoorAttackRun=()=>null;
+ r.GameInput={passiveActive:passive,getActorPress:()=>12,isInputAdmitted:()=>true,isCurrentActor:()=>true};
+ r.getItemData=()=>({weapontype:'手枪'});
+ u.手枪属性.power=u.手枪2属性.power=100;u.__comboBPressConsumed=7;
+ for(const row of fn.手枪搓招表)u.被动技能[row.技能]={启用:true,等级:1};
+ const actions=[],route=fn.手枪搓招标签跳转;
+ const input=r.GameInput;
+ Object.assign(input,{getKeyboardEpoch:()=>10,cancelSerial:3,configInc:2,
+  isInputCurrent:(epoch,cancel,config)=>epoch===10&&cancel===input.cancelSerial&&config===input.configInc});
+ // Keep the real command, container choice, input identity checks and direction guard.
+ // The router and the Flash attach are the two test ports.
+ const state={recovered:0,attached:null};
+ const unit=c.org.flashNight.arki.unit;
+ unit.UnitComponent=unit.UnitComponent||{};
+ unit.UnitComponent.Routing={
+  RoutingIntent:{LABEL_CONTAINER:'容器',suppressOldManUnload(){},
+   triggerStateTransitionJob(actor,key,label,job){eq(key,'技能');eq(label,'容器');if(state.beforeAttach)state.beforeAttach();job(actor);}},
+  RoutingLifecycle:{ensureTempY(){},buildPublicContainerInit(){return {};},handleFloat(){},bindEndCleanup(){},recoverMissingSkillContainer(){state.recovered++;}},
+  ContainerSpec:{KIND_PISTOL_SKILL:7},ContainerAttachAction:{STATUS_OK:1,
+   attach(actor,kind,name){eq(actor,u);eq(kind,7);actions.push(name);return {status:1,man:state.attached={}};}}
+ };
+ u.__cf7InputIdentity={};u.dispatcher=null;
+ fn.手枪搓招标签跳转=(_,name)=>{actions.push(name);return true;};
+ state.useRouter=()=>{fn.手枪搓招标签跳转=route;};
+ return {check:()=>fn.手枪搓招检查(u),actions,state};
+}
+test('an explicit idle revocation rearms K once, a missing sample never repeats K',()=>{
+ for(const mode of ['手枪','手枪2'])for(const passive of [true,false]){
+  const e=pistol(mode),{u,samples}=e,{check,actions}=installCombos(e,passive);
+  samples.secondary=1;eq(check(),2);
+  samples.valid=false;eq(check(),0);
+  samples.valid=true;eq(check(),0);
+  samples.valid=false;eq(check(),0);
+  samples.lastReleaseSequence=10;samples.valid=true;
+  eq(check(),2);eq(check(),0);eq(actions,['换弹打击','换弹打击']);
+  ok(!u.动作B);eq(u.__comboBPressConsumed,7);eq(e.emissions.length,0);
+ }
+});
+test('six pistol commands on both single grips use the production table, one press, untouched keyboard serial',()=>{
+ for(const mode of ['手枪','手枪2'])for(const passive of [false,true])for(const face of ['左','右']){
+  for(const [name,dir,shift] of [['后跳射击',-1,true],['多重打击',1,true],['后射',-1,false],['瞬踢追射',1,false],['后撩上射',2,false],['换弹打击',0,false]]){
+   const e=pistol(mode),{u,samples}=e,{check,actions}=installCombos(e,passive);
+   u.方向=face;u.按住奔跑键=shift;u.上行=dir===2;
+   u.左行=dir===(face==='左'?1:-1);u.右行=dir===(face==='左'?-1:1);
+   samples.secondary=1;eq(check(),2);eq(check(),0);eq(actions,[name]);
+   eq(u.__comboBPressConsumed,7);ok(!u.动作B);eq(e.emissions.length,0);
+   samples.secondary=0;eq(check(),0);u.动作B=true;samples.secondary=1;
+   eq(check(),2);eq(check(),0);eq(actions,[name,name]);
+   if(passive)eq(u.__comboBPressConsumed,12);
+  }
+ }
+});
+test('mid-reload six pistol commands on both single grips use the production table, one press, untouched keyboard serial',()=>{
+ for(const mode of ['手枪','手枪2'])for(const passive of [false,true])for(const face of ['左','右']){
+  for(const [name,dir,shift] of [['后跳射击',-1,true],['多重打击',1,true],['后射',-1,false],['瞬踢追射',1,false],['后撩上射',2,false],['换弹打击',0,false]]){
+   const e=pistol(mode),{u,samples}=e,{check,actions}=installCombos(e,passive);
+   e.m.换弹标签=true;e.m.__gunPoseProbe.ready=false;e.m.__gunAimBasis.valid=false;
+   e.m.__reloadDriver={active:()=>true};
+   u.方向=face;u.按住奔跑键=shift;u.上行=dir===2;
+   u.左行=dir===(face==='左'?1:-1);u.右行=dir===(face==='左'?-1:1);
+   samples.secondary=1;eq(check(),2);eq(check(),0);eq(actions,[name]);
+   eq(u.__comboBPressConsumed,7);ok(!u.动作B);eq(e.emissions.length,0);
+   samples.secondary=0;eq(check(),0);u.动作B=true;samples.secondary=1;
+   eq(check(),2);eq(check(),0);eq(actions,[name,name]);
+   if(passive)eq(u.__comboBPressConsumed,12);
+  }
+ }
+});
+test('mouse B enters the selected single-hand skill container and returns direction ownership on unload',()=>{
+ for(const mode of ['手枪','手枪2'])for(const passive of [false,true]){
+  for(const [name,dir,shift] of [['后跳射击',-1,true],['多重打击',1,true],['后射',-1,false],['瞬踢追射',1,false],['后撩上射',2,false],['换弹打击',0,false]]){
+   const e=pistol(mode),{u,samples}=e,{check,actions,state}=installCombos(e,passive);state.useRouter();
+   u.方向='右';u.左行=dir===-1;u.右行=dir===1;u.上行=dir===2;u.按住奔跑键=shift;
+   samples.secondary=2;eq(check(),2);eq(actions,[name+(mode==='手枪2'?'2':'')]);
+   eq(u.__手枪搓招启用枪1,mode==='手枪');eq(u.__手枪搓招启用枪2,mode==='手枪2');
+   eq(u.__comboBPressConsumed,7);eq(u.__手枪搓招输入,undefined);ok(u.锁定方向);
+   const facing=u.方向;u.方向=facing==='左'?'右':'左';state.attached.onUnload();
+   eq(u.方向,facing);ok(!u.锁定方向);eq(u.__手枪搓招方向守卫,undefined);
+  }
+ }
+});
+test('late weapon, actor and input changes abort the queued mouse skill without consuming keyboard B',()=>{
+ for(const mode of ['手枪','手枪2'])for(const invalidate of [
+  e=>{e.u[mode]={};},e=>{e.u.__cf7InputIdentity={};},e=>{e.r.GameInput.cancelSerial++;},e=>{e.r.GameInput.configInc++;}
+ ]){
+  const e=pistol(mode),{check,actions,state}=installCombos(e,true);state.useRouter();
+  e.samples.secondary=1;state.beforeAttach=()=>invalidate(e);
+  eq(check(),2);eq(actions,[]);eq(state.recovered,1);eq(e.u.__手枪搓招输入,undefined);eq(e.u.__comboBPressConsumed,7);
+ }
+});
+test('native running pistol man only lends B to the combo, never authorizes firing without a ready gun',()=>{
+ for(const mode of ['手枪','手枪2']){
+  const e=pistol(mode),{check,actions}=installCombos(e,true),{c,u,samples}=e;
+  c.TacticalAimController.suspend(u);u.状态=mode+'跑';u.man={};u.右行=true;u.按住奔跑键=true;
+  samples.trigger=samples.secondary=1;eq(check(),2);eq(check(),0);
+  eq(actions,['多重打击']);eq(c.TacticalAimController.held(u,false),false);eq(e.emissions.length,0);
+  const old=u.__tacticalAimSession.pointerOwner;e.r.暂停=true;eq(check(),0);
+  eq(u.__tacticalAimSession.pointerOwner,null);ok(samples.revocations.includes(old));
+ }
+});
+test('unlearned, special guns, launchers, dual, stale input and skill guards cannot bypass combo rules',()=>{
+ for(const [mode,block] of [['双枪',()=>{}],['手枪',e=>e.u.被动技能.换弹打击.启用=false],
+  ['手枪',e=>e.r.getItemData=()=>({weapontype:'特殊'})],['手枪2',e=>e.r.getItemData=()=>({weapontype:'发射器'})],
+  ['手枪',e=>e.r.GameInput.isInputAdmitted=()=>false],['手枪',e=>e.u.__手枪搓招方向守卫={}],
+  ['手枪',e=>e.samples.valid=false],['手枪2',e=>e.m.换弹标签=true]]){
+  const e=pistol(mode),{check,actions}=installCombos(e,true);block(e);e.samples.secondary=1;
+  eq(check(),0);eq(actions,[]);eq(e.emissions.length,0);eq(e.u.__comboBPressConsumed,7);
+ }
+});
+
 test('free round and independent same-frame hands use real slot receipts',()=>{
  const e=setup({dual:true});e.c.WeaponAmmoRuntime.consume=()=>{};e.f.start(0);e.f.start(1);
  eq(e.feedback.map(x=>x[0]),['手枪','手枪2']);eq(e.u.手枪.value.shot,0);eq(e.u.手枪2.value.shot,0);ok(e.m.__gunPoseToken.手枪!==e.m.__gunPoseToken.手枪2);

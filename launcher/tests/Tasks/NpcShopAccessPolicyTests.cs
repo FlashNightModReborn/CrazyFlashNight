@@ -122,6 +122,19 @@ namespace CF7Launcher.Tests.Tasks
             Assert.False(denied["result"]["projection"]["shopAccess"].Value<bool>("学生妹"));
         }
 
+        [Theory]
+        [InlineData(0, 4, false)]
+        [InlineData(1, 3, false)]
+        [InlineData(1, 4, true)]
+        public void HeehoRequiresBothMapAdmissionAndActualNpcPresence(int main, int egg, bool expected)
+        {
+            var definition = Definition();
+            var facts = Facts(main, 0, 0, 0, 0);
+            facts["chains"]["彩蛋"] = egg;
+            var projected = MapDomainService.Project(definition, facts, new JObject());
+            Assert.Equal(expected, NpcShopAccessPolicy.Load(Root, definition).Project(definition, projected).Value<bool>("heeho君"));
+        }
+
         [Fact]
         public void PolicyCoversAllCurrentMaterialAndRecipeSourceShopsAndBindsEveryInput()
         {
@@ -138,7 +151,9 @@ namespace CF7Launcher.Tests.Tasks
                 })).Select(x => (string)x["shopId"]).ToHashSet(StringComparer.Ordinal);
             var policy = JObject.Parse(File.ReadAllText(Path.Combine(Root, NpcShopAccessPolicy.RelativePath)));
             var type61Nodes = new[] { "A01", "A05", "A08", "A11", "A16", "A19" };
-            Assert.Equal(30 + type61Nodes.Length, candidates.Count);
+            Assert.Equal(31 + type61Nodes.Length, candidates.Count);
+            Assert.Contains("heeho君", candidates);
+            Assert.Equal("placement", policy["shops"]["heeho君"].Value<string>("mode"));
             // #227改用透镜后黑仔不再供给合成前置；保留其现役剧情门槛，不能因移出采购集合而放宽整店权限。
             Assert.DoesNotContain("黑仔", candidates);
             Assert.Equal("placement", policy["shops"]["黑仔"].Value<string>("mode"));

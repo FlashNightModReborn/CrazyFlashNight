@@ -285,7 +285,7 @@ class org.flashNight.arki.bullet.Factory.BulletFactory {
             bulletInstance.ymov = velocity * Math.sin(angleRadians);
 
             var ubMovement:IMovement = MovementSystem.createMovementForBullet(
-                Obj.子弹种类, shooter, speedX, speedY, zyRatio, velocity, Obj._rotation, zOffset
+                Obj.子弹种类, shooter, speedX, speedY, zyRatio, velocity, Obj._rotation, zOffset, Obj.__tacticalDepth
             );
             bulletInstance.updateMovement = Delegate.create1(ubMovement, ubMovement.updateMovement);
             bulletInstance.shouldDestroy = Delegate.create1(lifecycle, lifecycle.shouldDestroy);
@@ -304,7 +304,7 @@ class org.flashNight.arki.bullet.Factory.BulletFactory {
             bulletInstance.ymov = velocity * Math.sin(angleRadians);
 
             var coMovement:IMovement = MovementSystem.createMovementForBullet(
-                Obj.子弹种类, shooter, speedX, speedY, zyRatio, velocity, Obj._rotation, zOffset
+                Obj.子弹种类, shooter, speedX, speedY, zyRatio, velocity, Obj._rotation, zOffset, Obj.__tacticalDepth
             );
             bulletInstance.updateMovement = Delegate.create1(coMovement, coMovement.updateMovement);
             bulletInstance.shouldDestroy = Delegate.create1(lifecycle, lifecycle.shouldDestroy);
@@ -317,7 +317,7 @@ class org.flashNight.arki.bullet.Factory.BulletFactory {
             bulletInstance.ymov = velocity * Math.sin(angleRadians);
 
             var movement:IMovement = MovementSystem.createMovementForBullet(
-                Obj.子弹种类, shooter, speedX, speedY, zyRatio, velocity, Obj._rotation, zOffset
+                Obj.子弹种类, shooter, speedX, speedY, zyRatio, velocity, Obj._rotation, zOffset, Obj.__tacticalDepth
             );
             bulletInstance.updateMovement = Delegate.create1(movement, movement.updateMovement);
             bulletInstance.shouldDestroy = Delegate.create1(lifecycle, lifecycle.shouldDestroy);

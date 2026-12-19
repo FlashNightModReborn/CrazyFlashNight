@@ -975,10 +975,12 @@ _root.技能函数.手枪搓招检查 = function(自机:MovieClip):Number {
 	// 模式 + 装备门槛（未过 → B 交回原状态机行为）
 	if (!_root.技能函数.手枪搓招模式允许(自机)) return 0;
 	// 必须按着 B
-	if (!自机.动作B) return 0;
-	// 同一次按下只尝试一次
+	// 单持沿用同一张方向优先表。鼠标只提供本帧的 B 沿，不写动作B或键盘消费序号。
+	var mouseEdge:Boolean = 自机.__tacticalAimSession!=null
+		&& org.flashNight.arki.unit.Action.Shoot.TacticalAimController.takePistolCombo(自机, 自机.man);
+	if (!自机.动作B && !mouseEdge) return 0;
 	var consumed:Number = 自机.__comboBPressConsumed || 0;
-	if (passive ? (press == 0 || press <= consumed) : 自机.__手枪搓招B已消费) return 0;
+	if (!mouseEdge && (passive ? (press == 0 || press <= consumed) : 自机.__手枪搓招B已消费)) return 0;
 
 	var 表:Array = _root.技能函数.手枪搓招表;
 	// 手枪版发射器（2026-12-02 裁定）：只放行 瞬踢追射/后跳射击/后撩上射，
@@ -995,8 +997,10 @@ _root.技能函数.手枪搓招检查 = function(自机:MovieClip):Number {
 		if (!_root.技能函数._手枪方向命中(自机, 表[i].键)) continue;
 
 		// 命中：锁存本次按下，清掉旧 DFA 预输入与后键意图（避免同一次输入连出两招）
-		if (passive) 自机.__comboBPressConsumed = press;
-		else 自机.__手枪搓招B已消费 = true;
+		if (!mouseEdge) {
+			if (passive) 自机.__comboBPressConsumed = press;
+			else 自机.__手枪搓招B已消费 = true;
+		}
 		自机.__手枪后键帧 = undefined;
 		自机.__手枪后键移动沿 = undefined;
 		// 后向招式（后跳射击/后射）：先转回按下后键前的朝向，再释放
@@ -1013,7 +1017,7 @@ _root.技能函数.手枪搓招检查 = function(自机:MovieClip):Number {
 		delete 自机.__手枪搓招输入;
 		if (!挂载成功) {
 			// 容器缺失等异常：不吞键，让原状态机逻辑继续跑
-			if (passive && 自机.__comboBPressConsumed === press) 自机.__comboBPressConsumed = consumed;
+			if (!mouseEdge && passive && 自机.__comboBPressConsumed === press) 自机.__comboBPressConsumed = consumed;
 			else if (!passive) delete 自机.__手枪搓招B已消费;
 			return 0;
 		}

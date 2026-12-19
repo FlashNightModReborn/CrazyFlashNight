@@ -1,7 +1,7 @@
 // 字段分层规则（与 tools/cf7-save-repair/src/layering.ts 同源）
 //
 // L0：阻塞修复，必须人工介入（C2-α 不动）
-//   - $[0][0] 角色名（自由文本，无字典可对齐）
+//   - $[0][N] 角色固定槽位（含等级/累计经验/SP/身价；禁止 splice 移位）
 //   - $.lastSaved（时间戳）
 // L1：字典对齐；命中即修，未命中保留占位 + 提示人工
 //   - $.inventory.{背包,装备栏,药剂栏,仓库,战备箱}.*.name
@@ -93,8 +93,9 @@ namespace CF7Launcher.Save
 
         public static SaveFieldRule Classify(string[] path)
         {
-            // L0: $[0][0] 角色名
-            if (path.Length == 2 && path[0] == "0" && path[1] == "0")
+            // L0: 角色行是固定 tuple。任何直接槽位被 splice 都会移动后续成长事实。
+            // 嵌套键位标签仍由下方既有 Clear 规则处理；不可猜测损坏的数字资产。
+            if (path.Length == 2 && path[0] == "0")
                 return new SaveFieldRule(SaveFieldLayer.L0, SaveFieldKind.FreeText, SaveFieldFallback.Manual, SaveFieldDropMode.Clear);
             // L0: $.lastSaved
             if (path.Length == 1 && path[0] == "lastSaved")

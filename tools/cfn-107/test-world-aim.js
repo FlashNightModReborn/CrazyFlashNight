@@ -33,6 +33,9 @@ function fixture() {
     const names = ['inputUInt', 'canAcceptAuthoredWorldPointer', 'sampleWorldAim',
         'revokeWorldAim', 'stageWorldAim', 'onInputWire', 'closeInputSnapshot', 'stageWorldPointerCancel'];
     let declarations = names.map(name => 'var ' + name + '=' + source.extract(file, 'function ' + name + '(') + ';').join('\n');
+    const wireFile=file.replace('ServerManager.as','WorldAimWire.as');
+    declarations+='\nvar WorldAimWire={accept:'+source.extract(wireFile,'function accept(')+
+        ',readPoint:'+source.extract(wireFile,'function readPoint(')+'};';
     if (mutation) {
         const [before, after] = mutations[mutation] || [];
         assert.ok(before && declarations.includes(before), 'negative-control mutation anchor exists');
@@ -52,6 +55,40 @@ function fixture() {
     };
     return {owner, world, output, cell, state, globals, sent, faults, api, sample, request, reply};
 }
+
+test('LR1 immediately replaces an expired poll without accepting the old press or pausing for 15 frames', () => {
+    const f=fixture();
+    f.owner.worldBoth=f.owner.worldLeft=true;
+    f.sample(); const first=f.request();
+    f.globals.currentFrame+=4;
+    f.reply({request:first,mutate:fields=>fields.push(1,0,2)});
+    assert.equal(f.sample(),false);
+    assert.equal(f.sent.length,2);
+    assert.equal(f.sample(),false); assert.equal(f.sent.length,2);
+    f.reply({request:first,sequence:2,mutate:fields=>fields.push(1,1,2)});
+    assert.equal(f.sample(),false);
+    f.reply({sequence:3,mutate:fields=>fields.push(2,0,2)});
+    assert.equal(f.sample(),true);assert.equal(f.output.trigger,2);
+    f.globals.currentFrame++;assert.equal(f.sample(),true);assert.equal(f.output.trigger,0);
+});
+
+test('LR1 negotiates two independent lanes and a bounded turn mode with exact revocation', () => {
+    const f = fixture();
+    f.owner.worldLeft = f.owner.worldBoth = true;
+    f.sample(); assert.equal(f.request()[7], 'LR1');
+    for(const tail of [[1],[1,1],[1,3,1],[3,0,1],[1,0,3],[0,1,-1],[1,2,1,0]]) {
+        f.reply({mutate: a => a.push(...tail)}); assert.equal(f.sample(), false);
+    }
+    const read = () => f.sample() && [f.output.trigger,f.output.secondary,f.output.turn];
+    f.reply({mutate:a=>a.push(2,1,2)});
+    assert.deepEqual(read(),[2,1,2]); assert.deepEqual(read(),[2,1,2]);
+    f.globals.currentFrame++; assert.deepEqual(read(),[0,1,2]);
+    f.reply({sequence:2,mutate:a=>a.push(1,2,1)}); assert.deepEqual(read(),[1,2,1]);
+    f.globals.currentFrame++; assert.deepEqual(read(),[1,0,1]);
+    f.reply({sequence:3,valid:0,x:0,y:0,mutate:a=>a.push(0,0,0)}); assert.equal(read(),false);
+    const old=fixture(); old.owner.worldLeft=true; old.sample();
+    old.reply({mutate:a=>a.push(1,1,1)});assert.equal(old.sample(),false);
+});
 
 test('left capability requires an exact packet, a short tap lasts one frame and cancellation wins', () => {
     const f=fixture();
@@ -166,6 +203,7 @@ test('HUD/geometry invalidation revokes an accepted sample while newer poll is p
     assert.equal(f.sample(), false);
     f.reply({request: second, sequence: 3, geometry: 8});
     assert.equal(f.sample(), true);
+    assert.equal(f.output.lastReleaseSequence, 2);
 });
 
 test('duplicate/reordered packets and backward pointer identities remain rejected', () => {

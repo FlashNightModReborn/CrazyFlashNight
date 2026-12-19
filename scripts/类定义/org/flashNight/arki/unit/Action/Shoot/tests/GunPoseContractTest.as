@@ -1,4 +1,6 @@
 ﻿import flash.geom.Matrix;
+import org.flashNight.arki.bullet.BulletComponent.Movement.LinearBulletMovement;
+import org.flashNight.arki.bullet.BulletComponent.Movement.FreeFallLinearMovement;
 import org.flashNight.arki.unit.Action.Shoot.GunPoseMath;
 import org.flashNight.arki.unit.Action.Shoot.GunRecoilState;
 import org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig;
@@ -152,6 +154,37 @@ class org.flashNight.arki.unit.Action.Shoot.tests.GunPoseContractTest {
         unit.removeMovieClip();
         unit=null;
     }
+    private static function manualDepth():Void {
+        var dot:MovieClip=_root.createEmptyMovieClip("__cfn107Depth",_root.getNextHighestDepth());
+        try {
+            dot._x=0; dot._y=200; dot.Z轴坐标=300;
+            var aim:Object={frames:3.5,z:340,step:40/3.5,x:105,ground:true};
+            var motion:LinearBulletMovement=LinearBulletMovement.create(30,40,0,300,aim);
+            var i:Number;
+            for (i=0;i<3;i++) {
+                motion.updateMovement(dot);
+                check(dot._y<dot.Z轴坐标 && near(dot.Z轴坐标,300+aim.step*(i+1)),"no premature impact "+i);
+            }
+            motion.updateMovement(dot);
+            check(near(dot._x,105) && dot._y>dot.Z轴坐标 && near(dot.Z轴坐标,340),"one twip across ground");
+            dot._x=0; dot._y=200; dot.Z轴坐标=300;
+            aim={frames:3,z:240,step:-20,x:-90,ground:false};
+            motion=LinearBulletMovement.create(-30,0,0,300,aim);
+            for (i=0;i<4;i++) motion.updateMovement(dot);
+            check(near(dot._x,-120) && near(dot._y,200) && near(dot.Z轴坐标,240),"horizontal depth without steering");
+            dot._x=0; dot._y=200; dot.Z轴坐标=300;
+            var grenade:FreeFallLinearMovement=FreeFallLinearMovement.create(30,0,0);
+            grenade.bindAimDepth(aim);
+            grenade.updateMovement(dot);
+            check(near(dot._x,30) && near(dot._y,195) && near(dot.Z轴坐标,280),"grenade preserves ballistic lift");
+            dot._y=200;
+            motion=LinearBulletMovement.create(10,5,0.5,50);
+            motion.updateMovement(dot);
+            check(near(dot.Z轴坐标,152.5),"untouched legacy projection");
+        } finally {
+            dot.removeMovieClip();
+        }
+    }
     public static function runAllTests():Void {
         passed=failed=cleanups=0;
         var clock:Object=_root.帧计时器;
@@ -161,7 +194,7 @@ class org.flashNight.arki.unit.Action.Shoot.tests.GunPoseContractTest {
         _root.主角函数={};
         _root.主角函数.清理射击任务=function(owner:Object, keep:Boolean):Void {GunPoseContractTest.cleanups++;};
         try {
-            mathAndRecoil();nativeOwner();
+            mathAndRecoil();manualDepth();nativeOwner();
         } catch(error:Error) {
             check(false,"native exception: "+error);
         } finally {

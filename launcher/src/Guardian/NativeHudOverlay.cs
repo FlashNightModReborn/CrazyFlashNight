@@ -71,6 +71,7 @@ namespace CF7Launcher.Guardian
         }
 
         private readonly List<INativeHudWidget> _widgets = new List<INativeHudWidget>();
+        private readonly HashSet<INativeHudWidget> _tooltipBandWidgets = new HashSet<INativeHudWidget>();
         private readonly object _widgetsLock = new object();
         // IUiDataConsumer widget 计数：HandleUiData fast path 检查，无 consumer 直接早 return
         // 避免 Phase 1 无 widget 时 socket 高频 UiData 流污染 perf baseline（解析 + lock + BeginInvoke 全部跳过）
@@ -240,14 +241,61 @@ namespace CF7Launcher.Guardian
         /// </summary>
         internal void AddWidgetBeforeNotch(INativeHudWidget widget)
         {
-            AddWidgetInternal(widget, true);
+            AddWidgetInternal(widget, beforeNotch: true, tooltipBand: false);
         }
 
-        private void AddWidgetInternal(INativeHudWidget widget, bool beforeNotch)
+        /// <summary>
+        /// 将外部挂载的提示 widget（如 Player HUD 的资源/Buff Tooltip）保持在 Tooltip 浮层带：
+        /// 始终位于常驻消息/刘海/主 Tooltip 之上、NpcMenu/Guidance/Dialogue 之下，
+        /// 不受宿主 AddWidget 注册先后顺序影响。
+        /// </summary>
+        internal void AddWidgetInTooltipBand(INativeHudWidget widget)
+        {
+            AddWidgetInternal(widget, beforeNotch: false, tooltipBand: true);
+        }
+
+        private static bool IsAboveTooltipBand(INativeHudWidget widget)
+        {
+            return widget is NpcMenuWidget
+                || widget is CF7Launcher.Guardian.Hud.Guidance.NativeGuidanceWidget
+                || widget is CF7Launcher.Guardian.Hud.Dialogue.NativeDialogueWidget;
+        }
+
+        private void RepositionTooltipBandLocked()
+        {
+            if (_tooltipBandWidgets.Count == 0) return;
+            var band = new List<INativeHudWidget>(_tooltipBandWidgets.Count);
+            for (int i = _widgets.Count - 1; i >= 0; i--)
+            {
+                if (_tooltipBandWidgets.Contains(_widgets[i]))
+                {
+                    band.Add(_widgets[i]);
+                    _widgets.RemoveAt(i);
+                }
+            }
+            if (band.Count == 0) return;
+            band.Reverse();
+            int insertIdx = _widgets.Count;
+            for (int i = 0; i < _widgets.Count; i++)
+            {
+                if (IsAboveTooltipBand(_widgets[i]))
+                {
+                    insertIdx = i;
+                    break;
+                }
+            }
+            _widgets.InsertRange(insertIdx, band);
+        }
+
+        private void AddWidgetInternal(INativeHudWidget widget, bool beforeNotch, bool tooltipBand = false)
         {
             if (widget == null) return;
             lock (_widgetsLock)
             {
+                if (tooltipBand)
+                {
+                    _tooltipBandWidgets.Add(widget);
+                }
                 if (beforeNotch && _notchWidget != null)
                 {
                     int notchIdx = _widgets.IndexOf(_notchWidget);
@@ -258,6 +306,7 @@ namespace CF7Launcher.Guardian
                 {
                     _widgets.Add(widget);
                 }
+                RepositionTooltipBandLocked();
                 if (widget is ToastWidget) _toastWidget = (ToastWidget)widget;
                 if (widget is NotchWidget) _notchWidget = (NotchWidget)widget;
                 if (widget is NotchInfoRowsWidget) _notchInfoRowsWidget = (NotchInfoRowsWidget)widget;
@@ -308,6 +357,7 @@ namespace CF7Launcher.Guardian
             {
                 if (_widgets.Remove(widget))
                 {
+                    _tooltipBandWidgets.Remove(widget);
                     if (_toastWidget == widget) _toastWidget = null;
                     if (_notchWidget == widget) _notchWidget = null;
                     if (_notchInfoRowsWidget == widget) _notchInfoRowsWidget = null;

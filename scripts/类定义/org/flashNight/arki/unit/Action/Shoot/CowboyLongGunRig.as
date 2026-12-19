@@ -1,5 +1,7 @@
 ﻿import flash.geom.Matrix;
 import org.flashNight.arki.unit.Action.Shoot.GunPoseMath;
+import org.flashNight.arki.unit.Action.Shoot.GunPoseTransition;
+import org.flashNight.arki.unit.Action.Shoot.GunReloadDriver;
 import org.flashNight.arki.unit.Action.Shoot.GunRecoilState;
 import org.flashNight.arki.unit.Action.Shoot.TacticalAimController;
 
@@ -37,11 +39,12 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig {
     private var _upperState:String;
     private var _poseFrame:Number;
     private var _aimPitch:Number;
-    private var _reloadCommitted:Boolean;
+    private var _reload:GunReloadDriver;
     private var _initialized:Boolean;
     private var _partSx:Array;
     private var _partSy:Array;
     private var _partMats:Array;
+    private var _transition:GunPoseTransition;
     private var _parts:Array;
     private var _bindMats:Array;
     private var _owner:MovieClip;
@@ -139,7 +142,7 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig {
         _upperState = "idle";
         _poseFrame = poseConfig.idleFrame;
         _aimPitch = 0;
-        _reloadCommitted = false;
+        _reload=new GunReloadDriver(man,"长枪",true,poseConfig);
         _initialized = false;
 
         // 缓存 7 个代码控制部件的初始 (sx, sy) 与可复用 Matrix，避免写 _rotation 破坏负 _xscale 镜像矩阵
@@ -176,6 +179,9 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig {
         }
 
         // 标记统一持枪动作模板，供 StateTransitionPlan.poseOnly 在 站立/行走/蹲 互切时保留换弹与连射
+        _transition=new GunPoseTransition("长枪",_probe,
+            ["nearUpper","nearFore","nearHand","枪","farUpper","farFore","farHand","body","head"],
+            _partMats.concat([_bodyPose,_headPose]));
         man.__unifiedGunRig = true;
         man.射击许可标签 = true;
 
@@ -230,10 +236,14 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig {
         _probe.lastAdvanceFrame=frame;
         stepBodyState(true);
         if (!owns(_man)) return;
+        if (_man.换弹标签) {
+            _reload.advance(frame);
+            if (!owns(_man)) return;
+        }
         stepUpperState();
         _recoil.advance(frame,false);
         applyPose();
-        if (_owner.__tacticalAimSession!=null && _owner.__tacticalAimSession.trigger && _probe.ready) TacticalAimController.driveMouse(_owner,_man);
+        if (_owner.__tacticalAimSession!=null && (_owner.__tacticalAimSession.trigger || _owner.__tacticalAimSession.secondary) && _probe.ready) TacticalAimController.driveMouse(_owner,_man);
     }
 
     public function syncBodyState():Void {
@@ -277,8 +287,9 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig {
         _probe.ready = false;
         _upperState = "reload";
         _aimPitch = 0;
-        _poseFrame = _cfg.reloadStart;
-        _reloadCommitted = false;
+        _transition.enterReload();
+        _reload.start(label);
+        _poseFrame = _reload.position;
         applyPose();
     }
 
@@ -288,7 +299,8 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig {
             _upperState = (_bodyState == "长枪跑") ? "run" : "idle";
             _aimPitch = 0;
             _poseFrame = (_upperState == "run") ? _cfg.runStart : _cfg.idleFrame;
-            _reloadCommitted = false;
+            _reload.stop();
+            _transition.leaveReload(Number(_root.帧计时器.当前帧数));
             applyPose();
         }
     }
@@ -299,6 +311,7 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig {
         // same path. The ordinary token is captured before that can happen.
         var live:Boolean = owns(_man);
         _disposed = true;
+        _reload.dispose();
         if (!live) {_man=null;_owner=null;return;}
         _basis.valid = false;
         _probe.ready = false;
@@ -402,21 +415,8 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig {
 
     private function stepUpperState():Void {
         if (_upperState == "reload") {
-            if (!_man.换弹标签) {
-                _upperState = (_bodyState == "长枪跑") ? "run" : "idle";
-                _aimPitch = 0;
-                _poseFrame = _cfg.idleFrame;
-                return;
-            }
-            _poseFrame++;
-            if (_poseFrame == _cfg.reloadCommit && !_reloadCommitted) {
-                _reloadCommitted = true;
-                if (typeof _man.换弹匣 == "function") _man.换弹匣();
-            }
-            if (_poseFrame > _cfg.reloadEnd) {
-                _poseFrame = _cfg.reloadEnd;
-                if (typeof _man.结束换弹 == "function") _man.结束换弹();
-            }
+            if (!_man.换弹标签) onCancelReloadPose();
+            else _poseFrame=Math.min(_cfg.reloadEnd,_reload.position);
             return;
         }
 
@@ -464,7 +464,7 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig {
         mat.d = sy * cosR;
         mat.tx = tx;
         mat.ty = ty;
-        mc.transform.matrix = mat;
+        if (_upperState!="reload") mc.transform.matrix = mat;
     }
 
     private function applyAuthoredPose(m:Matrix):Void {
@@ -477,6 +477,25 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig {
         if (pf < 0) pf = 0;
         else if (pf >= _cfg.frameCount) pf = _cfg.frameCount - 1;
 
+        if (_upperState=="reload") {
+            // Position and rotation are shoulder-relative in this donor.
+            var frame:Number=Math.floor(pf);
+            var part:Number=pf-frame;
+            var next:Number=Math.min(frame+1,_cfg.reloadEnd)*_cfg.stride;
+            var data:Array=_cfg.poses;
+            for (var j:Number=0;j<7;j++) {
+                var ia:Number=frame*_cfg.stride+j*3;
+                var ib:Number=next+j*3;
+                var arc:Number=(data[ib+2]-data[ia+2]+540)%360-180;
+                writePartTransform(j,_parts[j],(j<4 ? prx : plx)+data[ia]+(data[ib]-data[ia])*part,
+                    (j<4 ? pry : ply)+data[ia+1]+(data[ib+1]-data[ia+1])*part,data[ia+2]+arc*part);
+            }
+            _transition.sampleReload(_reload.elapsed);
+            _man.身体.transform.matrix=_bodyPose;
+            _man.头.transform.matrix=_headPose;
+            for (j=0;j<7;j++) _parts[j].transform.matrix=_partMats[j];
+            return;
+        }
         var base:Number = pf * _cfg.stride;
         var poses:Array = _cfg.poses;
         var pitch:Number = _aimPitch;
@@ -636,7 +655,8 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig {
         arm.lower=Math.sqrt(lx*lx+ly*ly);
         arm.upperBindAngle=Math.atan2(uy,ux);
         arm.lowerBindAngle=Math.atan2(ly,lx);
-        arm.bend=ux*ly-uy*lx < 0 ? -1 : 1;
+        // (肩→腕) × (肩→肘) 决定肘侧。父容器镜像不改变这个局部方向。
+        arm.bend=uy*lx-ux*ly < 0 ? -1 : 1;
     }
 
     private function writeArm(first:Number, arm:Object, solved:Object):Void {
@@ -646,8 +666,6 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig {
             solved.upperAngle-arm.upperBindAngle);
         GunPoseMath.writeDelta(_partMats[first+1],lower,lower.tx,lower.ty,solved.elbowX,solved.elbowY,
             solved.lowerAngle-arm.lowerBindAngle);
-        _parts[first].transform.matrix=_partMats[first];
-        _parts[first+1].transform.matrix=_partMats[first+1];
     }
 
     public function applyPose():Void {
@@ -681,18 +699,21 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig {
             return;
         }
         _bodyWasDriven=true;
-        copyMatrix(_bodyPose,_bodyBind);
-        copyMatrix(_headPose,_headBind);
         if (_upperState == "reload" || _bodyState == "长枪跑") {
+            if (_upperState!="reload") _transition.reset();
+            copyMatrix(_bodyPose,_bodyBind);
+            copyMatrix(_headPose,_headBind);
             _probe.poseMode="authored-control";
             _basis.valid=false;
             _probe.ready=false;
-            body.transform.matrix=_bodyPose;
-            if (head != undefined) head.transform.matrix=_headPose;
+            if (_upperState!="reload") {
+                body.transform.matrix=_bodyPose;
+                if (head!=undefined) head.transform.matrix=_headPose;
+            }
             applyAuthoredPose(_bodyBind);
             return;
         }
-        var m:Matrix=_bodyPose;
+        var m:Matrix=_bodyBind;
         var prx:Number=m.a*_cfg.rightMtX+m.c*_cfg.rightMtY+m.tx;
         var pry:Number=m.b*_cfg.rightMtX+m.d*_cfg.rightMtY+m.ty;
         var plx:Number=m.a*_cfg.leftMtX+m.c*_cfg.leftMtY+m.tx;
@@ -701,13 +722,20 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig {
         if (!updateAimBasis(prx,pry)) {
             _probe.poseMode="not-ready";
             _probe.fallbacks++;
-            body.transform.matrix=_bodyPose;
-            if (head != undefined) head.transform.matrix=_headPose;
+            if (_upperState!="reload") {
+                body.transform.matrix=_bodyPose;
+                if (head!=undefined) head.transform.matrix=_headPose;
+            }
             applyAuthoredPose(_bodyBind);
             return;
         }
         var sample:Number=TacticalAimController.sampleAngle(_owner,_man,"长枪");
+        // Preserve both native sockets and the foregrip. A resting muzzle
+        // never feeds the first projectile: onShotPose sets preparing first.
+        var down:Boolean=_transition.begin(Number(_root.帧计时器.当前帧数),_owner,
+            _basis.preparing || _upperState!="idle" || _man.换弹标签 || _man.reloadFrameControlRequest || _man.reloadFrameControlActive);
         var pitch:Number=(sample-sample) == 0 ? sample : _aimPitch;
+        if (down) pitch=47;
         _resolvedPitch=pitch;
         var plan:Object=_basis.plan;
         var rad:Number=(pitch+(plan!=null && _basis.preparing ? 0 : _recoil.pitch))*0.017453292519943295;
@@ -724,6 +752,7 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig {
         // include the whole impulse, so this does not multiply recoil amplitude.
         var moveX:Number=kickX*torso;
         var moveY:Number=kickY*torso;
+        moveY-=0.85*_transition.breath;kickY-=0.85*_transition.breath;
         var lean:Number=0;
         if (plan!=null) {
             lean=plan.lean;
@@ -732,14 +761,12 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig {
             kickY+=plan.dy-plan.sin*plan.tuck;
         }
         GunPoseMath.writeDelta(_bodyPose,_bodyBind,prx,pry,prx+moveX,pry+moveY,lean);
-        body.transform.matrix=_bodyPose;
         if (head != undefined) {
             var follow:Number=_profile.headFollow;
             if ((follow-follow) != 0 || follow < 0 || follow > 1) follow=0;
             GunPoseMath.writeDelta(_headPose,_headBind,prx,pry,prx+moveX,pry+moveY,lean);
             GunPoseMath.writeDelta(_headPose,_headBind,_headBind.tx,_headBind.ty,
                 _headPose.tx,_headPose.ty,lean+pitch*follow*0.017453292519943295);
-            head.transform.matrix=_headPose;
         }
         var right:Matrix=_bindMats[2];
         var gun:Matrix=_bindMats[3];
@@ -781,10 +808,11 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig {
         left.tx=gun.tx+_leftGripX;
         left.ty=gun.ty+_leftGripY;
         GunPoseMath.writeDelta(_partMats[6],left,prx,pry,prx+shiftX,pry+shiftY,rad);
-        _parts[2].transform.matrix=_partMats[2];
-        _parts[3].transform.matrix=_partMats[3];
-        _parts[6].transform.matrix=_partMats[6];
-        _probe.poseMode="procedural";
+        _transition.apply();
+        body.transform.matrix=_bodyPose;
+        head.transform.matrix=_headPose;
+        for (var i:Number=0;i<7;i++) _parts[i].transform.matrix=_partMats[i];
+        _probe.poseMode=_probe.restPhase>0 ? "rest" : "procedural";
         _basis.reachShiftX=_shared.dx;
         _basis.reachShiftY=_shared.dy;
         _basis.appliedAngle=rad*57.29577951308232;

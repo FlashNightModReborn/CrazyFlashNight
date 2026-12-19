@@ -73,6 +73,7 @@ var MapPanelHarnessQA = (function() {
             disabledIds: [],
             lockedGroups: [],
             taskNpcHotspots: [],
+            activeTaskStageNames: [],
             failNavigate: false,
             navigationLocked: false,
             navigationLockReason: '',
@@ -2668,6 +2669,74 @@ var MapPanelHarnessQA = (function() {
                             api.assert(Math.abs(after.contentCoverageY - beforeCoverageY) < 0.01, 'task marker must not change vertical coverage');
                             return 'water fit=' + after.contentFitScale.toFixed(3) + ' bounds stable';
                         });
+                    });
+                }
+            },
+            {
+                id: 'map-ui35',
+                title: 'active task stage names highlight primary stage-select hotspot without diplomacy fan-out or double count',
+                run: function() {
+                    return bootMap(api, host, {
+                        defaultPageId: 'base',
+                        currentHotspotId: 'base_lobby',
+                        activeTaskStageNames: ['新手练习场']
+                    }).then(function() {
+                        var state = currentState();
+                        api.assert(state.taskBadge.byHotspot['base_entrance'] === true, 'base_entrance should be highlighted for 新手练习场');
+                        api.assert(state.taskBadge.byStageHotspot['base_entrance'] === true, 'base_entrance should be marked as stage task hotspot');
+                        api.assert(!state.taskBadge.byHotspot['first_defense'] && !state.taskBadge.byHotspot['subway'] && !state.taskBadge.byHotspot['research_reception'],
+                            'diplomacy aliases sharing 基地门口 must not be highlighted');
+                        api.assertEqual(state.taskBadge.byPage['base'], 1, 'base page count should be 1');
+                        api.assert(state.taskRings.some(function(r) { return r.hotspotId === 'base_entrance' && r.kind === 'taskStage'; }),
+                            'base_entrance should emit a taskStage canvas ring');
+                        var label = document.querySelector('.map-hotspot-overlay-label[data-hotspot-id="base_entrance"]');
+                        api.assert(!!label && label.classList.contains('is-task-stage'), 'base_entrance overlay label should stay marked is-task-stage');
+                        var overlayBtn = label.querySelector('.map-hotspot-stage-select-btn');
+                        api.assert(!!overlayBtn && overlayBtn.classList.contains('is-task') && (overlayBtn.textContent || '').trim() === '前往选关',
+                            'overlay stage-select button should be is-task with 前往选关 label');
+                        api.assertEqual(state.taskBadge.byFilter['base'] && state.taskBadge.byFilter['base']['first_floor'], 1,
+                            'first_floor filter badge should be 1');
+                        clickByHitTest(api, getFilterButton('first_floor'), 'first_floor filter');
+                        return api.waitFor(function() {
+                            var s = currentState();
+                            return s && s.activeFilterId === 'first_floor' ? s : null;
+                        }, 1500, 'switch to first_floor');
+                    }).then(function() {
+                        var railBtn = document.querySelector('.map-rail-stage-select-btn[data-hotspot-id="base_entrance"]');
+                        api.assert(!!railBtn && railBtn.classList.contains('is-task') && (railBtn.textContent || '').trim() === '选关',
+                            'rail stage-select button should stay 选关 with is-task class');
+
+                        host.setState({ taskNpcHotspots: ['base_entrance'], activeTaskStageNames: ['新手练习场'] });
+                        host.pushSnapshot('refresh');
+                        return api.waitFor(function() {
+                            var s = currentState();
+                            return s && s.markerIds.some(function(id) { return /^task_npc_/.test(id); }) ? s : null;
+                        }, 1500, 'dedupe refresh');
+                    }).then(function(deduped) {
+                        api.assertEqual(deduped.taskBadge.byPage['base'], 1, 'taskNpc and taskStage on the same hotspot must dedupe to 1');
+                        var baseRings = deduped.taskRings.filter(function(r) { return r.hotspotId === 'base_entrance'; });
+                        api.assertEqual(baseRings.length, 1, 'same hotspot should not emit duplicate task rings');
+
+                        host.setState({ taskNpcHotspots: [], disabledIds: ['base_garage'], activeTaskStageNames: ['摇滚公园'] });
+                        host.pushSnapshot('refresh');
+                        return api.waitFor(function() {
+                            var s = currentState();
+                            return s && !s.taskBadge.byHotspot['base_entrance'] ? s : null;
+                        }, 1500, 'locked spoiler guard refresh');
+                    }).then(function(locked) {
+                        api.assert(!locked.taskBadge.byHotspot['base_garage'], 'locked base_garage must not be highlighted');
+                        api.assert(!locked.taskBadge.byHotspot['rock_park'], 'locked base_garage must not leak highlight onto rock_park alias');
+
+                        host.setState({ disabledIds: [], activeTaskStageNames: [] });
+                        host.pushSnapshot('refresh');
+                        return api.waitFor(function() {
+                            var s = currentState();
+                            return s && s.enabledHotspotIds.indexOf('base_garage') >= 0 ? s : null;
+                        }, 1500, 'clear refresh');
+                    }).then(function(cleared) {
+                        api.assertEqual(cleared.taskBadge.byPage['base'] || 0, 0, 'cleared stage task should remove page badge');
+                        api.assertEqual(cleared.taskRings.length, 0, 'cleared stage task should remove canvas ring');
+                        return 'stageTaskHighlight+dedupe+spoilerGuard+clear=ok';
                     });
                 }
             }

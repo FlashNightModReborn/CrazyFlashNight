@@ -534,12 +534,16 @@ class org.flashNight.arki.scene.BookRunService {
             : org.flashNight.arki.scene.WastelandRecruitService.isBook(run.bookId) ? "废城独行招募"
             : String(BookDefinition.get("repair-campus").stageName);
     }
-    public static function playerLevelCapReached():Boolean {
+    /** 规则只返回模式上限；经验及奖励 owner 决定何时提交。 */
+    public static function playerLevelLimit():Number {
         var run:Object=_root._saveExt.bookRun;
-        if (org.flashNight.arki.scene.WastelandRecruitService.isBook(run.bookId) && run.slot === String(_root.savePath))
-            return !isNaN(Number(_root.等级)) && Number(_root.等级) >= 20;
-        return run.bookId === "cf6-sting" && BookDefinition.isCf6Route(run.routeId)
-            && run.slot === String(_root.savePath) && !isNaN(Number(_root.等级)) && Number(_root.等级) >= 60;
+        if (run.slot !== String(_root.savePath)) return 0;
+        if (org.flashNight.arki.scene.WastelandRecruitService.isBook(run.bookId)) return 20;
+        return run.bookId === "cf6-sting" && BookDefinition.isCf6Route(run.routeId) ? 60 : 0;
+    }
+    public static function playerLevelCapReached():Boolean {
+        var limit:Number=playerLevelLimit();
+        return limit > 0 && isFinite(Number(_root.等级)) && Number(_root.等级) >= limit;
     }
     public static function returnFrame(fallback) {
         return isBookStageContext() ? "房间" : fallback;

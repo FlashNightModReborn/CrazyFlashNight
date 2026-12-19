@@ -21,12 +21,18 @@ $focusedRun=@{
         'org.flashNight.neur.Server.WorldAimInputTest','org.flashNight.arki.unit.Action.Shoot.PersistentGunNativeTest')
     AdditionalAsRelativePaths=@(
         'scripts/类定义/org/flashNight/arki/unit/Action/Shoot/GunPoseMath.as',
+        'scripts/类定义/org/flashNight/arki/unit/Action/Shoot/GunRigPolicy.as',
+        'scripts/类定义/org/flashNight/arki/unit/Action/Shoot/GunPoseTransition.as',
+        'scripts/类定义/org/flashNight/arki/unit/Action/Shoot/GunReloadData.as',
+        'scripts/类定义/org/flashNight/arki/unit/Action/Shoot/GunReloadDriver.as',
+        'scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ReloadManager.as',
         'scripts/类定义/org/flashNight/arki/unit/Action/Shoot/GunRecoilState.as',
         'scripts/类定义/org/flashNight/arki/unit/Action/Shoot/CowboyLongGunRig.as',
         'scripts/类定义/org/flashNight/arki/unit/Action/Shoot/TacticalAimController.as',
         'scripts/类定义/org/flashNight/arki/unit/Action/Shoot/PlayerGunPoseProfile.as',
         'scripts/类定义/org/flashNight/arki/unit/Action/Shoot/PersistentGunRig.as',
         'scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/PersistentGunMan.as',
+        'scripts/类定义/org/flashNight/neur/Server/WorldAimWire.as',
         'scripts/类定义/org/flashNight/neur/Server/ServerManager.as')
     ExpectedTracePatterns=@('(?m)^--- GunPoseContractTest: (?<pose>[1-9][0-9]*)/\k<pose> passed, 0 failed ---\r?$',
         '(?m)^\[CFN107Pointer\] SUMMARY passed=[1-9][0-9]* failed=0\r?$',

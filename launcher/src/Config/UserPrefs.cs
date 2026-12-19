@@ -50,6 +50,9 @@ namespace CF7Launcher.Config
         public string MapDisplayPreference { get; set; }
         public string HitNumberMode { get; set; }
         public string HudMotionMode { get; set; } = "full";
+        public string MouseFireMode { get; set; } = "both";
+        public string MouseTurnMode { get; set; } = "aim";
+        public bool MouseSwap { get; set; }
         public int HitNumberWorldRowLimit { get; set; }
         public bool ReducedPresentation { get; set; }
         public bool CasEnabled { get; set; } = true;
@@ -113,6 +116,12 @@ namespace CF7Launcher.Config
             return "auto";
         }
 
+        public static string NormalizeMouseFireMode(string value) =>
+            value == "off" || value == "left" ? value : "both";
+
+        public static string NormalizeMouseTurnMode(string value) =>
+            value == "off" || value == "fire" ? value : "aim";
+
         public static string NormalizeHudMotionMode(string value) =>
             value == "reduced" || value == "static" ? value : "full";
 
@@ -160,6 +169,9 @@ namespace CF7Launcher.Config
                 MapDisplayPreference = NormalizeMapDisplayPreference(obj.Value<string>("mapDisplayPreference"));
                 HitNumberMode = NormalizeHitNumberMode(obj.Value<string>("hitNumberMode"));
                 HudMotionMode = NormalizeHudMotionMode(obj.Value<string>("hudMotionMode"));
+                MouseFireMode = NormalizeMouseFireMode(obj["mouseFireMode"]?.Type == JTokenType.String ? obj.Value<string>("mouseFireMode") : null);
+                MouseTurnMode = NormalizeMouseTurnMode(obj["mouseTurnMode"]?.Type == JTokenType.String ? obj.Value<string>("mouseTurnMode") : null);
+                MouseSwap = obj["mouseSwap"]?.Type == JTokenType.Boolean && obj.Value<bool>("mouseSwap");
                 int? hitNumberLimit = obj.Value<int?>("hitNumberWorldRowLimit");
                 if (hitNumberLimit.HasValue)
                     HitNumberWorldRowLimit = NormalizeHitNumberWorldRowLimit(hitNumberLimit.Value);
@@ -190,6 +202,9 @@ namespace CF7Launcher.Config
                 MapDisplayPreference = "auto";
                 HitNumberMode = HitNumberModeDefault;
                 HudMotionMode = "full";
+                MouseFireMode = "both";
+                MouseTurnMode = "aim";
+                MouseSwap = false;
                 HitNumberWorldRowLimit = HitNumberWorldRowLimitDefault;
                 ReducedPresentation = false;
                 CasEnabled = true;
@@ -219,6 +234,9 @@ namespace CF7Launcher.Config
                 obj["mapDisplayPreference"] = NormalizeMapDisplayPreference(MapDisplayPreference);
                 obj["hitNumberMode"] = NormalizeHitNumberMode(HitNumberMode);
                 obj["hudMotionMode"] = NormalizeHudMotionMode(HudMotionMode);
+                obj["mouseFireMode"] = NormalizeMouseFireMode(MouseFireMode);
+                obj["mouseTurnMode"] = NormalizeMouseTurnMode(MouseTurnMode);
+                obj["mouseSwap"] = MouseSwap;
                 obj["hitNumberWorldRowLimit"] =
                     NormalizeHitNumberWorldRowLimit(HitNumberWorldRowLimit);
                 obj["reducedPresentation"] = ReducedPresentation;

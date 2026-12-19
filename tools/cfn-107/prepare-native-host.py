@@ -41,6 +41,19 @@ def main():
          "<flashFileName>../Cf6ActorAppearanceNativeHost.swf</flashFileName>"),
     ):
         replace("PublishSettings.xml", old, new)
+    # Exercise the exact cowboy library and exported revolver skins in CS6.
+    template = mapped[DEST / "LIBRARY/Import1.xml"].decode("utf-8")
+    for index, library in ((2, "素材库-牛仔支线"), (3, "公共素材位0")):
+        name = f"Import{index}"
+        xml = (template.replace("Import1", name).replace("加载MC库0", library)
+               .replace("6af00000-16400002", f"6af00000-1640000{index+1}")
+               .replace("flashswf/arts/things.swf", f"flashswf/arts/new/{library}.swf"))
+        if library not in xml or f"{library}.swf" not in xml:
+            raise ValueError("Native equipment RSL template changed")
+        mapped[DEST / "LIBRARY" / (name+".xml")] = xml.encode("utf-8")
+        replace("DOMDocument.xml", "</symbols>", f'<Include href="{name}.xml" loadImmediate="false" /></symbols>')
+        marker = 'name="__appearanceEquipmentRsl" />'
+        replace("DOMDocument.xml", marker, marker+f'<DOMSymbolInstance libraryItemName="{name}" name="__cowboyRsl{index}" />')
     inputs = dict(source_manifest["inputs"])
     adapter = Path(__file__).resolve()
     inputs[adapter.relative_to(ROOT).as_posix()] = hashlib.sha256(adapter.read_bytes()).hexdigest()
@@ -62,7 +75,8 @@ def main():
         if args.check:
             if not path.exists() or path.read_bytes() != data:
                 raise ValueError("stale CFN-107 scratch host: " + str(path))
-        else:
+        elif not path.exists() or path.read_bytes() != data:
+            # A clean owned CS6 host may still have the exact XFL open on a rerun.
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
     print(json.dumps({"host": DEST.relative_to(ROOT).as_posix(), "sourceFiles": len(mapped),

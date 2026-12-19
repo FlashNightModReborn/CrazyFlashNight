@@ -87,10 +87,28 @@ class org.flashNight.neur.Server.WorldAimInputTest {
             check(port.sampleWorldAim(left,world,out) && out.trigger==1,"left hold");
             port.onInputWire(packet+"|7|3|8|0|0|0|0");
             check(!port.sampleWorldAim(left,world,out),"left cancellation");
+            var both:Object={worldLeft:true,worldBoth:true};
+            check(!port.sampleWorldAim(both,world,out),"LR1 requires its own reply");
+            request=port.sent[port.sent.length-1].split("|");
+            check(request.length==8 && request[7]=="LR1","LR1 negotiated");
+            packet="I1|WorldAim|"+request[2]+"|1|4|"+request[5]+"|"+request[6];
+            port.currentFrame+=4;
+            port.onInputWire(packet+"|8|3|8|1|40000|30000|1|0|2");
+            check(!port.sampleWorldAim(both,world,out),"stale primary discarded");
+            var fresh:Array=port.sent[port.sent.length-1].split("|");
+            check(fresh[5]!=request[5],"replace expired LR1 request without blackout");
+            packet="I1|WorldAim|"+fresh[2]+"|1|4|"+fresh[5]+"|"+fresh[6];
+            port.onInputWire(packet+"|9|3|8|1|40000|30000|1|2|2");
+            check(port.sampleWorldAim(both,world,out) && out.trigger==1 && out.secondary==2
+                && out.turn==2,"primary hold and secondary tap");
+            port.currentFrame++;
+            check(port.sampleWorldAim(both,world,out) && out.trigger==1 && out.secondary==0,"secondary released alone");
+            port.onInputWire(packet+"|10|3|8|0|0|0|0|0|0");
+            check(!port.sampleWorldAim(both,world,out),"real invalidation cancels both");
             _root.暂停 = true;
-            check(!port.sampleWorldAim(nextOwner,world,out) && port._worldAim.owner===left,
+            check(!port.sampleWorldAim(nextOwner,world,out) && port._worldAim.owner===both,
                 "paused older owner cannot retire the replacement");
-            check(!port.sampleWorldAim(left, world, out) && port._worldAim == null,
+            check(!port.sampleWorldAim(both, world, out) && port._worldAim == null,
                 "pause revokes current optional query");
             check(port._inputCell.gateOpen === true && port._inputCell.snapshot.keyboardEpoch == 4,
                 "read-only adapter does not mutate input authority");

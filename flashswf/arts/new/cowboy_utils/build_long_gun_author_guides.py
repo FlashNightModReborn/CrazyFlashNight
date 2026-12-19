@@ -195,17 +195,11 @@ def self_test(action, document):
             "idempotent": True, "authorBytesPreserved": True}
 
 
-def main():
-    parser = ArgumentParser(description=__doc__)
-    parser.add_argument("--xfl-root", type=Path, default=DEFAULT_XFL)
-    parser.add_argument("--check", action="store_true")
-    parser.add_argument("--self-test", action="store_true")
-    args = parser.parse_args()
-    root = args.xfl_root.resolve()
+def plan(root, document, exercise=False):
+    """Derive both tracks against the same library that will be saved."""
     source = (root / ACTION).read_bytes()
-    document = (root / "DOMDocument.xml").read_bytes()
     output, tracks, author, doc = render(source, document)
-    tests = self_test(source, document) if args.self_test else None
+    tests = self_test(source, document) if exercise else None
     paths = {path.as_posix(): {"sha256": sha256(data).hexdigest(), "bytes": len(data)} for path, data in output.items()}
     manifest = {"schema": 1, "generator": Path(__file__).resolve().relative_to(REPO).as_posix(),
                 "generatorSha256": sha256(Path(__file__).read_bytes()).hexdigest(),
@@ -215,6 +209,17 @@ def main():
                 "nativeTweenResampled": False, "scriptsOrDressupCopied": False, "swfWritten": False}
     generated = {root / path: data for path, data in output.items()}
     generated[MANIFEST] = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode()
+    return generated, tracks, tests
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--xfl-root", type=Path, default=DEFAULT_XFL)
+    parser.add_argument("--check", action="store_true")
+    parser.add_argument("--self-test", action="store_true")
+    args = parser.parse_args()
+    root = args.xfl_root.resolve()
+    generated, tracks, tests = plan(root, (root / "DOMDocument.xml").read_bytes(), args.self_test)
     stale = []
     for path, expected in generated.items():
         if args.check:

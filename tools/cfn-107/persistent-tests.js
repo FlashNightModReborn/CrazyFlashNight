@@ -29,15 +29,18 @@ function environment(mutant){
  c._root.gameworld={__combatAdmitted:true};c._root.暂停=false;
  c._root.主角函数={};c._root.技能函数={};c.cleanupCount=0;c.moveCount=0;c.attachCount=0;c.goal=NaN;
  c.TacticalAimController={sampleAngle(){return c.goal;}};
- c.ShootCore={cleanup(){c.cleanupCount++;}};
+ c.ShootCore={isPresentationControlled(){return false;},cleanup(){c.cleanupCount++;}};
  rt.setPackage('org.flashNight.arki.unit.Action.Shoot.ShootCore',c.ShootCore);
  rt.setPackage('org.flashNight.arki.unit.Action.Skill.ComboExecution',{finishCurrent(){},beforeAttach(){return null;},afterAttach(){}});
  c.ComboExecution=c.org.flashNight.arki.unit.Action.Skill.ComboExecution;
  rt.setPackage('org.flashNight.arki.unit.Action.Huofeng.HuofengNative',{linkage(u,k,n,l){return l;}});
  rt.setPackage('org.flashNight.arki.scene.Cf6SoldierSignals',{playerContainer(){},playerState(){}});
- rt.setPackage('org.flashNight.arki.unit.Action.Shoot.ReloadManager',{cancelReload(m){m.换弹标签=false;}});
+ c.TargetCacheManager={findHero(){return null;}};
+ c.WeaponAmmoRuntime={beginReload(){}};
+ c.LongGunSubWeaponCore={isManualReloadRequest(){return false;},isLinkedReloadRequest(){return false;},clearReloadRequest(){}};
+ rt.load(SHOOT+'ReloadManager.as');
  for(const f of ['SkinReadyClass','DressupReferenceManager'])rt.load(DRESS+f+'.as');
- for(const f of ['PlayerGunPoseProfile','GunPoseMath','GunRecoilState','PersistentGunRig'])rt.load(SHOOT+f+'.as');
+ for(const f of ['GunRigPolicy','PlayerGunPoseProfile','GunPoseMath','GunPoseTransition','GunReloadData','GunReloadDriver','GunRecoilState','PersistentGunRig'])rt.load(SHOOT+f+'.as');
  for(const f of ['ContainerSpec','RoutingRuntime','ContainerAttachAction','RoutingIntent','PersistentGunMan','StateTransitionCore','StateTransitionPlan','StateTransition'])rt.load(ROUTE+f+'.as');
  function clip(name,parent,m=new Matrix()){
   const o={_name:name,_parent:parent,_matrix:m,_x:m.tx,_y:m.ty,_visible:true};o.transform={};
@@ -58,9 +61,8 @@ function environment(mutant){
   const p=c.PlayerGunPoseProfile.get(mode),m=clip('man',unit,new Matrix(...Array.from(p.unitBind)));Object.assign(m,init);
   for(let i=0;i<p.names.length;i++){
    clip(p.names[i],m,new Matrix(...Array.from(p.bind[i])));
-   clip('__author_'+p.names[i],m,new Matrix(...Array.from(p.bind[i])));
   }
-  if(c.missingGuide)delete m.__author_farHand;
+  m.__reloadSounds={gotoAndStop(id){this.cue=id;}};
   const lower=c.PlayerGunPoseProfile.lower();for(let i=0;i<lower.names.length;i++)clip(lower.names[i],m,new Matrix(...Array.from(lower.bind[i])));
   holder(m.枪,unit,(mode==='双枪'?'手枪':mode)+'_引用');
   if(mode==='双枪')holder(m.枪2,unit,'手枪2_引用');
@@ -77,13 +79,15 @@ function environment(mutant){
   c.attachCount++;if(c.missing)return undefined;const m=makeMan(unit,init.__persistentGunMode,init);c.PersistentGunMan.initialize(m,init.__persistentGunMode);return m;
  }});
  function fixture(mode='双枪',options={}){
-  const unit=clip('hero',null);Object.assign(unit,{兵种:'主角-男',攻击模式:mode,状态:mode+'站立',__stateGotoLabel:mode+'站立',__persistentGunPilot:true,
-   手枪:{name:'p1'},手枪2:{name:'p2'},长枪:{name:'long'},格斗架势:true,性别:'男',空手动作类型:'正常',
+  const unit=clip('hero',null);Object.assign(unit,{兵种:'主角-男',攻击模式:mode,状态:mode+'站立',__stateGotoLabel:mode+'站立',
+   手枪:{name:'p1',value:{shot:1}},手枪2:{name:'p2',value:{shot:1}},长枪:{name:'long',value:{shot:1}},
+   长枪属性:{},手枪属性:{},手枪2属性:{},长枪弹匣容量:30,手枪弹匣容量:8,手枪2弹匣容量:8,格斗架势:true,性别:'男',空手动作类型:'正常',
    syncRefs:{},dressupRegistry:{},头部装备数据:{},手部装备数据:{data:{splitFistDressup:{}}},published:[],gotoCount:0,
    长枪_装扮:'longSkin',手枪_装扮:'p1Skin',手枪2_装扮:'p2Skin',刀_装扮:'blade',刀2_装扮:'blade2',刀3_装扮:'sheath'});
   unit.dispatcher={publish(key){unit.published.push(key);}};
   unit.gotoAndStop=function(label){this.gotoCount++;this.lastLabel=label;};unit.读取当前飞行状态=function(){};unit.存储当前飞行状态=function(){};
   unit.状态改变=function(state){c.StateTransition.apply(this,state);};Object.assign(unit,options);
+  c._root.控制目标="hero";c._root.gameworld.hero=unit;
   unit.状态改变(mode+'站立');
   return {unit,man:unit.man,rig:unit.man&&unit.man.__persistentGunRig,tick(){c._root.帧计时器.当前帧数++;unit.man.__persistentGunRig.tick();}};
  }
@@ -92,7 +96,7 @@ function environment(mutant){
 function matrix(m){return ['a','b','c','d','tx','ty'].map(k=>m._matrix[k]);}
 if(require.main===module){
  const e=environment(),{c}=e;
- test('four actual generated profiles, explicit gate, stable repeated and standing/walking routes',()=>{
+ test('four actual generated profiles, controlled player, stable repeated and standing/walking routes',()=>{
   for(const mode of ['长枪','手枪','手枪2','双枪']){
    const f=e.fixture(mode),u=f.unit,m=f.man;check(m&&m.__persistentGunMode===mode,'actual candidate attached '+mode);check(m.__gunPoseProbe.ready,'first source-port pose ready '+mode);
    const token=m.__gunPoseToken,count=u.__persistentGunAttachCount,gotos=u.gotoCount;
@@ -100,14 +104,20 @@ if(require.main===module){
    eq(u.man,m,'same native path object retained');eq(u.man.__gunPoseToken,token,'ordinary generation retained');eq(u.__persistentGunAttachCount,count,'zero reattach');eq(u.gotoCount,gotos,'zero root timeline goto');
    c.PersistentGunMan.initialize(m,mode);eq(m.__persistentGunRig,f.rig,'initialization idempotent');
   }
-  const off=e.fixture('双枪',{__persistentGunPilot:false});eq(off.unit.man,undefined,'gate default legacy');
-  const blank={__persistentGunPilot:undefined};
-  eq(e.fixture('长枪',blank).man,undefined,'no opt-in on ordinary saves');
-  c._root._agentHarnessBridge={gunPoseTrial:()=>0};
-  eq(e.fixture('长枪',blank).man,undefined,'unrelated harness slot');
-  c._root._agentHarnessBridge.gunPoseTrial=()=>2;
-  check(e.fixture('长枪',blank).man.__gunPoseProbe.ready,'bound review slot');
-  eq(e.fixture('长枪',{__persistentGunPilot:false}).man,undefined,'retire wins over trial');
+  const off=e.fixture('双枪',{__gunRigUnavailable:true});eq(off.unit.man,undefined,'failed rig stays retired');
+  for(const savePath of ['ordinary','cf7_agent_unrelated','bookrun_new',undefined]){
+   c._root.savePath=savePath;
+   const f=e.fixture('长枪');
+   check(f.man.__gunPoseProbe.ready,'controlled actor without automation '+savePath);
+   eq(c.GunRigPolicy.controls({...f.unit}),false,'same-name stale instance');
+   const old=f.unit;
+   const newer=e.fixture('长枪',{性别:'女'});
+   eq(c.GunRigPolicy.controls(old),false,'old actor after respawn');
+   check(newer.man.__gunPoseProbe.ready,'female skin on player template');
+  }
+  c._root._agentHarnessBridge={};
+  eq(e.fixture('手枪',{兵种:'敌人-枪手'}).man,undefined,'unsupported template');
+  eq(e.fixture('手枪',{_name:'ally'}).man,undefined,'companion cannot borrow player control');
   delete c._root._agentHarnessBridge;
   const other=e.fixture('双枪',{兵种:'主角-女'});eq(other.unit.man,undefined,'deprecated/other template not silently migrated');
  });
@@ -152,26 +162,37 @@ if(require.main===module){
  });
  test('reload owns author matrices, rest stance, backward gait and continuous long-gun basis',()=>{
   const f=e.fixture(),m=f.man,r=f.rig;const before=matrix(m.枪);
-  m.换弹标签=true;m.startReloadPose('主手换弹匣');eq(m.lastLabel,'主手换弹匣','original label');r.syncPose();eq(matrix(m.枪),matrix(m.__author_枪),'untouched author guide owns reload transform');check(!m.__gunPoseProbe.ready,'reload closes pose');
-  m.换弹标签=false;m.cancelReloadPose();eq(m.lastLabel,'空闲','author idle');r.syncPose();check(m.__gunPoseProbe.ready,'reacquires after reload');
-  f.unit.格斗架势=false;r.syncPose();near(m.nearThigh._matrix.tx,c.PlayerGunPoseProfile.lower().rest[3][4],'authored relaxed lower stance');
+  m.换弹标签=true;m.startReloadPose('主手换弹匣');eq(m.lastLabel,'空闲','no timeline jump');r.syncPose();
+  matrix(m.枪).forEach((v,i)=>near(v,before[i],'entry starts at rendered grip'));check(!m.__gunPoseProbe.ready,'reload closes pose');
+  c.ReloadManager.cancelReload(m,true);r.syncPose();check(m.__gunPoseProbe.ready,'reacquires after reload');
+  m.prepareStandardShotPose('射击');
+  f.unit.格斗架势=false;r.syncPose();near(m.nearThigh._matrix.tx,c.PlayerGunPoseProfile.lower().bind[3][4],'a stale stance flag cannot relax the legs alone');
+  c._root.帧计时器.当前帧数+=43;r.syncPose();eq(m.__gunPoseProbe.restPhase,1,'lower both hands together');
+  c._root.帧计时器.当前帧数+=13;r.syncPose();near(m.nearThigh._matrix.tx,c.PlayerGunPoseProfile.get('双枪').relax[1][1][3][4],'intact relaxed lower stance');
   f.unit.状态改变('双枪行走');f.unit.移动射击倒退=true;f.tick();eq(r._walkFrame,21,'backward walk uses previous author sample');
   const long=e.fixture('长枪');check(long.man.__gunAimBasis.valid,'live bore identity available');c.goal=-17.3;long.man.prepareStandardShotPose('射击');near(long.rig._arms[0].angle,-17.3*Math.PI/180,'continuous via common sample');c.goal=NaN;
  });
- test('author guides restore moving reload after procedural ownership, serial phases and safe missing-guide exit',()=>{
+ test('fractional moving reload, one physical container, original event positions',()=>{
   for(const mode of ['长枪','手枪','手枪2','双枪']){
-   const f=e.fixture(mode),m=f.man,r=f.rig;f.unit.状态改变(mode+'行走');m.prepareStandardShotPose('上射击');
+   const f=e.fixture(mode),m=f.man,r=f.rig,u=f.unit,commits=[],sounds=[];
+   m.换弹匣=m.主手换弹匣=m.副手换弹匣=()=>commits.push(m.__gunPoseProbe.reloadPosition);
+   m.__reloadSounds.gotoAndStop=id=>sounds.push(id);
+   u.状态改变(mode+'行走');
    m.换弹标签=true;r.startReload(mode==='双枪'?'主手换弹匣':'换弹匣');
-   for(const phase of [0,1,2]){
-    const guide=m.__author_nearHand;guide._matrix.tx+=9;guide._matrix.ty-=6;
-    m.__author_farHand._matrix.tx-=7;m.__author_farHand._matrix.ty+=4;r.syncPose();
-    near(m.nearHand._matrix.tx,guide._matrix.tx+r._profile.walkOffset[0],'author x after script ownership');
-    near(m.farHand._matrix.ty,m.__author_farHand._matrix.ty+r._profile.walkOffset[1],'secondary author track');
-    check(!m.__gunPoseProbe.ready,'entire serial reload retains fire gate');
+   m.reloadBurden=200;
+   const start=m.__reloadDriver.position;
+   f.tick();f.tick();near(m.__reloadDriver.position,start+0.5,'fractional step');
+   c._root.暂停=true;f.tick();c._root.暂停=false;
+   near(m.__reloadDriver.position,start+0.5,'held on pause');
+   for(let step=0;step<160&&m.换弹标签;step++){
+    const at=m.__reloadDriver.position;
+    r.syncPose();r.syncPose();eq(m.__reloadDriver.position,at,'resample does not advance');
+    check(!m.__gunPoseProbe.ready&&u.man===m,'no firing or replacement');
+    f.tick();
    }
-   eq(m.__gunPoseProbe.authorPoseWrites,3,'all phases sampled without native timeline replay');
-   const before=matrix(m.nearHand),identity=m.__gunPoseToken;delete m.__author_farHand;r.syncPose();
-   eq(matrix(m.nearHand),before,'no partial upper commit with missing guide');check(identity.retired&&!f.unit.__persistentGunPilot,'missing guide safely exits to maintained author route');
+   eq(commits,mode==='双枪'?[76,100]:mode==='长枪'?[74]:[72],'authored commits');
+   eq(sounds.length,mode==='双枪'?4:3,'audio exactly once');
+   check(!m.换弹标签&&m.lastLabel==='空闲'&&m.__gunPoseProbe.ready,'recovers from reload');
   }
  });
  test('accepted exits/equipment changes retire; late old callbacks cannot own successor',()=>{
@@ -183,9 +204,8 @@ if(require.main===module){
   const g=e.fixture();g.unit.手枪={name:'silent replacement'};g.man.prepareStandardShotPose('射击');check(!g.man.__gunPoseProbe.ready,'silent item replacement cannot shoot old pose');
  });
  test('missing native linkage falls back once without polling/reattach loop',()=>{
-  c.missing=true;const f=e.fixture();eq(f.unit.__persistentGunPilot,false);eq(f.unit.lastLabel,'双枪站立');const before=c.attachCount;
+  c.missing=true;const f=e.fixture();eq(f.unit.__gunRigUnavailable,true);eq(f.unit.lastLabel,'双枪站立');const before=c.attachCount;
   f.unit.状态改变('双枪行走');f.unit.状态改变('双枪站立');eq(c.attachCount,before,'no retry');c.missing=false;
-  c.missingGuide=true;const bad=e.fixture();eq(bad.unit.__persistentGunPilot,false,'missing guide at first skin-ready bind falls back');eq(bad.unit.lastLabel,'双枪站立','maintained author label');c.missingGuide=false;
  });
  test('closed holders stay closed across refresh; inactive refs and actual knife skin slots',()=>{
   const f=e.fixture('双枪'),u=f.unit,m=f.man,manager=c.DressupReferenceManager;
@@ -206,6 +226,23 @@ if(require.main===module){
   near(old._xscale,-80);near(old._yscale,80);const oldCallback=old.onLoad;c.DressupReferenceManager.refreshAll(u,'长枪_装扮');const fresh=h.装扮;u.published=[];
   oldCallback.call(old);eq(u.published.length,0,'late old ready rejected');oldCallback.call(fresh);eq(u.published.length,0,'old callback rebound to new skin cannot steal identity');fresh.onLoad();eq(u.published,['长枪_引用:ready'],'current ready accepted');
   c.DressupReferenceManager.setPersistentRoleVisible(u,'heldPrimary',false);u.published=[];fresh.onLoad();eq(u.published.length,0,'closed ready rejected');
+ });
+ test('landing initializer takes the actor from the receiving man even under another timeline',()=>{
+  const src=fs.readFileSync(path.join(ROOT,'scripts/逻辑/单位函数/单位函数_lsy_主角射击函数.as'),'utf8');
+  const ctx={_root:{主角函数:{}},_parent:{攻击模式:'空手'},ShootInitCore:{}};
+  const source=src.slice(src.indexOf('_root.主角函数.初始化长枪射击函数 ='),src.indexOf('// 固定骨架的混合武器入口'));
+  vm.runInNewContext(shape(source).source,ctx);
+  for(const [mode,method] of Object.entries({长枪:'initLongGun',手枪:'initPistol',手枪2:'initPistol2',双枪:'initDualGun'})){
+   const f=e.fixture(mode),u=f.unit;
+   u.状态改变('空手跳');
+   const old=e.clip('man',u);
+   u.状态改变(mode+'站立');
+   check(u.man!==old && u.man.__gunPoseProbe.ready && !u.__gunRigUnavailable,'landing '+mode);
+   let calls=0;
+   ctx.ShootInitCore[method]=(man,unit)=>{calls++;check(man===u.man && unit===u,'live owner '+mode);};
+   ctx._root.主角函数['初始化'+mode+'射击函数'].call(u.man);
+   eq(calls,1,'one initialization '+mode);
+  }
  });
  test('tracked native class/source BOM and syntax port',()=>{
   for(const p of [SHOOT+'PersistentGunRig.as',SHOOT+'PlayerGunPoseProfile.as',SHOOT+'PersistentGunNativeTest.as',ROUTE+'PersistentGunMan.as']){

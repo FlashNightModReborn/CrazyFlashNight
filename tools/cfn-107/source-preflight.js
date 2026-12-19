@@ -19,6 +19,9 @@ for(const file of files){
   if(/^\s*#include/m.test(source))throw Error('unhandled include; add its existing authoritative adapter');
   // AS2's dynamic class declaration has no equivalent JS modifier.
   source=source.replace(/^([ \t]*)dynamic[ \t]+class\b/gm,'$1class');
+  // JS has no implements clause. Erase only the interface name on a class
+  // declaration. The native compiler still validates the IMovement contract.
+  source=source.replace(/^([ \t]*class[ \t]+[\w.]+)[ \t]+implements[ \t]+IMovement(?=[ \t]*\{)/gm,'$1');
   // AS2 constructors use the class name. JS permits super() only inside constructor().
   const derived=source.match(/^[ \t]*class\s+([\w.]+)\s+extends\s+/m);
   if(derived){

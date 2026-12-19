@@ -47,6 +47,8 @@ class org.flashNight.arki.unit.PlayerStatRefreshCoordinator {
         return "";
     }
     private static function growthReadable():Boolean {return growthReadReason()=="";}
+    /** 场景在不可逆清场前复用现役领域候选消费门。 */
+    public static function inputsReadable():Boolean {return growthReadable();}
     public static function _inputsReadableForTests():Boolean {return growthReadable();}
 
     public static function getInstance():PlayerStatRefreshCoordinator {

@@ -75,6 +75,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
         // v4 bounded state: reset only by Rebind after confirmed retirement.
         // The presentation HWND survives; old local work is cleared and a new
         // physical gesture is required. Geometry is metadata, not session identity.
+        private uint _combatRightGesture;
         private uint _inputEpoch=1, _gestureSeed, _openGesture, _geometryVersion;
         private Size _geometryOutput, _geometrySource;
         private long _sequence,_workGeneration;
@@ -226,7 +227,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
             }
             _lastPostedLeftUp = 0;
             _workGeneration++;_posted=false;
-            _renewing=true;_queue.Clear();_openGesture=0;_postedButtons=0;_inputTarget=IntPtr.Zero;
+            _renewing=true;_queue.Clear();_combatRightGesture=0;_openGesture=0;_postedButtons=0;_inputTarget=IntPtr.Zero;
             if(!GracefulRenewal)_bridge.RaiseMinEpoch(WorldPointerMapper.EpochLimit+1);
             LogManager.Log("event=world_pointer_quiesce epoch="+_inputEpoch+" seq="+_sequence);
             // Only queue the coordinator. Never wait for another UI thread inside a hook.
@@ -377,6 +378,20 @@ namespace CF7Launcher.Guardian.WorldCompositor
                     claim=drag;
                 }
                 if(!_r1.DispatchWorldPointer(claim,WorldTarget,()=> {
+                    // Keep the right-button owner from Down through Up. During an
+                    // admitted combat gesture Flash sees normal movement and the
+                    // exact other buttons, never a stray native menu or orphan Up.
+                    // Still require a real successful Post before sampling either lane.
+                    if (bit==2 && down && _inside && _r1.WantsWorldAimRight &&
+                            !_hudPointer.CoversWorldAim(packet.Screen) &&
+                            WorldPointerMapper.TryMapStage(point,new Size(bounds.Right,bounds.Bottom),out _))
+                        _combatRightGesture=packet.Gesture;
+                    if (_combatRightGesture!=0 && packet.Gesture==_combatRightGesture) {
+                        bool rightEdge = bit==2 && (down || up);
+                        mapped=new PointerPacket(rightEdge ? 0x200 : packet.Message,packet.Screen,client,
+                            packet.Flags & ~2,rightEdge ? 0 : packet.Data,packet.Epoch,packet.Gesture,geometry,packet.Sequence);
+                        if (bit==2 && up) _combatRightGesture=0;
+                    }
                     status=sink.Send(mapped,point);
                     // Publish the read-only sample under the SAME admission lock
                     // as Post. A concurrent geometry/revoke cannot relabel an old
@@ -455,6 +470,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
         internal void CancelWorldPointer(string reason,bool endpointSealed=false,int freshDown=0)
         {
             _probeOpenDown=null;
+            _combatRightGesture=0;
             if(_r1!=null) {
                 if(!endpointSealed)_r1.ChangeWorldGeometry();
                 _worldClaims.Clear();

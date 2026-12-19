@@ -2,16 +2,10 @@
 import org.flashNight.arki.unit.Action.Shoot.*;
 import org.flashNight.arki.unit.UnitComponent.Dressup.DressupReferenceManager;
 
-/**
- * Opt-in route adapter for the maintained player firearm sample. The native gate
- * is deliberately explicit; old/shared templates retain their existing frames.
- * This owns one man identity, not input, ammo, reload or cadence state.
- */
+/** 负责持枪上身实例的挂载、复用和退役。武器时序仍由射击和换弹逻辑持有。 */
 class org.flashNight.arki.unit.UnitComponent.Routing.PersistentGunMan {
     public static function eligible(unit:Object):Boolean {
-        if (unit.兵种 != "主角-男") return false;
-        if (unit.__persistentGunPilot !== undefined) return unit.__persistentGunPilot === true;
-        return _root._agentHarnessBridge != null && _root._agentHarnessBridge.gunPoseTrial(unit) > 0;
+        return unit.兵种 == "主角-男" && GunRigPolicy.controls(unit);
     }
 
     public static function matches(unit:Object):Boolean {
@@ -38,15 +32,79 @@ class org.flashNight.arki.unit.UnitComponent.Routing.PersistentGunMan {
         if (result.status != ContainerAttachAction.STATUS_OK) {
             token.retired = true;
             if (unit.__persistentGunToken === token) delete unit.__persistentGunToken;
-            // A missing candidate SWF falls back once; no frame-by-frame attach retry.
-            unit.__persistentGunPilot = false;
+            // 缺少链接元件只回退一次，记录原因以区分挂载、初始化和换弹失败。
+            unit.__gunRigFault = "attach:"+mode+":"+result.status;
+            unit.__gunRigUnavailable = true;
             return false;
         }
         unit.__persistentGunAttachCount = (Number(unit.__persistentGunAttachCount) || 0) + 1;
         return true;
     }
 
-    /** Called by the generated native first frame, before the idle jump. */
+    /** 牛仔专用的静态上身。手枪装扮仍由与玩家相同的引用管理器注册。 */
+    public static function initializeCowboy(man:MovieClip,mode:String):Void {
+        var unit:MovieClip=man._parent;
+        man.stop();
+        if (unit.man!==man || unit.兵种!="主角-牛仔" || unit.攻击模式!=mode
+                || !GunRigPolicy.controls(unit)
+                || (mode!="手枪" && mode!="手枪2" && mode!="双枪")) return;
+        var lower:MovieClip=unit.__pistolLower;
+        lower.状态改变=function():Void {
+            this._parent.状态改变(this._parent.攻击模式+"站立");
+        };
+        lower.动画完毕=function():Void {this._parent.动画完毕();};
+        syncCowboyLower(unit);
+        var dual:Boolean=mode=="双枪";
+        var token:Object={actor:unit,mode:mode,retired:false,ready:false,cowboy:true,
+            primary:dual ? unit.手枪 : unit[mode],secondary:unit.手枪2};
+        unit.__persistentGunToken=token; man.__gunPoseToken=token; man.__persistentGunMode=mode;
+        unit.__persistentGunAttachCount=(Number(unit.__persistentGunAttachCount)||0)+1;
+        for (var h:Number=0;h<(dual ? 2 : 1);h++) {
+            var slot:String=dual ? (h==0 ? "手枪" : "手枪2") : mode;
+            var gun:MovieClip=man[h==0 ? "枪" : "枪2"];
+            var holder:MovieClip=gun.createEmptyMovieClip("枪",1);
+            DressupReferenceManager.attach(holder,unit[slot+"_装扮"],"装扮",slot+"_引用");
+        }
+        man.onEnterFrame=function():Void {
+            delete this.onEnterFrame;
+            org.flashNight.arki.unit.UnitComponent.Routing.PersistentGunMan.initialize(this,this.__persistentGunMode);
+        };
+    }
+
+    /** 这些标签没有旧版牛仔控制器。只读在役玩家键位，不把 K 同时写入下蹲。 */
+    private static function syncCowboyLower(unit:MovieClip):Void {
+        var mode:String=unit.攻击模式;
+        var pose:Number=unit.状态==mode+"行走" ? 2 : (unit.状态==mode+"蹲" ? 3 : (unit.状态==mode+"跑" ? 4 : 1));
+        unit.__pistolLower.gotoAndStop(pose);
+    }
+    public static function readCowboyInput(unit:MovieClip,man:MovieClip):Void {
+        var anchor:MovieClip=unit.__pistolLower.man2.anchor;
+        man._x=anchor==null ? 0 : anchor._x;
+        man._y=anchor==null ? 0 : anchor._y;
+        if (_root.控制目标全自动 || unit.操控编号==-1 || unit._name!=_root.控制目标) return;
+        var input:Object=_root.GameInput;
+        var passive:Boolean=input!=null && input.passiveActive===true;
+        if (passive && (!input.isInputAdmitted() || !input.isCurrentActor(unit))) {
+            unit.动作A=unit.动作B=unit.动作C=false;
+            unit.左行=unit.右行=unit.上行=unit.下行=0;
+            return;
+        }
+        var harness:Object=!passive && _root._agentHarnessActive===true ? _root._agentHarnessBridge : null;
+        unit.下蹲=false;
+        unit.动作A=PersistentGunMan.down(unit,unit.A键,passive,harness);
+        unit.动作B=PersistentGunMan.down(unit,unit.B键,passive,harness);
+        unit.动作C=PersistentGunMan.down(unit,unit.C键,passive,harness);
+        unit.左行=PersistentGunMan.down(unit,unit.左键,passive,harness) ? 1 : 0;
+        unit.右行=PersistentGunMan.down(unit,unit.右键,passive,harness) ? 1 : 0;
+        unit.上行=PersistentGunMan.down(unit,unit.上键,passive,harness) ? 1 : 0;
+        unit.下行=PersistentGunMan.down(unit,unit.下键,passive,harness) ? 1 : 0;
+    }
+
+    private static function down(unit:MovieClip,code:Number,passive:Boolean,harness:Object):Boolean {
+        if (passive) return _root.GameInput.getActorPress(unit,code)>0;
+        return Key.isDown(code) || (harness!=null && harness.isKeyDown(code));
+    }
+
     public static function initialize(man:MovieClip, mode:String):Void {
         var unit:MovieClip = man._parent;
         var token:Object = man.__gunPoseToken;
@@ -55,13 +113,16 @@ class org.flashNight.arki.unit.UnitComponent.Routing.PersistentGunMan {
         if (token.ready) return;
         var initName:String = "初始化" + mode + "射击函数";
         var fn:Function = _root.主角函数[initName];
-        if (typeof fn != "function") {fallback(unit,token);return;}
+        if (typeof fn != "function") {token.failure="initializer:"+initName;fallback(unit,token);return;}
         man[initName] = fn;
         man[initName]();
         var ready:Boolean = typeof man.开始换弹 == "function";
         if (mode == "双枪") ready = ready && typeof man.主手开始射击 == "function" && typeof man.副手开始射击 == "function";
         else ready = ready && typeof man.开始射击 == "function";
-        if (!ready || !matches(unit)) {fallback(unit,token);return;}
+        if (!ready || !matches(unit)) {
+            token.failure="init:"+ready+":"+matches(unit)+":"+typeof(man.开始换弹)+":"+typeof(man.开始射击);
+            fallback(unit,token);return;
+        }
         token.ready = true;
         // Constructor hooks are class closures, not closures on a retiring frame.
         var rig:PersistentGunRig = new PersistentGunRig(unit, man, mode, token);
@@ -74,12 +135,20 @@ class org.flashNight.arki.unit.UnitComponent.Routing.PersistentGunMan {
     /** Missing initialization is a one-way fallback, never an attach retry loop. */
     public static function fallback(unit:MovieClip, token:Object):Void {
         if (unit.__persistentGunToken !== token || token.retired) return;
-        unit.__persistentGunPilot=false;
+        unit.__gunRigFault=token.mode+":"+(token.failure==null ? "reload-pose" : token.failure);
+        if (token.cowboy) {
+            unit.__cowboyPistolFault=token.failure==null ? "missing-guide" : token.failure;
+            unit.__gunRigUnavailable=true;
+            StateTransition.apply(unit,"空手站立");
+            return;
+        }
+        unit.__gunRigUnavailable=true;
         StateTransition.apply(unit,unit.状态);
     }
 
     public static function updatePose(unit:MovieClip):Void {
         if (!matches(unit)) return;
+        if (unit.__persistentGunToken.cowboy) syncCowboyLower(unit);
         var rig:PersistentGunRig = unit.man.__persistentGunRig;
         if (rig != undefined) rig.syncPose();
     }

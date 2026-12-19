@@ -45,9 +45,6 @@ class org.flashNight.neur.Server.AgentHarnessService {
         };
         if (_root._agentHarnessBridge == undefined) {
             _root._agentHarnessBridge = {
-                gunPoseTrial: function(hero:MovieClip):Number {
-                    return org.flashNight.neur.Server.AgentHarnessService.gunPoseTrial(hero);
-                },
                 sampleMask: function(hero:MovieClip, currentFrame:Number):Number {
                     return org.flashNight.neur.Server.AgentHarnessService.sampleMask(hero, currentFrame);
                 },
@@ -57,21 +54,6 @@ class org.flashNight.neur.Server.AgentHarnessService {
             };
         }
         syncRootFlag();
-    }
-
-    // 仅精确的隔离槽及其在役牛仔临时关。此查询不授予自动化权限。
-    public static function gunPoseTrial(hero:Object):Number {
-        var slot:String = _root.savePath;
-        if ((_bound && _boundSlot !== slot) || hero == null
-                || hero !== _root.gameworld[_root.控制目标]) return 0;
-        if (hero.兵种=="主角-牛仔") {
-            var run:Object=_root._saveExt.bookRun;
-            if (run==null || run.slot!==slot || slot.indexOf("bookrun_")!=0
-                    || run.bookId!=="cowboy-test" || run.outcome!=="active" || run.debug!==true) return 0;
-            slot=run.originSlot;
-        } else if (hero.兵种!="主角-男") return 0;
-        if (slot==="cf7_agent_cfn107_wide" || slot==="cf7_agent_cfn107_mouse") return 2;
-        return slot==="cf7_agent_cfn107_auto" ? 1 : 0;
     }
 
     public static function onTransportDisconnected():Void {
@@ -299,6 +281,9 @@ class org.flashNight.neur.Server.AgentHarnessService {
                 y: Math.round(Number(hero._y)),
                 z: Math.round(hz),
                 direction: (hero.方向 == undefined) ? "" : String(hero.方向),
+                visible: hero._visible !== false,
+                directionLocked: hero.锁定方向 === true,
+                cardinalLightShots: isNaN(Number(hero.回归枢机之光发射数)) ? 0 : Math.round(Number(hero.回归枢机之光发射数)),
                 state: (hero.状态 == undefined) ? "" : String(hero.状态),
                 attackMode: (hero.攻击模式 == undefined) ? "" : String(hero.攻击模式),
                 hp: isNaN(Number(hero.hp)) ? 0 : Math.round(Number(hero.hp)),
@@ -310,16 +295,25 @@ class org.flashNight.neur.Server.AgentHarnessService {
                 navActive: _navActive,
                 combatResources: projectCombatResources(hero)
             };
-            if (gunPoseTrial(hero) > 0) {
+            // 仅读取已绑定会话里的角色探针。游戏路由不依赖自动化桥。
+            if (_bound && isBoundHarnessSlot(_root.savePath) && hero === gw[_root.控制目标]) {
                 var pose:Object = hero.man.__gunPoseProbe;
                 var aim:Object = hero.__tacticalAimSession;
                 heroObj.gunPose = {
                     mode: String(hero.man.__persistentGunMode || ""), ready: pose.ready === true,
-                    retired: hero.__persistentGunPilot === false, attaches: Number(hero.__persistentGunAttachCount) || 0,
+                    fault: String(hero.__gunRigFault || ""),
+                    retired: hero.__gunRigUnavailable === true, attaches: Number(hero.__persistentGunAttachCount) || 0,
+                    reload: hero.man.换弹标签 ? true : false, reloadSamples: Number(pose.reloadSamples) || 0,
+                    frame: Number(hero.man._currentframe) || 0, reloadPosition: Number(pose.reloadPosition) || 0,
+                    mainSpent: Number(hero[hero.攻击模式=="双枪" ? "手枪" : hero.攻击模式].value.shot) || 0,
+                    offSpent: Number(hero.手枪2.value.shot) || 0,
                     advances: Number(pose.advances) || 0, commits: Number(pose.commits) || 0,
                     rejected: Number(pose.rejected) || 0, mouse: hero.__tacticalMouseAim === true,
                     reason: String(aim.lastReason || ""), projections: Number(aim.projectionCount) || 0,
-                    left: aim.trigger === true, scope: aim.scope != null, angle: Number(hero.man.__gunAimBasis.appliedAngle) || 0
+                    left: aim.trigger === true, right: aim.secondary === true,
+                    commitsMain: Number(pose.commitsMain) || 0, commitsSub: Number(pose.commitsSub) || 0,
+                    rightAngle: Number(hero.man.__gunAimBasis.second.appliedAngle) || 0,
+                    scope: aim.scope != null, angle: Number(hero.man.__gunAimBasis.appliedAngle) || 0
                 };
             }
         }
@@ -453,6 +447,30 @@ class org.flashNight.neur.Server.AgentHarnessService {
         }
         if (params != undefined && params.includePlayer === true && _root.agent != undefined && typeof _root.agent.构建存档投影 == "function") {
             snap.player = _root.agent.构建存档投影(snap.slot);
+        }
+        if (params.includePlayer === true && isActive() && heroObj.present === true) {
+            // 仅绑定的隔离槽按需读取。UID 不持有旧体引用，避免把 MC/装备实例或存档暴露给序列化器。
+            var ids:Object = org.flashNight.naki.DataStructures.Dictionary;
+            var effects:Object = {};
+            var manager:Object = hero.buffManager;
+            if (typeof manager.getBuffById == "function") {
+                var labels:Array = ["兴奋剂","铁布衫","霸体减伤_霸体","霸体减伤_觉醒霸体","狮子之力"];
+                for (var j:Number=0;j<labels.length;j++) {
+                    var effect:Object = manager.getBuffById(labels[j]);
+                    if (effect != null) effects[labels[j]] = effect.getId();
+                }
+                effects.libra = manager.hasBuffWithIdPrefix("天秤转换_");
+            }
+            snap.growth = {level:Number(_root.等级),actorLevel:Number(hero.等级),xp:Number(_root.经验值),
+                sp:Number(_root.技能点数),worth:Number(_root.身价),start:Number(_root.上次升级需要经验值),
+                end:Number(_root.升级需要经验值),policy:String(_root.levelUpPolicy),
+                deferred:org.flashNight.arki.unit.PlayerGrowthRules.isDeferred(),
+                actor:ids.getStaticUID(hero),world:ids.getStaticUID(gw),
+                body:hero.__playerStatBody == null ? null : ids.getStaticUID(hero.__playerStatBody),
+                manager:manager == null ? null : ids.getStaticUID(manager),
+                dispatcher:hero.dispatcher == null ? null : ids.getStaticUID(hero.dispatcher),
+                effects:effects,blade:String(hero.刀),defense:Number(hero.防御力),
+                speed:Number(hero.行走X速度),power:Number(hero.伤害加成)};
         }
         return snap;
     }

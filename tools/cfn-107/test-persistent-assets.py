@@ -28,27 +28,65 @@ for row in meta:
         for a,bb in zip(actual,expected)),'frozen authored rack angles are not assumed +/-30 '+row['mode'])
     original=b.read_symbol(b.ROOT,'移动射击动画层/'+row['mode']+'上身')
     candidate=b.ET.fromstring(outputs[Path(row['candidate'])],b.PARSER)
-    def controls(root):
-        result=[]
-        for layer in b.layers(root):
-            for f in b.frames(layer):
-                scripts=[s.text or '' for s in f.findall(b.N+'Actionscript/'+b.N+'script')]
-                scripts=[s for s in scripts if '初始化'+row['mode']+'射击函数' not in s and 'PersistentGunMan.initialize' not in s]
-                if scripts or f.get('soundName') or f.get('name'):
-                    result.append((layer.get('name'),dict(f.attrib),scripts))
-        return result
-    check(controls(original)==controls(candidate),'all labels, reload commits/gates/audio retained '+row['mode'])
-    direct={
+    plan=b.rt.events(original,{})
+    check(row["reload"]["sections"]==plan["sections"] and row["reload"]["finish"]==plan["finish"], "same authored event sections")
+    check(max(int(f.get("index"))+int(f.get("duration",1)) for f in candidate.iter(b.N+"DOMFrame"))==2, "static placement")
+    check(not any("换弹" in (s.text or "") for s in candidate.iter(b.N+"script")), "no native reload script")
+    check(b.rt.SOUNDS in [p.get("libraryItemName") for p in candidate.iter(b.N+"DOMSymbolInstance")], "sound bank")
+    direct=[
         p.get('name') for l in b.layers(candidate) for f in b.frames(l) if int(f.get('index',0))==0
-        for p in f.findall(b.N+'elements/'+b.N+'DOMSymbolInstance')}
+        for p in f.findall(b.N+'elements/'+b.N+'DOMSymbolInstance')]
+    mode=row["mode"]
+    lower,bind=b.lower_sources(b.ROOT)[:2]
+    keys=[k for k in direct if k and not k.startswith("__author_") and k not in lower and k not in ("poseShadow","__reloadSounds")]
+    if mode=="手枪2":
+        # Independent donor key. The gun changes layers at the start of reload.
+        tr=next(f for f in original.iter(b.N+"DOMFrame") if f.get("index")=="29"
+                and any(o.get("name")=="枪" for o in f.iter(b.N+"DOMSymbolInstance")))
+        expected=b.matrix(b.first_instance(tr))
+        generated=outputs[b.PROFILE.with_name("GunReloadData.as")].decode("utf-8-sig")
+        rows=generated.split('id=="h手枪2") rows=[',1)[1].split("];",1)[0].strip().splitlines()
+        actual=list(map(float,rows[keys.index("枪")].strip().strip('",').split(',')[2:8]))
+        check(all(abs(a-bb)<1e-5 for a,bb in zip(actual,expected)),"slot two still references the gun, not the swapped arm")
+    poses=b.standing_rest(b.ROOT,mode,keys,lower,bind)
+    check(len(poses)==3 and all(len(arms)==len(keys) and len(legs)==len(lower) for arms,legs in poses),
+          "intact standing key count "+mode)
+    low=dict(zip(keys,poses[1][0]))
+    up=dict(zip(keys,poses[2][0]))
+    # A rifle tucks the trigger hand while the support wrist lowers.
+    check(low["nearHand"][4]<poses[0][0][keys.index("nearHand")][4] and
+          low["farHand"][5]>poses[0][0][keys.index("farHand")][5],"hands draw in "+mode)
+    check(poses[1][1]==poses[2][1],"breathing does not skate the legs "+mode)
+    check(abs(up["枪"][5]-low["枪"][5])>0.5,"gun breath "+mode)
+    if mode in ("手枪2","双枪"):
+        other=low["枪2" if mode=="双枪" else "枪"]
+        check(abs(low["farHand"][4]-other[4])<26 and other[4]-low["nearHand"][4]>100,
+              "far pistol follows the far wrist and clears the belt "+mode)
+    if mode in ("手枪","双枪"):
+        check(abs(low["枪"][4]-low["nearHand"][4])<5,"primary grip "+mode)
+    # XFL's first layer is frontmost. A downwards sweep crosses every near leg track.
+    def in_front(front,back):
+        check(max(map(direct.index,front))<min(map(direct.index,back)),
+              'front to back '+row['mode']+' '+str(front)+' before '+str(back))
+    near=('nearHand','nearFore','nearUpper','枪')
+    leg=('holsterPrimary','nearShin','nearFoot','nearThigh')
+    in_front(near,leg)
+    in_front(leg,('pelvis',))
+    in_front(('pelvis',),('body',))
+    in_front(('body',),('farUpper',))
+    if row['mode']=='双枪':
+        offhand=('farHand','farFore','枪2')
+        in_front(near+('head',),offhand)
+        in_front(offhand,leg)
+    else:
+        in_front(('body',),('farHand','farFore'))
     for role in ('nearHand','farHand','枪','holsterPrimary','holsterSecondary','nearShin','farFoot'):
         check(role in direct,'flat direct role '+role+' '+row['mode'])
     check(not any(p.get('name') in ('man2','upperBody','lowerBody') for p in candidate.iter(b.N+'DOMSymbolInstance')),'no added fixed-parent ancestry')
     check(sum(1 for s in candidate.iter(b.N+'script') if '_global.org.flashNight.arki.unit.UnitComponent.Routing.PersistentGunMan.initialize' in (s.text or ''))==1,'one first-frame adapter')
     guides=[l for l in b.layers(candidate) if l.get('name','').startswith('CFN107-author-')]
-    check(len(guides)==row['authorGuideCount'],'one empty guide per script-written upper track')
-    check(all(not list(g.iter(b.N+'Actionscript')) and all(p.get('libraryItemName')==b.GUIDE_SYMBOL
-        for p in g.iter(b.N+'DOMSymbolInstance')) for g in guides),'guides carry no paper doll or callbacks')
+    check(not guides and row["authorGuideCount"]==0, "no author guide reads")
+    check(row["reloadTracks"]==len(keys),"one sampled track per live part")
 cases.append({'name':'deterministic four source compositions and author contracts','status':'passed'})
 
 real_read=b.read_symbol

@@ -1774,5 +1774,146 @@ namespace CF7Launcher.Tests.Guardian
                 }
             }
         }
+
+        [Fact]
+        public void FastForward_HoldEnter_AdvancesAfterHoldDelayAndStopsOnRelease()
+        {
+            long now = 1000;
+            Vp vp = new Vp(1024, 576);
+            var verbs = new List<string>();
+            using (NativeDialogueWidget w = MakeWidget(vp))
+            {
+                w.TypingClock = () => now;
+                w.InputRequested = (f, v) => verbs.Add(v);
+                w.ShowFrame(Frame(rev: 1, text: "一二三四五六"));
+                FinishTyping(w);
+                Assert.False(w.WantsAnimationTick);
+                Assert.Equal(NativeDialogueWidget.HINT_DEFAULT, w.HintTextForTest);
+
+                w.SetFastForwardHeld(true);
+                Assert.True(w.FastForwardHeldForTest);
+                Assert.False(w.FastForwardActiveForTest);
+                Assert.True(w.WantsAnimationTick);
+
+                now += NativeDialogueWidget.FAST_FORWARD_HOLD_DELAY_MS - 1;
+                w.Tick(16);
+                Assert.Empty(verbs);
+                Assert.False(w.FastForwardActiveForTest);
+
+                now += 1;
+                w.Tick(16);
+                Assert.True(w.FastForwardActiveForTest);
+                Assert.Equal(NativeDialogueWidget.HINT_FAST_FORWARD, w.HintTextForTest);
+                Assert.Equal(new[] { "advance" }, verbs);
+
+                // 模拟下一句打字未完成：恢复默认打字速率后，第一次快进节拍补全打字，第二次节拍推进下一句
+                w.TypingIntervalMs = NativeDialogueWidget.DEFAULT_CHAR_MS;
+                w.ShowFrame(Frame(rev: 2, text: "下一句文本内容"));
+                Assert.True(w.FastForwardHeldForTest);
+                Assert.True(w.FastForwardActiveForTest);
+
+                now += NativeDialogueWidget.FAST_FORWARD_STEP_MS;
+                w.Tick(16);
+                Assert.True(w.TypingCompleteForTest);
+                Assert.Single(verbs);
+
+                now += NativeDialogueWidget.FAST_FORWARD_STEP_MS;
+                w.Tick(16);
+                Assert.Equal(new[] { "advance", "advance" }, verbs);
+
+                // 松手后停止快进并恢复提示与动画状态
+                w.SetFastForwardHeld(false);
+                Assert.False(w.FastForwardHeldForTest);
+                Assert.False(w.FastForwardActiveForTest);
+                Assert.Equal(NativeDialogueWidget.HINT_DEFAULT, w.HintTextForTest);
+                Assert.False(w.WantsAnimationTick);
+
+                now += NativeDialogueWidget.FAST_FORWARD_STEP_MS * 4;
+                w.Tick(16);
+                Assert.Equal(2, verbs.Count);
+            }
+        }
+
+        [Fact]
+        public void FastForward_AutoStops_OnBlockedChoice_Placeholder_Suppression_AndNewSession()
+        {
+            long now = 5000;
+            bool blocked = false;
+            Vp vp = new Vp(1024, 576);
+            using (NativeDialogueWidget w = MakeWidget(vp))
+            {
+                w.TypingClock = () => now;
+                w.FastForwardBlocked = () => blocked;
+                w.ShowFrame(Frame(rev: 1, text: "普通对白"));
+                w.SetFastForwardHeld(true);
+                Assert.True(w.FastForwardHeldForTest);
+
+                // 外部停闸（选项按钮/输入聚焦）→ 立刻停止
+                blocked = true;
+                now += 300;
+                w.Tick(16);
+                Assert.False(w.FastForwardHeldForTest);
+                Assert.False(w.FastForwardActiveForTest);
+                blocked = false;
+
+                // 占位行 → 立刻停止且提示切为仅 Esc
+                w.SetFastForwardHeld(true);
+                Assert.True(w.FastForwardHeldForTest);
+                var placeholder = Frame(rev: 2, text: "思索中");
+                placeholder.IsPlaceholder = true;
+                w.ShowFrame(placeholder);
+                Assert.False(w.FastForwardHeldForTest);
+                Assert.False(w.FastForwardActiveForTest);
+                Assert.Equal(NativeDialogueWidget.HINT_PLACEHOLDER, w.HintTextForTest);
+
+                // 宿主压隐 → 立刻停止
+                w.ShowFrame(Frame(rev: 3, text: "恢复对白"));
+                w.SetFastForwardHeld(true);
+                w.SetHostSuppressed(true);
+                Assert.False(w.FastForwardHeldForTest);
+                w.SetHostSuppressed(false);
+
+                // 切换新会话 → 立刻停止
+                w.SetFastForwardHeld(true);
+                w.ShowFrame(Frame(req: "nd:2", rev: 1, text: "新会话"));
+                Assert.False(w.FastForwardHeldForTest);
+                Assert.False(w.FastForwardActiveForTest);
+            }
+        }
+
+        [Fact]
+        public void HintFooter_RenderedInPanelBottomRight()
+        {
+            long now = 100;
+            Vp vp = new Vp(1024, 576);
+            using (NativeDialogueWidget w = MakeWidget(vp))
+            {
+                w.TypingClock = () => now;
+                w.ShowFrame(Frame(rev: 1, portrait: ""));
+                Rectangle hintBand = new Rectangle(680, 561, 206, 15);
+                using (Bitmap bDefault = new Bitmap(1024, 576))
+                using (Bitmap bFast = new Bitmap(1024, 576))
+                using (Bitmap bPlaceholder = new Bitmap(1024, 576))
+                {
+                    using (Graphics g1 = Graphics.FromImage(bDefault)) w.Paint(g1, 1f, new Point(0, 0));
+
+                    w.SetFastForwardHeld(true);
+                    now += NativeDialogueWidget.FAST_FORWARD_HOLD_DELAY_MS;
+                    w.Tick(16);
+                    Assert.True(w.FastForwardActiveForTest);
+                    using (Graphics g2 = Graphics.FromImage(bFast)) w.Paint(g2, 1f, new Point(0, 0));
+
+                    var placeholder = Frame(rev: 2, text: "思索中", portrait: "");
+                    placeholder.IsPlaceholder = true;
+                    w.ShowFrame(placeholder);
+                    using (Graphics g3 = Graphics.FromImage(bPlaceholder)) w.Paint(g3, 1f, new Point(0, 0));
+
+                    Assert.True(RegionsDiffer(bDefault, bFast, hintBand),
+                        "hint footer did not visually update when entering fast-forward state");
+                    Assert.True(RegionsDiffer(bDefault, bPlaceholder, hintBand),
+                        "hint footer did not visually update on placeholder line");
+                }
+            }
+        }
     }
 }

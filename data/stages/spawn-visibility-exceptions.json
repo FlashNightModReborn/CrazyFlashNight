@@ -2822,16 +2822,6 @@
       "review_status": "source-reviewed-native-pending"
     },
     {
-      "id": "7b653078f11762a7d6128827",
-      "fingerprint": "1296afe586e51a8dd103bd5da1d03ae0bbaf62b9f1e8a45f39fa8b5818b5f383",
-      "category": "start_fixed_visible",
-      "file": "data/stages/基地门口/超市废墟.xml",
-      "source": "/GameStage/SubStage[2]/Wave[1]/SubWave[1]/EnemyGroup[1]/Enemy[1]",
-      "substage": 1,
-      "reason": "冻结 main 已有的 Start 对白后首波显式固定点；保留作者坐标，待独立演出裁决和原生采样，非安全通过证明。",
-      "review_status": "source-reviewed-native-pending"
-    },
-    {
       "id": "5efbe1026b850c00f0ddc60e",
       "fingerprint": "729ed968830c113239d2fb4b69b005091b6de9c679cd49d59e7fe8c7a6d825de",
       "category": "start_fixed_visible",

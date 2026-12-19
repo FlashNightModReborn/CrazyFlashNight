@@ -5,8 +5,8 @@ import org.flashNight.arki.unit.UnitComponent.Dressup.DressupReferenceManager;
 
 /**
  * Four opt-in player firearm samples share this flat, bounded pose adapter.
- * The authored man timeline retains reload gates/commits/audio. In ordinary fire
- * each hand writes its own matrices, using the same math/recoil as Cowboy.
+ * One static native placement for both matrix-driven fire and reload.
+ * GunReloadDriver consumes the original animation curves and event positions.
  * No ammunition, RNG, cadence, inventory or independent gameplay timer lives here.
  */
 class org.flashNight.arki.unit.Action.Shoot.PersistentGunRig {
@@ -14,6 +14,7 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunRig {
     private var _man:MovieClip;
     private var _token:Object;
     private var _mode:String;
+    private var _transition:GunPoseTransition;
     private var _profile:Object;
     private var _posture:Object;
     private var _lower:Object;
@@ -27,7 +28,7 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunRig {
     private var _angles:Array;
     private var _fit:Object;
     private var _parts:Array;
-    private var _guideNames:Array;
+    private var _reload:GunReloadDriver;
     private var _skins:Array;
     private var _skinTokens:Array;
     private var _mouth:Object;
@@ -46,6 +47,17 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunRig {
     public function PersistentGunRig(unit:MovieClip, man:MovieClip, mode:String, token:Object) {
         _unit=unit; _man=man; _mode=mode; _token=token;
         _profile=PlayerGunPoseProfile.get(mode);
+        if (token.cowboy) {
+            var parts:Array=["nearHand","nearUpper","nearFore","枪","head","body","farHand","farFore","farUpper"];
+            if (mode=="双枪") parts.push("枪2");
+            var rack:Array=[];
+            for (var n:Number=0;n<parts.length;n++) {
+                var fixed:Matrix=man[parts[n]].transform.matrix;
+                rack.push([fixed.a,fixed.b,fixed.c,fixed.d,fixed.tx,fixed.ty]);
+            }
+            _profile={names:parts,bind:rack,keyboardAngles:_profile.keyboardAngles,
+                minAuthoredAngle:_profile.minAuthoredAngle,maxAuthoredAngle:_profile.maxAuthoredAngle,walkOffset:[0,0]};
+        }
         _posture=PlayerGunPoseProfile.posture(unit.__gunPoseProfile);
         // ShootCore's +/-30 projectile offset is not the artist's rack angle.
         // Retain each authored keyboard label, including dual off-hand asymmetry.
@@ -54,7 +66,7 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunRig {
         _lower=PlayerGunPoseProfile.lower();
         _legSolve={};
         _names=_profile.names; _bind=[]; _write=[]; _index={}; _lowerWrite=[];
-        _angles=[0,0]; _arms=[]; _fit={}; _parts=[]; _guideNames=[]; _skins=[]; _skinTokens=[];
+        _angles=[0,0]; _arms=[]; _fit={}; _parts=[]; _skins=[]; _skinTokens=[];
         _mouth={x:0,y:0}; _front={x:0,y:0}; _lastFrame=-1; _walkFrame=0;
         _wasReloading=false; _disposed=false; solves=samples=rejected=0;
         var i:Number; var row:Array;
@@ -62,7 +74,6 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunRig {
             row=_profile.bind[i];
             _bind[i]=new Matrix(row[0],row[1],row[2],row[3],row[4],row[5]);
             _write[i]=new Matrix(); _index[_names[i]]=i;
-            _guideNames[i]="__author_"+_names[i];
         }
         for (i=0;i<_lower.names.length;i++) _lowerWrite[i]=new Matrix();
         _arms[0]=makeArm("nearUpper","nearFore","nearHand");
@@ -70,18 +81,26 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunRig {
         var recoilProfile:Object = mode=="长枪"
             ? {kickBack:7,kickPitch:-1.2,maxBack:20,maxPitch:5,spring:0.25,damping:0.52}
             : {kickBack:5,kickPitch:-2,maxBack:15,maxPitch:7,spring:0.28,damping:0.5};
+        if (token.cowboy) recoilProfile={kickBack:1.6,kickPitch:-2,maxBack:4.5,maxPitch:7,spring:0.28,damping:0.5};
         _recoil=[new GunRecoilState(recoilProfile),new GunRecoilState(recoilProfile)];
         _basis={valid:false,token:token,item:null,pivotX:0,pivotY:0,boreOffset:0,bindBoreAngle:0,
             minAngle:_posture.minAngle,maxAngle:_posture.maxAngle};
         _probe={ready:false,token:token,advances:0,samples:0,solves:0,rejected:0,
             commits:0,projectiles:0,commitsMain:0,commitsSub:0,
-            guideCount:_names.length,guideReads:0,authorPoseWrites:0,fallbacks:0,lastAdvanceFrame:-1,
+            reloadSamples:0,fallbacks:0,lastAdvanceFrame:-1,
             profileName:unit.__gunPoseProfile=="compact" ? "compact" : "default",
             profileMinAngle:_posture.minAngle,profileMaxAngle:_posture.maxAngle};
         var spanX:Number=_arms[1].sx-_arms[0].sx;
         var spanY:Number=_arms[1].sy-_arms[0].sy;
         _basis.span=Math.sqrt(spanX*spanX+spanY*spanY);
+        _basis.pistol=mode!="长枪";
+        _basis.independent=mode=="双枪" || token.cowboy===true;
+        if (mode=="双枪") _basis.second={valid:false,token:token,item:null,span:_basis.span};
+        _transition=new GunPoseTransition(mode,_probe,token.cowboy ? _names : _names.concat(_lower.names),
+            token.cowboy ? _write : _write.concat(_lowerWrite));
         man.__gunAimBasis=_basis; man.__gunPoseProbe=_probe;
+        _reload=new GunReloadDriver(man,mode,token.cowboy===true,null);
+        man.射击许可标签=true;
         man.__unifiedGunRig=true;
         man.__persistentMovement = mode=="双枪" ? _root.主角函数.双枪行走状态机 : _root.主角函数.持枪行走状态机;
         var self:PersistentGunRig=this;
@@ -99,10 +118,12 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunRig {
         var hand:Matrix=_bind[_index[handName]];
         var ux:Number=fore.tx-upper.tx; var uy:Number=fore.ty-upper.ty;
         var lx:Number=hand.tx-fore.tx; var ly:Number=hand.ty-fore.ty;
+        // 双骨解按 (肩→腕) × (肩→肘) 选侧。仅长枪启用，其他枪态沿用原约定。
+        var bendSide:Number=_mode=="长枪" ? uy*lx-ux*ly : ux*ly-uy*lx;
         return {sx:upper.tx,sy:upper.ty,wx:hand.tx,wy:hand.ty,
             upper:Math.sqrt(ux*ux+uy*uy),lower:Math.sqrt(lx*lx+ly*ly),
             upperAngle:Math.atan2(uy,ux),lowerAngle:Math.atan2(ly,lx),
-            bend:ux*ly-uy*lx < 0 ? -1 : 1,
+            bend:bendSide < 0 ? -1 : 1,
             upperIndex:_index[upperName],foreIndex:_index[foreName],handIndex:_index[handName],
             solution:{},target:{},gunX:0,gunY:0,angle:0};
     }
@@ -117,7 +138,10 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunRig {
     public function dispose():Void {
         if (_disposed) return;
         _disposed=true;
+        _reload.dispose();
         // A late old onUnload must not remove hooks or refs installed by a new man.
+        if (_unit.__tacticalAimSession!=null && _unit.__tacticalAimSession.poseToken===_token)
+            TacticalAimController.suspend(_unit);
         if (_man.__gunPoseToken === _token) {
             delete _man.prepareStandardShotPose; delete _man.commitGunPoseShot;
             delete _man.startReloadPose; delete _man.cancelReloadPose;
@@ -139,8 +163,13 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunRig {
         _lastFrame=frame;
         // Existing player control authority is invoked with its original receiver
         // shape: this._parent is the unit. An accepted transition may retire us.
+        if (_token.cowboy) PersistentGunMan.readCowboyInput(_unit,_man);
         if (typeof _man.__persistentMovement=="function") _man.__persistentMovement();
         if (!live()) return;
+        if (_man.换弹标签) {
+            _reload.advance(frame);
+            if (!live()) return;
+        }
         if (_unit.状态==_mode+"行走") _walkFrame=(_walkFrame+(_unit.移动射击倒退 ? 21 : 1))%22;
         else _walkFrame=0;
         GunRecoilState(_recoil[0]).advance(frame,false);
@@ -150,7 +179,7 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunRig {
         if (!_unit.动作A && !_unit.主手射击中) _angles[0]=0;
         if (!_unit.动作B && !_unit.副手射击中) _angles[1]=0;
         syncPose();
-        if (_mode=="长枪" && _unit.__tacticalAimSession!=null && _unit.__tacticalAimSession.trigger && _probe.ready)
+        if (_unit.__tacticalAimSession!=null && (_unit.__tacticalAimSession.trigger || _unit.__tacticalAimSession.secondary) && _probe.ready)
             TacticalAimController.driveMouse(_unit,_man);
     }
 
@@ -190,17 +219,18 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunRig {
     public function startReload(label:String):Void {
         if (!live()) return;
         _wasReloading=true;
+        _transition.enterReload();
         _basis.valid=false; _probe.ready=false;
         GunRecoilState(_recoil[0]).reset(); GunRecoilState(_recoil[1]).reset();
-        _man.gotoAndPlay(label);
+        _reload.start(label);
     }
 
     public function cancelReload():Void {
         if (!live()) return;
-        _wasReloading=false; _angles[0]=_angles[1]=0;
-        // The shared reload authority has already revoked its own generation.
-        // Jump last; the next prepare/tick rebinds current named placements.
-        _man.gotoAndStop("空闲");
+        _reload.stop();
+        _wasReloading=false;
+        _angles[0]=_angles[1]=0;
+        _transition.leaveReload(Number(_root.帧计时器.当前帧数));
     }
 
     private function stagePart(index:Number,originX:Number,originY:Number,targetX:Number,targetY:Number,angle:Number):Boolean {
@@ -227,7 +257,9 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunRig {
 
     private function solveArm(hand:Number,shiftX:Number,shiftY:Number):Boolean {
         var arm:Object=_arms[hand]; var t:Object=arm.target; var out:Object=arm.solution;
-        if (!GunPoseMath.solveTwoBone(out,t.sx,t.sy,t.wx+shiftX,t.wy+shiftY,arm.upper,arm.lower,arm.bend)) return false;
+        if (!GunPoseMath.solveTwoBone(out,t.sx,t.sy,t.wx+shiftX,t.wy+shiftY,arm.upper,arm.lower,
+                (_mode!="长枪" && (hand==1 && _mode=="双枪" ? _basis.second.plan : _basis.plan)!=null)
+                    ? -arm.bend : arm.bend)) return false;
         if (!out.reachable) return false;
         return stagePart(arm.upperIndex,arm.sx,arm.sy,t.sx,t.sy,out.upperAngle-arm.upperAngle)
             && stagePart(arm.foreIndex,_bind[arm.foreIndex].tx,_bind[arm.foreIndex].ty,out.elbowX,out.elbowY,out.lowerAngle-arm.lowerAngle)
@@ -244,6 +276,7 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunRig {
             _parts[i]=part;
         }
         var hands:Number=_mode=="双枪" ? 2 : 1;
+        if (hands==2) _basis.second.valid=false;
         for (i=0;i<hands;i++) {
             var slot:String=_mode=="双枪" ? (i==0 ? "手枪" : "手枪2") : _mode;
             var gun:MovieClip=_parts[_index[i==0 ? "枪" : "枪2"]];
@@ -258,42 +291,52 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunRig {
                 _skins[i]=skin; _skinTokens[i]=skin.__dressupPlacementIdentity;
                 GunRecoilState(_recoil[i]).reset();
             }
-            if (_mode=="长枪") {
-                // Read current mechanical muzzle in gun-local coordinates, then
-                // apply the immutable bind rack. Current aim/recoil is cancelled.
+            {
+                var basis:Object=i==0 ? _basis : _basis.second;
                 _mouth.x=0;_mouth.y=0;
                 tip.localToGlobal(_mouth);gun.globalToLocal(_mouth);
                 _front.x=tip._x+256;_front.y=tip._y;
                 skin.localToGlobal(_front);gun.globalToLocal(_front);
-                var bind:Matrix=_bind[_index["枪"]];
+                var bind:Matrix=_bind[_index[i==0 ? "枪" : "枪2"]];
                 var mx:Number=bind.a*_mouth.x+bind.c*_mouth.y+bind.tx;
                 var my:Number=bind.b*_mouth.x+bind.d*_mouth.y+bind.ty;
                 var bx:Number=bind.a*(_front.x-_mouth.x)+bind.c*(_front.y-_mouth.y);
                 var by:Number=bind.b*(_front.x-_mouth.x)+bind.d*(_front.y-_mouth.y);
                 var norm:Number=Math.sqrt(bx*bx+by*by);
                 if (!(norm>0.00001) || (mx-mx)!=0 || (my-my)!=0 || (norm-norm)!=0) return false;
-                _basis.pivotX=_arms[0].sx+dx;_basis.pivotY=_arms[0].sy+dy;
-                _basis.boreOffset=(bx*(my-_arms[0].sy)-by*(mx-_arms[0].sx))/norm;
-                _basis.bindBoreAngle=Math.atan2(by,bx);
-                _basis.lengthAlong=(bx*(mx-_arms[0].sx)+by*(my-_arms[0].sy))/norm;
-                _basis.item=_unit.长枪;_basis.valid=true;
+                basis.pivotX=_arms[i].sx+dx;basis.pivotY=_arms[i].sy+dy;
+                basis.boreOffset=(bx*(my-_arms[i].sy)-by*(mx-_arms[i].sx))/norm;
+                basis.bindBoreAngle=Math.atan2(by,bx);
+                basis.lengthAlong=(bx*(mx-_arms[i].sx)+by*(my-_arms[i].sy))/norm;
+                basis.item=_unit[slot];basis.valid=true;
             }
         }
         return true;
     }
 
-    private function renderLower():Void {
+    private function stageLower(stance:Array):Void {
         var walk:Boolean=_unit.状态==_mode+"行走";
         var count:Number=_lower.names.length;
         for (var i:Number=0;i<count;i++) {
-            var clip:MovieClip=_man[_lower.names[i]];
-            if (clip == null || clip._parent !== _man) continue;
             var row:Array=walk ? _lower.walk[i][_walkFrame]
-                : (_unit.格斗架势 === false ? _lower.rest[i] : _lower.bind[i]);
+                : (stance!=null ? stance[i] : _lower.bind[i]);
             var out:Matrix=_lowerWrite[i];
             out.a=row[0];out.b=row[1];out.c=row[2];out.d=row[3];out.tx=row[4];out.ty=row[5];
-            clip.transform.matrix=out;
         }
+    }
+
+    private function commitLower():Void {
+        for (var i:Number=0;i<_lower.names.length;i++) {
+            var clip:MovieClip=_man[_lower.names[i]];
+            if (clip!=null && clip._parent===_man) clip.transform.matrix=_lowerWrite[i];
+        }
+    }
+
+    private function commitPose():Void {
+        _transition.apply();
+        if (!_token.cowboy) commitLower();
+        for (var i:Number=0;i<_names.length;i++) _parts[i].transform.matrix=_write[i];
+        _probe.ready=true;
     }
 
     /** Compress the standing stance from fresh authored leg rows. Keep both feet planted. */
@@ -309,110 +352,168 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunRig {
                 sqrt(ux*ux+uy*uy),sqrt(lx*lx+ly*ly),ux*ly-uy*lx<0 ? -1 : 1) || !solved.reachable) return;
         GunPoseMath.writeDelta(thigh,thigh,thigh.tx,thigh.ty,thigh.tx,thigh.ty+drop,solved.upperAngle-atan(uy,ux));
         GunPoseMath.writeDelta(shin,shin,shin.tx,shin.ty,solved.elbowX,solved.elbowY,solved.lowerAngle-atan(ly,lx));
-        _man[_lower.names[thighIndex]].transform.matrix=thigh;
-        _man[_lower.names[shinIndex]].transform.matrix=shin;
     }
 
-    /** Read only empty author guides; native frame scripts retain reload authority.
-     * 11--13 native transform.matrix reads per reload sample; their allocation
-     * and timing cost needs FP20 measurement rather than a JS-port estimate.
-     * Stage every track before writing any part; missing guide safely exits pilot.
-     */
-    private function renderAuthorReload():Boolean {
+    private function renderReload():Boolean {
         var moving:Boolean=_unit.状态==_mode+"行走";
         var dx:Number=moving ? _profile.walkOffset[0] : 0;
         var dy:Number=moving ? _profile.walkOffset[1] : 0;
+        if (!_reload.sample(_write,dx,dy)) return false;
         for (var i:Number=0;i<_names.length;i++) {
             var part:MovieClip=_man[_names[i]];
-            var guide:MovieClip=_man[_guideNames[i]];
-            if (part == null || part._parent !== _man || guide == null || guide._parent !== _man) return false;
-            var authored:Matrix=guide.transform.matrix;
-            _probe.guideReads++;
-            if (!GunPoseMath.writeDelta(_write[i],authored,0,0,dx,dy,0)) return false;
+            if (part==null || part._parent!==_man) return false;
             _parts[i]=part;
         }
+        if (_token.cowboy) {
+            // The revolvers turn about their wrists, including fractional turns.
+            for (var h:Number=0;h<(_mode=="双枪" ? 2 : 1);h++) {
+                var gun:Matrix=_write[_index[h==0 ? "枪" : "枪2"]];
+                var wrist:Matrix=_write[h==0 ? _index.nearHand : _index.farHand];
+                gun.tx=wrist.tx+6*gun.a;
+                gun.ty=wrist.ty+6*gun.b;
+            }
+        } else stageLower(null);
+        _transition.sampleReload(_reload.elapsed);
+        if (!_token.cowboy) commitLower();
         for (i=0;i<_names.length;i++) _parts[i].transform.matrix=_write[i];
-        _probe.authorPoseWrites++;
+        _probe.reloadSamples++;
         return true;
     }
 
-    private function hasAuthorGuides():Boolean {
-        for (var i:Number=0;i<_guideNames.length;i++) {
-            var guide:MovieClip=_man[_guideNames[i]];
-            if (guide == null || guide._parent !== _man) return false;
+    // The cowboy's own bind has a relaxed empty arm in single mode. Rotate
+    // each occupied hand and its gun together about its own shoulder.
+    private function relaxCowboyArm(hand:Number, angle:Number, lift:Number, armed:Boolean):Boolean {
+        var arm:Object=_arms[hand];
+        var x:Number=arm.sx;var y:Number=arm.sy;
+        return stagePart(arm.upperIndex,x,y,x,y+lift,angle)
+            && stagePart(arm.foreIndex,x,y,x,y+lift,angle)
+            && stagePart(arm.handIndex,x,y,x,y+lift,angle)
+            && (!armed || stagePart(_index[hand==0 ? "枪" : "枪2"],x,y,x,y+lift,angle));
+    }
+
+    private function renderStandingRest(breath:Number):Boolean {
+        var i:Number;
+        if (_token.cowboy) {
+            var lift:Number=-0.85*breath;
+            var dual:Boolean=_mode=="双枪";
+            if (!relaxCowboyArm(0,1.45,lift,true)
+                    || !relaxCowboyArm(1,dual ? 1.07 : 0,lift,dual)
+                    || !stagePart(_index.body,0,0,0,lift,0)
+                    || !stagePart(_index.head,0,0,0,lift*0.65,0)) return false;
+        } else {
+            // Read the intact stand, including the handoff to the far wrist
+            // in 手枪2. Neither its equipped slot nor the live skin changes.
+            var pose:Array=_profile.relax[1];
+            var inhale:Array=_profile.relax[2][0];
+            for (i=0;i<_names.length;i++) {
+                var row:Array=pose[0][i];
+                var m:Matrix=_write[i];
+                m.a=row[0];m.b=row[1];m.c=row[2];m.d=row[3];m.tx=row[4];m.ty=row[5]+(inhale[i][5]-row[5])*breath;
+            }
+            _write[_index.head].ty-=1.4*breath;
+            stageLower(pose[1]);
         }
+        commitPose();
+        _basis.appliedAngle=0;
+        if (_mode=="双枪") _basis.second.appliedAngle=0;
+        _basis.reachShiftX=_basis.reachShiftY=0;
         return true;
     }
 
     public function syncPose():Void {
         if (!live() || _root.暂停 === true) {_basis.valid=false;_probe.ready=false;return;}
-        renderLower();
-        var reload:Boolean=_man.换弹标签 || _man.reloadFrameControlActive || _man.reloadFrameControlRequest;
-        if (reload) {
-            if (!_wasReloading) {GunRecoilState(_recoil[0]).reset();GunRecoilState(_recoil[1]).reset();}
-            _wasReloading=true;_basis.valid=false;_probe.ready=false;
-            if (!renderAuthorReload()) {
+        if (_man.换弹标签) {
+            _basis.valid=false;_probe.ready=false;
+            if (_basis.second!=null) _basis.second.valid=false;
+            if (!renderReload()) {
                 rejectPose();_probe.fallbacks++;
                 PersistentGunMan.fallback(_unit,_token);
             }
             return;
         }
-        if (_wasReloading) {_wasReloading=false;_angles[0]=_angles[1]=0;}
+        if (_wasReloading) cancelReload();
         var moving:Boolean=_unit.状态==_mode+"行走";
         var dx:Number=moving ? _profile.walkOffset[0] : 0;
         var dy:Number=moving ? _profile.walkOffset[1] : 0;
         if (!bindCurrentParts(dx,dy)) {rejectPose();return;}
-        if (!hasAuthorGuides()) {
-            rejectPose();_probe.fallbacks++;
-            PersistentGunMan.fallback(_unit,_token);
+        var mainAngle:Number=_angles[0]; var subAngle:Number=_angles[1];
+        var dual:Boolean=_mode=="双枪";
+        var sampled:Number=TacticalAimController.sampleAngle(_unit,_man,dual ? "手枪" : _mode);
+        if (_transition.begin(Number(_root.帧计时器.当前帧数),_unit,_basis.preparing)) {
+            if (!renderStandingRest(_transition.breath)) rejectPose();
             return;
         }
-        var mainAngle:Number=_angles[0]; var subAngle:Number=_angles[1];
-        if (_mode=="长枪") {
-            var sampled:Number=TacticalAimController.sampleAngle(_unit,_man,"长枪");
-            if ((sampled-sampled)==0) mainAngle=sampled;
-        }
-        var plan:Object=_basis.plan;
+        if (!_token.cowboy) stageLower(null);
+        if ((sampled-sampled)==0) mainAngle=sampled;
+        var first:Object=_basis.independent ? _basis.plan : null;
+        var second:Object=dual ? _basis.second.plan : null;
+        var plan:Object=_basis.independent ? null : _basis.plan;
+        if (second!=null) subAngle=second.angle;
         var drop:Number=plan!=null && plan.dy>0 && !moving ? plan.dy*0.8 : 0;
-        if (plan==null) {
+        if (plan==null && first==null) {
             if (mainAngle<_posture.minAngle) mainAngle=_posture.minAngle;
             else if (mainAngle>_posture.maxAngle) mainAngle=_posture.maxAngle;
         }
-        if (subAngle<_posture.minAngle) subAngle=_posture.minAngle;
-        else if (subAngle>_posture.maxAngle) subAngle=_posture.maxAngle;
+        if (second==null) {
+            if (subAngle<_posture.minAngle) subAngle=_posture.minAngle;
+            else if (subAngle>_posture.maxAngle) subAngle=_posture.maxAngle;
+        }
         var r0:GunRecoilState=_recoil[0]; var r1:GunRecoilState=_recoil[1];
         var rad:Number=0.0174532925199433;
-        var a0:Number=(mainAngle+(plan!=null && _basis.preparing ? 0 : r0.pitch))*rad;
-        var a1:Number=_mode=="双枪" ? (subAngle+r1.pitch)*rad : a0;
+        var a0:Number=(mainAngle+((plan!=null || first!=null) && _basis.preparing ? 0 : r0.pitch))*rad;
+        var a1:Number=_mode=="双枪" ? (subAngle+(second!=null && _basis.preparing ? 0 : r1.pitch))*rad : a0;
         var back:Number=r0.back;
         var bx:Number=0; var by:Number=0;
+        var otherBack:Number=r1.back;
+        var bx2:Number=0; var by2:Number=0;
         if (plan!=null) {
             dx+=plan.dx;dy+=plan.dy;
             // Kick and tuck travel along the bore. Both grips share this translation.
             bx=-(back+plan.tuck)*plan.cos;
             by=-(back+plan.tuck)*plan.sin;
             back=0;
-        } else dx-=(_mode=="双枪" ? r0.back+r1.back : r0.back)*_posture.bodyFollow;
+        } else if (first!=null || second!=null) {
+            if (first!=null) {
+                bx=-(back+first.tuck)*first.cos; by=-(back+first.tuck)*first.sin; back=0;
+            }
+            if (second!=null) {
+                bx2=-(otherBack+second.tuck)*second.cos; by2=-(otherBack+second.tuck)*second.sin; otherBack=0;
+            }
+        } else dx-=(dual ? r0.back+r1.back : r0.back)*_posture.bodyFollow;
         // Stage the complete upper pose before any display-list write. A failed
         // secondary arm retains the whole last pose and revokes firing readiness.
         for (var i:Number=0;i<_names.length;i++) {
             if (!stagePart(i,0,0,dx,dy,0)) {rejectPose();return;}
         }
         var near:Object=_arms[0]; var far:Object=_arms[1];
+        var torsoLean:Number=plan==null ? 0 : plan.lean;
+        if (_basis.pistol && torsoLean>0) {
+            // A braced pistol can pull the shoulder back across the belt to
+            // align a vertical bore. Follow that displacement with the torso
+            // only. The two grip targets and muzzle keep their solved pose.
+            var waist:Matrix=_bind[_index.pelvis];
+            var follow:Number=Math.atan2(plan.dx,waist.ty-near.sy);
+            torsoLean=Math.max(-torsoLean,Math.min(torsoLean,follow));
+        }
         targetArm(0,a0,back,dx,dy,near.sx,near.sy);
-        targetArm(1,a1,_mode=="双枪" ? r1.back : back,dx,dy,
+        if (_token.cowboy && !dual) targetArm(1,0,0,dx,dy,far.sx,far.sy);
+        else targetArm(1,a1,dual ? otherBack : back,dx,dy,
             _mode=="双枪" ? far.sx : near.sx,_mode=="双枪" ? far.sy : near.sy);
         if (plan!=null) {
             GunPoseMath.turnSocket(far.target,near.sx+dx,near.sy+dy,plan.turn);
             near.target.wx+=bx; near.target.wy+=by;
             far.target.wx+=bx; far.target.wy+=by;
-            if (!stagePart(_index.body,near.sx,near.sy,near.sx+dx,near.sy+dy,plan.lean)
-                    || !stagePart(_index.backBlade,near.sx,near.sy,near.sx+dx,near.sy+dy,plan.lean)
-                    || !stagePart(_index.pelvis,0,0,dx-plan.dx,dy-plan.dy+drop,plan.lean*0.15)) {rejectPose();return;}
+            if (!stagePart(_index.body,near.sx,near.sy,near.sx+dx,near.sy+dy,torsoLean)
+                    || !stagePart(_index.backBlade,near.sx,near.sy,near.sx+dx,near.sy+dy,torsoLean)
+                    || !stagePart(_index.pelvis,0,0,dx-plan.dx,dy-plan.dy+drop,torsoLean*0.15)) {rejectPose();return;}
+        }
+        if (_basis.independent) {
+            near.target.wx+=bx; near.target.wy+=by;
+            far.target.wx+=bx2; far.target.wy+=by2;
         }
         var sx:Number=0;var sy:Number=0;
         // One held long gun / braced pistol has one rigid transform and two grips.
-        if (_mode!="双枪") {
+        if (!_basis.independent) {
             if (!GunPoseMath.fitSharedGrip(_fit,near.target,far.target)) {rejectPose();return;}
             sx=_fit.dx;sy=_fit.dy;
         }
@@ -420,24 +521,24 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunRig {
         var pivotX:Number=near.sx;var pivotY:Number=near.sy;
         if (!stagePart(_index["枪"],pivotX,pivotY,pivotX-back*Math.cos(a0)+dx+bx+sx,pivotY-back*Math.sin(a0)+dy+by+sy,a0)) {rejectPose();return;}
         if (_mode=="双枪") {
-            if (!stagePart(_index["枪2"],far.sx,far.sy,far.sx-r1.back*Math.cos(a1)+dx,far.sy-r1.back*Math.sin(a1)+dy,a1)) {rejectPose();return;}
+            if (!stagePart(_index["枪2"],far.sx,far.sy,far.sx-otherBack*Math.cos(a1)+dx+bx2,far.sy-otherBack*Math.sin(a1)+dy+by2,a1)) {rejectPose();return;}
         }
         var head:Matrix=_bind[_index.head];
         var hx:Number=head.tx+dx; var hy:Number=head.ty+dy;
         if (plan!=null) {
-            if (!stagePart(_index.head,near.sx,near.sy,near.sx+dx,near.sy+dy,plan.lean)) {rejectPose();return;}
+            if (!stagePart(_index.head,near.sx,near.sy,near.sx+dx,near.sy+dy,torsoLean)) {rejectPose();return;}
             hx=_write[_index.head].tx; hy=_write[_index.head].ty;
         }
-        if (!stagePart(_index.head,head.tx,head.ty,hx,hy,mainAngle*rad*_posture.headFollow+(plan==null ? 0 : plan.lean))) {rejectPose();return;}
+        if (!stagePart(_index.head,head.tx,head.ty,hx,hy,mainAngle*rad*_posture.headFollow+torsoLean)) {rejectPose();return;}
         if (drop>0.001) {
             // PlayerGunPoseProfile.lower order: near shin/foot/thigh then far shin/foot/thigh.
             bendLeg(3,1,2,drop);
             bendLeg(6,4,5,drop);
         }
         _basis.appliedAngle=a0/rad;
+        if (dual) _basis.second.appliedAngle=a1/rad;
         _basis.reachShiftX=sx;_basis.reachShiftY=sy;
-        for (i=0;i<_names.length;i++) _parts[i].transform.matrix=_write[i];
-        _probe.ready=true;
+        commitPose();
         solves++;
         _probe.solves=solves;_probe.rejected=rejected;
     }

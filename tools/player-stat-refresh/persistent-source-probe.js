@@ -11,7 +11,13 @@ function persistentFixture(source) {
     const projection = source.methods(PROJECTION,['numericSourceRef','numericSourceSignature','readState','slotIndex','valueToken','modifierToken','stringToken'],
         {STATE_KEY:'__runtimeEquipmentProjectionV1',STATE_VERSION:1,SLOT_KEYS:Object.keys(f.globals.equipmentKeys)});
     f.globals.RuntimeEquipmentProjection = projection;
+    const crit = 'scripts/类定义/org/flashNight/arki/component/Damage/CritResolver.as';
+    f.globals.CritResolver = source.methods(crit,
+        ['fromConfig','makeRateCrit','makeFullHpCrit','makeFullHpWithFallbackCrit'],
+        {DEFAULT_MULTIPLIER:Number(source.read(crit).text.match(/DEFAULT_MULTIPLIER:Number\s*=\s*([0-9.]+)/)[1])});
     f.globals.SetEffectController = source.methods(SET,['projectStaticResistance','calculateAdditiveResistance','isFiniteNumber']);
+    f.globals.SilenceStrategyFactory = source.methods(
+        'scripts/类定义/org/flashNight/arki/unit/UnitComponent/Aggro/SilenceStrategyFactory.as', ['create']);
     f.globals.projectionFaultForTests = undefined;
     const names = ['copyNumericInput','recordNumericSource','readNumericSources','lonerContribution','buildPersistentSnapshot',
         'projectKnownModeInputs','calculateMusicMode','calculateDominatorMode',

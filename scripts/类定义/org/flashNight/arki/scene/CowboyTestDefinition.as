@@ -1,4 +1,4 @@
-﻿/** 主角牛仔长枪测试关卡的本地定义（通过情报「牛仔的笔记本」进入）。 */
+﻿/** 牛仔四枪态旅程的本地定义（通过情报「牛仔的笔记本」进入）。 */
 class org.flashNight.arki.scene.CowboyTestDefinition {
     private static var _data:Object;
     private static var _loading:Boolean = false;
@@ -35,6 +35,10 @@ class org.flashNight.arki.scene.CowboyTestDefinition {
                 || typeof data.actor.longGun != "string" || data.actor.longGun.length == 0
                 || typeof data.actor.ammoName != "string" || data.actor.ammoName.length == 0
                 || !integer(data.actor.ammoCount, 1, 99)
+                || typeof data.actor.pistol != "string" || data.actor.pistol.length == 0
+                || typeof data.actor.pistolAmmo != "string" || data.actor.pistolAmmo.length == 0
+                || !integer(data.actor.pistolAmmoCount, 1, 99)
+                || !integer(data.actor.scopeLevel, 1, 10)
                 || !(data.stages instanceof Array) || data.stages.length == 0 || data.stages.length > 4) return false;
         for (var s:Number = 0; s < data.stages.length; s++) {
             var stage:Object = data.stages[s];
@@ -68,14 +72,14 @@ class org.flashNight.arki.scene.CowboyTestDefinition {
         _root.转场景数据 = [0, 0, "长枪"];
         _root.物品栏.装备栏.add("长枪", org.flashNight.arki.item.BaseItem.create(cowboyActor.longGun, 1));
         _root.物品栏.背包.add("0", org.flashNight.arki.item.BaseItem.create(cowboyActor.ammoName, cowboyActor.ammoCount));
-        // The book has a fresh player inventory and skill domain. Never edit its origin snapshot.
-        if (run!=null && run.bookId==="cowboy-test" && run.debug===true && run.outcome==="active"
-                && run.slot===_root.savePath && String(run.slot).indexOf("bookrun_")==0
-                && (run.originSlot==="cf7_agent_cfn107_wide" || run.originSlot==="cf7_agent_cfn107_mouse"
-                    || run.originSlot==="cf7_agent_cfn107_auto")) {
-            _root.主角技能表[0]=["战术目镜",10,true,_root.技能表对象.战术目镜.Type,true];
-            _root.快捷技能栏2="战术目镜";
-            _root.重建主角被动技能领域();
-        }
+        // 仅为全新牛仔旅程初始化临时装备和技能。两把左轮必须各有独立的弹量对象。
+        if (run == null || run.bookId !== "cowboy-test" || run.outcome !== "active"
+                || run.slot !== _root.savePath || String(run.slot).indexOf("bookrun_") != 0) return;
+        _root.物品栏.装备栏.add("手枪", org.flashNight.arki.item.BaseItem.create(cowboyActor.pistol, 1));
+        _root.物品栏.装备栏.add("手枪2", org.flashNight.arki.item.BaseItem.create(cowboyActor.pistol, 1));
+        _root.物品栏.背包.add("1", org.flashNight.arki.item.BaseItem.create(cowboyActor.pistolAmmo, cowboyActor.pistolAmmoCount));
+        _root.主角技能表[0] = ["战术目镜", cowboyActor.scopeLevel, true, _root.技能表对象.战术目镜.Type, true];
+        _root.快捷技能栏2 = "战术目镜";
+        _root.重建主角被动技能领域();
     }
 }

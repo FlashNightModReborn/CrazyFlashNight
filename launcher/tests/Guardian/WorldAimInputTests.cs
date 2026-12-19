@@ -15,7 +15,14 @@ public sealed class WorldAimInputTests
     private sealed class AimSink : IWorldPointerSink
     {
         internal int Sends;
-        public PointerPostStatus Send(in PointerPacket packet, Point point) { Sends++; return PointerPostStatus.Posted; }
+        internal int RightEdges, RightFlags;
+        public PointerPostStatus Send(in PointerPacket packet, Point point)
+        {
+            Sends++;
+            if (packet.Message is 0x204 or 0x205) RightEdges++;
+            if ((packet.Flags & 2) != 0) RightFlags++;
+            return PointerPostStatus.Posted;
+        }
         public bool RaiseMinEpoch(uint epoch) => true;
         public long EndpointConsumedSeq => 0;
     }
@@ -86,6 +93,186 @@ public sealed class WorldAimInputTests
         Assert.Equal(length, fields.Length);
         Assert.Equal("WorldAim", fields[1]);
         return fields;
+    }
+
+    private static string PollBoth(SessionInputAuthority input, int request, int scope = 1)
+    {
+        Assert.True(input.Receive(1, Request(input, request, scope) + "|LR1"));
+        return string.Join("/", Reply(input, 16)[13..]);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void BothButtonsKeepIndependentGesturesAndDoNotLeakFlashContextMenu(bool rightFirst)
+    {
+        var input = Game();
+        string keys = input.AdmittedHex;
+        using var source = new Form { ClientSize = new Size(1024, 576) };
+        var sink = new AimSink();
+        using var surface = new WorldCompositionSurface(() => source.Handle, sink, physicalButtons: () => 0);
+        surface.ClientSize = new Size(1024, 576);
+        surface.BindPassiveInput(input, () => true);
+        surface.Show();
+        var p = surface.PointToScreen(new Point(400, 240));
+        int request = 0;
+        void Check(int message, string expected) {
+            surface.IntakePointer(message, p, 0);
+            surface.Drain();
+            Assert.Equal(expected, PollBoth(input, ++request));
+        }
+        Assert.Equal("0/0/0", PollBoth(input, ++request));
+        Check(rightFirst ? 0x204 : 0x201, rightFirst ? "0/1/2" : "1/0/2");
+        Check(rightFirst ? 0x201 : 0x204, "1/1/2");
+        Check(0x200, "1/1/2");
+        Check(rightFirst ? 0x205 : 0x202, rightFirst ? "1/0/2" : "0/1/2");
+        Check(rightFirst ? 0x202 : 0x205, "0/0/2");
+        Assert.Equal(0, sink.RightEdges);
+        Assert.Equal(0, sink.RightFlags);
+        input.ConfigureWorldAim("left", "fire", true);
+        Check(0x201, "1/0/1");
+        Check(0x202, "0/0/1");
+        Check(0x204, "0/0/0");
+        Check(0x205, "0/0/0");
+        Assert.Equal(2, sink.RightEdges);
+        Assert.Equal(keys, input.AdmittedHex);
+    }
+
+    [Theory]
+    [InlineData(0x201, 0x202, 1, "1/0/2")]
+    [InlineData(0x204, 0x205, 2, "0/1/2")]
+    public void ReleaseBetweenPollAndWriterPreservesExactlyOnePress(int down, int up, int bit, string value)
+    {
+        var input = Game();
+        var p = new Point(5100, 6100);
+        Assert.Equal("0/0/0", PollBoth(input, 1));
+        input.ObserveWorldAimPacket(p, down, bit, 1);
+        Assert.True(input.Receive(1, Request(input, 2) + "|LR1"));
+        input.ObserveWorldAimPacket(p, up, 0, 1);
+        Assert.Equal(value, string.Join("/", Reply(input, 16)[13..]));
+        Assert.Equal("0/0/2", PollBoth(input, 3));
+        Assert.False(input.TryTakeOutput(out _));
+
+        // A true revocation still cancels an unsent press, even after Up.
+        input.ObserveWorldAimPacket(p, down, bit, 2);
+        Assert.True(input.Receive(1, Request(input, 4) + "|LR1"));
+        input.ObserveWorldAimPacket(p, up, 0, 2);
+        input.InvalidateWorldAim();
+        Assert.Equal("0", Reply(input, 16)[10]);
+        Assert.Equal("0/0/0", PollBoth(input, 5));
+    }
+
+    [Fact]
+    public void IdleReplacesPendingAimAndRepeatedCompositorRefreshCannotRearm()
+    {
+        var input=Game();
+        var p=new Point(130,240);
+        input.ObserveCursorPosition(p);
+        PollBoth(input,1);
+        input.ObserveWorldAimPacket(p,0x200,0,0);
+        Assert.True(input.Receive(1, Request(input,2)+"|LR1"));
+        Assert.True(input.TryIdleWorldAim());
+        Assert.Equal("0",Reply(input,16)[10]);
+        Assert.True(input.WantsWorldAimRight);
+        input.ObserveCursorPosition(p);
+        input.ObserveWorldAimPacket(new Point(420,230),0x200,0,0);
+        Assert.Equal("0/0/0",PollBoth(input,3));
+        input.ObserveCursorPosition(new Point(131,240));
+        input.ObserveWorldAimPacket(p,0x200,0,0);
+        Assert.Equal("0/0/2",PollBoth(input,4));
+    }
+
+    [Theory]
+    [InlineData(0x201,0x202,1,"1/0/2","2/0/2")]
+    [InlineData(0x204,0x205,2,"0/1/2","0/2/2")]
+    public void FirstStationaryClickWakesAndAdmittedHoldDefersIdle(int down,int up,int bit,string held,string tap)
+    {
+        var input=Game();
+        var p=new Point(1000,2000);
+        PollBoth(input,1);
+        Assert.True(input.TryIdleWorldAim());
+        input.ObserveWorldAimPacket(p,down,bit,3);
+        Assert.False(input.TryIdleWorldAim());
+        Assert.Equal(held,PollBoth(input,2));
+        input.ObserveWorldAimPacket(p,0x200,bit,3);
+        Assert.False(input.TryIdleWorldAim());
+        Assert.Equal(held,PollBoth(input,3));
+        input.ObserveWorldAimPacket(p,up,0,3);
+        Assert.True(input.TryIdleWorldAim());
+        Assert.Equal("0/0/0",PollBoth(input,4));
+        input.ObserveWorldAimPacket(p,down,bit,4);
+        input.ObserveWorldAimPacket(p,up,0,4);
+        Assert.False(input.TryIdleWorldAim());
+        Assert.Equal(tap,PollBoth(input,5));
+        Assert.Equal("0/0/2",PollBoth(input,6));
+    }
+
+    [Fact]
+    public void RegularReleaseCannotEraseADeliveredPressInTheSameFlashFrame()
+    {
+        var input=Game();
+        var p=new Point(700,900);
+        PollBoth(input, 1);
+        input.ObserveWorldAimPacket(p, 0x201, 1, 1);
+        Assert.Equal("1/0/2", PollBoth(input, 2));
+        input.ObserveWorldAimPacket(p, 0x202, 0, 1);
+        Assert.False(input.TryTakeOutput(out _));
+        Assert.Equal("0/0/2", PollBoth(input, 3));
+        input.ObserveWorldAimPacket(p, 0x200, 1, 1);
+        Assert.Equal("0/0/0", PollBoth(input, 4));
+    }
+
+    [Fact]
+    public void RightTapCanOverlapHeldLeftAndSettingsAndScopeRequireNewPress()
+    {
+        var input = Game();
+        var p = new Point(5000, 6000);
+        Assert.False(input.Receive(1, Request(input, 1) + "|LR2"));
+        Assert.Equal("0/0/0", PollBoth(input, 1));
+        input.ObserveWorldAimPacket(p, 0x201, 1, 1);
+        input.ObserveWorldAimPacket(p, 0x204, 3, 1);
+        input.ObserveWorldAimPacket(p, 0x205, 1, 1);
+        input.ObserveWorldAimPacket(new Point(10, 20), 0x200, 1, 1);
+        Assert.True(input.Receive(1, Request(input, 2) + "|LR1"));
+        Assert.Equal("5000/6000/1/2/2", string.Join("/", Reply(input,16)[11..]));
+        Assert.Equal("1/0/2", PollBoth(input, 3));
+        input.ConfigureWorldAim("both", "off", true);
+        input.ObserveWorldAimPacket(p, 0x200, 1, 1);
+        Assert.Equal("0/0/0", PollBoth(input, 4));
+        input.ObserveWorldAimPacket(p, 0x204, 2, 2);
+        Assert.Equal("1/0/0", PollBoth(input, 5));
+        input.ObserveWorldAimPacket(p, 0x201, 3, 2);
+        input.ObserveWorldAimPacket(p, 0x202, 2, 2);
+        Assert.Equal("1/2/0", PollBoth(input, 6));
+        Assert.Equal("0/0/0", PollBoth(input, 7, 2));
+        input.ObserveWorldAimPacket(p, 0x200, 2, 2);
+        Assert.Equal("0/0/0", PollBoth(input, 8, 2));
+        input.ConfigureWorldAim("off", "aim", false);
+        input.ObserveWorldAimPacket(p, 0x200, 0, 0);
+        Assert.Equal("0/0/0", PollBoth(input, 9, 2));
+        Assert.False(input.WantsWorldAimSample);
+        Assert.False(input.WantsWorldAimRight);
+    }
+
+    [Theory]
+    [InlineData("hud")]
+    [InlineData("geometry")]
+    [InlineData("blur")]
+    [InlineData("other")]
+    public void RevocationDropsBothButtonsAndCannotResumeOnDrag(string cause)
+    {
+        var input = Game();
+        var p = new Point(5000, 6000);
+        PollBoth(input, 1);
+        input.ObserveWorldAimPacket(p, 0x204, 2, 8);
+        input.ObserveWorldAimPacket(p, 0x201, 3, 8);
+        Assert.Equal("1/1/2", PollBoth(input, 2));
+        if (cause == "geometry") input.ChangeWorldGeometry();
+        else if (cause == "blur") { input.SetForeground(false); Assert.False(input.WantsWorldAimRight); return; }
+        else if (cause == "other") input.ObserveWorldAimPacket(p, 0x200, 19, 8);
+        else input.InvalidateWorldAim();
+        input.ObserveWorldAimPacket(p, 0x200, 3, 8);
+        Assert.Equal("0/0/0", PollBoth(input, 3));
     }
 
     private static string PollLeft(SessionInputAuthority input, int request, int scope = 1)

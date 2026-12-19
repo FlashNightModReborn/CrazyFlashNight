@@ -2,7 +2,8 @@
 # 用法：powershell -ExecutionPolicy Bypass -File build_long_gun_pose_table.ps1
 param(
     [string]$XflRoot = (Join-Path $PSScriptRoot "..\素材库-牛仔支线"),
-    [string]$OutFile = (Join-Path $PSScriptRoot "CowboyLongGunPoseData.as")
+    [string]$OutFile = (Join-Path $PSScriptRoot "CowboyLongGunPoseData.as"),
+    [switch]$PoseOnly
 )
 
 $ErrorActionPreference = "Stop"
@@ -89,17 +90,22 @@ foreach ($f in $srcDoc.SelectNodes("//x:DOMLayer[@name='label']/x:frames/x:DOMFr
     if ($nm) { $labels[$nm] = @{ start = $idx; end = ($idx + $dur - 1); duration = $dur } }
 }
 
-function Sample-Layer([string]$layerName, [int]$frameCount) {
-    $frames = $srcDoc.SelectNodes("//x:DOMLayer[@name='$layerName']/x:frames/x:DOMFrame", $ns)
-    if ($frames.Count -eq 0) { throw "Layer '$layerName' not found in $srcPath" }
+# CS6 的图层可换位置或改名。按源元件上的实例名识别整条骨骼，排除参考层。
+function Get-CowboyPartSamples([string]$partName, [int]$frameCount) {
+    $track = $srcDoc.SelectNodes("//x:DOMLayer[not(@layerType='guide') and x:frames/x:DOMFrame/x:elements/x:DOMSymbolInstance[@name='$partName']]", $ns)
+    if ($track.Count -ne 1) { throw "长枪上身需要一条实例名为 $partName 的动作轨，找到 $($track.Count) 条。" }
+    $frames = $track[0].SelectNodes("./x:frames/x:DOMFrame", $ns)
     $samples = New-Object object[] $frameCount
     $kfList = @()
     foreach ($f in $frames) {
         $idx = [int]$f.GetAttribute("index")
         $dur = if ($f.HasAttribute("duration")) { [int]$f.GetAttribute("duration") } else { 1 }
         $tw  = $f.GetAttribute("tweenType")
-        $inst = $f.SelectSingleNode(".//x:DOMSymbolInstance", $ns)
-        $matNode = if ($inst) { $inst.SelectSingleNode("./x:matrix/x:Matrix", $ns) } else { $null }
+        $parts = $f.SelectNodes("./x:elements/x:DOMSymbolInstance", $ns)
+        if ($parts.Count -ne 1 -or $parts[0].GetAttribute("name") -cne $partName) {
+            throw "长枪上身第 $($idx+1) 帧的 $partName 实例缺失或不唯一。"
+        }
+        $matNode = $parts[0].SelectSingleNode("./x:matrix/x:Matrix", $ns)
         $dec = Decompose-Matrix $matNode
         $kfList += @{ index=$idx; duration=$dur; tween=$tw; dec=$dec }
     }
@@ -124,24 +130,26 @@ function Sample-Layer([string]$layerName, [int]$frameCount) {
             }
         }
     }
+    if ($samples -contains $null) { throw "长枪上身的 $partName 轨没有覆盖完整动作。" }
     return $samples
 }
 
 # Sample body + 7 controlled parts in canonical order:
 # 0:右上臂, 1:右下臂, 2:右手, 3:枪, 4:左上臂, 5:左下臂, 6:左手
-$bodySamples = Sample-Layer "Layer 12" $totalFrames
+if ($totalFrames -eq 0 -or !$labels.ContainsKey("换弹匣")) { throw "请保留长枪上身的 label 层及换弹匣标签。" }
+$bodySamples = Get-CowboyPartSamples "身体" $totalFrames
 $partSpecs = @(
-    @{ name="右上臂"; layer="Layer 3";  side="R" },
-    @{ name="右下臂"; layer="Layer 4";  side="R" },
-    @{ name="右手";   layer="Layer 2";  side="R" },
-    @{ name="枪";     layer="Layer 20"; side="R" },
-    @{ name="左上臂"; layer="Layer 23"; side="L" },
-    @{ name="左下臂"; layer="Layer 22"; side="L" },
-    @{ name="左手";   layer="Layer 21"; side="L" }
+    @{ name="右上臂"; side="R" },
+    @{ name="右下臂"; side="R" },
+    @{ name="右手";   side="R" },
+    @{ name="枪";     side="R" },
+    @{ name="左上臂"; side="L" },
+    @{ name="左下臂"; side="L" },
+    @{ name="左手";   side="L" }
 )
 $partSamples = @()
 foreach ($ps in $partSpecs) {
-    $partSamples += ,(Sample-Layer $ps.layer $totalFrames)
+    $partSamples += ,(Get-CowboyPartSamples $ps.name $totalFrames)
 }
 
 # 3. Compute relative table & self-verify keyframe roundtrip accuracy
@@ -255,6 +263,9 @@ Write-Output ("Generated $OutFile : frames=$totalFrames, floats=$($totalFrames *
 if ($maxPosErr -gt 0.05 -or $maxRotErr -gt 0.05) {
     throw "Roundtrip accuracy exceeded tolerance!"
 }
+
+# The combined art check renders guides separately in memory.
+if ($PoseOnly) { return }
 
 # Keep native body/head tweens as untouched empty author tracks. No SWF is written.
 & python -B (Join-Path $PSScriptRoot "build_long_gun_author_guides.py") --xfl-root $XflRoot

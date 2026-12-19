@@ -1181,8 +1181,16 @@ NativeHud 的 × 始终保留安全退出路由，仅在既有按钮内部投影
 逻辑画布与 `PanelScale`，在 Host anchor 内走 `inset:0` 全屏布局。设置专门复用游戏启动前 Launcher bootstrap Web 壳的 `DLS cyan / launcher rust / bone` 令牌、品牌铭牌、终端状态与切角结构；不得使用双栏
 Workbench shell 冒充 Launcher 语言，也不建立第二套绿色卡片视觉系统。顶层只保留“游戏 / 键位 / 本机与 Web”三页，切换按钮与品牌、状态同处 Launcher 顶栏，不再另占一行；作弊码并入游戏首页而非第四个顶层页面。默认“游戏”页把流程救援、声音试听、
 画面/性能和紧凑作弊码入口聚合为一个首屏常用区；镜头缩放作为其后的二级专项入口，不得用内联预览挤压高频控制。面向玩家的常态文案只保留动作和状态，解释性内容通过项目通用 `PanelTooltip` 的 `simple-tooltip` profile 在鼠标与键盘聚焦时提供，禁止回退原生 `title`
-或另建注释系统。Host 拥有 mount、exact `panelInstanceId`、关闭确认与本机偏好落盘；AS2 的 `GameSettingsPanelService` 仍是 14 项游戏设置、35 项逻辑键位、作弊命令与流程救援的最终裁决者，Web 不直接写 `_root`，也不得访问
+或另建注释系统。Host 拥有 mount、exact `panelInstanceId`、关闭确认与本机偏好落盘；AS2 的 `GameSettingsPanelService` 是 15 项游戏设置、36 项逻辑键位、作弊命令与流程救援的最终裁决者，Web 不直接写 `_root`，也不得访问
 localhost `/console`。
+
+2026-12-19 成长策略增量：`levelUpPolicy=immediate|transition` 随玩家存档 `others.设置` 保存，默认即时；旧档缺字段及非法值在 `SaveManager.applySettings` 准入时回退即时并置 per-save migration latch。原始读取和 canonical 编码不补默认；切换到缺设置的旧槽位也必须重置，不能继承前一槽位的过图偏好。设置只改偏好，禁止从设置页结算经验、重建角色或恢复 Buff。
+
+现役持久 owner 为 `SettingsAuthority v2`，完整状态、operation/attempt、context/owner 与未知结果准入保持原合同。字段源为 `launcher/contracts/settings-authority.v2.json`，`tools/generate-settings-authority-schema.js` 同步 AS2/C# 表。
+新 15 项投影编码为 `cf7.settings.payload.v2`，第 15 项 `s14=0|1`；冷读兼容原 14 项 `cf7.settings.payload.v1` **原字节**。receipt/digest schema 仍为 1，SHA-256 覆盖完整 canonical 前缀与字节。
+Host 对旧 Confirmed/Unknown receipt 只按旧 raw SOL 精确核对；AS2 为旧档补即时后投影已变，`installRecovery` 不继承旧 durable/operation，须一次正规保存才能确认新 15 项投影。未解锁的未知结果不能借迁移放行；新 Host 可读旧 14 项快照，Web 不给不支持的 runtime 虚构策略字段，旧 Host 对 15 项拒绝。
+
+“画面与战斗”中的策略控件显式区分保存偏好和 AS2 只读 `growthPolicy.effective`。普通战斗允许过图升级；基地/非战斗、健身、挑战和书中临时角色按领域规则即时成长，偏好保留。切回即时在下一次合法成长入口或成功过图结算。过图只提交等级、技能点和身价并合入新角色初始化，沿原转场继承 HP/MP 绝对值，不另补升级回满或升级特效。文案须提示即时重建会清场内 Buff、过图期间没有局内升级回血/回蓝，以及旧包读档可能裁剪合法溢出经验的回退风险。生产玩家 HUD 由 Native 绘制，XP 轨道和百分比仅显示钳制，累计经验/分子事实保留；不恢复已归档 Flash HUD 或设置 fallback。
 
 镜头倍率的视觉反馈复用 `PanelHostController` 打开任意面板时已有的 `FlashSnapshot.Capture`。只有 `settings` 初次打开且内容区不是空白黑帧时，Host 才把同一 16:9 内容裁切按原始像素尺寸编码为 JPEG quality 90，并以临时
 `flashPreview:{v:1,source:"entry_flash_snapshot",width:<实际宽>,height:<实际高>,dataUrl}` 附到 initData；禁止再生成 `512×288` 低清代理或静默降采样。协议只接受正 16:9、最大 `4096×2304`、data
@@ -1197,19 +1205,19 @@ source/output/awareness/DPI 必须进入数值日志，GDI copy 返回 false 必
 必须在权威 settings snapshot 后进入二级页。真实闭环先以 Flash metadata-only grant + `window.list` 等待启动期小 surface 收敛，再以 fresh WebOverlay WGC 检查最终画面；该便利入口不扩张 Flash
 pixels/input，不执行设置 apply/save，也不允许自由文本视图参数。
 
-36 键表以逻辑 ID 和默认顺序为权威，在四个快捷药剂键前固定增加“药剂组切换键”，默认为 `6` / keycode `54`。携键表的 snapshot/apply 保持 settings 外层 v1，但必须精确携 `keySchemaVersion:2`。旧 33/35 键存档按 ID
+36 键表以逻辑 ID 和默认顺序为权威，在四个快捷药剂键前固定增加“药剂组切换键”，默认为 `6` / keycode `54`。携键表的 snapshot/apply 必须精确携 `keySchemaVersion:2`，现役权威 envelope 为 settings v2；旧 v1 结构仅保留既有兼容读取。旧 33/35 键存档按 ID
 保留已改值并追加缺项；若 `54` 已被旧动作占用，必须保留原绑定，按冻结 fallback 顺序给新动作选择空闲合法键并向 Web 投影一次迁移提示；不得以重复键进入运行时双路由。非法物理键回落默认，无关历史重复键或保留键仍允许先投影到 Web 供逐项修复，但 apply 必须全表唯一、拒绝
 Esc/F1–F12 且不自动交换。显示标签不是身份：AS2 遇到未就绪翻译、空值或字面 `undefined/null` 必须回退逻辑 ID，Host 对成功 snapshot 中的占位标签 fail-closed，Web 仍以逻辑 ID 作最后显示兜底。键位页在 `1024×576`
 基准画布上采用左右两列分区板和组内 2/3 列紧凑网格，36 项必须同屏可达且不依赖内容区纵向滚动；密度来自缩短标题留白、行距和“文字末端到按键控件”的空隙，不得再靠不可读小字换空间。当前基准门要求键名与按键值均至少 `12 CSS px`，逐行实测文字—控件最大间距不超过 `9px`。`KeyManager`
  的订阅身份是逻辑键名，刷新只重建逻辑名到当前物理键的投影；KeyDown/Up、长按、双击、重复与组合键均须在改键后继续跟随，读档后必须调用刷新。性能等级协议只接受 `0|1`；历史 `2|3` 在 snapshot 时归一为 `1` 并置 migration latch，只有 durable save
 才清除。
 
-游戏设置和键位使用草稿、显式“应用并保存”。apply 携 `expectedRevision + keySchemaVersion:2`，AS2 重新校验 14 项设置与 36 键，先应用运行态再 `flushNow()`；应用成功但落盘失败返回 `applied=true/durable=false`
-并只允许幂等重试保存。开始应用后的异常返回 `apply_ambiguous + requiresReconcile`，Web 只拉 fresh snapshot，不重放写。音量滑条即时 preview，另有现役界面音效试听；恢复租约必须先于任一音量 setter 挂起，若第二个 setter
+游戏设置和键位使用草稿、显式“应用并保存”。apply 除 `expectedRevision + keySchemaVersion:2` 外由 Host 绑定 owner/context、state token 与 operation/attempt 身份；AS2 重新校验 15 项设置与 36 键，经 authority mutation 应用运行态再 `flushDurableNow()`；应用成功但落盘失败返回 `applied=true/durable=false`
+并只允许原目标重试保存。开始应用后的异常返回 `apply_ambiguous`，Web 经 exact reconcile 核对，普通 snapshot 不能解除未知写锁，也不重放写。音量滑条即时 preview，另有现役界面音效试听；恢复租约必须先于任一音量 setter 挂起，若第二个 setter
 或试听抛错则立即尝试双项回滚，回滚仍失败时保留首次基线并重挂 30 秒租约，供 timer、cancel 或 exact close 重试，不能留下无恢复机会的半应用音量。Host 偏好沿用 `UserPrefs` 并逐项即时保存/失败回滚；Web 偏好只聚合各消费者既有 localStorage key，
 不新造第二份配置，长驻模块在下一次 open 重读。点歌器的三项 Flash 权威规则与现有 Web 点歌器主题统一归入“本机与 Web”页；前者仍随底部 apply/save，后者仍沿用原 localStorage key。
 
-打击伤害数字是独立的机器全局 Host 偏好，不进入上述 14 项 AS2 snapshot/save。Web “本机与 Web”页直接配置 `hitNumberMode=off|balanced|total|classic|detail` 与 `hitNumberWorldRowLimit=0..1000`，
+打击伤害数字是独立的机器全局 Host 偏好，不进入上述 15 项 AS2 snapshot/save。Web “本机与 Web”页直接配置 `hitNumberMode=off|balanced|total|classic|detail` 与 `hitNumberWorldRowLimit=0..1000`，
 逐项经 Host 白名单即时落盘；空数字输入非法，非零值限制全局攻击行，有限 `detail` 还对每目标只保留最新六行，`0` 才明确解除两层产品上限并保持真正无限制。Host 保存失败必须回滚内存值与控件。配置成功后 `FrameTask` 立即用新 generation 重排，Host 只向 AS2
 发布 `H0/H1` 来源开关；AS2 不知道行为模式或世界行上限。旧 `_root.是否打击数字特效`、`_root.同屏打击数字特效上限`、Flash 随机散开/对象池 renderer 与 V8 HitNumber reducer 均已退役，不设 fallback；`classic` 是 C# 对旧
 Flash 散射/14 帧动效的兼容复刻，不恢复第二套 renderer。有限上限只裁剪世界攻击行，所有模式仍保留舞台外 100px 余量剔除和自然寿命；`detail` 按每发攻击 Burst 原子展示逐段且有限档不拆攻击，布局按实际数字和属性标签边界扩格/缩列，不截断逐段事实；`balanced`

@@ -695,7 +695,10 @@ orchestration without requiring desktop Computer Use:
 - **AS2 world observation & virtual input (`AgentHarnessService.as`)**:
   isolated `_root._agentHarnessActive` world snapshot, virtual input mask, key overrides (including
   the five weapon-mode keys through the authored player consumer, retaining admission/ownership guards),
-  `move_to` navigation, and AS2 panel openers.
+  `move_to` navigation, and AS2 panel openers. Hero snapshots expose read-only visibility, direction-lock
+  and cardinal-light use-count facts for isolated regression assertions.
+- **Host hit ledger (`cf7_combat_hit_ledger`)**: paged read-only access to the existing detached
+  `combat.hit_ledger` provider; it does not inject damage, advance frames or alter combat state.
   `hero.combatResources` adds detached, read-only pistol capacity/shot/overload fields and the
   existing Titanium set shield/synthesis/MP counters for resource acceptance. It also projects
   Unified61's existing buffer state and the shared emergency authorization/crisis/consumption

@@ -14,8 +14,8 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
     /** Do not expose world clicks as keyboard input to combos, skills or other weapons. */
     private static function triggerHeld(core:Object, flag:String):Boolean {
         if (core[flag]) return true;
-        return flag=="动作A" && core.攻击模式=="长枪" && core.__tacticalAimSession!=null
-            && org.flashNight.arki.unit.Action.Shoot.TacticalAimController.held(core);
+        return core.__tacticalAimSession!=null && (flag=="动作A" || flag=="动作B")
+            && org.flashNight.arki.unit.Action.Shoot.TacticalAimController.held(core,flag=="动作B");
     }
 
     // 缓存的参数对象，仅有两种配置：主手与副手（保持原样）
@@ -330,7 +330,10 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
         core[shootStateName] = false;
 
         var fired:Boolean = false;
-        var pointerShot:Boolean=request==null && attackMode=="长枪" && params===ShootCore.primaryParams
+        var pointerShot:Boolean=request==null && core.__tacticalAimSession!=null
+            && (core.攻击模式=="双枪"
+                ? ((attackMode=="手枪" && params===ShootCore.primaryParams) || (attackMode=="手枪2" && params===ShootCore.secondaryParams))
+                : (core.攻击模式==attackMode && params===ShootCore.primaryParams))
             && !core[actionFlagName] && ShootCore.triggerHeld(core,actionFlagName);
         if (request != null || core[actionFlagName] || pointerShot) {
             // Capture an ordinary identity before callbacks or prepare can retire
@@ -448,7 +451,9 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
 
         core[shootStateName] = false;
         var fired:Boolean = false;
-        if (core[actionFlagName]) {
+        var pointerShot:Boolean=weaponType=="长枪副武器" && params===ShootCore.subweaponParams
+            && !core[actionFlagName] && ShootCore.triggerHeld(core,actionFlagName);
+        if (core[actionFlagName] || pointerShot) {
             var preparedPoseToken:Object = man.__gunPoseToken;
             if (context.preFireEventName != null) {
                 dispatcher.publish(context.preFireEventName, core, weaponType, context);
@@ -472,6 +477,14 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
             }
 
             var bulletAttr:Object = ShootCore.resolveBulletAttr(core, man, config, context);
+            // 与主手同样在姿态准备后复核。未通过时不得进入副武器扣弹、付费和特效。
+            if (pointerShot && (!ShootCore.triggerHeld(core,actionFlagName)
+                    || bulletAttr.固定枪口方向===true || isFinite(bulletAttr.fixedRotation)
+                    || org.flashNight.arki.unit.Action.Shoot.TacticalAimController.manualShotPoint(core,man,weaponType,true)==null)) {
+                ShootCore.finishCadence(core,cadence,false);
+                ShootCore.removeStoredTask(core,config.taskName);
+                return false;
+            }
             ShootCore.exposeCadence(core, cadence);
             fired = core[context.fireMethodName](gunRef, bulletAttr);
             ShootCore.finishCadence(core, cadence, fired);

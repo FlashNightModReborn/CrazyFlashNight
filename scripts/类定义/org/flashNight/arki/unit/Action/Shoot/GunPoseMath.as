@@ -182,7 +182,9 @@ class org.flashNight.arki.unit.Action.Shoot.GunPoseMath {
         var vy:Number=y-b.pivotY-dy;
         if (out.limited) {
             var lateral:Number=c*vy-s*vx-b.boreOffset;
-            if (lateral>=-span*0.8 && lateral<=span*0.8) {
+            // 单持手枪的枪轴位于手腕上方，行走再叠加偏移。给竖直方向留出补偿空间。
+            var reach:Number=span*(b.pistol ? 1.25 : 0.8);
+            if (lateral>=-reach && lateral<=reach) {
                 dx-=s*lateral;
                 dy+=c*lateral;
                 out.limited=false;
@@ -197,6 +199,18 @@ class org.flashNight.arki.unit.Action.Shoot.GunPoseMath {
     }
 
     /** Rotate a shoulder socket from its immutable rack around the same pivot as both grips. */
+    /** 双枪两手分别绕各自的肩膀转动。准星可能正好在两肩之间，不用枪口的 X 决定转身。 */
+    public static function planHandAim(out:Object,b:Object,x:Number,y:Number):Boolean {
+        if (!GunPoseMath.aimAngle(out,b.pivotX,b.pivotY,x,y,b.boreOffset,b.bindBoreAngle,-180,180)) return false;
+        var theta:Number=out.angle*0.0174532925199433+b.bindBoreAngle;
+        var c:Number=Math.cos(theta);
+        var sn:Number=Math.sin(theta);
+        var retract:Number=b.lengthAlong+0.10*b.span-((x-b.pivotX)*c+(y-b.pivotY)*sn);
+        out.tuck=retract>0 ? Math.min(retract,0.52*b.span) : 0;
+        out.cos=c; out.sin=sn;
+        return true;
+    }
+
     public static function turnSocket(arm:Object, px:Number, py:Number, a:Number):Void {
         var cosine:Function=Math.cos;
         var sine:Function=Math.sin;

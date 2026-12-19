@@ -41,12 +41,32 @@ class org.flashNight.arki.map.MapFactsSampler {
             value = Number(_root.tasks_finished[id]);
             if (!isNaN(value) && value > 0) finished[id] = value;
         }
+        var wantStages:Boolean = bootstrap.supportsRemainingStages === true;
+        var remainingStages:Array = wantStages ? [] : null;
+        var seenStages:Object = null;
+        if (wantStages) {
+            seenStages = {};
+            seenStages.__proto__ = null;
+        }
         if (ready) {
             for (i = 0; i < _root.tasks_to_do.length; i++) {
-                id = String(_root.tasks_to_do[i].id);
+                var entry:Object = _root.tasks_to_do[i];
+                id = String(entry.id);
                 if (known["$" + id] !== true) continue;
                 active.push(id);
                 if (_root.taskCompleteCheck(i) === true) deliverable.push(id);
+                if (wantStages) {
+                    var stages:Array = entry.requirements.stages;
+                    if (stages instanceof Array) {
+                        for (var j:Number = 0; j < stages.length; j++) {
+                            var stageName = stages[j].name;
+                            if (typeof stageName == "string" && stageName != "" && seenStages["$" + stageName] !== true) {
+                                seenStages["$" + stageName] = true;
+                                remainingStages.push(stageName);
+                            }
+                        }
+                    }
+                }
             }
         }
         var required:Array = [];
@@ -74,6 +94,7 @@ class org.flashNight.arki.map.MapFactsSampler {
             infrastructure:infrastructureFacts, flags:{},
             scene:scene(), navigation:{reason:String(org.flashNight.arki.scene.StageRunSession.getSceneExitBlockReason() || "")}};
         facts["dynamic"] = {roommateGender:gender};
+        if (wantStages) facts.remainingStageNames = remainingStages;
         return {ready:ready, facts:facts};
     }
 }

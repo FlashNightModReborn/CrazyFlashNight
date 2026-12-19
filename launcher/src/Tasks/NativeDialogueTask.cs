@@ -33,6 +33,12 @@ namespace CF7Launcher.Tasks
         private string _sentVerb;
         private long _sentAt;
         private string _sceneImagePath;
+        /// <summary>串联对白无缝续跳窗口（ms）：按住 Enter 结束一段对话后若在此窗口内同场景开启下一段则直接延续快进。</summary>
+        internal const int CHAIN_FAST_FORWARD_WINDOW_MS = 800;
+        internal Func<long> ChainClock = () => Environment.TickCount64;
+        private bool _enterHeldForDialogue;
+        private string _enterHeldSceneId;
+        private long _lastDialogueClosedAtMs = -1;
 
         /// <summary>代际绑定发送（caps 用）：生产 = XmlSocketServer.TrySendIfGen，测试注入。</summary>
         internal Func<string, int, bool> SendForGeneration;
@@ -46,6 +52,8 @@ namespace CF7Launcher.Tasks
         /// 空格与 E 正常打字）。鼠标点击推进不受此影响——输入态下左键照常进下一条。
         /// 默认 null = 未接线，既有行为不变。</summary>
         internal Func<bool> InterjectInputFocused;
+        /// <summary>插话面板当前是否展开显示选择确认按钮（true 时阻止长按 Enter 连跳）。</summary>
+        internal Func<bool> InterjectChoiceActive;
         /// <summary>任务插话上下文组装（P4）：(dialogueTaskId, dialogueKind) → {completed, upcoming}
         /// 或 null。只在 task_pre/task_post 组使用；未注册或返回 null 时任务插话 fail-closed
         /// （输入保持 Hidden，不显示也不报错）。</summary>
@@ -84,6 +92,7 @@ namespace CF7Launcher.Tasks
             _send = send ?? throw new ArgumentNullException(nameof(send));
             _inputAllowed = inputAllowed ?? (() => true);
             _widget.InputRequested = OnInput;
+            _widget.FastForwardBlocked = () => InterjectInputActive || InterjectChoiceOpen || !_inputAllowed();
         }
 
         public string Handle(JObject message)
@@ -191,6 +200,7 @@ namespace CF7Launcher.Tasks
                 _sceneImagePath = null;
             }
             _maxSequence = sequence;
+            string prevRequestId = _current?.RequestId;
             TerminateBookSession();
             _current = frame;
             _sentRevision = 0;
@@ -198,7 +208,9 @@ namespace CF7Launcher.Tasks
             _advanceKey = Int(payload, "advanceKey", 1, 254, out advanceKey) ? advanceKey : 13;
             if (frame.ImageAction == "clear") _sceneImagePath = null;
             else if (frame.ImageAction == "show") _sceneImagePath = frame.ImagePath;
-            _widget.ShowFrame(frame);
+            bool shown = _widget.ShowFrame(frame);
+            if (shown && !string.Equals(prevRequestId, frame.RequestId, StringComparison.Ordinal))
+                TryResumeChainedFastForward(frame);
 
             var appearance = payload["portrait"]?["appearance"] as JObject;
             if (LoadPortraitWithRect != null)
@@ -491,11 +503,14 @@ namespace CF7Launcher.Tasks
             NativeDialogueFrame frame, JObject appearance)
         {
             if (!ReferenceEquals(_bookSession, session)) return;
+            string prevRequestId = _current?.RequestId;
             _current = frame;
             _sentRevision = 0;
             if (frame.ImageAction == "clear") _sceneImagePath = null;
             else if (frame.ImageAction == "show") _sceneImagePath = frame.ImagePath;
-            _widget.ShowFrame(frame);
+            bool shown = _widget.ShowFrame(frame);
+            if (shown && !string.Equals(prevRequestId, frame.RequestId, StringComparison.Ordinal))
+                TryResumeChainedFastForward(frame);
             if (LoadPortraitWithRect != null)
                 LoadPortraitWithRect(frame, appearance,
                     (bitmap, stageRect) => CompleteBitmap(frame, bitmap, stageRect, false));
@@ -673,12 +688,81 @@ namespace CF7Launcher.Tasks
                     _dispatch(() =>
                     {
                         if (!ReferenceEquals(frame, _current) || !_widget.Visible || !_inputAllowed()) return;
-                        if (close) _widget.TryClose(); else _widget.TryAdvance();
+                        if (close)
+                        {
+                            ClearChainedFastForward();
+                            _widget.SetFastForwardHeld(false);
+                            _widget.TryClose();
+                        }
+                        else if (virtualKey == 13)
+                        {
+                            _widget.TryAdvance();
+                            if (!InterjectChoiceOpen)
+                            {
+                                _enterHeldForDialogue = true;
+                                _enterHeldSceneId = frame.SceneId ?? "";
+                                _lastDialogueClosedAtMs = -1;
+                                _widget.SetFastForwardHeld(true);
+                            }
+                            else
+                            {
+                                ClearChainedFastForward();
+                            }
+                        }
+                        else
+                        {
+                            _widget.TryAdvance();
+                        }
                     });
                 }
                 catch (ObjectDisposedException) { }
                 catch (InvalidOperationException) { }
             };
+        }
+
+        /// <summary>低级钩子释放或失焦清空时停止 Enter 长按快进（0 = 清空全部已消费键）。</summary>
+        internal void HandleKeyboardRelease(uint virtualKey)
+        {
+            if (virtualKey != 0 && virtualKey != 13) return;
+            try
+            {
+                _dispatch(() =>
+                {
+                    ClearChainedFastForward();
+                    _widget.SetFastForwardHeld(false);
+                });
+            }
+            catch (ObjectDisposedException) { }
+            catch (InvalidOperationException) { }
+        }
+
+        private void ClearChainedFastForward()
+        {
+            _enterHeldForDialogue = false;
+            _enterHeldSceneId = null;
+            _lastDialogueClosedAtMs = -1;
+        }
+
+        private void TryResumeChainedFastForward(NativeDialogueFrame frame)
+        {
+            if (!_enterHeldForDialogue) return;
+            if (frame == null || frame.IsPlaceholder || InterjectInputActive || InterjectChoiceOpen || !_inputAllowed())
+            {
+                ClearChainedFastForward();
+                return;
+            }
+            if (!string.Equals(_enterHeldSceneId ?? "", frame.SceneId ?? "", StringComparison.Ordinal))
+            {
+                ClearChainedFastForward();
+                return;
+            }
+            if (_lastDialogueClosedAtMs >= 0 && (ChainClock() - _lastDialogueClosedAtMs) > CHAIN_FAST_FORWARD_WINDOW_MS)
+            {
+                ClearChainedFastForward();
+                return;
+            }
+            _lastDialogueClosedAtMs = -1;
+            _widget.SetFastForwardHeld(true, resumeChained: true);
         }
 
         /// <summary>测试观测：当前 book 会话（无会话为 null）。</summary>
@@ -709,6 +793,21 @@ namespace CF7Launcher.Tasks
             }
         }
 
+        private bool InterjectChoiceOpen
+        {
+            get
+            {
+                Func<bool> probe = InterjectChoiceActive;
+                if (probe == null) return false;
+                try { return probe(); }
+                catch (Exception ex)
+                {
+                    LogManager.Log("[NativeDialogue] interject choice probe: " + ex.Message);
+                    return true;
+                }
+            }
+        }
+
         public void HandleTransportDisconnected()
         {
             long epoch = Interlocked.Increment(ref _transportEpoch);
@@ -721,6 +820,7 @@ namespace CF7Launcher.Tasks
                 _maxSequence = 0;
                 _sentRevision = 0;
                 _sceneImagePath = null;
+                ClearChainedFastForward();
                 _widget.Reset();
                 if (wasVisible) NotifyDialogueClosed();
             }); }
@@ -730,6 +830,7 @@ namespace CF7Launcher.Tasks
 
         private void NotifyDialogueClosed()
         {
+            if (_enterHeldForDialogue) _lastDialogueClosedAtMs = ChainClock();
             try { DialogueClosed?.Invoke(); }
             catch (Exception ex) { LogManager.Log("[NativeDialogue] DialogueClosed throw: " + ex.Message); }
         }

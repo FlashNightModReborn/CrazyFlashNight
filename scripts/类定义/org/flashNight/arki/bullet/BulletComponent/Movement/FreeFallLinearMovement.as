@@ -17,6 +17,13 @@ class org.flashNight.arki.bullet.BulletComponent.Movement.FreeFallLinearMovement
     // --- 自由落体属性 ---
     private var verticalSpeed:Number;
     private var startY:Number;
+    private var trackDepth:Boolean;
+
+    // 榴弹只使用手动纵深，保持垂直初速、重力和自身落地处理。
+    public function bindAimDepth(aim:Object):Void {
+        this.linearMovement.bindAimDepth(aim,false);
+        this.trackDepth=true;
+    }
 
     /**
      * 构造函数 (已更新)
@@ -72,6 +79,7 @@ class org.flashNight.arki.bullet.BulletComponent.Movement.FreeFallLinearMovement
         this.verticalSpeed += _root.重力加速度;
         
         // 5. 检查是否触地
+        if (this.trackDepth) this.startY=target.Z轴坐标;
         if (target._y >= this.startY) {
             this.onLanding(target);
         }

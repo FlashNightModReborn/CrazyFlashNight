@@ -79,6 +79,15 @@
             <DOMFrame index="177" duration="5" name="消失" labelType="name" keyMode="9728">
               <elements/>
             </DOMFrame>
+            <DOMFrame index="182" keyMode="9728" name="持枪手枪" labelType="name">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="183" keyMode="9728" name="持枪手枪2" labelType="name">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="184" keyMode="9728" name="持枪双枪" labelType="name">
+              <elements/>
+            </DOMFrame>
           </frames>
         </DOMLayer>
         <DOMLayer name="Script Layer" color="#D4E85C">
@@ -147,6 +156,9 @@ gotoAndStop(状态);]]></script>
                 <script><![CDATA[hp = 0;
 ]]></script>
               </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="182" keyMode="9728" duration="3">
               <elements/>
             </DOMFrame>
           </frames>
@@ -250,6 +262,9 @@ gotoAndStop(状态);]]></script>
             <DOMFrame index="117" duration="65" keyMode="9728">
               <elements/>
             </DOMFrame>
+            <DOMFrame index="182" keyMode="9728" duration="3">
+              <elements/>
+            </DOMFrame>
           </frames>
         </DOMLayer>
         <DOMLayer name="Layer 2" color="#F9882B">
@@ -268,6 +283,18 @@ gotoAndStop(状态);]]></script>
             </DOMFrame>
             <DOMFrame index="166" duration="16" keyMode="9728">
               <elements/>
+            </DOMFrame>
+            <DOMFrame index="182" duration="3" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="旧版血条/Symbol 57" name="人物文字信息" centerPoint3DX="88" centerPoint3DY="-141.4">
+                  <matrix>
+                    <Matrix tx="1" ty="-170.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
             </DOMFrame>
           </frames>
         </DOMLayer>
@@ -348,6 +375,42 @@ gotoAndStop(状态);]]></script>
             <DOMFrame index="158" duration="24" keyMode="9728">
               <elements/>
             </DOMFrame>
+            <DOMFrame index="182" duration="1" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/Symbol 44" name="area" centerPoint3DX="-13.95" centerPoint3DY="-114">
+                  <matrix>
+                    <Matrix a="2.11715698242188" d="5.48248291015625" tx="-26.45" ty="-126.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="183" duration="1" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/Symbol 44" name="area" centerPoint3DX="-13.95" centerPoint3DY="-114">
+                  <matrix>
+                    <Matrix a="2.11715698242188" d="5.48248291015625" tx="-26.45" ty="-126.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="184" duration="1" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/Symbol 44" name="area" centerPoint3DX="-13.95" centerPoint3DY="-114">
+                  <matrix>
+                    <Matrix a="2.11715698242188" d="5.48248291015625" tx="-26.45" ty="-126.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
           </frames>
         </DOMLayer>
         <DOMLayer name="上身" color="#9933CC" current="true" isSelected="true" autoNamed="false">
@@ -390,6 +453,21 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="112" duration="70" keyMode="9728">
               <elements/>
+            </DOMFrame>
+            <DOMFrame index="182" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/动作/CFN107-手枪" name="man"/>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="183" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/动作/CFN107-手枪2" name="man"/>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="184" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/动作/CFN107-双枪" name="man"/>
+              </elements>
             </DOMFrame>
           </frames>
         </DOMLayer>
@@ -658,6 +736,21 @@ onClipEvent(unload){
             </DOMFrame>
             <DOMFrame index="166" duration="16" keyMode="9728">
               <elements/>
+            </DOMFrame>
+            <DOMFrame index="182" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/动作/CFN107-持枪下身" name="__pistolLower"/>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="183" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/动作/CFN107-持枪下身" name="__pistolLower"/>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="184" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/动作/CFN107-持枪下身" name="__pistolLower"/>
+              </elements>
             </DOMFrame>
           </frames>
         </DOMLayer>

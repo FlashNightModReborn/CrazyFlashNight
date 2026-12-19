@@ -524,6 +524,9 @@
         hostPrefs.casEnabled = typeof hostPrefs.casEnabled === 'boolean' ? hostPrefs.casEnabled : true;
         hostPrefs.motionFeedbackEnabled = hostPrefs.motionFeedbackEnabled === true;
         hostPrefs.performance = normalizePerformanceState(response.hostPrefs.performance);
+        hostPrefs.mouseAimAvailable = ['off','left','both'].indexOf(hostPrefs.mouseFireMode) >= 0
+            && ['off','fire','aim'].indexOf(hostPrefs.mouseTurnMode) >= 0
+            && typeof hostPrefs.mouseSwap === 'boolean';
         hostPrefs.hudMotionMode = ['full','reduced','static'].indexOf(hostPrefs.hudMotionMode) >= 0 ? hostPrefs.hudMotionMode : 'full';
         return {revision:response.revision, settings:settings, keys:keys,
             defaultKeys:copy(response.defaultKeys), allowedKeyCodes:copy(response.allowedKeyCodes),
@@ -536,7 +539,13 @@
             previewActive:response.previewActive === true,
             migrationPending:response.migrationPending === true,
             keyMigrationNotice:response.keyMigrationNotice,
-            dayNightClock:normalizeDayNightClock(response.dayNightClock)};
+            dayNightClock:normalizeDayNightClock(response.dayNightClock),
+            growthPolicy:normalizeGrowthPolicy(response.growthPolicy)};
+    }
+    // Preference stays in settings; this is only the effective policy at the current scene boundary.
+    function normalizeGrowthPolicy(value) {
+        return value && (value.effective === 'immediate' || value.effective === 'transition')
+            ? {effective:value.effective} : null;
     }
     // 只读展示；缺失或畸形时返回 null，不影响快照可用性。
     function normalizeDayNightClock(value) {
@@ -605,6 +614,6 @@
         selectCheatHelpMarkdown:selectCheatHelpMarkdown,
         gameDraft:gameDraft, applyPayload:applyPayload, hasGameChanges:hasGameChanges,
         countGameChanges:countGameChanges,
-        normalizeDayNightClock:normalizeDayNightClock, dayNightMode:dayNightMode, applyDayNightMode:applyDayNightMode,
+        normalizeGrowthPolicy:normalizeGrowthPolicy, normalizeDayNightClock:normalizeDayNightClock, dayNightMode:dayNightMode, applyDayNightMode:applyDayNightMode,
         keyLabel:keyLabel, copy:copy};
 });

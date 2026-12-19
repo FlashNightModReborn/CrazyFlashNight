@@ -9,7 +9,7 @@ const crypto=require('node:crypto');
 const {createRuntime,ROOT}=require('../cfn-396/as2-source-runtime');
 const {shape,eraseDeclaredTypes}=require('../fire-cadence/syntax-check');
 const SHOOT='scripts/类定义/org/flashNight/arki/unit/Action/Shoot/';
-const FILES=['GunPoseMath.as','GunRecoilState.as','CowboyLongGunRig.as'];
+const FILES=['GunPoseMath.as','GunPoseTransition.as','GunReloadData.as','GunReloadDriver.as','GunRecoilState.as','CowboyLongGunRig.as'];
 const POSES='flashswf/arts/new/cowboy_utils/CowboyLongGunPoseData.as';
 let checks=0;const cases=[];
 function check(value,label){checks++;assert.ok(value,label);}
@@ -25,6 +25,11 @@ function environment(mutant){
  c._root.暂停=false;c._root.主角函数={清理射击任务(){c.cleanups++;},取消混合换弹(){c.cancels++;}};
  c.cleanups=c.cancels=0;
  c.TacticalAimController={sampleAngle(){return c.goal;}};c.goal=NaN;
+ c.ShootCore={isPresentationControlled(){return false;}};
+ c.TargetCacheManager={findHero(){return null;}};
+ c.WeaponAmmoRuntime={beginReload(){}};
+ c.LongGunSubWeaponCore={isManualReloadRequest(){return false;},isLinkedReloadRequest(){return false;},clearReloadRequest(){}};
+ rt.load(SHOOT+'ReloadManager.as');
  for(const f of FILES)rt.load(SHOOT+f);
  vm.runInContext(eraseDeclaredTypes(fs.readFileSync(path.join(ROOT,POSES),'utf8')).source,c,{filename:POSES});
  function clip(name,parent,m=new Matrix()){
@@ -37,7 +42,7 @@ function environment(mutant){
  }
  function fixture(options={}){
   c._root.帧计时器.当前帧数=0;
-  const unit=clip('hero',null);Object.assign(unit,{状态:'长枪站立',攻击模式:'长枪',长枪:{name:'probe',value:{shot:0}},_xscale:100});
+  const unit=clip('hero',null);Object.assign(unit,{状态:'长枪站立',攻击模式:'长枪',长枪:{name:'probe',value:{shot:0}},长枪属性:{},长枪弹匣容量:30,_xscale:100});
   const man=clip('man',unit);man.初始化长枪射击函数=function(){};man.换弹标签=false;
   const data=c.COWBOY_LG_POSE_CONFIG,base=data.idleFrame*data.stride;
   const names=['右上臂','右下臂','右手','枪','左上臂','左下臂','左手'];
@@ -54,7 +59,9 @@ function environment(mutant){
   man.gotoAndStop=function(frame){this._currentframe=frame;if(this.__cowboyBodyAuthor)this.__cowboyBodyAuthor._matrix=bodyBase.clone();if(this.__cowboyHeadAuthor)this.__cowboyHeadAuthor._matrix=headBase.clone();};
   unit.状态改变=state=>{unit.状态=state;};unit.移动=()=>{};
   let reloadCommits=0,reloadEnds=0;
-  man.换弹匣=()=>{reloadCommits++;};man.结束换弹=()=>{reloadEnds++;man.换弹标签=false;};
+  man.换弹匣=()=>{reloadCommits++;};
+  const cancel=c.ReloadManager.cancelReload;
+  c.ReloadManager.cancelReload=(m,back)=>{if(m===man&&back)reloadEnds++;cancel(m,back);};
   const rig=c.CowboyLongGunRig.attach(man,data);
   function tick(count=1){for(let i=0;i<count;i++){c._root.帧计时器.当前帧数++;rig.tick();}}
   function point(part){return {x:part._matrix.tx,y:part._matrix.ty};}

@@ -21,7 +21,7 @@ import org.flashNight.arki.unit.Action.Shoot.TacticalAimController;
  * 主要功能：
  * 1. 统一处理不同武器类型的射击逻辑
  * 2. 处理子弹散射度计算
- * 3. 处理自动瞄准逻辑（仅长枪支持）
+ * 3. 处理四枪态手动瞄准和原有长枪主动目镜
  * 4. 弹药管理
  * 5. 提供射击函数工厂方法，减少重复代码
  * 
@@ -217,8 +217,8 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponFireCore {
         // 普通枪仍在 processShot 扣原来的一发；只为采用姿态的实例请求创建观察回执。
         // 它不进入特殊武器的耗弹提交分支，也不解释 legacy 返回的最后一个弹体。
         var emissionReceipt:Object = receipt != null ? receipt : poseReceipt;
-        var aimedFx:Boolean=weaponType=="长枪" && poseReceipt!=null && owner.__tacticalAimSession!=null
-            && poseMan.__gunAimBasis.plan!=null && bulletProps.固定枪口方向!==true;
+        var aimedFx:Boolean=poseReceipt!=null && owner.__tacticalAimSession!=null
+            && (weaponType=="手枪2" && owner.攻击模式=="双枪" ? poseMan.__gunAimBasis.second.plan : poseMan.__gunAimBasis.plan)!=null && bulletProps.固定枪口方向!==true;
         if (aimedFx) bulletProps.__tacticalMuzzle=TacticalAimController.muzzleRotation(owner,muzzlePosition);
         if (emissionReceipt != null) {
             emissionReceipt.rounds = 0;
@@ -283,21 +283,36 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponFireCore {
         }
         // 只在本次目镜/当前姿态和有效 Host 指针身份内投影，不改共享准星目标。
         if (owner.__tacticalAimSession != null && muzzlePosition != null
-                && muzzlePosition === owner.man.枪.枪.装扮.枪口位置
+                && muzzlePosition === (weaponType=="手枪2" && owner.攻击模式=="双枪"
+                    ? owner.man.枪2.枪.装扮.枪口位置 : owner.man.枪.枪.装扮.枪口位置)
                 && !isFinite(bulletProps.fixedRotation)) {
             var point:Object = TacticalAimController.manualShotPoint(owner, owner.man, weaponType);
             // A hovered enemy may itself be the automatic target behind the tip.
             // Use this shot's original keyboard trajectory instead of aiming back at it.
-            if (point == null && owner.__tacticalAimSession!=null && !owner.__tacticalAimSession.trialMouse
+            if (point == null && owner.__tacticalAimSession!=null && !owner.__tacticalAimSession.mouseEquipped
                     && owner.__tacticalAimSession.lastReason === "manual-behind-muzzle") {
                 resetAimingProperties(bulletProps);
                 return;
             }
+            // 极陡俯射时枪口可能低过角色脚底。只调整本次发射的出生纵深，
+            // 为运动采样留 1 个世界单位的离地间隙，不移动枪口、角色或准星。
+            var depthShot:Boolean=point!=null && owner.__tacticalAimSession.mouseEquipped && bulletProps.子弹速度>0;
+            var originalZ:Number=bulletProps.shootZ;
+            if (depthShot && bulletProps.shootY>originalZ) bulletProps.shootZ=bulletProps.shootY+1;
             if (point != null && projectAimPoint(bulletProps, point.worldX, point.worldY, point.worldZ)) {
                 bulletProps.fixedRotation = Math.atan2(bulletProps.速度Y, bulletProps.速度X) * 180 / Math.PI;
+                // 在军械出弹时冻结纵深，不保留目标或准星引用。用主轴飞行时间处理平射跨 Z。
+                if (depthShot) {
+                    var travel:Number = Math.max(Math.abs(point.worldX-bulletProps.shootX),
+                        Math.abs(point.worldY-bulletProps.shootY)) / bulletProps.子弹速度;
+                    bulletProps.__tacticalDepth = {frames:travel, z:point.worldZ, originalZ:originalZ,
+                        step:(point.worldZ-bulletProps.shootZ)/travel,
+                        ground:point.source=="mouse-ground" && point.worldY==point.worldZ, x:point.worldX};
+                }
                 bulletProps.__tacticalProjection = true;
                 return;
             }
+            if (depthShot) bulletProps.shootZ=originalZ;
         }
         // 只有长枪且处于自瞄模式时才应用自动瞄准逻辑
         if (weaponType == "长枪" && owner.自瞄中) {
@@ -359,6 +374,10 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponFireCore {
     private static function clearTacticalProjection(props:Object):Void {
         resetAimingProperties(props);
         delete props.fixedRotation;
+        if (props.__tacticalDepth!=null) {
+            props.shootZ=props.__tacticalDepth.originalZ;
+            delete props.__tacticalDepth;
+        }
     }
 
     /**

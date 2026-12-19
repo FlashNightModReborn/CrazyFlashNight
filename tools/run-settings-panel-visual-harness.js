@@ -12,6 +12,7 @@ const playwrightPath = process.env.CF7_PLAYWRIGHT_PATH
 
 function edgeExecutable() {
   const candidates = [
+    process.env.CF7_SETTINGS_BROWSER_PATH,
     path.join(process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)', 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
     path.join(process.env.ProgramFiles || 'C:\\Program Files', 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
     process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, 'Microsoft', 'Edge', 'Application', 'msedge.exe') : null
@@ -630,6 +631,76 @@ async function runViewport(browser, baseUrl, viewport, screenshotDir) {
 
   const performanceChecked = await runPerformanceControls(page, viewport, screenshotDir);
 
+  // Older hosts do not advertise the three local options. Upgrade the mock
+  // snapshot, use the actual controls, then reopen without touching key drafts.
+  await page.click('.settings-tab[data-tab="keys"]');
+  assert.strictEqual(await page.locator('.settings-mouse-binding').count(), 0);
+  const beforeMouse = await page.evaluate(() => {
+    const h = window.__settingsHarness;
+    Object.assign(h.model.hostPrefs, {mouseFireMode:'both',mouseTurnMode:'aim',mouseSwap:false});
+    h.reopen();
+    return JSON.stringify(h.model.keys);
+  });
+  await page.waitForSelector('.settings-status[data-state="ready"]');
+  await page.click('.settings-tab[data-tab="keys"]');
+  assert.strictEqual(await page.locator('.settings-mouse-binding').count(),1);
+  assert.strictEqual(await page.locator('.settings-key-row').count(),36);
+  await page.click('.settings-tab[data-tab="visual"]');
+  assert.strictEqual(await page.locator('.settings-mouse-binding').count(),0);
+  await page.click('.settings-tab[data-tab="keys"]');
+  const binding = page.locator('.settings-mouse-binding');
+  const swap = page.locator('[data-host-key="mouseSwap"]');
+  const option = (key,value) => page.locator('[data-host-segment="'+key+'"] [data-value="'+value+'"]');
+  assert.strictEqual(await binding.textContent(), '左键主攻击 (J) · 右键副攻击 (K)');
+  await binding.evaluate(el => el.closest('section').scrollIntoView({block:'center'}));
+  if (screenshotDir) await page.screenshot({path:path.join(screenshotDir,viewport.width+'x'+viewport.height+'-mouse.png')});
+  assert(await binding.evaluate(el => [...el.closest('section').querySelectorAll('.settings-field,.settings-field-copy,.settings-seg-btn')]
+    .every(row => row.scrollWidth <= row.clientWidth + 1)), 'mouse controls must fit without clipping');
+  await swap.click();
+  await page.waitForFunction(() => window.__settingsHarness.model.hostPrefs.mouseSwap === true);
+  await page.waitForFunction(() => !document.querySelector('[data-host-key="mouseSwap"]:disabled, [data-host-segment="mouseSwap"] button:disabled'));
+  assert.strictEqual(await binding.textContent(), '左键副攻击 (K) · 右键主攻击 (J)');
+  await option('mouseFireMode','left').click();
+  await page.waitForFunction(() => window.__settingsHarness.model.hostPrefs.mouseFireMode === 'left');
+  await page.waitForFunction(() => !document.querySelector('[data-host-key="mouseFireMode"]:disabled, [data-host-segment="mouseFireMode"] button:disabled'));
+  assert((await binding.textContent()).includes('左键主攻击'));
+  await option('mouseFireMode','off').click();
+  await page.waitForFunction(() => window.__settingsHarness.model.hostPrefs.mouseFireMode === 'off');
+  await page.waitForFunction(() => !document.querySelector('[data-host-key="mouseFireMode"]:disabled, [data-host-segment="mouseFireMode"] button:disabled'));
+  assert.strictEqual(await binding.textContent(), '键盘射击');
+  await option('mouseFireMode','both').click();
+  await page.waitForFunction(() => window.__settingsHarness.model.hostPrefs.mouseFireMode === 'both');
+  await page.waitForFunction(() => !document.querySelector('[data-host-key="mouseFireMode"]:disabled, [data-host-segment="mouseFireMode"] button:disabled'));
+  await option('mouseTurnMode','fire').click();
+  await page.waitForFunction(() => window.__settingsHarness.model.hostPrefs.mouseTurnMode === 'fire');
+  await page.waitForFunction(() => !document.querySelector('[data-host-key="mouseTurnMode"]:disabled, [data-host-segment="mouseTurnMode"] button:disabled'));
+  await page.evaluate(() => window.__settingsHarness.reopen());
+  await page.waitForSelector('.settings-status[data-state="ready"]');
+  await page.click('.settings-tab[data-tab="keys"]');
+  assert.strictEqual(await option('mouseTurnMode','fire').getAttribute('aria-checked'), 'true');
+  assert.strictEqual(await swap.isChecked(), true);
+  assert.strictEqual(await binding.textContent(), '左键副攻击 (K) · 右键主攻击 (J)');
+  assert.strictEqual(await page.evaluate(() => JSON.stringify(window.__settingsHarness.model.keys)),beforeMouse);
+
+  // A second save may have rebound these actions. Its legend should change
+  // while the host preferences stay shared.
+  await page.evaluate(() => {
+    const h=window.__settingsHarness;
+    const [a,b]=h.model.keys.slice(4,6);
+    [a.keyCode,b.keyCode]=[b.keyCode,a.keyCode];
+    [a.keyName,b.keyName]=[b.keyName,a.keyName];
+    h.reopen();
+  });
+  await page.waitForSelector('.settings-status[data-state="ready"]');
+  await page.click('.settings-tab[data-tab="keys"]');
+  assert.strictEqual(await binding.textContent(), '左键副攻击 (J) · 右键主攻击 (K)');
+  await page.evaluate(keys => {
+    const h=window.__settingsHarness;
+    h.model.keys=JSON.parse(keys);
+    h.reopen();
+  },beforeMouse);
+  await page.waitForSelector('.settings-status[data-state="ready"]');
+
   // Verify CAS / MotionFeedback on visual tab + tutorialsAutoOpen & reconcile recovery on prefs tab
   await page.click('.settings-tab[data-tab="visual"]');
   const casToggle = page.locator('[data-host-key="casEnabled"]');
@@ -677,7 +748,7 @@ async function runViewport(browser, baseUrl, viewport, screenshotDir) {
   assert.deepStrictEqual(pageErrors, []);
   assert.deepStrictEqual(failedRequests, []);
   await page.close();
-  return 74 + performanceChecked;
+  return 85 + performanceChecked;
 }
 
 async function runAuthorityViewport(browser,url,viewport,screenshotDir) {
@@ -722,13 +793,84 @@ async function runAuthorityViewport(browser,url,viewport,screenshotDir) {
   } finally { await page.close(); }
 }
 
+async function runGrowthViewport(browser, url, viewport, screenshotDir) {
+  const page = await browser.newPage({viewport});
+  let checked = 0;
+  const selector = '[data-game-setting="levelUpPolicy"]';
+  const showGrowth = async () => {
+    await page.waitForFunction(() => document.querySelector('.settings-status[data-state="ready"]'));
+    await page.click('.settings-tab[data-tab="visual"]');
+    await page.locator('.settings-growth-policy').scrollIntoViewIfNeeded();
+  };
+  try {
+    await page.goto(url + '&authority=2');
+    await showGrowth();
+    assert.strictEqual(await page.inputValue(selector), 'immediate');
+    const layout = await page.locator('.settings-content').evaluate(content =>
+      ({client:content.clientWidth, scroll:content.scrollWidth}));
+    assert(layout.scroll <= layout.client + 1, 'growth policy must not add horizontal overflow');
+    const text = await page.locator('.settings-growth-policy').textContent();
+    assert(text.includes('没有局内升级回血、回蓝') && text.includes('不另补升级回满'));
+    assert(text.includes('旧读档逻辑可能裁剪溢出经验'));
+    checked++;
+
+    const before = await page.evaluate(() => window.__settingsHarness.sent.length);
+    await page.selectOption(selector, 'transition');
+    assert.strictEqual(await page.evaluate(() => window.__settingsHarness.sent.length), before);
+    assert.strictEqual(await page.evaluate(() => window.__settingsHarness.model.settings.levelUpPolicy), 'immediate');
+    assert.strictEqual(await page.locator('.settings-footer .primary').isEnabled(), true);
+    checked++;
+
+    await page.locator('.settings-footer .primary').click();
+    await page.waitForFunction(() => window.__settingsHarness.model.settings.levelUpPolicy === 'transition'
+      && document.querySelector('.settings-status[data-state="ready"]'));
+    const writes = await page.evaluate(() => window.__settingsHarness.sent.filter(message =>
+      !['snapshot', 'preview'].includes(message.cmd)));
+    assert.deepStrictEqual(writes.map(message => message.cmd), ['apply']);
+    assert.strictEqual(writes[0].payload.settings.levelUpPolicy, 'transition');
+    assert.strictEqual(writes[0].payload.growthPolicy, undefined);
+    checked++;
+
+    await page.evaluate(() => window.__settingsHarness.setChallengeMode(true));
+    await showGrowth();
+    assert.strictEqual(await page.inputValue(selector), 'transition');
+    assert((await page.locator('.settings-growth-policy').textContent()).includes('本场景当前生效：即时升级'));
+    assert.strictEqual(await page.evaluate(() => window.__settingsHarness.model.settings.levelUpPolicy), 'transition');
+    if (screenshotDir) await page.screenshot({path:path.join(screenshotDir,
+      viewport.width + 'x' + viewport.height + '-growth-forced-immediate.png')});
+    checked++;
+
+    const beforeReturn = await page.evaluate(() => window.__settingsHarness.sent.length);
+    await page.selectOption(selector, 'immediate');
+    assert.strictEqual(await page.evaluate(() => window.__settingsHarness.sent.length), beforeReturn);
+    await page.locator('.settings-footer .primary').click();
+    await page.waitForFunction(() => window.__settingsHarness.model.settings.levelUpPolicy === 'immediate'
+      && document.querySelector('.settings-status[data-state="ready"]'));
+    assert.strictEqual(await page.evaluate(() => window.__settingsHarness.sent.filter(message => message.cmd === 'apply').length), 2);
+    checked++;
+
+    await page.evaluate(() => {
+      delete window.__settingsHarness.model.settings.levelUpPolicy;
+      window.__settingsHarness.reopen();
+    });
+    await showGrowth();
+    assert.strictEqual(await page.locator(selector).count(), 0);
+    assert((await page.locator('.settings-growth-policy').textContent()).includes('当前版本不支持升级策略设置'));
+    assert.strictEqual(await page.evaluate(() => Object.hasOwn(window.__settingsHarness.model.settings, 'levelUpPolicy')), false);
+    checked++;
+    return checked;
+  } finally { await page.close(); }
+}
+
 async function main() {
   if (!fs.existsSync(playwrightPath)) throw new Error('Missing launcher/perf Playwright dependency');
   const executablePath = edgeExecutable();
-  if (!executablePath) throw new Error('Microsoft Edge not found');
+  if (!executablePath) throw new Error('Microsoft Edge not found; set CF7_SETTINGS_BROWSER_PATH for a cloud Chromium run');
+  const browserLabel = process.env.CF7_SETTINGS_BROWSER_PATH ? path.basename(executablePath) : 'Edge';
   const screenshotArg = process.argv.indexOf('--screenshot-dir');
   const screenshotDir = screenshotArg >= 0
     ? path.resolve(root, process.argv[screenshotArg + 1] || 'tmp/settings-panel-review') : null;
+  if (screenshotDir) fs.mkdirSync(screenshotDir, {recursive:true});
   const {chromium} = require(playwrightPath);
   const server = await startServer();
   const address = server.address();
@@ -739,10 +881,13 @@ async function main() {
     for (const viewport of [{width:1024,height:576},{width:1600,height:900}]) {
       const count = await runViewport(browser, url, viewport, screenshotDir);
       passed += count;
-      process.stdout.write('[PASS] settings Edge ' + viewport.width + 'x' + viewport.height + ' (' + count + '/' + count + ')\n');
+      process.stdout.write('[PASS] settings ' + browserLabel + ' ' + viewport.width + 'x' + viewport.height + ' (' + count + '/' + count + ')\n');
       const authorityCount=await runAuthorityViewport(browser,url,viewport,screenshotDir);
       passed+=authorityCount;
-      process.stdout.write('[PASS] settings v2 Edge '+viewport.width+'x'+viewport.height+' ('+authorityCount+'/'+authorityCount+')\n');
+      process.stdout.write('[PASS] settings v2 '+browserLabel+' '+viewport.width+'x'+viewport.height+' ('+authorityCount+'/'+authorityCount+')\n');
+      const growthCount = await runGrowthViewport(browser, url, viewport, screenshotDir);
+      passed += growthCount;
+      process.stdout.write('[PASS] settings growth '+browserLabel+' '+viewport.width+'x'+viewport.height+' ('+growthCount+'/'+growthCount+')\n');
     }
   } finally {
     await browser.close();

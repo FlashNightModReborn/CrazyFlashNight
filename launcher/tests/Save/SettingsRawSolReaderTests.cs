@@ -72,6 +72,37 @@ namespace CF7Launcher.Tests.Save
             f.parser.Data["test"]["ext"]["settingsReceipt"]=unknown;
             var observed=f.reader.Read(f.context); Assert.True(JToken.DeepEquals(unknown,observed.Receipt));
         }
+        [Theory][InlineData("Confirmed")][InlineData("Unknown")]
+        public void LegacyPolicyReceiptRecoversExactlyButCannotConfirmTheFifteenthField(string priorState)
+        {
+            var f=Fixture(); using var journal=new SettingsWriteJournal(Path.Combine(_root,"journal"));
+            Assert.True(SettingsCanonical.TryEncodeRawSave((JObject)f.parser.Data["test"],out var legacy));
+            Assert.StartsWith("cf7.settings.payload.v1|",legacy);
+            var intent=new SettingsWriteIntent(f.context,"owner.1","vm.1","op.1","base.1",7,SettingsCanonical.Digest(legacy));
+            var record=journal.Prepare(intent,"save.1");
+            record=journal.ChangeAttempt(f.context.ContextId,"op.1","save.1",(long)record["sequence"],r=> {
+                r["rootOperationState"]=priorState; r["targetRevision"]=8;
+                r["confirmation"]=priorState=="Confirmed" ? "flush_true" : "none";
+                r["currentAttempt"]["dispatchPhase"]="Returned";
+                r["currentAttempt"]["attemptOutcome"]=priorState;
+            });
+            var receipt=new JObject { ["schema"]=1.0,["digestSchema"]=1.0,["revision"]=8.0,
+                ["stateToken"]="op.1",["saveAttemptId"]="save.1" };
+            foreach(var field in new[] {"contextId","saveOwnerId","originNamespaceDigest","sourceAuthorityEpoch",
+                "operationToken","originMutationRequestDigest","settingsDigest"}) receipt[field]=record[field].DeepClone();
+            f.parser.Data["test"]["ext"]["settingsReceipt"]=receipt;
+            var gate=new SettingsRecoveryGate(journal,f.reader,_root,"owned.swf");
+            var admission=gate.Inspect(f.context.Slot);
+            Assert.True(admission.Allowed,admission.Error);
+            Assert.Equal("cold_read_exact",admission.RecoveryConfirmation);
+            Assert.Equal(legacy,(string)admission.BootstrapMetadata()["rawCanonical"]);
+            Assert.Null(f.parser.Data["test"]["others"]["设置"]["levelUpPolicy"]);
+            // Default admission belongs to AS2; raw receipt verification must never manufacture it.
+            f.parser.Data["test"]["others"]["设置"]["levelUpPolicy"]="immediate";
+            var migrated=f.reader.Read(f.context);
+            Assert.True(migrated.Available); Assert.NotEqual(admission.Observation.Digest,migrated.Digest);
+            Assert.False(SettingsRawSolReader.MatchesReceipt(migrated,admission.Record,journal));
+        }
         [Fact] public void HistoricalReceiptRecoveryKeepsItsAttemptWithoutRewritingLatestJournalIdentity()
         {
             var f=Fixture();using var journal=new SettingsWriteJournal(Path.Combine(_root,"journal"));

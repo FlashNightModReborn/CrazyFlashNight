@@ -1298,6 +1298,10 @@ var MapCanvasStageRenderer = (function() {
                 ringR = avR + TASK_RING_GAP + kf(ph, [0, 0.7, 1], [-0.9, 2.0, 2.4]);
                 // 扩散波从环外缘向外涟漪
                 waveR = avR + TASK_RING_GAP + kf(ph, [0, 0.7, 1], [0, 16, 22]);
+            } else if (rings[i].kind === 'taskStage') {
+                // 无头像选关入口任务环: 略大于旧小环, 未悬停时仍清晰可辨
+                ringR = 18 * kf(ph, [0, 0.7, 1], [0.94, 1.16, 1.2]);
+                waveR = 36 * kf(ph, [0, 0.7, 1], [0.82, 1.75, 1.95]);
             } else {
                 // 旧固定环: scale .92→1.22 / wave .82→2.1
                 ringR = 11 * kf(ph, [0, 0.7, 1], [0.92, 1.18, 1.22]);
@@ -1309,7 +1313,7 @@ var MapCanvasStageRenderer = (function() {
                 drawTaskReticle(ctx, p.x, p.y, waveR, 'rgba(255,128,96,1)', 2, waveOp * 0.36);
             }
             drawTaskReticle(ctx, p.x, p.y, ringR, 'rgba(255,77,77,1)', avR > 0 ? 3 : 2, ringOp * 0.92);
-            if (avR <= 0) drawTaskDiamond(ctx, p.x, p.y, 5, ringOp * 0.56);
+            if (avR <= 0) drawTaskDiamond(ctx, p.x, p.y, rings[i].kind === 'taskStage' ? 7 : 5, ringOp * 0.56);
         }
     }
 
