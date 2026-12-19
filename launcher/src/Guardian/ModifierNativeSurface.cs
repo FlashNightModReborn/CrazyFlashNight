@@ -2194,6 +2194,131 @@ namespace CF7Launcher.Guardian
             return null;
         }
 
+        internal JObject SnapshotForAgent()
+        {
+            if (!Active)
+                return new JObject { ["success"] = false, ["error"] = "modifier_not_open", ["surfaceKind"] = "modifier_native" };
+
+            var elements = new JArray();
+            Action<string, string, string, string, bool, bool, JObject> add = (reference, tag, id, text, disabled, selected, data) =>
+            {
+                var element = new JObject
+                {
+                    ["ref"] = reference,
+                    ["tag"] = tag,
+                    ["id"] = id,
+                    ["text"] = text ?? "",
+                    ["disabled"] = disabled,
+                    ["selected"] = selected
+                };
+                if (data != null) element["data"] = data;
+                elements.Add(element);
+            };
+            foreach (string tab in new[] { "economy", "items", "level", "units" })
+                add("tab:" + tab, "button", "mw-tab-" + tab, tab, false, _activeTab == tab,
+                    new JObject { ["tab"] = tab });
+
+            if (_units != null)
+            {
+                for (int i = 0; i < _units.Count; i++)
+                {
+                    UnitEntry unit = _units[i];
+                    add("unit:" + i, "button", "mw-unit-" + unit.Id,
+                        (unit.Name ?? unit.SpriteName ?? "") + " · " + unit.Level + " · " + (unit.Hostile ? "敌" : "友"),
+                        _unitLoading, _selectedUnit == i, new JObject
+                        {
+                            ["unit-id"] = unit.Id,
+                            ["name"] = unit.Name ?? "",
+                            ["sprite-name"] = unit.SpriteName ?? "",
+                            ["level"] = unit.Level,
+                            ["hostile"] = unit.Hostile
+                        });
+                }
+            }
+            add("unit-level", "input", "mw-unit-level", "", false, false, null);
+            elements[elements.Count - 1]["value"] = _unitLevel.Text ?? "";
+            add("unit-count", "input", "mw-unit-count", "", false, false, null);
+            elements[elements.Count - 1]["value"] = _unitCount.Text ?? "";
+            add("hostile", "input", "mw-unit-hostile", "", false, CurrentHostile(), null);
+            bool writeDisabled = !CanWrite() || _selectedUnit < 0 || _selectedUnit >= (_units?.Count ?? 0);
+            add("unit_spawn", "button", "mw-unit-spawn", "加载兵种", writeDisabled, false, null);
+            add("unit_merc", "button", "mw-unit-merc", "添加佣兵", writeDisabled, false, null);
+
+            UnitEntry selected = _selectedUnit >= 0 && _units != null && _selectedUnit < _units.Count ? _units[_selectedUnit] : null;
+            return new JObject
+            {
+                ["success"] = true,
+                ["surfaceKind"] = "modifier_native",
+                ["activePanel"] = "modifier",
+                ["panelInstanceId"] = _instance,
+                ["activeTab"] = _activeTab,
+                ["status"] = _status ?? "",
+                ["statusTone"] = _statusTone ?? "",
+                ["writeBusy"] = _writeBusy,
+                ["unitLoading"] = _unitLoading,
+                ["unresolved"] = _unresolvedToken != null,
+                ["unitPage"] = _unitPage,
+                ["unitTotal"] = _unitTotal,
+                ["unitLevel"] = _unitLevel.Text ?? "",
+                ["unitCount"] = _unitCount.Text ?? "",
+                ["hostile"] = CurrentHostile(),
+                ["selectedUnit"] = selected == null ? null : new JObject
+                {
+                    ["id"] = selected.Id,
+                    ["name"] = selected.Name ?? "",
+                    ["spriteName"] = selected.SpriteName ?? "",
+                    ["level"] = selected.Level,
+                    ["hostile"] = selected.Hostile
+                },
+                ["elementCount"] = elements.Count,
+                ["elements"] = elements
+            };
+        }
+
+        internal JObject ActForAgent(JObject options)
+        {
+            if (!Active)
+                return new JObject { ["success"] = false, ["error"] = "modifier_not_open", ["surfaceKind"] = "modifier_native" };
+            string action = options?.Value<string>("action") ?? "click";
+            string reference = options?.Value<string>("ref") ?? options?.Value<string>("selector") ?? "";
+            string nativeAction = reference;
+            switch (reference)
+            {
+                case "[data-tab=\"units\"]":
+                case ".mw-tab[data-tab=\"units\"]": nativeAction = "tab:units"; break;
+                case "#mw-unit-spawn": nativeAction = "unit_spawn"; break;
+                case "#mw-unit-merc": nativeAction = "unit_merc"; break;
+                case "#mw-unit-hostile": nativeAction = "hostile"; break;
+            }
+
+            if (action == "fill")
+            {
+                ModifierTextBox editor = reference == "unit-level" || reference == "#mw-unit-level" ? _unitLevel
+                    : reference == "unit-count" || reference == "#mw-unit-count" ? _unitCount : null;
+                string value = options?.Value<string>("value");
+                if (editor == null) return new JObject { ["success"] = false, ["error"] = "unsupported_native_input", ["ref"] = reference };
+                if (value == null) return new JObject { ["success"] = false, ["error"] = "missing_value", ["ref"] = reference };
+                editor.Text = value;
+                return new JObject { ["success"] = true, ["surfaceKind"] = "modifier_native", ["action"] = action, ["ref"] = reference, ["value"] = value };
+            }
+            if (action != "click")
+                return new JObject { ["success"] = false, ["error"] = "unsupported_native_action", ["action"] = action };
+
+            if (nativeAction.StartsWith("unit:", StringComparison.Ordinal))
+            {
+                int index;
+                if (!int.TryParse(nativeAction.Substring(5), out index) || _units == null || index < 0 || index >= _units.Count)
+                    return new JObject { ["success"] = false, ["error"] = "target_not_found", ["ref"] = reference };
+            }
+            else if (nativeAction != "tab:economy" && nativeAction != "tab:items" && nativeAction != "tab:level"
+                && nativeAction != "tab:units" && nativeAction != "unit_spawn" && nativeAction != "unit_merc" && nativeAction != "hostile")
+            {
+                return new JObject { ["success"] = false, ["error"] = "target_not_found", ["ref"] = reference };
+            }
+            ExecuteAction(nativeAction);
+            return new JObject { ["success"] = true, ["surfaceKind"] = "modifier_native", ["action"] = action, ["ref"] = reference };
+        }
+
         private void ExecuteAction(string action)
         {
             if (string.IsNullOrEmpty(action)) return;

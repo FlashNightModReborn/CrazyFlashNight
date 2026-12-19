@@ -126,7 +126,7 @@ const TOOLS = [
   },
   {
     name: 'cf7_web_snapshot',
-    description: 'Extract structured interactive DOM elements (refs e1..eN, text, disabled/selected, data-*, rect) from the active WebView2 panel without screenshots.',
+    description: 'Extract structured interactive elements (refs, text, disabled/selected, data-*) from the active WebView2 panel or native ModifierOverlay without screenshots.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -137,7 +137,7 @@ const TOOLS = [
   },
   {
     name: 'cf7_web_act',
-    description: 'Act on an element in the active WebView2 panel by ref (e.g. "e3"), CSS selector, or visible text: click, double_click, right_click, fill, select, press_key, hover, scroll, eval_readonly.',
+    description: 'Act on an element in the active WebView2 panel or native ModifierOverlay by ref, CSS selector, or visible text: click, double_click, right_click, fill, select, press_key, hover, scroll, eval_readonly. Native ModifierOverlay supports semantic click/fill.',
     inputSchema: {
       type: 'object',
       required: ['action'],
@@ -167,7 +167,7 @@ const TOOLS = [
   },
   {
     name: 'cf7_world_snapshot',
-    description: 'Read structured Flash world state: scene, frame, money, kpoint, hero pos/hp/mp/state, nearest units, pickups, doors, interactions, active dialogue.',
+    description: 'Read structured Flash world state: scene, frame, money, kpoint, hero pos/hp/mp/state, nearest units with level, pickups, doors, interactions, active dialogue.',
     inputSchema: {
       type: 'object',
       properties: {

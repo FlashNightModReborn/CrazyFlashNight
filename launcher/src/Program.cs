@@ -4630,7 +4630,7 @@ class Program
         if (harnessPolicy != null)
         {
             var webBridge = new AgentHarnessWebBridge(
-                form, webOverlay, panelHost, sceneTransition, launchFlow, harnessPolicy);
+                form, webOverlay, panelHost, modifierOverlay, sceneTransition, launchFlow, harnessPolicy);
             var panelOpener = new AgentHarnessPanelOpener(
                 form, commandRouter, panelHost, modifierOverlay, equipmentTuningTask, characterBuildTask,
                 harnessEvents, (cmdPayload, ms) => harnessController.SendAs2CommandAsync(cmdPayload, ms),

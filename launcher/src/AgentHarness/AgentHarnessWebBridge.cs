@@ -21,6 +21,7 @@ namespace CF7Launcher.AgentHarness
         private readonly GuardianForm _form;
         private readonly WebOverlayForm _webOverlay;
         private readonly PanelHostController _panelHost;
+        private readonly ModifierOverlay _modifierOverlay;
         private readonly SceneTransitionController _sceneTransition;
         private readonly GameLaunchFlow _launchFlow;
         private readonly AgentHarnessPolicy _policy;
@@ -29,6 +30,7 @@ namespace CF7Launcher.AgentHarness
             GuardianForm form,
             WebOverlayForm webOverlay,
             PanelHostController panelHost,
+            ModifierOverlay modifierOverlay,
             SceneTransitionController sceneTransition,
             GameLaunchFlow launchFlow,
             AgentHarnessPolicy policy)
@@ -36,6 +38,7 @@ namespace CF7Launcher.AgentHarness
             _form = form;
             _webOverlay = webOverlay;
             _panelHost = panelHost;
+            _modifierOverlay = modifierOverlay;
             _sceneTransition = sceneTransition;
             _launchFlow = launchFlow;
             _policy = policy;
@@ -129,6 +132,9 @@ namespace CF7Launcher.AgentHarness
 
             return RunOnUiAsync(async () =>
             {
+                if (_modifierOverlay != null && _modifierOverlay.IsOpen)
+                    return _modifierOverlay.SnapshotForAgent();
+
                 var target = ResolveTargetOnUi();
                 if (target.Core == null)
                 {
@@ -203,6 +209,9 @@ namespace CF7Launcher.AgentHarness
 
             return RunOnUiAsync(async () =>
             {
+                if (_modifierOverlay != null && _modifierOverlay.IsOpen)
+                    return _modifierOverlay.ActForAgent(options);
+
                 var target = ResolveTargetOnUi();
                 if (target.Core == null)
                 {

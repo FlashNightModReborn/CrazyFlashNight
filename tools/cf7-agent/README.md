@@ -641,7 +641,7 @@ is inserted into the CF7 pipe JSON.
 Run the standard-library test harness with:
 
 ```powershell
-node --test tools/cf7-agent/tests
+node --test tools/cf7-agent/tests/*.test.js
 ```
 
 F7 historical source evidence is Launcher **2678 passed + 3 explicit opt-in skipped /
@@ -679,8 +679,8 @@ orchestration without requiring desktop Computer Use:
   only `cf7_agent_*` slots (`^cf7_agent_[A-Za-z0-9_-]{1,64}$`) may be written, cloned, entered, or
   deleted; real player saves and `crazyflasher7_saves*.sol` remain untouched.
 - **Persistent Host control plane (`launcher/src/AgentHarness/`)**:
-  in-process `CoreWebView2` DOM snapshot/action/capture bridge, monotonic watermarked
-  `events.wait_for` & `logs.query`, panel opener across `WebOverlayForm` / `CompositionHelpSurface` /
+  in-process `CoreWebView2` DOM snapshot/action/capture bridge, native `ModifierOverlay` semantic snapshot/action bridge,
+  monotonic watermarked `events.wait_for` & `logs.query`, panel opener across `WebOverlayForm` / `CompositionHelpSurface` /
   `ModifierOverlay` / AS2 panels, durable `save_and_exit` fence, and headless `SceneTransition`
   fence support under locked desktops.
 - **Owned book sessions**. Check the live Host status for `bookDialogueProofVersion: 1` before
@@ -696,7 +696,7 @@ orchestration without requiring desktop Computer Use:
   isolated `_root._agentHarnessActive` world snapshot, virtual input mask, key overrides (including
   the five weapon-mode keys through the authored player consumer, retaining admission/ownership guards),
   `move_to` navigation, and AS2 panel openers. Scene snapshots expose the current read-only book map id;
-  door snapshots include read-only geometry and exit direction. Unit snapshots include read-only facing.
+  door snapshots include read-only geometry and exit direction. Unit snapshots include read-only facing and level.
   Hero snapshots expose read-only visibility, direction-lock
   and cardinal-light use-count facts for isolated regression assertions.
 - **Isolated CF6 debug start (`configure_book_debug`)**: candidate-only and gated by

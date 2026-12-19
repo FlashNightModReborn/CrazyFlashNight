@@ -348,6 +348,7 @@ class org.flashNight.neur.Server.AgentHarnessService {
                         id: String(child._name),
                         name: uName,
                         faction: faction,
+                        level: isNaN(Number(child.等级)) ? 0 : Math.round(Number(child.等级)),
                         hp: Math.round(Number(child.hp)),
                         maxHp: Math.round(Number(child.hp满血值)),
                         x: Math.round(cx),
