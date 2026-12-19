@@ -113,7 +113,7 @@ class org.flashNight.arki.item.LootContainerServiceTest {
         testRewardClaimRootTombstoneSuccessorAndCompatibility();
         testRewardClaimRootNormalizerQuarantine();
         testRewardPackRecipeClosedModes();
-        testItemUseCooldownSnapshotUsesFrameAuthority();
+        testItemUseCooldownSnapshotUsesFrameAuthority();
         testRewardInboxTerminalEmptyArrayShapeRepair();
         probeSaveCallsPerClaim();
         testRewardRootSaveCountRegressionGate();

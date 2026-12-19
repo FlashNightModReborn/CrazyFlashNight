@@ -37,6 +37,8 @@ namespace CF7Launcher.Tests.Tasks
             private readonly string prefsDirectory = Path.Combine(Path.GetTempPath(),
                 "cf7-settings-fixture-" + Guid.NewGuid().ToString("N"));
 
+            public UserPrefs ReopenPrefs() => new UserPrefs(prefsDirectory, prefsDirectory);
+
             public Harness(int timeoutMs = 10000, bool sendResult = true)
             {
                 Prefs = new UserPrefs(prefsDirectory, prefsDirectory);
@@ -281,6 +283,36 @@ namespace CF7Launcher.Tests.Tasks
                 Assert.Equal("save_failed", h.Web[3].Value<string>("error"));
                 Assert.Equal("off", h.Web[3].Value<string>("currentValue"));
             }
+        }
+
+        [Theory]
+        [InlineData("mouseFireMode", "left", "both", "right")]
+        [InlineData("mouseTurnMode", "fire", "aim", "always")]
+        [InlineData("mouseSwap", true, false, "false")]
+        public void MouseSettingsPersistLocallyAndRejectUnknownOrFailedChanges(string key, object value, object original, object bad)
+        {
+            using var h = new Harness();
+            int notices = 0;
+            object Read(UserPrefs p) => key == "mouseFireMode" ? p.MouseFireMode :
+                key == "mouseTurnMode" ? p.MouseTurnMode : p.MouseSwap;
+            void Set(object v, string id) => h.Send("host_set", new JObject {
+                ["v"]=1, ["key"]=key, ["value"]=new JValue(v)
+            }, "mouse." + id);
+            h.Task.SetHostPreferenceApplied((k,v) => { Assert.Equal(key,k); notices++; });
+            Assert.Equal(original, Read(h.Prefs));
+            Set(bad, "bad");
+            Assert.Equal("bad_value",h.Web[0].Value<string>("error"));
+            Set(value, "good");
+            Assert.True(h.Web[1].Value<bool>("success"));
+            Assert.True(h.Prefs.Save());
+            Assert.Equal(value, Read(h.ReopenPrefs()));
+            h.SaveResult = false;
+            Set(original, "failed");
+            Assert.Equal("save_failed",h.Web[2].Value<string>("error"));
+            Assert.Equal(value, Read(h.Prefs));
+            Assert.Equal(value, h.Web[2]["currentValue"].ToObject<object>());
+            Assert.Equal(1, notices);
+            Assert.Empty(h.Flash);
         }
 
         [Fact]

@@ -30,6 +30,9 @@ class org.flashNight.arki.unit.Action.Shoot.DualGunReloadTimelineTest {
     }
     public static function initUnit(u:MovieClip):Void {
         u.兵种="主角-男";
+        // 本套直接 gotoAndStop 到原生作者帧，并核对 _currentframe、变速和站走连续性。
+        // 模拟该角色装配失败后的原版路线，防止中途切进两帧上身。正常玩家走 PersistentGunNativeTest。
+        u.__gunRigUnavailable=true;
         u.存储当前飞行状态=function():Void {};
         u.读取当前飞行状态=function():Void {};
         u.攻击模式="双枪";u.状态="双枪站立";u.方向="右";u.hp=100;u.Z轴坐标=0;

@@ -19,7 +19,9 @@
                   </transformationPoint>
                   <Actionscript>
                     <script><![CDATA[onClipEvent (load) {
-	this.attachMovie(_parent._parent._parent.长枪_装扮,"装扮",this.getNextHighestDepth());
+	this.__dressupSkinScaleX = -80;
+	this.__dressupSkinScaleY = 80;
+	_root.装备引用配置.配置装扮(this, _parent._parent._parent.长枪_装扮, "装扮", "长枪_引用");
 	if (装扮._x != undefined)
 	{
 		var scale = 80;

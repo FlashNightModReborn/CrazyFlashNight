@@ -631,6 +631,76 @@ async function runViewport(browser, baseUrl, viewport, screenshotDir) {
 
   const performanceChecked = await runPerformanceControls(page, viewport, screenshotDir);
 
+  // Older hosts do not advertise the three local options. Upgrade the mock
+  // snapshot, use the actual controls, then reopen without touching key drafts.
+  await page.click('.settings-tab[data-tab="keys"]');
+  assert.strictEqual(await page.locator('.settings-mouse-binding').count(), 0);
+  const beforeMouse = await page.evaluate(() => {
+    const h = window.__settingsHarness;
+    Object.assign(h.model.hostPrefs, {mouseFireMode:'both',mouseTurnMode:'aim',mouseSwap:false});
+    h.reopen();
+    return JSON.stringify(h.model.keys);
+  });
+  await page.waitForSelector('.settings-status[data-state="ready"]');
+  await page.click('.settings-tab[data-tab="keys"]');
+  assert.strictEqual(await page.locator('.settings-mouse-binding').count(),1);
+  assert.strictEqual(await page.locator('.settings-key-row').count(),36);
+  await page.click('.settings-tab[data-tab="visual"]');
+  assert.strictEqual(await page.locator('.settings-mouse-binding').count(),0);
+  await page.click('.settings-tab[data-tab="keys"]');
+  const binding = page.locator('.settings-mouse-binding');
+  const swap = page.locator('[data-host-key="mouseSwap"]');
+  const option = (key,value) => page.locator('[data-host-segment="'+key+'"] [data-value="'+value+'"]');
+  assert.strictEqual(await binding.textContent(), '左键主攻击 (J) · 右键副攻击 (K)');
+  await binding.evaluate(el => el.closest('section').scrollIntoView({block:'center'}));
+  if (screenshotDir) await page.screenshot({path:path.join(screenshotDir,viewport.width+'x'+viewport.height+'-mouse.png')});
+  assert(await binding.evaluate(el => [...el.closest('section').querySelectorAll('.settings-field,.settings-field-copy,.settings-seg-btn')]
+    .every(row => row.scrollWidth <= row.clientWidth + 1)), 'mouse controls must fit without clipping');
+  await swap.click();
+  await page.waitForFunction(() => window.__settingsHarness.model.hostPrefs.mouseSwap === true);
+  await page.waitForFunction(() => !document.querySelector('[data-host-key="mouseSwap"]:disabled, [data-host-segment="mouseSwap"] button:disabled'));
+  assert.strictEqual(await binding.textContent(), '左键副攻击 (K) · 右键主攻击 (J)');
+  await option('mouseFireMode','left').click();
+  await page.waitForFunction(() => window.__settingsHarness.model.hostPrefs.mouseFireMode === 'left');
+  await page.waitForFunction(() => !document.querySelector('[data-host-key="mouseFireMode"]:disabled, [data-host-segment="mouseFireMode"] button:disabled'));
+  assert((await binding.textContent()).includes('左键主攻击'));
+  await option('mouseFireMode','off').click();
+  await page.waitForFunction(() => window.__settingsHarness.model.hostPrefs.mouseFireMode === 'off');
+  await page.waitForFunction(() => !document.querySelector('[data-host-key="mouseFireMode"]:disabled, [data-host-segment="mouseFireMode"] button:disabled'));
+  assert.strictEqual(await binding.textContent(), '键盘射击');
+  await option('mouseFireMode','both').click();
+  await page.waitForFunction(() => window.__settingsHarness.model.hostPrefs.mouseFireMode === 'both');
+  await page.waitForFunction(() => !document.querySelector('[data-host-key="mouseFireMode"]:disabled, [data-host-segment="mouseFireMode"] button:disabled'));
+  await option('mouseTurnMode','fire').click();
+  await page.waitForFunction(() => window.__settingsHarness.model.hostPrefs.mouseTurnMode === 'fire');
+  await page.waitForFunction(() => !document.querySelector('[data-host-key="mouseTurnMode"]:disabled, [data-host-segment="mouseTurnMode"] button:disabled'));
+  await page.evaluate(() => window.__settingsHarness.reopen());
+  await page.waitForSelector('.settings-status[data-state="ready"]');
+  await page.click('.settings-tab[data-tab="keys"]');
+  assert.strictEqual(await option('mouseTurnMode','fire').getAttribute('aria-checked'), 'true');
+  assert.strictEqual(await swap.isChecked(), true);
+  assert.strictEqual(await binding.textContent(), '左键副攻击 (K) · 右键主攻击 (J)');
+  assert.strictEqual(await page.evaluate(() => JSON.stringify(window.__settingsHarness.model.keys)),beforeMouse);
+
+  // A second save may have rebound these actions. Its legend should change
+  // while the host preferences stay shared.
+  await page.evaluate(() => {
+    const h=window.__settingsHarness;
+    const [a,b]=h.model.keys.slice(4,6);
+    [a.keyCode,b.keyCode]=[b.keyCode,a.keyCode];
+    [a.keyName,b.keyName]=[b.keyName,a.keyName];
+    h.reopen();
+  });
+  await page.waitForSelector('.settings-status[data-state="ready"]');
+  await page.click('.settings-tab[data-tab="keys"]');
+  assert.strictEqual(await binding.textContent(), '左键副攻击 (J) · 右键主攻击 (K)');
+  await page.evaluate(keys => {
+    const h=window.__settingsHarness;
+    h.model.keys=JSON.parse(keys);
+    h.reopen();
+  },beforeMouse);
+  await page.waitForSelector('.settings-status[data-state="ready"]');
+
   // Verify CAS / MotionFeedback on visual tab + tutorialsAutoOpen & reconcile recovery on prefs tab
   await page.click('.settings-tab[data-tab="visual"]');
   const casToggle = page.locator('[data-host-key="casEnabled"]');
@@ -678,7 +748,7 @@ async function runViewport(browser, baseUrl, viewport, screenshotDir) {
   assert.deepStrictEqual(pageErrors, []);
   assert.deepStrictEqual(failedRequests, []);
   await page.close();
-  return 74 + performanceChecked;
+  return 85 + performanceChecked;
 }
 
 async function runAuthorityViewport(browser,url,viewport,screenshotDir) {

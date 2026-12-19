@@ -1248,6 +1248,8 @@ class Program
                 ? new CF7Launcher.Config.UserPrefs(projectRoot, Path.Combine(harnessPolicy.StateRoot, "preferences"))
                 : new CF7Launcher.Config.UserPrefs(projectRoot));
         CF7Launcher.Guardian.Hud.PlayerInfo.PlayerHudMotionSettings.Configure(userPrefs.HudMotionMode);
+        void ApplyMousePrefs() => r1?.ConfigureWorldAim(userPrefs.MouseFireMode, userPrefs.MouseTurnMode, userPrefs.MouseSwap);
+        ApplyMousePrefs();
         if (workerPolicy != null)
         {
             userPrefs.Performance = workerPolicy.Performance;
@@ -1799,12 +1801,12 @@ class Program
             string cursorAssetDir = Path.Combine(webDir, "assets", "cursor", "native");
             if (config.UseDesktopCursorOverlay)
             {
-                cursorOverlay = new DesktopCursorOverlay(form, cursorAssetDir);
+                cursorOverlay = new DesktopCursorOverlay(form, cursorAssetDir) { AimInput = r1 };
                 LogManager.Log("[Cursor] native overlay enabled (DesktopCursorOverlay — Phase 1 desktop ULW)");
             }
             else
             {
-                cursorOverlay = new CursorOverlayForm(form, form.FlashHostPanel, cursorAssetDir);
+                cursorOverlay = new CursorOverlayForm(form, form.FlashHostPanel, cursorAssetDir) { AimInput = r1 };
                 LogManager.Log("[Cursor] native overlay enabled (CursorOverlayForm — legacy OverlayBase)");
             }
         }
@@ -2712,6 +2714,8 @@ class Program
                 nativeGuidanceTask.NotifyHelpAvailabilityChanged();
             if (key == "sfxEnabled" || key == "ambientEnabled")
                 webOverlay.PushAudioPrefs();
+            if (key is "mouseFireMode" or "mouseTurnMode" or "mouseSwap")
+                dispatchToUi(ApplyMousePrefs);
             if (key == "hudMotionMode")
                 dispatchToUi(() => CF7Launcher.Guardian.Hud.PlayerInfo.PlayerHudMotionSettings.Configure(userPrefs.HudMotionMode));
             if (key == "reducedPresentation")

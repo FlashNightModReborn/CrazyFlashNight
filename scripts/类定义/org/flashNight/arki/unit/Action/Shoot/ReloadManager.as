@@ -395,6 +395,7 @@ class org.flashNight.arki.unit.Action.Shoot.ReloadManager {
         delete target.reloadCanSelectTube;
         delete target.perRoundReload;
         delete target.reloadWeaponValue;
+        if (target.__reloadDriver!=null) target.__reloadDriver.stop();
         target.换弹标签 = false;
         if (canReturnIdle) {
             if (hasPoseHook) target.cancelReloadPose();
@@ -557,6 +558,13 @@ class org.flashNight.arki.unit.Action.Shoot.ReloadManager {
         return (parent.动作A && (held & 1) == 0) || (parent.动作B && (held & 2) == 0);
     }
 
+    // Only legacy actors own a playable reload timeline. The persistent
+    // adapters handle loop and early-finish decisions synchronously.
+    private static function redirectReload(target:MovieClip, destination:Object):Void {
+        if (target.__reloadDriver!=null) target.__reloadDriver.redirect(destination);
+        else target.gotoAndPlay(destination);
+    }
+
     private static function beginDualReloadSequence(target:MovieClip, parent:Object, hand:String):Void {
         ShootCore.stopForReload(parent);
         beginReloadInput(target, parent);
@@ -564,7 +572,8 @@ class org.flashNight.arki.unit.Action.Shoot.ReloadManager {
         delete target._dualReloadFirstInitStartFrame;
         bumpReloadGeneration(target);
         target.换弹标签 = true;
-        target.gotoAndPlay(hand + "换弹匣");
+        if (target.__reloadDriver!=null) target.startReloadPose(hand + "换弹匣");
+        else target.gotoAndPlay(hand + "换弹匣");
     }
 
     /**
@@ -720,7 +729,7 @@ class org.flashNight.arki.unit.Action.Shoot.ReloadManager {
                 }
 
                 if (canFinish) {
-                    that.gotoAndPlay("换弹结束");
+                    ReloadManager.redirectReload(that,"换弹结束");
                 }
             } else {
                 // AI角色：直接重置射击次数
@@ -1012,7 +1021,7 @@ class org.flashNight.arki.unit.Action.Shoot.ReloadManager {
         target.reloadBurden = burden;
 
         // 帧率控制模式（仅当传入endFrame时启用）
-        if (endFrame != undefined) {
+        if (endFrame != undefined && target.__reloadDriver==null) {
             target.reloadFrameControlRequest = true;
             target.reloadFrameProgress = 0;
         }
@@ -1215,7 +1224,7 @@ class org.flashNight.arki.unit.Action.Shoot.ReloadManager {
         target.reloadBurden = burden;
 
         // 帧率控制模式（仅当传入endFrame时启用）
-        if (endFrame != undefined) {
+        if (endFrame != undefined && target.__reloadDriver==null) {
             target.reloadFrameControlRequest = true;
             target.reloadFrameProgress = 0;
         }
@@ -1273,7 +1282,7 @@ class org.flashNight.arki.unit.Action.Shoot.ReloadManager {
         target.reloadHeldMode = false;
         target.reloadBurden = target.reloadPerRoundBurden;
         target.reloadFrameProgress = 0;
-        target.gotoAndPlay(target.reloadLoopBackFrame);
+        ReloadManager.redirectReload(target,target.reloadLoopBackFrame);
         return true;
     }
 
@@ -1308,7 +1317,7 @@ class org.flashNight.arki.unit.Action.Shoot.ReloadManager {
         if (!(amount > 0)) {
             if (isHero) _root.发布消息("弹匣不足，换弹失败！");
             target.reloadFrameControlActive = false;
-            target.gotoAndPlay(target.reloadEndFrame);
+            ReloadManager.redirectReload(target,target.reloadEndFrame);
             return;
         }
         bumpReloadGeneration(target);
@@ -1319,7 +1328,7 @@ class org.flashNight.arki.unit.Action.Shoot.ReloadManager {
         updateAmmoDisplay(target, parent, _root);
         _root.soundEffectManager.playSound("9mmclip2.wav");
         if (WeaponAmmoRuntime.missing(parent, slot, allowGhost) > 0) {
-            target.gotoAndPlay(target.reloadLoopBackFrame);
+            ReloadManager.redirectReload(target,target.reloadLoopBackFrame);
         } else {
             finishRoundSegment(target, slot);
         }
@@ -1335,9 +1344,9 @@ class org.flashNight.arki.unit.Action.Shoot.ReloadManager {
             var finished:Boolean = slot == "手枪"
                 ? manager.canFinishMainHandReload(target.主手剩余弹匣数, target.副手剩余弹匣数, impact)
                 : manager.canFinishSubHandReload(target.主手剩余弹匣数, target.副手剩余弹匣数, impact);
-            if (finished) { target.gotoAndPlay("换弹结束"); return; }
+            if (finished) { ReloadManager.redirectReload(target,"换弹结束"); return; }
         }
-        target.gotoAndPlay(target.reloadEndFrame);
+        ReloadManager.redirectReload(target,target.reloadEndFrame);
     }
 
     /**
@@ -1350,6 +1359,7 @@ class org.flashNight.arki.unit.Action.Shoot.ReloadManager {
      * @param target 要控制的时间轴MovieClip
      */
     public static function controlReloadFrameRate(target:MovieClip):Void {
+        if (target.__reloadDriver!=null) return;
         if (_root.暂停) {
             if (target.reloadFrameControlRequest || target.reloadFrameControlActive) target.stop();
             return;

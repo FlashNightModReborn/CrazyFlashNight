@@ -537,8 +537,12 @@ _root.主角函数.行走公共体 = function(self:MovieClip, isPlayer:Boolean):
     }
 
     // Shift/强制奔跑是采样权威；换弹和瞄准只降级本次移动，不能写回输入。
-    var lockFacing:Boolean = self.移动射击 && (firearm ? aimActive : firing);
     var effectiveRun:Boolean = self.强制奔跑 && !isReloading && !aimActive;
+    // 仅有移动射击时允许鼠标朝向与横移分离。悬停不阻止奔跑，也不制造射击意图。
+    var mouseFacing:Boolean = isPlayer && firearm && !effectiveRun && !isReloading
+        && self.__tacticalAimSession!=null && self.__tacticalAimSession.mouseFacing===true
+        && self.__tacticalAimSession.poseToken===man.__gunPoseToken;
+    var lockFacing:Boolean = self.移动射击 && (firearm ? (aimActive || mouseFacing) : firing);
     var isWalking:Boolean = !effectiveRun && (isReloading || aimActive || self.状态 != mode + "跑");
     if (rightMove || leftMove || upMove || downMove) {
         var moveDir:String = rightMove ? "右" : (leftMove ? "左" : null);

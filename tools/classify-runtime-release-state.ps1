@@ -706,7 +706,7 @@ function Assert-Cf7Passed($Result) {
 # An event can contain P1, P2 and later source-only commits. Verify each deployed
 # revision against its actual parent using separate indexes, never a checkout of
 # historical executable code. The slow path runs only for deployment changes.
-function Assert-Cf7PublicationSequence($BaseCommit, $HeadCommit, [string[]]$Pathspecs) {
+function Assert-Cf7PublicationSequence($BaseCommit, $HeadCommit, [string[]]$Pathspecs, [switch]$CheckInheritedBase) {
     $revisions = @(& git -C $ProjectRoot log --first-parent --diff-merges=first-parent --no-patch --full-history --reverse --format=%H "$BaseCommit..$HeadCommit" -- @Pathspecs)
     if ($LASTEXITCODE -ne 0) { throw 'Cannot enumerate deployments in the push.' }
     if ($revisions.Count -eq 0) { return @() }
@@ -715,7 +715,19 @@ function Assert-Cf7PublicationSequence($BaseCommit, $HeadCommit, [string[]]$Path
     foreach ($revision in $revisions) {
         $parents = @(& git -C $ProjectRoot show -s --format=%P $revision)
         if ($LASTEXITCODE -ne 0 -or $parents.Count -ne 1) { throw "Cannot locate publication parent at $revision." }
-        $parent = ([string]$parents[0]).Split(' ')[0]
+        $parentOids = ([string]$parents[0]).Split(' ')
+        $parent = $parentOids[0]
+        # A local source branch may merge the previous main tip as its second parent.
+        # First-parent log then sees main's existing deployment as a write by HEAD.
+        # Require an identical event-base tree for all deployment paths (caller),
+        # and no writes, even reverted ones, anywhere on the incoming side.
+        if ($CheckInheritedBase -and $revisions.Count -eq 1 -and $revision -ceq $HeadCommit -and
+            $parentOids.Count -eq 2 -and $parentOids[1] -ceq $BaseCommit) {
+            $writesOnBranch = @(& git -C $ProjectRoot rev-list --full-history --max-count=1 "$BaseCommit..$parent" -- @Pathspecs)
+            if ($LASTEXITCODE -ne 0 -or $writesOnBranch.Count) { throw 'Cannot prove a source-only incoming branch.' }
+            Write-Host "[RuntimeReleaseState] inherited deployment from second parent=$BaseCommit"
+            continue
+        }
         if (!$parent -or !(Get-Cf7RevisionBlobOid $parent 'tools/invoke-runtime-publication.ps1' -Optional)) {
             $otherTransitions.Add($revision)
             continue
@@ -933,7 +945,8 @@ try {
     $publications = @()
     if ($baseCommit) {
         $rangeBase = if ($trustedBaseCommit) { $trustedBaseCommit } else { $baseCommit }
-        $publications = @(Assert-Cf7PublicationSequence $rangeBase $headCommit $pathspecs)
+        $checkInheritedBase = $isAuditMode -and -not $ForceDeploymentVerification -and -not $deploymentChanged
+        $publications = @(Assert-Cf7PublicationSequence $rangeBase $headCommit $pathspecs -CheckInheritedBase:$checkInheritedBase)
         if ($publications.Count -gt 0) {
             $last = $publications[-1]
             if ($last -ceq $headCommit -or ($isAuditMode -and -not $ForceDeploymentVerification)) {

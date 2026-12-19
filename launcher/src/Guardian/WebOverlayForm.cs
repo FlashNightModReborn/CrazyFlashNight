@@ -3818,7 +3818,8 @@ namespace CF7Launcher.Guardian
                             PanelSessionGeneration, modifierEdge);
                     }
 
-                    QueueHookCursorSample(screen.X, screen.Y);
+                    QueueHookCursorSample(screen.X, screen.Y,
+                        message is WM_LBUTTONDOWN or WM_LBUTTONUP or WM_RBUTTONDOWN or WM_RBUTTONUP);
                     if (message == WM_LBUTTONUP) QueuePhysicalCursorRelease();
                     if (ConsumeNpcOutsideRelease(message, info.mouseData)
                         || RouteHookInteraction(message, screen, info.mouseData))
@@ -3890,12 +3891,12 @@ namespace CF7Launcher.Guardian
                 || message == WM_XBUTTONUP;
         }
 
-        private void QueueHookCursorSample(int screenX, int screenY)
+        private void QueueHookCursorSample(int screenX, int screenY, bool buttonEdge)
         {
             if (_disposed || !_shown || !_webReady)
                 return;
 
-            if (screenX == _cursorHookLastX && screenY == _cursorHookLastY)
+            if (!buttonEdge && screenX == _cursorHookLastX && screenY == _cursorHookLastY)
                 return;
 
             bool desktopCursor = CursorUsesDesktopCoordinates();
@@ -3909,7 +3910,7 @@ namespace CF7Launcher.Guardian
 
             long now = Environment.TickCount;
             int minInterval = 8;
-            if ((desktopCursor || inside) && now - _lastCursorHookPostTick >= 0 && now - _lastCursorHookPostTick < minInterval)
+            if (!buttonEdge && (desktopCursor || inside) && now - _lastCursorHookPostTick >= 0 && now - _lastCursorHookPostTick < minInterval)
             {
                 _cursorHookPendingX = screenX;
                 _cursorHookPendingY = screenY;

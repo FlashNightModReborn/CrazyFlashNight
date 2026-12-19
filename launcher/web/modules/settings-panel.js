@@ -90,6 +90,7 @@
         '性能方案与画面增强': 'RENDER PIPELINE',
         '游戏内画面与立绘': 'WORLD & PORTRAIT',
         '战斗信息动效': 'HUD MOTION',
+        '鼠标操作': 'MOUSE AIM',
         '36 项游戏键位': 'INPUT MAP',
         '移动与操作': 'MOVEMENT',
         '攻击模式': 'COMBAT MODE',
@@ -882,6 +883,53 @@
         renderHudMotionSection();
     }
 
+    function renderMouseAimSection() {
+        var card = section('鼠标操作',
+            '支持鼠标瞄准的角色和武器共用。手动瞄准时只校准纵深，横向和高度由你控制。主动目镜松开鼠标后恢复自动锁定。',
+            {scope: 'local'});
+        var grid = node('div', 'settings-grid two');
+        grid.appendChild(hostSegmented('mouseFireMode', '鼠标射击', [
+            {value: 'off', label: '关闭', tooltip: '只用键盘射击，保留原生鼠标操作'},
+            {value: 'left', label: '仅左键', tooltip: '左键执行主攻击，保留 Flash 原生右键'},
+            {value: 'both', label: '左右键', tooltip: '主攻击和副攻击可分别按住或松开'}
+        ]));
+        grid.appendChild(hostSegmented('mouseTurnMode', '自动转向', [
+            {value: 'off', label: '关闭', tooltip: '保留当前朝向，只瞄准身前'},
+            {value: 'fire', label: '射击时', tooltip: '按住鼠标射击时跟随准星转身'},
+            {value: 'aim', label: '瞄准时', tooltip: '移动准星到身后即可转身'}
+        ]));
+        grid.appendChild(hostBoolean('mouseSwap', '交换主副攻击', '仅交换鼠标左右键，保留键盘绑定'));
+        var guide = node('div', 'settings-field');
+        var copy = node('div', 'settings-field-copy');
+        copy.setAttribute('aria-live', 'polite');
+        copy.appendChild(node('b', 'settings-mouse-binding'));
+        copy.appendChild(node('small', 'settings-mouse-hint'));
+        guide.appendChild(copy);
+        grid.appendChild(guide);
+        card.appendChild(grid);
+        _content.appendChild(card);
+        updateMouseBinding();
+    }
+
+    function updateMouseBinding() {
+        var title = _content && _content.querySelector('.settings-mouse-binding');
+        if (!title) return;
+        var prefs = _snapshot.hostPrefs;
+        // Display the applied action bindings, never an unsaved draft or a weapon-specific alias.
+        function action(label, id) {
+            var key = _snapshot.keys.find(function(row) { return row.id === id; });
+            return key ? label + ' (' + SettingsRuntime.keyLabel(key.keyCode, _snapshot.allowedKeyCodes) + ')' : label;
+        }
+        var primary = action('主攻击', 'A键');
+        var secondary = action('副攻击', 'B键');
+        title.textContent = prefs.mouseFireMode === 'off' ? '键盘射击'
+            : prefs.mouseFireMode === 'left' ? '左键' + primary + ' · 右键交给 Flash'
+            : '左键' + (prefs.mouseSwap ? secondary : primary) + ' · 右键' + (prefs.mouseSwap ? primary : secondary);
+        _content.querySelector('.settings-mouse-hint').textContent = prefs.mouseFireMode === 'both'
+            ? '副攻击随武器变化。选「仅左键」可保留 Flash 右键。'
+            : prefs.mouseFireMode === 'left' ? secondary + ' 仍可通过键盘使用。' : '鼠标瞄准与自动转向均已停用。';
+    }
+
     function renderGrowthPolicySection() {
         var box = section('升级策略',
             '即时升级会按现有角色生命周期重建，清除场内 Buff，并在存活时恢复血蓝。过图升级保留本场战斗状态，等级、技能点、战斗属性及装备和技能等级门槛延后生效。',
@@ -1580,6 +1628,7 @@
     }
 
     function renderKeys() {
+        if (_snapshot.hostPrefs.mouseAimAvailable) renderMouseAimSection();
         var validation = SettingsRuntime.validateKeyDraft(_draft.keys, _snapshot.allowedKeyCodes, _snapshot.keys);
         var searchInput = document.createElement('input');
         searchInput.type = 'search';
@@ -2080,6 +2129,7 @@
             var hasAuthority = response && response.currentValue !== undefined;
             var authoritative = hasAuthority ? response.currentValue : previous;
             _snapshot.hostPrefs[key] = authoritative;
+            if (key === 'mouseFireMode' || key === 'mouseSwap') updateMouseBinding();
             applyHostControlValue(control, key, authoritative);
             if (response && (response.requiresReconcile === true
                 || response.error === 'malformed_response'

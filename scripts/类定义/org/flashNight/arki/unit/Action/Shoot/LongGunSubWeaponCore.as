@@ -1024,12 +1024,13 @@ class org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCore {
         if (!canCommitManualReload(unit, man)) return false;
         // 与普通换弹一致：状态改变返回后直接由当前 man 持有 request 与换弹标签。
         // unit 不保存跨动画移动锁；技能/受伤等替换 man 时，换弹所有权随旧 man 自然退场。
-        if (!man.gotoAndPlay) return false;
+        if (man.__reloadDriver==null && !man.gotoAndPlay) return false;
         setManualReloadRequest(man);
         org.flashNight.arki.unit.Action.Shoot.ReloadManager.beginReloadInput(man, unit);
         org.flashNight.arki.unit.Action.Shoot.ReloadManager.bumpReloadGeneration(man);
         man.换弹标签 = true;
-        man.gotoAndPlay("换弹匣");
+        if (man.__reloadDriver!=null) man.startReloadPose("换弹匣");
+        else man.gotoAndPlay("换弹匣");
         return true;
     }
 

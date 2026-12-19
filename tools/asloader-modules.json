@@ -44,6 +44,7 @@
       "org.flashNight.arki.map.MapDomainBridge",
       "org.flashNight.neur.Server.ArchiveShadowWire",
       "org.flashNight.neur.Server.SaveSnapshotSchema",
+      "org.flashNight.neur.Server.WorldAimWire",
       "org.flashNight.neur.Server.ServerManager",
       "FastJSON",
       "org.flashNight.neur.Server.Issue205SourceProbe",
@@ -252,6 +253,15 @@
       "org.flashNight.arki.unit.Action.Shoot.ShootCore",
       "org.flashNight.arki.unit.Action.Shoot.FireCadenceState",
       "org.flashNight.arki.unit.Action.Shoot.ReloadManager",
+      "org.flashNight.arki.unit.Action.Shoot.GunPoseMath",
+      "org.flashNight.arki.unit.Action.Shoot.GunPoseTransition",
+      "org.flashNight.arki.unit.Action.Shoot.GunReloadData",
+      "org.flashNight.arki.unit.Action.Shoot.GunReloadDriver",
+      "org.flashNight.arki.unit.Action.Shoot.GunRigPolicy",
+      "org.flashNight.arki.unit.Action.Shoot.GunRecoilState",
+      "org.flashNight.arki.unit.Action.Shoot.PlayerGunPoseProfile",
+      "org.flashNight.arki.unit.Action.Shoot.TacticalAimController",
+      "org.flashNight.arki.unit.Action.Shoot.PersistentGunRig",
       "org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig",
       "org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCore",
       "org.flashNight.arki.unit.Action.Input.UnitActionIntentService",
@@ -850,7 +860,8 @@
       "org.flashNight.gesh.xml.LoadXml.StageEnvironmentLoader",
       "org.flashNight.arki.ui.PlasticSurgeryPanelService",
       "org.flashNight.gesh.tooltip.TooltipInputProjection",
-      "org.flashNight.arki.unit.MagamiFixedStats"
+      "org.flashNight.arki.unit.MagamiFixedStats",
+      "org.flashNight.arki.unit.UnitComponent.Routing.PersistentGunMan"
     ]
   }
 }

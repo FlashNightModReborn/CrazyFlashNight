@@ -36,7 +36,7 @@ BulletInitializer.initializeAttributes();
 //额外添加了命中率,固伤,百分比伤害，血量上限击溃，防御粉碎，命中率未输入则寻找发射者的命中，固伤与百分比未输入默认为0
 
 
-_root.子弹区域shoot = function(声音, 霰弹值, 子弹散射度, 发射效果, 子弹种类, 子弹威力, 子弹速度, Z轴攻击范围, 击中地图效果, 发射者, shootX, shootY, shootZ, null, 击倒率, 击中后子弹的效果, 水平击退速度, 垂直击退速度, 命中率, 固伤, 百分比伤害, 血量上限击溃, 防御粉碎, 区域定位area, 吸血, 毒, 最小霰弹值, 不硬直, 伤害类型, 魔法伤害属性, 速度X, 速度Y, ZY比例, 斩杀, 暴击, 水平击退反向, 角度偏移)
+_root.子弹区域shoot = function(声音, 霰弹值, 子弹散射度, 发射效果, 子弹种类, 子弹威力, 子弹速度, Z轴攻击范围, 击中地图效果, 发射者, shootX, shootY, shootZ, 预留参数, 击倒率, 击中后子弹的效果, 水平击退速度, 垂直击退速度, 命中率, 固伤, 百分比伤害, 血量上限击溃, 防御粉碎, 区域定位area, 吸血, 毒, 最小霰弹值, 不硬直, 伤害类型, 魔法伤害属性, 速度X, 速度Y, ZY比例, 斩杀, 暴击, 水平击退反向, 角度偏移)
 {
 	var 子弹属性 = {
 		声音:声音,
@@ -123,9 +123,10 @@ _root.子弹区域shoot传递 = function(Obj, shotReceipt:Object){
     var shootX:Number = Obj.shootX;
     var shootY:Number = Obj.shootY;
     var xscale:Number = shooter._xscale;
-    if (Obj.发射效果 !== "" && !org.flashNight.arki.render.CombatFxBridge.tryMuzzle(Obj.发射效果, shootX, shootY, xscale, Obj.角度偏移)) {
+    var flashAngle:Number = isFinite(Obj.__tacticalMuzzle) ? Obj.__tacticalMuzzle : Obj.角度偏移;
+    if (Obj.发射效果 !== "" && !org.flashNight.arki.render.CombatFxBridge.tryMuzzle(Obj.发射效果, shootX, shootY, xscale, flashAngle)) {
         var effect:MovieClip = EffectSystem.Effect(Obj.发射效果, shootX, shootY, xscale);
-        if(effect) effect._rotation = Obj.角度偏移;
+        if(effect) effect._rotation = flashAngle;
     }
     ShellSystem.launchShell(bulletInstance, shootX, shootY, xscale);
     // 连发采样的间隙显式传空串，不向音频桥登记空 ID。

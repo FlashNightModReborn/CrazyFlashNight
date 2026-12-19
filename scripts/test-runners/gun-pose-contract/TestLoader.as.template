@@ -1,0 +1,9 @@
+﻿import org.flashNight.arki.unit.Action.Shoot.tests.*;
+trace("FocusedTestRunId gun-pose-contract Start: __FOCUSED_RUN_ID__");
+org.flashNight.arki.unit.Action.Shoot.tests.GunPoseContractTest.runAllTests();
+org.flashNight.neur.Server.WorldAimInputTest.runAllTests();
+_root.cfn107PersistentComplete=function():Void {
+    delete _root.cfn107PersistentComplete;
+    trace("FocusedTestRunId gun-pose-contract Complete: __FOCUSED_RUN_ID__");
+};
+org.flashNight.arki.unit.Action.Shoot.PersistentGunNativeTest.runAllTests();

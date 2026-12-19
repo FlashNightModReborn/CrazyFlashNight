@@ -9,24 +9,27 @@ class org.flashNight.arki.bullet.BulletComponent.Movement.LinearBulletMovement i
     // Z 仿射偏移（2026-12-04 吞子弹修复）：updateWithFullMovement 每帧
     // Z轴坐标 = _y × ZY比例 + Z偏移。undefined 按 0 处理，旧弹道（纯比例）完全兼容。
     private var _zOffset:Number;
+    private var _aimDepth:Object;
+    private var _remaining:Number;
+    private var _landAtCursor:Boolean;
 
     private static var BASIC:LinearBulletMovement = new LinearBulletMovement(null, null, null);
 
     /**
      * 构造函数，后续需要考虑是否应该设置成私有避免外部构造
-     * @param _speedX:Number 子弹的 X 轴速度。
-     * @param _speedY:Number 子弹的 Y 轴速度。
-     * @param _zyRatio:Number ZY 比例，用于计算 Z 轴坐标。
-     * @param _zOffset:Number Z 仿射偏移（可选）；锚定出生深度的锁定弹道传
+     * @param speedX:Number 子弹的 X 轴速度。
+     * @param speedY:Number 子弹的 Y 轴速度。
+     * @param zyRatio:Number ZY 比例，用于计算 Z 轴坐标。
+     * @param zOffset:Number Z 仿射偏移（可选）；锚定出生深度的锁定弹道传
      *                       Z偏移 = shootZ − ZY比例 × shootY，使子弹出生帧的 Z
      *                       恰等于发射者深度、飞行中深度在 [shootZ, 目标Z] 间线性推进，
      *                       消除纯比例式在枪口高度（_y ≠ 0）下的深度过冲撞墙。
      */
-    public function LinearBulletMovement(_speedX:Number, _speedY:Number, _zyRatio:Number, _zOffset:Number) {
-        this._speedX = _speedX;
-        this._speedY = _speedY;
-        this._zyRatio = _zyRatio;
-        this._zOffset = (_zOffset == undefined) ? 0 : _zOffset;
+    public function LinearBulletMovement(speedX:Number, speedY:Number, zyRatio:Number, zOffset:Number) {
+        this._speedX = speedX;
+        this._speedY = speedY;
+        this._zyRatio = zyRatio;
+        this._zOffset = (zOffset == undefined) ? 0 : zOffset;
 
         // 初始化代理函数
         this.updateMovement = this.getUpdateMovementFunction();
@@ -82,6 +85,30 @@ class org.flashNight.arki.bullet.BulletComponent.Movement.LinearBulletMovement i
         target.Z轴坐标 = target._y * this._zyRatio + this._zOffset;
     }
 
+    /** 仅供手动瞄准。每个弹体单独计时，不修改散射弹群共用的发射快照。 */
+    public function bindAimDepth(aim:Object, landAtCursor:Boolean):Void {
+        this._aimDepth=aim;
+        this._remaining=aim.frames;
+        this._landAtCursor=landAtCursor && aim.ground;
+        this.updateMovement=this.updateWithAimDepth;
+    }
+
+    private function updateWithAimDepth(target:MovieClip):Void {
+        var aim:Object=this._aimDepth;
+        this._remaining-=1;
+        if (this._remaining<=0 && this._landAtCursor) {
+            // 落点可能在两次运动采样之间。跨过地面一缇，交给现役生命周期的严格 y>Z 检测。
+            target._x=aim.x;
+            target._y=aim.z+0.05;
+            target.Z轴坐标=aim.z;
+            return;
+        }
+        target._x+=this._speedX;
+        target._y+=this._speedY;
+        // 过准星后沿该纵深继续飞行，不把深度误差外推到后续穿透目标。
+        target.Z轴坐标=this._remaining>0 ? aim.z-this._remaining*aim.step : aim.z;
+    }
+
     /**
      * 更新运动逻辑。
      * 运行时会被动态替换
@@ -93,29 +120,16 @@ class org.flashNight.arki.bullet.BulletComponent.Movement.LinearBulletMovement i
 
     /**
      * 静态方法构建实例。
-     * @param _speedX:Number 子弹的 X 轴速度。
-     * @param _speedY:Number 子弹的 Y 轴速度。
-     * @param _zyRatio:Number ZY 比例，用于计算 Z 轴坐标。
-     * @param _zOffset:Number Z 仿射偏移（可选，undefined 按 0 处理）。
+     * @param speedX:Number 子弹的 X 轴速度。
+     * @param speedY:Number 子弹的 Y 轴速度。
+     * @param zyRatio:Number ZY 比例，用于计算 Z 轴坐标。
+     * @param zOffset:Number Z 仿射偏移（可选，undefined 按 0 处理）。
+     * @param aimDepth:Object 本次手动射击的纵深快照，可省略。
      * @return LinearBulletMovement 实例。
      */
-    public static function create(_speedX:Number, _speedY:Number, _zyRatio:Number, _zOffset:Number):LinearBulletMovement {
-        // 利用类型转换特性进行智能判断
-        /*
-        var isBasicCase:Boolean = 
-            !isFinite(_speedX + _speedY) &&  // 捕获 NaN/undefined/null 等非有效数值
-            (_speedX == null) &&             // 显式排除 0 值
-            (_speedY == null);               // 显式排除 0 值
-
-        _root.发布消息(isBasicCase)
-        
-        return isBasicCase ? LinearBulletMovement.BASIC : new LinearBulletMovement(
-            _speedX, _speedY, _zyRatio
-        );
-        */
-
-        return new LinearBulletMovement(
-            _speedX, _speedY, _zyRatio, _zOffset
-        );
+    public static function create(speedX:Number, speedY:Number, zyRatio:Number, zOffset:Number, aimDepth:Object):LinearBulletMovement {
+        var movement:LinearBulletMovement=new LinearBulletMovement(speedX,speedY,zyRatio,zOffset);
+        if (aimDepth!=null) movement.bindAimDepth(aimDepth,true);
+        return movement;
     }
 }

@@ -295,6 +295,27 @@ class org.flashNight.neur.Server.AgentHarnessService {
                 navActive: _navActive,
                 combatResources: projectCombatResources(hero)
             };
+            // 仅读取已绑定会话里的角色探针。游戏路由不依赖自动化桥。
+            if (_bound && isBoundHarnessSlot(_root.savePath) && hero === gw[_root.控制目标]) {
+                var pose:Object = hero.man.__gunPoseProbe;
+                var aim:Object = hero.__tacticalAimSession;
+                heroObj.gunPose = {
+                    mode: String(hero.man.__persistentGunMode || ""), ready: pose.ready === true,
+                    fault: String(hero.__gunRigFault || ""),
+                    retired: hero.__gunRigUnavailable === true, attaches: Number(hero.__persistentGunAttachCount) || 0,
+                    reload: hero.man.换弹标签 ? true : false, reloadSamples: Number(pose.reloadSamples) || 0,
+                    frame: Number(hero.man._currentframe) || 0, reloadPosition: Number(pose.reloadPosition) || 0,
+                    mainSpent: Number(hero[hero.攻击模式=="双枪" ? "手枪" : hero.攻击模式].value.shot) || 0,
+                    offSpent: Number(hero.手枪2.value.shot) || 0,
+                    advances: Number(pose.advances) || 0, commits: Number(pose.commits) || 0,
+                    rejected: Number(pose.rejected) || 0, mouse: hero.__tacticalMouseAim === true,
+                    reason: String(aim.lastReason || ""), projections: Number(aim.projectionCount) || 0,
+                    left: aim.trigger === true, right: aim.secondary === true,
+                    commitsMain: Number(pose.commitsMain) || 0, commitsSub: Number(pose.commitsSub) || 0,
+                    rightAngle: Number(hero.man.__gunAimBasis.second.appliedAngle) || 0,
+                    scope: aim.scope != null, angle: Number(hero.man.__gunAimBasis.appliedAngle) || 0
+                };
+            }
         }
 
         var units:Array = [];

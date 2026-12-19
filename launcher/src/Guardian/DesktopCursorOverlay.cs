@@ -111,6 +111,8 @@ namespace CF7Launcher.Guardian
         private const int HotspotX = 16;
         private const int HotspotY = 16;
 
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+        internal InputOwnership.SessionInputAuthority AimInput { get; set; }
         private const int IDLE_HIDE_MS = 3000;
         private const int IDLE_CHECK_INTERVAL_MS = 500;
 
@@ -270,6 +272,7 @@ namespace CF7Launcher.Guardian
             CursorVisibility target = ResolveTargetVisibility(
                 _visibility, _callerWantsHidden, _gameForcedHidden, true, true);
             ApplyVisibility(target, "mouse_activity");
+            if (target == CursorVisibility.Active) AimInput?.ObserveCursorPosition(screen);
 
             if (_visibility == CursorVisibility.Active)
                 PresentCursor();
@@ -477,7 +480,7 @@ namespace CF7Launcher.Guardian
             if (_visibility != CursorVisibility.Active) return;
             // unchecked 减法处理 TickCount 49 天溢出
             int elapsed = unchecked(Environment.TickCount - (int)_lastActivityTick);
-            if (elapsed >= IDLE_HIDE_MS)
+            if (elapsed >= IDLE_HIDE_MS && (AimInput?.TryIdleWorldAim() ?? true))
                 ApplyVisibility(CursorVisibility.Idle, "idle_3s");
         }
 

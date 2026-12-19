@@ -2434,7 +2434,7 @@ class org.flashNight.neur.Server.SaveManager {
                 _root.金钱 = 0; _root.虚拟币 = 0; _root.身价 = _root.基础身价值 * trialActor.level;
                 _root.difficultyMode = 0;
             } else if (run.bookId === "cowboy-test") {
-                org.flashNight.arki.scene.CowboyTestDefinition.initializeActor();
+                org.flashNight.arki.scene.CowboyTestDefinition.initializeActor(run);
             } else if (run.bookId === "cf6-sting") {
                 var chapter:Object=org.flashNight.arki.scene.BookDefinition.get("cf6-sting",run.routeId);
                 var actor:Object=chapter.actor;

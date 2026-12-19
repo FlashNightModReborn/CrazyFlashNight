@@ -59,11 +59,12 @@ class org.flashNight.arki.bullet.BulletComponent.Movement.MovementSystem {
         zyRatio:Number,
         velocity:Number,
         rotation:Number,
-        zOffset:Number
+        zOffset:Number,
+        aimDepth:Object
     ):IMovement {
         // 如果系统未初始化或无此子弹类型的移动数据，使用默认线性移动
         if (!initialized || !movementMap || !movementMap[bulletType]) {
-            return LinearBulletMovement.create(speedX, speedY, zyRatio, zOffset);
+            return LinearBulletMovement.create(speedX, speedY, zyRatio, zOffset, aimDepth);
         }
         
         // 获取此子弹类型的移动信息
@@ -131,7 +132,9 @@ class org.flashNight.arki.bullet.BulletComponent.Movement.MovementSystem {
             
             case "freeFall":
                 // 自由落体线性移动，提供给榴弹
-                return FreeFallLinearMovement.create(speedX, speedY, zyRatio);
+                var grenade:FreeFallLinearMovement=FreeFallLinearMovement.create(speedX, speedY, zyRatio);
+                if (aimDepth!=null) grenade.bindAimDepth(aimDepth);
+                return grenade;
 
 
             case "accelerated":
@@ -141,7 +144,7 @@ class org.flashNight.arki.bullet.BulletComponent.Movement.MovementSystem {
             case "linear":
             default:
                 // 默认使用线性移动
-                return LinearBulletMovement.create(speedX, speedY, zyRatio, zOffset);
+                return LinearBulletMovement.create(speedX, speedY, zyRatio, zOffset, aimDepth);
         }
     }
     

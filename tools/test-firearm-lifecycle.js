@@ -48,7 +48,7 @@ function environment() {
     WeaponAmmoRuntime:{canReload(){return true;},reserve(){return 0;},beginReload(){},
       ensure(){return null;},supplyValue(v){v.shot=0;}},
     org:{flashNight:{arki:{
-      unit:{Action:{Shoot:{},Input:{}}},
+      unit:{Action:{Shoot:{},Input:{},Skill:{ComboExecution:{finishCurrent(){}}}}},
       scene:{Cf6SoldierSignals:{reloadCommitted(){}}}
     }}},
   });
@@ -174,7 +174,7 @@ test('261 empty K from run waits for the new body initialization',()=>{
 },true);
 test('164 late rate owner cannot clear replacement budget',()=>{
   const e=environment(),{u}=e.fixture();
-  if(sourceRef){
+  if(typeof e.c.ShootCore.getCadence !== 'function'){
     e.c.ShootCore._lastShotTimes.hero_keepshooting={};
     e.c.ShootCore.armRateLimit(u,'keepshooting',1000);
     const old=e.c.ShootCore._lastShotTimes.hero_keepshooting;
@@ -322,11 +322,11 @@ test('261 both-empty sequence commits each paid magazine exactly once', () => {
 });
 
 function armSecondaryBudget(d) {
-  if(sourceRef)d.u.长枪副武器状态.nextFireTime=10500;
+  if(typeof d.e.c.ShootCore.getCadence !== 'function')d.u.长枪副武器状态.nextFireTime=10500;
   else d.e.c.ShootCore.armRateLimit(d.u,'keepshootingSubweapon',500);
 }
 function secondaryBudget(d) {
-  return sourceRef?d.u.长枪副武器状态.nextFireTime:
+  return typeof d.e.c.ShootCore.getCadence !== 'function'?d.u.长枪副武器状态.nextFireTime:
     d.e.c.ShootCore.getCadence(d.u,d.e.c.ShootCore.subweaponParams).manualDue;
 }
 function deferredFixture() {
@@ -370,7 +370,7 @@ test('deferred pause retires the pending action before shoot admission',()=>{
 test('deferred readiness rechecks a renewed secondary cooldown',()=>{
   const d=deferredFixture();armSecondaryBudget(d);d.ready();d.run();
   assert.equal(d.accepted,0,'readiness does not grant a stale cooldown quote');
-  assert.equal(secondaryBudget(d),sourceRef?10500:15);
+  assert.equal(secondaryBudget(d),typeof d.e.c.ShootCore.getCadence !== 'function'?10500:15);
 },true);
 test('deferred missing muzzle has a bounded retry count',()=>{
   const d=deferredFixture();let callbacks=0;
@@ -403,7 +403,7 @@ test('real reload cleanup retires secondary readiness without refunding cooldown
   assert.ok(d.m.换弹标签);
   assert.equal(d.e.tasks.size,0,'reload must cancel the pending wheel task immediately');
   assert.equal(d.u.长枪副武器状态.pendingFire,undefined);
-  assert.equal(secondaryBudget(d),sourceRef?10500:15,'cancellation does not release fire cadence');
+  assert.equal(secondaryBudget(d),typeof d.e.c.ShootCore.getCadence !== 'function'?10500:15,'cancellation does not release fire cadence');
 },true);
 
 let failed=0, unexpected=0;

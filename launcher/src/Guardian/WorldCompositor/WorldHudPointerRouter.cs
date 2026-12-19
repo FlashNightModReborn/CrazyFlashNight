@@ -27,6 +27,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
         private bool _hover,_scheduled;
         private long _generation;
         internal const int Capacity=256;
+        internal bool CoversWorldAim(Point screen) => _input?.HitTest(screen) != null;
         internal bool IsDragging => _held!=0 || _releaseBarrier!=0;
 
         internal WorldHudPointerRouter(Action<Action> post) => _post=post;
