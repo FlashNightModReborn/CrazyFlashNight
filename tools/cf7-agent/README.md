@@ -696,7 +696,7 @@ orchestration without requiring desktop Computer Use:
   isolated `_root._agentHarnessActive` world snapshot, virtual input mask, key overrides (including
   the five weapon-mode keys through the authored player consumer, retaining admission/ownership guards),
   `move_to` navigation, and AS2 panel openers. Scene snapshots expose the current read-only book map id;
-  door snapshots include read-only geometry and exit direction.
+  door snapshots include read-only geometry and exit direction. Unit snapshots include read-only facing.
   Hero snapshots expose read-only visibility, direction-lock
   and cardinal-light use-count facts for isolated regression assertions.
 - **Isolated CF6 debug start (`configure_book_debug`)**: candidate-only and gated by

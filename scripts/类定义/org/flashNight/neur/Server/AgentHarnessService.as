@@ -355,6 +355,7 @@ class org.flashNight.neur.Server.AgentHarnessService {
                         z: Math.round(cz),
                         dist: dist,
                         state: (child.状态 == undefined) ? "" : String(child.状态),
+                        direction: (child.方向 == undefined) ? "" : String(child.方向),
                         interactive: (typeof child.互动 == "function" || child.NPC对话已绑定 === true || child.enableInteractionKey === true)
                     });
                 } else if (child.物品名 != undefined || child.掉落物 == true) {
