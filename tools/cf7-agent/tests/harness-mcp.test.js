@@ -123,6 +123,7 @@ test('harness-mcp handles newline-delimited and Content-Length MCP framing', asy
       assert.equal(lines.length, 3);
       assert.equal(lines[0].result.protocolVersion, '2025-03-26');
       assert.ok(lines[1].result.tools.some((t) => t.name === 'cf7_session_start'));
+      assert.ok(lines[1].result.tools.some((t) => t.name === 'cf7_combat_hit_ledger'));
       const listRes = JSON.parse(lines[2].result.content[0].text);
       assert.equal(listRes.slots.length, 1);
       await cleanup();
@@ -177,4 +178,20 @@ test('HarnessOrchestrator.worldAct normalizes relative move_to dx/dz and timeout
   assert.equal(calls[1].params.z, 240);
   assert.equal(calls[1].params.maxFrames, 90);
   assert.equal(calls[1].params.run, true);
+});
+
+test('HarnessOrchestrator.hitLedger reads the existing Host ledger without world mutation', async () => {
+  const orch = new HarnessOrchestrator();
+  const calls = [];
+  orch.activeSession = {
+    client: {
+      async request(method, params) {
+        calls.push({ method, params });
+        return { ok: true, result: { ok: true, rows: [], offset: params.offset, limit: params.limit } };
+      }
+    }
+  };
+  const res = await orch.hitLedger({ offset: 5, limit: 20 });
+  assert.equal(res.ok, true);
+  assert.deepEqual(calls, [{ method: 'combat.hit_ledger', params: { offset: 5, limit: 20 } }]);
 });
