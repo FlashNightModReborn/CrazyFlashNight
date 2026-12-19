@@ -32,6 +32,7 @@ output:
     exclude:
       - "runtime/**"
       - "config/build/runtime-release-consensus.json"
+      - "scripts/asLoader.settings-compat.json"
       # fonts.xml 的字节被 RuntimeFontCatalog（projection.sourceSha256）与
       # FontPackTask（manifest.sourceSha256）直接校验；压缩后会失配，
       # 字体目录与字体包双双降级。保留仓库原始字节。
@@ -85,6 +86,7 @@ layers:
       - "asLoader.swf"
       - "asLoaderShared.swf"
       - "asLoaderLogic.swf"
+      - "asLoader.settings-compat.json"
     exclude: []
 
   - name: flashswf

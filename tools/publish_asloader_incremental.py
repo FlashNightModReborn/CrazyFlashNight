@@ -14,6 +14,7 @@ from pathlib import Path
 
 import asloader_artifact_set as artifact
 import asloader_incremental_inputs as inputs
+import asloader_settings_compat as settings_compat
 from asloader_toolchain import file_hash, identity, inspect
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,7 +31,8 @@ def validation_identity():
             'scripts/flash-toolchain/host-binding.ps1','scripts/flash-toolchain/cf7_compile_loader.jsfl', 'scripts/publish-asloader-modules.ps1',
                'tools/publish_asloader_incremental.py', 'tools/asloader_artifact_set.py',
                'tools/asloader_toolchain.py', 'tools/asloader_incremental_inputs.py',
-               'tools/build-choice-rewards.py', 'tools/choice_reward_catalog.py')
+               'tools/build-choice-rewards.py', 'tools/choice_reward_catalog.py',
+               'tools/asloader_settings_compat.py', 'tools/generate-settings-authority-schema.js')
     return identity({rel: file_hash(ROOT / rel) for rel in related})
 
 
@@ -82,7 +84,13 @@ def origin_valid(row, name, key, sha):
     run = LAB/'runs'/proof['run']
     try:
         evidence = compile_evidence(run, name)
-    except (OSError, ValueError):
+        inputs_path = run/'effective-inputs.json'
+        if inputs_path.resolve() != inputs_path or not inputs_path.is_file():
+            return False
+        effective = json.loads(inputs_path.read_bytes())[name]
+        if not isinstance(effective, dict) or proof.get('effectiveInputsSha256') != identity(effective):
+            return False
+    except (OSError, ValueError, KeyError, TypeError):
         return False
     return all(proof.get(field) == value for field, value in evidence.items())
 
@@ -200,6 +208,7 @@ def main():
         command('assemble', ['node', 'tools/assemble-collapsed-frame.js', '--check'] if args.plan_only
                 else ['node','tools/assemble-collapsed-frame.js'], source)
         command('reward-check', [sys.executable,'-B','-X','utf8','tools/build-choice-rewards.py','--check'], source)
+        command('settings-schema', ['node','tools/generate-settings-authority-schema.js','--check'], source)
         toolchain, toolchain_description = timed('toolchain', inspect, ROOT, args.flash, args.loader)
         validation = validation_identity()
         details = {}
@@ -223,6 +232,7 @@ def main():
         receipt.update({key: plan[key] for key in ('sourceSnapshotId','validationKey','toolchainId')})
         if 'comparison' in plan:
             receipt['comparison'] = plan['comparison']
+        settings_capture = settings_compat.capture(files, details)
         old_rows = active.get('modules', {})
         for name in ORDER:
             row = plan['modules'][name]
@@ -272,6 +282,8 @@ def main():
             if artifact.read_status(destination) != prior:
                 raise ValueError('Active set changed during no-op plan')
             receipt['modules'] = old_rows
+            timed('settingsEvidence', settings_compat.export, destination, LAB, active,
+                  details, settings_capture, origin_valid)
             receipt['state'] = 'reused'
             return
         write_json(run/'plan.json', plan)
@@ -313,6 +325,7 @@ def main():
             sha = file_hash(swf)
             proof = {'run':run_id,'module':name,'target':str(xfl),'buildKey':row['buildKey'],'sha256':sha,
                      'compilerErrors':0,'compilerWarnings':0,'retry32K':0,
+                      'effectiveInputsSha256':identity(details[name]),
                      **evidence}
             receipt['modules'][name] = {'sha256':sha,'buildKey':row['buildKey'],
                                         'origin':{'proofHash':identity(proof),'proof':proof}}
@@ -334,6 +347,11 @@ def main():
         if projects is not None:
             record['projectOutputs'] = projects['ownership']
         timed('setCommit', artifact.commit, destination, workspace, record, prior)
+        # Deliberately after the existing atomic three-movie transaction. An
+        # interruption leaves a missing/stale receipt and formal admission fails
+        # closed; a normal rerun regenerates it from the same verified origins.
+        timed('settingsEvidence', settings_compat.export, destination, LAB, record,
+              details, settings_capture, origin_valid)
         receipt['state'] = 'compiled' if build else 'revalidated'
     except BaseException as exc:
         receipt['state'] = 'failed'

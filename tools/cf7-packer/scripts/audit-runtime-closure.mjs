@@ -183,6 +183,19 @@ if (!fs.existsSync(verifier)) {
 }
 
 const deploymentRoots = ["CRAZYFLASHER7MercenaryEmpire.exe", "config/build/runtime-release-consensus.json"];
+// Same actual-artifact gate used by production policy and npm pack. In
+// particular, stale Core or a copied old Web tree cannot borrow current JSON.
+const settingsSchema = spawnSync(process.execPath, [path.join(repoRoot, "tools/generate-settings-authority-schema.js"), "--check"],
+    { encoding: "utf8", timeout: 30_000, windowsHide: true });
+const settingsCompat = settingsSchema.status === 0 && !settingsSchema.error
+    ? spawnSync(process.env.CF7_DOTNET_EXE || "dotnet", ["run", path.join(repoRoot, "tools/assert-settings-compat.cs"),
+        "--", repoRoot, payloadRoot, payloadRoot],
+        { encoding: "utf8", cwd: repoRoot, timeout: 180_000, windowsHide: true, maxBuffer: 2 * 1024 * 1024 })
+    : settingsSchema;
+if (settingsCompat.error || settingsCompat.status !== 0) {
+    fail("设置实际产物兼容性", settingsCompat.error?.message || settingsCompat.stdout + settingsCompat.stderr);
+} else console.log(settingsCompat.stdout.trim());
+
 const repoRuntime = [...deploymentRoots, ...walk(path.join(repoRoot, "runtime")).map((f) => relFrom(repoRoot, f))];
 const payloadRuntime = [...deploymentRoots, ...walk(path.join(payloadRoot, "runtime")).map((f) => relFrom(payloadRoot, f))];
 const repoSet = new Set(repoRuntime);

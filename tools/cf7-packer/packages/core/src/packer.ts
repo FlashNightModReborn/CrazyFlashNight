@@ -374,6 +374,38 @@ async function packFiles(filterResult: FilterResult, config: PackConfig, options
     }
   }
 
+  // The package must prove the actually copied Core/SWF/Web combination. This
+  // does not run for previews or data-only custom packs, and never promotes runtime.
+  if (!dryRun && !cancelled && errors.length === 0 &&
+      filterResult.included.some(entry => entry.path === "runtime/CRAZYFLASHER7MercenaryEmpire.Core.dll")) {
+    let schemaProjection: string | undefined;
+    try {
+      if (isGitTag && tag) {
+        // The existing source freezer already resolved the tag to one commit.
+        // Check that commit's generated contract; never borrow the current index.
+        schemaProjection = fs.mkdtempSync(path.join(os.tmpdir(), "cf7-settings-schema-"));
+        for (const relative of ["tools/generate-settings-authority-schema.js", "launcher/contracts/settings-authority.v2.json",
+          "launcher/src/Save/SettingsCanonical.Schema.cs", "scripts/类定义/org/flashNight/neur/Server/SettingsCanonicalSchema.as"]) {
+          const file = path.join(schemaProjection, relative);
+          fs.mkdirSync(path.dirname(file), {recursive: true});
+          fs.writeFileSync(file, await gitShowFile(repoRoot, tag, relative, signal));
+        }
+      }
+      const schema = spawnSync(process.execPath, [path.join(schemaProjection || repoRoot, "tools/generate-settings-authority-schema.js"), "--check"],
+        { encoding: "utf8", timeout: 30_000, windowsHide: true });
+      if (schema.error || schema.status !== 0) throw new Error("Settings contract: " + (schema.error?.message || schema.stdout + schema.stderr));
+      const checked = spawnSync(process.env.CF7_DOTNET_EXE || "dotnet", ["run",
+        path.join(repoRoot, "tools/assert-settings-compat.cs"), "--", repoRoot, resolvedOutputDir, resolvedOutputDir,
+        ...(isGitTag && tag ? [tag] : [])],
+        { encoding: "utf8", cwd: repoRoot, timeout: 180_000, windowsHide: true, maxBuffer: 2 * 1024 * 1024 });
+      if (checked.error || checked.status !== 0) throw new Error("Settings artifact compatibility: " + (checked.error?.message || checked.stdout + checked.stderr));
+    } catch (error) {
+      errors.push({path: resolvedOutputDir, error: error instanceof Error ? error.message : String(error)});
+    } finally {
+      if (schemaProjection) fs.rmSync(schemaProjection, {recursive: true, force: true});
+    }
+  }
+
   if (!cancelled && errors.length === 0) {
     try { await verifyCleanInputs(cleanInputs, repoRoot, signal); }
     catch (error) {

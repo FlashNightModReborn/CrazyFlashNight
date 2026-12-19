@@ -358,6 +358,21 @@ try {
         Assert-Test ((Get-TestCalls $f).Count -eq 0) 'source-only audit must invoke zero payload or consensus verifiers'
     }
 
+    Run-Test 'Settings compatibility changes across source commits stay quiet source-ahead with zero artifact reads' {
+        $f = New-TestFixture v2
+        Set-TestControl $f -Integrity 1 -Strict 1 -Consensus 1
+        [void](Add-TestCommit $f 'launcher/src/Save/SettingsCanonical.Schema.cs' 'generated compatibility v2')
+        [void](Add-TestCommit $f 'launcher/src/App.cs' 'another commit during the release train')
+        $result = Invoke-Classifier $f Audit $f.Base
+        Assert-Test ($result.ExitCode -eq 0 -and $result.Output -match 'state=source-ahead') $result.Output
+        Assert-Test ($result.Output -match 'protocolCompat=pending_promotion') $result.Output
+        Assert-Test ($result.Output -match 'verifierCount=0' -and (Get-TestCalls $f).Count -eq 0) 'settings source-ahead must not scan artifacts'
+        $nextBase = (@(Invoke-TestGit $f.Root @('rev-parse','HEAD'))[0]).Trim()
+        [void](Add-TestCommit $f 'launcher/web/ordinary-panel.js' 'compatible Web-only change')
+        $normal = Invoke-Classifier $f Audit $nextBase
+        Assert-Test ($normal.ExitCode -eq 0 -and $normal.Output -notmatch 'protocolCompat=pending_promotion') $normal.Output
+    }
+
     Run-Test 'Path budget CI policy closure binds the classifier regression tests' {
         $inputs = [IO.File]::ReadAllText((Join-Path $repoRoot 'config\build\runtime-inputs.v2.json'), [Text.Encoding]::UTF8) | ConvertFrom-Json
         Assert-Test (@($inputs.domains.policy.fixedFiles | Where-Object { [string]$_ -ceq 'tools/test-runtime-release-state.ps1' }).Count -eq 1) 'classifier tests must be bound as policy inputs'

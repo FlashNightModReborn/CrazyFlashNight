@@ -106,13 +106,13 @@ try {
             'scripts/flash-toolchain/host-binding.ps1','scripts/flash-toolchain/cf7_compile_loader.jsfl','scripts/compile_action.jsfl',
             'scripts/test-runners/testloader-scratch-transaction.ps1','scripts/test-runners/testplayer-control.ps1',
             'tools/publish_asloader_incremental.py','tools/asloader_toolchain.py','tools/asloader_artifact_set.py',
-            'tools/asloader_incremental_inputs.py','tools/build-asloader-modules.py','tools/asloader_module_api.py',
+            'tools/asloader_incremental_inputs.py','tools/asloader_settings_compat.py','tools/build-asloader-modules.py','tools/asloader_module_api.py',
             'tools/asloader_overlay_experiment.py',
             'tools/asloader-git-set.ps1','tools/assert-asloader-consumers-idle.ps1',
             'tools/audit-as2-class-embedding.js','tools/asloader-module-catalog.js','tools/swf-metadata.js',
             'tools/swf-function-sizes.js','tools/check-as2-inheritance-order.js','tools/check-bom.js')
         foreach ($relative in $liveTools) { $toolPaths += Join-Path $repo $relative }
-        $sourceTools = @('tools/assemble-collapsed-frame.js','tools/asloader-definition-frames.js',
+        $sourceTools = @('tools/assemble-collapsed-frame.js','tools/asloader-definition-frames.js','tools/generate-settings-authority-schema.js',
             'tools/build-choice-rewards.py','tools/choice_reward_catalog.py')
         foreach ($relative in $sourceTools) {
             $toolPaths += Join-Path $repo $relative

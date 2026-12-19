@@ -949,6 +949,13 @@ try {
         # With a comparable base, every deployment sentinel/control is already proven
         # byte-identical by the tree diff above.
         Write-Host "[RuntimeReleaseState] OK state=source-ahead mode=$Mode manifest=unread deploymentChanged=false base=$baseCommit head=$headCommit verifierCount=0" -ForegroundColor Yellow
+        # Informational, diff-only and stateless. Do not read/rehash any binary or
+        # create a timer while a multi-commit release train is being assembled.
+        if (@($admissionChangedEntries | Where-Object {
+            $_.Path -cmatch '^(launcher/contracts/settings-authority\.v2\.json|tools/generate-settings-authority-schema\.js|launcher/src/Save/SettingsCanonical\.Schema\.cs|launcher/src/Guardian/GameLaunchFlow\.SettingsRecovery\.cs|scripts/通信/通信_fs_bootstrap\.as|scripts/类定义/org/flashNight/neur/Server/SettingsCanonicalSchema\.as)$'
+        }).Count -gt 0) {
+            Write-Host '[RuntimeReleaseState] protocolCompat=pending_promotion artifactChecks=deferred_to_release' -ForegroundColor Yellow
+        }
         exit 0
     }
 
