@@ -97,7 +97,7 @@ namespace CF7Launcher.Tests.Guardian
                     error);
                 Assert.Empty(harness.Lease.Yields);
 
-                InvokePrivate(harness.Flow, "DoPerformReveal");
+                InvokePrivate(harness.Flow, "DoPerformReveal", attemptId, 0);
 
                 Assert.Single(harness.Lease.Yields);
                 Assert.Equal(

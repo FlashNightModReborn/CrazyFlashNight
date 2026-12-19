@@ -15,6 +15,7 @@ using CF7Launcher.Bus;
 using CF7Launcher.Diagnostic;
 using CF7Launcher.Fonts;
 using CF7Launcher.Guardian.Hud;
+using CF7Launcher.Guardian.InputOwnership;
 using CF7Launcher.Tasks;
 using Newtonsoft.Json.Linq;
 
@@ -3719,6 +3720,7 @@ namespace CF7Launcher.Guardian
         // Sole physical ingress for the composited world. The world surface owns
         // hit testing, capture continuity and SessionInputAuthority pointer tickets.
         internal Func<int, int, int, uint, bool> WorldDragInputRouter;
+        internal Func<int, Point, uint, uint, uint, string, ReturnPointerRoute> UserReturnPointerRouter;
 
         private void EnsureCursorHook()
         {
@@ -3818,23 +3820,34 @@ namespace CF7Launcher.Guardian
                             PanelSessionGeneration, modifierEdge);
                     }
 
-                    QueueHookCursorSample(screen.X, screen.Y);
-                    if (message == WM_LBUTTONUP) QueuePhysicalCursorRelease();
-                    if (ConsumeNpcOutsideRelease(message, info.mouseData)
-                        || RouteHookInteraction(message, screen, info.mouseData))
+                    var returnRoute = UserReturnPointerRouter?.Invoke(message, screen, info.mouseData, info.flags, info.time, focusMouseId)
+                        ?? ReturnPointerRoute.Normal;
+                    if (returnRoute == ReturnPointerRoute.Consume)
                     {
                         if (focusMouseId != null)
-                            FocusTrace.Record("mouse.route", new { mouseId=focusMouseId, message, route="hud_interaction", swallowed=true }, focusMouseId);
+                            FocusTrace.Record("mouse.route", new { mouseId=focusMouseId, message, route="user_return", swallowed=true }, focusMouseId);
                         return new IntPtr(1);
                     }
-
-                    // Pass an unclaimed edge to the sole world ingress. A claimed
-                    // HUD edge never enters the world router or the OS hook chain.
-                    if (WorldDragInputRouter?.Invoke(screen.X, screen.Y, message, info.mouseData) == true)
+                    if (returnRoute == ReturnPointerRoute.Normal && message != 0x020E /* WM_MOUSEHWHEEL: existing pass-through */)
                     {
-                        if (focusMouseId != null)
-                            FocusTrace.Record("mouse.route", new { mouseId=focusMouseId, message, route="world", swallowed=true }, focusMouseId);
-                        return new IntPtr(1);
+                        QueueHookCursorSample(screen.X, screen.Y);
+                        if (message == WM_LBUTTONUP) QueuePhysicalCursorRelease();
+                        if (ConsumeNpcOutsideRelease(message, info.mouseData)
+                            || RouteHookInteraction(message, screen, info.mouseData))
+                        {
+                            if (focusMouseId != null)
+                                FocusTrace.Record("mouse.route", new { mouseId=focusMouseId, message, route="hud_interaction", swallowed=true }, focusMouseId);
+                            return new IntPtr(1);
+                        }
+
+                        // Pass an unclaimed edge to the sole world ingress. A claimed
+                        // HUD edge never enters the world router or the OS hook chain.
+                        if (WorldDragInputRouter?.Invoke(screen.X, screen.Y, message, info.mouseData) == true)
+                        {
+                            if (focusMouseId != null)
+                                FocusTrace.Record("mouse.route", new { mouseId=focusMouseId, message, route="world", swallowed=true }, focusMouseId);
+                            return new IntPtr(1);
+                        }
                     }
                 }
             }
@@ -3886,6 +3899,7 @@ namespace CF7Launcher.Guardian
                 || message == WM_MBUTTONDOWN
                 || message == WM_MBUTTONUP
                 || message == WM_MOUSEWHEEL
+                || message == 0x020E // WM_MOUSEHWHEEL: only the return fence may claim it.
                 || message == WM_XBUTTONDOWN
                 || message == WM_XBUTTONUP;
         }

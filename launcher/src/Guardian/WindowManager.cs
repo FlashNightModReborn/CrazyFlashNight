@@ -249,6 +249,7 @@ namespace CF7Launcher.Guardian
                 }
                 // Even a short excursion between two UI ticks invalidates the old
                 // observation generation. Only a fresh sample may requalify input.
+                if (window != _passiveRoot) InvalidateUserReturnActivation();
                 ObserveBootstrapForeground(window);
                 if (!IsPassiveInputWindow(window)) PassiveInput.SetForeground(false);
                 if (!IsPassiveInputWindow(window, includeConfig: false))
@@ -261,6 +262,7 @@ namespace CF7Launcher.Guardian
         }
         internal void StopPassiveFocusAudit()
         {
+            InvalidateUserReturnActivation();
             lock (_embedClaimLock) RetirePassiveBootstrapLocked(EmbedResult.Cancelled, "passive_audit_stopped");
             if(_hostFocusHook!=IntPtr.Zero)UnhookWinEvent(_hostFocusHook);
             if(_flashFocusHook!=IntPtr.Zero)UnhookWinEvent(_flashFocusHook);

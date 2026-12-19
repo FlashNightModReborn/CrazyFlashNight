@@ -112,6 +112,7 @@ namespace CF7Launcher.Guardian
         }
         private EventHandler _ownerMoveHandler;
         private EventHandler _ownerResizeHandler;
+        private bool _ownerWasMinimized;
         private EventHandler _ownerActivatedHandler;
         private EventHandler _ownerDeactivateHandler;
         private readonly Action<bool> _appActivationChanged;
@@ -177,7 +178,8 @@ namespace CF7Launcher.Guardian
             _anchor = anchor;
             _mapper = new FlashCoordinateMapper(anchor, stageW, stageH);
             _shown = false;
-            _ownerVisible = true;
+            _ownerWasMinimized = owner.WindowState == FormWindowState.Minimized;
+            _ownerVisible = !_ownerWasMinimized;
 
             this.FormBorderStyle = FormBorderStyle.None;
             this.ShowInTaskbar = false;
@@ -192,11 +194,14 @@ namespace CF7Launcher.Guardian
             _ownerResizeHandler = delegate
             {
                 SafeOnPositionChanged();
-                if (owner.WindowState == FormWindowState.Minimized)
-                    OnOwnerDeactivated();
-                else
+                bool wasMinimized = _ownerWasMinimized;
+                _ownerWasMinimized = owner.WindowState == FormWindowState.Minimized;
+                if (_ownerWasMinimized)
+                    HideForInactiveSession();
+                else if (wasMinimized && !_ownerVisible && IsCurrentOwnerPresentationForeground())
                 {
-                    TraceFocusLifecycle("owner_resize_before_activate");
+                    // Restore can arrive after Activated. Only an actual owner/approved
+                    // editor foreground may resume presentation; geometry alone cannot.
                     OnOwnerActivated();
                 }
             };
@@ -252,9 +257,23 @@ namespace CF7Launcher.Guardian
 
         #region Owner 跟随
 
+        private bool IsCurrentOwnerPresentationForeground()
+        {
+            if (_owner.IsDisposed || !_owner.IsHandleCreated) return false;
+            if (ShouldKeepPresentedOnOwnerDeactivate) return true;
+            IntPtr foreground = GetForegroundWindow();
+            return foreground != IntPtr.Zero &&
+                (foreground == _owner.Handle || IsChild(_owner.Handle, foreground));
+        }
+
         private void OnOwnerActivated()
         {
             if (this.IsDisposed || this.Disposing) return;
+            if (_owner.WindowState == FormWindowState.Minimized)
+            {
+                HideForInactiveSession();
+                return;
+            }
             bool visibilityChanged = !_ownerVisible;
             _ownerVisible = true;
             if (visibilityChanged)
