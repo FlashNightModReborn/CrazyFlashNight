@@ -929,7 +929,7 @@ correlation、pending/Timer、active/recent 去重、readiness/send、timeout、
 verdict、`writeState` 与何种读可解除 reconcile 全部留在领域 Task。response、timeout、send-false、clear 与 dispose 都通过同一个原子 take 竞争唯一终态，callback 在 helper 锁外执行；
 `XmlSocketServer.TrySend(false)` 内部保守记为 `DeliveryUnknown`，各 Task 再映射自己的现役错误。Pet/Merc 另把同一个 active Team `panelInstanceId` 存入 pending，Host 路由必须匹配 exact owner，
 Web 只采用同时匹配当前 instance、pending callId/cmd/session 的 response；replacement 会先 clear 旧 pending，迟到或错命令响应不得写入新实例，缺少外层 `TeamPanelHost` 的旧 child 文档也不得本地 close。
-Hairdresser 对未知 commit 保留 `needs_reconcile`；Settings 的非 preview 写 timeout、投递未知或明示 ambiguous 回包均返回/锁存 `requiresReconcile=true`，Host 对锁存前发出的迟到 snapshot 继续明示
+Hairdresser 对未知 commit 保留 `needs_reconcile`；Settings 的持久化 apply/save 在派发后 timeout、投递未知或明示 ambiguous 回包均返回/锁存 `requiresReconcile=true`。snapshot/reconcile 只读失败不新建持久化未知；preview/cancel 的恢复不确定性归原 audio lease，不能建立或解除持久化锁。Host 对锁存前发出的迟到 snapshot 继续明示
 `requiresReconcile`，Web 只采用跨过当前 epoch 的 fresh snapshot，绝不自动重放或显示确定未执行。`ClearPending()` / shutdown dispose 不伪造 Web 回包；dispose 是 shutdown-only 终态，返回后拒绝新的请求入队，
 
 六个 Task 都在三条进程退出路径显式 dispose。Web 继续使用独立的 `PanelRequestMux` 做 browser generation/session 隔离；Settings 的生产 exact close observer 会 clear pending 并另发
@@ -1188,7 +1188,9 @@ localhost `/console`。
 
 现役持久 owner 为 `SettingsAuthority v2`，完整状态、operation/attempt、context/owner 与未知结果准入保持原合同。字段源为 `launcher/contracts/settings-authority.v2.json`，`tools/generate-settings-authority-schema.js` 同步 AS2/C# 表。
 新 15 项投影编码为 `cf7.settings.payload.v2`，第 15 项 `s14=0|1`；冷读兼容原 14 项 `cf7.settings.payload.v1` **原字节**。receipt/digest schema 仍为 1，SHA-256 覆盖完整 canonical 前缀与字节。
-Host 对旧 Confirmed/Unknown receipt 只按旧 raw SOL 精确核对；AS2 为旧档补即时后投影已变，`installRecovery` 不继承旧 durable/operation，须一次正规保存才能确认新 15 项投影。未解锁的未知结果不能借迁移放行；新 Host 可读旧 14 项快照，Web 不给不支持的 runtime 虚构策略字段，旧 Host 对 15 项拒绝。
+Host 对旧 Confirmed/Unknown receipt 只按旧 raw SOL 精确核对；AS2 为旧档补即时后投影已变，`installRecovery` 不继承旧 durable/operation，须一次正规保存才能确认新 15 项投影。未解锁的未知结果不能借迁移放行；旧 14 项仅保留历史 canonical/冷读兼容，live snapshot/apply 必须完整当前 15 项，Web 不给不支持的 runtime 虚构策略字段。
+
+Bootstrap 双向核对生成合同的 protocol/canonical/receipt/digest/key schema 与语义 fingerprint，缺失、未来版本或错配均在载入存档前拒绝。新 AS2 未取得匹配元数据时普通存档、迁移、删档与奖励重试也禁写；重握手只撤销准入，不丢弃历史 receipt/未决事务。现役 Runtime v2 policy、promotion 与最终每日包共同验证实际 Core 常量、三包编译来源和部署 Web；源码领先正式 runtime 仍只是 `pending_promotion`，不要求每提交编译或晋升。详见 [#499 交付与原生门](../docs/reports/CFN-499/README.md)。
 
 “画面与战斗”中的策略控件显式区分保存偏好和 AS2 只读 `growthPolicy.effective`。普通战斗允许过图升级；基地/非战斗、健身、挑战和书中临时角色按领域规则即时成长，偏好保留。切回即时在下一次合法成长入口或成功过图结算。过图只提交等级、技能点和身价并合入新角色初始化，沿原转场继承 HP/MP 绝对值，不另补升级回满或升级特效。文案须提示即时重建会清场内 Buff、过图期间没有局内升级回血/回蓝，以及旧包读档可能裁剪合法溢出经验的回退风险。生产玩家 HUD 由 Native 绘制，XP 轨道和百分比仅显示钳制，累计经验/分子事实保留；不恢复已归档 Flash HUD 或设置 fallback。
 

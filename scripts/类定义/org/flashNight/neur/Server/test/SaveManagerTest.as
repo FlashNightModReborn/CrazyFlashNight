@@ -1,4 +1,5 @@
-﻿import org.flashNight.neur.Server.SaveManager;
+﻿import org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture;
+import org.flashNight.neur.Server.SaveManager;
 import org.flashNight.neur.Server.ServerManager;
 import org.flashNight.arki.render.FrameBroadcaster;
 import org.flashNight.arki.item.ItemUtil;
@@ -32,6 +33,7 @@ class org.flashNight.neur.Server.test.SaveManagerTest {
         var previousGrowth:Array = [_root.等级,_root.经验值,_root.技能点数,_root.基础身价值,_root.身价,_root.levelUpPolicy];
         _root.等级=1; _root.经验值=0; _root.技能点数=0; _root.基础身价值=1000; _root.身价=1000;
         var itemCatalogReceipt:Object = beginDrugItemCatalogFixture();
+        var admissionFixture:Object = LegacySettingsAdmissionFixture.begin();
         try {
             runMigrationAndCoreTests();
             runSaveFlowTests();
@@ -41,6 +43,7 @@ class org.flashNight.neur.Server.test.SaveManagerTest {
             runLoadAllTests();
             runRecoveryAndTombstoneTests();
         } finally {
+            LegacySettingsAdmissionFixture.end(admissionFixture);
             endDrugItemCatalogFixture(itemCatalogReceipt);
             _root.等级=previousGrowth[0]; _root.经验值=previousGrowth[1]; _root.技能点数=previousGrowth[2];
             _root.基础身价值=previousGrowth[3]; _root.身价=previousGrowth[4]; _root.levelUpPolicy=previousGrowth[5];
