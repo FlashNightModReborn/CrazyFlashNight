@@ -266,6 +266,9 @@ class org.flashNight.neur.Server.AgentHarnessService {
                 entrance: (_root.场景进入位置名 == undefined) ? "" : String(_root.场景进入位置名),
                 inCombat: (_root.当前为战斗地图 === true)
             };
+        var stageManager:Object = org.flashNight.arki.scene.StageManager.instance;
+        sceneObj.bookMapId = (stageManager != null && typeof stageManager.currentBookMapId == "function")
+            ? String(stageManager.currentBookMapId()) : "";
 
         var heroObj:Object = { present: false };
         var hx:Number = 0;
@@ -371,6 +374,9 @@ class org.flashNight.neur.Server.AgentHarnessService {
                             target: (child.目标场景 != undefined) ? String(child.目标场景) : "",
                             x: Math.round(cx),
                             y: Math.round(cy),
+                            width: Math.round(Number(child._width)),
+                            height: Math.round(Number(child._height)),
+                            direction: (gw.门朝向 == undefined) ? "" : String(gw.门朝向),
                             dist: dist
                         });
                     }
@@ -570,6 +576,36 @@ class org.flashNight.neur.Server.AgentHarnessService {
                 targetX: tx,
                 targetZ: tz,
                 deadlineFrame: _navDeadlineFrame
+            });
+            return;
+        }
+        if (act == "configure_book_debug") {
+            var debugSeed:Number = Number(params.seed);
+            var startMap:Number = Number(params.startMap);
+            if (params.bookId !== "cf6-sting" || params.routeId !== "type61"
+                    || isNaN(debugSeed) || debugSeed < 1 || debugSeed >= 2147483647 || Math.floor(debugSeed) != debugSeed
+                    || startMap != 13 || typeof _root.书中调试 != "function") {
+                sendResponse(reqId, "world_act", false, "book_debug_rejected", null);
+                return;
+            }
+            var configured:Boolean = _root.书中调试(debugSeed, startMap, "cf6-sting", "type61") === true;
+            sendResponse(reqId, "world_act", configured, configured ? "" : "book_debug_rejected", {
+                act: act, seed: debugSeed, startMap: startMap, bookId: "cf6-sting", routeId: "type61"
+            });
+            return;
+        }
+        if (act == "assist_debug_clear") {
+            var run:Object = (_root._saveExt != undefined) ? _root._saveExt.bookRun : null;
+            var manager:Object = org.flashNight.arki.scene.StageManager.instance;
+            if (run == null || run.debug !== true || run.outcome != "active"
+                    || String(run.originSlot) !== _boundSlot || String(run.slot) !== String(_root.savePath)
+                    || manager == null || typeof manager.debugClearStage != "function") {
+                sendResponse(reqId, "world_act", false, "debug_clear_rejected", null);
+                return;
+            }
+            manager.debugClearStage();
+            sendResponse(reqId, "world_act", true, "", {
+                act: act, bookMapId: manager.currentBookMapId(), cleared: manager.isCleared === true
             });
             return;
         }

@@ -695,8 +695,16 @@ orchestration without requiring desktop Computer Use:
 - **AS2 world observation & virtual input (`AgentHarnessService.as`)**:
   isolated `_root._agentHarnessActive` world snapshot, virtual input mask, key overrides (including
   the five weapon-mode keys through the authored player consumer, retaining admission/ownership guards),
-  `move_to` navigation, and AS2 panel openers. Hero snapshots expose read-only visibility, direction-lock
+  `move_to` navigation, and AS2 panel openers. Scene snapshots expose the current read-only book map id;
+  door snapshots include read-only geometry and exit direction.
+  Hero snapshots expose read-only visibility, direction-lock
   and cardinal-light use-count facts for isolated regression assertions.
+- **Isolated CF6 debug start (`configure_book_debug`)**: candidate-only and gated by
+  `CF7_AGENT_TEST_ASSIST=1`; it validates a numeric seed and the fixed `cf6-sting/type61` A13 start,
+  then calls the existing AS2 `书中调试` configuration for the next production bookshelf entry. It does
+  not jump scenes directly, create a bookrun, or grant rewards; debug runs remain explicitly marked.
+  `assist_debug_clear` is accepted only for that durable debug run and calls the authored modifier-only
+  `StageManager.debugClearStage`; ordinary bookruns reject it.
 - **Host hit ledger (`cf7_combat_hit_ledger`)**: paged read-only access to the existing detached
   `combat.hit_ledger` provider; it does not inject damage, advance frames or alter combat state.
   `hero.combatResources` adds detached, read-only pistol capacity/shot/overload fields and the

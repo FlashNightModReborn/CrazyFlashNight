@@ -184,7 +184,7 @@ const TOOLS = [
       type: 'object',
       required: ['act'],
       properties: {
-        act: { type: 'string', enum: ['release_all', 'hold_mask', 'tap_mask', 'hold_keys', 'tap_key', 'tap_keys', 'move_to', 'pickup', 'interact', 'advance_dialogue', 'assist_heal', 'assist_clear', 'return_after_victory', 'toggle_pause', 'open_panel'] },
+        act: { type: 'string', enum: ['release_all', 'hold_mask', 'tap_mask', 'hold_keys', 'tap_key', 'tap_keys', 'move_to', 'pickup', 'interact', 'advance_dialogue', 'assist_heal', 'assist_clear', 'assist_debug_clear', 'return_after_victory', 'toggle_pause', 'configure_book_debug', 'open_panel'] },
         expectedSlot: { type: 'string' },
         expectedStage: { type: 'string' },
         expectedSubStage: { type: 'integer' },
@@ -202,7 +202,11 @@ const TOOLS = [
         maxFrames: { type: 'number' },
         timeoutFrames: { type: 'number' },
         target: { type: 'string' },
-        panel: { type: 'string' }
+        panel: { type: 'string' },
+        seed: { type: 'integer', minimum: 1, maximum: 2147483646 },
+        startMap: { type: 'integer', enum: [13] },
+        bookId: { type: 'string', enum: ['cf6-sting'] },
+        routeId: { type: 'string', enum: ['type61'] }
       }
     }
   },
