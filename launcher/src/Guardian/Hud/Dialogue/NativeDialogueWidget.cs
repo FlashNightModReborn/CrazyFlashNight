@@ -61,8 +61,29 @@ namespace CF7Launcher.Guardian.Hud.Dialogue
         internal const float LINE_HEIGHT_EM = 1.2f;
         /// <summary>文本域局部内边距（Flash 文本域左 2px 惯例；顶部 1px）。</summary>
         internal const float TEXT_INSET_LOCAL = 2f;
+        /// <summary>深色高条斜切前可用右界（1024×576 逻辑 x；斜切起于 463.7）。</summary>
+        internal const float NAME_STRIP_RIGHT_MAX = 460f;
+        /// <summary>深色称号低条右界（1024×576 逻辑 x；低条止于 787.8，远避关闭钮 841.6）。</summary>
+        internal const float TITLE_STRIP_RIGHT_MAX = 780f;
+        internal const float HEADER_MIN_GAP = 8f;
+        internal const float HEADER_MIN_FIT_SCALE = 0.5f;
         /// <summary>打字节拍（ms/字）。</summary>
         internal const int DEFAULT_CHAR_MS = 24;
+
+        internal struct HeaderFieldPlacement
+        {
+            internal float OriginX;
+            internal float ClipStageWidth;
+            internal float NaturalLocalWidth;
+            internal float FitScale;
+            internal int LineCount;
+        }
+
+        internal struct HeaderPlacement
+        {
+            internal HeaderFieldPlacement Name;
+            internal HeaderFieldPlacement Title;
+        }
 
         // 命中 zone：显式动作区分，Down/Up 必须同 zone 同修订才生效。
         internal const int ZONE_NONE = 0;
@@ -1009,13 +1030,16 @@ namespace CF7Launcher.Guardian.Hud.Dialogue
             }
         }
 
-        /// <summary>名/称号保留字段位置与高度，字形等比绘制，clip 到原字段与头条带。</summary>
+        /// <summary>名/称号单行自适应：短名保持原字段位置与大小，超宽名向深色高条展宽并微缩，称号顺推右移，clip 到各自可用带与头条。</summary>
         private void PaintNameTitle(Graphics g, NativeDialogueFrame f, Layout L)
         {
             if (_skin == null) return;
             EnsureMeasureLocked();
-            DrawFieldText(g, L, _skin.Name, _fontName, f.Name);
-            DrawFieldText(g, L, _skin.Title, _fontTitle, f.Title);
+            NativeDialogueTextLayout.Line nameLine;
+            NativeDialogueTextLayout.Line titleLine;
+            HeaderPlacement hp = ComputeHeaderPlacementLocked(f.Name, f.Title, out nameLine, out titleLine);
+            DrawHeaderFieldText(g, L, _skin.Name, _fontName, nameLine, hp.Name);
+            DrawHeaderFieldText(g, L, _skin.Title, _fontTitle, titleLine, hp.Title);
         }
 
         /// <summary>按 ARGB 取共享画刷（懒建缓存，Dispose 统一释放）；
@@ -1031,38 +1055,119 @@ namespace CF7Launcher.Guardian.Hud.Dialogue
             return b;
         }
 
-        private void DrawFieldText(Graphics g, Layout L, DialogueUiSkin.FieldSpec fs,
-            Font font, string text)
+        private NativeDialogueTextLayout.Line GetHeaderLineLocked(DialogueUiSkin.FieldSpec fs,
+            Font font, string text, out int lineCount)
         {
-            if (fs == null || font == null || string.IsNullOrEmpty(text)) return;
+            lineCount = 0;
+            if (fs == null || font == null || string.IsNullOrEmpty(text)) return null;
+            Tuple<string, NativeDialogueTextLayout.Plan> cached;
+            if (!_headerPlans.TryGetValue(fs.Id, out cached) || cached.Item1 != text)
+            {
+                // html=false（人物名字）：原文直排，标签按字面渲染不剥离；单行量宽不做硬折行截断。
+                cached = Tuple.Create(text, NativeDialogueTextLayout.Build(text, int.MaxValue,
+                    run => MeasureTextRun(run, font),
+                    fs.Color, fs.Html, fs.Indent, deferLines: true));
+                _headerPlans[fs.Id] = cached;
+            }
+            NativeDialogueTextLayout.Plan plan = cached.Item2;
+            plan.PrepareLine(int.MaxValue);
+            lineCount = plan.Lines.Count;
+            if (lineCount == 0) return null;
+            return plan.GetDrawableLine(0);
+        }
+
+        private static HeaderFieldPlacement FitSingleLineField(float originX, float textScale,
+            float baseStageW, float maxStageW, float naturalLocalW, int lineCount)
+        {
+            float scale = Math.Max(0.0001f, textScale);
+            float baseContentW = Math.Max(1f, baseStageW / scale - TEXT_INSET_LOCAL * 2);
+            float maxContentW = Math.Max(baseContentW, maxStageW / scale - TEXT_INSET_LOCAL * 2);
+            float fitScale = 1f;
+            float clipStageW = Math.Min(baseStageW, maxStageW);
+            if (naturalLocalW > maxContentW)
+            {
+                fitScale = Math.Max(HEADER_MIN_FIT_SCALE, maxContentW / naturalLocalW);
+                clipStageW = maxStageW;
+            }
+            else if (naturalLocalW > baseContentW)
+            {
+                clipStageW = Math.Min(maxStageW, (naturalLocalW + TEXT_INSET_LOCAL * 2) * scale);
+            }
+            return new HeaderFieldPlacement
+            {
+                OriginX = originX,
+                ClipStageWidth = clipStageW,
+                NaturalLocalWidth = naturalLocalW,
+                FitScale = fitScale,
+                LineCount = lineCount
+            };
+        }
+
+        private HeaderPlacement ComputeHeaderPlacementLocked(string name, string title,
+            out NativeDialogueTextLayout.Line nameLine, out NativeDialogueTextLayout.Line titleLine)
+        {
+            HeaderPlacement hp = new HeaderPlacement();
+            nameLine = null;
+            titleLine = null;
+            if (_skin == null) return hp;
+
+            DialogueUiSkin.FieldSpec nameFs = _skin.Name;
+            float nameVisualRightX = nameFs != null ? nameFs.Stage.Right : 0f;
+            if (nameFs != null)
+            {
+                int nameLines;
+                nameLine = GetHeaderLineLocked(nameFs, _fontName, name, out nameLines);
+                float nameOriginX = (float)nameFs.Matrix.Tx;
+                float baseNameStageW = nameFs.Stage.Width;
+                float maxNameStageW = Math.Max(baseNameStageW, NAME_STRIP_RIGHT_MAX - nameOriginX);
+                float naturalNameW = nameLine != null ? nameLine.WidthF : 0f;
+                hp.Name = FitSingleLineField(nameOriginX, nameFs.TextScale,
+                    baseNameStageW, maxNameStageW, naturalNameW, nameLines);
+                if (!string.IsNullOrEmpty(name))
+                    nameVisualRightX = Math.Max(nameFs.Stage.Right, hp.Name.OriginX + hp.Name.ClipStageWidth);
+            }
+
+            DialogueUiSkin.FieldSpec titleFs = _skin.Title;
+            if (titleFs != null)
+            {
+                int titleLines;
+                titleLine = GetHeaderLineLocked(titleFs, _fontTitle, title, out titleLines);
+                float defaultTitleX = (float)titleFs.Matrix.Tx;
+                float gap = nameFs != null ? Math.Max(HEADER_MIN_GAP, defaultTitleX - nameFs.Stage.Right) : HEADER_MIN_GAP;
+                float titleOriginX = (!string.IsNullOrEmpty(name) && nameFs != null && nameVisualRightX > nameFs.Stage.Right)
+                    ? Math.Max(defaultTitleX, nameVisualRightX + gap)
+                    : defaultTitleX;
+                float titleRightLimit = Math.Max(defaultTitleX + titleFs.Stage.Width, TITLE_STRIP_RIGHT_MAX);
+                float maxTitleStageW = Math.Max(1f, titleRightLimit - titleOriginX);
+                float baseTitleStageW = Math.Min(titleFs.Stage.Width, maxTitleStageW);
+                float naturalTitleW = titleLine != null ? titleLine.WidthF : 0f;
+                hp.Title = FitSingleLineField(titleOriginX, titleFs.TextScale,
+                    baseTitleStageW, maxTitleStageW, naturalTitleW, titleLines);
+            }
+
+            return hp;
+        }
+
+        private void DrawHeaderFieldText(Graphics g, Layout L, DialogueUiSkin.FieldSpec fs,
+            Font font, NativeDialogueTextLayout.Line line, HeaderFieldPlacement placement)
+        {
+            if (fs == null || font == null || line == null) return;
             if (fs.Matrix.A == 0 || fs.Matrix.D == 0) return;
             GraphicsState st = g.Save();
             try
             {
                 if (!L.Strip.IsEmpty) g.SetClip(L.Strip, CombineMode.Intersect);
-                PointF o = LogicalToScreen(L, (float)fs.Matrix.Tx, (float)fs.Matrix.Ty, true);
+                PointF o = LogicalToScreen(L, placement.OriginX, (float)fs.Matrix.Ty, true);
                 g.TranslateTransform(o.X, o.Y);
                 g.ScaleTransform(L.Scale * fs.TextScale, L.Scale * fs.TextScale);
-                float fieldWidth = Math.Max(1f, fs.TextLocalWidth - TEXT_INSET_LOCAL * 2);
-                g.SetClip(new RectangleF(TEXT_INSET_LOCAL, 0, fieldWidth, fs.LocalH), CombineMode.Intersect);
-                Tuple<string, NativeDialogueTextLayout.Plan> cached;
-                if (!_headerPlans.TryGetValue(fs.Id, out cached) || cached.Item1 != text)
-                {
-                    // html=false（人物名字）：原文直排，标签按字面渲染不剥离。
-                    cached = Tuple.Create(text, NativeDialogueTextLayout.Build(text, (int)fieldWidth,
-                        run => MeasureTextRun(run, font),
-                        fs.Color, fs.Html, fs.Indent, deferLines: true));
-                    _headerPlans[fs.Id] = cached;
-                }
-                var plan = cached.Item2;
-                if (plan.PrepareLine(0))
-                {
-                    var line = plan.GetDrawableLine(0);
-                    foreach (var run in line.Runs)
-                        g.DrawString(run.PaintText, font, BrushFor(run.Color),
-                            TEXT_INSET_LOCAL + run.X,
-                            1f, _typoFormat);
-                }
+                float clipContentW = Math.Max(1f, placement.ClipStageWidth / fs.TextScale - TEXT_INSET_LOCAL * 2) + 2f;
+                g.SetClip(new RectangleF(TEXT_INSET_LOCAL, 0, clipContentW, fs.LocalH), CombineMode.Intersect);
+                float yOffset = (fs.LocalH - fs.LocalH * placement.FitScale) * 0.5f;
+                g.TranslateTransform(TEXT_INSET_LOCAL, yOffset);
+                if (placement.FitScale < 0.9999f)
+                    g.ScaleTransform(placement.FitScale, placement.FitScale);
+                foreach (var run in line.Runs)
+                    g.DrawString(run.PaintText, font, BrushFor(run.Color), run.X, 1f, _typoFormat);
             }
             finally { g.Restore(st); }
         }
@@ -2041,6 +2146,19 @@ namespace CF7Launcher.Guardian.Hud.Dialogue
             Bitmap sb = _sceneBmp;
             if (sb != null) L.Scene = ComputeSceneDest(sb.Size, L, vp);
             return L;
+        }
+
+        /// <summary>测试：给定名/称号下的单行自适应标题排布。</summary>
+        internal HeaderPlacement ComputeHeaderPlacementForTest(string name, string title)
+        {
+            lock (_gate)
+            {
+                EnsureFontsLocked();
+                EnsureMeasureLocked();
+                NativeDialogueTextLayout.Line nameLine;
+                NativeDialogueTextLayout.Line titleLine;
+                return ComputeHeaderPlacementLocked(name, title, out nameLine, out titleLine);
+            }
         }
 
         /// <summary>测试：给定 glyph 阈值的首个可见行（滚底窗口顶）。</summary>

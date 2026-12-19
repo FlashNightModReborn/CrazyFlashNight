@@ -10,8 +10,8 @@
     <SubStage id="0">
         <BasicInformation>
             <Background>flashswf/backgrounds/ciyuanta_魔神图专用.swf</Background>
-            <PlayerX>100</PlayerX>
-            <PlayerY>600</PlayerY>
+            <PlayerX>1821</PlayerX>
+            <PlayerY>771</PlayerY>
             <BGM>
                 <Command>play</Command>
                 <Title>Fate (斎祀)</Title>
@@ -20,108 +20,178 @@
         </BasicInformation>
         <SpawnPoint>
             <Point id="0">
-                <x>1686</x>
-                <y>233</y>
-                <BiasX>50</BiasX>
-                <BiasY>20</BiasY>
+                <x>125</x>
+                <y>419</y>
+                <BiasX>40</BiasX>
+                <BiasY>16</BiasY>
             </Point>
             <Point id="1">
-                <x>1684</x>
-                <y>324</y>
-                <BiasX>50</BiasX>
-                <BiasY>20</BiasY>
+                <x>709</x>
+                <y>447</y>
+                <BiasX>40</BiasX>
+                <BiasY>16</BiasY>
             </Point>
             <Point id="2">
-                <x>1684</x>
-                <y>419</y>
-                <BiasX>50</BiasX>
-                <BiasY>20</BiasY>
+                <x>1065</x>
+                <y>480</y>
+                <BiasX>40</BiasX>
+                <BiasY>16</BiasY>
             </Point>
             <Point id="3">
-                <x>543</x>
-                <y>100</y>
-                <BiasX>50</BiasX>
-                <BiasY>20</BiasY>
+                <x>1647</x>
+                <y>447</y>
+                <BiasX>40</BiasX>
+                <BiasY>16</BiasY>
             </Point>
             <Point id="4">
-                <x>281</x>
-                <y>150</y>
-                <BiasX>50</BiasX>
-                <BiasY>20</BiasY>
+                <x>240</x>
+                <y>568</y>
+                <BiasX>40</BiasX>
+                <BiasY>16</BiasY>
             </Point>
             <Point id="5">
-                <x>75</x>
-                <y>351</y>
-                <BiasX>50</BiasX>
-                <BiasY>20</BiasY>
+                <x>728</x>
+                <y>576</y>
+                <BiasX>40</BiasX>
+                <BiasY>16</BiasY>
             </Point>
             <Point id="6">
-                <x>89</x>
-                <y>465</y>
-                <BiasX>50</BiasX>
-                <BiasY>20</BiasY>
+                <x>1027</x>
+                <y>572</y>
+                <BiasX>40</BiasX>
+                <BiasY>16</BiasY>
             </Point>
             <Point id="7">
-                <x>339</x>
-                <y>594</y>
-                <BiasX>50</BiasX>
-                <BiasY>20</BiasY>
+                <x>1744</x>
+                <y>545</y>
+                <BiasX>40</BiasX>
+                <BiasY>16</BiasY>
             </Point>
             <Point id="8">
-                <x>1214</x>
-                <y>345</y>
-                <BiasX>50</BiasX>
-                <BiasY>20</BiasY>
+                <x>240</x>
+                <y>689</y>
+                <BiasX>40</BiasX>
+                <BiasY>16</BiasY>
             </Point>
             <Point id="9">
-                <x>1052</x>
-                <y>273</y>
-                <BiasX>50</BiasX>
-                <BiasY>20</BiasY>
+                <x>746</x>
+                <y>663</y>
+                <BiasX>40</BiasX>
+                <BiasY>16</BiasY>
             </Point>
             <Point id="10">
-                <x>629</x>
-                <y>270</y>
-                <BiasX>50</BiasX>
-                <BiasY>20</BiasY>
+                <x>1065</x>
+                <y>678</y>
+                <BiasX>40</BiasX>
+                <BiasY>16</BiasY>
             </Point>
             <Point id="11">
-                <x>450</x>
-                <y>349</y>
-                <BiasX>50</BiasX>
-                <BiasY>20</BiasY>
+                <x>1647</x>
+                <y>689</y>
+                <BiasX>40</BiasX>
+                <BiasY>16</BiasY>
             </Point>
             <Point id="12">
-                <x>935</x>
-                <y>476</y>
-                <BiasX>50</BiasX>
-                <BiasY>20</BiasY>
+                <x>66</x>
+                <y>791</y>
+                <BiasX>40</BiasX>
+                <BiasY>16</BiasY>
             </Point>
             <Point id="13">
-                <x>853</x>
-                <y>270</y>
+                <x>584</x>
+                <y>845</y>
+                <BiasX>40</BiasX>
+                <BiasY>16</BiasY>
+            </Point>
+            <Point id="14">
+                <x>1178</x>
+                <y>810</y>
+                <BiasX>40</BiasX>
+                <BiasY>16</BiasY>
+            </Point>
+            <Point id="15">
+                <x>1647</x>
+                <y>810</y>
+                <BiasX>40</BiasX>
+                <BiasY>16</BiasY>
             </Point>
         </SpawnPoint>
         <Wave>
             <SubWave id="0">
                 <WaveInformation>
-                    <Duration>33</Duration>
+                    <Duration>32</Duration>
                     <FinishRequirement>-1</FinishRequirement>
                 </WaveInformation>
                 <EnemyGroup>
                     <Enemy id="0">
                         <Type>魔神.阿蒙.火精霊</Type>
-                        <Interval>1000</Interval>
+                        <Interval>100</Interval>
+                        <Delay>0</Delay>
                         <Quantity>1</Quantity>
                         <Level>60</Level>
-                        <SpawnIndex>9</SpawnIndex>
+                        <SpawnIndex>5</SpawnIndex>
+                        <x>803</x>
+                        <y>579</y>
                         <Parameters>
                             <难度档>Lv10</难度档>
                         </Parameters>
                     </Enemy>
                     <Enemy id="1">
                         <Type>魔神.阿蒙.火精霊</Type>
-                        <Interval>1000</Interval>
+                        <Interval>100</Interval>
+                        <Delay>0</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>60</Level>
+                        <SpawnIndex>6</SpawnIndex>
+                        <x>1006</x>
+                        <y>571</y>
+                        <Parameters>
+                            <难度档>Lv10</难度档>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy id="2">
+                        <Type>魔神.阿蒙.火精霊</Type>
+                        <Interval>100</Interval>
+                        <Delay>0</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>60</Level>
+                        <SpawnIndex>6</SpawnIndex>
+                        <x>1184</x>
+                        <y>581</y>
+                        <Parameters>
+                            <难度档>Lv10</难度档>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy id="3">
+                        <Type>魔神.阿蒙.火精霊</Type>
+                        <Interval>100</Interval>
+                        <Delay>0</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>60</Level>
+                        <SpawnIndex>9</SpawnIndex>
+                        <x>797</x>
+                        <y>658</y>
+                        <Parameters>
+                            <难度档>Lv10</难度档>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy id="4">
+                        <Type>魔神.阿蒙.火精霊</Type>
+                        <Interval>100</Interval>
+                        <Delay>0</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>60</Level>
+                        <SpawnIndex>10</SpawnIndex>
+                        <x>998</x>
+                        <y>667</y>
+                        <Parameters>
+                            <难度档>Lv10</难度档>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy id="5">
+                        <Type>魔神.阿蒙.火精霊</Type>
+                        <Interval>100</Interval>
+                        <Delay>1900</Delay>
                         <Quantity>1</Quantity>
                         <Level>60</Level>
                         <SpawnIndex>10</SpawnIndex>
@@ -129,75 +199,55 @@
                             <难度档>Lv10</难度档>
                         </Parameters>
                     </Enemy>
-                    <Enemy id="2">
-                        <Type>魔神.阿蒙.火精霊</Type>
-                        <Interval>1000</Interval>
-                        <Quantity>1</Quantity>
-                        <Level>60</Level>
-                        <SpawnIndex>11</SpawnIndex>
-                        <Parameters>
-                            <难度档>Lv10</难度档>
-                        </Parameters>
-                    </Enemy>
-                    <Enemy id="3">
-                        <Type>魔神.阿蒙.火精霊</Type>
-                        <Interval>200</Interval>
-                        <Quantity>2</Quantity>
-                        <Level>60</Level>
-                        <SpawnIndex>12</SpawnIndex>
-                        <Parameters>
-                            <难度档>Lv10</难度档>
-                        </Parameters>
-                    </Enemy>
-                    <Enemy id="4">
-                        <Type>魔神.阿蒙.合体巨魔</Type>
-                        <Interval>1000</Interval>
-                        <Quantity>1</Quantity>
-                        <Level>60</Level>
-                        <SpawnIndex>13</SpawnIndex>
-                        <Parameters>
-                            <难度档>Lv10</难度档>
-                            <待机>120000</待机>
-                        </Parameters>
-                    </Enemy>
-                    <Enemy id="5">
-                        <Type>魔神.阿蒙.合体魔导师</Type>
-                        <Interval>1000</Interval>
-                        <Quantity>1</Quantity>
-                        <Level>60</Level>
-                        <SpawnIndex>13</SpawnIndex>
-                        <Parameters>
-                            <难度档>Lv10</难度档>
-                            <待机>120000</待机>
-                        </Parameters>
-                    </Enemy>
                     <Enemy id="6">
-                        <Type>魔神.阿蒙.本体</Type>
-                        <Interval>1000</Interval>
+                        <Type>魔神.阿蒙.合体巨魔</Type>
+                        <Interval>100</Interval>
+                        <Delay>100</Delay>
                         <Quantity>1</Quantity>
                         <Level>60</Level>
-                        <SpawnIndex>13</SpawnIndex>
+                        <SpawnIndex>6</SpawnIndex>
+                        <x>880</x>
+                        <y>540</y>
+                        <Parameters>
+                            <难度档>Lv10</难度档>
+                            <待机>120000</待机>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy id="7">
+                        <Type>魔神.阿蒙.合体魔导师</Type>
+                        <Interval>100</Interval>
+                        <Delay>200</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>60</Level>
+                        <SpawnIndex>6</SpawnIndex>
+                        <x>1080</x>
+                        <y>540</y>
+                        <Parameters>
+                            <难度档>Lv10</难度档>
+                            <待机>120000</待机>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy id="8">
+                        <Type>魔神.阿蒙.本体</Type>
+                        <Interval>100</Interval>
+                        <Delay>0</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>60</Level>
+                        <SpawnIndex>6</SpawnIndex>
+                        <x>980</x>
+                        <y>600</y>
                         <Parameters>
                             <难度档>Lv10</难度档>
                             <待机>180000</待机>
                         </Parameters>
                     </Enemy>
-                    <Enemy id="7">
-                        <Type>魔神.阿蒙.火精霊</Type>
-                        <Interval>1000</Interval>
-                        <Quantity>1</Quantity>
-                        <Level>60</Level>
-                        <SpawnIndex>13</SpawnIndex>
-                        <Parameters>
-                            <难度档>Lv10</难度档>
-                        </Parameters>
-                    </Enemy>
-                    <Enemy id="8">
+                    <Enemy id="9">
                         <Type>魔神.阿蒙.眷属单刀</Type>
-                        <Interval>1000</Interval>
+                        <Interval>100</Interval>
+                        <Delay>9600</Delay>
                         <Quantity>1</Quantity>
                         <Level>60</Level>
-                        <SpawnIndex>13</SpawnIndex>
+                        <SpawnIndex>6</SpawnIndex>
                         <Parameters>
                             <难度档>Lv10</难度档>
                         </Parameters>
@@ -206,26 +256,182 @@
             </SubWave>
             <SubWave id="1">
                 <WaveInformation>
-                    <Duration>12</Duration>
+                    <Duration>11</Duration>
                     <FinishRequirement>-1</FinishRequirement>
                 </WaveInformation>
                 <EnemyGroup>
                     <Enemy id="0">
                         <Type>魔神.阿蒙.魔界蚁青</Type>
-                        <Interval>200</Interval>
-                        <Quantity>6</Quantity>
+                        <Interval>100</Interval>
+                        <Delay>0</Delay>
+                        <Quantity>1</Quantity>
                         <Level>60</Level>
-                        <SpawnIndex>0</SpawnIndex>
+                        <SpawnIndex>12</SpawnIndex>
                         <Parameters>
                             <难度档>Lv10</难度档>
                         </Parameters>
                     </Enemy>
                     <Enemy id="1">
                         <Type>魔神.阿蒙.魔界蚁青</Type>
-                        <Interval>200</Interval>
-                        <Quantity>10</Quantity>
+                        <Interval>100</Interval>
+                        <Delay>0</Delay>
+                        <Quantity>1</Quantity>
                         <Level>60</Level>
-                        <SpawnIndex>2</SpawnIndex>
+                        <SpawnIndex>0</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv10</难度档>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy id="2">
+                        <Type>魔神.阿蒙.魔界蚁青</Type>
+                        <Interval>100</Interval>
+                        <Delay>0</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>60</Level>
+                        <SpawnIndex>0</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv10</难度档>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy id="3">
+                        <Type>魔神.阿蒙.魔界蚁青</Type>
+                        <Interval>100</Interval>
+                        <Delay>900</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>60</Level>
+                        <SpawnIndex>12</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv10</难度档>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy id="4">
+                        <Type>魔神.阿蒙.魔界蚁青</Type>
+                        <Interval>100</Interval>
+                        <Delay>900</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>60</Level>
+                        <SpawnIndex>12</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv10</难度档>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy id="5">
+                        <Type>魔神.阿蒙.魔界蚁青</Type>
+                        <Interval>100</Interval>
+                        <Delay>900</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>60</Level>
+                        <SpawnIndex>0</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv10</难度档>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy id="6">
+                        <Type>魔神.阿蒙.魔界蚁青</Type>
+                        <Interval>100</Interval>
+                        <Delay>1000</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>60</Level>
+                        <SpawnIndex>0</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv10</难度档>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy id="7">
+                        <Type>魔神.阿蒙.魔界蚁青</Type>
+                        <Interval>100</Interval>
+                        <Delay>2200</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>60</Level>
+                        <SpawnIndex>12</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv10</难度档>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy id="8">
+                        <Type>魔神.阿蒙.魔界蚁青</Type>
+                        <Interval>100</Interval>
+                        <Delay>2200</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>60</Level>
+                        <SpawnIndex>12</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv10</难度档>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy id="9">
+                        <Type>魔神.阿蒙.魔界蚁青</Type>
+                        <Interval>100</Interval>
+                        <Delay>2200</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>60</Level>
+                        <SpawnIndex>0</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv10</难度档>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy id="10">
+                        <Type>魔神.阿蒙.魔界蚁青</Type>
+                        <Interval>100</Interval>
+                        <Delay>2200</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>60</Level>
+                        <SpawnIndex>0</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv10</难度档>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy id="11">
+                        <Type>魔神.阿蒙.魔界蚁青</Type>
+                        <Interval>100</Interval>
+                        <Delay>3200</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>60</Level>
+                        <SpawnIndex>12</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv10</难度档>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy id="12">
+                        <Type>魔神.阿蒙.魔界蚁青</Type>
+                        <Interval>100</Interval>
+                        <Delay>3200</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>60</Level>
+                        <SpawnIndex>12</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv10</难度档>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy id="13">
+                        <Type>魔神.阿蒙.魔界蚁青</Type>
+                        <Interval>100</Interval>
+                        <Delay>4200</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>60</Level>
+                        <SpawnIndex>12</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv10</难度档>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy id="14">
+                        <Type>魔神.阿蒙.魔界蚁青</Type>
+                        <Interval>100</Interval>
+                        <Delay>4200</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>60</Level>
+                        <SpawnIndex>12</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv10</难度档>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy id="15">
+                        <Type>魔神.阿蒙.魔界蚁青</Type>
+                        <Interval>100</Interval>
+                        <Delay>4200</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>60</Level>
+                        <SpawnIndex>12</SpawnIndex>
                         <Parameters>
                             <难度档>Lv10</难度档>
                         </Parameters>
@@ -240,20 +446,33 @@
                 <EnemyGroup>
                     <Enemy id="0">
                         <Type>魔神.阿蒙.炎骷髅</Type>
-                        <Interval>600</Interval>
-                        <Quantity>2</Quantity>
+                        <Interval>100</Interval>
+                        <Delay>0</Delay>
+                        <Quantity>1</Quantity>
                         <Level>60</Level>
-                        <SpawnIndex>12</SpawnIndex>
+                        <SpawnIndex>13</SpawnIndex>
                         <Parameters>
                             <难度档>Lv10</难度档>
                         </Parameters>
                     </Enemy>
                     <Enemy id="1">
-                        <Type>魔神.阿蒙.火精霊</Type>
-                        <Interval>1000</Interval>
+                        <Type>魔神.阿蒙.炎骷髅</Type>
+                        <Interval>100</Interval>
+                        <Delay>500</Delay>
                         <Quantity>1</Quantity>
                         <Level>60</Level>
                         <SpawnIndex>13</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv10</难度档>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy id="2">
+                        <Type>魔神.阿蒙.火精霊</Type>
+                        <Interval>100</Interval>
+                        <Delay>500</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>60</Level>
+                        <SpawnIndex>2</SpawnIndex>
                         <Parameters>
                             <难度档>Lv10</难度档>
                         </Parameters>
@@ -268,20 +487,22 @@
                 <EnemyGroup>
                     <Enemy id="0">
                         <Type>魔神.阿蒙.赤龙</Type>
-                        <Interval>1000</Interval>
+                        <Interval>100</Interval>
+                        <Delay>5400</Delay>
                         <Quantity>1</Quantity>
                         <Level>60</Level>
-                        <SpawnIndex>2</SpawnIndex>
+                        <SpawnIndex>12</SpawnIndex>
                         <Parameters>
                             <难度档>Lv10</难度档>
                         </Parameters>
                     </Enemy>
                     <Enemy id="1">
                         <Type>魔神.阿蒙.火精霊</Type>
-                        <Interval>1000</Interval>
+                        <Interval>100</Interval>
+                        <Delay>5400</Delay>
                         <Quantity>1</Quantity>
                         <Level>60</Level>
-                        <SpawnIndex>12</SpawnIndex>
+                        <SpawnIndex>9</SpawnIndex>
                         <Parameters>
                             <难度档>Lv10</难度档>
                         </Parameters>
@@ -290,13 +511,14 @@
             </SubWave>
             <SubWave id="4">
                 <WaveInformation>
-                    <Duration>21</Duration>
+                    <Duration>20</Duration>
                     <FinishRequirement>-1</FinishRequirement>
                 </WaveInformation>
                 <EnemyGroup>
                     <Enemy id="0">
                         <Type>魔神.阿蒙.赤龙</Type>
-                        <Interval>1000</Interval>
+                        <Interval>100</Interval>
+                        <Delay>0</Delay>
                         <Quantity>1</Quantity>
                         <Level>60</Level>
                         <SpawnIndex>0</SpawnIndex>
@@ -305,21 +527,34 @@
                         </Parameters>
                     </Enemy>
                     <Enemy id="1">
-                        <Type>魔神.阿蒙.火精霊</Type>
-                        <Interval>1000</Interval>
+                        <Type>魔神.阿蒙.炎骷髅</Type>
+                        <Interval>100</Interval>
+                        <Delay>0</Delay>
                         <Quantity>1</Quantity>
                         <Level>60</Level>
-                        <SpawnIndex>5</SpawnIndex>
+                        <SpawnIndex>13</SpawnIndex>
                         <Parameters>
                             <难度档>Lv10</难度档>
                         </Parameters>
                     </Enemy>
                     <Enemy id="2">
                         <Type>魔神.阿蒙.炎骷髅</Type>
-                        <Interval>1500</Interval>
-                        <Quantity>2</Quantity>
+                        <Interval>100</Interval>
+                        <Delay>1400</Delay>
+                        <Quantity>1</Quantity>
                         <Level>60</Level>
-                        <SpawnIndex>12</SpawnIndex>
+                        <SpawnIndex>13</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv10</难度档>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy id="3">
+                        <Type>魔神.阿蒙.火精霊</Type>
+                        <Interval>100</Interval>
+                        <Delay>3400</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>60</Level>
+                        <SpawnIndex>7</SpawnIndex>
                         <Parameters>
                             <难度档>Lv10</难度档>
                         </Parameters>
@@ -328,36 +563,50 @@
             </SubWave>
             <SubWave id="5">
                 <WaveInformation>
-                    <Duration>18</Duration>
+                    <Duration>17</Duration>
                     <FinishRequirement>-1</FinishRequirement>
                 </WaveInformation>
                 <EnemyGroup>
                     <Enemy id="0">
                         <Type>魔神.阿蒙.赤龙</Type>
-                        <Interval>1000</Interval>
+                        <Interval>100</Interval>
+                        <Delay>0</Delay>
                         <Quantity>1</Quantity>
                         <Level>60</Level>
-                        <SpawnIndex>2</SpawnIndex>
+                        <SpawnIndex>12</SpawnIndex>
                         <Parameters>
                             <难度档>Lv10</难度档>
                         </Parameters>
                     </Enemy>
                     <Enemy id="1">
                         <Type>魔神.阿蒙.火精霊</Type>
-                        <Interval>1000</Interval>
+                        <Interval>100</Interval>
+                        <Delay>0</Delay>
                         <Quantity>1</Quantity>
                         <Level>60</Level>
-                        <SpawnIndex>8</SpawnIndex>
+                        <SpawnIndex>10</SpawnIndex>
                         <Parameters>
                             <难度档>Lv10</难度档>
                         </Parameters>
                     </Enemy>
                     <Enemy id="2">
                         <Type>魔神.阿蒙.火精霊</Type>
-                        <Interval>2010</Interval>
-                        <Quantity>2</Quantity>
+                        <Interval>100</Interval>
+                        <Delay>0</Delay>
+                        <Quantity>1</Quantity>
                         <Level>60</Level>
-                        <SpawnIndex>12</SpawnIndex>
+                        <SpawnIndex>5</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv10</难度档>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy id="3">
+                        <Type>魔神.阿蒙.火精霊</Type>
+                        <Interval>100</Interval>
+                        <Delay>1900</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>60</Level>
+                        <SpawnIndex>9</SpawnIndex>
                         <Parameters>
                             <难度档>Lv10</难度档>
                         </Parameters>
@@ -371,19 +620,20 @@
                 </WaveInformation>
                 <EnemyGroup>
                     <Enemy id="0">
-                        <Type>魔神.阿蒙.伊芙利特</Type>
-                        <Interval>1000</Interval>
+                        <Type>魔神.阿蒙.魔界蚁青</Type>
+                        <Interval>100</Interval>
+                        <Delay>0</Delay>
                         <Quantity>1</Quantity>
                         <Level>60</Level>
-                        <SpawnIndex>0</SpawnIndex>
+                        <SpawnIndex>12</SpawnIndex>
                         <Parameters>
                             <难度档>Lv10</难度档>
-                            <待机>150000</待机>
                         </Parameters>
                     </Enemy>
                     <Enemy id="1">
-                        <Type>魔神.阿蒙.赤龙</Type>
-                        <Interval>1000</Interval>
+                        <Type>魔神.阿蒙.魔界蚁青</Type>
+                        <Interval>100</Interval>
+                        <Delay>0</Delay>
                         <Quantity>1</Quantity>
                         <Level>60</Level>
                         <SpawnIndex>0</SpawnIndex>
@@ -393,8 +643,9 @@
                     </Enemy>
                     <Enemy id="2">
                         <Type>魔神.阿蒙.魔界蚁青</Type>
-                        <Interval>200</Interval>
-                        <Quantity>8</Quantity>
+                        <Interval>100</Interval>
+                        <Delay>0</Delay>
+                        <Quantity>1</Quantity>
                         <Level>60</Level>
                         <SpawnIndex>0</SpawnIndex>
                         <Parameters>
@@ -402,29 +653,209 @@
                         </Parameters>
                     </Enemy>
                     <Enemy id="3">
-                        <Type>魔神.阿蒙.魔界蚁赤</Type>
-                        <Interval>10000</Interval>
-                        <Quantity>2</Quantity>
+                        <Type>魔神.阿蒙.魔界蚁青</Type>
+                        <Interval>100</Interval>
+                        <Delay>900</Delay>
+                        <Quantity>1</Quantity>
                         <Level>60</Level>
-                        <SpawnIndex>2</SpawnIndex>
+                        <SpawnIndex>12</SpawnIndex>
                         <Parameters>
                             <难度档>Lv10</难度档>
                         </Parameters>
                     </Enemy>
                     <Enemy id="4">
                         <Type>魔神.阿蒙.魔界蚁青</Type>
-                        <Interval>1020</Interval>
-                        <Quantity>6</Quantity>
+                        <Interval>100</Interval>
+                        <Delay>900</Delay>
+                        <Quantity>1</Quantity>
                         <Level>60</Level>
-                        <SpawnIndex>2</SpawnIndex>
+                        <SpawnIndex>12</SpawnIndex>
                         <Parameters>
                             <难度档>Lv10</难度档>
                         </Parameters>
                     </Enemy>
                     <Enemy id="5">
+                        <Type>魔神.阿蒙.魔界蚁青</Type>
+                        <Interval>100</Interval>
+                        <Delay>900</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>60</Level>
+                        <SpawnIndex>0</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv10</难度档>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy id="6">
+                        <Type>魔神.阿蒙.魔界蚁青</Type>
+                        <Interval>100</Interval>
+                        <Delay>1000</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>60</Level>
+                        <SpawnIndex>0</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv10</难度档>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy id="7">
+                        <Type>魔神.阿蒙.魔界蚁赤</Type>
+                        <Interval>100</Interval>
+                        <Delay>2200</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>60</Level>
+                        <SpawnIndex>12</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv10</难度档>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy id="8">
+                        <Type>魔神.阿蒙.伊芙利特</Type>
+                        <Interval>100</Interval>
+                        <Delay>5200</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>60</Level>
+                        <SpawnIndex>0</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv10</难度档>
+                            <待机>150000</待机>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy id="9">
+                        <Type>魔神.阿蒙.赤龙</Type>
+                        <Interval>100</Interval>
+                        <Delay>10200</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>60</Level>
+                        <SpawnIndex>0</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv10</难度档>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy id="10">
                         <Type>魔神.阿蒙.火精霊</Type>
-                        <Interval>1000</Interval>
-                        <Quantity>4</Quantity>
+                        <Interval>100</Interval>
+                        <Delay>10200</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>60</Level>
+                        <SpawnIndex>13</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv10</难度档>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy id="11">
+                        <Type>魔神.阿蒙.火精霊</Type>
+                        <Interval>100</Interval>
+                        <Delay>11200</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>60</Level>
+                        <SpawnIndex>13</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv10</难度档>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy id="12">
+                        <Type>魔神.阿蒙.火精霊</Type>
+                        <Interval>100</Interval>
+                        <Delay>11200</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>60</Level>
+                        <SpawnIndex>13</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv10</难度档>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy id="13">
+                        <Type>魔神.阿蒙.火精霊</Type>
+                        <Interval>100</Interval>
+                        <Delay>16200</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>60</Level>
+                        <SpawnIndex>13</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv10</难度档>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy id="14">
+                        <Type>魔神.阿蒙.魔界蚁青</Type>
+                        <Interval>100</Interval>
+                        <Delay>16200</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>60</Level>
+                        <SpawnIndex>12</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv10</难度档>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy id="15">
+                        <Type>魔神.阿蒙.魔界蚁青</Type>
+                        <Interval>100</Interval>
+                        <Delay>16200</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>60</Level>
+                        <SpawnIndex>0</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv10</难度档>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy id="16">
+                        <Type>魔神.阿蒙.魔界蚁青</Type>
+                        <Interval>100</Interval>
+                        <Delay>16200</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>60</Level>
+                        <SpawnIndex>0</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv10</难度档>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy id="17">
+                        <Type>魔神.阿蒙.魔界蚁青</Type>
+                        <Interval>100</Interval>
+                        <Delay>17200</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>60</Level>
+                        <SpawnIndex>12</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv10</难度档>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy id="18">
+                        <Type>魔神.阿蒙.魔界蚁青</Type>
+                        <Interval>100</Interval>
+                        <Delay>17200</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>60</Level>
+                        <SpawnIndex>12</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv10</难度档>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy id="19">
+                        <Type>魔神.阿蒙.魔界蚁青</Type>
+                        <Interval>100</Interval>
+                        <Delay>17200</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>60</Level>
+                        <SpawnIndex>0</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv10</难度档>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy id="20">
+                        <Type>魔神.阿蒙.魔界蚁青</Type>
+                        <Interval>100</Interval>
+                        <Delay>17200</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>60</Level>
+                        <SpawnIndex>0</SpawnIndex>
+                        <Parameters>
+                            <难度档>Lv10</难度档>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy id="21">
+                        <Type>魔神.阿蒙.魔界蚁赤</Type>
+                        <Interval>100</Interval>
+                        <Delay>17300</Delay>
+                        <Quantity>1</Quantity>
                         <Level>60</Level>
                         <SpawnIndex>12</SpawnIndex>
                         <Parameters>
