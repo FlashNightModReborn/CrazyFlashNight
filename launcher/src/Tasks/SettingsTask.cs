@@ -782,7 +782,11 @@ namespace CF7Launcher.Tasks
                 "开启昼夜系统", "暂停昼夜系统", "使用滤镜渲染", "立绘类型",
                 "jukeboxOverride", "jukeboxTrueRandom", "jukeboxPlayMode"
             };
+            bool hasGrowthPolicy = value?.Property("levelUpPolicy") != null;
+            if (hasGrowthPolicy) names = names.Concat(new[] { "levelUpPolicy" }).ToArray();
             if (!HasExactProperties(value, names)) return false;
+            if (hasGrowthPolicy && (value["levelUpPolicy"]?.Type != JTokenType.String
+                || !SettingsCanonicalSchema.LevelUpPolicies.Contains((string)value["levelUpPolicy"]))) return false;
             long global, bgm, performance, portrait;
             double zoom;
             string mode = value.Value<string>("jukeboxPlayMode");

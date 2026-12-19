@@ -396,23 +396,8 @@ class org.flashNight.arki.ui.GymTrainingPanelService {
     }
 
     private static function planLevelGrowth(nextExperience:Number):Object {
-        var oldLevel:Number = Number(_root.等级);
-        var limit:Number = Number(_root.等级限制);
-        if (!nonnegativeInteger(oldLevel) || oldLevel < 1 || !nonnegativeInteger(limit)) return null;
-        if (oldLevel >= limit) return {level:oldLevel, skillPoints:0};
-        if (typeof _root.根据等级得升级所需经验 != "function"
-                || typeof _root.根据等级计算获得技能点 != "function") return null;
-        var level:Number = oldLevel;
-        var gained:Number = 0;
-        while (level < limit) {
-            var threshold:Number = Number(_root.根据等级得升级所需经验(level));
-            if (!nonnegativeInteger(threshold) || threshold > nextExperience) break;
-            level++;
-            var points:Number = Number(_root.根据等级计算获得技能点(level));
-            if (!nonnegativeInteger(points) || gained + points > MAX_SAFE_INTEGER) return null;
-            gained += points;
-        }
-        return {level:level, skillPoints:gained};
+        // 健身自身继续拥有候选/耐久确认；固定基地服务即时成长，仍服从模式 cap。
+        return org.flashNight.arki.unit.PlayerGrowthRules.plan(nextExperience, true);
     }
 
     private static function sameOpenContext():Boolean {

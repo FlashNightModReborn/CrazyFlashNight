@@ -1672,7 +1672,13 @@ class org.flashNight.neur.Server.SaveManager {
             sm.sendServerMessage("[SaveManager.preload] launcher decision=" + decision + " source=" + src);
 
             if (decision == "snapshot" && snap != undefined) {
-                _root.mydata = snap;
+                // Host 结构校验不替代 AS2 成长域校验；失败候选仍交 loadAll 按来源恢复，
+                // 但不得先覆盖当前角色快照。
+                if (org.flashNight.neur.Server.SaveSnapshotSchema.validateGrowthData(snap[0])) {
+                    _root.mydata = snap;
+                } else {
+                    sm.sendServerMessage("[SaveManager.preload] launcher growth invalid; current snapshot preserved");
+                }
                 _bootstrapSnapshot = snap;
                 _bootstrapSnapshotSource = (src != undefined) ? src : "unknown";
                 return;
@@ -1762,6 +1768,10 @@ class org.flashNight.neur.Server.SaveManager {
             return;
         }
         if (!Cf6SoldierLootRules.acceptSaveRead(raw)) return;
+        if (!org.flashNight.neur.Server.SaveSnapshotSchema.validateGrowthData(raw[0])) {
+            sm.sendServerMessage("[SaveManager.preload] invalid growth data; original save preserved");
+            return;
+        }
         _root.mydata = raw;
 
         // 结构校验：主角储存数据必须存在
@@ -1918,6 +1928,11 @@ class org.flashNight.neur.Server.SaveManager {
         var soData:Object = so.data;
         var local:Object = soData[SAVE_KEY];
         if (!Cf6SoldierLootRules.acceptSaveRead(local)) return false;
+        // 先拒绝损坏的成长事实，不能在迁移落盘或改写旧角色上下文之后才发现。
+        if (local != undefined && !org.flashNight.neur.Server.SaveSnapshotSchema.validateGrowthData(local[0])) {
+            sm.sendServerMessage("[SaveManager.loadAll] invalid growth data; original save preserved");
+            return false;
+        }
         _root.mydata = local;
 
         // 空槽位 guard
@@ -2193,7 +2208,7 @@ class org.flashNight.neur.Server.SaveManager {
      *   resp = { success:Boolean, forced:Boolean, slot:String, cleanedSnapshot?:Object }
      *   - success && cleanedSnapshot 存在 → 用清洁版快照, validate 通过即喂 _root.mydata
      *   - success && forced=true → 用原坏档 (_bootstrapSnapshot, 已在 preload 阶段 stash).
-     *     用户已在 UI 做过二次确认, 这里不再拦截.
+     *     用户可确认文本损坏；成长资产仍须通过同一数值域校验。
      *   - success=false → 不动 mydata, 留 _repairPending=true (用户可在卡片上重试).
      */
     public function applyRepairResolved(resp:Object):Void {
@@ -2218,6 +2233,10 @@ class org.flashNight.neur.Server.SaveManager {
             // forced 路径: 用 stash 的原坏档. _bootstrapSnapshot 在 preload "repairable" 分支已存好.
             if (_bootstrapSnapshot == undefined) {
                 sm.sendServerMessage("[SaveManager.applyRepairResolved] forced but no stashed snapshot, abort");
+                return;
+            }
+            if (!org.flashNight.neur.Server.SaveSnapshotSchema.validateGrowthData(_bootstrapSnapshot[0])) {
+                sm.sendServerMessage("[SaveManager.applyRepairResolved] forced growth invalid, stay pending");
                 return;
             }
             _root.mydata = _bootstrapSnapshot;
@@ -2944,7 +2963,7 @@ class org.flashNight.neur.Server.SaveManager {
         var 装备储存数据:Array = mydata[1];
         var 健身储存数据:Array = mydata[7];
 
-        if (主角储存数据 == undefined) return false;
+        if (!org.flashNight.neur.Server.SaveSnapshotSchema.validateGrowthData(主角储存数据)) return false;
 
         org.flashNight.arki.unit.PlayerStatRefreshCoordinator.production().resetContext(this,String(_root.savePath),_root._saveExt);
 
@@ -3002,15 +3021,8 @@ class org.flashNight.neur.Server.SaveManager {
             }
         }
 
-        // 经验值校验
-        var tmp经验值:Number = _root.根据等级得升级所需经验(_root.等级);
-        if (tmp经验值 < _root.经验值) {
-            _root.经验值 = tmp经验值;
-        }
-        tmp经验值 = _root.根据等级得升级所需经验(_root.等级 - 1);
-        if (tmp经验值 > _root.经验值) {
-            _root.经验值 = tmp经验值;
-        }
+        // 经验是累计资产；高于下一档或低于等级阈值均可合法存在。
+        // 入口已验证有限安全整数，读档只恢复事实，不补发成长、不裁剪经验。
 
         // 强化等级重置
         _root.长枪强化等级 = undefined;
@@ -3069,11 +3081,10 @@ class org.flashNight.neur.Server.SaveManager {
         // 基建
         _root.基建系统.infrastructure = mydata.infrastructure;
 
+        // 每次换档都重新准入升级偏好，旧档缺字段不能继承上一角色的延迟策略。
+        applySettings(mydata.others == undefined ? undefined : mydata.others.设置);
         // 其他数据
         if (mydata.others) {
-            if (mydata.others.设置) {
-                applySettings(mydata.others.设置);
-            }
             if (mydata.others.击杀统计) {
                 _root.killStats = mydata.others.击杀统计;
             } else {
@@ -3735,11 +3746,16 @@ class org.flashNight.neur.Server.SaveManager {
             立绘类型: _root.立绘类型,
             jukeboxOverride: sem.getJukeboxOverride(),
             jukeboxTrueRandom: sem.getTrueRandom(),
-            jukeboxPlayMode: sem.getPlayMode()
+            jukeboxPlayMode: sem.getPlayMode(),
+            levelUpPolicy: _root.levelUpPolicy
         };
     }
 
     public function applySettings(s:Object):Void {
+        // 仅偏好准入；设置应用绝不提交成长或重建当前角色。
+        var policy:Object = s == undefined ? undefined : s.levelUpPolicy;
+        _root.levelUpPolicy = policy === "transition" ? "transition" : "immediate";
+        if (policy !== "immediate" && policy !== "transition") _settingsMigrationPending = true;
         if (!s) return;
         if (!isNaN(s.setGlobalVolume)) _root.soundEffectManager.setGlobalVolume(s.setGlobalVolume);
         if (!isNaN(s.setBGMVolume)) _root.soundEffectManager.setBGMVolume(s.setBGMVolume);

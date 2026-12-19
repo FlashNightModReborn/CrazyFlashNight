@@ -81,6 +81,7 @@
 
     var SECTION_CODES = {
         '流程救援': 'RECOVERY',
+        '升级策略': 'GROWTH',
         '声音': 'AUDIO BUS',
         '性能预设': 'PERFORMANCE',
         '打击伤害数字': 'HIT NUMBER',
@@ -859,6 +860,7 @@
     // 页签 2：画面与战斗（实时弹幕沙盒 + 完整性能/画质 + Andy Law 双立绘 + HUD 动效）
     // ══════════════════════════════════════════════════════════════
     function renderVisual() {
+        renderGrowthPolicySection();
         // 1. 打击伤害数字 · 实时弹幕预览沙盒
         renderHitNumberSandboxSection();
 
@@ -870,6 +872,30 @@
 
         // 4. 战斗信息 HUD 动效强度 + 纯 CSS 迷你血条示意
         renderHudMotionSection();
+    }
+
+    function renderGrowthPolicySection() {
+        var box = section('升级策略',
+            '即时升级会按现有角色生命周期重建，清除场内 Buff，并在存活时恢复血蓝。过图升级保留本场战斗状态，等级、技能点、战斗属性及装备和技能等级门槛延后生效。',
+            {scope:'save'});
+        box.classList.add('settings-growth-policy');
+        var supported = Object.prototype.hasOwnProperty.call(_draft.settings, 'levelUpPolicy');
+        if (supported) {
+            var select = selectControl('levelUpPolicy', [['immediate','即时升级'],['transition','过图升级']]);
+            select.setAttribute('data-game-setting', 'levelUpPolicy');
+            var effective = _snapshot.growthPolicy;
+            box.appendChild(field('升级时机', select,
+                '应用并保存只更新偏好；已有待成长在下一次合法成长入口或成功过图时结算。',
+                effective ? '本场景当前生效：' + (effective.effective === 'transition' ? '过图升级' : '即时升级')
+                    : '生效策略由当前玩法决定'));
+        } else {
+            box.appendChild(node('p', 'settings-card-footnote', '当前版本不支持升级策略设置。'));
+        }
+        box.appendChild(node('p', 'settings-card-footnote',
+            '基地、健身、挑战及书中临时角色按各自即时规则成长；偏好会保留。过图升级期间没有局内升级回血、回蓝；过图沿原有资源继承，不另补升级回满。'));
+        box.appendChild(node('p', 'settings-card-footnote',
+            '切回即时不会在设置页触发升级。保存待升级经验后，请勿直接用旧版本打开此存档，旧读档逻辑可能裁剪溢出经验。'));
+        _content.appendChild(box);
     }
 
     function renderHitNumberSandboxSection() {
@@ -2953,6 +2979,8 @@
                 _snapshot.keyMigrationNotice = String(response.keyMigrationNotice || '');
                 if (response.dayNightClock !== undefined)
                     _snapshot.dayNightClock = SettingsRuntime.normalizeDayNightClock(response.dayNightClock);
+                if (response.growthPolicy !== undefined)
+                    _snapshot.growthPolicy = SettingsRuntime.normalizeGrowthPolicy(response.growthPolicy);
                 _saveRetry.hidden = response.durable === true;
                 savedCleanly = response.durable === true;
                 setStatus(savedCleanly ? '设置已应用并持久化。' : '设置已生效，但未能保存到存档；请重试保存。',

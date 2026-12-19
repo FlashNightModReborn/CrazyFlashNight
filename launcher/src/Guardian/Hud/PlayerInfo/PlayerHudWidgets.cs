@@ -132,6 +132,13 @@ internal static class PlayerHudResourceStyle
     internal static (double Earned, double Required) LevelExperience(PlayerHudVitals value) =>
         (Math.Max(0, value.Experience - value.ExperienceStart), Math.Max(0, value.ExperienceEnd - value.ExperienceStart));
 
+    // Clamp only the presentation; the cumulative XP fact may legitimately exceed several levels.
+    internal static string ExperiencePercent(PlayerHudVitals value)
+    {
+        var (earned, required) = LevelExperience(value);
+        return Percent(Math.Min(earned, required), required);
+    }
+
     internal static string ExperienceReadout(PlayerHudVitals value)
     {
         var (earned, required) = LevelExperience(value);
@@ -491,7 +498,7 @@ internal sealed partial class PlayerHudBottomWidget : PlayerHudWidgetBase
 
         var (earned, required) = PlayerHudResourceStyle.LevelExperience(v);
         var xp = required > 0 ? Math.Clamp(earned / required, 0, 1) : 0;
-        _numbers.Draw(g, PlayerHudResourceStyle.Percent(earned, required), 112, 569.5f, 9, Scale, 27, Color.FromArgb(174,184,186));
+        _numbers.Draw(g, PlayerHudResourceStyle.ExperiencePercent(v), 112, 569.5f, 9, Scale, 27, Color.FromArgb(174,184,186));
         _numbers.DrawRight(g, PlayerHudResourceStyle.ExperienceGaugeText(v), 293, 569.5f, 9.2f, Scale, 152, Color.FromArgb(162,173,175));
 
         _numbers.DrawRight(g,Number(v.SkillPoints),731.5f,525.2f,13.2f,Scale,62f,

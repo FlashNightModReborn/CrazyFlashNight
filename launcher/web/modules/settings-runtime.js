@@ -536,7 +536,13 @@
             previewActive:response.previewActive === true,
             migrationPending:response.migrationPending === true,
             keyMigrationNotice:response.keyMigrationNotice,
-            dayNightClock:normalizeDayNightClock(response.dayNightClock)};
+            dayNightClock:normalizeDayNightClock(response.dayNightClock),
+            growthPolicy:normalizeGrowthPolicy(response.growthPolicy)};
+    }
+    // Preference stays in settings; this is only the effective policy at the current scene boundary.
+    function normalizeGrowthPolicy(value) {
+        return value && (value.effective === 'immediate' || value.effective === 'transition')
+            ? {effective:value.effective} : null;
     }
     // 只读展示；缺失或畸形时返回 null，不影响快照可用性。
     function normalizeDayNightClock(value) {
@@ -605,6 +611,6 @@
         selectCheatHelpMarkdown:selectCheatHelpMarkdown,
         gameDraft:gameDraft, applyPayload:applyPayload, hasGameChanges:hasGameChanges,
         countGameChanges:countGameChanges,
-        normalizeDayNightClock:normalizeDayNightClock, dayNightMode:dayNightMode, applyDayNightMode:applyDayNightMode,
+        normalizeGrowthPolicy:normalizeGrowthPolicy, normalizeDayNightClock:normalizeDayNightClock, dayNightMode:dayNightMode, applyDayNightMode:applyDayNightMode,
         keyLabel:keyLabel, copy:copy};
 });

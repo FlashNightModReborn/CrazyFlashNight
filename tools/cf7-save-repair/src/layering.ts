@@ -1,7 +1,7 @@
 // 字段层级规则（与 plan prancy-weaving-treasure.md 同步）
 //
 // L0：阻塞修复，必须人工介入
-//   - $[0][0] 角色名（自由文本，无字典可对齐）
+//   - $[0][N] 角色固定槽位（含等级/累计经验/SP/身价；禁止 splice 移位）
 //   - $.lastSaved（时间戳）
 // L1：字典对齐；命中即修，不命中保留占位 + 提示人工
 //   - $.inventory.{背包,装备栏,药剂栏,仓库,战备箱}.*.name
@@ -51,7 +51,8 @@ export interface FieldRule {
 
 const RULES: Array<{ test: (path: string[]) => boolean; rule: FieldRule }> = [
   // L0
-  { test: (p) => p.length === 2 && p[0] === '0' && p[1] === '0',
+  // 角色行是固定 tuple；任一直接槽位删除都会移位成长事实。嵌套键位标签仍走 Clear。
+  { test: (p) => p.length === 2 && p[0] === '0',
     rule: { layer: 'L0', kind: 'free_text', fallbackWhenDictMiss: 'manual' } },
   { test: (p) => p.length === 1 && p[0] === 'lastSaved',
     rule: { layer: 'L0', kind: 'free_text', fallbackWhenDictMiss: 'manual' } },

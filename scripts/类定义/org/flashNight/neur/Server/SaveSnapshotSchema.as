@@ -8,7 +8,7 @@ class org.flashNight.neur.Server.SaveSnapshotSchema {
         // 数组槽位（unpackGameState 消费的最大索引+1）
         if (!(mydata[0] instanceof Array) || mydata[0].length < 14) return false;
         if (mydata[0][0] == undefined || mydata[0][0] == null || String(mydata[0][0]).length == 0) return false;
-        if (mydata[0][3] == undefined || isNaN(Number(mydata[0][3]))) return false;
+        if (!validateGrowthData(mydata[0])) return false;
         if (!(mydata[1] instanceof Array) || mydata[1].length < 28) return false;
         if (mydata[3] == undefined) return false;
         if (!(mydata[4] instanceof Array) || mydata[4].length < 2) return false;
@@ -40,6 +40,27 @@ class org.flashNight.neur.Server.SaveSnapshotSchema {
         if (mydata.shop.商城购物车 == undefined) return false;
 
         return true;
+    }
+
+    /**
+     * 累计 XP 与已提交等级是独立事实。延迟成长允许 XP 超过多档阈值；
+     * Lee/Cowboy 等固定角色也允许高等级、零 XP。校验不可据等级改写 XP。
+     * Lv/XP/SP 为安全整数；身价是既有 Base*Lv 派生量，仅要求有限非负整数。
+     * 兼容旧档数字字符串，不按等级推导 SP，也不强制存储身价与等级相等。
+     */
+    public static function validateGrowthData(character:Array):Boolean {
+        if (!(character instanceof Array) || character.length < 9) return false;
+        return savedGrowthNumber(character[3], 1, true) && savedGrowthNumber(character[4], 0, true)
+            && savedGrowthNumber(character[6], 0, true) && savedGrowthNumber(character[8], 0, false);
+    }
+
+    private static function savedGrowthNumber(value, minimum:Number, safeInteger:Boolean):Boolean {
+        if (typeof value != "number" && typeof value != "string") return false;
+        // 空串/纯空白不是资产零值；显式拒绝，不能依赖不同运行时的 Number 空值转换。
+        if (typeof value == "string" && isNaN(parseFloat(value))) return false;
+        var numeric:Number = Number(value);
+        return !isNaN(numeric) && isFinite(numeric) && numeric >= minimum
+            && (safeInteger !== true || numeric <= 9007199254740991) && Math.floor(numeric) == numeric;
     }
 
     /**

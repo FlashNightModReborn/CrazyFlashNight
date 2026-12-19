@@ -260,8 +260,9 @@ internal sealed class PlayerHudResourceTooltip : IDisposable
             var (earned,required)=PlayerHudResourceStyle.LevelExperience(v);
             if(required>0)
             {
-                Line("本级经验："+Number(earned)+" / "+Number(required)+"（"+PlayerHudResourceStyle.Percent(earned,required)+"）");
-                Line("距升级："+Number(Math.Max(0,v.ExperienceEnd-v.Experience)));
+                Line("本级经验："+Number(earned)+" / "+Number(required)+"（"+PlayerHudResourceStyle.ExperiencePercent(v)+"）");
+                Line("累计经验："+Number(v.Experience)+"    距升级："+Number(Math.Max(0,v.ExperienceEnd-v.Experience)));
+                if(earned>=required)Line("经验已满；未达玩法等级上限时，将在允许的成长结算点升级。");
             }
             else { Line("本级经验：区间未就绪");Line("累计经验："+Number(v.Experience)+"    距升级：--"); }
             // No title/icon selects the existing content-sized plain tooltip layout.

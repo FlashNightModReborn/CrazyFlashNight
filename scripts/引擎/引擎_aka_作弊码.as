@@ -612,7 +612,14 @@ _root.cheatCode = function(作弊码){
 		if (_root.存档系统 != undefined) _root.存档系统.dirtyMark = true;
 		_root.最上层发布文字提示("金钱设置为: " + _root.金钱);
 	}else if(作弊码.indexOf("#sp:")>-1){
-		var spVal:Number = Number(作弊码.split("#sp:")[1].split(" ").join(""));
+		var spText:String = 作弊码.split("#sp:")[1].split(" ").join("");
+		var spVal:Number = Number(spText);
+		if (isNaN(parseFloat(spText)) || !org.flashNight.arki.unit.PlayerGrowthRules.whole(spVal)) {
+			_root.最上层发布文字提示("技能点须为 0 至 9007199254740991 的整数");
+			return false;
+		}
+		try { org.flashNight.arki.item.PlayerAssetTransaction.markDirtyRequired(_root.存档系统); }
+		catch (spSaveError) { _root.最上层发布文字提示("当前存档状态不允许修改技能点"); return false; }
 		_root.技能点数 = spVal;
 		_root.最上层发布文字提示("技能点设置为: " + _root.技能点数);
 	}else if(作弊码.indexOf("#give:")>-1){

@@ -21,41 +21,27 @@ _root.根据等级计算获得技能点 = function(等级):Number{
 	return 20;
 }
 
-_root.健身房主角是否升级 = function()
-{
-	if (isNaN(_root.经验值) || isNaN(_root.等级) || _root.等级 >= _root.等级限制 || org.flashNight.arki.scene.BookRunService.playerLevelCapReached()) return;
+// 现役经验 owner 的事实提交：XP 不扣减，等级推进本身就是幂等水位。
+// 任务/健身 durable candidate 使用同一纯规则，但仍由各自领域拥有快照和保存。
+_root.提交经验成长 = function(强制即时:Boolean):Object {
+    var 计划:Object = org.flashNight.arki.unit.PlayerGrowthRules.plan(Number(_root.经验值), 强制即时);
+    if (计划 == null) return null;
+    if (!计划.changed) return 计划;
+    var 技能点:Number = Number(_root.技能点数) + 计划.skillPoints;
+    var 新身价:Number = Number(_root.基础身价值) * 计划.level;
+    if (!org.flashNight.arki.unit.PlayerGrowthRules.whole(Number(_root.技能点数))
+            || !org.flashNight.arki.unit.PlayerGrowthRules.whole(技能点) || !isFinite(新身价) || 新身价 < 0) return null;
+    try { org.flashNight.arki.item.PlayerAssetTransaction.markDirtyRequired(_root.存档系统); }
+    catch (成长准入错误) { trace("[Growth] fact commit rejected before writes"); return null; }
+    _root.等级 = 计划.level;
+    _root.技能点数 = 技能点;
+    _root.身价 = 新身价;
+    return 计划;
+}
 
-	var 是否升级 = false;
-	var 是否完成全部升级 = false;
-	while (!是否完成全部升级)
-	{
-		_root.升级需要经验值 = _root.根据等级得升级所需经验(_root.等级);
-		_root.上次升级需要经验值 = _root.等级 > 1 ? _root.根据等级得升级所需经验(_root.等级 - 1) : 0;
-		_root.玩家信息界面.刷新经验值显示();
-		if (_root.升级需要经验值 <= _root.经验值 && !org.flashNight.arki.scene.BookRunService.playerLevelCapReached())
-		{
-			_root.玩家信息界面.主角经验值显示界面.frame = 100;
-			_root.等级++;
-			_root.技能点数 += _root.根据等级计算获得技能点(_root.等级);
-			// _root.聊天窗.传言("勤奋的" + _root.玩家称号 + _root.角色名 + "升到了" + _root.等级 + "级！");
-			是否升级 = true;
-		}
-		else
-		{
-			是否完成全部升级 = true;
-		}
-	}
-
-	if (是否升级) {
-		_root.身价 = _root.基础身价值 * _root.等级;
-		var 控制对象 = TargetCacheManager.findHero();
-		var 健身升级投影:Object=org.flashNight.arki.unit.Action.Regeneration.LevelUpRecovery.refresh(控制对象, _root.等级);
-		_root.玩家信息界面.刷新hp显示();
-		_root.玩家信息界面.刷新mp显示();
-		if(健身升级投影.playEffect) EffectSystem.Effect("升级动画",控制对象._x,控制对象._y,100);
-		// 资产事务内的升级延迟到领域提交后强存盘，避免奖励已落盘而任务完成态尚未落盘。
-		org.flashNight.arki.item.PlayerAssetTransaction.requestStrongSave();
-	}
+_root.健身房主角是否升级 = function() {
+    // 旧健身入口保留名字；现役 GymTrainingPanelService 自己持有 durable 事务。
+    _root.主角是否升级(_root.等级, _root.经验值);
 }
 
 // 任务成长的等级/SP/身价已经与奖励同盘提交；这里只同步当前单位和动效。
@@ -75,44 +61,47 @@ _root.投影已提交任务成长 = function(提交前等级,成长归属:Object
     return 成长投影;
 }
 
-_root.主角是否升级 = function(当前等级, 当前经验值)
-{
-	if (isNaN(当前经验值) || isNaN(当前等级) || 当前等级 >= _root.等级限制 || org.flashNight.arki.scene.BookRunService.playerLevelCapReached()) return;
-
-	var 是否升级 = false;
-	var 是否完成全部升级 = false;
-
-	// 使用while循环支持连续升级（修复一次只能升1级的问题）
-	while (!是否完成全部升级)
-	{
-		_root.升级需要经验值 = _root.根据等级得升级所需经验(_root.等级);
-		_root.上次升级需要经验值 = _root.等级 > 1 ? _root.根据等级得升级所需经验(_root.等级 - 1) : 0;
-		_root.玩家信息界面.刷新经验值显示();
-
-		if (_root.升级需要经验值 <= 当前经验值 && _root.等级 < _root.等级限制 && !org.flashNight.arki.scene.BookRunService.playerLevelCapReached())
-		{
-			_root.玩家信息界面.主角经验值显示界面.frame = 100;
-			_root.等级++;
-			_root.技能点数 += _root.根据等级计算获得技能点(_root.等级);
-			// _root.聊天窗.传言("勤奋的" + _root.玩家称号 + _root.角色名 + "升到了" + _root.等级 + "级！");
-			是否升级 = true;
-		}
-		else
-		{
-			是否完成全部升级 = true;
-		}
-	}
-
-	if (是否升级) {
-		_root.身价 = _root.基础身价值 * _root.等级;
-		var 控制对象 = TargetCacheManager.findHero();
-		var 战斗升级投影:Object=org.flashNight.arki.unit.Action.Regeneration.LevelUpRecovery.refresh(控制对象, _root.等级);
-		_root.玩家信息界面.刷新hp显示();
-		_root.玩家信息界面.刷新mp显示();
-		if(战斗升级投影.playEffect) EffectSystem.Effect("升级动画",控制对象._x,控制对象._y,100);
-		// 资产事务内的升级延迟到领域提交后强存盘；普通战斗/健身路径仍立即执行。
-		org.flashNight.arki.item.PlayerAssetTransaction.requestStrongSave();
-	}
+_root.主角是否升级 = function(当前等级, 当前经验值) {
+    // 兼容签名，不使用可能来自旧回调的 XP/Lv 参数重放已提交事实。
+    var 实际等级:Number=Number(_root.等级);
+    var 累计经验:Number=Number(_root.经验值);
+    if (!org.flashNight.arki.unit.PlayerGrowthRules.whole(实际等级) || !(实际等级 > 0)
+            || !org.flashNight.arki.unit.PlayerGrowthRules.whole(累计经验)
+            || 实际等级 >= org.flashNight.arki.unit.PlayerGrowthRules.currentLimit()) return;
+    // 击杀和掉落通知可多次进入；无成长/延迟期间只读阈值，不分配计划对象。
+    var 计划:Object=null;
+    if (累计经验 >= _root.根据等级得升级所需经验(实际等级)
+            && !org.flashNight.arki.unit.PlayerGrowthRules.isDeferred()) {
+        计划=_root.提交经验成长(false);
+        if (计划 == null) return;
+    }
+    if (计划 != null && 计划.changed) {
+        var 控制对象:Object;
+        var 成长归属:Object=null;
+        try {
+            控制对象=TargetCacheManager.findHero();
+            成长归属=org.flashNight.arki.unit.Action.Regeneration.LevelUpRecovery.captureIntentOwner("experience");
+        } catch (成长身份错误) { trace("[Growth] capture failed; facts still require save"); }
+        try { org.flashNight.arki.item.PlayerAssetTransaction.requestStrongSave(); }
+        catch (成长保存错误) { trace("[Growth] save attempt failed; committed facts remain dirty"); }
+        // 保存同步回调可能切档/换体；只交付原 owner，不向后来新体追发恢复。
+        if (成长归属 != null) {
+            try {
+                var 战斗升级投影:Object = org.flashNight.arki.unit.Action.Regeneration.LevelUpRecovery.refresh(控制对象, 计划.level, 成长归属);
+                if (战斗升级投影.playEffect) EffectSystem.Effect("升级动画", 控制对象._x, 控制对象._y, 100);
+            } catch (成长投影错误) { trace("[Growth] projection/effect failed after fact commit"); }
+        }
+    }
+    // 显示失败不能跳过已提交成长的保存；溢出条只由显示端钳制。
+    try {
+        _root.升级需要经验值 = _root.根据等级得升级所需经验(_root.等级);
+        _root.上次升级需要经验值 = _root.等级 > 1 ? _root.根据等级得升级所需经验(_root.等级 - 1) : 0;
+        _root.玩家信息界面.刷新经验值显示();
+        if (计划 != null && 计划.changed) {
+            _root.玩家信息界面.刷新hp显示();
+            _root.玩家信息界面.刷新mp显示();
+        }
+    } catch (成长显示错误) { trace("[Growth] optional display failed after commit"); }
 }
 
 _root.经验值计算 = function(最小经验值, 最大经验值, 怪物等级, 怪物最大等级){
@@ -172,14 +161,17 @@ _root.经验值计算 = function(最小经验值, 最大经验值, 怪物等级,
 	}
 
 	_root.等级 = Number(_root.等级);
-	if (_root.等级 < _root.等级限制 && !org.flashNight.arki.scene.BookRunService.playerLevelCapReached()){
-		if (isNaN(_root.经验值)) _root.经验值 = _root.等级 > 1 ? 根据等级得升级所需经验(_root.等级 - 1) : 0;
+	var 收益等级:Number = org.flashNight.arki.unit.PlayerGrowthRules.experienceLevel();
+	if (收益等级 < org.flashNight.arki.unit.PlayerGrowthRules.currentLimit()){
+		if (!org.flashNight.arki.unit.PlayerGrowthRules.whole(Number(_root.经验值))) return;
 
-		if (_root.等级 > 怪物等级)
+		if (收益等级 > 怪物等级)
 		{
-			tmp_exp = Math.floor(tmp_exp / (_root.等级 - 怪物等级) * _root.难度等级);
+			tmp_exp = Math.floor(tmp_exp / (收益等级 - 怪物等级) * _root.难度等级);
 		}
-		_root.经验值 = Number(_root.经验值) + tmp_exp;
+		var 新经验:Number = Number(_root.经验值) + tmp_exp;
+        if (!org.flashNight.arki.unit.PlayerGrowthRules.whole(新经验)) return;
+		_root.经验值 = 新经验;
 		// Plan A audit: 经验值变更必须标脏；升级路径已 flushNow，不升级时本标脏保证 debounce 落盘
 		_root.存档系统.dirtyMark = true;
 		_root.主角是否升级(_root.等级,_root.经验值);
