@@ -2,12 +2,12 @@
   "generatedBy": "tools/derive-arena-meta-teams.js",
   "granularity": "subwave",
   "note": "竞技场元战队目录。teams[]=逐组真实组合(provenance/真实小队，npc=true 标记保护成员); rosters{}=排除 NPC 保护与人形模板的自动势力兵种池(按等级带采样K体用); mercenaries[]=混编人形侧优先池(来自 data/merc/mercenaries.json，排除 hidden)。请勿手改——改采集规则后重跑。",
-  "stageFilesScanned": 219,
-  "stagesWithTeams": 199,
-  "teamCount": 2107,
+  "stageFilesScanned": 221,
+  "stagesWithTeams": 201,
+  "teamCount": 2126,
   "mercenaryCount": 199,
   "factionBreakdown": {
-    "unknown": 369,
+    "unknown": 388,
     "僵尸": 130,
     "天网": 133,
     "异形": 154,
@@ -39765,6 +39765,852 @@
       "levelMin": 100,
       "levelMax": 100,
       "powerRating": 1000
+    },
+    {
+      "id": "副本任务/阿蒙Lv10.xml#0.0",
+      "sourceStage": "副本任务/阿蒙Lv10.xml",
+      "sourceName": "阿蒙Lv10",
+      "group": "0.0",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
+      "members": [
+        {
+          "type": "兵种496",
+          "id": 496,
+          "name": "火精灵",
+          "spritename": "敌人-火精灵",
+          "level": 60,
+          "count": 6,
+          "random": false,
+          "isHostile": true,
+          "humanoid": false,
+          "parameters": {
+            "难度档": "Lv10"
+          }
+        },
+        {
+          "type": "兵种499",
+          "id": 499,
+          "name": "合体巨魔",
+          "spritename": "敌人-合体巨魔",
+          "level": 60,
+          "count": 1,
+          "random": false,
+          "isHostile": true,
+          "humanoid": false,
+          "parameters": {
+            "待机": 120000,
+            "难度档": "Lv10"
+          }
+        },
+        {
+          "type": "兵种501",
+          "id": 501,
+          "name": "合体魔导师",
+          "spritename": "敌人-合体魔导师",
+          "level": 60,
+          "count": 1,
+          "random": false,
+          "isHostile": true,
+          "humanoid": false,
+          "parameters": {
+            "待机": 120000,
+            "难度档": "Lv10"
+          }
+        },
+        {
+          "type": "兵种492",
+          "id": 492,
+          "name": "阿蒙",
+          "spritename": "敌人-阿蒙-一阶段",
+          "level": 60,
+          "count": 1,
+          "random": false,
+          "isHostile": true,
+          "humanoid": false,
+          "parameters": {
+            "待机": 180000,
+            "难度档": "Lv10"
+          }
+        },
+        {
+          "type": "兵种494",
+          "id": 494,
+          "name": "阿蒙的眷属",
+          "spritename": "敌人-阿蒙眷属单刀",
+          "level": 60,
+          "count": 1,
+          "random": false,
+          "isHostile": true,
+          "humanoid": false,
+          "parameters": {
+            "难度档": "Lv10"
+          }
+        }
+      ],
+      "unitCount": 10,
+      "distinctTypes": 5,
+      "avgLevel": 60,
+      "levelMin": 60,
+      "levelMax": 60,
+      "powerRating": 600
+    },
+    {
+      "id": "副本任务/阿蒙Lv10.xml#0.1",
+      "sourceStage": "副本任务/阿蒙Lv10.xml",
+      "sourceName": "阿蒙Lv10",
+      "group": "0.1",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
+      "members": [
+        {
+          "type": "兵种509",
+          "id": 509,
+          "name": "青色魔界蚁",
+          "spritename": "敌人-魔界蚁青",
+          "level": 60,
+          "count": 16,
+          "random": false,
+          "isHostile": true,
+          "humanoid": false,
+          "parameters": {
+            "难度档": "Lv10"
+          }
+        }
+      ],
+      "unitCount": 16,
+      "distinctTypes": 1,
+      "avgLevel": 60,
+      "levelMin": 60,
+      "levelMax": 60,
+      "powerRating": 960
+    },
+    {
+      "id": "副本任务/阿蒙Lv10.xml#0.2",
+      "sourceStage": "副本任务/阿蒙Lv10.xml",
+      "sourceName": "阿蒙Lv10",
+      "group": "0.2",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
+      "members": [
+        {
+          "type": "兵种500",
+          "id": 500,
+          "name": "炎骷髅",
+          "spritename": "敌人-炎骷髅",
+          "level": 60,
+          "count": 2,
+          "random": false,
+          "isHostile": true,
+          "humanoid": false,
+          "parameters": {
+            "难度档": "Lv10"
+          }
+        },
+        {
+          "type": "兵种496",
+          "id": 496,
+          "name": "火精灵",
+          "spritename": "敌人-火精灵",
+          "level": 60,
+          "count": 1,
+          "random": false,
+          "isHostile": true,
+          "humanoid": false,
+          "parameters": {
+            "难度档": "Lv10"
+          }
+        }
+      ],
+      "unitCount": 3,
+      "distinctTypes": 2,
+      "avgLevel": 60,
+      "levelMin": 60,
+      "levelMax": 60,
+      "powerRating": 180
+    },
+    {
+      "id": "副本任务/阿蒙Lv10.xml#0.3",
+      "sourceStage": "副本任务/阿蒙Lv10.xml",
+      "sourceName": "阿蒙Lv10",
+      "group": "0.3",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
+      "members": [
+        {
+          "type": "兵种498",
+          "id": 498,
+          "name": "赤龙",
+          "spritename": "敌人-赤龙-一阶段",
+          "level": 60,
+          "count": 1,
+          "random": false,
+          "isHostile": true,
+          "humanoid": false,
+          "parameters": {
+            "难度档": "Lv10"
+          }
+        },
+        {
+          "type": "兵种496",
+          "id": 496,
+          "name": "火精灵",
+          "spritename": "敌人-火精灵",
+          "level": 60,
+          "count": 1,
+          "random": false,
+          "isHostile": true,
+          "humanoid": false,
+          "parameters": {
+            "难度档": "Lv10"
+          }
+        }
+      ],
+      "unitCount": 2,
+      "distinctTypes": 2,
+      "avgLevel": 60,
+      "levelMin": 60,
+      "levelMax": 60,
+      "powerRating": 120
+    },
+    {
+      "id": "副本任务/阿蒙Lv10.xml#0.4",
+      "sourceStage": "副本任务/阿蒙Lv10.xml",
+      "sourceName": "阿蒙Lv10",
+      "group": "0.4",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
+      "members": [
+        {
+          "type": "兵种498",
+          "id": 498,
+          "name": "赤龙",
+          "spritename": "敌人-赤龙-一阶段",
+          "level": 60,
+          "count": 1,
+          "random": false,
+          "isHostile": true,
+          "humanoid": false,
+          "parameters": {
+            "难度档": "Lv10"
+          }
+        },
+        {
+          "type": "兵种500",
+          "id": 500,
+          "name": "炎骷髅",
+          "spritename": "敌人-炎骷髅",
+          "level": 60,
+          "count": 2,
+          "random": false,
+          "isHostile": true,
+          "humanoid": false,
+          "parameters": {
+            "难度档": "Lv10"
+          }
+        },
+        {
+          "type": "兵种496",
+          "id": 496,
+          "name": "火精灵",
+          "spritename": "敌人-火精灵",
+          "level": 60,
+          "count": 1,
+          "random": false,
+          "isHostile": true,
+          "humanoid": false,
+          "parameters": {
+            "难度档": "Lv10"
+          }
+        }
+      ],
+      "unitCount": 4,
+      "distinctTypes": 3,
+      "avgLevel": 60,
+      "levelMin": 60,
+      "levelMax": 60,
+      "powerRating": 240
+    },
+    {
+      "id": "副本任务/阿蒙Lv10.xml#0.5",
+      "sourceStage": "副本任务/阿蒙Lv10.xml",
+      "sourceName": "阿蒙Lv10",
+      "group": "0.5",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
+      "members": [
+        {
+          "type": "兵种498",
+          "id": 498,
+          "name": "赤龙",
+          "spritename": "敌人-赤龙-一阶段",
+          "level": 60,
+          "count": 1,
+          "random": false,
+          "isHostile": true,
+          "humanoid": false,
+          "parameters": {
+            "难度档": "Lv10"
+          }
+        },
+        {
+          "type": "兵种496",
+          "id": 496,
+          "name": "火精灵",
+          "spritename": "敌人-火精灵",
+          "level": 60,
+          "count": 3,
+          "random": false,
+          "isHostile": true,
+          "humanoid": false,
+          "parameters": {
+            "难度档": "Lv10"
+          }
+        }
+      ],
+      "unitCount": 4,
+      "distinctTypes": 2,
+      "avgLevel": 60,
+      "levelMin": 60,
+      "levelMax": 60,
+      "powerRating": 240
+    },
+    {
+      "id": "副本任务/阿蒙Lv10.xml#0.6",
+      "sourceStage": "副本任务/阿蒙Lv10.xml",
+      "sourceName": "阿蒙Lv10",
+      "group": "0.6",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
+      "members": [
+        {
+          "type": "兵种509",
+          "id": 509,
+          "name": "青色魔界蚁",
+          "spritename": "敌人-魔界蚁青",
+          "level": 60,
+          "count": 14,
+          "random": false,
+          "isHostile": true,
+          "humanoid": false,
+          "parameters": {
+            "难度档": "Lv10"
+          }
+        },
+        {
+          "type": "兵种510",
+          "id": 510,
+          "name": "赤色魔界蚁",
+          "spritename": "敌人-魔界蚁赤",
+          "level": 60,
+          "count": 2,
+          "random": false,
+          "isHostile": true,
+          "humanoid": false,
+          "parameters": {
+            "难度档": "Lv10"
+          }
+        },
+        {
+          "type": "兵种497",
+          "id": 497,
+          "name": "伊芙利特",
+          "spritename": "敌人-伊芙利特",
+          "level": 60,
+          "count": 1,
+          "random": false,
+          "isHostile": true,
+          "humanoid": false,
+          "parameters": {
+            "待机": 150000,
+            "难度档": "Lv10"
+          }
+        },
+        {
+          "type": "兵种498",
+          "id": 498,
+          "name": "赤龙",
+          "spritename": "敌人-赤龙-一阶段",
+          "level": 60,
+          "count": 1,
+          "random": false,
+          "isHostile": true,
+          "humanoid": false,
+          "parameters": {
+            "难度档": "Lv10"
+          }
+        },
+        {
+          "type": "兵种496",
+          "id": 496,
+          "name": "火精灵",
+          "spritename": "敌人-火精灵",
+          "level": 60,
+          "count": 4,
+          "random": false,
+          "isHostile": true,
+          "humanoid": false,
+          "parameters": {
+            "难度档": "Lv10"
+          }
+        }
+      ],
+      "unitCount": 22,
+      "distinctTypes": 5,
+      "avgLevel": 60,
+      "levelMin": 60,
+      "levelMax": 60,
+      "powerRating": 1320
+    },
+    {
+      "id": "副本任务/阿蒙Lv16.xml#0.0",
+      "sourceStage": "副本任务/阿蒙Lv16.xml",
+      "sourceName": "阿蒙Lv16",
+      "group": "0.0",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
+      "members": [
+        {
+          "type": "兵种496",
+          "id": 496,
+          "name": "火精灵",
+          "spritename": "敌人-火精灵",
+          "level": 100,
+          "count": 4,
+          "random": false,
+          "isHostile": true,
+          "humanoid": false,
+          "parameters": {
+            "难度档": "Lv16"
+          }
+        },
+        {
+          "type": "兵种501",
+          "id": 501,
+          "name": "合体魔导师",
+          "spritename": "敌人-合体魔导师",
+          "level": 100,
+          "count": 2,
+          "random": false,
+          "isHostile": true,
+          "humanoid": false,
+          "parameters": {
+            "待机": 120000,
+            "难度档": "Lv16"
+          }
+        },
+        {
+          "type": "兵种499",
+          "id": 499,
+          "name": "合体巨魔",
+          "spritename": "敌人-合体巨魔",
+          "level": 100,
+          "count": 2,
+          "random": false,
+          "isHostile": true,
+          "humanoid": false,
+          "parameters": {
+            "待机": 120000,
+            "难度档": "Lv16"
+          }
+        },
+        {
+          "type": "兵种492",
+          "id": 492,
+          "name": "阿蒙",
+          "spritename": "敌人-阿蒙-一阶段",
+          "level": 100,
+          "count": 1,
+          "random": false,
+          "isHostile": true,
+          "humanoid": false,
+          "parameters": {
+            "待机": 180000,
+            "难度档": "Lv16"
+          }
+        },
+        {
+          "type": "兵种511",
+          "id": 511,
+          "name": "熔岩魔虫",
+          "spritename": "敌人-熔岩魔虫",
+          "level": 100,
+          "count": 1,
+          "random": false,
+          "isHostile": true,
+          "humanoid": false,
+          "parameters": {
+            "难度档": "Lv16"
+          }
+        }
+      ],
+      "unitCount": 10,
+      "distinctTypes": 5,
+      "avgLevel": 100,
+      "levelMin": 100,
+      "levelMax": 100,
+      "powerRating": 1000
+    },
+    {
+      "id": "副本任务/阿蒙Lv16.xml#0.1",
+      "sourceStage": "副本任务/阿蒙Lv16.xml",
+      "sourceName": "阿蒙Lv16",
+      "group": "0.1",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
+      "members": [
+        {
+          "type": "兵种511",
+          "id": 511,
+          "name": "熔岩魔虫",
+          "spritename": "敌人-熔岩魔虫",
+          "level": 100,
+          "count": 2,
+          "random": false,
+          "isHostile": true,
+          "humanoid": false,
+          "parameters": {
+            "难度档": "Lv16"
+          }
+        }
+      ],
+      "unitCount": 2,
+      "distinctTypes": 1,
+      "avgLevel": 100,
+      "levelMin": 100,
+      "levelMax": 100,
+      "powerRating": 200
+    },
+    {
+      "id": "副本任务/阿蒙Lv16.xml#0.2",
+      "sourceStage": "副本任务/阿蒙Lv16.xml",
+      "sourceName": "阿蒙Lv16",
+      "group": "0.2",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
+      "members": [
+        {
+          "type": "兵种512",
+          "id": 512,
+          "name": "人型魔界蚁",
+          "spritename": "敌人-人型魔界蚁",
+          "level": 100,
+          "count": 4,
+          "random": false,
+          "isHostile": true,
+          "humanoid": false,
+          "parameters": {
+            "难度档": "Lv16"
+          }
+        }
+      ],
+      "unitCount": 4,
+      "distinctTypes": 1,
+      "avgLevel": 100,
+      "levelMin": 100,
+      "levelMax": 100,
+      "powerRating": 400
+    },
+    {
+      "id": "副本任务/阿蒙Lv16.xml#0.3",
+      "sourceStage": "副本任务/阿蒙Lv16.xml",
+      "sourceName": "阿蒙Lv16",
+      "group": "0.3",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
+      "members": [
+        {
+          "type": "兵种494",
+          "id": 494,
+          "name": "阿蒙的眷属",
+          "spritename": "敌人-阿蒙眷属单刀",
+          "level": 100,
+          "count": 2,
+          "random": false,
+          "isHostile": true,
+          "humanoid": false,
+          "parameters": {
+            "难度档": "Lv16"
+          }
+        }
+      ],
+      "unitCount": 2,
+      "distinctTypes": 1,
+      "avgLevel": 100,
+      "levelMin": 100,
+      "levelMax": 100,
+      "powerRating": 200
+    },
+    {
+      "id": "副本任务/阿蒙Lv16.xml#0.4",
+      "sourceStage": "副本任务/阿蒙Lv16.xml",
+      "sourceName": "阿蒙Lv16",
+      "group": "0.4",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
+      "members": [
+        {
+          "type": "兵种494",
+          "id": 494,
+          "name": "阿蒙的眷属",
+          "spritename": "敌人-阿蒙眷属单刀",
+          "level": 100,
+          "count": 2,
+          "random": false,
+          "isHostile": true,
+          "humanoid": false,
+          "parameters": {
+            "难度档": "Lv16"
+          }
+        }
+      ],
+      "unitCount": 2,
+      "distinctTypes": 1,
+      "avgLevel": 100,
+      "levelMin": 100,
+      "levelMax": 100,
+      "powerRating": 200
+    },
+    {
+      "id": "副本任务/阿蒙Lv16.xml#0.5",
+      "sourceStage": "副本任务/阿蒙Lv16.xml",
+      "sourceName": "阿蒙Lv16",
+      "group": "0.5",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
+      "members": [
+        {
+          "type": "兵种494",
+          "id": 494,
+          "name": "阿蒙的眷属",
+          "spritename": "敌人-阿蒙眷属单刀",
+          "level": 100,
+          "count": 2,
+          "random": false,
+          "isHostile": true,
+          "humanoid": false,
+          "parameters": {
+            "难度档": "Lv16"
+          }
+        }
+      ],
+      "unitCount": 2,
+      "distinctTypes": 1,
+      "avgLevel": 100,
+      "levelMin": 100,
+      "levelMax": 100,
+      "powerRating": 200
+    },
+    {
+      "id": "副本任务/阿蒙Lv16.xml#0.6",
+      "sourceStage": "副本任务/阿蒙Lv16.xml",
+      "sourceName": "阿蒙Lv16",
+      "group": "0.6",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
+      "members": [
+        {
+          "type": "兵种497",
+          "id": 497,
+          "name": "伊芙利特",
+          "spritename": "敌人-伊芙利特",
+          "level": 100,
+          "count": 2,
+          "random": false,
+          "isHostile": true,
+          "humanoid": false,
+          "parameters": {
+            "待机": 150000,
+            "难度档": "Lv16"
+          }
+        }
+      ],
+      "unitCount": 2,
+      "distinctTypes": 1,
+      "avgLevel": 100,
+      "levelMin": 100,
+      "levelMax": 100,
+      "powerRating": 200
+    },
+    {
+      "id": "副本任务/阿蒙Lv16.xml#0.7",
+      "sourceStage": "副本任务/阿蒙Lv16.xml",
+      "sourceName": "阿蒙Lv16",
+      "group": "0.7",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
+      "members": [
+        {
+          "type": "兵种511",
+          "id": 511,
+          "name": "熔岩魔虫",
+          "spritename": "敌人-熔岩魔虫",
+          "level": 100,
+          "count": 4,
+          "random": false,
+          "isHostile": true,
+          "humanoid": false,
+          "parameters": {
+            "难度档": "Lv16"
+          }
+        }
+      ],
+      "unitCount": 4,
+      "distinctTypes": 1,
+      "avgLevel": 100,
+      "levelMin": 100,
+      "levelMax": 100,
+      "powerRating": 400
+    },
+    {
+      "id": "副本任务/阿蒙Lv16.xml#0.8",
+      "sourceStage": "副本任务/阿蒙Lv16.xml",
+      "sourceName": "阿蒙Lv16",
+      "group": "0.8",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
+      "members": [
+        {
+          "type": "兵种494",
+          "id": 494,
+          "name": "阿蒙的眷属",
+          "spritename": "敌人-阿蒙眷属单刀",
+          "level": 100,
+          "count": 4,
+          "random": false,
+          "isHostile": true,
+          "humanoid": false,
+          "parameters": {
+            "难度档": "Lv16"
+          }
+        }
+      ],
+      "unitCount": 4,
+      "distinctTypes": 1,
+      "avgLevel": 100,
+      "levelMin": 100,
+      "levelMax": 100,
+      "powerRating": 400
+    },
+    {
+      "id": "副本任务/阿蒙Lv16.xml#0.9",
+      "sourceStage": "副本任务/阿蒙Lv16.xml",
+      "sourceName": "阿蒙Lv16",
+      "group": "0.9",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
+      "members": [
+        {
+          "type": "兵种499",
+          "id": 499,
+          "name": "合体巨魔",
+          "spritename": "敌人-合体巨魔",
+          "level": 100,
+          "count": 4,
+          "random": false,
+          "isHostile": true,
+          "humanoid": false,
+          "parameters": {
+            "待机": 120000,
+            "难度档": "Lv16"
+          }
+        }
+      ],
+      "unitCount": 4,
+      "distinctTypes": 1,
+      "avgLevel": 100,
+      "levelMin": 100,
+      "levelMax": 100,
+      "powerRating": 400
+    },
+    {
+      "id": "副本任务/阿蒙Lv16.xml#0.10",
+      "sourceStage": "副本任务/阿蒙Lv16.xml",
+      "sourceName": "阿蒙Lv16",
+      "group": "0.10",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
+      "members": [
+        {
+          "type": "兵种511",
+          "id": 511,
+          "name": "熔岩魔虫",
+          "spritename": "敌人-熔岩魔虫",
+          "level": 100,
+          "count": 5,
+          "random": false,
+          "isHostile": true,
+          "humanoid": false,
+          "parameters": {
+            "难度档": "Lv16"
+          }
+        },
+        {
+          "type": "兵种497",
+          "id": 497,
+          "name": "伊芙利特",
+          "spritename": "敌人-伊芙利特",
+          "level": 100,
+          "count": 2,
+          "random": false,
+          "isHostile": true,
+          "humanoid": false,
+          "parameters": {
+            "待机": 150000,
+            "难度档": "Lv16"
+          }
+        },
+        {
+          "type": "兵种512",
+          "id": 512,
+          "name": "人型魔界蚁",
+          "spritename": "敌人-人型魔界蚁",
+          "level": 100,
+          "count": 5,
+          "random": false,
+          "isHostile": true,
+          "humanoid": false,
+          "parameters": {
+            "难度档": "Lv16"
+          }
+        }
+      ],
+      "unitCount": 12,
+      "distinctTypes": 3,
+      "avgLevel": 100,
+      "levelMin": 100,
+      "levelMax": 100,
+      "powerRating": 1200
+    },
+    {
+      "id": "副本任务/阿蒙Lv16.xml#0.11",
+      "sourceStage": "副本任务/阿蒙Lv16.xml",
+      "sourceName": "阿蒙Lv16",
+      "group": "0.11",
+      "faction": "unknown",
+      "factionConfidence": "unknown",
+      "members": [
+        {
+          "type": "兵种511",
+          "id": 511,
+          "name": "熔岩魔虫",
+          "spritename": "敌人-熔岩魔虫",
+          "level": 100,
+          "count": 5,
+          "random": false,
+          "isHostile": true,
+          "humanoid": false,
+          "parameters": {
+            "难度档": "Lv16"
+          }
+        }
+      ],
+      "unitCount": 5,
+      "distinctTypes": 1,
+      "avgLevel": 100,
+      "levelMin": 100,
+      "levelMax": 100,
+      "powerRating": 500
     },
     {
       "id": "地下2层/基地禁区边缘地带.xml#0.0",
