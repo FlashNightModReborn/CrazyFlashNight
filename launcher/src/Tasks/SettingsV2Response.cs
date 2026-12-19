@@ -18,9 +18,12 @@ namespace CF7Launcher.Tasks
         private static bool Null(JToken value)=>value?.Type==JTokenType.Null;
         private static bool Confirmation(JToken value)=>Enum(value,"none","flush_true","cold_read_exact","cold_read_current");
         internal static bool TryParse(JObject input,string operation,out SettingsV2Response result)
+            =>TryParse(input,operation,out result,out _);
+        internal static bool TryParse(JObject input,string operation,out SettingsV2Response result,out string error)
         {
-            result=null;
+            result=null;error="malformed_response";
             try {
+                if(input?["v"]?.Type==JTokenType.Integer && (long)input["v"]!=2) { error="protocol_mismatch";return false; }
                 if(input==null || !SettingsCanonical.Integer(input["v"],2,2,false,out _)
                     || !SettingsCanonical.Integer(input["callId"],1,int.MaxValue,false,out _)
                     || (string)input["task"]!="settings_response" || !Strings(input,"operation","contextId","saveOwnerId","authorityEpoch","writeAdmission")
@@ -73,6 +76,7 @@ namespace CF7Launcher.Tasks
                 result=new SettingsV2Response { Envelope=cloned,State=cloned["state"] as JObject,Outcome=(JObject)cloned["outcome"],Snapshot=cloned["snapshot"] as JObject,
                     Context=(string)cloned["contextId"],Owner=(string)cloned["saveOwnerId"],Epoch=(string)cloned["authorityEpoch"],Operation=operation,
                     WriteAdmission=(string)cloned["writeAdmission"],Success=(bool)cloned["success"],RequiresReconcile=(bool)cloned["requiresReconcile"] };
+                error=null;
                 return true;
             } catch { return false; }
         }
@@ -80,7 +84,8 @@ namespace CF7Launcher.Tasks
         {
             if(!SettingsCanonical.Integer(snapshot["keySchemaVersion"],2,2,false,out _)
                 || !Booleans(snapshot,"challengeMode","previewActive") || !Strings(snapshot,"modeLabel","keyMigrationNotice")
-                || snapshot["settings"] is not JObject settings || snapshot["keys"] is not JArray keys || keys.Count!=36
+                || snapshot["settings"] is not JObject settings || settings.Count!=SettingsCanonicalSchema.Settings.Length
+                || snapshot["keys"] is not JArray keys || keys.Count!=36
                 || snapshot["defaultKeys"] is not JArray defaults || defaults.Count!=36 || snapshot["allowedKeyCodes"] is not JArray allowed
                 || snapshot["cheatHelp"] is not JArray || snapshot["forceControls"] is not JObject)return false;
             if(!Booleans((JObject)snapshot["forceControls"],"returnBaseAvailable","tryReviveAvailable","resurrectionRestricted"))return false;
@@ -90,7 +95,7 @@ namespace CF7Launcher.Tasks
                 || allowed.Count>256 || ((JArray)snapshot["cheatHelp"]).Count>64)return false;
             foreach(var index in SettingsCanonicalSchema.BooleanIndexes)
                 if(settings[SettingsCanonicalSchema.Settings[index]]?.Type!=JTokenType.Boolean)return false;
-            // Legacy 14-field snapshots remain readable; a current snapshot must include the explicit policy.
+            // Historical 14-field payloads belong to cold recovery, never current live authority.
             for(int i=0;i<settings.Count;i++)if(settings[SettingsCanonicalSchema.Settings[i]]==null)return false;
             for(int i=0;i<36;i++) {
                 if(keys[i] is not JObject row || defaults[i] is not JObject baseline || (string)row["id"]!=SettingsCanonicalSchema.KeyIds[i]

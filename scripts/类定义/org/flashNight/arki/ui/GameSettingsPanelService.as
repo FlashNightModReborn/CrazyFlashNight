@@ -199,8 +199,9 @@ class org.flashNight.arki.ui.GameSettingsPanelService {
         if (command == "reconcile") return executeReconcileReadOnly(params, authority);
         if (!authority.matches(params)) return envelopeV2(command, authority, false, "context_changed", null, params);
         if (command == "cancel" || command == "panel_closed") {
-            restoreAudioPreview();
-            return envelopeV2(command, authority, true, null, snapshotV2(authority, true), params);
+            var restored:Boolean = restoreAudioPreview();
+            var restoreComplete:Boolean = restored || !authority.hasPreview();
+            return envelopeV2(command, authority, restoreComplete, restoreComplete ? null : "audio_restore_failed", snapshotV2(authority, true), params);
         }
         if (command == "snapshot") {
             if (!authority.isUnknown()) {

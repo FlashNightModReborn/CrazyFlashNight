@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <DefineConstants>$(DefineConstants);CF7_TEST_SEAMS</DefineConstants>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../../launcher/src/Tasks/SettingsTask.cs" />
+    <Compile Include="../../../launcher/src/Tasks/SettingsTask.Authority.cs" />
+    <Compile Include="../../../launcher/src/Tasks/SettingsTask.ResponseParser.cs" />
+    <Compile Include="../../../launcher/src/Tasks/SettingsV2Response.cs" />
+    <Compile Include="../../../launcher/src/Tasks/PanelPendingCallTracker.cs" />
+    <Compile Include="../../../launcher/src/Tasks/PanelBridge.cs" />
+    <Compile Include="../../../launcher/src/Config/UserPrefs.cs" />
+    <Compile Include="../../../launcher/src/Config/PerformancePolicy.cs" />
+    <Compile Include="../../../launcher/src/Save/SettingsCanonical.cs" />
+    <Compile Include="../../../launcher/src/Save/SettingsCanonical.Schema.cs" />
+    <Compile Include="../../../launcher/src/Save/SettingsWriteJournal.cs" />
+    <Compile Include="../../../launcher/src/Save/SettingsRecoveryGate.cs" />
+    <Compile Include="../../../launcher/src/Save/SettingsRawSolReader.cs" />
+    <Compile Include="../../../launcher/src/Save/DurableFileWriter.cs" />
+    <Compile Include="../../../launcher/src/Save/SaveSlotKey.cs" />
+    <Compile Include="../../../launcher/src/Save/SolFileLocator.cs" />
+    <Compile Include="../../../launcher/src/Save/ISolFileLocator.cs" />
+    <Compile Include="../../../launcher/src/Save/ISolParser.cs" />
+    <Compile Include="../../../launcher/src/Save/SolParserNative.cs" />
+    <Compile Include="../../../launcher/tests/Tasks/SettingsAuthorityTaskTests.cs" />
+    <Compile Include="../../../launcher/tests/Tasks/SettingsV2ResponseTests.cs" />
+    <Compile Include="../../../launcher/tests/Tasks/SettingsResponseParserTests.cs" />
+    <Compile Include="../../../launcher/tests/Save/SettingsCanonicalTests.cs" />
+    <Compile Include="../../../launcher/tests/Save/SettingsWriteJournalTests.cs" />
+    <Compile Include="../../../launcher/tests/Save/SettingsRecoveryGateTests.cs" />
+    <Compile Include="../../../launcher/tests/Save/SettingsRawSolReaderTests.cs" />
+    <Compile Include="PlatformSurfaces.cs" />
+    <None Include="../../../launcher/tests/xunit.runner.json" Link="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
