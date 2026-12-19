@@ -1,0 +1,2306 @@
+{
+  "schema": "cfn488-local-verification-v1",
+  "base": "9ea2a04af6b508eedc337e793954f28b1d137cc8",
+  "cloudHandOff": "34b232b959edff67726c0a8ae897cc3af2196eb5",
+  "static": {
+    "command": "python tools/cfn488/run-cloud.py",
+    "result": "passed_with_classified_baseline_failures",
+    "suites": {
+      "save-conservation": {
+        "passed": 310,
+        "failed": 0,
+        "evidence": "save-conservation.json"
+      },
+      "repair-conservation": {
+        "passed": 16,
+        "failed": 0,
+        "evidence": "repair-conservation.json"
+      },
+      "growth-lifecycle": {
+        "passed": 33,
+        "failed": 0,
+        "evidence": "growth-lifecycle.json"
+      },
+      "skill-sp-conservation": {
+        "passed": 64,
+        "failed": 0,
+        "evidence": "skill-sp-conservation.json"
+      },
+      "settings-contract": {
+        "passed": 26,
+        "failed": 0,
+        "evidence": "settings-contract.json"
+      }
+    },
+    "inputs": 73,
+    "worktreeInputFingerprint": "f08c86d4ebd9cc7bf8440d3278d8b671778702531f204579898d22b7a3902c03",
+    "scope": {
+      "scannedFiles": 100895,
+      "hitLines": 66721,
+      "roles": {
+        "data_or_configuration": 709,
+        "evidence_or_document": 325,
+        "generated_or_assembly": 140,
+        "legacy_or_archive": 193,
+        "production_candidate": 89658,
+        "test_or_fixture": 2618,
+        "tool_or_validator": 7252
+      },
+      "missingTextFiles": 0,
+      "unreadableTextFiles": 0,
+      "binaryAliasExcluded": 11,
+      "productionRootFactWrites": 60,
+      "completeMaterializedTextCoverage": true
+    },
+    "checks": [
+      {
+        "name": "complete-materialized-text-scope",
+        "passed": true
+      },
+      {
+        "name": "existing-failures-independently-classified",
+        "passed": true
+      }
+    ],
+    "sourceChecks": 10,
+    "commands": [
+      {
+        "name": "save-conservation",
+        "exitCode": 0,
+        "status": "passed"
+      },
+      {
+        "name": "repair-conservation",
+        "exitCode": 0,
+        "status": "passed"
+      },
+      {
+        "name": "growth-lifecycle",
+        "exitCode": 0,
+        "status": "passed"
+      },
+      {
+        "name": "skill-sp-conservation",
+        "exitCode": 0,
+        "status": "passed"
+      },
+      {
+        "name": "settings-contract",
+        "exitCode": 0,
+        "status": "passed"
+      },
+      {
+        "name": "balance-probe",
+        "exitCode": 0,
+        "status": "passed"
+      },
+      {
+        "name": "settings-schema",
+        "exitCode": 0,
+        "status": "passed"
+      },
+      {
+        "name": "settings-runtime",
+        "exitCode": 0,
+        "status": "passed"
+      },
+      {
+        "name": "module-generate",
+        "exitCode": 0,
+        "status": "passed"
+      },
+      {
+        "name": "module-check",
+        "exitCode": 0,
+        "status": "passed"
+      },
+      {
+        "name": "module-api-tests",
+        "exitCode": 0,
+        "status": "passed"
+      },
+      {
+        "name": "boot-assembly",
+        "exitCode": 0,
+        "status": "passed"
+      },
+      {
+        "name": "bom",
+        "exitCode": 0,
+        "status": "passed"
+      },
+      {
+        "name": "resource-ready",
+        "exitCode": 0,
+        "status": "passed"
+      },
+      {
+        "name": "resource-failure",
+        "exitCode": 0,
+        "status": "passed"
+      },
+      {
+        "name": "initial-ready",
+        "exitCode": 0,
+        "status": "passed"
+      },
+      {
+        "name": "clean-unblock",
+        "exitCode": 0,
+        "status": "passed"
+      },
+      {
+        "name": "write-checker-tests",
+        "exitCode": 0,
+        "status": "passed"
+      },
+      {
+        "name": "write-owners",
+        "exitCode": 0,
+        "status": "passed"
+      },
+      {
+        "name": "stage-entry",
+        "exitCode": 0,
+        "status": "passed"
+      },
+      {
+        "name": "legacy-ui-reachability",
+        "exitCode": 0,
+        "status": "passed"
+      },
+      {
+        "name": "documentation",
+        "exitCode": 1,
+        "status": "pre_existing_failure"
+      },
+      {
+        "name": "existing-gate-classification",
+        "exitCode": 0,
+        "status": "passed"
+      },
+      {
+        "name": "full-growth-inventory",
+        "exitCode": 0,
+        "status": "passed"
+      },
+      {
+        "name": "diff-check",
+        "exitCode": 0,
+        "status": "passed"
+      }
+    ],
+    "existing": {
+      "baselineErrorCount": 83,
+      "currentErrorCount": 83,
+      "addedApiCalls": 0,
+      "removedApiCalls": 0
+    },
+    "document": "- broken local markdown link: aigis-amon-dot-unpack.md [.workbuddy/memory/MEMORY.md:20]",
+    "settingsPanel": 29,
+    "edgeVisual": 218,
+    "kshop": 168,
+    "contracts": {
+      "total": 73,
+      "passed": 73,
+      "failed": 0
+    },
+    "repairTests": 60,
+    "tsc": true
+  },
+  "launcher": {
+    "total": 9983,
+    "passed": 9937,
+    "failed": 0,
+    "error": 0,
+    "timeout": 0,
+    "skipped": 46,
+    "trxSha256": "8c1e692dba779f76de906715e32e652609a495a47daefb8f623a9a62a6c1dbd8"
+  },
+  "build": {
+    "sourceSnapshotId": "c87e866ac4037c431e9f25e8af654834a0a3b8d3c10e45e85bc0aae679d7f90a",
+    "toolchainId": "a250fccf39fb7b243b81588d413acd922abbf5964f8f09b38045913f3172e983",
+    "validationKey": "15c9f862d908fa3067224ec3fb0f1d9e79dab035af87fad2a4cce99efafbb9c7",
+    "wallSeconds": 242.158,
+    "publishCount": 3
+  },
+  "modules": {
+    "asLoader.swf": {
+      "module": "resident",
+      "run": "20261219T042737Z-e5a7346963454001ba1e2d67ebe621d5",
+      "sha256": "245921e4d5f441d0bd6198f78dbd1f9f0b3b1dc3533cf83444616e625ec529a8",
+      "buildKey": "774fa538868e3217e9f677232749af21e4dc031515e46ee4d5d4574db89c1cd3",
+      "compilerErrors": 0,
+      "compilerWarnings": 0,
+      "retry32K": 0
+    },
+    "asLoaderShared.swf": {
+      "module": "shared",
+      "run": "20261219T042737Z-e5a7346963454001ba1e2d67ebe621d5",
+      "sha256": "69c79fbd129205f5045f4058b75d4e63f510635f6cad7b70dd9703d8160c4c74",
+      "buildKey": "d997cf3e03b55e3b750b7fc20dd4dd5d10a4b03e7b862cdccec07ddd0a5e050e",
+      "compilerErrors": 0,
+      "compilerWarnings": 0,
+      "retry32K": 0
+    },
+    "asLoaderLogic.swf": {
+      "module": "boot",
+      "run": "20261219T042737Z-e5a7346963454001ba1e2d67ebe621d5",
+      "sha256": "a287943b621cc33084ced98b7e48dfd11631e989e1bb9d0dd39062e7f49b2a7a",
+      "buildKey": "c115599f7ece8d2e295082909130ace34e2eb0d46cd698e512e81f0cd781e131",
+      "compilerErrors": 0,
+      "compilerWarnings": 0,
+      "retry32K": 0
+    }
+  },
+  "ownership": {
+    "errors": [],
+    "files": 840,
+    "parsed": 0,
+    "cacheHits": 840,
+    "loaderClasses": 832,
+    "closureChecked": true,
+    "policy": "production",
+    "milliseconds": 4035.2767
+  },
+  "inheritance": {
+    "schema": "cf7-as2-inheritance-order.v1",
+    "classDefinitions": 832,
+    "inheritanceEdges": 113,
+    "errors": []
+  },
+  "runtime": {
+    "coreSha256": "DB6CB8C9185215B96BE80F7F11D2D7F9B5B157C553BCECC61CE0294EED560325",
+    "buildIdentity": "AEE2DF07562E63DFECF5CA2A12207514BBCE3ABDBCB79F4146EE7A990BDA8EF3",
+    "payloadClosure": "CB5FF973E834FC2F4500F1A620339D9EB35D17080BFCC59D45261CCF39930B70",
+    "appHostSha256": "3988b5f22f00880270bb2b8329f2e690c623887e6e0767483ae2d0ebf11621fe"
+  },
+  "web": {
+    "launcher/web/modules/settings-panel.js": "aa039c8fd7aab58dbc99d14139fa7077d6e0e67807f2a3dcc04d928a724210a0",
+    "launcher/web/modules/settings-runtime.js": "da056a4b80c5c5896bcbc5b460c5cbdfe1e4f66274cbe6bb8a3313f76e5b3e51"
+  },
+  "native": {
+    "save-storage": {
+      "exit": 0,
+      "compilerErrors": 0,
+      "compilerWarnings": 0,
+      "scratchRestored": true,
+      "traceSha256": "a78af24a27d4ab71415ab5428c0575ca00c800d4a83c3870ff5dde1b04a8ed9c",
+      "outputSha256": "679911143e3d9962c1ba3c98fcb403d18ad38bb266106d113f37e1091eb54498",
+      "swfSha256": "ADAC8743D4E94DBFDAB2C1BF31223BBD80067DFC778BC1D977088CD898A84821",
+      "nonce": "2c68166e40034f1c90e6eb38c68dab60",
+      "counts": {
+        "SaveManagerTest": 562
+      }
+    },
+    "cf6-level-cap": {
+      "exit": 0,
+      "compilerErrors": 0,
+      "compilerWarnings": 0,
+      "scratchRestored": true,
+      "traceSha256": "0560f1d1528cb0a78a2669ece2cefb815406c172caffebe8f92baea2a4ddc500",
+      "outputSha256": "3f16fd3c73883be270afbaa20db888afa78c28815d3462eafe08d28190416533",
+      "swfSha256": "3B700CA3C8E4B4C7AEF761937184F5D21F0F1AB9F805F65303EB3EEB9500FD06",
+      "nonce": "d55848ec5db14835ab899709a6e711eb",
+      "counts": {
+        "Cf6LevelCapTest": 66
+      }
+    },
+    "settings-components": {
+      "exit": 0,
+      "compilerErrors": 0,
+      "compilerWarnings": 0,
+      "scratchRestored": true,
+      "traceSha256": "bf4485e43c16b7d1ae07fd962467a77f9328a4a262748fc48790e208f23a5d77",
+      "outputSha256": "bb156116a4122d888c12ebec94f5f1791d357e6e62cc4706d3ae3e6986776f15",
+      "swfSha256": "7B010EC5AE665D65EE724E6866FE7AA56F6464B3E4281925FBF289B5D29BFE2A",
+      "nonce": "a85c315b496948f4a6a56513055ab6bf",
+      "counts": {
+        "GameSettingsPanelServiceTest": 58,
+        "GaragePurchasePanelServiceTest": 55,
+        "GymTrainingPanelServiceTest": 63,
+        "SettingsAuthorityComponentTest": 23
+      }
+    },
+    "settings-authority-model": {
+      "exit": 0,
+      "compilerErrors": 0,
+      "compilerWarnings": 0,
+      "scratchRestored": true,
+      "traceSha256": "1b8e2a899120ddb4a09d73d523c10f4b0dcee05c4398cd8796fb84bef1835de1",
+      "outputSha256": "caea4beaada10ed70bf245fc96a989c753a8e7d7947a2a6d18ec2ebc42318301",
+      "swfSha256": "A59A62317CF7F511AA413E8A2F5A4D6DCB93F7A76549B9CB8052D628DFD3B203",
+      "nonce": "976793d845074b0e805e07a2969b47c9",
+      "counts": {
+        "SettingsAuthorityModelTest": 26
+      }
+    },
+    "resource-transfer": {
+      "exit": 0,
+      "compilerErrors": 0,
+      "compilerWarnings": 0,
+      "scratchRestored": true,
+      "traceSha256": "7a13441a44ea92fd5a4459c7a47731be842e57a1443eb0915768c94a9ed55ecf",
+      "outputSha256": "a504aa78ee6d4669f67573b3ecd1ae315aa670b425233961f2c9c8c7f1f5ba89",
+      "swfSha256": "404CF83F39CB7DD4DC5ABB95C477363EC0FDC7E88DED53D3625C139B3B0EE121",
+      "nonce": "9fde409b51b14feeadb7cc91a1bbc149",
+      "counts": {
+        "MeridianGetterRegistrationTest": 8,
+        "EquipmentInventoryTest": 28,
+        "InventoryPanelServiceTest": 198,
+        "CharacterBuildTransactionSpikeTest": 19,
+        "RuntimeEquipmentProjectionTest": 36,
+        "CharacterBuildServiceTest": 244,
+        "PlayerInfoProviderTest": 29,
+        "PlayerStatProjectionTest": 136,
+        "MeridianPanelServiceTest": 26,
+        "PlayerStatRefreshCoordinatorTest": 25,
+        "PlayerStatProductionAdapterTest": 25,
+        "PlayerStatLifecycleTest": 75,
+        "PlayerResourceTransferTest": 110,
+        "PlayerResourceTransferBridgeTest": 100,
+        "SaveManagerTest": 562
+      }
+    },
+    "cf6-type61": {
+      "exit": 0,
+      "compilerErrors": 0,
+      "compilerWarnings": 0,
+      "scratchRestored": true,
+      "traceSha256": "2658277b54852aa0f0ba13656e5451591422a87314b0988d30073d7f945516d5",
+      "outputSha256": "06d4f925689092cf5008e95f977de3c8f9ddefa05e5ffe8671a2b0b7c3172f03",
+      "swfSha256": "D3762CDF41D61730A95C114C380AEB55A424EE243DB5C2C3D7828BF4A2FCF72C",
+      "nonce": "1dd593031d5d476cab9469fbfa943891",
+      "counts": {
+        "Cf6Type61ServiceTest": 126
+      }
+    },
+    "reward-stash": {
+      "exit": 0,
+      "compilerErrors": 0,
+      "compilerWarnings": 0,
+      "scratchRestored": true,
+      "traceSha256": "18359d7e10fa2b2310c4b36573ff4b3d7762d2d05bdd44a506d0ae3ba0097508",
+      "outputSha256": "f844fb52d9f2bc1f0b3d93e967dcc96f547c0ec1dc73e0147269f6dd34defcfc",
+      "swfSha256": "FACAE2B5DD05EC936680599B542AE052702F99387F91DBACE23BC82919468721",
+      "nonce": "438b4ecc41a448b6a9ddb54fa45d468f",
+      "counts": {
+        "RewardStashServiceTest": 198
+      }
+    },
+    "settings": {
+      "exit": 0,
+      "compilerErrors": 0,
+      "compilerWarnings": 0,
+      "scratchRestored": true,
+      "traceSha256": "d683b63fbc4a4d69aebe9225b0190d0044659d29486c333c90ad551cbf8785f7",
+      "outputSha256": "940ad9081988a2734e9e653c0283817a147cb399f29d490a64508a39ba001872",
+      "swfSha256": "303B69B774AC8FD3E1D2CD6142C0088804D9D7D67937782F0DF7E45872E32F01",
+      "nonce": "37d8743d846b47f9aff8221471186407",
+      "counts": {
+        "GameSettingsPanelServiceTest": 58
+      }
+    },
+    "player-manual-input": {
+      "exit": 0,
+      "compilerErrors": 0,
+      "compilerWarnings": 0,
+      "scratchRestored": true,
+      "traceSha256": "db27a37f73ea2e29935a5af2b15a28e032a4a6f52b6b1dda931f48d94cff7329",
+      "outputSha256": "90613478c63580ce851e041e553a000746bffc756aaab217e2ba4ed5e8206fbd",
+      "swfSha256": "C31760D55207D5252D4B78531591EDC9BA20A63512E2F6103D380E62FB6E20A6",
+      "nonce": "ccca4b29a9fe4054a4b0139e3e7abd85",
+      "counts": {
+        "LongGunSubWeaponCoreTest": 974,
+        "PistolRecoilCoreTest": 62,
+        "ManualCooldownServiceTest": 57,
+        "DrugInputServiceTest": 58,
+        "KeyManagerMigrationTest": 14
+      }
+    },
+    "settings-sol-boundary": {
+      "exit": 0,
+      "compilerErrors": 0,
+      "compilerWarnings": 0,
+      "scratchRestored": true,
+      "traceSha256": "5b0de43b7c2114410c14a84c6450f0266e463d66c077db85f3ffd27a58f02f8a",
+      "outputSha256": "62768d71d612e09f683cd0792d6e1edcbecb9c798c0066f1e5d0db19841cbec6",
+      "swfSha256": "54E927E2F59900D0331E7B9C2EA7679EBE0927154E5065FF2DA278262FF53734",
+      "nonce": "98bc322ad82b4c23891875058f85b356",
+      "counts": {
+        "WeaponAmmoOwnedSolTest": 5,
+        "SettingsOwnedSolTest": 20
+      }
+    }
+  },
+  "coldRead": {
+    "currentAndOld": {
+      "status": "incompatible",
+      "originalSolSha256": "6774abda756ca839ef546f7702e6ba9cd1c12c3704101b4d575284c63d1c7f36",
+      "originalJournalSha256": "b96f5fb2a8a39c8b5b641faf12422c67c874947666d4b4a905939efb18f0523f",
+      "observedIdentities": {
+        "current": {
+          "coreSha256": "db6cb8c9185215b96be80f7f11d2d7f9b5b157c553bcecc61ce0294eed560325",
+          "nativeParserSha256": "3ac55bd6839b05090bb3c61ab28f930ed5f1ec59f6595a57fa086dc490fa8f92"
+        },
+        "older": {
+          "coreSha256": "77175f0d4f9a9d0fc90d2600726ca0003417daae2c82f415db1fafed02b98910",
+          "nativeParserSha256": "3ac55bd6839b05090bb3c61ab28f930ed5f1ec59f6595a57fa086dc490fa8f92"
+        }
+      },
+      "counts": {
+        "current": {
+          "passed": 14,
+          "failed": 0
+        },
+        "older": {
+          "passed": 3,
+          "failed": 5
+        }
+      },
+      "errors": [
+        {
+          "case": "applied-unconfirmed-exact",
+          "candidate": "older",
+          "allowed": true,
+          "rawError": "raw_projection_not_canonical",
+          "errors": [
+            "exact receipt did not retain confirmed state"
+          ]
+        },
+        {
+          "case": "unknown-exact",
+          "candidate": "older",
+          "allowed": true,
+          "rawError": "raw_projection_not_canonical",
+          "errors": [
+            "exact receipt did not retain confirmed state"
+          ]
+        },
+        {
+          "case": "confirmed-exact",
+          "candidate": "older",
+          "allowed": true,
+          "rawError": "raw_projection_not_canonical",
+          "errors": [
+            "exact receipt did not retain confirmed state"
+          ]
+        },
+        {
+          "case": "applied-unconfirmed-old-first",
+          "candidate": "older",
+          "allowed": false,
+          "rawError": "raw_projection_not_canonical",
+          "errors": [
+            "admission differs from state contract",
+            "exact receipt did not retain confirmed state"
+          ]
+        },
+        {
+          "case": "unknown-old-first",
+          "candidate": "older",
+          "allowed": false,
+          "rawError": "raw_projection_not_canonical",
+          "errors": [
+            "admission differs from state contract",
+            "exact receipt did not retain confirmed state"
+          ]
+        }
+      ]
+    },
+    "sameIdentityControl": {
+      "status": "passed",
+      "originalSolSha256": "6774abda756ca839ef546f7702e6ba9cd1c12c3704101b4d575284c63d1c7f36",
+      "originalJournalSha256": "b96f5fb2a8a39c8b5b641faf12422c67c874947666d4b4a905939efb18f0523f",
+      "observedIdentities": {
+        "current": {
+          "coreSha256": "db6cb8c9185215b96be80f7f11d2d7f9b5b157c553bcecc61ce0294eed560325",
+          "nativeParserSha256": "3ac55bd6839b05090bb3c61ab28f930ed5f1ec59f6595a57fa086dc490fa8f92"
+        },
+        "older": {
+          "coreSha256": "db6cb8c9185215b96be80f7f11d2d7f9b5b157c553bcecc61ce0294eed560325",
+          "nativeParserSha256": "3ac55bd6839b05090bb3c61ab28f930ed5f1ec59f6595a57fa086dc490fa8f92"
+        }
+      },
+      "counts": {
+        "current": {
+          "passed": 14,
+          "failed": 0
+        },
+        "older": {
+          "passed": 8,
+          "failed": 0
+        }
+      },
+      "errors": []
+    }
+  },
+  "earlier": {
+    "intermediateRuns": [
+      {
+        "run": "20261219T024537Z-26f5f6ed76df4fb286c8effcfa3c745b",
+        "modules": {
+          "resident": "4f988f8157a7bb5176f19d58a389475d5db7d7f9f724245609fe323074e00f59",
+          "shared": "898d1ad393fd377636109b89a4aa9b1ee75c4ff9b9b013c1d941a7e050055a76",
+          "boot": "7af336dbbbae44186ba38e2e2f8350a54b46e76aa188ab727d1045d461615c34"
+        }
+      },
+      {
+        "run": "20261219T030913Z-776766587979434db4ad0ce401753282",
+        "modules": {
+          "resident": "4f988f8157a7bb5176f19d58a389475d5db7d7f9f724245609fe323074e00f59",
+          "shared": "898d1ad393fd377636109b89a4aa9b1ee75c4ff9b9b013c1d941a7e050055a76",
+          "boot": "4a35db74dce7b78f89610ec1236a629bd8d4c37c10d06eed623d761c0ddbbd4c"
+        }
+      }
+    ],
+    "sessions": [
+      {
+        "case": "cold1",
+        "pid": 7060,
+        "boot": "7af336dbbbae44186ba38e2e2f8350a54b46e76aa188ab727d1045d461615c34",
+        "protected": 288,
+        "modified": 0,
+        "saved": true,
+        "cleanExit": true
+      },
+      {
+        "case": "cold2",
+        "pid": 30764,
+        "boot": "7af336dbbbae44186ba38e2e2f8350a54b46e76aa188ab727d1045d461615c34",
+        "protected": 288,
+        "modified": 0,
+        "saved": true,
+        "cleanExit": true
+      },
+      {
+        "case": "rock1",
+        "pid": 30548,
+        "boot": "4a35db74dce7b78f89610ec1236a629bd8d4c37c10d06eed623d761c0ddbbd4c",
+        "protected": 288,
+        "modified": 0,
+        "saved": true,
+        "cleanExit": true
+      },
+      {
+        "case": "amon1",
+        "pid": 38368,
+        "boot": "4a35db74dce7b78f89610ec1236a629bd8d4c37c10d06eed623d761c0ddbbd4c",
+        "protected": 288,
+        "modified": 0,
+        "saved": true,
+        "cleanExit": true
+      },
+      {
+        "case": "instant1",
+        "pid": 40608,
+        "boot": "4a35db74dce7b78f89610ec1236a629bd8d4c37c10d06eed623d761c0ddbbd4c",
+        "protected": 288,
+        "modified": 0,
+        "saved": true,
+        "cleanExit": true
+      },
+      {
+        "case": "challenge1",
+        "pid": 36564,
+        "boot": "4a35db74dce7b78f89610ec1236a629bd8d4c37c10d06eed623d761c0ddbbd4c",
+        "protected": 288,
+        "modified": 0,
+        "saved": true,
+        "cleanExit": true
+      },
+      {
+        "case": "pending1",
+        "pid": 11684,
+        "boot": "4a35db74dce7b78f89610ec1236a629bd8d4c37c10d06eed623d761c0ddbbd4c",
+        "protected": 288,
+        "modified": 0,
+        "saved": true,
+        "cleanExit": true
+      },
+      {
+        "case": "pending2",
+        "pid": 37152,
+        "boot": "4a35db74dce7b78f89610ec1236a629bd8d4c37c10d06eed623d761c0ddbbd4c",
+        "protected": 288,
+        "modified": 0,
+        "saved": true,
+        "cleanExit": true
+      },
+      {
+        "case": "pending3",
+        "pid": 40876,
+        "boot": "4a35db74dce7b78f89610ec1236a629bd8d4c37c10d06eed623d761c0ddbbd4c",
+        "protected": 288,
+        "modified": 0,
+        "saved": true,
+        "cleanExit": true
+      },
+      {
+        "case": "boss1",
+        "pid": 34768,
+        "boot": "4a35db74dce7b78f89610ec1236a629bd8d4c37c10d06eed623d761c0ddbbd4c",
+        "protected": 288,
+        "modified": 0,
+        "saved": true,
+        "cleanExit": true
+      },
+      {
+        "case": "boss2",
+        "pid": 35788,
+        "boot": "4a35db74dce7b78f89610ec1236a629bd8d4c37c10d06eed623d761c0ddbbd4c",
+        "protected": 288,
+        "modified": 0,
+        "saved": true,
+        "cleanExit": true
+      }
+    ],
+    "frames": {
+      "rock1": [
+        {
+          "frame": 109,
+          "level": 40,
+          "actorLevel": 40,
+          "xp": 33277900,
+          "sp": 123,
+          "worth": 40000,
+          "start": 30075233,
+          "end": 33280500,
+          "policy": "immediate",
+          "deferred": false,
+          "actor": -1642,
+          "world": -1721,
+          "body": -1722,
+          "manager": -1723,
+          "dispatcher": -1724,
+          "effects": {
+            "libra": false
+          },
+          "blade": "光刀狮子"
+        },
+        {
+          "frame": 337,
+          "level": 40,
+          "actorLevel": 40,
+          "xp": 33277900,
+          "sp": 123,
+          "worth": 40000,
+          "start": 30075233,
+          "end": 33280500,
+          "policy": "immediate",
+          "deferred": false,
+          "actor": -1642,
+          "world": -1721,
+          "body": -1722,
+          "manager": -1723,
+          "dispatcher": -1724,
+          "effects": {
+            "libra": false
+          },
+          "blade": "光刀狮子"
+        },
+        {
+          "frame": 375,
+          "level": 40,
+          "actorLevel": 40,
+          "xp": 33277900,
+          "sp": 123,
+          "worth": 40000,
+          "start": 30075233,
+          "end": 33280500,
+          "policy": "immediate",
+          "deferred": false,
+          "actor": -1642,
+          "world": -1721,
+          "body": -1722,
+          "manager": -1723,
+          "dispatcher": -1724,
+          "effects": {
+            "libra": false
+          },
+          "blade": "光刀狮子"
+        },
+        {
+          "frame": 607,
+          "level": 40,
+          "actorLevel": 40,
+          "xp": 33277900,
+          "sp": 123,
+          "worth": 40000,
+          "start": 30075233,
+          "end": 33280500,
+          "policy": "transition",
+          "deferred": false,
+          "actor": -1642,
+          "world": -1721,
+          "body": -1722,
+          "manager": -1723,
+          "dispatcher": -1724,
+          "effects": {
+            "libra": false
+          },
+          "blade": "光刀狮子"
+        },
+        {
+          "frame": 2734,
+          "subStage": 0,
+          "level": 40,
+          "actorLevel": 40,
+          "xp": 33279667,
+          "sp": 123,
+          "worth": 40000,
+          "start": 30075233,
+          "end": 33280500,
+          "policy": "transition",
+          "deferred": true,
+          "actor": -1856,
+          "world": -1928,
+          "body": -1929,
+          "manager": -1930,
+          "dispatcher": -1931,
+          "effects": {
+            "libra": false,
+            "狮子之力": "28",
+            "霸体减伤_觉醒霸体": "21",
+            "霸体减伤_霸体": "24",
+            "铁布衫": "18",
+            "兴奋剂": "14"
+          },
+          "blade": "光刀狮子"
+        },
+        {
+          "frame": 2830,
+          "subStage": 0,
+          "level": 40,
+          "actorLevel": 40,
+          "xp": 33281317,
+          "sp": 123,
+          "worth": 40000,
+          "start": 30075233,
+          "end": 33280500,
+          "policy": "transition",
+          "deferred": true,
+          "actor": -1856,
+          "world": -1928,
+          "body": -1929,
+          "manager": -1930,
+          "dispatcher": -1931,
+          "effects": {
+            "libra": false,
+            "狮子之力": "28",
+            "霸体减伤_觉醒霸体": "21",
+            "霸体减伤_霸体": "24",
+            "铁布衫": "18",
+            "兴奋剂": "14"
+          },
+          "blade": "光刀狮子"
+        },
+        {
+          "frame": 5741,
+          "subStage": 0,
+          "level": 40,
+          "actorLevel": 40,
+          "xp": 33293105,
+          "sp": 123,
+          "worth": 40000,
+          "start": 30075233,
+          "end": 33280500,
+          "policy": "transition",
+          "deferred": true,
+          "actor": -1856,
+          "world": -1928,
+          "body": -1929,
+          "manager": -1930,
+          "dispatcher": -1931,
+          "effects": {
+            "libra": false,
+            "狮子之力": "28",
+            "霸体减伤_觉醒霸体": "21",
+            "铁布衫": "18",
+            "兴奋剂": "14"
+          },
+          "blade": "光刀狮子"
+        },
+        {
+          "frame": 5823,
+          "subStage": 1,
+          "level": 41,
+          "actorLevel": 41,
+          "xp": 33293105,
+          "sp": 193,
+          "worth": 41000,
+          "start": 33280500,
+          "end": 36735393,
+          "policy": "transition",
+          "deferred": true,
+          "actor": -3060,
+          "world": -3128,
+          "body": -3129,
+          "manager": -3130,
+          "dispatcher": -3131,
+          "effects": {
+            "libra": false
+          },
+          "blade": "光刀狮子"
+        }
+      ],
+      "instant1": [
+        {
+          "frame": 1129,
+          "subStage": 0,
+          "level": 40,
+          "actorLevel": 40,
+          "xp": 33280018,
+          "sp": 123,
+          "worth": 40000,
+          "start": 30075233,
+          "end": 33280500,
+          "policy": "immediate",
+          "deferred": false,
+          "actor": -1806,
+          "world": -1881,
+          "body": -1882,
+          "manager": -1883,
+          "dispatcher": -1884,
+          "effects": {
+            "libra": true,
+            "霸体减伤_觉醒霸体": "21",
+            "霸体减伤_霸体": "24",
+            "铁布衫": "18",
+            "兴奋剂": "14"
+          },
+          "blade": "光剑天秤"
+        },
+        {
+          "frame": 1238,
+          "subStage": 0,
+          "level": 41,
+          "actorLevel": 41,
+          "xp": 33280841,
+          "sp": 193,
+          "worth": 41000,
+          "start": 33280500,
+          "end": 36735393,
+          "policy": "immediate",
+          "deferred": false,
+          "actor": -1806,
+          "world": -1881,
+          "body": -2321,
+          "manager": -2322,
+          "dispatcher": -2323,
+          "effects": {
+            "libra": true
+          },
+          "blade": "光剑天秤"
+        }
+      ],
+      "amon1": [
+        {
+          "frame": 156,
+          "level": 40,
+          "actorLevel": 40,
+          "xp": 33280499,
+          "sp": 123,
+          "worth": 40000,
+          "start": 30075233,
+          "end": 33280500,
+          "policy": "transition",
+          "deferred": false,
+          "actor": -1647,
+          "world": -1729,
+          "body": -1730,
+          "manager": -1731,
+          "dispatcher": -1732,
+          "effects": {
+            "libra": false,
+            "铁布衫": "12",
+            "兴奋剂": "8"
+          },
+          "blade": "光剑天秤"
+        },
+        {
+          "frame": 680,
+          "level": 40,
+          "actorLevel": 40,
+          "xp": 33280499,
+          "sp": 123,
+          "worth": 40000,
+          "start": 30075233,
+          "end": 33280500,
+          "policy": "transition",
+          "deferred": false,
+          "actor": -1647,
+          "world": -1729,
+          "body": -1730,
+          "manager": -1731,
+          "dispatcher": -1732,
+          "effects": {
+            "libra": false,
+            "铁布衫": "12",
+            "兴奋剂": "8"
+          },
+          "blade": "光剑天秤"
+        },
+        {
+          "frame": 3092,
+          "subStage": 0,
+          "level": 40,
+          "actorLevel": 40,
+          "xp": 33280499,
+          "sp": 123,
+          "worth": 40000,
+          "start": 30075233,
+          "end": 33280500,
+          "policy": "transition",
+          "deferred": true,
+          "actor": -1872,
+          "world": -1984,
+          "body": -1985,
+          "manager": -1986,
+          "dispatcher": -1987,
+          "effects": {
+            "libra": true,
+            "霸体减伤_觉醒霸体": "49",
+            "铁布衫": "60",
+            "兴奋剂": "64"
+          },
+          "blade": "光剑天秤"
+        }
+      ],
+      "boss1": [
+        {
+          "frame": 1400,
+          "subStage": 0,
+          "level": 40,
+          "actorLevel": 40,
+          "xp": 33280499,
+          "sp": 123,
+          "worth": 40000,
+          "start": 30075233,
+          "end": 33280500,
+          "policy": "transition",
+          "deferred": true,
+          "actor": -1817,
+          "world": -1931,
+          "body": -1932,
+          "manager": -1933,
+          "dispatcher": -1934,
+          "effects": {
+            "libra": true,
+            "霸体减伤_觉醒霸体": "18",
+            "兴奋剂": "14"
+          },
+          "blade": "光剑天秤"
+        },
+        {
+          "frame": 1454,
+          "subStage": 0,
+          "level": 40,
+          "actorLevel": 40,
+          "xp": 33580499,
+          "sp": 123,
+          "worth": 40000,
+          "start": 30075233,
+          "end": 33280500,
+          "policy": "transition",
+          "deferred": true,
+          "actor": -1817,
+          "world": -1931,
+          "body": -1932,
+          "manager": -1933,
+          "dispatcher": -1934,
+          "effects": {
+            "libra": true,
+            "霸体减伤_觉醒霸体": "18",
+            "兴奋剂": "14"
+          },
+          "blade": "光剑天秤"
+        },
+        {
+          "frame": 1553,
+          "subStage": 0,
+          "level": 40,
+          "actorLevel": 40,
+          "xp": 33880499,
+          "sp": 123,
+          "worth": 40000,
+          "start": 30075233,
+          "end": 33280500,
+          "policy": "transition",
+          "deferred": true,
+          "actor": -1817,
+          "world": -1931,
+          "body": -1932,
+          "manager": -1933,
+          "dispatcher": -1934,
+          "effects": {
+            "libra": true,
+            "霸体减伤_觉醒霸体": "18",
+            "兴奋剂": "14"
+          },
+          "blade": "光剑天秤"
+        },
+        {
+          "frame": 1788,
+          "subStage": 0,
+          "level": 40,
+          "actorLevel": 40,
+          "xp": 33880499,
+          "sp": 123,
+          "worth": 40000,
+          "start": 30075233,
+          "end": 33280500,
+          "policy": "transition",
+          "deferred": true,
+          "actor": -1817,
+          "world": -1931,
+          "body": -1932,
+          "manager": -1933,
+          "dispatcher": -1934,
+          "effects": {
+            "libra": true,
+            "霸体减伤_觉醒霸体": "18",
+            "兴奋剂": "14"
+          },
+          "blade": "光剑天秤"
+        }
+      ],
+      "boss2": [
+        {
+          "frame": 110,
+          "level": 41,
+          "actorLevel": 41,
+          "xp": 33880499,
+          "sp": 193,
+          "worth": 41000,
+          "start": 33280500,
+          "end": 36735393,
+          "policy": "transition",
+          "deferred": false,
+          "actor": -1648,
+          "world": -1730,
+          "body": -1731,
+          "manager": -1732,
+          "dispatcher": -1733,
+          "effects": {
+            "libra": true
+          },
+          "blade": "光剑天秤"
+        }
+      ],
+      "challenge1": [
+        {
+          "frame": 1128,
+          "subStage": 0,
+          "level": 40,
+          "actorLevel": 40,
+          "xp": 33280499,
+          "sp": 123,
+          "worth": 40000,
+          "start": 30075233,
+          "end": 33280500,
+          "policy": "transition",
+          "deferred": false,
+          "actor": -1861,
+          "world": -1925,
+          "body": -1926,
+          "manager": -1927,
+          "dispatcher": -1928,
+          "effects": {
+            "libra": false
+          },
+          "blade": "光刀狮子"
+        },
+        {
+          "frame": 1365,
+          "subStage": 0,
+          "level": 41,
+          "actorLevel": 41,
+          "xp": 33280793,
+          "sp": 138,
+          "worth": 41000,
+          "start": 33280500,
+          "end": 36735393,
+          "policy": "transition",
+          "deferred": false,
+          "actor": -1861,
+          "world": -1925,
+          "body": -2090,
+          "manager": -2091,
+          "dispatcher": -2092,
+          "effects": {
+            "libra": false
+          },
+          "blade": "光刀狮子"
+        }
+      ],
+      "pending1": [
+        {
+          "frame": 690,
+          "subStage": 0,
+          "level": 40,
+          "actorLevel": 40,
+          "xp": 33282266,
+          "sp": 123,
+          "worth": 40000,
+          "start": 30075233,
+          "end": 33280500,
+          "policy": "transition",
+          "deferred": true,
+          "actor": -1802,
+          "world": -1876,
+          "body": -1877,
+          "manager": -1878,
+          "dispatcher": -1879,
+          "effects": {
+            "libra": false,
+            "狮子之力": "25",
+            "霸体减伤_觉醒霸体": "21",
+            "霸体减伤_霸体": "29",
+            "铁布衫": "18",
+            "兴奋剂": "14"
+          },
+          "blade": "光刀狮子"
+        }
+      ],
+      "pending2": [
+        {
+          "frame": 110,
+          "level": 41,
+          "actorLevel": 41,
+          "xp": 33282266,
+          "sp": 193,
+          "worth": 41000,
+          "start": 33280500,
+          "end": 36735393,
+          "policy": "transition",
+          "deferred": false,
+          "actor": -1644,
+          "world": -1722,
+          "body": -1723,
+          "manager": -1724,
+          "dispatcher": -1725,
+          "effects": {
+            "libra": false
+          },
+          "blade": "光刀狮子"
+        }
+      ],
+      "pending3": [
+        {
+          "frame": 109,
+          "level": 41,
+          "actorLevel": 41,
+          "xp": 33282266,
+          "sp": 193,
+          "worth": 41000,
+          "start": 33280500,
+          "end": 36735393,
+          "policy": "transition",
+          "deferred": false,
+          "actor": -1642,
+          "world": -1719,
+          "body": -1720,
+          "manager": -1721,
+          "dispatcher": -1722,
+          "effects": {
+            "libra": false
+          },
+          "blade": "光刀狮子"
+        }
+      ],
+      "cold1": [
+        {
+          "frame": 108,
+          "level": 42,
+          "actorLevel": 42,
+          "xp": 40000000,
+          "sp": 263,
+          "worth": 42000,
+          "start": 36735393,
+          "end": 40452548,
+          "policy": "transition",
+          "deferred": false,
+          "actor": -1643,
+          "world": -1721,
+          "body": -1722,
+          "manager": -1723,
+          "dispatcher": -1724,
+          "effects": {
+            "libra": false
+          },
+          "blade": "光刀狮子"
+        }
+      ],
+      "cold2": [
+        {
+          "frame": 109,
+          "level": 42,
+          "actorLevel": 42,
+          "xp": 40007581,
+          "sp": 263,
+          "worth": 42000,
+          "start": 36735393,
+          "end": 40452548,
+          "policy": "transition",
+          "deferred": false,
+          "actor": -1642,
+          "world": -1720,
+          "body": -1721,
+          "manager": -1722,
+          "dispatcher": -1723,
+          "effects": {
+            "libra": false
+          },
+          "blade": "光刀狮子"
+        }
+      ]
+    }
+  },
+  "finalSessions": [
+    {
+      "tag": "e2e4",
+      "pid": 19624,
+      "utc": "2026-12-19T04:34:55.155Z",
+      "case": "courtyard",
+      "start": {
+        "level": 40,
+        "xp": 33277900,
+        "sp": 123,
+        "worth": 40000,
+        "policy": null,
+        "hash": "4b0a700995aee444e4d2a1b429189e5e862016c323f5341a93f1ad1fcd97c186"
+      },
+      "end": {
+        "level": 40,
+        "xp": 33277900,
+        "sp": 123,
+        "worth": 40000,
+        "policy": "transition",
+        "hash": "8dc6153e79f67f023dffe1afddedf8788324f70a50f5ac7c3fb130056b4dc4a6"
+      },
+      "cleanExit": true,
+      "shadowConfirmed": true,
+      "guard": {
+        "ok": true,
+        "count": 292,
+        "violations": 0
+      },
+      "frames": [
+        {
+          "key": "first",
+          "frame": 108,
+          "scene": "",
+          "level": 40,
+          "actorLevel": 40,
+          "xp": 33277900,
+          "sp": 123,
+          "worth": 40000,
+          "start": 30075233,
+          "end": 33280500,
+          "policy": "immediate",
+          "deferred": false,
+          "actor": -1641,
+          "world": -1719,
+          "body": -1720,
+          "manager": -1721,
+          "dispatcher": -1722,
+          "effects": {
+            "libra": false
+          },
+          "blade": "光刀狮子"
+        },
+        {
+          "key": "rejected #level:1.5",
+          "frame": 186,
+          "scene": "",
+          "level": 40,
+          "actorLevel": 40,
+          "xp": 33277900,
+          "sp": 123,
+          "worth": 40000,
+          "start": 30075233,
+          "end": 33280500,
+          "policy": "immediate",
+          "deferred": false,
+          "actor": -1641,
+          "world": -1719,
+          "body": -1720,
+          "manager": -1721,
+          "dispatcher": -1722,
+          "effects": {
+            "libra": false
+          },
+          "blade": "光刀狮子"
+        },
+        {
+          "key": "rejected #sp:-1",
+          "frame": 226,
+          "scene": "",
+          "level": 40,
+          "actorLevel": 40,
+          "xp": 33277900,
+          "sp": 123,
+          "worth": 40000,
+          "start": 30075233,
+          "end": 33280500,
+          "policy": "immediate",
+          "deferred": false,
+          "actor": -1641,
+          "world": -1719,
+          "body": -1720,
+          "manager": -1721,
+          "dispatcher": -1722,
+          "effects": {
+            "libra": false
+          },
+          "blade": "光刀狮子"
+        }
+      ]
+    },
+    {
+      "tag": "e2e5",
+      "pid": 38332,
+      "utc": "2026-12-19T04:36:01.131Z",
+      "case": "courtyard",
+      "start": {
+        "level": 40,
+        "xp": 33277900,
+        "sp": 123,
+        "worth": 40000,
+        "policy": null,
+        "hash": "e452c700b47d5ca267a69fe35d14296e082b0f045583d7c0dc860dbded15bc9a"
+      },
+      "end": {
+        "level": 41,
+        "xp": 33293105,
+        "sp": 193,
+        "worth": 41000,
+        "policy": "transition",
+        "hash": "c6be103e0eed61f8f0df4b105d2c89828ee89e4eaa92ee521f273270b186b878"
+      },
+      "cleanExit": true,
+      "shadowConfirmed": true,
+      "guard": {
+        "ok": true,
+        "count": 292,
+        "violations": 0
+      },
+      "frames": [
+        {
+          "key": "first",
+          "frame": 107,
+          "scene": "",
+          "level": 40,
+          "actorLevel": 40,
+          "xp": 33277900,
+          "sp": 123,
+          "worth": 40000,
+          "start": 30075233,
+          "end": 33280500,
+          "policy": "immediate",
+          "deferred": false,
+          "actor": -1642,
+          "world": -1719,
+          "body": -1720,
+          "manager": -1721,
+          "dispatcher": -1722,
+          "effects": {
+            "libra": false
+          },
+          "blade": "光刀狮子"
+        },
+        {
+          "key": "rejected #level:1.5",
+          "frame": 189,
+          "scene": "",
+          "level": 40,
+          "actorLevel": 40,
+          "xp": 33277900,
+          "sp": 123,
+          "worth": 40000,
+          "start": 30075233,
+          "end": 33280500,
+          "policy": "immediate",
+          "deferred": false,
+          "actor": -1642,
+          "world": -1719,
+          "body": -1720,
+          "manager": -1721,
+          "dispatcher": -1722,
+          "effects": {
+            "libra": false
+          },
+          "blade": "光刀狮子"
+        },
+        {
+          "key": "rejected #sp:-1",
+          "frame": 228,
+          "scene": "",
+          "level": 40,
+          "actorLevel": 40,
+          "xp": 33277900,
+          "sp": 123,
+          "worth": 40000,
+          "start": 30075233,
+          "end": 33280500,
+          "policy": "immediate",
+          "deferred": false,
+          "actor": -1642,
+          "world": -1719,
+          "body": -1720,
+          "manager": -1721,
+          "dispatcher": -1722,
+          "effects": {
+            "libra": false
+          },
+          "blade": "光刀狮子"
+        },
+        {
+          "key": "policyApplied",
+          "frame": 350,
+          "scene": "",
+          "level": 40,
+          "actorLevel": 40,
+          "xp": 33277900,
+          "sp": 123,
+          "worth": 40000,
+          "start": 30075233,
+          "end": 33280500,
+          "policy": "transition",
+          "deferred": false,
+          "actor": -1642,
+          "world": -1719,
+          "body": -1720,
+          "manager": -1721,
+          "dispatcher": -1722,
+          "effects": {
+            "libra": false
+          },
+          "blade": "光刀狮子"
+        },
+        {
+          "key": "entry",
+          "frame": 566,
+          "scene": "摇滚内战",
+          "level": 40,
+          "actorLevel": 40,
+          "xp": 33277900,
+          "sp": 123,
+          "worth": 40000,
+          "start": 30075233,
+          "end": 33280500,
+          "policy": "transition",
+          "deferred": true,
+          "actor": -1825,
+          "world": -1897,
+          "body": -1898,
+          "manager": -1899,
+          "dispatcher": -1900,
+          "effects": {
+            "libra": false
+          },
+          "blade": "光刀狮子"
+        },
+        {
+          "key": "beforeCross",
+          "frame": 1092,
+          "scene": "摇滚内战",
+          "level": 40,
+          "actorLevel": 40,
+          "xp": 33279667,
+          "sp": 123,
+          "worth": 40000,
+          "start": 30075233,
+          "end": 33280500,
+          "policy": "transition",
+          "deferred": true,
+          "actor": -1825,
+          "world": -1897,
+          "body": -1898,
+          "manager": -1899,
+          "dispatcher": -1900,
+          "effects": {
+            "libra": false,
+            "狮子之力": "28",
+            "霸体减伤_觉醒霸体": "21",
+            "霸体减伤_霸体": "24",
+            "铁布衫": "18",
+            "兴奋剂": "14"
+          },
+          "blade": "光刀狮子"
+        },
+        {
+          "key": "afterCross",
+          "frame": 1361,
+          "scene": "摇滚内战",
+          "level": 40,
+          "actorLevel": 40,
+          "xp": 33280724,
+          "sp": 123,
+          "worth": 40000,
+          "start": 30075233,
+          "end": 33280500,
+          "policy": "transition",
+          "deferred": true,
+          "actor": -1825,
+          "world": -1897,
+          "body": -1898,
+          "manager": -1899,
+          "dispatcher": -1900,
+          "effects": {
+            "libra": false,
+            "狮子之力": "28",
+            "霸体减伤_觉醒霸体": "21",
+            "霸体减伤_霸体": "24",
+            "铁布衫": "18",
+            "兴奋剂": "14"
+          },
+          "blade": "光刀狮子"
+        },
+        {
+          "key": "door",
+          "frame": 2430,
+          "scene": "摇滚内战",
+          "level": 40,
+          "actorLevel": 40,
+          "xp": 33293105,
+          "sp": 123,
+          "worth": 40000,
+          "start": 30075233,
+          "end": 33280500,
+          "policy": "transition",
+          "deferred": true,
+          "actor": -1825,
+          "world": -1897,
+          "body": -1898,
+          "manager": -1899,
+          "dispatcher": -1900,
+          "effects": {
+            "libra": false,
+            "狮子之力": "28",
+            "霸体减伤_觉醒霸体": "21",
+            "铁布衫": "18",
+            "兴奋剂": "14"
+          },
+          "blade": "光刀狮子"
+        },
+        {
+          "key": "newWorld",
+          "frame": 2552,
+          "scene": "摇滚内战",
+          "level": 41,
+          "actorLevel": 41,
+          "xp": 33293105,
+          "sp": 193,
+          "worth": 41000,
+          "start": 33280500,
+          "end": 36735393,
+          "policy": "transition",
+          "deferred": true,
+          "actor": -2538,
+          "world": -2595,
+          "body": -2596,
+          "manager": -2597,
+          "dispatcher": -2598,
+          "effects": {
+            "libra": false
+          },
+          "blade": "光刀狮子"
+        }
+      ]
+    },
+    {
+      "tag": "e2e5",
+      "pid": 2396,
+      "utc": "2026-12-19T04:38:09.548Z",
+      "case": "courtyard",
+      "start": {
+        "level": 41,
+        "xp": 33293105,
+        "sp": 193,
+        "worth": 41000,
+        "policy": "transition",
+        "hash": "c6be103e0eed61f8f0df4b105d2c89828ee89e4eaa92ee521f273270b186b878"
+      },
+      "end": {
+        "level": 41,
+        "xp": 33293105,
+        "sp": 193,
+        "worth": 41000,
+        "policy": "transition",
+        "hash": "6226fcd1dfbcd59332eb4fcc3ec456222da5c45791f4c6be12ca1a948a965ca3"
+      },
+      "cleanExit": true,
+      "shadowConfirmed": true,
+      "guard": {
+        "ok": true,
+        "count": 292,
+        "violations": 0
+      },
+      "frames": [
+        {
+          "key": "policyRestored",
+          "frame": 108,
+          "scene": "",
+          "level": 41,
+          "actorLevel": 41,
+          "xp": 33293105,
+          "sp": 193,
+          "worth": 41000,
+          "start": 33280500,
+          "end": 36735393,
+          "policy": "transition",
+          "deferred": false,
+          "actor": -1641,
+          "world": -1720,
+          "body": -1721,
+          "manager": -1722,
+          "dispatcher": -1723,
+          "effects": {
+            "libra": false
+          },
+          "blade": "光刀狮子"
+        }
+      ]
+    },
+    {
+      "tag": "e2e5",
+      "pid": 12012,
+      "utc": "2026-12-19T04:38:37.674Z",
+      "case": "default",
+      "start": {
+        "level": 40,
+        "xp": 33277900,
+        "sp": 123,
+        "worth": 40000,
+        "policy": null,
+        "hash": "99d41ba8cdd4420523963983d4126e4f248b8c1986f1efdcd09f2024abb57461"
+      },
+      "end": {
+        "level": 41,
+        "xp": 33280548,
+        "sp": 193,
+        "worth": 41000,
+        "policy": "immediate",
+        "hash": "1da8487afa37cfc292b5d5541f179d3a4aa721247cf2904ab8f59a27c243d909"
+      },
+      "cleanExit": true,
+      "shadowConfirmed": true,
+      "guard": {
+        "ok": true,
+        "count": 292,
+        "violations": 0
+      },
+      "frames": [
+        {
+          "key": "first",
+          "frame": 107,
+          "scene": "",
+          "level": 40,
+          "actorLevel": 40,
+          "xp": 33277900,
+          "sp": 123,
+          "worth": 40000,
+          "start": 30075233,
+          "end": 33280500,
+          "policy": "immediate",
+          "deferred": false,
+          "actor": -1641,
+          "world": -1722,
+          "body": -1723,
+          "manager": -1724,
+          "dispatcher": -1725,
+          "effects": {
+            "libra": false
+          },
+          "blade": "光剑天秤"
+        },
+        {
+          "key": "entry",
+          "frame": 287,
+          "scene": "摇滚内战",
+          "level": 40,
+          "actorLevel": 40,
+          "xp": 33277900,
+          "sp": 123,
+          "worth": 40000,
+          "start": 30075233,
+          "end": 33280500,
+          "policy": "immediate",
+          "deferred": false,
+          "actor": -1804,
+          "world": -1882,
+          "body": -1883,
+          "manager": -1884,
+          "dispatcher": -1885,
+          "effects": {
+            "libra": false
+          },
+          "blade": "光剑天秤"
+        },
+        {
+          "key": "beforeCross",
+          "frame": 784,
+          "scene": "摇滚内战",
+          "level": 40,
+          "actorLevel": 40,
+          "xp": 33279667,
+          "sp": 123,
+          "worth": 40000,
+          "start": 30075233,
+          "end": 33280500,
+          "policy": "immediate",
+          "deferred": false,
+          "actor": -1804,
+          "world": -1882,
+          "body": -1883,
+          "manager": -1884,
+          "dispatcher": -1885,
+          "effects": {
+            "libra": false,
+            "霸体减伤_觉醒霸体": "21",
+            "霸体减伤_霸体": "24",
+            "铁布衫": "18",
+            "兴奋剂": "14"
+          },
+          "blade": "光剑天秤"
+        },
+        {
+          "key": "afterCross",
+          "frame": 1161,
+          "scene": "摇滚内战",
+          "level": 41,
+          "actorLevel": 41,
+          "xp": 33280548,
+          "sp": 193,
+          "worth": 41000,
+          "start": 33280500,
+          "end": 36735393,
+          "policy": "immediate",
+          "deferred": false,
+          "actor": -1804,
+          "world": -1882,
+          "body": -2264,
+          "manager": -2265,
+          "dispatcher": -2266,
+          "effects": {
+            "libra": false
+          },
+          "blade": "光剑天秤"
+        }
+      ]
+    },
+    {
+      "tag": "e2e5",
+      "pid": 32660,
+      "utc": "2026-12-19T04:39:54.367Z",
+      "case": "multi",
+      "start": {
+        "level": 40,
+        "xp": 40000000,
+        "sp": 123,
+        "worth": 40000,
+        "policy": "transition",
+        "hash": "ce7eade2a6c2a86968520790a510c4596d814fe62bc21fc3d4eef6814898db10"
+      },
+      "end": {
+        "level": 42,
+        "xp": 40000000,
+        "sp": 263,
+        "worth": 42000,
+        "policy": "transition",
+        "hash": "88e8953fc46e8528ce24caa379d63e26847b313c951bad67048c747d80fbd13a"
+      },
+      "cleanExit": true,
+      "shadowConfirmed": true,
+      "guard": {
+        "ok": true,
+        "count": 292,
+        "violations": 0
+      },
+      "frames": [
+        {
+          "key": "multiple",
+          "frame": 107,
+          "scene": "",
+          "level": 42,
+          "actorLevel": 42,
+          "xp": 40000000,
+          "sp": 263,
+          "worth": 42000,
+          "start": 36735393,
+          "end": 40452548,
+          "policy": "transition",
+          "deferred": false,
+          "actor": -1643,
+          "world": -1721,
+          "body": -1722,
+          "manager": -1723,
+          "dispatcher": -1724,
+          "effects": {
+            "libra": false
+          },
+          "blade": "光刀狮子"
+        }
+      ]
+    },
+    {
+      "tag": "e2e5",
+      "pid": 25668,
+      "utc": "2026-12-19T04:40:22.573Z",
+      "case": "restart",
+      "start": {
+        "level": 40,
+        "xp": 33280499,
+        "sp": 123,
+        "worth": 40000,
+        "policy": "transition",
+        "hash": "46eaa5335054a7286da623de4a6ff05fa460936fc381078d6819ef345ebb0c51"
+      },
+      "end": {
+        "level": 40,
+        "xp": 33282266,
+        "sp": 123,
+        "worth": 40000,
+        "policy": "transition",
+        "hash": "dd457fc19bf1f868b7fb74bfbe6390bb6eb2914d82c706594ce9e239a02a6cb9"
+      },
+      "cleanExit": true,
+      "shadowConfirmed": true,
+      "guard": {
+        "ok": true,
+        "count": 292,
+        "violations": 0
+      },
+      "frames": [
+        {
+          "key": "entry",
+          "frame": 304,
+          "scene": "摇滚内战",
+          "level": 40,
+          "actorLevel": 40,
+          "xp": 33280499,
+          "sp": 123,
+          "worth": 40000,
+          "start": 30075233,
+          "end": 33280500,
+          "policy": "transition",
+          "deferred": true,
+          "actor": -1800,
+          "world": -1874,
+          "body": -1875,
+          "manager": -1876,
+          "dispatcher": -1877,
+          "effects": {
+            "libra": false
+          },
+          "blade": "光刀狮子"
+        },
+        {
+          "key": "leftBeforeLevelUp",
+          "frame": 785,
+          "scene": "摇滚内战",
+          "level": 40,
+          "actorLevel": 40,
+          "xp": 33282266,
+          "sp": 123,
+          "worth": 40000,
+          "start": 30075233,
+          "end": 33280500,
+          "policy": "transition",
+          "deferred": true,
+          "actor": -1800,
+          "world": -1874,
+          "body": -1875,
+          "manager": -1876,
+          "dispatcher": -1877,
+          "effects": {
+            "libra": false
+          },
+          "blade": "光刀狮子"
+        }
+      ]
+    },
+    {
+      "tag": "e2e5",
+      "pid": 24248,
+      "utc": "2026-12-19T04:41:16.189Z",
+      "case": "restart",
+      "start": {
+        "level": 40,
+        "xp": 33282266,
+        "sp": 123,
+        "worth": 40000,
+        "policy": "transition",
+        "hash": "dd457fc19bf1f868b7fb74bfbe6390bb6eb2914d82c706594ce9e239a02a6cb9"
+      },
+      "end": {
+        "level": 41,
+        "xp": 33282266,
+        "sp": 193,
+        "worth": 41000,
+        "policy": "transition",
+        "hash": "b8014b3b50754bfa4a9cecb14e71483a2b4629642ae0ebcc0c829daa8f3f907d"
+      },
+      "cleanExit": true,
+      "shadowConfirmed": true,
+      "guard": {
+        "ok": true,
+        "count": 292,
+        "violations": 0
+      },
+      "frames": [
+        {
+          "key": "resume",
+          "frame": 108,
+          "scene": "",
+          "level": 41,
+          "actorLevel": 41,
+          "xp": 33282266,
+          "sp": 193,
+          "worth": 41000,
+          "start": 33280500,
+          "end": 36735393,
+          "policy": "transition",
+          "deferred": false,
+          "actor": -1642,
+          "world": -1721,
+          "body": -1722,
+          "manager": -1723,
+          "dispatcher": -1724,
+          "effects": {
+            "libra": false
+          },
+          "blade": "光刀狮子"
+        }
+      ]
+    },
+    {
+      "tag": "e2e5",
+      "pid": 21212,
+      "utc": "2026-12-19T04:41:43.644Z",
+      "case": "restart",
+      "start": {
+        "level": 41,
+        "xp": 33282266,
+        "sp": 193,
+        "worth": 41000,
+        "policy": "transition",
+        "hash": "b8014b3b50754bfa4a9cecb14e71483a2b4629642ae0ebcc0c829daa8f3f907d"
+      },
+      "end": {
+        "level": 41,
+        "xp": 33282266,
+        "sp": 193,
+        "worth": 41000,
+        "policy": "transition",
+        "hash": "631cc7a9cd087f7da0adb0358e1e39fb542751c2fe36b6c73b2f981962965c47"
+      },
+      "cleanExit": true,
+      "shadowConfirmed": true,
+      "guard": {
+        "ok": true,
+        "count": 292,
+        "violations": 0
+      },
+      "frames": [
+        {
+          "key": "resumeAgain",
+          "frame": 108,
+          "scene": "",
+          "level": 41,
+          "actorLevel": 41,
+          "xp": 33282266,
+          "sp": 193,
+          "worth": 41000,
+          "start": 33280500,
+          "end": 36735393,
+          "policy": "transition",
+          "deferred": false,
+          "actor": -1640,
+          "world": -1718,
+          "body": -1719,
+          "manager": -1720,
+          "dispatcher": -1721,
+          "effects": {
+            "libra": false
+          },
+          "blade": "光刀狮子"
+        }
+      ]
+    },
+    {
+      "tag": "e2e5",
+      "pid": 36556,
+      "utc": "2026-12-19T04:42:12.024Z",
+      "case": "forced",
+      "start": {
+        "level": 40,
+        "xp": 33280499,
+        "sp": 123,
+        "worth": 40000,
+        "policy": "transition",
+        "hash": "dda163795e1314beaa4fe3d713003acbf46b577683928d854fe889948cba67a5"
+      },
+      "end": {
+        "level": 41,
+        "xp": 33280793,
+        "sp": 138,
+        "worth": 41000,
+        "policy": "transition",
+        "hash": "7e61a78a2d670a8b6c2ce8987f47a3d44f9a1f70a3bf97c2aa1b057c7541eb5a"
+      },
+      "cleanExit": true,
+      "shadowConfirmed": true,
+      "guard": {
+        "ok": true,
+        "count": 292,
+        "violations": 0
+      },
+      "frames": [
+        {
+          "key": "entry",
+          "frame": 325,
+          "scene": "摇滚内战",
+          "level": 40,
+          "actorLevel": 40,
+          "xp": 33280499,
+          "sp": 123,
+          "worth": 40000,
+          "start": 30075233,
+          "end": 33280500,
+          "policy": "transition",
+          "deferred": false,
+          "actor": -1802,
+          "world": -1876,
+          "body": -1877,
+          "manager": -1878,
+          "dispatcher": -1879,
+          "effects": {
+            "libra": false
+          },
+          "blade": "光刀狮子"
+        },
+        {
+          "key": "challenge",
+          "frame": 536,
+          "scene": "摇滚内战",
+          "level": 41,
+          "actorLevel": 41,
+          "xp": 33280793,
+          "sp": 138,
+          "worth": 41000,
+          "start": 33280500,
+          "end": 36735393,
+          "policy": "transition",
+          "deferred": false,
+          "actor": -1802,
+          "world": -1876,
+          "body": -2013,
+          "manager": -2014,
+          "dispatcher": -2015,
+          "effects": {
+            "libra": false
+          },
+          "blade": "光刀狮子"
+        }
+      ]
+    },
+    {
+      "tag": "e2e5",
+      "pid": 33724,
+      "utc": "2026-12-19T04:42:56.536Z",
+      "case": "amonfinal",
+      "start": {
+        "level": 40,
+        "xp": 33280499,
+        "sp": 123,
+        "worth": 40000,
+        "policy": "transition",
+        "hash": "663706b7cf3251fd70a5bca039bd74a5039ea01b6b8d4a1d11e0329c4129d1b6"
+      },
+      "end": {
+        "level": 40,
+        "xp": 33580499,
+        "sp": 123,
+        "worth": 40000,
+        "policy": "transition",
+        "hash": "236597a58c284a720c82df3d0e311fbe47512c99859ba56d50f411171394d99a"
+      },
+      "cleanExit": true,
+      "shadowConfirmed": true,
+      "guard": {
+        "ok": true,
+        "count": 292,
+        "violations": 0
+      },
+      "frames": [
+        {
+          "key": "cancel",
+          "frame": 402,
+          "scene": "",
+          "level": 40,
+          "actorLevel": 40,
+          "xp": 33280499,
+          "sp": 123,
+          "worth": 40000,
+          "start": 30075233,
+          "end": 33280500,
+          "policy": "transition",
+          "deferred": false,
+          "actor": -1640,
+          "world": -1720,
+          "body": -1721,
+          "manager": -1722,
+          "dispatcher": -1723,
+          "effects": {
+            "libra": false
+          },
+          "blade": "光剑天秤"
+        },
+        {
+          "key": "assisted",
+          "frame": 602,
+          "scene": "阿蒙Lv16",
+          "level": 40,
+          "actorLevel": 40,
+          "xp": 33280499,
+          "sp": 123,
+          "worth": 40000,
+          "start": 30075233,
+          "end": 33280500,
+          "policy": "transition",
+          "deferred": true,
+          "actor": -1822,
+          "world": -1938,
+          "body": -1939,
+          "manager": -1940,
+          "dispatcher": -1941,
+          "effects": {
+            "libra": false
+          },
+          "blade": "光剑天秤"
+        },
+        {
+          "key": "bossBefore",
+          "frame": 1376,
+          "scene": "阿蒙Lv16",
+          "level": 40,
+          "actorLevel": 40,
+          "xp": 33280499,
+          "sp": 123,
+          "worth": 40000,
+          "start": 30075233,
+          "end": 33280500,
+          "policy": "transition",
+          "deferred": true,
+          "actor": -1822,
+          "world": -1938,
+          "body": -1939,
+          "manager": -1940,
+          "dispatcher": -1941,
+          "effects": {
+            "libra": true,
+            "霸体减伤_觉醒霸体": "18",
+            "兴奋剂": "14"
+          },
+          "blade": "光剑天秤"
+        },
+        {
+          "key": "bossAfter",
+          "frame": 1388,
+          "scene": "阿蒙Lv16",
+          "level": 40,
+          "actorLevel": 40,
+          "xp": 33580499,
+          "sp": 123,
+          "worth": 40000,
+          "start": 30075233,
+          "end": 33280500,
+          "policy": "transition",
+          "deferred": true,
+          "actor": -1822,
+          "world": -1938,
+          "body": -1939,
+          "manager": -1940,
+          "dispatcher": -1941,
+          "effects": {
+            "libra": true,
+            "霸体减伤_觉醒霸体": "18",
+            "兴奋剂": "14"
+          },
+          "blade": "光剑天秤"
+        }
+      ]
+    },
+    {
+      "tag": "e2e5",
+      "pid": 40820,
+      "utc": "2026-12-19T04:44:52.770Z",
+      "case": "amonfinal",
+      "start": {
+        "level": 40,
+        "xp": 33580499,
+        "sp": 123,
+        "worth": 40000,
+        "policy": "transition",
+        "hash": "236597a58c284a720c82df3d0e311fbe47512c99859ba56d50f411171394d99a"
+      },
+      "end": {
+        "level": 41,
+        "xp": 33580499,
+        "sp": 193,
+        "worth": 41000,
+        "policy": "transition",
+        "hash": "dd9443bb592797b69925698ee6d8e3b9a31014ad3fe75b1ed8175622badfc16e"
+      },
+      "cleanExit": true,
+      "shadowConfirmed": true,
+      "guard": {
+        "ok": true,
+        "count": 292,
+        "violations": 0
+      },
+      "frames": [
+        {
+          "key": "bossResume",
+          "frame": 108,
+          "scene": "",
+          "level": 41,
+          "actorLevel": 41,
+          "xp": 33580499,
+          "sp": 193,
+          "worth": 41000,
+          "start": 33280500,
+          "end": 36735393,
+          "policy": "transition",
+          "deferred": false,
+          "actor": -1647,
+          "world": -1730,
+          "body": -1731,
+          "manager": -1732,
+          "dispatcher": -1733,
+          "effects": {
+            "libra": true
+          },
+          "blade": "光剑天秤"
+        }
+      ]
+    }
+  ],
+  "assistance": [
+    "Amon Lv16 Shura successful XP samples used in-game god before entry. No XP grant, killall or player slot.",
+    "E2E4 stopped at an early JSON assertion after the setting was applied. E2E5 checked the Flash state, saved on exit and restarted."
+  ],
+  "scope": {
+    "physicalInput": false,
+    "visualGameplayAcceptance": false,
+    "gameplay": "FP20 isolated candidate, virtual input",
+    "formalRuntime": false,
+    "steam": false
+  },
+  "sourceCommit": "b0b3ee887593fb08b93c37452d92f32fcda7c2c3",
+  "sourceTree": "4dfc64f18980c446145dacf81dd672049aef5d27",
+  "gitContentSha256": "ae53be2a6e4757151dce46e5a3ecd138c468c0ab9f2edb9056c499c7d5c2c3ae"
+}

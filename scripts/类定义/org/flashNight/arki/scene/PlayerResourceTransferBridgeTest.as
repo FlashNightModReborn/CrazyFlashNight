@@ -13,7 +13,7 @@ class org.flashNight.arki.scene.PlayerResourceTransferBridgeTest {
     private static var observedHp:Number;
     private static var observedMp:Number;
     private static var starts:Number;
-    private static var keys:Array=["gameworld","控制目标","存档系统","savePath","_saveExt","物品栏","主角被动技能","玩家信息界面","装备引用配置","敌人函数","全局健身HP加成","全局健身MP加成","全局健身空攻加成","全局健身防御加成","全局健身内力加成","经脉HP加成","经脉MP加成","经脉防御加成","经脉内力加成","等级","限制系统","难度等级","宠物信息","佣兵个数限制","佣兵是否出战信息","同伴数据","当前为战斗地图","淡出动画","新出生","鼠标","全鼠标控制","转场景记录数据","场景进入位置名","上键","下键","左键","右键"];
+    private static var keys:Array=["gameworld","控制目标","存档系统","savePath","_saveExt","物品栏","主角被动技能","玩家信息界面","装备引用配置","敌人函数","全局健身HP加成","全局健身MP加成","全局健身空攻加成","全局健身防御加成","全局健身内力加成","经脉HP加成","经脉MP加成","经脉防御加成","经脉内力加成","等级","限制系统","难度等级","宠物信息","佣兵个数限制","佣兵是否出战信息","同伴数据","当前为战斗地图","淡出动画","新出生","鼠标","全鼠标控制","转场景记录数据","场景进入位置名","上键","下键","左键","右键","GameInput","_agentHarnessActive","_agentHarnessBridge"];
     private static function check(ok:Boolean,label:String):Void {
         if(ok) passed++;else {failed++;trace("FAIL ResourceBridge "+label);}
     }
@@ -234,23 +234,29 @@ class org.flashNight.arki.scene.PlayerResourceTransferBridgeTest {
             var door:MovieClip=hitClip(world,"门1");actor.area=hitClip(actor,"area");
             probeMouse=hitClip(_root,"__resourceProbeMouse");_root.鼠标=probeMouse;
             _root.全鼠标控制=true;_root.转场景记录数据=function():Void {};
+            // 绑定真实战斗门。只在夹具里提供可控的虚拟方向键，保留原生 Key.isDown。
+            var arrow:Object={held:true,isKeyDown:function(code:Number):Boolean {return this.held && code==39;}};
+            _root.右键=39;_root.左键=37;_root.GameInput={passiveActive:false};
+            _root._agentHarnessActive=true;_root._agentHarnessBridge=arrow;
             manager.bindStageExit(world);
             var boundExit:Function=door.切换场景;
             door.被点击=true;world.允许通行=false;
             door.切换场景("出生地","wuxianguotu_1","","右");
             check(fade.__returnFadeActive===false,"closed_exit_does_not_start_fade");
-            world.允许通行=true;door.被点击=false;
+            world.允许通行=true;door.被点击=false;arrow.held=false;
             door.切换场景("出生地","wuxianguotu_1","","右");
-            check(fade.__returnFadeActive===false,"mouse_exit_requires_click");
-            // AVM1 Key.isDown 原生成员拒绝替换；四方向映射由独立源码端口回归，不伪装原生按键。
-            trace("ResourceKeyboardEvidence: source_fixture_only");
+            check(fade.__returnFadeActive===false,"open_exit_requires_direction");
             door.被点击=true;
+            door.切换场景("出生地","wuxianguotu_1","","右");
+            check(fade.__returnFadeActive===false,"legacy_mouse_click_alone_cannot_exit");
+            trace("ResourceKeyboardEvidence: agent_bridge_fixture_only");
+            arrow.held=true;
             door.切换场景("出生地","other-scene","","右");
             check(fade.__returnFadeActive===false,"exit_rejects_wrong_destination");
-            probeMouse._x=100;
-            door.切换场景("出生地","wuxianguotu_1","","右");
-            check(fade.__returnFadeActive===false,"mouse_must_hit_authored_door");
-            probeMouse._x=0;actor._x=100;
+            probeMouse._x=100;door.被点击=false;
+            door.切换场景("出生地","wuxianguotu_1","","左");
+            check(fade.__returnFadeActive===false,"wrong_arrow_does_not_exit");
+            actor._x=100;
             door.切换场景("出生地","wuxianguotu_1","","右");
             check(fade.__returnFadeActive===false,"actor_must_hit_authored_door");
             actor._x=0;actor.hp=0;
@@ -272,6 +278,9 @@ class org.flashNight.arki.scene.PlayerResourceTransferBridgeTest {
             var retryTicket:Object=SceneTransitionGuard.captureCleanup();
             check(retryTicket!==fadeTicket && PlayerSceneLifecycle.captureCleanup(retryTicket,world,0)===retryTicket,"new_arrow_attempt_after_cleanup_abort");
             PlayerSceneLifecycle.abortCleanup(retryTicket);
+            arrow.held=false;
+            _root.GameInput=saved.GameInput;_root._agentHarnessActive=saved._agentHarnessActive;
+            _root._agentHarnessBridge=saved._agentHarnessBridge;
             fade.__returnFadeActive=false;fade.跳转中=false;fade.gotoAndStop("空");
             actor.hp=900;actor.mp=0;actor.hp满血值=oldHpMax;actor.mp满血值=oldMpMax;
             _root.淡出动画={跳转帧:"wuxianguotu_1",_currentframe:5};

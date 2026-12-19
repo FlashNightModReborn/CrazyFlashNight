@@ -12,7 +12,7 @@
 | 健身 | GymTrainingPanelService | 精确 session 的 durable 确认后；save_pending 候选不可供属性、装备或转场消费 |
 | 经脉 | MeridianPanelService | 内存点亮后立即投影；save_pending 保留事实，精确保存重试不再扣币 |
 | 佣兵/战宠条件 | 原 flag 的领域 owner | 决定原独行者谓词的 flag 实际变化后；场景加载合批 |
-| 升级 | LevelUpRecovery 与任务/经验 owner | 已提交的跨级事实；一次回满、一次特效独立于可恢复投影 |
+| 升级 | LevelUpRecovery 与任务/经验 owner | 即时成长的一次恢复独立于投影；过图成长在旧体退出后只提交事实，由新体正常初始化 |
 | 读档/书中构筑/临时玩法 | SaveManager 与对应场景服务 | 真正替换输入前 reset/detach；全部新输入和身体就绪后才 bind/ready |
 
 PlayerStatRefreshCoordinator 只拥有投影水位、身份、有限恢复检查点和自己的动作屏障。它不扣费、发奖、保存、移动物品或重放领域请求。Skill 的版本、CharacterBuild 的两个 revision、SaveManager 的耐久回执各有权威，不能用 statRevision 代替。
@@ -82,6 +82,25 @@ CF6 61路线的节点成长由 `Cf6Type61Service` 在同一 `RewardStashService`
 ItemUtil 在 legacy 容器移动前调用已安装的玩家属性投影.允许遗留装备变更 Boolean 端口。端口缺失或未就绪即明确拒绝，叶层不反向装载协调器及其装备依赖；实际成功后才声明装备工作，提示音异常不能把已成功的移动伪装成未执行。
 
 快捷拾取实体先占用，再调用领域；明确拒绝才释放占用，已成功或结果未知不能重复取得。模式后续意图只能在原 owner 验证、中止旧 ticket 并预分配新 ticket 时转移到这个目标身体；任意新体不会继承旧模式回执。合法场景或身体替换后，旧成长的回满和排队回满退休，恢复只检查新体自己的数值屏障；以后新提交的等级使用新 owner。
+
+## 累计经验与可选过图成长
+
+本节按冻结 main `9ea2a04af6b508eedc337e793954f28b1d137cc8` 及 #488 候选复核。
+累计 XP 与已提交等级允许不在同一阈值区间；SaveManager 只验证有限安全整数，不按等级上/下界修改合法 XP。
+等级是自然 SP 的结算水位，独立 SP 奖励与消费保留原 owner；不从等级重建玩家 SP 余额，不增加 pendingXP。
+
+`PlayerGrowthRules` 只计算等级、自然 SP 与生效策略。普通经验入口提交事实，Task/Gym/CF6 仍拥有各自保存与回滚。
+默认 `levelUpPolicy=immediate`；普通战斗 `transition` 暂缓等级/自然 SP/活体投影，击杀收益按 XP 可达等级防止压级套利。
+装备、技能、任务、掉落资格和实战属性仍看已提交等级；同槽书中/临时角色及挑战遵循即时玩法规则与 cap。
+
+真正成功清场在旧世界退出、资源 ticket 提交后才提交待成长；捕获及提交都检查原 context/slot/generation/fade、
+Gym/技能输入门、奖励 pending 与需要写入时的 settings 恢复门。新体正常初始化，不向它交付旧 actor 的升级治疗。
+延迟模式没有局内成长回满，过图沿原 HP/MP 继承，亦不补额外回满；真正过图、换装、即时完整重建仍遵守 #448 单向退出。
+
+即时成长在保存前冻结原恢复 owner，保存后的换档/换体不能承接旧成长恢复。冷基地只在新体初始化前结算；
+保存重入改变 context/world/slot/generation 时停止旧加载栈。中途战斗恢复已有 stage gate，不当作新一次过图。
+设置切换仅改偏好，已有待成长在下一合法入口或成功清场处理。数值/恢复取舍、兼容与回退条件见
+[成长裁决](reports/CFN-488/ADR.md)；候选证据与原生状态见 [交付索引](reports/CFN-488/README.md)。
 
 ## 各域结果与恢复界面
 

@@ -1,4 +1,5 @@
 ﻿import org.flashNight.neur.Server.ServerManager;
+import org.flashNight.neur.Server.SaveSnapshotSchema;
 import org.flashNight.arki.item.itemCollection.ArrayInventory;
 import org.flashNight.arki.item.itemCollection.DrugInventory;
 import org.flashNight.arki.item.itemCollection.EquipmentInventory;
@@ -527,7 +528,6 @@ class org.flashNight.neur.Server.SaveManager {
     //     若仍因任何残留路径让 mydata 进游戏时还含 fffd, 至少给玩家 toast + launcher 留 log.
     //   - 单 session 最多跑一次 (避免每次 loadAll 都扫); 单次最多 20ms 时间预算, 超了退化为采样.
     private static var C4_SCAN_BUDGET_MS:Number = 20;
-    private static var C4_MAX_PATHS_REPORTED:Number = 16;
     private var _c4Scanned:Boolean = false;
     private var _c4WarnedOnce:Boolean = false;
 
@@ -1426,6 +1426,12 @@ class org.flashNight.neur.Server.SaveManager {
         // 组包
         var rewardPhaseStart:Number = getTimer();
         var mydata:Object = packGameState();
+        // 以即将曝光的同一份快照校验，不允许覆盖仍可读的 SOL 或未决奖励的 before。
+        if (!org.flashNight.neur.Server.SaveSnapshotSchema.validateGrowthData(mydata[0])) {
+            sm.sendServerMessage("[SaveManager.saveAll] blocked: invalid growth data");
+            FrameBroadcaster.pushUiState("sv:3");
+            return false;
+        }
         if (settingsProtocolV2()) _settingsFlushAttempt = {authority:getSettingsAuthority(),
             projection:_settingsPackedProjection, receipt:_settingsPackedReceipt, rawConfirmed:false};
         if (_rewardCandidate != null) _rewardTiming.packMs = getTimer()-rewardPhaseStart;
@@ -1672,7 +1678,13 @@ class org.flashNight.neur.Server.SaveManager {
             sm.sendServerMessage("[SaveManager.preload] launcher decision=" + decision + " source=" + src);
 
             if (decision == "snapshot" && snap != undefined) {
-                _root.mydata = snap;
+                // Host 结构校验不替代 AS2 成长域校验；失败候选仍交 loadAll 按来源恢复，
+                // 但不得先覆盖当前角色快照。
+                if (org.flashNight.neur.Server.SaveSnapshotSchema.validateGrowthData(snap[0])) {
+                    _root.mydata = snap;
+                } else {
+                    sm.sendServerMessage("[SaveManager.preload] launcher growth invalid; current snapshot preserved");
+                }
                 _bootstrapSnapshot = snap;
                 _bootstrapSnapshotSource = (src != undefined) ? src : "unknown";
                 return;
@@ -1762,6 +1774,10 @@ class org.flashNight.neur.Server.SaveManager {
             return;
         }
         if (!Cf6SoldierLootRules.acceptSaveRead(raw)) return;
+        if (!org.flashNight.neur.Server.SaveSnapshotSchema.validateGrowthData(raw[0])) {
+            sm.sendServerMessage("[SaveManager.preload] invalid growth data; original save preserved");
+            return;
+        }
         _root.mydata = raw;
 
         // 结构校验：主角储存数据必须存在
@@ -1918,6 +1934,11 @@ class org.flashNight.neur.Server.SaveManager {
         var soData:Object = so.data;
         var local:Object = soData[SAVE_KEY];
         if (!Cf6SoldierLootRules.acceptSaveRead(local)) return false;
+        // 先拒绝损坏的成长事实，不能在迁移落盘或改写旧角色上下文之后才发现。
+        if (local != undefined && !org.flashNight.neur.Server.SaveSnapshotSchema.validateGrowthData(local[0])) {
+            sm.sendServerMessage("[SaveManager.loadAll] invalid growth data; original save preserved");
+            return false;
+        }
         _root.mydata = local;
 
         // 空槽位 guard
@@ -2193,7 +2214,7 @@ class org.flashNight.neur.Server.SaveManager {
      *   resp = { success:Boolean, forced:Boolean, slot:String, cleanedSnapshot?:Object }
      *   - success && cleanedSnapshot 存在 → 用清洁版快照, validate 通过即喂 _root.mydata
      *   - success && forced=true → 用原坏档 (_bootstrapSnapshot, 已在 preload 阶段 stash).
-     *     用户已在 UI 做过二次确认, 这里不再拦截.
+     *     用户可确认文本损坏；成长资产仍须通过同一数值域校验。
      *   - success=false → 不动 mydata, 留 _repairPending=true (用户可在卡片上重试).
      */
     public function applyRepairResolved(resp:Object):Void {
@@ -2218,6 +2239,10 @@ class org.flashNight.neur.Server.SaveManager {
             // forced 路径: 用 stash 的原坏档. _bootstrapSnapshot 在 preload "repairable" 分支已存好.
             if (_bootstrapSnapshot == undefined) {
                 sm.sendServerMessage("[SaveManager.applyRepairResolved] forced but no stashed snapshot, abort");
+                return;
+            }
+            if (!org.flashNight.neur.Server.SaveSnapshotSchema.validateGrowthData(_bootstrapSnapshot[0])) {
+                sm.sendServerMessage("[SaveManager.applyRepairResolved] forced growth invalid, stay pending");
                 return;
             }
             _root.mydata = _bootstrapSnapshot;
@@ -2266,7 +2291,7 @@ class org.flashNight.neur.Server.SaveManager {
             keyHits: 0,
             paths: []
         };
-        scanFffdRecursive(_root.mydata, [], ctx);
+        SaveSnapshotSchema.scanFffdRecursive(_root.mydata, [], ctx);
         var elapsedMs:Number = getTimer() - startMs;
         sm.sendServerMessage("[SaveManager.c4] scan done elapsed=" + elapsedMs
             + "ms sampled=" + ctx.sampled + " fffd=" + ctx.fffdCount + " keyHits=" + ctx.keyHits);
@@ -2292,57 +2317,6 @@ class org.flashNight.neur.Server.SaveManager {
             }
         }
     }
-
-    private function scanFffdRecursive(node:Object, path:Array, ctx:Object):Void {
-        // 安全闸: 不能因为单个槽位的复杂度让全局耗时失控.
-        if (ctx.sampled) return;
-        if (ctx.fffdCount + ctx.keyHits >= 10000) return;
-        if ((getTimer() - ctx.startMs) > ctx.budgetMs) {
-            ctx.sampled = true;
-            return;
-        }
-
-        if (typeof node == "string") {
-            if (String(node).indexOf(SaveManager.FFFD_CHAR) >= 0) {
-                ctx.fffdCount++;
-                if (ctx.paths.length < SaveManager.C4_MAX_PATHS_REPORTED) {
-                    ctx.paths.push(path.join("."));
-                }
-            }
-            return;
-        }
-        if (node instanceof Array) {
-            for (var i:Number = 0; i < node.length; i++) {
-                path.push(String(i));
-                scanFffdRecursive(node[i], path, ctx);
-                path.pop();
-                if (ctx.sampled) return;
-            }
-            return;
-        }
-        if (typeof node == "object" && node != null) {
-            for (var k:String in node) {
-                // object key 也可能含 fffd (e.g. byType / 装备栏 槽位 key)
-                if (typeof k == "string" && k.indexOf(SaveManager.FFFD_CHAR) >= 0) {
-                    ctx.keyHits++;
-                    if (ctx.paths.length < SaveManager.C4_MAX_PATHS_REPORTED) {
-                        path.push(k);
-                        ctx.paths.push(path.join(".") + " (key)");
-                        path.pop();
-                    }
-                }
-                path.push(k);
-                scanFffdRecursive(node[k], path, ctx);
-                path.pop();
-                if (ctx.sampled) return;
-            }
-            return;
-        }
-        // number / boolean / null / undefined: skip
-    }
-
-    // 单字符常量, 避免每次重新构造 String.fromCharCode (AS2 类静态字段在 ASO 缓存里复用)
-    private static var FFFD_CHAR:String = String.fromCharCode(0xFFFD);
 
     /**
      * 旧时间轴兼容入口。旧 UI 不再用 30ms 人工 SceneReady 认领尚未建立的新世界；Web 建角必须改走
@@ -2509,6 +2483,7 @@ class org.flashNight.neur.Server.SaveManager {
             // 旧性别选择帧本来会写入这些基础值；收口到初始化边界后，Web 路径
             // 不需要先污染 _root，旧入口重复写入相同值也保持兼容。
             _root.金钱 = 0;
+            _root.levelUpPolicy = "immediate";
             _root.等级 = 1;
             _root.经验值 = 0;
             _root.技能点数 = 0;
@@ -2874,7 +2849,7 @@ class org.flashNight.neur.Server.SaveManager {
         // AMF0 空数组→空对象修复（幂等纯内存修复；修复结果随 _saveExt 与
         // tasks/pets 应用层进入运行时，下次存盘自然持久化）。
         org.flashNight.arki.scene.StageRunSession.normalizeSaveData(mydata);
-        normalizeTaskAndPetShapes(mydata);
+        SaveSnapshotSchema.normalizeTaskAndPetShapes(mydata);
         _root.mydata = mydata;
         if (!(mydata[0][10] instanceof Array)) mydata[0][10] = [];
         if (!(mydata[0][12] instanceof Array)) mydata[0][12] = [];
@@ -2944,7 +2919,7 @@ class org.flashNight.neur.Server.SaveManager {
         var 装备储存数据:Array = mydata[1];
         var 健身储存数据:Array = mydata[7];
 
-        if (主角储存数据 == undefined) return false;
+        if (!org.flashNight.neur.Server.SaveSnapshotSchema.validateGrowthData(主角储存数据)) return false;
 
         org.flashNight.arki.unit.PlayerStatRefreshCoordinator.production().resetContext(this,String(_root.savePath),_root._saveExt);
 
@@ -3002,15 +2977,8 @@ class org.flashNight.neur.Server.SaveManager {
             }
         }
 
-        // 经验值校验
-        var tmp经验值:Number = _root.根据等级得升级所需经验(_root.等级);
-        if (tmp经验值 < _root.经验值) {
-            _root.经验值 = tmp经验值;
-        }
-        tmp经验值 = _root.根据等级得升级所需经验(_root.等级 - 1);
-        if (tmp经验值 > _root.经验值) {
-            _root.经验值 = tmp经验值;
-        }
+        // 经验是累计资产；高于下一档或低于等级阈值均可合法存在。
+        // 入口已验证有限安全整数，读档只恢复事实，不补发成长、不裁剪经验。
 
         // 强化等级重置
         _root.长枪强化等级 = undefined;
@@ -3069,11 +3037,10 @@ class org.flashNight.neur.Server.SaveManager {
         // 基建
         _root.基建系统.infrastructure = mydata.infrastructure;
 
+        // 每次换档都重新准入升级偏好，旧档缺字段不能继承上一角色的延迟策略。
+        applySettings(mydata.others == undefined ? undefined : mydata.others.设置);
         // 其他数据
         if (mydata.others) {
-            if (mydata.others.设置) {
-                applySettings(mydata.others.设置);
-            }
             if (mydata.others.击杀统计) {
                 _root.killStats = mydata.others.击杀统计;
             } else {
@@ -3182,7 +3149,7 @@ class org.flashNight.neur.Server.SaveManager {
         if (_rewardCandidate != null) return;
         var soData:Object = getSO().data;
         var nestedShop:Object = (soData[SAVE_KEY] != undefined) ? soData[SAVE_KEY].shop : undefined;
-        _root.商城购物车 = preferListLayer(soData.商城购物车,
+        _root.商城购物车 = SaveSnapshotSchema.preferListLayer(soData.商城购物车,
                                           nestedShop != undefined ? nestedShop.商城购物车 : undefined,
                                           []);
     }
@@ -3203,7 +3170,7 @@ class org.flashNight.neur.Server.SaveManager {
         if (_rewardCandidate != null) return;
         var soData:Object = getSO().data;
         var nestedShop:Object = (soData[SAVE_KEY] != undefined) ? soData[SAVE_KEY].shop : undefined;
-        _root.商城已购买物品 = preferListLayer(soData.商城已购买物品,
+        _root.商城已购买物品 = SaveSnapshotSchema.preferListLayer(soData.商城已购买物品,
                                             nestedShop != undefined ? nestedShop.商城已购买物品 : undefined,
                                             []);
     }
@@ -3331,7 +3298,7 @@ class org.flashNight.neur.Server.SaveManager {
         var settlementSchema:Object =
             org.flashNight.arki.scene.StageRunSession.normalizeSaveData(mydata);
         if (settlementSchema.changed) changed = true;
-        if (normalizeTaskAndPetShapes(mydata)) changed = true;
+        if (SaveSnapshotSchema.normalizeTaskAndPetShapes(mydata)) changed = true;
 
         return changed;
     }
@@ -3371,7 +3338,7 @@ class org.flashNight.neur.Server.SaveManager {
         var legacy:Boolean = !hasVersion || version < 2;
         var maxExclusive:Number = legacy ? 4 : 8;
         var raw:Object = mydata.inventory.药剂栏;
-        if (legacy || !hasOnlyCanonicalDrugSlots(raw, maxExclusive)) {
+        if (legacy || !SaveSnapshotSchema.hasOnlyCanonicalDrugSlots(raw, maxExclusive)) {
             var normalized:Object = {};
             for (var i:Number = 0; i < maxExclusive; i++) {
                 var value:Object = raw[String(i)];
@@ -3398,86 +3365,6 @@ class org.flashNight.neur.Server.SaveManager {
             var data:Object = ItemUtil.getRawItemData(itemKey);
             return data != null && data.use === "药剂";
         };
-    }
-
-    private function hasOnlyCanonicalDrugSlots(raw:Object, maxExclusive:Number):Boolean {
-        for (var key:String in raw) {
-            var index:Number = Number(key);
-            if (isNaN(index) || Math.floor(index) != index
-                    || index < 0 || index >= maxExclusive
-                    || String(index) != key) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    /**
-     * AMF0/JSON 存档往返把空数组磨成空对象 {}：tasks_to_do 为空读回 {} 后
-     * push/splice 静默失败（接/删/交任务丢操作）；宠物信息 内层空槽读回 {} 后
-     * length==0 判空失效，空槽被当占用，买/领养报 slots_full。这里只把“空对象”
-     * 修复为 []；带键非数组保持原样，交消费方按既有语义处理。字段集与 launcher
-     * C# SaveMigrator.NormalizeTaskArray / NormalizePetSlot 的空槽修复对齐。
-     * SOL migrate 与 Protocol 2 _applyCore 共用；返回是否有变更。
-     */
-    private function normalizeTaskAndPetShapes(mydata:Object):Boolean {
-        var changed:Boolean = false;
-        var tasks:Object = mydata.tasks;
-        if (tasks != undefined && tasks != null && typeof tasks == "object") {
-            var repairedTasks:Object = repairEmptyArrayShape(tasks.tasks_to_do);
-            if (repairedTasks.changed) {
-                tasks.tasks_to_do = repairedTasks.value;
-                changed = true;
-            }
-        }
-        var pets:Object = mydata.pets;
-        if (pets != undefined && pets != null && typeof pets == "object"
-                && pets.宠物信息 !== undefined) {
-            var repairedPets:Object = repairPetsInfoShape(pets.宠物信息);
-            if (repairedPets.changed) {
-                pets.宠物信息 = repairedPets.info;
-                changed = true;
-            }
-        }
-        return changed;
-    }
-
-    /** 空对象 → [] 单值修复；带键非数组原样返回。 */
-    private function repairEmptyArrayShape(value:Object):Object {
-        if (value != null && typeof value == "object" && !(value instanceof Array)
-                && isEmptyOwnObject(value)) {
-            return {value:[], changed:true};
-        }
-        return {value:value, changed:false};
-    }
-
-    /**
-     * 宠物信息 形状修复：整层被磨成空对象时恢复默认五槽空壳（与 C#
-     * NormalizePetsInfo 补齐五槽对齐）；数组层的内层空槽空对象原地修复为 []。
-     */
-    private function repairPetsInfoShape(info:Object):Object {
-        if (info == null || typeof info != "object") {
-            return {info:info, changed:false};
-        }
-        if (!(info instanceof Array)) {
-            if (isEmptyOwnObject(info)) return {info:defaultPetsInfo(), changed:true};
-            return {info:info, changed:false};
-        }
-        var changed:Boolean = false;
-        for (var i:Number = 0; i < info.length; i++) {
-            var slot:Object = info[i];
-            if (slot != null && typeof slot == "object" && !(slot instanceof Array)
-                    && isEmptyOwnObject(slot)) {
-                info[i] = [];
-                changed = true;
-            }
-        }
-        return {info:info, changed:changed};
-    }
-
-    private function isEmptyOwnObject(value:Object):Boolean {
-        for (var key:String in value) return false;
-        return true;
     }
 
     public function hasPendingDrugLoadoutMigration():Boolean {
@@ -3584,36 +3471,15 @@ class org.flashNight.neur.Server.SaveManager {
         }
     }
 
-    private function hasTaskEntries(value:Object):Boolean {
-        if (value == undefined) return false;
-        if (value.length != undefined) {
-            return value.length > 0;
-        }
-        for (var key:String in value) {
-            return true;
-        }
-        return false;
-    }
-
-    private function preferTaskLayer(primary:Object, fallback:Object, defaultValue:Object):Object {
-        if (primary != undefined) {
-            if (hasTaskEntries(primary) || fallback == undefined || !hasTaskEntries(fallback)) {
-                return primary;
-            }
-        }
-        if (fallback != undefined) return fallback;
-        return defaultValue;
-    }
-
     private function applyTaskBundleWithFallback(topData:Object, nestedTasks:Object, scope:String):Void {
         var nested:Object = (nestedTasks != undefined) ? nestedTasks : {};
-        _root.tasks_to_do = preferTaskLayer(topData != undefined ? topData.tasks_to_do : undefined,
+        _root.tasks_to_do = SaveSnapshotSchema.preferTaskLayer(topData != undefined ? topData.tasks_to_do : undefined,
                                             nested.tasks_to_do, []);
         // 顶层 SO 与 mydata 嵌套层可能各自被 AMF0 磨出空对象，择优后对赢家兜底修复。
-        _root.tasks_to_do = repairEmptyArrayShape(_root.tasks_to_do).value;
-        _root.tasks_finished = preferTaskLayer(topData != undefined ? topData.tasks_finished : undefined,
+        _root.tasks_to_do = SaveSnapshotSchema.repairEmptyArrayShape(_root.tasks_to_do).value;
+        _root.tasks_finished = SaveSnapshotSchema.preferTaskLayer(topData != undefined ? topData.tasks_finished : undefined,
                                                nested.tasks_finished, {});
-        _root.task_chains_progress = preferTaskLayer(topData != undefined ? topData.task_chains_progress : undefined,
+        _root.task_chains_progress = SaveSnapshotSchema.preferTaskLayer(topData != undefined ? topData.task_chains_progress : undefined,
                                                      nested.task_chains_progress, {});
         ensureLegacyMainlineInTasks({ task_chains_progress: _root.task_chains_progress }, _root.主线任务进度);
         if (_root.tasks_to_do == undefined) _root.tasks_to_do = [];
@@ -3624,58 +3490,16 @@ class org.flashNight.neur.Server.SaveManager {
         }
     }
 
-    private function hasListEntries(value:Object):Boolean {
-        return value != undefined && value.length != undefined && value.length > 0;
-    }
-
-    private function preferListLayer(primary:Object, fallback:Object, defaultValue:Object):Object {
-        if (primary != undefined) {
-            if (hasListEntries(primary) || fallback == undefined || !hasListEntries(fallback)) {
-                return primary;
-            }
-        }
-        if (fallback != undefined) return fallback;
-        return defaultValue;
-    }
-
-    private function hasPetEntries(value:Object):Boolean {
-        if (value == undefined || value.length == undefined) return false;
-        for (var i:Number = 0; i < value.length; i++) {
-            var pet:Object = value[i];
-            if (pet == undefined) continue;
-            if (pet.length != undefined) {
-                if (pet.length > 0) return true;
-            } else if (hasTaskEntries(pet)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private function preferPetsInfoLayer(primary:Object, fallback:Object, defaultValue:Object):Object {
-        if (primary != undefined) {
-            if (hasPetEntries(primary) || fallback == undefined || !hasPetEntries(fallback)) {
-                return primary;
-            }
-        }
-        if (fallback != undefined) return fallback;
-        return defaultValue;
-    }
-
-    private function defaultPetsInfo():Array {
-        return [[], [], [], [], []];
-    }
-
     private function applyPetsBundleWithFallback(topData:Object, nestedPets:Object, scope:String):Void {
         var nested:Object = (nestedPets != undefined) ? nestedPets : {};
         var topPets:Object = (topData != undefined) ? topData.战宠 : undefined;
         var nestedPetsInfo:Object = nested.宠物信息;
         var useTopPets:Boolean = topPets != undefined
-            && (hasPetEntries(topPets) || nestedPetsInfo == undefined || !hasPetEntries(nestedPetsInfo));
+            && (SaveSnapshotSchema.hasPetEntries(topPets) || nestedPetsInfo == undefined || !SaveSnapshotSchema.hasPetEntries(nestedPetsInfo));
 
-        _root.宠物信息 = preferPetsInfoLayer(topPets, nestedPetsInfo, defaultPetsInfo());
+        _root.宠物信息 = SaveSnapshotSchema.preferPetsInfoLayer(topPets, nestedPetsInfo, SaveSnapshotSchema.defaultPetsInfo());
         // 同上：内层空槽空对象兜底修复，避免空槽被 length 判空误当占用。
-        _root.宠物信息 = repairPetsInfoShape(_root.宠物信息).info;
+        _root.宠物信息 = SaveSnapshotSchema.repairPetsInfoShape(_root.宠物信息).info;
         if (useTopPets) {
             _root.宠物领养限制 = (topData != undefined && topData.宠物领养限制 != undefined)
                 ? topData.宠物领养限制
@@ -3699,12 +3523,12 @@ class org.flashNight.neur.Server.SaveManager {
         var nestedPurchased:Object = nested.商城已购买物品;
         var nestedCart:Object = nested.商城购物车;
 
-        _root.商城已购买物品 = preferListLayer(topPurchased, nestedPurchased, []);
-        _root.商城购物车 = preferListLayer(topCart, nestedCart, []);
-        if (topPurchased != undefined && !hasListEntries(topPurchased) && hasListEntries(nestedPurchased)) {
+        _root.商城已购买物品 = SaveSnapshotSchema.preferListLayer(topPurchased, nestedPurchased, []);
+        _root.商城购物车 = SaveSnapshotSchema.preferListLayer(topCart, nestedCart, []);
+        if (topPurchased != undefined && !SaveSnapshotSchema.hasListEntries(topPurchased) && SaveSnapshotSchema.hasListEntries(nestedPurchased)) {
             ServerManager.getInstance().sendServerMessage("[SaveManager." + scope + "] 顶层商城已购买物品为空，回退 mydata.shop");
         }
-        if (topCart != undefined && !hasListEntries(topCart) && hasListEntries(nestedCart)) {
+        if (topCart != undefined && !SaveSnapshotSchema.hasListEntries(topCart) && SaveSnapshotSchema.hasListEntries(nestedCart)) {
             ServerManager.getInstance().sendServerMessage("[SaveManager." + scope + "] 顶层商城购物车为空，回退 mydata.shop");
         }
     }
@@ -3735,11 +3559,16 @@ class org.flashNight.neur.Server.SaveManager {
             立绘类型: _root.立绘类型,
             jukeboxOverride: sem.getJukeboxOverride(),
             jukeboxTrueRandom: sem.getTrueRandom(),
-            jukeboxPlayMode: sem.getPlayMode()
+            jukeboxPlayMode: sem.getPlayMode(),
+            levelUpPolicy: _root.levelUpPolicy
         };
     }
 
     public function applySettings(s:Object):Void {
+        // 仅偏好准入；设置应用绝不提交成长或重建当前角色。
+        var policy:Object = s == undefined ? undefined : s.levelUpPolicy;
+        _root.levelUpPolicy = policy === "transition" ? "transition" : "immediate";
+        if (policy !== "immediate" && policy !== "transition") _settingsMigrationPending = true;
         if (!s) return;
         if (!isNaN(s.setGlobalVolume)) _root.soundEffectManager.setGlobalVolume(s.setGlobalVolume);
         if (!isNaN(s.setBGMVolume)) _root.soundEffectManager.setBGMVolume(s.setBGMVolume);

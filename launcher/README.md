@@ -266,6 +266,10 @@ Web/Node/browser 选择见 [#web](../agentsDoc/testing-guide.md#web)，AS2/CS6 �
 本机 `performance={preset,mode,maxRenderHeight}` 与一次性 `performanceUndo=true` 共享 `{v:1,current,previous}`；失败回滚配置，不写 Flash 存档。范围与验证见 [性能方案](perf/flash-compositor/README.md#动态分辨率与性能方案)。
 `tutorialsAutoOpen` 控制自动教程；关闭后改为刘海屏提醒，手动帮助仍可用。Help 的 `tutorial_preference:disable_auto_open` 仅可关闭该偏好，exact instance/version/callId 校验后保存，未知结果不重发。
 
+升级策略 `levelUpPolicy=immediate|transition` 属于玩家存档 `others.设置`，走 SettingsAuthority v2 的游戏设置草稿与持久化，不进入 Host 本机偏好注册表。默认即时；场景实际策略另由 AS2 只读投影，设置应用本身不结算成长。
+15 项 canonical payload v2 与旧 14 项收据字节、冷恢复迁移和版本回退边界见 [设置协议](../agentsDoc/as2-web-panel-migration.md#27-游戏设置-web-panel-冻结边界2026-08-21)。
+纯源码门 `node tools/cfn488/settings-contract.js` 与 Web 门 `node tools/run-settings-panel-harness.js` 可在云端重跑；真实布局/交互门 `tools/run-settings-panel-visual-harness.js` 默认 Edge，云端可显式指定 `CF7_SETTINGS_BROWSER_PATH`，不能把 Node 结果当作 WebView2/AVM1 或真实 SOL 证据。
+
 <a id="打击伤害数字生产路径"></a> **打击伤害数字生产路径**：AS2 发逐段事实，C# `HitNumberRuntime` 独占 reducer/布局，`HitNumberOverlay` 绘制；不经过 V8，也无 Flash renderer fallback。
 `off/balanced/total/classic/detail`、共享行上限（`0` 为无限）与治疗独立聚合见 [统一表现 ADR](../docs/战斗数字统一表现管线-ADR-2026-11-05.md)。
 暂停态 `hit_number_ledger` 分页只读逐段账本并报告溢出；设置中的实时弹幕沙盒不共享真实战斗状态。布局/性能回归见 [专项 harness](../tools/hit-number-visual-harness/README.md)，合成门不代签打击感与真实目标归属。

@@ -424,6 +424,30 @@ class org.flashNight.neur.Server.AgentHarnessService {
         if (params != undefined && params.includePlayer === true && _root.agent != undefined && typeof _root.agent.构建存档投影 == "function") {
             snap.player = _root.agent.构建存档投影(snap.slot);
         }
+        if (params.includePlayer === true && isActive() && heroObj.present === true) {
+            // 仅绑定的隔离槽按需读取。UID 不持有旧体引用，避免把 MC/装备实例或存档暴露给序列化器。
+            var ids:Object = org.flashNight.naki.DataStructures.Dictionary;
+            var effects:Object = {};
+            var manager:Object = hero.buffManager;
+            if (typeof manager.getBuffById == "function") {
+                var labels:Array = ["兴奋剂","铁布衫","霸体减伤_霸体","霸体减伤_觉醒霸体","狮子之力"];
+                for (var j:Number=0;j<labels.length;j++) {
+                    var effect:Object = manager.getBuffById(labels[j]);
+                    if (effect != null) effects[labels[j]] = effect.getId();
+                }
+                effects.libra = manager.hasBuffWithIdPrefix("天秤转换_");
+            }
+            snap.growth = {level:Number(_root.等级),actorLevel:Number(hero.等级),xp:Number(_root.经验值),
+                sp:Number(_root.技能点数),worth:Number(_root.身价),start:Number(_root.上次升级需要经验值),
+                end:Number(_root.升级需要经验值),policy:String(_root.levelUpPolicy),
+                deferred:org.flashNight.arki.unit.PlayerGrowthRules.isDeferred(),
+                actor:ids.getStaticUID(hero),world:ids.getStaticUID(gw),
+                body:hero.__playerStatBody == null ? null : ids.getStaticUID(hero.__playerStatBody),
+                manager:manager == null ? null : ids.getStaticUID(manager),
+                dispatcher:hero.dispatcher == null ? null : ids.getStaticUID(hero.dispatcher),
+                effects:effects,blade:String(hero.刀),defense:Number(hero.防御力),
+                speed:Number(hero.行走X速度),power:Number(hero.伤害加成)};
+        }
         return snap;
     }
 

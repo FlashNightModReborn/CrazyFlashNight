@@ -90,7 +90,8 @@ namespace CF7Launcher.Tasks
                 || allowed.Count>256 || ((JArray)snapshot["cheatHelp"]).Count>64)return false;
             foreach(var index in SettingsCanonicalSchema.BooleanIndexes)
                 if(settings[SettingsCanonicalSchema.Settings[index]]?.Type!=JTokenType.Boolean)return false;
-            foreach(var field in SettingsCanonicalSchema.Settings)if(settings[field]==null)return false;
+            // Legacy 14-field snapshots remain readable; a current snapshot must include the explicit policy.
+            for(int i=0;i<settings.Count;i++)if(settings[SettingsCanonicalSchema.Settings[i]]==null)return false;
             for(int i=0;i<36;i++) {
                 if(keys[i] is not JObject row || defaults[i] is not JObject baseline || (string)row["id"]!=SettingsCanonicalSchema.KeyIds[i]
                     || (string)baseline["id"]!=SettingsCanonicalSchema.KeyIds[i] || !SettingsCanonical.Integer(row["keyCode"],0,255,false,out _)

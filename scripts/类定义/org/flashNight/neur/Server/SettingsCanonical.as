@@ -10,9 +10,10 @@ class org.flashNight.neur.Server.SettingsCanonical {
         for (var name:String in settings) {
             if (settings.hasOwnProperty(name)) ownCount++;
         }
-        if (ownCount != 14) return null;
-        var parts:Array = ["cf7.settings.payload.v1"];
-        for (var i:Number = 0; i < 14; i++) {
+        // Keep the original bytes for legacy cold receipts. Never fill a missing field while hashing.
+        if (ownCount != 14 && ownCount != 15) return null;
+        var parts:Array = [ownCount == 14 ? "cf7.settings.payload.v1" : "cf7.settings.payload.v2"];
+        for (var i:Number = 0; i < ownCount; i++) {
             if (!settings.hasOwnProperty(fields[i])) return null;
             var value:Object = settings[fields[i]];
             var encoded:Number;
@@ -23,11 +24,12 @@ class org.flashNight.neur.Server.SettingsCanonical {
                 if (typeof value != "number" || isNaN(value) || value < 0.5 || value > 3) return null;
                 encoded = Math.round(value * 10);
                 if (value != encoded / 10) return null;
-            } else if (i == 13) {
+            } else if (i == 13 || i == 14) {
                 if (typeof value != "string") return null;
+                var modes:Array = i == 13 ? SettingsCanonicalSchema.PLAY_MODES : SettingsCanonicalSchema.LEVEL_UP_POLICIES;
                 encoded = -1;
-                for (var m:Number = 0; m < SettingsCanonicalSchema.PLAY_MODES.length; m++) {
-                    if (value === SettingsCanonicalSchema.PLAY_MODES[m]) encoded = m;
+                for (var m:Number = 0; m < modes.length; m++) {
+                    if (value === modes[m]) encoded = m;
                 }
                 if (encoded < 0) return null;
             } else {

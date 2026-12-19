@@ -568,6 +568,19 @@ public sealed class PlayerHudVisualTests
     }
 
     [Fact]
+    public void OverflowExperienceClampsOnlyTheGaugePercentage()
+    {
+        var state = new PlayerHudState(); state.Receive(PlayerHudStateTests.Encode(PlayerHudStateTests.Full()),1);
+        var values = state.Snapshot.Vitals with { Level=40, Experience=40000000, ExperienceStart=30075233, ExperienceEnd=33280500 };
+        Assert.Equal("100%",PlayerHudResourceStyle.ExperiencePercent(values));
+        Assert.Equal(40000000,values.Experience);
+        var (earned,required)=PlayerHudResourceStyle.LevelExperience(values);
+        Assert.True(earned>required); // readout retains the authoritative overflow for accounting
+        Assert.Contains("9924767",PlayerHudResourceStyle.ExperienceReadout(values));
+        Assert.Equal("--",PlayerHudResourceStyle.ExperiencePercent(values with {ExperienceEnd=values.ExperienceStart}));
+    }
+
+    [Fact]
     public void PoiseRiskNotchesRemainDistinctWithoutChangingTheBufferGrid()
     {
         RunOnSta(() =>

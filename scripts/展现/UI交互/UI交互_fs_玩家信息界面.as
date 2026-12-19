@@ -14,8 +14,8 @@ _root.UI系统.防御性刷新等级经验 = function():Boolean {
         return false;
     }
 
-    // 检查并设置缺失的阈值
-    if(isNaN(_root.升级需要经验值) || isNaN(_root.上次升级需要经验值)) {
+    // 换槽时旧区间可能仍是合法数字。读档冷路径按当前已提交等级刷新，绝不改写累计 XP。
+    if(typeof _root.根据等级得升级所需经验 == "function") {
         _root.升级需要经验值 = _root.根据等级得升级所需经验(_root.等级);
         _root.上次升级需要经验值 = _root.等级 > 1 ? _root.根据等级得升级所需经验(_root.等级 - 1) : 0;
     }

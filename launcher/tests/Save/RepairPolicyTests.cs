@@ -67,6 +67,47 @@ namespace CF7Launcher.Tests.Save
 
         // ─────────────── tests ───────────────
 
+        [Theory]
+        [InlineData(0)] [InlineData(1)] [InlineData(2)] [InlineData(3)] [InlineData(4)]
+        [InlineData(5)] [InlineData(6)] [InlineData(7)] [InlineData(8)] [InlineData(9)]
+        [InlineData(10)] [InlineData(11)] [InlineData(12)] [InlineData(13)]
+        public void CharacterTuple_CorruptScalar_NeverSplicesOrGuessesGrowth(int index)
+        {
+            JObject s = FreshSnapshot();
+            s["0"][3] = 40; s["0"][4] = 40000000; s["0"][6] = 123; s["0"][8] = 40000;
+            s["0"][index] = "4�0";
+            JToken before = s["0"].DeepClone();
+            RepairPlan plan = RepairPolicy.BuildPlan(s, BaseDict());
+            Assert.Equal(1, plan.ManualRequired);
+            Assert.Equal(RepairActionKind.ManualRequired, plan.Decisions[0].Action.Kind);
+            RepairApplyResult result = RepairPolicy.ApplyHighConfidenceOnly(s, plan, NowUtc);
+            Assert.Equal(0, result.Applied);
+            Assert.Equal(1, result.SkippedManual);
+            Assert.Null(result.BumpedLastSaved);
+            Assert.True(JToken.DeepEquals(before, s["0"]));
+            Assert.Equal(14, ((JArray)s["0"]).Count);
+        }
+
+        [Fact]
+        public void CharacterTuple_GrowthRemainsExactWhenOtherFieldsAreRepaired()
+        {
+            JObject s = FreshSnapshot();
+            s["0"][3] = 40; s["0"][4] = 40000000; s["0"][6] = 123; s["0"][8] = 40000;
+            s["0"][10] = new JArray { new JArray("上�", "上�", 87) };
+            s["inventory"]["装备栏"]["上装装备"]["name"] = "黑色�夫装";
+            RepairPlan plan = RepairPolicy.BuildPlan(s, BaseDict());
+            Assert.Equal(0, plan.ManualRequired);
+            RepairPolicy.ApplyHighConfidenceOnly(s, plan, NowUtc);
+            Assert.Equal(40000000, (int)s["0"][4]);
+            Assert.Equal(40, (int)s["0"][3]);
+            Assert.Equal(123, (int)s["0"][6]);
+            Assert.Equal(40000, (int)s["0"][8]);
+            Assert.Equal(14, ((JArray)s["0"]).Count);
+            Assert.Equal("", (string)s["0"][10][0][0]);
+            Assert.Equal(87, (int)s["0"][10][0][2]);
+            Assert.Equal("黑色功夫装", (string)s["inventory"]["装备栏"]["上装装备"]["name"]);
+        }
+
         [Fact]
         public void L1_DictUnique_FixValue_BumpLastSaved()
         {

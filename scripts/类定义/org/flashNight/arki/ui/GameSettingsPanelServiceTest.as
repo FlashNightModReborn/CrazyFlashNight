@@ -50,6 +50,7 @@ class org.flashNight.arki.ui.GameSettingsPanelServiceTest {
         SaveManager.getInstance().clearPendingSettingsMigration();
         _root.存档系统 = {dirtyMark:false};
         _root.difficultyMode = 0;
+        _root.levelUpPolicy = "immediate";
         _root.isChallengeMode = function():Boolean {
             return Number(_root.difficultyMode) == 2;
         };

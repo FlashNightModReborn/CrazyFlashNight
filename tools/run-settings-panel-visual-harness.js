@@ -12,6 +12,7 @@ const playwrightPath = process.env.CF7_PLAYWRIGHT_PATH
 
 function edgeExecutable() {
   const candidates = [
+    process.env.CF7_SETTINGS_BROWSER_PATH,
     path.join(process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)', 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
     path.join(process.env.ProgramFiles || 'C:\\Program Files', 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
     process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, 'Microsoft', 'Edge', 'Application', 'msedge.exe') : null
@@ -722,13 +723,84 @@ async function runAuthorityViewport(browser,url,viewport,screenshotDir) {
   } finally { await page.close(); }
 }
 
+async function runGrowthViewport(browser, url, viewport, screenshotDir) {
+  const page = await browser.newPage({viewport});
+  let checked = 0;
+  const selector = '[data-game-setting="levelUpPolicy"]';
+  const showGrowth = async () => {
+    await page.waitForFunction(() => document.querySelector('.settings-status[data-state="ready"]'));
+    await page.click('.settings-tab[data-tab="visual"]');
+    await page.locator('.settings-growth-policy').scrollIntoViewIfNeeded();
+  };
+  try {
+    await page.goto(url + '&authority=2');
+    await showGrowth();
+    assert.strictEqual(await page.inputValue(selector), 'immediate');
+    const layout = await page.locator('.settings-content').evaluate(content =>
+      ({client:content.clientWidth, scroll:content.scrollWidth}));
+    assert(layout.scroll <= layout.client + 1, 'growth policy must not add horizontal overflow');
+    const text = await page.locator('.settings-growth-policy').textContent();
+    assert(text.includes('没有局内升级回血、回蓝') && text.includes('不另补升级回满'));
+    assert(text.includes('旧读档逻辑可能裁剪溢出经验'));
+    checked++;
+
+    const before = await page.evaluate(() => window.__settingsHarness.sent.length);
+    await page.selectOption(selector, 'transition');
+    assert.strictEqual(await page.evaluate(() => window.__settingsHarness.sent.length), before);
+    assert.strictEqual(await page.evaluate(() => window.__settingsHarness.model.settings.levelUpPolicy), 'immediate');
+    assert.strictEqual(await page.locator('.settings-footer .primary').isEnabled(), true);
+    checked++;
+
+    await page.locator('.settings-footer .primary').click();
+    await page.waitForFunction(() => window.__settingsHarness.model.settings.levelUpPolicy === 'transition'
+      && document.querySelector('.settings-status[data-state="ready"]'));
+    const writes = await page.evaluate(() => window.__settingsHarness.sent.filter(message =>
+      !['snapshot', 'preview'].includes(message.cmd)));
+    assert.deepStrictEqual(writes.map(message => message.cmd), ['apply']);
+    assert.strictEqual(writes[0].payload.settings.levelUpPolicy, 'transition');
+    assert.strictEqual(writes[0].payload.growthPolicy, undefined);
+    checked++;
+
+    await page.evaluate(() => window.__settingsHarness.setChallengeMode(true));
+    await showGrowth();
+    assert.strictEqual(await page.inputValue(selector), 'transition');
+    assert((await page.locator('.settings-growth-policy').textContent()).includes('本场景当前生效：即时升级'));
+    assert.strictEqual(await page.evaluate(() => window.__settingsHarness.model.settings.levelUpPolicy), 'transition');
+    if (screenshotDir) await page.screenshot({path:path.join(screenshotDir,
+      viewport.width + 'x' + viewport.height + '-growth-forced-immediate.png')});
+    checked++;
+
+    const beforeReturn = await page.evaluate(() => window.__settingsHarness.sent.length);
+    await page.selectOption(selector, 'immediate');
+    assert.strictEqual(await page.evaluate(() => window.__settingsHarness.sent.length), beforeReturn);
+    await page.locator('.settings-footer .primary').click();
+    await page.waitForFunction(() => window.__settingsHarness.model.settings.levelUpPolicy === 'immediate'
+      && document.querySelector('.settings-status[data-state="ready"]'));
+    assert.strictEqual(await page.evaluate(() => window.__settingsHarness.sent.filter(message => message.cmd === 'apply').length), 2);
+    checked++;
+
+    await page.evaluate(() => {
+      delete window.__settingsHarness.model.settings.levelUpPolicy;
+      window.__settingsHarness.reopen();
+    });
+    await showGrowth();
+    assert.strictEqual(await page.locator(selector).count(), 0);
+    assert((await page.locator('.settings-growth-policy').textContent()).includes('当前版本不支持升级策略设置'));
+    assert.strictEqual(await page.evaluate(() => Object.hasOwn(window.__settingsHarness.model.settings, 'levelUpPolicy')), false);
+    checked++;
+    return checked;
+  } finally { await page.close(); }
+}
+
 async function main() {
   if (!fs.existsSync(playwrightPath)) throw new Error('Missing launcher/perf Playwright dependency');
   const executablePath = edgeExecutable();
-  if (!executablePath) throw new Error('Microsoft Edge not found');
+  if (!executablePath) throw new Error('Microsoft Edge not found; set CF7_SETTINGS_BROWSER_PATH for a cloud Chromium run');
+  const browserLabel = process.env.CF7_SETTINGS_BROWSER_PATH ? path.basename(executablePath) : 'Edge';
   const screenshotArg = process.argv.indexOf('--screenshot-dir');
   const screenshotDir = screenshotArg >= 0
     ? path.resolve(root, process.argv[screenshotArg + 1] || 'tmp/settings-panel-review') : null;
+  if (screenshotDir) fs.mkdirSync(screenshotDir, {recursive:true});
   const {chromium} = require(playwrightPath);
   const server = await startServer();
   const address = server.address();
@@ -739,10 +811,13 @@ async function main() {
     for (const viewport of [{width:1024,height:576},{width:1600,height:900}]) {
       const count = await runViewport(browser, url, viewport, screenshotDir);
       passed += count;
-      process.stdout.write('[PASS] settings Edge ' + viewport.width + 'x' + viewport.height + ' (' + count + '/' + count + ')\n');
+      process.stdout.write('[PASS] settings ' + browserLabel + ' ' + viewport.width + 'x' + viewport.height + ' (' + count + '/' + count + ')\n');
       const authorityCount=await runAuthorityViewport(browser,url,viewport,screenshotDir);
       passed+=authorityCount;
-      process.stdout.write('[PASS] settings v2 Edge '+viewport.width+'x'+viewport.height+' ('+authorityCount+'/'+authorityCount+')\n');
+      process.stdout.write('[PASS] settings v2 '+browserLabel+' '+viewport.width+'x'+viewport.height+' ('+authorityCount+'/'+authorityCount+')\n');
+      const growthCount = await runGrowthViewport(browser, url, viewport, screenshotDir);
+      passed += growthCount;
+      process.stdout.write('[PASS] settings growth '+browserLabel+' '+viewport.width+'x'+viewport.height+' ('+growthCount+'/'+growthCount+')\n');
     }
   } finally {
     await browser.close();

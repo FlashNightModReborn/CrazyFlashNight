@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param([ValidateRange(1, 3600)][int]$TimeoutSeconds = 360, [switch]$SkipCompile)
 $ErrorActionPreference = 'Stop'
 $taskRoot = Split-Path -Parent $PSScriptRoot
@@ -14,7 +14,7 @@ if ($taskCapture -lt 0 -or $taskInclude -le $taskCapture -or $taskRun -le $taskI
     -TemplateRelativePath 'scripts/test-runners/cf6-level-cap/TestLoader.as.template' `
     -SuiteRelativePaths @('scripts/类定义/org/flashNight/arki/scene/Cf6LevelCapTest.as') `
     -SuiteFqns @('org.flashNight.arki.scene.Cf6LevelCapTest') `
-    -AdditionalAsRelativePaths @('scripts/引擎/引擎_lsy_等级与经验值.as','scripts/类定义/org/flashNight/arki/scene/BookRunService.as') `
-    -ExpectedTracePatterns @('(?m)^Cf6LevelCapTest Tests Passed: 52\r?$', '(?m)^Cf6LevelCapTest Tests Failed: 0\r?$') `
-    -SuccessSummary '52/52 assertions against included production XP root functions; no real save writes' `
+    -AdditionalAsRelativePaths @('scripts/引擎/引擎_lsy_等级与经验值.as','scripts/类定义/org/flashNight/arki/scene/BookRunService.as','scripts/类定义/org/flashNight/arki/unit/PlayerGrowthRules.as') `
+    -ExpectedTracePatterns @('(?m)^Cf6LevelCapTest Tests Passed: 66\r?$', '(?m)^Cf6LevelCapTest Tests Failed: 0\r?$') `
+    -SuccessSummary '66/66 assertions against included production XP root functions; no real save writes' `
     -TimeoutSeconds $TimeoutSeconds -SkipCompile:$SkipCompile

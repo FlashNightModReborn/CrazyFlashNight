@@ -1903,9 +1903,8 @@ _root.主角函数.释放主动战技 = function() {
         return false;
 
     // SP 消耗：目前唯一吃 SP 的战技/技能入口。原子释放战技自行预检与提交，框架不代扣。
-    var 消耗sp:Number = 当前战技.消耗sp > 0 ? Number(当前战技.消耗sp) : 0;
-    var 技能点数余额:Number = Number(_root.技能点数);
-    if (isNaN(技能点数余额)) 技能点数余额 = 0;
+    var 消耗sp:Number = 当前战技.消耗sp === undefined ? 0 : 当前战技.消耗sp;
+    var 技能点数余额:Number = _root.技能点数;
 
     if (战技函数.原子释放 !== true) {
         if(!org.flashNight.arki.unit.Action.Regeneration.ResourceNumber.canPayMp(this,当前战技.消耗mp)
@@ -1913,7 +1912,11 @@ _root.主角函数.释放主动战技 = function() {
             return org.flashNight.arki.unit.Action.Regeneration.ResourceNumber.reject(this,"weapon_skill_cost_invalid");
         if (this.hp <= 当前战技.消耗hp) return false;
         if (this.mp < 当前战技.消耗mp) return org.flashNight.arki.skill.SkillResourceService.reject(this, "mp");
-        if (技能点数余额 < 消耗sp) return false;
+        if (!org.flashNight.arki.unit.Action.Regeneration.ResourceNumber.nonnegative(消耗sp)
+                || 消耗sp != Math.floor(消耗sp) || 消耗sp > 9007199254740991) return false;
+        if (消耗sp > 0 && (!org.flashNight.arki.unit.Action.Regeneration.ResourceNumber.nonnegative(技能点数余额)
+                || 技能点数余额 != Math.floor(技能点数余额) || 技能点数余额 > 9007199254740991
+                || 技能点数余额 < 消耗sp)) return false;
     }
     if (战技函数.释放许可判定(this)) {
         // 许可回调可能修改余额/费用；实际扣款前再验证最终值，任何一项坏值都不写。
@@ -1922,6 +1925,18 @@ _root.主角函数.释放主动战技 = function() {
                     || !org.flashNight.arki.unit.Action.Regeneration.ResourceNumber.nonnegative(当前战技.消耗hp))
                 return org.flashNight.arki.unit.Action.Regeneration.ResourceNumber.reject(this,"weapon_skill_payment_invalid");
             if(this.hp <= 当前战技.消耗hp || this.mp < 当前战技.消耗mp) return false;
+            消耗sp = 当前战技.消耗sp === undefined ? 0 : 当前战技.消耗sp;
+            技能点数余额 = _root.技能点数;
+            if (!org.flashNight.arki.unit.Action.Regeneration.ResourceNumber.nonnegative(消耗sp)
+                    || 消耗sp != Math.floor(消耗sp) || 消耗sp > 9007199254740991) return false;
+            if (消耗sp > 0) {
+                if (!org.flashNight.arki.unit.Action.Regeneration.ResourceNumber.nonnegative(技能点数余额)
+                        || 技能点数余额 != Math.floor(技能点数余额) || 技能点数余额 > 9007199254740991
+                        || 技能点数余额 < 消耗sp) return false;
+                // SP 是持久化资产；脏标记失败必须在任何本次资源扣款之前返回。
+                try { org.flashNight.arki.item.PlayerAssetTransaction.markDirtyRequired(_root.存档系统); }
+                catch (战技存档错误) { return false; }
+            }
         }
         if (this.浮空) {
             this.temp_y = this._y;

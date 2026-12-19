@@ -1,0 +1,838 @@
+{
+  "schema": "cfn488.cloud-evidence.v1",
+  "workOrder": "CFN-488-GROWTH-LIFECYCLE-PRO-R0R6",
+  "baselineCommit": "9ea2a04af6b508eedc337e793954f28b1d137cc8",
+  "baselineTree": "6c9e4c4e1037eceebf1fdecc548d3a5e85733341",
+  "testedHead": "cf81cec577f402e70c47cddb084e28ff1ffd6a87",
+  "testedHeadTree": "e20b9578af976dc427e8b1041e0c33accec3fdd7",
+  "worktreeChanges": [],
+  "inputFingerprintSha256": "f79c2d93a3931dae1f766714a5ab420a796839374f0f6b359a4bb1eacae2b618",
+  "inputFiles": [
+    {
+      "path": "agentsDoc/as2-web-panel-migration.md",
+      "sha256": "144a354d85fe127c5d703bf5b8ca339497f199f0dd0fcf87b3992aa10012201f"
+    },
+    {
+      "path": "docs/player-stat-refresh-contract.md",
+      "sha256": "14a7f1609a786b8d6c84050a69f41fd4abc4d25546c22431b8e4330e620504f3"
+    },
+    {
+      "path": "launcher/README.md",
+      "sha256": "a326d49f9d057a77d30bf39b8099652c42e3f3f9233a25f47e537ed91ad47ad9"
+    },
+    {
+      "path": "launcher/contracts/settings-authority.v2.json",
+      "sha256": "eee76f405386e6cf7e5713aab49590a3ccf0469bc8ba1d3962ead35baae2170f"
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/PlayerInfo/PlayerHudResourceTooltip.cs",
+      "sha256": "54e8098dde08fe2c15a3cef197a7c7fe3009630f9ccb262e472937ef560e33fb"
+    },
+    {
+      "path": "launcher/src/Guardian/Hud/PlayerInfo/PlayerHudWidgets.cs",
+      "sha256": "5f2f13300413373a2623c5ede6ceddaf2d7302e61b466cea05cf81dd4c97522c"
+    },
+    {
+      "path": "launcher/src/Save/SaveFieldLayering.cs",
+      "sha256": "883ca195040a9706fcc2021d032b6b9d45c228993ba5fe41b10e0adaad7fb6f0"
+    },
+    {
+      "path": "launcher/src/Save/SettingsCanonical.Schema.cs",
+      "sha256": "904c6757a760b5b8b8eef2e68d3fbf2086fdf25dd46bed656751827c64deb0a6"
+    },
+    {
+      "path": "launcher/src/Save/SettingsCanonical.cs",
+      "sha256": "0283bf4d2577cd59960e7bfae2735e443d015f8f2f8026255a1acb1225acb35c"
+    },
+    {
+      "path": "launcher/src/Tasks/SettingsTask.cs",
+      "sha256": "030267a43c3e0b8600b069a2d7cb413daebcf55f42b676023d9744ae3dd16ed9"
+    },
+    {
+      "path": "launcher/src/Tasks/SettingsV2Response.cs",
+      "sha256": "24879677bdcec51800eb2693ab2c468fe0055e7b9b6a2fb9613603526c7260b7"
+    },
+    {
+      "path": "launcher/tests/Guardian/Hud/PlayerInfo/PlayerHudVisualTests.cs",
+      "sha256": "192469aab871e88426b78da26f496afbae52127e415f27d30ddf863d84310af7"
+    },
+    {
+      "path": "launcher/tests/Save/RepairPolicyTests.cs",
+      "sha256": "de170e3e7452e9cdcdedfc9414c4dedb011e4f85c007fc1260aeda50ea368300"
+    },
+    {
+      "path": "launcher/tests/Save/SettingsCanonicalTests.cs",
+      "sha256": "b8b07cfaf76613421c0f3f6c4a3585ee1263052ac9df8acbc790d56054c38973"
+    },
+    {
+      "path": "launcher/tests/Save/SettingsRawSolReaderTests.cs",
+      "sha256": "eeb8e272a4651ffe2b428ddc79c7f8ec0a8bc648bb57d35e4e0725e217fc6677"
+    },
+    {
+      "path": "launcher/web/modules/settings-panel.js",
+      "sha256": "4b512ee56870b463f823e594eacbedab6d46c36fc241cd98837eb78d45245eb0"
+    },
+    {
+      "path": "launcher/web/modules/settings-runtime.js",
+      "sha256": "519f0e75f0ee2726e5f8ed726a367eb7de6ad7ffa7baf234d9db44261652cb56"
+    },
+    {
+      "path": "launcher/web/modules/settings/dev/harness.html",
+      "sha256": "ca3966805fd4d6a4cd3f4146daaf453a317d380fc4979ea2d4e1596e7d352885"
+    },
+    {
+      "path": "scripts/asLoader/asLoader_exclude.xml",
+      "sha256": "85b44bdc39a5d9a64ad55435f49eeda4c9108c8967f3739dd431f26ca1d3843b"
+    },
+    {
+      "path": "scripts/asLoaderBootstrap/asLoaderBootstrap_exclude.xml",
+      "sha256": "a9681b504c79d72dc0155d4e3492d759e4b025e6630aef68045ac02d15e13882"
+    },
+    {
+      "path": "scripts/asLoaderModuleRoots/shared.as",
+      "sha256": "367ea5a0e052eb45b63536a463f4d6efdbd4ac108b8ac05ced944963ef40ceca"
+    },
+    {
+      "path": "scripts/run-cf6-level-cap-tests.ps1",
+      "sha256": "78b04717d5f14e03e8e2f58d298d76441c246134e467a85060e990976ed1f572"
+    },
+    {
+      "path": "scripts/引擎/引擎_aka_作弊码.as",
+      "sha256": "d77065d23959cb4d39df7180ca3197a1e317f360a0d210999d9e1bad16e51d60"
+    },
+    {
+      "path": "scripts/引擎/引擎_lsy_常数.as",
+      "sha256": "16aee044551b4d097d3f9b8184fdb85fd87a49b0ee9a7a030ee344577d3ffdda"
+    },
+    {
+      "path": "scripts/引擎/引擎_lsy_等级与经验值.as",
+      "sha256": "ae41c60bc5ff8d4cd91cf931b847864d06b723e5e22cbe3f3ef95c20073a7988"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/scene/BookRunService.as",
+      "sha256": "dc7d82df1051b8f25af8c16562967e60c9df389d7cc08a441b7a783015f5a973"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/scene/Cf6LevelCapTest.as",
+      "sha256": "1d9e5a1828d443c92e2fd29a3c9e2344e044f5fd0c561fdfa721a3117cd290d2"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/scene/PlayerSceneLifecycle.as",
+      "sha256": "5a8a4b35f87787c22f4d2e258af003605f9a890c8a7fabc63aaa4b1fcc5f6ccd"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/scene/SceneManager.as",
+      "sha256": "c8737bd4ecfea4dfc6a1047861d5479bd7eeb416f201fd6202efc5bee4fd3c4d"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/task/TaskRewardCommit.as",
+      "sha256": "d2f1be7f5492389fa31eb00a5d8cd5a71ef3e35cd2b21e292a821b51d99fa525"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/ui/GameSettingsPanelService.as",
+      "sha256": "102794c8065637cfa12d713f7d890610e605a95de6a5e246e8189ec83e959348"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/ui/GameSettingsPanelServiceTest.as",
+      "sha256": "6a2a11b49e1ab0fe21dad2868ddbdf24d56e783c3cc2c89eae4940361110ac60"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/ui/GymTrainingPanelService.as",
+      "sha256": "d9279e75fa7be7b33872b3f51bd6be15d4efa710a24aaac5729a69287fde5f74"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/PlayerGrowthRules.as",
+      "sha256": "df8bfe5833d526c845e8bfd3fe9732dbd5be7c9a7dd9c4b7c31b45e9d0ae315f"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/PlayerStatRefreshCoordinator.as",
+      "sha256": "ecbe96d858c3fe2d7bb745ffc993e9732ee208db8502591d3e22569881f5a970"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/neur/Server/SaveManager.as",
+      "sha256": "c067d9f398b715f221f74604be07267ac2902535e76db994f32836a9a4ecb82f"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/neur/Server/SaveSnapshotSchema.as",
+      "sha256": "c9ae3a1f956c505b84a65ea7babacadc873e505b5295ae6c4cd2ff1ed6b1d963"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/neur/Server/SettingsCanonical.as",
+      "sha256": "580b92a01b169d15690baf421449828e489385a03ec51b88967b10c67f3bfaf8"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/neur/Server/SettingsCanonicalSchema.as",
+      "sha256": "9b3c068acf904b4798c97bd50d80d105286e2ef51ee39328e07c0eab9e88f128"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/neur/Server/test/SaveManagerTest.as",
+      "sha256": "7977648a4ca3a272d7f4d033431b835692728bf0a5b56f8b6fd909273a9f6ac1"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/neur/Server/test/SettingsAuthorityComponentTest.as",
+      "sha256": "03866a73dd685a04155880ce37c7cd0149b52f56146207b58c484b20dc893227"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/neur/Server/test/SettingsOwnedSolTest.as",
+      "sha256": "6a27f47f38aecb96184c7f32b06bc76886d22248b951d2ccda9cb0790027ff19"
+    },
+    {
+      "path": "scripts/逻辑/关卡系统/关卡系统_lsy_场景转换.as",
+      "sha256": "2750582af6b95dddd44675fec44891bfbf1c2ea709688cf387d2a4d22f1ac9cb"
+    },
+    {
+      "path": "scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as",
+      "sha256": "39c7cdfb90082a59afdd1883f69c3bf4796278b7cce7f7c16adcd289fbd1e484"
+    },
+    {
+      "path": "tools/asloader-modules.json",
+      "sha256": "30348619a834231c816e4effbc1fb226a28594e45e683a0b54042f6b88fea554"
+    },
+    {
+      "path": "tools/cf7-save-repair/src/layering.ts",
+      "sha256": "2eef2ef7cd722f68fa540407e090cc42e9cf55aa3839b2f724c05af331779e5b"
+    },
+    {
+      "path": "tools/cf7-save-repair/tests/repair.test.ts",
+      "sha256": "cacda861124d0c462b86a04ebb5672e6ef5f6290fce0f5cb6a3c61f442187454"
+    },
+    {
+      "path": "tools/cfn488/audit-growth.py",
+      "sha256": "baf1e1e82f87c93fd6bfad8189dbc286174a015c5fb2c881ea7fb8918872334b"
+    },
+    {
+      "path": "tools/cfn488/balance-probe.js",
+      "sha256": "de0163d46bcf3b7f0ff6c9b819093219be0dd81fb36c642f7be24d3d8dbf3be0"
+    },
+    {
+      "path": "tools/cfn488/growth-lifecycle.js",
+      "sha256": "9ea41bdbbe2dd8bad39db30ee3ed3462c81a783af3213e11f85e689ea3c698ab"
+    },
+    {
+      "path": "tools/cfn488/regression-evidence.js",
+      "sha256": "771cb428dac7887a47d4040a9484ea13e12451c6e5c2dd377cc955f5c754ed56"
+    },
+    {
+      "path": "tools/cfn488/repair-conservation.js",
+      "sha256": "57a5507250852dd7429f20b8616dd33e72932ba16ffa925f83d4b5a98336423e"
+    },
+    {
+      "path": "tools/cfn488/run-cloud.py",
+      "sha256": "2087c98ca48881820233f65870ba053e42a6457f11b10006ce4f4d3372f224cd"
+    },
+    {
+      "path": "tools/cfn488/save-conservation.js",
+      "sha256": "e726c8fb2c8a3bcb2256ca899d19776f065820d4a3baa97bb6bb83272739a0df"
+    },
+    {
+      "path": "tools/cfn488/settings-contract.js",
+      "sha256": "7ded01edb40a358bc4afe9064d684b17e1b3287b2f470884ab7859133fb9d83f"
+    },
+    {
+      "path": "tools/cfn488/skill-sp-conservation.js",
+      "sha256": "a48d078b13d5bb3dc0e58d600739fc24d58d63e17eec55db47e4db1ff486d4e5"
+    },
+    {
+      "path": "tools/generate-settings-authority-schema.js",
+      "sha256": "37ec9cee9ec8a611a097051cf155452db59241093224a593b369f03c35ebc30e"
+    },
+    {
+      "path": "tools/prepare-settings-sol-fixture.js",
+      "sha256": "d46502b9306486bcf915efa4967f9f1e1f9420a69f76fb7166cc6627ad6243b2"
+    },
+    {
+      "path": "tools/run-settings-panel-harness.js",
+      "sha256": "a46d709c572337bc1a4bd1745c227c765616dc7ccb4a512156ea0d4a57dc7056"
+    },
+    {
+      "path": "tools/run-settings-panel-visual-harness.js",
+      "sha256": "90f09c8e2bf4c2d8a2b19ef2048bb7afbb33d665dd66e707e82cd4d601e105f5"
+    }
+  ],
+  "environment": {
+    "python": "3.12.16",
+    "node": "v24.24.0",
+    "platform": "linux",
+    "dotnet": null,
+    "powershell": null
+  },
+  "cloudCandidateChecksPassed": true,
+  "status": "cloud_candidate_verified_with_existing_failures_and_native_pending",
+  "suites": {
+    "save-conservation": {
+      "passed": 310,
+      "failed": 0,
+      "evidence": "save-conservation.json"
+    },
+    "repair-conservation": {
+      "passed": 16,
+      "failed": 0,
+      "evidence": "repair-conservation.json"
+    },
+    "growth-lifecycle": {
+      "passed": 32,
+      "failed": 0,
+      "evidence": "growth-lifecycle.json"
+    },
+    "skill-sp-conservation": {
+      "passed": 54,
+      "failed": 0,
+      "evidence": "skill-sp-conservation.json"
+    },
+    "settings-contract": {
+      "passed": 26,
+      "failed": 0,
+      "evidence": "settings-contract.json"
+    }
+  },
+  "commands": [
+    {
+      "name": "save-conservation",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "tools/cfn488/save-conservation.js",
+        "--json",
+        "/workspace/scratch/a5180b307305/CrazyFlashNight/tmp/cfn488-cloud-verified/save-conservation.json"
+      ],
+      "exitCode": 0,
+      "status": "passed",
+      "error": null,
+      "elapsedSeconds": 6.334,
+      "log": "save-conservation.log",
+      "logSha256": "9ba2caff1ab7593efe5dd120e5d9e5a8f96f3463e4a3ecb9722ceedffed025ef"
+    },
+    {
+      "name": "repair-conservation",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "tools/cfn488/repair-conservation.js",
+        "--json",
+        "/workspace/scratch/a5180b307305/CrazyFlashNight/tmp/cfn488-cloud-verified/repair-conservation.json"
+      ],
+      "exitCode": 0,
+      "status": "passed",
+      "error": null,
+      "elapsedSeconds": 0.217,
+      "log": "repair-conservation.log",
+      "logSha256": "512f0154720cc042c3823c6c3e2e8e7148bd011d4cc08bc9a71e7c9f413d8228"
+    },
+    {
+      "name": "growth-lifecycle",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "tools/cfn488/growth-lifecycle.js",
+        "--json",
+        "/workspace/scratch/a5180b307305/CrazyFlashNight/tmp/cfn488-cloud-verified/growth-lifecycle.json"
+      ],
+      "exitCode": 0,
+      "status": "passed",
+      "error": null,
+      "elapsedSeconds": 0.566,
+      "log": "growth-lifecycle.log",
+      "logSha256": "08b99a064c9c90956e0e8e307693349b02049e24799bba61e368d757cc553d09"
+    },
+    {
+      "name": "skill-sp-conservation",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "tools/cfn488/skill-sp-conservation.js",
+        "--json",
+        "/workspace/scratch/a5180b307305/CrazyFlashNight/tmp/cfn488-cloud-verified/skill-sp-conservation.json"
+      ],
+      "exitCode": 0,
+      "status": "passed",
+      "error": null,
+      "elapsedSeconds": 0.521,
+      "log": "skill-sp-conservation.log",
+      "logSha256": "bd1d1389348cb20fac00a0092210ba3a3a4f01a02e1a42cb0d63b124afab94db"
+    },
+    {
+      "name": "settings-contract",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "tools/cfn488/settings-contract.js",
+        "--json",
+        "/workspace/scratch/a5180b307305/CrazyFlashNight/tmp/cfn488-cloud-verified/settings-contract.json"
+      ],
+      "exitCode": 0,
+      "status": "passed",
+      "error": null,
+      "elapsedSeconds": 0.215,
+      "log": "settings-contract.log",
+      "logSha256": "848e1eb35d1df427454b426586f7458330ef1f566f14e242f4da3c65c58c9c24"
+    },
+    {
+      "name": "balance-probe",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "tools/cfn488/balance-probe.js",
+        "--output",
+        "/workspace/scratch/a5180b307305/CrazyFlashNight/tmp/cfn488-cloud-verified/balance-probe.json"
+      ],
+      "exitCode": 0,
+      "status": "passed",
+      "error": null,
+      "elapsedSeconds": 0.165,
+      "log": "balance-probe.log",
+      "logSha256": "2da73ad2f9aab7ab2b4ee8ab98b6393380befa078f58ed0c4661324b8863593a"
+    },
+    {
+      "name": "settings-schema",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "tools/generate-settings-authority-schema.js",
+        "--check"
+      ],
+      "exitCode": 0,
+      "status": "passed",
+      "error": null,
+      "elapsedSeconds": 0.115,
+      "log": "settings-schema.log",
+      "logSha256": "ef0b13ea5d1b6cd6c7723373e495ad79ce4276d8541d5ac7236bb7ad2a7e8195"
+    },
+    {
+      "name": "settings-runtime",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "tools/run-settings-panel-harness.js"
+      ],
+      "exitCode": 0,
+      "status": "passed",
+      "error": null,
+      "elapsedSeconds": 0.115,
+      "log": "settings-runtime.log",
+      "logSha256": "613678ce2f8c3b0b3807d5cecc0db0baeb206c06ad5f8d4af9f3ee260a1269b8"
+    },
+    {
+      "name": "module-generate",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "tools/build-asloader-modules.py"
+      ],
+      "exitCode": 0,
+      "status": "passed",
+      "error": null,
+      "elapsedSeconds": 4.033,
+      "log": "module-generate.log",
+      "logSha256": "28cf530780c2ce702837d97ae641368df21c2dd5fd5501283e9620e8fb65a12c"
+    },
+    {
+      "name": "module-check",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "tools/build-asloader-modules.py",
+        "--check"
+      ],
+      "exitCode": 0,
+      "status": "passed",
+      "error": null,
+      "elapsedSeconds": 3.834,
+      "log": "module-check.log",
+      "logSha256": "e9b10967b350b9f1c3350755ab8ae9601515ed7fed899c00546831c5fe1327cc"
+    },
+    {
+      "name": "module-api-tests",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "tools/test_asloader_module_api.py"
+      ],
+      "exitCode": 0,
+      "status": "passed",
+      "error": null,
+      "elapsedSeconds": 0.116,
+      "log": "module-api-tests.log",
+      "logSha256": "7c758af7411e05fc2e6c4fb89045f7a03d9a5957d5305092903a23a66373d034"
+    },
+    {
+      "name": "boot-assembly",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "tools/assemble-collapsed-frame.js",
+        "--check"
+      ],
+      "exitCode": 0,
+      "status": "passed",
+      "error": null,
+      "elapsedSeconds": 0.115,
+      "log": "boot-assembly.log",
+      "logSha256": "ffe6d6dffa44b96056661fb54e9bea3484e3608b1baa611df235dd5d05d1b4f5"
+    },
+    {
+      "name": "bom",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "tools/check-bom.js",
+        "--module-scope"
+      ],
+      "exitCode": 0,
+      "status": "passed",
+      "error": null,
+      "elapsedSeconds": 0.165,
+      "log": "bom.log",
+      "logSha256": "a81d5bc1d7ea53bc13accfc09b67b23e0ab1b9e7d7bfe36805ef2edffe850168"
+    },
+    {
+      "name": "resource-ready",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "tools/resource-transfer/test-scene-ready.js",
+        "--output=/workspace/scratch/a5180b307305/CrazyFlashNight/tmp/cfn488-cloud-verified/resource-ready.json"
+      ],
+      "exitCode": 0,
+      "status": "passed",
+      "error": null,
+      "elapsedSeconds": 0.114,
+      "log": "resource-ready.log",
+      "logSha256": "c719e7e73cbf6ce58a153a1ff8fc1f0ea912cb38a6c5ae72413a7e5c3c152742"
+    },
+    {
+      "name": "resource-failure",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "tools/resource-transfer/test-scene-failure.js"
+      ],
+      "exitCode": 0,
+      "status": "passed",
+      "error": null,
+      "elapsedSeconds": 0.165,
+      "log": "resource-failure.log",
+      "logSha256": "ee3c71efad3759d9e6692ec90557b37c3928719a60bfe93818496df27532753e"
+    },
+    {
+      "name": "initial-ready",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "tools/player-stat-refresh/test-initial-ready.js"
+      ],
+      "exitCode": 0,
+      "status": "passed",
+      "error": null,
+      "elapsedSeconds": 0.115,
+      "log": "initial-ready.log",
+      "logSha256": "028fecc728b8bcac9c65e932e4f7d023f72ccb5533a6c984b3abb2028019f76c"
+    },
+    {
+      "name": "clean-unblock",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "tools/player-stat-refresh/test-clean-unblock.js"
+      ],
+      "exitCode": 0,
+      "status": "passed",
+      "error": null,
+      "elapsedSeconds": 0.114,
+      "log": "clean-unblock.log",
+      "logSha256": "7a5e6bd4361c528b5b856a48e595f205bf206d98998cab0bcc054fe2c7d85735"
+    },
+    {
+      "name": "write-checker-tests",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "tools/player-stat-refresh/test-check-writes.js"
+      ],
+      "exitCode": 0,
+      "status": "passed",
+      "error": null,
+      "elapsedSeconds": 0.114,
+      "log": "write-checker-tests.log",
+      "logSha256": "6f9416eba78eb23f15d15f4c29574cf9c2400de9685e8382781349ddfb0b8b91"
+    },
+    {
+      "name": "write-owners",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "tools/player-stat-refresh/check-writes.js",
+        "--base",
+        "9ea2a04af6b508eedc337e793954f28b1d137cc8",
+        "--output",
+        "/workspace/scratch/a5180b307305/CrazyFlashNight/tmp/cfn488-cloud-verified/write-owners.json"
+      ],
+      "exitCode": 0,
+      "status": "passed",
+      "error": null,
+      "elapsedSeconds": 2.126,
+      "log": "write-owners.log",
+      "logSha256": "18a6b3df6b4567e4d0496676ad05b081f241469cea8e61405e7a65d9c0e92e56"
+    },
+    {
+      "name": "stage-entry",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "tools/test-scene-transition-stage-entry.js"
+      ],
+      "exitCode": 0,
+      "status": "passed",
+      "error": null,
+      "elapsedSeconds": 0.114,
+      "log": "stage-entry.log",
+      "logSha256": "324ed6c478fae7363ab82696fec0abf94a6a5a2d8c9c2cf7295ec062ddc8f21a"
+    },
+    {
+      "name": "legacy-ui-reachability",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "tools/audit-main-legacy-ui-reachability.js",
+        "--source-only",
+        "--json"
+      ],
+      "exitCode": 0,
+      "status": "passed",
+      "error": null,
+      "elapsedSeconds": 0.566,
+      "log": "legacy-ui-reachability.log",
+      "logSha256": "ed5a2d049b8b1292555abd4a56ea7a1bc1586f2b332bf5541c0e14e7b1e02ec3"
+    },
+    {
+      "name": "documentation",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "tools/validate-doc-governance.js"
+      ],
+      "exitCode": 1,
+      "status": "pre_existing_failure",
+      "error": null,
+      "elapsedSeconds": 2.384,
+      "log": "documentation.log",
+      "logSha256": "c16c92960c2e4570dc9895a5164541b4891036f3fa7f7d27add44c9e3b863688"
+    },
+    {
+      "name": "existing-gate-classification",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "tools/cfn488/regression-evidence.js",
+        "--output-dir",
+        "/workspace/scratch/a5180b307305/CrazyFlashNight/tmp/cfn488-cloud-verified/regression"
+      ],
+      "exitCode": 0,
+      "status": "passed",
+      "error": null,
+      "elapsedSeconds": 70.657,
+      "log": "existing-gate-classification.log",
+      "logSha256": "ed3c987022a16bc693b0a7fe989c2b9d5ea3f91a8bce4f5d39221b69e6dedbc0"
+    },
+    {
+      "name": "full-growth-inventory",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "tools/cfn488/audit-growth.py",
+        "--output",
+        "/workspace/scratch/a5180b307305/CrazyFlashNight/tmp/cfn488-cloud-verified/growth-inventory.json"
+      ],
+      "exitCode": 0,
+      "status": "passed",
+      "error": null,
+      "elapsedSeconds": 85.964,
+      "log": "full-growth-inventory.log",
+      "logSha256": "bf5d3f2d063e327c2f6a7bab2e5209965d792f61557d8541a475de717888c3fc"
+    },
+    {
+      "name": "diff-check",
+      "command": [
+        "git",
+        "diff",
+        "--check",
+        "9ea2a04af6b508eedc337e793954f28b1d137cc8"
+      ],
+      "exitCode": 0,
+      "status": "passed",
+      "error": null,
+      "elapsedSeconds": 0.275,
+      "log": "diff-check.log",
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "checks": [
+    {
+      "name": "complete-materialized-text-scope",
+      "passed": true
+    },
+    {
+      "name": "existing-failures-independently-classified",
+      "passed": true
+    }
+  ],
+  "inventory": {
+    "evidence": "growth-inventory.json",
+    "summary": {
+      "scannedFiles": 100895,
+      "hitLines": 66680,
+      "roles": {
+        "data_or_configuration": 709,
+        "evidence_or_document": 325,
+        "generated_or_assembly": 140,
+        "legacy_or_archive": 193,
+        "production_candidate": 89658,
+        "test_or_fixture": 2618,
+        "tool_or_validator": 7252
+      },
+      "missingTextFiles": 0,
+      "unreadableTextFiles": 0,
+      "binaryAliasExcluded": 11,
+      "productionRootFactWrites": 62,
+      "completeMaterializedTextCoverage": true
+    },
+    "worktreeInputSha256": "50d5e55a6e542680e0b535b791a12ce43edaef6545cac374637b42c592e2bb5b",
+    "includedExtensions": [
+      ".as",
+      ".bat",
+      ".cjs",
+      ".cmd",
+      ".config",
+      ".cs",
+      ".csproj",
+      ".csv",
+      ".cts",
+      ".html",
+      ".ini",
+      ".js",
+      ".jsfl",
+      ".json",
+      ".jsx",
+      ".lua",
+      ".mjs",
+      ".mts",
+      ".props",
+      ".ps1",
+      ".psm1",
+      ".py",
+      ".rs",
+      ".sh",
+      ".targets",
+      ".toml",
+      ".ts",
+      ".tsv",
+      ".tsx",
+      ".xml",
+      ".yaml",
+      ".yml"
+    ]
+  },
+  "balanceScenarios": 8,
+  "existingGateClassifications": {
+    "sourceProbes": {
+      "status": "pre_existing_test_port_failure",
+      "baselineExit": 1,
+      "currentExit": 1,
+      "cause": "DressupInitializer production calls CritResolver, absent from persistent-source-probe globals.",
+      "productionPath": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Initializer/DressupInitializer.as",
+      "baselineSha256": "b5747998287f8094e01a8709dc32479bd4fb2cabc8a82b4071b82e19cf041219",
+      "currentSha256": "b5747998287f8094e01a8709dc32479bd4fb2cabc8a82b4071b82e19cf041219"
+    },
+    "aiAuxiliary": {
+      "status": "pre_existing_test_port_failure",
+      "baselinePassed": 2,
+      "baselineFailed": 6,
+      "currentPassed": 2,
+      "currentFailed": 6,
+      "causes": [
+        {
+          "name": "auxiliary_nan_does_not_reject_player",
+          "error": "CritResolver is not defined"
+        },
+        {
+          "name": "auxiliary_missing_does_not_reject_player",
+          "error": "CritResolver is not defined"
+        },
+        {
+          "name": "auxiliary_infinite_does_not_reject_player",
+          "error": "CritResolver is not defined"
+        },
+        {
+          "name": "auxiliary_negative_does_not_reject_player",
+          "error": "CritResolver is not defined"
+        },
+        {
+          "name": "valid_refresh_retains_ai_value_updates",
+          "error": "CritResolver is not defined"
+        },
+        {
+          "name": "required_bad_hp_still_fails_before_commit",
+          "error": "CritResolver is not defined"
+        }
+      ]
+    },
+    "saveCallsites": {
+      "status": "pre_existing_manifest_drift",
+      "baselineExit": 1,
+      "currentExit": 1,
+      "baselineScanned": {
+        "scriptsProductionFiles": 1866,
+        "xflXmlFiles": 3178
+      },
+      "currentScanned": {
+        "scriptsProductionFiles": 1867,
+        "xflXmlFiles": 3178
+      },
+      "baselineErrorCount": 83,
+      "currentErrorCount": 83,
+      "counts": {
+        "scriptsForceSave": 1,
+        "scriptsDirectFlushNow": 0,
+        "scriptsAutoSave": 0,
+        "scriptsLocalSave": 0,
+        "scriptsApiMarkDirty": 14,
+        "scriptsApiRequestSave": 2,
+        "scriptsApiFlushDurableNow": 16,
+        "scriptsApiFlushBeforeTransition": 7,
+        "xflForceSave": 0,
+        "xflAutoSave": 0,
+        "xflLocalSave": 0,
+        "xflApiMarkDirty": 0,
+        "xflApiRequestSave": 12,
+        "xflApiFlushDurableNow": 10,
+        "xflApiFlushBeforeTransition": 0,
+        "xflSaveShopCart": 2,
+        "strictLogical": 25,
+        "debounceLogical": 14
+      },
+      "delta": "save-callsite-delta.json",
+      "addedApiCalls": 0,
+      "removedApiCalls": 0,
+      "lineShifts": 0
+    },
+    "panelContracts": {
+      "status": "passed",
+      "checked": {
+        "domains": 13,
+        "arrayCounts": 7,
+        "commands": 65,
+        "numericFields": 3,
+        "vectors": 3,
+        "sourceChecks": 7
+      },
+      "tests": {
+        "total": 73,
+        "passed": 73,
+        "failed": 0
+      }
+    },
+    "kshop": {
+      "status": "environment_blocked",
+      "baselineExit": 2,
+      "currentExit": 2,
+      "cause": "Required launcher/perf/node_modules/playwright is absent; browser cases did not execute."
+    },
+    "documentation": {
+      "status": "pre_existing_active_memory_dead_link",
+      "currentExit": 1,
+      "diagnostic": "- broken local markdown link: aigis-amon-dot-unpack.md [.workbuddy/memory/MEMORY.md:20]",
+      "baselineCommit": "9ea2a04af6b508eedc337e793954f28b1d137cc8",
+      "evidenceKind": "unchanged_checker_and_memory_bytes_plus_missing_target_in_frozen_git_tree",
+      "memorySha256": "8fb43b59486ea36c01b7ba4387d1ec81d74315089ffc4d3ef8370d653f47d69e",
+      "checkerSha256": "1c149a9c5787343dbbcc86159fecc6bd4f632fa52593efff5b89e01b293c6fb3",
+      "frozenTargetMissing": true,
+      "limitation": "This source proof classifies one existing diagnostic; it does not claim a second full baseline documentation run."
+    }
+  },
+  "nativeAcceptance": {
+    "status": "not_run",
+    "reason": "No authorized Windows CS6/FP20/Host environment; no real player slots accessed.",
+    "handoff": "docs/reports/CFN-488/NATIVE_HANDOFF.md"
+  },
+  "limits": [
+    "Node executes recorded AS2 function bodies with explicit memory ports; it is not AVM1 or SharedObject durability.",
+    "Inventory is text-source evidence, not compiled SWF reachability.",
+    "Classification of existing failures is not a passing result for those gates.",
+    "Evidence-document commits may follow; inputFiles bind the exact tested non-report bytes."
+  ]
+}

@@ -23,7 +23,7 @@ const settings = {
   "是否阴影":true, "是否视觉元素":true,
   cameraZoomToggle:true, basicZoomScale:1, "开启昼夜系统":true,
   "暂停昼夜系统":false, "使用滤镜渲染":true, "立绘类型":1,
-  jukeboxOverride:false, jukeboxTrueRandom:false, jukeboxPlayMode:"albumLoop"
+  jukeboxOverride:false, jukeboxTrueRandom:false, jukeboxPlayMode:"albumLoop", levelUpPolicy:"immediate"
 };
 const allowed = keys.map(row => ({code:row.keyCode, name:row.keyName}));
 
@@ -110,6 +110,31 @@ test("snapshot adopts exact authority and leaves the retired performance field u
     {keyMigrationNotice:"x".repeat(161)})), null);
   assert.strictEqual(runtime.normalizeSnapshot(Object.assign({}, response,
     {keyMigrationNotice:"保留绑定\n切换键已迁移"})), null);
+});
+
+test("growth preference is a saved draft while effective mode remains a read-only observation", () => {
+  const snapshot = {revision:4, settings:runtime.copy(settings), keys:runtime.copy(keys),
+    growthPolicy:{effective:"immediate"}};
+  const draft = runtime.gameDraft(snapshot);
+  draft.settings.levelUpPolicy = "transition";
+  assert.strictEqual(snapshot.settings.levelUpPolicy, "immediate");
+  assert.strictEqual(runtime.hasGameChanges(snapshot, draft), true);
+  assert.strictEqual(runtime.countGameChanges(snapshot, draft), 1);
+  const payload = runtime.applyPayload(snapshot, draft);
+  assert.strictEqual(payload.settings.levelUpPolicy, "transition");
+  assert.strictEqual(payload.growthPolicy, undefined);
+  assert.strictEqual(payload.settings.growthPolicy, undefined);
+  for (const effective of ["immediate", "transition"]) {
+    assert.deepStrictEqual(runtime.normalizeGrowthPolicy({effective}), {effective});
+  }
+  for (const value of [undefined, null, {}, {effective:"deferred"}, {effective:1}, {effective:true}]) {
+    assert.strictEqual(runtime.normalizeGrowthPolicy(value), null);
+  }
+  const legacy = {revision:4, settings:runtime.copy(settings), keys:runtime.copy(keys)};
+  delete legacy.settings.levelUpPolicy;
+  const oldDraft = runtime.gameDraft(legacy);
+  assert.strictEqual(Object.hasOwn(oldDraft.settings, "levelUpPolicy"), false);
+  assert.strictEqual(Object.hasOwn(runtime.applyPayload(legacy, oldDraft).settings, "levelUpPolicy"), false);
 });
 
 test("performance state rejects malformed choices without manufacturing a saved default", () => {
