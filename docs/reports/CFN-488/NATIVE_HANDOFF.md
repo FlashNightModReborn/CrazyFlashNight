@@ -1,6 +1,6 @@
 # CFN-488 原生验收接手单
 
-**状态：未运行 CS6/FP20/Host 原生验收；不得据云端结果合并、发布或关闭 #488。**
+**本页记录云端交接时的计划。后续本机结果以 [LOCAL_RESULTS.md](LOCAL_RESULTS.md) 为准。**
 在获得授权的 Windows 环境、独立候选目录、自有隔离槽执行。本云未连接开发机、未读取真实玩家槽位。
 分支 `codex/cfn-488-growth-lifecycle-pro-r0r6`；确切候选 commit/tree 由 PR 与交付 receipt 读回。
 不要把文档中的冻结 main SHA 当候选运行身份。
@@ -17,7 +17,7 @@
 | 主 XFL/其他独立 UI SWF | 本次未修改这些源码 | 不要求为已退役 Flash HUD/设置/奖励 UI 复活 fallback 或全量重编 |
 
 具体类归属以 `tools/asloader-modules.json` 和生成 manifest 为准，不根据旧文档的单 asLoader 名字推断。
-本次没有提交任何新 SWF/EXE。PR首轮ownership已确证：现有 `scripts/asLoaderShared.swf` 缺少新增的 `org.flashNight.arki.unit.PlayerGrowthRules`。
+云端阶段没有提交任何新 SWF/EXE。PR首轮ownership已确证：现有 `scripts/asLoaderShared.swf` 缺少新增的 `org.flashNight.arki.unit.PlayerGrowthRules`。
 这项红门是本次源码/产物不同步，不能归为旧基线失败。须完成以下真实三包编译后再跑ownership、继承顺序及尺寸检查，不得删catalog或绕过守卫。
 Windows CI可提供C#编译/单元回归证据，但不代签CS6、FP20、真实SOL和Host/WebView2游戏旅程；其最终结果另见PR与交付CI补充。
 
@@ -31,8 +31,7 @@ powershell -NoProfile -InputFormat None -ExecutionPolicy Bypass -File scripts/pu
 
 三包通过既有机器锁、scratch/宿主协议和 fresh compiler **0 error / 0 warning** 读取产物身份后才进入玩法验收。
 禁止手改 SWF、复用旧编译日志、混用新旧三包或覆盖正式 runtime。
-Host 只构建隔离候选；沿 `launcher/build.ps1 -CandidateRoot <隔离目录>` 与现役 builder/policy 条件执行，
-缺少 builder/certificate/前置时记 blocked，不使用 SkipPolicy 或绕过正式发布边界。
+开发候选通过 `powershell -NoProfile -ExecutionPolicy Bypass -File automation/dev.ps1 -BuildOnly` 构建，再用 `-Status` 读取精确路径、身份和闭包。开发机验证不需要启动正式发布流程。避免在构建期间修改设置生成器等 Host 构建输入。
 
 ## 2. 约60分钟优先顺序
 
@@ -60,7 +59,7 @@ powershell -NoProfile -InputFormat None -ExecutionPolicy Bypass -File scripts/ru
 powershell -NoProfile -InputFormat None -ExecutionPolicy Bypass -File scripts/run-character-build-tests.ps1
 powershell -NoProfile -InputFormat None -ExecutionPolicy Bypass -File scripts/run-settings-tests.ps1
 powershell -NoProfile -InputFormat None -ExecutionPolicy Bypass -File scripts/run-settings-components-tests.ps1
-powershell -NoProfile -InputFormat None -ExecutionPolicy Bypass -File launcher/tests/run_tests.ps1 -Filter 'FullyQualifiedName~Settings|FullyQualifiedName~RepairPolicy|FullyQualifiedName~PlayerHud'
+powershell -NoProfile -InputFormat None -ExecutionPolicy Bypass -File tools/run-focus-sol-recheck.ps1 -Phase integration -Canonical
 node tools/run-settings-panel-visual-harness.js --screenshot-dir tmp/cfn488-settings-visual
 ```
 
@@ -71,7 +70,9 @@ tooltip 的实际渲染与文字布局仍由本地 HUD 验收。
 
 ## 4. 人工对账卡（只在自有隔离槽）
 
-创建独立测试角色/槽，命名标记 `cf7_agent_488_*`；仅用现有开发测试入口构造数据，不将真实玩家档作为试写目标。
+使用 [Agent Harness](../../../tools/cf7-agent/README.md#agent-harness-mcp) 的 `isolated_candidate` 模式，在新建的 `cf7_agent_488_*` 槽工作。专用槽不能交给采用固定名单的 `unattended.js`。用 clone guard 记录非测试档基线，且仅在启动前向此次空闲克隆写入测试初值。保留种子，检查实际进程的 Core 路径、散列、候选身份、闭包和绑定槽，退出后复核保护清单。
+
+在已绑定的测试槽调用 `worldSnapshot({includePlayer:true})`，读取 `growth` 内的等级、累计经验、SP、身价、经验区间以及角色、属性身体、BuffManager、dispatcher 和 Buff 实例 ID。只在同一进程中比较对象身份，跨进程比较游戏事实。
 若本机没有可核验的隔离槽准入或运行身份，停在此项，不对未知当前槽执行调试写入。
 用现役诊断读取 context/slot/world identity、actor body、BuffManager/dispatcher、HP/MP、XP/Lv/SP、保存结果；
 诊断回读必须来自本次候选，不用截图标题或旧日志代替。
@@ -80,14 +81,14 @@ tooltip 的实际渲染与文字布局仍由本地 HUD 验收。
 |---|---|---|
 | A：存档溢出 | Lv40，XP40,000,000，SP=已记录余额 S；transition | 保存/重读 XP 仍40,000,000；单纯读档不发自然SP |
 | A：战斗恢复 | 在普通中途战斗检查点恢复 A | 未实际成功清场前仍Lv40/SP=S；不因加载/恢复升42 |
-| A：成功清场 | A 在普通战斗实际成功过门 | Lv42，XP40,000,000，SP=S+140；身价=基础身价值×42；重复回调保持不变 |
+| A：成功清场 | A 在普通战斗实际成功过门 | Lv42，XP40,000,000，SP=S+140；身价=基础身价值×42；重复回调保持不变。下一次击杀前 HUD 区间为 36,735,393 至 40,452,548 |
 | A：冷读基地 | A 直接在基地新体出生 | 首次初始化前结算至42；不向旧/新 actor补旧升级治疗；与战斗恢复区别清楚 |
 | B：阈值 | Lv40，XP=33,280,499/500/501 | 三个边界逐一保存重读；第一个不升级，其余按合法结算点升41 |
 | C：临时初装 | Lee35/XP0，Cowboy40/XP0 | 读回不补XP、不降Lv；临时档退出原档独立 |
 | D：cap | CF6 59→60，招募19→20；普通99→100 | 不越cap；既有合法累计XP不裁剪；自然/独立SP分开对账 |
 | E：SP战技 | SP50，许可回调先消费30，再释放费用10战技 | 剩10，dirty早于本次资源扣款；不足/坏值/dirty拒绝无本次部分扣款 |
 
-四种报告技能按真实生产释放路径施放，记录强度、剩余时长与归属；同时观察光刃狮子、光剑天秤、临时盾、击溃损失、装填中的代表状态。
+四种报告技能按真实生产释放路径施放，记录强度、剩余时长与归属；同时观察光刀狮子、光剑天秤、临时盾、击溃损失、装填中的代表状态。
 transition 达阈值时应完全无成长重建；真正换装/过图仍清理旧实例。不得把测试期长驻 Buff 偷换成跨图永久 Buff。
 
 拒绝/取消至少选一个现役可取消转场入口，额外验证 loot 未决、保存未知、连续过门与同槽重读的迟到回调。
@@ -99,7 +100,7 @@ transition 达阈值时应完全无成长重建；真正换装/过图仍清理�
 玩家手动输入与 KShop/相关面板浏览器回归。完整入口见 `agentsDoc/testing-details.md`，不要把 focused 代替全量命中门。
 TS 修复工具依赖就绪后在 `tools/cf7-save-repair` 跑 `npm test` 与 `npm run typecheck`。
 
-现有两个属性探针缺 `CritResolver` 端口，Save API manifest 有83项基线失败；云端已独立复跑和比对。
+云端曾报两个属性探针缺少 CritResolver 端口。接手后补齐真实工厂和经脉材料要求，按本轮输出验证。Save API manifest 的历史偏差由基线与现有调用点分别比对。
 文档守卫另有活跃记忆指向未跟踪旧笔记的既有断链，检查器/入口字节与冻结基线相同，保留原失败日志。
 这不是已修复这些门的证明，原生接手不能把它们当绿色认证。
 

@@ -1,4 +1,8 @@
-# CFN-488 云端候选交付
+# CFN-488 成长结算与过图升级
+
+当前验收见 [Windows 本地结果](LOCAL_RESULTS.md)。下文保留云端交接时的版本、CI 和待验项，供对照。
+
+## 云端候选交付
 
 工单：`CFN-488-GROWTH-LIFECYCLE-PRO-R0R6`。
 冻结 main：`9ea2a04af6b508eedc337e793954f28b1d137cc8`；tree：`6c9e4c4e1037eceebf1fdecc548d3a5e85733341`。
