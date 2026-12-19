@@ -54,6 +54,60 @@ class org.flashNight.arki.map.MapDomainBridgeTest {
         for (var key:String in override) result[key] = override[key];
         _wire[index].callback({success:true,result:result});
     }
+    private static function checkRemainingStageSampling():Void {
+        var rootFields:Array = ["gameworld", "控制目标", "tasks_to_do", "tasks_finished", "task_chains_progress",
+            "taskCompleteCheck", "taskAvailable", "基建系统", "性别"];
+        var savedRoot:Object = snapshotFields(_root, rootFields);
+        var stage:Object = StageRunSession;
+        var oldBlock:Function = stage.getSceneExitBlockReason;
+        var oldScene:Function = MapFactsSampler.scene;
+        try {
+            var world:Object = {};
+            var hero:Object = {_parent:world, _name:"hero"};
+            world.hero = hero;
+            _root.gameworld = world;
+            _root.控制目标 = "hero";
+            _root.tasks_finished = {};
+            _root.task_chains_progress = {};
+            _root.基建系统 = {infrastructure:{}};
+            _root.性别 = "男";
+            _root.taskCompleteCheck = function(idx:Number):Boolean { return false; };
+            _root.taskAvailable = function(id:String):Boolean { return false; };
+            stage.getSceneExitBlockReason = function():String { return ""; };
+            MapFactsSampler.scene = function():Object { return {stageFlag:"", frameLabel:"", entrance:"", mapFrame:"", inCombat:false}; };
+            _root.tasks_to_do = [
+                {id:1, requirements:{stages:[{name:"新手练习场", difficulty:"简单"}, {name:"超市废墟", difficulty:"冒险"}]}},
+                {id:2, requirements:{stages:[{name:"新手练习场", difficulty:"冒险"}]}},
+                {id:4, requirements:{stages:[]}},
+                {id:999, requirements:{stages:[{name:"未知任务关卡", difficulty:"简单"}]}}
+            ];
+            var legacyBoot:Object = {chains:[], taskIds:["1","2","4"], availableTaskIds:[], infrastructureKeys:[]};
+            var legacyOut:Object = MapFactsSampler.capture(legacyBoot, []);
+            check(legacyOut.ready === true && legacyOut.facts.remainingStageNames === undefined,
+                "legacy bootstrap omits remainingStageNames to stay compatible with older formal runtime");
+
+            var capableBoot:Object = {chains:[], taskIds:["1","2","4"], availableTaskIds:[], infrastructureKeys:[], supportsRemainingStages:true};
+            var out:Object = MapFactsSampler.capture(capableBoot, []);
+            var names:Array = out.facts.remainingStageNames;
+            check(names instanceof Array && names.length == 2 && names[0] == "新手练习场" && names[1] == "超市废墟",
+                "capable bootstrap captures deduplicated remaining stage names from known active tasks only");
+
+            _root.tasks_to_do = [{id:4, requirements:{stages:[]}}];
+            var clearedOut:Object = MapFactsSampler.capture(capableBoot, []);
+            check(clearedOut.facts.remainingStageNames instanceof Array && clearedOut.facts.remainingStageNames.length == 0,
+                "cleared stage requirement with unfinished item task reports an empty stage list");
+
+            _root.gameworld = undefined;
+            var notReadyOut:Object = MapFactsSampler.capture(capableBoot, []);
+            check(notReadyOut.ready === false && notReadyOut.facts.remainingStageNames instanceof Array
+                && notReadyOut.facts.remainingStageNames.length == 0,
+                "unready state emits an empty remainingStageNames array when enabled");
+        } finally {
+            restoreFields(_root, rootFields, savedRoot);
+            stage.getSceneExitBlockReason = oldBlock;
+            MapFactsSampler.scene = oldScene;
+        }
+    }
     private static function checkPanelResponses():Void {
         var bridge:Object = MapDomainBridge, panel:Object = MapPanelService;
         var oldSnapshot:Function = bridge.snapshot, oldNavigate:Function = bridge.navigate;
@@ -630,6 +684,8 @@ class org.flashNight.arki.map.MapDomainBridgeTest {
             sampler.capture = oldCapture; stage.getSceneExitBlockReason = oldBlock; server.sendTaskWithCallback = oldSend;
             panel.publishDeliveryHint = oldHint; resolver.beginPending = oldPending;
         }
+        try { checkRemainingStageSampling(); }
+        catch(sampleError) { _failed++; trace("[FAIL] unexpected remaining stage sampling exception: " + sampleError); }
         trace("MapDomainBridgeTest Tests Passed: " + _passed);
         trace("MapDomainBridgeTest Tests Failed: " + _failed);
         trace("=== MapDomainBridgeTest end ===");

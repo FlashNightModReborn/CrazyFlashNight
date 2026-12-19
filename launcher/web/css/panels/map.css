@@ -969,10 +969,17 @@ html.perf-low-effects .map-scene-visual.is-focus::before {
 
 .map-hotspot-overlay-label.is-hover,
 .map-hotspot-overlay-label.is-busy,
-.map-hotspot-overlay-label.is-current {
+.map-hotspot-overlay-label.is-current,
+.map-hotspot-overlay-label.is-task-stage {
     pointer-events:auto;
     opacity:1;
     transform:translateY(-100%);
+}
+
+/* 选关任务目标入口: 非 hover 常驻浮层卡片并带暖红任务描边, 与 .is-task 按钮对齐 */
+.map-hotspot-overlay-label.is-task-stage {
+    border-color:rgba(var(--tactical-task-border-rgb), 0.72);
+    box-shadow:0 0 12px rgba(var(--tactical-task-red-rgb), 0.24), 0 6px 16px rgba(var(--tactical-black-rgb), 0.28);
 }
 
 /* 当前位置: label 常驻 (visibility 由 .is-current 选择器组负责) + 青蓝高亮 */
@@ -1486,7 +1493,7 @@ html.perf-low-effects .map-scene-visual.is-focus::before {
  * keyframes 只写 from: 终值取元素自然态 — 默认隐藏的 label 入场后归位隐藏, 不会被闪出;
  * backwards 填充让 delay 窗口内先吃 from 帧; 只动 opacity/transform。
  * label 排除 is-hover/is-current/is-busy: 交互态命中即回自然态, 不被入场动画扣住 (hover 即时可读)。 */
-.map-panel.is-page-entering .map-hotspot-overlay-label:not(.is-hover):not(.is-current):not(.is-busy),
+.map-panel.is-page-entering .map-hotspot-overlay-label:not(.is-hover):not(.is-current):not(.is-busy):not(.is-task-stage),
 .map-panel.is-page-entering .map-filter-hotspot,
 .map-panel.is-page-entering .map-rail-scene-item,
 .map-panel.is-page-entering .map-avatar {
@@ -1511,7 +1518,7 @@ html.perf-low-effects .map-scene-visual.is-focus::before {
     }
 }
 
-html.perf-low-effects .map-panel.is-page-entering .map-hotspot-overlay-label:not(.is-hover):not(.is-current):not(.is-busy),
+html.perf-low-effects .map-panel.is-page-entering .map-hotspot-overlay-label:not(.is-hover):not(.is-current):not(.is-busy):not(.is-task-stage),
 html.perf-low-effects .map-panel.is-page-entering .map-hotspot-overlay-label,
 html.perf-low-effects .map-panel.is-page-entering .map-filter-hotspot,
 html.perf-low-effects .map-panel.is-page-entering .map-rail-scene-item,

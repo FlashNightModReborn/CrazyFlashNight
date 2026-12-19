@@ -324,10 +324,11 @@
 .skills-density-compact .skills-tile-state {
     position:absolute; z-index:2; display:block; padding:1px 3px; border:1px solid #35464d;
     background:rgba(5,8,10,.92); color:#d8e9ed; font:700 9px/1 Consolas,"Microsoft YaHei",sans-serif;
+    white-space:nowrap;
 }
 .skills-density-compact .skills-tile-level { right:2px; bottom:2px; color:#ffe36a; }
 .skills-density-compact .skills-tile-state:empty { display:none; }
-.skills-density-compact .skills-tile-state { left:2px; top:2px; color:var(--theta-kinetic-bright); }
+.skills-density-compact .skills-tile-state { left:2px; top:2px; max-width:calc(100% - 4px); overflow:hidden; color:var(--theta-kinetic-bright); }
 .skills-density-compact .skills-library-row { clip-path:polygon(0 0,calc(100% - 3px) 0,100% 3px,100% 100%,3px 100%,0 calc(100% - 3px)); }
 .skills-density-compact .skills-library-row.selected { border-color:var(--skill-active-border); background:var(--skill-active-bg); box-shadow:var(--skill-active-inset),var(--skill-active-glow); }
 .skills-trainer-view { gap:7px; overflow:hidden; }

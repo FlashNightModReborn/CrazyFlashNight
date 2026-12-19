@@ -787,7 +787,7 @@ window.Icons={
     row('高阶奥义').dispatchEvent(new PointerEvent('pointerleave',{pointerId:71,clientX:180,clientY:180}));
     ok('trainer catalog projects level-locked, insufficient-SP, learnable and maxed states across badge, compact tile, ARIA and tooltip without per-row preview traffic',
       row('高阶奥义').querySelector('.skills-row-badge').textContent==='需 Lv.50'
-      &&row('高阶奥义').querySelector('.skills-tile-state').textContent==='需 Lv.50'
+      &&row('高阶奥义').querySelector('.skills-tile-state').textContent==='Lv.50'
       &&row('高阶奥义').getAttribute('aria-label').indexOf('需 Lv.50')>=0
       &&lockedTooltipState==='需 Lv.50'
       &&row('重费体术').querySelector('.skills-row-badge').textContent==='SP不足'

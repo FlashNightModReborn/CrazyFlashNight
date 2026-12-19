@@ -17,6 +17,7 @@ var MapPanel = (function() {
     var _hitmapGeneration = 0;
     var _dynamicAvatarState = {};
     var _snapshotMarkers = [];
+    var _snapshotTaskStageNames = [];
     var _snapshotTips = [];
     // v3 snapshot 新增字段缓存（v2 snapshot 时全部为空 = 不门控，等价默认可见）
     var _avatarVisibility = {};       // { avatarId: boolean }；缺 key = 默认可见
@@ -32,7 +33,7 @@ var MapPanel = (function() {
     // - byHotspot[hotspotId] = true 时末端 dot 亮
     // - byFilter[pageId][filterId] = N 时该 filter 数字 badge 显 N
     // - byPage[pageId] = N 时该 page tab 数字 badge 显 N
-    var _taskBadge = { byPage: {}, byFilter: {}, byHotspot: {} };
+    var _taskBadge = { byPage: {}, byFilter: {}, byHotspot: {}, byStageHotspot: {} };
     var _snapshotVersion = 2;
     // v3 additive：AS2 关卡生命周期锁。地图仍可只读浏览，但不得发任何场景/选关动作。
     var _navigationLocked = false;
@@ -48,6 +49,7 @@ var MapPanel = (function() {
     var _busyLookup = {};
     var _stageSelectBusyHotspotId = '';
     var _stageSelectHotspotIndex = null;
+    var _stageTaskFrameIndex = null;
     var _closing = false;
     var _session = 0;
     var _stageScale = 1;
@@ -307,12 +309,13 @@ var MapPanel = (function() {
         _avatarVisibility = {};
         _snapshotTaskChains = {};
         _snapshotInfrastructure = {};
-        _taskBadge = { byPage: {}, byFilter: {}, byHotspot: {} };
+        _taskBadge = { byPage: {}, byFilter: {}, byHotspot: {}, byStageHotspot: {} };
         _snapshotVersion = 2;
         _navigationLocked = false;
         _navigationLockReason = '';
         syncNavigationLockNotice();
         _snapshotMarkers = [];
+        _snapshotTaskStageNames = [];
         _snapshotTips = [];
         _currentHotspotId = '';
         _hoverHotspotId = '';
@@ -365,12 +368,13 @@ var MapPanel = (function() {
         _avatarVisibility = {};
         _snapshotTaskChains = {};
         _snapshotInfrastructure = {};
-        _taskBadge = { byPage: {}, byFilter: {}, byHotspot: {} };
+        _taskBadge = { byPage: {}, byFilter: {}, byHotspot: {}, byStageHotspot: {} };
         _snapshotVersion = 2;
         _navigationLocked = false;
         _navigationLockReason = '';
         syncNavigationLockNotice();
         _snapshotMarkers = [];
+        _snapshotTaskStageNames = [];
         _snapshotTips = [];
         _currentHotspotId = '';
         _requestedInitialPageId = '';
@@ -664,52 +668,69 @@ var MapPanel = (function() {
         }
     }
 
-    // 扫 _snapshotMarkers，按 hotspot/filter/page 三级聚合任务红点。
+    // 扫 _snapshotMarkers 与 _snapshotTaskStageNames，按 hotspot/filter/page 三级聚合任务红点。
     // 剧透防护：只统计 _enabledLookup[hotspotId] === true 的 hotspot，
     // 被门控锁住的区域永不点亮红点（避免泄露"那里有任务等你"）。
-    // 接受所有 marker.kind（保留兼容性），但实际只有 'taskNpc' 一种语义；
-    // 'currentLocation' 类型也走 hotspotId 但不会点亮 badge — 我们只把"非当前位置"算作"有事要办"。
+    // 同一 hotspot 同时命中 taskNpc 与选关目标时折叠为 1，避免 page/filter 重复计数。
     function rebuildTaskBadgeLookup() {
         var byPage = {};
         var byFilter = {};
         var byHotspot = {};
+        var byStageHotspot = {};
         var i;
         var marker;
-        var hotspotId;
-        var pageId;
-        var page;
-        var filters;
-        var filterId;
-        var f;
 
-        for (i = 0; i < _snapshotMarkers.length; i++) {
-            marker = _snapshotMarkers[i];
-            if (!marker) continue;
-            // 仅"任务交付可达"算红点；其他 kind（含 currentLocation）忽略
-            if (marker.kind !== 'taskNpc') continue;
-            hotspotId = marker.hotspotId;
-            if (!hotspotId || !_enabledLookup[hotspotId]) continue;     // 锁住 / 未登记的 hotspot 一律不计
-            if (byHotspot[hotspotId]) continue;                          // 同 hotspot 多 NPC 折叠为 1
+        function recordHotspot(hotspotId, pageId) {
+            if (!hotspotId || !_enabledLookup[hotspotId]) return;     // 锁住 / 未登记的 hotspot 一律不计
+            if (byHotspot[hotspotId]) return;                          // 同 hotspot 多来源折叠为 1
 
             byHotspot[hotspotId] = true;
 
-            pageId = marker.pageId || (MapPanelData.findHotspotPageId ? MapPanelData.findHotspotPageId(hotspotId) : '');
-            if (!pageId) continue;
+            pageId = pageId || (MapPanelData.findHotspotPageId ? MapPanelData.findHotspotPageId(hotspotId) : '');
+            if (!pageId) return;
 
             byPage[pageId] = (byPage[pageId] || 0) + 1;
 
             // hotspot → 它在该 page 哪些 filter 的 hotspotIds 里就给哪些 filter 计一次
-            page = MapPanelData.getPage(pageId);
-            filters = page && page.filters ? page.filters : [];
-            for (f = 0; f < filters.length; f++) {
-                filterId = filters[f].id;
+            var page = MapPanelData.getPage(pageId);
+            var filters = page && page.filters ? page.filters : [];
+            for (var f = 0; f < filters.length; f++) {
+                var filterId = filters[f].id;
                 if (!filters[f].hotspotIds || filters[f].hotspotIds.indexOf(hotspotId) < 0) continue;
                 if (!byFilter[pageId]) byFilter[pageId] = {};
                 byFilter[pageId][filterId] = (byFilter[pageId][filterId] || 0) + 1;
             }
         }
 
-        _taskBadge = { byPage: byPage, byFilter: byFilter, byHotspot: byHotspot };
+        for (i = 0; i < _snapshotMarkers.length; i++) {
+            marker = _snapshotMarkers[i];
+            if (!marker) continue;
+            // 仅"任务交付可达"算红点；其他 kind（含 currentLocation）忽略
+            if (marker.kind !== 'taskNpc') continue;
+            recordHotspot(marker.hotspotId, marker.pageId);
+        }
+
+        if (_snapshotTaskStageNames.length) {
+            var stageIndex = getStageTaskFrameIndex();
+            var seenFrames = {};
+            for (i = 0; i < _snapshotTaskStageNames.length; i++) {
+                var frames = stageIndex[_snapshotTaskStageNames[i]];
+                if (!frames) continue;
+                for (var fi = 0; fi < frames.length; fi++) {
+                    var frameLabel = frames[fi];
+                    if (seenFrames[frameLabel]) continue;
+                    seenFrames[frameLabel] = true;
+                    var targets = resolveHotspotsForStageFrame(frameLabel);
+                    for (var ti = 0; ti < targets.length; ti++) {
+                        if (!_enabledLookup[targets[ti].hotspotId]) continue;
+                        byStageHotspot[targets[ti].hotspotId] = true;
+                        recordHotspot(targets[ti].hotspotId, targets[ti].pageId);
+                    }
+                }
+            }
+        }
+
+        _taskBadge = { byPage: byPage, byFilter: byFilter, byHotspot: byHotspot, byStageHotspot: byStageHotspot };
     }
 
     // 数字 badge 渲染：1-9 显数字，>=10 显 "9+"（避免撑爆按钮）
@@ -1306,13 +1327,14 @@ var MapPanel = (function() {
         _avatarVisibility = {};
         _snapshotTaskChains = {};
         _snapshotInfrastructure = {};
-        _taskBadge = { byPage: {}, byFilter: {}, byHotspot: {} };
+        _taskBadge = { byPage: {}, byFilter: {}, byHotspot: {}, byStageHotspot: {} };
         _snapshotVersion = 2;
         _navigationLocked = false;
         _navigationLockReason = '';
         if (_el) _el.classList.remove('is-navigation-locked');
         syncNavigationLockNotice();
         _snapshotMarkers = [];
+        _snapshotTaskStageNames = [];
         _snapshotTips = [];
         _currentHotspotId = '';
         _hoverHotspotId = '';
@@ -1340,6 +1362,7 @@ var MapPanel = (function() {
         _enabledLookup = {};
         _dynamicAvatarState = snapshot.dynamicAvatarState || {};
         _snapshotMarkers = snapshot.markers || [];
+        _snapshotTaskStageNames = Array.isArray(snapshot.activeTaskStageNames) ? snapshot.activeTaskStageNames.slice() : [];
         _snapshotTips = snapshot.tips || [];
         _currentHotspotId = snapshot.currentHotspotId || resolveCurrentHotspotId(_snapshotMarkers) || '';
         _currentLocationId = snapshot.currentLocationId || '';
@@ -1537,16 +1560,21 @@ var MapPanel = (function() {
         return hotspot.sceneName || '';
     }
 
+    function getStageSelectManifest() {
+        if (typeof StageSelectData === 'undefined' || !StageSelectData || typeof StageSelectData.getManifest !== 'function') {
+            return null;
+        }
+        // 地图热点永远消费默认生产选关真源，不能受临时测试 catalog 的活动状态影响。
+        return typeof StageSelectData.exportManifest === 'function'
+            ? StageSelectData.exportManifest() : StageSelectData.getManifest();
+    }
+
     function getStageSelectHotspotIndex() {
         if (_stageSelectHotspotIndex) return _stageSelectHotspotIndex;
         var index = {};
-        if (typeof StageSelectData === 'undefined' || !StageSelectData || typeof StageSelectData.getManifest !== 'function') {
-            return index;
-        }
+        var manifest = getStageSelectManifest();
+        if (!manifest) return index;
 
-        // 地图热点永远消费默认生产选关真源，不能受临时测试 catalog 的活动状态影响。
-        var manifest = typeof StageSelectData.exportManifest === 'function'
-            ? StageSelectData.exportManifest() : StageSelectData.getManifest();
         (manifest.frames || []).forEach(function(frame) {
             if (frame.frameLabel) {
                 index[frame.frameLabel] = {
@@ -1567,6 +1595,49 @@ var MapPanel = (function() {
 
         _stageSelectHotspotIndex = index;
         return index;
+    }
+
+    function getStageTaskFrameIndex() {
+        if (_stageTaskFrameIndex) return _stageTaskFrameIndex;
+        var index = {};
+        var manifest = getStageSelectManifest();
+        if (!manifest) return index;
+
+        (manifest.frames || []).forEach(function(frame) {
+            if (!frame || !frame.frameLabel) return;
+            (frame.stageButtons || []).forEach(function(button) {
+                if (!button || button.entryKind === 'map' || !button.stageName) return;
+                if (!index[button.stageName]) index[button.stageName] = [];
+                if (index[button.stageName].indexOf(frame.frameLabel) < 0) {
+                    index[button.stageName].push(frame.frameLabel);
+                }
+            });
+        });
+
+        _stageTaskFrameIndex = index;
+        return index;
+    }
+
+    // 优先命中直连该选关 frame 的主热点（source === 'frame'），避免共享同 frame 的外交别名热点一并误亮；
+    // 仅当该 frame 无直连主热点（如黑铁会总部）时，才回退到对应外交入口。
+    function resolveHotspotsForStageFrame(frameLabel) {
+        var primary = [];
+        var diplomacy = [];
+        var pageOrder = MapPanelData.getPageOrder ? MapPanelData.getPageOrder() : [];
+        for (var p = 0; p < pageOrder.length; p++) {
+            var pageId = pageOrder[p];
+            var page = MapPanelData.getPage(pageId);
+            var hotspots = page && page.hotspots ? page.hotspots : [];
+            for (var h = 0; h < hotspots.length; h++) {
+                var hotspot = hotspots[h];
+                var entry = resolveStageSelectEntryForHotspot(hotspot);
+                if (!entry || entry.frameLabel !== frameLabel) continue;
+                var target = { hotspotId: hotspot.id, pageId: pageId };
+                if (entry.source === 'frame') primary.push(target);
+                else diplomacy.push(target);
+            }
+        }
+        return primary.length ? primary : diplomacy;
     }
 
     function resolveStageSelectEntryForHotspot(hotspot) {
@@ -1764,7 +1835,7 @@ var MapPanel = (function() {
                 var action = document.createElement('button');
                 action.className = 'map-hotspot-stage-select-btn' + (hasQuest ? ' is-task' : '');
                 action.type = 'button';
-                action.textContent = hasQuest ? '选关' : '前往选关';
+                action.textContent = '前往选关';
                 action.setAttribute('data-hotspot-id', hotspot.id);
                 action.setAttribute('data-stage-select-frame', stageSelectEntry.frameLabel);
                 action.setAttribute('data-audio-cue', 'select');
@@ -2198,6 +2269,7 @@ var MapPanel = (function() {
 
             labels[i].classList.toggle('is-hover', _hoverHotspotId === id);
             labels[i].classList.toggle('is-current', _currentHotspotId === id);
+            labels[i].classList.toggle('is-task-stage', !!_taskBadge.byStageHotspot[id]);
             labels[i].classList.toggle('is-busy', isBusy);
             labels[i].classList.toggle('is-muted', isMuted);
             labels[i].classList.toggle('is-disabled', !hotspotState.enabled);
@@ -2328,7 +2400,7 @@ var MapPanel = (function() {
         var avatarKey = visibleKey + '|' + objectCacheKey(_avatarVisibility);
         // dynamicAvatarKey 已与 avatarKey 合并到 taskRings 的 markerKey+avatarKey 组合签名中;
         // canvas 不再需要 dynamic avatar 数据 (DOM 接管), 单独的 dynamicAvatarKey 不必维护.
-        var markerKey = visibleKey + '|' + markerCacheKey(_snapshotMarkers);
+        var markerKey = visibleKey + '|' + markerCacheKey(_snapshotMarkers) + '|' + (_snapshotTaskStageNames || []).join(',');
         var tipKey = visibleKey + '|' + markerCacheKey(_snapshotTips);
 
         // DOM scene layer 同步: 更新 visibility/.is-* 类, 返回当前 visible visualId 集合.
@@ -2612,6 +2684,7 @@ var MapPanel = (function() {
 
     function buildCanvasTaskRings(page) {
         var visibleLookup = buildVisibleLookup(page);
+        var ringedHotspots = {};
         var out = [];
         var i;
         var marker;
@@ -2627,12 +2700,31 @@ var MapPanel = (function() {
             avatarAnchor = findAvatarAnchorForMarker(marker, visibleLookup);
             anchor = avatarAnchor || resolveFeedbackAnchor(marker);
             if (!anchor) continue;
+            if (marker.hotspotId) ringedHotspots[marker.hotspotId] = true;
             out.push({
                 id: marker.id || '',
                 hotspotId: marker.hotspotId || '',
                 point: clonePoint(anchor),
                 // >0 = 命中头像, 任务环套住头像; 0 = 未命中, 回退固定小环
                 avatarRadius: (avatarAnchor && avatarAnchor.radius) || 0
+            });
+        }
+        var pageHotspots = page.hotspots || [];
+        for (i = 0; i < pageHotspots.length; i++) {
+            var hs = pageHotspots[i];
+            if (!hs || !hs.id) continue;
+            if (!_taskBadge.byStageHotspot[hs.id]) continue;
+            if (!visibleLookup[hs.id] || !_enabledLookup[hs.id]) continue;
+            if (ringedHotspots[hs.id]) continue;
+            anchor = resolveFeedbackAnchor({ hotspotId: hs.id });
+            if (!anchor) continue;
+            ringedHotspots[hs.id] = true;
+            out.push({
+                id: 'task_stage_' + hs.id,
+                kind: 'taskStage',
+                hotspotId: hs.id,
+                point: clonePoint(anchor),
+                avatarRadius: 0
             });
         }
         return out;
