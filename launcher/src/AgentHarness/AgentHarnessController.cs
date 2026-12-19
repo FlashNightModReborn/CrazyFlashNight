@@ -489,6 +489,19 @@ namespace CF7Launcher.AgentHarness
         private bool TestAssistEnabled => _policy.IsolatedRuntimeCandidate
             && Environment.GetEnvironmentVariable("CF7_AGENT_TEST_ASSIST") == "1";
 
+        internal static bool IsBookDebugRequest(JObject request)
+        {
+            return request != null
+                && (string)request["act"] == "configure_book_debug"
+                && request["seed"]?.Type == JTokenType.Integer
+                && request["startMap"]?.Type == JTokenType.Integer
+                && (string)request["bookId"] == "cf6-sting"
+                && (string)request["routeId"] == "type61"
+                && request.Value<long>("seed") >= 1
+                && request.Value<long>("seed") < 2147483647
+                && request.Value<int>("startMap") == 13;
+        }
+
         internal static string PreparationCommand(string action, JObject request, JObject world)
         {
             if (request == null || world?["scene"] is not JObject scene || world["wave"] is not JObject wave
@@ -543,6 +556,27 @@ namespace CF7Launcher.AgentHarness
             string action = (string)@params?["act"];
             if (action == "assist_clear" || action == "assist_heal")
                 return await PrepareWaveAsync(@params, action, ct).ConfigureAwait(false);
+            if (action == "configure_book_debug")
+            {
+                if (!TestAssistEnabled || !IsBookDebugRequest(@params))
+                    return new JObject { ["ok"] = false, ["error"] = "book_debug_rejected" };
+                JObject debugCmd = new JObject
+                {
+                    ["sub"] = "world_act", ["act"] = action,
+                    ["seed"] = @params.Value<long>("seed"), ["startMap"] = 13,
+                    ["bookId"] = "cf6-sting", ["routeId"] = "type61"
+                };
+                return await SendAs2CommandAsync(debugCmd, 8000, ct).ConfigureAwait(false);
+            }
+            if (action == "assist_debug_clear")
+            {
+                if (!TestAssistEnabled)
+                    return new JObject { ["ok"] = false, ["error"] = "debug_clear_rejected" };
+                return await SendAs2CommandAsync(new JObject
+                {
+                    ["sub"] = "world_act", ["act"] = action
+                }, 8000, ct).ConfigureAwait(false);
+            }
             if (action == "advance_dialogue" || action == "return_after_victory" || action == "toggle_pause")
             {
                 string bound = _boundAs2Slot;

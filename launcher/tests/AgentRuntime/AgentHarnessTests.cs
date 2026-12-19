@@ -79,6 +79,26 @@ namespace CF7Launcher.Tests.AgentRuntime
         }
 
         [Fact]
+        public void BookDebugRequestIsClosedToA13Type61AndNumericSeed()
+        {
+            var request = JObject.Parse(@"{'act':'configure_book_debug','seed':457,'startMap':13,
+                'bookId':'cf6-sting','routeId':'type61'}");
+            Assert.True(AgentHarnessController.IsBookDebugRequest(request));
+            foreach (var row in new (string field, JToken value)[]
+            {
+                ("act", "open_panel"), ("seed", "457"), ("seed", 0), ("seed", 2147483647),
+                ("seed", 457.5), ("startMap", 12), ("startMap", "13"),
+                ("bookId", "repair-campus"), ("routeId", "historical")
+            })
+            {
+                var bad = (JObject)request.DeepClone();
+                bad[row.field] = row.value;
+                Assert.False(AgentHarnessController.IsBookDebugRequest(bad));
+            }
+            Assert.False(AgentHarnessController.IsBookDebugRequest(null));
+        }
+
+        [Fact]
         public void BookDialogueRequiresLiveEpochAndDurableActiveOrigin()
         {
             const string owner = "cf7_agent_own";
