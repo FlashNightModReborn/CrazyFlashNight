@@ -127,6 +127,9 @@ tools/check-as2-inheritance-order.js text eol=lf
 launcher/scripts/dist/hit-number-bundle.js text eol=lf
 launcher/web/modules/arena-custom-presets.js text eol=lf
 launcher/web/modules/arena-unit-catalog.js text eol=lf
+tools/bake-settlement-portraits.js text eol=lf
+launcher/web/assets/settlement-portraits/manifest.json text eol=lf
+launcher/web/assets/settlement-portraits/*.png -text
 # Arena source receipts bind the generated registration table's canonical LF bytes.
 /data/units/units.json text eol=lf
 /tools/cf7-balance-tool/data/monster-flag-ledger.json text eol=lf

@@ -309,7 +309,10 @@ var LootView = (function() {
     }
 
     var DOLL_FIELDS=['face','hair','mask','head','body','leg','hand','foot','neck','gender'];
-    var FIXED_DOLL_FULLBODY={'主角-尾上世莉架':true,'主角-文天':true};
+    var FIXED_DOLL_PROFILE={
+        '主角-尾上世莉架':{name:'尾上世莉架',url:'/assets/settlement-portraits/serika.png'},
+        '主角-文天':{name:'文天',url:'/assets/settlement-portraits/wentian.png'}
+    };
 
     function safeWhole(value) {
         return Number.isSafeInteger(value)&&value>=0;
@@ -1103,38 +1106,33 @@ var LootView = (function() {
         return labels[source]||'其他收支';
     }
 
-    View.prototype._mountFixedDollFullBody = function(container,image,kill) {
-        if (!kill||!kill.doll||FIXED_DOLL_FULLBODY[kill.key]!==true
-                ||typeof EnemyFullBody==='undefined'||!EnemyFullBody
-                ||typeof EnemyFullBody.mount!=='function') return false;
+    View.prototype._mountFixedDollProfile = function(container,image,kill) {
+        var profile=kill&&FIXED_DOLL_PROFILE[kill.key];
+        if (!kill||!kill.doll||!profile) return false;
         var self=this;
-        var token='settlement_fullbody_'+(++this.portraitSequence);
+        var token='settlement_profile_'+(++this.portraitSequence);
         container.setAttribute('data-settlement-portrait-request',token);
-        container.setAttribute('data-portrait-source','fullbody-pending');
-        var settle=this._trackReportAsset('fullbody',container,kill.key);
+        container.setAttribute('data-portrait-source','profile-pending');
+        container.setAttribute('data-profile-name',profile.name);
+        container.setAttribute('data-profile-pose','standing');
+        container.setAttribute('data-profile-framing','avatar');
+        var settle=this._trackReportAsset('profile',container,kill.key);
         function isLive() {
             return !self.destroyed
                 &&container.getAttribute('data-settlement-portrait-request')===token;
         }
-        function fail() {
+        image.onload=function() {
+            if (!isLive()) { settle('superseded'); return; }
+            container.setAttribute('data-portrait-source','profile');
+            settle('ok');
+        };
+        image.onerror=function() {
             if (!isLive()) { settle('superseded'); return; }
             settle('error');
+            image.removeAttribute('src');
             self._degradeKillAsset(container,image,kill);
-        }
-        try {
-            var mountResult=EnemyFullBody.mount(container,image,{
-                portraitRef:kill.key,
-                consumer:'loot-settlement',
-                onReady:function() {
-                    if (!isLive()) { settle('superseded'); return; }
-                    container.setAttribute('data-portrait-source','fullbody');
-                    settle('ok');
-                }
-            });
-            Promise.resolve(mountResult).then(function(result) {
-                if (!result) fail();
-            }).catch(fail);
-        } catch (_) { fail(); }
+        };
+        image.src=profile.url;
         return true;
     };
 
@@ -1151,7 +1149,7 @@ var LootView = (function() {
         image.alt='';image.draggable=false;image.decoding='async';
         container.appendChild(image);
 
-        if (this._mountFixedDollFullBody(container,image,kill)) return;
+        if (this._mountFixedDollProfile(container,image,kill)) return;
 
         if (kill&&kill.doll) {
             var token='settlement_doll_'+(++this.portraitSequence);
@@ -1327,7 +1325,7 @@ var LootView = (function() {
     };
 
     // ── settlement report asset accounting ─────────────────────────────────
-    // Every mounted doll/fullbody/portrait/icon is one tracked op with a terminal
+    // Every mounted doll/profile/portrait/icon is one tracked op with a terminal
     // outcome (ok|error|timeout|fallback|superseded). A single deadline bounds
     // the whole render; outcomes are summarized into one report_assets record.
 
