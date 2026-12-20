@@ -91,7 +91,7 @@ function main() {
     const bgEntries = Object.entries(manifest.backgrounds || {});
     assert.equal(bgEntries.length, 34, 'Expected exactly 34 background entries');
     const sectorEntries = Object.entries(manifest.sectors || {});
-    assert.equal(sectorEntries.length, 10, 'Expected exactly 10 sectors');
+    assert.equal(sectorEntries.length, 11, 'Expected exactly 11 sectors');
     const portraitList = Object.entries(manifest.portraits || {});
     assert.equal(portraitList.length, 24, 'Expected exactly 24 portrait entries');
 
@@ -206,6 +206,11 @@ function main() {
     assert.equal(manifest.portraits['前治安官'].sector, 'wasteland_outbreak', '前治安官 must belong to wasteland_outbreak sector');
     assert.equal(manifest.portraits['丽丽丝'].sector, 'a_corps', '丽丽丝 must belong to a_corps sector');
     assert.equal(manifest.portraits['格格巫'].sector, 'a_corps', '格格巫 must belong to a_corps sector');
+    assert.equal(manifest.backgrounds.commune_fort.sector, 'commune', 'commune_fort must belong to commune sector');
+    assert.equal(manifest.portraits['幸存老兵'].sector, 'commune', '幸存老兵 must belong to commune sector');
+    assert.ok(manifest.portraits['幸存老兵'].preferredBackgrounds.includes('commune_fort'), '幸存老兵 must prefer commune_fort');
+    assert.equal((manifest.sectors.commune.guestPool || []).includes('general'), false, 'commune sector must not include general');
+    assert.equal((manifest.sectors.desert_polities.guestPool || []).includes('general'), false, 'desert_polities sector must not include general');
 
     const catalogIds = loadCatalogIds();
     const routes = manifest.imageIdRoutes || {};

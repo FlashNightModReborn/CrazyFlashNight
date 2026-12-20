@@ -94,17 +94,24 @@
       "guestPool": []
     },
     "desert_polities": {
-      "name": "宪政派与蓉都公社",
+      "name": "军警宪政派",
       "atmoTint": "rgba(214, 154, 96, 0.14)",
       "portraitGlaze": "rgba(214, 154, 96, 0.06)",
       "backgrounds": [
-        "constitutional_hq",
-        "commune_fort"
+        "constitutional_hq"
       ],
       "guestPool": [
-        "general",
         "前治安官"
       ]
+    },
+    "commune": {
+      "name": "蓉都公社",
+      "atmoTint": "rgba(214, 154, 96, 0.14)",
+      "portraitGlaze": "rgba(214, 154, 96, 0.06)",
+      "backgrounds": [
+        "commune_fort"
+      ],
+      "guestPool": []
     },
     "noah_skynet": {
       "name": "禁区科研・诺亚同盟与天网残余",
@@ -425,7 +432,7 @@
     "commune_fort": {
       "file": "bg/commune_fort.webp",
       "title": "蓉都公社 · 环形边防堡垒",
-      "sector": "desert_polities",
+      "sector": "commune",
       "width": 1280,
       "height": 720,
       "bytes": 39928,
@@ -666,7 +673,7 @@
     },
     "幸存老兵": {
       "uri": "assets/dialogue-portraits/external/p_d9f6a1fb7715/e_7cda072d452b.webp",
-      "sector": "a_corps",
+      "sector": "commune",
       "crop": {
         "x": 267,
         "y": 147,
@@ -674,10 +681,7 @@
         "h": 668
       },
       "preferredBackgrounds": [
-        "base_citadel",
-        "base_gate_checkpoint",
-        "base_gate_metro",
-        "acorp_trial_plant"
+        "commune_fort"
       ],
       "layout": {
         "targetHeight": 556,
