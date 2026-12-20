@@ -55,6 +55,9 @@ function extractSpawnedSpritename(xml) {
 }
 
 function derivePhaseSpawns(rawUnits) {
+  if (!fs.existsSync(ARTS_PATH) || !fs.statSync(ARTS_PATH).isDirectory()) {
+    throw new Error("Arena unit catalog requires flashswf/arts XML sources; materialize the source closure before deriving.");
+  }
   const unitTypesBySprite = new Map();
   rawUnits.forEach((unit) => {
     const spritename = unit && unit.spritename ? String(unit.spritename) : "";
@@ -65,6 +68,7 @@ function derivePhaseSpawns(rawUnits) {
   });
 
   const xmlFiles = collectXmlFiles(ARTS_PATH, []);
+  if (xmlFiles.length === 0) throw new Error("Arena unit catalog cannot derive phases from an empty arts XML closure.");
   const phaseSymbols = new Map();
   const parentRefs = new Map();
 

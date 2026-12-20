@@ -2,9 +2,8 @@
  * Arena QA — knownEnemies fixture 工厂（P1b）
  *
  * 背景：snapshot.knownEnemies = AS2 killStats.byType 的 spritename 列表，
- * 经 arena-panel.js setKnownEnemies → _knownEnemies/_knownEnemyCount，
- * 决定堕落/爬升 tab 是否渲染（modeAvailable 要求 _knownEnemyCount > 0 且
- * buildFallenCards().length > 0），并按势力过滤可出卡单位（filterKnownUnits）。
+ * 由 mock Host 选择对应 snapshot/preview 样本，Web 只保存调试计数；
+ * 生产中的模式卡、解锁与阵容资格均由 Host 决策。
  *
  * 本文件只提供「注入哪些 spritename」的可复用变体，不复制任何单位数据——
  * 唯一数据源始终是 window.ArenaMetaRosters（arena-meta-rosters.js 派生 JSON），
@@ -17,7 +16,7 @@
  *                      按规范势力与雪山/通缉犯/大学隔离约束，叠加默认解锁的僵尸与堕落城，共点亮 3 张卡，
  *                      不再向其他需击杀解锁的势力扩散污染。
  *   none()             全未知：[] → _knownEnemyCount=0 → 仅默认解锁僵尸与堕落城 2 张卡可见，
- *                      标准模式回退全 merc（隐藏警报卡进「混编情报不足」失败态）。
+ *                      标准模式投影 native fallback（隐藏卡收到 no_roster_candidates）。
  *   forFactions(names) 自定义：按势力名收集 spritename（用于定向覆盖）。
  */
 window.ArenaQaKnownFixtures = (function() {

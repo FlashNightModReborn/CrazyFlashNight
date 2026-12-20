@@ -1944,7 +1944,7 @@
         // busy = custom_start/enter 飞行中（原实现主按钮 busy 期仍可点、静默 no-op，P3 修正为可见禁用）
         if (S._customConfirmBar) {
             if (S._busy) {
-                S._customConfirmBar.update({ busy: true, status: '正在提交，请稍候…', state: 'busy' });
+                S._customConfirmBar.update({ busy: true, status: S._enterUnknown ? '入场结果待确认，请勿重复提交…' : '正在提交，请稍候…', state: 'busy' });
             } else if (parsed.mode === 'pve') {
                 S._customConfirmBar.update({
                     label: '开始挑战',
@@ -2864,44 +2864,31 @@
     }
 
     function startCustomPveMatch(parsed) {
+        if (S._busy || S._enterRequest) return;
         var payload = parsed && parsed.enterPayload;
         if (!payload || !payload.roster || !payload.roster.length) {
             ArenaCore.showToast('怪物配置为空', 'warning');
             return;
         }
-        S._busy = true;
-        refreshCustomMatchCard();
-
-        var reqId = 'arena_custom_pve_' + (++S._reqSeq) + '_' + S._session;
-        S._pendingReq[reqId] = function(data) {
-            S._busy = false;
-            refreshCustomMatchCard();
-            if (!data.success) {
-                cue('rejected'); // 权威回包明确失败（契约 §2 结果音）
-                var errMsg = ArenaCore.errorMessage(data.error, '挑战发起失败');
-                ArenaCore.showToast(errMsg, 'error', { silent: true, code: data.error || '' });
-                setCustomConfirmError(errMsg);
-                return;
-            }
-            cue('success'); // 权威回包接受：玩家对怪物挑战已开始
-            ArenaCore.showToast('玩家对怪物挑战已开始', 'success', {
-                silent: true,
-                persistAfterClose: !!data.closePanel
-            });
-            if (data.closePanel) ArenaShell.requestClose({ dismissReturnStack: true });
-        };
-
-        var msg = {};
-        for (var key in payload) {
-            if (Object.prototype.hasOwnProperty.call(payload, key)) msg[key] = payload[key];
-        }
-        msg.type = 'panel';
-        msg.panel = 'arena';
-        msg.cmd = 'enter';
-        msg.callId = reqId;
+        var msg = Object.assign({}, payload);
         msg.difficulty = S._initDifficulty || msg.difficulty || '';
         msg.matchCode = parsed.canonical;
-        Bridge.send(msg);
+        ArenaPreviewAuthority.sendEnterRequest(msg, {
+            onStateChange: refreshCustomMatchCard,
+            onTerminal: function(data) {
+                if (!data.success) {
+                    cue('rejected');
+                    var errMsg = ArenaCore.errorMessage(data.error, '挑战发起失败');
+                    ArenaCore.showToast(errMsg, 'error', { silent: true, code: data.error || '' });
+                    setCustomConfirmError(errMsg);
+                    return;
+                }
+                cue('success');
+                ArenaCore.showToast('玩家对怪物挑战已开始', 'success', {
+                    silent: true, persistAfterClose: true
+                });
+            }
+        });
     }
 
     function onCustomAbort() {

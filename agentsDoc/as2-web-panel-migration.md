@@ -32,6 +32,25 @@
 | 新增 panel 的 C# / AS2 / Web 接入 | [§3 C# 接入清单](#3-c-接入清单)、[§4 AS2 接入清单](#4-as2-接入清单)、[§5 Web Panel 接入清单](#5-web-panel-接入清单) |
 | 验证门槛与 Launcher 状态术语 | [§8 验证门槛](#8-验证门槛) |
 
+### 竞技场自动阵容权威（#520 候选）
+
+自动标准、混编、隐藏和势力挑战由 `ArenaAuthoritySession` 生成并保留每卡最新一份冻结计划；
+复用 session-scoped `calibratedRosterId`，以 card/generation 绑定预览与入场。
+Web 自动入场只提交身份、难度意图和标准卡首批站位，不提交 roster、报价、池或参数覆盖；
+手作 `custom_pve` 的 12 体校验与零收益独立保留。Web 不再持有自动采样器或 teams/mercenaries 目录投影。
+
+`teams[]` 的真实关卡来源、势力纯化 `rosters{}` 和精确标定保持不同语义；NPC、已知敌人、
+特殊池上限与标定优先在 Host 源门执行。佣兵等效数 4、单组 2–8、整场最多 32、同时活体 12、
+6 体补刷阈值分别由各消费者执行，不能把活体容量用于截断整场阵容。
+
+纯佣兵继续由 AS2 抽取并缓存确切库存/重用状态；AS2 的 `arenaSessionId` 绑定当前存档身份，
+预载后重核整组可执行性、实时资格、余额、经济公式和预留身份，失败不得静默删成员。
+Host 关闭投影、重取 snapshot、超时及畸形成功回包均不能解除未决 enter；只有原请求的终态才能收束。
+内存目录变更随 Host 重启生效，运行期间不热替换五份输入；交付须按现役发行闭包同步 Host/Web/data/asLoader 三包。
+
+候选与原生未验边界、数量裁决和回退入口见 [CFN-520](../docs/reports/CFN-520/README.md)，
+自动门见 [竞技场测试](testing-details.md#suite-arena)。云端测试不代签 FP20 或正式发布。
+
 <a id="u12-scene-transition"></a>
 ### U12 游戏内过场投影
 

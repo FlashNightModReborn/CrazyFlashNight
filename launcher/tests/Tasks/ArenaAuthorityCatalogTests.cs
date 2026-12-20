@@ -13,697 +13,269 @@ namespace CF7Launcher.Tests.Tasks
         [Fact]
         public void XmlAuthority_MaterializesCanonicalStandardAndHiddenQuotes()
         {
-            ArenaAuthorityCatalog catalog = ArenaAuthorityCatalog.Load(FindProjectRoot());
-            ArenaAuthoritySession session = catalog.CreateSession(
-                28,
-                Array.Empty<string>(),
-                delegate(int minimum, int maximum) { return maximum; });
-
+            ArenaAuthoritySession session = ArenaAuthorityCatalog.Load(FindProjectRoot()).CreateSession(28,
+                Array.Empty<string>(), (minimum, maximum) => maximum);
             Assert.Equal(16, session.Cards.Count);
-            ArenaAuthorityCard[] defaultUnlockedCards = session.Cards
-                .Where(card => card.Mode == "fallen" || card.Mode == "escalation")
-                .ToArray();
-            Assert.Equal(4, defaultUnlockedCards.Length);
-            Assert.All(defaultUnlockedCards, card => Assert.True(card.DefaultUnlocked));
-            Assert.Equal(
-                new[] { "esc-僵尸", "esc-堕落城", "fallen-僵尸", "fallen-堕落城" },
-                defaultUnlockedCards.Select(card => card.Id).OrderBy(id => id, StringComparer.Ordinal).ToArray());
-            ArenaAuthorityCard publicCard = Assert.Single(session.Cards, card => card.Id == "arena-2");
-            Assert.Equal("standard", publicCard.Mode);
-            Assert.Equal(2, publicCard.OpponentCount);
-            Assert.Equal("#0@5-10%2", publicCard.Expression);
-            Assert.Equal(10000, publicCard.Reward);
-            Assert.Equal(5000, publicCard.Deposit);
-
-            ArenaAuthorityCard hidden = Assert.Single(session.Cards, card => card.Id == "arena-hidden-1");
-            Assert.Equal("hidden", hidden.Mode);
-            Assert.Equal(3, hidden.OpponentCount);
-            Assert.Equal("#0@30-35%3", hidden.Expression);
-            Assert.Equal(135000, hidden.Reward);
-            Assert.Equal(67500, hidden.Deposit);
+            var defaults = session.Cards.Where(x => x.Mode == "fallen" || x.Mode == "escalation").ToArray();
+            Assert.Equal(4, defaults.Length);
+            Assert.All(defaults, x => Assert.True(x.DefaultUnlocked));
+            Assert.Equal(new[] { "esc-僵尸", "esc-堕落城", "fallen-僵尸", "fallen-堕落城" },
+                defaults.Select(x => x.Id).OrderBy(x => x, StringComparer.Ordinal).ToArray());
+            ArenaAuthorityCard card = session.Cards.Single(x => x.Id == "arena-2");
+            Assert.Equal(2, card.OpponentCount); Assert.Equal("#0@5-10%2", card.Expression);
+            Assert.Equal(10000, card.Reward); Assert.Equal(5000, card.Deposit);
+            ArenaAuthorityCard hidden = session.Cards.Single(x => x.Id == "arena-hidden-1");
+            Assert.Equal(3, hidden.OpponentCount); Assert.Equal("#0@30-35%3", hidden.Expression);
+            Assert.Equal(135000, hidden.Reward); Assert.Equal(67500, hidden.Deposit);
             Assert.Matches("^[0-9A-F]{64}$", session.SourceDigest);
-            JObject authority = session.ToSnapshot();
-            Assert.Equal(ArenaAuthorityCatalog.SourceDescription, authority.Value<string>("source"));
-            Assert.IsType<JArray>(authority["calibratedRosters"]);
+            JObject snapshot = session.ToSnapshot();
+            Assert.Equal(ArenaAuthorityCatalog.SourceDescription, snapshot.Value<string>("source"));
+            Assert.Null(snapshot["calibratedRosters"]); // Source members are no longer a browser protocol.
+            Assert.Equal(7, session.Cards.Count(x => x.StandardRole == "merc"));
+            Assert.Equal(2, session.Cards.Count(x => x.StandardRole == "monster"));
+            Assert.Single(session.Cards, x => x.StandardRole == "mixed");
         }
 
         [Fact]
         public void CalibratedRoster_IsKnownEnemyFilteredSessionScopedAndHostCanonical()
         {
-            string fixtureRoot = CreateActiveCalibratedFixture(out string requiredEnemy, out JObject expectedRosterEntry);
+            string root = CreateActiveCalibratedFixture(out string enemy, out JObject expected);
             try
             {
-                ArenaAuthorityCatalog catalog = ArenaAuthorityCatalog.Load(fixtureRoot);
-                ArenaAuthoritySession unknownSession = catalog.CreateSession(
-                    10,
-                    Array.Empty<string>(),
-                    delegate(int minimum, int maximum) { return minimum; });
-                Assert.Empty(unknownSession.CalibratedRosters);
-                Assert.Empty(Assert.IsType<JArray>(unknownSession.ToSnapshot()["calibratedRosters"]));
-
-                ArenaAuthoritySession knownSession = catalog.CreateSession(
-                    10,
-                    new[] { requiredEnemy },
-                    delegate(int minimum, int maximum) { return minimum; });
-                JObject knownSnapshot = knownSession.ToSnapshot();
-                JObject calibrated = Assert.Single(Assert.IsType<JArray>(knownSnapshot["calibratedRosters"]).OfType<JObject>());
-                Assert.EndsWith(":calibrated:roster-0123456789abcdef", calibrated.Value<string>("id"), StringComparison.Ordinal);
-                Assert.EndsWith(":arena-1", calibrated.Value<string>("cardId"), StringComparison.Ordinal);
-                ArenaAuthorityCard arena1 = knownSession.Cards.Single(card => card.Id == "arena-1");
-                ArenaAuthorityCard arena2 = knownSession.Cards.Single(card => card.Id == "arena-2");
-                Assert.True(knownSession.TryResolveCalibratedRoster(
-                    calibrated.Value<string>("id"), arena1, out JArray directRoster, out string directError));
-                Assert.Null(directError);
-                Assert.True(JToken.DeepEquals(expectedRosterEntry, directRoster[0]));
-                Assert.False(knownSession.TryResolveCalibratedRoster(
-                    calibrated.Value<string>("id"), arena2, out _, out string wrongTierError));
-                Assert.Equal("wrong_calibrated_roster_tier", wrongTierError);
-
-                var sent = new List<string>();
-                var posted = new List<JObject>();
-                using var task = new ArenaTask(delegate { return true; }, payload => sent.Add(payload), catalog);
-                task.SetPostToWeb(json => posted.Add(JObject.Parse(json)));
-                EstablishSnapshot(task, sent, "arena.snapshot.calibrated", new[] { requiredEnemy });
-                JObject authority = (JObject)posted[^1]["snapshot"]["arenaAuthority"];
-                JObject card = authority["cards"].OfType<JObject>()
-                    .Single(item => item.Value<string>("mode") == "standard" && item.Value<int>("index") == 1);
-                JObject scopedRoster = Assert.Single(Assert.IsType<JArray>(authority["calibratedRosters"]).OfType<JObject>());
-
-                int before = sent.Count;
-                task.HandleWebRequest("enter", new JObject
-                {
-                    ["callId"] = "arena.enter.calibrated.forged-id",
-                    ["cardId"] = card.Value<string>("id"),
-                    ["cardIndex"] = card.Value<int>("previewIndex"),
-                    ["calibratedRosterId"] = "forged"
-                });
-                Assert.Equal(before, sent.Count);
-                Assert.Equal("stale_calibrated_roster", posted[^1].Value<string>("error"));
-
-                task.HandleWebRequest("enter", new JObject
-                {
-                    ["callId"] = "arena.enter.calibrated.forged-roster",
-                    ["cardId"] = card.Value<string>("id"),
-                    ["cardIndex"] = card.Value<int>("previewIndex"),
-                    ["calibratedRosterId"] = scopedRoster.Value<string>("id"),
-                    ["roster"] = new JArray(new JObject { ["type"] = "兵种999999", ["level"] = 999 })
-                });
-                Assert.Equal(before, sent.Count);
-                Assert.Equal("invalid_calibrated_roster_payload", posted[^1].Value<string>("error"));
-
-                task.HandleWebRequest("enter", new JObject
-                {
-                    ["callId"] = "arena.enter.calibrated.valid",
-                    ["cardId"] = card.Value<string>("id"),
-                    ["cardIndex"] = card.Value<int>("previewIndex"),
-                    ["calibratedRosterId"] = scopedRoster.Value<string>("id")
-                });
-                Assert.Equal(before + 1, sent.Count);
-                JObject enter = ParseWire(sent[^1]);
-                JArray canonicalRoster = Assert.IsType<JArray>(enter["roster"]);
-                Assert.Single(canonicalRoster);
-                Assert.True(JToken.DeepEquals(expectedRosterEntry, canonicalRoster[0]));
-                Assert.Null(enter["calibratedRosterId"]);
+                var catalog = ArenaAuthorityCatalog.Load(root);
+                var empty = catalog.CreateSession(10, Array.Empty<string>(), (a, b) => a);
+                Assert.Empty(empty.CalibratedRosters);
+                var session = catalog.CreateSession(10, new[] { enemy }, (a, b) => a);
+                var card = session.Cards.Single(x => x.Id == "arena-1"); card.StandardRole = "monster";
+                Assert.True(session.TryCreatePlan(card, 1, out var plan, out string error)); Assert.Null(error);
+                Assert.Equal("calibrated-roster", plan.Selection.Source);
+                Assert.Equal("roster-0123456789abcdef", plan.Selection.SourceId);
+                Assert.True(JToken.DeepEquals(expected, Assert.Single(plan.Selection.Roster)));
+                Assert.StartsWith(session.SessionId + ":calibrated:", plan.Id, StringComparison.Ordinal);
+                Assert.True(session.TryResolvePlan(plan.Id, 1, card, out var resolved, out _)); Assert.Same(plan, resolved);
+                Assert.False(session.TryResolvePlan(plan.Id, 1, session.Cards.Single(x => x.Id == "arena-2"), out _, out _));
+                Assert.False(empty.TryResolvePlan(plan.Id, 1, empty.Cards.Single(x => x.Id == card.Id), out _, out _));
+                var wire = plan.ToPreview(); ((JObject)((JArray)wire["opponents"])[0])["level"] = 999;
+                Assert.True(JToken.DeepEquals(expected, plan.Selection.Roster[0]));
+                Assert.True(session.TryCreatePlan(card, 2, out var newer, out _)); Assert.NotEqual(plan.Id, newer.Id);
+                Assert.False(session.TryResolvePlan(plan.Id, 1, card, out _, out string stale)); Assert.Equal("stale_arena_plan", stale);
             }
-            finally
-            {
-                Directory.Delete(fixtureRoot, true);
-            }
+            finally { Directory.Delete(root, true); }
         }
 
         [Fact]
         public void CalibratedRoster_RejectsUnknownUnitEvenWithRecomputedCatalogHash()
         {
-            string fixtureRoot = CreateActiveCalibratedFixture(out _, out _);
+            string root = CreateActiveCalibratedFixture(out _, out _);
             try
             {
-                string catalogPath = Path.Combine(fixtureRoot, "data", "arena", "arena_calibrated_rosters.json");
-                JObject catalog = JObject.Parse(File.ReadAllText(catalogPath));
-                JObject roster = Assert.Single(Assert.IsType<JArray>(catalog["rosters"]).OfType<JObject>());
-                JObject member = Assert.Single(Assert.IsType<JArray>(roster["members"]).OfType<JObject>());
-                member["type"] = "兵种999999";
-                catalog["catalogHash"] = ArenaAuthorityCatalog.ComputeCatalogHash(catalog);
-                File.WriteAllText(catalogPath, catalog.ToString());
-
-                InvalidDataException error = Assert.Throws<InvalidDataException>(() => ArenaAuthorityCatalog.Load(fixtureRoot));
-                Assert.Contains("member is invalid", error.Message, StringComparison.Ordinal);
+                string path = Path.Combine(root, "data", "arena", "arena_calibrated_rosters.json");
+                JObject data = JObject.Parse(File.ReadAllText(path));
+                data["rosters"][0]["members"][0]["type"] = "兵种999999";
+                data["catalogHash"] = ArenaAuthorityCatalog.ComputeCatalogHash(data); File.WriteAllText(path, data.ToString());
+                Assert.Contains("member is invalid", Assert.Throws<InvalidDataException>(() => ArenaAuthorityCatalog.Load(root)).Message, StringComparison.Ordinal);
             }
-            finally
-            {
-                Directory.Delete(fixtureRoot, true);
-            }
+            finally { Directory.Delete(root, true); }
         }
 
         [Fact]
-        public void Task_IgnoresForgedClientEconomyAndBuildsFlashCommandFromSnapshotCard()
+        public void Task_RejectsForgedClientEconomyAndBuildsFlashCommandFromFrozenCard()
         {
-            ArenaAuthorityCatalog catalog = ArenaAuthorityCatalog.Load(FindProjectRoot());
-            var sent = new List<string>();
-            var posted = new List<JObject>();
-            using var task = new ArenaTask(
-                delegate { return true; },
-                payload => sent.Add(payload),
-                catalog);
-            task.SetPostToWeb(json => posted.Add(JObject.Parse(json)));
-
-            task.HandleWebRequest("snapshot", new JObject
-            {
-                ["callId"] = "arena.snapshot.1",
-                ["expr"] = "client-must-not-pass"
-            });
-            JObject snapshotCommand = ParseWire(sent[0]);
-            task.HandleFlashResponse(new JObject
-            {
-                ["task"] = "arena_response",
-                ["callId"] = snapshotCommand.Value<int>("callId"),
-                ["success"] = true,
-                ["snapshot"] = new JObject
-                {
-                    ["money"] = 1000000,
-                    ["playerLevel"] = 28,
-                    ["knownEnemies"] = new JArray()
-                }
-            }, _ => { });
-
-            JObject authority = (JObject)posted[0]["snapshot"]["arenaAuthority"];
-            JObject card = authority["cards"].OfType<JObject>()
-                .Single(item => item.Value<int>("index") == 2);
-            string scopedCardId = card.Value<string>("id");
-            Assert.EndsWith(":arena-2", scopedCardId, StringComparison.Ordinal);
-            int beforePreview = sent.Count;
-            task.HandleWebRequest("preview", new JObject
-            {
-                ["callId"] = "arena.preview.1",
-                ["cardId"] = scopedCardId,
-                ["cardIndex"] = card.Value<int>("previewIndex"),
-                ["expr"] = "#0@999-999%999",
-                ["deposit"] = 1,
-                ["reward"] = 999999999
-            });
-            Assert.Equal(beforePreview + 1, sent.Count);
-            JObject preview = ParseWire(sent[^1]);
-            Assert.Equal("arenaRollPreview", preview.Value<string>("action"));
-            Assert.Equal(card.Value<string>("expr"), preview.Value<string>("expr"));
-            Assert.Equal(card.Value<long>("deposit"), preview.Value<long>("deposit"));
-            Assert.Equal(card.Value<long>("reward"), preview.Value<long>("reward"));
-            Assert.NotEqual("#0@999-999%999", preview.Value<string>("expr"));
-            Assert.Equal(authority.Value<string>("sourceDigest"), preview.Value<string>("authoritySourceDigest"));
-
-            task.HandleWebRequest("enter", new JObject
-            {
-                ["callId"] = "arena.enter.1",
-                ["cardId"] = scopedCardId,
-                ["cardIndex"] = card.Value<int>("previewIndex"),
-                ["expr"] = "forged",
-                ["deposit"] = 0,
-                ["reward"] = 0,
-                ["difficulty"] = "冒险"
-            });
-            JObject enter = ParseWire(sent[^1]);
-            Assert.Equal("arenaEnter", enter.Value<string>("action"));
-            Assert.Equal(card.Value<string>("expr"), enter.Value<string>("expr"));
-            Assert.Equal(card.Value<long>("deposit"), enter.Value<long>("deposit"));
-            Assert.Equal(card.Value<long>("reward"), enter.Value<long>("reward"));
-            Assert.Equal("冒险", enter.Value<string>("difficulty"));
+            var sent = new List<string>(); var posted = new List<JObject>();
+            using var task = NewTask(sent, posted);
+            EstablishSnapshot(task, sent, "snapshot", Array.Empty<string>());
+            JObject authority = (JObject)posted[^1]["snapshot"]["arenaAuthority"];
+            JObject card = authority["cards"].OfType<JObject>().Single(x => x.Value<int>("index") == 2);
+            JObject preview = ReadyPreview(task, sent, posted, card, 1);
+            int before = sent.Count;
+            JObject forged = Enter(card, preview, "forged");
+            forged["expr"] = "forged"; forged["deposit"] = 0; forged["reward"] = 999999999;
+            task.HandleWebRequest("enter", forged);
+            Assert.Equal(before, sent.Count); Assert.Equal("automatic_roster_override", posted[^1].Value<string>("error"));
+            JObject valid = Enter(card, preview, "valid"); valid["difficulty"] = "冒险";
+            task.HandleWebRequest("enter", valid); Assert.Equal(before + 1, sent.Count);
+            JObject command = ParseWire(sent[^1]);
+            Assert.Equal("arenaEnter", command.Value<string>("action"));
+            Assert.Equal(card.Value<string>("expr"), command.Value<string>("expr"));
+            Assert.Equal(card.Value<long>("deposit"), command.Value<long>("deposit"));
+            Assert.Equal(card.Value<long>("reward"), command.Value<long>("reward"));
+            Assert.Equal(authority.Value<string>("sourceDigest"), command.Value<string>("authoritySourceDigest"));
+            Assert.Equal("arena.native.test", command.Value<string>("arenaSessionId"));
+            Assert.Equal(preview.Value<string>("calibratedRosterId"), command.Value<string>("calibratedRosterId"));
+            Assert.Equal("冒险", command.Value<string>("difficulty"));
+            Assert.Null(command["roster"]); // Pure merc still uses native inventory/reuse, not commitRoster.
         }
 
         [Fact]
         public void Task_RejectsUnknownOrStaleCardBeforeFlashDispatch()
         {
-            ArenaAuthorityCatalog catalog = ArenaAuthorityCatalog.Load(FindProjectRoot());
-            var sent = new List<string>();
-            var posted = new List<JObject>();
-            using var task = new ArenaTask(
-                delegate { return true; },
-                payload => sent.Add(payload),
-                catalog);
-            task.SetPostToWeb(json => posted.Add(JObject.Parse(json)));
-
-            task.HandleWebRequest("enter", new JObject
+            var sent = new List<string>(); var posted = new List<JObject>(); using var task = NewTask(sent, posted);
+            task.HandleWebRequest("enter", new JObject { ["callId"] = "before", ["cardId"] = "arena-1" });
+            Assert.Empty(sent); Assert.Equal("authority_snapshot_required", posted[^1].Value<string>("error"));
+            EstablishSnapshot(task, sent, "first", Array.Empty<string>());
+            JObject old = (JObject)posted[^1]["snapshot"]["arenaAuthority"]["cards"][0];
+            EstablishSnapshot(task, sent, "second", Array.Empty<string>());
+            JObject current = (JObject)posted[^1]["snapshot"]["arenaAuthority"]["cards"][0];
+            Assert.NotEqual(old.Value<string>("id"), current.Value<string>("id")); int before = sent.Count;
+            foreach (string id in new[] { "invented", old.Value<string>("id") })
             {
-                ["callId"] = "arena.enter.before-snapshot",
-                ["cardId"] = "arena-1",
-                ["cardIndex"] = 0
-            });
-            Assert.Empty(sent);
-            Assert.Equal("authority_snapshot_required", posted[0].Value<string>("error"));
-
-            EstablishSnapshot(task, sent, "arena.snapshot.2", Array.Empty<string>());
-            int before = sent.Count;
-            task.HandleWebRequest("preview", new JObject
-            {
-                ["callId"] = "arena.preview.unknown",
-                ["cardId"] = "arena-client-invented",
-                ["cardIndex"] = 0
-            });
-            Assert.Equal(before, sent.Count);
-            Assert.Equal("stale_authority", posted[^1].Value<string>("error"));
-
-            JObject firstAuthority = (JObject)posted[^2]["snapshot"]["arenaAuthority"];
-            JObject firstCard = firstAuthority["cards"].OfType<JObject>()
-                .Single(item => item.Value<int>("index") == 1);
-            string retiredCardId = firstCard.Value<string>("id");
-            EstablishSnapshot(task, sent, "arena.snapshot.reopen", Array.Empty<string>());
-            JObject reopenedAuthority = (JObject)posted[^1]["snapshot"]["arenaAuthority"];
-            JObject reopenedCard = reopenedAuthority["cards"].OfType<JObject>()
-                .Single(item => item.Value<int>("index") == 1);
-            Assert.NotEqual(retiredCardId, reopenedCard.Value<string>("id"));
-
-            before = sent.Count;
-            task.HandleWebRequest("preview", new JObject
-            {
-                ["callId"] = "arena.preview.retired-session",
-                ["cardId"] = retiredCardId,
-                ["cardIndex"] = firstCard.Value<int>("previewIndex")
-            });
-            Assert.Equal(before, sent.Count);
-            Assert.Equal("stale_authority", posted[^1].Value<string>("error"));
+                task.HandleWebRequest("preview", new JObject { ["callId"] = "stale", ["cardId"] = id, ["cardIndex"] = 0, ["generation"] = 1 });
+                Assert.Equal(before, sent.Count); Assert.Equal("stale_authority", posted[^1].Value<string>("error"));
+            }
         }
 
         [Fact]
-        public void Escalation_InjectsCanonicalPoolAndDropsAllClientAuthorityFields()
+        public void Escalation_InjectsCanonicalPoolAndRejectsClientAuthorityFields()
         {
-            string root = FindProjectRoot();
-            ArenaAuthorityCatalog catalog = ArenaAuthorityCatalog.Load(root);
-            JArray known = ReadAllKnownEnemies(root);
-            var sent = new List<string>();
-            var posted = new List<JObject>();
-            using var task = new ArenaTask(
-                delegate { return true; },
-                payload => sent.Add(payload),
-                catalog);
-            task.SetPostToWeb(json => posted.Add(JObject.Parse(json)));
-            EstablishSnapshot(task, sent, "arena.snapshot.3", known.Values<string>());
-
-            JObject authority = (JObject)posted[^1]["snapshot"]["arenaAuthority"];
-            JObject card = authority["cards"].OfType<JObject>()
-                .Single(item => item.Value<string>("mode") == "escalation"
-                    && item.Value<string>("faction") == "摇滚公园");
-            task.HandleWebRequest("enter", new JObject
-            {
-                ["callId"] = "arena.enter.escalation",
-                ["cardId"] = card.Value<string>("id"),
-                ["cardIndex"] = 0,
-                ["mode"] = "client-mode",
-                ["faction"] = "伪造势力",
-                ["baseCount"] = 999,
-                ["maxWaves"] = 999,
-                ["deposit"] = 1,
-                ["reward"] = 1,
-                ["pool"] = new JArray(new JObject { ["type"] = "兵种999999" })
-            });
-
-            JObject enter = ParseWire(sent[^1]);
-            Assert.Equal("escalation", enter.Value<string>("mode"));
-            Assert.Equal("摇滚公园", enter.Value<string>("faction"));
-            Assert.Null(enter["allowUnknownUnits"]);
-            Assert.Equal(card.Value<int>("opponentCount"), enter.Value<int>("baseCount"));
-            Assert.Equal(card.Value<int>("maxWaves"), enter.Value<int>("maxWaves"));
-            Assert.Equal(card.Value<long>("deposit"), enter.Value<long>("deposit"));
-            Assert.Equal(card.Value<long>("reward"), enter.Value<long>("reward"));
-            JArray pool = Assert.IsType<JArray>(enter["pool"]);
-            Assert.NotEmpty(pool);
-            Assert.DoesNotContain(pool.OfType<JObject>(), item => item.Value<string>("type") == "兵种999999");
+            var sent = new List<string>(); var posted = new List<JObject>(); using var task = NewTask(sent, posted);
+            EstablishSnapshot(task, sent, "snapshot", ReadAllKnownEnemies(FindProjectRoot()).Values<string>());
+            JObject card = posted[^1]["snapshot"]["arenaAuthority"]["cards"].OfType<JObject>()
+                .Single(x => x.Value<string>("mode") == "escalation" && x.Value<string>("faction") == "摇滚公园");
+            JObject preview = ReadyPreview(task, sent, posted, card, 1); int before = sent.Count;
+            JObject forged = Enter(card, preview, "forged");
+            forged["faction"] = "伪造势力"; forged["pool"] = new JArray(new JObject { ["type"] = "兵种999999" });
+            forged["baseCount"] = 999; forged["maxWaves"] = 999; forged["deposit"] = 1; forged["reward"] = 1;
+            task.HandleWebRequest("enter", forged); Assert.Equal(before, sent.Count);
+            Assert.Equal("automatic_roster_override", posted[^1].Value<string>("error"));
+            task.HandleWebRequest("enter", Enter(card, preview, "valid")); JObject command = ParseWire(sent[^1]);
+            Assert.Equal("escalation", command.Value<string>("mode")); Assert.Equal("摇滚公园", command.Value<string>("faction"));
+            Assert.Null(command["allowUnknownUnits"]); Assert.Null(command["roster"]);
+            Assert.Equal(card.Value<int>("opponentCount"), command.Value<int>("baseCount"));
+            Assert.Equal(card.Value<int>("maxWaves"), command.Value<int>("maxWaves"));
+            Assert.Equal(card.Value<long>("deposit"), command.Value<long>("deposit")); Assert.Equal(card.Value<long>("reward"), command.Value<long>("reward"));
+            var pool = Assert.IsType<JArray>(command["pool"]); Assert.NotEmpty(pool);
+            Assert.DoesNotContain(pool.OfType<JObject>(), x => x.Value<string>("type") == "兵种999999");
         }
 
         [Fact]
         public void RosterAuthority_RejectsAmbiguousMercenaryAndForgedUnitVariant()
         {
-            string root = FindProjectRoot();
-            ArenaAuthoritySession session = ArenaAuthorityCatalog.Load(root).CreateSession(
-                60,
-                ReadAllKnownEnemies(root).Values<string>(),
-                delegate(int minimum, int maximum) { return maximum; });
-
-            ArenaAuthorityCard standard = session.Cards.Single(card => card.Id == "arena-8");
-            Assert.False(session.TrySanitizeRoster(
-                new JArray(new JObject
-                {
-                    ["kind"] = "merc",
-                    ["mercId"] = 5528,
-                    ["level"] = 31
-                }),
-                standard,
-                false,
-                out _,
-                out string ambiguousError));
-            Assert.Equal("unknown_mercenary", ambiguousError);
-
-            ArenaAuthorityCard fallen = session.Cards.Single(card => card.Id == "fallen-黑铁会");
-            JObject poolUnit = fallen.Pool.OfType<JObject>().First(unit =>
-                unit.Value<int>("minLevel") <= fallen.LevelMax
-                && unit.Value<int>("maxLevel") >= fallen.LevelMin);
-            int level = Math.Max(poolUnit.Value<int>("minLevel"), fallen.LevelMin);
-            var canonicalRoster = new JArray();
-            for (int index = 0; index < fallen.OpponentCount; index++)
+            var session = ArenaAuthorityCatalog.Load(FindProjectRoot()).CreateSession(60,
+                ReadAllKnownEnemies(FindProjectRoot()).Values<string>(), (a, b) => b);
+            var card = session.Cards.Single(x => x.Id == "arena-8"); card.StandardRole = "mixed";
+            for (int generation = 0; generation < 30; generation++)
             {
-                var unit = new JObject
-                {
-                    ["type"] = poolUnit.Value<string>("type"),
-                    ["level"] = level
-                };
-                if (poolUnit["Parameters"] != null)
-                    unit["Parameters"] = poolUnit["Parameters"].DeepClone();
-                canonicalRoster.Add(unit);
+                Assert.True(session.TryCreatePlan(card, generation, out var plan, out _));
+                Assert.DoesNotContain(plan.Selection.Opponents.OfType<JObject>(), x => x["mercId"]?.ToString() == "5528");
             }
-            Assert.True(session.TrySanitizeRoster(
-                canonicalRoster,
-                fallen,
-                false,
-                out JArray sanitized,
-                out string validError));
-            Assert.Null(validError);
-            Assert.Equal(fallen.OpponentCount, sanitized.Count);
-
-            JArray forgedVariant = (JArray)canonicalRoster.DeepClone();
-            ((JObject)forgedVariant[0])["Parameters"] = new JObject { ["forged"] = true };
-            Assert.False(session.TrySanitizeRoster(
-                forgedVariant,
-                fallen,
-                false,
-                out _,
-                out string forgedError));
-            Assert.Equal("unknown_or_out_of_band_roster_unit", forgedError);
-
-            JArray wrongCount = new JArray(canonicalRoster.Take(fallen.OpponentCount - 1));
-            Assert.False(session.TrySanitizeRoster(
-                wrongCount,
-                fallen,
-                false,
-                out _,
-                out string countError));
-            Assert.Equal("invalid_roster_count", countError);
+            var fallen = session.Cards.Single(x => x.Id == "fallen-黑铁会");
+            Assert.True(session.TryCreatePlan(fallen, 1, out var frozen, out _));
+            Assert.Equal(fallen.OpponentCount, frozen.Selection.Roster.Count);
+            foreach (JArray raw in new[] {
+                new JArray(new JObject { ["kind"] = "merc", ["mercId"] = 5528, ["level"] = 31 }),
+                new JArray(new JObject { ["type"] = "兵种999999", ["level"] = 50 }),
+                new JArray(new JObject { ["type"] = frozen.Selection.Roster[0]["type"].DeepClone(), ["level"] = 50, ["Parameters"] = new JObject { ["forged"] = true } }),
+                new JArray(frozen.Selection.Roster.Take(fallen.OpponentCount - 1)) })
+            {
+                Assert.False(session.TrySanitizeRoster(raw, fallen, false, out _, out string error));
+                Assert.Equal("automatic_roster_required", error);
+            }
         }
 
         [Fact]
         public void DefaultUnlockedFactions_AvailableWhenKnownEmptyAndFlaggedForAs2()
         {
-            string root = FindProjectRoot();
-            ArenaAuthorityCatalog catalog = ArenaAuthorityCatalog.Load(root);
-            var sent = new List<string>();
-            var posted = new List<JObject>();
-            using var task = new ArenaTask(
-                delegate { return true; },
-                payload => sent.Add(payload),
-                catalog);
-            task.SetPostToWeb(json => posted.Add(JObject.Parse(json)));
-            EstablishSnapshot(task, sent, "arena.snapshot.defaultUnlocked", Array.Empty<string>());
-
-            JObject authority = (JObject)posted[^1]["snapshot"]["arenaAuthority"];
-            JObject[] factionCards = authority["cards"].OfType<JObject>()
-                .Where(item => item.Value<string>("mode") == "fallen" || item.Value<string>("mode") == "escalation")
-                .ToArray();
-            Assert.Equal(4, factionCards.Length);
-            Assert.All(factionCards, item => Assert.True(item.Value<bool>("defaultUnlocked")));
-            Assert.Equal(
-                new[] { "僵尸", "堕落城" },
-                factionCards.Select(item => item.Value<string>("faction")).Distinct(StringComparer.Ordinal).OrderBy(f => f, StringComparer.Ordinal).ToArray());
-
-            JObject zombieFallen = factionCards.Single(item => item.Value<string>("mode") == "fallen" && item.Value<string>("faction") == "僵尸");
-            ArenaAuthoritySession emptySession = catalog.CreateSession(60, Array.Empty<string>(), delegate(int min, int max) { return max; });
-            ArenaAuthorityCard zombieCard = emptySession.Cards.Single(card => card.Id == "fallen-僵尸");
-            JObject zombiePoolUnit = zombieCard.Pool.OfType<JObject>().First(unit =>
-                unit.Value<int>("minLevel") <= zombieCard.LevelMax
-                && unit.Value<int>("maxLevel") >= zombieCard.LevelMin);
-            int zombieLevel = Math.Max(zombiePoolUnit.Value<int>("minLevel"), zombieCard.LevelMin);
-            var zombieRoster = new JArray();
-            for (int i = 0; i < zombieCard.OpponentCount; i++)
+            var sent = new List<string>(); var posted = new List<JObject>(); using var task = NewTask(sent, posted);
+            EstablishSnapshot(task, sent, "snapshot", Array.Empty<string>());
+            var cards = posted[^1]["snapshot"]["arenaAuthority"]["cards"].OfType<JObject>()
+                .Where(x => x.Value<string>("mode") == "fallen" || x.Value<string>("mode") == "escalation").ToArray();
+            Assert.Equal(4, cards.Length); Assert.All(cards, x => Assert.True(x.Value<bool>("defaultUnlocked")));
+            Assert.Equal(new[] { "僵尸", "堕落城" }, cards.Select(x => x.Value<string>("faction")).Distinct().OrderBy(x => x, StringComparer.Ordinal).ToArray());
+            foreach (JObject card in cards)
             {
-                var entry = new JObject { ["type"] = zombiePoolUnit.Value<string>("type"), ["level"] = zombieLevel };
-                if (zombiePoolUnit["Parameters"] != null) entry["Parameters"] = zombiePoolUnit["Parameters"].DeepClone();
-                zombieRoster.Add(entry);
+                JObject preview = ReadyPreview(task, sent, posted, card, 1);
+                task.HandleWebRequest("enter", Enter(card, preview, "enter-" + card.Value<string>("id")));
+                JObject command = ParseWire(sent[^1]); Assert.True(command.Value<bool>("allowUnknownUnits"));
+                FinishEnter(task, command);
             }
-            Assert.True(emptySession.TrySanitizeRoster(zombieRoster, zombieCard, false, out _, out string zombieErr));
-            Assert.Null(zombieErr);
-
-            int before = sent.Count;
-            task.HandleWebRequest("enter", new JObject
-            {
-                ["callId"] = "arena.enter.defaultUnlocked.fallen",
-                ["cardId"] = zombieFallen.Value<string>("id"),
-                ["cardIndex"] = 0,
-                ["roster"] = zombieRoster
-            });
-            Assert.Equal(before + 1, sent.Count);
-            JObject enterFallen = ParseWire(sent[^1]);
-            Assert.True(enterFallen.Value<bool>("allowUnknownUnits"));
-
-            JObject banditEsc = factionCards.Single(item => item.Value<string>("mode") == "escalation" && item.Value<string>("faction") == "堕落城");
-            before = sent.Count;
-            task.HandleWebRequest("enter", new JObject
-            {
-                ["callId"] = "arena.enter.defaultUnlocked.esc",
-                ["cardId"] = banditEsc.Value<string>("id"),
-                ["cardIndex"] = 0
-            });
-            Assert.Equal(before + 1, sent.Count);
-            JObject enterEsc = ParseWire(sent[^1]);
-            Assert.True(enterEsc.Value<bool>("allowUnknownUnits"));
         }
 
         [Fact]
         public void SpecialUniqueUnits_ClampCapacityAndRejectDuplicateSpriteInRoster()
         {
-            string root = FindProjectRoot();
-            ArenaAuthorityCatalog catalog = ArenaAuthorityCatalog.Load(root);
-            ArenaAuthoritySession fullSession = catalog.CreateSession(
-                60,
-                ReadAllKnownEnemies(root).Values<string>(),
-                delegate(int min, int max) { return max; });
-
-            ArenaAuthorityCard wantedFallen = fullSession.Cards.Single(card => card.Id == "fallen-通缉犯");
-            Assert.Equal(3, wantedFallen.OpponentCount);
-            ArenaAuthorityCard wantedEsc = fullSession.Cards.Single(card => card.Id == "esc-通缉犯");
-            Assert.Equal(5, wantedEsc.MaxWaves);
-            Assert.All(wantedEsc.Pool.OfType<JObject>(), item => Assert.Equal(1, item.Value<int>("maxPerWave")));
-
-            var duplicateWanted = new JArray(
-                new JObject { ["type"] = "兵种58", ["level"] = 50 },
-                new JObject { ["type"] = "兵种58", ["level"] = 50 },
-                new JObject { ["type"] = "兵种60", ["level"] = 50 }
-            );
-            Assert.False(fullSession.TrySanitizeRoster(duplicateWanted, wantedFallen, false, out _, out string dupWantedErr));
-            Assert.Equal("exceeds_unit_max_per_wave", dupWantedErr);
-
-            var validWanted = new JArray(
-                new JObject { ["type"] = "兵种58", ["level"] = 50 },
-                new JObject { ["type"] = "兵种59", ["level"] = 50 },
-                new JObject { ["type"] = "兵种60", ["level"] = 50 }
-            );
-            Assert.True(fullSession.TrySanitizeRoster(validWanted, wantedFallen, false, out _, out string validWantedErr));
-            Assert.Null(validWantedErr);
-
-            ArenaAuthoritySession partialWantedSession = catalog.CreateSession(
-                60,
-                new[] { "敌人-牛仔boss", "敌人-雪女" },
-                delegate(int min, int max) { return max; });
-            ArenaAuthorityCard partialWanted = partialWantedSession.Cards.Single(card => card.Id == "fallen-通缉犯");
-            Assert.Equal(2, partialWanted.OpponentCount);
-
-            ArenaAuthorityCard uniFallen = fullSession.Cards.Single(card => card.Id == "fallen-大学");
-            Assert.Equal(4, uniFallen.OpponentCount);
-            var duplicateUni = new JArray(
-                new JObject { ["type"] = "兵种457", ["level"] = 25 },
-                new JObject { ["type"] = "兵种457", ["level"] = 25 },
-                new JObject { ["type"] = "兵种367", ["level"] = 25 },
-                new JObject { ["type"] = "兵种367", ["level"] = 25 }
-            );
-            Assert.False(fullSession.TrySanitizeRoster(duplicateUni, uniFallen, false, out _, out string dupUniErr));
-            Assert.Equal("exceeds_unit_max_per_wave", dupUniErr);
-
-            var validUni = new JArray(
-                new JObject { ["type"] = "兵种457", ["level"] = 25 },
-                new JObject { ["type"] = "兵种367", ["level"] = 25 },
-                new JObject { ["type"] = "兵种367", ["level"] = 25 },
-                new JObject { ["type"] = "兵种367", ["level"] = 25 }
-            );
-            Assert.True(fullSession.TrySanitizeRoster(validUni, uniFallen, false, out _, out string validUniErr));
-            Assert.Null(validUniErr);
+            var catalog = ArenaAuthorityCatalog.Load(FindProjectRoot());
+            var session = catalog.CreateSession(60, ReadAllKnownEnemies(FindProjectRoot()).Values<string>(), (a, b) => b);
+            var wanted = session.Cards.Single(x => x.Id == "fallen-通缉犯"); Assert.Equal(3, wanted.OpponentCount);
+            var escalation = session.Cards.Single(x => x.Id == "esc-通缉犯"); Assert.Equal(5, escalation.MaxWaves);
+            Assert.All(escalation.Pool.OfType<JObject>(), x => Assert.Equal(1, x.Value<int>("maxPerWave")));
+            Assert.True(session.TryCreatePlan(wanted, 1, out var plan, out _));
+            Assert.Equal(3, plan.Selection.Roster.Count);
+            Assert.All(plan.Selection.Opponents.OfType<JObject>().GroupBy(x => x.Value<string>("spritename")), g => Assert.Single(g));
+            Assert.False(session.TrySanitizeRoster(new JArray(plan.Selection.Roster[0].DeepClone(), plan.Selection.Roster[0].DeepClone(), plan.Selection.Roster[2].DeepClone()),
+                wanted, false, out _, out string error)); Assert.Equal("automatic_roster_required", error);
+            var partial = catalog.CreateSession(60, new[] { "敌人-牛仔boss", "敌人-雪女" }, (a, b) => b);
+            Assert.Equal(2, partial.Cards.Single(x => x.Id == wanted.Id).OpponentCount);
+            var university = session.Cards.Single(x => x.Id == "fallen-大学"); Assert.Equal(4, university.OpponentCount);
+            Assert.True(session.TryCreatePlan(university, 1, out var universityPlan, out _));
+            Assert.Equal(4, universityPlan.Selection.Roster.Count);
+            foreach (var group in universityPlan.Selection.Opponents.OfType<JObject>().GroupBy(x => x.Value<string>("spritename")))
+                if (university.MaxPerWaveBySprite.TryGetValue(group.Key, out int cap)) Assert.True(group.Count() <= cap);
         }
 
         [Fact]
         public void EnterFormation_ForwardsCleanStandardSlotsAndRejectsMalformedOrNonStandard()
         {
-            string root = FindProjectRoot();
-            ArenaAuthorityCatalog catalog = ArenaAuthorityCatalog.Load(root);
-            JArray known = ReadAllKnownEnemies(root);
-            var sent = new List<string>();
-            var posted = new List<JObject>();
-            using var task = new ArenaTask(
-                delegate { return true; },
-                payload => sent.Add(payload),
-                catalog);
-            task.SetPostToWeb(json => posted.Add(JObject.Parse(json)));
-            EstablishSnapshot(task, sent, "arena.snapshot.formation", known.Values<string>());
-
-            JObject authority = (JObject)posted[^1]["snapshot"]["arenaAuthority"];
-            JObject standardCard = authority["cards"].OfType<JObject>()
-                .Single(item => item.Value<string>("mode") == "standard" && item.Value<int>("index") == 2);
-            string standardCardId = standardCard.Value<string>("id");
-            int standardPreviewIndex = standardCard.Value<int>("previewIndex");
-
-            var validFormation = new JArray(
-                new JObject { ["oppIndex"] = 0, ["nx"] = 0.36, ["ny"] = 0.84 },
-                new JObject { ["oppIndex"] = 1, ["nx"] = 0.65, ["ny"] = 0.69 }
-            );
+            var sent = new List<string>(); var posted = new List<JObject>(); using var task = NewTask(sent, posted);
+            EstablishSnapshot(task, sent, "snapshot", ReadAllKnownEnemies(FindProjectRoot()).Values<string>());
+            var cards = posted[^1]["snapshot"]["arenaAuthority"]["cards"].OfType<JObject>().ToArray();
+            var card = cards.Single(x => x.Value<string>("mode") == "standard" && x.Value<int>("index") == 10);
+            var valid = new JArray(new JObject { ["oppIndex"] = 0, ["nx"] = .36, ["ny"] = .84 }, new JObject { ["oppIndex"] = 1, ["nx"] = .65, ["ny"] = .69 });
+            JObject preview = ReadyPreview(task, sent, posted, card, 1);
+            var payload = Enter(card, preview, "valid"); payload["formation"] = valid.DeepClone(); task.HandleWebRequest("enter", payload);
+            JObject command = ParseWire(sent[^1]); Assert.True(JToken.DeepEquals(valid, command["formation"])); FinishEnter(task, command);
+            preview = ReadyPreview(task, sent, posted, card, 2); task.HandleWebRequest("enter", Enter(card, preview, "absent"));
+            command = ParseWire(sent[^1]); Assert.Null(command["formation"]); FinishEnter(task, command);
+            preview = ReadyPreview(task, sent, posted, card, 3);
+            var oversized = new JArray(Enumerable.Range(0, 13).Select(i => new JObject { ["oppIndex"] = i % 12, ["nx"] = .5, ["ny"] = .5 }));
+            JToken[] invalid = { new JArray(), new JObject { ["oppIndex"] = 0 }, oversized,
+                new JArray(new JObject { ["oppIndex"] = 0, ["nx"] = "0.5", ["ny"] = .5 }),
+                new JArray(new JObject { ["oppIndex"] = 0, ["nx"] = .5, ["ny"] = .5, ["extra"] = 1 }),
+                new JArray(new JObject { ["oppIndex"] = 0, ["nx"] = 1.5, ["ny"] = .5 }),
+                new JArray(new JObject { ["oppIndex"] = 0, ["nx"] = .5, ["ny"] = -.1 }),
+                new JArray(new JObject { ["oppIndex"] = .5, ["nx"] = .5, ["ny"] = .5 }),
+                new JArray(new JObject { ["oppIndex"] = 12, ["nx"] = .5, ["ny"] = .5 }),
+                new JArray(valid[0].DeepClone(), valid[0].DeepClone()) };
             int before = sent.Count;
-            task.HandleWebRequest("enter", new JObject
+            foreach (JToken formation in invalid)
             {
-                ["callId"] = "arena.enter.formation.valid",
-                ["cardId"] = standardCardId,
-                ["cardIndex"] = standardPreviewIndex,
-                ["formation"] = validFormation.DeepClone()
-            });
-            Assert.Equal(before + 1, sent.Count);
-            JObject validEnter = ParseWire(sent[^1]);
-            JArray forwarded = Assert.IsType<JArray>(validEnter["formation"]);
-            Assert.Equal(2, forwarded.Count);
-            Assert.True(JToken.DeepEquals(validFormation, forwarded));
-
-            task.HandleWebRequest("enter", new JObject
-            {
-                ["callId"] = "arena.enter.formation.absent",
-                ["cardId"] = standardCardId,
-                ["cardIndex"] = standardPreviewIndex
-            });
-            Assert.Equal(before + 2, sent.Count);
-            JObject absentEnter = ParseWire(sent[^1]);
-            Assert.Null(absentEnter["formation"]);
-
-            var oversized = new JArray();
-            for (int i = 0; i < 13; i++)
-            {
-                oversized.Add(new JObject { ["oppIndex"] = i % 12, ["nx"] = 0.5, ["ny"] = 0.5 });
+                payload = Enter(card, preview, "invalid"); payload["formation"] = formation.DeepClone(); task.HandleWebRequest("enter", payload);
+                Assert.Equal(before, sent.Count); Assert.Equal("invalid_formation", posted[^1].Value<string>("error"));
             }
-
-            JToken[] invalidFormations =
+            foreach (string mode in new[] { "hidden", "fallen", "escalation" })
             {
-                new JArray(),
-                new JObject { ["oppIndex"] = 0, ["nx"] = 0.5, ["ny"] = 0.5 },
-                oversized,
-                new JArray(new JObject { ["oppIndex"] = 0, ["nx"] = "0.5", ["ny"] = 0.5 }),
-                new JArray(new JObject { ["oppIndex"] = 0, ["nx"] = 0.5, ["ny"] = 0.5, ["extra"] = 1 }),
-                new JArray(new JObject { ["oppIndex"] = 0, ["nx"] = 1.5, ["ny"] = 0.5 }),
-                new JArray(new JObject { ["oppIndex"] = 0, ["nx"] = 0.5, ["ny"] = -0.1 }),
-                new JArray(new JObject { ["oppIndex"] = 0.5, ["nx"] = 0.5, ["ny"] = 0.5 }),
-                new JArray(new JObject { ["oppIndex"] = 12, ["nx"] = 0.5, ["ny"] = 0.5 }),
-                new JArray(
-                    new JObject { ["oppIndex"] = 0, ["nx"] = 0.36, ["ny"] = 0.84 },
-                    new JObject { ["oppIndex"] = 0, ["nx"] = 0.65, ["ny"] = 0.69 })
-            };
-
-            int sentCountBeforeInvalid = sent.Count;
-            for (int idx = 0; idx < invalidFormations.Length; idx++)
-            {
-                task.HandleWebRequest("enter", new JObject
-                {
-                    ["callId"] = "arena.enter.formation.bad." + idx,
-                    ["cardId"] = standardCardId,
-                    ["cardIndex"] = standardPreviewIndex,
-                    ["formation"] = invalidFormations[idx]
-                });
-                Assert.Equal(sentCountBeforeInvalid, sent.Count);
-                Assert.Equal("invalid_formation", posted[^1].Value<string>("error"));
+                JObject other = cards.First(x => x.Value<string>("mode") == mode);
+                JObject otherPreview = ReadyPreview(task, sent, posted, other, 1);
+                payload = Enter(other, otherPreview, "wrongmode"); payload["formation"] = valid.DeepClone(); task.HandleWebRequest("enter", payload);
+                Assert.Equal(before, sent.Count); Assert.Equal("invalid_formation", posted[^1].Value<string>("error"));
             }
-
-            JObject hiddenCard = authority["cards"].OfType<JObject>()
-                .Single(item => item.Value<string>("id").EndsWith(":arena-hidden-1", StringComparison.Ordinal));
-            JObject fallenCard = authority["cards"].OfType<JObject>()
-                .Single(item => item.Value<string>("mode") == "fallen" && item.Value<string>("faction") == "僵尸");
-            JObject escalationCard = authority["cards"].OfType<JObject>()
-                .Single(item => item.Value<string>("mode") == "escalation" && item.Value<string>("faction") == "摇滚公园");
-
-            ArenaAuthoritySession rosterHelperSession = catalog.CreateSession(
-                60,
-                known.Values<string>(),
-                delegate(int min, int max) { return max; });
-            ArenaAuthorityCard fallenMeta = rosterHelperSession.Cards.Single(item => item.Id == "fallen-僵尸");
-            JObject zombiePoolUnit = fallenMeta.Pool.OfType<JObject>().First(u =>
-                u.Value<int>("minLevel") <= fallenMeta.LevelMax
-                && u.Value<int>("maxLevel") >= fallenMeta.LevelMin);
-            int zombieLvl = Math.Max(zombiePoolUnit.Value<int>("minLevel"), fallenMeta.LevelMin);
-            var fallenRoster = new JArray();
-            for (int r = 0; r < fallenMeta.OpponentCount; r++)
-            {
-                var entry = new JObject { ["type"] = zombiePoolUnit.Value<string>("type"), ["level"] = zombieLvl };
-                if (zombiePoolUnit["Parameters"] != null) entry["Parameters"] = zombiePoolUnit["Parameters"].DeepClone();
-                fallenRoster.Add(entry);
-            }
-
-            JObject teamsJson = JObject.Parse(File.ReadAllText(Path.Combine(root, "data", "arena", "meta_teams.json")));
-            JObject uniqueMerc = ((JArray)teamsJson["mercenaries"]).OfType<JObject>()
-                .GroupBy(m => Convert.ToString(((JValue)m["id"]).Value), StringComparer.Ordinal)
-                .Where(g => g.Count() == 1)
-                .Select(g => g.First())
-                .First();
-            ArenaAuthorityCard hiddenMeta = rosterHelperSession.Cards.Single(item => item.Id == "arena-hidden-1");
-            JObject hiddenNonHumanUnit = ((JObject)teamsJson["rosters"]).Properties()
-                .SelectMany(p => ((JArray)p.Value["units"]).OfType<JObject>())
-                .First(u => u.Value<int>("minLevel") <= hiddenMeta.LevelMax
-                    && u.Value<int>("maxLevel") >= hiddenMeta.LevelMin
-                    && (u["Parameters"] ?? u["parameters"] ?? u["参数"]) == null);
-            int hiddenNonHumanLvl = Math.Max(hiddenMeta.LevelMin, hiddenNonHumanUnit.Value<int>("minLevel"));
-            var hiddenRoster = new JArray
-            {
-                new JObject
-                {
-                    ["kind"] = "merc",
-                    ["mercId"] = Convert.ToString(((JValue)uniqueMerc["id"]).Value),
-                    ["level"] = uniqueMerc.Value<int>("level")
-                }
-            };
-            while (hiddenRoster.Count < hiddenMeta.OpponentCount)
-            {
-                hiddenRoster.Add(new JObject
-                {
-                    ["type"] = hiddenNonHumanUnit.Value<string>("type"),
-                    ["level"] = hiddenNonHumanLvl
-                });
-            }
-
-            task.HandleWebRequest("enter", new JObject
-            {
-                ["callId"] = "arena.enter.formation.hidden",
-                ["cardId"] = hiddenCard.Value<string>("id"),
-                ["cardIndex"] = hiddenCard.Value<int>("previewIndex"),
-                ["roster"] = hiddenRoster.DeepClone(),
-                ["formation"] = validFormation.DeepClone()
-            });
-            Assert.Equal(sentCountBeforeInvalid, sent.Count);
-            Assert.Equal("invalid_formation", posted[^1].Value<string>("error"));
-
-            task.HandleWebRequest("enter", new JObject
-            {
-                ["callId"] = "arena.enter.formation.fallen",
-                ["cardId"] = fallenCard.Value<string>("id"),
-                ["cardIndex"] = 0,
-                ["roster"] = fallenRoster.DeepClone(),
-                ["formation"] = validFormation.DeepClone()
-            });
-            Assert.Equal(sentCountBeforeInvalid, sent.Count);
-            Assert.Equal("invalid_formation", posted[^1].Value<string>("error"));
-
-            task.HandleWebRequest("enter", new JObject
-            {
-                ["callId"] = "arena.enter.formation.escalation",
-                ["cardId"] = escalationCard.Value<string>("id"),
-                ["cardIndex"] = 0,
-                ["formation"] = validFormation.DeepClone()
-            });
-            Assert.Equal(sentCountBeforeInvalid, sent.Count);
-            Assert.Equal("invalid_formation", posted[^1].Value<string>("error"));
-
-            task.HandleWebRequest("enter", new JObject
-            {
-                ["callId"] = "arena.enter.formation.custompve",
-                ["mode"] = "custom_pve",
-                ["roster"] = new JArray(new JObject { ["type"] = zombiePoolUnit.Value<string>("type"), ["level"] = 1 }),
-                ["formation"] = validFormation.DeepClone()
-            });
-            Assert.Equal(sentCountBeforeInvalid, sent.Count);
-            Assert.Equal("invalid_formation", posted[^1].Value<string>("error"));
+            task.HandleWebRequest("enter", new JObject { ["callId"] = "custom", ["mode"] = "custom_pve",
+                ["roster"] = new JArray(new JObject { ["type"] = "兵种3", ["level"] = 1 }), ["formation"] = valid });
+            Assert.Equal(before, sent.Count); Assert.Equal("invalid_formation", posted[^1].Value<string>("error"));
         }
 
+        private static ArenaTask NewTask(List<string> sent, List<JObject> posted)
+        { var task = new ArenaTask(() => true, sent.Add, ArenaAuthorityCatalog.Load(FindProjectRoot())); task.SetPostToWeb(json => posted.Add(JObject.Parse(json))); return task; }
+        private static JObject Enter(JObject card, JObject preview, string callId) => new JObject { ["callId"] = callId,
+            ["cardId"] = card["id"].DeepClone(), ["cardIndex"] = card.Value<int?>("previewIndex") ?? 0,
+            ["calibratedRosterId"] = preview["calibratedRosterId"].DeepClone(), ["generation"] = preview["generation"].DeepClone() };
+        private static JObject ReadyPreview(ArenaTask task, List<string> sent, List<JObject> posted, JObject card, int generation)
+        {
+            int count = sent.Count;
+            task.HandleWebRequest("preview", new JObject { ["callId"] = "preview-" + generation + "-" + card.Value<string>("id"),
+                ["cardId"] = card["id"].DeepClone(), ["cardIndex"] = card.Value<int?>("previewIndex") ?? 0, ["generation"] = generation });
+            if (sent.Count > count)
+            {
+                JObject wire = ParseWire(sent[^1]);
+                task.HandleFlashResponse(new JObject { ["callId"] = wire["callId"].DeepClone(), ["success"] = true,
+                    ["calibratedRosterId"] = wire["calibratedRosterId"].DeepClone(),
+                    ["generation"] = wire["generation"].DeepClone(), ["arenaSessionId"] = wire["arenaSessionId"].DeepClone(),
+                    ["opponents"] = new JArray(Enumerable.Range(0, card.Value<int>("opponentCount")).Select(i => new JObject { ["id"] = 100 + i, ["name"] = "native fixture", ["level"] = card.Value<int>("levelMin") })) }, _ => { });
+            }
+            Assert.True(posted[^1].Value<bool>("success"), posted[^1].ToString());
+            return posted[^1];
+        }
+        private static void FinishEnter(ArenaTask task, JObject command) => task.HandleFlashResponse(new JObject {
+            ["callId"] = command["callId"].DeepClone(), ["success"] = false, ["error"] = "known_test_failure" }, _ => { });
         private static void EstablishSnapshot(
             ArenaTask task,
             List<string> sent,
@@ -719,6 +291,7 @@ namespace CF7Launcher.Tests.Tasks
                 ["success"] = true,
                 ["snapshot"] = new JObject
                 {
+                    ["arenaSessionId"] = "arena.native.test",
                     ["money"] = 10000000,
                     ["playerLevel"] = 60,
                     ["knownEnemies"] = new JArray(knownEnemies)
@@ -736,8 +309,8 @@ namespace CF7Launcher.Tests.Tasks
             JObject teams = JObject.Parse(File.ReadAllText(
                 Path.Combine(root, "data", "arena", "meta_teams.json")));
             return new JArray(
-                ((JObject)teams["rosters"]).Properties()
-                    .SelectMany(property => ((JArray)property.Value["units"]).OfType<JObject>())
+                ((JArray)teams["teams"]).OfType<JObject>()
+                    .SelectMany(team => ((JArray)team["members"]).OfType<JObject>())
                     .Select(unit => unit.Value<string>("spritename"))
                     .Where(value => !string.IsNullOrWhiteSpace(value))
                     .Distinct(StringComparer.Ordinal));

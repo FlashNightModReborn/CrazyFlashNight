@@ -1,3 +1,16 @@
 ﻿trace("FocusedTestRunId arena-authority Start: __FOCUSED_RUN_ID__");
+import org.flashNight.arki.weather.*;
+import org.flashNight.arki.collision.*;
+import org.flashNight.arki.component.Effect.*;
+import org.flashNight.arki.merc.*;
+import org.flashNight.arki.scene.*;
+import org.flashNight.arki.spatial.move.*;
+import org.flashNight.arki.unit.UnitComponent.Targetcache.*;
+import org.flashNight.gesh.object.*;
+import org.flashNight.neur.Event.*;
+import org.flashNight.arki.item.*;
+import flash.external.*;
+#include "逻辑/关卡系统/关卡系统_lsy_场景转换.as"
 org.flashNight.arki.merc.ArenaPanelAuthorityTest.runAllTests();
+org.flashNight.arki.merc.ArenaRuntimePlanTest.runAllTests();
 trace("FocusedTestRunId arena-authority Complete: __FOCUSED_RUN_ID__");

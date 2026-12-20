@@ -200,6 +200,7 @@ Runner 验证 exact SDK resolver 与串行 xUnit 策略，再从仓库根执行 
 | `AgentRuntime/` | pipe、adapter、credential、lease、runner 与生命周期 |
 | `Audio/` | managed bridge、qualification 合同与恢复语义 |
 | `Audio.Portable/` | 普通 .NET 复用音频与点歌机测试，设备和宿主定时器需另验 |
+| `ArenaAuthority.Portable/` | 普通 .NET 链接竞技场真实目录、生成器与 Host 入场契约；AS2 库存、素材及补刷另做原生验收 |
 | `Bus/` | Router、HTTP、XMLSocket 与消息边界 |
 | `Config/` | 配置解析、默认值、环境覆盖和用户偏好 |
 | `Contracts/` | 跨层 schema 与固定 envelope |

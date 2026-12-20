@@ -71,12 +71,12 @@ function parseArgs(argv) {
 
 function printHelp(exitCode, error) {
     if (error) console.error(error);
-    console.error('usage: node tools/run-arena-harness.js [--browser edge|chrome] [--viewport 1024x576] [--viewports 1024x576,1366x768,1920x1080] [--case <id>] [--timeout <ms>] [--headed]');
+    console.error('usage: node tools/run-arena-harness.js [--browser edge|chrome|chromium] [--viewport 1024x576] [--viewports 1024x576,1366x768,1920x1080] [--case <id>] [--timeout <ms>] [--headed]');
     process.exit(exitCode);
 }
 
 function findBrowser(name) {
-    const candidates = (name === 'chrome' ? [
+    const candidates = (name === 'chromium' ? ['/usr/bin/chromium', '/usr/bin/chromium-browser'] : name === 'chrome' ? [
         path.join(process.env.ProgramFiles || 'C:\\Program Files', 'Google', 'Chrome', 'Application', 'chrome.exe'),
         path.join(process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)', 'Google', 'Chrome', 'Application', 'chrome.exe')
     ] : [
