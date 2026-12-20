@@ -62,7 +62,8 @@ function tierTen() {
 async function observeBattle(harness, slot, log, first) {
   const deadline = Date.now() + 360000;
   let lastSpawn = first.arena.spawned, lastFrame = -1, lastSwitch = -100, peak = first.arena.alive;
-  let lastHit = -100, lastMedicine = -100;
+  let lastHit = -100, lastMedicine = -100, lastSkill = -100, lastReload = -100;
+  let progressFrame = -1, defeated = 0, previousInput = '';
   while (Date.now() < deadline) {
     await sleep(180);
     const reply = await harness.worldSnapshot({});
@@ -76,7 +77,12 @@ async function observeBattle(harness, slot, log, first) {
     lastFrame = frame;
     peak = Math.max(peak, arena.alive);
     const targets = (units || []).filter(u => u.faction === 'enemy' && u.hp > 0);
+    if (progressFrame < 0 || defeated !== arena.spawned - arena.alive) {
+      progressFrame = frame;
+      defeated = arena.spawned - arena.alive;
+    }
     log('战斗取样', {frame, money, arena, paused, hp:hero.hp, mode:hero.attackMode,
+      state:hero.state, mask:hero.virtualMask, spent:hero.gunPose?.mainSpent,
       x:hero.x, z:hero.z, direction:hero.direction, targets:targets.length, reloading:hero.reloading});
     assert.equal(arena.total, 24);
     assert(!arena.blocked && arena.spawned >= lastSpawn && arena.spawned <= 24);
@@ -91,23 +97,41 @@ async function observeBattle(harness, slot, log, first) {
       log('替补全部生成并解除判胜冻结', {frame, peak, arena, money});
       return;
     }
-    if (paused || !targets.length || hero.reloading) continue;
+    if (paused || !targets.length || hero.reloading || frame - lastSwitch < 14) continue;
     let keys = [], durationFrames = 5;
+    const stalled = frame - progressFrame;
     if (hero.hp < hero.maxHp * 0.6 && frame - lastMedicine > 55) {
       keys = ['drug_1']; lastMedicine = frame;
-    } else if (hero.attackMode !== '长枪' && frame - lastSwitch > 60) {
+    } else if (hero.attackMode !== '长枪' && frame - lastSwitch > 60 && stalled < 180) {
       // The test template maps key 4 to the long gun. The old switch_weapon shortcut
       // no longer cycles modes in the player template. Use the actual harness key.
       keys = ['key:52']; lastSwitch = frame; durationFrames = 14;
+    } else if (stalled > 90 && hero.attackMode === '长枪' && frame - lastReload > 165) {
+      keys = ['reload']; lastReload = frame;
+    } else if (stalled > 180 && frame - lastSkill > 45) {
+      const skill = [7, 6, 4, 3, 2][Math.floor(stalled / 50) % 5];
+      keys = ['quick_skill_' + skill]; lastSkill = frame; durationFrames = 6;
     } else {
       const cost = u => Math.abs(u.z - hero.z) * 4 + Math.abs(u.x - hero.x);
       const target = targets.sort((a,b) => cost(a) - cost(b))[0];
       const dx = target.x - hero.x, dz = target.z - hero.z;
       if (Math.abs(dz) > 22) keys.push(dz > 0 ? 'down' : 'up');
-      if (Math.abs(dx) > 450 || (dx > 15 && hero.direction === '左') || (dx < -15 && hero.direction === '右'))
+      if (stalled > 100 && stalled % 100 < 45)
+        keys.push(hero.x > 900 ? 'left' : 'right');
+      else if (Math.abs(dx) > 450 || (dx > 15 && hero.direction === '左') || (dx < -15 && hero.direction === '右'))
         keys.push(dx > 0 ? 'right' : 'left');
-      if (Math.abs(dz) < 40 || frame - lastHit > 15) { keys.push('attack'); lastHit = frame; }
+      if ((stalled < 100 || stalled % 100 >= 45) && (Math.abs(dz) < 40 || frame - lastHit > 15)) {
+        keys.push('attack'); lastHit = frame;
+      }
     }
+    // hold_keys adds to the current mask. Release the previous direction before changing
+    // combinations so left+right or a held trigger cannot latch across a whole fight.
+    const combo = keys.join('+');
+    if (previousInput && previousInput !== combo) {
+      const released = await harness.worldAct({act:'release_all'});
+      assert(released.ok, 'Cannot release previous harness input');
+    }
+    previousInput = combo;
     if (keys.length) {
       const result = await harness.worldAct({act:'hold_keys', keys, durationFrames});
       assert(result.ok, 'Battle input refused: ' + result.error);
