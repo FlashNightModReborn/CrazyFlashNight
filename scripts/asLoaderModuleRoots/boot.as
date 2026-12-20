@@ -455,6 +455,7 @@ org.flashNight.arki.ui.PlasticSurgeryPanelService;
 org.flashNight.gesh.tooltip.TooltipInputProjection;
 org.flashNight.arki.unit.MagamiFixedStats;
 CfxA24Patch;
+CfxAncientTurretPatch;
 CfxBeamLightningPatch;
 CfxBoot;
 CfxRocketTrailPatch;

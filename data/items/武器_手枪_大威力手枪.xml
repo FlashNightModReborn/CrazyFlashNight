@@ -1495,4 +1495,56 @@
     <attackBonusType>长枪</attackBonusType>
   </singleHand>
 </item>
+  <item weapontype="大威力手枪">
+    <name>法外狂徒</name>
+    <displayname>法外狂徒</displayname>
+    <icon>法外狂徒</icon>
+    <type>武器</type>
+    <use>手枪</use>
+    <price>117000</price>
+    <description>法外狂徒是一把强大的古典单动式左轮手枪，能连续快速发射大口径子弹，甚至还能将敌人点燃和爆炸。
+&lt;BR&gt;&lt;font color="#FFCC00"&gt;【爆炸客】&lt;/font&gt;使用法外狂徒击杀敌人时会引起爆炸，对附近敌人造成1000点冲伤害。
+&lt;BR&gt;&lt;font color="#FFCC00"&gt;【战意激昂】&lt;/font&gt;每连续命中同一个敌人6枪时，会对该敌人造成一次额外2000点热伤害。</description>
+    <data>
+      <level>45</level>
+      <weight>4</weight>
+      <dressup>枪-手枪-法外狂徒</dressup>
+      <capacity>6</capacity>
+      <split>1</split>
+      <diffusion>3</diffusion>
+      <interval>125</interval>
+      <singleshoot>true</singleshoot>
+      <velocity>35</velocity>
+      <bullet>加强普通子弹</bullet>
+      <sound>deagle-1.wav</sound>
+      <muzzle>马格南手枪枪火</muzzle>
+      <bullethit>火花</bullethit>
+      <clipname>马格南手枪弹药</clipname>
+      <bulletsize>20</bulletsize>
+      <power>3050</power>
+      <impact>10</impact>
+      <reloadPenalty>17</reloadPenalty>
+    </data>
+      <balance>
+        <formulaFamily>weapon</formulaFamily>
+        <schemaVersion>1</schemaVersion>
+        <workbookVersion>1</workbookVersion>
+        <profiles>
+          <data>
+          <dualWield>2</dualWield>
+          <pierce>1</pierce>
+          <damageType>1</damageType>
+          <shotgun>1</shotgun>
+          <magPrice>300</magPrice>
+          <weightLayers>1</weightLayers>
+          <category>1</category>
+          <formula>1</formula>
+            <status>unresolved</status>
+            <displayEligible>false</displayEligible>
+            <inputDigest>fnv1a32:c1dab14c</inputDigest>
+            <auditRef>weapon:法外狂徒:data</auditRef>
+          </data>
+        </profiles>
+      </balance>
+  </item>
 </root>

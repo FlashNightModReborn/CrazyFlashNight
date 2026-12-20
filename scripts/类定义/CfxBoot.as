@@ -6,5 +6,6 @@ class CfxBoot {
         CfxA24Patch.boot(scope);
         CfxRocketTrailPatch.boot(scope);
         CfxBeamLightningPatch.boot(scope);
+        CfxAncientTurretPatch.boot(scope);
     }
 }

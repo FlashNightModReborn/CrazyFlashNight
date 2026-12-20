@@ -23640,6 +23640,70 @@
         }
       },
       "sourceFile": "武器_长枪_压制机枪.xml"
+    },
+    "混沌使者": {
+      "use": "长枪",
+      "icon": "混沌使者",
+      "dressup": "枪-长枪-混沌使者",
+      "helmet": false,
+      "fieldsByGender": {
+        "男": {
+          "长枪_装扮": "枪-长枪-混沌使者"
+        },
+        "女": {
+          "长枪_装扮": "枪-长枪-混沌使者"
+        }
+      },
+      "sourceFile": "武器_长枪_压制机枪.xml"
+    },
+    "王国毁灭者": {
+      "use": "长枪",
+      "icon": "王国毁灭者",
+      "dressup": "枪-长枪-王国毁灭者",
+      "helmet": false,
+      "fieldsByGender": {
+        "男": {
+          "长枪_装扮": "枪-长枪-王国毁灭者"
+        },
+        "女": {
+          "长枪_装扮": "枪-长枪-王国毁灭者"
+        }
+      },
+      "sourceFile": "武器_长枪_发射器.xml"
+    },
+    "法外狂徒": {
+      "use": "手枪",
+      "icon": "法外狂徒",
+      "dressup": "枪-手枪-法外狂徒",
+      "helmet": false,
+      "fieldsByGender": {
+        "男": {
+          "手枪_装扮": "枪-手枪-法外狂徒",
+          "手枪2_装扮": "枪-手枪-法外狂徒"
+        },
+        "女": {
+          "手枪_装扮": "枪-手枪-法外狂徒",
+          "手枪2_装扮": "枪-手枪-法外狂徒"
+        }
+      },
+      "sourceFile": "武器_手枪_大威力手枪.xml"
+    },
+    "超级跟班": {
+      "use": "手枪",
+      "icon": "超级跟班",
+      "dressup": "枪-手枪-超级跟班",
+      "helmet": false,
+      "fieldsByGender": {
+        "男": {
+          "手枪_装扮": "枪-手枪-超级跟班",
+          "手枪2_装扮": "枪-手枪-超级跟班"
+        },
+        "女": {
+          "手枪_装扮": "枪-手枪-超级跟班",
+          "手枪2_装扮": "枪-手枪-超级跟班"
+        }
+      },
+      "sourceFile": "武器_手枪_冲锋枪.xml"
     }
   },
   "skinKeys": {
@@ -159758,6 +159822,250 @@
           "height": 221,
           "originX": 285.4,
           "originY": 124.5
+        }
+      ]
+    },
+    "枪-长枪-混沌使者": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/things.swf",
+        "symbolName": "枪-长枪-混沌使者",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "长枪"
+      ],
+      "items": [
+        "混沌使者"
+      ],
+      "sourceFiles": [
+        "武器_长枪_压制机枪.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/things.swf",
+        "sourceSha256": "8e8f1e69c21b8d78d4c4d9b7b76398575ae82928102c8cf1adad8de8cd90e642",
+        "rootId": 1503,
+        "linkage": "枪-长枪-混沌使者",
+        "zoom": 2,
+        "fps": 30.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "f9f43b8f4af7f056c64d0a50060ae8d35766e3aa1bee2f690ef486add8ceed95",
+        "placements": [],
+        "images": {
+          "skins/19f5176b_1__72c808d8f49ba61a9c9a.png": {
+            "fileSha256": "0b48dbf2919aca84eafdc6a5724677040e577fa24b922124f7ad69105768c560",
+            "rgbaSha256": "adb3f68883cfeca40402e1c18c67046a71c587a6d7af2335d36c7eec4a9dc84d"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 30.0,
+        "frameCount": 1,
+        "uri": "skins/19f5176b_1__72c808d8f49ba61a9c9a.png",
+        "width": 769,
+        "height": 367,
+        "playback": "static",
+        "sourceFrameCount": 1,
+        "timelineScriptFrames": [
+          1
+        ],
+        "hasFrame1Stop": true
+      },
+      "frames": [
+        {
+          "uri": "skins/19f5176b_1__72c808d8f49ba61a9c9a.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 769,
+          "height": 367,
+          "originX": 170.2,
+          "originY": 95.3
+        }
+      ]
+    },
+    "枪-长枪-王国毁灭者": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/things.swf",
+        "symbolName": "枪-长枪-王国毁灭者",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "长枪"
+      ],
+      "items": [
+        "王国毁灭者"
+      ],
+      "sourceFiles": [
+        "武器_长枪_发射器.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/things.swf",
+        "sourceSha256": "8e8f1e69c21b8d78d4c4d9b7b76398575ae82928102c8cf1adad8de8cd90e642",
+        "rootId": 1513,
+        "linkage": "枪-长枪-王国毁灭者",
+        "zoom": 2,
+        "fps": 30.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "f9f43b8f4af7f056c64d0a50060ae8d35766e3aa1bee2f690ef486add8ceed95",
+        "placements": [],
+        "images": {
+          "skins/2188f3ef_1__6f1058e151e35a57484a.png": {
+            "fileSha256": "15b54667ebaf6922107f844a4aa1d9bc19ebf24a52c515314ffba9b19a525cd3",
+            "rgbaSha256": "2462beb8212555d0ad55a1db419d4e581525abfba73f9033eef78755bb7c679b"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 30.0,
+        "frameCount": 1,
+        "uri": "skins/2188f3ef_1__6f1058e151e35a57484a.png",
+        "width": 743,
+        "height": 376,
+        "playback": "static",
+        "sourceFrameCount": 1,
+        "timelineScriptFrames": [
+          1
+        ],
+        "hasFrame1Stop": true
+      },
+      "frames": [
+        {
+          "uri": "skins/2188f3ef_1__6f1058e151e35a57484a.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 743,
+          "height": 376,
+          "originX": 477.6,
+          "originY": 283.4
+        }
+      ]
+    },
+    "枪-手枪-法外狂徒": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/things.swf",
+        "symbolName": "枪-手枪-法外狂徒",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "手枪"
+      ],
+      "items": [
+        "法外狂徒"
+      ],
+      "sourceFiles": [
+        "武器_手枪_大威力手枪.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/things.swf",
+        "sourceSha256": "51a8427ec4484833eff7786d99b5ed8715a15a8844ec68dcfd866e9f84cb602f",
+        "rootId": 33002,
+        "linkage": "枪-手枪-法外狂徒",
+        "zoom": 2,
+        "fps": 30.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "f9f43b8f4af7f056c64d0a50060ae8d35766e3aa1bee2f690ef486add8ceed95",
+        "placements": [],
+        "images": {
+          "skins/e09fba59_1__367fef20fe5093b93a22.png": {
+            "fileSha256": "52753fe5869e0623920378589bbd53a6fca1fa315cc32a8a10722dffc85686b6",
+            "rgbaSha256": "ec76a7a8606397c1798efb75c7383c5db8df7f2b754f8a4876354ca25406bd60"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 30.0,
+        "frameCount": 1,
+        "uri": "skins/e09fba59_1__367fef20fe5093b93a22.png",
+        "width": 360,
+        "height": 203,
+        "playback": "static",
+        "sourceFrameCount": 1,
+        "timelineScriptFrames": [
+          1
+        ],
+        "hasFrame1Stop": true
+      },
+      "frames": [
+        {
+          "uri": "skins/e09fba59_1__367fef20fe5093b93a22.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 360,
+          "height": 203,
+          "originX": 65.1,
+          "originY": 131.2
+        }
+      ]
+    },
+    "枪-手枪-超级跟班": {
+      "covered": true,
+      "asset": {
+        "swf": "flashswf/arts/things.swf",
+        "symbolName": "枪-手枪-超级跟班",
+        "conflict": false,
+        "matches": null
+      },
+      "uses": [
+        "手枪"
+      ],
+      "items": [
+        "超级跟班"
+      ],
+      "sourceFiles": [
+        "武器_手枪_冲锋枪.xml"
+      ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/things.swf",
+        "sourceSha256": "51a8427ec4484833eff7786d99b5ed8715a15a8844ec68dcfd866e9f84cb602f",
+        "rootId": 34002,
+        "linkage": "枪-手枪-超级跟班",
+        "zoom": 2,
+        "fps": 30.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "f9f43b8f4af7f056c64d0a50060ae8d35766e3aa1bee2f690ef486add8ceed95",
+        "placements": [],
+        "images": {
+          "skins/5d8fe915_1__632f1f143e20e1ba931d.png": {
+            "fileSha256": "182f36cc1c75d1c77801378809af99e76cec4ac408d83ce6bebada758379ea5b",
+            "rgbaSha256": "00bbdb110f5dca48c38c67b6656cb160c212bf7709144fb64ec5c7362b76875d"
+          }
+        }
+      },
+      "export": {
+        "format": "png",
+        "zoom": 2,
+        "fps": 30.0,
+        "frameCount": 1,
+        "uri": "skins/5d8fe915_1__632f1f143e20e1ba931d.png",
+        "width": 360,
+        "height": 260,
+        "playback": "static",
+        "sourceFrameCount": 1,
+        "timelineScriptFrames": [
+          1
+        ],
+        "hasFrame1Stop": true
+      },
+      "frames": [
+        {
+          "uri": "skins/5d8fe915_1__632f1f143e20e1ba931d.png",
+          "frame": 1,
+          "sourceFrame": 1,
+          "width": 360,
+          "height": 260,
+          "originX": 125.5,
+          "originY": 125.2
         }
       ]
     }
