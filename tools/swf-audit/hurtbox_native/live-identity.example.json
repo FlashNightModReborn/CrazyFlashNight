@@ -1,0 +1,32 @@
+{
+  "template_status": "TEMPLATE_NOT_NATIVE_EVIDENCE",
+  "schema": "cfn514-live-identity.v1",
+  "run_id": "<manifest window run_id>",
+  "source_commit": "<actual source HEAD>",
+  "source_tree": "<actual source HEAD tree>",
+  "consumer_root": "<absolute isolated source root>",
+  "overlay_manifest_sha256": "<SHA-256 of exact overlay-manifest.json>",
+  "session": {
+    "runtime_mode": "isolated_candidate",
+    "isolated_slot": "cf7_agent_514_native",
+    "session_epoch": "<actual cf7_session_status epoch>",
+    "pid": 0
+  },
+  "artifacts": {
+    "cs6": {"path": "<absolute CS6 exe>", "sha256": "<actual SHA-256>", "version": "<actual 12.x version>"},
+    "fp20": {"path": "<absolute FP20 exe>", "sha256": "<actual SHA-256>", "version": "<actual version>"},
+    "core": {"path": "<observed process Core executable>", "sha256": "<actual SHA-256>"},
+    "entry_movie": {"path": "<observed root movie path>", "sha256": "<actual SHA-256>"},
+    "asLoader": {"path": "<consumer scripts/asLoader.swf>", "sha256": "<actual SHA-256>"},
+    "asLoaderShared": {"path": "<consumer scripts/asLoaderShared.swf>", "sha256": "<actual SHA-256>"},
+    "asLoaderLogic": {"path": "<consumer scripts/asLoaderLogic.swf>", "sha256": "<actual SHA-256>"},
+    "things5": {"path": "<consumer flashswf/arts/things5.swf>", "sha256": "<actual SHA-256>"},
+    "loading_closure": {"path": "<actual isolated loading closure receipt>", "sha256": "<actual SHA-256>"}
+  },
+  "compiler_receipts": [
+    {"artifact": "asLoader", "compiler_errors": {"path": "<bound Compiler 0/0 receipt>", "sha256": "<actual SHA-256>"}, "compile_output": {"path": "<bound output receipt>", "sha256": "<actual SHA-256>"}},
+    {"artifact": "asLoaderShared", "compiler_errors": {"path": "<bound Compiler 0/0 receipt>", "sha256": "<actual SHA-256>"}, "compile_output": {"path": "<bound output receipt>", "sha256": "<actual SHA-256>"}},
+    {"artifact": "asLoaderLogic", "compiler_errors": {"path": "<bound Compiler 0/0 receipt>", "sha256": "<actual SHA-256>"}, "compile_output": {"path": "<bound output receipt>", "sha256": "<actual SHA-256>"}},
+    {"artifact": "things5", "compiler_errors": {"path": "<bound Compiler 0/0 receipt>", "sha256": "<actual SHA-256>"}, "compile_output": {"path": "<bound output receipt>", "sha256": "<actual SHA-256>"}}
+  ]
+}

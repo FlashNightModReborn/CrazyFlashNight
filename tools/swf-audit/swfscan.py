@@ -143,8 +143,11 @@ def scan(path):
     }
 
 
-def avm1_container(raw):
-    """Strict tag bounds and AVM1 script/linkage inventory for publish verification."""
+def avm1_unpacked(raw):
+    """Bounded shared decoder: signature, version, declared length, tag body.
+
+    Container-specific consumers must still validate tags and action bounds.
+    """
     limit = 512 * 1024 * 1024
     if len(raw) < 8 or len(raw) > limit:
         raise ValueError("invalid SWF file size")
@@ -169,6 +172,12 @@ def avm1_container(raw):
         raise ValueError(f"invalid SWF signature {signature!r}")
     if len(data) != declared - 8:
         raise ValueError("SWF declared and decompressed lengths differ")
+    return signature, version, declared, data
+
+
+def avm1_container(raw):
+    """Strict tag bounds and AVM1 script/linkage inventory for publish verification."""
+    signature, version, declared, data = avm1_unpacked(raw)
 
     header = Bits(data)
     rect_bits = header.u(5)
