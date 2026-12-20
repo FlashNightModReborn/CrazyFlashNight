@@ -100,7 +100,7 @@ FLA 与完整 XFL 是同一工程的两种保存形式；小型 `.xfl` 文件只
 - **UAC / 打开方式弹窗**：复用 [CS6 自动化编译](../scripts/FlashCS6自动化编译.md) 的高权限计划任务。任务 action 直接调用 Flash.exe，参数为加引号的 JSFL 路径；经 cmd/start 或文件关联会重新触发弹窗。CS6 必需的管理员兼容设置应保留，首次注册高权限任务仍需系统授权。
 - **字体弹窗**：先定位缺字文本所属元件。QJZ171 此次处理的是共享库入口中 `敌人-诺艾尔` 的占位文本，Broadway 替换为已安装字体；不是全库替换字体，也不能自动替代实际美术文字的字体选择。
 - **重复触发无输出**：先检查当前 IDE 模态窗、目标、Compiler Errors 和管线状态，不连续堆积编译请求。只有 marker 不足以证明发布成功。
-- **FFDec / Java**：先验证实际选用的 FFDec 入口能输出版本。EXE 启动器可能无法发现已有 JRE；可让当前进程 PATH 指向已验证的 Java，再用 `--ffdec tools/ffdec/ffdec.bat`。烘焙脚本退出 0 仍可能记录 `symbolErrors`、`missingSymbol` 或 `exportErrors`，必须读 report 并确认目标 skin 的 `export` / `frames` 和实际图片；不要据退出码宣称导出成功。
+- **FFDec / Java**：先验证实际选用的 FFDec 入口能输出版本。EXE 启动器可能无法发现已有 JRE；可让当前进程 PATH 指向已验证的 Java，再用 `--ffdec tools/ffdec/ffdec.jar` 直接执行 `java -jar`，避免 `.bat` 经 `cmd` 传递中文 SWF 路径时的编码问题。烘焙脚本退出 0 仍可能记录 `symbolErrors`、`missingSymbol` 或 `exportErrors`，必须读 report 并确认目标 skin 的 `export` / `frames` 和实际图片；不要据退出码宣称导出成功。
 - **发布与派生**：调用 `scripts/compile_test.ps1 -Target <实际源文件> -PublishOnly -VerifySwf <对应.swf>`。图标烘焙见 [bake-icons-offline.py](../tools/bake-icons-offline.py)，装扮见 [bake-dressup-offline.py](../tools/bake-dressup-offline.py)。只改物品到已发布 skin 的映射时，后者不带 `--export-assets` 即可重建清单并保留已有导出；素材变更则必须实际烘焙。恢复已从清单移除的 donor skin 时，检查其 `export` 和 `frames` 是否也恢复；仅 `covered=true` 只说明索引有链接，缺少元数据须用 `--export-assets --name <skinKey>` 定向补烘焙。
 
 ### 静态载具进入地图

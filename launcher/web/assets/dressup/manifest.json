@@ -1,6 +1,6 @@
 {
   "schema": "cf7-dressup-manifest-v1",
-  "generatedAt": "2026-12-18T01:45:31+0800",
+  "generatedAt": "2026-12-20T17:37:56+0800",
   "genders": [
     "男",
     "女"
@@ -44181,18 +44181,18 @@
       ],
       "bakeProvenance": {
         "source": "flashswf/arts/new/Codex专用素材.swf",
-        "sourceSha256": "ba59d72a96e4c2861db842be4a0dd3ea81f8309b6b73fd39783738d8fffac1ca",
+        "sourceSha256": "0f729acf41d9ba3c52a32a5caee7381eff127de4dc8facdd3de15042a83cb414",
         "rootId": 3134,
         "linkage": "变装-Codex-重装特勤头盔",
         "zoom": 2,
         "fps": 24.0,
         "staticStopPolicy": "auto",
-        "toolSha256": "85ce7f9889c8dea9689fff40a58e95e92c7297848d9235852c28eb3cbcd21b7d",
+        "toolSha256": "341f0981823335c018d16fba9de89051381d1ef914e1cd145937e7ed72c3c56d",
         "placements": [],
         "images": {
-          "skins/eacb813e_1__2ac870fc99ec7d626285.png": {
-            "fileSha256": "2ac870fc99ec7d62628576150698a8c6705cce10e8346110d4bf47323385226f",
-            "rgbaSha256": "02ccf8d22cfded1721a98ce661b1fc6027b6d41b59da1d8b82bf2c364eb4c20b"
+          "skins/eacb813e_1__84316602ee615c60d747.png": {
+            "fileSha256": "84316602ee615c60d74778a8e3227a19658505febd3a9e3d5306f710e787313c",
+            "rgbaSha256": "4bac9cc8663e5038e280db6aaf3abd85e8eff30bd6671fc79cbfd5db788aceaf"
           }
         }
       },
@@ -44201,20 +44201,20 @@
         "zoom": 2,
         "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/eacb813e_1__2ac870fc99ec7d626285.png",
-        "width": 160,
+        "uri": "skins/eacb813e_1__84316602ee615c60d747.png",
+        "width": 167,
         "height": 191,
         "playback": "static",
         "sourceFrameCount": 1
       },
       "frames": [
         {
-          "uri": "skins/eacb813e_1__2ac870fc99ec7d626285.png",
+          "uri": "skins/eacb813e_1__84316602ee615c60d747.png",
           "frame": 1,
           "sourceFrame": 1,
-          "width": 160,
+          "width": 167,
           "height": 191,
-          "originX": 67.1,
+          "originX": 74.6,
           "originY": 87.3
         }
       ]
