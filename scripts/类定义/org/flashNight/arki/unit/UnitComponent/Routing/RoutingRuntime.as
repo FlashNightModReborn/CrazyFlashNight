@@ -90,6 +90,11 @@ class org.flashNight.arki.unit.UnitComponent.Routing.RoutingRuntime {
         }
     }
 
+    public static function handoffKnockback(unit:MovieClip, owner:Object, successor:Object):Void {
+        var air:Object = getAirController();
+        if (air != undefined && air.释放击飞归属 != undefined) air.释放击飞归属(unit, owner, successor);
+    }
+
     public static function closeNaturalLanding(unit:MovieClip):Void {
         var air:Object = getAirController();
         if (air != undefined && air.关闭自然落地 != undefined) {

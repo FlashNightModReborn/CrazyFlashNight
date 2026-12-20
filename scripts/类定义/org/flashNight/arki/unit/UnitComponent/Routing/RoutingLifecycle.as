@@ -118,6 +118,7 @@ class org.flashNight.arki.unit.UnitComponent.Routing.RoutingLifecycle {
         var sources:Object = unit.__air.sources;
         var skill:Object = sources.skillFloat;
         var oldJump:Object = sources.jumpFloat;
+        var knockback:Object = sources.knockback;
         var oldNatural:Object = sources.naturalFall;
         var owns:Boolean = skill != undefined && skill === man.__skillFloatSource;
         var rising:Boolean = unit.垂直速度 < 0 && (skill != undefined || oldJump != undefined
@@ -136,6 +137,17 @@ class org.flashNight.arki.unit.UnitComponent.Routing.RoutingLifecycle {
         // 先接管再让出旧来源，停轮后重启会在同一帧额外积分。容器自行登记的初速和悬停也要保留。
         clearLegacySkillFloatTask(unit);
         if (!owns) RoutingRuntime.enableSkillFloat(unit, floatFlag, man);
+        // #503 只处理已验证的主角脱困技能。拒绝、失配、硬直和受身保留原击飞路径。
+        if (knockback != null && unit.兵种 == "主角-男" && unit.状态 == "技能"
+                && (unit.技能名 == "小跳" || unit.技能名 == "闪现")
+                && !unit.硬直中 && !knockback.man.受身反制 && unit.__air.sources === sources
+                && sources.knockback === knockback) {
+            var next:Object = sources.skillFloat;
+            if (next != null && next === man.__skillFloatSource && man._parent === unit
+                    && unit.getInstanceAtDepth(0).__skillFloatSource === next) {
+                RoutingRuntime.handoffKnockback(unit, knockback, next);
+            }
+        }
         if (oldNatural != undefined && unit.__air.sources.naturalFall === oldNatural) RoutingRuntime.closeNaturalLanding(unit);
         if (oldJump != undefined && unit.__air.sources.jumpFloat === oldJump) RoutingRuntime.closeJumpFloat(unit);
     }

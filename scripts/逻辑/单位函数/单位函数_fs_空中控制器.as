@@ -244,8 +244,33 @@ _root.空中控制器.关闭快速下落 = function(unit:MovieClip):Void {
  * @param unit:MovieClip
  * @param man:MovieClip 被击飞状态的 man 剪辑
  */
-_root.空中控制器.启用被击飞浮空 = function(unit:MovieClip, man:MovieClip):Void {
-    _root.空中控制器.设置源(unit, "knockback", { man: man });
+_root.空中控制器.启用被击飞浮空 = function(unit:MovieClip, man:MovieClip, owner:Object):Void {
+    // #503 设置源可能同步落地。登记在前，直接启动的新来源也要撤销旧卸载的写权。
+    if (unit.兵种 == "主角-男") {
+        var air:Object = _root.空中控制器.确保(unit);
+        if (owner != null) air.knockbackOwner = owner;
+        else delete air.knockbackOwner;
+    }
+    _root.空中控制器.设置源(unit, "knockback", owner != null ? owner : {man:man});
+};
+
+/** 技能接管时保留浮空和已经运行的积分任务。正常落地可能先删物理源，仍由原所有者结清保护。 */
+_root.空中控制器.释放击飞归属 = function(unit:MovieClip, owner:Object, successor:Object):Void {
+    var air:Object = unit.__air;
+    if (owner == null || air.knockbackOwner !== owner) return;
+    var current:Object = air.sources.knockback;
+    if (successor != null) {
+        if (current !== owner || air.sources.skillFloat !== successor) return;
+    } else if (current != null && current !== owner) {
+        return;
+    }
+    delete air.knockbackOwner;
+    if (owner.grantedProtection && unit.防止无限飞) {
+        unit.无敌 = false;
+        unit.防止无限飞 = false;
+    }
+    if (successor == null && air.sources.skillFloat == undefined) unit.浮空 = false;
+    if (current === owner) _root.空中控制器.关闭被击飞浮空(unit);
 };
 
 /** 关闭被击飞浮空 */
