@@ -143,8 +143,11 @@ def scan(path):
     }
 
 
-def avm1_container(raw):
-    """Strict tag bounds and AVM1 script/linkage inventory for publish verification."""
+def avm1_unpacked(raw):
+    """Bounded shared decoder: signature, version, declared length, tag body.
+
+    Container-specific consumers must still validate tags and action bounds.
+    """
     limit = 512 * 1024 * 1024
     if len(raw) < 8 or len(raw) > limit:
         raise ValueError("invalid SWF file size")
@@ -161,14 +164,30 @@ def avm1_container(raw):
             raise ValueError("incomplete or trailing CWS compressed data")
     elif signature == b'ZWS':
         import lzma
-        decoder = lzma.LZMADecompressor(format=lzma.FORMAT_ALONE, memlimit=limit)
-        data = decoder.decompress(
-            raw[12:17] + struct.pack('<Q', declared - 8) + raw[17:], max_length=declared - 8 + 1
-        )
+        # Some liblzma builds reject an end marker with a known output size.
+        # Try both encodings, retaining the same output cap and exact length check.
+        for size in (declared - 8, 0xffffffffffffffff):
+            decoder = lzma.LZMADecompressor(format=lzma.FORMAT_ALONE, memlimit=limit)
+            try:
+                data = decoder.decompress(raw[12:17] + struct.pack('<Q', size) + raw[17:],
+                                          max_length=declared - 8 + 1)
+            except lzma.LZMAError:
+                if size == declared - 8:
+                    continue
+                raise ValueError("invalid ZWS compressed data") from None
+            if not decoder.eof or decoder.unused_data:
+                raise ValueError("incomplete or trailing ZWS compressed data")
+            break
     else:
         raise ValueError(f"invalid SWF signature {signature!r}")
     if len(data) != declared - 8:
         raise ValueError("SWF declared and decompressed lengths differ")
+    return signature, version, declared, data
+
+
+def avm1_container(raw):
+    """Strict tag bounds and AVM1 script/linkage inventory for publish verification."""
+    signature, version, declared, data = avm1_unpacked(raw)
 
     header = Bits(data)
     rect_bits = header.u(5)

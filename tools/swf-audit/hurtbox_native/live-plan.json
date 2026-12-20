@@ -1,0 +1,21 @@
+{
+  "schema": "cfn514-live-plan.v1",
+  "baseline_commit": "856469f4aa3fbb9f689bc39996c542921a0211ba",
+  "status": "NOT_RUN",
+  "variants": ["baseline", "candidate"],
+  "required_identity": ["source_commit", "source_tree", "runtime_path_sha256", "cs6_path_sha256_version", "fp20_path_sha256_version", "things5_swf_sha256", "source_library_hashes", "loading_closure", "isolated_slot", "run_id"],
+  "sample_phases": ["before-area-enterFrame", "after-area-enterFrame", "before-cache-update", "after-cache-update", "before-hit-test", "after-hit-and-damage", "state-exit"],
+  "conditions": "同 Z、记录实际枪口世界 Y；baseline/candidate 使用同一枪械、弹型、射距和朝向。每项标 PASS/FAIL/INCONCLUSIVE/SKIPPED；SKIPPED 必须有真实不可达理由。不得强制跳到单位不具备的正常能力。",
+  "cases": [
+    {"id": "tiger-a0", "directions": ["left", "right"], "attacks": ["horizontal-chest", "down-angle", "fist-or-sword"], "required": "进入/持续/退出；几何与实际命中、HP差分别记录"},
+    {"id": "tiger-a1-discharge", "directions": ["left", "right"], "attacks": ["horizontal-chest", "horizontal-waist", "down-angle", "fist", "sword"], "required": "原始反馈主复现；外层37–40、内层77–91的index与1基currentframe分列"},
+    {"id": "tiger-a2", "directions": ["left", "right"], "attacks": ["horizontal-chest", "down-angle", "fist-or-sword"], "required": "共用镜像近战元件的另一动作"},
+    {"id": "tiger-normal-and-unarmed", "directions": ["left", "right"], "required": "站立/行走/跑动/空手攻击；进入和退出近战、转向"},
+    {"id": "tiger-hurt-knockdown-thrown", "directions": ["left", "right"], "required": "只覆盖实际合法可达的受击/倒地/被投；不可达项列SKIPPED和证据"},
+    {"id": "tiger-rage-rigid-magic-exit", "required": "刚体、狂暴、魔法伤害属性与onUnload退出清理；命中与免疫不得混同"},
+    {"id": "tiger-death-and-world-exit", "required": "area撤销、死亡、过图和探针清理；旧路径重建身份不能串线"},
+    {"id": "legal-thrown-negative-control", "unit": "普通方舟兽王或军阀将军", "required": "真实被投旋转正控及离开被投复位，合法同步保持"}
+  ],
+  "extra_A_candidates": "由本轮 hurtbox audit 的 A 类清单逐项加入最小触发场景；无额外候选也要引用对应报告和哈希，不省略审计覆盖未决。",
+  "completion": "本文件是执行计划，不是已通过回执。关闭 #514 还需受影响唯一真源的CS6修复、正确SWF发布、实际入口平射命中、合法受击姿态无回归及未决项处置。"
+}
