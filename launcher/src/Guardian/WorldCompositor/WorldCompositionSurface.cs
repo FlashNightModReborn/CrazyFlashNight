@@ -35,14 +35,18 @@ namespace CF7Launcher.Guardian.WorldCompositor
         private readonly Func<IntPtr> _getFlash;
         private SessionInputAuthority _r1;
         private Func<bool> _exactForeground;
+        private Func<Form,int,IntPtr,bool> _userReturnMessage;
+        internal bool OwnsUserReturnInput(SessionInputAuthority authority) => ReferenceEquals(_r1,authority) && authority != null;
         private long _worldInstance,_authorityPointerEpoch;
         private readonly Dictionary<(uint Gesture,int Button),PointerGestureTicket> _worldClaims=new();
         private long _lastPostedLeftUp;
         private bool AuthoredDragMayBeLive => (_postedButtons & 1) != 0 ||
             (_lastPostedLeftUp > 0 && _bridge.EndpointCompletedSeq < _lastPostedLeftUp);
-        internal void BindPassiveInput(SessionInputAuthority authority,Func<bool> foreground=null)
+        internal void BindPassiveInput(SessionInputAuthority authority,Func<bool> foreground=null,
+            Func<Form,int,IntPtr,bool> userReturnMessage=null)
         {
             _r1=authority; _authorityPointerEpoch=authority.CurrentPointerEpoch; _exactForeground=foreground; _worldInstance=authority.NextInstanceGeneration(SessionInputAuthority.WorldEndpoint);
+            _userReturnMessage=userReturnMessage;
         }
         internal bool SynchronizePassiveGrant()
         {
@@ -606,6 +610,11 @@ namespace CF7Launcher.Guardian.WorldCompositor
         protected override void OnVisibleChanged(EventArgs e) { if(!Visible)CancelPointer("hidden"); base.OnVisibleChanged(e); }
         protected override void WndProc(ref Message m)
         {
+            if(_userReturnMessage?.Invoke(this,m.Msg,m.LParam)==true)
+            {
+                m.Result=m.Msg==0x21 ? new IntPtr(4) : IntPtr.Zero; // MA_NOACTIVATEANDEAT
+                return;
+            }
             const int wmDeviceChange=0x219, nodesChanged=7, removalComplete=0x8004;
             if(m.Msg==wmDeviceChange && m.WParam.ToInt64() is nodesChanged or removalComplete)
                 _r1?.ObserveSourceLost("device_topology_changed");

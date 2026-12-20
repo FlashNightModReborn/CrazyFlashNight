@@ -2796,7 +2796,7 @@ namespace CF7Launcher.Guardian
                 LogManager.Log("[LaunchFlow] performing reveal (panel swap)");
             }
 
-            try { DoPerformReveal(); }
+            try { DoPerformReveal(attemptId, scheduleGeneration); }
             catch (Exception ex)
             {
                 // Preserve RunOnUi's historical exception boundary: a reveal-side
@@ -2810,7 +2810,7 @@ namespace CF7Launcher.Guardian
 
         /// <summary>真正的 reveal 副作用: readyWiring + BootstrapPanel 隐藏 + FlashHostPanel 显示 + hotkey guard 启动.
         /// A.1 (2026-05-24): 每段 PerfTrace.Scope 包裹 + duration 日志, 用于定位 boot 期 UI 冻 7s 的最贵段. 只观测不改行为.</summary>
-        private void DoPerformReveal()
+        private void DoPerformReveal(string curtainAttempt, int curtainGeneration)
         {
             long revealStart = System.Diagnostics.Stopwatch.GetTimestamp();
             using (PerfTrace.Scope("reveal.ready_wiring"))
@@ -2832,13 +2832,18 @@ namespace CF7Launcher.Guardian
                         if (!_form.ArenaWorkerMode && _form.FlashHostPanel != null)
                         {
                             DismissRevealCurtain();
+                            IntPtr curtainRoot = _form.IsHandleCreated ? _form.Handle : IntPtr.Zero;
                             BootstrapRevealCurtain created = null;
                             created = BootstrapRevealCurtain.TryCover(
                                 _form,
                                 _form.FlashHostPanel,
+                                () => CanPresentRevealCurtain(curtainAttempt, curtainGeneration, curtainRoot),
                                 delegate { System.Threading.Interlocked.CompareExchange(ref _revealCurtain, null, created); });
                             curtain = created;
                             if (curtain != null) _revealCurtain = curtain;
+                            if (FocusTrace.Enabled) FocusTrace.Record("reveal.curtain_attempt", new {
+                                attemptId = curtainAttempt, generation = curtainGeneration,
+                                root = curtainRoot.ToInt64(), created = curtain != null });
                         }
 
                         long tBoot = System.Diagnostics.Stopwatch.GetTimestamp();
@@ -2887,6 +2892,21 @@ namespace CF7Launcher.Guardian
             }
             LogManager.Log("[RevealProbe] DoPerformReveal.total " + ElapsedMs(revealStart).ToString("0.0") + "ms");
             PerfTrace.Mark("launch.reveal_done");
+        }
+
+        private bool CanPresentRevealCurtain(string attemptId, int generation, IntPtr root)
+        {
+            lock (_stateLock)
+            {
+                if (_state != State.Ready || !_revealPerformed || _resetInFlight
+                    || generation != _revealScheduleGeneration
+                    || string.IsNullOrEmpty(attemptId)
+                    || !string.Equals(attemptId, _currentAttemptId, StringComparison.Ordinal)) return false;
+            }
+            return _form != null && !_form.IsDisposed && !_form.Disposing
+                && !_form.ArenaWorkerMode && !_form.IsShutdownAdmissionClosed && !_form.IsSessionLocked
+                && _form.IsHandleCreated && root != IntPtr.Zero && _form.Handle == root
+                && _windowManager?.PassiveSessionForeground() == true;
         }
 
         private void DismissRevealCurtain()

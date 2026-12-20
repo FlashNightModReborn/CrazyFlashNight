@@ -34,6 +34,7 @@ public sealed class R4RetirementZeroCallTests
             "launcher/src/Program.cs",
             "launcher/src/Guardian/WindowManager.cs",
             "launcher/src/Guardian/WindowManager.CloseFocus.cs",
+            "launcher/src/Guardian/WindowManager.UserActivation.cs",
             "launcher/src/Guardian/GuardianForm.cs",
             "launcher/src/Guardian/PanelHostController.CloseTransaction.cs",
             "launcher/src/Guardian/PanelHostController.TransitionSettlement.cs",
@@ -46,7 +47,8 @@ public sealed class R4RetirementZeroCallTests
             Assert.DoesNotMatch(retired, ReadSource(file));
 
         string windowManager = ReadSource("launcher/src/Guardian/WindowManager.cs")
-            + ReadSource("launcher/src/Guardian/WindowManager.CloseFocus.cs");
+            + ReadSource("launcher/src/Guardian/WindowManager.CloseFocus.cs")
+            + ReadSource("launcher/src/Guardian/WindowManager.UserActivation.cs");
         Assert.DoesNotMatch(@"\bSetFocus\s*\(", windowManager);
         Assert.DoesNotMatch(@"\bSetFocus\s*\(", ReadSource("launcher/native/world-compositor/InputBridge.cpp"));
         Assert.DoesNotMatch(@"\bworld_pointer\b",
