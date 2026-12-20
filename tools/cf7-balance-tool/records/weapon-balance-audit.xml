@@ -37965,8 +37965,8 @@
       <formula>1</formula>
       <status>unresolved</status>
       <displayEligible>false</displayEligible>
-      <inputDigest>fnv1a32:8d573dcf</inputDigest>
-      <sourceDigest>sha256:678e255da9cd20b297190d5712d5ceef29461913b48211eb87fb20d8805c7ec2</sourceDigest>
+      <inputDigest>fnv1a32:770c1d04</inputDigest>
+      <sourceDigest>sha256:60cc50e0e627bd0bbf6b2b5b6c660074f4fd7210019dfff791cf36efc3ac6cba</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.gold-standard</code>
@@ -38473,7 +38473,7 @@
         <ref>
           <id>WBR-WL-003</id>
           <target>input.weightLayers</target>
-          <evidenceRef>data/shops/npcs/King.json#catalog.80;普通金币购买默认0层（已移除singleshoot，不再计半自动+1）</evidenceRef>
+          <evidenceRef>data/shops/npcs/King.json#catalog.80</evidenceRef>
         </ref>
         <ref>
           <id>WBR-CAT-001</id>
@@ -38491,14 +38491,14 @@
           <evidenceRef>data/items/武器_手枪_冲锋枪.xml#item=超级跟班/data;未设置 singelshoot，按自动射击审计;interval=65.7（显示射速15.2/s）</evidenceRef>
         </ref>
         <ref>
-          <id>WBR-WL-003</id>
-          <target>input.priceLayers</target>
-          <evidenceRef>data/shops/npcs/King.json#catalog.80;price=130000取公式金币价（50×3900×1.6^0×1×1.6^0÷1.5），priceLayers=weightLayers=0</evidenceRef>
+          <id>WBR-PL-001</id>
+          <target>pricing.priceLayers</target>
+          <evidenceRef>tools/cf7-balance-tool/docs/weapon-balance-rulebook.md#WBR-PL-001;priceLayers=0（King商店金币购买，price=130000取公式金币价50×3900×1.6^0×1×1.6^0÷1.5）</evidenceRef>
         </ref>
         <ref>
           <id>WBR-LAYER-003</id>
           <target>mechanic.skills</target>
-          <evidenceRef>data/items/武器_手枪_冲锋枪.xml#item=超级跟班/description;【雷电陷阱】击杀生成陷阱(范围300/每秒500电伤害/5s)、【冲击弹梭】暴击额外500电伤害，脚本层未量化;criticalhit=20（WBR-WL-008机制层未折减，沿用现役MP40等暴击冲锋枪0层口径）</evidenceRef>
+          <evidenceRef>data/items/武器_手枪_冲锋枪.xml#item=超级跟班/description;【雷电陷阱】击杀生成贴地陷阱(范围100/每秒500电伤害/5s)、【冲击弹梭】暴击额外500电伤害，脚本层未量化;criticalhit=25（WBR-WL-008机制层未折减，沿用现役MP40等暴击冲锋枪0层口径）</evidenceRef>
         </ref>
         <ref>
           <id>WBR-DPS-001</id>
@@ -38513,7 +38513,7 @@
         <ref>
           <id>WBR-TRIAGE-001</id>
           <target>audit.status</target>
-          <evidenceRef>tools/cf7-balance-tool/docs/weapon-balance-rulebook.md#WBR-TRIAGE-002</evidenceRef>
+          <evidenceRef>tools/cf7-balance-tool/docs/weapon-balance-rulebook.md#WBR-TRIAGE-001</evidenceRef>
         </ref>
       </ruleRefs>
       <note>50级冲锋枪（短枪）。capacity=45->32，power=450->400->600->650，interval=65.7（显示射速15.2/s），impact=20（显示冲击力25），criticalhit=20->25（面板+25%暴击），无singleshoot（自动射击）、物理伤害（damageType=1）。重算：avgDPS=17685.30 vs weightedDPS=17642.41（cat=1,WL=0,damageType=1,shotgun=1,pierce=1,magPrice=1000），残差+0.24%，按WBR-DPS-002/WBR-TRIAGE-001判绿confirmed（displayEligible=true）。price=130000不变（50×3900×1.6^0×1×1.6^0÷1.5）。【雷电陷阱】（范围100、每秒500电、5s）【冲击弹梭】（暴击额外500电）属未量化脚本机制层。</note>
