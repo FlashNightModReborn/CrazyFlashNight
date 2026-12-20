@@ -429,6 +429,7 @@
     transition:opacity var(--wb-motion-standard) var(--wb-ease-standard);
 }
 .loot-settlement-kill-avatar[data-portrait-source="doll"] .loot-settlement-kill-portrait,
+.loot-settlement-kill-avatar[data-portrait-source="fullbody"] .loot-settlement-kill-portrait,
 .loot-settlement-kill-avatar[data-portrait-source="svg"] .loot-settlement-kill-portrait,
 .loot-settlement-kill-avatar[data-portrait-source="png"] .loot-settlement-kill-portrait,
 .loot-settlement-kill-avatar[data-portrait-source="legacy"] .loot-settlement-kill-portrait,
@@ -436,6 +437,7 @@
     opacity:1;
 }
 .loot-settlement-kill-avatar[data-portrait-source="doll"] .loot-settlement-kill-fallback,
+.loot-settlement-kill-avatar[data-portrait-source="fullbody"] .loot-settlement-kill-fallback,
 .loot-settlement-kill-avatar[data-portrait-source="svg"] .loot-settlement-kill-fallback,
 .loot-settlement-kill-avatar[data-portrait-source="png"] .loot-settlement-kill-fallback,
 .loot-settlement-kill-avatar[data-portrait-source="legacy"] .loot-settlement-kill-fallback,

@@ -320,6 +320,8 @@ function activeResponse(message){var response=common(message);response.snapshots
   <script src="../../inventory-runtime.js"></script>
 <script src="../../panel-scale.js"></script>
 <script src="../../tooltip.js"></script>
+<script>window.CF7_ENEMY_FULLBODY_MANIFEST_URL='../../../assets/enemy-fullbody/manifest.json';</script>
+<script src="../../enemy-fullbody-resolver.js"></script>
 <script src="../loot-runtime.js"></script>
 <script src="../loot-state.js"></script>
   <script src="../loot-view.js"></script>
@@ -1450,6 +1452,39 @@ function activeResponse(message){var response=common(message);response.snapshots
       fixedRoot.querySelectorAll('[data-settlement-kills] article').length===3
       &&fixedRoot.querySelectorAll('[data-settlement-allies] article').length===3
       &&fixedRoot.querySelectorAll('[data-unit-id]').length===0);
+    Panels.forceClose();await delay();resetAuthority(false);__mode='normal';
+    var namedInit=settlementInit('named-fixed-v2');
+    namedInit.report=JSON.parse(JSON.stringify(fixedInit.report));
+    namedInit.report.runId='run.named-fixed';namedInit.report.stageName='固定角色外观';
+    namedInit.report.kills=['主角-尾上世莉架','主角-文天'].map(function(key,index){
+      return {key:key,displayName:index?'文天':'尾上世莉架',iconName:'',
+        doll:JSON.parse(JSON.stringify(doll)),eliteLevel:0,count:1,individual:true,
+        unitId:'named.'+index,level:index?50:30,loadout:frozenUnit('named.loadout.'+index,'配置').loadout};
+    });
+    namedInit.report.totalKills=2;namedInit.report.allies=[];
+    namedInit.report.totalAllyDowns=0;namedInit.report.totalAllyLosses=0;
+    authority.loot=[empty(0),empty(1),empty(2)];
+    var namedRendersBefore=__portraitStats.dollRenders;
+    Panels.open('loot',namedInit);
+    var namedRoot=null;
+    var namedPortraitsReady=await waitFor(function(){
+      namedRoot=document.querySelector('.loot-workbench');
+      return namedRoot&&namedRoot.querySelectorAll('.loot-settlement-kill-avatar[data-portrait-source="fullbody"]').length===2;
+    });
+    if(!namedPortraitsReady)throw new Error('named fixed portrait fixture not ready: '+JSON.stringify({
+      active:Panels.getActive(),state:LootPanel.debugState(),toasts:__toasts.slice(-4),
+      normalized:LootPanel.exactInitData(namedInit),fullbody:typeof EnemyFullBody,
+      avatars:namedRoot?Array.from(namedRoot.querySelectorAll('.loot-settlement-kill-avatar')).map(function(node){return node.getAttribute('data-portrait-source')}):null}));
+    ok('Serika and Wentian use their fixed fullbody art instead of naked doll tuples',namedPortraitsReady
+      &&__portraitStats.dollRenders===namedRendersBefore);
+    var namedImages=namedRoot.querySelectorAll('.loot-settlement-kill-avatar[data-portrait-source="fullbody"] img');
+    ok('fixed character portraits load the real manifest PNG assets',namedImages.length===2
+      &&Array.prototype.every.call(namedImages,function(img){
+        var avatar=img.parentNode;
+        return img.complete&&img.naturalWidth>0
+          &&avatar.getAttribute('data-fullbody-source')==='enemy-fullbody'
+          &&/^主角-(尾上世莉架|文天)$/.test(avatar.getAttribute('data-fullbody-ref'));
+      }));
     Panels.forceClose();await delay();resetAuthority(false);__mode='normal';
     battleInit.report.v=2;battleInit.report.stageName='DEATH MATCH角斗场';battleInit.report.difficulty='地狱';
     battleInit.report.activeFrames=930;battleInit.report.totalKills=8;battleInit.report.omittedKillTypes=0;
