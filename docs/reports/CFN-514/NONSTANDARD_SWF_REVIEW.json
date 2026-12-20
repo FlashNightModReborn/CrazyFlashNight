@@ -1,0 +1,302 @@
+{
+  "aAbsenceEstablished": false,
+  "batInputs": 35,
+  "comparison": {
+    "comicTool": {
+      "actionBlocks": 1314,
+      "exports": 19,
+      "gitBlob": "7119b6df6de957993eff1d8439367170c4119c06",
+      "path": "flashswf/ComicTool/things5.bat",
+      "sha256": "4a9ba38e4d1a88d43c9886d0a9fe19cf61a84c8da7dc086384226cd2613f244c",
+      "tiger": [
+        {
+          "characterId": 2323,
+          "name": "敌人-方舟兽王虎"
+        }
+      ]
+    },
+    "commonExportNames": [
+      "加载mc库-黑铁会",
+      "敌人-兽化改造僵尸",
+      "敌人-唐装剑侠",
+      "敌人-方舟兽王",
+      "敌人-方舟兽王虎",
+      "敌人-普通僵尸蛆",
+      "敌人-普通改造僵尸",
+      "敌人-粉红头发御姐",
+      "敌人-重型改造僵尸",
+      "敌人-铠甲勇士",
+      "敌人-铠甲勇士战马形态",
+      "敌人-飞刀小子",
+      "敌人-黑铁会刺客",
+      "敌人-黑铁会大叔",
+      "白色手里剑"
+    ],
+    "conclusion": "Different compiled assets. Shared linkage names do not establish behavior, source equivalence or native loading.",
+    "main": {
+      "actionBlocks": 1654,
+      "exports": 21,
+      "path": "flashswf/arts/things5.swf",
+      "sha256": "4a5d490cd2433d655d9fe3a36aefe6b0590c64356e2b3621c591a6167ef39601",
+      "tiger": [
+        {
+          "characterId": 561,
+          "name": "敌人-方舟兽王虎"
+        }
+      ]
+    },
+    "onlyComicToolExports": [
+      "敌人-暴走基因虫",
+      "敌人-暴走尸母",
+      "敌人-暴走爆炸僵尸",
+      "近战子弹"
+    ],
+    "onlyMainExports": [
+      "敌人-普通基因虫",
+      "敌人-普通尸母",
+      "敌人-普通爆炸僵尸",
+      "敌人-黑铁分身",
+      "普通霹雷",
+      "翅虎烟雾"
+    ],
+    "sameBytes": false
+  },
+  "containerStatusCounts": {
+    "CONTAINER_PARSED": 11
+  },
+  "ffdec": {
+    "exports": [
+      {
+        "command": [
+          "/usr/bin/java",
+          "-Duser.home=/workspace/scratch/51604a35deba/ffdec514/supplemental-things5/as",
+          "-Djava.io.tmpdir=/workspace/scratch/51604a35deba/ffdec514/supplemental-things5/as",
+          "-Djava.awt.headless=true",
+          "-Xmx768m",
+          "-jar",
+          "/workspace/scratch/51604a35deba/CrazyFlashNight/tools/ffdec/ffdec.jar",
+          "-onerror",
+          "abort",
+          "-timeout",
+          "15",
+          "-exportTimeout",
+          "100",
+          "-format",
+          "script:as",
+          "-export",
+          "script",
+          "/workspace/scratch/51604a35deba/ffdec514/supplemental-things5/as/export",
+          "/workspace/scratch/51604a35deba/CrazyFlashNight/flashswf/ComicTool/things5.bat"
+        ],
+        "error": "FFDec reported an export failure",
+        "exitCode": 0,
+        "format": "as",
+        "log": "/workspace/scratch/51604a35deba/ffdec514/supplemental-things5/as/export.log",
+        "seconds": 21.434
+      },
+      {
+        "command": [
+          "/usr/bin/java",
+          "-Duser.home=/workspace/scratch/51604a35deba/ffdec514/supplemental-things5/pcode",
+          "-Djava.io.tmpdir=/workspace/scratch/51604a35deba/ffdec514/supplemental-things5/pcode",
+          "-Djava.awt.headless=true",
+          "-Xmx768m",
+          "-jar",
+          "/workspace/scratch/51604a35deba/CrazyFlashNight/tools/ffdec/ffdec.jar",
+          "-onerror",
+          "abort",
+          "-timeout",
+          "15",
+          "-exportTimeout",
+          "100",
+          "-format",
+          "script:pcode",
+          "-export",
+          "script",
+          "/workspace/scratch/51604a35deba/ffdec514/supplemental-things5/pcode/export",
+          "/workspace/scratch/51604a35deba/CrazyFlashNight/flashswf/ComicTool/things5.bat"
+        ],
+        "error": "FFDec reported an export failure",
+        "exitCode": 0,
+        "format": "pcode",
+        "log": "/workspace/scratch/51604a35deba/ffdec514/supplemental-things5/pcode/export.log",
+        "seconds": 21.463
+      }
+    ],
+    "limitations": [
+      "Both Java processes exited 0, but the existing FFDEC_ERROR detector found errors/timeouts.",
+      "Partial decompiled scripts are not a complete semantic audit or an absence proof."
+    ],
+    "logs": [
+      {
+        "bytes": 266285,
+        "error": "FFDec reported an export failure",
+        "exitCode": 0,
+        "path": "ffdec514/supplemental-things5/as/export.log",
+        "sha256": "96f43335a8df0cba8a87fa16802d2c590486bc9eafe5ef063ff2643fa56de0b3"
+      },
+      {
+        "bytes": 271211,
+        "error": "FFDec reported an export failure",
+        "exitCode": 0,
+        "path": "ffdec514/supplemental-things5/pcode/export.log",
+        "sha256": "fbd9c6fabf82ce8f5352615fb7deee04db890ce2c61470240b416bc179e649d4"
+      }
+    ],
+    "receipt": "ffdec514/supplemental-things5/export-receipt.json",
+    "receiptSha256": "d73751ae96331695b50c851d9668e93cb81117eabc6ac16d5a663502cd2156b3",
+    "status": "EXPORT_FAILED_WITH_PARTIAL_OUTPUT",
+    "tigerPartialScriptFiles": [
+      {
+        "bytes": 3047,
+        "format": "as",
+        "path": "ffdec514/supplemental-things5/as/export/scripts/DefineSprite_2323_敌人-方舟兽王虎/frame_1/DoAction.as",
+        "sha256": "b6e295fc1ee46bf30c3bf67e972242bfca14da044ce051dcaedac6f719d6e828"
+      },
+      {
+        "bytes": 52,
+        "format": "as",
+        "path": "ffdec514/supplemental-things5/as/export/scripts/DefineSprite_2323_敌人-方舟兽王虎/frame_1/PlaceObject3_2130_1/CLIPACTIONRECORD onClipEvent(load).as",
+        "sha256": "73fe8fac10b0cc0fa9393e63c190e023dff9dabfc79ec91f0fa03530178811f8"
+      },
+      {
+        "bytes": 24,
+        "format": "as",
+        "path": "ffdec514/supplemental-things5/as/export/scripts/DefineSprite_2323_敌人-方舟兽王虎/frame_105/DoAction.as",
+        "sha256": "3a42a43b2fb75b65ef124316d997cd210c12dbd40daf32e941950f818c416727"
+      },
+      {
+        "bytes": 9,
+        "format": "as",
+        "path": "ffdec514/supplemental-things5/as/export/scripts/DefineSprite_2323_敌人-方舟兽王虎/frame_121/DoAction.as",
+        "sha256": "7b846adeb4b6e63cc89a06949785bc349ef33993defb02820e0ba63423d732c3"
+      },
+      {
+        "bytes": 4299,
+        "format": "as",
+        "path": "ffdec514/supplemental-things5/as/export/scripts/DefineSprite_2323_敌人-方舟兽王虎/frame_2/DoAction.as",
+        "sha256": "5df1c0cd0a2d7d1780829adbc866af8332c7eb419e830947b80d5e9034ea0106"
+      },
+      {
+        "bytes": 50,
+        "format": "as",
+        "path": "ffdec514/supplemental-things5/as/export/scripts/DefineSprite_2323_敌人-方舟兽王虎/frame_38/PlaceObject3_2276_1/CLIPACTIONRECORD onClipEvent(load).as",
+        "sha256": "06857f0bb31b3dc87d17cba612a8826bb6459a6418d2132aad77351dcc1d5806"
+      },
+      {
+        "bytes": 53,
+        "format": "as",
+        "path": "ffdec514/supplemental-things5/as/export/scripts/DefineSprite_2323_敌人-方舟兽王虎/frame_38/PlaceObject3_2276_1/CLIPACTIONRECORD onClipEvent(unload).as",
+        "sha256": "9b33547ceb0c58c6684444a66ea2bb41433cb7d45eb9022a479b797d8099da61"
+      },
+      {
+        "bytes": 50,
+        "format": "as",
+        "path": "ffdec514/supplemental-things5/as/export/scripts/DefineSprite_2323_敌人-方舟兽王虎/frame_42/PlaceObject3_2308_1/CLIPACTIONRECORD onClipEvent(load).as",
+        "sha256": "06857f0bb31b3dc87d17cba612a8826bb6459a6418d2132aad77351dcc1d5806"
+      },
+      {
+        "bytes": 53,
+        "format": "as",
+        "path": "ffdec514/supplemental-things5/as/export/scripts/DefineSprite_2323_敌人-方舟兽王虎/frame_42/PlaceObject3_2308_1/CLIPACTIONRECORD onClipEvent(unload).as",
+        "sha256": "9b33547ceb0c58c6684444a66ea2bb41433cb7d45eb9022a479b797d8099da61"
+      },
+      {
+        "bytes": 71,
+        "format": "as",
+        "path": "ffdec514/supplemental-things5/as/export/scripts/DefineSprite_2323_敌人-方舟兽王虎/frame_62/PlaceObject3_2130_1/CLIPACTIONRECORD onClipEvent(load).as",
+        "sha256": "c9f58ff597fcb99b1211acc6b329e2b1d7ad9377df15904ac14c2fb2b17e41d0"
+      },
+      {
+        "bytes": 45,
+        "format": "as",
+        "path": "ffdec514/supplemental-things5/as/export/scripts/DefineSprite_2323_敌人-方舟兽王虎/frame_62/PlaceObject3_2130_1/CLIPACTIONRECORD onClipEvent(unload).as",
+        "sha256": "408ffaef38c0c1c1f7d350c6402d958bdaa7a21c66ca83aa0da77d6fe34da0fa"
+      },
+      {
+        "bytes": 4974,
+        "format": "pcode",
+        "path": "ffdec514/supplemental-things5/pcode/export/scripts/DefineSprite_2323_敌人-方舟兽王虎/frame_1/DoAction.pcode",
+        "sha256": "7eb6df12aa628f75e07c5737d5fb27e4edfe9c49b0822e13edd18b9e7bd85a0f"
+      },
+      {
+        "bytes": 49,
+        "format": "pcode",
+        "path": "ffdec514/supplemental-things5/pcode/export/scripts/DefineSprite_2323_敌人-方舟兽王虎/frame_1/PlaceObject3_2130_1/CLIPACTIONRECORD onClipEvent(load).pcode",
+        "sha256": "4f13506d06c947adcbee60a88496176ca6ba906c2b5a9ef78520cc5d12e390a8"
+      },
+      {
+        "bytes": 20,
+        "format": "pcode",
+        "path": "ffdec514/supplemental-things5/pcode/export/scripts/DefineSprite_2323_敌人-方舟兽王虎/frame_105/DoAction.pcode",
+        "sha256": "87a0ada7a52718fde52e2184b08596f1c3e8b28730e1e5f55f972fdbe4e411de"
+      },
+      {
+        "bytes": 27,
+        "format": "pcode",
+        "path": "ffdec514/supplemental-things5/pcode/export/scripts/DefineSprite_2323_敌人-方舟兽王虎/frame_121/DoAction.pcode",
+        "sha256": "1e6e23a7351812af517f13c1e4b5a2d11e56db063aef5848131152d3fe4e1b50"
+      },
+      {
+        "bytes": 5223,
+        "format": "pcode",
+        "path": "ffdec514/supplemental-things5/pcode/export/scripts/DefineSprite_2323_敌人-方舟兽王虎/frame_2/DoAction.pcode",
+        "sha256": "e2a9e9724d98fcfd608f6c7c9c324b2cd9fef87ea7bb41958c748e7cac0664e1"
+      },
+      {
+        "bytes": 61,
+        "format": "pcode",
+        "path": "ffdec514/supplemental-things5/pcode/export/scripts/DefineSprite_2323_敌人-方舟兽王虎/frame_38/PlaceObject3_2276_1/CLIPACTIONRECORD onClipEvent(load).pcode",
+        "sha256": "3e503ed41f156125d73bea1e1740ae109d0cb2b080eb0fe9527c744b4baf260e"
+      },
+      {
+        "bytes": 62,
+        "format": "pcode",
+        "path": "ffdec514/supplemental-things5/pcode/export/scripts/DefineSprite_2323_敌人-方舟兽王虎/frame_38/PlaceObject3_2276_1/CLIPACTIONRECORD onClipEvent(unload).pcode",
+        "sha256": "0d056ae9b603885adea9da2c24ba2d02c8b2d991003edab2029d61a8e65d4680"
+      },
+      {
+        "bytes": 61,
+        "format": "pcode",
+        "path": "ffdec514/supplemental-things5/pcode/export/scripts/DefineSprite_2323_敌人-方舟兽王虎/frame_42/PlaceObject3_2308_1/CLIPACTIONRECORD onClipEvent(load).pcode",
+        "sha256": "3e503ed41f156125d73bea1e1740ae109d0cb2b080eb0fe9527c744b4baf260e"
+      },
+      {
+        "bytes": 62,
+        "format": "pcode",
+        "path": "ffdec514/supplemental-things5/pcode/export/scripts/DefineSprite_2323_敌人-方舟兽王虎/frame_42/PlaceObject3_2308_1/CLIPACTIONRECORD onClipEvent(unload).pcode",
+        "sha256": "0d056ae9b603885adea9da2c24ba2d02c8b2d991003edab2029d61a8e65d4680"
+      },
+      {
+        "bytes": 83,
+        "format": "pcode",
+        "path": "ffdec514/supplemental-things5/pcode/export/scripts/DefineSprite_2323_敌人-方舟兽王虎/frame_62/PlaceObject3_2130_1/CLIPACTIONRECORD onClipEvent(load).pcode",
+        "sha256": "568f57ca4daf127c560a84538e2d828ceb256e5740239cfdc54453fc824a5239"
+      },
+      {
+        "bytes": 35,
+        "format": "pcode",
+        "path": "ffdec514/supplemental-things5/pcode/export/scripts/DefineSprite_2323_敌人-方舟兽王虎/frame_62/PlaceObject3_2130_1/CLIPACTIONRECORD onClipEvent(unload).pcode",
+        "sha256": "f5968ca174e10d846f4c3ccaf18214d4a84b3f1ff78a997c14529a1279952837"
+      }
+    ]
+  },
+  "inputCommit": "856469f4aa3fbb9f689bc39996c542921a0211ba",
+  "inputTree": "d8587cfc35ffca6c90c9c6a3208437afdb4c6764",
+  "limitations": [
+    "The 11 binary .bat files are included as additional coverage gaps, not clean results.",
+    "The frozen strict audit modules were not modified and no fallback decoder or deobfuscation was added.",
+    "No source/asset/native execution or native publication was performed.",
+    "This supplement enumerates all tracked .bat paths, not a claim that every other extension was signature-scanned."
+  ],
+  "magicSwfBytes": 16609496,
+  "magicSwfInputs": 11,
+  "nativeExecution": false,
+  "newACandidateCount": null,
+  "rawInputDrift": 0,
+  "scope": "all tracked .bat headers; magic SWF subset only",
+  "semanticErrorCounts": {
+    "UnicodeDecodeError": 11
+  },
+  "semanticStatus": "INCONCLUSIVE"
+}
