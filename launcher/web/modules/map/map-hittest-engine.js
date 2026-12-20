@@ -2,15 +2,9 @@ var MapHittestEngine = (function() {
     'use strict';
 
     // ================================================================
-    // 地图面板像素级 hittest 引擎 · color picking buffer
-    //
-    //   每页一张 1031x608 OffscreenCanvas (或回退 HTMLCanvas), 不上屏。
-    //   对每个 sceneVisual: 临时 OffscreenCanvas (rect 大小) → drawImage →
-    //   Uint32Array 二值化 (alpha > ALPHA_THRESHOLD 的像素写纯 ID-color),
-    //   再 putImageData 到主 hitmap; 后 visual 覆盖前 visual。
-    //
-    //   query(pageId, pageX, pageY): getImageData(1x1) → 解码 RGB → byColor 查表。
-    //   返回 { visualId, hotspotIds, filterIds } — 调用方负责按 visible/enabled 过滤。
+    // 像素级命中。每个逻辑像素存一个图块编号，0 表示空白，叠层顺序与显示一致。
+    // 有匹配的蒙版时按位合成，未命中时只从原图读取一次相同尺寸的 alpha。
+    // query 只查整数表，调用方继续过滤当前 visible / enabled。
     //
     //   坐标契约 (铁律):
     //     - 临时 canvas 尺寸: Math.ceil(rect.w/h)
@@ -35,43 +29,17 @@ var MapHittestEngine = (function() {
     var ALPHA_THRESHOLD = 32;
     var MAX_VISUALS = 0xFFFFFE;     // 16M-2, 远超实际 36/page 需求
 
-    // LRU 槽位上限. 键现为内容签名复合键 (page.id + '::' + visual 子集签名), 每张 hitmap
-    // ImageData ~2.5MB; 仍保持 slot=2 兜内存 (典型流: 整页全集图 → 点楼层 filter → 选关, 两键即够).
-    // 调用方按 LRU 最近用顺序保活当前查询键: 切层 ensurePage 新键时, 当前键是上一个 ensure 的
-    // 最近项 → 必随新键一起留在 2 槽内, 构建窗口内可继续 query (零失效窗口靠它兜底)。
-    // 同 page 反复切 3+ 楼层会让最旧的子集图 evict 后重建, 但 DOM visual 层开页时已把全部
-    // PNG 预载入浏览器缓存, 暖重建 (仅 drawImage + getImageData, 不走网络) 很廉价 → slot=2 足够。
+    // 同时保留最近两份可见组合。普通页面 1031×608，每张约 612 KiB。
     var MAX_PAGES = 2;
 
-    // cache[pageId] = {
-    //     ready: bool,
-    //     promise: Promise<void>,
-    //     width: int, height: int,
-    //     canvas: OffscreenCanvas|HTMLCanvasElement,
-    //     ctx: CanvasRenderingContext2D,
-    //     byColor: Object<colorKey:number, { visualId, hotspotIds, filterIds }>,
-    //     visualCount: int,
-    //     buildMs: number
-    // }
     var cache = {};
     // _lru 末尾 = 最近用. ensurePage 命中或新建都把 pageId 上移到末尾,
     // 新建后 cache.size > MAX_PAGES 时 shift 最旧的 evict.
     var _lru = [];
     var lastError = null;
 
-    function packPixel(r, g, b) {
-        // 小端机器 Uint32Array: 内存字节序 [R,G,B,A] -> uint32 = A<<24 | B<<16 | G<<8 | R
-        return (0xff << 24) | ((b & 0xff) << 16) | ((g & 0xff) << 8) | (r & 0xff);
-    }
-
-    function colorKeyFor(i) {
-        // i = sceneVisuals 索引, color = i+1 (避免 0 = 空像素歧义)
-        return i + 1;
-    }
-
-    function unpackKey(r, g, b) {
-        return ((r & 0xff) << 16) | ((g & 0xff) << 8) | (b & 0xff);
-    }
+    // 图块顺序与编号严格对应。0 留给透明像素。
+    function colorKeyFor(i) { return i + 1; }
 
     function createOffscreen(w, h) {
         if (typeof OffscreenCanvas !== 'undefined') {
@@ -102,80 +70,50 @@ var MapHittestEngine = (function() {
         return Promise.resolve(img);
     }
 
-    // 把单个 visual 的无损 WebP alpha 形状用 ID-color 二值化写入主 hitmap。
-    // 后 visual 覆盖前 visual (与 drawScenes z 顺序一致)。
-    function renderVisualToHitmap(pageEntry, index, img, visual) {
-        var rect = visual && visual.rect;
-        if (!rect) return;
-        var tw = Math.ceil(rect.w);
-        var th = Math.ceil(rect.h);
-        if (tw <= 0 || th <= 0) return;
-
-        var tmp = createOffscreen(tw, th);
-        if (!tmp) return;
-        // willReadFrequently: 此临时画布 drawImage 后立刻 getImageData 二值化, 强制 CPU 后端,
-        // 避免 GPU 纹理上传 + 逐 visual readback 的往返 (与主 hitmap 同策略)。
-        var tc = tmp.getContext('2d', { willReadFrequently: true });
-        if (!tc) return;
+    function readMask(visual, width, height) {
+        if (typeof MapPanelData === 'undefined' || !MapPanelData.getPreparedVisual) return null;
+        var row = MapPanelData.getPreparedVisual(visual.assetUrl, visual.rect);
+        if (!row || !row.mask) return null;
         try {
-            tc.drawImage(img, 0, 0, tw, th);
-        } catch (e) {
-            // 跨域 / decode 失败 — 跳过此 visual, 但不阻塞其它
-            lastError = String((e && e.message) || e);
-            return;
-        }
+            var bits = atob(row.mask);
+            return bits.length === Math.ceil(width * height / 8) ? bits : null;
+        } catch (ignore) { return null; }
+    }
 
-        var vData;
-        try {
-            vData = tc.getImageData(0, 0, tw, th);
-        } catch (e2) {
-            lastError = String((e2 && e2.message) || e2);
-            return;
-        }
-        var v32 = new Uint32Array(vData.data.buffer);
+    function loadVisual(visual, resolveAssetUrl) {
+        var rect = visual.rect;
+        if (!rect) return null;
+        var w = Math.ceil(rect.w), h = Math.ceil(rect.h);
+        if (w <= 0 || h <= 0) return null;
+        var bits = readMask(visual, w, h);
+        if (bits) return { bits: bits };
+        var resolved = resolveAssetUrl ? resolveAssetUrl(visual.assetUrl) : visual.assetUrl;
+        return loadImage(resolved).then(decodeImage).then(function(img) {
+            var tmp = createOffscreen(w, h);
+            var tc = tmp && tmp.getContext('2d', { willReadFrequently: true });
+            if (!tc) throw new Error('hittest: canvas unavailable');
+            tc.drawImage(img, 0, 0, w, h);
+            return { rgba: tc.getImageData(0, 0, w, h).data };
+        })['catch'](function(err) {
+            lastError = String(err && err.message || err);
+            return null;
+        });
+    }
 
-        var dx = Math.round(rect.x);
-        var dy = Math.round(rect.y);
-        var ctx = pageEntry.ctx;
-
-        // 钳到主 hitmap 范围 (rect 可能伸出边界)
-        var sx = 0;
-        var sy = 0;
-        var copyW = tw;
-        var copyH = th;
-        if (dx < 0) { sx = -dx; copyW += dx; dx = 0; }
-        if (dy < 0) { sy = -dy; copyH += dy; dy = 0; }
-        if (dx + copyW > pageEntry.width) copyW = pageEntry.width - dx;
-        if (dy + copyH > pageEntry.height) copyH = pageEntry.height - dy;
-        if (copyW <= 0 || copyH <= 0) return;
-
-        var mData;
-        try {
-            mData = ctx.getImageData(dx, dy, copyW, copyH);
-        } catch (e3) {
-            lastError = String((e3 && e3.message) || e3);
-            return;
-        }
-        var m32 = new Uint32Array(mData.data.buffer);
-
-        var key = colorKeyFor(index);
-        var idPx = packPixel((key >> 16) & 0xff, (key >> 8) & 0xff, key & 0xff);
-
-        var row;
-        var col;
-        var srcOff;
-        var dstOff;
-        for (row = 0; row < copyH; row += 1) {
-            srcOff = (sy + row) * tw + sx;
-            dstOff = row * copyW;
-            for (col = 0; col < copyW; col += 1) {
-                // 取 alpha (Uint32 高 8 位)
-                if ((v32[srcOff + col] >>> 24) > ALPHA_THRESHOLD) {
-                    m32[dstOff + col] = idPx;
+    function composite(entry, index, mask, rect) {
+        var tw = Math.ceil(rect.w), th = Math.ceil(rect.h);
+        var dx = Math.round(rect.x), dy = Math.round(rect.y);
+        var left = Math.max(0, -dx), right = Math.min(tw, entry.width - dx);
+        var top = Math.max(0, -dy), bottom = Math.min(th, entry.height - dy);
+        var bits = mask.bits, rgba = mask.rgba, key = colorKeyFor(index);
+        for (var y = top; y < bottom; y++) {
+            var src = y * tw + left, dst = (y + dy) * entry.width + dx + left;
+            for (var x = left; x < right; x++, src++, dst++) {
+                if (bits ? (bits.charCodeAt(src >> 3) & (1 << (src & 7))) : rgba[src * 4 + 3] > ALPHA_THRESHOLD) {
+                    entry.ids[dst] = key;
                 }
             }
         }
-        ctx.putImageData(mData, dx, dy);
     }
 
     function buildPage(page, resolveAssetUrl) {
@@ -187,13 +125,7 @@ var MapHittestEngine = (function() {
             return Promise.reject(new Error('hittest: too many visuals (' + visuals.length + ' > ' + MAX_VISUALS + ')'));
         }
 
-        var canvas = createOffscreen(w, h);
-        if (!canvas) return Promise.reject(new Error('hittest: cannot create offscreen canvas'));
-        // willReadFrequently: 告知浏览器后续会大量 getImageData (query 每次命中 + build 整层写入),
-        // 避免 GPU-backed canvas 反复 readback 的 perf 警告。
-        var ctx = canvas.getContext('2d', { willReadFrequently: true });
-        if (!ctx) return Promise.reject(new Error('hittest: cannot get 2d context'));
-
+        var Index = visuals.length <= 255 ? Uint8Array : (visuals.length <= 65535 ? Uint16Array : Uint32Array);
         var byColor = {};
         var i;
         for (i = 0; i < visuals.length; i += 1) {
@@ -209,8 +141,9 @@ var MapHittestEngine = (function() {
             promise: null,
             width: w,
             height: h,
-            canvas: canvas,
-            ctx: ctx,
+            ids: new Index(w * h),
+            precomputed: 0,
+            incomplete: false,
             byColor: byColor,
             visualCount: visuals.length,
             buildMs: 0
@@ -219,21 +152,13 @@ var MapHittestEngine = (function() {
 
         var t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
 
-        // 顺序 drawImage (源于 z 顺序), decode 并行
-        var loaders = visuals.map(function(v) {
-            var resolved = resolveAssetUrl ? resolveAssetUrl(v.assetUrl) : v.assetUrl;
-            return loadImage(resolved).then(decodeImage, function(err) {
-                lastError = String((err && err.message) || err);
-                return null;
-            });
-        });
-
-        pageEntry.promise = Promise.all(loaders).then(function(images) {
-            var idx;
-            for (idx = 0; idx < visuals.length; idx += 1) {
-                if (images[idx]) {
-                    renderVisualToHitmap(pageEntry, idx, images[idx], visuals[idx]);
-                }
+        var loaders = visuals.map(function(v) { return loadVisual(v, resolveAssetUrl); });
+        pageEntry.promise = Promise.all(loaders).then(function(masks) {
+            if (cache[page.id] !== pageEntry) return;
+            for (var idx = 0; idx < masks.length; idx++) {
+                if (!masks[idx]) { pageEntry.incomplete = true; continue; }
+                if (masks[idx].bits) pageEntry.precomputed++;
+                composite(pageEntry, idx, masks[idx], visuals[idx].rect);
             }
             pageEntry.ready = true;
             var t1 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
@@ -262,7 +187,7 @@ var MapHittestEngine = (function() {
     function ensurePage(page, resolveAssetUrl) {
         if (!page || !page.id) return Promise.reject(new Error('hittest: page or page.id missing'));
         var entry = cache[page.id];
-        if (entry && entry.promise) {
+        if (entry && entry.promise && !entry.incomplete) {
             touchLru(page.id);
             return entry.promise;
         }
@@ -278,16 +203,7 @@ var MapHittestEngine = (function() {
         var px = Math.round(pageX);
         var py = Math.round(pageY);
         if (px < 0 || px >= entry.width || py < 0 || py >= entry.height) return null;
-        var data;
-        try {
-            data = entry.ctx.getImageData(px, py, 1, 1).data;
-        } catch (e) {
-            lastError = String((e && e.message) || e);
-            return null;
-        }
-        if (data[3] <= ALPHA_THRESHOLD) return null;
-        var key = unpackKey(data[0], data[1], data[2]);
-        return entry.byColor[key] || null;
+        return entry.byColor[entry.ids[py * entry.width + px]] || null;
     }
 
     // 该键对应 hitmap 是否已构建就绪 (可被 query 命中). 调用方据此决定是否需要
@@ -297,8 +213,15 @@ var MapHittestEngine = (function() {
         return !!(entry && entry.ready);
     }
 
-    // 释放全部缓存 hitmap. 内容签名复合键无法靠真实 pageId 列表逐个 discard,
-    // 关面板回收时统一清空 (下次 ensurePage 按需重建)。
+    // 关窗时取消未完成/不完整的构建。已完成的纯几何只按完整内容键复用。
+    function retire() {
+        _lru = _lru.filter(function(key) {
+            if (cache[key] && cache[key].ready && !cache[key].incomplete) return true;
+            delete cache[key];
+            return false;
+        });
+    }
+
     function discardAll() {
         cache = {};
         _lru = [];
@@ -314,6 +237,8 @@ var MapHittestEngine = (function() {
                     width: cache[k].width,
                     height: cache[k].height,
                     visualCount: cache[k].visualCount,
+                    packedMasks: cache[k].precomputed,
+                    indexBytes: cache[k].ids.byteLength,
                     byColorEntries: Object.keys(cache[k].byColor).length,
                     buildMs: Math.round(cache[k].buildMs * 100) / 100
                 };
@@ -332,6 +257,7 @@ var MapHittestEngine = (function() {
         ensurePage: ensurePage,
         query: query,
         isReady: isReady,
+        retire: retire,
         discardAll: discardAll,
         debugState: debugState
     };

@@ -257,28 +257,50 @@ var MapPanelData = (function createMapPanelData(definition) {
         }
     }
 
-    // 在 boot 阶段 idle window 调用, 把指定页的 sceneVisuals 资产解码进 image cache。
-    // 等用户首次开图, <img src=...> 命中已解码 bitmap, 跳过磁盘 IO + decode 阻塞。
+    // 可选派生数据只有图形，不保存解锁、任务、人员或场景状态。作者预览允许同 URL
+    // 改图，所以始终读预览真源。缺失、格式变化、素材换版都回到常规计算。
+    var prepared = null;
+    var atlases = [];
+    var preparing = null;
+    function prepareRenderAssets() {
+        if (preparing) return preparing;
+        if (typeof window === 'undefined' || window.MapAuthoringPreview ||
+                typeof fetch !== 'function' || !_definition.assets) return;
+        preparing = fetch(resolveAssetUrlForPrewarm('generated/map-render/index.json'))
+            .then(function(response) { return response.ok ? response.json() : null; })
+            .then(function(index) {
+                if (index && index.version === 1 && index.assets && index.amount === 0.45 && index.threshold === 32) {
+                    prepared = index.assets;
+                    atlases = Array.isArray(index.atlases) ? index.atlases : [];
+                }
+            })['catch'](function() { prepared = null; });
+        return preparing;
+    }
+    function getPreparedVisual(assetUrl, rect) {
+        if (!prepared || !rect || !assetUrl) return null;
+        var meta = _definition.assets[assetUrl];
+        var row = prepared[assetUrl + '|' + Math.ceil(rect.w) + 'x' + Math.ceil(rect.h)];
+        if (!meta || !row || !meta.sha256 || row.sha256 !== meta.sha256.toLowerCase()) return null;
+        return row;
+    }
+    function getPreparedImage(assetUrl, rect) {
+        var row = getPreparedVisual(assetUrl, rect);
+        if (!row || !row.file || !/^[a-z0-9_-]+\.webp$/i.test(row.file) ||
+                row.file !== assetUrl.split('/').pop() || !/^[0-9a-f]{64}$/.test(row.imageHash)) return '';
+        return 'generated/map-render/' + row.file + '?v=' + row.imageHash.slice(0,16);
+    }
+    // 只使用与相机实际物理尺寸完全吻合的图块，不以近似档位替代原有高分辨率绘制。
+    function getPreparedAtlas(scale, filter) {
+        for (var i = 0; i < atlases.length; i++) {
+            var a = atlases[i];
+            if (a && a.filter === filter && Math.abs(a.scale - scale) < 0.000001 && a.tiles && a.width * a.height <= 8000000 &&
+                    /^base-(?:layers-|clear-)?[0-9]+-[0-9]+\.webp$/.test(a.file) && /^[a-f0-9]{64}$/.test(a.hash)) return a;
+        }
+        return null;
+    }
     function prewarmAssets(pageId) {
-        var page = getPage(pageId);
-        if (!page) return;
-
-        var urls = [];
-        if (page.backgroundUrl) urls.push(page.backgroundUrl);
-        var visuals = page.sceneVisuals || [];
-        for (var i = 0; i < visuals.length; i++) {
-            if (visuals[i] && visuals[i].assetUrl) urls.push(visuals[i].assetUrl);
-        }
-
-        for (var j = 0; j < urls.length; j++) {
-            var img = new Image();
-            img.decoding = 'async';
-            img.src = resolveAssetUrlForPrewarm(urls[j]);
-            // decode() 把 WebP 进一步解到 GPU-ready bitmap；失败静默（网络抖动 / 资产缺失不影响主流程）
-            if (typeof img.decode === 'function') {
-                img.decode().catch(function() {});
-            }
-        }
+        // 首页不再同时解码全部高清图和旧 Flash 对照图。实际可见图块在快照确认后按需加载。
+        if (getPage(pageId)) prepareRenderAssets();
     }
 
     function isLayerRelationFilter(pageId, filterId) {
@@ -820,6 +842,10 @@ var MapPanelData = (function createMapPanelData(definition) {
         findFilter: findFilter,
         getVisibleHotspots: getVisibleHotspots,
         getVisibleSceneVisuals: getVisibleSceneVisuals,
+        prepareRenderAssets: prepareRenderAssets,
+        getPreparedVisual: getPreparedVisual,
+        getPreparedImage: getPreparedImage,
+        getPreparedAtlas: getPreparedAtlas,
         prewarmAssets: prewarmAssets,
         exportPage: exportPage,
         exportManifest: exportManifest

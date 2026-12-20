@@ -590,6 +590,26 @@ class org.flashNight.arki.map.MapDomainBridgeTest {
             bridge.sendProjection(bridge.context()); reply(_wire.length-1,{});
             check(secondWaiter == 1 && bridge._waiters.length == 0, "new waiter consumes its own fresh projection");
 
+            bridge._navigationBusyUntil = 0;
+            check(bridge.canPresentMap(true), "unchanged map can display confirmed v4 snapshot");
+            check(!bridge.canPresentMap(false), "disconnection rejects a cached map");
+            bridge._syncBootstrap = {};
+            check(!bridge.canPresentMap(true), "pending content swap prevents display reuse");
+            bridge._syncBootstrap = undefined;
+            bridge._waiters.push({captureId:"queued"});
+            check(!bridge.canPresentMap(true), "display read never takes a pending capture");
+            bridge._waiters.pop();
+            bridge._navigationFlight = {};
+            check(!bridge.canPresentMap(true), "navigation in flight requires a fresh map");
+            bridge._navigationFlight = undefined;
+            bridge._force = true;
+            check(!bridge.canPresentMap(true), "explicit invalidation requires refresh");
+            bridge._force = false;
+            _facts.remainingStageNames = ["郊区"];
+            check(!bridge.canPresentMap(true), "new stage target invalidates old map");
+            delete _facts.remainingStageNames;
+            check(!bridge.canPresentMap(true), "return to same facts does not reuse an older revision");
+
             world._entries = []; world._permit = undefined; world._permitPresence = false;
             _root.gameworld = {};
             var initialized:Number = 0, managedPermit:Boolean = false;

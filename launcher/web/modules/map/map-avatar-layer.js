@@ -171,7 +171,8 @@ var MapAvatarLayer = (function createMapAvatarLayer() {
             }
             if (isCurrent) cls += ' is-current';
             else if (isFocus) cls += ' is-focus';
-            if (muted) cls += ' is-muted';
+            if (visible && args.recipientIds && args.recipientIds[w.id]) cls += ' is-recipient';
+            else if (muted) cls += ' is-muted';
             if (w.el.className !== cls) w.el.className = cls;
         }
 

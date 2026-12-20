@@ -2261,8 +2261,7 @@ class Program
             form, form.FlashHostPanel, form.GetFlashHwnd,
             () => !form.IsShutdownAdmissionClosed && launchFlow != null && launchFlow.CurrentState == "Ready"
                 && launchFlow.RevealPerformed
-                && (panelHost == null || !panelHost.HasPresentationHandoff)
-                && (panelHost == null || !panelHost.IsPanelOpen || panelHost.SceneSettlementLoading || panelHost.BookshelfReturnLoading),
+                && (panelHost == null || panelHost.AllowsWorldPresentation),
             message => toastSink.AddMessage(message), projectRoot,
             () => launchFlow != null && (launchFlow.CurrentState == "Embedding"
                 || launchFlow.CurrentState == "WaitingGameReady" || launchFlow.CurrentState == "Ready"),

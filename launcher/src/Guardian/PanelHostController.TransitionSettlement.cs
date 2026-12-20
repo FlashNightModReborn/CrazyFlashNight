@@ -12,6 +12,14 @@ namespace CF7Launcher.Guardian
         private bool _transitionSettlementSelected, _transitionSettlementPaused;
         internal bool SceneSettlementLoading => _transitionSettlementSelected && !_transitionSettlementPaused;
         internal bool BookshelfReturnLoading => _sceneSettlement?.BookshelfReturnLoading == true;
+        // A queued map can be waiting for the transition to retire. Until the curtain has
+        // its fresh world frame, withdrawing capture here would prevent that very receipt.
+        // This exception only keeps rendering alive. The pending input owner, pause gate
+        // and AS2 timeline still block both gameplay and the requested panel.
+        internal bool AllowsWorldPresentation =>
+            !IsPanelOpen && _sceneSettlement is { OwnsCurtain: true, BlocksOrdinaryPanelOpen: true }
+            || !HasPresentationHandoff && (!IsPanelOpen || SceneSettlementLoading || BookshelfReturnLoading);
+
         internal bool UsesTransitionSettlement => _transitionSettlementSelected;
         internal SceneTransitionController SceneTransition => _sceneSettlement;
         internal static bool IsIntroComicEndpointPresented(string panel,string currentInstance,string expectedInstance,

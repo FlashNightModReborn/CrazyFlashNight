@@ -412,7 +412,7 @@ window.BootstrapAudio = (function() {
             if (Panels.isOpen()) Panels.close();
             Panels.open('map', {
                 source: 'map_harness',
-                dev: true,
+                dev: this.state.dev !== false,
                 panelInstanceId: 'map.harness.' + Date.now(),
                 page: this.state.defaultPageId
             });

@@ -59,6 +59,48 @@ public sealed class PanelHostSceneTransitionAdmissionTests
         .GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic).Invoke(target, args);
 
     [Fact]
+    public void QueuedMapKeepsFreshWorldCaptureButNeverAcquiresInputBeforeHide()
+    {
+        using var r = new Rig();
+        r.Presented = false;
+        r.Project("reveal");
+        Assert.True(r.Host.TryOpenPanel("map", "{}", null, null));
+        // The input intent becomes pending even before the host processes DeferOpen.
+        Assert.True(r.Host.HasPresentationHandoff);
+        Assert.True(r.Host.AllowsWorldPresentation);
+        Assert.False(r.Host.GameOwnsInput);
+        r.Pump();
+        Assert.Null(r.Host.ActivePanelName);
+        Assert.Equal(0, r.Opens);
+        Assert.True(r.Host.AllowsWorldPresentation);
+        Assert.False(r.Host.GameOwnsInput);
+
+        r.Presented = true;
+        Set(r.Transition, "_revealed", true);
+        Assert.False(r.Host.AllowsWorldPresentation);
+        Assert.False(r.Host.GameOwnsInput);
+        Assert.Null(r.Host.ActivePanelName);
+        r.Project("hide", 2);
+        r.Pump();
+        Assert.Equal("map", r.Host.ActivePanelName);
+        Assert.Equal(1, r.Opens);
+        Assert.False(r.Host.AllowsWorldPresentation);
+        Assert.False(r.Host.GameOwnsInput);
+    }
+
+    [Fact]
+    public void QueuedMapWithoutCurtainStillSuppressesTheWorld()
+    {
+        using var r = new Rig();
+        Assert.True(r.Host.AllowsWorldPresentation);
+        Assert.True(r.Host.TryOpenPanel("map", "{}", null, null));
+        Assert.False(r.Host.AllowsWorldPresentation);
+        Assert.False(r.Host.GameOwnsInput);
+        r.Pump();
+        Assert.False(r.Host.AllowsWorldPresentation);
+    }
+
+    [Fact]
     public void HelpCannotPauseTheWorldBeforeItsFreshRevealFrame()
     {
         using var r = new Rig();
@@ -103,6 +145,7 @@ public sealed class PanelHostSceneTransitionAdmissionTests
         r.Open("workbench");
         Assert.Equal("arena", r.Host.ActivePanelName);
         Assert.Equal(source, r.Host.ActivePanelInstanceId);
+        Assert.False(r.Host.AllowsWorldPresentation);
         Assert.Contains("help:superseded_before_open", r.Rejected);
         Assert.Equal(1, r.Opens);
         r.Project("hide", 2);

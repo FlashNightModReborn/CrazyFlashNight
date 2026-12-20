@@ -2,13 +2,13 @@ var MapCanvasStageRenderer = (function() {
     'use strict';
 
     // ================================================================
-    // 地图舞台 Canvas 渲染器 · 双画布 + 动画循环
+    // 地图舞台 Canvas 渲染器 · 三画布 + 动画循环
     //
     //   bg canvas (静态层) : backdrop / 占用地层纹理 / 网格 / filter 覆膜 /
     //                        异常层 / 场景图 / NPC 头像。仅在状态变更或补间
     //                        进行时重绘，稳态下不动 — 还原旧 DOM GPU 合成成本。
-    //   fg canvas (动态层) : 任务环 / 反馈标记 / 提示 / 未开放提示。逐帧重绘，
-    //                        承载所有循环动画。
+    //   ring canvas (z5) : 交付头像四角框。
+    //   fg canvas (z6) : 反馈标记、提示、未开放提示。
     //
     // 层序: bg(z2) < hotspot 命中层(z3) / 标签层(z5) < fg(z6)，
     // 还原旧 feedback-layer z6 高于 hotspot-label-layer z5 的关系。
@@ -17,6 +17,8 @@ var MapCanvasStageRenderer = (function() {
     // 时运行；面板隐藏（画布尺寸为 0）时自动停。
     // ================================================================
 
+    // 跨页仅复用场景烘焙结果。约 12M 像素，尺寸变化也不能无限累积。
+    var BAKED_PIXEL_BUDGET = 12 * 1024 * 1024;
     var SHARPEN_AMOUNT = 0.45;
     var SHARPEN_WORKER_URL = 'modules/workers/sharpen-worker.js';
     var TWO_PI = Math.PI * 2;
@@ -28,7 +30,9 @@ var MapCanvasStageRenderer = (function() {
     var DYNAMIC_DPR_MAX = 1.5;      // ring/fg sparse layers do not need full backdrop DPR
     var DYNAMIC_DPR_MAX_LOW = 1.25;
     var DYNAMIC_CLEAR_PAD = 8;      // CSS px guard band for dirty-rect dynamic clears
-    var TASK_RING_GAP = 5;          // 任务环套住头像时, 环中线相对头像外缘的间距 (页面单位)
+    var TASK_PULSE_MS = 1450;       // 沿用交付框原来的周期
+    var TASK_WAVE_TRAVEL = 22;      // 页面坐标，随地图镜头一起缩放
+    var TASK_RING_GAP = 2;          // 红色角框贴近头像，给相邻楼层的人物留出空间
 
     function Renderer(bgCanvas, options) {
         options = options || {};
@@ -36,7 +40,7 @@ var MapCanvasStageRenderer = (function() {
         this.ctx = this.canvas && this.canvas.getContext ? this.canvas.getContext('2d') : null;
         this.fgCanvas = options.fgCanvas || null;
         this.fgCtx = this.fgCanvas && this.fgCanvas.getContext ? this.fgCanvas.getContext('2d') : null;
-        // 任务环专用层 (z=3, 低于 hotspot/标签) — 与 fg(z=6) 分开, 任务环才不会盖住标签卡片
+        // 交付框专用层 (z=5)，位于头像与反馈层之间
         this.ringCanvas = options.ringCanvas || null;
         this.ringCtx = this.ringCanvas && this.ringCanvas.getContext ? this.ringCanvas.getContext('2d') : null;
         this.resolveAssetUrl = options.resolveAssetUrl ? options.resolveAssetUrl : identity;
@@ -60,7 +64,16 @@ var MapCanvasStageRenderer = (function() {
         this.lastRevision = 0;
         // 动画 / 补间状态
         this.tweens = {};
-        this.bakedCache = {};       // 预烤 filter+阴影 的离屏画布缓存 (切页清空)
+        this.bakedCache = {};
+        this.bakedPixels = 0;
+        this.bakedLru = [];
+        this.atlas = null;
+        this.previousAtlas = null;
+        this.idleTimer = 0;
+        this.idleRequest = 0;
+        this.preparedHits = 0;
+        this.preparedFailures = 0;
+        this.pendingRetuneEnd = false;
         this._backdropCanvas = null; // backdrop 整层缓存 (按 页+filter+尺寸 复用)
         this._backdropKey = null;
         this._staticRenderKey = '';
@@ -109,6 +122,8 @@ var MapCanvasStageRenderer = (function() {
         var wasStopped = this.stopped;
         this.stopped = false;
         if (wasStopped) {
+            this.staticDirty = true;
+            this.dynamicDirty = true;
             bindReduceMotion(this);
         }
         if (state && state.page) {
@@ -117,7 +132,7 @@ var MapCanvasStageRenderer = (function() {
                 this.pageEnterStart = t;
                 this.retuneStart = 0;
                 this.tweens = {};
-                this.bakedCache = {};   // 切页: 场景图全换, 旧烤图作废
+                this.pendingRetuneEnd = false;
             } else if ((prev.activeFilterId || '') !== (state.activeFilterId || '') && (prev.activeFilterId || '')) {
                 // 同页真正切 filter → 频段重调瞬态
                 this.retuneStart = t;
@@ -131,6 +146,15 @@ var MapCanvasStageRenderer = (function() {
         if (nextStaticKey !== this._staticRenderKey) {
             this.staticDirty = true;
             this._staticRenderKey = nextStaticKey;
+            // 不等首次 RAF 才派发读图。相机尺寸由同步布局给定，低特效仍直接读原图。
+            if (state && state.page && state.page.backdropTheme === 'base' && !state.lowEffects &&
+                    typeof MapPanelData !== 'undefined' && MapPanelData.getPreparedAtlas) {
+                var dpr = Math.max(1, Math.min(3, getDpr() * (Number(state.rasterScale) || 1)));
+                var scale = Math.min(3, dpr * state.stageScale * state.contentFitScale);
+                var filter = sceneFilter('base', state.activeViewMode === 'hierarchy', !!state.focusHotspotId);
+                var sheet = MapPanelData.getPreparedAtlas(scale, filter);
+                if (sheet) this.loadAtlas(sheet, true);
+            }
         }
         this.ensureLoop();
     };
@@ -159,6 +183,9 @@ var MapCanvasStageRenderer = (function() {
         }
         this.raf = 0;
         this.stopped = true;
+        if (this.idleTimer) clearTimeout(this.idleTimer);
+        if (this.idleRequest) window.cancelIdleCallback(this.idleRequest);
+        this.idleTimer = this.idleRequest = 0;
         this.lastFrameTime = 0;
         this._lastDrawTime = 0;
         if (this.reduceMotionMql && this._reduceMotionHandler) {
@@ -199,7 +226,10 @@ var MapCanvasStageRenderer = (function() {
         var m = this.syncCanvasSize();
         if (!m) return false;             // 画布尺寸 0 (面板隐藏) → 循环自然停
         this._reduce = !!(this.reduceMotionMql && this.reduceMotionMql.matches);
-        var staticNeeded = this.staticDirty
+        // 重调的最后一个动画帧通常早于 180ms。跨过结束点时必须补一次无偏斜的底图。
+        var finishRetune = this.pendingRetuneEnd;
+        this.pendingRetuneEnd = this.retuneActive(t);
+        var staticNeeded = finishRetune || this.staticDirty
             || this.staticAnimating
             || this.retuneActive(t)
             || this.factionEntering(t)
@@ -207,6 +237,10 @@ var MapCanvasStageRenderer = (function() {
         if (staticNeeded) {
             this.renderStatic(t, m);
             this.staticDirty = false;
+            if (!this.pendingAssets && !m.lowEffects && this.state.activeFilterId === 'all' &&
+                    this.state.page.id === 'base' && this.atlas && this.atlas.status === 'ready') {
+                this.scheduleAdjacentViews(Math.min(3, m.dpr * m.contentScale));
+            }
         }
         this.renderDynamic(t, m);
         this.updateDrawSummary(this.state, m);
@@ -376,19 +410,20 @@ var MapCanvasStageRenderer = (function() {
         var animT = this._reduce ? 0 : t;   // reduced-motion: 冻结循环动画相位
         var ringCtx = this.ringCtx;
         var ctx = this.fgCtx;
-        var ringRect = getTaskRingCssBounds(state, m);
+        var pulse = (this._reduce || m.lowEffects) ? 0 : phase(t, TASK_PULSE_MS);
+        var ringRect = getTaskRingCssBounds(state, m, pulse);
         var fgRect = getFeedbackCssBounds(state, m);
         var ringClear = prepareDynamicClear(this, ringCtx, m, ringRect, this._lastRingClearRect);
         var fgClear = prepareDynamicClear(this, ctx, m, fgRect, this._lastFgClearRect);
 
-        // 任务环层 (ring canvas, z=3): 套住头像, 但低于 hotspot/标签 — 不遮"前往选关"卡片
+        // 交付框层 (ring canvas, z=5)，只绘制四角，不覆盖人物面部
         ringCtx.setTransform(m.dynamicDpr, 0, 0, m.dynamicDpr, 0, 0);
         clearDynamicRect(ringCtx, ringClear);
         ringCtx.imageSmoothingEnabled = true;
         ringCtx.save();
         ringCtx.translate(m.offsetX, m.offsetY);
         ringCtx.scale(m.contentScale, m.contentScale);
-        drawTaskRings(ringCtx, state, m.lowEffects, animT);
+        drawTaskRings(ringCtx, state, pulse);
         ringCtx.restore();
 
         // 反馈层 (fg canvas, z=6): 标记/提示/未开放提示仍在标签之上 (还原旧 feedback-layer 层序)
@@ -440,7 +475,7 @@ var MapCanvasStageRenderer = (function() {
         ctx.clearRect(clear.rect.x, clear.rect.y, clear.rect.w, clear.rect.h);
     }
 
-    function getTaskRingCssBounds(state, m) {
+    function getTaskRingCssBounds(state, m, pulse) {
         var rings = state.taskRings || [];
         var rects = [];
         var i;
@@ -451,9 +486,8 @@ var MapCanvasStageRenderer = (function() {
             ring = rings[i];
             p = ring && ring.point;
             if (!p) continue;
-            r = ring.avatarRadius > 0
-                ? (ring.avatarRadius + TASK_RING_GAP + 28)
-                : 58;
+            // 与绘制共用外缘。prepareDynamicClear 合并前后两帧，跨周期和切层不留残影。
+            r = deliveryWaveRadius(ring, pulse) + 3;
             rects.push(pageCircleToCssRect(p, r, m));
         }
         return unionCssRectsList(rects);
@@ -614,7 +648,7 @@ var MapCanvasStageRenderer = (function() {
         if (this._reduce) return false;     // reduced-motion: 单帧静绘后停循环
         if (this.retuneActive(t) || this.factionEntering(t) || this.staticAnimating) return true;
         if (s.anomalyActive && !s.lowEffects) return true;
-        if ((s.taskRings || []).length) return true;
+        if ((s.taskRings || []).length && !s.lowEffects) return true;
         if ((s.flashHints || []).length) return true;
         if ((s.feedbackTips || []).length) return true;
         if ((s.feedbackMarkers || []).length && !s.lowEffects) return true;
@@ -684,6 +718,8 @@ var MapCanvasStageRenderer = (function() {
             renderer: 'canvas',
             canvasReady: this.isAvailable(),
             canvasPendingAssets: this.pendingAssets,
+            performance: { atlas: this.atlas && this.atlas.status === 'ready' ? this.atlas.file : '', preparedImages: this.preparedHits, preparedFallbacks: this.preparedFailures,
+                bakedPixels: this.bakedPixels, bakedEntries: this.bakedLru.length },
             canvasMissingAssets: this.missingAssets.slice(),
             canvasDrawCount: this.drawCount,
             canvasDynamicDrawCount: this.dynamicDrawCount,
@@ -705,6 +741,16 @@ var MapCanvasStageRenderer = (function() {
         var sharpenRecord;
         if (!resolved) return null;
 
+        // 加工图和原有 Worker 来自同一算法。仅原图摘要、配方与尺寸匹配时使用。
+        // 未覆盖的图块（包括创作预览）、低特效与加载失败仍走原始逻辑。
+        if (options && options.sharpen && options.rect && typeof MapPanelData !== 'undefined'
+                && MapPanelData.getPreparedImage && SHARPEN_AMOUNT === 0.45) {
+            var preparedUrl = MapPanelData.getPreparedImage(assetUrl, options.rect);
+            if (preparedUrl) {
+                var bakedSource = this.loadPreparedImage(resolved, this.resolveAssetUrl(preparedUrl));
+                if (bakedSource) return bakedSource;
+            }
+        }
         rawRecord = this.loadRawImage(resolved);
         if (!(options && options.sharpen)) return rawRecord;
 
@@ -712,6 +758,111 @@ var MapCanvasStageRenderer = (function() {
         if (sharpenRecord && sharpenRecord.status === 'ready') return sharpenRecord;
         if (sharpenRecord && sharpenRecord.status === 'pending') this.pendingAssets += 1;
         return rawRecord;
+    };
+
+    // 只留当前和上一张图集，便于在全景和层级间切换。各图块分别按实际相机尺寸绘制。
+    // 标记、遮挡顺序和当前/悬停的 DOM 图块仍由正式投影决定。
+    Renderer.prototype.loadAtlas = function(meta, warmup) {
+        var rec = this.atlas;
+        if ((!rec || rec.hash !== meta.hash) && this.previousAtlas && this.previousAtlas.hash === meta.hash) {
+            this.atlas = this.previousAtlas;
+            this.previousAtlas = rec;
+            rec = this.atlas;
+        }
+        if (!rec || rec.hash !== meta.hash) {
+            this.previousAtlas = rec;
+            var self = this;
+            var img = new Image();
+            rec = this.atlas = { hash: meta.hash, file: meta.file, status: 'pending', image: img };
+            function finish(ok) {
+                if ((self.atlas !== rec && self.previousAtlas !== rec) || rec.status !== 'pending') return;
+                if (ok && img.naturalWidth === meta.width && img.naturalHeight === meta.height) {
+                    rec.status = 'ready';
+                } else {
+                    rec.status = 'error';
+                    self.preparedFailures++;
+                }
+                if (self.atlas === rec || rec.requested) self.requestDraw();
+            }
+            img.decoding = 'async';
+            img.onerror = function() { finish(false); };
+            img.onload = function() {
+                if (!img.decode) { finish(true); return; }
+                img.decode().then(function(){ finish(true); },function(){ finish(false); });
+            };
+            img.src = this.resolveAssetUrl('generated/map-render/' + meta.file + '?v=' + meta.hash.slice(0,16));
+        }
+        if (rec.status === 'pending' && !warmup) { rec.requested = true; this.pendingAssets++; }
+        return rec;
+    };
+
+    // 首屏完毕且玩家仍停在全景时，利用空闲片段准备同倍率的层级图和单房间楼层。
+    // 不绘制、不抢首帧、不在关闭后继续发请求。其余大图仍然按需加载。
+    Renderer.prototype.scheduleAdjacentViews = function(scale) {
+        var self = this, sheet = this.atlas;
+        if (sheet.adjacent || this.idleTimer || this.idleRequest || typeof window === 'undefined' ||
+                !window.requestIdleCallback || !window.cancelIdleCallback) return;
+        this.idleTimer = setTimeout(function() {
+            self.idleTimer = 0;
+            self.idleRequest = window.requestIdleCallback(function() {
+                self.idleRequest = 0;
+                var state = self.state;
+                if (self.stopped || !state || state.lowEffects || state.page.id !== 'base' ||
+                        state.activeFilterId !== 'all' || self.atlas !== sheet || self.pendingAssets) return;
+                sheet.adjacent = true;
+                var next = MapPanelData.getPreparedAtlas(scale, sceneFilter('base', true, false));
+                if (next && !self.previousAtlas && next.hash !== sheet.hash) {
+                    self.loadAtlas(next, true);
+                    self.previousAtlas = self.atlas;
+                    self.atlas = sheet;
+                }
+                var singles = {}, pixels = 4 * 1024 * 1024;
+                (state.page.filters || []).forEach(function(f) {
+                    if (f.hotspotIds && f.hotspotIds.length === 1) singles[f.hotspotIds[0]] = true;
+                });
+                state.sceneVisuals.forEach(function(v) {
+                    if (v.hotspotIds.length !== 1 || !singles[v.hotspotIds[0]]) return;
+                    var meta = MapDefinitionData.assets[v.assetUrl];
+                    var size = meta && meta.width * meta.height;
+                    if (!(size > 0 && size <= pixels)) return;
+                    var url = MapPanelData.getPreparedImage(v.assetUrl, v.rect);
+                    if (!url) return;
+                    pixels -= size;
+                    self.loadPreparedImage(self.resolveAssetUrl(v.assetUrl), self.resolveAssetUrl(url), true);
+                });
+            });
+        }, 450);
+    };
+
+    Renderer.prototype.loadPreparedImage = function(resolved, url, warmup) {
+        var record = this.sharpenCache[resolved];
+        if (!record) {
+            var self = this;
+            var img = new Image();
+            record = { url: url, status: 'pending', image: img, prepared: true };
+            this.sharpenCache[resolved] = record;
+            function finish(ok) {
+                if (record.status !== 'pending') return;
+                if (ok && img.naturalWidth > 0) {
+                    record.status = 'ready';
+                    self.preparedHits++;
+                } else {
+                    record.status = 'failed';
+                    self.preparedFailures++;
+                }
+                if (record.requested) self.requestDraw();
+            }
+            img.decoding = 'async';
+            img.onerror = function() { finish(false); };
+            img.onload = function() {
+                if (!img.decode) { finish(true); return; }
+                img.decode().then(function(){ finish(true); }, function(){ finish(false); });
+            };
+            img.src = url;
+        }
+        if (!record.prepared || record.status === 'failed') return null;
+        if (record.status === 'pending' && !warmup) { record.requested = true; this.pendingAssets++; }
+        return record;
     };
 
     Renderer.prototype.loadRawImage = function(resolved) {
@@ -769,7 +920,7 @@ var MapCanvasStageRenderer = (function() {
         if (!resolved) return null;
 
         cached = this.sharpenCache[resolved];
-        if (cached) return cached;
+        if (cached && cached.status !== 'failed') return cached;
 
         cached = {
             url: resolved,
@@ -788,10 +939,12 @@ var MapCanvasStageRenderer = (function() {
             img = new Image();
             cached.image = img;
             img.onload = function() {
+                URL.revokeObjectURL(blobUrl);
                 cached.status = 'ready';
                 self.requestDraw();
             };
             img.onerror = function() {
+                URL.revokeObjectURL(blobUrl);
                 cached.status = 'error';
                 self.requestDraw();
             };
@@ -1093,13 +1246,17 @@ var MapCanvasStageRenderer = (function() {
     // ================================================================
 
     // 取/建预烤离屏画布: 把 filter + 阴影一次性烤进 canvas, 之后每帧只 drawImage。
-    // key 唯一标识 (图源, filter, 阴影, 目标像素尺寸); 切页时 bakedCache 整体清空。
+    // key 唯一标识图源、滤镜、阴影及目标像素尺寸。按像素数限制 LRU。
     // 阴影按目标设备分辨率烤 (shadowBlur 不受变换矩阵缩放), 才能与旧逐帧路径 1:1 一致。
     function getBaked(renderer, image, key, targetW, targetH, filterStr, shadow) {
         if (!image) return null;
         if (typeof document === 'undefined' || !document.createElement) return null;
         var cached = renderer.bakedCache[key];
-        if (cached) return cached;
+        if (cached) {
+            renderer.bakedLru.splice(renderer.bakedLru.indexOf(key), 1);
+            renderer.bakedLru.push(key);
+            return cached;
+        }
         var tw = Math.max(1, Math.round(targetW));
         var th = Math.max(1, Math.round(targetH));
         var pad = shadow ? Math.ceil(shadow.blur + Math.abs(shadow.offsetY || 0) + 2) : 0;
@@ -1122,6 +1279,16 @@ var MapCanvasStageRenderer = (function() {
             return null;
         }
         var entry = { canvas: cv, pad: pad };
+        var pixels = cv.width * cv.height;
+        if (pixels > BAKED_PIXEL_BUDGET) return entry;
+        while (renderer.bakedLru.length && renderer.bakedPixels + pixels > BAKED_PIXEL_BUDGET) {
+            var oldKey = renderer.bakedLru.shift();
+            var old = renderer.bakedCache[oldKey].canvas;
+            renderer.bakedPixels -= old.width * old.height;
+            delete renderer.bakedCache[oldKey];
+        }
+        renderer.bakedPixels += pixels;
+        renderer.bakedLru.push(key);
         renderer.bakedCache[key] = entry;
         return entry;
     }
@@ -1142,6 +1309,14 @@ var MapCanvasStageRenderer = (function() {
     //   hierarchy 模式 (非 focus)    → alpha 0.74 / bri 0.74 / sat 0.8    中度 muted
     //   isFocus (current 或 hover)   → 由 DOM scene layer 绘制 lift+glow, canvas 跳过
     // canvasSkipVisualIds 由调用方 (map-panel buildCanvasRenderState) 填入 DOM 已显示的 visualId.
+    function sceneFilter(theme, hierarchy, muted) {
+        var baseC = theme === 'base' ? 1.05 : 1.02;
+        var baseS = theme === 'base' ? 1.03 : 1.04;
+        var sat = hierarchy ? 0.8 : (muted ? 0.7 : 1);
+        var bri = hierarchy ? 0.74 : (muted ? 0.58 : 1);
+        return 'contrast(' + baseC + ') saturate(' + (baseS * sat).toFixed(3) + ') brightness(' + bri.toFixed(3) + ')';
+    }
+
     function drawScene(renderer, ctx, scene, state, m) {
         var rect = scene && scene.rect;
         if (!rect) return;
@@ -1158,24 +1333,11 @@ var MapCanvasStageRenderer = (function() {
         var hotspotIds = scene.hotspotIds || [];
         // muted: 当前有 focus + 本 visual 不含 focus hotspot;
         // (本 visual 含 focus 时已被 canvasSkipVisualIds 跳过 — 这里默认 muted 路径)
-        var muted = !!focusId && hotspotIds.indexOf(focusId) < 0;
+        // 即将悬停的 DOM 图若在解码，保留原底图直到它接管。
+        var muted = !!focusId && (hotspotIds.indexOf(focusId) < 0 ||
+            (!!state.currentHotspotId && state.hoverHotspotId === focusId && state.currentHotspotId !== focusId));
 
-        var alpha;
-        var bri;
-        var sat;
-        if (hierarchy) {
-            // hierarchy 模式: 全部非 focus 用统一中度 muted (与旧版一致)
-            alpha = 0.74; bri = 0.74; sat = 0.8;
-        } else if (muted) {
-            // 非 hierarchy + 有 focus: 其它 visual 深度 muted (与旧版一致)
-            alpha = 0.42; bri = 0.58; sat = 0.7;
-        } else {
-            // 稳态 (无 focus): 全原色
-            alpha = 1; bri = 1; sat = 1;
-        }
-        var baseC = theme === 'base' ? 1.05 : 1.02;     // .map-scene-layer filter (#15)
-        var baseS = theme === 'base' ? 1.03 : 1.04;
-
+        var alpha = hierarchy ? 0.74 : (muted ? 0.42 : 1);
         var dx = rect.x;
         var dy = rect.y;
         var dw = rect.w;
@@ -1189,7 +1351,32 @@ var MapCanvasStageRenderer = (function() {
             drawReadabilityPlate(ctx, rect, 0);
         }
 
-        var rec = renderer.loadImage(scene.assetUrl, { sharpen: !lowEffects });
+        var es = Math.min(3, m.dpr * m.contentScale);
+        var filterStr = sceneFilter(theme, hierarchy, muted);
+        if (!lowEffects && theme === 'base' &&
+                typeof MapPanelData !== 'undefined' && MapPanelData.getPreparedAtlas) {
+            var atlas = MapPanelData.getPreparedAtlas(es, filterStr);
+            var crop = atlas && atlas.tiles[scene.assetUrl];
+            if (crop && atlas.filter === filterStr && MapPanelData.getPreparedVisual(scene.assetUrl, rect) &&
+                    crop[2] === Math.round(dw * es) + 68 && crop[3] === Math.round(dh * es) + 68 &&
+                    crop[0] >= 0 && crop[1] >= 0 && crop[0] + crop[2] <= atlas.width && crop[1] + crop[3] <= atlas.height) {
+                var sheet = renderer.loadAtlas(atlas);
+                if (sheet.status === 'ready') {
+                    var tileW = crop[2] / es, tileH = crop[3] / es;
+                    ctx.drawImage(sheet.image, crop[0], crop[1], crop[2], crop[3],
+                        dx + dw / 2 - tileW / 2, dy + dh / 2 - tileH / 2, tileW, tileH);
+                    ctx.restore();
+                    return;
+                }
+                if (sheet.status === 'pending') {
+                    ctx.fillStyle = 'rgba(200,255,76,0.06)';
+                    ctx.fillRect(dx, dy, dw, dh);
+                    ctx.restore();
+                    return;
+                }
+            }
+        }
+        var rec = renderer.loadImage(scene.assetUrl, { sharpen: !lowEffects, rect: rect });
         var ready = rec && rec.status === 'ready';
 
         ctx.save();
@@ -1197,8 +1384,6 @@ var MapCanvasStageRenderer = (function() {
             ctx.drawImage(rec.image, dx, dy, dw, dh);
         } else if (ready) {
             // filter + 阴影预烤进离屏画布: 每帧只 drawImage, 不走 ctx.filter / shadowBlur 慢路径
-            var filterStr = 'contrast(' + baseC + ') saturate('
-                + (baseS * sat).toFixed(3) + ') brightness(' + bri.toFixed(3) + ')';
             var shadow = {
                 color: theme === 'base' ? 'rgba(0,0,0,0.38)' : 'rgba(0,0,0,0.34)',
                 blur: theme === 'base' ? 20 : 16,
@@ -1209,7 +1394,6 @@ var MapCanvasStageRenderer = (function() {
             // 从终图 (锐化就绪 / 锐化永久失败回退原图) 烤; 锐化 pending 时先走老路径
             var canBake = !!(sharpEntry
                 && (sharpEntry.status === 'ready' || sharpEntry.status === 'error'));
-            var es = Math.min(3, m.dpr * m.contentScale);
             var tw = rect.w * es;
             var th = rect.h * es;
             var shKey = shadow ? (shadow.blur + '_' + shadow.offsetY) : 'no';
@@ -1275,45 +1459,37 @@ var MapCanvasStageRenderer = (function() {
     // 任务环 / 反馈标记 / 提示 / 未开放提示 (动态层)
     // ================================================================
 
-    function drawTaskRings(ctx, state, lowEffects, t) {
+    function deliveryFrameRadius(ring) {
+        return ring.avatarRadius > 0 ? ring.avatarRadius + TASK_RING_GAP : 11;
+    }
+
+    function deliveryWaveRadius(ring, pulse) {
+        var r = deliveryFrameRadius(ring);
+        // 找不到头像时只有一个小地点框，波纹随之收小。
+        return r + Math.min(TASK_WAVE_TRAVEL, r) * pulse;
+    }
+
+    // 同一拍从四角框发出一道淡红波纹。先画全部波纹，让相邻人物的实框始终在上层。
+    function drawTaskRings(ctx, state, pulse) {
         var rings = state.taskRings || [];
-        var i;
-        var p;
-        var ph;
-        var avR;
-        var ringR;
-        var ringOp;
-        var waveR;
-        var waveOp;
-        for (i = 0; i < rings.length; i += 1) {
-            p = rings[i].point;
-            if (!p) continue;
-            // avatarRadius>0 = 命中目标 NPC 头像 → 环套住头像 (半径 = 头像半径 + 间距);
-            // 0 = 未命中头像 → 回退旧固定小环 (radius 11 / wave 25)
-            avR = rings[i].avatarRadius || 0;
-            ph = phase(t, 1450);
-            ringOp = kf(ph, [0, 0.7, 1], [0.92, 0.86, 0.76]);
-            if (avR > 0) {
-                // 套头像: 呼吸用加性微幅, 不让大半径把脉冲整体放大 (等价旧 11*[.92..1.22] 的振幅)
-                ringR = avR + TASK_RING_GAP + kf(ph, [0, 0.7, 1], [-0.9, 2.0, 2.4]);
-                // 扩散波从环外缘向外涟漪
-                waveR = avR + TASK_RING_GAP + kf(ph, [0, 0.7, 1], [0, 16, 22]);
-            } else if (rings[i].kind === 'taskStage') {
-                // 无头像选关入口任务环: 略大于旧小环, 未悬停时仍清晰可辨
-                ringR = 18 * kf(ph, [0, 0.7, 1], [0.94, 1.16, 1.2]);
-                waveR = 36 * kf(ph, [0, 0.7, 1], [0.82, 1.75, 1.95]);
-            } else {
-                // 旧固定环: scale .92→1.22 / wave .82→2.1
-                ringR = 11 * kf(ph, [0, 0.7, 1], [0.92, 1.18, 1.22]);
-                waveR = 25 * kf(ph, [0, 0.7, 1], [0.82, 1.9, 2.1]);
+        if (!rings.length) return;
+        var i, ring, p;
+        var wave = 0.28 * (1 - pulse) * (1 - pulse * pulse);
+        if (pulse > 0 && wave >= 1 / 255) {
+            for (i = 0; i < rings.length; i++) {
+                ring = rings[i];
+                p = ring.point;
+                if (p) drawTaskReticle(ctx, p.x, p.y, deliveryWaveRadius(ring, pulse),
+                    'rgba(255,128,96,1)', 2, wave);
             }
-            // Expanding hazard reticle (low-effects hides the wave, keeps the core corners).
-            if (!lowEffects) {
-                waveOp = kf(ph, [0, 0.7, 1], [0.78, 0.08, 0]);
-                drawTaskReticle(ctx, p.x, p.y, waveR, 'rgba(255,128,96,1)', 2, waveOp * 0.36);
-            }
-            drawTaskReticle(ctx, p.x, p.y, ringR, 'rgba(255,77,77,1)', avR > 0 ? 3 : 2, ringOp * 0.92);
-            if (avR <= 0) drawTaskDiamond(ctx, p.x, p.y, rings[i].kind === 'taskStage' ? 7 : 5, ringOp * 0.56);
+        }
+        // 实框只呼吸，不移位。发波时最亮，低特效和减少动态效果均固定在这一帧。
+        var opacity = 0.88 + 0.12 * Math.cos(TWO_PI * pulse);
+        for (i = 0; i < rings.length; i++) {
+            ring = rings[i];
+            p = ring.point;
+            if (p) drawTaskReticle(ctx, p.x, p.y, deliveryFrameRadius(ring),
+                'rgba(255,77,77,1)', ring.avatarRadius > 0 ? 2.6 : 2, opacity);
         }
     }
 
@@ -1332,23 +1508,6 @@ var MapCanvasStageRenderer = (function() {
         ctx.moveTo(x1 - len, y0); ctx.lineTo(x1, y0); ctx.lineTo(x1, y0 + len);
         ctx.moveTo(x1, y1 - len); ctx.lineTo(x1, y1); ctx.lineTo(x1 - len, y1);
         ctx.moveTo(x0 + len, y1); ctx.lineTo(x0, y1); ctx.lineTo(x0, y1 - len);
-        ctx.stroke();
-        ctx.restore();
-    }
-
-    function drawTaskDiamond(ctx, x, y, r, alpha) {
-        ctx.save();
-        ctx.globalAlpha = ctx.globalAlpha * clamp(alpha == null ? 1 : alpha, 0, 1);
-        ctx.fillStyle = 'rgba(255,77,77,0.26)';
-        ctx.strokeStyle = 'rgba(255,146,98,0.82)';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(x, y - r);
-        ctx.lineTo(x + r, y);
-        ctx.lineTo(x, y + r);
-        ctx.lineTo(x - r, y);
-        ctx.closePath();
-        ctx.fill();
         ctx.stroke();
         ctx.restore();
     }
