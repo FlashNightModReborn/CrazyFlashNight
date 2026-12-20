@@ -229,7 +229,7 @@ namespace CF7Launcher.Diagnostic
         }
 
         internal static string PhysicalEdge(int message, Point point, uint flags, uint time, int panelGeneration,
-            bool inOwnedModifier = false)
+            bool inOwnedModifier = false, bool includeOutsideRoute = false)
         {
             if (!Enabled || (message != 0x0201 && message != 0x0202)) return null;
             TraceLease lease = TryCaptureLease();
@@ -281,7 +281,8 @@ namespace CF7Launcher.Diagnostic
                             hookTime = time, hookDispatchMs, hookDispatchAmbiguous,
                             flags, injected = (flags & 1) != 0,
                             panelGeneration, inTarget = false, foreground });
-                        return null;
+                        // Correlate the routing decision without making this a HUD click.
+                        return includeOutsideRoute ? entry.Id : null;
                     }
                     _hitTestCandidateId = entry.Id;
                     _nativeHitTests = 0;
@@ -311,7 +312,7 @@ namespace CF7Launcher.Diagnostic
                     flags, injected = (flags & 1) != 0,
                     panelGeneration, inTarget = open != null && open.InTarget,
                     unmatched = open == null ? "no_open_down" : null, foreground });
-                return null;
+                return includeOutsideRoute ? open?.Id : null;
             }
         }
 

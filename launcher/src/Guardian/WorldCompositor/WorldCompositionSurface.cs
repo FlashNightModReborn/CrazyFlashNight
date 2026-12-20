@@ -68,7 +68,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
         private readonly uint _epochLimit;
         private readonly long _sequenceLimit;
         private readonly Func<int> _readPhysicalButtons;
-        private readonly Func<IntPtr> _readCapture;
+        private readonly Func<IntPtr> _readCapture, _readForeground;
         private bool _renewing,_awaitRelease,_awaitFreshDown;
         internal event Action RenewalRequested;
         internal bool InputRenewing => _renewing;
@@ -87,7 +87,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
         internal WorldCompositionSurface(
             Func<IntPtr> flash, IWorldPointerSink sink,
             int inputEpochLimit = (int)WorldPointerMapper.EpochLimit, long maxEventsPerEpoch = WorldPointerMapper.SequenceLimit,
-            Func<int> physicalButtons = null, Func<IntPtr> captureWindow = null)
+            Func<int> physicalButtons = null, Func<IntPtr> captureWindow = null, Func<IntPtr> foregroundWindow = null)
         {
             if (inputEpochLimit < 8 || inputEpochLimit > WorldPointerMapper.EpochLimit)
                 throw new ArgumentOutOfRangeException(nameof(inputEpochLimit));
@@ -97,6 +97,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
             _sequenceLimit = maxEventsPerEpoch;
             _readPhysicalButtons = physicalButtons ?? ReadPhysicalButtons;
             _readCapture = captureWindow ?? GetCapture;
+            _readForeground = foregroundWindow ?? GetForegroundWindow;
             _getFlash = flash;
             _bridge = sink;
             _hudPointer=new WorldHudPointerRouter(callback=> {
@@ -124,26 +125,25 @@ namespace CF7Launcher.Guardian.WorldCompositor
             if (!Visible || IsDisposed || !IsHandleCreated) { _r1?.InvalidateWorldAim(); return false; }
             if(_exactForeground?.Invoke()==false) { _r1.SetForeground(false); return false; }
             IntPtr capture=_readCapture();
-            if(_physicalButtons==0 && !_hudPointer.IsDragging && capture!=IntPtr.Zero && capture!=Handle)
-            {
-                // An unmigrated Native HUD/window can still own a real capture.
-                // Crossing the new bottom raster must not steal its button release.
-                ObserveUnroutedRelease(message, mouseData);
-                _hudPointer.Leave();LeaveFlashForHud();return false;
-            }
             Point screen=new Point(x,y);
             bool owned=WindowFromPoint(screen)==Handle;
-            if (_physicalButtons!=0 || _hudPointer.IsDragging) {
-                GetWindowThreadProcessId(GetForegroundWindow(),out uint pid);
+            // A menu can disappear between the native Down and Up. A hit on the
+            // exposed surface does not give us ownership of that Up. Likewise a
+            // neutral/release gate cannot claim a fresh press over another HWND.
+            int held=(_openGesture!=0 ? _physicalButtons : 0) | _hudPointer.HeldButtons;
+            bool pairedUp=IsUp(message) && (held & ButtonBit(message,mouseData))!=0;
+            bool dragMove=held!=0 && message==0x200;
+            if (!pairedUp && !dragMove && (!owned || IsUp(message) || (capture!=IntPtr.Zero && capture!=Handle)))
+            {
+                ObserveUnroutedRelease(message,mouseData);
+                if(held==0) { _hudPointer.Leave();LeaveFlashForHud(); }
+                return false;
+            }
+            if (held!=0) {
+                GetWindowThreadProcessId(_readForeground(),out uint pid);
                 GetWindowThreadProcessId(_getFlash(),out uint flashPid);
                 if (!owned) _r1?.InvalidateWorldAim();
                 if (pid!=(uint)Environment.ProcessId && pid!=flashPid) { CancelPointer("foreground_lost"); return false; }
-            } else if (!owned) {
-                _r1?.InvalidateWorldAim();
-                ObserveUnroutedRelease(message, mouseData);
-                _hudPointer.Leave();
-                if (_inside) { _inside=false; Enqueue(new PointerPacket(0x2A3,Point.Empty,Point.Empty,0,0,_inputEpoch,0,_geometryVersion,NextSequence())); }
-                return false;
             }
             return IntakePointer(message,screen,mouseData);
         }
@@ -207,8 +207,10 @@ namespace CF7Launcher.Guardian.WorldCompositor
         // An Up outside the world can retire the physical barrier without being relayed.
         private void ObserveUnroutedRelease(int message, uint mouseData)
         {
-            if (_awaitRelease && IsUp(message))
-                ObserveWorldRelease(_readPhysicalButtons() & ~ButtonBit(message, mouseData));
+            if (!IsUp(message) || (!_awaitRelease && !_hudPointer.IsDragging)) return;
+            int physical=_readPhysicalButtons() & ~ButtonBit(message,mouseData);
+            ObserveWorldRelease(physical);
+            _hudPointer.ObserveReleased(physical);
         }
 
         // The return Up bypasses this surface. Recheck after the hook, before the next Down.
@@ -621,6 +623,14 @@ namespace CF7Launcher.Guardian.WorldCompositor
             if(_userReturnMessage?.Invoke(this,m.Msg,m.LParam)==true)
             {
                 m.Result=m.Msg==0x21 ? new IntPtr(4) : IntPtr.Zero; // MA_NOACTIVATEANDEAT
+                return;
+            }
+            // Button input enters only through RouteCapturedPointer. In particular,
+            // do not let WinForms WmMouseDown take real capture on a menu-dismissal
+            // click that Windows delivered here after the LL hook passed it on.
+            if (m.Msg is >= 0x201 and <= 0x209 or >= 0x20B and <= 0x20D)
+            {
+                m.Result=m.Msg>=0x20B ? new IntPtr(1) : IntPtr.Zero;
                 return;
             }
             const int wmDeviceChange=0x219, nodesChanged=7, removalComplete=0x8004;

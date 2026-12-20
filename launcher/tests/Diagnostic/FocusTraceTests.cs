@@ -115,6 +115,20 @@ namespace CF7Launcher.Tests.Diagnostic
         }
 
         [Fact]
+        public void OutsideRouteIdCorrelatesBothEdgesWithoutPromotingToHudClick()
+        {
+            FocusTrace.SetTarget(new Rectangle(100, 100, 100, 100));
+            string id = FocusTrace.PhysicalEdge(0x201, Point.Empty, 0, 10, 1, includeOutsideRoute: true);
+            Assert.NotNull(id);
+            Assert.Equal(id, FocusTrace.PhysicalEdge(0x202, Point.Empty, 0, 11, 1, includeOutsideRoute: true));
+            Assert.Null(FocusTrace.PhysicalEdge(0x201, Point.Empty, 0, 12, 1));
+            Assert.Null(FocusTrace.PhysicalEdge(0x202, Point.Empty, 0, 13, 1));
+            var rows = Read();
+            Assert.Equal(2, rows.Count(x => (string)x["event"] == "mouse.edge" && (string)x["data"]["mouseId"] == id));
+            Assert.DoesNotContain(rows, x => (string)x["event"] is "mouse.down" or "mouse.up");
+        }
+
+        [Fact]
         public void HookReturnAndBrokenHudSnapshotAreEvidenceOnly()
         {
             var point = new Point(150, 150);

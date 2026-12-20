@@ -192,6 +192,35 @@ namespace CF7Launcher.Diagnostic
             try { return GetForegroundWindow(); } catch { return IntPtr.Zero; }
         }
 
+        // Only for button edges while the session root is foreground. Do not read
+        // external titles, describe external windows or send anything to Flash.
+        internal static object PointerRouting(Point point, IntPtr root)
+        {
+            try
+            {
+                using (FocusTrace.ObserveSnapshot())
+                {
+                    IntPtr hit = WindowFromPoint(point);
+                    IntPtr flash = FlashWindow?.Invoke() ?? IntPtr.Zero;
+                    uint hitThread = GetWindowThreadProcessId(hit, out uint pid);
+                    bool host = pid == (uint)Environment.ProcessId;
+                    return new { hit = hitThread == 0 ? "unknown" : host ? "host" : hit == flash ? "flash" : "other",
+                        hostHit = host ? hit.ToInt64() : 0, owner = PointerThread(root), source = PointerThread(flash) };
+                }
+            }
+            catch { return new { unavailable = "snapshot_failed" }; }
+        }
+
+        private static object PointerThread(IntPtr window)
+        {
+            if (window == IntPtr.Zero) return null;
+            uint thread = GetWindowThreadProcessId(window, out _);
+            var gui = new GuiThreadInfo { size = Marshal.SizeOf<GuiThreadInfo>() };
+            if (thread == 0 || !GetGUIThreadInfo(thread, ref gui)) return null;
+            return new { capture = gui.capture.ToInt64(), menu = gui.menuOwner.ToInt64(),
+                moveSize = gui.moveSize.ToInt64(), flags = gui.flags };
+        }
+
         internal static object At(Point point)
         {
             return At(point, AttributeHudAt(point));

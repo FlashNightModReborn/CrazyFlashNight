@@ -3811,13 +3811,21 @@ namespace CF7Launcher.Guardian
                     var info = Marshal.PtrToStructure<MSLLHOOKSTRUCT>(lParam);
                     var screen = new Point(info.pt.X, info.pt.Y);
                     InputLatencyProbe.ObserveHook(info.time, info.flags);
-                    if (FocusTrace.Enabled && message is (WM_LBUTTONDOWN or WM_LBUTTONUP))
+                    if (FocusTrace.Enabled && message is (WM_LBUTTONDOWN or WM_LBUTTONUP or WM_RBUTTONDOWN or WM_RBUTTONUP))
                     {
                         focusObservedAt = Stopwatch.GetTimestamp();
-                        bool modifierEdge = _modifierOverlay?.IsOpen == true && _owner.IsHandleCreated &&
-                            WindowManager.IsSessionOwnedSource(FocusWindowSnapshot.WindowFromPoint(screen), _owner.Handle);
-                        focusMouseId = FocusTrace.PhysicalEdge(message, screen, info.flags, info.time,
-                            PanelSessionGeneration, modifierEdge);
+                        bool traceRoute = _owner.IsHandleCreated && FocusWindowSnapshot.ForegroundHandle() == _owner.Handle;
+                        if (message is WM_LBUTTONDOWN or WM_LBUTTONUP)
+                        {
+                            bool modifierEdge = _modifierOverlay?.IsOpen == true && _owner.IsHandleCreated &&
+                                WindowManager.IsSessionOwnedSource(FocusWindowSnapshot.WindowFromPoint(screen), _owner.Handle);
+                            focusMouseId = FocusTrace.PhysicalEdge(message, screen, info.flags, info.time,
+                                PanelSessionGeneration, modifierEdge, includeOutsideRoute: traceRoute);
+                        }
+                        else if (traceRoute) focusMouseId = "right.edge." + info.time + "." + message;
+                        if (traceRoute)
+                            FocusTrace.Record("mouse.route_context", new { mouseId=focusMouseId, message, hookTime=info.time,
+                                flags=info.flags, windows=FocusWindowSnapshot.PointerRouting(screen, _owner.Handle) }, focusMouseId);
                     }
 
                     var returnRoute = UserReturnPointerRouter?.Invoke(message, screen, info.mouseData, info.flags, info.time, focusMouseId)
