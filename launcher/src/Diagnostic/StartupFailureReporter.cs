@@ -207,6 +207,7 @@ namespace CF7Launcher.Diagnostic
                 case "flash_start_failed": return "CF7-LAUNCH-FLASH-START";
                 case "socket_connect_timeout": return "CF7-LAUNCH-SOCKET-TIMEOUT";
                 case "handshake_timeout": return "CF7-LAUNCH-HANDSHAKE-TIMEOUT";
+                case "protocol_mismatch": return "CF7-LAUNCH-SETTINGS-PROTOCOL";
                 case "embed_timeout": return "CF7-LAUNCH-EMBED-TIMEOUT";
                 case "game_ready_timeout": return "CF7-LAUNCH-GAME-READY-TIMEOUT";
                 case "scene_initialization_failed": return "CF7-LAUNCH-SCENE-INIT";
@@ -227,6 +228,8 @@ namespace CF7Launcher.Diagnostic
                     return "请关闭残留的 Flash Player 或重复启动的游戏进程后重试；如果仍失败，请把诊断包发给开发组。";
                 case "handshake_timeout":
                     return "Flash 已启动但未完成启动握手。请重试一次；如果持续发生，请验证游戏文件完整性。";
+                case "protocol_mismatch":
+                    return "启动器与游戏文件版本不配套，已阻止载入和保存。请保留现有存档，更新完整配套版本后再启动。";
                 case "embed_timeout":
                     return "Flash 窗口未能嵌入启动器。请重试一次；如果持续发生，请检查是否启用了特殊兼容性/窗口管理工具。";
                 case "scene_initialization_failed":

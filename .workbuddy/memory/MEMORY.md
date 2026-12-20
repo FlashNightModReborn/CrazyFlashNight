@@ -17,7 +17,7 @@
 | 正式 runtime 与授权收口 | [正式发布技能](../../.agents/skills/cf7-formal-runtime-release/SKILL.md)、[关单收口技能](../../.agents/skills/cfn-authorized-release-closeout/SKILL.md) |
 | 跨端会话接班与只读审阅 | [接班审阅技能](../../.agents/skills/cf7-readonly-handoff/SKILL.md) |
 | 研究证据、协作与知识归属 | [研究归属](../../agentsDoc/documentation-governance.md#optional-research-artifacts)、[协作](../../agentsDoc/agent-harness.md)、[记忆治理](../../agentsDoc/documentation-governance.md#agent-memory) |
-| 灼烧光环 DOT 数值 / 千年解包 | [阿蒙光环解包记录](aigis-amon-dot-unpack.md)、[设计与数值](../../docs/魔神阿蒙-灼烧光环dot-设计与数值-2026-12-12.md) |
+| 灼烧光环 DOT 数值 / 千年解包 | [设计与数值](../../docs/魔神阿蒙-灼烧光环dot-设计与数值-2026-12-12.md) |
 
 本入口只提供定位。当前源码、对应合同与当前任务授权共同决定操作范围；历史要求和旧回执不产生新权限。
 单机工具安装、网络配置与会话数据库定位留在平台私有记忆，使用前核对当前环境。

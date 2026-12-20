@@ -650,6 +650,9 @@
 }
 .settings-camera-open { min-height: 26px; padding: 3px 10px; font-size: var(--settings-fs-note); }
 .settings-camera-inline-viewport {
+    /* 镜头预览按外框保持 16:9，短视口由卡片滚动区承接，不挤压画面。 */
+    flex-shrink: 0;
+    box-sizing: border-box;
     position: relative;
     display: grid;
     place-items: center;

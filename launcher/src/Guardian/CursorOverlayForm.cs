@@ -52,6 +52,8 @@ namespace CF7Launcher.Guardian
         // 键盘事件不触发 UpdateCursorPosition → 自动满足"键盘不唤醒"业界惯例。
         // 唤醒延迟：~0 ms（同一 BeginInvoke 内 ShowWindow + 提交）。
         // SW_HIDE 期间该 ULW 不参与 DWM 合成，省一层全屏 layered window α traversal。
+        [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+        internal InputOwnership.SessionInputAuthority AimInput { get; set; }
         private const int IDLE_HIDE_MS = 3000;
         private const int IDLE_CHECK_INTERVAL_MS = 500;
         private long _lastActivityTick;
@@ -93,7 +95,7 @@ namespace CF7Launcher.Guardian
             if (_idleHidden || !_visible) return;
             // unchecked 减法处理 TickCount 49 天溢出（rollover 后差值仍正确）
             int elapsed = unchecked(Environment.TickCount - (int)_lastActivityTick);
-            if (elapsed >= IDLE_HIDE_MS)
+            if (elapsed >= IDLE_HIDE_MS && (AimInput?.TryIdleWorldAim() ?? true))
             {
                 _idleHidden = true;
                 try { ShowWindow(this.Handle, SW_HIDE); } catch { }
@@ -137,6 +139,7 @@ namespace CF7Launcher.Guardian
             // 刷新 activity tick + 从 idle 唤醒。
             _lastActivityTick = Environment.TickCount;
             if (_idleHidden) WakeFromIdle();
+            AimInput?.ObserveCursorPosition(screen);
 
             _screenX = screen.X;
             _screenY = screen.Y;

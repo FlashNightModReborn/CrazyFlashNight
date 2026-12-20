@@ -1040,7 +1040,7 @@
       "finish_requirements": ["锡蒙利Lv16#修罗"],
       "finish_conversation": "$GEM_PK_Cimejes16_FINISH",
       "finish_npc": "迷之盔甲君",
-      "recommended_level": "80-100",
+      "recommended_level": "70-80",
       "restricted_level": 8,
       "deposit": 0,
       "Kdeposit": 0,
@@ -1071,6 +1071,54 @@
 
       "rewards": [
         "经验值#15000000"
+      ],
+
+      "chain": "委托"
+    },
+    {
+      "id": 20073,
+      "title": "阿蒙Lv10",
+      "require_stage_unlock": true,
+      "description": "挑战魔神阿蒙Lv10及其眷属",
+
+      "get_requirements": [-1],
+      "get_conversation": "$GEM_PK_AMON10_GET",
+      "get_npc": "迷之盔甲君",
+
+      "finish_requirements": ["阿蒙Lv10#冒险"],
+      "finish_conversation": "$GEM_PK_AMON10_FINISH",
+      "finish_npc": "迷之盔甲君",
+      "recommended_level": "50",
+      "restricted_level": 8,
+      "deposit": 0,
+      "Kdeposit": 0,
+
+      "rewards": [
+        "经验值#10000000"
+      ],
+
+      "chain": "委托"
+    },
+    {
+      "id": 20074,
+      "title": "阿蒙Lv16",
+      "require_stage_unlock": true,
+      "description": "挑战魔神阿蒙Lv16及其眷属",
+
+      "get_requirements": [-1],
+      "get_conversation": "$GEM_PK_AMON16_GET",
+      "get_npc": "迷之盔甲君",
+
+      "finish_requirements": ["阿蒙Lv16#修罗"],
+      "finish_conversation": "$GEM_PK_AMON16_FINISH",
+      "finish_npc": "迷之盔甲君",
+      "recommended_level": "60-70",
+      "restricted_level": 8,
+      "deposit": 0,
+      "Kdeposit": 0,
+
+      "rewards": [
+        "经验值#27000000"
       ],
 
       "chain": "委托"

@@ -42,7 +42,9 @@ namespace CF7Launcher.Tests.Tasks
             string clear, string objective, bool expected)
         {
             var catalog = Catalog.Value;
-            Assert.Equal(219, catalog.Execution.Count);
+            Assert.Equal(221, catalog.Execution.Count);
+            foreach (var name in new[] { "阿蒙Lv10", "阿蒙Lv16" })
+                Assert.Equal($"data/stages/副本任务/{name}.xml", (string)catalog.Execution[name]["url"]);
             var scope = catalog.Required(new[] { Target });
             Assert.Empty((JArray)scope["chains"]);
             Assert.Equal(new[] { "54" }, ((JObject)scope["tasks"]).Properties().Select(p => p.Name));

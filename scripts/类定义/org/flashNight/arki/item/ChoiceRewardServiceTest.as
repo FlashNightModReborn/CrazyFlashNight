@@ -67,6 +67,7 @@ class org.flashNight.arki.item.ChoiceRewardServiceTest {
         ChoiceRewardService.setPoolsForTests(catalog());
         ItemUseService.setContextValidator(function(panel:String,generation:Number):Object {return {success:panel=="choice.test"&&generation==1,error:"stale_session"};});
         RewardInboxService.resetForTests();
+        var settingsAdmission:Object=org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.begin();
         try {
             sm._configureSaveFlowForTest({saveInFlight:false,flushResult:true,beforeRewardExposure:null});
             _root.物品栏.背包.add(0,BaseItem.create("选择测试礼包",5));
@@ -271,6 +272,7 @@ class org.flashNight.arki.item.ChoiceRewardServiceTest {
             for(var r:Number=0;r<keys.length;r++) _root[keys[r]]=before[keys[r]];
             SkillLoadoutService.testOnlyUseRoot(null);
             RewardInboxService.resetForTests();
+            org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.end(settingsAdmission);
         }
         trace("ChoiceRewardServiceTest Tests Passed: "+passed);
         trace("ChoiceRewardServiceTest Tests Failed: "+failed);

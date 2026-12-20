@@ -10,7 +10,10 @@ module.exports = function run(source, report) {
         if(owner!==root.存档系统 || slot!==root.savePath){owner=root.存档系统;slot=root.savePath;token={};}
         return token;
     }};
-    const globals = {_root:root,_config:[{nodes:[node]}],_nodeIndex:{hp1:{node,meridianId:'m',order:1}},
+    // 现役冲穴按材料扣费。新角色材料为空，绝不能读回旧角色的成功回执。
+    const globals = {Array,_root:root,_config:[{id:'m',nodes:[node],ingredients:[{name:'fixture',share:1}]}],
+        itemPrice:()=>1,ownedItem:()=>0,_costModel:{finalMultiplier:1,progressExponent:1,valuePerCost:1,markup:1},
+        _nodeIndex:{hp1:{node,meridianId:'m',order:1}},
         BONUS_TYPES:['innerPower','hp','mp','defense'],_caps:{innerPower:50,hp:1000,mp:1000,defense:500},
         _cache:{innerPower:0,hp:0,mp:0,defense:0},_raw:{innerPower:0,hp:0,mp:0,defense:0},
         _dirty:true,_lightResults:{hp1:{success:true,applied:true,nodeId:'hp1',savePending:false}},_skillMods:{},
@@ -18,7 +21,7 @@ module.exports = function run(source, report) {
         org:{flashNight:{arki:{unit:{PlayerStatRefreshCoordinator:{production:()=>coordinator}}}}},
         findMissingInfo:() => [],findOrderBlocker:() => null,findMissingValues:() => [],trace(){}};
     const names = ['getLitNodes','isLit','isBonusType','recomputeBonuses','getBonus','getRawBonus',
-        'getCap','buildBonusSnapshot','attachBonuses','copyPending','executeLight','failLight'];
+        'getCap','findMeridian','requirementsFor','missingItems','buildBonusSnapshot','attachBonuses','copyPending','executeLight','failLight'];
     for (const name of ['resetContext','ensureContext','clearContextCache','retryPendingSave','projectionStatus']) {
         if (source.read(FILE).text.includes('function ' + name + '(')) names.push(name);
     }
@@ -27,5 +30,5 @@ module.exports = function run(source, report) {
     root.存档系统 = {};root.savePath = 'B';root._saveExt = {meridians:{v:1,nodes:{}}};
     report('meridian-context-bonus',api.getBonus('hp'),0,50);
     const result = api.executeLight('hp1');
-    report('meridian-context-receipt',result.applied === true ? 'applied' : result.error,'insufficient_funds','applied');
+    report('meridian-context-receipt',result.applied === true ? 'applied' : result.error,'insufficient_items','applied');
 };

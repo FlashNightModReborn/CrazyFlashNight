@@ -20,6 +20,10 @@ var PlayerCopy = (function() {
     def(['timeout', 'client_timeout'], 103, 'warning', '游戏响应超时，还不确定{verb}是否完成；请先查看结果，不要重复操作。');
     def(['delivery_unknown', 'apply_ambiguous', 'result_unknown'], 104, 'warning', '还不确定{verb}是否完成；请先查看结果，不要重复操作。');
     def(['malformed_response', 'invalid_response', 'bad_response'], 105, 'error', '游戏没有正确回应，请刷新后重试。');
+    def(['read_timeout'], 135, 'warning', '读取游戏设置超时，请重新同步。');
+    def(['read_failed'], 136, 'error', '暂时无法读取游戏设置，请重新同步。');
+    def(['audio_preview_unconfirmed'], 137, 'warning', '试听音量尚未确认，请重新同步；也可放弃改动恢复试听。');
+    def(['audio_restore_unconfirmed', 'audio_restore_failed'], 138, 'warning', '试听音量尚未恢复，请重试恢复试听。');
     def(['unsupported_version', 'protocol_mismatch', 'version_mismatch'], 106, 'error', '界面与游戏版本不一致，请重启游戏后再试。');
     def(['unsupported_cmd', 'unsupported_domain', 'unknown_cmd'], 107, 'error', '当前版本不支持这项操作，请重启游戏后再试。');
     def(['busy', 'write_busy', 'write_locked', 'in_progress'], 110, 'warning', '上一项操作还在进行，请稍等。');

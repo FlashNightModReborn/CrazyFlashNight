@@ -395,7 +395,8 @@ foreach ($field in @('artifactSourceHash','producerRecipeHash','toolchainLockHas
         throw "Policy receipt does not match the immutable request: $field"
     }
 }
-foreach ($requiredCheck in @('release-tree-materialized','tracked-tree-readonly','candidate-payload-readonly')) {
+foreach ($requiredCheck in @('release-tree-materialized','tracked-tree-readonly','candidate-payload-readonly',
+        'settings-schema-current','candidate-settings-compatibility')) {
     $matches = @($receipt.checks | Where-Object { [string]$_.name -eq $requiredCheck -and $_.passed -eq $true })
     if ($matches.Count -ne 1) { throw "Policy receipt lacks passed invariant: $requiredCheck" }
 }

@@ -568,6 +568,19 @@ public sealed class PlayerHudVisualTests
     }
 
     [Fact]
+    public void OverflowExperienceClampsOnlyTheGaugePercentage()
+    {
+        var state = new PlayerHudState(); state.Receive(PlayerHudStateTests.Encode(PlayerHudStateTests.Full()),1);
+        var values = state.Snapshot.Vitals with { Level=40, Experience=40000000, ExperienceStart=30075233, ExperienceEnd=33280500 };
+        Assert.Equal("100%",PlayerHudResourceStyle.ExperiencePercent(values));
+        Assert.Equal(40000000,values.Experience);
+        var (earned,required)=PlayerHudResourceStyle.LevelExperience(values);
+        Assert.True(earned>required); // readout retains the authoritative overflow for accounting
+        Assert.Contains("9924767",PlayerHudResourceStyle.ExperienceReadout(values));
+        Assert.Equal("--",PlayerHudResourceStyle.ExperiencePercent(values with {ExperienceEnd=values.ExperienceStart}));
+    }
+
+    [Fact]
     public void PoiseRiskNotchesRemainDistinctWithoutChangingTheBufferGrid()
     {
         RunOnSta(() =>
@@ -1213,6 +1226,65 @@ public sealed class PlayerHudVisualTests
                 }
                 preview.Save(Path.Combine(folder,"hud-wristblade-"+width+".png"),ImageFormat.Png);
             }
+        });
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void PlayerHudTooltipsStayInTooltipBandRegardlessOfRegistrationOrder(bool registerMainWidgetsAfterRuntime)
+    {
+        RunOnSta(()=>
+        {
+            string root=FindRoot();
+            RuntimeFontCatalog.Configure(root);
+            using var owner=new Form {ClientSize=new Size(1024,576)};
+            using var anchor=new Panel {Dock=DockStyle.Fill};owner.Controls.Add(anchor);owner.CreateControl();anchor.CreateControl();
+            using var main=new NativeHudOverlay(owner,anchor);
+            using var icons=new CF7Launcher.Guardian.Hud.Loot.LootIconCatalog(Path.Combine(root,"launcher","web","icons"));
+            var toast=new CF7Launcher.Guardian.Hud.ToastWidget(anchor);
+            var loot=new CF7Launcher.Guardian.Hud.Loot.LootFeedWidget(anchor,icons);
+            var notch=new CF7Launcher.Guardian.Hud.NotchWidget(anchor,new CF7Launcher.Guardian.FpsRingBuffer(60),root,()=>{},()=>{},()=>{},_=>{});
+            var nativeTooltip=new CF7Launcher.Guardian.Hud.Tooltip.NativeTooltipWidget(anchor,icons);
+            var npcMenu=new CF7Launcher.Guardian.Hud.NpcMenuWidget(anchor);
+            var guidance=new CF7Launcher.Guardian.Hud.Guidance.NativeGuidanceWidget(anchor,
+                CF7Launcher.Guardian.Hud.Guidance.GuidanceCatalog.FromJson(File.ReadAllText(Path.Combine(root,"launcher","data","guidance-catalog.json"))));
+            var dialogue=new CF7Launcher.Guardian.Hud.Dialogue.NativeDialogueWidget(anchor);
+            var mainWidgets=new CF7Launcher.Guardian.Hud.INativeHudWidget[]{toast,loot,notch,nativeTooltip,npcMenu,guidance,dialogue};
+
+            if(!registerMainWidgetsAfterRuntime)
+                foreach(var w in mainWidgets)main.AddWidget(w);
+
+            var controller=new PlayerHudController(_=>true,()=>true,action=>action());
+            using var resources=PlayerInfoSplitSurface.CreateLive(owner,anchor,controller.State);
+            var runtime=new PlayerHudRuntime(owner,anchor,resources,controller,Path.Combine(root,"launcher","web","icons"),main);
+
+            if(registerMainWidgetsAfterRuntime)
+                foreach(var w in mainWidgets)main.AddWidget(w);
+
+            var widgetsField=typeof(NativeHudOverlay).GetField("_widgets",BindingFlags.Instance|BindingFlags.NonPublic);
+            var mainList=(List<CF7Launcher.Guardian.Hud.INativeHudWidget>)widgetsField.GetValue(main);
+            var bottom=(NativeHudOverlay)typeof(PlayerHudRuntime).GetField("_bottom",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(runtime);
+            var buffs=(NativeHudOverlay)typeof(PlayerHudRuntime).GetField("_buffs",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(runtime);
+            var bottomList=(List<CF7Launcher.Guardian.Hud.INativeHudWidget>)widgetsField.GetValue(bottom);
+            var buffsList=(List<CF7Launcher.Guardian.Hud.INativeHudWidget>)widgetsField.GetValue(buffs);
+            var resTooltip=((PlayerHudResourceTooltip)typeof(PlayerHudRuntime).GetField("_resourceTooltip",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(runtime)).Widget;
+            var buffTooltip=((PlayerHudResourceTooltip)typeof(PlayerHudRuntime).GetField("_buffTooltip",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(runtime)).Widget;
+
+            Assert.DoesNotContain(resTooltip,bottomList);
+            Assert.DoesNotContain(buffTooltip,buffsList);
+            int resIdx=mainList.IndexOf(resTooltip);
+            int buffIdx=mainList.IndexOf(buffTooltip);
+            Assert.True(resIdx>=0 && buffIdx>=0);
+            Assert.True(resIdx>mainList.IndexOf(toast) && resIdx>mainList.IndexOf(loot) && resIdx>mainList.IndexOf(notch) && resIdx>mainList.IndexOf(nativeTooltip));
+            Assert.True(buffIdx>mainList.IndexOf(toast) && buffIdx>mainList.IndexOf(loot) && buffIdx>mainList.IndexOf(notch) && buffIdx>mainList.IndexOf(nativeTooltip));
+            Assert.True(resIdx<mainList.IndexOf(npcMenu) && resIdx<mainList.IndexOf(guidance) && resIdx<mainList.IndexOf(dialogue));
+            Assert.True(buffIdx<mainList.IndexOf(npcMenu) && buffIdx<mainList.IndexOf(guidance) && buffIdx<mainList.IndexOf(dialogue));
+
+            runtime.Dispose();
+            Assert.DoesNotContain(resTooltip,mainList);
+            Assert.DoesNotContain(buffTooltip,mainList);
+            resources.BeginShutdown().GetAwaiter().GetResult();
         });
     }
 }

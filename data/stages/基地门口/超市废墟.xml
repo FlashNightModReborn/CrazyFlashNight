@@ -132,7 +132,7 @@
                 <Name>$PC</Name>
                 <Title>$PC_TITLE</Title>
                 <Char>$PC_CHAR#严肃</Char>
-                <Text>先解决掉这个家伙先！</Text>
+                <Text>里面有动静，先解决掉出来的家伙！</Text>
             </Dialogue>
             <Guidance>引导-打开箱子</Guidance>
         </Event>
@@ -146,8 +146,7 @@
                         <Interval>100</Interval>
                         <Quantity>1</Quantity>
                         <Level>1</Level>
-                        <x>715</x>
-                        <y>334</y>
+                        <SpawnIndex>right</SpawnIndex>
                         <spritename>主角-男</spritename>
                         <Name>盗贼</Name>
                         <IsHostile>true</IsHostile>

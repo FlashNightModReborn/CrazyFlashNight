@@ -5,7 +5,7 @@
   <!-- orphan="true" = XML present in LIBRARY/ but not in DOMDocument <Include>; 
        Flash IDE library panel cannot see it but .swf compile may still expose linkage -->
 
-  <!-- 6152 unique assets -->
+  <!-- 6167 unique assets -->
   <asset id="(劣质)蓝色刀光" swf="flashswf/arts/new/雾人整合特效.swf" symbolName="尚未整理/(劣质)蓝色刀光/(劣质)蓝色刀光" />
   <asset id="0" swf="flashswf/arts/new/3XD的素材.swf" symbolName="1主武器/一部分武器/武器部分/mk23/MK23手枪" />
   <asset id="1" swf="flashswf/arts/new/3XD的素材.swf" symbolName="1主武器/一部分武器1/武器本体/PKM战术版/元件 16" />
@@ -1272,6 +1272,7 @@
   <asset id="图标-冷兵器中加成项链" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="项链相关/图标-冷兵器中加成项链" />
   <asset id="图标-冷兵器大加成项链" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="项链相关/图标-冷兵器大加成项链" />
   <asset id="图标-冷兵器小加成项链" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="项链相关/图标-冷兵器小加成项链" />
+  <asset id="图标-冷兵器搓招开关" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="技能相关/图标-冷兵器搓招开关" />
   <asset id="图标-冷抗性药剂" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="消耗道具相关/0.回复增益类相关/图标-冷抗性药剂" />
   <asset id="图标-净化药剂" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="消耗道具相关/图标-净化药剂" />
   <asset id="图标-凤嘴刀" swf="flashswf/arts/new/雾人装备调整.swf" symbolName="1.冷兵器/长柄/13.凤嘴刀/图标-凤嘴刀" />
@@ -1360,6 +1361,10 @@
   <asset id="图标-合金腿甲" swf="flashswf/arts/things切割.swf" symbolName="防具/合金套/图标-合金腿甲" />
   <asset id="图标-合金鞋" swf="flashswf/arts/things切割.swf" symbolName="防具/合金套/图标-合金鞋" />
   <asset id="图标-吉他喷火器" swf="flashswf/arts/new/fs配置素材.swf" symbolName="吉他喷火/图标-吉他喷火器" />
+  <asset id="图标-后射" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="技能相关/图标-后射" />
+  <asset id="图标-后撤步" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="技能相关/图标-后撤步" />
+  <asset id="图标-后撩上射" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="技能相关/图标-后撩上射" />
+  <asset id="图标-后跳射击" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="技能相关/图标-后跳射击" />
   <asset id="图标-呕吐蛙挂坠" swf="flashswf/arts/new/伊恩的素材.swf" symbolName="混沌系列素材包/图标-呕吐蛙挂坠" />
   <asset id="图标-周波剑棍" swf="flashswf/arts/new/偷吃屑鱼坟头贡品.swf" symbolName="图标/周波剑棍图标" />
   <asset id="图标-周波匕首" swf="flashswf/arts/new/偷吃屑鱼坟头贡品.swf" symbolName="图标/图标-周波匕首" />
@@ -1382,6 +1387,7 @@
   <asset id="图标-噤默面具" swf="flashswf/arts/new/雾人装备调整.swf" symbolName="3.防具/11.噤默套装/图标-噤默面具" />
   <asset id="图标-四锥剑" swf="flashswf/arts/new/雾人装备调整.swf" symbolName="1.冷兵器/锐器/古风锐器/图标-四锥剑" />
   <asset id="图标-四阶复合防御组件" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="材料相关/图标-四阶复合防御组件" />
+  <asset id="图标-回旋踢" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="技能相关/图标-回旋踢" />
   <asset id="图标-回馈大礼包" swf="flashswf/arts/things.swf" symbolName="消耗道具相关/4.礼包类/图标-回馈大礼包" />
   <asset id="图标-国庆纪念币" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="材料相关/图标-国庆纪念币" />
   <asset id="图标-国风双剑" swf="flashswf/arts/new/黑猫的猫窝.swf" symbolName="武器/冷兵器/双刀系武器/双持大剑/图标-国风双剑" />
@@ -1413,6 +1419,7 @@
   <asset id="图标-复活币" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="消耗道具相关/图标-复活币" />
   <asset id="图标-复瞳赤枭" swf="flashswf/arts/new/雾人装备调整.swf" symbolName="1.冷兵器/长柄/32.紫钢镰刀/图标-复瞳赤枭" />
   <asset id="图标-复镕望远热感仪" swf="flashswf/arts/things.swf" symbolName="待整理防具相关汇总/图标-复镕望远热感仪" />
+  <asset id="图标-多重打击" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="技能相关/图标-多重打击" />
   <asset id="图标-夜刃青霓刀" swf="flashswf/arts/new/公共素材位2.swf" symbolName="2.参考武器-冷兵/夜刃青霓系列/图标-夜刃青霓刀" />
   <asset id="图标-夜刃青霓锥" swf="flashswf/arts/new/公共素材位2.swf" symbolName="2.参考武器-冷兵/夜刃青霓系列/图标-夜刃青霓锥" />
   <asset id="图标-夜莺" swf="flashswf/arts/new/公共素材位2.swf" symbolName="1.参考武器-枪械/夜莺/图标-夜莺" />
@@ -1586,6 +1593,7 @@
   <asset id="图标-挂环指槽板" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="材料相关/图标-挂环指槽板" />
   <asset id="图标-指令意志" swf="flashswf/arts/new/雾人装备调整.swf" symbolName="1.冷兵器/重锐器/指令意志/图标-指令意志" />
   <asset id="图标-指骨撑架" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="材料相关/图标-指骨撑架" />
+  <asset id="图标-换弹打击" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="技能相关/图标-换弹打击" />
   <asset id="图标-接触者精修" swf="flashswf/arts/new/无名氏的宝库.swf" symbolName="装备/主线项链/接触者精修" />
   <asset id="图标-摇滚公园乐器研究报告" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="情报物品相关/图标-摇滚公园乐器研究报告" />
   <asset id="图标-摇滚公园通关证明" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="情报物品相关/图标-摇滚公园通关证明" />
@@ -1721,6 +1729,7 @@
   <asset id="图标-沙漠军装裤" swf="flashswf/arts/things.swf" symbolName="待整理防具相关汇总/图标-沙漠军装裤" />
   <asset id="图标-沙茶酱" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="食材相关/图标-沙茶酱" />
   <asset id="图标-沧蓝陨铁手炮" swf="flashswf/arts/new/3XD的素材.swf" symbolName="2副武器/沧蓝陨铁手炮/图标-沧蓝陨铁手炮" />
+  <asset id="图标-波动拳" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="技能相关/图标-波动拳" />
   <asset id="图标-波抗性药剂" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="消耗道具相关/0.回复增益类相关/图标-波抗性药剂" />
   <asset id="图标-洋葱" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="食材相关/图标-洋葱" />
   <asset id="图标-流星枪" swf="flashswf/arts/new/乔恩.swf" symbolName="冷兵器/流星枪/图标-流星枪" />
@@ -1785,6 +1794,7 @@
   <asset id="图标-烹饪" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="技能相关/图标-烹饪" />
   <asset id="图标-烹饪指南" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="食材相关/图标-烹饪指南" />
   <asset id="图标-燃烧弹" swf="flashswf/arts/原版素材库-子弹.swf" symbolName="手雷/燃烧弹/图标-燃烧弹" />
+  <asset id="图标-燃烧指节" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="技能相关/图标-燃烧指节" />
   <asset id="图标-燕归沉" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="材料相关/图标-燕归沉" />
   <asset id="图标-爆炎蒸汽" swf="flashswf/arts/new/雾人装备调整.swf" symbolName="2.热兵器/爆炎蒸汽/图标-爆炎蒸汽" />
   <asset id="图标-爆炸僵尸样本" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="材料相关/图标-爆炸僵尸样本" />
@@ -1908,6 +1918,7 @@
   <asset id="图标-眼Di Sword (Real boot) " swf="flashswf/arts/new/伊恩的素材.swf" symbolName="混沌系列素材包/disword/眼disword/Symbol 18" />
   <asset id="图标-眼Di Sword (未Real boot) " swf="flashswf/arts/new/伊恩的素材.swf" symbolName="混沌系列素材包/disword/眼disword/图标-眼Di Sword (Real boot) " />
   <asset id="图标-瞬步斩" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="技能相关/Symbol 4673" />
+  <asset id="图标-瞬踢追射" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="技能相关/图标-瞬踢追射" />
   <asset id="图标-矢量偏转枪盾" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="材料相关/图标-矢量偏转枪盾" />
   <asset id="图标-知识灯塔风雨飘摇" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="情报物品相关/图标-知识灯塔风雨飘摇" />
   <asset id="图标-矩辉启明刃" swf="flashswf/arts/new/fs配置素材.swf" symbolName="矩辉启明刃/图标-矩辉启明刃" />
@@ -1955,6 +1966,7 @@
   <asset id="图标-空手中加成项链" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="项链相关/图标-空手中加成项链" />
   <asset id="图标-空手大加成项链" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="项链相关/图标-空手大加成项链" />
   <asset id="图标-空手小加成项链" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="项链相关/图标-空手小加成项链" />
+  <asset id="图标-空手搓招开关" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="技能相关/图标-空手搓招开关" />
   <asset id="图标-空间斩" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="技能相关/图标-空间斩" />
   <asset id="图标-穿刺LS06" swf="flashswf/arts/things切割.swf" symbolName="手枪/穿刺&amp;LS06/图标-穿刺LS06" />
   <asset id="图标-穿刺QBZ95" swf="flashswf/arts/things.swf" symbolName="1.枪械相关/长枪/图标-穿刺QBZ95" />
@@ -2015,6 +2027,7 @@
   <asset id="图标-肾上腺素" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="消耗道具相关/0.回复增益类相关/图标-肾上腺素" />
   <asset id="图标-背摔" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="技能相关/Symbol 4652" />
   <asset id="图标-胡萝卜" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="食材相关/图标-胡萝卜" />
+  <asset id="图标-能量喷泉" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="技能相关/图标-能量喷泉" />
   <asset id="图标-能量干扰盾" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="材料相关/图标-能量干扰盾" />
   <asset id="图标-能量抗性药剂" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="消耗道具相关/0.回复增益类相关/图标-能量抗性药剂" />
   <asset id="图标-能量电池" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="消耗道具相关/1.弹药相关/图标-能量电池" />
@@ -2113,6 +2126,7 @@
   <asset id="图标-试作型原种共生手套" swf="flashswf/arts/new/偷吃屑鱼坟头贡品.swf" />
   <asset id="图标-试作型原种共生鞋" swf="flashswf/arts/new/偷吃屑鱼坟头贡品.swf" />
   <asset id="图标-试验材料" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="材料相关/图标-试验材料" />
+  <asset id="图标-诛杀步" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="技能相关/图标-诛杀步" />
   <asset id="图标-诛神剑" swf="flashswf/arts/things切割.swf" symbolName="冷兵/锐器-重/诛神剑/图标-诛神剑" />
   <asset id="图标-诛神头盔" swf="flashswf/arts/things.swf" symbolName="0.防具相关/诛神套装/图标-诛神头盔" />
   <asset id="图标-诛神战鞋" swf="flashswf/arts/things.swf" symbolName="0.防具相关/诛神套装/图标-诛神战鞋" />
@@ -2191,6 +2205,7 @@
   <asset id="图标-远古诛神胸甲" swf="flashswf/arts/things.swf" symbolName="0.防具相关/远古诛神/图标-远古诛神胸甲" />
   <asset id="图标-远古诛神腿甲" swf="flashswf/arts/things.swf" symbolName="0.防具相关/远古诛神/图标-远古诛神腿甲" />
   <asset id="图标-远古诛神项链" swf="flashswf/arts/things.swf" symbolName="0.防具相关/远古诛神/图标-远古诛神项链" />
+  <asset id="图标-连环踢" swf="flashswf/arts/素材库-物品技能图标.swf" symbolName="技能相关/图标-连环踢" />
   <asset id="图标-追月弩" swf="flashswf/arts/things切割.swf" symbolName="长枪/追月弩/图标-追月弩" />
   <asset id="图标-追月连弩" swf="flashswf/arts/new/黑洞军工.swf" symbolName="长枪/追月弩/图标-追月连弩" />
   <asset id="图标-追猎射击" swf="flashswf/arts/new/蓝环章鱼烧.swf" symbolName="C.武器以及装备/图标/图标-追猎射击" />
@@ -6790,4 +6805,8 @@
     <source swf="flashswf/arts/new/素材库-诺亚新敌人.swf" symbolName="地狱三头/1.特效文件夹/06.青蓝色系/雷电电/雷电电" />
     <source swf="flashswf/arts/new/雾人整合特效.swf" symbolName="1.特效文件夹/06.青蓝色系/雷电电/雷电电" />
   </conflict>
+  <asset id="持枪容器-长枪" swf="flashswf/arts/things0.swf" symbolName="CFN107/持枪容器-长枪" />
+  <asset id="持枪容器-手枪" swf="flashswf/arts/things0.swf" symbolName="CFN107/持枪容器-手枪" />
+  <asset id="持枪容器-手枪2" swf="flashswf/arts/things0.swf" symbolName="CFN107/持枪容器-手枪2" />
+  <asset id="持枪容器-双枪" swf="flashswf/arts/things0.swf" symbolName="CFN107/持枪容器-双枪" />
 </assetSourceMap>

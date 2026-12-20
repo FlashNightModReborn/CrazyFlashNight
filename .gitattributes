@@ -459,3 +459,15 @@ launcher/app.manifest text eol=lf
 /scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as text eol=lf
 /scripts/类定义/org/flashNight/arki/scene/StageManager.as text eol=lf
 /scripts/类定义/org/flashNight/arki/scene/BattleDoorRuntimeTest.as text eol=lf
+
+# CFN-107 generated profiles, recipes and evidence keep the same bytes on Windows.
+/tools/cfn-107/** text eol=lf
+/docs/reports/CFN-107/** text eol=lf
+/scripts/类定义/org/flashNight/arki/unit/Action/Shoot/PlayerGunPoseProfile.as text eol=lf
+/scripts/类定义/org/flashNight/arki/unit/Action/Shoot/GunReloadData.as text eol=lf
+/scripts/test-runners/cfn-107/** text eol=lf
+/scripts/test-runners/gun-pose-contract/** text eol=lf
+/scripts/run-gun-pose-contract-tests.ps1 text eol=lf
+/flashswf/arts/new/cowboy_utils/build_long_gun_author_guides.py text eol=lf
+/flashswf/arts/new/cowboy_utils/build_long_gun_pose_table.ps1 text eol=lf
+/flashswf/arts/new/cowboy_utils/long_gun_author_guides.manifest.json text eol=lf

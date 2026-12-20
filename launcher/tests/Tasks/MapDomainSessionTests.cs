@@ -479,6 +479,42 @@ namespace CF7Launcher.Tests.Tasks
             feedTask.ClearLiveDefeatedUnits();
             Assert.Empty(feedTask.GetLiveDefeatedUnitKeys());
         }
+        [Fact]
+        public void RemainingStageNamesAreCapabilityGatedNormalizedAndProjected()
+        {
+            Assert.True(content.Bootstrap.Value<bool>("supportsRemainingStages"));
+
+            var omitted = content.NormalizeFacts(Facts());
+            Assert.Null(omitted["remainingStageNames"]);
+            var omittedProjection = content.Project(omitted);
+            Assert.Empty((JArray)omittedProjection["snapshot"]["activeTaskStageNames"]);
+
+            var raw = Facts();
+            raw["remainingStageNames"] = new JArray("新手练习场", "超市废墟", "新手练习场");
+            var normalized = content.NormalizeFacts(raw);
+            Assert.Equal(new[] { "新手练习场", "超市废墟" }, ((JArray)normalized["remainingStageNames"]).Select(x => (string)x).ToArray());
+            var projected = content.Project(normalized);
+            Assert.Equal(new[] { "新手练习场", "超市废墟" }, ((JArray)projected["snapshot"]["activeTaskStageNames"]).Select(x => (string)x).ToArray());
+            var forAs2 = content.ForAs2(projected, normalized, new JArray());
+            Assert.Equal(new[] { "新手练习场", "超市废墟" }, ((JArray)forAs2["snapshot"]["activeTaskStageNames"]).Select(x => (string)x).ToArray());
+
+            // 任务仍在 activeOrder 且未 deliverable（例如已通关但缺提交物品）时，AS2 报空数组不得被静态 finish_requirements 覆写。
+            var cleared = Facts();
+            cleared["activeOrder"] = new JArray("1");
+            cleared["deliverableIds"] = new JArray();
+            cleared["remainingStageNames"] = new JArray();
+            var tasksWithStage = (JObject)content.Catalog.Tasks.DeepClone();
+            tasksWithStage["1"]["finish_requirements"] = new JArray("超市废墟#冒险");
+            var clearedProjection = MapDomainService.Project(content.Definition, content.NormalizeFacts(cleared), tasksWithStage, World());
+            Assert.Empty((JArray)clearedProjection["snapshot"]["activeTaskStageNames"]);
+
+            var invalidType = Facts(); invalidType["remainingStageNames"] = "新手练习场";
+            Assert.Throws<InvalidDataException>(() => content.NormalizeFacts(invalidType));
+            var invalidEmpty = Facts(); invalidEmpty["remainingStageNames"] = new JArray("");
+            Assert.Throws<InvalidDataException>(() => content.NormalizeFacts(invalidEmpty));
+            var invalidControl = Facts(); invalidControl["remainingStageNames"] = new JArray("超市\n废墟");
+            Assert.Throws<InvalidDataException>(() => content.NormalizeFacts(invalidControl));
+        }
         public void Dispose()
         {
             // task_sync 会写进程级槽位上下文（对话覆盖层据此定位）：清掉，不外溢到其他用例。

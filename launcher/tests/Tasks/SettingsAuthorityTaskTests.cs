@@ -63,11 +63,13 @@ namespace CF7Launcher.Tests.Tasks
             internal JObject ApplyPayload()
             {
                 var vector=SettingsCanonicalTests.Vector();
+                vector.settings["levelUpPolicy"]="immediate";
                 return new JObject { ["v"]=1,["keySchemaVersion"]=2,["expectedRevision"]=7,["settings"]=vector.settings,["keys"]=vector.keys };
             }
-            internal void Reply(JObject request,string command,bool confirmed,bool applied=true,long? revisionOverride=null)
+            internal void Reply(JObject request,string command,bool confirmed,bool applied=true,long? revisionOverride=null,Action<JObject> mutate=null)
             {
                 var vector=SettingsCanonicalTests.Vector();
+                vector.settings["levelUpPolicy"]="immediate";
                 bool target=command is "apply" or "save" or "reconcile";
                 string token=target ? (string)request["operationToken"] : "base.fixture";
                 var response=SettingsV2ResponseTests.SaveResponse();
@@ -98,7 +100,7 @@ namespace CF7Launcher.Tests.Tasks
                         ["challengeMode"]=false,["modeLabel"]="standard",["cheatHelp"]=new JArray(),["previewActive"]=false,["keyMigrationNotice"]="",
                         ["forceControls"]=new JObject { ["returnBaseAvailable"]=false,["tryReviveAvailable"]=false,["resurrectionRestricted"]=false } };
                 }
-                Task.HandleFlashResponse(response,null);
+                mutate?.Invoke(response);Task.HandleFlashResponse(response,null);
             }
             public void Dispose() { Task.Dispose();Task.DrainAuthorityIoForTests().GetAwaiter().GetResult();Journal.Dispose(); }
         }
@@ -155,7 +157,7 @@ namespace CF7Launcher.Tests.Tasks
                 h.Reply(h.LastFlash(),"save",i==2);await h.Drain();
             }
             Assert.Equal(0,h.Task.RetainedAuthorityCallsForTests);
-            Assert.Single(h.Flash.Where(m=>(string)m["action"]=="settingsApply"));
+            Assert.Single(h.Flash,m=>(string)m["action"]=="settingsApply");
             long sequence=(long)h.Record()["sequence"];
             h.Reply(apply,"apply",false);await h.Drain();
             Assert.Equal(sequence,(long)h.Record()["sequence"]);
@@ -199,6 +201,100 @@ namespace CF7Launcher.Tests.Tasks
             Assert.Equal("Confirmed",(string)h.Record()["rootOperationState"]);
             await h.Snapshot("web.control.ack");
             Assert.Equal("allowed",(string)h.Web.ToArray().Last()["writeAdmission"]);
+        }
+        [Theory]
+        [InlineData("shape","malformed_response")]
+        [InlineData("version","protocol_mismatch")]
+        [InlineData("context","context_changed")]
+        [InlineData("legacy_live","malformed_response")]
+        public async Task RejectedSnapshotCannotInventASaveOrAnOperationQuery(string fault,string error)
+        {
+            using var h=new Harness();h.Request("snapshot",new JObject { ["v"]=1 },"web.bad.read");
+            h.Reply(h.LastFlash(),"snapshot",false,mutate:response=> {
+                if(fault=="shape")response["state"]["durable"]="false";
+                else if(fault=="version")response["v"]=3;
+                else if(fault=="context")response["contextId"]="ctx.foreign";
+                else ((JObject)response["snapshot"]["settings"]).Remove("levelUpPolicy");
+            });await h.Drain();
+            var failed=h.Web.ToArray().Last();
+            Assert.Equal(error,(string)failed["error"]);Assert.False((bool)failed["requiresReconcile"]);
+            Assert.Equal("blocked_by_context",(string)failed["writeAdmission"]);Assert.False((bool)failed["reconcileAvailable"]);
+            Assert.Equal(JTokenType.Null,failed["state"].Type);Assert.Equal(JTokenType.Null,failed["snapshot"].Type);
+            Assert.Equal("none",(string)failed["outcome"]["applyState"]);Assert.Null(h.Record());Assert.False(h.Task.HasUnresolvedAuthority);
+            Assert.DoesNotContain(h.Flash,m=>(string)m["action"]=="settingsAuthorityGate");
+            await h.Snapshot("web.retry.read");Assert.Equal("allowed",(string)h.Web.ToArray().Last()["writeAdmission"]);
+        }
+        [Fact] public async Task SnapshotTransportFailureAndTimeoutAreReadFailuresWithNoJournal()
+        {
+            using var h=new Harness(timeout:30);h.SendResult=false;
+            h.Request("snapshot",new JObject { ["v"]=1 },"web.read.send");await h.Drain();
+            Assert.Equal("read_failed",(string)h.Web.ToArray().Last()["error"]);
+            h.SendResult=true;h.Request("snapshot",new JObject { ["v"]=1 },"web.read.timeout");
+            for(int i=0;i<100 && h.Web.Count<2;i++)await System.Threading.Tasks.Task.Delay(10);
+            var timedOut=h.Web.ToArray().Last();Assert.Equal("web.read.timeout",(string)timedOut["callId"]);
+            Assert.Equal("read_timeout",(string)timedOut["error"]);Assert.False((bool)timedOut["requiresReconcile"]);
+            Assert.False((bool)timedOut["reconcileAvailable"]);Assert.Null(h.Record());Assert.False(h.Task.HasUnresolvedAuthority);
+        }
+        [Fact] public async Task UnavailableReadContextDoesNotBecomeAPersistenceOperation()
+        {
+            using var h=new Harness();h.Request("snapshot",new JObject { ["v"]=1 },"web.unavailable");
+            h.Reply(h.LastFlash(),"snapshot",false,mutate:response=> {
+                response["success"]=false;response["requiresReconcile"]=true;response["writeAdmission"]="blocked_by_context";
+                response["state"]=JValue.CreateNull();response["snapshot"]=JValue.CreateNull();
+                response["outcome"]["error"]="settings_authority_unavailable";response["warnings"]=new JArray("current_authority_unavailable");
+            });await h.Drain();
+            var failed=h.Web.ToArray().Last();Assert.False((bool)failed["requiresReconcile"]);
+            Assert.False((bool)failed["reconcileAvailable"]);Assert.False(h.Task.HasUnresolvedAuthority);Assert.Null(h.Record());
+            await h.Snapshot("web.available");Assert.Equal("allowed",(string)h.Web.ToArray().Last()["writeAdmission"]);
+        }
+        [Fact] public async Task AColdLegacyPayloadCannotBecomeANewLiveWriteIntent()
+        {
+            using var h=new Harness();await h.Snapshot();var payload=h.ApplyPayload();
+            ((JObject)payload["settings"]).Remove("levelUpPolicy");int sent=h.Flash.Count;
+            h.Request("apply",payload,"web.legacy.apply");await h.Drain();
+            Assert.Equal(sent,h.Flash.Count);Assert.Null(h.Record());Assert.False(h.Task.HasUnresolvedAuthority);
+            Assert.Equal("invalid_settings",(string)h.Web.ToArray().Last()["error"]);
+        }
+        [Fact] public async Task FailedReadAndReopenRetainTheOriginalUnknownOperationForExactQuery()
+        {
+            using var h=new Harness();await h.Snapshot();h.SendResult=false;
+            h.Request("apply",h.ApplyPayload(),"web.unknown");await h.Drain();h.SendResult=true;
+            var root=h.Record();long sequence=(long)root["sequence"];
+            h.Task.BindPanelInstance("settings.B");h.Request("snapshot",new JObject { ["v"]=1 },"web.failed.reopen");
+            h.Reply(h.LastFlash(),"snapshot",false,mutate:r=>r["state"]["durable"]="false");await h.Drain();
+            var failed=h.Web.ToArray().Last();Assert.True((bool)failed["requiresReconcile"]);Assert.True((bool)failed["reconcileAvailable"]);
+            Assert.Equal("blocked_by_operation",(string)failed["writeAdmission"]);Assert.Equal(sequence,(long)h.Record()["sequence"]);
+            await h.Snapshot("web.reopened");var fresh=h.Web.ToArray().Last();
+            Assert.True((bool)fresh["reconcileAvailable"]);Assert.True((bool)fresh["requiresReconcile"]);
+            Assert.Equal("none",(string)fresh["outcome"]["applyState"]);
+            h.Request("reconcile",new JObject { ["v"]=1 },"web.exact.query");
+            Assert.Equal((string)root["operationToken"],(string)h.LastFlash()["operationToken"]);
+            h.Reply(h.LastFlash(),"reconcile",true);await h.Drain();Assert.Equal("Confirmed",(string)h.Record()["rootOperationState"]);
+        }
+        [Theory][InlineData("preview","audio_preview_unconfirmed")][InlineData("cancel","audio_restore_unconfirmed")]
+        public async Task AudioLeaseFailuresKeepExplicitRecoveryWithoutCreatingAPersistentIntent(string command,string error)
+        {
+            using var h=new Harness();await h.Snapshot();h.SendResult=false;
+            var payload=new JObject { ["v"]=1 };
+            if(command=="preview") { payload["globalVolume"]=50;payload["bgmVolume"]=40;payload["sample"]="none"; }
+            h.Request(command,payload,"web.audio.failed");await h.Drain();
+            var failed=h.Web.ToArray().Last();Assert.Equal(error,(string)failed["error"]);
+            Assert.False((bool)failed["requiresReconcile"]);Assert.False((bool)failed["reconcileAvailable"]);
+            Assert.Null(h.Record());Assert.False(h.Task.HasUnresolvedAuthority);
+            Assert.DoesNotContain(h.Flash,m=>(string)m["action"]=="settingsAuthorityGate");
+        }
+        [Fact] public async Task BadProtocolAfterDispatchStillMeansUnknownWriteAndCannotEraseItsJournal()
+        {
+            using var h=new Harness();await h.Snapshot();h.Request("apply",h.ApplyPayload(),"web.dispatched");await h.Drain();
+            h.Reply(h.LastFlash(),"apply",true,mutate:r=>r["v"]=3);await h.Drain();
+            Assert.Equal("Unknown",(string)h.Record()["rootOperationState"]);
+            var failed=h.Web.ToArray().Last();Assert.Equal("delivery_unknown",(string)failed["error"]);Assert.True((bool)failed["requiresReconcile"]);
+            Assert.True((bool)failed["reconcileAvailable"]);Assert.Equal("hold",(string)h.LastFlash()["admission"]);
+            long sequence=(long)h.Record()["sequence"];
+            h.Request("reconcile",new JObject { ["v"]=1 },"web.bad.query");
+            h.Reply(h.LastFlash(),"reconcile",true,mutate:r=>r["state"]["durable"]="true");await h.Drain();
+            Assert.Equal(sequence,(long)h.Record()["sequence"]);Assert.True(h.Task.HasUnresolvedAuthority);
+            Assert.Equal("malformed_response",(string)h.Web.ToArray().Last()["error"]);
         }
     }
 }

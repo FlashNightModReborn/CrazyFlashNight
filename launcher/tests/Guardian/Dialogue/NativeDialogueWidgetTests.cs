@@ -1652,5 +1652,268 @@ namespace CF7Launcher.Tests.Guardian
                 Assert.NotEqual(dollL.Portrait, staticL.Portrait);
             }
         }
+
+        private static bool RegionsDiffer(Bitmap a, Bitmap b, Rectangle rect)
+        {
+            Rectangle r = Rectangle.Intersect(rect, new Rectangle(0, 0, Math.Min(a.Width, b.Width), Math.Min(a.Height, b.Height)));
+            for (int y = r.Top; y < r.Bottom; y++)
+            {
+                for (int x = r.Left; x < r.Right; x++)
+                {
+                    if (a.GetPixel(x, y) != b.GetPixel(x, y)) return true;
+                }
+            }
+            return false;
+        }
+
+        [Fact]
+        public void HeaderName_ShortName_PreservesOriginalPlacement()
+        {
+            Vp vp = new Vp(1024, 576);
+            using (NativeDialogueWidget w = MakeWidget(vp))
+            {
+                NativeDialogueWidget.HeaderPlacement hp = w.ComputeHeaderPlacementForTest("Blue", "测试称号");
+                Assert.Equal(1, hp.Name.LineCount);
+                Assert.InRange(hp.Name.OriginX, DialogueUiSkin.NameX - 0.01f, DialogueUiSkin.NameX + 0.01f);
+                Assert.InRange(hp.Name.ClipStageWidth, DialogueUiSkin.NameW - 0.01f, DialogueUiSkin.NameW + 0.01f);
+                Assert.InRange(hp.Name.FitScale, 0.9999f, 1.0001f);
+                Assert.InRange(hp.Title.OriginX, DialogueUiSkin.TitleX - 0.01f, DialogueUiSkin.TitleX + 0.01f);
+                Assert.InRange(hp.Title.FitScale, 0.9999f, 1.0001f);
+            }
+        }
+
+        [Fact]
+        public void HeaderName_Issue482_11CharName_NotTruncatedAndNoOverlap()
+        {
+            Vp vp = new Vp(1024, 576);
+            const string fullName = "女角色随意测试1218";
+            const string prefixName = "女角色随意测试121";
+            using (NativeDialogueWidget w = MakeWidget(vp))
+            {
+                NativeDialogueWidget.HeaderPlacement hp = w.ComputeHeaderPlacementForTest(fullName, "测试称号");
+                Assert.Equal(1, hp.Name.LineCount);
+                Assert.True(hp.Name.NaturalLocalWidth * hp.Name.FitScale <= hp.Name.ClipStageWidth);
+                Assert.True(hp.Name.OriginX + hp.Name.ClipStageWidth <= NativeDialogueWidget.NAME_STRIP_RIGHT_MAX + 0.1f);
+                Assert.True(hp.Title.OriginX >= hp.Name.OriginX + hp.Name.ClipStageWidth + NativeDialogueWidget.HEADER_MIN_GAP - 0.1f);
+
+                using (Bitmap bFull = new Bitmap(1024, 576))
+                using (Bitmap bPrefix = new Bitmap(1024, 576))
+                {
+                    w.ShowFrame(Frame(rev: 1, name: prefixName, portrait: ""));
+                    using (Graphics g1 = Graphics.FromImage(bPrefix)) w.Paint(g1, 1f, new Point(0, 0));
+
+                    w.ShowFrame(Frame(rev: 2, name: fullName, portrait: ""));
+                    using (Graphics g2 = Graphics.FromImage(bFull)) w.Paint(g2, 1f, new Point(0, 0));
+
+                    // 验证末尾 '8' 确实被绘制出来，而非被原 224px 文本框截断
+                    Assert.True(RegionsDiffer(bPrefix, bFull, new Rectangle(320, 404, 80, 36)),
+                        "trailing character '8' was clipped out of header name area");
+                }
+            }
+        }
+
+        [Fact]
+        public void HeaderName_Max15FullWidthChars_FitsInsideDarkStripWithoutOverlap()
+        {
+            Vp vp = new Vp(1024, 576);
+            const string name15 = "一二三四五六七八九十甲乙丙丁戊";
+            const string name14 = "一二三四五六七八九十甲乙丙丁";
+            using (NativeDialogueWidget w = MakeWidget(vp))
+            {
+                NativeDialogueWidget.HeaderPlacement hp = w.ComputeHeaderPlacementForTest(name15, "测试称号");
+                Assert.Equal(1, hp.Name.LineCount);
+                Assert.True(hp.Name.NaturalLocalWidth * hp.Name.FitScale <= hp.Name.ClipStageWidth);
+                Assert.True(hp.Name.FitScale >= NativeDialogueWidget.HEADER_MIN_FIT_SCALE);
+                Assert.True(hp.Name.OriginX + hp.Name.ClipStageWidth <= NativeDialogueWidget.NAME_STRIP_RIGHT_MAX + 0.1f);
+                Assert.True(hp.Title.OriginX >= hp.Name.OriginX + hp.Name.ClipStageWidth + NativeDialogueWidget.HEADER_MIN_GAP - 0.1f);
+                Assert.True(hp.Title.OriginX + hp.Title.ClipStageWidth <= NativeDialogueWidget.TITLE_STRIP_RIGHT_MAX + 0.1f);
+
+                using (Bitmap b14 = new Bitmap(1024, 576))
+                using (Bitmap b15 = new Bitmap(1024, 576))
+                {
+                    w.ShowFrame(Frame(rev: 1, name: name14, portrait: ""));
+                    using (Graphics g1 = Graphics.FromImage(b14)) w.Paint(g1, 1f, new Point(0, 0));
+
+                    w.ShowFrame(Frame(rev: 2, name: name15, portrait: ""));
+                    using (Graphics g2 = Graphics.FromImage(b15)) w.Paint(g2, 1f, new Point(0, 0));
+
+                    Assert.True(RegionsDiffer(b14, b15, new Rectangle(109, 404, 355, 36)),
+                        "15th full-width character rendered identically to 14-char prefix");
+                }
+            }
+        }
+
+        [Fact]
+        public void HeaderName_LongName_EmptyTitle_StillSafe()
+        {
+            Vp vp = new Vp(1024, 576);
+            using (NativeDialogueWidget w = MakeWidget(vp))
+            {
+                NativeDialogueWidget.HeaderPlacement hp1 = w.ComputeHeaderPlacementForTest("女角色随意测试1218", "");
+                Assert.Equal(1, hp1.Name.LineCount);
+                Assert.Equal(0, hp1.Title.LineCount);
+
+                NativeDialogueWidget.HeaderPlacement hp2 = w.ComputeHeaderPlacementForTest(null, "测试称号");
+                Assert.Equal(0, hp2.Name.LineCount);
+                Assert.Equal(1, hp2.Title.LineCount);
+                Assert.InRange(hp2.Title.OriginX, DialogueUiSkin.TitleX - 0.01f, DialogueUiSkin.TitleX + 0.01f);
+
+                using (Bitmap bmp = new Bitmap(1024, 576))
+                using (Graphics g = Graphics.FromImage(bmp))
+                {
+                    w.ShowFrame(new NativeDialogueFrame
+                    {
+                        RequestId = "nd:nulls",
+                        SceneId = "s",
+                        Revision = 1,
+                        Name = "一二三四五六七八九十甲乙丙丁戊",
+                        Title = null,
+                        Text = "测试"
+                    });
+                    w.Paint(g, 1f, new Point(0, 0));
+                }
+            }
+        }
+
+        [Fact]
+        public void FastForward_HoldEnter_AdvancesAfterHoldDelayAndStopsOnRelease()
+        {
+            long now = 1000;
+            Vp vp = new Vp(1024, 576);
+            var verbs = new List<string>();
+            using (NativeDialogueWidget w = MakeWidget(vp))
+            {
+                w.TypingClock = () => now;
+                w.InputRequested = (f, v) => verbs.Add(v);
+                w.ShowFrame(Frame(rev: 1, text: "一二三四五六"));
+                FinishTyping(w);
+                Assert.False(w.WantsAnimationTick);
+                Assert.Equal(NativeDialogueWidget.HINT_DEFAULT, w.HintTextForTest);
+
+                w.SetFastForwardHeld(true);
+                Assert.True(w.FastForwardHeldForTest);
+                Assert.False(w.FastForwardActiveForTest);
+                Assert.True(w.WantsAnimationTick);
+
+                now += NativeDialogueWidget.FAST_FORWARD_HOLD_DELAY_MS - 1;
+                w.Tick(16);
+                Assert.Empty(verbs);
+                Assert.False(w.FastForwardActiveForTest);
+
+                now += 1;
+                w.Tick(16);
+                Assert.True(w.FastForwardActiveForTest);
+                Assert.Equal(NativeDialogueWidget.HINT_FAST_FORWARD, w.HintTextForTest);
+                Assert.Equal(new[] { "advance" }, verbs);
+
+                // 模拟下一句打字未完成：恢复默认打字速率后，第一次快进节拍补全打字，第二次节拍推进下一句
+                w.TypingIntervalMs = NativeDialogueWidget.DEFAULT_CHAR_MS;
+                w.ShowFrame(Frame(rev: 2, text: "下一句文本内容"));
+                Assert.True(w.FastForwardHeldForTest);
+                Assert.True(w.FastForwardActiveForTest);
+
+                now += NativeDialogueWidget.FAST_FORWARD_STEP_MS;
+                w.Tick(16);
+                Assert.True(w.TypingCompleteForTest);
+                Assert.Single(verbs);
+
+                now += NativeDialogueWidget.FAST_FORWARD_STEP_MS;
+                w.Tick(16);
+                Assert.Equal(new[] { "advance", "advance" }, verbs);
+
+                // 松手后停止快进并恢复提示与动画状态
+                w.SetFastForwardHeld(false);
+                Assert.False(w.FastForwardHeldForTest);
+                Assert.False(w.FastForwardActiveForTest);
+                Assert.Equal(NativeDialogueWidget.HINT_DEFAULT, w.HintTextForTest);
+                Assert.False(w.WantsAnimationTick);
+
+                now += NativeDialogueWidget.FAST_FORWARD_STEP_MS * 4;
+                w.Tick(16);
+                Assert.Equal(2, verbs.Count);
+            }
+        }
+
+        [Fact]
+        public void FastForward_AutoStops_OnBlockedChoice_Placeholder_Suppression_AndNewSession()
+        {
+            long now = 5000;
+            bool blocked = false;
+            Vp vp = new Vp(1024, 576);
+            using (NativeDialogueWidget w = MakeWidget(vp))
+            {
+                w.TypingClock = () => now;
+                w.FastForwardBlocked = () => blocked;
+                w.ShowFrame(Frame(rev: 1, text: "普通对白"));
+                w.SetFastForwardHeld(true);
+                Assert.True(w.FastForwardHeldForTest);
+
+                // 外部停闸（选项按钮/输入聚焦）→ 立刻停止
+                blocked = true;
+                now += 300;
+                w.Tick(16);
+                Assert.False(w.FastForwardHeldForTest);
+                Assert.False(w.FastForwardActiveForTest);
+                blocked = false;
+
+                // 占位行 → 立刻停止且提示切为仅 Esc
+                w.SetFastForwardHeld(true);
+                Assert.True(w.FastForwardHeldForTest);
+                var placeholder = Frame(rev: 2, text: "思索中");
+                placeholder.IsPlaceholder = true;
+                w.ShowFrame(placeholder);
+                Assert.False(w.FastForwardHeldForTest);
+                Assert.False(w.FastForwardActiveForTest);
+                Assert.Equal(NativeDialogueWidget.HINT_PLACEHOLDER, w.HintTextForTest);
+
+                // 宿主压隐 → 立刻停止
+                w.ShowFrame(Frame(rev: 3, text: "恢复对白"));
+                w.SetFastForwardHeld(true);
+                w.SetHostSuppressed(true);
+                Assert.False(w.FastForwardHeldForTest);
+                w.SetHostSuppressed(false);
+
+                // 切换新会话 → 立刻停止
+                w.SetFastForwardHeld(true);
+                w.ShowFrame(Frame(req: "nd:2", rev: 1, text: "新会话"));
+                Assert.False(w.FastForwardHeldForTest);
+                Assert.False(w.FastForwardActiveForTest);
+            }
+        }
+
+        [Fact]
+        public void HintFooter_RenderedInPanelBottomRight()
+        {
+            long now = 100;
+            Vp vp = new Vp(1024, 576);
+            using (NativeDialogueWidget w = MakeWidget(vp))
+            {
+                w.TypingClock = () => now;
+                w.ShowFrame(Frame(rev: 1, portrait: ""));
+                Rectangle hintBand = new Rectangle(680, 561, 206, 15);
+                using (Bitmap bDefault = new Bitmap(1024, 576))
+                using (Bitmap bFast = new Bitmap(1024, 576))
+                using (Bitmap bPlaceholder = new Bitmap(1024, 576))
+                {
+                    using (Graphics g1 = Graphics.FromImage(bDefault)) w.Paint(g1, 1f, new Point(0, 0));
+
+                    w.SetFastForwardHeld(true);
+                    now += NativeDialogueWidget.FAST_FORWARD_HOLD_DELAY_MS;
+                    w.Tick(16);
+                    Assert.True(w.FastForwardActiveForTest);
+                    using (Graphics g2 = Graphics.FromImage(bFast)) w.Paint(g2, 1f, new Point(0, 0));
+
+                    var placeholder = Frame(rev: 2, text: "思索中", portrait: "");
+                    placeholder.IsPlaceholder = true;
+                    w.ShowFrame(placeholder);
+                    using (Graphics g3 = Graphics.FromImage(bPlaceholder)) w.Paint(g3, 1f, new Point(0, 0));
+
+                    Assert.True(RegionsDiffer(bDefault, bFast, hintBand),
+                        "hint footer did not visually update when entering fast-forward state");
+                    Assert.True(RegionsDiffer(bDefault, bPlaceholder, hintBand),
+                        "hint footer did not visually update on placeholder line");
+                }
+            }
+        }
     }
 }

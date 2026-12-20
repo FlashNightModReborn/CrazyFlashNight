@@ -108,19 +108,13 @@ class org.flashNight.arki.task.TaskRewardCommit {
     private static function applyGrowth():Boolean {
         if (!RewardStashStore.whole(Number(_root.等级)) || !RewardStashStore.whole(Number(_root.经验值))
                 || !RewardStashStore.whole(Number(_root.技能点数))) return false;
-        var limit:Number = Number(_root.等级限制);
-        if (isNaN(limit)) return true;
-        while (_root.等级 < limit) {
-            var required:Number = Number(_root.根据等级得升级所需经验(_root.等级));
-            if (!RewardStashStore.whole(required) || required < 1) return false;
-            if (_root.经验值 < required) break;
-            var next:Number = Number(_root.等级) + 1;
-            var points:Number = Number(_root.根据等级计算获得技能点(next));
-            if (!RewardStashStore.whole(points) || !RewardStashStore.whole(Number(_root.技能点数) + points)) return false;
-            _root.等级 = next;
-            _root.技能点数 += points;
-        }
-        _root.身价 = _root.基础身价值 * _root.等级;
+        var plan:Object = org.flashNight.arki.unit.PlayerGrowthRules.plan(Number(_root.经验值), false);
+        if (plan == null || !RewardStashStore.whole(Number(_root.技能点数) + plan.skillPoints)) return false;
+        var worth:Number = Number(_root.基础身价值) * plan.level;
+        if (!isFinite(worth) || worth < 0) return false;
+        _root.等级 = plan.level;
+        _root.技能点数 = Number(_root.技能点数) + plan.skillPoints;
+        _root.身价 = worth;
         return true;
     }
 

@@ -11,6 +11,7 @@ $taskFocusedRun = @{
         'scripts/类定义/org/flashNight/arki/task/TaskPanelService.as'
         'scripts/类定义/org/flashNight/arki/task/TaskRewardCommit.as'
         'scripts/类定义/org/flashNight/arki/task/TaskUtil.as'
+        'scripts/引擎/引擎_lsy_基建系统.as'
         'scripts/通信/通信_鸡蛋_任务系统.as'
         'scripts/类定义/org/flashNight/arki/item/ItemUtil.as'
         'scripts/类定义/org/flashNight/arki/map/MapDomainBridge.as'
@@ -19,10 +20,10 @@ $taskFocusedRun = @{
         'scripts/类定义/JSON.as'
     )
     ExpectedTracePatterns = @(
-        '(?m)^TaskPanelServiceTest Tests Passed: 28\r?$'
+        '(?m)^TaskPanelServiceTest Tests Passed: 34\r?$'
         '(?m)^TaskPanelServiceTest Tests Failed: 0\r?$'
     )
-    SuccessSummary = 'TaskPanelServiceTest 28/28'
+    SuccessSummary = 'TaskPanelServiceTest 34/34'
     TimeoutSeconds = $TimeoutSeconds
     SkipCompile = $SkipCompile
 }

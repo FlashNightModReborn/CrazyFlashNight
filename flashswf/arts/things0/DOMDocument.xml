@@ -116,7 +116,8 @@
           <DOMFolderItem name="重复项目文件夹" itemID="66b9eabe-00000ca4"/>
           <DOMFolderItem name="主角动画层" itemID="66577cd4-00002e52"/>
           <DOMFolderItem name="主角肢体素材" itemID="68c8295d-0000091e"/>
-     </folders>
+    <DOMFolderItem name="CFN107" itemID="6cfd0107-00000002"/>
+  </folders>
      <media>
           <DOMSoundItem name="音效/armorfoley.wav" itemID="66abac42-00000443" sourceExternalFilepath="../../../SteamLibrary/steamapps/common/CRAZYFLASHER7StandAloneStarter/resources/flashswf/arts/未命名-1/LIBRARY/音效/armorfoley.wav" sourceLastImported="1722526777" href="音效/armorfoley.wav" soundDataHRef="M 96 1767715906.dat" format="44kHz 16bit Mono" sampleCount="22050" exportFormat="5" exportBits="17"/>
           <DOMSoundItem name="sound/BERSERK ON.wav" itemID="67ee296b-00000733" sourceExternalFilepath="../../../SteamLibrary/steamapps/common/steam/steamapps/common/CRAZYFLASHER7StandAloneStarter/重制版/github/CrazyFlashNight/flashswf/arts/things0/LIBRARY/sound/BERSERK ON.wav" sourceLastImported="1743616370" externalFileSize="2840844" href="sound/BERSERK ON.wav" soundDataHRef="M 107 1743661368.dat" format="44kHz 16bit Stereo" sampleCount="710010" exportFormat="5" exportBits="17"/>
@@ -2895,7 +2896,12 @@
           <Include href="主角肢体素材/左手.xml" loadImmediate="false" itemID="697b650c-00002f19" lastModified="1770119895"/>
           <Include href="主角肢体素材/左手臂.xml" loadImmediate="false" itemID="697b650d-00002fa6" lastModified="1758557090"/>
           <Include href="主角肢体素材/左下臂.xml" loadImmediate="false" itemID="697b650d-00002f97" lastModified="1770119899"/>
-     </symbols>
+    <Include href="CFN107/持枪容器-长枪.xml" itemID="6cfd0107-39553825"/>
+    <Include href="CFN107/持枪容器-手枪.xml" itemID="6cfd0107-f855f348"/>
+    <Include href="CFN107/持枪容器-手枪2.xml" itemID="6cfd0107-1e8f8757"/>
+    <Include href="CFN107/持枪容器-双枪.xml" itemID="6cfd0107-66ecf92d"/>
+    <Include href="CFN107/ReloadSounds.xml" itemID="6cfd0107-00000001"/>
+  </symbols>
      <timelines>
           <DOMTimeline name="Scene 1" guides='&lt;guidelines&gt;&lt;guideline direction="h"&gt;465&lt;/guideline&gt;&lt;guideline direction="v"&gt;338&lt;/guideline&gt;&lt;guideline direction="v"&gt;220&lt;/guideline&gt;&lt;/guidelines&gt;'>
                <layers>

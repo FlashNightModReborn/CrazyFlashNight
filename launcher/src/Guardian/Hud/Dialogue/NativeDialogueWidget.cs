@@ -61,8 +61,36 @@ namespace CF7Launcher.Guardian.Hud.Dialogue
         internal const float LINE_HEIGHT_EM = 1.2f;
         /// <summary>文本域局部内边距（Flash 文本域左 2px 惯例；顶部 1px）。</summary>
         internal const float TEXT_INSET_LOCAL = 2f;
+        /// <summary>深色高条斜切前可用右界（1024×576 逻辑 x；斜切起于 463.7）。</summary>
+        internal const float NAME_STRIP_RIGHT_MAX = 460f;
+        /// <summary>深色称号低条右界（1024×576 逻辑 x；低条止于 787.8，远避关闭钮 841.6）。</summary>
+        internal const float TITLE_STRIP_RIGHT_MAX = 780f;
+        internal const float HEADER_MIN_GAP = 8f;
+        internal const float HEADER_MIN_FIT_SCALE = 0.5f;
         /// <summary>打字节拍（ms/字）。</summary>
         internal const int DEFAULT_CHAR_MS = 24;
+        /// <summary>长按 Enter 触发连续快进前的延迟与单步节拍（ms）。</summary>
+        internal const int FAST_FORWARD_HOLD_DELAY_MS = 260;
+        internal const int FAST_FORWARD_STEP_MS = 75;
+        internal const float HINT_FONT_SIZE = 11f;
+        internal const string HINT_DEFAULT = "Enter 长按快进 · Esc 跳过整段";
+        internal const string HINT_FAST_FORWARD = "快进中 (Enter) · Esc 跳过整段";
+        internal const string HINT_PLACEHOLDER = "Esc 跳过整段";
+
+        internal struct HeaderFieldPlacement
+        {
+            internal float OriginX;
+            internal float ClipStageWidth;
+            internal float NaturalLocalWidth;
+            internal float FitScale;
+            internal int LineCount;
+        }
+
+        internal struct HeaderPlacement
+        {
+            internal HeaderFieldPlacement Name;
+            internal HeaderFieldPlacement Title;
+        }
 
         // 命中 zone：显式动作区分，Down/Up 必须同 zone 同修订才生效。
         internal const int ZONE_NONE = 0;
@@ -103,6 +131,13 @@ namespace CF7Launcher.Guardian.Hud.Dialogue
         private long _placeholderNextToggleMs;
         internal bool PlaceholderWideDotsForTest { get { lock (_gate) return _placeholderWideDots; } }
 
+        // 长按 Enter 快进状态（由 KeyboardHook 首次按下与释放边沿驱动，widget 自身计时）。
+        private bool _fastForwardHeld;
+        private bool _fastForwardActive;
+        private long _fastForwardNextAtMs;
+        /// <summary>外部安全停闸探针（如插话输入框持焦点、选项按钮展开、输入被禁）。</summary>
+        internal Func<bool> FastForwardBlocked;
+
         // 手势（Down 绑定身份+zone；Up 校验）
         private bool _gestureArmed;
         private string _gestureRequestId;
@@ -137,7 +172,7 @@ namespace CF7Launcher.Guardian.Hud.Dialogue
         private int _sceneScaledW, _sceneScaledH;
 
         // 字体/测量（UI 线程懒建；字段局部字号固定，与 viewport 无关）
-        private Font _fontName, _fontTitle, _fontBody;
+        private Font _fontName, _fontTitle, _fontBody, _fontHint;
         private Bitmap _measureBmp;
         private Graphics _measureG;
         private StringFormat _typoFormat;
@@ -298,6 +333,11 @@ namespace CF7Launcher.Guardian.Hud.Dialogue
                 DisarmGestureLocked();
                 _closeHover = false;
                 _dragHover = false;
+                if (newSession || frame.IsPlaceholder)
+                {
+                    _fastForwardHeld = false;
+                    _fastForwardActive = false;
+                }
                 AdoptTypingBaselineLocked();
                 boundsChanged = BoundsChanged(before, SnapshotBoundsLocked());
             }
@@ -380,6 +420,8 @@ namespace CF7Launcher.Guardian.Hud.Dialogue
                     DisarmGestureLocked();
                     _closeHover = false;
                     _dragHover = false;
+                    _fastForwardHeld = false;
+                    _fastForwardActive = false;
                 }
                 boundsChanged = BoundsChanged(before, SnapshotBoundsLocked());
             }
@@ -418,13 +460,70 @@ namespace CF7Launcher.Guardian.Hud.Dialogue
         public bool TryClose()
         {
             NativeDialogueFrame f;
+            bool animChanged;
+            bool repaint;
             lock (_gate)
             {
                 f = _frame;
                 if (f == null || _suppressed || _disposed) return false;
+                repaint = _fastForwardActive;
+                _fastForwardHeld = false;
+                _fastForwardActive = false;
+                animChanged = UpdateAnimLocked();
             }
+            if (repaint) FireRepaint();
+            if (animChanged) FireAnimChanged();
             FireInput(f, "close");
             return true;
+        }
+
+        /// <summary>设置 Enter 长按快进状态；释放或遇到停闸自动复位。resumeChained=true 用于连续串联对话免重等首拍延迟。</summary>
+        internal void SetFastForwardHeld(bool held, bool resumeChained = false)
+        {
+            bool repaint = false;
+            bool animChanged;
+            lock (_gate)
+            {
+                if (held)
+                {
+                    if (_frame == null || _suppressed || _disposed || _frame.IsPlaceholder) return;
+                    if (resumeChained)
+                    {
+                        _fastForwardHeld = true;
+                        if (!_fastForwardActive) repaint = true;
+                        _fastForwardActive = true;
+                        _fastForwardNextAtMs = TypingClock() + FAST_FORWARD_STEP_MS;
+                    }
+                    else if (!_fastForwardHeld)
+                    {
+                        _fastForwardHeld = true;
+                        _fastForwardActive = false;
+                        _fastForwardNextAtMs = TypingClock() + FAST_FORWARD_HOLD_DELAY_MS;
+                    }
+                }
+                else
+                {
+                    if (!_fastForwardHeld && !_fastForwardActive) return;
+                    _fastForwardHeld = false;
+                    repaint = _fastForwardActive;
+                    _fastForwardActive = false;
+                }
+                animChanged = UpdateAnimLocked();
+            }
+            if (repaint) FireRepaint();
+            if (animChanged) FireAnimChanged();
+        }
+
+        private bool IsFastForwardBlocked()
+        {
+            Func<bool> probe = FastForwardBlocked;
+            if (probe == null) return false;
+            try { return probe(); }
+            catch (Exception ex)
+            {
+                LogManager.Log("[NativeDialogue] fast-forward gate: " + ex.Message);
+                return true;
+            }
         }
 
         /// <summary>
@@ -764,10 +863,19 @@ namespace CF7Launcher.Guardian.Hud.Dialogue
                     break;
                 case MouseEventKind.Down:
                     if (e.Button != MouseButtons.Left) break;
+                    bool ffRepaint = false;
+                    bool ffAnimChanged = false;
                     lock (_gate)
                     {
                         // 身份+落点同锁读取：armed 绑定的是 Down 瞬间的真实帧。
                         if (_frame == null || _suppressed || _disposed) break;
+                        if (_fastForwardHeld || _fastForwardActive)
+                        {
+                            ffRepaint = _fastForwardActive;
+                            _fastForwardHeld = false;
+                            _fastForwardActive = false;
+                            ffAnimChanged = UpdateAnimLocked();
+                        }
                         int zone = ZoneAtLocked(new Point(e.X, e.Y));
                         if (zone == ZONE_NONE) { DisarmGestureLocked(); break; }
                         _gestureArmed = true;
@@ -781,6 +889,8 @@ namespace CF7Launcher.Guardian.Hud.Dialogue
                             _dragGrabDY = _dragDY;
                         }
                     }
+                    if (ffRepaint) FireRepaint();
+                    if (ffAnimChanged) FireAnimChanged();
                     break;
                 case MouseEventKind.Up:
                     if (e.Button == MouseButtons.Left)
@@ -820,6 +930,8 @@ namespace CF7Launcher.Guardian.Hud.Dialogue
             if (deltaMs <= 0) return;
             bool repaint = false;
             bool animChanged = false;
+            bool checkFastForward;
+            bool shouldAdvance = false;
             lock (_gate)
             {
                 if (_frame == null || _suppressed || _disposed) return;
@@ -827,6 +939,12 @@ namespace CF7Launcher.Guardian.Hud.Dialogue
                 {
                     // 所有占位文案（默认「思索中」/ stage 文案 / 终端 ui_hint）统一轮换末尾省略号；
                     // 文案自身带不带点都补，括号位置由各条最长形态定死。
+                    if (_fastForwardHeld || _fastForwardActive)
+                    {
+                        _fastForwardHeld = false;
+                        _fastForwardActive = false;
+                        repaint = true;
+                    }
                     long now = TypingClock();
                     if (now >= _placeholderNextToggleMs)
                     {
@@ -834,6 +952,7 @@ namespace CF7Launcher.Guardian.Hud.Dialogue
                         _placeholderNextToggleMs = now + 480;
                         repaint = true;
                     }
+                    checkFastForward = false;
                     animChanged = UpdateAnimLocked();
                 }
                 else
@@ -842,11 +961,44 @@ namespace CF7Launcher.Guardian.Hud.Dialogue
                     _typingTickElapsedMs += deltaMs;
                     repaint = CatchUpTypingLocked();
                     CheckTypingCompletedLocked();
+                    checkFastForward = _fastForwardHeld;
                     animChanged = UpdateAnimLocked();
+                }
+            }
+            if (checkFastForward)
+            {
+                bool blocked = IsFastForwardBlocked();
+                lock (_gate)
+                {
+                    if (_frame == null || _suppressed || _disposed || _frame.IsPlaceholder || blocked)
+                    {
+                        if (_fastForwardHeld || _fastForwardActive)
+                        {
+                            if (_fastForwardActive) repaint = true;
+                            _fastForwardHeld = false;
+                            _fastForwardActive = false;
+                        }
+                    }
+                    else if (_fastForwardHeld)
+                    {
+                        long now = TypingClock();
+                        if (now >= _fastForwardNextAtMs)
+                        {
+                            if (!_fastForwardActive)
+                            {
+                                _fastForwardActive = true;
+                                repaint = true;
+                            }
+                            _fastForwardNextAtMs = now + FAST_FORWARD_STEP_MS;
+                            shouldAdvance = true;
+                        }
+                    }
+                    if (UpdateAnimLocked()) animChanged = true;
                 }
             }
             if (repaint) FireRepaint();
             FireTypingFinishedPending();
+            if (shouldAdvance) TryAdvance();
             if (animChanged) FireAnimChanged();
         }
 
@@ -883,6 +1035,7 @@ namespace CF7Launcher.Guardian.Hud.Dialogue
                     PaintNameTitle(g, f, L);
                     if (f.IsPlaceholder) PaintPlaceholderBody(g, L);
                     else PaintBody(g, L);
+                    PaintHintFooter(g, f, L);
                 }
                 finally { g.Restore(state); }
             }
@@ -1009,13 +1162,16 @@ namespace CF7Launcher.Guardian.Hud.Dialogue
             }
         }
 
-        /// <summary>名/称号保留字段位置与高度，字形等比绘制，clip 到原字段与头条带。</summary>
+        /// <summary>名/称号单行自适应：短名保持原字段位置与大小，超宽名向深色高条展宽并微缩，称号顺推右移，clip 到各自可用带与头条。</summary>
         private void PaintNameTitle(Graphics g, NativeDialogueFrame f, Layout L)
         {
             if (_skin == null) return;
             EnsureMeasureLocked();
-            DrawFieldText(g, L, _skin.Name, _fontName, f.Name);
-            DrawFieldText(g, L, _skin.Title, _fontTitle, f.Title);
+            NativeDialogueTextLayout.Line nameLine;
+            NativeDialogueTextLayout.Line titleLine;
+            HeaderPlacement hp = ComputeHeaderPlacementLocked(f.Name, f.Title, out nameLine, out titleLine);
+            DrawHeaderFieldText(g, L, _skin.Name, _fontName, nameLine, hp.Name);
+            DrawHeaderFieldText(g, L, _skin.Title, _fontTitle, titleLine, hp.Title);
         }
 
         /// <summary>按 ARGB 取共享画刷（懒建缓存，Dispose 统一释放）；
@@ -1031,38 +1187,119 @@ namespace CF7Launcher.Guardian.Hud.Dialogue
             return b;
         }
 
-        private void DrawFieldText(Graphics g, Layout L, DialogueUiSkin.FieldSpec fs,
-            Font font, string text)
+        private NativeDialogueTextLayout.Line GetHeaderLineLocked(DialogueUiSkin.FieldSpec fs,
+            Font font, string text, out int lineCount)
         {
-            if (fs == null || font == null || string.IsNullOrEmpty(text)) return;
+            lineCount = 0;
+            if (fs == null || font == null || string.IsNullOrEmpty(text)) return null;
+            Tuple<string, NativeDialogueTextLayout.Plan> cached;
+            if (!_headerPlans.TryGetValue(fs.Id, out cached) || cached.Item1 != text)
+            {
+                // html=false（人物名字）：原文直排，标签按字面渲染不剥离；单行量宽不做硬折行截断。
+                cached = Tuple.Create(text, NativeDialogueTextLayout.Build(text, int.MaxValue,
+                    run => MeasureTextRun(run, font),
+                    fs.Color, fs.Html, fs.Indent, deferLines: true));
+                _headerPlans[fs.Id] = cached;
+            }
+            NativeDialogueTextLayout.Plan plan = cached.Item2;
+            plan.PrepareLine(int.MaxValue);
+            lineCount = plan.Lines.Count;
+            if (lineCount == 0) return null;
+            return plan.GetDrawableLine(0);
+        }
+
+        private static HeaderFieldPlacement FitSingleLineField(float originX, float textScale,
+            float baseStageW, float maxStageW, float naturalLocalW, int lineCount)
+        {
+            float scale = Math.Max(0.0001f, textScale);
+            float baseContentW = Math.Max(1f, baseStageW / scale - TEXT_INSET_LOCAL * 2);
+            float maxContentW = Math.Max(baseContentW, maxStageW / scale - TEXT_INSET_LOCAL * 2);
+            float fitScale = 1f;
+            float clipStageW = Math.Min(baseStageW, maxStageW);
+            if (naturalLocalW > maxContentW)
+            {
+                fitScale = Math.Max(HEADER_MIN_FIT_SCALE, maxContentW / naturalLocalW);
+                clipStageW = maxStageW;
+            }
+            else if (naturalLocalW > baseContentW)
+            {
+                clipStageW = Math.Min(maxStageW, (naturalLocalW + TEXT_INSET_LOCAL * 2) * scale);
+            }
+            return new HeaderFieldPlacement
+            {
+                OriginX = originX,
+                ClipStageWidth = clipStageW,
+                NaturalLocalWidth = naturalLocalW,
+                FitScale = fitScale,
+                LineCount = lineCount
+            };
+        }
+
+        private HeaderPlacement ComputeHeaderPlacementLocked(string name, string title,
+            out NativeDialogueTextLayout.Line nameLine, out NativeDialogueTextLayout.Line titleLine)
+        {
+            HeaderPlacement hp = new HeaderPlacement();
+            nameLine = null;
+            titleLine = null;
+            if (_skin == null) return hp;
+
+            DialogueUiSkin.FieldSpec nameFs = _skin.Name;
+            float nameVisualRightX = nameFs != null ? nameFs.Stage.Right : 0f;
+            if (nameFs != null)
+            {
+                int nameLines;
+                nameLine = GetHeaderLineLocked(nameFs, _fontName, name, out nameLines);
+                float nameOriginX = (float)nameFs.Matrix.Tx;
+                float baseNameStageW = nameFs.Stage.Width;
+                float maxNameStageW = Math.Max(baseNameStageW, NAME_STRIP_RIGHT_MAX - nameOriginX);
+                float naturalNameW = nameLine != null ? nameLine.WidthF : 0f;
+                hp.Name = FitSingleLineField(nameOriginX, nameFs.TextScale,
+                    baseNameStageW, maxNameStageW, naturalNameW, nameLines);
+                if (!string.IsNullOrEmpty(name))
+                    nameVisualRightX = Math.Max(nameFs.Stage.Right, hp.Name.OriginX + hp.Name.ClipStageWidth);
+            }
+
+            DialogueUiSkin.FieldSpec titleFs = _skin.Title;
+            if (titleFs != null)
+            {
+                int titleLines;
+                titleLine = GetHeaderLineLocked(titleFs, _fontTitle, title, out titleLines);
+                float defaultTitleX = (float)titleFs.Matrix.Tx;
+                float gap = nameFs != null ? Math.Max(HEADER_MIN_GAP, defaultTitleX - nameFs.Stage.Right) : HEADER_MIN_GAP;
+                float titleOriginX = (!string.IsNullOrEmpty(name) && nameFs != null && nameVisualRightX > nameFs.Stage.Right)
+                    ? Math.Max(defaultTitleX, nameVisualRightX + gap)
+                    : defaultTitleX;
+                float titleRightLimit = Math.Max(defaultTitleX + titleFs.Stage.Width, TITLE_STRIP_RIGHT_MAX);
+                float maxTitleStageW = Math.Max(1f, titleRightLimit - titleOriginX);
+                float baseTitleStageW = Math.Min(titleFs.Stage.Width, maxTitleStageW);
+                float naturalTitleW = titleLine != null ? titleLine.WidthF : 0f;
+                hp.Title = FitSingleLineField(titleOriginX, titleFs.TextScale,
+                    baseTitleStageW, maxTitleStageW, naturalTitleW, titleLines);
+            }
+
+            return hp;
+        }
+
+        private void DrawHeaderFieldText(Graphics g, Layout L, DialogueUiSkin.FieldSpec fs,
+            Font font, NativeDialogueTextLayout.Line line, HeaderFieldPlacement placement)
+        {
+            if (fs == null || font == null || line == null) return;
             if (fs.Matrix.A == 0 || fs.Matrix.D == 0) return;
             GraphicsState st = g.Save();
             try
             {
                 if (!L.Strip.IsEmpty) g.SetClip(L.Strip, CombineMode.Intersect);
-                PointF o = LogicalToScreen(L, (float)fs.Matrix.Tx, (float)fs.Matrix.Ty, true);
+                PointF o = LogicalToScreen(L, placement.OriginX, (float)fs.Matrix.Ty, true);
                 g.TranslateTransform(o.X, o.Y);
                 g.ScaleTransform(L.Scale * fs.TextScale, L.Scale * fs.TextScale);
-                float fieldWidth = Math.Max(1f, fs.TextLocalWidth - TEXT_INSET_LOCAL * 2);
-                g.SetClip(new RectangleF(TEXT_INSET_LOCAL, 0, fieldWidth, fs.LocalH), CombineMode.Intersect);
-                Tuple<string, NativeDialogueTextLayout.Plan> cached;
-                if (!_headerPlans.TryGetValue(fs.Id, out cached) || cached.Item1 != text)
-                {
-                    // html=false（人物名字）：原文直排，标签按字面渲染不剥离。
-                    cached = Tuple.Create(text, NativeDialogueTextLayout.Build(text, (int)fieldWidth,
-                        run => MeasureTextRun(run, font),
-                        fs.Color, fs.Html, fs.Indent, deferLines: true));
-                    _headerPlans[fs.Id] = cached;
-                }
-                var plan = cached.Item2;
-                if (plan.PrepareLine(0))
-                {
-                    var line = plan.GetDrawableLine(0);
-                    foreach (var run in line.Runs)
-                        g.DrawString(run.PaintText, font, BrushFor(run.Color),
-                            TEXT_INSET_LOCAL + run.X,
-                            1f, _typoFormat);
-                }
+                float clipContentW = Math.Max(1f, placement.ClipStageWidth / fs.TextScale - TEXT_INSET_LOCAL * 2) + 2f;
+                g.SetClip(new RectangleF(TEXT_INSET_LOCAL, 0, clipContentW, fs.LocalH), CombineMode.Intersect);
+                float yOffset = (fs.LocalH - fs.LocalH * placement.FitScale) * 0.5f;
+                g.TranslateTransform(TEXT_INSET_LOCAL, yOffset);
+                if (placement.FitScale < 0.9999f)
+                    g.ScaleTransform(placement.FitScale, placement.FitScale);
+                foreach (var run in line.Runs)
+                    g.DrawString(run.PaintText, font, BrushFor(run.Color), run.X, 1f, _typoFormat);
             }
             finally { g.Restore(st); }
         }
@@ -1554,6 +1791,31 @@ namespace CF7Launcher.Guardian.Hud.Dialogue
 
         /// <summary>字体按字段局部字号一次性创建（名 24 / 称号 14 / 正文 12，
         /// 渲染时挂 matrix 变换到屏幕尺寸，无需随 scale 重建）。</summary>
+        private void PaintHintFooter(Graphics g, NativeDialogueFrame f, Layout L)
+        {
+            if (_skin == null || _fontHint == null || f == null) return;
+            EnsureMeasureLocked();
+            string text = f.IsPlaceholder ? HINT_PLACEHOLDER
+                : (_fastForwardActive ? HINT_FAST_FORWARD : HINT_DEFAULT);
+            Color color = (!f.IsPlaceholder && _fastForwardActive)
+                ? Color.FromArgb(0xA8, 0x3B, 0x00)
+                : Color.FromArgb(0x55, 0x55, 0x55);
+            float hintW = MeasureTextRun(text, _fontHint);
+            float rightX = _skin.Body.Stage.Right;
+            float topY = _skin.Body.Stage.Bottom + 1f;
+            GraphicsState st = g.Save();
+            try
+            {
+                Rectangle clip = Rectangle.Intersect(L.Panel, L.Viewport);
+                if (!clip.IsEmpty) g.SetClip(clip, CombineMode.Intersect);
+                PointF o = LogicalToScreen(L, rightX - hintW, topY, true);
+                g.TranslateTransform(o.X, o.Y);
+                g.ScaleTransform(L.Scale, L.Scale);
+                g.DrawString(text, _fontHint, BrushFor(color), 0f, 0f, _typoFormat);
+            }
+            finally { g.Restore(st); }
+        }
+
         private void EnsureFontsLocked()
         {
             if (_fontBody != null) return;
@@ -1563,6 +1825,8 @@ namespace CF7Launcher.Guardian.Hud.Dialogue
                 _skin.Title.FontSize, FontStyle.Regular, GraphicsUnit.Pixel);
             _fontBody = NativeHudFonts.CreateRoleFont("native.dialogue.body",
                 _skin.Body.FontSize, FontStyle.Regular, GraphicsUnit.Pixel);
+            _fontHint = NativeHudFonts.CreateRoleFont("native.dialogue.body",
+                HINT_FONT_SIZE, FontStyle.Regular, GraphicsUnit.Pixel);
             _headerPlans.Clear();
             _plan = null; DisposeBodyWindow();
         }
@@ -1719,6 +1983,8 @@ namespace CF7Launcher.Guardian.Hud.Dialogue
             DisarmGestureLocked();
             _closeHover = false;
             _dragHover = false;
+            _fastForwardHeld = false;
+            _fastForwardActive = false;
             DisposePortraitLocked();
             DisposeSceneLocked();
             _portraitIdentity = null;
@@ -1765,7 +2031,7 @@ namespace CF7Launcher.Guardian.Hud.Dialogue
             bool typingLeft = placeholder || (_plan != null
                 ? _visibleChars < _plan.TotalElements
                 : !string.IsNullOrEmpty(_frame != null ? _frame.Text : null));
-            bool want = _frame != null && !_suppressed && !_disposed && typingLeft;
+            bool want = _frame != null && !_suppressed && !_disposed && (typingLeft || _fastForwardHeld);
             if (want == _animActive) return false;
             _animActive = want;
             return true;
@@ -1872,6 +2138,7 @@ namespace CF7Launcher.Guardian.Hud.Dialogue
             if (_fontName != null) { _fontName.Dispose(); _fontName = null; }
             if (_fontTitle != null) { _fontTitle.Dispose(); _fontTitle = null; }
             if (_fontBody != null) { _fontBody.Dispose(); _fontBody = null; }
+            if (_fontHint != null) { _fontHint.Dispose(); _fontHint = null; }
         }
 
         public void Dispose()
@@ -1911,6 +2178,29 @@ namespace CF7Launcher.Guardian.Hud.Dialogue
         internal bool TypingCompleteForTest
         {
             get { lock (_gate) { return _frame != null && TypingCompleteLocked(); } }
+        }
+
+        internal bool FastForwardHeldForTest
+        {
+            get { lock (_gate) { return _fastForwardHeld; } }
+        }
+
+        internal bool FastForwardActiveForTest
+        {
+            get { lock (_gate) { return _fastForwardActive; } }
+        }
+
+        internal string HintTextForTest
+        {
+            get
+            {
+                lock (_gate)
+                {
+                    if (_frame == null) return "";
+                    return _frame.IsPlaceholder ? HINT_PLACEHOLDER
+                        : (_fastForwardActive ? HINT_FAST_FORWARD : HINT_DEFAULT);
+                }
+            }
         }
 
         internal int VisibleCharsForTest
@@ -2041,6 +2331,19 @@ namespace CF7Launcher.Guardian.Hud.Dialogue
             Bitmap sb = _sceneBmp;
             if (sb != null) L.Scene = ComputeSceneDest(sb.Size, L, vp);
             return L;
+        }
+
+        /// <summary>测试：给定名/称号下的单行自适应标题排布。</summary>
+        internal HeaderPlacement ComputeHeaderPlacementForTest(string name, string title)
+        {
+            lock (_gate)
+            {
+                EnsureFontsLocked();
+                EnsureMeasureLocked();
+                NativeDialogueTextLayout.Line nameLine;
+                NativeDialogueTextLayout.Line titleLine;
+                return ComputeHeaderPlacementLocked(name, title, out nameLine, out titleLine);
+            }
         }
 
         /// <summary>测试：给定 glyph 阈值的首个可见行（滚底窗口顶）。</summary>

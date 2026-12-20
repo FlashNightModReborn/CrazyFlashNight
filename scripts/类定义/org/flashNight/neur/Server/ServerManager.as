@@ -1,4 +1,5 @@
 ﻿import org.flashNight.neur.Event.Delegate;
+import org.flashNight.neur.Server.WorldAimWire;
 import org.flashNight.neur.Event.EventBus;
 import org.flashNight.gesh.path.PathManager;
 import org.flashNight.arki.item.LootContainerService;
@@ -83,6 +84,9 @@ class org.flashNight.neur.Server.ServerManager {
 
     private var _inputCell:Object;
     private var _inputWire:Object;
+    private var _worldAim:Object;
+    private var _worldAimRequest:Number = 0;
+    private var _worldAimScope:Number = 0;
     private var _authoredWorldDrag:Object;
     private var _authoredWorldDragMouse:Object;
     private var _inputResetPending:Boolean = false;
@@ -673,6 +677,7 @@ class org.flashNight.neur.Server.ServerManager {
             case "InputBatch": stageInputBatch(state, parts, null); break;
             case "CarryBatch": stageInputBatch(state, parts.slice(0, 11), parts); break;
             case "WorldPointerCancel": stageWorldPointerCancel(state, parts); break;
+            case "WorldAim": stageWorldAim(state, parts); break;
             case "Cancel": stageInputCancel(state, parts); break;
             case "Cancelled":
                 if (parts.length == 11 && parts[9] === "1" && parts[10] === "1"
@@ -899,11 +904,76 @@ class org.flashNight.neur.Server.ServerManager {
     }
 
     private function closeInputSnapshot(cell:Object, epoch:Number):Void {
+        revokeWorldAim(null);
         cell.gateOpen = false;
         cell.battleDoor = null;
         cell.snapshot = {systemFrame:currentFrame, inputFrameSeq:cell.bound ? _inputWire.inputFrameSeq : 0,
             keyboardEpoch:epoch, words:cell.neutralWords, edges:cell.noEdges,
             observationGeneration:0, observedThrough:0};
+    }
+
+    /**
+     * Optional read-only Host hover. owner is a plain object captured by the
+     * current manual-eyepiece session, never a MovieClip reference. Reuse out.
+     * The world stamp belongs to StageReturnFlow; Shared only reads that stamp.
+     * One in-flight request, one request per system frame, bounded freshness.
+     */
+    public function sampleWorldAim(owner:Object, world:MovieClip, out:Object):Boolean {
+        if (out == null) return false;
+        out.valid = false;
+        var state:Object = _inputWire;
+        var stamp:Object = world.__stageReturnWorldIdentity;
+        if (owner == null || world == null || world !== _root.gameworld || stamp == null
+                || typeof world.globalToLocal != "function" || _root.暂停 === true
+                || state == null || !canAcceptAuthoredWorldPointer(state)) {
+            revokeWorldAim(owner);
+            return false;
+        }
+        var epoch:Number = _inputCell.snapshot.keyboardEpoch;
+        var sample:Object = _worldAim;
+        if (sample == null || sample.owner !== owner || sample.world !== stamp
+                || sample.epoch !== epoch || sample.state !== state) {
+            if (_worldAimScope >= 2147483647) return false;
+            sample = {owner:owner, world:stamp, state:state, epoch:epoch, scope:++_worldAimScope,
+                left:owner.worldLeft === true, both:owner.worldBoth === true, trigger:0, secondary:0, turn:0,
+                pendingRequest:0, pendingFrame:0, lastRequest:0, acceptedRequest:0,
+                lastSendFrame:-1, nextRequestFrame:0, sequence:0, valid:false, receivedFrame:-10};
+            _worldAim = sample;
+        }
+        // LR1 的正回包最多认 3 帧。过期就在本帧换请求号，迟到的旧按压不能复活。
+        // 旧悬停兼容模式保留原退避，实际发送失败仍走下方的退避。
+        if (sample.pendingRequest > 0 && currentFrame - sample.pendingFrame > (sample.both ? 3 : 6)) {
+            sample.pendingRequest = 0;
+            sample.valid = false;
+            sample.nextRequestFrame = sample.both ? currentFrame : currentFrame + 15;
+        }
+        if (sample.pendingRequest == 0 && currentFrame >= sample.nextRequestFrame
+                && sample.lastSendFrame !== currentFrame && _worldAimRequest < 2147483647) {
+            sample.pendingRequest = ++_worldAimRequest;
+            sample.lastRequest = sample.pendingRequest;
+            sample.pendingFrame = sample.lastSendFrame = currentFrame;
+            if (!sendSocketMessage("I1|WorldAimRequest|" + state.session + "|" + state.connection
+                    + "|" + epoch + "|" + sample.pendingRequest + "|" + sample.scope + (sample.both ? "|LR1" : (sample.left ? "|L1" : "")))) {
+                sample.pendingRequest = 0;
+                sample.valid = false;
+                sample.nextRequestFrame = currentFrame + 15;
+            }
+        }
+        return WorldAimWire.readPoint(sample,world,out,currentFrame);
+    }
+
+    public function revokeWorldAim(owner:Object):Void {
+        if (owner == null || (_worldAim != null && _worldAim.owner === owner)) _worldAim = null;
+    }
+
+    // Socket callback only stages this optional projection; it never applies an
+    // angle, writes the gameplay target or synthesizes an input edge.
+    private function stageWorldAim(state:Object, parts:Array):Void {
+        var sample:Object = _worldAim;
+        if (sample == null || sample.state !== state || parts.length != (sample.both ? 16 : (sample.left ? 14 : 13))
+                || _root.暂停 === true || !canAcceptAuthoredWorldPointer(state)
+                || _root.gameworld.__stageReturnWorldIdentity !== sample.world) return;
+        WorldAimWire.accept(sample,parts,currentFrame,_inputCell.snapshot.keyboardEpoch,inputUInt);
     }
 
     public function beginAuthoredWorldDrag(instance:Object):Boolean {
@@ -1011,6 +1081,7 @@ class org.flashNight.neur.Server.ServerManager {
             return;
         }
         if (ticket <= state.worldPointerCancelTicket || state.worldPointerCancel != null) return;
+        revokeWorldAim(null);
         state.mouseWorldClose = null;
         state.worldPointerCancel = {ticket:ticket, identity:identity};
     }

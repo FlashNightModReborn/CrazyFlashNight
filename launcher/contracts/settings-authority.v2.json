@@ -2,16 +2,18 @@
   "schema": "cf7.settings-authority.v2",
   "protocol": 2,
   "receiptSchema": 1,
-  "canonicalSchema": 1,
+  "digestSchema": 1,
+  "canonicalSchema": 2,
   "keySchema": 2,
   "settings": [
     "setGlobalVolume", "setBGMVolume", "性能等级上限", "是否阴影",
     "是否视觉元素", "cameraZoomToggle", "basicZoomScale", "开启昼夜系统",
     "暂停昼夜系统", "使用滤镜渲染", "立绘类型", "jukeboxOverride",
-    "jukeboxTrueRandom", "jukeboxPlayMode"
+    "jukeboxTrueRandom", "jukeboxPlayMode", "levelUpPolicy"
   ],
   "booleanIndexes": [3, 4, 5, 7, 8, 9, 11, 12],
   "playModes": ["singleLoop", "albumLoop", "playOnce"],
+  "levelUpPolicies": ["immediate", "transition"],
   "keys": [
     "上键", "下键", "左键", "右键", "A键", "B键", "C键",
     "键1", "键2", "键3", "键4", "键5", "药剂组切换键",

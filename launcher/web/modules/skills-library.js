@@ -161,8 +161,8 @@
         var skillPoints = hasSP ? Math.max(0, Math.floor(Number(player.skillPoints))) : NaN;
         if (current <= 0) {
             if (hasLevel && isFinite(unlockLevel) && playerLevel < unlockLevel) {
-                var reqLabel = '需 Lv.' + safeNumber(unlockLevel);
-                return {id:'level_locked', label:reqLabel, compactLabel:reqLabel};
+                var compactLabel = 'Lv.' + safeNumber(unlockLevel);
+                return {id:'level_locked', label:'需 ' + compactLabel, compactLabel:compactLabel};
             }
             var unlockSP = Number(entry.unlockSP != null ? entry.unlockSP : 0);
             if (hasSP && (!isFinite(unlockSP) || unlockSP < 0 || skillPoints < unlockSP)) {
@@ -189,7 +189,7 @@
 
     function compactStateLabel(entry, view, player) {
         if (entry.stateHealth !== 'ok' || entry.writeBlocked) return '!';
-        if (view === 'trainer') return trainerState(entry, player).label;
+        if (view === 'trainer') return trainerState(entry, player).compactLabel;
         if (entry.passive && !entry.equippable) return entry.enabled ? 'ON' : 'OFF';
         return entry.equippedSlots && entry.equippedSlots.length ? entry.equippedSlots.join('/') : '';
     }

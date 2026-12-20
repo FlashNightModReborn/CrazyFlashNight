@@ -641,7 +641,7 @@ is inserted into the CF7 pipe JSON.
 Run the standard-library test harness with:
 
 ```powershell
-node --test tools/cf7-agent/tests
+node --test tools/cf7-agent/tests/*.test.js
 ```
 
 F7 historical source evidence is Launcher **2678 passed + 3 explicit opt-in skipped /
@@ -679,8 +679,8 @@ orchestration without requiring desktop Computer Use:
   only `cf7_agent_*` slots (`^cf7_agent_[A-Za-z0-9_-]{1,64}$`) may be written, cloned, entered, or
   deleted; real player saves and `crazyflasher7_saves*.sol` remain untouched.
 - **Persistent Host control plane (`launcher/src/AgentHarness/`)**:
-  in-process `CoreWebView2` DOM snapshot/action/capture bridge, monotonic watermarked
-  `events.wait_for` & `logs.query`, panel opener across `WebOverlayForm` / `CompositionHelpSurface` /
+  in-process `CoreWebView2` DOM snapshot/action/capture bridge, native `ModifierOverlay` semantic snapshot/action bridge,
+  monotonic watermarked `events.wait_for` & `logs.query`, panel opener across `WebOverlayForm` / `CompositionHelpSurface` /
   `ModifierOverlay` / AS2 panels, durable `save_and_exit` fence, and headless `SceneTransition`
   fence support under locked desktops.
 - **Owned book sessions**. Check the live Host status for `bookDialogueProofVersion: 1` before
@@ -695,7 +695,18 @@ orchestration without requiring desktop Computer Use:
 - **AS2 world observation & virtual input (`AgentHarnessService.as`)**:
   isolated `_root._agentHarnessActive` world snapshot, virtual input mask, key overrides (including
   the five weapon-mode keys through the authored player consumer, retaining admission/ownership guards),
-  `move_to` navigation, and AS2 panel openers.
+  `move_to` navigation, and AS2 panel openers. Scene snapshots expose the current read-only book map id;
+  door snapshots include read-only geometry and exit direction. Unit snapshots include read-only facing and level.
+  Hero snapshots expose read-only visibility, direction-lock
+  and cardinal-light use-count facts for isolated regression assertions.
+- **Isolated CF6 debug start (`configure_book_debug`)**: candidate-only and gated by
+  `CF7_AGENT_TEST_ASSIST=1`; it validates a numeric seed and the fixed `cf6-sting/type61` A13 start,
+  then calls the existing AS2 `书中调试` configuration for the next production bookshelf entry. It does
+  not jump scenes directly, create a bookrun, or grant rewards; debug runs remain explicitly marked.
+  `assist_debug_clear` is accepted only for that durable debug run and calls the authored modifier-only
+  `StageManager.debugClearStage`; ordinary bookruns reject it.
+- **Host hit ledger (`cf7_combat_hit_ledger`)**: paged read-only access to the existing detached
+  `combat.hit_ledger` provider; it does not inject damage, advance frames or alter combat state.
   `hero.combatResources` adds detached, read-only pistol capacity/shot/overload fields and the
   existing Titanium set shield/synthesis/MP counters for resource acceptance. It also projects
   Unified61's existing buffer state and the shared emergency authorization/crisis/consumption

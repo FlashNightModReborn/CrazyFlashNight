@@ -16,6 +16,7 @@ _root._bootstrap.startHandshake = function():Void {
     if (_root._bootstrapAttemptId == undefined) {
         _root._bootstrapAttemptId = "attempt_" + getTimer();
     }
+    org.flashNight.neur.Server.SaveManager.beginSettingsAuthorityBootstrap();
     _root._bootstrapSavePathReady = false;
     _root._bootstrapFailed = undefined;
 
@@ -23,8 +24,12 @@ _root._bootstrap.startHandshake = function():Void {
         var sm:Object = _root.server;
         if (sm != undefined && sm.isSocketConnected) {
             sm.sendTaskWithCallback("bootstrap_handshake",
-                { attemptId: attemptId, hello: "from_flash", settingsProtocolVersions:[1,2],
-                    settingsReceiptSchema:1, settingsCanonicalSchema:1 }, null, onResponse, timeoutMs);
+                { attemptId: attemptId, hello: "from_flash", settingsProtocolVersions:[org.flashNight.neur.Server.SettingsCanonicalSchema.PROTOCOL],
+                    settingsReceiptSchema:org.flashNight.neur.Server.SettingsCanonicalSchema.RECEIPT_SCHEMA,
+                    settingsCanonicalSchema:org.flashNight.neur.Server.SettingsCanonicalSchema.CANONICAL_SCHEMA,
+                    settingsDigestSchema:org.flashNight.neur.Server.SettingsCanonicalSchema.DIGEST_SCHEMA,
+                    settingsKeySchema:org.flashNight.neur.Server.SettingsCanonicalSchema.KEY_SCHEMA,
+                    settingsContractFingerprint:org.flashNight.neur.Server.SettingsCanonicalSchema.CONTRACT_FINGERPRINT }, null, onResponse, timeoutMs);
         }
     });
 
@@ -33,11 +38,12 @@ _root._bootstrap.startHandshake = function():Void {
     // asLoader.xml (10s socket 未连上 fail-closed) 不受影响.
     org.flashNight.neur.Server.BootstrapHandshake.start(_root._bootstrapAttemptId,
         function(resp:Object):Void {
-            _root.savePath = resp.savePath;
-            if (!org.flashNight.neur.Server.SaveManager.installSettingsAuthorityBootstrap(resp.settingsAuthority)) {
-                _root._bootstrapFailed = "settings_bootstrap_invalid";
+            if (resp.settingsAuthority.slot !== resp.savePath
+                    || !org.flashNight.neur.Server.SaveManager.installSettingsAuthorityBootstrap(resp.settingsAuthority)) {
+                _root._bootstrapFailed = "protocol_mismatch";
                 return;
             }
+            _root.savePath = resp.savePath;
             // G2-3②：握手确定了本会话的存档槽位——向终端重推绑定并触发任务目录按槽位对齐。
             if (_root.agent != undefined && _root.agent != null
                     && typeof _root.agent.槽位已切换 == "function") {

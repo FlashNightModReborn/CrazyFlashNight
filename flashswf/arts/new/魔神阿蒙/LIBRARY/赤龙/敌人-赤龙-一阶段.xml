@@ -1,4 +1,4 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="赤龙/敌人-赤龙-一阶段" itemID="6b21492d-7fffffff" linkageExportForAS="true" linkageIdentifier="敌人-赤龙-一阶段" lastModified="1797514664" lastUniqueIdentifier="3">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="赤龙/敌人-赤龙-一阶段" itemID="6b21492d-7fffffff" linkageExportForAS="true" linkageIdentifier="敌人-赤龙-一阶段" lastModified="1797612200" lastUniqueIdentifier="3">
   <timeline>
     <DOMTimeline name="敌人-赤龙-一阶段">
       <layers>
@@ -120,6 +120,17 @@ if(难度档 == undefined || 难度档 == ""){
 浮动y = 0;
 浮动方向 = "上";
 浮动偏移y = -浮空高度;
+
+
+if (待机)
+{
+	免疫击退 = true;
+	_root.帧计时器.添加单次任务(function (自机)
+	{
+		自机.待机 = false;
+		自机.免疫击退 = false;
+	},待机,this);
+}
 ]]></script>
               </Actionscript>
               <elements/>

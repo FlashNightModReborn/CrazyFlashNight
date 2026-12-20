@@ -1248,6 +1248,8 @@ class Program
                 ? new CF7Launcher.Config.UserPrefs(projectRoot, Path.Combine(harnessPolicy.StateRoot, "preferences"))
                 : new CF7Launcher.Config.UserPrefs(projectRoot));
         CF7Launcher.Guardian.Hud.PlayerInfo.PlayerHudMotionSettings.Configure(userPrefs.HudMotionMode);
+        void ApplyMousePrefs() => r1?.ConfigureWorldAim(userPrefs.MouseFireMode, userPrefs.MouseTurnMode, userPrefs.MouseSwap);
+        ApplyMousePrefs();
         if (workerPolicy != null)
         {
             userPrefs.Performance = workerPolicy.Performance;
@@ -1799,12 +1801,12 @@ class Program
             string cursorAssetDir = Path.Combine(webDir, "assets", "cursor", "native");
             if (config.UseDesktopCursorOverlay)
             {
-                cursorOverlay = new DesktopCursorOverlay(form, cursorAssetDir);
+                cursorOverlay = new DesktopCursorOverlay(form, cursorAssetDir) { AimInput = r1 };
                 LogManager.Log("[Cursor] native overlay enabled (DesktopCursorOverlay — Phase 1 desktop ULW)");
             }
             else
             {
-                cursorOverlay = new CursorOverlayForm(form, form.FlashHostPanel, cursorAssetDir);
+                cursorOverlay = new CursorOverlayForm(form, form.FlashHostPanel, cursorAssetDir) { AimInput = r1 };
                 LogManager.Log("[Cursor] native overlay enabled (CursorOverlayForm — legacy OverlayBase)");
             }
         }
@@ -2712,6 +2714,8 @@ class Program
                 nativeGuidanceTask.NotifyHelpAvailabilityChanged();
             if (key == "sfxEnabled" || key == "ambientEnabled")
                 webOverlay.PushAudioPrefs();
+            if (key is "mouseFireMode" or "mouseTurnMode" or "mouseSwap")
+                dispatchToUi(ApplyMousePrefs);
             if (key == "hudMotionMode")
                 dispatchToUi(() => CF7Launcher.Guardian.Hud.PlayerInfo.PlayerHudMotionSettings.Configure(userPrefs.HudMotionMode));
             if (key == "reducedPresentation")
@@ -3264,6 +3268,7 @@ class Program
         // wire v2 能力握手：每代客户端 ready 时经代际绑定发送下发一次 dialogue_caps。
         socketServer.OnClientReadyForGeneration += nativeDialogueTask.PushCapsForGeneration;
         form.SetDialogueKeyboardSurface(key => worldCompositor.KeyboardBlockRequested ? null : nativeDialogueTask.CaptureKeyboardAction(key));
+        form.SetDialogueKeyboardReleaseSurface(nativeDialogueTask.HandleKeyboardRelease);
         if (stageHubWidget != null)
         {
             nativeDialogueTask.DialogueClosed += stageHubWidget.NotifyContextChanged;
@@ -3293,6 +3298,7 @@ class Program
                 form, dialogueWidget, interjectOverlay);
             // 输入框持焦点时键盘推进键让位给 TextBox；面板展开但没聚焦时照常推进。
             nativeDialogueTask.InterjectInputFocused = () => interjectOverlay.IsTextInputActive();
+            nativeDialogueTask.InterjectChoiceActive = () => interjectOverlay.IsChoiceActive();
             dialogueInterject = new CF7Launcher.Tasks.NativeDialogueInterjectController(
                 nativeDialogueTask, dialogueWidget,
                 action =>
@@ -4624,7 +4630,7 @@ class Program
         if (harnessPolicy != null)
         {
             var webBridge = new AgentHarnessWebBridge(
-                form, webOverlay, panelHost, sceneTransition, launchFlow, harnessPolicy);
+                form, webOverlay, panelHost, modifierOverlay, sceneTransition, launchFlow, harnessPolicy);
             var panelOpener = new AgentHarnessPanelOpener(
                 form, commandRouter, panelHost, modifierOverlay, equipmentTuningTask, characterBuildTask,
                 harnessEvents, (cmdPayload, ms) => harnessController.SendAs2CommandAsync(cmdPayload, ms),

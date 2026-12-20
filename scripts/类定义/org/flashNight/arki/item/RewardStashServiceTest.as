@@ -1,4 +1,5 @@
-﻿import org.flashNight.arki.item.RewardStashStore;
+﻿import org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture;
+import org.flashNight.arki.item.RewardStashStore;
 import org.flashNight.arki.item.RewardStashService;
 import org.flashNight.arki.item.RewardInboxService;
 import org.flashNight.arki.item.ItemUtil;
@@ -22,12 +23,17 @@ class org.flashNight.arki.item.RewardStashServiceTest {
     public static function runAllTests():Boolean {
         passed = 0; failed = 0;
         _fixtureNonce = _root.__ownedSettingsSolConfig.slot || ("cf7_env_reward_" + new Date().getTime() + "_" + Math.floor(Math.random()*1000000000));
-        testSnapshots();
-        testStore();
-        testSummaryPurity();
-        testSaveFence();
-        testSourceTransactions();
-        testTargetedTakeAndPageFilter();
+        var admissionFixture:Object = LegacySettingsAdmissionFixture.begin();
+        try {
+            testSnapshots();
+            testStore();
+            testSummaryPurity();
+            testSaveFence();
+            testSourceTransactions();
+            testTargetedTakeAndPageFilter();
+        } finally {
+            LegacySettingsAdmissionFixture.end(admissionFixture);
+        }
         trace("RewardStashServiceTest Tests Passed: " + passed);
         trace("RewardStashServiceTest Tests Failed: " + failed);
         return failed == 0;
@@ -776,7 +782,7 @@ class org.flashNight.arki.item.RewardStashServiceTest {
     }
     private static function testSaveFence():Void {
         var sm:SaveManager = SaveManager.getInstance();
-        var keys:Array = ["savePath", "允许存档", "角色名", "等级", "基础身价值", "身价", "存档系统", "mydata", "_saveExt", "暂停", "UpdateTaskProgress"];
+        var keys:Array = ["savePath", "允许存档", "角色名", "等级", "基础身价值", "身价", "存档系统", "mydata", "_saveExt", "暂停", "UpdateTaskProgress", "经验值", "技能点数"];
         var before:Object = {};
         for (var i:Number = 0; i < keys.length; i++) before[keys[i]] = _root[keys[i]];
         var slot:String = fixtureSlot("fence");
@@ -784,6 +790,8 @@ class org.flashNight.arki.item.RewardStashServiceTest {
         so.clear(); so.data.proof = "before";
         _root.savePath = slot; _root.允许存档 = true; _root.角色名 = "RewardStashTest";
         _root.等级 = 1; _root.基础身价值 = 1000; _root.存档系统 = {dirtyMark:false};
+        // 以合法的初始角色进入 flush 结果未知分支，避免在组包验证时就被拒绝。
+        _root.经验值 = 0; _root.技能点数 = 0;
         _root._saveExt = {}; _root.mydata = {proof:"root-before"};
         _root.UpdateTaskProgress = function():Void {};
         sm._configureSaveFlowForTest({saveInFlight:false, flushResult:false});

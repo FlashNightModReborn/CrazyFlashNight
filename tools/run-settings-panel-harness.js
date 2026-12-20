@@ -23,7 +23,7 @@ const settings = {
   "是否阴影":true, "是否视觉元素":true,
   cameraZoomToggle:true, basicZoomScale:1, "开启昼夜系统":true,
   "暂停昼夜系统":false, "使用滤镜渲染":true, "立绘类型":1,
-  jukeboxOverride:false, jukeboxTrueRandom:false, jukeboxPlayMode:"albumLoop"
+  jukeboxOverride:false, jukeboxTrueRandom:false, jukeboxPlayMode:"albumLoop", levelUpPolicy:"immediate"
 };
 const allowed = keys.map(row => ({code:row.keyCode, name:row.keyName}));
 
@@ -110,6 +110,31 @@ test("snapshot adopts exact authority and leaves the retired performance field u
     {keyMigrationNotice:"x".repeat(161)})), null);
   assert.strictEqual(runtime.normalizeSnapshot(Object.assign({}, response,
     {keyMigrationNotice:"保留绑定\n切换键已迁移"})), null);
+});
+
+test("growth preference is a saved draft while effective mode remains a read-only observation", () => {
+  const snapshot = {revision:4, settings:runtime.copy(settings), keys:runtime.copy(keys),
+    growthPolicy:{effective:"immediate"}};
+  const draft = runtime.gameDraft(snapshot);
+  draft.settings.levelUpPolicy = "transition";
+  assert.strictEqual(snapshot.settings.levelUpPolicy, "immediate");
+  assert.strictEqual(runtime.hasGameChanges(snapshot, draft), true);
+  assert.strictEqual(runtime.countGameChanges(snapshot, draft), 1);
+  const payload = runtime.applyPayload(snapshot, draft);
+  assert.strictEqual(payload.settings.levelUpPolicy, "transition");
+  assert.strictEqual(payload.growthPolicy, undefined);
+  assert.strictEqual(payload.settings.growthPolicy, undefined);
+  for (const effective of ["immediate", "transition"]) {
+    assert.deepStrictEqual(runtime.normalizeGrowthPolicy({effective}), {effective});
+  }
+  for (const value of [undefined, null, {}, {effective:"deferred"}, {effective:1}, {effective:true}]) {
+    assert.strictEqual(runtime.normalizeGrowthPolicy(value), null);
+  }
+  const legacy = {revision:4, settings:runtime.copy(settings), keys:runtime.copy(keys)};
+  delete legacy.settings.levelUpPolicy;
+  const oldDraft = runtime.gameDraft(legacy);
+  assert.strictEqual(Object.hasOwn(oldDraft.settings, "levelUpPolicy"), false);
+  assert.strictEqual(Object.hasOwn(runtime.applyPayload(legacy, oldDraft).settings, "levelUpPolicy"), false);
 });
 
 test("performance state rejects malformed choices without manufacturing a saved default", () => {
@@ -250,7 +275,7 @@ test("request mux dispatches the read-only hit-number ledger command", () => {
   mux.destroy();
 });
 
-test("request mux marks only dispatched non-preview client timeouts for reconcile", () => {
+test("request mux separates durable write timeouts from reads and the audio restore lease", () => {
   const timers = [];
   const callbacks = [];
   let sendResult = true;
@@ -260,7 +285,7 @@ test("request mux marks only dispatched non-preview client timeouts for reconcil
     clearTimer() {}
   });
   assert.strictEqual(mux.openSession("settings.instance.timeout"), true);
-  ["apply", "cancel", "save", "cheat", "return_base", "try_revive", "host_set"].forEach(cmd => {
+  ["apply", "save", "cheat", "return_base", "try_revive", "host_set"].forEach(cmd => {
     const timerIndex = timers.length;
     assert(mux.request(cmd, {v:1}, {kind:"timeout." + cmd}, response => callbacks.push(response)));
     timers[timerIndex]();
@@ -268,12 +293,12 @@ test("request mux marks only dispatched non-preview client timeouts for reconcil
     assert.strictEqual(response.error, "client_timeout");
     assert.strictEqual(response.requiresReconcile, true, cmd);
   });
-  ["snapshot", "preview", "hit_number_ledger"].forEach(cmd => {
+  ["snapshot", "preview", "cancel", "reconcile", "hit_number_ledger"].forEach(cmd => {
     const timerIndex = timers.length;
     assert(mux.request(cmd, {v:1}, {kind:"timeout." + cmd}, response => callbacks.push(response)));
     timers[timerIndex]();
     const response = callbacks[callbacks.length - 1];
-    assert.strictEqual(response.error, "client_timeout");
+    assert.strictEqual(response.error, cmd === "snapshot" ? "read_timeout" : "client_timeout");
     assert.strictEqual(response.requiresReconcile, undefined, cmd);
   });
   sendResult = false;
@@ -608,6 +633,52 @@ test('v2 contradictory durability cannot admit a retry or a new intent',()=> {
   const response=authorityResponse({requiresReconcile:true});assert.equal(runtime.parseAuthority(response),null);
   response.requiresReconcile=false;response.outcome.durable=true;assert.equal(runtime.parseAuthority(response),null);
   response.outcome.durable=false;response.outcome.confirmation='flush_true';assert.equal(runtime.parseAuthority(response),null);
+});
+function emptyOutcome(error = null) {
+  return {operationToken:null,sourceAuthorityEpoch:null,originMutationRequestDigest:null,targetStateToken:null,saveAttemptId:null,
+    applyState:'none',applied:null,attemptState:'none',durable:false,confirmation:'none',error,resolution:'none'};
+}
+test('failed snapshot with a complete cached body cannot manufacture a successful read',()=> {
+  const response=authorityResponse({operation:'snapshot',success:false,outcome:emptyOutcome('read_failed')});
+  response.state.needsSaveRetry=false;
+  response.snapshot={keySchemaVersion:2,revision:8,keyMigrationNotice:'',settings:runtime.copy(settings),keys,defaultKeys:keys,
+    allowedKeyCodes:allowed,challengeMode:false,modeLabel:'standard',cheatHelp:[],forceControls:{},previewActive:false};
+  response.hostPrefs={introEnabled:true,sfxEnabled:true,ambientEnabled:false,tutorialsAutoOpen:true};
+  assert(runtime.parseAuthority(response));
+  assert.equal(runtime.normalizeSnapshot(response),null);
+  response.success=true;
+  assert(runtime.normalizeSnapshot(response));
+  delete response.snapshot.settings.levelUpPolicy;
+  assert.equal(runtime.normalizeSnapshot(response),null,'a legacy cold payload is not current live authority');
+});
+test('rootless read failure cannot offer a nonexistent operation query',()=> {
+  const response=authorityResponse({operation:'snapshot',state:null,snapshot:null,outcome:emptyOutcome('read_timeout'),
+    requiresReconcile:false,writeAdmission:'blocked_by_context',reconcileAvailable:false,warnings:['current_authority_unavailable']});
+  const view=runtime.persistenceView(runtime.reduceAuthority(null,response));
+  assert.equal(view.canApply,false);assert.equal(view.canSave,false);assert.equal(view.canReconcile,false);
+  assert(!view.text.includes('核对状态'));
+  response.reconcileAvailable='true';assert.equal(runtime.parseAuthority(response),null);
+});
+test('a reopened pending operation can query by the Host journal capability without inventing a receipt',()=> {
+  const response=authorityResponse({operation:'snapshot',requiresReconcile:true,writeAdmission:'blocked_by_operation',
+    reconcileAvailable:true,outcome:emptyOutcome()});
+  response.state.needsSaveRetry=false;
+  const fresh=runtime.reduceAuthority(null,response);
+  assert.equal(fresh.outcome.applyState,'none');assert.equal(fresh.outcome.operationToken,null);
+  assert.equal(runtime.persistenceView(fresh).canReconcile,true);
+  assert.equal(runtime.persistenceView(fresh).canApply,false);
+  const unknown=runtime.reduceAuthority(null,authorityResponse({requiresReconcile:true,writeAdmission:'blocked_by_operation',
+    state:Object.assign({},response.state)}));
+  const observed=runtime.reduceAuthority(unknown,response);
+  assert.equal(observed.outcome.operationToken,'op.1');assert.equal(observed.requiresReconcile,true);
+});
+test('read and audio recovery copy never claim a settings save was dispatched',()=> {
+  const copy=require('../launcher/web/modules/player-feedback-copy.js');
+  for(const code of ['read_failed','read_timeout','malformed_response','protocol_mismatch','audio_restore_unconfirmed','audio_restore_failed']) {
+    const text=copy.text(code,{domain:'settings'});
+    assert(!text.includes('保存设置'),code);assert.equal(copy.lint(text).length,0,code);
+  }
+  assert(copy.text('delivery_unknown',{domain:'settings'}).includes('保存设置'));
 });
 test('day-night tri-state maps both stored switches and clears pause for always-day',()=> {
   const settings={'开启昼夜系统':false,'暂停昼夜系统':true};

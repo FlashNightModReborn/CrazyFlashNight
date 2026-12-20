@@ -122,6 +122,7 @@ namespace CF7Launcher.Data
                 ["availableTaskIds"] = new JArray(available), ["structuredTaskIds"] = new JArray(structuredIds.OrderBy(x => x, StringComparer.Ordinal)),
                 ["locationByHotspot"] = locationByHotspot, ["pageByHotspot"] = pageByHotspot, ["locationByFrame"] = locationByFrame, ["frames"] = frames,
                 ["locationLabels"] = locationLabels,
+                ["supportsRemainingStages"] = true,
                 ["worldBindings"] = new JArray(WorldOccurrences.Properties().Select(p => p.Value.DeepClone())) };
         }
         public JArray ValidateTaskIds(JToken token, int maximum = 128)
@@ -134,7 +135,7 @@ namespace CF7Launcher.Data
         public JObject NormalizeFacts(JObject raw)
         {
             MapRuleEvaluator.Need(raw != null && raw.ToString(Newtonsoft.Json.Formatting.None).Length <= 256 * 1024, "地图事实缺失或过大。");
-            MapRuleEvaluator.Keys(raw, "chains", "infrastructure", "flags", "finished", "activeOrder", "deliverableIds", "available", "scene", "navigation", "dynamic");
+            MapRuleEvaluator.Keys(raw, "chains", "infrastructure", "flags", "finished", "activeOrder", "deliverableIds", "available", "scene", "navigation", "dynamic", "remainingStageNames");
             foreach (string key in new[] { "chains", "infrastructure", "flags", "finished", "available", "scene", "navigation", "dynamic" }) MapRuleEvaluator.Need(raw[key] is JObject, "地图事实字段缺失：" + key);
             var rawChains = (JObject)raw["chains"]; MapRuleEvaluator.Need(rawChains.Count <= 256, "任务链事实过多。");
             var chains = new JObject();
@@ -166,8 +167,24 @@ namespace CF7Launcher.Data
                 var fact = new JObject { ["finished"] = finished[id]?.DeepClone() ?? new JValue(0), ["active"] = activeSet.Contains(id), ["deliverable"] = doneSet.Contains(id) };
                 if (available[id] != null) fact["available"] = available[id].DeepClone(); tasks[id] = fact;
             }
-            return new JObject { ["chains"] = chains.DeepClone(), ["infrastructure"] = infra.DeepClone(), ["flags"] = flags.DeepClone(), ["tasks"] = tasks,
+            JArray remainingStages = null;
+            if (raw["remainingStageNames"] != null)
+            {
+                MapRuleEvaluator.Need(raw["remainingStageNames"] is JArray stageList && stageList.Count <= 512, "任务关卡采样列表不正确。");
+                var seenStages = new HashSet<string>(StringComparer.Ordinal);
+                remainingStages = new JArray();
+                foreach (var item in (JArray)raw["remainingStageNames"])
+                {
+                    MapRuleEvaluator.Need(item.Type == JTokenType.String, "任务关卡名称必须是文字。");
+                    string stageName = (string)item;
+                    MapRuleEvaluator.Need(stageName.Length > 0 && stageName.Length <= 120 && !stageName.Any(char.IsControl), "任务关卡名称为空、过长或含控制字符。");
+                    if (seenStages.Add(stageName)) remainingStages.Add(stageName);
+                }
+            }
+            var normalized = new JObject { ["chains"] = chains.DeepClone(), ["infrastructure"] = infra.DeepClone(), ["flags"] = flags.DeepClone(), ["tasks"] = tasks,
                 ["activeOrder"] = active, ["scene"] = scene.DeepClone(), ["navigation"] = navigation.DeepClone(), ["dynamic"] = dynamic.DeepClone() };
+            if (remainingStages != null) normalized["remainingStageNames"] = remainingStages;
+            return normalized;
         }
         public JObject Project(JObject facts)
         {

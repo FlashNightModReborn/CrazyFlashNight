@@ -238,7 +238,19 @@ var StageSelectFixtures = {
                 "highestDifficulty": "简单",
                 "detail": ""
             },
+            "阿蒙Lv10": {
+                "unlocked": true,
+                "task": false,
+                "highestDifficulty": "简单",
+                "detail": ""
+            },
             "菲尼克斯Lv16": {
+                "unlocked": true,
+                "task": false,
+                "highestDifficulty": "简单",
+                "detail": ""
+            },
+            "阿蒙Lv16": {
                 "unlocked": true,
                 "task": false,
                 "highestDifficulty": "简单",
@@ -1216,7 +1228,19 @@ var StageSelectFixtures = {
                 "highestDifficulty": "地狱",
                 "detail": ""
             },
+            "阿蒙Lv10": {
+                "unlocked": true,
+                "task": false,
+                "highestDifficulty": "地狱",
+                "detail": ""
+            },
             "菲尼克斯Lv16": {
+                "unlocked": true,
+                "task": true,
+                "highestDifficulty": "冒险",
+                "detail": ""
+            },
+            "阿蒙Lv16": {
                 "unlocked": true,
                 "task": true,
                 "highestDifficulty": "冒险",
@@ -2194,7 +2218,19 @@ var StageSelectFixtures = {
                 "highestDifficulty": "地狱",
                 "detail": ""
             },
+            "阿蒙Lv10": {
+                "unlocked": true,
+                "task": false,
+                "highestDifficulty": "地狱",
+                "detail": ""
+            },
             "菲尼克斯Lv16": {
+                "unlocked": true,
+                "task": false,
+                "highestDifficulty": "地狱",
+                "detail": ""
+            },
+            "阿蒙Lv16": {
                 "unlocked": true,
                 "task": false,
                 "highestDifficulty": "地狱",

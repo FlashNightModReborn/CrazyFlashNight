@@ -43,6 +43,38 @@ function freshSnapshot(): any {
 }
 
 describe('planRepair → applyRepair 集成', () => {
+  it.each(Array.from({ length: 14 }, (_, index) => index))(
+    '角色固定槽 %s 损坏时保留原文，不能 splice 移位成长资产', (index) => {
+      const s = freshSnapshot();
+      s['0'][3] = 40; s['0'][4] = 40000000; s['0'][6] = 123; s['0'][8] = 40000;
+      s['0'][index] = '4�0';
+      const before = JSON.stringify(s['0']);
+      const plan = planRepair(s, baseDict);
+      expect(plan.manualRequired).toBe(1);
+      expect(plan.decisions[0]!.action.kind).toBe('manual_required');
+      const result = applyRepair(s, plan);
+      expect(result.applied).toBe(0);
+      expect(result.skippedManual).toBe(1);
+      expect(result.bumpedLastSaved).toBeNull();
+      expect(JSON.stringify(s['0'])).toBe(before);
+      expect(s['0']).toHaveLength(14);
+    },
+  );
+
+  it('修复装备名与嵌套键位标签时保留累计成长事实', () => {
+    const s = freshSnapshot();
+    s['0'][3] = 40; s['0'][4] = 40000000; s['0'][6] = 123; s['0'][8] = 40000;
+    s['0'][10] = [['上�', '上�', 87]];
+    s.inventory.装备栏.上装装备.name = '黑色�夫装';
+    const plan = planRepair(s, baseDict);
+    expect(plan.manualRequired).toBe(0);
+    applyRepair(s, plan);
+    expect([s['0'][3], s['0'][4], s['0'][6], s['0'][8]]).toEqual([40, 40000000, 123, 40000]);
+    expect(s['0']).toHaveLength(14);
+    expect(s['0'][10]).toEqual([['', '', 87]]);
+    expect(s.inventory.装备栏.上装装备.name).toBe('黑色功夫装');
+  });
+
   it('L1 单候选字典命中 → fix_value', () => {
     const s = freshSnapshot();
     s.inventory.装备栏.上装装备.name = '黑色�夫装'; // 1 fffd 替换 1 char (5 chars)

@@ -283,6 +283,9 @@ class org.flashNight.arki.unit.Action.Shoot.ShootInitCore {
             if (currentHandIsEmpty) {
                 var otherType:String = weaponType == "手枪" ? "手枪2" : "手枪";
                 var otherAction:Boolean = weaponType == "手枪" ? parentRef.动作B : parentRef.动作A;
+                if (!otherAction && parentRef.__tacticalAimSession!=null) {
+                    otherAction=org.flashNight.arki.unit.Action.Shoot.TacticalAimController.held(parentRef,weaponType=="手枪");
+                }
                 if (parentRef.__reloadFireHeld && otherAction
                         && parentRef[otherType + "弹匣容量"] - parentRef[otherType].value.shot > 0) return;
                 // 延迟更新状态：仅在需要判断换弹策略时才刷新

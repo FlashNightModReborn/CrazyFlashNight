@@ -64,12 +64,14 @@ internal sealed class PlayerHudRuntime : IPanelHudCompanion, IDisposable
             var buffIconsRoot = string.IsNullOrWhiteSpace(iconsRoot) ? null
                 : Path.GetFullPath(Path.Combine(iconsRoot, "..", "assets", "buff-icons"));
             _bottom.AddWidget(new PlayerHudBuffWidget(anchor, controller, buffIconsRoot));
-            _bottom.AddWidget(_resourceTooltip.Widget);
             _focusTargetWidget = new PlayerHudFocusTargetWidget(anchor, controller, portraitCatalog);
             _buffs.AddWidget(_focusTargetWidget);
             _allyWidget = new PlayerHudAllyWidget(anchor,controller,portraitCatalog);
             _buffs.AddWidget(_allyWidget);
-            _buffs.AddWidget(_buffTooltip.Widget);
+            // 挂载到主 HUD 的 Tooltip 浮层带，确保高于 ToastWidget/LootFeedWidget/NotchWidget
+            // 且低于 NpcMenu/Guidance/Dialogue（不受 Program.cs 先构造后注册顺序影响）。
+            existingHud.AddWidgetInTooltipBand(_resourceTooltip.Widget);
+            existingHud.AddWidgetInTooltipBand(_buffTooltip.Widget);
             _combinedInput=new WorldHudInputLayers(_sharedInput,
                 new WorldHudInputLayers(_buffs.CreateWorldInput(anchor),_bottom.CreateWorldInput(anchor)));
             _buffs.SetZOrderInsertAfter(existingHud.Handle);
@@ -88,9 +90,9 @@ internal sealed class PlayerHudRuntime : IPanelHudCompanion, IDisposable
         {
             _existingHud.PresentationChanged -= RestoreStack;
             _bottom.PresentationChanged -= RestoreStack; _buffs.PresentationChanged -= RestoreStack; _resources.PresentationChanged -= RestoreStack;
-            if(_resourceTooltip!=null){_bottom.RemoveWidget(_resourceTooltip.Widget);_resourceTooltip.Dispose();}
+            if(_resourceTooltip!=null){existingHud.RemoveWidget(_resourceTooltip.Widget);_resourceTooltip.Dispose();}
             if(_receipt!=null){existingHud.RemoveWidget(_receipt);_receipt.Dispose();}
-            if(_buffTooltip!=null){_buffs.RemoveWidget(_buffTooltip.Widget);_buffTooltip.Dispose();}
+            if(_buffTooltip!=null){existingHud.RemoveWidget(_buffTooltip.Widget);_buffTooltip.Dispose();}
             _bottom.Dispose(); _buffs.Dispose(); throw;
         }
     }
@@ -246,8 +248,8 @@ internal sealed class PlayerHudRuntime : IPanelHudCompanion, IDisposable
             _existingHud.RenderTimingObserver=null;
         _mainTimingObserver=null;
         _existingHud.RemoveWidget(_receipt);_receipt.Dispose();
-        _buffs.RemoveWidget(_buffTooltip.Widget);_buffTooltip.Dispose();
-        _bottom.RemoveWidget(_resourceTooltip.Widget);_resourceTooltip.Dispose();_bottom.Dispose(); _buffs.Dispose(); _controller.Dispose();
+        _existingHud.RemoveWidget(_buffTooltip.Widget);_buffTooltip.Dispose();
+        _existingHud.RemoveWidget(_resourceTooltip.Widget);_resourceTooltip.Dispose();_bottom.Dispose(); _buffs.Dispose(); _controller.Dispose();
         // Program owns and drains the resource raster pipeline through its existing shutdown path.
     }
 }

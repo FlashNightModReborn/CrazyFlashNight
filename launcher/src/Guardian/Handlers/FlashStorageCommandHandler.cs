@@ -22,20 +22,21 @@ namespace CF7Launcher.Guardian.Handlers
 {
     internal static class FlashStorageCommandHandler
     {
-        internal static void HandleStatus(BootstrapPanel bootForm, GameLaunchFlow launchFlow)
+        internal static void HandleStatus(JObject msg, BootstrapPanel bootForm, GameLaunchFlow launchFlow)
         {
             if (bootForm == null) return;
+            long? requestId = ReadRequestId(msg);
             ThreadPool.QueueUserWorkItem(delegate
             {
                 try
                 {
                     var status = FlashLocalStorageSettings.ReadStatus();
-                    PostStatusResp(bootForm, "flash_storage_status_resp", status, CanModify(launchFlow), null);
+                    PostStatusResp(bootForm, "flash_storage_status_resp", status, CanModify(launchFlow), requestId);
                 }
                 catch (Exception ex)
                 {
                     LogManager.Log("[BMH] flash_storage_status error: " + ex.Message);
-                    PostErrorResp(bootForm, "flash_storage_status_resp", "status_failed", null, CanModify(launchFlow));
+                    PostErrorResp(bootForm, "flash_storage_status_resp", "status_failed", requestId, CanModify(launchFlow));
                 }
             });
         }
@@ -80,16 +81,17 @@ namespace CF7Launcher.Guardian.Handlers
                     {
                         try
                         {
-                            // 二次复核：Reset 完成到线程调度期间若已被其他流程启动，仍 fail-closed。
-                            if (launchFlow.CurrentState != "Idle")
+                            // Idle 检查与完整文件提交共用启动状态锁；线程调度后已启动则拒绝，
+                            // 提交期间新的启动也必须等待。回复和 UI 工作均在锁外。
+                            if (!launchFlow.TrySetFlashStorageLimit(limitKb, out var updated))
                             {
                                 var busy = FlashLocalStorageSettings.ReadStatus();
                                 busy.Ok = false;
                                 busy.Error = "not_idle";
+                                busy.WriteState = "not_started";
                                 PostStatusResp(bootForm, "flash_storage_set_resp", busy, CanModify(launchFlow), requestId);
                                 return;
                             }
-                            var updated = FlashLocalStorageSettings.SetLocalLimitKb(limitKb);
                             LogManager.Log("[FlashStorage] local quota update targetKb=" + limitKb
                                 + " ok=" + updated.Ok + " effectiveKb=" + updated.LimitKb
                                 + " usedBytes=" + updated.UsedBytes
@@ -131,6 +133,7 @@ namespace CF7Launcher.Guardian.Handlers
                     var current = FlashLocalStorageSettings.ReadStatus();
                     current.Ok = false;
                     current.Error = error;
+                    current.WriteState = "not_started";
                     PostStatusResp(bootForm, "flash_storage_set_resp", current, CanModify(launchFlow), requestId);
                 }
                 catch

@@ -26,7 +26,9 @@
     function copy(value) { return JSON.parse(JSON.stringify(value)); }
     function validOpaque(value) { return typeof value==='string' && value.length>0 && value.length<=160 && !/[^A-Za-z0-9._~-]/.test(value); }
     function requiresAuthorityReconcile(cmd) {
-        return cmd !== 'snapshot' && cmd !== 'preview' && cmd !== 'reconcile' && cmd !== 'hit_number_ledger';
+        // Preview/cancel only affect the existing audio lease. A missing reply keeps
+        // that lease and its explicit recovery path; it does not create a save intent.
+        return cmd !== 'snapshot' && cmd !== 'preview' && cmd !== 'cancel' && cmd !== 'reconcile' && cmd !== 'hit_number_ledger';
     }
     function integer(value, min, max) {
         return typeof value === 'number' && isFinite(value) && Math.floor(value) === value
@@ -327,7 +329,8 @@
                 var response = {type:'panel_resp', panel:'settings', domain:'settings',
                     cmd:context.entry.cmd, callId:context.entry.callId,
                     panelInstanceId:context.session.panelInstanceId,
-                    success:false, error:context.error, clientSynthetic:true};
+                    success:false, error:context.entry.cmd==='snapshot' && context.error==='client_timeout'
+                        ? 'read_timeout' : context.error, clientSynthetic:true};
                 if (context.error === 'client_timeout'
                     && requiresAuthorityReconcile(context.entry.cmd)) {
                     response.requiresReconcile = true;
@@ -420,7 +423,8 @@
         if (!response || response.v!==2 || !validOpaque(response.contextId) || !validOpaque(response.saveOwnerId)
             || !validOpaque(response.authorityEpoch) || typeof response.success!=='boolean' || typeof response.requiresReconcile!=='boolean'
             || ['allowed','blocked_by_operation','blocked_by_metadata','blocked_by_context'].indexOf(response.writeAdmission)<0
-            || !Array.isArray(response.warnings) || !response.outcome) return null;
+            || !Array.isArray(response.warnings) || !response.outcome
+            || response.reconcileAvailable!==undefined && typeof response.reconcileAvailable!=='boolean') return null;
         var state=response.state, out=response.outcome;
         if (['none','not_applied','applied','unknown'].indexOf(out.applyState)<0 || typeof out.durable!=='boolean'
             || ['none','not_sent','in_flight','returned_unconfirmed','confirmed','unknown'].indexOf(out.attemptState)<0
@@ -448,6 +452,8 @@
             || out.applyState!=='none' && state.stateToken===out.targetStateToken && state.durable!==out.durable)) return null;
         return {contextId:response.contextId,saveOwnerId:response.saveOwnerId,authorityEpoch:response.authorityEpoch,
             state:copy(state),outcome:copy(out),requiresReconcile:response.requiresReconcile,
+            reconcileAvailable:response.reconcileAvailable===true
+                || response.reconcileAvailable===undefined && validOpaque(out.operationToken) && validOpaque(out.saveAttemptId),
             writeAdmission:response.writeAdmission,warnings:copy(response.warnings),operation:response.operation || response.cmd};
     }
     function reduceAuthority(previous, response) {
@@ -463,6 +469,9 @@
         var same=previous && previous.contextId===next.contextId && previous.saveOwnerId===next.saveOwnerId
             && previous.authorityEpoch===next.authorityEpoch;
         if (same) {
+            // An observation has no historical operation outcome. Do not erase the
+            // exact previous result while adopting its separately observed state.
+            if(next.outcome.applyState==='none' && previous.outcome.applyState!=='none')next.outcome=copy(previous.outcome);
             if (previous.state && next.state && (next.state.revision<previous.state.revision
                 || next.state.stateToken===previous.state.stateToken && previous.state.durable && !next.state.durable)) next.state=copy(previous.state);
             if (previous.outcome.durable && previous.outcome.operationToken===next.outcome.operationToken && !next.outcome.durable)
@@ -478,15 +487,19 @@
         var confirmed=state && state.durable===true;
         var retry=state && state.needsSaveRetry===true && allowed;
         var exactKnown=confirmed && authority.outcome.durable && authority.outcome.targetStateToken===state.stateToken;
-        var text=authority.requiresReconcile && !exactKnown ? '上次操作结果尚未核对；请先核对状态。'
+        var canReconcile=authority.reconcileAvailable===true && (authority.requiresReconcile || !allowed);
+        var text=authority.requiresReconcile && !exactKnown ? (canReconcile ? '上次操作结果尚未核对；请先核对状态。' : '当前保存入口已锁定；请重新同步设置。')
             : confirmed ? (allowed ? '当前设置已保存。' : '设置已保存；状态通知尚未完成。')
             : retry ? '设置已生效，保存尚未确认；可只重试保存。'
-            : !allowed ? '当前保存入口已锁定；可查看并核对状态。' : '当前设置尚未取得保存确认。';
+            : !allowed ? (canReconcile ? '当前保存入口已锁定；可查看并核对状态。' : '当前保存入口不可用；请重新同步设置。')
+            : '当前设置尚未取得保存确认。';
         return {text:text,canApply:!!(allowed && state && !state.needsSaveRetry),canSave:!!retry,
-            canReconcile:authority.requiresReconcile || !allowed};
+            canReconcile:canReconcile};
     }
     function normalizeSnapshot(response) {
-        if (response && response.v===2 && response.snapshot && parseAuthority(response)) {
+        if (response && response.v===2) {
+            if(response.success!==true || !response.snapshot || !response.state || !parseAuthority(response)
+                || !response.snapshot.settings || !Object.prototype.hasOwnProperty.call(response.snapshot.settings,'levelUpPolicy')) return null;
             var projected=copy(response.snapshot);projected.v=1;projected.success=true;
             projected.revision=response.state.revision;projected.migrationPending=response.state.migrationPending;
             projected.hostPrefs=response.hostPrefs;response=projected;
@@ -524,6 +537,9 @@
         hostPrefs.casEnabled = typeof hostPrefs.casEnabled === 'boolean' ? hostPrefs.casEnabled : true;
         hostPrefs.motionFeedbackEnabled = hostPrefs.motionFeedbackEnabled === true;
         hostPrefs.performance = normalizePerformanceState(response.hostPrefs.performance);
+        hostPrefs.mouseAimAvailable = ['off','left','both'].indexOf(hostPrefs.mouseFireMode) >= 0
+            && ['off','fire','aim'].indexOf(hostPrefs.mouseTurnMode) >= 0
+            && typeof hostPrefs.mouseSwap === 'boolean';
         hostPrefs.hudMotionMode = ['full','reduced','static'].indexOf(hostPrefs.hudMotionMode) >= 0 ? hostPrefs.hudMotionMode : 'full';
         return {revision:response.revision, settings:settings, keys:keys,
             defaultKeys:copy(response.defaultKeys), allowedKeyCodes:copy(response.allowedKeyCodes),
@@ -536,7 +552,13 @@
             previewActive:response.previewActive === true,
             migrationPending:response.migrationPending === true,
             keyMigrationNotice:response.keyMigrationNotice,
-            dayNightClock:normalizeDayNightClock(response.dayNightClock)};
+            dayNightClock:normalizeDayNightClock(response.dayNightClock),
+            growthPolicy:normalizeGrowthPolicy(response.growthPolicy)};
+    }
+    // Preference stays in settings; this is only the effective policy at the current scene boundary.
+    function normalizeGrowthPolicy(value) {
+        return value && (value.effective === 'immediate' || value.effective === 'transition')
+            ? {effective:value.effective} : null;
     }
     // 只读展示；缺失或畸形时返回 null，不影响快照可用性。
     function normalizeDayNightClock(value) {
@@ -605,6 +627,6 @@
         selectCheatHelpMarkdown:selectCheatHelpMarkdown,
         gameDraft:gameDraft, applyPayload:applyPayload, hasGameChanges:hasGameChanges,
         countGameChanges:countGameChanges,
-        normalizeDayNightClock:normalizeDayNightClock, dayNightMode:dayNightMode, applyDayNightMode:applyDayNightMode,
+        normalizeGrowthPolicy:normalizeGrowthPolicy, normalizeDayNightClock:normalizeDayNightClock, dayNightMode:dayNightMode, applyDayNightMode:applyDayNightMode,
         keyLabel:keyLabel, copy:copy};
 });

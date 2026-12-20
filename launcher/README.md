@@ -64,6 +64,11 @@ marker、进程存在或页面加载不能代替成功；运行证据绑定新�
 `Program.cs` 创建 `SessionInputAuthority`，统一物理输入账本、游戏键盘准入、文本 lease、指针票据及撤销回执。
 `PassiveFlashInputMode` 仅允许 `Disabled`：Flash 原生活动输入被禁用，游戏键盘经 I1 进入 AS2，并非关闭统一输入功能。
 
+战术目镜手动瞄准候选通过 `ServerManager.sampleWorldAim(owner, world, out)` 按需读取已准入的世界悬停点。
+`WorldAimRequest/WorldAim` 复用 I1 的 session、connection、game epoch 与唯一输出 worker，额外绑定 owner scope、request、pointer epoch、geometry 和序号；
+只消费现役 compositor tick 的视口映射，不申请鼠标手势、生成点击或改变键盘开火。新 owner 必须等 fresh hover，HUD/离窗/几何/暂停/场景失效清投影；
+旧 Host 未回应时有界退避并由目镜回退。原生接手需运行 `WorldAimInputTests` 与实际 Host/FP20 输入矩阵，源码 runner 不代签原生时序。
+
 `HotkeyGuard` 独立进程和 `PanelFocusRestoreGate` 已从 C# 生产实现退役，不再向 Flash HWND 主动 `SetFocus`。
 修改器与插嘴文本框退出编辑仍可 `SetFocus(IntPtr.Zero)` 清除自身线程焦点，再凭输入权威回执请求游戏键盘；这两处不是向游戏抢焦点。
 根目录历史 `hotkey_guard.exe` 不被现役源码消费，保留文件不表示仍有守护进程。
@@ -265,6 +270,10 @@ Web/Node/browser 选择见 [#web](../agentsDoc/testing-guide.md#web)，AS2/CS6 �
 欢迎页写偏好只经 `config_set` 白名单，游戏内仅经绑定实例的 `settings.host_set`；Host-only 字段不能因前端同名获得写权限。
 本机 `performance={preset,mode,maxRenderHeight}` 与一次性 `performanceUndo=true` 共享 `{v:1,current,previous}`；失败回滚配置，不写 Flash 存档。范围与验证见 [性能方案](perf/flash-compositor/README.md#动态分辨率与性能方案)。
 `tutorialsAutoOpen` 控制自动教程；关闭后改为刘海屏提醒，手动帮助仍可用。Help 的 `tutorial_preference:disable_auto_open` 仅可关闭该偏好，exact instance/version/callId 校验后保存，未知结果不重发。
+
+升级策略 `levelUpPolicy=immediate|transition` 属于玩家存档 `others.设置`，走 SettingsAuthority v2 的游戏设置草稿与持久化，不进入 Host 本机偏好注册表。默认即时；场景实际策略另由 AS2 只读投影，设置应用本身不结算成长。
+15 项 canonical payload v2 与旧 14 项收据字节、冷恢复迁移和版本回退边界见 [设置协议](../agentsDoc/as2-web-panel-migration.md#27-游戏设置-web-panel-冻结边界2026-08-21)。
+纯源码门 `node tools/cfn488/settings-contract.js` 与 Web 门 `node tools/run-settings-panel-harness.js` 可在云端重跑；真实布局/交互门 `tools/run-settings-panel-visual-harness.js` 默认 Edge，云端可显式指定 `CF7_SETTINGS_BROWSER_PATH`，不能把 Node 结果当作 WebView2/AVM1 或真实 SOL 证据。
 
 <a id="打击伤害数字生产路径"></a> **打击伤害数字生产路径**：AS2 发逐段事实，C# `HitNumberRuntime` 独占 reducer/布局，`HitNumberOverlay` 绘制；不经过 V8，也无 Flash renderer fallback。
 `off/balanced/total/classic/detail`、共享行上限（`0` 为无限）与治疗独立聚合见 [统一表现 ADR](../docs/战斗数字统一表现管线-ADR-2026-11-05.md)。

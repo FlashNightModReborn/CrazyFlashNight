@@ -1,4 +1,4 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="伊芙利特/敌人-伊芙利特" itemID="6b22c46c-00002a9c" linkageExportForAS="true" linkageIdentifier="敌人-伊芙利特" lastModified="1797508087" lastUniqueIdentifier="5">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="伊芙利特/敌人-伊芙利特" itemID="6b22c46c-00002a9c" linkageExportForAS="true" linkageIdentifier="敌人-伊芙利特" lastModified="1797612366" lastUniqueIdentifier="5">
   <timeline>
     <DOMTimeline name="敌人-伊芙利特">
       <layers>
@@ -110,7 +110,18 @@ if(难度档 == undefined || 难度档 == ""){
 }
 初始化敌人模板 = _root.初始化敌人模板;
 初始化敌人模板();
-刚体 = true;]]></script>
+刚体 = true;
+
+if (待机)
+{
+	免疫击退 = true;
+	_root.帧计时器.添加单次任务(function (自机)
+	{
+		自机.待机 = false;
+		自机.免疫击退 = false;
+	},待机,this);
+}
+]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>

@@ -126,7 +126,7 @@ const TOOLS = [
   },
   {
     name: 'cf7_web_snapshot',
-    description: 'Extract structured interactive DOM elements (refs e1..eN, text, disabled/selected, data-*, rect) from the active WebView2 panel without screenshots.',
+    description: 'Extract structured interactive elements (refs, text, disabled/selected, data-*) from the active WebView2 panel or native ModifierOverlay without screenshots.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -137,7 +137,7 @@ const TOOLS = [
   },
   {
     name: 'cf7_web_act',
-    description: 'Act on an element in the active WebView2 panel by ref (e.g. "e3"), CSS selector, or visible text: click, double_click, right_click, fill, select, press_key, hover, scroll, eval_readonly.',
+    description: 'Act on an element in the active WebView2 panel or native ModifierOverlay by ref, CSS selector, or visible text: click, double_click, right_click, fill, select, press_key, hover, scroll, eval_readonly. Native ModifierOverlay supports semantic click/fill.',
     inputSchema: {
       type: 'object',
       required: ['action'],
@@ -167,7 +167,7 @@ const TOOLS = [
   },
   {
     name: 'cf7_world_snapshot',
-    description: 'Read structured Flash world state: scene, frame, money, kpoint, hero pos/hp/mp/state, nearest units, pickups, doors, interactions, active dialogue.',
+    description: 'Read structured Flash world state: scene, frame, money, kpoint, hero pos/hp/mp/state, nearest units with level, pickups, doors, interactions, active dialogue.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -184,7 +184,7 @@ const TOOLS = [
       type: 'object',
       required: ['act'],
       properties: {
-        act: { type: 'string', enum: ['release_all', 'hold_mask', 'tap_mask', 'hold_keys', 'tap_key', 'tap_keys', 'move_to', 'pickup', 'interact', 'advance_dialogue', 'assist_heal', 'assist_clear', 'return_after_victory', 'toggle_pause', 'open_panel'] },
+        act: { type: 'string', enum: ['release_all', 'hold_mask', 'tap_mask', 'hold_keys', 'tap_key', 'tap_keys', 'move_to', 'pickup', 'interact', 'advance_dialogue', 'assist_heal', 'assist_clear', 'assist_debug_clear', 'return_after_victory', 'toggle_pause', 'configure_book_debug', 'open_panel'] },
         expectedSlot: { type: 'string' },
         expectedStage: { type: 'string' },
         expectedSubStage: { type: 'integer' },
@@ -202,7 +202,22 @@ const TOOLS = [
         maxFrames: { type: 'number' },
         timeoutFrames: { type: 'number' },
         target: { type: 'string' },
-        panel: { type: 'string' }
+        panel: { type: 'string' },
+        seed: { type: 'integer', minimum: 1, maximum: 2147483646 },
+        startMap: { type: 'integer', enum: [13] },
+        bookId: { type: 'string', enum: ['cf6-sting'] },
+        routeId: { type: 'string', enum: ['type61'] }
+      }
+    }
+  },
+  {
+    name: 'cf7_combat_hit_ledger',
+    description: 'Read the existing detached Host hit-number ledger for the active isolated combat session.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        offset: { type: 'integer', minimum: 0 },
+        limit: { type: 'integer', minimum: 1, maximum: 100 }
       }
     }
   },
@@ -283,6 +298,8 @@ function createMcpServer({ projectRoot, orchestrator } = {}) {
         return await orch.worldSnapshot(args);
       case 'cf7_world_act':
         return await orch.worldAct(args);
+      case 'cf7_combat_hit_ledger':
+        return await orch.hitLedger(args);
       case 'cf7_wait_for':
         return await orch.waitFor(args);
       case 'cf7_logs_query':
