@@ -3,52 +3,51 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 
 /* Confirmed balance projection. The signed number and diamond glyph carry the
-   meaning; hue is only a secondary cue. Lower-left is reserved for this layer,
-   away from top-right actions, bottom-right quantity/enhancement and top-left
-   tier/mod markers. */
+   meaning; hue is only a secondary cue. Upper-right separates this layer from
+   lower-right quantity/enhancement and upper-left tier/mod markers. */
 .item-card-icon { position:relative; }
 .balance-weight-badge {
-    --balance-accent:#aab6c2;
+    --balance-accent:color-mix(in srgb,var(--dls-crystal-bright) 55%,var(--wb-core-muted));
     position:absolute;
-    left:-2px;
-    bottom:-2px;
+    right:-2px;
+    top:-2px;
     z-index:5;
     display:inline-flex;
     align-items:center;
-    max-width:calc(100% + 4px);
+    max-width:calc(100% + 40px);
     min-height:13px;
-    padding:1px 3px 1px 2px;
+    padding:1px 2px;
     box-sizing:border-box;
     overflow:hidden;
-    color:#f1f5f7;
-    background:rgba(4,8,11,.94);
-    border:1px solid rgba(210,222,230,.55);
-    border-left:3px solid var(--balance-accent);
-    box-shadow:1px -1px 4px rgba(0,0,0,.72);
-    font:700 9px/10px Consolas,"Microsoft YaHei",sans-serif;
+    color:var(--balance-accent);
+    background:color-mix(in srgb,var(--wb-core-bg) 84%,transparent);
+    border:1px solid color-mix(in srgb,var(--balance-accent) 58%,transparent);
+    box-shadow:0 1px 3px color-mix(in srgb,var(--wb-core-bg) 55%,transparent);
+    font:600 9px/10px Consolas,"Microsoft YaHei",sans-serif;
     font-variant-numeric:tabular-nums;
     letter-spacing:-.02em;
     white-space:nowrap;
+    text-shadow:0 1px 2px var(--wb-core-bg);
     pointer-events:none;
 }
-.balance-weight-positive { --balance-accent:#66c4d2; }
-.balance-weight-negative { --balance-accent:#d8a04f; }
-.balance-weight-neutral { --balance-accent:#aab6c2; }
+.balance-weight-positive { --balance-accent:var(--dls-crystal-bright); }
+.balance-weight-negative { --balance-accent:color-mix(in srgb,var(--dls-crystal-bright) 35%,var(--wb-core-muted)); }
+.balance-weight-neutral { --balance-accent:color-mix(in srgb,var(--dls-crystal-bright) 55%,var(--wb-core-muted)); }
 .balance-badge-level {
     min-width:0;
     margin-right:2px;
     overflow:hidden;
-    color:#96a2ad;
+    color:var(--wb-core-muted);
     font-size:9px;
     text-overflow:ellipsis;
 }
-.balance-badge-weight { flex:0 0 auto; color:#f4f7f8; }
+.balance-badge-weight { flex:0 0 auto; color:var(--balance-accent); }
 .inventory-slot-icon-frame .balance-badge-level,
 .item-grid-compact .balance-badge-level { display:none; }
 .inventory-slot-icon-frame .balance-weight-badge {
-    left:0;
-    bottom:0;
-    max-width:100%;
+    right:0;
+    top:0;
+    max-width:calc(100% + 24px);
 }
 
 /* Tooltip projection stays intentionally shallow: one same-level summary line.
@@ -206,6 +205,7 @@
     border:0;
 }
 .item-grid-compact .kshop-card-info { display:none; }
+.item-grid-compact .kshop-card .balance-weight-badge { right:26px; }
 .item-grid-compact .kshop-add-btn {
     position:absolute;
     right:0;
@@ -350,11 +350,6 @@
     text-overflow:ellipsis;
     white-space:nowrap;
     pointer-events:none;
-}
-.item-grid-compact .kshop-card .balance-weight-badge,
-.item-grid-compact .npcshop-catalog-card .balance-weight-badge {
-    top:-2px;
-    bottom:auto;
 }
 .item-grid-compact .kshop-card-locked .item-card-compact-price,
 .item-grid-compact .npcshop-catalog-card.locked .item-card-compact-price {

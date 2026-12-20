@@ -2641,7 +2641,7 @@ if (new URLSearchParams(location.search).get('visual') !== 'battlebox-real-icons
         var presentationUsedSlots = presentationEquip.querySelectorAll('.inventory-equip-slot.used');
         var presentationBattleboxUsedSlots = presentationBattleboxEquip.querySelectorAll('.inventory-equip-slot.used');
         var ownedBalanceBadge = presentationEquip && presentationEquip.querySelector('.balance-weight-badge');
-        assert('kshop-balance3','owned 装备复用左下加权徽标，确认零层可辨且不占用升阶/强化角标',
+        assert('kshop-balance3','owned 装备复用右上加权徽标，确认零层可辨且不占用升阶/强化角标',
             ownedBalanceBadge && ownedBalanceBadge.textContent.indexOf('◆0') >= 0
                 && ownedBalanceBadge.getAttribute('data-balance-state') === 'confirmed'
                 && getComputedStyle(ownedBalanceBadge.querySelector('.balance-badge-level')).display === 'none'
