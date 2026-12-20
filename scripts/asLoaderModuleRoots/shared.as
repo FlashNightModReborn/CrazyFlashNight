@@ -240,6 +240,7 @@ org.flashNight.arki.unit.Action.Shoot.PlayerGunPoseProfile;
 org.flashNight.arki.unit.Action.Shoot.TacticalAimController;
 org.flashNight.arki.unit.Action.Shoot.PersistentGunRig;
 org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig;
+org.flashNight.arki.unit.Action.Shoot.CowboyDualGunRig;
 org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCore;
 org.flashNight.arki.unit.Action.Input.UnitActionIntentService;
 org.flashNight.arki.unit.Action.Shoot.WeaponFireCore;

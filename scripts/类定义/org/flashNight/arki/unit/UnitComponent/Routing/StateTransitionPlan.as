@@ -40,9 +40,11 @@ class org.flashNight.arki.unit.UnitComponent.Routing.StateTransitionPlan {
         var manRef:Object = self.man;
         var hasDynamicMan:Boolean = false;
         var hasUnifiedGunRig:Boolean = false;
+        var hasAllowRunShoot:Boolean = false;
         if (manRef != undefined) {
             if (manRef.__isDynamicMan === true) hasDynamicMan = true;
             if (manRef.__unifiedGunRig === true) hasUnifiedGunRig = true;
+            if (manRef.__allowRunShoot === true) hasAllowRunShoot = true;
         }
 
         return {
@@ -55,7 +57,8 @@ class org.flashNight.arki.unit.UnitComponent.Routing.StateTransitionPlan {
             controlTarget:    _root.控制目标,
             hasDynamicMan:    hasDynamicMan,
             hasUnifiedGunRig: hasUnifiedGunRig,
-            cowboyPistols: self.兵种=="主角-牛仔" && self.攻击模式!="长枪"
+            hasAllowRunShoot: hasAllowRunShoot,
+            cowboyPistols: self.兵种=="主角-牛仔" && (self.攻击模式=="手枪" || self.攻击模式=="手枪2")
                 && org.flashNight.arki.unit.Action.Shoot.GunRigPolicy.controls(self),
             usePersistentGun: PersistentGunMan.eligible(self),
             hasPersistentGunMan: self.__persistentGunToken != undefined && PersistentGunMan.matches(self),
@@ -131,12 +134,16 @@ class org.flashNight.arki.unit.UnitComponent.Routing.StateTransitionPlan {
         var stand:String = m + "站立";
         var walk:String = m + "行走";
         var crouch:String = m + "蹲";
+        var run:String = m + "跑";
         var isHeroStandWalk:Boolean = snapshot.兵种 == StateTransitionCore.HERO_KIND_MALE
             && ((snapshot.状态 == stand && newStateName == walk)
              || (snapshot.状态 == walk && newStateName == stand));
+        var oldUnified:Boolean = snapshot.状态 == stand || snapshot.状态 == walk || snapshot.状态 == crouch
+            || (snapshot.hasAllowRunShoot === true && snapshot.状态 == run);
+        var newUnified:Boolean = newStateName == stand || newStateName == walk || newStateName == crouch
+            || (snapshot.hasAllowRunShoot === true && newStateName == run);
         var isUnifiedRigPose:Boolean = snapshot.hasUnifiedGunRig === true
-            && (snapshot.状态 == stand || snapshot.状态 == walk || snapshot.状态 == crouch)
-            && (newStateName == stand || newStateName == walk || newStateName == crouch)
+            && oldUnified && newUnified
             && snapshot.状态 != newStateName;
         plan.poseOnly = plan.transition
             && firearm

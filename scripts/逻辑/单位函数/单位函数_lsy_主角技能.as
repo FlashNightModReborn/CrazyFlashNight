@@ -74,6 +74,12 @@ _root.技能函数.释放条件.死亡绽放 = function():Boolean {
 	return true;
 };
 
+// 枪弹专家释放条件（主动切换射击模式，未倒地即可释放）
+_root.技能函数.释放条件.枪弹专家 = function():Boolean {
+	if (this.倒地) return false;
+	return true;
+};
+
 
 
 //释放行为函数
@@ -86,6 +92,16 @@ _root.技能函数.释放行为.默认 = function(技能名, 技能等级){
 	_root.技能路由.技能标签跳转_旧(this, 技能名);
 }
 //buff系统实装后，部分技能可以通过更改释放行为函数，不进技能动画释放
+_root.技能函数.释放行为.枪弹专家 = function(技能名, 技能等级):Void {
+	this.上下移动射击 = !this.上下移动射击;
+	if (this._name == _root.控制目标 && typeof _root.发布消息 == "function") {
+		if (this.上下移动射击) {
+			_root.发布消息("枪弹专家：模式1（上下移动射击 / 蹲姿起跳）");
+		} else {
+			_root.发布消息("枪弹专家：模式2（上下角度射击）");
+		}
+	}
+};
 
 
 // ── AI 辅助标记：预战buff属性 ──

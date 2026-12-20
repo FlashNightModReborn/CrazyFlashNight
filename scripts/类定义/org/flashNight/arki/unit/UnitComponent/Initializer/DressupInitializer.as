@@ -613,7 +613,15 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer {
         try {
             if(record.passiveInput!=undefined) {
                 target.被动技能=record.passiveInput;
-                target.移动射击=record.passiveInput.移动射击.启用 ? true : false;
+                var hasGunExpert:Boolean = record.passiveInput.枪弹专家.启用 ? true : false;
+                var hadGunExpert:Boolean = (target.__gunExpertEnabled === true);
+                target.__gunExpertEnabled = hasGunExpert;
+                target.移动射击=(record.passiveInput.移动射击.启用 || hasGunExpert) ? true : false;
+                if (hasGunExpert && !hadGunExpert) {
+                    target.上下移动射击 = true;
+                } else if (!hasGunExpert && hadGunExpert) {
+                    target.上下移动射击 = false;
+                }
                 org.flashNight.arki.unit.Action.Skill.WeaponSkillPower.setGunsmith(target,record.gunBonus);
             }
             if (!isFinite(Number(target.基础命中率)) || Number(target.基础命中率) <= 0) {

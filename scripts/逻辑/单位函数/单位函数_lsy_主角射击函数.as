@@ -23,6 +23,7 @@ _root.主角函数.清理射击任务 = function(target:MovieClip, preserveCoold
 
 // 主角牛仔统一长枪动作模板挂载入口（由素材库 长枪动作模板.xml 第 0 帧调用）
 _root.主角函数.挂载长枪动作模板 = org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig.attach;
+_root.主角函数.挂载双枪动作模板 = org.flashNight.arki.unit.Action.Shoot.CowboyDualGunRig.attach;
 _root.主角函数.挂载牛仔手枪 = org.flashNight.arki.unit.UnitComponent.Routing.PersistentGunMan.initializeCowboy;
 
 // 容器可由计时器在落地时挂入。显式从当前上身取所属角色，避免沿用回调的时间轴作用域。

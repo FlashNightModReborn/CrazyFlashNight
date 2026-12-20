@@ -18,7 +18,7 @@
           <DOMFolderItem name="重装拾荒者/身体部件/主角肢体素材" itemID="6ac36040-00001683"/>
           <DOMFolderItem name="主角模板牛仔" itemID="66c8ce3e-00000609" isExpanded="true"/>
           <DOMFolderItem name="主角模板牛仔/动作" itemID="64d33667-0000021e" isExpanded="true"/>
-          <DOMFolderItem name="主角模板牛仔/牛仔素材" itemID="65f4895c-00000230" isExpanded="true"/>
+          <DOMFolderItem name="主角模板牛仔/牛仔素材" itemID="65f4895c-00000230"/>
           <DOMFolderItem name="主角模板牛仔/牛仔素材-骨骼" itemID="67014715-000004e1"/>
      </folders>
      <media>
@@ -117,10 +117,15 @@
           <Include href="主角模板牛仔/Symbol 43.xml" itemIcon="1" loadImmediate="false" itemID="64cd34a5-0000025c" lastModified="1728136057"/>
           <Include href="主角模板牛仔/Symbol 44.xml" loadImmediate="false" itemID="64cd34a5-0000025d" lastModified="1728136057"/>
           <Include href="主角模板牛仔/Symbol 173.xml" loadImmediate="false" itemID="64cd34a5-000002a0" lastModified="1728136057"/>
+          <Include href="主角模板牛仔/动作/CFN107-持枪下身.xml" loadImmediate="false" itemID="6b206900-0bf859e3"/>
+          <Include href="主角模板牛仔/动作/CFN107-手枪.xml" loadImmediate="false" itemID="6b206900-0bf859e0"/>
+          <Include href="主角模板牛仔/动作/CFN107-手枪2.xml" loadImmediate="false" itemID="6b206900-0bf859e1"/>
+          <Include href="主角模板牛仔/动作/CFN107-双枪.xml" loadImmediate="false" itemID="6b206900-0bf859e2"/>
+          <Include href="主角模板牛仔/动作/CFN107-姿态基准.xml" loadImmediate="false" itemID="6b206900-0bf859da" lastModified="1797368274"/>
           <Include href="主角模板牛仔/动作/被击.xml" loadImmediate="false" itemID="65f4897b-00000235" lastModified="1728136057"/>
           <Include href="主角模板牛仔/动作/倒地.xml" loadImmediate="false" itemID="65f48972-00000233" lastModified="1728136059"/>
-          <Include href="主角模板牛仔/动作/动作模板.xml" loadImmediate="false" itemID="6b206800-00000401" lastModified="1797369203"/>
-          <Include href="主角模板牛仔/动作/骨骼模板.xml" loadImmediate="false" itemID="6b20893c-00000f16" lastModified="1797369198"/>
+          <Include href="主角模板牛仔/动作/动作模板.xml" loadImmediate="false" itemID="6b206800-00000401" lastModified="1797765703"/>
+          <Include href="主角模板牛仔/动作/骨骼模板.xml" loadImmediate="false" itemID="6b20893c-00000f16" lastModified="1797743429"/>
           <Include href="主角模板牛仔/动作/击倒.xml" loadImmediate="false" itemID="65f48975-00000234" lastModified="1728136059"/>
           <Include href="主角模板牛仔/动作/空手跑.xml" loadImmediate="false" itemID="64cf36a3-00000255" lastModified="1797293600"/>
           <Include href="主角模板牛仔/动作/空手行走.xml" loadImmediate="false" itemID="64d336f8-00000225" lastModified="1797292383"/>
@@ -128,21 +133,18 @@
           <Include href="主角模板牛仔/动作/切换攻击.xml" loadImmediate="false" itemID="64d06025-000002b5" lastModified="1728136062"/>
           <Include href="主角模板牛仔/动作/手枪蹲.xml" loadImmediate="false" itemID="64d9892f-00000244" lastModified="1728136063"/>
           <Include href="主角模板牛仔/动作/手枪跑.xml" loadImmediate="false" itemID="64d9e9dc-000009fc" lastModified="1728136064"/>
-          <Include href="主角模板牛仔/动作/CFN107-手枪.xml" itemID="6b206900-0bf859e0" loadImmediate="false"/>
-          <Include href="主角模板牛仔/动作/CFN107-手枪2.xml" itemID="6b206900-0bf859e1" loadImmediate="false"/>
-          <Include href="主角模板牛仔/动作/CFN107-双枪.xml" itemID="6b206900-0bf859e2" loadImmediate="false"/>
-          <Include href="主角模板牛仔/动作/CFN107-持枪下身.xml" itemID="6b206900-0bf859e3" loadImmediate="false"/>
-          <Include href="主角模板牛仔/动作/手枪上身.xml" loadImmediate="false" itemID="64d33791-00000270" lastModified="1797351606"/>
+          <Include href="主角模板牛仔/动作/手枪上身.xml" loadImmediate="false" itemID="64d33791-00000270" lastModified="1797762971"/>
           <Include href="主角模板牛仔/动作/手枪行走.xml" loadImmediate="false" itemID="64d91381-00000246" lastModified="1797291963"/>
           <Include href="主角模板牛仔/动作/手枪站立.xml" loadImmediate="false" itemID="64d33762-0000024d" lastModified="1797285601"/>
+          <Include href="主角模板牛仔/动作/双枪动作模板.xml" loadImmediate="false" itemID="6b206900-7bac5558" lastModified="1797763242"/>
           <Include href="主角模板牛仔/动作/血腥死.xml" loadImmediate="false" itemID="65f489a5-00000239" lastModified="1728136067"/>
-          <Include href="主角模板牛仔/动作/原版近战.xml" loadImmediate="false" itemID="6b206eab-0000081a" lastModified="1797367930"/>
-          <Include href="主角模板牛仔/动作/原版空手攻击.xml" loadImmediate="false" itemID="6b206ec1-0000081d" lastModified="1797295828"/>
-          <Include href="主角模板牛仔/动作/原版手枪跑.xml" loadImmediate="false" itemID="65f49a25-000005e8" lastModified="1797349973"/>
-          <Include href="主角模板牛仔/动作/长枪动作模板.xml" loadImmediate="false" itemID="6b206900-00000501" lastModified="1797368274"/>
+          <Include href="主角模板牛仔/动作/原版近战.xml" loadImmediate="false" itemID="6b206eab-0000081a" lastModified="1797763644"/>
+          <Include href="主角模板牛仔/动作/原版空手攻击.xml" loadImmediate="false" itemID="6b206ec1-0000081d" lastModified="1797763507"/>
+          <Include href="主角模板牛仔/动作/原版手枪跑.xml" loadImmediate="false" itemID="65f49a25-000005e8" lastModified="1797762607"/>
+          <Include href="主角模板牛仔/动作/长枪动作模板.xml" loadImmediate="false" itemID="6b206900-00000501" lastModified="1797762531"/>
           <Include href="主角模板牛仔/动作/长枪蹲.xml" loadImmediate="false" itemID="64d33688-0000021f" lastModified="1797352765"/>
           <Include href="主角模板牛仔/动作/长枪跑.xml" loadImmediate="false" itemID="6b207d83-00000b06" lastModified="1797291395"/>
-          <Include href="主角模板牛仔/动作/长枪上身.xml" loadImmediate="false" itemID="64cf5e30-00001900" lastModified="1797353082"/>
+          <Include href="主角模板牛仔/动作/长枪上身.xml" loadImmediate="false" itemID="64cf5e30-00001900" lastModified="1797762625"/>
           <Include href="主角模板牛仔/动作/长枪行走.xml" loadImmediate="false" itemID="64d336ab-00000222" lastModified="1728136071"/>
           <Include href="主角模板牛仔/动作/长枪站立.xml" loadImmediate="false" itemID="64d33698-00000220" lastModified="1728136072"/>
           <Include href="主角模板牛仔/基本款.xml" loadImmediate="false" itemID="64d9ec06-00000a0a" lastModified="1728136072"/>
@@ -175,10 +177,8 @@
           <Include href="主角模板牛仔/温彻斯特步枪.xml" loadImmediate="false" itemID="64cfe222-000018b4" lastModified="1728136082"/>
           <Include href="主角模板牛仔/又套一层的长枪.xml" loadImmediate="false" itemID="6641991b-00000223" lastModified="1728136082"/>
           <Include href="主角模板牛仔/长枪.xml" loadImmediate="false" itemID="64cfd639-000010b4" lastModified="1728136082"/>
-          <Include href="主角模板牛仔/主角-牛仔.xml" itemID="64ce80fe-00000ffb" lastModified="1797352762"/>
-     <!-- CFN107_AUTHOR_GUIDE_INCLUDE_BEGIN -->
-<Include href="主角模板牛仔/动作/CFN107-姿态基准.xml" loadImmediate="false" itemID="6b206900-0bf859da" lastModified="1797368274"/>
-<!-- CFN107_AUTHOR_GUIDE_INCLUDE_END --></symbols>
+          <Include href="主角模板牛仔/主角-牛仔.xml" itemID="64ce80fe-00000ffb" lastModified="1797763807"/>
+     </symbols>
      <timelines>
           <DOMTimeline name="场景 1">
                <layers>
@@ -186,7 +186,7 @@
                          <frames>
                               <DOMFrame index="0" keyMode="9728">
                                    <elements>
-                                        <DOMSymbolInstance libraryItemName="主角模板牛仔/动作/骨骼模板" selected="true" centerPoint3DX="275.6" centerPoint3DY="194.75">
+                                        <DOMSymbolInstance libraryItemName="主角模板牛仔/动作/骨骼模板" centerPoint3DX="275.6" centerPoint3DY="194.75">
                                              <matrix>
                                                   <Matrix tx="257.6" ty="205.4"/>
                                              </matrix>

@@ -41,6 +41,18 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
         playerBulletField: "子弹数_2"
     };
 
+    // 牛仔双枪单 J 键交替火控的副手通道：绑定动作A（及战术目镜左键），独立于原版 K 键副手。
+    public static var cowboySecondaryParams:Object = {
+        shootingStateName: "副手射击中",
+        actionFlagName: "动作A",
+        prefix: "2",
+        bulletAttrKeys: ["子弹属性", "子弹属性2"],
+        shootBulletAttrKey: "子弹属性2",
+        gunPath: "枪2.枪.装扮.枪口位置",
+        taskName: "keepshooting2",
+        playerBulletField: "子弹数_2"
+    };
+
     public static var subweaponParams:Object = {
         shootingStateName: "副武器射击中",
         actionFlagName: "动作B",
@@ -332,7 +344,8 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
         var fired:Boolean = false;
         var pointerShot:Boolean=request==null && core.__tacticalAimSession!=null
             && (core.攻击模式=="双枪"
-                ? ((attackMode=="手枪" && params===ShootCore.primaryParams) || (attackMode=="手枪2" && params===ShootCore.secondaryParams))
+                ? ((attackMode=="手枪" && params===ShootCore.primaryParams)
+                    || (attackMode=="手枪2" && (params===ShootCore.secondaryParams || params===ShootCore.cowboySecondaryParams)))
                 : (core.攻击模式==attackMode && params===ShootCore.primaryParams))
             && !core[actionFlagName] && ShootCore.triggerHeld(core,actionFlagName);
         if (request != null || core[actionFlagName] || pointerShot) {
@@ -994,6 +1007,26 @@ class org.flashNight.arki.unit.Action.Shoot.ShootCore {
                 provider.committed(core, lane.weaponType, lane.lastFrame, lane.count, lane.phase.intervalMs);
             }
         }
+    }
+
+    /** 单发提交入口：供 CowboyDualGunRig 等外部节拍器按精确帧数驱动双枪交替射击。 */
+    public static function fireSingleChannel(core:Object, man:Object, params:Object, weaponType:String, intervalMs:Number):Boolean {
+        if (ShootCore.isPresentationControlled(core)) { ShootCore.cleanupLane(core, params, true); return false; }
+        if (_root.暂停 || core.hp <= 0 || man.换弹标签 || !man.射击许可标签) return false;
+        var lane:Object = ShootCore.getCadence(core, params);
+        if (ShootCore.isRateLimited(core, params.taskName, false)) return false;
+        lane.mode = "tap";
+        lane.manual = true;
+        lane.handoff = false;
+        lane.context = null;
+        lane.weaponType = weaponType;
+        var fired:Boolean = ShootCore.continuousShoot(core, weaponType, intervalMs, params, intervalMs, true, null);
+        if (fired) {
+            lane.stopAfterCommit = true;
+            ShootCore.removeStoredTask(core, params.taskName);
+            ShootCore.scheduleRecoil(core, params.taskName, Math.min(intervalMs, 300), params.shootingStateName);
+        }
+        return fired;
     }
 
     public static function startChannel(core:Object, man:Object, params:Object, weaponType:String,

@@ -122,7 +122,8 @@ class org.flashNight.arki.unit.Action.Shoot.TacticalAimController {
                 || unit.man !== man || (session.scope!=null && !unit.自瞄中)
                 || man.__gunPoseToken == null || !man.射击许可标签
                 || man.换弹标签 || man.reloadFrameControlActive || ShootCore.isPresentationControlled(unit)
-                || (unit.状态 != mode+"站立" && unit.状态 != mode+"行走" && unit.状态 != mode+"蹲")
+                || (unit.状态 != mode+"站立" && unit.状态 != mode+"行走" && unit.状态 != mode+"蹲"
+                    && !(man.__allowRunShoot === true && unit.状态 == mode+"跑"))
                 || (unit.状态 == mode+"行走" && !unit.移动射击)
                 || unit.__手枪搓招方向守卫!=null || unit.__手枪搓招输入!=null) {
             suspend(unit); return null;
@@ -424,6 +425,13 @@ class org.flashNight.arki.unit.Action.Shoot.TacticalAimController {
     public static function driveMouse(unit:Object,man:Object):Void {
         if (man!==unit.man || man.reloadFrameControlRequest || !man.__gunPoseProbe.ready) return;
         if (unit.攻击模式=="双枪") {
+            if (man.__cowboyDualTrigger === true) {
+                if (held(unit,false) && typeof man.开始射击=="function") {
+                    unit.格斗架势=true;
+                    man.开始射击();
+                }
+                return;
+            }
             var token:Object=man.__gunPoseToken;
             if (held(unit,false) && typeof man.主手开始射击=="function") {
                 unit.格斗架势=true;
@@ -456,7 +464,7 @@ class org.flashNight.arki.unit.Action.Shoot.TacticalAimController {
         }
         var out:Object = session.point;
         var offhand:Boolean=slot=="手枪2" && unit.攻击模式=="双枪";
-        var sub:Boolean = slot=="长枪副武器" || offhand;
+        var sub:Boolean = slot=="长枪副武器" || (offhand && man.__cowboyDualTrigger !== true);
         if (sub && (!session.mouseEquipped || !session.secondary)) return null;
         if (!samplePoint(unit, man, slot=="长枪副武器" ? "长枪" : slot, out, probeOnly) || !session.manualValid
                 || (session.mouseEquipped && !(sub ? session.secondary : session.trigger))) return null;

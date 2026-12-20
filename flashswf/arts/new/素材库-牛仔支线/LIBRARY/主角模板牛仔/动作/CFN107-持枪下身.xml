@@ -1,10 +1,10 @@
-<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="主角模板牛仔/动作/CFN107-持枪下身" itemID="6b206900-0bf859e3" symbolType="movie clip">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="主角模板牛仔/动作/CFN107-持枪下身" itemID="6b206900-0bf859e3">
   <timeline>
     <DOMTimeline name="CFN107-持枪下身">
       <layers>
-        <DOMLayer name="下身">
+        <DOMLayer name="下身" color="#4F4FFF" current="true" isSelected="true">
           <frames>
-            <DOMFrame index="0" duration="1" keyMode="9728">
+            <DOMFrame index="0" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/动作/手枪站立" name="man2" centerPoint3DX="15.25" centerPoint3DY="17.25">
                   <transformationPoint>
@@ -19,7 +19,7 @@
                 </DOMSymbolInstance>
               </elements>
             </DOMFrame>
-            <DOMFrame index="1" duration="1" keyMode="9728">
+            <DOMFrame index="1" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/动作/手枪行走" name="man2" centerPoint3DX="16.9" centerPoint3DY="19.9">
                   <transformationPoint>
@@ -42,7 +42,7 @@
                 </DOMSymbolInstance>
               </elements>
             </DOMFrame>
-            <DOMFrame index="2" duration="1" keyMode="9728">
+            <DOMFrame index="2" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/动作/手枪蹲" name="man2" centerPoint3DX="15.25" centerPoint3DY="17.25">
                   <transformationPoint>
@@ -59,7 +59,7 @@
                 </DOMSymbolInstance>
               </elements>
             </DOMFrame>
-            <DOMFrame index="3" duration="1" keyMode="9728">
+            <DOMFrame index="3" keyMode="9728">
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/动作/手枪跑" name="man2" centerPoint3DX="65.1" centerPoint3DY="15.5">
                   <transformationPoint>

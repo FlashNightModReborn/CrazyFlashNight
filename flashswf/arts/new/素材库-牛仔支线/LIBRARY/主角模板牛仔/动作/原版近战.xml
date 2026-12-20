@@ -1,6 +1,6 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="主角模板牛仔/动作/原版近战" itemID="6b206eab-0000081a" lastModified="1797367930">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="主角模板牛仔/动作/原版近战" itemID="6b206eab-0000081a" lastModified="1797763644">
   <timeline>
-    <DOMTimeline name="原版近战" currentFrame="32">
+    <DOMTimeline name="原版近战" currentFrame="18">
       <layers>
         <DOMLayer name="Labels Layer" color="#3EF65F">
           <frames>
@@ -131,7 +131,7 @@ gotoAndPlay(_parent.近战招式);
             </DOMFrame>
             <DOMFrame index="30" duration="5" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角模板牛仔/Symbol 44" selected="true" centerPoint3DX="-14.45" centerPoint3DY="30.45">
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/Symbol 44" centerPoint3DX="-14.45" centerPoint3DY="30.45">
                   <matrix>
                     <Matrix a="-0.32000732421875" d="0.32000732421875" tx="-1.95" ty="17.95"/>
                   </matrix>

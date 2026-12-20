@@ -38,7 +38,7 @@ class org.flashNight.arki.scene.CowboyTestDefinition {
                 || typeof data.actor.pistol != "string" || data.actor.pistol.length == 0
                 || typeof data.actor.pistolAmmo != "string" || data.actor.pistolAmmo.length == 0
                 || !integer(data.actor.pistolAmmoCount, 1, 99)
-                || !integer(data.actor.scopeLevel, 1, 10)
+                || !integer(data.actor.gunExpertLevel, 1, 10)
                 || !(data.stages instanceof Array) || data.stages.length == 0 || data.stages.length > 4) return false;
         for (var s:Number = 0; s < data.stages.length; s++) {
             var stage:Object = data.stages[s];
@@ -78,8 +78,8 @@ class org.flashNight.arki.scene.CowboyTestDefinition {
         _root.物品栏.装备栏.add("手枪", org.flashNight.arki.item.BaseItem.create(cowboyActor.pistol, 1));
         _root.物品栏.装备栏.add("手枪2", org.flashNight.arki.item.BaseItem.create(cowboyActor.pistol, 1));
         _root.物品栏.背包.add("1", org.flashNight.arki.item.BaseItem.create(cowboyActor.pistolAmmo, cowboyActor.pistolAmmoCount));
-        _root.主角技能表[0] = ["战术目镜", cowboyActor.scopeLevel, true, _root.技能表对象.战术目镜.Type, true];
-        _root.快捷技能栏2 = "战术目镜";
+        _root.主角技能表[0] = ["枪弹专家", cowboyActor.gunExpertLevel, true, _root.技能表对象.枪弹专家.Type, true];
+        _root.快捷技能栏2 = "枪弹专家";
         _root.重建主角被动技能领域();
     }
 }

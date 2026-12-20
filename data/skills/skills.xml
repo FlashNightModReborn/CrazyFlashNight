@@ -1277,4 +1277,73 @@
         <CD>0</CD>
         <MP>0</MP>
     </Skill>
+    <Skill id="93">
+        <Name>枪弹专家</Name>
+        <Type>被动&amp;主动</Type>
+        <Description>牛仔能在行走、蹲下、跳跃期间射击、换弹、投掷手雷，在奔跑期间进行手枪射击与换弹，移动射击时没有散射度惩罚。
+主动释放技能用于开启或关闭上下移动射击。</Description>
+        <UnlockLevel>1</UnlockLevel>
+        <MaxLevel>1</MaxLevel>
+        <UnlockSP>0</UnlockSP>
+        <UpgradeSP>0</UpgradeSP>
+        <CD>1000</CD>
+        <MP>0</MP>
+    </Skill>
+    <Skill id="94">
+        <Name>战场嗅觉</Name>
+        <Type>被动</Type>
+        <Description>（待定，需要讨论）感知战场上游离的定势电信号。在屏幕边缘显示标志预警屏幕外的敌人。</Description>
+        <UnlockLevel>1</UnlockLevel>
+        <MaxLevel>1</MaxLevel>
+        <UnlockSP>0</UnlockSP>
+        <UpgradeSP>0</UpgradeSP>
+        <CD>0</CD>
+        <MP>0</MP>
+    </Skill>
+    <Skill id="95">
+        <Name>翻滚</Name>
+        <Type>武术</Type>
+        <Description>降低重心向前翻滚，闪避敌人的攻击。</Description>
+        <UnlockLevel>1</UnlockLevel>
+        <MaxLevel>10</MaxLevel>
+        <UnlockSP>10</UnlockSP>
+        <UpgradeSP>10</UpgradeSP>
+        <CD>1000</CD>
+        <MP>5</MP>
+    </Skill>
+    <Skill id="96">
+        <Name>炸药风暴</Name>
+        <Type>枪术</Type>
+        <Description>同时扔出3枚手雷栏的投掷物。每级提升本次投掷物5%的伤害。
+升到10级时，本次投掷的集束炸弹变为热属性伤害。
+该技能可以在击飞浮空期间释放。</Description>
+        <UnlockLevel>30</UnlockLevel>
+        <MaxLevel>10</MaxLevel>
+        <UnlockSP>50</UnlockSP>
+        <UpgradeSP>20</UpgradeSP>
+        <CD>3000</CD>
+        <MP>20</MP>
+    </Skill>
+    <Skill id="97">
+        <Name>致命锁定</Name>
+        <Type>枪术</Type>
+        <Description>下一次射出的手枪子弹击中会给敌人附加30秒debuff：降低10%的防御力，每级额外降低2%。</Description>
+        <UnlockLevel>30</UnlockLevel>
+        <MaxLevel>10</MaxLevel>
+        <UnlockSP>30</UnlockSP>
+        <UpgradeSP>30</UpgradeSP>
+        <CD>30000</CD>
+        <MP>50</MP>
+    </Skill>
+    <Skill id="98">
+        <Name>钢铁之舞</Name>
+        <Type>枪术</Type>
+        <Description>向前空翻一周，倒立滞空期间使用携带的所有枪械分别向下方射击一轮。</Description>
+        <UnlockLevel>35</UnlockLevel>
+        <MaxLevel>10</MaxLevel>
+        <UnlockSP>100</UnlockSP>
+        <UpgradeSP>50</UpgradeSP>
+        <CD>12000</CD>
+        <MP>120</MP>
+    </Skill>
 </Skills>

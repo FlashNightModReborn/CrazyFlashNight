@@ -4,6 +4,7 @@ import org.flashNight.arki.bullet.BulletComponent.Movement.FreeFallLinearMovemen
 import org.flashNight.arki.unit.Action.Shoot.GunPoseMath;
 import org.flashNight.arki.unit.Action.Shoot.GunRecoilState;
 import org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig;
+import org.flashNight.arki.unit.Action.Shoot.CowboyDualGunRig;
 
 /** Tracked native contract probe. Empty MovieClips test native transforms and
  * same-path rebinding; authored Cowboy XFL and real gameplay are separate gates. */
@@ -195,6 +196,23 @@ class org.flashNight.arki.unit.Action.Shoot.tests.GunPoseContractTest {
         _root.主角函数.清理射击任务=function(owner:Object, keep:Boolean):Void {GunPoseContractTest.cleanups++;};
         try {
             mathAndRecoil();manualDepth();nativeOwner();
+            check(CowboyDualGunRig.chooseLeadHand(6,6)==0,"equal ammo leads main hand");
+            check(CowboyDualGunRig.chooseLeadHand(4,6)==1,"fuller sub hand leads");
+            check(CowboyDualGunRig.chooseLeadHand(5,3)==0,"fuller main hand leads");
+            check(CowboyDualGunRig.chooseLeadHand(0,1)==1,"empty main leads sub hand");
+            check(CowboyDualGunRig.chooseLeadHand(1,0)==0,"empty sub leads main hand");
+            check(CowboyDualGunRig.ALT_FIRE_FRAMES==5,"normal 5-frame alternating cadence");
+            check(CowboyDualGunRig.CROUCH_ALT_FIRE_FRAMES==3,"crouch 3-frame alternating cadence");
+            check(Math.ceil(CowboyDualGunRig.ALT_FIRE_INTERVAL_MS/(1000/30))==5,"normal interval rounds to 5 frames");
+            check(Math.ceil(CowboyDualGunRig.CROUCH_ALT_FIRE_INTERVAL_MS/(1000/30))==3,"crouch interval rounds to 3 frames");
+            check(CowboyDualGunRig.resolveAltFireFrames("双枪站立",2)==5,"stand uses 5-frame cadence");
+            check(CowboyDualGunRig.resolveAltFireFrames("双枪行走",56)==5,"walk uses 5-frame cadence");
+            check(CowboyDualGunRig.resolveAltFireFrames("双枪跑",84)==5,"run uses 5-frame cadence");
+            check(CowboyDualGunRig.resolveAltFireFrames("双枪蹲",131)==5,"crouch enter uses 5-frame cadence");
+            check(CowboyDualGunRig.resolveAltFireFrames("双枪蹲",138)==3,"stationary crouch uses 3-frame cadence");
+            check(CowboyDualGunRig.resolveAltFireIntervalMs("双枪蹲",138)==100,"stationary crouch interval is 100ms");
+            check(CowboyDualGunRig.resolveAltFireFrames("双枪蹲",139)==5,"crouch jump uses 5-frame cadence");
+            check(CowboyDualGunRig.resolveAltFireFrames("双枪蹲",152)==5,"crouch rise uses 5-frame cadence");
         } catch(error:Error) {
             check(false,"native exception: "+error);
         } finally {

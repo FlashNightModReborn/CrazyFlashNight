@@ -3,6 +3,7 @@ import org.flashNight.arki.unit.Action.Shoot.GunPoseMath;
 import org.flashNight.arki.unit.Action.Shoot.GunPoseTransition;
 import org.flashNight.arki.unit.Action.Shoot.GunReloadDriver;
 import org.flashNight.arki.unit.Action.Shoot.GunRecoilState;
+import org.flashNight.arki.unit.Action.Shoot.ShootCore;
 import org.flashNight.arki.unit.Action.Shoot.TacticalAimController;
 
 /**
@@ -372,9 +373,10 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig {
             } else if (_bodyFrame < BODY_CROUCH_HOLD) {
                 _bodyFrame++;
             } else if (_bodyFrame <= BODY_CROUCH_HOLD_END) {
+                var crouchShooting:Boolean = (_upperState == "shoot") || (unit.动作A === true) || ShootCore.isAnyShooting(unit);
                 if (!unit.下蹲) {
                     _bodyFrame = BODY_CROUCH_RISE;
-                } else if (unit.上行 || unit.下行) {
+                } else if ((unit.上行 || unit.下行) && (unit.上下移动射击 === true || !crouchShooting)) {
                     _bodyFrame = BODY_CROUCH_JUMP_START;
                 }
             } else if (_bodyFrame <= BODY_CROUCH_JUMP_END) {
@@ -723,6 +725,8 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig {
             _probe.poseMode="not-ready";
             _probe.fallbacks++;
             if (_upperState!="reload") {
+                copyMatrix(_bodyPose,_bodyBind);
+                copyMatrix(_headPose,_headBind);
                 body.transform.matrix=_bodyPose;
                 if (head!=undefined) head.transform.matrix=_headPose;
             }
