@@ -509,6 +509,10 @@
         floorGrid.setAttribute('aria-hidden', 'true');
         canvas.appendChild(floorGrid);
 
+        var nameplatesLayer = document.createElement('div');
+        nameplatesLayer.className = 'arena-stage-nameplates';
+        nameplatesLayer.setAttribute('aria-hidden', 'true');
+
         var mountPromises = [];
         for (var i = 0; i < layout.slots.length; i++) {
             var slot = layout.slots[i];
@@ -541,15 +545,44 @@
 
             var plate = document.createElement('span');
             plate.className = 'arena-stage-nameplate';
+            plate.setAttribute('data-opp-index', String(slot.oppIndex));
+            plate.style.left = (slot.nx * 100).toFixed(2) + '%';
+            plate.style.top = (slot.ny * 100).toFixed(2) + '%';
+            plate.style.zIndex = String(slot.zIndex);
             var plateText = (opp.name || opp.spritename || '对手') + ' · Lv.' + (opp.level || 1);
             plate.textContent = plateText;
-            btn.appendChild(plate);
+            nameplatesLayer.appendChild(plate);
 
-            (function(targetIdx) {
-                btn.addEventListener('click', function() {
+            (function(targetIdx, unitBtn, nameplateEl) {
+                var hovered = false;
+                var focused = false;
+                function syncPlateActive() {
+                    nameplateEl.classList.toggle('is-active', hovered || focused);
+                }
+                unitBtn.addEventListener('mouseenter', function() {
+                    hovered = true;
+                    syncPlateActive();
+                });
+                unitBtn.addEventListener('mouseleave', function() {
+                    hovered = false;
+                    syncPlateActive();
+                });
+                unitBtn.addEventListener('focus', function() {
+                    try {
+                        focused = !!unitBtn.matches(':focus-visible');
+                    } catch (_) {
+                        focused = true;
+                    }
+                    syncPlateActive();
+                });
+                unitBtn.addEventListener('blur', function() {
+                    focused = false;
+                    syncPlateActive();
+                });
+                unitBtn.addEventListener('click', function() {
                     if (typeof opts.onSelectUnit === 'function') opts.onSelectUnit(targetIdx);
                 });
-            })(slot.oppIndex);
+            })(slot.oppIndex, btn, plate);
 
             bindUnitTooltip(opts.tooltipScope, btn, opp);
             canvas.appendChild(btn);
@@ -558,6 +591,7 @@
                 mountPromises.push(Promise.resolve(opts.mountUnit(opp, figure, img, btn, slot)));
             }
         }
+        canvas.appendChild(nameplatesLayer);
 
         var footer = document.createElement('div');
         footer.className = 'arena-stage-footer';
