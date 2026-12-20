@@ -39,6 +39,25 @@ namespace CF7Launcher.Tests.AgentRuntime
         }
 
         [Fact]
+        public void HumanArenaSampleRequiresMatchingExplicitIsolatedSlotAndLeavesNormalRandom()
+        {
+            const string slot = "cf7_agent_cfn520_fixed_0123456789abcdef";
+            const string normal = "cf7_agent_cfn520_normal_0123456789abcdef";
+            Assert.Null(AgentHarnessPolicy.ArenaAcceptanceSlot(false, slot));
+            Assert.Null(AgentHarnessPolicy.ArenaAcceptanceSlot(true, null));
+            Assert.Null(AgentHarnessPolicy.ArenaAcceptanceSlot(true, "cf7_agent_cfn520_template"));
+            Assert.Null(AgentHarnessPolicy.ArenaAcceptanceSlot(true, slot + "/other"));
+            Assert.Null(AgentHarnessPolicy.ArenaAcceptanceSlot(true, "slot1"));
+            Assert.Equal(slot, AgentHarnessPolicy.ArenaAcceptanceSlot(true, slot));
+            Assert.Equal(normal, AgentHarnessPolicy.ArenaAcceptanceSlot(true, normal));
+            Assert.False(AgentHarnessPolicy.UseArenaSample(normal, normal));
+            Assert.False(AgentHarnessPolicy.UseArenaSample(slot, normal));
+            Assert.False(AgentHarnessPolicy.UseArenaSample(slot, null));
+            Assert.False(AgentHarnessPolicy.UseArenaSample(slot, "cf7_agent_cfn520_fixed_0123456789abcdee"));
+            Assert.True(AgentHarnessPolicy.UseArenaSample(slot, slot));
+        }
+
+        [Fact]
         public void OnlyConnectedHarnessMayHandOffBackgroundIntro()
         {
             var harness = SceneTransitionPresentationPolicy.AgentHarness;

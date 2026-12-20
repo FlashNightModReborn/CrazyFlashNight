@@ -40,6 +40,7 @@ namespace CF7Launcher.Tasks
         private readonly Action<string> _send;
         private readonly ArenaAuthorityCatalog _authorityCatalog;
         private readonly Func<int, int, int> _randomInclusive;
+        private readonly Func<bool> _sampleAllowed;
         private ArenaAuthoritySession _authoritySession;
         private string _nativeSessionId;
         private ArenaCalibrationTask _calibrationTask;
@@ -70,12 +71,14 @@ namespace CF7Launcher.Tasks
         {
         }
 
-        internal ArenaTask(XmlSocketServer socket, string projectRoot, Func<int, int, int> randomInclusive)
+        internal ArenaTask(XmlSocketServer socket, string projectRoot, Func<int, int, int> randomInclusive,
+            Func<bool> sampleAllowed = null)
             : this(
                 delegate { return socket != null && socket.IsClientReady; },
                 delegate(string payload) { if (socket != null) socket.Send(payload); },
                 ArenaAuthorityCatalog.Load(projectRoot), randomInclusive)
         {
+            _sampleAllowed = sampleAllowed;
         }
 
         public ArenaTask(Func<bool> isClientReady, Action<string> send)
@@ -856,7 +859,7 @@ namespace CF7Launcher.Tasks
             _nativeSessionId = nativeSession;
             _authoritySession = _authorityCatalog.CreateSession(
                 checked((int)Math.Floor(levelNumber)),
-                enemies.Values<string>(), _randomInclusive);
+                enemies.Values<string>(), _sampleAllowed == null || _sampleAllowed() ? _randomInclusive : null);
             snapshot["arenaAuthority"] = _authoritySession.ToSnapshot();
             error = null;
             return true;

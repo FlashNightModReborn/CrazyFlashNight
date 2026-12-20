@@ -4,6 +4,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const { spawnSync } = require('node:child_process');
 const assert = require('node:assert/strict');
 const { setTimeout: sleep } = require('node:timers/promises');
 const { HarnessOrchestrator, resolveRuntimeExecutable } = require('../cf7-agent/harness-orchestrator');
@@ -61,10 +62,18 @@ async function run(mode, expectedRoot) {
   const probe = mode === '--probe', sample = mode !== '--normal';
   const bin = resolveRuntimeExecutable(root, 'isolated_candidate');
   if (expectedRoot) assert.equal(path.resolve(bin.deploymentRoot), path.resolve(expectedRoot), 'Unexpected candidate');
-  const slot = 'cf7_agent_cfn520_' + crypto.randomBytes(8).toString('hex');
+  if (!probe) {
+    // The interactive entry uses the normal Guardian singleton. Do not close or take it
+    // over from another project, and don't create a save while another owner is active.
+    const guard = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command',
+      "$ErrorActionPreference='Stop'; $m=$null; if([Threading.Mutex]::TryOpenExisting('Global\\CF7ME_Guardian',[ref]$m)){$m.Dispose();exit 3};exit 0"
+    ], {windowsHide:true});
+    if (guard.status === 3) throw Error('已有游戏启动器在运行。请保存并正常退出旧窗口，然后再双击本入口。');
+    assert.equal(guard.status, 0, '无法确认启动器是否空闲');
+  }
+  const slot = 'cf7_agent_cfn520_' + (sample ? 'fixed_' : 'normal_') + crypto.randomBytes(8).toString('hex');
   const dir = path.join(root, 'tmp', 'cfn520', slot);
   fs.mkdirSync(dir, { recursive: true });
-  const harness = new HarnessOrchestrator(root);
   const log = (phase, data) => {
     fs.appendFileSync(path.join(dir, 'run.jsonl'), JSON.stringify({utc:new Date().toISOString(),phase,data})+'\n');
     console.log(phase, typeof data === 'string' ? data : '');
@@ -72,22 +81,28 @@ async function run(mode, expectedRoot) {
   log('候选', bin.deploymentRoot);
   log('测试槽', slot);
   prepareSlot(slot, sample);
-  let handedOff = false;
+  if (!probe) {
+    console.log('欢迎页已指定独立测试档。进入游戏后，请到竞技场打开标准挑战。');
+    if (sample) console.log('首次打开先选段位 10，不重抽。核对等效 4、实体 24、押金 150000 后手动签约。');
+    const result = spawnSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass',
+      '-File', path.join(root, 'automation/start.ps1'), '-CandidateRoot', bin.deploymentRoot
+    ], {cwd:root, env:{...process.env, CF7_ARENA_ACCEPTANCE_SLOT:slot}, stdio:'inherit'});
+    log('常规窗口', {exit:result.status, sample});
+    assert.equal(result.status, 0, '候选启动失败，请保留此窗口中的报错');
+    return;
+  }
+  const harness = new HarnessOrchestrator(root);
   try {
     const session = await harness.startSession({ runtimeMode:'isolated_candidate', slot,
-      ...(sample ? {arenaFixture:fixture} : {}), bootTimeoutMs:90000, enterTimeoutMs:120000 });
+      arenaFixture:fixture, bootTimeoutMs:90000, enterTimeoutMs:120000 });
     assert(session.ok && session.slot === slot, 'Test slot startup failed: '+ (session.enterResult?.error || session.status || 'unknown'));
     log('启动成功', { pid:session.corePid, identity:session.runtimeIdentity, slot, fixture:sample ? fixture : null });
-    if (!sample) {
-      handedOff = true;
-      console.log('已进入独立测试档。请从基地正常进入竞技场。');
-      return;
-    }
     const opened = await harness.panelOpen({panel:'arena', timeoutMs:20000});
     log('打开竞技场', {success:opened.success,error:opened.error});
     assert(opened.success, 'Arena open failed: ' + opened.error);
     const read = async () => {
       const res = await harness.webAct({action:'eval_readonly',script:'('+tierTen.toString()+')()'});
+      if (!res.success) log('面板查询', {error:res.error});
       return res.success && res.result;
     };
     const ready = await waitFor(read, 40000, 'Arena previews not ready');
@@ -108,11 +123,6 @@ async function run(mode, expectedRoot) {
     assert.equal(selected.generation, ready.generation);
     assert.deepEqual(selected.members, ready.members);
     log('待签约', selected.meta);
-    if (!probe) {
-      handedOff = true;
-      console.log('请核对段位 10、等效 4、实体 24、押金 150000，然后手动签约。');
-      return;
-    }
     await harness.webScreenshot({outputPath:path.join(dir, 'preview.png')});
     const submit = await harness.webAct({action:'click',selector:'.arena-detail-confirm'});
     assert(submit.success, 'Confirm dispatch failed');
@@ -133,8 +143,7 @@ async function run(mode, expectedRoot) {
     assert.equal(first.arena.victoryFrozen, true);
     log('首批和押金检查通过', first);
   } finally {
-    if (handedOff && harness.activeSession) harness.activeSession.client.close();
-    else if (harness.activeSession) {
+    if (harness.activeSession) {
       const closed = await harness.shutdownSession({forceOnTimeout:false});
       log('退出测试', closed);
       assert(closed.ok, 'Dedicated candidate did not exit cleanly');

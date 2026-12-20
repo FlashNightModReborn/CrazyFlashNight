@@ -1243,11 +1243,17 @@ class Program
         // 触发 BootstrapPanel.Load 之后，所以这里写入仍然赶得上；放在日志通道就绪之后可以把诊断完整写进 launcher.log。
         if (workerPolicy == null && harnessPolicy == null) GpuPreferenceManager.ApplyIfNeeded(projectRoot, config.GpuPreference);
         // Phase 2b: 用户级偏好 (lastPlayedSlot / introEnabled), 落盘到 launcher_user_prefs.json
+        string acceptanceSlot = AgentHarnessPolicy.ArenaAcceptanceSlot(
+            isolatedRuntimeCandidate && !arenaWorker && !busOnly && !legacyHttpAutomation
+                && unattendedBootstrapRequest == null,
+            Environment.GetEnvironmentVariable("CF7_ARENA_ACCEPTANCE_SLOT"));
         CF7Launcher.Config.UserPrefs userPrefs = workerPolicy != null
             ? new CF7Launcher.Config.UserPrefs(projectRoot, Path.Combine(workerPolicy.StateRoot, "preferences"))
             : (harnessPolicy != null
                 ? new CF7Launcher.Config.UserPrefs(projectRoot, Path.Combine(harnessPolicy.StateRoot, "preferences"))
-                : new CF7Launcher.Config.UserPrefs(projectRoot));
+                : new CF7Launcher.Config.UserPrefs(projectRoot, acceptanceSlot == null ? null
+                    : Path.Combine(projectRoot, "tmp", "cfn520", acceptanceSlot, "preferences")));
+        if (acceptanceSlot != null) userPrefs.LastPlayedSlot = acceptanceSlot;
         CF7Launcher.Guardian.Hud.PlayerInfo.PlayerHudMotionSettings.Configure(userPrefs.HudMotionMode);
         void ApplyMousePrefs() => r1?.ConfigureWorldAim(userPrefs.MouseFireMode, userPrefs.MouseTurnMode, userPrefs.MouseSwap);
         ApplyMousePrefs();
@@ -2944,9 +2950,22 @@ class Program
             mapRuntimeContent = mapRuntimeLoad.GetAwaiter().GetResult();
         MapDomainTask mapDomainTask = new MapDomainTask(socketServer, mapRuntimeContent, mapCatalog, projectRoot);
         webOverlay.SetMapDomain(mapDomainTask);
-        ArenaTask arenaTask = new ArenaTask(socketServer, projectRoot, harnessPolicy?.ArenaPreviewRandom);
-        if (harnessPolicy?.ArenaPreviewRandom != null)
-            LogManager.Log("[AgentHarness] Arena fixture rank10-reserves-v1 (isolated test slot)");
+        bool manualSample = AgentHarnessPolicy.UseArenaSample(acceptanceSlot, acceptanceSlot);
+        var arenaRandom = manualSample ? AgentHarnessPolicy.ArenaBatch110() : harnessPolicy?.ArenaPreviewRandom;
+        Func<bool> sampleAllowed = null;
+        if (arenaRandom != null)
+        {
+            sampleAllowed = () =>
+            {
+                string slot = launchFlow?.CaptureAgentRuntimeLaunchSnapshot()?.Slot;
+                bool admitted = manualSample ? AgentHarnessPolicy.UseArenaSample(acceptanceSlot, slot)
+                    : AgentHarnessPolicy.IsValidAgentSlot(slot)
+                        && slot.StartsWith("cf7_agent_cfn520_", StringComparison.Ordinal);
+                if (admitted) LogManager.Log("[Arena] rank10-reserves-v1 (isolated test slot)");
+                return admitted;
+            };
+        }
+        ArenaTask arenaTask = new ArenaTask(socketServer, projectRoot, arenaRandom, sampleAllowed);
         ArenaCalibrationTask arenaCalibrationTask = new ArenaCalibrationTask(socketServer, projectRoot,
             workerPolicy?.WorkerId ?? "guardian", workerPolicy?.SessionEpoch,
             allowOwnedFlashRebind: workerPolicy == null,

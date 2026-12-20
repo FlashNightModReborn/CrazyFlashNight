@@ -46,6 +46,28 @@ namespace CF7Launcher.AgentHarness
             return !string.IsNullOrEmpty(slot) && AgentSlotRegex.IsMatch(slot);
         }
 
+        // The human acceptance window must retain real keyboard focus. It is a normal
+        // isolated launch, never a shared harness pipe or a change to player preferences.
+        internal static string ArenaAcceptanceSlot(bool isolatedInteractive, string requested)
+        {
+            return isolatedInteractive && IsValidAgentSlot(requested)
+                && Regex.IsMatch(requested, @"\Acf7_agent_cfn520_(fixed|normal)_[0-9a-f]{16}\z")
+                ? requested : null;
+        }
+
+        internal static bool UseArenaSample(string requested, string launched)
+        {
+            return requested != null && requested == launched
+                && requested.StartsWith("cf7_agent_cfn520_fixed_", StringComparison.Ordinal)
+                && ArenaAcceptanceSlot(true, requested) != null;
+        }
+
+        internal static Func<int, int, int> ArenaBatch110()
+        {
+            var random = new Random(110);
+            return (min, max) => random.Next(min, max + 1);
+        }
+
         internal static AgentHarnessPolicy Parse(
             string[] args,
             string explicitProjectRoot,
@@ -125,8 +147,7 @@ namespace CF7Launcher.AgentHarness
                 if (!isolatedRuntimeCandidate || fixture.Type != JTokenType.String
                     || fixture.Value<string>() != "rank10-reserves-v1")
                     throw new InvalidOperationException("Unsupported Arena fixture or non-isolated runtime.");
-                var random = new Random(110);
-                arenaRandom = (min, max) => random.Next(min, max + 1);
+                arenaRandom = ArenaBatch110();
             }
 
             return new AgentHarnessPolicy
