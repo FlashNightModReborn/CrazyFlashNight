@@ -598,10 +598,14 @@ class org.flashNight.arki.unit.Action.Shoot.ShootInitCore {
         bulletProps.子弹散射度 = wd.子弹散射度;
         bulletProps.站立子弹散射度 = wd.子弹散射度;
 
-        // 计算移动射击等级（如果启用则取等级，否则为0）
+        // 计算移动射击等级（如果启用则取等级，否则为0）；枪弹专家移除移动散射度惩罚
         var 移动射击等级:Number = (passiveSkills.移动射击 && passiveSkills.移动射击.启用 && passiveSkills.移动射击.等级)
                                 ? passiveSkills.移动射击.等级 : 0;
-        bulletProps.移动子弹散射度 = wd.子弹散射度 + 10 - 移动射击等级;
+        if (passiveSkills.枪弹专家 && passiveSkills.枪弹专家.启用) {
+            bulletProps.移动子弹散射度 = wd.子弹散射度;
+        } else {
+            bulletProps.移动子弹散射度 = wd.子弹散射度 + 10 - 移动射击等级;
+        }
 
         bulletProps.子弹种类       = wd.子弹种类;
         var lightKey = extraParams.lightBinding != undefined ? extraParams.lightBinding : weaponData.lightBinding;

@@ -13,6 +13,8 @@ class org.flashNight.arki.unit.Action.Shoot.GunPoseTransition {
     private var _live:Array;
     private var _from:Array;
     private var _to:Array;
+    private var _safe:Array;
+    private var _safeValid:Boolean;
     private var _id:Object;
     private var _near:Object;
     private var _far:Object;
@@ -34,12 +36,13 @@ class org.flashNight.arki.unit.Action.Shoot.GunPoseTransition {
 
     public function GunPoseTransition(mode:String, probe:Object, names:Array, live:Array) {
         _mode=mode;_probe=probe;_live=live;_id={};
-        _from=[];_to=[];_fit={};
+        _from=[];_to=[];_safe=[];_safeValid=false;_fit={};
         for (var i:Number=0;i<names.length;i++) {
             _id[names[i]]=i;
-            _from.push(new Matrix());_to.push(new Matrix());
+            _from.push(new Matrix());_to.push(new Matrix());_safe.push(new Matrix());
         }
         _probe.transitionFallbacks=0;
+        _probe.transitionClamps=0;
         _near={u:_id.nearUpper,f:_id.nearFore,h:_id.nearHand,sol:{}};
         _far={u:_id.farUpper,f:_id.farFore,h:_id.farHand,sol:{}};
         reset();
@@ -56,6 +59,40 @@ class org.flashNight.arki.unit.Action.Shoot.GunPoseTransition {
             var d:Matrix=dst[i];var s:Matrix=src[i];
             d.a=s.a;d.b=s.b;d.c=s.c;d.d=s.d;d.tx=s.tx;d.ty=s.ty;
         }
+    }
+
+    // The owning rig can reject its staging before apply() is reached. Restore
+    // the shared write buffer too, so begin() cannot capture half a failed pose.
+    public function restore():Void {
+        if (_safeValid) copyPose(_live,_safe);
+    }
+
+    // An adapter can commit a complete authored pose without running a blend.
+    // Keep it as the rollback/capture source too; this never grants firing rights.
+    public function acceptAuthored():Boolean {
+        return finish(true);
+    }
+
+    // A transition is one pose transaction. Never publish the first arm while
+    // the second failed, or promote stale solver fields to a new valid pose.
+    // The cache is allocated once; reset/prepare must not erase the last pose.
+    private function finish(valid:Boolean):Boolean {
+        if (valid) {
+            for (var i:Number=0;i<_live.length;i++) {
+                var m:Matrix=_live[i];
+                if ((m.a-m.a)!=0 || (m.b-m.b)!=0 || (m.c-m.c)!=0
+                        || (m.d-m.d)!=0 || (m.tx-m.tx)!=0 || (m.ty-m.ty)!=0) {
+                    valid=false;break;
+                }
+            }
+        }
+        if (valid) {
+            copyPose(_safe,_live);_safeValid=true;_seen=true;
+        } else {
+            _probe.transitionFallbacks++;
+            restore();
+        }
+        return valid;
     }
 
     private function ease(t:Number):Number {
@@ -133,6 +170,21 @@ class org.flashNight.arki.unit.Action.Shoot.GunPoseTransition {
     private function part(i:Number,p:Number,barrel:Boolean):Void {
         var a:Matrix=_from[i];var b:Matrix=_to[i];var m:Matrix=_live[i];
         var theta:Number=barrel ? pitch(b)-pitch(a) : Math.atan2(a.a*b.b-a.b*b.a,a.a*b.a+a.b*b.b);
+        // A wrist that holds, releases or takes a gun uses that gun's complete
+        // turn as its reference. Only its relative adjustment is a short arc.
+        // Independently wrapping the wrist flips that arc at +/-PI as a live
+        // target moves. The cowboy's permanently empty arm stays independent.
+        var gi:Number=-1;
+        if (i==_near.h) gi=_id["枪"];
+        else if (i==_far.h) {
+            if (_mode=="双枪") gi=_id["枪2"];
+            else if (_mode=="长枪" || _id.nearThigh!=undefined) gi=_id["枪"];
+        }
+        if (gi>=0) {
+            var sweep:Number=pitch(_to[gi])-pitch(_from[gi]);
+            var relative:Number=theta-sweep;
+            theta=sweep+Math.atan2(Math.sin(relative),Math.cos(relative));
+        }
         orient(i,p,p*theta,(p-1)*theta);
         m.tx=a.tx+(b.tx-a.tx)*p;m.ty=a.ty+(b.ty-a.ty)*p;
     }
@@ -151,6 +203,12 @@ class org.flashNight.arki.unit.Action.Shoot.GunPoseTransition {
         var v:Number=Math.sqrt(vx*vx+vy*vy)*(1-p)+Math.sqrt(lx*lx+ly*ly)*p;
         var flex:Number=Math.atan2(uy*vx-ux*vy,ux*vx+uy*vy)*(1-p)+Math.atan2(ry*lx-rx*ly,rx*lx+ry*ly)*p;
         var reach:Number=Math.sqrt(u*u+v*v+2*u*v*Math.cos(flex));
+        // A signed bend may deliberately pass through straight. Keep that
+        // path just inside the solver's open annulus, including held wrists.
+        var minimum:Number=Math.abs(u-v)+0.0001;
+        var maximum:Number=u+v-0.0001;
+        if (reach<minimum) reach=minimum;
+        else if (reach>maximum) reach=maximum;
         var axis:Number=Math.atan2(uy+vy,ux+vx)*(1-p)+Math.atan2(ry+ly,rx+lx)*p;
         var socket:Matrix=_live[arm.u];
         arm.sx=socket.tx;arm.sy=socket.ty;
@@ -166,14 +224,21 @@ class org.flashNight.arki.unit.Action.Shoot.GunPoseTransition {
         orient(i,p,angle-Math.atan2(b.ty-a.ty,b.tx-a.tx),angle-Math.atan2(d.ty-c.ty,d.tx-c.tx));
     }
 
-    private function solve(arm:Object,p:Number):Void {
+    private function solve(arm:Object,p:Number,held:Boolean):Boolean {
         var s:Object=arm.sol;
-        GunPoseMath.solveTwoBone(s,arm.sx,arm.sy,arm.wx,arm.wy,arm.upper,arm.lower,arm.bend);
+        if (!GunPoseMath.solveTwoBone(s,arm.sx,arm.sy,arm.wx,arm.wy,arm.upper,arm.lower,arm.bend)) return false;
+        // A clamped free hand may continue its authored release. A held hand
+        // must reach the gun exactly; success alone does not prove reachability.
+        if (!s.reachable) {
+            if (held) return false;
+            _probe.transitionClamps++;
+        }
         var elbow:Matrix=_live[arm.f];var wrist:Matrix=_live[arm.h];
         elbow.tx=s.elbowX;elbow.ty=s.elbowY;
         wrist.tx=s.wristX;wrist.ty=s.wristY;
         segment(arm.u,arm.f,p,elbow.tx-arm.sx,elbow.ty-arm.sy);
         segment(arm.f,arm.h,p,wrist.tx-elbow.tx,wrist.ty-elbow.ty);
+        return true;
     }
 
     // Reconstruct offsets in gun space. Stick with the trigger wrist on both
@@ -181,13 +246,15 @@ class org.flashNight.arki.unit.Action.Shoot.GunPoseTransition {
     private function grip(i:Number,arm:Object,p:Number,anchor:Boolean):Void {
         var gun:Matrix=_live[i];var a:Matrix=_from[i];var b:Matrix=_to[i];
         var h:Matrix=_from[arm.h];var k:Matrix=_to[arm.h];
-        var theta:Number=Math.atan2(gun.b,gun.a);
-        var da:Number=theta-Math.atan2(a.b,a.a);
-        var db:Number=theta-Math.atan2(b.b,b.a);
-        var ac:Number=(1-p)*Math.cos(da);var asn:Number=(1-p)*Math.sin(da);
-        var bc:Number=p*Math.cos(db);var bs:Number=p*Math.sin(db);
-        var dx:Number=ac*(h.tx-a.tx)-asn*(h.ty-a.ty)+bc*(k.tx-b.tx)-bs*(k.ty-b.ty);
-        var dy:Number=asn*(h.tx-a.tx)+ac*(h.ty-a.ty)+bs*(k.tx-b.tx)+bc*(k.ty-b.ty);
+        // Use the actual local grip, including small authored scale/skew
+        // differences. A rotation-only offset drifts during handover.
+        var da:Number=a.a*a.d-a.b*a.c;var db:Number=b.a*b.d-b.b*b.c;
+        var ax:Number=h.tx-a.tx;var ay:Number=h.ty-a.ty;
+        var bx:Number=k.tx-b.tx;var by:Number=k.ty-b.ty;
+        var gx:Number=(a.d*ax-a.c*ay)/da*(1-p)+(b.d*bx-b.c*by)/db*p;
+        var gy:Number=(a.a*ay-a.b*ax)/da*(1-p)+(b.a*by-b.b*bx)/db*p;
+        var dx:Number=gun.a*gx+gun.c*gy;
+        var dy:Number=gun.b*gx+gun.d*gy;
         if (anchor) {
             gun.tx=arm.wx-dx;gun.ty=arm.wy-dy;
         } else {
@@ -199,10 +266,15 @@ class org.flashNight.arki.unit.Action.Shoot.GunPoseTransition {
         var i:Number=_id["枪"];
         grip(i,_near,p,true);
         grip(i,_far,p,false);
+        return fitGrip();
+    }
+
+    private function fitGrip():Boolean {
         // A long gun can cross the support arm's reach boundary mid-sweep.
-        // Correct the two positions by one translation, exactly as in fire.
+        // The same constraint holds while a pistol still has two hands on it.
+        // Correct both wrists and the gun by ONE translation, exactly as in fire.
         if (!GunPoseMath.fitSharedGrip(_fit,_near,_far)) return false;
-        var gun:Matrix=_live[i];
+        var gun:Matrix=_live[_id["枪"]];
         gun.tx+=_fit.dx;gun.ty+=_fit.dy;
         _near.wx+=_fit.dx;_near.wy+=_fit.dy;
         _far.wx+=_fit.dx;_far.wy+=_fit.dy;
@@ -212,13 +284,14 @@ class org.flashNight.arki.unit.Action.Shoot.GunPoseTransition {
     // During single-pistol recovery the bracing hand lets go only after
     // the other hand has taken the weight. In 手枪2 the far hand keeps the
     // pistol. The original slot, gun instance and command owner never move.
-    private function brace(arm:Object):Void {
+    private function brace(arm:Object):Number {
         var release:Number=ease(((_down ? _time : 1-_time)-0.12)/0.44);
-        if (release>=1) return;
+        if (release>=1) return release;
         var x:Number=arm.wx;var y:Number=arm.wy;
         grip(_id["枪"],arm,_down ? 0 : 1,false);
         arm.wx+=(x-arm.wx)*release;
         arm.wy+=(y-arm.wy)*release;
+        return release;
     }
 
     // Transfer weight one foot at a time. Preserve each knee's signed
@@ -255,7 +328,7 @@ class org.flashNight.arki.unit.Action.Shoot.GunPoseTransition {
 
     // Magazine changes release the support grip. Preserve the trigger wrist
     // and solve the other arm independently during the two short transitions.
-    private function reloadBlend(progress:Number):Void {
+    private function reloadBlend(progress:Number):Boolean {
         var p:Number=ease(progress);
         copyPose(_to,_live);
         for (var i:Number=0;i<_live.length;i++) {
@@ -266,6 +339,8 @@ class org.flashNight.arki.unit.Action.Shoot.GunPoseTransition {
         var gun:Matrix=_from[_id["枪"]];
         var wrist:Matrix=_from[_near.h];
         var dx:Number=wrist.tx-gun.tx;var dy:Number=wrist.ty-gun.ty;
+        var nearHeld:Boolean=true;
+        var farHeld:Boolean=_mode=="双枪";
         if (_mode=="手枪2" && _id.nearThigh!=undefined && dx*dx+dy*dy>1600) {
             // In the relaxed second-slot pose the far hand carries the gun.
             // Bring the near hand in before letting the magazine hand go.
@@ -275,22 +350,25 @@ class org.flashNight.arki.unit.Action.Shoot.GunPoseTransition {
             grip(_id["枪"],_near,p,true);
             var transfer:Number=ease((p-0.40)/0.56);
             held.tx=x+(held.tx-x)*transfer;held.ty=y+(held.ty-y)*transfer;
+            // Only the authored transfer interval releases both carrier
+            // constraints. Before/after it the actual carrier stays exact.
+            nearHeld=transfer==1;farHeld=transfer==0;
         } else grip(_id["枪"],_near,p,true);
         if (_mode=="双枪") grip(_id["枪2"],_far,p,true);
-        solve(_near,p);
-        solve(_far,p);
+        // The magazine arm is explicitly free here; the pistol2 handoff also
+        // transfers the carrier. Both must still produce fresh finite solutions.
+        return finish(solve(_near,p,nearHeld) && solve(_far,p,farHeld));
     }
 
-    public function sampleReload(elapsed:Number):Void {
-        if (_reloadEntry && elapsed<8) reloadBlend(elapsed/8);
-        _seen=true;
+    public function sampleReload(elapsed:Number):Boolean {
+        if (_reloadEntry && elapsed<8) return reloadBlend(elapsed/8);
+        return finish(true);
     }
 
     /** Both adapters call this before their single display-list commit. */
-    public function apply():Void {
-        _seen=true;
-        if (_reloadReturn>=0) {reloadBlend(_time);return;}
-        if (!_blending) return;
+    public function apply():Boolean {
+        if (_reloadReturn>=0) return reloadBlend(_time);
+        if (!_blending) return finish(true);
         // Reversing after one tick can mean a completely different cursor
         // direction. Give that angular distance its own time budget.
         if (!_down && _duration<10 && _time*_duration<1.01) {
@@ -327,21 +405,21 @@ class org.flashNight.arki.unit.Action.Shoot.GunPoseTransition {
         }
         armPath(_near,p);
         armPath(_far,other);
+        var nearHeld:Boolean=true;
+        var farHeld:Boolean=dual;
         if (_mode=="长枪") {
-            if (!rifle(p)) {
-                // Keep the complete, already validated target on impossible
-                // grip geometry. Do not display an arm detached from its gun.
-                _probe.transitionFallbacks++;
-                copyPose(_live,_to);
-                _blending=false;_weight=_down ? 1 : 0;
-                return;
-            }
+            if (!rifle(p)) return finish(false);
+            farHeld=true;
         } else {
             grip(_id["枪"],second ? _far : _near,p,true);
             if (dual) grip(_id["枪2"],_far,other,true);
-            else if (legs) brace(second ? _near : _far);
+            else if (legs) {
+                var release:Number=brace(second ? _near : _far);
+                nearHeld=!second || release==0;
+                farHeld=second || release==0;
+                if (release==0 && !fitGrip()) return finish(false);
+            }
         }
-        solve(_near,p);
-        solve(_far,other);
+        return finish(solve(_near,p,nearHeld) && solve(_far,other,farHeld));
     }
 }

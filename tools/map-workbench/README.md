@@ -121,3 +121,18 @@ node tools/map-workbench/test-view-modes.js
 本次 `asLoader` 全量发布的等待脚本两次超时，第二轮于 17:57 延迟完成；超时运行不记作脚本通过。补核新鲜 Compiler 0/0、发布关闭终态、完整 SWF 长度及新方法／退役方法后，产物为 1,298,534 bytes，SHA-256 `fb078e88843640bc66281f670e75ff8a2ed29c7f5bb1da3ab4a452a5a8ae812b`；函数尺寸门通过（11,417 functions，max 50,681B < 60,000B），定向测试断言未混入运行产物。Flash 已退出，TestLoader 原件逐字节恢复，本轮不确定标记经归档核对后清除。该状态只证明本地 AS2 修复和运行文件生成，正式入口长会话交任务／自动续接与工作台采样仍待复验。
 
 机器证据不代签新地点的玩家入口、NPC 真实互动或人类视觉判断；三条自然旅程按实际执行情况独立记录。本轮作者流程确认和明确发布授权不被扩张为所有旅程已通过。
+
+## 运行时地图的可选加速资源
+
+地图工作台继续读取编辑中的原图和实际可见性。游戏用的派生文件位于 `launcher/web/generated/map-render/`，仅含角色无关的图像、命中蒙版和校验信息。修改场景底图、锐化算法、滤镜或相机预设后，从仓库根目录运行以下命令。生成使用项目的 Playwright Chromium 与无损 WebP 转换脚本。
+
+```powershell
+node tools/map-workbench/build-render-assets.js --write
+node tools/map-workbench/build-render-assets.js --check
+node tools/map-workbench/test-render-assets.js
+node launcher/web/modules/map/dev/run-qa.js --timeout 240000
+```
+
+第一条用于重新生成。仅做验证时从第二条开始。检查覆盖源图摘要、算法片段、配方、文件清单及体积。像素测试逐层对照原图和蒙版的命中归属。图集只匹配实际物理倍率、图块尺寸与滤镜。没有精确图集时按当前镜头绘制，派生资源不可用时仍能由原图计算。修改滤镜或阴影时同步维护生成脚本的配方，必要时升级清单版本。
+
+分发时保留目录里的 `index.json` 与对应 WebP。新进程、全新 WebView2 磁盘缓存及关闭首页预热需要分别验证。测量时将首次可操作、最终锐化完成、第一次切层的实际响应和关闭重开分开记录，确认不同画面比例下没有误点、过期任务标记或重开后卡在转场。

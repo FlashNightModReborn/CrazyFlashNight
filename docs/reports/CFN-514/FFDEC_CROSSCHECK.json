@@ -1,0 +1,571 @@
+{
+  "baseline": "856469f4aa3fbb9f689bc39996c542921a0211ba",
+  "kind": "independent_offline_FFDec_AS_Pcode_crosscheck",
+  "nativeExecution": false,
+  "ffdecVersion": "21.1.1",
+  "jarSha256": "7f75b47152d955be5ccc853eb259a1a7910ea9a0bd2b41cf9b9085bcfb003952",
+  "sourcePath": "flashswf/arts/things5.swf",
+  "sourceSha256": "4a5d490cd2433d655d9fe3a36aefe6b0590c64356e2b3621c591a6167ef39601",
+  "files": [
+    {
+      "format": "as",
+      "path": "as/export/scripts/DefineSprite_857_敌人-方舟兽王/frame_96/PlaceObject2_210_62/CLIPACTIONRECORD onClipEvent(enterFrame).as",
+      "sha256": "708e999d487427c4c529da0e8ade9963eaf63b3076ad45b17d3a750a38aad06c",
+      "text": "onClipEvent(enterFrame){\n   this._rotation = _parent.man._rotation;\n}\n"
+    },
+    {
+      "format": "as",
+      "path": "as/export/scripts/DefineSprite_561_敌人-方舟兽王虎/frame_1/PlaceObject2_210_80/CLIPACTIONRECORD onClipEvent(enterFrame).as",
+      "sha256": "708e999d487427c4c529da0e8ade9963eaf63b3076ad45b17d3a750a38aad06c",
+      "text": "onClipEvent(enterFrame){\n   this._rotation = _parent.man._rotation;\n}\n"
+    },
+    {
+      "format": "pcode",
+      "path": "pcode/export/scripts/DefineSprite_857_敌人-方舟兽王/frame_96/PlaceObject2_210_62/CLIPACTIONRECORD onClipEvent(enterFrame).pcode",
+      "sha256": "ab05d040d8d2a0c1d932868353d31e043e11486cd77034413cfcbba35d85a640",
+      "text": "ConstantPool \"this\", \"_rotation\", \"_parent\", \"man\"\nPush \"this\"\nGetVariable\nPush \"_rotation\", \"_parent\"\nGetVariable\nPush \"man\"\nGetMember\nPush \"_rotation\"\nGetMember\nSetMember\n"
+    },
+    {
+      "format": "pcode",
+      "path": "pcode/export/scripts/DefineSprite_561_敌人-方舟兽王虎/frame_1/PlaceObject2_210_80/CLIPACTIONRECORD onClipEvent(enterFrame).pcode",
+      "sha256": "ab05d040d8d2a0c1d932868353d31e043e11486cd77034413cfcbba35d85a640",
+      "text": "ConstantPool \"this\", \"_rotation\", \"_parent\", \"man\"\nPush \"this\"\nGetVariable\nPush \"_rotation\", \"_parent\"\nGetVariable\nPush \"man\"\nGetMember\nPush \"_rotation\"\nGetMember\nSetMember\n"
+    }
+  ],
+  "rawScanFindings": [
+    {
+      "actionOffset": 931811,
+      "actionSha256": "6b647ab2094a6c8e458ac5fde33580ccc11dc7e8d09d9f3af19322dc39c68141",
+      "areaCharacterId": 210,
+      "areaDepth": 80,
+      "assignmentOffset": 58,
+      "category": "B",
+      "determinant": 1.0,
+      "end": 1,
+      "events": [
+        "enterFrame"
+      ],
+      "evidenceLevel": "compiled_static_assignment",
+      "fingerprint": "b37b0b97dd3fe956deb530ae49df564fcd8194efd3169b654ee6a7630a1ed3f4",
+      "labels": [],
+      "linkages": [
+        "敌人-方舟兽王虎"
+      ],
+      "manCharacterId": 307,
+      "manDepth": 1,
+      "matrix": {
+        "a": 1.0,
+        "b": 0.0,
+        "c": 0.0,
+        "d": 1.0,
+        "tx": -19.05,
+        "ty": -57.85
+      },
+      "nativeConfirmed": false,
+      "reason": "routine_sync_no_static_reflection",
+      "severity": "review",
+      "spriteId": 561,
+      "start": 0
+    },
+    {
+      "actionOffset": 931811,
+      "actionSha256": "6b647ab2094a6c8e458ac5fde33580ccc11dc7e8d09d9f3af19322dc39c68141",
+      "areaCharacterId": 210,
+      "areaDepth": 80,
+      "assignmentOffset": 58,
+      "category": "B",
+      "determinant": 1.0,
+      "end": 9,
+      "events": [
+        "enterFrame"
+      ],
+      "evidenceLevel": "compiled_static_assignment",
+      "fingerprint": "40e79c8a103e3ebc4f9673a4ba5447bda9f4059e748a7232e8855d3840d4e02c",
+      "labels": [
+        "空手站立"
+      ],
+      "linkages": [
+        "敌人-方舟兽王虎"
+      ],
+      "manCharacterId": 307,
+      "manDepth": 1,
+      "matrix": {
+        "a": 1.0,
+        "b": 0.0,
+        "c": 0.0,
+        "d": 1.0,
+        "tx": -19.05,
+        "ty": -57.85
+      },
+      "nativeConfirmed": false,
+      "reason": "routine_sync_no_static_reflection",
+      "severity": "review",
+      "spriteId": 561,
+      "start": 1
+    },
+    {
+      "actionOffset": 931811,
+      "actionSha256": "6b647ab2094a6c8e458ac5fde33580ccc11dc7e8d09d9f3af19322dc39c68141",
+      "areaCharacterId": 210,
+      "areaDepth": 80,
+      "assignmentOffset": 58,
+      "category": "B",
+      "determinant": 1.0,
+      "end": 19,
+      "events": [
+        "enterFrame"
+      ],
+      "evidenceLevel": "compiled_static_assignment",
+      "fingerprint": "028a7aa6ce6ac42f4586180289940809a9f11506edd126d4d77f85d13f0376bb",
+      "labels": [
+        "空手行走"
+      ],
+      "linkages": [
+        "敌人-方舟兽王虎"
+      ],
+      "manCharacterId": 310,
+      "manDepth": 1,
+      "matrix": {
+        "a": 1.0,
+        "b": 0.0,
+        "c": 0.0,
+        "d": 1.0,
+        "tx": -18.05,
+        "ty": -58.35
+      },
+      "nativeConfirmed": false,
+      "reason": "routine_sync_no_static_reflection",
+      "severity": "review",
+      "spriteId": 561,
+      "start": 9
+    },
+    {
+      "actionOffset": 931811,
+      "actionSha256": "6b647ab2094a6c8e458ac5fde33580ccc11dc7e8d09d9f3af19322dc39c68141",
+      "areaCharacterId": 210,
+      "areaDepth": 80,
+      "assignmentOffset": 58,
+      "category": "B",
+      "determinant": 1.0,
+      "end": 29,
+      "events": [
+        "enterFrame"
+      ],
+      "evidenceLevel": "compiled_static_assignment",
+      "fingerprint": "4b8f305c8a60d538698a98758dc64127425bd71c089cf323ebf2b4eeb5c56900",
+      "labels": [
+        "空手跑"
+      ],
+      "linkages": [
+        "敌人-方舟兽王虎"
+      ],
+      "manCharacterId": 331,
+      "manDepth": 1,
+      "matrix": {
+        "a": 1.0,
+        "b": 0.0,
+        "c": 0.0,
+        "d": 1.0,
+        "tx": -18.05,
+        "ty": -58.35
+      },
+      "nativeConfirmed": false,
+      "reason": "routine_sync_no_static_reflection",
+      "severity": "review",
+      "spriteId": 561,
+      "start": 19
+    },
+    {
+      "actionOffset": 931811,
+      "actionSha256": "6b647ab2094a6c8e458ac5fde33580ccc11dc7e8d09d9f3af19322dc39c68141",
+      "areaCharacterId": 210,
+      "areaDepth": 80,
+      "assignmentOffset": 58,
+      "category": "D",
+      "determinant": null,
+      "end": 37,
+      "events": [
+        "enterFrame"
+      ],
+      "evidenceLevel": "compiled_static_assignment",
+      "fingerprint": "f470dfc106906bce2cb59fb72f60c499ad82f90bc5c4df95450cb47b87738e14",
+      "labels": [
+        "空手跳"
+      ],
+      "linkages": [
+        "敌人-方舟兽王虎"
+      ],
+      "manCharacterId": null,
+      "manDepth": null,
+      "matrix": null,
+      "nativeConfirmed": false,
+      "reason": "missing_or_ambiguous_sibling_instance",
+      "severity": "review",
+      "spriteId": 561,
+      "start": 29
+    },
+    {
+      "actionOffset": 931811,
+      "actionSha256": "6b647ab2094a6c8e458ac5fde33580ccc11dc7e8d09d9f3af19322dc39c68141",
+      "areaCharacterId": 210,
+      "areaDepth": 80,
+      "assignmentOffset": 58,
+      "category": "A",
+      "determinant": -1.0,
+      "end": 41,
+      "events": [
+        "enterFrame"
+      ],
+      "evidenceLevel": "compiled_static_assignment",
+      "fingerprint": "fc4ae70751e7522de47dd4c73bd6f0ce4e70564d709a715d20d5b540f71e061b",
+      "labels": [
+        "近战"
+      ],
+      "linkages": [
+        "敌人-方舟兽王虎"
+      ],
+      "manCharacterId": 476,
+      "manDepth": 1,
+      "matrix": {
+        "a": -1.0,
+        "b": 0.0,
+        "c": 0.0,
+        "d": 1.0,
+        "tx": 88.6,
+        "ty": -170.1
+      },
+      "nativeConfirmed": false,
+      "reason": "reflection_overlaps_rotation_sync_native_confirmation_required",
+      "severity": "high_native_confirmation",
+      "spriteId": 561,
+      "start": 37
+    },
+    {
+      "actionOffset": 931811,
+      "actionSha256": "6b647ab2094a6c8e458ac5fde33580ccc11dc7e8d09d9f3af19322dc39c68141",
+      "areaCharacterId": 210,
+      "areaDepth": 80,
+      "assignmentOffset": 58,
+      "category": "B",
+      "determinant": 1.0,
+      "end": 51,
+      "events": [
+        "enterFrame"
+      ],
+      "evidenceLevel": "compiled_static_assignment",
+      "fingerprint": "efb3aed8fd0b610f15f2fb297425abe3de18b236f180cb23bcccdce4730da8f8",
+      "labels": [
+        "空手攻击"
+      ],
+      "linkages": [
+        "敌人-方舟兽王虎"
+      ],
+      "manCharacterId": 508,
+      "manDepth": 1,
+      "matrix": {
+        "a": 1.0,
+        "b": 0.0,
+        "c": 0.0,
+        "d": 1.0,
+        "tx": 6.45,
+        "ty": -63.5
+      },
+      "nativeConfirmed": false,
+      "reason": "routine_sync_no_static_reflection",
+      "severity": "review",
+      "spriteId": 561,
+      "start": 41
+    },
+    {
+      "actionOffset": 931811,
+      "actionSha256": "6b647ab2094a6c8e458ac5fde33580ccc11dc7e8d09d9f3af19322dc39c68141",
+      "areaCharacterId": 210,
+      "areaDepth": 80,
+      "assignmentOffset": 58,
+      "category": "D",
+      "determinant": null,
+      "end": 61,
+      "events": [
+        "enterFrame"
+      ],
+      "evidenceLevel": "compiled_static_assignment",
+      "fingerprint": "086d54a0a22a4e6d02786a4c27b17bb65aa0baed4e375af595746676b135770f",
+      "labels": [
+        "拾取"
+      ],
+      "linkages": [
+        "敌人-方舟兽王虎"
+      ],
+      "manCharacterId": null,
+      "manDepth": null,
+      "matrix": null,
+      "nativeConfirmed": false,
+      "reason": "missing_or_ambiguous_sibling_instance",
+      "severity": "review",
+      "spriteId": 561,
+      "start": 51
+    },
+    {
+      "actionOffset": 931811,
+      "actionSha256": "6b647ab2094a6c8e458ac5fde33580ccc11dc7e8d09d9f3af19322dc39c68141",
+      "areaCharacterId": 210,
+      "areaDepth": 80,
+      "assignmentOffset": 58,
+      "category": "B",
+      "determinant": 1.0,
+      "end": 71,
+      "events": [
+        "enterFrame"
+      ],
+      "evidenceLevel": "compiled_static_assignment",
+      "fingerprint": "19eb70e63a535196fa678838201baf77eeb3c611c221c1da82b86365446bbf01",
+      "labels": [
+        "躲闪--"
+      ],
+      "linkages": [
+        "敌人-方舟兽王虎"
+      ],
+      "manCharacterId": 307,
+      "manDepth": 1,
+      "matrix": {
+        "a": 1.0,
+        "b": 0.0,
+        "c": 0.0,
+        "d": 1.0,
+        "tx": -19.05,
+        "ty": -57.85
+      },
+      "nativeConfirmed": false,
+      "reason": "routine_sync_no_static_reflection",
+      "severity": "review",
+      "spriteId": 561,
+      "start": 61
+    },
+    {
+      "actionOffset": 931811,
+      "actionSha256": "6b647ab2094a6c8e458ac5fde33580ccc11dc7e8d09d9f3af19322dc39c68141",
+      "areaCharacterId": 210,
+      "areaDepth": 80,
+      "assignmentOffset": 58,
+      "category": "D",
+      "determinant": null,
+      "end": 79,
+      "events": [
+        "enterFrame"
+      ],
+      "evidenceLevel": "compiled_static_assignment",
+      "fingerprint": "618e781ced0898d2245c3a4e6710b59553134f7a74901ca746dd4d1e0c31ad98",
+      "labels": [
+        "被击-"
+      ],
+      "linkages": [
+        "敌人-方舟兽王虎"
+      ],
+      "manCharacterId": null,
+      "manDepth": null,
+      "matrix": null,
+      "nativeConfirmed": false,
+      "reason": "missing_or_ambiguous_sibling_instance",
+      "severity": "review",
+      "spriteId": 561,
+      "start": 71
+    },
+    {
+      "actionOffset": 931811,
+      "actionSha256": "6b647ab2094a6c8e458ac5fde33580ccc11dc7e8d09d9f3af19322dc39c68141",
+      "areaCharacterId": 210,
+      "areaDepth": 80,
+      "assignmentOffset": 58,
+      "category": "D",
+      "determinant": null,
+      "end": 88,
+      "events": [
+        "enterFrame"
+      ],
+      "evidenceLevel": "compiled_static_assignment",
+      "fingerprint": "cdf5b764e708fd8d1d7535373aea2f026254c522566ad23a6526d7984282637e",
+      "labels": [
+        "击倒-"
+      ],
+      "linkages": [
+        "敌人-方舟兽王虎"
+      ],
+      "manCharacterId": null,
+      "manDepth": null,
+      "matrix": null,
+      "nativeConfirmed": false,
+      "reason": "missing_or_ambiguous_sibling_instance",
+      "severity": "review",
+      "spriteId": 561,
+      "start": 79
+    },
+    {
+      "actionOffset": 931811,
+      "actionSha256": "6b647ab2094a6c8e458ac5fde33580ccc11dc7e8d09d9f3af19322dc39c68141",
+      "areaCharacterId": 210,
+      "areaDepth": 80,
+      "assignmentOffset": 58,
+      "category": "B",
+      "determinant": 1.000396728515625,
+      "end": 95,
+      "events": [
+        "enterFrame"
+      ],
+      "evidenceLevel": "compiled_static_assignment",
+      "fingerprint": "ff339db38047a2dce18307bbbd4254339867e668380beb0d14a039b44fb300fe",
+      "labels": [
+        "倒地"
+      ],
+      "linkages": [
+        "敌人-方舟兽王虎"
+      ],
+      "manCharacterId": 560,
+      "manDepth": 1,
+      "matrix": {
+        "a": 1.0,
+        "b": 0.0,
+        "c": 0.0,
+        "d": 1.000396728515625,
+        "tx": 0.0,
+        "ty": 0.0
+      },
+      "nativeConfirmed": false,
+      "reason": "routine_sync_no_static_reflection",
+      "severity": "review",
+      "spriteId": 561,
+      "start": 88
+    },
+    {
+      "actionOffset": 931811,
+      "actionSha256": "6b647ab2094a6c8e458ac5fde33580ccc11dc7e8d09d9f3af19322dc39c68141",
+      "areaCharacterId": 210,
+      "areaDepth": 80,
+      "assignmentOffset": 58,
+      "category": "C",
+      "determinant": 1.000396728515625,
+      "end": 104,
+      "events": [
+        "enterFrame"
+      ],
+      "evidenceLevel": "compiled_static_assignment",
+      "fingerprint": "c33348554d65d6c98a865cbf476c5d1e7c05458a3ca0768e338c153b28fc2ef0",
+      "labels": [
+        "被投"
+      ],
+      "linkages": [
+        "敌人-方舟兽王虎"
+      ],
+      "manCharacterId": 560,
+      "manDepth": 1,
+      "matrix": {
+        "a": 1.0,
+        "b": 0.0,
+        "c": 0.0,
+        "d": 1.000396728515625,
+        "tx": 0.0,
+        "ty": 0.0
+      },
+      "nativeConfirmed": false,
+      "reason": "throw_scope_sync_keep",
+      "severity": "preserve",
+      "spriteId": 561,
+      "start": 95
+    },
+    {
+      "actionOffset": 1355814,
+      "actionSha256": "6b647ab2094a6c8e458ac5fde33580ccc11dc7e8d09d9f3af19322dc39c68141",
+      "areaCharacterId": 210,
+      "areaDepth": 62,
+      "assignmentOffset": 58,
+      "category": "C",
+      "determinant": 1.000396728515625,
+      "end": 104,
+      "events": [
+        "enterFrame"
+      ],
+      "evidenceLevel": "compiled_static_assignment",
+      "fingerprint": "87154f7e4c662535e2ab12a41db7a392a87fe0526a3ae3a3bba1a7f4f501b04b",
+      "labels": [
+        "被投"
+      ],
+      "linkages": [
+        "敌人-方舟兽王"
+      ],
+      "manCharacterId": 856,
+      "manDepth": 1,
+      "matrix": {
+        "a": 1.0,
+        "b": 0.0,
+        "c": 0.0,
+        "d": 1.000396728515625,
+        "tx": 0.0,
+        "ty": 0.0
+      },
+      "nativeConfirmed": false,
+      "reason": "throw_scope_sync_keep",
+      "severity": "preserve",
+      "spriteId": 857,
+      "start": 95
+    }
+  ],
+  "exports": [
+    {
+      "format": "as",
+      "command": [
+        "/usr/bin/java",
+        "-Duser.home=/workspace/scratch/51604a35deba/ffdec514/as",
+        "-Djava.io.tmpdir=/workspace/scratch/51604a35deba/ffdec514/as",
+        "-Djava.awt.headless=true",
+        "-Xmx768m",
+        "-jar",
+        "/workspace/scratch/51604a35deba/CrazyFlashNight/tools/ffdec/ffdec.jar",
+        "-onerror",
+        "abort",
+        "-timeout",
+        "15",
+        "-exportTimeout",
+        "100",
+        "-format",
+        "script:as",
+        "-export",
+        "script",
+        "/workspace/scratch/51604a35deba/ffdec514/as/export",
+        "/workspace/scratch/51604a35deba/CrazyFlashNight/flashswf/arts/things5.swf"
+      ],
+      "log": "/workspace/scratch/51604a35deba/ffdec514/as/export.log",
+      "exitCode": 0,
+      "seconds": 3.309
+    },
+    {
+      "format": "pcode",
+      "command": [
+        "/usr/bin/java",
+        "-Duser.home=/workspace/scratch/51604a35deba/ffdec514/pcode",
+        "-Djava.io.tmpdir=/workspace/scratch/51604a35deba/ffdec514/pcode",
+        "-Djava.awt.headless=true",
+        "-Xmx768m",
+        "-jar",
+        "/workspace/scratch/51604a35deba/CrazyFlashNight/tools/ffdec/ffdec.jar",
+        "-onerror",
+        "abort",
+        "-timeout",
+        "15",
+        "-exportTimeout",
+        "100",
+        "-format",
+        "script:pcode",
+        "-export",
+        "script",
+        "/workspace/scratch/51604a35deba/ffdec514/pcode/export",
+        "/workspace/scratch/51604a35deba/CrazyFlashNight/flashswf/arts/things5.swf"
+      ],
+      "log": "/workspace/scratch/51604a35deba/ffdec514/pcode/export.log",
+      "exitCode": 0,
+      "seconds": 3.576
+    }
+  ],
+  "scannerToolHashes": {
+    "hurtbox_swf.py": "abe068dce081f911cf21a6f02743af97b98ea6b925407a15ae8a3b5b4f2e0ded",
+    "swfscan.py": "fde315737e2c4cf594faaec7f447ec382c0592f2c11e54611c0c2d8179961e03"
+  }
+}

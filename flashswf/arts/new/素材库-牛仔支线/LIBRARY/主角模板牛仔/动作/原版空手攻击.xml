@@ -1,6 +1,6 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="主角模板牛仔/动作/原版空手攻击" itemID="6b206ec1-0000081d" lastModified="1797295828">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="主角模板牛仔/动作/原版空手攻击" itemID="6b206ec1-0000081d" lastModified="1797763507">
   <timeline>
-    <DOMTimeline name="原版空手攻击" currentFrame="115">
+    <DOMTimeline name="原版空手攻击" currentFrame="20">
       <layers>
         <DOMLayer name="Script Layer" color="#CA3098">
           <frames>
@@ -1116,7 +1116,7 @@
             </DOMFrame>
             <DOMFrame index="14" duration="10" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右上臂" name="右上臂">
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右上臂" name="右上臂" centerPoint3DX="3.8" centerPoint3DY="-88.3">
                   <matrix>
                     <Matrix a="-0.054046630859375" b="0.483535766601563" c="0.483535766601563" d="0.054046630859375" tx="-8.05" ty="-94.25"/>
                   </matrix>
@@ -7869,7 +7869,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 57" color="#F6B810">
+        <DOMLayer name="Layer 57" color="#F6B810" current="true" isSelected="true">
           <frames>
             <DOMFrame index="0" duration="2" keyMode="9728">
               <elements>
@@ -7921,7 +7921,7 @@
             </DOMFrame>
             <DOMFrame index="14" duration="10" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左下臂" name="左下臂">
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左下臂" name="左下臂" centerPoint3DX="36.05" centerPoint3DY="-90.4">
                   <matrix>
                     <Matrix a="-0.0662384033203125" b="0.480636596679688" c="0.480636596679688" d="0.0662384033203125" tx="28.8" ty="-89"/>
                   </matrix>
@@ -8143,7 +8143,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 58" color="#BF85F0" current="true" isSelected="true">
+        <DOMLayer name="Layer 58" color="#BF85F0">
           <frames>
             <DOMFrame index="0" duration="2" keyMode="9728">
               <elements>
@@ -8195,7 +8195,7 @@
             </DOMFrame>
             <DOMFrame index="14" duration="10" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左上臂" name="左上臂">
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左上臂" name="左上臂" centerPoint3DX="18.2" centerPoint3DY="-88.05">
                   <matrix>
                     <Matrix a="-0.0236663818359375" b="0.486541748046875" c="0.486541748046875" d="0.0236663818359375" tx="8.15" ty="-90.85"/>
                   </matrix>

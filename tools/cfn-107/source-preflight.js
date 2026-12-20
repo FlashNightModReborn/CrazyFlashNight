@@ -3,7 +3,11 @@
 // check, never an AS2 compiler, AVM1 verifier, or native load timing proof.
 const fs=require('node:fs'),path=require('node:path'),cp=require('node:child_process'),vm=require('node:vm');
 const {shape,bridgeSelfTest}=require('../fire-cadence/syntax-check');
-const ROOT=path.resolve(__dirname,'../..'),BASE='68bc44be588dd42e735ce3a078ad14bdcc0d2a24';
+const args=process.argv.slice(2);
+if(args.length && (args.length!==2 || args[0]!=='--baseline' || !/^[a-f0-9]{40}$/.test(args[1]))) {
+ throw Error('Usage: node tools/cfn-107/source-preflight.js [--baseline <full frozen commit SHA>]');
+}
+const ROOT=path.resolve(__dirname,'../..'),BASE=args[1]||'68bc44be588dd42e735ce3a078ad14bdcc0d2a24';
 const git=args=>cp.execFileSync('git',args,{cwd:ROOT,encoding:'utf8'}).split('\0').filter(Boolean);
 const files=[...new Set([...git(['diff','--name-only','-z',BASE]),...git(['ls-files','--others','--exclude-standard','-z'])])].filter(p=>p.endsWith('.as'));
 const rows=[];

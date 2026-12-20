@@ -45,6 +45,7 @@ namespace CF7Launcher.Guardian
 
         private void SessionRootDestroyed(object sender, EventArgs args)
         {
+            InvalidateUserReturnActivation();
             // WinForms can recreate this Form's HWND without replacing the
             // session. Keep the pending attempt until the watchdog checks the
             // current managed owner and the restored window relationship.

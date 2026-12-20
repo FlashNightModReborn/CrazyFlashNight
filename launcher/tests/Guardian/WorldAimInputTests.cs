@@ -102,6 +102,61 @@ public sealed class WorldAimInputTests
     }
 
     [Theory]
+    [InlineData(0x201, 0x202, 1, "1/0/2")]
+    [InlineData(0x204, 0x205, 2, "0/1/2")]
+    public void NeutralAdmissionAfterUserReturnAcceptsNextClickBeforeAnyMove(int down, int up, int bit, string held)
+    {
+        var input = Game();
+        using var source = new Form { ClientSize = new Size(1024, 576) };
+        var sink = new AimSink();
+        int physical = 0;
+        using var world = new WorldCompositionSurface(() => source.Handle, sink, physicalButtons: () => physical);
+        world.ClientSize = source.ClientSize;
+        world.BindPassiveInput(input, () => true);
+        world.Show();
+        var p = world.PointToScreen(new Point(400, 240));
+
+        physical = 1;
+        input.ObserveSourceLost("user_return_gesture");
+        input.SetBusinessEligible(false, "user_return_gesture");
+        world.FlushMove(); // The compositor sees the revoked grant while the return Down is held.
+        R1UiAdapterTests.SettleGameCancel(input);
+
+        // The return Up bypasses the world. Until Windows reports all-up, a
+        // concurrent right Down must stay behind the physical release barrier.
+        world.ObserveNeutralAdmission();
+        physical = 3;
+        world.IntakePointer(0x204, p, 0);
+        world.Drain();
+        Assert.True(world.IsDragging); // Only the barrier tracks this Down while R1 is revoked.
+        Assert.Equal(0, sink.Sends);
+        physical = 1;
+        world.IntakePointer(0x205, p, 0);
+
+        physical = 0;
+        input.SetBusinessEligible(true, "fixture_ready");
+        input.SetForeground(true, static _ => false);
+        Assert.True(input.IsGameKeyboardAdmitted);
+        world.ObserveNeutralAdmission();
+        Assert.Equal("0/0/0", PollBoth(input, 1));
+
+        // No render tick or pointer motion between re-admission and the next click.
+        physical = bit;
+        world.IntakePointer(down, p, 0);
+        world.Drain();
+        Assert.Equal(1, sink.Sends);
+        Assert.Equal(held, PollBoth(input, 2));
+        physical = 0;
+        world.IntakePointer(up, p, 0);
+        world.Drain();
+        Assert.Equal(2, sink.Sends);
+        Assert.Equal("0/0/2", PollBoth(input, 3));
+        Assert.Equal(1, input.LastGestureId);
+        Assert.Equal(0, sink.RightEdges);
+        Assert.Equal(0, sink.RightFlags);
+    }
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void BothButtonsKeepIndependentGesturesAndDoNotLeakFlashContextMenu(bool rightFirst)

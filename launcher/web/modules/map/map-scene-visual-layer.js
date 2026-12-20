@@ -36,6 +36,7 @@ var MapSceneVisualLayer = (function() {
     var _wrappersById = {};
     var _lastSyncResult = { domVisibleVisualIds: [] };
     var _resolveAssetUrl = null;
+    var _onReady = null;
 
     function toPercent(value, total) {
         if (!total || !isFinite(total)) return '0%';
@@ -80,12 +81,14 @@ var MapSceneVisualLayer = (function() {
         img.alt = '';
         img.draggable = false;
         img.decoding = 'async';
-        // 预加载: 设置 src 让浏览器 fetch + decode, 不阻塞 syncPage
+        // 原图只供焦点抬升。非焦点已有 Canvas 底图，首次打开无需争抢解码队列。
         // resolveAssetUrl 把 'assets/map/...' 解析到 /launcher/web/ 下绝对路径
         var resolved = (_resolveAssetUrl && visual.assetUrl)
             ? _resolveAssetUrl(visual.assetUrl)
             : (visual.assetUrl || '');
-        if (resolved) img.src = resolved;
+        img.onload = function() {
+            if (_onReady && img.isConnected && !el.classList.contains('is-visible')) _onReady();
+        };
 
         var glow = document.createElement('div');
         glow.className = 'map-scene-visual-glow';
@@ -96,6 +99,7 @@ var MapSceneVisualLayer = (function() {
         el.appendChild(glow);
 
         return {
+            url: resolved,
             visualId: visual.id || '',
             rect: rect,
             hotspotIds: hotspotIds,
@@ -179,6 +183,10 @@ var MapSceneVisualLayer = (function() {
             visible = inFilter && isFocus;
             if (args.visualVisibility && args.visualVisibility[w.visualId] !== true) visible = false;
 
+            if (visible && w.url && !w.img.hasAttribute('src')) w.img.src = w.url;
+            // 初次悬停时等图可绘后再交接，加载期间不挖掉原地点。
+            if (visible && !isCurrent && _onReady && !(w.img.complete && w.img.naturalWidth)) visible = false;
+
             // 用 className 整体重写 (一次回流) 避免逐 toggle 多次属性写
             var cls = 'map-scene-visual';
             if (visible) {
@@ -201,13 +209,15 @@ var MapSceneVisualLayer = (function() {
         return _lastSyncResult;
     }
 
-    function mount(containerEl, stageFrameEl, resolveAssetUrl) {
+    function mount(containerEl, stageFrameEl, resolveAssetUrl, onReady) {
+        _onReady = onReady || null;
         if (containerEl) _containerEl = containerEl;
         if (stageFrameEl) _stageFrameEl = stageFrameEl;
         setResolveAssetUrl(resolveAssetUrl);
     }
 
     function destroy() {
+        _onReady = null;
         ensureContainerCleared();
         _currentPageId = '';
         _lastSyncResult = { domVisibleVisualIds: [] };

@@ -37,7 +37,7 @@ class org.flashNight.arki.bullet.BulletComponent.Type.BulletTypesetter implement
      * 键（key）：子弹种类字符串。
      * 值（value）：包含以下属性的对象：
      * - flags：子弹类型的标志位。
-     * - baseAsset：基础素材名（子弹种类的前缀部分）。
+     * - baseAsset：实际挂载的素材名，可与弹种配置名不同。
      */
     private static var typeCache:Object = {};
 
@@ -95,6 +95,8 @@ class org.flashNight.arki.bullet.BulletComponent.Type.BulletTypesetter implement
             // 对联弹提取基础素材名（取子弹种类中 "-" 分隔符前的部分）
             var baseAsset:String = ((flags & FLAG_CHAIN) != 0) ? 
                 bulletType.split("-")[0] : bulletType;
+            // #508 单发弹独立读取运动和耐久，沿用原火箭弹的碰撞区与消失帧。
+            if (bulletType == "单发火箭弹") baseAsset = "火箭弹";
 
             // 将结果缓存
             typeCache[bulletType] = { flags: flags, baseAsset: baseAsset };

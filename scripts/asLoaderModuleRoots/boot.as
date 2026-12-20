@@ -460,4 +460,7 @@ org.flashNight.gesh.xml.LoadXml.StageEnvironmentLoader;
 org.flashNight.arki.ui.PlasticSurgeryPanelService;
 org.flashNight.gesh.tooltip.TooltipInputProjection;
 org.flashNight.arki.unit.MagamiFixedStats;
+CfxAncientBoot;
+CfxAncientTurretPatch;
 org.flashNight.arki.unit.UnitComponent.Routing.PersistentGunMan;
+CfxAncientBoot.main(this);

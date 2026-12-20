@@ -49,7 +49,7 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunNativeTest {
         if (unit.__cfn107FixtureInitialized === true) return;
         unit.__cfn107FixtureInitialized = true;
         unit.stop();unit.兵种=current.cowboy ? "主角-牛仔" : "主角-男";unit.性别=current.sex;unit.攻击模式=current.mode;
-        unit.状态=current.mode+"站立";unit.__stateGotoLabel=unit.状态;
+        unit.状态=current.mode+"站立";unit.__stateGotoLabel=current.cowboyUnifiedDual ? "__init__" : unit.状态;
         unit.hp=unit.hp满血值=100;unit.身高=175;
         unit.方向=current.facing;unit._xscale=current.facing=="左" ? -100 : 100;unit._yscale=100;
         unit.操控编号=-1;unit.是否为敌人=false;unit.hasDressup=true;unit.格斗架势=true;
@@ -92,6 +92,7 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunNativeTest {
             双枪初始化换弹负担:noop,双枪换弹门禁:noop,双枪换弹帧率控制:noop};
         var initialize:Function=function():Void {org.flashNight.arki.unit.Action.Shoot.PersistentGunNativeTest.bindSentinels(this);};
         _root.主角函数.挂载牛仔手枪=PersistentGunMan.initializeCowboy;
+        _root.主角函数.挂载双枪动作模板=CowboyDualGunRig.attach;
         delete _root._agentHarnessBridge;
         _root.主角函数.初始化长枪射击函数=initialize;_root.主角函数.初始化手枪射击函数=initialize;
         _root.主角函数.初始化手枪2射击函数=initialize;_root.主角函数.初始化双枪射击函数=initialize;
@@ -107,7 +108,7 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunNativeTest {
             cases.push({mode:modes[i],facing:faces[j],sex:sexes[k]});
         }
         for (i=1;i<modes.length;i++) for (j=0;j<faces.length;j++) {
-            cases.push({mode:modes[i],facing:faces[j],sex:"男",cowboy:true});
+            cases.push({mode:modes[i],facing:faces[j],sex:"男",cowboy:true,cowboyUnifiedDual:modes[i]=="双枪"});
         }
         nextCase();
     }
@@ -150,6 +151,12 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunNativeTest {
     // Flash uses larger depths for nearer siblings. Compare within one parent only.
     private static function checkFiringDepth():Void {
         if (current.cowboy) {
+            if (current.cowboyUnifiedDual) {
+                check(body.nearHand.getDepth()>body.身体.getDepth() && body.枪.getDepth()>body.身体.getDepth()
+                    && body.身体.getDepth()>body.farHand.getDepth() && body.身体.getDepth()>body.枪2.getDepth(),
+                    "cowboy dual template depth order "+index);
+                return;
+            }
             check(body.getDepth()>hero.__pistolLower.getDepth(),"cowboy upper in front of lower "+index);
             return;
         }
@@ -168,23 +175,27 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunNativeTest {
     // same live native placements before, during and after the authored rest.
     private static function checkStandingRest():Void {
         var probe:Object=body.__gunPoseProbe;
-        var rig:Object=body.__persistentGunRig;
+        var rig:Object=current.cowboyUnifiedDual ? body.__cowboyDualGunRig : body.__persistentGunRig;
+        var rigUpdate:Function=function():Void {
+            if (current.cowboyUnifiedDual) rig.applyPose();
+            else rig.syncPose();
+        };
         var gun:MovieClip=body.枪;
         var skin:Object=gun.枪.装扮;
         body.prepareStandardShotPose("射击");
         var x:Number=gun._x;var y:Number=gun._y;
         var lead:Number=current.mode=="长枪" ? 44 : 43;
         _root.帧计时器.当前帧数+=lead;
-        rig.syncPose();
+        rigUpdate();
         var start:Number=gun._rotation;
         var last:Number=start;
         var moving:Boolean=true;
         for (var step:Number=1;step<13;step++) {
             _root.帧计时器.当前帧数++;
-            rig.syncPose();
+            rigUpdate();
             if (!probe.ready || probe.restPhase!=1 || !(gun._rotation>last) || gun._rotation-last>14) moving=false;
             last=gun._rotation;
-            rig.syncPose();
+            rigUpdate();
             if (last!=gun._rotation) moving=false;
         }
         check(moving && last-start>25,"native monotone sweep, stable resample "+index);
@@ -192,9 +203,9 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunNativeTest {
         check(probe.restPhase==0 && gun===body.枪 && Math.abs(gun._x-x)<0.11 && Math.abs(gun._y-y)<0.11,
             "interrupt inside sweep "+index);
         _root.帧计时器.当前帧数+=lead;
-        rig.syncPose();
+        rigUpdate();
         _root.帧计时器.当前帧数+=13;
-        rig.syncPose();
+        rigUpdate();
         var low:Number=gun._y;
         check(probe.ready && probe.restPhase==2 && low>y+1 && gun===body.枪 && skin===gun.枪.装扮,
             "native relaxed grip "+index);
@@ -202,17 +213,89 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunNativeTest {
             check(Math.abs(gun._x-body.farHand._x)<28 && gun._x>body.nearHand._x+70,"offhand rest "+index);
         }
         _root.帧计时器.当前帧数+=16;
-        rig.syncPose();
+        rigUpdate();
         var half:Number=gun._y;
         _root.帧计时器.当前帧数+=16;
-        rig.syncPose();
+        rigUpdate();
         check(probe.ready && probe.restPhase==2 && low-half>0.2 && half-gun._y>0.2,"native continuous breath "+index);
         _root.帧计时器.当前帧数+=32;
-        rig.syncPose();
+        rigUpdate();
         check(Math.abs(gun._y-low)<0.06,"native breath loop "+index);
         body.prepareStandardShotPose("射击");
         check(probe.ready && probe.restPhase==0 && Math.abs(gun._x-x)<0.11 && Math.abs(gun._y-y)<0.11
             && skin===gun.枪.装扮 && probe.commits==0,"first preparation restores grip "+index);
+    }
+    // Real placements include both parent mirrors and the cowboy's dangling
+    // off hand. Compare positions and signed joint side, not just bone length.
+    private static function checkBindingJoints():Void {
+        body.prepareStandardShotPose("射击");
+        if (current.mode=="双枪") body.prepareStandardShotPose("射击2");
+        var rig:Object=current.cowboyUnifiedDual ? body.__cowboyDualGunRig : body.__persistentGunRig;
+        check(body.__gunPoseProbe.ready,"binding pose ready "+index);
+        for (var hand:Number=0;hand<2;hand++) {
+            var arm:Object=rig._arms[hand];
+            // 新牛仔双枪的肩位随只读身体导轨移动；整条手臂应只有相同平移。
+            var dx:Number=0;var dy:Number=0;
+            if (current.cowboyUnifiedDual) {
+                var guide:flash.geom.Matrix=body.__cowboyBodyAuthor.transform.matrix;
+                var socketX:Number=hand==0 ? 20.05 : -13.55;
+                var socketY:Number=hand==0 ? -36.7 : -36;
+                dx=guide.a*socketX+guide.c*socketY+guide.tx-(hand==0 ? rig._bindRx : rig._bindLx);
+                dy=guide.b*socketX+guide.d*socketY+guide.ty-(hand==0 ? rig._bindRy : rig._bindLy);
+            }
+            var ids:Array=[arm.upperIndex,arm.foreIndex,arm.handIndex];
+            for (var j:Number=0;j<3;j++) {
+                var authored:flash.geom.Matrix=rig._bind[ids[j]];
+                var shown:flash.geom.Matrix=rig._parts[ids[j]].transform.matrix;
+                check(Math.abs(shown.tx-authored.tx-dx)<0.06 && Math.abs(shown.ty-authored.ty-dy)<0.06,
+                    "native binding joint "+index+"/"+hand+"/"+j);
+            }
+            var s:flash.geom.Matrix=rig._parts[arm.upperIndex].transform.matrix;
+            var e:flash.geom.Matrix=rig._parts[arm.foreIndex].transform.matrix;
+            var w:flash.geom.Matrix=rig._parts[arm.handIndex].transform.matrix;
+            var side:Number=(w.tx-s.tx)*(e.ty-s.ty)-(w.ty-s.ty)*(e.tx-s.tx);
+            check(side*arm.bend>0,"native elbow side after parent mirror "+index+"/"+hand);
+        }
+    }
+    // Fault only the isolated fixture's transition output. A failed second
+    // arm must retain the entire displayed pose and reject the old fire grant.
+    private static function checkTransitionRecovery():Void {
+        var rig:Object=current.cowboyUnifiedDual ? body.__cowboyDualGunRig : body.__persistentGunRig;
+        var rigUpdate:Function=function():Void {
+            if (current.cowboyUnifiedDual) rig.applyPose();
+            else rig.syncPose();
+        };
+        var transition:Object=rig._transition;
+        body.prepareStandardShotPose("射击");
+        _root.帧计时器.当前帧数+=(current.mode=="长枪" ? 44 : 43);
+        rigUpdate();_root.帧计时器.当前帧数++;rigUpdate();
+        check(body.__gunPoseProbe.restPhase==1 && transition._blending
+            && transition._near.sol.valid && transition._far.sol.valid,"prime valid native transition "+index);
+        var previous:Array=[];
+        for (var i:Number=0;i<rig._parts.length;i++) previous.push(rig._parts[i].transform.matrix);
+        var original:Function=transition.armPath;
+        var identity:Object=body.__gunPoseToken;
+        transition.__cfn512ArmPath=original;
+        transition.armPath=function(arm:Object,progress:Number):Void {
+            this.__cfn512ArmPath(arm,progress);
+            if (arm===this._far) arm.upper=0;
+        };
+        try {
+            rigUpdate();
+            check(!body.__gunPoseProbe.ready && !body.__gunAimBasis.valid,"transition failure revokes fire "+index);
+            for (i=0;i<rig._parts.length;i++) {
+                var after:flash.geom.Matrix=rig._parts[i].transform.matrix;
+                var before:flash.geom.Matrix=previous[i];
+                check(after.a==before.a && after.b==before.b && after.c==before.c && after.d==before.d
+                    && after.tx==before.tx && after.ty==before.ty,"no partial native commit "+index+"/"+i);
+            }
+        } finally {
+            transition.armPath=original;
+            delete transition.__cfn512ArmPath;
+        }
+        rigUpdate();
+        check(body.__gunPoseProbe.ready && body.__gunPoseToken===identity,"same instance recovers next valid solve "+index);
+        body.prepareStandardShotPose("射击");
     }
     public static function tick():Void {
         if (done) return;
@@ -227,7 +310,9 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunNativeTest {
             }
             body=hero.man;token=body.__gunPoseToken;oldUnload=body.onUnload;
             checkFiringDepth();
+            checkBindingJoints();
             checkStandingRest();
+            checkTransitionRecovery();
             var attaches:Number=hero.__persistentGunAttachCount;
             current.attachCount=attaches;
             for (var i:Number=0;i<6;i++) {
@@ -235,8 +320,10 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunNativeTest {
             }
             check(hero.man===body && hero.man.__gunPoseToken===token,"native instance retained "+index);
             check(hero.__persistentGunAttachCount===attaches,"zero attach for repeated stand/walk "+index);
-            check(hero.__stateGotoLabel==(current.cowboy ? "持枪"+current.mode : "容器") && body._parent===hero,"single man owner "+index);
-            if (current.cowboy) check(hero.__pistolLower._currentframe==2,"cowboy walk lower "+index);
+            var expectedLabel:String=current.cowboyUnifiedDual ? current.mode+"行走"
+                : (current.cowboy ? "持枪"+current.mode : "容器");
+            check(hero.__stateGotoLabel==expectedLabel && body._parent===hero,"single man owner "+index);
+            if (current.cowboy && !current.cowboyUnifiedDual) check(hero.__pistolLower._currentframe==2,"cowboy walk lower "+index);
             body.prepareStandardShotPose("上射击");if(current.mode=="双枪") body.prepareStandardShotPose("下射击2");
             var p:Object={x:0,y:0};body.枪.枪.装扮.枪口位置.localToGlobal(p);
             check(finite(p.x)&&finite(p.y)&&body.__gunPoseProbe.ready,"live final muzzle "+index);
@@ -275,19 +362,20 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunNativeTest {
         }
         if(stage=="authorFrames") {
             if(body.换弹标签) {
-                body.__persistentGunRig.syncPose();
+                body.__cowboyDualGunRig ? body.__cowboyDualGunRig.applyPose() : body.__persistentGunRig.syncPose();
                 var profile:Object=PlayerGunPoseProfile.get(current.mode);
                 var dx:Number=current.cowboy ? 0 : profile.walkOffset[0];var dy:Number=current.cowboy ? 0 : profile.walkOffset[1];
                 var near:MovieClip=body.nearHand;var far:MovieClip=body.farHand;
                 current.authorSamples++;
                 if (Math.abs(body.__reloadDriver.position-body.__reloadDriver.frameIndex)>0.1)
                     current.fractional=true;
-                if (body._currentframe!=2 || body.__author_nearHand!=undefined || body.__gunPoseProbe.ready)
+                if ((!current.cowboyUnifiedDual && body._currentframe!=2) || body.__author_nearHand!=undefined || body.__gunPoseProbe.ready)
                     current.guideMismatches++;
                 if (body.__reloadDriver.elapsed>=8) {
-                    if (!body.__reloadDriver.sample(current.rows,dx,dy)
-                            || !followsTrack(near,current.rows[current.near])
-                            || !followsTrack(far,current.rows[current.far])) current.guideMismatches++;
+                    if (!body.__reloadDriver.sample(current.rows,dx,dy)) current.guideMismatches++;
+                    else if (!current.cowboyUnifiedDual
+                            && (!followsTrack(near,current.rows[current.near])
+                                || !followsTrack(far,current.rows[current.far]))) current.guideMismatches++;
                     if (!current.negative) {
                         current.negative=true;
                         current.rows[current.near].tx+=0.1;
@@ -344,16 +432,22 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunNativeTest {
             check(body.换弹标签 && body.__reloadDriver.active(),"stale completion cannot close new load "+index);
             check(ReloadManager.tryCancelForFire(body,hero,gunSlot),"fresh loaded interrupt "+index);
             body.prepareStandardShotPose(current.mode=="双枪"?"射击2":"射击");
-            check(body.__gunPoseProbe.ready && !body.换弹标签 && body._currentframe==2 &&
+            check(body.__gunPoseProbe.ready && !body.换弹标签 && (current.cowboyUnifiedDual || body._currentframe==2) &&
                   !body.__reloadDriver.active() && commits==spent && hero[gunSlot].value.shot==1,
                   "same-tick interrupt returns live native grip with no reload spend "+index);
             trace("[CFN107-CASE] "+describeActor()+" resumedAt="+age+" samples="+current.authorSamples
                 +" mismatch="+current.guideMismatches+" commits="+current.commitFrames.join(","));
             if (current.cowboy) {
                 hero.状态改变(current.mode+"蹲");
-                check(hero.__pistolLower._currentframe==3 && hero.man===body && token.ready,"cowboy crouch lower "+index);
-                hero.状态改变(current.mode+"跑");
-                check(hero.__pistolLower._currentframe==4 && hero.man===body && !token.retired,"cowboy run retains his own upper "+index);
+                if (current.cowboyUnifiedDual) {
+                    check(hero.man===body && token.ready,"cowboy dual crouch retains rig "+index);
+                    hero.状态改变(current.mode+"跑");
+                    check(hero.man===body && !token.retired && body.__allowRunShoot===true,"cowboy dual run retains rig and run-shoot "+index);
+                } else {
+                    check(hero.__pistolLower._currentframe==3 && hero.man===body && token.ready,"cowboy crouch lower "+index);
+                    hero.状态改变(current.mode+"跑");
+                    check(hero.__pistolLower._currentframe==4 && hero.man===body && !token.retired,"cowboy run retains his own upper "+index);
+                }
                 hero.状态改变("空手站立");
             } else hero.状态改变(current.mode+"跑");
             check(token.retired,"leaving the native upper retires identity "+index);

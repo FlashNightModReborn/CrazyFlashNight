@@ -613,7 +613,15 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer {
         try {
             if(record.passiveInput!=undefined) {
                 target.被动技能=record.passiveInput;
-                target.移动射击=record.passiveInput.移动射击.启用 ? true : false;
+                var hasGunExpert:Boolean = record.passiveInput.枪弹专家.启用 ? true : false;
+                var hadGunExpert:Boolean = (target.__gunExpertEnabled === true);
+                target.__gunExpertEnabled = hasGunExpert;
+                target.移动射击=(record.passiveInput.移动射击.启用 || hasGunExpert) ? true : false;
+                if (hasGunExpert && !hadGunExpert) {
+                    target.上下移动射击 = true;
+                } else if (!hasGunExpert && hadGunExpert) {
+                    target.上下移动射击 = false;
+                }
                 org.flashNight.arki.unit.Action.Skill.WeaponSkillPower.setGunsmith(target,record.gunBonus);
             }
             if (!isFinite(Number(target.基础命中率)) || Number(target.基础命中率) <= 0) {
@@ -1587,5 +1595,16 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer {
         validateAttackMode(target);
         if(target._name === _root.控制目标) _root.玩家信息界面.刷新攻击模式(target.攻击模式);
         RuntimeEquipmentProjection.completeCanonical(target);
+
+        // #506 同姿态换长枪后，弹体模板已更新，但持枪上身仍可能绑定旧物品。
+        // 旧上身不会再读输入。由既有状态路由退役并重建，不能就地改写旧 token。
+        var held:Object = target.__persistentGunToken;
+        if (previousMode == "长枪" && target.攻击模式 == "长枪"
+                && (target.状态 == "长枪站立" || target.状态 == "长枪行走")
+                && held != null && !held.retired && held.actor === target && held.mode == "长枪"
+                && target.man.__gunPoseToken === held && target.长枪 != null && held.primary !== target.长枪
+                && org.flashNight.arki.unit.UnitComponent.Routing.PersistentGunMan.eligible(target)) {
+            target.状态改变(target.状态);
+        }
     }
 }

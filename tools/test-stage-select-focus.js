@@ -35,7 +35,13 @@ async function main() {
         assert.ok(bounds.right<=1024&&bounds.bottom<=576&&bounds.enterBottom<=576&&bounds.enterHeight>=40&&!bounds.overflow,JSON.stringify(bounds));
         report.checks.push('3D context focus keeps theater geometry and highlight on one canvas; fixed 60:40 detail and visible action at 1024x576');
         assert.equal(await page.locator('.stage-focus-pager').isVisible(),true);
-        assert.match(await page.locator('.stage-focus-pager span').innerText(),/10 \/ 16/);
+        // This all-unlocked map now includes the underground research entrance. Keep
+        // counting the configured focusable destinations, independently of the pager.
+        const destinations = await page.evaluate(() => StageSelectData.getFrame('基地门口').stageButtons
+            .filter(b => b.entryKind === 'difficulty' || b.entryKind === 'map').map(b => b.id));
+        assert.ok(destinations.includes('stage_0_16'));
+        assert.deepEqual((await page.evaluate(() => StageSelectDiorama.getTourStageIds())).sort(), destinations.sort());
+        assert.equal(await page.locator('.stage-focus-pager span').innerText(), '10 / ' + destinations.length);
         const pagerGeometry=await page.locator('.stage-focus-surface > .workbench-header').evaluate(header=>{
             const pager=header.querySelector('.stage-focus-pager'), r=pager.getBoundingClientRect(), h=header.getBoundingClientRect();
             const scene=document.querySelector('.stage-focus-viewport').getBoundingClientRect();

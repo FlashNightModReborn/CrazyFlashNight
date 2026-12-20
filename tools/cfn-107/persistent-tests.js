@@ -44,7 +44,7 @@ function environment(mutant){
  for(const f of ['ContainerSpec','RoutingRuntime','ContainerAttachAction','RoutingIntent','PersistentGunMan','StateTransitionCore','StateTransitionPlan','StateTransition'])rt.load(ROUTE+f+'.as');
  function clip(name,parent,m=new Matrix()){
   const o={_name:name,_parent:parent,_matrix:m,_x:m.tx,_y:m.ty,_visible:true};o.transform={};
-  Object.defineProperty(o.transform,'matrix',{get(){return o._matrix.clone();},set(v){o._matrix=Object.assign({},v);}});
+  Object.defineProperty(o.transform,'matrix',{get(){return o._matrix.clone();},set(v){o._matrix=Object.assign(Object.create(Matrix.prototype),v);}});
   o.localToGlobal=p=>{for(let q=o;q;q=q._parent){if(!q._matrix)continue;const a=q._matrix,x=p.x,y=p.y;p.x=a.a*x+a.c*y+a.tx;p.y=a.b*x+a.d*y+a.ty;}};
   o.globalToLocal=p=>{const chain=[];for(let q=o;q;q=q._parent)chain.push(q);for(const q of chain.reverse()){if(!q._matrix)continue;const a=q._matrix,d=a.a*a.d-a.b*a.c,x=p.x-a.tx,y=p.y-a.ty;p.x=(a.d*x-a.c*y)/d;p.y=(-a.b*x+a.a*y)/d;}};
   o.removeMovieClip=function(){this.removed=true;if(this._parent&&this._parent[this._name]===this)delete this._parent[this._name];};

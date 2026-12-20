@@ -39,7 +39,7 @@ description: 新建或翻新游戏美术，需从 Blender/FBX、点阵或 SVG �
 
 确认已发布 SWF 和映射闭合后，按目标范围使用 `tools/bake-icons-offline.py`、`tools/bake-dressup-offline.py`；先查 README/源码确认 CLI 和写入范围。现役 `tools/linkage_scanner/scan_linkage.py` 仍未接入 `argparse`（仅判断 `--include-all` 与 `--xml-only`），无只读或 `--help` 模式，运行即直接覆写 `data/items/asset_source_map.xml`；对任何工具切勿假定 `--help` 为无副作用只读调用。
 
-FFDec 先核版本与 Java；需要时按美术合同使用受控进程 PATH 和 `--ffdec tools/ffdec/ffdec.bat`。按各工具当前报告契约检查 symbol/导出/元数据错误、覆盖、缺帧、sprite graph 与实际图像；字段以美术门为准，退出码 0 不足以通过。美术变化必须真实导出；供体恢复后 `covered=true` 也不能替代完整导出元数据，按当前工具定向补烘焙。
+FFDec 先核版本与 Java；需要时按美术合同使用受控进程 PATH 和 `--ffdec tools/ffdec/ffdec.jar` 直接执行 `java -jar`，避免 `.bat` 经 `cmd` 传递中文 SWF 路径时的编码问题。按各工具当前报告契约检查 symbol/导出/元数据错误、覆盖、缺帧、sprite graph 与实际图像；字段以美术门为准，退出码 0 不足以通过。美术变化必须真实导出；供体恢复后 `covered=true` 也不能替代完整导出元数据，按当前工具定向补烘焙。
 
 分别验证游戏装配、图标/掉落、Web 纸娃娃等实际消费者；胸甲原生三态和 Web 静态首帧可能各有合同。保留旧导出的语义对照，不因对象编号或编译排列变化就判像素回归；不得放宽全库阈值来放行一个小尺寸图标。
 

@@ -151,7 +151,8 @@ var StageSelectViewModel = (function() {
             unlocked: isRuntimeMode() ? false : fixtureUnlocked,
             nativeUnlocked: isRuntimeMode() ? false : fixtureUnlocked,
             forceUnlocked: false,
-            task: !!base.task,
+            // 真机的待战提示只认存档快照，首帧或缺字段时不借用样例任务。
+            task: !isRuntimeMode() && !!base.task,
             highestDifficulty: base.highestDifficulty || '简单',
             detail: base.detail || '',
             materialDetail: base.materialDetail || '',

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CFN-514 native observation receipt",
+  "type": "object",
+  "required": ["schema", "run_id", "status", "gameplay_status", "errors", "limits"],
+  "properties": {
+    "schema": {"const": "cfn514-native-observations.v1"},
+    "run_id": {"type": "string", "pattern": "^[a-zA-Z0-9-]{1,64}$"},
+    "status": {"enum": ["PASS", "FAIL", "INCONCLUSIVE", "SKIPPED"]},
+    "gameplay_status": {"const": "NOT_RUN"},
+    "records": {"type": "integer", "minimum": 0},
+    "errors": {"type": "array", "items": {"type": "string"}},
+    "limits": {"type": "string"},
+    "runtime": {"type": "object", "required": ["playerVersion", "movieUrl", "isDebugger"]},
+    "identity": {"type": "object", "required": ["run_id", "compile_exit", "source_root", "source_manifest", "cs6", "player", "swf", "compiler_errors", "compile_output"]},
+    "gemini_timeline_decomposition": {
+      "type": "object", "required": ["status", "raw", "scope"],
+      "properties": {"status": {"enum": ["SUPPORTED", "REFUTED", "INCONCLUSIVE"]}, "raw": {"type": "object"}, "scope": {"type": "string"}}
+    },
+    "settled_samples": {"type": "array", "items": {"type": "object"}},
+    "identity_observations": {"type": "array", "items": {"type": "object"}},
+    "phase_order": {"type": "array", "items": {"type": "object"}}
+  },
+  "allOf": [
+    {"if": {"properties": {"status": {"const": "PASS"}}}, "then": {"required": ["runtime", "identity", "gemini_timeline_decomposition", "settled_samples", "identity_observations", "phase_order"], "properties": {"errors": {"maxItems": 0}}}}
+  ]
+}

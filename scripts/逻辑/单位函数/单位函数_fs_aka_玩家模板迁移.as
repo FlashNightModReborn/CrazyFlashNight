@@ -536,20 +536,26 @@ _root.主角函数.行走公共体 = function(self:MovieClip, isPlayer:Boolean):
             restrictMovement && !self.上下移动射击 ? (isReloading ? "reloading" : "shooting_recovery") : "movement_gate_open");
     }
 
+    var isPistolMode:Boolean = mode == "双枪" || mode == "手枪" || mode == "手枪2";
+    var hasGunExpert:Boolean = (self.被动技能.枪弹专家 && self.被动技能.枪弹专家.启用) ? true : false;
+    var allowRunReload:Boolean = man.__allowRunReload === true || (isPistolMode && hasGunExpert);
+    var allowRunShoot:Boolean = man.__allowRunShoot === true && (!isReloading || allowRunReload);
     // Shift/强制奔跑是采样权威；换弹和瞄准只降级本次移动，不能写回输入。
-    var effectiveRun:Boolean = self.强制奔跑 && !isReloading && !aimActive;
+    var effectiveRun:Boolean = self.强制奔跑 && (!isReloading || allowRunReload) && (!aimActive || allowRunShoot);
     // 仅有移动射击时允许鼠标朝向与横移分离。悬停不阻止奔跑，也不制造射击意图。
     var mouseFacing:Boolean = isPlayer && firearm && !effectiveRun && !isReloading
         && self.__tacticalAimSession!=null && self.__tacticalAimSession.mouseFacing===true
         && self.__tacticalAimSession.poseToken===man.__gunPoseToken;
     var lockFacing:Boolean = self.移动射击 && (firearm ? (aimActive || mouseFacing) : firing);
-    var isWalking:Boolean = !effectiveRun && (isReloading || aimActive || self.状态 != mode + "跑");
+    var isWalking:Boolean = !effectiveRun && ((isReloading && !allowRunReload) || (aimActive && !allowRunShoot) || self.状态 != mode + "跑");
     if (rightMove || leftMove || upMove || downMove) {
         var moveDir:String = rightMove ? "右" : (leftMove ? "左" : null);
         if (moveDir != null) {
             if (!lockFacing) self.方向改变(moveDir);
+            var backwardShoot:Boolean = lockFacing && moveDir != self.方向;
+            if (backwardShoot && allowRunShoot) isWalking = true;
             self.移动(moveDir, isWalking ? self.行走X速度 : self.跑X速度);
-            self.移动射击倒退 = lockFacing && moveDir != self.方向;
+            self.移动射击倒退 = backwardShoot;
         }
         if (downMove) self.移动("下", isWalking ? self.行走Y速度 : self.跑Y速度);
         else if (upMove) self.移动("上", isWalking ? self.行走Y速度 : self.跑Y速度);
@@ -892,7 +898,7 @@ _root.主角函数.攻击 = function(request:Object) {
     if (当前攻击模式 === "长枪" || 当前攻击模式 === "双枪" || 当前攻击模式 === "手枪" || 当前攻击模式 === "手枪2") {
         if (!this.移动射击 && this.状态 != 当前攻击模式 + "站立") {
             this.状态改变(当前攻击模式 + "站立");
-        } else if (this.移动射击 && this.状态 === 当前攻击模式 + "跑") {
+        } else if (this.移动射击 && this.状态 === 当前攻击模式 + "跑" && this.man.__allowRunShoot !== true) {
             this.状态改变(当前攻击模式 + "行走");
         }
 
@@ -1204,7 +1210,7 @@ _root.主角函数.按键控制攻击模式 = function() {
             // 轮询整段抛异常中断，键3 彻底失效——2026-11-27 实测事故）。
             _root.主角函数.键3攻击模式判定.call(this);
         } else if (Key.isDown(_root.键4) || (harness && harness.isKeyDown(_root.键4))) {
-            this.攻击模式切换("长枪");
+            if (this.攻击模式 != "长枪") this.攻击模式切换("长枪");
         } else if (Key.isDown(_root.键5) || (harness && harness.isKeyDown(_root.键5))) {
             this.攻击模式切换("手雷");
         }
@@ -2028,10 +2034,19 @@ _root.主角函数.读取基础被动效果 = function() {
 }
 
 _root.主角函数.读取被动效果 = function() {
-    if (this.被动技能.移动射击 && this.被动技能.移动射击.启用) {
+    var hasGunExpert:Boolean = (this.被动技能.枪弹专家 && this.被动技能.枪弹专家.启用) ? true : false;
+    var hadGunExpert:Boolean = (this.__gunExpertEnabled === true);
+    this.__gunExpertEnabled = hasGunExpert;
+    if ((this.被动技能.移动射击 && this.被动技能.移动射击.启用) || hasGunExpert) {
         this.移动射击 = true;
     } else {
         this.移动射击 = false;
+    }
+    if (hasGunExpert && !hadGunExpert) {
+        // 枪弹专家默认进入模式1（上下移动射击 / 蹲姿起跳）
+        this.上下移动射击 = true;
+    } else if (!hasGunExpert && hadGunExpert) {
+        this.上下移动射击 = false;
     }
     var gunsmith:Object = this.被动技能.枪械师;
     org.flashNight.arki.unit.Action.Skill.WeaponSkillPower.setGunsmith(this, gunsmith.启用 ? Number(gunsmith.等级)*5 : 0);

@@ -15,7 +15,7 @@ const mutations={
  'ready':['ShootCore.as','man.__gunPoseProbe != null && man.__gunPoseProbe.ready !== true','false','new rigs reject missing readiness'],
  'prepared-generation':['ShootCore.as','preparedPoseToken != null','false','retired prepared placement cannot continue']
 };
-if(mutation){
+if(require.main===module && mutation){
  const change=mutations[mutation];assert.ok(change,'known mutation');const read=fs.readFileSync;
  fs.readFileSync=function(file,...args){const value=read.call(fs,file,...args);if(typeof value==='string'&&path.basename(String(file))===change[0]){assert.ok(value.includes(change[1]),'mutation applies');return value.split(change[1]).join(change[2]);}return value;};
 }
@@ -73,7 +73,7 @@ test('cowboy notebook equips the active temporary character regardless of origin
  c.org.flashNight.arki.item={BaseItem:{create:(name,value)=>({name,value})}};
  const init=vm.runInContext('('+eraseTypes(functionBody(source,'initializeActor'))+')',c);
  const items={};r.物品栏={装备栏:{add:(k,v)=>items[k]=v},背包:{add:(k,v)=>items[k]=v}};
- r.技能表对象={战术目镜:{Type:'被动&主动'}};r.savePath='bookrun_107';let rebuild=0;
+ r.技能表对象={枪弹专家:{Type:'被动&主动'}};r.savePath='bookrun_107';let rebuild=0;
  r.重建主角被动技能领域=()=>rebuild++;
  const run={bookId:'cowboy-test',slot:r.savePath,originSlot:'ordinary',debug:false,outcome:'active'};
  for(const delta of [{slot:'bookrun_wrong'},{outcome:'done'},{bookId:'other'}]){
@@ -86,8 +86,8 @@ test('cowboy notebook equips the active temporary character regardless of origin
   init({...run,originSlot});
   eq(items.手枪.name,'牛仔的左轮');eq(items.手枪2.name,'牛仔的左轮');ok(items.手枪!==items.手枪2);
   eq(items[1].name,'马格南手枪弹药');eq(items[1].value,30);
-  eq(items.长枪.name,'AK47');eq(items[0].value,5);eq(r.快捷技能栏2,'战术目镜');
-  eq(Array.from(r.主角技能表[0]),['战术目镜',10,true,'被动&主动',true]);eq(rebuild,1);
+  eq(items.长枪.name,'AK47');eq(items[0].value,5);eq(r.快捷技能栏2,'枪弹专家');
+  eq(Array.from(r.主角技能表[0]),['枪弹专家',1,true,'被动&主动',true]);eq(rebuild,1);
  }
 });
 test('shared auto-aim flag cannot create a scope session or pointer owner',()=>{
@@ -593,6 +593,24 @@ test('same-point, near-tip and reversed manual shots keep keyboard trajectory wi
   }else{eq(p.速度X,30);eq(p.fixedRotation,0);eq(s.projectionCount,1);}
  }
 });
+test('scope auto freezes only ordinary grenade depth and releases the reusable gun template',()=>{
+ for(const dz of [0,40,-40]){
+  const e=setup(),p=e.m.子弹属性;
+  p.子弹种类='榴弹';e.u.Z轴坐标=300;e.target.Z轴坐标=300+dz;e.target._y=300+dz;
+  e.f.start();eq(e.emissions.length,1);
+  const first=e.emissions[0],a=first.__tacticalDepth;
+  ok(a);eq(a.ground,false);eq(a.z,300+dz);eq(a.originalZ,300);
+  close(a.frames*a.step,dz,'progress over dominant axis');
+  eq(p.__tacticalDepth,undefined);eq(p.__tacticalProjection,undefined);eq(p.速度X,undefined);
+  e.target.Z轴坐标+=100;eq(a.z,300+dz,'no target retained');
+  e.u.自瞄中=false;e.f.release();e.tick(10);e.f.start();
+  eq(e.emissions.length,2);eq(e.emissions[1].__tacticalDepth,undefined);
+ }
+ for(const type of ['普通子弹','火箭弹','fm92刺弹炮弹','爆炎手里剑']){
+  const e=setup();e.m.子弹属性.子弹种类=type;e.f.start();
+  eq(e.emissions[0].__tacticalDepth,undefined);ok(Number.isFinite(e.emissions[0].速度X));
+ }
+});
 test('authored fixed barrel bypasses scope and never consumes manual pointer',()=>{
  const e=setup();e.begin();e.c.TacticalAimController.setMouseAim(e.u,true);const p={固定枪口方向:true,速度X:5,速度Y:6,ZY比例:7,Z偏移:8,fixedRotation:123};
  e.c.WeaponFireCore.applyAimingLogic(e.u,'长枪',p);eq(p.fixedRotation,123);eq(p.速度X,undefined);eq(e.samples.owners.length,0);
@@ -628,6 +646,7 @@ test('real BulletFactory creation loop counts early partial success even when la
   e.c.sourceFactory({flags:combined?2:0,霰弹值:amount},{},0,receipt);eq(calls,combined?1:amount);eq(receipt.rounds,combined?amount:1);
  }
 });
+if(require.main===module){
 let failures=0;for(const [name,body] of cases){try{body();console.log('PASS '+name);}catch(error){failures++;console.error('FAIL '+name+'\n'+error.stack);}}
 let negativeControls=0;
 if(!failures&&!mutation)for(const [name,change] of Object.entries(mutations)){
@@ -637,3 +656,6 @@ if(!failures&&!mutation)for(const [name,change] of Object.entries(mutations)){
 }
 console.log(JSON.stringify({suite:'cfn107-tactical-fire-production-source',cases:cases.length,passed:cases.length-failures,failed:failures,assertions:checks,negativeControls,evidence:'AS2 method bodies with isolated display/transport ports; native CS6/FP20 not executed'}));
 if(failures)process.exitCode=1;
+
+}
+module.exports={setup,pistol};

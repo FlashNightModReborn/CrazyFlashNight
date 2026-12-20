@@ -163,6 +163,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
             _surface?.SynchronizePassiveGrant();
             PassiveAdmissionChanged?.Invoke();
         }
+        internal void ObserveNeutralPointerAdmission() => _surface?.ObserveNeutralAdmission();
         private WorldLightingFrame _frame;
         private WorldLightingTransition _lighting = new WorldLightingTransition();
         private long _reportedPendingScene;
@@ -1211,7 +1212,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
         {
             _pointerBridge=bridge;_surface=surface;_flash=_getFlash();
             if(_r1!=null) {
-                _surface.BindPassiveInput(_r1,_sourceWindows.PassiveSessionForeground);
+                _surface.BindPassiveInput(_r1,_sourceWindows.PassiveSessionForeground,_sourceWindows.HandleUserReturnWindowMessage);
                 _r1.AttachNative(bridge.BeginSemanticCancel);
             }
             _surface.SetCaptureInputBlocked(CaptureInputBlocked);

@@ -1,0 +1,524 @@
+{
+  "schema": "cfn514.cloud-evidence.v1",
+  "date": "2026-12-20",
+  "timezone": "Asia/Shanghai",
+  "workOrder": "CFN-514-HURTBOX-AUDIT-PRO-R0R5",
+  "issue": "https://github.com/FlashNightModReborn/CrazyFlashNight/issues/514",
+  "claimComment": "https://github.com/FlashNightModReborn/CrazyFlashNight/issues/514#issuecomment-7884570815",
+  "baseline": {
+    "commit": "856469f4aa3fbb9f689bc39996c542921a0211ba",
+    "tree": "d8587cfc35ffca6c90c9c6a3208437afdb4c6764"
+  },
+  "candidateBranch": "codex/cfn-514-hurtbox-audit-pro-r0r5",
+  "phaseA": "COMPLETED_WITH_EXPLICIT_COVERAGE_GAPS",
+  "phaseB": "NATIVE_PENDING",
+  "phaseC": "NATIVE_PENDING",
+  "issueDisposition": "OPEN / flash-required",
+  "productionCollisionAssetsChanged": false,
+  "productionRuntimeCodeChanged": false,
+  "nativeCompile": false,
+  "nativeExecution": false,
+  "nativePromotion": false,
+  "ciChanged": false,
+  "fullTreeAccounting": {
+    "tracked": 126152,
+    "primaryAssetPaths": 91089,
+    "primaryRuntimePaths": 9518,
+    "remainingTrackedPaths": 25545,
+    "supplementBytesReadPaths": 7593,
+    "explicitExcludedPaths": 17952,
+    "excludedMeaning": "Declared media/document/native runtime files are counted with reasons; embedded EXE/JAR payloads and arbitrary external archives are not certified.",
+    "assetRawBlobMatches": 91089,
+    "assetRawBlobMismatch": 0,
+    "runtimeRawBlobMismatch": [
+      "tools/swf-audit/swfscan.py"
+    ],
+    "runtimeMismatchReason": "Authorized shared-decoder extraction; original frozen blob and current SHA retained. No production runtime drift.",
+    "primaryAssetBytes": 4144157327,
+    "primaryRuntimeBytes": 238433362,
+    "supplementBytes": 909302984
+  },
+  "primaryReport": {
+    "assetEntries": 91089,
+    "candidateCounts": {
+      "A": 1,
+      "B": 5,
+      "C": 160,
+      "D": 37
+    },
+    "coverageGaps": 9993,
+    "gapReasonCounts": {
+      "archive_xml_unparsed": 5,
+      "closure_unclosed": 5502,
+      "input_unparsed": 4,
+      "legacy_non_zip_fla": 4,
+      "runtime_bytes_differ_from_frozen_blob": 1,
+      "swf_bounded_semantics_inconclusive": 129,
+      "swf_parse_error": 6,
+      "swf_semantic_unknown": 839,
+      "unresolved_library_reference": 3493,
+      "unresolved_or_ambiguous_document_include": 10
+    },
+    "inputCommit": "856469f4aa3fbb9f689bc39996c542921a0211ba",
+    "inputTree": "d8587cfc35ffca6c90c9c6a3208437afdb4c6764",
+    "limitations": [
+      "All tracked XML/XFL/FLA/SWF paths are enumerated; missing, LFS and unreadable bytes are explicit gaps.",
+      "A means a static reflection/sync overlap, not a confirmed native defect. B/C/D are review/preserve classes.",
+      "XFL indices are zero-based half-open intervals; native frame numbers must be converted explicitly.",
+      "Source and SWF identities are bound separately; shared export names do not prove behavioral equivalence.",
+      "Only supported straight-line sibling rotation assignment is proved; arbitrary dynamic paths remain review.",
+      "Declared load closure is static; successful native loading and player build identity are not inferred.",
+      "Non-ZIP legacy FLA needs native source inspection; its published SWF is audited independently if available."
+    ],
+    "nativeStatus": "NOT_RUN",
+    "outputs": {
+      "archive-members.jsonl": {
+        "bytes": 13748921,
+        "sha256": "35d6f8c42f3709598508b028387937c85e3053ae50f098c21ed2bfd322bc3898"
+      },
+      "coverage-gaps.json": {
+        "bytes": 2850384,
+        "sha256": "6f9a7da457704074c35dcb6b366fe801536bcb78344818863f8772a796a61601"
+      },
+      "declared-closure.json": {
+        "bytes": 8685159,
+        "sha256": "459964a5ed68cd5c9cbee91ac2a038e8f37557514d8aa875691f166657cf9acd"
+      },
+      "dynamic-review.json": {
+        "bytes": 10532044,
+        "sha256": "6a45695c09005403e7933d20129c61ebd9a0187b8ddf9801a6ba9c69b5bca7e8"
+      },
+      "inventory.jsonl": {
+        "bytes": 32699894,
+        "sha256": "9152a9c77fbed293c78717ef052ad27e5d0a2c2ec68ca82501f9fe10f9386389"
+      },
+      "source-candidates.json": {
+        "bytes": 105190,
+        "sha256": "f8924c90171608b184a17f0557cfaf3ddfc43bb376c6c74e232a99cce2ed9fe9"
+      },
+      "source-findings.json": {
+        "bytes": 337061,
+        "sha256": "34645ef3a3c409b384a01ae6f7f24191feaefccf1d54c8cfd14e0a7fb7de7325"
+      },
+      "source-records.jsonl": {
+        "bytes": 74679494,
+        "sha256": "a743dc58ee1cb3f7dafc130a3e59ff96294b643fe31d2d53ee69c66cb637f228"
+      },
+      "source-units.jsonl": {
+        "bytes": 3148428,
+        "sha256": "7b96c17fd910e4859a60d274da52086daa8c8e48c35ab80f2dabea1e8536771c"
+      },
+      "swf-findings.json": {
+        "bytes": 174054,
+        "sha256": "4a73888c77130f6d02ebf66977c944b9158a90fdc96ada9babb9c76d6fb1c80a"
+      },
+      "swf-reports.jsonl": {
+        "bytes": 11277463,
+        "sha256": "c0aaff40a42c5fada52b11a6ddb6b50102f2f94586ebbe7e8fed271ade45f936"
+      }
+    },
+    "paths": [],
+    "productionAssetsModifiedByAudit": false,
+    "schema": "cfn514.hurtbox-audit.v1",
+    "scope": "full",
+    "sourceFindingIntervals": 294,
+    "sourceSymbols": 132373,
+    "sourceUnits": 1376,
+    "statistics": {
+      "bytes_read": 4144157327,
+      "empty_optional_mobile_settings": 525,
+      "fla_enumerated": 434,
+      "fla_read": 434,
+      "swf_enumerated": 1071,
+      "swf_parsed": 1065,
+      "swf_read": 1071,
+      "xfl_enumerated": 242,
+      "xfl_read": 242,
+      "xml_enumerated": 89342,
+      "xml_parsed": 134064,
+      "xml_read": 89342,
+      "xml_root_ArenaConfig": 1,
+      "xml_root_ArenaDropRules": 1,
+      "xml_root_ColorEngine": 3,
+      "xml_root_CommandSet": 5,
+      "xml_root_DOMDocument": 672,
+      "xml_root_DOMSymbolItem": 131666,
+      "xml_root_DOMTimeline": 35,
+      "xml_root_Dialogues": 2,
+      "xml_root_EntryPolicies": 1,
+      "xml_root_EnvironmentSettings": 7,
+      "xml_root_ExtensionManifest": 1,
+      "xml_root_GameStage": 224,
+      "xml_root_HairStyle": 1,
+      "xml_root_InputCommandRuntimeConfig": 1,
+      "xml_root_InputCommandSets": 1,
+      "xml_root_LightProfiles": 1,
+      "xml_root_Loading": 1,
+      "xml_root_Motion": 2,
+      "xml_root_Names": 1,
+      "xml_root_Pets": 1,
+      "xml_root_Skills": 1,
+      "xml_root_Stages": 17,
+      "xml_root_Teams": 1,
+      "xml_root_WeatherSystemConfig": 1,
+      "xml_root_armorBalanceAudit": 1,
+      "xml_root_armorBalancePlan": 1,
+      "xml_root_assetSourceMap": 12,
+      "xml_root_bullets": 1,
+      "xml_root_component": 2,
+      "xml_root_config": 1,
+      "xml_root_cross-domain-policy": 1,
+      "xml_root_data": 2,
+      "xml_root_doc": 9,
+      "xml_root_equiment": 1,
+      "xml_root_excludeAssets": 4,
+      "xml_root_explosivesBalanceAudit": 1,
+      "xml_root_explosivesBalancePlan": 1,
+      "xml_root_flash_profiles": 671,
+      "xml_root_fontCatalog": 6,
+      "xml_root_hero_config": 1,
+      "xml_root_itemSets": 1,
+      "xml_root_meleeBalanceAudit": 1,
+      "xml_root_meleeBalancePlan": 1,
+      "xml_root_missileConfigs": 1,
+      "xml_root_paintbrushdefinitions": 8,
+      "xml_root_potionBalanceAudit": 1,
+      "xml_root_potionBalancePlan": 1,
+      "xml_root_project": 3,
+      "xml_root_root": 182,
+      "xml_root_testsuites": 1,
+      "xml_root_trailStyles": 1,
+      "xml_root_weaponBalanceAudit": 1,
+      "xml_root_xmpmeta": 500,
+      "zip_fla": 430,
+      "zip_xml_enumerated": 45256,
+      "zip_xml_read": 45256
+    },
+    "status": "INCONCLUSIVE",
+    "swfFindingIntervals": 256,
+    "toolInputs": [
+      {
+        "path": "hurtbox_audit.py",
+        "sha256": "11c1f4b833fc7f7de4718725a6a042b8ca5a11e2967edda5ea3fb9a0c87046b4"
+      },
+      {
+        "path": "hurtbox_source.py",
+        "sha256": "e773545506b598f411d3567a7579153f914feeaf084703bac20af40808c49966"
+      },
+      {
+        "path": "hurtbox_swf.py",
+        "sha256": "abe068dce081f911cf21a6f02743af97b98ea6b925407a15ae8a3b5b4f2e0ded"
+      },
+      {
+        "path": "hurtbox_closure.py",
+        "sha256": "baae4543fb4f3cd71d338655100a34ecd831e555358d28f5eedd4da182b7e8ad"
+      },
+      {
+        "path": "camera_write_scan.py",
+        "sha256": "17f7969dbc3d564b9dc80ab0a0b6f7021f7c87f501bb5a9119581103445e28e8"
+      },
+      {
+        "path": "swfscan.py",
+        "sha256": "fde315737e2c4cf594faaec7f447ec382c0592f2c11e54611c0c2d8179961e03"
+      }
+    ],
+    "toolVersion": "1.0.0",
+    "trackedTreeEntries": 126152,
+    "worktreeHead": "856469f4aa3fbb9f689bc39996c542921a0211ba"
+  },
+  "supplementReport": {
+    "archiveMembers": 9662,
+    "coverageGaps": 8596,
+    "exclusions": "Declared media/document/native runtime files are counted with reasons; embedded EXE/JAR payloads and arbitrary external archives are not certified.",
+    "gapReasons": {
+      "archive_member_semantics_outside_supported_formats": 422,
+      "archive_member_unresolved": 13,
+      "archived_or_nonstandard_source_identity_needs_owner_binding": 4720,
+      "container_structure_unparsed": 2,
+      "non_flash_payload_semantics_outside_supported_formats": 3378,
+      "supplemental_input_unresolved": 10,
+      "supplemental_swf_semantics_unresolved": 51
+    },
+    "generatorReviewLines": 14,
+    "inputCommit": "856469f4aa3fbb9f689bc39996c542921a0211ba",
+    "inputStatuses": {
+      "ARCHIVE_SCANNED": 56,
+      "EXCLUDED": 17952,
+      "INCONCLUSIVE": 10,
+      "READ_NON_FLASH_HEADER_UNSUPPORTED_SEMANTICS": 3378,
+      "SOURCE_REVIEWED": 4129,
+      "SWF_SCANNED": 11,
+      "XML_PARSED": 9
+    },
+    "inputTree": "d8587cfc35ffca6c90c9c6a3208437afdb4c6764",
+    "nativeStatus": "NOT_RUN",
+    "outputs": {
+      "extra-archive-members.jsonl": {
+        "bytes": 4281546,
+        "sha256": "84837b8e9fb21c344f579a03e98e44cda1b4db650291ffa5a7fe4edf8f482ac8"
+      },
+      "extra-candidates.json": {
+        "bytes": 3,
+        "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      },
+      "extra-container-inventory.json": {
+        "bytes": 697619,
+        "sha256": "c18ce7fcaa8d4e3e0fcb37307eb61ca37267d7d72389970722beade65ace1a07"
+      },
+      "extra-coverage-gaps.json": {
+        "bytes": 1645560,
+        "sha256": "3669448d0669e5a4d18cc2b2ece0de07ad5c32e4afa30c89dbc1d5f9c2c84f6d"
+      },
+      "extra-dynamic-review.json": {
+        "bytes": 426288,
+        "sha256": "91b4c42682b1999a86495396a9b9cfda9221bb5372391ae96d10cf5cb4729a17"
+      },
+      "extra-generator-review.json": {
+        "bytes": 5825,
+        "sha256": "243f221599dd5bb6fa07db8f4651f36a1c860faf322fa7d999e2f2ee13711f65"
+      },
+      "extra-inventory.jsonl": {
+        "bytes": 7527783,
+        "sha256": "23621aff4550fe07cf5c4c14d37ebcc510f0b7328fc934b0b84f889294cfe0ee"
+      },
+      "extra-publish-records.json": {
+        "bytes": 6762,
+        "sha256": "467f754983a4db12ebb68712eba77fdd3133679d99fadd9e8b55ff704a626390"
+      },
+      "extra-source-records.jsonl": {
+        "bytes": 3395945,
+        "sha256": "f356b7785026b44f280702f0125dc24cf030fd4e32f30d831c4e0c17954c6305"
+      },
+      "extra-source-units.jsonl": {
+        "bytes": 189791,
+        "sha256": "3ea8ecfb844ff45cbf1921b6f6fe09126fc3dd1c12f95acf9745e86fc977b4fa"
+      },
+      "extra-swf-reports.jsonl": {
+        "bytes": 1236011,
+        "sha256": "4e3b71c7d2685c0f44bf37652fd9a7e3bd7cb9729880dec48023a340317b5146"
+      }
+    },
+    "primaryPaths": 100607,
+    "primaryReportSha256": "2fa84a81b667474e9b575c780bb707d260bfedd4f902e969c994e7ef16e78eb9",
+    "readBytes": 909302984,
+    "remainingPaths": 25545,
+    "schema": "cfn514.supplement.v1",
+    "sourceCandidateCounts": {},
+    "sourceFormats": {
+      ".am": 11,
+      ".bat": 24,
+      ".c": 252,
+      ".cfg": 1,
+      ".cjs": 56,
+      ".cmd": 5,
+      ".cpp": 17,
+      ".cs": 1222,
+      ".css": 91,
+      ".go": 1,
+      ".h": 179,
+      ".html": 102,
+      ".in": 13,
+      ".inc": 1,
+      ".java": 11,
+      ".json": 1378,
+      ".jsonl": 121,
+      ".mjs": 61,
+      ".mk": 3,
+      ".mts": 1,
+      ".pl": 2,
+      ".rs": 9,
+      ".toml": 7,
+      ".tsx": 49,
+      ".txt": 496,
+      ".yaml": 1,
+      ".yml": 15
+    },
+    "sourceRecords": 4720,
+    "sourceUnits": 47,
+    "staticACandidates": 0,
+    "status": "INCONCLUSIVE",
+    "swfContainers": 61,
+    "swfFindingCounts": {},
+    "swfStatuses": {
+      "ERROR": 13,
+      "INCONCLUSIVE": 38,
+      "PARSED": 10
+    },
+    "toolInputs": {
+      "camera_write_scan.py": "17f7969dbc3d564b9dc80ab0a0b6f7021f7c87f501bb5a9119581103445e28e8",
+      "hurtbox_audit.py": "11c1f4b833fc7f7de4718725a6a042b8ca5a11e2967edda5ea3fb9a0c87046b4",
+      "hurtbox_closure.py": "baae4543fb4f3cd71d338655100a34ecd831e555358d28f5eedd4da182b7e8ad",
+      "hurtbox_source.py": "e773545506b598f411d3567a7579153f914feeaf084703bac20af40808c49966",
+      "hurtbox_supplement.py": "e25f62bd364b2fca371669de07cf6050274539c6e499adba06d7ea4b38e041d4",
+      "hurtbox_swf.py": "abe068dce081f911cf21a6f02743af97b98ea6b925407a15ae8a3b5b4f2e0ded",
+      "swfscan.py": "fde315737e2c4cf594faaec7f447ec382c0592f2c11e54611c0c2d8179961e03"
+    },
+    "trackedTreeEntries": 126152
+  },
+  "combinedSWF": {
+    "trackedStandardSuffix": 1071,
+    "trackedNonstandardSuffix": 11,
+    "archiveMemberContainers": 50,
+    "allContainerIdentities": 1132,
+    "statusCounts": {
+      "INCONCLUSIVE": 405,
+      "PARSED": 708,
+      "ERROR": 19
+    },
+    "doNotDeduplicateByName": true,
+    "unknownAAbsenceEstablished": false
+  },
+  "sourceCandidates": {
+    "counts": {
+      "A": 1,
+      "B": 5,
+      "C": 160,
+      "D": 37
+    },
+    "intervals": 294,
+    "supplementCounts": {},
+    "supportedHighRiskAsset": "敌人-方舟兽王虎",
+    "catalogConsumers": 4,
+    "nativeConfirmed": false
+  },
+  "closure": {
+    "declaredLoadedSWFs": 147,
+    "meaning": "STATIC_DECLARATIONS_ONLY",
+    "projectionCounts": {
+      "INCONCLUSIVE": 185,
+      "SUPPORTED_PROJECTION_MATCH": 6
+    }
+  },
+  "verification": {
+    "command": "python3 -B -m unittest discover -s tools/swf-audit -p test_*.py -v",
+    "exitCode": 0,
+    "testsRun": 182,
+    "log": "validation/unittest-all-final.log",
+    "sha256": "f7e2af8ad398cbbe9605da1c8e520bb43600e9ac17cce02b13765ec02b27d07d",
+    "bytes": 24796,
+    "nativeExecution": false,
+    "powershellExecution": false,
+    "toolInputs": {
+      "tools/swf-audit/analyze.py": "7744c6ea67b132b84c31fe87ed1877ff125d4d5d5accb77934da60971e9ca271",
+      "tools/swf-audit/camera_write_gate.py": "cc72835010ab2060a8798cfedcde96252290869eb039baa6c98d20761b8763f7",
+      "tools/swf-audit/camera_write_policy.json": "61270950abb709f49e14eac7446a36ba56e0a2f95fbe103196f07fc5ff2e42a7",
+      "tools/swf-audit/camera_write_scan.py": "17f7969dbc3d564b9dc80ab0a0b6f7021f7c87f501bb5a9119581103445e28e8",
+      "tools/swf-audit/hurtbox_audit.py": "11c1f4b833fc7f7de4718725a6a042b8ca5a11e2967edda5ea3fb9a0c87046b4",
+      "tools/swf-audit/hurtbox_closure.py": "baae4543fb4f3cd71d338655100a34ecd831e555358d28f5eedd4da182b7e8ad",
+      "tools/swf-audit/hurtbox_native/E03Adapter.as": "1972ab249bfef4e6d79ecc96c73ea98e0e9775e9e5a9c8fc46d8f97a6484d43b",
+      "tools/swf-audit/hurtbox_native/LiveProbe.as": "d86c344e4a10b4110fbb9b7539bf3d87b48626fc39dc8b6140f4090b9459d405",
+      "tools/swf-audit/hurtbox_native/Probe.as": "f4af0afa699ef3be48b5cdf997588ad9831a97f48e3d59ce48828bf70d1654a1",
+      "tools/swf-audit/hurtbox_native/collect.py": "157ed52e19560cf79bab6787e1fce7248cd72e1f4bee67842f221fa3df681f12",
+      "tools/swf-audit/hurtbox_native/live-identity.example.json": "e51a8b40aea76a3b4ebb7659ba1258047c179d5bcb300b62c03cfec499aaa1c5",
+      "tools/swf-audit/hurtbox_native/live-plan.json": "0f38ce09159032fa714e96e2702659a594b283d4b53a6a48dea11e0b83be49db",
+      "tools/swf-audit/hurtbox_native/parse_live.py": "0e0d58ba967d4fd872be4fecce1ede6f81ff55a4fc5f19077890bf848d8d7c5c",
+      "tools/swf-audit/hurtbox_native/parse_trace.py": "03defc12f79e40c9b986228ca49445c364e1252b82efa7932374fd37293531f4",
+      "tools/swf-audit/hurtbox_native/prepare.py": "094d461fa24f6345383c7612da62251ef54b49c5ab3f83a261619c872dcc04e4",
+      "tools/swf-audit/hurtbox_native/prepare_e03.py": "4932c5082def1e12789e510a9555d94bb5272a216db1ffd599610bc343c6475d",
+      "tools/swf-audit/hurtbox_native/receipt.schema.json": "d342709e307cc0f609d21a96000302a217bb897b771dade39290b3831d1570a6",
+      "tools/swf-audit/hurtbox_native/run-native.ps1": "2ec1925f26d93b67a4f5ce1f07f91e446ea5abe5ec6f8d65590efd8338b3e991",
+      "tools/swf-audit/hurtbox_review.py": "084ad3ed390512f013d1d7e49f36195cd9be82be0d134a70c74d64250dad94fe",
+      "tools/swf-audit/hurtbox_source.py": "e773545506b598f411d3567a7579153f914feeaf084703bac20af40808c49966",
+      "tools/swf-audit/hurtbox_supplement.py": "e25f62bd364b2fca371669de07cf6050274539c6e499adba06d7ea4b38e041d4",
+      "tools/swf-audit/hurtbox_swf.py": "abe068dce081f911cf21a6f02743af97b98ea6b925407a15ae8a3b5b4f2e0ded",
+      "tools/swf-audit/issue364-depth-source-gate.py": "ed31c3ae718f6f23d37ca09e557b7a0e647363498b975257d9040b3082e7622a",
+      "tools/swf-audit/swfscan.py": "fde315737e2c4cf594faaec7f447ec382c0592f2c11e54611c0c2d8179961e03",
+      "tools/swf-audit/test_camera_gate.py": "f03e869463ad1507111be0069ca819f3c757bf00af70cde3a766f5660244b81a",
+      "tools/swf-audit/test_hurtbox_audit.py": "105fcab838a2d7b5c0a544de41f099bad9778b55914646e5348379b2402369ac",
+      "tools/swf-audit/test_hurtbox_closure.py": "f5e0c2c6b056af33c56bcf6e68e7cd21d7681232ac599ee115e087a29d6ed9cc",
+      "tools/swf-audit/test_hurtbox_native.py": "ac36b3274afbe8a9d679c714286308914bf4027534d833ce5a3b91ea128d083c",
+      "tools/swf-audit/test_hurtbox_review.py": "af67ba8ecf7b44013a5a68469ddff6a798111cd21ec6c100a6708b4a167717c0",
+      "tools/swf-audit/test_hurtbox_source.py": "15788c40e5d5d965626b872ea0686419db86b3565c48654b002726289c87cf1f",
+      "tools/swf-audit/test_hurtbox_supplement.py": "11298a27ca7d7639dad2bf8f983d1a89ec6264739c76fbf9cf0e47953279e083",
+      "tools/swf-audit/test_hurtbox_swf.py": "9e035bb55d517a80ef455bdfed52f62fbb6877cfce3007d11f61d038e21af9e7",
+      "tools/swf-audit/verify_published_swfs.py": "a8e4cdd95f2bb9fb28a68354be09a4c223195b9feb581fd9ba3001ee9048d733"
+    },
+    "documentationGate": {
+      "command": "node tools/validate-doc-governance.js --doc-only",
+      "logSha256": "675a1dbd4a0cf912a42d15f13d351fd6ce4e01aee9c35703d149693281992db0",
+      "nativeOrFullGate": false,
+      "tail": [
+        "[doc-governance] warn: link debt example: broken local markdown link: ../data/map/map_panel.xml [docs/map-hotspot-拓扑收束-施工方案-2026-06-03.md:50]",
+        "[doc-governance] warn: link debt example: broken local markdown link: ../scripts/类定义/org/flashNight/arki/map/MapPanelCatalog.as [docs/map-hotspot-拓扑收束-施工方案-2026-06-03.md:51]",
+        "[doc-governance] warn: link debt example: broken local markdown link: ../data/map/map_panel.xml [docs/map-hotspot-拓扑收束-施工方案-2026-06-03.md:65]",
+        "[doc-governance] ok"
+      ],
+      "exitCode": 0,
+      "historicalWarningsNonblocking": true
+    },
+    "trackedProductionDrift": [],
+    "unstagedTrackedChangesAtValidation": [
+      "tools/swf-audit/README.md",
+      "tools/swf-audit/swfscan.py"
+    ],
+    "stagedDiffCheck": {
+      "command": "git diff --cached --check",
+      "status": "PASS"
+    }
+  },
+  "nativeFixtures": {
+    "E01E02": {
+      "sourceFilesIncludingManifest": 60,
+      "inputFilesHashed": 2228,
+      "toolInputs": {
+        "Probe.as": "f4af0afa699ef3be48b5cdf997588ad9831a97f48e3d59ce48828bf70d1654a1",
+        "prepare.py": "094d461fa24f6345383c7612da62251ef54b49c5ab3f83a261619c872dcc04e4"
+      },
+      "manifest": {
+        "sha256": "feae874fa8382fca4d6ea82ddfcd82ac403eed6841d4e22f859ec67ff4a5bf77",
+        "bytes": 330980
+      },
+      "prepareCheck": "PASS",
+      "compile": "NOT_RUN",
+      "execution": "NOT_RUN"
+    },
+    "E03": {
+      "sourceFilesIncludingManifest": 10,
+      "windows": 8,
+      "sourceIdentity": {
+        "status": "HEAD_MATCH",
+        "actual_head": "856469f4aa3fbb9f689bc39996c542921a0211ba",
+        "actual_tree": "d8587cfc35ffca6c90c9c6a3208437afdb4c6764",
+        "scoped_dirty_paths": []
+      },
+      "manifest": {
+        "sha256": "90730ca00b0b2399c1933069032939fe3f2101ebd1594cce4c412d5373756262",
+        "bytes": 12891
+      },
+      "prepareCheck": "PASS",
+      "consumerIntegration": "NOT_INTEGRATED_NOT_RUN",
+      "compile": "NOT_RUN",
+      "execution": "NOT_RUN"
+    }
+  },
+  "archivePlan": {
+    "filename": "CFN-514-Cloud-Evidence-20261220.zip",
+    "contains": [
+      "primary/ full inventories and reports",
+      "supplement/ nonstandard and archived source/SWF inventories",
+      "validation/ actual test and scan logs",
+      "ffdec/ compact primary and supplemental evidence",
+      "native-fixtures/ generated E01/E02 sources and E03 overlay",
+      "candidate/ source tools, tests, documentation"
+    ],
+    "excluded": [
+      "original production binaries",
+      "private text hidden under gk-1-s.swf",
+      "unrelated screenshots/media",
+      "intermediate superseded scans"
+    ]
+  },
+  "replayCommands": [
+    "python -B tools/swf-audit/hurtbox_audit.py --repo . --ref <frozen-commit> --out <external-primary>",
+    "python -B tools/swf-audit/hurtbox_supplement.py --repo . --primary <external-primary> --out <external-supplement>",
+    "python -B tools/swf-audit/hurtbox_review.py --repo . --audit <external-primary> --out <external-risk-register.json>",
+    "python -B -m unittest discover -s tools/swf-audit -p test_*.py -v"
+  ],
+  "limitations": [
+    "All classifications are bounded static evidence; no FP20 getters or gameplay were observed.",
+    "Media/document/native runtime exclusions are by declared suffix; their embedded payloads are not certified.",
+    "Archived source/exports do not establish a current editable owner or loaded production identity.",
+    "ComicTool nonstandard SWFs remain semantic E; FFDec process exit 0 did not certify error-free export.",
+    "Unknowns and historical diagnostics are not production defect counts; no blocking CI was installed."
+  ]
+}

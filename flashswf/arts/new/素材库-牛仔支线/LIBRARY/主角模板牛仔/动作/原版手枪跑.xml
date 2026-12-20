@@ -1,4 +1,4 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="主角模板牛仔/动作/原版手枪跑" itemID="65f49a25-000005e8" lastModified="1797349973" lastUniqueIdentifier="12">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="主角模板牛仔/动作/原版手枪跑" itemID="65f49a25-000005e8" lastModified="1797762607" lastUniqueIdentifier="12">
   <timeline>
     <DOMTimeline name="原版手枪跑">
       <layers>
@@ -365,11 +365,11 @@ Z轴攻击范围 = 25;
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 3" color="#FFFFCA">
+        <DOMLayer name="Layer 3" color="#FFFFCA" current="true" isSelected="true">
           <frames>
             <DOMFrame index="0" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右上臂" name="右上臂">
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右上臂" name="右上臂" selected="true">
                   <matrix>
                     <Matrix a="-0.0477142333984375" b="0.484100341796875" c="0.484100341796875" d="0.0477142333984375" tx="5.75" ty="-105.65"/>
                   </matrix>
@@ -1223,7 +1223,7 @@ Z轴攻击范围 = 25;
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 9" color="#9148D6" current="true" isSelected="true">
+        <DOMLayer name="Layer 9" color="#9148D6">
           <frames>
             <DOMFrame index="0" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>

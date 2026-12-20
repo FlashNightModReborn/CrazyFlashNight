@@ -79,6 +79,15 @@ class org.flashNight.arki.unit.UnitComponent.Routing.StateTransition {
             if (plan.transition) org.flashNight.arki.scene.Cf6SoldierSignals.playerState(self, plan.newLogicalState);
             return;
         }
+        if (plan.poseOnly && snap.hasUnifiedGunRig && !snap.hasDynamicMan
+                && typeof self.man.syncCowboyBodyState == "function") {
+            self.状态 = plan.newLogicalState;
+            self.man.syncCowboyBodyState();
+            self.读取当前飞行状态();
+            RoutingIntent.clearStateTransitionJob(self);
+            if (plan.transition) org.flashNight.arki.scene.Cf6SoldierSignals.playerState(self, plan.newLogicalState);
+            return;
+        }
 
         if (plan.transition) {
             self.状态 = plan.newLogicalState;

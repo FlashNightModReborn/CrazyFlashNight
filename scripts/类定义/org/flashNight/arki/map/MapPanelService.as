@@ -77,7 +77,8 @@ class org.flashNight.arki.map.MapPanelService {
         };
     }
     public static function handleSnapshot(params:Object):Void {
-        MapDomainBridge.snapshot(makeResponse(Number(params.callId), false));
+        // 只读快照。撤退资格由 makeResponse 在本次调用中重新获取。
+        MapDomainBridge.snapshot(makeResponse(Number(params.callId), false), undefined, true);
     }
     public static function handleNavigate(params:Object):Void {
         MapDomainBridge.navigate({kind:"navigate", targetId:String(params.targetId)}, makeResponse(Number(params.callId), true));

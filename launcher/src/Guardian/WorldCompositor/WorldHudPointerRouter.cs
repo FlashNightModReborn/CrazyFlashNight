@@ -29,6 +29,8 @@ namespace CF7Launcher.Guardian.WorldCompositor
         internal const int Capacity=256;
         internal bool CoversWorldAim(Point screen) => _input?.HitTest(screen) != null;
         internal bool IsDragging => _held!=0 || _releaseBarrier!=0;
+        // A release barrier gates new business but never owns a desktop gesture.
+        internal int HeldButtons => _held;
 
         internal WorldHudPointerRouter(Action<Action> post) => _post=post;
         internal void SetInput(IWorldHudInput input)

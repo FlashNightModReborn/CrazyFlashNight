@@ -36,6 +36,9 @@ public partial class NativeHudOverlay
     internal bool OwnsBoundFallbackPointer(Form owner) => ReferenceEquals(_owner, owner)
         && _worldPointerAuthority != null && FallbackPointerAvailable;
 
+    internal bool OwnsUserReturnInput(Form owner, IUiPointerAuthority authority) =>
+        ReferenceEquals(_worldPointerAuthority, authority) && OwnsBoundFallbackPointer(owner);
+
     internal bool HasBoundFallbackPress => _sharedPresentation == null && _fallbackHudInput?.IsPressed == true;
 
     internal bool TryRouteBoundFallbackWheel(Point screen, int delta)
