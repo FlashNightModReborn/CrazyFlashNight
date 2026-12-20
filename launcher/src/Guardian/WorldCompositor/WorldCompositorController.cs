@@ -112,6 +112,15 @@ namespace CF7Launcher.Guardian.WorldCompositor
         private SessionInputAuthority _r1;
         private long _inputSourceRevision;
         internal bool ProbeWithoutWgc {get; private set;}
+        // A harness has no passive keyboard session. Only the isolated arena fixture can
+        // request the existing no-capture logic probe here. Never emit a presentation receipt.
+        internal void ConfigureArenaLogicProbe(CF7Launcher.AgentHarness.AgentHarnessPolicy policy)
+        {
+            if (_r1 != null || policy?.AllowsArenaLogicProbe(
+                    Environment.GetEnvironmentVariable("CF7_R1_PASSIVE_PROBE_NO_WGC")) != true) return;
+            ProbeWithoutWgc = true;
+            LogManager.Log("event=arena_logic_probe wgcPresented=false reason=non_input_desktop_probe");
+        }
         internal Action PassiveAdmissionChanged;
         internal void ConfigurePassiveInput(SessionInputAuthority input, WindowManager sourceWindows = null,
             Func<bool> gameBusinessAdmitted = null)

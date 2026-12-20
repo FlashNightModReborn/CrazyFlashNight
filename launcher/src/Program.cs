@@ -2276,6 +2276,7 @@ class Program
             opaqueHudEnabled:workerPolicy==null && playerInfoFixtureCase==null,
             isAppActive:() => form.ActivationState.IsAppActive && !form.ActivationState.IsMinimized,
             shakeCatalog:worldShakeCatalog);
+        if (r1 == null && harnessPolicy != null) worldCompositor.ConfigureArenaLogicProbe(harnessPolicy);
         worldCompositor.PresentationContextRetired = reason => commandRouter.CancelAllPanelNavigationIntents(reason);
         if(panelHost!=null) panelHost.PanelChanged += (_, _) => worldCompositor.SynchronizePresentationOwnership();
         windowManager.CaptureOwnsLayout = () => worldCompositor.OwnsFlashLayout;
@@ -2958,9 +2959,8 @@ class Program
             sampleAllowed = () =>
             {
                 string slot = launchFlow?.CaptureAgentRuntimeLaunchSnapshot()?.Slot;
-                bool admitted = manualSample ? AgentHarnessPolicy.UseArenaSample(acceptanceSlot, slot)
-                    : AgentHarnessPolicy.IsValidAgentSlot(slot)
-                        && slot.StartsWith("cf7_agent_cfn520_", StringComparison.Ordinal);
+                bool admitted = AgentHarnessPolicy.UseArenaSample(
+                    manualSample ? acceptanceSlot : harnessPolicy?.ArenaFixtureSlot, slot);
                 if (admitted) LogManager.Log("[Arena] rank10-reserves-v1 (isolated test slot)");
                 return admitted;
             };

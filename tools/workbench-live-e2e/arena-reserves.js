@@ -60,7 +60,7 @@ function tierTen() {
 // Only normal input, scoped to a single, positively acknowledged standard challenge.
 // Never repeat a submission or act outside the test slot. Stop on death or scene exit.
 async function observeBattle(harness, slot, log, first) {
-  const deadline = Date.now() + 120000;
+  const deadline = Date.now() + 360000;
   let lastSpawn = first.arena.spawned, lastFrame = -1, lastSwitch = -100, peak = first.arena.alive;
   let lastHit = -100, lastMedicine = -100;
   while (Date.now() < deadline) {
@@ -95,8 +95,10 @@ async function observeBattle(harness, slot, log, first) {
     let keys = [], durationFrames = 5;
     if (hero.hp < hero.maxHp * 0.6 && frame - lastMedicine > 55) {
       keys = ['drug_1']; lastMedicine = frame;
-    } else if (hero.attackMode !== '长枪' && frame - lastSwitch > 25) {
-      keys = ['switch_weapon']; lastSwitch = frame; durationFrames = 2;
+    } else if (hero.attackMode !== '长枪' && frame - lastSwitch > 60) {
+      // The test template maps key 4 to the long gun. The old switch_weapon shortcut
+      // no longer cycles modes in the player template. Use the actual harness key.
+      keys = ['key:52']; lastSwitch = frame; durationFrames = 14;
     } else {
       const cost = u => Math.abs(u.z - hero.z) * 4 + Math.abs(u.x - hero.x);
       const target = targets.sort((a,b) => cost(a) - cost(b))[0];
@@ -154,7 +156,8 @@ async function run(mode, expectedRoot) {
     const session = await harness.startSession({ runtimeMode:'isolated_candidate', slot,
       arenaFixture:fixture, bootTimeoutMs:90000, enterTimeoutMs:120000 });
     assert(session.ok && session.slot === slot, 'Test slot startup failed: '+ (session.enterResult?.error || session.status || 'unknown'));
-    log('启动成功', { pid:session.corePid, identity:session.runtimeIdentity, slot, fixture:sample ? fixture : null });
+    log('启动成功', { pid:session.corePid, identity:session.runtimeIdentity, slot, fixture,
+      requestedNoCapture:process.env.CF7_R1_PASSIVE_PROBE_NO_WGC === '1' });
     const opened = await harness.panelOpen({panel:'arena', timeoutMs:20000});
     log('打开竞技场', {success:opened.success,error:opened.error});
     assert(opened.success, 'Arena open failed: ' + opened.error);

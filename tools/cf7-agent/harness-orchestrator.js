@@ -267,7 +267,7 @@ class HarnessOrchestrator {
 
     const bin = resolveRuntimeExecutable(this.projectRoot, runtimeMode);
     if (options.arenaFixture !== undefined && (options.arenaFixture !== 'rank10-reserves-v1'
-        || bin.mode !== 'isolated_candidate' || !slot || !slot.startsWith('cf7_agent_cfn520_'))) {
+        || bin.mode !== 'isolated_candidate' || !slot || !/^cf7_agent_cfn520_fixed_[0-9a-f]{8}$/.test(slot))) {
       throw new Error('Arena fixture requires an isolated candidate and a dedicated CFN-520 slot.');
     }
     const sessionEpoch = 'ah_' + Date.now() + '_' + crypto.randomBytes(6).toString('hex');
@@ -284,7 +284,7 @@ class HarnessOrchestrator {
       sessionEpoch,
       stateRoot: sessionDir,
       stateFilePath,
-      ...(options.arenaFixture === undefined ? {} : { arenaFixture: options.arenaFixture }),
+      ...(options.arenaFixture === undefined ? {} : { arenaFixture: options.arenaFixture, arenaFixtureSlot: slot }),
       allowHeadlessFallback: options.allowHeadlessFallback !== false,
       headlessSceneFallbackDelayMs: options.headlessSceneFallbackDelayMs || 750
     };

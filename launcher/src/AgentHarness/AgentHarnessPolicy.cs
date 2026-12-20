@@ -36,6 +36,10 @@ namespace CF7Launcher.AgentHarness
         internal int HeadlessSceneFallbackDelayMs { get; private set; }
         internal bool IsolatedRuntimeCandidate { get; private set; }
         internal Func<int, int, int> ArenaPreviewRandom { get; private set; }
+        internal string ArenaFixtureSlot { get; private set; }
+        internal bool AllowsArenaLogicProbe(string request) =>
+            request == "1" && IsolatedRuntimeCandidate && AllowHeadlessFallback
+            && ArenaPreviewRandom != null && UseArenaSample(ArenaFixtureSlot, ArenaFixtureSlot);
         internal JObject RuntimeIdentity { get; private set; }
 
         internal string MutexName => "Local\\CF7ME_AgentHarness_"
@@ -141,6 +145,7 @@ namespace CF7Launcher.AgentHarness
 
             JObject identityObj = BuildRuntimeIdentity(isolatedRuntimeCandidate);
             Func<int, int, int> arenaRandom = null;
+            string fixtureSlot = null;
             if (cfg.TryGetValue("arenaFixture", out JToken fixture))
             {
                 // Local candidate harness only. The real snapshot, unlocks and all twelve
@@ -148,6 +153,9 @@ namespace CF7Launcher.AgentHarness
                 if (!isolatedRuntimeCandidate || fixture.Type != JTokenType.String
                     || fixture.Value<string>() != "rank10-reserves-v1")
                     throw new InvalidOperationException("Unsupported Arena fixture or non-isolated runtime.");
+                fixtureSlot = cfg.Value<string>("arenaFixtureSlot");
+                if (!UseArenaSample(fixtureSlot, fixtureSlot) || (autoStartSlot != null && autoStartSlot != fixtureSlot))
+                    throw new InvalidOperationException("Arena fixture requires its own exact isolated test slot.");
                 arenaRandom = ArenaBatch110();
             }
 
@@ -163,6 +171,7 @@ namespace CF7Launcher.AgentHarness
                 HeadlessSceneFallbackDelayMs = headlessDelayMs,
                 IsolatedRuntimeCandidate = isolatedRuntimeCandidate,
                 ArenaPreviewRandom = arenaRandom,
+                ArenaFixtureSlot = fixtureSlot,
                 RuntimeIdentity = identityObj
             };
         }

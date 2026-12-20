@@ -224,6 +224,7 @@ namespace CF7Launcher.Tests.AgentRuntime
                     Assert.NotNull(policy);
                     Assert.Equal("cf7_agent_unit_slot", policy.AutoStartSlot);
                     Assert.Null(policy.ArenaPreviewRandom);
+                    Assert.False(policy.AllowsArenaLogicProbe("1"));
                     Assert.Equal(500, policy.HeadlessSceneFallbackDelayMs);
                     Assert.True(policy.AllowHeadlessFallback);
 
@@ -237,15 +238,28 @@ namespace CF7Launcher.Tests.AgentRuntime
 
                 Assert.False(File.Exists(stateFile));
                 cfg["arenaFixture"] = "rank10-reserves-v1";
+                cfg["arenaFixtureSlot"] = "cf7_agent_cfn520_fixed_abcdef12";
+                cfg["autoStartSlot"] = "cf7_agent_cfn520_fixed_abcdef12";
                 File.WriteAllText(cfgPath, cfg.ToString(), new UTF8Encoding(false));
                 string[] args = { "--agent-harness", cfgPath };
                 Assert.Throws<InvalidOperationException>(() => AgentHarnessPolicy.Parse(args, repoRoot, repoRoot, false));
                 using (var isolated = AgentHarnessPolicy.Parse(args, repoRoot, repoRoot, true))
                 {
+                    Assert.True(isolated.AllowsArenaLogicProbe("1"));
+                    Assert.False(isolated.AllowsArenaLogicProbe(null));
+                    Assert.False(isolated.AllowsArenaLogicProbe("0"));
                     var control = new Random(110);
                     for (int i = 0; i < 32; ++i)
                         Assert.Equal(control.Next(1, 1001), isolated.ArenaPreviewRandom(1, 1000));
                 }
+                cfg["allowHeadlessFallback"] = false;
+                File.WriteAllText(cfgPath, cfg.ToString(), new UTF8Encoding(false));
+                using (var anchored = AgentHarnessPolicy.Parse(args, repoRoot, repoRoot, true))
+                    Assert.False(anchored.AllowsArenaLogicProbe("1"));
+                cfg["arenaFixtureSlot"] = "cf7_agent_cfn520_fixed_00000001";
+                File.WriteAllText(cfgPath, cfg.ToString(), new UTF8Encoding(false));
+                Assert.Throws<InvalidOperationException>(() => AgentHarnessPolicy.Parse(args, repoRoot, repoRoot, true));
+                cfg["arenaFixtureSlot"] = cfg["autoStartSlot"].Value<string>();
                 cfg["arenaFixture"] = 110;
                 File.WriteAllText(cfgPath, cfg.ToString(), new UTF8Encoding(false));
                 Assert.Throws<InvalidOperationException>(() => AgentHarnessPolicy.Parse(args, repoRoot, repoRoot, true));
