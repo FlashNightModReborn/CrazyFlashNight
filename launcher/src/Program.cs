@@ -2944,7 +2944,9 @@ class Program
             mapRuntimeContent = mapRuntimeLoad.GetAwaiter().GetResult();
         MapDomainTask mapDomainTask = new MapDomainTask(socketServer, mapRuntimeContent, mapCatalog, projectRoot);
         webOverlay.SetMapDomain(mapDomainTask);
-        ArenaTask arenaTask = new ArenaTask(socketServer, projectRoot);
+        ArenaTask arenaTask = new ArenaTask(socketServer, projectRoot, harnessPolicy?.ArenaPreviewRandom);
+        if (harnessPolicy?.ArenaPreviewRandom != null)
+            LogManager.Log("[AgentHarness] Arena fixture rank10-reserves-v1 (isolated test slot)");
         ArenaCalibrationTask arenaCalibrationTask = new ArenaCalibrationTask(socketServer, projectRoot,
             workerPolicy?.WorkerId ?? "guardian", workerPolicy?.SessionEpoch,
             allowOwnedFlashRebind: workerPolicy == null,

@@ -35,6 +35,7 @@ namespace CF7Launcher.AgentHarness
         internal bool AllowHeadlessFallback { get; private set; }
         internal int HeadlessSceneFallbackDelayMs { get; private set; }
         internal bool IsolatedRuntimeCandidate { get; private set; }
+        internal Func<int, int, int> ArenaPreviewRandom { get; private set; }
         internal JObject RuntimeIdentity { get; private set; }
 
         internal string MutexName => "Local\\CF7ME_AgentHarness_"
@@ -116,6 +117,17 @@ namespace CF7Launcher.AgentHarness
             if (headlessDelayMs > 10000) headlessDelayMs = 10000;
 
             JObject identityObj = BuildRuntimeIdentity(isolatedRuntimeCandidate);
+            Func<int, int, int> arenaRandom = null;
+            if (cfg.TryGetValue("arenaFixture", out JToken fixture))
+            {
+                // Local candidate harness only. The real snapshot, unlocks and all twelve
+                // preview requests still run. No roster or economic fields are injected.
+                if (!isolatedRuntimeCandidate || fixture.Type != JTokenType.String
+                    || fixture.Value<string>() != "rank10-reserves-v1")
+                    throw new InvalidOperationException("Unsupported Arena fixture or non-isolated runtime.");
+                var random = new Random(110);
+                arenaRandom = (min, max) => random.Next(min, max + 1);
+            }
 
             return new AgentHarnessPolicy
             {
@@ -128,6 +140,7 @@ namespace CF7Launcher.AgentHarness
                 AllowHeadlessFallback = allowHeadless,
                 HeadlessSceneFallbackDelayMs = headlessDelayMs,
                 IsolatedRuntimeCandidate = isolatedRuntimeCandidate,
+                ArenaPreviewRandom = arenaRandom,
                 RuntimeIdentity = identityObj
             };
         }

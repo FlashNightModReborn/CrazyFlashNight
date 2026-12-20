@@ -16,7 +16,7 @@
  *   - preview-switch-race: 换一批飞行中改选他卡，迟到回包不污染新选中卡 preview（三元组隔离）
  *   - equip-tooltip: hover 装备发送 equip_tooltip，回包后 cache，第二次 hover 不再发请求
  *   - grid-batch-preview: panel open 后全部自动卡并发 Host preview，每张卡目录摘要都脱离 loading
- *   - keyboard-commit: P0 裁决 2——选中卡 Enter/Space 与右栏 CommitBar 走同一 commit handler（payload 全等）
+ *   - keyboard-commit: Enter/Space 和 CommitBar 同卡同参数，每次提交均绑定当次预览
  *   - grid-cache-consistency: 「换一批」后目录摘要与新对手数据一致
  *   - grid-money-disable: 金钱不足时选中高押金卡 → CommitBar 禁用 + 原因，卡仍可被选中查看
  *   - grid-single-fail-retry: 单卡 preview 失败 → 摘要显示"加载失败 ↻" → 点击 ↻ 触发重发 → CommitBar 恢复
@@ -31,7 +31,7 @@
  *   - fallen-partial-known: 部分已知 fixture（摇滚公园）精确出 摇滚公园 + 默认解锁 僵尸/堕落城 共 3 张卡（零其他势力污染）
  *   - escalation-mode-flow: 爬升 tab、isEscalation 卡派生（maxWaves/押注经济）、右栏 preview、commit payload（冻结ID，不含pool或波数）
  *   - known-empty-standard-only: knownEnemies 全未知 → 标准模式仍全 merc+隐藏警报失败态，堕落/爬升仅出默认解锁 僵尸/堕落城 2 卡
- *   - enter-fail-toast: enter 返回 success:false → toast 展示错误、panel 不关、CommitBar 恢复可用
+ *   - enter-fail-toast: enter 明确失败后保留反馈，重新获取计划才可签约
  *   - keyboard-baseline: 原生 button 语义/focus 可达/无正 tabindex/选中卡键盘提交路径/Web 层不消费 Esc
  *   - overflow-1024: 1024×576 逻辑画布下壳 header/双栏/右栏 preview 零横向溢出
  *   - long-text-clipping: 长中文文案（爬升标题/meta 芯片/势力 rank/摘要）按 ellipsis 裁剪且不失控外溢
@@ -1321,11 +1321,29 @@ var ArenaHarnessQA = (function() {
     // 同一个 commit handler（commitSelectedChallenge）——三条路径发出的 enter payload 必须全等。
     function caseKeyboardCommit(api, host) {
         var cardIdx = 0;
+        var expectedPlans = [];
+        function rememberPlan() {
+            var plan = window.ArenaPanel.getState().previewPlans[cardIdx];
+            api.assert(plan && plan.calibratedRosterId, '提交前必须有有效计划');
+            expectedPlans.push(plan);
+        }
+        function refreshConsumed() {
+            var count = host.enterMessages.length;
+            api.assert(!window.ArenaPanel.getState().previewPlans[cardIdx], '已消费计划应立即失效');
+            api.assert(commitPrimary().disabled, '失败后不得直接再次签约');
+            fireKey(document.querySelector('#arena-grid .arena-card[data-index="' + cardIdx + '"]'), ' ');
+            api.assertEqual(host.enterMessages.length, count, '键盘不能重发失效计划');
+            document.getElementById('arena-roll-one').click();
+            return waitCommitEnabled(api);
+        }
         function lastEnterPayload() {
             var msg = host.enterMessages[host.enterMessages.length - 1];
+            var expected = expectedPlans.pop();
+            api.assertEqual(msg.calibratedRosterId, expected.calibratedRosterId, '必须提交可见的预览身份');
+            api.assertEqual(msg.generation, expected.generation, '必须提交可见的预览世代');
             return msg ? JSON.stringify({
                 cmd: msg.cmd, cardId: msg.cardId, cardIndex: msg.cardIndex, difficulty: msg.difficulty,
-                calibratedRosterId: msg.calibratedRosterId, generation: msg.generation, mode: msg.mode || null
+                mode: msg.mode || null
             }) : '';
         }
         function fireKey(el, key) {
@@ -1391,6 +1409,7 @@ var ArenaHarnessQA = (function() {
             .then(function() {
                 // 已选中卡 Enter → commit #1（注入失败让 panel 保持打开，可继续比较后续路径）
                 host.nextEnterError = '模拟键盘提交失败 #1';
+                rememberPlan();
                 var cardEl = document.querySelector('#arena-grid .arena-card[data-index="' + cardIdx + '"]');
                 fireKey(cardEl, 'Enter');
                 return api.waitFor(function() {
@@ -1406,9 +1425,11 @@ var ArenaHarnessQA = (function() {
                         && text && text.textContent.indexOf('#1') >= 0;
                 }, 2000, 'commit #1 失败回包已处理');
             })
+            .then(refreshConsumed)
             .then(function() {
                 // 已选中卡 Space → commit #2（同一 handler 第二快捷键别名）
                 host.nextEnterError = '模拟键盘提交失败 #2';
+                rememberPlan();
                 var cardEl = document.querySelector('#arena-grid .arena-card[data-index="' + cardIdx + '"]');
                 fireKey(cardEl, ' ');
                 return api.waitFor(function() {
@@ -1423,6 +1444,7 @@ var ArenaHarnessQA = (function() {
                         && text && text.textContent.indexOf('#2') >= 0;
                 }, 2000, 'commit #2 失败回包已处理');
             })
+            .then(refreshConsumed)
             .then(function() {
                 // 含押金合约双击不自动入场（需明确提交），防止误触扣费
                 var cardEl = document.querySelector('#arena-grid .arena-card[data-index="' + cardIdx + '"]');
@@ -1430,6 +1452,7 @@ var ArenaHarnessQA = (function() {
                 api.assertEqual(host.enterMessages.length, 2, '含押金合约双击不应绕过提交直接发 enter');
                 // 右栏 CommitBar 主 CTA → commit #3（成功，panel 关闭）
                 return waitCommitEnabled(api).then(function() {
+                    rememberPlan();
                     commitPrimary().click();
                     return api.waitFor(function() {
                         return host.enterMessages.length === 3;
@@ -1437,6 +1460,11 @@ var ArenaHarnessQA = (function() {
                 });
             })
             .then(function() {
+                for (var p = 1; p < 3; p++) {
+                    api.assert(expectedPlans[p].generation > expectedPlans[p-1].generation
+                        && expectedPlans[p].calibratedRosterId !== expectedPlans[p-1].calibratedRosterId,
+                        '失败后应获取新一代计划');
+                }
                 var p0 = lastEnterPayload();
                 host.enterMessages.pop();
                 var p1 = lastEnterPayload();
@@ -3336,7 +3364,10 @@ var ArenaHarnessQA = (function() {
                 api.assert(Panels.getActive && Panels.getActive() === 'arena', 'enter 失败不应关闭 panel');
                 var closes = host.sentMessages.filter(function(m) { return m && m.cmd === 'close'; });
                 api.assertEqual(closes.length, 0, 'enter 失败不应发送 close');
-                // busy 解除 → CommitBar 恢复可用（preview cache 仍在、选中保持）
+                api.assert(commitPrimary().disabled, '已失效计划不可再次提交');
+                api.assert(!window.ArenaPanel.getState().previewPlans[0], '失败不得保留旧计划');
+                api.assertEqual(host.enterMessages.length, 1, '失败不得自动重发');
+                document.getElementById('arena-roll-one').click();
                 return waitCommitEnabled(api);
             })
             .then(function() { return { pass: true }; })
@@ -3526,7 +3557,10 @@ var ArenaHarnessQA = (function() {
                 api.assert(idx >= 0, '应找到军阀势力爬升卡');
                 clickCard(idx);
                 return api.waitFor(function() {
-                    return document.querySelectorAll('.arena-opp-row-monster').length === cards[idx].opponentCount;
+                    var briefing = document.querySelector('#arena-opponents .arena-hidden-briefing');
+                    return briefing && briefing.textContent.indexOf('逐波迎战') >= 0
+                        && briefing.textContent.indexOf('×' + cards[idx].opponentCount) >= 0
+                        && !document.querySelector('#arena-opponents .arena-opp-row-monster');
                 }, 2000, '军阀势力右栏 preview 渲染');
             })
             .then(function() {

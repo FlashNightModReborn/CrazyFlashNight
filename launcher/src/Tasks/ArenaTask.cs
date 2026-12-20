@@ -66,10 +66,15 @@ namespace CF7Launcher.Tasks
         }
 
         public ArenaTask(XmlSocketServer socket, string projectRoot)
+            : this(socket, projectRoot, null)
+        {
+        }
+
+        internal ArenaTask(XmlSocketServer socket, string projectRoot, Func<int, int, int> randomInclusive)
             : this(
                 delegate { return socket != null && socket.IsClientReady; },
                 delegate(string payload) { if (socket != null) socket.Send(payload); },
-                ArenaAuthorityCatalog.Load(projectRoot))
+                ArenaAuthorityCatalog.Load(projectRoot), randomInclusive)
         {
         }
 

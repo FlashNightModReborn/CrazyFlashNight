@@ -2,7 +2,6 @@
 
 const fs = require("fs");
 const path = require("path");
-const { connectExactTarget, evaluateByValue } = require("../kshop/cdp-client");
 const { fail, sha256Bytes, sleep } = require("../kshop/common");
 
 const OVERLAY_URL = "https://overlay.local/overlay.html";
@@ -64,6 +63,8 @@ async function openArenaInputChannel(options) {
     fail("arena_input_binding_invalid", "arena_input",
       "arena candidate-page input is not bound to the authenticated candidate PID");
   }
+  // The selector preflight runs without Playwright or a live browser.
+  const { connectExactTarget, evaluateByValue } = require("../kshop/cdp-client");
   const connected = await connectExactTarget(binding.port, OVERLAY_URL,
     options.timeoutMs || 30000, options.pollMs || 250);
   const client = connected.client;

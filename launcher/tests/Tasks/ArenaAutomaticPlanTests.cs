@@ -331,46 +331,113 @@ namespace CF7Launcher.Tests.Tasks
         }
 
         [Fact]
-        public void Host_RealRank10TwentyFourAndCalibratedPriorityUseNaturalUnlockGate()
+        public void Host_StandardBatchBindsRankTenReservesToTheVisibleBeastGroup()
+        {
+            // Standard UI requests all ten cards in order. A single-card seed consumes different draws.
+            var sent = new List<JObject>();
+            var posted = new List<JObject>();
+            const int seed = 110;
+            using var task = Task(sent, posted, ArenaAuthorityCatalog.Load(Root()), seed);
+            var known = AllKnown().Except(new[] { "敌人-拼命之王", "敌人-EXUSIAI指挥官" }, StringComparer.Ordinal);
+            task.HandleWebRequest("snapshot", new JObject { ["callId"] = "batch" });
+            var snapshot = SnapshotReply(sent[^1], known);
+            snapshot["snapshot"]["playerLevel"] = 99;
+            task.HandleFlashResponse(snapshot, _ => { });
+            var cards = posted[^1]["snapshot"]["arenaAuthority"]["cards"].OfType<JObject>()
+                .Where(x => x.Value<string>("mode") is "standard" or "hidden").ToArray();
+            Assert.Equal(12, cards.Length);
+            var previews = cards.Select((card, i) => Ready(task, sent, posted, card, i + 2)).ToArray();
+            var tier = cards[9];
+            var preview = previews[9];
+            Assert.EndsWith(":arena-10", tier.Value<string>("id"));
+            Assert.Equal("meta-team", preview.Value<string>("source"));
+            var opponents = (JArray)preview["opponents"];
+            Assert.Equal(24, opponents.Count);
+            Assert.Contains(opponents.OfType<JObject>(), x => x.Value<string>("type") == "兵种185"
+                && x.Value<int>("level") == 60 && x.Value<string>("name") == "暴走方舟兽王"
+                && x.Value<string>("sourceGroupName") == "坠毁的飞船入口");
+            Assert.Equal(4, opponents.Select(x => x.Value<string>("sourceGroupId")).Distinct().Count());
+            task.HandleWebRequest("enter", Enter(tier, preview));
+            var wire = sent[^1];
+            Assert.Equal("arenaEnter", wire.Value<string>("action"));
+            Assert.Equal(150000, wire.Value<int>("deposit"));
+            Assert.Equal(300000, wire.Value<int>("reward"));
+            Assert.Equal(24, ((JArray)wire["roster"]).Count);
+            for (int i = 0; i < opponents.Count; ++i)
+            {
+                Assert.Equal(opponents[i].Value<string>("type"), wire["roster"][i].Value<string>("type"));
+                Assert.Equal(opponents[i].Value<int>("level"), wire["roster"][i].Value<int>("level"));
+                Assert.True(JToken.DeepEquals(opponents[i]["parameters"], wire["roster"][i]["Parameters"]));
+            }
+            var evidence = Environment.GetEnvironmentVariable("CFN520_TEST_EVIDENCE_DIR");
+            if (!string.IsNullOrEmpty(evidence))
+            {
+                Directory.CreateDirectory(evidence);
+                File.WriteAllText(Path.Combine(evidence, "host-preview-batch-24.json"),
+                    new JObject { ["seed"] = seed, ["preview"] = preview.DeepClone(), ["enter"] = wire.DeepClone() }.ToString());
+            }
+
+            // Only the exact terminal failure settles the pending write. Never dispatch the old plan twice.
+            task.HandleFlashResponse(new JObject { ["callId"] = wire["callId"].DeepClone(),
+                ["success"] = false, ["error"] = "stage_load_failed" }, _ => { });
+            Assert.Equal("stage_load_failed", posted[^1].Value<string>("error"));
+            int before = sent.Count;
+            task.HandleWebRequest("enter", Enter(tier, preview));
+            Assert.Equal(before, sent.Count);
+            Assert.Equal("stale_arena_plan", posted[^1].Value<string>("error"));
+            var refreshed = Ready(task, sent, posted, tier, 14);
+            Assert.NotEqual(preview.Value<string>("calibratedRosterId"), refreshed.Value<string>("calibratedRosterId"));
+            task.HandleWebRequest("enter", Enter(tier, refreshed));
+            Assert.Equal(before + 1, sent.Count);
+        }
+
+        [Theory]
+        [InlineData(37, "敌人-方舟兽王", false)]
+        [InlineData(750, "敌人-EXUSIAI指挥官", true)]
+        public void Host_RealRank10TwentyFourAndCalibratedPriorityUseNaturalUnlockGate(int seed, string secondLocked, bool requireBeast)
         {
             var catalog = ArenaAuthorityCatalog.Load(Root());
-            foreach (int seed in new[] { 37 })
+            var sent = new List<JObject>(); var posted = new List<JObject>(); using var task = Task(sent, posted, catalog, seed);
+            var card = Snapshot(task, sent, posted, AllKnown().Except(new[] { "敌人-拼命之王", secondLocked }, StringComparer.Ordinal)).Single(x => x.Value<string>("id").EndsWith(":arena-10", StringComparison.Ordinal));
+            Assert.Equal("monster", card.Value<string>("standardRole"));
+            JObject preview = Ready(task, sent, posted, card, 1);
+            Assert.Equal(24, ((JArray)preview["opponents"]).Count);
+            Assert.Equal("meta-team", preview.Value<string>("source"));
+            if (requireBeast)
             {
-                var sent = new List<JObject>(); var posted = new List<JObject>(); using var task = Task(sent, posted, catalog, seed);
-                var card = Snapshot(task, sent, posted, AllKnown().Except(new[] { "敌人-拼命之王", "敌人-方舟兽王" }, StringComparer.Ordinal)).Single(x => x.Value<string>("id").EndsWith(":arena-10", StringComparison.Ordinal));
-                Assert.Equal("monster", card.Value<string>("standardRole"));
-                JObject preview = Ready(task, sent, posted, card, 1);
-                Assert.Equal(24, ((JArray)preview["opponents"]).Count);
-                Assert.Equal("meta-team", preview.Value<string>("source"));
-                task.HandleWebRequest("enter", Enter(card, preview)); JObject wire = sent[^1];
-                Assert.Equal("arenaEnter", wire.Value<string>("action")); Assert.Equal(24, ((JArray)wire["roster"]).Count);
-                Assert.Equal(4, wire.Value<int>("opponentCount"));
-                for (int i = 0; i < 24; i++)
-                {
-                    Assert.Equal(preview["opponents"][i].Value<string>("type"), wire["roster"][i].Value<string>("type"));
-                    Assert.Equal(preview["opponents"][i].Value<int>("level"), wire["roster"][i].Value<int>("level"));
-                    Assert.True(JToken.DeepEquals(preview["opponents"][i]["parameters"], wire["roster"][i]["Parameters"]));
-                }
-                string evidence = Environment.GetEnvironmentVariable("CFN520_TEST_EVIDENCE_DIR");
-                if (!string.IsNullOrEmpty(evidence))
-                {
-                    Directory.CreateDirectory(evidence);
-                    File.WriteAllText(Path.Combine(evidence, "host-preview-rank10-24.json"), new JObject { ["seed"] = seed, ["knownContext"] = "all except 敌人-拼命之王 / 敌人-方舟兽王",
-                        ["preview"] = preview.DeepClone(), ["enter"] = wire.DeepClone() }.ToString());
-                }
-                task.HandleFlashResponse(Success(wire), _ => { }); Assert.True(posted[^1].Value<bool>("success"));
-                var calibratedSent = new List<JObject>(); var calibratedPosted = new List<JObject>();
-                using var calibratedTask = Task(calibratedSent, calibratedPosted, catalog, seed);
-                JObject calibratedCard = Snapshot(calibratedTask, calibratedSent, calibratedPosted, AllKnown())
-                    .Single(x => x.Value<string>("id").EndsWith(":arena-10", StringComparison.Ordinal));
-                JObject calibratedPreview = Ready(calibratedTask, calibratedSent, calibratedPosted, calibratedCard, 1);
-                Assert.Equal("calibrated-roster", calibratedPreview.Value<string>("source"));
-                calibratedTask.HandleWebRequest("enter", Enter(calibratedCard, calibratedPreview));
-                Assert.Equal("arenaEnter", calibratedSent[^1].Value<string>("action"));
-                Assert.InRange(((JArray)calibratedSent[^1]["roster"]).Count, 1, 12);
-                return;
+                var opponents = ((JArray)preview["opponents"]).OfType<JObject>().ToList();
+                Assert.Contains(opponents, x => x.Value<string>("type") == "兵种185" && x.Value<int>("level") == 60
+                    && x.Value<string>("name") == "暴走方舟兽王" && x.Value<string>("sourceGroupName") == "坠毁的飞船入口");
+                Assert.Equal(4, opponents.Select(x => x.Value<string>("sourceGroupId")).Distinct().Count());
             }
-            Assert.Fail("Frozen corpus must exercise an actual 24-entity arena-10 automatic plan.");
+            task.HandleWebRequest("enter", Enter(card, preview)); JObject wire = sent[^1];
+            Assert.Equal("arenaEnter", wire.Value<string>("action")); Assert.Equal(24, ((JArray)wire["roster"]).Count);
+            Assert.Equal(4, wire.Value<int>("opponentCount"));
+            Assert.Equal(150000, wire.Value<int>("deposit"));
+            Assert.Equal(300000, wire.Value<int>("reward"));
+            for (int i = 0; i < 24; i++)
+            {
+                Assert.Equal(preview["opponents"][i].Value<string>("type"), wire["roster"][i].Value<string>("type"));
+                Assert.Equal(preview["opponents"][i].Value<int>("level"), wire["roster"][i].Value<int>("level"));
+                Assert.True(JToken.DeepEquals(preview["opponents"][i]["parameters"], wire["roster"][i]["Parameters"]));
+            }
+            string evidence = Environment.GetEnvironmentVariable("CFN520_TEST_EVIDENCE_DIR");
+            if (!string.IsNullOrEmpty(evidence))
+            {
+                Directory.CreateDirectory(evidence);
+                File.WriteAllText(Path.Combine(evidence, requireBeast ? "host-preview-rank10-beast-24.json" : "host-preview-rank10-24.json"), new JObject { ["seed"] = seed, ["knownContext"] = "all except 敌人-拼命之王 / " + secondLocked,
+                    ["preview"] = preview.DeepClone(), ["enter"] = wire.DeepClone() }.ToString());
+            }
+            task.HandleFlashResponse(Success(wire), _ => { }); Assert.True(posted[^1].Value<bool>("success"));
+            var calibratedSent = new List<JObject>(); var calibratedPosted = new List<JObject>();
+            using var calibratedTask = Task(calibratedSent, calibratedPosted, catalog, seed);
+            JObject calibratedCard = Snapshot(calibratedTask, calibratedSent, calibratedPosted, AllKnown())
+                .Single(x => x.Value<string>("id").EndsWith(":arena-10", StringComparison.Ordinal));
+            JObject calibratedPreview = Ready(calibratedTask, calibratedSent, calibratedPosted, calibratedCard, 1);
+            Assert.Equal("calibrated-roster", calibratedPreview.Value<string>("source"));
+            calibratedTask.HandleWebRequest("enter", Enter(calibratedCard, calibratedPreview));
+            Assert.Equal("arenaEnter", calibratedSent[^1].Value<string>("action"));
+            Assert.InRange(((JArray)calibratedSent[^1]["roster"]).Count, 1, 12);
         }
 
         [Fact]

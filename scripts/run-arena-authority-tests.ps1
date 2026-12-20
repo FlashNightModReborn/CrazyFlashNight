@@ -1,7 +1,7 @@
 ﻿[CmdletBinding()]
 param(
     [ValidateRange(1, 3600)]
-    [int]$TimeoutSeconds = 240,
+    [int]$TimeoutSeconds = 1500,
     [switch]$SkipCompile
 )
 

@@ -33,7 +33,7 @@ function harness() {
     const browser = read('arena/arena-challenge-browser.js').replace('window.ArenaChallengeBrowser = {',
         'window.ArenaChallengeBrowser = { enterChallengeForTests: enterChallenge,');
     vm.runInContext(browser, context);
-    ['renderCardSummary', 'renderDetailMeta', 'renderOpponents'].forEach(name => {
+    ['renderCardSummary', 'renderOpponents'].forEach(name => {
         context.ArenaChallengeBrowser[name] = function() {};
     });
     vm.runInContext(read('arena/arena-preview-authority.js'), context);
@@ -142,6 +142,44 @@ test('enter sends frozen identity and no roster, parameters or economic override
     for (const key of ['roster', 'expr', 'deposit', 'reward', 'pool', 'faction', 'opponentCount', 'parameters']) assert(!(key in request), key);
     h.context.ArenaChallengeBrowser.enterChallengeForTests(0, h.S._activeCards[0], h.S._previewCache[0]);
     assert.strictEqual(h.sent.filter(x => x.cmd === 'enter').length, 1, 'double submit must not dispatch');
+});
+
+test('calibrated six-entity group displays the frozen four-slot budget', () => {
+    const h = harness();
+    h.preview(Array.from({ length: 6 }, (_, i) => ({ type: '兵种' + i, level: 60, isMonster: true,
+        sourceGroupId: 'calibrated@1', rosterKind: 'nonhuman' })), { source: 'calibrated-roster', equivalentCount: 4 });
+    h.S._selectedCardIdx = 0;
+    h.S._detailMetaEl = {};
+    h.context.ArenaChallengeBrowser.renderDetailMeta(h.S._activeCards[0], h.S._previewCache[0]);
+    assert.match(h.S._detailMetaEl.innerHTML, /等效 ×4/);
+    assert.match(h.S._detailMetaEl.innerHTML, /实体 ×6/);
+    assert.match(h.S._detailMetaEl.innerHTML, /怪物组 ×1/);
+});
+
+test('only a terminal failure retires the submitted plan and requires a deliberate new preview', () => {
+    for (const hidden of [false, true]) {
+        const h = harness(), card = h.S._activeCards[0];
+        card.isHiddenChallenge = hidden;
+        const opponents = hidden ? [{ hidden: true }] : [{ type: '兵种185', level: 60 }];
+        h.preview(opponents);
+        const plan = h.S._previewPlan[0];
+        const send = () => h.context.ArenaChallengeBrowser.enterChallengeForTests(0, card, opponents);
+        send();
+        const request = h.sent.at(-1);
+        h.respond({ callId: request.callId, success: false, error: 'arena_enter_unknown', requiresReconcile: true });
+        assert.strictEqual(h.S._previewPlan[0], plan);
+        h.respond({ callId: request.callId, success: false, error: 'stage_load_failed' });
+        assert.strictEqual(h.S._previewCache[0], undefined);
+        assert.strictEqual(h.S._previewPlan[0], undefined);
+        assert.match(h.S._previewError[0], hidden ? /全部重抽/ : /换一批/);
+        send();
+        assert.strictEqual(h.sent.length, 2);
+        if (hidden) continue;
+        h.preview(opponents);
+        send();
+        assert.strictEqual(h.sent.at(-1).cmd, 'enter');
+        assert.notStrictEqual(h.sent.at(-1).calibratedRosterId, plan.calibratedRosterId);
+    }
 });
 
 test('missing or mismatched plan proof never enables a successful preview', () => {

@@ -1,5 +1,26 @@
 # CFN-520｜开发机原生验收
 
+## Windows 独立候选补充
+
+下文保留原云端交接时的状态。新版首次冷编译可能超过 6 分钟，竞技场 runner 的默认等待已调整到 1500 秒。
+单卡 seed 750 和标准全批 seed 110 都用真实 Host 的 24 体预览覆盖了「坠毁的飞船入口」的 60 级暴走方舟兽王。
+它们只复现截图里可核对的条件，无法还原玩家完整阵容。
+
+在独立树的 `saves/cf7_agent_cfn520_template.json` 准备现有 99 级测试档副本，余额至少 150000。
+使用本树新构建的隔离候选，命令最后一项是它的绝对目录。运行时先验证候选路径和 bootstrap，再通过 Agent Harness 进入唯一的新测试槽。
+
+| 参数 | 用途 |
+|---|---|
+| `node tools/workbench-live-e2e/arena-reserves.js --open <候选目录>` | 提取新测试档，保留方舟兽王，排除拼命之王和 EXUSIAI 指挥官，避开两套段位 10 标定。首次标准批次用固定随机序列，等玩家亲自签约。 |
+| `--normal` | 保留模板里的解锁状态与生产随机数，进入基地后走正常选关流程。 |
+| `--probe` | 同一专项，确认段位、成员、来源、报价和站位入口后点击一次签约，检查押金和首批，再正常关闭测试进程。 |
+
+三者只使用 `cf7_agent_*` 槽。自测取样来自隔离进程的真实 AS2 快照，未覆写正式目录、玩家槽、入场命令或回包。
+只有明确配置测试夹具的隔离 Agent Harness 才能复现随机序列。打开面板的内部测试入口与常规拖放、选关入口分开验收。
+`tmp/cfn520/<槽名>/run.jsonl` 记录匿名摘要。固定样本只保证首次标准批次，再次全批抽取会消耗后续随机数。
+
+## 云端交接原始范围
+
 这是本单唯一原生接手清单。云端候选已完成生产源码和可运行契约测试；**没有执行 CS6/FP20/WebView2，没有发布 SWF，没有合并 main，也没有关闭 #520。**
 
 ## 身份与前置阻塞
@@ -54,7 +75,7 @@ Windows 全量 runner 已包含 Web 冻结计划、真实 roster 源函数、独
 ## 2. 原生 focused 测试
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts/run-arena-authority-tests.ps1 -TimeoutSeconds 240
+powershell -ExecutionPolicy Bypass -File scripts/run-arena-authority-tests.ps1 -TimeoutSeconds 1500
 powershell -ExecutionPolicy Bypass -File scripts/run-scene-revive-tests.ps1 -TimeoutSeconds 1200
 ```
 

@@ -206,6 +206,8 @@
             stage_loader_unavailable: '竞技场场景尚未就绪，请稍后重试。',
             stage_transition_unavailable: '当前无法切换至竞技场，请稍后重试。',
             stage_info_missing: '竞技场配置未就绪，请稍后重试。',
+            stage_load_failed: '竞技场加载失败。',
+            stage_transition_failed: '未能进入竞技场。',
             escalation_pool_empty: '该势力暂无可用对手，请重新抽取。',
             escalation_pool_unknown: '该势力对手池未就绪，请重新抽取。'
         };

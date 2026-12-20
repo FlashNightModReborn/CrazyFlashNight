@@ -523,6 +523,7 @@ direct 有现成夹具时顺带目视，存盘/重启回读与数值对账尽量
 - `node tools/test-arena-combat-eligibility.js`（#160：自动池排除 NPC 保护、同素材解锁隔离、原始剧情组合保留、标准整队/混编/人形回退与正常三姐妹）
 - `node tools/test-arena-authority-contract.js`（#520：仓库锁定 .NET SDK，直接链接真实 Catalog/Planner/ArenaTask/PanelBridge；固定种子四组解锁集、真实 preview→enter 构造、12/13/24/32、会话/未知写/经济与覆写负控；`--dotnet <host>` 可指定 SDK host）
 - `node tools/test-arena-plan-projection.js`（真实 Web 生产函数：冻结 ID、24 体保序、世代/旧卡隔离、双提交、未知回包和隐藏保密）
+- `node tools/workbench-live-e2e/arena-reserves.js --open <候选绝对路径>` 仅从本树 `saves/cf7_agent_cfn520_template.json` 的 99 级测试档创建新隔离槽。仅隔离 Agent Harness 接受 `rank10-reserves-v1`，用固定随机序列走全批请求，选中段位 10 后交给人验。加入过的测试槽不能复用为模板。普通窗口、正式运行包和 Web 均不能指定随机种子。详见 [竞技场原生验收](../docs/reports/CFN-520/NATIVE_HANDOFF.md)。
 - `node tools/test-arena-roster-source.js`（直接执行真实补刷函数的声明擦除投影：12/13/24/32、12/6、失败不吞条目、有界暂停；明确不是 AVM1 证据，仍须原生 suite）
 - `node tools/audit-arena-portrait-coverage.js --check`
 - `node tools/derive-arena-meta-teams.js --check`

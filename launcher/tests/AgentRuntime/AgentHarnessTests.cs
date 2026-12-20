@@ -203,6 +203,7 @@ namespace CF7Launcher.Tests.AgentRuntime
                 {
                     Assert.NotNull(policy);
                     Assert.Equal("cf7_agent_unit_slot", policy.AutoStartSlot);
+                    Assert.Null(policy.ArenaPreviewRandom);
                     Assert.Equal(500, policy.HeadlessSceneFallbackDelayMs);
                     Assert.True(policy.AllowHeadlessFallback);
 
@@ -215,6 +216,19 @@ namespace CF7Launcher.Tests.AgentRuntime
                 }
 
                 Assert.False(File.Exists(stateFile));
+                cfg["arenaFixture"] = "rank10-reserves-v1";
+                File.WriteAllText(cfgPath, cfg.ToString(), new UTF8Encoding(false));
+                string[] args = { "--agent-harness", cfgPath };
+                Assert.Throws<InvalidOperationException>(() => AgentHarnessPolicy.Parse(args, repoRoot, repoRoot, false));
+                using (var isolated = AgentHarnessPolicy.Parse(args, repoRoot, repoRoot, true))
+                {
+                    var control = new Random(110);
+                    for (int i = 0; i < 32; ++i)
+                        Assert.Equal(control.Next(1, 1001), isolated.ArenaPreviewRandom(1, 1000));
+                }
+                cfg["arenaFixture"] = 110;
+                File.WriteAllText(cfgPath, cfg.ToString(), new UTF8Encoding(false));
+                Assert.Throws<InvalidOperationException>(() => AgentHarnessPolicy.Parse(args, repoRoot, repoRoot, true));
             }
             finally
             {

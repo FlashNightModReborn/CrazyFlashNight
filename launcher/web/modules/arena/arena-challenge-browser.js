@@ -892,7 +892,7 @@
             return;
         }
         if (S._previewError[idx]) {
-            S._commitBar.update({ status: '对手抽取失败：' + S._previewError[idx], canCommit: false, state: 'error', busy: false });
+            S._commitBar.update({ status: S._previewError[idx], canCommit: false, state: 'error', busy: false });
             return;
         }
         var opponents = S._previewCache[idx];
@@ -1067,9 +1067,14 @@
                     cue('rejected');
                     var errMsg = ArenaCore.errorMessage(data.error, '挑战发起失败', '发起挑战');
                     ArenaCore.showToast(errMsg, 'error', { silent: true, code: data.error || '' });
-                    if (S._commitBar && typeof S._commitBar.update === 'function') {
-                        S._commitBar.update({ status: errMsg, state: 'error' });
-                    }
+                    // Host 派发时即消费计划。只作废明确失败的这一份，不自动重发或更换对手。
+                    if (S._activeCards[cardIdx] !== card || S._previewPlan[cardIdx] !== plan) return;
+                    delete S._previewPlan[cardIdx];
+                    delete S._previewCache[cardIdx];
+                    S._previewError[cardIdx] = errMsg + (card.isHiddenChallenge ? ' 请点「全部重抽」。' : ' 请点「换一批」。');
+                    renderCardSummary(cardIdx);
+                    if (S._selectedCardIdx === cardIdx) renderDecisionForCard(cardIdx);
+                    updateCardStates();
                     return;
                 }
                 cue('success');
@@ -1204,6 +1209,12 @@
 
         if (S._previewError[cardIdx]) {
             sumEl.className = 'arena-card-opponents arena-card-opponents-error';
+            if (S._activeCards[cardIdx].isHiddenChallenge) {
+                sumEl.textContent = '⚠ ' + S._previewError[cardIdx];
+                sumEl.onclick = null;
+                sumEl.removeAttribute('data-retry-idx');
+                return;
+            }
             sumEl.textContent = '⚠ ' + S._previewError[cardIdx] + ' ↻';
             sumEl.setAttribute('data-retry-idx', cardIdx);
             sumEl.onclick = onSummaryRetry; // onclick 自动 dedup 重复绑定
@@ -1264,7 +1275,7 @@
         e.stopPropagation();
         if (S._busy) return;
         var idx = parseInt(e.currentTarget.getAttribute('data-retry-idx'), 10);
-        if (isNaN(idx)) return;
+        if (isNaN(idx) || !S._activeCards[idx] || S._activeCards[idx].isHiddenChallenge) return;
         delete S._previewPending[idx]; // 强制重发：清 dedup token 让 requestPreviewForCard 重新发
         delete S._previewPlan[idx];
         delete S._previewCache[idx];
@@ -1288,9 +1299,8 @@
 
     function rosterStats(opponents, card) {
         var stats = {
-            equivalent: 0,
+            equivalent: card && card.opponentCount,
             actual: opponents ? opponents.length : 0,
-            humanoid: 0,
             nonhuman: 0,
             groups: 0
         };
@@ -1298,8 +1308,6 @@
         opponents = opponents || [];
         for (var i = 0; i < opponents.length; i++) {
             if (opponents[i].rosterKind === 'humanoid') {
-                stats.humanoid++;
-                stats.equivalent++;
                 continue;
             } else if (opponents[i].rosterKind === 'nonhuman') {
                 stats.nonhuman++;
@@ -1308,9 +1316,6 @@
             if (gid && !seenGroups[gid]) {
                 seenGroups[gid] = true;
                 stats.groups++;
-                stats.equivalent++;
-            } else if (!gid) {
-                stats.equivalent++;
             }
         }
         return stats;
@@ -1328,6 +1333,10 @@
         var html = '';
         if (isRosterOpponents(opponents)) {
             var stats = rosterStats(opponents, card);
+            // 等效预算由 Host 决定，标定四人档可以只含同一组六个实体。
+            var idx = S._selectedCardIdx;
+            var plan = S._activeCards[idx] === card && S._previewCache[idx] === opponents && S._previewPlan[idx];
+            if (plan && plan.equivalentCount > 0) stats.equivalent = plan.equivalentCount;
             html += '<span class="arena-meta-chip arena-meta-equivalent">等效 ×' + stats.equivalent + '</span>';
             html += '<span class="arena-meta-chip arena-meta-actual">实体 ×' + stats.actual + '</span>';
             if (stats.groups > 0) {

@@ -266,6 +266,10 @@ class HarnessOrchestrator {
     }
 
     const bin = resolveRuntimeExecutable(this.projectRoot, runtimeMode);
+    if (options.arenaFixture !== undefined && (options.arenaFixture !== 'rank10-reserves-v1'
+        || bin.mode !== 'isolated_candidate' || !slot || !slot.startsWith('cf7_agent_cfn520_'))) {
+      throw new Error('Arena fixture requires an isolated candidate and a dedicated CFN-520 slot.');
+    }
     const sessionEpoch = 'ah_' + Date.now() + '_' + crypto.randomBytes(6).toString('hex');
     const pipeName = 'cf7-ah-' + process.pid + '-' + crypto.randomBytes(4).toString('hex');
     const sessionDir = path.join(this.projectRoot, 'tmp', 'agent-harness', 'sessions', sessionEpoch);
@@ -280,6 +284,7 @@ class HarnessOrchestrator {
       sessionEpoch,
       stateRoot: sessionDir,
       stateFilePath,
+      ...(options.arenaFixture === undefined ? {} : { arenaFixture: options.arenaFixture }),
       allowHeadlessFallback: options.allowHeadlessFallback !== false,
       headlessSceneFallbackDelayMs: options.headlessSceneFallbackDelayMs || 750
     };
