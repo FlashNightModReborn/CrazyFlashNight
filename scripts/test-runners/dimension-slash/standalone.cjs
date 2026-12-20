@@ -58,7 +58,7 @@ async function run() {
         const rows = (await result).split(/\r?\n/);
         console.log(rows.join('\n'));
         const required = ['FocusedTestRunId dimension-slash Start: ' + runId,
-            'DimensionSlashAssetTest Cases: 8', 'DimensionSlashAssetTest Tests Failed: 0',
+            'DimensionSlashAssetTest Cases: 11', 'DimensionSlashAssetTest Tests Failed: 0',
             'BladeAnchorTimingTest Cases: 3', 'BladeAnchorTimingTest Tests Failed: 0',
             'FocusedTestRunId dimension-slash Complete: ' + runId];
         if (required.some(line => rows.filter(row => row === line).length !== 1)
