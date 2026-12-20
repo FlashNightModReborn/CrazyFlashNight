@@ -776,11 +776,15 @@
     object-fit: contain;
     object-position: center;
 }
+.arena-stage-nameplates {
+    position: absolute;
+    inset: 0;
+    z-index: 200;
+    pointer-events: none;
+}
 .arena-stage-nameplate {
     position: absolute;
-    top: calc(100% + 2px);
-    left: 50%;
-    transform: translateX(-50%);
+    transform: translate(-50%, 2px);
     max-width: 96px;
     padding: 0 5px;
     border-radius: var(--arena-radius-sm);
@@ -794,17 +798,17 @@
     overflow: hidden;
     text-overflow: ellipsis;
     pointer-events: none;
-    transition: opacity var(--wb-motion-micro), border-color var(--wb-motion-micro), color var(--wb-motion-micro), background var(--wb-motion-micro);
+    transition: opacity var(--wb-motion-micro), transform var(--wb-motion-micro), border-color var(--wb-motion-micro), color var(--wb-motion-micro), background var(--wb-motion-micro);
 }
 .arena-stage-canvas[data-unit-density="crowded"] .arena-stage-nameplate {
     opacity: 0;
 }
-.arena-stage-canvas[data-unit-density="crowded"] .arena-stage-unit:hover .arena-stage-nameplate,
-.arena-stage-canvas[data-unit-density="crowded"] .arena-stage-unit:focus-visible .arena-stage-nameplate {
+.arena-stage-canvas[data-unit-density="crowded"] .arena-stage-nameplate.is-active {
     opacity: 1;
 }
-.arena-stage-unit:hover .arena-stage-nameplate,
-.arena-stage-unit:focus-visible .arena-stage-nameplate {
+.arena-stage-nameplate.is-active {
+    z-index: 200;
+    transform: translate(-50%, 0);
     border-color: rgba(var(--arena-accent-rgb),0.65);
     color: var(--arena-accent-2);
     background: rgba(var(--arena-ink-3-rgb),0.94);

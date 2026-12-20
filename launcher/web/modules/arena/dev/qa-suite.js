@@ -3692,9 +3692,29 @@ var ArenaHarnessQA = (function() {
             .then(function() {
                 assertNoHorizontalOverflow(api, '#arena-formation-stage', '团队站位舞台（佣兵卡）');
                 var units = document.querySelectorAll('#arena-formation-stage .arena-stage-unit');
+                var maxUnitZ = -Infinity;
                 for (var u = 0; u < units.length; u++) {
                     api.assert(!!units[u].querySelector('.arena-stage-shadow'), '每位舞台成员应带地面影子');
+                    var unitZ = Number(getComputedStyle(units[u]).zIndex);
+                    if (isFinite(unitZ) && unitZ > maxUnitZ) maxUnitZ = unitZ;
                 }
+                var nameplatesLayer = document.querySelector('#arena-formation-stage .arena-stage-nameplates');
+                api.assert(!!nameplatesLayer, '应存在独立铭牌顶层容器 .arena-stage-nameplates');
+                var layerStyle = getComputedStyle(nameplatesLayer);
+                api.assertEqual(layerStyle.pointerEvents, 'none', '铭牌层应忽略指针事件以免遮挡单位点击');
+                api.assert(Number(layerStyle.zIndex) > maxUnitZ,
+                    '铭牌层 z-index (' + layerStyle.zIndex + ') 必须严格高于所有单位最大 z-index (' + maxUnitZ + ')');
+                var plates = nameplatesLayer.querySelectorAll('.arena-stage-nameplate');
+                api.assertEqual(plates.length, units.length, '铭牌数量应与舞台单位数量一致');
+                api.assertEqual(document.querySelectorAll('#arena-formation-stage .arena-stage-unit .arena-stage-nameplate').length, 0,
+                    '铭牌不得再嵌套于 .arena-stage-unit 内部');
+                var firstIdx = units[0].getAttribute('data-opp-index');
+                var firstPlate = nameplatesLayer.querySelector('.arena-stage-nameplate[data-opp-index="' + firstIdx + '"]');
+                api.assert(!!firstPlate, '首个单位应有对应 data-opp-index 的铭牌');
+                units[0].dispatchEvent(new MouseEvent('mouseenter', { bubbles: false }));
+                api.assert(firstPlate.classList.contains('is-active'), '单位 mouseenter 后对应铭牌应获得 is-active');
+                units[0].dispatchEvent(new MouseEvent('mouseleave', { bubbles: false }));
+                api.assert(!firstPlate.classList.contains('is-active'), '单位 mouseleave 后对应铭牌应移除 is-active');
                 var readyImg = document.querySelector('#arena-formation-stage .arena-stage-figure[data-merc-portrait-source="dressup"] img');
                 api.assert(readyImg && readyImg.naturalHeight >= 350,
                     '佣兵全身静帧应使用高清超采样尺寸（naturalHeight >= 350，实际 ' + (readyImg && readyImg.naturalHeight) + '）');
