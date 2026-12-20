@@ -2351,4 +2351,56 @@
         </profiles>
       </balance>
     </item>
+  <item weapontype="冲锋枪">
+    <name>超级跟班</name>
+    <displayname>超级跟班</displayname>
+    <icon>超级跟班</icon>
+    <type>武器</type>
+    <use>手枪</use>
+    <price>130000</price>
+    <description>这把冲锋枪是每一名战士都渴望的超级跟班，它能以每分钟倾泻出海量的子弹，以纯粹的物理火力压制敌人。
+&lt;BR&gt;&lt;font color="#FFCC00"&gt;【雷电陷阱】&lt;/font&gt;使用超级跟班击杀敌人时会生成一个雷电陷阱，能对100范围内敌人每秒持续造成500点电伤害，一个陷阱存在5s。
+&lt;BR&gt;&lt;font color="#FFCC00"&gt;【冲击弹梭】&lt;/font&gt;暴击时会对敌人额外造成500点电伤害。</description>
+    <data>
+      <level>50</level>
+      <weight>6</weight>
+      <dressup>枪-手枪-超级跟班</dressup>
+      <capacity>32</capacity>
+      <split>1</split>
+      <diffusion>4</diffusion>
+      <interval>65.7</interval>
+      <velocity>35</velocity>
+      <bullet>加强普通子弹</bullet>
+      <sound>re_SMG_P90.wav</sound>
+      <muzzle>冲锋枪枪火</muzzle>
+      <bullethit>火花</bullethit>
+      <clipname>冲锋枪达姆弹弹药</clipname>
+      <bulletsize>50</bulletsize>
+      <power>650</power>
+      <impact>20</impact>
+      <criticalhit>25</criticalhit>
+      <reloadPenalty>-17</reloadPenalty>
+    </data>
+      <balance>
+        <formulaFamily>weapon</formulaFamily>
+        <schemaVersion>1</schemaVersion>
+        <workbookVersion>1</workbookVersion>
+        <profiles>
+          <data>
+          <dualWield>2</dualWield>
+          <pierce>1</pierce>
+          <damageType>1</damageType>
+          <shotgun>1</shotgun>
+          <magPrice>1000</magPrice>
+          <weightLayers>0</weightLayers>
+          <category>1</category>
+          <formula>1</formula>
+            <status>confirmed</status>
+            <displayEligible>true</displayEligible>
+            <inputDigest>fnv1a32:e12dc0aa</inputDigest>
+            <auditRef>weapon:超级跟班:data</auditRef>
+          </data>
+        </profiles>
+      </balance>
+  </item>
 </root>

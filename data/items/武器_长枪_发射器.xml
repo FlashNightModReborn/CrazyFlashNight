@@ -1403,7 +1403,7 @@
           <formula>1</formula>
           <status>unresolved</status>
           <displayEligible>false</displayEligible>
-          <inputDigest>fnv1a32:8d573dcf</inputDigest>
+          <inputDigest>fnv1a32:770c1d04</inputDigest>
           <auditRef>weapon:SBC 大炮:data</auditRef>
         </data>
       </profiles>
@@ -1432,6 +1432,83 @@
         </init>
         <cycle>
           <cycleRoutines>SBC大炮周期</cycleRoutines>
+        </cycle>
+      </attr_0>
+    </lifecycle>
+  </item>
+  <item weapontype="发射器">
+    <name>王国毁灭者</name>
+    <displayname>王国毁灭者</displayname>
+    <icon>王国毁灭者</icon>
+    <type>武器</type>
+    <use>长枪</use>
+    <price>468000</price>
+    <description>科学家利用某种生物制作的活体火箭筒，虽然外表恶心，但使用起来和一般火箭筒别无二致。该武器还配备有自动炮塔系统，使用者可将武器设置在地面上开启炮塔模式。</description>
+    <skill>
+      <skillname>王国毁灭者炮塔</skillname>
+      <description>将王国毁灭者放置在地面上开启自动炮塔模式，炮塔持续20秒，自动攻击1000范围内的所有敌人，子弹耗尽时自动换弹。再按一次战技键（默认F）可回收武器；过图时自动回收。回收后需等待30秒冷却。</description>
+      <cd>30000</cd>
+      <mp>0</mp>
+      <skillLocked>true</skillLocked>
+    </skill>
+    <data>
+      <level>50</level>
+      <weight>20</weight>
+      <dressup>枪-长枪-王国毁灭者</dressup>
+      <capacity>1</capacity>
+      <split>1</split>
+      <diffusion>3</diffusion>
+      <interval>1000</interval>
+      <singleshoot>true</singleshoot>
+      <velocity>30</velocity>
+      <bullet>重型火箭弹</bullet>
+      <sound>re_GL_m202.wav</sound>
+      <muzzle>发射器枪火</muzzle>
+      <bullethit>火花</bullethit>
+      <clipname>火箭弹弹药</clipname>
+      <bulletsize>60</bulletsize>
+      <power>4200</power>
+      <impact>0</impact>
+      <damagetype>魔法</damagetype>
+      <magictype>冲</magictype>
+      <reloadPenalty>0</reloadPenalty>
+    </data>
+    <balance>
+      <formulaFamily>weapon</formulaFamily>
+      <schemaVersion>1</schemaVersion>
+      <workbookVersion>1</workbookVersion>
+      <profiles>
+        <data>
+          <dualWield>1</dualWield>
+          <pierce>1</pierce>
+          <damageType>2</damageType>
+          <shotgun>4</shotgun>
+          <magPrice>5000</magPrice>
+          <weightLayers>0</weightLayers>
+          <category>1.5</category>
+          <formula>1</formula>
+          <status>confirmed</status>
+          <displayEligible>true</displayEligible>
+          <inputDigest>fnv1a32:4f2a23bb</inputDigest>
+          <auditRef>weapon:王国毁灭者:data</auditRef>
+        </data>
+      </profiles>
+    </balance>
+    <lifecycle>
+      <attr_0>
+        <skillInteraction>independent</skillInteraction>
+        <init>
+          <initRoutines>王国毁灭者初始化</initRoutines>
+          <initParam>
+            <turretDurationMs>30000</turretDurationMs>
+            <turretRange>1000</turretRange>
+            <turretCooldownMs>10000</turretCooldownMs>
+            <turretReloadMs>500</turretReloadMs>
+            <turretFireIntervalMs>1000</turretFireIntervalMs>
+          </initParam>
+        </init>
+        <cycle>
+          <cycleRoutines>王国毁灭者周期</cycleRoutines>
         </cycle>
       </attr_0>
     </lifecycle>
