@@ -1,0 +1,8 @@
+﻿import org.flashNight.arki.bullet.BulletComponent.Chain.*;
+import org.flashNight.gesh.depth.*;
+import org.flashNight.neur.ScheduleTimer.*;
+#include "逻辑/战斗系统/战斗系统_fs_联弹管理.as"
+_root.cfn489RunId="__FOCUSED_RUN_ID__";
+_root.cfn489CompleteId="__FOCUSED_RUN_ID__";
+trace("FocusedTestRunId chain-ballistics-489 Start: "+_root.cfn489RunId);
+org.flashNight.dev.CFN489NativeTest.runAllTests();

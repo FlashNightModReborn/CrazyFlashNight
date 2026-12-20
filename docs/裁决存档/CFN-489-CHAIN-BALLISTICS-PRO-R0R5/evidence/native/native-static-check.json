@@ -1,0 +1,256 @@
+{
+  "schema": 1,
+  "evidence": "STATIC_SOURCE_CHECK_ONLY",
+  "checks": [
+    {
+      "name": "single UTF8 BOM CFN489NativeTest.as",
+      "passed": true
+    },
+    {
+      "name": "single UTF8 BOM CFN489StaticKernel.as",
+      "passed": true
+    },
+    {
+      "name": "single UTF8 BOM CFN489SweepKernel.as",
+      "passed": true
+    },
+    {
+      "name": "single UTF8 BOM TestLoader.as.template",
+      "passed": true
+    },
+    {
+      "name": "single UTF8 BOM run-chain-ballistics-489.ps1",
+      "passed": true
+    },
+    {
+      "name": "class path CFN489NativeTest.as",
+      "passed": true
+    },
+    {
+      "name": "no AS3 package/types CFN489NativeTest.as",
+      "passed": true
+    },
+    {
+      "name": "class path CFN489StaticKernel.as",
+      "passed": true
+    },
+    {
+      "name": "no AS3 package/types CFN489StaticKernel.as",
+      "passed": true
+    },
+    {
+      "name": "class path CFN489SweepKernel.as",
+      "passed": true
+    },
+    {
+      "name": "no AS3 package/types CFN489SweepKernel.as",
+      "passed": true
+    },
+    {
+      "name": "two focused identity placeholders",
+      "passed": true
+    },
+    {
+      "name": "one suite call",
+      "passed": true
+    },
+    {
+      "name": "no premature Complete",
+      "passed": true
+    },
+    {
+      "name": "runtime identity observed",
+      "passed": true
+    },
+    {
+      "name": "async benchmark callback",
+      "passed": true
+    },
+    {
+      "name": "NULL one segment evidence",
+      "passed": true
+    },
+    {
+      "name": "frozen source data/items/bullets_cases.xml",
+      "passed": true
+    },
+    {
+      "name": "frozen source data/items/equipment_mods/高等材料_枪械专用.xml",
+      "passed": true
+    },
+    {
+      "name": "frozen source data/items/武器_长枪_压制机枪.xml",
+      "passed": true
+    },
+    {
+      "name": "frozen source scripts/TestLoader/PublishSettings.xml",
+      "passed": true
+    },
+    {
+      "name": "frozen source scripts/compile_test.ps1",
+      "passed": true
+    },
+    {
+      "name": "frozen source scripts/run-chain-aggregate-tests.ps1",
+      "passed": true
+    },
+    {
+      "name": "frozen source scripts/run-shotgun-pattern-tests.ps1",
+      "passed": true
+    },
+    {
+      "name": "frozen source scripts/run-vertical-pierce-coverage-tests.ps1",
+      "passed": true
+    },
+    {
+      "name": "frozen source scripts/test-runners/run-focused-testloader.ps1",
+      "passed": true
+    },
+    {
+      "name": "frozen source scripts/test-runners/testloader-scratch-transaction.ps1",
+      "passed": true
+    },
+    {
+      "name": "frozen source scripts/test-runners/testplayer-control.ps1",
+      "passed": true
+    },
+    {
+      "name": "frozen source scripts/类定义/LiteJSON.as",
+      "passed": true
+    },
+    {
+      "name": "frozen source scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Chain/ChainUnitManager.as",
+      "passed": true
+    },
+    {
+      "name": "frozen source scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Chain/HalfPierceBudget.as",
+      "passed": true
+    },
+    {
+      "name": "frozen source scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Collider/AABBCollider.as",
+      "passed": true
+    },
+    {
+      "name": "frozen source scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Collider/PolygonCollider.as",
+      "passed": true
+    },
+    {
+      "name": "frozen source scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Init/BulletInitializer.as",
+      "passed": true
+    },
+    {
+      "name": "frozen source scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Lifecycle/ChainDetector.as",
+      "passed": true
+    },
+    {
+      "name": "frozen source scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Lifecycle/ChainObjectLifecycle.as",
+      "passed": true
+    },
+    {
+      "name": "frozen source scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Lifecycle/NormalBulletLifecycle.as",
+      "passed": true
+    },
+    {
+      "name": "frozen source scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Loader/ChainBulletConfigResolver.as",
+      "passed": true
+    },
+    {
+      "name": "frozen source scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Movement/LinearBulletMovement.as",
+      "passed": true
+    },
+    {
+      "name": "frozen source scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Queue/BulletCancelQueueProcessor.as",
+      "passed": true
+    },
+    {
+      "name": "frozen source scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Queue/BulletQueueProcessor.as",
+      "passed": true
+    },
+    {
+      "name": "frozen source scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Type/BulletTypesetter.as",
+      "passed": true
+    },
+    {
+      "name": "frozen source scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Utils/ShootingAngleCalculator.as",
+      "passed": true
+    },
+    {
+      "name": "frozen source scripts/类定义/org/flashNight/arki/bullet/Factory/BulletFactory.as",
+      "passed": true
+    },
+    {
+      "name": "frozen source scripts/类定义/org/flashNight/arki/component/Collider/ColliderFactoryRegistry.as",
+      "passed": true
+    },
+    {
+      "name": "frozen source scripts/类定义/org/flashNight/arki/component/Damage/DamageCalculator.as",
+      "passed": true
+    },
+    {
+      "name": "frozen source scripts/类定义/org/flashNight/arki/component/Damage/DamageManagerFactory.as",
+      "passed": true
+    },
+    {
+      "name": "frozen source scripts/类定义/org/flashNight/arki/component/Damage/DamageResult.as",
+      "passed": true
+    },
+    {
+      "name": "frozen source scripts/类定义/org/flashNight/arki/component/Damage/MultiShotDamageHandle.as",
+      "passed": true
+    },
+    {
+      "name": "frozen source scripts/类定义/org/flashNight/arki/component/StatHandler/DodgeHandler.as",
+      "passed": true
+    },
+    {
+      "name": "frozen source scripts/类定义/org/flashNight/arki/render/ChainVisualBridge.as",
+      "passed": true
+    },
+    {
+      "name": "frozen source scripts/类定义/org/flashNight/arki/unit/Action/Shoot/WeaponFireCore.as",
+      "passed": true
+    },
+    {
+      "name": "frozen source scripts/类定义/org/flashNight/arki/unit/UnitComponent/Targetcache/FactionManager.as",
+      "passed": true
+    },
+    {
+      "name": "frozen source scripts/类定义/org/flashNight/arki/unit/UnitComponent/Targetcache/TargetCacheManager.as",
+      "passed": true
+    },
+    {
+      "name": "frozen source scripts/类定义/org/flashNight/naki/RandomNumberEngine/LinearCongruentialEngine.as",
+      "passed": true
+    },
+    {
+      "name": "frozen source scripts/类定义/org/flashNight/naki/RandomNumberEngine/PinkNoiseEngine.as",
+      "passed": true
+    },
+    {
+      "name": "frozen source scripts/逻辑/战斗系统/战斗系统_fs_联弹管理.as",
+      "passed": true
+    }
+  ],
+  "passed": 57,
+  "failed": 0,
+  "payload_sha256": {
+    "CFN489NativeTest.as": "d3d751eb7922ec877b6a7a0f776ceefbb9fa0c2b7d1c67d51838566ed7b77e92",
+    "CFN489StaticKernel.as": "e5619b7f091ca1ab24bbf7e13fa3fb77a659fc865e67a8a24a41b4dc49258277",
+    "CFN489SweepKernel.as": "cb08468cc2bcc0952f9dc6d5ed44e40bda656eb815aa7f58e461eea24fa4a14d",
+    "TestLoader.as.template": "b61248904d1320a82c16f3b93b946f7d00fc459bb786eabffac27b4dde248746",
+    "run-chain-ballistics-489.ps1": "55934466ee4ba26b91870dea7494c8671786f0b835d1f18847e702240e80d538"
+  },
+  "source_counts": {
+    "disk": 39,
+    "frozen_git_blob": 1
+  },
+  "cs6_compile": "NOT_RUN",
+  "avm1_execution": "NOT_RUN",
+  "powershell_execution": "NOT_RUN",
+  "powershell_ast_parse": "NOT_RUN",
+  "limitations": [
+    "Lexical checks do not prove AS2 compilation.",
+    "Sparse-checkout omissions are checked against the frozen Git blob, not a missing disk file.",
+    "Functional results and runtime performance require fresh native execution."
+  ]
+}

@@ -1,0 +1,49 @@
+test_binary64_game_rng_matches_node_capture (test_baseline.BaselineTests.test_binary64_game_rng_matches_node_capture) ... ok
+test_birth_clock_and_random_stream (test_baseline.BaselineTests.test_birth_clock_and_random_stream) ... ok
+test_e1_source_sample (test_baseline.BaselineTests.test_e1_source_sample) ... ok
+test_e2_manual_step_mismatch (test_baseline.BaselineTests.test_e2_manual_step_mismatch) ... ok
+test_explicit_rate_and_fallback (test_baseline.BaselineTests.test_explicit_rate_and_fallback) ... ok
+test_geometry_ledger_does_not_claim_damage (test_baseline.BaselineTests.test_geometry_ledger_does_not_claim_damage) ... ok
+test_input_export_does_not_copy_bad_parent_clock (test_baseline.BaselineTests.test_input_export_does_not_copy_bad_parent_clock) ... ok
+test_local_z_positive_control (test_baseline.BaselineTests.test_local_z_positive_control) ... ok
+test_moving_gap_phantom_survives_center_sweep (test_baseline.BaselineTests.test_moving_gap_phantom_survives_center_sweep) ... ok
+test_mutation_control_detects_lost_depth_coupling (test_baseline.BaselineTests.test_mutation_control_detects_lost_depth_coupling) ... ok
+test_nested_target_contact_monotonicity (test_baseline.BaselineTests.test_nested_target_contact_monotonicity) ... ok
+test_reach_hitcount12_without_synthetic_start (test_baseline.BaselineTests.test_reach_hitcount12_without_synthetic_start) ... ok
+test_static_narrow_target_defeats_local_z (test_baseline.BaselineTests.test_static_narrow_target_defeats_local_z) ... ok
+test_zero_component_and_pose_boundary (test_baseline.BaselineTests.test_zero_component_and_pose_boundary) ... ok
+test_duplicate_identity_is_detected (test_differential.DifferentialEvidenceTests.test_duplicate_identity_is_detected) ... ok
+test_duration_uses_union_not_double_counted_units (test_differential.DifferentialEvidenceTests.test_duration_uses_union_not_double_counted_units) ... ok
+test_first_rejection_has_replayable_frame (test_differential.DifferentialEvidenceTests.test_first_rejection_has_replayable_frame) ... ok
+test_identical_control (test_differential.DifferentialEvidenceTests.test_identical_control) ... ok
+test_identity_swap_cannot_hide_behind_equal_frame_counts (test_differential.DifferentialEvidenceTests.test_identity_swap_cannot_hide_behind_equal_frame_counts) ... ok
+test_later_exit_drift_cannot_hide_behind_same_first_arrival (test_differential.DifferentialEvidenceTests.test_later_exit_drift_cannot_hide_behind_same_first_arrival) ... ok
+test_legacy_multiplicity_is_unobserved_not_zero_or_a_failure_count (test_differential.DifferentialEvidenceTests.test_legacy_multiplicity_is_unobserved_not_zero_or_a_failure_count) ... ok
+test_all_miss_is_budget_use_without_actual_event (test_lifecycle.LifecycleContractTests.test_all_miss_is_budget_use_without_actual_event) ... ok
+test_e3_finite_births_are_canceled_not_invented (test_lifecycle.LifecycleContractTests.test_e3_finite_births_are_canceled_not_invented) ... ok
+test_e3_irrelevant_candidate_changes_only_branch_timing (test_lifecycle.LifecycleContractTests.test_e3_irrelevant_candidate_changes_only_branch_timing) ... ok
+test_e3_order_patch_has_exact_mutation_sentinel (test_lifecycle.LifecycleContractTests.test_e3_order_patch_has_exact_mutation_sentinel) ... ok
+test_e4_budget_policy_is_an_independent_choice (test_lifecycle.LifecycleContractTests.test_e4_budget_policy_is_an_independent_choice) ... ok
+test_e4_mirror_order_and_enumeration (test_lifecycle.LifecycleContractTests.test_e4_mirror_order_and_enumeration) ... ok
+test_e4_reachability_is_not_arbitrary_initialization (test_lifecycle.LifecycleContractTests.test_e4_reachability_is_not_arbitrary_initialization) ... ok
+test_actual_m134_scatter_does_not_collapse_into_one_cohort (test_oracle_candidates.OracleCandidatesTests.test_actual_m134_scatter_does_not_collapse_into_one_cohort) ... ok
+test_density_mutant_is_detected_in_a_real_gap (test_oracle_candidates.OracleCandidatesTests.test_density_mutant_is_detected_in_a_real_gap) ... ok
+test_e1_known_hand_solution (test_oracle_candidates.OracleCandidatesTests.test_e1_known_hand_solution) ... ok
+test_each_tail_unit_has_own_terminal_age (test_oracle_candidates.OracleCandidatesTests.test_each_tail_unit_has_own_terminal_age) ... ok
+test_endpoint_only_spatial_touch_is_not_damage (test_oracle_candidates.OracleCandidatesTests.test_endpoint_only_spatial_touch_is_not_damage) ... ok
+test_ground_does_not_allow_post_terminal_contact (test_oracle_candidates.OracleCandidatesTests.test_ground_does_not_allow_post_terminal_contact) ... ok
+test_hard_fallback_limit_is_not_disguised_as_constant_cost (test_oracle_candidates.OracleCandidatesTests.test_hard_fallback_limit_is_not_disguised_as_constant_cost) ... ok
+test_irrelevant_target_cannot_change_motion_or_retirement (test_oracle_candidates.OracleCandidatesTests.test_irrelevant_target_cannot_change_motion_or_retirement) ... ok
+test_map_wall_is_xz_and_catches_subframe_thin_barrier (test_oracle_candidates.OracleCandidatesTests.test_map_wall_is_xz_and_catches_subframe_thin_barrier) ... ok
+test_mirror_and_target_order (test_oracle_candidates.OracleCandidatesTests.test_mirror_and_target_order) ... ok
+test_nested_target_never_loses_geometric_contact (test_oracle_candidates.OracleCandidatesTests.test_nested_target_never_loses_geometric_contact) ... ok
+test_range_metric_preserves_project_linf_definition (test_oracle_candidates.OracleCandidatesTests.test_range_metric_preserves_project_linf_definition) ... ok
+test_seeded_independent_worldline_and_projection (test_oracle_candidates.OracleCandidatesTests.test_seeded_independent_worldline_and_projection) ... ok
+test_simultaneous_births_at_moving_target_frame_endpoint (test_oracle_candidates.OracleCandidatesTests.test_simultaneous_births_at_moving_target_frame_endpoint) ... ok
+test_sweep_index_random_exactness (test_oracle_candidates.OracleCandidatesTests.test_sweep_index_random_exactness) ... ok
+test_timing_is_observation_only (test_oracle_candidates.OracleCandidatesTests.test_timing_is_observation_only) ... ok
+
+----------------------------------------------------------------------
+Ran 44 tests in 1.024s
+
+OK

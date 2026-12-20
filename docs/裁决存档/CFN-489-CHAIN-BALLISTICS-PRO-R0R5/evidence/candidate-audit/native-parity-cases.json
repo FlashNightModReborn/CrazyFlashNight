@@ -1,0 +1,859 @@
+[
+  {
+    "id": "E1-D9-plus",
+    "input": {
+      "origin": [
+        0.0,
+        125.0,
+        200.0
+      ],
+      "velocity": [
+        50.0,
+        7.0,
+        7.0
+      ],
+      "births": [
+        {
+          "id": 0,
+          "time": 0.0,
+          "origin": [
+            0.0,
+            125.0,
+            200.0
+          ],
+          "velocity": [
+            50.0,
+            7.000000000000001,
+            7.000000000000001
+          ],
+          "legacy_tick": 0,
+          "angle_deg": 0.0,
+          "jitter_x": 0.0
+        },
+        {
+          "id": 1,
+          "time": 3.0,
+          "origin": [
+            0.0,
+            125.0,
+            200.0
+          ],
+          "velocity": [
+            50.0,
+            7.000000000000001,
+            7.000000000000001
+          ],
+          "legacy_tick": 3,
+          "angle_deg": 0.0,
+          "jitter_x": 0.0
+        },
+        {
+          "id": 2,
+          "time": 5.0,
+          "origin": [
+            0.0,
+            125.0,
+            200.0
+          ],
+          "velocity": [
+            50.0,
+            7.000000000000001,
+            7.000000000000001
+          ],
+          "legacy_tick": 5,
+          "angle_deg": 0.0,
+          "jitter_x": 0.0
+        },
+        {
+          "id": 3,
+          "time": 7.0,
+          "origin": [
+            0.0,
+            125.0,
+            200.0
+          ],
+          "velocity": [
+            50.0,
+            7.000000000000001,
+            7.000000000000001
+          ],
+          "legacy_tick": 7,
+          "angle_deg": 0.0,
+          "jitter_x": 0.0
+        },
+        {
+          "id": 4,
+          "time": 9.0,
+          "origin": [
+            0.0,
+            125.0,
+            200.0
+          ],
+          "velocity": [
+            50.0,
+            7.000000000000001,
+            7.000000000000001
+          ],
+          "legacy_tick": 9,
+          "angle_deg": 0.0,
+          "jitter_x": 0.0
+        }
+      ],
+      "targets": [
+        {
+          "id": "target",
+          "x": 300.0,
+          "width": 56.0,
+          "y_min": 92.0,
+          "y_max": 242.0,
+          "z": 242.0,
+          "box": [
+            272.0,
+            92.0,
+            328.0,
+            242.0
+          ],
+          "velocity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "radius_xy": 12.5,
+      "z_range": 25.0,
+      "range": 900.0,
+      "frames": 32,
+      "walls": [],
+      "ground": null,
+      "birth_policy": "first_at_0; others=f-1+(s+1)/births_in_f; positive-duration contact",
+      "input_id": "E1-D9-X300-Z242-R1-S1",
+      "random_stream": {
+        "numerator": 4,
+        "denominator": 9,
+        "reason": "planned_frames",
+        "rng_draws": [
+          {
+            "state": 2206338216.0,
+            "extent": 0.0,
+            "value": 0.0
+          },
+          {
+            "state": 4164483072.0,
+            "extent": 0.0,
+            "value": 0.0
+          },
+          {
+            "state": 4242910208.0,
+            "extent": 6.0,
+            "value": 6.0
+          },
+          {
+            "state": 2344157184.0,
+            "extent": 0.0,
+            "value": 0.0
+          },
+          {
+            "state": 623899648.0,
+            "extent": 7.0,
+            "value": -5.0
+          },
+          {
+            "state": 2716829568.0,
+            "extent": 0.0,
+            "value": 0.0
+          },
+          {
+            "state": 1551374336.0,
+            "extent": 8.0,
+            "value": -2.0
+          },
+          {
+            "state": 486918912.0,
+            "extent": 0.0,
+            "value": 0.0
+          },
+          {
+            "state": 619239040.0,
+            "extent": 9.0,
+            "value": -7.0
+          }
+        ]
+      },
+      "coordinate_contract": "screen XY; target Y projected with localZ-targetZ; equivalent height y-z"
+    },
+    "expected_contacts": [
+      {
+        "frame": 6,
+        "target_id": "target",
+        "birth_id": 0,
+        "time": 5.19,
+        "exit_time": 6.0,
+        "weight": 1
+      },
+      {
+        "frame": 7,
+        "target_id": "target",
+        "birth_id": 0,
+        "time": 6.0,
+        "exit_time": 6.81,
+        "weight": 1
+      },
+      {
+        "frame": 9,
+        "target_id": "target",
+        "birth_id": 1,
+        "time": 8.19,
+        "exit_time": 9.0,
+        "weight": 1
+      },
+      {
+        "frame": 10,
+        "target_id": "target",
+        "birth_id": 1,
+        "time": 9.0,
+        "exit_time": 9.81,
+        "weight": 1
+      },
+      {
+        "frame": 11,
+        "target_id": "target",
+        "birth_id": 2,
+        "time": 10.19,
+        "exit_time": 11.0,
+        "weight": 1
+      },
+      {
+        "frame": 12,
+        "target_id": "target",
+        "birth_id": 2,
+        "time": 11.0,
+        "exit_time": 11.81,
+        "weight": 1
+      },
+      {
+        "frame": 13,
+        "target_id": "target",
+        "birth_id": 3,
+        "time": 12.19,
+        "exit_time": 13.0,
+        "weight": 1
+      },
+      {
+        "frame": 14,
+        "target_id": "target",
+        "birth_id": 3,
+        "time": 13.0,
+        "exit_time": 13.81,
+        "weight": 1
+      },
+      {
+        "frame": 15,
+        "target_id": "target",
+        "birth_id": 4,
+        "time": 14.19,
+        "exit_time": 15.0,
+        "weight": 1
+      },
+      {
+        "frame": 16,
+        "target_id": "target",
+        "birth_id": 4,
+        "time": 15.0,
+        "exit_time": 15.81,
+        "weight": 1
+      }
+    ]
+  },
+  {
+    "id": "E1-D9-minus",
+    "input": {
+      "origin": [
+        0.0,
+        125.0,
+        200.0
+      ],
+      "velocity": [
+        50.0,
+        -7.0,
+        -7.0
+      ],
+      "births": [
+        {
+          "id": 0,
+          "time": 0.0,
+          "origin": [
+            0.0,
+            125.0,
+            200.0
+          ],
+          "velocity": [
+            50.0,
+            -7.000000000000001,
+            -7.000000000000001
+          ],
+          "legacy_tick": 0,
+          "angle_deg": 0.0,
+          "jitter_x": 0.0
+        },
+        {
+          "id": 1,
+          "time": 3.0,
+          "origin": [
+            0.0,
+            125.0,
+            200.0
+          ],
+          "velocity": [
+            50.0,
+            -7.000000000000001,
+            -7.000000000000001
+          ],
+          "legacy_tick": 3,
+          "angle_deg": 0.0,
+          "jitter_x": 0.0
+        },
+        {
+          "id": 2,
+          "time": 5.0,
+          "origin": [
+            0.0,
+            125.0,
+            200.0
+          ],
+          "velocity": [
+            50.0,
+            -7.000000000000001,
+            -7.000000000000001
+          ],
+          "legacy_tick": 5,
+          "angle_deg": 0.0,
+          "jitter_x": 0.0
+        },
+        {
+          "id": 3,
+          "time": 7.0,
+          "origin": [
+            0.0,
+            125.0,
+            200.0
+          ],
+          "velocity": [
+            50.0,
+            -7.000000000000001,
+            -7.000000000000001
+          ],
+          "legacy_tick": 7,
+          "angle_deg": 0.0,
+          "jitter_x": 0.0
+        },
+        {
+          "id": 4,
+          "time": 9.0,
+          "origin": [
+            0.0,
+            125.0,
+            200.0
+          ],
+          "velocity": [
+            50.0,
+            -7.000000000000001,
+            -7.000000000000001
+          ],
+          "legacy_tick": 9,
+          "angle_deg": 0.0,
+          "jitter_x": 0.0
+        }
+      ],
+      "targets": [
+        {
+          "id": "target",
+          "x": 300.0,
+          "width": 56.0,
+          "y_min": 8.0,
+          "y_max": 158.0,
+          "z": 158.0,
+          "box": [
+            272.0,
+            8.0,
+            328.0,
+            158.0
+          ],
+          "velocity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "radius_xy": 12.5,
+      "z_range": 25.0,
+      "range": 900.0,
+      "frames": 32,
+      "walls": [],
+      "ground": null,
+      "birth_policy": "first_at_0; others=f-1+(s+1)/births_in_f; positive-duration contact",
+      "input_id": "E1-D9-X300-Z158-R1-S1",
+      "random_stream": {
+        "numerator": 4,
+        "denominator": 9,
+        "reason": "planned_frames",
+        "rng_draws": [
+          {
+            "state": 2206338216.0,
+            "extent": 0.0,
+            "value": 0.0
+          },
+          {
+            "state": 4164483072.0,
+            "extent": 0.0,
+            "value": 0.0
+          },
+          {
+            "state": 4242910208.0,
+            "extent": 6.0,
+            "value": 6.0
+          },
+          {
+            "state": 2344157184.0,
+            "extent": 0.0,
+            "value": 0.0
+          },
+          {
+            "state": 623899648.0,
+            "extent": 7.0,
+            "value": -5.0
+          },
+          {
+            "state": 2716829568.0,
+            "extent": 0.0,
+            "value": 0.0
+          },
+          {
+            "state": 1551374336.0,
+            "extent": 8.0,
+            "value": -2.0
+          },
+          {
+            "state": 486918912.0,
+            "extent": 0.0,
+            "value": 0.0
+          },
+          {
+            "state": 619239040.0,
+            "extent": 9.0,
+            "value": -7.0
+          }
+        ]
+      },
+      "coordinate_contract": "screen XY; target Y projected with localZ-targetZ; equivalent height y-z"
+    },
+    "expected_contacts": [
+      {
+        "frame": 6,
+        "target_id": "target",
+        "birth_id": 0,
+        "time": 5.19,
+        "exit_time": 6.0,
+        "weight": 1
+      },
+      {
+        "frame": 7,
+        "target_id": "target",
+        "birth_id": 0,
+        "time": 6.0,
+        "exit_time": 6.81,
+        "weight": 1
+      },
+      {
+        "frame": 9,
+        "target_id": "target",
+        "birth_id": 1,
+        "time": 8.19,
+        "exit_time": 9.0,
+        "weight": 1
+      },
+      {
+        "frame": 10,
+        "target_id": "target",
+        "birth_id": 1,
+        "time": 9.0,
+        "exit_time": 9.81,
+        "weight": 1
+      },
+      {
+        "frame": 11,
+        "target_id": "target",
+        "birth_id": 2,
+        "time": 10.19,
+        "exit_time": 11.0,
+        "weight": 1
+      },
+      {
+        "frame": 12,
+        "target_id": "target",
+        "birth_id": 2,
+        "time": 11.0,
+        "exit_time": 11.81,
+        "weight": 1
+      },
+      {
+        "frame": 13,
+        "target_id": "target",
+        "birth_id": 3,
+        "time": 12.19,
+        "exit_time": 13.0,
+        "weight": 1
+      },
+      {
+        "frame": 14,
+        "target_id": "target",
+        "birth_id": 3,
+        "time": 13.0,
+        "exit_time": 13.81,
+        "weight": 1
+      },
+      {
+        "frame": 15,
+        "target_id": "target",
+        "birth_id": 4,
+        "time": 14.19,
+        "exit_time": 15.0,
+        "weight": 1
+      },
+      {
+        "frame": 16,
+        "target_id": "target",
+        "birth_id": 4,
+        "time": 15.0,
+        "exit_time": 15.81,
+        "weight": 1
+      }
+    ]
+  },
+  {
+    "id": "E1-D9-left",
+    "input": {
+      "origin": [
+        0.0,
+        125.0,
+        200.0
+      ],
+      "velocity": [
+        -50.0,
+        7.0,
+        7.0
+      ],
+      "births": [
+        {
+          "id": 0,
+          "time": 0.0,
+          "origin": [
+            0.0,
+            125.0,
+            200.0
+          ],
+          "velocity": [
+            -50.0,
+            6.999999999999998,
+            6.999999999999998
+          ],
+          "legacy_tick": 0,
+          "angle_deg": 0.0,
+          "jitter_x": 0.0
+        },
+        {
+          "id": 1,
+          "time": 3.0,
+          "origin": [
+            0.0,
+            125.0,
+            200.0
+          ],
+          "velocity": [
+            -50.0,
+            6.999999999999998,
+            6.999999999999998
+          ],
+          "legacy_tick": 3,
+          "angle_deg": 0.0,
+          "jitter_x": 0.0
+        },
+        {
+          "id": 2,
+          "time": 5.0,
+          "origin": [
+            0.0,
+            125.0,
+            200.0
+          ],
+          "velocity": [
+            -50.0,
+            6.999999999999998,
+            6.999999999999998
+          ],
+          "legacy_tick": 5,
+          "angle_deg": 0.0,
+          "jitter_x": 0.0
+        },
+        {
+          "id": 3,
+          "time": 7.0,
+          "origin": [
+            0.0,
+            125.0,
+            200.0
+          ],
+          "velocity": [
+            -50.0,
+            6.999999999999998,
+            6.999999999999998
+          ],
+          "legacy_tick": 7,
+          "angle_deg": 0.0,
+          "jitter_x": 0.0
+        },
+        {
+          "id": 4,
+          "time": 9.0,
+          "origin": [
+            0.0,
+            125.0,
+            200.0
+          ],
+          "velocity": [
+            -50.0,
+            6.999999999999998,
+            6.999999999999998
+          ],
+          "legacy_tick": 9,
+          "angle_deg": 0.0,
+          "jitter_x": 0.0
+        }
+      ],
+      "targets": [
+        {
+          "id": "target",
+          "x": -300.0,
+          "width": 56.0,
+          "y_min": 92.0,
+          "y_max": 242.0,
+          "z": 242.0,
+          "box": [
+            -328.0,
+            92.0,
+            -272.0,
+            242.0
+          ],
+          "velocity": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "radius_xy": 12.5,
+      "z_range": 25.0,
+      "range": 900.0,
+      "frames": 32,
+      "walls": [],
+      "ground": null,
+      "birth_policy": "first_at_0; others=f-1+(s+1)/births_in_f; positive-duration contact",
+      "input_id": "E1-D9-X300-Z242-R-1-S1",
+      "random_stream": {
+        "numerator": 4,
+        "denominator": 9,
+        "reason": "planned_frames",
+        "rng_draws": [
+          {
+            "state": 2206338216.0,
+            "extent": 0.0,
+            "value": 0.0
+          },
+          {
+            "state": 4164483072.0,
+            "extent": 0.0,
+            "value": 0.0
+          },
+          {
+            "state": 4242910208.0,
+            "extent": 6.0,
+            "value": 6.0
+          },
+          {
+            "state": 2344157184.0,
+            "extent": 0.0,
+            "value": 0.0
+          },
+          {
+            "state": 623899648.0,
+            "extent": 7.0,
+            "value": -5.0
+          },
+          {
+            "state": 2716829568.0,
+            "extent": 0.0,
+            "value": 0.0
+          },
+          {
+            "state": 1551374336.0,
+            "extent": 8.0,
+            "value": -2.0
+          },
+          {
+            "state": 486918912.0,
+            "extent": 0.0,
+            "value": 0.0
+          },
+          {
+            "state": 619239040.0,
+            "extent": 9.0,
+            "value": -7.0
+          }
+        ]
+      },
+      "coordinate_contract": "screen XY; target Y projected with localZ-targetZ; equivalent height y-z"
+    },
+    "expected_contacts": [
+      {
+        "frame": 6,
+        "target_id": "target",
+        "birth_id": 0,
+        "time": 5.19,
+        "exit_time": 6.0,
+        "weight": 1
+      },
+      {
+        "frame": 7,
+        "target_id": "target",
+        "birth_id": 0,
+        "time": 6.0,
+        "exit_time": 6.81,
+        "weight": 1
+      },
+      {
+        "frame": 9,
+        "target_id": "target",
+        "birth_id": 1,
+        "time": 8.19,
+        "exit_time": 9.0,
+        "weight": 1
+      },
+      {
+        "frame": 10,
+        "target_id": "target",
+        "birth_id": 1,
+        "time": 9.0,
+        "exit_time": 9.81,
+        "weight": 1
+      },
+      {
+        "frame": 11,
+        "target_id": "target",
+        "birth_id": 2,
+        "time": 10.19,
+        "exit_time": 11.0,
+        "weight": 1
+      },
+      {
+        "frame": 12,
+        "target_id": "target",
+        "birth_id": 2,
+        "time": 11.0,
+        "exit_time": 11.81,
+        "weight": 1
+      },
+      {
+        "frame": 13,
+        "target_id": "target",
+        "birth_id": 3,
+        "time": 12.19,
+        "exit_time": 13.0,
+        "weight": 1
+      },
+      {
+        "frame": 14,
+        "target_id": "target",
+        "birth_id": 3,
+        "time": 13.0,
+        "exit_time": 13.81,
+        "weight": 1
+      },
+      {
+        "frame": 15,
+        "target_id": "target",
+        "birth_id": 4,
+        "time": 14.19,
+        "exit_time": 15.0,
+        "weight": 1
+      },
+      {
+        "frame": 16,
+        "target_id": "target",
+        "birth_id": 4,
+        "time": 15.0,
+        "exit_time": 15.81,
+        "weight": 1
+      }
+    ]
+  },
+  {
+    "id": "zero-x-strict-endpoint",
+    "input": {
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "velocity": [
+        0,
+        10,
+        0
+      ],
+      "births": [
+        {
+          "id": 0,
+          "time": 0
+        },
+        {
+          "id": 1,
+          "time": 1
+        }
+      ],
+      "targets": [
+        {
+          "id": "zero-x",
+          "box": [
+            -1,
+            20,
+            1,
+            30
+          ],
+          "z": 0
+        }
+      ],
+      "radius_xy": 0,
+      "z_range": 25,
+      "range": 900,
+      "frames": 5
+    },
+    "expected_contacts": [
+      {
+        "frame": 3,
+        "target_id": "zero-x",
+        "birth_id": 0,
+        "time": 2.0,
+        "exit_time": 3.0,
+        "weight": 1
+      },
+      {
+        "frame": 4,
+        "target_id": "zero-x",
+        "birth_id": 1,
+        "time": 3.0,
+        "exit_time": 4.0,
+        "weight": 1
+      }
+    ]
+  }
+]

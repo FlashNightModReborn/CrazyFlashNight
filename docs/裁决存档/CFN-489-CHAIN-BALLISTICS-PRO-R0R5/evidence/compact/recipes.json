@@ -1,0 +1,48 @@
+{
+  "bullet_attributes": {
+    "加强普通子弹": {
+      "continuationChance": "50",
+      "hitMark": "弹坑"
+    },
+    "次级穿刺子弹": {
+      "hitMark": "弹坑",
+      "pierceLimit": "3"
+    }
+  },
+  "cadence_note": "4/5 are planned-frame counterfactuals for the nominal 4.5-frame recipe; fallback is ceil=5; modified nominal is 9. Actual shot stamp, spin and modifiers remain authoritative.",
+  "fps": 30,
+  "modified": {
+    "accuracy": -15.0,
+    "bullet": "纵向机枪联弹-次级穿刺子弹",
+    "bulletsize": 25.0,
+    "diffusion": 7.0,
+    "evasion": -30.0,
+    "impact": 2.0,
+    "interval": 300.0,
+    "power": 210.0,
+    "split": 5.0,
+    "velocity": 50.0
+  },
+  "nominal_frames": [
+    4.5,
+    9.0
+  ],
+  "not_observed": [
+    "player build identity",
+    "live cadence stamp",
+    "M134 dynamic spin state",
+    "actual weapon modifiers"
+  ],
+  "original": {
+    "accuracy": -15.0,
+    "bullet": "纵向机枪联弹-加强普通子弹",
+    "bulletsize": 25.0,
+    "diffusion": 7.0,
+    "evasion": -30.0,
+    "impact": 2.0,
+    "interval": 150.0,
+    "power": 210.0,
+    "split": 5.0,
+    "velocity": 50.0
+  }
+}

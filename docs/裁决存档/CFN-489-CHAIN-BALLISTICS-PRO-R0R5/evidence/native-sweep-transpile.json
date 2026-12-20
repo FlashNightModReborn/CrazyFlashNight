@@ -1,0 +1,39 @@
+{
+  "schema": "CFN489-native-sweep-transpile-v1",
+  "status": "PASS_NUMERIC_TRANSCRIPTION_ONLY",
+  "source_file": "CFN489SweepKernel.as",
+  "source_sha256": "cb08468cc2bcc0952f9dc6d5ed44e40bda656eb815aa7f58e461eea24fa4a14d",
+  "translated_sha256": "6fb85a40edcf0b884557c22eeb7f8c6415e63a3c5ebf8d9f80a173af2773fd81",
+  "node": "v24.24.0",
+  "seed": 489,
+  "generator": "uint32 LCG 1664525*x+1013904223; fixed numeric synthetic inputs",
+  "planned_scenes": 60,
+  "units_cycle": [
+    0,
+    1,
+    5,
+    12,
+    64
+  ],
+  "frames_per_scene": 28,
+  "targets_per_frame": 20,
+  "frames_verified": 1680,
+  "queries_verified": 33600,
+  "positive_queries": 3000,
+  "empty_queries": 30600,
+  "max_precise_candidates": 29,
+  "mismatches": 0,
+  "sorting_and_prefix_checks": 15381,
+  "native_compilation": "NOT_RUN",
+  "native_execution": "NOT_RUN",
+  "performance_qualification": "NOT_RUN",
+  "scope": "AS2 test source with type/name syntax mechanically erased; JavaScript numeric and heap/index logic only.",
+  "independent_reference": "referenceCount uses per-unit age coordinates and does not call query or a shared intersection helper.",
+  "limitations": [
+    "JavaScript execution cannot validate AVM1 coercions, object lifetime, CS6 syntax or bytecode.",
+    "Inputs are finite numeric fixed world lines and static target boxes.",
+    "Per-unit life is supplied; this verifier does not revalidate wall, ground or range clipping.",
+    "No production source, game state, save, SWF or native runtime is modified."
+  ],
+  "command": "node tools/verify_native_sweep.js --out evidence/native-sweep-transpile.json"
+}

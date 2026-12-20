@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "work_order": "CFN-489-CHAIN-BALLISTICS-PRO-R0R5",
+  "client_date": "2026-12-20",
+  "timezone": "Asia/Shanghai",
+  "source_commit": "933754b1384eb0bb07e77af3bb841c2828e565fe",
+  "source_tree": "cae7209853c8cb1e0bd8c1b9415406b70ad7a606",
+  "status": "PASS_OFFLINE_RESEARCH",
+  "rounds": {
+    "R0": "DONE_CLOUD_RESEARCH",
+    "R1": "DONE_CLOUD_RESEARCH",
+    "R2": "DONE_CLOUD_RESEARCH",
+    "R3": "DONE_CLOUD_RESEARCH",
+    "R4": "DONE_CLOUD_RESEARCH",
+    "R5": "DONE_CLOUD_RESEARCH"
+  },
+  "source_cases": 130,
+  "synthetic_cases": 286,
+  "unit_tests": {
+    "passed": 44,
+    "failed": 0
+  },
+  "lifecycle_checks": {
+    "checks": 14,
+    "e3_cases": 4,
+    "e4_cases": 32,
+    "failed": 0,
+    "passed": 14
+  },
+  "metamorphic": {
+    "passed": 27,
+    "total": 27
+  },
+  "mutation_controls": {
+    "negative_clean": true,
+    "positive_detected": 2,
+    "positive_total": 2
+  },
+  "known_model_counterexample_exports": 335,
+  "unexpected_failures": 0,
+  "native_static": {
+    "passed": 57,
+    "failed": 0
+  },
+  "node_transcription": {
+    "builds": 1680,
+    "queries": 33600,
+    "positive_queries": 3000,
+    "differences": 0,
+    "status": "PASS_NUMERIC_TRANSCRIPTION_ONLY"
+  },
+  "portability": "PASS_TWO_CHECKOUTS",
+  "production_files_modified": 0,
+  "native": {
+    "powershell_execution": "NOT_RUN",
+    "powershell_ast": "NOT_RUN",
+    "cs6_gui_compile": "NOT_RUN",
+    "avm1_execution": "NOT_RUN",
+    "fp20_execution": "NOT_RUN",
+    "native_bridge": "NOT_RUN",
+    "game_frame_p50_p95_p99": "NOT_RUN",
+    "gc": "NOT_RUN",
+    "real_map_and_cancel_integration": "NOT_RUN",
+    "player_acceptance": "NOT_RUN"
+  },
+  "recommendation": "sweep_index preferred for native evaluation only; no production switching approval",
+  "interpretation": "geometry is not damage; native/static/Node evidence remain distinct",
+  "delivery_main_snapshot": "2dde34b278162d97b5e90a07d6fba99f5b294d08",
+  "changed_checked_inputs_vs_delivery_main": 0
+}
