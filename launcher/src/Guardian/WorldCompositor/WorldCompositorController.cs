@@ -163,6 +163,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
             _surface?.SynchronizePassiveGrant();
             PassiveAdmissionChanged?.Invoke();
         }
+        internal void ObserveNeutralPointerAdmission() => _surface?.ObserveNeutralAdmission();
         private WorldLightingFrame _frame;
         private WorldLightingTransition _lighting = new WorldLightingTransition();
         private long _reportedPendingScene;

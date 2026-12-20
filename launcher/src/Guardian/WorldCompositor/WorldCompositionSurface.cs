@@ -211,6 +211,14 @@ namespace CF7Launcher.Guardian.WorldCompositor
                 ObserveWorldRelease(_readPhysicalButtons() & ~ButtonBit(message, mouseData));
         }
 
+        // The return Up bypasses this surface. Recheck after the hook, before the next Down.
+        internal void ObserveNeutralAdmission()
+        {
+            SynchronizePassiveGrant();
+            if (_captureBlocked || _renewing || !_awaitRelease) return;
+            ObserveWorldRelease(_readPhysicalButtons());
+        }
+
         private void ObserveWorldRelease(int physicalButtons)
         {
             if (!_awaitRelease || _renewing || physicalButtons != 0) return;

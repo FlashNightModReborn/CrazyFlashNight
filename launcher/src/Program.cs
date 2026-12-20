@@ -2311,6 +2311,8 @@ class Program
                 else r1.SetForeground(true, static _ => false, () => windowManager.PassiveSessionForeground()
                     || (worldCompositor.ProbeWithoutWgc && windowManager.IsForegroundVacuum()));
             }
+            if (eligible && r1.ForegroundEligible)
+                worldCompositor.ObserveNeutralPointerAdmission();
         }
         if(r1!=null) {
             worldCompositor.ConfigurePassiveInput(r1,windowManager,gameBusinessAdmitted);
