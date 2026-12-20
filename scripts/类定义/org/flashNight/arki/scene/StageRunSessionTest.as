@@ -4937,13 +4937,24 @@ class org.flashNight.arki.scene.StageRunSessionTest {
 
     /** 内存币库 + 真实命令入口；不读取或改写玩家存档。与原关卡回归独立计数。 */
     public static function runSceneReviveTests():Void {
-        _passed=0;_failed=0;backupWorld();installMetadata();
+        // 独立入口不继承 runAllTests 已释放的离线设置夹具。真实协议仍走生产写入门。
+        _passed=0;_failed=0;
+        var settingsAdmission:Object = org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.begin();
         trace("=== SceneReviveTest start ===");
-        testSceneDeathAndPaidNirvana();
-        testSceneReviveFailures();
-        testSceneReviveIdentityAndSettlement();
-        testProjectionV5EnterHotkeyBlocked();
-        restoreWorld();
+        try {
+            backupWorld();
+            try {
+                installMetadata();
+                testSceneDeathAndPaidNirvana();
+                testSceneReviveFailures();
+                testSceneReviveIdentityAndSettlement();
+                testProjectionV5EnterHotkeyBlocked();
+            } finally {
+                restoreWorld();
+            }
+        } finally {
+            org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.end(settingsAdmission);
+        }
         trace("SceneReviveTest Tests Passed: "+_passed);
         trace("SceneReviveTest Tests Failed: "+_failed);
         trace("=== SceneReviveTest complete ===");
