@@ -37,7 +37,8 @@ class org.flashNight.arki.unit.Action.Shoot.TacticalAimController {
     private static function createSession(unit:Object,scope:Object,reticle:Object):Void {
         var session:Object = {scope:scope, world:StageReturnFlow.worldIdentity(_root.gameworld),
             reticle:reticle, pointerOwner:null, poseToken:null, weapon:null,
-            pointer:{}, point:{}, depthPoint:{}, angle:{}, axis:{}, mouth:{}, manualValid:false, hoverName:null,
+            pointer:{}, point:{}, depthPoint:{}, angle:{}, secondAngle:{}, displayMain:{valid:false}, displaySecond:{valid:false},
+            axis:{}, mouth:{}, manualValid:false, hoverName:null,
             sampleCount:0, projectionCount:0, lastReason:"begin"};
         unit.__tacticalAimSession = session;
         // 仅给本次目镜实例盖普通对象身份；不修改共享准星的控制脚本或攻击目标。
@@ -62,6 +63,7 @@ class org.flashNight.arki.unit.Action.Shoot.TacticalAimController {
         session.trigger = session.secondary = session.mouseFacing = false;
         session.manualValid = false;
         session.hoverName = null;
+        session.displayMain.valid=session.displaySecond.valid=false;
         session.poseToken = null;
         session.comboHeld = false;
         session.comboRun = null;
@@ -279,12 +281,62 @@ class org.flashNight.arki.unit.Action.Shoot.TacticalAimController {
         return true;
     }
 
+    /** 独立手枪的数学切线仍可能落在枪口后面。只给当前可发射方向 plan；
+     * 丢解时将当次指针连续投到本手可见枪线边缘，不缓存目标或借另一手的解。
+     * displayPlan 只供表现，不能被 held / manualShotPoint 当作射击计划。 */
+    private static function handPlan(out:Object, display:Object, basis:Object, x:Number, y:Number):Boolean {
+        var solved:Boolean=GunPoseMath.planHandAim(out,basis,x,y);
+        var back:Number=Number(basis.recoilBack);
+        if ((back-back)!=0 || back<0) back=0;
+        var clearance:Number=solved ? (x-basis.pivotX)*out.cos+(y-basis.pivotY)*out.sin
+            -basis.lengthAlong+out.tuck+back : -1;
+        if (solved && clearance>0) {
+            out.targetX=x;out.targetY=y;
+            basis.plan=out;basis.displayPlan=out;
+            display.angle=out.angle;display.tuck=out.tuck;
+            display.cos=out.cos;display.sin=out.sin;display.valid=true;
+            return true;
+        }
+        // 最大收枪后，仍在枪口后方的目标构成一个圆。锚在该圆后缘，
+        // 沿锚点→当前指针求另一圆交点；在圆边界与正常瞄准连续。
+        // 单纯冻结上次角度会在指针穿过无解区、从另一侧恢复时突然翻转。
+        // 当前主角/牛仔枪架的后缘在角色前向输入半面之外（含最大后坐）；
+        // 不宣称任意新资产的整圆可连续缩回圆周。后缘奇点/非有限几何走下方
+        // 只读表现回退，仍不给 plan；新枪架要复验这个输入域条件。
+        // 0.52 是 planHandAim 已有的收枪上限；这里不增加活动范围限制。
+        var along:Number=basis.lengthAlong-back-0.52*basis.span;
+        if (along<0.0001) along=0.0001;
+        along+=0.0001;
+        var radius:Number=Math.sqrt(along*along+basis.boreOffset*basis.boreOffset);
+        var vx:Number=x-basis.pivotX+radius;
+        var vy:Number=y-basis.pivotY;
+        var distance:Number=vx*vx+vy*vy;
+        if ((distance-distance)==0 && distance>0.000001 && vx>0) {
+            var scale:Number=2*radius*vx/distance;
+            if (scale>1 && GunPoseMath.planHandAim(display,basis,
+                    basis.pivotX-radius+vx*scale,basis.pivotY+vy*scale)) {
+                basis.displayPlan=display;
+                return false;
+            }
+        }
+        if (!display.valid) {
+            // 没有本会话的有效表现角时，退化锚点使用不可发射的零角。
+            // 不读取旧目标，也不把前帧包含后坐的 appliedAngle 再加一次。
+            var theta:Number=basis.bindBoreAngle;
+            if ((theta-theta)!=0) return false;
+            display.angle=0;display.tuck=0;
+            display.cos=Math.cos(theta);display.sin=Math.sin(theta);display.valid=true;
+        }
+        basis.displayPlan=display;
+        return false;
+    }
+
     public static function sampleAngle(unit:Object, man:Object, slot:String):Number {
         var session:Object = unit.__tacticalAimSession;
         var basis:Object = man.__gunAimBasis;
         if (basis==null) return NaN;
-        basis.plan=null;
-        if (basis.second!=null) basis.second.plan=null;
+        basis.plan=null;basis.displayPlan=null;
+        if (basis.second!=null) {basis.second.plan=null;basis.second.displayPlan=null;}
         if (session!=null && session.scope!=null && session.mouseEquipped
                 && unit.buffManager.getBuffById(BUFF_ID)!==session.scope) {
             end(unit);session=null;
@@ -295,21 +347,28 @@ class org.flashNight.arki.unit.Action.Shoot.TacticalAimController {
         }
         if (session == null) return NaN;
         var out:Object = session.point;
-        if (!samplePoint(unit, man, slot, out, true)) return NaN;
+        if (!samplePoint(unit, man, slot, out, true)) {
+            session.displayMain.valid=session.displaySecond.valid=false;
+            return NaN;
+        }
         var angle:Object = session.angle;
         // 两个独立的肩、枪轴和后坐。一次读取同一世界点，不能把主手解复制给副手。
         if (basis.independent && unit.攻击模式!="双枪") {
-            if (!GunPoseMath.planHandAim(angle,basis,out.x,out.y)) {session.trigger=false;return NaN;}
-            basis.plan=angle;
+            if (!handPlan(angle,session.displayMain,basis,out.x,out.y)) {session.trigger=false;return NaN;}
             return angle.angle;
         }
         if (unit.攻击模式=="双枪") {
-            if (session.secondAngle==null) session.secondAngle={};
-            var mainOK:Boolean=GunPoseMath.planHandAim(angle,basis,out.x,out.y);
-            var otherOK:Boolean=GunPoseMath.planHandAim(session.secondAngle,basis.second,out.x,out.y);
-            if (otherOK && !unit.动作B) basis.second.plan=session.secondAngle;
-            else session.secondary=false;
-            if (mainOK && !unit.动作A) {basis.plan=angle;return angle.angle;}
+            var mainOK:Boolean=false;
+            var otherOK:Boolean=false;
+            if (!unit.动作A) mainOK=handPlan(angle,session.displayMain,basis,out.x,out.y);
+            else session.displayMain.valid=false;
+            // 牛仔双枪使用一个扳机，K 控制蹲姿。普通双枪仍按 J/K 独立分配两路。
+            var sharedTrigger:Boolean=man.__cowboyDualTrigger===true;
+            if (sharedTrigger ? !unit.动作A : !unit.动作B) otherOK=handPlan(session.secondAngle,session.displaySecond,basis.second,out.x,out.y);
+            else session.displaySecond.valid=false;
+            if (sharedTrigger || !otherOK) session.secondary=false;
+            if (mainOK) return angle.angle;
+            if (sharedTrigger && otherOK) return NaN;
             session.trigger=false;
             return NaN;
         }
@@ -411,6 +470,13 @@ class org.flashNight.arki.unit.Action.Shoot.TacticalAimController {
                 : (!session.trigger || unit.动作A))
                 || unit.__borrowedLongGunShot!=null || eligible(unit,unit.man,unit.攻击模式=="双枪" ? "手枪" : unit.攻击模式)!==session
                 || session.pointerOwner==null) return false;
+        var basis:Object=unit.man.__gunAimBasis;
+        if (unit.攻击模式=="双枪" && unit.man.__cowboyDualTrigger===true) {
+            if (secondary || (basis.plan==null && basis.second.plan==null)) return false;
+        } else {
+            if (unit.攻击模式=="双枪" && secondary) basis=basis.second;
+            if ((unit.攻击模式=="双枪" || basis.independent) && basis.plan==null) return false;
+        }
         if (!ServerManager.instance.sampleWorldAim(session.pointerOwner,_root.gameworld,session.pointer)) {
             session.trigger=session.secondary=session.mouseFacing=false;
             return false;
@@ -470,7 +536,15 @@ class org.flashNight.arki.unit.Action.Shoot.TacticalAimController {
                 || (session.mouseEquipped && !(sub ? session.secondary : session.trigger))) return null;
         var basis:Object = man.__gunAimBasis;
         if (offhand) basis=basis.second;
-        if (unit.攻击模式=="双枪" && basis.plan==null) return null;
+        if (unit.攻击模式=="双枪" || basis.independent) {
+            if (basis.plan==null) return null;
+            // 准备后 Host 若已换了目标，本次不能拿旧姿态投影新点。
+            // 起射/每发原入口仍先 prepare，再按同一新鲜点读取实际枪口。
+            if (basis.plan.targetX!=out.x || basis.plan.targetY!=out.y) {
+                session.lastReason="manual-stale-pose";
+                return null;
+            }
+        }
         if (basis.plan!=null ? basis.plan.limited :
                 (!GunPoseMath.aimAngle(session.angle, basis.pivotX, basis.pivotY, out.x, out.y,
                 basis.boreOffset, basis.bindBoreAngle, basis.minAngle, basis.maxAngle)

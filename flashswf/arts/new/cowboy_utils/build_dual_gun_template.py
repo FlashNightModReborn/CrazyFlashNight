@@ -260,7 +260,9 @@ def main():
     out_bytes, item_id, last_mod, layer_count, total_frames = build_symbol(xfl_root)
     out_path = xfl_root / OUT_REL
     if args.check:
-        if not out_path.exists() or out_path.read_bytes() != out_bytes:
+        # CS6 emits CRLF. Git checks out *.xml with eol=lf. Only allow those two exact forms.
+        expected = (out_bytes, out_bytes.replace(b"\r\n", b"\n"))
+        if not out_path.exists() or out_path.read_bytes() not in expected:
             raise SystemExit(f"Stale or missing: {out_path}")
         print(f"OK {OUT_REL.as_posix()} layers={layer_count} frames={total_frames} bytes={len(out_bytes)}")
         return

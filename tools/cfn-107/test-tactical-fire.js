@@ -15,7 +15,7 @@ const mutations={
  'ready':['ShootCore.as','man.__gunPoseProbe != null && man.__gunPoseProbe.ready !== true','false','new rigs reject missing readiness'],
  'prepared-generation':['ShootCore.as','preparedPoseToken != null','false','retired prepared placement cannot continue']
 };
-if(mutation){
+if(require.main===module && mutation){
  const change=mutations[mutation];assert.ok(change,'known mutation');const read=fs.readFileSync;
  fs.readFileSync=function(file,...args){const value=read.call(fs,file,...args);if(typeof value==='string'&&path.basename(String(file))===change[0]){assert.ok(value.includes(change[1]),'mutation applies');return value.split(change[1]).join(change[2]);}return value;};
 }
@@ -73,7 +73,7 @@ test('cowboy notebook equips the active temporary character regardless of origin
  c.org.flashNight.arki.item={BaseItem:{create:(name,value)=>({name,value})}};
  const init=vm.runInContext('('+eraseTypes(functionBody(source,'initializeActor'))+')',c);
  const items={};r.物品栏={装备栏:{add:(k,v)=>items[k]=v},背包:{add:(k,v)=>items[k]=v}};
- r.技能表对象={战术目镜:{Type:'被动&主动'}};r.savePath='bookrun_107';let rebuild=0;
+ r.技能表对象={枪弹专家:{Type:'被动&主动'}};r.savePath='bookrun_107';let rebuild=0;
  r.重建主角被动技能领域=()=>rebuild++;
  const run={bookId:'cowboy-test',slot:r.savePath,originSlot:'ordinary',debug:false,outcome:'active'};
  for(const delta of [{slot:'bookrun_wrong'},{outcome:'done'},{bookId:'other'}]){
@@ -86,8 +86,8 @@ test('cowboy notebook equips the active temporary character regardless of origin
   init({...run,originSlot});
   eq(items.手枪.name,'牛仔的左轮');eq(items.手枪2.name,'牛仔的左轮');ok(items.手枪!==items.手枪2);
   eq(items[1].name,'马格南手枪弹药');eq(items[1].value,30);
-  eq(items.长枪.name,'AK47');eq(items[0].value,5);eq(r.快捷技能栏2,'战术目镜');
-  eq(Array.from(r.主角技能表[0]),['战术目镜',10,true,'被动&主动',true]);eq(rebuild,1);
+  eq(items.长枪.name,'AK47');eq(items[0].value,5);eq(r.快捷技能栏2,'枪弹专家');
+  eq(Array.from(r.主角技能表[0]),['枪弹专家',1,true,'被动&主动',true]);eq(rebuild,1);
  }
 });
 test('shared auto-aim flag cannot create a scope session or pointer owner',()=>{
@@ -646,6 +646,7 @@ test('real BulletFactory creation loop counts early partial success even when la
   e.c.sourceFactory({flags:combined?2:0,霰弹值:amount},{},0,receipt);eq(calls,combined?1:amount);eq(receipt.rounds,combined?amount:1);
  }
 });
+if(require.main===module){
 let failures=0;for(const [name,body] of cases){try{body();console.log('PASS '+name);}catch(error){failures++;console.error('FAIL '+name+'\n'+error.stack);}}
 let negativeControls=0;
 if(!failures&&!mutation)for(const [name,change] of Object.entries(mutations)){
@@ -655,3 +656,6 @@ if(!failures&&!mutation)for(const [name,change] of Object.entries(mutations)){
 }
 console.log(JSON.stringify({suite:'cfn107-tactical-fire-production-source',cases:cases.length,passed:cases.length-failures,failed:failures,assertions:checks,negativeControls,evidence:'AS2 method bodies with isolated display/transport ports; native CS6/FP20 not executed'}));
 if(failures)process.exitCode=1;
+
+}
+module.exports={setup,pistol};

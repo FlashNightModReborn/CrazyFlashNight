@@ -219,16 +219,25 @@ test('Cowboy reload owns all matrices and commits the author frame once',()=>{
  f.man.换弹标签=true;f.rig.onStartReloadPose('换弹匣');f.tick(2);f.man.换弹标签=false;f.rig.onCancelReloadPose();f.tick(40);eq(f.reloads(),[1,1],'cancel before commit cannot write ammo');
  f.unit.状态='长枪跑';f.rig.syncBodyState();check(!f.man.射击许可标签&&!f.man.__gunAimBasis.valid,'run preserves no-fire rule');
 });
-test('Cowboy unreachable shared pose falls back to authored keyboard without stale mouse projection',()=>{
+// #512 explicitly tightens this old fallback contract: failed IK may retain a
+// verified display, but it cannot keep the previous fire grant. Replace the
+// former ready=true oracle with stronger whole-pose/recovery assertions.
+test('Cowboy unreachable shared pose retains verified display and revokes fire',()=>{
  c.goal=30;const f=e.fixture(),saved=f.rig._cfg.leftMtX;
+ const parts=[f.man.身体,f.man.头,...f.rig._parts];
+ const matrices=()=>parts.map(p=>[p._matrix.a,p._matrix.b,p._matrix.c,p._matrix.d,p._matrix.tx,p._matrix.ty]);
+ const before=matrices(),token=f.man.__gunPoseToken;
  f.rig._cfg.leftMtX=10000;f.rig.applyPose();
- check(f.man.__gunPoseProbe.ready,'valid live authored muzzle remains ready');
+ check(!f.man.__gunPoseProbe.ready,'failed geometry revokes previous fire readiness');
  check(!f.man.__gunAimBasis.valid,'unreachable continuous geometry cannot drive mouse projection');
- eq(f.man.__gunPoseProbe.poseMode,'authored','explicit author fallback');
+ eq(f.man.__gunPoseProbe.poseMode,'not-ready-solve','explicit geometry rejection');
+ eq(matrices(),before,'failure cannot publish a partial or unvalidated author pose');
  const commits=f.rig._recoil.commits;
- f.man.commitGunPoseShot('长枪',f.unit.长枪,f.man.__gunPoseToken,1);
- eq(f.rig._recoil.commits,commits,'fallback does not double-drive author recoil');
- f.rig._cfg.leftMtX=saved;c.goal=NaN;
+ f.man.commitGunPoseShot('长枪',f.unit.长枪,token,1);
+ eq(f.rig._recoil.commits,commits,'rejected pose cannot consume recoil receipt');
+ f.rig._cfg.leftMtX=saved;c.goal=NaN;f.rig.applyPose();
+ check(f.man.__gunPoseProbe.ready&&f.man.__gunAimBasis.valid,'recovered geometry recalculates immediately');
+ eq(f.man.__gunPoseToken,token,'recovery retains the persistent instance');
 });
 test('Cowboy rejects missing shoulder anchors and malformed idle data before installing hooks',()=>{
  const f=e.fixture();

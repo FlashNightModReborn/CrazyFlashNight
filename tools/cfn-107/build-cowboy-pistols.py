@@ -1,5 +1,5 @@
 """Build the cowboy's pistol poses from his source art and the existing gun timing tracks.
-The three generated poses are owned by label. Other author frames stay intact.
+With a unified dual rig, only the two single-pistol placements are generated. Preserve authored art.
 """
 from copy import deepcopy
 from pathlib import Path
@@ -155,18 +155,25 @@ def upper(mode, identifier, outputs, hero):
 
 def reload_tracks(mode,plan,src):
     """Share the original cowboy wrist artwork with both pistol slots."""
-    parts=pistol_parts(layers(src))
+    source = layers(src)
+    parts = pistol_parts(source)
+    # The unified template removed earlier firing segments. The reload clip
+    # still spans 34 frames and starts/ends in the two-hand neutral pose.
+    starts = [frame_index(f) for f in source.iter(N+"DOMFrame") if f.get("name") == "换弹夹"]
+    if len(starts) != 1:
+        raise ValueError("手枪上身必须有唯一的换弹夹标签")
+    start = starts[0]
+    last = start + 33
     single=mode!="双枪"
     out=[]
     order=["nearHand","nearUpper","nearFore","枪","head","body","farHand","farFore","farUpper"]
     if not single:
         order.append("枪2")
-    # Retain authored key poses instead of rounding every sample down to a
-    # held XFL placement. Give the revolver flips at 50..54 and 67..69
-    # enough arc time. These are visual positions in a 23-frame hand pass.
-    beats=[(44,0),(50,4.5),(52,9),(54,11.5),(57,13.25),
-           (64,17.25),(67,18.25),(69,20.5),(74,21.5),(77,23)]
+    # Source offsets relative to 换弹夹, mapped to a 23-frame hand pass.
+    beats=[(0,0),(6,4.5),(8,9),(10,11.5),(13,13.25),
+           (20,17.25),(23,18.25),(25,20.5),(30,21.5),(33,23)]
     def phase(k):
+        k -= start
         for (a,x),(b,y) in zip(beats,beats[1:]):
             if a<=k<=b:
                 return x+(k-a)*(y-x)/(b-a)
@@ -174,7 +181,9 @@ def reload_tracks(mode,plan,src):
     for name in order:
         keys={}
         track=parts[name]
-        frames=sorted({44,77}|{int(f.get("index")) for f in track.find(N+"frames") if 44<int(f.get("index"))<77})
+        if after(track.find(N+"frames")[-1]) != last+1:
+            raise ValueError("手枪上身换弹轨道长度改变，请复核关键帧映射 " + name)
+        frames=sorted({start,last}|{frame_index(f) for f in track.find(N+"frames") if start<frame_index(f)<last})
         def put(n,k):
             keys[round(n,5)]=[round(float(v),6) for v in sample(parts,name,k,single)]
         for index,section in enumerate(plan["sections"]):
@@ -183,12 +192,12 @@ def reload_tracks(mode,plan,src):
             idle=(not single and ((index==0 and name in ("枪2","farUpper","farFore","farHand"))
                  or (index==1 and name in ("枪","nearUpper","nearFore","nearHand"))))
             if idle:
-                put(at,1);put(end,1)
+                put(at,start);put(end,start)
             else:
                 for k in frames:
                     put(at+(end-at)*phase(k)/23,k)
         if not single:
-            put(plan["tail"],1)
+            put(plan["tail"],last)
         out.append([[n,0]+row for n,row in sorted(keys.items())])
     return out
 
@@ -220,8 +229,8 @@ def after(f):
     return frame_index(f)+int(f.get("duration", 1))
 
 
-def splice_frames(text, source, additions, base, exists):
-    """Keep CS6 formatting and CDATA outside our three frames, including later art."""
+def splice_frames(text, source, additions, base, exists, count):
+    """Keep CS6 formatting and CDATA outside the generated frames, including later art."""
     rows = iter(zip(source, additions))
     def replace(match):
         layer, addition = next(rows)
@@ -237,27 +246,45 @@ def splice_frames(text, source, additions, base, exists):
                 raise ValueError("请先对齐牛仔时间轴末帧 " + layer.get("name","（未命名层）"))
             prefix, suffix = body.rstrip(), "\n          "
         else:
-            owned = [i for i, f in enumerate(frames) if frame_index(f) < base+3 and after(f) > base]
-            if (not owned or frame_index(frames[owned[0]]) != base or after(frames[owned[-1]]) != base+3
-                    or sum(int(frames[i].get("duration", 1)) for i in owned) != 3):
+            owned = [i for i, f in enumerate(frames) if frame_index(f) < base+count and after(f) > base]
+            if (not owned or frame_index(frames[owned[0]]) != base or after(frames[owned[-1]]) != base+count
+                    or sum(int(frames[i].get("duration", 1)) for i in owned) != count):
                 raise ValueError("牛仔持枪帧与手画帧重叠 " + layer.get("name","（未命名层）"))
             prefix = body[:tags[owned[0]].start()].rstrip()
             last = tags[owned[-1]]
             end = last.end() if last[0].endswith("/>") else body.index("</DOMFrame>", last.end())+len("</DOMFrame>")
             suffix = body[end:]
         return "<frames>"+prefix+addition+suffix+"</frames>"
-    result, count = re.subn(r"<frames>(.*?)</frames>", replace, text, flags=re.S)
-    if count != len(additions):
+    result, replaced = re.subn(r"<frames>(.*?)</frames>", replace, text, flags=re.S)
+    if replaced != len(additions):
         raise ValueError("牛仔主时间轴层数不匹配")
     return result
 
 
-def actor(outputs):
+def actor(outputs, unified=False):
     path=ACTOR/"主角-牛仔.xml"
     text=path.read_text("utf8")
     source=layers(path)
+    modes = MODES[:2] if unified else MODES
+    if unified and not any(l.get("name") == "单持下身" for l in source):
+        # A new upstream actor has only the unified man layer. Leave its
+        # original frames untouched and put the separate lower clip behind it.
+        end=max(after(f) for f in source.iter(N+"DOMFrame"))
+        lower_layer=ET.Element(N+"DOMLayer",nsmap={None:NS},name="单持下身",color="#4F4FFF")
+        blank=elem(elem(lower_layer,"frames"),"DOMFrame",index=0,duration=end,keyMode=9728)
+        elem(blank,"elements")
+        ET.indent(lower_layer, space="  ", level=4)
+        block=ET.tostring(lower_layer,encoding="unicode").split("<frames>",1)[1].split("</frames>",1)[0].rstrip()
+        marker="      </layers>"
+        if text.count(marker)!=1:
+            raise ValueError("牛仔主时间轴缺少唯一的 layers 结束标记")
+        text=text.replace(marker, '        <DOMLayer name="单持下身" color="#4F4FFF">\n'
+                          '          <frames>'+block+'\n          </frames>\n        </DOMLayer>\n'+marker)
+        source.append(lower_layer)
     names = [l.get("name") for l in source]
     expected = ["Labels Layer","Script Layer","controller","Layer 2","Layer 4","上身","下身"]
+    if unified:
+        expected[-2:]=["man","单持下身"]
     active = [l.get("name") for l in source if l.get("layerType") != "guide"]
     if sorted(active) != sorted(expected) or any(names.count(name) != 1 for name in expected):
         raise ValueError("牛仔主时间轴图层与模板不符 " + str(names))
@@ -269,11 +296,17 @@ def actor(outputs):
                 raise ValueError("牛仔主时间轴重复标签 " + label)
             labels[label] = frame_index(f)
     poses = [labels["双枪"+s] for s in ("站立", "行走", "蹲", "跑")]
-    lower(source[names.index("下身")], '6b206900-0bf859e3', poses, outputs)
-    found = [labels["持枪"+m] for m in MODES if "持枪"+m in labels]
+    if unified:
+        for k in poses:
+            mc=instance(source[names.index("man")],k)
+            if mc is None or mc.get("libraryItemName")!="主角模板牛仔/动作/双枪动作模板" or mc.get("name")!="man":
+                raise ValueError("牛仔双枪未绑定统一动作模板")
+    else:
+        lower(source[names.index("下身")], '6b206900-0bf859e3', poses, outputs)
+    found = [labels["持枪"+m] for m in modes if "持枪"+m in labels]
     base = found[0] if found else max(after(f) for f in source.iter(N+"DOMFrame"))
-    if found and found != [base, base+1, base+2]:
-        raise ValueError("请保留连续的持枪手枪、持枪手枪2、持枪双枪标签")
+    if found and found != list(range(base,base+len(modes))):
+        raise ValueError("请保留连续的持枪标签 " + str(modes))
     additions=[]
     for src in source:
         if src.get("layerType") == "guide":
@@ -288,11 +321,11 @@ def actor(outputs):
             value.set("duration",str(d))
             dst.append(value)
         if idx in (1,2):
-            place(holder,base,3)
+            place(holder,base,len(modes))
         elif idx==3:
-            duplicate(poses[0],base,3)
+            duplicate(poses[0],base,len(modes))
         else:
-            for no,mode in enumerate(MODES):
+            for no,mode in enumerate(modes):
                 offset=base+no
                 if idx==0:
                     place(holder,offset,1,label="持枪"+mode)
@@ -305,13 +338,25 @@ def actor(outputs):
         ET.indent(holder, space="  ", level=4)
         rows=ET.tostring(holder,encoding="unicode").split("<frames>",1)[1].split("</frames>",1)[0].rstrip()
         additions.append(rows)
-    stage(outputs, path, splice_frames(text, source, additions, base, bool(found)))
+    stage(outputs, path, splice_frames(text, source, additions, base, bool(found), len(modes)))
 
 
 def build(hero=None):
     outputs = {}
     ref=LIB.parent/"DOMDocument.xml"
     text=ref.read_text("utf8")
+    # Unified dual is built separately from CFN107-双枪, which now owns the
+    # bind. The former split lower-body source layers no longer exist.
+    if any(l.get("name")=="man" for l in layers(ACTOR/"主角-牛仔.xml")):
+        doc=ET.fromstring(ref.read_bytes(),PARSER)
+        for stem in ("CFN107-手枪","CFN107-手枪2","CFN107-双枪","CFN107-持枪下身","双枪动作模板"):
+            symbol="主角模板牛仔/动作/"+stem
+            includes=[e for e in doc.iter(N+"Include") if e.get("href")==symbol+".xml"]
+            item=ET.fromstring((LIB/(symbol+".xml")).read_bytes(),PARSER)
+            if len(includes)!=1 or item.get("name")!=symbol or item.get("itemID")!=includes[0].get("itemID"):
+                raise ValueError("牛仔实例与库 Include 身份不一致 " + symbol)
+        actor(outputs, unified=True)
+        return outputs
     text=re.sub(r'(?m)^ *<Include href="主角模板牛仔/动作/CFN107-(手枪2?|双枪|持枪下身)\.xml"[^>]*/>\n','',text)
     anchor='          <Include href="主角模板牛仔/动作/手枪上身.xml"'
     if text.count(anchor)!=1:
@@ -329,7 +374,7 @@ def build(hero=None):
 def main():
     outputs = build()
     changed = [p for p, content in outputs.items() if not p.exists() or p.read_bytes() != content]
-    print("cowboy pistol XFL, 3 modes, updated:", [p.name for p in changed])
+    print("cowboy pistol XFL, updated:", [p.name for p in changed])
     if not args.check:
         for p in changed:
             p.write_bytes(outputs[p])

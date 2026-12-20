@@ -196,8 +196,8 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyDualGunRig {
         _bindLy = bb.b * LEFT_MT_X  + bb.d * LEFT_MT_Y  + bb.ty;
 
         _arms = [
-            makeArm(1, 2, 0), // nearUpper, nearFore, nearHand
-            makeArm(8, 7, 6)  // farUpper,  farFore,  farHand
+            makeArm(1, 2, 0, 1), // nearUpper, nearFore, nearHand
+            makeArm(8, 7, 6, 1)  // farUpper,  farFore,  farHand
         ];
 
         var recoilProfile:Object = {kickBack:1.6, kickPitch:-2, maxBack:4.5, maxPitch:7, spring:0.28, damping:0.5};
@@ -274,7 +274,7 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyDualGunRig {
         applyPose();
     }
 
-    private function makeArm(upperIndex:Number, foreIndex:Number, handIndex:Number):Object {
+    private function makeArm(upperIndex:Number, foreIndex:Number, handIndex:Number, defaultBend:Number):Object {
         var upper:Matrix = _bind[upperIndex];
         var fore:Matrix = _bind[foreIndex];
         var hand:Matrix = _bind[handIndex];
@@ -282,12 +282,15 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyDualGunRig {
         var uy:Number = fore.ty - upper.ty;
         var lx:Number = hand.tx - fore.tx;
         var ly:Number = hand.ty - fore.ty;
+        var u:Number = Math.sqrt(ux * ux + uy * uy);
+        var v:Number = Math.sqrt(lx * lx + ly * ly);
+        var cross:Number = uy * lx - ux * ly;
         return {
             sx:upper.tx, sy:upper.ty, wx:hand.tx, wy:hand.ty,
-            upper:Math.sqrt(ux * ux + uy * uy), lower:Math.sqrt(lx * lx + ly * ly),
+            upper:u, lower:v,
             upperAngle:Math.atan2(uy, ux), lowerAngle:Math.atan2(ly, lx),
             // (肩→腕) × (肩→肘) 决定肘侧，与 GunPoseMath.solveTwoBone 及 CowboyLongGunRig 一致
-            bend:(uy * lx - ux * ly < 0) ? -1 : 1,
+            bend:Math.abs(cross) <= u * v * 0.01 ? defaultBend : (cross < 0 ? -1 : 1),
             upperIndex:upperIndex, foreIndex:foreIndex, handIndex:handIndex,
             solution:{}, target:{}, angle:0
         };
@@ -394,6 +397,17 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyDualGunRig {
         if (hand == 0 && remMain <= 0) hand = 1;
         else if (hand == 1 && remSub <= 0) hand = 0;
 
+        // 单扳机只在本次仍有实弹和有效瞄线的手之间选择。键盘沿用原交替节拍。
+        // 真正提交前 ShootCore 仍须重新准备姿态并核对这一手的枪口。
+        if (!_owner.动作A && _owner.__tacticalAimSession != null) {
+            if (hand == 0 && _basis.plan == null) {
+                if (remSub <= 0 || _basis.second.plan == null) return;
+                hand = 1;
+            } else if (hand == 1 && _basis.second.plan == null) {
+                if (remMain <= 0 || _basis.plan == null) return;
+                hand = 0;
+            }
+        }
         var params:Object = (hand == 0) ? ShootCore.primaryParams : ShootCore.cowboySecondaryParams;
         var slot:String   = (hand == 0) ? "手枪" : "手枪2";
         var intervalMs:Number = resolveAltFireIntervalMs(_bodyState, _bodyFrame);
@@ -675,6 +689,7 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyDualGunRig {
             basis.boreOffset = (bx * (my - _arms[i].sy) - by * (mx - _arms[i].sx)) / norm;
             basis.bindBoreAngle = Math.atan2(by, bx);
             basis.lengthAlong = (bx * (mx - _arms[i].sx) + by * (my - _arms[i].sy)) / norm;
+            basis.recoilBack = _recoil[i].back;
             basis.item = _owner[slot];
             basis.valid = true;
         }
@@ -717,10 +732,18 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyDualGunRig {
             && stagePart(gunIdx, sx, sy, sx + dx, sy + dy, angle);
     }
 
-    private function commitPose():Void {
+    // _write 同时是过渡起点。失败时恢复整套已提交矩阵，禁用两路旧开火许可。
+    private function rejectPose():Void {
+        _transition.restore();
+        _basis.valid = _basis.second.valid = false;
+        _probe.ready = false;
+        _probe.rejected++;
+    }
+
+    private function commitPose():Boolean {
         var body:MovieClip = _man.身体;
         var head:MovieClip = _man.头;
-        _transition.apply();
+        if (!_transition.apply()) return false;
         if (body != undefined) body.transform.matrix = _bodyPose;
         if (head != undefined) head.transform.matrix = _headPose;
         for (var i:Number = 0; i < PART_NAMES.length; i++) {
@@ -729,6 +752,7 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyDualGunRig {
             if (mc != undefined && mc._parent === _man) mc.transform.matrix = _write[i];
         }
         _probe.ready = true;
+        return true;
     }
 
     private function renderReload(rdx:Number, rdy:Number, ldx:Number, ldy:Number):Boolean {
@@ -756,7 +780,7 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyDualGunRig {
         }
         copyMatrix(_bodyPose, _bodyBind);
         copyMatrix(_headPose, _headBind);
-        _transition.sampleReload(_reload.elapsed);
+        if (!_transition.sampleReload(_reload.elapsed)) return false;
         if (_man.身体 != undefined) _man.身体.transform.matrix = _bodyPose;
         if (_man.头 != undefined) _man.头.transform.matrix = _headPose;
         for (i = 0; i < PART_NAMES.length; i++) {
@@ -802,14 +826,12 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyDualGunRig {
             _basis.valid = false;
             if (_basis.second != null) _basis.second.valid = false;
             _probe.ready = false;
-            renderReload(rdx, rdy, ldx, ldy);
+            if (!renderReload(rdx, rdy, ldx, ldy)) rejectPose();
             return;
         }
 
         if (!bindCurrentParts(rdx, rdy, ldx, ldy)) {
-            _basis.valid = false;
-            _probe.ready = false;
-            _probe.rejected++;
+            rejectPose();
             return;
         }
 
@@ -817,29 +839,31 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyDualGunRig {
         copyMatrix(_headPose, _headBind);
 
         var frame:Number = Number(_root.帧计时器.当前帧数);
-        var sampled:Number = TacticalAimController.sampleAngle(_owner, _man, "手枪");
+        TacticalAimController.sampleAngle(_owner, _man, "手枪");
         var fighting:Boolean = _basis.preparing === true || _burstActive || isTriggerHeld()
             || (frame - _lastFireFrame <= POST_FIRE_HOLD_FRAMES);
 
         if (_transition.begin(frame, _owner, fighting)) {
             var lift:Number = -0.85 * _transition.breath;
             if (!relaxArm(0, 1.45, rdx, rdy + lift) || !relaxArm(1, 1.07, ldx, ldy + lift)) {
-                _probe.rejected++;
+                rejectPose();
                 return;
             }
-            commitPose();
+            if (!commitPose()) { rejectPose(); return; }
             _basis.appliedAngle = 0;
             _basis.second.appliedAngle = 0;
             return;
         }
 
         // 未开火的跑步态：自然垂臂持枪随双肩律动；按下射击/目镜左键立即切回 IK 瞄准
-        if (_bodyState == "双枪跑" && !fighting && isNaN(sampled)) {
+        var first:Object = _basis.plan != null ? _basis.plan : _basis.displayPlan;
+        var second:Object = _basis.second.plan != null ? _basis.second.plan : _basis.second.displayPlan;
+        if (_bodyState == "双枪跑" && !fighting && first == null && second == null) {
             if (!relaxArm(0, 1.25, rdx, rdy) || !relaxArm(1, 0.95, ldx, ldy)) {
-                _probe.rejected++;
+                rejectPose();
                 return;
             }
-            commitPose();
+            if (!commitPose()) { rejectPose(); return; }
             _basis.appliedAngle = 0;
             _basis.second.appliedAngle = 0;
             return;
@@ -847,9 +871,7 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyDualGunRig {
 
         var mainAngle:Number = _angles[0];
         var subAngle:Number = _angles[1];
-        if ((sampled - sampled) == 0) mainAngle = sampled;
-        var first:Object = _basis.plan;
-        var second:Object = _basis.second.plan;
+        if (first != null) mainAngle = first.angle;
         if (second != null) subAngle = second.angle;
         if (first == null) {
             if (mainAngle < _basis.minAngle) mainAngle = _basis.minAngle;
@@ -887,25 +909,21 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyDualGunRig {
         far.target.wx  += bx1; far.target.wy  += by1;
 
         if (!solveArm(0) || !solveArm(1)) {
-            _basis.valid = false;
-            _probe.ready = false;
-            _probe.rejected++;
+            rejectPose();
             return;
         }
 
         if (!stagePart(3, near.sx, near.sy, near.sx - back0 * Math.cos(a0) + rdx + bx0, near.sy - back0 * Math.sin(a0) + rdy + by0, a0)
                 || !stagePart(9, far.sx, far.sy, far.sx - back1 * Math.cos(a1) + ldx + bx1, far.sy - back1 * Math.sin(a1) + ldy + by1, a1)) {
-            _basis.valid = false;
-            _probe.ready = false;
-            _probe.rejected++;
+            rejectPose();
             return;
         }
 
+        if (!commitPose()) { rejectPose(); return; }
         _basis.appliedAngle = a0 / rad;
         _basis.second.appliedAngle = a1 / rad;
         _basis.reachShiftX = 0;
         _basis.reachShiftY = 0;
-        commitPose();
         _probe.solves++;
     }
 }

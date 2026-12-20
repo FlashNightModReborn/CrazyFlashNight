@@ -1,0 +1,468 @@
+{
+  "workOrder": "CFN-512-PRO",
+  "date": "2026-12-20",
+  "sourceBaseline": "f5a8d59f94c05a964afb8fada93aa70bace48e8c",
+  "treeBaseline": "092ee583f66b01d7bfd6ff80913d33a37727ad2a",
+  "candidateBranch": "codex/cfn-512-pro-p0p1-20261220",
+  "scope": {
+    "P0": "implemented",
+    "P1": "implemented",
+    "P2": "discussion only; no behavior changes"
+  },
+  "environment": {
+    "node": "v24.24.0",
+    "python": "3.12.16",
+    "runtime": "Linux source executor; no CS6/AVM1/FP20"
+  },
+  "tests": [
+    {
+      "test": "persistent-tests.js",
+      "passed": true,
+      "cases": 13,
+      "checks": 778,
+      "negativeControls": 4,
+      "logSha256": "4e4b76f73ab8001091d0a1d01974f585254adb23a545a34ef469d15cad1a7ea6",
+      "baselineOriginalPassed": true
+    },
+    {
+      "test": "rig-tests.js",
+      "passed": true,
+      "cases": 15,
+      "checks": 476,
+      "negativeControls": 5,
+      "logSha256": "4b6b6568383349bc516e78870eed8198a4a22a6e65af55d16d92144b4249d61d",
+      "baselineOriginalPassed": true
+    },
+    {
+      "test": "test-aim-rig-integration.js",
+      "passed": true,
+      "cases": 56,
+      "checks": 201680,
+      "negativeControls": 0,
+      "logSha256": "104c1464d136c07b189379ca74303bd5e9f224a229d83eb6c580424ef2e921d4",
+      "baselineOriginalPassed": true
+    },
+    {
+      "test": "reload-tests.js",
+      "passed": true,
+      "cases": 11,
+      "checks": 3290,
+      "negativeControls": 0,
+      "logSha256": "98a4b691c5a4fe380230784158f1e2a639ec5a57b1bc9a7bf986fa6fab02d0fc",
+      "baselineOriginalPassed": true
+    },
+    {
+      "test": "test-tactical-fire.js",
+      "passed": true,
+      "cases": 50,
+      "checks": 3747,
+      "negativeControls": 5,
+      "logSha256": "d1161899f3b7459461196ba7410872b9bc0026f8d23ddec33faf2fd9982f551f",
+      "baselineOriginalPassed": true
+    },
+    {
+      "test": "test-world-aim.js",
+      "passed": true,
+      "cases": 17,
+      "checks": null,
+      "negativeControls": 4,
+      "logSha256": "0c18bc22704a7a0fa3e74b581f2e1f8be9be0783166f8d138a5589b7c319acaf",
+      "baselineOriginalPassed": true
+    },
+    {
+      "test": "test-512-joints.js",
+      "passed": true,
+      "cases": 45,
+      "checks": 3538,
+      "negativeControls": 0,
+      "logSha256": "9327812f14fc25bfee99e731999a0f971470869053e9aed6b5665ff91761f9d8",
+      "baselineFailedCases": 34,
+      "baselineCases": 45,
+      "baselineChecks": 1021
+    },
+    {
+      "test": "test-512-transition.js",
+      "passed": true,
+      "cases": 41,
+      "checks": 608,
+      "negativeControls": 0,
+      "logSha256": "b87a32a19229c53a76060595c17eae30ca72c163fe50460d9ccfcaf7b2d29ae6",
+      "baselineFailedCases": 33,
+      "baselineCases": 41,
+      "baselineChecks": 504
+    },
+    {
+      "test": "test-512-aim.js",
+      "passed": true,
+      "cases": 23,
+      "checks": 57934,
+      "negativeControls": 0,
+      "logSha256": "7c0883eea63de88cb139dc2710f44530be49667f291c1e3fe12f45b171d4a2aa",
+      "baselineFailedCases": 13,
+      "baselineCases": 23,
+      "baselineChecks": 52971
+    },
+    {
+      "test": "test-512-native-source.js",
+      "passed": true,
+      "cases": 15,
+      "checks": 403,
+      "negativeControls": 0,
+      "logSha256": "a8214e3d21129eef8427081f10623be82fd867a1287e0c14a9262fdfae168130",
+      "baselineFailedCases": 15,
+      "baselineCases": 15,
+      "baselineChecks": 403
+    }
+  ],
+  "sourcePreflight": {
+    "suite": "cfn107-changed-as2-preflight",
+    "baseline": "f5a8d59f94c05a964afb8fada93aa70bace48e8c",
+    "files": 6,
+    "bridgeSelfChecks": 9,
+    "passed": true,
+    "failed": 0,
+    "rows": [
+      {
+        "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/CowboyLongGunRig.as",
+        "ok": true,
+        "error": null
+      },
+      {
+        "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/GunPoseTransition.as",
+        "ok": true,
+        "error": null
+      },
+      {
+        "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/PersistentGunNativeTest.as",
+        "ok": true,
+        "error": null
+      },
+      {
+        "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/PersistentGunRig.as",
+        "ok": true,
+        "error": null
+      },
+      {
+        "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/TacticalAimController.as",
+        "ok": true,
+        "error": null
+      },
+      {
+        "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/tests/GunPoseContractTest.as",
+        "ok": true,
+        "error": null
+      }
+    ],
+    "evidence": "BOM and whole-file JS shape after existing AS2 declaration erasure; not CS6 compilation"
+  },
+  "moduleOwnership": {
+    "PersistentGunRig": [
+      "shared"
+    ],
+    "GunPoseTransition": [
+      "shared"
+    ],
+    "TacticalAimController": [
+      "shared"
+    ],
+    "CowboyLongGunRig": [
+      "shared"
+    ]
+  },
+  "inputs": [
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/CowboyLongGunRig.as",
+      "bytes": 37883,
+      "sha256": "3fedbc3c7145c2cb92d285988940e3d3d28ad34c7abd28b80118ded33a510ed0",
+      "gitBlob": "6be28db242befd789debe81b3578b9af093c7c98"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/GunPoseTransition.as",
+      "bytes": 19710,
+      "sha256": "d4ec364cb5408cea7b789b47a1838b81b049df78e23fec87c683c4a564578f21",
+      "gitBlob": "c90100d1355a87fefe3fba9bc487b49fb8558430"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/PersistentGunNativeTest.as",
+      "bytes": 29274,
+      "sha256": "8eb94e312f13c67db44f762d7e16c99898e45ef62600048c7ecc7908c2972f60",
+      "gitBlob": "13eef0bda435efa7f85b7b972a9e337510c42bb3"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/PersistentGunRig.as",
+      "bytes": 29724,
+      "sha256": "a66d99fcbca7d41edf06c25781ef3ce75ba770281c9e5586fed4ce4102e1b8fd",
+      "gitBlob": "ee55a4fc1843b419b5240cbf1faf55f4528dde3d"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/TacticalAimController.as",
+      "bytes": 32557,
+      "sha256": "9497cbb9f40a42a37d0809607bc70f7ca85ef8e90dced157824a2753b7f0f26b",
+      "gitBlob": "573fe54c57ded3fc4241da528e9f791b08403314"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/tests/GunPoseContractTest.as",
+      "bytes": 15419,
+      "sha256": "2b4dbf4b298d3801218eb286fac4cf32d24392bef73106f8dca21c79dfdca55d",
+      "gitBlob": "943300ad30fcec94da794cb687e8e77f07f1c948"
+    },
+    {
+      "path": "tools/cfn-107/issue512-source.js",
+      "bytes": 1285,
+      "sha256": "1133ad74ccfde88306bbbc34e8583f936e2791c2c41816ba5e84c54e35f463c5",
+      "gitBlob": "a9e67c5148c93c133eaae3c9008cbc69a6b106d1"
+    },
+    {
+      "path": "tools/cfn-107/persistent-tests.js",
+      "bytes": 24533,
+      "sha256": "b7d14af98884dfd1bbba1038b50d9091fa63eded83381ebc1efe77230a22aa8b",
+      "gitBlob": "d6f39b571ac7886bfb8f09d3db07b7df2addb660"
+    },
+    {
+      "path": "tools/cfn-107/rig-tests.js",
+      "bytes": 23700,
+      "sha256": "52c67a3ad497922b9455e5c50e78d74dab526b7d72a01d87481acbc39b202525",
+      "gitBlob": "4db0a0a929799bb472aeb176f8dcd08277fb804d"
+    },
+    {
+      "path": "tools/cfn-107/source-preflight.js",
+      "bytes": 3120,
+      "sha256": "3144460fdfe7ab2eff5369c32e050963a2f52d0251e9b6774f9acb040cabb2ea",
+      "gitBlob": "b0d11167f2303cb0a680ac3a4c3e30c6561c2cb0"
+    },
+    {
+      "path": "tools/cfn-107/test-512-aim.js",
+      "bytes": 16598,
+      "sha256": "868e360333619e59310ee2983051db233672743d9669b40a196769b7f3a012cd",
+      "gitBlob": "c702d88e051be3d6e3cd8ac033a4e187938599d7"
+    },
+    {
+      "path": "tools/cfn-107/test-512-joints.js",
+      "bytes": 11796,
+      "sha256": "8242e941bd54c4da8a51392ac2191ddc8d1032812e8c16eeca6398d171cf7ec5",
+      "gitBlob": "8eb5f634549e42be4896e08d57d3c58c5ed4107d"
+    },
+    {
+      "path": "tools/cfn-107/test-512-native-source.js",
+      "bytes": 2345,
+      "sha256": "b039a700f5066225555caf69ed0b0d9e8b7a8b923d0fc8f3c3b09cdd0542f00e",
+      "gitBlob": "15316a0318ce9801d15a290c8b735b5611514310"
+    },
+    {
+      "path": "tools/cfn-107/test-512-transition.js",
+      "bytes": 15203,
+      "sha256": "ad91ca4422480ed2defb4c2f4885893057a3287492e5739fc42537606a10fead",
+      "gitBlob": "0a4b18be83b78cd79031e945923b70385f1444d8"
+    },
+    {
+      "path": "tools/cfn-107/test-aim-rig-integration.js",
+      "bytes": 26289,
+      "sha256": "64f1d09d90f41252699aa2c42b9d9216be714c9d1d7d0fcb9ea491664b3e4085",
+      "gitBlob": "c1fba0c0c041ab0d5f38d268447b23575d16e9b9"
+    },
+    {
+      "path": "tools/cfn-107/test-tactical-fire.js",
+      "bytes": 45354,
+      "sha256": "af31dd1bb06e6d79f5f374f44c654ec8bf800cc55ebb1041605c1f95e64617fa",
+      "gitBlob": "f0908db23e33e83533208b0182be7f624eac43a4"
+    }
+  ],
+  "evidenceBoundaries": [
+    "Production AS2 method bodies with explicit Matrix/MovieClip/Host and ammo/bullet ports.",
+    "New native assertion bodies smoked in Node; native suites not executed.",
+    "All full original suites passed on frozen production with their original assertions.",
+    "Cowboy unreachable-core oracle deliberately tightened from ready=true to whole-pose retain + fire revocation + immediate recovery."
+  ],
+  "nativePending": [
+    "Fresh CS6 0 errors / 0 warnings for affected targets and consistent three-module closure",
+    "SWF readback and exact artifact identity",
+    "Native suite traces with zero failures",
+    "Isolated game keyboard/mouse, visual frame-by-frame acceptance and FP20 allocation/frame-time comparison"
+  ],
+  "targetedReports": {
+    "joints": {
+      "baselineCases": 45,
+      "baselineFailures": 34,
+      "candidateCases": 45,
+      "candidateChecks": 3538,
+      "candidateFailures": 0,
+      "baselineReportSha256": "3b587bc3f5dbe644ebc115e4c3643503adef5b729d98bd09bf7a998431723fd4",
+      "candidateReportSha256": "9327812f14fc25bfee99e731999a0f971470869053e9aed6b5665ff91761f9d8"
+    },
+    "transition": {
+      "baselineCases": 41,
+      "baselineFailures": 33,
+      "candidateCases": 41,
+      "candidateChecks": 608,
+      "candidateFailures": 0,
+      "baselineReportSha256": "c2b5a3bc3fc7a6e52042bd0815c3c1b88dee78a21e330cfd36104d82d263578e",
+      "candidateReportSha256": "b87a32a19229c53a76060595c17eae30ca72c163fe50460d9ccfcaf7b2d29ae6"
+    },
+    "aim": {
+      "baselineCases": 23,
+      "baselineFailures": 13,
+      "candidateCases": 23,
+      "candidateChecks": 57934,
+      "candidateFailures": 0,
+      "baselineReportSha256": "e9e75d9118a46809972ffae5216fa028baab62ab9aa549204896d7e3df0ac0d0",
+      "candidateReportSha256": "7c0883eea63de88cb139dc2710f44530be49667f291c1e3fe12f45b171d4a2aa"
+    },
+    "native-source": {
+      "baselineCases": 15,
+      "baselineFailures": 15,
+      "candidateCases": 15,
+      "candidateChecks": 403,
+      "candidateFailures": 0,
+      "baselineReportSha256": "7a839a6380a41d1baeb3c536aec8f2d39951ba5c56ea80d1c54f569df80a14e1",
+      "candidateReportSha256": "a8214e3d21129eef8427081f10623be82fd867a1287e0c14a9262fdfae168130"
+    }
+  },
+  "closeAimMetrics": {
+    "rightBackward": {
+      "subAngle": 39.182908911769346,
+      "displayAngle": 39.182908911769346,
+      "subPlan": false,
+      "fire": [
+        false,
+        false
+      ],
+      "reason": "mouse-corridor",
+      "delta": 32.30346260571424
+    },
+    "rightTrack-90": {
+      "maxGunStep": 0.6170117252758026,
+      "invalid": 148,
+      "valid": 250
+    },
+    "rightTrack-105": {
+      "maxGunStep": 0.25449231839013475,
+      "invalid": 148,
+      "valid": 250
+    },
+    "rightVerticalLoops": {
+      "samples": 4660,
+      "invalid": 3086,
+      "maxGunStep": 2.800694697862582
+    },
+    "rightCloseLower": {
+      "totalGunTurn": 31.304651359822003,
+      "maxGunStep": 3.7303787358069327
+    },
+    "rightIsolated": {
+      "x": 54,
+      "main": -7.269504114666802,
+      "sub": 5.893878028989093,
+      "starts": [
+        1,
+        0
+      ]
+    },
+    "rightLegalSteep": {
+      "subAngle": 102.30613225230513,
+      "fire": [
+        true,
+        true
+      ]
+    },
+    "leftBackward": {
+      "subAngle": 39.182908911769346,
+      "displayAngle": 39.182908911769346,
+      "subPlan": false,
+      "fire": [
+        false,
+        false
+      ],
+      "reason": "mouse-corridor",
+      "delta": 32.30346260571424
+    },
+    "leftTrack-90": {
+      "maxGunStep": 0.6170117252758026,
+      "invalid": 148,
+      "valid": 250
+    },
+    "leftTrack-105": {
+      "maxGunStep": 0.25449231839013475,
+      "invalid": 148,
+      "valid": 250
+    },
+    "leftVerticalLoops": {
+      "samples": 4660,
+      "invalid": 3086,
+      "maxGunStep": 2.800694697862582
+    },
+    "leftCloseLower": {
+      "totalGunTurn": 31.304651359822003,
+      "maxGunStep": 3.7303787358069327
+    },
+    "leftIsolated": {
+      "x": 54,
+      "main": -7.269504114666802,
+      "sub": 5.893878028989093,
+      "starts": [
+        1,
+        0
+      ]
+    },
+    "leftLegalSteep": {
+      "subAngle": 102.30613225230513,
+      "fire": [
+        true,
+        true
+      ]
+    },
+    "mixedInput": {
+      "samples": 1086,
+      "maxError": 1.8797583970081345e-13
+    },
+    "anchorDomain": {
+      "checked": 48,
+      "closestForwardWorldX": -33.25083048215488
+    },
+    "fireCore": {
+      "main": 1,
+      "sub": 1,
+      "emissions": 2
+    },
+    "heroRightCircle": {
+      "samples": 4344,
+      "maxError": 1.8797583970081345e-13
+    },
+    "heroLeftCircle": {
+      "samples": 4344,
+      "maxError": 1.8797583970081345e-13
+    },
+    "cowboyRightCircle": {
+      "samples": 4344,
+      "maxError": 1.8945634331904657e-13
+    },
+    "cowboyLeftCircle": {
+      "samples": 4344,
+      "maxError": 1.8945634331904657e-13
+    }
+  },
+  "documentation": {
+    "changedDocumentLinks": {
+      "scope": "Changed CFN-512 documents only, using repository validator functions",
+      "passed": true,
+      "rows": [
+        {
+          "path": "docs/reports/CFN-512/README.md",
+          "links": 4,
+          "issues": []
+        },
+        {
+          "path": "docs/reports/CFN-512/NATIVE_HANDOFF.md",
+          "links": 5,
+          "issues": []
+        }
+      ]
+    },
+    "fullDocOnlyGate": {
+      "command": "node tools/validate-doc-governance.js --doc-only",
+      "passed": true,
+      "warnings": 12,
+      "logSha256": "0d5149b38885df22c792e44da7167e2b7b65bd0af0c8671c11ccd56d811bbf20",
+      "scope": "Repository doc-only gate; Launcher/equipment production reconciliations explicitly skipped by existing flag."
+    }
+  }
+}

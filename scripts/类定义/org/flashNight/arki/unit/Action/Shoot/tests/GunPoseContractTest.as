@@ -155,6 +155,57 @@ class org.flashNight.arki.unit.Action.Shoot.tests.GunPoseContractTest {
         unit.removeMovieClip();
         unit=null;
     }
+    // Execute the production binding and solve methods against the authored
+    // profile. Length-only checks accept both circle intersections (#512).
+    private static function bindingSides():Void {
+        var api:Object=org.flashNight.arki.unit.Action.Shoot.PersistentGunRig;
+        var profiles:Object=org.flashNight.arki.unit.Action.Shoot.PlayerGunPoseProfile;
+        var modes:Array=["长枪","手枪","手枪2","双枪"];
+        var labels:Array=["near","far"];
+        for (var mode:Number=0;mode<modes.length;mode++) {
+            var profile:Object=profiles.get(modes[mode]);
+            var receiver:Object={_mode:modes[mode],_bind:[],_write:[],_index:{},_arms:[],
+                _basis:{plan:null,second:{plan:null}}};
+            receiver.stagePart=api.prototype.stagePart;
+            for (var i:Number=0;i<profile.names.length;i++) {
+                var row:Array=profile.bind[i];
+                receiver._index[profile.names[i]]=i;
+                receiver._bind.push(new Matrix(row[0],row[1],row[2],row[3],row[4],row[5]));
+                receiver._write.push(new Matrix());
+            }
+            for (var hand:Number=0;hand<2;hand++) {
+                receiver._arms.push(api.prototype.makeArm.call(receiver,labels[hand]+"Upper",
+                    labels[hand]+"Fore",labels[hand]+"Hand",1));
+            }
+            for (var input:Number=0;input<2;input++) {
+                receiver._basis.plan=input==0 ? null : {};
+                receiver._basis.second.plan=receiver._basis.plan;
+                for (hand=0;hand<2;hand++) {
+                    var arm:Object=receiver._arms[hand];
+                    api.prototype.targetArm.call(receiver,hand,0,0,0,0,arm.sx,arm.sy);
+                    check(api.prototype.solveArm.call(receiver,hand,0,0),"binding solve "+modes[mode]+"/"+hand+"/"+input);
+                    var ids:Array=[arm.upperIndex,arm.foreIndex,arm.handIndex];
+                    for (i=0;i<3;i++) {
+                        var authored:Matrix=receiver._bind[ids[i]];
+                        var solved:Matrix=receiver._write[ids[i]];
+                        check(near(solved.tx,authored.tx)&&near(solved.ty,authored.ty),
+                            "real shoulder/elbow/wrist "+modes[mode]+"/"+hand+"/"+i+"/"+input);
+                    }
+                    var shoulder:Matrix=receiver._write[arm.upperIndex];
+                    var elbow:Matrix=receiver._write[arm.foreIndex];
+                    var wrist:Matrix=receiver._write[arm.handIndex];
+                    var side:Number=(wrist.tx-shoulder.tx)*(elbow.ty-shoulder.ty)
+                        -(wrist.ty-shoulder.ty)*(elbow.tx-shoulder.tx);
+                    check(side*arm.bend>0,"binding side independent of plan "+modes[mode]+"/"+hand);
+                }
+            }
+        }
+        // Reused output must not masquerade as a new solution after failure.
+        var out:Object={};
+        check(GunPoseMath.solveTwoBone(out,0,0,12,4,10,8,1)&&out.valid,"prime reusable solution");
+        check(!GunPoseMath.solveTwoBone(out,0,0,12,4,0,8,1)&&!out.valid,"zero-length invalidates output");
+        check(!GunPoseMath.solveTwoBone(out,0,0,Infinity,4,10,8,1)&&!out.valid,"nonfinite invalidates output");
+    }
     private static function manualDepth():Void {
         var dot:MovieClip=_root.createEmptyMovieClip("__cfn107Depth",_root.getNextHighestDepth());
         try {
@@ -195,7 +246,7 @@ class org.flashNight.arki.unit.Action.Shoot.tests.GunPoseContractTest {
         _root.主角函数={};
         _root.主角函数.清理射击任务=function(owner:Object, keep:Boolean):Void {GunPoseContractTest.cleanups++;};
         try {
-            mathAndRecoil();manualDepth();nativeOwner();
+            mathAndRecoil();bindingSides();manualDepth();nativeOwner();
             check(CowboyDualGunRig.chooseLeadHand(6,6)==0,"equal ammo leads main hand");
             check(CowboyDualGunRig.chooseLeadHand(4,6)==1,"fuller sub hand leads");
             check(CowboyDualGunRig.chooseLeadHand(5,3)==0,"fuller main hand leads");

@@ -7,8 +7,8 @@ const BASE='scripts/类定义/org/flashNight/';
 let checks=0;const cases=[];
 const ok=(v,m)=>{checks++;assert.ok(v,m);};
 const eq=(a,b,m)=>{checks++;assert.deepEqual(a,b,m);};
-function setup(kind,mirror){
- const e=(kind==='cowboy'?cowboy:persistent).environment(),{c,rt}=e;
+function setup(kind,mirror,mutant){
+ const e=(kind==='cowboy'?cowboy:persistent).environment(mutant),{c,rt}=e;
  if(kind==='cowboy')rt.load(BASE+'arki/unit/Action/Shoot/GunRigPolicy.as');
  for(const f of ['arki/scene/StageReturnFlow.as','arki/unit/UnitUtil.as','arki/unit/Action/Shoot/TacticalAimController.as'])rt.load(BASE+f);
  const world=e.clip('gameworld',null);c._root.gameworld=world;world.__combatAdmitted=true;
@@ -25,8 +25,8 @@ function setup(kind,mirror){
  c.TacticalAimController.begin(u);
  return {e,c,f,u,m,world,pose(){m.prepareStandardShotPose('射击');}};
 }
-function equippedRifle(kind,mirror){
- const e=setup(kind,mirror),{m,u,c,world}=e,holder=m.枪.枪,skin=holder.装扮,tip=skin.枪口位置;
+function equippedRifle(kind,mirror,mutant){
+ const e=setup(kind,mirror,mutant),{m,u,c,world}=e,holder=m.枪.枪,skin=holder.装扮,tip=skin.枪口位置;
  const put=(o,x,y)=>{o._x=o._matrix.tx=x;o._y=o._matrix.ty=y;};
  // Local pivots from M4A1 + things0 long gun, and AK47 + cowboy's mirrored 80% skin.
  if(kind==='cowboy')put(tip,223.6,-39.15);else{put(tip,246.95,-37.55);put(holder,44.95,-5.5);}
@@ -37,7 +37,7 @@ function equippedRifle(kind,mirror){
  const xy=(o,x=0,y=0)=>{const p={x,y};o.localToGlobal(p);world.globalToLocal(p);return p;};
  return {...e,aim,b,skin,tip,dir,xy};
 }
-function test(name,fn){const before=checks;fn();cases.push({name,checks:checks-before});}
+function test(name,fn){if(require.main!==module)return;const before=checks;fn();cases.push({name,checks:checks-before});}
 // Compare the displayed shoulder, elbow and wrist against the authored rack in
 // man space. Mirroring the parent must never choose the other elbow locally.
 function armParts(kind,rig,hand){
@@ -199,32 +199,41 @@ function cowboyPistols(c,f,mode){
  m.__gunPoseToken.cowboy=true;
  f.rig=m.__persistentGunRig=new c.PersistentGunRig(f.unit,m,mode,m.__gunPoseToken);
 }
+// Shared real-geometry fixture for focused regression suites. Transport and
+// MovieClip matrices remain explicit ports; no copied production solver here.
+function pistolFixture(mode='双枪',isCowboy=false,mirror=false,mutant){
+ const e=persistent.environment(mutant),{c,rt}=e,r=c._root;
+ for(const file of ['arki/scene/StageReturnFlow.as','arki/unit/UnitUtil.as','arki/unit/Action/Shoot/TacticalAimController.as'])rt.load(BASE+file);
+ const world=e.clip('gameworld',null);r.gameworld=world;world.__combatAdmitted=true;
+ c.ShootCore={isPresentationControlled(){return false;},cleanup(){}};
+ c.TargetCacheManager={getCachedEnemy:()=>[]};
+ const f=e.fixture(mode),u=f.unit,m=f.man,aim=c.TacticalAimController;
+ if(isCowboy)cowboyPistols(c,f,mode);
+ const b=m.__gunAimBasis,dual=mode==='双枪',slots=dual?['手枪','手枪2']:[mode];
+ const put=(o,x,y)=>{o._x=o._matrix.tx=x;o._y=o._matrix.ty=y;};
+ for(let k=0;k<slots.length;k++){
+  const holder=(k?m.枪2:m.枪).枪,skin=holder.装扮;
+  if(isCowboy){put(holder,0,0);put(skin.枪口位置,99.35,-28);}
+  else if(slots[k]==='手枪'){put(holder,28.5,-4.5);put(skin.枪口位置,67.9,-25.2);}
+  else {put(holder,0,0);put(skin.枪口位置,77.5,-23.7);}
+ }
+ const dir=mirror?-1:1;u._parent=world;world.hero=u;u._matrix.a=dir;u._xscale=100*dir;
+ Object.assign(u,{hp:100,Z轴坐标:0,方向:mirror?'左':'右',移动射击:true,自瞄中:false,被动技能:{战术目镜:{启用:true,等级:10}}});
+ const input={x:200*dir,y:-90,turn:2,trigger:0,secondary:0,valid:true,changes:0};
+ u.方向改变=side=>{u.方向=side;u._matrix.a=side==='左'?-1:1;u._xscale=100*u._matrix.a;input.changes++;};
+ c.ServerManager={instance:{sampleWorldAim(owner,w,out){if(!input.valid)return false;Object.assign(out,input);return true;},revokeWorldAim(){}}};
+ r.控制目标=u._name;r.快捷技能栏2='战术目镜';
+ const xy=(o,x=0,y=0)=>{const p={x,y};o.localToGlobal(p);world.globalToLocal(p);return p;};
+ return {e,c,rt,f,u,m,rig:f.rig,world,aim,b,dir,xy,input,pose(){m.prepareStandardShotPose('射击');}};
+}
 // Both hands project to the same pointer through their own transforms.
 for(const isCowboy of [true,false])for(const mode of ['手枪','手枪2','双枪'])for(const mirror of [false,true]){
  test((isCowboy?'cowboy ':'hero ')+mode+' '+(mirror?'left':'right')+' two directions and independent live origins',()=>{
-  const e=persistent.environment(),{c,rt}=e,r=c._root;
-  for(const file of ['arki/scene/StageReturnFlow.as','arki/unit/UnitUtil.as','arki/unit/Action/Shoot/TacticalAimController.as'])rt.load(BASE+file);
-  const world=e.clip('gameworld',null);r.gameworld=world;world.__combatAdmitted=true;
-  c.ShootCore={isPresentationControlled(){return false;},cleanup(){}};
-  c.TargetCacheManager={getCachedEnemy:()=>[]};
-  const f=e.fixture(mode),u=f.unit,m=f.man,aim=c.TacticalAimController;
-  if(isCowboy)cowboyPistols(c,f,mode);
-  const b=m.__gunAimBasis;
+  const {c,f,u,m,aim,b,world,dir,xy,input}=pistolFixture(mode,isCowboy,mirror);
   const dual=mode==='双枪',slots=dual?['手枪','手枪2']:[mode];
-  const put=(o,x,y)=>{o._x=o._matrix.tx=x;o._y=o._matrix.ty=y;};
-  for(let k=0;k<slots.length;k++){
-   const gun=k?m.枪2:m.枪,holder=gun.枪,skin=holder.装扮;
-   if(isCowboy){put(holder,0,0);put(skin.枪口位置,99.35,-28);}
-   else if(slots[k]==='手枪'){put(holder,28.5,-4.5);put(skin.枪口位置,67.9,-25.2);}
-   else {put(holder,0,0);put(skin.枪口位置,77.5,-23.7);}
-  }
-  const dir=mirror?-1:1;u._parent=world;world.hero=u;u._matrix.a=dir;u._xscale=100*dir;
-  Object.assign(u,{hp:100,Z轴坐标:0,方向:mirror?'左':'右',移动射击:true,自瞄中:false,被动技能:{战术目镜:{启用:true,等级:10}}});
   let x=200,y=-90,changes=0;
   u.方向改变=side=>{u.方向=side;u._matrix.a=side==='左'?-1:1;u._xscale=100*u._matrix.a;changes++;};
-  c.ServerManager={instance:{sampleWorldAim(owner,w,out){Object.assign(out,{x,y,turn:2,trigger:1,secondary:dual?1:0});return true;},revokeWorldAim(){}}};
-  r.控制目标=u._name;r.快捷技能栏2='战术目镜';
-  const xy=(o,x=0,y=0)=>{const p={x,y};o.localToGlobal(p);world.globalToLocal(p);return p;};
+  c.ServerManager.instance.sampleWorldAim=(owner,w,out)=>{Object.assign(out,{x,y,turn:2,trigger:1,secondary:dual?1:0});return true;};
   let misses=0,max=0,worst;
   for(const distance of [130,260,510])for(const walking of [false,true])for(const kick of [0,isCowboy?4.5:15]){
    const before=changes;
@@ -417,5 +426,7 @@ for(const kind of ['hero','cowboy'])for(const mode of ['长枪','手枪','手枪
  });
 }
 
-console.log(JSON.stringify({suite:'cfn107-real-aim-rig-integration',passed:true,cases,checks,
+if(require.main===module)console.log(JSON.stringify({suite:'cfn107-real-aim-rig-integration',passed:true,cases,checks,
  evidence:'Real Cowboy/Persistent/GunPoseMath/TacticalAimController bodies; explicit display and Host ports, not AVM1'}));
+
+module.exports={setup,equippedRifle,cowboyPistols,pistolFixture,armParts,elbowSide};
