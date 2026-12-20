@@ -139,6 +139,11 @@
     background:color-mix(in srgb,var(--npcshop-accent,var(--wb-semantic-warning)) 11%,transparent);
     box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--npcshop-accent,var(--wb-semantic-warning)) 20%,transparent);
 }
+.npcshop-catalog-card.npcshop-intent-focused,.npcshop-owned-card.npcshop-intent-focused {
+    border-color:var(--wb-text);
+    box-shadow:0 0 0 1px var(--npcshop-accent,var(--wb-semantic-warning)),
+        inset 0 0 0 1px color-mix(in srgb,var(--wb-text) 45%,transparent);
+}
 .npcshop-catalog-card.npcshop-navigation-focus {
     border-color:var(--wb-role-focus);
     box-shadow:0 0 0 2px color-mix(in srgb,var(--wb-role-focus) 24%,transparent),
@@ -195,18 +200,48 @@
 }
 .npcshop-selection-marker[hidden] { display:none; }
 .npcshop-catalog-card.selected .npcshop-selection-marker,.npcshop-owned-card.selected .npcshop-selection-marker { color:var(--npcshop-light,var(--wb-semantic-warning)); }
-.npcshop-intent-remove {
-    position:absolute; right:3px; top:3px; z-index:4;
-    display:grid; place-items:center; width:18px; height:18px; padding:0;
-    color:var(--wb-role-reject); background:color-mix(in srgb,var(--wb-bg) 92%,transparent);
-    border:1px solid color-mix(in srgb,var(--wb-role-reject) 48%,transparent);
+.npcshop-intent-qty {
+    position:absolute; left:1px; top:1px; z-index:7;
+    max-width:calc(100% - 19px); padding:0 3px;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    border-radius:1px;
+    font:700 10px/13px Consolas,"Microsoft YaHei",monospace;
+    font-variant-numeric:tabular-nums;
+    pointer-events:none;
+}
+.npcshop-intent-qty.is-buy {
+    color:var(--wb-bg);
+    background:var(--npcshop-accent,var(--wb-semantic-warning));
+}
+.npcshop-intent-qty.is-sell {
+    color:var(--wb-bg);
+    background:var(--wb-semantic-success);
+}
+.npcshop-intent-qty[hidden] { display:none; }
+.npcshop-panel button.npcshop-intent-remove {
+    position:absolute; right:2px; top:2px; z-index:8;
+    display:grid; place-items:center;
+    width:16px; height:16px; min-width:0; min-height:0; padding:0;
+    color:var(--wb-role-reject); background:color-mix(in srgb,var(--wb-bg) 94%,transparent);
+    border:1px solid color-mix(in srgb,var(--wb-role-reject) 60%,transparent);
     font:700 12px/1 Consolas,monospace; cursor:pointer;
 }
-.npcshop-intent-remove[hidden] { display:none; }
-.npcshop-intent-remove:hover { color:var(--wb-text); background:var(--wb-role-reject); border-color:var(--wb-role-reject); }
-.item-grid-compact .npcshop-intent-remove { opacity:0; pointer-events:none; transition:opacity var(--wb-motion-micro) var(--wb-ease-standard); }
-.item-grid-compact .selected:hover .npcshop-intent-remove,
-.item-grid-compact .selected:focus-within .npcshop-intent-remove { opacity:1; pointer-events:auto; }
+.npcshop-panel button.npcshop-intent-remove[hidden] { display:none; }
+.npcshop-panel button.npcshop-intent-remove:hover { color:var(--wb-text); background:var(--wb-role-reject); border-color:var(--wb-role-reject); }
+.npcshop-panel .item-grid-compact .npcshop-intent-qty {
+    left:1px; top:1px;
+    max-width:calc(100% - 16px); padding:0 1px;
+    font:700 10px/12px Consolas,"Microsoft YaHei",monospace;
+    letter-spacing:-.05em;
+}
+.npcshop-panel .item-grid-compact button.npcshop-intent-remove {
+    right:1px; top:1px; width:13px; height:13px;
+    min-width:0; min-height:0;
+    font-size:10px; line-height:11px; opacity:1; pointer-events:auto;
+}
+.npcshop-panel .item-grid-compact .selected .balance-weight-badge { display:none; }
+.npcshop-panel .item-grid-compact .item-card-selected .item-card-selection-marker,
+.npcshop-panel .npcshop-owned-grid.item-grid-compact .item-card-selected .item-card-selection-marker { display:none; }
 .npcshop-same-name-btn {
     position:absolute; left:4px; bottom:3px; z-index:3;
     padding:1px 5px; opacity:0; pointer-events:none;
@@ -221,23 +256,78 @@
 .npcshop-same-name-btn:hover { color:var(--wb-bg); background:var(--npcshop-accent,var(--wb-semantic-warning)); }
 .item-grid-compact .npcshop-same-name-btn { display:none; }
 .npcshop-live-trade-bar {
-    display:flex; align-items:center; justify-content:space-between; gap:10px;
-    min-height:42px; padding:5px 12px; box-sizing:border-box;
+    display:flex; align-items:center; justify-content:flex-start; gap:12px;
+    min-height:46px; padding:5px 12px; box-sizing:border-box;
     border-top:1px solid color-mix(in srgb,var(--npcshop-light,var(--wb-semantic-warning)) 26%,var(--wb-line));
     background:color-mix(in srgb,var(--npcshop-dark,var(--wb-bg)) 88%,var(--wb-bg));
 }
-.npcshop-live-trade-summary {
-    display:flex; align-items:center; flex-wrap:wrap; gap:10px; min-width:0;
-    font:11px/1.3 "Microsoft YaHei",sans-serif; color:var(--wb-text);
+.npcshop-live-focus {
+    display:flex; align-items:center; gap:8px; min-width:0; flex:0 1 auto;
 }
-.npcshop-live-hint { color:var(--wb-muted); font-size:11px; }
-.npcshop-live-buy { color:var(--wb-semantic-warning); font-family:Consolas,"Microsoft YaHei",monospace; }
-.npcshop-live-sell { color:var(--wb-semantic-success); font-family:Consolas,"Microsoft YaHei",monospace; }
-.npcshop-live-net { font:700 12px/1.2 Consolas,"Microsoft YaHei",monospace; color:var(--npcshop-light,var(--wb-semantic-warning)); }
+.npcshop-live-focus-body {
+    display:flex; align-items:center; gap:7px; min-width:0;
+}
+.npcshop-live-focus-body[hidden],
+.npcshop-live-hint[hidden],
+.npcshop-live-focus-qty[hidden],
+.npcshop-live-qty-fixed[hidden],
+.npcshop-live-trade-summary[hidden] { display:none; }
+.npcshop-live-focus-kind {
+    flex:0 0 auto; padding:1px 5px; border-radius:2px;
+    font:700 10px/14px "Microsoft YaHei",sans-serif;
+    color:var(--wb-bg); background:var(--npcshop-accent,var(--wb-semantic-warning));
+}
+.npcshop-live-focus-kind.is-sell { background:var(--wb-semantic-success); }
+.npcshop-live-focus-name {
+    max-width:132px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    color:var(--wb-text); font:700 12px/1.25 "Microsoft YaHei",sans-serif;
+}
+.npcshop-live-focus-qty {
+    display:inline-flex; align-items:center; gap:4px; flex:0 0 auto;
+}
+.npcshop-live-qty-slider {
+    -webkit-appearance:none; appearance:none;
+    width:118px; height:18px; margin:0 2px; padding:0;
+    background:transparent; cursor:pointer;
+}
+.npcshop-live-qty-slider:disabled { opacity:.35; cursor:not-allowed; }
+.npcshop-live-qty-slider::-webkit-slider-runnable-track {
+    height:4px; border-radius:2px;
+    background:linear-gradient(90deg,
+        var(--npcshop-accent,var(--wb-semantic-warning)) 0 var(--npcshop-slider-progress,0%),
+        var(--wb-line) var(--npcshop-slider-progress,0%) 100%);
+}
+.npcshop-live-qty-slider::-webkit-slider-thumb {
+    -webkit-appearance:none; appearance:none;
+    width:12px; height:12px; margin-top:-4px; border-radius:2px;
+    border:1px solid var(--wb-text);
+    background:var(--npcshop-accent,var(--wb-semantic-warning));
+}
+.npcshop-live-qty-slider:focus-visible::-webkit-slider-thumb {
+    box-shadow:0 0 0 2px color-mix(in srgb,var(--npcshop-accent,var(--wb-semantic-warning)) 45%,transparent);
+}
+.npcshop-live-qty-cap,
+.npcshop-live-qty-fixed {
+    color:var(--wb-muted); font:600 11px/1 Consolas,"Microsoft YaHei",monospace;
+    white-space:nowrap; font-variant-numeric:tabular-nums;
+}
+.npcshop-live-trade-summary {
+    display:flex; align-items:center; flex-wrap:nowrap; gap:10px;
+    min-width:0; margin-right:auto; padding:0 20px 0 8px;
+    border-left:1px solid color-mix(in srgb,var(--wb-line) 75%,transparent);
+    font:11px/1.3 "Microsoft YaHei",sans-serif; color:var(--wb-text);
+    white-space:nowrap;
+}
+.npcshop-live-hint { color:var(--wb-muted); font-size:11px; white-space:nowrap; }
+.npcshop-live-buy { color:var(--wb-semantic-warning); font-family:Consolas,"Microsoft YaHei",monospace; font-variant-numeric:tabular-nums; }
+.npcshop-live-sell { color:var(--wb-semantic-success); font-family:Consolas,"Microsoft YaHei",monospace; font-variant-numeric:tabular-nums; }
+.npcshop-live-net { font:700 12px/1.2 Consolas,"Microsoft YaHei",monospace; font-variant-numeric:tabular-nums; color:var(--npcshop-light,var(--wb-semantic-warning)); }
 .npcshop-live-net.negative { color:var(--wb-semantic-warning); }
 .npcshop-live-net.positive { color:var(--wb-semantic-success); }
-.npcshop-live-trade-actions { display:flex; align-items:center; gap:6px; flex:0 0 auto; }
+.npcshop-live-net.over-budget { color:var(--wb-role-reject); }
+.npcshop-live-trade-actions { display:flex; align-items:center; gap:6px; flex:0 0 auto; margin-left:auto; }
 .npcshop-bar-clear-btn[hidden] { display:none; }
+.npcshop-bar-commit-btn { min-height:36px; min-width:86px; }
 .npcshop-bar-commit-btn:not(:disabled) {
     color:var(--wb-bg);
     border-color:color-mix(in srgb,var(--npcshop-accent,var(--wb-semantic-warning)) 72%,var(--wb-text));
@@ -245,6 +335,14 @@
     font-weight:700;
 }
 .npcshop-bar-commit-btn:disabled { opacity:.35; cursor:not-allowed; }
+.npcshop-bar-commit-btn.is-insufficient,
+.npcshop-bar-commit-btn.is-insufficient:disabled {
+    opacity:1;
+    color:var(--wb-role-reject);
+    border-color:color-mix(in srgb,var(--wb-role-reject) 65%,transparent);
+    background:color-mix(in srgb,var(--wb-role-reject) 14%,var(--wb-bg));
+    cursor:not-allowed;
+}
 .npcshop-owned-grid {
     flex:1 1 auto; min-height:0; padding:7px; overflow-y:auto; overflow-x:hidden;
     display:grid; grid-template-columns:repeat(auto-fill,minmax(128px,1fr)); align-content:start; gap:5px;
@@ -311,11 +409,6 @@
     --workbench-compact-padding:5px;
 }
 
-.npcshop-checkout-btn:not(:disabled) {
-    color:var(--wb-bg) !important;
-    border-color:color-mix(in srgb,var(--npcshop-accent,var(--wb-semantic-warning)) 70%,var(--wb-text)) !important;
-    background:var(--npcshop-accent,var(--wb-semantic-warning)) !important;
-}
 .npcshop-help-btn { min-width:28px !important; padding:2px 7px !important; font:700 13px/1 Consolas,monospace !important; }
 .npcshop-helping .npcshop-help-btn {
     color:var(--wb-bg) !important;
@@ -484,55 +577,6 @@
 .npcshop-catalog-search-clear:focus-visible {
     border-color:var(--npcshop-accent,var(--wb-semantic-warning));
     color:var(--wb-text);
-}
-.npcshop-live-draft {
-    position:relative;
-    flex:0 0 auto;
-}
-.npcshop-live-draft[hidden] { display:none; }
-.npcshop-live-draft > summary {
-    display:inline-flex;
-    align-items:center;
-    min-height:24px;
-    padding:0 8px;
-    border:1px solid color-mix(in srgb,var(--npcshop-accent,var(--wb-semantic-warning)) 45%,var(--wb-line));
-    border-radius:2px;
-    background:var(--wb-surface);
-    color:var(--npcshop-light,var(--wb-semantic-warning));
-    font:600 11px/1.2 "Microsoft YaHei",sans-serif;
-    list-style:none;
-    cursor:pointer;
-}
-.npcshop-live-draft > summary::-webkit-details-marker { display:none; }
-.npcshop-live-draft[open] > .npcshop-live-draft-lines {
-    position:absolute;
-    right:0;
-    bottom:calc(100% + 6px);
-    z-index:45;
-    width:min(360px,70vw);
-    max-height:210px;
-    padding:6px;
-    border:1px solid color-mix(in srgb,var(--npcshop-accent,var(--wb-semantic-warning)) 55%,var(--wb-line));
-    border-radius:2px;
-    background:var(--wb-bg);
-    box-shadow:var(--wb-shadow-raised);
-}
-.npcshop-live-draft-row {
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:8px;
-    padding:4px 5px;
-    border-bottom:1px solid var(--wb-line);
-    color:var(--wb-text);
-    font-size:11px;
-}
-.npcshop-live-draft-row:last-child { border-bottom:0; }
-.npcshop-live-draft-controls {
-    display:inline-flex;
-    align-items:center;
-    gap:3px;
-    flex:0 0 auto;
 }
 .npcshop-live-quantity-step {
     min-width:22px;

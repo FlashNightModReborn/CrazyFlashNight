@@ -277,10 +277,11 @@ test('physical Inventory adapter exposes one factory and rejects incomplete depe
         /physical Inventory dependencies are required/);
 });
 
-test('NPC facade delegates all three secondary pages and remains within the current WB112 budget', () => {
+test('NPC facade delegates active secondary pages and uses direct trade without settlement overlay', () => {
     const source = fs.readFileSync(path.join(__dirname, '..', 'launcher', 'web', 'modules', 'npcshop.js'), 'utf8');
     const presenterSource = fs.readFileSync(path.join(__dirname, '..', 'launcher', 'web', 'modules', 'npcshop-secondary-pages.js'), 'utf8');
-    assert(source.includes('NpcShopSecondaryPages.SettlementPresenter'));
+    assert(!source.includes('NpcShopSecondaryPages.SettlementPresenter'));
+    assert(!source.includes('openSettlement'));
     assert(source.includes('NpcShopSecondaryPages.HelpPresenter'));
     assert(source.includes('NpcShopSecondaryPages.SpaceOrganizerPresenter'));
     const facadeLines = source.split(/\r?\n/).length;
@@ -299,8 +300,8 @@ test('settlement quantities use the shared number and slider control', () => {
     assert(presenterSource.includes('presetMax:effective'));
     assert(presenterSource.includes('this._lineRecords = {purchase:{}, sale:{}}'));
     assert(presenterSource.includes("onSetQuantity:requirePort(options, 'onSetQuantity')"));
-    assert(source.includes('onSetQuantity:setIntentQuantity'));
-    assert(source.includes('NpcShopRuntime.setDraftQuantity(kind, line, quantity, reason)'));
+    assert(source.includes("setIntentQuantity(kind, id, qty, 'live')"));
+    assert(source.includes("NpcShopRuntime.setDraftQuantity(kind, line, quantity, reason || 'live')"));
     assert(!presenterSource.includes('onPurchaseMax'));
     assert(!presenterSource.includes('onAdjust'));
 });
@@ -375,9 +376,38 @@ test('purchase line total matches AS2 permille rounding and drift guard detects 
     assert.strictEqual(driftedModel.context, drift);
 });
 
-test('live trade bar empty hint mentions both double-click and right-click quick trade (#377)', () => {
+test('live trade bar focuses selected item with slider, removes adjust-draft and detail buttons, and computes slider max', () => {
+    const source = fs.readFileSync(path.join(__dirname, '..', 'launcher', 'web', 'modules', 'npcshop.js'), 'utf8');
     const presenterSource = fs.readFileSync(path.join(__dirname, '..', 'launcher', 'web', 'modules', 'npcshop-secondary-pages.js'), 'utf8');
-    assert(presenterSource.includes('<span class="npcshop-live-hint">单击商品加购 · 单击背包待售 · 双击/右键快捷交易</span>'));
+    assert(presenterSource.includes('data-live-qty-slider'));
+    assert(presenterSource.includes('data-live-qty-input'));
+    assert(presenterSource.includes('npcshop-intent-qty'));
+    assert(!presenterSource.includes('npcshop-live-draft'));
+    assert(!presenterSource.includes('data-live-detail'));
+    assert(!presenterSource.includes('明细核对'));
+    assert(!presenterSource.includes('<summary>调整数量</summary>'));
+    assert(source.includes('focusIntent('));
+    assert(source.includes('ensureValidFocus('));
+    assert(source.includes('NpcShopRuntime.setDraftQuantity(kind, line, quantity, reason || \'live\')'));
+    assert.strictEqual(Pages.intentQuantityBadgeText('purchase', {quantity:7}), '×7');
+    assert.strictEqual(Pages.intentQuantityBadgeText('purchase', {quantity:24}), '×24');
+    assert.strictEqual(Pages.intentQuantityBadgeText('purchase', {quantity:999}), '×999');
+    assert.strictEqual(Pages.intentQuantityBadgeText('purchase', {quantity:1000}), '1k');
+    assert.strictEqual(Pages.intentQuantityBadgeText('purchase', {quantity:1500}), '1.5k');
+    assert.strictEqual(Pages.intentQuantityBadgeText('purchase', {quantity:12500}), '1.2万');
+    assert.strictEqual(Pages.intentQuantityBadgeText('purchase', {quantity:999999}), '99万');
+    assert.strictEqual(Pages.intentQuantityBadgeText('sale', {scope:'same_name', quantity:1}), '全售');
+    // Slider max uses item authority cap independently so dragging one item never locks another item's slider.
+    assert(presenterSource.includes('is-insufficient'));
+    assert(presenterSource.includes('over-budget'));
+    assert.strictEqual(Pages.computeLiveSliderMax('purchase', '1',
+        {quantity:1, maxQuantity:50, item:{basePrice:101, unitPrice:85}},
+        {'1':{quantity:1, maxQuantity:50, item:{basePrice:101, unitPrice:85}}},
+        {}, 0, 850), 50);
+    assert.strictEqual(Pages.computeLiveSliderMax('purchase', '1',
+        {quantity:1, maxQuantity:999999, item:{basePrice:8000, unitPrice:8000}},
+        {'0':{quantity:1501, maxQuantity:999999, item:{basePrice:1000, unitPrice:1000}}, '1':{quantity:1, maxQuantity:999999, item:{basePrice:8000, unitPrice:8000}}},
+        {}, 1501095, 1000), 999999);
 });
 
 test('unchanged settlement rows refresh their quotes without reading layout; a reorder preserves scroll', () => {

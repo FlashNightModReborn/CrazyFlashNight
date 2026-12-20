@@ -59,8 +59,11 @@ function audit(){
   }
   if(/unitPrice\s*\*|basePrice\s*\*/.test(panel))throw new Error('Web must not reproduce authoritative price formula');
   if(/type\s*=\s*['"]number['"]|type=['"]number['"]/.test(panel))throw new Error('NPC shop must not use native number inputs');
-  if(!panel.includes("'tradePreview'")||!panel.includes("'tradeCommit'"))throw new Error('atomic settlement flow missing');
-  if(!panelUi.includes('npcshop-settlement-page'))throw new Error('secondary settlement route missing');
+  if(!panel.includes("'tradePreview'")||!panel.includes("'tradeCommit'"))throw new Error('atomic trade flow missing');
+  if(panel.includes('SettlementPresenter')||panel.includes('openSettlement'))throw new Error('legacy settlement detail route must stay retired in npcshop.js');
+  if(!panel.includes('focusIntent(')||!panel.includes('ensureValidFocus('))throw new Error('focused intent lifecycle missing');
+  if(!secondary.includes('data-live-qty-slider')||!secondary.includes('npcshop-intent-qty'))throw new Error('live focus slider or icon quantity badge missing');
+  if(secondary.includes('npcshop-live-draft')||secondary.includes('data-live-detail'))throw new Error('legacy adjust-draft or detail-review button must stay removed');
   if(!panelUi.includes('npcshop-help-page')||!secondary.includes('cf7.npcshop.guide.v1.'))throw new Error('intent-preserving help and one-time guide flow missing');
   const itemFilter=fs.readFileSync(ITEM_FILTER_SOURCE,'utf8');
   if(!panel.includes('ItemFilter.groupItemsByDivider(')||!panel.includes('new ItemFilter.SectionJumpBar(')
@@ -188,8 +191,7 @@ function isReducedTerminal(state, active) {
 }
 async function probeReducedSecondaryPages(page, origin, contractQuantity) {
   const scenarios=[
-    {mode:'secondary-help',selector:'.npcshop-help-page',close:'[data-help-back]'},
-    {mode:'secondary-settlement',selector:'.npcshop-settlement-page',close:'[data-trade-back]'}
+    {mode:'secondary-help',selector:'.npcshop-help-page',close:'[data-help-back]'}
   ];
   const results=[];
   await page.emulateMedia({reducedMotion:'reduce'});
