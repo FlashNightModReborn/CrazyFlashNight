@@ -1,0 +1,21 @@
+test_case_contract_cannot_relax_itself (__main__.EvidenceTests.test_case_contract_cannot_relax_itself) ... ok
+test_case_event_order_is_not_presence (__main__.EvidenceTests.test_case_event_order_is_not_presence) ... ok
+test_duplicate_claim_invalidates_first (__main__.EvidenceTests.test_duplicate_claim_invalidates_first) ... ok
+test_duplicate_sequence_and_post_suite_observations (__main__.EvidenceTests.test_duplicate_sequence_and_post_suite_observations) ... ok
+test_missing_native_cannot_qualify (__main__.EvidenceTests.test_missing_native_cannot_qualify) ... ok
+test_missing_nonce_and_input_manifest_rejected (__main__.EvidenceTests.test_missing_nonce_and_input_manifest_rejected) ... ok
+test_no_native_runs_never_select_route (__main__.EvidenceTests.test_no_native_runs_never_select_route) ... ok
+test_resource_binding_must_cover_all_runs_and_bytes (__main__.EvidenceTests.test_resource_binding_must_cover_all_runs_and_bytes) ... ok
+test_source_fixture_drift_rejected (__main__.EvidenceTests.test_source_fixture_drift_rejected) ... ok
+test_synthetic_complete_capture_not_native (__main__.EvidenceTests.test_synthetic_complete_capture_not_native) ... ok
+test_empty_e06_is_not_negative_evidence (__main__.FactTests.test_empty_e06_is_not_negative_evidence) ... ok
+test_lexical_function_extract_ignores_comment_braces (__main__.FactTests.test_lexical_function_extract_ignores_comment_braces) ... ok
+test_missing_tick_fields_and_empty_candidate_are_inconclusive (__main__.FactTests.test_missing_tick_fields_and_empty_candidate_are_inconclusive) ... ok
+test_collector_can_close_before_start (__main__.GenerationAndCollectorTests.test_collector_can_close_before_start) ... ok
+test_collector_rejects_wrong_nonce_and_accepts_only_synthetic_packet (__main__.GenerationAndCollectorTests.test_collector_rejects_wrong_nonce_and_accepts_only_synthetic_packet) ... ok
+test_three_lanes_generate_without_any_swf (__main__.GenerationAndCollectorTests.test_three_lanes_generate_without_any_swf) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 1.075s
+
+OK

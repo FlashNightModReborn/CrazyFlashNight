@@ -1,0 +1,211 @@
+{
+  "R0": {
+    "history_issues": [
+      167,
+      173,
+      176,
+      396,
+      448,
+      107,
+      488,
+      487,
+      497,
+      501
+    ],
+    "player_package_identity": "UNKNOWN; 2855d097 is source snapshot only",
+    "source_report": "HISTORY_AND_HYPOTHESES.md",
+    "status": "COMPLETE_SOURCE_AND_HISTORY"
+  },
+  "R1": {
+    "drift": 0,
+    "empty_xml_count": 110,
+    "files_expected": 88515,
+    "files_read": 88515,
+    "fresh_check": {
+      "exit_code": 2,
+      "meaning": "known frozen XML structural gaps; not a green semantic census",
+      "stale_outputs": []
+    },
+    "generator_sha256": "8fb1dac098d8cc4f93afd5205294a33046a3679d4c429cc1c7b5ffb1f05014c2",
+    "missing": 0,
+    "non_test_lexical_sites": 33617,
+    "read_bytes": 2722824556,
+    "source_files": [
+      "INVENTORY.md",
+      "inventory.json",
+      "call-edges.json"
+    ],
+    "source_manifest_sha256": "3a5a50ab20cf7f74084f952e601fd6bf38e46b52bd3501a0e6df134cc8b7c104",
+    "status": "COMPLETE_WITH_EXPLICIT_STRUCTURE_GAPS",
+    "symbols": 545,
+    "unresolved_dynamic_calls": 3177,
+    "xml_structure_errors": [
+      {
+        "as2_lexical_scan_completed": true,
+        "blob": "9ae29514a51bc98f89c1584091252fd325412e54",
+        "error": "not well-formed (invalid token): line 86, column 41",
+        "path": "flashswf/arts/new/收割者无人机/DOMDocument.xml",
+        "phase": "xfl"
+      },
+      {
+        "as2_lexical_scan_completed": true,
+        "blob": "e61659c1a9286355ed78b6008961e81cb50fb70f",
+        "error": "not well-formed (invalid token): line 1, column 129",
+        "path": "flashswf/arts/new/收割者无人机/LIBRARY/sprite 96 (￧�ￍ￭￺￿垿￧ﾷ￹￨﾿ﾟ￦ﾗﾠ￤ﾺﾺ￦ﾜﾺ).xml",
+        "phase": "xfl"
+      },
+      {
+        "as2_lexical_scan_completed": true,
+        "blob": "fbc873c0535db703f279e870d21e66477cd6d789",
+        "error": "not well-formed (invalid token): line 1, column 2",
+        "path": "flashswf/arts/new/收割者无人机/MobileSettings.xml",
+        "phase": "xfl"
+      }
+    ]
+  },
+  "R2": {
+    "AS2_BOM": "single UTF-8 BOM",
+    "lanes": [
+      {
+        "compile_targets_per_selection": 1,
+        "full_cases": 62,
+        "lane": "micro",
+        "smoke_cases": 24
+      },
+      {
+        "compile_targets_per_selection": 1,
+        "full_cases": 46,
+        "lane": "production",
+        "smoke_cases": 6
+      },
+      {
+        "compile_targets_per_selection": 1,
+        "full_cases": 22,
+        "lane": "gear",
+        "smoke_cases": 2
+      }
+    ],
+    "native_compileability": "NOT_YET_VERIFIED_BY_REAL_CS6",
+    "resources": "actual things0/things required for production/gear; optional isolated resource map never qualifies source on its own",
+    "status": "EXECUTABLE_SOURCES_AND_OFFLINE_GENERATION_COMPLETE_NATIVE_PENDING",
+    "three_lanes_two_profiles_generated": true
+  },
+  "R3": {
+    "routes": [
+      "A_AIR",
+      "A_GEAR",
+      "B_SLOT",
+      "D_LIMITED_DYNAMIC",
+      "C_STABLE_HOST",
+      "LOCAL_OTHER_OBJECT"
+    ],
+    "selected_production_route": null,
+    "source_file": "ADR.md",
+    "status": "CONDITIONAL_ADR_COMPLETE"
+  },
+  "R4": {
+    "capture_PASS_is_hypothesis_PASS": false,
+    "source_files": [
+      "decision-table.json",
+      "native-result.schema.json",
+      "native-review.schema.json",
+      "REGRESSION_GATES.md"
+    ],
+    "source_or_synthetic_can_qualify_native": false,
+    "status": "CONDITIONAL_DECIDER_AND_GATES_COMPLETE"
+  },
+  "R5": {
+    "entry": "NATIVE_HANDOFF.md",
+    "handoff_labels_add": [
+      "flash-required"
+    ],
+    "handoff_labels_remove": [
+      "linux-dev"
+    ],
+    "issue_remains_open": true,
+    "runtime_release": false,
+    "status": "RESEARCH_PACKAGE_READY_FOR_DRAFT_PR_AND_B_HANDOFF"
+  },
+  "authorization": {
+    "developer_machine_used": false,
+    "production_authorized": false,
+    "stage_A": true,
+    "stage_B": false,
+    "stage_C": false
+  },
+  "baseline": {
+    "commit": "f568eaab27699bedbab6d2900ec5be61c3264739",
+    "latest_remote_main_rechecked": "f568eaab27699bedbab6d2900ec5be61c3264739",
+    "tree": "8ee6707c589da01860282f8843ce1f5a7ff46956"
+  },
+  "branch": "codex/cfn-503-container-lifecycle-research-pro-r0r5",
+  "fixture_tool_digest": "9efa1586e2dbc164161fddbff87e82464e987f666a9242603e55b2ef1b0ae347",
+  "heterogeneous_input": {
+    "name": "gemini (3)(20261220-021512).txt",
+    "sha256": "99d7fd78988881f5bde5eee8f3b453862dec4f34e3302b24847aff5fa0696a14",
+    "trust": "research input only; independently checked, not executable authority"
+  },
+  "limits": [
+    "No final physical-delete proof from a single name/path/registry/enum/pixel signal.",
+    "E09 does not qualify complete pause/world teardown/subscription/GC/performance behavior.",
+    "B and C require separate existing authorization; selected route never grants it.",
+    "C stable host and unexpected bearing counterexamples require fresh adjudication."
+  ],
+  "native": {
+    "CS6_compile": "NOT_RUN",
+    "FP20_behavior": "NOT_RUN",
+    "PowerShell_execution": "NOT_RUN",
+    "field_accident_identity": "NOT_ESTABLISHED",
+    "generated_SWF_count": 0,
+    "standard_entry": "NOT_RUN"
+  },
+  "record_date_local": "2026-12-20",
+  "schema_version": 1,
+  "status": "A_RESEARCH_COMPLETE_NATIVE_GATES_OPEN",
+  "timezone": "Asia/Shanghai",
+  "verification": {
+    "doc_governance": {
+      "exit_code": 0,
+      "log": "evidence/doc-governance.log",
+      "scope": "repository doc-only gate; existing historical link warnings retained",
+      "sha256": "8c3692d491101fac5e448d8cafa8c3bf4fca59c9b698676878d4b44b39e933df",
+      "status": "PASS"
+    },
+    "empty_native_decision": {
+      "all_implementation_routes_blocked": true,
+      "evidence": "evidence/no-native-decision.json",
+      "production_authorized": false
+    },
+    "micro_predicates": {
+      "checks": 22,
+      "evidence_level": "OFFLINE_TOOL_CHECK_ONLY",
+      "exit_code": 0,
+      "log": "evidence/micro_predicates.log",
+      "sha256": "5b3fdebe69999b1d9586abaa1cfc60098cfcf7f3795548b10711ad14e30d78b6",
+      "status": "PASS"
+    },
+    "native_runner_tools": {
+      "checks": 13,
+      "evidence_level": "OFFLINE_TOOL_CHECK_ONLY",
+      "exit_code": 0,
+      "log": "evidence/native_runner_tools.log",
+      "sha256": "a052178451ce49358bc9e375573f735e906f40ed967c3eaecd7e194b02d30ba9",
+      "status": "PASS"
+    },
+    "research_tools": {
+      "checks": 16,
+      "evidence_level": "OFFLINE_TOOL_CHECK_ONLY",
+      "exit_code": 0,
+      "log": "evidence/research_tools.log",
+      "sha256": "527dfc6564186f147bad224c509b35bd96c9637c2ea00061d6dd12ed0c09f013",
+      "status": "PASS"
+    },
+    "source_encoding_schema": {
+      "as_files": 6,
+      "errors": [],
+      "scope": "offline source/encoding/XML only; NOT a CS6 compile",
+      "xml_files": 0
+    }
+  },
+  "work_order": "CFN-503-CONTAINER-LIFECYCLE-RESEARCH-PRO-R0R5"
+}

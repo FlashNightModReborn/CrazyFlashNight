@@ -1,0 +1,434 @@
+{
+  "analysis_errors": [],
+  "baseline_commit": "f568eaab27699bedbab6d2900ec5be61c3264739",
+  "cross_run_errors": [],
+  "experiment_coverage": {
+    "E01": {
+      "complete": false,
+      "completed": 0,
+      "conflicting_or_failed": [],
+      "expected": 12,
+      "missing": [
+        "E01-live-different_name",
+        "E01-live-rename_static",
+        "E01-live-same_name",
+        "E01-live-swap_static_depth",
+        "E01-pending-enterFrame-different_name",
+        "E01-pending-enterFrame-rename_static",
+        "E01-pending-enterFrame-same_name",
+        "E01-pending-enterFrame-swap_static_depth",
+        "E01-pending-script-different_name",
+        "E01-pending-script-rename_static",
+        "E01-pending-script-same_name",
+        "E01-pending-script-swap_static_depth"
+      ]
+    },
+    "E02": {
+      "complete": false,
+      "completed": 0,
+      "conflicting_or_failed": [],
+      "expected": 8,
+      "missing": [
+        "E02-rebuild-different_name",
+        "E02-rebuild-foreign_slot",
+        "E02-rebuild-late_unguarded_old_ref",
+        "E02-rebuild-rename_old",
+        "E02-rebuild-replacement_depth_one",
+        "E02-rebuild-same_name",
+        "E02-rebuild-unguarded_old_ref",
+        "E02-rebuild-verified_slot"
+      ]
+    },
+    "E03": {
+      "complete": false,
+      "completed": 0,
+      "conflicting_or_failed": [],
+      "expected": 15,
+      "missing": [
+        "E03-dynamic_to_dynamic-baseline",
+        "E03-dynamic_to_dynamic-rename",
+        "E03-dynamic_to_dynamic-stable_host",
+        "E03-dynamic_to_static-baseline",
+        "E03-dynamic_to_static-rename",
+        "E03-dynamic_to_static-stable_host",
+        "E03-pose_reuse-baseline",
+        "E03-pose_reuse-rename",
+        "E03-pose_reuse-stable_host",
+        "E03-static_to_dynamic-baseline",
+        "E03-static_to_dynamic-rename",
+        "E03-static_to_dynamic-stable_host",
+        "E03-static_to_static-baseline",
+        "E03-static_to_static-rename",
+        "E03-static_to_static-stable_host"
+      ]
+    },
+    "E04": {
+      "complete": false,
+      "completed": 0,
+      "conflicting_or_failed": [],
+      "expected": 27,
+      "missing": [
+        "E04-enterFrame-goto_implicit",
+        "E04-enterFrame-missing_callback",
+        "E04-enterFrame-reentry",
+        "E04-enterFrame-remove_explicit",
+        "E04-enterFrame-remove_instance",
+        "E04-enterFrame-remove_parent",
+        "E04-load-goto_implicit",
+        "E04-load-reentry",
+        "E04-load-remove_explicit",
+        "E04-load-remove_instance",
+        "E04-load-remove_parent",
+        "E04-script-goto_implicit",
+        "E04-script-missing_callback",
+        "E04-script-reentry",
+        "E04-script-remove_explicit",
+        "E04-script-remove_instance",
+        "E04-script-remove_parent",
+        "E04-setInterval0-goto_implicit",
+        "E04-setInterval0-reentry",
+        "E04-setInterval0-remove_explicit",
+        "E04-setInterval0-remove_instance",
+        "E04-setInterval0-remove_parent",
+        "E04-setInterval33-goto_implicit",
+        "E04-setInterval33-reentry",
+        "E04-setInterval33-remove_explicit",
+        "E04-setInterval33-remove_instance",
+        "E04-setInterval33-remove_parent"
+      ]
+    },
+    "E05": {
+      "complete": false,
+      "completed": 0,
+      "conflicting_or_failed": [],
+      "expected": 17,
+      "missing": [
+        "E05-counter",
+        "E05-flash-tick-after-air-owned-intervention",
+        "E05-flash-tick-after-baseline",
+        "E05-flash-tick-before-air-owned-intervention",
+        "E05-flash-tick-before-baseline",
+        "E05-hop-tick-after-air-owned-intervention",
+        "E05-hop-tick-after-baseline",
+        "E05-hop-tick-before-air-owned-intervention",
+        "E05-hop-tick-before-baseline",
+        "E05-missing",
+        "E05-native-above-wheel-air-owned-intervention",
+        "E05-native-above-wheel-baseline",
+        "E05-native-below-wheel-air-owned-intervention",
+        "E05-native-below-wheel-baseline",
+        "E05-new-knockback-late-old-unload",
+        "E05-refused",
+        "E05-stiff"
+      ]
+    },
+    "E06": {
+      "complete": false,
+      "completed": 0,
+      "conflicting_or_failed": [],
+      "expected": 18,
+      "missing": [
+        "E06-blade-airborne",
+        "E06-blade-no-second",
+        "E06-blade-prone",
+        "E06-dual-airborne",
+        "E06-dual-no-second",
+        "E06-dual-prone",
+        "E06-fist-airborne",
+        "E06-fist-no-second",
+        "E06-fist-prone",
+        "E06-handgun-airborne",
+        "E06-handgun-no-second",
+        "E06-handgun-prone",
+        "E06-longgun-airborne",
+        "E06-longgun-no-second",
+        "E06-longgun-prone",
+        "E06-offhand-airborne",
+        "E06-offhand-no-second",
+        "E06-offhand-prone"
+      ]
+    },
+    "E07": {
+      "complete": false,
+      "completed": 0,
+      "conflicting_or_failed": [],
+      "expected": 22,
+      "missing": [
+        "E07-B-0-unequip",
+        "E07-B-1-unequip",
+        "E07-B-2-unequip",
+        "E07-B-3-offhand",
+        "E07-B-3-unequip",
+        "E07-T-0-clothing",
+        "E07-T-0-same_slot",
+        "E07-T-0-stand_walk",
+        "E07-T-0-unequip",
+        "E07-T-1-clothing",
+        "E07-T-1-same_slot",
+        "E07-T-1-stand_walk",
+        "E07-T-1-unequip",
+        "E07-T-2-clothing",
+        "E07-T-2-same_slot",
+        "E07-T-2-stand_walk",
+        "E07-T-2-unequip",
+        "E07-T-3-clothing",
+        "E07-T-3-offhand",
+        "E07-T-3-same_slot",
+        "E07-T-3-stand_walk",
+        "E07-T-3-unequip"
+      ]
+    },
+    "E08": {
+      "complete": false,
+      "completed": 0,
+      "conflicting_or_failed": [],
+      "expected": 8,
+      "missing": [
+        "E08-destroy",
+        "E08-flying-refusal",
+        "E08-missing-skill",
+        "E08-missing-war",
+        "E08-reentrant-attach",
+        "E08-refused-skill",
+        "E08-same-state",
+        "E08-war-sync-receipt"
+      ]
+    },
+    "E09": {
+      "complete": false,
+      "completed": 0,
+      "conflicting_or_failed": [],
+      "expected": 3,
+      "missing": [
+        "E09-death",
+        "E09-pause-resume",
+        "E09-switches"
+      ]
+    }
+  },
+  "fixture_digest": "9efa1586e2dbc164161fddbff87e82464e987f666a9242603e55b2ef1b0ae347",
+  "native_fact_statuses": {},
+  "native_review_errors": [
+    "No native review/asset-source binding supplied."
+  ],
+  "native_runs_qualified": 0,
+  "options": [
+    {
+      "allowed_scope": "仅已证击飞来源接管与旧回调写权；独立于#503残留对象归因",
+      "authorization_granted": false,
+      "blockers": [
+        "E01: complete qualified baseline/control set absent",
+        "E02: complete qualified baseline/control set absent",
+        "E03: complete qualified baseline/control set absent",
+        "E04: complete qualified baseline/control set absent",
+        "E05: complete qualified baseline/control set absent",
+        "E08: complete qualified baseline/control set absent",
+        "E02.token_deletion_controls: INCONCLUSIVE",
+        "E05.old_source_interference: INCONCLUSIVE",
+        "E05.owned_intervention_rescues: INCONCLUSIVE",
+        "E05.native_dispatch_support: INCONCLUSIVE",
+        "E05.refusal_preserves_owner: INCONCLUSIVE",
+        "RSL_SOURCE_BINDING: native evidence review absent",
+        "AIR_FAILURE_COUNTER_STIFF_OWNERSHIP: native evidence review absent"
+      ],
+      "minimal_patch": [
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/RoutingLifecycle.as",
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/RoutingRuntime.as",
+        "scripts/逻辑/单位函数/单位函数_fs_空中控制器.as",
+        "scripts/逻辑/单位函数/单位函数_aka_升空函数.as"
+      ],
+      "postpatch_gates": [
+        "#167-area-and-combo",
+        "#176-movement-air",
+        "#396-combo-identity",
+        "#448-single-lifecycle",
+        "#488-stats-exactly-once",
+        "native-failure-and-reentry",
+        "native-death-world-pause",
+        "standard-entry-and-field-revisit",
+        "performance-and-final-physical-cleanup",
+        "new-source-before-old-release",
+        "no-double-integration",
+        "old-unload-cannot-clear-new-source"
+      ],
+      "production_ready": false,
+      "route_id": "A_AIR",
+      "state": "BLOCKED"
+    },
+    {
+      "allowed_scope": "持枪token与装备事务完成后的复用/退役/重新进入；保留完整属性重建权威",
+      "authorization_granted": false,
+      "blockers": [
+        "E01: complete qualified baseline/control set absent",
+        "E02: complete qualified baseline/control set absent",
+        "E03: complete qualified baseline/control set absent",
+        "E04: complete qualified baseline/control set absent",
+        "E07: complete qualified baseline/control set absent",
+        "E08: complete qualified baseline/control set absent",
+        "E02.token_deletion_controls: INCONCLUSIVE",
+        "E07.transaction_invalidation_observed: INCONCLUSIVE",
+        "E07.pose_reuse_control: INCONCLUSIVE",
+        "E07.clothing_control: INCONCLUSIVE",
+        "RSL_SOURCE_BINDING: native evidence review absent",
+        "GEAR_TRANSACTION_AND_LATE_CALLBACK: native evidence review absent"
+      ],
+      "minimal_patch": [
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/PersistentGunMan.as",
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/RoutingLifecycle.as",
+        "scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as",
+        "scripts/类定义/org/flashNight/arki/unit/PlayerStatRefreshCoordinator.as"
+      ],
+      "postpatch_gates": [
+        "#167-area-and-combo",
+        "#176-movement-air",
+        "#396-combo-identity",
+        "#448-single-lifecycle",
+        "#488-stats-exactly-once",
+        "native-failure-and-reentry",
+        "native-death-world-pause",
+        "standard-entry-and-field-revisit",
+        "performance-and-final-physical-cleanup",
+        "four-gun-mode-reuse",
+        "real-shoot-reload-cadence",
+        "real-recoil-scope",
+        "unload-swap-dual-downgrade-clothes",
+        "hp-mp-absolute-and-full-rebuild"
+      ],
+      "production_ready": false,
+      "route_id": "A_GEAR",
+      "state": "BLOCKED"
+    },
+    {
+      "allowed_scope": "原生验证通过的动态槽位+唯一普通Object身份；消费端闭包逐项列入，禁止三份互相纠错权威",
+      "authorization_granted": false,
+      "blockers": [
+        "E01: complete qualified baseline/control set absent",
+        "E02: complete qualified baseline/control set absent",
+        "E03: complete qualified baseline/control set absent",
+        "E04: complete qualified baseline/control set absent",
+        "E06: complete qualified baseline/control set absent",
+        "E08: complete qualified baseline/control set absent",
+        "E01.slot_identity_controls: INCONCLUSIVE",
+        "E02.token_deletion_controls: INCONCLUSIVE",
+        "E06.two_owned_slots_observed: INCONCLUSIVE",
+        "RSL_SOURCE_BINDING: native evidence review absent",
+        "ASSET_PARENT_SLOT_AND_AREA: native evidence review absent",
+        "ALL_AFFECTED_CONSUMERS: native evidence review absent",
+        "SYNCHRONOUS_BUSINESS_EXIT: native evidence review absent"
+      ],
+      "minimal_patch": [
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/ContainerAttachAction.as",
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/StateTransitionPlan.as",
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/StateTransition.as",
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/RoutingIntent.as",
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/RoutingLifecycle.as",
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/JumpDeriveAction.as",
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/PersistentGunMan.as"
+      ],
+      "postpatch_gates": [
+        "#167-area-and-combo",
+        "#176-movement-air",
+        "#396-combo-identity",
+        "#448-single-lifecycle",
+        "#488-stats-exactly-once",
+        "native-failure-and-reentry",
+        "native-death-world-pause",
+        "standard-entry-and-field-revisit",
+        "performance-and-final-physical-cleanup",
+        "exact-token-slot-delete",
+        "retain-167-unique-retired-name",
+        "cowboy-static-torso-not-slot0",
+        "special-consumer-explicit-coverage"
+      ],
+      "production_ready": false,
+      "route_id": "B_SLOT",
+      "state": "BLOCKED"
+    },
+    {
+      "allowed_scope": "仅经实测闭合的主角动态容器交接；静态作者时间轴、Cowboy与未覆盖特殊消费者保留各自合同",
+      "authorization_granted": false,
+      "blockers": [
+        "E01: complete qualified baseline/control set absent",
+        "E02: complete qualified baseline/control set absent",
+        "E03: complete qualified baseline/control set absent",
+        "E04: complete qualified baseline/control set absent",
+        "E06: complete qualified baseline/control set absent",
+        "E08: complete qualified baseline/control set absent",
+        "E01.slot_identity_controls: INCONCLUSIVE",
+        "E02.token_deletion_controls: INCONCLUSIVE",
+        "E06.two_owned_slots_observed: INCONCLUSIVE",
+        "RSL_SOURCE_BINDING: native evidence review absent",
+        "LIMITED_DYNAMIC_CLOSURE: native evidence review absent",
+        "ASSET_PARENT_SLOT_AND_AREA: native evidence review absent",
+        "SYNCHRONOUS_BUSINESS_EXIT: native evidence review absent"
+      ],
+      "minimal_patch": [
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/ContainerAttachAction.as",
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/StateTransitionPlan.as",
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/StateTransition.as",
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/RoutingIntent.as",
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/RoutingLifecycle.as",
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/JumpDeriveAction.as"
+      ],
+      "postpatch_gates": [
+        "#167-area-and-combo",
+        "#176-movement-air",
+        "#396-combo-identity",
+        "#448-single-lifecycle",
+        "#488-stats-exactly-once",
+        "native-failure-and-reentry",
+        "native-death-world-pause",
+        "standard-entry-and-field-revisit",
+        "performance-and-final-physical-cleanup",
+        "unaffected-legacy-differential",
+        "bounded-dynamic-ownership"
+      ],
+      "production_ready": false,
+      "route_id": "D_LIMITED_DYNAMIC",
+      "state": "BLOCKED"
+    },
+    {
+      "allowed_scope": "稳定外层宿主/动作子层只作为后续研究方向",
+      "authorization_granted": false,
+      "blockers": [
+        "微型稳定宿主对照不能证明生产_parent/坐标/区域/装扮/XFL/跨SWF合同；重大拓扑改造必须另行裁决授权。"
+      ],
+      "minimal_patch": [],
+      "postpatch_gates": [
+        "#167-area-and-combo",
+        "#176-movement-air",
+        "#396-combo-identity",
+        "#448-single-lifecycle",
+        "#488-stats-exactly-once",
+        "native-failure-and-reentry",
+        "native-death-world-pause",
+        "standard-entry-and-field-revisit",
+        "performance-and-final-physical-cleanup",
+        "new-topology-adjudication"
+      ],
+      "production_ready": false,
+      "route_id": "C_STABLE_HOST",
+      "state": "REVIEW_REQUIRED"
+    },
+    {
+      "allowed_scope": "若现场残留不随unit移动，优先识别尸体/烘焙/其他单位/FX/世界子树的独立owner",
+      "authorization_granted": false,
+      "blockers": [
+        "当前没有玩家运行包、录屏及残留实例身份，不能给未知机制预授权补丁；不阻止AIR/GEAR独立证据闭环。"
+      ],
+      "minimal_patch": [],
+      "postpatch_gates": [
+        "field-object-identity",
+        "mechanism-specific-regression"
+      ],
+      "production_ready": false,
+      "route_id": "LOCAL_OTHER_OBJECT",
+      "state": "REVIEW_REQUIRED"
+    }
+  ],
+  "production_authorized": false,
+  "production_ready": false,
+  "rule": "A route can become eligible for implementation only; existing separate C authorization and all candidate/standard-entry gates are still required. This tool never mutates production.",
+  "schema_version": 1,
+  "stage": "A_RESEARCH_OR_B_EVIDENCE_REVIEW"
+}

@@ -1,0 +1,250 @@
+{
+  "schema_version": 1,
+  "work_order": "CFN-503-CONTAINER-LIFECYCLE-RESEARCH-PRO-R0R5",
+  "baseline_commit": "f568eaab27699bedbab6d2900ec5be61c3264739",
+  "selection_semantics": "eligible means only a pre-adjudicated implementation scope, never permission, verified fix, release or issue closure",
+  "global_rules": {
+    "missing_results": "BLOCKED",
+    "contradictory_native_facts": "REVIEW_REQUIRED for affected routes; retain independent qualified evidence",
+    "source_or_fixture_drift": "re-review affected scope; no stale PASS",
+    "unexpected_semantics": "return affected route to maintainer/Pro",
+    "native_environment_failure": "INCONCLUSIVE; preserve first diagnostics",
+    "single_case_pass": "never selects a route",
+    "production_authorized": false
+  },
+  "routes": [
+    {
+      "route_id": "A_AIR",
+      "allowed_scope": "仅已证击飞来源接管与旧回调写权；独立于#503残留对象归因",
+      "required_full_experiments": [
+        "E01",
+        "E02",
+        "E03",
+        "E04",
+        "E05",
+        "E08"
+      ],
+      "required_native_facts": [
+        "E02.token_deletion_controls",
+        "E05.old_source_interference",
+        "E05.owned_intervention_rescues",
+        "E05.native_dispatch_support",
+        "E05.refusal_preserves_owner"
+      ],
+      "required_native_reviews": [
+        "RSL_SOURCE_BINDING",
+        "AIR_FAILURE_COUNTER_STIFF_OWNERSHIP"
+      ],
+      "minimal_patch": [
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/RoutingLifecycle.as",
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/RoutingRuntime.as",
+        "scripts/逻辑/单位函数/单位函数_fs_空中控制器.as",
+        "scripts/逻辑/单位函数/单位函数_aka_升空函数.as"
+      ],
+      "postpatch_gates": [
+        "#167-area-and-combo",
+        "#176-movement-air",
+        "#396-combo-identity",
+        "#448-single-lifecycle",
+        "#488-stats-exactly-once",
+        "native-failure-and-reentry",
+        "native-death-world-pause",
+        "standard-entry-and-field-revisit",
+        "performance-and-final-physical-cleanup",
+        "new-source-before-old-release",
+        "no-double-integration",
+        "old-unload-cannot-clear-new-source"
+      ],
+      "rollback": "任一合法拒绝撤旧来源、重复积分、晚回调跨代写或正常落地/受身回归，回滚AIR子片及实际模块闭包。"
+    },
+    {
+      "route_id": "A_GEAR",
+      "allowed_scope": "持枪token与装备事务完成后的复用/退役/重新进入；保留完整属性重建权威",
+      "required_full_experiments": [
+        "E01",
+        "E02",
+        "E03",
+        "E04",
+        "E07",
+        "E08"
+      ],
+      "required_native_facts": [
+        "E02.token_deletion_controls",
+        "E07.transaction_invalidation_observed",
+        "E07.pose_reuse_control",
+        "E07.clothing_control"
+      ],
+      "required_native_reviews": [
+        "RSL_SOURCE_BINDING",
+        "GEAR_TRANSACTION_AND_LATE_CALLBACK"
+      ],
+      "minimal_patch": [
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/PersistentGunMan.as",
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/RoutingLifecycle.as",
+        "scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as",
+        "scripts/类定义/org/flashNight/arki/unit/PlayerStatRefreshCoordinator.as"
+      ],
+      "postpatch_gates": [
+        "#167-area-and-combo",
+        "#176-movement-air",
+        "#396-combo-identity",
+        "#448-single-lifecycle",
+        "#488-stats-exactly-once",
+        "native-failure-and-reentry",
+        "native-death-world-pause",
+        "standard-entry-and-field-revisit",
+        "performance-and-final-physical-cleanup",
+        "four-gun-mode-reuse",
+        "real-shoot-reload-cadence",
+        "real-recoil-scope",
+        "unload-swap-dual-downgrade-clothes",
+        "hp-mp-absolute-and-full-rebuild"
+      ],
+      "rollback": "任何资源绝对值、ready、完整Buff/dispatcher单向重建或正常枪态复用回归，撤本动作接线，不回退成长读取权威。"
+    },
+    {
+      "route_id": "B_SLOT",
+      "allowed_scope": "原生验证通过的动态槽位+唯一普通Object身份；消费端闭包逐项列入，禁止三份互相纠错权威",
+      "required_full_experiments": [
+        "E01",
+        "E02",
+        "E03",
+        "E04",
+        "E06",
+        "E08"
+      ],
+      "required_native_facts": [
+        "E01.slot_identity_controls",
+        "E02.token_deletion_controls",
+        "E06.two_owned_slots_observed"
+      ],
+      "required_native_reviews": [
+        "RSL_SOURCE_BINDING",
+        "ASSET_PARENT_SLOT_AND_AREA",
+        "ALL_AFFECTED_CONSUMERS",
+        "SYNCHRONOUS_BUSINESS_EXIT"
+      ],
+      "minimal_patch": [
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/ContainerAttachAction.as",
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/StateTransitionPlan.as",
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/StateTransition.as",
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/RoutingIntent.as",
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/RoutingLifecycle.as",
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/JumpDeriveAction.as",
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/PersistentGunMan.as"
+      ],
+      "postpatch_gates": [
+        "#167-area-and-combo",
+        "#176-movement-air",
+        "#396-combo-identity",
+        "#448-single-lifecycle",
+        "#488-stats-exactly-once",
+        "native-failure-and-reentry",
+        "native-death-world-pause",
+        "standard-entry-and-field-revisit",
+        "performance-and-final-physical-cleanup",
+        "exact-token-slot-delete",
+        "retain-167-unique-retired-name",
+        "cowboy-static-torso-not-slot0",
+        "special-consumer-explicit-coverage"
+      ],
+      "rollback": "未知occupant、名称/slot矛盾、误删新代或需要重大父链改造立即停止B，不试删其他引用。"
+    },
+    {
+      "route_id": "D_LIMITED_DYNAMIC",
+      "allowed_scope": "仅经实测闭合的主角动态容器交接；静态作者时间轴、Cowboy与未覆盖特殊消费者保留各自合同",
+      "required_full_experiments": [
+        "E01",
+        "E02",
+        "E03",
+        "E04",
+        "E06",
+        "E08"
+      ],
+      "required_native_facts": [
+        "E01.slot_identity_controls",
+        "E02.token_deletion_controls",
+        "E06.two_owned_slots_observed"
+      ],
+      "required_native_reviews": [
+        "RSL_SOURCE_BINDING",
+        "LIMITED_DYNAMIC_CLOSURE",
+        "ASSET_PARENT_SLOT_AND_AREA",
+        "SYNCHRONOUS_BUSINESS_EXIT"
+      ],
+      "minimal_patch": [
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/ContainerAttachAction.as",
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/StateTransitionPlan.as",
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/StateTransition.as",
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/RoutingIntent.as",
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/RoutingLifecycle.as",
+        "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/JumpDeriveAction.as"
+      ],
+      "postpatch_gates": [
+        "#167-area-and-combo",
+        "#176-movement-air",
+        "#396-combo-identity",
+        "#448-single-lifecycle",
+        "#488-stats-exactly-once",
+        "native-failure-and-reentry",
+        "native-death-world-pause",
+        "standard-entry-and-field-revisit",
+        "performance-and-final-physical-cleanup",
+        "unaffected-legacy-differential",
+        "bounded-dynamic-ownership"
+      ],
+      "rollback": "隔离边界扩散到未验legacy或静态上身，停止本片；不得借机加永久双轨/每帧扫描。"
+    },
+    {
+      "route_id": "C_STABLE_HOST",
+      "allowed_scope": "稳定外层宿主/动作子层只作为后续研究方向",
+      "always_requires_new_adjudication": true,
+      "stop_reason": "微型稳定宿主对照不能证明生产_parent/坐标/区域/装扮/XFL/跨SWF合同；重大拓扑改造必须另行裁决授权。",
+      "minimal_patch": [],
+      "postpatch_gates": [
+        "#167-area-and-combo",
+        "#176-movement-air",
+        "#396-combo-identity",
+        "#448-single-lifecycle",
+        "#488-stats-exactly-once",
+        "native-failure-and-reentry",
+        "native-death-world-pause",
+        "standard-entry-and-field-revisit",
+        "performance-and-final-physical-cleanup",
+        "new-topology-adjudication"
+      ],
+      "rollback": "无本单生产施工权限。"
+    },
+    {
+      "route_id": "LOCAL_OTHER_OBJECT",
+      "allowed_scope": "若现场残留不随unit移动，优先识别尸体/烘焙/其他单位/FX/世界子树的独立owner",
+      "always_requires_new_adjudication": true,
+      "stop_reason": "当前没有玩家运行包、录屏及残留实例身份，不能给未知机制预授权补丁；不阻止AIR/GEAR独立证据闭环。",
+      "minimal_patch": [],
+      "postpatch_gates": [
+        "field-object-identity",
+        "mechanism-specific-regression"
+      ],
+      "rollback": "停止容器根因扩张，另立实际owner的最小修复闭包。"
+    }
+  ],
+  "native_review_requirements": {
+    "RSL_SOURCE_BINDING": "Bind actual things0/things bytes to frozen source via real CS6 target/source compile receipt and 0/0 logs; observed binary hash alone is insufficient.",
+    "AIR_FAILURE_COUNTER_STIFF_OWNERSHIP": "Read E05 missing/refused/stiff/counter/new-knockback+late-unload and E08 receipts. Accepted takeover adopts new fall authority before captured old release; reject any proposal that clears all air or state!=击倒. Record native call sequence and source IDs.",
+    "GEAR_TRANSACTION_AND_LATE_CALLBACK": "Compare actual transaction vs intentionally bare validator boundaries, exact item refs, four modes/dual downgrade, full stats/Buff/dispatcher cleanup and captured late callback. Bare-only mismatch is not sufficient.",
+    "ASSET_PARENT_SLOT_AND_AREA": "Actual authored actor evidence for parent/depth/name/marker, final physical observation and real attack area; micro rectangle success cannot substitute. Explicitly classify transient overlap.",
+    "ALL_AFFECTED_CONSUMERS": "List covered normal skill/war/fist/blade/pistol/persistent/Cowboy/legacy/Huofeng/FormerSheriff cases and exact files. Uncovered consumer forbids a whole-system claim.",
+    "LIMITED_DYNAMIC_CLOSURE": "Name exact migrated dynamic kinds/callers and untouched ownership domains. Demonstrate no hidden producer entering the new authority without token.",
+    "SYNCHRONOUS_BUSINESS_EXIT": "Owner-by-owner proof that removed suppress/remove/onUnload effects are replaced: skillEnd/Combo/Buff/air/gun/registry/tasks/subscriptions; captured old callback cannot write new owner."
+  },
+  "evidence_levels": [
+    "SOURCE",
+    "HISTORICAL_NATIVE",
+    "OFFLINE_TOOL_CHECK",
+    "CS6_COMPILED",
+    "NATIVE_FP20_ISOLATED",
+    "NATIVE_PRODUCTION_REGRESSION",
+    "STANDARD_ENTRY",
+    "FIELD_ACCIDENT"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "schema": "cfn503.native-runner-tool-selftest.v1",
+  "evidence_kind": "synthetic_tool_selftest",
+  "checks": [
+    "python_ast",
+    "ps_single_bom",
+    "collector_close_before_start_idempotent",
+    "slow_malformed_policy_then_valid_transport",
+    "collector_close_active_connection",
+    "envelope_build_sequence_exact_case_negative_controls",
+    "generated_source_hash_and_path_guards",
+    "platform_failure_receipt_confined_and_existing_attempt_preserved",
+    "prepare_first_cause_and_unstarted_socket_cleanup",
+    "concurrent_prepare_failure_cannot_overwrite_foreign_receipt",
+    "resource_map_path_and_extension_confined",
+    "resource_source_path_extension_and_missing_file_rejected",
+    "resource_map_schema_baseline_keys_and_hash_format_rejected"
+  ],
+  "passed": 13,
+  "powershell_executed": false,
+  "cs6_executed": false,
+  "player_executed": false,
+  "native_behavior": "NOT_TESTED",
+  "production_authorized": false
+}

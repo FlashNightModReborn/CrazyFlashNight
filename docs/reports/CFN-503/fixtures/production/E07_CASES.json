@@ -1,0 +1,461 @@
+{
+  "schema": "cfn503.gear-cases.v1",
+  "experiment": "E07",
+  "state": "SOURCE_ONLY_NATIVE_NOT_RUN",
+  "source_commit": "f568eaab27699bedbab6d2900ec5be61c3264739",
+  "entry": "cfn503.GearProbe.runAllTests()",
+  "callback": "_root.cfn503GearComplete() after suite_end; callback should flush once",
+  "case_count": 22,
+  "cases": [
+    {
+      "case_id": "E07-T-0-unequip",
+      "variant": "transaction",
+      "mode": "长枪",
+      "operation": "unequip",
+      "slot": "长枪",
+      "experiment": "E07",
+      "smoke": true,
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "case_id": "E07-T-0-same_slot",
+      "variant": "transaction",
+      "mode": "长枪",
+      "operation": "same_slot",
+      "slot": "长枪",
+      "experiment": "E07",
+      "smoke": false,
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "case_id": "E07-T-0-clothing",
+      "variant": "transaction",
+      "mode": "长枪",
+      "operation": "clothing",
+      "slot": "长枪",
+      "experiment": "E07",
+      "smoke": false,
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "case_id": "E07-T-0-stand_walk",
+      "variant": "transaction",
+      "mode": "长枪",
+      "operation": "stand_walk",
+      "slot": "长枪",
+      "experiment": "E07",
+      "smoke": false,
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "case_id": "E07-B-0-unequip",
+      "variant": "boundary",
+      "mode": "长枪",
+      "operation": "unequip",
+      "slot": "长枪",
+      "experiment": "E07",
+      "smoke": true,
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "case_id": "E07-T-1-unequip",
+      "variant": "transaction",
+      "mode": "手枪",
+      "operation": "unequip",
+      "slot": "手枪",
+      "experiment": "E07",
+      "smoke": false,
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "case_id": "E07-T-1-same_slot",
+      "variant": "transaction",
+      "mode": "手枪",
+      "operation": "same_slot",
+      "slot": "手枪",
+      "experiment": "E07",
+      "smoke": false,
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "case_id": "E07-T-1-clothing",
+      "variant": "transaction",
+      "mode": "手枪",
+      "operation": "clothing",
+      "slot": "手枪",
+      "experiment": "E07",
+      "smoke": false,
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "case_id": "E07-T-1-stand_walk",
+      "variant": "transaction",
+      "mode": "手枪",
+      "operation": "stand_walk",
+      "slot": "手枪",
+      "experiment": "E07",
+      "smoke": false,
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "case_id": "E07-B-1-unequip",
+      "variant": "boundary",
+      "mode": "手枪",
+      "operation": "unequip",
+      "slot": "手枪",
+      "experiment": "E07",
+      "smoke": false,
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "case_id": "E07-T-2-unequip",
+      "variant": "transaction",
+      "mode": "手枪2",
+      "operation": "unequip",
+      "slot": "手枪2",
+      "experiment": "E07",
+      "smoke": false,
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "case_id": "E07-T-2-same_slot",
+      "variant": "transaction",
+      "mode": "手枪2",
+      "operation": "same_slot",
+      "slot": "手枪2",
+      "experiment": "E07",
+      "smoke": false,
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "case_id": "E07-T-2-clothing",
+      "variant": "transaction",
+      "mode": "手枪2",
+      "operation": "clothing",
+      "slot": "手枪2",
+      "experiment": "E07",
+      "smoke": false,
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "case_id": "E07-T-2-stand_walk",
+      "variant": "transaction",
+      "mode": "手枪2",
+      "operation": "stand_walk",
+      "slot": "手枪2",
+      "experiment": "E07",
+      "smoke": false,
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "case_id": "E07-B-2-unequip",
+      "variant": "boundary",
+      "mode": "手枪2",
+      "operation": "unequip",
+      "slot": "手枪2",
+      "experiment": "E07",
+      "smoke": false,
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "case_id": "E07-T-3-unequip",
+      "variant": "transaction",
+      "mode": "双枪",
+      "operation": "unequip",
+      "slot": "手枪",
+      "experiment": "E07",
+      "smoke": false,
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "case_id": "E07-T-3-same_slot",
+      "variant": "transaction",
+      "mode": "双枪",
+      "operation": "same_slot",
+      "slot": "手枪",
+      "experiment": "E07",
+      "smoke": false,
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "case_id": "E07-T-3-clothing",
+      "variant": "transaction",
+      "mode": "双枪",
+      "operation": "clothing",
+      "slot": "手枪",
+      "experiment": "E07",
+      "smoke": false,
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "case_id": "E07-T-3-stand_walk",
+      "variant": "transaction",
+      "mode": "双枪",
+      "operation": "stand_walk",
+      "slot": "手枪",
+      "experiment": "E07",
+      "smoke": false,
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "case_id": "E07-B-3-unequip",
+      "variant": "boundary",
+      "mode": "双枪",
+      "operation": "unequip",
+      "slot": "手枪",
+      "experiment": "E07",
+      "smoke": false,
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "case_id": "E07-T-3-offhand",
+      "variant": "transaction",
+      "mode": "双枪",
+      "operation": "dual_downgrade",
+      "slot": "手枪2",
+      "experiment": "E07",
+      "smoke": false,
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "case_id": "E07-B-3-offhand",
+      "variant": "boundary",
+      "mode": "双枪",
+      "operation": "dual_downgrade",
+      "slot": "手枪2",
+      "experiment": "E07",
+      "smoke": false,
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    }
+  ],
+  "dependencies": {
+    "real_rsl_markers": [
+      "_root.__cadenceRsl",
+      "_root.__appearanceEquipmentRsl"
+    ],
+    "real_actor_linkage": "主角-男",
+    "real_gun_linkages": [
+      "枪-长枪-M4A1",
+      "枪-手枪-Desert Eagle"
+    ],
+    "real_clothing_linkages": [
+      "男变装-Andy上装身体",
+      "男变装-Andy上装上臂",
+      "男变装-Andy上装左下臂",
+      "男变装-Andy上装右下臂",
+      "男变装-A兵团制式战术背心身体",
+      "男变装-A兵团制式战术背心上臂",
+      "男变装-A兵团制式战术背心左下臂",
+      "男变装-A兵团制式战术背心右下臂"
+    ],
+    "production_includes": [
+      "逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as",
+      "逻辑/单位函数/单位函数_fs_装备生命周期配置.as",
+      "逻辑/单位函数/单位函数_lsy_主角射击函数.as"
+    ],
+    "generated_class": "cfn503/GearSupport.as via generate_gear.py",
+    "emitter": "cfn503.ProductionProbe.emit"
+  },
+  "lanes": {
+    "transaction": {
+      "executed": "CharacterBuildService.execute(snapshot) -> execute(equipEquipment/unequipEquipment) -> finalize; maintained production full refresh and stat coordinator",
+      "exceptions": [
+        "stand_walk: real StateTransition walk/stand control, no gear mutation or rebuild expected"
+      ],
+      "save": "existing in-memory callback; no player slot or file writes"
+    },
+    "boundary": {
+      "controlled_input": "null live slot plus its dressup/data projection fields; inventory deliberately untouched",
+      "executed": "real DressupInitializer.validateAttackMode -> real DressupReferenceManager.refreshAll",
+      "qualification": "causal boundary probe only; not an end-to-end transaction"
+    }
+  },
+  "substitutions": [
+    "in-memory inventory/catalog/item DTO/save callbacks from maintained joint test",
+    "inert scheduling, UI and audio ports",
+    "guarded actor first-frame initializer; real man/area preserved",
+    "direct controlled pause flag around gear transaction; no full pause integration"
+  ],
+  "measurement_contract": {
+    "PASS": "requested native stimulus and bounded observations executed; not semantic acceptance",
+    "INCONCLUSIVE": "missing RSL/source dependency, readiness timeout, rejected transaction or exception prevents complete measurements",
+    "record_before_deciding": [
+      "captured independent token/marker; never MovieClip equality as execution identity",
+      "mode/state/__stateGotoLabel consistency",
+      "canonical man, depth zero and captured static slot, lower-bound enumeration",
+      "registry placement identities and foreign tokens",
+      "absolute HP/MP; full-ready/body token; dispatcher/BuffManager replacement",
+      "actual snapshot/mutation/finalize receipts and isolated save count",
+      "captured old production onUnload replay after new token, explicitly injected callback"
+    ],
+    "interpretation": {
+      "unequip_and_dual_missing_slot": "current production validator intends 空手; do not invent automatic single-pistol downgrade",
+      "same_slot": "same-name/same-skin distinct item requires current token to own exact new item; inspect real result",
+      "clothing": "real Andy -> A-soldier RSL shirt; gun mode remains valid; full gear rebuild still replaces dispatcher/BuffManager",
+      "stand_walk": "valid same-mode token/body marker and attach count should remain stable; no full gear lifecycle requested",
+      "late_old_unload": "only distinct-token replay can test cross-generation rejection; same-token case is not applicable",
+      "body_count": "enumeration and known depth samples are lower bounds, never proof of physical deletion"
+    }
+  },
+  "mandatory_external_gates": [
+    "real shooting cadence and reload commit native suites at same frozen baseline",
+    "full pause/input/standard-entry equipment flow",
+    "field accident reproduction identity before any issue closure"
+  ],
+  "no_sentinel_acceptance": true,
+  "production_authorization": false
+}
