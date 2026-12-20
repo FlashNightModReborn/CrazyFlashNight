@@ -464,10 +464,14 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig {
         mat.d = sy * cosR;
         mat.tx = tx;
         mat.ty = ty;
-        if (_upperState!="reload") mc.transform.matrix = mat;
     }
 
     private function applyAuthoredPose(m:Matrix):Void {
+        // Authored run/fallback poses use the same complete staging transaction
+        // as IK and reload. The next transition must start from what was shown.
+        copyMatrix(_bodyPose,m);
+        if (_bodyWasDriven) copyMatrix(_headPose,_headBind);
+        else copyMatrix(_headPose,_man.头.transform.matrix);
         var prx:Number = m.a * _cfg.rightMtX + m.c * _cfg.rightMtY + m.tx;
         var pry:Number = m.b * _cfg.rightMtX + m.d * _cfg.rightMtY + m.ty;
         var plx:Number = m.a * _cfg.leftMtX  + m.c * _cfg.leftMtY  + m.tx;
@@ -490,7 +494,13 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig {
                 writePartTransform(j,_parts[j],(j<4 ? prx : plx)+data[ia]+(data[ib]-data[ia])*part,
                     (j<4 ? pry : ply)+data[ia+1]+(data[ib+1]-data[ia+1])*part,data[ia+2]+arc*part);
             }
-            _transition.sampleReload(_reload.elapsed);
+            if (!_transition.sampleReload(_reload.elapsed)) {
+                // Failed blending keeps the last complete display pose. A
+                // restored matrix set never restores a previous firing grant.
+                _basis.valid=false;_probe.ready=false;
+                _probe.poseMode="transition-rejected";
+                return;
+            }
             _man.身体.transform.matrix=_bodyPose;
             _man.头.transform.matrix=_headPose;
             for (j=0;j<7;j++) _parts[j].transform.matrix=_partMats[j];
@@ -544,6 +554,18 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig {
             vx = (plx + poses[base + 18]) - prx; vy = (ply + poses[base + 19]) - pry;
             writePartTransform(6, p6, prx + vx * cosA - vy * sinA, pry + vx * sinA + vy * cosA, poses[base + 20] + pitch);
         }
+        if (!_transition.acceptAuthored()) {
+            _basis.valid=false;_probe.ready=false;
+            _probe.poseMode="transition-rejected";
+            return;
+        }
+        // Older assets without guides still belong to the native timeline.
+        // Cache their sampled matrices without claiming their display writer.
+        if (_bodyWasDriven) {
+            _man.身体.transform.matrix=_bodyPose;
+            _man.头.transform.matrix=_headPose;
+        }
+        for (var i:Number=0;i<7;i++) _parts[i].transform.matrix=_partMats[i];
     }
 
     private function copyMatrix(out:Matrix, src:Matrix):Void {
@@ -701,15 +723,9 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig {
         _bodyWasDriven=true;
         if (_upperState == "reload" || _bodyState == "长枪跑") {
             if (_upperState!="reload") _transition.reset();
-            copyMatrix(_bodyPose,_bodyBind);
-            copyMatrix(_headPose,_headBind);
             _probe.poseMode="authored-control";
             _basis.valid=false;
             _probe.ready=false;
-            if (_upperState!="reload") {
-                body.transform.matrix=_bodyPose;
-                if (head!=undefined) head.transform.matrix=_headPose;
-            }
             applyAuthoredPose(_bodyBind);
             return;
         }
@@ -722,10 +738,6 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig {
         if (!updateAimBasis(prx,pry)) {
             _probe.poseMode="not-ready";
             _probe.fallbacks++;
-            if (_upperState!="reload") {
-                body.transform.matrix=_bodyPose;
-                if (head!=undefined) head.transform.matrix=_headPose;
-            }
             applyAuthoredPose(_bodyBind);
             return;
         }
@@ -789,13 +801,14 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig {
                 || !GunPoseMath.solveTwoBone(_rightSolve,_rightArm.sx,_rightArm.sy,
                     _rightArm.wx+_shared.dx,_rightArm.wy+_shared.dy,_rightArm.upper,_rightArm.lower,_rightArm.bend)
                 || !GunPoseMath.solveTwoBone(_leftSolve,_leftArm.sx,_leftArm.sy,
-                    _leftArm.wx+_shared.dx,_leftArm.wy+_shared.dy,_leftArm.upper,_leftArm.lower,_leftArm.bend)) {
-            _basis.valid=false;
-            _probe.poseMode="authored";
+                    _leftArm.wx+_shared.dx,_leftArm.wy+_shared.dy,_leftArm.upper,_leftArm.lower,_leftArm.bend)
+                || !_rightSolve.reachable || !_leftSolve.reachable) {
+            // Match the persistent rig's pose transaction: keep both the
+            // last display and its staging source, and revoke old fire rights.
+            _transition.restore();
+            _basis.valid=false;_probe.ready=false;
+            _probe.poseMode="not-ready-solve";
             _probe.fallbacks++;
-            body.transform.matrix=_bodyBind;
-            if (head != undefined) head.transform.matrix=_headBind;
-            applyAuthoredPose(_bodyBind);
             return;
         }
         writeArm(0,_rightArm,_rightSolve);
@@ -808,7 +821,11 @@ class org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig {
         left.tx=gun.tx+_leftGripX;
         left.ty=gun.ty+_leftGripY;
         GunPoseMath.writeDelta(_partMats[6],left,prx,pry,prx+shiftX,pry+shiftY,rad);
-        _transition.apply();
+        if (!_transition.apply()) {
+            _basis.valid=false;_probe.ready=false;
+            _probe.poseMode="transition-rejected";
+            return;
+        }
         body.transform.matrix=_bodyPose;
         head.transform.matrix=_headPose;
         for (var i:Number=0;i<7;i++) _parts[i].transform.matrix=_partMats[i];

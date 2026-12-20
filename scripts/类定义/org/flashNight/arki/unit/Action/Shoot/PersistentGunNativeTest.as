@@ -214,6 +214,65 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunNativeTest {
         check(probe.ready && probe.restPhase==0 && Math.abs(gun._x-x)<0.11 && Math.abs(gun._y-y)<0.11
             && skin===gun.枪.装扮 && probe.commits==0,"first preparation restores grip "+index);
     }
+    // Real placements include both parent mirrors and the cowboy's dangling
+    // off hand. Compare positions and signed joint side, not just bone length.
+    private static function checkBindingJoints():Void {
+        body.prepareStandardShotPose("射击");
+        if (current.mode=="双枪") body.prepareStandardShotPose("射击2");
+        var rig:Object=body.__persistentGunRig;
+        check(body.__gunPoseProbe.ready,"binding pose ready "+index);
+        for (var hand:Number=0;hand<2;hand++) {
+            var arm:Object=rig._arms[hand];
+            var ids:Array=[arm.upperIndex,arm.foreIndex,arm.handIndex];
+            for (var j:Number=0;j<3;j++) {
+                var authored:flash.geom.Matrix=rig._bind[ids[j]];
+                var shown:flash.geom.Matrix=rig._parts[ids[j]].transform.matrix;
+                check(Math.abs(shown.tx-authored.tx)<0.06 && Math.abs(shown.ty-authored.ty)<0.06,
+                    "native binding joint "+index+"/"+hand+"/"+j);
+            }
+            var s:flash.geom.Matrix=rig._parts[arm.upperIndex].transform.matrix;
+            var e:flash.geom.Matrix=rig._parts[arm.foreIndex].transform.matrix;
+            var w:flash.geom.Matrix=rig._parts[arm.handIndex].transform.matrix;
+            var side:Number=(w.tx-s.tx)*(e.ty-s.ty)-(w.ty-s.ty)*(e.tx-s.tx);
+            check(side*arm.bend>0,"native elbow side after parent mirror "+index+"/"+hand);
+        }
+    }
+    // Fault only the isolated fixture's transition output. A failed second
+    // arm must retain the entire displayed pose and reject the old fire grant.
+    private static function checkTransitionRecovery():Void {
+        var rig:Object=body.__persistentGunRig;
+        var transition:Object=rig._transition;
+        body.prepareStandardShotPose("射击");
+        _root.帧计时器.当前帧数+=(current.mode=="长枪" ? 44 : 43);
+        rig.syncPose();_root.帧计时器.当前帧数++;rig.syncPose();
+        check(body.__gunPoseProbe.restPhase==1 && transition._blending
+            && transition._near.sol.valid && transition._far.sol.valid,"prime valid native transition "+index);
+        var previous:Array=[];
+        for (var i:Number=0;i<rig._parts.length;i++) previous.push(rig._parts[i].transform.matrix);
+        var original:Function=transition.armPath;
+        var identity:Object=body.__gunPoseToken;
+        transition.__cfn512ArmPath=original;
+        transition.armPath=function(arm:Object,progress:Number):Void {
+            this.__cfn512ArmPath(arm,progress);
+            if (arm===this._far) arm.upper=0;
+        };
+        try {
+            rig.syncPose();
+            check(!body.__gunPoseProbe.ready && !body.__gunAimBasis.valid,"transition failure revokes fire "+index);
+            for (i=0;i<rig._parts.length;i++) {
+                var after:flash.geom.Matrix=rig._parts[i].transform.matrix;
+                var before:flash.geom.Matrix=previous[i];
+                check(after.a==before.a && after.b==before.b && after.c==before.c && after.d==before.d
+                    && after.tx==before.tx && after.ty==before.ty,"no partial native commit "+index+"/"+i);
+            }
+        } finally {
+            transition.armPath=original;
+            delete transition.__cfn512ArmPath;
+        }
+        rig.syncPose();
+        check(body.__gunPoseProbe.ready && body.__gunPoseToken===identity,"same instance recovers next valid solve "+index);
+        body.prepareStandardShotPose("射击");
+    }
     public static function tick():Void {
         if (done) return;
         _root.帧计时器.当前帧数++;age++;
@@ -227,7 +286,9 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunNativeTest {
             }
             body=hero.man;token=body.__gunPoseToken;oldUnload=body.onUnload;
             checkFiringDepth();
+            checkBindingJoints();
             checkStandingRest();
+            checkTransitionRecovery();
             var attaches:Number=hero.__persistentGunAttachCount;
             current.attachCount=attaches;
             for (var i:Number=0;i<6;i++) {

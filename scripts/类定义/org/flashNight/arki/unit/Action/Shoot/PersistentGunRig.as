@@ -76,8 +76,10 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunRig {
             _write[i]=new Matrix(); _index[_names[i]]=i;
         }
         for (i=0;i<_lower.names.length;i++) _lowerWrite[i]=new Matrix();
-        _arms[0]=makeArm("nearUpper","nearFore","nearHand");
-        _arms[1]=makeArm("farUpper","farFore","farHand");
+        // 主角四态、牛仔三种手枪态的两臂在局部空间均向 +1 侧屈曲。
+        // 默认侧逐臂明确给出，只处理近共线；显著负叉积仍保留原画侧。
+        _arms[0]=makeArm("nearUpper","nearFore","nearHand",1);
+        _arms[1]=makeArm("farUpper","farFore","farHand",1);
         var recoilProfile:Object = mode=="长枪"
             ? {kickBack:7,kickPitch:-1.2,maxBack:20,maxPitch:5,spring:0.25,damping:0.52}
             : {kickBack:5,kickPitch:-2,maxBack:15,maxPitch:7,spring:0.28,damping:0.5};
@@ -112,18 +114,22 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunRig {
         man.onUnload=function():Void {self.dispose();};
     }
 
-    private function makeArm(upperName:String, foreName:String, handName:String):Object {
+    private function makeArm(upperName:String, foreName:String, handName:String, defaultBend:Number):Object {
         var upper:Matrix=_bind[_index[upperName]];
         var fore:Matrix=_bind[_index[foreName]];
         var hand:Matrix=_bind[_index[handName]];
         var ux:Number=fore.tx-upper.tx; var uy:Number=fore.ty-upper.ty;
         var lx:Number=hand.tx-fore.tx; var ly:Number=hand.ty-fore.ty;
-        // 双骨解按 (肩→腕) × (肩→肘) 选侧。仅长枪启用，其他枪态沿用原约定。
-        var bendSide:Number=_mode=="长枪" ? uy*lx-ux*ly : ux*ly-uy*lx;
+        var upperLength:Number=Math.sqrt(ux*ux+uy*uy);
+        var lowerLength:Number=Math.sqrt(lx*lx+ly*ly);
+        // (肩→腕) × (肩→肘)。|sin| < 0.01 时不由近伸直原画的微小误差决定重屈侧。
+        // 父容器镜像、枪态和输入计划均不改变已缓存的局部侧。
+        var bendSide:Number=uy*lx-ux*ly;
+        var straight:Number=upperLength*lowerLength*0.01;
         return {sx:upper.tx,sy:upper.ty,wx:hand.tx,wy:hand.ty,
-            upper:Math.sqrt(ux*ux+uy*uy),lower:Math.sqrt(lx*lx+ly*ly),
+            upper:upperLength,lower:lowerLength,
             upperAngle:Math.atan2(uy,ux),lowerAngle:Math.atan2(ly,lx),
-            bend:bendSide < 0 ? -1 : 1,
+            bend:bendSide < -straight ? -1 : (bendSide > straight ? 1 : defaultBend),
             upperIndex:_index[upperName],foreIndex:_index[foreName],handIndex:_index[handName],
             solution:{},target:{},gunX:0,gunY:0,angle:0};
     }
@@ -239,7 +245,10 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunRig {
     }
 
     private function rejectPose():Void {
+        // _write 也是过渡下一次捕获的源；拒绝未提交的半套 staging，不能只保住显示列表。
+        _transition.restore();
         _basis.valid=false;_probe.ready=false;rejected++;_probe.rejected=rejected;
+        if (_basis.second!=null) _basis.second.valid=false;
     }
 
     private function targetArm(hand:Number,angle:Number,back:Number,dx:Number,dy:Number,pivotX:Number,pivotY:Number):Void {
@@ -257,9 +266,7 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunRig {
 
     private function solveArm(hand:Number,shiftX:Number,shiftY:Number):Boolean {
         var arm:Object=_arms[hand]; var t:Object=arm.target; var out:Object=arm.solution;
-        if (!GunPoseMath.solveTwoBone(out,t.sx,t.sy,t.wx+shiftX,t.wy+shiftY,arm.upper,arm.lower,
-                (_mode!="长枪" && (hand==1 && _mode=="双枪" ? _basis.second.plan : _basis.plan)!=null)
-                    ? -arm.bend : arm.bend)) return false;
+        if (!GunPoseMath.solveTwoBone(out,t.sx,t.sy,t.wx+shiftX,t.wy+shiftY,arm.upper,arm.lower,arm.bend)) return false;
         if (!out.reachable) return false;
         return stagePart(arm.upperIndex,arm.sx,arm.sy,t.sx,t.sy,out.upperAngle-arm.upperAngle)
             && stagePart(arm.foreIndex,_bind[arm.foreIndex].tx,_bind[arm.foreIndex].ty,out.elbowX,out.elbowY,out.lowerAngle-arm.lowerAngle)
@@ -308,6 +315,7 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunRig {
                 basis.boreOffset=(bx*(my-_arms[i].sy)-by*(mx-_arms[i].sx))/norm;
                 basis.bindBoreAngle=Math.atan2(by,bx);
                 basis.lengthAlong=(bx*(mx-_arms[i].sx)+by*(my-_arms[i].sy))/norm;
+                basis.recoilBack=_recoil[i].back;
                 basis.item=_unit[slot];basis.valid=true;
             }
         }
@@ -332,11 +340,12 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunRig {
         }
     }
 
-    private function commitPose():Void {
-        _transition.apply();
+    private function commitPose():Boolean {
+        if (!_transition.apply()) return false;
         if (!_token.cowboy) commitLower();
         for (var i:Number=0;i<_names.length;i++) _parts[i].transform.matrix=_write[i];
         _probe.ready=true;
+        return true;
     }
 
     /** Compress the standing stance from fresh authored leg rows. Keep both feet planted. */
@@ -349,7 +358,7 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunRig {
         var sqrt:Function=Math.sqrt; var atan:Function=Math.atan2;
         var solved:Object=_legSolve;
         if (!GunPoseMath.solveTwoBone(solved,thigh.tx,thigh.ty+drop,foot.tx,foot.ty,
-                sqrt(ux*ux+uy*uy),sqrt(lx*lx+ly*ly),ux*ly-uy*lx<0 ? -1 : 1) || !solved.reachable) return;
+                sqrt(ux*ux+uy*uy),sqrt(lx*lx+ly*ly),uy*lx-ux*ly<0 ? -1 : 1) || !solved.reachable) return;
         GunPoseMath.writeDelta(thigh,thigh,thigh.tx,thigh.ty,thigh.tx,thigh.ty+drop,solved.upperAngle-atan(uy,ux));
         GunPoseMath.writeDelta(shin,shin,shin.tx,shin.ty,solved.elbowX,solved.elbowY,solved.lowerAngle-atan(ly,lx));
     }
@@ -373,7 +382,12 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunRig {
                 gun.ty=wrist.ty+6*gun.b;
             }
         } else stageLower(null);
-        _transition.sampleReload(_reload.elapsed);
+        if (!_transition.sampleReload(_reload.elapsed)) {
+            // 几何失败保留上帧整套显示与本实例，下一帧可重算。
+            // true 仅表示本次输出已安全处理，不代表开火就绪；资源缺失仍走原 fallback。
+            rejectPose();
+            return true;
+        }
         if (!_token.cowboy) commitLower();
         for (i=0;i<_names.length;i++) _parts[i].transform.matrix=_write[i];
         _probe.reloadSamples++;
@@ -413,7 +427,7 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunRig {
             _write[_index.head].ty-=1.4*breath;
             stageLower(pose[1]);
         }
-        commitPose();
+        if (!commitPose()) return false;
         _basis.appliedAngle=0;
         if (_mode=="双枪") _basis.second.appliedAngle=0;
         _basis.reachShiftX=_basis.reachShiftY=0;
@@ -445,9 +459,11 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunRig {
         }
         if (!_token.cowboy) stageLower(null);
         if ((sampled-sampled)==0) mainAngle=sampled;
-        var first:Object=_basis.independent ? _basis.plan : null;
-        var second:Object=dual ? _basis.second.plan : null;
+        // 独立手的失解显示只使用本手姿态袋；射击权仍只认本帧 plan 与实际枪口。
+        var first:Object=_basis.independent ? (_basis.plan!=null ? _basis.plan : _basis.displayPlan) : null;
+        var second:Object=dual ? (_basis.second.plan!=null ? _basis.second.plan : _basis.second.displayPlan) : null;
         var plan:Object=_basis.independent ? null : _basis.plan;
+        if (first!=null) mainAngle=first.angle;
         if (second!=null) subAngle=second.angle;
         var drop:Number=plan!=null && plan.dy>0 && !moving ? plan.dy*0.8 : 0;
         if (plan==null && first==null) {
@@ -535,10 +551,11 @@ class org.flashNight.arki.unit.Action.Shoot.PersistentGunRig {
             bendLeg(3,1,2,drop);
             bendLeg(6,4,5,drop);
         }
+        if (!commitPose()) {rejectPose();return;}
+        // 只记录真正提交的姿态；失败的暂存不能更新实际枪口的描述。
         _basis.appliedAngle=a0/rad;
         if (dual) _basis.second.appliedAngle=a1/rad;
         _basis.reachShiftX=sx;_basis.reachShiftY=sy;
-        commitPose();
         solves++;
         _probe.solves=solves;_probe.rejected=rejected;
     }

@@ -15,7 +15,7 @@ const mutations={
  'ready':['ShootCore.as','man.__gunPoseProbe != null && man.__gunPoseProbe.ready !== true','false','new rigs reject missing readiness'],
  'prepared-generation':['ShootCore.as','preparedPoseToken != null','false','retired prepared placement cannot continue']
 };
-if(mutation){
+if(require.main===module && mutation){
  const change=mutations[mutation];assert.ok(change,'known mutation');const read=fs.readFileSync;
  fs.readFileSync=function(file,...args){const value=read.call(fs,file,...args);if(typeof value==='string'&&path.basename(String(file))===change[0]){assert.ok(value.includes(change[1]),'mutation applies');return value.split(change[1]).join(change[2]);}return value;};
 }
@@ -628,6 +628,7 @@ test('real BulletFactory creation loop counts early partial success even when la
   e.c.sourceFactory({flags:combined?2:0,霰弹值:amount},{},0,receipt);eq(calls,combined?1:amount);eq(receipt.rounds,combined?amount:1);
  }
 });
+if(require.main===module){
 let failures=0;for(const [name,body] of cases){try{body();console.log('PASS '+name);}catch(error){failures++;console.error('FAIL '+name+'\n'+error.stack);}}
 let negativeControls=0;
 if(!failures&&!mutation)for(const [name,change] of Object.entries(mutations)){
@@ -637,3 +638,6 @@ if(!failures&&!mutation)for(const [name,change] of Object.entries(mutations)){
 }
 console.log(JSON.stringify({suite:'cfn107-tactical-fire-production-source',cases:cases.length,passed:cases.length-failures,failed:failures,assertions:checks,negativeControls,evidence:'AS2 method bodies with isolated display/transport ports; native CS6/FP20 not executed'}));
 if(failures)process.exitCode=1;
+
+}
+module.exports={setup,pistol};
