@@ -1,6 +1,6 @@
 {
   "schema": "cf7-dressup-manifest-v1",
-  "generatedAt": "2026-12-20T17:37:56+0800",
+  "generatedAt": "2026-12-21T00:04:18+0800",
   "genders": [
     "男",
     "女"
@@ -50480,26 +50480,43 @@
       "sourceFiles": [
         "防具_0-19级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/things.swf",
+        "sourceSha256": "44d0dd4ecb35d6233101e48696788828fa76f298749bf381cd8c8bdc92bcc12a",
+        "rootId": 1228,
+        "linkage": "女变装-SM女王吊带袜右大腿",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "8e1dc4c1e4a47218ed1ee62d71fe916b17c9054664e0facb86ff4d56d43ee3a4",
+        "placements": [],
+        "images": {
+          "skins/bb1f4391_1__ea08cc601e52f320da35.png": {
+            "fileSha256": "ea08cc601e52f320da35dfcca0e03f898139beaa72bc785f9c2fed3db77293f2",
+            "rgbaSha256": "d2927967e632d8df67741bdc81c96c4f973b78e3783e527f4d2c592bce7dd68c"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
-        "fps": 24,
+        "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/bb1f4391_1.png",
-        "width": 122,
-        "height": 311,
+        "uri": "skins/bb1f4391_1__ea08cc601e52f320da35.png",
+        "width": 171,
+        "height": 316,
         "playback": "static",
         "sourceFrameCount": 1
       },
       "frames": [
         {
-          "uri": "skins/bb1f4391_1.png",
+          "uri": "skins/bb1f4391_1__ea08cc601e52f320da35.png",
           "frame": 1,
           "sourceFrame": 1,
-          "width": 122,
-          "height": 311,
-          "originX": 63.1,
-          "originY": 156.1
+          "width": 171,
+          "height": 316,
+          "originX": 97.6,
+          "originY": 168.0
         }
       ]
     },
@@ -50520,26 +50537,43 @@
       "sourceFiles": [
         "防具_0-19级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/things.swf",
+        "sourceSha256": "44d0dd4ecb35d6233101e48696788828fa76f298749bf381cd8c8bdc92bcc12a",
+        "rootId": 1226,
+        "linkage": "女变装-SM女王吊带袜小腿",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "8e1dc4c1e4a47218ed1ee62d71fe916b17c9054664e0facb86ff4d56d43ee3a4",
+        "placements": [],
+        "images": {
+          "skins/9c6425f9_1__4ec86b41637b8f364940.png": {
+            "fileSha256": "4ec86b41637b8f364940839a94e7b1846af12c94c6613c9bad5d3221996301d5",
+            "rgbaSha256": "51e4fd075cc7b4a2bdde3d8298b078fe82a9d36e0e53299ad16aef2ddb6be4f8"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
-        "fps": 24,
+        "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/9c6425f9_1.png",
-        "width": 73,
-        "height": 323,
+        "uri": "skins/9c6425f9_1__4ec86b41637b8f364940.png",
+        "width": 82,
+        "height": 321,
         "playback": "static",
         "sourceFrameCount": 1
       },
       "frames": [
         {
-          "uri": "skins/9c6425f9_1.png",
+          "uri": "skins/9c6425f9_1__4ec86b41637b8f364940.png",
           "frame": 1,
           "sourceFrame": 1,
-          "width": 73,
-          "height": 323,
-          "originX": 33.9,
-          "originY": 149.6
+          "width": 82,
+          "height": 321,
+          "originX": 39.7,
+          "originY": 151.4
         }
       ]
     },
@@ -50560,26 +50594,43 @@
       "sourceFiles": [
         "防具_0-19级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/things.swf",
+        "sourceSha256": "44d0dd4ecb35d6233101e48696788828fa76f298749bf381cd8c8bdc92bcc12a",
+        "rootId": 1224,
+        "linkage": "女变装-SM女王吊带袜屁股",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "8e1dc4c1e4a47218ed1ee62d71fe916b17c9054664e0facb86ff4d56d43ee3a4",
+        "placements": [],
+        "images": {
+          "skins/f495d0de_1__ca69ef77878538c1b552.png": {
+            "fileSha256": "ca69ef77878538c1b552710af6e3655fb3099ef175388989d2b4013e3cc1f0b2",
+            "rgbaSha256": "0b035566ebee0932305f409719a26617d988ca19d9e04363c1948095963fd4d6"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
-        "fps": 24,
+        "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/f495d0de_1.png",
-        "width": 214,
-        "height": 158,
+        "uri": "skins/f495d0de_1__ca69ef77878538c1b552.png",
+        "width": 227,
+        "height": 142,
         "playback": "static",
         "sourceFrameCount": 1
       },
       "frames": [
         {
-          "uri": "skins/f495d0de_1.png",
+          "uri": "skins/f495d0de_1__ca69ef77878538c1b552.png",
           "frame": 1,
           "sourceFrame": 1,
-          "width": 214,
-          "height": 158,
-          "originX": 112.2,
-          "originY": 70.8
+          "width": 227,
+          "height": 142,
+          "originX": 112.0,
+          "originY": 70.9
         }
       ]
     },
@@ -50600,26 +50651,43 @@
       "sourceFiles": [
         "防具_0-19级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/things.swf",
+        "sourceSha256": "44d0dd4ecb35d6233101e48696788828fa76f298749bf381cd8c8bdc92bcc12a",
+        "rootId": 1230,
+        "linkage": "女变装-SM女王吊带袜左大腿",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "8e1dc4c1e4a47218ed1ee62d71fe916b17c9054664e0facb86ff4d56d43ee3a4",
+        "placements": [],
+        "images": {
+          "skins/d8d1b830_1__b775b93d57b27d4393d5.png": {
+            "fileSha256": "b775b93d57b27d4393d5a7b33b1df043ae010218400aff7431a2bd26db84d2d1",
+            "rgbaSha256": "ddd7bb0baa2396cfb30bf479716a3fa52cf4fa84d3b7d23583396f31b10aafd1"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
-        "fps": 24,
+        "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/d8d1b830_1.png",
-        "width": 133,
-        "height": 313,
+        "uri": "skins/d8d1b830_1__b775b93d57b27d4393d5.png",
+        "width": 149,
+        "height": 326,
         "playback": "static",
         "sourceFrameCount": 1
       },
       "frames": [
         {
-          "uri": "skins/d8d1b830_1.png",
+          "uri": "skins/d8d1b830_1__b775b93d57b27d4393d5.png",
           "frame": 1,
           "sourceFrame": 1,
-          "width": 133,
-          "height": 313,
-          "originX": 61.7,
-          "originY": 154.7
+          "width": 149,
+          "height": 326,
+          "originX": 75.4,
+          "originY": 160.0
         }
       ]
     },
@@ -50640,26 +50708,43 @@
       "sourceFiles": [
         "防具_0-19级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/things.swf",
+        "sourceSha256": "44d0dd4ecb35d6233101e48696788828fa76f298749bf381cd8c8bdc92bcc12a",
+        "rootId": 1216,
+        "linkage": "女变装-SM女王皮衣上臂",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "8e1dc4c1e4a47218ed1ee62d71fe916b17c9054664e0facb86ff4d56d43ee3a4",
+        "placements": [],
+        "images": {
+          "skins/7a75b08e_1__77d5fe8f549eb819ccf0.png": {
+            "fileSha256": "77d5fe8f549eb819ccf0a17ffe7b557754808d7d1696d11cddf475c78fcea33f",
+            "rgbaSha256": "3b9ece11fe493dc7d685c81120c78f379514e487c54b2309716ade52d8d35eae"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
-        "fps": 24,
+        "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/7a75b08e_1.png",
-        "width": 84,
-        "height": 258,
+        "uri": "skins/7a75b08e_1__77d5fe8f549eb819ccf0.png",
+        "width": 116,
+        "height": 308,
         "playback": "static",
         "sourceFrameCount": 1
       },
       "frames": [
         {
-          "uri": "skins/7a75b08e_1.png",
+          "uri": "skins/7a75b08e_1__77d5fe8f549eb819ccf0.png",
           "frame": 1,
           "sourceFrame": 1,
-          "width": 84,
-          "height": 258,
-          "originX": 42.4,
-          "originY": 135.8
+          "width": 116,
+          "height": 308,
+          "originX": 56.0,
+          "originY": 141.2
         }
       ]
     },
@@ -50680,25 +50765,42 @@
       "sourceFiles": [
         "防具_0-19级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/things.swf",
+        "sourceSha256": "44d0dd4ecb35d6233101e48696788828fa76f298749bf381cd8c8bdc92bcc12a",
+        "rootId": 1220,
+        "linkage": "女变装-SM女王皮衣右下臂",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "8e1dc4c1e4a47218ed1ee62d71fe916b17c9054664e0facb86ff4d56d43ee3a4",
+        "placements": [],
+        "images": {
+          "skins/8cf6a771_1__779fceb6cadf84fd2c3a.png": {
+            "fileSha256": "779fceb6cadf84fd2c3afd30d523290365a1222516d3389a1274947bd599829d",
+            "rgbaSha256": "7f4bfc7a16f4dd7000739bb795568b789b5ffc8c5a38548eb6c653e92daa6887"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
-        "fps": 24,
+        "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/8cf6a771_1.png",
-        "width": 61,
-        "height": 225,
+        "uri": "skins/8cf6a771_1__779fceb6cadf84fd2c3a.png",
+        "width": 72,
+        "height": 223,
         "playback": "static",
         "sourceFrameCount": 1
       },
       "frames": [
         {
-          "uri": "skins/8cf6a771_1.png",
+          "uri": "skins/8cf6a771_1__779fceb6cadf84fd2c3a.png",
           "frame": 1,
           "sourceFrame": 1,
-          "width": 61,
-          "height": 225,
-          "originX": 32.7,
+          "width": 72,
+          "height": 223,
+          "originX": 43.0,
           "originY": 111.9
         }
       ]
@@ -50720,26 +50822,43 @@
       "sourceFiles": [
         "防具_0-19级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/things.swf",
+        "sourceSha256": "44d0dd4ecb35d6233101e48696788828fa76f298749bf381cd8c8bdc92bcc12a",
+        "rootId": 1222,
+        "linkage": "女变装-SM女王皮衣左下臂",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "8e1dc4c1e4a47218ed1ee62d71fe916b17c9054664e0facb86ff4d56d43ee3a4",
+        "placements": [],
+        "images": {
+          "skins/ef385cd0_1__fa69f4a5be84143a7687.png": {
+            "fileSha256": "fa69f4a5be84143a76871a00ec634cb42f752cc712cb339dc06c804f3a2d1788",
+            "rgbaSha256": "a85cc9dd2eed8a734b6e22a58efb780173199e859ceb521827d278188d5ac152"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
-        "fps": 24,
+        "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/ef385cd0_1.png",
-        "width": 58,
-        "height": 223,
+        "uri": "skins/ef385cd0_1__fa69f4a5be84143a7687.png",
+        "width": 74,
+        "height": 232,
         "playback": "static",
         "sourceFrameCount": 1
       },
       "frames": [
         {
-          "uri": "skins/ef385cd0_1.png",
+          "uri": "skins/ef385cd0_1__fa69f4a5be84143a7687.png",
           "frame": 1,
           "sourceFrame": 1,
-          "width": 58,
-          "height": 223,
-          "originX": 30,
-          "originY": 111.5
+          "width": 74,
+          "height": 232,
+          "originX": 43.0,
+          "originY": 115.6
         }
       ]
     },
@@ -50760,26 +50879,43 @@
       "sourceFiles": [
         "防具_0-19级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/things.swf",
+        "sourceSha256": "44d0dd4ecb35d6233101e48696788828fa76f298749bf381cd8c8bdc92bcc12a",
+        "rootId": 1218,
+        "linkage": "女变装-SM女王皮衣身体",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "8e1dc4c1e4a47218ed1ee62d71fe916b17c9054664e0facb86ff4d56d43ee3a4",
+        "placements": [],
+        "images": {
+          "skins/29faec21_1__5fa3916fdad59fa58bc7.png": {
+            "fileSha256": "5fa3916fdad59fa58bc7a3c45259ed3822ae7fb96b8abf8744a48a6387b6831e",
+            "rgbaSha256": "b9e4acf5228270e8423fbeb3b7c808ad87452b0e924c0708496e812f0e335f02"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
-        "fps": 24,
+        "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/29faec21_1.png",
-        "width": 260,
-        "height": 483,
+        "uri": "skins/29faec21_1__5fa3916fdad59fa58bc7.png",
+        "width": 267,
+        "height": 499,
         "playback": "static",
         "sourceFrameCount": 1
       },
       "frames": [
         {
-          "uri": "skins/29faec21_1.png",
+          "uri": "skins/29faec21_1__5fa3916fdad59fa58bc7.png",
           "frame": 1,
           "sourceFrame": 1,
-          "width": 260,
-          "height": 483,
-          "originX": 121.3,
-          "originY": 246
+          "width": 267,
+          "height": 499,
+          "originX": 122.0,
+          "originY": 239.0
         }
       ]
     },
@@ -108818,10 +108954,27 @@
       "sourceFiles": [
         "防具_0-19级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/things.swf",
+        "sourceSha256": "44d0dd4ecb35d6233101e48696788828fa76f298749bf381cd8c8bdc92bcc12a",
+        "rootId": 1431,
+        "linkage": "男变装-SM女王吊带袜右大腿",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "8e1dc4c1e4a47218ed1ee62d71fe916b17c9054664e0facb86ff4d56d43ee3a4",
+        "placements": [],
+        "images": {
+          "skins/c7167337_1.png": {
+            "fileSha256": "d5f8826c9e569f0ca8c280a451dbd17e092ba3bd2c77653637ead820328674db",
+            "rgbaSha256": "899452c6e3b37380ee81cc2dd87f12e2240be58e6c7a40765467c72d9f1ff436"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
-        "fps": 24,
+        "fps": 24.0,
         "frameCount": 1,
         "uri": "skins/c7167337_1.png",
         "width": 124,
@@ -108858,10 +109011,27 @@
       "sourceFiles": [
         "防具_0-19级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/things.swf",
+        "sourceSha256": "44d0dd4ecb35d6233101e48696788828fa76f298749bf381cd8c8bdc92bcc12a",
+        "rootId": 1435,
+        "linkage": "男变装-SM女王吊带袜小腿",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "8e1dc4c1e4a47218ed1ee62d71fe916b17c9054664e0facb86ff4d56d43ee3a4",
+        "placements": [],
+        "images": {
+          "skins/1c2f11ca_1.png": {
+            "fileSha256": "a99b7125046129596e4a30295632422c83cda6962adcab260e1f8a9a4766442e",
+            "rgbaSha256": "1e46cbda82cb19a7c0710134c77c401f280327970e9dd44fede3bdbff3ff47b0"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
-        "fps": 24,
+        "fps": 24.0,
         "frameCount": 1,
         "uri": "skins/1c2f11ca_1.png",
         "width": 90,
@@ -108898,10 +109068,27 @@
       "sourceFiles": [
         "防具_0-19级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/things.swf",
+        "sourceSha256": "44d0dd4ecb35d6233101e48696788828fa76f298749bf381cd8c8bdc92bcc12a",
+        "rootId": 1429,
+        "linkage": "男变装-SM女王吊带袜屁股",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "8e1dc4c1e4a47218ed1ee62d71fe916b17c9054664e0facb86ff4d56d43ee3a4",
+        "placements": [],
+        "images": {
+          "skins/74dee4ed_1.png": {
+            "fileSha256": "f162941839fd6885ad58ba28ecfa53765c5f2a90f843e4f8dba1f108e29cdf2e",
+            "rgbaSha256": "e53fd9387f9fb7d9e068e95eef726ddebfdd22379fc530b7a5ee8996cb9ea546"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
-        "fps": 24,
+        "fps": 24.0,
         "frameCount": 1,
         "uri": "skins/74dee4ed_1.png",
         "width": 186,
@@ -108938,10 +109125,27 @@
       "sourceFiles": [
         "防具_0-19级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/things.swf",
+        "sourceSha256": "44d0dd4ecb35d6233101e48696788828fa76f298749bf381cd8c8bdc92bcc12a",
+        "rootId": 1433,
+        "linkage": "男变装-SM女王吊带袜左大腿",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "8e1dc4c1e4a47218ed1ee62d71fe916b17c9054664e0facb86ff4d56d43ee3a4",
+        "placements": [],
+        "images": {
+          "skins/a4d88896_1.png": {
+            "fileSha256": "85cffd0bde23911d4d05686bd642cb24a4d8aaad04ec0d8cd6e2f02789fc7fec",
+            "rgbaSha256": "fb4966c4d8f992dc555b1a1a2ccc8388987185a4df29adc4cad110aaa66ac050"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
-        "fps": 24,
+        "fps": 24.0,
         "frameCount": 1,
         "uri": "skins/a4d88896_1.png",
         "width": 152,
@@ -108956,7 +109160,7 @@
           "sourceFrame": 1,
           "width": 152,
           "height": 312,
-          "originX": 83,
+          "originX": 83.0,
           "originY": 156.1
         }
       ]
@@ -108978,10 +109182,27 @@
       "sourceFiles": [
         "防具_0-19级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/things.swf",
+        "sourceSha256": "44d0dd4ecb35d6233101e48696788828fa76f298749bf381cd8c8bdc92bcc12a",
+        "rootId": 1421,
+        "linkage": "男变装-SM女王皮衣上臂",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "8e1dc4c1e4a47218ed1ee62d71fe916b17c9054664e0facb86ff4d56d43ee3a4",
+        "placements": [],
+        "images": {
+          "skins/374cca80_1.png": {
+            "fileSha256": "3755bd5d0e803965aed7c6528d63b958f9fc5e0cdfcddccf6e89213bc3e8acaa",
+            "rgbaSha256": "b25fe1261c33989be4cc2e118337fbe46c699509e047fc4ab0d547b94ce5b3da"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
-        "fps": 24,
+        "fps": 24.0,
         "frameCount": 1,
         "uri": "skins/374cca80_1.png",
         "width": 100,
@@ -109018,12 +109239,29 @@
       "sourceFiles": [
         "防具_0-19级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/things.swf",
+        "sourceSha256": "44d0dd4ecb35d6233101e48696788828fa76f298749bf381cd8c8bdc92bcc12a",
+        "rootId": 1425,
+        "linkage": "男变装-SM女王皮衣右下臂",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "8e1dc4c1e4a47218ed1ee62d71fe916b17c9054664e0facb86ff4d56d43ee3a4",
+        "placements": [],
+        "images": {
+          "skins/0cbd9342_1__8516128105f7379be8d3.png": {
+            "fileSha256": "8516128105f7379be8d3abd9a03f4f5c52da7b5b0eb06f052d983ce435139681",
+            "rgbaSha256": "5859309de03f900020feb51bf2de836acba775ef3661dcf610d4a2d4876d6c7e"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
-        "fps": 24,
+        "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/0cbd9342_1.png",
+        "uri": "skins/0cbd9342_1__8516128105f7379be8d3.png",
         "width": 76,
         "height": 225,
         "playback": "static",
@@ -109031,7 +109269,7 @@
       },
       "frames": [
         {
-          "uri": "skins/0cbd9342_1.png",
+          "uri": "skins/0cbd9342_1__8516128105f7379be8d3.png",
           "frame": 1,
           "sourceFrame": 1,
           "width": 76,
@@ -109058,10 +109296,27 @@
       "sourceFiles": [
         "防具_0-19级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/things.swf",
+        "sourceSha256": "44d0dd4ecb35d6233101e48696788828fa76f298749bf381cd8c8bdc92bcc12a",
+        "rootId": 1427,
+        "linkage": "男变装-SM女王皮衣左下臂",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "8e1dc4c1e4a47218ed1ee62d71fe916b17c9054664e0facb86ff4d56d43ee3a4",
+        "placements": [],
+        "images": {
+          "skins/6f7368e3_1.png": {
+            "fileSha256": "e5ed9a4106061f9667cdc7b122664bc53c177acafd448384c0f22a6f76a6844c",
+            "rgbaSha256": "79968db3400d74ad7ea9c8b49905679af90dac6f3a3a3e6d680df36202bb1c82"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
-        "fps": 24,
+        "fps": 24.0,
         "frameCount": 1,
         "uri": "skins/6f7368e3_1.png",
         "width": 71,
@@ -109077,7 +109332,7 @@
           "width": 71,
           "height": 223,
           "originX": 35.8,
-          "originY": 112
+          "originY": 112.0
         }
       ]
     },
@@ -109098,12 +109353,29 @@
       "sourceFiles": [
         "防具_0-19级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/things.swf",
+        "sourceSha256": "44d0dd4ecb35d6233101e48696788828fa76f298749bf381cd8c8bdc92bcc12a",
+        "rootId": 1423,
+        "linkage": "男变装-SM女王皮衣身体",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "8e1dc4c1e4a47218ed1ee62d71fe916b17c9054664e0facb86ff4d56d43ee3a4",
+        "placements": [],
+        "images": {
+          "skins/64c3962f_1__38801a5ac7fbe6e47b07.png": {
+            "fileSha256": "38801a5ac7fbe6e47b07ebf110ea894733e29d2b4c4122f8cf7f7947c8d05700",
+            "rgbaSha256": "c4d6606f0d07c0f7ba2aef06a5a397bf6e969817f35bedfdc4e93f4de128bb59"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
-        "fps": 24,
+        "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/64c3962f_1.png",
+        "uri": "skins/64c3962f_1__38801a5ac7fbe6e47b07.png",
         "width": 270,
         "height": 434,
         "playback": "static",
@@ -109111,7 +109383,7 @@
       },
       "frames": [
         {
-          "uri": "skins/64c3962f_1.png",
+          "uri": "skins/64c3962f_1__38801a5ac7fbe6e47b07.png",
           "frame": 1,
           "sourceFrame": 1,
           "width": 270,
@@ -109138,12 +109410,29 @@
       "sourceFiles": [
         "防具_0-19级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/things.swf",
+        "sourceSha256": "44d0dd4ecb35d6233101e48696788828fa76f298749bf381cd8c8bdc92bcc12a",
+        "rootId": 1214,
+        "linkage": "男变装-SM女王黑色皮手套右手",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "8e1dc4c1e4a47218ed1ee62d71fe916b17c9054664e0facb86ff4d56d43ee3a4",
+        "placements": [],
+        "images": {
+          "skins/5d22d1bd_1__346988a3edbde59bb999.png": {
+            "fileSha256": "346988a3edbde59bb9990c79d39b99054b3b5ca072364921f3ef56f5d4a0f2a1",
+            "rgbaSha256": "f1f8700cc1f9e99ca118dd9888490dfa63baa9e058d0b8d6ba3650e9f05cc37a"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
-        "fps": 24,
+        "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/5d22d1bd_1.png",
+        "uri": "skins/5d22d1bd_1__346988a3edbde59bb999.png",
         "width": 112,
         "height": 81,
         "playback": "static",
@@ -109151,12 +109440,12 @@
       },
       "frames": [
         {
-          "uri": "skins/5d22d1bd_1.png",
+          "uri": "skins/5d22d1bd_1__346988a3edbde59bb999.png",
           "frame": 1,
           "sourceFrame": 1,
           "width": 112,
           "height": 81,
-          "originX": 46,
+          "originX": 46.0,
           "originY": 38.5
         }
       ]
@@ -109178,12 +109467,29 @@
       "sourceFiles": [
         "防具_0-19级.xml"
       ],
+      "bakeProvenance": {
+        "source": "flashswf/arts/things.swf",
+        "sourceSha256": "44d0dd4ecb35d6233101e48696788828fa76f298749bf381cd8c8bdc92bcc12a",
+        "rootId": 1232,
+        "linkage": "男变装-SM女王黑色皮手套左手",
+        "zoom": 2,
+        "fps": 24.0,
+        "staticStopPolicy": "auto",
+        "toolSha256": "8e1dc4c1e4a47218ed1ee62d71fe916b17c9054664e0facb86ff4d56d43ee3a4",
+        "placements": [],
+        "images": {
+          "skins/abb48557_1__19f1be4ac4b50f6d4c8b.png": {
+            "fileSha256": "19f1be4ac4b50f6d4c8b9531186c2e97195bd00728593cc6773df0b325a5002f",
+            "rgbaSha256": "49e9eab0f16c80cabe34345d897a4f4b66cb4e070173227d87021910b13f0387"
+          }
+        }
+      },
       "export": {
         "format": "png",
         "zoom": 2,
-        "fps": 24,
+        "fps": 24.0,
         "frameCount": 1,
-        "uri": "skins/abb48557_1.png",
+        "uri": "skins/abb48557_1__19f1be4ac4b50f6d4c8b.png",
         "width": 111,
         "height": 80,
         "playback": "static",
@@ -109191,12 +109497,12 @@
       },
       "frames": [
         {
-          "uri": "skins/abb48557_1.png",
+          "uri": "skins/abb48557_1__19f1be4ac4b50f6d4c8b.png",
           "frame": 1,
           "sourceFrame": 1,
           "width": 111,
           "height": 80,
-          "originX": 49,
+          "originX": 49.0,
           "originY": 43.5
         }
       ]
