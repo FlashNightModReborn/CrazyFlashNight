@@ -3,7 +3,7 @@
  *
  * 职责只剩：Panels.register 入口（装配六模块的实现函数）+ QA 调试接口（window.ArenaPanel）。
  * 实现已按职责拆入 modules/arena/：core（状态+工具）→ shell（壳/生命周期）→ challenge-browser
- * （挑战目录/决策/commit）→ preview-authority（AS2 preview 通路+本地采样）→ custom-editor
+ * （挑战目录/决策/commit）→ preview-authority（Host 冻结计划投影）→ custom-editor
  * （定制赛编辑器）→ result（结算页）。行为 / 协议 payload / DOM id·class 契约与原单文件一致。
  */
 (function() {
@@ -59,8 +59,14 @@
             previewCacheCount: Object.keys(S._previewCache).length,
             previewPendingCount: Object.keys(S._previewPending).length,
             previewErrorCount: Object.keys(S._previewError).length,
-            cardKind: S._cardKind,
-            monsterSquad: S._monsterSquad,
+            // 调试数据同样不暴露隐藏计划的 canonical roster。
+            previewPlans: S._previewPlan,
+            previewCache: S._previewCache,
+            cardKind: Object.keys(S._previewPlan).reduce(function(out, key) {
+                out[key] = S._previewPlan[key].kind;
+                return out;
+            }, {}),
+            enterUnknown: S._enterUnknown,
             customMatch: S._customMatch,
             customEditor: S._customEditor,
             customSelectedSide: S._customSelectedSide,

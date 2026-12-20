@@ -23,13 +23,11 @@
     // 各模式自己的卡片集 / preview 逻辑。结构先就位，避免把模式硬编进单一卡片列表。
     var ARENA_MODES = [
         { id: 'standard', label: '标准模式' },
-        // 堕落模式（Phase 2）：势力主题固定挑战。每张卡 = 一个势力，对手全部从该势力 roster
-        // 采样怪物 roster（复用 Phase1 的 roster 入场通路，AS2 零改动——合成 expr 只为过校验）。
-        // 需 arena-meta-rosters.js 已载（rostersAvailable）才显示该 tab；
-        // QA harness 未载 → buildModeTabs 跳过本项 → 仅标准/定制，行为/卡数不变。
+        // 堕落模式：势力主题固定挑战。Host 从当前合法势力池冻结完整阵容。
+        // 可见卡片由 Host snapshot 决定；Web 不复刻势力采样和解锁门。
         { id: 'fallen', label: '堕落模式', requiresRosters: true },
         // 爬升模式（Phase 3）：势力主题爬升挑战 + 奖池押注（拿钱/续战走战斗内压力板位置决策）。
-        // 复用势力卡（与堕落同源），进场发 mode="escalation" + 该势力单位池；战斗循环全在 AS2 自管。
+        // 复用势力卡（与堕落同源）；Web 仅提交冻结身份，战斗循环仍由 AS2 逐波执行。
         { id: 'escalation', label: '爬升模式', requiresRosters: true },
         { id: 'custom', label: '定制赛' }
     ];
@@ -223,18 +221,13 @@
         };
     }
 
-    // 元战队 roster 数据是否就绪（arena-meta-rosters.js 已载）。
-    // 决定堕落模式 tab 是否显示 + 怪物采样是否可行。QA harness 未载 → 恒 false。
-    function rostersAvailable() {
-        return (typeof window !== 'undefined') && !!window.ArenaMetaRosters && !!window.ArenaMetaRosters.factions;
-    }
-
+    // 模式可见性只看 Host 已授权的卡片，不依赖另一份 Web 目录或解锁规则。
     function modeAvailable(mode) {
         var id = (typeof mode === 'string') ? mode : mode.id;
-        if (id === 'standard') return true;
-        if (id === 'custom') return true;
-        if (!rostersAvailable()) return false;
-        return ArenaChallengeBrowser.buildFallenCards().length > 0;
+        if (id === 'standard' || id === 'custom') return true;
+        var authority = S._snapshot && S._snapshot.arenaAuthority;
+        var cards = authority && authority.cards || [];
+        return cards.some(function(card) { return card && card.mode === id; });
     }
 
     function bindModeTabs() {
@@ -289,7 +282,8 @@
         }
         S._session++;
         S._pendingReq = {};
-        S._busy = false;
+        if (S._enterRequest) S._pendingReq[S._enterRequest.callId] = S._enterRequest.callback;
+        S._busy = S._enterUnknown || !!S._enterRequest;
         S._snapshot = null;
         S._selectedCardIdx = -1;
         S._previewOpponents = null;
@@ -299,7 +293,6 @@
         // batch preview 缓存清空：每次 panel reopen = 新 session，旧 lineup 与当前 _root.可雇佣兵 pool 可能不一致
         ArenaChallengeBrowser.resetCardRuntimeState();
         if (S._shell) S._shell.setStatus('翻查悬赏', Workbench.WorkbenchState.LOADING);
-        S._knownEnemies = {};
         S._knownEnemyCount = 0;
         S._customResult = ArenaResult.normalizeCustomResultInitData(initData);
         S._customResultReturnBaseRequired = !!S._customResult;
@@ -410,6 +403,9 @@
     }
 
     function onClose() {
+        // UI 退休同样更换隔离世代。保留下来的 exact enter 终态只收束写操作，
+        // 不得关闭随后显示的其他面板（即使竞技场尚未再次打开）。
+        S._session++;
         if (ArenaChallengeBrowser.disposeTooltips) ArenaChallengeBrowser.disposeTooltips();
         if (S._scaleHandle) { S._scaleHandle.detach(); S._scaleHandle = null; }
         // P3：先退焦点栈/二级页（document 级 listener 随 deactivate 移除，幂等），再清状态
@@ -424,7 +420,8 @@
         }
         S._customParamOpener = null;
         S._pendingReq = {};
-        S._busy = false;
+        if (S._enterRequest) S._pendingReq[S._enterRequest.callId] = S._enterRequest.callback;
+        S._busy = S._enterUnknown || !!S._enterRequest;
         S._snapshot = null;
         S._selectedCardIdx = -1;
         S._previewOpponents = null;
@@ -435,9 +432,7 @@
         S._previewPending = {};
         S._previewGen = {};
         S._previewError = {};
-        S._cardKind = {};
-        S._monsterSquad = {};
-        S._knownEnemies = {};
+        S._previewPlan = {};
         S._knownEnemyCount = 0;
         S._customMatch = null;
         S._customRun = null;
@@ -534,7 +529,6 @@
     // 导出：仅被其它 arena 模块 / facade 引用的名字
     window.ArenaShell = {
         createDOM: createDOM,
-        rostersAvailable: rostersAvailable,
         modeAvailable: modeAvailable,
         refreshModeTabs: refreshModeTabs,
         onOpen: onOpen,

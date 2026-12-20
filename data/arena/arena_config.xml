@@ -5,8 +5,8 @@
     标准卡与隐藏警报卡的档位、人数范围、表达式模板和经济倍率以本 XML 为唯一真源。
     Launcher 启动时由 ArenaAuthorityCatalog 严格解析；解析失败时竞技场 fail-closed，
     不回退 Web 硬编码。势力阵容与手作标定分别以 data/arena/meta_teams.json（生成物）
-    和 data/arena/arena_factions.json（手作真源）为准，三份输入的字节共同形成
-    arenaAuthority.sourceDigest。
+    和 data/arena/arena_factions.json（手作真源）为准；连同标定目录、units.json
+    的五份输入字节共同形成 arenaAuthority.sourceDigest。
 
     Runtime 入口：玩家在 stage-select panel 选 "DEATH MATCH角斗场" 难度 → 由
        StageSelectPanelService 识别 + 走 panel_request → LauncherCommandRouter.RequestOpenPanel
@@ -15,16 +15,19 @@
 
        权威链：
          1. ArenaTask 的 snapshot 回包附带 arenaAuthority.cards 与 sourceDigest
-         2. Web 只提交本 session 的 cardId/cardIndex 和必要 roster，不提交经济值
-         3. C# 按 cardId 反查同一 session，重建 expr/deposit/reward、势力与爬升池
-         4. AS2 ArenaPanelService 在扣款、预载或跳关前按公开公式独立复算并精确比对
+         2. Host 生成自动阵容并冻结为本 session/card/generation 的 calibratedRosterId
+         3. Web 展示冻结预览，自动入场只提交身份及站位；定制 PVE 单独提交手作 roster
+         4. C# 解引用同一计划，重建 expr/deposit/reward、势力与爬升池
+         5. AS2 保留实时佣兵库存、整组可执行性与经济复算，预载后再次核对再提交
        AS2 不预读 XML，也不持有常驻卡片表；旧 snapshot、未知 cardId、伪造经济字段和
        公式不一致均 fail-closed。
 
     标准模式在 C# 每次取得 fresh snapshot 时按 countMin-countMax 随机确定本局人数，
-    所有标准 / 隐藏警报卡的佣兵等效人数最终均封顶 4，避免 Flash 战斗压力过高。
+    所有标准 / 隐藏警报卡的佣兵等效人数最终均封顶 4。它不是整场实体总量：
+    Host 每个元战队取 2-8 体，最多 4 组（32 体）；原生仍为 12 活体、6 体补刷阈值。
+    标定精确阵容和定制 PVE 的独立 12 体上限保持不变。
     公开标准卡按会话固定配比随机落位：7 张佣兵卡、2 张怪物组卡、1 张 mixed 卡。
-    mixed 卡优先使用真实 meta-team，数据不足时兜底为佣兵模板单位 + 已知怪物组。
+    mixed 卡优先使用佣兵模板单位 + 已知怪物组，再用真实 mixed meta-team / 人形模板回退。
     难度代号为竞技场专属称号风格映射，不直接读取 data/hero/hero_titles.xml，
     避免玩家履历称号与挑战风险标签耦合。
     再生成表达式: #0@<等级下限>-<等级上限>%<本局对手数量>
@@ -56,7 +59,7 @@
         <Rewards></Rewards>
     </Base>
 
-    <!-- 10 张公开标准档位；opponentCount 在运行时由 countMin-countMax 随机确定，人数上限 4 -->
+    <!-- 10 张公开标准档位；opponentCount 是等效人数，由 countMin-countMax 随机确定，上限 4 -->
     <Cards>
         <Card id="arena-1" index="1" name="DEATH MATCH角斗场"
               countMin="1" countMax="1" levelMin="1" levelMax="5"
@@ -102,8 +105,8 @@
     <!-- 按玩家当前等级档位派生，卡面只显示经济，不显示等级 / 人数 / 对手配置；超出最高档时封顶到 60-100。
          死线警报 I 配置范围 1-3 人，但 requiresMixedRoster 会把实际 1 人结果抬到 2 人以满足混编；
          死线警报 II 固定 4 人，用于封顶同档时仍拉开难度。
-         requiresMixedRoster=true 表示从玩家已击杀过的 roster 中本地抽混编，优先使用关卡拆解 meta-team
-         真实组合；实际刷怪数可高于佣兵等效人数，但 Web 端限制在 8 体以内，且至少 1 个佣兵模板 + 1 个怪物组单位。 -->
+         requiresMixedRoster=true 表示 Host 按已解锁敌人生成混编冻结计划；至少一个人形成员与一个非人形成员。
+         佣兵等效数、整场实体数和原生同时在场活体数分开；Web 只投影一个保密占位，不接收隐藏阵容。 -->
     <HiddenChallenges>
         <HiddenChallenge id="arena-hidden-1" label="死线警报 I" offset="1" countMin="1" countMax="3" requiresMixedRoster="true" economyMultiplier="1.5" />
         <HiddenChallenge id="arena-hidden-2" label="死线警报 II" offset="2" countMin="4" countMax="4" requiresMixedRoster="true" economyMultiplier="2.0" />

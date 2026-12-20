@@ -2905,6 +2905,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         var oldFrameTimer:Object = _root.帧计时器;
         var oldLineup:Object = _root.出阵人员;
         var oldLineupCache:Object = _root._arenaLineupCache;
+        var oldMercPool:Object = _root.可雇佣兵;
         var oldReuseCount:Object = _root.当前佣兵重用数;
         var oldReuseLimit:Object = _root.竞技场佣兵重用基数;
         var oldArenaEntering:Object = _root.角斗场入场中;
@@ -3022,9 +3023,16 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         };
         _root.server = arenaResponses;
         ArenaPanelService.install();
+        ArenaPanelService.handleSnapshot({callId:"arena-snapshot"});
+        var arenaSnapshot:Object = new LiteJSON().parse(String(arenaResponses.messages[arenaResponses.messages.length - 1]));
+        var arenaNativeSession:String = String(arenaSnapshot.snapshot.arenaSessionId);
         var arenaEnterParams:Function = function(callId:String):Object {
             return {
                 callId:callId,
+                cardIndex:0,
+                calibratedRosterId:"focused-native-plan",
+                generation:0,
+                arenaSessionId:arenaNativeSession,
                 authorityId:"focused-standard",
                 authorityMode:"standard",
                 authoritySourceDigest:"0123456789ABCDEF",
@@ -3039,7 +3047,9 @@ class org.flashNight.arki.scene.StageRunSessionTest {
                 difficulty:"简单"
             };
         };
-        _root.出阵人员 = [["frozen-lineup", 1]];
+        _root.可雇佣兵 = [[1, "frozen-lineup", "focused-merc", 175,
+            "", "", "", "", "", "", "", "", "", "", "", "", "", "男"]];
+        ArenaPanelService.handleRollPreview(arenaEnterParams("arena-preview"));
         capturedLoaded = undefined;
         capturedError = undefined;
         capturedToken = "";
@@ -3381,6 +3391,7 @@ class org.flashNight.arki.scene.StageRunSessionTest {
         _root.帧计时器 = oldFrameTimer;
         _root.出阵人员 = oldLineup;
         _root._arenaLineupCache = oldLineupCache;
+        _root.可雇佣兵 = oldMercPool;
         _root.当前佣兵重用数 = oldReuseCount;
         _root.竞技场佣兵重用基数 = oldReuseLimit;
         _root.角斗场入场中 = oldArenaEntering;

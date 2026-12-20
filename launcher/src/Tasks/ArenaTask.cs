@@ -29,12 +29,19 @@ namespace CF7Launcher.Tasks
         {
             public string WebCallId;
             public string WebCmd;
+            public ArenaAuthoritySession Session;
+            public ArenaFrozenPlan Plan;
+            public int SnapshotGeneration;
+            public bool TimedOut;
+            public JObject TrustedFields;
         }
 
         private readonly Func<bool> _isClientReady;
         private readonly Action<string> _send;
         private readonly ArenaAuthorityCatalog _authorityCatalog;
+        private readonly Func<int, int, int> _randomInclusive;
         private ArenaAuthoritySession _authoritySession;
+        private string _nativeSessionId;
         private ArenaCalibrationTask _calibrationTask;
         private Action<JObject> _openCustomResultPanel;
         private Action<string> _postToWeb;
@@ -44,6 +51,9 @@ namespace CF7Launcher.Tasks
         private readonly HashSet<string> _customBatchIds;
         private readonly Dictionary<string, string> _customMatchCodes;
         private int _seq;
+        private int _snapshotGeneration;
+        private int? _enterInFlight;
+        private bool _enterUnknown;
         private readonly object _lock = new object();
         private volatile bool _disposed;
 
@@ -71,11 +81,13 @@ namespace CF7Launcher.Tasks
         internal ArenaTask(
             Func<bool> isClientReady,
             Action<string> send,
-            ArenaAuthorityCatalog authorityCatalog)
+            ArenaAuthorityCatalog authorityCatalog,
+            Func<int, int, int> randomInclusive = null)
         {
             _isClientReady = isClientReady ?? delegate { return false; };
             _send = send ?? delegate { };
             _authorityCatalog = authorityCatalog;
+            _randomInclusive = randomInclusive;
             _pending = new Dictionary<int, PendingRequest>();
             _timers = new Dictionary<int, Timer>();
             _customBatchIds = new HashSet<string>(StringComparer.Ordinal);
@@ -97,9 +109,15 @@ namespace CF7Launcher.Tasks
         {
             _disposed = true;
             ClearPending();
+            lock (_lock) { foreach (var timer in _timers.Values) timer.Dispose(); _timers.Clear(); _pending.Clear(); }
         }
 
         public void HandleWebRequest(string cmd, JObject parsed)
+        {
+            lock (_lock) HandleWebRequestCore(cmd, parsed);
+        }
+
+        private void HandleWebRequestCore(string cmd, JObject parsed)
         {
             LogManager.Log("[ArenaTask] HandleWebRequest: cmd=" + cmd);
             string webCallId = parsed.Value<string>("callId");
@@ -115,14 +133,30 @@ namespace CF7Launcher.Tasks
                 return;
             }
 
+            if (cmd == "snapshot" || cmd == "preview" || cmd == "enter")
+            {
+                lock (_lock)
+                {
+                    if (_enterInFlight.HasValue)
+                    {
+                        if (cmd == "enter" && _pending.TryGetValue(_enterInFlight.Value, out PendingRequest inFlight)
+                            && inFlight.WebCallId == webCallId) return; // Same operation stays attached to its original terminal reply.
+                        RespondError(webCallId, cmd, _enterUnknown ? "arena_enter_unknown" : "arena_enter_pending");
+                        return;
+                    }
+                }
+            }
+
+            // Transport loss cannot turn an already-dispatched write into a definite failure.
+            // Keep duplicate callIds attached to the original receipt before reporting readiness.
             if (!_isClientReady())
             {
                 RespondError(webCallId, cmd, "disconnected");
                 return;
             }
-
             string action;
             JObject trustedFields = null;
+            ArenaFrozenPlan requestPlan = null;
             switch (cmd)
             {
                 case "snapshot":
@@ -131,14 +165,22 @@ namespace CF7Launcher.Tasks
                         RespondError(webCallId, cmd, "arena_authority_unavailable");
                         return;
                     }
+                    RetireReadRequests(null);
                     _authoritySession = null;
+                    _snapshotGeneration++;
                     action = "arenaSnapshot";
                     break;
                 case "preview":
                     action = "arenaRollPreview";
-                    if (!TryBuildPreviewFields(parsed, out trustedFields, out string previewError))
+                    if (!TryBuildPreviewFields(parsed, out trustedFields, out requestPlan, out string previewError))
                     {
                         RespondError(webCallId, cmd, previewError);
+                        return;
+                    }
+                    RetireReadRequests(requestPlan.Card.Id);
+                    if (!requestPlan.Selection.NeedsNativePreview)
+                    {
+                        PostResponse(webCallId, cmd, requestPlan.ToPreview());
                         return;
                     }
                     break;
@@ -147,7 +189,7 @@ namespace CF7Launcher.Tasks
                     break;
                 case "enter":
                     action = "arenaEnter";
-                    if (!TryBuildEnterFields(parsed, out trustedFields, out string enterError))
+                    if (!TryBuildEnterFields(parsed, out trustedFields, out requestPlan, out string enterError))
                     {
                         RespondError(webCallId, cmd, enterError);
                         return;
@@ -165,24 +207,21 @@ namespace CF7Launcher.Tasks
                 _pending[fid] = new PendingRequest
                 {
                     WebCallId = webCallId,
-                    WebCmd = cmd
+                    WebCmd = cmd,
+                    Session = _authoritySession,
+                    Plan = requestPlan,
+                    SnapshotGeneration = _snapshotGeneration,
+                    TrustedFields = trustedFields == null ? null : (JObject)trustedFields.DeepClone()
                 };
+                if (cmd == "enter")
+                {
+                    _enterInFlight = fid;
+                    _enterUnknown = false;
+                    if (requestPlan != null) requestPlan.Consumed = true;
+                }
             }
 
-            var timer = new Timer(delegate
-            {
-                if (_disposed) return;
-
-                PendingRequest entry;
-                lock (_lock)
-                {
-                    if (!_pending.TryGetValue(fid, out entry)) return;
-                    _pending.Remove(fid);
-                    _timers.Remove(fid);
-                }
-
-                RespondError(entry.WebCallId, entry.WebCmd, "timeout");
-            }, null, 10000, Timeout.Infinite);
+            var timer = new Timer(_ => HandleTimeout(fid), null, 10000, Timeout.Infinite);
 
             lock (_lock) { _timers[fid] = timer; }
 
@@ -191,34 +230,100 @@ namespace CF7Launcher.Tasks
             var flashMsg = PanelBridge.BuildFlashCommand(action, fid, trustedFields ?? parsed);
 
             string flashJson = flashMsg.ToString(Formatting.None);
-            LogManager.Log("[ArenaTask] -> Flash: " + flashJson);
-            _send(flashJson + "\0");
+            // Never log canonical rosters, hidden opponents, inventory or whole request payloads.
+            var diagnostic = new JObject();
+            foreach (string key in new[] { "action", "callId", "authorityId", "authorityMode", "authoritySourceDigest",
+                "deposit", "reward", "calibratedRosterId", "generation" })
+                if (flashMsg[key] != null) diagnostic[key] = flashMsg[key].DeepClone();
+            if (flashMsg.Value<string>("authorityMode") != "hidden")
+            {
+                if (flashMsg["expr"] != null) diagnostic["expr"] = flashMsg["expr"].DeepClone();
+                if (requestPlan != null)
+                {
+                    diagnostic["source"] = requestPlan.Selection.Source;
+                    diagnostic["entityCount"] = requestPlan.Selection.Roster?.Count ?? requestPlan.Card.OpponentCount;
+                }
+            }
+            if (cmd == "enter") diagnostic["concurrentLimit"] = 12;
+            LogManager.Log("[ArenaTask] -> Flash: " + diagnostic.ToString(Formatting.None));
+            try { _send(flashJson + "\0"); }
+            catch (Exception)
+            {
+                // Transport failure may follow delivery. Keep the exact enter pending record.
+                if (cmd == "enter") { lock (_lock) _enterUnknown = true; RespondError(webCallId, cmd, "arena_enter_unknown"); }
+                else
+                {
+                    lock (_lock) { _pending.Remove(fid); if (_timers.Remove(fid, out Timer failedTimer)) failedTimer.Dispose(); }
+                    RespondError(webCallId, cmd, "disconnected");
+                }
+            }
         }
 
-        private bool TryBuildPreviewFields(JObject parsed, out JObject fields, out string error)
+        internal void HandleTimeout(int fid)
+        {
+            if (_disposed) return;
+            PendingRequest entry;
+            lock (_lock)
+            {
+                if (!_pending.TryGetValue(fid, out entry)) return;
+                entry.TimedOut = true;
+                if (entry.WebCmd == "enter") _enterUnknown = true;
+                else _pending.Remove(fid);
+                if (_timers.Remove(fid, out Timer expired)) expired.Dispose();
+                RespondError(entry.WebCallId, entry.WebCmd, entry.WebCmd == "enter" ? "arena_enter_unknown" : "timeout");
+            }
+        }
+
+        private void RetireReadRequests(string cardId)
+        {
+            var retired = new List<PendingRequest>();
+            lock (_lock)
+            {
+                foreach (int fid in _pending.Where(pair =>
+                    (cardId == null && (pair.Value.WebCmd == "snapshot" || pair.Value.WebCmd == "preview"))
+                    || (pair.Value.WebCmd == "preview" && pair.Value.Plan?.Card.Id == cardId)).Select(pair => pair.Key).ToArray())
+                {
+                    retired.Add(_pending[fid]); _pending.Remove(fid);
+                    if (_timers.Remove(fid, out Timer timer)) timer.Dispose();
+                }
+            }
+            foreach (PendingRequest request in retired) RespondError(request.WebCallId, request.WebCmd, "stale_preview");
+        }
+
+        private bool TryBuildPreviewFields(JObject parsed, out JObject fields, out ArenaFrozenPlan plan, out string error)
         {
             fields = null;
+            plan = null;
             if (!TryResolveCard(parsed, out ArenaAuthorityCard card, out error)) return false;
-            if (card.Mode != "standard" && card.Mode != "hidden")
-            {
-                error = "preview_not_supported";
-                return false;
-            }
-            JToken indexToken = parsed["cardIndex"];
-            if (indexToken?.Type != JTokenType.Integer || indexToken.Value<int>() != card.PreviewIndex)
-            {
-                error = "stale_authority";
-                return false;
-            }
-            fields = new JObject { ["cardIndex"] = card.PreviewIndex };
+            if ((card.Mode == "standard" || card.Mode == "hidden")
+                && (!TryReadGeneration(parsed["cardIndex"], out int cardIndex) || cardIndex != card.PreviewIndex))
+            { error = "stale_authority"; return false; }
+            if (!TryReadGeneration(parsed["generation"], out int generation))
+            { error = "stale_arena_plan"; return false; }
+            if (!_authoritySession.TryCreatePlan(card, generation, out plan, out error)) return false;
+            fields = new JObject { ["cardIndex"] = card.PreviewIndex, ["calibratedRosterId"] = plan.Id,
+                ["generation"] = plan.Generation };
             card.WriteAuthorityFields(fields);
             fields["authoritySourceDigest"] = _authoritySession.SourceDigest;
+            fields["arenaSessionId"] = _nativeSessionId;
             return true;
         }
 
-        private bool TryBuildEnterFields(JObject parsed, out JObject fields, out string error)
+        private static bool TryReadGeneration(JToken token, out int generation)
+        {
+            generation = -1;
+            if (token?.Type != JTokenType.Integer) return false;
+            long value;
+            try { value = token.Value<long>(); } catch (Exception) { return false; }
+            if (value < 0 || value > int.MaxValue) return false;
+            generation = (int)value;
+            return true;
+        }
+
+        private bool TryBuildEnterFields(JObject parsed, out JObject fields, out ArenaFrozenPlan plan, out string error)
         {
             fields = null;
+            plan = null;
             error = null;
             if (_authoritySession == null)
             {
@@ -226,7 +331,7 @@ namespace CF7Launcher.Tasks
                 return false;
             }
 
-            string requestedMode = parsed.Value<string>("mode") ?? string.Empty;
+            string requestedMode = parsed["mode"]?.Type == JTokenType.String ? parsed.Value<string>("mode") : string.Empty;
             if (requestedMode == "custom_pve")
             {
                 if (parsed["formation"] != null && parsed["formation"].Type != JTokenType.Null)
@@ -250,6 +355,7 @@ namespace CF7Launcher.Tasks
                     ["authorityId"] = "custom-pve",
                     ["authorityMode"] = "custom_pve",
                     ["authoritySourceDigest"] = _authoritySession.SourceDigest,
+                    ["arenaSessionId"] = _nativeSessionId,
                     ["levelMin"] = 1,
                     ["levelMax"] = 1,
                     ["opponentCount"] = 1,
@@ -265,34 +371,19 @@ namespace CF7Launcher.Tasks
             }
 
             if (!TryResolveCard(parsed, out ArenaAuthorityCard card, out error)) return false;
-            JArray roster;
-            JToken calibratedRosterToken = parsed["calibratedRosterId"];
-            bool usesCalibratedRoster = calibratedRosterToken != null
-                && calibratedRosterToken.Type != JTokenType.Null;
-            if (usesCalibratedRoster)
-            {
-                if (calibratedRosterToken.Type != JTokenType.String
-                        || (parsed["roster"] != null && parsed["roster"].Type != JTokenType.Null))
-                {
-                    error = "invalid_calibrated_roster_payload";
-                    return false;
-                }
-                if (!_authoritySession.TryResolveCalibratedRoster(
-                        calibratedRosterToken.Value<string>(), card, out roster, out error))
-                {
-                    return false;
-                }
-            }
-            else if (!_authoritySession.TrySanitizeRoster(
-                parsed["roster"], card, false, out roster, out error))
-            {
-                return false;
-            }
-            if (card.Mode == "escalation" && roster != null)
-            {
-                error = "invalid_roster";
-                return false;
-            }
+            // The automatic wire carries a reference, never an alternative roster or quotation.
+            string[] forbidden = { "roster", "expr", "deposit", "reward", "pool", "Parameters", "parameters",
+                "faction", "baseCount", "baseLevelMin", "baseLevelMax", "maxWaves", "opponentCount", "economyMultiplier" };
+            if (forbidden.Any(key => parsed[key] != null && parsed[key].Type != JTokenType.Null))
+            { error = "automatic_roster_override"; return false; }
+            if (parsed["calibratedRosterId"]?.Type != JTokenType.String
+                || !TryReadGeneration(parsed["generation"], out int generation))
+            { error = "automatic_roster_required"; return false; }
+            if (!_authoritySession.TryResolvePlan(parsed.Value<string>("calibratedRosterId"), generation, card, out plan, out error)) return false;
+            if ((card.Mode == "standard" || card.Mode == "hidden")
+                && (!TryReadGeneration(parsed["cardIndex"], out int cardIndex) || cardIndex != card.PreviewIndex))
+            { error = "stale_authority"; return false; }
+            JArray roster = plan.Selection.Roster;
             if (!TrySanitizeFormation(parsed["formation"], card, out JArray formation, out error))
             {
                 return false;
@@ -307,8 +398,17 @@ namespace CF7Launcher.Tasks
             };
             card.WriteAuthorityFields(fields);
             fields["authoritySourceDigest"] = _authoritySession.SourceDigest;
-            if (roster != null) fields["roster"] = roster;
-            if (formation != null) fields["formation"] = formation;
+            fields["arenaSessionId"] = _nativeSessionId;
+            fields["calibratedRosterId"] = plan.Id;
+            fields["generation"] = plan.Generation;
+            if (roster != null) fields["roster"] = roster.DeepClone();
+            if (formation != null)
+            {
+                int rosterCount = plan.Selection.Opponents?.Count ?? card.OpponentCount;
+                if (formation.OfType<JObject>().Any(slot => slot.Value<int>("oppIndex") >= Math.Min(12, rosterCount)))
+                { error = "invalid_formation"; return false; }
+                fields["formation"] = formation;
+            }
             if (card.Mode == "escalation")
             {
                 fields["mode"] = "escalation";
@@ -596,6 +696,11 @@ namespace CF7Launcher.Tasks
 
         public void HandleFlashResponse(JObject msg, Action<string> respond)
         {
+            lock (_lock) HandleFlashResponseCore(msg, respond);
+        }
+
+        private void HandleFlashResponseCore(JObject msg, Action<string> respond)
+        {
             LogManager.Log("[ArenaTask] <- Flash response received");
             int fid;
             string invalidReason;
@@ -619,7 +724,16 @@ namespace CF7Launcher.Tasks
                 }
                 else
                 {
+                    if (entry.WebCmd == "enter" && !IsTerminalEnterResponse(msg, entry.TrustedFields))
+                    {
+                        _enterUnknown = true;
+                        RespondError(entry.WebCallId, entry.WebCmd, "arena_enter_unknown");
+                        respond(null);
+                        return;
+                    }
                     _pending.Remove(fid);
+                    if (entry.WebCmd == "enter" && _enterInFlight == fid)
+                    { _enterInFlight = null; _enterUnknown = false; }
                     Timer t;
                     if (_timers.TryGetValue(fid, out t))
                     {
@@ -641,6 +755,8 @@ namespace CF7Launcher.Tasks
 
             if (entry.WebCmd == "snapshot")
             {
+                if (entry.SnapshotGeneration != _snapshotGeneration)
+                { RespondError(entry.WebCallId, entry.WebCmd, "stale_authority"); respond(null); return; }
                 if (!TryAttachAuthoritySnapshot(msg, out string authorityError))
                 {
                     _authoritySession = null;
@@ -650,6 +766,24 @@ namespace CF7Launcher.Tasks
                 }
             }
 
+            if (entry.WebCmd == "preview")
+            {
+                if (!ReferenceEquals(entry.Session, _authoritySession) || !_authoritySession.IsCurrentPlan(entry.Plan))
+                { RespondError(entry.WebCallId, entry.WebCmd, "stale_preview"); respond(null); return; }
+                if (msg["success"]?.Type != JTokenType.Boolean)
+                { RespondError(entry.WebCallId, entry.WebCmd, "invalid_preview"); respond(null); return; }
+                if (msg.Value<bool>("success"))
+                {
+                    if (msg.Value<string>("calibratedRosterId") != entry.Plan.Id
+                        || !JToken.DeepEquals(msg["generation"], entry.TrustedFields["generation"])
+                        || !JToken.DeepEquals(msg["arenaSessionId"], entry.TrustedFields["arenaSessionId"])
+                        || msg["opponents"] is not JArray opponents || opponents.Count != entry.Plan.Card.OpponentCount)
+                    { RespondError(entry.WebCallId, entry.WebCmd, "invalid_preview"); respond(null); return; }
+                    entry.Plan.Selection.Opponents = (JArray)opponents.DeepClone();
+                    entry.Plan.Ready = true;
+                    msg = entry.Plan.ToPreview();
+                }
+            }
             msg.Remove("task");
             msg["type"] = "panel_resp";
             msg["panel"] = "arena";
@@ -659,6 +793,17 @@ namespace CF7Launcher.Tasks
             string json = msg.ToString(Formatting.None);
             PostToWeb(json);
             respond(null);
+        }
+
+        private static bool IsTerminalEnterResponse(JObject response, JObject trusted)
+        {
+            if (response["success"]?.Type != JTokenType.Boolean || response.Value<bool?>("requiresReconcile") == true) return false;
+            if (response.Value<bool>("success") == false)
+                return response["error"]?.Type == JTokenType.String && !string.IsNullOrWhiteSpace(response.Value<string>("error"));
+            if (response.Value<bool?>("closePanel") != true || trusted == null) return false;
+            foreach (string field in new[] { "expr", "deposit", "reward", "arenaSessionId", "calibratedRosterId", "generation" })
+                if (!JToken.DeepEquals(response[field], trusted[field])) return false;
+            return true;
         }
 
         private static bool TryReadBackendCallId(
@@ -682,7 +827,7 @@ namespace CF7Launcher.Tasks
         private bool TryAttachAuthoritySnapshot(JObject msg, out string error)
         {
             error = "invalid_authority_snapshot";
-            if (_authorityCatalog == null || msg.Value<bool?>("success") != true
+            if (_authorityCatalog == null || msg["success"]?.Type != JTokenType.Boolean || msg.Value<bool>("success") != true
                     || msg["snapshot"] is not JObject snapshot)
             {
                 return false;
@@ -701,9 +846,12 @@ namespace CF7Launcher.Tasks
             {
                 return false;
             }
+            string nativeSession = snapshot.Value<string>("arenaSessionId");
+            if (string.IsNullOrWhiteSpace(nativeSession) || nativeSession.Length > 128) return false;
+            _nativeSessionId = nativeSession;
             _authoritySession = _authorityCatalog.CreateSession(
                 checked((int)Math.Floor(levelNumber)),
-                enemies.Values<string>());
+                enemies.Values<string>(), _randomInclusive);
             snapshot["arenaAuthority"] = _authoritySession.ToSnapshot();
             error = null;
             return true;
@@ -713,16 +861,29 @@ namespace CF7Launcher.Tasks
         {
             lock (_lock)
             {
-                foreach (var t in _timers.Values) t.Dispose();
-                _timers.Clear();
-                _pending.Clear();
+                foreach (int fid in _pending.Where(pair => pair.Value.WebCmd != "enter").Select(pair => pair.Key).ToArray())
+                {
+                    _pending.Remove(fid);
+                    if (_timers.Remove(fid, out Timer timer)) timer.Dispose();
+                }
+                _snapshotGeneration++;
                 _authoritySession = null;
+                _nativeSessionId = null;
+                // An unresolved write is not retired by closing/reopening the projection or reconnecting.
             }
+        }
+
+        private void PostResponse(string webCallId, string cmd, JObject resp)
+        {
+            resp["type"] = "panel_resp"; resp["panel"] = "arena"; resp["cmd"] = cmd; resp["callId"] = webCallId;
+            PostToWeb(resp.ToString(Formatting.None));
         }
 
         private void RespondError(string webCallId, string cmd, string error)
         {
+            LogManager.Log("event=arena_rejected layer=host phase=" + cmd + " reason=" + error);
             var resp = new JObject();
+            if (error == "arena_enter_unknown") resp["requiresReconcile"] = true;
             resp["type"] = "panel_resp";
             resp["panel"] = "arena";
             resp["cmd"] = cmd;
