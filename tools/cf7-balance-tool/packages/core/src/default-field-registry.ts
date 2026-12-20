@@ -13,6 +13,8 @@ export const DEFAULT_FIELD_REGISTRY: FieldRegistry = {
     "diffusion",
     "aiRangeX",
     "aiRangeMinX",
+    "aiPreferredX",
+    "aiPreferredX_机枪",
     "velocity",
     "bulletsize",
     "impact",

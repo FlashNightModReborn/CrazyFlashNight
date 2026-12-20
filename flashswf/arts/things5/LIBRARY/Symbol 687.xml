@@ -28,7 +28,8 @@
 手雷 = "";
 僵尸型敌人newname = _parent._name + 兵种;
 称号 = _parent.称号;
-_root.加载游戏世界人物(兵种,僵尸型敌人newname,_root.gameworld.getNextHighestDepth(),{_x:_parent._x,_y:_parent._y,等级:this.等级,名字:this.名字,称号:this.称号,是否为敌人:this.是否为敌人,身高:this.身高,长枪:this.长枪,手枪:this.手枪,手枪2:this.手枪2,刀:this.刀,手雷:this.手雷,产生源:_parent.产生源});
+var waveSuccessor:MovieClip = _root.加载游戏世界人物(兵种,僵尸型敌人newname,_root.gameworld.getNextHighestDepth(),{_x:_parent._x,_y:_parent._y,等级:this.等级,名字:this.名字,称号:this.称号,是否为敌人:this.是否为敌人,身高:this.身高,长枪:this.长枪,手枪:this.手枪,手枪2:this.手枪2,刀:this.刀,手雷:this.手雷,产生源:_parent.产生源});
+_root.敌人函数.转移波次容量(_parent, waveSuccessor);
 ]]></script>
               </Actionscript>
               <elements/>

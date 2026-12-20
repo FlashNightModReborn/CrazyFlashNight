@@ -11,7 +11,10 @@ namespace CF7Launcher.Config
     {
         public bool Ok { get; set; }
         public string Error { get; set; }
-        public double LimitKb { get; set; }
+        public double? LimitKb { get; set; }
+        public double? GlobalDefaultLimitKb { get; set; }
+        public string GlobalError { get; set; }
+        public string WriteState { get; set; }
         public bool Unlimited { get; set; }
         public long? LimitBytes { get; set; }
         public long UsedBytes { get; set; }
@@ -27,7 +30,10 @@ namespace CF7Launcher.Config
             var obj = new JObject
             {
                 ["ok"] = Ok,
-                ["limitKb"] = LimitKb,
+                ["limitKb"] = LimitKb.HasValue ? (JToken)new JValue(LimitKb.Value) : JValue.CreateNull(),
+                ["quotaKnown"] = LimitKb.HasValue,
+                ["globalDefaultLimitKb"] = GlobalDefaultLimitKb.HasValue ? (JToken)new JValue(GlobalDefaultLimitKb.Value) : JValue.CreateNull(),
+                ["usageEstimated"] = true,
                 ["unlimited"] = Unlimited,
                 ["limitBytes"] = LimitBytes.HasValue ? (JToken)new JValue(LimitBytes.Value) : JValue.CreateNull(),
                 ["usedBytes"] = UsedBytes,
@@ -37,6 +43,8 @@ namespace CF7Launcher.Config
                 ["needsAttention"] = NeedsAttention
             };
             if (!Ok && !string.IsNullOrEmpty(Error)) obj["error"] = Error;
+            if (!string.IsNullOrEmpty(GlobalError)) obj["globalError"] = GlobalError;
+            if (!string.IsNullOrEmpty(WriteState)) obj["writeState"] = WriteState;
             if (!string.IsNullOrEmpty(SettingsPath)) obj["settingsPath"] = SettingsPath;
             if (!string.IsNullOrEmpty(SharedObjectsRoot)) obj["sharedObjectsRoot"] = SharedObjectsRoot;
             if (canModifyNow.HasValue) obj["canModifyNow"] = canModifyNow.Value;
@@ -45,6 +53,7 @@ namespace CF7Launcher.Config
     }
 
     /// <summary>
+    /// SharedObject 过渡层；持久化权威迁出 Flash 后连同配额 UI 整体退役，不扩展成通用 SOL 管理器。
     /// 读取并安全修改 Adobe Flash Player Standalone 的本机存储配额（%APPDATA%\Macromedia\Flash Player\...）。
     ///
     /// 实测现役 flashplayer_sa 二进制格式（#local\settings.sol）：
@@ -69,6 +78,8 @@ namespace CF7Launcher.Config
         private const long MinSafeHeadroomBytes = 64 * 1024; // 单槽 CF7 存档约 20–60 KB
         private const int MaxSolFileBytes = 1024 * 1024;
         private const int MaxAmfDepth = 16;
+        private const int MaxReadSamples = 3;
+        private const int TransientRetryDelayMs = 15;
 
         internal static readonly double[] AllowedPresetLimitsKb = new[]
         {
@@ -139,11 +150,11 @@ namespace CF7Launcher.Config
                 {
                     Ok = false,
                     Error = "path_unavailable:" + ex.GetType().Name,
-                    LimitKb = DefaultFlashLimitKb,
+                    LimitKb = null,
                     Unlimited = false,
-                    LimitBytes = (long)(DefaultFlashLimitKb * 1024),
-                    Source = "flash_default",
-                    Status = "warning",
+                    LimitBytes = null,
+                    Source = "unknown",
+                    Status = "unknown",
                     NeedsAttention = true
                 };
             }
@@ -152,75 +163,90 @@ namespace CF7Launcher.Config
             int usedFiles;
             ScanLocalhostUsage(sharedObjectsRoot, out usedBytes, out usedFiles);
 
-            double effectiveLimitKb = DefaultFlashLimitKb;
-            string source = "flash_default";
+            // 缺文件可使用 Flash 默认；存在但读不出/语义未知不能借默认值伪装为实际配额。
+            double? globalLimitKb = DefaultFlashLimitKb;
+            string globalError = null;
+            bool globalPresent = TryParseSolFile(globalSolPath, "global", out SolDocument globalDoc, out string globalReadError);
+            if (globalPresent)
+            {
+                globalLimitKb = globalDoc.TryGetNumber("defaultklimit", out double value) && IsKnownLimit(value)
+                    ? (double?)value : null;
+                if (!globalLimitKb.HasValue) globalError = "global_unknown_limit";
+            }
+            else if (globalReadError != "missing")
+            {
+                globalLimitKb = null;
+                globalError = "global_" + globalReadError;
+            }
+
+            double? effectiveLimitKb = null;
+            string source = "unknown";
             string parseError = null;
-
-            bool hasLocalLimit = false;
-            if (File.Exists(localSolPath))
+            if (TryParseSolFile(localSolPath, "local", out SolDocument localDoc, out string localError))
             {
-                SolDocument localDoc;
-                if (TryParseSolFile(localSolPath, out localDoc, out string localErr))
+                if (!localDoc.TryGetNumber("klimit", out double localLimit))
+                    parseError = "local_unknown_limit";
+                else if (localLimit == -1.0)
                 {
-                    if (localDoc.TryGetNumber("klimit", out double klimit) && !double.IsNaN(klimit) && !double.IsInfinity(klimit))
-                    {
-                        if (Math.Abs(klimit - (-1.0)) >= 0.0001)
-                        {
-                            effectiveLimitKb = klimit;
-                            source = "local_settings";
-                            hasLocalLimit = true;
-                        }
-                    }
+                    effectiveLimitKb = globalLimitKb;
+                    source = globalPresent ? "default_settings" : "flash_default";
+                    parseError = globalError;
                 }
-                else
+                else if (IsKnownLimit(localLimit))
                 {
-                    parseError = "local_" + localErr;
+                    effectiveLimitKb = localLimit;
+                    source = "local_settings";
                 }
+                else parseError = "local_unknown_limit";
             }
-
-            if (!hasLocalLimit && File.Exists(globalSolPath))
+            else if (localError == "missing")
             {
-                SolDocument globalDoc;
-                if (TryParseSolFile(globalSolPath, out globalDoc, out _))
-                {
-                    if (globalDoc.TryGetNumber("defaultklimit", out double defLimit)
-                        && !double.IsNaN(defLimit) && !double.IsInfinity(defLimit)
-                        && Math.Abs(defLimit - (-1.0)) >= 0.0001)
-                    {
-                        effectiveLimitKb = defLimit;
-                        source = "default_settings";
-                    }
-                }
+                effectiveLimitKb = globalLimitKb;
+                source = globalPresent ? "default_settings" : "flash_default";
+                parseError = globalError;
             }
+            else parseError = "local_" + localError;
 
-            bool unlimited = effectiveLimitKb <= -1.5;
-            long? limitBytes = unlimited ? (long?)null : (long)Math.Max(0.0, Math.Round(effectiveLimitKb * 1024.0));
-            string status = ClassifyStatus(effectiveLimitKb, unlimited, limitBytes, usedBytes);
+            bool unlimited = effectiveLimitKb == LimitUnlimitedKb;
+            long? limitBytes = !effectiveLimitKb.HasValue || unlimited
+                ? (long?)null : (long)Math.Round(effectiveLimitKb.Value * 1024.0);
+            string status = effectiveLimitKb.HasValue
+                ? ClassifyStatus(effectiveLimitKb.Value, unlimited, limitBytes, usedBytes) : "unknown";
 
             return new FlashLocalStorageStatus
             {
-                Ok = parseError == null,
+                Ok = parseError == null && effectiveLimitKb.HasValue,
                 Error = parseError,
-                LimitKb = unlimited ? LimitUnlimitedKb : effectiveLimitKb,
+                LimitKb = effectiveLimitKb,
+                GlobalDefaultLimitKb = globalLimitKb,
+                GlobalError = globalError,
                 Unlimited = unlimited,
                 LimitBytes = limitBytes,
                 UsedBytes = usedBytes,
                 UsedFiles = usedFiles,
-                Source = source,
+                Source = effectiveLimitKb.HasValue ? source : "unknown",
                 Status = status,
-                NeedsAttention = status != "ok" || parseError != null,
+                NeedsAttention = status != "ok" || globalError != null,
                 SettingsPath = localSolPath,
                 SharedObjectsRoot = sharedObjectsRoot
             };
         }
 
-        internal static FlashLocalStorageStatus SetLocalLimitKb(double targetLimitKb, string roamingAppData = null)
+        private static bool IsKnownLimit(double value)
+        {
+            return value == LimitUnlimitedKb || (!double.IsNaN(value) && !double.IsInfinity(value)
+                && value >= 0 && value < long.MaxValue / 1024.0);
+        }
+
+        internal static FlashLocalStorageStatus SetLocalLimitKb(double targetLimitKb, string roamingAppData = null,
+            Action<string, byte[]> writeForTests = null)
         {
             if (!IsAllowedPresetLimitKb(targetLimitKb))
             {
                 var current = ReadStatus(roamingAppData);
                 current.Ok = false;
                 current.Error = "invalid_limit";
+                current.WriteState = "not_started";
                 return current;
             }
             double normalizedLimit = NormalizePresetLimitKb(targetLimitKb);
@@ -239,73 +265,96 @@ namespace CF7Launcher.Config
                     var failed = ReadStatus(roamingAppData);
                     failed.Ok = false;
                     failed.Error = "path_unavailable:" + ex.GetType().Name;
+                    failed.WriteState = "not_started";
                     return failed;
                 }
 
                 byte[] newLocalBytes;
-                if (File.Exists(localSolPath))
+                if (TryParseSolFile(localSolPath, "local", out SolDocument localDoc, out string parseErr))
                 {
-                    if (!TryParseSolFile(localSolPath, out SolDocument localDoc, out string parseErr))
+                    // 未识别的 klimit 类型或取值（如 bool、-3）必须保留原件，禁止借改额顺手覆写。
+                    if (!localDoc.TryGetNumber("klimit", out double existingLimit)
+                        || (existingLimit != -1.0 && !IsKnownLimit(existingLimit)))
                     {
-                        var failed = ReadStatus(roamingAppData);
-                        failed.Ok = false;
-                        failed.Error = "sol_parse_failed:" + parseErr;
-                        return failed;
+                        return WriteFailure(roamingAppData, "sol_parse_failed:local_unknown_limit", "not_started");
                     }
                     localDoc.SetNumber("klimit", normalizedLimit);
                     newLocalBytes = localDoc.Serialize();
                 }
-                else
+                else if (parseErr == "missing")
                 {
-                    var localDoc = CreateDefaultLocalSettingsDocument(normalizedLimit);
-                    newLocalBytes = localDoc.Serialize();
+                    newLocalBytes = CreateDefaultLocalSettingsDocument(normalizedLimit).Serialize();
                 }
+                else return WriteFailure(roamingAppData, "sol_parse_failed:" + parseErr, "not_started");
 
-                // 若 sys\settings.sol 存在且 domains 对象缺少 local=true，则一并补齐以保证 Flash 识别 #local\settings.sol。
+                // 两份文件均先解析/规划成功再写。仅允许对合法缺失 domains 或合法 bool domains.local 补齐，
+                // 不动其他全局权限；非对象 domains、重复键或非布尔 local 值一律拒写护原件。
                 byte[] patchedGlobalBytes = null;
-                if (File.Exists(globalSolPath))
+                if (TryParseSolFile(globalSolPath, "global", out SolDocument globalDoc, out string globalErr))
                 {
-                    if (!TryParseSolFile(globalSolPath, out SolDocument globalDoc, out string globalErr))
-                    {
-                        var failed = ReadStatus(roamingAppData);
-                        failed.Ok = false;
-                        failed.Error = "global_sol_parse_failed:" + globalErr;
-                        return failed;
-                    }
-                    if (globalDoc.TryEnsureDomainFlag("domains", "local", true, out bool globalChanged) && globalChanged)
-                    {
-                        patchedGlobalBytes = globalDoc.Serialize();
-                    }
+                    if (!globalDoc.TryEnsureDomainFlag("domains", "local", true, out bool globalChanged))
+                        return WriteFailure(roamingAppData, "global_domains_unsupported", "not_started");
+                    if (globalChanged) patchedGlobalBytes = globalDoc.Serialize();
                 }
+                else if (globalErr != "missing")
+                    return WriteFailure(roamingAppData, "global_sol_parse_failed:" + globalErr, "not_started");
 
+                bool localCommitted = false;
+                Action<string, byte[]> write = writeForTests ?? ((path, bytes) => DurableFileWriter.WriteAllBytes(path, bytes));
                 try
                 {
                     string localDir = Path.GetDirectoryName(localSolPath);
                     if (!string.IsNullOrEmpty(localDir)) Directory.CreateDirectory(localDir);
-                    DurableFileWriter.WriteAllBytes(localSolPath, newLocalBytes);
-                    if (patchedGlobalBytes != null)
-                    {
-                        DurableFileWriter.WriteAllBytes(globalSolPath, patchedGlobalBytes);
-                    }
+                    write(localSolPath, newLocalBytes);
+                    localCommitted = true;
+                    if (patchedGlobalBytes != null) write(globalSolPath, patchedGlobalBytes);
+                }
+                catch (FileCommitUnconfirmedException ex)
+                {
+                    return WriteFailure(roamingAppData, "write_unconfirmed:" + ex.GetType().Name,
+                        localCommitted ? "partial_unknown" : "unknown");
                 }
                 catch (Exception ex)
                 {
-                    var failed = ReadStatus(roamingAppData);
-                    failed.Ok = false;
-                    failed.Error = "write_failed:" + ex.GetType().Name;
-                    return failed;
+                    return WriteFailure(roamingAppData,
+                        (localCommitted ? "partial_write_failed:" : "write_failed:") + ex.GetType().Name,
+                        localCommitted ? "partial" : "failed");
                 }
 
-                return ReadStatus(roamingAppData);
+                var updated = ReadStatus(roamingAppData);
+                if (!updated.Ok
+                    || !updated.LimitKb.HasValue
+                    || Math.Abs(updated.LimitKb.Value - normalizedLimit) >= 0.0001
+                    || !string.Equals(updated.Source, "local_settings", StringComparison.Ordinal))
+                {
+                    updated.Error = string.IsNullOrEmpty(updated.Error)
+                        ? "readback_mismatch"
+                        : "readback_failed:" + updated.Error;
+                    updated.Ok = false;
+                    updated.WriteState = "unknown";
+                    updated.NeedsAttention = true;
+                    return updated;
+                }
+                updated.WriteState = "completed";
+                return updated;
             }
+        }
+
+        private static FlashLocalStorageStatus WriteFailure(string roamingAppData, string error, string writeState)
+        {
+            var current = ReadStatus(roamingAppData);
+            current.Ok = false;
+            current.Error = error;
+            current.WriteState = writeState;
+            return current;
         }
 
         private static string ClassifyStatus(double limitKb, bool unlimited, long? limitBytes, long usedBytes)
         {
             if (unlimited) return "ok";
             if (limitKb <= 0.0 || !limitBytes.HasValue || limitBytes.Value <= 0) return "blocked";
-            if (usedBytes >= limitBytes.Value || (limitBytes.Value - usedBytes) < MinSafeHeadroomBytes)
-                return "exceeded";
+            if (usedBytes >= limitBytes.Value) return "exceeded";
+            if ((limitBytes.Value - usedBytes) < MinSafeHeadroomBytes) return "low_headroom";
             if (limitKb <= DefaultFlashLimitKb || usedBytes * 100L >= limitBytes.Value * 80L)
                 return "warning";
             return "ok";
@@ -386,41 +435,77 @@ namespace CF7Launcher.Config
             return doc;
         }
 
-        private static bool TryParseSolFile(string path, out SolDocument doc, out string error)
+        private static bool TryParseSolFile(string path, string role, out SolDocument doc, out string error)
+        {
+            // Windows 上拒绝与现存 writer 共用句柄，避免把撕裂中的字节当稳定样本；
+            // 仅在后台线程对暂态 IO/长度变化做最多两次短退避重采样（总计 <=30ms），绝不阻塞 UI。
+            return TryReadSolSamples(() => new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read),
+                role, out doc, out error, TransientRetryDelayMs);
+        }
+
+        internal static bool TryReadSolSamples(Func<Stream> openRead, string role, out SolDocument doc, out string error,
+            int retryDelayMs = 0)
         {
             doc = null;
             error = null;
-            byte[] bytes;
-            try
+            for (int sample = 1; sample <= MaxReadSamples; sample++)
             {
-                using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+                byte[] bytes = null;
+                long actualLength = -1;
+                bool retry = false;
+                try
                 {
-                    if (stream.Length < 22 || stream.Length > MaxSolFileBytes)
+                    using (Stream stream = openRead())
                     {
-                        error = "size_out_of_range";
-                        return false;
+                        actualLength = stream.Length;
+                        if (actualLength < 22 || actualLength > MaxSolFileBytes)
+                        {
+                            error = "size_out_of_range";
+                            retry = actualLength < 22;
+                        }
+                        else
+                        {
+                            bytes = new byte[(int)actualLength];
+                            int read = 0;
+                            while (read < bytes.Length)
+                            {
+                                int n = stream.Read(bytes, read, bytes.Length - read);
+                                if (n <= 0) break;
+                                read += n;
+                            }
+                            error = read != bytes.Length ? "short_read"
+                                : stream.Length != actualLength ? "length_changed" : null;
+                            retry = error != null;
+                        }
                     }
-                    bytes = new byte[(int)stream.Length];
-                    int read = 0;
-                    while (read < bytes.Length)
-                    {
-                        int n = stream.Read(bytes, read, bytes.Length - read);
-                        if (n <= 0) break;
-                        read += n;
-                    }
-                    if (read != bytes.Length)
-                    {
-                        error = "short_read";
-                        return false;
-                    }
+                    if (error == null && !SolDocument.TryParse(bytes, out doc, out error))
+                        retry = error == "body_length_mismatch";
                 }
+                catch (FileNotFoundException) { error = "missing"; return false; }
+                catch (DirectoryNotFoundException) { error = "missing"; return false; }
+                catch (Exception ex)
+                {
+                    error = "io_" + ex.GetType().Name;
+                    retry = ex is IOException;
+                }
+                if (error == null && doc.Name != (role == "local" ? "local/settings" : "settings"))
+                {
+                    error = "unexpected_sol_name";
+                    doc = null;
+                }
+                bool final = error == null || !retry || sample == MaxReadSamples;
+                if (error != null || sample > 1)
+                {
+                    long declaredLength = bytes != null && bytes.Length >= 6
+                        ? ((long)bytes[2] << 24) | ((long)bytes[3] << 16) | ((long)bytes[4] << 8) | bytes[5] : -1;
+                    CF7Launcher.Guardian.LogManager.Log("[FlashStorage] sample role=" + role + " index=" + sample
+                        + " actualLength=" + actualLength + " declaredBodyLength=" + declaredLength
+                        + " result=" + (error ?? "ok") + " final=" + final);
+                }
+                if (final) return error == null;
+                if (retryDelayMs > 0) System.Threading.Thread.Sleep(retryDelayMs);
             }
-            catch (Exception ex)
-            {
-                error = "io_" + ex.GetType().Name;
-                return false;
-            }
-            return SolDocument.TryParse(bytes, out doc, out error);
+            return false;
         }
 
         // ── 严格 AMF0 SOL 文档读写器（保留未知属性原始字节，fail-closed）──
@@ -456,7 +541,7 @@ namespace CF7Launcher.Config
                     return false;
                 }
                 uint bodyLen = ReadU32BE(bytes, 2);
-                if (bodyLen + 6 != (uint)bytes.Length)
+                if (bodyLen != (uint)(bytes.Length - 6))
                 {
                     error = "body_length_mismatch";
                     return false;
@@ -489,11 +574,17 @@ namespace CF7Launcher.Config
                 }
 
                 var result = new SolDocument(solName);
+                var propertyNames = new HashSet<string>(StringComparer.Ordinal);
                 while (pos < bytes.Length)
                 {
                     if (!TryReadUtf8Short(bytes, ref pos, out string propName))
                     {
                         error = "bad_property_name";
+                        return false;
+                    }
+                    if (!propertyNames.Add(propName))
+                    {
+                        error = "duplicate_property";
                         return false;
                     }
                     int valueStart = pos;
@@ -566,12 +657,31 @@ namespace CF7Launcher.Config
                         break;
                     }
                 }
-                if (prop == null || prop.RawValue == null || prop.RawValue.Length < 4 || prop.RawValue[0] != 0x03)
+                // 合法全局文件尚无 domains 对象时，保留所有既有属性原字节并新建最小 domains={key:flagValue}；
+                // 若 domains 已存在但不是合法 AMF0 Object，则拒写护原件。
+                if (prop == null)
+                {
+                    using (var ms = new MemoryStream())
+                    {
+                        ms.WriteByte(0x03);
+                        WriteUtf8Short(ms, key);
+                        ms.WriteByte(0x01);
+                        ms.WriteByte(flagValue ? (byte)0x01 : (byte)0x00);
+                        ms.WriteByte(0x00);
+                        ms.WriteByte(0x00);
+                        ms.WriteByte(0x09);
+                        Properties.Add(new SolProperty { Name = objectPropName, RawValue = ms.ToArray() });
+                    }
+                    changed = true;
+                    return true;
+                }
+                if (prop.RawValue == null || prop.RawValue.Length < 4 || prop.RawValue[0] != 0x03)
                     return false;
 
                 byte[] objBytes = prop.RawValue;
                 int pos = 1;
                 var entries = new List<Tuple<string, byte[]>>();
+                var memberNames = new HashSet<string>(StringComparer.Ordinal);
                 bool found = false;
                 while (pos < objBytes.Length)
                 {
@@ -580,7 +690,8 @@ namespace CF7Launcher.Config
                         pos += 3;
                         break;
                     }
-                    if (!TryReadUtf8Short(objBytes, ref pos, out string memberName)) return false;
+                    if (!TryReadUtf8Short(objBytes, ref pos, out string memberName)
+                        || !memberNames.Add(memberName)) return false;
                     int valStart = pos;
                     if (!TrySkipAmf0Value(objBytes, ref pos, 1)) return false;
                     byte[] memberVal = new byte[pos - valStart];
@@ -588,11 +699,16 @@ namespace CF7Launcher.Config
                     if (string.Equals(memberName, key, StringComparison.Ordinal))
                     {
                         found = true;
+                        // 既有同名键非 AMF0 Boolean（例如 string/number）属于未知语义，拒写护原件。
+                        if (memberVal.Length != 2 || memberVal[0] != 0x01) return false;
                         byte expected = flagValue ? (byte)0x01 : (byte)0x00;
-                        if (memberVal.Length == 2 && memberVal[0] == 0x01 && memberVal[1] == expected)
-                            return true; // already matches
-                        memberVal = new byte[] { 0x01, expected };
-                        changed = true;
+                        // Scan the whole object before accepting an equal first entry;
+                        // a duplicate local flag has ambiguous Flash semantics.
+                        if (memberVal[1] != expected)
+                        {
+                            memberVal = new byte[] { 0x01, expected };
+                            changed = true;
+                        }
                     }
                     entries.Add(Tuple.Create(memberName, memberVal));
                 }

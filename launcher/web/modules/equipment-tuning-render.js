@@ -561,7 +561,7 @@ var EquipmentTuningRender = (function() {
                 + ' · 选择目标后先预览材料与结果，再提交。';
         } else if (operation === 'install_tier') {
             detail = '当前进阶 ' + String(equipment.tier || '无')
-                + ' · 聚焦候选可读取条件、分类与用途。';
+                + ' · 进阶后不可拆卸 · 聚焦候选可读取条件、分类与用途。';
         } else if (operation === 'install_mod') {
             detail = '已安装 ' + (equipment.mods instanceof Array ? equipment.mods.length : 0)
                 + ' 个配件 · 聚焦候选可读取条件、分类与用途。';

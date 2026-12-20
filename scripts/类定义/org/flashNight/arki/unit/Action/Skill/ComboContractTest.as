@@ -243,6 +243,70 @@ class org.flashNight.arki.unit.Action.Skill.ComboContractTest {
         }
     }
 
+    private static function chainCommandGuard():Void {
+        var execution:Object = org.flashNight.arki.unit.Action.Skill.ComboExecution;
+        var intent:Object = org.flashNight.arki.unit.UnitComponent.Routing.RoutingIntent;
+
+        // 1. 族归一化与非受限招式始终允许重入
+        check(execution.chainFamily("次元斩") == "次元斩" && execution.chainFamily("追地祀") == "次元斩",
+            "dimension slash family maps both variants");
+        check(execution.chainFamily("十六夜月华") == "十六夜月华" && execution.chainFamily("千山破晓钟") == "十六夜月华"
+            && execution.chainFamily("双龙连斩") == "十六夜月华" && execution.chainFamily("日曜三段突") == "十六夜月华"
+            && execution.chainFamily("迅捷连斩") == "十六夜月华",
+            "izayoi family maps all five variants");
+        check(execution.chainFamily("粉碎切割") == "粉碎切割" && execution.chainFamily("狂乱龙卷") == "粉碎切割"
+            && execution.chainFamily("双旋轮切") == "粉碎切割" && execution.chainFamily("疾空旋风破") == "粉碎切割",
+            "shatter slash family maps all four variants");
+        check(execution.chainFamily("剑气释放") == "" && execution.chainFamily("见切") == "",
+            "unrestricted commands have empty family");
+
+        var u = {状态:"兵器攻击容器", UpdateBigSmallState:function():Void {}};
+        check(execution.canEnterChainCommand(u, "次元斩") && execution.canEnterChainCommand(u, "剑气释放"),
+            "fresh unit allows entering chain commands");
+
+        // 2. 同一攻击链内消耗次元斩族后同族变体禁止重入，其他受限族仍可各切入一次
+        execution.recordChainCommand(u, "次元斩", true);
+        check(!execution.canEnterChainCommand(u, "次元斩") && !execution.canEnterChainCommand(u, "追地祀"),
+            "dimension slash family blocks reentry within same chain");
+        check(execution.canEnterChainCommand(u, "十六夜月华") && execution.canEnterChainCommand(u, "粉碎切割"),
+            "other restricted families remain available within same chain");
+        check(execution.canEnterChainCommand(u, "剑气释放") && execution.canEnterChainCommand(u, "贯穿突刺")
+            && execution.canEnterChainCommand(u, "月光斩") && execution.canEnterChainCommand(u, "见切"),
+            "unrestricted commands remain enterable");
+
+        // 3. 非搓招入口不消耗次数
+        execution.recordChainCommand(u, "十六夜月华", false);
+        check(execution.canEnterChainCommand(u, "十六夜月华"), "non-command entry does not consume chain quota");
+
+        // 4. 显式重置后全部恢复
+        execution.resetChainCommands(u);
+        check(execution.canEnterChainCommand(u, "次元斩") && execution.canEnterChainCommand(u, "追地祀"),
+            "reset restores dimension slash family");
+
+        // 5. 模拟切招屏蔽旧 man.onUnload 与真正收招卸载
+        var oldMan = {};
+        u.man = oldMan;
+        intent.bindContainerEndState(oldMan, u, intent.SMALL_END_WEAPON);
+        execution.recordChainCommand(u, "次元斩", true);
+        execution.recordChainCommand(u, "千山破晓钟", true);
+        execution.recordChainCommand(u, "疾空旋风破", true);
+        intent.suppressOldManUnload(u);
+        oldMan.onUnload();
+        check(!execution.canEnterChainCommand(u, "次元斩")
+            && !execution.canEnterChainCommand(u, "十六夜月华")
+            && !execution.canEnterChainCommand(u, "粉碎切割"),
+            "suppressed old man unload during combo switch preserves chain usage");
+
+        var newMan = {};
+        u.man = newMan;
+        intent.bindContainerEndState(newMan, u, intent.SMALL_END_WEAPON);
+        newMan.onUnload();
+        check(execution.canEnterChainCommand(u, "次元斩")
+            && execution.canEnterChainCommand(u, "十六夜月华")
+            && execution.canEnterChainCommand(u, "粉碎切割"),
+            "real weapon end unload resets all restricted families");
+    }
+
     public static function runAllTests():Void {
         passedCount = 0;
         failedCount = 0;
@@ -255,6 +319,7 @@ class org.flashNight.arki.unit.Action.Skill.ComboContractTest {
         managerBoundaries();
         removalReentry();
         executionTransactions();
+        chainCommandGuard();
         trace("ComboContractTest Tests Passed: " + passedCount);
         trace("ComboContractTest Tests Failed: " + failedCount);
     }

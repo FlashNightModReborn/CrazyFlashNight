@@ -55,7 +55,7 @@ class org.flashNight.arki.unit.UnitAI.combat.scoring.ReflexBoostMod extends Scor
     public function modify(c:Object, ctx, p:Object, scratch:Object):Number {
         if (!scratch._reflexActive) return 0;
         if (c.type != "skill" || c.skill == null) return 0;
-        if (c.skill.功能 != "躲避") return 0;
+        if (!AIEnvironment.isReflexSkill(c.skill)) return 0;
         c._reflexBoosted = true;
         return 5.0;
     }

@@ -235,6 +235,12 @@ class org.flashNight.arki.scene.SceneManager {
                 org.flashNight.arki.scene.PlayerSceneLifecycle.cleanupFailureDetail());
             return false;
         }
+        var growthProof:Object=org.flashNight.arki.scene.PlayerSceneLifecycle.captureGrowthCleanup(cleanupTicket);
+        if (growthProof === false) {
+            org.flashNight.arki.scene.PlayerSceneLifecycle.abortCleanup(resourceTicket);
+            cleanupBlockedReason="growth_inputs_pending";
+            return false;
+        }
         try {
         var releasedIdentity:Object = cleanupWorldIdentity;
         var scope:Object = org.flashNight.arki.camera.HorizontalScroller.sceneScope(gameworld,releasedIdentity);
@@ -248,6 +254,7 @@ class org.flashNight.arki.scene.SceneManager {
         // 先停止帧更新，再在 gameworld/area 仍存活时清理碰撞层与 MC 引用。
         // 即使 gameworld 已为 null，也要收敛可能遗留的管理器状态。
         this.active = false;
+        org.flashNight.arki.scene.WaveSpawnLedger.retireWorld(gameworld);
         if (SceneCollisionManager.instance) {
             SceneCollisionManager.instance.dispose();
         }
@@ -324,7 +331,9 @@ class org.flashNight.arki.scene.SceneManager {
         loadReceipts = undefined;
         gameworld = null;
         cleanupWorldIdentity = undefined;
-        org.flashNight.arki.scene.PlayerSceneLifecycle.commitCleanup(resourceTicket);
+        if (org.flashNight.arki.scene.PlayerSceneLifecycle.commitCleanup(resourceTicket)) {
+            org.flashNight.arki.scene.PlayerSceneLifecycle.commitGrowthCleanup(growthProof);
+        }
         return true;
         } catch(resourceTeardownError) {
             org.flashNight.arki.scene.PlayerSceneLifecycle.abortCleanup(resourceTicket);

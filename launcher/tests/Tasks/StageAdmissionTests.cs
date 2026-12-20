@@ -42,7 +42,9 @@ namespace CF7Launcher.Tests.Tasks
             string clear, string objective, bool expected)
         {
             var catalog = Catalog.Value;
-            Assert.Equal(217, catalog.Execution.Count);
+            Assert.Equal(221, catalog.Execution.Count);
+            foreach (var name in new[] { "阿蒙Lv10", "阿蒙Lv16" })
+                Assert.Equal($"data/stages/副本任务/{name}.xml", (string)catalog.Execution[name]["url"]);
             var scope = catalog.Required(new[] { Target });
             Assert.Empty((JArray)scope["chains"]);
             Assert.Equal(new[] { "54" }, ((JObject)scope["tasks"]).Properties().Select(p => p.Name));
@@ -194,6 +196,47 @@ namespace CF7Launcher.Tests.Tasks
             Assert.Null(dungeon.Rejection(facts));
             facts["assets"]["level"]=null;
             Assert.Equal("insufficient_level", dungeon.Rejection(facts));
+        }
+
+        [Fact]
+        public void MultiTierDungeonSupportsAlternateStageAndRejectsUnknownMode()
+        {
+            var catalog = Runtime.Value.Catalog;
+            var okFacts = JObject.Parse("{assets:{level:50,money:0,kpoints:0}}");
+
+            // 20051 挑战Andylaw：normal(简单) / ew_full(独立关, 简单) / ew_king(主关, 地狱)
+            var andyNormal = new StageTaskEntryPolicy("dungeon_task", "挑战Andylaw", "简单",
+                JObject.Parse("{taskId:'20051',mode:'normal'}"), catalog);
+            Assert.Null(andyNormal.Rejection(okFacts));
+            var andyFull = new StageTaskEntryPolicy("dungeon_task", "挑战Andylaw_电子战推演", "简单",
+                JObject.Parse("{taskId:'20051',mode:'ew_full'}"), catalog);
+            Assert.Null(andyFull.Rejection(okFacts));
+            var andyKing = new StageTaskEntryPolicy("dungeon_task", "挑战Andylaw", "地狱",
+                JObject.Parse("{taskId:'20051',mode:'ew_king'}"), catalog);
+            Assert.Null(andyKing.Rejection(okFacts));
+            // 旧 "challenge" 别名映射到首档 ew_full
+            var andyAlias = new StageTaskEntryPolicy("dungeon_task", "挑战Andylaw_电子战推演", "简单",
+                JObject.Parse("{taskId:'20051',mode:'challenge'}"), catalog);
+            Assert.Null(andyAlias.Rejection(okFacts));
+
+            // 20052 挑战BPK：normal(简单) / ew_full(独立关, 简单)
+            var bpkFull = new StageTaskEntryPolicy("dungeon_task", "挑战BPK_电子战推演", "简单",
+                JObject.Parse("{taskId:'20052',mode:'ew_full'}"), catalog);
+            Assert.Null(bpkFull.Rejection(okFacts));
+
+            // 反向用例：未知档位、跨档错配关卡或难度一律 fail-closed
+            Assert.Equal("invalid_difficulty", Assert.Throws<InvalidDataException>(() =>
+                new StageTaskEntryPolicy("dungeon_task", "挑战Andylaw", "简单",
+                    JObject.Parse("{taskId:'20051',mode:'unknown_tier'}"), catalog)).Message);
+            Assert.Equal("task_target_mismatch", Assert.Throws<InvalidDataException>(() =>
+                new StageTaskEntryPolicy("dungeon_task", "挑战Andylaw", "简单",
+                    JObject.Parse("{taskId:'20051',mode:'ew_full'}"), catalog)).Message);
+            Assert.Equal("invalid_difficulty", Assert.Throws<InvalidDataException>(() =>
+                new StageTaskEntryPolicy("dungeon_task", "挑战Andylaw", "简单",
+                    JObject.Parse("{taskId:'20051',mode:'ew_king'}"), catalog)).Message);
+            Assert.Equal("task_target_mismatch", Assert.Throws<InvalidDataException>(() =>
+                new StageTaskEntryPolicy("dungeon_task", "挑战Andylaw_电子战推演", "简单",
+                    JObject.Parse("{taskId:'20051',mode:'normal'}"), catalog)).Message);
         }
 
         [Theory]

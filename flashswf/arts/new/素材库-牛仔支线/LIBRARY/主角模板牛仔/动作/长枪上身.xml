@@ -1,6 +1,6 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="主角模板牛仔/动作/长枪上身" itemID="64cf5e30-00001900" lastModified="1797284930" lastUniqueIdentifier="29">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="主角模板牛仔/动作/长枪上身" itemID="64cf5e30-00001900" lastModified="1797353082" lastUniqueIdentifier="30">
   <timeline>
-    <DOMTimeline name="长枪上身">
+    <DOMTimeline name="长枪上身" currentFrame="37">
       <layers>
         <DOMLayer name="label" color="#FF4FFF" autoNamed="false">
           <frames>
@@ -14,6 +14,9 @@
               <elements/>
             </DOMFrame>
             <DOMFrame index="12" duration="26" name="换弹匣" labelType="name" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="38" duration="20" name="跑" labelType="name" keyMode="9728">
               <elements/>
             </DOMFrame>
           </frames>
@@ -260,15 +263,18 @@ if (_parent.长枪额外攻击加成倍率)
               </Actionscript>
               <elements/>
             </DOMFrame>
+            <DOMFrame index="38" duration="20" keyMode="9728">
+              <elements/>
+            </DOMFrame>
           </frames>
         </DOMLayer>
         <DOMLayer name="Layer 2" color="#68CA8E">
           <frames>
             <DOMFrame index="0" duration="6" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右手" name="右手">
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右手" name="右手" centerPoint3DX="18.75" centerPoint3DY="-99.95">
                   <matrix>
-                    <Matrix a="-0.049346923828125" b="0.488739013671875" c="0.488739013671875" d="0.049346923828125" tx="33.9" ty="-40.45"/>
+                    <Matrix a="-0.049346923828125" b="0.488739013671875" c="0.488739013671875" d="0.049346923828125" tx="14.85" ty="-98.9"/>
                   </matrix>
                   <transformationPoint>
                     <Point x="-3.15" y="9.7"/>
@@ -280,7 +286,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右手" name="右手">
                   <matrix>
-                    <Matrix a="-0.049346923828125" b="0.488739013671875" c="0.488739013671875" d="0.049346923828125" tx="31.65" ty="-40.7"/>
+                    <Matrix a="-0.049346923828125" b="0.488739013671875" c="0.488739013671875" d="0.049346923828125" tx="12.6" ty="-99.15"/>
                   </matrix>
                   <transformationPoint>
                     <Point x="-3.15" y="9.7"/>
@@ -292,7 +298,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右手" name="右手">
                   <matrix>
-                    <Matrix a="-0.049346923828125" b="0.488739013671875" c="0.488739013671875" d="0.049346923828125" tx="33.9" ty="-40.45"/>
+                    <Matrix a="-0.049346923828125" b="0.488739013671875" c="0.488739013671875" d="0.049346923828125" tx="14.85" ty="-98.9"/>
                   </matrix>
                   <transformationPoint>
                     <Point x="-3.15" y="9.7"/>
@@ -304,7 +310,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右手" name="右手">
                   <matrix>
-                    <Matrix a="-0.155731201171875" b="0.46588134765625" c="0.46588134765625" d="0.155731201171875" tx="34.1" ty="-36.2"/>
+                    <Matrix a="-0.155731201171875" b="0.46588134765625" c="0.46588134765625" d="0.155731201171875" tx="15.05" ty="-94.65"/>
                   </matrix>
                   <transformationPoint>
                     <Point x="-3.15" y="9.7"/>
@@ -316,7 +322,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右手" name="右手">
                   <matrix>
-                    <Matrix a="-0.246902465820313" b="0.424652099609375" c="0.424652099609375" d="0.246902465820313" tx="30.65" ty="-31.25"/>
+                    <Matrix a="-0.246902465820313" b="0.424652099609375" c="0.424652099609375" d="0.246902465820313" tx="11.6" ty="-89.7"/>
                   </matrix>
                   <transformationPoint>
                     <Point x="-3.1" y="9.75"/>
@@ -328,7 +334,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右手" name="右手">
                   <matrix>
-                    <Matrix a="-0.246902465820313" b="0.424652099609375" c="0.424652099609375" d="0.246902465820313" tx="30.65" ty="-31.25"/>
+                    <Matrix a="-0.246902465820313" b="0.424652099609375" c="0.424652099609375" d="0.246902465820313" tx="11.6" ty="-89.7"/>
                   </matrix>
                   <transformationPoint>
                     <Point x="-3.1" y="9.75"/>
@@ -340,10 +346,142 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右手" name="右手">
                   <matrix>
-                    <Matrix a="-0.049346923828125" b="0.488739013671875" c="0.488739013671875" d="0.049346923828125" tx="33.9" ty="-40.45"/>
+                    <Matrix a="-0.049346923828125" b="0.488739013671875" c="0.488739013671875" d="0.049346923828125" tx="14.85" ty="-98.9"/>
                   </matrix>
                   <transformationPoint>
                     <Point x="-3.15" y="9.7"/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="38" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右手" name="右手" centerPoint3DX="24.6" centerPoint3DY="-59.85">
+                  <matrix>
+                    <Matrix a="-0.358627319335938" b="0.323715209960938" c="0.323715209960938" d="0.358627319335938" tx="15.35" ty="-78.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="40" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右手" name="右手" centerPoint3DX="26.1" centerPoint3DY="-59.55">
+                  <matrix>
+                    <Matrix a="-0.358627319335938" b="0.323715209960938" c="0.323715209960938" d="0.358627319335938" tx="16.85" ty="-77.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="42" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右手" name="右手" centerPoint3DX="25.1" centerPoint3DY="-61.9">
+                  <matrix>
+                    <Matrix a="-0.358627319335938" b="0.323715209960938" c="0.323715209960938" d="0.358627319335938" tx="15.85" ty="-80.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="44" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右手" name="右手" centerPoint3DX="26.6" centerPoint3DY="-65.5">
+                  <matrix>
+                    <Matrix a="-0.358627319335938" b="0.323715209960938" c="0.323715209960938" d="0.358627319335938" tx="17.35" ty="-83.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="46" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右手" name="右手" centerPoint3DX="24.95" centerPoint3DY="-63.7">
+                  <matrix>
+                    <Matrix a="-0.358627319335938" b="0.323715209960938" c="0.323715209960938" d="0.358627319335938" tx="15.7" ty="-82.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="48" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右手" name="右手" centerPoint3DX="25.75" centerPoint3DY="-59.55">
+                  <matrix>
+                    <Matrix a="-0.358627319335938" b="0.323715209960938" c="0.323715209960938" d="0.358627319335938" tx="16.5" ty="-77.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="50" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右手" name="右手" centerPoint3DX="24.25" centerPoint3DY="-59.55">
+                  <matrix>
+                    <Matrix a="-0.358627319335938" b="0.323715209960938" c="0.323715209960938" d="0.358627319335938" tx="15" ty="-77.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="52" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右手" name="右手" centerPoint3DX="25.75" centerPoint3DY="-62.55">
+                  <matrix>
+                    <Matrix a="-0.358627319335938" b="0.323715209960938" c="0.323715209960938" d="0.358627319335938" tx="16.5" ty="-80.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="54" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右手" name="右手" centerPoint3DX="24.5" centerPoint3DY="-64.65">
+                  <matrix>
+                    <Matrix a="-0.358627319335938" b="0.323715209960938" c="0.323715209960938" d="0.358627319335938" tx="15.25" ty="-83.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="56" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右手" name="右手" centerPoint3DX="24.75" centerPoint3DY="-59.3">
+                  <matrix>
+                    <Matrix a="-0.358627319335938" b="0.323715209960938" c="0.323715209960938" d="0.358627319335938" tx="15.5" ty="-77.7"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="57" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右手" name="右手" centerPoint3DX="24.45" centerPoint3DY="-59">
+                  <matrix>
+                    <Matrix a="-0.358627319335938" b="0.323715209960938" c="0.323715209960938" d="0.358627319335938" tx="15.2" ty="-77.4"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
                   </transformationPoint>
                 </DOMSymbolInstance>
               </elements>
@@ -354,9 +492,9 @@ if (_parent.长枪额外攻击加成倍率)
           <frames>
             <DOMFrame index="0" duration="6" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右上臂2" name="右上臂" selected="true">
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右上臂2" name="右上臂" centerPoint3DX="-5.35" centerPoint3DY="-97.7">
                   <matrix>
-                    <Matrix a="-0.30267333984375" b="0.387847900390625" c="0.387847900390625" d="0.302688598632813" tx="6.15" ty="-49.95"/>
+                    <Matrix a="-0.30267333984375" b="0.387847900390625" c="0.387847900390625" d="0.302688598632813" tx="-12.9" ty="-108.4"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -368,7 +506,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右上臂2" name="右上臂">
                   <matrix>
-                    <Matrix a="-0.3040771484375" b="0.386764526367188" c="0.386764526367188" d="0.304092407226563" tx="5.5" ty="-49.75"/>
+                    <Matrix a="-0.3040771484375" b="0.386764526367188" c="0.386764526367188" d="0.304092407226563" tx="-13.55" ty="-108.2"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -380,7 +518,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右上臂2" name="右上臂">
                   <matrix>
-                    <Matrix a="-0.30267333984375" b="0.387847900390625" c="0.387847900390625" d="0.302688598632813" tx="6.15" ty="-49.95"/>
+                    <Matrix a="-0.30267333984375" b="0.387847900390625" c="0.387847900390625" d="0.302688598632813" tx="-12.9" ty="-108.4"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -392,7 +530,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右上臂2" name="右上臂">
                   <matrix>
-                    <Matrix a="-0.352188110351563" b="0.343505859375" c="0.343505859375" d="0.352203369140625" tx="5.55" ty="-50.85"/>
+                    <Matrix a="-0.352188110351563" b="0.343505859375" c="0.343505859375" d="0.352203369140625" tx="-13.5" ty="-109.3"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -404,7 +542,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右上臂2" name="右上臂">
                   <matrix>
-                    <Matrix a="-0.41448974609375" b="0.2650146484375" c="0.264999389648438" d="0.414505004882813" tx="5.6" ty="-51.4"/>
+                    <Matrix a="-0.41448974609375" b="0.2650146484375" c="0.264999389648438" d="0.414505004882813" tx="-13.45" ty="-109.85"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -416,7 +554,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右上臂2" name="右上臂">
                   <matrix>
-                    <Matrix a="-0.41448974609375" b="0.2650146484375" c="0.264999389648438" d="0.414505004882813" tx="5.6" ty="-51.4"/>
+                    <Matrix a="-0.41448974609375" b="0.2650146484375" c="0.264999389648438" d="0.414505004882813" tx="-13.45" ty="-109.85"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -428,7 +566,139 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右上臂2" name="右上臂">
                   <matrix>
-                    <Matrix a="-0.30267333984375" b="0.387847900390625" c="0.387847900390625" d="0.302688598632813" tx="6.15" ty="-49.95"/>
+                    <Matrix a="-0.30267333984375" b="0.387847900390625" c="0.387847900390625" d="0.302688598632813" tx="-12.9" ty="-108.4"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="38" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右上臂2" name="右上臂">
+                  <matrix>
+                    <Matrix a="-0.476409912109375" b="-0.098297119140625" c="-0.098297119140625" d="0.476409912109375" tx="11.9" ty="-107.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="40" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右上臂2" name="右上臂">
+                  <matrix>
+                    <Matrix a="-0.476409912109375" b="-0.098297119140625" c="-0.098297119140625" d="0.476409912109375" tx="13.4" ty="-107.45"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="42" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右上臂2" name="右上臂">
+                  <matrix>
+                    <Matrix a="-0.476409912109375" b="-0.098297119140625" c="-0.098297119140625" d="0.476409912109375" tx="12.4" ty="-109.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="44" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右上臂2" name="右上臂">
+                  <matrix>
+                    <Matrix a="-0.476409912109375" b="-0.098297119140625" c="-0.098297119140625" d="0.476409912109375" tx="13.9" ty="-113.4"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="46" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右上臂2" name="右上臂">
+                  <matrix>
+                    <Matrix a="-0.476409912109375" b="-0.098297119140625" c="-0.098297119140625" d="0.476409912109375" tx="12.25" ty="-111.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="48" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右上臂2" name="右上臂">
+                  <matrix>
+                    <Matrix a="-0.476409912109375" b="-0.098297119140625" c="-0.098297119140625" d="0.476409912109375" tx="13.05" ty="-107.45"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="50" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右上臂2" name="右上臂">
+                  <matrix>
+                    <Matrix a="-0.476409912109375" b="-0.098297119140625" c="-0.098297119140625" d="0.476409912109375" tx="11.55" ty="-107.45"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="52" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右上臂2" name="右上臂">
+                  <matrix>
+                    <Matrix a="-0.476409912109375" b="-0.098297119140625" c="-0.098297119140625" d="0.476409912109375" tx="13.05" ty="-110.45"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="54" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右上臂2" name="右上臂">
+                  <matrix>
+                    <Matrix a="-0.476409912109375" b="-0.098297119140625" c="-0.098297119140625" d="0.476409912109375" tx="11.8" ty="-112.55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="56" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右上臂2" name="右上臂">
+                  <matrix>
+                    <Matrix a="-0.476409912109375" b="-0.098297119140625" c="-0.098297119140625" d="0.476409912109375" tx="13.05" ty="-107.4"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="57" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右上臂2" name="右上臂">
+                  <matrix>
+                    <Matrix a="-0.476409912109375" b="-0.098297119140625" c="-0.098297119140625" d="0.476409912109375" tx="12.05" ty="-107.2"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -444,7 +714,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右下臂" name="右下臂">
                   <matrix>
-                    <Matrix a="0.327468872070313" b="0.366134643554688" c="0.366134643554688" d="-0.327468872070313" tx="20.85" ty="-28.05"/>
+                    <Matrix a="0.327468872070313" b="0.366134643554688" c="0.366134643554688" d="-0.327468872070313" tx="1.8" ty="-86.5"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -456,7 +726,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右下臂" name="右下臂">
                   <matrix>
-                    <Matrix a="0.373672485351563" b="0.318832397460938" c="0.318832397460938" d="-0.373672485351563" tx="20.1" ty="-27.1"/>
+                    <Matrix a="0.373672485351563" b="0.318832397460938" c="0.318832397460938" d="-0.373672485351563" tx="1.05" ty="-85.55"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -468,7 +738,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右下臂" name="右下臂">
                   <matrix>
-                    <Matrix a="0.327468872070313" b="0.366134643554688" c="0.366134643554688" d="-0.327468872070313" tx="20.85" ty="-28.05"/>
+                    <Matrix a="0.327468872070313" b="0.366134643554688" c="0.366134643554688" d="-0.327468872070313" tx="1.8" ty="-86.5"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -480,7 +750,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右下臂" name="右下臂">
                   <matrix>
-                    <Matrix a="0.238845825195313" b="0.429244995117188" c="0.429244995117188" d="-0.238845825195313" tx="18.6" ty="-27"/>
+                    <Matrix a="0.238845825195313" b="0.429244995117188" c="0.429244995117188" d="-0.238845825195313" tx="-0.45" ty="-85.45"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -492,7 +762,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右下臂" name="右下臂">
                   <matrix>
-                    <Matrix a="0.146896362304688" b="0.468734741210938" c="0.468734741210938" d="-0.146896362304688" tx="13.65" ty="-25.35"/>
+                    <Matrix a="0.146896362304688" b="0.468734741210938" c="0.468734741210938" d="-0.146896362304688" tx="-5.4" ty="-83.8"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -504,7 +774,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右下臂" name="右下臂">
                   <matrix>
-                    <Matrix a="0.146896362304688" b="0.468734741210938" c="0.468734741210938" d="-0.146896362304688" tx="13.65" ty="-25.35"/>
+                    <Matrix a="0.146896362304688" b="0.468734741210938" c="0.468734741210938" d="-0.146896362304688" tx="-5.4" ty="-83.8"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -516,7 +786,139 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右下臂" name="右下臂">
                   <matrix>
-                    <Matrix a="0.327468872070313" b="0.366134643554688" c="0.366134643554688" d="-0.327468872070313" tx="20.85" ty="-28.05"/>
+                    <Matrix a="0.327468872070313" b="0.366134643554688" c="0.366134643554688" d="-0.327468872070313" tx="1.8" ty="-86.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="38" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右下臂" name="右下臂" centerPoint3DX="5.2" centerPoint3DY="-57.8">
+                  <matrix>
+                    <Matrix a="-0.18756103515625" b="0.445648193359375" c="0.445648193359375" d="0.18756103515625" tx="-1.85" ty="-84.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="40" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右下臂" name="右下臂" centerPoint3DX="6.7" centerPoint3DY="-57.5">
+                  <matrix>
+                    <Matrix a="-0.18756103515625" b="0.445648193359375" c="0.445648193359375" d="0.18756103515625" tx="-0.35" ty="-84.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="42" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右下臂" name="右下臂" centerPoint3DX="5.7" centerPoint3DY="-59.85">
+                  <matrix>
+                    <Matrix a="-0.18756103515625" b="0.445648193359375" c="0.445648193359375" d="0.18756103515625" tx="-1.35" ty="-86.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="44" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右下臂" name="右下臂" centerPoint3DX="7.2" centerPoint3DY="-63.45">
+                  <matrix>
+                    <Matrix a="-0.18756103515625" b="0.445648193359375" c="0.445648193359375" d="0.18756103515625" tx="0.15" ty="-90.55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="46" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右下臂" name="右下臂" centerPoint3DX="5.55" centerPoint3DY="-61.65">
+                  <matrix>
+                    <Matrix a="-0.18756103515625" b="0.445648193359375" c="0.445648193359375" d="0.18756103515625" tx="-1.5" ty="-88.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="48" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右下臂" name="右下臂" centerPoint3DX="6.35" centerPoint3DY="-57.5">
+                  <matrix>
+                    <Matrix a="-0.18756103515625" b="0.445648193359375" c="0.445648193359375" d="0.18756103515625" tx="-0.7" ty="-84.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="50" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右下臂" name="右下臂" centerPoint3DX="4.85" centerPoint3DY="-57.5">
+                  <matrix>
+                    <Matrix a="-0.18756103515625" b="0.445648193359375" c="0.445648193359375" d="0.18756103515625" tx="-2.2" ty="-84.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="52" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右下臂" name="右下臂" centerPoint3DX="6.35" centerPoint3DY="-60.5">
+                  <matrix>
+                    <Matrix a="-0.18756103515625" b="0.445648193359375" c="0.445648193359375" d="0.18756103515625" tx="-0.7" ty="-87.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="54" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右下臂" name="右下臂" centerPoint3DX="5.1" centerPoint3DY="-62.6">
+                  <matrix>
+                    <Matrix a="-0.18756103515625" b="0.445648193359375" c="0.445648193359375" d="0.18756103515625" tx="-1.95" ty="-89.7"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="56" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右下臂" name="右下臂" centerPoint3DX="6.35" centerPoint3DY="-57.45">
+                  <matrix>
+                    <Matrix a="-0.18756103515625" b="0.445648193359375" c="0.445648193359375" d="0.18756103515625" tx="-0.7" ty="-84.55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="57" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右下臂" name="右下臂" centerPoint3DX="5.35" centerPoint3DY="-57.25">
+                  <matrix>
+                    <Matrix a="-0.18756103515625" b="0.445648193359375" c="0.445648193359375" d="0.18756103515625" tx="-1.7" ty="-84.35"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -530,9 +932,9 @@ if (_parent.长枪额外攻击加成倍率)
           <frames>
             <DOMFrame index="0" duration="6" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角模板牛仔/长枪" name="枪" centerPoint3DX="57.5" centerPoint3DY="-42.5">
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/长枪" name="枪" centerPoint3DX="38.45" centerPoint3DY="-100.95">
                   <matrix>
-                    <Matrix a="-0.327926635742188" b="-0.0009307861328125" c="-0.0009307861328125" d="0.327926635742188" tx="39.05" ty="-42.85"/>
+                    <Matrix a="-0.327926635742188" b="-0.0009307861328125" c="-0.0009307861328125" d="0.327926635742188" tx="20" ty="-101.3"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -542,9 +944,9 @@ if (_parent.长枪额外攻击加成倍率)
             </DOMFrame>
             <DOMFrame index="6" duration="5" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角模板牛仔/长枪" name="枪" centerPoint3DX="54.6" centerPoint3DY="-43.75">
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/长枪" name="枪" centerPoint3DX="35.55" centerPoint3DY="-102.2">
                   <matrix>
-                    <Matrix a="-0.327285766601563" b="0.0204925537109375" c="0.0204925537109375" d="0.327285766601563" tx="36.55" ty="-42.85"/>
+                    <Matrix a="-0.327285766601563" b="0.0204925537109375" c="0.0204925537109375" d="0.327285766601563" tx="17.5" ty="-101.3"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -554,9 +956,9 @@ if (_parent.长枪额外攻击加成倍率)
             </DOMFrame>
             <DOMFrame index="11" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角模板牛仔/长枪" name="枪" centerPoint3DX="57.5" centerPoint3DY="-42.5">
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/长枪" name="枪" centerPoint3DX="38.45" centerPoint3DY="-100.95">
                   <matrix>
-                    <Matrix a="-0.327926635742188" b="-0.0009307861328125" c="-0.0009307861328125" d="0.327926635742188" tx="39.05" ty="-42.85"/>
+                    <Matrix a="-0.327926635742188" b="-0.0009307861328125" c="-0.0009307861328125" d="0.327926635742188" tx="20" ty="-101.3"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -566,9 +968,9 @@ if (_parent.长枪额外攻击加成倍率)
             </DOMFrame>
             <DOMFrame index="12" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角模板牛仔/长枪" name="枪" centerPoint3DX="57.45" centerPoint3DY="-32.3">
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/长枪" name="枪" centerPoint3DX="38.4" centerPoint3DY="-90.75">
                   <matrix>
-                    <Matrix a="-0.319671630859375" b="-0.073089599609375" c="-0.073089599609375" d="0.319671630859375" tx="39.6" ty="-37.45"/>
+                    <Matrix a="-0.319671630859375" b="-0.073089599609375" c="-0.073089599609375" d="0.319671630859375" tx="20.55" ty="-95.9"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -578,9 +980,9 @@ if (_parent.长枪额外攻击加成倍率)
             </DOMFrame>
             <DOMFrame index="14" duration="8" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角模板牛仔/长枪" name="枪" centerPoint3DX="54.45" centerPoint3DY="-23.7">
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/长枪" name="枪" centerPoint3DX="35.4" centerPoint3DY="-82.15">
                   <matrix>
-                    <Matrix a="-0.30645751953125" b="-0.116668701171875" c="-0.116668701171875" d="0.30645751953125" tx="37.2" ty="-31.1"/>
+                    <Matrix a="-0.30645751953125" b="-0.116668701171875" c="-0.116668701171875" d="0.30645751953125" tx="18.15" ty="-89.55"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -590,9 +992,9 @@ if (_parent.长枪额外攻击加成倍率)
             </DOMFrame>
             <DOMFrame index="22" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角模板牛仔/长枪" name="枪" centerPoint3DX="55.2" centerPoint3DY="-24.5">
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/长枪" name="枪" centerPoint3DX="36.15" centerPoint3DY="-82.95">
                   <matrix>
-                    <Matrix a="-0.312484741210938" b="-0.0994415283203125" c="-0.0994415283203125" d="0.312484741210938" tx="37.2" ty="-31.1"/>
+                    <Matrix a="-0.312484741210938" b="-0.0994415283203125" c="-0.0994415283203125" d="0.312484741210938" tx="18.15" ty="-89.55"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -602,9 +1004,9 @@ if (_parent.长枪额外攻击加成倍率)
             </DOMFrame>
             <DOMFrame index="23" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角模板牛仔/长枪" name="枪" centerPoint3DX="54.9" centerPoint3DY="-24">
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/长枪" name="枪" centerPoint3DX="35.85" centerPoint3DY="-82.45">
                   <matrix>
-                    <Matrix a="-0.3096923828125" b="-0.107757568359375" c="-0.107757568359375" d="0.3096923828125" tx="37.2" ty="-31.1"/>
+                    <Matrix a="-0.3096923828125" b="-0.107757568359375" c="-0.107757568359375" d="0.3096923828125" tx="18.15" ty="-89.55"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -614,9 +1016,9 @@ if (_parent.长枪额外攻击加成倍率)
             </DOMFrame>
             <DOMFrame index="24" duration="9" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角模板牛仔/长枪" name="枪" centerPoint3DX="54.45" centerPoint3DY="-23.7">
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/长枪" name="枪" centerPoint3DX="35.4" centerPoint3DY="-82.15">
                   <matrix>
-                    <Matrix a="-0.30645751953125" b="-0.116668701171875" c="-0.116668701171875" d="0.30645751953125" tx="37.2" ty="-31.1"/>
+                    <Matrix a="-0.30645751953125" b="-0.116668701171875" c="-0.116668701171875" d="0.30645751953125" tx="18.15" ty="-89.55"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -626,9 +1028,9 @@ if (_parent.长枪额外攻击加成倍率)
             </DOMFrame>
             <DOMFrame index="33" duration="4" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角模板牛仔/长枪" name="枪" centerPoint3DX="54.45" centerPoint3DY="-23.7">
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/长枪" name="枪" centerPoint3DX="35.4" centerPoint3DY="-82.15">
                   <matrix>
-                    <Matrix a="-0.30645751953125" b="-0.116668701171875" c="-0.116668701171875" d="0.30645751953125" tx="37.2" ty="-31.1"/>
+                    <Matrix a="-0.30645751953125" b="-0.116668701171875" c="-0.116668701171875" d="0.30645751953125" tx="18.15" ty="-89.55"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -638,9 +1040,141 @@ if (_parent.长枪额外攻击加成倍率)
             </DOMFrame>
             <DOMFrame index="37" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角模板牛仔/长枪" name="枪" centerPoint3DX="57.5" centerPoint3DY="-42.5">
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/长枪" name="枪" centerPoint3DX="38.45" centerPoint3DY="-100.95">
                   <matrix>
-                    <Matrix a="-0.327926635742188" b="-0.0009307861328125" c="-0.0009307861328125" d="0.327926635742188" tx="39.05" ty="-42.85"/>
+                    <Matrix a="-0.327926635742188" b="-0.0009307861328125" c="-0.0009307861328125" d="0.327926635742188" tx="20" ty="-101.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="38" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/长枪" name="枪" centerPoint3DX="35.15" centerPoint3DY="-64.1">
+                  <matrix>
+                    <Matrix a="-0.248886108398438" b="-0.210052490234375" c="-0.210052490234375" d="0.248886108398438" tx="21.4" ty="-76.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="40" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/长枪" name="枪" centerPoint3DX="36.65" centerPoint3DY="-63.8">
+                  <matrix>
+                    <Matrix a="-0.248886108398438" b="-0.210052490234375" c="-0.210052490234375" d="0.248886108398438" tx="22.9" ty="-75.85"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="42" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/长枪" name="枪" centerPoint3DX="35.65" centerPoint3DY="-66.15">
+                  <matrix>
+                    <Matrix a="-0.248886108398438" b="-0.210052490234375" c="-0.210052490234375" d="0.248886108398438" tx="21.9" ty="-78.2"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="44" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/长枪" name="枪" centerPoint3DX="37.15" centerPoint3DY="-69.75">
+                  <matrix>
+                    <Matrix a="-0.248886108398438" b="-0.210052490234375" c="-0.210052490234375" d="0.248886108398438" tx="23.4" ty="-81.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="46" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/长枪" name="枪" centerPoint3DX="35.5" centerPoint3DY="-67.95">
+                  <matrix>
+                    <Matrix a="-0.248886108398438" b="-0.210052490234375" c="-0.210052490234375" d="0.248886108398438" tx="21.75" ty="-80"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="48" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/长枪" name="枪" centerPoint3DX="36.3" centerPoint3DY="-63.8">
+                  <matrix>
+                    <Matrix a="-0.248886108398438" b="-0.210052490234375" c="-0.210052490234375" d="0.248886108398438" tx="22.55" ty="-75.85"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="50" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/长枪" name="枪" centerPoint3DX="34.8" centerPoint3DY="-63.8">
+                  <matrix>
+                    <Matrix a="-0.248886108398438" b="-0.210052490234375" c="-0.210052490234375" d="0.248886108398438" tx="21.05" ty="-75.85"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="52" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/长枪" name="枪" centerPoint3DX="36.3" centerPoint3DY="-66.8">
+                  <matrix>
+                    <Matrix a="-0.248886108398438" b="-0.210052490234375" c="-0.210052490234375" d="0.248886108398438" tx="22.55" ty="-78.85"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="54" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/长枪" name="枪" centerPoint3DX="35.05" centerPoint3DY="-68.9">
+                  <matrix>
+                    <Matrix a="-0.248886108398438" b="-0.210052490234375" c="-0.210052490234375" d="0.248886108398438" tx="21.3" ty="-80.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="56" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/长枪" name="枪" centerPoint3DX="36.3" centerPoint3DY="-63.75">
+                  <matrix>
+                    <Matrix a="-0.248886108398438" b="-0.210052490234375" c="-0.210052490234375" d="0.248886108398438" tx="22.55" ty="-75.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="57" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/长枪" name="枪" centerPoint3DX="35.3" centerPoint3DY="-63.55">
+                  <matrix>
+                    <Matrix a="-0.248886108398438" b="-0.210052490234375" c="-0.210052490234375" d="0.248886108398438" tx="21.55" ty="-75.6"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -656,7 +1190,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/头" name="头">
                   <matrix>
-                    <Matrix a="-0.49066162109375" b="0.0206756591796875" c="0.0206756591796875" d="0.49066162109375" tx="20.75" ty="-58.95"/>
+                    <Matrix a="-0.49066162109375" b="0.0206756591796875" c="0.0206756591796875" d="0.49066162109375" tx="1.7" ty="-117.4"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -668,7 +1202,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/头" name="头">
                   <matrix>
-                    <Matrix a="-0.49066162109375" b="0.0206756591796875" c="0.0206756591796875" d="0.49066162109375" tx="20.75" ty="-58.95"/>
+                    <Matrix a="-0.49066162109375" b="0.0206756591796875" c="0.0206756591796875" d="0.49066162109375" tx="1.7" ty="-117.4"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -680,7 +1214,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/头" name="头">
                   <matrix>
-                    <Matrix a="-0.49066162109375" b="0.0206756591796875" c="0.0206756591796875" d="0.49066162109375" tx="20.75" ty="-58.95"/>
+                    <Matrix a="-0.49066162109375" b="0.0206756591796875" c="0.0206756591796875" d="0.49066162109375" tx="1.7" ty="-117.4"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -692,7 +1226,139 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/头" name="头">
                   <matrix>
-                    <Matrix a="-0.49066162109375" b="0.0206756591796875" c="0.0206756591796875" d="0.49066162109375" tx="20.75" ty="-58.95"/>
+                    <Matrix a="-0.49066162109375" b="0.0206756591796875" c="0.0206756591796875" d="0.49066162109375" tx="1.7" ty="-117.4"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="38" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/头" name="头">
+                  <matrix>
+                    <Matrix a="-0.485733032226563" b="-0.01519775390625" c="-0.01519775390625" d="0.485733032226563" tx="25.5" ty="-107.85"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="40" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/头" name="头">
+                  <matrix>
+                    <Matrix a="-0.484939575195313" b="-0.032562255859375" c="-0.032562255859375" d="0.484939575195313" tx="26.65" ty="-107.2"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="42" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/头" name="头">
+                  <matrix>
+                    <Matrix a="-0.485824584960938" b="-0.0112152099609375" c="-0.0112152099609375" d="0.485824584960938" tx="25.1" ty="-110"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="44" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/头" name="头">
+                  <matrix>
+                    <Matrix a="-0.484939575195313" b="-0.032562255859375" c="-0.032562255859375" d="0.484939575195313" tx="26.65" ty="-113.2"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="46" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/头" name="头">
+                  <matrix>
+                    <Matrix a="-0.485733032226563" b="-0.01519775390625" c="-0.01519775390625" d="0.485733032226563" tx="25.5" ty="-111.85"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="48" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/头" name="头">
+                  <matrix>
+                    <Matrix a="-0.484939575195313" b="-0.032562255859375" c="-0.032562255859375" d="0.484939575195313" tx="26.65" ty="-107.2"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="50" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/头" name="头">
+                  <matrix>
+                    <Matrix a="-0.485824584960938" b="-0.0112152099609375" c="-0.0112152099609375" d="0.485824584960938" tx="25.1" ty="-108"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="52" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/头" name="头">
+                  <matrix>
+                    <Matrix a="-0.484939575195313" b="-0.032562255859375" c="-0.032562255859375" d="0.484939575195313" tx="26.65" ty="-110.2"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="54" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/头" name="头">
+                  <matrix>
+                    <Matrix a="-0.485733032226563" b="-0.01519775390625" c="-0.01519775390625" d="0.485733032226563" tx="25.5" ty="-112.85"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="56" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/头" name="头">
+                  <matrix>
+                    <Matrix a="-0.484939575195313" b="-0.032562255859375" c="-0.032562255859375" d="0.484939575195313" tx="26.65" ty="-107.2"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="57" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/头" name="头">
+                  <matrix>
+                    <Matrix a="-0.485366821289063" b="-0.0234527587890625" c="-0.0234527587890625" d="0.485366821289063" tx="26.05" ty="-107.5"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -708,7 +1374,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/身体" name="身体">
                   <matrix>
-                    <Matrix a="-0.492904663085938" b="-0.00225830078125" c="-0.00225830078125" d="0.492904663085938" tx="21.35" ty="-32.45"/>
+                    <Matrix a="-0.492904663085938" b="-0.00225830078125" c="-0.00225830078125" d="0.492904663085938" tx="2.3" ty="-90.9"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -720,7 +1386,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/身体" name="身体">
                   <matrix>
-                    <Matrix a="-0.492904663085938" b="-0.00225830078125" c="-0.00225830078125" d="0.492904663085938" tx="21.35" ty="-32.45"/>
+                    <Matrix a="-0.492904663085938" b="-0.00225830078125" c="-0.00225830078125" d="0.492904663085938" tx="2.3" ty="-90.9"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -732,7 +1398,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/身体" name="身体">
                   <matrix>
-                    <Matrix a="-0.492904663085938" b="-0.00225830078125" c="-0.00225830078125" d="0.492904663085938" tx="21.35" ty="-32.45"/>
+                    <Matrix a="-0.492904663085938" b="-0.00225830078125" c="-0.00225830078125" d="0.492904663085938" tx="2.3" ty="-90.9"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -744,7 +1410,139 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/身体" name="身体">
                   <matrix>
-                    <Matrix a="-0.492904663085938" b="-0.00225830078125" c="-0.00225830078125" d="0.492904663085938" tx="21.35" ty="-32.45"/>
+                    <Matrix a="-0.492904663085938" b="-0.00225830078125" c="-0.00225830078125" d="0.492904663085938" tx="2.3" ty="-90.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="38" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/身体" name="身体">
+                  <matrix>
+                    <Matrix a="-0.415847778320313" b="-0.25823974609375" c="-0.25823974609375" d="0.415847778320313" tx="10.25" ty="-87.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="40" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/身体" name="身体">
+                  <matrix>
+                    <Matrix a="-0.406402587890625" b="-0.272979736328125" c="-0.272979736328125" d="0.406402587890625" tx="10.75" ty="-87.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="42" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/身体" name="身体">
+                  <matrix>
+                    <Matrix a="-0.417938232421875" b="-0.25482177734375" c="-0.25482177734375" d="0.417938232421875" tx="10.1" ty="-89.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="44" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/身体" name="身体">
+                  <matrix>
+                    <Matrix a="-0.406402587890625" b="-0.272979736328125" c="-0.272979736328125" d="0.406402587890625" tx="10.75" ty="-93.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="46" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/身体" name="身体">
+                  <matrix>
+                    <Matrix a="-0.415847778320313" b="-0.25823974609375" c="-0.25823974609375" d="0.415847778320313" tx="10.25" ty="-91.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="48" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/身体" name="身体">
+                  <matrix>
+                    <Matrix a="-0.406402587890625" b="-0.272979736328125" c="-0.272979736328125" d="0.406402587890625" tx="10.75" ty="-87.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="50" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/身体" name="身体">
+                  <matrix>
+                    <Matrix a="-0.417938232421875" b="-0.25482177734375" c="-0.25482177734375" d="0.417938232421875" tx="10.1" ty="-87.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="52" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/身体" name="身体">
+                  <matrix>
+                    <Matrix a="-0.406402587890625" b="-0.272979736328125" c="-0.272979736328125" d="0.406402587890625" tx="10.75" ty="-90.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="54" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/身体" name="身体">
+                  <matrix>
+                    <Matrix a="-0.415847778320313" b="-0.25823974609375" c="-0.25823974609375" d="0.415847778320313" tx="10.25" ty="-92.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="56" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/身体" name="身体">
+                  <matrix>
+                    <Matrix a="-0.406402587890625" b="-0.272979736328125" c="-0.272979736328125" d="0.406402587890625" tx="10.75" ty="-87.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="57" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/身体" name="身体">
+                  <matrix>
+                    <Matrix a="-0.410720825195313" b="-0.265029907226563" c="-0.265029907226563" d="0.410720825195313" tx="10.5" ty="-87.1"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -760,7 +1558,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左手" name="左手">
                   <matrix>
-                    <Matrix a="-0.277877807617188" b="0.405319213867188" c="0.405319213867188" d="0.27789306640625" tx="61.95" ty="-45.05"/>
+                    <Matrix a="-0.277877807617188" b="0.405319213867188" c="0.405319213867188" d="0.27789306640625" tx="42.9" ty="-103.5"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -772,7 +1570,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左手" name="左手">
                   <matrix>
-                    <Matrix a="-0.277877807617188" b="0.405319213867188" c="0.405319213867188" d="0.27789306640625" tx="59.55" ty="-47.25"/>
+                    <Matrix a="-0.277877807617188" b="0.405319213867188" c="0.405319213867188" d="0.27789306640625" tx="40.5" ty="-105.7"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -784,7 +1582,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左手" name="左手">
                   <matrix>
-                    <Matrix a="-0.277877807617188" b="0.405319213867188" c="0.405319213867188" d="0.27789306640625" tx="61.95" ty="-45.05"/>
+                    <Matrix a="-0.277877807617188" b="0.405319213867188" c="0.405319213867188" d="0.27789306640625" tx="42.9" ty="-103.5"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -796,7 +1594,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左手" name="左手">
                   <matrix>
-                    <Matrix a="-0.360305786132813" b="0.334213256835938" c="0.334213256835938" d="0.360321044921875" tx="61.05" ty="-34.95"/>
+                    <Matrix a="-0.360305786132813" b="0.334213256835938" c="0.334213256835938" d="0.360321044921875" tx="42" ty="-93.4"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -808,7 +1606,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左手" name="左手">
                   <matrix>
-                    <Matrix a="-0.36029052734375" b="0.334213256835938" c="0.334213256835938" d="0.360305786132813" tx="50.65" ty="-25.1"/>
+                    <Matrix a="-0.36029052734375" b="0.334213256835938" c="0.334213256835938" d="0.360305786132813" tx="31.6" ty="-83.55"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -820,7 +1618,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左手" name="左手">
                   <matrix>
-                    <Matrix a="-0.4910888671875" b="-0.0184173583984375" c="-0.0184326171875" d="0.491104125976563" tx="40.8" ty="-14.25"/>
+                    <Matrix a="-0.4910888671875" b="-0.0184173583984375" c="-0.0184326171875" d="0.491104125976563" tx="21.75" ty="-72.7"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -832,7 +1630,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左手" name="左手">
                   <matrix>
-                    <Matrix a="-0.4910888671875" b="-0.0184173583984375" c="-0.0184326171875" d="0.491104125976563" tx="40.8" ty="-14.25"/>
+                    <Matrix a="-0.4910888671875" b="-0.0184173583984375" c="-0.0184326171875" d="0.491104125976563" tx="21.75" ty="-72.7"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -844,7 +1642,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左手" name="左手">
                   <matrix>
-                    <Matrix a="-0.449508666992188" b="0.198562622070313" c="0.198577880859375" d="0.449554443359375" tx="54.5" ty="-24.05"/>
+                    <Matrix a="-0.449508666992188" b="0.198562622070313" c="0.198577880859375" d="0.449554443359375" tx="35.45" ty="-82.5"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -856,7 +1654,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左手" name="左手">
                   <matrix>
-                    <Matrix a="-0.467697143554688" b="0.150833129882813" c="0.150848388671875" d="0.467742919921875" tx="53.95" ty="-22.35"/>
+                    <Matrix a="-0.467697143554688" b="0.150833129882813" c="0.150848388671875" d="0.467742919921875" tx="34.9" ty="-80.8"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -868,7 +1666,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左手" name="左手">
                   <matrix>
-                    <Matrix a="-0.467697143554688" b="0.150833129882813" c="0.150848388671875" d="0.467742919921875" tx="53.95" ty="-22.35"/>
+                    <Matrix a="-0.467697143554688" b="0.150833129882813" c="0.150848388671875" d="0.467742919921875" tx="34.9" ty="-80.8"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -880,7 +1678,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左手" name="左手">
                   <matrix>
-                    <Matrix a="-0.422195434570313" b="0.251495361328125" c="0.251510620117188" d="0.422225952148438" tx="60.3" ty="-32.25"/>
+                    <Matrix a="-0.422195434570313" b="0.251495361328125" c="0.251510620117188" d="0.422225952148438" tx="41.25" ty="-90.7"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -892,7 +1690,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左手" name="左手">
                   <matrix>
-                    <Matrix a="-0.460006713867188" b="0.172897338867188" c="0.172897338867188" d="0.46002197265625" tx="49.25" ty="-37.1"/>
+                    <Matrix a="-0.460006713867188" b="0.172897338867188" c="0.172897338867188" d="0.46002197265625" tx="30.2" ty="-95.55"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -904,7 +1702,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左手" name="左手">
                   <matrix>
-                    <Matrix a="-0.35113525390625" b="0.342819213867188" c="0.34283447265625" d="0.351119995117188" tx="55.45" ty="-36.6"/>
+                    <Matrix a="-0.35113525390625" b="0.342819213867188" c="0.34283447265625" d="0.351119995117188" tx="36.4" ty="-95.05"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -916,7 +1714,139 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左手" name="左手">
                   <matrix>
-                    <Matrix a="-0.277877807617188" b="0.405319213867188" c="0.405319213867188" d="0.27789306640625" tx="61.95" ty="-45.05"/>
+                    <Matrix a="-0.277877807617188" b="0.405319213867188" c="0.405319213867188" d="0.27789306640625" tx="42.9" ty="-103.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="38" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左手" name="左手" centerPoint3DX="34.6" centerPoint3DY="-51">
+                  <matrix>
+                    <Matrix a="-0.484878540039063" b="-0.0173797607421875" c="-0.0173797607421875" d="0.484878540039063" tx="41" ty="-67.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="40" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左手" name="左手" centerPoint3DX="36" centerPoint3DY="-50">
+                  <matrix>
+                    <Matrix a="-0.484878540039063" b="-0.0173797607421875" c="-0.0173797607421875" d="0.484878540039063" tx="42.4" ty="-66.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="42" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左手" name="左手" centerPoint3DX="35.1" centerPoint3DY="-52.75">
+                  <matrix>
+                    <Matrix a="-0.484878540039063" b="-0.0173797607421875" c="-0.0173797607421875" d="0.484878540039063" tx="41.5" ty="-69.7"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="44" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左手" name="左手" centerPoint3DX="36.3" centerPoint3DY="-55.85">
+                  <matrix>
+                    <Matrix a="-0.484878540039063" b="-0.0173797607421875" c="-0.0173797607421875" d="0.484878540039063" tx="42.7" ty="-72.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="46" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左手" name="左手" centerPoint3DX="34.95" centerPoint3DY="-54.35">
+                  <matrix>
+                    <Matrix a="-0.484878540039063" b="-0.0173797607421875" c="-0.0173797607421875" d="0.484878540039063" tx="41.35" ty="-71.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="48" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左手" name="左手" centerPoint3DX="35.75" centerPoint3DY="-50.2">
+                  <matrix>
+                    <Matrix a="-0.484878540039063" b="-0.0173797607421875" c="-0.0173797607421875" d="0.484878540039063" tx="42.15" ty="-67.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="50" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左手" name="左手" centerPoint3DX="34.55" centerPoint3DY="-50.5">
+                  <matrix>
+                    <Matrix a="-0.484878540039063" b="-0.0173797607421875" c="-0.0173797607421875" d="0.484878540039063" tx="40.95" ty="-67.45"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="52" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左手" name="左手" centerPoint3DX="35.75" centerPoint3DY="-53.2">
+                  <matrix>
+                    <Matrix a="-0.484878540039063" b="-0.0173797607421875" c="-0.0173797607421875" d="0.484878540039063" tx="42.15" ty="-70.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="54" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左手" name="左手" centerPoint3DX="35" centerPoint3DY="-55">
+                  <matrix>
+                    <Matrix a="-0.484878540039063" b="-0.0173797607421875" c="-0.0173797607421875" d="0.484878540039063" tx="41.4" ty="-71.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="56" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左手" name="左手" centerPoint3DX="35.75" centerPoint3DY="-50.15">
+                  <matrix>
+                    <Matrix a="-0.484878540039063" b="-0.0173797607421875" c="-0.0173797607421875" d="0.484878540039063" tx="42.15" ty="-67.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="57" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左手" name="左手" centerPoint3DX="34.75" centerPoint3DY="-49.95">
+                  <matrix>
+                    <Matrix a="-0.484878540039063" b="-0.0173797607421875" c="-0.0173797607421875" d="0.484878540039063" tx="41.15" ty="-66.9"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -932,7 +1862,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左下臂" name="左下臂">
                   <matrix>
-                    <Matrix a="0.112625122070313" b="0.47821044921875" c="0.47821044921875" d="-0.112625122070313" tx="48.1" ty="-36.85"/>
+                    <Matrix a="0.112625122070313" b="0.47821044921875" c="0.47821044921875" d="-0.112625122070313" tx="29.05" ty="-95.3"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -944,7 +1874,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左下臂" name="左下臂">
                   <matrix>
-                    <Matrix a="0.189682006835938" b="0.453201293945313" c="0.453201293945313" d="-0.189682006835938" tx="47.4" ty="-36.65"/>
+                    <Matrix a="0.189682006835938" b="0.453201293945313" c="0.453201293945313" d="-0.189682006835938" tx="28.35" ty="-95.1"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -956,7 +1886,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左下臂" name="左下臂">
                   <matrix>
-                    <Matrix a="0.112625122070313" b="0.47821044921875" c="0.47821044921875" d="-0.112625122070313" tx="48.1" ty="-36.85"/>
+                    <Matrix a="0.112625122070313" b="0.47821044921875" c="0.47821044921875" d="-0.112625122070313" tx="29.05" ty="-95.3"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -968,7 +1898,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左下臂" name="左下臂">
                   <matrix>
-                    <Matrix a="-0.1226806640625" b="0.475723266601563" c="0.475723266601563" d="0.1226806640625" tx="45.2" ty="-34.55"/>
+                    <Matrix a="-0.1226806640625" b="0.475723266601563" c="0.475723266601563" d="0.1226806640625" tx="26.15" ty="-93"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -980,7 +1910,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左下臂" name="左下臂">
                   <matrix>
-                    <Matrix a="-0.241622924804688" b="0.427764892578125" c="0.427764892578125" d="0.241622924804688" tx="33.6" ty="-27.8"/>
+                    <Matrix a="-0.241622924804688" b="0.427764892578125" c="0.427764892578125" d="0.241622924804688" tx="14.55" ty="-86.25"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -992,7 +1922,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左下臂" name="左下臂">
                   <matrix>
-                    <Matrix a="-0.47332763671875" b="0.131637573242188" c="0.131637573242188" d="0.47332763671875" tx="30.65" ty="-28.25"/>
+                    <Matrix a="-0.47332763671875" b="0.131637573242188" c="0.131637573242188" d="0.47332763671875" tx="11.6" ty="-86.7"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -1004,7 +1934,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左下臂" name="左下臂">
                   <matrix>
-                    <Matrix a="-0.47332763671875" b="0.131637573242188" c="0.131637573242188" d="0.47332763671875" tx="30.65" ty="-28.25"/>
+                    <Matrix a="-0.47332763671875" b="0.131637573242188" c="0.131637573242188" d="0.47332763671875" tx="11.6" ty="-86.7"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -1016,7 +1946,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左下臂" name="左下臂">
                   <matrix>
-                    <Matrix a="-0.271011352539063" b="0.4097900390625" c="0.4097900390625" d="0.271011352539063" tx="38.1" ty="-29.15"/>
+                    <Matrix a="-0.271011352539063" b="0.4097900390625" c="0.4097900390625" d="0.271011352539063" tx="19.05" ty="-87.6"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -1028,7 +1958,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左下臂" name="左下臂">
                   <matrix>
-                    <Matrix a="-0.31207275390625" b="0.37945556640625" c="0.37945556640625" d="0.31207275390625" tx="38.2" ty="-29.1"/>
+                    <Matrix a="-0.31207275390625" b="0.37945556640625" c="0.37945556640625" d="0.31207275390625" tx="19.15" ty="-87.55"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -1040,7 +1970,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左下臂" name="左下臂">
                   <matrix>
-                    <Matrix a="-0.31207275390625" b="0.37945556640625" c="0.37945556640625" d="0.31207275390625" tx="38.2" ty="-29.1"/>
+                    <Matrix a="-0.31207275390625" b="0.37945556640625" c="0.37945556640625" d="0.31207275390625" tx="19.15" ty="-87.55"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -1052,7 +1982,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左下臂" name="左下臂">
                   <matrix>
-                    <Matrix a="-0.098175048828125" b="0.48138427734375" c="0.48138427734375" d="0.098175048828125" tx="41.85" ty="-29.95"/>
+                    <Matrix a="-0.098175048828125" b="0.48138427734375" c="0.48138427734375" d="0.098175048828125" tx="22.8" ty="-88.4"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -1064,7 +1994,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左下臂" name="左下臂">
                   <matrix>
-                    <Matrix a="0.07080078125" b="0.486175537109375" c="0.486175537109375" d="-0.07080078125" tx="35.15" ty="-27.7"/>
+                    <Matrix a="0.07080078125" b="0.486175537109375" c="0.486175537109375" d="-0.07080078125" tx="16.1" ty="-86.15"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -1076,7 +2006,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左下臂" name="左下臂">
                   <matrix>
-                    <Matrix a="0.00897216796875" b="0.490951538085938" c="0.490951538085938" d="-0.00897216796875" tx="38" ty="-29.95"/>
+                    <Matrix a="0.00897216796875" b="0.490951538085938" c="0.490951538085938" d="-0.00897216796875" tx="18.95" ty="-88.4"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -1088,7 +2018,139 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左下臂" name="左下臂">
                   <matrix>
-                    <Matrix a="0.112625122070313" b="0.47821044921875" c="0.47821044921875" d="-0.112625122070313" tx="48.1" ty="-36.85"/>
+                    <Matrix a="0.112625122070313" b="0.47821044921875" c="0.47821044921875" d="-0.112625122070313" tx="29.05" ty="-95.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="38" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左下臂" name="左下臂" centerPoint3DX="19.05" centerPoint3DY="-57.3">
+                  <matrix>
+                    <Matrix a="-0.378036499023438" b="0.30255126953125" c="0.30255126953125" d="0.378036499023438" tx="27.15" ty="-76.55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="40" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左下臂" name="左下臂" centerPoint3DX="20.45" centerPoint3DY="-56.3">
+                  <matrix>
+                    <Matrix a="-0.378036499023438" b="0.30255126953125" c="0.30255126953125" d="0.378036499023438" tx="28.55" ty="-75.55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="42" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左下臂" name="左下臂" centerPoint3DX="19.55" centerPoint3DY="-59.05">
+                  <matrix>
+                    <Matrix a="-0.378036499023438" b="0.30255126953125" c="0.30255126953125" d="0.378036499023438" tx="27.65" ty="-78.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="44" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左下臂" name="左下臂" centerPoint3DX="20.75" centerPoint3DY="-62.15">
+                  <matrix>
+                    <Matrix a="-0.378036499023438" b="0.30255126953125" c="0.30255126953125" d="0.378036499023438" tx="28.85" ty="-81.4"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="46" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左下臂" name="左下臂" centerPoint3DX="19.4" centerPoint3DY="-60.65">
+                  <matrix>
+                    <Matrix a="-0.378036499023438" b="0.30255126953125" c="0.30255126953125" d="0.378036499023438" tx="27.5" ty="-79.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="48" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左下臂" name="左下臂" centerPoint3DX="20.2" centerPoint3DY="-56.5">
+                  <matrix>
+                    <Matrix a="-0.378036499023438" b="0.30255126953125" c="0.30255126953125" d="0.378036499023438" tx="28.3" ty="-75.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="50" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左下臂" name="左下臂" centerPoint3DX="19" centerPoint3DY="-56.8">
+                  <matrix>
+                    <Matrix a="-0.378036499023438" b="0.30255126953125" c="0.30255126953125" d="0.378036499023438" tx="27.1" ty="-76.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="52" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左下臂" name="左下臂" centerPoint3DX="20.2" centerPoint3DY="-59.5">
+                  <matrix>
+                    <Matrix a="-0.378036499023438" b="0.30255126953125" c="0.30255126953125" d="0.378036499023438" tx="28.3" ty="-78.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="54" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左下臂" name="左下臂" centerPoint3DX="19.45" centerPoint3DY="-61.3">
+                  <matrix>
+                    <Matrix a="-0.378036499023438" b="0.30255126953125" c="0.30255126953125" d="0.378036499023438" tx="27.55" ty="-80.55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="56" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左下臂" name="左下臂" centerPoint3DX="20.2" centerPoint3DY="-56.45">
+                  <matrix>
+                    <Matrix a="-0.378036499023438" b="0.30255126953125" c="0.30255126953125" d="0.378036499023438" tx="28.3" ty="-75.7"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="57" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左下臂" name="左下臂" centerPoint3DX="19.2" centerPoint3DY="-56.25">
+                  <matrix>
+                    <Matrix a="-0.378036499023438" b="0.30255126953125" c="0.30255126953125" d="0.378036499023438" tx="27.3" ty="-75.5"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -1104,7 +2166,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左上臂" name="左上臂">
                   <matrix>
-                    <Matrix a="-0.286911010742188" b="0.399932861328125" c="0.399932861328125" d="0.286911010742188" tx="31.25" ty="-50.5"/>
+                    <Matrix a="-0.286911010742188" b="0.399932861328125" c="0.399932861328125" d="0.286911010742188" tx="12.2" ty="-108.95"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -1116,7 +2178,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左上臂" name="左上臂">
                   <matrix>
-                    <Matrix a="-0.295578002929688" b="0.3935546875" c="0.3935546875" d="0.295578002929688" tx="30.85" ty="-50.05"/>
+                    <Matrix a="-0.295578002929688" b="0.3935546875" c="0.3935546875" d="0.295578002929688" tx="11.8" ty="-108.5"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -1128,7 +2190,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左上臂" name="左上臂">
                   <matrix>
-                    <Matrix a="-0.286911010742188" b="0.399932861328125" c="0.399932861328125" d="0.286911010742188" tx="31.25" ty="-50.5"/>
+                    <Matrix a="-0.286911010742188" b="0.399932861328125" c="0.399932861328125" d="0.286911010742188" tx="12.2" ty="-108.95"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -1140,7 +2202,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左上臂" name="左上臂">
                   <matrix>
-                    <Matrix a="-0.351821899414063" b="0.344207763671875" c="0.344207763671875" d="0.351821899414063" tx="31.25" ty="-50.25"/>
+                    <Matrix a="-0.351821899414063" b="0.344207763671875" c="0.344207763671875" d="0.351821899414063" tx="12.2" ty="-108.7"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -1152,7 +2214,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左上臂" name="左上臂">
                   <matrix>
-                    <Matrix a="-0.476776123046875" b="0.1221923828125" c="0.1221923828125" d="0.476776123046875" tx="29" ty="-49.7"/>
+                    <Matrix a="-0.476776123046875" b="0.1221923828125" c="0.1221923828125" d="0.476776123046875" tx="9.95" ty="-108.15"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -1164,7 +2226,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左上臂" name="左上臂">
                   <matrix>
-                    <Matrix a="-0.49005126953125" b="0.0457611083984375" c="0.0457611083984375" d="0.49005126953125" tx="29.55" ty="-49.25"/>
+                    <Matrix a="-0.49005126953125" b="0.0457611083984375" c="0.0457611083984375" d="0.49005126953125" tx="10.5" ty="-107.7"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -1176,7 +2238,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左上臂" name="左上臂">
                   <matrix>
-                    <Matrix a="-0.49005126953125" b="0.0457611083984375" c="0.0457611083984375" d="0.49005126953125" tx="29.55" ty="-49.25"/>
+                    <Matrix a="-0.49005126953125" b="0.0457611083984375" c="0.0457611083984375" d="0.49005126953125" tx="10.5" ty="-107.7"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -1188,7 +2250,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左上臂" name="左上臂">
                   <matrix>
-                    <Matrix a="-0.461517333984375" b="0.171035766601563" c="0.171035766601563" d="0.461517333984375" tx="29.5" ty="-49.3"/>
+                    <Matrix a="-0.461517333984375" b="0.171035766601563" c="0.171035766601563" d="0.461517333984375" tx="10.45" ty="-107.75"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -1200,7 +2262,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左上臂" name="左上臂">
                   <matrix>
-                    <Matrix a="-0.461517333984375" b="0.171035766601563" c="0.171035766601563" d="0.461517333984375" tx="29.5" ty="-49.3"/>
+                    <Matrix a="-0.461517333984375" b="0.171035766601563" c="0.171035766601563" d="0.461517333984375" tx="10.45" ty="-107.75"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -1212,7 +2274,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左上臂" name="左上臂">
                   <matrix>
-                    <Matrix a="-0.461517333984375" b="0.171035766601563" c="0.171035766601563" d="0.461517333984375" tx="29.5" ty="-49.3"/>
+                    <Matrix a="-0.461517333984375" b="0.171035766601563" c="0.171035766601563" d="0.461517333984375" tx="10.45" ty="-107.75"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -1224,7 +2286,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左上臂" name="左上臂">
                   <matrix>
-                    <Matrix a="-0.426071166992188" b="0.24639892578125" c="0.24639892578125" d="0.426071166992188" tx="31.15" ty="-48.9"/>
+                    <Matrix a="-0.426071166992188" b="0.24639892578125" c="0.24639892578125" d="0.426071166992188" tx="12.1" ty="-107.35"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -1236,7 +2298,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左上臂" name="左上臂">
                   <matrix>
-                    <Matrix a="-0.464324951171875" b="0.163314819335938" c="0.163314819335938" d="0.464324951171875" tx="30.2" ty="-49.45"/>
+                    <Matrix a="-0.464324951171875" b="0.163314819335938" c="0.163314819335938" d="0.464324951171875" tx="11.15" ty="-107.9"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -1248,7 +2310,7 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左上臂" name="左上臂">
                   <matrix>
-                    <Matrix a="-0.4337158203125" b="0.231307983398438" c="0.231307983398438" d="0.4337158203125" tx="30.25" ty="-50.05"/>
+                    <Matrix a="-0.4337158203125" b="0.231307983398438" c="0.231307983398438" d="0.4337158203125" tx="11.2" ty="-108.5"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -1260,7 +2322,139 @@ if (_parent.长枪额外攻击加成倍率)
               <elements>
                 <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左上臂" name="左上臂">
                   <matrix>
-                    <Matrix a="-0.286911010742188" b="0.399932861328125" c="0.399932861328125" d="0.286911010742188" tx="31.25" ty="-50.5"/>
+                    <Matrix a="-0.286911010742188" b="0.399932861328125" c="0.399932861328125" d="0.286911010742188" tx="12.2" ty="-108.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="38" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左上臂" name="左上臂">
+                  <matrix>
+                    <Matrix a="-0.481918334960938" b="0.0673980712890625" c="0.0673980712890625" d="0.481918334960938" tx="27" ty="-97.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="40" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左上臂" name="左上臂">
+                  <matrix>
+                    <Matrix a="-0.481918334960938" b="0.0673980712890625" c="0.0673980712890625" d="0.481918334960938" tx="28.4" ty="-96.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="42" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左上臂" name="左上臂">
+                  <matrix>
+                    <Matrix a="-0.481918334960938" b="0.0673980712890625" c="0.0673980712890625" d="0.481918334960938" tx="27.5" ty="-99.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="44" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左上臂" name="左上臂">
+                  <matrix>
+                    <Matrix a="-0.481918334960938" b="0.0673980712890625" c="0.0673980712890625" d="0.481918334960938" tx="28.7" ty="-102.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="46" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左上臂" name="左上臂">
+                  <matrix>
+                    <Matrix a="-0.481918334960938" b="0.0673980712890625" c="0.0673980712890625" d="0.481918334960938" tx="27.35" ty="-101.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="48" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左上臂" name="左上臂">
+                  <matrix>
+                    <Matrix a="-0.481918334960938" b="0.0673980712890625" c="0.0673980712890625" d="0.481918334960938" tx="28.15" ty="-96.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="50" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左上臂" name="左上臂">
+                  <matrix>
+                    <Matrix a="-0.481918334960938" b="0.0673980712890625" c="0.0673980712890625" d="0.481918334960938" tx="26.95" ty="-97.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="52" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左上臂" name="左上臂">
+                  <matrix>
+                    <Matrix a="-0.481918334960938" b="0.0673980712890625" c="0.0673980712890625" d="0.481918334960938" tx="28.15" ty="-99.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="54" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左上臂" name="左上臂">
+                  <matrix>
+                    <Matrix a="-0.481918334960938" b="0.0673980712890625" c="0.0673980712890625" d="0.481918334960938" tx="27.4" ty="-101.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="56" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左上臂" name="左上臂">
+                  <matrix>
+                    <Matrix a="-0.481918334960938" b="0.0673980712890625" c="0.0673980712890625" d="0.481918334960938" tx="28.15" ty="-96.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="57" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左上臂" name="左上臂">
+                  <matrix>
+                    <Matrix a="-0.481918334960938" b="0.0673980712890625" c="0.0673980712890625" d="0.481918334960938" tx="27.15" ty="-96.7"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>

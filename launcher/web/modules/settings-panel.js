@@ -81,6 +81,7 @@
 
     var SECTION_CODES = {
         '流程救援': 'RECOVERY',
+        '升级策略': 'GROWTH',
         '声音': 'AUDIO BUS',
         '性能预设': 'PERFORMANCE',
         '打击伤害数字': 'HIT NUMBER',
@@ -89,6 +90,7 @@
         '性能方案与画面增强': 'RENDER PIPELINE',
         '游戏内画面与立绘': 'WORLD & PORTRAIT',
         '战斗信息动效': 'HUD MOTION',
+        '鼠标操作': 'MOUSE AIM',
         '36 项游戏键位': 'INPUT MAP',
         '移动与操作': 'MOVEMENT',
         '攻击模式': 'COMBAT MODE',
@@ -328,7 +330,7 @@
         _dirtyBadge = node('span', 'settings-dirty-badge', '');
         _dirtyBadge.hidden = true;
         footerMeta.appendChild(_dirtyBadge);
-        _persistenceStatus = node('div', 'settings-persistence-status', '正在读取保存确认…');
+        _persistenceStatus = node('div', 'settings-persistence-status', '正在读取游戏设置…');
         _persistenceStatus.setAttribute('role', 'status');
         _persistenceStatus.setAttribute('aria-live', 'polite');
         footerMeta.appendChild(_persistenceStatus);
@@ -367,8 +369,8 @@
             var model = SettingsRuntime.normalizeSnapshot(response);
             if (!model) {
                 setStatus(_requiresReconcile
-                    ? '游戏设置读取失败，修改仍保持锁定：' + errorText(response && response.error)
-                    : '读取失败：' + errorText(response && response.error), 'error');
+                    ? '游戏设置读取失败，修改仍保持锁定：' + errorText(response && response.error, 'snapshot')
+                    : '读取失败：' + errorText(response && response.error, 'snapshot'), 'error');
                 renderCurrentTab();
                 refreshFooter();
                 return;
@@ -447,9 +449,12 @@
     function adoptAuthority(response) {
         _authority = SettingsRuntime.reduceAuthority(_authority, response);
         if (_authority) _requiresReconcile = _authority.requiresReconcile;
+        if(response && (response.error==='protocol_mismatch' || response.error==='settings_protocol_required'))_readOnlyProtocol=true;
+        else if(response && response.v===2 && response.success===true && response.cmd==='snapshot')_readOnlyProtocol=false;
     }
     function requestReconcile() {
         if (_busy) return;
+        if (!SettingsRuntime.persistenceView(_authority).canReconcile) { requestSnapshot(); return; }
         _busy = true;
         refreshFooter();
         setStatus('正在核对上次操作与保存结果…', 'loading');
@@ -502,11 +507,14 @@
         retireKeySearchFocus();
         clear(_content);
         if (_requiresReconcile) {
+            var canReconcile = SettingsRuntime.persistenceView(_authority).canReconcile;
             var reconcile = node('div', 'settings-empty');
-            reconcile.appendChild(node('h2', '', '上次保存结果待确认'));
-            reconcile.appendChild(node('p', '', '设置可能还没保存完成，请重新读取并确认上次保存结果后再修改。'));
-            var retry = button('重新读取设置', 'settings-button primary', function() {
-                if (_authority) requestReconcile();
+            reconcile.appendChild(node('h2', '', canReconcile ? '上次保存结果待确认' : '保存入口暂不可用'));
+            reconcile.appendChild(node('p', '', canReconcile
+                ? '设置可能还没保存完成，请核对上次保存结果后再修改。'
+                : '暂时无法确认当前设置，请重新同步；已有保存保护会继续保留。'));
+            var retry = button(canReconcile ? '核对状态' : '重新同步', 'settings-button primary', function() {
+                if (canReconcile) requestReconcile();
                 else requestSnapshot('正在重新读取并确认游戏设置；不会自动重复保存。');
             });
             retry.disabled = _busy;
@@ -516,8 +524,10 @@
         }
         if (!_snapshot || !_draft) {
             var empty = node('div', 'settings-empty');
-            empty.appendChild(node('h2', '', '设置暂不可用'));
-            empty.appendChild(node('p', '', '请确认游戏已完成读档，然后重试同步。'));
+            empty.appendChild(node('h2', '', _readOnlyProtocol ? '版本尚未配套' : '设置暂不可用'));
+            empty.appendChild(node('p', '', _readOnlyProtocol
+                ? '请等待更新配套完成后重启游戏，再重新同步设置。'
+                : '请确认游戏已完成读档，然后重试同步。'));
             empty.appendChild(button('重新同步', 'settings-button primary', requestSnapshot));
             _content.appendChild(empty);
             return;
@@ -859,6 +869,7 @@
     // 页签 2：画面与战斗（实时弹幕沙盒 + 完整性能/画质 + Andy Law 双立绘 + HUD 动效）
     // ══════════════════════════════════════════════════════════════
     function renderVisual() {
+        renderGrowthPolicySection();
         // 1. 打击伤害数字 · 实时弹幕预览沙盒
         renderHitNumberSandboxSection();
 
@@ -870,6 +881,77 @@
 
         // 4. 战斗信息 HUD 动效强度 + 纯 CSS 迷你血条示意
         renderHudMotionSection();
+    }
+
+    function renderMouseAimSection() {
+        var card = section('鼠标操作',
+            '支持鼠标瞄准的角色和武器共用。手动瞄准时只校准纵深，横向和高度由你控制。主动目镜松开鼠标后恢复自动锁定。',
+            {scope: 'local'});
+        var grid = node('div', 'settings-grid two');
+        grid.appendChild(hostSegmented('mouseFireMode', '鼠标射击', [
+            {value: 'off', label: '关闭', tooltip: '只用键盘射击，保留原生鼠标操作'},
+            {value: 'left', label: '仅左键', tooltip: '左键执行主攻击，保留 Flash 原生右键'},
+            {value: 'both', label: '左右键', tooltip: '主攻击和副攻击可分别按住或松开'}
+        ]));
+        grid.appendChild(hostSegmented('mouseTurnMode', '自动转向', [
+            {value: 'off', label: '关闭', tooltip: '保留当前朝向，只瞄准身前'},
+            {value: 'fire', label: '射击时', tooltip: '按住鼠标射击时跟随准星转身'},
+            {value: 'aim', label: '瞄准时', tooltip: '移动准星到身后即可转身'}
+        ]));
+        grid.appendChild(hostBoolean('mouseSwap', '交换主副攻击', '仅交换鼠标左右键，保留键盘绑定'));
+        var guide = node('div', 'settings-field');
+        var copy = node('div', 'settings-field-copy');
+        copy.setAttribute('aria-live', 'polite');
+        copy.appendChild(node('b', 'settings-mouse-binding'));
+        copy.appendChild(node('small', 'settings-mouse-hint'));
+        guide.appendChild(copy);
+        grid.appendChild(guide);
+        card.appendChild(grid);
+        _content.appendChild(card);
+        updateMouseBinding();
+    }
+
+    function updateMouseBinding() {
+        var title = _content && _content.querySelector('.settings-mouse-binding');
+        if (!title) return;
+        var prefs = _snapshot.hostPrefs;
+        // Display the applied action bindings, never an unsaved draft or a weapon-specific alias.
+        function action(label, id) {
+            var key = _snapshot.keys.find(function(row) { return row.id === id; });
+            return key ? label + ' (' + SettingsRuntime.keyLabel(key.keyCode, _snapshot.allowedKeyCodes) + ')' : label;
+        }
+        var primary = action('主攻击', 'A键');
+        var secondary = action('副攻击', 'B键');
+        title.textContent = prefs.mouseFireMode === 'off' ? '键盘射击'
+            : prefs.mouseFireMode === 'left' ? '左键' + primary + ' · 右键交给 Flash'
+            : '左键' + (prefs.mouseSwap ? secondary : primary) + ' · 右键' + (prefs.mouseSwap ? primary : secondary);
+        _content.querySelector('.settings-mouse-hint').textContent = prefs.mouseFireMode === 'both'
+            ? '副攻击随武器变化。选「仅左键」可保留 Flash 右键。'
+            : prefs.mouseFireMode === 'left' ? secondary + ' 仍可通过键盘使用。' : '鼠标瞄准与自动转向均已停用。';
+    }
+
+    function renderGrowthPolicySection() {
+        var box = section('升级策略',
+            '即时升级会按现有角色生命周期重建，清除场内 Buff，并在存活时恢复血蓝。过图升级保留本场战斗状态，等级、技能点、战斗属性及装备和技能等级门槛延后生效。',
+            {scope:'save'});
+        box.classList.add('settings-growth-policy');
+        var supported = Object.prototype.hasOwnProperty.call(_draft.settings, 'levelUpPolicy');
+        if (supported) {
+            var select = selectControl('levelUpPolicy', [['immediate','即时升级'],['transition','过图升级']]);
+            select.setAttribute('data-game-setting', 'levelUpPolicy');
+            var effective = _snapshot.growthPolicy;
+            box.appendChild(field('升级时机', select,
+                '应用并保存只更新偏好；已有待成长在下一次合法成长入口或成功过图时结算。',
+                effective ? '本场景当前生效：' + (effective.effective === 'transition' ? '过图升级' : '即时升级')
+                    : '生效策略由当前玩法决定'));
+        } else {
+            box.appendChild(node('p', 'settings-card-footnote', '当前版本不支持升级策略设置。'));
+        }
+        box.appendChild(node('p', 'settings-card-footnote',
+            '基地、健身、挑战及书中肉鸽等临时角色按各自即时规则成长，保留你的偏好。过图升级期间没有局内升级回血、回蓝；过图沿原有资源继承，不另补升级回满。'));
+        box.appendChild(node('p', 'settings-card-footnote',
+            '切回即时不会在设置页触发升级。保存待升级经验后，请勿直接用旧版本打开此存档，旧读档逻辑可能裁剪溢出经验。'));
+        _content.appendChild(box);
     }
 
     function renderHitNumberSandboxSection() {
@@ -1296,6 +1378,38 @@
         refreshPerformanceControls();
     }
 
+    // 昼夜三态：映射到既有“开启/暂停昼夜系统”两个存档设置；设置页只读显示时刻，不提供调时入口。
+    var DAY_NIGHT_MODES = [
+        {value:'flowing', label:'流动', sub:'时间照常推进', tooltip:'昼夜随时间推进，光影与夜间收益随之变化'},
+        {value:'frozen', label:'定格', sub:'停在某一时刻', tooltip:'时间停在当前时刻（或床铺选好的时刻），随存档保存'},
+        {value:'always_day', label:'恒昼', sub:'始终白天', tooltip:'关闭昼夜变化，场景固定为白天光照'}
+    ];
+    function formatClockMinutes(value) {
+        if (typeof value !== 'number' || !isFinite(value)) return '—';
+        return String(Math.floor(value / 60)).padStart(2, '0') + ':' + String(value % 60).padStart(2, '0');
+    }
+    function dayNightModeField() {
+        var row = node('div', 'settings-field settings-field-daynight');
+        var copy = node('span', 'settings-field-copy');
+        copy.appendChild(node('b', '', '昼夜模式'));
+        var clock = _snapshot && _snapshot.dayNightClock;
+        var savedMode = SettingsRuntime.dayNightMode(_snapshot && _snapshot.settings);
+        var parts = [];
+        if (clock && clock.currentMinutes !== null) parts.push((savedMode === 'always_day' ? '游戏内固定白天' : '当前 ' + formatClockMinutes(clock.currentMinutes)));
+        if (savedMode === 'frozen' && clock && clock.frozenMinutes !== null) parts.push('定格于 ' + formatClockMinutes(clock.frozenMinutes));
+        if (clock && clock.sceneHold) parts.push('本场景临时停表');
+        copy.appendChild(node('small', 'settings-daynight-clock', parts.length ? parts.join(' · ') + '。调整时刻请到宿舍床铺。' : '调整时刻请到宿舍床铺。'));
+        row.appendChild(copy);
+        var group = segmentedGroup(DAY_NIGHT_MODES, SettingsRuntime.dayNightMode(_draft.settings), function(mode) {
+            SettingsRuntime.applyDayNightMode(_draft.settings, mode);
+            syncSegmentedGroup(group, mode);
+            changed();
+        }, 'settings-daynight-modes');
+        group.setAttribute('aria-label', '昼夜模式');
+        row.appendChild(group);
+        return row;
+    }
+
     function renderWorldAndPortraitSection() {
         var box = section('游戏内画面与立绘',
             '以下设置归属角色存档，修改后点击右下角“应用并保存”即可生效并保存。',
@@ -1304,23 +1418,11 @@
 
         var split = node('div', 'settings-world-portrait-grid');
 
-        // 左：阴影 / 视觉元素 / 昼夜循环与从属开关
+        // 左：阴影 / 视觉元素 / 昼夜三态模式
         var toggles = node('div', 'settings-world-toggles');
         toggles.appendChild(checkbox('是否阴影', '角色阴影', '', null, '关闭可在大量单位同屏时减轻 Flash 绘制压力'));
         toggles.appendChild(checkbox('是否视觉元素', '场景视觉元素', '', null, '控制场景装饰特效与部分非关键粒子'));
-
-        var dayNightOn = _draft.settings['开启昼夜系统'] === true;
-        toggles.appendChild(checkbox('开启昼夜系统', '昼夜循环', '', function() {
-            renderCurrentTab();
-        }, '开启场景日夜时间推进与环境色温变化'));
-
-        var pauseRow = checkbox('暂停昼夜系统', '暂停昼夜变化', '', null,
-            dayNightOn ? '冻结当前时段光影，不再随时间推移变化' : '需先开启上方的“昼夜循环”');
-        pauseRow.classList.add('settings-field-subordinate');
-        var pauseInput = pauseRow.querySelector('input[type="checkbox"]');
-        if (pauseInput) pauseInput.disabled = !dayNightOn;
-        pauseRow.classList.toggle('is-disabled', !dayNightOn);
-        toggles.appendChild(pauseRow);
+        toggles.appendChild(dayNightModeField());
         split.appendChild(toggles);
 
         // 右：Andy Law 对话立绘风格双图实拍对比（直读已随包 dialogue-portraits）
@@ -1526,6 +1628,7 @@
     }
 
     function renderKeys() {
+        if (_snapshot.hostPrefs.mouseAimAvailable) renderMouseAimSection();
         var validation = SettingsRuntime.validateKeyDraft(_draft.keys, _snapshot.allowedKeyCodes, _snapshot.keys);
         var searchInput = document.createElement('input');
         searchInput.type = 'search';
@@ -2026,6 +2129,7 @@
             var hasAuthority = response && response.currentValue !== undefined;
             var authoritative = hasAuthority ? response.currentValue : previous;
             _snapshot.hostPrefs[key] = authoritative;
+            if (key === 'mouseFireMode' || key === 'mouseSwap') updateMouseBinding();
             applyHostControlValue(control, key, authoritative);
             if (response && (response.requiresReconcile === true
                 || response.error === 'malformed_response'
@@ -2708,7 +2812,7 @@
                 } else if (response && response.requiresReconcile === true) {
                     reconcileUnknownWrite('关闭前试听恢复结果还不确定，正在重新读取游戏设置；面板保持打开。');
                 } else {
-                    setStatus('关闭前恢复试听失败：' + errorText(response && response.error), 'error');
+                    setStatus('关闭前恢复试听失败：' + errorText(response && response.error, 'cancel'), 'error');
                     refreshFooter();
                 }
             });
@@ -2900,8 +3004,11 @@
                 _previewActive = true;
                 if (sample === 'sfx') setStatus('已播放试听音效。', 'ready');
             } else {
-                setStatus('试听失败：' + errorText(response && response.error), 'error');
+                if(response && (response.previewActive===true || ['audio_preview_unconfirmed','timeout','client_timeout',
+                    'delivery_unknown','malformed_response'].indexOf(response.error)>=0))_previewActive=true;
+                setStatus('试听失败：' + errorText(response && response.error, 'preview'), 'error');
             }
+            refreshFooter();
         });
     }
 
@@ -2931,6 +3038,10 @@
                 _previewActive = false;
                 _snapshot.migrationPending = response.migrationPending === true;
                 _snapshot.keyMigrationNotice = String(response.keyMigrationNotice || '');
+                if (response.dayNightClock !== undefined)
+                    _snapshot.dayNightClock = SettingsRuntime.normalizeDayNightClock(response.dayNightClock);
+                if (response.growthPolicy !== undefined)
+                    _snapshot.growthPolicy = SettingsRuntime.normalizeGrowthPolicy(response.growthPolicy);
                 _saveRetry.hidden = response.durable === true;
                 savedCleanly = response.durable === true;
                 setStatus(savedCleanly ? '设置已应用并持久化。' : '设置已生效，但未能保存到存档；请重试保存。',
@@ -2975,7 +3086,7 @@
                 reconcileUnknownWrite('还不确定试听音量是否恢复，正在重新读取游戏设置；面板保持打开。');
                 return;
             } else {
-                setStatus('恢复试听音量失败：' + errorText(response && response.error), 'error');
+                setStatus('恢复试听音量失败：' + errorText(response && response.error, 'cancel'), 'error');
             }
             renderCurrentTab();
             refreshFooter();
@@ -3080,8 +3191,9 @@
                 _dirtyBadge.hidden = true;
             }
         }
-        if (_persistenceStatus && _snapshot) _persistenceStatus.textContent = persistence.text;
-        if (_persistenceStatus && _readOnlyProtocol) _persistenceStatus.textContent = '当前版本仅支持查看设置，未提供保存确认。';
+        if (_persistenceStatus) _persistenceStatus.textContent = _authority || _snapshot ? persistence.text
+            : _busy ? '正在读取游戏设置…' : '尚未读取游戏设置。';
+        if (_persistenceStatus && _readOnlyProtocol) _persistenceStatus.textContent = '版本尚未配套，暂不能修改游戏设置。';
         if (_reconcileButton) {
             _reconcileButton.hidden = !persistence.canReconcile;
             _reconcileButton.disabled = _busy;
@@ -3103,7 +3215,14 @@
         }[value] || value;
     }
 
-    function errorText(error) {
+    function errorText(error, command) {
+        // Older Hosts and browser timeouts may still use generic transport codes.
+        // A read has no save outcome; audio restore retains its own visible retry.
+        if(command==='snapshot') {
+            if(error==='timeout' || error==='client_timeout')error='read_timeout';
+            else if(error==='delivery_unknown')error='read_failed';
+        } else if(command==='cancel' && (error==='timeout' || error==='client_timeout' || error==='delivery_unknown'))error='audio_restore_unconfirmed';
+        else if(command==='preview' && (error==='timeout' || error==='client_timeout' || error==='delivery_unknown'))error='audio_preview_unconfirmed';
         var known = {
             reconcile_required: '请先重新读取游戏设置',
             invalid_payload: '请求内容无效',

@@ -17,6 +17,7 @@ var MapPanel = (function() {
     var _hitmapGeneration = 0;
     var _dynamicAvatarState = {};
     var _snapshotMarkers = [];
+    var _snapshotTaskStageNames = [];
     var _snapshotTips = [];
     // v3 snapshot 新增字段缓存（v2 snapshot 时全部为空 = 不门控，等价默认可见）
     var _avatarVisibility = {};       // { avatarId: boolean }；缺 key = 默认可见
@@ -27,12 +28,9 @@ var MapPanel = (function() {
     var _currentLocationId = '';
     var _snapshotTaskChains = {};     // 仅用于 dev/qa 调试，渲染路径不读
     var _snapshotInfrastructure = {}; // 同上
-    // 任务红点聚合 lookup（applySnapshot 末尾、_enabledLookup 就绪后重建）
-    // 剧透防护：只统计 enabled 的 hotspot，被门控锁住的区域永不点亮
-    // - byHotspot[hotspotId] = true 时末端 dot 亮
-    // - byFilter[pageId][filterId] = N 时该 filter 数字 badge 显 N
-    // - byPage[pageId] = N 时该 page tab 数字 badge 显 N
-    var _taskBadge = { byPage: {}, byFilter: {}, byHotspot: {} };
+    // 房间只计一次，交付与选关分别驱动各自的操作。位标记仅用于汇总图例。
+    var DELIVERY = 1, STAGE = 2;
+    var _taskBadge = emptyTaskBadge();
     var _snapshotVersion = 2;
     // v3 additive：AS2 关卡生命周期锁。地图仍可只读浏览，但不得发任何场景/选关动作。
     var _navigationLocked = false;
@@ -44,10 +42,12 @@ var MapPanel = (function() {
     var _returnBaseButtonEl, _navigationLockTextEl;
     var _currentHotspotId = '';
     var _requestedInitialPageId = '';
+    var _snapshotRequestId = '';
     var _hoverHotspotId = '';
     var _busyLookup = {};
     var _stageSelectBusyHotspotId = '';
     var _stageSelectHotspotIndex = null;
+    var _stageTaskFrameIndex = null;
     var _closing = false;
     var _session = 0;
     var _stageScale = 1;
@@ -109,6 +109,15 @@ var MapPanel = (function() {
         onForceClose: onForceClose
     });
 
+    // 图例、地点计数、操作共用几何图形，不依赖不同字体里符号的基线。
+    function mapIcon(kind, path) {
+        return '<svg class="map-icon map-icon-' + kind + '" viewBox="0 0 16 16" aria-hidden="true" focusable="false">' +
+            '<path fill="currentColor" d="' + path + '"/></svg>';
+    }
+    var deliveryIcon = mapIcon('delivery', 'M0 0h6v2H2v4H0z M10 0h6v6h-2V2h-4z M0 10h2v4h4v2H0z M14 10h2v6h-6v-2h4z');
+    var stageIcon = mapIcon('stage', 'M0 2h4l5 6-5 6H0l5-6z M7 2h4l5 6-5 6H7l5-6z');
+    var currentIcon = mapIcon('current', 'M8 2l6 6-6 6-6-6z');
+
     function createDOM() {
         _el = document.createElement('div');
         _el.className = 'map-panel';
@@ -117,12 +126,19 @@ var MapPanel = (function() {
             '<div class="map-panel-header" data-feedback-anchor>' +
                 '<div class="map-page-tabs" id="map-page-tabs"></div>' +
                 '<div class="map-coordinate-readout" id="map-coordinate-readout" aria-label="地图坐标"></div>' +
+                '<div class="map-action-key" hidden>' +
+                    '<span class="map-key-delivery">' + deliveryIcon + '<span>可交任务</span></span>' +
+                    '<span class="map-key-stage">' + stageIcon + '<span>选关待战</span></span>' +
+                    '<span class="map-key-current">' + currentIcon + '<span>当前位置</span></span>' +
+                '</div>' +
                 '<div class="map-page-summary" id="map-page-summary"></div>' +
                 '<div class="map-navigation-lock-notice" id="map-navigation-lock-notice" hidden>' +
                     '<span id="map-navigation-lock-text" role="status" aria-live="polite"></span>' +
                     '<button id="map-return-base" class="map-return-base" type="button" data-audio-cue="confirm" hidden></button>' +
                 '</div>' +
-                '<button class="map-panel-close-btn" type="button" title="关闭" data-audio-cue="back">X</button>' +
+                '<button class="map-panel-close-btn" type="button" title="关闭" aria-label="关闭地图" data-audio-cue="back">' +
+                    mapIcon('close', 'M2 0l6 6 6-6 2 2-6 6 6 6-2 2-6-6-6 6-2-2 6-6-6-6z') +
+                '</button>' +
             '</div>' +
             '<div class="map-panel-body">' +
                 '<div class="map-stage-shell" id="map-stage-shell">' +
@@ -197,7 +213,7 @@ var MapPanel = (function() {
             : null;
 
         if (typeof MapSceneVisualLayer !== 'undefined' && _sceneVisualLayerEl) {
-            MapSceneVisualLayer.mount(_sceneVisualLayerEl, _stageEl, resolveAssetUrl);
+            MapSceneVisualLayer.mount(_sceneVisualLayerEl, _stageEl, resolveAssetUrl, syncCanvasStage);
         }
 
         if (typeof MapAvatarLayer !== 'undefined' && _avatarLayerEl) {
@@ -227,15 +243,16 @@ var MapPanel = (function() {
         _el.querySelector('.map-error-retry').addEventListener('click', function() { requestSnapshot('refresh'); });
         _el.querySelector('.map-error-close').addEventListener('click', function() { requestClose(); });
         resetCoordinateReadout();
-        bindPanelEventListeners();
 
         return _el;
     }
 
     function bindPanelEventListeners() {
         if (!_el || !_stageEl || _panelEventListenersBound) return;
-        _stageEl.addEventListener('pointermove', scheduleCoordinateReadoutFromPointer);
-        _stageEl.addEventListener('pointerleave', resetCoordinateReadout);
+        if (!_coordinateReadoutEl.hidden) {
+            _stageEl.addEventListener('pointermove', scheduleCoordinateReadoutFromPointer);
+            _stageEl.addEventListener('pointerleave', resetCoordinateReadout);
+        }
         if (!_panelAnimationEndHandler) {
             _panelAnimationEndHandler = function(e) {
                 if (e.target === _el && e.animationName === 'mapPanelBoot') {
@@ -277,8 +294,8 @@ var MapPanel = (function() {
             btn.type = 'button';
             btn.setAttribute('data-page-id', page.id);
             btn.setAttribute('data-audio-cue', 'select');
-            // 任务红点 badge 静态挂在 tab 上，每次 applySnapshot/applyPage 由 syncPageTabBadges 刷文本/可见性
-            btn.innerHTML = escHtml(page.tabLabel) +
+            // 任务地点 badge 静态挂在 tab 上，每次 applySnapshot/applyPage 由 syncPageTabBadges 刷文本/可见性
+            btn.innerHTML = '<span class="map-page-tab-title">' + escHtml(page.tabLabel) + '</span>' +
                 '<span class="map-page-tab-badge" aria-hidden="true" style="display:none"></span>';
             attachPageHandler(btn, page.id);
             _pageTabsEl.appendChild(btn);
@@ -307,17 +324,22 @@ var MapPanel = (function() {
         _avatarVisibility = {};
         _snapshotTaskChains = {};
         _snapshotInfrastructure = {};
-        _taskBadge = { byPage: {}, byFilter: {}, byHotspot: {} };
+        _taskBadge = emptyTaskBadge();
         _snapshotVersion = 2;
         _navigationLocked = false;
         _navigationLockReason = '';
         syncNavigationLockNotice();
         _snapshotMarkers = [];
+        _snapshotTaskStageNames = [];
         _snapshotTips = [];
         _currentHotspotId = '';
         _hoverHotspotId = '';
         _busyLookup = {};
         _debugTelemetryEnabled = !!(initData && initData.dev);
+        var diagnostic = _debugTelemetryEnabled || _authoringEnabled ||
+            (typeof PlayerCopy !== 'undefined' && PlayerCopy.diagnosticsMode && PlayerCopy.diagnosticsMode());
+        _coordinateReadoutEl.hidden = !diagnostic;
+        _el.querySelector('.map-action-key').hidden = !!diagnostic;
         _snapshotAnnounced = false;
         _canvasActive = true;
         resetCoordinateReadout();
@@ -341,7 +363,10 @@ var MapPanel = (function() {
         setLoading(true);
         var requestedPageId = (initData && (initData.page || initData.region)) || '';
         _requestedInitialPageId = requestedPageId;
-        applyPage(requestedPageId || 'base');
+        // 只显示本次已确认的组合。旧版在快照之前用空解锁状态先完整装配了一次，
+        // 既会解码错误页面，也会让上一会话的图块短暂可见。派生资源并行读取，不阻塞 RPC。
+        _activePage = null;
+        _el.classList.add('is-awaiting-snapshot');
         requestSnapshot('snapshot');
         scheduleSettledLayoutSync();
         var A = typeof window !== 'undefined' ? window.BootstrapAudio : null;
@@ -365,12 +390,13 @@ var MapPanel = (function() {
         _avatarVisibility = {};
         _snapshotTaskChains = {};
         _snapshotInfrastructure = {};
-        _taskBadge = { byPage: {}, byFilter: {}, byHotspot: {} };
+        _taskBadge = emptyTaskBadge();
         _snapshotVersion = 2;
         _navigationLocked = false;
         _navigationLockReason = '';
         syncNavigationLockNotice();
         _snapshotMarkers = [];
+        _snapshotTaskStageNames = [];
         _snapshotTips = [];
         _currentHotspotId = '';
         _requestedInitialPageId = '';
@@ -431,14 +457,11 @@ var MapPanel = (function() {
         _canvasActive = false;
         _canvasSyncScheduled = false;
         if (_canvasRenderer && _canvasRenderer.stop) _canvasRenderer.stop();
-        // 释放所有 hitmap (每张 ~2.4MB ImageData), 下次 applyPage 重建.
-        // 键为内容签名复合键, 无法靠真实 pageId 列表逐个 discard → discardAll 统一清空.
-        // hitcapture 自身的 listeners 留在 DOM 上, 由 Panels 框架保留 _el 复用; 状态归零靠
-        // ensurePage 未就绪时 query 返回 null 兜底.
-        if (typeof MapHittestEngine !== 'undefined' && MapHittestEngine.discardAll) {
-            MapHittestEngine.discardAll();
+        // 只跨面板保留完整的纯几何。旧指针与待重放点击始终作废。
+        if (typeof MapHittestEngine !== 'undefined') {
+            if (!_authoringEnabled && MapHittestEngine.retire) MapHittestEngine.retire();
+            else if (MapHittestEngine.discardAll) MapHittestEngine.discardAll();
         }
-        // 失效已提交的查询键并作废任何在途构建回调 (gen 失配 → flushDeferred 不再触发)。
         _activeHitmapKey = '';
         _hitmapGeneration += 1;
         if (typeof MapHotspotHitcapture !== 'undefined' && MapHotspotHitcapture.clearDeferred) {
@@ -450,12 +473,15 @@ var MapPanel = (function() {
     // 用"内容签名"而非 filterId 作键, 让产生相同 visual 子集的 filter 复用同一张 hitmap：
     // 'all' 与 'hierarchy' 都退化为整页全部 visual → 同键复用, 不再各占一个 LRU 槽 (P2-2)。
     // 单楼层 filter 各自子集 → 各自一张, 不被其它楼层"抢像素"。
-    function hitmapKeyFor(pageId, visuals) {
-        var ids = [];
-        for (var i = 0; i < visuals.length; i += 1) {
-            ids.push((visuals[i].id || ('v' + i)) + ':' + visuals[i].assetUrl + ':' + JSON.stringify(visuals[i].rect));
+    function hitmapKeyFor(page, visuals) {
+        var assets = typeof MapDefinitionData !== 'undefined' && MapDefinitionData.assets || {};
+        var signature = [page.width, page.height];
+        for (var i = 0; i < visuals.length; i++) {
+            var v = visuals[i], meta = assets[v.assetUrl];
+            signature.push([v.id || ('v' + i), resolveAssetUrl(v.assetUrl), meta && meta.sha256,
+                v.rect, v.hotspotIds, v.filterIds]);
         }
-        return pageId + '::' + ids.join('|');
+        return page.id + '::' + JSON.stringify(signature);
     }
 
     function buildHitmapPage(page) {
@@ -464,7 +490,7 @@ var MapPanel = (function() {
         var filterId = activeFilter ? activeFilter.id : '';
         var visuals = projectSceneVisuals(page, MapPanelData.getVisibleSceneVisuals(page.id, filterId));
         return {
-            id: hitmapKeyFor(page.id, visuals),
+            id: hitmapKeyFor(page, visuals),
             width: page.width,
             height: page.height,
             sceneVisuals: visuals
@@ -481,17 +507,16 @@ var MapPanel = (function() {
     //        驱逐的旧键" (快速连切 roof→1F→B1 只查 B1, 中间键是否被驱逐无关)。
     function ensureHitmapForActiveFilter() {
         if (typeof MapHittestEngine === 'undefined' || !_activePage) return;
-        if (!_activePage.sceneVisuals || !_activePage.sceneVisuals.length) return;
-        var hitmapPage = buildHitmapPage(_activePage);
-        if (!hitmapPage || !hitmapPage.sceneVisuals || !hitmapPage.sceneVisuals.length) return;
-
-        var key = hitmapPage.id;
+        _activeHitmapKey = '';
         var gen = (_hitmapGeneration += 1);
-        _activeHitmapKey = key;
         // 切层/切图 = 新事务: 作废上一窗口里悬而未决的暂存点击。
         if (typeof MapHotspotHitcapture !== 'undefined' && MapHotspotHitcapture.clearDeferred) {
             MapHotspotHitcapture.clearDeferred();
         }
+        if (!_activePage.sceneVisuals || !_activePage.sceneVisuals.length) return;
+        var hitmapPage = buildHitmapPage(_activePage);
+        if (!hitmapPage || !hitmapPage.sceneVisuals || !hitmapPage.sceneVisuals.length) return;
+        _activeHitmapKey = hitmapPage.id;
         var promise = MapHittestEngine.ensurePage(hitmapPage, resolveAssetUrl);
         if (promise && promise.then) {
             promise.then(function() {
@@ -664,52 +689,93 @@ var MapPanel = (function() {
         }
     }
 
-    // 扫 _snapshotMarkers，按 hotspot/filter/page 三级聚合任务红点。
-    // 剧透防护：只统计 _enabledLookup[hotspotId] === true 的 hotspot，
-    // 被门控锁住的区域永不点亮红点（避免泄露"那里有任务等你"）。
-    // 接受所有 marker.kind（保留兼容性），但实际只有 'taskNpc' 一种语义；
-    // 'currentLocation' 类型也走 hotspotId 但不会点亮 badge — 我们只把"非当前位置"算作"有事要办"。
+    function emptyTaskBadge() {
+        return {
+            byPage: {}, byFilter: {}, byHotspot: {}, byStageHotspot: {}, byDeliveryHotspot: {},
+            names: {}, recipientIds: {}, pageKinds: {}, filterKinds: {}
+        };
+    }
+
+    // 按可达地点聚合。地图没有逐关的可见性判定，具体关名留给选关页。
     function rebuildTaskBadgeLookup() {
-        var byPage = {};
-        var byFilter = {};
-        var byHotspot = {};
-        var i;
-        var marker;
-        var hotspotId;
-        var pageId;
-        var page;
-        var filters;
-        var filterId;
-        var f;
-
-        for (i = 0; i < _snapshotMarkers.length; i++) {
-            marker = _snapshotMarkers[i];
-            if (!marker) continue;
-            // 仅"任务交付可达"算红点；其他 kind（含 currentLocation）忽略
-            if (marker.kind !== 'taskNpc') continue;
-            hotspotId = marker.hotspotId;
-            if (!hotspotId || !_enabledLookup[hotspotId]) continue;     // 锁住 / 未登记的 hotspot 一律不计
-            if (byHotspot[hotspotId]) continue;                          // 同 hotspot 多 NPC 折叠为 1
-
-            byHotspot[hotspotId] = true;
-
-            pageId = marker.pageId || (MapPanelData.findHotspotPageId ? MapPanelData.findHotspotPageId(hotspotId) : '');
-            if (!pageId) continue;
-
-            byPage[pageId] = (byPage[pageId] || 0) + 1;
-
-            // hotspot → 它在该 page 哪些 filter 的 hotspotIds 里就给哪些 filter 计一次
-            page = MapPanelData.getPage(pageId);
-            filters = page && page.filters ? page.filters : [];
-            for (f = 0; f < filters.length; f++) {
-                filterId = filters[f].id;
-                if (!filters[f].hotspotIds || filters[f].hotspotIds.indexOf(hotspotId) < 0) continue;
-                if (!byFilter[pageId]) byFilter[pageId] = {};
-                byFilter[pageId][filterId] = (byFilter[pageId][filterId] || 0) + 1;
-            }
+        var result = emptyTaskBadge();
+        function record(id, kind, marker) {
+            if (!id || !_enabledLookup[id] || !hotspotIsVisible(id)) return;
+            var pageId = MapPanelData.findHotspotPageId(id);
+            if (!pageId || !pageHasAnyEnabled(pageId) || (marker && marker.pageId && marker.pageId !== pageId)) return;
+            var page = MapPanelData.getPage(pageId);
+            if (kind === DELIVERY) {
+                result.byDeliveryHotspot[id] = true;
+                // 只有可见头像与宿主下发的交付位置匹配时才点名，不从任务或美术表猜人名。
+                var recipient = marker.placementId && (page.staticAvatars || []).concat(page.dynamicAvatars || []).find(function(slot) {
+                    return slot.hotspotId === id && slot.placementId === marker.placementId &&
+                        _avatarVisibility[slot.id] === true && _avatarAssetUrls[slot.id];
+                });
+                if (recipient) result.recipientIds[recipient.id] = true;
+                if (recipient && marker.npcName) {
+                    var names = result.names[id] || (result.names[id] = []);
+                    if (names.indexOf(marker.npcName) < 0) names.push(marker.npcName);
+                }
+            } else result.byStageHotspot[id] = true;
+            var fresh = !result.byHotspot[id];
+            result.byHotspot[id] = true;
+            if (fresh) result.byPage[pageId] = (result.byPage[pageId] || 0) + 1;
+            result.pageKinds[pageId] = (result.pageKinds[pageId] || 0) | kind;
+            var counts = result.byFilter[pageId] || (result.byFilter[pageId] = {});
+            var kinds = result.filterKinds[pageId] || (result.filterKinds[pageId] = {});
+            (page.filters || []).forEach(function(f) {
+                if (!f.hotspotIds || f.hotspotIds.indexOf(id) < 0) return;
+                if (fresh) counts[f.id] = (counts[f.id] || 0) + 1;
+                kinds[f.id] = (kinds[f.id] || 0) | kind;
+            });
         }
+        _snapshotMarkers.forEach(function(marker) {
+            if (marker && marker.kind === 'taskNpc') record(marker.hotspotId, DELIVERY, marker);
+        });
+        if (_snapshotTaskStageNames.length) {
+            var index = getStageTaskFrameIndex(), seen = Object.create(null);
+            _snapshotTaskStageNames.forEach(function(name) {
+                if (!Array.isArray(index[name])) return;
+                index[name].forEach(function(frame) {
+                    if (seen[frame]) return;
+                    seen[frame] = true;
+                    // 锁定的直连入口不可回落到共享同一选关页的外交别名。
+                    resolveHotspotsForStageFrame(frame).forEach(function(target) {
+                        record(target.hotspotId, STAGE);
+                    });
+                });
+            });
+        }
+        _taskBadge = result;
+    }
 
-        _taskBadge = { byPage: byPage, byFilter: byFilter, byHotspot: byHotspot };
+    function deliveryText(id, full) {
+        if (!_taskBadge.byDeliveryHotspot[id]) return '';
+        var names = _taskBadge.names[id] || [];
+        if (!names.length) return '可交任务';
+        return '找 ' + (full ? names.join('、') : names[0] + (names.length > 1 ? ' 等人' : '')) + ' 交任务';
+    }
+
+    function roomDescription(hotspot) {
+        var id = hotspot.id;
+        return [hotspot.label, _currentHotspotId === id ? '当前位置' : '',
+            deliveryText(id, true), _taskBadge.byStageHotspot[id] ? '可前往选关查看待战目标' : '']
+            .filter(Boolean).join('，');
+    }
+
+    function syncTaskKinds(btn, count, kinds, caption) {
+        btn.classList.toggle('has-quest', count > 0);
+        btn.classList.toggle('has-delivery', !!(kinds & DELIVERY));
+        btn.classList.toggle('has-stage', !!(kinds & STAGE));
+        if (count) caption += '，任务地点 ' + count + ' 处' +
+            (kinds & DELIVERY ? '，可交任务' : '') + (kinds & STAGE ? '，选关待战' : '');
+        btn.setAttribute('aria-label', caption);
+    }
+
+    function filterCaption(filter) {
+        if (filter.id === 'all') return '全景';
+        if (filter.id === 'hierarchy') return '层级对照';
+        return filter.label;
     }
 
     // 数字 badge 渲染：1-9 显数字，>=10 显 "9+"（避免撑爆按钮）
@@ -719,7 +785,13 @@ var MapPanel = (function() {
         return String(n);
     }
 
-    // 同步顶部 page tab 的红点文本与 has-quest class。
+    function badgeContent(count, kinds) {
+        if (!count) return '';
+        return (kinds & DELIVERY ? deliveryIcon : '') + (kinds & STAGE ? stageIcon : '') +
+            '<span>' + formatBadgeCount(count) + '</span>';
+    }
+
+    // 同步顶部页签的动作与地点数。
     // 由 buildPageTabs 创建静态 span，applySnapshot/applyPage 刷新内容。
     function syncPageTabBadges() {
         if (!_pageTabsEl) return;
@@ -727,12 +799,14 @@ var MapPanel = (function() {
         for (var i = 0; i < btns.length; i++) {
             var pageId = btns[i].getAttribute('data-page-id');
             var n = (_taskBadge.byPage[pageId]) || 0;
-            var txt = formatBadgeCount(n);
+            var kinds = _taskBadge.pageKinds[pageId];
             var badge = btns[i].querySelector('.map-page-tab-badge');
-            btns[i].classList.toggle('has-quest', n > 0);
+            var caption = MapPanelData.getPage(pageId).tabLabel;
+            if (showHiddenForAuthor() && !pageHasAnyEnabled(pageId)) caption += '（当前方案隐藏，仍可编辑）';
+            syncTaskKinds(btns[i], n, kinds, caption);
             if (badge) {
-                badge.textContent = txt;
-                badge.style.display = txt ? '' : 'none';
+                badge.innerHTML = badgeContent(n, kinds);
+                badge.style.display = n ? '' : 'none';
             }
         }
     }
@@ -759,7 +833,7 @@ var MapPanel = (function() {
         }
 
         var activeFilter = getActiveFilter(_activePage);
-        var prefix = activeFilter ? (activeFilter.label + ' · ') : '';
+        var prefix = activeFilter ? (filterCaption(activeFilter) + ' · ') : '';
         _pageSummaryEl.textContent = hotspots.length
             ? (prefix + '可用 ' + enabledCount + ' / ' + hotspots.length)
             : (prefix + '无场景');
@@ -992,11 +1066,13 @@ var MapPanel = (function() {
         setLoading(true);
 
         var reqId = 'map-' + (++_reqSeq);
+        _snapshotRequestId = reqId;
+        var preparing = !_activePage && MapPanelData.prepareRenderAssets && MapPanelData.prepareRenderAssets();
         var currentSession = _session;
         var returnTokenAtRead = _returnPendingToken;
         _pendingReq[reqId] = function(resp) {
             delete _pendingReq[reqId];
-            if (currentSession !== _session || !Panels.isOpen() || Panels.getActive() !== 'map') return;
+            if (currentSession !== _session || _snapshotRequestId !== reqId || !Panels.isOpen() || Panels.getActive() !== 'map') return;
             // 撤退提交前发出的旧读取不能覆盖随后建立的待返回状态。
             if (!_returnPendingToken || returnTokenAtRead === _returnPendingToken) {
                 _returnBusy = false;
@@ -1008,13 +1084,28 @@ var MapPanel = (function() {
                 return;
             }
 
-            setLoading(false);
-            applySnapshot(resp.snapshot || {});
-            if (!_snapshotAnnounced) {
-                _snapshotAnnounced = true;
-                var A = typeof window !== 'undefined' ? window.BootstrapAudio : null;
-                if (A && typeof A.cue === 'function') A.cue('ready');
+            // 首次打开与清单并行。若本地快照先返回，短暂等待清单，避免误入整页旧算法。
+            // 加载异常或慢盘仍可使用原图。重入和过期响应不能越过会话/请求边界。
+            var finished = false;
+            var fallback;
+            function present() {
+                if (finished) return;
+                finished = true;
+                if (fallback) clearTimeout(fallback);
+                if (currentSession !== _session || _snapshotRequestId !== reqId || _closing ||
+                        !Panels.isOpen() || Panels.getActive() !== 'map') return;
+                setLoading(false);
+                applySnapshot(resp.snapshot || {});
+                if (!_snapshotAnnounced) {
+                    _snapshotAnnounced = true;
+                    var A = typeof window !== 'undefined' ? window.BootstrapAudio : null;
+                    if (A && typeof A.cue === 'function') A.cue('ready');
+                }
             }
+            if (preparing && !_activePage) {
+                fallback = setTimeout(present, 100);
+                preparing.then(present, present);
+            } else present();
         };
 
         var request = {type:'panel', panel:'map', cmd:cmd, callId:reqId, panelInstanceId:_panelInstanceId};
@@ -1306,13 +1397,14 @@ var MapPanel = (function() {
         _avatarVisibility = {};
         _snapshotTaskChains = {};
         _snapshotInfrastructure = {};
-        _taskBadge = { byPage: {}, byFilter: {}, byHotspot: {} };
+        _taskBadge = emptyTaskBadge();
         _snapshotVersion = 2;
         _navigationLocked = false;
         _navigationLockReason = '';
         if (_el) _el.classList.remove('is-navigation-locked');
         syncNavigationLockNotice();
         _snapshotMarkers = [];
+        _snapshotTaskStageNames = [];
         _snapshotTips = [];
         _currentHotspotId = '';
         _hoverHotspotId = '';
@@ -1340,6 +1432,7 @@ var MapPanel = (function() {
         _enabledLookup = {};
         _dynamicAvatarState = snapshot.dynamicAvatarState || {};
         _snapshotMarkers = snapshot.markers || [];
+        _snapshotTaskStageNames = Array.isArray(snapshot.activeTaskStageNames) ? snapshot.activeTaskStageNames.slice() : [];
         _snapshotTips = snapshot.tips || [];
         _currentHotspotId = snapshot.currentHotspotId || resolveCurrentHotspotId(_snapshotMarkers) || '';
         _currentLocationId = snapshot.currentLocationId || '';
@@ -1375,7 +1468,7 @@ var MapPanel = (function() {
 
         // _enabledLookup 已就绪 → 同步 tab 可见性（整页全锁则 display:none）
         syncPageTabVisibility();
-        // _enabledLookup 已就绪 → 重建任务红点 lookup（locked hotspot 自然被过滤掉，剧透防护）
+        // _enabledLookup 已就绪 → 重建任务地点 lookup（locked hotspot 自然被过滤掉，剧透防护）
         rebuildTaskBadgeLookup();
         syncPageTabBadges();
 
@@ -1387,6 +1480,7 @@ var MapPanel = (function() {
             targetPageId = resolveFirstLivePageId();
         }
         if (targetPageId) {
+            _el.classList.remove('is-awaiting-snapshot');
             applyPage(targetPageId);
             return;
         }
@@ -1425,7 +1519,7 @@ var MapPanel = (function() {
             btn.style.width = toPercent(rect.w, _activePage.width);
             btn.style.height = toPercent(rect.h, _activePage.height);
             btn.setAttribute('aria-disabled', enabled ? 'false' : 'true');
-            btn.setAttribute('aria-label', hotspot.label + (enabled ? '' : '，尚未开放：' + hotspotState.lockedReason));
+            btn.setAttribute('aria-label', roomDescription(hotspot) + (enabled ? '' : '，尚未开放：' + hotspotState.lockedReason));
             // Phase 2: .map-hotspot-sheen span 删除; 视觉装饰已迁 .map-scene-visual / .map-avatar.
 
             attachHotspotHandler(btn, hotspot);
@@ -1447,7 +1541,17 @@ var MapPanel = (function() {
         btn.addEventListener('focus', function() {
             setHotspotHover(hotspot.id, true);
         });
-        btn.addEventListener('blur', function() {
+        // 浮层按钮与房间在不同的 DOM 层。Tab 仍按房间 → 选关 → 下一房间行进。
+        btn.addEventListener('keydown', function(e) {
+            if (e.key !== 'Tab' || e.shiftKey || e.defaultPrevented) return;
+            var action = _hotspotLabelLayer.querySelector('.map-hotspot-stage-select-btn[data-hotspot-id="' + hotspot.id + '"]');
+            if (!action || action.disabled) return;
+            e.preventDefault();
+            action.focus({preventScroll:true});
+        });
+        btn.addEventListener('blur', function(e) {
+            if (e.relatedTarget && e.relatedTarget.classList.contains('map-hotspot-stage-select-btn') &&
+                    e.relatedTarget.getAttribute('data-hotspot-id') === hotspot.id) return;
             setHotspotHover(hotspot.id, false);
         });
     }
@@ -1490,15 +1594,16 @@ var MapPanel = (function() {
             var authorHidden = showHiddenForAuthor() && (filter.hotspotIds || []).length > 0 && !(filter.hotspotIds || []).some(function(id) { return getHotspotState(id).visible === true; });
             btn.classList.toggle('is-authoring-hidden', authorHidden);
             if (authorHidden) btn.setAttribute('aria-label', buildFilterTitle(filter, enabledCount, filterMeta, isLocked) + '（当前方案隐藏，仍可编辑）');
-            // 任务红点 badge：只在该 filter 有"已解锁且有可交付任务"hotspot 时显示
-            var questCount = (_taskBadge.byFilter[_activePage.id] && _taskBadge.byFilter[_activePage.id][filter.id]) || 0;
+            // 全景与层级对照是视图切换，不重复展示整页目标。
+            var questCount = !isMetaFilterId(filter.id) && (_taskBadge.byFilter[_activePage.id] || {})[filter.id] || 0;
+            var kinds = questCount && (_taskBadge.filterKinds[_activePage.id] || {})[filter.id];
             var questBadgeHtml = questCount > 0
-                ? '<span class="map-filter-hotspot-badge" aria-hidden="true">' + formatBadgeCount(questCount) + '</span>'
+                ? '<span class="map-filter-hotspot-badge" aria-hidden="true">' + badgeContent(questCount, kinds) + '</span>'
                 : '';
-            btn.classList.toggle('has-quest', questCount > 0);
+            syncTaskKinds(btn, questCount, kinds, btn.getAttribute('aria-label'));
             btn.innerHTML =
                 '<span class="map-filter-hotspot-chrome"></span>' +
-                '<span class="map-filter-hotspot-label">' + escHtml(filter.label) + '</span>' +
+                '<span class="map-filter-hotspot-label">' + escHtml(filterCaption(filter)) + '</span>' +
                 questBadgeHtml +
                 '<span class="map-filter-hotspot-meta">' + enabledCount + '/' + ((filter.hotspotIds || []).length) + '</span>';
             attachFilterHandler(btn, filter.id);
@@ -1537,16 +1642,21 @@ var MapPanel = (function() {
         return hotspot.sceneName || '';
     }
 
+    function getStageSelectManifest() {
+        if (typeof StageSelectData === 'undefined' || !StageSelectData || typeof StageSelectData.getManifest !== 'function') {
+            return null;
+        }
+        // 地图热点永远消费默认生产选关真源，不能受临时测试 catalog 的活动状态影响。
+        return typeof StageSelectData.exportManifest === 'function'
+            ? StageSelectData.exportManifest() : StageSelectData.getManifest();
+    }
+
     function getStageSelectHotspotIndex() {
         if (_stageSelectHotspotIndex) return _stageSelectHotspotIndex;
         var index = {};
-        if (typeof StageSelectData === 'undefined' || !StageSelectData || typeof StageSelectData.getManifest !== 'function') {
-            return index;
-        }
+        var manifest = getStageSelectManifest();
+        if (!manifest) return index;
 
-        // 地图热点永远消费默认生产选关真源，不能受临时测试 catalog 的活动状态影响。
-        var manifest = typeof StageSelectData.exportManifest === 'function'
-            ? StageSelectData.exportManifest() : StageSelectData.getManifest();
         (manifest.frames || []).forEach(function(frame) {
             if (frame.frameLabel) {
                 index[frame.frameLabel] = {
@@ -1567,6 +1677,49 @@ var MapPanel = (function() {
 
         _stageSelectHotspotIndex = index;
         return index;
+    }
+
+    function getStageTaskFrameIndex() {
+        if (_stageTaskFrameIndex) return _stageTaskFrameIndex;
+        var index = {};
+        var manifest = getStageSelectManifest();
+        if (!manifest) return index;
+
+        (manifest.frames || []).forEach(function(frame) {
+            if (!frame || !frame.frameLabel) return;
+            (frame.stageButtons || []).forEach(function(button) {
+                if (!button || button.entryKind === 'map' || !button.stageName) return;
+                if (!index[button.stageName]) index[button.stageName] = [];
+                if (index[button.stageName].indexOf(frame.frameLabel) < 0) {
+                    index[button.stageName].push(frame.frameLabel);
+                }
+            });
+        });
+
+        _stageTaskFrameIndex = index;
+        return index;
+    }
+
+    // 优先命中直连该选关 frame 的主热点（source === 'frame'），避免共享同 frame 的外交别名热点一并误亮；
+    // 仅当该 frame 无直连主热点（如黑铁会总部）时，才回退到对应外交入口。
+    function resolveHotspotsForStageFrame(frameLabel) {
+        var primary = [];
+        var diplomacy = [];
+        var pageOrder = MapPanelData.getPageOrder ? MapPanelData.getPageOrder() : [];
+        for (var p = 0; p < pageOrder.length; p++) {
+            var pageId = pageOrder[p];
+            var page = MapPanelData.getPage(pageId);
+            var hotspots = page && page.hotspots ? page.hotspots : [];
+            for (var h = 0; h < hotspots.length; h++) {
+                var hotspot = hotspots[h];
+                var entry = resolveStageSelectEntryForHotspot(hotspot);
+                if (!entry || entry.frameLabel !== frameLabel) continue;
+                var target = { hotspotId: hotspot.id, pageId: pageId };
+                if (entry.source === 'frame') primary.push(target);
+                else diplomacy.push(target);
+            }
+        }
+        return primary.length ? primary : diplomacy;
     }
 
     function resolveStageSelectEntryForHotspot(hotspot) {
@@ -1596,7 +1749,8 @@ var MapPanel = (function() {
             var enabled = !!_enabledLookup[hotspotId];
             var isCurrent = _currentHotspotId === hotspotId;
             var stageSelectEntry = resolveStageSelectEntryForHotspot(hotspot);
-            var hasQuest = !!_taskBadge.byHotspot[hotspotId];
+            var hasQuest = !!_taskBadge.byDeliveryHotspot[hotspotId];
+            var hasStage = !!_taskBadge.byStageHotspot[hotspotId];
             var row = document.createElement('div');
             row.className = 'map-rail-scene-row';
             row.setAttribute('data-hotspot-id', hotspotId);
@@ -1611,12 +1765,12 @@ var MapPanel = (function() {
                 item.setAttribute('data-locked-reason', state.lockedReason);
             }
             item.setAttribute('aria-disabled', enabled ? 'false' : 'true');
-            item.setAttribute('aria-label', hotspot.label);
+            item.setAttribute('aria-label', roomDescription(hotspot));
             item.style.setProperty('--stagger', String(Math.min(i + 2, 6)));
-            // 末端任务红点：只在已解锁 + 有可交付任务时显示（剧透防护已在 rebuildTaskBadgeLookup 内做掉）
+            // 末端任务地点：只在已解锁 + 有可交付任务时显示（剧透防护已在 rebuildTaskBadgeLookup 内做掉）
             item.classList.toggle('has-quest', hasQuest);
             var questDotHtml = hasQuest
-                ? '<span class="map-rail-scene-quest" aria-hidden="true"></span>'
+                ? '<span class="map-rail-scene-quest" aria-hidden="true">' + deliveryIcon + '</span>'
                 : '';
             item.innerHTML =
                 '<span class="map-rail-scene-dot" aria-hidden="true"></span>' +
@@ -1626,13 +1780,13 @@ var MapPanel = (function() {
             row.appendChild(item);
             if (stageSelectEntry && enabled) {
                 var stageBtn = document.createElement('button');
-                stageBtn.className = 'map-rail-stage-select-btn' + (hasQuest ? ' is-task' : '');
+                stageBtn.className = 'map-rail-stage-select-btn' + (hasStage ? ' is-task' : '');
                 stageBtn.type = 'button';
-                stageBtn.textContent = hasQuest ? '选关' : '选关';
+                stageBtn.innerHTML = (hasStage ? stageIcon : '') + '选关';
                 stageBtn.setAttribute('data-hotspot-id', hotspotId);
                 stageBtn.setAttribute('data-stage-select-frame', stageSelectEntry.frameLabel);
                 stageBtn.setAttribute('data-audio-cue', 'select');
-                stageBtn.setAttribute('aria-label', (hasQuest ? '打开任务指向的' : '打开') + stageSelectEntry.frameLabel + '选关');
+                stageBtn.setAttribute('aria-label', (hasStage ? '打开任务指向的' : '打开') + stageSelectEntry.frameLabel + '选关');
                 attachStageSelectActionHandler(stageBtn, hotspot);
                 row.appendChild(stageBtn);
             }
@@ -1711,7 +1865,7 @@ var MapPanel = (function() {
                 marker = _snapshotMarkers[i];
                 if (!marker || marker.kind !== 'currentLocation') continue;
                 if (!shouldRenderFeedbackItem(marker)) continue;
-                anchor = resolveFeedbackAnchor(marker);
+                anchor = markerAnchor(marker);
                 break;
             }
         }
@@ -1731,6 +1885,13 @@ var MapPanel = (function() {
         syncCanvasStage();
     }
 
+    // 只调整叠放房间的文字锚点。坐标是图块内的相对位置，不参与镜头、头像或像素命中。
+    var baseCaptionAnchors = {
+        base_roof:[0.03, 0.33], base_garage:[0.02, 1], base_lobby:[0.03, 1],
+        base_entrance:[0.22, 0.91], dormitory:[0.08, 0.23], infirmary:[0.94, 0.60],
+        merc_bar:[0, 0.76], armory:[0.86, 0.95], basement1:[0.17, 0.99]
+    };
+
     function renderHotspotLabels() {
         if (!_activePage || !_hotspotLabelLayer) return;
 
@@ -1745,31 +1906,41 @@ var MapPanel = (function() {
             if (!hotspotIsVisible(hotspot.id)) continue;
             var rect = hotspot.rect;
             var stageSelectEntry = resolveStageSelectEntryForHotspot(hotspot);
-            var hasQuest = !!_taskBadge.byHotspot[hotspot.id];
+            var hasStage = !!_taskBadge.byStageHotspot[hotspot.id];
+            var delivery = deliveryText(hotspot.id);
             var label = document.createElement('div');
             label.className = 'map-hotspot-overlay-label';
             label.setAttribute('data-hotspot-id', hotspot.id);
             label.style.setProperty('--stagger', String(Math.min(i, 6)));
-            label.style.left = toPercent(rect.x + 8, _activePage.width);
-            label.style.top = toPercent((rect.y + rect.h) - 8, _activePage.height);
-            // 卡片头: 地点名; hover/current 时整张卡片浮出, 操作行附在下方
+            var filter = getActiveFilter(_activePage);
+            var position = _activePage.id === 'base' && filter && (isMetaFilterId(filter.id) || filter.id === 'first_floor')
+                ? baseCaptionAnchors[hotspot.id] : null;
+            label._captionAnchor = {
+                x:rect.x + (position ? rect.w * position[0] : 8),
+                y:rect.y + (position ? rect.h * position[1] : rect.h - 8)
+            };
+            label.classList.toggle('is-delivery', !!delivery);
             label.innerHTML =
                 '<span class="map-hotspot-overlay-label-head">' +
                     '<span class="map-hotspot-overlay-label-text">' + escHtml(hotspot.label || hotspot.id) + '</span>' +
-                '</span>';
+                    (_currentHotspotId === hotspot.id ? '<span class="map-key-current">' + currentIcon + '在此</span>' : '') +
+                    (hasStage ? '<span class="map-key-stage">待战</span>' : '') +
+                '</span>' +
+                (delivery ? '<span class="map-room-delivery">' + escHtml(delivery) + '</span>' : '');
             // 可选关: 加大尺寸的 "前往选关" 按钮独占一行, 避免与 hotspot 整块点击区争抢命中
             if (stageSelectEntry && hotspotState.enabled) {
                 var actions = document.createElement('div');
                 actions.className = 'map-hotspot-overlay-actions';
                 var action = document.createElement('button');
-                action.className = 'map-hotspot-stage-select-btn' + (hasQuest ? ' is-task' : '');
+                action.className = 'map-hotspot-stage-select-btn' + (hasStage ? ' is-task' : '');
                 action.type = 'button';
-                action.textContent = hasQuest ? '选关' : '前往选关';
+                action.innerHTML = (hasStage ? stageIcon : '') + '前往选关';
                 action.setAttribute('data-hotspot-id', hotspot.id);
                 action.setAttribute('data-stage-select-frame', stageSelectEntry.frameLabel);
                 action.setAttribute('data-audio-cue', 'select');
-                action.setAttribute('aria-label', (hasQuest ? '打开任务指向的' : '打开') + stageSelectEntry.frameLabel + '选关');
+                action.setAttribute('aria-label', (hasStage ? '打开任务指向的' : '打开') + stageSelectEntry.frameLabel + '选关');
                 attachStageSelectActionHandler(action, hotspot);
+                attachOverlayKeyboard(action, hotspot);
                 actions.appendChild(action);
                 label.appendChild(actions);
             }
@@ -1780,8 +1951,67 @@ var MapPanel = (function() {
         syncHotspotLabelStates();
     }
 
-    // 鼠标从 hotspot 移到浮层卡片时, hotspot 的 mouseleave 会先清掉 _hoverHotspotId,
-    // 这里用 label 自身的 mouseenter 立即接管, 保证卡片不会瞬时坍缩。
+    // 静态排版只随镜头或内容变化。先批量读取未缩放的实际行宽，再统一写回。
+    // 给人物留出间距，优先保住任务和当前位置。变换只移动标签，不移动房间。
+    function layoutCaptions() {
+        if (!_hotspotLabelLayer || !_stageScale || !_contentFitScale || !_stageViewportWidth) return;
+        var page = _activePage;
+        var occupied = buildCanvasStaticAvatars(page).concat(buildCanvasDynamicAvatars(page))
+            .filter(function(a) { return !!a.assetUrl; }).map(function(a) { return a.rect; });
+        var panels = Array.prototype.map.call(_hotspotLabelLayer.children, function(label) {
+            var id = label.getAttribute('data-hotspot-id');
+            return { el:label, anchor:label._captionAnchor, rect:MapPanelData.findHotspot(page.id, id).rect,
+                priority:(_taskBadge.byHotspot[id] ? 2 : 0) + (id === _currentHotspotId ? 1 : 0),
+                w:label.offsetWidth / _stageScale, h:label.offsetHeight / _stageScale };
+        });
+        var scale = _contentFitScale * _stageScale;
+        var minX = (3 - _contentFitOffsetX) / scale, minY = (3 - _contentFitOffsetY) / scale;
+        var maxX = minX + (_stageViewportWidth - 6) / scale, maxY = minY + (_stageViewportHeight - 6) / scale;
+        panels.sort(function(a, b) { return b.priority - a.priority; });
+        panels.forEach(function(p) {
+            var a = p.anchor, r = p.rect, w = p.w, h = p.h;
+            var choices = [[a.x, a.y], [a.x, a.y + 14], [a.x - w / 3, a.y],
+                [r.x + r.w - w - 8, r.y + r.h - 8], [r.x + 8, r.y + h + 5],
+                [r.x + r.w - w - 8, r.y + h + 5], [a.x, a.y + 30]];
+            var best, score = Infinity;
+            for (var i = 0; i < choices.length; i++) {
+                var x = Math.max(minX, Math.min(maxX - w, choices[i][0]));
+                var y = Math.max(minY, Math.min(maxY - h, choices[i][1] - h));
+                var cost = 0;
+                for (var j = 0; j < occupied.length; j++) {
+                    var o = occupied[j];
+                    var dx = Math.min(x + w, o.x + o.w + 3) - Math.max(x, o.x - 3);
+                    var dy = Math.min(y + h, o.y + o.h + 3) - Math.max(y, o.y - 3);
+                    if (dx > 0 && dy > 0) cost += dx * dy;
+                }
+                if (cost < score) {
+                    best = {x:x, y:y, w:w, h:h};
+                    score = cost;
+                    if (!cost) break;
+                }
+            }
+            occupied.push(best);
+            p.el.style.left = toPercent(best.x, page.width);
+            p.el.style.top = toPercent(best.y + h, page.height);
+        });
+    }
+
+    function attachOverlayKeyboard(action, hotspot) {
+        action.tabIndex = -1;
+        action.addEventListener('focus', function() { setHotspotHover(hotspot.id, true); });
+        action.addEventListener('blur', function() { setHotspotHover(hotspot.id, false); });
+        action.addEventListener('keydown', function(e) {
+            if (e.key !== 'Tab' || e.defaultPrevented) return;
+            var room = _hotspotLayer.querySelector('.map-hotspot[data-hotspot-id="' + hotspot.id + '"]');
+            if (!room) return;
+            var next = e.shiftKey ? room : room.nextElementSibling;
+            while (next && next.disabled) next = next.nextElementSibling;
+            if (!next) return;
+            e.preventDefault();
+            next.focus({preventScroll:true});
+        });
+    }
+
     function attachHotspotLabelHoverBridge(label, hotspot) {
         label.addEventListener('mouseenter', function() {
             setHotspotHover(hotspot.id, true);
@@ -1894,7 +2124,7 @@ var MapPanel = (function() {
                     return {
                         x: rect.x + (rect.w / 2),
                         y: rect.y + (rect.h / 2),
-                        // 任务环套住头像用: 与 renderer drawAvatar 的 r = max(w,h)/2 同口径
+                        // 交付框套住头像用: 与 renderer drawAvatar 的 r = max(w,h)/2 同口径
                         radius: Math.max(rect.w, rect.h) / 2
                     };
                 }
@@ -2026,7 +2256,7 @@ var MapPanel = (function() {
     }
 
     function buildFilterTitle(filter, enabledCount, filterMeta, isLocked) {
-        var title = filter.label + ' (' + enabledCount + '/' + (filter.hotspotIds || []).length + ')';
+        var title = filterCaption(filter) + ' (' + enabledCount + '/' + (filter.hotspotIds || []).length + ')';
         if (isLocked && filterMeta && filterMeta.lockedReason) {
             title += ' - ' + filterMeta.lockedReason;
         }
@@ -2058,7 +2288,8 @@ var MapPanel = (function() {
         renderFeedback();
         renderFilterButtons();
         updatePageSummary();
-        scheduleLayoutSync();
+        // 在已排队的首个 Canvas 状态提交前用新楼层计算镜头，避免错用上一层尺寸烘焙。
+        syncStageLayout('apply_filter_sync');
     }
 
     function getVisibleHotspots(page) {
@@ -2112,6 +2343,7 @@ var MapPanel = (function() {
     }
 
     function getActiveFilter(page) {
+        if (!page) return null;
         ensurePageFilterState(page);
         return findFilter(page, _pageFilterState[page.id]);
     }
@@ -2198,6 +2430,9 @@ var MapPanel = (function() {
 
             labels[i].classList.toggle('is-hover', _hoverHotspotId === id);
             labels[i].classList.toggle('is-current', _currentHotspotId === id);
+            labels[i].classList.toggle('is-task-stage', !!_taskBadge.byStageHotspot[id]);
+            labels[i].classList.toggle('has-actions', _hoverHotspotId === id || _currentHotspotId === id ||
+                !!_taskBadge.byStageHotspot[id] || isBusy || _stageSelectBusyHotspotId === id);
             labels[i].classList.toggle('is-busy', isBusy);
             labels[i].classList.toggle('is-muted', isMuted);
             labels[i].classList.toggle('is-disabled', !hotspotState.enabled);
@@ -2328,7 +2563,7 @@ var MapPanel = (function() {
         var avatarKey = visibleKey + '|' + objectCacheKey(_avatarVisibility);
         // dynamicAvatarKey 已与 avatarKey 合并到 taskRings 的 markerKey+avatarKey 组合签名中;
         // canvas 不再需要 dynamic avatar 数据 (DOM 接管), 单独的 dynamicAvatarKey 不必维护.
-        var markerKey = visibleKey + '|' + markerCacheKey(_snapshotMarkers);
+        var markerKey = visibleKey + '|' + markerCacheKey(_snapshotMarkers) + '|' + (_snapshotTaskStageNames || []).join(',');
         var tipKey = visibleKey + '|' + markerCacheKey(_snapshotTips);
 
         // DOM scene layer 同步: 更新 visibility/.is-* 类, 返回当前 visible visualId 集合.
@@ -2353,6 +2588,7 @@ var MapPanel = (function() {
                 visibleLookup: buildVisibleLookup(_activePage),
                 enabledLookup: _snapshotVersion >= 4 ? null : _enabledLookup,
                 avatarVisibility: showHiddenForAuthor() ? {} : _avatarVisibility,
+                recipientIds: _taskBadge.recipientIds,
                 allowMissingAsset: showHiddenForAuthor(),
                 focusHotspotId: getFocusHotspotId(_activePage),
                 currentHotspotId: _currentHotspotId,
@@ -2468,6 +2704,7 @@ var MapPanel = (function() {
                 item.pageId || '',
                 item.hotspotId || '',
                 item.npcName || '',
+                item.placementId || '',
                 item.label || '',
                 item.tone || '',
                 item.point && item.point.x !== undefined ? item.point.x : '',
@@ -2612,6 +2849,7 @@ var MapPanel = (function() {
 
     function buildCanvasTaskRings(page) {
         var visibleLookup = buildVisibleLookup(page);
+        var seen = {};
         var out = [];
         var i;
         var marker;
@@ -2623,19 +2861,37 @@ var MapPanel = (function() {
             if (!marker || marker.kind !== 'taskNpc') continue;
             if (marker.pageId && marker.pageId !== page.id) continue;
             if (marker.hotspotId && !visibleLookup[marker.hotspotId]) continue;
-            if (marker.hotspotId && !_enabledLookup[marker.hotspotId]) continue;
+            if (marker.hotspotId && !_taskBadge.byDeliveryHotspot[marker.hotspotId]) continue;
             avatarAnchor = findAvatarAnchorForMarker(marker, visibleLookup);
             anchor = avatarAnchor || resolveFeedbackAnchor(marker);
             if (!anchor) continue;
+            var key = (marker.hotspotId || '') + '|' + anchor.x + '|' + anchor.y;
+            if (seen[key]) continue;
+            seen[key] = true;
             out.push({
                 id: marker.id || '',
                 hotspotId: marker.hotspotId || '',
                 point: clonePoint(anchor),
-                // >0 = 命中头像, 任务环套住头像; 0 = 未命中, 回退固定小环
+                // >0 = 命中头像, 交付框套住头像；0 表示回退到地点小框
                 avatarRadius: (avatarAnchor && avatarAnchor.radius) || 0
             });
         }
         return out;
+    }
+
+    // 当前位置若压到人物，保留房间角标和「在此」，把头像留给交付状态。
+    function markerAnchor(marker) {
+        var point = resolveFeedbackAnchor(marker);
+        if (!point || marker.kind !== 'currentLocation') return point;
+        var avatars = buildCanvasStaticAvatars(_activePage).concat(buildCanvasDynamicAvatars(_activePage));
+        for (var i = 0; i < avatars.length; i++) {
+            var rect = avatars[i].rect;
+            if (!avatars[i].assetUrl || !rect) continue;
+            var dx = point.x - rect.x - rect.w / 2, dy = point.y - rect.y - rect.h / 2;
+            var clearance = Math.max(rect.w, rect.h) / 2 + 23;
+            if (dx * dx + dy * dy < clearance * clearance) return null;
+        }
+        return point;
     }
 
     function buildCanvasFeedbackMarkers(page) {
@@ -2648,7 +2904,7 @@ var MapPanel = (function() {
             marker = _snapshotMarkers[i];
             if (marker && marker.kind === 'taskNpc') continue;
             if (!shouldRenderFeedbackItem(marker)) continue;
-            anchor = resolveFeedbackAnchor(marker);
+            anchor = markerAnchor(marker);
             if (!anchor) continue;
             out.push({
                 id: marker.id || '',
@@ -3153,6 +3409,7 @@ var MapPanel = (function() {
         _stageEl.style.width = Math.round(_activePage.width * _stageScale) + 'px';
         _stageEl.style.height = Math.round(_activePage.height * _stageScale) + 'px';
         syncContentFit();
+        layoutCaptions();
         _el.classList.toggle('is-compact', _stageScale < 0.985);
         emitLayoutDiagnostic(reason || 'layout_sync', {
             availableWidth: availableWidth,
@@ -3241,7 +3498,7 @@ var MapPanel = (function() {
             }
             if (resolveStageSelectEntryForHotspot(hotspots[i])) {
                 stageSelectHotspotIds.push(hotspots[i].id);
-                if (_taskBadge.byHotspot[hotspots[i].id]) {
+                if (_taskBadge.byStageHotspot[hotspots[i].id]) {
                     taskStageSelectHotspotIds.push(hotspots[i].id);
                 }
             }
@@ -3335,6 +3592,7 @@ var MapPanel = (function() {
             setDefinition: function(definition, snapshot, rasterScale, viewMode) {
                 _authoringViewMode = viewMode === 'author' ? 'author' : 'player';
                 _el.setAttribute('data-authoring-view', _authoringViewMode);
+                if (typeof MapHittestEngine !== 'undefined') MapHittestEngine.discardAll();
                 MapDefinitionData = definition;
                 MapAvatarSourceData = MapAvatarSourceData.create(definition);
                 MapPanelData = MapPanelData.create(definition);

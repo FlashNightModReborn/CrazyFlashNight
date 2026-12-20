@@ -30,6 +30,9 @@ class org.flashNight.arki.unit.Action.Melee.Cf6GuardAssetTest {
         _root.效果=function(name:String):Void {Cf6GuardAssetTest.fxCount++;};
         _root.初始化思考标签=function(mc:MovieClip):Void {mc._name="思考标签";mc.stop();mc._visible=false;};
         _root.敌人函数={配置音效:function():Void {},行走:function():Void {this.fixtureManualWalk=true;}};
+        _root.敌人函数.转移波次容量=function(target:MovieClip,successor:MovieClip):Boolean {
+            return org.flashNight.arki.scene.WaveSpawnLedger.transfer(target,successor);
+        };
         _root.敌人函数.换相位移未结束=org.flashNight.arki.spatial.move.Mover.pendingPhaseMotion;
         _root.子弹属性初始化=function(marker:MovieClip,kind:String,u:MovieClip):Object {
             return {子弹种类:kind,发射者:u._name,shootZ:u.Z轴坐标};

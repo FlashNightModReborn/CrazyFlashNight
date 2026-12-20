@@ -24,22 +24,26 @@ class org.flashNight.neur.Server.test.BootstrapProtocolTest {
         testCount = 0;
         passedCount = 0;
         failedCount = 0;
+        var settingsAdmission:Object = org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.begin();
+        try {
+            // snapshot 快路径
+            test_preload_snapshot_sets_mydata();
+            test_hasSaveData_with_snapshot_returns_true();
+            test_isRecoveryPending_with_snapshot_returns_false();
+            test_preload_idempotent_second_call_skips();
 
-        // snapshot 快路径
-        test_preload_snapshot_sets_mydata();
-        test_hasSaveData_with_snapshot_returns_true();
-        test_isRecoveryPending_with_snapshot_returns_false();
-        test_preload_idempotent_second_call_skips();
+            // 其他四条决议分支（复位幂等锁后独立测试）
+            test_preload_empty_clears_mydata();
+            test_preload_deleted_tombstones_SOL();
+            test_preload_corrupt_sets_deferred_flag();
+            test_preload_needs_migration_sets_deferred_flag();
 
-        // 其他四条决议分支（复位幂等锁后独立测试）
-        test_preload_empty_clears_mydata();
-        test_preload_deleted_tombstones_SOL();
-        test_preload_corrupt_sets_deferred_flag();
-        test_preload_needs_migration_sets_deferred_flag();
-
-        // DeferToFlash 双重失败升格：两条 source 都要独立跑一次，防止未来分流改动回归
-        test_hasSaveData_deferred_double_failure_escalates_needs_migration();
-        test_hasSaveData_deferred_double_failure_escalates_corrupt();
+            // DeferToFlash 双重失败升格：两条 source 都要独立跑一次，防止未来分流改动回归
+            test_hasSaveData_deferred_double_failure_escalates_needs_migration();
+            test_hasSaveData_deferred_double_failure_escalates_corrupt();
+        } finally {
+            org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture.end(settingsAdmission);
+        }
 
         trace("========== RESULT: " + passedCount + " passed, " + failedCount + " failed / " + testCount + " total ==========");
     }

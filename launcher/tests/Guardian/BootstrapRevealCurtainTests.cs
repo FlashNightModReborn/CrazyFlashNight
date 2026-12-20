@@ -44,20 +44,77 @@ namespace CF7Launcher.Tests.Guardian
         [Fact]
         public void TryCover_FailsClosedForNullHiddenOrUncreatedControls()
         {
-            Assert.Null(BootstrapRevealCurtain.TryCover(null, null));
+            Assert.Null(BootstrapRevealCurtain.TryCover(null, null, () => true));
 
             using var owner = new Form();
             using var anchor = new Panel();
             owner.Controls.Add(anchor);
 
-            Assert.Null(BootstrapRevealCurtain.TryCover(owner, null));
-            Assert.Null(BootstrapRevealCurtain.TryCover(null, anchor));
+            Assert.Null(BootstrapRevealCurtain.TryCover(owner, null, () => true));
+            Assert.Null(BootstrapRevealCurtain.TryCover(null, anchor, () => true));
 
             // Uncreated handles and hidden owner must no-op without spawning a window.
-            Assert.Null(BootstrapRevealCurtain.TryCover(owner, anchor));
+            Assert.Null(BootstrapRevealCurtain.TryCover(owner, anchor, () => true));
 
             owner.Dispose();
-            Assert.Null(BootstrapRevealCurtain.TryCover(owner, anchor));
+            Assert.Null(BootstrapRevealCurtain.TryCover(owner, anchor, () => true));
         }
+
+        [Fact]
+        public void TryCover_ExternalUnknownOrRetiredSessionNeverCreatesCurtain() =>
+            R1UiAdapterTests.Sta(() =>
+            {
+                using var owner = new Form();
+                using var anchor = new Panel { Dock = DockStyle.Fill };
+                owner.Controls.Add(anchor);
+                owner.Show();
+                Assert.True(owner.IsHandleCreated);
+                Assert.True(anchor.IsHandleCreated);
+
+                // Owner geometry/visibility alone are not presentation permission.
+                Assert.Null(BootstrapRevealCurtain.TryCover(owner, anchor, () => false));
+                Assert.Null(BootstrapRevealCurtain.TryCover(owner, anchor, null));
+                Assert.Null(BootstrapRevealCurtain.TryCover(owner, anchor,
+                    () => throw new System.InvalidOperationException("retired session")));
+                Assert.Empty(owner.OwnedForms);
+            });
+
+        [Fact]
+        public void CurtainNoLongerInfersSessionFromFlashChildFocus()
+        {
+            const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.NonPublic
+                | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static
+                | System.Reflection.BindingFlags.Instance;
+            Assert.Null(typeof(BootstrapRevealCurtain).GetMethod("GetForegroundWindow", flags));
+            Assert.Null(typeof(BootstrapRevealCurtain).GetMethod("IsChild", flags));
+        }
+
+        [Fact]
+        public void ExistingCurtainRetiresOnLostPermissionWithoutActivationNotification() =>
+            R1UiAdapterTests.Sta(() =>
+            {
+                using var owner = new Form();
+                using var anchor = new Panel { Dock = DockStyle.Fill };
+                owner.Controls.Add(anchor);
+                owner.Show();
+                bool permitted = true;
+                int completed = 0;
+                // Construct the real lifecycle independently of the machine's animation setting.
+                var constructor = typeof(BootstrapRevealCurtain).GetConstructor(
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic,
+                    null, new[] { typeof(Form), typeof(Control), typeof(System.Func<bool>), typeof(System.Action) }, null);
+                using var curtain = (BootstrapRevealCurtain)constructor.Invoke(new object[] {
+                    owner, anchor, new System.Func<bool>(() => permitted), new System.Action(() => completed++) });
+                _ = curtain.Handle;
+                curtain.BeginFadeOut();
+                permitted = false;
+                // A geometry callback cannot re-raise a curtain after the session/attempt ends.
+                curtain.SyncBoundsAndOrder();
+                Assert.True(curtain.IsDisposed);
+                Assert.Equal(1, completed);
+                curtain.CancelAndDispose();
+                Assert.Equal(1, completed);
+                Assert.Empty(owner.OwnedForms);
+            });
     }
 }

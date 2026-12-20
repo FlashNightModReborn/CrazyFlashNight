@@ -48,9 +48,9 @@ namespace CF7Launcher.Tasks
                 if (!resume && (route == null || route.Count != 6 || route.Any(v => Text(v) == null || Text(v).Length > 64)))
                 { RejectAndRemember(call, "wastelandRecruitStart", instance, "invalid_route"); return; }
                 var loadout = parsed["loadout"] as JArray ?? new JArray();
-                var allowed = new HashSet<string>(new[] { "普通hp药剂", "普通mp药剂", "抗生素", "肾上腺素", "净化药剂", "砒霜" }, StringComparer.Ordinal);
+                var allowed = new HashSet<string>(new[] { "普通hp药剂", "普通mp药剂", "抗生素", "肾上腺素", "净化药剂" }, StringComparer.Ordinal);
                 var seen = new HashSet<string>(StringComparer.Ordinal);
-                if (!resume && (loadout.Count > 6 || loadout.Any(entry => entry is not JObject row
+                if (!resume && (loadout.Count > 5 || loadout.Any(entry => entry is not JObject row
                     || row.Properties().Count() != 2 || Text(row["name"]) == null || !allowed.Contains(Text(row["name"]))
                     || row["count"]?.Type != JTokenType.Integer || row.Value<int>("count") < 0 || row.Value<int>("count") > 5
                     || !seen.Add(Text(row["name"])))))
@@ -150,7 +150,7 @@ namespace CF7Launcher.Tasks
                 && Exact(payload, cmd == "commit" ? new[] {"v", "token", "kind", "target"} : new[] {"v", "token"})
                 && payload["v"]?.Type == JTokenType.Integer && payload.Value<int>("v") == 1 && Token(payload["token"])
                 && (cmd != "commit"
-                    || (kind == "play" && target == "lee-trial")
+                    || (kind == "play" && (target == "lee-trial" || target == "cowboy-test"))
                     || (kind == "settle" && SaveSlotKey.IsValidExisting(target)
                         && target.StartsWith("bookrun_", StringComparison.Ordinal)));
         }
@@ -505,7 +505,7 @@ namespace CF7Launcher.Tasks
                         : Text(message["bookId"]) == request.Target && (request.Target != "cf6-sting" || message["routeId"] == null || Text(message["routeId"]) == "historical");
                 if (state && message["lastTrialRecord"]?.Type != JTokenType.Null && message["lastTrialRecord"] != null)
                     state = message["lastTrialRecord"] is JObject trialRecord
-                        && Text(trialRecord["bookId"]) == "lee-trial" && ValidResult(trialRecord, false);
+                        && (Text(trialRecord["bookId"]) == "lee-trial" || Text(trialRecord["bookId"]) == "cowboy-test") && ValidResult(trialRecord, false);
                 if (state && message["records"] != null) state = ValidRecords(message["records"] as JObject);
                 if (state && message["cf6Records"] != null) state = ValidCf6Records(message["cf6Records"] as JObject);
                 if (state && message["cf6Type61Records"] != null) state = ValidCf6Records(message["cf6Type61Records"] as JObject);
@@ -601,7 +601,7 @@ namespace CF7Launcher.Tasks
                 if(admission!=null && admission.Context.Slot==slot && admission.Owner==owner)return admission;
             return null;
         }
-        private static bool IsPlayableBook(string bookId) => bookId == "repair-campus" || bookId == "lee-trial" || bookId == "cf6-sting" || bookId == "wasteland-recruit";
+        private static bool IsPlayableBook(string bookId) => bookId == "repair-campus" || bookId == "lee-trial" || bookId == "cowboy-test" || bookId == "cf6-sting" || bookId == "wasteland-recruit";
         private static bool IsPlayableTarget(string target) => IsPlayableBook(target) || target == "cf6-sting.type61";
         private static bool IsCf6Route(string route) => route == "historical" || route == "type61";
         private static bool BoundedInteger(JToken value, long maximum)
@@ -612,7 +612,7 @@ namespace CF7Launcher.Tasks
             return Text(result["runId"]) is string run && SaveSlotKey.IsValidExisting(run)
                 && IsPlayableBook(Text(result["bookId"]))
                 && (Text(result["bookId"]) != "cf6-sting" || BoundedInteger(result["sp"], 0))
-                && (Text(result["bookId"]) != "lee-trial" || BoundedInteger(result["sp"], 0)
+                && ((Text(result["bookId"]) != "lee-trial" && Text(result["bookId"]) != "cowboy-test") || BoundedInteger(result["sp"], 0)
                     && result["debug"]?.Type == JTokenType.Boolean && result.Value<bool>("debug")
                     && (Text(result["reason"]) == "debug" || pending && Text(result["reason"]) == "pending"))
                 && new[] { "victory", "failure", "defeat", "retreat", "abandoned" }.Contains(Text(result["outcome"]))

@@ -205,7 +205,7 @@ class org.flashNight.arki.merc.ArenaPanelService {
         var mercLevel:Number = Number(merc[0]);
         var mercName:String = String(merc[1]);
         var mercId:String = String(merc[2]);
-        var defaultEquipLevel:Number = DressupInitializer.getEquipmentDefaultLevel(mercLevel, mercName);
+        var defaultEquipLevel:Number = DressupInitializer.getEquipmentDefaultLevel(mercLevel, merc[11]);
 
         var equips:Array = [];
         for (var slot:Number = 6; slot <= 16; slot++) {

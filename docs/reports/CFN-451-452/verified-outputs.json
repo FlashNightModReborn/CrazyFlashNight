@@ -1,0 +1,455 @@
+{
+  "integrationParent": "0b500d2b0d5e935226f138ba0822f6de679de920",
+  "originalCandidate": "2970e7da775ad6d268e57a7c13bd5d2f45606e77",
+  "asLoader": {
+    "resident": {
+      "path": "scripts/asLoader.swf",
+      "sha256": "f3760794ed371eff57b7bb48f5a259121c72cb0a61c14473363bc3657c66d641",
+      "compilerErrors": 0,
+      "compilerWarnings": 0,
+      "retry32K": 0,
+      "buildKey": "71127b9838626a7d4b29a2fccb8183d620d520914d790ee4d5cb21092f16b039",
+      "compilerSha256": "6d64657e843cfa06c243b6b51f8732c1b5910ebd29940aa7f6f9342b38034fd3",
+      "outputSha256": "a8babb3cce6663990da3d304e940faa438421a8029fd1401e6495b109fc267f0"
+    },
+    "shared": {
+      "path": "scripts/asLoaderShared.swf",
+      "sha256": "ae336ca78e61acfe5e31a06da2c155f24824838d2bf9ad2ace41908c5a5bf802",
+      "compilerErrors": 0,
+      "compilerWarnings": 0,
+      "retry32K": 0,
+      "buildKey": "68a594f3ffc84123e3368067fbc5ddced42c08765dfc77a929f71d1cbf47c964",
+      "compilerSha256": "6d64657e843cfa06c243b6b51f8732c1b5910ebd29940aa7f6f9342b38034fd3",
+      "outputSha256": "af5a9995a7f67cdaf6feb3827f0d462fa76cfeacc5ac50ac9044bc942f8d491d"
+    },
+    "boot": {
+      "path": "scripts/asLoaderLogic.swf",
+      "sha256": "d6529175a6a4eb0f980345dae07e387f81bcf1c0eedcc43860bf7d2948dab3e4",
+      "compilerErrors": 0,
+      "compilerWarnings": 0,
+      "retry32K": 0,
+      "buildKey": "4d00e06f0b5455ac7f810491435df09fc083d985246d5ff55648fdb465c4a846",
+      "compilerSha256": "6d64657e843cfa06c243b6b51f8732c1b5910ebd29940aa7f6f9342b38034fd3",
+      "outputSha256": "6867084b97b93fcdf517bcae6278e00fbe6abd19edd781d24b0a6eaadc9a9ca2"
+    }
+  },
+  "classAudit": {
+    "files": 823,
+    "closureChecked": true,
+    "loaderClasses": 829,
+    "errors": [],
+    "policy": "single-ownership"
+  },
+  "artChecks": {
+    "files": 33,
+    "compilerErrors": 0,
+    "compilerWarnings": 0,
+    "comparedWith": "0b500d2b0d5e935226f138ba0822f6de679de920",
+    "checks": [
+      "fresh publish",
+      "input SHA-256",
+      "SWF SHA-256",
+      "export and import name sets",
+      "DefineFont2/3/4 body hashes excluding IDs",
+      "DefineText/DefineText2/DefineEditText body hashes excluding IDs",
+      "shape counts"
+    ],
+    "bridgeStringOccurrences": 296,
+    "handoffStringOccurrences": 6,
+    "textTags": 493
+  },
+  "art": [
+    {
+      "output": "flashswf/arts/new/3XD做的npc.swf",
+      "sha256": "a57d6db6326ecff344cc2083dc89b393fe9a89bd66104af8e232dc0a94a2c19b",
+      "calls": 3,
+      "handoffs": 0,
+      "exports": 19,
+      "textCount": 38,
+      "compilerSha256": "6d64657e843cfa06c243b6b51f8732c1b5910ebd29940aa7f6f9342b38034fd3",
+      "outputSha256": "fc0ca65f643513f9a3a082152fb0d3a00706d18efd47b41f7fcf6e003479a5c5"
+    },
+    {
+      "output": "flashswf/arts/new/Codex光头保安素材.swf",
+      "sha256": "590ce5b0298507462c4f24fda0e6fba6ab865a1cd890f1695f40e2eaa251cfeb",
+      "calls": 0,
+      "handoffs": 2,
+      "exports": 3,
+      "textCount": 4,
+      "compilerSha256": "6d64657e843cfa06c243b6b51f8732c1b5910ebd29940aa7f6f9342b38034fd3",
+      "outputSha256": "de98668f678201998ca7a41f5ff6742da4858a617d3a8390ffe8014883a37a73"
+    },
+    {
+      "output": "flashswf/arts/new/Codex老头素材.swf",
+      "sha256": "fe7b508443f41b51cc192bef2e23f698595599503a5738f0a7292bd085f98980",
+      "calls": 0,
+      "handoffs": 1,
+      "exports": 4,
+      "textCount": 4,
+      "compilerSha256": "6d64657e843cfa06c243b6b51f8732c1b5910ebd29940aa7f6f9342b38034fd3",
+      "outputSha256": "a59cf02ed553b18c5ef5080fe9ed0c188ce911876c7b581a6d43c9449b7d23ee"
+    },
+    {
+      "output": "flashswf/arts/new/伊恩的素材.swf",
+      "sha256": "78a84ef2abbe5d811deda321f65b23b5175a1ffabd1f26d3dae7d5fa2e0c15ec",
+      "calls": 2,
+      "handoffs": 0,
+      "exports": 171,
+      "textCount": 21,
+      "compilerSha256": "6d64657e843cfa06c243b6b51f8732c1b5910ebd29940aa7f6f9342b38034fd3",
+      "outputSha256": "adfb75afca00e2a05c3f2737fc9250263fcb7cfe0fe15455fae72d2738129984"
+    },
+    {
+      "output": "flashswf/arts/new/偷吃屑鱼坟头贡品.swf",
+      "sha256": "1c2221de1f7f6c7ee1ad82cac5558da52c31b96cf526d2750d667560cec3ed16",
+      "calls": 8,
+      "handoffs": 0,
+      "exports": 155,
+      "textCount": 15,
+      "compilerSha256": "6d64657e843cfa06c243b6b51f8732c1b5910ebd29940aa7f6f9342b38034fd3",
+      "outputSha256": "bbe6da4fa62721f761cf9c198fb5c218242208b5b10fa1ce27bfdc565587dc97",
+      "stagedEntry": "tmp/c451/04/偷吃屑鱼坟头贡品.xfl",
+      "fontAliases": {}
+    },
+    {
+      "output": "flashswf/arts/new/公共素材位0.swf",
+      "sha256": "f6fae89b4383b1feb5a5e5062c40f2175fe46f57c9e60cfd864f7a6098351f70",
+      "calls": 55,
+      "handoffs": 0,
+      "exports": 78,
+      "textCount": 43,
+      "compilerSha256": "6d64657e843cfa06c243b6b51f8732c1b5910ebd29940aa7f6f9342b38034fd3",
+      "outputSha256": "9caa1edafeabf9bbe6f7407ecee15a3f5438e99f862d60f3f12fcedddcd95ca3"
+    },
+    {
+      "output": "flashswf/arts/new/军阀新人物合集.swf",
+      "sha256": "54a779b6f5671af49a73d733f1e83e70abd6287c520397494ee801eec4bb6cbe",
+      "calls": 1,
+      "handoffs": 0,
+      "exports": 6,
+      "textCount": 4,
+      "compilerSha256": "6d64657e843cfa06c243b6b51f8732c1b5910ebd29940aa7f6f9342b38034fd3",
+      "outputSha256": "8f9e1498e4cb0a912c0c994f39cd79da9f05e94b0d80f34822480cfba7467eff",
+      "stagedEntry": "tmp/c451/06/军阀新人物合集.xfl",
+      "fontAliases": {}
+    },
+    {
+      "output": "flashswf/arts/new/原体融合生物.swf",
+      "sha256": "80356c9f7544c106a5e9948456540fb71c6317b62eeb4a781f67822992588ce7",
+      "calls": 8,
+      "handoffs": 0,
+      "exports": 241,
+      "textCount": 48,
+      "compilerSha256": "6d64657e843cfa06c243b6b51f8732c1b5910ebd29940aa7f6f9342b38034fd3",
+      "outputSha256": "9c347f099210dcf1e072422d7889b412342fb9f4b75a7eaca18a42084fd27be7",
+      "stagedEntry": "tmp/c451/07/原体融合生物.xfl",
+      "fontAliases": {
+        "AlteDIN1451Mittelschriftgepraegt": "ArialMT",
+        "BerlinSansFB-Reg": "ArialMT",
+        "FranklinGothic-DemiCond": "ArialMT"
+      }
+    },
+    {
+      "output": "flashswf/arts/new/小绿人人物文件.swf",
+      "sha256": "c6c21f6e9d6cc58b46641f35760ff4d6935d0d269c618f2215b30305b7710326",
+      "calls": 2,
+      "handoffs": 0,
+      "exports": 2,
+      "textCount": 21,
+      "compilerSha256": "6d64657e843cfa06c243b6b51f8732c1b5910ebd29940aa7f6f9342b38034fd3",
+      "outputSha256": "df59644c3bf698312177f86e521975f74b8e9218bd8eb8f47088ff6eb97f5a12"
+    },
+    {
+      "output": "flashswf/arts/new/尾上世莉架.swf",
+      "sha256": "eca55e48bde53dff5bbf979de0a7c4fc94be2e21532b41e9c63a864c8f9788a1",
+      "calls": 2,
+      "handoffs": 0,
+      "exports": 11,
+      "textCount": 10,
+      "compilerSha256": "6d64657e843cfa06c243b6b51f8732c1b5910ebd29940aa7f6f9342b38034fd3",
+      "outputSha256": "3d36b69b40d33f65cceb3596b7e864c342a3ca96a14e6412b4d3a490efa9820e"
+    },
+    {
+      "output": "flashswf/arts/new/彩蛋支线.swf",
+      "sha256": "70acb95911c983d94c8c638aae6653ae01728646871cbfd2244ca95509b22c9f",
+      "calls": 4,
+      "handoffs": 0,
+      "exports": 6,
+      "textCount": 8,
+      "compilerSha256": "6d64657e843cfa06c243b6b51f8732c1b5910ebd29940aa7f6f9342b38034fd3",
+      "outputSha256": "dfc6c8955882066dabb01582ad0328df29c418f59d4fd4faeb899ece12466d51"
+    },
+    {
+      "output": "flashswf/arts/new/拼命之王.swf",
+      "sha256": "034cf6232949b207b8ea1539c967bc2942ab69c9875465a09b189afc64a31ab7",
+      "calls": 2,
+      "handoffs": 0,
+      "exports": 5,
+      "textCount": 14,
+      "compilerSha256": "6d64657e843cfa06c243b6b51f8732c1b5910ebd29940aa7f6f9342b38034fd3",
+      "outputSha256": "c360b95e2fb605718b6aba932181dc802b9c692a0881d2e3bdfc921560a16cf0"
+    },
+    {
+      "output": "flashswf/arts/new/柜员女僵尸.swf",
+      "sha256": "740493b5ef0ffb984dd877098e9fd6869a7a3c8d0d9d7fae1973db39501a6f35",
+      "calls": 1,
+      "handoffs": 0,
+      "exports": 1,
+      "textCount": 4,
+      "compilerSha256": "6d64657e843cfa06c243b6b51f8732c1b5910ebd29940aa7f6f9342b38034fd3",
+      "outputSha256": "957343ed8a6b54ca700d00afc291cf39d60e6076b9445c3a6d793b3f215676ac"
+    },
+    {
+      "output": "flashswf/arts/new/武装JK.swf",
+      "sha256": "a0ef913d4811c27c464717b711ff36726be69996fe105a851be54d3396fa7b86",
+      "calls": 3,
+      "handoffs": 0,
+      "exports": 10,
+      "textCount": 4,
+      "compilerSha256": "6d64657e843cfa06c243b6b51f8732c1b5910ebd29940aa7f6f9342b38034fd3",
+      "outputSha256": "24800609d0024c9fc2f1c65aeb643f514149ad34f67c8e38e384181d3f706f74"
+    },
+    {
+      "output": "flashswf/arts/new/漆黑噤默.swf",
+      "sha256": "4c8205ceaaf20818d55a738fdd1afa6e76aee6f8b0f6ab2cd69cb1378bfa8f8f",
+      "calls": 2,
+      "handoffs": 0,
+      "exports": 8,
+      "textCount": 10,
+      "compilerSha256": "6d64657e843cfa06c243b6b51f8732c1b5910ebd29940aa7f6f9342b38034fd3",
+      "outputSha256": "c55ace6d60a394004d28acb17eed24b15ff49c3dfe154a4a3992f0881d5f968a"
+    },
+    {
+      "output": "flashswf/arts/new/素材库-下水道怪物.swf",
+      "sha256": "eb592a8b765590f311efd126829dc8bf4e08281bb987e60015f0d42d2d2623fb",
+      "calls": 3,
+      "handoffs": 0,
+      "exports": 10,
+      "textCount": 17,
+      "compilerSha256": "6d64657e843cfa06c243b6b51f8732c1b5910ebd29940aa7f6f9342b38034fd3",
+      "outputSha256": "66778318f9babe677312a650690dee12e1f584c68e5c4b3f10143277c327b7b1"
+    },
+    {
+      "output": "flashswf/arts/new/素材库-牛仔支线.swf",
+      "sha256": "7e65123c1bafe5f76746903c84b1a5c07926037a745502b9ed5e19343974125e",
+      "calls": 4,
+      "handoffs": 0,
+      "exports": 7,
+      "textCount": 11,
+      "compilerSha256": "6d64657e843cfa06c243b6b51f8732c1b5910ebd29940aa7f6f9342b38034fd3",
+      "outputSha256": "4e5e7e329e28ae1081790c063a5f89245d596d6c03bd4be7a8097c8f882227ca",
+      "stagedEntry": "tmp/c451/16/素材库-牛仔支线.xfl",
+      "fontAliases": {},
+      "adjacentInclude": {
+        "path": "flashswf/arts/new/cowboy_utils/CowboyLongGunPoseData.as",
+        "sha256": "473c286f1bd6f7bb8caeb4a0c2f94f87311907a1fb0827a8531d66430f3034c7"
+      }
+    },
+    {
+      "output": "flashswf/arts/new/素材库-诺亚新敌人.swf",
+      "sha256": "995d2dc80aa1a6d13acfe4ce713fb62cd3a0439dc1390caa850718a72bf4bc2b",
+      "calls": 1,
+      "handoffs": 0,
+      "exports": 16,
+      "textCount": 9,
+      "compilerSha256": "6d64657e843cfa06c243b6b51f8732c1b5910ebd29940aa7f6f9342b38034fd3",
+      "outputSha256": "ecc304b00cb331cf8894a553bd0e48a92bcd392693b4f4a31d31a644648a845b",
+      "stagedEntry": "tmp/c451/17/素材库-诺亚新敌人.xfl",
+      "fontAliases": {}
+    },
+    {
+      "output": "flashswf/arts/new/蓝环章鱼烧.swf",
+      "sha256": "da0c40d85fb2da40d5bb9b0a2a7ff8549f9218ef7c4e0ffb9fd7c1a3cc1a3fec",
+      "calls": 3,
+      "handoffs": 0,
+      "exports": 59,
+      "textCount": 9,
+      "compilerSha256": "6d64657e843cfa06c243b6b51f8732c1b5910ebd29940aa7f6f9342b38034fd3",
+      "outputSha256": "3c6be1ecfe3c069694eb953187315b3c2a5e9465f07d24de4b0bea70b1ca2328",
+      "stagedEntry": "tmp/c451/蓝环章鱼烧.fla",
+      "fontAliases": {
+        "VladimirScript": "ArialMT"
+      }
+    },
+    {
+      "output": "flashswf/arts/new/蛙型仿生僵尸.swf",
+      "sha256": "475eeb325feb2e9da7b851db1cdc79db3b4b21e5bbd089ce9dfe9a2e620f5ee5",
+      "calls": 1,
+      "handoffs": 0,
+      "exports": 1,
+      "textCount": 17,
+      "compilerSha256": "6d64657e843cfa06c243b6b51f8732c1b5910ebd29940aa7f6f9342b38034fd3",
+      "outputSha256": "aa9ded841e29de8d6f54738c8f974f959151c5a5d0476ce2418d7abe2dbff8e9"
+    },
+    {
+      "output": "flashswf/arts/new/诺亚军阀实验体.swf",
+      "sha256": "ae15bf3ddc4f3619da0cfa3e0dc4a3bcf12790742317e8937d8fd85807f4f6dd",
+      "calls": 3,
+      "handoffs": 0,
+      "exports": 4,
+      "textCount": 18,
+      "compilerSha256": "6d64657e843cfa06c243b6b51f8732c1b5910ebd29940aa7f6f9342b38034fd3",
+      "outputSha256": "e444ad0f4c9814ae0153eb08e26a0fa8ff70e8941e6da7d7e999bfe542b7ebfc",
+      "stagedEntry": "tmp/c451/诺亚军阀实验体.fla",
+      "fontAliases": {
+        "CKTKingKong": "ArialMT",
+        "SourceHanSerifSC-Heavy": "SourceHanSerifCN-Heavy"
+      },
+      "temporaryFont": {
+        "version": "1.001",
+        "sha256": "7597e804453b024cc541d020f226d2a6f3de4ba73bc72531f86ae0a2be15a40f",
+        "released": true
+      }
+    },
+    {
+      "output": "flashswf/arts/new/诺艾尔.swf",
+      "sha256": "844e64442bbd8676434f82040fd3f1a9731ce62da0b3e49571d4db057f5634da",
+      "calls": 2,
+      "handoffs": 0,
+      "exports": 1,
+      "textCount": 4,
+      "compilerSha256": "6d64657e843cfa06c243b6b51f8732c1b5910ebd29940aa7f6f9342b38034fd3",
+      "outputSha256": "8a7b9b8caf220f1d35a4b2adddaa63584af5668f2bced5ad3b3487097d3182aa"
+    },
+    {
+      "output": "flashswf/arts/new/闪三兄贵.swf",
+      "sha256": "c50828af68db01d7b49faeb4ffe4267ce449fe35d1d5e38c649451f33475ceac",
+      "calls": 16,
+      "handoffs": 0,
+      "exports": 5,
+      "textCount": 13,
+      "compilerSha256": "6d64657e843cfa06c243b6b51f8732c1b5910ebd29940aa7f6f9342b38034fd3",
+      "outputSha256": "cc246b68e8af6b249656c2bb29e47504011c67a4e1c00c8a9a7fa4616829d469"
+    },
+    {
+      "output": "flashswf/arts/new/阿特拉斯素材.swf",
+      "sha256": "30ab236f83f0d38e2a4b2c84d19853789f06ff5dba38fb70ae5c472c3907c606",
+      "calls": 7,
+      "handoffs": 0,
+      "exports": 55,
+      "textCount": 4,
+      "compilerSha256": "6d64657e843cfa06c243b6b51f8732c1b5910ebd29940aa7f6f9342b38034fd3",
+      "outputSha256": "946e7275d17bd4446f3ad7c375cabac22612e4235c5de1ccdc60297e3e7154e0"
+    },
+    {
+      "output": "flashswf/arts/new/魔神菲尼克斯.swf",
+      "sha256": "89e6c0206555cb92ae815052a4ad3834679ab39200dd1faea0eb87af86a6813a",
+      "calls": 58,
+      "handoffs": 0,
+      "exports": 25,
+      "textCount": 44,
+      "compilerSha256": "6d64657e843cfa06c243b6b51f8732c1b5910ebd29940aa7f6f9342b38034fd3",
+      "outputSha256": "14019134345a2ec1057e23b672ee9bbd87ff1e313af4474754ce4c82ac18afff"
+    },
+    {
+      "output": "flashswf/arts/new/魔神锡蒙利.swf",
+      "sha256": "7d6880893818c9ca32c2e239819e3af91afb2ca586ac503f50c8fc3694bfad43",
+      "calls": 26,
+      "handoffs": 0,
+      "exports": 17,
+      "textCount": 29,
+      "compilerSha256": "6d64657e843cfa06c243b6b51f8732c1b5910ebd29940aa7f6f9342b38034fd3",
+      "outputSha256": "d10f52b64feef9902f4741861a88468e73d376d79a52f754f5f38f947fab49e9"
+    },
+    {
+      "output": "flashswf/arts/new/魔神阿蒙.swf",
+      "sha256": "337460856feeba6adabde5408f0c7208217e7b458aecf1de5d52aa37747ba20b",
+      "calls": 10,
+      "handoffs": 0,
+      "exports": 16,
+      "textCount": 17,
+      "compilerSha256": "6d64657e843cfa06c243b6b51f8732c1b5910ebd29940aa7f6f9342b38034fd3",
+      "outputSha256": "406667de39daf3b1e730469544622bd54ccb140b649d01a795fba2f155e702dc"
+    },
+    {
+      "output": "flashswf/arts/new/鳄嘴兽人.swf",
+      "sha256": "69af94e40fe7d5d751d5bee7246bcb0e22c630e660698c67ad53448757e23667",
+      "calls": 1,
+      "handoffs": 0,
+      "exports": 2,
+      "textCount": 17,
+      "compilerSha256": "6d64657e843cfa06c243b6b51f8732c1b5910ebd29940aa7f6f9342b38034fd3",
+      "outputSha256": "2defe6653cca1d08b99ad9257ddd1adf9e0a5c5ca7d77cd2ee11abf3296b6939"
+    },
+    {
+      "output": "flashswf/arts/things3.swf",
+      "sha256": "c4193871ab66d85a4ec81da3768cd925ce7a1b608d96178b613358770c504fac",
+      "calls": 4,
+      "handoffs": 0,
+      "exports": 22,
+      "textCount": 4,
+      "compilerSha256": "6d64657e843cfa06c243b6b51f8732c1b5910ebd29940aa7f6f9342b38034fd3",
+      "outputSha256": "1c259153b3d6aeb5ace8bf8796f87717d08461141da3cab69c8326e391251783"
+    },
+    {
+      "output": "flashswf/arts/things4.swf",
+      "sha256": "8bcd376f98481e6e4c4d862a4fe6d9ed0d9371fcd3062f48d3728f6ac8c1ce88",
+      "calls": 14,
+      "handoffs": 1,
+      "exports": 19,
+      "textCount": 11,
+      "compilerSha256": "6d64657e843cfa06c243b6b51f8732c1b5910ebd29940aa7f6f9342b38034fd3",
+      "outputSha256": "4995df0bbc877e80ae750ca3fec83bb129742898802cf07c055a7a88db520292"
+    },
+    {
+      "output": "flashswf/arts/things5.swf",
+      "sha256": "4a5d490cd2433d655d9fe3a36aefe6b0590c64356e2b3621c591a6167ef39601",
+      "calls": 0,
+      "handoffs": 2,
+      "exports": 21,
+      "textCount": 8,
+      "compilerSha256": "6d64657e843cfa06c243b6b51f8732c1b5910ebd29940aa7f6f9342b38034fd3",
+      "outputSha256": "aee6386f02838ec9fdf6fb6162de91204e60ce9a094b15fed86a7b3454cc5fcd"
+    },
+    {
+      "output": "flashswf/arts/things6.swf",
+      "sha256": "fdb9c22b0a60c15069d6ba83425d8caa7fcfdb579b049f32fdef1f95b04ffc62",
+      "calls": 15,
+      "handoffs": 0,
+      "exports": 8,
+      "textCount": 8,
+      "compilerSha256": "6d64657e843cfa06c243b6b51f8732c1b5910ebd29940aa7f6f9342b38034fd3",
+      "outputSha256": "d3dad9424712e1e1746c8c5308b5fb0d520c3c9f9fb0cb84eee428b9e008cb3d"
+    },
+    {
+      "output": "flashswf/arts/things7.swf",
+      "sha256": "af78bfaab39cec0af870c19c3941909ecc902e90a66127c0ec09b9125ca7a34d",
+      "calls": 35,
+      "handoffs": 0,
+      "exports": 19,
+      "textCount": 5,
+      "compilerSha256": "6d64657e843cfa06c243b6b51f8732c1b5910ebd29940aa7f6f9342b38034fd3",
+      "outputSha256": "0e7725f1ad6babd4f0b6545ca727eeb4ec097ad48db8d1e73ee8027da033d66d"
+    }
+  ],
+  "stageXml": [
+    {
+      "path": "data/stages/副本任务/挑战混沌王.xml",
+      "sha256": "8c28815bda552d569604ceb8b5549664f258a6af47bbb3683ad1df91a4a03f3e"
+    },
+    {
+      "path": "data/stages/基地车库/堕落城保卫战.xml",
+      "sha256": "ef99538fe4f6780d3e9440680387f6bac181bb36b68839ae34a4042d77740278"
+    },
+    {
+      "path": "data/stages/基地车库/大学城周边.xml",
+      "sha256": "666e69fc56826b5ac65ef28e3e0cf7397d71b23f767bbf735d110d4263638bc3"
+    },
+    {
+      "path": "data/stages/基地车库/摇滚内战.xml",
+      "sha256": "3e689a0ea91c05c6047d44bc8b6e67ce5c80ab3d33e16a84bd474b57241f0b91"
+    },
+    {
+      "path": "data/stages/基地门口/贫民窟.xml",
+      "sha256": "6e57ec60f80a251205ed4de2d8b0557ba4dbcbc68a312493eebf35c8a6418101"
+    },
+    {
+      "path": "data/stages/沙漠虫洞/关口小道.xml",
+      "sha256": "118ade880dd78df4a6713cc32eb1a48bd539f37666f12e13e777c05021e8de54"
+    },
+    {
+      "path": "data/stages/试炼场深处/试炼场深处入口.xml",
+      "sha256": "e789de188eb1e25ba293d7a1204f41aff87c0eedc1580b30caf829a414f8363b"
+    }
+  ]
+}

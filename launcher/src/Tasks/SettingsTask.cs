@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.RegularExpressions;
 using CF7Launcher.Bus;
 using CF7Launcher.Config;
 using CF7Launcher.Guardian;
+using CF7Launcher.Save;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
@@ -216,7 +218,7 @@ namespace CF7Launcher.Tasks
                 return;
             }
             if(_authorityConfigured && !_backendV2 && (cmd is "apply" or "save" or "preview" or "reconcile")) {
-                RejectAndRemember(callId,cmd,requestedInstance,"settings_protocol_required");return;
+                RejectAndRemember(callId,cmd,requestedInstance,"protocol_mismatch");return;
             }
             if(_authorityConfigured && _backendV2 && (cmd is "snapshot" or "preview" or "apply" or "save" or "cancel" or "reconcile")) {
                 HandleAuthorityRequest(callId,cmd,requestedInstance,action,normalized,isWrite);
@@ -398,6 +400,8 @@ namespace CF7Launcher.Tasks
             double oldScale = _userPrefs.UiFontScale;
             string oldMap = _userPrefs.MapDisplayPreference;
             string oldHudMotionMode = _userPrefs.HudMotionMode;
+            string oldFire = _userPrefs.MouseFireMode, oldTurn = _userPrefs.MouseTurnMode;
+            bool oldSwap = _userPrefs.MouseSwap;
             string oldHitNumberMode = _userPrefs.HitNumberMode;
             int oldHitNumberWorldRowLimit = _userPrefs.HitNumberWorldRowLimit;
             var oldPerformance = _userPrefs.Performance;
@@ -421,6 +425,9 @@ namespace CF7Launcher.Tasks
                 _userPrefs.UiFontScale = oldScale;
                 _userPrefs.MapDisplayPreference = oldMap;
                 _userPrefs.HudMotionMode = oldHudMotionMode;
+                _userPrefs.MouseFireMode = oldFire;
+                _userPrefs.MouseTurnMode = oldTurn;
+                _userPrefs.MouseSwap = oldSwap;
                 _userPrefs.HitNumberMode = oldHitNumberMode;
                 _userPrefs.HitNumberWorldRowLimit = oldHitNumberWorldRowLimit;
                 _userPrefs.Performance = oldPerformance;
@@ -581,6 +588,25 @@ namespace CF7Launcher.Tasks
                     _userPrefs.MapDisplayPreference = map;
                     normalized = new JValue(map);
                     return true;
+                case "mouseFireMode":
+                    if (value?.Type != JTokenType.String) return false;
+                    string fire = value.Value<string>();
+                    if (fire != UserPrefs.NormalizeMouseFireMode(fire)) return false;
+                    _userPrefs.MouseFireMode = fire;
+                    normalized = new JValue(fire);
+                    return true;
+                case "mouseTurnMode":
+                    if (value?.Type != JTokenType.String) return false;
+                    string turn = value.Value<string>();
+                    if (turn != UserPrefs.NormalizeMouseTurnMode(turn)) return false;
+                    _userPrefs.MouseTurnMode = turn;
+                    normalized = new JValue(turn);
+                    return true;
+                case "mouseSwap":
+                    if (value?.Type != JTokenType.Boolean) return false;
+                    _userPrefs.MouseSwap = value.Value<bool>();
+                    normalized = new JValue(_userPrefs.MouseSwap);
+                    return true;
                 case "hudMotionMode":
                     if (value?.Type != JTokenType.String) return false;
                     var hudMode = value.Value<string>();
@@ -633,6 +659,9 @@ namespace CF7Launcher.Tasks
                 ["mapDisplayPreference"] =
                     UserPrefs.NormalizeMapDisplayPreference(_userPrefs.MapDisplayPreference),
                 ["hudMotionMode"] = UserPrefs.NormalizeHudMotionMode(_userPrefs.HudMotionMode),
+                ["mouseFireMode"] = UserPrefs.NormalizeMouseFireMode(_userPrefs.MouseFireMode),
+                ["mouseTurnMode"] = UserPrefs.NormalizeMouseTurnMode(_userPrefs.MouseTurnMode),
+                ["mouseSwap"] = _userPrefs.MouseSwap,
                 ["hitNumberMode"] =
                     UserPrefs.NormalizeHitNumberMode(_userPrefs.HitNumberMode),
                 ["hitNumberWorldRowLimit"] =
@@ -782,7 +811,11 @@ namespace CF7Launcher.Tasks
                 "开启昼夜系统", "暂停昼夜系统", "使用滤镜渲染", "立绘类型",
                 "jukeboxOverride", "jukeboxTrueRandom", "jukeboxPlayMode"
             };
+            bool hasGrowthPolicy = value?.Property("levelUpPolicy") != null;
+            if (hasGrowthPolicy) names = names.Concat(new[] { "levelUpPolicy" }).ToArray();
             if (!HasExactProperties(value, names)) return false;
+            if (hasGrowthPolicy && (value["levelUpPolicy"]?.Type != JTokenType.String
+                || !SettingsCanonicalSchema.LevelUpPolicies.Contains((string)value["levelUpPolicy"]))) return false;
             long global, bgm, performance, portrait;
             double zoom;
             string mode = value.Value<string>("jukeboxPlayMode");
@@ -1161,9 +1194,9 @@ namespace CF7Launcher.Tasks
                 pendingCall.WebCallId,
                 entry.WebCmd,
                 entry.PanelInstanceId,
-                reason == PanelPendingCallEndReason.Timeout
-                    ? "timeout"
-                    : "delivery_unknown");
+                entry.WebCmd=="snapshot"
+                    ? (reason==PanelPendingCallEndReason.Timeout ? "read_timeout" : "read_failed")
+                    : reason == PanelPendingCallEndReason.Timeout ? "timeout" : "delivery_unknown");
             if ((reason == PanelPendingCallEndReason.Timeout
                     || reason == PanelPendingCallEndReason.DeliveryUnknown)
                 && IsReconcileRequiredWrite(entry))

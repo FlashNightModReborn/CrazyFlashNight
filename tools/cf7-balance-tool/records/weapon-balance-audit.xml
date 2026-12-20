@@ -24967,7 +24967,7 @@
       <status>unresolved</status>
       <displayEligible>false</displayEligible>
       <inputDigest>fnv1a32:d22a70dd</inputDigest>
-      <sourceDigest>sha256:481d774952903d973551a24c281431cbcac0f23c38819ee939b093f4bf9246de</sourceDigest>
+      <sourceDigest>sha256:f7edd645b82e7f159c48a96d9e6635dcb71f45242d35af674ccb0a8caed41ef3</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.gold-standard</code>
@@ -26401,13 +26401,13 @@
       <damageType>1</damageType>
       <shotgun>1</shotgun>
       <magPrice>1000</magPrice>
-      <weightLayers>0</weightLayers>
+      <weightLayers>1</weightLayers>
       <category>2</category>
       <formula>1</formula>
       <status>confirmed</status>
       <displayEligible>true</displayEligible>
-      <inputDigest>fnv1a32:fa797687</inputDigest>
-      <sourceDigest>sha256:bc7acb2a2e6e8abd451a612cf64293ce339220305b03a9e5b7092768565254cd</sourceDigest>
+      <inputDigest>fnv1a32:e432f20c</inputDigest>
+      <sourceDigest>sha256:b948665d640d41c36552ab8e71d66f3e3228e8f10013d17127ff35812442d552</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.gold-standard</code>
@@ -26420,12 +26420,6 @@
           <delta>1</delta>
           <ruleRef>WBR-WL-013</ruleRef>
           <evidenceRef>data/items/武器_长枪_狙击步枪.xml#item=Sniper/data</evidenceRef>
-        </entry>
-        <entry>
-          <code>mechanic.early-unlock</code>
-          <delta>-1</delta>
-          <ruleRef>WBR-WL-008</ruleRef>
-          <evidenceRef>data/items/武器_长枪_狙击步枪.xml#item=Sniper/data;level=21</evidenceRef>
         </entry>
       </budgetBreakdown>
       <ruleRefs>
@@ -26472,7 +26466,7 @@
         <ref>
           <id>WBR-FIRE-002</id>
           <target>mechanic.fireMode</target>
-          <evidenceRef>data/items/武器_长枪_狙击步枪.xml#item=Sniper/data;singleshoot=true;interval=400;capacity=8</evidenceRef>
+          <evidenceRef>data/items/武器_长枪_狙击步枪.xml#item=Sniper/data;singleshoot=true;interval=500;capacity=8</evidenceRef>
         </ref>
         <ref>
           <id>WBR-CAP-002</id>
@@ -26515,8 +26509,8 @@
       <formula>1</formula>
       <status>confirmed</status>
       <displayEligible>true</displayEligible>
-      <inputDigest>fnv1a32:bcf37d80</inputDigest>
-      <sourceDigest>sha256:45925e96d9edab34e4744f2c1bed1308266fd927f05743f6c3029135ae9190d9</sourceDigest>
+      <inputDigest>fnv1a32:02cf5a69</inputDigest>
+      <sourceDigest>sha256:5ed77276ecb4cee4e1ce086f846198caa53e857fd5e44b0e5d3aca52c3890026</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.gold-standard</code>
@@ -26587,7 +26581,7 @@
         <ref>
           <id>WBR-FIRE-002</id>
           <target>mechanic.fireMode</target>
-          <evidenceRef>data/items/武器_长枪_狙击步枪.xml#item=Sniper/data_claw;singleshoot=true;interval=400;capacity=8</evidenceRef>
+          <evidenceRef>data/items/武器_长枪_狙击步枪.xml#item=Sniper/data_claw;singleshoot=true;interval=500;capacity=8</evidenceRef>
         </ref>
         <ref>
           <id>WBR-CAP-002</id>
@@ -26625,13 +26619,13 @@
       <damageType>2</damageType>
       <shotgun>1</shotgun>
       <magPrice>8000</magPrice>
-      <weightLayers>1</weightLayers>
+      <weightLayers>2</weightLayers>
       <category>2</category>
       <formula>1</formula>
       <status>confirmed</status>
       <displayEligible>true</displayEligible>
-      <inputDigest>fnv1a32:403034fd</inputDigest>
-      <sourceDigest>sha256:e0fb831ed5b7b3feff66c9bb02f222d20c0be723bf19ba6a159ade0dcf1c1b44</sourceDigest>
+      <inputDigest>fnv1a32:785a13c2</inputDigest>
+      <sourceDigest>sha256:4d0cec79a02f5bcd43feec7dbf67dddffefc8cd2813616bc027f9fc8580d5950</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.gold-standard</code>
@@ -26650,12 +26644,6 @@
           <delta>1</delta>
           <ruleRef>WBR-WL-013</ruleRef>
           <evidenceRef>data/items/武器_长枪_狙击步枪.xml#item=Sniper/data_fire</evidenceRef>
-        </entry>
-        <entry>
-          <code>mechanic.early-unlock</code>
-          <delta>-1</delta>
-          <ruleRef>WBR-WL-008</ruleRef>
-          <evidenceRef>data/items/武器_长枪_狙击步枪.xml#item=Sniper/data_fire;level=41</evidenceRef>
         </entry>
       </budgetBreakdown>
       <ruleRefs>
@@ -26702,7 +26690,7 @@
         <ref>
           <id>WBR-FIRE-002</id>
           <target>mechanic.fireMode</target>
-          <evidenceRef>data/items/武器_长枪_狙击步枪.xml#item=Sniper/data_fire;singleshoot=true;interval=400;capacity=8</evidenceRef>
+          <evidenceRef>data/items/武器_长枪_狙击步枪.xml#item=Sniper/data_fire;singleshoot=true;interval=500;capacity=8</evidenceRef>
         </ref>
         <ref>
           <id>WBR-CAP-002</id>
@@ -26740,13 +26728,13 @@
       <damageType>2</damageType>
       <shotgun>1</shotgun>
       <magPrice>8000</magPrice>
-      <weightLayers>1</weightLayers>
+      <weightLayers>2</weightLayers>
       <category>2</category>
       <formula>1</formula>
       <status>confirmed</status>
       <displayEligible>true</displayEligible>
-      <inputDigest>fnv1a32:fda2b705</inputDigest>
-      <sourceDigest>sha256:22084ca14fe2d3035583a2f875ac6700a4abba91f9585bd2df96efa4b864790c</sourceDigest>
+      <inputDigest>fnv1a32:ff7c4bea</inputDigest>
+      <sourceDigest>sha256:61e3aa8cdc5066bb580e79298709497b466ac26d97d23cfc2d3a02465b691664</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.gold-standard</code>
@@ -26765,12 +26753,6 @@
           <delta>1</delta>
           <ruleRef>WBR-WL-013</ruleRef>
           <evidenceRef>data/items/武器_长枪_狙击步枪.xml#item=Sniper/data_ice</evidenceRef>
-        </entry>
-        <entry>
-          <code>mechanic.early-unlock</code>
-          <delta>-1</delta>
-          <ruleRef>WBR-WL-008</ruleRef>
-          <evidenceRef>data/items/武器_长枪_狙击步枪.xml#item=Sniper/data_ice;level=41</evidenceRef>
         </entry>
       </budgetBreakdown>
       <ruleRefs>
@@ -26817,7 +26799,7 @@
         <ref>
           <id>WBR-FIRE-002</id>
           <target>mechanic.fireMode</target>
-          <evidenceRef>data/items/武器_长枪_狙击步枪.xml#item=Sniper/data_ice;singleshoot=true;interval=400;capacity=8</evidenceRef>
+          <evidenceRef>data/items/武器_长枪_狙击步枪.xml#item=Sniper/data_ice;singleshoot=true;interval=500;capacity=8</evidenceRef>
         </ref>
         <ref>
           <id>WBR-CAP-002</id>
@@ -38134,10 +38116,10 @@
       <weightLayers>3</weightLayers>
       <category>1.5</category>
       <formula>1</formula>
-      <status>unresolved</status>
-      <displayEligible>false</displayEligible>
-      <inputDigest>fnv1a32:26b88c20</inputDigest>
-      <sourceDigest>sha256:3807a3a5657c345f090cbaf529964e4dd82bf2594e9495bd19dd856dda80466f</sourceDigest>
+      <status>confirmed</status>
+      <displayEligible>true</displayEligible>
+      <inputDigest>fnv1a32:2661483a</inputDigest>
+      <sourceDigest>sha256:05b026b0fe558b3216c931fbad2afab726410420d3aabb465cf2bfbfa1a12617</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.gold-standard</code>
@@ -38149,7 +38131,7 @@
           <code>mechanic.mg-capacity</code>
           <delta>3</delta>
           <ruleRef>WBR-WL-007</ruleRef>
-          <evidenceRef>data/items/武器_长枪_压制机枪.xml#item=混沌使者/data;capacity=60;split=5;effective=300&gt;=125</evidenceRef>
+          <evidenceRef>data/items/武器_长枪_压制机枪.xml#item=混沌使者/data;capacity=40;split=5;effective=200&gt;=125</evidenceRef>
         </entry>
       </budgetBreakdown>
       <ruleRefs>
@@ -38181,7 +38163,7 @@
         <ref>
           <id>WBR-WL-007</id>
           <target>input.weightLayers</target>
-          <evidenceRef>data/items/武器_长枪_压制机枪.xml#item=混沌使者/data;capacity=60;split=5;有效发数=300</evidenceRef>
+          <evidenceRef>data/items/武器_长枪_压制机枪.xml#item=混沌使者/data;capacity=40;split=5;有效发数=200</evidenceRef>
         </ref>
         <ref>
           <id>WBR-CAT-002</id>
@@ -38209,12 +38191,12 @@
           <evidenceRef>tools/cf7-balance-tool/docs/weapon-balance-rulebook.md#WBR-DPS-002</evidenceRef>
         </ref>
         <ref>
-          <id>WBR-TRIAGE-002</id>
+          <id>WBR-TRIAGE-001</id>
           <target>audit.status</target>
-          <evidenceRef>tools/cf7-balance-tool/docs/weapon-balance-rulebook.md#WBR-TRIAGE-002</evidenceRef>
+          <evidenceRef>tools/cf7-balance-tool/docs/weapon-balance-rulebook.md#WBR-TRIAGE-001</evidenceRef>
         </ref>
       </ruleRefs>
-      <note>55级压制机枪。avgDPS=63560.82 vs weightedDPS=33205.01（cat=1.5,WL=3[大容量机枪3层],damageType=1,shotgun=7.2,pierce=1），残差+91.42%远超±5%门槛，按WBR-DPS-002/WBR-TRIAGE-002转黄待人工裁定。price=1317888取公式金币价（55×3900×1.6^3×1.5）。炮塔战技与连射精度递增、换弹负担等生命周期机制未量化；获取路径为Pig商店金币购买（测试期）。</note>
+      <note>55级压制机枪。power=240，interval=177（显示射速5.6/s），capacity=40、split=5（有效发数200），avgDPS=41164.60 vs weightedDPS=41246.97（cat=1.5,WL=3[大容量机枪3层],damageType=1,shotgun=7.2,pierce=1,magPrice=1000），残差-0.20%在±5%内，按WBR-DPS-002/WBR-TRIAGE-001判绿confirmed（displayEligible=true）。price=1317888取公式金币价（55×3900×1.6^3×1.5）。炮塔战技与连射精度递增、换弹负担等生命周期机制未量化；获取路径为Pig商店金币购买（测试期）。</note>
     </record>
     <record>
       <auditRef>weapon:王国毁灭者:data</auditRef>
@@ -38228,10 +38210,10 @@
       <weightLayers>0</weightLayers>
       <category>1.5</category>
       <formula>1</formula>
-      <status>unresolved</status>
-      <displayEligible>false</displayEligible>
-      <inputDigest>fnv1a32:0a450853</inputDigest>
-      <sourceDigest>sha256:2f81712d4d5ed1f0956e7b6498634ad95ff045952ecba8d55a3e3dd2f680ce91</sourceDigest>
+      <status>confirmed</status>
+      <displayEligible>true</displayEligible>
+      <inputDigest>fnv1a32:4f2a23bb</inputDigest>
+      <sourceDigest>sha256:e0838edee2cb099d3cf246170b54f2fc827e2c0f19aee040cc39fc688d8490dd</sourceDigest>
       <budgetBreakdown>
         <entry>
           <code>acquisition.gold-standard</code>
@@ -38322,12 +38304,12 @@
           <evidenceRef>tools/cf7-balance-tool/docs/weapon-balance-rulebook.md#WBR-DPS-002</evidenceRef>
         </ref>
         <ref>
-          <id>WBR-TRIAGE-002</id>
+          <id>WBR-TRIAGE-001</id>
           <target>audit.status</target>
-          <evidenceRef>tools/cf7-balance-tool/docs/weapon-balance-rulebook.md#WBR-TRIAGE-002</evidenceRef>
+          <evidenceRef>tools/cf7-balance-tool/docs/weapon-balance-rulebook.md#WBR-TRIAGE-001</evidenceRef>
         </ref>
       </ruleRefs>
-      <note>50级发射器。伤害属性「冲」沿用FSC7先例：damagetype=魔法, magictype=冲→damageType=2；avgDPS=34667.38 vs weightedDPS=24663.18（cat=1.5,WL=0,shotgun=4,pierce=1），残差+40.56%超出±5%，按WBR-DPS-002/WBR-TRIAGE-002转黄待人工裁定。price=468000取公式金币价（50×3900×1.6^1×1.5）。炮塔战技与半自动/换弹节奏未量化；获取路径为Pig商店金币购买（测试期）。</note>
+      <note>50级发射器。power=4200，interval=1000，capacity=1，singleshoot=true；伤害属性「冲」沿用FSC7先例：damagetype=魔法, magictype=冲→damageType=2；avgDPS=25214.25 vs weightedDPS=24779.96（cat=1.5,WL=0,shotgun=4,pierce=1,magPrice=5000），残差+1.75%在±5%内，按WBR-DPS-002/WBR-TRIAGE-001判绿confirmed（displayEligible=true）。price=468000取公式金币价（50×3900×1.6^1×1.5）。炮塔战技与半自动/换弹节奏未量化；获取路径为Pig商店金币购买（测试期）。</note>
     </record>
     <record>
       <auditRef>weapon:法外狂徒:data</auditRef>

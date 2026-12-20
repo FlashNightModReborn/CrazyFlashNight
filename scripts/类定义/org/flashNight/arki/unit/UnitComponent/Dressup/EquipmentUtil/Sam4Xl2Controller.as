@@ -1,75 +1,62 @@
 ﻿import org.flashNight.arki.unit.Action.Shoot.WeaponAmmoRuntime;
+import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding;
+import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.EquipmentFireIntent;
 import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.KeyEdgeTrigger;
+import org.flashNight.arki.render.Sam4DeathRayVisual;
+import org.flashNight.neur.ScheduleTimer.EnhancedCooldownWheel;
 
-/**
- * 2026-12-13 运行时补丁（源码侧备忘，勿删）：
- * 线上 asLoaderLogic.swf 里有一段 MTASC 注入的补丁 CfxXl2Patch，它包装本类的 init()，并在每个
- * 实例的 fire 外层做四件事，重编源码模块（publish-asloader-modules.ps1）会把这些行为一起丢掉：
- *   1. 双枪管轮流开火：脉冲弹按 ref.nearUpperNext 把「枪口位置」临时平移 (-20.2, +26.2) 像素
- *      （dressup 包装器像素空间，美术缩放 0.491333），开火后立即复位；
- *   2. 死亡激光从两管中间的短枪口出：同法平移 (-70.6, +12.3)，清空 发射效果，并把
- *      子弹散射度 / 站立子弹散射度 置 0（激光是直线不是扇面），开火后原值还回模板；
- *   3. 死亡激光音效跟随扳机：引擎没有停止 SFX 的接口，所以用从 Laser_DeathRay.wav 切出的
- *      Laser_DeathRay_Start.wav（0.7s 起手）+ Laser_DeathRay_Loop.wav（0.42s 无缝循环）近似持续音：
- *      按下第一发播起手，之后每 380ms 补一次循环，松手后最多 0.42s 自然收尾；
- *   4. 死亡激光连射时不再让整段射击动作 10Hz 重播：记住引擎刚跳到的帧，每发只 `gotoAndStop`
- *      前进 1 帧（手臂小幅抽动、枪身几乎不动），停火 260ms 后 man.play() 收尾；行走/移动状态跳过。
- * 补丁源码：D:\cf7-jre-tmp\work\patch\{CfxXl2Patch.as, CfxBoot.as}，回归台 Xl2Harness.as。
- * 关于光束遮挡（2026-12-13 第二轮）：
- *   宿主是 Unity（UnityPlayer.dll），原生射线画在所有 SWF 之上，SWF 里的枪管永远压不住它。
- *   所以补丁把「原生只看不画、SWF 自己画」拆开：
- *     - bullets_cases.xml 的 XL2死亡激光射线 改成 thickness 0.1 / primaryColor 0x000000 /
- *       secondaryColor 0x000000（弹道参数 rayLength/rayMode/pierceLimit 不变），原生那层加色混合
- *       下等于不可见；**这两个文件必须同进同退**，只回滚其中一个会变成「有光束没伤害」或「没光束」。
- *     - 补丁在 _root.gameworld 里建 __cfxBeamLayer，深度取「角色所在容器深度 - 1」的空闲槽，
- *       于是两管（以及所有单位）都压在光束之上，真正实现枪管遮挡。
- *     - 每发在层里 createEmptyMovieClip 画三条 add 混合的色带（3px×4.5 外晕 / ×2 护套 / ×0.8 白核）
- *       + 枪口与端点耀斑，按 0/±30° 与角色 xscale 设 rotation，8 帧可视（86~100 闪烁）+3 帧淡出。
- *   美术侧：Antigravity专用素材.swf 的 death_ray 帧保留两条管口辉光（char 459 @922.5,161 与
- *   @880.5,214），中间短枪口处不放任何绿色贴图（就是"中间枪管有绿色东西"的来源，已删）。
+/** XL2 装备实例合同：准备一发独立 payload，标准射击成功后提交弹药/热量/音画。
+ * 枪口偏移在当前装备包装器坐标内投影，不临时移动美术 MovieClip 或改写模板。
+ * 世界/绑定是普通对象身份；迟到回调不得借同路径 MovieClip 恢复权利。
  */
-
 class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xl2Controller {
     private static var PULSE:String = "XL2慢光脉冲弹";
     private static var DEATH_RAY:String = "XL2死亡激光射线";
     private static var HEAT_RAMP_MS:Number = 2000;
     private static var HEAT_DECAY_PER_FRAME:Number = 1 / 60;
+    private static var SOUND_LOOP_FRAMES:Number = 12;
+    private static var TAIL_FRAMES:Number = 4;
+    private static var POSE_FRAMES:Number = 8;
 
     public static function init(ref:Object, param:Object):Void {
         var unit:MovieClip = ref.自机;
         ref.xl2Slot = ref.装备类型 || "长枪";
-        ref.item = unit[ref.xl2Slot];
+        ref.item = ref.inputItem;
+        ref.xl2World = _root.gameworld.__worldDepthSpace;
+        ref.xl2Clock = _root.server;
+        ref.xl2Disposed = false;
         ref.hasDeathRay = param.hasDeathRay === true || param.hasDeathRay === "true";
         ref.wasTransformKeyDown = ref.hasDeathRay && _root.按键输入检测(unit, _root.武器变形键);
+        ref.rayHot = false;
+        ref.raySoundAt = -1000;
+        ref.lastRayFire = -1000;
+        ref.lastRayStop = -1000;
+        ref.lastTick = EnhancedCooldownWheel.nowGameFrame();
+        ref.poseMan = null;
+        ref.projectedMuzzle = null;
         resetPulse(ref);
-        if (ref.xl2Slot != "长枪") {
-            org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding.configureShot(ref, prepareDualPulse, commitDualPulse);
-            return;
-        }
-        if (unit.__sam4Xl2 != null) dispose(unit.__sam4Xl2);
-        ref.originalFire = unit.长枪射击;
-        ref.fire = createFire(ref);
-        unit.__sam4Xl2 = ref;
-        unit.长枪射击 = ref.fire;
+        GunLifecycleBinding.configureShot(ref, prepareShot, commitShot);
+        ref.gunBinding.sam4RayVisualEpoch = {active:true};
+        var retirement:Function = retirementHandler(ref);
+        GunLifecycleBinding.subscribe(ref, "death", retirement, ref);
+        GunLifecycleBinding.subscribe(ref, "unload", retirement, ref);
         ref.生命周期函数列表.push({动作:dispose, 额外参数:ref});
     }
 
-    private static function createFire(ref:Object):Function {
-        return function(muzzle:MovieClip, props:Object):Boolean {
-            return Sam4Xl2Controller.processShot(ref, muzzle, props);
-        };
+    private static function retirementHandler(ref:Object):Function {
+        return function():Void { Sam4Xl2Controller.dispose(ref); };
     }
 
-    private static function owns(ref:Object):Boolean {
-        var unit:MovieClip = ref.自机;
-        if (ref.xl2Slot != "长枪") return org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.GunLifecycleBinding.isLive(ref.gunBinding);
-        return unit.__sam4Xl2 === ref && unit.长枪 === ref.item && unit.version === ref.版本号;
+    public static function owns(ref:Object):Boolean {
+        return ref != null && !ref.xl2Disposed && GunLifecycleBinding.isLive(ref.gunBinding)
+            && ref.xl2Clock === _root.server && ref.xl2World != null
+            && ref.xl2World === _root.gameworld.__worldDepthSpace && ref.xl2World.isOpen();
     }
 
     private static function active(ref:Object):Boolean {
         var unit:MovieClip = ref.自机;
-        return org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.EquipmentFireIntent.isHeld(unit, ref.xl2Slot) && unit.hp > 0 && !_root.暂停
-            && _root.gameworld.__combatAdmitted !== false;
+        return EquipmentFireIntent.isHeld(unit, ref.xl2Slot) && unit.hp > 0 && !unit.倒地
+            && !_root.暂停 && _root.gameworld.__combatAdmitted !== false;
     }
 
     private static function deathRayActive(ref:Object):Boolean {
@@ -81,6 +68,8 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xl2Contro
         if (ref.xl2Slot != "长枪" || !ref.hasDeathRay || _root.控制目标 !== unit._name) return;
         var pressed:Boolean = KeyEdgeTrigger.onRise(ref, unit, _root.武器变形键, "wasTransformKeyDown");
         if (!pressed || !canSwitch || unit.倒地) return;
+        endRay(ref, true);
+        Sam4DeathRayVisual.retireSource(ref.gunBinding);
         ref.item.value.xl2DeathRayMode = !deathRayActive(ref);
         if (_root.存档系统 != null) _root.存档系统.dirtyMark = true;
         resetPulse(ref);
@@ -95,66 +84,87 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xl2Contro
     }
 
     public static function tick(ref:Object):Void {
-        if (!owns(ref)) {
-            dispose(ref);
-            return;
-        }
-        var unit:MovieClip = ref.自机;
-        var frame:Number = _root.帧计时器.当前帧数;
+        if (!owns(ref)) { dispose(ref); return; }
+        // 有效暂停冻结热量/声段期限/姿态，不消费按键上升沿。
+        if (_root.暂停) return;
+        var frame:Number = EnhancedCooldownWheel.nowGameFrame();
+        if ((frame - frame) != 0) return;
+        var elapsed:Number = frame - ref.lastTick;
+        ref.lastTick = frame;
         var held:Boolean = active(ref);
         sampleKey(ref, held);
         if (!held) {
+            endRay(ref, ref.自机.hp > 0);
             resetPulse(ref);
             pose(ref, 1);
+            Sam4DeathRayVisual.retireSource(ref.gunBinding);
             return;
         }
-        if (frame > ref.coolAfter) ref.heat = Math.max(0, ref.heat - HEAT_DECAY_PER_FRAME);
+        if (ref.rayHot && frame - ref.lastRayFire > TAIL_FRAMES) endRay(ref, true);
+        if (ref.poseMan != null && frame - ref.lastRayFire > POSE_FRAMES) releasePose(ref);
+        if (elapsed > 0 && frame > ref.coolAfter) {
+            var decay:Number = frame - Math.max(ref.coolAfter, frame - elapsed);
+            ref.heat = Math.max(0, ref.heat - HEAT_DECAY_PER_FRAME * decay);
+        }
         syncPose(ref, frame);
     }
 
-    /** Wrap the standard fire call to give each pulse its own properties and commit extra rounds on success. */
-    public static function processShot(ref:Object, muzzle:MovieClip, props:Object):Boolean {
-        var unit:MovieClip = ref.自机;
-        if (!owns(ref) || !active(ref) || props.子弹种类 != PULSE) {
-            return ref.originalFire.call(unit, muzzle, props);
-        }
-        sampleKey(ref, true);
+    /** GunLifecycleBinding invokes this only after the standard cadence/ammo rejection gates. */
+    public static function prepareShot(ref:Object, muzzle:MovieClip, props:Object):Object {
+        if (!owns(ref) || !active(ref) || props.子弹种类 != PULSE) return null;
         var ray:Boolean = deathRayActive(ref);
-        var shot:Object = pulsePayload(ref, props, ray);
-        var fired:Boolean = ref.originalFire.call(unit, muzzle, shot);
-        if (!fired || !owns(ref)) return fired;
-
-        var frame:Number = _root.帧计时器.当前帧数;
-        if (ray) {
-            consumeExtraRounds(unit);
-        } else {
-            commitPulse(ref, shot, frame);
-        }
-        syncPose(ref, frame);
-        return true;
-    }
-
-    private static function pulsePayload(ref:Object, props:Object, ray:Boolean):Object {
         var shot:Object = _root.对象浅拷贝(props);
+        var dx:Number = ray ? -70.6 : (ref.nearUpperNext ? 0 : -20.2);
+        var dy:Number = ray ? 8.2 : (ref.nearUpperNext ? 0 : 26.2);
+        // One invisible endpoint per current gun wrapper preserves real MovieClip ancestry for
+        // RayVisualBridge.captureShot. The authored marker is never modified, even on failure.
+        var endpoint:MovieClip = ref.projectedMuzzle;
+        if (endpoint == null || endpoint.__sam4Xl2MuzzleOwner !== ref || endpoint._parent !== muzzle._parent) {
+            releaseMuzzle(ref);
+            endpoint = muzzle._parent.createEmptyMovieClip("__sam4Xl2Muzzle", muzzle._parent.getNextHighestDepth());
+            if (endpoint == null) endpoint = muzzle;
+            else {
+                endpoint.__sam4Xl2MuzzleOwner = ref;
+                endpoint._visible = false;
+                ref.projectedMuzzle = endpoint;
+            }
+        }
+        if (endpoint !== muzzle) {
+            endpoint._x = muzzle._x + dx;
+            endpoint._y = muzzle._y + dy;
+        }
+        var cost:Number = 1;
         if (ray) {
             shot.子弹种类 = DEATH_RAY;
             shot.霰弹值 = 1;
             shot.子弹威力 *= 4;
+            shot.声音 = ""; // voice starts only in the successful commit
+            shot.发射效果 = ""; // bounded renderer owns its muzzle flare; native fallback keeps prism flare
+            if (!isMoving(ref.自机)) {
+                shot.子弹散射度 = 0;
+                shot.站立子弹散射度 = 0;
+            }
+            shot.sam4RaySource = ref.gunBinding;
+            shot.sam4RayWorld = ref.xl2World;
+            shot.sam4RayShot = {}; // unique attempted dispatch, never a reused MC or shooter name
+            var epoch:Object = ref.gunBinding.sam4RayVisualEpoch;
+            shot.sam4RayEpoch = epoch.active ? epoch : {active:false};
+            var remaining:Number = WeaponAmmoRuntime.capacity(ref.自机, ref.xl2Slot) - Number(ref.item.value.shot);
+            cost = Math.max(1, Math.min(2, remaining));
         } else shot.子弹威力 *= 1 + 0.35 * ref.heat;
-        return shot;
+        return {props:shot, muzzle:endpoint, ray:ray, roundCost:cost};
     }
 
-    private static function prepareDualPulse(ref:Object, muzzle:MovieClip, props:Object):Object {
-        if (!active(ref) || props.子弹种类 != PULSE) return null;
-        var ray:Boolean = deathRayActive(ref);
-        var cost:Number = ray ? Math.max(1, Math.min(3, WeaponAmmoRuntime.capacity(ref.自机, ref.xl2Slot)
-            - Number(ref.item.value.shot))) : 1;
-        return {props:pulsePayload(ref, props, ray), ray:ray, roundCost:cost};
-    }
-
-    private static function commitDualPulse(ref:Object, shot:Object):Void {
-        var frame:Number = _root.帧计时器.当前帧数;
-        if (!shot.ray) commitPulse(ref, shot.props, frame);
+    public static function commitShot(ref:Object, shot:Object):Void {
+        if (!owns(ref)) return;
+        var frame:Number = EnhancedCooldownWheel.nowGameFrame();
+        if (shot.ray) {
+            // The attempted dispatch gains local presentation authority only after creation.
+            shot.props.sam4RayEpoch.active = true;
+            ref.gunBinding.sam4RayVisualEpoch = shot.props.sam4RayEpoch;
+            commitVoice(ref, frame);
+            holdPose(ref, frame);
+        } else commitPulse(ref, shot.props, frame);
         syncPose(ref, frame);
     }
 
@@ -162,26 +172,76 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xl2Contro
         var interval:Number = Number(props.发射间隔毫秒);
         if (!(interval > 0) || !isFinite(interval)) interval = 100;
         ref.heat = Math.min(1, ref.heat + interval / HEAT_RAMP_MS);
-        var fps:Number = Number(_root.帧计时器.帧率);
-        if (!(fps > 0) || !isFinite(fps)) fps = 30;
-        ref.coolAfter = frame + Math.ceil(interval * (fps / 1000));
+        ref.coolAfter = frame + Math.ceil(interval * 0.03);
         ref.kickFrame = ref.nearUpperNext ? 2 : 3;
         ref.nearUpperNext = !ref.nearUpperNext;
         ref.kickUntil = frame + 2;
     }
 
-    private static function consumeExtraRounds(unit:MovieClip):Void {
-        // FireEventComponent has committed the standard round. Consume the rest before ShootCore publishes updateBullet.
-        var cap:Number = WeaponAmmoRuntime.capacity(unit, "长枪");
-        var remaining:Number = WeaponAmmoRuntime.count(cap - Number(unit.长枪.value.shot));
-        var extra:Number = Math.min(2, remaining);
-        for (var i:Number = 0; i < extra; i++) WeaponAmmoRuntime.consume(unit, "长枪");
-        if (_root.控制目标 === unit._name && _root.存档系统 != null) _root.存档系统.dirtyMark = true;
+    private static function commitVoice(ref:Object, frame:Number):Void {
+        var sound:String = null;
+        if (!ref.rayHot || frame - ref.lastRayFire > TAIL_FRAMES) sound = "Laser_DeathRay_Start.wav";
+        else if (frame - ref.raySoundAt > SOUND_LOOP_FRAMES - 1) sound = "Laser_DeathRay_Loop.wav";
+        if (sound != null) {
+            _root.soundEffectManager.playSound(sound);
+            ref.raySoundAt = frame;
+        }
+        ref.rayHot = true;
+        ref.lastRayFire = frame;
+    }
+
+    private static function endRay(ref:Object, tail:Boolean):Void {
+        var wasHot:Boolean = ref.rayHot;
+        ref.rayHot = false;
+        releasePose(ref);
+        var frame:Number = EnhancedCooldownWheel.nowGameFrame();
+        if (wasHot && tail && !_root.暂停 && frame - ref.lastRayStop > 9) {
+            _root.soundEffectManager.playSound("Laser_Cooldown.wav");
+            ref.lastRayStop = frame;
+        }
+    }
+
+    private static function isMoving(unit:MovieClip):Boolean {
+        return unit.standardShotMoving === true || unit.状态.indexOf("行走") > -1 || unit.状态.indexOf("移动") > -1;
+    }
+
+    private static function holdPose(ref:Object, frame:Number):Void {
+        var unit:MovieClip = ref.自机;
+        // Both hands share man: secondary/dual guns keep the host's normal action authority.
+        if (ref.xl2Slot != "长枪" || isMoving(unit)) { releasePose(ref); return; }
+        var man:MovieClip = unit.man;
+        if (man.换弹标签 || typeof man.gotoAndStop != "function") return;
+        var current:Number = man._currentframe;
+        if (!(current > 0)) return;
+        var key:String = unit.状态 + ":" + (_root.控制目标 === unit._name && !unit.上下移动射击
+            ? (unit.下行 ? "d" : (unit.上行 ? "u" : "f")) : "f");
+        var same:Boolean = man.__sam4Xl2PoseOwner === ref && ref.poseKey == key
+            && (current == ref.poseBase || current == ref.poseBase + 1);
+        if (!same) { releasePose(ref); ref.poseBase = current; ref.poseStep = 0; }
+        ref.poseKey = key;
+        ref.poseStep = 1 - ref.poseStep;
+        ref.poseMan = man;
+        man.__sam4Xl2PoseOwner = ref;
+        man.gotoAndStop(ref.poseBase + ref.poseStep);
+    }
+
+    private static function releasePose(ref:Object):Void {
+        var man:MovieClip = ref.poseMan;
+        ref.poseMan = null;
+        // The independent owner stamp prevents old MovieClip path rebinding from playing a new pose.
+        if (man == null || man.__sam4Xl2PoseOwner !== ref) return;
+        delete man.__sam4Xl2PoseOwner;
+        if (man === ref.自机.man && typeof man.play == "function") man.play();
+    }
+
+    private static function releaseMuzzle(ref:Object):Void {
+        var endpoint:MovieClip = ref.projectedMuzzle;
+        ref.projectedMuzzle = null;
+        if (endpoint != null && endpoint.__sam4Xl2MuzzleOwner === ref) endpoint.removeMovieClip();
     }
 
     private static function syncPose(ref:Object, frame:Number):Void {
-        var poseFrame:Number = deathRayActive(ref) ? 4 : (frame < ref.kickUntil ? ref.kickFrame : 1);
-        pose(ref, poseFrame);
+        pose(ref, deathRayActive(ref) ? 4 : (frame < ref.kickUntil ? ref.kickFrame : 1));
     }
 
     private static function pose(ref:Object, frame:Number):Void {
@@ -190,11 +250,14 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4Xl2Contro
     }
 
     public static function dispose(ref:Object):Void {
-        var unit:MovieClip = ref.自机;
+        if (ref == null || ref.xl2Disposed) return;
+        var live:Boolean = owns(ref);
+        ref.xl2Disposed = true;
+        GunLifecycleBinding.retire(ref.gunBinding);
+        endRay(ref, false);
+        releaseMuzzle(ref);
+        Sam4DeathRayVisual.retireSource(ref.gunBinding);
+        if (live) pose(ref, 1);
         resetPulse(ref);
-        if (unit.__sam4Xl2 !== ref) return;
-        if (unit.长枪射击 === ref.fire) unit.长枪射击 = ref.originalFire;
-        if (unit.长枪 === ref.item) pose(ref, 1);
-        delete unit.__sam4Xl2;
     }
 }

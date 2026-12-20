@@ -112,7 +112,7 @@ class org.flashNight.arki.scene.Cf6FixedChapterNativeTest {
         hero._x=600;hero._y=hero.Z轴坐标=(env.Ymin+env.Ymax)/2;hero.是否为敌人=false;
         hero.createEmptyMovieClip("area",1);hero.area.beginFill(1);hero.area.moveTo(-8,-100);hero.area.lineTo(8,-100);hero.area.lineTo(8,0);hero.area.lineTo(-8,0);hero.area.endFill();
         _root.控制目标="chapterHero";_root.暂停=false;_root.场景转换中=false;
-        var api:Object=StageManager;api.instance={currentStage:index,isActive:true,isFailed:false,isFinished:false,isCleared:false,
+        var api:Object=StageManager;api.instance={gameworld:world,currentStage:index,isActive:true,isFailed:false,isFinished:false,isCleared:false,
             environment:env,spawnPoints:[],currentBookMapId:function():String{return map.id;},clearStage:function():Void {}};
         api=SceneManager;api.instance={gameworld:world};
         info=new StageInfo(ObjectUtil.clone(map.stage));
@@ -122,6 +122,11 @@ class org.flashNight.arki.scene.Cf6FixedChapterNativeTest {
             StageManager.instance.spawnPoints.push(sp);
         }
         wave=WaveSpawner.getInstance();wave.prepareScene(info);var dynamicWave:Object=wave;dynamicWave.waveInfo=info.waveInfo;
+        // 本测试手动驱动各固定席位，补齐 init 的活动世界与代次，不启动常规波次定时器。
+        wave.scheduleGeneration++;
+        wave.isActive=true;
+        wave.isFinished=false;
+        check(wave.isCurrentScene(),"chapter spawn belongs to active world "+map.id);
         // Lazy fixed-world binding is exercised by actual actor birth, before chapter presentation.
         for(var w:Number=0;w<info.waveInfo.length;w++)for(var e:Number=1;e<info.waveInfo[w].length;e++){
             var entry:Object=info.waveInfo[w][e],slots:Array=entry.Parameters.cf6FixedSlots;

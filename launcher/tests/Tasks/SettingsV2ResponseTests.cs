@@ -24,6 +24,13 @@ namespace CF7Launcher.Tests.Tasks
             Assert.True((bool)result.Outcome["applied"]); Assert.False((bool)result.Outcome["durable"]);
             response["outcome"]["applied"]=false; Assert.True((bool)result.Outcome["applied"]);
         }
+        [Fact] public void ExplicitVersionMismatchIsDistinctFromMalformedReadShape()
+        {
+            var response=SaveResponse();response["v"]=3;
+            Assert.False(SettingsV2Response.TryParse(response,"save",out _,out string error));Assert.Equal("protocol_mismatch",error);
+            response["v"]="2";
+            Assert.False(SettingsV2Response.TryParse(response,"save",out _,out error));Assert.Equal("malformed_response",error);
+        }
         [Theory][InlineData("success")][InlineData("requiresReconcile")]
         public void EveryEnvelopeControlRequiresLiteralBoolean(string name)
         {

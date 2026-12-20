@@ -93,6 +93,7 @@ org.flashNight.arki.ui.HairdresserPanelService.install();
 org.flashNight.arki.ui.PlasticSurgeryPanelService.install();
 org.flashNight.arki.ui.GaragePurchasePanelService.install();
 org.flashNight.arki.ui.SleepPanelService.install();
+org.flashNight.arki.scene.DormBedService.install();
 org.flashNight.arki.ui.SubwaySelectPanelService.install();
 org.flashNight.arki.ui.EggSelectPanelService.install();
 org.flashNight.arki.ui.BookshelfPanelService.install();

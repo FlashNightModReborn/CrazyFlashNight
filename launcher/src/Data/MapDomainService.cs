@@ -167,12 +167,22 @@ namespace CF7Launcher.Data
             if (currentHotspot != "") foreach (var view in hotspots.Properties().Where(p => (string)p.Value["locationId"] == currentLocation && p.Value.Value<bool>("visible")))
                 markers.Add(new JObject { ["id"] = "current_location_" + view.Name, ["kind"] = "currentLocation", ["pageId"] = view.Value["pageId"],
                     ["hotspotId"] = view.Name, ["label"] = "当前位置", ["tone"] = "accent" });
+            var activeTaskStageNames = new JArray();
+            if (facts["remainingStageNames"] is JArray remainingStageNames)
+            {
+                var seenStageNames = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var item in remainingStageNames)
+                {
+                    string stageName = item?.Type == JTokenType.String ? (string)item : "";
+                    if (stageName.Length > 0 && seenStageNames.Add(stageName)) activeTaskStageNames.Add(stageName);
+                }
+            }
             var delivery = candidates.FirstOrDefault(e => e.Value<bool>("navigable")) ?? candidates.FirstOrDefault(e => e.Value<bool>("returnNavigable")) ?? candidates.FirstOrDefault();
             var snapshot = new JObject { ["version"] = 4, ["defaultPageId"] = currentPage, ["regionId"] = currentPage, ["currentHotspotId"] = currentHotspot,
                 ["navigationLocked"] = locked, ["navigationLockReason"] = lockReason, ["unlocks"] = unlocks, ["enabledHotspotIds"] = enabledIds,
                 ["visibleHotspotIds"] = visibleIds, ["hotspotStates"] = hotspots, ["pageStates"] = pages, ["avatarVisibility"] = avatarVisibility,
                 ["visualVisibility"] = visualVisibility, ["avatarAssetUrls"] = avatarAssets, ["visualAssetUrls"] = visualAssets, ["currentLocationId"] = currentLocation,
-                ["markers"] = markers, ["tips"] = new JArray(), ["dynamicAvatarState"] = facts["dynamic"]?.DeepClone() ?? new JObject(),
+                ["markers"] = markers, ["activeTaskStageNames"] = activeTaskStageNames, ["tips"] = new JArray(), ["dynamicAvatarState"] = facts["dynamic"]?.DeepClone() ?? new JObject(),
                 ["taskChains"] = facts["chains"]?.DeepClone() ?? new JObject(), ["infrastructure"] = facts["infrastructure"]?.DeepClone() ?? new JObject() };
             var npcTasks = MapNpcTaskProjection.Build(definition, tasks, endpoints, currentLocation);
             return new JObject { ["snapshot"] = snapshot, ["locations"] = locationStates, ["placements"] = placementStates, ["taskEndpoints"] = endpoints,

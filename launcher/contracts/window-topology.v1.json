@@ -63,10 +63,10 @@
       "scope": "game",
       "role": "启动画面揭幕时使用的原生过渡幕。",
       "topology": "Guardian owned popup，ShowWithoutActivation，不进任务栏。",
-      "lifetime": "启动揭幕条件命中时临时创建。候选建立失败立即销毁，下一次启动可重建。",
+      "lifetime": "仅当前 attempt/reveal generation/root HWND 与真实会话前台同时有效时临时创建；创建和 show 前复核。后台/NULL 不创建，切幕逻辑继续；候选建立失败立即销毁。",
       "input": "只呈现从启动画面到世界的淡出，游戏命中与键盘由原路处理。",
       "disposal": "启动方完成或取消淡出后释放，幕窗自身 Dispose 清理定时器。",
-      "retirement": "保留当前揭幕。共享合成能等价承接后可另评退役。",
+      "retirement": "当前保留前台揭幕。世界输出面在 reveal 后才创建，缺 pre-reveal 共享承载及失败回退等价证据；不为名义删窗扩建提前合成和第二后备。资格复用现役会话，不再维护 Flash 子窗焦点推导。",
       "sites": {
         "launcher/src/Guardian/BootstrapRevealCurtain.cs": ["class:BootstrapRevealCurtain Form","new:BootstrapRevealCurtain curtain=","api:CreateHandle curtain.()"]
       }
@@ -295,6 +295,7 @@
     {
       "id": "session-authority",
       "scope": "authority",
+      "decision": "docs/reports/CFN-107/POINTER_TOPOLOGY_ADR.md",
       "role": "SessionInputAuthority 是游戏会话逻辑权威。KeyboardHook 和 InputBroker 是输入时序/投递适配；WebOverlay hook 仅用于光标相关观测。",
       "topology": "这些入口自身不新增应用窗。R4 防止旧 guard 进程、旧焦点恢复入口复活。",
       "lifetime": "每正常具备被动输入链的会话一个逻辑权威；低层 hook 随安装或目标线程变化重新绑定。",
@@ -307,6 +308,7 @@
         "launcher/src/Guardian/InputOwnership/SessionInputAuthority.Combo.cs": ["class:SessionInputAuthority partial"],
         "launcher/src/Guardian/InputOwnership/SessionInputAuthority.cs": ["class:SessionInputAuthority ITextInputAuthority"],
         "launcher/src/Guardian/InputOwnership/SessionInputAuthority.Pointer.cs": ["class:SessionInputAuthority partial"],
+        "launcher/src/Guardian/InputOwnership/SessionInputAuthority.WorldAim.cs": ["class:SessionInputAuthority partial"],
         "launcher/src/Guardian/KeyboardHook.cs": ["api:SetWindowsHookEx privatestaticexternIntPtr(int)","api:SetWindowsHookEx IntPtrhook=(WH_KEYBOARD_LL)"],
         "launcher/src/Guardian/WebOverlayForm.cs": ["api:SetWindowsHookEx privatestaticexternIntPtr(int)","api:SetWindowsHookEx _cursorHook=(WH_MOUSE_LL)"],
         "launcher/src/Program.cs": ["new:SessionInputAuthority r1="]
@@ -314,16 +316,18 @@
     },
     {
       "id": "managed-activation",
+      "decision": "docs/reports/CFN-501/ACTIVATION_ADR.md",
       "scope": "authority",
-      "role": "WindowManager CloseFocus 和 WebOverlayForm 合法应用激活的现役来源。",
+      "role": "WindowManager CloseFocus、真实用户返回和 WebOverlayForm 合法应用激活的现役来源。",
       "topology": "目标为 Guardian root 或明确允许的 WebOverlay 宿主，不增 HWND。",
-      "lifetime": "仅在拥有前台和明确的打开/关闭条件下发生，声明、适配和实际调用点一并登记。",
+      "lifetime": "打开/关闭沿现役前台条件；用户返回仅消费现役 LL 非注入 Down 与 exact 接收窗的一次票据，外部/NULL 返回先隔离完整手势。OS 拒绝不重试，R1 仍独立准入。",
       "input": "现役属于 OS 激活交接。不得把它用作恢复 Flash 子窗键盘的独立权威。",
       "disposal": "不拥有 HWND，结束条件沿确切的呼叫者与现有 close transaction。",
       "retirement": "保留已裁决的本应用激活边界。",
       "sites": {
         "launcher/src/Guardian/WebOverlayForm.cs": ["api:SetForegroundWindow privatestaticexternbool(IntPtrhWnd)","api:SetForegroundWindow (overlayHwnd)"],
         "launcher/src/Guardian/WindowManager.CloseFocus.cs": ["api:SetForegroundWindow if(expectedForeground!=root)_focusApi.(root)"],
+        "launcher/src/Guardian/WindowManager.UserActivation.cs": ["api:SetForegroundWindow result=_focusApi.(target.Root)"],
         "launcher/src/Guardian/WindowManager.cs": ["api:SetForegroundWindow bool(IntPtrwindowHandle)","api:SetForegroundWindow privatestaticexternbool(IntPtrhWnd)","api:SetForegroundWindow publicbool(IntPtrwindowHandle)","api:SetForegroundWindow returnWindowManager.(windowHandle)"]
       }
     },

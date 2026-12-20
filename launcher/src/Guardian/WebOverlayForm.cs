@@ -15,6 +15,7 @@ using CF7Launcher.Bus;
 using CF7Launcher.Diagnostic;
 using CF7Launcher.Fonts;
 using CF7Launcher.Guardian.Hud;
+using CF7Launcher.Guardian.InputOwnership;
 using CF7Launcher.Tasks;
 using Newtonsoft.Json.Linq;
 
@@ -3719,6 +3720,7 @@ namespace CF7Launcher.Guardian
         // Sole physical ingress for the composited world. The world surface owns
         // hit testing, capture continuity and SessionInputAuthority pointer tickets.
         internal Func<int, int, int, uint, bool> WorldDragInputRouter;
+        internal Func<int, Point, uint, uint, uint, string, ReturnPointerRoute> UserReturnPointerRouter;
 
         private void EnsureCursorHook()
         {
@@ -3809,32 +3811,52 @@ namespace CF7Launcher.Guardian
                     var info = Marshal.PtrToStructure<MSLLHOOKSTRUCT>(lParam);
                     var screen = new Point(info.pt.X, info.pt.Y);
                     InputLatencyProbe.ObserveHook(info.time, info.flags);
-                    if (FocusTrace.Enabled && message is (WM_LBUTTONDOWN or WM_LBUTTONUP))
+                    if (FocusTrace.Enabled && message is (WM_LBUTTONDOWN or WM_LBUTTONUP or WM_RBUTTONDOWN or WM_RBUTTONUP))
                     {
                         focusObservedAt = Stopwatch.GetTimestamp();
-                        bool modifierEdge = _modifierOverlay?.IsOpen == true && _owner.IsHandleCreated &&
-                            WindowManager.IsSessionOwnedSource(FocusWindowSnapshot.WindowFromPoint(screen), _owner.Handle);
-                        focusMouseId = FocusTrace.PhysicalEdge(message, screen, info.flags, info.time,
-                            PanelSessionGeneration, modifierEdge);
+                        bool traceRoute = _owner.IsHandleCreated && FocusWindowSnapshot.ForegroundHandle() == _owner.Handle;
+                        if (message is WM_LBUTTONDOWN or WM_LBUTTONUP)
+                        {
+                            bool modifierEdge = _modifierOverlay?.IsOpen == true && _owner.IsHandleCreated &&
+                                WindowManager.IsSessionOwnedSource(FocusWindowSnapshot.WindowFromPoint(screen), _owner.Handle);
+                            focusMouseId = FocusTrace.PhysicalEdge(message, screen, info.flags, info.time,
+                                PanelSessionGeneration, modifierEdge, includeOutsideRoute: traceRoute);
+                        }
+                        else if (traceRoute) focusMouseId = "right.edge." + info.time + "." + message;
+                        if (traceRoute)
+                            FocusTrace.Record("mouse.route_context", new { mouseId=focusMouseId, message, hookTime=info.time,
+                                flags=info.flags, windows=FocusWindowSnapshot.PointerRouting(screen, _owner.Handle) }, focusMouseId);
                     }
 
-                    QueueHookCursorSample(screen.X, screen.Y);
-                    if (message == WM_LBUTTONUP) QueuePhysicalCursorRelease();
-                    if (ConsumeNpcOutsideRelease(message, info.mouseData)
-                        || RouteHookInteraction(message, screen, info.mouseData))
+                    var returnRoute = UserReturnPointerRouter?.Invoke(message, screen, info.mouseData, info.flags, info.time, focusMouseId)
+                        ?? ReturnPointerRoute.Normal;
+                    if (returnRoute == ReturnPointerRoute.Consume)
                     {
                         if (focusMouseId != null)
-                            FocusTrace.Record("mouse.route", new { mouseId=focusMouseId, message, route="hud_interaction", swallowed=true }, focusMouseId);
+                            FocusTrace.Record("mouse.route", new { mouseId=focusMouseId, message, route="user_return", swallowed=true }, focusMouseId);
                         return new IntPtr(1);
                     }
-
-                    // Pass an unclaimed edge to the sole world ingress. A claimed
-                    // HUD edge never enters the world router or the OS hook chain.
-                    if (WorldDragInputRouter?.Invoke(screen.X, screen.Y, message, info.mouseData) == true)
+                    if (returnRoute == ReturnPointerRoute.Normal && message != 0x020E /* WM_MOUSEHWHEEL: existing pass-through */)
                     {
-                        if (focusMouseId != null)
-                            FocusTrace.Record("mouse.route", new { mouseId=focusMouseId, message, route="world", swallowed=true }, focusMouseId);
-                        return new IntPtr(1);
+                        QueueHookCursorSample(screen.X, screen.Y,
+                            message is WM_LBUTTONDOWN or WM_LBUTTONUP or WM_RBUTTONDOWN or WM_RBUTTONUP);
+                        if (message == WM_LBUTTONUP) QueuePhysicalCursorRelease();
+                        if (ConsumeNpcOutsideRelease(message, info.mouseData)
+                            || RouteHookInteraction(message, screen, info.mouseData))
+                        {
+                            if (focusMouseId != null)
+                                FocusTrace.Record("mouse.route", new { mouseId=focusMouseId, message, route="hud_interaction", swallowed=true }, focusMouseId);
+                            return new IntPtr(1);
+                        }
+
+                        // Pass an unclaimed edge to the sole world ingress. A claimed
+                        // HUD edge never enters the world router or the OS hook chain.
+                        if (WorldDragInputRouter?.Invoke(screen.X, screen.Y, message, info.mouseData) == true)
+                        {
+                            if (focusMouseId != null)
+                                FocusTrace.Record("mouse.route", new { mouseId=focusMouseId, message, route="world", swallowed=true }, focusMouseId);
+                            return new IntPtr(1);
+                        }
                     }
                 }
             }
@@ -3886,16 +3908,17 @@ namespace CF7Launcher.Guardian
                 || message == WM_MBUTTONDOWN
                 || message == WM_MBUTTONUP
                 || message == WM_MOUSEWHEEL
+                || message == 0x020E // WM_MOUSEHWHEEL: only the return fence may claim it.
                 || message == WM_XBUTTONDOWN
                 || message == WM_XBUTTONUP;
         }
 
-        private void QueueHookCursorSample(int screenX, int screenY)
+        private void QueueHookCursorSample(int screenX, int screenY, bool buttonEdge)
         {
             if (_disposed || !_shown || !_webReady)
                 return;
 
-            if (screenX == _cursorHookLastX && screenY == _cursorHookLastY)
+            if (!buttonEdge && screenX == _cursorHookLastX && screenY == _cursorHookLastY)
                 return;
 
             bool desktopCursor = CursorUsesDesktopCoordinates();
@@ -3909,7 +3932,7 @@ namespace CF7Launcher.Guardian
 
             long now = Environment.TickCount;
             int minInterval = 8;
-            if ((desktopCursor || inside) && now - _lastCursorHookPostTick >= 0 && now - _lastCursorHookPostTick < minInterval)
+            if (!buttonEdge && (desktopCursor || inside) && now - _lastCursorHookPostTick >= 0 && now - _lastCursorHookPostTick < minInterval)
             {
                 _cursorHookPendingX = screenX;
                 _cursorHookPendingY = screenY;
@@ -8421,6 +8444,7 @@ namespace CF7Launcher.Guardian
                 case "light":
                 case "bundle":
                 case "open_lee_story":
+                case "open_cowboy_test":
                 case "glossary_catalog":
                 case "glossary_snapshot":
                 case "bestiary_catalog":
@@ -8496,7 +8520,7 @@ namespace CF7Launcher.Guardian
                         else if (panel == "intelligence")
                         {
                             // Opening the hidden chapter is an intent from this exact reader instance.
-                            if (cmd == "open_lee_story" && !HasExactActivePanelOwnerBinding(parsed, "intelligence"))
+                            if ((cmd == "open_lee_story" || cmd == "open_cowboy_test") && !HasExactActivePanelOwnerBinding(parsed, "intelligence"))
                             { RespondPanelDomainError(parsed, "panel_instance_expired"); return; }
                             LogManager.Log("[Panel] Routing cmd=" + cmd + " to IntelligenceTask, _intelligenceTask=" + (_intelligenceTask != null ? "ok" : "NULL"));
                             if (_intelligenceTask != null) _intelligenceTask.HandleWebRequest(cmd, parsed);

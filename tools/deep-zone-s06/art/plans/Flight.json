@@ -1,0 +1,82 @@
+{
+  "scope": "Art trajectory / negative start time in the SVG motion sample. Not an AS2 runtime driver.",
+  "asset": "parts/03a-HK-Aerial.svg",
+  "symbol_origin_on_152x84": [
+    75,
+    37
+  ],
+  "instances": [
+    {
+      "s": 0.48,
+      "r": -3.8,
+      "y": 86,
+      "x": 503.0,
+      "opacity": 0.53,
+      "period": 53,
+      "local_y": -44,
+      "phase_s": 35.1547872,
+      "root_x_at_t_0_3_6": [
+        503.0,
+        396.5849,
+        290.1698
+      ],
+      "camera_832_x_at_t_0_3_6": [
+        225.6667,
+        119.2516,
+        12.8365
+      ],
+      "loop_frames_at_30fps": 1590
+    },
+    {
+      "s": 0.76,
+      "r": 4.8,
+      "y": 70,
+      "x": 928.0,
+      "opacity": 0.74,
+      "period": 45,
+      "local_y": -60,
+      "phase_s": 19.6755319,
+      "root_x_at_t_0_3_6": [
+        928.0,
+        802.6667,
+        677.3333
+      ],
+      "camera_832_x_at_t_0_3_6": [
+        650.6667,
+        525.3333,
+        400.0
+      ],
+      "loop_frames_at_30fps": 1350
+    },
+    {
+      "s": 1.02,
+      "r": -2.6,
+      "y": 67,
+      "x": 1216.0,
+      "opacity": 0.86,
+      "period": 37,
+      "local_y": -63,
+      "phase_s": 10.5095745,
+      "root_x_at_t_0_3_6": [
+        1216.0,
+        1063.5676,
+        911.1351
+      ],
+      "camera_832_x_at_t_0_3_6": [
+        938.6667,
+        786.2342,
+        633.8018
+      ],
+      "loop_frames_at_30fps": 1110
+    }
+  ],
+  "scale": "same heavy aircraft with apparent size, opacity and altitude changed. x/y before view shift, local_y = y - 130",
+  "formula": "u(t) = 1750 - ((1750 - x0 + (1880/period) * t) mod 1880); screen x = u(t)-cameraX/3. Positive t in seconds. Wrap only off screen.",
+  "runway": [
+    1750,
+    -130
+  ],
+  "maximum_camera_x_test": 1792,
+  "enter_and_leave_clearance": "for common viewport C=0..1792: [0,1621.334] in layer coordinates. Bounding radius < 94. Edge reappearance at x=1750 and disappearance at -130 both offscreen.",
+  "status": "offline SVG motion reference + 3 static analytic samples, not tested in Flash"
+}

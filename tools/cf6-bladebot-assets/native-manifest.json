@@ -2,11 +2,11 @@
   "schema": "cf6-bladebot.native-import.v1",
   "owner": "flashswf/arts/new/Codex大刀机器人素材",
   "approvedInput": "flashswf/arts/new/Codex素材源稿/CF6大刀机器人-R2",
-  "nativeSymbolCount": 210,
+  "nativeSymbolCount": 281,
   "buildInputs": [
     {
       "path": "tools/cf6-bladebot-assets/build.py",
-      "sha256": "ead75fb15ab7b3b9ab58b402016ed0c63f3ec0f13851a89695cabc38a08bf282"
+      "sha256": "10df91f806d7ed6517156f61325f6c17fe9d4fb709f22ae115753372f69647c0"
     },
     {
       "path": "tools/cf6-bladebot-assets/vector.py",
@@ -14,7 +14,11 @@
     },
     {
       "path": "tools/cf6-bladebot-assets/BladebotAI.as",
-      "sha256": "a372b8e754fff9fb1500125786450453600b158517df945a2d4b4e7be9aedddb"
+      "sha256": "0346f588afb1a400de360fc373176a2e69cc3f369b9f03d32aa0b66618b951d4"
+    },
+    {
+      "path": "tools/cf6-bladebot-assets/BladebotPhase.as",
+      "sha256": "3c06c9cca10931777fd74a652ac6b966309a5befa00afae1ec99cb73fc8c228d"
     },
     {
       "path": "tools/cf6-wings-assets/vector.py",
@@ -819,6 +823,154 @@
     {
       "path": "flashswf/arts/new/Codex素材源稿/CF6大刀机器人-R11/parts/900.svg",
       "sha256": "c2cadda8b091d1c97da34a34b066530c8db7114a02d3c67dac8928af9a849ec0"
+    },
+    {
+      "path": "tools/cf6-bladebot-assets/zodiac.py",
+      "sha256": "779ee9970696265f242e7aa198ef6875b660a23fd38f69aa25c1e9defd57e723"
+    },
+    {
+      "path": "tools/cf6-bladebot-assets/blade_light.py",
+      "sha256": "bff40fbf7690f8b1dd191e80d983bcab3378ce93cbcb98b576627a72415da292"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6大刀机器人-A06/death/beta/916.svg",
+      "sha256": "5146bf41f6da21f20919a367e3324ad9a030902e290c1dc3ef2de8bbda64e3c2"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6大刀机器人-A06/death/beta/917.svg",
+      "sha256": "18d14a074d5b58ed1066af53e9cc46976fa22739bc5a8a38a306d9f8d98e28da"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6大刀机器人-A06/death/beta/918.svg",
+      "sha256": "37eb1bff922358cee1d765c282f4ec25126909ffc89c47ea30af7ad34cc14294"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6大刀机器人-A06/death/beta/919.svg",
+      "sha256": "258b4b6c731c67109650bf85681564a5a04a206a07af532d43a6fac61b95bbad"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6大刀机器人-A06/death/beta/920.svg",
+      "sha256": "9173f389e88dcddfd9de4c85464f6d7b13646ea44c52254aa1afcabeb86f5595"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6大刀机器人-A06/death/beta/921.svg",
+      "sha256": "0f3e38d2ea0c6648437efe9651f4c5ea5127f82d500551e92bbae3f1a94890b1"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6大刀机器人-A06/death/beta/922.svg",
+      "sha256": "1ff8e02ce9f6de3f721ca7b540a210f5b0aa039938d69215bdb32149face8ccf"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6大刀机器人-A06/death/beta/923.svg",
+      "sha256": "ef6fa8cf5ab1e9d906ab35f3e3c6c6362f366d914a8dec537e2692168ffb5cec"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6大刀机器人-A06/death/XIII/916.svg",
+      "sha256": "ccb57bdb9c4d51e9b42b9e66fae6a59cd75ea83af152f5f520e7114e69b2ed24"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6大刀机器人-A06/death/XIII/917.svg",
+      "sha256": "66fe5a38f1e9ae6d5370cdd5089b463fe8988b08ce9ad772cc93029f5ad8826f"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6大刀机器人-A06/death/XIII/918.svg",
+      "sha256": "2df90f73d41937ddd11bd9e66a0b4e6d6c68691a4d94be23283959f530b439e8"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6大刀机器人-A06/death/XIII/919.svg",
+      "sha256": "a8504c8dee909b74c1b30d19f35610de10d14c18acd682c41120a33f7e984d28"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6大刀机器人-A06/death/XIII/920.svg",
+      "sha256": "c564ad53a854903a470672c09d79d2ea1f8aa1b573bc77fa43ceb71311fce7da"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6大刀机器人-A06/death/XIII/921.svg",
+      "sha256": "890a3b5c261e475443f001a76b5fc1b82dd5493852166565bfef6188ba7bc31e"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6大刀机器人-A06/death/XIII/922.svg",
+      "sha256": "2f7fbc6358ef6e9d9613430dcd113cf38327849264ea7e017caf92e5445aa6d1"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6大刀机器人-A06/death/XIII/923.svg",
+      "sha256": "8b10c147c50d93ed7d2dd8ef54ba8b819cc1c04dce99b09ff0a2d2c2c8560939"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6大刀机器人-A06/modules/alpha-892-F02.svg",
+      "sha256": "dc9b203406c3428b511e55c8d39840859c9e9df38b316ce7732e734563d7068a"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6大刀机器人-A06/modules/alpha-892-F03.svg",
+      "sha256": "77f3b6446d9c3a3f497e7879d6916b80a93191619bd5b4c567d2c35538534f25"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6大刀机器人-A06/modules/alpha-892-F04.svg",
+      "sha256": "2508b26ba34905b1f93b702be8a4be8aea0a113e691c5a97e94443208992d995"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6大刀机器人-A06/modules/alpha-892.svg",
+      "sha256": "fc8aaed6367945272a013f0135b600eb554608d1b636beffe7d2053542a0c5e3"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6大刀机器人-A06/modules/alpha-899.svg",
+      "sha256": "08dbfe30e8d7c2b9f8dec6eea35e0bc9dd3749d88056ac5231ce0bbfb2f26674"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6大刀机器人-A06/modules/beta-898.svg",
+      "sha256": "16062017293f4a7fad2f9b58893ba093cf2fe577ab861182142a8e19333047b4"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6大刀机器人-A06/modules/gamma-892.svg",
+      "sha256": "b113fd135a1469d27ad03a2ada147593861fc3ac14d731f6a7c9fcbcb35d809a"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6大刀机器人-A06/modules/gamma-897.svg",
+      "sha256": "adaccb57d9474f6fd194084c1c21d88aea2039e97799317b80c2fbe9da64f72e"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6大刀机器人-A06/parts/890.svg",
+      "sha256": "83537bf5db8d26cc178a4b96ac2af269635710d2d35caf57420562a17a9510d8"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6大刀机器人-A06/parts/891.svg",
+      "sha256": "fe45d0d6103dae4098f344ceb57139e7a1c45b48264bcef67b52726a7d2f7a54"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6大刀机器人-A06/parts/892.svg",
+      "sha256": "bab020579925a695a0cd5e8c6f92b2f6512c180599307d29629f6f4c7a83fa71"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6大刀机器人-A06/parts/893.svg",
+      "sha256": "cab3d04c676e6967f527f40c9d054b720a58c7132f8032320ccc53a5a9cd9b26"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6大刀机器人-A06/parts/894.svg",
+      "sha256": "b80402686ed5340dbe539e89814bb0f4dc542c09fbdbf363a2b2a726ffc9cecb"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6大刀机器人-A06/parts/895.svg",
+      "sha256": "9b0489412d0db6ea04376cfdbd893bb6829994d3a61582800a95ad042a1c0e12"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6大刀机器人-A06/parts/896.svg",
+      "sha256": "bc3bcac5242a3f0235c4c9529b8e1fbe2da028b3af8847fc1059b4cf27cafb4b"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6大刀机器人-A06/parts/897.svg",
+      "sha256": "e00110182e04588857648360d47f505746fd6c626de7b15da77e297e0c980f43"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6大刀机器人-A06/parts/898.svg",
+      "sha256": "7aa987b340fe591486a3b02772222c2607bb91fb5711f9e437fbb08b9eae9f97"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6大刀机器人-A06/parts/899.svg",
+      "sha256": "c8a4859409168e7f5b90a65979619b3d8bba9df3682fa9ac0f108cdcfd36eb88"
+    },
+    {
+      "path": "flashswf/arts/new/Codex素材源稿/CF6大刀机器人-A06/parts/900.svg",
+      "sha256": "4c187590b5f92667816f520bbc250f3ea230679e12305a1e5a27e9605d4d5b3a"
     }
   ],
   "parts": [
@@ -966,7 +1118,9 @@
       "hitboxSourceFrames": {
         "22": 20
       },
-      "power": 2.4
+      "power": 2.4,
+      "damageType": "破击",
+      "magicAttribute": "立场"
     },
     "sweep": {
       "id": 912,
@@ -1009,7 +1163,9 @@
         "73": 19,
         "75": 22
       },
-      "power": 1.0
+      "power": 1.0,
+      "damageType": "破击",
+      "magicAttribute": "立场"
     },
     "dash": {
       "id": 902,
@@ -1050,7 +1206,9 @@
         "46": 19,
         "49": 22
       },
-      "power": 0.85
+      "power": 0.85,
+      "damageType": "破击",
+      "magicAttribute": "立场"
     },
     "beam": {
       "id": 906,
@@ -1240,78 +1398,173 @@
     },
     {
       "path": "LIBRARY/Codex/大刀机器人/分件/903.xml",
-      "sha256": "26e54d0c6b339db8bea19a297a002e9fa08a628f0574ff1772701f9865478f0e",
-      "bytes": 1407
+      "sha256": "2fb9c37beb0183738715c13220082c31c636982f0a6838b70aa77116e4c244f7",
+      "bytes": 5302
     },
     {
       "path": "LIBRARY/Codex/大刀机器人/分件/905.xml",
-      "sha256": "22f41dee3b76ca8e3ad95dcb45ef722a0e141adce2c55fc718722cbbd8d0d1b1",
-      "bytes": 1424
+      "sha256": "cd1dfaeb7be15a3df3163a4947e375450b2d422c2fe7b7791cf03f832d893f36",
+      "bytes": 4259
     },
     {
       "path": "LIBRARY/Codex/大刀机器人/分件/909.xml",
-      "sha256": "a8b30d62fcde31701c91a63fb37a63138aac79f762bc7c93b89fad0804dfcbfd",
-      "bytes": 981
+      "sha256": "5dd9dda30149df1bdbe692ef7f763607ef99d12383873e677b87a73d4975aa20",
+      "bytes": 51247
     },
     {
       "path": "LIBRARY/Codex/大刀机器人/分件/可瞄准光束.xml",
-      "sha256": "995398499e31447f32858ca9d6fdb80e68350a11d4411efb516b84a72dfc6bf1",
-      "bytes": 7790
+      "sha256": "362d880b8023fa843ff4dbaca9751637677e37f4a9caad6d7e4af00b80258300",
+      "bytes": 1046592
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/分型/星轨_890.xml",
+      "sha256": "46e25376b14b91104eba23eabda31efa342c8009f0e36369d604de0793d7a453",
+      "bytes": 3801
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/分型/星轨_891.xml",
+      "sha256": "67adabe862e3051921da48cd078dcab1de3936f4061415179674dd497fa42e75",
+      "bytes": 3801
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/分型/星轨_892.xml",
+      "sha256": "eab8decec6d0786d814a856a55b87efc138de4c7ee5ae4e1c0c6807a7d7a0cb5",
+      "bytes": 5616
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/分型/星轨_893.xml",
+      "sha256": "db3dd8341e5ea1b740adc5380b9f85ca10d93cfd74c996c76719c242879ccc40",
+      "bytes": 3801
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/分型/星轨_894.xml",
+      "sha256": "af6af67442e046e23c5a3d0f9beae01ff86a2c4223677d564a24887ad7e1aead",
+      "bytes": 3801
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/分型/星轨_895.xml",
+      "sha256": "3068ced158e539bea94d1806d58cb6b2750f3a53fee6a01377da8f0a45b04634",
+      "bytes": 3669
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/分型/星轨_896.xml",
+      "sha256": "85b1c571d8c2923c1015bdd10fd40ff40b1a14e20c02c11151d2a27c39b10b6a",
+      "bytes": 3669
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/分型/星轨_897.xml",
+      "sha256": "c7987c16dff181a0c79fc3c7e5fb371aeb029928dd5d2437853c642da8817799",
+      "bytes": 3714
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/分型/星轨_898.xml",
+      "sha256": "f4c0e9b757983cd32d51ea56197f60abe04966827266a92f03b9affc66757a6d",
+      "bytes": 5622
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/分型/星轨_899.xml",
+      "sha256": "d36116c01abb4055fde05971ca82f4d853a5fa073a0148d983a402933e8afb28",
+      "bytes": 4318
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/分型/星轨_900.xml",
+      "sha256": "ca7c9dadc2921aaad2bc947bf4cb5d754f81adfe79c1986ff3c2856f6c62c54b",
+      "bytes": 3669
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/分型/星轨_916.xml",
+      "sha256": "6467f479359501ceff3263b4f4c8f2778d687aa51ef1daeb13430925ded3c33e",
+      "bytes": 3830
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/分型/星轨_917.xml",
+      "sha256": "6d8951723805c7db3a66f1ebd51c3c1c9583a2394a5295977195f0c39e447f7d",
+      "bytes": 3830
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/分型/星轨_918.xml",
+      "sha256": "3c77384a3304d42c9411035a1e4e8877eeda93684100165220fad2b247ac312d",
+      "bytes": 3830
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/分型/星轨_919.xml",
+      "sha256": "96280bb87b14608db1e621e83e418ef3a300e1f7770bea878a53904760785392",
+      "bytes": 3830
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/分型/星轨_920.xml",
+      "sha256": "3c745cc00314331b5979de7bf7f86f7e947887f914ec8bcd550f4e167e15d234",
+      "bytes": 3830
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/分型/星轨_921.xml",
+      "sha256": "807fd13d154a87d787b4867f3f9e3db7741f0a92b3ff9ece116900b8b3366675",
+      "bytes": 3830
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/分型/星轨_922.xml",
+      "sha256": "bbdaad91610f236142969f1ff0f5567b7c40cca39ebc9c58076c05a14c97d6c4",
+      "bytes": 3830
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/分型/星轨_923.xml",
+      "sha256": "8c0c4ad70ed864245415efd7b536afe6fb5001aeb98d824ddcab616d84a6216d",
+      "bytes": 3830
     },
     {
       "path": "LIBRARY/Codex/大刀机器人/动作/倒地恢复.xml",
-      "sha256": "2a809320366e2ad2fdd4d658af9e36f27e61fea45730d46ab3e3edaae463827c",
-      "bytes": 12586
+      "sha256": "203636b2540e7e135557ea333d90e0d0dd3dfd2f07c3c3ed6571a338fc4d8c22",
+      "bytes": 12204
     },
     {
       "path": "LIBRARY/Codex/大刀机器人/动作/击飞姿势.xml",
-      "sha256": "6f242102fcd0fdc21806ae7f5a832e947a2a30d99f69ba680f6924d9025cdf0f",
-      "bytes": 11913
+      "sha256": "231ed2060409aef063d8b88310d0064fdad98c002dbae34924d674232d2a1ac5",
+      "bytes": 11531
     },
     {
       "path": "LIBRARY/Codex/大刀机器人/动作/旋刃冲刺.xml",
-      "sha256": "52515250e8cd30935dc36c7fa7d4398277597feb16ee984e470d89ab63116fee",
-      "bytes": 528478
+      "sha256": "b017dfd0b1fbd2be5c5950198a037c9f1465e03416c2001cb231ccab79c480e1",
+      "bytes": 479017
     },
     {
       "path": "LIBRARY/Codex/大刀机器人/动作/机械碎裂.xml",
-      "sha256": "0595e8be1f53bdf1dff978d44e0afb9668b1ca0bab06af1e1796efc6173de7c3",
-      "bytes": 110367
+      "sha256": "0a96608c6020e7b2c52e9405d9e2aebb576775e3d0f565bb6afeb552eea5a686",
+      "bytes": 106337
     },
     {
       "path": "LIBRARY/Codex/大刀机器人/动作/横扫.xml",
-      "sha256": "e0bed0418c14b71f23ec88dbe59bcf5a3eb2bacd44f579b02aa05328f7a180d8",
-      "bytes": 388781
+      "sha256": "3e4d692356b1d0f689e08bf4869f22aefe143ab72f6cd5d942d5522cfc61ee25",
+      "bytes": 347611
     },
     {
       "path": "LIBRARY/Codex/大刀机器人/动作/波属性光束.xml",
-      "sha256": "a0bbbe4e60004c325dab6a80f3259244fc232ae6e10bc136516b6f71f7e5ca14",
-      "bytes": 41190
+      "sha256": "087024cf24ccb4289b6aecdcddaa4e0e5da459a4dbc1ddad19b270d9e4f3f196",
+      "bytes": 42189
     },
     {
       "path": "LIBRARY/Codex/大刀机器人/动作/站立.xml",
-      "sha256": "7f4a2b3d3ad3913da78753dd12d2a3dd3e733895359baed24a6c7f3fdd290d4f",
-      "bytes": 194463
+      "sha256": "03f1817c3f9450a86450b05d5405d77e64fa705c67d2fba017418d88fd4902a3",
+      "bytes": 182983
     },
     {
       "path": "LIBRARY/Codex/大刀机器人/动作/行走.xml",
-      "sha256": "509e58a95fdc964cb26040a3e239a4e150a341a4a52f49f84ca4fd75c0e4f0e5",
-      "bytes": 30905
+      "sha256": "eb1b1f63f3bacdf622dc296ba1fe050290d8cea743a42608f33aab6dcd0ca0b3",
+      "bytes": 29759
     },
     {
       "path": "LIBRARY/Codex/大刀机器人/动作/被击.xml",
-      "sha256": "514308ec3979d8347173d4987c63e3e85b76cd31b7ab377f5adb052a8ed9609f",
-      "bytes": 238998
+      "sha256": "f08be278320f02d5aedf9411bd7ba2c5617b85b12c6f5e35676b736954b85522",
+      "bytes": 224603
     },
     {
       "path": "LIBRARY/Codex/大刀机器人/动作/重劈.xml",
-      "sha256": "2c567af3182b131feb3a2fc8ce6df13688e01c6eecfde119d3abf60ab9244512",
-      "bytes": 323381
+      "sha256": "582f5d5680502ec85cf40f91b13d4cf3b548d14312aa268ac6b0d2784b6daf6f",
+      "bytes": 306497
     },
     {
       "path": "LIBRARY/Codex/大刀机器人/敌人-CF6大刀机器人.xml",
-      "sha256": "8cc618bf48812033df0a3ce40bfa8e8059145cac1d4e66a99663536d1f6e9acd",
-      "bytes": 36868
+      "sha256": "31e8618c6c808c83b47aec5441fb1b464666cb39bbc9e92cbab07e606d9152dc",
+      "bytes": 51367
     },
     {
       "path": "LIBRARY/Codex/大刀机器人/机械爆裂/5武器特效和子弹_爆炸狙击子弹_小火焰爆炸素材.xml",
@@ -1365,23 +1618,58 @@
     },
     {
       "path": "LIBRARY/Codex/大刀机器人/特效/元件 6.xml",
-      "sha256": "1bd5494bb2c590c0f83b5c0ac85c80c09dff6d06783c82c88fffc3bd63b2025b",
-      "bytes": 1627
+      "sha256": "611ad32819ff988ae2308d7c6ed303a9df1648085004bca6ad88527d2c0bf8d2",
+      "bytes": 3763
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/特效/光束蓄力.xml",
+      "sha256": "38f8bcdfb6908c899b4e3dabf2fde77a041fb0f599b3522b2e246e677eb624f9",
+      "bytes": 263971
     },
     {
       "path": "LIBRARY/Codex/大刀机器人/特效/刀光.xml",
-      "sha256": "2ac1bc225d84a0841458698e418fb3c0185e1b27e8f5f06ed0d84aa8b4255352",
-      "bytes": 1729
+      "sha256": "fa0c2cb28ccca3a63614f8aa7eddedd5add4bb6a5dcc6aba2f4ae25d996ad35f",
+      "bytes": 15706
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/特效/刀光外弧.xml",
+      "sha256": "59823c94e42a8ec67850bb37f435d0df87ceeb57ed5c65dacc43ccb753cc6199",
+      "bytes": 19073
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/特效/刀光外弧残影.xml",
+      "sha256": "d028e849ce22fa42f4242b8bf3224b7c8045bbec2fd37719469237be92b7331b",
+      "bytes": 5559
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/特效/刀光残影.xml",
+      "sha256": "6ae4cd14e98ee08c57c45295d19d800fb5348750632c99064c3660add541708d",
+      "bytes": 4140
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/特效/刀身残影.xml",
+      "sha256": "a2ded7215cbe23c36510bb72922f836e3376afe3e6c80f937805f91e82799fe2",
+      "bytes": 4225
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/特效/属性外沿.xml",
+      "sha256": "e869000978b4792897d5f693a29c7aaf354c810ba2011cb7b5498002dffabeaf",
+      "bytes": 449440
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/特效/旋冲气流.xml",
+      "sha256": "dd7d9b92c8aae07ecf7325039d57210f333e8da0092087aaf95fee42b6e60a0d",
+      "bytes": 57023
     },
     {
       "path": "LIBRARY/Codex/大刀机器人/特效/旋转刀光.xml",
-      "sha256": "ee3ab83ef5ba1fa18ecae16ce885e5ac0403f3448301120dda687fceb46bfe67",
-      "bytes": 354434
+      "sha256": "9ccb90ab2965031fc26e9100ab5cadf8f56df9f6818101cc725dd0a86c9efa95",
+      "bytes": 287432
     },
     {
       "path": "LIBRARY/Codex/大刀机器人/特效/特效与子弹/牙通牙/牙通牙.xml",
-      "sha256": "d9c88d9f99d725682f96d9fe0119840bbc838b1a731d0bd9d394a0615282081d",
-      "bytes": 736004
+      "sha256": "686216b5a3d5ac7f405e2e4281303834b4eea66a5bf374d297a7fbb704403895",
+      "bytes": 1325262
     },
     {
       "path": "LIBRARY/Codex/大刀机器人/特效/特效与子弹/牙通牙/牙通牙特效组件/shape 100 副本 9.xml",
@@ -2149,6 +2437,231 @@
       "bytes": 666
     },
     {
+      "path": "LIBRARY/Codex/大刀机器人/黄道分件/F02_892.xml",
+      "sha256": "3a1952ed49fe9c786ad0240c12d8d9e108d93ac1a88ee547faeab96d4fa2e842",
+      "bytes": 61432
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/黄道分件/F03_892.xml",
+      "sha256": "a2561df8b7d528a43b994c9ee60b9174403e6f6e25f931636bec8703c4d3c958",
+      "bytes": 61432
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/黄道分件/F04_892.xml",
+      "sha256": "e1f0265839bf23a25a670874ad9f3a3d7876979cf86c490157056cb2d1ec9d51",
+      "bytes": 61432
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/黄道分件/XIII-blood_899.xml",
+      "sha256": "7936142224eab278ef6853ec67a7d68b3f8559600f8f856458ea30f2327554e1",
+      "bytes": 1022
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/黄道分件/XIII-blood_899-遮罩0.xml",
+      "sha256": "81b3b780d249d005b3c4985fc10fb6f3b1d6b5144da285d617144ec6917fb00f",
+      "bytes": 2675
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/黄道分件/XIII-blood_899-遮罩1.xml",
+      "sha256": "8b4552cf28aed3d88200afb3aa229cac6dca0d14e825f5da8591a85b54a94a64",
+      "bytes": 55112
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/黄道分件/XIII-dim_898.xml",
+      "sha256": "6b534ab794783b1a48b7411fa836479c34f5385357a55216303fd51beb1114f1",
+      "bytes": 58292
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/黄道分件/XIII-guide_898.xml",
+      "sha256": "9ea369998346419e7780bde22b641a3d30d44c8993442dcd3ad35c71fa379c5a",
+      "bytes": 58948
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/黄道分件/XIII_890.xml",
+      "sha256": "c0f4ba72c04e6fce6d60d183cd3b3bcd68a3f858bc2b5067951dd7c7fd854a31",
+      "bytes": 11082
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/黄道分件/XIII_891.xml",
+      "sha256": "c38294b56ff83e25597cfc6c707836ce3650568b040c14dc34ea8d8cd099667b",
+      "bytes": 6519
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/黄道分件/XIII_892.xml",
+      "sha256": "5360bf59bc9a4b3ef2ddbbd1bd92f2373c27065036f2d384ebf60d5d7193ce7c",
+      "bytes": 112504
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/黄道分件/XIII_893.xml",
+      "sha256": "f1b3f87104591933e6c22ebe417e55709532fe72bdc5d462b8a7ab7ce4f41ccd",
+      "bytes": 8000
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/黄道分件/XIII_894.xml",
+      "sha256": "9aafc6ce509905473ed6c1ad15913da8687b7c835dc9e4d52c263035d1e1982f",
+      "bytes": 11119
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/黄道分件/XIII_895.xml",
+      "sha256": "f9155d5f73d2ce111b7f92829267da2153a45d42d3573359cd1eb6b5cfbf241b",
+      "bytes": 5971
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/黄道分件/XIII_896.xml",
+      "sha256": "102de54852959cbdf7f2fefd4d57d0a36cd4de66a886cb559ebd335bfa9e7ebe",
+      "bytes": 7132
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/黄道分件/XIII_897.xml",
+      "sha256": "ad454c1cffdd32bcc049a89692210460e620f60071c465aa36fff00a92b97a0c",
+      "bytes": 6085
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/黄道分件/XIII_898.xml",
+      "sha256": "c63b7dbfa7e9a1e096262f2cfb305913bcd4c53d48417c2a2f693a344fe0369e",
+      "bytes": 58936
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/黄道分件/XIII_899.xml",
+      "sha256": "0eb6cec998591bc3e19d116621cb8983cbccef623c3fbe93e0d19048eda60e84",
+      "bytes": 1004
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/黄道分件/XIII_899-遮罩0.xml",
+      "sha256": "447711608774ffb23b08ed51377562f22ddcb8c1f5e048008f153dfa13928d86",
+      "bytes": 2657
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/黄道分件/XIII_899-遮罩1.xml",
+      "sha256": "193e21a0c65159377a47f9d6b0ccce2d4100244bcdf50446c90c483a1e3066b2",
+      "bytes": 51805
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/黄道分件/XIII_900.xml",
+      "sha256": "4344fb502f3e85015a766dea46fcc945947f1cc9daf0a10d871d939db0617894",
+      "bytes": 5187
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/黄道分件/XIII_916.xml",
+      "sha256": "bc633f49161801fa6b06eaf88cd728bec97118a3fd24b4bc91b49663246ab8c2",
+      "bytes": 160688
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/黄道分件/XIII_917.xml",
+      "sha256": "c0897bbb45b6b06c2b1050439adc390bfee2b1e6da858cdacb27ba57d7cb84cd",
+      "bytes": 162379
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/黄道分件/XIII_918.xml",
+      "sha256": "3e153d3dd57759fbdbdf9a7e3d6f0e96b81026bc15a0026b5d8b11d5eaf66c11",
+      "bytes": 158342
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/黄道分件/XIII_919.xml",
+      "sha256": "f223cbaa185c3243586598ed6ecc06d3a0e9abe3e1235a26d9eabca01d03d9b0",
+      "bytes": 158451
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/黄道分件/XIII_920.xml",
+      "sha256": "fa4bfb228232eee25452b6786685e39a768f78ecd6129f9bb4dfccaeef19dc69",
+      "bytes": 162571
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/黄道分件/XIII_921.xml",
+      "sha256": "4d7e17040ae2bbc2e7676ef03daba0dae614d3d025948d2713e3528d6897b5ed",
+      "bytes": 162737
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/黄道分件/XIII_922.xml",
+      "sha256": "eca729b3cad513f631b51910fdf0dbd151befca1ed1e6fe6d145df722fc180be",
+      "bytes": 163313
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/黄道分件/XIII_923.xml",
+      "sha256": "322476fe5c6d90da08de99a4f02cd9d6de659c60875c5b464bd46257039c90df",
+      "bytes": 163579
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/黄道分件/alpha_892.xml",
+      "sha256": "35d576aaa48cad3903f8bb123e90b4bca2c2f67fec491b0040443e78b55797f2",
+      "bytes": 61436
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/黄道分件/alpha_899.xml",
+      "sha256": "293cf5a85eff5ead5de24cd38cf4be469b7b2e45e7324462ee52e921ed2e914b",
+      "bytes": 1007
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/黄道分件/alpha_899-遮罩0.xml",
+      "sha256": "e7f0b0a0d4a9c173032aa2b42bc8a562ac7afab5e6925cd7dea598e795bea600",
+      "bytes": 2660
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/黄道分件/alpha_899-遮罩1.xml",
+      "sha256": "55372b8798f1944d638d02cdb1e29f18e58a15c403314d292ccc0d70dddec8d5",
+      "bytes": 41648
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/黄道分件/beta-guide_898.xml",
+      "sha256": "3e44196a860a96452ef61b757a69872b7e6fa5d7c28cc8c179f87b69d3c3b31a",
+      "bytes": 48966
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/黄道分件/beta_898.xml",
+      "sha256": "8ce94ac6063cfa0e805928261bdb22f86334048563906345334da91396f6ddc8",
+      "bytes": 48954
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/黄道分件/beta_916.xml",
+      "sha256": "fc8562484cd69d9ccaf4cb67421e8f47bb6d6ec7622a272da0b249028d4f2ffb",
+      "bytes": 146561
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/黄道分件/beta_917.xml",
+      "sha256": "e31b108c5c84e7e4b10acadc1e552e2fb82c06ca3e1317f3d2a696722727da70",
+      "bytes": 146564
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/黄道分件/beta_918.xml",
+      "sha256": "bea5174eb4c6f1d2625124f2a6cddefc57b613895658252a50e92df2b0e715c3",
+      "bytes": 142172
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/黄道分件/beta_919.xml",
+      "sha256": "fd56972ac25504404a762e373de4f36e6a13054397cf751b1b129527add6c3d2",
+      "bytes": 143592
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/黄道分件/beta_920.xml",
+      "sha256": "40c6ad8b71b3c9ece29c56d2f11edbde3003f229651d905b9fe6f09f402d641b",
+      "bytes": 146950
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/黄道分件/beta_921.xml",
+      "sha256": "76b908d8d9f95df8f38aec2093d9ea1bc854ee44194b6cfc55f2a12bd18b176f",
+      "bytes": 146415
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/黄道分件/beta_922.xml",
+      "sha256": "5e69dd766c64be8d0f0e674c78af37613b8e1bd47ac872b504bd0b792b9cb503",
+      "bytes": 147207
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/黄道分件/beta_923.xml",
+      "sha256": "3dafd019674b015abf6fca1ef243452e2370162ffb358e6f551af580618bc70a",
+      "bytes": 147307
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/黄道分件/gamma_892.xml",
+      "sha256": "573527b4a72e90398d9a777fdb1d8d1e247feb4839c005b928c50b874b1765f9",
+      "bytes": 87766
+    },
+    {
+      "path": "LIBRARY/Codex/大刀机器人/黄道分件/gamma_897.xml",
+      "sha256": "631bf1cbea61603b832ab4911c5b24d6076edb9610a59e5e68a5e36a0724f126",
+      "bytes": 12113
+    },
+    {
       "path": "LIBRARY/Codex大刀机器人素材.xml",
       "sha256": "edfa82af38a73a7cf5b876b071bac95e93a748aa92387916a8c41fb000573542",
       "bytes": 1192
@@ -2157,8 +2670,8 @@
   "projectFiles": [
     {
       "path": "DOMDocument.xml",
-      "sha256": "8556c58c09ee7bb0514d0d6f2c696d28be70c82da12481a3f4fdb3bfd64c761e",
-      "bytes": 34779
+      "sha256": "9f6fbaffa71a4da2fe8e08e45306bd2b03b6d5d7b4c7879b491a617206ce657b",
+      "bytes": 43403
     },
     {
       "path": "Codex大刀机器人素材.xfl",

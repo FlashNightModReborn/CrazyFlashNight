@@ -175,7 +175,9 @@ function New-Cf7PolicyReceipt {
         checks=@(
             [ordered]@{name='release-tree-materialized';kind='invariant';passed=$true;exitCode=0;durationMs=0;command=$null;detail='fixture'},
             [ordered]@{name='tracked-tree-readonly';kind='invariant';passed=$true;exitCode=0;durationMs=0;command=$null;detail='fixture'},
-            [ordered]@{name='candidate-payload-readonly';kind='invariant';passed=$true;exitCode=0;durationMs=0;command=$null;detail='fixture'}
+            [ordered]@{name='candidate-payload-readonly';kind='invariant';passed=$true;exitCode=0;durationMs=0;command=$null;detail='fixture'},
+            [ordered]@{name='settings-schema-current';kind='command';passed=$true;exitCode=0;durationMs=0;command=$null;detail='fixture'},
+            [ordered]@{name='candidate-settings-compatibility';kind='command';passed=$true;exitCode=0;durationMs=0;command=$null;detail='fixture'}
         )
     }
     Write-Cf7FixtureJson -Path $Path -Value $receipt

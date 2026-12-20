@@ -327,6 +327,51 @@ class org.flashNight.arki.scene.Cf6Type61ServiceTest {
         _root._saveExt.bookRun.routeId="historical";
         check(_root.物品UI函数.计算售卖总价(item,1).总价>2500,"historical sale pricing remains untouched");
         _root._saveExt.bookRun.routeId="type61";
+
+        var savedRun:Object=_root._saveExt.bookRun;
+        ItemUtil.itemDataDict["出售测试衣"]={name:"出售测试衣",type:"防具",use:"上装装备",price:900,data:{level:1}};
+        ItemUtil.equipmentDict["出售测试衣"]=true;
+        ItemUtil.itemDataDict["出售零价衣"]={name:"出售零价衣",type:"防具",use:"脚部装备",price:0,data:{level:1}};
+        ItemUtil.equipmentDict["出售零价衣"]=true;
+        ItemUtil.itemDataDict["出售无价衣"]={name:"出售无价衣",type:"防具",use:"上装装备",price:"pirceless",data:{level:1}};
+        ItemUtil.equipmentDict["出售无价衣"]=true;
+        ItemUtil.itemDataDict["二阶复合防御组件"]={name:"二阶复合防御组件",type:"收集品",use:"材料",price:10000};
+        ItemUtil.itemDataDict["四阶复合防御组件"]={name:"四阶复合防御组件",type:"收集品",use:"材料",price:150000};
+        ItemUtil.itemDataDict["墨冰战术涂料"]={name:"墨冰战术涂料",type:"收集品",use:"材料",price:150000};
+        org.flashNight.arki.item.equipment.EquipmentConfigManager.loadConfig({
+            tierNameToKeyDict:{二阶:"data_2",三阶:"data_3",四阶:"data_4",墨冰:"data_ice"},
+            tierToMaterialDict:{data_2:"二阶复合防御组件",data_3:"三阶复合防御组件",data_4:"四阶复合防御组件",data_ice:"墨冰战术涂料"},
+            tierPriceDeltaDict:{二阶:26000,三阶:109000,四阶:329000}
+        });
+        var t61Tier:Object=_root.物品UI函数.计算售卖总价({name:"出售测试衣",value:{level:7,tier:"四阶",mods:[]}},1);
+        check(t61Tier.总价==225 && t61Tier.tier价格==0 && t61Tier.强化收益==0,"type61 locks tiered enhanced armor to quarter base price");
+        _root._saveExt.bookRun={bookId:"repair-campus",outcome:"active",slot:String(_root.savePath)};
+        var rcArmor:Object=_root.物品UI函数.计算售卖总价({name:"出售测试衣",value:{level:7,tier:"二阶",mods:[]}},1);
+        check(rcArmor.总价==225 && rcArmor.tier价格==0 && rcArmor.强化收益==0 && rcArmor.售卖倍率==0.25,"repair-campus locks tiered enhanced armor to quarter base price");
+        check(_root.物品UI函数.计算售卖总价({name:"二阶复合防御组件",value:1},1).总价==5000,"repair-campus leaves non-equipment material sale rate intact");
+        _root._saveExt.bookRun={bookId:"repair-campus",outcome:"active",slot:String(_root.savePath)+"_other"};
+        check(_root.物品UI函数.计算售卖总价({name:"出售测试衣",value:{level:1,tier:"二阶",mods:[]}},1).总价==13450,"repair-campus lock does not leak to other save slots");
+        _root._saveExt.bookRun={bookId:"repair-campus",outcome:"victory",slot:String(_root.savePath)};
+        check(_root.物品UI函数.计算售卖总价({name:"出售测试衣",value:{level:1,tier:"二阶",mods:[]}},1).总价==13450,"settled repair-campus run does not keep 25% lock");
+        _root._saveExt.bookRun=null;
+        _root.主角被动技能.口才={启用:false,等级:10};
+        var m4Low:Object=_root.物品UI函数.计算售卖总价({name:"出售测试衣",value:{level:1,tier:"四阶",mods:[]}},1);
+        check(m4Low.总价==82475 && m4Low.基础价格==225 && m4Low.tier价格==82250 && m4Low.原总价==82475,"mainline tier4 without eloquence uses cumulative k=1.00 delta without double counting");
+        check(_root.物品UI函数.计算售卖总价({name:"出售测试衣",value:{level:1,tier:"三阶",mods:[]}},1).总价==27475,"mainline tier3 without eloquence uses cumulative delta");
+        check(_root.物品UI函数.计算售卖总价({name:"出售测试衣",value:{level:1,tier:"二阶",mods:[]}},1).总价==6725,"mainline tier2 without eloquence uses cumulative delta");
+        _root.主角被动技能.口才={启用:true,等级:10};
+        var m4Max:Object=_root.物品UI函数.计算售卖总价({name:"出售测试衣",value:{level:1,tier:"四阶",mods:[]}},1);
+        check(m4Max.总价==164950 && m4Max.基础价格==450 && m4Max.tier价格==164500,"mainline tier4 with max eloquence recovers 50% of effective price");
+        var mIce:Object=_root.物品UI函数.计算售卖总价({name:"出售测试枪",value:{level:1,tier:"墨冰",mods:[]}},1);
+        check(mIce.总价==80000 && mIce.tier价格==75000,"tier without priceDelta falls back to tier material catalog price");
+        var m2Enh:Object=_root.物品UI函数.计算售卖总价({name:"出售测试衣",value:{level:7,tier:"二阶",mods:[]}},1);
+        var m4Enh:Object=_root.物品UI函数.计算售卖总价({name:"出售测试衣",value:{level:7,tier:"四阶",mods:[]}},1);
+        check(m2Enh.强化收益==_root.物品UI函数.计算强化收益(13450,7) && m2Enh.强化收益>_root.物品UI函数.计算强化收益(450,7)
+            && m4Enh.强化收益==323400 && m4Enh.总价==164950+323400,"enhancement sale bonus uses tiered effective base price and respects cap");
+        check(_root.物品UI函数.计算售卖总价({name:"出售零价衣",value:{level:1,tier:"二阶",mods:[]}},1).总价==13000
+            && _root.物品UI函数.计算售卖总价({name:"出售零价衣",value:{level:1,mods:[]}},1).总价==0
+            && _root.物品UI函数.计算售卖总价({name:"出售无价衣",value:{level:1,tier:"二阶",mods:[]}},1).总价==0,"zero-price tiered armor retains tier value while non-numeric price stays zero");
+        _root._saveExt.bookRun=savedRun;
     }
     private static function testCurrency():Void {
         var rngType:Object=org.flashNight.naki.RandomNumberEngine.LinearCongruentialEngine;
@@ -338,7 +383,7 @@ class org.flashNight.arki.scene.Cf6Type61ServiceTest {
         var run:Object=_root._saveExt.bookRun;
         try {
             rngType.instance={randomCheck:function(n:Number):Boolean {return true;},randomInteger:function(lo:Number,hi:Number):Number {return lo;},random:function(bound:Number):Number {return 100;}};
-            depthType.instance={updateDepth:function(target:Object,y:Number):Void {}};
+            depthType.instance={updateDepth:function(target:Object,y:Number):Void {},reserveAttachment:function(w:MovieClip,p:Object):Object {return {depth:w.getNextHighestDepth(),initial:p};},acceptAttachment:function(mc:MovieClip,r:Object):Boolean {return mc!=null;}};
             weatherType.getInstance=function():Object {return {coinTimeMultiplier:1};};
             _root.isEasyMode=function():Boolean {return false;};_root.打怪掉钱机率=6;
             _root.getItemData=function(name:String):Object {return {displayname:name};};

@@ -230,6 +230,7 @@ _root.装备生命周期函数.铁枪视觉更新 = function(ref)
     if (!长枪 || !长枪.动画) return;
 
     var data = ref.fsm.data;
+    长枪.枪口位置 = data.unmaykr化 ? 长枪.枪口位置0 : 长枪.枪口位置1;
     长枪.动画.gotoAndStop(data.currentFrame);
 
     var gun:MovieClip = 长枪.动画;

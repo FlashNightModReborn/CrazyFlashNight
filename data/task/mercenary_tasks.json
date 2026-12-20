@@ -797,11 +797,27 @@
         "经验值#75000"
       ],
 
-      "challenge": {
-        "difficulty":"地狱",
-        "recommended_level": "50",
-        "description":"Andylaw拿出了往日的武器……以及手段。"
-      },
+      "normal_label": "限能实训",
+      "normal_subtitle": "简单 · 低能级配装",
+      "challenges": [
+        {
+          "id": "ew_full",
+          "label": "电子战·全装",
+          "subtitle": "简单 · 假想对抗",
+          "stage": "挑战Andylaw_电子战推演",
+          "difficulty": "简单",
+          "recommended_level": "40-50",
+          "description": "接入电子战环境重构完整武装模型，无需顾虑基地损耗。"
+        },
+        {
+          "id": "ew_king",
+          "label": "电子战·拼命之王",
+          "subtitle": "地狱 · 历史重构",
+          "difficulty": "地狱",
+          "recommended_level": "50",
+          "description": "Andylaw拿出了往日的武器……以及手段。"
+        }
+      ],
 
       "chain": "委托"
     },
@@ -824,6 +840,20 @@
 
       "rewards": [
         "经验值#75000"
+      ],
+
+      "normal_label": "限能实训",
+      "normal_subtitle": "简单 · 低能级配装",
+      "challenges": [
+        {
+          "id": "ew_full",
+          "label": "电子战·全装",
+          "subtitle": "简单 · 假想对抗",
+          "stage": "挑战BPK_电子战推演",
+          "difficulty": "简单",
+          "recommended_level": "30-40",
+          "description": "接入电子战推演，还原 BPK 三人组不受能级限制的满编武装。"
+        }
       ],
 
       "chain": "委托"
@@ -1010,7 +1040,7 @@
       "finish_requirements": ["锡蒙利Lv16#修罗"],
       "finish_conversation": "$GEM_PK_Cimejes16_FINISH",
       "finish_npc": "迷之盔甲君",
-      "recommended_level": "80-100",
+      "recommended_level": "70-80",
       "restricted_level": 8,
       "deposit": 0,
       "Kdeposit": 0,
@@ -1041,6 +1071,54 @@
 
       "rewards": [
         "经验值#15000000"
+      ],
+
+      "chain": "委托"
+    },
+    {
+      "id": 20073,
+      "title": "阿蒙Lv10",
+      "require_stage_unlock": true,
+      "description": "挑战魔神阿蒙Lv10及其眷属",
+
+      "get_requirements": [-1],
+      "get_conversation": "$GEM_PK_AMON10_GET",
+      "get_npc": "迷之盔甲君",
+
+      "finish_requirements": ["阿蒙Lv10#冒险"],
+      "finish_conversation": "$GEM_PK_AMON10_FINISH",
+      "finish_npc": "迷之盔甲君",
+      "recommended_level": "50",
+      "restricted_level": 8,
+      "deposit": 0,
+      "Kdeposit": 0,
+
+      "rewards": [
+        "经验值#10000000"
+      ],
+
+      "chain": "委托"
+    },
+    {
+      "id": 20074,
+      "title": "阿蒙Lv16",
+      "require_stage_unlock": true,
+      "description": "挑战魔神阿蒙Lv16及其眷属",
+
+      "get_requirements": [-1],
+      "get_conversation": "$GEM_PK_AMON16_GET",
+      "get_npc": "迷之盔甲君",
+
+      "finish_requirements": ["阿蒙Lv16#修罗"],
+      "finish_conversation": "$GEM_PK_AMON16_FINISH",
+      "finish_npc": "迷之盔甲君",
+      "recommended_level": "60-70",
+      "restricted_level": 8,
+      "deposit": 0,
+      "Kdeposit": 0,
+
+      "rewards": [
+        "经验值#27000000"
       ],
 
       "chain": "委托"

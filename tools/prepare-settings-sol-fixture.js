@@ -14,12 +14,15 @@ const owner='owner.'+nonce,epoch='vm.'+nonce,sourceEpoch=epoch+'.1',operation='o
 const retry='save.retry.'+nonce;
 const base='observe.'+sourceEpoch+'.1';
 const codes=[87,83,65,68,74,75,82,49,50,51,52,53,54,55,56,57,48,32,85,73,79,80,76,72,71,67,66,78,77,47,69,70,18,81,16,17];
-const values=[43,55,1,1,1,1,12,1,0,1,1,0,0,1];
-const canonical='cf7.settings.payload.v1'+values.map((v,i)=>'|s'+i+'='+v).join('')+codes.map((v,i)=>'|k'+i+'='+v).join('');
+const values=[43,55,1,1,1,1,12,1,0,1,1,0,0,1,0];
+const canonical='cf7.settings.payload.v2'+values.map((v,i)=>'|s'+i+'='+v).join('')+codes.map((v,i)=>'|k'+i+'='+v).join('');
 const digest=hash(canonical);
 const mutation=hash('cf7.settings.apply.v1|'+[context,owner,sourceEpoch,operation,base,'0',digest].map(v=>Buffer.byteLength(v)+':'+v).join(''));
+const generated=fs.readFileSync(path.join(repo,'launcher/src/Save/SettingsCanonical.Schema.cs'),'utf8');
+const fingerprint=/ContractFingerprint = "([a-f0-9]{64})"/.exec(generated)[1];
 const cfg={slot,installRoot:repo,swfPath:swf,evidenceDirectory:out,
-  metadata:{protocol:2,contextId:context,saveOwnerId:owner,originNamespaceDigest:origin,authorityEpoch:epoch,slot,writeAdmission:'allowed'},
+  metadata:{protocol:schema.protocol,canonicalSchema:schema.canonicalSchema,receiptSchema:schema.receiptSchema,
+    digestSchema:schema.digestSchema,keySchema:schema.keySchema,contractFingerprint:fingerprint,contextId:context,saveOwnerId:owner,originNamespaceDigest:origin,authorityEpoch:epoch,slot,writeAdmission:'allowed'},
   apply:{v:2,contextId:context,saveOwnerId:owner,authorityEpoch:sourceEpoch,operationToken:operation,saveAttemptId:attempt,
     baseStateToken:base,expectedRevision:0,originMutationRequestDigest:mutation,settingsDigest:digest,expectedCanonical:canonical,keySchemaVersion:2},
   save:{v:2,contextId:context,saveOwnerId:owner,authorityEpoch:sourceEpoch,sourceAuthorityEpoch:sourceEpoch,

@@ -1,0 +1,6 @@
+﻿_root.dragonBaseline = __BASELINE__;
+_root.dragonDone = function():Void {
+    trace("FocusedTestRunId dragon-flame Complete: __FOCUSED_RUN_ID__");
+};
+trace("FocusedTestRunId dragon-flame Start: __FOCUSED_RUN_ID__");
+org.flashNight.arki.unit.Action.Shoot.tests.DragonFlameAssetTest.runAllTests();

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8.9 -32.95 86.2 58.1" stroke-linejoin="round" stroke-linecap="round">
+  <title>S13 • 900</title>
+  <defs>
+    <radialGradient id="tint" cx=".39" cy=".3" r=".71">
+      <stop offset="0" stop-color="#80568F"/>
+      <stop offset=".57" stop-color="#48285B"/>
+      <stop offset="1" stop-color="#25142C"/>
+    </radialGradient>
+    <linearGradient id="strip" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#424949"/>
+      <stop offset="0.29" stop-color="#A9B2AF"/>
+      <stop offset="0.46" stop-color="#E5E4D5"/>
+      <stop offset="0.66" stop-color="#9DABA9"/>
+      <stop offset="1" stop-color="#343F43"/>
+    </linearGradient>
+    <linearGradient id="side" x1="0" y1="0" x2=".13" y2="1">
+      <stop offset="0" stop-color="#556066"/>
+      <stop offset="0.38" stop-color="#30383E"/>
+      <stop offset="1" stop-color="#14191F"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#side)" d="M-5 -13Q14 -17 36 -31Q48 -34 54 -24L57 23L-5 14Z" stroke="#0A0C0E" stroke-width="2.4"/>
+  <path fill="url(#tint)" d="M45 -22Q77 -33 76 -9L70 -1Q82 18 59 23L46 23Q36 2 45 -22Z" stroke="#0A0C0E" stroke-width="2.2"/>
+  <path fill="none" d="M42 -2L70 -1M18 -13L37 -25L47 -20" stroke="#0A0C0E" stroke-width="2"/>
+  <path fill="url(#strip)" d="M-6 -12L5 -14L4 16L-6 14Q-9 2 -6 -12Z" stroke="#0A0C0E" stroke-width="2.1"/>
+</svg>

@@ -114,7 +114,10 @@ class org.flashNight.arki.scene.CutsceneSkipTest {
             {asset:"movie_gk_15_5", mode:"frames_changed"},
             {asset:"__unreviewed_cutscene_fixture__", mode:"unreviewed"},
             {asset:"movie_gk_15_5", mode:"isolated_input"},
-            {asset:"movie_gk_15_5", mode:"invalid_key"}
+            {asset:"movie_gk_15_5", mode:"invalid_key"},
+            {asset:"movie_gk_15_5", mode:"esc_skip"},
+            {asset:"movie_gk_15_5", mode:"enter_skip"},
+            {asset:"movie_gk_15_5", mode:"enter_hold_skip"}
         ];
         _watch = _root.createEmptyMovieClip("__cutsceneSkipTest", _root.getNextHighestDepth());
         _watch.onEnterFrame = tick;
@@ -240,16 +243,55 @@ class org.flashNight.arki.scene.CutsceneSkipTest {
             return;
         } else if (_case.mode == "remap") {
             sample();
-            check(_session.skipHint.label.text == "E 跳过动画", "default interaction prompt uses E");
+            check(_session.skipHint.label.text == "E / Esc 跳过动画", "default interaction prompt uses E / Esc");
             setKey(88);
             _down[88] = true;
             sample();
-            check(!_session.skipRequested && _session.skipHint.label.text == "X 跳过动画", "remapped held X changes prompt without skipping");
+            check(!_session.skipRequested && _session.skipHint.label.text == "X / Esc 跳过动画", "remapped held X changes prompt without skipping");
             _down[88] = false;
             _down[69] = true;
             sample();
             check(!_session.skipRequested, "old E binding no longer skips after remap");
             pressToSkip(88);
+            return;
+        } else if (_case.mode == "esc_skip") {
+            _lease = PauseManager.lease(true, "dialogue");
+            setDialogue({terminal:false});
+            sample();
+            _down[27] = true;
+            sample();
+            check(!_session.skipRequested, "dialogue owns Esc while active");
+            setDialogue(null);
+            PauseManager.releaseLease(_lease);
+            _lease = null;
+            sample();
+            check(!_session.skipRequested, "held Esc from dialogue end cannot skip movie");
+            _down[27] = false;
+            sample();
+            _down[27] = true;
+            sample();
+            check(_session.skipRequested === true && _session.skipHint == null, "fresh Esc skips cutscene to audited tail");
+            return;
+        } else if (_case.mode == "enter_skip") {
+            _down[13] = false;
+            sample();
+            _down[13] = true;
+            sample();
+            check(_session.skipRequested === true && _session.skipHint == null, "fresh Enter skips cutscene to audited tail");
+            return;
+        } else if (_case.mode == "enter_hold_skip") {
+            _lease = PauseManager.lease(true, "dialogue");
+            setDialogue({terminal:false});
+            sample();
+            _down[13] = true;
+            sample();
+            setDialogue(null);
+            PauseManager.releaseLease(_lease);
+            _lease = null;
+            for (var h:Number = 1; h <= 14; h++) sample();
+            check(!_session.skipRequested, "held Enter before 15 frames does not skip cutscene");
+            sample();
+            check(_session.skipRequested === true && _session.skipHint == null, "holding Enter for 15 frames skips cutscene");
             return;
         } else if (_case.mode == "isolated_input") {
             cls = IsolatedInputPolicy;

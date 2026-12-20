@@ -1,5 +1,6 @@
 ﻿import org.flashNight.arki.component.Buff.*;
 import org.flashNight.arki.component.Buff.Component.TimeLimitComponent;
+import org.flashNight.arki.unit.Action.Shoot.TacticalAimController;
 
 /** Weapon skill sources use the same modifier and clock for damage and HUD. */
 class org.flashNight.arki.unit.Action.Skill.WeaponSkillPower {
@@ -9,6 +10,7 @@ class org.flashNight.arki.unit.Action.Skill.WeaponSkillPower {
         var id:String = "skill.weapon.tacticalScope";
         var value:Number = Math.max(1.2 + 0.03 * level, previous(manager, id, 1));
         timed(manager, id, "战术目镜", BuffCalculationType.MULTIPLY, value, frames);
+        TacticalAimController.begin(unit);
     }
 
     public static function roll(unit:Object, level:Number):Void {

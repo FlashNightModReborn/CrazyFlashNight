@@ -167,7 +167,7 @@ _root.装备生命周期函数.XXX周期   = function(ref:Object, param:Object) 
 
 `EquipmentLightingInfoBuilder` 从物品最终 `lifecycle` 生成【照明效果】，共用现有 Flash/native/Web 注释出口。它识别自发光（`body`/`blade`/`gun`/`auto`）、头灯（`kind=headlamp`）、通用手电/镭射及旧 `枪械激光初始化`，按兵器适配器及插件可用槽位说明真实发光条件；相同功能去重。安装后的装备读取进阶/插件合成结果，插件自身显示适配说明；闪避只来自插件来源，内置手电与头灯不借用枪载手电插件的 20/25 加成。旧 `lifecyle.description` 展示入口保留。此生成过程不进入战斗逐帧路径。
 
-`adapter` 为 `static`、`blood`、`vocalist`、`libra`、`inductor`、`lion`、`capricorn`。后六种通过 `EquipmentEmissionState` 读取原初始化函数注册的生命周期 ref；新光效不写回形态、过载、计时、战技或存档。血剑读持用状态，主唱读光剑形态和展开程度，天秤读三态/CD，电感读展开和过载，狮子/摩羯读已有激活窗口。原生命周期的 `bound/managed` 等关系保持原义，新增光效自身为 `independent`。
+`adapter` 为 `static`、`blood`、`vocalist`、`libra`、`inductor`、`lion`、`capricorn`、`greatsword`。后七种通过 `EquipmentEmissionState` 读取原初始化函数注册的生命周期 ref；新光效不写回形态、过载、计时、战技或存档。血剑读持用状态，主唱读光剑形态和展开程度，天秤读三态/CD，电感读展开和过载，狮子/摩羯读已有激活窗口，大剑读协议待兑现/蓄力/激活强度与涂装光色。原生命周期的 `bound/managed` 等关系保持原义，新增光效自身为 `independent`。
 
 AS2 原始贡献安全上限为 256，角色/用途组使用稳定 id，输出前按玩家、功能光源、距离选择至多 16 灯；同级有 8 tick 最短驻留及距离迟滞。原始注册表满载时也优先保障后来进入的玩家。身体静态绑定保留到装备或身份失效，断连仅撤销投影，重连可恢复；武器采样保留 2 tick 心跳期限。暂停冻结强度与包络，可见性、死亡和卸载仍立即生效。注册/注销操作不修改正在遍历的共享清理队列。
 
@@ -304,6 +304,7 @@ AS2 原始贡献安全上限为 256，角色/用途组使用稳定 id，输出�
 - `键盘镰刀.as` — 键盘镰刀（刀）· 镰刀/键盘双形态 + 空中跳砍追踪充能 + 多层子弹特效
 - `雷铁斩斧.as` — 雷铁斩斧 · 变形键切两种斧头形态 + 视觉帧动画
 - `特勤警棍.as` — 特勤警棍 · 沿用武器变形键（默认 Q），31 帧往返切换棍／匕首，棍形持用条件防御；控制器负责收纳、死亡、换装与同路径角色重建清理，回归入口 `scripts/run-sheriff-baton-tests.ps1`
+- `大剑.as` — 大剑（原版/墨冰/狱火/黑爪共享）· 316 次单目标死亡认证（90 帧窗口，最后命中归属）、单件持久化与涂装继承、Q 键长按 0.5s 激活本次挑战保障（持剑 31.6% 保守减伤 + 凶斩/瞬步斩/追踪五连 ×1.316）；视觉采用双轨制：轨 1 近柄纯矢量精细蚀刻 `100111100` 致敬原作，轨 2 复用 `EquipmentEmissiveController(greatsword)` 径向自发光与 `BladeMotionTrailsRenderer` 专属刀光承载状态识别，运行态归 `GreatswordProtocolController`；回归入口 `scripts/run-greatsword-protocol-tests.ps1`
 - `萨姆武器组.as` — 英雄萨姆4致敬武器组桥接（XPML21 空仓显示与 F 键多目标制导五连发、A-24 毁灭者穿刺遇阻引爆、XL2 慢光升温与 Q 键死亡激光双态），运行态归 `Sam4Xpml21Controller` / `Sam4PierceDetonate` / `Sam4Xl2Controller`
 - `D12棱堡链炮.as` — 原序（Elementa）设计局 × Astra 设计局 61 计划 D-12 棱堡链炮生命周期与双模主动战技桥接（常规巴雷特重管 300→600 RPM 暖机 / Q 切换 `D12棱堡护盾` 与 `D12九管炮台` 共用 25s 退出后冷却 / 50% 保守减伤偏转盾 / 原地固定 6000 RPM 纵向加强普通联弹 400 发预算），运行态归 `D12BastionController`
 - `SBC大炮.as` — SBC 大炮 · `Sam4SbcCannonController` 拦截主射击键实现三段蓄力、松手发射与穿刺遇阻终末爆破，NPC 退化一档直射

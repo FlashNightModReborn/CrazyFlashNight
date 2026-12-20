@@ -1,4 +1,4 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/地形灼烧发生器 副本" itemID="6b1e5ce2-0000155d" linkageExportForAS="true" linkageIdentifier="敌人-阿蒙地形灼烧">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/地形灼烧发生器 副本" itemID="6b1e5ce2-0000155d" linkageExportForAS="true" linkageIdentifier="敌人-阿蒙地形灼烧" lastModified="1797660754">
   <timeline>
     <DOMTimeline name="地形灼烧发生器 副本">
       <layers>
@@ -6,7 +6,7 @@
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/地形灼烧发生器/控制" name="控制">
+                <DOMSymbolInstance libraryItemName="阿蒙/地形灼烧发生器/控制" name="控制" selected="true">
                   <transformationPoint>
                     <Point/>
                   </transformationPoint>
@@ -39,7 +39,8 @@ onClipEvent(enterFrame){
       if(!(u.hp > 50)){ continue; }
       u.hp -= 数值;
    }
-}]]></script>
+}
+]]></script>
                   </Actionscript>
                 </DOMSymbolInstance>
               </elements>

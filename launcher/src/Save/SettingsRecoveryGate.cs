@@ -27,7 +27,11 @@ namespace CF7Launcher.Save
             return mapping;
         }
         internal JObject BootstrapMetadata()=>new JObject {
-            ["protocol"]=2,["contextId"]=Context.ContextId,["saveOwnerId"]=Owner,["originNamespaceDigest"]=Context.OriginNamespaceDigest,
+            ["protocol"]=SettingsCanonicalSchema.Protocol,
+            ["canonicalSchema"]=SettingsCanonicalSchema.CanonicalSchema,["receiptSchema"]=SettingsCanonicalSchema.ReceiptSchema,
+            ["digestSchema"]=SettingsCanonicalSchema.DigestSchema,["keySchema"]=SettingsCanonicalSchema.KeySchema,
+            ["contractFingerprint"]=SettingsCanonicalSchema.ContractFingerprint,
+            ["contextId"]=Context.ContextId,["saveOwnerId"]=Owner,["originNamespaceDigest"]=Context.OriginNamespaceDigest,
             ["authorityEpoch"]=Epoch,["slot"]=Context.Slot,["writeAdmission"]=Allowed ? "allowed" : "blocked_by_operation",
             ["recoveryConfirmation"]=RecoveryConfirmation ?? "none",
             ["rawCanonical"]=Observation?.Available==true ? Observation.Canonical : null,

@@ -99,20 +99,10 @@ namespace CF7Launcher.Guardian
                 continueLaunch();
             });
         }
-        private void ReadSettingsCapabilities(JObject message)
+        private bool ReadSettingsCapabilities(JObject message)
         {
             var payload=message?["payload"] as JObject ?? message;
-            var versions=payload?["settingsProtocolVersions"] as JArray;
-            _settingsBackendV2=versions!=null && versions.Count<=4 && versions.Count>0
-                && SettingsCanonical.Integer(payload["settingsReceiptSchema"],1,1,false,out _)
-                && SettingsCanonical.Integer(payload["settingsCanonicalSchema"],1,1,false,out _);
-            bool version2=false;
-            var seen=new System.Collections.Generic.HashSet<long>();
-            if(versions!=null)foreach(var version in versions) {
-                if(!SettingsCanonical.Integer(version,1,2,false,out long parsed) || !seen.Add(parsed)) { _settingsBackendV2=false;break; }
-                if(parsed==2)version2=true;
-            }
-            _settingsBackendV2&=version2;
+            return _settingsBackendV2=SettingsCanonical.SupportsLiveProtocol(payload);
         }
     }
 }

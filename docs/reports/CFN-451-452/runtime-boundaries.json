@@ -1,0 +1,1021 @@
+{
+  "schema": "cfn451452.runtime-boundaries.v1",
+  "baseline": "0f9229fa13f1777dd849354b5f804e9a22e7989d",
+  "snapshot": "candidate working-tree source; SHA256 binds reviewed content",
+  "scope": {
+    "kind": "selected production call/consumer boundaries",
+    "exhaustive_call_graph": false,
+    "native_compiled": false,
+    "native_executed": false,
+    "limits": [
+      "复用全量 census/资产闭包，不替代逐条配置和作者资产明细。",
+      "字符串拼接、eval/CaseSwitch、loader hook、动态符号和 SWF 首帧不能以静态未命中证明不可达。",
+      "ordinary-managed 仅指 WaveSpawner.spawn admission；Event.Enemy/root loader/attachMovie 是不同层级入口。",
+      "源码 hash/源测试不证明原生首帧、onUnload 或弱装高难平衡通过。"
+    ]
+  },
+  "classification_definitions": {
+    "ordinary-managed": "普通 scheduling/admission/ledger；非显式豁免友军进入共享预算。",
+    "shared-infrastructure": "既有时钟/事件/暂停/场景/transport/生命周期设施，不等于 admission。",
+    "data-loader": "解释或生成数据，条件分支与运行生成分别裁决。",
+    "direct-event": "Event.Enemy 即时出生。",
+    "special-self-managed": "自有 session/owner/队列/计数/终结协议。",
+    "direct-actor": "剧情、主角、同伴演员直载。",
+    "managed-transfer": "普通 ticket 持有者的后继形态，必须显式 transfer。",
+    "direct-special": "动态特殊生成，不经普通 admission 不能推导不可达。",
+    "excluded-visual": "所列具体效果/弹体 attach 点在普通单位预算外。"
+  },
+  "sources": [
+    {
+      "id": "wave-spawner",
+      "path": "scripts/类定义/org/flashNight/arki/scene/WaveSpawner.as",
+      "sha256": "39f42247054dda43920bc77daaa96fef464212dd5c6c76a419c8b1e58d95cf42",
+      "classification": "ordinary-managed",
+      "evidence": [
+        {
+          "line": 69,
+          "code": "WaveSpawnLedger.beginWorld(gameworld);"
+        },
+        {
+          "line": 497,
+          "code": "if (!WaveSpawnLedger.canSpawn(gameworld, spawnPiontInstance, side, managed,"
+        },
+        {
+          "line": 523,
+          "code": "var ticket:Object = WaveSpawnLedger.reserve(gameworld, spawnPiontInstance, side, managed);"
+        },
+        {
+          "line": 525,
+          "code": "enemyPara.__waveSpawnTicket = ticket;"
+        },
+        {
+          "line": 341,
+          "code": "gameworld.dispatcher.publish(\"WaveStarted\", currentWave);"
+        }
+      ],
+      "decision": "普通 EnemyGroup 经 spawn 先判容量、再 reserve ticket、出生后 commit/abort；spawnEnemy 仅为公共位置及 transport 端口，直接调用不等于普通 admission。pending wave 复用现役暂停及 scene gate。"
+    },
+    {
+      "id": "wave-wheel",
+      "path": "scripts/类定义/org/flashNight/arki/scene/WaveSpawnWheel.as",
+      "sha256": "c0322343919be28344b222e32e31e0ad3581b42e135f97f65f945bcb1db2d8cc",
+      "classification": "ordinary-managed",
+      "evidence": [
+        {
+          "line": 262,
+          "code": "private function canTick(identity:Object):Boolean {"
+        },
+        {
+          "line": 269,
+          "code": "private function queueRetry(wrapper:Object):Void {"
+        },
+        {
+          "line": 328,
+          "code": "public function minHeapTick():Void {"
+        }
+      ],
+      "decision": "现有快速/slot/long slot 队列；容量拒绝保留配额和固定出生序号，FIFO 延迟重试。五次上限仅属快速队列预算。"
+    },
+    {
+      "id": "wave-ledger",
+      "path": "scripts/类定义/org/flashNight/arki/scene/WaveSpawnLedger.as",
+      "sha256": "476c7b1910d6bc6d10dc24bdab90b2e329bf57726372fe819ea00d83a25d4036",
+      "classification": "ordinary-managed",
+      "evidence": [
+        {
+          "line": 6,
+          "code": "public static function beginWorld(world:MovieClip):Object {"
+        },
+        {
+          "line": 88,
+          "code": "public static function reserve(world:MovieClip, clip:MovieClip, side:Number, managed:Boolean):Object {"
+        },
+        {
+          "line": 111,
+          "code": "public static function commit(ticket:Object, born:MovieClip):Boolean {"
+        },
+        {
+          "line": 180,
+          "code": "public static function transfer(unit:MovieClip, successor:MovieClip):Boolean {"
+        },
+        {
+          "line": 202,
+          "code": "public static function releaseLegacyDeath(unit:MovieClip, noCount:Boolean):Void {"
+        }
+      ],
+      "decision": "普通 admission/hostile quota 内部权威；ticket 捕获 world/source 身份，卸载/退役入口另捕获 depth owner；release 幂等，形态显式 transfer。产生源同名不会自动将直载单位纳入普通共享友军预算。"
+    },
+    {
+      "id": "stage-manager",
+      "path": "scripts/类定义/org/flashNight/arki/scene/StageManager.as",
+      "sha256": "5d6b6487ef78fb13f4769e78e707dc665665b825ebd7be8ed7aee56fdefce3ba",
+      "classification": "shared-infrastructure",
+      "evidence": [
+        {
+          "line": 716,
+          "code": "gate.wavesStarted=true;"
+        },
+        {
+          "line": 675,
+          "code": "var introHeld:Boolean=org.flashNight.arki.scene.StageIntroService.deferStart(gate);"
+        },
+        {
+          "line": 1143,
+          "code": "public function tick():Void {"
+        }
+      ],
+      "decision": "拥有 stage/Start/ready/intro gate；wavesStarted 锁定初始化，首波副作用由 WaveSpawner 等待 gate 和聚合暂停后提交；Warlord 分支保留自身终结协议。"
+    },
+    {
+      "id": "stage-info",
+      "path": "scripts/类定义/org/flashNight/arki/scene/StageInfo.as",
+      "sha256": "79a498df2b41d51c26aae055dfe900ea0532f1f1b6d1e0cf3d40011a770e73f8",
+      "classification": "data-loader",
+      "evidence": [
+        {
+          "line": 44,
+          "code": "if (info.AllyQuantityMax === undefined) info.AllyQuantityMax = 0;"
+        },
+        {
+          "line": 47,
+          "code": "if (typeof info.AllyQuantityMax !== \"number\" || (allyLimit - allyLimit) != 0"
+        },
+        {
+          "line": 157,
+          "code": "ObjectUtil.cloneParameters(normalizedParameters, enemyInfo.Parameters);"
+        },
+        {
+          "line": 161,
+          "code": "throw new Error(\"Invalid Enemy.AllyCapacityExempt\");"
+        }
+      ],
+      "decision": "冷路径解释非负整型 shared cap、显式 bool 豁免与 Parameters 字符串归一化；Quantity 是配额，静态和不等于实测 alive 峰值。"
+    },
+    {
+      "id": "xml-parser",
+      "path": "scripts/类定义/org/flashNight/gesh/xml/XMLParser.as",
+      "sha256": "cdbc7837e16b57d59fe5296f777ac28895bd5bd41158e2d53b9bdf6802393782",
+      "classification": "data-loader",
+      "evidence": [
+        {
+          "line": 219,
+          "code": "private static function parseStageXMLNodeInner(node:XMLNode):Object"
+        },
+        {
+          "line": 203,
+          "code": "if (node.firstChild != null && node.firstChild.nodeName === \"CaseSwitch\") {"
+        }
+      ],
+      "decision": "StageInfo 前已有 CaseSwitch/类型解析；互斥分支按情景审查，不能直接相加。动态表达式的运行值不由本清单证明。"
+    },
+    {
+      "id": "object-parameters",
+      "path": "scripts/类定义/org/flashNight/gesh/object/ObjectUtil.as",
+      "sha256": "a3efb11c573f15f2750ed64f7e92ee348051401a57b589abb970a4866d7aabbb",
+      "classification": "data-loader",
+      "evidence": [
+        {
+          "line": 142,
+          "code": "public static function cloneParameters(obj:Object, paraObject):Void{"
+        }
+      ],
+      "decision": "生产 Parameters 覆盖合同；faction 按模板、IsHostile、Parameters 次序及 tri-state 解释，不使用 JS truthiness。"
+    },
+    {
+      "id": "stage-event-handler",
+      "path": "scripts/类定义/org/flashNight/arki/scene/StageEventHandler.as",
+      "sha256": "18597b3bab17dffc1856937af64841d70fbfc31ae7960b62ad69142a2dc74e34",
+      "classification": "shared-infrastructure",
+      "evidence": [
+        {
+          "line": 65,
+          "code": "public function subscribeStageEvent(stageEvent:StageEvent):Void{"
+        },
+        {
+          "line": 69,
+          "code": "dispatcher.subscribe(eventName, function(){"
+        },
+        {
+          "line": 99,
+          "code": "event.execute();"
+        }
+      ],
+      "decision": "同步事件消费者；Start/WaveFinished/WaveStarted 同栈重入需检查 scene/generation，不假设下一帧执行。"
+    },
+    {
+      "id": "stage-event",
+      "path": "scripts/类定义/org/flashNight/arki/scene/StageEvent.as",
+      "sha256": "ba90bac9a8c7067245b06d2b2b8141f7c3d6e904717b8ffdd2f3d71a8bbd1d1b",
+      "classification": "direct-event",
+      "evidence": [
+        {
+          "line": 112,
+          "code": "executeDialogue();"
+        },
+        {
+          "line": 114,
+          "code": "executeEnemy();"
+        },
+        {
+          "line": 193,
+          "code": "para.产生源 = \"无\";"
+        },
+        {
+          "line": 199,
+          "code": "WaveSpawner.instance.spawnEnemy(id, instanceName, para, emenyinfo.SpawnIndex, emenyinfo.x, emenyinfo.y);"
+        }
+      ],
+      "decision": "Event.Enemy 每节点即时出生，不是普通 EnemyGroup；八处 Dialogue+Enemy 保留即时演员合同。三处 Dialogue+Finish XML 改成具名 FollowingEvent。"
+    },
+    {
+      "id": "native-dialogue",
+      "path": "scripts/类定义/org/flashNight/arki/dialogue/NativeDialogueService.as",
+      "sha256": "de1b6c31b5f886096f78420edb447c69370e5f3558342905d91194c2f040e4c9",
+      "classification": "shared-infrastructure",
+      "evidence": [
+        {
+          "line": 301,
+          "code": "public static function beginStage(rawRows:Array, followingEvent:Object):Void {"
+        },
+        {
+          "line": 621,
+          "code": "public static function finishSession():Void {"
+        },
+        {
+          "line": 638,
+          "code": "if (s.leaseId != null) PauseManager.releaseLease(s.leaseId);"
+        },
+        {
+          "line": 641,
+          "code": "publishFollow(ev, s);"
+        }
+      ],
+      "decision": "复用 PauseManager claim；finish 先终态、清会话、释放 lease，再对捕获 world/owner 发 follow；cancel/旧场景销毁不发 follow。"
+    },
+    {
+      "id": "pause-manager",
+      "path": "scripts/类定义/org/flashNight/arki/pause/PauseManager.as",
+      "sha256": "8c5a93ef275238e4b8f8a0aa95003d807a9daf3b77b9afb2e7198e7d95a584ac",
+      "classification": "shared-infrastructure",
+      "evidence": [
+        {
+          "line": 225,
+          "code": "public static function isPaused():Boolean {"
+        },
+        {
+          "line": 310,
+          "code": "public static function lease(value:Boolean, owner:String):String {"
+        },
+        {
+          "line": 347,
+          "code": "public static function releaseLease(leaseId:String):Void {"
+        }
+      ],
+      "decision": "唯一聚合暂停权威及 root 暂停兼容桥；不新增平行 pause 状态。"
+    },
+    {
+      "id": "server-frame",
+      "path": "scripts/类定义/org/flashNight/neur/Server/ServerManager.as",
+      "sha256": "6e4c9fa6a1089f1a7d00ae80c2301076069bdbbf7557e9239ab08b09894bca0c",
+      "classification": "shared-infrastructure",
+      "evidence": [
+        {
+          "line": 433,
+          "code": "gameFrameAdvanced = (_root.暂停 !== true);"
+        },
+        {
+          "line": 436,
+          "code": "eventBus.publish(\"frameUpdate\", currentFrame);"
+        }
+      ],
+      "decision": "拍初采样游戏帧；同栈变更 lease 后，各事务边界仍需检查当前暂停。"
+    },
+    {
+      "id": "frame-pump",
+      "path": "scripts/通信/通信_fs_帧计时器.as",
+      "sha256": "803b7b4b6a03a173804b340d1493cba4dcd76102304f9b23008b2789123ca607",
+      "classification": "shared-infrastructure",
+      "evidence": [
+        {
+          "line": 109,
+          "code": "WaveSpawner.instance.tick(); // 暂时把刷怪挂在这边"
+        },
+        {
+          "line": 111,
+          "code": "StageManager.instance.tick(); // 波次结算后推进跨子图计时池，同帧通关优先"
+        }
+      ],
+      "decision": "现役帧泵先 WaveSpawner 后 StageManager；波次结果、场景替换、暂停在消费者入口再次核验。"
+    },
+    {
+      "id": "time-pool",
+      "path": "scripts/类定义/org/flashNight/arki/scene/StageTimePoolController.as",
+      "sha256": "d25404099941dff6af33707a18d4724d7262eca6f184e67e595f51ca8b2a37ce",
+      "classification": "shared-infrastructure",
+      "evidence": [
+        {
+          "line": 165,
+          "code": "public function tick(shouldAdvance:Boolean):String {"
+        }
+      ],
+      "decision": "沿用 StageManager 有效推进 gate，不以容量拒绝次数推进时间池、不另建暂停时钟。"
+    },
+    {
+      "id": "player-ready",
+      "path": "scripts/类定义/org/flashNight/arki/scene/PlayerSceneLifecycle.as",
+      "sha256": "56189f12d3ae63dc20e348f12f7beee0f3f02294e198d7d3c99104fd180e1d95",
+      "classification": "shared-infrastructure",
+      "evidence": [
+        {
+          "line": 204,
+          "code": "public static function prepareSpawn(identifier:String,name:String,params:Object):Void {"
+        },
+        {
+          "line": 279,
+          "code": "public static function isReady(gate:Object):Boolean {"
+        }
+      ],
+      "decision": "既有主角/资源 ready gate；root loader 的 prepareSpawn 属生命周期适配，不是普通容量入口。"
+    },
+    {
+      "id": "stage-intro",
+      "path": "scripts/类定义/org/flashNight/arki/scene/StageIntroService.as",
+      "sha256": "622d389156a0fd984053c0dba95a96a0a9dd6a0febfcbe6f7bff5815e3e636d7",
+      "classification": "shared-infrastructure",
+      "evidence": [
+        {
+          "line": 45,
+          "code": "public static function deferStart(gate:Object):Boolean {"
+        }
+      ],
+      "decision": "首波遵守现役 intro execution gate。"
+    },
+    {
+      "id": "world-identity",
+      "path": "scripts/类定义/org/flashNight/arki/scene/StageReturnFlow.as",
+      "sha256": "207c849411822a334527041b275d6d9765bcec2948a6be6903b8268ec437d0fa",
+      "classification": "shared-infrastructure",
+      "evidence": [
+        {
+          "line": 19,
+          "code": "public static function worldIdentity(world:Object):Object {"
+        }
+      ],
+      "decision": "现役 world identity fence，旧 callback/ticket 不得写入新世界。"
+    },
+    {
+      "id": "component-initializer",
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Initializer/ComponentInitializer.as",
+      "sha256": "fb4026469dff242e9aa31ac6f3bf4ca200144c8cbd4a35e1cbb685f28aa40331",
+      "classification": "shared-infrastructure",
+      "evidence": [
+        {
+          "line": 40,
+          "code": "EventCoordinator.addUnloadCallback(target, unloadUnit(target, manager, owner));"
+        },
+        {
+          "line": 46,
+          "code": "StaticDeinitializer.deInitializeUnit(target);"
+        }
+      ],
+      "decision": "注册带 depth-owner 检查的 unload 收口，本身不分配波次配额。"
+    },
+    {
+      "id": "event-coordinator",
+      "path": "scripts/类定义/org/flashNight/aven/Coordinator/EventCoordinator.as",
+      "sha256": "df5a95848da0859f54d91ad31c77ffddf645a55e3b97b6ab4b42d670b87efa55",
+      "classification": "shared-infrastructure",
+      "evidence": [
+        {
+          "line": 532,
+          "code": "private static function setupAutomaticCleanup(target:Object):Boolean {"
+        },
+        {
+          "line": 710,
+          "code": "public static var addUnloadCallback:Function       = createCallbackMethod(\"onUnload\");"
+        }
+      ],
+      "decision": "统一 onUnload 回调链，不为容量核对逐单位加 onEnterFrame 扫描。"
+    },
+    {
+      "id": "static-deinitializer",
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Deinitializer/StaticDeinitializer.as",
+      "sha256": "3dad3498a9259a570a83f2954fc30a711b724edcd417a0624c7199120d7d9785",
+      "classification": "shared-infrastructure",
+      "evidence": [
+        {
+          "line": 14,
+          "code": "public static function deInitializeUnit(target:MovieClip):Void"
+        },
+        {
+          "line": 19,
+          "code": "target._deInitialized = true;"
+        },
+        {
+          "line": 37,
+          "code": "org.flashNight.arki.scene.WaveSpawnLedger.release(spawnTicket, false);"
+        }
+      ],
+      "decision": "捕获 ticket/world/depth owner，幂等释放死亡、卸载和销毁；源测试不能证明 AVM1 首帧/unload 时序。"
+    },
+    {
+      "id": "shared-enemy-death",
+      "path": "scripts/逻辑/单位函数/单位函数_lsy_敌人模板迁移.as",
+      "sha256": "c1e1b95d2dc03e9148752c29dcd0f008e482804e35084e91b7c02717afadf8a3",
+      "classification": "shared-infrastructure",
+      "evidence": [
+        {
+          "line": 346,
+          "code": "_root.敌人函数.死亡检测 = function(para) {"
+        },
+        {
+          "line": 787,
+          "code": "_root.敌人函数.释放波次计数 = function(target) {"
+        },
+        {
+          "line": 791,
+          "code": "_root.敌人函数.转移波次容量 = function(target, successor):Boolean {"
+        }
+      ],
+      "decision": "共享死亡和资产帧迁移走统一 release/legacy fallback；形态显式 transfer；中文 public 计数为兼容投影，不作普通 admission 权威。"
+    },
+    {
+      "id": "shared-player-death",
+      "path": "scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as",
+      "sha256": "3f528d2c43a559bb28d6bb79e988d63c6b1dbb1cf112fd527793bf61552114e5",
+      "classification": "shared-infrastructure",
+      "evidence": [
+        {
+          "line": 1670,
+          "code": "_root.主角函数.死亡检测 = function(para) {"
+        },
+        {
+          "line": 1684,
+          "code": "org.flashNight.arki.scene.WaveSpawnLedger.releaseUnit(this, false);"
+        }
+      ],
+      "decision": "player/ally 共享死亡释放 ticket 并兼容 legacy，尸体卸载不重复释放；真实 AVM1 时序待验。"
+    },
+    {
+      "id": "scene-manager",
+      "path": "scripts/类定义/org/flashNight/arki/scene/SceneManager.as",
+      "sha256": "a7266ea46298b9d9fa0a1b7fda8e477a13c0ffafbe81e06d605fe17fa7d1a046",
+      "classification": "shared-infrastructure",
+      "evidence": [
+        {
+          "line": 251,
+          "code": "org.flashNight.arki.scene.WaveSpawnLedger.retireWorld(gameworld);"
+        },
+        {
+          "line": 566,
+          "code": "inst = gameworld.attachMovie(info.Identifier, name, place, initial);"
+        },
+        {
+          "line": 693,
+          "code": "public function destroyWorldClip(mc:MovieClip, expectedOwner:Object):Boolean {"
+        }
+      ],
+      "decision": "world 退休与 depth owner 属 SceneManager；普通场景 attach 不是 admission，道具/演员不由此进入 shared cap。"
+    },
+    {
+      "id": "root-loader",
+      "path": "scripts/逻辑/关卡系统/关卡系统_lsy_场景转换.as",
+      "sha256": "3c4171830352835b88cc58909e4274fe1396118e62afec4f41140959980eacfa",
+      "classification": "shared-infrastructure",
+      "evidence": [
+        {
+          "line": 450,
+          "code": "_root.加载游戏世界人物 = function(id:String, name:String, depth:Number, initObject:Object):MovieClip{"
+        },
+        {
+          "line": 457,
+          "code": "if(nest!=null && !nest.acceptSpawn(id,initObject)) {"
+        },
+        {
+          "line": 462,
+          "code": "org.flashNight.arki.scene.PlayerSceneLifecycle.prepareSpawn(id,name,initObject);"
+        },
+        {
+          "line": 476,
+          "code": "var born:MovieClip=_root.gameworld.attachMovie(id, name, depth, initObject);"
+        }
+      ],
+      "decision": "transport 处理 Noah gate、主角出生和 CF6 mask；普通上游带 ticket，直载模式不自动并入 shared cap。动态 identifier 未命中不能推导不可达。"
+    },
+    {
+      "id": "book-rules",
+      "path": "scripts/类定义/org/flashNight/arki/scene/BookRunRules.as",
+      "sha256": "ae7a68fbd5788d3c8123706b2a196411538c160b82b935346715f47929b8282a",
+      "classification": "data-loader",
+      "evidence": [
+        {
+          "line": 118,
+          "code": "public static function stages(seed:Number, startAt:Number, bookId:String, routeId:String):Array {"
+        },
+        {
+          "line": 250,
+          "code": "Wave:{SubWave:waves}, Event:[{EventName:\"Start\", Callback:{Name:\"书中章节\", Parameter:[i]}, Message:\"修理大学 · \" + (i + 1) + \"/7 · \" + map.title"
+        },
+        {
+          "line": 293,
+          "code": "private static function bossPlan(config:Object, state:Object):Object {"
+        }
+      ],
+      "decision": "普通生成 SubWave 进入 StageInfo/WaveSpawner；bossPlan 属独立 encounter，两类配额分开。"
+    },
+    {
+      "id": "book-run",
+      "path": "scripts/类定义/org/flashNight/arki/scene/BookRunService.as",
+      "sha256": "16edf6ce92ccc70875006737f88cbef14c9bdda33d2e276fd5a1e97b5b206711",
+      "classification": "special-self-managed",
+      "evidence": [
+        {
+          "line": 158,
+          "code": "org.flashNight.arki.scene.BookBossEncounter.start(_root.gameworld, _bossPlan);"
+        },
+        {
+          "line": 311,
+          "code": ": trial ? org.flashNight.arki.scene.LeeTrialDefinition.stages() : BookRunRules.stages(planSeed, startMap, run.bookId,run.routeId);"
+        }
+      ],
+      "decision": "连接书籍普通章节和独立 boss 服务；书籍/动态池可达性复用 census。"
+    },
+    {
+      "id": "book-boss",
+      "path": "scripts/类定义/org/flashNight/arki/scene/BookBossEncounter.as",
+      "sha256": "5b997b95b15a965b11ee7d3038db3cc9ba22de406ba2bdc1efa02e737b3be984",
+      "classification": "special-self-managed",
+      "evidence": [
+        {
+          "line": 37,
+          "code": "private function tick():Void {"
+        },
+        {
+          "line": 67,
+          "code": "var event:StageEvent = new StageEvent({EventName:\"BookCampusSupport\", Enemy:[enemy]});"
+        },
+        {
+          "line": 90,
+          "code": "private function finishEncounter(victory:Boolean):Void {"
+        }
+      ],
+      "decision": "自身有限队列、maxAlive/maxRanged 与 boss HP 阈值经 Event.Enemy 直生；不附加普通 shared cap。"
+    },
+    {
+      "id": "cf6-boss",
+      "path": "scripts/类定义/org/flashNight/arki/scene/Cf6BossEncounter.as",
+      "sha256": "6f6bb30ce88d06f9ae254047d0548b891fc08d299672147c5dbc4d91ce6c0418",
+      "classification": "special-self-managed",
+      "evidence": [
+        {
+          "line": 193,
+          "code": "var event:StageEvent=new StageEvent({EventName:\"Cf6FiniteSupport\",Enemy:[enemy]});"
+        },
+        {
+          "line": 305,
+          "code": "private function refreshGuard(record:Object):Void {"
+        },
+        {
+          "line": 323,
+          "code": "private function retire(unit:MovieClip, mark:Object):Void {"
+        }
+      ],
+      "decision": "CF6 有限援军保留 token/world/形态守卫和退场合同，Event.Enemy 不自动获得普通 ticket。"
+    },
+    {
+      "id": "noah-nest",
+      "path": "scripts/类定义/org/flashNight/arki/scene/NoahMotherEncounter.as",
+      "sha256": "14ee81ee29f3d515f9f8118c13ca1a7b2fc87832f9e839fd9ff8bd8220802ab8",
+      "classification": "special-self-managed",
+      "evidence": [
+        {
+          "line": 74,
+          "code": "public static function acceptSpawn(id:String,init:Object):Boolean {"
+        },
+        {
+          "line": 97,
+          "code": "public static function requiredCount():Number {"
+        },
+        {
+          "line": 180,
+          "code": "_root.加载游戏世界人物(\"敌人-普通基因虫\",\"巢穴巨型基因虫\"+room.larvae,"
+        }
+      ],
+      "decision": "巢穴幼体直生及 requiredCount 为独立协议；root gate 临时拒绝普通 admission 可重试并回滚预占，与永久配置错误分开。"
+    },
+    {
+      "id": "warlord-action",
+      "path": "scripts/类定义/org/flashNight/arki/scene/WarlordActionEncounterService.as",
+      "sha256": "ac4bc86a44e854a453ae787f04f330b6d30c8307a9ef377d75a7a2ae6f56b0ee",
+      "classification": "special-self-managed",
+      "evidence": [
+        {
+          "line": 1381,
+          "code": "init.产生源 = \"军阀动作源\";"
+        },
+        {
+          "line": 1410,
+          "code": "var mc:MovieClip = _root.加载游戏世界人物("
+        },
+        {
+          "line": 1483,
+          "code": "parameters.noCount = true;"
+        },
+        {
+          "line": 1785,
+          "code": "private static function releaseDeathCount(record:Object):Void {"
+        }
+      ],
+      "decision": "独立军阀动作源；出生自加/失败回滚，noCount 后由 countReleased 闩和 active.world 来源自管释放；不持有普通 ticket。"
+    },
+    {
+      "id": "arena-callbacks",
+      "path": "scripts/逻辑/关卡系统/关卡系统_lsy_关卡回调函数.as",
+      "sha256": "c711ae6a358bbc85076519db24834e489e60c90dd6ebe7ae8b5b0f3a1284015e",
+      "classification": "special-self-managed",
+      "evidence": [
+        {
+          "line": 102,
+          "code": "_root.关卡回调函数.角斗场计算敌人数 = function(){"
+        },
+        {
+          "line": 257,
+          "code": "var mc = _root.加载游戏世界人物(属性.兵种名, \"爬升敌人\" + _root.角斗场爬升.round + \"_\" + idx, _root.gameworld.getNextHighestDepth(), 初始化);"
+        }
+      ],
+      "decision": "竞技场/爬升直生，保留负完成阈值与独立来源；空普通 EnemyGroup 不得覆盖其兼容计数。"
+    },
+    {
+      "id": "arena-calibration",
+      "path": "scripts/类定义/org/flashNight/arki/merc/ArenaCalibrationService.as",
+      "sha256": "bb1d82e7158dbe453785dc1c40360eb6b386ca12257c77d255a25c0b562e2c54",
+      "classification": "special-self-managed",
+      "evidence": [
+        {
+          "line": 936,
+          "code": "init.产生源 = \"斗兽标定源\";"
+        },
+        {
+          "line": 957,
+          "code": "var mc:MovieClip = _root.加载游戏世界人物(spawnIdentifier, name, _root.gameworld.getNextHighestDepth(), init);"
+        },
+        {
+          "line": 1348,
+          "code": "private static function installPhaseSpawnHook():Void {"
+        },
+        {
+          "line": 1567,
+          "code": "para.noCount = true;"
+        },
+        {
+          "line": 1603,
+          "code": "private static function releaseDeathCount(record:Object):Void {"
+        }
+      ],
+      "decision": "独立斗兽标定源和 loader hook；自加/出生失败回滚，noCount 后由 countReleased 闩释放自有计数；无普通 admission ticket。"
+    },
+    {
+      "id": "cf6-vehicle",
+      "path": "scripts/类定义/org/flashNight/arki/scene/Cf6VehicleService.as",
+      "sha256": "81589f0c9ffa5ccb11f8e3a31bb53945ecead9468d278951a469b96d59b4314a",
+      "classification": "special-self-managed",
+      "evidence": [
+        {
+          "line": 35,
+          "code": "var adapter:Object=Cf6VehicleActorAdapter.acquire(room.world,room.owner);"
+        },
+        {
+          "line": 59,
+          "code": "var clip:MovieClip=s.world.attachMovie(symbol,name,receipt.depth,receipt.initial);"
+        },
+        {
+          "line": 148,
+          "code": "private static function spawnBoss(s:Object):Void {"
+        }
+      ],
+      "decision": "借用玩家 actor、持加载 lease、经深度管理 attach 专用演员，保留 session/owner，不并入普通 cap。"
+    },
+    {
+      "id": "cf6-vehicle-effects",
+      "path": "scripts/类定义/org/flashNight/arki/scene/Cf6VehicleCombat.as",
+      "sha256": "633c68ab6be0fc9fbb7e2884eb7d259b70efd0eab0a641d48f9eb414808176db",
+      "classification": "excluded-visual",
+      "evidence": [
+        {
+          "line": 22,
+          "code": "var clip:MovieClip=s.world.attachMovie(s.spec.symbols[kind],\"__cf6VehicleEffect\"+(++s.serial),s.world.getNextHighestDepth());"
+        },
+        {
+          "line": 114,
+          "code": "var clip:MovieClip=s.world.attachMovie(s.spec.symbols.bullet,name,s.world.getNextHighestDepth());"
+        }
+      ],
+      "decision": "所列 attach 点是效果/弹体，预算范围外；不是整个文件或动态符号不可达的证明。"
+    },
+    {
+      "id": "newcomer-rescue",
+      "path": "scripts/类定义/org/flashNight/arki/scene/NewcomerRescueController.as",
+      "sha256": "e020afcd8ebcf0550bf849f85457f33f525037b085fdb9c0e3cbe7251b835a01",
+      "classification": "direct-actor",
+      "evidence": [
+        {
+          "line": 174,
+          "code": "unit.产生源=\"无\";unit.等级=18;unit.身高=175;unit.名字=\"战斗吉普\";"
+        },
+        {
+          "line": 245,
+          "code": "var drone:MovieClip=_root.加载游戏世界人物(attribute.兵种名,\"rescue_drone_observer\",r.world.getNextHighestDepth(),init);"
+        }
+      ],
+      "decision": "救援载具和观察无人机是任务演员；不按名字隐式豁免或由普通 cap 延迟。"
+    },
+    {
+      "id": "armor-successor",
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitAI/Custom/ArmorBreakZombieController.as",
+      "sha256": "51e0ace748aa93bc04948dfac1efc1c3313741661114e2bd79af4eb3e25d1128",
+      "classification": "managed-transfer",
+      "evidence": [
+        {
+          "line": 220,
+          "code": "state.child = _root.加载游戏世界人物(SUCCESSOR_KIND, name, state.world.getNextHighestDepth(), params);"
+        },
+        {
+          "line": 232,
+          "code": "if (!org.flashNight.arki.scene.WaveSpawnLedger.transfer(target, child)) {"
+        },
+        {
+          "line": 275,
+          "code": "target.死亡检测({noCount: true, noCorpse: true, remainMovie: true});"
+        }
+      ],
+      "decision": "普通兽化改造僵尸带 ticket；后继形态显式 transfer 后再退休 noCount 旧形态。这是六处资产边界之外第七处 AS2 交接，不能作为 special 排除；失败须终结而非遗失总数。"
+    },
+    {
+      "id": "mercenary-spawner",
+      "path": "scripts/类定义/org/flashNight/arki/merc/MercSpawner.as",
+      "sha256": "5751183ac1c752e678b73b8b496f731441275f2e0e5d50f3a399c2f76288d83d",
+      "classification": "direct-actor",
+      "evidence": [
+        {
+          "line": 447,
+          "code": "_root.加载游戏世界人物(\"佣兵npc\", mercName, _root.gameworld.getNextHighestDepth(), {_x: X, _y: Y});"
+        }
+      ],
+      "decision": "佣兵/同伴独立生成；所有非 hostile 单位并不都属于普通波次共享预算。"
+    },
+    {
+      "id": "enemy-special-summons",
+      "path": "scripts/逻辑/单位函数/单位函数_lsy_敌人特殊函数.as",
+      "sha256": "dfef9ceefce91cd51baae99337f2e84334988da62813712a94e8dec3e0e1c6c2",
+      "classification": "direct-special",
+      "evidence": [
+        {
+          "line": 45,
+          "code": "_root.加载游戏世界人物(目标兵种.兵种,僵尸型敌人newname,_root.gameworld.getNextHighestDepth(),{_x:shootX, _y:shootY, 等级:等级, 名字:名字, 是否为敌人:是否为敌人, 身高:目标兵种.身高, 长枪:\"\", 手枪:\"\", 手枪2:\"\", 刀:\"\", 手雷:\"\"});"
+        }
+      ],
+      "decision": "特技可动态直载，静态 XML 未出现不证明不可达；保留现役来源与退场合同。"
+    }
+  ],
+  "edges": [
+    {
+      "from": "server-frame",
+      "to": [
+        "frame-pump"
+      ],
+      "contract": "frameUpdate；拍初 gameFrameAdvanced 采样。"
+    },
+    {
+      "from": "frame-pump",
+      "to": [
+        "wave-spawner",
+        "stage-manager"
+      ],
+      "contract": "先 WaveSpawner 后 StageManager；入口核验暂停/场景。"
+    },
+    {
+      "from": "xml-parser",
+      "to": [
+        "stage-info"
+      ],
+      "contract": "CaseSwitch/类型解析后形成 EnemyGroup 及 Event 参数。"
+    },
+    {
+      "from": "stage-manager",
+      "to": [
+        "stage-event-handler",
+        "wave-spawner",
+        "time-pool"
+      ],
+      "contract": "Start/ready/intro gate、初始化闩和终态关闭。"
+    },
+    {
+      "from": "stage-event-handler",
+      "to": [
+        "stage-event"
+      ],
+      "contract": "同步执行，允许剧情/终态同栈重入。"
+    },
+    {
+      "from": "stage-event",
+      "to": [
+        "native-dialogue",
+        "wave-spawner"
+      ],
+      "contract": "beginStage 持现役 lease；Event.Enemy 直接 spawnEnemy。"
+    },
+    {
+      "from": "native-dialogue",
+      "to": [
+        "pause-manager"
+      ],
+      "contract": "finish 先放 lease 后向捕获世界发 follow；cancel 不发。"
+    },
+    {
+      "from": "wave-wheel",
+      "to": [
+        "wave-spawner"
+      ],
+      "contract": "容量拒绝不消耗配额或固定出生序号；终态停止当前调度。"
+    },
+    {
+      "from": "wave-spawner",
+      "to": [
+        "wave-ledger",
+        "root-loader"
+      ],
+      "contract": "canSpawn -> reserve -> ticket init -> attach -> commit/abort。"
+    },
+    {
+      "from": "component-initializer",
+      "to": [
+        "event-coordinator",
+        "static-deinitializer"
+      ],
+      "contract": "depth-owner fenced unload callback。"
+    },
+    {
+      "from": "shared-enemy-death",
+      "to": [
+        "wave-ledger"
+      ],
+      "contract": "死亡/作者帧 release，形态显式 transfer。"
+    },
+    {
+      "from": "shared-player-death",
+      "to": [
+        "wave-ledger"
+      ],
+      "contract": "player/ally 共享死亡 release。"
+    },
+    {
+      "from": "static-deinitializer",
+      "to": [
+        "wave-ledger"
+      ],
+      "contract": "幂等卸载收口和 owner fence。"
+    },
+    {
+      "from": "scene-manager",
+      "to": [
+        "wave-ledger"
+      ],
+      "contract": "world 退休 fence。"
+    },
+    {
+      "from": "book-boss",
+      "to": [
+        "stage-event"
+      ],
+      "contract": "自身援军预算经 Event.Enemy 直生。"
+    },
+    {
+      "from": "cf6-boss",
+      "to": [
+        "stage-event"
+      ],
+      "contract": "自身有限援军合同。"
+    },
+    {
+      "from": "book-run",
+      "to": [
+        "book-rules",
+        "book-boss"
+      ],
+      "contract": "普通 SubWave 与独立 bossPlan 分别进入现役链。"
+    },
+    {
+      "from": "armor-successor",
+      "to": [
+        "root-loader",
+        "wave-ledger"
+      ],
+      "contract": "现有普通 ticket 形态交接；不是新 admission，也不是可排除 special。"
+    }
+  ],
+  "direct_loader_consumers": [
+    "warlord-action",
+    "arena-callbacks",
+    "arena-calibration",
+    "noah-nest",
+    "newcomer-rescue",
+    "armor-successor",
+    "mercenary-spawner",
+    "enemy-special-summons"
+  ],
+  "reused_evidence": [
+    {
+      "path": "docs/stage-spawn-capacity-candidates.md",
+      "sha256": "e233dd409692d3dbc9f095f03a2a68928651dfb10372649dd1d8c096e6c061f3"
+    },
+    {
+      "path": "docs/reports/CFN-451-452/assets/art-publish-closure.json",
+      "sha256": "2462cc51972606f4745637034527ca85e0284312cf4f02eeaaaed2896cfdefc9"
+    },
+    {
+      "path": "docs/reports/CFN-451-452/assets/counter-assets-current.json",
+      "sha256": "53f38342ba3eb5203179badc0c50e439770895d765c6faa471cab6257c6c9cdd"
+    },
+    {
+      "path": "docs/reports/CFN-451-452/assets/loaded-legacy-flamethrower.json",
+      "sha256": "643e345e8fc9871f6ad858954cd143dad2c23961c83e7a5ef0c3ca9d8b42e35a"
+    },
+    {
+      "path": "docs/reports/CFN-451-452/scheduler-source-evidence.json",
+      "sha256": "033780d8bac8a805a9ee0ccea79402d50d95309e307da5e8e4a1332e0ca518ed"
+    },
+    {
+      "path": "docs/reports/CFN-451-452/scheduler-test-retirement.json",
+      "sha256": "379699e9b43ec35fbb373e8fd89cddcad1e26c48467d8af65b911541957160a9"
+    },
+    {
+      "path": "tools/asloader-modules.json",
+      "sha256": "213d07b2f264f0438e384dc158b49a6a213195ad47e955b3233ef17acd4ff7c3"
+    }
+  ],
+  "external_census_evidence": {
+    "artifact": "cfn-451-452-census-evidence.zip",
+    "sha256": "ecff393410acad25fce89cdf521a993de0850ba743979fb6e9d47ab95381da13",
+    "scope": "baseline/candidate 241 XML、分支/可达性/出生点/事件/演员逐项裁决、281 frozen baseline input blobs"
+  },
+  "known_release_boundaries": {
+    "art_swf_targets": 33,
+    "asloader_swf_targets": 3,
+    "native_publication_performed": false,
+    "baseline_missing_boot_sources": [
+      "CfxA24Patch",
+      "CfxBeamLightningPatch",
+      "CfxBoot",
+      "CfxRocketTrailPatch",
+      "CfxSalvoPatch",
+      "CfxSbcDiag",
+      "CfxSbcPatch",
+      "CfxXl2Patch"
+    ],
+    "build_gate": "恢复 8 个真实 Cfx 源码和现役注入/构建合同；不得造桩或删 catalog 绕过。",
+    "legacy_loaded_asset": "军阀火焰兵.swf 已加载且含裸计数脚本；当前静态关卡/单位定义无生成注册命中，不能排除动态/外部生成；见 reused_evidence。"
+  },
+  "scheduler_retirement_verification": {
+    "receipt": "docs/reports/CFN-451-452/scheduler-test-retirement.json",
+    "retired_suite_absent": true,
+    "three_runners_reference": "WaveSpawnWheelLivenessTest",
+    "expected_assertions": 58,
+    "receipt_node_cases_passed": 9,
+    "receipt_node_cases_failed": 0,
+    "native_executed": false,
+    "hashes_verified": [
+      {
+        "path": "scripts/类定义/org/flashNight/arki/scene/WaveSpawnWheel.as",
+        "sha256": "c0322343919be28344b222e32e31e0ad3581b42e135f97f65f945bcb1db2d8cc"
+      },
+      {
+        "path": "scripts/类定义/org/flashNight/arki/scene/WaveSpawnWheelLivenessTest.as",
+        "sha256": "1a3dad86377a20895cb693ad04099b5550127a33a9f5a15362be1e175d982809"
+      },
+      {
+        "path": "scripts/run-wave-spawn-wheel-tests.ps1",
+        "sha256": "6fdefe2d3a053011f0b1656c2a2e5203cbf8f300cee39d01a0b72a7d0f6cdfd0"
+      },
+      {
+        "path": "scripts/test-runners/wave-spawn-wheel/TestLoader.as.template",
+        "sha256": "a9b97a5a6a9f44acbdfd111ea798e7a6aa60ada73251fb741fbf24bbe1e360ee"
+      },
+      {
+        "path": "scripts/run-cf6-fixed-roster-tests.ps1",
+        "sha256": "4539449abfbc22596fab73f7796dc91d04067565350ca631854c45b5996bee3e"
+      },
+      {
+        "path": "scripts/test-runners/cf6-fixed-roster/TestLoader.as.template",
+        "sha256": "3f00df09d4eb030f6f887a34c459adfdd39fdf55d443c0e940c32e639ab0b12a"
+      },
+      {
+        "path": "scripts/run-cf6-field-repair-tests.ps1",
+        "sha256": "a10da7b53b342e81f76359ec14d20566c99b99eaced2070f624ee3109a372b23"
+      },
+      {
+        "path": "scripts/test-runners/cf6-field-repair/TestLoader.as.template",
+        "sha256": "f1dbf736c5d022bdd36765015a708c4198925c39b33fa2196987a06535c07660"
+      }
+    ]
+  }
+}

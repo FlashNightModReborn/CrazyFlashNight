@@ -1,0 +1,28 @@
+{
+  "schema": "cf7.settlement-portraits.v1",
+  "generator": "tools/bake-settlement-portraits.js",
+  "entries": {
+    "主角-尾上世莉架": {
+      "source": "flashswf/portraits/profiles/尾上世莉架.png",
+      "sourceSha256": "9DE4FCF6FB80656053CF18E258D753C86D4040B6595F2726BDCD37A98036FB15",
+      "url": "assets/settlement-portraits/serika.png",
+      "width": 400,
+      "height": 400,
+      "bytes": 150279,
+      "sha256": "9DE4FCF6FB80656053CF18E258D753C86D4040B6595F2726BDCD37A98036FB15",
+      "pose": "standing",
+      "framing": "avatar"
+    },
+    "主角-文天": {
+      "source": "flashswf/portraits/profiles/文天.png",
+      "sourceSha256": "A10EA0D6D2415709D22D592D1309578B9E7043DBD2E3C00F2E09F54D6CAAAAE9",
+      "url": "assets/settlement-portraits/wentian.png",
+      "width": 400,
+      "height": 400,
+      "bytes": 110128,
+      "sha256": "A10EA0D6D2415709D22D592D1309578B9E7043DBD2E3C00F2E09F54D6CAAAAE9",
+      "pose": "standing",
+      "framing": "avatar"
+    }
+  }
+}

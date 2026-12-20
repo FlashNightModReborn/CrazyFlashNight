@@ -256,6 +256,8 @@ class org.flashNight.arki.ui.SceneTransitionServiceTest {
         check(!SceneTransitionService.cleanupCompleted(fade),
             "unmanaged legacy cleanup can resume its original fade timeline");
         testCalibrationPresentation();
+        testWarlordBoardHandoff();
+        testWarlordCombatReveal();
         testBackgroundPresentation();
         testLoadingDeadline();
         HorizontalScroller.releaseScene(_root.gameworld,_root.gameworld.__stageReturnWorldIdentity,
@@ -272,6 +274,92 @@ class org.flashNight.arki.ui.SceneTransitionServiceTest {
         EventBus.getInstance().unsubscribe("SceneTransitionReleased",onReleased,SceneTransitionServiceTest);
         trace("SceneTransitionServiceTest Tests Passed: "+passed);
         trace("SceneTransitionServiceTest Tests Failed: "+failed);
+    }
+    private static function testWarlordBoardHandoff():Void {
+        var oldFade:Object = _root.淡出动画;
+        var mark:Object = {opens:0};
+        var openBoard:Function = function():Void {mark.opens++;};
+        var oldCount:Number = released.length;
+        SceneTransitionService.clear();
+        check(!SceneTransitionService.deferWarlordBoard(openBoard), "no transition leaves board dispatch to caller");
+        for (var i:Number=0; i<3; i++) {
+            var fade:Object=fixture(5);
+            _root.淡出动画=fade;
+            SceneTransitionService.begin(fade);
+            var cover:Object=sent[sent.length-1];
+            SceneTransitionService.presented({requestId:cover.requestId,revision:cover.revision,kind:"covered"});
+            fade._currentframe=13;
+            SceneTransitionService.tick();
+            var queued:Boolean=SceneTransitionService.deferWarlordBoard(openBoard);
+            if (i==1) {
+                fade._currentframe=1; SceneTransitionService.tick(); SceneTransitionService.tick();
+                check(mark.opens==1, "cancel before the normal tail must not open the board");
+                continue;
+            }
+            fade._currentframe=17; fade.__returnFadeActive=false;
+            SceneTransitionService.initializationCompleted(fade);
+            SceneTransitionService.tick(); SceneTransitionService.tick();
+            if (i==0) check(queued && fade._currentframe==30 && mark.opens==0,
+                "the board waits for cleanup and initialization, without a player SceneReady");
+            SceneTransitionService.awaitReveal(fade);
+            SceneTransitionService.tick();
+            if (i==2) {
+                _root.淡出动画=fixture(5); SceneTransitionService.begin(_root.淡出动画);
+                SceneTransitionService.tick(); SceneTransitionService.clear();
+                check(mark.opens==1,"a newer cover cancels the pending board callback");
+                continue;
+            }
+            var hide:Object=sent[sent.length-1];
+            check(hide.phase=="hide" && hide.requestId==cover.requestId && fade._currentframe==36
+                && mark.opens==0, "the exact cover is hidden before the strategic panel opens");
+            SceneTransitionService.tick(); SceneTransitionService.tick();
+            check(mark.opens==1 && !SceneTransitionService.isPresentationPending(), "board dispatch is one-shot");
+        }
+        check(released.length==oldCount,"a strategic board never claims a playable world release");
+        _root.淡出动画=oldFade;
+    }
+    private static function testWarlordCombatReveal():Void {
+        var oldFade:Object=_root.淡出动画;
+        var oldWorld:Object=_root.gameworld;
+        var count:Number=released.length;
+        var fade:Object=fixture(5); _root.淡出动画=fade;
+        SceneTransitionService.begin(fade);
+        var cover:Object=sent[sent.length-1];
+        SceneTransitionService.presented({requestId:cover.requestId, revision:cover.revision, kind:"covered"});
+        fade._currentframe=30; SceneTransitionService.tick();
+        var w:MovieClip=cameraWorld("",false);
+        var ident:Object=w.__stageReturnWorldIdentity;
+        var cam:MovieClip=w.createEmptyMovieClip("军阀动作镜头",2);
+        cam._x=1200; cam._y=400;
+        var scope:Object=HorizontalScroller.bindExplicitScene(w,ident,cam,{},true);
+        var current:Object=fade.__transitionProjectionIdentity;
+        var originalServer:Object=_root.server;
+        var originalWeather:Object=_root.天气系统;
+        var frames:Array=[];
+        _root.天气系统={enableDayNightCycle:false,minLight:0,maxLight:7};
+        _root.server={isSocketConnected:true,sendTaskToNode:function(task:String,p:Object,cb:Object):Boolean {
+            if (task=="world_lighting") frames.push(p);
+            return true;
+        }};
+        org.flashNight.arki.weather.WorldLightingBridge.sceneChanged();
+        check(!SceneTransitionService.warlordCombatReady(w,ident,scope,current),"unposed camera cannot reveal");
+        HorizontalScroller.update();
+        check(!SceneTransitionService.warlordCombatReady(w,ident,scope,{}),"reject previous transition");
+        check(!SceneTransitionService.warlordCombatReady(w,ident,{},current),"reject stale tactical camera");
+        check(!SceneTransitionService.warlordCombatReady(w,{},scope,current),"reject stale tactical world");
+        check(frames.length==0,"rejected combat handoffs must not mark the world visible");
+        check(SceneTransitionService.warlordCombatReady(w,ident,scope,current),"admit posed tactical encounter");
+        _root.server=originalServer; _root.天气系统=originalWeather;
+        check(frames.length==1 && frames[0].ready===true && frames[0].scene===sent[sent.length-1].targetScene,
+            "the actual lighting projection must mark this exact combat scene ready before host presentation");
+        var reveal:Object=sent[sent.length-1];
+        check(reveal.phase=="reveal" && counters.plays==1,"must await actual reveal receipt");
+        SceneTransitionService.presented({requestId:reveal.requestId,revision:reveal.revision,kind:"revealed"});
+        check(counters.plays==2,"matching presentation permits tactical timeline to finish");
+        fade._currentframe=36; SceneTransitionService.tick();
+        check(released.length==count && !SceneTransitionService.isPresentationPending(),"no ordinary player release on tactical return");
+        HorizontalScroller.releaseScene(w,ident,scope);
+        w.removeMovieClip(); _root.淡出动画=oldFade; _root.gameworld=oldWorld;
     }
     private static var backgroundLoads:Array;
     private static var rejectBackground:Boolean;

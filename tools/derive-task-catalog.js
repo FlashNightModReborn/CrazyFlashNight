@@ -172,9 +172,52 @@ function parseNameCount(entry, kind) {
     return itemMetaByName ? attachIcon(o, itemMetaByName) : o;
 }
 
+const STAGE_DIFFICULTIES = new Set(['简单', '冒险', '修罗', '地狱']);
+const CHALLENGE_ID_RE = /^[A-Za-z0-9_-]{1,32}$/;
+
+function loadKnownStages() {
+    const stagesDir = path.join(projectRoot, 'data', 'stages');
+    const stageListFile = path.join(stagesDir, 'list.xml');
+    let stageListRaw;
+    try {
+        stageListRaw = fs.readFileSync(stageListFile, 'utf8').replace(/^\uFEFF/, '');
+    } catch (e) {
+        fail('cannot read stage manifest ' + stageListFile + ': ' + e.message);
+    }
+    // 对齐 C# StageAdmissionCatalog.cs:34（Distinct 去重，兼容 data/stages/list.xml 既有重复目录条目）
+    const folders = [];
+    const seenFolders = new Set();
+    const folderRe = /<stages>\s*([^<]+?)\s*<\/stages>/g;
+    let fm;
+    while ((fm = folderRe.exec(stageListRaw)) !== null) {
+        if (seenFolders.has(fm[1])) continue;
+        seenFolders.add(fm[1]);
+        folders.push(fm[1]);
+    }
+    const known = new Set();
+    for (let i = 0; i < folders.length; i += 1) {
+        const listPath = path.join(stagesDir, folders[i], '__list__.xml');
+        let raw;
+        try {
+            raw = fs.readFileSync(listPath, 'utf8').replace(/^\uFEFF/, '');
+        } catch (e) {
+            fail('cannot read stage list ' + listPath + ': ' + e.message);
+        }
+        const blockRe = /<StageInfo\b[^>]*>([\s\S]*?)<\/StageInfo>/g;
+        let bm;
+        while ((bm = blockRe.exec(raw)) !== null) {
+            const nm = /<Name>\s*([^<]+?)\s*<\/Name>/.exec(bm[1]);
+            if (nm) known.add(nm[1]);
+        }
+    }
+    return known;
+}
+
 function buildCatalog(rawTasks, taskTexts) {
     const tasks = {};
-    const mapLabels = path.resolve(taskDir) === path.resolve(defaultTaskDir) ? require('./lib/map-domain.js').validateStaticContent(projectRoot).taskNpcLabels : null;
+    const isDefaultTaskDir = path.resolve(taskDir) === path.resolve(defaultTaskDir);
+    const mapLabels = isDefaultTaskDir ? require('./lib/map-domain.js').validateStaticContent(projectRoot).taskNpcLabels : null;
+    let knownStages = null;
     // conditions 校验（任务-成就判定层共享，可选字段；设计 docs/任务成就-判定层共享-设计-2026-06-11.md §3）。
     // economyCount / 经脉引用均惰性解析：只有实际使用对应条件才读取其配置真源。
     let economyCounters = null;
@@ -312,7 +355,10 @@ function buildCatalog(rawTasks, taskTexts) {
         // 仅 chain=="委托" 才挂 dungeon 子对象；普通 tasks 面板忽略未知字段（向后兼容）。
         // 委托简报对话不入静态 catalog —— 走运行态 dungeonBriefing（复用立绘解析，避免重复）。
         if (chainName === '委托') {
-            const ch = (t.challenge && typeof t.challenge === 'object')
+            if (t.challenge !== undefined && t.challenges !== undefined) {
+                fail(ctx + ': cannot specify both "challenge" and "challenges"');
+            }
+            let ch = (t.challenge && typeof t.challenge === 'object')
                 ? {
                     difficulty: t.challenge.difficulty != null ? String(t.challenge.difficulty) : '',
                     limitations: Array.isArray(t.challenge.limitations) ? t.challenge.limitations.slice() : [],
@@ -323,7 +369,99 @@ function buildCatalog(rawTasks, taskTexts) {
                         : []
                 }
                 : null;
-            tasks[idKey].dungeon = {
+            let challengesOut = null;
+            if (t.challenges !== undefined) {
+                if (!Array.isArray(t.challenges) || t.challenges.length === 0) {
+                    fail(ctx + ': challenges must be a non-empty array when present');
+                }
+                const seenTierIds = Object.create(null);
+                const seenTierTargets = Object.create(null);
+                if (stageReq && stageReq.name && stageReq.difficulty) {
+                    seenTierTargets[stageReq.name + '#' + stageReq.difficulty] = 'normal';
+                }
+                challengesOut = [];
+                for (let ci = 0; ci < t.challenges.length; ci += 1) {
+                    const tier = t.challenges[ci];
+                    const tctx = ctx + '.challenges[' + ci + ']';
+                    if (!tier || typeof tier !== 'object' || Array.isArray(tier)) {
+                        fail(tctx + ': challenge tier must be an object');
+                    }
+                    if (typeof tier.id !== 'string' || !CHALLENGE_ID_RE.test(tier.id)
+                            || tier.id === 'normal' || tier.id === 'challenge') {
+                        fail(tctx + ': id must match [A-Za-z0-9_-]{1,32} and cannot be "normal" or "challenge"');
+                    }
+                    if (seenTierIds[tier.id]) {
+                        fail(tctx + ': duplicate challenge id "' + tier.id + '"');
+                    }
+                    seenTierIds[tier.id] = true;
+                    if (typeof tier.difficulty !== 'string' || !STAGE_DIFFICULTIES.has(tier.difficulty)) {
+                        fail(tctx + ': difficulty must be one of 简单/冒险/修罗/地狱');
+                    }
+                    let tierStage = stageReq ? stageReq.name : '';
+                    if (tier.stage !== undefined) {
+                        if (typeof tier.stage !== 'string' || tier.stage.trim() === '') {
+                            fail(tctx + ': stage must be a non-empty string when present');
+                        }
+                        tierStage = tier.stage.trim();
+                        if (isDefaultTaskDir) {
+                            if (knownStages === null) knownStages = loadKnownStages();
+                            if (!knownStages.has(tierStage)) {
+                                fail(tctx + ': stage "' + tierStage + '" not found in data/stages/**/__list__.xml');
+                            }
+                        }
+                    }
+                    const targetKey = tierStage + '#' + tier.difficulty;
+                    if (seenTierTargets[targetKey]) {
+                        fail(tctx + ': duplicate challenge target "' + targetKey + '" (already used by ' + seenTierTargets[targetKey] + ')');
+                    }
+                    seenTierTargets[targetKey] = 'challenges[' + ci + '] ("' + tier.id + '")';
+                    if (tier.label !== undefined && typeof tier.label !== 'string') {
+                        fail(tctx + ': label must be a string when present');
+                    }
+                    if (tier.subtitle !== undefined && typeof tier.subtitle !== 'string') {
+                        fail(tctx + ': subtitle must be a string when present');
+                    }
+                    if (tier.description !== undefined && typeof tier.description !== 'string') {
+                        fail(tctx + ': description must be a string when present');
+                    }
+                    if (tier.limitations !== undefined && (!Array.isArray(tier.limitations) || tier.limitations.some(function (x) { return typeof x !== 'string'; }))) {
+                        fail(tctx + ': limitations must be an array of strings when present');
+                    }
+                    const tierLabel = tier.label !== undefined ? String(resolveText(tier.label, taskTexts, tctx + '.label') || '') : '';
+                    const tierSubtitle = tier.subtitle !== undefined ? String(resolveText(tier.subtitle, taskTexts, tctx + '.subtitle') || '') : '';
+                    const tierDesc = tier.description !== undefined ? String(resolveText(tier.description, taskTexts, tctx + '.description') || '') : '';
+                    const tierLimits = Array.isArray(tier.limitations) ? tier.limitations.slice() : [];
+                    const tierRewards = Array.isArray(tier.rewards)
+                        ? tier.rewards.map(function (r) { return parseNameCount(r); })
+                        : [];
+                    const entry = {
+                        id: tier.id,
+                        stage: tierStage,
+                        difficulty: tier.difficulty,
+                        limitations: tierLimits,
+                        rewards: tierRewards
+                    };
+                    if (tierLabel) entry.label = tierLabel;
+                    if (tierSubtitle) entry.subtitle = tierSubtitle;
+                    if (tier.recommended_level != null && tier.recommended_level !== '') entry.recommendedLevel = String(tier.recommended_level);
+                    if (tierDesc) entry.description = tierDesc;
+                    challengesOut.push(entry);
+                }
+                ch = {
+                    difficulty: challengesOut[0].difficulty,
+                    limitations: challengesOut[0].limitations.slice(),
+                    rewards: challengesOut[0].rewards.slice()
+                };
+            }
+            if (t.normal_label !== undefined && typeof t.normal_label !== 'string') {
+                fail(ctx + ': normal_label must be a string when present');
+            }
+            if (t.normal_subtitle !== undefined && typeof t.normal_subtitle !== 'string') {
+                fail(ctx + ': normal_subtitle must be a string when present');
+            }
+            const normalLabel = t.normal_label !== undefined ? String(resolveText(t.normal_label, taskTexts, ctx + '.normal_label') || '') : '';
+            const normalSubtitle = t.normal_subtitle !== undefined ? String(resolveText(t.normal_subtitle, taskTexts, ctx + '.normal_subtitle') || '') : '';
+            const dungeonObj = {
                 imageurl: t.imageurl != null ? String(t.imageurl) : '',
                 getNpc: mapLabels ? mapLabels[idKey].get : t.get_npc != null ? String(t.get_npc) : '',
                 deposit: Number(t.deposit) || 0,
@@ -332,6 +470,10 @@ function buildCatalog(rawTasks, taskTexts) {
                 recommendedLevel: t.recommended_level != null ? String(t.recommended_level) : '',
                 challenge: ch
             };
+            if (normalLabel) dungeonObj.normalLabel = normalLabel;
+            if (normalSubtitle) dungeonObj.normalSubtitle = normalSubtitle;
+            if (challengesOut !== null) dungeonObj.challenges = challengesOut;
+            tasks[idKey].dungeon = dungeonObj;
         }
 
         if (seq !== null) {

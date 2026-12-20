@@ -223,6 +223,8 @@ class ChoiceCatalogTests(unittest.TestCase):
                             if any(grant['skillKey'] == '波动拳' for grant in b.get('skills', []))))
         skill_levels = {s.findtext('Name'): int(s.findtext('MaxLevel'))
                         for s in ET.parse(ROOT / 'data/skills/skills.xml').findall('Skill') if s.findtext('Name')}
+        skill_unlock = {s.findtext('Name'): int(s.findtext('UnlockLevel') or 0)
+                        for s in ET.parse(ROOT / 'data/skills/skills.xml').findall('Skill') if s.findtext('Name')}
         orders = {}
         for style in ('fist', 'blade'):
             late = next(g for g in pools['repair-campus.style.2']['groups'] if g['id'] == style)
@@ -244,9 +246,21 @@ class ChoiceCatalogTests(unittest.TestCase):
                         compensated += stage < 2
             if stage < 2:
                 self.assertEqual(compensated, 16)
-            self.assertTrue(all(len(bundles[row['bundleId']]['skills']) == 1
-                                and bundles[row['bundleId']]['skills'][0]['level'] == 2
-                                for row in groups['gun']['entries']))
+            for row in groups['gun']['entries']:
+                skills = bundles[row['bundleId']]['skills']
+                if skill_levels[skills[0]['skillKey']] > 1:
+                    self.assertEqual(len(skills), 1)
+                    self.assertEqual(skills[0]['level'], 2)
+                else:
+                    self.assertEqual(len(skills), 2)
+                    self.assertTrue(all(s['level'] == 1 and skill_levels[s['skillKey']] == 1 for s in skills))
+            ceiling = pools[f'repair-campus.style.{stage}']['skillUnlockCeiling']
+            eligible_gun = [
+                row['bundleId'] for row in groups['gun']['entries']
+                if all(skill_unlock[s['skillKey']] <= ceiling for s in bundles[row['bundleId']]['skills'])
+            ]
+            if stage < 2:
+                self.assertGreaterEqual(len(eligible_gun), 3)
             if stage < 2:
                 general = [bundles[row['bundleId']]['skills'][0]['skillKey'] for row in groups['general']['entries']]
                 self.assertEqual(set(general), {'气动波', '聚气', '霸体', '震地', '地震'})

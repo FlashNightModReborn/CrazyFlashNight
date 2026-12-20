@@ -1,0 +1,35 @@
+{
+  "source": "CF7-S06-B03b.zip",
+  "archiveSha256": "b243ae3b77282fe2c7bb948ffac1507820209f43fc475cd7fd78ab11980b7210",
+  "files": {
+    "parts/01-light.svg": "f4bb0bf7473fb872dcb31fd171bef55f95643a9c814cafca53a7f6ad36553eee",
+    "parts/02-oxide.svg": "24dc7bc4771b6ea76582411b876fe779dd87ea56a980f393822456e9e892b1ba",
+    "parts/03-flight.svg": "ece525f79fb95262df6f59c7186078ccb611a51274753e4822ca82c7af0c4972",
+    "parts/04-city.svg": "357004a72eb00650ba126a449fc9e591d2a087c8b7a272feac4d18073296e442",
+    "parts/05-asphalt.svg": "ab0cf03e6a29326815d290931dba5b68791e6d7c81c5332a73e75e8652be7ba4",
+    "parts/06-viaduct.svg": "7599c068cdd4e7bad03fb21531db47c3af66aeecab6d39bb97a1d75ca50f78e5",
+    "parts/07-silence.svg": "1ab10b8884d28075adc1d459a67504efe02bb456b1cd4eb4d8704f190c698555",
+    "parts/08-G08.svg": "928e7ad0a5396fd20679d1ca1a1e5093ef16e8c0b1cb1ac30ea267c1f2919e93",
+    "parts/09-foundation.svg": "eea3a3c3815397aecdfb2b7068c351331c794f09b87b127ab7dcfc1b677afec1",
+    "parts/10-hull.svg": "ab4d582db06d95bb63e95ca7ca1b2cfa2835f828e34c21c9cb37fd89fdef7067",
+    "parts/11-loose.svg": "309cf8d74882dc65f611ca4a0cd9331b85c20cff92e2357056f6b35c31e72771",
+    "parts/12-fracture.svg": "bd577db61055e3b90220ca7c09d1193fffa94ff52d663b06994aad8580894e17",
+    "parts/12b-cold.svg": "88e7682583b47a4e9bdb01ed4f906f433c9dbc32e5d14c9f0190103dca6354fd",
+    "parts/12c-settled.svg": "708419ce49d137dc5311de68a1be62d0b33fdb3ac976e06cc9b5d08da6bb1080",
+    "parts/13-rim.svg": "e5e09554749ea849865a0f0208d0f7cae1bc7081be5de28f097e1376602a31b4",
+    "parts/14-lip.svg": "ec3375feedf2f51a99a8e1fc8b9d4e145386ae975e615332233448a99c7af673",
+    "parts/03a-HK-Aerial.svg": "c7b084007ec205b35709017789470122b44fe9d5854ff6e3eead51886b646f38",
+    "plans/Ground.json": "d6ff5865fde74cf7e4ff82d22c3e303acdd4de33def90a97d4565aec79cdb43b",
+    "plans/Layers.json": "de6baeb575000466f560a9515ee12ab990a0208dcc9dfeb3837927473a31e035",
+    "plans/Flight.json": "e5bf8b3d2a4c5f24f26ff47dac6646a86445c1827337671594ca6069c0588bd8",
+    "parts/05b-hk-line.svg": "444744d78d68938f9c5c90c5c2e62e24c24fcc2bed9e1e17462c6813bab2e07c"
+  },
+  "supplement": {
+    "archive": "CFN-446-deep-zone-art-A03-compact.zip",
+    "archiveSha256": "91295daa3d947553a3b2e7c2fb90d63450cf64910f823217ba432a03471e7e6c",
+    "placement": "parts/05b-hk-line.svg",
+    "host": "parts/04-city.svg",
+    "embeddedSvg": "props/06-HK-wreck.svg",
+    "embeddedOriginalSha256": "8beaacb2f62bb9e824eae0ba5ceb915edd668cde39200fd242ac78d906ddd120"
+  }
+}

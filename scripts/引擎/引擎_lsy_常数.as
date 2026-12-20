@@ -21,6 +21,7 @@ _root.吃药冷却时间 = 3000;
 _root.药剂组切换冷却时间 = 3000;
 _root.是否阴影 = true;
 _root.立绘类型 = 1;
+_root.levelUpPolicy = "immediate"; // 旧档/新角色默认即时；偏好由原设置权威持久化。
 _root.是否视觉元素 = true;
 _root.当前通关的关卡 = "";
 _root.难度等级 = 1;

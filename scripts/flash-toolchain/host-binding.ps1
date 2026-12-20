@@ -1,4 +1,4 @@
-# Python callers may inherit PowerShell 7's module path before Windows PowerShell's.
+﻿# Python callers may inherit PowerShell 7's module path before Windows PowerShell's.
 # Load the implementation shipped with the running Desktop engine.
 if ($PSVersionTable.PSEdition -eq 'Desktop') {
     Import-Module (Join-Path $PSHOME 'Modules/Microsoft.PowerShell.Utility/Microsoft.PowerShell.Utility.psd1') -ErrorAction Stop
@@ -60,21 +60,104 @@ function Get-Cf7EditorEpoch {
     return '{0}-{1}-{2}' -f $Editor.Id,$Editor.StartTime.ToUniversalTime().ToFileTimeUtc(),[int]$Editor.SessionId
 }
 
+function Get-Cf7LockWaitSeconds {
+    param([int]$DefaultSeconds = 300)
+    $raw = [string]$env:CF7_FLASH_LOCK_WAIT_SECONDS
+    if (-not [string]::IsNullOrWhiteSpace($raw)) {
+        $parsed = 0
+        if ([int]::TryParse($raw.Trim(), [ref]$parsed) -and $parsed -ge 0 -and $parsed -le 3600) {
+            return $parsed
+        }
+    }
+    return $DefaultSeconds
+}
+
+function Get-Cf7HostLedgerDirectory {
+    param(
+        [Parameter(Mandatory=$true)][string]$ScriptsDirectory,
+        [Parameter(Mandatory=$true)][string]$Epoch,
+        [string]$CommandsDirectory = ''
+    )
+    if (-not [string]::IsNullOrWhiteSpace($CommandsDirectory) -and (Test-Path -LiteralPath $CommandsDirectory -PathType Container)) {
+        return Join-Path $CommandsDirectory ('cf7-hosts\' + $Epoch)
+    }
+    $project = Split-Path -Parent $ScriptsDirectory
+    return Join-Path $project ('tmp\flash-toolchain\hosts\' + $Epoch)
+}
+
+function Get-Cf7ActiveLockMetadataPath {
+    param([string]$CommandsDirectory = '')
+    if (-not [string]::IsNullOrWhiteSpace($CommandsDirectory) -and (Test-Path -LiteralPath $CommandsDirectory -PathType Container)) {
+        return Join-Path $CommandsDirectory 'cf7-hosts\active-lock.json'
+    }
+    $cfgBase = Join-Path $env:LOCALAPPDATA 'Adobe\Flash CS6'
+    if (Test-Path -LiteralPath $cfgBase -PathType Container) {
+        foreach ($lang in @('zh_CN','en_US')) {
+            $dir = Join-Path $cfgBase ($lang + '\Configuration\Commands')
+            if (Test-Path -LiteralPath $dir -PathType Container) {
+                return Join-Path $dir 'cf7-hosts\active-lock.json'
+            }
+        }
+        $first = Get-ChildItem -LiteralPath $cfgBase -Directory -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($first) {
+            $dir = Join-Path $first.FullName 'Configuration\Commands'
+            if (Test-Path -LiteralPath $dir -PathType Container) {
+                return Join-Path $dir 'cf7-hosts\active-lock.json'
+            }
+        }
+    }
+    return $null
+}
+
+function Write-Cf7ActiveLockMetadata {
+    param(
+        [string]$ProjectRoot,
+        [string]$Operation,
+        [string]$CommandsDirectory = ''
+    )
+    $metaPath = Get-Cf7ActiveLockMetadataPath -CommandsDirectory $CommandsDirectory
+    if (-not $metaPath) { return $null }
+    try {
+        [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($metaPath))
+        $record = [ordered]@{
+            pid = $PID
+            startedUtc = [DateTime]::UtcNow.ToString('o')
+            projectRoot = $ProjectRoot
+            operation = $Operation
+        } | ConvertTo-Json -Compress
+        [IO.File]::WriteAllText($metaPath, $record, [Text.UTF8Encoding]::new($false))
+        return $metaPath
+    } catch { return $null }
+}
+
+function Clear-Cf7ActiveLockMetadata {
+    param([string]$MetadataPath)
+    if ([string]::IsNullOrWhiteSpace($MetadataPath)) { return }
+    try {
+        if ([IO.File]::Exists($MetadataPath)) {
+            $content = [IO.File]::ReadAllText($MetadataPath, [Text.UTF8Encoding]::new($false))
+            $parsed = $content | ConvertFrom-Json
+            if ([int]$parsed.pid -eq $PID) {
+                [IO.File]::Delete($MetadataPath)
+            }
+        }
+    } catch {}
+}
+
 function Open-Cf7EditorEpoch {
-    param([string]$ScriptsDirectory,$Editor,[string]$ExpectedImage)
+    param([string]$ScriptsDirectory,$Editor,[string]$ExpectedImage,[string]$CommandsDirectory = '')
     if ((Get-Cf7FlashImagePath $Editor) -ine $ExpectedImage -or
         [int]$Editor.SessionId -ne [Diagnostics.Process]::GetCurrentProcess().SessionId) {
         throw 'CS6 host image or interactive session changed.'
     }
     $epoch = Get-Cf7EditorEpoch $Editor
-    $project = Split-Path -Parent $ScriptsDirectory
-    $directory = Join-Path $project ('tmp/flash-toolchain/hosts/' + $epoch)
+    $directory = Get-Cf7HostLedgerDirectory -ScriptsDirectory $ScriptsDirectory -Epoch $epoch -CommandsDirectory $CommandsDirectory
     [void][IO.Directory]::CreateDirectory($directory)
     return $epoch
 }
 
 function Confirm-Cf7EditorReady {
-    param([string]$ScriptsDirectory,[string]$Epoch,[switch]$RequireEmpty)
+    param([string]$ScriptsDirectory,[string]$Epoch,[switch]$RequireEmpty,[string]$CommandsDirectory = '')
     $path = Join-Path $ScriptsDirectory 'testplayer_control.cfg'
     $receipt = Join-Path $ScriptsDirectory 'testplayer_control.receipt'
     foreach ($file in @('compile_target.cfg','compile_mode.cfg','compile_quit_after_publish.cfg','compile_reopen.marker')) {
@@ -102,7 +185,9 @@ function Confirm-Cf7EditorReady {
                 $pattern = '^' + $nonce + '\nprobe=ready\nhost=' + [Regex]::Escape($Epoch) + '\ndocuments=(\d+)(?:\n[^\r\n]*)*$'
                 if ($reply -cmatch $pattern) {
                     $documents = [int]$Matches[1]
-                    $record = Join-Path (Split-Path -Parent $ScriptsDirectory) ("tmp/flash-toolchain/hosts/$Epoch/ready-$nonce.txt")
+                    $hostDir = Get-Cf7HostLedgerDirectory -ScriptsDirectory $ScriptsDirectory -Epoch $Epoch -CommandsDirectory $CommandsDirectory
+                    [void][IO.Directory]::CreateDirectory($hostDir)
+                    $record = Join-Path $hostDir ("ready-$nonce.txt")
                     [IO.File]::WriteAllText($record,$reply,[Text.UTF8Encoding]::new($false))
                     if ($RequireEmpty -and $documents) { throw 'The cold editor already contains a document.' }
                     Write-Host ("[OK] CS6 native readiness acknowledged (attempts={0}, documents={1})" -f $attempts,$documents)
@@ -151,36 +236,69 @@ function Assert-Cf7TaskPrincipal {
 }
 
 function Enter-Cf7HostMutex {
-    param([string]$Name,[string]$ProjectRoot)
+    param(
+        [string]$Name,
+        [string]$ProjectRoot,
+        [int]$WaitSeconds = 0,
+        [string]$CommandsDirectory = ''
+    )
     $mutex = [Threading.Mutex]::new($false,$Name)
     try {
-        try { $held = $mutex.WaitOne(0) }
-        catch [Threading.AbandonedMutexException] {
-            try {
-                if ($ProjectRoot) {
-                    $path = Join-Path $ProjectRoot 'scripts/compile_state_uncertain.marker'
-                    if (-not [IO.File]::Exists($path)) {
-                        $file = [IO.File]::Open($path,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::Read)
-                        try {
-                            $bytes = [Text.Encoding]::UTF8.GetBytes("Abandoned Flash host mutex: $Name")
-                            $file.Write($bytes,0,$bytes.Length)
-                            $file.Flush($true)
-                        } finally { $file.Dispose() }
+        $held = $false
+        $announced = $false
+        $deadline = if ($WaitSeconds -gt 0) { [DateTime]::UtcNow.AddSeconds($WaitSeconds) } else { [DateTime]::UtcNow }
+        do {
+            $sliceMs = if ($WaitSeconds -le 0) { 0 } else {
+                $remMs = [int][Math]::Ceiling(($deadline - [DateTime]::UtcNow).TotalMilliseconds)
+                if ($remMs -le 0) { 0 } else { [Math]::Min(1000, $remMs) }
+            }
+            try { $held = $mutex.WaitOne($sliceMs) }
+            catch [Threading.AbandonedMutexException] {
+                try {
+                    if ($ProjectRoot) {
+                        $path = Join-Path $ProjectRoot 'scripts/compile_state_uncertain.marker'
+                        if (-not [IO.File]::Exists($path)) {
+                            $file = [IO.File]::Open($path,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::Read)
+                            try {
+                                $bytes = [Text.Encoding]::UTF8.GetBytes("Abandoned Flash host mutex: $Name")
+                                $file.Write($bytes,0,$bytes.Length)
+                                $file.Flush($true)
+                            } finally { $file.Dispose() }
+                        }
                     }
+                } finally { $mutex.ReleaseMutex() }
+                throw "ABANDONED_HOST_LOCK: $Name. Inspect the bound worktree and Flash host."
+            }
+            if ($held) { break }
+            if ($WaitSeconds -gt 0 -and -not $announced) {
+                $announced = $true
+                $holderInfo = ''
+                $metaPath = Get-Cf7ActiveLockMetadataPath -CommandsDirectory $CommandsDirectory
+                if ($metaPath -and [IO.File]::Exists($metaPath)) {
+                    try {
+                        $meta = [IO.File]::ReadAllText($metaPath, [Text.UTF8Encoding]::new($false)) | ConvertFrom-Json
+                        if ($meta.pid) {
+                            $holderInfo = " (当前持锁 PID=$($meta.pid), op=$($meta.operation), root=$($meta.projectRoot))"
+                        }
+                    } catch {}
                 }
-            } finally { $mutex.ReleaseMutex() }
-            throw "ABANDONED_HOST_LOCK: $Name. Inspect the bound worktree and Flash host."
+                Write-Host ("[INFO] 本机 Flash CS6 编译队列忙碌 [{0}]{1}；自动排队等待，上限 {2}s..." -f $Name, $holderInfo, $WaitSeconds)
+            }
+        } while ($WaitSeconds -gt 0 -and [DateTime]::UtcNow -lt $deadline)
+        if (-not $held) {
+            if ($WaitSeconds -gt 0) { throw "HOST_BUSY: $Name (waited ${WaitSeconds}s)" }
+            throw "HOST_BUSY: $Name"
         }
-        if (-not $held) { throw "HOST_BUSY: $Name" }
         return $mutex
     } catch { $mutex.Dispose(); throw }
 }
 
 function Enter-Cf7RunnerPreparation {
-    param([string]$ProjectRoot)
+    param([string]$ProjectRoot, [int]$WaitSeconds = -1)
     # Focused runners are invoked on this same PowerShell thread and may reenter
-    # their existing repository mutex. A competing process must fail before prepare.
-    $mutex = Enter-Cf7HostMutex (Get-Cf7CompileMutexName $ProjectRoot) $ProjectRoot
+    # their existing repository mutex. A competing process queues cleanly up to WaitSeconds.
+    $effectiveWait = if ($WaitSeconds -ge 0) { $WaitSeconds } else { Get-Cf7LockWaitSeconds -DefaultSeconds 300 }
+    $mutex = Enter-Cf7HostMutex (Get-Cf7CompileMutexName $ProjectRoot) $ProjectRoot -WaitSeconds $effectiveWait
     try {
         Assert-Cf7FontAdmission $ProjectRoot
         foreach ($rel in @('scripts/compile_state_uncertain.marker','scripts/testloader_scratch_inflight.marker',
@@ -234,8 +352,70 @@ function Open-Cf7NativeBinding {
             (Get-FileHash -LiteralPath $loader).Hash -cne (Get-FileHash -LiteralPath $template).Hash) {
             throw 'AUTHORING_BINDING_CONFLICT: loader and project must match the worktree.'
         }
-        return @{Files=$files;FlashExe=$editor.Actions[0].Execute}
+        return @{Files=$files;FlashExe=$editor.Actions[0].Execute;CommandsDir=$parent}
     } catch { foreach ($file in $files) { $file.Dispose() }; throw }
+}
+
+function Sync-Cf7CompileBinding {
+    param(
+        [Parameter(Mandatory=$true)][string]$ProjectRoot,
+        [Parameter(Mandatory=$true)][string]$CommandsDirectory,
+        [Parameter(Mandatory=$true)][string]$LoaderPath
+    )
+    # Must be called while holding Repo, MachineGlobal and ScheduledTasks mutexes.
+    if ($ProjectRoot -match '[#%]') {
+        throw 'UNQUALIFIED_CS6_PATH: project binding contains literal # or %.'
+    }
+    $cfgPath = Join-Path $CommandsDirectory 'flash_project_path.cfg'
+    $expectedUri = 'file:///' + ([IO.Path]::GetFullPath($ProjectRoot).TrimEnd('\').Replace(':','|').Replace('\','/'))
+    $actualUri = if ([IO.File]::Exists($cfgPath)) { [IO.File]::ReadAllText($cfgPath, [Text.UTF8Encoding]::new($false)).Trim() } else { '' }
+    if ($actualUri -ieq $expectedUri) { return $false }
+
+    $template = Join-Path $ProjectRoot 'scripts/flash-toolchain/cf7_compile_loader.jsfl'
+    if (-not [IO.File]::Exists($LoaderPath) -or -not [IO.File]::Exists($template) -or
+        (Get-FileHash -LiteralPath $LoaderPath -Algorithm SHA256).Hash -cne (Get-FileHash -LiteralPath $template -Algorithm SHA256).Hash) {
+        throw 'BINDING_CHANGED: install the matching CS6 loader in an idle maintenance window.'
+    }
+    $trigger = Get-ScheduledTask -TaskPath '\' -TaskName 'CompileTriggerTask' -ErrorAction Stop
+    Assert-Cf7TaskPrincipal $trigger
+    if ($trigger.State -ne 'Ready') {
+        throw "HOST_BUSY: CompileTriggerTask is $($trigger.State); cannot switch project binding."
+    }
+
+    $oldMutex = $null
+    try {
+        if ($actualUri -match '^file:///([a-zA-Z])\|(/[^\r\n]*)$') {
+            $oldRoot = [IO.Path]::GetFullPath($Matches[1] + ':' + $Matches[2]).TrimEnd('\')
+            if ($oldRoot -ine [IO.Path]::GetFullPath($ProjectRoot).TrimEnd('\') -and (Test-Path -LiteralPath $oldRoot -PathType Container)) {
+                $oldMutex = Enter-Cf7HostMutex (Get-Cf7CompileMutexName $oldRoot) $oldRoot -WaitSeconds 5
+                foreach ($item in @('scripts/compile_state_uncertain.marker','scripts/testloader_scratch_inflight.marker',
+                        'scripts/testhost_ownership.marker','scripts/testhost_foreign_document.marker','scripts/testplayer_control.cfg',
+                        'scripts/compile_reopen.marker','scripts/compile_target.cfg','scripts/compile_mode.cfg','scripts/compile_quit_after_publish.cfg',
+                        'tmp/asloader-artifact-set/pending.json','tmp/tonghe-gold/font-lease.json')) {
+                    if (Test-Path -LiteralPath (Join-Path $oldRoot $item) -ErrorAction Stop) {
+                        throw "PREVIOUS_WORKTREE_UNRESOLVED: $oldRoot / $item"
+                    }
+                }
+            }
+        }
+        $temp = Join-Path $CommandsDirectory ('.cf7-rebind-' + [Guid]::NewGuid().ToString('N') + '.tmp')
+        try {
+            $bytes = [Text.UTF8Encoding]::new($false).GetBytes($expectedUri + [Environment]::NewLine)
+            $stream = [IO.File]::Open($temp, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::None)
+            try { $stream.Write($bytes, 0, $bytes.Length); $stream.Flush($true) } finally { $stream.Dispose() }
+            if ([IO.File]::Exists($cfgPath)) {
+                [IO.File]::Replace($temp, $cfgPath, [Management.Automation.Language.NullString]::Value)
+            } else {
+                [IO.File]::Move($temp, $cfgPath)
+            }
+        } finally {
+            if ([IO.File]::Exists($temp)) { [IO.File]::Delete($temp) }
+        }
+        Write-Host ('[INFO] 已在全局编译锁内自动切换 CS6 绑定目录: {0} -> {1}' -f $(if($actualUri){$actualUri}else{'<none>'}), $expectedUri)
+        return $true
+    } finally {
+        if ($oldMutex) { $oldMutex.ReleaseMutex(); $oldMutex.Dispose() }
+    }
 }
 
 function Enter-Cf7AssetAuthoring {

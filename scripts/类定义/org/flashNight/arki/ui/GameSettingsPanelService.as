@@ -199,8 +199,9 @@ class org.flashNight.arki.ui.GameSettingsPanelService {
         if (command == "reconcile") return executeReconcileReadOnly(params, authority);
         if (!authority.matches(params)) return envelopeV2(command, authority, false, "context_changed", null, params);
         if (command == "cancel" || command == "panel_closed") {
-            restoreAudioPreview();
-            return envelopeV2(command, authority, true, null, snapshotV2(authority, true), params);
+            var restored:Boolean = restoreAudioPreview();
+            var restoreComplete:Boolean = restored || !authority.hasPreview();
+            return envelopeV2(command, authority, restoreComplete, restoreComplete ? null : "audio_restore_failed", snapshotV2(authority, true), params);
         }
         if (command == "snapshot") {
             if (!authority.isUnknown()) {
@@ -495,7 +496,9 @@ class org.flashNight.arki.ui.GameSettingsPanelService {
         // 并把异常报告为需对账的未知写，不能把部分写伪装成确定未执行。
         if (mayWriteSave) markDirty();
         try {
-            _root.cheatCode(command);
+            // 设级和 SP 仅在资产首写前明确返回 false。复用 Host 已有的确定拒绝，
+            // command_failed 表示执行结果可能不明，会让后续修改等待对账。
+            if (_root.cheatCode(command) === false) return fail("invalid_payload");
         } catch (cheatError) {
             if (mayWriteSave) {
                 return {
@@ -693,8 +696,19 @@ class org.flashNight.arki.ui.GameSettingsPanelService {
             forceControls:buildForceControls(),
             cameraPreview:org.flashNight.arki.camera.HorizontalScroller.buildPreviewSnapshot(),
             previewActive:_previewBaseline != undefined,
-            keyMigrationNotice:buildKeyMigrationNotice()
+            keyMigrationNotice:buildKeyMigrationNotice(),
+            dayNightClock:buildDayNightClock(),
+            growthPolicy:{effective:org.flashNight.arki.unit.PlayerGrowthRules.isDeferred() ? "transition" : "immediate"}
         };
+    }
+
+    /** 只读展示：当前游戏时刻与存档里的定格时刻（分钟，缺失为 -1）。设置页不提供调时入口。 */
+    private static function buildDayNightClock():Object {
+        var weather:org.flashNight.arki.weather.WeatherSystem = org.flashNight.arki.weather.WeatherSystem.getInstance();
+        var time:Number = weather.getCurrentTime();
+        var current:Number = isNaN(time) ? -1 : Math.floor(time * 60) % 1440;
+        return {currentMinutes:current, frozenMinutes:weather.getFrozenMinutes(),
+            sceneHold:weather.sceneClockHold === true};
     }
 
     private static function buildKeyMigrationNotice():String {
@@ -775,7 +789,7 @@ class org.flashNight.arki.ui.GameSettingsPanelService {
             "setGlobalVolume", "setBGMVolume", "性能等级上限", "是否阴影",
             "是否视觉元素", "cameraZoomToggle", "basicZoomScale",
             "开启昼夜系统", "暂停昼夜系统", "使用滤镜渲染", "立绘类型",
-            "jukeboxOverride", "jukeboxTrueRandom", "jukeboxPlayMode"
+            "jukeboxOverride", "jukeboxTrueRandom", "jukeboxPlayMode", "levelUpPolicy"
         ])) return null;
         if (!isIntegerInRange(Number(value.setGlobalVolume), 0, 100)
                 || !isIntegerInRange(Number(value.setBGMVolume), 0, 100)
@@ -789,7 +803,8 @@ class org.flashNight.arki.ui.GameSettingsPanelService {
                 || !isBoolean(value.jukeboxTrueRandom)
                 || (value.jukeboxPlayMode != "singleLoop"
                     && value.jukeboxPlayMode != "albumLoop"
-                    && value.jukeboxPlayMode != "playOnce")) return null;
+                    && value.jukeboxPlayMode != "playOnce")
+                || (value.levelUpPolicy !== "immediate" && value.levelUpPolicy !== "transition")) return null;
         return {
             setGlobalVolume:Number(value.setGlobalVolume),
             setBGMVolume:Number(value.setBGMVolume),
@@ -804,7 +819,8 @@ class org.flashNight.arki.ui.GameSettingsPanelService {
             立绘类型:Number(value.立绘类型),
             jukeboxOverride:value.jukeboxOverride,
             jukeboxTrueRandom:value.jukeboxTrueRandom,
-            jukeboxPlayMode:String(value.jukeboxPlayMode)
+            jukeboxPlayMode:String(value.jukeboxPlayMode),
+            levelUpPolicy:value.levelUpPolicy
         };
     }
 
@@ -914,7 +930,7 @@ class org.flashNight.arki.ui.GameSettingsPanelService {
             settings.是否阴影, settings.是否视觉元素,
             settings.cameraZoomToggle, settings.basicZoomScale, settings.开启昼夜系统,
             settings.暂停昼夜系统, settings.使用滤镜渲染, settings.立绘类型,
-            settings.jukeboxOverride, settings.jukeboxTrueRandom, settings.jukeboxPlayMode
+            settings.jukeboxOverride, settings.jukeboxTrueRandom, settings.jukeboxPlayMode, settings.levelUpPolicy
         ];
         for (var i:Number = 0; i < _root.键值设定.length; i++) {
             parts.push(String(_root.键值设定[i][1]) + ":" + Number(_root.键值设定[i][2]));

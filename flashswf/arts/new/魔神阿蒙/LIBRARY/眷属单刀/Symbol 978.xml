@@ -1,0 +1,1319 @@
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="眷属单刀/Symbol 978" itemID="6b0ad080-0000d138" lastModified="1691432164">
+  <timeline>
+    <DOMTimeline name="Symbol 978">
+      <layers>
+        <DOMLayer name="Script Layer" color="#E303DA">
+          <frames>
+            <DOMFrame index="0" duration="13" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[if(_parent.hp <= 0)
+{
+   stop();
+   if(_parent.已加经验值 != true)
+   {
+      if(_parent.是否为敌人 == true)
+      {
+         _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+         _root.敌人函数.释放波次计数(_parent);
+         _parent.计算经验值();
+      }
+      _parent.人物文字信息._visible = 0;
+      _root.add2map(_parent,2);
+      _parent.removeMovieClip();
+   }
+}
+]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="14" duration="3" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="17" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[if(_parent.hp <= 0)
+{
+   stop();
+}
+if(_parent.hp <= 0)
+{
+   stop();
+}
+if(_parent.hp == 0)
+{
+   stop();
+}
+if(_parent.hp < 0)
+{
+   stop();
+}
+]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="18" duration="32" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="50" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_parent.动画完毕();
+]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 2" color="#6DA6D6">
+          <frames>
+            <DOMFrame index="0" duration="13" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="13" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 95" centerPoint3DX="-372.1" centerPoint3DY="-138.55">
+                  <matrix>
+                    <Matrix a="0.444442749023438" d="0.444442749023438" tx="-390.1" ty="-156.55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <Actionscript>
+                    <script><![CDATA[onClipEvent(load){
+   if(_root.控制目标 == _parent._parent._name)
+   {
+      stop();
+   }
+}
+]]></script>
+                  </Actionscript>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="14" duration="52" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 3" color="#2F84FE">
+          <frames>
+            <DOMFrame index="0" duration="31" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 968" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.406158447265625" b="-0.622238159179688" c="0.622238159179688" d="-0.406158447265625" tx="-449.1" ty="-193.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="31" duration="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 968" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.74420166015625" b="-0.0169525146484375" c="0.0169525146484375" d="0.74420166015625" tx="-420.65" ty="-227.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="38" duration="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 968" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.720932006835938" b="0.182846069335938" c="-0.182846069335938" d="0.720932006835938" tx="-405.45" ty="-241.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="44" duration="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 968" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.750152587890625" d="0.750152587890625" tx="-391.9" ty="-262.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="50" duration="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 968" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.750152587890625" d="0.750152587890625" tx="-404.5" ty="-281.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 4" color="#A0BEB5">
+          <frames>
+            <DOMFrame index="0" duration="31" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 964" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0628662109375" b="-0.0670623779296875" c="0.0670623779296875" d="0.0628662109375" tx="-412" ty="-170.85"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="31" duration="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 964" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0895538330078125" b="-0.0206756591796875" c="0.0206756591796875" d="0.0895538330078125" tx="-450.3" ty="-191.85"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="38" duration="28" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 5" color="#6EB392">
+          <frames>
+            <DOMFrame index="0" duration="31" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 967" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0820770263671875" b="-0.03369140625" c="0.03369140625" d="0.0820770263671875" tx="-386.95" ty="-170.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="31" duration="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 967" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0761871337890625" b="-0.0454254150390625" c="0.0454254150390625" d="0.0761871337890625" tx="-428.7" ty="-177.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="38" duration="28" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 6" color="#A0DFCF">
+          <frames>
+            <DOMFrame index="0" duration="31" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 958" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.011688232421875" b="-0.091217041015625" c="0.091217041015625" d="0.011688232421875" tx="-434.6" ty="-176.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="31" duration="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 958" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.088897705078125" b="0.02349853515625" c="-0.02349853515625" d="0.088897705078125" tx="-437.85" ty="-212.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="38" duration="28" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 7" color="#F5EE42">
+          <frames>
+            <DOMFrame index="0" duration="31" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 966" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0124053955078125" b="-0.0807647705078125" c="0.091461181640625" d="0.0109405517578125" tx="-408.45" ty="-191.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="31" duration="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 966" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0900421142578125" b="-0.02001953125" c="0.02001953125" d="0.0900421142578125" tx="-413.3" ty="-195.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="38" duration="28" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 8" color="#E86C8A">
+          <frames>
+            <DOMFrame index="0" duration="31" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 965" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.006378173828125" b="-0.0814208984375" c="0.0922088623046875" d="0.0056304931640625" tx="-404.3" ty="-195.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="31" duration="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 965" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0576171875" b="-0.072296142578125" c="0.072296142578125" d="0.0576171875" tx="-407.55" ty="-193.2"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="38" duration="28" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 9" color="#5E64DB">
+          <frames>
+            <DOMFrame index="0" duration="31" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 963" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.018768310546875" b="-0.0901947021484375" c="0.0901947021484375" d="0.018768310546875" tx="-370.7" ty="-187.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="31" duration="35" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 10" color="#B7F8BD">
+          <frames>
+            <DOMFrame index="0" duration="31" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 962" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0045623779296875" b="-0.08367919921875" c="0.08367919921875" d="0.0045623779296875" tx="-338.45" ty="-181.65"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="31" duration="35" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 11" color="#ADF908">
+          <frames>
+            <DOMFrame index="0" duration="31" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 959" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0052490234375" b="-0.0920257568359375" c="0.0920257568359375" d="0.0052490234375" tx="-405.75" ty="-190.65"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="31" duration="35" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 12" color="#6D20FB">
+          <frames>
+            <DOMFrame index="0" duration="31" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 963" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0144805908203125" b="-0.080078125" c="0.080078125" d="0.0144805908203125" tx="-374.1" ty="-201.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="31" duration="35" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 13" color="#C7BC09">
+          <frames>
+            <DOMFrame index="0" duration="31" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 964" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0251617431640625" b="-0.0673675537109375" c="0.0673675537109375" d="0.0251617431640625" tx="-416.1" ty="-209.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="31" duration="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 964" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0575408935546875" b="-0.0433197021484375" c="0.0433197021484375" d="0.0575408935546875" tx="-396.1" ty="-215.35"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="38" duration="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 964" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0517120361328125" b="0.0756988525390625" c="-0.0756988525390625" d="0.0517120361328125" tx="-435.35" ty="-210.35"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="44" duration="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 964" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.09246826171875" b="0.0045928955078125" c="-0.0045928955078125" d="0.09246826171875" tx="-432.2" ty="-242.45"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="50" duration="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 964" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.09246826171875" b="0.0045928955078125" c="-0.0045928955078125" d="0.09246826171875" tx="-444.8" ty="-261.35"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 14" color="#5BF6A0">
+          <frames>
+            <DOMFrame index="0" duration="38" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="38" duration="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 967" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0732574462890625" b="0.0496368408203125" c="-0.0496368408203125" d="0.0732574462890625" tx="-439.35" ty="-185.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="44" duration="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 967" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.089263916015625" b="0.0001678466796875" c="-0.0001678466796875" d="0.089263916015625" tx="-415.15" ty="-222.45"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="50" duration="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 967" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.089263916015625" b="0.0001678466796875" c="-0.0001678466796875" d="0.089263916015625" tx="-427.75" ty="-241.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 15" color="#D7A936">
+          <frames>
+            <DOMFrame index="0" duration="38" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="38" duration="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 958" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0888214111328125" b="0.023101806640625" c="-0.023101806640625" d="0.0888214111328125" tx="-426.1" ty="-231.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="44" duration="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 958" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0692291259765625" b="0.0616912841796875" c="-0.0616912841796875" d="0.0692291259765625" tx="-414.1" ty="-253.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="50" duration="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 958" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0692291259765625" b="0.0616912841796875" c="-0.0616912841796875" d="0.0692291259765625" tx="-426.7" ty="-272.85"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 16" color="#0FEFD6">
+          <frames>
+            <DOMFrame index="0" duration="38" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="38" duration="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 966" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.092041015625" b="0.00482177734375" c="-0.00482177734375" d="0.092041015625" tx="-407.1" ty="-208.4"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="44" duration="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 966" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0880889892578125" b="0.029266357421875" c="-0.029266357421875" d="0.0880889892578125" tx="-401.7" ty="-226.35"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="50" duration="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 966" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0880889892578125" b="0.029266357421875" c="-0.029266357421875" d="0.0880889892578125" tx="-414.3" ty="-245.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 17" color="#39AFB1">
+          <frames>
+            <DOMFrame index="0" duration="38" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="38" duration="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 965" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.081451416015625" b="-0.04351806640625" c="0.04351806640625" d="0.081451416015625" tx="-402.9" ty="-204.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="44" duration="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 965" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.092926025390625" d="0.092926025390625" tx="-400.7" ty="-222.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="50" duration="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 965" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.092926025390625" d="0.092926025390625" tx="-413.3" ty="-241.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 18" color="#9A8F9C">
+          <frames>
+            <DOMFrame index="0" duration="31" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="31" duration="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 963" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.03765869140625" b="-0.0722198486328125" c="0.0722198486328125" d="0.03765869140625" tx="-376.15" ty="-201"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="38" duration="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 963" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.068115234375" b="-0.04443359375" c="0.04443359375" d="0.068115234375" tx="-370.6" ty="-214.45"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="44" duration="22" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 19" color="#F92CAB">
+          <frames>
+            <DOMFrame index="0" duration="31" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="31" duration="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 962" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0482330322265625" b="-0.0473175048828125" c="0.0473175048828125" d="0.0482330322265625" tx="-348.55" ty="-191.5"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="38" duration="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 962" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0667877197265625" b="-0.0095367431640625" c="0.0095367431640625" d="0.0667877197265625" tx="-353" ty="-190.55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="44" duration="22" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 20" color="#7A54C0">
+          <frames>
+            <DOMFrame index="0" duration="31" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="31" duration="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 963" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.028106689453125" b="-0.087646484375" c="0.087646484375" d="0.028106689453125" tx="-380.9" ty="-182.35"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="38" duration="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 963" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0694122314453125" b="-0.060638427734375" c="0.060638427734375" d="0.0694122314453125" tx="-380.9" ty="-191.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="44" duration="22" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 21" color="#CB9580">
+          <frames>
+            <DOMFrame index="0" duration="31" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 962" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.01739501953125" b="-0.0652313232421875" c="0.0652313232421875" d="0.01739501953125" tx="-345.5" ty="-198.45"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="31" duration="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 962" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.064208984375" b="-0.0538482666015625" c="0.0538482666015625" d="0.064208984375" tx="-347.45" ty="-176.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="38" duration="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 962" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.064208984375" b="-0.0538482666015625" c="0.0538482666015625" d="0.064208984375" tx="-358.65" ty="-170.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="44" duration="22" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 22" color="#EE73D6">
+          <frames>
+            <DOMFrame index="0" duration="31" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 959" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.010162353515625" b="-0.08038330078125" c="0.08038330078125" d="0.010162353515625" tx="-405.55" ty="-205.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="31" duration="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 959" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0211639404296875" b="-0.08966064453125" c="0.08966064453125" d="0.0211639404296875" tx="-415.2" ty="-189.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="38" duration="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 959" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0211639404296875" b="-0.08966064453125" c="0.08966064453125" d="0.0211639404296875" tx="-410.4" ty="-198.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="44" duration="22" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 23" color="#EFBA4E">
+          <frames>
+            <DOMFrame index="0" duration="31" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 961" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.08941650390625" b="-0.019561767578125" c="0.019561767578125" d="0.08941650390625" tx="-397.75" ty="-215.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="31" duration="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 961" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0850677490234375" b="-0.034454345703125" c="0.034454345703125" d="0.0850677490234375" tx="-376.55" ty="-211.85"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="38" duration="28" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 24" color="#59EEAF">
+          <frames>
+            <DOMFrame index="0" duration="31" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="31" duration="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 959" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0040740966796875" b="-0.081085205078125" c="0.081085205078125" d="0.0040740966796875" tx="-403.55" ty="-200.4"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="38" duration="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 959" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0079345703125" b="-0.0805511474609375" c="0.0805511474609375" d="-0.0079345703125" tx="-403.55" ty="-209.85"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="44" duration="22" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 25" color="#FD57B3">
+          <frames>
+            <DOMFrame index="0" duration="38" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="38" duration="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 964" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0575408935546875" b="-0.0433197021484375" c="0.0433197021484375" d="0.0575408935546875" tx="-379.1" ty="-225.65"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="44" duration="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 964" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.07208251953125" b="-0.0076446533203125" c="0.0076446533203125" d="0.07208251953125" tx="-376.4" ty="-234.9"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="50" duration="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 964" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.07208251953125" b="-0.0076446533203125" c="0.0076446533203125" d="0.07208251953125" tx="-389" ty="-253.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 26" color="#D622A5">
+          <frames>
+            <DOMFrame index="0" duration="44" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="44" duration="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 963" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0817413330078125" b="0.0036163330078125" c="-0.0036163330078125" d="0.0817413330078125" tx="-366.25" ty="-212.4"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="50" duration="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 963" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0817413330078125" b="0.0036163330078125" c="-0.0036163330078125" d="0.0817413330078125" tx="-384.45" ty="-220.2"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 27" color="#C4FC89">
+          <frames>
+            <DOMFrame index="0" duration="44" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="44" duration="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 962" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.06793212890625" d="0.06793212890625" tx="-366.8" ty="-182.85"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="50" duration="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 962" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.06793212890625" d="0.06793212890625" tx="-385" ty="-190.65"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 28" color="#DBFB45">
+          <frames>
+            <DOMFrame index="0" duration="44" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="44" duration="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 963" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0172882080078125" b="0.0907745361328125" c="-0.0907745361328125" d="0.0172882080078125" tx="-394.25" ty="-193.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="50" duration="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 963" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.084686279296875" b="0.03741455078125" c="-0.03741455078125" d="0.084686279296875" tx="-415.15" ty="-209.85"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 29" color="#D810CA">
+          <frames>
+            <DOMFrame index="0" duration="44" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="44" duration="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 962" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0838775634765625" b="0.0010223388671875" c="-0.0010223388671875" d="0.0838775634765625" tx="-430.05" ty="-186"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="50" duration="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 962" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.083770751953125" b="0.00909423828125" c="-0.00909423828125" d="0.083770751953125" tx="-428.1" ty="-179.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 30" color="#D3936B">
+          <frames>
+            <DOMFrame index="0" duration="44" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="44" duration="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 959" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.08660888671875" b="-0.032867431640625" c="0.032867431640625" d="0.08660888671875" tx="-408.7" ty="-226.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="50" duration="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 959" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0922088623046875" b="-0.0096588134765625" c="0.0096588134765625" d="0.0922088623046875" tx="-421.3" ty="-245"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 31" color="#A1B4BE">
+          <frames>
+            <DOMFrame index="0" duration="38" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="38" duration="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 961" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0850677490234375" b="-0.034454345703125" c="0.034454345703125" d="0.0850677490234375" tx="-359.5" ty="-222.15"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="44" duration="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 961" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0792999267578125" b="-0.04766845703125" c="0.04766845703125" d="0.0792999267578125" tx="-361.35" ty="-221.75"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="50" duration="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 961" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0792999267578125" b="-0.04766845703125" c="0.04766845703125" d="0.0792999267578125" tx="-373.95" ty="-240.65"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 32" color="#E871F8">
+          <frames>
+            <DOMFrame index="0" duration="31" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 960" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0182952880859375" b="0.09002685546875" c="-0.09002685546875" d="-0.0182952880859375" tx="-390.6" ty="-213"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="31" duration="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 960" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0411834716796875" b="0.0821380615234375" c="-0.0821380615234375" d="0.0411834716796875" tx="-369.05" ty="-208.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="38" duration="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 960" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0411834716796875" b="0.0821380615234375" c="-0.0821380615234375" d="0.0411834716796875" tx="-352.05" ty="-219.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="44" duration="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 960" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0899200439453125" b="0.021728515625" c="-0.021728515625" d="0.0899200439453125" tx="-354.3" ty="-219.3"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="50" duration="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 960" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0899200439453125" b="0.021728515625" c="-0.021728515625" d="0.0899200439453125" tx="-366.9" ty="-238.2"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 33" color="#8077C7">
+          <frames>
+            <DOMFrame index="0" duration="44" keyMode="9728">
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="44" duration="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 959" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0334625244140625" b="-0.0742950439453125" c="0.0742950439453125" d="0.0334625244140625" tx="-392.55" ty="-224.1"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="50" duration="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 959" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.0662841796875" b="-0.047576904296875" c="0.047576904296875" d="0.0662841796875" tx="-405.15" ty="-243"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 34" color="#90FCAC">
+          <frames>
+            <DOMFrame index="0" duration="31" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 958" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.00665283203125" b="0.0762786865234375" c="0.0762786865234375" d="-0.00665283203125" tx="-436.35" ty="-204.6"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="31" duration="7" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 958" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0660552978515625" b="0.038604736328125" c="0.038604736328125" d="0.0660552978515625" tx="-407.65" ty="-228.25"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="38" duration="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 958" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.0660552978515625" b="0.038604736328125" c="0.038604736328125" d="0.0660552978515625" tx="-390.65" ty="-238.55"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="44" duration="6" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 958" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.076995849609375" b="-0.0008087158203125" c="-0.0008087158203125" d="0.076995849609375" tx="-379.75" ty="-252.05"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="50" duration="16" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 958" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="-0.076995849609375" b="-0.0008087158203125" c="-0.0008087158203125" d="0.076995849609375" tx="-392.35" ty="-270.95"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="Layer 35" color="#CDA46D" current="true" isSelected="true">
+          <frames>
+            <DOMFrame index="0" duration="66" keyMode="9728">
+              <elements>
+                <DOMSymbolInstance libraryItemName="眷属单刀/Symbol 2" centerPoint3DX="-323.8" centerPoint3DY="-91.35">
+                  <matrix>
+                    <Matrix a="0.319610595703125" d="0.130126953125" tx="-410.45" ty="-178"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <Actionscript>
+                    <script><![CDATA[onClipEvent(load){
+   if(_root.是否阴影 == true)
+   {
+      this._visible = 1;
+   }
+   else
+   {
+      this._visible = 0;
+   }
+}
+]]></script>
+                  </Actionscript>
+                  <filters>
+                    <AdjustColorFilter/>
+                  </filters>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

@@ -1,0 +1,3 @@
+﻿trace("FocusedTestRunId spawn-placement Start: __FOCUSED_RUN_ID__");
+org.flashNight.arki.scene.SpawnPlacementTest.runAllTests();
+trace("FocusedTestRunId spawn-placement Complete: __FOCUSED_RUN_ID__");

@@ -39,6 +39,126 @@ namespace CF7Launcher.Tests.AgentRuntime
         }
 
         [Fact]
+        public void OnlyConnectedHarnessMayHandOffBackgroundIntro()
+        {
+            var harness = SceneTransitionPresentationPolicy.AgentHarness;
+            Assert.True(harness.AllowsBackgroundIntro(true,true,false,false));
+            Assert.False(harness.AllowsBackgroundIntro(false,true,false,false));
+            Assert.False(harness.AllowsBackgroundIntro(true,false,false,false));
+            Assert.False(harness.AllowsBackgroundIntro(true,true,true,false));
+            Assert.False(harness.AllowsBackgroundIntro(true,true,false,true));
+            Assert.False(SceneTransitionPresentationPolicy.Interactive.AllowsBackgroundIntro(true,true,false,false));
+            Assert.False(SceneTransitionPresentationPolicy.ArenaWorker.AllowsBackgroundIntro(true,true,false,false));
+        }
+
+        [Fact]
+        public void PreparationRejectsStaleTargetAndArbitraryInput()
+        {
+            var w = JObject.Parse(@"{'slot':'bookrun_test','scene':{'inCombat':true,'stageName':'test'},
+                'hero':{'present':true,'hp':200},'dialogue':{'active':false},
+                'wave':{'subStage':1,'index':0,'finished':false},'units':[{'faction':'enemy','hp':30}]}");
+            var p = JObject.Parse(@"{'expectedSlot':'bookrun_test','expectedStage':'test','expectedSubStage':1,'expectedWave':0}");
+            string Cmd(string s) => AgentHarnessController.PreparationCommand(s,p,w);
+            Assert.Equal("heal",Cmd("assist_heal"));
+            Assert.Equal("killall",Cmd("assist_clear"));
+            Assert.Null(Cmd("#eval:1"));
+            foreach (var field in new[] {"expectedSlot","expectedStage","expectedSubStage","expectedWave"})
+            {
+                var tmp = p[field];
+                p[field] = 5;
+                Assert.Null(Cmd("assist_clear"));
+                p[field] = tmp;
+            }
+            w["units"][0]["hp"] = 0;
+            Assert.Null(Cmd("assist_clear"));
+            w["wave"]["finished"] = true;
+            Assert.Null(Cmd("assist_heal"));
+            w["wave"]["finished"] = false;
+            w["dialogue"]["active"] = true;
+            Assert.Null(Cmd("assist_heal"));
+        }
+
+        [Fact]
+        public void BookDebugRequestIsClosedToA13Type61AndNumericSeed()
+        {
+            var request = JObject.Parse(@"{'act':'configure_book_debug','seed':457,'startMap':13,
+                'bookId':'cf6-sting','routeId':'type61'}");
+            Assert.True(AgentHarnessController.IsBookDebugRequest(request));
+            foreach (var row in new (string field, JToken value)[]
+            {
+                ("act", "open_panel"), ("seed", "457"), ("seed", 0), ("seed", 2147483647),
+                ("seed", 457.5), ("startMap", 12), ("startMap", "13"),
+                ("bookId", "repair-campus"), ("routeId", "historical")
+            })
+            {
+                var bad = (JObject)request.DeepClone();
+                bad[row.field] = row.value;
+                Assert.False(AgentHarnessController.IsBookDebugRequest(bad));
+            }
+            Assert.False(AgentHarnessController.IsBookDebugRequest(null));
+        }
+
+        [Fact]
+        public void BookDialogueRequiresLiveEpochAndDurableActiveOrigin()
+        {
+            const string owner = "cf7_agent_own";
+            const string run = "bookrun_0123456789abcdef01234567";
+            const string other = "bookrun_0123456789abcdef01234568";
+            string root = Path.Combine(Path.GetTempPath(), "cf7_book_proof_" + Guid.NewGuid().ToString("N"));
+            string dir = Path.Combine(root, "saves");
+            Directory.CreateDirectory(dir);
+            try
+            {
+                string path = Path.Combine(dir, run + ".json");
+                var record = new JObject { ["slot"] = run, ["originSlot"] = owner, ["outcome"] = "active" };
+                void Save() => File.WriteAllText(path,
+                    new JObject { ["ext"] = new JObject { ["bookRun"] = record } }.ToString());
+                var live = new JObject {
+                    ["sessionEpoch"] = "session", ["ok"] = true, ["sub"] = "world_snapshot",
+                    ["data"] = new JObject { ["slot"] = run, ["dialogue"] = new JObject { ["active"] = true } }
+                };
+                bool Allowed() => AgentHarnessController.HasBookDialogueProof(root, owner, run, "session", live);
+
+                Assert.False(Allowed());
+                File.WriteAllText(path, "{");
+                Assert.False(Allowed());
+                Save();
+                Assert.True(Allowed());
+                Assert.False(AgentHarnessPolicy.IsValidAgentSlot(run));
+                Assert.False(AgentHarnessController.HasBookDialogueProof(root, "cf7_agent_own2", run, "session", live));
+                Assert.False(AgentHarnessController.HasBookDialogueProof(root, "player", run, "session", live));
+                Assert.False(AgentHarnessController.HasBookDialogueProof(root, owner, run, "old", live));
+                Assert.False(AgentHarnessController.HasBookDialogueProof(root, owner, run, "session", null));
+                foreach (string invalid in new[] { "bookrun_../x", other, run.ToUpperInvariant(), run + "\n", owner, "" })
+                    Assert.False(AgentHarnessController.HasBookDialogueProof(root, owner, invalid, "session", live));
+                foreach (var row in new (string field, JToken value)[] {
+                    ("ok", false), ("ok", "true"), ("sub", "world_act"), ("data.slot", other),
+                    ("data.dialogue.active", false), ("data.dialogue.active", "true"), ("data", JValue.CreateNull())
+                })
+                {
+                    var bad = (JObject)live.DeepClone();
+                    bad.SelectToken(row.field).Replace(row.value);
+                    Assert.False(AgentHarnessController.HasBookDialogueProof(root, owner, run, "session", bad));
+                }
+                record["slot"] = other;
+                Save();
+                Assert.False(Allowed());
+                record["slot"] = run;
+                record["originSlot"] = "cf7_agent_OWN";
+                Save();
+                Assert.False(Allowed());
+                record["originSlot"] = owner;
+                record["outcome"] = "settled";
+                Save();
+                Assert.False(Allowed());
+            }
+            finally
+            {
+                Directory.Delete(root, recursive: true);
+            }
+        }
+
+        [Fact]
         public void PolicyParseValidatesModeExclusivityAndStateLifecycle()
         {
             string repoRoot = FindRepoRoot();

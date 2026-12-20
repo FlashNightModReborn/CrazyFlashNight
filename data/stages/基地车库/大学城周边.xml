@@ -631,6 +631,8 @@
     </SubStage>
     <SubStage id="3">
         <BasicInformation>
+            <!-- 普通波次友军共享并发预算；总配额与原出生坐标保持不变。 -->
+            <AllyQuantityMax>4</AllyQuantityMax>
             <Background>flashswf/backgrounds/gk13_2_BG.swf</Background>
             <PlayerX>696</PlayerX>
             <PlayerY>648</PlayerY>
@@ -708,6 +710,7 @@
                         <Quantity>1</Quantity>
                         <Level>50</Level>
                         <InstanceName>tomboy</InstanceName>
+                        <AllyCapacityExempt>true</AllyCapacityExempt>
                         <x>1216</x>
                         <y>638</y>
                         <Parameters>

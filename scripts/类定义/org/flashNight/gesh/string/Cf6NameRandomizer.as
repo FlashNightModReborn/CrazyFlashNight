@@ -16,6 +16,30 @@ class org.flashNight.gesh.string.Cf6NameRandomizer {
     private static var _minorArcanaPool:BaseNameRandomizer;
     private static var _majorArcanaPool:BaseNameRandomizer;
     private static var _zodiacPool:BaseNameRandomizer;
+    private static var _signs:Array = ["白羊座","金牛座","双子座","巨蟹座","狮子座","处女座",
+        "天秤座","天蝎座","射手座","摩羯座","水瓶座","双鱼座"];
+    private static var _stars:Array = ["","δ","γ","β","α"];
+    // 百位与素材帧一致，余数为宫位。两条路线按原始条目展开，跳过非 465。
+    private static var _bladeSlots:Object = {
+        A17_1:[100,200], A17_2:[101,102], A17_3:[103,400],
+        A18_3:[401,300,201], A18_4:[104,202,301],
+        A19_3:[402,302], A19_4:[203,403], A19_5:[105,204,404,106,303,205],
+        A20_2:[107,304], A20_3:[108,305,405,206,207,406,306,307],
+        A20_4:[407,308,208,408,309,409,209,310],
+        A20_5:[109,210,410,110,211,111,411,311]
+    };
+
+    public static function bindBladebotSlot(target:Object,mapId:String,wave:Number,slot:Number):Void {
+        if (Number(target.单位编号)==482 || target.单位键=="cf6.大刀机器人.蛇夫座" || target.蛇夫座变体===true) {
+            target.bladebotPhase=5;
+            return;
+        }
+        var picks:Array=_bladeSlots[mapId+"_"+wave];
+        var code:Number=picks[slot];
+        if (!(code>=100 && code<=411)) return;
+        target.bladebotPhase=Math.floor(code/100);
+        target.__zodiacTitle="黄道星链·"+_signs[code%100]+"·"+_stars[target.bladebotPhase];
+    }
     private static var _wingsPool:BaseNameRandomizer;
 
     private static var _lockedCourtName:String = null;
@@ -98,18 +122,7 @@ class org.flashNight.gesh.string.Cf6NameRandomizer {
             "XI·正义", "XIII·死神", "XIV·节制", "XVIII·月亮", "XIX·太阳"
         ]);
 
-        var signs:Array = [
-            "白羊座", "金牛座", "双子座", "巨蟹座", "狮子座", "处女座",
-            "天秤座", "天蝎座", "射手座", "摩羯座", "水瓶座", "双鱼座"
-        ];
-        var stars:Array = ["α", "β", "γ", "δ"];
-        var zodiacNodes:Array = [];
-        for (var z:Number = 0; z < signs.length; z++) {
-            for (var g:Number = 0; g < stars.length; g++) {
-                zodiacNodes.push("黄道星链·" + signs[z] + "·" + stars[g]);
-            }
-        }
-        _zodiacPool = createPool(zodiacNodes);
+        _zodiacPool = createPool(_signs.slice());
 
         _wingsPool = createPool([
             "3XF-W01·Alpha", "3XF-W02·Bravo", "3XF-W03·Charlie", "3XF-W04·Delta",
@@ -211,7 +224,10 @@ class org.flashNight.gesh.string.Cf6NameRandomizer {
         if (target != null && typeof target.__zodiacTitle == "string" && target.__zodiacTitle.length > 0) {
             return target.__zodiacTitle;
         }
-        var name:String = _zodiacPool.getRandomName();
+        // 场外单独召唤保留明确的机型，缺省为素机。称号绝不反推战斗分型。
+        var phase:Number = Number(target.bladebotPhase);
+        if (!(phase>=1 && phase<=4 && phase==Math.floor(phase))) phase=1;
+        var name:String = "黄道星链·"+_zodiacPool.getRandomName()+"·"+_stars[phase];
         if (target != null) {
             target.__zodiacTitle = name;
         }

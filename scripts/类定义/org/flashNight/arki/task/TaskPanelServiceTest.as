@@ -10,7 +10,9 @@
  */
 import org.flashNight.arki.map.MapDomainBridge;
 import org.flashNight.arki.map.MapPanelService;
+import org.flashNight.arki.stageSelect.StageAdmissionBridge;
 import org.flashNight.arki.task.TaskPanelService;
+import org.flashNight.arki.task.TaskRewardCommit;
 import org.flashNight.arki.task.TaskUtil;
 
 class org.flashNight.arki.task.TaskPanelServiceTest {
@@ -157,6 +159,340 @@ class org.flashNight.arki.task.TaskPanelServiceTest {
                 && _responses[7].error == "task_not_found" && _responses[7].tasks.length == 2
                 && _wires[7].indexOf("\"callId\":80") >= 0 && _wires[7].indexOf("\"callId\":\"") < 0,
                 "unknown task rejects synchronously with a numeric callId and refreshed list");
+
+            // ── dungeonDetail / dungeonEnter 多档挑战与向后兼容 ──
+            var savedStageRoot:Object = snapshotFields(_root,
+                ["StageInfoDict", "金钱", "虚拟币", "等级", "AddTask", "存档系统", "配置数据为数组",
+                 "UpdateTaskProgress", "是否达成任务检测"]);
+            var admission:Object = StageAdmissionBridge;
+            var oldAdmReq:Function = admission.request;
+            var admCalls:Array = [];
+            try {
+                _root.StageInfoDict = {
+                    主关:{Name:"主关", Type:"无限过图", url:"a.xml", FadeTransitionFrame:"f"},
+                    推演关:{Name:"推演关", Type:"无限过图", url:"b.xml", FadeTransitionFrame:"f"}
+                };
+                _root.金钱 = 9999; _root.虚拟币 = 0; _root.等级 = 60;
+                _root.AddTask = function(id):Void {};
+                _root.存档系统 = {dirtyMark:false};
+                _root.配置数据为数组 = function(v):Array { return v instanceof Array ? v : []; };
+                tasksDict[20901] = {
+                    id:20901, chain:"委托", title:"多档委托", description:"基础简介",
+                    finish_requirements:["主关#简单"], recommended_level:"40-50",
+                    restricted_level:20, deposit:0, Kdeposit:0, rewards:["经验值#100"],
+                    normal_label:"限能实训", normal_subtitle:"简单 · 低能级配装",
+                    challenges:[
+                        {id:"ew_full", label:"电子战·全装", subtitle:"简单 · 假想对抗", stage:"推演关", difficulty:"简单", recommended_level:"40-50", description:"推演简介"},
+                        {id:"ew_king", label:"电子战·拼命之王", subtitle:"地狱 · 历史重构", difficulty:"地狱", recommended_level:"50", description:"地狱简介"}
+                    ]
+                };
+                tasksDict[20902] = {
+                    id:20902, chain:"委托", title:"旧单档", description:"旧简介",
+                    finish_requirements:["主关#简单"], rewards:[],
+                    challenge:{difficulty:"地狱", limitations:["DisableCompanion"]}
+                };
+                tasksDict[20903] = {
+                    id:20903, chain:"委托", title:"无挑战", description:"无",
+                    finish_requirements:["主关#简单"], rewards:[]
+                };
+                var prog:Array = TaskUtil.createChallengeProgress(tasksDict[20901]);
+                check(prog != null && prog.length == 2 && prog[0].id == "ew_full" && prog[0].stage == "推演关"
+                        && prog[1].id == "ew_king" && prog[1].stage == "主关" && prog[0].finished === false
+                        && TaskUtil.createChallengeProgress(tasksDict[20902]) == null,
+                    "TaskUtil.createChallengeProgress builds multi-tier progress and returns null for legacy single challenge");
+
+                var detailIdx:Number = _responses.length;
+                TaskPanelService.handleDungeonDetail({callId:90, taskId:20901});
+                var d1:Object = _responses[detailIdx].detail;
+                check(_responses[detailIdx].success === true && d1.normalLabel == "限能实训"
+                        && d1.normalSubtitle == "简单 · 低能级配装" && d1.hasChallenge === true
+                        && d1.challenges.length == 2 && d1.challenges[0].id == "ew_full"
+                        && d1.challenges[0].stageName == "推演关" && d1.challenges[0].stageFound === true
+                        && d1.challenges[1].id == "ew_king" && d1.challenges[1].stageName == "主关"
+                        && d1.challenges[1].difficulty == "地狱" && d1.challenges[1].recommendedLevel == "50"
+                        && d1.challenges[1].description == "地狱简介",
+                    "dungeonDetail returns normalized multi-tier challenges and normal labels");
+
+                TaskPanelService.handleDungeonDetail({callId:91, taskId:20902});
+                var d2:Object = _responses[detailIdx + 1].detail;
+                check(d2.hasChallenge === true && d2.challengeDifficulty == "地狱"
+                        && d2.challenges.length == 1 && d2.challenges[0].id == "challenge"
+                        && d2.challenges[0].limits[0] == "DisableCompanion",
+                    "dungeonDetail preserves legacy single-challenge tasks as 1-element array");
+
+                TaskPanelService.handleDungeonEnter({callId:92, taskId:20901, mode:"bogus"});
+                TaskPanelService.handleDungeonEnter({callId:93, taskId:20901, mode:123});
+                TaskPanelService.handleDungeonEnter({callId:94, taskId:20903, mode:"challenge"});
+                check(_responses[detailIdx + 2].error == "invalid_mode"
+                        && _responses[detailIdx + 3].error == "invalid_mode"
+                        && _responses[detailIdx + 4].error == "no_challenge",
+                    "dungeonEnter rejects unknown mode, non-string mode, and missing challenge fail-closed");
+
+                admission.request = function(names, kind, diff, id, owner, enter, guard, cb, selector):Void {
+                    admCalls.push({names:names, kind:kind, diff:diff, selector:selector});
+                    cb(null, "test_stop");
+                };
+                TaskPanelService.handleDungeonEnter({callId:95, taskId:20901, mode:"ew_full"});
+                TaskPanelService.handleDungeonEnter({callId:96, taskId:20901, mode:"ew_king"});
+                TaskPanelService.handleDungeonEnter({callId:97, taskId:20901, mode:"challenge"});
+                check(admCalls.length == 3
+                        && admCalls[0].names[0] == "推演关" && admCalls[0].diff == "简单" && admCalls[0].selector.mode == "ew_full",
+                    "dungeonEnter routes ew_full to alternate stage at 简单 with exact selector mode");
+                check(admCalls[1].names[0] == "主关" && admCalls[1].diff == "地狱" && admCalls[1].selector.mode == "ew_king",
+                    "dungeonEnter routes ew_king to main stage at 地狱 with exact selector mode");
+                check(admCalls[2].names[0] == "推演关" && admCalls[2].diff == "简单" && admCalls[2].selector.mode == "challenge",
+                    "dungeonEnter maps legacy challenge alias to first tier while keeping selector mode intact");
+
+                // ── FinishStage / TaskRewardCommit 多档结算回归 ──
+                var updateCalls:Number = 0;
+                _root.UpdateTaskProgress = function():Void { updateCalls++; };
+                _root.是否达成任务检测 = function():Void {};
+                var commit:Object = TaskRewardCommit;
+
+                tasksDict[20904] = {
+                    id:20904, chain:"委托", title:"改序回归", description:"d",
+                    finish_requirements:["主关#简单"], rewards:[],
+                    challenges:[
+                        {id:"low", stage:"低关", difficulty:"简单", rewards:["金币#1"]},
+                        {id:"keep", stage:"保关", difficulty:"简单", rewards:["金币#10"]},
+                        {id:"high", stage:"高关", difficulty:"简单", rewards:["金币#100"]}
+                    ]
+                };
+                var reorderReq:Object = {
+                    stages:[{name:"主关", difficulty:"简单"}],
+                    challenge:{difficulty:"简单", finished:false},
+                    challenges:[
+                        {id:"high", stage:"高关", difficulty:"简单", finished:false},
+                        {id:"keep", stage:"保关", difficulty:"简单", finished:true},
+                        {id:"low", stage:"低关", difficulty:"简单", finished:false}
+                    ]
+                };
+                _root.tasks_to_do = [{id:20904, requirements:reorderReq}];
+                _root.存档系统.dirtyMark = false;
+                updateCalls = 0;
+                _root.FinishStage("低关", "简单");
+                check(reorderReq.challenges.length == 3
+                        && reorderReq.challenges[0].id == "low" && reorderReq.challenges[0].finished === true
+                        && reorderReq.challenges[1].id == "keep" && reorderReq.challenges[1].finished === true
+                        && reorderReq.challenges[2].id == "high" && reorderReq.challenges[2].finished === false
+                        && reorderReq.challenge.finished === false && reorderReq.stages.length == 0
+                        && _root.存档系统.dirtyMark === true && updateCalls == 1,
+                    "FinishStage aligns reordered in-flight challenges by stable id without marking higher tiers");
+
+                var reorderRewards:Array = commit.collectFinishedChallengeRewards(tasksDict[20904], reorderReq);
+                check(reorderRewards.length == 2 && reorderRewards[0] == "金币#1" && reorderRewards[1] == "金币#10",
+                    "collectFinishedChallengeRewards grants only matched and preserved reordered tier rewards");
+
+                var twoTierTask:Object = {
+                    id:20908, finish_requirements:["主关#简单"], rewards:[],
+                    challenges:[
+                        {id:"low", difficulty:"冒险", rewards:["金币#1"]},
+                        {id:"high", difficulty:"地狱", rewards:["金币#100"]}
+                    ]
+                };
+                var missingIdRewards:Array = commit.collectFinishedChallengeRewards(twoTierTask,
+                    {challenges:[{id:"high", finished:true}]});
+                var mixedIdRewards:Array = commit.collectFinishedChallengeRewards(twoTierTask,
+                    {challenges:[{id:"high", finished:true}, {finished:true}]});
+                var legacyIdlessRewards:Array = commit.collectFinishedChallengeRewards(twoTierTask,
+                    {challenges:[{finished:true}, {finished:false}]});
+                check(missingIdRewards.length == 1 && missingIdRewards[0] == "金币#100"
+                        && mixedIdRewards.length == 1 && mixedIdRewards[0] == "金币#100"
+                        && legacyIdlessRewards.length == 1 && legacyIdlessRewards[0] == "金币#1",
+                    "collectFinishedChallengeRewards skips positional fallback when ids exist and keeps legacy id-less fallback");
+
+                tasksDict[20905] = {
+                    id:20905, chain:"委托", title:"环A", description:"d",
+                    finish_requirements:["环A#简单"], rewards:[],
+                    challenges:[{id:"c1", stage:"环B", difficulty:"简单"}]
+                };
+                tasksDict[20906] = {
+                    id:20906, chain:"委托", title:"环B", description:"d",
+                    finish_requirements:["环B#简单"], rewards:[],
+                    challenges:[{id:"c2", stage:"环A", difficulty:"简单"}]
+                };
+                var cycA:Object = {stages:[{name:"环A", difficulty:"简单"}], challenges:[{id:"c1", stage:"环B", difficulty:"简单", finished:false}]};
+                var cycB:Object = {stages:[{name:"环B", difficulty:"简单"}], challenges:[{id:"c2", stage:"环A", difficulty:"简单", finished:false}]};
+                _root.tasks_to_do = [{id:20905, requirements:cycA}, {id:20906, requirements:cycB}];
+                updateCalls = 0;
+                _root.FinishStage("环A", "简单");
+                check(cycA.stages.length == 0 && cycA.challenges[0].finished === true
+                        && cycB.stages.length == 0 && cycB.challenges[0].finished === true
+                        && updateCalls == 1,
+                    "FinishStage terminates cleanly on mutually cascading stage cycles with a single projection");
+
+                tasksDict[20907] = {id:20907, chain:"预览", title:"外部", description:"d", finish_requirements:["主关#简单"], rewards:[]};
+                var kingReq:Object = {
+                    stages:[{name:"主关", difficulty:"简单"}],
+                    challenge:{difficulty:"地狱", finished:false},
+                    challenges:TaskUtil.createChallengeProgress(tasksDict[20901])
+                };
+                var extReq1:Object = {stages:[{name:"主关", difficulty:"简单"}]};
+                _root.tasks_to_do = [{id:20901, requirements:kingReq}, {id:20907, requirements:extReq1}];
+                updateCalls = 0;
+                _root.FinishStage("主关", "地狱");
+                check(kingReq.challenges[0].finished === true && kingReq.challenges[1].finished === true
+                        && kingReq.challenge.finished === true && kingReq.stages.length == 0
+                        && extReq1.stages.length == 0 && updateCalls == 1,
+                    "FinishStage cascades top difficulty tier to lower tiers and external main-stage tasks");
+
+                var fullReq:Object = {
+                    stages:[{name:"主关", difficulty:"简单"}],
+                    challenge:{difficulty:"地狱", finished:false},
+                    challenges:TaskUtil.createChallengeProgress(tasksDict[20901])
+                };
+                var extReq2:Object = {stages:[{name:"主关", difficulty:"简单"}]};
+                _root.tasks_to_do = [{id:20901, requirements:fullReq}, {id:20907, requirements:extReq2}];
+                updateCalls = 0;
+                _root.FinishStage("推演关", "简单");
+                check(fullReq.challenges[0].finished === true && fullReq.challenges[1].finished === false
+                        && fullReq.challenge.finished === false && fullReq.stages.length == 0
+                        && extReq2.stages.length == 0 && updateCalls == 1,
+                    "FinishStage cascades alternate-stage tier only downward and clears external main-stage tasks");
+            } finally {
+                admission.request = oldAdmReq;
+                restoreFields(_root,
+                    ["StageInfoDict", "金钱", "虚拟币", "等级", "AddTask", "存档系统", "配置数据为数组",
+                     "UpdateTaskProgress", "是否达成任务检测"],
+                    savedStageRoot);
+            }
+
+            // #496 D2: 基建原地升级刷新场景元件、触发任务达成检测、隔离投影异常，以及 infraLevel 自动发现
+            var savedInfraRoot:Object = snapshotFields(_root,
+                ["基建系统", "天气系统", "发布消息", "金钱", "捕获玩家物资快照", "恢复玩家物资快照",
+                 "开始玩家物资事务", "标记玩家物资存档脏", "提交玩家物资事务", "结算玩家物资事务异常",
+                 "记录玩家货币变化", "平板回执", "是否达成任务检测", "存档系统",
+                 "tasks_to_do", "tasks_finished", "task_chains_progress"]);
+            var savedInfraUtil:Object = snapshotFields(taskUtil, ["tasks", "task_chains", "task_in_chains_by_sequence"]);
+            var sys:Object = _root.基建系统;
+            var savedSysFields:Object = snapshotFields(sys, ["dict", "infrastructure", "_stageTargets", "刷新场景基建元件"]);
+            var liveMc:MovieClip = null;
+            var deadMc:MovieClip = null;
+            try {
+                var testDict:Object = {};
+                testDict["前线调度板"] = {Name:"前线调度板", Level:[{Price:5000, Material:[], Skill:[]}, {}]};
+                testDict["自行车"] = {Name:"自行车", Level:[{Price:8000, Material:[], Skill:[]}, {}]};
+                testDict["铁枪图腾"] = {Name:"铁枪图腾", Level:[{Price:100000, Material:[], Skill:[]}, {}]};
+                sys.dict = testDict;
+                sys.infrastructure = {};
+                sys._stageTargets = [];
+
+                var notices:Array = [];
+                _root.发布消息 = function(msg:String):Void { notices.push(msg); };
+                var detectCalls:Number = 0;
+                _root.是否达成任务检测 = function():Boolean { detectCalls++; return true; };
+                var weatherCalls:Number = 0;
+                _root.天气系统 = {requestRefresh:function():Void { weatherCalls++; }};
+                var receipts:Array = [];
+                _root.平板回执 = function(params:Object, body:Object):Void { receipts.push({params:params, body:body}); };
+                _root.金钱 = 20000;
+                _root.捕获玩家物资快照 = function():Object { return {}; };
+                _root.恢复玩家物资快照 = function(snap:Object):Boolean { return true; };
+                _root.开始玩家物资事务 = function(ctx:Object):Object { return {id:1}; };
+                _root.标记玩家物资存档脏 = function():Void {};
+                _root.提交玩家物资事务 = function(tx:Object):Void {};
+                _root.结算玩家物资事务异常 = function(tx:Object, loss:Boolean):Void {};
+                _root.记录玩家货币变化 = function(gold:Number, k:Number, ctx:Object):Void {};
+
+                liveMc = _root.createEmptyMovieClip("__infraLiveBoard", _root.getNextHighestDepth());
+                deadMc = _root.createEmptyMovieClip("__infraDeadBoard", _root.getNextHighestDepth());
+                var trackedMock:Object = {_parent:{}, _visible:true, lastFrame:null,
+                    stop:function():Void {},
+                    gotoAndStop:function(f):Void { this.lastFrame = f; }};
+                var noArgsMock:Object = {_parent:{}, _visible:true, stop:function():Void {}};
+                var otherMock:Object = {_parent:{}, _visible:true, lastFrame:null,
+                    stop:function():Void {},
+                    gotoAndStop:function(f):Void { this.lastFrame = f; }};
+
+                sys.初始化基建元件(liveMc, "前线调度板", [null, 1]);
+                sys.初始化基建元件(liveMc, "前线调度板", [null, 1]);
+                sys.初始化基建元件(deadMc, "前线调度板", [null, 1]);
+                sys.初始化基建元件(trackedMock, "前线调度板", [null, 1]);
+                sys.初始化基建元件(noArgsMock, "自行车");
+                sys.初始化基建元件(otherMock, "铁枪图腾", [null, 1]);
+                deadMc.removeMovieClip();
+                sys.刷新场景基建元件("前线调度板");
+                check(liveMc._visible === false && trackedMock._visible === false && otherMock._visible === false
+                        && sys._stageTargets.length == 3 && sys.infrastructure["前线调度板"] === 0
+                        && sys.infrastructure["自行车"] === 0,
+                    "初始化基建元件 dedupes targets, skips no-args clips, hides lv0, and prunes unloaded AVM1 clips");
+
+                _root.gameCommands["tabletInfraUpgrade"]({callId:901, name:"前线调度板"});
+                check(sys.infrastructure["前线调度板"] === 1 && liveMc._visible === true
+                        && trackedMock._visible === true && trackedMock.lastFrame === 1
+                        && otherMock._visible === false && detectCalls == 1 && weatherCalls == 1
+                        && receipts.length == 1 && receipts[0].body.success === true && receipts[0].body.level === 1,
+                    "tabletInfraUpgrade refreshes live stage targets in-place and triggers task completion detect");
+
+                // 投影全部抛错时，已提交的升级仍须正常回执 success=true（不得降级成 DeliveryUnknown）
+                sys.infrastructure["前线调度板"] = 0;
+                receipts = [];
+                var savedRefreshFn:Function = sys.刷新场景基建元件;
+                sys.刷新场景基建元件 = function(k:String):Void { throw new Error("stage boom"); };
+                _root.是否达成任务检测 = function():Boolean { throw new Error("detect boom"); return false; };
+                _root.天气系统 = {requestRefresh:function():Void { throw new Error("weather boom"); }};
+                _root.gameCommands["tabletInfraUpgrade"]({callId:902, name:"前线调度板"});
+                sys.刷新场景基建元件 = savedRefreshFn;
+                check(sys.infrastructure["前线调度板"] === 1 && receipts.length == 1
+                        && receipts[0].body.success === true && receipts[0].body.level === 1,
+                    "tabletInfraUpgrade isolates post-commit projection errors and still emits success receipt");
+
+                // AddTask 自动发现 infraLevel 基建，且不覆写已建成等级
+                var infraTaskDef:Object = {
+                    id:70001, title:"前线调度板", chain:["铁枪会", 1],
+                    finish_requirements:[], rewards:[],
+                    conditions:[{type:"infraLevel", params:{name:"前线调度板"}, target:1, label:"在平板「基建」中升级前线调度板"}]
+                };
+                var infraTasks:Object = {};
+                infraTasks[70001] = infraTaskDef;
+                taskUtil.tasks = infraTasks;
+                var emptyChains:Object = {};
+                emptyChains["主线"] = {};
+                taskUtil.task_chains = emptyChains;
+                var emptySeq:Object = {};
+                emptySeq["主线"] = [];
+                taskUtil.task_in_chains_by_sequence = emptySeq;
+                _root.tasks_to_do = [];
+                _root.tasks_finished = {};
+                var zeroProgress:Object = {};
+                zeroProgress["主线"] = 0;
+                _root.task_chains_progress = zeroProgress;
+                _root.存档系统 = {dirtyMark:false};
+                sys.infrastructure = {};
+                notices = [];
+                _root.AddTask(70001);
+                check(sys.infrastructure["前线调度板"] === 0 && notices.length == 1
+                        && notices[0].indexOf("前线调度板") >= 0 && _root.存档系统.dirtyMark === true,
+                    "AddTask auto-discovers infraLevel infrastructure at level 0 with discovery notice");
+
+                _root.tasks_to_do = [];
+                sys.infrastructure = {};
+                sys.infrastructure["前线调度板"] = 1;
+                notices = [];
+                _root.AddTask(70001);
+                check(sys.infrastructure["前线调度板"] === 1 && notices.length == 0,
+                    "AddTask preserves existing upgraded infra level without duplicate discovery notice");
+
+                // 检查任务数据完整性对已接取旧档静默补齐发现态，不弹提示、不误标 dirtyMark
+                sys.infrastructure = {};
+                notices = [];
+                _root.存档系统 = {dirtyMark:false};
+                _root.检查任务数据完整性();
+                check(sys.infrastructure["前线调度板"] === 0 && notices.length == 0
+                        && _root.存档系统.dirtyMark === false,
+                    "检查任务数据完整性 silently restores missing infraLevel discovery for active saves without dirtying");
+            } finally {
+                if (liveMc != null) liveMc.removeMovieClip();
+                if (deadMc != null) deadMc.removeMovieClip();
+                restoreFields(sys, ["dict", "infrastructure", "_stageTargets", "刷新场景基建元件"], savedSysFields);
+                restoreFields(taskUtil, ["tasks", "task_chains", "task_in_chains_by_sequence"], savedInfraUtil);
+                restoreFields(_root,
+                    ["基建系统", "天气系统", "发布消息", "金钱", "捕获玩家物资快照", "恢复玩家物资快照",
+                     "开始玩家物资事务", "标记玩家物资存档脏", "提交玩家物资事务", "结算玩家物资事务异常",
+                     "记录玩家货币变化", "平板回执", "是否达成任务检测", "存档系统",
+                     "tasks_to_do", "tasks_finished", "task_chains_progress"],
+                    savedInfraRoot);
+            }
         } catch(error) { _failed++; trace("[FAIL] unexpected task panel test exception: " + error); }
         finally {
             bridge.snapshot = oldSnapshot; bridge.endpoint = oldEndpoint; bridge.taskNpcLabel = oldNpcLabel;

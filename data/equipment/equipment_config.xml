@@ -101,10 +101,10 @@
 
         <!-- 进阶系统配置 -->
         <TierSystem>
-            <!-- 进阶等级映射 -->
-            <TierMapping name="二阶" key="data_2" material="二阶复合防御组件"/>
-            <TierMapping name="三阶" key="data_3" material="三阶复合防御组件"/>
-            <TierMapping name="四阶" key="data_4" material="四阶复合防御组件"/>
+            <!-- 进阶等级映射；priceDelta 为相对基础标价的累计有效标价增量（k=1.00 对齐标准合成造价） -->
+            <TierMapping name="二阶" key="data_2" material="二阶复合防御组件" priceDelta="26000"/>
+            <TierMapping name="三阶" key="data_3" material="三阶复合防御组件" priceDelta="109000"/>
+            <TierMapping name="四阶" key="data_4" material="四阶复合防御组件" priceDelta="329000"/>
             <TierMapping name="墨冰" key="data_ice" material="墨冰战术涂料"/>
             <TierMapping name="狱火" key="data_fire" material="狱火战术涂料"/>
             <TierMapping name="黑爪" key="data_claw" material="黑爪战术涂料"/>

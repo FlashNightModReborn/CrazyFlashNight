@@ -77,6 +77,16 @@
                 panelInstanceId:_panelInstanceId, itemName:'黑龙令', pageKey:'5', callId:msg.callId
             });
         }
+        if (msg.type === 'panel' && msg.panel === PANEL && msg.cmd === 'open_cowboy_test') {
+            if (!_panelInstanceId || msg.panelInstanceId !== _panelInstanceId
+                    || msg.itemName !== '牛仔的笔记本' || msg.pageKey !== '1'
+                    || typeof msg.callId !== 'string' || !msg.callId || msg.callId.length > 160
+                    || msg.nativeCause != null || msg.hostCloseReason != null) return false;
+            return _origSend.call(Bridge, {
+                type:'panel', panel:PANEL, cmd:'open_cowboy_test',
+                panelInstanceId:_panelInstanceId, itemName:'牛仔的笔记本', pageKey:'1', callId:msg.callId
+            });
+        }
         if (msg.type === 'panel' && msg.panel === PANEL && msg.domain != null) {
             var p = msg.payload, write = msg.cmd === 'commit';
             if (msg.domain !== 'bookshelf' || msg.panelInstanceId !== _panelInstanceId || !_panelInstanceId
@@ -85,7 +95,7 @@
                     || Object.keys(msg).sort().join(',') !== 'callId,cmd,domain,panel,panelInstanceId,payload,type'
                     || !p || Object.keys(p).sort().join(',') !== (write ? 'kind,target,token,v' : 'token,v')
                     || p.v !== 1 || typeof p.token !== 'string' || !/^bookshelf\.[A-Za-z0-9._~-]+$/.test(p.token)
-                    || (write && !((p.kind === 'play' && p.target === 'lee-trial')
+                    || (write && !((p.kind === 'play' && (p.target === 'lee-trial' || p.target === 'cowboy-test'))
                         || (p.kind === 'settle' && /^bookrun_[A-Za-z0-9._~-]{1,120}$/.test(p.target))))) return false;
             return _origSend.call(Bridge, msg);
         }

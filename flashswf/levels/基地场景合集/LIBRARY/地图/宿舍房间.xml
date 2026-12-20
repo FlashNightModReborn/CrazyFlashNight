@@ -242,6 +242,14 @@ on (release) {
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
+                <DOMSymbolInstance libraryItemName="房间摆件/摆件梯口闹钟" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix tx="456" ty="291"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
                 <DOMSymbolInstance libraryItemName="房间摆件/乐器/摆件吉他" centerPoint3DX="485.3" centerPoint3DY="249.05">
                   <matrix>
                     <Matrix a="0.862152099609375" b="0.156234741210938" c="-0.156234741210938" d="0.862152099609375" tx="473.8" ty="197.65"/>

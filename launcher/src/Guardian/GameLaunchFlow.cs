@@ -690,7 +690,7 @@ namespace CF7Launcher.Guardian
             {
                 try
                 {
-                    resolved = _saveCtx.Resolver.Resolve(slot, _saveCtx.SwfPath);
+                    resolved = _saveCtx.Resolver.Resolve(slot, _saveCtx.SwfPath, seedShadow: false);
                     LogManager.Log("[LaunchFlow] save resolved: wire=" + resolved.WireDecision
                         + " kind=" + resolved.Kind
                         + " source=" + (resolved.Source != null ? resolved.Source : "n/a"));
@@ -717,6 +717,8 @@ namespace CF7Launcher.Guardian
 
             Action<string> heldCbToInvoke = null;
             string heldJsonToSend = null;
+            CF7Launcher.Save.SolResolveResult resolvedToSeedOnHeld = null;
+            string slotToSeedOnHeld = null;
             // C2-β: prewarm consume 路径下若 saveDecision="repairable", 锁外通知 JS 打开修复卡片.
             JObject repairNotifyForJs = null;
             string repairNotifySlotPrewarm = null;
@@ -851,6 +853,11 @@ namespace CF7Launcher.Guardian
                             _heldHandshakeCallback = null;
                             _heldHandshakeGeneration = 0;
                             heldJsonToSend = BuildHandshakeResponseJsonLocked();
+                            if (_resolvedSave != null && _resolvedSave.DeferredShadowSeed)
+                            {
+                                resolvedToSeedOnHeld = _resolvedSave;
+                                slotToSeedOnHeld = _pendingSlot;
+                            }
                             if (_resolvedSave != null
                                 && _resolvedSave.Kind == CF7Launcher.Save.DecisionKind.Repairable
                                 && _resolvedSave.CorruptionReport != null)
@@ -870,6 +877,8 @@ namespace CF7Launcher.Guardian
                         // and the state recheck above retains the slot for its new handshake.
                         if (sendHeld)
                         {
+                            if (resolvedToSeedOnHeld != null && _saveCtx != null && _saveCtx.Resolver != null)
+                                _saveCtx.Resolver.CommitDeferredShadowSeed(slotToSeedOnHeld, resolvedToSeedOnHeld);
                             Action beforeHeldSend = BeforeHeldCallbackSendForTests;
                             if (beforeHeldSend != null) beforeHeldSend();
                             SendHeldCallback(heldCbToInvoke, heldJsonToSend, "normal_flush");
@@ -2787,7 +2796,7 @@ namespace CF7Launcher.Guardian
                 LogManager.Log("[LaunchFlow] performing reveal (panel swap)");
             }
 
-            try { DoPerformReveal(); }
+            try { DoPerformReveal(attemptId, scheduleGeneration); }
             catch (Exception ex)
             {
                 // Preserve RunOnUi's historical exception boundary: a reveal-side
@@ -2801,7 +2810,7 @@ namespace CF7Launcher.Guardian
 
         /// <summary>真正的 reveal 副作用: readyWiring + BootstrapPanel 隐藏 + FlashHostPanel 显示 + hotkey guard 启动.
         /// A.1 (2026-05-24): 每段 PerfTrace.Scope 包裹 + duration 日志, 用于定位 boot 期 UI 冻 7s 的最贵段. 只观测不改行为.</summary>
-        private void DoPerformReveal()
+        private void DoPerformReveal(string curtainAttempt, int curtainGeneration)
         {
             long revealStart = System.Diagnostics.Stopwatch.GetTimestamp();
             using (PerfTrace.Scope("reveal.ready_wiring"))
@@ -2823,13 +2832,18 @@ namespace CF7Launcher.Guardian
                         if (!_form.ArenaWorkerMode && _form.FlashHostPanel != null)
                         {
                             DismissRevealCurtain();
+                            IntPtr curtainRoot = _form.IsHandleCreated ? _form.Handle : IntPtr.Zero;
                             BootstrapRevealCurtain created = null;
                             created = BootstrapRevealCurtain.TryCover(
                                 _form,
                                 _form.FlashHostPanel,
+                                () => CanPresentRevealCurtain(curtainAttempt, curtainGeneration, curtainRoot),
                                 delegate { System.Threading.Interlocked.CompareExchange(ref _revealCurtain, null, created); });
                             curtain = created;
                             if (curtain != null) _revealCurtain = curtain;
+                            if (FocusTrace.Enabled) FocusTrace.Record("reveal.curtain_attempt", new {
+                                attemptId = curtainAttempt, generation = curtainGeneration,
+                                root = curtainRoot.ToInt64(), created = curtain != null });
                         }
 
                         long tBoot = System.Diagnostics.Stopwatch.GetTimestamp();
@@ -2878,6 +2892,21 @@ namespace CF7Launcher.Guardian
             }
             LogManager.Log("[RevealProbe] DoPerformReveal.total " + ElapsedMs(revealStart).ToString("0.0") + "ms");
             PerfTrace.Mark("launch.reveal_done");
+        }
+
+        private bool CanPresentRevealCurtain(string attemptId, int generation, IntPtr root)
+        {
+            lock (_stateLock)
+            {
+                if (_state != State.Ready || !_revealPerformed || _resetInFlight
+                    || generation != _revealScheduleGeneration
+                    || string.IsNullOrEmpty(attemptId)
+                    || !string.Equals(attemptId, _currentAttemptId, StringComparison.Ordinal)) return false;
+            }
+            return _form != null && !_form.IsDisposed && !_form.Disposing
+                && !_form.ArenaWorkerMode && !_form.IsShutdownAdmissionClosed && !_form.IsSessionLocked
+                && _form.IsHandleCreated && root != IntPtr.Zero && _form.Handle == root
+                && _windowManager?.PassiveSessionForeground() == true;
         }
 
         private void DismissRevealCurtain()
@@ -3281,6 +3310,11 @@ namespace CF7Launcher.Guardian
 
         private void TransitionToError(string msg)
         {
+            TransitionToErrorCore(msg, allowPrewarmDegrade: true);
+        }
+
+        private void TransitionToErrorCore(string msg, bool allowPrewarmDegrade)
+        {
             CF7Launcher.Tasks.AudioTask.CancelBootstrapBgmGate();
             Process toKill = null;
             State previousState = State.Idle;
@@ -3293,7 +3327,10 @@ namespace CF7Launcher.Guardian
                 // Phase D Step D7: prewarm 路径走 silent degrade 不入 Error 态.
                 // _pendingSlot == null 表示 user 未点 play (prewarm 上下文);
                 // 当前 state ∈ prewarm 活跃集合 (PrewarmHandshakeHeld 也在内, 防 held 状态下 WAIT_* 超时误伤).
-                if (_pendingSlot == null
+                // 确定的 protocol_mismatch 不可通过静默重开自愈，必须直接进入 Error 态。
+                if (allowPrewarmDegrade
+                    && !string.Equals(msg, "protocol_mismatch", StringComparison.Ordinal)
+                    && _pendingSlot == null
                     && (_state == State.Spawning
                         || _state == State.WaitingConnect
                         || _state == State.WaitingHandshake
@@ -3401,8 +3438,10 @@ namespace CF7Launcher.Guardian
         /// </summary>
         private void HandleBootstrapHandshakeAsync(JObject msg, Action<string> respond)
         {
-            ReadSettingsCapabilities(msg);
             string syncJsonToSend = null;
+            bool protocolMismatch = false;
+            CF7Launcher.Save.SolResolveResult resolvedToSeed = null;
+            string slotToSeed = null;
             // C2-β: 同步快路径下若 saveDecision="repairable", 锁外 push repair_required 给 BootstrapPanel JS,
             // 让前端打开修复卡片. 锁内 snapshot 字段, 锁外 PostToWeb (避免 reentrancy).
             JObject repairNotifyForJs = null;
@@ -3414,11 +3453,28 @@ namespace CF7Launcher.Guardian
                     LogManager.Log("[LaunchFlow] bootstrap_handshake rejected: state=" + _state);
                     syncJsonToSend = "{\"task\":\"bootstrap_handshake\",\"success\":false,\"error\":\"invalid_state\"}";
                 }
+                else if (!ReadSettingsCapabilities(msg))
+                {
+                    // Reject before returning a save snapshot, seeding JSON shadow, entering preload,
+                    // or holding a prewarm callback. A settings-only read-only fallback cannot protect XP.
+                    _heldHandshakeCallback = null;
+                    _heldHandshakeReceivedMs = 0;
+                    _heldHandshakeGeneration = 0;
+                    CancelWaitTimerLocked();
+                    CancelPrewarmDeadlineLocked();
+                    syncJsonToSend = "{\"task\":\"bootstrap_handshake\",\"success\":false,\"error\":\"protocol_mismatch\"}";
+                    protocolMismatch = true;
+                }
                 else if (_pendingSlot != null)
                 {
                     // legacy / prewarm-fast-path: StartGame 已发生 (或 slot 在 handshake 前到达).
-                    // 锁内构造 JSON + TransitionToEmbedding, 锁外 respond.
+                    // 锁内构造 JSON + TransitionToEmbedding, 锁外先提交延迟 shadow 再 respond.
                     syncJsonToSend = BuildHandshakeResponseJsonLocked();
+                    if (_resolvedSave != null && _resolvedSave.DeferredShadowSeed)
+                    {
+                        resolvedToSeed = _resolvedSave;
+                        slotToSeed = _pendingSlot;
+                    }
                     if (_resolvedSave != null
                         && _resolvedSave.Kind == CF7Launcher.Save.DecisionKind.Repairable
                         && _resolvedSave.CorruptionReport != null)
@@ -3444,10 +3500,17 @@ namespace CF7Launcher.Guardian
                     // syncJsonToSend 保持 null → 锁外不 invoke (callback 留 held, deadline / consume 时 fire)
                 }
             }
+            if (resolvedToSeed != null && _saveCtx != null && _saveCtx.Resolver != null)
+                _saveCtx.Resolver.CommitDeferredShadowSeed(slotToSeed, resolvedToSeed);
             // 锁外 send: state 已经是 Embedding (同步快路径) 或 PrewarmHandshakeHeld (hold 路径),
-            // 两种状态下 WAIT_HANDSHAKE timer 都已 cancel, 不会有 stale timer fire.
+            // 或已取消超时等待并即将进入 Error (protocol_mismatch 路径).
             if (syncJsonToSend != null && respond != null)
                 respond(syncJsonToSend);
+            if (protocolMismatch)
+            {
+                TransitionToErrorCore("protocol_mismatch", allowPrewarmDegrade: false);
+                return;
+            }
             if (repairNotifyForJs != null && _bootstrapPanel != null)
                 NotifyRepairRequiredToJs(repairNotifySlot, repairNotifyForJs);
         }
@@ -3486,7 +3549,7 @@ namespace CF7Launcher.Guardian
             resp["attemptId"] = _currentAttemptId;
             resp["savePath"] = _pendingSlot != null ? _pendingSlot : "default";
             if(_settingsAdmission!=null && _settingsBackendV2) {
-                resp["settingsProtocol"]=2;
+                resp["settingsProtocol"]=SettingsCanonicalSchema.Protocol;
                 resp["settingsAuthority"]=_settingsAdmission.BootstrapMetadata();
             }
             if(_settingsBoundAttempt!=_currentAttemptId) {
@@ -3834,6 +3897,7 @@ namespace CF7Launcher.Guardian
                     _heldHandshakeCallback = null;
                     _heldHandshakeReceivedMs = 0;
                     _heldHandshakeGeneration = 0;
+                    _settingsBackendV2 = false;
                     CancelWaitTimerLocked();
                     SetState(State.WaitingConnect, "");
                     ArmWaitTimeoutLocked(WAIT_CONNECT_MS, "socket_replacement_ready_timeout");

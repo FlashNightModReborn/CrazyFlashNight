@@ -28,7 +28,7 @@ class org.flashNight.arki.scene.Cf6LevelCapTest {
     /** 模板必须在生产 #include 前调用，连生产赋值的根函数与等级常量一起恢复。 */
     public static function captureRoot():Void {
         keys=["最大等级","等级限制","根据等级得升级所需经验","根据等级计算获得技能点",
-            "健身房主角是否升级","投影已提交任务成长","主角是否升级","经验值计算","宠物升级加载",
+            "提交经验成长","levelUpPolicy","当前为战斗地图","健身房主角是否升级","投影已提交任务成长","主角是否升级","经验值计算","宠物升级加载",
             "等级","经验值","技能点数","升级需要经验值","上次升级需要经验值","身价","基础身价值",
             "玩家信息界面","isChallengeMode","存档系统","出战宠物id库","宠物mc库","宠物信息",
             "战宠UI函数","宠物库","难度等级","_saveExt","savePath","当前关卡名","gameworld","控制目标"];
@@ -36,6 +36,8 @@ class org.flashNight.arki.scene.Cf6LevelCapTest {
         for (var i:Number=0;i<keys.length;i++) { saved[keys[i]]=_root[keys[i]]; present[keys[i]]=_root.hasOwnProperty(keys[i]); }
     }
     private static function setup(book:String, route:String, sameSlot:Boolean):Void {
+        _root.levelUpPolicy="immediate";
+        _root.当前为战斗地图=true;
         _root.gameworld=fixture;
         _root.控制目标="hero";
         fixture.__stageReturnWorldIdentity={};fixture.hero.__playerStatBody={};fixture.hero.hasDressup=false;
@@ -146,6 +148,39 @@ class org.flashNight.arki.scene.Cf6LevelCapTest {
             "existing independent pet XP behavior survives player cap");
         check(saves==0,"pet-only non-level-up growth has no player strong-save request");
     }
+    private static function deferredPolicy():Void {
+        setup("","",true);
+        _root.levelUpPolicy="transition"; _root.等级=40; _root.经验值=40000000;
+        _root.技能点数=3; _root.身价=400;
+        var body:Object=fixture.hero.__playerStatBody;
+        _root.主角是否升级(40,40000000);
+        check(_root.等级==40 && _root.技能点数==3,"deferred XP does not release real level or natural SP");
+        check(statRefreshes==0 && saves==0 && effects==0,"deferred XP does not rebuild, save growth or play effect");
+        check(fixture.hero.__playerStatBody===body && fixture.hero.hp==100,"deferred XP preserves body and current resources");
+        check(org.flashNight.arki.unit.PlayerGrowthRules.experienceLevel()==42,"only XP yield reads reachable level");
+        var plan:Object=_root.提交经验成长(true);
+        check(plan.changed && _root.等级==42 && _root.技能点数==143 && _root.身价==420,"scene fact commit sums each natural SP tier once");
+        check(_root.经验值==40000000 && _root.存档系统.dirtyMark===true,"scene fact commit preserves XP and marks dirty");
+        check(statRefreshes==0 && effects==0 && saves==0,"fact-only commit leaves projection and persistence with caller");
+        plan=_root.提交经验成长(true);
+        check(!plan.changed && _root.技能点数==143,"repeated fact commit is idempotent");
+        setup("","",true); _root.levelUpPolicy="transition"; _root.等级=40; _root.经验值=40000000;
+        _root.主角是否升级(40,40000000); _root.levelUpPolicy="immediate";
+        check(_root.等级==40 && statRefreshes==0,"preference change alone does not rebuild");
+        _root.主角是否升级(40,40000000);
+        check(_root.等级==42 && statRefreshes==1 && effects==1 && saves==1,"next admitted growth entry consumes pending once");
+        _root.主角是否升级(40,1000000000000);
+        check(_root.等级==42 && statRefreshes==1,"stale callback XP cannot grow current authority");
+        setup("cf6-sting","historical",true); _root.levelUpPolicy="transition"; _root.等级=59; _root.经验值=1000000000000;
+        _root.主角是否升级(59,_root.经验值);
+        check(_root.等级==60 && statRefreshes==1,"temporary mode overrides deferred preference and keeps cap");
+        setup("lee-trial","",true); _root.等级=35; _root.经验值=0;
+        plan=_root.提交经验成长(true);
+        check(plan!=null && !plan.changed && _root.等级==35 && _root.经验值==0,"legitimate high-level zero-XP loadout stays intact");
+        setup("","",true); _root.等级=99; _root.经验值=1000000000000;
+        _root.健身房主角是否升级();
+        check(_root.等级==100 && _root.技能点数==100,"legacy gym multi-level path cannot exceed global cap");
+    }
     private static function restore():Void {
         fixture.removeMovieClip();
         var target:Object=TargetCacheManager,effect:Object=EffectSystem,transaction:Object=PlayerAssetTransaction;
@@ -181,7 +216,7 @@ class org.flashNight.arki.scene.Cf6LevelCapTest {
         effect.Effect=function():MovieClip { effects++; return undefined; };
         transaction.requestStrongSave=function():Void { saves++; };
         try { includedFunctions(); fixedSixty(); loopBoundary(); unaffected("repair-campus","campus");
-            unaffected("lee-trial","Lee trial"); unaffected("","ordinary character"); foreignIdentities(); petIndependence(); }
+            unaffected("lee-trial","Lee trial"); unaffected("","ordinary character"); foreignIdentities(); petIndependence(); deferredPolicy(); }
         finally { restore(); }
         var restored:Boolean=true;
         for (var i:Number=0;i<keys.length;i++) {

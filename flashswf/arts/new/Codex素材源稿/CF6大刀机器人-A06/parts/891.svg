@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14.35 -101.05 121.0 114.8" stroke-linejoin="round" stroke-linecap="round">
+  <title>S13 • 891</title>
+  <defs>
+    <linearGradient id="lateral" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#151C20"/>
+      <stop offset="0.29" stop-color="#39434C"/>
+      <stop offset="0.46" stop-color="#5F6B74"/>
+      <stop offset="0.66" stop-color="#333C44"/>
+      <stop offset="1" stop-color="#14191C"/>
+    </linearGradient>
+    <radialGradient id="joint" cx=".34" cy=".27" r=".72">
+      <stop offset="0" stop-color="#6E787B"/>
+      <stop offset=".57" stop-color="#34414C"/>
+      <stop offset="1" stop-color="#171C21"/>
+    </radialGradient>
+    <linearGradient id="side" x1="0" y1="0" x2=".13" y2="1">
+      <stop offset="0" stop-color="#404C54"/>
+      <stop offset="0.38" stop-color="#222D32"/>
+      <stop offset="1" stop-color="#11191F"/>
+    </linearGradient>
+  </defs>
+  <ellipse fill="url(#joint)" cx="3" cy="-3" rx="16" ry="15.5" stroke="#0A0C0E" stroke-width="2.2"/>
+  <g transform="translate(7 -10) rotate(-42.5)">
+    <path fill="url(#lateral)" d="M0 -14H115Q127 -11 128 2Q127 12 121 16L1 16Q-4 3 0 -14Z" stroke="#0A0C0E" stroke-width="2.2"/>
+  </g>
+  <path fill="none" d="M4 -16L85 -88" stroke="#6C7E85" stroke-width="1.2"/>
+  <path fill="url(#side)" d="M36 -52L49 -63Q62 -61 69 -41L56 -30Q51 -46 36 -52Z" stroke="#0A0C0E" stroke-width="1.85"/>
+  <path fill="none" d="M40 -56Q54 -51 60 -34M45 -59Q58 -51 65 -39" stroke="#5E6F75" stroke-width="1.5"/>
+  <path fill="none" d="M77 -89Q96 -87 101 -73" stroke="#0A0C0E" stroke-width="1.9"/>
+</svg>

@@ -124,7 +124,15 @@ namespace CF7Launcher.Guardian
         private readonly StringFormat _clip;
         private readonly StringFormat _ellipsis;
         private readonly StringFormat _center;
+        private const int TooltipAnimationIntervalMs = 16;
+        private const int ItemsIdleAnimationIntervalMs = 33;
+        private const int AnimationMaxDeltaMs = 120;
+
         private string _tooltipItem;
+        private long _lastAnimationTickMs;
+        private long _lastItemsIconPaintMs;
+        private int _repaintBatchDepth;
+        private bool _repaintPending;
         private JObject _portraitManifest;
         private bool _portraitManifestLoaded;
         private JObject _fullBodyManifest;
@@ -193,7 +201,11 @@ namespace CF7Launcher.Guardian
             {
                 if (_disposed) return;
                 SyncInputOverlay();
-                Invalidate();
+                RequestRepaint();
+            };
+            _tooltip.AnimationStateChanged += delegate
+            {
+                if (!_disposed) UpdateAnimationTimer();
             };
             FormBorderStyle = FormBorderStyle.None;
             ShowInTaskbar = false;
@@ -219,7 +231,7 @@ namespace CF7Launcher.Guardian
             };
             _armTimer = new Timer { Interval = 3000 };
             _armTimer.Tick += OnArmTimer;
-            _animationTimer = new Timer { Interval = 33 };
+            _animationTimer = new Timer { Interval = ItemsIdleAnimationIntervalMs };
             _animationTimer.Tick += OnAnimationTick;
             _tabSound = null;
             try
@@ -418,7 +430,7 @@ namespace CF7Launcher.Guardian
             _hoverItem = -1;
             _hoverUnit = -1;
             _armTimer.Stop();
-            _animationTimer.Stop();
+            StopAnimationTimer();
             _tooltip.Reset();
             _tooltipItem = null;
             _armedAction = null;
@@ -553,7 +565,7 @@ namespace CF7Launcher.Guardian
             _hoverUnit = -1;
             _hoverAction = 0;
             _armTimer.Stop();
-            _animationTimer.Stop();
+            StopAnimationTimer();
             _tooltip.Reset();
             _tooltipItem = null;
             _tooltipRequests.Clear();
@@ -738,9 +750,13 @@ namespace CF7Launcher.Guardian
         }
 
         private bool TryLoadFullBody(string spriteName, out Image image)
+            => TryLoadFullBodyForUnit(null, spriteName, out image);
+
+        private bool TryLoadFullBodyForUnit(string unitKey, string spriteName, out Image image)
         {
             image = null;
-            if (string.IsNullOrEmpty(spriteName) || string.IsNullOrEmpty(_webRoot)) return false;
+            if ((string.IsNullOrEmpty(unitKey) && string.IsNullOrEmpty(spriteName))
+                || string.IsNullOrEmpty(_webRoot)) return false;
             if (!_fullBodyManifestLoaded)
             {
                 _fullBodyManifestLoaded = true;
@@ -754,22 +770,30 @@ namespace CF7Launcher.Guardian
             }
             if (_fullBodyManifest == null) return false;
 
-            string current = spriteName.Trim();
-            JObject aliases = _fullBodyManifest["aliases"] as JObject;
-            if (aliases != null)
+            JObject entry = null;
+            if (!string.IsNullOrEmpty(unitKey))
             {
-                var seen = new HashSet<string>(StringComparer.Ordinal);
-                int hops = 0;
-                while (hops < 8 && seen.Add(current))
+                entry = (_fullBodyManifest["unitEntries"] as JObject)?[unitKey.Trim()] as JObject;
+            }
+            if (entry == null && !string.IsNullOrEmpty(spriteName))
+            {
+                string current = spriteName.Trim();
+                JObject aliases = _fullBodyManifest["aliases"] as JObject;
+                if (aliases != null)
                 {
-                    string target = Text((aliases[current] as JObject)?["targetPortraitRef"]);
-                    if (string.IsNullOrEmpty(target)) break;
-                    current = target;
-                    hops++;
+                    var seen = new HashSet<string>(StringComparer.Ordinal);
+                    int hops = 0;
+                    while (hops < 8 && seen.Add(current))
+                    {
+                        string target = Text((aliases[current] as JObject)?["targetPortraitRef"]);
+                        if (string.IsNullOrEmpty(target)) break;
+                        current = target;
+                        hops++;
+                    }
                 }
+                entry = (_fullBodyManifest["entries"] as JObject)?[current] as JObject;
             }
 
-            JObject entry = (_fullBodyManifest["entries"] as JObject)?[current] as JObject;
             string url = Text(entry?["url"]);
             if (string.IsNullOrEmpty(url)) return false;
             try
@@ -875,7 +899,8 @@ namespace CF7Launcher.Guardian
                 if (image == null) return;
                 _unitFrames[spriteName] = image;
                 if (_selectedUnit >= 0 && _units != null && _selectedUnit < _units.Count
-                    && string.Equals(_units[_selectedUnit].SpriteName, spriteName, StringComparison.Ordinal))
+                    && string.Equals(_units[_selectedUnit].SpriteName, spriteName, StringComparison.Ordinal)
+                    && _unitFrame == null)
                 {
                     SetUnitFrame(image, spriteName);
                 }
@@ -897,19 +922,25 @@ namespace CF7Launcher.Guardian
             _unitLevel.Text = Math.Max(1, unit.Level).ToString();
             _unitCount.Text = "1";
             _unitFrameSprite = null;
+            string cacheKey = !string.IsNullOrEmpty(unit.Key) ? unit.Key : unit.SpriteName;
             Image cached;
-            if (_unitFrames.TryGetValue(unit.SpriteName, out cached))
+            if (_unitFrames.TryGetValue(cacheKey, out cached))
             {
-                SetUnitFrame(cached, unit.SpriteName);
+                SetUnitFrame(cached, cacheKey);
             }
-            else if (TryLoadFullBody(unit.SpriteName, out cached))
+            else if (TryLoadFullBodyForUnit(unit.Key, unit.SpriteName, out cached))
             {
-                _unitFrames[unit.SpriteName] = cached;
-                SetUnitFrame(cached, unit.SpriteName);
+                _unitFrames[cacheKey] = cached;
+                SetUnitFrame(cached, cacheKey);
             }
             else if (TryLoadPortrait(unit.SpriteName, out cached))
             {
-                _unitFrames[unit.SpriteName] = cached;
+                _unitFrames[cacheKey] = cached;
+                SetUnitFrame(cached, cacheKey);
+            }
+            else if (!string.Equals(cacheKey, unit.SpriteName, StringComparison.Ordinal)
+                && _unitFrames.TryGetValue(unit.SpriteName, out cached))
+            {
                 SetUnitFrame(cached, unit.SpriteName);
             }
             else
@@ -1555,19 +1586,86 @@ namespace CF7Launcher.Guardian
                 && _iconCatalog.TryDrawPlayback(graphics, destination, description, content, 1f);
         }
 
+        internal static int ComputeAnimationDelta(long lastTickMs, long nowMs, int fallbackMs)
+        {
+            if (lastTickMs <= 0) return Math.Max(1, Math.Min(fallbackMs, AnimationMaxDeltaMs));
+            long raw = nowMs - lastTickMs;
+            if (raw <= 0) return 1;
+            return raw >= AnimationMaxDeltaMs ? AnimationMaxDeltaMs : (int)raw;
+        }
+
+        private void RequestRepaint()
+        {
+            if (_repaintBatchDepth > 0)
+            {
+                _repaintPending = true;
+                return;
+            }
+            _repaintPending = false;
+            Invalidate();
+        }
+
+        private void BeginRepaintBatch()
+        {
+            _repaintBatchDepth++;
+        }
+
+        private void EndRepaintBatch()
+        {
+            if (_repaintBatchDepth <= 0) return;
+            _repaintBatchDepth--;
+            if (_repaintBatchDepth == 0 && _repaintPending)
+            {
+                _repaintPending = false;
+                if (!_disposed) Invalidate();
+            }
+        }
+
+        private void StopAnimationTimer()
+        {
+            _animationTimer.Stop();
+            _lastAnimationTickMs = 0;
+            _lastItemsIconPaintMs = 0;
+        }
+
         private void UpdateAnimationTimer()
         {
-            bool run = Active && (_activeTab == "items" || _tooltip.WantsAnimationTick);
-            if (run && !_animationTimer.Enabled) _animationTimer.Start();
-            else if (!run && _animationTimer.Enabled) _animationTimer.Stop();
+            bool wantsTooltipTick = _tooltip.WantsAnimationTick;
+            bool run = Active && (_activeTab == "items" || wantsTooltipTick);
+            if (run)
+            {
+                int targetInterval = wantsTooltipTick ? TooltipAnimationIntervalMs : ItemsIdleAnimationIntervalMs;
+                if (_animationTimer.Interval != targetInterval) _animationTimer.Interval = targetInterval;
+                if (!_animationTimer.Enabled)
+                {
+                    _lastAnimationTickMs = Environment.TickCount64;
+                    _animationTimer.Start();
+                }
+            }
+            else if (_animationTimer.Enabled)
+            {
+                StopAnimationTimer();
+            }
         }
 
         private void OnAnimationTick(object sender, EventArgs e)
         {
-            if (!Active) { _animationTimer.Stop(); return; }
-            _tooltip.Tick(_animationTimer.Interval);
-            if (_activeTab == "items" || _tooltip.WantsAnimationTick) Invalidate();
-            UpdateAnimationTimer();
+            if (!Active) { StopAnimationTimer(); return; }
+            long now = Environment.TickCount64;
+            int delta = ComputeAnimationDelta(_lastAnimationTickMs, now, _animationTimer.Interval);
+            _lastAnimationTickMs = now;
+            BeginRepaintBatch();
+            try
+            {
+                if (_tooltip.WantsAnimationTick) _tooltip.Tick(delta);
+                if (_activeTab == "items" && (_lastItemsIconPaintMs == 0 || now - _lastItemsIconPaintMs >= ItemsIdleAnimationIntervalMs))
+                {
+                    _lastItemsIconPaintMs = now;
+                    RequestRepaint();
+                }
+                UpdateAnimationTimer();
+            }
+            finally { EndRepaintBatch(); }
         }
 
         private static Image DecodeUnitFrame(string encoded, int width, int height)
@@ -1937,10 +2035,23 @@ namespace CF7Launcher.Guardian
                 ["revision"] = _revision,
                 ["document"] = document
             };
-            if (!_tooltip.Show(payload)) return;
-            QueueTooltipPointer();
+            BeginRepaintBatch();
+            try
+            {
+                if (!_tooltip.Show(payload)) return;
+                QueueTooltipPointer();
+                UpdateAnimationTimer();
+                RequestRepaint();
+            }
+            finally { EndRepaintBatch(); }
+        }
+
+        private void HideItemTooltip()
+        {
+            string requestId = _tooltip.CurrentRequestId;
+            if (!string.IsNullOrEmpty(requestId)) _tooltip.Hide(requestId);
+            _tooltipItem = null;
             UpdateAnimationTimer();
-            Invalidate();
         }
 
         private void ApplyItemTooltip(ItemEntry item, JObject response)
@@ -2081,6 +2192,131 @@ namespace CF7Launcher.Guardian
                 if (index >= 0) return "unit:" + index;
             }
             return null;
+        }
+
+        internal JObject SnapshotForAgent()
+        {
+            if (!Active)
+                return new JObject { ["success"] = false, ["error"] = "modifier_not_open", ["surfaceKind"] = "modifier_native" };
+
+            var elements = new JArray();
+            Action<string, string, string, string, bool, bool, JObject> add = (reference, tag, id, text, disabled, selected, data) =>
+            {
+                var element = new JObject
+                {
+                    ["ref"] = reference,
+                    ["tag"] = tag,
+                    ["id"] = id,
+                    ["text"] = text ?? "",
+                    ["disabled"] = disabled,
+                    ["selected"] = selected
+                };
+                if (data != null) element["data"] = data;
+                elements.Add(element);
+            };
+            foreach (string tab in new[] { "economy", "items", "level", "units" })
+                add("tab:" + tab, "button", "mw-tab-" + tab, tab, false, _activeTab == tab,
+                    new JObject { ["tab"] = tab });
+
+            if (_units != null)
+            {
+                for (int i = 0; i < _units.Count; i++)
+                {
+                    UnitEntry unit = _units[i];
+                    add("unit:" + i, "button", "mw-unit-" + unit.Id,
+                        (unit.Name ?? unit.SpriteName ?? "") + " · " + unit.Level + " · " + (unit.Hostile ? "敌" : "友"),
+                        _unitLoading, _selectedUnit == i, new JObject
+                        {
+                            ["unit-id"] = unit.Id,
+                            ["name"] = unit.Name ?? "",
+                            ["sprite-name"] = unit.SpriteName ?? "",
+                            ["level"] = unit.Level,
+                            ["hostile"] = unit.Hostile
+                        });
+                }
+            }
+            add("unit-level", "input", "mw-unit-level", "", false, false, null);
+            elements[elements.Count - 1]["value"] = _unitLevel.Text ?? "";
+            add("unit-count", "input", "mw-unit-count", "", false, false, null);
+            elements[elements.Count - 1]["value"] = _unitCount.Text ?? "";
+            add("hostile", "input", "mw-unit-hostile", "", false, CurrentHostile(), null);
+            bool writeDisabled = !CanWrite() || _selectedUnit < 0 || _selectedUnit >= (_units?.Count ?? 0);
+            add("unit_spawn", "button", "mw-unit-spawn", "加载兵种", writeDisabled, false, null);
+            add("unit_merc", "button", "mw-unit-merc", "添加佣兵", writeDisabled, false, null);
+
+            UnitEntry selected = _selectedUnit >= 0 && _units != null && _selectedUnit < _units.Count ? _units[_selectedUnit] : null;
+            return new JObject
+            {
+                ["success"] = true,
+                ["surfaceKind"] = "modifier_native",
+                ["activePanel"] = "modifier",
+                ["panelInstanceId"] = _instance,
+                ["activeTab"] = _activeTab,
+                ["status"] = _status ?? "",
+                ["statusTone"] = _statusTone ?? "",
+                ["writeBusy"] = _writeBusy,
+                ["unitLoading"] = _unitLoading,
+                ["unresolved"] = _unresolvedToken != null,
+                ["unitPage"] = _unitPage,
+                ["unitTotal"] = _unitTotal,
+                ["unitLevel"] = _unitLevel.Text ?? "",
+                ["unitCount"] = _unitCount.Text ?? "",
+                ["hostile"] = CurrentHostile(),
+                ["selectedUnit"] = selected == null ? null : new JObject
+                {
+                    ["id"] = selected.Id,
+                    ["name"] = selected.Name ?? "",
+                    ["spriteName"] = selected.SpriteName ?? "",
+                    ["level"] = selected.Level,
+                    ["hostile"] = selected.Hostile
+                },
+                ["elementCount"] = elements.Count,
+                ["elements"] = elements
+            };
+        }
+
+        internal JObject ActForAgent(JObject options)
+        {
+            if (!Active)
+                return new JObject { ["success"] = false, ["error"] = "modifier_not_open", ["surfaceKind"] = "modifier_native" };
+            string action = options?.Value<string>("action") ?? "click";
+            string reference = options?.Value<string>("ref") ?? options?.Value<string>("selector") ?? "";
+            string nativeAction = reference;
+            switch (reference)
+            {
+                case "[data-tab=\"units\"]":
+                case ".mw-tab[data-tab=\"units\"]": nativeAction = "tab:units"; break;
+                case "#mw-unit-spawn": nativeAction = "unit_spawn"; break;
+                case "#mw-unit-merc": nativeAction = "unit_merc"; break;
+                case "#mw-unit-hostile": nativeAction = "hostile"; break;
+            }
+
+            if (action == "fill")
+            {
+                ModifierTextBox editor = reference == "unit-level" || reference == "#mw-unit-level" ? _unitLevel
+                    : reference == "unit-count" || reference == "#mw-unit-count" ? _unitCount : null;
+                string value = options?.Value<string>("value");
+                if (editor == null) return new JObject { ["success"] = false, ["error"] = "unsupported_native_input", ["ref"] = reference };
+                if (value == null) return new JObject { ["success"] = false, ["error"] = "missing_value", ["ref"] = reference };
+                editor.Text = value;
+                return new JObject { ["success"] = true, ["surfaceKind"] = "modifier_native", ["action"] = action, ["ref"] = reference, ["value"] = value };
+            }
+            if (action != "click")
+                return new JObject { ["success"] = false, ["error"] = "unsupported_native_action", ["action"] = action };
+
+            if (nativeAction.StartsWith("unit:", StringComparison.Ordinal))
+            {
+                int index;
+                if (!int.TryParse(nativeAction.Substring(5), out index) || _units == null || index < 0 || index >= _units.Count)
+                    return new JObject { ["success"] = false, ["error"] = "target_not_found", ["ref"] = reference };
+            }
+            else if (nativeAction != "tab:economy" && nativeAction != "tab:items" && nativeAction != "tab:level"
+                && nativeAction != "tab:units" && nativeAction != "unit_spawn" && nativeAction != "unit_merc" && nativeAction != "hostile")
+            {
+                return new JObject { ["success"] = false, ["error"] = "target_not_found", ["ref"] = reference };
+            }
+            ExecuteAction(nativeAction);
+            return new JObject { ["success"] = true, ["surfaceKind"] = "modifier_native", ["action"] = action, ["ref"] = reference };
         }
 
         private void ExecuteAction(string action)
@@ -2589,16 +2825,21 @@ namespace CF7Launcher.Guardian
             _tooltipPoint = logical;
             int item = _activeTab == "items" ? ModifierNativeLayout.ItemIndexAt(logical) : -1;
             int unit = _activeTab == "units" ? UnitIndexAt(logical) : -1;
-            if (item != _hoverItem)
+            BeginRepaintBatch();
+            try
             {
-                if (item >= 0 && _items != null && item < _items.Count) ShowItemTooltip(_items[item]);
-                else { _tooltip.Reset(); _tooltipItem = null; }
+                if (item != _hoverItem)
+                {
+                    if (item >= 0 && _items != null && item < _items.Count) ShowItemTooltip(_items[item]);
+                    else HideItemTooltip();
+                }
+                if (item != _hoverItem || unit != _hoverUnit) changed = true;
+                _hoverItem = item;
+                _hoverUnit = unit;
+                if (_tooltip.Visible) QueueTooltipPointer();
+                if (changed) RequestRepaint();
             }
-            if (item != _hoverItem || unit != _hoverUnit) changed = true;
-            _hoverItem = item;
-            _hoverUnit = unit;
-            if (_tooltip.Visible) QueueTooltipPointer();
-            if (changed) Invalidate();
+            finally { EndRepaintBatch(); }
         }
 
         protected override void OnMouseLeave(EventArgs e)
@@ -2607,14 +2848,20 @@ namespace CF7Launcher.Guardian
             CancelManagedPointer("modifier_drag_out");
             if (_trackingLeave) return;
             _trackingLeave = true;
-            _hoverAction = 0;
-            _hoverItem = -1;
-            _hoverUnit = -1;
-            _tooltip.Reset();
-            _tooltipItem = null;
-            UpdateAnimationTimer();
-            Invalidate();
-            _trackingLeave = false;
+            try
+            {
+                BeginRepaintBatch();
+                try
+                {
+                    _hoverAction = 0;
+                    _hoverItem = -1;
+                    _hoverUnit = -1;
+                    HideItemTooltip();
+                    RequestRepaint();
+                }
+                finally { EndRepaintBatch(); }
+            }
+            finally { _trackingLeave = false; }
         }
 
         protected override void WndProc(ref Message m)
@@ -2971,7 +3218,7 @@ namespace CF7Launcher.Guardian
                 _inputOverlay?.Dispose();
                 _armTimer.Stop();
                 _armTimer.Dispose();
-                _animationTimer.Stop();
+                StopAnimationTimer();
                 _animationTimer.Dispose();
                 _tooltip.Dispose();
                 _iconCatalog.Dispose();

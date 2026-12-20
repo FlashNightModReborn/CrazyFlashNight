@@ -2,19 +2,35 @@
   "schema": "cf7.enemy-fullbody-manifest.v1",
   "generator": "tools/bake-enemy-fullbody.js",
   "sourceManifest": "assets/enemy-portraits/manifest.json",
-  "sourceManifestSha256": "891725BD4C5B87571DE15D6D282F5DEABE5C3E70317BE2B811057D2707DB84C0",
+  "sourceManifestSha256": "805FE897188FE4123B4FF5C912C6242D86EE62AF4C63E71A9F0B2777BC47BEA1",
+  "supplementSourceManifest": "tools/enemy-fullbody-sources/sources.json",
+  "supplementSourceManifestSha256": "E980166F615EB7E537EF0E3967F0031E46756DC9384439EA67BC0FFBB671C408",
+  "unitsSource": "data/units/units.json",
+  "unitsSourceSha256": "727D293A32B16256CC27C82F741D4A250BE86538752559688757B8A537A3C380",
+  "dressupSourceManifest": "assets/dressup/manifest.json",
+  "dressupManifestSha256": "67FE126A617F2C143D3F3CCAC40A2A7B354B929B9888551F852B9CD8CC6C5DDB",
   "maxDimension": 384,
-  "entryCount": 246,
-  "aliasCount": 2,
-  "uniqueSpriteCount": 239,
-  "totalBytes": 19663965,
-  "maxSingleBytes": 175110,
+  "entryCount": 261,
+  "unitEntryCount": 78,
+  "aliasCount": 5,
+  "uniqueSpriteCount": 323,
+  "totalBytes": 26102611,
+  "maxSingleBytes": 176024,
   "aliases": {
     "敌人-拟态投影": {
       "targetPortraitRef": "敌人-方舟妖姬"
     },
     "敌人-锡蒙利范围光环发生器": {
       "targetPortraitRef": "敌人-锡蒙利"
+    },
+    "敌人-终结者T700": {
+      "targetPortraitRef": "敌人-终结者T800"
+    },
+    "敌人-终结者T700禁区型": {
+      "targetPortraitRef": "敌人-终结者T800"
+    },
+    "敌人-终结者T700半截": {
+      "targetPortraitRef": "敌人-终结者T800上半身完整mc"
     }
   },
   "entries": {
@@ -32,7 +48,59 @@
       "nativeHeight": 166.1,
       "unitHeight": 175,
       "inGameHeight": 166.1,
+      "sourceKind": "svg",
       "sourceSvgSha256": "807FFE8B3B475DEC1B4B09C85AD8935F66DF95FF032BE689FCAF3F0541636E15"
+    },
+    "敌人-阿蒙-一阶段": {
+      "portraitRef": "敌人-阿蒙-一阶段",
+      "url": "assets/enemy-fullbody/sprites/5fa08bed07eb3db79c8324e4.png",
+      "width": 232,
+      "height": 384,
+      "bytes": 120882,
+      "sha256": "5FA08BED07EB3DB79C8324E468D30C3E280AF805B5712B9889EFC3A9DED11A72",
+      "footAnchorX": 0.3994,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 137.5,
+      "nativeHeight": 215.7,
+      "unitHeight": 225,
+      "inGameHeight": 276.1,
+      "sourceKind": "swf-png",
+      "sourceSvgSha256": "57D161103188F53E5788546A113E969D1219E018882DF15D6264C5EF2FF4165B"
+    },
+    "敌人-阿蒙眷属单刀": {
+      "portraitRef": "敌人-阿蒙眷属单刀",
+      "url": "assets/enemy-fullbody/sprites/79079851a65fa954c336da63.png",
+      "width": 263,
+      "height": 384,
+      "bytes": 59770,
+      "sha256": "79079851A65FA954C336DA6326A4867329FB3EAB4097EA0B2DC4DE98D821F11C",
+      "footAnchorX": 0.2726,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 103.1,
+      "nativeHeight": 143.3,
+      "unitHeight": 145,
+      "inGameHeight": 117.5,
+      "sourceKind": "swf-png",
+      "sourceSvgSha256": "5D84B895FF3F1A4914B3DC40E4B11F986E2266720329631E75097AD712D575D8"
+    },
+    "敌人-阿蒙眷属双刀": {
+      "portraitRef": "敌人-阿蒙眷属双刀",
+      "url": "assets/enemy-fullbody/sprites/ee1465f571a066e07690bc95.png",
+      "width": 267,
+      "height": 384,
+      "bytes": 72562,
+      "sha256": "EE1465F571A066E07690BC95C8B7BDEA163A117D1AB032B19D8ABFC7EBD823FB",
+      "footAnchorX": 0.3701,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 114.2,
+      "nativeHeight": 151.3,
+      "unitHeight": 165,
+      "inGameHeight": 142.2,
+      "sourceKind": "swf-png",
+      "sourceSvgSha256": "727AF4F8EE42DF008189481EA7D27E779D974BC1062F60ABCE91366973758725"
     },
     "敌人-白面肌肉男": {
       "portraitRef": "敌人-白面肌肉男",
@@ -48,6 +116,7 @@
       "nativeHeight": 162.8,
       "unitHeight": 200,
       "inGameHeight": 185.6,
+      "sourceKind": "svg",
       "sourceSvgSha256": "C3BA10C3DD2BD4972B61DCF973F9CD0638BD6BEF50E36AB07E907DC480DC561A"
     },
     "敌人-暴走爆炸僵尸": {
@@ -64,6 +133,7 @@
       "nativeHeight": 162.1,
       "unitHeight": 175,
       "inGameHeight": 162.1,
+      "sourceKind": "svg",
       "sourceSvgSha256": "455B26CDBEFB82705A00E57949E0B5F3FDE71251D6F8D191415D0175D516BA1E"
     },
     "敌人-暴走改造僵尸": {
@@ -80,6 +150,7 @@
       "nativeHeight": 150.3,
       "unitHeight": 175,
       "inGameHeight": 150.3,
+      "sourceKind": "svg",
       "sourceSvgSha256": "D417FF39F7F9DFC68ED8540C2B50C79A614886DF29DB67F47DA945A665E9141E"
     },
     "敌人-暴走尸母": {
@@ -96,6 +167,7 @@
       "nativeHeight": 166.3,
       "unitHeight": 175,
       "inGameHeight": 166.3,
+      "sourceKind": "svg",
       "sourceSvgSha256": "C942D5C48AEC4E76EF39DEAB86F72F2D38C2B30FEEA66D181D7D7CA4800F0E3D"
     },
     "敌人-暴走兽化改造僵尸": {
@@ -112,6 +184,7 @@
       "nativeHeight": 127.4,
       "unitHeight": 175,
       "inGameHeight": 127.4,
+      "sourceKind": "svg",
       "sourceSvgSha256": "62899AE9C01BF9B7F531CCC408096650DC0BEFB3A2BD7A7C624D55A5FEF227BC"
     },
     "敌人-暴走重型改造僵尸": {
@@ -128,6 +201,7 @@
       "nativeHeight": 225.9,
       "unitHeight": 175,
       "inGameHeight": 225.9,
+      "sourceKind": "svg",
       "sourceSvgSha256": "2F59B029C82D19B8F09B6C2FBB0F460B89EDC6C26734B7A2DB1D8B19F0A66128"
     },
     "敌人-爆胖僵尸": {
@@ -144,6 +218,7 @@
       "nativeHeight": 145.7,
       "unitHeight": 180,
       "inGameHeight": 148.6,
+      "sourceKind": "svg",
       "sourceSvgSha256": "AFA6DA74805AA610EE13D30E03FBD75C161AE89CFBCFE0E29E184805DB6B0855"
     },
     "敌人-变异犬": {
@@ -160,6 +235,7 @@
       "nativeHeight": 106.4,
       "unitHeight": 175,
       "inGameHeight": 106.4,
+      "sourceKind": "svg",
       "sourceSvgSha256": "86E0287229F0EC77444224B488C355E849F16033D41FB8BF25AB5547EDA9AF30"
     },
     "敌人-辫子姑娘": {
@@ -176,6 +252,7 @@
       "nativeHeight": 148.2,
       "unitHeight": 175,
       "inGameHeight": 148.2,
+      "sourceKind": "svg",
       "sourceSvgSha256": "27C9882CD5976FC33E99BB538049D7D6CFCDDF841B0F0C298CBD6A246CF77662"
     },
     "敌人-波斯步兵": {
@@ -192,6 +269,7 @@
       "nativeHeight": 144.2,
       "unitHeight": 180,
       "inGameHeight": 147.1,
+      "sourceKind": "svg",
       "sourceSvgSha256": "B0B4AA2FE561D63645BB5A9794A6A6717E31B0FDFCDA18F82E5754E50A1311B2"
     },
     "敌人-波斯弓兵": {
@@ -208,6 +286,7 @@
       "nativeHeight": 158.8,
       "unitHeight": 180,
       "inGameHeight": 162,
+      "sourceKind": "svg",
       "sourceSvgSha256": "A65646DFDC49CC44E820ACCF2DB2579E061D266C59EB87037BF1A5C3B7419614"
     },
     "敌人-不明士兵": {
@@ -224,6 +303,7 @@
       "nativeHeight": 147.3,
       "unitHeight": 175,
       "inGameHeight": 147.3,
+      "sourceKind": "svg",
       "sourceSvgSha256": "1E350989169C563E59CE714BBC0333D7CFB0499599927451674221358CF7DB11"
     },
     "敌人-不死亲卫队": {
@@ -240,6 +320,7 @@
       "nativeHeight": 153,
       "unitHeight": 180,
       "inGameHeight": 156.1,
+      "sourceKind": "svg",
       "sourceSvgSha256": "A2A530C78E9D6D5230BF4C79965789BCA9762B288C877CFB0E601D8A5F0AA19F"
     },
     "敌人-不死兽人": {
@@ -256,7 +337,25 @@
       "nativeHeight": 218.1,
       "unitHeight": 185,
       "inGameHeight": 229,
+      "sourceKind": "svg",
       "sourceSvgSha256": "E59F64C51DFA69A18493F595A3A61263B8EA79A3F435AD3153EC8C844218339B"
+    },
+    "敌人-赤龙-一阶段": {
+      "portraitRef": "敌人-赤龙-一阶段",
+      "url": "assets/enemy-fullbody/sprites/53775dd0870b3b1d9fe33933.png",
+      "width": 384,
+      "height": 310,
+      "bytes": 103515,
+      "sha256": "53775DD0870B3B1D9FE33933E6DB70397DBB554FD3A85D68BD050D8E8AD2768E",
+      "footAnchorX": 0.4245,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 170.8,
+      "nativeHeight": 136.9,
+      "unitHeight": 175,
+      "inGameHeight": 136.9,
+      "sourceKind": "swf-png",
+      "sourceSvgSha256": "F9FB87804F8AF4AED15DC534D58C3C2E557D23308A5543C2B8772481B5041101"
     },
     "敌人-触手僵尸": {
       "portraitRef": "敌人-触手僵尸",
@@ -272,6 +371,7 @@
       "nativeHeight": 161.4,
       "unitHeight": 180,
       "inGameHeight": 164.6,
+      "sourceKind": "svg",
       "sourceSvgSha256": "9028450AE86A338FA3D7418EC915887BDE20CB56B526DD1F58550EFAA1E9BDF3"
     },
     "敌人-大学军校生": {
@@ -288,6 +388,7 @@
       "nativeHeight": 149.4,
       "unitHeight": 175,
       "inGameHeight": 149.4,
+      "sourceKind": "svg",
       "sourceSvgSha256": "4A9AD0F95BA2B754C417EA5D194547D0749B167DA8C44213617B7048EB592E0C"
     },
     "敌人-刀狙少女": {
@@ -304,6 +405,7 @@
       "nativeHeight": 153.3,
       "unitHeight": 180,
       "inGameHeight": 156.4,
+      "sourceKind": "svg",
       "sourceSvgSha256": "12112D73DD8FFFF5BB261E71BCF7E7B689D2A27B677CFC0E18A019E23CC3A15C"
     },
     "敌人-盗贼大叔": {
@@ -320,6 +422,7 @@
       "nativeHeight": 156.9,
       "unitHeight": 210,
       "inGameHeight": 188.3,
+      "sourceKind": "svg",
       "sourceSvgSha256": "A5FA6F053CB882379B1A3D59E7A4FD109E76D93E8A4EE5725E48833D41881114"
     },
     "敌人-盗贼枪手": {
@@ -336,6 +439,7 @@
       "nativeHeight": 139.3,
       "unitHeight": 175,
       "inGameHeight": 139.3,
+      "sourceKind": "svg",
       "sourceSvgSha256": "5A2EF1E4B900163621DE7F73571D3F3A7674EEF8C07EA4A5AF3E5D7182AEF9F3"
     },
     "敌人-盗贼瘦子": {
@@ -352,6 +456,7 @@
       "nativeHeight": 158.9,
       "unitHeight": 175,
       "inGameHeight": 158.9,
+      "sourceKind": "svg",
       "sourceSvgSha256": "FDFD235475ED8C956D1EB579C7A7DFDC089C7D94BBFACC269E7252F5B59D83A2"
     },
     "敌人-盗贼撕咬犬": {
@@ -368,6 +473,7 @@
       "nativeHeight": 62.1,
       "unitHeight": 175,
       "inGameHeight": 62.1,
+      "sourceKind": "svg",
       "sourceSvgSha256": "1756298A09DF3292BA643CD973B12A0F7B5EE65628F553052223413DC7324794"
     },
     "敌人-盗贼小飞机": {
@@ -384,6 +490,7 @@
       "nativeHeight": 45.6,
       "unitHeight": 175,
       "inGameHeight": 45.6,
+      "sourceKind": "svg",
       "sourceSvgSha256": "FB35EF196E6A1FD477086967B54B97D5919D9F0FB12E833A5A3BB4744FD179E7"
     },
     "敌人-盗贼侏儒": {
@@ -400,6 +507,7 @@
       "nativeHeight": 91,
       "unitHeight": 175,
       "inGameHeight": 91,
+      "sourceKind": "svg",
       "sourceSvgSha256": "FB37F8153D9F4963CEA81F38BDEF80375E7658752A26BE458ABE42C1DE7FDC45"
     },
     "敌人-独狼": {
@@ -416,6 +524,7 @@
       "nativeHeight": 156.4,
       "unitHeight": 220,
       "inGameHeight": 195.5,
+      "sourceKind": "svg",
       "sourceSvgSha256": "B02BCABC2D85FC44990D2F839F44B13CC63484F92CCAE167F860219B6B1FDBC9"
     },
     "敌人-盾卫骑士": {
@@ -432,6 +541,7 @@
       "nativeHeight": 188.7,
       "unitHeight": 175,
       "inGameHeight": 188.7,
+      "sourceKind": "svg",
       "sourceSvgSha256": "632E9FF1AEBC5B3447BB1E5F0B78B33C4FF3C41567C28798EDCCEE6D87A18C73"
     },
     "敌人-恶魔骑士": {
@@ -448,6 +558,7 @@
       "nativeHeight": 290,
       "unitHeight": 175,
       "inGameHeight": 290,
+      "sourceKind": "svg",
       "sourceSvgSha256": "0BD0AAEA726CD26D6EC3234BC711BB6D9535C80E56749B5CA01B3975B33866BD"
     },
     "敌人-鳄嘴兽人": {
@@ -464,6 +575,7 @@
       "nativeHeight": 218.7,
       "unitHeight": 175,
       "inGameHeight": 218.7,
+      "sourceKind": "svg",
       "sourceSvgSha256": "2929D2AB6B1B11A353FC123D32B2325D5D59FFD11A8F1853942140D3E7376381"
     },
     "敌人-二足型机器人": {
@@ -480,6 +592,7 @@
       "nativeHeight": 100.8,
       "unitHeight": 180,
       "inGameHeight": 102.8,
+      "sourceKind": "svg",
       "sourceSvgSha256": "2AD5DB8B9E360E9843765766800FE3E9691679E33E6AA51AEBFB69B4EC1E9314"
     },
     "敌人-方舟白虎兵": {
@@ -496,6 +609,7 @@
       "nativeHeight": 170.8,
       "unitHeight": 250,
       "inGameHeight": 242.5,
+      "sourceKind": "svg",
       "sourceSvgSha256": "5C54A22CA84D3A037EC72B6870239DFB1A4AE16CA5DC00642C2EA5E12FD217F8"
     },
     "敌人-方舟护士": {
@@ -512,6 +626,7 @@
       "nativeHeight": 149.8,
       "unitHeight": 180,
       "inGameHeight": 152.8,
+      "sourceKind": "svg",
       "sourceSvgSha256": "AC49A3A5587BE6CF073E9637F68A57A451E7A5C988458D81F0B004EF1BD9FA2E"
     },
     "敌人-方舟巨人": {
@@ -528,6 +643,7 @@
       "nativeHeight": 458,
       "unitHeight": 200,
       "inGameHeight": 522.1,
+      "sourceKind": "svg",
       "sourceSvgSha256": "DFEA3195F406C0D63B0F938E207D145CA55EA549C3EC8A5B3B07475E732570B6"
     },
     "敌人-方舟巨人兵": {
@@ -544,6 +660,7 @@
       "nativeHeight": 261.3,
       "unitHeight": 250,
       "inGameHeight": 371,
+      "sourceKind": "svg",
       "sourceSvgSha256": "CE7969DCC4695C2023AD3231C628346C833E1ED4B9B17A6041ED92415F65B04E"
     },
     "敌人-方舟收割者": {
@@ -560,6 +677,7 @@
       "nativeHeight": 151.4,
       "unitHeight": 175,
       "inGameHeight": 151.4,
+      "sourceKind": "svg",
       "sourceSvgSha256": "F5054163D8E29503CC3980119EF063F81B4C4B3B0D46A112543A8A0A7D9195C4"
     },
     "敌人-方舟兽王": {
@@ -576,6 +694,7 @@
       "nativeHeight": 170.3,
       "unitHeight": 180,
       "inGameHeight": 173.7,
+      "sourceKind": "svg",
       "sourceSvgSha256": "CD66C9A9AFEB5042D92F50BFB42D6750E702FB8C0D46DF5F4B702CB17CAEC298"
     },
     "敌人-方舟兽王虎": {
@@ -592,6 +711,7 @@
       "nativeHeight": 193.9,
       "unitHeight": 185,
       "inGameHeight": 203.6,
+      "sourceKind": "svg",
       "sourceSvgSha256": "3744A63BF680260DE16B242A02E742ADBB44D95C1AA9DD25764BDB889E75E109"
     },
     "敌人-方舟卫士": {
@@ -608,6 +728,7 @@
       "nativeHeight": 165.7,
       "unitHeight": 180,
       "inGameHeight": 169,
+      "sourceKind": "svg",
       "sourceSvgSha256": "7AC26A6203185AC0BE2D309FB83D9D5B2628BCC4F4ADD54AC251E04763C7A525"
     },
     "敌人-方舟无人机": {
@@ -624,6 +745,7 @@
       "nativeHeight": 141.8,
       "unitHeight": 175,
       "inGameHeight": 141.8,
+      "sourceKind": "svg",
       "sourceSvgSha256": "3C0396FA716FBDD058C1C88D01C6CBFB57361D28ACED74688F1BC54E2CAA187D"
     },
     "敌人-方舟妖姬": {
@@ -640,6 +762,7 @@
       "nativeHeight": 170.3,
       "unitHeight": 210,
       "inGameHeight": 204.4,
+      "sourceKind": "svg",
       "sourceSvgSha256": "B101D424C2E7D64279CC4F8983885445351740B6F1FABE098E14B5C34EAB5E6F"
     },
     "敌人-方舟爪豪": {
@@ -656,6 +779,7 @@
       "nativeHeight": 185.6,
       "unitHeight": 185,
       "inGameHeight": 194.9,
+      "sourceKind": "svg",
       "sourceSvgSha256": "F962C4F9B46C3120A6F95CE046492B9636729D107A82B94DF6F158CAA920EB19"
     },
     "敌人-防爆服僵尸": {
@@ -672,6 +796,7 @@
       "nativeHeight": 160.6,
       "unitHeight": 175,
       "inGameHeight": 160.6,
+      "sourceKind": "svg",
       "sourceSvgSha256": "5AA3D7CD81CD81F04AF378C1AD0D616AC24445C7491797BCC47316BDB1E780D3"
     },
     "敌人-防护服士兵": {
@@ -688,6 +813,7 @@
       "nativeHeight": 175.5,
       "unitHeight": 175,
       "inGameHeight": 175.5,
+      "sourceKind": "svg",
       "sourceSvgSha256": "BD6B5C0CB270C7580CE8A0ECC71A6E80165D9721D9F82F0E94FC4107D3C9CCDC"
     },
     "敌人-飞刀小子": {
@@ -704,6 +830,7 @@
       "nativeHeight": 160.1,
       "unitHeight": 175,
       "inGameHeight": 160.1,
+      "sourceKind": "svg",
       "sourceSvgSha256": "4E53F13E18FE8EDC1599B366685810B9B063069FECE32C390F2CDAEF5CDC28D7"
     },
     "敌人-粉红头发御姐": {
@@ -720,6 +847,7 @@
       "nativeHeight": 154.9,
       "unitHeight": 175,
       "inGameHeight": 154.9,
+      "sourceKind": "svg",
       "sourceSvgSha256": "DA0185E21397E5C0FF822D2436E787EA49B5111D1B35A8CC294EDB8259F7EFC4"
     },
     "敌人-凤凰眷属赤焰": {
@@ -736,6 +864,7 @@
       "nativeHeight": 156.7,
       "unitHeight": 220,
       "inGameHeight": 195.9,
+      "sourceKind": "svg",
       "sourceSvgSha256": "BD852E1D013B93DB5281F77F40EC833959C01A09F5A50D6D79F14D00BBA16472"
     },
     "敌人-凤凰眷属虫": {
@@ -752,6 +881,7 @@
       "nativeHeight": 66.6,
       "unitHeight": 175,
       "inGameHeight": 66.6,
+      "sourceKind": "svg",
       "sourceSvgSha256": "AC18949F28BAB4D86EDCFE86A89E62A3BFC28E1397508B8C5D7A89848464C9E4"
     },
     "敌人-凤凰眷属刺客": {
@@ -768,6 +898,7 @@
       "nativeHeight": 170.9,
       "unitHeight": 175,
       "inGameHeight": 170.9,
+      "sourceKind": "svg",
       "sourceSvgSha256": "3EB2ECB9C2CA156219F3BA904CA99AB7388922AA9CBADF8CD7786191031B893B"
     },
     "敌人-凤凰眷属大刀兵": {
@@ -784,6 +915,7 @@
       "nativeHeight": 162.3,
       "unitHeight": 175,
       "inGameHeight": 162.3,
+      "sourceKind": "svg",
       "sourceSvgSha256": "C5735BECCDDB74CA95781DC6984F10AC779AB103657295A3A1400EA1663698CF"
     },
     "敌人-凤凰眷属大火精灵": {
@@ -800,6 +932,7 @@
       "nativeHeight": 292.1,
       "unitHeight": 175,
       "inGameHeight": 292.1,
+      "sourceKind": "svg",
       "sourceSvgSha256": "EA57C93155A669871C0FB8E1D0742C0B6FCD30AC477BDC970C0DB677B4EAB38C"
     },
     "敌人-凤凰眷属刀兵": {
@@ -816,6 +949,7 @@
       "nativeHeight": 159.7,
       "unitHeight": 175,
       "inGameHeight": 159.7,
+      "sourceKind": "svg",
       "sourceSvgSha256": "EBAA1F4406C3572BBA247C66B53748DFE95F148D004309506B651B4E82514E09"
     },
     "敌人-凤凰眷属盾兵": {
@@ -832,6 +966,7 @@
       "nativeHeight": 172.8,
       "unitHeight": 175,
       "inGameHeight": 172.8,
+      "sourceKind": "svg",
       "sourceSvgSha256": "D4ADD30203CB43124B49195EDA24BE51409EF174ADF155D0547883329DFF2301"
     },
     "敌人-凤凰眷属飞行": {
@@ -848,6 +983,7 @@
       "nativeHeight": 82.1,
       "unitHeight": 175,
       "inGameHeight": 82.1,
+      "sourceKind": "svg",
       "sourceSvgSha256": "65B376EBF04269E493B7BCE7C071069B22E2038D3081AF69380C21EC2594D947"
     },
     "敌人-凤凰眷属飞行小型": {
@@ -864,6 +1000,7 @@
       "nativeHeight": 48.3,
       "unitHeight": 175,
       "inGameHeight": 48.3,
+      "sourceKind": "svg",
       "sourceSvgSha256": "639AA966E9C933DBBF0DD011E381DFD96191D62E7A8B865D86980F52AD7975F6"
     },
     "敌人-凤凰眷属狗": {
@@ -880,6 +1017,7 @@
       "nativeHeight": 61.5,
       "unitHeight": 175,
       "inGameHeight": 61.5,
+      "sourceKind": "svg",
       "sourceSvgSha256": "12B5F78383ECFA7DD5BE64BA144A03273F2D8EA310A34D08623131713757534E"
     },
     "敌人-凤凰眷属黑金": {
@@ -896,6 +1034,7 @@
       "nativeHeight": 156.7,
       "unitHeight": 220,
       "inGameHeight": 195.9,
+      "sourceKind": "svg",
       "sourceSvgSha256": "59239D861A4750BA3023F034798BF6D50802AC1849BA12BEC736D5ED47C50026"
     },
     "敌人-凤凰眷属火狗": {
@@ -912,6 +1051,7 @@
       "nativeHeight": 61.5,
       "unitHeight": 175,
       "inGameHeight": 61.5,
+      "sourceKind": "svg",
       "sourceSvgSha256": "504B2D9E34A8313451CB308E8C885DB4A350969F7C6878D5882D7D903ABB6F81"
     },
     "敌人-凤凰眷属火精灵": {
@@ -928,6 +1068,7 @@
       "nativeHeight": 154.4,
       "unitHeight": 175,
       "inGameHeight": 154.4,
+      "sourceKind": "svg",
       "sourceSvgSha256": "4E29BFC9544B382CB3DFE085B2464BA0619069A830CBBF359023C78DBF97E7F4"
     },
     "敌人-凤凰眷属火炮兵": {
@@ -944,6 +1085,7 @@
       "nativeHeight": 166.3,
       "unitHeight": 175,
       "inGameHeight": 166.3,
+      "sourceKind": "svg",
       "sourceSvgSha256": "6A22F8B59BBC356CD6D03ABED1DEB489A09D80C9D66476E2A9844FA889662C60"
     },
     "敌人-凤凰眷属金甲": {
@@ -960,6 +1102,7 @@
       "nativeHeight": 177.5,
       "unitHeight": 175,
       "inGameHeight": 177.5,
+      "sourceKind": "svg",
       "sourceSvgSha256": "FDEE453E708E639F6933F193F4727FCD12B341CA91AF484982F4A0E7BCD79727"
     },
     "敌人-凤凰眷属狙击兵": {
@@ -976,6 +1119,7 @@
       "nativeHeight": 151.7,
       "unitHeight": 175,
       "inGameHeight": 151.7,
+      "sourceKind": "svg",
       "sourceSvgSha256": "EEC04E9471D499332EE24CE3CDBFA7CEA759A53F9628E0E6E367400236F928C2"
     },
     "敌人-凤凰眷属连射兵": {
@@ -992,6 +1136,7 @@
       "nativeHeight": 170.1,
       "unitHeight": 175,
       "inGameHeight": 170.1,
+      "sourceKind": "svg",
       "sourceSvgSha256": "1AA6B48A06D734C3FD3784DF026AEB5BAFEDC9B5652D4FCCCE54C335937BF8F2"
     },
     "敌人-凤凰眷属铁甲": {
@@ -1008,6 +1153,7 @@
       "nativeHeight": 177.5,
       "unitHeight": 175,
       "inGameHeight": 177.5,
+      "sourceKind": "svg",
       "sourceSvgSha256": "FDEE453E708E639F6933F193F4727FCD12B341CA91AF484982F4A0E7BCD79727"
     },
     "敌人-凤凰眷属武士": {
@@ -1024,6 +1170,7 @@
       "nativeHeight": 143.7,
       "unitHeight": 175,
       "inGameHeight": 143.7,
+      "sourceKind": "svg",
       "sourceSvgSha256": "370065BCEDF64E5831274C2FF1E123F04D7F454570B3935E14DCF38AFE6A4ACC"
     },
     "敌人-凤凰眷属远程刀兵": {
@@ -1040,6 +1187,7 @@
       "nativeHeight": 145.3,
       "unitHeight": 175,
       "inGameHeight": 145.3,
+      "sourceKind": "svg",
       "sourceSvgSha256": "2CF27AF0CC48363742196B05D233B756DB720AECCD3B293AF2DAE55B67C2630E"
     },
     "敌人-浮士德": {
@@ -1056,6 +1204,7 @@
       "nativeHeight": 138.4,
       "unitHeight": 175,
       "inGameHeight": 138.4,
+      "sourceKind": "svg",
       "sourceSvgSha256": "67EAF658F52365CAC58581678F66208F17C42D6D97353EF938B84DC5AE531F2E"
     },
     "敌人-高级防护服士兵": {
@@ -1072,6 +1221,7 @@
       "nativeHeight": 186.4,
       "unitHeight": 175,
       "inGameHeight": 186.4,
+      "sourceKind": "svg",
       "sourceSvgSha256": "0EEC91B5114792544452B2B44BF18059F0FC96653AC070B5CBEBABDD31678B12"
     },
     "敌人-骨刺僵尸": {
@@ -1088,6 +1238,7 @@
       "nativeHeight": 249.8,
       "unitHeight": 230,
       "inGameHeight": 327.2,
+      "sourceKind": "svg",
       "sourceSvgSha256": "0FCA7E4237540C977392250D467DA91F78EB13AE6F9D22FB45026B0463BAC36E"
     },
     "敌人-光头军人僵尸1": {
@@ -1104,6 +1255,7 @@
       "nativeHeight": 148.6,
       "unitHeight": 175,
       "inGameHeight": 148.6,
+      "sourceKind": "svg",
       "sourceSvgSha256": "5C01F31F27D123EBB9B4CE95E4AEA460ECE08FA69018DAD82D185255378427C9"
     },
     "敌人-柜员女僵尸": {
@@ -1120,7 +1272,25 @@
       "nativeHeight": 146,
       "unitHeight": 170,
       "inGameHeight": 141.6,
+      "sourceKind": "svg",
       "sourceSvgSha256": "D67BF736E56B64A214AADF87AA0A3D7BF04135B1C7926EE3431495AF22865160"
+    },
+    "敌人-合体巨魔": {
+      "portraitRef": "敌人-合体巨魔",
+      "url": "assets/enemy-fullbody/sprites/2234ef61722143313117051b.png",
+      "width": 321,
+      "height": 384,
+      "bytes": 127910,
+      "sha256": "2234EF61722143313117051B2CDD8A72E34D8DD8C7B280E16A97AFD66719665A",
+      "footAnchorX": 0.406,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 152.6,
+      "nativeHeight": 166.4,
+      "unitHeight": 200,
+      "inGameHeight": 189.7,
+      "sourceKind": "swf-png",
+      "sourceSvgSha256": "BC9021531D2C39BF521BC7F0C9CCE4E4E3C4800AEE6CC8204C494709E6B4A7D6"
     },
     "敌人-黑白无常": {
       "portraitRef": "敌人-黑白无常",
@@ -1136,6 +1306,7 @@
       "nativeHeight": 161.1,
       "unitHeight": 175,
       "inGameHeight": 161.1,
+      "sourceKind": "svg",
       "sourceSvgSha256": "9AFEE747E3733E460F2EB57EC0CC9C4771607CC73C0C9C82F2C9F39D82319066"
     },
     "敌人-黑色异形兵1": {
@@ -1152,6 +1323,7 @@
       "nativeHeight": 150.2,
       "unitHeight": 220,
       "inGameHeight": 187.8,
+      "sourceKind": "svg",
       "sourceSvgSha256": "2A898D46AD9126D154F32B340F5FE995580EA1376458073BCB2856F0B41FF657"
     },
     "敌人-黑铁分身": {
@@ -1168,6 +1340,7 @@
       "nativeHeight": 166.6,
       "unitHeight": 175,
       "inGameHeight": 166.6,
+      "sourceKind": "svg",
       "sourceSvgSha256": "0F0F4BB835BB8ADA8434EF75A16260F186B9C159CB8320A0F44627ABF2BA33EA"
     },
     "敌人-黑铁弓箭手": {
@@ -1184,6 +1357,7 @@
       "nativeHeight": 144.7,
       "unitHeight": 175,
       "inGameHeight": 144.7,
+      "sourceKind": "svg",
       "sourceSvgSha256": "D92548D11DBAE4E0833D7F07D0D037728CCA7CE06F5B966153868B8BEC4504E1"
     },
     "敌人-黑铁会刺客": {
@@ -1200,6 +1374,7 @@
       "nativeHeight": 145.3,
       "unitHeight": 175,
       "inGameHeight": 145.3,
+      "sourceKind": "svg",
       "sourceSvgSha256": "BDEBFE7C8C60D09F30A6CE11DD1C937CD28A1C67338ABCCE04D45A2CC3CF84DA"
     },
     "敌人-黑铁会大叔": {
@@ -1216,6 +1391,7 @@
       "nativeHeight": 162.3,
       "unitHeight": 185,
       "inGameHeight": 170.4,
+      "sourceKind": "svg",
       "sourceSvgSha256": "947B6964EAAB630EC36029A54B271796E6069D402DE22A97D281EFE71A7D8444"
     },
     "敌人-黑铁会改造人": {
@@ -1232,6 +1408,7 @@
       "nativeHeight": 215.3,
       "unitHeight": 175,
       "inGameHeight": 215.3,
+      "sourceKind": "svg",
       "sourceSvgSha256": "85EB1707CC45A511E3C13B5D626220A0C410B23D358E3C55CC443E83F71E0891"
     },
     "敌人-黑铁会死士": {
@@ -1248,6 +1425,7 @@
       "nativeHeight": 159.7,
       "unitHeight": 175,
       "inGameHeight": 159.7,
+      "sourceKind": "svg",
       "sourceSvgSha256": "9D6395FDBA14AF4F444D6855FF5A90CC9A43BE8EBD4AB563287D25C66244F560"
     },
     "敌人-黑铁精英流锤兵": {
@@ -1264,6 +1442,7 @@
       "nativeHeight": 150.1,
       "unitHeight": 175,
       "inGameHeight": 150.1,
+      "sourceKind": "svg",
       "sourceSvgSha256": "B6C1A972B962D3FB2F4B2FE0B2E8D90E9FE70F6C5C76D204476E9F5D56E61DAB"
     },
     "敌人-黑铁派学员": {
@@ -1280,6 +1459,7 @@
       "nativeHeight": 146.8,
       "unitHeight": 175,
       "inGameHeight": 146.8,
+      "sourceKind": "svg",
       "sourceSvgSha256": "F6C8A0A38A348E125B73380F55D58C5D676FA9411DE07A3BD723D7502EFAD3C5"
     },
     "敌人-黑铁死士精英": {
@@ -1296,6 +1476,7 @@
       "nativeHeight": 172.3,
       "unitHeight": 175,
       "inGameHeight": 172.3,
+      "sourceKind": "svg",
       "sourceSvgSha256": "571B79C1DA0B440030A0014C98C7282DA4215901DE3C06584AA5D029FD04D9CF"
     },
     "敌人-黑铁武士": {
@@ -1312,6 +1493,7 @@
       "nativeHeight": 143.7,
       "unitHeight": 175,
       "inGameHeight": 143.7,
+      "sourceKind": "svg",
       "sourceSvgSha256": "F935F6FEE3A7C73EAC4215E413CADC1C53630445A9D89BAA2A835DF7B5D08578"
     },
     "敌人-黑铁长枪兵": {
@@ -1328,6 +1510,7 @@
       "nativeHeight": 166.3,
       "unitHeight": 175,
       "inGameHeight": 166.3,
+      "sourceKind": "svg",
       "sourceSvgSha256": "CA90689DBFC3011B5B48439136ACB9608B30F43C16980FF21933B6DD1D9856F5"
     },
     "敌人-黑铁重锤": {
@@ -1344,6 +1527,7 @@
       "nativeHeight": 172.8,
       "unitHeight": 175,
       "inGameHeight": 172.8,
+      "sourceKind": "svg",
       "sourceSvgSha256": "6E4BF9DAE82BF0B8F9A482E895702C674C6B5A88A284431AC5309348ABFFC4A5"
     },
     "敌人-黑炎骑士": {
@@ -1360,6 +1544,7 @@
       "nativeHeight": 208.4,
       "unitHeight": 175,
       "inGameHeight": 208.4,
+      "sourceKind": "svg",
       "sourceSvgSha256": "48AE24C49553A48E7AE8F28D4F5C86DF09ED5A7AED9D4571FF2DA6ED8A98CAF6"
     },
     "敌人-红色铁血战士": {
@@ -1376,6 +1561,7 @@
       "nativeHeight": 170.9,
       "unitHeight": 220,
       "inGameHeight": 213.6,
+      "sourceKind": "svg",
       "sourceSvgSha256": "C6DECE432DA35D40A7A16EEBA636A565288ABAD76979164FB3ED5F7891DF1BC4"
     },
     "敌人-红水晶": {
@@ -1392,6 +1578,7 @@
       "nativeHeight": 48.5,
       "unitHeight": 175,
       "inGameHeight": 48.5,
+      "sourceKind": "svg",
       "sourceSvgSha256": "96B0CDC18256F8A67EF51824F9A7F45126B7E9A70200C5B3A6DC34FB7065B07E"
     },
     "敌人-黄色铁血战士": {
@@ -1408,6 +1595,7 @@
       "nativeHeight": 170.1,
       "unitHeight": 220,
       "inGameHeight": 212.6,
+      "sourceKind": "svg",
       "sourceSvgSha256": "943B3D0E114DF784118B55D67FB5AF7EE4CABE87CA2A89B1EAD55EFD4884C805"
     },
     "敌人-黄色衣服男僵尸1": {
@@ -1424,6 +1612,7 @@
       "nativeHeight": 156.5,
       "unitHeight": 175,
       "inGameHeight": 156.5,
+      "sourceKind": "svg",
       "sourceSvgSha256": "47A04DC9FE96904078134AD1E30636641261A0AD7E7A4ED1C0C90DACF35C41A8"
     },
     "敌人-灰面肌肉男": {
@@ -1440,6 +1629,7 @@
       "nativeHeight": 162.8,
       "unitHeight": 205,
       "inGameHeight": 190.5,
+      "sourceKind": "svg",
       "sourceSvgSha256": "77C6CEDED3769E620578285FC477BB3AC4211BB0B76A1B7E7BB910A4A6D73666"
     },
     "敌人-火柴人剑士": {
@@ -1456,7 +1646,25 @@
       "nativeHeight": 145.9,
       "unitHeight": 175,
       "inGameHeight": 145.9,
+      "sourceKind": "svg",
       "sourceSvgSha256": "A9B40652F9817FC486168A2E25697ACED93D6FC5389F28A59C2B6C36DCA563D8"
+    },
+    "敌人-火精灵": {
+      "portraitRef": "敌人-火精灵",
+      "url": "assets/enemy-fullbody/sprites/66cf7413b7470106e8cedc6a.png",
+      "width": 349,
+      "height": 332,
+      "bytes": 32067,
+      "sha256": "66CF7413B7470106E8CEDC6A95093EC5C53824F426AC3D0E5C5473A2EB4F10C8",
+      "footAnchorX": 0.5077,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 57.5,
+      "nativeHeight": 54.4,
+      "unitHeight": 175,
+      "inGameHeight": 54.4,
+      "sourceKind": "swf-png",
+      "sourceSvgSha256": "7FC24CAC10E0747336BBCB61E5BEFAB5991F0D2DAEEF6979C8BD031D53F0C7AC"
     },
     "敌人-火焰骑士": {
       "portraitRef": "敌人-火焰骑士",
@@ -1472,6 +1680,7 @@
       "nativeHeight": 166.5,
       "unitHeight": 175,
       "inGameHeight": 166.5,
+      "sourceKind": "svg",
       "sourceSvgSha256": "AE4EFC660122BDE227FEDB2A8D20228CA41DEF36DD08E3236F04F32520FE3372"
     },
     "敌人-家用机器人": {
@@ -1488,6 +1697,7 @@
       "nativeHeight": 110.3,
       "unitHeight": 180,
       "inGameHeight": 112.5,
+      "sourceKind": "svg",
       "sourceSvgSha256": "4E6125CDB78650AFFBC323A1339D394DB979BABD03E5A635D412F3697E2B8610"
     },
     "敌人-剑道社社员": {
@@ -1504,6 +1714,7 @@
       "nativeHeight": 146.7,
       "unitHeight": 175,
       "inGameHeight": 146.7,
+      "sourceKind": "svg",
       "sourceSvgSha256": "0FC1F0546B899B0124A832D173BA402AC5E1D2AF1C1B395B48438C7B2C6A74AD"
     },
     "敌人-僵尸1-狗": {
@@ -1520,6 +1731,7 @@
       "nativeHeight": 61.5,
       "unitHeight": 175,
       "inGameHeight": 61.5,
+      "sourceKind": "svg",
       "sourceSvgSha256": "EAA485D8C5FA95C4D32A77C36231B6749355F65A3F8293E835F14FAB9F2B960E"
     },
     "敌人-劫掠少女": {
@@ -1536,6 +1748,7 @@
       "nativeHeight": 145.4,
       "unitHeight": 176,
       "inGameHeight": 145.4,
+      "sourceKind": "svg",
       "sourceSvgSha256": "93FB3DF2228731F05623E0968738C325EFDACF591325F59C2A803BEC03722946"
     },
     "敌人-杰克霜精": {
@@ -1552,6 +1765,7 @@
       "nativeHeight": 152,
       "unitHeight": 170,
       "inGameHeight": 147.4,
+      "sourceKind": "svg",
       "sourceSvgSha256": "EA95C637079759D815665D4B6D05BDC999BEDFE472236BA88CAFA08D5422C53E"
     },
     "敌人-金发红衣服女僵尸1": {
@@ -1568,6 +1782,7 @@
       "nativeHeight": 120.7,
       "unitHeight": 175,
       "inGameHeight": 120.7,
+      "sourceKind": "svg",
       "sourceSvgSha256": "9DF375217FA14D6E85FC44B48D25921FB7541A8743E0E49D4F5BFA8C71A8DFBE"
     },
     "敌人-金发女僵尸1": {
@@ -1584,6 +1799,7 @@
       "nativeHeight": 138.4,
       "unitHeight": 175,
       "inGameHeight": 138.4,
+      "sourceKind": "svg",
       "sourceSvgSha256": "D656377DA78D8C43FB64B1C401F43E288F54FFC868283F5E3584AD6003DA372E"
     },
     "敌人-精英战术少女": {
@@ -1600,6 +1816,7 @@
       "nativeHeight": 158.3,
       "unitHeight": 175,
       "inGameHeight": 158.3,
+      "sourceKind": "svg",
       "sourceSvgSha256": "E718841F34ADD2A12463A84145532BC82450A3C7A09645511D0E7AFD5DDCEA7A"
     },
     "敌人-旧型号机器人": {
@@ -1616,6 +1833,7 @@
       "nativeHeight": 140.5,
       "unitHeight": 180,
       "inGameHeight": 143.3,
+      "sourceKind": "svg",
       "sourceSvgSha256": "F3C2C7A4F61B9B21C6F66C86885BD2EB6D365377F05CB58E5EE20AD3AD52CACC"
     },
     "敌人-旧型号机器人改": {
@@ -1632,6 +1850,7 @@
       "nativeHeight": 154.3,
       "unitHeight": 180,
       "inGameHeight": 157.4,
+      "sourceKind": "svg",
       "sourceSvgSha256": "25A146B1ACB0B1A73A8488399C5B9D9E0AB11F8915EE46D464A0748A7E2D835A"
     },
     "敌人-狙击女仆": {
@@ -1648,6 +1867,7 @@
       "nativeHeight": 166.2,
       "unitHeight": 170,
       "inGameHeight": 161.2,
+      "sourceKind": "svg",
       "sourceSvgSha256": "2D462FDE8151847C15ED7876FE275BCEA98CE903FEB70237DCAB026FB5161062"
     },
     "敌人-巨臂僵尸": {
@@ -1664,6 +1884,7 @@
       "nativeHeight": 146.7,
       "unitHeight": 210,
       "inGameHeight": 176,
+      "sourceKind": "svg",
       "sourceSvgSha256": "520830DECF7B05F989A2221A31EA16634D54651C6BF8CF360E1C2E49DD37ECB5"
     },
     "敌人-巨锤骑士": {
@@ -1680,22 +1901,24 @@
       "nativeHeight": 218,
       "unitHeight": 175,
       "inGameHeight": 218,
+      "sourceKind": "svg",
       "sourceSvgSha256": "DC8556277B389480F638B3B553AFEAA424C43E3EC61EA86E57F9F3DF93EAB0DC"
     },
     "敌人-锯片陷阱": {
       "portraitRef": "敌人-锯片陷阱",
-      "url": "assets/enemy-fullbody/sprites/b1417404c6616de1e01c4182.png",
-      "width": 241,
-      "height": 41,
-      "bytes": 7355,
-      "sha256": "B1417404C6616DE1E01C4182836952D084DC8EF1D54F11EAFA9665D09DC8EDF0",
-      "footAnchorX": 0.5,
+      "url": "assets/enemy-fullbody/sprites/b5b910eca6305c15a748538e.png",
+      "width": 346,
+      "height": 145,
+      "bytes": 21122,
+      "sha256": "B5B910ECA6305C15A748538E76C4A922A80F85BE981E11E298D88D63A878DE57",
+      "footAnchorX": 0.4799,
       "footAnchorY": 1,
       "facing": "right",
       "nativeWidth": 199.8,
       "nativeHeight": 82.8,
       "unitHeight": 175,
       "inGameHeight": 82.8,
+      "sourceKind": "svg",
       "sourceSvgSha256": "AF760AC24FB31FD0174D691AF65F6B8280021F8B6946E790B895E9D1788E1B54"
     },
     "敌人-军阀弹药兵": {
@@ -1712,6 +1935,7 @@
       "nativeHeight": 162.9,
       "unitHeight": 175,
       "inGameHeight": 162.9,
+      "sourceKind": "svg",
       "sourceSvgSha256": "69493B0B5072D20BC5593EDC5FC6E667D71BA658AA57717400618E1D6CFA22D8"
     },
     "敌人-军阀将军": {
@@ -1728,6 +1952,7 @@
       "nativeHeight": 157.6,
       "unitHeight": 175,
       "inGameHeight": 157.6,
+      "sourceKind": "svg",
       "sourceSvgSha256": "E80CF6619B067F638E187C60555655BE5B9F6AF75DF05DCB5E899EBB9DD7B7B1"
     },
     "敌人-军阀精英弹药兵": {
@@ -1744,6 +1969,7 @@
       "nativeHeight": 176.1,
       "unitHeight": 175,
       "inGameHeight": 176.1,
+      "sourceKind": "svg",
       "sourceSvgSha256": "F1ED4ABEB177F6335C9607A60E078F74845A52A3FCC12D78D22C5F9008088A77"
     },
     "敌人-军阀精英狙击兵": {
@@ -1760,6 +1986,7 @@
       "nativeHeight": 151.7,
       "unitHeight": 175,
       "inGameHeight": 151.7,
+      "sourceKind": "svg",
       "sourceSvgSha256": "2663CE7AF9FB5F92F09410A44951130AC8269B3D3DD01A0BD4BD192B6341F3BE"
     },
     "敌人-军阀精英突击兵": {
@@ -1776,6 +2003,7 @@
       "nativeHeight": 171.7,
       "unitHeight": 175,
       "inGameHeight": 171.7,
+      "sourceKind": "svg",
       "sourceSvgSha256": "AC83319BD0311AC036C6B7CA8717767384941A6BEC88B157FF9A74432AE7095F"
     },
     "敌人-军阀精英重装兵": {
@@ -1792,6 +2020,7 @@
       "nativeHeight": 242.2,
       "unitHeight": 210,
       "inGameHeight": 290.6,
+      "sourceKind": "svg",
       "sourceSvgSha256": "EFDC544BC97FFED3FD0D03F8682D8771E9B697CB4DD8942D796535AF20C42DC8"
     },
     "敌人-军阀狙击兵": {
@@ -1808,6 +2037,7 @@
       "nativeHeight": 151.7,
       "unitHeight": 175,
       "inGameHeight": 151.7,
+      "sourceKind": "svg",
       "sourceSvgSha256": "7AC48FB85BC22977C8E2327AB628EC37B1286EAE5597950DDF1A3F13F13AFCA5"
     },
     "敌人-军阀派学员": {
@@ -1824,6 +2054,7 @@
       "nativeHeight": 146.2,
       "unitHeight": 175,
       "inGameHeight": 146.2,
+      "sourceKind": "svg",
       "sourceSvgSha256": "16B8DD0487F6032BA022C6B09AC9324EAFE7418B58C4CAE30F5C8F864CF7D103"
     },
     "敌人-军阀铁卫犬": {
@@ -1840,6 +2071,7 @@
       "nativeHeight": 73.3,
       "unitHeight": 175,
       "inGameHeight": 73.3,
+      "sourceKind": "svg",
       "sourceSvgSha256": "BF5728A660DEEE3971669D4945053CEF72EA94077C702486A8F3B8DF61107AC9"
     },
     "敌人-军阀突击兵": {
@@ -1856,6 +2088,7 @@
       "nativeHeight": 170.1,
       "unitHeight": 175,
       "inGameHeight": 170.1,
+      "sourceKind": "svg",
       "sourceSvgSha256": "15A2A502E53CFA2DB6AC6BDDE6F8AEFA554EC453857FA790882D434F90654EAA"
     },
     "敌人-军阀重装兵": {
@@ -1872,6 +2105,7 @@
       "nativeHeight": 197.1,
       "unitHeight": 210,
       "inGameHeight": 236.5,
+      "sourceKind": "svg",
       "sourceSvgSha256": "7CE479FAA1515629DAB5E1A1FE3D6F87608FB8748A2BFA62D0A7D8CF709CC59D"
     },
     "敌人-铠甲勇士": {
@@ -1888,6 +2122,7 @@
       "nativeHeight": 286.6,
       "unitHeight": 178,
       "inGameHeight": 289.5,
+      "sourceKind": "svg",
       "sourceSvgSha256": "600074BE4DFB4B49F4E43D4F148CFA02E5344E82FE6908330D5FE5638F13426E"
     },
     "敌人-铠甲勇士战马形态": {
@@ -1904,6 +2139,7 @@
       "nativeHeight": 179.5,
       "unitHeight": 250,
       "inGameHeight": 254.9,
+      "sourceKind": "svg",
       "sourceSvgSha256": "DAC347ABE7248851E617D7A19B8B4300B5C69A759A3AC7ABF3422D07DF529A7E"
     },
     "敌人-狂野玫瑰马尾姑娘": {
@@ -1920,6 +2156,7 @@
       "nativeHeight": 142.5,
       "unitHeight": 175,
       "inGameHeight": 142.5,
+      "sourceKind": "svg",
       "sourceSvgSha256": "EBF93569E7460098AE4F2DF85BD05F5260B88F0AAFA10A1D360616E342E10FBE"
     },
     "敌人-蓝色铁血战士": {
@@ -1936,6 +2173,7 @@
       "nativeHeight": 172.4,
       "unitHeight": 220,
       "inGameHeight": 215.5,
+      "sourceKind": "svg",
       "sourceSvgSha256": "BF88457D8E5ED29656B6B820AF19100EBAA5C3FC597880BB7AA59F343D977D54"
     },
     "敌人-蓝色异形兵1": {
@@ -1952,6 +2190,7 @@
       "nativeHeight": 148.3,
       "unitHeight": 220,
       "inGameHeight": 185.4,
+      "sourceKind": "svg",
       "sourceSvgSha256": "B78778533CEB0BCACCF7B33F45BE8AAC9D360EF628B302E4B3EC06FD328765F9"
     },
     "敌人-李小龙": {
@@ -1968,6 +2207,7 @@
       "nativeHeight": 146,
       "unitHeight": 185,
       "inGameHeight": 153.3,
+      "sourceKind": "svg",
       "sourceSvgSha256": "0B841208691C44F453790073561051D7298AD9964580E82B9711FA817AB0A99E"
     },
     "敌人-裸体兽化僵尸1": {
@@ -1984,6 +2224,7 @@
       "nativeHeight": 99,
       "unitHeight": 175,
       "inGameHeight": 99,
+      "sourceKind": "svg",
       "sourceSvgSha256": "90813F188EEA404331D7FF70B48B4953B163AE320B6A85B79DEB23CF31C6F7DC"
     },
     "敌人-帽子瘦僵尸1": {
@@ -2000,6 +2241,7 @@
       "nativeHeight": 144.1,
       "unitHeight": 175,
       "inGameHeight": 144.1,
+      "sourceKind": "svg",
       "sourceSvgSha256": "70A9D992EF18D0501C9240F40E93A65EFADD7BBF4E669EB7B17A75B46D3F36D1"
     },
     "敌人-美洲狮异形": {
@@ -2016,6 +2258,7 @@
       "nativeHeight": 119.1,
       "unitHeight": 175,
       "inGameHeight": 119.1,
+      "sourceKind": "svg",
       "sourceSvgSha256": "8A2A41C709DB5BC49D3A861F6C6FDA011FCE580B632FBAAA439F61E03FDDF627"
     },
     "敌人-迷你黑洞": {
@@ -2032,6 +2275,7 @@
       "nativeHeight": 250,
       "unitHeight": 175,
       "inGameHeight": 250,
+      "sourceKind": "svg",
       "sourceSvgSha256": "161E77F789D94FF91946DCF37E067D3CCAE0A63E79101267C5C80F31803B6C1F"
     },
     "敌人-魔神菲尼克斯": {
@@ -2048,6 +2292,7 @@
       "nativeHeight": 154.9,
       "unitHeight": 175,
       "inGameHeight": 154.9,
+      "sourceKind": "svg",
       "sourceSvgSha256": "6D5530B95F34B43BC08988EA3E84E38660D8B4813EB5B4C0334A3E876A596782"
     },
     "敌人-牛仔boss": {
@@ -2064,6 +2309,7 @@
       "nativeHeight": 149.7,
       "unitHeight": 175,
       "inGameHeight": 149.7,
+      "sourceKind": "svg",
       "sourceSvgSha256": "0FFE9817CB7A1BE894B3D84CC4FA428513CE1203A4390DD8CBC7CF901AB15DAB"
     },
     "敌人-诺艾尔": {
@@ -2080,6 +2326,7 @@
       "nativeHeight": 142.4,
       "unitHeight": 175,
       "inGameHeight": 142.4,
+      "sourceKind": "svg",
       "sourceSvgSha256": "8065B747674DFB68865ABE22E4D29391154FDFBB885ACFFB43FD36D4525CB176"
     },
     "敌人-诺亚地狱三头犬": {
@@ -2096,15 +2343,16 @@
       "nativeHeight": 366.8,
       "unitHeight": 175,
       "inGameHeight": 366.8,
+      "sourceKind": "svg",
       "sourceSvgSha256": "3BE1E64DF5352E85ABB9C875B06D2563EF540ABDE673F726A6046DF0168C4C3B"
     },
     "敌人-诺亚狙击兵": {
       "portraitRef": "敌人-诺亚狙击兵",
-      "url": "assets/enemy-fullbody/sprites/842d9251070a4938eedda570.png",
-      "width": 247,
+      "url": "assets/enemy-fullbody/sprites/2e683ccab6e09587d6cb1ed0.png",
+      "width": 248,
       "height": 384,
-      "bytes": 79938,
-      "sha256": "842D9251070A4938EEDDA5704ED38A7C4886DBE0A7D79CDC85364153602D22C3",
+      "bytes": 80108,
+      "sha256": "2E683CCAB6E09587D6CB1ED034D6E5DEE9C10F7F241CBE26ECADD3CD0F605FBC",
       "footAnchorX": 0.2402,
       "footAnchorY": 1,
       "facing": "right",
@@ -2112,6 +2360,7 @@
       "nativeHeight": 163.2,
       "unitHeight": 175,
       "inGameHeight": 163.2,
+      "sourceKind": "svg",
       "sourceSvgSha256": "F46BF621D78838BB61EB319427DA83D4C11FBE64E767DB35969FA20BE9960EE4"
     },
     "敌人-诺亚克隆兽": {
@@ -2128,6 +2377,7 @@
       "nativeHeight": 140.7,
       "unitHeight": 230,
       "inGameHeight": 184.3,
+      "sourceKind": "svg",
       "sourceSvgSha256": "BED41B9AD054B9595407B0337FC73D310A44EAB4BAC2F1D9872CF06ECB3D7C7B"
     },
     "敌人-诺亚虔信者": {
@@ -2144,6 +2394,7 @@
       "nativeHeight": 178.5,
       "unitHeight": 175,
       "inGameHeight": 178.5,
+      "sourceKind": "svg",
       "sourceSvgSha256": "1A1049D500EF53E57A164ECD682F9D7A2F1C92B06886CD299276BA1E1FA70AF2"
     },
     "敌人-诺亚圣战军": {
@@ -2160,15 +2411,16 @@
       "nativeHeight": 147.9,
       "unitHeight": 175,
       "inGameHeight": 147.9,
+      "sourceKind": "svg",
       "sourceSvgSha256": "8EAB53C53E4C598ACE95FADADD7E72BFF67A194A16561F33E5E4C674F4EDC225"
     },
     "敌人-诺亚突击兵": {
       "portraitRef": "敌人-诺亚突击兵",
-      "url": "assets/enemy-fullbody/sprites/b84438634be53de910787308.png",
+      "url": "assets/enemy-fullbody/sprites/ba828c5cbc2727a3a0df21ad.png",
       "width": 131,
       "height": 384,
-      "bytes": 75936,
-      "sha256": "B84438634BE53DE91078730859D00B85F4CD6190F1070E2173F4D56004EAC29F",
+      "bytes": 75934,
+      "sha256": "BA828C5CBC2727A3A0DF21AD623E711B5146F6E9BCD2B9248FA87025910B5858",
       "footAnchorX": 0.3797,
       "footAnchorY": 1,
       "facing": "right",
@@ -2176,22 +2428,24 @@
       "nativeHeight": 179.4,
       "unitHeight": 175,
       "inGameHeight": 179.4,
+      "sourceKind": "svg",
       "sourceSvgSha256": "2AB5E288BAB389D3D79E3B67131D384929F642A5BCBA18A9B0E033810C0E50AD"
     },
     "敌人-诺亚重装兵": {
       "portraitRef": "敌人-诺亚重装兵",
-      "url": "assets/enemy-fullbody/sprites/e5227836b6e387acf137eb3a.png",
+      "url": "assets/enemy-fullbody/sprites/1ff2b79222957fe012bff3ce.png",
       "width": 384,
-      "height": 289,
-      "bytes": 94000,
-      "sha256": "E5227836B6E387ACF137EB3AB2BFDBD367B50BEE55EFD06F24E2C64EFB703D82",
-      "footAnchorX": 0.273,
+      "height": 288,
+      "bytes": 93707,
+      "sha256": "1FF2B79222957FE012BFF3CE3EF6FF072FB376B83C1505CD0670EE2C257BF2EB",
+      "footAnchorX": 0.2731,
       "footAnchorY": 1,
       "facing": "right",
       "nativeWidth": 247.8,
       "nativeHeight": 193.3,
       "unitHeight": 185,
       "inGameHeight": 203,
+      "sourceKind": "svg",
       "sourceSvgSha256": "4EB90886DC09EA5215803A2BE234CA6530B78694B3AA72EF5FE46DFBC69A7D54"
     },
     "敌人-徘徊者异形": {
@@ -2208,6 +2462,7 @@
       "nativeHeight": 126.9,
       "unitHeight": 175,
       "inGameHeight": 126.9,
+      "sourceKind": "svg",
       "sourceSvgSha256": "24E7067C5424341F6BD75EDC8D589709AF5EB88E3C1E0821985944E76DA701F5"
     },
     "敌人-胖僵尸1": {
@@ -2224,6 +2479,7 @@
       "nativeHeight": 145.1,
       "unitHeight": 175,
       "inGameHeight": 145.1,
+      "sourceKind": "svg",
       "sourceSvgSha256": "6535F2C442A4407D31FE8320F6358F096C71B8B89D1001C33A841C707466F490"
     },
     "敌人-拼命之王": {
@@ -2240,6 +2496,7 @@
       "nativeHeight": 167.4,
       "unitHeight": 175,
       "inGameHeight": 167.4,
+      "sourceKind": "svg",
       "sourceSvgSha256": "575AA5F6D619C1B3CE4E28DD5043F83896DE05D5C814BB604334B70DF2714B3E"
     },
     "敌人-普通爆炸僵尸": {
@@ -2256,6 +2513,7 @@
       "nativeHeight": 162.1,
       "unitHeight": 230,
       "inGameHeight": 212.4,
+      "sourceKind": "svg",
       "sourceSvgSha256": "31CC012F5348D4473271861DA8B8ACFE1C108AE69F43D10C36E323927CA38C4D"
     },
     "敌人-普通改造僵尸": {
@@ -2272,6 +2530,7 @@
       "nativeHeight": 150.3,
       "unitHeight": 185,
       "inGameHeight": 157.8,
+      "sourceKind": "svg",
       "sourceSvgSha256": "1FE7DD9CA9354058DB3227D8503B490A8E1A308FCEF8F24385CFE9C119ECE6A6"
     },
     "敌人-普通基因虫": {
@@ -2288,6 +2547,7 @@
       "nativeHeight": 67.7,
       "unitHeight": 185,
       "inGameHeight": 71.1,
+      "sourceKind": "svg",
       "sourceSvgSha256": "F074BD101D8527C583BB05827F56F2E783980DBB82B7A22B05012EA4F73E081A"
     },
     "敌人-普通僵尸蛆": {
@@ -2304,6 +2564,7 @@
       "nativeHeight": 31.8,
       "unitHeight": 175,
       "inGameHeight": 31.8,
+      "sourceKind": "svg",
       "sourceSvgSha256": "B69115F45EE7C72BF97E4BE04EF8087AA124DDA88671B48ED87028BA0D6F9857"
     },
     "敌人-普通尸母": {
@@ -2320,6 +2581,7 @@
       "nativeHeight": 166.3,
       "unitHeight": 295,
       "inGameHeight": 279.4,
+      "sourceKind": "svg",
       "sourceSvgSha256": "7EF6E41C39D478D623E1FAF670C590FA695992EDC527E0F1D64F8A2A808F81ED"
     },
     "敌人-齐天大圣": {
@@ -2336,6 +2598,7 @@
       "nativeHeight": 221.1,
       "unitHeight": 175,
       "inGameHeight": 221.1,
+      "sourceKind": "svg",
       "sourceSvgSha256": "F8B8E694AB82CBE6EB50D78ADE126BE20CDED2494CB9685BA4B2F877AA294085"
     },
     "敌人-奇美拉I型": {
@@ -2352,6 +2615,7 @@
       "nativeHeight": 199.6,
       "unitHeight": 210,
       "inGameHeight": 239.5,
+      "sourceKind": "svg",
       "sourceSvgSha256": "F7EEBA7E9B50EA013DA89F0DCF679E9B15D87A0934696B21A18DE8B6A1B74D4F"
     },
     "敌人-奇美拉II型": {
@@ -2368,6 +2632,7 @@
       "nativeHeight": 202.4,
       "unitHeight": 210,
       "inGameHeight": 242.9,
+      "sourceKind": "svg",
       "sourceSvgSha256": "4BD133FC9C19A8A86EBA60F7A5F36B1344B9071DC0E6BDC54B258EDDF499C6D0"
     },
     "敌人-汽车炸弹": {
@@ -2384,22 +2649,24 @@
       "nativeHeight": 40.7,
       "unitHeight": 175,
       "inGameHeight": 40.7,
+      "sourceKind": "svg",
       "sourceSvgSha256": "029D750017B22DD557E178A3935F913C8E721F014771317AC514A7C3FF9F2841"
     },
     "敌人-前治安官": {
       "portraitRef": "敌人-前治安官",
-      "url": "assets/enemy-fullbody/sprites/a9c28f96244ec15e0cf7467f.png",
-      "width": 91,
-      "height": 89,
-      "bytes": 9537,
-      "sha256": "A9C28F96244EC15E0CF7467F9060DAE3F5F580FF22A0D29DCAE00A1427E83E75",
-      "footAnchorX": 0.5,
+      "url": "assets/enemy-fullbody/sprites/b826664bc57f6d8e328f5894.png",
+      "width": 384,
+      "height": 345,
+      "bytes": 76322,
+      "sha256": "B826664BC57F6D8E328F589402138F3F3CE19E7171C8C75A39BC4E7E156C7EE4",
+      "footAnchorX": 0.2,
       "footAnchorY": 1,
       "facing": "right",
-      "nativeWidth": 148.6,
+      "nativeWidth": 161.7,
       "nativeHeight": 145.3,
       "unitHeight": 175,
       "inGameHeight": 145.3,
+      "sourceKind": "svg",
       "sourceSvgSha256": "D7EE6408D7002434551C9199A11C69D90D51AA82A347B7E6E74693AE0FCC5AC1"
     },
     "敌人-球形异形兵1": {
@@ -2416,6 +2683,7 @@
       "nativeHeight": 143.1,
       "unitHeight": 380,
       "inGameHeight": 310.5,
+      "sourceKind": "svg",
       "sourceSvgSha256": "A59FF6CA07C32782C2CD28569BAC4EC91B40173280C998930B2EC13E9367CE9B"
     },
     "敌人-人面蛛": {
@@ -2432,6 +2700,7 @@
       "nativeHeight": 75.5,
       "unitHeight": 175,
       "inGameHeight": 75.5,
+      "sourceKind": "svg",
       "sourceSvgSha256": "D0014B7F7F82735B95DFB94EF29C0EBC5B50EEB21B19FECB5B1E4FED62F56BB1"
     },
     "敌人-人修罗": {
@@ -2448,6 +2717,7 @@
       "nativeHeight": 161.2,
       "unitHeight": 175,
       "inGameHeight": 161.2,
+      "sourceKind": "svg",
       "sourceSvgSha256": "A3E0DDFAC0E2B738F4709C77464CE211015E9AD2607CD29EEBB6DCDEA9A030AB"
     },
     "敌人-忍者兵": {
@@ -2464,6 +2734,7 @@
       "nativeHeight": 125.1,
       "unitHeight": 240,
       "inGameHeight": 171.4,
+      "sourceKind": "svg",
       "sourceSvgSha256": "2CF65CB9E637E2AF7E7D2DD449BF2A0931FB744EFA35DF28F81D55F331E675BC"
     },
     "敌人-忍者BOSS": {
@@ -2480,6 +2751,7 @@
       "nativeHeight": 132.4,
       "unitHeight": 200,
       "inGameHeight": 150.9,
+      "sourceKind": "svg",
       "sourceSvgSha256": "1B4B8A21B82ACA76D18945892C343CD806CAA34066DDA81672E396B7D23A2531"
     },
     "敌人-日本军官": {
@@ -2496,6 +2768,7 @@
       "nativeHeight": 141.8,
       "unitHeight": 185,
       "inGameHeight": 148.9,
+      "sourceKind": "svg",
       "sourceSvgSha256": "6A48BC33C011028DB8E6803DCD38F3273CFEDE30946BDD00417D650CDEE0CB9D"
     },
     "敌人-日本特战": {
@@ -2512,6 +2785,7 @@
       "nativeHeight": 147.9,
       "unitHeight": 185,
       "inGameHeight": 155.3,
+      "sourceKind": "svg",
       "sourceSvgSha256": "5E380C3C72B48E000D92E8D5505433DC4693BD9370E0DB5F8078A5BA996DCC5D"
     },
     "敌人-肉色异形兵1": {
@@ -2528,6 +2802,7 @@
       "nativeHeight": 114.5,
       "unitHeight": 200,
       "inGameHeight": 130.5,
+      "sourceKind": "svg",
       "sourceSvgSha256": "8E39554BE98F348B37D2C9CA1E2D416FCFC56C2CDC85189351DD4184D46B55A8"
     },
     "敌人-软化僵尸": {
@@ -2544,7 +2819,25 @@
       "nativeHeight": 158.7,
       "unitHeight": 240,
       "inGameHeight": 217.4,
+      "sourceKind": "svg",
       "sourceSvgSha256": "BB58EEF41EF7533E5C89F3D3981A8949A1DCA0E9D45B087BF61DC0B9EC5499EE"
+    },
+    "敌人-闪2大机器人": {
+      "portraitRef": "敌人-闪2大机器人",
+      "url": "assets/enemy-fullbody/sprites/afc66485b7f74225c540d192.png",
+      "width": 384,
+      "height": 274,
+      "bytes": 68969,
+      "sha256": "AFC66485B7F74225C540D192D9D7B63CAA8D6C9681ED1E0DC0996706188A0EC6",
+      "footAnchorX": 0.5628,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 601.7,
+      "nativeHeight": 425.7,
+      "unitHeight": 175,
+      "inGameHeight": 425.7,
+      "sourceKind": "swf-png",
+      "sourceSvgSha256": "5FD6BFA691439993A0585913B46A12CBCA9010E49574AFB3B556B124D138C64C"
     },
     "敌人-闪6特工": {
       "portraitRef": "敌人-闪6特工",
@@ -2560,6 +2853,7 @@
       "nativeHeight": 162.2,
       "unitHeight": 190,
       "inGameHeight": 175.2,
+      "sourceKind": "svg",
       "sourceSvgSha256": "CF87201C7CE6058A333E23EFB9B8695FB38ECE279257E8E241C05F0D5EE10CC2"
     },
     "敌人-闪流步兵": {
@@ -2576,6 +2870,7 @@
       "nativeHeight": 162.2,
       "unitHeight": 175,
       "inGameHeight": 162.2,
+      "sourceKind": "svg",
       "sourceSvgSha256": "DC0D49B984A9446CA85155553145B1E901FCF0026BCE738F7EABB0E23439BCB6"
     },
     "敌人-蛇形异形幼虫": {
@@ -2592,6 +2887,7 @@
       "nativeHeight": 63.7,
       "unitHeight": 220,
       "inGameHeight": 79.6,
+      "sourceKind": "svg",
       "sourceSvgSha256": "EA4AE1DF8210BD3A2C307D639228CB9A2EAD3A6249CB675C61361211FF435721"
     },
     "敌人-渗透者": {
@@ -2608,6 +2904,7 @@
       "nativeHeight": 167.3,
       "unitHeight": 200,
       "inGameHeight": 190.7,
+      "sourceKind": "svg",
       "sourceSvgSha256": "575469BE817EF3B5D894324EA786200E060D845044BCFB812607F968A4A3E46D"
     },
     "敌人-圣诞白忍": {
@@ -2624,6 +2921,7 @@
       "nativeHeight": 141.9,
       "unitHeight": 180,
       "inGameHeight": 144.7,
+      "sourceKind": "svg",
       "sourceSvgSha256": "05051C185DE145124C2BF67236E25B163B9DDDD1647CDBB0E6FF35A276C3BF75"
     },
     "敌人-士兵奔跑僵尸1": {
@@ -2640,6 +2938,7 @@
       "nativeHeight": 149.5,
       "unitHeight": 175,
       "inGameHeight": 149.5,
+      "sourceKind": "svg",
       "sourceSvgSha256": "71180F0FF69266CC6D1A252E839B289B0270DCB930D1E1467D0DA59D62DA3F3B"
     },
     "敌人-兽化变种": {
@@ -2656,6 +2955,7 @@
       "nativeHeight": 142.8,
       "unitHeight": 180,
       "inGameHeight": 145.7,
+      "sourceKind": "svg",
       "sourceSvgSha256": "BCD519AF029EE61FAF1BD1B6D557D9F2AA02FF2C8D9969B753E30A64673B6AA9"
     },
     "敌人-兽化改造僵尸": {
@@ -2672,6 +2972,7 @@
       "nativeHeight": 127.4,
       "unitHeight": 185,
       "inGameHeight": 133.8,
+      "sourceKind": "svg",
       "sourceSvgSha256": "9C7D1F553451D73D4833D3EA535646EF410F73E2EE291A7F682094AADB3D960E"
     },
     "敌人-兽化僵尸1": {
@@ -2688,6 +2989,7 @@
       "nativeHeight": 99,
       "unitHeight": 175,
       "inGameHeight": 99,
+      "sourceKind": "svg",
       "sourceSvgSha256": "503C055803DB57A0000F4992C3C6BEEB6E6F40310E0FF70F59AF478EDC1D7F5E"
     },
     "敌人-瘦骨男尸": {
@@ -2704,6 +3006,7 @@
       "nativeHeight": 153.5,
       "unitHeight": 175,
       "inGameHeight": 153.5,
+      "sourceKind": "svg",
       "sourceSvgSha256": "D663B399C450A709F53486CC22C97255A65FB908A299DA99F6D90EEC10FE39BC"
     },
     "敌人-双喷少女": {
@@ -2720,6 +3023,7 @@
       "nativeHeight": 142.5,
       "unitHeight": 175,
       "inGameHeight": 142.5,
+      "sourceKind": "svg",
       "sourceSvgSha256": "CE4F9FA21F5EB659E6F152336E3915B47A490B7358A6615E75F82D11559DD18E"
     },
     "敌人-霜精之王": {
@@ -2736,6 +3040,7 @@
       "nativeHeight": 1023.1,
       "unitHeight": 170,
       "inGameHeight": 992.4,
+      "sourceKind": "svg",
       "sourceSvgSha256": "8F3BAC4A088747BF36E424A7BD104B8D0BB306DDB8B9F3E534B07A02B357144C"
     },
     "敌人-斯巴达战士": {
@@ -2752,6 +3057,7 @@
       "nativeHeight": 184.4,
       "unitHeight": 185,
       "inGameHeight": 193.6,
+      "sourceKind": "svg",
       "sourceSvgSha256": "0EB521EF04D9466AC9E3EFE2AA2DA3B7B7905E2E49539D6E39FA96379B8E650F"
     },
     "敌人-唐头肌肉男": {
@@ -2768,6 +3074,7 @@
       "nativeHeight": 165.1,
       "unitHeight": 195,
       "inGameHeight": 183.3,
+      "sourceKind": "svg",
       "sourceSvgSha256": "8B62D9BB7D47F1F59385780E848E179A6BD6FC0BB77DF209996C96318A4A0A20"
     },
     "敌人-唐装剑侠": {
@@ -2784,6 +3091,7 @@
       "nativeHeight": 166.6,
       "unitHeight": 185,
       "inGameHeight": 174.9,
+      "sourceKind": "svg",
       "sourceSvgSha256": "61516AF2498E36081932D9362FD1772D46FEFA4FB026C1F8C5A2A1BB36C25F08"
     },
     "敌人-特警僵尸": {
@@ -2800,6 +3108,7 @@
       "nativeHeight": 156.2,
       "unitHeight": 175,
       "inGameHeight": 156.2,
+      "sourceKind": "svg",
       "sourceSvgSha256": "FC69FFFCB266C55DDF0DBD1ABCB0105C6FAC52D6FAAD7EB1E098009AC32CC736"
     },
     "敌人-体育老师": {
@@ -2816,6 +3125,7 @@
       "nativeHeight": 160.9,
       "unitHeight": 175,
       "inGameHeight": 160.9,
+      "sourceKind": "svg",
       "sourceSvgSha256": "A3587ACEA82FCDD5097D50AE2098F7A42A76A24F4B963193B2184D59B0608929"
     },
     "敌人-铁血小飞机": {
@@ -2832,6 +3142,7 @@
       "nativeHeight": 41.3,
       "unitHeight": 175,
       "inGameHeight": 41.3,
+      "sourceKind": "svg",
       "sourceSvgSha256": "CA21C5450716C8169B2996B395635C7AA7F1ED2B3B841A80D8BC60F10EF62376"
     },
     "敌人-吐酸者异形": {
@@ -2848,6 +3159,7 @@
       "nativeHeight": 172.6,
       "unitHeight": 175,
       "inGameHeight": 172.6,
+      "sourceKind": "svg",
       "sourceSvgSha256": "0D7397DE18D16A0E078F21E2287F7F27CD13B68020C0A0FF08860AE7E4775993"
     },
     "敌人-蛙型仿生僵尸": {
@@ -2864,6 +3176,7 @@
       "nativeHeight": 104.9,
       "unitHeight": 160,
       "inGameHeight": 95.5,
+      "sourceKind": "svg",
       "sourceSvgSha256": "E23B6C0771A067D45317D8A9CFFD190DABE8BB7C25E6F45ED101E38573FAA3AE"
     },
     "敌人-完全体克隆兽": {
@@ -2880,6 +3193,7 @@
       "nativeHeight": 144.9,
       "unitHeight": 230,
       "inGameHeight": 189.8,
+      "sourceKind": "svg",
       "sourceSvgSha256": "1A91B0796E5EA8E5B11F40D81F9B18BCC324C90F978AD10F2DC1F010A83741C8"
     },
     "敌人-玩具机器人": {
@@ -2896,6 +3210,7 @@
       "nativeHeight": 169.5,
       "unitHeight": 175,
       "inGameHeight": 169.5,
+      "sourceKind": "svg",
       "sourceSvgSha256": "703AE6DCC22D1C623003558EE4E59A57FB11FD475AFFCD1B3539392924C70B3F"
     },
     "敌人-王牌霜精": {
@@ -2912,6 +3227,7 @@
       "nativeHeight": 153,
       "unitHeight": 170,
       "inGameHeight": 148.4,
+      "sourceKind": "svg",
       "sourceSvgSha256": "3632EBB44957A77C93F4DEB484CB5E144152DE912D4994F7B900B0E7D6207290"
     },
     "敌人-武士大僵尸": {
@@ -2928,6 +3244,7 @@
       "nativeHeight": 210,
       "unitHeight": 240,
       "inGameHeight": 287.7,
+      "sourceKind": "svg",
       "sourceSvgSha256": "8E4F3C90B3703F499CA851D256872687866C6B18D32374BAB3E7DF6EF9BECA69"
     },
     "敌人-武士铁血战士": {
@@ -2944,6 +3261,7 @@
       "nativeHeight": 158.5,
       "unitHeight": 250,
       "inGameHeight": 225.1,
+      "sourceKind": "svg",
       "sourceSvgSha256": "92CB386C9D6E3D8CBC9679462CE74D5336A5B0A60B0F82D4AB2A8E34FCFA1678"
     },
     "敌人-武装JK": {
@@ -2960,6 +3278,7 @@
       "nativeHeight": 154.2,
       "unitHeight": 160,
       "inGameHeight": 140.3,
+      "sourceKind": "svg",
       "sourceSvgSha256": "FA9F27A382B41A33A7C53CC276996246D2E547A1D932CAD1274EFFE3BF93D091"
     },
     "敌人-锡蒙利": {
@@ -2976,6 +3295,7 @@
       "nativeHeight": 257.7,
       "unitHeight": 175,
       "inGameHeight": 257.7,
+      "sourceKind": "svg",
       "sourceSvgSha256": "D4E94D13E0B7087717C22A640774B4BA1D8BF5D7DD54E0718DA005DFFAA432AF"
     },
     "敌人-小儿麻痹僵尸1": {
@@ -2992,6 +3312,7 @@
       "nativeHeight": 137.9,
       "unitHeight": 175,
       "inGameHeight": 137.9,
+      "sourceKind": "svg",
       "sourceSvgSha256": "477986496B12F9EFD8B9FA67B96A86A371BBD0A3682D138629E731D85E971E08"
     },
     "敌人-小日本小兵": {
@@ -3008,6 +3329,7 @@
       "nativeHeight": 148.5,
       "unitHeight": 185,
       "inGameHeight": 155.9,
+      "sourceKind": "svg",
       "sourceSvgSha256": "37B5ABDEC1E1A9E2E385F2DAEAEB5961719AB9D464BA10C5641A3BD2F6985B12"
     },
     "敌人-邪恶霜精": {
@@ -3024,6 +3346,7 @@
       "nativeHeight": 559.4,
       "unitHeight": 170,
       "inGameHeight": 542.6,
+      "sourceKind": "svg",
       "sourceSvgSha256": "8F952C61039084B28FE8D4CAB3C86BCA1B6CAAF7CA5E9DF217E8EF65E6521B8C"
     },
     "敌人-虚拟向导": {
@@ -3040,6 +3363,7 @@
       "nativeHeight": 154.6,
       "unitHeight": 175,
       "inGameHeight": 154.6,
+      "sourceKind": "svg",
       "sourceSvgSha256": "1C493D1EE14283ECCF7132CD573792C917D1B04A4E9005DE1A5FA49B51DA89CC"
     },
     "敌人-雪女": {
@@ -3056,6 +3380,7 @@
       "nativeHeight": 180.4,
       "unitHeight": 175,
       "inGameHeight": 180.4,
+      "sourceKind": "svg",
       "sourceSvgSha256": "C628BC3BB87628351356A58E345A8CDAC6D16AB9DFF2CA8CFFCBCEB531D368E8"
     },
     "敌人-血鼠": {
@@ -3072,6 +3397,7 @@
       "nativeHeight": 55.2,
       "unitHeight": 175,
       "inGameHeight": 55.2,
+      "sourceKind": "svg",
       "sourceSvgSha256": "83C70CE343498C2C665E004EABBAD0C8C19008C42815E0ABB9936457141DAB2B"
     },
     "敌人-延寿克隆兽": {
@@ -3088,6 +3414,7 @@
       "nativeHeight": 144.9,
       "unitHeight": 230,
       "inGameHeight": 189.8,
+      "sourceKind": "svg",
       "sourceSvgSha256": "1D7983AE87B9A570E0C1AAE313E74958A45C0DCA0957248643DCE1B490541DE1"
     },
     "敌人-眼镜僵尸1": {
@@ -3104,6 +3431,7 @@
       "nativeHeight": 146.1,
       "unitHeight": 175,
       "inGameHeight": 146.1,
+      "sourceKind": "svg",
       "sourceSvgSha256": "67ACD2D444B50989AA665F161F538289ADEAA65CA5999FB39264A46CE0FFC1B5"
     },
     "敌人-摇滚公园贝斯": {
@@ -3120,6 +3448,7 @@
       "nativeHeight": 154.9,
       "unitHeight": 180,
       "inGameHeight": 158,
+      "sourceKind": "svg",
       "sourceSvgSha256": "F2BE7E9C71EF1001898A1286E955E85366F32D0DE28F71F5B23E89E389BC7504"
     },
     "敌人-摇滚公园萝莉": {
@@ -3136,6 +3465,7 @@
       "nativeHeight": 156.7,
       "unitHeight": 175,
       "inGameHeight": 156.7,
+      "sourceKind": "svg",
       "sourceSvgSha256": "5AE83AB3418BFF019B88CC3269C4E37F60C97A50181CB75A8299B4A2771A1A99"
     },
     "敌人-摇滚公园少女": {
@@ -3152,6 +3482,7 @@
       "nativeHeight": 160.2,
       "unitHeight": 175,
       "inGameHeight": 160.2,
+      "sourceKind": "svg",
       "sourceSvgSha256": "A81BA5186BE7EB5EABD0938DAD04B7C97AFAB42A53DF923CF663AD4F59D15175"
     },
     "敌人-摇滚公园御姐": {
@@ -3168,7 +3499,25 @@
       "nativeHeight": 164,
       "unitHeight": 175,
       "inGameHeight": 164,
+      "sourceKind": "svg",
       "sourceSvgSha256": "61CF730500B1267C6BCEE839E067129C2FD06D1726B192154FF882C6161E9387"
+    },
+    "敌人-伊芙利特": {
+      "portraitRef": "敌人-伊芙利特",
+      "url": "assets/enemy-fullbody/sprites/6674cc79a01971d4a6a9e9c5.png",
+      "width": 384,
+      "height": 311,
+      "bytes": 144201,
+      "sha256": "6674CC79A01971D4A6A9E9C54FF88DB6325F6E623CA01A01F35D4A507C05FB95",
+      "footAnchorX": 0.5686,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 236.9,
+      "nativeHeight": 191.8,
+      "unitHeight": 175,
+      "inGameHeight": 191.8,
+      "sourceKind": "swf-png",
+      "sourceSvgSha256": "71E1A56C2CD1DA310A83FC04FFF1F614131F3296D3C667E149C5418B1C2F9685"
     },
     "敌人-医疗女仆": {
       "portraitRef": "敌人-医疗女仆",
@@ -3184,6 +3533,7 @@
       "nativeHeight": 154.2,
       "unitHeight": 175,
       "inGameHeight": 154.2,
+      "sourceKind": "svg",
       "sourceSvgSha256": "288320993622DFC9062ED3016A4D37A82C953CC59CCE18D043E8101815988942"
     },
     "敌人-异变盗贼": {
@@ -3200,6 +3550,7 @@
       "nativeHeight": 155.9,
       "unitHeight": 175,
       "inGameHeight": 155.9,
+      "sourceKind": "svg",
       "sourceSvgSha256": "F2ED1A35A2BA2B9B317C511EA96F4747B806D3F43CED2DF1102E5609042F5D11"
     },
     "敌人-异形蛋": {
@@ -3216,6 +3567,7 @@
       "nativeHeight": 107.2,
       "unitHeight": 175,
       "inGameHeight": 107.2,
+      "sourceKind": "svg",
       "sourceSvgSha256": "C71C8A32568530DB76812E22B637C716361DC863D026146D8C51590E9A699053"
     },
     "敌人-异形女王": {
@@ -3232,6 +3584,7 @@
       "nativeHeight": 162.3,
       "unitHeight": 480,
       "inGameHeight": 444.7,
+      "sourceKind": "svg",
       "sourceSvgSha256": "28018F26FA5CB4332176957ADB8C987094E7A28C67035C5112DCC47AD0E57DAA"
     },
     "敌人-硬化僵尸": {
@@ -3248,6 +3601,7 @@
       "nativeHeight": 178.6,
       "unitHeight": 280,
       "inGameHeight": 285.8,
+      "sourceKind": "svg",
       "sourceSvgSha256": "EFED7FD507B02C222203263F08F712112E764CDAC21F6F85B69A3537C23F63D1"
     },
     "敌人-原体融合生物": {
@@ -3264,6 +3618,7 @@
       "nativeHeight": 181.6,
       "unitHeight": 175,
       "inGameHeight": 181.6,
+      "sourceKind": "svg",
       "sourceSvgSha256": "D4DD2A6E6E943CAE6DCC1961A5B03C92B346A5E9517CD96FEDEC6AC56312AF8C"
     },
     "敌人-蜘蛛形异形幼虫": {
@@ -3280,6 +3635,7 @@
       "nativeHeight": 66.6,
       "unitHeight": 220,
       "inGameHeight": 83.2,
+      "sourceKind": "svg",
       "sourceSvgSha256": "0F65F2AB4BACC38A47CDEC3BFBA1D19B9F628EC94EA2B0D040A6AA7F48F03599"
     },
     "敌人-制式军警犬": {
@@ -3296,23 +3652,25 @@
       "nativeHeight": 64.1,
       "unitHeight": 175,
       "inGameHeight": 64.1,
+      "sourceKind": "svg",
       "sourceSvgSha256": "C00EC75C0A818028D353A3D5BD44FA3CC9727F8732362C0CDA1CAC5A16A84E3C"
     },
     "敌人-终结者T600纯钢骨": {
       "portraitRef": "敌人-终结者T600纯钢骨",
-      "url": "assets/enemy-fullbody/sprites/e238cc35070d1cdeb8bf6b4d.png",
-      "width": 315,
+      "url": "assets/enemy-fullbody/sprites/f1f97ef00bdee95784605cc2.png",
+      "width": 173,
       "height": 384,
-      "bytes": 116719,
-      "sha256": "E238CC35070D1CDEB8BF6B4D6EF9A722C32B95A2C54B5E2295E58D5CA98237D0",
-      "footAnchorX": 0.5865,
+      "bytes": 70867,
+      "sha256": "F1F97EF00BDEE95784605CC292AA5BCF9C22E875556970C4DA53C11FCADC9661",
+      "footAnchorX": 0.3539,
       "footAnchorY": 1,
       "facing": "right",
       "nativeWidth": 94.8,
       "nativeHeight": 178.6,
-      "unitHeight": 180,
-      "inGameHeight": 182.2,
-      "sourceSvgSha256": "2AA9CE79FF276006E24A8603D05B71E8DA9F1C99163B65285C2B0FE43134222E"
+      "unitHeight": 200,
+      "inGameHeight": 203.6,
+      "sourceKind": "swf-png",
+      "sourceSvgSha256": "D3FBEF878BEC7BE3537438B089CD8E3778912A7776C25843E590B006BE4C8858"
     },
     "敌人-终结者T600纯钢骨半截": {
       "portraitRef": "敌人-终结者T600纯钢骨半截",
@@ -3328,23 +3686,25 @@
       "nativeHeight": 48.1,
       "unitHeight": 180,
       "inGameHeight": 49.1,
+      "sourceKind": "svg",
       "sourceSvgSha256": "5056F0ECBB1C601D0170528B4D6551C22C85EAA9741D13E822081C7D2537F280"
     },
     "敌人-终结者T600橡胶头": {
       "portraitRef": "敌人-终结者T600橡胶头",
-      "url": "assets/enemy-fullbody/sprites/5c5fab256acc3e82782c68ac.png",
-      "width": 311,
+      "url": "assets/enemy-fullbody/sprites/8c5c8e6cca58aa9b58f997ee.png",
+      "width": 171,
       "height": 384,
-      "bytes": 115987,
-      "sha256": "5C5FAB256ACC3E82782C68AC29D4AFD9E388E0EC3E75158B99FDD414BE122444",
-      "footAnchorX": 0.5868,
+      "bytes": 70448,
+      "sha256": "8C5C8E6CCA58AA9B58F997EEA2B6AD3894007D2AF4EC6C23240DD2517C72F827",
+      "footAnchorX": 0.3523,
       "footAnchorY": 1,
       "facing": "right",
       "nativeWidth": 94.8,
       "nativeHeight": 180.9,
-      "unitHeight": 180,
-      "inGameHeight": 184.5,
-      "sourceSvgSha256": "76048C5B8AD3165E331A5664C0AF7740152ED3E894FD96C1C291FB2BF126AAF2"
+      "unitHeight": 224,
+      "inGameHeight": 231.6,
+      "sourceKind": "swf-png",
+      "sourceSvgSha256": "74560EEF9C8E75E8419F94FD7847A3D2B461EDE76074DF57BC9B4595D7E706E4"
     },
     "敌人-终结者T600橡胶头半截": {
       "portraitRef": "敌人-终结者T600橡胶头半截",
@@ -3360,23 +3720,25 @@
       "nativeHeight": 48.1,
       "unitHeight": 180,
       "inGameHeight": 49.1,
+      "sourceKind": "svg",
       "sourceSvgSha256": "E7EE2D80655DAD42B0EF109B2B22A8E5AB5D0DB5C098046ECC48D87CDA13B188"
     },
     "敌人-终结者T600织物伪装": {
       "portraitRef": "敌人-终结者T600织物伪装",
-      "url": "assets/enemy-fullbody/sprites/7b804c13652ee305ba17c37b.png",
-      "width": 304,
+      "url": "assets/enemy-fullbody/sprites/a4ad31f346be307946811384.png",
+      "width": 171,
       "height": 384,
-      "bytes": 109156,
-      "sha256": "7B804C13652EE305BA17C37B10BF5B3BFE8F35C0ED5764681C5F2CBB284DA7D7",
-      "footAnchorX": 0.5826,
+      "bytes": 71887,
+      "sha256": "A4AD31F346BE3079468113840F770DE4C40D3376A8CFB1D1AED100C89EEA0015",
+      "footAnchorX": 0.3523,
       "footAnchorY": 1,
       "facing": "right",
       "nativeWidth": 94.8,
       "nativeHeight": 180.9,
-      "unitHeight": 180,
-      "inGameHeight": 184.5,
-      "sourceSvgSha256": "567C8955D79CF2C07BE7470FF44C9AD7060287657D01503AE4C0F575D64CFBB2"
+      "unitHeight": 224,
+      "inGameHeight": 231.6,
+      "sourceKind": "swf-png",
+      "sourceSvgSha256": "311C73A4E85169A8DE7E4CED0154FDF228F5F5E3CF3E2AE125C639D930A8149A"
     },
     "敌人-终结者T600织物伪装半截": {
       "portraitRef": "敌人-终结者T600织物伪装半截",
@@ -3392,6 +3754,7 @@
       "nativeHeight": 48.6,
       "unitHeight": 180,
       "inGameHeight": 49.6,
+      "sourceKind": "svg",
       "sourceSvgSha256": "D9D1F82336AC9B1708E2194B375B312136BD49C890A17F044095C5980EDE839B"
     },
     "敌人-终结者T800": {
@@ -3406,8 +3769,9 @@
       "facing": "right",
       "nativeWidth": 96.7,
       "nativeHeight": 177.5,
-      "unitHeight": 190,
-      "inGameHeight": 191.7,
+      "unitHeight": 180,
+      "inGameHeight": 181.1,
+      "sourceKind": "svg",
       "sourceSvgSha256": "1728ADE91D8F6B21E93B098A96FDE8494E2033BBBFE2799A8B2FD0F70F57EBAB"
     },
     "敌人-终结者T800上半身完整mc": {
@@ -3424,6 +3788,7 @@
       "nativeHeight": 45.7,
       "unitHeight": 175,
       "inGameHeight": 45.7,
+      "sourceKind": "svg",
       "sourceSvgSha256": "59E449EA989794143668ED3A94B3D9A2D6CD9E0AF2F404DB08A56DB2D60C44FE"
     },
     "敌人-重盾骑士": {
@@ -3440,6 +3805,7 @@
       "nativeHeight": 183.9,
       "unitHeight": 175,
       "inGameHeight": 183.9,
+      "sourceKind": "svg",
       "sourceSvgSha256": "37DBEF14007D86F00456820C3089FCD4C2009EFAAE0981F246AD9F10A6520FB5"
     },
     "敌人-重弓骑士": {
@@ -3456,6 +3822,7 @@
       "nativeHeight": 251.1,
       "unitHeight": 175,
       "inGameHeight": 251.1,
+      "sourceKind": "svg",
       "sourceSvgSha256": "6285121EE1E3ECB2075AA3CE36681B8538C321A661D840F87203E05ED1A76241"
     },
     "敌人-重剑骑士": {
@@ -3472,6 +3839,7 @@
       "nativeHeight": 228.8,
       "unitHeight": 175,
       "inGameHeight": 228.8,
+      "sourceKind": "svg",
       "sourceSvgSha256": "1C09D7B49278E80298788B51371878FA54F46248149DD1193868B7A5EB059E70"
     },
     "敌人-重型改造僵尸": {
@@ -3488,7 +3856,25 @@
       "nativeHeight": 225.9,
       "unitHeight": 185,
       "inGameHeight": 237.2,
+      "sourceKind": "svg",
       "sourceSvgSha256": "A5EBBFE0CA221745613C1D36331CC1E5EF32BA6CD7E98C4EDD5BB1F8B64BB510"
+    },
+    "敌人-重装拾荒者": {
+      "portraitRef": "敌人-重装拾荒者",
+      "url": "assets/enemy-fullbody/sprites/149195c45e60ae5d74320af2.png",
+      "width": 197,
+      "height": 384,
+      "bytes": 74582,
+      "sha256": "149195C45E60AE5D74320AF2C36490D671D47016740055D0C9445667CB58CF19",
+      "footAnchorX": 0.5493,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 83.5,
+      "nativeHeight": 152.5,
+      "unitHeight": 175,
+      "inGameHeight": 152.5,
+      "sourceKind": "swf-png",
+      "sourceSvgSha256": "76894B723E45B8C84A19291CCF5F13C8FA12C0C9776FC7902DD0D9FE4470AB53"
     },
     "敌人-A兵团改造人": {
       "portraitRef": "敌人-A兵团改造人",
@@ -3504,6 +3890,7 @@
       "nativeHeight": 159.1,
       "unitHeight": 175,
       "inGameHeight": 159.1,
+      "sourceKind": "svg",
       "sourceSvgSha256": "5B5AC767A01C71C0BC273B4286AC78CF9011E8649BF981DCCBD0D034F04B2121"
     },
     "敌人-ArmsArchai": {
@@ -3520,6 +3907,7 @@
       "nativeHeight": 141,
       "unitHeight": 180,
       "inGameHeight": 143.8,
+      "sourceKind": "svg",
       "sourceSvgSha256": "321245A491B670DB1B1D49A8EAB76AF08F556DF27B5566CD5049854DB74A01F0"
     },
     "敌人-ArmsArius": {
@@ -3536,6 +3924,7 @@
       "nativeHeight": 162.3,
       "unitHeight": 180,
       "inGameHeight": 165.5,
+      "sourceKind": "svg",
       "sourceSvgSha256": "407AD398C82A9C2D92FB7A51FD3A21296250D01ECDD46BB780C81904BB27D484"
     },
     "敌人-ArmsArius素体": {
@@ -3552,6 +3941,7 @@
       "nativeHeight": 160.6,
       "unitHeight": 180,
       "inGameHeight": 163.8,
+      "sourceKind": "svg",
       "sourceSvgSha256": "56DAAE9D8F00B86AC7DB149B137759322F9540230BD54296C9AC654A255859DE"
     },
     "敌人-ArmsMalakim": {
@@ -3568,6 +3958,7 @@
       "nativeHeight": 194.9,
       "unitHeight": 180,
       "inGameHeight": 198.8,
+      "sourceKind": "svg",
       "sourceSvgSha256": "F0DD9DE47D1FFF1A2041014D4F7F6BE6A852537E56B88FCD33444AED68698C2A"
     },
     "敌人-boss大僵尸": {
@@ -3584,6 +3975,7 @@
       "nativeHeight": 225.2,
       "unitHeight": 185,
       "inGameHeight": 236.5,
+      "sourceKind": "svg",
       "sourceSvgSha256": "74AA6D12031C6EDEA82253FD7AE3AA1BAB2845B8B3BDEB08D42D916D610BEC8B"
     },
     "敌人-CF6变身光头保安": {
@@ -3600,6 +3992,7 @@
       "nativeHeight": 152.9,
       "unitHeight": 175,
       "inGameHeight": 173.4,
+      "sourceKind": "svg",
       "sourceSvgSha256": "B4BD13E3D74C4414E8766B1C3AA5F6A244B847949350621276C47DC111EDDD80"
     },
     "敌人-CF6持盾特种兵": {
@@ -3616,7 +4009,42 @@
       "nativeHeight": 133.9,
       "unitHeight": 175,
       "inGameHeight": 147.5,
+      "sourceKind": "svg",
       "sourceSvgSha256": "0D8B2C9A333DE2DDA99AD2714293137004927A3F97BAAAA69D9F1E7F760FEC99"
+    },
+    "敌人-CF6持盾特种教官": {
+      "portraitRef": "敌人-CF6持盾特种教官",
+      "url": "assets/enemy-fullbody/sprites/bc59d07852edf4fff3563093.png",
+      "width": 263,
+      "height": 384,
+      "bytes": 77596,
+      "sha256": "BC59D07852EDF4FFF3563093CAE40F99756A7602C6628860816FA8C281543622",
+      "footAnchorX": 0.2967,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 93.1,
+      "nativeHeight": 133.9,
+      "unitHeight": 175,
+      "inGameHeight": 147.5,
+      "sourceKind": "swf-png",
+      "sourceSvgSha256": "E4E4443248D4A89CB1D8D17BD38D0DA5765C4BB421CDDF2C1BEB5CB7183D5488"
+    },
+    "敌人-CF6持盾特种精英": {
+      "portraitRef": "敌人-CF6持盾特种精英",
+      "url": "assets/enemy-fullbody/sprites/4b2409cd7925183604e2b392.png",
+      "width": 263,
+      "height": 384,
+      "bytes": 75738,
+      "sha256": "4B2409CD7925183604E2B3926D8498FA2000B7FF35CE1B517AC82DABB77A521E",
+      "footAnchorX": 0.2967,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 93.1,
+      "nativeHeight": 133.9,
+      "unitHeight": 175,
+      "inGameHeight": 147.5,
+      "sourceKind": "swf-png",
+      "sourceSvgSha256": "E86B727BE294AC565EAEC12DCD35609D046C366E6890BAC1F489475AA8444BAC"
     },
     "敌人-CF6大刀机器人": {
       "portraitRef": "敌人-CF6大刀机器人",
@@ -3632,6 +4060,7 @@
       "nativeHeight": 241.6,
       "unitHeight": 185,
       "inGameHeight": 253.7,
+      "sourceKind": "svg",
       "sourceSvgSha256": "CEA26A9224A51DB6638D237D81B6F94A61971669D6A75E3ACC8E380E4B478672"
     },
     "敌人-CF6大头机器人": {
@@ -3648,6 +4077,7 @@
       "nativeHeight": 167.3,
       "unitHeight": 185,
       "inGameHeight": 175.7,
+      "sourceKind": "svg",
       "sourceSvgSha256": "3F0500D86274071B57AA6ACB63AE24A1B273832C69398FEDFCB21241A1FDDAB7"
     },
     "敌人-CF6光头保安": {
@@ -3664,6 +4094,7 @@
       "nativeHeight": 152.9,
       "unitHeight": 175,
       "inGameHeight": 173.4,
+      "sourceKind": "svg",
       "sourceSvgSha256": "B1673C9F3744643A38282A6D09A9350CD0E6BE9EAAB12695F49C45B0C57DDA83"
     },
     "敌人-CF6老头机器人": {
@@ -3680,6 +4111,7 @@
       "nativeHeight": 173.4,
       "unitHeight": 190,
       "inGameHeight": 187.3,
+      "sourceKind": "svg",
       "sourceSvgSha256": "F6D7A51BDE065A2D0C32C739C4243F8BE2B692195BBDC0EA0E0DD27AABF8B5ED"
     },
     "敌人-CF6老头人形": {
@@ -3696,6 +4128,7 @@
       "nativeHeight": 173.4,
       "unitHeight": 180,
       "inGameHeight": 176.9,
+      "sourceKind": "svg",
       "sourceSvgSha256": "5FDA50C7662FCCA4868204AE978AA10D885A2226CB5ACBDA20246D4102D7B28B"
     },
     "敌人-CF6蛮蛮": {
@@ -3712,6 +4145,7 @@
       "nativeHeight": 220.9,
       "unitHeight": 185,
       "inGameHeight": 231.9,
+      "sourceKind": "svg",
       "sourceSvgSha256": "18F2462DDF27E7F5BE034FBD3C2480C30DECBC222B9DF9EF577F73C13C2765C2"
     },
     "敌人-CF6女僵尸": {
@@ -3728,6 +4162,7 @@
       "nativeHeight": 125.1,
       "unitHeight": 175,
       "inGameHeight": 147,
+      "sourceKind": "svg",
       "sourceSvgSha256": "D516D8C672408574911631792262DF4ED56F23B6C5ABDB467C4183F7132142AB"
     },
     "敌人-CF6普通男僵尸": {
@@ -3744,6 +4179,7 @@
       "nativeHeight": 126.2,
       "unitHeight": 175,
       "inGameHeight": 145.7,
+      "sourceKind": "svg",
       "sourceSvgSha256": "F7E36ACA776D666B93B22E6D76D734FC30E4F0EC0303CFE580FAC4B447C3A7C0"
     },
     "敌人-CF6特种兵": {
@@ -3760,7 +4196,42 @@
       "nativeHeight": 133.9,
       "unitHeight": 175,
       "inGameHeight": 147.5,
+      "sourceKind": "svg",
       "sourceSvgSha256": "4BA565120B4CEEEF302DE06B125E36B2C6BA8EA000705D91CBFCC1257B4CE216"
+    },
+    "敌人-CF6特种教官": {
+      "portraitRef": "敌人-CF6特种教官",
+      "url": "assets/enemy-fullbody/sprites/459aa53c6277996e8fa25149.png",
+      "width": 263,
+      "height": 384,
+      "bytes": 77145,
+      "sha256": "459AA53C6277996E8FA2514942999EB6492AFDE7DF746F4A57E48841CBE881C2",
+      "footAnchorX": 0.2967,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 93.1,
+      "nativeHeight": 133.9,
+      "unitHeight": 175,
+      "inGameHeight": 147.5,
+      "sourceKind": "swf-png",
+      "sourceSvgSha256": "DDC53E3867125C643023B57F803F79BB3B6F826093E589EFAD5795F489B59C9B"
+    },
+    "敌人-CF6特种精英": {
+      "portraitRef": "敌人-CF6特种精英",
+      "url": "assets/enemy-fullbody/sprites/804937a0ddf1bd16284edf88.png",
+      "width": 263,
+      "height": 384,
+      "bytes": 74841,
+      "sha256": "804937A0DDF1BD16284EDF88B9439C02C6115FB377EC5513791048E68D7AF9C4",
+      "footAnchorX": 0.2967,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 93.1,
+      "nativeHeight": 133.9,
+      "unitHeight": 175,
+      "inGameHeight": 147.5,
+      "sourceKind": "swf-png",
+      "sourceSvgSha256": "441E6059CD4B9298A818DE4625725F4C0A285D99808CC21F78695BF845509523"
     },
     "敌人-CF6Wings": {
       "portraitRef": "敌人-CF6Wings",
@@ -3776,22 +4247,24 @@
       "nativeHeight": 144.8,
       "unitHeight": 190,
       "inGameHeight": 175.1,
+      "sourceKind": "svg",
       "sourceSvgSha256": "4EE1A39560DC79D68E8265C1C5ACDCCC119E55ACE6B0B0A9E30A386DB45891CD"
     },
     "敌人-Codex黑仔": {
       "portraitRef": "敌人-Codex黑仔",
-      "url": "assets/enemy-fullbody/sprites/1b9d7d9731adfe2cb42992c9.png",
-      "width": 92,
-      "height": 90,
-      "bytes": 6879,
-      "sha256": "1B9D7D9731ADFE2CB42992C99F1B6A838697C2482660ED7DBAD998C3B9BF0A1E",
-      "footAnchorX": 0.4781,
+      "url": "assets/enemy-fullbody/sprites/023c475188363514c8e2ad80.png",
+      "width": 227,
+      "height": 384,
+      "bytes": 56888,
+      "sha256": "023C475188363514C8E2AD80B55F2F21F84FE430460D510553C4EFDCB9DB1C99",
+      "footAnchorX": 0.3728,
       "footAnchorY": 1,
       "facing": "right",
       "nativeWidth": 91,
       "nativeHeight": 155.8,
       "unitHeight": 175,
       "inGameHeight": 155.8,
+      "sourceKind": "svg",
       "sourceSvgSha256": "71B05395461CDD12127E289AE68EA651C2989E35D701702496F6CF6FBB44F7D4"
     },
     "敌人-dude": {
@@ -3808,6 +4281,7 @@
       "nativeHeight": 215.2,
       "unitHeight": 175,
       "inGameHeight": 215.2,
+      "sourceKind": "svg",
       "sourceSvgSha256": "028A980EF0F6A9A1DA44C865BC2B918011AC4108BB306B04DBA90BDE4791576A"
     },
     "敌人-EXUSIAI素体": {
@@ -3824,6 +4298,7 @@
       "nativeHeight": 166.4,
       "unitHeight": 180,
       "inGameHeight": 169.7,
+      "sourceKind": "svg",
       "sourceSvgSha256": "870C3747F89C452CF22E180566688A5E9BA7B9F382DCFA3376EACC423B73D4BD"
     },
     "敌人-EXUSIAI突击型": {
@@ -3840,6 +4315,7 @@
       "nativeHeight": 169.5,
       "unitHeight": 180,
       "inGameHeight": 172.9,
+      "sourceKind": "svg",
       "sourceSvgSha256": "D7A517E523217D889D30468098CE2BF01CDB9BF9CCB44A9449616A5DBEF3A6DB"
     },
     "敌人-EXUSIAI支援型": {
@@ -3856,6 +4332,7 @@
       "nativeHeight": 189.4,
       "unitHeight": 180,
       "inGameHeight": 193.2,
+      "sourceKind": "svg",
       "sourceSvgSha256": "E0741E7FE91721EF9805A94809AD7D4E1B6F67CC0EA0E07EE53E4BA82D5653B4"
     },
     "敌人-EXUSIAI指挥官": {
@@ -3872,6 +4349,7 @@
       "nativeHeight": 189.4,
       "unitHeight": 180,
       "inGameHeight": 193.2,
+      "sourceKind": "svg",
       "sourceSvgSha256": "580FF19FC1A233885EA2156822B93BF8ADB39C4D8624B8F2930D6F13647ED011"
     },
     "敌人-Gazer": {
@@ -3888,6 +4366,7 @@
       "nativeHeight": 163.2,
       "unitHeight": 180,
       "inGameHeight": 166.5,
+      "sourceKind": "svg",
       "sourceSvgSha256": "E939C7C90F70815246C75E65CD4749F786748281BF164F7A38478079E1BDB2E0"
     },
     "敌人-Itinerant": {
@@ -3904,6 +4383,7 @@
       "nativeHeight": 187.5,
       "unitHeight": 175,
       "inGameHeight": 187.5,
+      "sourceKind": "svg",
       "sourceSvgSha256": "F9C11101D80C9C746326643C0BE1EEE942945E6059E432EE588C6594FCC4C25F"
     },
     "敌人-Lady": {
@@ -3920,6 +4400,7 @@
       "nativeHeight": 164.6,
       "unitHeight": 175,
       "inGameHeight": 164.6,
+      "sourceKind": "svg",
       "sourceSvgSha256": "92E38244D7569A1B21419958A8BD848CFE679DC9C75E56D63B40720F8C6E68E5"
     },
     "敌人-Surveyor": {
@@ -3936,6 +4417,7 @@
       "nativeHeight": 306.5,
       "unitHeight": 180,
       "inGameHeight": 312.6,
+      "sourceKind": "svg",
       "sourceSvgSha256": "6BDB3C637A2CCFCD979DE56854601BDE888BAB12A8629283C383C16183BA15E8"
     },
     "敌人-Tomboy": {
@@ -3952,7 +4434,1448 @@
       "nativeHeight": 157.9,
       "unitHeight": 175,
       "inGameHeight": 157.9,
+      "sourceKind": "svg",
       "sourceSvgSha256": "6F976E431DBF6F75F6C347918D6F619E00383A4624F86C204C62DA0A93381274"
+    },
+    "主角-尾上世莉架": {
+      "portraitRef": "主角-尾上世莉架",
+      "url": "assets/enemy-fullbody/sprites/6dbce53a42ef4f5fce3caab4.png",
+      "width": 210,
+      "height": 382,
+      "bytes": 33059,
+      "sha256": "6DBCE53A42EF4F5FCE3CAAB41D559CE35DB5E748A37D269AD22141C986E063A5",
+      "footAnchorX": 0.3744,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 84.2,
+      "nativeHeight": 151.2,
+      "unitHeight": 157,
+      "inGameHeight": 134.6,
+      "sourceKind": "swf-png",
+      "sourceSvgSha256": "E79882872599C4C1680A4178651B362AB96CABC8F8E3395A7992C76AF65B733F"
+    },
+    "主角-文天": {
+      "portraitRef": "主角-文天",
+      "url": "assets/enemy-fullbody/sprites/5e65acecfcc2bee79dd5983b.png",
+      "width": 219,
+      "height": 384,
+      "bytes": 90704,
+      "sha256": "5E65ACECFCC2BEE79DD5983B988C0C75ADCD7D9D95554CCCC63E7D608A9FFB03",
+      "footAnchorX": 0.3884,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 87.4,
+      "nativeHeight": 149.4,
+      "unitHeight": 172,
+      "inGameHeight": 146.4,
+      "sourceKind": "swf-png",
+      "sourceSvgSha256": "717B7165C947D0FA02F3AA3109F7A356973A7EE70905C2C28E6B831D1C652ACF"
+    }
+  },
+  "unitEntries": {
+    "彩蛋.虎妙.友军": {
+      "unitKey": "彩蛋.虎妙.友军",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/2b6ace8f7e2880b17de42f56.png",
+      "width": 173,
+      "height": 384,
+      "bytes": 60992,
+      "sha256": "2B6ACE8F7E2880B17DE42F56C600383B444495F2AAB466696BFE9C11B5A0B935",
+      "footAnchorX": 0.562,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 65.4,
+      "nativeHeight": 145.19,
+      "unitHeight": 155,
+      "inGameHeight": 127.8,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "5E403BEAB6123CD2A3976D0669C4742FC0605892DE1E3EF02601FBFCA9649760"
+    },
+    "彩蛋.漆黑噤默": {
+      "unitKey": "彩蛋.漆黑噤默",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/1fb10050b1fcfbfa03a713d5.png",
+      "width": 384,
+      "height": 303,
+      "bytes": 67174,
+      "sha256": "1FB10050B1FCFBFA03A713D51195689E9DDEB6C9DFEDF35CA99DA95EAD44CB38",
+      "footAnchorX": 0.4122,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 184,
+      "nativeHeight": 145.19,
+      "unitHeight": 176,
+      "inGameHeight": 145.2,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "CC3DDE227B98D077CEE831DFECBFDC9FDC18CC7AFD8B583507DBD12DE17A3120"
+    },
+    "彩蛋.奇美拉.III型": {
+      "unitKey": "彩蛋.奇美拉.III型",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/0dc6b8185e2fe91eb62b2591.png",
+      "width": 384,
+      "height": 342,
+      "bytes": 140061,
+      "sha256": "0DC6B8185E2FE91EB62B2591787240AB57A108B6A8B6E5548438FCDC95C7F147",
+      "footAnchorX": 0.4077,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 163,
+      "nativeHeight": 145.19,
+      "unitHeight": 200,
+      "inGameHeight": 165.5,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "48622B260CEBD1A70EB689B1E05907EF126AC72DA58D6EA01C11C601D784DD00"
+    },
+    "彩蛋.奇美拉.IV型": {
+      "unitKey": "彩蛋.奇美拉.IV型",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/d9f36df8abd472087d31a412.png",
+      "width": 384,
+      "height": 340,
+      "bytes": 140216,
+      "sha256": "D9F36DF8ABD472087D31A4127AF1A70DF37055FF24A49345819248C9FC8FBE70",
+      "footAnchorX": 0.4054,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 164,
+      "nativeHeight": 145.19,
+      "unitHeight": 200,
+      "inGameHeight": 165.5,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "49A85119967A04FC0DD84EE6237F8DDF0C28230AFCC970B9F5BB8AA4F6A27104"
+    },
+    "彩蛋.远古流年.友军": {
+      "unitKey": "彩蛋.远古流年.友军",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/0def575e833f49724fd39526.png",
+      "width": 384,
+      "height": 343,
+      "bytes": 176024,
+      "sha256": "0DEF575E833F49724FD395265D5C525F13F09085076374D8B5ED96C1C5D9252E",
+      "footAnchorX": 0.4127,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 162.5,
+      "nativeHeight": 145.19,
+      "unitHeight": 200,
+      "inGameHeight": 165.5,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "4F935B16BAF242CB5FD5FDC2C9B19ED8DF7A7199A54C98FA1732A63D8CBCA3FC"
+    },
+    "彩蛋.杂交熊.I型": {
+      "unitKey": "彩蛋.杂交熊.I型",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/47419d29f032a7d2be3b0124.png",
+      "width": 237,
+      "height": 384,
+      "bytes": 68727,
+      "sha256": "47419D29F032A7D2BE3B0124122F399F58DB633F30EDDBBFAA5C9B7B0134FA7A",
+      "footAnchorX": 0.4808,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 89.6,
+      "nativeHeight": 145.19,
+      "unitHeight": 200,
+      "inGameHeight": 165.5,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "E8B2297BF4088A75E1B0CF5E9E95ADFE786CB17DD7727C6C30E9486152179015"
+    },
+    "彩蛋.杂交熊.II型.绯红女皇": {
+      "unitKey": "彩蛋.杂交熊.II型.绯红女皇",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/bb4e1fa7c7e590719a97a90e.png",
+      "width": 239,
+      "height": 384,
+      "bytes": 59020,
+      "sha256": "BB4E1FA7C7E590719A97A90E992F4F94F3FDF9F7FB71202E85D2D323143A49A9",
+      "footAnchorX": 0.5622,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 90.4,
+      "nativeHeight": 145.19,
+      "unitHeight": 200,
+      "inGameHeight": 165.5,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "E2EEFEFB5F181755D913B7BBB82B9ECDE6E16584E1929CD8C4B2D1AB3B5DA498"
+    },
+    "彩蛋.杂交熊.II型.武神之刃": {
+      "unitKey": "彩蛋.杂交熊.II型.武神之刃",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/596c0f74e77d50edd3ed4194.png",
+      "width": 224,
+      "height": 384,
+      "bytes": 54678,
+      "sha256": "596C0F74E77D50EDD3ED4194030D66C11350CBAAE0F199FD55B26EEE8D4D052C",
+      "footAnchorX": 0.4006,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 84.7,
+      "nativeHeight": 145.19,
+      "unitHeight": 200,
+      "inGameHeight": 165.5,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "4AF788F2FBF829EDC11A6617BF7AD7BD0F4A8D1DC9539B15E63BB9B36786DB32"
+    },
+    "彩蛋.BYD小F.NPC": {
+      "unitKey": "彩蛋.BYD小F.NPC",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/cadeeb86259189a93585c0de.png",
+      "width": 130,
+      "height": 384,
+      "bytes": 55096,
+      "sha256": "CADEEB86259189A93585C0DEF3CB81FBA73BBF95F69181D7A4BB89D32AC355CC",
+      "footAnchorX": 0.4382,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 49.2,
+      "nativeHeight": 145.19,
+      "unitHeight": 145,
+      "inGameHeight": 119.1,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "EDEEC6D234A1BACED1FBB5F75B9E134207B31ED37B3B3483BF49149580FBAF48"
+    },
+    "大学.警备队.男M4A1": {
+      "unitKey": "大学.警备队.男M4A1",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/1bf23caacac6081b931504d1.png",
+      "width": 364,
+      "height": 384,
+      "bytes": 62547,
+      "sha256": "1BF23CAACAC6081B931504D1EC49C723E70B81C93BEA37C30481D383421CC6D0",
+      "footAnchorX": 0.2055,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 137.6,
+      "nativeHeight": 145.19,
+      "unitHeight": 175,
+      "inGameHeight": 145.2,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "0F8B7AAF48458CAC403B6443303497BD10A61A3E659D2D38931B4C5DCDB2B697"
+    },
+    "大学.警备队.女AUG": {
+      "unitKey": "大学.警备队.女AUG",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/8f8245445aa670d8559abf39.png",
+      "width": 308,
+      "height": 384,
+      "bytes": 66485,
+      "sha256": "8F8245445AA670D8559ABF3925DAA144BD75A33B825AE00944F7D303EE1D9334",
+      "footAnchorX": 0.247,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 116.5,
+      "nativeHeight": 145.19,
+      "unitHeight": 175,
+      "inGameHeight": 145.2,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "03EED33C7915D3FF1D50BCA50F7D9532BA6AD0322EBADE8ABBA92AA5A766EF16"
+    },
+    "盗贼.男.匕首": {
+      "unitKey": "盗贼.男.匕首",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/78aa50ae96138d12e4f4f7e6.png",
+      "width": 136,
+      "height": 384,
+      "bytes": 64259,
+      "sha256": "78AA50AE96138D12E4F4F7E63E426EC93E9437E32DEC3856BFBB5B83DB319DEE",
+      "footAnchorX": 0.4728,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 51.4,
+      "nativeHeight": 145.19,
+      "unitHeight": 175,
+      "inGameHeight": 145.2,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "BCA338112D76B4589E53813B8A31FD678C8DCE64B1208B44B18E06C3F73A421A"
+    },
+    "盗贼.男.疯狗刀": {
+      "unitKey": "盗贼.男.疯狗刀",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/4728409f46ced02719aaf576.png",
+      "width": 151,
+      "height": 384,
+      "bytes": 69888,
+      "sha256": "4728409F46CED02719AAF576DB78CBE69D1AC2B35386FB699FEC11DC42ABC72E",
+      "footAnchorX": 0.4847,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 57.1,
+      "nativeHeight": 145.19,
+      "unitHeight": 175,
+      "inGameHeight": 145.2,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "C3D22E3E96D2A48B1A8482C2CD86EE6057EC27ABE81F15E680C5AEF405008317"
+    },
+    "盗贼.男.雷明登870": {
+      "unitKey": "盗贼.男.雷明登870",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/20b9855710ca5ecf1f7fbd50.png",
+      "width": 354,
+      "height": 384,
+      "bytes": 69752,
+      "sha256": "20B9855710CA5ECF1F7FBD50C2202898ACBBC976712596D5B3F5B66726618A75",
+      "footAnchorX": 0.2,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 133.8,
+      "nativeHeight": 145.19,
+      "unitHeight": 175,
+      "inGameHeight": 145.2,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "07324A9C8ECDB07444F08CE687DF14A0CA7C15DB3AB3C747D86E72B567AEB683"
+    },
+    "盗贼.男.双管猎枪": {
+      "unitKey": "盗贼.男.双管猎枪",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/8ad031f5509f49cb774fa989.png",
+      "width": 300,
+      "height": 384,
+      "bytes": 67689,
+      "sha256": "8AD031F5509F49CB774FA989B8A8AC5167B157253E4B8F545503090C48BD0DDD",
+      "footAnchorX": 0.2,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 113.4,
+      "nativeHeight": 145.19,
+      "unitHeight": 175,
+      "inGameHeight": 145.2,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "9C8DEE50F5901210DE353A45A6F1942F996B060F36B8300F800D2BC047DC5DE8"
+    },
+    "盗贼.男.徒手墨镜": {
+      "unitKey": "盗贼.男.徒手墨镜",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/716001a7e3df2bb08b6f8425.png",
+      "width": 131,
+      "height": 384,
+      "bytes": 58864,
+      "sha256": "716001A7E3DF2BB08B6F8425F3B1B05CF31F3FB743CD8063C0A0A6406B705345",
+      "footAnchorX": 0.4419,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 49.5,
+      "nativeHeight": 145.19,
+      "unitHeight": 180,
+      "inGameHeight": 148.1,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "772FADDBCE9BEBBCBD24F86DF8FF07C460C441022E743CB31920F4D0B5DB3E04"
+    },
+    "盗贼.男.M1911配M9": {
+      "unitKey": "盗贼.男.M1911配M9",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/ffe339d6d4a408939156f9fa.png",
+      "width": 288,
+      "height": 384,
+      "bytes": 71496,
+      "sha256": "FFE339D6D4A408939156F9FAC6FA2DC8A1F52CF0A9B25E8FEEC1178203519986",
+      "footAnchorX": 0.2,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 108.9,
+      "nativeHeight": 145.19,
+      "unitHeight": 183,
+      "inGameHeight": 151,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "47F214E7D0F9B60216C40F527DD6ACC0A781EA90F37EE775553C774EFF38337C"
+    },
+    "盗贼.男.MP5PDW": {
+      "unitKey": "盗贼.男.MP5PDW",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/72791bfdfccd8158683143ff.png",
+      "width": 255,
+      "height": 384,
+      "bytes": 66996,
+      "sha256": "72791BFDFCCD8158683143FFA6BF200C844A63EB2D3A0641BF5D6480BD7BFB1B",
+      "footAnchorX": 0.2061,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 96.4,
+      "nativeHeight": 145.19,
+      "unitHeight": 175,
+      "inGameHeight": 145.2,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "4130B7BF23DD61452F320FD96B4D7B916393BF770ED62B9619F3925F05638D69"
+    },
+    "盗贼.男.UZI": {
+      "unitKey": "盗贼.男.UZI",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/dba3065585014bf8d3488e83.png",
+      "width": 243,
+      "height": 384,
+      "bytes": 65821,
+      "sha256": "DBA3065585014BF8D3488E83506433D7F7DDC7B6ACA4EF4DB0FCD3B63F630021",
+      "footAnchorX": 0.2166,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 91.9,
+      "nativeHeight": 145.19,
+      "unitHeight": 155,
+      "inGameHeight": 127.8,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "5E8E058913769E558D1D437BE6930D272BC40733A83B968DEE2443F605A48E48"
+    },
+    "盗贼.男桩子": {
+      "unitKey": "盗贼.男桩子",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/8bb5fa6f5cfd407069baa73d.png",
+      "width": 120,
+      "height": 384,
+      "bytes": 61465,
+      "sha256": "8BB5FA6F5CFD407069BAA73D6DE1E7EAED4EA9A11D3F1E1A18B6144ADE42D2CF",
+      "footAnchorX": 0.423,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 45.4,
+      "nativeHeight": 145.19,
+      "unitHeight": 175,
+      "inGameHeight": 145.2,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "7D21C22E8143B79F5CEB8AA7DBAD57B4608F558370BCB81A0E2379C6610AD10D"
+    },
+    "盗贼.女.雷明登870": {
+      "unitKey": "盗贼.女.雷明登870",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/74cb3e7e6d2966a8d49430ef.png",
+      "width": 330,
+      "height": 384,
+      "bytes": 64038,
+      "sha256": "74CB3E7E6D2966A8D49430EF305BF541AC3CEEE9E368DC5111B611BD555722EE",
+      "footAnchorX": 0.2,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 124.8,
+      "nativeHeight": 145.19,
+      "unitHeight": 165,
+      "inGameHeight": 136.5,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "FBD77447C0F423DB0E99AB537D55052C92A44923C099C899156970D6A89C1FDC"
+    },
+    "盗贼.女.双持毛瑟": {
+      "unitKey": "盗贼.女.双持毛瑟",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/bf20d1578723e167cd3f7a4a.png",
+      "width": 312,
+      "height": 384,
+      "bytes": 68487,
+      "sha256": "BF20D1578723E167CD3F7A4AF1DC856B31B775055EE649BFADE57136551E6395",
+      "footAnchorX": 0.2,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 118,
+      "nativeHeight": 145.19,
+      "unitHeight": 165,
+      "inGameHeight": 136.5,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "759386C62A38BDAB9C59824CFD1516DEF0B4AEDE0AAC680405586068899E7510"
+    },
+    "盗贼.女.Glock18配匕首": {
+      "unitKey": "盗贼.女.Glock18配匕首",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/d11c19fcddcc9f8b629dc693.png",
+      "width": 242,
+      "height": 384,
+      "bytes": 67197,
+      "sha256": "D11C19FCDDCC9F8B629DC693E38E916E2A3AA5DD30EE7BF915C97967756CCE6E",
+      "footAnchorX": 0.2251,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 91.5,
+      "nativeHeight": 145.19,
+      "unitHeight": 165,
+      "inGameHeight": 136.5,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "2147B64B9BAB95E73D1524B5B4DBF042A9ED4886178A98191C28CD90E06614C6"
+    },
+    "盗贼.女.Glock18配大剑": {
+      "unitKey": "盗贼.女.Glock18配大剑",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/95cb92659ab1ab7c67fdad93.png",
+      "width": 325,
+      "height": 384,
+      "bytes": 79696,
+      "sha256": "95CB92659AB1AB7C67FDAD93EB8FBE8B7A9D36BEEC8FA51CC0BF917DCA83A1D1",
+      "footAnchorX": 0.4236,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 122.9,
+      "nativeHeight": 145.19,
+      "unitHeight": 165,
+      "inGameHeight": 136.5,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "C89E1711C4A4C8F49DD4D2B6B1295D2999997FA408BD2AE6DF0AEACBDE17EDAB"
+    },
+    "盗贼.女.UZI配短斧": {
+      "unitKey": "盗贼.女.UZI配短斧",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/1e7a0d00acc2e07f7768511c.png",
+      "width": 255,
+      "height": 384,
+      "bytes": 73256,
+      "sha256": "1E7A0D00ACC2E07F7768511CB538A8D7B354B1C3A51E3B832AB9045DA14368FA",
+      "footAnchorX": 0.2042,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 96.4,
+      "nativeHeight": 145.19,
+      "unitHeight": 160,
+      "inGameHeight": 132.1,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "FAFFA40E0C7C185ABAC14DA592E8CFD1FD1E2A6E7108B6CBA9358FB4702EC0AC"
+    },
+    "盗贼.女.UZI配水管": {
+      "unitKey": "盗贼.女.UZI配水管",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/23d9dc16b8c2279debfce2c4.png",
+      "width": 259,
+      "height": 384,
+      "bytes": 73656,
+      "sha256": "23D9DC16B8C2279DEBFCE2C463114807E46CBBCD86AC7214C88B659FE660C306",
+      "footAnchorX": 0.2697,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 97.9,
+      "nativeHeight": 145.19,
+      "unitHeight": 170,
+      "inGameHeight": 140.8,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "E1AEB253178106AFD079236CBCE8E59F5ABFD6CB003DDD0754000FC7972D096C"
+    },
+    "盗贼.女桩子": {
+      "unitKey": "盗贼.女桩子",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/0d9be964ac9bf94a4d588de7.png",
+      "width": 128,
+      "height": 384,
+      "bytes": 52550,
+      "sha256": "0D9BE964AC9BF94A4D588DE7E5AA77A9FC0F20200A7B7B8F69DEB54A61E678F0",
+      "footAnchorX": 0.416,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 48.4,
+      "nativeHeight": 145.19,
+      "unitHeight": 165,
+      "inGameHeight": 136.5,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "139B14588D28707BBC24152A57BDD5807EFD956ED119E974A5FE896383F8199D"
+    },
+    "黑铁会.黑铁斥候": {
+      "unitKey": "黑铁会.黑铁斥候",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/a96911b39dc054e05b64f4f1.png",
+      "width": 382,
+      "height": 384,
+      "bytes": 72883,
+      "sha256": "A96911B39DC054E05B64F4F1C2D65E55787B791AD0F78363CFB85668A55F3BEB",
+      "footAnchorX": 0.8,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 144.4,
+      "nativeHeight": 145.19,
+      "unitHeight": 190,
+      "inGameHeight": 156.8,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "CBD846EE2A2AEA9377C44B5DF3917FF52B1168C093CACA3FC172B858D1A7A51E"
+    },
+    "黑铁会.黑铁刀斧手": {
+      "unitKey": "黑铁会.黑铁刀斧手",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/ee62308be08e3aaf9d6fb048.png",
+      "width": 322,
+      "height": 384,
+      "bytes": 76276,
+      "sha256": "EE62308BE08E3AAF9D6FB048584E39F04D73ECC9D83EB9CACCB98B800A160C44",
+      "footAnchorX": 0.8,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 121.7,
+      "nativeHeight": 145.19,
+      "unitHeight": 190,
+      "inGameHeight": 156.8,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "A163410E14776B0ADB26FF8021990C5057B142B67C502B3E6CBC6FAB4ACBF522"
+    },
+    "黑铁会.黑铁禁卫": {
+      "unitKey": "黑铁会.黑铁禁卫",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/7179caa3765dce8b407d78c4.png",
+      "width": 384,
+      "height": 382,
+      "bytes": 71554,
+      "sha256": "7179CAA3765DCE8B407D78C4D711A2CF9263A96F5C66349696BC3E533352FF2F",
+      "footAnchorX": 0.8,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 146,
+      "nativeHeight": 145.19,
+      "unitHeight": 175,
+      "inGameHeight": 145.2,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "1B4E527D59BEC8E3AA15048229260C1041AF14C16EBC1BAED5C8D5D6EE2DFE5D"
+    },
+    "黑铁会.黑铁莽汉": {
+      "unitKey": "黑铁会.黑铁莽汉",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/5e213af9b9ca6389b94d15d9.png",
+      "width": 384,
+      "height": 379,
+      "bytes": 70975,
+      "sha256": "5E213AF9B9CA6389B94D15D9BD48352FEA8C21E0B7D3A2C710BE00B81D89D6AC",
+      "footAnchorX": 0.8,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 147.1,
+      "nativeHeight": 145.19,
+      "unitHeight": 190,
+      "inGameHeight": 156.8,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "7B4B55B40ED733A8194F6FB5B346A7918A15F272AB6823BBDF114BDE444BD045"
+    },
+    "黑铁会.黑铁杀手": {
+      "unitKey": "黑铁会.黑铁杀手",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/a00b947b7485f35ab1b86344.png",
+      "width": 307,
+      "height": 384,
+      "bytes": 80533,
+      "sha256": "A00B947B7485F35AB1B863441F870CED8E048F6FF74621EB83577D745CAA5461",
+      "footAnchorX": 0.4244,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 116.1,
+      "nativeHeight": 145.19,
+      "unitHeight": 190,
+      "inGameHeight": 156.8,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "663F80685C3682E008CCB433A1A9B2E2B85DEAA62782DBC498B7E7DD9A17DA29"
+    },
+    "黑铁会.黑铁卫兵": {
+      "unitKey": "黑铁会.黑铁卫兵",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/195d087340c7d52e70c2dafc.png",
+      "width": 284,
+      "height": 384,
+      "bytes": 74324,
+      "sha256": "195D087340C7D52E70C2DAFCC5720EFB1BDF091831EC076C7E6B917A96F5C049",
+      "footAnchorX": 0.7236,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 107.4,
+      "nativeHeight": 145.19,
+      "unitHeight": 175,
+      "inGameHeight": 145.2,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "A690C6B166CA0B1F19FBC612505FEBABB8EDCC6E4E25D0C68BA1696CEFD3D38A"
+    },
+    "黑铁会.黑铁武者": {
+      "unitKey": "黑铁会.黑铁武者",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/9ef5bab9510eeabb6aa5ee07.png",
+      "width": 384,
+      "height": 367,
+      "bytes": 65887,
+      "sha256": "9EF5BAB9510EEABB6AA5EE076238CE3D7999BFB67D17094D3FC52778382B7FF9",
+      "footAnchorX": 0.8,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 151.9,
+      "nativeHeight": 145.19,
+      "unitHeight": 175,
+      "inGameHeight": 145.2,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "63466FD3049DC08C1D236B242A6D77D3A6FDF26164934DC885600C2C9EDA722B"
+    },
+    "黑铁会.黑铁众": {
+      "unitKey": "黑铁会.黑铁众",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/9742f00afc7ad897b85e9edb.png",
+      "width": 168,
+      "height": 384,
+      "bytes": 62836,
+      "sha256": "9742F00AFC7AD897B85E9EDB8302CB528F4F9C11934CA3FD2E17154CB1EBC813",
+      "footAnchorX": 0.4484,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 63.5,
+      "nativeHeight": 145.19,
+      "unitHeight": 175,
+      "inGameHeight": 145.2,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "68CD5A00A527A29325DE8DAF5936356EB553886A18B4FAF731E4A6D34968B88D"
+    },
+    "基地.同伴A": {
+      "unitKey": "基地.同伴A",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/ef324e20123fa115bc9406a3.png",
+      "width": 298,
+      "height": 384,
+      "bytes": 81823,
+      "sha256": "EF324E20123FA115BC9406A3F61CC99C12F1D2ABD0031DD9D47FC1788BD724A9",
+      "footAnchorX": 0.2,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 112.7,
+      "nativeHeight": 145.19,
+      "unitHeight": 170,
+      "inGameHeight": 140.8,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "28DB85A7F7DFE21FA21782C72B3EDEC03CA5B47987B6FA475B1C10C96F953216"
+    },
+    "基地.同伴B": {
+      "unitKey": "基地.同伴B",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/529ad40704afd886711ad04a.png",
+      "width": 382,
+      "height": 384,
+      "bytes": 93961,
+      "sha256": "529AD40704AFD886711AD04A5ED38342E76D21E68CEF81CE7ADF836C5FE71FF1",
+      "footAnchorX": 0.209,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 144.4,
+      "nativeHeight": 145.19,
+      "unitHeight": 180,
+      "inGameHeight": 148.1,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "0241043095767D092DE00F946F8D1E50351C4461F9BD025443FBB6655C1486B2"
+    },
+    "基地.ShopGirl.NPC": {
+      "unitKey": "基地.ShopGirl.NPC",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/dec132ddb991d30cc7556e91.png",
+      "width": 306,
+      "height": 384,
+      "bytes": 52158,
+      "sha256": "DEC132DDB991D30CC7556E91B50D308509594A48B476F437584DB3AF158FE6BC",
+      "footAnchorX": 0.2,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 115.7,
+      "nativeHeight": 145.19,
+      "unitHeight": 175,
+      "inGameHeight": 145.2,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "5C4FBEFD2EEDAEA4E93085A5E9334389718A2CE55903970F2E1E36C29640DD86"
+    },
+    "军阀.早期人形.兵头": {
+      "unitKey": "军阀.早期人形.兵头",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/6c20dd1886eede950cc90309.png",
+      "width": 353,
+      "height": 384,
+      "bytes": 65652,
+      "sha256": "6C20DD1886EEDE950CC903099334FED7A0C07CE6AB9B0C157E28087A034B6F77",
+      "footAnchorX": 0.2,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 133.5,
+      "nativeHeight": 145.19,
+      "unitHeight": 180,
+      "inGameHeight": 148.1,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "90DBF332AA848D03DEB8FE918C93336B6B83AAEC50397753A6F1198611C0A890"
+    },
+    "军阀.早期人形.弹药兵": {
+      "unitKey": "军阀.早期人形.弹药兵",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/1da5b0652e02874d2755d1ce.png",
+      "width": 347,
+      "height": 384,
+      "bytes": 69968,
+      "sha256": "1DA5B0652E02874D2755D1CE3DAA2B110C3FF999EE5D1535136EFF7FAE1F7686",
+      "footAnchorX": 0.2163,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 131.2,
+      "nativeHeight": 145.19,
+      "unitHeight": 180,
+      "inGameHeight": 148.1,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "B9819E21E853B1596D226F11CF3904EF1D0112DBC3861842BFFDD158F8114E61"
+    },
+    "军阀.早期人形.突击兵": {
+      "unitKey": "军阀.早期人形.突击兵",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/9203f2813342acb410110625.png",
+      "width": 345,
+      "height": 384,
+      "bytes": 63364,
+      "sha256": "9203F2813342ACB410110625365481F8C5A107C2CF6DB2F4AACD6B6BCFC49EFE",
+      "footAnchorX": 0.2,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 130.4,
+      "nativeHeight": 145.19,
+      "unitHeight": 180,
+      "inGameHeight": 148.1,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "5BAC3A99C73297A8EA4E425EB54B9186117DE7A7D2F6A3DEF7B7DD86CBAAEB4A"
+    },
+    "军阀.早期人形.侦察兵": {
+      "unitKey": "军阀.早期人形.侦察兵",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/61af6bc408fd6c7abcac6f42.png",
+      "width": 376,
+      "height": 384,
+      "bytes": 60893,
+      "sha256": "61AF6BC408FD6C7ABCAC6F42E75F71EE7894B2E7055E81EBD088109B7741CE7A",
+      "footAnchorX": 0.2,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 142.2,
+      "nativeHeight": 145.19,
+      "unitHeight": 180,
+      "inGameHeight": 148.1,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "C6706789CC71CD386A14CA77C33731DCF8AB43EC4203E2FC3919B5FAF5028E8F"
+    },
+    "军阀.早期人形.重装兵": {
+      "unitKey": "军阀.早期人形.重装兵",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/f99d482b5869201cd01e30cb.png",
+      "width": 384,
+      "height": 383,
+      "bytes": 114054,
+      "sha256": "F99D482B5869201CD01E30CB43CA6AA05FD4C0268113624DEB6C2E8BC9DEF999",
+      "footAnchorX": 0.2,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 145.6,
+      "nativeHeight": 145.19,
+      "unitHeight": 200,
+      "inGameHeight": 165.5,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "1A15FCBBB6926114B0A0214BEC20559747C9AF47292044B5FF9233502FCF001A"
+    },
+    "联合军.冷月.友军": {
+      "unitKey": "联合军.冷月.友军",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/f0e5f38d505831dec89d74d1.png",
+      "width": 269,
+      "height": 384,
+      "bytes": 69401,
+      "sha256": "F0E5F38D505831DEC89D74D1DE0247925F86B2D44EC201A6B003A168A7FB8A48",
+      "footAnchorX": 0.3707,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 101.7,
+      "nativeHeight": 145.19,
+      "unitHeight": 180,
+      "inGameHeight": 148.1,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "1D4986638AFA1E6386CF2A0AFE8706777B94C9F54076BCDD13716C51313FA7F9"
+    },
+    "联合军.Andy.挑战敌": {
+      "unitKey": "联合军.Andy.挑战敌",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/3320fb8e9bd7ac45bd968001.png",
+      "width": 384,
+      "height": 298,
+      "bytes": 68291,
+      "sha256": "3320FB8E9BD7AC45BD968001D9D6D614BE0F8DAB26641B5ADA8426AA92392262",
+      "footAnchorX": 0.2817,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 187.1,
+      "nativeHeight": 145.19,
+      "unitHeight": 185,
+      "inGameHeight": 152.4,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "4AB97DA6C2F4B45E16A94E260EDFA86175D39896C39769B6CECEE2213D9A7CFA"
+    },
+    "联合军.Andy.NPC": {
+      "unitKey": "联合军.Andy.NPC",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/3320fb8e9bd7ac45bd968001.png",
+      "width": 384,
+      "height": 298,
+      "bytes": 68291,
+      "sha256": "3320FB8E9BD7AC45BD968001D9D6D614BE0F8DAB26641B5ADA8426AA92392262",
+      "footAnchorX": 0.2817,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 187.1,
+      "nativeHeight": 145.19,
+      "unitHeight": 185,
+      "inGameHeight": 152.4,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "4AB97DA6C2F4B45E16A94E260EDFA86175D39896C39769B6CECEE2213D9A7CFA"
+    },
+    "联合军.Blue.挑战敌": {
+      "unitKey": "联合军.Blue.挑战敌",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/a75274e72d6b766f6301a172.png",
+      "width": 135,
+      "height": 384,
+      "bytes": 60782,
+      "sha256": "A75274E72D6B766F6301A172218A870A6C6EB7506B8CDF766809D8CFB5310749",
+      "footAnchorX": 0.4112,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 51,
+      "nativeHeight": 145.19,
+      "unitHeight": 185,
+      "inGameHeight": 152.4,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "9676A78E2F8BBE17142CBA0966A027A8D240BE20B6606C042AA71C58BB5F705C"
+    },
+    "联合军.Blue.NPC": {
+      "unitKey": "联合军.Blue.NPC",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/a75274e72d6b766f6301a172.png",
+      "width": 135,
+      "height": 384,
+      "bytes": 60782,
+      "sha256": "A75274E72D6B766F6301A172218A870A6C6EB7506B8CDF766809D8CFB5310749",
+      "footAnchorX": 0.4112,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 51,
+      "nativeHeight": 145.19,
+      "unitHeight": 185,
+      "inGameHeight": 152.4,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "9676A78E2F8BBE17142CBA0966A027A8D240BE20B6606C042AA71C58BB5F705C"
+    },
+    "联合军.Boy.二层NPC": {
+      "unitKey": "联合军.Boy.二层NPC",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/463b6d6cce3632a400fcbfe8.png",
+      "width": 289,
+      "height": 384,
+      "bytes": 60525,
+      "sha256": "463B6D6CCE3632A400FCBFE86E86B90C6525F3A825E5CEC52038C234D59D3F59",
+      "footAnchorX": 0.2,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 109.3,
+      "nativeHeight": 145.19,
+      "unitHeight": 185,
+      "inGameHeight": 152.4,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "EBA0A892427598EB58B38041E3065397C82054D35F1C8311F5204EF17233D999"
+    },
+    "联合军.Boy.挑战敌": {
+      "unitKey": "联合军.Boy.挑战敌",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/463b6d6cce3632a400fcbfe8.png",
+      "width": 289,
+      "height": 384,
+      "bytes": 60525,
+      "sha256": "463B6D6CCE3632A400FCBFE86E86B90C6525F3A825E5CEC52038C234D59D3F59",
+      "footAnchorX": 0.2,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 109.3,
+      "nativeHeight": 145.19,
+      "unitHeight": 185,
+      "inGameHeight": 152.4,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "EBA0A892427598EB58B38041E3065397C82054D35F1C8311F5204EF17233D999"
+    },
+    "联合军.Boy.NPC": {
+      "unitKey": "联合军.Boy.NPC",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/463b6d6cce3632a400fcbfe8.png",
+      "width": 289,
+      "height": 384,
+      "bytes": 60525,
+      "sha256": "463B6D6CCE3632A400FCBFE86E86B90C6525F3A825E5CEC52038C234D59D3F59",
+      "footAnchorX": 0.2,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 109.3,
+      "nativeHeight": 145.19,
+      "unitHeight": 185,
+      "inGameHeight": 152.4,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "EBA0A892427598EB58B38041E3065397C82054D35F1C8311F5204EF17233D999"
+    },
+    "联合军.King.二层NPC": {
+      "unitKey": "联合军.King.二层NPC",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/560aaaedaf653c234f2f3128.png",
+      "width": 384,
+      "height": 357,
+      "bytes": 70439,
+      "sha256": "560AAAEDAF653C234F2F31286E294A57683EBD92721255971C6CFAFBC551723B",
+      "footAnchorX": 0.2,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 156.2,
+      "nativeHeight": 145.19,
+      "unitHeight": 175,
+      "inGameHeight": 145.2,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "94EF88A8B02EC68419C7763DADC56E5076B638AA67554C0CF9BC2F63E9250EEB"
+    },
+    "联合军.King.挑战敌": {
+      "unitKey": "联合军.King.挑战敌",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/560aaaedaf653c234f2f3128.png",
+      "width": 384,
+      "height": 357,
+      "bytes": 70439,
+      "sha256": "560AAAEDAF653C234F2F31286E294A57683EBD92721255971C6CFAFBC551723B",
+      "footAnchorX": 0.2,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 156.2,
+      "nativeHeight": 145.19,
+      "unitHeight": 175,
+      "inGameHeight": 145.2,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "94EF88A8B02EC68419C7763DADC56E5076B638AA67554C0CF9BC2F63E9250EEB"
+    },
+    "联合军.King.NPC": {
+      "unitKey": "联合军.King.NPC",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/560aaaedaf653c234f2f3128.png",
+      "width": 384,
+      "height": 357,
+      "bytes": 70439,
+      "sha256": "560AAAEDAF653C234F2F31286E294A57683EBD92721255971C6CFAFBC551723B",
+      "footAnchorX": 0.2,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 156.2,
+      "nativeHeight": 145.19,
+      "unitHeight": 175,
+      "inGameHeight": 145.2,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "94EF88A8B02EC68419C7763DADC56E5076B638AA67554C0CF9BC2F63E9250EEB"
+    },
+    "联合军.Pig.地铁站NPC": {
+      "unitKey": "联合军.Pig.地铁站NPC",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/35337f1793339a15c638169b.png",
+      "width": 384,
+      "height": 360,
+      "bytes": 94002,
+      "sha256": "35337F1793339A15C638169B8C4CF3AEBE859CE73D7555277800ACC884A292DF",
+      "footAnchorX": 0.2,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 154.9,
+      "nativeHeight": 145.19,
+      "unitHeight": 200,
+      "inGameHeight": 165.5,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "CB4269E29800754253D5E21D786DD7CDCC2C191251BBC21901186E11417A3950"
+    },
+    "联合军.Pig.二层NPC": {
+      "unitKey": "联合军.Pig.二层NPC",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/502096ac7d9ec4eca33636ab.png",
+      "width": 384,
+      "height": 303,
+      "bytes": 94824,
+      "sha256": "502096AC7D9EC4ECA33636AB3F7C104AD4C4E32993AE698579113404BF8163E1",
+      "footAnchorX": 0.3651,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 184,
+      "nativeHeight": 145.19,
+      "unitHeight": 200,
+      "inGameHeight": 165.5,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "76012A02D42AC9AF649FB456768D5C7DDA30654569E296E442ED3B4EA879990E"
+    },
+    "联合军.Pig.挑战敌": {
+      "unitKey": "联合军.Pig.挑战敌",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/502096ac7d9ec4eca33636ab.png",
+      "width": 384,
+      "height": 303,
+      "bytes": 94824,
+      "sha256": "502096AC7D9EC4ECA33636AB3F7C104AD4C4E32993AE698579113404BF8163E1",
+      "footAnchorX": 0.3651,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 184,
+      "nativeHeight": 145.19,
+      "unitHeight": 200,
+      "inGameHeight": 165.5,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "76012A02D42AC9AF649FB456768D5C7DDA30654569E296E442ED3B4EA879990E"
+    },
+    "联合军.Pig.NPC": {
+      "unitKey": "联合军.Pig.NPC",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/502096ac7d9ec4eca33636ab.png",
+      "width": 384,
+      "height": 303,
+      "bytes": 94824,
+      "sha256": "502096AC7D9EC4ECA33636AB3F7C104AD4C4E32993AE698579113404BF8163E1",
+      "footAnchorX": 0.3651,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 184,
+      "nativeHeight": 145.19,
+      "unitHeight": 200,
+      "inGameHeight": 165.5,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "76012A02D42AC9AF649FB456768D5C7DDA30654569E296E442ED3B4EA879990E"
+    },
+    "联合军.TheGirl.挑战敌": {
+      "unitKey": "联合军.TheGirl.挑战敌",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/8e8cdc78713ef321cb5ede3e.png",
+      "width": 344,
+      "height": 384,
+      "bytes": 82511,
+      "sha256": "8E8CDC78713EF321CB5EDE3E2871C8EF5B70D53EDFFC06585F6E0107C9D42DFD",
+      "footAnchorX": 0.3253,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 130.1,
+      "nativeHeight": 145.19,
+      "unitHeight": 175,
+      "inGameHeight": 145.2,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "F8312DBFB02461C1C05EACE96540B53031DC1A457FB9ECC3A0B393F3D1A2C087"
+    },
+    "联合军.TheGirl.NPC": {
+      "unitKey": "联合军.TheGirl.NPC",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/8e8cdc78713ef321cb5ede3e.png",
+      "width": 344,
+      "height": 384,
+      "bytes": 82511,
+      "sha256": "8E8CDC78713EF321CB5EDE3E2871C8EF5B70D53EDFFC06585F6E0107C9D42DFD",
+      "footAnchorX": 0.3253,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 130.1,
+      "nativeHeight": 145.19,
+      "unitHeight": 175,
+      "inGameHeight": 145.2,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "F8312DBFB02461C1C05EACE96540B53031DC1A457FB9ECC3A0B393F3D1A2C087"
+    },
+    "女仆.战术JK.友军": {
+      "unitKey": "女仆.战术JK.友军",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/d52c0b332009c2d45c26e49a.png",
+      "width": 370,
+      "height": 384,
+      "bytes": 66102,
+      "sha256": "D52C0B332009C2D45C26E49A3F158F763634518B0D6DDFEF813718A0F8C95832",
+      "footAnchorX": 0.3302,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 139.9,
+      "nativeHeight": 145.19,
+      "unitHeight": 166,
+      "inGameHeight": 136.5,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "308F6F598F10CD73C7B4E18CBF188A52AA9E23B469012550F87A5A208D59DF17"
+    },
+    "天网.92式人狼.光刀狮子": {
+      "unitKey": "天网.92式人狼.光刀狮子",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/f491c32d8b3af8b1ffc26310.png",
+      "width": 298,
+      "height": 384,
+      "bytes": 74818,
+      "sha256": "F491C32D8B3AF8B1FFC26310AF179F182876254EA9D3473DC4F1D8980DA4F6E1",
+      "footAnchorX": 0.7761,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 112.7,
+      "nativeHeight": 145.19,
+      "unitHeight": 200,
+      "inGameHeight": 165.5,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "865057AAFC67D859FA89A3D06DF4886A51615EB9D25081C874FCDCF4CBEFF20E"
+    },
+    "天网.92式人狼.双持P90": {
+      "unitKey": "天网.92式人狼.双持P90",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/1085f85f958b00e6de3fe792.png",
+      "width": 384,
+      "height": 367,
+      "bytes": 78884,
+      "sha256": "1085F85F958B00E6DE3FE7928AFEBDC69E8B578221B79CFE94BEE5CA3424A9EF",
+      "footAnchorX": 0.2,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 151.9,
+      "nativeHeight": 145.19,
+      "unitHeight": 180,
+      "inGameHeight": 148.1,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "E3133BCFD0359C3D1F84FEF443AB81CA9D0317BFDFFDD836DBF77C41F4269818"
+    },
+    "天网.92式人狼.徒手重装": {
+      "unitKey": "天网.92式人狼.徒手重装",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/fdfaaa76e950df8e11644207.png",
+      "width": 148,
+      "height": 384,
+      "bytes": 59157,
+      "sha256": "FDFAAA76E950DF8E116442070561E4E0E9230300B1F2250925436E25B3529653",
+      "footAnchorX": 0.5282,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 56,
+      "nativeHeight": 145.19,
+      "unitHeight": 220,
+      "inGameHeight": 181.5,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "F07DC6626F4CCE5C03AF438ADE85C59195617E2B69455F332405DB6422635DE2"
+    },
+    "天网.92式人狼.MG42": {
+      "unitKey": "天网.92式人狼.MG42",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/d844514a6d943b90033457cd.png",
+      "width": 384,
+      "height": 380,
+      "bytes": 74219,
+      "sha256": "D844514A6D943B90033457CDE5CF5275FBC0151802E30CDF141162098B5993C4",
+      "footAnchorX": 0.2,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 146.7,
+      "nativeHeight": 145.19,
+      "unitHeight": 180,
+      "inGameHeight": 148.1,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "65B4B59405F639045C379BA66965E1C2ACC6BAD689E4C9511CE4BE440470A7A4"
+    },
+    "摇滚公园.吉他狂热粉": {
+      "unitKey": "摇滚公园.吉他狂热粉",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/95948121bac37a36212470c5.png",
+      "width": 329,
+      "height": 384,
+      "bytes": 95770,
+      "sha256": "95948121BAC37A36212470C50C8D862876B1D53CE1E5A55D526373DAB702864B",
+      "footAnchorX": 0.2439,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 124.4,
+      "nativeHeight": 145.19,
+      "unitHeight": 160,
+      "inGameHeight": 132.1,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "AB86E3BC222C662E2B8403B4501D3F290954B7E5643B49B3FC5C9B25EC26CE94"
+    },
+    "摇滚公园.键盘狂热粉": {
+      "unitKey": "摇滚公园.键盘狂热粉",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/0ccb1790c257860c71614838.png",
+      "width": 364,
+      "height": 384,
+      "bytes": 78117,
+      "sha256": "0CCB1790C257860C71614838AF6EE13DA31476AF7344BCF175B74143EF76FD19",
+      "footAnchorX": 0.2875,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 137.6,
+      "nativeHeight": 145.19,
+      "unitHeight": 160,
+      "inGameHeight": 132.1,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "CE9D55328FA2D1E80AF85B26118E210A6B382E4935AC14D1E64651DF8EDE857C"
+    },
+    "摇滚公园.主唱狂热粉": {
+      "unitKey": "摇滚公园.主唱狂热粉",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/e97ffc1a36645df4dd066941.png",
+      "width": 340,
+      "height": 384,
+      "bytes": 79295,
+      "sha256": "E97FFC1A36645DF4DD0669411A2D4444E30CCC0798D64EEDBFCAFBDA68BE9A7C",
+      "footAnchorX": 0.2477,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 128.6,
+      "nativeHeight": 145.19,
+      "unitHeight": 160,
+      "inGameHeight": 132.1,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "C3D0EF6FAC76ECBE71B68C189791E0F0A5482AD4F230C12525F3998BF00CCE58"
+    },
+    "A兵团.精英A.幻影套": {
+      "unitKey": "A兵团.精英A.幻影套",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/d981c59a42bb9cabc0d5cbc0.png",
+      "width": 344,
+      "height": 384,
+      "bytes": 66480,
+      "sha256": "D981C59A42BB9CABC0D5CBC05BE2F8B5CFE2472F3B8315CDAB2668055B6C5243",
+      "footAnchorX": 0.393,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 130.1,
+      "nativeHeight": 145.19,
+      "unitHeight": 175,
+      "inGameHeight": 145.2,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "85FEE10B1CD1AE08C052F43BE356B42FC4C856DD0F275E79FCD1E5C88BA2F3B8"
+    },
+    "A兵团.精英A.战术套": {
+      "unitKey": "A兵团.精英A.战术套",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/40fed817a957cc3aed9e9905.png",
+      "width": 384,
+      "height": 311,
+      "bytes": 90736,
+      "sha256": "40FED817A957CC3AED9E99055D836DE2EEEE095DB2493776B14015157B7BEED1",
+      "footAnchorX": 0.4478,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 179.3,
+      "nativeHeight": 145.19,
+      "unitHeight": 175,
+      "inGameHeight": 145.2,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "5F7670C94EDA2DC934E67FC99884ABD7DB90C0100F09D9E860768D7A105DDFD8"
+    },
+    "A兵团.精英B.幻影套": {
+      "unitKey": "A兵团.精英B.幻影套",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/342564ffa6d6c27ef639e967.png",
+      "width": 343,
+      "height": 384,
+      "bytes": 66222,
+      "sha256": "342564FFA6D6C27EF639E9674CA012830639020831BBA15ACDB46CDE1F43D90E",
+      "footAnchorX": 0.3926,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 129.7,
+      "nativeHeight": 145.19,
+      "unitHeight": 175,
+      "inGameHeight": 145.2,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "FC0307B0AC0DD10574B8E32E26F0F9EFE005DD980E83B9A599C6D93745A53F0F"
+    },
+    "A兵团.精英B.战术套": {
+      "unitKey": "A兵团.精英B.战术套",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/a39f0cbf5d3df49057d77bf5.png",
+      "width": 369,
+      "height": 384,
+      "bytes": 80452,
+      "sha256": "A39F0CBF5D3DF49057D77BF58A166CCBB9D3B72518AF2F635BB6248943C79E79",
+      "footAnchorX": 0.494,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 139.5,
+      "nativeHeight": 145.19,
+      "unitHeight": 175,
+      "inGameHeight": 145.2,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "C421B638468A431A9D8119DF55574287FA83EC3C81E952122876F847D2A33BC3"
+    },
+    "A兵团.突击兵.汉斯": {
+      "unitKey": "A兵团.突击兵.汉斯",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/0b235f9021c25b17306c8cb4.png",
+      "width": 384,
+      "height": 341,
+      "bytes": 76441,
+      "sha256": "0B235F9021C25B17306C8CB4AC94DBECE4395348D7AE98C4D4CBBF11A3208093",
+      "footAnchorX": 0.2,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 163.5,
+      "nativeHeight": 145.19,
+      "unitHeight": 175,
+      "inGameHeight": 145.2,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "3AB9CF2B8AF531DB0DAF8C8838C38967657F368AD06AF89E03C8E757CA951541"
+    },
+    "A兵团.突击兵.梅利": {
+      "unitKey": "A兵团.突击兵.梅利",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/48fc09484a151d4b4d8325b8.png",
+      "width": 384,
+      "height": 366,
+      "bytes": 76311,
+      "sha256": "48FC09484A151D4B4D8325B806CB7259A8F0F195353D6E9F9763231F64838472",
+      "footAnchorX": 0.2,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 152.3,
+      "nativeHeight": 145.19,
+      "unitHeight": 170,
+      "inGameHeight": 140.8,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "23463B7D1E95D38057E4CB085B19798DABAF5ABF3D3DB344061BA0E76F38E3A7"
+    },
+    "A兵团.侦察兵.马里奥": {
+      "unitKey": "A兵团.侦察兵.马里奥",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/cca3fc129888de8abef1d2ab.png",
+      "width": 384,
+      "height": 362,
+      "bytes": 84206,
+      "sha256": "CCA3FC129888DE8ABEF1D2ABBA1A40FE8C08CDF03758387046132218DE4EE6A6",
+      "footAnchorX": 0.2,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 154,
+      "nativeHeight": 145.19,
+      "unitHeight": 175,
+      "inGameHeight": 145.2,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "FCB73432C8A10D39DF335C7ABEAA6B15F06141B3C20514AC53A9D555510F6B17"
+    },
+    "A兵团.侦察兵.托斯卡": {
+      "unitKey": "A兵团.侦察兵.托斯卡",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/4617b6fa3944d465300594fd.png",
+      "width": 384,
+      "height": 365,
+      "bytes": 85869,
+      "sha256": "4617B6FA3944D465300594FDECC0BC513BB1974A3A18777986167BB4F9ABACAC",
+      "footAnchorX": 0.2,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 152.7,
+      "nativeHeight": 145.19,
+      "unitHeight": 185,
+      "inGameHeight": 152.4,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "784653D80654E0501488D496EDAA6F7546FCEB8FE5DB14977355C3176220DA63"
+    },
+    "A兵团.重装兵.拉德": {
+      "unitKey": "A兵团.重装兵.拉德",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/3755387469c8c1a8d228a603.png",
+      "width": 384,
+      "height": 319,
+      "bytes": 88598,
+      "sha256": "3755387469C8C1A8D228A6031B9FE282A3D69197F0EA1FD231FBF0B73C15ED2E",
+      "footAnchorX": 0.4415,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 174.8,
+      "nativeHeight": 145.19,
+      "unitHeight": 190,
+      "inGameHeight": 156.8,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "E7457F8D8B910AC95C54953DDFFAE406DEE7A1740B974D4EF3618BDA03D848B4"
+    },
+    "A兵团.重装兵.明王": {
+      "unitKey": "A兵团.重装兵.明王",
+      "portraitRef": "主角-男",
+      "url": "assets/enemy-fullbody/sprites/7a160e3e6b9a2acbf78866ea.png",
+      "width": 384,
+      "height": 297,
+      "bytes": 77606,
+      "sha256": "7A160E3E6B9A2ACBF78866EA7BEBEF45A06D8B103B3B52FB2C68DD318571977D",
+      "footAnchorX": 0.4441,
+      "footAnchorY": 1,
+      "facing": "right",
+      "nativeWidth": 187.7,
+      "nativeHeight": 145.19,
+      "unitHeight": 220,
+      "inGameHeight": 181.5,
+      "sourceKind": "dressup-unit",
+      "sourceDataSha256": "59E008B8A994410F8A8A14507FA143D6CEF82E6D58E579C7FC1F32957041A933"
     }
   }
 }

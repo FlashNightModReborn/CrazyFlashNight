@@ -173,7 +173,7 @@ namespace TooltipEngine {
             result.push("<font color='" + TooltipConstants.COL_HL + "'>" + TooltipConstants.LBL_SUBWEAPON_INFO + "</font>");
             result.push("装填", sub.capacity, "发，弹药", sub.reserveName);
             result.push("，冷却", sub.cd / 1000, TooltipConstants.SUF_SECOND);
-            result.push("，威力", sub.power, "，子弹", sub.bullet);
+            result.push("，威力", sub.power, "，子弹", lookupBulletDisplayName(ctx, sub.bullet, sub.bulletrename));
             if (sub.damageType)
                 result.push("，伤害类型", sub.damageType);
             if (sub.magicType)
@@ -257,14 +257,56 @@ namespace TooltipEngine {
                 result.push("<font color='" + TooltipConstants.COL_HL + "'>" + TooltipConstants.LBL_AFFIX_INFO + "</font>", TooltipFormatter.normalizeDescription(lc.description), "<BR>");
             return result;
         }
+        export function buildGreatswordProtocolInfo(ctx: Context, item?: any, baseItem?: Instance): any[] {
+            var result: any = [];
+            if (!item || item.name !== "大剑" || !baseItem || !baseItem.value || typeof baseItem.value !== "object")
+                return result;
+            var rawKills: number = as2Number(baseItem.value.certKills);
+            var kills: number = (!as2IsNaN(rawKills) && isFinite(rawKills) && rawKills > 0)
+                ? Math.min(316, Math.floor(rawKills)) : 0;
+            var unlocked: boolean = baseItem.value.certUnlocked === true || kills >= 316;
+            if (!unlocked && kills <= 0)
+                return result;
+            if (!unlocked) {
+                result.push(
+                    "<FONT COLOR='", TooltipConstants.COL_INFO, "'>【内部结构共振】</FONT>认证记录：",
+                    String(kills), "/316<BR>"
+                );
+                return result;
+            }
+            if (kills >= 316) {
+                result.push(
+                    "<FONT COLOR='", TooltipConstants.COL_HL, "'>【一诺成 · 竞技人才交付保障协议】</FONT>",
+                    "<FONT COLOR='", TooltipConstants.COL_HP, "'>待兑现（316/316）</FONT><BR>",
+                    "战斗中持剑长按武器变形键（默认 Q）0.5 秒激活：本次挑战内持剑期间受到的伤害降低 31.6%，凶斩、瞬步斩、追踪五连威力提升 31.6%（单次挑战限兑现 1 份）。<BR>"
+                );
+            }
+            else {
+                result.push(
+                    "<FONT COLOR='", TooltipConstants.COL_HL, "'>【一诺成 · 竞技人才交付保障协议】</FONT>",
+                    "认证进度：", String(kills), "/316<BR>",
+                    "满 316 次有效死亡认证后，战斗中持剑长按武器变形键（默认 Q）0.5 秒可激活本次挑战保障。<BR>"
+                );
+            }
+            result.push(
+                "<FONT COLOR='#9FB8C8'>有效战绩已达到承保标准。持有人取得一次紧急战斗辅助授权。<BR>",
+                "委托方已失联。清算机构无响应。本地履约程序仍在运行。<BR>",
+                "请维持交付标的存活。 [100111100]</FONT><BR>"
+            );
+            return result;
+        }
         export function buildIntroHeader(ctx: Context, baseItem?: Instance, item?: any, externalValue?: any, nativeOpt?: any): any[] {
             var value: any = baseItem && baseItem.value ? baseItem.value : (externalValue ? externalValue : 1);
             var upgradeLevel: any = value.level ? value.level : 1;
             var displayName: string = item.displayname;
+            var displayPrice: any = item.price;
             if (baseItem && as2NotEqual(baseItem.getData, undefined)) {
                 var calculatedData: any = baseItem.getData();
                 if (calculatedData && calculatedData.displayname !== undefined) {
                     displayName = calculatedData.displayname;
+                }
+                if (calculatedData && calculatedData.price !== undefined) {
+                    displayPrice = calculatedData.price;
                 }
             }
             var result: any = [];
@@ -276,7 +318,7 @@ namespace TooltipEngine {
                     result.push(TooltipConstants.LBL_WEAPON_TYPE, "：", item.weapontype, "<BR>");
                 }
             }
-            result.push("$", item.price, "<BR>");
+            result.push("$", displayPrice, "<BR>");
             if (as2Greater(upgradeLevel, 1) && (as2Equal(item.type, ItemUseTypes.TYPE_WEAPON) || as2Equal(item.type, ItemUseTypes.TYPE_ARMOR))) {
                 var levelMultiplier: number = ctx.projection.levelMultiplier;
                 if (levelMultiplier && !as2IsNaN(levelMultiplier)) {

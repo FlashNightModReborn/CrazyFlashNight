@@ -1,8 +1,8 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/敌人-阿蒙-二阶段" itemID="6b0a0000-3b8b78c1" linkageExportForAS="true" linkageIdentifier="敌人-阿蒙-二阶段" lastModified="1797153414" lastUniqueIdentifier="13">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/敌人-阿蒙-二阶段" itemID="6b0a0000-3b8b78c1" linkageExportForAS="true" linkageIdentifier="敌人-阿蒙-二阶段" lastModified="1797660200" lastUniqueIdentifier="13">
   <timeline>
-    <DOMTimeline name="敌人-阿蒙-二阶段" currentFrame="5">
+    <DOMTimeline name="敌人-阿蒙-二阶段">
       <layers>
-        <DOMLayer name="Labels Layer" color="#9C2CF7" locked="true">
+        <DOMLayer name="Labels Layer" color="#9C2CF7">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements/>
@@ -63,7 +63,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Script Layer" color="#D2678E" locked="true">
+        <DOMLayer name="Script Layer" color="#D2678E" current="true" isSelected="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <Actionscript>
@@ -103,7 +103,21 @@ if(!身高){
 初始化敌人模板 = _root.初始化敌人模板;
 初始化敌人模板();
 
-刚体 = true;]]></script>
+刚体 = true;
+// 二阶段不罚站：清除从一阶段继承的待机。
+待机 = false;
+
+
+if (待机)
+{
+	免疫击退 = true;
+	_root.帧计时器.添加单次任务(function (自机)
+	{
+		自机.待机 = false;
+		自机.免疫击退 = false;
+	},待机,this);
+}
+]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -138,7 +152,7 @@ if(!身高){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 3" color="#626AD1" locked="true">
+        <DOMLayer name="Layer 3" color="#626AD1">
           <frames>
             <DOMFrame index="0" duration="120" keyMode="9728">
               <elements>
@@ -157,7 +171,7 @@ if(!身高){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 5" color="#B5FEDB" locked="true">
+        <DOMLayer name="Layer 5" color="#B5FEDB">
           <frames>
             <DOMFrame index="0" duration="88" keyMode="9728">
               <elements>
@@ -206,7 +220,7 @@ if(!身高){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 6" color="#6441F8" locked="true">
+        <DOMLayer name="Layer 6" color="#6441F8">
           <frames>
             <DOMFrame index="0" duration="127" keyMode="9728">
               <elements>
@@ -225,7 +239,7 @@ if(!身高){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 7" color="#33D4B0" locked="true" outline="true" useOutlineView="true">
+        <DOMLayer name="Layer 7" color="#33D4B0" outline="true" useOutlineView="true">
           <frames>
             <DOMFrame index="0" duration="29" keyMode="9728">
               <elements>
@@ -263,7 +277,7 @@ if(!身高){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 8" color="#C3EC6B" locked="true" outline="true" useOutlineView="true">
+        <DOMLayer name="Layer 8" color="#C3EC6B" outline="true" useOutlineView="true">
           <frames>
             <DOMFrame index="0" duration="29" keyMode="9728">
               <elements/>
@@ -273,7 +287,7 @@ if(!身高){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 9" color="#87F392" locked="true" outline="true" useOutlineView="true">
+        <DOMLayer name="Layer 9" color="#87F392" outline="true" useOutlineView="true">
           <frames>
             <DOMFrame index="0" duration="29" keyMode="9728">
               <elements/>
@@ -283,7 +297,7 @@ if(!身高){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 10" color="#A850C3" locked="true" outline="true" useOutlineView="true">
+        <DOMLayer name="Layer 10" color="#A850C3" outline="true" useOutlineView="true">
           <frames>
             <DOMFrame index="0" duration="29" keyMode="9728">
               <elements>
@@ -330,7 +344,7 @@ if(!身高){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 11" color="#9402F9" locked="true" outline="true" useOutlineView="true">
+        <DOMLayer name="Layer 11" color="#9402F9" outline="true" useOutlineView="true">
           <frames>
             <DOMFrame index="0" duration="29" keyMode="9728">
               <elements>
@@ -349,7 +363,7 @@ if(!身高){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 12" color="#BBCD1A" locked="true" outline="true" useOutlineView="true">
+        <DOMLayer name="Layer 12" color="#BBCD1A" outline="true" useOutlineView="true">
           <frames>
             <DOMFrame index="0" duration="29" keyMode="9728">
               <elements>
@@ -383,7 +397,7 @@ onClipEvent(enterFrame){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 14" color="#A0CC45" current="true" isSelected="true">
+        <DOMLayer name="Layer 14" color="#A0CC45">
           <frames>
             <DOMFrame index="0" duration="9" keyMode="9728">
               <elements>

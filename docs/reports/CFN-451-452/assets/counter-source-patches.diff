@@ -1,0 +1,3326 @@
+--- a/flashswf/arts/new/3XD做的npc/LIBRARY/兽化变种/蛙型仿生僵尸/动画合集/起身.xml
++++ b/flashswf/arts/new/3XD做的npc/LIBRARY/兽化变种/蛙型仿生僵尸/动画合集/起身.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/3XD做的npc/LIBRARY/巨臂僵尸/蛙型仿生僵尸/动画合集/起身.xml
++++ b/flashswf/arts/new/3XD做的npc/LIBRARY/巨臂僵尸/蛙型仿生僵尸/动画合集/起身.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/3XD做的npc/LIBRARY/爆胖僵尸/乱八糟七的汇总/Symbol 1329.xml
++++ b/flashswf/arts/new/3XD做的npc/LIBRARY/爆胖僵尸/乱八糟七的汇总/Symbol 1329.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/伊恩的素材.fla!LIBRARY/冰块/Symbol 4117.xml
++++ b/flashswf/arts/new/伊恩的素材.fla!LIBRARY/冰块/Symbol 4117.xml
+@@ -47,8 +47,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -73,8 +72,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/偷吃屑鱼坟头贡品/LIBRARY/旧型号机器人/死亡.xml
++++ b/flashswf/arts/new/偷吃屑鱼坟头贡品/LIBRARY/旧型号机器人/死亡.xml
+@@ -32,8 +32,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/偷吃屑鱼坟头贡品/LIBRARY/旧型号机器人/起身.xml
++++ b/flashswf/arts/new/偷吃屑鱼坟头贡品/LIBRARY/旧型号机器人/起身.xml
+@@ -22,8 +22,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/偷吃屑鱼坟头贡品/LIBRARY/重复项目文件夹1/ARMS指挥官/死亡.xml
++++ b/flashswf/arts/new/偷吃屑鱼坟头贡品/LIBRARY/重复项目文件夹1/ARMS指挥官/死亡.xml
+@@ -56,8 +56,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/偷吃屑鱼坟头贡品/LIBRARY/重复项目文件夹1/ARMS指挥官/起身.xml
++++ b/flashswf/arts/new/偷吃屑鱼坟头贡品/LIBRARY/重复项目文件夹1/ARMS指挥官/起身.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/偷吃屑鱼坟头贡品/LIBRARY/重复项目文件夹1/死亡.xml
++++ b/flashswf/arts/new/偷吃屑鱼坟头贡品/LIBRARY/重复项目文件夹1/死亡.xml
+@@ -56,8 +56,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/偷吃屑鱼坟头贡品/LIBRARY/重复项目文件夹1/起身.xml
++++ b/flashswf/arts/new/偷吃屑鱼坟头贡品/LIBRARY/重复项目文件夹1/起身.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/偷吃屑鱼坟头贡品/LIBRARY/重复项目文件夹2/死亡.xml
++++ b/flashswf/arts/new/偷吃屑鱼坟头贡品/LIBRARY/重复项目文件夹2/死亡.xml
+@@ -56,8 +56,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/偷吃屑鱼坟头贡品/LIBRARY/重复项目文件夹2/起身.xml
++++ b/flashswf/arts/new/偷吃屑鱼坟头贡品/LIBRARY/重复项目文件夹2/起身.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/公共素材位0/LIBRARY/wing/wings/Graphic/未命名文件夹 2/未命名文件夹 1/Symbol 776.xml
++++ b/flashswf/arts/new/公共素材位0/LIBRARY/wing/wings/Graphic/未命名文件夹 2/未命名文件夹 1/Symbol 776.xml
+@@ -1045,8 +1045,7 @@
+                     <script><![CDATA[onClipEvent (load)
+ {
+     ++_root["电梯死亡敌人计数"];
+-    --_root.gameworld[_parent["产生源"]]["僵尸型敌人场上实际人数"];
+-    --_root.gameworld[_parent["产生源"]]["僵尸型敌人总个数"];
++    _root.敌人函数.释放波次计数(_parent);
+     firesound = new Sound();
+     firesound.attachSound("girldeadsound" + random(2));
+     firesound.start(o, 1);
+--- a/flashswf/arts/new/公共素材位0/LIBRARY/wing/wings/MovieClip/sprite 865.xml
++++ b/flashswf/arts/new/公共素材位0/LIBRARY/wing/wings/MovieClip/sprite 865.xml
+@@ -60,8 +60,7 @@
+ 		if (_parent.是否为敌人 == true)
+ 		{
+ 			_root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-			_root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-			_root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++			_root.敌人函数.释放波次计数(_parent);
+ 			_parent.计算经验值();
+ 		}
+ 		_parent.人物文字信息._visible = 0;
+@@ -85,8 +84,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -108,8 +106,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/公共素材位0/LIBRARY/假小子机枪手/Symbol 1577.xml
++++ b/flashswf/arts/new/公共素材位0/LIBRARY/假小子机枪手/Symbol 1577.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/公共素材位0/LIBRARY/假小子机枪手/Symbol 1628.xml
++++ b/flashswf/arts/new/公共素材位0/LIBRARY/假小子机枪手/Symbol 1628.xml
+@@ -45,8 +45,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -81,8 +80,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -117,8 +115,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/公共素材位0/LIBRARY/军阀精英敌人/导弹/Symbol 1085.xml
++++ b/flashswf/arts/new/公共素材位0/LIBRARY/军阀精英敌人/导弹/Symbol 1085.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/公共素材位0/LIBRARY/军阀精英敌人/导弹/Symbol 1133.xml
++++ b/flashswf/arts/new/公共素材位0/LIBRARY/军阀精英敌人/导弹/Symbol 1133.xml
+@@ -45,8 +45,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -81,8 +80,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -117,8 +115,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/公共素材位0/LIBRARY/军阀精英敌人/狙击/Symbol 1213.xml
++++ b/flashswf/arts/new/公共素材位0/LIBRARY/军阀精英敌人/狙击/Symbol 1213.xml
+@@ -45,8 +45,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -81,8 +80,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -107,8 +105,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/公共素材位0/LIBRARY/军阀精英敌人/狙击/动作/Symbol 1159.xml
++++ b/flashswf/arts/new/公共素材位0/LIBRARY/军阀精英敌人/狙击/动作/Symbol 1159.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/公共素材位0/LIBRARY/军阀精英敌人/突击/Symbol 1246.xml
++++ b/flashswf/arts/new/公共素材位0/LIBRARY/军阀精英敌人/突击/Symbol 1246.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/公共素材位0/LIBRARY/军阀精英敌人/突击/Symbol 1300.xml
++++ b/flashswf/arts/new/公共素材位0/LIBRARY/军阀精英敌人/突击/Symbol 1300.xml
+@@ -45,8 +45,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -71,8 +70,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -107,8 +105,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/公共素材位0/LIBRARY/军阀精英敌人/重甲/Symbol 1359.xml
++++ b/flashswf/arts/new/公共素材位0/LIBRARY/军阀精英敌人/重甲/Symbol 1359.xml
+@@ -35,8 +35,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -61,8 +60,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -87,8 +85,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/公共素材位0/LIBRARY/双喷少女/Symbol 721.xml
++++ b/flashswf/arts/new/公共素材位0/LIBRARY/双喷少女/Symbol 721.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数++;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/公共素材位0/LIBRARY/双喷少女/Symbol 775.xml
++++ b/flashswf/arts/new/公共素材位0/LIBRARY/双喷少女/Symbol 775.xml
+@@ -45,8 +45,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数++;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -81,8 +80,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数++;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -117,8 +115,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数++;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/公共素材位0/LIBRARY/女仆白/Symbol 256.xml
++++ b/flashswf/arts/new/公共素材位0/LIBRARY/女仆白/Symbol 256.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/公共素材位0/LIBRARY/女仆白/Symbol 271.xml
++++ b/flashswf/arts/new/公共素材位0/LIBRARY/女仆白/Symbol 271.xml
+@@ -45,8 +45,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -71,8 +70,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -107,8 +105,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/公共素材位0/LIBRARY/女仆黑/Symbol 126.xml
++++ b/flashswf/arts/new/公共素材位0/LIBRARY/女仆黑/Symbol 126.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/公共素材位0/LIBRARY/女仆黑/Symbol 197.xml
++++ b/flashswf/arts/new/公共素材位0/LIBRARY/女仆黑/Symbol 197.xml
+@@ -45,8 +45,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -71,8 +70,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -107,8 +105,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/公共素材位0/LIBRARY/精英战术少女/Symbol 400.xml
++++ b/flashswf/arts/new/公共素材位0/LIBRARY/精英战术少女/Symbol 400.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数++;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/公共素材位0/LIBRARY/精英战术少女/Symbol 456.xml
++++ b/flashswf/arts/new/公共素材位0/LIBRARY/精英战术少女/Symbol 456.xml
+@@ -45,8 +45,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数++;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -81,8 +80,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数++;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -117,8 +115,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数++;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/公共素材位0/LIBRARY/黑铁精英敌人/流星锤/Symbol 1051.xml
++++ b/flashswf/arts/new/公共素材位0/LIBRARY/黑铁精英敌人/流星锤/Symbol 1051.xml
+@@ -45,8 +45,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数++;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -81,8 +80,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数++;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -117,8 +115,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数++;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/公共素材位0/LIBRARY/黑铁精英敌人/流星锤/Symbol 985.xml
++++ b/flashswf/arts/new/公共素材位0/LIBRARY/黑铁精英敌人/流星锤/Symbol 985.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数++;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/公共素材位0/LIBRARY/黑铁精英敌人/游侠/Symbol 824.xml
++++ b/flashswf/arts/new/公共素材位0/LIBRARY/黑铁精英敌人/游侠/Symbol 824.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/公共素材位0/LIBRARY/黑铁精英敌人/游侠/Symbol 873.xml
++++ b/flashswf/arts/new/公共素材位0/LIBRARY/黑铁精英敌人/游侠/Symbol 873.xml
+@@ -45,8 +45,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -81,8 +80,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -117,8 +115,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/公共素材位0/LIBRARY/黑铁精英敌人/重锤/Symbol 1089.xml
++++ b/flashswf/arts/new/公共素材位0/LIBRARY/黑铁精英敌人/重锤/Symbol 1089.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数++;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/公共素材位0/LIBRARY/黑铁精英敌人/重锤/Symbol 1152.xml
++++ b/flashswf/arts/new/公共素材位0/LIBRARY/黑铁精英敌人/重锤/Symbol 1152.xml
+@@ -45,8 +45,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数++;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -81,8 +80,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数++;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -117,8 +115,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数++;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/公共素材位0/LIBRARY/黑铁精英敌人/黑铁武士/动作/Symbol 1482.xml
++++ b/flashswf/arts/new/公共素材位0/LIBRARY/黑铁精英敌人/黑铁武士/动作/Symbol 1482.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/公共素材位0/LIBRARY/黑铁精英敌人/黑铁武士/动作/Symbol 1537.xml
++++ b/flashswf/arts/new/公共素材位0/LIBRARY/黑铁精英敌人/黑铁武士/动作/Symbol 1537.xml
+@@ -45,8 +45,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -81,8 +80,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -117,8 +115,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/军阀新人物合集/LIBRARY/闪流步兵动画/闪流步兵-倒地起身.xml
++++ b/flashswf/arts/new/军阀新人物合集/LIBRARY/闪流步兵动画/闪流步兵-倒地起身.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/原体融合生物/LIBRARY/cs6用动画/死亡.xml
++++ b/flashswf/arts/new/原体融合生物/LIBRARY/cs6用动画/死亡.xml
+@@ -22,8 +22,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/原体融合生物/LIBRARY/不明士兵/不明士兵动画/死亡.xml
++++ b/flashswf/arts/new/原体融合生物/LIBRARY/不明士兵/不明士兵动画/死亡.xml
+@@ -36,8 +36,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/原体融合生物/LIBRARY/不明士兵/不明士兵动画/起身.xml
++++ b/flashswf/arts/new/原体融合生物/LIBRARY/不明士兵/不明士兵动画/起身.xml
+@@ -52,8 +52,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/原体融合生物/LIBRARY/家用机器人/死亡.xml
++++ b/flashswf/arts/new/原体融合生物/LIBRARY/家用机器人/死亡.xml
+@@ -48,8 +48,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/原体融合生物/LIBRARY/家用机器人/起身.xml
++++ b/flashswf/arts/new/原体融合生物/LIBRARY/家用机器人/起身.xml
+@@ -22,8 +22,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/原体融合生物/LIBRARY/旧型号机器人改/死亡.xml
++++ b/flashswf/arts/new/原体融合生物/LIBRARY/旧型号机器人改/死亡.xml
+@@ -32,8 +32,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/原体融合生物/LIBRARY/旧型号机器人改/起身.xml
++++ b/flashswf/arts/new/原体融合生物/LIBRARY/旧型号机器人改/起身.xml
+@@ -22,8 +22,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/原体融合生物/LIBRARY/旧型机器人2式/动画合集/起身.xml
++++ b/flashswf/arts/new/原体融合生物/LIBRARY/旧型机器人2式/动画合集/起身.xml
+@@ -20,8 +20,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/小绿人人物文件.fla!LIBRARY/Symbol 826.xml
++++ b/flashswf/arts/new/小绿人人物文件.fla!LIBRARY/Symbol 826.xml
+@@ -2636,8 +2636,7 @@
+ 					{
+ 						if (_parent.hp <= 0)
+ 						{
+-							_root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-							_root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++							_root.敌人函数.释放波次计数(_parent);
+ 						}
+ 					}
+ 					//_parent.掉落装备();
+--- a/flashswf/arts/new/小绿人人物文件.fla!LIBRARY/小绿人/尚未整理/Symbol 144.xml
++++ b/flashswf/arts/new/小绿人人物文件.fla!LIBRARY/小绿人/尚未整理/Symbol 144.xml
+@@ -65,8 +65,7 @@
+ 		 {
+ 			if(_parent.hp <= 0)
+ 			{
+-      			_root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-      			_root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++      			_root.敌人函数.释放波次计数(_parent);
+ 			}
+ 		 }
+          _parent.计算经验值();
+--- a/flashswf/arts/new/尾上世莉架.fla!LIBRARY/合集/Symbol 144.xml
++++ b/flashswf/arts/new/尾上世莉架.fla!LIBRARY/合集/Symbol 144.xml
+@@ -65,8 +65,7 @@
+  	    {
+ 		   if(_parent.hp <= 0)
+ 			{
+-    	  		_root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-  	    		_root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++    	  		_root.敌人函数.释放波次计数(_parent);
+ 			}
+ 	     }
+          _parent.计算经验值();
+--- a/flashswf/arts/new/尾上世莉架.fla!LIBRARY/合集/主角.xml
++++ b/flashswf/arts/new/尾上世莉架.fla!LIBRARY/合集/主角.xml
+@@ -3130,8 +3130,7 @@
+ 					{
+ 						if (_parent.hp <= 0)
+ 						{
+-							_root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-							_root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++							_root.敌人函数.释放波次计数(_parent);
+ 						}
+ 					}
+ 					_parent.掉落装备();
+--- a/flashswf/arts/new/彩蛋支线.fla!LIBRARY/dude/dude去世.xml
++++ b/flashswf/arts/new/彩蛋支线.fla!LIBRARY/dude/dude去世.xml
+@@ -26,8 +26,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/彩蛋支线.fla!LIBRARY/火柴人剑士/Symbol 787.xml
++++ b/flashswf/arts/new/彩蛋支线.fla!LIBRARY/火柴人剑士/Symbol 787.xml
+@@ -26,8 +26,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/彩蛋支线.fla!LIBRARY/玩具机器人/重复项目文件夹1/ARMS指挥官/死亡.xml
++++ b/flashswf/arts/new/彩蛋支线.fla!LIBRARY/玩具机器人/重复项目文件夹1/ARMS指挥官/死亡.xml
+@@ -111,8 +111,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/彩蛋支线.fla!LIBRARY/玩具机器人/重复项目文件夹1/ARMS指挥官/起身.xml
++++ b/flashswf/arts/new/彩蛋支线.fla!LIBRARY/玩具机器人/重复项目文件夹1/ARMS指挥官/起身.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/拼命之王.fla!LIBRARY/4.拼命之王/动画合集/死亡.xml
++++ b/flashswf/arts/new/拼命之王.fla!LIBRARY/4.拼命之王/动画合集/死亡.xml
+@@ -36,8 +36,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/拼命之王.fla!LIBRARY/4.拼命之王/动画合集/起身.xml
++++ b/flashswf/arts/new/拼命之王.fla!LIBRARY/4.拼命之王/动画合集/起身.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/柜员女僵尸/LIBRARY/未命名文件夹 1/Symbol 1486.xml
++++ b/flashswf/arts/new/柜员女僵尸/LIBRARY/未命名文件夹 1/Symbol 1486.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/武装JK.fla!LIBRARY/居合/女仆白/Symbol 256.xml
++++ b/flashswf/arts/new/武装JK.fla!LIBRARY/居合/女仆白/Symbol 256.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/武装JK.fla!LIBRARY/居合/女仆白/Symbol 271.xml
++++ b/flashswf/arts/new/武装JK.fla!LIBRARY/居合/女仆白/Symbol 271.xml
+@@ -55,8 +55,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -91,8 +90,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/漆黑噤默.fla!LIBRARY/Symbol 826.xml
++++ b/flashswf/arts/new/漆黑噤默.fla!LIBRARY/Symbol 826.xml
+@@ -3346,8 +3346,7 @@
+    {
+ 	   if(_parent.hp <= 0)
+ 		{
+-      		_root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-      		_root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++      		_root.敌人函数.释放波次计数(_parent);
+ 		}
+    }
+    _parent._y = _parent.Z轴坐标;
+--- a/flashswf/arts/new/漆黑噤默.fla!LIBRARY/未整理/Symbol 144.xml
++++ b/flashswf/arts/new/漆黑噤默.fla!LIBRARY/未整理/Symbol 144.xml
+@@ -67,8 +67,7 @@
+ 		 {
+ 			if(_parent.hp <= 0)
+ 			{
+-      			_root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-      			_root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++      			_root.敌人函数.释放波次计数(_parent);
+ 			}
+ 		 }
+          _parent.计算经验值();
+--- a/flashswf/arts/new/素材库-下水道怪物.fla!LIBRARY/04.血鼠/动画合集/7.起身动画.xml
++++ b/flashswf/arts/new/素材库-下水道怪物.fla!LIBRARY/04.血鼠/动画合集/7.起身动画.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/素材库-下水道怪物.fla!LIBRARY/05.人面蛛/动画合集/7.起身动画.xml
++++ b/flashswf/arts/new/素材库-下水道怪物.fla!LIBRARY/05.人面蛛/动画合集/7.起身动画.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/素材库-下水道怪物.fla!LIBRARY/08.异变盗贼/动画合集/7.起身动画.xml
++++ b/flashswf/arts/new/素材库-下水道怪物.fla!LIBRARY/08.异变盗贼/动画合集/7.起身动画.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/素材库-牛仔支线/LIBRARY/主角模板牛仔/动作/倒地.xml
++++ b/flashswf/arts/new/素材库-牛仔支线/LIBRARY/主角模板牛仔/动作/倒地.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/素材库-牛仔支线/LIBRARY/主角模板牛仔/动作/血腥死.xml
++++ b/flashswf/arts/new/素材库-牛仔支线/LIBRARY/主角模板牛仔/动作/血腥死.xml
+@@ -45,8 +45,7 @@
+       if(_parent.是否为敌人)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -71,8 +70,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -107,8 +105,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/素材库-诺亚新敌人/LIBRARY/兵工厂特殊单位/特殊敌人-雕像.xml
++++ b/flashswf/arts/new/素材库-诺亚新敌人/LIBRARY/兵工厂特殊单位/特殊敌人-雕像.xml
+@@ -44,8 +44,7 @@
+ 			if(_parent.是否为敌人 == true)
+ 			{
+ 				_root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-				_root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-				_root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++				_root.敌人函数.释放波次计数(_parent);
+ 				_parent.计算经验值();
+ 			}
+  	  	}
+--- a/flashswf/arts/new/蓝环章鱼烧.fla!LIBRARY/A.个人编辑单位/新妖姬素材/Symbol 1356.xml
++++ b/flashswf/arts/new/蓝环章鱼烧.fla!LIBRARY/A.个人编辑单位/新妖姬素材/Symbol 1356.xml
+@@ -47,8 +47,7 @@
+    {
+       if(_parent.是否为敌人 == true)
+       {
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/蓝环章鱼烧.fla!LIBRARY/B.各种单位的动画/圣诞白忍/圣诞白忍-击倒（未采用）.xml
++++ b/flashswf/arts/new/蓝环章鱼烧.fla!LIBRARY/B.各种单位的动画/圣诞白忍/圣诞白忍-击倒（未采用）.xml
+@@ -27,8 +27,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _root.add2map(this,2);
+--- a/flashswf/arts/new/蓝环章鱼烧.fla!LIBRARY/B.各种单位的动画/圣诞白忍/圣诞白忍-死亡.xml
++++ b/flashswf/arts/new/蓝环章鱼烧.fla!LIBRARY/B.各种单位的动画/圣诞白忍/圣诞白忍-死亡.xml
+@@ -23,8 +23,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _root.add2map(this,2);
+--- a/flashswf/arts/new/蛙型仿生僵尸.fla!LIBRARY/蛙型仿生僵尸/动画合集/起身.xml
++++ b/flashswf/arts/new/蛙型仿生僵尸.fla!LIBRARY/蛙型仿生僵尸/动画合集/起身.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/诺亚军阀实验体.fla!LIBRARY/3.诺亚突击兵/动画合集/起身.xml
++++ b/flashswf/arts/new/诺亚军阀实验体.fla!LIBRARY/3.诺亚突击兵/动画合集/起身.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/诺亚军阀实验体.fla!LIBRARY/4.诺亚狙击兵/动画合集/起身.xml
++++ b/flashswf/arts/new/诺亚军阀实验体.fla!LIBRARY/4.诺亚狙击兵/动画合集/起身.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/诺亚军阀实验体.fla!LIBRARY/5.诺亚重装兵/动画合集/起身 副本.xml
++++ b/flashswf/arts/new/诺亚军阀实验体.fla!LIBRARY/5.诺亚重装兵/动画合集/起身 副本.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/诺艾尔/LIBRARY/原模板/动画合集/死亡.xml
++++ b/flashswf/arts/new/诺艾尔/LIBRARY/原模板/动画合集/死亡.xml
+@@ -38,8 +38,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/诺艾尔/LIBRARY/原模板/动画合集/起身.xml
++++ b/flashswf/arts/new/诺艾尔/LIBRARY/原模板/动画合集/起身.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/闪三兄贵.fla!LIBRARY/敌人-唐头肌肉男/动作/动作-倒地.xml
++++ b/flashswf/arts/new/闪三兄贵.fla!LIBRARY/敌人-唐头肌肉男/动作/动作-倒地.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/闪三兄贵.fla!LIBRARY/敌人-唐头肌肉男/动作/动作-血腥死.xml
++++ b/flashswf/arts/new/闪三兄贵.fla!LIBRARY/敌人-唐头肌肉男/动作/动作-血腥死.xml
+@@ -35,8 +35,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -61,8 +60,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -87,8 +85,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/闪三兄贵.fla!LIBRARY/敌人-灰面肌肉男/动作/动作-倒地.xml
++++ b/flashswf/arts/new/闪三兄贵.fla!LIBRARY/敌人-灰面肌肉男/动作/动作-倒地.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/闪三兄贵.fla!LIBRARY/敌人-灰面肌肉男/动作/动作-血腥死.xml
++++ b/flashswf/arts/new/闪三兄贵.fla!LIBRARY/敌人-灰面肌肉男/动作/动作-血腥死.xml
+@@ -35,8 +35,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -61,8 +60,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -87,8 +85,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/闪三兄贵.fla!LIBRARY/敌人-白面肌肉男/动作/动作-倒地.xml
++++ b/flashswf/arts/new/闪三兄贵.fla!LIBRARY/敌人-白面肌肉男/动作/动作-倒地.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/闪三兄贵.fla!LIBRARY/敌人-白面肌肉男/动作/动作-血腥死.xml
++++ b/flashswf/arts/new/闪三兄贵.fla!LIBRARY/敌人-白面肌肉男/动作/动作-血腥死.xml
+@@ -35,8 +35,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -61,8 +60,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -87,8 +85,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/闪三兄贵.fla!LIBRARY/敌人-黑仔/Symbol 1482.xml
++++ b/flashswf/arts/new/闪三兄贵.fla!LIBRARY/敌人-黑仔/Symbol 1482.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/闪三兄贵.fla!LIBRARY/敌人-黑仔/Symbol 1537.xml
++++ b/flashswf/arts/new/闪三兄贵.fla!LIBRARY/敌人-黑仔/Symbol 1537.xml
+@@ -45,8 +45,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -81,8 +80,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -117,8 +115,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/阿特拉斯素材.fla!LIBRARY/人修罗/需要的动画/战败.xml
++++ b/flashswf/arts/new/阿特拉斯素材.fla!LIBRARY/人修罗/需要的动画/战败.xml
+@@ -29,8 +29,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/阿特拉斯素材.fla!LIBRARY/杰克霜精/动画/死亡.xml
++++ b/flashswf/arts/new/阿特拉斯素材.fla!LIBRARY/杰克霜精/动画/死亡.xml
+@@ -26,8 +26,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -90,8 +89,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/阿特拉斯素材.fla!LIBRARY/杰克霜精/动画/起身.xml
++++ b/flashswf/arts/new/阿特拉斯素材.fla!LIBRARY/杰克霜精/动画/起身.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/阿特拉斯素材.fla!LIBRARY/王牌霜精/动画/死亡.xml
++++ b/flashswf/arts/new/阿特拉斯素材.fla!LIBRARY/王牌霜精/动画/死亡.xml
+@@ -23,8 +23,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/阿特拉斯素材.fla!LIBRARY/邪恶霜精/动画/死亡.xml
++++ b/flashswf/arts/new/阿特拉斯素材.fla!LIBRARY/邪恶霜精/动画/死亡.xml
+@@ -29,8 +29,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/阿特拉斯素材.fla!LIBRARY/霜精王/动画cs6用/死亡.xml
++++ b/flashswf/arts/new/阿特拉斯素材.fla!LIBRARY/霜精王/动画cs6用/死亡.xml
+@@ -23,8 +23,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/Symbol 1051.xml
++++ b/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/Symbol 1051.xml
+@@ -45,8 +45,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -81,8 +80,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -117,8 +115,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/Symbol 1089.xml
++++ b/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/Symbol 1089.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/Symbol 1152.xml
++++ b/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/Symbol 1152.xml
+@@ -45,8 +45,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -81,8 +80,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -117,8 +115,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/Symbol 1159.xml
++++ b/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/Symbol 1159.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/Symbol 1213.xml
++++ b/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/Symbol 1213.xml
+@@ -45,8 +45,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -81,8 +80,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -107,8 +105,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/Symbol 1246 副本.xml
++++ b/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/Symbol 1246 副本.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/Symbol 1300 副本.xml
++++ b/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/Symbol 1300 副本.xml
+@@ -45,8 +45,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -71,8 +70,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -107,8 +105,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/Symbol 273.xml
++++ b/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/Symbol 273.xml
+@@ -27,8 +27,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+    }
+--- a/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/Symbol 357.xml
++++ b/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/Symbol 357.xml
+@@ -16,8 +16,7 @@
+    {
+       if(_parent.是否为敌人 == true)
+       {
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/Symbol 367.xml
++++ b/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/Symbol 367.xml
+@@ -34,8 +34,7 @@
+    {
+       if(_parent.是否为敌人 == true)
+       {
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -60,8 +59,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数++;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -86,8 +84,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数++;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/Symbol 395.xml
++++ b/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/Symbol 395.xml
+@@ -35,8 +35,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -82,8 +81,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -129,8 +127,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/Symbol 40.xml
++++ b/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/Symbol 40.xml
+@@ -27,8 +27,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数++;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/Symbol 553.xml
++++ b/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/Symbol 553.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数++;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/Symbol 746 副本.xml
++++ b/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/Symbol 746 副本.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/Symbol 772.xml
++++ b/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/Symbol 772.xml
+@@ -35,8 +35,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -61,8 +60,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -87,8 +85,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/Symbol 810 副本.xml
++++ b/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/Symbol 810 副本.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数++;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/Symbol 824.xml
++++ b/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/Symbol 824.xml
+@@ -17,8 +17,7 @@
+ 		if (_parent.是否为敌人 == true)
+ 		{
+ 			_root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-			_root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-			_root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++			_root.敌人函数.释放波次计数(_parent);
+ 			_parent.计算经验值();
+ 		}
+ 		_parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/Symbol 840.xml
++++ b/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/Symbol 840.xml
+@@ -35,8 +35,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数++;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -61,8 +60,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数++;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -87,8 +85,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数++;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/Symbol 873.xml
++++ b/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/Symbol 873.xml
+@@ -45,8 +45,7 @@
+ 		if (_parent.是否为敌人 == true)
+ 		{
+ 			_root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-			_root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-			_root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++			_root.敌人函数.释放波次计数(_parent);
+ 			_parent.计算经验值();
+ 		}
+ 		_parent.人物文字信息._visible = 0;
+@@ -80,8 +79,7 @@
+ 		if (_parent.是否为敌人 == true)
+ 		{
+ 			_root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-			_root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-			_root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++			_root.敌人函数.释放波次计数(_parent);
+ 			_parent.计算经验值();
+ 		}
+ 		_parent.人物文字信息._visible = 0;
+@@ -115,8 +113,7 @@
+ 		if (_parent.是否为敌人 == true)
+ 		{
+ 			_root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-			_root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-			_root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++			_root.敌人函数.释放波次计数(_parent);
+ 			_parent.计算经验值();
+ 		}
+ 		_parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/Symbol 95.xml
++++ b/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/Symbol 95.xml
+@@ -35,8 +35,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数++;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -61,8 +60,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数++;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -97,8 +95,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数++;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/Symbol 985.xml
++++ b/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/Symbol 985.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/军阀精英敌人/导弹/Symbol 1085.xml
++++ b/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/军阀精英敌人/导弹/Symbol 1085.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/军阀精英敌人/导弹/Symbol 1133.xml
++++ b/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/军阀精英敌人/导弹/Symbol 1133.xml
+@@ -45,8 +45,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -81,8 +80,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -117,8 +115,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/杰克霜精/动画/死亡.xml
++++ b/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/杰克霜精/动画/死亡.xml
+@@ -29,8 +29,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/杰克霜精/动画/起身.xml
++++ b/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/杰克霜精/动画/起身.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/邪恶霜精/动画/死亡.xml
++++ b/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/邪恶霜精/动画/死亡.xml
+@@ -29,8 +29,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/黑铁武士(npc)/动作/Symbol 1482.xml
++++ b/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/黑铁武士(npc)/动作/Symbol 1482.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/黑铁武士(npc)/动作/Symbol 1537.xml
++++ b/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/黑铁武士(npc)/动作/Symbol 1537.xml
+@@ -45,8 +45,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -81,8 +80,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -117,8 +115,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/黑铁精英敌人/重锤/Symbol 1089.xml
++++ b/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/黑铁精英敌人/重锤/Symbol 1089.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数++;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/黑铁精英敌人/重锤/Symbol 1152.xml
++++ b/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/小兵/小兵素材/黑铁精英敌人/重锤/Symbol 1152.xml
+@@ -45,8 +45,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数++;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -81,8 +80,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数++;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -117,8 +115,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数++;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/菲尼克斯/凤凰素材/Symbol 568.xml
++++ b/flashswf/arts/new/魔神菲尼克斯.fla!LIBRARY/菲尼克斯/凤凰素材/Symbol 568.xml
+@@ -61,8 +61,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -97,8 +96,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/魔神锡蒙利.fla!LIBRARY/小兵/刀剑士兵/Symbol 1183.xml
++++ b/flashswf/arts/new/魔神锡蒙利.fla!LIBRARY/小兵/刀剑士兵/Symbol 1183.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/魔神锡蒙利.fla!LIBRARY/小兵/刀剑士兵/Symbol 1217.xml
++++ b/flashswf/arts/new/魔神锡蒙利.fla!LIBRARY/小兵/刀剑士兵/Symbol 1217.xml
+@@ -35,8 +35,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -61,8 +60,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -87,8 +85,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/魔神锡蒙利.fla!LIBRARY/小兵/小兵素材/其他/巨锤/小兵素材/Symbol 1089.xml
++++ b/flashswf/arts/new/魔神锡蒙利.fla!LIBRARY/小兵/小兵素材/其他/巨锤/小兵素材/Symbol 1089.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/魔神锡蒙利.fla!LIBRARY/小兵/小兵素材/其他/巨锤/小兵素材/Symbol 1152.xml
++++ b/flashswf/arts/new/魔神锡蒙利.fla!LIBRARY/小兵/小兵素材/其他/巨锤/小兵素材/Symbol 1152.xml
+@@ -45,8 +45,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -81,8 +80,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -117,8 +115,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/魔神锡蒙利.fla!LIBRARY/小兵/小兵素材/火焰骑士/Symbol 686.xml
++++ b/flashswf/arts/new/魔神锡蒙利.fla!LIBRARY/小兵/小兵素材/火焰骑士/Symbol 686.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _root.add2map(this,2);
+--- a/flashswf/arts/new/魔神锡蒙利.fla!LIBRARY/小兵/小兵素材/火焰骑士/Symbol 687.xml
++++ b/flashswf/arts/new/魔神锡蒙利.fla!LIBRARY/小兵/小兵素材/火焰骑士/Symbol 687.xml
+@@ -23,8 +23,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _root.add2map(this,2);
+--- a/flashswf/arts/new/魔神锡蒙利.fla!LIBRARY/小兵/小兵素材/纯恶魔骑士素材/Symbol 734.xml
++++ b/flashswf/arts/new/魔神锡蒙利.fla!LIBRARY/小兵/小兵素材/纯恶魔骑士素材/Symbol 734.xml
+@@ -27,8 +27,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _root.add2map(this,2);
+--- a/flashswf/arts/new/魔神锡蒙利.fla!LIBRARY/小兵/小兵素材/纯恶魔骑士素材/Symbol 765.xml
++++ b/flashswf/arts/new/魔神锡蒙利.fla!LIBRARY/小兵/小兵素材/纯恶魔骑士素材/Symbol 765.xml
+@@ -24,8 +24,7 @@
+ 				}
+ 			}
+ 			_root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-			_root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-			_root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++			_root.敌人函数.释放波次计数(_parent);
+ 			_parent.计算经验值();
+ 		}
+ 		_root.add2map(this,2);
+--- a/flashswf/arts/new/魔神锡蒙利.fla!LIBRARY/小兵/小兵素材/重枪骑士/军阀精英敌人/重甲/Symbol 1359.xml
++++ b/flashswf/arts/new/魔神锡蒙利.fla!LIBRARY/小兵/小兵素材/重枪骑士/军阀精英敌人/重甲/Symbol 1359.xml
+@@ -35,8 +35,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -61,8 +60,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -87,8 +85,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/魔神锡蒙利.fla!LIBRARY/小兵/小兵素材/黑铁武士(npc)/动作/Symbol 1482.xml
++++ b/flashswf/arts/new/魔神锡蒙利.fla!LIBRARY/小兵/小兵素材/黑铁武士(npc)/动作/Symbol 1482.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/魔神锡蒙利.fla!LIBRARY/小兵/小兵素材/黑铁武士(npc)/动作/Symbol 1537.xml
++++ b/flashswf/arts/new/魔神锡蒙利.fla!LIBRARY/小兵/小兵素材/黑铁武士(npc)/动作/Symbol 1537.xml
+@@ -45,8 +45,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -81,8 +80,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -117,8 +115,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/魔神锡蒙利.fla!LIBRARY/小兵/小兵素材/黑铁精英敌人/重锤/Symbol 1089.xml
++++ b/flashswf/arts/new/魔神锡蒙利.fla!LIBRARY/小兵/小兵素材/黑铁精英敌人/重锤/Symbol 1089.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数++;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/魔神锡蒙利.fla!LIBRARY/小兵/小兵素材/黑铁精英敌人/重锤/Symbol 1152.xml
++++ b/flashswf/arts/new/魔神锡蒙利.fla!LIBRARY/小兵/小兵素材/黑铁精英敌人/重锤/Symbol 1152.xml
+@@ -45,8 +45,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数++;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -81,8 +80,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数++;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -117,8 +115,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数++;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/魔神锡蒙利.fla!LIBRARY/锡蒙利/桶素材/Symbol 686.xml
++++ b/flashswf/arts/new/魔神锡蒙利.fla!LIBRARY/锡蒙利/桶素材/Symbol 686.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _root.add2map(this,2);
+--- a/flashswf/arts/new/魔神锡蒙利.fla!LIBRARY/锡蒙利/桶素材/Symbol 687.xml
++++ b/flashswf/arts/new/魔神锡蒙利.fla!LIBRARY/锡蒙利/桶素材/Symbol 687.xml
+@@ -28,8 +28,7 @@
+ 		 _root.锡蒙利防御倍率 = 0;
+ 		 _root.锡蒙利 = false;
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _root.add2map(this,2);
+--- a/flashswf/arts/new/魔神锡蒙利.fla!LIBRARY/锡蒙利/桶素材/Symbol 734.xml
++++ b/flashswf/arts/new/魔神锡蒙利.fla!LIBRARY/锡蒙利/桶素材/Symbol 734.xml
+@@ -27,8 +27,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _root.add2map(this,2);
+--- a/flashswf/arts/new/魔神阿蒙/LIBRARY/阿蒙/二阶段/Symbol 425.xml
++++ b/flashswf/arts/new/魔神阿蒙/LIBRARY/阿蒙/二阶段/Symbol 425.xml
+@@ -44,8 +44,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -70,8 +69,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/魔神阿蒙/LIBRARY/阿蒙/眷属单刀/Symbol 1036.xml
++++ b/flashswf/arts/new/魔神阿蒙/LIBRARY/阿蒙/眷属单刀/Symbol 1036.xml
+@@ -35,8 +35,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -61,8 +60,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -87,8 +85,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/魔神阿蒙/LIBRARY/阿蒙/眷属单刀/Symbol 978.xml
++++ b/flashswf/arts/new/魔神阿蒙/LIBRARY/阿蒙/眷属单刀/Symbol 978.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/魔神阿蒙/LIBRARY/阿蒙/眷属双刀/Symbol 922.xml
++++ b/flashswf/arts/new/魔神阿蒙/LIBRARY/阿蒙/眷属双刀/Symbol 922.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/魔神阿蒙/LIBRARY/阿蒙/眷属双刀/Symbol 956.xml
++++ b/flashswf/arts/new/魔神阿蒙/LIBRARY/阿蒙/眷属双刀/Symbol 956.xml
+@@ -35,8 +35,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -61,8 +60,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -87,8 +85,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/new/鳄嘴兽人.fla!LIBRARY/蛙型仿生僵尸/动画合集/起身.xml
++++ b/flashswf/arts/new/鳄嘴兽人.fla!LIBRARY/蛙型仿生僵尸/动画合集/起身.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/things3/LIBRARY/素材/Symbol 824.xml
++++ b/flashswf/arts/things3/LIBRARY/素材/Symbol 824.xml
+@@ -17,8 +17,7 @@
+ 		if (_parent.是否为敌人 == true)
+ 		{
+ 			_root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-			_root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-			_root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++			_root.敌人函数.释放波次计数(_parent);
+ 			_parent.计算经验值();
+ 			if(_root.成功率(25) and !_parent.影子单位){
+ 				_root.创建可拾取物("砍刀",1,_parent._x,_parent._y,true);
+--- a/flashswf/arts/things3/LIBRARY/素材/Symbol 873.xml
++++ b/flashswf/arts/things3/LIBRARY/素材/Symbol 873.xml
+@@ -45,8 +45,7 @@
+ 		if (_parent.是否为敌人 == true)
+ 		{
+ 			_root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-			_root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-			_root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++			_root.敌人函数.释放波次计数(_parent);
+ 			_parent.计算经验值();
+ 			if(!_parent.影子单位){
+ 				if(_root.成功率(25)){
+@@ -86,8 +85,7 @@
+ 		if (_parent.是否为敌人 == true)
+ 		{
+ 			_root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-			_root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-			_root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++			_root.敌人函数.释放波次计数(_parent);
+ 			_parent.计算经验值();
+ 			if(_root.成功率(10) and !_parent.影子单位){
+ 				_root.创建可拾取物("砍刀",1,_parent._x,_parent._y,true);
+@@ -125,8 +123,7 @@
+ 		if (_parent.是否为敌人 == true)
+ 		{
+ 			_root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-			_root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-			_root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++			_root.敌人函数.释放波次计数(_parent);
+ 			_parent.计算经验值();
+ 			if(_root.成功率(25) and !_parent.影子单位){
+ 				_root.创建可拾取物("砍刀",1,_parent._x,_parent._y,true);
+--- a/flashswf/arts/things4/LIBRARY/Symbol 174.xml
++++ b/flashswf/arts/things4/LIBRARY/Symbol 174.xml
+@@ -45,8 +45,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -71,8 +70,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/things4/LIBRARY/Symbol 240.xml
++++ b/flashswf/arts/things4/LIBRARY/Symbol 240.xml
+@@ -52,8 +52,7 @@
+           if(_parent.是否为敌人 == true)
+           {
+              _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-             _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-             _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++             _root.敌人函数.释放波次计数(_parent);
+              _parent.计算经验值();
+           }
+           _parent.人物文字信息._visible = 0;
+@@ -82,8 +81,7 @@
+           if(_parent.是否为敌人 == true)
+           {
+              _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-             _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-             _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++             _root.敌人函数.释放波次计数(_parent);
+              _parent.计算经验值();
+           }
+           _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/things4/LIBRARY/Symbol 425.xml
++++ b/flashswf/arts/things4/LIBRARY/Symbol 425.xml
+@@ -44,8 +44,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -70,8 +69,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/things4/LIBRARY/Symbol 465.xml
++++ b/flashswf/arts/things4/LIBRARY/Symbol 465.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/things4/LIBRARY/Symbol 487.xml
++++ b/flashswf/arts/things4/LIBRARY/Symbol 487.xml
+@@ -66,8 +66,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -102,8 +101,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/things4/LIBRARY/Symbol 622.xml
++++ b/flashswf/arts/things4/LIBRARY/Symbol 622.xml
+@@ -83,8 +83,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -109,8 +108,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/things4/LIBRARY/Symbol 769.xml
++++ b/flashswf/arts/things4/LIBRARY/Symbol 769.xml
+@@ -54,8 +54,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -90,8 +89,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/things4/LIBRARY/个人编辑单位/浮士德的一堆相关或是不相关/Symbol 549.xml
++++ b/flashswf/arts/things4/LIBRARY/个人编辑单位/浮士德的一堆相关或是不相关/Symbol 549.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/things6.fla!LIBRARY/Symbol 126.xml
++++ b/flashswf/arts/things6.fla!LIBRARY/Symbol 126.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/things6.fla!LIBRARY/Symbol 197.xml
++++ b/flashswf/arts/things6.fla!LIBRARY/Symbol 197.xml
+@@ -54,8 +54,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -90,8 +89,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/things6.fla!LIBRARY/Symbol 256.xml
++++ b/flashswf/arts/things6.fla!LIBRARY/Symbol 256.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/things6.fla!LIBRARY/Symbol 271.xml
++++ b/flashswf/arts/things6.fla!LIBRARY/Symbol 271.xml
+@@ -54,8 +54,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -90,8 +89,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/things6.fla!LIBRARY/Symbol 314.xml
++++ b/flashswf/arts/things6.fla!LIBRARY/Symbol 314.xml
+@@ -44,8 +44,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -80,8 +79,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/things6.fla!LIBRARY/Symbol 388.xml
++++ b/flashswf/arts/things6.fla!LIBRARY/Symbol 388.xml
+@@ -45,8 +45,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -81,8 +80,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/things6.fla!LIBRARY/Symbol 40.xml
++++ b/flashswf/arts/things6.fla!LIBRARY/Symbol 40.xml
+@@ -27,8 +27,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/things6.fla!LIBRARY/Symbol 439.xml
++++ b/flashswf/arts/things6.fla!LIBRARY/Symbol 439.xml
+@@ -44,8 +44,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -80,8 +79,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/things6.fla!LIBRARY/Symbol 95.xml
++++ b/flashswf/arts/things6.fla!LIBRARY/Symbol 95.xml
+@@ -44,8 +44,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -80,8 +79,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/things7.fla!LIBRARY/Symbol 1036.xml
++++ b/flashswf/arts/things7.fla!LIBRARY/Symbol 1036.xml
+@@ -35,8 +35,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -61,8 +60,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -87,8 +85,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/things7.fla!LIBRARY/Symbol 1058.xml
++++ b/flashswf/arts/things7.fla!LIBRARY/Symbol 1058.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/things7.fla!LIBRARY/Symbol 1094.xml
++++ b/flashswf/arts/things7.fla!LIBRARY/Symbol 1094.xml
+@@ -35,8 +35,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -61,8 +60,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -87,8 +85,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/things7.fla!LIBRARY/Symbol 1120.xml
++++ b/flashswf/arts/things7.fla!LIBRARY/Symbol 1120.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/things7.fla!LIBRARY/Symbol 1153.xml
++++ b/flashswf/arts/things7.fla!LIBRARY/Symbol 1153.xml
+@@ -35,8 +35,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -61,8 +60,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -87,8 +85,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/things7.fla!LIBRARY/Symbol 1183.xml
++++ b/flashswf/arts/things7.fla!LIBRARY/Symbol 1183.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/things7.fla!LIBRARY/Symbol 1217.xml
++++ b/flashswf/arts/things7.fla!LIBRARY/Symbol 1217.xml
+@@ -35,8 +35,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -61,8 +60,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -87,8 +85,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/things7.fla!LIBRARY/Symbol 1356.xml
++++ b/flashswf/arts/things7.fla!LIBRARY/Symbol 1356.xml
+@@ -47,8 +47,7 @@
+    {
+       if(_parent.是否为敌人 == true)
+       {
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/things7.fla!LIBRARY/Symbol 275.xml
++++ b/flashswf/arts/things7.fla!LIBRARY/Symbol 275.xml
+@@ -16,8 +16,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _root.add2map(this,2);
+--- a/flashswf/arts/things7.fla!LIBRARY/Symbol 351.xml
++++ b/flashswf/arts/things7.fla!LIBRARY/Symbol 351.xml
+@@ -27,8 +27,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _root.add2map(this,2);
+--- a/flashswf/arts/things7.fla!LIBRARY/Symbol 353.xml
++++ b/flashswf/arts/things7.fla!LIBRARY/Symbol 353.xml
+@@ -23,8 +23,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _root.add2map(this,2);
+--- a/flashswf/arts/things7.fla!LIBRARY/Symbol 542.xml
++++ b/flashswf/arts/things7.fla!LIBRARY/Symbol 542.xml
+@@ -35,8 +35,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -61,8 +60,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -87,8 +85,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/things7.fla!LIBRARY/Symbol 857.xml
++++ b/flashswf/arts/things7.fla!LIBRARY/Symbol 857.xml
+@@ -35,8 +35,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -61,8 +60,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -97,8 +95,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/things7.fla!LIBRARY/Symbol 896.xml
++++ b/flashswf/arts/things7.fla!LIBRARY/Symbol 896.xml
+@@ -35,8 +35,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -61,8 +60,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -97,8 +95,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/things7.fla!LIBRARY/Symbol 922.xml
++++ b/flashswf/arts/things7.fla!LIBRARY/Symbol 922.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/things7.fla!LIBRARY/Symbol 956.xml
++++ b/flashswf/arts/things7.fla!LIBRARY/Symbol 956.xml
+@@ -35,8 +35,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -61,8 +60,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+@@ -87,8 +85,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/things7.fla!LIBRARY/Symbol 96.xml
++++ b/flashswf/arts/things7.fla!LIBRARY/Symbol 96.xml
+@@ -27,8 +27,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _root.add2map(this,2);
+--- a/flashswf/arts/things7.fla!LIBRARY/Symbol 978.xml
++++ b/flashswf/arts/things7.fla!LIBRARY/Symbol 978.xml
+@@ -17,8 +17,7 @@
+       if(_parent.是否为敌人 == true)
+       {
+          _root.敌人死亡计数 = _root.敌人死亡计数 + 1;
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;
+--- a/flashswf/arts/things7.fla!LIBRARY/拟态失真.xml
++++ b/flashswf/arts/things7.fla!LIBRARY/拟态失真.xml
+@@ -47,8 +47,7 @@
+    {
+       if(_parent.是否为敌人 == true)
+       {
+-         _root.gameworld[_parent.产生源].僵尸型敌人场上实际人数--;
+-         _root.gameworld[_parent.产生源].僵尸型敌人总个数--;
++         _root.敌人函数.释放波次计数(_parent);
+          _parent.计算经验值();
+       }
+       _parent.人物文字信息._visible = 0;

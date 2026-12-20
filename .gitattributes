@@ -8,6 +8,15 @@
 # 自动处理其他文件类型（跨平台推荐）
 * text=auto
 
+# CFN-451/452: preserve byte-bound generated fixture and read-only forensic output.
+/scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as text eol=lf
+/scripts/逻辑/单位函数/单位函数_fs_护盾函数.as text eol=lf
+/scripts/类定义/org/flashNight/arki/unit/UnitUtil.as text eol=lf
+# A captured unified diff contains old/context indentation, not new source whitespace.
+/scripts/类定义/org/flashNight/arki/scene/WaveCapacityProductionFixture.as -text whitespace=cr-at-eol
+/docs/reports/CFN-451-452/assets/warlord-flamethrower-pcode/*.pcode -text whitespace=cr-at-eol
+/docs/reports/CFN-451-452/assets/counter-source-patches.diff -text -whitespace
+
 /tools/asloader-modules.json text eol=lf
 # These helper bytes participate in the dressup and icon bake recipes.
 /tools/dressup_bake_guard.py text eol=lf
@@ -118,6 +127,9 @@ tools/check-as2-inheritance-order.js text eol=lf
 launcher/scripts/dist/hit-number-bundle.js text eol=lf
 launcher/web/modules/arena-custom-presets.js text eol=lf
 launcher/web/modules/arena-unit-catalog.js text eol=lf
+tools/bake-settlement-portraits.js text eol=lf
+launcher/web/assets/settlement-portraits/manifest.json text eol=lf
+launcher/web/assets/settlement-portraits/*.png -text
 # Arena source receipts bind the generated registration table's canonical LF bytes.
 /data/units/units.json text eol=lf
 /tools/cf7-balance-tool/data/monster-flag-ledger.json text eol=lf
@@ -450,3 +462,15 @@ launcher/app.manifest text eol=lf
 /scripts/类定义/org/flashNight/arki/scene/BattleDoorInput.as text eol=lf
 /scripts/类定义/org/flashNight/arki/scene/StageManager.as text eol=lf
 /scripts/类定义/org/flashNight/arki/scene/BattleDoorRuntimeTest.as text eol=lf
+
+# CFN-107 generated profiles, recipes and evidence keep the same bytes on Windows.
+/tools/cfn-107/** text eol=lf
+/docs/reports/CFN-107/** text eol=lf
+/scripts/类定义/org/flashNight/arki/unit/Action/Shoot/PlayerGunPoseProfile.as text eol=lf
+/scripts/类定义/org/flashNight/arki/unit/Action/Shoot/GunReloadData.as text eol=lf
+/scripts/test-runners/cfn-107/** text eol=lf
+/scripts/test-runners/gun-pose-contract/** text eol=lf
+/scripts/run-gun-pose-contract-tests.ps1 text eol=lf
+/flashswf/arts/new/cowboy_utils/build_long_gun_author_guides.py text eol=lf
+/flashswf/arts/new/cowboy_utils/build_long_gun_pose_table.ps1 text eol=lf
+/flashswf/arts/new/cowboy_utils/long_gun_author_guides.manifest.json text eol=lf

@@ -134,5 +134,62 @@ namespace Launcher.Tests.Tasks
             task.HandleWebRequest("commit", Request("commit","call.2")); Assert.Equal("reconcile_required",posted[0].Value<string>("error"));
             task.Dispose(); task.HandleWebRequest("snapshot",Request("snapshot","call.3")); Assert.Single(posted);
         }
+        [Fact]
+        public void SnapshotPassesThroughProjectionFieldsAndAdvertisesModeSwitch()
+        {
+            var sent = new List<JObject>(); var posted = new List<JObject>();
+            using var task = new SleepTask(() => true, value => { sent.Add(Read(value)); return true; });
+            task.SetPostToWeb(value => posted.Add(Read(value)));
+            task.HandleWebRequest("snapshot", Request("snapshot"));
+            var reply = Response(sent[0], "editing", 570);
+            reply["lightCurve"] = new JArray(0, 7); reply["bed"] = "deluxe"; reply["keepsake"] = true; reply["mode"] = "flowing";
+            task.HandleFlashResponse(reply, _ => { });
+            Assert.Single(posted);
+            Assert.True(posted[0].Value<bool>("supportsModeSwitch"));
+            Assert.Equal("deluxe", posted[0].Value<string>("bed"));
+            Assert.True(posted[0].Value<bool>("keepsake"));
+            Assert.Equal("flowing", posted[0].Value<string>("mode"));
+        }
+        [Theory]
+        [InlineData("flowing")][InlineData("frozen")][InlineData("always_day")]
+        public void CommitAcceptsValidOptionalModeAndRejectsMismatch(string mode)
+        {
+            var sent = new List<JObject>(); var posted = new List<JObject>();
+            using var task = new SleepTask(() => true, value => { sent.Add(Read(value)); return true; });
+            task.SetPostToWeb(value => posted.Add(Read(value)));
+            var req = Request("commit", minute: 420); req["payload"]["mode"] = mode;
+            task.HandleWebRequest("commit", req);
+            Assert.Single(sent);
+            Assert.Equal(mode, sent[0].Value<string>("mode"));
+            var wrong = Response(sent[0], "applied", 420); wrong["mode"] = mode == "flowing" ? "frozen" : "flowing";
+            wrong["cycleEnabled"] = true; wrong["cyclePaused"] = mode == "flowing";
+            task.HandleFlashResponse(wrong, _ => { });
+            Assert.True(posted[0].Value<bool>("requiresReconcile"));
+            task.HandleWebRequest("query", Request("query", "call.2"));
+            var ok = Response(sent[1], "applied", 420); ok["mode"] = mode; ok["cycleEnabled"] = mode != "always_day"; ok["cyclePaused"] = mode == "frozen";
+            task.HandleFlashResponse(ok, _ => { });
+            Assert.False(posted[1].Value<bool>("requiresReconcile"));
+        }
+        [Theory]
+        [InlineData("night")][InlineData("")][InlineData(123)]
+        public void CommitRejectsInvalidModeBeforeDispatch(object bad)
+        {
+            int sends = 0;
+            using var task = new SleepTask(() => true, _ => { sends++; return true; });
+            var req = Request("commit"); req["payload"]["mode"] = JToken.FromObject(bad);
+            task.HandleWebRequest("commit", req); Assert.Equal(0, sends);
+        }
+        [Fact]
+        public void SettingsUnavailableIsDefinitiveBeforeEffect()
+        {
+            var sent = new List<JObject>(); var posted = new List<JObject>();
+            using var task = new SleepTask(() => true, value => { sent.Add(Read(value)); return true; });
+            task.SetPostToWeb(value => posted.Add(Read(value)));
+            var req = Request("commit"); req["payload"]["mode"] = "always_day";
+            task.HandleWebRequest("commit", req);
+            task.HandleFlashResponse(new JObject { ["task"] = "sleep_response", ["callId"] = sent[0]["callId"], ["v"] = 1,
+                ["operation"] = "commit", ["token"] = sent[0]["token"], ["success"] = false, ["error"] = "settings_unavailable" }, _ => { });
+            Assert.False(posted[0].Value<bool>("requiresReconcile"));
+        }
     }
 }

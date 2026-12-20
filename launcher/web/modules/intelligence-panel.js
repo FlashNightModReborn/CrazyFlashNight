@@ -32,6 +32,7 @@ var IntelligencePanel = (function() {
     var _canReturnCharacterBuild = false;
     var _returnNavigationTimer = null;
     var _leeStory = null;
+    var _cowboyTest = null;
     
     var _glossaryCatalog = [];          // 名词列表（已按 requires 过滤）
     var _glossaryLockedCount = 0;       // 因条件未满足仍隐藏的名词数
@@ -248,10 +249,28 @@ var IntelligencePanel = (function() {
         initData = initData || {};
         _panelInstanceId = typeof initData.panelInstanceId === 'string'
             ? initData.panelInstanceId : '';
-        if (window.LeeStoryEntry) _leeStory = new window.LeeStoryEntry({instance:_panelInstanceId,
-            prepare:function(done) { return sendRequest('open_lee_story', {itemName:'黑龙令',pageKey:'5',panelInstanceId:_panelInstanceId}, done); },
-            status:function(text) { if (_refs) _refs.status.textContent = text; },
-            close:function() { doClose(true); }});
+        if (window.LeeStoryEntry) {
+            _leeStory = new window.LeeStoryEntry({instance:_panelInstanceId,
+                prepare:function(done) { return sendRequest('open_lee_story', {itemName:'黑龙令',pageKey:'5',panelInstanceId:_panelInstanceId}, done); },
+                status:function(text) { if (_refs) _refs.status.textContent = text; },
+                close:function() { doClose(true); }});
+            _cowboyTest = new window.LeeStoryEntry({
+                instance:_panelInstanceId,
+                target:'cowboy-test',
+                entryFlag:'cowboyEntry',
+                card:{
+                    kicker:'牛仔测试关卡',
+                    title:'40 级主角牛仔 · 长枪实测',
+                    desc:'使用 40 级主角牛仔进入靶场，初始配备 AK47 与 5 个突击步枪通用弹药，迎战若干僵尸。',
+                    note:'本测试在独立临时槽位运行，不影响原角色存档与物资；结束后可随时返回原角色。',
+                    buttonText:'进入测试关卡',
+                    enteringText:'正在进入牛仔测试关卡…'
+                },
+                prepare:function(done) { return sendRequest('open_cowboy_test', {itemName:'牛仔的笔记本',pageKey:'1',panelInstanceId:_panelInstanceId}, done); },
+                status:function(text) { if (_refs) _refs.status.textContent = text; },
+                close:function() { doClose(true); }
+            });
+        }
         _canReturnCharacterBuild = initData.canReturnCharacterBuild === true
             && initData.navigationOrigin === 'character_build'
             && !!_panelInstanceId;
@@ -515,7 +534,7 @@ var IntelligencePanel = (function() {
         msg.panel = 'intelligence';
         msg.cmd = cmd;
         msg.callId = callId;
-        if (Bridge.send(msg) === false && cmd === 'open_lee_story') {
+        if (Bridge.send(msg) === false && (cmd === 'open_lee_story' || cmd === 'open_cowboy_test')) {
             var request = _pending[callId];
             delete _pending[callId];
             request.callback({success:false,error:'disconnected'});
@@ -526,10 +545,13 @@ var IntelligencePanel = (function() {
     function clearLeeEntryRequest() {
         if (_leeStory) _leeStory.destroy();
         _leeStory = null;
+        if (_cowboyTest) _cowboyTest.destroy();
+        _cowboyTest = null;
     }
 
     function hasReturnBlockingRequest() {
         if (_leeStory && _leeStory.blocked()) return true;
+        if (_cowboyTest && _cowboyTest.blocked()) return true;
         for (var callId in _pending) {
             if (!Object.prototype.hasOwnProperty.call(_pending, callId)) continue;
             var cmd = _pending[callId] && _pending[callId].cmd;
@@ -1336,6 +1358,10 @@ var IntelligencePanel = (function() {
                 && canDecrypt && _showPlain && _panelInstanceId) {
             if (_leeStory) _leeStory.mount(_refs.content);
         }
+        if (_runtimeMode && _currentItemName === '牛仔的笔记本' && page.pageKey === '1'
+                && _panelInstanceId) {
+            if (_cowboyTest) _cowboyTest.mount(_refs.content);
+        }
         _refs.content.scrollTop = 0;
     }
 
@@ -1486,7 +1512,7 @@ var IntelligencePanel = (function() {
     }
 
     function doClose(accepted) {
-        if (accepted !== true && _leeStory && _leeStory.blocked()) return false;
+        if (accepted !== true && ((_leeStory && _leeStory.blocked()) || (_cowboyTest && _cowboyTest.blocked()))) return false;
         var instance = _panelInstanceId;
         if (Bridge.send({ type: 'panel', cmd: 'close', panel: 'intelligence', panelInstanceId: instance }) === false) {
             if (typeof Toast !== 'undefined') Toast.add('启动器连接不可用，情报档案保持打开。', 'error');

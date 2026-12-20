@@ -23,6 +23,9 @@ class CompileOriginTests(unittest.TestCase):
                      'outputSha256':self.run/'boot/compile_output.txt', 'consoleSha256':self.run/'boot.log'}
         proof = {'run':self.run_id,'module':'boot','buildKey':'key','sha256':'bytes',
                  'compilerErrors':0,'compilerWarnings':0,'retry32K':0}
+        self.inputs = {'fixture.as': 'f' * 64}
+        (self.run/'effective-inputs.json').write_text(json.dumps({'boot': self.inputs}), encoding='utf-8')
+        proof['effectiveInputsSha256'] = publisher.identity(self.inputs)
         content = {'compilerSha256':'0 个错误, 0 个警告', 'outputSha256':'[compile] done\n', 'consoleSha256':'native child log'}
         for field, path in self.logs.items():
             path.write_text(content[field], encoding='utf-8')
@@ -44,6 +47,20 @@ class CompileOriginTests(unittest.TestCase):
         proof = self.row['origin']['proof']
         proof['run'] = '../elsewhere'
         self.row['origin']['proofHash'] = publisher.identity(proof)
+        self.assertFalse(self.valid())
+
+    def test_original_compile_input_binding_is_mandatory(self):
+        proof = self.row['origin']['proof']
+        del proof['effectiveInputsSha256']
+        self.row['origin']['proofHash'] = publisher.identity(proof)
+        self.assertFalse(self.valid())
+        proof['effectiveInputsSha256'] = publisher.identity(self.inputs)
+        self.row['origin']['proofHash'] = publisher.identity(proof)
+        inputs_path = self.run/'effective-inputs.json'
+        for invalid in ({'boot': {'fixture.as': 'changed'}}, [], {'boot': None}):
+            inputs_path.write_text(json.dumps(invalid), encoding='utf-8')
+            self.assertFalse(self.valid())
+        inputs_path.unlink()
         self.assertFalse(self.valid())
 
     def test_matching_digests_do_not_revalidate_unhealthy_native_evidence(self):

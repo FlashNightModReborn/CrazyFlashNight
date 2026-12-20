@@ -3,7 +3,13 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const args = process.argv.slice(2);
+if (args.length !== 0 && (args.length !== 2 || args[0] !== '--root' || !args[1])) {
+  throw new Error('Usage: node tools/verify-runtime.mjs [--root <module-root>]');
+}
+// Daily release auditing reuses this verifier against the actual payload. No
+// src, tools or node_modules are needed inside the selected module root.
+const root = args.length ? resolve(args[1]) : resolve(fileURLToPath(new URL('..', import.meta.url)));
 const manifestPath = resolve(root, 'runtime-manifest.json');
 const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
 if (manifest.schema !== 'cf7.warlord-sandtable-runtime.v1') throw new Error('runtime manifest schema mismatch');

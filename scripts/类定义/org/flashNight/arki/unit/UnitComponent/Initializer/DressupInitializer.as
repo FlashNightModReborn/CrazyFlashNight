@@ -721,14 +721,51 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer {
         return 装备;
     }
 
+    /** 只预装入场外观。复用同一件 BaseItem，留到正式初始化才装载属性和生命周期。 */
+    public static function prepareArrivalAppearance(target:MovieClip):Void {
+        if (target.hasDressup !== true) return;
+        var level:Number = getEquipmentDefaultLevel(target.等级, target.颈部装备);
+        for (var key:String in equipmentKeys) {
+            if (!target[key]) continue;
+            var item:BaseItem = loadEquipment(target, key, level);
+            if (item == null) continue;
+            target[key] = item;
+            var data:Object = item.getData();
+            target[equipmentKeys[key]] = data;
+            // 仅读取装扮名，避免在正式装配前把物品数据直接挂成可写战斗属性。
+            if (weaponKeys[key]) {
+                var art:Object = data.data;
+                target[weaponKeys[key]] = {dressup:art.dressup, dressup1:art.dressup1,
+                    dressup2:art.dressup2, dressup3:art.dressup3, bladeCount:art.bladeCount};
+            }
+        }
+        updateDressupKeys(target);
+    }
+
     public static function loadHeroEquipment(target:MovieClip, equipKey:String):BaseItem{
         return _root.物品栏.装备栏.getItem(equipKey);
     }
 
-    public static function getEquipmentDefaultLevel(targetLevel:Number, targetName:String):Number{
+    public static function hasVipEquipLevelProfile(neckEquip):Boolean {
+        if (neckEquip == undefined || neckEquip == null || neckEquip === "") return false;
+        var neckName:String;
+        if (typeof neckEquip == "string") {
+            var hashIdx:Number = neckEquip.indexOf("#");
+            neckName = hashIdx >= 0 ? neckEquip.substring(0, hashIdx) : neckEquip;
+        } else if (typeof neckEquip == "object" && typeof neckEquip.name == "string") {
+            neckName = neckEquip.name;
+        } else {
+            return false;
+        }
+        if (neckName == "" || neckName == "null") return false;
+        var raw:Object = ItemUtil.getRawItemData(neckName);
+        return raw != null && raw.equipLevelProfile === "vip";
+    }
+
+    public static function getEquipmentDefaultLevel(targetLevel:Number, neckEquip):Number{
         if(targetLevel <= 0) return 1;
-        var result = 1;
-        if (targetName === "Andy" || targetName === "Blue" || targetName === "Boy" || targetName === "Pig" || targetName === "King") {
+        var result:Number = 1;
+        if (hasVipEquipLevelProfile(neckEquip)) {
             result = 3 + Math.floor((targetLevel - 20) / 5);
         } else if (targetLevel <= 36) {
             result = Math.floor((targetLevel - 16) / 4);
@@ -1493,7 +1530,7 @@ class org.flashNight.arki.unit.UnitComponent.Initializer.DressupInitializer {
         target.__persistentEquipmentInputV1 = {slots:{}};
 
         var loadFunc:Function = target._name === _root.控制目标 ? loadHeroEquipment : loadEquipment;
-        var defaultLevel:Number = getEquipmentDefaultLevel(target.等级, target.名字);
+        var defaultLevel:Number = getEquipmentDefaultLevel(target.等级, target.颈部装备);
         var loadEquipmentDataFunc:Function = loadEquipmentData;
         // 逐个检查装备并附加装备数据
         for(var key in equipmentKeys){

@@ -134,14 +134,15 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.DressupReferenceManager {
     public static function doConfig(mc:MovieClip, skinConfig:String,
             instanceName:String, referenceName:String, unit:MovieClip):MovieClip {
 
-        var placement:Object = unit.dressupRegistry[referenceName + "@" + instanceName];
+        var placement:Object = unit.dressupRegistry == undefined ? undefined
+            : unit.dressupRegistry[referenceName + "@" + instanceName];
         // #N 区分同一部位的多个挂点；素材、女性底图与深度按原始部位查找。
         var authoredRef:String = placement ? placement.baseReferenceName : referenceName;
         var baseRefName:String = refNameAliases[authoredRef] || authoredRef;
 
         // AVM1 同名属性有时指向其他挂点，只移除本挂点的旧装扮。
         var previousSkin:MovieClip = mc[instanceName];
-        var hadOwnedSkin:Boolean = previousSkin._parent === mc;
+        var hadOwnedSkin:Boolean = previousSkin != undefined && previousSkin._parent === mc;
         if (hadOwnedSkin) previousSkin.removeMovieClip();
 
         var splitPart:Object = splitFistParts[baseRefName];
@@ -175,11 +176,13 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.DressupReferenceManager {
         }
 
         var skin:MovieClip;
+        var nextIdentity:Object = placement ? {} : undefined;
         if (skinConfig) {
             if (hasDeferred) {
                 Object.registerClass(skinConfig, SkinReadyClass);
                 skin = mc.attachMovie(skinConfig, instanceName, depth,
-                    { __unit: unit, __publishKey: deferredKey });
+                    { __unit: unit, __publishKey: deferredKey,
+                      __placementIdentity: nextIdentity, __placementKey: referenceName + "@" + instanceName });
                 Object.registerClass(skinConfig, null);
             } else {
                 skin = mc.attachMovie(skinConfig, instanceName, depth);
@@ -193,7 +196,8 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.DressupReferenceManager {
                 if (hasDeferred) {
                     Object.registerClass(fallback, SkinReadyClass);
                     skin = mc.attachMovie(fallback, instanceName, depth,
-                        { __unit: unit, __publishKey: deferredKey });
+                        { __unit: unit, __publishKey: deferredKey,
+                          __placementIdentity: nextIdentity, __placementKey: referenceName + "@" + instanceName });
                     Object.registerClass(fallback, null);
                 } else {
                     skin = mc.attachMovie(fallback, instanceName, depth);
@@ -206,12 +210,25 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.DressupReferenceManager {
         if (mc.基本款) mc.基本款._visible = !skin;
 
         // 引用始终有效：换装成功用皮肤子级，否则用基本款（与皮肤同层级）
-        unit[referenceName] = skin || mc.基本款 || mc;
+        // Opt-in holders can declare authored skin scale (Cowboy's -80/80). Apply
+        // before placement publication and on every refresh, not just first load.
+        if (skin && isFinite(mc.__dressupSkinScaleX) && isFinite(mc.__dressupSkinScaleY)) {
+            skin._xscale = mc.__dressupSkinScaleX;
+            skin._yscale = mc.__dressupSkinScaleY;
+        }
+        if (placement && placement.enabled === false) {
+            mc._visible = false;
+            delete unit[referenceName];
+        } else {
+            if (placement && placement.role != undefined) mc._visible = true;
+            unit[referenceName] = skin || mc.基本款 || mc;
+        }
 
         // 独立 placement 身份不随 AVM1 同路径 MovieClip 引用重定向；消费者可据此
         // 拒绝已被另一槽位/新装扮替换的旧 registry entry。
         if (placement && placement.mc === mc) {
-            placement.identity = {};
+            placement.identity = nextIdentity;
+            placement.referenceValue = unit[referenceName];
             if (skin) skin.__dressupPlacementIdentity = placement.identity;
             if (skin && baseRefName == "手枪_引用" && skinConfig == "枪-手枪-dominator") {
                 // 捕获 attach 时的实例。迟到的 load 不能重新认领后继装备或身体。
@@ -223,9 +240,12 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.DressupReferenceManager {
             }
             unit.dressupPlacementVersion = (Number(unit.dressupPlacementVersion) || 0) + 1;
         }
+        if (hasDeferred && skin) {
+            SkinReadyClass.bindPlacement(skin,unit,deferredKey,nextIdentity,referenceName+"@"+instanceName);
+        }
 
         // 同步通道：placement-ready 时刻
-        if (unit.syncRefs[referenceName]) {
+        if (unit.syncRefs[referenceName] && (!placement || placement.enabled !== false)) {
             unit.dispatcher.publish(referenceName, unit);
         }
 
@@ -264,6 +284,37 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.DressupReferenceManager {
             instanceName:String, referenceName:String):MovieClip {
 
         var unit:MovieClip = movieClip._parent._parent._parent;
+        var man:MovieClip = movieClip._parent._parent;
+        var manToken:Object = man.__gunPoseToken;
+        var role:String;
+        var roleEnabled:Boolean = true;
+        var inactiveRole:Boolean = false;
+        // Exact known flat holder topology only. No ancestor search or legacy
+        // gunPath change; default units never enter this candidate branch.
+        if (man.__persistentGunMode != undefined) {
+            if (manToken == null || manToken.retired || unit.__persistentGunToken !== manToken
+                    || unit.man !== man || manToken.actor !== unit) return null;
+            var partName:String = movieClip._parent._name;
+            if (partName == "枪") role = "heldPrimary";
+            else if (partName == "枪2") role = "heldSecondary";
+            else if (partName == "holsterPrimary" || partName == "holsterSecondary"
+                    || partName == "backLongGun" || partName == "backBlade") {
+                role = partName;
+                inactiveRole = true;
+            } else if (referenceName == "刀2_引用" || referenceName == "刀3_引用") {
+                role = referenceName == "刀2_引用" ? "bladeSecondary" : "bladeSheath";
+                inactiveRole = true;
+            }
+            if (role != undefined) {
+                if (manToken.roles == undefined) manToken.roles = {};
+                if (manToken.roles[role] == undefined) {
+                    manToken.roles[role] = role == "holsterPrimary"
+                        ? (manToken.mode != "手枪" && manToken.mode != "双枪")
+                        : (role == "holsterSecondary" ? (manToken.mode != "手枪2" && manToken.mode != "双枪") : true);
+                }
+                roleEnabled = manToken.roles[role] !== false;
+            }
+        }
 
         if (!unit.dressupRegistry) {
             unit.dressupRegistry = {};
@@ -278,7 +329,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.DressupReferenceManager {
         //       复用 regKey；doConfig 内 removeMovieClip + attachMovie 幂等
         //   (4) 真冲突（不同 holder 撞同 referenceName）→ 用 "referenceName#N" 命名空间溢出，
         //       不能用 "刀1_引用 / 刀2_引用 / 刀3_引用" 这类名字——它们是合法的副手/刀鞘 FLA 引用名
-        var actualRefName:String = referenceName;
+        var actualRefName:String = inactiveRole ? referenceName + "#" + role : referenceName;
         var regKey:String = actualRefName + "@" + instanceName;
         var counter:Number = 1;
         while (unit.dressupRegistry[regKey]) {
@@ -291,7 +342,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.DressupReferenceManager {
                 // 同一物理 holder 再次 attach — 复用现有 regKey，doConfig 重跑幂等
                 break;
             }
-            actualRefName = referenceName + "#" + counter;
+            actualRefName = referenceName + "#" + (inactiveRole ? role + "-" : "") + counter;
             regKey = actualRefName + "@" + instanceName;
             counter++;
         }
@@ -306,10 +357,48 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.DressupReferenceManager {
             instanceName: instanceName,
             referenceName: actualRefName,
             baseReferenceName: referenceName,
+            manToken: man.__persistentGunMode != undefined ? manToken : undefined,
+            role: role,
+            enabled: roleEnabled,
             skinKeyName: skinKeyOverrides[baseRefName] || baseRefName.split("_引用")[0]
         };
 
         return doConfig(movieClip, skinConfig, instanceName, actualRefName, unit);
+    }
+
+    /** Reversible appearance gate; refresh while closed keeps the holder closed. */
+    public static function setPersistentRoleVisible(unit:MovieClip, role:String, visible:Boolean):Void {
+        var token:Object = unit.__persistentGunToken;
+        if (token == null || token.retired) return;
+        if (token.roles == undefined) token.roles = {};
+        token.roles[role] = visible;
+        for (var key:String in unit.dressupRegistry) {
+            var entry:Object = unit.dressupRegistry[key];
+            if (entry.manToken !== token || entry.role != role) continue;
+            var mc:MovieClip = entry.mc;
+            if (mc["__dressupOwner_" + entry.instanceName] !== entry.owner) continue;
+            entry.enabled = visible;
+            mc._visible = visible;
+            if (!visible) delete unit[entry.referenceName];
+            else {
+                unit[entry.referenceName] = mc[entry.instanceName] || mc.基本款 || mc;
+                entry.referenceValue = unit[entry.referenceName];
+                if (unit.syncRefs[entry.referenceName]) unit.dispatcher.publish(entry.referenceName,unit);
+            }
+        }
+    }
+
+    /** Accepted route retirement, independent of whether old onUnload is delivered. */
+    public static function retirePersistentMan(unit:MovieClip, expected:Object):Void {
+        for (var key:String in unit.dressupRegistry) {
+            var entry:Object = unit.dressupRegistry[key];
+            if (entry.manToken !== expected) continue;
+            var current:Object = unit[entry.referenceName];
+            if (current != null && (current.__dressupPlacementIdentity === entry.identity
+                    || (entry.mc["__dressupOwner_" + entry.instanceName] === entry.owner
+                        && current === entry.referenceValue))) delete unit[entry.referenceName];
+            delete unit.dressupRegistry[key];
+        }
     }
 
     // ====================================================================
@@ -331,6 +420,11 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.DressupReferenceManager {
 
             // AVM1 可把旧引用重定向到同路径新剪辑。即使新槽位也为空，仍以挂点登记为准。
             if (!mc || !mc._parent || mc["__dressupOwner_" + entry.instanceName] !== entry.owner) {
+                delete registry[regKey];
+                continue;
+            }
+            if (entry.manToken != undefined && (entry.manToken.retired
+                    || unit.__persistentGunToken !== entry.manToken)) {
                 delete registry[regKey];
                 continue;
             }

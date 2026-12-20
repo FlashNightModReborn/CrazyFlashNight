@@ -412,6 +412,7 @@ _root.技能函数.使用追地祀 = function():Number {
 
 _root.技能函数.判定次元斩或追地祀 = function():Number {
 	var 自机 = _parent;
+	if (!org.flashNight.arki.unit.Action.Skill.ComboExecution.canEnterChainCommand(自机, "次元斩")) return 0;
 	var 类型 = org.flashNight.arki.unit.Action.Huofeng.HuofengNative.actionType(自机);
 	if(类型 == "长柄" || 类型 == "长枪" || 类型 == "长棍" || 类型 == "狂野" || 类型 == "重斩" || 类型 == "镰刀" || 类型 == "棍棒") {
 		return _root.技能函数.使用追地祀();
@@ -497,6 +498,7 @@ _root.技能函数.使用疾空旋风破 = function():Number {
 
 _root.技能函数.判定粉碎切割 = function():Number {
 	var 自机 = _parent;
+	if (!org.flashNight.arki.unit.Action.Skill.ComboExecution.canEnterChainCommand(自机, "粉碎切割")) return 0;
 	var 类型 = org.flashNight.arki.unit.Action.Huofeng.HuofengNative.actionType(自机);
 
 	// 归一化：DFA可能返回粉碎切割/狂乱龙卷/疾空旋风破(重武器)或粉碎切割/双旋轮切(轻武器)
@@ -752,6 +754,7 @@ _root.技能函数.使用迅捷连斩 = function():Number {
 
 _root.技能函数.判定月华分支 = function():Number {
 	var 自机 = _parent;
+	if (!org.flashNight.arki.unit.Action.Skill.ComboExecution.canEnterChainCommand(自机, "十六夜月华")) return 0;
 	var 类型 = org.flashNight.arki.unit.Action.Huofeng.HuofengNative.actionType(自机);
 
 	// 归一化：DFA可能返回十六夜月华/双龙连斩/迅捷连斩(轻武器)，按武器类型重映射

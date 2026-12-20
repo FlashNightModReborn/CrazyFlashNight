@@ -1977,6 +1977,7 @@ elderTransformTick=function(body:MovieClip):Void {
         child.方向改变(phase.direction);child._visible=true;
         var target:MovieClip=phase.world[phase.target];
         if(target.hp>0 && target.是否为敌人!==child.是否为敌人)child.攻击目标=phase.target;
+        if (!_root.敌人函数.转移波次容量(this, child)) {this.elderTransformError("capacity-handoff-failed");return;}
         phase.retired=true;phase.active=false;
         this.死亡检测({noCount:true,noCorpse:true});
     }else if(phase.waitFrames>=30)this.elderTransformError("successor-initialization-timeout");

@@ -832,15 +832,21 @@ class org.flashNight.arki.unit.Action.Shoot.EnemyDualGunServiceTest {
     private static function testSix12MuzzleReceipt():Void {
         var unit:MovieClip = newUnit("双枪", "M4A1", "Six12-Matryoshka");
         var gun:MovieClip = unit.man.枪2.枪.装扮;
+        // 真正的 Six12 没有第三个通用枪口，必须靠装配同步绑定。
+        gun.枪口位置.removeMovieClip();
+        delete gun.枪口位置;
+        unit.手枪2_引用 = gun;
         gun.createEmptyMovieClip("枪口位置0", gun.getNextHighestDepth())._x = 55;
         gun.createEmptyMovieClip("枪口位置1", gun.getNextHighestDepth())._x = 65;
         var openingX:Number = unit._x;
         DressupInitializer.updateLifeCycles(unit);
         ShootInitCore.initDualGun(unit.man, unit);
+        check(gun.枪口位置 === gun.枪口位置0, "Six12 装配绑定首发实际端点");
         var first:Boolean = fireLifecycleHand(unit, "手枪2");
         for (var i:Number = 0; i < 90; i++) advanceClock();
         unit.testRejectProjectile = true;
         var rejected:Boolean = fireLifecycleHand(unit, "手枪2");
+        check(gun.枪口位置 === gun.枪口位置1, "Six12 仅成功回执切换端点");
         unit.testRejectProjectile = false;
         var second:Boolean = fireLifecycleHand(unit, "手枪2");
         var shots:Array = unit.testShots;

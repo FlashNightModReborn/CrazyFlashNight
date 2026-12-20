@@ -17,6 +17,7 @@ import org.flashNight.arki.component.Damage.*;
 import org.flashNight.arki.bullet.Factory.*;
 import org.flashNight.arki.bullet.BulletComponent.Movement.Util.*;
 import org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.Sam4PierceDetonate;
+import org.flashNight.arki.render.Sam4ProjectileTrail;
 
 class org.flashNight.arki.bullet.Factory.BulletFactory {
 
@@ -284,7 +285,7 @@ class org.flashNight.arki.bullet.Factory.BulletFactory {
             bulletInstance.ymov = velocity * Math.sin(angleRadians);
 
             var ubMovement:IMovement = MovementSystem.createMovementForBullet(
-                Obj.子弹种类, shooter, speedX, speedY, zyRatio, velocity, Obj._rotation, zOffset
+                Obj.子弹种类, shooter, speedX, speedY, zyRatio, velocity, Obj._rotation, zOffset, Obj.__tacticalDepth
             );
             bulletInstance.updateMovement = Delegate.create1(ubMovement, ubMovement.updateMovement);
             bulletInstance.shouldDestroy = Delegate.create1(lifecycle, lifecycle.shouldDestroy);
@@ -303,7 +304,7 @@ class org.flashNight.arki.bullet.Factory.BulletFactory {
             bulletInstance.ymov = velocity * Math.sin(angleRadians);
 
             var coMovement:IMovement = MovementSystem.createMovementForBullet(
-                Obj.子弹种类, shooter, speedX, speedY, zyRatio, velocity, Obj._rotation, zOffset
+                Obj.子弹种类, shooter, speedX, speedY, zyRatio, velocity, Obj._rotation, zOffset, Obj.__tacticalDepth
             );
             bulletInstance.updateMovement = Delegate.create1(coMovement, coMovement.updateMovement);
             bulletInstance.shouldDestroy = Delegate.create1(lifecycle, lifecycle.shouldDestroy);
@@ -316,7 +317,7 @@ class org.flashNight.arki.bullet.Factory.BulletFactory {
             bulletInstance.ymov = velocity * Math.sin(angleRadians);
 
             var movement:IMovement = MovementSystem.createMovementForBullet(
-                Obj.子弹种类, shooter, speedX, speedY, zyRatio, velocity, Obj._rotation, zOffset
+                Obj.子弹种类, shooter, speedX, speedY, zyRatio, velocity, Obj._rotation, zOffset, Obj.__tacticalDepth
             );
             bulletInstance.updateMovement = Delegate.create1(movement, movement.updateMovement);
             bulletInstance.shouldDestroy = Delegate.create1(lifecycle, lifecycle.shouldDestroy);
@@ -361,6 +362,13 @@ class org.flashNight.arki.bullet.Factory.BulletFactory {
             Obj.baseAsset != undefined ? Obj.baseAsset : Obj.子弹种类, bulletInstance._x, bulletInstance._y);
         org.flashNight.arki.render.EquipmentLightBridge.registerBullet(bulletInstance, Obj, shooter);
 
+        // XPML uses the interceptable WorldY unit path. A-24 uses the ordinary region.
+        if (!isTransparent && !isChain && !isRay
+                && (Obj.子弹种类 == "萨姆地狱火箭弹" || Obj.子弹种类 == "萨姆制导火箭弹"
+                    || (!isUnitBullet && Obj.子弹种类 == "毁灭者穿刺榴弹"))) {
+            Sam4ProjectileTrail.bind(bulletInstance, Obj.子弹种类);
+        }
+
         // === 向后兼容：安装 stateFlags 布尔属性访问器 ===
         // 必须在 bulletInstance 创建后安装，因为 Obj 的 addProperty 不会被浅拷贝
         // 外部修改 bullet.友军伤害/不硬直/水平击退反向/远距离不消失 时会自动同步到 stateFlags
@@ -368,6 +376,15 @@ class org.flashNight.arki.bullet.Factory.BulletFactory {
 
         // 统计钩子调用（注释关闭）
         // BulletFactoryDebugger.updateBulletStats(gameWorld, Obj, shooter);
+        // 只记已完成创建、威力为正的攻击实例。与开火节拍、实际命中三个指标不相加。
+        if (gameWorld._arenaCalibrationStage === true && shooter._aiAudit != null
+                && shooter._arenaCalibrationUnit === true && shooter._arenaRound === gameWorld._arenaRound
+                && bulletInstance.子弹威力 > 0) {
+            var audit:Object = shooter._aiAudit;
+            if (audit.instances == 0) audit.firstInstance = Math.max(0, _root.帧计时器.当前帧数 - audit.start);
+            audit.instances++;
+            audit.silence = 0;
+        }
 
         return bulletInstance;
     };

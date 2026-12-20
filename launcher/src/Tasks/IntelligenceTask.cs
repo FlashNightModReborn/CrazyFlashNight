@@ -253,6 +253,13 @@ namespace CF7Launcher.Tasks
                             ["itemName"]="黑龙令", ["pageKey"]="5"
                         });
                         break;
+                    case "open_cowboy_test":
+                        if (parsed.Value<string>("itemName") != "牛仔的笔记本" || parsed.Value<string>("pageKey") != "1")
+                        { RespondError(webCallId, cmd, "invalid_payload"); break; }
+                        RequestFlash(webCallId, cmd, "intelligenceCowboyTest", new JObject {
+                            ["itemName"]="牛仔的笔记本", ["pageKey"]="1"
+                        });
+                        break;
                     case "state":
                         RequestFlash(webCallId, cmd, "intelligenceState", parsed);
                         break;

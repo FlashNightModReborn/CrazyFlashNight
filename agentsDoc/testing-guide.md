@@ -65,8 +65,9 @@ TestLoader 另需本轮 suite 的新鲜 trace 或新鲜导出 Output Panel，无
 publish 本就无 trace，不因日志未刷新判失败。逻辑通过不等于真 socket、跨 SWF 生命周期或真实落盘通过。
 
 **runner/恢复条件：** focused runner 修改 scratch 前先完成持久、SHA-256 可验的备份和 inflight marker；
-整事务持同一编译 mutex，子调用只能复用 exact-match lease；lease 不是授权。
-异常 marker/未静默进程必须按恢复协议处理，不能删 marker 试运气。
+整事务持仓库与机器级编译 mutex（忙碌时有界排队，空闲可跨工作树重绑），子调用只复用 exact-match lease；lease 不是授权。
+自动化冷启且全为干净自动化文档的宿主支持自动清播放器与 VA 轮换；人工/未保存文档仍 fail-closed。
+异常 marker/未静默进程须按恢复协议处理，不能删 marker 试运气；宿主控制见 [只读宿主与回收](../scripts/FlashCS6自动化编译.md#read-only-player-recovery)。
 fresh TestLoader SWF 还运行 `node tools/swf-function-sizes.js scripts/TestLoader.swf --max 60000 --top 15`；源码大小只是提示。
 **归属条件：** 装备函数/帧汇编/BOOT_SOURCES 改动追加 assemble→check→BOM→coverage；
 SWF 编译后执行增量类归属，最终打包/CI 核对生产闭包；strict single-ownership 不以 child-only 检查替代。

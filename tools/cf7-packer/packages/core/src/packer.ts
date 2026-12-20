@@ -13,6 +13,8 @@ import { validateGitRef, validateGitPath } from "./git-utils.js";
 import { createMinifyPathMatcher, minifyByExtension } from "./minify.js";
 import { applyEstimatedSizes } from "./summary.js";
 import { estimateEtaMs } from "./format.js";
+import { freezeGitSource, snapshotCleanInputs, verifyCleanInputs, validateReleasePaths, rawHash, rawFileHash } from "./release-inputs.js";
+import type { CleanInputSnapshot } from "./release-inputs.js";
 
 const OUTPUT_DIR_MARKER = ".cf7-packer-output";
 const tooltipCompiler = "launcher/scripts/dist/tooltip-catalog-compiler.js";
@@ -91,9 +93,14 @@ export async function pack(
   config: PackConfig,
   options: PackerOptions
 ): Promise<PackResult> {
+  validateOutputDir(options.outputDir, config.source.repoRoot);
+  validateReleasePaths(filterResult.included.map(entry => entry.path), options.outputDir);
+  config = freezeGitSource(config);
+  const regenerated = filterResult.included.some(entry => entry.path === tooltipCompiler) ? preparedTooltips : new Set<string>();
+  const cleanInputs = await snapshotCleanInputs(filterResult, config, regenerated, options.signal);
   const selected = filterResult.included.map(entry => loaderModules.get(entry.path)).filter((name): name is string => Boolean(name));
   if (options.dryRun || config.source.mode === "git-tag" || selected.length === 0) {
-    return packFiles(filterResult, config, options);
+    return packFiles(filterResult, config, options, undefined, cleanInputs);
   }
   validateOutputDir(options.outputDir, config.source.repoRoot);
   const started = Date.now();
@@ -113,16 +120,16 @@ export async function pack(
     const helper = windows ? path.join(packerRoot, "scripts/snapshot-asloader.ps1")
       : path.resolve(packerRoot, "../asloader_artifact_set.py");
     const args = windows
-      ? ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", helper,
+      ? ["-NoProfile", "-NonInteractive", "-InputFormat", "None", "-ExecutionPolicy", "Bypass", "-File", helper,
          "-ProjectRoot", config.source.repoRoot, "-Destination", snapshot, "-Modules", selected.join(",")]
       : [helper, "copy", "--root", config.source.repoRoot, "--destination", snapshot, "--modules", ...selected];
-    const result = spawnSync(windows ? "powershell.exe" : "python3", args, { encoding: "utf8", windowsHide: true });
+    const result = spawnSync(windows ? "powershell.exe" : "python3", args, { encoding: "utf8", windowsHide: true, timeout: 180_000 });
     if (result.error || result.status !== 0) {
       return {mode: "execute", cancelled: false, totalFiles: filterResult.included.length, copiedFiles: 0,
         totalSize: 0, layers: filterResult.layers, outputDir: path.resolve(options.outputDir), duration: Date.now() - started,
         errors: [{ path: config.source.repoRoot, error: "Cannot read the asLoader set: " + (result.error?.message || result.stderr) }]};
     }
-    const packed = await packFiles(filterResult, config, options, snapshot);
+    const packed = await packFiles(filterResult, config, options, snapshot, cleanInputs);
     packed.duration = Date.now() - started;
     return packed;
   } finally {
@@ -131,7 +138,7 @@ export async function pack(
 }
 
 async function packFiles(filterResult: FilterResult, config: PackConfig, options: PackerOptions,
-  loaderSnapshot?: string): Promise<PackResult> {
+  loaderSnapshot?: string, cleanInputs?: CleanInputSnapshot): Promise<PackResult> {
   const startTime = Date.now();
   const { dryRun, outputDir, clean, forceClean, signal, onProgress } = options;
   const repoRoot = config.source.repoRoot;
@@ -241,7 +248,25 @@ async function packFiles(filterResult: FilterResult, config: PackConfig, options
           : path.join(repoRoot, entry.path);
         const ext = path.extname(entry.path).toLowerCase();
         const srcStat = fs.statSync(srcPath);
-        if (shouldMinifyPath(entry.path)) {
+        if (cleanInputs) {
+          // Copy the same bytes that were approved, including the locked loader
+          // snapshot. A concurrent edit cannot be silently added to the package.
+          let size = srcStat.size;
+          if (shouldMinifyPath(entry.path)) {
+            let bytes = fs.readFileSync(srcPath);
+            if (rawHash(bytes) !== cleanInputs.rawHashes.get(entry.path)) throw new Error("发行输入在预检后发生变化");
+            const minified = minifyByExtension(bytes.toString("utf8"), ext);
+            if (minified !== null) bytes = Buffer.from(minified, "utf8");
+            fs.writeFileSync(destPath, bytes);
+            size = bytes.length;
+          } else {
+            fs.copyFileSync(srcPath, destPath);
+            if (rawFileHash(destPath) !== cleanInputs.rawHashes.get(entry.path)) throw new Error("发行输入或复制字节在预检后发生变化");
+          }
+          fs.chmodSync(destPath, srcStat.mode);
+          totalSize += size;
+          packedEntries.set(entry.path, size);
+        } else if (shouldMinifyPath(entry.path)) {
           const raw = fs.readFileSync(srcPath, "utf8");
           const minified = minifyByExtension(raw, ext);
           if (minified !== null) {
@@ -338,7 +363,7 @@ async function packFiles(filterResult: FilterResult, config: PackConfig, options
         path.join(repoRoot, "tools/audit-as2-class-embedding.js"), "--root", resolvedOutputDir,
         "--files-json", "-", "--cache-dir", path.join(repoRoot, "tmp/swf-metadata-cache"), "--json",
         ...catalogArgs
-      ], { input: JSON.stringify(filterResult.included.map(entry => entry.path)), encoding: "utf8", maxBuffer: 2 * 1024 * 1024 });
+      ], { input: JSON.stringify(filterResult.included.map(entry => entry.path)), encoding: "utf8", maxBuffer: 2 * 1024 * 1024, timeout: 300_000 });
       if (audit.error || audit.status !== 0) {
         errors.push({ path: resolvedOutputDir, error: "AS2 production class ownership: " + (audit.error?.message || audit.stdout || audit.stderr) });
       }
@@ -346,6 +371,48 @@ async function packFiles(filterResult: FilterResult, config: PackConfig, options
       if (tempCatalogDir) {
         fs.rmSync(tempCatalogDir, { recursive: true, force: true });
       }
+    }
+  }
+
+  // The package must prove the actually copied Core/SWF/Web combination. This
+  // does not run for previews or data-only custom packs, and never promotes runtime.
+  // Historical archive reproduction of pre-#499 tags requires an explicit caller opt-in;
+  // a missing proof file alone never relaxes formal or workspace packing.
+  const skipLegacyTagArchive = isGitTag && Boolean(tag) && options.allowLegacyUnverifiedTagArchive === true;
+  if (!dryRun && !cancelled && errors.length === 0 && !skipLegacyTagArchive &&
+      filterResult.included.some(entry => entry.path === "runtime/CRAZYFLASHER7MercenaryEmpire.Core.dll")) {
+    let schemaProjection: string | undefined;
+    try {
+      if (isGitTag && tag) {
+        // The existing source freezer already resolved the tag to one commit.
+        // Check that commit's generated contract; never borrow the current index.
+        schemaProjection = fs.mkdtempSync(path.join(os.tmpdir(), "cf7-settings-schema-"));
+        for (const relative of ["tools/generate-settings-authority-schema.js", "launcher/contracts/settings-authority.v2.json",
+          "launcher/src/Save/SettingsCanonical.Schema.cs", "scripts/类定义/org/flashNight/neur/Server/SettingsCanonicalSchema.as"]) {
+          const file = path.join(schemaProjection, relative);
+          fs.mkdirSync(path.dirname(file), {recursive: true});
+          fs.writeFileSync(file, await gitShowFile(repoRoot, tag, relative, signal));
+        }
+      }
+      const schema = spawnSync(process.execPath, [path.join(schemaProjection || repoRoot, "tools/generate-settings-authority-schema.js"), "--check"],
+        { encoding: "utf8", timeout: 30_000, windowsHide: true });
+      if (schema.error || schema.status !== 0) throw new Error("Settings contract: " + (schema.error?.message || schema.stdout + schema.stderr));
+      const checked = spawnSync(process.env.CF7_DOTNET_EXE || "dotnet", ["run",
+        path.join(repoRoot, "tools/assert-settings-compat.cs"), "--", repoRoot, resolvedOutputDir, resolvedOutputDir,
+        ...(isGitTag && tag ? [tag] : [])],
+        { encoding: "utf8", cwd: repoRoot, timeout: 180_000, windowsHide: true, maxBuffer: 2 * 1024 * 1024 });
+      if (checked.error || checked.status !== 0) throw new Error("Settings artifact compatibility: " + (checked.error?.message || checked.stdout + checked.stderr));
+    } catch (error) {
+      errors.push({path: resolvedOutputDir, error: error instanceof Error ? error.message : String(error)});
+    } finally {
+      if (schemaProjection) fs.rmSync(schemaProjection, {recursive: true, force: true});
+    }
+  }
+
+  if (!cancelled && errors.length === 0) {
+    try { await verifyCleanInputs(cleanInputs, repoRoot, signal); }
+    catch (error) {
+      errors.push({ path: repoRoot, error: error instanceof Error ? error.message : String(error) });
     }
   }
 

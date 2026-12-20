@@ -1,0 +1,34 @@
+PASS XL2 standard shot transaction alternates/commits heat and never mutates authored muzzle/template
+PASS XL2 ray uses the real cadence provider at 50ms, bounded 2-round payment and per-equipment voice
+PASS XL2 transforms both directions/three aim directions and preserves moving spread/dual timeline ownership
+PASS XL2 paused raw frames do not cool, consume Q, expire ray or resume pose; switch retires immediately
+PASS XL2 lifecycle rejects same-name item/dispatcher/version/world and old pose/muzzle callbacks
+PASS death ray production routing coalesces one attack, bounds pool/cold builds and falls back visibly
+PASS death ray fallback rejects missing/dead world/reservation/creation and unrelated green prism stays native
+PASS death ray late callbacks cannot revive retired attack or mutate a new same-name world
+PASS death ray 5000-frame sustained/repeated-world stress has stable allocations, no game RNG and no idle driver
+PASS actual BQP persistent pierce performs one settlement per target and drives one visible merged attack
+node:internal/assert/utils:77
+    throw err;
+    ^
+
+AssertionError [ERR_ASSERTION]: new successful shots cannot truncate older persistent far endpoints
+    at check (/workspace/scratch/e929b4cc175a/cfn462/tools/tests/issue462-xl2.cjs:16:36)
+    at /workspace/scratch/e929b4cc175a/cfn462/tools/tests/issue462-xl2.cjs:322:4
+    at test (/workspace/scratch/e929b4cc175a/cfn462/tools/tests/issue462-xl2.cjs:19:24)
+    at run (/workspace/scratch/e929b4cc175a/cfn462/tools/tests/issue462-xl2.cjs:317:2)
+    at Object.<anonymous> (/workspace/scratch/e929b4cc175a/cfn462/tools/tests/issue462-xl2.cjs:348:26)
+    at Module._compile (node:internal/modules/cjs/loader:1941:14)
+    at Object..js (node:internal/modules/cjs/loader:2072:10)
+    at Module.load (node:internal/modules/cjs/loader:1663:32)
+    at Module._load (node:internal/modules/cjs/loader:1453:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.24.0

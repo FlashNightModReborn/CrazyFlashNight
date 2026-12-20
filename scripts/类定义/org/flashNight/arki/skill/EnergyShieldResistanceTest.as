@@ -80,6 +80,8 @@ class org.flashNight.arki.skill.EnergyShieldResistanceTest {
             eight(actor,85,"potion expiry");
             actor.buffManager.update(870);
             eight(actor,35,"shield expiry");
+            // The expired MetaBuff is removed from the HUD on the next manager update.
+            actor.buffManager.update(1);
             check(hud.snapshotFor(actor).length == 0,"expired cards removed");
             ctx.beginBuffDomain("enhancer");
             potion.execute(ctx,all);

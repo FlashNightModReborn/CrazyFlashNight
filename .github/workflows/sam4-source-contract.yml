@@ -1,0 +1,130 @@
+name: Sam4 production source contracts
+on:
+  pull_request:
+    paths:
+      - 'scripts/**/*.as'
+      - 'scripts/asLoader*/**'
+      - 'scripts/run-sam4-weapons-tests.ps1'
+      - 'scripts/test-runners/sam4-weapons/**'
+      - 'scripts/test-runners/run-focused-testloader.ps1'
+      - 'scripts/tools/xfl/**'
+      - 'scripts/publish-asloader-modules.ps1'
+      - 'scripts/compile_test.ps1'
+      - 'data/items/**'
+      - 'data/inputCommand/*.xml'
+      - 'data/rewards/choice-rewards.runtime.json'
+      - 'tools/issue462/**'
+      - 'tools/tests/issue462*'
+      - 'tools/cfn-396/**'
+      - 'tools/cf6-soldier-assets/offline/as2-source.js'
+      - 'tools/asloader-modules.json'
+      - 'tools/build-asloader-modules.py'
+      - 'tools/asloader_module_api.py'
+      - 'tools/asloader-module-catalog.js'
+      - 'tools/check-bom.js'
+      - 'tools/test-check-bom.js'
+      - 'tools/test_asloader_module_api.py'
+      - 'tools/assemble-collapsed-frame.js'
+      - 'tools/asloader-definition-frames.js'
+      - 'tools/swf-metadata.js'
+      - 'tools/audit-as2-class-embedding.js'
+      - 'tools/check-as2-inheritance-order.js'
+      - 'tools/validate-equip-fn-coverage.js'
+      - 'tools/test-game-frame-pause.js'
+      - 'tools/fire-cadence/**'
+      - 'docs/issue-462/behavior-decisions.json'
+      - 'docs/issue-462/publication-closure.json'
+      - 'docs/issue-462/evidence/history.json'
+      - 'tools/sam4-weapons-assets/**'
+      - 'tools/ak47-fire-kylin-assets/build.py'
+      - 'tools/ak47-fire-kylin-assets/assembly.json'
+      - 'tools/asset-metrology/xfl_geometry.py'
+      - 'tools/tesla-map-assets/native_vector/svg_to_xfl_legacy.py'
+      - 'flashswf/arts/new/Antigravity专用素材/**'
+      - 'flashswf/arts/new/Antigravity素材源稿/英雄萨姆4/**'
+      - 'flashswf/arts/new/Codex专用素材/LIBRARY/Codex/接口/枪口标记*.xml'
+      - 'flashswf/arts/new/Codex专用素材/LIBRARY/Codex/图标/24像素*.xml'
+      - 'flashswf/arts/原版素材库-子弹/LIBRARY/子弹-炮弹与爆炸组/重型火箭弹.xml'
+      - 'sounds/export/武器/**'
+      - 'sounds/cfx/**'
+      - '.gitattributes'
+      - '.github/workflows/sam4-source-contract.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/**/*.as'
+      - 'scripts/asLoader*/**'
+      - 'scripts/run-sam4-weapons-tests.ps1'
+      - 'scripts/test-runners/sam4-weapons/**'
+      - 'scripts/test-runners/run-focused-testloader.ps1'
+      - 'scripts/tools/xfl/**'
+      - 'scripts/publish-asloader-modules.ps1'
+      - 'scripts/compile_test.ps1'
+      - 'data/items/**'
+      - 'data/inputCommand/*.xml'
+      - 'data/rewards/choice-rewards.runtime.json'
+      - 'tools/issue462/**'
+      - 'tools/tests/issue462*'
+      - 'tools/cfn-396/**'
+      - 'tools/cf6-soldier-assets/offline/as2-source.js'
+      - 'tools/asloader-modules.json'
+      - 'tools/build-asloader-modules.py'
+      - 'tools/asloader_module_api.py'
+      - 'tools/asloader-module-catalog.js'
+      - 'tools/check-bom.js'
+      - 'tools/test-check-bom.js'
+      - 'tools/test_asloader_module_api.py'
+      - 'tools/assemble-collapsed-frame.js'
+      - 'tools/asloader-definition-frames.js'
+      - 'tools/swf-metadata.js'
+      - 'tools/audit-as2-class-embedding.js'
+      - 'tools/check-as2-inheritance-order.js'
+      - 'tools/validate-equip-fn-coverage.js'
+      - 'tools/test-game-frame-pause.js'
+      - 'tools/fire-cadence/**'
+      - 'docs/issue-462/behavior-decisions.json'
+      - 'docs/issue-462/publication-closure.json'
+      - 'docs/issue-462/evidence/history.json'
+      - 'tools/sam4-weapons-assets/**'
+      - 'tools/ak47-fire-kylin-assets/build.py'
+      - 'tools/ak47-fire-kylin-assets/assembly.json'
+      - 'tools/asset-metrology/xfl_geometry.py'
+      - 'tools/tesla-map-assets/native_vector/svg_to_xfl_legacy.py'
+      - 'flashswf/arts/new/Antigravity专用素材/**'
+      - 'flashswf/arts/new/Antigravity素材源稿/英雄萨姆4/**'
+      - 'flashswf/arts/new/Codex专用素材/LIBRARY/Codex/接口/枪口标记*.xml'
+      - 'flashswf/arts/new/Codex专用素材/LIBRARY/Codex/图标/24像素*.xml'
+      - 'flashswf/arts/原版素材库-子弹/LIBRARY/子弹-炮弹与爆炸组/重型火箭弹.xml'
+      - 'sounds/export/武器/**'
+      - 'sounds/cfx/**'
+      - '.gitattributes'
+      - '.github/workflows/sam4-source-contract.yml'
+permissions:
+  contents: read
+jobs:
+  source-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Current-commit whitespace/input receipts need its first parent.
+          # No frozen-baseline object is needed by --candidate-only.
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install the existing XFL generator dependencies
+        run: python -m pip install fonttools==4.61.1 lxml==6.1.1
+      - name: Execute current production source contracts
+        run: python tools/issue462/run-cloud-checks.py --candidate-only --output tmp/issue462-ci
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sam4-source-evidence
+          path: tmp/issue462-ci
+          retention-days: 14
+# This job does not replace AS2 artifact ownership or authorize native publication.

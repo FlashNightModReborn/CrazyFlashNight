@@ -39,8 +39,10 @@ class org.flashNight.arki.unit.UnitComponent.Routing.StateTransitionPlan {
 
         var manRef:Object = self.man;
         var hasDynamicMan:Boolean = false;
-        if (manRef != undefined && manRef.__isDynamicMan === true) {
-            hasDynamicMan = true;
+        var hasUnifiedGunRig:Boolean = false;
+        if (manRef != undefined) {
+            if (manRef.__isDynamicMan === true) hasDynamicMan = true;
+            if (manRef.__unifiedGunRig === true) hasUnifiedGunRig = true;
         }
 
         return {
@@ -52,6 +54,11 @@ class org.flashNight.arki.unit.UnitComponent.Routing.StateTransitionPlan {
             飞行浮空:         self.飞行浮空,
             controlTarget:    _root.控制目标,
             hasDynamicMan:    hasDynamicMan,
+            hasUnifiedGunRig: hasUnifiedGunRig,
+            cowboyPistols: self.兵种=="主角-牛仔" && self.攻击模式!="长枪"
+                && org.flashNight.arki.unit.Action.Shoot.GunRigPolicy.controls(self),
+            usePersistentGun: PersistentGunMan.eligible(self),
+            hasPersistentGunMan: self.__persistentGunToken != undefined && PersistentGunMan.matches(self),
             jobGotoOverride:  jobOverride
         };
     }
@@ -101,6 +108,18 @@ class org.flashNight.arki.unit.UnitComponent.Routing.StateTransitionPlan {
         plan.gotoLabel = StateTransitionCore.resolveGotoLabel(
             newStateName, isHeroMale, jobOverride
         );
+        var mode:String = plan.attackMode;
+        plan.persistentGun = snapshot.usePersistentGun === true
+            && (mode == "长枪" || mode == "手枪" || mode == "手枪2" || mode == "双枪")
+            && (newStateName == mode + "站立" || newStateName == mode + "行走")
+            && snapshot.jobGotoOverride == null;
+        if (plan.persistentGun) plan.gotoLabel = StateTransitionCore.CONTAINER_LABEL;
+        // 同一持法停留在同一主时间轴帧，站走蹲跑只切换牛仔的下身。
+        var cowboy:Boolean=snapshot.cowboyPistols===true && snapshot.jobGotoOverride==null
+            && (mode=="手枪" || mode=="手枪2" || mode=="双枪")
+            && (newStateName==mode+"站立" || newStateName==mode+"行走"
+                || newStateName==mode+"跑" || newStateName==mode+"蹲");
+        if (cowboy) plan.gotoLabel="持枪"+mode;
         plan.transition = StateTransitionCore.shouldTransition(
             snapshot.状态, newStateName, prevGotoLabel, plan.gotoLabel
         );
@@ -111,15 +130,38 @@ class org.flashNight.arki.unit.UnitComponent.Routing.StateTransitionPlan {
                            || m == "手枪2" || m == "双枪";
         var stand:String = m + "站立";
         var walk:String = m + "行走";
+        var crouch:String = m + "蹲";
+        var isHeroStandWalk:Boolean = snapshot.兵种 == StateTransitionCore.HERO_KIND_MALE
+            && ((snapshot.状态 == stand && newStateName == walk)
+             || (snapshot.状态 == walk && newStateName == stand));
+        var isUnifiedRigPose:Boolean = snapshot.hasUnifiedGunRig === true
+            && (snapshot.状态 == stand || snapshot.状态 == walk || snapshot.状态 == crouch)
+            && (newStateName == stand || newStateName == walk || newStateName == crouch)
+            && snapshot.状态 != newStateName;
         plan.poseOnly = plan.transition
-            && snapshot.兵种 == StateTransitionCore.HERO_KIND_MALE
             && firearm
             && !snapshot.hasDynamicMan
             && snapshot.jobGotoOverride == null
             && prevGotoLabel == snapshot.状态
             && plan.gotoLabel == newStateName
-            && ((snapshot.状态 == stand && newStateName == walk)
-             || (snapshot.状态 == walk && newStateName == stand));
+            && (isHeroStandWalk || isUnifiedRigPose);
+
+        // A verified opt-in dynamic man has an independent ordinary-object token.
+        // Only same-mode standing/walking may keep it, including a repeated request
+        // while its first frame is still becoming ready. Legacy dynamic bodies keep
+        // their historical removal policy.
+        plan.retainPersistentMan = snapshot.hasPersistentGunMan === true
+            && ((plan.persistentGun && prevGotoLabel == StateTransitionCore.CONTAINER_LABEL
+                && (snapshot.状态 == stand || snapshot.状态 == walk))
+                || (cowboy && prevGotoLabel == plan.gotoLabel));
+        if (plan.retainPersistentMan) {
+            plan.removeDynamicMan = false;
+            plan.poseOnly = plan.transition;
+        } else if (plan.persistentGun) {
+            // Equipment identity/late unload can invalidate a same-state body.
+            // Recreate it even when the public logical/display labels match.
+            plan.transition = true;
+        }
 
         return plan;
     }

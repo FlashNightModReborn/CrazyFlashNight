@@ -1,4 +1,5 @@
-﻿import org.flashNight.arki.key.KeyManager;
+﻿import org.flashNight.neur.Server.test.LegacySettingsAdmissionFixture;
+import org.flashNight.arki.key.KeyManager;
 import org.flashNight.arki.ui.GameSettingsPanelService;
 import org.flashNight.arki.task.TaskUtil;
 import org.flashNight.arki.item.ItemUtil;
@@ -18,21 +19,26 @@ class org.flashNight.arki.ui.GameSettingsPanelServiceTest {
     public static function runAllTests():Void {
         passed = 0;
         failed = 0;
-        setup();
-        testKeyTableMigration();
-        testSnapshotMigrationLatch();
-        testUnchangedLegacyReservedKeyDoesNotBlockSettingsApply();
-        testSubscriptionFollowsRebind();
-        testVersionAndAudioPreview();
-        testCheatHelpBoundary();
-        testCompleteAllTasksCheat();
-        testRawCheatsConservativelyMarkDirty();
-        testPartiallyAppliedSaveCheatRequiresReconcile();
-        testForceControls();
-        testCameraPreviewProjection();
-        testOpenPanelEnvelope();
-        testResponseEnvelope();
-        testReturnBaseWireEnvelope();
+        var admissionFixture:Object = LegacySettingsAdmissionFixture.begin();
+        try {
+            setup();
+            testKeyTableMigration();
+            testSnapshotMigrationLatch();
+            testUnchangedLegacyReservedKeyDoesNotBlockSettingsApply();
+            testSubscriptionFollowsRebind();
+            testVersionAndAudioPreview();
+            testCheatHelpBoundary();
+            testCompleteAllTasksCheat();
+            testRawCheatsConservativelyMarkDirty();
+            testPartiallyAppliedSaveCheatRequiresReconcile();
+            testForceControls();
+            testCameraPreviewProjection();
+            testOpenPanelEnvelope();
+            testResponseEnvelope();
+            testReturnBaseWireEnvelope();
+        } finally {
+            LegacySettingsAdmissionFixture.end(admissionFixture);
+        }
         trace("GameSettingsPanelServiceTest Tests Passed: " + passed);
         trace("GameSettingsPanelServiceTest Tests Failed: " + failed);
     }
@@ -50,6 +56,7 @@ class org.flashNight.arki.ui.GameSettingsPanelServiceTest {
         SaveManager.getInstance().clearPendingSettingsMigration();
         _root.存档系统 = {dirtyMark:false};
         _root.difficultyMode = 0;
+        _root.levelUpPolicy = "immediate";
         _root.isChallengeMode = function():Boolean {
             return Number(_root.difficultyMode) == 2;
         };

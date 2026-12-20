@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading;
@@ -177,6 +178,56 @@ namespace Launcher.Tests.Guardian
                 .Invoke(surface, new object[] { hit });
             Assert.Equal(2, typeof(ModifierNativeSurface).GetField(
                 "_unitPage", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(surface));
+        }
+
+        [Fact]
+        public void HarnessProjectsAndOperatesNativeUnitControls()
+        {
+            DirectoryInfo repository = new DirectoryInfo(AppContext.BaseDirectory);
+            while (repository != null && !File.Exists(Path.Combine(
+                repository.FullName, "launcher", "CRAZYFLASHER7MercenaryEmpire.csproj")))
+                repository = repository.Parent;
+            Assert.NotNull(repository);
+            using var owner = new Form();
+            using var task = new ModifierTask(() => true, _ => true);
+            using var surface = new ModifierNativeSurface(owner,
+                Path.Combine(repository.FullName, "launcher", "web"), "owned", task);
+            surface.ClientSize = new Size(1016, 550);
+            Assert.True(surface.ResumePanel(new Rectangle(-32000, -32000, 1016, 550)));
+            typeof(ModifierNativeSurface).GetMethod("ApplySnapshot", BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(surface, new object[] { new JObject
+                {
+                    ["success"] = true, ["revision"] = 1,
+                    ["state"] = new JObject { ["saveAvailable"] = true, ["challengeMode"] = false }
+                } });
+            Assert.True(surface.ActForAgent(new JObject { ["action"] = "click", ["selector"] = "[data-tab=\"units\"]" })
+                .Value<bool>("success"));
+            typeof(ModifierNativeSurface).GetMethod("ApplyUnits", BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(surface, new object[] { new JObject
+                {
+                    ["success"] = true, ["page"] = 1, ["pageSize"] = 8, ["total"] = 1, ["revision"] = 1,
+                    ["units"] = new JArray(new JObject
+                    {
+                        ["id"] = 1, ["name"] = "测试兵种", ["spriteName"] = "", ["key"] = "",
+                        ["level"] = 1, ["hostile"] = true
+                    })
+                } });
+            Assert.True(surface.ActForAgent(new JObject { ["action"] = "click", ["ref"] = "unit:0" }).Value<bool>("success"));
+            Assert.True(surface.ActForAgent(new JObject { ["action"] = "fill", ["selector"] = "#mw-unit-level", ["value"] = "100" })
+                .Value<bool>("success"));
+            Assert.True(surface.ActForAgent(new JObject { ["action"] = "fill", ["ref"] = "unit-count", ["value"] = "1" })
+                .Value<bool>("success"));
+
+            JObject snapshot = surface.SnapshotForAgent();
+            Assert.Equal("modifier_native", snapshot.Value<string>("surfaceKind"));
+            Assert.Equal("100", snapshot.Value<string>("unitLevel"));
+            Assert.Equal("1", snapshot.Value<string>("unitCount"));
+            Assert.Equal(1, snapshot["selectedUnit"].Value<long>("id"));
+            Assert.False(snapshot["elements"].First(e => e.Value<string>("ref") == "unit_spawn").Value<bool>("disabled"));
+            Assert.Equal("unsupported_native_action", surface.ActForAgent(new JObject
+            {
+                ["action"] = "eval_readonly", ["script"] = "({})"
+            }).Value<string>("error"));
         }
 
         private static void SaveModifierFrame(Image frame, string name)
@@ -423,6 +474,42 @@ namespace Launcher.Tests.Guardian
             Assert.NotNull(aliasImage);
             Assert.True(aliasImage.Width > 0);
             Assert.True(aliasImage.Height > 0);
+        }
+
+        [Fact]
+        public void TryLoadFullBodyForUnitResolvesProtagonistTemplateByUnitKey()
+        {
+            DirectoryInfo repository = new DirectoryInfo(AppContext.BaseDirectory);
+            while (repository != null && !File.Exists(Path.Combine(
+                repository.FullName, "launcher", "CRAZYFLASHER7MercenaryEmpire.csproj")))
+                repository = repository.Parent;
+            Assert.NotNull(repository);
+            string webRoot = Path.Combine(repository.FullName, "launcher", "web");
+            using var owner = new Form();
+            using var task = new ModifierTask(() => true, _ => true);
+            using var surface = new ModifierNativeSurface(owner, webRoot, "owned", task);
+            MethodInfo method = typeof(ModifierNativeSurface).GetMethod(
+                "TryLoadFullBodyForUnit", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.NotNull(method);
+
+            object[] pigArgs = { "联合军.Pig.地铁站NPC", "主角-男", null };
+            Assert.True((bool)method.Invoke(surface, pigArgs));
+            using var pigImage = pigArgs[2] as Image;
+            Assert.NotNull(pigImage);
+            Assert.True(pigImage.Width > 0 && pigImage.Height > 0);
+
+            object[] ancientArgs = { "彩蛋.远古流年.友军", "主角-男", null };
+            Assert.True((bool)method.Invoke(surface, ancientArgs));
+            using var ancientImage = ancientArgs[2] as Image;
+            Assert.NotNull(ancientImage);
+            Assert.True(ancientImage.Width > 0 && ancientImage.Height > 0);
+            Assert.NotEqual(pigImage.Size, ancientImage.Size);
+
+            object[] fallbackArgs = { "不存在的key", "敌人-终结者T800", null };
+            Assert.True((bool)method.Invoke(surface, fallbackArgs));
+            using var fallbackImage = fallbackArgs[2] as Image;
+            Assert.NotNull(fallbackImage);
+            Assert.True(fallbackImage.Width > 0 && fallbackImage.Height > 0);
         }
 
         [Fact]

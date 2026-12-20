@@ -7,7 +7,7 @@ const ROOT = path.resolve(__dirname, '..');
 const ITEMS_DIR = path.join(ROOT, 'data', 'items');
 const REPORT = path.join(ROOT, 'docs', 'reports', 'a-legion-tooltip-content-audit.md');
 const LONG_DESCRIPTION_MIN = 200;
-const A_PATTERN = /A兵团|Andy|安迪烙|格格巫|丽丽丝|小F|\b(?:Boy|King|Pig|Blue|The\s+Girl|Shop\s*Girl)\b/i;
+const A_PATTERN = /A兵团|Andy(?:\s*Law(?![A-Za-z]))?|安迪烙|格格巫|丽丽丝|小F|\b(?:Boy|King|Pig|Blue|The\s+Girl|Shop\s*Girl)\b/i;
 const WARLORD_PATTERN = /军阀|军队|将军|莱昂利亚|自由革命军|\b(?:General|Gazer)\b/i;
 const ZOMBIE_STYLE_PATTERN = /丧尸/i;
 
@@ -106,7 +106,7 @@ function render(items) {
             + (colors('warlordColors').join('、') || '无'),
         '- 丧尸 `#B22222` 特殊色来源：' + zombieStyledItems.length + ' 件（渲染时恢复默认色）',
         '- 超过 ' + LONG_DESCRIPTION_MIN + ' 字的简介：' + longItems.length + ' 件',
-        '- 匹配规则：预设 `#FF0000` 或明确 `A兵团` / `Andy` / `安迪烙` / `Boy` / `King` / `Pig` / `Blue` / `The Girl` / `ShopGirl` / `格格巫` / `丽丽丝` / `小F` → 红色徽标 + 同色下划线。',
+        '- 匹配规则：预设 `#FF0000` 或明确 `A兵团` / `Andy Law` / `Andy` / `安迪烙` / `Boy` / `King` / `Pig` / `Blue` / `The Girl` / `ShopGirl` / `格格巫` / `丽丽丝` / `小F` → 红色徽标 + 同色下划线。',
         '- `军阀` / `军队` / `将军` / `莱昂利亚自由革命军` / `General` / `Gazer` → 黑黄徽标 + `#FFFFE0` 下划线；徽标外圈同色描边。', '',
         '## A兵团相关内容', '',
         '| 显示名 | 物品名 | 已有字体颜色 | 未着色相关内容 | 文件 |',

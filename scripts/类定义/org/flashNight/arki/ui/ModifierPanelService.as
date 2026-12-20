@@ -594,6 +594,8 @@ class org.flashNight.arki.ui.ModifierPanelService {
             try {
                 _root.加载游戏世界人物(String(unit.兵种名), name, _root.gameworld.getNextHighestDepth(), {
                     _x: hero._x, _y: hero._y, 等级: level, 名字: unit.名字,
+                    // 同一美术链接可对应多个兵种。身份取自已校验的兵种库记录。
+                    单位编号: unitId, 单位键: unit.单位键,
                     是否为敌人: params.hostile, 身高: unit.身高, 长枪: unit.长枪,
                     手枪: unit.手枪, 手枪2: unit.手枪2, 刀: unit.刀, 手雷: unit.手雷,
                     脸型: unit.脸型, 发型: unit.发型, 头部装备: unit.头部装备,

@@ -1,0 +1,15 @@
+{
+  "suite": "fire-cadence-consumers",
+  "evidence": "source-backed Node execution; not AVM1",
+  "assertions": 149907,
+  "sources": {
+    "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/WeaponSpreadRuntime.as": "965bfb25cc577d620bc19d5be902b6eda3b28f9a9e397a958e123cc2b2a2d81d",
+    "scripts/逻辑/战斗系统/战斗系统_fs_联弹管理.as": "cd553387dcfe407906ced51d8b1410edd26df218b31bd017b0a64701589b263d"
+  },
+  "result": "passed",
+  "pending": [
+    "Flash CS6 compiler",
+    "real same-tick ordering",
+    "visual spread and chain timing"
+  ]
+}

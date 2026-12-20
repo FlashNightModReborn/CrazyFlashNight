@@ -1,58 +1,61 @@
-/* 睡眠面板局部材质色。日卡 EDEADB/927546、夜卡 111111/BD9F57 来自睡觉 XFL；不覆盖共享语义色。 */
+/* 睡眠面板局部材质色。骨架固定为暗铁黄铜；只有盘内天穹与宿舍窗景随目标时刻取色。
+   日卡 EDEADB/927546、夜卡 111111/BD9F57 来自睡觉 XFL；不覆盖共享语义色。 */
 .sleep-panel {
-    --sleep-day-bg:#edeadb;
-    --sleep-day-surface:#e5dfca;
-    --sleep-day-ink:#53462c;
-    --sleep-day-muted:#81714e;
-    --sleep-day-brass:#927546;
-    --sleep-day-line:#c7bb99;
-    --sleep-night-bg:#14150f;
-    --sleep-night-surface:#202219;
-    --sleep-night-ink:#e5ce8c;
-    --sleep-night-muted:#b19b66;
-    --sleep-night-brass:#bd9f57;
-    --sleep-night-line:#665833;
-    --sleep-twilight:#b88b58;
-    --sleep-twilight-bg:#684731;
-    --sleep-twilight-surface:#76543b;
-    --sleep-twilight-enamel-upper:#b0814c;
-    --sleep-twilight-enamel-lower:#80572f;
-    --sleep-day-enamel-upper:#fff9e7;
-    --sleep-day-enamel-lower:#d9ccaa;
-    --sleep-needle-dark:#342b22;
-    --sleep-bg:var(--sleep-day-bg);
-    --sleep-surface:var(--sleep-day-surface);
-    --sleep-ink:var(--sleep-day-ink);
-    --sleep-muted:var(--sleep-day-muted);
-    --sleep-brass:var(--sleep-day-brass);
-    --sleep-line:var(--sleep-day-line);
-    --sleep-day-weight:1;
-    --sleep-night-weight:0;
-    --sleep-sun-opacity:1;
-    --sleep-moon-opacity:0;
+    /* 稳定骨架：不随草稿时间变色。 */
+    --sleep-bg:#100f0c;
+    --sleep-surface:#1b1913;
+    --sleep-raised:#26231a;
+    --sleep-line:#4d4129;
+    --sleep-line-soft:#2f2a1d;
+    --sleep-ink:#efe3c2;
+    --sleep-muted:#b6a57d;
+    --sleep-brass:#cdac60;
+    --sleep-brass-dim:#8f7643;
+    --sleep-brass-light:#f1dc9c;
+    --sleep-iron:#2a2a2a;
+    --sleep-iron-dark:#141414;
+    --sleep-primary-bg:#cdac60;
+    --sleep-primary-ink:#1b160c;
+    --sleep-danger-line:#c9604a;
+    --sleep-curtain:#05060a;
+    /* 原版卡面纸色与墨色。 */
+    --sleep-card-day-paper:#edeadb;
+    --sleep-card-day-ink:#4f3d22;
+    --sleep-card-night-paper:#111111;
+    --sleep-card-night-ink:#dcc076;
+    /* 天穹关键帧：深空靛黑、晨曦金蓝、晴昼暖白、晚霞绛紫琥珀。 */
+    --sleep-sky-night-top:#070a1c;
+    --sleep-sky-night-bottom:#18203f;
+    --sleep-sky-dawn-top:#2f4474;
+    --sleep-sky-dawn-bottom:#e0a65c;
+    --sleep-sky-morning-top:#6e9dcc;
+    --sleep-sky-morning-bottom:#f2d9a2;
+    --sleep-sky-day-top:#8dbde4;
+    --sleep-sky-day-bottom:#f6f0dc;
+    --sleep-sky-dusk-top:#4a3364;
+    --sleep-sky-dusk-bottom:#e3874a;
+    --sleep-sky-evening-top:#1d1838;
+    --sleep-sky-evening-bottom:#6a3f58;
+    --sleep-star:#fff5d4;
+    /* 宿舍窗景：白天原色，入夜由夜幕层压暗、台灯提亮。 */
+    --sleep-wall:#9b8766;
+    --sleep-wall-shade:#7d6b4f;
+    --sleep-floor:#5b4632;
+    --sleep-wood:#6e4f33;
+    --sleep-wood-dark:#3e2b1c;
+    --sleep-metal:#8b8f94;
+    --sleep-metal-dark:#4d5157;
+    --sleep-linen:#e9e1cc;
+    --sleep-blanket:#5e7189;
+    --sleep-blanket-fold:#46566b;
+    --sleep-deluxe-blanket:#8e2f2a;
+    --sleep-deluxe-fold:#6a201d;
+    --sleep-deluxe-trim:#d9b45f;
+    --sleep-keepsake:#e86f86;
+    --sleep-book-a:#7b3b2f;
+    --sleep-book-b:#2f5a52;
+    --sleep-night-veil:#0a0d1f;
+    --sleep-lamp:#ffd27a;
+    --sleep-window-frame:#3a2a1b;
     --sleep-mood-duration:var(--wb-motion-ambient);
-    --sleep-ink-duration:calc(var(--wb-motion-structural) * 2);
-}
-.sleep-panel {
-    --sleep-dial-ink:#55472f;
-    --sleep-tick:#8a794d;
-    --sleep-major-tick:#4e412a;
-    --sleep-night-paper:#111;
-    --sleep-night-rim:#16160f;
-    --sleep-night-numeral:#e4cd8c;
-    --sleep-night-tick:#be9f57;
-    --sleep-needle-edge:#eddfb4;
-    --sleep-needle-light:#fff5d4;
-    --sleep-selected-edge:#53411e;
-    --sleep-face-label:#85774f;
-    --sleep-face-caption:#958762;
-    --sleep-needle-selected:#966c22;
-    --sleep-needle-focus:#9a762e;
-    --sleep-day-paper:#edeadb;
-    --sleep-day-gold:#927546;
-    --sleep-night-gold:#bd9f57;
-    --sleep-day-hover:#e6dfc9;
-    --sleep-night-hover:#25251a;
-    --sleep-curtain:#000;
-    --sleep-material-highlight:#fff9e7;
 }

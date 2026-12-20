@@ -171,7 +171,11 @@ class org.flashNight.arki.unit.UnitComponent.Routing.ContainerSpecTest {
     private static function testAllKinds_AreLookupable():Void {
         trace("\n--- testAllKinds_AreLookupable ---");
         var kinds:Array = ContainerSpec.allKinds();
-        assertEquals("allKinds 长度 = 5", 5, kinds.length);
+        assertEquals("allKinds 长度 = 6", 6, kinds.length);
+        assertEquals("firearm double sample linkage", "持枪容器-双枪",
+            ContainerSpec.buildLinkageName(ContainerSpec.KIND_FIREARM, "双枪"));
+        assertEquals("missing firearm returns to author timeline", ContainerSpec.FALLBACK_ABORT,
+            ContainerSpec.getMissingFallback(ContainerSpec.KIND_FIREARM));
     }
 
     /**

@@ -35,14 +35,18 @@ namespace CF7Launcher.Guardian.WorldCompositor
         private readonly Func<IntPtr> _getFlash;
         private SessionInputAuthority _r1;
         private Func<bool> _exactForeground;
+        private Func<Form,int,IntPtr,bool> _userReturnMessage;
+        internal bool OwnsUserReturnInput(SessionInputAuthority authority) => ReferenceEquals(_r1,authority) && authority != null;
         private long _worldInstance,_authorityPointerEpoch;
         private readonly Dictionary<(uint Gesture,int Button),PointerGestureTicket> _worldClaims=new();
         private long _lastPostedLeftUp;
         private bool AuthoredDragMayBeLive => (_postedButtons & 1) != 0 ||
             (_lastPostedLeftUp > 0 && _bridge.EndpointCompletedSeq < _lastPostedLeftUp);
-        internal void BindPassiveInput(SessionInputAuthority authority,Func<bool> foreground=null)
+        internal void BindPassiveInput(SessionInputAuthority authority,Func<bool> foreground=null,
+            Func<Form,int,IntPtr,bool> userReturnMessage=null)
         {
             _r1=authority; _authorityPointerEpoch=authority.CurrentPointerEpoch; _exactForeground=foreground; _worldInstance=authority.NextInstanceGeneration(SessionInputAuthority.WorldEndpoint);
+            _userReturnMessage=userReturnMessage;
         }
         internal bool SynchronizePassiveGrant()
         {
@@ -64,7 +68,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
         private readonly uint _epochLimit;
         private readonly long _sequenceLimit;
         private readonly Func<int> _readPhysicalButtons;
-        private readonly Func<IntPtr> _readCapture;
+        private readonly Func<IntPtr> _readCapture, _readForeground;
         private bool _renewing,_awaitRelease,_awaitFreshDown;
         internal event Action RenewalRequested;
         internal bool InputRenewing => _renewing;
@@ -75,6 +79,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
         // v4 bounded state: reset only by Rebind after confirmed retirement.
         // The presentation HWND survives; old local work is cleared and a new
         // physical gesture is required. Geometry is metadata, not session identity.
+        private uint _combatRightGesture;
         private uint _inputEpoch=1, _gestureSeed, _openGesture, _geometryVersion;
         private Size _geometryOutput, _geometrySource;
         private long _sequence,_workGeneration;
@@ -82,7 +87,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
         internal WorldCompositionSurface(
             Func<IntPtr> flash, IWorldPointerSink sink,
             int inputEpochLimit = (int)WorldPointerMapper.EpochLimit, long maxEventsPerEpoch = WorldPointerMapper.SequenceLimit,
-            Func<int> physicalButtons = null, Func<IntPtr> captureWindow = null)
+            Func<int> physicalButtons = null, Func<IntPtr> captureWindow = null, Func<IntPtr> foregroundWindow = null)
         {
             if (inputEpochLimit < 8 || inputEpochLimit > WorldPointerMapper.EpochLimit)
                 throw new ArgumentOutOfRangeException(nameof(inputEpochLimit));
@@ -92,6 +97,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
             _sequenceLimit = maxEventsPerEpoch;
             _readPhysicalButtons = physicalButtons ?? ReadPhysicalButtons;
             _readCapture = captureWindow ?? GetCapture;
+            _readForeground = foregroundWindow ?? GetForegroundWindow;
             _getFlash = flash;
             _bridge = sink;
             _hudPointer=new WorldHudPointerRouter(callback=> {
@@ -116,27 +122,28 @@ namespace CF7Launcher.Guardian.WorldCompositor
         // capture, or synchronously call the Flash thread from inside that hook.
         internal bool RouteCapturedPointer(int x,int y,int message,uint mouseData)
         {
-            if (!Visible || IsDisposed || !IsHandleCreated) return false;
+            if (!Visible || IsDisposed || !IsHandleCreated) { _r1?.InvalidateWorldAim(); return false; }
             if(_exactForeground?.Invoke()==false) { _r1.SetForeground(false); return false; }
             IntPtr capture=_readCapture();
-            if(_physicalButtons==0 && !_hudPointer.IsDragging && capture!=IntPtr.Zero && capture!=Handle)
-            {
-                // An unmigrated Native HUD/window can still own a real capture.
-                // Crossing the new bottom raster must not steal its button release.
-                ObserveUnroutedRelease(message, mouseData);
-                _hudPointer.Leave();LeaveFlashForHud();return false;
-            }
             Point screen=new Point(x,y);
             bool owned=WindowFromPoint(screen)==Handle;
-            if (_physicalButtons!=0 || _hudPointer.IsDragging) {
-                GetWindowThreadProcessId(GetForegroundWindow(),out uint pid);
-                GetWindowThreadProcessId(_getFlash(),out uint flashPid);
-                if (pid!=(uint)Environment.ProcessId && pid!=flashPid) { CancelPointer("foreground_lost"); return false; }
-            } else if (!owned) {
-                ObserveUnroutedRelease(message, mouseData);
-                _hudPointer.Leave();
-                if (_inside) { _inside=false; Enqueue(new PointerPacket(0x2A3,Point.Empty,Point.Empty,0,0,_inputEpoch,0,_geometryVersion,NextSequence())); }
+            // A menu can disappear between the native Down and Up. A hit on the
+            // exposed surface does not give us ownership of that Up. Likewise a
+            // neutral/release gate cannot claim a fresh press over another HWND.
+            int held=(_openGesture!=0 ? _physicalButtons : 0) | _hudPointer.HeldButtons;
+            bool pairedUp=IsUp(message) && (held & ButtonBit(message,mouseData))!=0;
+            bool dragMove=held!=0 && message==0x200;
+            if (!pairedUp && !dragMove && (!owned || IsUp(message) || (capture!=IntPtr.Zero && capture!=Handle)))
+            {
+                ObserveUnroutedRelease(message,mouseData);
+                if(held==0) { _hudPointer.Leave();LeaveFlashForHud(); }
                 return false;
+            }
+            if (held!=0) {
+                GetWindowThreadProcessId(_readForeground(),out uint pid);
+                GetWindowThreadProcessId(_getFlash(),out uint flashPid);
+                if (!owned) _r1?.InvalidateWorldAim();
+                if (pid!=(uint)Environment.ProcessId && pid!=flashPid) { CancelPointer("foreground_lost"); return false; }
             }
             return IntakePointer(message,screen,mouseData);
         }
@@ -200,8 +207,18 @@ namespace CF7Launcher.Guardian.WorldCompositor
         // An Up outside the world can retire the physical barrier without being relayed.
         private void ObserveUnroutedRelease(int message, uint mouseData)
         {
-            if (_awaitRelease && IsUp(message))
-                ObserveWorldRelease(_readPhysicalButtons() & ~ButtonBit(message, mouseData));
+            if (!IsUp(message) || (!_awaitRelease && !_hudPointer.IsDragging)) return;
+            int physical=_readPhysicalButtons() & ~ButtonBit(message,mouseData);
+            ObserveWorldRelease(physical);
+            _hudPointer.ObserveReleased(physical);
+        }
+
+        // The return Up bypasses this surface. Recheck after the hook, before the next Down.
+        internal void ObserveNeutralAdmission()
+        {
+            SynchronizePassiveGrant();
+            if (_captureBlocked || _renewing || !_awaitRelease) return;
+            ObserveWorldRelease(_readPhysicalButtons());
         }
 
         private void ObserveWorldRelease(int physicalButtons)
@@ -224,7 +241,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
             }
             _lastPostedLeftUp = 0;
             _workGeneration++;_posted=false;
-            _renewing=true;_queue.Clear();_openGesture=0;_postedButtons=0;_inputTarget=IntPtr.Zero;
+            _renewing=true;_queue.Clear();_combatRightGesture=0;_openGesture=0;_postedButtons=0;_inputTarget=IntPtr.Zero;
             if(!GracefulRenewal)_bridge.RaiseMinEpoch(WorldPointerMapper.EpochLimit+1);
             LogManager.Log("event=world_pointer_quiesce epoch="+_inputEpoch+" seq="+_sequence);
             // Only queue the coordinator. Never wait for another UI thread inside a hook.
@@ -289,6 +306,9 @@ namespace CF7Launcher.Guardian.WorldCompositor
         {
             SynchronizePassiveGrant();
             if(_captureBlocked)return;
+            // Reuse the existing compositor tick/viewport mapping only while a
+            // current manual consumer is polling. A stationary cursor is valid.
+            if (_r1?.WantsWorldAimSample == true) RefreshPointer();
             int physical=_readPhysicalButtons();
             _hudPointer.ObserveReleased(physical);
             if(_awaitRelease && !_renewing && physical==0) { _awaitRelease=false;_physicalButtons=0; }
@@ -323,14 +343,22 @@ namespace CF7Launcher.Guardian.WorldCompositor
             var sink=_bridge;
             if(_exactForeground?.Invoke()==false){_r1.SetForeground(false);return;}
             IntPtr rootWindow=_getFlash();
-            if (rootWindow==IntPtr.Zero || !IsWindow(rootWindow)) { if(_openGesture!=0 || _postedButtons!=0) CancelPointer("source_gone"); return; }
+            if (rootWindow==IntPtr.Zero || !IsWindow(rootWindow)) {
+                _r1?.InvalidateWorldAim();
+                if(_openGesture!=0 || _postedButtons!=0) CancelPointer("source_gone");
+                return;
+            }
             // A rebuilt target never receives packets chosen for the old one.
             if (_inputTarget!=IntPtr.Zero && rootWindow!=_inputTarget) { CancelPointer("target_rebuilt"); return; }
             if (packet.Message==0x2A3) {
+                _r1?.InvalidateWorldAim();
                 if (_postedButtons==0) Post(new PointerPacket(0x200,Point.Empty,Point.Empty,0,0,packet.Epoch,0,packet.Geometry,packet.Sequence),new Point(-1,-1));
                 return;
             }
-            if (!Visible || !GetClientRect(rootWindow,out Rect bounds) || bounds.Right<1 || bounds.Bottom<1) return;
+            if (!Visible || !GetClientRect(rootWindow,out Rect bounds) || bounds.Right<1 || bounds.Bottom<1) {
+                _r1?.InvalidateWorldAim();
+                return;
+            }
             uint geometry=TrackGeometry(new Size(bounds.Right,bounds.Bottom));
             // In gameplay only an unheld hover can be remapped from its physical screen point.
             // Button edges and drags belong to the geometry of their pointer ticket.
@@ -363,12 +391,40 @@ namespace CF7Launcher.Guardian.WorldCompositor
                     if(!_worldClaims.TryGetValue((packet.Gesture,held & -held),out var drag))return;
                     claim=drag;
                 }
-                if(!_r1.DispatchWorldPointer(claim,WorldTarget,()=>status=sink.Send(mapped,point))) {
+                if(!_r1.DispatchWorldPointer(claim,WorldTarget,()=> {
+                    // Keep the right-button owner from Down through Up. During an
+                    // admitted combat gesture Flash sees normal movement and the
+                    // exact other buttons, never a stray native menu or orphan Up.
+                    // Still require a real successful Post before sampling either lane.
+                    if (bit==2 && down && _inside && _r1.WantsWorldAimRight &&
+                            !_hudPointer.CoversWorldAim(packet.Screen) &&
+                            WorldPointerMapper.TryMapStage(point,new Size(bounds.Right,bounds.Bottom),out _))
+                        _combatRightGesture=packet.Gesture;
+                    if (_combatRightGesture!=0 && packet.Gesture==_combatRightGesture) {
+                        bool rightEdge = bit==2 && (down || up);
+                        mapped=new PointerPacket(rightEdge ? 0x200 : packet.Message,packet.Screen,client,
+                            packet.Flags & ~2,rightEdge ? 0 : packet.Data,packet.Epoch,packet.Gesture,geometry,packet.Sequence);
+                        if (bit==2 && up) _combatRightGesture=0;
+                    }
+                    status=sink.Send(mapped,point);
+                    // Publish the read-only sample under the SAME admission lock
+                    // as Post. A concurrent geometry/revoke cannot relabel an old
+                    // point with its new pointer epoch between these operations.
+                    // _inside is current routing ownership, not the old packet's
+                    // location. A queued hover before HUD leave cannot revive aim.
+                    if(_inside && status==PointerPostStatus.Posted &&
+                            (packet.Gesture==0 || !_hudPointer.CoversWorldAim(packet.Screen)) &&
+                            WorldPointerMapper.TryMapStage(point,new Size(bounds.Right,bounds.Bottom),out var stagePoint))
+                        _r1.ObserveWorldAimPacket(stagePoint,packet.Message,packet.Flags&0x73,packet.Gesture);
+                    else _r1.InvalidateWorldAim();
+                })) {
+                    _r1.InvalidateWorldAim();
                     if(packet.Gesture!=0)CancelPointer("grant_revoked");
                     return;
                 }
             }
             if (status!=PointerPostStatus.Posted) {
+                _r1?.InvalidateWorldAim();
                 // A failed post must not leave a half-open gesture, and a local
                 // rejection is never evidence of delivery.
                 if (_openGesture!=0 || _postedButtons!=0 || down) CancelPointer("post_"+StatusName(status));
@@ -403,14 +459,16 @@ namespace CF7Launcher.Guardian.WorldCompositor
             _=>"unknown" };
         internal void RefreshPointer()
         {
-            if(!Visible || IsDisposed || _renewing || _captureBlocked) return;
+            if(!Visible || IsDisposed || _renewing || _captureBlocked) { _r1?.InvalidateWorldAim(); return; }
             Point screen=Cursor.Position;
-            if(WindowFromPoint(screen)==Handle && _hudPointer.TryRoute(0x200,screen,0,_physicalButtons!=0))LeaveFlashForHud();
-            else if(WindowFromPoint(screen)==Handle)
-                Enqueue(new PointerPacket(0x200,screen,PointToClient(screen),_physicalButtons,0,_inputEpoch,_openGesture,_geometryVersion,NextSequence()));
+            // A timer refresh has no authority beyond an observed hover. Reuse
+            // the exact foreground/capture/HUD/world gate of the hook path;
+            // WindowFromPoint alone cannot displace another native capture.
+            RouteCapturedPointer(screen.X,screen.Y,0x200,0);
         }
         private void LeaveFlashForHud()
         {
+            _r1?.InvalidateWorldAim();
             if(!_inside)return;
             _inside=false;
             Enqueue(new PointerPacket(0x2A3,Point.Empty,Point.Empty,0,0,_inputEpoch,0,_geometryVersion,NextSequence()));
@@ -426,6 +484,7 @@ namespace CF7Launcher.Guardian.WorldCompositor
         internal void CancelWorldPointer(string reason,bool endpointSealed=false,int freshDown=0)
         {
             _probeOpenDown=null;
+            _combatRightGesture=0;
             if(_r1!=null) {
                 if(!endpointSealed)_r1.ChangeWorldGeometry();
                 _worldClaims.Clear();
@@ -561,6 +620,19 @@ namespace CF7Launcher.Guardian.WorldCompositor
         protected override void OnVisibleChanged(EventArgs e) { if(!Visible)CancelPointer("hidden"); base.OnVisibleChanged(e); }
         protected override void WndProc(ref Message m)
         {
+            if(_userReturnMessage?.Invoke(this,m.Msg,m.LParam)==true)
+            {
+                m.Result=m.Msg==0x21 ? new IntPtr(4) : IntPtr.Zero; // MA_NOACTIVATEANDEAT
+                return;
+            }
+            // Button input enters only through RouteCapturedPointer. In particular,
+            // do not let WinForms WmMouseDown take real capture on a menu-dismissal
+            // click that Windows delivered here after the LL hook passed it on.
+            if (m.Msg is >= 0x201 and <= 0x209 or >= 0x20B and <= 0x20D)
+            {
+                m.Result=m.Msg>=0x20B ? new IntPtr(1) : IntPtr.Zero;
+                return;
+            }
             const int wmDeviceChange=0x219, nodesChanged=7, removalComplete=0x8004;
             if(m.Msg==wmDeviceChange && m.WParam.ToInt64() is nodesChanged or removalComplete)
                 _r1?.ObserveSourceLost("device_topology_changed");

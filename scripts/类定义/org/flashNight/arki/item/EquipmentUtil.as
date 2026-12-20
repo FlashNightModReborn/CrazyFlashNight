@@ -109,6 +109,13 @@ class org.flashNight.arki.item.EquipmentUtil {
     // 进阶材料->进阶名称反向字典
     public static var tierMaterialToNameDict:Object;
 
+    // 进阶名称->累计有效标价增量字典
+    public static var tierPriceDeltaDict:Object = {
+        二阶: 26000,
+        三阶: 109000,
+        四阶: 329000
+    };
+
     // tierDataList 现在通过 tierToMaterialDict 动态构建，不再硬编码
     public static var tierDataList:Array = ["data_2", "data_3", "data_4", "data_ice", "data_fire"];
 
@@ -202,6 +209,7 @@ class org.flashNight.arki.item.EquipmentUtil {
         materialToTierDict = EquipmentConfigManager.getMaterialToTierDict();
         tierNameToMaterialDict = EquipmentConfigManager.getTierNameToMaterialDict();
         tierMaterialToNameDict = EquipmentConfigManager.getTierMaterialToNameDict();
+        tierPriceDeltaDict = EquipmentConfigManager.getTierPriceDeltaDict();
         tierDataList = EquipmentConfigManager.getTierDataList();
 
         // 同步更新 PropertyOperators（使用共享的引用）

@@ -1692,35 +1692,99 @@
         }
         return html;
     }
+    function dungeonTiersOf(d) {
+        if (!d) return [];
+        if (Array.isArray(d.challenges)) return d.challenges;
+        if (d.hasChallenge) {
+            return [{
+                id: 'challenge',
+                label: '',
+                subtitle: '',
+                difficulty: d.challengeDifficulty || '',
+                limits: Array.isArray(d.challengeLimits) ? d.challengeLimits : [],
+                recommendedLevel: '',
+                description: ''
+            }];
+        }
+        return [];
+    }
     function renderDungeon() {
         var d = _dungeonDetail;
         if (!d) return;
+        var tiers = dungeonTiersOf(d);
         var mode = _dungeonMode;
-        var limits = (mode === 'challenge') ? d.challengeLimits : d.normalLimits;
-        var diff = (mode === 'challenge') ? d.challengeDifficulty : d.stageDifficulty;
+        var activeTier = null;
+        var activeTierIdx = -1;
+        if (mode !== 'normal') {
+            for (var ti = 0; ti < tiers.length; ti++) {
+                if (tiers[ti] && tiers[ti].id === mode) {
+                    activeTier = tiers[ti];
+                    activeTierIdx = ti;
+                    break;
+                }
+            }
+            if (!activeTier && mode === 'challenge' && tiers.length > 0) {
+                activeTier = tiers[0];
+                activeTierIdx = 0;
+                mode = activeTier.id;
+            }
+            if (!activeTier) mode = 'normal';
+        }
+        _dungeonMode = mode;
+        var limits = activeTier ? (activeTier.limits || []) : d.normalLimits;
+        var diff = activeTier ? (activeTier.difficulty || '') : d.stageDifficulty;
+        var briefDetail = d;
+        if (activeTier && (activeTier.recommendedLevel || activeTier.description)) {
+            briefDetail = Object.assign({}, d);
+            if (activeTier.recommendedLevel) briefDetail.recommendedLevel = activeTier.recommendedLevel;
+            if (activeTier.description) briefDetail.description = activeTier.description;
+        }
         // 挑战追加奖励：AS2 只在挑战通关结算时叠加（TaskRewardCommit concat），运行态 detail 不含；
-        // 从同源 data/task/*.json 派生的静态 catalog 读取，仅挑战档显示为独立追加区。
+        // 从同源 data/task/*.json 派生的静态 catalog 读取，按档位从低到高级联累加显示为独立追加区。
         var challengeRewards = null;
-        if (mode === 'challenge' && d.hasChallenge && _catalog && _catalog.tasks) {
+        if (activeTier && _catalog && _catalog.tasks) {
             var catTask = _catalog.tasks[String(_dungeonTaskId)];
-            if (catTask && catTask.dungeon && catTask.dungeon.challenge) {
-                challengeRewards = catTask.dungeon.challenge.rewards;
+            var catDgn = catTask && catTask.dungeon;
+            if (catDgn && Array.isArray(catDgn.challenges) && catDgn.challenges.length > 0) {
+                var catIdx = activeTierIdx;
+                for (var ci = 0; ci < catDgn.challenges.length; ci++) {
+                    if (catDgn.challenges[ci] && catDgn.challenges[ci].id === activeTier.id) {
+                        catIdx = ci;
+                        break;
+                    }
+                }
+                if (catIdx >= 0 && catIdx < catDgn.challenges.length) {
+                    var acc = [];
+                    for (var ri = 0; ri <= catIdx; ri++) {
+                        var tr = catDgn.challenges[ri] && catDgn.challenges[ri].rewards;
+                        if (Array.isArray(tr) && tr.length) acc = acc.concat(tr);
+                    }
+                    if (acc.length) challengeRewards = acc;
+                }
+            } else if (catDgn && catDgn.challenge) {
+                challengeRewards = catDgn.challenge.rewards;
             }
         }
         var poster = dungeonPosterUrl(d.imageurl);
         var kGate = (d.kDeposit <= 0) || d.affordVCoin;
-        var canEnter = d.affordMoney && d.levelOk && kGate && (mode !== 'challenge' || d.hasChallenge);
+        var canEnter = d.affordMoney && d.levelOk && kGate && (mode === 'normal' || activeTier !== null);
 
         var blockReason = '';
         if (!d.levelOk) blockReason = '等级不足（需 ' + d.restrictedLevel + ' 级）';
         else if (!d.affordMoney) blockReason = '金钱不足（需 ' + d.deposit + '）';
         else if (d.kDeposit > 0 && !d.affordVCoin) blockReason = 'K点不足（需 ' + d.kDeposit + '）';
 
+        var normalName = d.normalLabel || '普通副本';
+        var normalSub = d.normalSubtitle || d.stageDifficulty || '标准';
         var modeList = '<button class="dgn-mode' + (mode === 'normal' ? ' active' : '') + '" data-mode="normal" type="button">' +
-            '<span class="dgn-mode-name">普通副本</span><span class="dgn-mode-diff">' + escHtml(d.stageDifficulty || '标准') + '</span></button>';
-        if (d.hasChallenge) {
-            modeList += '<button class="dgn-mode dgn-mode-challenge' + (mode === 'challenge' ? ' active' : '') + '" data-mode="challenge" type="button">' +
-                '<span class="dgn-mode-name">进入挑战</span><span class="dgn-mode-diff">' + escHtml(d.challengeDifficulty || '') + '</span></button>';
+            '<span class="dgn-mode-name">' + escHtml(normalName) + '</span><span class="dgn-mode-diff">' + escHtml(normalSub) + '</span></button>';
+        for (var bi = 0; bi < tiers.length; bi++) {
+            var tier = tiers[bi];
+            if (!tier) continue;
+            var tierName = tier.label || '进入挑战';
+            var tierSub = tier.subtitle || tier.difficulty || '';
+            modeList += '<button class="dgn-mode dgn-mode-challenge' + (activeTier === tier ? ' active' : '') + '" data-mode="' + escAttr(tier.id) + '" type="button">' +
+                '<span class="dgn-mode-name">' + escHtml(tierName) + '</span><span class="dgn-mode-diff">' + escHtml(tierSub) + '</span></button>';
         }
 
         var costBits = '<span class="dgn-cost' + (d.affordMoney ? '' : ' bad') + '">契约金 ' + d.deposit + '</span>';
@@ -1730,7 +1794,7 @@
             : '<div class="dgn-left-poster-bg dgn-left-poster-none">WANTED</div>';
         var missionInfo = (typeof MissionBriefView !== 'undefined' && MissionBriefView.render)
             ? MissionBriefView.render({
-                detail: d,
+                detail: briefDetail,
                 difficulty: diff,
                 limits: limits,
                 limitsHtml: dungeonLimitChips,
@@ -1753,7 +1817,7 @@
                     '<div class="dgn-cost-row">' + costBits + '</div>' +
                     '<div class="dgn-actions">' +
                         '<button class="dgn-enter-btn" id="dgn-enter" type="button"' + (canEnter ? '' : ' disabled') + (blockReason ? ' title="' + escAttr(blockReason) + '"' : '') + '>' +
-                            (mode === 'challenge' ? '进入挑战' : '开始副本') + '</button>' +
+                            (activeTier ? '进入挑战' : '开始副本') + '</button>' +
                         '<button class="dgn-cancel-btn" id="dgn-cancel" type="button">取消</button>' +
                     '</div>' +
                     (blockReason ? '<div class="dgn-block-reason">' + escHtml(blockReason) + '</div>' : '') +
@@ -1803,6 +1867,8 @@
                 locked: '该副本尚未解锁，请先满足选关地图上的解锁条件',
                 pending_stage_settlement: '上一关结算尚未完成，请关闭面板查看结算状态；若仍无响应，请导出诊断包反馈',
                 no_challenge: '该副本无挑战模式',
+                invalid_mode: '无效的副本难度档位',
+                invalid_difficulty: '无效的副本难度',
                 not_dungeon_task: '非副本任务',
                 disconnected: '连接已断开'
             })[err] || ('进入失败（' + err + '）');

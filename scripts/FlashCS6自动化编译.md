@@ -1,7 +1,7 @@
 # Flash CS6 自动化编译指南
 
 **文档角色**：Flash CS6 编译 smoke canonical doc。  
-**最后核对代码基线**：commit `6b83cc4ec22f204da2a997b69b217b751d7123b6` 及 2026-11-20 本地增量构建改动，本轮核对默认 Overlay、镜像回退及日常构建记录。2026-11-14 的 `c475797b8afaf37e9b5fe7d805ca932a668d4ed8` 记录多机器宿主与 VA 轮换基线。
+**最后核对代码基线**：commit `f9e45dbd877bdc9f35c9c5e9a0b9c3e86b5a60de` 及 2026-12-16 CS6 并发与宿主所有权重构（机器级宿主台账、有界排队、跨工作树空闲自动重绑与干净自动化宿主轮换）。2026-11-14 的 `c475797b8afaf37e9b5fe7d805ca932a668d4ed8` 记录多机器宿主与 VA 轮换基线。
 
 本文件只讲 **Flash CS6 编译与 smoke 验证链**：计划任务、JSFL、trace、编译器错误、截图与故障排查。  
 游戏启动与运行自动化请看 [automation/README.md](../automation/README.md)。
@@ -102,10 +102,11 @@ powershell -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flash
 
 发现 `pending.json` 时先按现有 CS6 所有权、scratch 和未知结果合同核对现场。编译写入已静止后，在同一工程根执行 `python -B tools/asloader_artifact_set.py recover --root .`，再重新走标准发布入口。恢复程序逐件验旧、新 SHA；遇到第三方字节会保留现场。正常流程以 `-ForceFull` 关闭本次复用。详见[启动导览](../docs/asLoader-README.md)。
 
-- **双层互斥锁**：除仓库级 `Local\CF7_FlashCompile_<RepoHash>` 外，同时获取机器级 `Local\CF7_FlashCompile_MachineGlobal`，防止同一台机器的多个 worktree 并发抢占唯一的 `Flash.exe` 实例、全局 Commands 目录与 `.aso` 缓存。
-- **编译前 VA 检查。** 继续执行现有重型模块和普通目标的 VA 阈值。轮换还须有本次工具建立的宿主和文档归属。遇到人工文档、共享播放器或无法核实的状态时，由编辑器使用者保存并关闭自己的文档。
+- **双层互斥锁与有界排队**：除仓库级 `Local\CF7_FlashCompile_<RepoHash>` 外，同时获取机器级 `Local\CF7_FlashCompile_MachineGlobal` 与计划任务切换锁 `Global\CF7_FlashCompile_ScheduledTasks`，防止多工作树并发抢占唯一 `Flash.exe`、全局 Commands 目录与 `.aso` 缓存。默认支持有界排队 `-LockWaitSeconds 300`（支持环境变量 `CF7_FLASH_LOCK_WAIT_SECONDS`，`0` 表示立报忙不排队）；排队期间打印当前持锁 PID、操作与工作树（诊断文件位于 `%LOCALAPPDATA%\Adobe\Flash CS6\<语言>\Configuration\Commands\cf7-hosts\active-lock.json`）。`run-focused-testloader.ps1` 与 `publish-asloader-modules.ps1` 在整事务内持有仓库锁与机器级锁，并向子 `compile_test.ps1` 传播精确匹配的 `CF7_FLASH_MACHINE_LEASE`。
+- **空闲自动跨工作树重绑**：持锁后若 `flash_project_path.cfg` 指向本机另一空闲工作树，工具链自动校验旧工作树无未决 `compile_state_uncertain.marker` / `testloader_scratch_inflight.marker` / `testhost_ownership.marker`（旧目录已删除则按空闲恢复），随后自动同步配置到当前工作树，不再要求手工修改 cfg 或重跑 setup；若旧工作树存在未决恢复标记，则按 `PREVIOUS_WORKTREE_UNRESOLVED` fail-closed 拒切。
+- **编译前 VA 检查与干净自动化宿主轮换**：继续执行重型模块（`> 700 MiB`）与普通目标（`> 2400 MiB`）的 VA 阈值。只要 `Flash.exe` 由本工具冷启动（`cold.owner`）或持独占租约、未被 taint、无 `shared-player` 标记且当前全部已打开文档均为自动化打开且未修改（`canRevert() === false`），即为干净自动化宿主，可跨常规测试、大包发布和 `-OwnedReadOnlyHost` 自动经 `quit_owned_test_host` 安全轮换退出，无需人工手关。遇到人工打开的 CS6、非自动化文档、未保存脏文档或无法核实的状态时，立即按 `DOCUMENT_CONFLICT` / `shared-player` fail-closed，交由编辑器使用者保存并关闭自己的文档。
 
-冷启动先向 CS6 发出只读探测。编辑器返回本次随机标识和文档数后才派发编译；启动期间可重复同一探测。控制记录位于 `tmp/flash-toolchain/hosts/<PID>-<进程创建时间>-<Windows 会话号>/`。每次派发核对可执行文件和进程身份；CS6 跨命令按文档 ID、URI 及实际修改状态核对归属。同路径的已打开文档通过这些检查才可请求重开。关闭保留 CS6 保存提示。重开最多两阶段，两阶段使用同一宿主、精确 URI、模式和请求标识。
+冷启动先向 CS6 发出只读探测。编辑器返回本次随机标识和文档数后才派发编译；启动期间可重复同一探测。宿主台账默认位于机器级 `%LOCALAPPDATA%\Adobe\Flash CS6\<语言>\Configuration\Commands\cf7-hosts\<PID>-<进程创建时间>-<Windows 会话号>/`（旧离线夹具兼容回退到 `<项目>\tmp\flash-toolchain\hosts\<epoch>/`），使同一台机器的跨工作树调用能识别已冷启的干净自动化宿主。每次派发核对可执行文件和进程身份；CS6 跨命令按文档 ID、URI 及实际修改状态核对归属，并校验重开请求的 `opening` 三元组（含目标工作树 URI），不再受旧固定 9 个 XFL 路径白名单限制。同路径的已打开文档通过这些检查才可请求重开；关闭保留 CS6 保存提示；重开最多两阶段，两阶段使用同一宿主、精确 URI、模式和请求标识。
 
 > ⚠️ **编译单元归属铁律（踩过坑）**：`scripts/类定义/` 下的 **类**（如 `*PanelService`）与 `scripts/逻辑系统分区/*_WebView.as`、`scripts/展现/UI交互/*.as` 这些 **boot `#include` 脚本** 都编进 **asLoader**——asLoader 编译 class + 把方法注入 `_root`（`_root.gameCommands.*` 等）全局提供给主文件和其他 SWF 使用。**改这些必须 `-Target publish`（asLoader），`-Target main` 不会生效！** `-Target main` 只编主文件 FLA 自身的元件 / 时间轴帧脚本（如 `Symbol 1770`、主文件库元件增删）。判断方法：被改的东西在 `asLoaderManifest`(`grep 文件名 scripts/asLoaderManifest/`) 里 → 用 `publish`；路径属于 `CRAZYFLASHER7MercenaryEmpire/` → 用 `main`；路径属于 `flashswf/UI/*`、`flashswf/levels/*`、`flashswf/arts/*` 这类独立 XFL → 找同目录 `.xfl` 和 `PublishSettings.xml` 输出 SWF，用显式 `-Target <xfl> -PublishOnly -VerifySwf <swf>`；两边都动了 → 分别编。验证可 `ffdec -export script` 后 grep 改动标志串确认进了哪个 SWF。
 
@@ -117,7 +118,7 @@ powershell -ExecutionPolicy Bypass -File scripts/compile_test.ps1 -Target 'flash
 
 ### Bash
 
-测试模式在新 `testMovie()` 前调用 [`fl.closeAllPlayerDocuments()`](https://help.adobe.com/archive/en_US/flash/cs4/flash_cs4_extending.pdf)，关闭旧测试播放器，避免其继续向共享 trace 写入重复记录；编辑文档保持原有重开规则。普通 publish-only 不执行此清理；显式 `-QuitFlashAfterPublish` 在退出前结束测试播放器。该选项会丢弃其他打开文档的内存修改，只在本轮拥有这些文档且磁盘原件已保全时使用。终端 marker 与该调用不证明 CS6 进程已退出，后续需要空闲前台时必须另核实际窗口/进程。无 GUI 顺序验证为 `node tools/test-flash-compile-jsfl.js`，真实行为仍须唯一闭合 runId，不以去重日志代替通过。
+测试模式在**干净自动化宿主**（含本工具冷启动且无人工/未保存文档的常规共享宿主）上，会在新 `testMovie()` 前校验全部打开文档并调用 [`fl.closeAllPlayerDocuments()`](https://help.adobe.com/archive/en_US/flash/cs4/flash_cs4_extending.pdf) 关闭旧测试播放器、登记 `owned-player`（不再把自动化冷启宿主误标为 `shared-player`），避免旧播放器继续向共享 trace 写入重复记录；若宿主为人工打开、已被 taint 或存在非自动化/未保存文档，则登记 `shared-player` 且跳过自动清播放器，保持 fail-closed。编辑文档保持原有二阶段重开规则。普通 publish-only 不执行测试播放器清理；显式 `-QuitFlashAfterPublish` 对任意干净自动化宿主会在退出前收束 `owned-player` 并正常退出，而绝不丢弃人工或未保存文档。终端 marker 与该调用不证明 CS6 进程已退出，父脚本另核实际进程退出。无 GUI 顺序与所有权验证为 `node tools/test-flash-compile-jsfl.js` 与 `powershell -File tools/test-flash-host-binding.ps1`，真实行为仍须唯一闭合 runId，不以去重日志代替通过。
 
 ```bash
 bash scripts/compile_test.sh -Target test
@@ -142,15 +143,15 @@ bash scripts/compile_test.sh -Target test -TimeoutSeconds 120
 <a id="read-only-player-recovery"></a>
 ### 只读测试的自动停止与独占宿主
 
-`-StopTestPlayers`、`-ClearOwnedTestOutput`、`-QuitOwnedTestHost` 会重新检查绑定、宿主身份、文档 ID、租约与回执。共享编辑器中的其他 Test Movie 保持原状。
+`-StopTestPlayers`、`-ClearOwnedTestOutput`、`-QuitOwnedTestHost` 会重新检查绑定、机器级宿主台账、宿主身份、全部已打开文档归属与干净状态及回执。凡属干净自动化宿主（含早前冷启动、跨工作树打开且全为干净自动化文档的编辑器），均可安全停止测试播放器或退出宿主，不再受旧 9 个 XFL 路径白名单限制；人工打开或含未保存文档的编辑器继续保持原状并 fail-closed。
 
 `-AutoStopReadOnlyPlayer` 仅用于已审阅的域。runner 为该轮建立独占测试宿主，关闭前重新核验资源。断言失败即使资源已成功回收也保留失败结果。
 
-`-OwnedReadOnlyHost` 要求启动前无旧编辑器。清理通过编辑器内的有界控制操作，核对原 PID、创建时刻、文档及实际退出。无响应或人工编辑会保留未决记录。
+`-OwnedReadOnlyHost` 在进入独占冷启动前，若检测到 1 个既有 `Flash.exe`，会先尝试经 `quit_owned_test_host` 安全轮换干净自动化宿主并等待退出；仅当遇到人工打开、未保存/非自动化文档、多进程或超时未退时 fail-closed 并保留未决记录。清理通过编辑器内的有界控制操作，核对原 PID、创建时刻、文档及实际退出。
 
-`-QuitOwnedTestHost` 对照该进程实际登记的文档和受支持的测试宿主。仅路径同名无法证明所有权。
+`-QuitOwnedTestHost` 核对该进程机器级台账、所有已打开文档归属（`document-<id>.uri`）及零未保存修改；仅路径同名无法证明所有权。
 
-`run-skill-migration-tests.ps1` 和 `run-skill-hud-input-tests.ps1` 可加 `-OwnedReadOnlyHost`。这两套测试使用内存夹具，独占模式会在验证本轮播放器和编辑器归属后正常退出，供下一个工作树接手。共享编辑器中的常规调用沿用默认模式。
+`run-skill-migration-tests.ps1` 和 `run-skill-hud-input-tests.ps1` 可加 `-OwnedReadOnlyHost`。这两套测试使用内存夹具，独占模式会在验证本轮播放器和编辑器归属后正常退出，供下一个工作树或任务接手。共享编辑器中的常规调用沿用默认模式，并可被后续发布或 `-OwnedReadOnlyHost` 自动接力轮换。
 
 协议回归使用 `tools/test-flash-compile-target.ps1`、`tools/test-flash-compile-dispatch.ps1`、`tools/test-flash-host-binding.ps1`、`tools/test-flash-asset-authoring.ps1`、`tools/test-flash-compile-jsfl.js` 以及既有的播放器控制和 trace 夹具。实机验收另行记录。
 
@@ -254,7 +255,7 @@ powershell -ExecutionPolicy Bypass -File scripts/capture_screenshot.ps1
 
 ### 重启后仍停在导出 SWF，或完整类编译发生原生异常
 
-专项 `testMovie` 结束不等于测试播放器已退出。涉及 `SaveManager/ServerManager` 的夹具可能在断言终态后继续发现端口、连接正在试玩的 Host；这类夹具须与真实试玩隔离。已确认本轮终态并还原 scratch 后，先用 `compile_test.ps1 -StopTestPlayers` 取得两阶段回执；大包发布需要干净宿主时，再用 `-QuitOwnedTestHost` 核对只剩本轮 TestLoader/空编辑器并确认实际退出。新宿主应先取得一次无播放器的 JSFL 回执，再发布；进程存在本身不证明编辑器已就绪。共享宿主有其他或未保存文档时继续保持关闭闸，不能结束整个进程。
+专项 `testMovie` 结束不等于测试播放器已退出。涉及 `SaveManager/ServerManager` 的夹具可能在断言终态后继续发现端口、连接正在试玩的 Host；这类夹具须与真实试玩隔离。已确认本轮终态并还原 scratch 后，可用 `compile_test.ps1 -StopTestPlayers` 取得两阶段回执；大包发布需要干净宿主时，工具链会按 VA 阈值自动经 `quit_owned_test_host` 轮换干净自动化宿主，也可手动运行 `-QuitOwnedTestHost` 核对全部打开文档均为干净自动化文档并确认实际退出。新宿主应先取得一次无播放器的 JSFL 回执，再发布；进程存在本身不证明编辑器已就绪。人工或含未保存文档的宿主继续保持关闭闸，不能结束整个进程。
 
 先保留本轮输入、Output、Compiler、未完成SWF及未知marker，区分仍在消耗CPU的编译与长期无进展的导出。检查本机 `%LOCALAPPDATA%\Adobe\Flash CS6\<语言>\Configuration\Classes\aso` 是否存在与故障时间对应的0字节类缓存；重启不会重建这些磁盘缓存。空缓存是排查线索，不能仅凭它认定故障原因。
 

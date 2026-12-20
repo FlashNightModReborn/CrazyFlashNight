@@ -59,7 +59,7 @@ namespace CF7Launcher.Tasks
             lock (_lock) return selector != null && _pending.TryGetValue(fid, out var row)
                 && row.StageTaskId == (string)selector["taskId"] &&
                 (kind == "dispatch_board" ? row.WebCmd == "dispatchBoardEnter" && row.StageBoard == (string)selector["board"]
-                                          : row.WebCmd == "dungeonEnter" && row.StageMode == (string)selector["mode"]);
+                                          : row.WebCmd == "dungeonEnter" && row.StageMode != null && row.StageMode == (string)selector["mode"]);
         }
 
         public void SetPostToWeb(Action<string> post) { _postToWeb = post; }
@@ -182,6 +182,12 @@ namespace CF7Launcher.Tasks
                     return;
             }
 
+            JToken modeToken = parsed["mode"];
+            string stageMode = (modeToken == null || modeToken.Type == JTokenType.Null)
+                ? "normal"
+                : (modeToken.Type == JTokenType.String
+                    ? (string.IsNullOrEmpty((string)modeToken) ? "normal" : (string)modeToken)
+                    : null);
             int fid;
             lock (_lock)
             {
@@ -190,7 +196,7 @@ namespace CF7Launcher.Tasks
                 {
                     WebCallId = webCallId,
                     StageTaskId = parsed["taskId"]?.ToString(), StageBoard = (string)parsed["boardId"],
-                    StageMode = (string)parsed["mode"] == "challenge" ? "challenge" : "normal", WebCmd = cmd
+                    StageMode = stageMode, WebCmd = cmd
                 };
             }
 

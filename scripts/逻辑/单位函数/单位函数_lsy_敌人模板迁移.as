@@ -346,25 +346,18 @@ _root.敌人函数.击倒呐喊 = function() {
 _root.敌人函数.死亡检测 = function(para) {
     // 主控怪物由本局玩家生命期接管，不能进入敌人掉落/尸体移除分支。
     if (_root.敌人动作.handleDeath(this) === true) return;
-    if (this.hp <= 0 && !this.已加经验值) {
+    if (this.hp <= 0 && !this.__deathFinalized) {
         var deathDepthOwner:Object = this.__dmOwner;
         if (this.斗兽标定隔离 === true) {
             return;
         }
+        // 经验值、死亡业务和容量是不同的一次性事实。先认领，防贴尸/卸载重入。
+        this.__deathFinalized = true;
+        var registered:Boolean = org.flashNight.arki.scene.WaveSpawnLedger.releaseUnit(this, para.noCount === true);
         this.man.stop();
         if (UnitUtil.isEnemy(this)) {
-            if (this.是否为敌人 === true && para.noCount !== true) {
-                // _root.敌人死亡计数++;
-                _root.gameworld[this.产生源].僵尸型敌人场上实际人数--;
-                _root.gameworld[this.产生源].僵尸型敌人总个数--;
-            }
-            this.计算经验值();
-        } else if (this.是否为敌人 === false && !this.__allySpawnReleased) {
-            var allySpawnSrc:Object = _root.gameworld[this.产生源];
-            if (allySpawnSrc != undefined && allySpawnSrc.友军场上实际人数 > 0) {
-                allySpawnSrc.友军场上实际人数--;
-            }
-            this.__allySpawnReleased = true;
+            if (!registered) org.flashNight.arki.scene.WaveSpawnLedger.releaseLegacyDeath(this, para.noCount === true);
+            if (!this.已加经验值) this.计算经验值();
         }
         this.人物文字信息._visible = false;
         this.新版人物文字信息._visible = false;
@@ -579,6 +572,7 @@ _root.敌人函数.配置音效 = function(类型:String, target:MovieClip) {
 
 
 _root.初始化敌人模板 = function() {
+    if (this.__waveArrival !== undefined && org.flashNight.arki.scene.WaveArrival.hold(this)) return;
     org.flashNight.arki.scene.PlayerSceneLifecycle.checkSeed(this);
     //以下14个是原版敌人的必要函数
     this.根据等级初始数值 = this.根据等级初始数值 ? this.根据等级初始数值 : _root.敌人函数.根据等级初始数值;
@@ -666,14 +660,14 @@ _root.初始化敌人模板 = function() {
     if (!this.label)
         this.label = new Object();
     for (var key in 敌人属性.label) {
-        if (!label[key])
-            label[key] = 敌人属性.label[key];
+        if (!this.label[key])
+            this.label[key] = 敌人属性.label[key];
     }
     //魔法抗性
     if (!this.魔法抗性)
         this.魔法抗性 = new Object();
     for (var key in 敌人属性.魔法抗性) {
-        if (isNaN(魔法抗性[key]))
+        if (isNaN(this.魔法抗性[key]))
             this.魔法抗性[key] = 敌人属性.魔法抗性[key];
     }
 
@@ -682,7 +676,7 @@ _root.初始化敌人模板 = function() {
     // 遍历每个抗性类型进行补全
     for (var i = 0; i < _root.敌人函数.魔法伤害种类.length; i++) {
         var type = _root.敌人函数.魔法伤害种类[i];
-        if (isNaN(魔法抗性[type])) {
+        if (isNaN(this.魔法抗性[type])) {
             this.魔法抗性[type] = baseResist;
         }
     }
@@ -765,8 +759,8 @@ _root.初始化敌人模板 = function() {
     // 应用新版人物文字信息
     if (this.人物文字信息) {
         this.attachMovie("新版人物文字信息", "新版人物文字信息", this.getNextHighestDepth());
-        this.新版人物文字信息._x = 人物文字信息._x;
-        this.新版人物文字信息._y = 人物文字信息._y;
+        this.新版人物文字信息._x = this.人物文字信息._x;
+        this.新版人物文字信息._y = this.人物文字信息._y;
 
         this.人物文字信息.unloadMovie();
     }
@@ -789,6 +783,19 @@ _root.初始化敌人模板 = function() {
         org.flashNight.arki.scene.PlayerSceneLifecycle.finishEnemyState(this,this.状态);
     else this.gotoAndStop(this.状态);
 }
+
+// 资产时间轴的旧计数写入统一走此桥，避免各 SWF 嵌入第二份类定义。
+_root.敌人函数.释放波次计数 = function(target) {
+    if (!org.flashNight.arki.scene.WaveSpawnLedger.releaseUnit(target, false))
+        org.flashNight.arki.scene.WaveSpawnLedger.releaseLegacyDeath(target, false);
+};
+_root.敌人函数.转移波次容量 = function(target, successor):Boolean {
+    var transferred:Boolean = org.flashNight.arki.scene.WaveSpawnLedger.transfer(target, successor);
+    if (!transferred && org.flashNight.arki.scene.WaveSpawnLedger.ownsHandoff(target))
+        org.flashNight.arki.scene.WaveSpawner.instance.failSpawnConfiguration(
+            "successor_commit_failed", target.cf6SpawnWave - 1, target.cf6SpawnEntry + 1);
+    return transferred;
+};
 
 //对初始化单位的函数进行包装
 _root.敌人函数.初始化单位 = function(target) {

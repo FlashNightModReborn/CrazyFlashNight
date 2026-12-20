@@ -25,7 +25,7 @@ _root.转场景数据传递 = function(){
     var 属性场景协调器:Object=org.flashNight.arki.unit.PlayerStatRefreshCoordinator;
     var 属性场景范围:Object=属性场景协调器.beginSceneInitialization(_root.gameworld);
     try {
-	_root.加载我方人物(_root.场景进入横坐标,_root.场景进入纵坐标);
+	if (_root.加载我方人物(_root.场景进入横坐标,_root.场景进入纵坐标) === false) return;
 	if (_root.新出生){
 		_root.转场景数据 = [0, 0, "空手"];
 		佣兵同伴血量记录 = [-1, -1, -1];
@@ -62,7 +62,7 @@ _root.转场景记录数据第一次记录 = false;
 // }
 
 _root.加载我方人物 = function(地点X, 地点Y){
-    org.flashNight.arki.scene.PlayerSceneLifecycle.prepareScene(_root.gameworld,true);
+    if (!org.flashNight.arki.scene.PlayerSceneLifecycle.prepareScene(_root.gameworld,true)) return false;
     var 属性加载协调器:Object=org.flashNight.arki.unit.PlayerStatRefreshCoordinator;
     var 属性加载范围:Object=属性加载协调器.beginSceneInitialization(_root.gameworld);
     try {
@@ -88,7 +88,7 @@ _root.加载我方人物 = function(地点X, 地点Y){
 }
 
 _root.加载主角和战宠 = function(地点X, 地点Y){
-    org.flashNight.arki.scene.PlayerSceneLifecycle.prepareScene(_root.gameworld,false);
+    if (!org.flashNight.arki.scene.PlayerSceneLifecycle.prepareScene(_root.gameworld,false)) return false;
     var 属性特例协调器:Object=org.flashNight.arki.unit.PlayerStatRefreshCoordinator;
     var 属性特例范围:Object=属性特例协调器.beginSceneInitialization(_root.gameworld);
     try {
@@ -454,7 +454,11 @@ _root.加载游戏世界人物 = function(id:String, name:String, depth:Number, 
 		initObject.兵种 = id;
 	}
     var nest:Object=_root.gameworld.__noahMotherEncounter;
-    if(nest!=null && !nest.acceptSpawn(id,initObject))return null;
+    if(nest!=null && !nest.acceptSpawn(id,initObject)) {
+        // 仅既有遭遇准入拒绝允许重试；attach 缺失/初始化失败不能伪装成容量满。
+        if(initObject.__waveSpawnTicket != undefined) initObject.__waveSpawnTicket.retryable = true;
+        return null;
+    }
     org.flashNight.arki.scene.PlayerSceneLifecycle.prepareSpawn(id,name,initObject);
 	// Only a newly born, currently controlled historical-CF6 hero gets mask history.
 	// Existing actors and other routes are never retroactively declared mask-free.
@@ -874,7 +878,8 @@ _root.清除游戏世界组件 = function(清理请求:Object):Boolean{
 			_root.淡出动画.stop();
 		}
         if (SceneManager.instance.cleanupBlockedReason === "resource_invalid"
-                || SceneManager.instance.cleanupBlockedReason === "resource_identity_invalid") {
+                || SceneManager.instance.cleanupBlockedReason === "resource_identity_invalid"
+                || SceneManager.instance.cleanupBlockedReason === "growth_inputs_pending") {
             org.flashNight.arki.scene.SceneTransitionGuard.cancelCleanup(清理请求,SceneManager.instance.cleanupBlockedReason);
         }
         if (SceneManager.instance.cleanupBlockedReason === "loot_pending")

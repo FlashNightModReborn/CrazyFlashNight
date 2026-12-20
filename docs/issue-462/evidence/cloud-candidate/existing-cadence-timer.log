@@ -1,0 +1,216 @@
+{
+  "suite": "fire-cadence-timer-source-backed",
+  "status": "passed",
+  "checks": 4381267,
+  "cases": [
+    {
+      "name": "integer milliseconds 1..10000: independent cumulative BigInt deadline oracle",
+      "checks": 1920000,
+      "status": "passed"
+    },
+    {
+      "name": "long chains: no cumulative frame quantization drift; bounded state above 2^53 cumulative units",
+      "checks": 1800000,
+      "status": "passed"
+    },
+    {
+      "name": "fractional milliseconds and plugin/skill products: represented deadline oracle",
+      "checks": 460800,
+      "status": "passed"
+    },
+    {
+      "name": "exact frame boundaries and adjacent binary64 values; representation error is separate",
+      "checks": 88,
+      "status": "passed"
+    },
+    {
+      "name": "dynamic intervals, successful commit only, saturation and stop do not bank debt",
+      "checks": 200011,
+      "status": "passed"
+    },
+    {
+      "name": "invalid periods discard candidate without changing committed state",
+      "checks": 20,
+      "status": "passed"
+    },
+    {
+      "name": "old default Never-Early and repeat API preserved",
+      "checks": 1,
+      "status": "passed"
+    },
+    {
+      "name": "game-frame task uses exact absolute registration frame before/after tick, including slot wrap",
+      "checks": 280,
+      "status": "passed"
+    },
+    {
+      "name": "pause, duplicate frame event and in-dispatch pause changes follow sampled gameFrame",
+      "checks": 4,
+      "status": "passed"
+    },
+    {
+      "name": "absolute frame mask across signed/unsigned Int32 boundaries remains exact",
+      "checks": 5,
+      "status": "passed"
+    },
+    {
+      "name": "callback cancellation, retirement, scene deactivation and reset cannot revive tasks",
+      "checks": 4,
+      "status": "passed"
+    },
+    {
+      "name": "label retirement cannot cancel a later reused ID or erase a replacement label",
+      "checks": 6,
+      "status": "passed"
+    },
+    {
+      "name": "invalid callback delays retire and invalid registrations have no hidden task",
+      "checks": 37,
+      "status": "passed"
+    },
+    {
+      "name": "one task/node/trigger/argument array reused across 100000 successful callbacks",
+      "checks": 4,
+      "status": "passed"
+    },
+    {
+      "name": "plain identity token simulation rejects same-path replacement; native MovieClip proof remains required",
+      "checks": 2,
+      "status": "passed"
+    },
+    {
+      "name": "AS2 BOM and absence of wall-clock/independent frame counter in new scheduling code",
+      "checks": 5,
+      "status": "passed"
+    }
+  ],
+  "sequences": {
+    "40": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1,
+      2
+    ],
+    "75": [
+      3,
+      2,
+      2,
+      2,
+      3,
+      2,
+      2,
+      2,
+      3,
+      2,
+      2,
+      2,
+      3,
+      2,
+      2,
+      2
+    ],
+    "80": [
+      3,
+      2,
+      3,
+      2,
+      2,
+      3,
+      2,
+      3,
+      2,
+      2,
+      3,
+      2,
+      3,
+      2,
+      2,
+      3
+    ],
+    "100": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "150": [
+      5,
+      4,
+      5,
+      4,
+      5,
+      4,
+      5,
+      4,
+      5,
+      4,
+      5,
+      4,
+      5,
+      4,
+      5,
+      4
+    ],
+    "250": [
+      8,
+      7,
+      8,
+      7,
+      8,
+      7,
+      8,
+      7,
+      8,
+      7,
+      8,
+      7,
+      8,
+      7,
+      8,
+      7
+    ],
+    "4275": [
+      129,
+      128,
+      128,
+      128,
+      129,
+      128,
+      128,
+      128,
+      129,
+      128,
+      128,
+      128,
+      129,
+      128,
+      128,
+      128
+    ]
+  },
+  "evidence": "Node executes extracted AS2 method bodies plus deterministic BigInt oracles. No Flash CS6 compilation or AVM1 execution claimed."
+}

@@ -18,66 +18,103 @@
                 </WaveInformation>
                 <EnemyGroup>
                     <Enemy id="0">
-                        <Type>联合军.Pig.挑战敌</Type>
                         <Interval>300</Interval>
                         <Quantity>1</Quantity>
                         <Level>60</Level>
                         <SpawnIndex>right</SpawnIndex>
+                        <spritename>主角-男</spritename>
+                        <Name>Pig</Name>
+                        <IsHostile>true</IsHostile>
+                        <Height>200</Height>
+                        <NPC>false</NPC>
+                        <PrimaryWeapon>M134</PrimaryWeapon>
+                        <SecondaryWeapon>Mossberg500</SecondaryWeapon>
+                        <SecondaryWeapon2>Mossberg500</SecondaryWeapon2>
+                        <MeleeWeapon />
+                        <Grenade />
+                        <FaceType>男变装-基本脸型</FaceType>
+                        <HairStyle />
+                        <HeadEquipment>Pig头-NPC</HeadEquipment>
+                        <BodyArmor>Pig上装-NPC</BodyArmor>
+                        <LegArmor>墨绿军用下装</LegArmor>
+                        <HandGear>Pig手-NPC</HandGear>
+                        <FootGear>墨绿军用鞋</FootGear>
+                        <NeckGear>BPK战队右前锋项链</NeckGear>
+                        <Gender>男</Gender>
                         <Parameters>
                             <focusHudRole>boss</focusHudRole>
                             <focusHudLabel>Pig</focusHudLabel>
                             <掉落物>
-                                <名字>战术狗腿刀</名字>
-                                <概率>0</概率>
+                                <名字>M134</名字>
+                                <概率>20</概率>
                                 <最小数量>1</最小数量>
                                 <最大数量>1</最大数量>
                             </掉落物>
                         </Parameters>
                     </Enemy>
                     <Enemy id="1">
-                        <Type>联合军.Boy.挑战敌</Type>
                         <Interval>300</Interval>
                         <Quantity>1</Quantity>
                         <Level>60</Level>
                         <SpawnIndex>right</SpawnIndex>
+                        <spritename>主角-男</spritename>
+                        <Name>Boy</Name>
+                        <IsHostile>true</IsHostile>
+                        <Height>185</Height>
+                        <NPC>false</NPC>
+                        <PrimaryWeapon>AWP</PrimaryWeapon>
+                        <SecondaryWeapon>Mp5 pdw</SecondaryWeapon>
+                        <SecondaryWeapon2>Mp5 pdw</SecondaryWeapon2>
+                        <MeleeWeapon />
+                        <Grenade />
+                        <FaceType>男变装-基本脸型</FaceType>
+                        <HairStyle>发型-男式-boy发型</HairStyle>
+                        <HeadEquipment>Boy头-NPC</HeadEquipment>
+                        <BodyArmor>Boy上装-NPC</BodyArmor>
+                        <LegArmor>Boy下装-NPC</LegArmor>
+                        <HandGear>Boy手-NPC</HandGear>
+                        <FootGear>Boy脚-NPC</FootGear>
+                        <NeckGear>BPK战队队长项链</NeckGear>
+                        <Gender>男</Gender>
                         <Parameters>
                             <focusHudRole>boss</focusHudRole>
                             <focusHudLabel>Boy</focusHudLabel>
                             <掉落物>
-                                <名字>P90战术版</名字>
-                                <概率>100</概率>
-                                <最小数量>1</最小数量>
-                                <最大数量>1</最大数量>
-                            </掉落物>
-                            <掉落物>
-                                <名字>P90战术版</名字>
-                                <概率>100</概率>
-                                <最小数量>1</最小数量>
-                                <最大数量>1</最大数量>
-                            </掉落物>
-                            <掉落物>
-                                <名字>战术巴雷特</名字>
-                                <概率>100</概率>
+                                <名字>AWP</名字>
+                                <概率>20</概率>
                                 <最小数量>1</最小数量>
                                 <最大数量>1</最大数量>
                             </掉落物>
                         </Parameters>
                     </Enemy>
                     <Enemy id="2">
-                        <Type>联合军.King.挑战敌</Type>
                         <Interval>300</Interval>
                         <Quantity>1</Quantity>
                         <Level>60</Level>
                         <SpawnIndex>right</SpawnIndex>
+                        <spritename>主角-男</spritename>
+                        <Name>King</Name>
+                        <IsHostile>true</IsHostile>
+                        <Height>175</Height>
+                        <NPC>false</NPC>
+                        <PrimaryWeapon>G36</PrimaryWeapon>
+                        <SecondaryWeapon>UZI</SecondaryWeapon>
+                        <SecondaryWeapon2>UZI</SecondaryWeapon2>
+                        <MeleeWeapon />
+                        <Grenade />
+                        <FaceType>女变装-基本脸型</FaceType>
+                        <HairStyle />
+                        <HeadEquipment>King头-NPC</HeadEquipment>
+                        <BodyArmor>King上装-NPC</BodyArmor>
+                        <LegArmor>King下装-NPC</LegArmor>
+                        <HandGear>King手-NPC</HandGear>
+                        <FootGear>King脚-NPC</FootGear>
+                        <NeckGear>BPK战队左前锋项链</NeckGear>
+                        <Gender>女</Gender>
                         <Parameters>
                             <focusHudRole>boss</focusHudRole>
                             <focusHudLabel>King</focusHudLabel>
-                            <掉落物>
-                                <名字>战术狗腿刀</名字>
-                                <概率>0</概率>
-                                <最小数量>1</最小数量>
-                                <最大数量>1</最大数量>
-                            </掉落物>
+                            <不掉装备>true</不掉装备>
                         </Parameters>
                     </Enemy>
                 </EnemyGroup>

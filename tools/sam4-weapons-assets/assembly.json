@@ -40,6 +40,7 @@
       "variants": [
         {
           "dressup": "枪-长枪-Antigravity-XPML21",
+          "animationScale": 0.4,
           "icon": "图标-Antigravity-XPML21",
           "hide": ["upgrade"],
           "iconCrop": {"center": [275, 137], "scale": 0.133, "degrees": -16}
@@ -113,6 +114,7 @@
       "scale": 0.094879150390625,
       "hitbox": [-39, -8, 41, 8],
       "linkage": "萨姆地狱火箭弹",
+      "mapHitEffect": "XPML21火箭爆炸",
       "guidedLinkage": "萨姆制导火箭弹"
     },
     "devastator": {"hitbox": [-15, -4.5, 17, 4.5], "linkage": "毁灭者穿刺榴弹"},

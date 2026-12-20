@@ -1,0 +1,351 @@
+{
+  "schema": "CFN-501-delivery-evidence-v1",
+  "date": "2026-12-19",
+  "timezone": "Asia/Shanghai",
+  "workOrder": "CFN-501-HOST-ACTIVATION-RETIREMENT-PRO-R0R6",
+  "issue": "https://github.com/FlashNightModReborn/CrazyFlashNight/issues/501",
+  "workOrderUrl": "https://github.com/FlashNightModReborn/CrazyFlashNight/issues/501#issuecomment-7866899411",
+  "state": "CLOUD_CANDIDATE_WINDOWS_PENDING",
+  "deployment": "NOT_DEPLOYED",
+  "branch": "codex/cfn-501-host-activation-retirement-pro-r0r6",
+  "baseline": {
+    "commit": "1cb3975bc739d0d0d5b668af7229dd11ad5d5354",
+    "tree": "6c35c9e57bfa4a350e7387d233112a3424297119"
+  },
+  "productionCandidate": {
+    "commit": "b0fbcfda2ca952961d753b0fa4040bd2706f8a03",
+    "tree": "a2010ebc0fb2dfd31370606f0d5e397f06f8a9e2",
+    "inputByteCheck": "all staged source inputs matched final cloud-run SHA256; report/script committed separately"
+  },
+  "environment": {
+    "os": "Linux x86_64",
+    "sdk": "10.0.300",
+    "node": "v24.24.0",
+    "testPackages": {
+      "Microsoft.NET.Test.Sdk": "17.12.0",
+      "xunit": "2.9.2",
+      "xunit.runner.visualstudio": "2.8.2"
+    }
+  },
+  "automated": {
+    "portable": {
+      "state": "PASS",
+      "total": 53,
+      "passed": 53,
+      "failed": 0,
+      "skipped": 0,
+      "productionSourceLinked": true,
+      "trx": "cloud/test-results/portable.trx"
+    },
+    "topology": {
+      "state": "PASS",
+      "withBase": true,
+      "sourceSitesBefore": 148,
+      "sourceSitesAfter": 149,
+      "groupsBefore": 28,
+      "groupsAfter": 28,
+      "adr": "ACTIVATION_ADR.md"
+    },
+    "topologyGateTests": {
+      "state": "PASS",
+      "tests": 8,
+      "pass": 8,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "duplicateFalseNegativeControl": {
+      "state": "PASS_EXPECTED_BASELINE_FAILURE",
+      "baseline": {
+        "expected_exit": 1,
+        "observed": {
+          "beforeDuplicate": false,
+          "afterDuplicate": true
+        }
+      },
+      "candidate": {
+        "expected_exit": 0,
+        "observed": {
+          "beforeDuplicate": false,
+          "afterDuplicate": false
+        }
+      }
+    },
+    "windowsTargetCrossCompile": {
+      "state": "PASS",
+      "warnings": 50,
+      "errors": 0,
+      "configuration": "default Debug",
+      "nativeCppBuilt": false,
+      "productionLockValidated": true,
+      "testsHaveCommittedLock": false
+    },
+    "diffCheck": {
+      "state": "PASS"
+    },
+    "docOnlyGate": {
+      "state": "BLOCKED_INHERITED_AND_SHALLOW_HISTORY",
+      "inheritedBlockers": [
+        "shallow checkout cannot resolve old baseline 6ed0404f9a",
+        "unchanged .workbuddy/memory/MEMORY.md links untracked aigis-amon-dot-unpack.md"
+      ],
+      "fullGateRun": false,
+      "exitCode": 1,
+      "warnings": 43,
+      "blockers": 2,
+      "newReportDiagnostics": 0,
+      "log": "supplemental/docs-gate-with-report.txt"
+    }
+  },
+  "notExecuted": [
+    "canonical Windows full Host runner",
+    "real Windows Form/WndProc tests",
+    "actual FP20 candidate build and launch",
+    "physical mouse/keyboard/IME tests",
+    "original incident same-stimulus before/after reproduction",
+    "visual fade and WGC/DPI/device-loss qualification",
+    "formal Runtime or standard-entry verification",
+    "swf2es / #497 phase two"
+  ],
+  "maintenance": {
+    "newHwndClasses": 0,
+    "newHooks": 0,
+    "newTimers": 0,
+    "newBusinessAuthorities": 0,
+    "backgroundRevealEntryCurtainCreation": {
+      "before": "possible 1",
+      "after": 0,
+      "evidence": "source path, not measured concurrent HWND"
+    },
+    "foregroundCurtainRetired": false,
+    "removedCouplings": [
+      "ordinary Resize -> activation",
+      "Curtain-local Flash foreground exception",
+      "duplicate inactive -> new debounce interval"
+    ],
+    "addedCosts": [
+      "bounded return receipt/button masks and rare-edge checks",
+      "existing fade tick current-eligibility query",
+      "diagnostic-only activation/reveal edges"
+    ],
+    "latencyMeasuredOnWindows": false
+  },
+  "validationHistory": [
+    {
+      "result": "initial 38 portable passes superseded",
+      "finding": "independent review found LL Down/Up asymmetry; repaired and added transport/pending-OS-release tests"
+    },
+    {
+      "result": "integration cross-build failed then repaired",
+      "finding": "Program.cs lacked System.Linq for all-fallback-HUD wiring; final 0-error compile supersedes it"
+    },
+    {
+      "result": "first baseline-aware topology gate failed",
+      "finding": "new legal activation site required separate ADR; added exact scoped ADR/contract decision without modifying gate"
+    },
+    {
+      "result": "git CLI dry-run push had no credentials",
+      "finding": "used authorized GitHub Git Data API; remote production tree equals local staged tree"
+    },
+    {
+      "result": "final cross-build is incremental",
+      "finding": "final source hashes fixed; 50 warnings / 0 errors. Earlier full target compile: 159 warnings / 0 errors; warning counts are not a before-after code quality comparison."
+    }
+  ],
+  "missingEvidence": [
+    "full original incident logs",
+    "actual running Runtime byte closure",
+    "continuous native trace establishing cause of second lost/vacuum"
+  ],
+  "authorizationBoundary": {
+    "mainMerged": false,
+    "runtimeReleased": false,
+    "issueClosed": false,
+    "localDevelopmentMachineUsed": false,
+    "phase497Started": false
+  },
+  "reproduce": "python3 docs/reports/CFN-501/run-cloud.py --dotnet /absolute/path/to/dotnet --out /absolute/fresh/outside-checkout --cross-build",
+  "rawEvidence": "CFN-501-Cloud-Evidence-20261219.zip",
+  "inputSha256": {
+    "docs/reports/CFN-501/ACTIVATION_ADR.md": "cef2ea5d971c7743e0705d1548c8dded710c2f9a06ac43589efc89f4432a6b31",
+    "docs/reports/CFN-501/run-cloud.py": "241297b37c5f6b7ce0dcc27ae131d224dd27b7cdb698295576c9bc0d1ab61dd4",
+    "global.json": "bc4dbea7104fd7e2f0c99eb07e380e7cbcb7bc192086ca8ade370bb1b1e14d09",
+    "launcher/Directory.Packages.props": "1e8c74afed2bb2ec874251e1e560954109c29252ad87e5bb4835c126d2b513a9",
+    "launcher/contracts/window-topology.v1.json": "c3af53d06148b9046f32862b99a94b5e9a51d06a773ead56146cf8f6f1093bfa",
+    "launcher/src/Guardian/AppActivationState.cs": "d6c94b88f2c87346feaf2354a5bf8e61aa4ed01c371c41d9e02eaec0f1e0c568",
+    "launcher/src/Guardian/BootstrapRevealCurtain.cs": "8dbfdfb46d5d1429298eca8cb98875735ffc0dad8a6a28218c5421d664162717",
+    "launcher/src/Guardian/GameLaunchFlow.cs": "4bd29062b6677618a16338d4b8f5f621e7dd480ccd0f4c7ff76f5b63f7245da7",
+    "launcher/src/Guardian/GuardianForm.cs": "0538283711dfd83020721600b60c1ca10fa8fc090ea25e7e36ac8f080154aa66",
+    "launcher/src/Guardian/InputOwnership/PhysicalReturnGesture.cs": "0afa85b58f254508717693010dda2a4bf58a24cc4ad673142e8def91cd47cd14",
+    "launcher/src/Guardian/NativeHudOverlay.WorldInput.cs": "105c4e489636eede8c867451e5afba013f57ab546c78440297896219d902a801",
+    "launcher/src/Guardian/NativeHudOverlay.cs": "585ef5f3de3aa6cad901a3204361a84161ceb949bce1824f6239edfa3d4b1e23",
+    "launcher/src/Guardian/OverlayBase.cs": "d7a32110b428bf17ded11894229f64fc5f78d3bccc8c38d34ba182c992c35cd8",
+    "launcher/src/Guardian/WebOverlayForm.cs": "413c35913c90746ca05b71a07c53b6f1214d631bbf3071be7c4e618ca44b7320",
+    "launcher/src/Guardian/WindowManager.CloseFocus.cs": "c9a42f8a5c961ccfa8510787c7398449bbe1a154d041431855e92f10b3f15b34",
+    "launcher/src/Guardian/WindowManager.UserActivation.cs": "c3a2bb0baaeeca63f1a22f34ca0b4675ad34ebeff0afdaa0b3f3a53a15c8bcfb",
+    "launcher/src/Guardian/WindowManager.cs": "0e2eead0cd12a65eb3609b416a098b00f97b1d60315ef775c768dd5e393dfe56",
+    "launcher/src/Guardian/WorldCompositor/WorldCompositionSurface.cs": "09d4b470535af17ddfb5cc58cbc4640a7077c2f344b36f11c7d12e232c6f9a1c",
+    "launcher/src/Guardian/WorldCompositor/WorldCompositorController.cs": "ee47c95033f0744955e5dd54a9a8f277239def548bb0d7cd6bffc858c29ac444",
+    "launcher/src/Program.cs": "46ddc6b66d91826ee57065e4a50d82d8efccf73d5822268dbe1b9cbfba969bb3",
+    "launcher/tests/Guardian/AppActivationStateTests.cs": "fba3cd1f447bf5d83e52fbaa5124fd476e0c5e4d0fe31fa81880138ae941ef14",
+    "launcher/tests/Guardian/BootstrapRevealCurtainTests.cs": "646bce6a3f84402f3dbc0c8ed935b0a962336bd5699d4655840c400038b4bfe0",
+    "launcher/tests/Guardian/GameLaunchFlowFrontdoorBgmTests.cs": "5d743ce590a6c6603d2cf6c160e500fadbba04759f1151313679e5e03d889d34",
+    "launcher/tests/Guardian/OverlayPositionSyncTests.cs": "93e3c7c639582023a430f0043c07ec0f47b4c323252a698ad0e1690fa0d241c7",
+    "launcher/tests/Guardian/PhysicalReturnGestureTests.cs": "e3dbc33eff47c2eeabf220b200d93c16f61655dc6024714c7e30a4c5c6dc1f95",
+    "launcher/tests/Guardian/R4RetirementZeroCallTests.cs": "b6e836d5e33b9b76ce7610d21e820a54ab67ffb0c2a07994dccee28c263a41ce",
+    "launcher/tests/Guardian/UserReturnActivationTests.cs": "cd05a1cb7e35f9e4b374d584335fd14b139533368ff11dfce3df935bdad9b2eb",
+    "launcher/tests/xunit.runner.json": "ff587af04b793433fe6fe8e113152d0b5e9695c76eb559ac91e6f972180d550b",
+    "tools/test-window-topology.js": "bccbb174ddc11a3bc135e1e6964b08baa8551b6cc3b1672b1aa425e0325d178f",
+    "tools/validate-window-topology.js": "b64c6506f6623c3e20d81c613854c27f0326a9af04e139c959061cfc15ac9b66"
+  },
+  "commands": [
+    {
+      "name": "sdk-version",
+      "exitCode": 0,
+      "expectedExit": 0,
+      "seconds": 0.19,
+      "log": "cloud/sdk-version.log"
+    },
+    {
+      "name": "node-version",
+      "exitCode": 0,
+      "expectedExit": 0,
+      "seconds": 0.008,
+      "log": "cloud/node-version.log"
+    },
+    {
+      "name": "candidate-head",
+      "exitCode": 0,
+      "expectedExit": 0,
+      "seconds": 0.002,
+      "log": "cloud/candidate-head.log"
+    },
+    {
+      "name": "candidate-status",
+      "exitCode": 0,
+      "expectedExit": 0,
+      "seconds": 0.084,
+      "log": "cloud/candidate-status.log"
+    },
+    {
+      "name": "frozen-base",
+      "exitCode": 0,
+      "expectedExit": 0,
+      "seconds": 0.004,
+      "log": "cloud/frozen-base.log"
+    },
+    {
+      "name": "identity-tracked-before",
+      "exitCode": 0,
+      "expectedExit": 0,
+      "seconds": 0.117,
+      "log": "cloud/identity-tracked-before.log"
+    },
+    {
+      "name": "identity-untracked-before",
+      "exitCode": 0,
+      "expectedExit": 0,
+      "seconds": 0.077,
+      "log": "cloud/identity-untracked-before.log"
+    },
+    {
+      "name": "topology",
+      "exitCode": 0,
+      "expectedExit": 0,
+      "seconds": 2.267,
+      "log": "cloud/topology.log"
+    },
+    {
+      "name": "topology-tests",
+      "exitCode": 0,
+      "expectedExit": 0,
+      "seconds": 0.164,
+      "log": "cloud/topology-tests.log"
+    },
+    {
+      "name": "diff-check",
+      "exitCode": 0,
+      "expectedExit": 0,
+      "seconds": 0.052,
+      "log": "cloud/diff-check.log"
+    },
+    {
+      "name": "portable-tests",
+      "exitCode": 0,
+      "expectedExit": null,
+      "seconds": 4.572,
+      "log": "cloud/portable-tests.log"
+    },
+    {
+      "name": "baseline-source",
+      "exitCode": 0,
+      "expectedExit": 0,
+      "seconds": 0.004,
+      "log": "cloud/baseline-source.log"
+    },
+    {
+      "name": "baseline-negative-build",
+      "exitCode": 0,
+      "expectedExit": 0,
+      "seconds": 2.785,
+      "log": "cloud/baseline-negative-build.log"
+    },
+    {
+      "name": "baseline-negative",
+      "exitCode": 1,
+      "expectedExit": 1,
+      "seconds": 0.32,
+      "log": "cloud/baseline-negative.log"
+    },
+    {
+      "name": "candidate-negative-build",
+      "exitCode": 0,
+      "expectedExit": 0,
+      "seconds": 3.089,
+      "log": "cloud/candidate-negative-build.log"
+    },
+    {
+      "name": "candidate-negative",
+      "exitCode": 0,
+      "expectedExit": 0,
+      "seconds": 0.322,
+      "log": "cloud/candidate-negative.log"
+    },
+    {
+      "name": "windows-production-locked-restore",
+      "exitCode": 0,
+      "expectedExit": 0,
+      "seconds": 1.101,
+      "log": "cloud/windows-production-locked-restore.log"
+    },
+    {
+      "name": "windows-tests-restore",
+      "exitCode": 0,
+      "expectedExit": 0,
+      "seconds": 1.58,
+      "log": "cloud/windows-tests-restore.log"
+    },
+    {
+      "name": "windows-cross-build",
+      "exitCode": 0,
+      "expectedExit": 0,
+      "seconds": 18.971,
+      "log": "cloud/windows-cross-build.log"
+    },
+    {
+      "name": "identity-tracked-after",
+      "exitCode": 0,
+      "expectedExit": 0,
+      "seconds": 0.037,
+      "log": "cloud/identity-tracked-after.log"
+    },
+    {
+      "name": "identity-untracked-after",
+      "exitCode": 0,
+      "expectedExit": 0,
+      "seconds": 0.021,
+      "log": "cloud/identity-untracked-after.log"
+    }
+  ]
+}

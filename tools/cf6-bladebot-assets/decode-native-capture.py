@@ -52,6 +52,9 @@ def main():
                 raise ValueError('Repeated image end')
             completed.add(name)
     expected = {'stand', 'death-start', 'death-fragments', 'death-late', 'cleave-impact', 'sweep-front', 'sweep-back', 'airborne-shadow', 'beam-right', 'beam-left'}
+    if any(k.startswith('skin-') for k in captures):
+        expected.update({'skin-'+str(n) for n in range(1,6)})
+        expected.update({'snake-dash','snake-raise','beam-guide','edge-alpha','edge-gamma','beta-shards','snake-shards','beam-xiii'})
     if args.beam_only: expected = {'beam-right', 'beam-left'}
     if completed != expected or set(captures) != expected:
         raise ValueError('Expected the complete selected fixed-scale Bladebot capture set: ' + str(completed))

@@ -445,16 +445,22 @@ namespace CF7Launcher.Guardian.Hud.Tooltip
             LineBuf cur = new LineBuf(lineHeightPx);
             int runIndex = 0;
             int runEnd = runs[0]?.Text?.Length ?? 0;
+            bool runMarkFlushed = false;
             for (int i = 0; i < starts.Length; i++)
             {
                 int start = starts[i];
                 int end = i + 1 < starts.Length ? starts[i + 1] : text.Length;
-                while (start >= runEnd) runEnd += runs[++runIndex]?.Text?.Length ?? 0;
+                while (start >= runEnd)
+                {
+                    runEnd += runs[++runIndex]?.Text?.Length ?? 0;
+                    runMarkFlushed = false;
+                }
                 NativeTooltipRun run = runs[runIndex];
-                NativeTooltipRun appendRun = run;
+                NativeTooltipRun appendRun = runMarkFlushed ? ContinueFactionRun(run) : run;
                 int scalar = char.ConvertToUtf32(text, start);
                 if (scalar == '\r' || scalar == '\n')
                 {
+                    if (cur.HasFactionMarkFor(run)) runMarkFlushed = true;
                     outLines.Add(cur.FlushLine());
                     continue;
                 }
@@ -475,10 +481,11 @@ namespace CF7Launcher.Guardian.Hud.Tooltip
                 RunFont font = RunFont.Of(run);
                 while (!space || (cur.HasContent && cur.LastChar != ' '))
                 {
-                    float delta;
+                    float textDelta;
+                    float totalDelta;
                     try
                     {
-                        delta = paintOverride != null ? 0f : cur.TrialDelta(element, appendRun, font, measureF);
+                        totalDelta = cur.TrialDelta(element, appendRun, font, measureF, out textDelta, paintOverride);
                     }
                     catch (ExternalException)
                     {
@@ -486,27 +493,35 @@ namespace CF7Launcher.Guardian.Hud.Tooltip
                         {
                             // Retry the complete element on a fresh line before
                             // attributing a GDI+ run limit to that element.
-                            bool continuationOnError = cur.HasFactionMarkFor(run);
+                            bool hadMarkOnError = cur.HasFactionMarkFor(run);
                             if (cur.BrkSlice >= 0) BreakAt(cur, outLines, measureF);
                             else outLines.Add(cur.FlushLine(endsLogicalLine: false));
-                            if (continuationOnError) appendRun = ContinueFactionRun(run);
+                            if (hadMarkOnError && !cur.HasFactionMarkFor(run))
+                            {
+                                runMarkFlushed = true;
+                                appendRun = ContinueFactionRun(run);
+                            }
                             continue;
                         }
                         paintOverride = "□";
-                        delta = measureF(paintOverride, font);
+                        totalDelta = cur.TrialDelta(element, appendRun, font, measureF, out textDelta, paintOverride);
                         LogManager.Log($"[NativeTooltip] GDI+ refused U+{scalar:X} at {start} ({end - start} UTF-16 units).");
                     }
-                    if (!cur.HasContent || cur.WidthF + delta <= maxWidthPx)
+                    if (!cur.HasContent || cur.WidthF + totalDelta <= maxWidthPx)
                     {
-                        cur.Append(element, appendRun, font, delta, paintOverride);
+                        cur.Append(element, appendRun, font, textDelta, paintOverride);
                         int next = end < text.Length ? char.ConvertToUtf32(text, end) : -1;
                         if (scalar == 0x200B || CanBreakAfter(scalar, next)) MarkBreak(cur);
                         break;
                     }
-                    bool continuation = cur.HasFactionMarkFor(run);
+                    bool hadMarkOnLine = cur.HasFactionMarkFor(run);
                     if (cur.BrkSlice >= 0) BreakAt(cur, outLines, measureF);
                     else outLines.Add(cur.FlushLine(endsLogicalLine: false));
-                    if (continuation) appendRun = ContinueFactionRun(run);
+                    if (hadMarkOnLine && !cur.HasFactionMarkFor(run))
+                    {
+                        runMarkFlushed = true;
+                        appendRun = ContinueFactionRun(run);
+                    }
                 }
             }
             if (cur.HasContent) outLines.Add(cur.FlushLine());
@@ -519,7 +534,9 @@ namespace CF7Launcher.Guardian.Hud.Tooltip
             internal readonly float BaseLh;
             internal readonly List<VisualLine.Slice> Slices =
                 new List<VisualLine.Slice>();
-            internal float WidthF;
+            internal float TextWidthF;
+            internal int FactionMarkCount;
+            internal float WidthF => TextWidthF + FactionMarkCount * FactionMarkAdvancePx(HeightF);
             internal int BrkSlice = -1;
             internal int BrkLen;
             internal char LastChar;
@@ -560,16 +577,26 @@ namespace CF7Launcher.Guardian.Hud.Tooltip
                     && s.ShowFactionMark == (run != null && run.ShowFactionMark);
             }
 
-            /// <summary>追加字符的行宽增量（浮点，含 letter-spacing）：
-            /// 可并入末 slice 时量整段文本取差。</summary>
+            /// <summary>追加字符的行宽增量（浮点，含 letter-spacing 与首次出现的阵营徽标宽）：
+            /// 可并入末 slice 时量整段文本取差；textDelta 仅含纯字形宽，供 slice.WidthF 累加。</summary>
             internal float TrialDelta(string element, NativeTooltipRun run, RunFont font,
-                Func<string, RunFont, float> measure)
+                Func<string, RunFont, float> measure, out float textDelta, string paintOverride = null)
             {
                 VisualLine.Slice last =
                     Slices.Count > 0 ? Slices[Slices.Count - 1] : null;
-                if (last != null && SameStyle(last, run, font))
-                    return measure(last.Text + element, font) - last.WidthF;
-                return measure(element, font);
+                bool merged = paintOverride == null && last != null && SameStyle(last, run, font);
+                textDelta = paintOverride != null
+                    ? (paintOverride.Length == 0 ? 0f : measure(paintOverride, font))
+                    : (merged
+                        ? measure(last.Text + element, font) - last.WidthF
+                        : measure(element, font));
+                int nextMaxFont = font.FontSize.HasValue && font.FontSize.Value > MaxFontCss
+                    ? font.FontSize.Value : MaxFontCss;
+                float nextHeight = Math.Max(BaseLh, BaseLh * nextMaxFont / FontPxBase);
+                int nextMarks = FactionMarkCount + (!merged && HasVisibleFactionMark(run) ? 1 : 0);
+                float markDelta = nextMarks * FactionMarkAdvancePx(nextHeight)
+                    - FactionMarkCount * FactionMarkAdvancePx(HeightF);
+                return textDelta + markDelta;
             }
 
             internal void Append(string element, NativeTooltipRun run, RunFont font, float cw,
@@ -585,6 +612,7 @@ namespace CF7Launcher.Guardian.Hud.Tooltip
                 }
                 else
                 {
+                    if (HasVisibleFactionMark(run)) FactionMarkCount++;
                     Slices.Add(new VisualLine.Slice
                     {
                         Text = element,
@@ -604,7 +632,7 @@ namespace CF7Launcher.Guardian.Hud.Tooltip
                 }
                 if (font.FontSize.HasValue && font.FontSize.Value > MaxFontCss)
                     MaxFontCss = font.FontSize.Value;
-                WidthF += cw;
+                TextWidthF += cw;
                 LastChar = element[element.Length - 1];
             }
 
@@ -620,7 +648,8 @@ namespace CF7Launcher.Guardian.Hud.Tooltip
                 l.Slices.AddRange(Slices);
                 l.IsBlank = Slices.Count == 0;
                 Slices.Clear();
-                WidthF = 0f;
+                TextWidthF = 0f;
+                FactionMarkCount = 0;
                 BrkSlice = -1; BrkLen = 0; LastChar = '\0';
                 MaxFontCss = FontPxBase;
                 return l;
@@ -666,11 +695,13 @@ namespace CF7Launcher.Guardian.Hud.Tooltip
                 ts.WidthPx = (int)Math.Round(ts.WidthF);
                 cur.Slices.Insert(0, ts);
             }
-            cur.WidthF = 0f;
+            cur.TextWidthF = 0f;
+            cur.FactionMarkCount = 0;
             cur.MaxFontCss = FontPxBase;
             foreach (VisualLine.Slice s in cur.Slices)
             {
-                cur.WidthF += s.WidthF;
+                cur.TextWidthF += s.WidthF;
+                if (HasVisibleFactionMark(s)) cur.FactionMarkCount++;
                 if (s.FontSize.HasValue && s.FontSize.Value > cur.MaxFontCss)
                     cur.MaxFontCss = s.FontSize.Value;
             }
@@ -1546,11 +1577,22 @@ namespace CF7Launcher.Guardian.Hud.Tooltip
                 {
                     List<NativeTooltipRun> titleRuns = new List<NativeTooltipRun>();
                     NativeTooltipFaction titleFaction = ExplicitTitleFaction(doc.Title);
+                    bool firstTitleMark = titleFaction != NativeTooltipFaction.None;
                     foreach (NativeTooltipRun run in doc.TitleRuns)
                     {
                         var titleRun = new NativeTooltipRun(run.Text, run.Color, true,
                             run.Italic, run.Underline, FloatingTitleFontBase, run.FontFace);
-                        ApplyFactionStyle(titleRun, titleFaction);
+                        if (titleFaction != NativeTooltipFaction.None)
+                        {
+                            titleRun.FactionOccurrence = 1;
+                            ApplyFactionStyle(titleRun, titleFaction);
+                            titleRun.ShowFactionMark = firstTitleMark && !string.IsNullOrEmpty(run.Text);
+                            if (titleRun.ShowFactionMark) firstTitleMark = false;
+                        }
+                        else
+                        {
+                            ApplyFactionStyle(titleRun, NativeTooltipFaction.None);
+                        }
                         titleRuns.Add(titleRun);
                     }
                     plan.IntroTitleTopPx = introTextY;
@@ -1749,22 +1791,36 @@ namespace CF7Launcher.Guardian.Hud.Tooltip
             }
         }
 
+        internal static int FactionMarkAdvancePx(float lineHeightPx)
+        {
+            return Math.Max(1, (int)Math.Round(Math.Max(1f, lineHeightPx))) + 2;
+        }
+
+        internal static bool HasVisibleFactionMark(VisualLine.Slice slice)
+        {
+            return slice != null && slice.ShowFactionMark
+                && (IsALegionSlice(slice) || IsWarlordSlice(slice) || IsNoahSlice(slice));
+        }
+
+        internal static bool HasVisibleFactionMark(NativeTooltipRun run)
+        {
+            return run != null && run.ShowFactionMark && run.Faction != NativeTooltipFaction.None;
+        }
+
         private static float RenderedLineWidth(VisualLine line, Func<string, RunFont, int> measure)
         {
             float width = line.TextOffsetPx + NaturalLineWidth(line, measure);
-            int markWidth = Math.Max(1, (int)Math.Round(line.Height(1))) + 2;
+            int markWidth = FactionMarkAdvancePx(line.Height(1));
             foreach (var slice in line.Slices)
             {
-                if (slice.ShowFactionMark && IsALegionSlice(slice)) width += markWidth;
-                if (slice.ShowFactionMark && IsWarlordSlice(slice)) width += markWidth;
-                if (slice.ShowFactionMark && IsNoahSlice(slice)) width += markWidth;
+                if (HasVisibleFactionMark(slice)) width += markWidth;
             }
             return Math.Max(line.IconRect.Right, width);
         }
 
         private static readonly System.Text.RegularExpressions.Regex FactionNamePattern =
             new System.Text.RegularExpressions.Regex(
-                @"(A兵团|Andy|安迪烙|格格巫|丽丽丝|小F|\b(?:Boy|King|Pig|Blue|The\s+Girl|Shop\s*Girl)\b)|(军阀|军队|将军|莱昂利亚|自由革命军|\b(?:General|Gazer)\b)|(兽王套装|兽王|诺亚|Noah)",
+                @"(A兵团|Andy(?:\s*Law(?![A-Za-z]))?|安迪烙|格格巫|丽丽丝|小F|(?<![A-Za-z0-9_])(?:Boy|King|Pig|Blue|The\s+Girl|Shop\s*Girl)(?![A-Za-z0-9_]))|(军阀|军队|将军|莱昂利亚|自由革命军|(?<![A-Za-z0-9_])(?:General|Gazer)(?![A-Za-z0-9_]))|(兽王套装|兽王|诺亚|Noah)",
                 System.Text.RegularExpressions.RegexOptions.IgnoreCase
                 | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 

@@ -245,6 +245,35 @@ var StageSelectHarnessQA = (function() {
                     return 'live snapshot ok';
                 });
             }],
+            ['runtime-task-source', 'runtime shows only confirmed task targets before and after a sparse snapshot', function() {
+                var fixture = document.getElementById('stage-fixture-select');
+                var previous = fixture.value;
+                fixture.value = 'mixed';
+                try {
+                    host.open({ mode: 'runtime', frameLabel: '基地车库', debug: false });
+                } finally {
+                    fixture.value = previous;
+                }
+                // 同步检查首帧，避免 mock 异步回包掩盖开发样例里的任务。
+                var initial = StageSelectPanel._debugGetState();
+                api.assert(!initial.runtimeSnapshot && initial.pendingCount > 0, 'snapshot is still in flight');
+                api.assertEqual(initial.taskTargets.total, 0, 'no fixture tasks before the first snapshot');
+                api.assertEqual(document.querySelectorAll('.stage-select-stage-button.is-task, .stage-select-tab.has-task').length, 0,
+                    'waiting for live tasks never marks buttons or tabs');
+                api.assertEqual(document.querySelector('.stage-select-frame-toggle-task-badge').textContent, '', 'no pending task total');
+                return waitRuntime(api).then(function(state) {
+                    StageSelectPanel._debugApplySnapshot({
+                        unlockedStages: state.runtimeSnapshot.unlockedStages,
+                        stageDetails: { '革命军哨所': {}, '摇滚公园': { task: true } },
+                        currentFrameLabel: '基地车库'
+                    });
+                    var targets = StageSelectPanel._debugGetState().taskTargets;
+                    api.assertEqual(targets.total, 1, 'missing task flags and missing rows do not inherit fixture tasks');
+                    api.assert(!!targets.byStage['摇滚公园'], 'the live task stays highlighted');
+                    api.assertEqual(document.querySelector('.stage-select-frame-toggle-task-badge').textContent, '1', 'live count only');
+                    return 'pending: 0, sparse snapshot: 1';
+                });
+            }],
             ['runtime-task-target-indicators', 'runtime task targets stay marked while hover card remains directly actionable', function() {
                 host.open({ mode: 'runtime', debug: false });
                 return waitRuntime(api).then(function(state) {

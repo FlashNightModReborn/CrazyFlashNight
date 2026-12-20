@@ -38,11 +38,11 @@ namespace CF7Launcher.Tests.Guardian
         }
 
         [Fact]
-        public void CatalogAppendsTheSevenReviewedStylesAndBindsEachSourceLibrary()
+        public void CatalogAppendsReviewedStylesAndBindsEachSourceLibrary()
         {
-            string[] names = { "冰汽", "烈焰火花", "能量火花", "空手攻击火花", "铁枪能量弹枪火", "飙血", "子弹碎片-飞血", "刺弹炮枪火", "g1开火", "能量枪火", "加农炮枪火", "大喷气", "高爆枪火" };
-            string[] keys = { "mist", "mist", "mist", "stock", "fs", "stock", "stock", "lady", "lady", "lady", "lady", "lady", "mist" };
-            Assert.Equal(48, Catalog.Styles.Length);
+            string[] names = { "冰汽", "烈焰火花", "能量火花", "空手攻击火花", "铁枪能量弹枪火", "飙血", "子弹碎片-飞血", "刺弹炮枪火", "g1开火", "能量枪火", "加农炮枪火", "大喷气", "高爆枪火", "XPML21火箭爆炸", "毁灭者爆炸" };
+            string[] keys = { "mist", "mist", "mist", "stock", "fs", "stock", "stock", "lady", "lady", "lady", "lady", "lady", "mist", "stock", "stock" };
+            Assert.Equal(50, Catalog.Styles.Length);
             Assert.Equal(names, Catalog.Styles.Skip(35).Select(style => style.Linkage).ToArray());
             using var document = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(ProjectRoot(), CombatFxCatalog.RelativePath)));
             JsonElement data = document.RootElement;
@@ -108,6 +108,8 @@ namespace CF7Launcher.Tests.Guardian
         [InlineData("战术巴雷特击中特效")]
         [InlineData("屎花")]
         [InlineData("飙血")]
+        [InlineData("XPML21火箭爆炸")]
+        [InlineData("毁灭者爆炸")]
         public void BirthSoundUsesTheSameSeedVariantForDrawingAndNeverEchoesAudio(string linkage)
         {
             var style = Catalog.Styles[Style(linkage)];
@@ -135,6 +137,8 @@ namespace CF7Launcher.Tests.Guardian
         [InlineData("战术巴雷特击中特效")]
         [InlineData("屎花")]
         [InlineData("飙血")]
+        [InlineData("XPML21火箭爆炸")]
+        [InlineData("毁灭者爆炸")]
         public void SaturatedBirthSoundSpritesCannotQueueFeedbackOrReplayTheDroppedVisual(string linkage)
         {
             var style = Catalog.Styles[Style(linkage)];
@@ -188,7 +192,8 @@ namespace CF7Launcher.Tests.Guardian
             Assert.Equal(20, assets.Length);
             Assert.Equal(20, assets.Select(asset => asset.GetProperty("sourceSoundId").GetInt32()).Distinct().Count());
             string[] referenced = Catalog.Styles.Where(style => style.SoundAtBirth).SelectMany(style => style.VariantSounds).ToArray();
-            Assert.Equal(27, referenced.Length); Assert.Equal(6, Catalog.Styles.Count(style => style.SoundAtBirth));
+            Assert.Equal(37, referenced.Length); Assert.Equal(8, Catalog.Styles.Count(style => style.SoundAtBirth));
+            Assert.Equal(31, referenced.Distinct().Count());
             foreach (JsonElement asset in assets)
             {
                 string id = asset.GetProperty("id").GetString();

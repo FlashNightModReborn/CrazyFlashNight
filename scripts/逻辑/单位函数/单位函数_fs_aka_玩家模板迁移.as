@@ -370,15 +370,11 @@ _root.主角函数.初始化可用技能 = function() {
     var 有枪:Number = (this.长枪 || this.手枪 || this.手枪2) ? 2 : 0;
     var 装备组合:Number = 有刀 + 有枪;
     var 技术值:Number = (this.personality && this.personality.技术) ? this.personality.技术 : 0;
-    var 技术档位:Number = Math.round(技术值 * 4);
-    var 缓存键:String = 名字 + "_" + 等级 + "_t" + 技术档位;
-    if (标定技能隔离) {
-        缓存键 = org.flashNight.arki.merc.ArenaSkillCache.makeKey(名字, 等级, 装备组合, 技术值);
-    }
+    var 缓存键:String = 标定技能隔离
+        ? org.flashNight.arki.merc.ArenaSkillCache.makeKey(名字, 等级, 装备组合, 技术值)
+        : org.flashNight.arki.merc.ArenaSkillCache.definitionKey(名字, 等级, 装备组合, 技术值);
     if (技能缓存 && 技能缓存[缓存键] != undefined) {
-        this.已学技能表 = 标定技能隔离
-            ? org.flashNight.arki.merc.ArenaSkillCache.copyForUnit(技能缓存[缓存键])
-            : 技能缓存[缓存键];
+        this.已学技能表 = org.flashNight.arki.merc.ArenaSkillCache.copyForUnit(技能缓存[缓存键]);
         if (标定技能隔离) {
             org.flashNight.arki.merc.ArenaSkillCache.recordInitialState(this, this.已学技能表, 缓存键, true);
         }
@@ -492,11 +488,9 @@ _root.主角函数.初始化可用技能 = function() {
         this.已学技能表.push(可用技能强化表[i]);
     }
 
+    技能缓存[缓存键] = org.flashNight.arki.merc.ArenaSkillCache.copyForUnit(this.已学技能表);
     if (标定技能隔离) {
-        技能缓存[缓存键] = org.flashNight.arki.merc.ArenaSkillCache.copyForUnit(this.已学技能表);
         org.flashNight.arki.merc.ArenaSkillCache.recordInitialState(this, this.已学技能表, 缓存键, false);
-    } else {
-        技能缓存[缓存键] = this.已学技能表;
     }
 };
 
@@ -508,7 +502,7 @@ _root.主角函数.行走 = function() {
     _root.主角函数.行走公共体(this, false);
 };
 _root.主角函数.行走公共体 = function(self:MovieClip, isPlayer:Boolean):Void {
-    if (_root.gameworld.__combatAdmitted === false) return;
+    if (_root.暂停 === true || _root.gameworld.__combatAdmitted === false) return;
     if (self.__cf6TraversalOwner!==undefined || self.__cf6ElevatorPoseOwner!==undefined || self.__cf6VehicleOwner!==undefined) return;
     // 炮台只在进入时固定姿态。技能、击倒等接管后不能被行走逻辑写回站立。
     if (self.__d12TurretRooted === true) return;
@@ -543,8 +537,12 @@ _root.主角函数.行走公共体 = function(self:MovieClip, isPlayer:Boolean):
     }
 
     // Shift/强制奔跑是采样权威；换弹和瞄准只降级本次移动，不能写回输入。
-    var lockFacing:Boolean = self.移动射击 && (firearm ? aimActive : firing);
     var effectiveRun:Boolean = self.强制奔跑 && !isReloading && !aimActive;
+    // 仅有移动射击时允许鼠标朝向与横移分离。悬停不阻止奔跑，也不制造射击意图。
+    var mouseFacing:Boolean = isPlayer && firearm && !effectiveRun && !isReloading
+        && self.__tacticalAimSession!=null && self.__tacticalAimSession.mouseFacing===true
+        && self.__tacticalAimSession.poseToken===man.__gunPoseToken;
+    var lockFacing:Boolean = self.移动射击 && (firearm ? (aimActive || mouseFacing) : firing);
     var isWalking:Boolean = !effectiveRun && (isReloading || aimActive || self.状态 != mode + "跑");
     if (rightMove || leftMove || upMove || downMove) {
         var moveDir:String = rightMove ? "右" : (leftMove ? "左" : null);
@@ -1667,7 +1665,7 @@ _root.主角函数.按键检测 = function(按键, ai使用率) {
 };
 
 //死亡检测
-_root.主角函数.死亡检测 = function() {
+_root.主角函数.死亡检测 = function(para) {
     // 早期返回：单位未死亡
     if (this.hp > 0)
         return;
@@ -1676,6 +1674,13 @@ _root.主角函数.死亡检测 = function() {
         return;
     }
 
+    var deathDepthOwner:Object = this.__dmOwner;
+    // 主角保留既有倒地/复活合同；非主角的死亡副作用独立于经验标志幂等。
+    if (this._name !== _root.控制目标) {
+        if (this.__deathFinalized === true) return;
+        this.__deathFinalized = true;
+        org.flashNight.arki.scene.WaveSpawnLedger.releaseUnit(this, false);
+    }
     org.flashNight.arki.unit.UnitBattleRecord.onDown(this);
 
     // _root.服务器.发布服务器消息("角色 " + this._name + " 死亡");
@@ -1702,8 +1707,8 @@ _root.主角函数.死亡检测 = function() {
         org.flashNight.arki.scene.StageRunSession.onHeroDeath();
     }
 
-    // 早期返回：已经处理过经验值
-    if (已加经验值 === true)
+    // 主角倒地保留原合同；NPC 的经验标志不能阻断退场业务。
+    if (this._name === _root.控制目标 && 已加经验值 === true)
         return;
 
     // === 处理佣兵死亡 ===
@@ -1729,10 +1734,12 @@ _root.主角函数.死亡检测 = function() {
                     _root.效果("逃跑烟雾", this._x, this._y, 100);
                 }
             }else{
-                _root.add2map(this, 2);
+                if (para.noCorpse !== true) _root.add2map(this, 2);
             }
+            if (deathDepthOwner !== undefined && this.__dmOwner !== deathDepthOwner) return;
             org.flashNight.arki.unit.UnitBattleRecord.onRetire(this);
-            this.removeMovieClip();
+            if (para.remainMovie === true) org.flashNight.arki.unit.UnitComponent.Deinitializer.StaticDeinitializer.deInitializeUnit(this);
+            else this.removeMovieClip();
             return;
         }
         已删除 = true;
@@ -1741,46 +1748,39 @@ _root.主角函数.死亡检测 = function() {
     // === 处理敌人死亡 ===
     if (UnitUtil.isEnemy(this)) {
         // 统计敌人数量
-        if (是否为敌人 === true) {
-            // _root.敌人死亡计数++;
-            _root.gameworld[产生源].僵尸型敌人场上实际人数--;
-            _root.gameworld[产生源].僵尸型敌人总个数--;
-        }
+        org.flashNight.arki.scene.WaveSpawnLedger.releaseLegacyDeath(this, false);
         // 计算经验值并清理
-        计算经验值();
+        if (已加经验值 !== true) 计算经验值();
         this.新版人物文字信息._visible = false;
         if(this.死亡撤退){
             if(this.状态 != "血腥死"){
                 _root.效果("逃跑烟雾", this._x, this._y, 100);
             }
         }else{
-            _root.add2map(this, 2);
+            if (para.noCorpse !== true) _root.add2map(this, 2);
         }
+        if (deathDepthOwner !== undefined && this.__dmOwner !== deathDepthOwner) return;
         org.flashNight.arki.unit.UnitBattleRecord.onRetire(this);
-        this.removeMovieClip();
+        if (para.remainMovie === true) org.flashNight.arki.unit.UnitComponent.Deinitializer.StaticDeinitializer.deInitializeUnit(this);
+        else this.removeMovieClip();
         return;
     }
 
     // === 处理友军死亡（非玩家角色） ===
     // 只有非玩家控制的友军单位才需要被删除
     if (this._name !== _root.控制目标) {
-        if (this.是否为敌人 === false && !this.__allySpawnReleased) {
-            var allySpawnSrc:Object = _root.gameworld[this.产生源];
-            if (allySpawnSrc != undefined && allySpawnSrc.友军场上实际人数 > 0) {
-                allySpawnSrc.友军场上实际人数--;
-            }
-            this.__allySpawnReleased = true;
-        }
         this.新版人物文字信息._visible = false;
         if(this.死亡撤退){
             if(this.状态 != "血腥死"){
                 _root.效果("逃跑烟雾", this._x, this._y, 100);
             }
         }else{
-            _root.add2map(this, 2);
+            if (para.noCorpse !== true) _root.add2map(this, 2);
         }
+        if (deathDepthOwner !== undefined && this.__dmOwner !== deathDepthOwner) return;
         org.flashNight.arki.unit.UnitBattleRecord.onRetire(this);
-        this.removeMovieClip();
+        if (para.remainMovie === true) org.flashNight.arki.unit.UnitComponent.Deinitializer.StaticDeinitializer.deInitializeUnit(this);
+        else this.removeMovieClip();
     }
 }
 
@@ -1907,9 +1907,8 @@ _root.主角函数.释放主动战技 = function() {
         return false;
 
     // SP 消耗：目前唯一吃 SP 的战技/技能入口。原子释放战技自行预检与提交，框架不代扣。
-    var 消耗sp:Number = 当前战技.消耗sp > 0 ? Number(当前战技.消耗sp) : 0;
-    var 技能点数余额:Number = Number(_root.技能点数);
-    if (isNaN(技能点数余额)) 技能点数余额 = 0;
+    var 消耗sp:Number = 当前战技.消耗sp === undefined ? 0 : 当前战技.消耗sp;
+    var 技能点数余额:Number = _root.技能点数;
 
     if (战技函数.原子释放 !== true) {
         if(!org.flashNight.arki.unit.Action.Regeneration.ResourceNumber.canPayMp(this,当前战技.消耗mp)
@@ -1917,7 +1916,11 @@ _root.主角函数.释放主动战技 = function() {
             return org.flashNight.arki.unit.Action.Regeneration.ResourceNumber.reject(this,"weapon_skill_cost_invalid");
         if (this.hp <= 当前战技.消耗hp) return false;
         if (this.mp < 当前战技.消耗mp) return org.flashNight.arki.skill.SkillResourceService.reject(this, "mp");
-        if (技能点数余额 < 消耗sp) return false;
+        if (!org.flashNight.arki.unit.Action.Regeneration.ResourceNumber.nonnegative(消耗sp)
+                || 消耗sp != Math.floor(消耗sp) || 消耗sp > 9007199254740991) return false;
+        if (消耗sp > 0 && (!org.flashNight.arki.unit.Action.Regeneration.ResourceNumber.nonnegative(技能点数余额)
+                || 技能点数余额 != Math.floor(技能点数余额) || 技能点数余额 > 9007199254740991
+                || 技能点数余额 < 消耗sp)) return false;
     }
     if (战技函数.释放许可判定(this)) {
         // 许可回调可能修改余额/费用；实际扣款前再验证最终值，任何一项坏值都不写。
@@ -1926,6 +1929,18 @@ _root.主角函数.释放主动战技 = function() {
                     || !org.flashNight.arki.unit.Action.Regeneration.ResourceNumber.nonnegative(当前战技.消耗hp))
                 return org.flashNight.arki.unit.Action.Regeneration.ResourceNumber.reject(this,"weapon_skill_payment_invalid");
             if(this.hp <= 当前战技.消耗hp || this.mp < 当前战技.消耗mp) return false;
+            消耗sp = 当前战技.消耗sp === undefined ? 0 : 当前战技.消耗sp;
+            技能点数余额 = _root.技能点数;
+            if (!org.flashNight.arki.unit.Action.Regeneration.ResourceNumber.nonnegative(消耗sp)
+                    || 消耗sp != Math.floor(消耗sp) || 消耗sp > 9007199254740991) return false;
+            if (消耗sp > 0) {
+                if (!org.flashNight.arki.unit.Action.Regeneration.ResourceNumber.nonnegative(技能点数余额)
+                        || 技能点数余额 != Math.floor(技能点数余额) || 技能点数余额 > 9007199254740991
+                        || 技能点数余额 < 消耗sp) return false;
+                // SP 是持久化资产；脏标记失败必须在任何本次资源扣款之前返回。
+                try { org.flashNight.arki.item.PlayerAssetTransaction.markDirtyRequired(_root.存档系统); }
+                catch (战技存档错误) { return false; }
+            }
         }
         if (this.浮空) {
             this.temp_y = this._y;
@@ -2664,7 +2679,7 @@ _root.计算AI参数 = function(p:Object):Void {
     p.dodgeReactWindow    = 15 + Math.round(p.反应 * 30);   // 15~45帧
 
     // ── 预战buff参数（经验驱动）──
-    // 高经验→远距离就开始准备buff（预判战场），低经验→贴近才想起来用
+    // 经验越高，临时增益要求越大的安全距离。一次性增益可另按横距或纵深提名。
     p.preBuffDistMult     = 1.5 + p.经验 * 2.5;              // 安全距离倍率：1.5~4.0
     // 高经验→更短冷却（频繁尝试确保buff到位），低经验→节奏慢
     p.preBuffCooldown     = Math.round(30 - p.经验 * 20);    // 10~30帧

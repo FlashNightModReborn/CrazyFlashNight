@@ -1,8 +1,8 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/敌人-阿蒙-一阶段" itemID="6b1bedb8-000009e2" linkageExportForAS="true" linkageIdentifier="敌人-阿蒙-一阶段" lastModified="1797255366" lastUniqueIdentifier="5">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="阿蒙/敌人-阿蒙-一阶段" itemID="6b1bedb8-000009e2" linkageExportForAS="true" linkageIdentifier="敌人-阿蒙-一阶段" lastModified="1797611726" lastUniqueIdentifier="5">
   <timeline>
-    <DOMTimeline name="敌人-阿蒙-一阶段" currentFrame="71" guides='&lt;guidelines&gt;&lt;guideline direction="v"&gt;-45&lt;/guideline&gt;&lt;guideline direction="h"&gt;11&lt;/guideline&gt;&lt;/guidelines&gt;'>
+    <DOMTimeline name="敌人-阿蒙-一阶段" guides='&lt;guidelines&gt;&lt;guideline direction="v"&gt;-45&lt;/guideline&gt;&lt;guideline direction="h"&gt;11&lt;/guideline&gt;&lt;/guidelines&gt;'>
       <layers>
-        <DOMLayer name="Labels_Layer" color="#B5F5B0" locked="true" autoNamed="false" heightLiteral="24">
+        <DOMLayer name="Labels_Layer" color="#B5F5B0" autoNamed="false" heightLiteral="24">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements/>
@@ -90,7 +90,7 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="代码层" color="#A4EFED" locked="true" current="true" isSelected="true" autoNamed="false" heightLiteral="24">
+        <DOMLayer name="代码层" color="#A4EFED" autoNamed="false" heightLiteral="24">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <Actionscript>
@@ -158,7 +158,18 @@ x轴保持距离 = 100;
 初始化敌人模板 = _root.初始化敌人模板;
 初始化敌人模板();
 
-刚体 = true;]]></script>
+刚体 = true;
+
+if (待机)
+{
+	免疫击退 = true;
+	_root.帧计时器.添加单次任务(function (自机)
+	{
+		自机.待机 = false;
+		自机.免疫击退 = false;
+	},待机,this);
+}
+]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
@@ -205,7 +216,7 @@ x轴保持距离 = 100;
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer_2" color="#5AD2ED" locked="true" heightLiteral="24">
+        <DOMLayer name="Layer_2" color="#5AD2ED" heightLiteral="24">
           <frames>
             <DOMFrame index="0" duration="120" keyMode="9728">
               <elements>
@@ -224,7 +235,7 @@ x轴保持距离 = 100;
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer_4" color="#CDB6B4" locked="true" outline="true" useOutlineView="true" heightLiteral="24">
+        <DOMLayer name="Layer_4" color="#CDB6B4" outline="true" useOutlineView="true" heightLiteral="24">
           <frames>
             <DOMFrame index="0" duration="88" keyMode="9728">
               <elements>
@@ -267,11 +278,11 @@ x轴保持距离 = 100;
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="索敌层" color="#AE8C5A" locked="true" outline="true" useOutlineView="true" autoNamed="false" heightLiteral="24">
+        <DOMLayer name="索敌层" color="#AE8C5A" outline="true" current="true" isSelected="true" useOutlineView="true" autoNamed="false" heightLiteral="24">
           <frames>
             <DOMFrame index="0" duration="29" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="阿蒙/索敌框载体" centerPoint3DX="41.55" centerPoint3DY="-53.2">
+                <DOMSymbolInstance libraryItemName="阿蒙/索敌框载体" selected="true" centerPoint3DX="41.55" centerPoint3DY="-53.2">
                   <matrix>
                     <Matrix a="7.76022338867188" d="1.07505798339844" tx="14.2" ty="-175.4"/>
                   </matrix>
@@ -414,7 +425,7 @@ _parent.gammaEchoThink(this);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="逻辑ai层" color="#B2728A" locked="true" outline="true" useOutlineView="true" autoNamed="false" heightLiteral="24">
+        <DOMLayer name="逻辑ai层" color="#B2728A" outline="true" useOutlineView="true" autoNamed="false" heightLiteral="24">
           <frames>
             <DOMFrame index="0" duration="29" keyMode="9728">
               <elements>
@@ -433,7 +444,7 @@ _parent.gammaEchoThink(this);
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="行走ai层" color="#A5D8F2" locked="true" outline="true" useOutlineView="true" autoNamed="false" heightLiteral="24">
+        <DOMLayer name="行走ai层" color="#A5D8F2" outline="true" useOutlineView="true" autoNamed="false" heightLiteral="24">
           <frames>
             <DOMFrame index="0" duration="29" keyMode="9728">
               <elements>
@@ -712,7 +723,7 @@ onClipEvent(unload){
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="图层 2" color="#9933CC" locked="true" autoNamed="false">
+        <DOMLayer name="图层 2" color="#9933CC" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="121" keyMode="9728">
               <elements>

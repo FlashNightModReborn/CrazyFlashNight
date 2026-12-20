@@ -1,0 +1,741 @@
+{
+  "source": "91295daa3d947553a3b2e7c2fb90d63450cf64910f823217ba432a03471e7e6c",
+  "sharp": "0.35.6",
+  "xfl": {
+    "gk24_1_BG": {
+      "dir": "flashswf/backgrounds/deep-zone/gk24_1_BG",
+      "placements": [
+        {
+          "file": "street.png",
+          "bin": "M 1 1797200000.dat",
+          "xy": [
+            -64,
+            266
+          ],
+          "size": [
+            1888,
+            474
+          ],
+          "tint": [
+            0.76,
+            0.8,
+            0.86,
+            11,
+            15,
+            21
+          ]
+        },
+        {
+          "file": "approach.png",
+          "bin": "M 2 1797200000.dat",
+          "xy": [
+            -64,
+            0
+          ],
+          "size": [
+            1888,
+            323
+          ]
+        },
+        {
+          "file": "01-HK-crash.png",
+          "bin": "M 3 1797200000.dat",
+          "xy": [
+            103,
+            0
+          ],
+          "size": [
+            1506,
+            270
+          ]
+        }
+      ],
+      "files": {
+        "LIBRARY/plate.png": {
+          "bytes": 441989,
+          "sha256": "1006df988a52b61e81bfd3173361b278b16b8b4601676feafdaa476a4a4cd606"
+        },
+        "LIBRARY/street.png": {
+          "bytes": 266368,
+          "sha256": "9757977fa8acbd09fcbe38f7c1a9ae608b30210b30c495e7357e99d82589166c"
+        },
+        "bin/M 1 1797200000.dat": {
+          "bytes": 268130,
+          "sha256": "d3c50f6e91bd18a1e0a8035e6661d3fabac046e78f303357ffba631ceb77b4a1"
+        },
+        "LIBRARY/CityPlate.xml": {
+          "bytes": 485,
+          "sha256": "170cc47d3352e520a2f2cb64064d4f22391b16b993deb148f32dceb571b571f9"
+        },
+        "LIBRARY/approach.png": {
+          "bytes": 286047,
+          "sha256": "46cad1d490b8bb11d4941fd80ec96ef12983f2e797f2e542b93f2267503fbc9a"
+        },
+        "bin/M 2 1797200000.dat": {
+          "bytes": 276891,
+          "sha256": "2c040a5327d63dda96f92f2298835828d21cd0afe2ec1bfb022368d86a87348f"
+        },
+        "LIBRARY/01-HK-crash.png": {
+          "bytes": 361478,
+          "sha256": "e191e349cbb7248b54e9b1e416ea194b8b937e0a062a4713cbe9d7033e0d0167"
+        },
+        "bin/M 3 1797200000.dat": {
+          "bytes": 361257,
+          "sha256": "4b7c12863f991841d3f1cec96d68882999315ae0948acd9cd6d0d23ef1372358"
+        },
+        "DOMDocument.xml": {
+          "bytes": 2718,
+          "sha256": "bfe69e06f4304e3be3dee71db1e63072b831df5393c30f7184dedefb566b9951"
+        },
+        "gk24_1_BG.xfl": {
+          "bytes": 9,
+          "sha256": "29ac2e403620428ee4130686b456aefb0cc6d45e3be6e9c3191af906c1301f38"
+        },
+        "PublishSettings.xml": {
+          "bytes": 7719,
+          "sha256": "2b852dceaa541854e36a47634d9982d092c5c31ef87efc956c4b0d1cc898fc58"
+        }
+      }
+    },
+    "gk24_2_BG": {
+      "dir": "flashswf/backgrounds/deep-zone/gk24_2_BG",
+      "placements": [
+        {
+          "file": "street.png",
+          "bin": "M 1 1797200000.dat",
+          "xy": [
+            -64,
+            298
+          ],
+          "size": [
+            1888,
+            442
+          ],
+          "tint": [
+            0.86,
+            0.79,
+            0.72,
+            20,
+            16,
+            17
+          ]
+        },
+        {
+          "file": "approach.png",
+          "bin": "M 2 1797200000.dat",
+          "xy": [
+            -64,
+            0
+          ],
+          "size": [
+            1888,
+            365
+          ]
+        },
+        {
+          "file": "02-motorcycle.png",
+          "bin": "M 3 1797200000.dat",
+          "xy": [
+            877,
+            0
+          ],
+          "size": [
+            738,
+            288
+          ]
+        }
+      ],
+      "files": {
+        "LIBRARY/plate.png": {
+          "bytes": 469846,
+          "sha256": "ea644a3aa4bcbf4eee91e17530ccb7be2eaf8d2fe572e678a4430fbfe8b69b8e"
+        },
+        "LIBRARY/street.png": {
+          "bytes": 256823,
+          "sha256": "f14abb9c08c1641ec9969c9e13e3d0088d078bdc04f3c6680480b4d76887aba8"
+        },
+        "bin/M 1 1797200000.dat": {
+          "bytes": 257580,
+          "sha256": "520e089832b4dc7000511a6005adca4716e8865d40f76d8ab42f37a65548e3a9"
+        },
+        "LIBRARY/CityPlate.xml": {
+          "bytes": 485,
+          "sha256": "f69ce8a9340ba77aeb11b16fac780c853579c6e41443607f76440ee6d35c654c"
+        },
+        "LIBRARY/approach.png": {
+          "bytes": 395367,
+          "sha256": "b2fd7b35fa4b83463dac72a563214b613fbe7a57afff4feae52ceb4687d855d5"
+        },
+        "bin/M 2 1797200000.dat": {
+          "bytes": 383219,
+          "sha256": "cfb77ec60187453077e47310c0a7a7d216d13c9d140e50161d06761f4dda520f"
+        },
+        "LIBRARY/02-motorcycle.png": {
+          "bytes": 127858,
+          "sha256": "465208944a6b1b188d5997bcd51e64ace28c407aa2672a7d1e8e0ceeadac110d"
+        },
+        "bin/M 3 1797200000.dat": {
+          "bytes": 127758,
+          "sha256": "d69b744d322172562d879bbfc7dacc492521952b939763af1f855e53e5634897"
+        },
+        "DOMDocument.xml": {
+          "bytes": 2726,
+          "sha256": "a86d36394dad98b01549295daed1ce23f44a90796adc67e3ee9d5c807e5c395c"
+        },
+        "gk24_2_BG.xfl": {
+          "bytes": 9,
+          "sha256": "29ac2e403620428ee4130686b456aefb0cc6d45e3be6e9c3191af906c1301f38"
+        },
+        "PublishSettings.xml": {
+          "bytes": 7719,
+          "sha256": "dfa9b67041e3d5d3846fcec129bb8041e4d37e89a803953be8f2cc96b762178a"
+        }
+      }
+    },
+    "gk24_3_BG": {
+      "dir": "flashswf/backgrounds/deep-zone/gk24_3_BG",
+      "placements": [
+        {
+          "file": "street.png",
+          "bin": "M 1 1797200000.dat",
+          "xy": [
+            -64,
+            308
+          ],
+          "size": [
+            1888,
+            432
+          ],
+          "tint": [
+            0.76,
+            0.74,
+            0.72,
+            23,
+            20,
+            24
+          ]
+        },
+        {
+          "file": "approach.png",
+          "bin": "M 2 1797200000.dat",
+          "xy": [
+            -64,
+            0
+          ],
+          "size": [
+            1888,
+            339
+          ]
+        },
+        {
+          "file": "03-toe-shadow.png",
+          "bin": "M 3 1797200000.dat",
+          "xy": [
+            411,
+            269
+          ],
+          "size": [
+            477,
+            33
+          ]
+        },
+        {
+          "file": "03-rhino-spider.png",
+          "bin": "M 4 1797200000.dat",
+          "xy": [
+            329,
+            0
+          ],
+          "size": [
+            1191,
+            289
+          ]
+        }
+      ],
+      "files": {
+        "LIBRARY/plate.png": {
+          "bytes": 460452,
+          "sha256": "06d40aac8a681545568624ad427017ea9f806477e404d28606969e001a876a85"
+        },
+        "LIBRARY/street.png": {
+          "bytes": 239155,
+          "sha256": "1d75bedfa4a52c3a75666823c463ef8e27e97273a28447ee32389650a5f7e18d"
+        },
+        "bin/M 1 1797200000.dat": {
+          "bytes": 240303,
+          "sha256": "4a54a07dc27300264506e71379427663dbde5bb75703c296dd1e65bbfbad75dc"
+        },
+        "LIBRARY/CityPlate.xml": {
+          "bytes": 485,
+          "sha256": "b3e405e74ab20652921e188c4c53d5b63e2f37dae7a567265358ddad92ff7f83"
+        },
+        "LIBRARY/approach.png": {
+          "bytes": 274659,
+          "sha256": "cff95c1d525bfcfcadbd4dde6502efc8d6b26271308b2753523a5735cc8c870e"
+        },
+        "bin/M 2 1797200000.dat": {
+          "bytes": 265539,
+          "sha256": "ad5d8788055b6d972a7d853cbd06700830130d7f41eb2fb429f953883b3e9178"
+        },
+        "LIBRARY/03-toe-shadow.png": {
+          "bytes": 11826,
+          "sha256": "0b20383a2a13eefb864bf79d299d701c679630b8039ce93b01fa48fb2292ab8a"
+        },
+        "bin/M 3 1797200000.dat": {
+          "bytes": 12021,
+          "sha256": "38b517e0d6c94ba9b5832fcae689cde00a0e48ac9584005148691c9c8f16b0c0"
+        },
+        "LIBRARY/03-rhino-spider.png": {
+          "bytes": 313606,
+          "sha256": "f2c8a040085e134411869ad1786129a45e3c563b56042d857a457fd0160c6c8f"
+        },
+        "bin/M 4 1797200000.dat": {
+          "bytes": 314303,
+          "sha256": "125cc6d7899040ddc4eb79859495efef5c3885b054b91b4d3e8ac5c9c98a0bee"
+        },
+        "DOMDocument.xml": {
+          "bytes": 3372,
+          "sha256": "0f230702f403515e6268ffb16617c54cf3208b4ce8039717493d6015b7e3b471"
+        },
+        "gk24_3_BG.xfl": {
+          "bytes": 9,
+          "sha256": "29ac2e403620428ee4130686b456aefb0cc6d45e3be6e9c3191af906c1301f38"
+        },
+        "PublishSettings.xml": {
+          "bytes": 7719,
+          "sha256": "9f41d1e4ab626bf986fc1b33bc04ba89fb3c4a904241e3e0bd9ed39521cbb1dd"
+        }
+      }
+    },
+    "gk24_4_BG": {
+      "dir": "flashswf/backgrounds/deep-zone/gk24_4_BG",
+      "placements": [
+        {
+          "file": "street.png",
+          "bin": "M 1 1797200000.dat",
+          "xy": [
+            -64,
+            302
+          ],
+          "size": [
+            1888,
+            438
+          ],
+          "tint": [
+            0.69,
+            0.7,
+            0.73,
+            17,
+            22,
+            27
+          ]
+        },
+        {
+          "file": "approach.png",
+          "bin": "M 2 1797200000.dat",
+          "xy": [
+            -64,
+            0
+          ],
+          "size": [
+            1888,
+            361
+          ]
+        },
+        {
+          "file": "04-toe-shadow.png",
+          "bin": "M 3 1797200000.dat",
+          "xy": [
+            494,
+            284
+          ],
+          "size": [
+            334,
+            30
+          ]
+        },
+        {
+          "file": "04-tigr-column.png",
+          "bin": "M 4 1797200000.dat",
+          "xy": [
+            205,
+            0
+          ],
+          "size": [
+            1442,
+            297
+          ]
+        }
+      ],
+      "files": {
+        "LIBRARY/plate.png": {
+          "bytes": 457348,
+          "sha256": "88c5c50411d60245a798fe481ef5d7f52fe1e2da550d0cd694b974bc74ae8c4e"
+        },
+        "LIBRARY/street.png": {
+          "bytes": 249261,
+          "sha256": "c1571da55c8e90a9adb1801c9998c6e843a31c947957928087f13b7f3f0a2761"
+        },
+        "bin/M 1 1797200000.dat": {
+          "bytes": 250350,
+          "sha256": "e00946c0bfd2e39885c404f80a01a55ba4e454dff4b2c66d38632cea679589f3"
+        },
+        "LIBRARY/CityPlate.xml": {
+          "bytes": 485,
+          "sha256": "4d94a715a61ef66d328dca32d0cf7df1e38cb2759a263ffab7e331a76c08ce2b"
+        },
+        "LIBRARY/approach.png": {
+          "bytes": 325575,
+          "sha256": "4475447318d76fe01200d7d82af5f6826f10948abb08e80ced643e2133f2da86"
+        },
+        "bin/M 2 1797200000.dat": {
+          "bytes": 314120,
+          "sha256": "13f83f85a1c536db56ce12441fecbc3e2e92216e8b265e3ead1e09c7752ab4c2"
+        },
+        "LIBRARY/04-toe-shadow.png": {
+          "bytes": 9045,
+          "sha256": "49f714b5dc425cb96311324dbf17495a679f369bdbdb6a141914c9598781cc07"
+        },
+        "bin/M 3 1797200000.dat": {
+          "bytes": 9243,
+          "sha256": "cf0ebd98e13fe1ab9882fccf696ba6e6c829df938287ec2f9b2e8a07c66aa744"
+        },
+        "LIBRARY/04-tigr-column.png": {
+          "bytes": 458802,
+          "sha256": "5c390b51fa75033b1ee7200463a546786acca192d9e0ba5165de356a920921e0"
+        },
+        "bin/M 4 1797200000.dat": {
+          "bytes": 458850,
+          "sha256": "203553f65fdd53ffd709e77c14cd1951f2503836f3b225f068f5054c7a36e549"
+        },
+        "DOMDocument.xml": {
+          "bytes": 3366,
+          "sha256": "6678baf6598c53e08a8f1c5179e47cfec46b353d6e82dbedebd13c4d51c81872"
+        },
+        "gk24_4_BG.xfl": {
+          "bytes": 9,
+          "sha256": "29ac2e403620428ee4130686b456aefb0cc6d45e3be6e9c3191af906c1301f38"
+        },
+        "PublishSettings.xml": {
+          "bytes": 7719,
+          "sha256": "58e78788c991b1dde773474795325fa8f538585ae1dcc325fa311541f633edb6"
+        }
+      }
+    },
+    "gk24_5_BG": {
+      "dir": "flashswf/backgrounds/deep-zone/gk24_5_BG",
+      "placements": [
+        {
+          "file": "plate.png",
+          "bin": "M 1 1797200000.dat",
+          "xy": [
+            -64,
+            0
+          ],
+          "size": [
+            1888,
+            940
+          ],
+          "tint": [
+            0.62,
+            0.7,
+            0.77,
+            8,
+            15,
+            18
+          ]
+        },
+        {
+          "file": "approach.png",
+          "bin": "M 2 1797200000.dat",
+          "xy": [
+            -64,
+            0
+          ],
+          "size": [
+            1888,
+            940
+          ]
+        },
+        {
+          "file": "05-crossing.png",
+          "bin": "M 3 1797200000.dat",
+          "xy": [
+            423,
+            168
+          ],
+          "size": [
+            1307,
+            482
+          ],
+          "tint": [
+            0.607,
+            0.7,
+            0.775,
+            3,
+            14,
+            21
+          ]
+        }
+      ],
+      "files": {
+        "LIBRARY/plate.png": {
+          "bytes": 543497,
+          "sha256": "72e7ae678a50bf8ac85c41bd9b701b77218e15dd9c6c854bcdd6f594505d9b19"
+        },
+        "bin/M 1 1797200000.dat": {
+          "bytes": 545798,
+          "sha256": "786a0d726235bb2635c6831768512de9bc8081613171beb12559683896a279b1"
+        },
+        "LIBRARY/CityPlate.xml": {
+          "bytes": 484,
+          "sha256": "d652f126d7088dfa3f2da41d566d5372d329dbef59a671bff209999034bbb012"
+        },
+        "LIBRARY/approach.png": {
+          "bytes": 377861,
+          "sha256": "3c109faab166eb4f7fee7eff63853692b28a9346711f3a66bb884022cdfedd3d"
+        },
+        "bin/M 2 1797200000.dat": {
+          "bytes": 369355,
+          "sha256": "509aa19c7e5d1afb309398e7169ac765a86bee9038589e75727fabad0ad672c0"
+        },
+        "LIBRARY/05-crossing.png": {
+          "bytes": 694891,
+          "sha256": "00491d7bbca82029fef5606d424df80366cb20137fde1847cd186f9f2a493e77"
+        },
+        "bin/M 3 1797200000.dat": {
+          "bytes": 693751,
+          "sha256": "935b51b60df6f3b08a2426b0da0bc63f4362901ac0d06a1c93a81a9ff379b8ea"
+        },
+        "LIBRARY/CrossingPlate.xml": {
+          "bytes": 498,
+          "sha256": "1efc1e76eaa3a91712e692bce5ddb66b037a949a2afccaed7a0ddfe735bedb43"
+        },
+        "DOMDocument.xml": {
+          "bytes": 2952,
+          "sha256": "5ddf676b555eaeeeac40b4fcda011d857d3073856f4f0b59d461295599dc0994"
+        },
+        "gk24_5_BG.xfl": {
+          "bytes": 9,
+          "sha256": "29ac2e403620428ee4130686b456aefb0cc6d45e3be6e9c3191af906c1301f38"
+        },
+        "PublishSettings.xml": {
+          "bytes": 7719,
+          "sha256": "15b61088e5e0f9159a8df26bf1c6987228f95bcd427716cffe4ef1d98efecd8a"
+        }
+      }
+    }
+  },
+  "sky": {
+    "gk24_dz_city": {
+      "dir": "flashswf/skybox/gk24_dz_city",
+      "placements": [
+        {
+          "file": "gk24_dz_city.png",
+          "bin": "M 1 1797200000.dat",
+          "xy": [
+            0,
+            0
+          ],
+          "size": [
+            1792,
+            272
+          ]
+        }
+      ],
+      "files": {
+        "LIBRARY/gk24_dz_city.png": {
+          "bytes": 165944,
+          "sha256": "2e616bb177f90127bd7aa5572dbdd192814b512a014fe94dd38e8b21f946533f"
+        },
+        "bin/M 1 1797200000.dat": {
+          "bytes": 168299,
+          "sha256": "ed48792e6a76952d69dec040182929f2f1708420d4d39049a7da8b7eb38a540a"
+        },
+        "DOMDocument.xml": {
+          "bytes": 1229,
+          "sha256": "4d9f390b7a390d908861f0816067fee6055037b2355fd009454edfa090b530b6"
+        },
+        "gk24_dz_city.xfl": {
+          "bytes": 9,
+          "sha256": "29ac2e403620428ee4130686b456aefb0cc6d45e3be6e9c3191af906c1301f38"
+        },
+        "PublishSettings.xml": {
+          "bytes": 7722,
+          "sha256": "40ed00b8232705b63588d600818b38bb802573bc77dc0b30d309668ede43121e"
+        }
+      },
+      "rate": 3,
+      "horizon": 130,
+      "sourceSha256": "069cf5d12c975485e64489da84360406f7304cf49f31565187d4d87048e50cbc"
+    },
+    "gk24_dz_apron": {
+      "dir": "flashswf/skybox/gk24_dz_apron",
+      "placements": [
+        {
+          "file": "gk24_dz_apron.png",
+          "bin": "M 1 1797200000.dat",
+          "xy": [
+            0,
+            0
+          ],
+          "size": [
+            1792,
+            272
+          ]
+        }
+      ],
+      "files": {
+        "LIBRARY/gk24_dz_apron.png": {
+          "bytes": 110274,
+          "sha256": "9983f59935ed5e36edc7dd982e25a0a67fcacbab9d35f6e5f71bfe01a7337841"
+        },
+        "bin/M 1 1797200000.dat": {
+          "bytes": 108776,
+          "sha256": "ce906360f5cdf9ee8c48997e48d2bf21e6f7382375edd83b78e563bd5f01b4b2"
+        },
+        "DOMDocument.xml": {
+          "bytes": 1239,
+          "sha256": "02417bc9738f6dfb04a72b7981243609dc64befbe9bc21e55198ba176e5a8382"
+        },
+        "gk24_dz_apron.xfl": {
+          "bytes": 9,
+          "sha256": "29ac2e403620428ee4130686b456aefb0cc6d45e3be6e9c3191af906c1301f38"
+        },
+        "PublishSettings.xml": {
+          "bytes": 7723,
+          "sha256": "17dbfc218e36ea9061df22671d7a43203a3fcf1af9684c391173879c3eb10432"
+        }
+      },
+      "rate": 2,
+      "horizon": 130,
+      "sourceSha256": "d029a423c3be4e51ab1aab722e58a6503758898fd90b324617ab90937a958b95"
+    },
+    "gk24_dz_refinery": {
+      "dir": "flashswf/skybox/gk24_dz_refinery",
+      "placements": [
+        {
+          "file": "gk24_dz_refinery.png",
+          "bin": "M 1 1797200000.dat",
+          "xy": [
+            0,
+            0
+          ],
+          "size": [
+            1792,
+            272
+          ]
+        }
+      ],
+      "files": {
+        "LIBRARY/gk24_dz_refinery.png": {
+          "bytes": 165884,
+          "sha256": "ca1f3af21bd6623019f9545056553990886a7471866683c62d7ec0aa8eefc591"
+        },
+        "bin/M 1 1797200000.dat": {
+          "bytes": 163526,
+          "sha256": "65ec6d319e9099fd30e057abc3b1870d642b9cb9ebfc635db22226db2245aa52"
+        },
+        "DOMDocument.xml": {
+          "bytes": 1248,
+          "sha256": "e0319ce53d4e097436e400a9b66fe9f3b54977bf4abb60c29f7d254d59ea952a"
+        },
+        "gk24_dz_refinery.xfl": {
+          "bytes": 9,
+          "sha256": "29ac2e403620428ee4130686b456aefb0cc6d45e3be6e9c3191af906c1301f38"
+        },
+        "PublishSettings.xml": {
+          "bytes": 7726,
+          "sha256": "21b6d096ffccfbe710ef7ea94acbde6c2f39664ae45e7fb626d3c88a3e35b031"
+        }
+      },
+      "rate": 2,
+      "horizon": 130,
+      "sourceSha256": "f46ba4e8aa08bdd55bf92d3223e8fb24c0a6fa1f3814ad4d4451229f5f32919e"
+    },
+    "gk24_dz_grid": {
+      "dir": "flashswf/skybox/gk24_dz_grid",
+      "placements": [
+        {
+          "file": "gk24_dz_grid.png",
+          "bin": "M 1 1797200000.dat",
+          "xy": [
+            0,
+            0
+          ],
+          "size": [
+            1792,
+            272
+          ]
+        }
+      ],
+      "files": {
+        "LIBRARY/gk24_dz_grid.png": {
+          "bytes": 191666,
+          "sha256": "f2a741562a0ed25b3c90010fb70396985d41f09fbac30898b96d8c970b2232c0"
+        },
+        "bin/M 1 1797200000.dat": {
+          "bytes": 188522,
+          "sha256": "81490b17e8025b323c9cbada4b4a93532091d9805028803400b1a5f4b011d56f"
+        },
+        "DOMDocument.xml": {
+          "bytes": 1232,
+          "sha256": "ee40158b5cfc6df75305d8f8acf505ac8f80ad7543711764d799946315e2986b"
+        },
+        "gk24_dz_grid.xfl": {
+          "bytes": 9,
+          "sha256": "29ac2e403620428ee4130686b456aefb0cc6d45e3be6e9c3191af906c1301f38"
+        },
+        "PublishSettings.xml": {
+          "bytes": 7722,
+          "sha256": "4411e41228132e84225c51c8ba296d9e5e6f3f71a4769e1e78bddf3c0f1f03ab"
+        }
+      },
+      "rate": 2,
+      "horizon": 130,
+      "sourceSha256": "37fe6a82940df62b878cde1a4c4c22d5c7a943da1e4d763f8aaa74301d215245"
+    },
+    "gk24_dz_ramp": {
+      "dir": "flashswf/skybox/gk24_dz_ramp",
+      "placements": [
+        {
+          "file": "gk24_dz_ramp.png",
+          "bin": "M 1 1797200000.dat",
+          "xy": [
+            0,
+            0
+          ],
+          "size": [
+            1792,
+            272
+          ]
+        }
+      ],
+      "files": {
+        "LIBRARY/gk24_dz_ramp.png": {
+          "bytes": 158404,
+          "sha256": "54552ec1ed6875fb4c312e0e3e045ff947400f07d3ad8a374887a2717568bba0"
+        },
+        "bin/M 1 1797200000.dat": {
+          "bytes": 155782,
+          "sha256": "9c76caf442503994edfd584c45a97cefa271fedcf73e1221aa731d74f3712bce"
+        },
+        "DOMDocument.xml": {
+          "bytes": 1235,
+          "sha256": "dd7015e67506ce02df1a664d4d4bd8912166bb3582684bab1a689537c14f9a62"
+        },
+        "gk24_dz_ramp.xfl": {
+          "bytes": 9,
+          "sha256": "29ac2e403620428ee4130686b456aefb0cc6d45e3be6e9c3191af906c1301f38"
+        },
+        "PublishSettings.xml": {
+          "bytes": 7722,
+          "sha256": "efd9b50d2495951d6df1e8491ede572602eab10fb6917e6c907a02c5e39401e8"
+        }
+      },
+      "rate": 2,
+      "horizon": 130,
+      "sourceSha256": "c24a8694bf551ad4a0b3bdd1c22162c6d1c10573f39777001b41c7c921fed397"
+    }
+  }
+}

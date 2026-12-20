@@ -5,6 +5,7 @@
     <DOMFolderItem name="Codex/大刀机器人" itemID="6af20000-c1b81046"/>
     <DOMFolderItem name="Codex/大刀机器人/CF7" itemID="6af20000-5ce2b8b4"/>
     <DOMFolderItem name="Codex/大刀机器人/分件" itemID="6af20000-bb7fe4d6"/>
+    <DOMFolderItem name="Codex/大刀机器人/分型" itemID="6af20000-1634ba5f"/>
     <DOMFolderItem name="Codex/大刀机器人/动作" itemID="6af20000-fceccafa"/>
     <DOMFolderItem name="Codex/大刀机器人/机械爆裂" itemID="6af20000-56c54752"/>
     <DOMFolderItem name="Codex/大刀机器人/死亡碎片" itemID="6af20000-9a4d83d3"/>
@@ -12,6 +13,7 @@
     <DOMFolderItem name="Codex/大刀机器人/特效/特效与子弹" itemID="6af20000-693854fa"/>
     <DOMFolderItem name="Codex/大刀机器人/特效/特效与子弹/牙通牙" itemID="6af20000-10b1fb20"/>
     <DOMFolderItem name="Codex/大刀机器人/特效/特效与子弹/牙通牙/牙通牙特效组件" itemID="6af20000-84d2538b"/>
+    <DOMFolderItem name="Codex/大刀机器人/黄道分件" itemID="6af20000-e235ace3"/>
   </folders>
   <symbols>
     <Include href="Codex/大刀机器人/CF7/Symbol 113.xml" itemID="6af00000-acc2d7e0" loadImmediate="false"/>
@@ -45,6 +47,25 @@
     <Include href="Codex/大刀机器人/分件/905.xml" itemID="6af00000-98067241" loadImmediate="false"/>
     <Include href="Codex/大刀机器人/分件/909.xml" itemID="6af00000-3d4f7f5b" loadImmediate="false"/>
     <Include href="Codex/大刀机器人/分件/可瞄准光束.xml" itemID="6af00000-cdfdc00b" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/分型/星轨_890.xml" itemID="6af00000-1e567bb8" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/分型/星轨_891.xml" itemID="6af00000-e6ea1ffa" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/分型/星轨_892.xml" itemID="6af00000-15fe7191" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/分型/星轨_893.xml" itemID="6af00000-1085cb6e" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/分型/星轨_894.xml" itemID="6af00000-7011e053" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/分型/星轨_895.xml" itemID="6af00000-9010014c" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/分型/星轨_896.xml" itemID="6af00000-47fde51c" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/分型/星轨_897.xml" itemID="6af00000-83b87b91" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/分型/星轨_898.xml" itemID="6af00000-66e1b7c0" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/分型/星轨_899.xml" itemID="6af00000-e0279d5e" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/分型/星轨_900.xml" itemID="6af00000-c5e0108e" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/分型/星轨_916.xml" itemID="6af00000-6fd9ce74" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/分型/星轨_917.xml" itemID="6af00000-6490fcbc" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/分型/星轨_918.xml" itemID="6af00000-8123f5e2" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/分型/星轨_919.xml" itemID="6af00000-b0a4e005" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/分型/星轨_920.xml" itemID="6af00000-22a1352b" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/分型/星轨_921.xml" itemID="6af00000-3c1b5e03" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/分型/星轨_922.xml" itemID="6af00000-4f1de70e" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/分型/星轨_923.xml" itemID="6af00000-57de5f29" loadImmediate="false"/>
     <Include href="Codex/大刀机器人/动作/倒地恢复.xml" itemID="6af00000-36405d4c" loadImmediate="false"/>
     <Include href="Codex/大刀机器人/动作/击飞姿势.xml" itemID="6af00000-e52de0fe" loadImmediate="false"/>
     <Include href="Codex/大刀机器人/动作/旋刃冲刺.xml" itemID="6af00000-9bbeb249" loadImmediate="false"/>
@@ -67,7 +88,14 @@
     <Include href="Codex/大刀机器人/死亡碎片/922.xml" itemID="6af00000-83e67d54" loadImmediate="false"/>
     <Include href="Codex/大刀机器人/死亡碎片/923.xml" itemID="6af00000-f5ee80ac" loadImmediate="false"/>
     <Include href="Codex/大刀机器人/特效/元件 6.xml" itemID="6af00000-b51cad0a" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/特效/光束蓄力.xml" itemID="6af00000-fa094638" loadImmediate="false"/>
     <Include href="Codex/大刀机器人/特效/刀光.xml" itemID="6af00000-87622837" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/特效/刀光外弧.xml" itemID="6af00000-ad3e0d99" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/特效/刀光外弧残影.xml" itemID="6af00000-df7e1a13" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/特效/刀光残影.xml" itemID="6af00000-3c31d965" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/特效/刀身残影.xml" itemID="6af00000-1dfe21c4" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/特效/属性外沿.xml" itemID="6af00000-cfc2faa4" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/特效/旋冲气流.xml" itemID="6af00000-c19e8820" loadImmediate="false"/>
     <Include href="Codex/大刀机器人/特效/旋转刀光.xml" itemID="6af00000-855b972f" loadImmediate="false"/>
     <Include href="Codex/大刀机器人/特效/特效与子弹/牙通牙/牙通牙.xml" itemID="6af00000-4f95b40a" loadImmediate="false"/>
     <Include href="Codex/大刀机器人/特效/特效与子弹/牙通牙/牙通牙特效组件/shape 100 副本 9.xml" itemID="6af00000-c76eef55" loadImmediate="false"/>
@@ -223,6 +251,51 @@
     <Include href="Codex/大刀机器人/特效/特效与子弹/牙通牙/牙通牙特效组件/sprite 97 副本 9.xml" itemID="6af00000-711401d0" loadImmediate="false"/>
     <Include href="Codex/大刀机器人/特效/特效与子弹/牙通牙/牙通牙特效组件/sprite 99 副本 8.xml" itemID="6af00000-9b5afd48" loadImmediate="false"/>
     <Include href="Codex/大刀机器人/行为驱动.xml" itemID="6af00000-318a259e" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/黄道分件/F02_892.xml" itemID="6af00000-0cbd2085" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/黄道分件/F03_892.xml" itemID="6af00000-2733bc3a" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/黄道分件/F04_892.xml" itemID="6af00000-b368590c" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/黄道分件/XIII-blood_899.xml" itemID="6af00000-ade09f46" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/黄道分件/XIII-blood_899-遮罩0.xml" itemID="6af00000-4b9be2a9" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/黄道分件/XIII-blood_899-遮罩1.xml" itemID="6af00000-67bc42a6" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/黄道分件/XIII-dim_898.xml" itemID="6af00000-e6761f1e" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/黄道分件/XIII-guide_898.xml" itemID="6af00000-cf0a90cd" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/黄道分件/XIII_890.xml" itemID="6af00000-ce25d622" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/黄道分件/XIII_891.xml" itemID="6af00000-4895b27c" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/黄道分件/XIII_892.xml" itemID="6af00000-c6b6edf6" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/黄道分件/XIII_893.xml" itemID="6af00000-da09320d" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/黄道分件/XIII_894.xml" itemID="6af00000-c8a81446" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/黄道分件/XIII_895.xml" itemID="6af00000-c912f5c3" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/黄道分件/XIII_896.xml" itemID="6af00000-0f5e9e1b" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/黄道分件/XIII_897.xml" itemID="6af00000-a6779865" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/黄道分件/XIII_898.xml" itemID="6af00000-3c2c400d" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/黄道分件/XIII_899.xml" itemID="6af00000-291773f8" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/黄道分件/XIII_899-遮罩0.xml" itemID="6af00000-a063971c" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/黄道分件/XIII_899-遮罩1.xml" itemID="6af00000-55ed4a7b" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/黄道分件/XIII_900.xml" itemID="6af00000-4233d5f6" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/黄道分件/XIII_916.xml" itemID="6af00000-5fa4ccaa" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/黄道分件/XIII_917.xml" itemID="6af00000-12c8e9ab" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/黄道分件/XIII_918.xml" itemID="6af00000-dea02bfd" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/黄道分件/XIII_919.xml" itemID="6af00000-4fc4fff7" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/黄道分件/XIII_920.xml" itemID="6af00000-54d88597" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/黄道分件/XIII_921.xml" itemID="6af00000-39f51129" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/黄道分件/XIII_922.xml" itemID="6af00000-70887057" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/黄道分件/XIII_923.xml" itemID="6af00000-1ef8c521" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/黄道分件/alpha_892.xml" itemID="6af00000-feb05433" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/黄道分件/alpha_899.xml" itemID="6af00000-b346a004" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/黄道分件/alpha_899-遮罩0.xml" itemID="6af00000-905f0da6" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/黄道分件/alpha_899-遮罩1.xml" itemID="6af00000-b2d81493" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/黄道分件/beta-guide_898.xml" itemID="6af00000-930c8f5e" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/黄道分件/beta_898.xml" itemID="6af00000-dd118bea" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/黄道分件/beta_916.xml" itemID="6af00000-ce7550c4" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/黄道分件/beta_917.xml" itemID="6af00000-5255d62c" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/黄道分件/beta_918.xml" itemID="6af00000-ec16461b" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/黄道分件/beta_919.xml" itemID="6af00000-6a1c7e82" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/黄道分件/beta_920.xml" itemID="6af00000-c7863e02" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/黄道分件/beta_921.xml" itemID="6af00000-0e140bd2" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/黄道分件/beta_922.xml" itemID="6af00000-bb6e5f1e" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/黄道分件/beta_923.xml" itemID="6af00000-501f9935" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/黄道分件/gamma_892.xml" itemID="6af00000-f1774dba" loadImmediate="false"/>
+    <Include href="Codex/大刀机器人/黄道分件/gamma_897.xml" itemID="6af00000-75b80914" loadImmediate="false"/>
     <Include href="Codex大刀机器人素材.xml" itemID="6af00000-40c02a81" loadImmediate="false"/>
   </symbols>
   <media/>

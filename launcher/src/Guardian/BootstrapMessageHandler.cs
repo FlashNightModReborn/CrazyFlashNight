@@ -145,7 +145,7 @@ namespace CF7Launcher.Guardian
 
                 // ─────── Flash local storage quota ───────
                 case "flash_storage_status":
-                    FlashStorageCommandHandler.HandleStatus(bootForm, launchFlow);
+                    FlashStorageCommandHandler.HandleStatus(msg, bootForm, launchFlow);
                     return;
                 case "flash_storage_set":
                     FlashStorageCommandHandler.HandleSet(msg, bootForm, launchFlow);

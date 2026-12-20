@@ -1,5 +1,7 @@
 using System;
 using System.Diagnostics;
+using System.IO;
+using System.Text.RegularExpressions;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
@@ -303,6 +305,8 @@ namespace CF7Launcher.AgentHarness
                 ["flashPid"] = flashPid,
                 ["sessionEpoch"] = _policy.SessionEpoch,
                 ["boundAs2Slot"] = _boundAs2Slot ?? "",
+                ["bookDialogueProofVersion"] = 1,
+                ["bookTestAssist"] = TestAssistEnabled,
                 ["desktopLocked"] = desktopLocked,
                 ["desktop"] = new JObject
                 {
@@ -441,6 +445,108 @@ namespace CF7Launcher.AgentHarness
             return await SendAs2CommandAsync(cmd, timeoutMs, ct).ConfigureAwait(false);
         }
 
+        // Read-only proof for scoped test actions. Never used for slot binding or saving.
+        // AS2 checks the live book's origin against its binding before answering world_snapshot.
+        internal static bool HasBookDialogueProof(string root, string bound, string current,
+            string sessionEpoch, JObject reply)
+            => HasActiveBookProof(root, bound, current, sessionEpoch, reply)
+                && reply["data"]["dialogue"] is JObject dialogue
+                && JToken.DeepEquals(dialogue["active"], new JValue(true));
+
+        private static bool HasActiveBookProof(string root, string bound, string current,
+            string sessionEpoch, JObject reply)
+        {
+            if (!AgentHarnessPolicy.IsValidAgentSlot(bound) || bound.EndsWith('\n')
+                || string.IsNullOrEmpty(current) || !Regex.IsMatch(current, @"\Abookrun_[0-9a-f]{24}\z")
+                || string.IsNullOrEmpty(sessionEpoch)
+                || reply?["ok"]?.Type != JTokenType.Boolean || !(bool)reply["ok"]
+                || !JToken.DeepEquals(reply["sessionEpoch"], new JValue(sessionEpoch))
+                || !JToken.DeepEquals(reply["sub"], new JValue("world_snapshot"))
+                || reply["data"] is not JObject world
+                || !JToken.DeepEquals(world["slot"], new JValue(current))) return false;
+
+            // Check the current durable run too. Never trust a caller-supplied origin or file path.
+            try
+            {
+                string path = Path.Combine(root, "saves", current + ".json");
+                using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
+                using var reader = new StreamReader(stream);
+                var doc = JObject.Parse(reader.ReadToEnd(), new JsonLoadSettings {
+                    DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Error });
+                return doc["ext"] is JObject ext && ext["bookRun"] is JObject run
+                    && JToken.DeepEquals(run["originSlot"], new JValue(bound))
+                    && JToken.DeepEquals(run["slot"], new JValue(current))
+                    && JToken.DeepEquals(run["outcome"], new JValue("active"));
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is Newtonsoft.Json.JsonException)
+            {
+                return false;
+            }
+        }
+
+        // Optional preparation only. The caller cannot supply an expression, a command,
+        // or a save path. Check the expected stage and wave against a new live sample.
+        private bool TestAssistEnabled => _policy.IsolatedRuntimeCandidate
+            && Environment.GetEnvironmentVariable("CF7_AGENT_TEST_ASSIST") == "1";
+
+        internal static bool IsBookDebugRequest(JObject request)
+        {
+            return request != null
+                && (string)request["act"] == "configure_book_debug"
+                && request["seed"]?.Type == JTokenType.Integer
+                && request["startMap"]?.Type == JTokenType.Integer
+                && (string)request["bookId"] == "cf6-sting"
+                && (string)request["routeId"] == "type61"
+                && request.Value<long>("seed") >= 1
+                && request.Value<long>("seed") < 2147483647
+                && request.Value<int>("startMap") == 13;
+        }
+
+        internal static string PreparationCommand(string action, JObject request, JObject world)
+        {
+            if (request == null || world?["scene"] is not JObject scene || world["wave"] is not JObject wave
+                || world["hero"] is not JObject hero || world["dialogue"] is not JObject dialogue
+                || !JToken.DeepEquals(scene["inCombat"], new JValue(true))
+                || !JToken.DeepEquals(hero["present"], new JValue(true))
+                || hero["hp"]?.Type is not (JTokenType.Integer or JTokenType.Float) || (double)hero["hp"] <= 0
+                || !JToken.DeepEquals(dialogue["active"], new JValue(false))
+                || !JToken.DeepEquals(wave["finished"], new JValue(false))
+                || world["slot"]?.Type != JTokenType.String || !JToken.DeepEquals(world["slot"],request["expectedSlot"])
+                || scene["stageName"]?.Type != JTokenType.String || !JToken.DeepEquals(scene["stageName"],request["expectedStage"])
+                || wave["subStage"]?.Type != JTokenType.Integer || !JToken.DeepEquals(wave["subStage"],request["expectedSubStage"])
+                || wave["index"]?.Type != JTokenType.Integer || !JToken.DeepEquals(wave["index"],request["expectedWave"]))
+                return null;
+            if (action == "assist_heal") return "heal";
+            if (action != "assist_clear" || world["units"] is not JArray units) return null;
+            foreach (var row in units)
+                if (row is JObject unit && (string)unit["faction"] == "enemy"
+                    && unit["hp"]?.Type is JTokenType.Integer or JTokenType.Float && (double)unit["hp"] > 0)
+                    return "killall";
+            return null;
+        }
+
+        private async Task<JObject> PrepareWaveAsync(JObject request, string action, CancellationToken ct)
+        {
+            var refused = new JObject { ["ok"] = false, ["error"] = "assist_precondition_failed" };
+            if (!TestAssistEnabled) return refused;
+            string bound = _boundAs2Slot;
+            string slot = (string)(ReadLaunchStatusSnapshot()["saveRuntime"] as JObject)?["savePath"];
+            if (slot == null || !AgentHarnessPolicy.IsValidAgentSlot(bound)) return refused;
+            var live = await SendAs2CommandAsync(new JObject {
+                ["sub"] = "world_snapshot", ["includePlayer"] = false
+            }, 3000, ct).ConfigureAwait(false);
+            if (!HasActiveBookProof(_policy.ProjectRoot, bound, slot, _policy.SessionEpoch, live)) return refused;
+            var world = (JObject)live["data"];
+            string command = PreparationCommand(action, request, world);
+            if (command == null || ct.IsCancellationRequested || _disposed || _boundAs2Slot != bound
+                || slot != (string)(ReadLaunchStatusSnapshot()["saveRuntime"] as JObject)?["savePath"]
+                || !_socketServer.IsClientReady) return refused;
+            var envelope = new JObject { ["task"] = "console", ["command"] = command };
+            if (!_socketServer.TrySend(envelope.ToString(Newtonsoft.Json.Formatting.None) + "\0")) return refused;
+            return new JObject { ["ok"] = true, ["act"] = action, ["stage"] = "dispatched",
+                ["provedBookSlot"] = slot, ["frame"] = world["frame"], ["wave"] = world["wave"] };
+        }
+
         private async Task<JObject> HandleWorldActAsync(JObject @params, CancellationToken ct)
         {
             JObject bindErr = await EnsureBoundForCurrentSlotAsync(ct).ConfigureAwait(false);
@@ -448,12 +554,57 @@ namespace CF7Launcher.AgentHarness
 
             // These inputs belong to the native window. Flash owns movement and combat keys.
             string action = (string)@params?["act"];
+            if (action == "assist_clear" || action == "assist_heal")
+                return await PrepareWaveAsync(@params, action, ct).ConfigureAwait(false);
+            if (action == "configure_book_debug")
+            {
+                if (!TestAssistEnabled || !IsBookDebugRequest(@params))
+                    return new JObject { ["ok"] = false, ["error"] = "book_debug_rejected" };
+                JObject debugCmd = new JObject
+                {
+                    ["sub"] = "world_act", ["act"] = action,
+                    ["seed"] = @params.Value<long>("seed"), ["startMap"] = 13,
+                    ["bookId"] = "cf6-sting", ["routeId"] = "type61"
+                };
+                return await SendAs2CommandAsync(debugCmd, 8000, ct).ConfigureAwait(false);
+            }
+            if (action == "assist_debug_clear")
+            {
+                if (!TestAssistEnabled)
+                    return new JObject { ["ok"] = false, ["error"] = "debug_clear_rejected" };
+                return await SendAs2CommandAsync(new JObject
+                {
+                    ["sub"] = "world_act", ["act"] = action
+                }, 8000, ct).ConfigureAwait(false);
+            }
             if (action == "advance_dialogue" || action == "return_after_victory" || action == "toggle_pause")
             {
+                string bound = _boundAs2Slot;
+                string provedBook = null;
+                if (action == "advance_dialogue")
+                {
+                    var save = ReadLaunchStatusSnapshot()["saveRuntime"] as JObject;
+                    string slot = (string)save?["savePath"];
+                    if (slot != bound)
+                    {
+                        if (slot == null || !slot.StartsWith("bookrun_", StringComparison.Ordinal))
+                            return new JObject { ["ok"] = false, ["error"] = "no_valid_agent_slot_loaded" };
+                        var live = await SendAs2CommandAsync(new JObject {
+                            ["sub"] = "world_snapshot", ["includePlayer"] = false
+                        }, 4000, ct).ConfigureAwait(false);
+                        if (!HasBookDialogueProof(_policy.ProjectRoot, bound, slot, _policy.SessionEpoch, live))
+                            return new JObject { ["ok"] = false, ["error"] = "book_dialogue_unverified" };
+                        provedBook = slot;
+                    }
+                }
                 return await RunOnUiAsync(() =>
                 {
-                    string currentSlot = (string)ReadLaunchStatusSnapshot()["saveRuntime"]?["savePath"];
-                    if (!AgentHarnessPolicy.IsValidAgentSlot(currentSlot) || currentSlot != _boundAs2Slot)
+                    // Recheck on the UI thread after the asynchronous proof. Never fall back
+                    // to another slot (even the origin) if the book closed in the meantime.
+                    string currentSlot = (string)(ReadLaunchStatusSnapshot()["saveRuntime"] as JObject)?["savePath"];
+                    if (bound != _boundAs2Slot || !AgentHarnessPolicy.IsValidAgentSlot(bound)
+                        || currentSlot != (provedBook ?? bound)
+                        || (@params?["expectedSlot"] != null && !JToken.DeepEquals(@params["expectedSlot"], new JValue(currentSlot))))
                         return new JObject { ["ok"] = false, ["error"] = "no_valid_agent_slot_loaded" };
                     if (action == "toggle_pause") {
                         if (RequestPause == null) return new JObject { ["ok"]=false, ["error"]="pause_unavailable" };
@@ -469,7 +620,9 @@ namespace CF7Launcher.AgentHarness
                     Action pressEnter = _captureDialogueKey?.Invoke(13);
                     if (pressEnter == null) return new JObject { ["ok"] = false, ["error"] = "dialogue_not_ready" };
                     pressEnter();
-                    return new JObject { ["ok"] = true, ["act"] = "advance_dialogue" };
+                    var advanced = new JObject { ["ok"] = true, ["act"] = "advance_dialogue" };
+                    if (provedBook != null) advanced["provedBookSlot"] = provedBook;
+                    return advanced;
                 }, ct).ConfigureAwait(false);
             }
 

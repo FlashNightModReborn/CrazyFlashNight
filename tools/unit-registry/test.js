@@ -6,6 +6,7 @@ const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 const vm = require("node:vm");
 const { UnitRegistry, validKey, extractDirectChildXml } = require("../lib/unit-registry");
+const { arenaStageParameters } = require("../lib/arena-stage-parameters");
 const cases = JSON.parse(fs.readFileSync(path.join(__dirname, "cases.json"), "utf8"));
 const registry = new UnitRegistry(cases.units);
 let passed = 0;
@@ -45,7 +46,7 @@ function take(name) {
   assert(start >= 0 && end > start, "production function not found: " + name);
   return source.slice(start, end);
 }
-const context = vm.createContext({ unitRegistry: registry, extractDirectChildXml });
+const context = vm.createContext({ unitRegistry: registry, extractDirectChildXml, arenaStageParameters });
 vm.runInContext(["tag1", "parseScalar", "addObjectValue", "parseStringParameters", "parseParameterBody",
   "stableNormalize", "hasParameters", "extractEnemies"].map(take).join("\n"), context);
 function extract(xml) {

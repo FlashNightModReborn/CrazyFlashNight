@@ -1,8 +1,11 @@
-﻿/**
+﻿import org.flashNight.arki.unit.UnitComponent.Targetcache.TargetCacheProvider;
+import org.flashNight.arki.unit.Action.Shoot.ShootCore;
+
+/**
  * AIEnvironment — AI系统访问全局状态的唯一入口
  *
  * 所有 AI 文件通过此静态门面访问 _root / Stage / getTimer 等全局资源，
- * 便于 mock 替换和服务器迁移。全部 static 方法，零实例分配。
+ * 便于 mock 替换和服务器迁移。全部 static 方法，不持有单位引用。
  */
 class org.flashNight.arki.unit.UnitAI.core.AIEnvironment {
 
@@ -45,12 +48,13 @@ class org.flashNight.arki.unit.UnitAI.core.AIEnvironment {
         return _root.控制目标全自动 == true;
     }
 
-    public static function getCommand():String {
-        return _root.命令;
+    // 玩家指令只送到友方。敌对人形有自己的目标和命令，不能被玩家的集火标记关掉走位。
+    public static function syncPlayerCommand(actor:MovieClip):Void {
+        if (actor != null && actor.是否为敌人 === false) actor.命令 = _root.命令;
     }
 
-    public static function getFocusTarget():String {
-        return _root.集中攻击目标;
+    public static function getFocusTarget(actor:MovieClip):String {
+        return actor != null && actor.是否为敌人 === false ? _root.集中攻击目标 : "无";
     }
 
     public static function isBloodyMode():Boolean {
@@ -138,11 +142,118 @@ class org.flashNight.arki.unit.UnitAI.core.AIEnvironment {
     public static function getFirstBagVacancy():Number {
         return _root.物品栏.背包.getFirstVacancy();
     }
-    // Hero 管线也服务于其他人形单位，策略只供当前由 AI 操控的出战佣兵及角斗场佣兵。
+    // 控制权每次重新检查，不从“是否为佣兵”推导。专用逻辑、剧情 NPC、主控和接管单位均不准入。
+    // 主角模板由 ShootCore 维护三条射击通道。兼容自行维护射击标志的其他单位。
+    public static function isShooting(actor:Object):Boolean {
+        return actor.射击中 == true || ShootCore.isAnyShooting(actor);
+    }
+
+    public static function controlsHumanoid(actor:MovieClip):Boolean {
+        return actor.unitAI.type == "Hero" && actor.操控编号 == -1 && actor._name != _root.控制目标
+            && actor._parent === _root.gameworld && actor.hp > 0 && !actor.element && !actor.NPC
+            && typeof actor.是否为敌人 == "boolean" && !isPaused();
+    }
+
+    public static function mayAssessFire(actor:MovieClip):Boolean {
+        return controlsHumanoid(actor);
+    }
+
+    public static function isFireTrial(actor:MovieClip):Boolean {
+        if (actor._arenaCalibrationUnit !== true || actor._aiAudit == null) return false;
+        var w:MovieClip = _root.gameworld;
+        return actor._parent === w && w._arenaCalibrationStage === true
+            && w._arenaRound.open === true && actor._arenaRound === w._arenaRound;
+    }
+
+    // 历史佣兵策略的原有范围。通用人形预警使用 mayAssessFire，不扩大指令/协同/存档权限。
     public static function isAutonomousMercenary(actor:MovieClip):Boolean {
         return (actor.是否为佣兵 === true || actor.__mercArenaOpponent === true)
             && actor.操控编号 == -1 && actor._name != _root.控制目标;
     }
+    // 类型描述动作，功能描述计分合同。小跳/闪现是躲避动作，但功能是高频/长距位移。
+    public static function isEvasion(skill:Object):Boolean {
+        return skill != null && (skill.类型 == "躲避" || skill.功能 == "躲避");
+    }
+
+    public static function isReflexSkill(skill:Object):Boolean {
+        return skill != null && skill.功能 == "躲避";
+    }
+
+    // 仅供自主佣兵的五个附加探针。按相同缓存键(left)二分，按实际脚点筛选；
+    // 非全场人数/最近敌 API，不可用于单敌断言。超密集时只看两侧合计 4*limit 个槽，
+    // 不宣称在巨宽碰撞体或异线堆叠中能精确取到最近 K 个。结果只在本次调用消费。
+    public static function localOpponents(actor:MovieClip, limit:Number, radius:Number,
+                                          depth:Number, side:Number, dashTarget:MovieClip):Array {
+        var result:Array = [];
+        if (actor == null || limit <= 0) return result;
+        var cache:Object = TargetCacheProvider.getCache("敌人", actor, 1);
+        if (cache == null || cache.data == null || typeof actor.是否为敌人 != "boolean") return result;
+        var units:Array = cache.data;
+        var keys:Array = cache.leftValues;
+        var size:Number = units.length;
+        if (size == 0 || keys == null || keys.length != size) return result;
+        var x:Number = actor._x;
+        var z:Number = isNaN(actor.Z轴坐标) ? actor._y : actor.Z轴坐标;
+        if ((x - x) != 0 || (z - z) != 0 || (radius - radius) != 0) return result;
+        var pivot:Number = actor.aabbCollider == null ? x : actor.aabbCollider.left;
+        if ((pivot - pivot) != 0) pivot = x;
+        var lo:Number = 0;
+        var hi:Number = size;
+        while (lo < hi) {
+            var mid:Number = (lo + hi) >> 1;
+            if (keys[mid] < pivot) lo = mid + 1;
+            else hi = mid;
+        }
+        var left:Number = lo - 1;
+        var right:Number = lo;
+        var budget:Number = limit * 4;
+        var team:Boolean = actor.是否为敌人;
+        var parent:Object = actor._parent;
+        while (budget-- > 0 && result.length < limit && (left >= 0 || right < size)) {
+            var fromLeft:Boolean = right == size || (left >= 0 && pivot - keys[left] < keys[right] - pivot);
+            var u:MovieClip = fromLeft ? units[left--] : units[right++];
+            if (u == null || !(u.hp > 0) || u._parent !== parent || u.element || u.NPC
+                    || typeof u.是否为敌人 != "boolean" || u.是否为敌人 === team) continue;
+            var dx:Number = u._x - x;
+            var dz:Number = (isNaN(u.Z轴坐标) ? u._y : u.Z轴坐标) - z;
+            if ((dx - dx) != 0 || (dz - dz) != 0 || dx * side < 0
+                    || dx > radius || dx < -radius || dz > depth || dz < -depth) continue;
+            // 突进保护先验资格再占名额。密集的近身弱敌不能挤掉第 13 个强敌。
+            if (dashTarget != null) {
+                if (u === dashTarget || !(u.hp满血值 >= actor.hp满血值 * 1.6)
+                        || Math.abs(dx) < 115 || Math.abs(dx) >= 630 || Math.abs(dz) >= 54
+                        || isNaN(u.Z轴坐标)) continue;
+                result.push(u);
+                break;
+            }
+            result.push(u);
+        }
+        return result;
+    }
+
+    // 走位与预警是两个独立的对照维度。纯预警试验不混入接近路线。
+    // live 复用普通战斗的姿态和自主控制条件，标定专用的其他走法不能由关卡参数开启。
+    public static function approachPolicy(actor:MovieClip):String {
+        var m:Object = null;
+        if (actor._aiTrial != null) {
+            if (!isFireTrial(actor)) return null;
+            m = actor._aiAudit.motion;
+            if (m == null || m.stage != "lane") return null;
+            if (m.policy != "live" && m.policy != "solo") return m.policy;
+        }
+        var mode:String = actor.攻击模式;
+        if ((mode == "空手" || mode == "兵器") && controlsHumanoid(actor)) {
+            return m != null && m.policy == "solo" ? "solo" : "live";
+        }
+        return null;
+    }
+
+    // 期望站位仅作独立试验。正式关卡默认关闭，切换不影响开火范围。
+    public static function preferredSpacingEnabled(actor:MovieClip):Boolean {
+        // 显式标定以清单为准，项目调试开关不能污染对照组。
+        return isFireTrial(actor) ? actor._aiAudit.arm == "spacing" : _root.mercPreferredSpacing === true;
+    }
+
     // 这里只检查可由普通技能路由执行的主动技能。选招后仍由原有角色脚本结算。
     public static function canOfferSkill(actor:MovieClip, sk:Object):Boolean {
         if (sk == null || sk._type != null || sk.空中限定 === true || sk.被动 != null

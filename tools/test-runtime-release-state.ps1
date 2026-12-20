@@ -358,6 +358,21 @@ try {
         Assert-Test ((Get-TestCalls $f).Count -eq 0) 'source-only audit must invoke zero payload or consensus verifiers'
     }
 
+    Run-Test 'Settings compatibility changes across source commits stay quiet source-ahead with zero artifact reads' {
+        $f = New-TestFixture v2
+        Set-TestControl $f -Integrity 1 -Strict 1 -Consensus 1
+        [void](Add-TestCommit $f 'launcher/src/Save/SettingsCanonical.Schema.cs' 'generated compatibility v2')
+        [void](Add-TestCommit $f 'launcher/src/App.cs' 'another commit during the release train')
+        $result = Invoke-Classifier $f Audit $f.Base
+        Assert-Test ($result.ExitCode -eq 0 -and $result.Output -match 'state=source-ahead') $result.Output
+        Assert-Test ($result.Output -match 'protocolCompat=pending_promotion') $result.Output
+        Assert-Test ($result.Output -match 'verifierCount=0' -and (Get-TestCalls $f).Count -eq 0) 'settings source-ahead must not scan artifacts'
+        $nextBase = (@(Invoke-TestGit $f.Root @('rev-parse','HEAD'))[0]).Trim()
+        [void](Add-TestCommit $f 'launcher/web/ordinary-panel.js' 'compatible Web-only change')
+        $normal = Invoke-Classifier $f Audit $nextBase
+        Assert-Test ($normal.ExitCode -eq 0 -and $normal.Output -notmatch 'protocolCompat=pending_promotion') $normal.Output
+    }
+
     Run-Test 'Path budget CI policy closure binds the classifier regression tests' {
         $inputs = [IO.File]::ReadAllText((Join-Path $repoRoot 'config\build\runtime-inputs.v2.json'), [Text.Encoding]::UTF8) | ConvertFrom-Json
         Assert-Test (@($inputs.domains.policy.fixedFiles | Where-Object { [string]$_ -ceq 'tools/test-runtime-release-state.ps1' }).Count -eq 1) 'classifier tests must be bound as policy inputs'
@@ -457,6 +472,43 @@ try {
             Assert-Test ($result.ExitCode -ne 0 -and $result.Output -match 'case-colliding path component') $result.Output
             Assert-Test ((Get-TestCalls $f).Count -eq 0) 'unsafe changed path must fail before verifiers'
         }
+    }
+
+    Run-Test 'Audit distinguishes a source merge inheriting the event base from a new deployment' {
+        $f = New-TestFixture v2
+        $fork = Add-TestCommit $f 'tools/invoke-runtime-publication.ps1' '# publication reader'
+        $upstream = Add-TestCommit $f 'runtime/core.bin' 'already on main'
+        [void](Invoke-TestGit $f.Root @('checkout','-q','--detach',$fork))
+        $source = Add-TestCommit $f 'launcher/src/App.cs' 'local source'
+        [void](Invoke-TestGit $f.Root @('merge','-q','--no-ff','-m','inherit upstream deployment',$upstream))
+
+        $result = Invoke-Classifier $f Audit $upstream
+        Assert-Test ($result.ExitCode -eq 0 -and $result.Output -match 'state=source-ahead' -and
+            $result.Output -match 'deploymentChanged=false') $result.Output
+        Assert-Test (@(Get-TestCalls $f).Count -eq 0) 'must not replay a deployment already on main'
+        foreach ($strict in @(
+            (Invoke-Classifier $f Audit $upstream -ExtraArguments @('-ForceDeploymentVerification')),
+            (Invoke-Classifier $f Protected $upstream),
+            (Invoke-Classifier $f Audit $source)
+        )) {
+            Assert-Test ($strict.ExitCode -ne 0 -and $strict.Output -match 'exactly one parent') $strict.Output
+        }
+
+        # Keep the same parents but change the merge output itself.
+        Set-TestFile (Join-Path $f.Root 'runtime/core.bin') 'unexpected deployment'
+        [void](Invoke-TestGit $f.Root @('commit','-q','-a','--amend','--no-edit'))
+        $drift = Invoke-Classifier $f Audit $upstream
+        Assert-Test ($drift.ExitCode -ne 0 -and $drift.Output -match 'exactly one parent') $drift.Output
+
+        # A side branch with reverted writes is invisible to a first-parent walk.
+        [void](Invoke-TestGit $f.Root @('checkout','-q','--detach',$fork))
+        [void](Add-TestCommit $f 'CRAZYFLASHER7MercenaryEmpire.exe' 'temporary replacement')
+        $undo = Add-TestCommit $f 'CRAZYFLASHER7MercenaryEmpire.exe' 'bootstrap-v1'
+        [void](Invoke-TestGit $f.Root @('checkout','-q','--detach',$source))
+        [void](Invoke-TestGit $f.Root @('merge','-q','--no-ff','-m','join side branch',$undo))
+        [void](Invoke-TestGit $f.Root @('merge','-q','--no-ff','-m','merge after payload revert',$upstream))
+        $reverted = Invoke-Classifier $f Audit $upstream
+        Assert-Test ($reverted.ExitCode -ne 0 -and $reverted.Output -match 'Cannot prove a source-only incoming branch') $reverted.Output
     }
 
     Run-Test 'Audit deployment mutation enters byte and strict verification' {

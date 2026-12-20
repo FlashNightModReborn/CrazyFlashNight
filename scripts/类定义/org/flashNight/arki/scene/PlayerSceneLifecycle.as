@@ -59,7 +59,7 @@ class org.flashNight.arki.scene.PlayerSceneLifecycle {
     }
     private static function context():Object {return PlayerStatRefreshCoordinator.production().contextToken();}
     private static function kindOf(identifier:String,params:Object):String {
-        if(identifier=="主角-男" || identifier=="主角-女") return "player";
+        if(identifier=="主角-男" || identifier=="主角-女" || identifier=="主角-牛仔") return "player";
         if(identifier=="敌人-李小龙" && params.__enemyActionPlayer===true) return "lee";
         return "unsupported";
     }
@@ -155,10 +155,39 @@ class org.flashNight.arki.scene.PlayerSceneLifecycle {
         }
         return ticket;
     }
-    public static function commitCleanup(ticket:Object):Void {
+    /** 只冻结现役 context/slot/导航身份；预检不提交等级、不重建旧体。 */
+    public static function captureGrowthCleanup(ticket:Object):Object {
+        if (ticket == null) return null;
+        if (!SceneTransitionGuard.isCurrent(ticket) || !PlayerStatRefreshCoordinator.inputsReadable()
+                || org.flashNight.neur.Server.SaveManager.getInstance().hasRewardCommitPending()) return false;
+        if (org.flashNight.arki.unit.PlayerGrowthRules.specialMode()) return null;
+        var plan:Object=org.flashNight.arki.unit.PlayerGrowthRules.plan(Number(_root.经验值),true);
+        if (plan == null) return false;
+        if (!plan.changed) return null;
+        if (!org.flashNight.neur.Server.SaveManager.getInstance().settingsWriteAllowed()) return false;
+        return {ticket:ticket,context:context(),slot:String(_root.savePath),generation:generation,claimed:false};
+    }
+    /** 旧世界已退出。等级事实供下一次初始化读取，不借旧成长 owner 补治疗/特效。 */
+    public static function commitGrowthCleanup(proof:Object):Void {
+        if (proof == null || proof.claimed === true || proof.context !== context()
+                || proof.slot !== String(_root.savePath) || proof.generation !== generation
+                || !SceneTransitionGuard.ownsFade(proof.ticket)
+                || !PlayerStatRefreshCoordinator.inputsReadable()
+                || org.flashNight.neur.Server.SaveManager.getInstance().hasRewardCommitPending()
+                || !org.flashNight.neur.Server.SaveManager.getInstance().settingsWriteAllowed()) return;
+        proof.claimed=true;
+        var plan:Object=_root.提交经验成长(true);
+        if (plan != null && plan.changed) {
+            try { org.flashNight.arki.item.PlayerAssetTransaction.requestStrongSave(); }
+            catch (saveError) { trace("[Growth] scene facts remain dirty after save failure"); }
+        }
+    }
+    public static function commitCleanup(ticket:Object):Boolean {
         if(ticket!=null && (transfer==null || !transfer.commit(ticket))) {
             abortCleanup(ticket);trace("[ResourceTransfer] cleanup_commit_rejected");
+            return false;
         }
+        return true;
     }
     public static function abortCleanup(ticket:Object):Void {
         if(transfer!=null && transfer.abort(ticket,"cleanup_failed")) {activeIntent=null;mercs=null;mercWorld=null;}
@@ -171,21 +200,42 @@ class org.flashNight.arki.scene.PlayerSceneLifecycle {
             setup:false,actorReady:false,published:false,publishScene:true,arrivalToken:world.__stageReturnToken,slot:String(_root.savePath)};
         world.__playerSceneGate=gate;return gate;
     }
-    public static function prepareScene(world:Object,publishScene:Boolean):Void {
+    public static function prepareScene(world:Object,publishScene:Boolean):Boolean {
         install();
         var mode:Object=org.flashNight.arki.scene.StageManager.instance.getWarlordActionEncounterSnapshot();
         if(mode!=undefined && mode.phase!="unavailable") {
             retire("warlord_bypass");
             world.__playerSceneBypass={world:StageReturnFlow.worldIdentity(world),publishScene:publishScene};
-            return;
+            return true;
         }
         if(world.__playerSceneGate==undefined) {
             var currentContext:Object=context();
+            var currentWorld:Object=StageReturnFlow.worldIdentity(world);
+            var currentSlot:String=String(_root.savePath);
             retire("non_stage_spawn");
-            var gate:Object={generation:generation,world:StageReturnFlow.worldIdentity(world),context:currentContext,run:StageRunSession.getRunAuthority(),
+            var currentGeneration:Object=generation;
+            // 冷读基地是安全成长点；中途战斗恢复由 beginStage 建 gate，不走这里。
+            // scope 的既有候选消费门先成立，不能在 Gym/reward 未确认时消费输入。
+            if (_root.当前为战斗地图 !== true && !org.flashNight.arki.unit.PlayerGrowthRules.specialMode()
+                    && PlayerStatRefreshCoordinator.inputsReadable()
+                    && !org.flashNight.neur.Server.SaveManager.getInstance().hasRewardCommitPending()
+                    && org.flashNight.neur.Server.SaveManager.getInstance().settingsWriteAllowed()
+                    && typeof _root.提交经验成长 == "function") {
+                var growth:Object=_root.提交经验成长(true);
+                if (growth != null && growth.changed) {
+                    try { org.flashNight.arki.item.PlayerAssetTransaction.requestStrongSave(); }
+                    catch (saveError) { trace("[Growth] base facts remain dirty after save failure"); }
+                }
+            }
+            // 保存回调可同步换档/换世界；旧加载栈必须退出，不能拼接新旧身份。
+            if (currentContext!==context() || currentGeneration!==generation || currentSlot!==String(_root.savePath)
+                    || currentWorld!==StageReturnFlow.worldIdentity(_root.gameworld)
+                    || currentWorld!==StageReturnFlow.worldIdentity(world)) return false;
+            var gate:Object={generation:generation,world:currentWorld,context:currentContext,run:StageRunSession.getRunAuthority(),
                 stage:-1,manager:null,setup:false,actorReady:false,published:false,publishScene:publishScene,arrivalToken:world.__stageReturnToken,slot:String(_root.savePath)};
             world.__playerSceneGate=gate;
         }
+        return true;
     }
     public static function finishSceneSetup(world:MovieClip):Void {
         var bypass:Object=world.__playerSceneBypass;

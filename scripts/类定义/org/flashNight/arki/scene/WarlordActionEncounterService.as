@@ -272,6 +272,16 @@ class org.flashNight.arki.scene.WarlordActionEncounterService {
             }
 
             if (!isSceneRevealReady()) {
+                // 两军已完成出生快照和可见性检查。Action 使用专属镜头，不创建普通玩家的 SceneReady。
+                // 先提交实际场景与镜头，让原遮罩核对背景和真实呈现帧；仍等第 36 帧才解除 AI 冻结。
+                if (run.revealRequested !== true && run.cameraScope != null
+                        && run.cameraScope === HorizontalScroller.sceneScope(run.world, run.cameraWorldIdentity)) {
+                    if (!HorizontalScroller.hasInitialPose(run.world, run.cameraWorldIdentity, run.cameraScope)) {
+                        HorizontalScroller.update();
+                    }
+                    run.revealRequested = org.flashNight.arki.ui.SceneTransitionService.warlordCombatReady(
+                        run.world, run.cameraWorldIdentity, run.cameraScope, run.transitionIdentity);
+                }
                 run.revealSettledFrames = 0;
                 if (run.snapshotFrames >= SCENE_REVEAL_TIMEOUT_FRAMES) {
                     traceActorReadiness(run.blueUnits, run.world,
@@ -1007,7 +1017,8 @@ class org.flashNight.arki.scene.WarlordActionEncounterService {
         camera._x = CENTER_X;
         camera._y = CENTER_Y;
         _root.控制目标 = "军阀动作镜头";
-        _active.cameraWorldIdentity = world.__stageReturnWorldIdentity;
+        _active.transitionIdentity = _root.淡出动画.__transitionProjectionIdentity;
+        _active.cameraWorldIdentity = org.flashNight.arki.scene.StageReturnFlow.worldIdentity(world);
         _active.cameraScope = HorizontalScroller.bindExplicitScene(world,_active.cameraWorldIdentity,camera,_active,true);
         _global.ASSetPropFlags(world,
             ["军阀动作镜头", "军阀动作源"], 1, false);

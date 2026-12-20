@@ -129,7 +129,7 @@
       '是否视觉元素':true,cameraZoomToggle:false,
       basicZoomScale:1,'开启昼夜系统':true,'暂停昼夜系统':false,
       '使用滤镜渲染':true,'立绘类型':1,jukeboxOverride:false,
-      jukeboxTrueRandom:false,jukeboxPlayMode:'albumLoop'
+      jukeboxTrueRandom:false,jukeboxPlayMode:'albumLoop',levelUpPolicy:'immediate'
     },
     keys:ids.map(function(id,index){return{id:id,label:index===0?'undefined':id,keyCode:codes[index],keyName:keyNames[codes[index]]||String(codes[index])}}),
     hostPrefs:{casEnabled:true,motionFeedbackEnabled:false,introEnabled:true,sfxEnabled:true,ambientEnabled:true,tutorialsAutoOpen:true,reducedPresentation:false,hudMotionMode:'full',uiFontScale:1,mapDisplayPreference:'auto',hitNumberMode:'balanced',hitNumberWorldRowLimit:24,
@@ -158,7 +158,8 @@
     settings:clone(model.settings),keys:clone(model.keys),
     defaultKeys:model.keys.map(function(row){return{id:row.id,keyCode:row.keyCode}}),
     allowedKeyCodes:clone(allowed),hostPrefs:clone(model.hostPrefs),
-    challengeMode:model.challengeMode,modeLabel:model.challengeMode?'挑战':'困难',
+    challengeMode:model.challengeMode,modeLabel:model.challengeMode?'挑战':'困难',dayNightClock:{currentMinutes:1290,frozenMinutes:model.settings['暂停昼夜系统']?1290:-1,sceneHold:false},
+    growthPolicy:{effective:model.challengeMode?'immediate':model.settings.levelUpPolicy==='transition'?'transition':'immediate'},
     cheatHelp:help(),forceControls:{returnBaseAvailable:true,
       tryReviveAvailable:model.reviveAvailable,resurrectionRestricted:false},
     previewActive:previewBaseline!==null,migrationPending:false,keyMigrationNotice:'',

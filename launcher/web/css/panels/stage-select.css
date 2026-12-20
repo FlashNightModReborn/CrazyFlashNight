@@ -93,7 +93,7 @@
     --ss-region-text-rgb: 214,224,234;
     --ss-tab-text-rgb: 212,220,230;
     --ss-tab-task-bg-rgb: 68,22,20;
-    --ss-task-rgb: 224,102,68;
+    --ss-task-rgb: var(--tactical-task-gold-rgb);
     --ss-task-edge-rgb: 240,164,58;
     --ss-task-hot-rgb: 245,184,82;
     --ss-badge-rgb: 164,188,210;
@@ -379,6 +379,19 @@
 
 /* 视觉规范已上提到统一 chip 块（见 panels.css 任务红点章节），
  * 这里仅保留"空 badge 自动隐藏"，避免 stage-select 头部出现空 14px 占位。 */
+/* 地图待战入口与选关任务数共用方向和金色，悬停、选中及战斗据点沿用原语义。 */
+.stage-select-panel.is-runtime :is(.stage-select-frame-toggle,.stage-select-tab).has-task
+:is(.stage-select-frame-toggle-task-badge,.stage-select-tab-task-badge) {
+    color:rgb(var(--ss-task-rgb));
+    background:rgb(var(--ss-header-rgb));
+    border-color:rgba(var(--ss-task-rgb),0.76);
+}
+.stage-select-panel.is-runtime :is(.stage-select-frame-toggle-task-badge,.stage-select-tab-task-badge):not(:empty)::before {
+    content:"»";
+    font:700 13px/1 "Segoe UI",sans-serif;
+    margin-right:2px;
+}
+
 .stage-select-frame-toggle-task-badge:empty,
 .stage-select-tab-task-badge:empty {
     display: none;

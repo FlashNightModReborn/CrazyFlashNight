@@ -1,0 +1,490 @@
+{
+  "schema": "cfn499.cloud-delivery-evidence.v1",
+  "baseline": {
+    "baselineCommit": "035a76f1eab3644a5ba6d23597b2da831c4aff5d",
+    "baselineTree": "6d8340a672eac932eb857c1a27f31bbb678a362f",
+    "consensus": {
+      "schema": "cf7-runtime-release-consensus.v2",
+      "sourceCommitOid": "9ea33af4e9e16ba98a0842d5277d3ce5c71c88a5",
+      "releaseTreeOid": "8912c02d27fb9bc7dc4c9d0ebd0a1efcc7c1a625",
+      "buildIdentityHash": "4C9764D40D4D6F0DF32A4B45AE321852D748BF794D626BD1B3390087147CF20D",
+      "payloadClosureHash": "D1A8C954E10E2A6968EEB50BE927B6A5F51CB077C5C0CA16ABA0B63D5936E5B1"
+    },
+    "artifacts": [
+      {
+        "path": "scripts/asLoader.swf",
+        "bytes": 93838,
+        "sha256": "57e196c712b8f92170af19336325836a1fdd89b7772ffed15fd23ddec3c257f2"
+      },
+      {
+        "path": "scripts/asLoaderShared.swf",
+        "bytes": 3519617,
+        "sha256": "8785daf3d6127740e40877a91a76ecea343cfe8cc3832ea10f7a55150bb5b5d0"
+      },
+      {
+        "path": "scripts/asLoaderLogic.swf",
+        "bytes": 4410316,
+        "sha256": "41709ee7f16808c628c538913f4a7ccd617246117f882068bc391d109655b34b"
+      },
+      {
+        "path": "runtime/CRAZYFLASHER7MercenaryEmpire.Core.dll",
+        "bytes": 7949312,
+        "sha256": "0a304843b126044fbb3fced9043e2bc827a40dcd7f2b30c4d42bd65af0f23077"
+      }
+    ]
+  },
+  "cloud": {
+    "schema": "cfn499.cloud.v1",
+    "baseline": "035a76f1eab3644a5ba6d23597b2da831c4aff5d",
+    "growthRegressionBaseline": "9ea2a04af6b508eedc337e793954f28b1d137cc8",
+    "candidateChecksPassed": true,
+    "checks": [
+      {
+        "name": "schema",
+        "command": [
+          "node",
+          "tools/generate-settings-authority-schema.js",
+          "--check"
+        ],
+        "exitCode": 0,
+        "status": "passed",
+        "error": null,
+        "seconds": 0.165,
+        "log": "schema.log",
+        "logSha256": "ef0b13ea5d1b6cd6c7723373e495ad79ce4276d8541d5ac7236bb7ad2a7e8195"
+      },
+      {
+        "name": "contract-generation",
+        "command": [
+          "node",
+          "tools/cfn499/test-contract-generation.js"
+        ],
+        "exitCode": 0,
+        "status": "passed",
+        "error": null,
+        "seconds": 0.67,
+        "log": "contract-generation.log",
+        "logSha256": "06cabc947b22aa0777ae70f72be01407189fe74424a30015d3d028b1ffe3dbc0"
+      },
+      {
+        "name": "protocol-source",
+        "command": [
+          "node",
+          "tools/cfn499/test-settings-protocol.js",
+          "--json",
+          "<evidence>/protocol-source.json"
+        ],
+        "exitCode": 0,
+        "status": "passed",
+        "error": null,
+        "seconds": 4.378,
+        "log": "protocol-source.log",
+        "logSha256": "c5c238db98a26416e60bd6af707eff6f6c83fda3dfe8d035460b469d4dcc88bf"
+      },
+      {
+        "name": "read-counterexamples",
+        "command": [
+          "node",
+          "tools/cfn499/read-semantics-counterexamples.js",
+          "--baseline",
+          "035a76f1eab3644a5ba6d23597b2da831c4aff5d"
+        ],
+        "exitCode": 0,
+        "status": "passed",
+        "error": null,
+        "seconds": 0.165,
+        "log": "read-counterexamples.log",
+        "logSha256": "04495689e85da62160ba0ed74d3bcc91b2e3feb96b4254a37cb923c15b0ba8d5"
+      },
+      {
+        "name": "settings-web",
+        "command": [
+          "node",
+          "tools/run-settings-panel-harness.js"
+        ],
+        "exitCode": 0,
+        "status": "passed",
+        "error": null,
+        "seconds": 0.165,
+        "log": "settings-web.log",
+        "logSha256": "077baaf23fea6f52bd7dcf4c73770830af7c718f8ad2febfaab2920d3252dc9c"
+      },
+      {
+        "name": "quota-web",
+        "command": [
+          "node",
+          "tools/test-flash-storage-ui.js"
+        ],
+        "exitCode": 0,
+        "status": "passed",
+        "error": null,
+        "seconds": 0.217,
+        "log": "quota-web.log",
+        "logSha256": "466b75a2c1acb9b82c9c960de7f007bf1bd01d514efc06970a11127a82252c06"
+      },
+      {
+        "name": "quota-portable",
+        "command": [
+          "dotnet",
+          "test",
+          "tools/cfn499/Quota.Portable/Quota.Portable.csproj",
+          "-p:RestoreLockedMode=true",
+          "--logger",
+          "console;verbosity=minimal"
+        ],
+        "exitCode": 0,
+        "status": "passed",
+        "error": null,
+        "seconds": 7.72,
+        "log": "quota-portable.log",
+        "logSha256": "77ec852742b29c978744f61833a250150eb84447b909ea85987fde130e8ff7d0"
+      },
+      {
+        "name": "semantics-portable",
+        "command": [
+          "dotnet",
+          "test",
+          "tools/cfn499/Semantics.Portable/Semantics.Portable.csproj",
+          "-p:RestoreLockedMode=true",
+          "--logger",
+          "console;verbosity=minimal"
+        ],
+        "exitCode": 0,
+        "status": "passed",
+        "error": null,
+        "seconds": 19.147,
+        "log": "semantics-portable.log",
+        "logSha256": "74348fef8712c8efdb1ce43550b3244efec1c2b4cba7aa28ceb3731f0ca6d546"
+      },
+      {
+        "name": "asloader_settings_compat",
+        "command": [
+          "python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tools",
+          "-p",
+          "test_asloader_settings_compat.py"
+        ],
+        "exitCode": 0,
+        "status": "passed",
+        "error": null,
+        "seconds": 13.609,
+        "log": "asloader_settings_compat.log",
+        "logSha256": "e8fc68f0075a9aafc77a467cd6fb37fb8a09b5761219c418055d57cc1e5b855f"
+      },
+      {
+        "name": "publish_asloader_incremental",
+        "command": [
+          "python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tools",
+          "-p",
+          "test_publish_asloader_incremental.py"
+        ],
+        "exitCode": 0,
+        "status": "passed",
+        "error": null,
+        "seconds": 0.527,
+        "log": "publish_asloader_incremental.log",
+        "logSha256": "6908ac1c5d36d3484e661e8f2cb8a5be0912f238e91099d000a863b800f66409"
+      },
+      {
+        "name": "488-save-conservation",
+        "command": [
+          "node",
+          "tools/cfn488/save-conservation.js",
+          "--json",
+          "<evidence>/save-conservation.json"
+        ],
+        "exitCode": 0,
+        "status": "passed",
+        "error": null,
+        "seconds": 6.947,
+        "log": "488-save-conservation.log",
+        "logSha256": "ad41d71bbaf99728dba8bfd77e1012c6d0da58c598673cc261f8d896bc0cbffb"
+      },
+      {
+        "name": "488-settings-contract",
+        "command": [
+          "node",
+          "tools/cfn488/settings-contract.js",
+          "--json",
+          "<evidence>/settings-contract.json"
+        ],
+        "exitCode": 0,
+        "status": "passed",
+        "error": null,
+        "seconds": 0.318,
+        "log": "488-settings-contract.log",
+        "logSha256": "5cde9bc0667e4aeaf1711f287d782ec6e9b51f50e9429279142ebf9febbc345a"
+      },
+      {
+        "name": "panel-contract-tests",
+        "command": [
+          "node",
+          "tools/test-panel-contracts.js"
+        ],
+        "exitCode": 0,
+        "status": "passed",
+        "error": null,
+        "seconds": 14.563,
+        "log": "panel-contract-tests.log",
+        "logSha256": "1c7df50c7023cf14c67f28b14d1fd326bf42a153b50d581695d41afeb952c6d3"
+      },
+      {
+        "name": "kshop-recovery",
+        "command": [
+          "node",
+          "tools/test-kshop-recovery.js"
+        ],
+        "exitCode": 0,
+        "status": "passed",
+        "error": null,
+        "seconds": 0.218,
+        "log": "kshop-recovery.log",
+        "logSha256": "3eaba4de605c3085a45dd89361ecbc1bb3235c6ab482e424b396fb22f0517567"
+      },
+      {
+        "name": "diff-check",
+        "command": [
+          "git",
+          "diff",
+          "--check",
+          "035a76f1eab3644a5ba6d23597b2da831c4aff5d"
+        ],
+        "exitCode": 0,
+        "status": "passed",
+        "error": null,
+        "seconds": 0.267,
+        "log": "diff-check.log",
+        "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "changed-as2-single-bom",
+        "status": "passed",
+        "badFiles": []
+      }
+    ],
+    "notProven": [
+      "CS6/AVM1",
+      "WebView2/native socket lifecycle",
+      "Windows file sharing",
+      "real SOL restart durability",
+      "compiled candidate compatibility",
+      "promotion"
+    ]
+  },
+  "sourceHashes": {
+    "agentsDoc/as2-web-panel-migration.md": "6e94f61ad3ebb2b1ba6093ee38bd4df2f3fdab120eea0ca62509fd61ab6b8486",
+    "agentsDoc/testing-details.md": "3110bbe9b4873bc93bdb03ebf3f432f1adc00e709b23ea771645d8373846b309",
+    "config/build/runtime-inputs.v2.json": "ce7425a91385454735b9f91a2cd702ef20fd89d63f487f83a0c2ea3e001842aa",
+    "launcher/contracts/settings-authority.v2.json": "66f5f56b87058288c8ea85b0f3fadee72e53a16cbfaec3b54833cea18844a753",
+    "launcher/src/Config/FlashLocalStorageSettings.cs": "d9f5c25d5dee02ed73b48b7645f0544ca60056ebb3bc97197c4ded0c19d74ef5",
+    "launcher/src/Diagnostic/StartupFailureReporter.cs": "5c132c8d71340eb9f7ba03e44a4ff71b600a87076319990b07575bd07fd615eb",
+    "launcher/src/Guardian/BootstrapMessageHandler.cs": "8057dc341ee93099eead324dbb5975c3887836286ea4bf4d105c44654acb6970",
+    "launcher/src/Guardian/GameLaunchFlow.FlashStorage.cs": "e9dcfc3b45075bd857c3c97bc191b9578fa46fcc5fb7c05ea1dca0bdf674aaaf",
+    "launcher/src/Guardian/GameLaunchFlow.SettingsRecovery.cs": "701646ca303c61bb5c7b578c13f89948b12cda694a8954d8551a5158cb2d4d6b",
+    "launcher/src/Guardian/GameLaunchFlow.cs": "fb68526fc7d85dc73e5844a21a357e741b494b2f1e39f248f83ede4289fabd02",
+    "launcher/src/Guardian/Handlers/FlashStorageCommandHandler.cs": "c0eaf1105d1a404cbfd31330cda29fa22bb50dbe2e82a6e7c5f934c48d356c5e",
+    "launcher/src/Save/SettingsCanonical.Schema.cs": "ff9294405d35d9a84eb85473e52bb521b16612033e6f28f844f38a6248a8dbfc",
+    "launcher/src/Save/SettingsCanonical.cs": "a3074ab42878f935a802022dfa7b776d63101a9bd64114929d999e63147c9079",
+    "launcher/src/Save/SettingsRecoveryGate.cs": "b76f542c2e00879c5b4cdd6d5c533dce967856e7036041151c0601dadd89f038",
+    "launcher/src/Tasks/SettingsTask.Authority.cs": "ce5d892c8c9b510400cbc6795de779234d22bed53ef4bdd8fabe212ff61d73e7",
+    "launcher/src/Tasks/SettingsTask.cs": "dc36b160eb4524123eb26961546416f5070c19ed1682d33413c115a720cbf8d3",
+    "launcher/src/Tasks/SettingsV2Response.cs": "b1dbc826ae2b44583afa38ba5b612ed202d0d5d0608e134ae9fdb0b2a5d4f4aa",
+    "launcher/tests/Guardian/FlashLocalStorageSettingsTests.cs": "dd871806e5e54b4242edb5a902d4716ca0eb10910e7c9ddb8bc9df902aa56b51",
+    "launcher/tests/Guardian/GameLaunchFlowFlashStorageTests.cs": "ddf7d9c5f2229dfe04ecf35a7fcf3b6464436f3e5a5dd08f6f9fe1fc79b56cdb",
+    "launcher/tests/Guardian/GameLaunchFlowSocketGenerationTests.cs": "ca3b45d9928843ab320e946e36702babc8e88c6e511b25fa723c881ad8747533",
+    "launcher/tests/Save/SettingsCanonicalTests.cs": "152370cf9bc6445e694ded73f5786f3f24f9c42d0f39a33071a2eb96bcb24518",
+    "launcher/tests/Tasks/SettingsAuthorityTaskTests.cs": "2304608cf48514712da5d90fb698d142b12588910df1d01fa4c6dce037c9c407",
+    "launcher/tests/Tasks/SettingsV2ResponseTests.cs": "e14a3bebebba4d77f13d7a633d9a2107fbc92278a32f9f5945f3187d212d2b29",
+    "launcher/web/bootstrap-main.js": "5121751e5f0ca266395f6afda6cdb216b0fd36b1db3e77f7a19148ffd144959e",
+    "launcher/web/modules/display.js": "d20bf96e002837e49f4f30006b9758eae560ffa0a31e1cec34280f7a85bbec21",
+    "launcher/web/modules/player-feedback-copy.js": "7416e0f9c137f871cd1cc13b0065271cdfd5a73ece733498e5f41589c811996b",
+    "launcher/web/modules/settings-panel.js": "614f447a51a556a320acc9d02bca114369e7928d565a46632817df3bb67e9bee",
+    "launcher/web/modules/settings-runtime.js": "f473512ef49df017781887a4e8fd90654bab965b890f7cd69b787769be9ee833",
+    "scripts/asLoader.settings-compat.json": "6a55f255814aa1588c41249e8f6b2ad26d988978dcd79bfb8aee1726634047eb",
+    "scripts/publish-asloader-modules.ps1": "bd15b8213109c2924c31f427fa98cf28f2842a3797a434208a67e4086d44ac74",
+    "scripts/类定义/org/flashNight/arki/item/CharacterBuildProductionLifecycleTest.as": "0a3d72ec3029122952ef6159ebc3295de6dabc32e3a7d734bb27266cc455d5c3",
+    "scripts/类定义/org/flashNight/arki/item/CharacterBuildServiceTest.as": "c0f70da2380d8ddf0dc8cbd62189690286c9ec1300b162dde9f496af5daccbb4",
+    "scripts/类定义/org/flashNight/arki/item/RewardStashServiceTest.as": "04f8dc11b6b286cf8fad6ea8bbba45c8ed1d5e3674a24e35cab6e7557542496a",
+    "scripts/类定义/org/flashNight/arki/ui/GameSettingsPanelService.as": "bb6cb733a3b84fbe9c1eb03aff393b2a3e650590517b4979eafae5c7386aa086",
+    "scripts/类定义/org/flashNight/arki/ui/GameSettingsPanelServiceTest.as": "c69adf68356cdfb078733be2c2f5f1e0c55bee0e22519e21d0404b3526ad27ce",
+    "scripts/类定义/org/flashNight/arki/ui/GaragePurchasePanelServiceTest.as": "d7ff21b63fcf937b48da685a1ddd8b4ec992a4fd66631de83cc08bb49566260b",
+    "scripts/类定义/org/flashNight/arki/ui/GymTrainingPanelServiceTest.as": "c9b77987c6b44a3c1289536b9602fd9ba14ce9c7697664d431437623c71d88f7",
+    "scripts/类定义/org/flashNight/neur/Server/SaveManager.as": "c6646d0ff7b5dd073c1a1f376a3a32f1d8cceb472dae9bfd57b3ed410597725c",
+    "scripts/类定义/org/flashNight/neur/Server/SettingsAuthority.as": "ca30adc264c342160982391d3678f8e3b06bc7661e143df94d578f5e22fd1e1c",
+    "scripts/类定义/org/flashNight/neur/Server/SettingsCanonical.as": "bc646dbefc792e4951f5852a12bdd9bfa5c6f0c121d9cd5860a8aacf4f60d5ee",
+    "scripts/类定义/org/flashNight/neur/Server/SettingsCanonicalSchema.as": "4df2e38818f2375478f82c778d79d5a154f9fdd222725d8ea94796a4b0203a47",
+    "scripts/类定义/org/flashNight/neur/Server/test/LegacySettingsAdmissionFixture.as": "0551e630c1ccc45ad42694d4248a099c8eb8c9c944555a05bd3f9d636dff6bfa",
+    "scripts/类定义/org/flashNight/neur/Server/test/SaveManagerTest.as": "d67ced359548b77c8a95e282dbba9eb58359d4b18b91487db26f035e2b3a50ec",
+    "scripts/类定义/org/flashNight/neur/Server/test/SettingsAuthorityComponentTest.as": "0427998aef3431ec7e83caa5caadced587e72ef118a578937d700b2ee5023875",
+    "scripts/通信/通信_fs_bootstrap.as": "dbb25f20812496365f8d39fc0b379e7013350aeeae6055c3added9b997b7bb68",
+    "tools/asloader_settings_compat.py": "09a85f14f74105b4efd8c704843d84ba247bdbe0a43d55fcac31b290b2f19c3c",
+    "tools/assert-settings-compat.cs": "5ee0b2fda8c899e04e2549bd554ba240e9ef616aa7e1157b65dab6f8dc9dd537",
+    "tools/cf7-packer/pack.config.yaml": "dadfdf6e10cd91d3ecc7d365d76b3292e56fa73b5f53e1e490d8bb3f4de8cd16",
+    "tools/cf7-packer/packages/core/src/packer.ts": "5a0d5a50c70217e033d8a8db72f3adfa8030f36620a147d22fe6a0d308789bc0",
+    "tools/cf7-packer/packages/core/tests/windows-daily-package.test.ts": "059dbc7d3f4cbccded05729d77d6b53dddee15d7ae4e47a937b8094524006c39",
+    "tools/cf7-packer/scripts/audit-runtime-closure.mjs": "a2c9444e0512f9de784c871925a7b139fb61f061a5e868bfaefc2dbe428067d2",
+    "tools/cf7-packer/sfx/build-windows-zip.ps1": "a82a2b23e869da111624449870833a5bc93a04e21eac325dfa274be07a614bdd",
+    "tools/cfn499/Quota.Portable/.gitignore": "e17bdc605430ed4b6f05d0e3fa5dd8eb5230f3e9ac03f15a26a8fa14f76e0a59",
+    "tools/cfn499/Quota.Portable/Directory.Packages.props": "be54c1b49b1d2b0fa2d2c4f2842cd3fc7dbdb88d308e41773724a44899022ae8",
+    "tools/cfn499/Quota.Portable/PlatformStubs.cs": "f8adc7e7f76694175879ef0f5a03c0571da319558cfc586c837c5cbc0073e73d",
+    "tools/cfn499/Quota.Portable/Quota.Portable.csproj": "e8b26c02f9768e87cd59bab231183e4dba76d398de443c797ef5562f8c774f25",
+    "tools/cfn499/Quota.Portable/packages.lock.json": "39f6cd043c9ba565cae56fb918382dea86a01a3854aae25888716f73b267c1fb",
+    "tools/cfn499/Semantics.Portable/.gitignore": "e17bdc605430ed4b6f05d0e3fa5dd8eb5230f3e9ac03f15a26a8fa14f76e0a59",
+    "tools/cfn499/Semantics.Portable/Directory.Packages.props": "be54c1b49b1d2b0fa2d2c4f2842cd3fc7dbdb88d308e41773724a44899022ae8",
+    "tools/cfn499/Semantics.Portable/PlatformSurfaces.cs": "c8cb6d81e7de0ac57d8456dead71733bcca9e325134fc357fc07390dd5c85d70",
+    "tools/cfn499/Semantics.Portable/README.md": "4cfdf72e54ef178c3956c9a2c1922ac3bea451ad4f170b01d3e799379bababb4",
+    "tools/cfn499/Semantics.Portable/Semantics.Portable.csproj": "2c9a2ae4591f098252536bac2703a9b021aa4716a9e08b4e2a7f98ba15061681",
+    "tools/cfn499/Semantics.Portable/packages.lock.json": "39f6cd043c9ba565cae56fb918382dea86a01a3854aae25888716f73b267c1fb",
+    "tools/cfn499/read-semantics-counterexamples.js": "ca5ed94cd8ff5c6a6123f7379ace0842b7547ba3b0467319c0e70e3eb84b08dd",
+    "tools/cfn499/run-cloud.py": "0e45b70be6b783e735a73241b10399b00421208c615a7708c34cf41de7ed100f",
+    "tools/cfn499/run-native.ps1": "0da3fefc14ad70cf5c9bc74c7c462dfaf9eec1b4af30a7d82e0fe94cdb7a1351",
+    "tools/cfn499/test-contract-generation.js": "3a284971291c8521696b6cceb11597e18147a06aae73cca7b7e1ffe8363bb3bf",
+    "tools/cfn499/test-settings-protocol.js": "89e1f9c64a5ac4f0547b7aa53142699c51dea86bff19b910f46433dbae2f48a3",
+    "tools/classify-runtime-release-state.ps1": "5247633dcbd51a883b554df96ff018d8019b9e2e0a8eb25234f20dec3d6829c2",
+    "tools/generate-settings-authority-schema.js": "e9ae64f25d1ec791cb62994d287355251f2d691a24667f9eacf99136e09aa911",
+    "tools/prepare-settings-sol-fixture.js": "c27daccf9403a9fcd37a37e7f66f046d0863ac9ea8e0fffae3bd40e9091c208a",
+    "tools/promote-runtime-bundle.ps1": "a80b84eb405888d7143f5ecc1e2491383c7087d600a8247449410ba810ba3dc3",
+    "tools/publish_asloader_incremental.py": "07c6832c39d27aa447dfc0c35e07a66f5e24ae69957aa11625abb67ca8a545ba",
+    "tools/run-settings-panel-harness.js": "bc93eb115c553248b80a8b45dc09202ea41b81a61476d4e8d390a4e0c49cc707",
+    "tools/test-flash-storage-ui.js": "54a61802f667e4e9b72d12cfe7f9186ff3ac8b9f52f7e1699131a00db064074a",
+    "tools/test-runtime-release-consensus-v2.ps1": "287cc24d1bb083b02da95db5b88171fb0cd7c00fd438a2f32175ccf98eeade53",
+    "tools/test-runtime-release-state.ps1": "951fd63fa8a346e95fbc5fc29b9a737f9af18ef945fa20b50fdfad6123a43cff",
+    "tools/test_asloader_settings_compat.py": "18ba8af0ff739eba081c683798cf1294f4995b4bc9df76a63c619e12d52255d3",
+    "tools/test_publish_asloader_incremental.py": "67fdb2ea31a0091ad6d07ace447a494e5cce8a9726354349a01477ce6551c077",
+    "tools/validate-launcher-release-policy.ps1": "212b45508c75427a4e261dc8345f89ced48a56e6d53ba93ce5f6dd33755de8dd"
+  },
+  "readOnlyPlayerSol": {
+    "reader": "direct-linked production FlashLocalStorageSettings.TryReadSolSamples",
+    "readOnly": true,
+    "reports": [
+      {
+        "role": "local",
+        "byteLength": 209,
+        "declaredBodyLength": 203,
+        "internalName": "local/settings",
+        "parsed": true,
+        "error": null,
+        "propertyCount": 11,
+        "quotaField": "klimit",
+        "quotaKb": -2,
+        "domains": null,
+        "sha256": "62d101413b9bcb115af48b802592d40b5a634731c86b8adca74a9efee2e8a82f",
+        "originalUnchanged": true
+      },
+      {
+        "role": "global",
+        "byteLength": 443,
+        "declaredBodyLength": 437,
+        "internalName": "settings",
+        "parsed": true,
+        "error": null,
+        "propertyCount": 17,
+        "quotaField": "defaultklimit",
+        "quotaKb": 100,
+        "domains": {
+          "amfType": 3,
+          "rawBytes": 13,
+          "memberCount": 1,
+          "entries": [
+            {
+              "keyShape": "local",
+              "amfType": 1,
+              "valueBytes": 2
+            }
+          ]
+        },
+        "sha256": "e28ca5f53459849a717f720ee81e403cf3e1361b13096d8bdd3905f4f72a610e",
+        "originalUnchanged": true
+      }
+    ]
+  },
+  "releaseAdmission": {
+    "pythonTests": 22,
+    "packerTests": 24,
+    "windowsDailyPackageSkipped": 36,
+    "cost": {
+      "scope": "One actual managed PE + synthetic SWF/CS6 evidence fixture; compiled inspector cache reused. Not a native CS6 or Windows performance measurement.",
+      "artifactGate": {
+        "wallSeconds": 0.4015,
+        "exitCode": 0,
+        "coreFiles": 1,
+        "coreBytes": 6656,
+        "swfFiles": 3,
+        "swfBytes": 99,
+        "webFiles": 5,
+        "webBytes": 230,
+        "coreSwfWebTotalBytes": 6985,
+        "receiptBytes": 3055,
+        "stdout": "[SettingsCompatibility] OK actual Core + three SWFs + original CS6 input/log evidence + Web consumers=5; coreSha256=02d9794d189d5586c48f82fa6a58c6a6746079c89dc4be4ec5ecf1a3d83a796c evidenceSha256=21fa35ae4776b541bea8aa9b2369bd20e858f2d1204f766086736f74a7a95a8e"
+      },
+      "sourceAhead": [
+        {
+          "settingsChanged": false,
+          "exitCode": 0,
+          "wallSecondsIncludingPwshStartup": 0.4805,
+          "payloadReads": 0,
+          "verifierCount": 0,
+          "measurementScope": "Extracted exact production source-ahead branch only; full Windows classifier fixture remains native-pending. Branch contains diff-array/Where-Object/Write-Host and no file read API.",
+          "stdout": "[RuntimeReleaseState] OK state=source-ahead mode=Audit manifest=unread deploymentChanged=false base=fixture-base head=fixture-head verifierCount=0"
+        },
+        {
+          "settingsChanged": true,
+          "exitCode": 0,
+          "wallSecondsIncludingPwshStartup": 0.4494,
+          "payloadReads": 0,
+          "verifierCount": 0,
+          "measurementScope": "Extracted exact production source-ahead branch only; full Windows classifier fixture remains native-pending. Branch contains diff-array/Where-Object/Write-Host and no file read API.",
+          "stdout": "[RuntimeReleaseState] OK state=source-ahead mode=Audit manifest=unread deploymentChanged=false base=fixture-base head=fixture-head verifierCount=0\n[RuntimeReleaseState] protocolCompat=pending_promotion artifactChecks=deferred_to_release"
+        }
+      ]
+    },
+    "actualFrozenCoreNegative": {
+      "frozenCommit": "035a76f1eab3644a5ba6d23597b2da831c4aff5d",
+      "baselineCoreSha256": "0a304843b126044fbb3fced9043e2bc827a40dcd7f2b30c4d42bd65af0f23077",
+      "scope": "Actual frozen Core PE against current generated contract; other artifacts are explicit synthetic admission fixtures, not native Flash evidence.",
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "[SettingsCompatibility] FAIL protocol_mismatch: actual Core, compiled SWF evidence and frozen source disagree on Protocol\n"
+    },
+    "actualManagedCorePositive": {
+      "scope": "Actual full production project Core from cloud cross build; MetadataReader only, not execution or release provenance. Other SWFs and receipt are explicit synthetic fixtures, not native CS6 evidence.",
+      "coreSha256": "367b96344956f5b32aee0380ba32d0978ad5139983d6ecc234407ca2bf13a9b8",
+      "coreBytes": 7954432,
+      "exitCode": 0,
+      "wallSeconds": 3.8578,
+      "stdout": "[SettingsCompatibility] OK actual Core + three SWFs + frozen publisher provenance receipt + Web consumers=5; coreSha256=367b96344956f5b32aee0380ba32d0978ad5139983d6ecc234407ca2bf13a9b8 evidenceSha256=21fa35ae4776b541bea8aa9b2369bd20e858f2d1204f766086736f74a7a95a8e\n",
+      "stderr": "Warning: Compiler server returned unexpected response: CannotConnectResponse\n"
+    }
+  },
+  "crossCompile": {
+    "production": {
+      "errors": 0,
+      "warnings": 49,
+      "logSha256": "185f24376b579b84faf16d1bf1a6d85f11ee928626773f31a7bc70c708341d68"
+    },
+    "allTestSources": {
+      "errors": 0,
+      "warnings": 158,
+      "logSha256": "af287937160e578a6ed3ab2cbb4000bd7274d6837a77002639c4c7d01de44f7a"
+    },
+    "boundary": "Linux SDK Windows-target compile; no Windows tests executed, no native candidate or publication"
+  },
+  "knownUnrelatedFailure": {
+    "gate": "lint-player-feedback-copy",
+    "path": "launcher/web/modules/arena/arena-custom-editor.js",
+    "line": 1487,
+    "baselineSame": true,
+    "count": 1
+  },
+  "native": "not_run; see NATIVE_HANDOFF.md",
+  "privacy": "No raw player SOL, device preferences, malicious issue content or credentials in this report."
+}

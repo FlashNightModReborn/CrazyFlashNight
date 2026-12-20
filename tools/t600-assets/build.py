@@ -32,10 +32,13 @@ def module(name, path):
 native = module("t600_native", ROOT / "tools/cf6-zombie-assets/build.py")
 vector = module("t600_vector", ROOT / "tools/tesla-map-assets/native_vector/svg_to_xfl_legacy.py")
 mouse_guard = module("t600_mouse_guard", ROOT / "scripts/tools/xfl/legacy_mouse.py")
+g36 = module("t600_g36", ROOT / "tools/t600-assets/g36_aim.py")
+dual_aim = module("t600_dual_aim", ROOT / "tools/t600-assets/dual_aim.py")
 
 
 def item_id(name):
-    return "6cfd0600-" + sha256(name.encode("utf-8")).hexdigest()[:8]
+    value = int(sha256(name.encode("utf-8")).hexdigest()[:8], 16) & 0x7FFFFFFF
+    return f"6cfd0600-{value or 1:08x}"
 
 
 def linkage(tier, half=False):
@@ -50,6 +53,35 @@ def donor(name):
 @cache
 def children(name):
     return tuple(sorted({node.get("libraryItemName") for node in donor(name).iter(N + "DOMSymbolInstance")}))
+
+
+def stabilize_nameplate(actor, severed):
+    """The template unloads the old label once. Keep that same empty instance across pose jumps."""
+    anchors = actor.xpath('.//*[local-name()="DOMSymbolInstance" and @name="人物文字信息"]')
+    if len(anchors) != 2:
+        raise ValueError("Review the full-body nameplate spans")
+    old, dual = anchors
+    frames = old.getparent().getparent().getparent()
+    # Do not flatten an animation or erase future script keys if the donor changes.
+    if ([(f.get("index"), f.get("duration")) for f in frames] != [("0", "130"), ("130", "7"), ("137", "5")]
+            or dual.getparent().getparent() != frames[-1]
+            or any(len(f) != 1 or f[0].tag != N + "elements" for f in frames)
+            or [len(f[0]) for f in frames] != [1, 0, 1]
+            or ET.tostring(old, with_tail=False) != ET.tostring(dual, with_tail=False)):
+        raise ValueError("Review the dual-gun nameplate transition")
+    frames[0].set("duration", "142")
+    frames[0].tail = frames[-1].tail
+    del frames[1:]
+
+    # A fresh clip can be drawn before the first frame's template runs (spawn and severing).
+    # Use the donor's coordinates only. The attached modern nameplate is a separate sibling.
+    lower, = severed.xpath('.//*[local-name()="DOMSymbolInstance" and @name="人物文字信息"]')
+    for anchor in (old, lower):
+        if anchor.find(N + "color") is not None:
+            raise ValueError("Review the legacy nameplate tint")
+        color = ET.SubElement(anchor, N + "color")
+        color.tail, anchor[-2].tail = anchor[-2].tail, anchor.text
+        ET.SubElement(color, N + "Color", alphaMultiplier="0")
 
 
 def encode(root):
@@ -119,6 +151,12 @@ def build():
         else:
             for node in root.iter(N + "DOMSymbolInstance"):
                 node.set("libraryItemName", emit(node.get("libraryItemName"), tier))
+        if name == FULL:
+            # things1 与独立素材库的 XFL 根目录不同，装配时展开同一份动作脚本。
+            include = '#include "../../../tools/t600-assets/Carry.as"'
+            init, = (node for node in root.iter(N + "script") if include in (node.text or ""))
+            carry = (ROOT / "tools/t600-assets/Carry.as").read_text("utf-8-sig")
+            init.text = ET.CDATA(init.text.replace(include, carry.rstrip()))
         if name == "Symbol 395":
             # Both severing branches create a live child. The third death branch is terminal.
             scripts = [s for s in root.iter(N + "script") if HALF in (s.text or "")]
@@ -142,6 +180,13 @@ def build():
         return dest
 
     entries = [emit(name, tier) for tier in range(len(TIERS)) for name in (FULL, HALF)]
+    for tier, skin in enumerate(TIERS):
+        prefix = f"T600/{skin}/"
+        actor = symbols[linkage(tier)]
+        stabilize_nameplate(actor, symbols[linkage(tier, half=True)])
+        pose = g36.STEEL_G36_POSE if tier == 0 else prefix + skin + "-长枪瞄准"
+        g36.install(symbols, actor, native, item_id, pose, prefix + ("G36-" if tier == 0 else "长枪-"))
+        dual_aim.install(symbols, actor, native, item_id)
     bank_url = "flashswf/arts/new/" + ANCHOR + ".swf"
     anchor = native.symbol(ANCHOR, [native.layer("导出", [
         native.frame(script="stop();"),

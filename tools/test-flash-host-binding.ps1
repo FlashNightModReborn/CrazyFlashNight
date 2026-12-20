@@ -41,12 +41,83 @@ try {
         $nested.Dispose()
         $busy = Run-Child @'
 $ErrorActionPreference = 'Stop'
+$env:CF7_FLASH_LOCK_WAIT_SECONDS = '0'
 function python { [IO.File]::WriteAllText((Join-Path $env:CF7_BINDING_TEST_ROOT 'unexpected-generator'),'ran'); throw 'generator ran' }
 try { & (Join-Path $env:CF7_BINDING_TEST_ROOT 'scripts/run-cf6-fixed-projectile-tests.ps1') -SkipCompile; exit 8 }
 catch { if ($_.Exception.Message -like 'HOST_BUSY:*') { exit 0 }; exit 9 }
 '@
         Confirm ($busy -eq 0 -and -not [IO.File]::Exists((Join-Path $fixture 'unexpected-generator'))) 'Losing wrapper reached preparation'
     } finally { $lock.ReleaseMutex(); $lock.Dispose() }
+
+    # Bounded queue test: child 2 waits cleanly for child 1 to release the mutex instead of fail-fast crashing.
+    $queueMutexName = 'Local\CF7_QueueFixture_' + [Guid]::NewGuid().ToString('N')
+    $queueReady = Join-Path $fixture 'queue-holder-ready'
+    $queueDone = Join-Path $fixture 'queue-waiter-done'
+    $holderScript = @"
+`$ErrorActionPreference = 'Stop'
+. '$($scripts)\flash-toolchain\host-binding.ps1'
+`$m = Enter-Cf7HostMutex '$queueMutexName' '$fixture' -WaitSeconds 0
+try {
+    [IO.File]::WriteAllText('$queueReady', 'held')
+    Start-Sleep -Milliseconds 1200
+} finally { `$m.ReleaseMutex(); `$m.Dispose() }
+"@
+    $holderStart = [Diagnostics.ProcessStartInfo]::new()
+    $holderStart.FileName = (Get-Command powershell.exe -CommandType Application).Source
+    $holderStart.Arguments = '-NoProfile -NonInteractive -EncodedCommand ' + [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($holderScript))
+    $holderStart.UseShellExecute = $false
+    $holderStart.CreateNoWindow = $true
+    $holderProc = [Diagnostics.Process]::Start($holderStart)
+    try {
+        $waitReady = [DateTime]::UtcNow.AddSeconds(10)
+        while (-not [IO.File]::Exists($queueReady) -and [DateTime]::UtcNow -lt $waitReady) { Start-Sleep -Milliseconds 50 }
+        Confirm ([IO.File]::Exists($queueReady)) 'Queue holder did not acquire lock in time'
+        $queuedExit = Run-Child @"
+`$ErrorActionPreference = 'Stop'
+. '$($scripts)\flash-toolchain\host-binding.ps1'
+`$m = Enter-Cf7HostMutex '$queueMutexName' '$fixture' -WaitSeconds 10
+try { [IO.File]::WriteAllText('$queueDone', 'acquired') } finally { `$m.ReleaseMutex(); `$m.Dispose() }
+exit 0
+"@
+        Confirm ($queuedExit -eq 0 -and [IO.File]::Exists($queueDone)) 'Queued waiter did not acquire mutex after release'
+    } finally {
+        if (-not $holderProc.HasExited) { [void]$holderProc.WaitForExit(5000) }
+        $holderProc.Dispose()
+    }
+
+    # Global ledger & cross-worktree Sync-Cf7CompileBinding test
+    & {
+        $cmdDir = Join-Path $fixture 'fake-commands'
+        $wtOld = Join-Path $fixture 'wt-old'
+        $wtNew = Join-Path $fixture 'wt-new'
+        foreach ($d in @($cmdDir, (Join-Path $wtOld 'scripts'), (Join-Path $wtNew 'scripts/flash-toolchain'))) {
+            [void][IO.Directory]::CreateDirectory($d)
+        }
+        [IO.File]::Copy((Join-Path $repo 'scripts/flash-toolchain/cf7_compile_loader.jsfl'), (Join-Path $wtNew 'scripts/flash-toolchain/cf7_compile_loader.jsfl'))
+        $fakeLoader = Join-Path $cmdDir 'cf7_compile_loader.jsfl'
+        [IO.File]::Copy((Join-Path $wtNew 'scripts/flash-toolchain/cf7_compile_loader.jsfl'), $fakeLoader)
+        $fakeCfg = Join-Path $cmdDir 'flash_project_path.cfg'
+        $oldUri = 'file:///' + $wtOld.Replace(':','|').Replace('\','/')
+        $newUri = 'file:///' + $wtNew.Replace(':','|').Replace('\','/')
+        [IO.File]::WriteAllText($fakeCfg, $oldUri)
+        $editor = [pscustomobject]@{Id=444;StartTime=[datetime]'2026-10-12T10:00:00Z';SessionId=[Diagnostics.Process]::GetCurrentProcess().SessionId;Path='C:\Flash.exe'}
+        $globalEpoch = Open-Cf7EditorEpoch (Join-Path $wtNew 'scripts') $editor 'C:\Flash.exe' -CommandsDirectory $cmdDir
+        Confirm ([IO.Directory]::Exists((Join-Path $cmdDir ('cf7-hosts\' + $globalEpoch)))) 'Global host ledger directory was not created under Commands/cf7-hosts'
+        function Get-ScheduledTask { param($TaskName,$TaskPath,$ErrorAction); [pscustomobject]@{TaskName='CompileTriggerTask';State='Ready';Principal=@{UserId=[Security.Principal.WindowsIdentity]::GetCurrent().User.Value}} }
+        # Old worktree with unresolved marker must fail-closed
+        $oldGate = Join-Path $wtOld 'scripts/compile_state_uncertain.marker'
+        [IO.File]::WriteAllText($oldGate, 'unresolved')
+        Should-Reject { Sync-Cf7CompileBinding -ProjectRoot $wtNew -CommandsDirectory $cmdDir -LoaderPath $fakeLoader } 'PREVIOUS_WORKTREE_UNRESOLVED'
+        Confirm ([IO.File]::ReadAllText($fakeCfg).Trim() -ceq $oldUri) 'Sync-Cf7CompileBinding overwrote binding despite unresolved marker'
+        [IO.File]::Delete($oldGate)
+        # Idle old worktree switches cleanly
+        $switched = Sync-Cf7CompileBinding -ProjectRoot $wtNew -CommandsDirectory $cmdDir -LoaderPath $fakeLoader
+        Confirm ($switched -and [IO.File]::ReadAllText($fakeCfg).Trim() -ceq $newUri) 'Sync-Cf7CompileBinding failed to switch idle worktree binding'
+        # Deleted old worktree recovers cleanly
+        [IO.File]::WriteAllText($fakeCfg, 'file:///C:/nonexistent-cf7-deleted-worktree')
+        $recovered = Sync-Cf7CompileBinding -ProjectRoot $wtNew -CommandsDirectory $cmdDir -LoaderPath $fakeLoader
+        Confirm ($recovered -and [IO.File]::ReadAllText($fakeCfg).Trim() -ceq $newUri) 'Sync-Cf7CompileBinding failed to recover from deleted worktree binding'
+    }
     $gate = Join-Path $scripts 'compile_state_uncertain.marker'
     [IO.File]::WriteAllText($gate,'prior writer')
     Should-Reject { Enter-Cf7RunnerPreparation $fixture } 'PREPARATION_BLOCKED'

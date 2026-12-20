@@ -95,6 +95,7 @@ internal sealed partial class SessionInputAuthority
     {
         lock(_gate) {
             if(_geometry<long.MaxValue)++_geometry;
+            InvalidateWorldAim();
             foreach(var claim in _pointers.Values.Where(c=>c.Ticket.EndpointId==WorldEndpoint).ToArray())
                 CancelPointer(claim.Ticket,"geometry_changed");
         }
@@ -132,6 +133,7 @@ internal sealed partial class SessionInputAuthority
     private void InvalidatePointers()
     {
         if(_pointerEpoch<long.MaxValue)++_pointerEpoch;
+        InvalidateWorldAim();
         foreach(var claim in _pointers.Values.ToArray())CancelPointer(claim.Ticket,"revoked");
     }
 }

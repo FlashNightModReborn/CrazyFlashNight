@@ -1,25 +1,280 @@
 <?xml version='1.0' encoding='utf-8'?>
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="Codex/大刀机器人/特效/刀光" itemID="6af00000-87622837">
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="Codex/大刀机器人/特效/刀光" itemID="6af00000-87622837">
   <timeline>
-    <DOMTimeline name="刀光" layerDepthEnabled="true">
+    <DOMTimeline name="刀光">
       <layers>
-        <DOMLayer name="图层_1" color="#00FFFF" current="true" isSelected="true">
+        <DOMLayer name="平滑刀光" color="#4FFF4F">
           <frames>
             <DOMFrame index="0" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[stop();]]></script>
+              </Actionscript>
               <elements>
-                <DOMShape>
+                <DOMShape isDrawingObject="true">
                   <fills>
                     <FillStyle index="1">
-                      <SolidColor color="#F63084"/>
-                    </FillStyle>
-                    <FillStyle index="2">
-                      <SolidColor color="#D391B2"/>
+                      <LinearGradient spreadMethod="pad">
+                        <matrix>
+                          <Matrix a="0.00854" b="0.03845" c="-0.03845" d="0.00854" tx="41" ty="30.5"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#242C3A" alpha="0.16"/>
+                        <GradientEntry ratio="0.24" color="#526075" alpha="0.28"/>
+                        <GradientEntry ratio="0.58" color="#242C3A" alpha="0.1"/>
+                        <GradientEntry ratio="1" color="#242C3A" alpha="0"/>
+                      </LinearGradient>
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge fillStyle0="1" edges="!370 111|220 31!220 31[-10 990 1421 1246!1421 1246[929 664 1651 31!1651 31|1475 116!1475 116|1475 31!1475 31|1374 106"/>
-                    <Edge fillStyle0="2" edges="!1374 106|1374 31!1374 31|1290 111!1290 111|1236 31!1236 31|1170 106!1170 106|1103 31!1103 31|1035 96!1035 96|985 31!985 31|885 121!885 121|885 31!885 31|780 106!780 106|714 31!714 31|640 101!640 101|585 31!585 31|490 91!490 91|439 31 !439 31|370 111!50 0[-85 305 145 525!145 525[3 272 50 0"/>
-                    <Edge fillStyle0="2" fillStyle1="1" edges=" !370 111[258 517 853 937!853 937[667 630 701 638!701 638[874 986 1241 1075!1241 1075[845 606 1374 106"/>
+                    <Edge fillStyle0="1" edges="!-140 4[-160 380 0 600[160 820 400 980[640 1140 890 1210[1140 1280 1540 1300[1160 1040 1060 860[960 680 1090 500[1220 320 1440 182[1660 44 1390 19[1120 -6 740 -18[360 -30 -140 4"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="pad">
+                        <matrix>
+                          <Matrix a="0.00854" b="0.0354" c="-0.0354" d="0.00854" tx="43" ty="29"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#9BA8BC" alpha="0.56"/>
+                        <GradientEntry ratio="0.22" color="#9BA8BC" alpha="0.42"/>
+                        <GradientEntry ratio="0.54" color="#526075" alpha="0.22"/>
+                        <GradientEntry ratio="0.84" color="#242C3A" alpha="0.05"/>
+                        <GradientEntry ratio="1" color="#242C3A" alpha="0"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-84 10[-76 350 62 555[200 760 440 910[680 1060 920 1140[1160 1220 1480 1260[1120 960 1040 760[960 560 1080 400[1200 240 1400 140[1600 40 1380 24[1160 8 800 2[440 -4 -84 10"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="pad">
+                        <matrix>
+                          <Matrix a="0.03174" b="0.03113" c="-0.03113" d="0.03174" tx="38" ty="30.5"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#C7D2E3" alpha="0.44"/>
+                        <GradientEntry ratio="1" color="#9BA8BC" alpha="0"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!240 90[294 355 415 519[536 684 723 820[910 955 1280 1120[930 925 757 780[584 636 465 481[346 325 240 90"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="pad">
+                        <matrix>
+                          <Matrix a="0.05066" b="0.00061" c="-0.00061" d="0.05066" tx="35.5" ty="1.5"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#F4F7FC" alpha="0.98"/>
+                        <GradientEntry ratio="0.32" color="#F4F7FC" alpha="0.9"/>
+                        <GradientEntry ratio="0.72" color="#C7D2E3" alpha="0.64"/>
+                        <GradientEntry ratio="1" color="#9BA8BC" alpha="0"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-112 12[160 28 360 30[560 32 799 34[1039 36 1540 38[1042 -44 802 -72[561 -100 360 -92[159 -84 -112 12"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[stop();]]></script>
+              </Actionscript>
+              <elements>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="pad">
+                        <matrix>
+                          <Matrix a="0.00854" b="0.03845" c="-0.03845" d="0.00854" tx="41" ty="30.5"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#041C4F" alpha="0.3"/>
+                        <GradientEntry ratio="0.24" color="#095FD4" alpha="0.52"/>
+                        <GradientEntry ratio="0.58" color="#041C4F" alpha="0.2"/>
+                        <GradientEntry ratio="1" color="#041C4F" alpha="0"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-140 4[-160 380 0 600[160 820 400 980[640 1140 890 1210[1140 1280 1540 1300[1160 1040 1060 860[960 680 1090 500[1220 320 1440 182[1660 44 1390 19[1120 -6 740 -18[360 -30 -140 4"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="pad">
+                        <matrix>
+                          <Matrix a="0.00854" b="0.0354" c="-0.0354" d="0.00854" tx="43" ty="29"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#38E8FF" alpha="0.94"/>
+                        <GradientEntry ratio="0.22" color="#38E8FF" alpha="0.82"/>
+                        <GradientEntry ratio="0.54" color="#095FD4" alpha="0.56"/>
+                        <GradientEntry ratio="0.84" color="#041C4F" alpha="0.16"/>
+                        <GradientEntry ratio="1" color="#041C4F" alpha="0"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-84 10[-76 350 62 555[200 760 440 910[680 1060 920 1140[1160 1220 1480 1260[1120 960 1040 760[960 560 1080 400[1200 240 1400 140[1600 40 1380 24[1160 8 800 2[440 -4 -84 10"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="pad">
+                        <matrix>
+                          <Matrix a="0.03174" b="0.03113" c="-0.03113" d="0.03174" tx="37" ty="30.5"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#F6FFFF" alpha="0.74"/>
+                        <GradientEntry ratio="0.4" color="#A8FAFF" alpha="0.54"/>
+                        <GradientEntry ratio="0.8" color="#38E8FF" alpha="0.2"/>
+                        <GradientEntry ratio="1" color="#38E8FF" alpha="0"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!220 90[265 360 387 525[508 691 688 825[867 960 1260 1120[893 920 732 775[572 629 453 475[335 320 220 90"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="pad">
+                        <matrix>
+                          <Matrix a="0.02441" b="0.02808" c="-0.02808" d="0.02441" tx="15" ty="24"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#F6FFFF" alpha="0.96"/>
+                        <GradientEntry ratio="0.3" color="#A8FAFF" alpha="0.8"/>
+                        <GradientEntry ratio="0.7" color="#38E8FF" alpha="0.32"/>
+                        <GradientEntry ratio="1" color="#38E8FF" alpha="0"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-96 14[-59 246 22 379[102 511 227 630[353 750 700 940[384 708 280 580[175 452 104 329[33 206 -96 14"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="pad">
+                        <matrix>
+                          <Matrix a="0.05066" b="0.00061" c="-0.00061" d="0.05066" tx="35.5" ty="1.5"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#F6FFFF" alpha="0.98"/>
+                        <GradientEntry ratio="0.32" color="#F6FFFF" alpha="0.9"/>
+                        <GradientEntry ratio="0.72" color="#A8FAFF" alpha="0.64"/>
+                        <GradientEntry ratio="1" color="#38E8FF" alpha="0"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-112 12[160 28 360 30[560 32 799 34[1039 36 1540 38[1042 -44 802 -72[561 -100 360 -92[159 -84 -112 12"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="2" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[stop();]]></script>
+              </Actionscript>
+              <elements>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="pad">
+                        <matrix>
+                          <Matrix a="0.00854" b="0.03845" c="-0.03845" d="0.00854" tx="41" ty="30.5"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#6E0420" alpha="0.42"/>
+                        <GradientEntry ratio="0.24" color="#A80624" alpha="0.52"/>
+                        <GradientEntry ratio="0.58" color="#6E0420" alpha="0.2"/>
+                        <GradientEntry ratio="1" color="#6E0420" alpha="0"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-140 4[-160 380 0 600[160 820 400 980[640 1140 890 1210[1140 1280 1540 1300[1160 1040 1060 860[960 680 1090 500[1220 320 1440 182[1660 44 1390 19[1120 -6 740 -18[360 -30 -140 4"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="pad">
+                        <matrix>
+                          <Matrix a="0.00854" b="0.0354" c="-0.0354" d="0.00854" tx="43" ty="29"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#FF1C3A" alpha="0.94"/>
+                        <GradientEntry ratio="0.22" color="#FF1C3A" alpha="0.82"/>
+                        <GradientEntry ratio="0.54" color="#A80624" alpha="0.56"/>
+                        <GradientEntry ratio="0.84" color="#6E0420" alpha="0.16"/>
+                        <GradientEntry ratio="1" color="#6E0420" alpha="0"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-84 10[-76 350 62 555[200 760 440 910[680 1060 920 1140[1160 1220 1480 1260[1120 960 1040 760[960 560 1080 400[1200 240 1400 140[1600 40 1380 24[1160 8 800 2[440 -4 -84 10"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="pad">
+                        <matrix>
+                          <Matrix a="0.03174" b="0.03113" c="-0.03113" d="0.03174" tx="37" ty="30.5"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#FFF9EE" alpha="0.74"/>
+                        <GradientEntry ratio="0.4" color="#FF8E42" alpha="0.54"/>
+                        <GradientEntry ratio="0.8" color="#FF1C3A" alpha="0.2"/>
+                        <GradientEntry ratio="1" color="#FF1C3A" alpha="0"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!220 90[265 360 387 525[508 691 688 825[867 960 1260 1120[893 920 732 775[572 629 453 475[335 320 220 90"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="pad">
+                        <matrix>
+                          <Matrix a="0.02441" b="0.02808" c="-0.02808" d="0.02441" tx="15" ty="24"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#FFF9EE" alpha="0.96"/>
+                        <GradientEntry ratio="0.3" color="#FFD870" alpha="0.8"/>
+                        <GradientEntry ratio="0.7" color="#FF1C3A" alpha="0.32"/>
+                        <GradientEntry ratio="1" color="#FF1C3A" alpha="0"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-96 14[-59 246 22 379[102 511 227 630[353 750 700 940[384 708 280 580[175 452 104 329[33 206 -96 14"/>
+                  </edges>
+                </DOMShape>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="pad">
+                        <matrix>
+                          <Matrix a="0.05066" b="0.00061" c="-0.00061" d="0.05066" tx="35.5" ty="1.5"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#FFF9EE" alpha="0.98"/>
+                        <GradientEntry ratio="0.32" color="#FFF9EE" alpha="0.9"/>
+                        <GradientEntry ratio="0.72" color="#FFD870" alpha="0.64"/>
+                        <GradientEntry ratio="1" color="#FF1C3A" alpha="0"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle0="1" edges="!-112 12[160 28 360 30[560 32 799 34[1039 36 1540 38[1042 -44 802 -72[561 -100 360 -92[159 -84 -112 12"/>
                   </edges>
                 </DOMShape>
               </elements>

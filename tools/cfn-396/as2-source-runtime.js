@@ -21,7 +21,7 @@ function createRuntime(options={}) {
   const allocation = Object.create(null), sources = [], logs = [];
   const context = vm.createContext({trace: line => logs.push(String(line)), _global: {ASSetPropFlags(){}},
     _root: {帧计时器: {当前帧数:0}, server:{gameFrame:0,gameFrameAdvanced:false}},
-    __allocation: allocation, Math, isNaN, isFinite, Infinity, NaN});
+    __allocation: allocation, __as2Types: Object.create(null), Math, isNaN, isFinite, Infinity, NaN});
   // Only the Flash property-installation primitive and event observation port
   // are adapters. All Buff manager, lifetime and arithmetic code is source.
   vm.runInContext(`
@@ -46,15 +46,16 @@ function createRuntime(options={}) {
   function load(relative) {
     const file=path.resolve(ROOT,relative);
     const bytes=options.sourceRef?cp.execFileSync('git',['show',options.sourceRef+':'+relative],{cwd:ROOT}):fs.readFileSync(file);
-    const source=bytes.toString('utf8').replace(/^\uFEFF/,'');
+    const decoded=bytes.toString('utf8').replace(/^\uFEFF/,'');
+    const source=options.transformSource?options.transformSource(decoded,relative):decoded;
     const clean=maskComments(source);
     const signature=/\bclass\s+([\w.]+)(?:\s+extends\s+([\w.]+))?/.exec(clean);
     if(!signature) throw Error('Missing AS2 class declaration: '+relative);
     const full=signature[1], name=full.split('.').at(-1), base=signature[2]&&signature[2].split('.').at(-1);
-    const methods=[], fields=[], re=/(?:(?:public|private)\s+)?(static\s+)?function\s+(\w+)\s*\(/g;
+    const methods=[], fields=[], re=/(?:(?:public|private)\s+)?(static\s+)?function\s+([\w\u0080-\uffff]+)\s*\(/g;
     let row;
     while((row=re.exec(clean))) {
-      const normalized=source.slice(row.index).replace(/^(?:(?:public|private)\s+)?(?:static\s+)?function\s+\w+\s*\(/,'member=function(');
+      const normalized=source.slice(row.index).replace(/^(?:(?:public|private)\s+)?(?:static\s+)?function\s+[\w\u0080-\uffff]+\s*\(/,'member=function(');
       const body=functionBody(normalized,'member');
       methods.push({name:row[2],static:!!row[1],body});
       re.lastIndex=row.index+normalized.indexOf(body)+body.length-(normalized.length-source.slice(row.index).length);
@@ -68,20 +69,21 @@ function createRuntime(options={}) {
         for(;d&&end<fieldText.length;end++){if(fieldText[end]==='{')d++;else if(fieldText[end]==='}')d--;}
         fieldText=fieldText.slice(0,match.index)+fieldText.slice(match.index,end).replace(/[^\r\n]/g,' ')+fieldText.slice(end);}
     }
-    for(const f of fieldText.matchAll(/(?:public|private)\s+(static\s+)?var\s+([\w\u0080-\uffff]+)\s*:\s*[\w.]+\s*(?:=\s*([^;]+))?;/g))
+    for(const f of fieldText.matchAll(/(?:(?:public|private)\s+)?(static\s+)?var\s+([\w\u0080-\uffff]+)\s*:\s*[\w.]+\s*(?:=\s*([^;]+))?;/g))
       fields.push({name:f[2],static:!!f[1],initial:f[3]||'undefined'});
     const foundTypes=[];
-    for(const match of clean.matchAll(/\bvar\s+[\w\u0080-\uffff]+\s*:\s*([A-Z]\w*)|\)\s*:\s*([A-Z]\w*)\s*\{/g))foundTypes.push(match[1]||match[2]);
-    for(const match of clean.matchAll(/\bfunction\s*(?:\w+\s*)?\(([^)]*)\)/g))
-      for(const annotation of match[1].matchAll(/:\s*([A-Za-z_]\w*)/g))foundTypes.push(annotation[1]);
+    for(const match of clean.matchAll(/\bvar\s+[\w\u0080-\uffff]+\s*:\s*([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)|\)\s*:\s*([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)\s*\{/g))foundTypes.push(match[1]||match[2]);
+    for(const match of clean.matchAll(/\bfunction\s*(?:[\w\u0080-\uffff]+\s*)?\(([^)]*)\)/g))
+      for(const annotation of match[1].matchAll(/:\s*([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)/g))foundTypes.push(annotation[1]);
+    for(const match of clean.matchAll(/\bcatch\s*\(\s*[\w\u0080-\uffff]+\s*:\s*([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)/g))foundTypes.push(match[1]);
     const extraTypes=[...new Set(foundTypes)];
     const staticNames=[...fields.filter(f=>f.static).map(f=>f.name),...methods.filter(m=>m.static).map(m=>m.name)];
     const instanceNames=[...fields.filter(f=>!f.static).map(f=>f.name),...methods.filter(m=>!m.static).map(m=>m.name),
       ...(base?context[base].__instanceNames:[]),...Object.getOwnPropertyNames(Object.prototype)];
     function body(method) {
       let result=eraseTypes(method.body,extraTypes);
-      if(base) result=result.replace(/\bsuper\s*\(/g,base+'.__initialize.call(this,')
-        .replace(/\bsuper\.([A-Za-z_]\w*)\s*\(/g,base+'.prototype.$1.call(this,')
+      if(base) result=result.replace(/\bsuper\s*\(/g,'__as2Types.'+base+'.__initialize.call(this,')
+        .replace(/\bsuper\.([A-Za-z_]\w*)\s*\(/g,'__as2Types.'+base+'.prototype.$1.call(this,')
         .replace(/\.call\(this,\s*\)/g,'.call(this)');
       const open=result.indexOf('{');
       // AS2 locals/parameters outrank implicit class members. A raw JS `with`
@@ -116,10 +118,11 @@ function createRuntime(options={}) {
     for(const method of methods.filter(m=>m.name!==name))code+=name+(method.static?'.':'.prototype.')+method.name+'='+body(method)+';\n';
     const ctor=methods.find(m=>m.name===name), init=fields.filter(f=>!f.static).map(f=>'this.'+f.name+'='+f.initial+';').join('\n');
     const ctorBody=ctor?body(ctor):'function(){'+(base?base+'.__initialize.call(this);':'')+'}';
-    code+=name+'.__initialize='+ctorBody.replace('{','{'+init)+';\n';
+    code+=name+'.__initialize='+ctorBody.replace('{','{with('+name+'MemberScope){'+init+'}')+';\n';
     for(const field of fields.filter(f=>f.static))code+=name+'.'+field.name+'=(function(){with('+name+'MemberScope){return '+field.initial+';}})();\n';
     vm.runInContext(code,context,{filename:relative});
     context[name].__instanceNames=instanceNames;
+    context.__as2Types[name]=context[name];
     setPackage(full,context[name]);
     sources.push({path:relative,sha256:crypto.createHash('sha256').update(bytes).digest('hex'),methods:methods.length});
     return context[name];

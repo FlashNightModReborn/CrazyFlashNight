@@ -69,10 +69,12 @@ var MapPanelHarnessQA = (function() {
 
     function bootMap(api, host, options) {
         var patch = {
+            dev: true,
             currentHotspotId: '',
             disabledIds: [],
             lockedGroups: [],
             taskNpcHotspots: [],
+            activeTaskStageNames: [],
             failNavigate: false,
             navigationLocked: false,
             navigationLockReason: '',
@@ -656,7 +658,8 @@ var MapPanelHarnessQA = (function() {
                     return bootMap(api, host, { defaultPageId: 'faction', currentHotspotId: 'firing_range' }).then(function(state) {
                         var currentHotspot = document.querySelector('.map-hotspot.is-current');
                         api.assert(!!state.currentHotspotId, 'snapshot should expose currentHotspotId');
-                        api.assert(state.canvasLastDrawSummary.markerCount > 0, 'current location marker missing from canvas');
+                        api.assert(getHotspotOverlayLabel('firing_range').querySelector('.map-key-current'), 'current location pin missing');
+                        api.assertEqual(state.canvasLastDrawSummary.markerCount, 0, 'no radar on firing-range portrait');
                         api.assert(!!currentHotspot, 'current hotspot missing active state');
                         api.assert(currentHotspot.getAttribute('data-hotspot-id') === state.currentHotspotId, 'stage current hotspot mismatch');
                         api.assertEqual(state.currentHotspotId, 'firing_range', 'initial current hotspot should be firing_range');
@@ -667,7 +670,8 @@ var MapPanelHarnessQA = (function() {
                             return refreshed && refreshed.activePageId === 'base' && refreshed.currentHotspotId === 'base_lobby' && isCanvasCurrent(refreshed) ? refreshed : null;
                         }, 1500, 'cross-page current hotspot refresh').then(function(refreshed) {
                             var refreshedCurrentHotspot = document.querySelector('.map-hotspot.is-current');
-                            api.assert(refreshed.canvasLastDrawSummary.markerCount > 0, 'refreshed current marker missing from canvas');
+                            api.assert(getHotspotOverlayLabel('base_lobby').querySelector('.map-key-current'), 'lobby pin missing');
+                            api.assertEqual(document.querySelectorAll('.map-hotspot-overlay-label .map-key-current').length, 1, 'one current room after refresh');
                             api.assert(!!refreshedCurrentHotspot, 'refreshed current hotspot missing');
                             api.assertEqual(refreshedCurrentHotspot.getAttribute('data-hotspot-id'), 'base_lobby', 'current hotspot should move to base_lobby');
                             api.assert(getPageTab('base').classList.contains('is-active'), 'base tab should become active after cross-page refresh');
@@ -767,7 +771,7 @@ var MapPanelHarnessQA = (function() {
             },
             {
                 id: 'map-ui12',
-                title: 'task npc ring anchors to + encircles dynamic roommate avatar',
+                title: 'single Flash-style frame follows the dynamic roommate without a second badge',
                 run: function() {
                     return bootMap(api, host, { defaultPageId: 'school', roommateGender: 'female' }).then(function() {
                         var page = MapPanelData.getPage('school');
@@ -830,6 +834,25 @@ var MapPanelHarnessQA = (function() {
                                 api.assert(zRing > zFit, 'task ring layer must sit above content-fit (avatar/sceneVisual DOM) (ring z=' + zRing + ', content-fit z=' + zFit + ')');
                                 api.assert(zFg > zRing, 'feedback layer must stay above task ring (fg z=' + zFg + ', ring z=' + zRing + ')');
                                 api.assert(state.canvasLastDrawSummary.dynamicDpr <= 1.5, 'dynamic canvas DPR should be capped at 1.5');
+                                // 从实际叠加画布分别检查四个角、头像内部和外扩区域。
+                                var dpr = state.canvasLastDrawSummary.dynamicDpr;
+                                var scale = state.stageScale * state.contentFitScale * dpr;
+                                var cx = Math.round(state.contentFitOffsetX * dpr + expectedCx * scale);
+                                var cy = Math.round(state.contentFitOffsetY * dpr + expectedCy * scale);
+                                var size = Math.ceil((expectedAvR + 16) * scale);
+                                var pixels = ringCanvas.getContext('2d').getImageData(cx - size, cy - size, size * 2, size * 2).data;
+                                var corners = [0, 0, 0, 0], inside = 0, solidOutside = 0;
+                                for (var y = -size; y < size; y++) for (var x = -size; x < size; x++) {
+                                    var pos = ((y + size) * 2 * size + x + size) * 4;
+                                    if (pixels[pos + 3] < 80) continue;
+                                    var radius = Math.max(Math.abs(x), Math.abs(y)) / scale;
+                                    if (radius < expectedAvR - 2) inside++;
+                                    if (radius > expectedAvR + 6) solidOutside++;
+                                    if (pixels[pos] > pixels[pos + 1]) corners[(x > 0 ? 1 : 0) + (y > 0 ? 2 : 0)]++;
+                                }
+                                api.assert(corners.every(function(n) { return n > 0; }), 'all four red corners must be present');
+                                api.assertEqual(inside, 0, 'portrait interior must stay free of a check badge');
+                                api.assertEqual(solidOutside, 0, 'wave must stay dimmer than the anchored frame');
                                 return api.waitFor(function() {
                                     var s = currentState();
                                     var clear = s && s.canvasLastDrawSummary && s.canvasLastDrawSummary.dynamicClear;
@@ -837,7 +860,7 @@ var MapPanelHarnessQA = (function() {
                                 }, 1500, 'task ring uses dirty-rect clear after first frame').then(function(s) {
                                     var clear = s.canvasLastDrawSummary.dynamicClear;
                                     return 'ringAnchor=' + expectedCx.toFixed(1) + '/' + expectedCy.toFixed(1) +
-                                        ' encircleR=' + (expectedAvR + 5).toFixed(1) +
+                                        ' cornerPixels=' + corners.join('/') +
                                         ' z(ring/fit/fg)=' + zRing + '/' + zFit + '/' + zFg +
                                         ' dynDpr=' + s.canvasLastDrawSummary.dynamicDpr +
                                         ' ringClear=' + clear.ringClearMode;
@@ -1709,7 +1732,7 @@ var MapPanelHarnessQA = (function() {
             },
             {
                 id: 'map-ui28',
-                title: 'task hotspot stage-select shortcut uses task affordance and opens matching frame',
+                title: 'delivery alone keeps both stage-select shortcuts ordinary and opens the matching frame',
                 run: function() {
                     return bootMap(api, host, {
                         defaultPageId: 'faction',
@@ -1722,18 +1745,18 @@ var MapPanelHarnessQA = (function() {
                             return state && state.activeFilterId === 'rock' ? state : null;
                         }, 1500, 'switch to rock').then(function(state) {
                             api.assert(state.taskBadge.byHotspot['rock_park'] === true, 'rock_park should be a task hotspot');
-                            api.assert(state.taskStageSelectHotspotIds.indexOf('rock_park') >= 0, 'rock_park should be task stage-select hotspot');
+                            api.assert(state.taskStageSelectHotspotIds.indexOf('rock_park') < 0, 'delivery is not a stage requirement');
 
                             var action = document.querySelector('.map-rail-stage-select-btn[data-hotspot-id="rock_park"]');
                             api.assert(!!action, 'rock_park task stage-select action missing');
-                            api.assert(action.classList.contains('is-task'), 'rail stage-select action should use task class');
-                            // 文案统一为"选关", task 仅靠 .is-task 红色样式 + ::before 菱形 icon 区分;
-                            // 历史曾把 task 写成"任务选关"导致排版超长, 这里只验 class affordance.
+                            api.assert(!action.classList.contains('is-task'), 'delivery must not mark rail stage action');
+                            api.assertEqual(action.getAttribute('aria-label'), '打开基地车库选关', 'ordinary rail action');
                             api.assertEqual((action.textContent || '').trim(), '选关', 'rail action label is unified to "选关"');
 
                             var overlayAction = document.querySelector('.map-hotspot-stage-select-btn[data-hotspot-id="rock_park"]');
                             api.assert(!!overlayAction, 'rock_park overlay stage-select action missing');
-                            api.assert(overlayAction.classList.contains('is-task'), 'overlay action should use task class');
+                            api.assert(!overlayAction.classList.contains('is-task'), 'delivery must not mark floating stage action');
+                            api.assertEqual(overlayAction.getAttribute('aria-label'), '打开基地车库选关', 'ordinary overlay action');
 
                             var beforeOpenCount = host.getMessages().filter(function(m) { return m && m.cmd === 'open_stage_select'; }).length;
                             clickByHitTest(api, action, 'rock_park task stage-select action');
@@ -2669,6 +2692,232 @@ var MapPanelHarnessQA = (function() {
                             return 'water fit=' + after.contentFitScale.toFixed(3) + ' bounds stable';
                         });
                     });
+                }
+            },
+            {
+                id: 'map-ui35',
+                title: 'active task stage names highlight primary stage-select hotspot without diplomacy fan-out or double count',
+                run: function() {
+                    return bootMap(api, host, {
+                        defaultPageId: 'base',
+                        currentHotspotId: 'base_lobby',
+                        activeTaskStageNames: ['新手练习场']
+                    }).then(function() {
+                        var state = currentState();
+                        api.assert(state.taskBadge.byHotspot['base_entrance'] === true, 'base_entrance should be highlighted for 新手练习场');
+                        api.assert(state.taskBadge.byStageHotspot['base_entrance'] === true, 'base_entrance should be marked as stage task hotspot');
+                        api.assert(!state.taskBadge.byHotspot['first_defense'] && !state.taskBadge.byHotspot['subway'] && !state.taskBadge.byHotspot['research_reception'],
+                            'diplomacy aliases sharing 基地门口 must not be highlighted');
+                        api.assertEqual(state.taskBadge.byPage['base'], 1, 'base page count should be 1');
+                        api.assertEqual(state.taskRings.length, 0, 'a stage target must not emit any red delivery ring');
+                        var label = document.querySelector('.map-hotspot-overlay-label[data-hotspot-id="base_entrance"]');
+                        api.assert(!!label && label.classList.contains('is-task-stage'), 'base_entrance overlay label should stay marked is-task-stage');
+                        var overlayBtn = label.querySelector('.map-hotspot-stage-select-btn');
+                        api.assert(!!overlayBtn && overlayBtn.classList.contains('is-task') && (overlayBtn.textContent || '').trim() === '前往选关',
+                            'overlay stage-select button should be is-task with 前往选关 label');
+                        api.assertEqual(state.taskBadge.byFilter['base'] && state.taskBadge.byFilter['base']['first_floor'], 1,
+                            'first_floor filter badge should be 1');
+                        clickByHitTest(api, getFilterButton('first_floor'), 'first_floor filter');
+                        return api.waitFor(function() {
+                            var s = currentState();
+                            return s && s.activeFilterId === 'first_floor' ? s : null;
+                        }, 1500, 'switch to first_floor');
+                    }).then(function() {
+                        var railBtn = document.querySelector('.map-rail-stage-select-btn[data-hotspot-id="base_entrance"]');
+                        api.assert(!!railBtn && railBtn.classList.contains('is-task') && (railBtn.textContent || '').trim() === '选关',
+                            'rail stage-select button should stay 选关 with is-task class');
+
+                        host.setState({ taskNpcHotspots: ['base_entrance'], activeTaskStageNames: ['新手练习场'] });
+                        host.pushSnapshot('refresh');
+                        return api.waitFor(function() {
+                            var s = currentState();
+                            return s && s.markerIds.some(function(id) { return /^task_npc_/.test(id); }) ? s : null;
+                        }, 1500, 'dedupe refresh');
+                    }).then(function(deduped) {
+                        api.assertEqual(deduped.taskBadge.byPage['base'], 1, 'taskNpc and taskStage on the same hotspot must dedupe to 1');
+                        var baseRings = deduped.taskRings.filter(function(r) { return r.hotspotId === 'base_entrance'; });
+                        api.assertEqual(baseRings.length, 1, 'same hotspot should not emit duplicate task rings');
+
+                        host.setState({ taskNpcHotspots: [], disabledIds: ['base_garage'], activeTaskStageNames: ['摇滚公园'] });
+                        host.pushSnapshot('refresh');
+                        return api.waitFor(function() {
+                            var s = currentState();
+                            return s && !s.taskBadge.byHotspot['base_entrance'] ? s : null;
+                        }, 1500, 'locked spoiler guard refresh');
+                    }).then(function(locked) {
+                        api.assert(!locked.taskBadge.byHotspot['base_garage'], 'locked base_garage must not be highlighted');
+                        api.assert(!locked.taskBadge.byHotspot['rock_park'], 'locked base_garage must not leak highlight onto rock_park alias');
+
+                        host.setState({ disabledIds: [], activeTaskStageNames: [] });
+                        host.pushSnapshot('refresh');
+                        return api.waitFor(function() {
+                            var s = currentState();
+                            return s && s.enabledHotspotIds.indexOf('base_garage') >= 0 ? s : null;
+                        }, 1500, 'clear refresh');
+                    }).then(function(cleared) {
+                        api.assertEqual(cleared.taskBadge.byPage['base'] || 0, 0, 'cleared stage task should remove page badge');
+                        api.assertEqual(cleared.taskRings.length, 0, 'cleared stage task should remove canvas ring');
+                        return 'stageTaskHighlight+dedupe+spoilerGuard+clear=ok';
+                    });
+                }
+            },
+            {
+                id: 'map-ui36',
+                title: 'mixed targets, player legend, hover and keyboard stage-select, no ghost actions',
+                run: function() {
+                    return bootMap(api, host, {
+                        dev:false, defaultPageId:'base', currentHotspotId:'dormitory',
+                        activeTaskStageNames:['新手练习场','超市废墟','郊区','郊区'],
+                        taskNpcHotspots:['base_garage','base_garage']
+                    }).then(function() {
+                        var snapshot = host.buildSnapshot();
+                        var boy = MapPanelData.getPage('base').staticAvatars.filter(function(a) { return a.id === 'boy_avatar'; })[0];
+                        snapshot.markers.forEach(function(m) {
+                            if (m.kind === 'taskNpc') { m.placementId = boy.placementId; m.npcName = 'Boy'; }
+                        });
+                        MapPanel._debugApplySnapshot(snapshot);
+                        var state = currentState();
+                        api.assertEqual(state.taskBadge.byPage.base, 2, 'two places, not a count of tasks');
+                        api.assertEqual(state.taskRings.length, 1, 'one badge per delivery portrait');
+                        api.assert(state.taskRings[0].avatarRadius > 0, 'Boy portrait must resolve');
+                        api.assertEqual(state.taskBadge.names.base_garage.join(','), 'Boy', 'deduplicated recipient');
+                        var garage = getHotspotOverlayLabel('base_garage'), gate = getHotspotOverlayLabel('base_entrance');
+                        api.assertEqual(garage.querySelector('.map-room-delivery').textContent, '找 Boy 交任务', 'one delivery instruction without a second check');
+                        api.assert(!document.querySelector('.map-panel').textContent.includes('✓'), 'no duplicate text check');
+                        var key = document.querySelector('.map-action-key');
+                        api.assert(key.querySelector('.map-icon-delivery') && key.querySelector('.map-icon-stage') &&
+                            key.querySelector('.map-icon-current'), 'legend uses the three action shapes');
+                        if (key.offsetHeight) {
+                            var mid = function(el) { var b = el.getBoundingClientRect(); return b.top + b.height / 2; };
+                            var center = mid(document.querySelector('.map-panel-close-btn'));
+                            Array.prototype.forEach.call(document.querySelectorAll(
+                                '.map-action-key > span, .map-action-key > span > *, .map-page-summary, .map-page-tab-title, .map-page-tab-badge, .map-icon-close'
+                            ), function(el) {
+                                if (el.offsetHeight === 0 || el.getBoundingClientRect().height === 0) return;
+                                api.assert(Math.abs(mid(el) - center) < 0.65, 'top bar center mismatch ' + el.tagName + ' ' + el.textContent);
+                            });
+                        }
+                        api.assert(!garage.classList.contains('is-task-stage'), 'no accidental garage stage');
+                        api.assert(gate.textContent.indexOf('待战') >= 0 && gate.textContent.indexOf('郊区') < 0, 'no unrevealed name');
+                        api.assertEqual(getComputedStyle(gate).opacity, '1', 'no dimming on task stage');
+                        api.assert(getComputedStyle(gate).filter === 'none', 'no saturation drop');
+                        api.assert(document.getElementById('map-coordinate-readout').hidden, 'player mode hides coordinates');
+                        api.assert(!document.querySelector('.map-action-key').hidden, 'player legend exists');
+                        api.assert(!getFilterButton('all').querySelector('.map-filter-hotspot-badge'), 'no duplicate all badge');
+                        api.assert(!getFilterButton('hierarchy').querySelector('.map-filter-hotspot-badge'), 'no duplicate hierarchy badge');
+                        api.assert(getFilterButton('first_floor').getAttribute('aria-label').indexOf('2 处') >= 0, 'place unit');
+                        Array.prototype.forEach.call(document.querySelectorAll('.map-filter-hotspot'), function(b) {
+                            api.assert(b.scrollWidth <= b.clientWidth + 1, 'filter overflow ' + b.dataset.filterId);
+                        });
+                        var room = document.querySelector('.map-hotspot[data-hotspot-id="base_roof"]');
+                        var button = getHotspotOverlayLabel('base_roof').querySelector('button');
+                        api.assert(!button.getClientRects().length && button.tabIndex === -1, 'idle action has no pointer or tab hit');
+                        room.focus();
+                        api.assert(button.getClientRects().length > 0, 'focus reveals keyboard action');
+                        room.dispatchEvent(new KeyboardEvent('keydown',{key:'Tab',bubbles:true,cancelable:true}));
+                        api.assert(document.activeElement === button, 'Tab from room reaches stage action');
+                        button.dispatchEvent(new KeyboardEvent('keydown',{key:'Tab',shiftKey:true,bubbles:true,cancelable:true}));
+                        api.assert(document.activeElement === room, 'Shift+Tab returns to room');
+                        room.blur();
+                        snapshot.avatarVisibility[boy.id] = false;
+                        MapPanel._debugApplySnapshot(snapshot);
+                        api.assert(getHotspotOverlayLabel('base_garage').textContent.indexOf('Boy') < 0,'no hidden name');
+                        snapshot.hotspotStates.base_entrance.visible = false;
+                        MapPanel._debugApplySnapshot(snapshot);
+                        api.assert(!currentState().taskBadge.byStageHotspot.base_entrance, 'hidden but enabled location must not leak');
+                        return 'player+dual+names+visibility+focus=ok';
+                    });
+                }
+            },
+            {
+                id: 'map-ui37',
+                title: 'one room can be current, delivery and stage target without duplicate locations',
+                run: function() {
+                    return bootMap(api, host, {
+                        dev:false, defaultPageId:'base', currentHotspotId:'base_garage',
+                        activeTaskStageNames:['摇滚公园'], taskNpcHotspots:['base_garage']
+                    }).then(function() {
+                        var s = currentState(), garage = getHotspotOverlayLabel('base_garage');
+                        api.assertEqual(s.taskBadge.byPage.base, 1, 'one unique room');
+                        api.assertEqual(s.taskBadge.byFilter.base.first_floor, 1, 'one on the first floor');
+                        api.assert(s.taskBadge.byDeliveryHotspot.base_garage && s.taskBadge.byStageHotspot.base_garage, 'both intents');
+                        api.assertEqual(s.taskRings.length, 1, 'only the NPC emits a reticle');
+                        var badge = getPageTab('base').querySelector('.map-page-tab-badge');
+                        api.assertEqual(badge.textContent, '1', 'count one mixed room');
+                        api.assert(badge.querySelector('.map-icon-delivery') && badge.querySelector('.map-icon-stage'),
+                            'both action symbols shown without duplicating the place count');
+                        api.assert(garage.querySelector('.map-key-current') && garage.querySelector('.map-key-stage') &&
+                            garage.querySelector('.map-room-delivery') && garage.querySelector('button.is-task'), 'distinct visible cues');
+                        api.assert(!document.querySelector('.map-current-radar.is-visible'), 'no radar over the central portrait');
+                        api.assertEqual(s.canvasLastDrawSummary.markerCount, 0, 'no current ring over central portrait');
+                        host.setState({currentHotspotId:'base_entrance', taskNpcHotspots:[], activeTaskStageNames:[]});
+                        host.pushSnapshot('refresh');
+                        return api.waitFor(function() {
+                            var next = currentState();
+                            return next && next.currentHotspotId === 'base_entrance' && isCanvasCurrent(next) ? next : null;
+                        }, 1500, 'move to clear room').then(function(next) {
+                            api.assert(document.querySelector('.map-current-radar.is-visible'), 'clear room retains radar');
+                            api.assertEqual(next.canvasLastDrawSummary.markerCount, 1, 'clear room keeps current marker');
+                            api.assertEqual(next.taskRings.length, 0, 'old delivery highlight cleared');
+                            return 'current+delivery+stage at one location, clear room radar restored';
+                        });
+                    });
+                }
+            },
+            {
+                id: 'map-ui38',
+                title: 'delivery wave expands and fades, clears its last frame, and respects motion settings',
+                run: function() {
+                    // 固定渲染时刻，避免把机器帧率和开图瞬间的相位当成波纹是否正常的依据。
+                    function canvas() {
+                        var c = document.createElement('canvas');
+                        c.width = c.height = 128;
+                        return c;
+                    }
+                    var layer = canvas();
+                    var renderer = new MapCanvasStageRenderer(canvas(), { ringCanvas:layer, fgCanvas:canvas() });
+                    var ring = { point:{x:64,y:64}, avatarRadius:22 };
+                    renderer.state = { taskRings:[ring] };
+                    var m = { dynamicDpr:1, cssW:128, cssH:128, contentScale:1, offsetX:0, offsetY:0 };
+                    function sample(ms) {
+                        renderer.renderDynamic(ms, m);
+                        var pixels = layer.getContext('2d').getImageData(0, 0, 128, 128).data;
+                        var reach = 0, wave = 0, core = 0;
+                        for (var i = 0; i < layer.width * layer.height; i++) {
+                            var alpha = pixels[i * 4 + 3];
+                            if (!alpha) continue;
+                            var x = i % layer.width, y = Math.floor(i / layer.width);
+                            var radius = Math.max(Math.abs(x - 63.5), Math.abs(y - 63.5));
+                            if (radius > 26) {
+                                reach = Math.max(reach, radius);
+                                wave = Math.max(wave, alpha);
+                            } else core = Math.max(core, alpha);
+                        }
+                        return {reach:reach, wave:wave, core:core};
+                    }
+                    try {
+                        var early = sample(360), late = sample(900);
+                        api.assert(early.reach > 27 && late.reach > early.reach, 'wave must travel outward');
+                        api.assert(early.wave < early.core && early.wave > late.wave && late.wave > 0, 'wave must fade behind the primary corners');
+                        api.assert(early.core > 180 && late.core > 180, 'primary frame stays visible');
+                        api.assertEqual(sample(1450).reach, 0, 'no trail at the cycle boundary');
+                        api.assertEqual(sample(1810).reach, early.reach, '1.45 s period');
+                        renderer._reduce = true;
+                        var reduced = sample(900);
+                        api.assert(reduced.core > 0 && !reduced.wave && !renderer.needsAnimation(900), 'reduced motion is static');
+                        renderer._reduce = false;
+                        m.lowEffects = renderer.state.lowEffects = true;
+                        var low = sample(360);
+                        api.assert(low.core > 0 && !low.wave && !renderer.needsAnimation(360), 'low effects is static');
+                        m.lowEffects = renderer.state.lowEffects = false;
+                        sample(900);
+                        renderer.state.taskRings = [];
+                        var empty = sample(940);
+                        api.assert(!empty.core && !empty.wave, 'removed task clears both layers of the frame');
+                        return 'reach=' + early.reach + '→' + late.reach + ', alpha=' + early.wave + '→' + late.wave;
+                    } finally {
+                        renderer.stop();
+                    }
                 }
             }
         ];

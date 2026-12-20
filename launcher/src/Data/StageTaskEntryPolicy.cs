@@ -23,11 +23,12 @@ namespace CF7Launcher.Data
             var task = catalog.Tasks[taskId] as JObject;
             Need(task != null && task["finish_requirements"] is JArray objectives && objectives.Count > 0, "task_data_unavailable");
             string[] target = ((string)task["finish_requirements"][0] ?? "").Split('#');
-            Need(target.Length == 2 && target[0] == stage, "task_target_mismatch");
+            Need(target.Length == 2, "task_target_mismatch");
             dispatch = kind == "dispatch_board";
             Scope = new JObject { ["chains"]=new JArray(), ["clears"]=new JArray(), ["tasks"]=new JObject() };
             if (dispatch)
             {
+                Need(target[0] == stage, "task_target_mismatch");
                 string board = Text(selector, "board", 80);
                 var boards = task["dispatch_board"];
                 Need(boards?.Type == JTokenType.String ? (string)boards == board : boards is JArray list && list.Values<string>().Contains(board), "board_mismatch");
@@ -38,12 +39,43 @@ namespace CF7Launcher.Data
             }
             Need(((string)task["chain"] ?? "").Split('#')[0] == "委托", "not_dungeon_task");
             RequiresStageUnlock = (bool?)task["require_stage_unlock"] == true;
-            string mode = Text(selector, "mode", 16);
-            Need(mode == "normal" || mode == "challenge", "invalid_difficulty");
-            string expected = mode == "challenge" ? (string)task["challenge"]?["difficulty"] : target[1];
-            Need(expected == difficulty && StageDifficulties.Contains(expected), "invalid_difficulty");
+            Need(!(task["challenge"] is JObject && task["challenges"] is JArray), "invalid_difficulty");
+            string mode = Text(selector, "mode", 32);
+            string expectedStage = target[0], expectedDifficulty = target[1];
+            if (mode != "normal")
+            {
+                var tier = ResolveChallengeTier(task, mode);
+                Need(tier != null, "invalid_difficulty");
+                JToken tierStageToken = tier["stage"];
+                if (tierStageToken != null && tierStageToken.Type != JTokenType.Null)
+                {
+                    Need(tierStageToken.Type == JTokenType.String, "task_target_mismatch");
+                    string tierStage = (string)tierStageToken;
+                    if (!string.IsNullOrEmpty(tierStage)) expectedStage = tierStage;
+                }
+                expectedDifficulty = tier["difficulty"]?.Type == JTokenType.String ? (string)tier["difficulty"] : null;
+            }
+            Need(expectedStage == stage, "task_target_mismatch");
+            Need(expectedDifficulty == difficulty && StageDifficulties.Contains(expectedDifficulty), "invalid_difficulty");
             money = Cost(task, "deposit", 0); kpoints = Cost(task, "Kdeposit", 0); level = Cost(task, "restricted_level", 1);
             Scope["assets"] = new JArray("money", "kpoints", "level");
+        }
+        private static JObject ResolveChallengeTier(JObject task, string mode)
+        {
+            if (task["challenges"] is JArray tiers && tiers.Count > 0)
+            {
+                if (mode == "challenge") return tiers[0] as JObject;
+                foreach (var item in tiers)
+                {
+                    if (item is JObject obj && obj["id"]?.Type == JTokenType.String)
+                    {
+                        string id = (string)obj["id"];
+                        if (id != "normal" && id == mode) return obj;
+                    }
+                }
+                return null;
+            }
+            return mode == "challenge" ? task["challenge"] as JObject : null;
         }
         private static long Cost(JObject task, string key, long fallback) =>
             task[key] == null ? fallback : System.Math.Max(fallback, Integer(task[key], key));

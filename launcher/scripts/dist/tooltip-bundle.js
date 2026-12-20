@@ -348,7 +348,7 @@ var TooltipEngine;
 (function (TooltipEngine) {
     let EquipmentLightingInfoBuilder;
     (function (EquipmentLightingInfoBuilder) {
-        const bladeOrder = ["static", "blood", "vocalist", "libra", "inductor", "lion", "capricorn"];
+        const bladeOrder = ["static", "blood", "vocalist", "libra", "inductor", "lion", "capricorn", "greatsword"];
         const bladeText = [
             "持用兵器时照亮近处，收起后熄灭。",
             "拔剑时照亮近处，收剑或收起后熄灭。",
@@ -356,7 +356,8 @@ var TooltipEngine;
             "默认形态在战技冷却期间发光；攻势与守御形态保持照明并改变光色。收起后熄灭。",
             "刀刃展开时照亮近处，亮度随展开程度变化，过载时改变光色。",
             "兵器激活期间照亮近处，失活或收起后熄灭。",
-            "兵器激活窗口内照亮近处，窗口结束或收起后熄灭。"
+            "兵器激活窗口内照亮近处，窗口结束或收起后熄灭。",
+            "交付保障协议待兑现或激活时持剑照亮近处，光色随涂装变化，收起后熄灭。"
         ];
         const bodyUses = {
             头部装备: true, 上装装备: true, 手部装备: true, 下装装备: true, 脚部装备: true
@@ -611,9 +612,9 @@ var TooltipEngine;
                     result.push(TooltipEngine.TooltipConstants.LBL_RELOAD_TYPE, "：", finalReloadDisplay, "<BR>");
                 }
             }
-            var baseBullet = data.bulletrename ? data.bulletrename : data.bullet;
+            var baseBullet = TooltipEngine.lookupBulletDisplayName(ctx, data.bullet, data.bulletrename);
             var finalBullet = (equipData && equipData.bullet)
-                ? (equipData.bulletrename ? equipData.bulletrename : equipData.bullet)
+                ? TooltipEngine.lookupBulletDisplayName(ctx, equipData.bullet, equipData.bulletrename)
                 : baseBullet;
             if (finalBullet && !(TooltipEngine.as2NotEqual(nativeOpt, null) && nativeOpt.omitBulletType === true)) {
                 if (equipData && TooltipEngine.as2NotEqual(finalBullet, baseBullet)) {
@@ -1429,10 +1430,13 @@ var TooltipEngine;
                             var bEffects = [];
                             if (bCase.override) {
                                 for (var oKey of TooltipEngine.as2Keys(bCase.override)) {
-                                    if (TooltipEngine.isInternalKey(oKey))
+                                    if (TooltipEngine.isInternalKey(oKey) || (TooltipEngine.as2Equal(oKey, "bulletrename") && bCase.override.bullet))
                                         continue;
                                     var oLabel = TooltipEngine.TooltipConstants.PROPERTY_DICT[oKey] || oKey;
-                                    bEffects.push(oLabel + "→" + bCase.override[oKey]);
+                                    var oVal = TooltipEngine.as2Equal(oKey, "bullet")
+                                        ? TooltipEngine.lookupBulletDisplayName(ctx, bCase.override.bullet, bCase.override.bulletrename)
+                                        : bCase.override[oKey];
+                                    bEffects.push(oLabel + "→" + oVal);
                                     break;
                                 }
                             }
@@ -2841,6 +2845,7 @@ var TooltipEngine;
                 var featBuffer = [];
                 append(ctx, featBuffer, TooltipEngine.TooltipTextBuilder.buildLifecycleInfo(ctx, item.lifecyle));
                 append(ctx, featBuffer, TooltipEngine.EquipmentLightingInfoBuilder.build(ctx, lightingItem, lightingMods, false));
+                append(ctx, featBuffer, TooltipEngine.TooltipTextBuilder.buildGreatswordProtocolInfo(ctx, item, baseItem));
                 pushSub(ctx, buffer, subBlocks, docSubs, featBuffer);
                 append(ctx, buffer, TooltipEngine.TooltipTextBuilder.buildUpgradePath(ctx, item, baseItem));
             }
@@ -2929,12 +2934,12 @@ var TooltipEngine;
             var out = { name: String(displayName) };
             if (TooltipEngine.as2NotEqual(clipData.icon, undefined) && TooltipEngine.as2NotEqual(clipData.icon, ""))
                 out.icon = String(clipData.icon);
-            var baseBullet = data.bulletrename ? data.bulletrename : data.bullet;
+            var baseBullet = TooltipEngine.lookupBulletDisplayName(ctx, data.bullet, data.bulletrename);
             var finalBullet = baseBullet;
             if (TooltipEngine.as2NotEqual(baseItem, null) && TooltipEngine.as2NotEqual(baseItem.getData, undefined) && (TooltipEngine.as2Greater(upgradeLevel, 1) || value.mods)) {
                 var bulletData = baseItem.getData().data;
                 if (TooltipEngine.as2NotEqual(bulletData, null) && bulletData.bullet) {
-                    finalBullet = bulletData.bulletrename ? bulletData.bulletrename : bulletData.bullet;
+                    finalBullet = TooltipEngine.lookupBulletDisplayName(ctx, bulletData.bullet, bulletData.bulletrename);
                 }
             }
             if (TooltipEngine.as2NotEqual(finalBullet, null) && TooltipEngine.as2NotEqual(finalBullet, ""))
@@ -3696,7 +3701,7 @@ var TooltipEngine;
             result.push("<font color='" + TooltipEngine.TooltipConstants.COL_HL + "'>" + TooltipEngine.TooltipConstants.LBL_SUBWEAPON_INFO + "</font>");
             result.push("装填", sub.capacity, "发，弹药", sub.reserveName);
             result.push("，冷却", sub.cd / 1000, TooltipEngine.TooltipConstants.SUF_SECOND);
-            result.push("，威力", sub.power, "，子弹", sub.bullet);
+            result.push("，威力", sub.power, "，子弹", TooltipEngine.lookupBulletDisplayName(ctx, sub.bullet, sub.bulletrename));
             if (sub.damageType)
                 result.push("，伤害类型", sub.damageType);
             if (sub.magicType)
@@ -3783,14 +3788,42 @@ var TooltipEngine;
             return result;
         }
         TooltipTextBuilder.buildLifecycleInfo = buildLifecycleInfo;
+        function buildGreatswordProtocolInfo(ctx, item, baseItem) {
+            var result = [];
+            if (!item || item.name !== "大剑" || !baseItem || !baseItem.value || typeof baseItem.value !== "object")
+                return result;
+            var rawKills = TooltipEngine.as2Number(baseItem.value.certKills);
+            var kills = (!TooltipEngine.as2IsNaN(rawKills) && isFinite(rawKills) && rawKills > 0)
+                ? Math.min(316, Math.floor(rawKills)) : 0;
+            var unlocked = baseItem.value.certUnlocked === true || kills >= 316;
+            if (!unlocked && kills <= 0)
+                return result;
+            if (!unlocked) {
+                result.push("<FONT COLOR='", TooltipEngine.TooltipConstants.COL_INFO, "'>【内部结构共振】</FONT>认证记录：", String(kills), "/316<BR>");
+                return result;
+            }
+            if (kills >= 316) {
+                result.push("<FONT COLOR='", TooltipEngine.TooltipConstants.COL_HL, "'>【一诺成 · 竞技人才交付保障协议】</FONT>", "<FONT COLOR='", TooltipEngine.TooltipConstants.COL_HP, "'>待兑现（316/316）</FONT><BR>", "战斗中持剑长按武器变形键（默认 Q）0.5 秒激活：本次挑战内持剑期间受到的伤害降低 31.6%，凶斩、瞬步斩、追踪五连威力提升 31.6%（单次挑战限兑现 1 份）。<BR>");
+            }
+            else {
+                result.push("<FONT COLOR='", TooltipEngine.TooltipConstants.COL_HL, "'>【一诺成 · 竞技人才交付保障协议】</FONT>", "认证进度：", String(kills), "/316<BR>", "满 316 次有效死亡认证后，战斗中持剑长按武器变形键（默认 Q）0.5 秒可激活本次挑战保障。<BR>");
+            }
+            result.push("<FONT COLOR='#9FB8C8'>有效战绩已达到承保标准。持有人取得一次紧急战斗辅助授权。<BR>", "委托方已失联。清算机构无响应。本地履约程序仍在运行。<BR>", "请维持交付标的存活。 [100111100]</FONT><BR>");
+            return result;
+        }
+        TooltipTextBuilder.buildGreatswordProtocolInfo = buildGreatswordProtocolInfo;
         function buildIntroHeader(ctx, baseItem, item, externalValue, nativeOpt) {
             var value = baseItem && baseItem.value ? baseItem.value : (externalValue ? externalValue : 1);
             var upgradeLevel = value.level ? value.level : 1;
             var displayName = item.displayname;
+            var displayPrice = item.price;
             if (baseItem && TooltipEngine.as2NotEqual(baseItem.getData, undefined)) {
                 var calculatedData = baseItem.getData();
                 if (calculatedData && calculatedData.displayname !== undefined) {
                     displayName = calculatedData.displayname;
+                }
+                if (calculatedData && calculatedData.price !== undefined) {
+                    displayPrice = calculatedData.price;
                 }
             }
             var result = [];
@@ -3802,7 +3835,7 @@ var TooltipEngine;
                     result.push(TooltipEngine.TooltipConstants.LBL_WEAPON_TYPE, "：", item.weapontype, "<BR>");
                 }
             }
-            result.push("$", item.price, "<BR>");
+            result.push("$", displayPrice, "<BR>");
             if (TooltipEngine.as2Greater(upgradeLevel, 1) && (TooltipEngine.as2Equal(item.type, TooltipEngine.ItemUseTypes.TYPE_WEAPON) || TooltipEngine.as2Equal(item.type, TooltipEngine.ItemUseTypes.TYPE_ARMOR))) {
                 var levelMultiplier = ctx.projection.levelMultiplier;
                 if (levelMultiplier && !TooltipEngine.as2IsNaN(levelMultiplier)) {
@@ -4493,9 +4526,7 @@ var TooltipEngine;
                     result.push(indent, TooltipEngine.TooltipConstants.LBL_BULLET_TYPE, " → 聚能独芯弹（放弃穿刺，转为单目标实弹）<BR>");
                 }
                 if (statsObj.override.bullet || statsObj.override.bulletrename) {
-                    var bulletDisplay = statsObj.override.bulletrename
-                        ? statsObj.override.bulletrename
-                        : statsObj.override.bullet;
+                    var bulletDisplay = TooltipEngine.lookupBulletDisplayName(ctx, statsObj.override.bullet, statsObj.override.bulletrename);
                     result.push(indent, "<FONT COLOR='", TooltipEngine.TooltipConstants.COL_HL, "'>" + TooltipEngine.TooltipConstants.TAG_OVERRIDE + " </FONT>");
                     result.push(TooltipEngine.TooltipConstants.LBL_BULLET_TYPE, " → ", bulletDisplay, "<BR>");
                 }
@@ -5132,6 +5163,17 @@ var TooltipEngine;
     TooltipEngine.isInternalKey = isInternalKey;
     function lookupItem(ctx, name) { return ctx.catalog.items[name]; }
     TooltipEngine.lookupItem = lookupItem;
+    function lookupBulletDisplayName(ctx, bullet, bulletRename) {
+        if (bulletRename)
+            return String(bulletRename);
+        if (!bullet)
+            return '';
+        const key = String(bullet);
+        const map = ctx.catalog.bulletDisplayNames;
+        const mapped = map && Object.prototype.hasOwnProperty.call(map, key) ? map[key] : undefined;
+        return typeof mapped === 'string' && mapped ? mapped : key;
+    }
+    TooltipEngine.lookupBulletDisplayName = lookupBulletDisplayName;
     function isEquipment(ctx, name) {
         if (name === ctx.input.itemName)
             return ctx.projection.isEquipment;
@@ -5182,6 +5224,8 @@ var TooltipEngine;
             if (!isMap(value[field]))
                 throw new TooltipEngine.InputError('invalid_catalog_' + field);
         }
+        if (value.bulletDisplayNames !== undefined && !isMap(value.bulletDisplayNames))
+            throw new TooltipEngine.InputError('invalid_catalog_bulletDisplayNames');
         if (!isMap(value.levelStatList) && !Array.isArray(value.levelStatList))
             throw new TooltipEngine.InputError('invalid_catalog_levels');
     }

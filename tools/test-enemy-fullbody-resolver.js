@@ -78,6 +78,21 @@ function createMockImg(behavior) {
     assert.strictEqual(resolver.resolveEntry(cycleManifest, 'A'), null, 'cyclic alias must fail soft to null');
     assert.strictEqual(resolver.resolveEntry(realManifest, '敌人-不存在占位'), null, 'missing entry must return null');
 
+    // 1b. 主角模板（主角-男）按 unitKey 精确分流与 fallback
+    assert(realManifest.unitEntries && Object.keys(realManifest.unitEntries).length === 78,
+        'manifest unitEntries must cover all 78 protagonist units');
+    const pigEntry = resolver.resolveEntry(realManifest, '主角-男', '联合军.Pig.地铁站NPC');
+    const ancientEntry = resolver.resolveEntry(realManifest, '主角-男', '彩蛋.远古流年.友军');
+    assert(pigEntry && pigEntry.unitKey === '联合军.Pig.地铁站NPC' && pigEntry.url,
+        'should resolve protagonist unit by unitKey (Pig)');
+    assert(ancientEntry && ancientEntry.unitKey === '彩蛋.远古流年.友军' && ancientEntry.url,
+        'should resolve protagonist unit by unitKey (远古流年)');
+    assert.notStrictEqual(pigEntry.url, ancientEntry.url,
+        'distinct protagonist appearances must resolve to distinct PNGs');
+    const fallbackToSprite = resolver.resolveEntry(realManifest, '敌人-终结者T800', '不存在的单位key');
+    assert(fallbackToSprite && fallbackToSprite.portraitRef === '敌人-终结者T800',
+        'unknown unitKey must fall back to portraitRef entries lookup');
+
     // 2. 相对路径计算
     assert.strictEqual(
         resolver.resolveAssetUrl('assets/enemy-fullbody/sprites/abc.png', '../../../assets/enemy-fullbody/manifest.json'),
@@ -112,6 +127,21 @@ function createMockImg(behavior) {
         assert.strictEqual(c1.attrs['data-fullbody-source'], 'enemy-fullbody');
         assert.strictEqual(c1.attrs['data-fullbody-facing'], 'right');
         assert.strictEqual(img1.hidden, false);
+
+        // 主角模板（主角-男）mount / peek 支持 unitKey 挂载并正确设置 data-fullbody-ref
+        const cPig = createMockContainer();
+        const imgPig = createMockImg('ok');
+        let pigReadyKey = null;
+        const resPig = await resolver.mount(cPig, imgPig, {
+            portraitRef: '主角-男',
+            unitKey: '联合军.Pig.地铁站NPC',
+            onReady: (entry) => { pigReadyKey = entry.unitKey; }
+        });
+        assert(resPig && resPig.source === 'enemy-fullbody', 'protagonist unit mount should resolve via unitEntries');
+        assert.strictEqual(pigReadyKey, '联合军.Pig.地铁站NPC');
+        assert.strictEqual(cPig.attrs['data-fullbody-ref'], '联合军.Pig.地铁站NPC');
+        const peekPig = resolver.peek('主角-男', '联合军.Pig.地铁站NPC');
+        assert(peekPig && peekPig.url === pigEntry.url, 'peek should support unitKey resolution');
 
         // 图片加载失败应清理属性并调用 onFallback
         const cErr = createMockContainer();

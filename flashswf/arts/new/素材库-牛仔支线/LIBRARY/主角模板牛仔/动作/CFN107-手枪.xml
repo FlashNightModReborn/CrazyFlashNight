@@ -1,0 +1,138 @@
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="主角模板牛仔/动作/CFN107-手枪" itemID="6b206900-0bf859e0" symbolType="movie clip">
+  <timeline>
+    <DOMTimeline name="CFN107-手枪">
+      <layers>
+        <DOMLayer name="射击许可状态机" color="#557799">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[_root.主角函数.挂载牛仔手枪(this,"手枪");]]></script>
+              </Actionscript>
+              <elements/>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728" name="空闲" labelType="name">
+              <elements/>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="nearHand" color="#557799" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" keyMode="9728" duration="2">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右手" name="nearHand">
+                  <matrix>
+                    <Matrix a="-0.14529418945" b="0.46922302246" c="0.46922302246" d="0.14529418945" tx="40.2" ty="-99.7"/>
+                  </matrix>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="nearUpper" color="#557799" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" keyMode="9728" duration="2">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右上臂2" name="nearUpper">
+                  <matrix>
+                    <Matrix a="0.026412963867" b="0.49125671387" c="0.49128723145" d="-0.026382446289" tx="-4.2" ty="-106.2"/>
+                  </matrix>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="nearFore" color="#557799" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" keyMode="9728" duration="2">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/右下臂" name="nearFore">
+                  <matrix>
+                    <Matrix a="0.033233642578" b="0.4900970459" c="0.4900970459" d="-0.033233642578" tx="21.3" ty="-98.65"/>
+                  </matrix>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="枪" color="#557799" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" keyMode="9728" duration="2">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/动作/CFN107-姿态基准" name="枪">
+                  <matrix>
+                    <Matrix a="0.36167907715" b="-0.0012512207031" c="0.0012512207031" d="0.36167907715" tx="42.370074463" ty="-99.707507324"/>
+                  </matrix>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="head" color="#557799" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" keyMode="9728" duration="2">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/头" name="head">
+                  <matrix>
+                    <Matrix a="-0.49092102051" b="-0.013122558594" c="-0.013122558594" d="0.49092102051" tx="15.95" ty="-111.4"/>
+                  </matrix>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="body" color="#557799" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" keyMode="9728" duration="2">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/身体" name="body">
+                  <matrix>
+                    <Matrix a="-0.43115234375" b="-0.23889160156" c="-0.23889160156" d="0.43115234375" tx="2.15" ty="-90.55"/>
+                  </matrix>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="farHand" color="#557799" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" keyMode="9728" duration="2">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左手" name="farHand">
+                  <matrix>
+                    <Matrix a="-0.47974100506" b="-0.10652653709" c="-0.10654101745" d="0.4797458165" tx="19.002865664" ty="-71.243066392"/>
+                  </matrix>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="farFore" color="#557799" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" keyMode="9728" duration="2">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左下臂" name="farFore">
+                  <matrix>
+                    <Matrix a="-0.4888689518" b="0.048726982073" c="0.048726982073" d="0.4888689518" tx="11.966198054" ty="-87.18766764"/>
+                  </matrix>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="farUpper" color="#557799" autoNamed="false">
+          <frames>
+            <DOMFrame index="0" keyMode="9728" duration="2">
+              <elements>
+                <DOMSymbolInstance libraryItemName="主角模板牛仔/牛仔素材-骨骼/左上臂" name="farUpper">
+                  <matrix>
+                    <Matrix a="-0.49206860224" b="-0.011422874376" c="-0.011422874376" d="0.49206860224" tx="13.9" ty="-108.8"/>
+                  </matrix>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

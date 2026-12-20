@@ -12,6 +12,7 @@ import { collect } from "./collector.js";
 import { filterFiles } from "./filter.js";
 import { pack } from "./packer.js";
 import { formatSize } from "./format.js";
+import { freezeGitSource } from "./release-inputs.js";
 
 export interface PackerEngineEvents {
   log: [event: PackerLogEvent];
@@ -50,9 +51,12 @@ export class PackerEngine extends EventEmitter<PackerEngineEvents> {
     const { signal } = this.abortController;
 
     try {
+      // CLI and GUI run the same pipeline; a moving ref is frozen before even
+      // collection so a later commit cannot change the selected path set.
+      const runConfig = freezeGitSource(this.config);
       // 1. Collect
       this.log("collector", "info", `开始${this.config.source.mode === "git-tag" ? `从 tag [${this.config.source.tag ?? ""}] 枚举` : "扫描文件系统"}...`);
-      const collected = await this.collectInternal(signal);
+      const collected = await collect(runConfig, signal);
 
       if (signal.aborted) {
         return this.cancelledResult(opts.outputDir, opts.dryRun);
@@ -66,7 +70,7 @@ export class PackerEngine extends EventEmitter<PackerEngineEvents> {
 
       // 2. Filter
       this.log("filter", "info", "开始过滤...");
-      const filtered = this.filterInternal(collected);
+      const filtered = filterFiles(collected.files, runConfig);
 
       if (signal.aborted) {
         return this.cancelledResult(opts.outputDir, opts.dryRun);
@@ -92,7 +96,7 @@ export class PackerEngine extends EventEmitter<PackerEngineEvents> {
       const mode = opts.dryRun ? "预览" : "打包";
       this.log("packer", "info", `开始${mode}... 共 ${filtered.included.length} 个文件`);
 
-      const result = await pack(filtered, this.config, {
+      const result = await pack(filtered, runConfig, {
         ...opts,
         signal,
         onProgress: (event) => this.emit("progress", event)

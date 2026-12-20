@@ -266,6 +266,9 @@ class org.flashNight.neur.Server.AgentHarnessService {
                 entrance: (_root.场景进入位置名 == undefined) ? "" : String(_root.场景进入位置名),
                 inCombat: (_root.当前为战斗地图 === true)
             };
+        var stageManager:Object = org.flashNight.arki.scene.StageManager.instance;
+        sceneObj.bookMapId = (stageManager != null && typeof stageManager.currentBookMapId == "function")
+            ? String(stageManager.currentBookMapId()) : "";
 
         var heroObj:Object = { present: false };
         var hx:Number = 0;
@@ -281,6 +284,9 @@ class org.flashNight.neur.Server.AgentHarnessService {
                 y: Math.round(Number(hero._y)),
                 z: Math.round(hz),
                 direction: (hero.方向 == undefined) ? "" : String(hero.方向),
+                visible: hero._visible !== false,
+                directionLocked: hero.锁定方向 === true,
+                cardinalLightShots: isNaN(Number(hero.回归枢机之光发射数)) ? 0 : Math.round(Number(hero.回归枢机之光发射数)),
                 state: (hero.状态 == undefined) ? "" : String(hero.状态),
                 attackMode: (hero.攻击模式 == undefined) ? "" : String(hero.攻击模式),
                 hp: isNaN(Number(hero.hp)) ? 0 : Math.round(Number(hero.hp)),
@@ -292,6 +298,27 @@ class org.flashNight.neur.Server.AgentHarnessService {
                 navActive: _navActive,
                 combatResources: projectCombatResources(hero)
             };
+            // 仅读取已绑定会话里的角色探针。游戏路由不依赖自动化桥。
+            if (_bound && isBoundHarnessSlot(_root.savePath) && hero === gw[_root.控制目标]) {
+                var pose:Object = hero.man.__gunPoseProbe;
+                var aim:Object = hero.__tacticalAimSession;
+                heroObj.gunPose = {
+                    mode: String(hero.man.__persistentGunMode || ""), ready: pose.ready === true,
+                    fault: String(hero.__gunRigFault || ""),
+                    retired: hero.__gunRigUnavailable === true, attaches: Number(hero.__persistentGunAttachCount) || 0,
+                    reload: hero.man.换弹标签 ? true : false, reloadSamples: Number(pose.reloadSamples) || 0,
+                    frame: Number(hero.man._currentframe) || 0, reloadPosition: Number(pose.reloadPosition) || 0,
+                    mainSpent: Number(hero[hero.攻击模式=="双枪" ? "手枪" : hero.攻击模式].value.shot) || 0,
+                    offSpent: Number(hero.手枪2.value.shot) || 0,
+                    advances: Number(pose.advances) || 0, commits: Number(pose.commits) || 0,
+                    rejected: Number(pose.rejected) || 0, mouse: hero.__tacticalMouseAim === true,
+                    reason: String(aim.lastReason || ""), projections: Number(aim.projectionCount) || 0,
+                    left: aim.trigger === true, right: aim.secondary === true,
+                    commitsMain: Number(pose.commitsMain) || 0, commitsSub: Number(pose.commitsSub) || 0,
+                    rightAngle: Number(hero.man.__gunAimBasis.second.appliedAngle) || 0,
+                    scope: aim.scope != null, angle: Number(hero.man.__gunAimBasis.appliedAngle) || 0
+                };
+            }
         }
 
         var units:Array = [];
@@ -302,6 +329,12 @@ class org.flashNight.neur.Server.AgentHarnessService {
                 var child = gw[k];
                 if (typeof child != "movieclip") continue;
                 if (hero != null && child === hero) continue;
+                // Interceptable bullets are direct world children. Reuse this snapshot
+                // walk and the existing eight-projectile limit, without an extra scan.
+                if (hero != null && child.unitBulletConfig != undefined && child._parent === gw
+                        && child.发射者名 === hero._name && heroObj.combatResources.projectiles.length < 8) {
+                    heroObj.combatResources.projectiles.push(projectProjectile(child));
+                }
                 var cx:Number = Number(child._x);
                 var cy:Number = Number(child._y);
                 if (isNaN(cx) || isNaN(cy)) continue;
@@ -315,6 +348,7 @@ class org.flashNight.neur.Server.AgentHarnessService {
                         id: String(child._name),
                         name: uName,
                         faction: faction,
+                        level: isNaN(Number(child.等级)) ? 0 : Math.round(Number(child.等级)),
                         hp: Math.round(Number(child.hp)),
                         maxHp: Math.round(Number(child.hp满血值)),
                         x: Math.round(cx),
@@ -322,6 +356,7 @@ class org.flashNight.neur.Server.AgentHarnessService {
                         z: Math.round(cz),
                         dist: dist,
                         state: (child.状态 == undefined) ? "" : String(child.状态),
+                        direction: (child.方向 == undefined) ? "" : String(child.方向),
                         interactive: (typeof child.互动 == "function" || child.NPC对话已绑定 === true || child.enableInteractionKey === true)
                     });
                 } else if (child.物品名 != undefined || child.掉落物 == true) {
@@ -341,6 +376,9 @@ class org.flashNight.neur.Server.AgentHarnessService {
                             target: (child.目标场景 != undefined) ? String(child.目标场景) : "",
                             x: Math.round(cx),
                             y: Math.round(cy),
+                            width: Math.round(Number(child._width)),
+                            height: Math.round(Number(child._height)),
+                            direction: (gw.门朝向 == undefined) ? "" : String(gw.门朝向),
                             dist: dist
                         });
                     }
@@ -398,8 +436,49 @@ class org.flashNight.neur.Server.AgentHarnessService {
             dialogue: { active: dlgActive, snapshot: dlgSnap }
         };
 
+        // 只在隔离测试槽被绑定时投影普通数值。禁止把 MC、来源或票据交给序列化器。
+        var ledger:Object = gw.__waveSpawnLedger;
+        if (_bound && ledger != null && ledger.open === true && ledger.observe === true
+                && ledger.identity === gw.__stageReturnWorldIdentity) {
+            var sp:Object = org.flashNight.arki.scene.WaveSpawner.instance;
+            var stageManager:Object = org.flashNight.arki.scene.StageManager.instance;
+            if (sp.gameworld === gw && sp.isActive === true && stageManager.gameworld === gw) {
+                var wheel:Object = org.flashNight.arki.scene.WaveSpawnWheel.instance.getTimeWheelStatus();
+                snap.wave = {subStage:stageManager.currentStage, index:sp.currentWave, total:sp.totalWave,
+                    pending:sp.hasPendingWave(), finished:sp.isFinished, tick:sp.tickCount,
+                    seconds:sp.countDownTime, fastFrame:wheel.fastFrame, pointer:wheel.currentPointer,
+                    retry:wheel.retryCount, active:ledger.allies, peak:ledger.peakAllies,
+                    peakWithActors:ledger.peakTotalAllies, admitted:ledger.admittedAllies,
+                    actors:ledger.admittedActors, rejected:ledger.rejected, committed:ledger.committed,
+                    released:ledger.released, flashMs:getTimer()};
+            }
+        }
         if (params != undefined && params.includePlayer === true && _root.agent != undefined && typeof _root.agent.构建存档投影 == "function") {
             snap.player = _root.agent.构建存档投影(snap.slot);
+        }
+        if (params.includePlayer === true && isActive() && heroObj.present === true) {
+            // 仅绑定的隔离槽按需读取。UID 不持有旧体引用，避免把 MC/装备实例或存档暴露给序列化器。
+            var ids:Object = org.flashNight.naki.DataStructures.Dictionary;
+            var effects:Object = {};
+            var manager:Object = hero.buffManager;
+            if (typeof manager.getBuffById == "function") {
+                var labels:Array = ["兴奋剂","铁布衫","霸体减伤_霸体","霸体减伤_觉醒霸体","狮子之力"];
+                for (var j:Number=0;j<labels.length;j++) {
+                    var effect:Object = manager.getBuffById(labels[j]);
+                    if (effect != null) effects[labels[j]] = effect.getId();
+                }
+                effects.libra = manager.hasBuffWithIdPrefix("天秤转换_");
+            }
+            snap.growth = {level:Number(_root.等级),actorLevel:Number(hero.等级),xp:Number(_root.经验值),
+                sp:Number(_root.技能点数),worth:Number(_root.身价),start:Number(_root.上次升级需要经验值),
+                end:Number(_root.升级需要经验值),policy:String(_root.levelUpPolicy),
+                deferred:org.flashNight.arki.unit.PlayerGrowthRules.isDeferred(),
+                actor:ids.getStaticUID(hero),world:ids.getStaticUID(gw),
+                body:hero.__playerStatBody == null ? null : ids.getStaticUID(hero.__playerStatBody),
+                manager:manager == null ? null : ids.getStaticUID(manager),
+                dispatcher:hero.dispatcher == null ? null : ids.getStaticUID(hero.dispatcher),
+                effects:effects,blade:String(hero.刀),defense:Number(hero.防御力),
+                speed:Number(hero.行走X速度),power:Number(hero.伤害加成)};
         }
         return snap;
     }
@@ -499,6 +578,36 @@ class org.flashNight.neur.Server.AgentHarnessService {
                 targetX: tx,
                 targetZ: tz,
                 deadlineFrame: _navDeadlineFrame
+            });
+            return;
+        }
+        if (act == "configure_book_debug") {
+            var debugSeed:Number = Number(params.seed);
+            var startMap:Number = Number(params.startMap);
+            if (params.bookId !== "cf6-sting" || params.routeId !== "type61"
+                    || isNaN(debugSeed) || debugSeed < 1 || debugSeed >= 2147483647 || Math.floor(debugSeed) != debugSeed
+                    || startMap != 13 || typeof _root.书中调试 != "function") {
+                sendResponse(reqId, "world_act", false, "book_debug_rejected", null);
+                return;
+            }
+            var configured:Boolean = _root.书中调试(debugSeed, startMap, "cf6-sting", "type61") === true;
+            sendResponse(reqId, "world_act", configured, configured ? "" : "book_debug_rejected", {
+                act: act, seed: debugSeed, startMap: startMap, bookId: "cf6-sting", routeId: "type61"
+            });
+            return;
+        }
+        if (act == "assist_debug_clear") {
+            var run:Object = (_root._saveExt != undefined) ? _root._saveExt.bookRun : null;
+            var manager:Object = org.flashNight.arki.scene.StageManager.instance;
+            if (run == null || run.debug !== true || run.outcome != "active"
+                    || String(run.originSlot) !== _boundSlot || String(run.slot) !== String(_root.savePath)
+                    || manager == null || typeof manager.debugClearStage != "function") {
+                sendResponse(reqId, "world_act", false, "debug_clear_rejected", null);
+                return;
+            }
+            manager.debugClearStage();
+            sendResponse(reqId, "world_act", true, "", {
+                act: act, bookMapId: manager.currentBookMapId(), cleared: manager.isCleared === true
             });
             return;
         }
@@ -634,6 +743,29 @@ class org.flashNight.neur.Server.AgentHarnessService {
         return 0;
     }
 
+    private static function projectProjectile(clip:MovieClip):Object {
+        var shot:Object = {id:clip._name, type:clip.子弹种类, asset:clip.baseAsset};
+        if (typeof clip.area == "movieclip" && clip.area._parent === clip) {
+            var bounds:Object = clip.area.getBounds(clip);
+            shot.areaWidth = bounds.xMax - bounds.xMin;
+            shot.areaHeight = bounds.yMax - bounds.yMin;
+        }
+        // Only read existing state on a requested harness snapshot. Do not tick
+        // a projectile or create a visual record just to observe it.
+        var trail:Object = clip.__sam4TrailOwner;
+        if (trail != null) shot.trail = trail.flame.__sam4TrailOwner === trail && trail.flame._visible;
+        var ball:Object = clip.__sam4Sbc;
+        if (ball != null) {
+            shot.charge = clip.samChargeStage;
+            shot.rolling = ball.phase == 1;
+            shot.contacts = ball.hits;
+            shot.age = ball.age;
+        }
+        shot.x = Math.round(clip._x);
+        shot.y = Math.round(clip._y);
+        return shot;
+    }
+
     /** 隔离线束只读投影：不调用弹药ensure/修复，不推进套装周期或触发持久写。 */
     public static function projectCombatResources(hero:Object):Object {
         var slots:Array = ["手枪", "手枪2"];
@@ -668,16 +800,22 @@ class org.flashNight.neur.Server.AgentHarnessService {
         for (var key:String in region) {
             var clip:MovieClip = region[key];
             if (typeof clip != "movieclip" || clip._parent !== region || clip.发射者 !== hero._name) continue;
-            var shot:Object = {id:clip._name, type:clip.子弹种类, asset:clip.baseAsset};
-            if (typeof clip.area == "movieclip" && clip.area._parent === clip) {
-                var bounds:Object = clip.area.getBounds(clip);
-                shot.areaWidth = bounds.xMax - bounds.xMin;
-                shot.areaHeight = bounds.yMax - bounds.yMin;
-            }
-            shots.push(shot);
+            shots.push(projectProjectile(clip));
             if (shots.length == 8) break;
         }
-        return {weapons:weapons, titanium:titanium, unified:unified, emergencyInjection:emergency,
+        var gun:Object = hero.长枪;
+        var longGun:Object = gun == null ? null : {name:gun.name, shot:gun.value.shot,
+            capacity:hero.长枪弹匣容量, rayMode:gun.value.xl2DeathRayMode === true};
+        var rays:Object = hero._parent.__sam4DeathRayVisual.__sam4RayState;
+        var visibleBeams:Number = 0;
+        if (rays != null) {
+            for (var j:Number = 0; j < rays.pool.length && j < 10; j++) {
+                var beam:Object = rays.pool[j];
+                if (beam.used && beam.mc._visible && beam.mc._alpha > 0 && beam.len > 0) visibleBeams++;
+            }
+        }
+        return {weapons:weapons, longGun:longGun, visibleBeams:visibleBeams, gameFrame:_root.server.gameFrame,
+            titanium:titanium, unified:unified, emergencyInjection:emergency,
             longGunBullet:hero.长枪属性.bullet, primaryBullet:hero.man.子弹属性.子弹种类, projectiles:shots};
     }
 

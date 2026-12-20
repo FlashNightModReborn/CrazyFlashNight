@@ -650,6 +650,9 @@
 }
 .settings-camera-open { min-height: 26px; padding: 3px 10px; font-size: var(--settings-fs-note); }
 .settings-camera-inline-viewport {
+    /* 镜头预览按外框保持 16:9，短视口由卡片滚动区承接，不挤压画面。 */
+    flex-shrink: 0;
+    box-sizing: border-box;
     position: relative;
     display: grid;
     place-items: center;
@@ -904,6 +907,9 @@
     align-items: start;
 }
 .settings-world-toggles { display: grid; gap: 6px; }
+/* 昼夜三态：文案在上、分段控件占满宽度，避免与左侧说明挤压 */
+.settings-field-daynight { flex-direction: column; align-items: stretch; gap: 6px; padding: 6px 10px 8px; }
+.settings-field-daynight .settings-daynight-modes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .settings-portrait-picker {
     display: grid;
     gap: 8px;

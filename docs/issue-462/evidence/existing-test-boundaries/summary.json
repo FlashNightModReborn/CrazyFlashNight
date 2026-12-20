@@ -1,0 +1,761 @@
+{
+  "schema": "cfn462-existing-test-boundaries.v1",
+  "baseline": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95",
+  "baselineTree": "fb7fc94e18a54046b9392b39b21d3c1840e874b1",
+  "capturedAt": "2026-12-17T10:12:50.385Z",
+  "checkoutHead": "e43762de7ba7eacea8ed076ed5fd0ce1d2370323",
+  "nativeExecuted": false,
+  "method": "Child-process preload substitutes exact git show baseline bytes for actually-read tracked repository inputs, including unmodified suites and original adapters; candidate observes original bytes. No full archive, business method patch, fixture patch or expected-failure flag.",
+  "limitation": "File paths and module resolution remain in the candidate checkout; these suites use synchronous reads and the recorded baseline and candidate input sets must agree. Their raw working-tree labels are unchanged fixture output, not the evidence mode.",
+  "suitesPassed": 0,
+  "existingFailedSuites": 3,
+  "adapters": [
+    {
+      "path": "tools/cfn-396/as2-source-runtime.js",
+      "baselineSha256": "e93ef877f7a90d60971e4425fb1e6199e1d6db494379f2c531bd9828f374521c",
+      "candidateSha256": "c10bd66c0a905538798351a523dce9358ebf11946d2c00c08aac01b597e4b1b8"
+    },
+    {
+      "path": "tools/cf6-soldier-assets/offline/as2-source.js",
+      "baselineSha256": "ee05966b8e147cdd85cd5b2d5795aa08a01c3f0ae75f67698304994f1cde8f75",
+      "candidateSha256": "980cf15b6c213be1cbb7b6100579630c61c3d1159da9a03d8454506bd9ed888d"
+    }
+  ],
+  "helper": {
+    "path": "tools/issue462/audit-existing-test-boundaries.cjs",
+    "sha256": "51de9e04ae21521b8d0edb22b674e62c530ccbb845c2fa8245ecbbf95a2b4c99"
+  },
+  "results": [
+    {
+      "name": "test-execution",
+      "file": "tools/cfn-396/test-execution.js",
+      "boundary": "StaticDeinitializer receives a fixture unit without its expected eventWorld parent",
+      "runs": {
+        "baseline": {
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+            "--require",
+            "/workspace/scratch/e929b4cc175a/cfn462/tools/issue462/audit-existing-test-boundaries.cjs",
+            "/workspace/scratch/e929b4cc175a/cfn462/tools/cfn-396/test-execution.js"
+          ],
+          "environment": {
+            "CFN462_BOUNDARY_MODE": "baseline",
+            "CFN462_BOUNDARY_RECEIPT": "test-execution.baseline.inputs.json"
+          },
+          "startedAt": "2026-12-17T10:12:46.765Z",
+          "finishedAt": "2026-12-17T10:12:47.499Z",
+          "elapsedMs": 734.031,
+          "exitCode": 1,
+          "signal": null,
+          "testSummary": null,
+          "failureSignature": [
+            {
+              "uncaught": "TypeError",
+              "reason": "Cannot read properties of undefined (reading '__stageReturnWorldIdentity')"
+            }
+          ],
+          "stdout": {
+            "file": "test-execution.baseline.stdout.log",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "stderr": {
+            "file": "test-execution.baseline.stderr.log",
+            "sha256": "e713a533bb294a031f90ba51fdcbc35676a34f50f7fb70f0f6bf985015c25fd6"
+          },
+          "inputReceipt": {
+            "file": "test-execution.baseline.inputs.json",
+            "sha256": "2ba3be43bb7add3a887d7a87e79e01f6162fa799c854d7bd3f4f1cbec465eb07"
+          },
+          "inputCount": 46,
+          "inputPaths": [
+            "scripts/引擎/引擎_fs_兵器攻击路由.as",
+            "scripts/引擎/引擎_fs_技能路由.as",
+            "scripts/引擎/引擎_fs_空手攻击路由.as",
+            "scripts/类定义/org/flashNight/arki/component/Buff/BaseBuff.as",
+            "scripts/类定义/org/flashNight/arki/component/Buff/BuffCalculationType.as",
+            "scripts/类定义/org/flashNight/arki/component/Buff/BuffCalculator.as",
+            "scripts/类定义/org/flashNight/arki/component/Buff/BuffContext.as",
+            "scripts/类定义/org/flashNight/arki/component/Buff/BuffManager.as",
+            "scripts/类定义/org/flashNight/arki/component/Buff/Component/TimeLimitComponent.as",
+            "scripts/类定义/org/flashNight/arki/component/Buff/MetaBuff.as",
+            "scripts/类定义/org/flashNight/arki/component/Buff/PodBuff.as",
+            "scripts/类定义/org/flashNight/arki/component/Buff/PropertyContainer.as",
+            "scripts/类定义/org/flashNight/arki/component/Buff/StateInfo.as",
+            "scripts/类定义/org/flashNight/arki/skill/SkillResourceService.as",
+            "scripts/类定义/org/flashNight/arki/unit/Action/Regeneration/ResourceNumber.as",
+            "scripts/类定义/org/flashNight/arki/unit/Action/Skill/BladeCombo.as",
+            "scripts/类定义/org/flashNight/arki/unit/Action/Skill/ComboEligibility.as",
+            "scripts/类定义/org/flashNight/arki/unit/Action/Skill/ComboExecution.as",
+            "scripts/类定义/org/flashNight/arki/unit/Action/Skill/FistCombo.as",
+            "scripts/类定义/org/flashNight/arki/unit/Action/Skill/ManualCooldownService.as",
+            "scripts/类定义/org/flashNight/arki/unit/Action/Skill/QuickSkillInputService.as",
+            "scripts/类定义/org/flashNight/arki/unit/Action/Skill/SkillReleaseGuard.as",
+            "scripts/类定义/org/flashNight/arki/unit/HeroUtil.as",
+            "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Deinitializer/StaticDeinitializer.as",
+            "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Initializer/BuffManagerInitializer.as",
+            "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/ContainerAttachAction.as",
+            "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/ContainerInitScratch.as",
+            "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/ContainerSpec.as",
+            "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/JumpDeriveAction.as",
+            "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/JumpDerivePlan.as",
+            "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/JumpDerivePredicate.as",
+            "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/MovementSkillDirection.as",
+            "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/RoutingFieldMap.as",
+            "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/RoutingIntent.as",
+            "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/RoutingLifecycle.as",
+            "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/RoutingLifecycleCore.as",
+            "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/RoutingRuntime.as",
+            "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/StateTransition.as",
+            "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/StateTransitionCore.as",
+            "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/StateTransitionPlan.as",
+            "scripts/类定义/org/flashNight/gesh/property/PropertyAccessor.as",
+            "scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as",
+            "scripts/逻辑/单位函数/单位函数_lsy_主角技能.as",
+            "tools/cf6-soldier-assets/offline/as2-source.js",
+            "tools/cfn-396/as2-source-runtime.js",
+            "tools/cfn-396/test-execution.js"
+          ],
+          "auditErrors": [],
+          "untrackedRepositoryReads": [],
+          "changedInputsFromBaseline": []
+        },
+        "candidate": {
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+            "--require",
+            "/workspace/scratch/e929b4cc175a/cfn462/tools/issue462/audit-existing-test-boundaries.cjs",
+            "/workspace/scratch/e929b4cc175a/cfn462/tools/cfn-396/test-execution.js"
+          ],
+          "environment": {
+            "CFN462_BOUNDARY_MODE": "candidate",
+            "CFN462_BOUNDARY_RECEIPT": "test-execution.candidate.inputs.json"
+          },
+          "startedAt": "2026-12-17T10:12:47.501Z",
+          "finishedAt": "2026-12-17T10:12:47.990Z",
+          "elapsedMs": 489.382,
+          "exitCode": 1,
+          "signal": null,
+          "testSummary": null,
+          "failureSignature": [
+            {
+              "uncaught": "TypeError",
+              "reason": "Cannot read properties of undefined (reading '__stageReturnWorldIdentity')"
+            }
+          ],
+          "stdout": {
+            "file": "test-execution.candidate.stdout.log",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "stderr": {
+            "file": "test-execution.candidate.stderr.log",
+            "sha256": "e713a533bb294a031f90ba51fdcbc35676a34f50f7fb70f0f6bf985015c25fd6"
+          },
+          "inputReceipt": {
+            "file": "test-execution.candidate.inputs.json",
+            "sha256": "f6eb99906396d7996cb17006316803a384a3c51d575b3183e4ca612962785009"
+          },
+          "inputCount": 46,
+          "inputPaths": [
+            "scripts/引擎/引擎_fs_兵器攻击路由.as",
+            "scripts/引擎/引擎_fs_技能路由.as",
+            "scripts/引擎/引擎_fs_空手攻击路由.as",
+            "scripts/类定义/org/flashNight/arki/component/Buff/BaseBuff.as",
+            "scripts/类定义/org/flashNight/arki/component/Buff/BuffCalculationType.as",
+            "scripts/类定义/org/flashNight/arki/component/Buff/BuffCalculator.as",
+            "scripts/类定义/org/flashNight/arki/component/Buff/BuffContext.as",
+            "scripts/类定义/org/flashNight/arki/component/Buff/BuffManager.as",
+            "scripts/类定义/org/flashNight/arki/component/Buff/Component/TimeLimitComponent.as",
+            "scripts/类定义/org/flashNight/arki/component/Buff/MetaBuff.as",
+            "scripts/类定义/org/flashNight/arki/component/Buff/PodBuff.as",
+            "scripts/类定义/org/flashNight/arki/component/Buff/PropertyContainer.as",
+            "scripts/类定义/org/flashNight/arki/component/Buff/StateInfo.as",
+            "scripts/类定义/org/flashNight/arki/skill/SkillResourceService.as",
+            "scripts/类定义/org/flashNight/arki/unit/Action/Regeneration/ResourceNumber.as",
+            "scripts/类定义/org/flashNight/arki/unit/Action/Skill/BladeCombo.as",
+            "scripts/类定义/org/flashNight/arki/unit/Action/Skill/ComboEligibility.as",
+            "scripts/类定义/org/flashNight/arki/unit/Action/Skill/ComboExecution.as",
+            "scripts/类定义/org/flashNight/arki/unit/Action/Skill/FistCombo.as",
+            "scripts/类定义/org/flashNight/arki/unit/Action/Skill/ManualCooldownService.as",
+            "scripts/类定义/org/flashNight/arki/unit/Action/Skill/QuickSkillInputService.as",
+            "scripts/类定义/org/flashNight/arki/unit/Action/Skill/SkillReleaseGuard.as",
+            "scripts/类定义/org/flashNight/arki/unit/HeroUtil.as",
+            "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Deinitializer/StaticDeinitializer.as",
+            "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Initializer/BuffManagerInitializer.as",
+            "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/ContainerAttachAction.as",
+            "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/ContainerInitScratch.as",
+            "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/ContainerSpec.as",
+            "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/JumpDeriveAction.as",
+            "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/JumpDerivePlan.as",
+            "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/JumpDerivePredicate.as",
+            "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/MovementSkillDirection.as",
+            "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/RoutingFieldMap.as",
+            "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/RoutingIntent.as",
+            "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/RoutingLifecycle.as",
+            "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/RoutingLifecycleCore.as",
+            "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/RoutingRuntime.as",
+            "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/StateTransition.as",
+            "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/StateTransitionCore.as",
+            "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/StateTransitionPlan.as",
+            "scripts/类定义/org/flashNight/gesh/property/PropertyAccessor.as",
+            "scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as",
+            "scripts/逻辑/单位函数/单位函数_lsy_主角技能.as",
+            "tools/cf6-soldier-assets/offline/as2-source.js",
+            "tools/cfn-396/as2-source-runtime.js",
+            "tools/cfn-396/test-execution.js"
+          ],
+          "auditErrors": [],
+          "untrackedRepositoryReads": [],
+          "changedInputsFromBaseline": [
+            "tools/cf6-soldier-assets/offline/as2-source.js",
+            "tools/cfn-396/as2-source-runtime.js"
+          ]
+        }
+      },
+      "sameFailureSignature": true,
+      "sameInputPaths": true,
+      "expectedBoundaryObserved": true,
+      "expectedInputDifferencesOnly": true,
+      "inputAuditValid": true,
+      "conclusion": "failure reproduced with exact baseline inputs and candidate; remains failed, not credited as a passing suite"
+    },
+    {
+      "name": "test-firearm-lifecycle",
+      "file": "tools/test-firearm-lifecycle.js",
+      "boundary": "StateTransition fixture lacks its ComboExecution dependency",
+      "runs": {
+        "baseline": {
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+            "--require",
+            "/workspace/scratch/e929b4cc175a/cfn462/tools/issue462/audit-existing-test-boundaries.cjs",
+            "/workspace/scratch/e929b4cc175a/cfn462/tools/test-firearm-lifecycle.js"
+          ],
+          "environment": {
+            "CFN462_BOUNDARY_MODE": "baseline",
+            "CFN462_BOUNDARY_RECEIPT": "test-firearm-lifecycle.baseline.inputs.json"
+          },
+          "startedAt": "2026-12-17T10:12:47.991Z",
+          "finishedAt": "2026-12-17T10:12:48.700Z",
+          "elapsedMs": 709.065,
+          "exitCode": 1,
+          "signal": null,
+          "testSummary": {
+            "source": "working-tree",
+            "evidence": "AS2_SOURCE_BODY_WITH_ADAPTERS_NOT_AVM1",
+            "cases": 26,
+            "passed": 25,
+            "failed": 1,
+            "unexpected": 1,
+            "baselineMode": false,
+            "observations": {
+              "emptyK100Requests": {
+                "inventoryQueries": 1,
+                "inventoryCalls": {
+                  "getTotal": 0,
+                  "singleContain": 1
+                },
+                "pendingTasks": 0
+              },
+              "gunslingerRelease": {
+                "remainingTasks": 0
+              }
+            }
+          },
+          "failureSignature": [
+            {
+              "case": "accepted state replacement cancels deferred fire before goto",
+              "reason": "Cannot read properties of undefined (reading 'ComboExecution')"
+            }
+          ],
+          "stdout": {
+            "file": "test-firearm-lifecycle.baseline.stdout.log",
+            "sha256": "faf8be97061f3c7892919d171ffb17e185243811eccb2eaf9ddf423099d9b96b"
+          },
+          "stderr": {
+            "file": "test-firearm-lifecycle.baseline.stderr.log",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "inputReceipt": {
+            "file": "test-firearm-lifecycle.baseline.inputs.json",
+            "sha256": "f324316bc3624d18d8276e54166e1fd292be5bb85828939776634d66f37758f9"
+          },
+          "inputCount": 9,
+          "inputPaths": [
+            "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/FireCadenceState.as",
+            "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/LongGunSubWeaponCore.as",
+            "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ReloadManager.as",
+            "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootCore.as",
+            "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootInitCore.as",
+            "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/StateTransition.as",
+            "tools/cf6-soldier-assets/offline/as2-source.js",
+            "tools/fire-cadence/timer-source.js",
+            "tools/test-firearm-lifecycle.js"
+          ],
+          "auditErrors": [],
+          "untrackedRepositoryReads": [],
+          "changedInputsFromBaseline": []
+        },
+        "candidate": {
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+            "--require",
+            "/workspace/scratch/e929b4cc175a/cfn462/tools/issue462/audit-existing-test-boundaries.cjs",
+            "/workspace/scratch/e929b4cc175a/cfn462/tools/test-firearm-lifecycle.js"
+          ],
+          "environment": {
+            "CFN462_BOUNDARY_MODE": "candidate",
+            "CFN462_BOUNDARY_RECEIPT": "test-firearm-lifecycle.candidate.inputs.json"
+          },
+          "startedAt": "2026-12-17T10:12:48.701Z",
+          "finishedAt": "2026-12-17T10:12:49.321Z",
+          "elapsedMs": 619.923,
+          "exitCode": 1,
+          "signal": null,
+          "testSummary": {
+            "source": "working-tree",
+            "evidence": "AS2_SOURCE_BODY_WITH_ADAPTERS_NOT_AVM1",
+            "cases": 26,
+            "passed": 25,
+            "failed": 1,
+            "unexpected": 1,
+            "baselineMode": false,
+            "observations": {
+              "emptyK100Requests": {
+                "inventoryQueries": 1,
+                "inventoryCalls": {
+                  "getTotal": 0,
+                  "singleContain": 1
+                },
+                "pendingTasks": 0
+              },
+              "gunslingerRelease": {
+                "remainingTasks": 0
+              }
+            }
+          },
+          "failureSignature": [
+            {
+              "case": "accepted state replacement cancels deferred fire before goto",
+              "reason": "Cannot read properties of undefined (reading 'ComboExecution')"
+            }
+          ],
+          "stdout": {
+            "file": "test-firearm-lifecycle.candidate.stdout.log",
+            "sha256": "faf8be97061f3c7892919d171ffb17e185243811eccb2eaf9ddf423099d9b96b"
+          },
+          "stderr": {
+            "file": "test-firearm-lifecycle.candidate.stderr.log",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "inputReceipt": {
+            "file": "test-firearm-lifecycle.candidate.inputs.json",
+            "sha256": "b7aaecb12db13cc31a804ecc52372a31c06c16ee431bdbb2aa6f78ed8dcace33"
+          },
+          "inputCount": 9,
+          "inputPaths": [
+            "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/FireCadenceState.as",
+            "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/LongGunSubWeaponCore.as",
+            "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ReloadManager.as",
+            "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootCore.as",
+            "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootInitCore.as",
+            "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/StateTransition.as",
+            "tools/cf6-soldier-assets/offline/as2-source.js",
+            "tools/fire-cadence/timer-source.js",
+            "tools/test-firearm-lifecycle.js"
+          ],
+          "auditErrors": [],
+          "untrackedRepositoryReads": [],
+          "changedInputsFromBaseline": [
+            "tools/cf6-soldier-assets/offline/as2-source.js"
+          ]
+        }
+      },
+      "sameFailureSignature": true,
+      "sameInputPaths": true,
+      "expectedBoundaryObserved": true,
+      "expectedInputDifferencesOnly": true,
+      "inputAuditValid": true,
+      "conclusion": "failure reproduced with exact baseline inputs and candidate; remains failed, not credited as a passing suite"
+    },
+    {
+      "name": "shoot-tests",
+      "file": "tools/fire-cadence/shoot-tests.js",
+      "boundary": "old shooting fixtures lack the current equipment binding structure",
+      "runs": {
+        "baseline": {
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+            "--require",
+            "/workspace/scratch/e929b4cc175a/cfn462/tools/issue462/audit-existing-test-boundaries.cjs",
+            "/workspace/scratch/e929b4cc175a/cfn462/tools/fire-cadence/shoot-tests.js"
+          ],
+          "environment": {
+            "CFN462_BOUNDARY_MODE": "baseline",
+            "CFN462_BOUNDARY_RECEIPT": "shoot-tests.baseline.inputs.json"
+          },
+          "startedAt": "2026-12-17T10:12:49.321Z",
+          "finishedAt": "2026-12-17T10:12:49.879Z",
+          "elapsedMs": 558.325,
+          "exitCode": 1,
+          "signal": null,
+          "testSummary": {
+            "suite": "source-shoot-cadence",
+            "cases": 33,
+            "passed": 2,
+            "failed": 31,
+            "assertions": 33,
+            "evidence": "actual AS2 method bodies in Node; not AVM1 or SWF execution"
+          },
+          "failureSignature": [
+            {
+              "case": "fixed automatic whole-source cadence and exact accepted ammo",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "same game frame start/callback ordering cannot double submit",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "independent semiauto clicks retain ceil minimum",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "gunslinger hold phase, then release and tap, does not borrow fractional credit",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "dual lanes use independent phase and scoped interval stamps",
+              "reason": "TypeError: Cannot read properties of undefined (reading '手枪')"
+            },
+            {
+              "case": "actual subweapon and primary interleave independently under input/callback competition",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "subweapon payment failure has no ammo/phase success and cannot leak to primary",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "subweapon configure replacement retains channel positive cooldown and retires old scheduled identity",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪副武器')"
+            },
+            {
+              "case": "failed shot does not move deadline/phase or leak candidate to next lane",
+              "reason": "TypeError: Cannot read properties of undefined (reading '手枪2')"
+            },
+            {
+              "case": "reload cleanup retains positive deadline; denied interrupt cannot open early",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "pause freezes deadlines, no wall clock catch-up or paused retries",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "same-path replacement identity rejects old task callbacks",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "stale gunslinger release poll cannot cancel a same-path replacement chain",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "deadline survives weapon identity replacement; old task cannot fire new item",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "pre-fire and processShot reentrancy cannot consume twice",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "cross-channel nested event preserves its own quote and rejects mismatched pending ownership",
+              "reason": "TypeError: Cannot read properties of undefined (reading '手枪')"
+            },
+            {
+              "case": "dynamic next-period evaluator commits only success, live base and legal identity",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "late denied lane resumes without overdue firing debt",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "borrowed single shot shares manual budget and never leaves an auto firing loop",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "processShot cleanup and reentry preserve emitted budget and stop the old continuation",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "direct emitter cannot escape a standard channel positive cooldown",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "single pistol2 direct emission shares its actual primary channel budget",
+              "reason": "TypeError: Cannot read properties of undefined (reading '手枪2')"
+            },
+            {
+              "case": "external armRateLimit is stack-external and cannot corrupt an in-flight candidate",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "provider replacement/removal is rejected in-flight and allowed after committed",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "authored direct frame periods retain legacy exact frames without bypassing channel budget",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "independent manual exact-frame periods retain their old minimum conversion",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "provider committed cleanup cannot resurrect the just-stopped chain",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "revoked action permission cancels only its lane even while cooldown is active",
+              "reason": "TypeError: Cannot read properties of undefined (reading '手枪')"
+            },
+            {
+              "case": "new equipment provider starts with its own successful count; failure never advances it",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "direct fire after equipment swap retires the previous provider",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "weapon replacement during dispatch preserves the shot without notifying an obsolete provider",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            }
+          ],
+          "stdout": {
+            "file": "shoot-tests.baseline.stdout.log",
+            "sha256": "456f330a402a18b52032b2c4cf8bae54959bd96fd71abcdc8500949f3106b0f6"
+          },
+          "stderr": {
+            "file": "shoot-tests.baseline.stderr.log",
+            "sha256": "1d2e3df0d2ea340bf2b565b919814c836f6ec6665345af6c2947c235491d9c2f"
+          },
+          "inputReceipt": {
+            "file": "shoot-tests.baseline.inputs.json",
+            "sha256": "b7205017d67661b00f65c0dbfba42b9fe1a5b7bdf67495d972ba68bb793f1a44"
+          },
+          "inputCount": 13,
+          "inputPaths": [
+            "scripts/macros/WHEEL_MASK_MACRO.as",
+            "scripts/macros/WHEEL_SIZE_MACRO.as",
+            "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/FireCadenceState.as",
+            "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/LongGunSubWeaponCore.as",
+            "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootCore.as",
+            "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootInitCore.as",
+            "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/WeaponFireCore.as",
+            "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Initializer/EventComponent/FireEventComponent.as",
+            "scripts/类定义/org/flashNight/neur/ScheduleTimer/CooldownWheel.as",
+            "scripts/类定义/org/flashNight/neur/ScheduleTimer/EnhancedCooldownWheel.as",
+            "tools/cf6-soldier-assets/offline/as2-source.js",
+            "tools/fire-cadence/shoot-tests.js",
+            "tools/fire-cadence/timer-source.js"
+          ],
+          "auditErrors": [],
+          "untrackedRepositoryReads": [],
+          "changedInputsFromBaseline": []
+        },
+        "candidate": {
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+            "--require",
+            "/workspace/scratch/e929b4cc175a/cfn462/tools/issue462/audit-existing-test-boundaries.cjs",
+            "/workspace/scratch/e929b4cc175a/cfn462/tools/fire-cadence/shoot-tests.js"
+          ],
+          "environment": {
+            "CFN462_BOUNDARY_MODE": "candidate",
+            "CFN462_BOUNDARY_RECEIPT": "shoot-tests.candidate.inputs.json"
+          },
+          "startedAt": "2026-12-17T10:12:49.880Z",
+          "finishedAt": "2026-12-17T10:12:50.375Z",
+          "elapsedMs": 495.394,
+          "exitCode": 1,
+          "signal": null,
+          "testSummary": {
+            "suite": "source-shoot-cadence",
+            "cases": 33,
+            "passed": 2,
+            "failed": 31,
+            "assertions": 33,
+            "evidence": "actual AS2 method bodies in Node; not AVM1 or SWF execution"
+          },
+          "failureSignature": [
+            {
+              "case": "fixed automatic whole-source cadence and exact accepted ammo",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "same game frame start/callback ordering cannot double submit",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "independent semiauto clicks retain ceil minimum",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "gunslinger hold phase, then release and tap, does not borrow fractional credit",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "dual lanes use independent phase and scoped interval stamps",
+              "reason": "TypeError: Cannot read properties of undefined (reading '手枪')"
+            },
+            {
+              "case": "actual subweapon and primary interleave independently under input/callback competition",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "subweapon payment failure has no ammo/phase success and cannot leak to primary",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "subweapon configure replacement retains channel positive cooldown and retires old scheduled identity",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪副武器')"
+            },
+            {
+              "case": "failed shot does not move deadline/phase or leak candidate to next lane",
+              "reason": "TypeError: Cannot read properties of undefined (reading '手枪2')"
+            },
+            {
+              "case": "reload cleanup retains positive deadline; denied interrupt cannot open early",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "pause freezes deadlines, no wall clock catch-up or paused retries",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "same-path replacement identity rejects old task callbacks",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "stale gunslinger release poll cannot cancel a same-path replacement chain",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "deadline survives weapon identity replacement; old task cannot fire new item",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "pre-fire and processShot reentrancy cannot consume twice",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "cross-channel nested event preserves its own quote and rejects mismatched pending ownership",
+              "reason": "TypeError: Cannot read properties of undefined (reading '手枪')"
+            },
+            {
+              "case": "dynamic next-period evaluator commits only success, live base and legal identity",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "late denied lane resumes without overdue firing debt",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "borrowed single shot shares manual budget and never leaves an auto firing loop",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "processShot cleanup and reentry preserve emitted budget and stop the old continuation",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "direct emitter cannot escape a standard channel positive cooldown",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "single pistol2 direct emission shares its actual primary channel budget",
+              "reason": "TypeError: Cannot read properties of undefined (reading '手枪2')"
+            },
+            {
+              "case": "external armRateLimit is stack-external and cannot corrupt an in-flight candidate",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "provider replacement/removal is rejected in-flight and allowed after committed",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "authored direct frame periods retain legacy exact frames without bypassing channel budget",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "independent manual exact-frame periods retain their old minimum conversion",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "provider committed cleanup cannot resurrect the just-stopped chain",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "revoked action permission cancels only its lane even while cooldown is active",
+              "reason": "TypeError: Cannot read properties of undefined (reading '手枪')"
+            },
+            {
+              "case": "new equipment provider starts with its own successful count; failure never advances it",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "direct fire after equipment swap retires the previous provider",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            },
+            {
+              "case": "weapon replacement during dispatch preserves the shot without notifying an obsolete provider",
+              "reason": "TypeError: Cannot read properties of undefined (reading '长枪')"
+            }
+          ],
+          "stdout": {
+            "file": "shoot-tests.candidate.stdout.log",
+            "sha256": "456f330a402a18b52032b2c4cf8bae54959bd96fd71abcdc8500949f3106b0f6"
+          },
+          "stderr": {
+            "file": "shoot-tests.candidate.stderr.log",
+            "sha256": "1d2e3df0d2ea340bf2b565b919814c836f6ec6665345af6c2947c235491d9c2f"
+          },
+          "inputReceipt": {
+            "file": "shoot-tests.candidate.inputs.json",
+            "sha256": "31239c0368491ab9c62a8b528ffbf8a3679231dbadc0fae05b9a598647eabf87"
+          },
+          "inputCount": 13,
+          "inputPaths": [
+            "scripts/macros/WHEEL_MASK_MACRO.as",
+            "scripts/macros/WHEEL_SIZE_MACRO.as",
+            "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/FireCadenceState.as",
+            "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/LongGunSubWeaponCore.as",
+            "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootCore.as",
+            "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootInitCore.as",
+            "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/WeaponFireCore.as",
+            "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Initializer/EventComponent/FireEventComponent.as",
+            "scripts/类定义/org/flashNight/neur/ScheduleTimer/CooldownWheel.as",
+            "scripts/类定义/org/flashNight/neur/ScheduleTimer/EnhancedCooldownWheel.as",
+            "tools/cf6-soldier-assets/offline/as2-source.js",
+            "tools/fire-cadence/shoot-tests.js",
+            "tools/fire-cadence/timer-source.js"
+          ],
+          "auditErrors": [],
+          "untrackedRepositoryReads": [],
+          "changedInputsFromBaseline": [
+            "tools/cf6-soldier-assets/offline/as2-source.js"
+          ]
+        }
+      },
+      "sameFailureSignature": true,
+      "sameInputPaths": true,
+      "expectedBoundaryObserved": true,
+      "expectedInputDifferencesOnly": true,
+      "inputAuditValid": true,
+      "conclusion": "failure reproduced with exact baseline inputs and candidate; remains failed, not credited as a passing suite"
+    }
+  ],
+  "auditComplete": true
+}

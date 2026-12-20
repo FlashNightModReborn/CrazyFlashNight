@@ -1,0 +1,577 @@
+{
+  "schema": "cfn462-existing-suite-inputs.v1",
+  "mode": "baseline",
+  "baseline": "2cfc5a737b7247e07d3fb9bcf817cb05bb4a8d95",
+  "nativeExecuted": false,
+  "ports": [
+    "fs.readFileSync byte observation/override",
+    "Module._compile byte observation/override"
+  ],
+  "node": "v24.24.0",
+  "v8": "13.6.233.17-node.66",
+  "exitCode": 1,
+  "uncaught": {
+    "name": "TypeError",
+    "message": "Cannot read properties of undefined (reading '__stageReturnWorldIdentity')",
+    "stack": "TypeError: Cannot read properties of undefined (reading '__stageReturnWorldIdentity')\n    at StaticDeinitializer.deInitializeUnit (scripts/类定义/org/flashNight/arki/unit/UnitComponent/Deinitializer/StaticDeinitializer.as:18:44)\n    at /workspace/scratch/e929b4cc175a/cfn462/tools/cfn-396/test-execution.js:226:86\n    at group (/workspace/scratch/e929b4cc175a/cfn462/tools/cfn-396/test-execution.js:24:43)\n    at Object.<anonymous> (/workspace/scratch/e929b4cc175a/cfn462/tools/cfn-396/test-execution.js:219:1)\n    at Module.<anonymous> (node:internal/modules/cjs/loader:1941:14)\n    at Module._compile (/workspace/scratch/e929b4cc175a/cfn462/tools/issue462/audit-existing-test-boundaries.cjs:74:28)\n    at Object..js (node:internal/modules/cjs/loader:2072:10)\n    at Module.load (node:internal/modules/cjs/loader:1663:32)\n    at Module._load (node:internal/modules/cjs/loader:1453:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)"
+  },
+  "auditErrors": [],
+  "inputs": [
+    {
+      "path": "scripts/引擎/引擎_fs_兵器攻击路由.as",
+      "bytes": 9133,
+      "sha256": "4d86d48ed44b0eaa3ab36cf4c59ba3f1d559001f44e659643d67ad25de435788",
+      "gitBlob": "2637f372f63f26c0addfb8ddc7f36cc316c47387",
+      "baselineBlob": "2637f372f63f26c0addfb8ddc7f36cc316c47387",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 5
+    },
+    {
+      "path": "scripts/引擎/引擎_fs_技能路由.as",
+      "bytes": 5102,
+      "sha256": "df69100be33df111f831751d650289a1f7ce6d861feb76a36e40586d4069c236",
+      "gitBlob": "378a86567629fb72eb0b49b1ca6f31b9717958f4",
+      "baselineBlob": "378a86567629fb72eb0b49b1ca6f31b9717958f4",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 6
+    },
+    {
+      "path": "scripts/引擎/引擎_fs_空手攻击路由.as",
+      "bytes": 16100,
+      "sha256": "62d09a12f4b977969d17f807b79f65c2ca5bc26ae78e46d31770c62b1a5c22c9",
+      "gitBlob": "f4bd0148d94e44b0a61b3bb9eceb499b578eb0c0",
+      "baselineBlob": "f4bd0148d94e44b0a61b3bb9eceb499b578eb0c0",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 5
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/BaseBuff.as",
+      "bytes": 3831,
+      "sha256": "ff053cb9462dc9b3094d2369791c76e378ec4b2b7d8069dcf458163ebbd875a3",
+      "gitBlob": "55ff6f61151b65faabaf0f8f46e1baad4605cab1",
+      "baselineBlob": "55ff6f61151b65faabaf0f8f46e1baad4605cab1",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 1
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffCalculationType.as",
+      "bytes": 3185,
+      "sha256": "02fc2c11ebbe0d9f5a2cdf76d45bbe2262d6f13d1979f63246762fac98536013",
+      "gitBlob": "fe45b81a8b750db8edf45edaf1166f71fa99643f",
+      "baselineBlob": "fe45b81a8b750db8edf45edaf1166f71fa99643f",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 1
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffCalculator.as",
+      "bytes": 11955,
+      "sha256": "b5a6a233f7c9d7e547cce3af78560ae5c69371f6259b42f4452abd40342518e8",
+      "gitBlob": "1fbd829b7e864648a7018a39fcdecedb5a359863",
+      "baselineBlob": "1fbd829b7e864648a7018a39fcdecedb5a359863",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 1
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffContext.as",
+      "bytes": 2402,
+      "sha256": "23efb2a9d1a2f9a9495eab4e28978737acc154101076aef12af4bc44a2c3b49b",
+      "gitBlob": "007cc7d185ed124e5b87a6b77da0f6b5cbcd518d",
+      "baselineBlob": "007cc7d185ed124e5b87a6b77da0f6b5cbcd518d",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 1
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffManager.as",
+      "bytes": 89760,
+      "sha256": "01f99661cbc14b3299c9c38b44c7ccd5cd3fc64a45bf234eba7edc84e216ca7b",
+      "gitBlob": "7f62b7acccf3123bc972f87d3ca76898860ebc12",
+      "baselineBlob": "7f62b7acccf3123bc972f87d3ca76898860ebc12",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 1
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/Component/TimeLimitComponent.as",
+      "bytes": 2803,
+      "sha256": "738a8cf5c61dd23a2d027d6d659bdae2cadbd8122ec0d5e4f05956f69cf5d996",
+      "gitBlob": "fe438e983e35c7ac658e2767d4404e8e0545affd",
+      "baselineBlob": "fe438e983e35c7ac658e2767d4404e8e0545affd",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 1
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/MetaBuff.as",
+      "bytes": 16982,
+      "sha256": "9d2998e086cb78600aa59096d4c777c07ac7c24abf4d8f6678e16f7ea01d2079",
+      "gitBlob": "7fd46beebb736c728f1e65801515bd50cca4b975",
+      "baselineBlob": "7fd46beebb736c728f1e65801515bd50cca4b975",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 1
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/PodBuff.as",
+      "bytes": 2117,
+      "sha256": "ceb23f517210a345cd617e2d80cd075053ff0a62a31c2e558cdc9e85d9772706",
+      "gitBlob": "456e1480f0b446b157523dc8f0e55a57114b48b6",
+      "baselineBlob": "456e1480f0b446b157523dc8f0e55a57114b48b6",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 1
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/PropertyContainer.as",
+      "bytes": 21074,
+      "sha256": "a692c6716a103b5aa0ca08922648817261e51d4a6f2b97e87c9a65b2f767f811",
+      "gitBlob": "137c4c5978476c525bbddf156edd791ce91fd90b",
+      "baselineBlob": "137c4c5978476c525bbddf156edd791ce91fd90b",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 1
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/StateInfo.as",
+      "bytes": 2517,
+      "sha256": "c4823292b4aa50fec37786789f43af919ee3faae11342840f1f1dadb42bbe1ae",
+      "gitBlob": "689e79b6d9b56c800dfb7b7a6f2ea7e907f2cd80",
+      "baselineBlob": "689e79b6d9b56c800dfb7b7a6f2ea7e907f2cd80",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 1
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/skill/SkillResourceService.as",
+      "bytes": 12487,
+      "sha256": "b8972920df784ecd3849e10f159bbac281e0980a4cc3aa27e997ba2768486f1e",
+      "gitBlob": "ce85a1047c5e3f75ce3ca9dec2650196c6241173",
+      "baselineBlob": "ce85a1047c5e3f75ce3ca9dec2650196c6241173",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 1
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Regeneration/ResourceNumber.as",
+      "bytes": 1484,
+      "sha256": "1b34f42a3cd9c7a0732d292a9324c5b7dd203dd1b7c73e6075599fc30795995a",
+      "gitBlob": "9f2c9f8324b0fcc599bad236e9e98763b0103e79",
+      "baselineBlob": "9f2c9f8324b0fcc599bad236e9e98763b0103e79",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 1
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/BladeCombo.as",
+      "bytes": 8005,
+      "sha256": "7a358140a4351c892a73882c501c2f9cb3192a83b05933da43a3f94f654e2c26",
+      "gitBlob": "0e5833f841c230b55dd04a2d4091bdddf7f09b07",
+      "baselineBlob": "0e5833f841c230b55dd04a2d4091bdddf7f09b07",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 1
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/ComboEligibility.as",
+      "bytes": 3578,
+      "sha256": "bb28ab751c64269737a000aad68eec10779569025e309e62d1932724d78e0ea3",
+      "gitBlob": "fd52eac7179ac430f3a8817f5fa9ceddb11232b1",
+      "baselineBlob": "fd52eac7179ac430f3a8817f5fa9ceddb11232b1",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 1
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/ComboExecution.as",
+      "bytes": 9592,
+      "sha256": "adb8249f4f9ce64341732d2d908dcc8e5d4025a51799cab35fc55a2287cb0523",
+      "gitBlob": "a288416739501902afa409023f4824c58068e6da",
+      "baselineBlob": "a288416739501902afa409023f4824c58068e6da",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 1
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/FistCombo.as",
+      "bytes": 5897,
+      "sha256": "2b6ad824b262034b9f7d9da504daaee22cfd1bb34a182b049c15caf1bd3b32f4",
+      "gitBlob": "5fcc9480f2f6d886b5f2eb788f9f80373c9f8d7e",
+      "baselineBlob": "5fcc9480f2f6d886b5f2eb788f9f80373c9f8d7e",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 1
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/ManualCooldownService.as",
+      "bytes": 12036,
+      "sha256": "6e9ce1b0c55d82fa808523915e651a274ce131f8709aeee1eed35aab20783fa9",
+      "gitBlob": "f1881171fc9d5b1ca40a7d8d7bd89eccef75b56b",
+      "baselineBlob": "f1881171fc9d5b1ca40a7d8d7bd89eccef75b56b",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 1
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/QuickSkillInputService.as",
+      "bytes": 14777,
+      "sha256": "7dc5ba66a01d3a251441529384be82801ba5ce76ee1c967adb9ae609c6ec2d36",
+      "gitBlob": "368c8665ca0d12f250fef995b9e5b9fda18b2f36",
+      "baselineBlob": "368c8665ca0d12f250fef995b9e5b9fda18b2f36",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 1
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/SkillReleaseGuard.as",
+      "bytes": 3047,
+      "sha256": "9c1ca4fba928665e8b4208c74b13bccba857298fef57cef29387ef8251e170d0",
+      "gitBlob": "232f919c6a76fe70060a69986e4eeacfca1535bc",
+      "baselineBlob": "232f919c6a76fe70060a69986e4eeacfca1535bc",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 1
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/HeroUtil.as",
+      "bytes": 10109,
+      "sha256": "ebeae511227f3cd9bd2f35353599f7e95267833c164b3bf9d4954aabb42e29e2",
+      "gitBlob": "22117a3c5a2e367a2c7267ed0d7ce2b82e4027fa",
+      "baselineBlob": "22117a3c5a2e367a2c7267ed0d7ce2b82e4027fa",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 1
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Deinitializer/StaticDeinitializer.as",
+      "bytes": 5379,
+      "sha256": "3dad3498a9259a570a83f2954fc30a711b724edcd417a0624c7199120d7d9785",
+      "gitBlob": "95f57168e385e944ecf3a1cca1f76bb4b933d34f",
+      "baselineBlob": "95f57168e385e944ecf3a1cca1f76bb4b933d34f",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 1
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Initializer/BuffManagerInitializer.as",
+      "bytes": 4858,
+      "sha256": "049f71f91af4f3e2b618fa8a6ac33222be418d9f7164a6a9a8b07ef0f04c48f3",
+      "gitBlob": "744a190ca459abe31211b4c69f3016677877ed7d",
+      "baselineBlob": "744a190ca459abe31211b4c69f3016677877ed7d",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 1
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/ContainerAttachAction.as",
+      "bytes": 5285,
+      "sha256": "eac6a0d43556fdef8cc66f5f2e4cc346837546b899f7536d5685ee7c36d59737",
+      "gitBlob": "4bb00e0b3e92a6616dbcadbb133170e068b5413c",
+      "baselineBlob": "4bb00e0b3e92a6616dbcadbb133170e068b5413c",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 1
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/ContainerInitScratch.as",
+      "bytes": 5330,
+      "sha256": "0e0b875ba889c69d3fd9a9e687c13e4ea13fcda31876c65b3d480682ad79b89c",
+      "gitBlob": "c373d0ce51dba028642c1d03e440176ecbead46f",
+      "baselineBlob": "c373d0ce51dba028642c1d03e440176ecbead46f",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 1
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/ContainerSpec.as",
+      "bytes": 5984,
+      "sha256": "c1dcb773dbcebbcedff1cf0e4a6f8a02977ffb54d8f4a7a0c2e5e57c55772d84",
+      "gitBlob": "8ed0679905c3cc0268a633305458eb98ec4d249b",
+      "baselineBlob": "8ed0679905c3cc0268a633305458eb98ec4d249b",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 1
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/JumpDeriveAction.as",
+      "bytes": 2082,
+      "sha256": "72120550c73f8a70f65dea862c353020180c719ecf43181328b1775c6b5b8a77",
+      "gitBlob": "54aa721848ed0c191a128d08034f53cedaed9a28",
+      "baselineBlob": "54aa721848ed0c191a128d08034f53cedaed9a28",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 1
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/JumpDerivePlan.as",
+      "bytes": 1622,
+      "sha256": "ad3d60dd23d73e7f2790abd4135eab92180be0117e4e32cff781caebc77d7fb4",
+      "gitBlob": "bf2d5904edd4d8501d3ec7d1fb3c0b5387b10853",
+      "baselineBlob": "bf2d5904edd4d8501d3ec7d1fb3c0b5387b10853",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 1
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/JumpDerivePredicate.as",
+      "bytes": 1585,
+      "sha256": "881457b054aaf55cea97b45cf2f5431dc9cd21e9bc20cbd4bb80b9b976a4c4e8",
+      "gitBlob": "925cad9ee0e893dd60a2361ea6fbaf2c832ace4c",
+      "baselineBlob": "925cad9ee0e893dd60a2361ea6fbaf2c832ace4c",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 1
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/MovementSkillDirection.as",
+      "bytes": 2844,
+      "sha256": "00d92515f7e26c7b649d03d4b60920312e487cf467411fc32b67dc5a0150d6e5",
+      "gitBlob": "ec87b5ed61d34129f1eb5e0740e900da98c8e6ee",
+      "baselineBlob": "ec87b5ed61d34129f1eb5e0740e900da98c8e6ee",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 1
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/RoutingFieldMap.as",
+      "bytes": 5894,
+      "sha256": "a2229add02e3548d4a73496167e3cdda0391ce45c038429e596a4e328164f193",
+      "gitBlob": "cf66a7f5229be352a58a3b7673c0a0e0b6cdd228",
+      "baselineBlob": "cf66a7f5229be352a58a3b7673c0a0e0b6cdd228",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 1
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/RoutingIntent.as",
+      "bytes": 8086,
+      "sha256": "a8c4a7a60e0b74f45806be864f6b14adf4265eecaffa674b428bd4925fdd82ed",
+      "gitBlob": "0a234c7bb6b376893b8574117564086e11724cda",
+      "baselineBlob": "0a234c7bb6b376893b8574117564086e11724cda",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 1
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/RoutingLifecycle.as",
+      "bytes": 11142,
+      "sha256": "152b3faff4899fb90b93de6852cc82bd99ad7599838cece35afe883e687896f3",
+      "gitBlob": "787c36c3f2c56704be5414609ac6255b923df7f1",
+      "baselineBlob": "787c36c3f2c56704be5414609ac6255b923df7f1",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 1
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/RoutingLifecycleCore.as",
+      "bytes": 1480,
+      "sha256": "c11364c36ea9b3b924fb4bedc01254d4a6a064aac3b922db7739f4ef0d07d59c",
+      "gitBlob": "1f5bd894b489ae65b81fdfb6073246bbad0ba0f8",
+      "baselineBlob": "1f5bd894b489ae65b81fdfb6073246bbad0ba0f8",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 1
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/RoutingRuntime.as",
+      "bytes": 6329,
+      "sha256": "0fd28acf76c4753c2059971487182009025710bfd24ef74914fef287b37a022c",
+      "gitBlob": "9eb42bfacb3738a5dfebd9f8889f404c594172fa",
+      "baselineBlob": "9eb42bfacb3738a5dfebd9f8889f404c594172fa",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 1
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/StateTransition.as",
+      "bytes": 3968,
+      "sha256": "7c241d322bcd4dbe89849315093ebbedff4b501c42bec4ff69075cd80baada45",
+      "gitBlob": "4bc0dace4358ff1b21b65d4906a9df5226a59b58",
+      "baselineBlob": "4bc0dace4358ff1b21b65d4906a9df5226a59b58",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 1
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/StateTransitionCore.as",
+      "bytes": 3701,
+      "sha256": "b406070d16ba0310eeeecd5b5bbfb0407b1790fc2086afa20f3287ba6208bcba",
+      "gitBlob": "11a2775d753181338e6081e4468a335c5d237704",
+      "baselineBlob": "11a2775d753181338e6081e4468a335c5d237704",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 1
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/UnitComponent/Routing/StateTransitionPlan.as",
+      "bytes": 7944,
+      "sha256": "6f2750348a734c5c53bf8eaa0129939bbe0304ff7c2d51615124bafd1012e06e",
+      "gitBlob": "9ba469249f8a41df46aac4f06e13410be198f867",
+      "baselineBlob": "9ba469249f8a41df46aac4f06e13410be198f867",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 1
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/gesh/property/PropertyAccessor.as",
+      "bytes": 7966,
+      "sha256": "1a158a1abb6d11f067268f2140ae3e7781ea75d33c8a6daba58b4fc5aa2ddaef",
+      "gitBlob": "ef2a172f28821a48fd185d90cf788b7a57ad0195",
+      "baselineBlob": "ef2a172f28821a48fd185d90cf788b7a57ad0195",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 1
+    },
+    {
+      "path": "scripts/逻辑/单位函数/单位函数_fs_aka_玩家模板迁移.as",
+      "bytes": 142468,
+      "sha256": "3f528d2c43a559bb28d6bb79e988d63c6b1dbb1cf112fd527793bf61552114e5",
+      "gitBlob": "d19dd5bcd38901c7fe3f860e9298c5bab36fec0e",
+      "baselineBlob": "d19dd5bcd38901c7fe3f860e9298c5bab36fec0e",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 2
+    },
+    {
+      "path": "scripts/逻辑/单位函数/单位函数_lsy_主角技能.as",
+      "bytes": 74808,
+      "sha256": "d86c32712fe3c55f6f20d5832d18e2b79588a5846cba122c58fb79a1b709eec3",
+      "gitBlob": "fb3d4c577e26ce8ca9d96585e864bd4150089f37",
+      "baselineBlob": "fb3d4c577e26ce8ca9d96585e864bd4150089f37",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync"
+      ],
+      "reads": 2
+    },
+    {
+      "path": "tools/cf6-soldier-assets/offline/as2-source.js",
+      "bytes": 3254,
+      "sha256": "ee05966b8e147cdd85cd5b2d5795aa08a01c3f0ae75f67698304994f1cde8f75",
+      "gitBlob": "79648063c0d3de07c2aab2cbb68b5bf3d7b50072",
+      "baselineBlob": "79648063c0d3de07c2aab2cbb68b5bf3d7b50072",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync",
+        "Module._compile"
+      ],
+      "reads": 2
+    },
+    {
+      "path": "tools/cfn-396/as2-source-runtime.js",
+      "bytes": 9719,
+      "sha256": "e93ef877f7a90d60971e4425fb1e6199e1d6db494379f2c531bd9828f374521c",
+      "gitBlob": "4cfc162c77774cf00031614368f98e950c17af7d",
+      "baselineBlob": "4cfc162c77774cf00031614368f98e950c17af7d",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync",
+        "Module._compile"
+      ],
+      "reads": 2
+    },
+    {
+      "path": "tools/cfn-396/test-execution.js",
+      "bytes": 30683,
+      "sha256": "dc22393e2e7af2a5a37a5787c28ad2477956fd3553513d5433f97d3f929a7ede",
+      "gitBlob": "cce89857c4cfe2286145a5545a7b6df37261e3a5",
+      "baselineBlob": "cce89857c4cfe2286145a5545a7b6df37261e3a5",
+      "byteIdenticalToBaseline": true,
+      "channels": [
+        "fs.readFileSync",
+        "Module._compile"
+      ],
+      "reads": 2
+    }
+  ],
+  "untrackedRepositoryReads": []
+}

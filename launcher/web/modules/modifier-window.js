@@ -597,6 +597,7 @@
     function applyUnitFrame(dataUrl) {
         var preview = byId('unit-preview');
         if (!preview) return;
+        preview.removeAttribute('data-fullbody-source');
         preview.textContent = '';
         var img = document.createElement('img');
         img.alt = '';
@@ -606,7 +607,13 @@
 
     function loadUnitFrame(spriteName) {
         if (!mux || !spriteName) return;
-        if (unitFrameCache[spriteName]) { applyUnitFrame(unitFrameCache[spriteName]); return; }
+        if (unitFrameCache[spriteName]) {
+            var existingPreview = byId('unit-preview');
+            if (!existingPreview || existingPreview.getAttribute('data-fullbody-source') !== 'enemy-fullbody') {
+                applyUnitFrame(unitFrameCache[spriteName]);
+            }
+            return;
+        }
         if (unitFrameLoading[spriteName]) return;
         unitFrameLoading[spriteName] = true;
         request('unitFrame', {v:1, token:token, spriteName:spriteName}, function(result) {
@@ -625,7 +632,11 @@
                 context.putImageData(image, 0, 0);
                 var dataUrl = canvas.toDataURL('image/png');
                 unitFrameCache[spriteName] = dataUrl;
-                if (selectedUnit && selectedUnit.spriteName === spriteName) applyUnitFrame(dataUrl);
+                var preview = byId('unit-preview');
+                if (selectedUnit && selectedUnit.spriteName === spriteName
+                    && (!preview || preview.getAttribute('data-fullbody-source') !== 'enemy-fullbody')) {
+                    applyUnitFrame(dataUrl);
+                }
             } catch (error) { }
         });
     }
@@ -646,9 +657,12 @@
         var preview = byId('unit-preview');
         if (preview) {
             var spriteName = selectedUnit.spriteName;
-            if (unitFrameCache[spriteName]) {
-                applyUnitFrame(unitFrameCache[spriteName]);
+            var unitKey = selectedUnit.key || '';
+            var cacheKey = unitKey || spriteName;
+            if (unitFrameCache[cacheKey]) {
+                applyUnitFrame(unitFrameCache[cacheKey]);
             } else {
+                preview.removeAttribute('data-fullbody-source');
                 preview.textContent = '';
                 var img = document.createElement('img'); img.alt = '';
                 preview.appendChild(img);
@@ -658,13 +672,18 @@
                     loadUnitFrame(spriteName);
                 } else {
                     var fallback = function() {
-                        if (!selectedUnit || selectedUnit.spriteName !== spriteName) return;
+                        if (!selectedUnit || (selectedUnit.key || selectedUnit.spriteName) !== cacheKey) return;
+                        if (unitFrameCache[spriteName]) {
+                            applyUnitFrame(unitFrameCache[spriteName]);
+                            return;
+                        }
                         if (window.EnemyPortraits) EnemyPortraits.mount(preview, img, {identifier:spriteName, portraitRef:spriteName, consumer:'modifier'});
                         loadUnitFrame(spriteName);
                     };
                     if (window.EnemyFullBody) {
                         EnemyFullBody.mount(preview, img, {
                             portraitRef: spriteName,
+                            unitKey: unitKey,
                             onFallback: fallback
                         });
                     } else {

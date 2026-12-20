@@ -1,17 +1,17 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="技能相关/图标-轰炸专家" itemID="66684713-00001086" linkageExportForAS="true" linkageIdentifier="图标-轰炸专家" lastModified="1718110040" lastUniqueIdentifier="3">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="技能相关/图标-轰炸专家" itemID="66684713-00001086" linkageExportForAS="true" linkageIdentifier="图标-轰炸专家" lastModified="1797606000" lastUniqueIdentifier="3">
   <timeline>
     <DOMTimeline name="图标-轰炸专家">
       <layers>
-        <DOMLayer name="图层 2" color="#9933CC" locked="true">
+        <DOMLayer name="图层 3" color="#FF800A" locked="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="技能相关/图标素材/技能背景" centerPoint3DX="0.2" centerPoint3DY="0.2">
+                <DOMSymbolInstance libraryItemName="技能相关/图标素材/技能背景" centerPoint3DX="0.25" centerPoint3DY="0.15">
                   <matrix>
-                    <Matrix a="0.121017456054688" d="0.118011474609375" tx="-12.6" ty="-12.95"/>
+                    <Matrix a="0.124298095703125" d="0.121612548828125" tx="-12.95" ty="-13.4"/>
                   </matrix>
                   <transformationPoint>
-                    <Point x="104.1" y="109.75"/>
+                    <Point x="104.6" y="109.75"/>
                   </transformationPoint>
                   <color>
                     <Color tintMultiplier="0.44" tintColor="#00DBFF"/>
@@ -25,22 +25,12 @@
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements>
-                <DOMShape>
-                  <fills>
-                    <FillStyle index="1">
-                      <SolidColor color="#FF0000"/>
-                    </FillStyle>
-                  </fills>
-                  <edges>
-                    <Edge fillStyle1="1" edges="!23 23|-23 23!-23 23|-23 -23!-23 -23|23 -23!23 -23|23 23"/>
-                  </edges>
-                </DOMShape>
-                <DOMBitmapInstance libraryItemName="技能相关/图标素材/位图 111">
+                <DOMBitmapInstance libraryItemName="技能相关/位图/轰炸专家.png">
                   <matrix>
-                    <Matrix a="0.146286010742188" d="0.146286010742188" tx="-11.8" ty="-12.1"/>
+                    <Matrix a="0.190625" d="0.190625" tx="-12.2" ty="-12.2"/>
                   </matrix>
                   <transformationPoint>
-                    <Point x="82.05" y="82.05"/>
+                    <Point x="64" y="64"/>
                   </transformationPoint>
                 </DOMBitmapInstance>
               </elements>

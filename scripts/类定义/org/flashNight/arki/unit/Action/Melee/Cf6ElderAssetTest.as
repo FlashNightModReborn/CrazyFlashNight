@@ -64,6 +64,9 @@ class org.flashNight.arki.unit.Action.Melee.Cf6ElderAssetTest {
             标准击杀:function(u:MovieClip):Void {
                 u.fixtureRecord.kills++;u.状态改变("血腥死");u._killed=true;DeathEventComponent.onDeath(u);
             }};
+        _root.敌人函数.转移波次容量=function(target:MovieClip,successor:MovieClip):Boolean {
+            return org.flashNight.arki.scene.WaveSpawnLedger.transfer(target,successor);
+        };
         _root.子弹属性初始化=function(point:MovieClip,kind:String,u:MovieClip):Object {return {子弹种类:kind,霰弹值:1,发射者:u._name};};
         _root.子弹区域shoot传递=function(data:Object):Object {return Cf6ElderAssetTest.capture(data);};
         _root.初始化敌人模板=function():Void {

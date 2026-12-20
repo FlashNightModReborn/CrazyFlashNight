@@ -55,7 +55,7 @@ class org.flashNight.arki.unit.UnitAI.combat.ActionExecutor {
     // ── 当前技能 CD（秒，用于 Continue 分数缩放）──
     private var _bodySkillCD:Number;
 
-    // ── 换弹结束伪事件（追踪 换弹标签 true→false 下降沿）──
+    // 最近一次采样的真实换弹标签，供锁定来源诊断与标定使用。
     private var _lastReloadTag:Boolean;
 
     // ── 闪避技能激活标志（EngageMovementStrategy 读取，允许 Z 轴输入）──
@@ -104,11 +104,13 @@ class org.flashNight.arki.unit.UnitAI.combat.ActionExecutor {
         // ── 换弹标签追踪（必须在所有 early return 之前采样）──
         var currentReloadTag:Boolean = self.man.换弹标签;
 
-        // ── 换弹结束伪事件：追踪 换弹标签 下降沿（true→false）──
-        // skill 有 skillEnd 事件驱动 expireBodyCommit()；reload 无对应事件，
-        // 纯靠 reloadCommitFrames 可能与动画实际时长不匹配。
-        // 检测 换弹标签 消失的瞬间 → 立即释放帧计数锁，消除空转/提前放开。
-        if (_bodyType == "reload" && _lastReloadTag && !currentReloadTag) {
+        // AI 在本轮采样之后才请求换弹。若武器拒绝，或跑姿切换时旧 man 当帧卸载，
+        // 两次采样都可能读到 false。下轮只按当前换弹标签续锁，避免空等整段承诺。
+        var casting:Boolean = self.状态 == "技能" || self.状态 == "战技";
+        if (_bodyType == "reload" && !currentReloadTag && !casting) {
+            if (!_lastReloadTag && self._aiTrial != null && AIEnvironment.isFireTrial(self)) {
+                self._aiTrial.recordReloadRelease(self, _bodyCommitUntil);
+            }
             expireBodyCommit();
         }
         _lastReloadTag = currentReloadTag;
@@ -116,7 +118,7 @@ class org.flashNight.arki.unit.UnitAI.combat.ActionExecutor {
         if (currentReloadTag) { _animLocked = true; return; }
 
         // 技能/战技播放期：技能路由 → 状态改变("技能"/"战技") → 动画完毕后自动离开
-        if (self.状态 == "技能" || self.状态 == "战技") { _animLocked = true; return; }
+        if (casting) { _animLocked = true; return; }
     }
 
     public function isAnimLocked():Boolean {

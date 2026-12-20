@@ -261,5 +261,15 @@ namespace Launcher.Tests.Guardian
                 Assert.True(source.Contains(logical), $"Expected {logical} inside {source}");
             }
         }
+
+        [Fact]
+        public void ComputeAnimationDeltaTracksElapsedWallTimeAndClamps()
+        {
+            Assert.Equal(16, ModifierNativeSurface.ComputeAnimationDelta(0, 1000, 16));
+            Assert.Equal(33, ModifierNativeSurface.ComputeAnimationDelta(0, 1000, 33));
+            Assert.Equal(18, ModifierNativeSurface.ComputeAnimationDelta(1000, 1018, 16));
+            Assert.Equal(1, ModifierNativeSurface.ComputeAnimationDelta(1000, 1000, 16));
+            Assert.Equal(120, ModifierNativeSurface.ComputeAnimationDelta(1000, 1500, 16));
+        }
     }
 }

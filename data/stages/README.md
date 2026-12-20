@@ -391,12 +391,36 @@ data/stages/list.xml
 |---|---|---|
 | `Background` | 背景 SWF 路径 | 常规子图必填；资源路径必须真实存在 |
 | `PlayerX` / `PlayerY` | 玩家出生坐标 | 任一缺失或不可解析时，两者一起回落到地图边界附近的默认位置 |
+| `AllyQuantityMax` | 本子图普通波次友军共享的同时在场上限 | 可选整数 `0..2147483647`；缺省或 `0` 不限制，正数启用；见下节 |
 | `Environment` | 场景边界、尺寸、门和光照配置 | 复杂结构应复制相同背景/玩法现例 |
 | `BGM` | 进图音乐控制 | `Command` 为 `play` 或 `stop`；播放时使用 `Title`、`Loop` |
 | `Animation` | 进图或清图动画 | `Path` 为资源；`Pause=1` 暂停；`Load=1` 进图播放，`Load=0` 清图时播放 |
 | `LoadingImage` | 历史加载图指定 | 现存使用很少，不作为新关卡常规字段 |
 | `CallbackFunction` | 进图回调 | 动态函数边界，新增名称或参数必须程序复核 |
 | `RogueMode` | 历史 Rogue 模式开关 | 只用于既有专项文件，不要扩散 |
+
+### 波次友军共享容量
+
+`BasicInformation/AllyQuantityMax` 约束本子图通过波次生成、尚未退场且未显式豁免的友军。
+它跨 `SubWave` 共享，覆盖数字出生点、左右侧、默认侧边和固定坐标，不把跨波幸存友军当成已释放容量。
+缺失字段的旧关卡保持原行为；不要把本轮少数候选的数值作为全仓默认值。
+
+```xml
+<BasicInformation>
+    <!-- 其余背景、出生位置和环境字段 -->
+    <AllyQuantityMax>6</AllyQuantityMax>
+</BasicInformation>
+```
+
+- `Quantity` 仍是该组有限的总配额，容量不足只推迟生成，不消耗配额，也不把有限援军改为无限补兵。
+- 本字段与数字出生点的 `QuantityMax` 独立，命中两者的普通友军须同时满足两项；敌方出生点容量不受本字段影响。
+- 玩家、佣兵、宠物、事件直接生成演员及其他独立模式的生成合同不由这一波次预算接管。
+- 必须按时出现的波次剧情/保护演员逐条写 `Enemy/AllyCapacityExempt=true`；具名、`focusHudRole=protect` 或存在死亡事件都不会自动豁免。
+  豁免只跳过共享预算，仍遵守自己的数字出生点局部上限。
+- 只接受非负整数；空值、负数、小数、布尔和超界值都是配置错误。支持现役 `CaseSwitch` 标量分支，所有分支都须合法，且仍遵守第 17 节的首子节点规则。
+- 总配额只是可能的累积上界，不是实测峰值。降并发前同时审查每波敌方压力、持续时间、保护目标和低装备高难度体验。
+
+当前候选及逐子图裁决见 [友军限容配置候选](../../docs/stage-spawn-capacity-candidates.md)。
 
 `Environment` 的常见显式边界：
 
@@ -609,24 +633,47 @@ data/stages/list.xml
 | `Parameters` | 覆盖或补充该实例参数 | 支持文本和嵌套对象两种写法 |
 | `InstanceName` | 固定实例名，并开启单位关卡事件发布 | 常与 `UnitSpawn/UnitDeath/UnitRemoved/UnitEmergency` 事件配合 |
 | `IsHostile` | 覆盖单位敌我属性 | 新配置只写明确的 `true` 或 `false`，不要写字符串 `null` |
+| `AllyCapacityExempt` | 将必须演员排除于本子图共享友军预算之外 | 仅用于波次 `Enemy`，显式布尔；缺省/`false` 不豁免，不放入 `Parameters` 或事件 `Enemy` |
 
 ### `SpawnIndex`
 
 | 值 | 生成位置 |
 |---|---|
 | `0`、`1`…… | `SpawnPoint/Point` 的物理数组位置 |
-| `left` | 地图左侧 |
-| `right` | 地图右侧 |
-| `front` | 玩家前方区域，并默认令单位朝左 |
-| `back` | 地图后段区域 |
+| `left` | 优先左侧合法出生线；指定侧贴脸且对侧安全时换边 |
+| `right` | 优先右侧合法出生线；指定侧贴脸且对侧安全时换边 |
+| `front` | 依实时玩家朝向优先前侧，结合实时视口及行走带选点；未显式指定朝向时面向玩家 |
+| `back` | 依实时玩家朝向优先后侧，结合实时视口及行走带选点，不再用固定屏宽作为坐标 |
 | `door` | 出口门位置 |
 | 省略或其他非数字值 | 默认在左右两侧随机 |
 
 数字索引越界会把后续逻辑指向不存在的出生点，属于配置错误。使用数字索引时，先核对本 `SubStage` 的 `Point` 数量和物理顺序。
 
+### 出生空间与可见位置
+
+`SpawnPlacementResolver` 只在出生时解析非固定通道，最多检查 8 个候选。视口只读自 `HorizontalScroller`；安全间距取实时玩家的 X 与地面 Z 坐标，镜头暂时切离玩家也不能把屏外直接视为安全。
+候选优先屏外且远离玩家，其次合法边界/环境出生线；单屏图无法隐藏两端时选择较远合法边界。禁止把常规增援移出 `[Xmin, Xmax] × [Ymin, Ymax]`，碰撞检测沿用 `Mover.isPointValid`。
+这是有限点搜索，不能承诺任意障碍布局都存在可用候选；地图连实时玩家站立点都无合法候选时，在预留出生票据前报告配置错误，不进入无限重试。
+
+本轮只收口三种消费语义，由已有字段推导，**没有新增可填写的 XML 枚举字段**：
+
+| 语义 | 现役字段与行为 |
+|---|---|
+| `edge_dynamic` | 缺省、`-1`、`left/right/front/back`；有限选点，常规左右都安全且可隐藏时保留原约 1:2 随机侧偏好 |
+| `portal` | 带 `Identifier` 的数字出生点、`door`、CF6 门/培养皿/运输车；保留作者出口及开门合同，散布撞墙时有限重试再回中心 |
+| `fixed` | 显式 `x/y`、CF6 `cf6FixedSlots`、剧情固定演员及登场动画；原样传递坐标，`cf6BirthX/Z` 与实际出生锚点一致 |
+
+两项有效显式 `x/y` 的优先级高于侧边通道；不能用默认解析器偷偷纠正作者坐标。只有 `BiasX` 与 `BiasY` 同时启用才散布；中心本身受阻时保留中心并记诊断，交给配置审查，不能跨图搬迁出口。
+本轮未实现 `preplaced`、空间等待状态或全局开火宽限。`PauseManager` 的暂停标志不能自动冻结所有旧资源 `onClipEvent`；不要给固定演员添加未经支持的字段来假装预放置。
+
+存量例外保存在 [spawn-visibility-exceptions.json](spawn-visibility-exceptions.json)，每项带原因、类别与审阅状态；`source-reviewed-native-pending`/历史冻结不表示视觉或碰撞已通过。
+提交者运行 `python -X utf8 -B tools/audit-stage-spawn-visibility.py --repo-root . --output <仓外目录> --check`，查看 JSON/CSV 与离线 HTML/SVG；未登记的新增高危项必须处理。
+候选及保留原因见 [空间治理台账](../../docs/stage-spawn-visibility-candidates.md)，原生证据边界见 [#464 交接](../../docs/reports/CFN-464/NATIVE_HANDOFF.md)。
+
 ### 内联人形配置
 
-如果 `Type` 不命中兵种库，运行时会尝试从 `spritename`、`Name`、`Gender`、`Height`、`PrimaryWeapon`、`SecondaryWeapon`、`MeleeWeapon`、`Grenade`、`FaceType`、`HairStyle`、`HeadEquipment`、`BodyArmor`、`LegArmor`、`HandGear`、`FootGear`、`NeckGear` 等字段组装单位。
+只有缺省或空 `Type` 才会从 `spritename`、`Name`、`Gender`、`Height`、`PrimaryWeapon`、`SecondaryWeapon`、`MeleeWeapon`、`Grenade`、`FaceType`、`HairStyle`、`HeadEquipment`、`BodyArmor`、`LegArmor`、`HandGear`、`FootGear`、`NeckGear` 等字段组装单位。
+显式但不存在的兵种引用会在 `StageInfo` 加载边界报错，不会回退成内联单位。
 
 这是历史兼容能力，不是推荐的日常写法。它绕过标准兵种条目的集中维护，新增内联人形必须由程序和角色/装备维护者共同复核。
 
@@ -769,6 +816,11 @@ data/stages/list.xml
 ```
 
 当前跟随事件只在对话流程中附加。需要携带 `Parameter` 或串联多步剧情时，不要自行扩写，先让程序确认事件分发参数是否正确。
+
+必须在对白结束后结算的剧情，把 `StageProgress=Finish` 放到独立、唯一具名的后继事件；同一个 `Event` 内的 `Dialogue` 不会使其余动作自动延后。
+现役范例为 [挑战混沌王.xml](副本任务/挑战混沌王.xml) 的 `ChaosKingDialogueFinished`。
+跟随事件只在当前有效场景的对话正常完成后分发；退出、替换或取消的旧对白不得触发晚到结算。
+对话期间立即布置的 `Event/Enemy` 可能承载剧情演员，保留其明确的即刻语义，不将全部事件生成统一移到对白后。
 
 ### 回调
 
@@ -949,6 +1001,7 @@ foreach ($stageXmlFile in $stageXmlFiles) {
 | 改动 | 至少运行 |
 |---|---|
 | `TimePools` / `TimePoolRef` | `powershell -NoProfile -ExecutionPolicy Bypass -File tools/validate-stage-time-pools.ps1` |
+| `AllyQuantityMax` / `AllyCapacityExempt` | `python tools/validate-stage-ally-capacity.py` 与 `python tools/test-stage-ally-capacity.py` |
 | 地图箱声明 | `powershell -NoProfile -ExecutionPolicy Bypass -File tools/test-audit-stage-chests.ps1` |
 | 箱体素材/回调接线 | 在上项基础上追加 `tools/test-map-loot-wiring.ps1` 和对应独立 XFL 验证 |
 | `保留屏外尸体` | `powershell -NoProfile -ExecutionPolicy Bypass -File tools/test-offscreen-corpse-retention.ps1` |
@@ -958,6 +1011,11 @@ foreach ($stageXmlFile in $stageXmlFiles) {
 | 任意文本改动 | `git diff --check` |
 
 完整测试分层见 [测试指南](../../agentsDoc/testing-guide.md)。静态脚本通过不等于真实关卡业务验收。
+
+全量刷怪配置普查使用 `python tools/validate-stage-ally-capacity.py --repo-root <游戏仓路径> --audit-output <仓外输出目录>`。
+输出逐条 XML 路径/行号、输入哈希、阵营来源、难度、条件分支、配额、出生路径、演员与事件清单；不执行 `CaseSwitch` 表达式。
+条件场景与难度是替代项，不可相加；事件 `Enemy` 按生产路径每节点生成一次，不用波次 `Quantity` 推算。
+校验器只新增上述两字段的作者合同，普查输出另列历史未知引用和第三方阵营，不冒充全关卡语义 schema。
 
 ### 20.3 真实游戏回归
 

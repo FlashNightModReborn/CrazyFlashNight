@@ -1,27 +1,62 @@
 <?xml version='1.0' encoding='utf-8'?>
-<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" name="Codex/大刀机器人/分件/905" itemID="6aa00000-ca018908" symbolType="graphic">
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="Codex/大刀机器人/分件/905" itemID="6af00000-98067241">
   <timeline>
     <DOMTimeline name="905">
       <layers>
-        <DOMLayer name="R3原生矢量" color="#9A5E59">
+        <DOMLayer name="光束色芯" color="#4FFF4F">
           <frames>
-            <DOMFrame index="0" duration="1" keyMode="9728">
+            <DOMFrame index="0" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[stop();]]></script>
+              </Actionscript>
               <elements>
                 <DOMShape isDrawingObject="true">
                   <fills>
                     <FillStyle index="1">
                       <LinearGradient spreadMethod="pad">
                         <matrix>
-                          <Matrix a="0" b="0.0100708" c="-0.3713226" d="0" tx="298.3" ty="-16.4"/>
+                          <Matrix a="0" b="0.01526" c="-0.01526" d="0" tx="300" ty="-16.5"/>
                         </matrix>
-                        <GradientEntry color="#FF0066" ratio="0" alpha="0"/>
-                        <GradientEntry color="#FF0066" ratio="0.57254902"/>
-                        <GradientEntry color="#FF0066" ratio="1" alpha="0"/>
+                        <GradientEntry ratio="0" color="#041C4F" alpha="0"/>
+                        <GradientEntry ratio="0.2" color="#095FD4" alpha="0.8"/>
+                        <GradientEntry ratio="0.38" color="#38E8FF"/>
+                        <GradientEntry ratio="0.5" color="#F6FFFF"/>
+                        <GradientEntry ratio="0.62" color="#38E8FF"/>
+                        <GradientEntry ratio="0.8" color="#095FD4" alpha="0.8"/>
+                        <GradientEntry ratio="1" color="#041C4F" alpha="0"/>
                       </LinearGradient>
                     </FillStyle>
                   </fills>
                   <edges>
-                    <Edge edges="!12049 -162|12049 -492|-118 -492[-545 -327 -118 -162|12049 -162" fillStyle0="1"/>
+                    <Edge fillStyle1="1" edges="!-268 -327[649 -597 1068 -573[1487 -549 1905 -543[2324 -538 2743 -540[3161 -543 3580 -546[3999 -548 4417 -549[4836 -551 5255 -551[5673 -551 6092 -550[6511 -550 6929 -548[7348 -546 7767 -543[8185 -541 8604 -538[9023 -534 9441 -498[9860 -461 10279 -428[10697 -396 11116 -372[11535 -349 12372 -327[11535 -305 11116 -282[10697 -258 10279 -226[9860 -193 9441 -156[9023 -120 8604 -116[8185 -113 7767 -111[7348 -108 6929 -106[6511 -104 6092 -104[5673 -103 5255 -103[4836 -103 4417 -105[3999 -106 3580 -108[3161 -111 2743 -114[2324 -116 1905 -111[1487 -105 1068 -81[649 -57 -268 -327"/>
+                  </edges>
+                </DOMShape>
+              </elements>
+            </DOMFrame>
+            <DOMFrame index="1" keyMode="9728">
+              <Actionscript>
+                <script><![CDATA[stop();]]></script>
+              </Actionscript>
+              <elements>
+                <DOMShape isDrawingObject="true">
+                  <fills>
+                    <FillStyle index="1">
+                      <LinearGradient spreadMethod="pad">
+                        <matrix>
+                          <Matrix a="0" b="0.01526" c="-0.01526" d="0" tx="300" ty="-16.5"/>
+                        </matrix>
+                        <GradientEntry ratio="0" color="#4A0318" alpha="0"/>
+                        <GradientEntry ratio="0.2" color="#A80624" alpha="0.8"/>
+                        <GradientEntry ratio="0.38" color="#FF1C3A"/>
+                        <GradientEntry ratio="0.5" color="#FFF9EE"/>
+                        <GradientEntry ratio="0.62" color="#FF1C3A"/>
+                        <GradientEntry ratio="0.8" color="#A80624" alpha="0.8"/>
+                        <GradientEntry ratio="1" color="#4A0318" alpha="0"/>
+                      </LinearGradient>
+                    </FillStyle>
+                  </fills>
+                  <edges>
+                    <Edge fillStyle1="1" edges="!-268 -327[649 -597 1068 -573[1487 -549 1905 -543[2324 -538 2743 -540[3161 -543 3580 -546[3999 -548 4417 -549[4836 -551 5255 -551[5673 -551 6092 -550[6511 -550 6929 -548[7348 -546 7767 -543[8185 -541 8604 -538[9023 -534 9441 -498[9860 -461 10279 -428[10697 -396 11116 -372[11535 -349 12372 -327[11535 -305 11116 -282[10697 -258 10279 -226[9860 -193 9441 -156[9023 -120 8604 -116[8185 -113 7767 -111[7348 -108 6929 -106[6511 -104 6092 -104[5673 -103 5255 -103[4836 -103 4417 -105[3999 -106 3580 -108[3161 -111 2743 -114[2324 -116 1905 -111[1487 -105 1068 -81[649 -57 -268 -327"/>
                   </edges>
                 </DOMShape>
               </elements>

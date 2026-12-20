@@ -5,6 +5,8 @@
 // 纯逻辑无 DOM 依赖；不启动浏览器/游戏。
 
 const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
 const Doc = require('../launcher/web/modules/tooltip-document.js');
 
 let passed = 0;
@@ -856,13 +858,19 @@ test('buildHtml：只有 #000000 黑色文字片段使用白底', () => {
 });
 
 test('CSS：彩色粗体继承、统一侧栏估宽与深灰背景', () => {
-    const css = require('fs').readFileSync(
-        require('path').join(__dirname, '../launcher/web/css/panels/foundation-rest.css'), 'utf8');
+    const fs = require('fs');
+    const path = require('path');
+    const css = fs.readFileSync(
+        path.join(__dirname, '../launcher/web/css/panels/foundation-rest.css'), 'utf8');
+    const tokens = fs.readFileSync(
+        path.join(__dirname, '../launcher/web/css/workbench/tokens.css'), 'utf8');
     assert(css.indexOf('#panel-tooltip span[style*="color:"] > b') >= 0,
         '粗体继承外层阵营色，不再被主题亮色覆盖');
     assert(css.indexOf('min-width: max-content') < 0, '侧栏不再被最长内容撑满');
     assert(css.indexOf('.flash-tt-upgrades .flash-tt-attach-icon') >= 0, '升阶图标有独立尺寸');
-    assert(css.indexOf('rgba(32, 32, 32, 0.76)') >= 0, '主框和子框使用深灰半透明背景');
+    assert(css.indexOf('var(--wb-tt-panel-bg)') >= 0, '主框和子框引用统一半透明背景 token');
+    assert(tokens.indexOf('--wb-tt-panel-bg: rgba(32, 32, 32, 0.76)') >= 0,
+        '深灰半透明背景 token 值符合预期');
 });
 
 test('buildHtml：A兵团关键词前插入徽标，普通前后文不跟着着色', () => {
@@ -882,14 +890,32 @@ test('buildHtml：A兵团关键词前插入徽标，普通前后文不跟着着�
     assert.strictEqual(marks.length, 5, '只有明确关键词有徽标，纯红文本不触发');
     assert(html.indexOf('<span style="color:#FF0000"><u>A兵团</u></span>士兵') >= 0,
         'A兵团带下划线，士兵保持普通文本');
-    assert(html.indexOf('<span style="color:#FF0000"><u>Andy</u></span>'
-        + '<span style="color:#FF0000">Law</span>') >= 0, 'AndyLaw 只给 Andy 加下划线');
-    assert(html.indexOf('<span style="color:#FF0000"><u>Andy</u></span> Law') >= 0,
-        'Andy Law 的空格与 Law 保持普通文本');
+    assert(html.indexOf('<span style="color:#FF0000"><u>AndyLaw</u></span>') >= 0,
+        'AndyLaw 完整覆盖下划线');
+    assert(html.indexOf('<span style="color:#FF0000"><u>Andy Law</u></span>') >= 0,
+        'Andy Law 完整覆盖红字下划线');
     assert(html.indexOf('<span style="color:#FF0000"><u>Andy</u></span>套装') >= 0,
         'Andy 后的套装保持普通文本');
+    const lawyerHtml = Doc.buildHtml(Doc.normalize({ version: 1, sections: [
+        { role: 'intro', runs: [{ text: 'Andy Lawyer' }] }
+    ] }));
+    assert(lawyerHtml.indexOf('<span style="color:#FF0000"><u>Andy</u></span> Lawyer') >= 0,
+        'Andy Lawyer 不误吞 Lawyer');
     assert(html.indexOf('<span style="color:#FF0000"><u>安迪烙</u></span>') >= 0,
         '安迪烙也有徽标');
+    const cjkAdjacentHtml = Doc.buildHtml(Doc.normalize({ version: 1, sections: [
+        { role: 'intro', runs: [
+            { text: 'King爱吃。\nKING的专用改造版冲锋枪\n与Blue切磋\n使用后获得完整的the girl装扮套装。\nPIG本命年项链\ntracking cowboy bluetooth pigment' }
+        ] }
+    ] }));
+    const adjMarks = cjkAdjacentHtml.match(/ntt-a-legion-mark/g) || [];
+    assert.strictEqual(adjMarks.length, 5, '紧邻中文的 King/KING/Blue/the girl/PIG 均应触发徽标');
+    for (const kw of ['King', 'KING', 'Blue', 'the girl', 'PIG']) {
+        assert(cjkAdjacentHtml.indexOf('<span style="color:#FF0000"><u>' + kw + '</u></span>') >= 0,
+            kw + ' 紧邻中文时保留完整 A兵团红色下划线');
+    }
+    assert(cjkAdjacentHtml.indexOf('tracking cowboy bluetooth pigment') >= 0,
+        'tracking/cowboy/bluetooth/pigment 不得被局部匹配拆分或着色');
     assert(html.indexOf('ntt-a-legion-mark') < html.indexOf('<u>A兵团</u>'), '徽标在关键词前');
     assert(html.indexOf('<span style="color:#FF0000">纯红普通文本</span>') >= 0,
         '纯红普通文本保留原色但不加下划线');
@@ -924,9 +950,8 @@ test('阵营别名：来源 NPC 同步徽标颜色下划线，军阀外圈清晰
     assert.strictEqual(aMarks.length, aliases.length, '每个来源 NPC 都有 A兵团徽标');
     assert.strictEqual(warlordMarks.length, warlords.length, '每个军阀别名都有军阀徽标');
     for (const name of aliases) {
-        const keyword = name === 'Andy Law' ? 'Andy' : name;
-        assert(html.indexOf('<span style="color:#FF0000"><b><u>' + keyword + '</u></b></span>') >= 0,
-            name + ' 来源行仅给关键词使用红色下划线');
+        assert(html.indexOf('<span style="color:#FF0000"><b><u>' + name + '</u></b></span>') >= 0,
+            name + ' 来源行完整覆盖红色下划线');
     }
     for (const name of warlords) {
         assert(html.indexOf('<span style="color:#FFFFE0"><u>' + name + '</u></span>') >= 0,
@@ -954,6 +979,14 @@ test('buildHtml：诺亚文案使用蓝黄徽标与浅蓝下划线', () => {
     assert(html.indexOf('<span style="color:#7EB6FF"><u>Noah</u></span> Clone') >= 0,
         'Noah 英文别名使用浅蓝下划线，Clone 保持普通文本');
     assert(html.indexOf('ntt-noah-mark') < html.indexOf('<u>诺亚</u>'), '诺亚徽标位于关键词前');
+    const emblemSvg = fs.readFileSync(path.join(__dirname, '..', 'launcher', 'web', 'assets', 'logos', 'noah-emblem.svg'), 'utf8');
+    const circleMatches = emblemSvg.match(/<circle\b[^>]*\/?>/g) || [];
+    const lightningMatch = emblemSvg.match(/<path\b[^>]*\/?>/);
+    assert(circleMatches.length >= 2 && lightningMatch, 'noah-emblem.svg 应包含外圆、内圆与闪电路径');
+    assert(html.indexOf(circleMatches[0]) >= 0, 'Web 诺亚徽标外圈与 noah-emblem.svg 一致');
+    const innerCircleRe = /cx="32" cy="29" r="23\.5"/;
+    assert(innerCircleRe.test(html) && html.indexOf(lightningMatch[0]) >= 0, 'Web 诺亚徽标内圆与闪电路径与 noah-emblem.svg 一致');
+    assert(html.indexOf('M5 47H8.5') < 0 && html.indexOf('stroke="#000"') < 0, 'Web 诺亚徽标不得残留旧版黑描边或 NOAH 字母');
 });
 
 test('buildHtml：长简介只标记关键词，不扩散到整段', () => {
@@ -990,9 +1023,8 @@ test('buildHtml：物品标题默认普通，简介与商店仅按阵营白名�
     assert(html.indexOf('color:#FF0000"><u>普通物品</u>') < 0, '普通物品标题不使用红色下划线');
     assert(html.indexOf('普通物品') < html.indexOf('ntt-a-legion-mark'), '普通标题位于第一个徽标之前');
     for (const name of names) {
-        const keyword = name === 'Andy Law' ? 'Andy' : name;
-        assert(html.indexOf('<span style="color:#FF0000"><b><u>' + keyword + '</u></b></span>') >= 0,
-            name + ' 商店名仅给关键词保留格式');
+        assert(html.indexOf('<span style="color:#FF0000"><b><u>' + name + '</u></b></span>') >= 0,
+            name + ' 商店名完整覆盖红色下划线');
     }
     assert(html.indexOf('<span style="color:#FF0000"><u>普通文本</u></span>') < 0, '普通文本不添加格式');
     assert(html.indexOf('<span style="color:#FF0000"><b><u>普通商店</u></b></span>') < 0, '普通商店不添加格式');

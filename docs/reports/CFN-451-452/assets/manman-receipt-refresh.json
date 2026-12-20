@@ -1,0 +1,15 @@
+{
+  "schema": "cfn451.manman-donor.v1",
+  "native_compilation": false,
+  "source_rebuilt_and_byte_matched": 86,
+  "production_art_written": 0,
+  "manifest_before_sha256": "7c74da0c79930b1afe7833bb588f133440147bfe765008595c04e272c418bfa8",
+  "manifest_after_sha256": "e34e56079f160c9bee2e850b59ee1f9b7487c55ada72f380f3b18780a3925f89",
+  "old_donor_sha256": "83b1eba5bc46174e3a2270ce1d03528c657739f31d810e71768ed2c1fe24e04c",
+  "current_donor_sha256": "eaf7793c6e35a71764b572c968f8dab18523cd4d7042328f035bde2480b39d56",
+  "donor_members": 29,
+  "only_changed_receipt_fields": [
+    "donor.sha256",
+    "donor.members"
+  ]
+}

@@ -653,6 +653,14 @@ namespace CF7Launcher.Guardian
 
             // 应用激活状态：WM_ACTIVATEAPP 是进程级信号（同进程窗口间切换不触发），
             // WM_SIZE/SIZE_MINIMIZED 给出最小化态。喂入 _activationState 后照常下传。
+            if (FocusTrace.Enabled && m.Msg is 0x0006 or 0x0086 or 0x0021 or 0x00A1 or WM_ACTIVATEAPP)
+                FocusTrace.Record("activation.window_message", new {
+                    message = m.Msg, value = m.WParam.ToInt64(), other = m.LParam.ToInt64(),
+                    session = _passiveInput?.CurrentSessionId, rawActive = _activationState.RawAppActive,
+                    presentationActive = _activationState.IsAppActive,
+                    root = FocusWindowSnapshot.Describe(Handle),
+                    foreground = FocusWindowSnapshot.Describe(_windowManager?.ReadCloseForeground() ?? IntPtr.Zero)
+                });
             if (m.Msg == WM_ACTIVATEAPP)
             {
                 bool active = m.WParam != IntPtr.Zero;
@@ -686,7 +694,7 @@ namespace CF7Launcher.Guardian
                 bool windowStateReportedMaximized = this.WindowState == FormWindowState.Maximized;
                 _activationState.OnMinimizeChanged(sizeCode == SIZE_MINIMIZED);
                 if (sizeCode == SIZE_MINIMIZED) AppActivationChanged?.Invoke(false);
-                else if (previousSizeCode == SIZE_MINIMIZED) AppActivationChanged?.Invoke(_activationState.IsAppActive);
+                else if (previousSizeCode == SIZE_MINIMIZED) AppActivationChanged?.Invoke(_windowManager?.PassiveSessionForeground() == true);
 
                 // Manual window maximize/restore does not pass through ToggleFullscreen().
                 // Reuse the same settled viewport refresh so Flash, WebOverlay and WebView2
@@ -873,6 +881,11 @@ namespace CF7Launcher.Guardian
         public void SetDialogueKeyboardSurface(Func<uint, Action> captureAction)
         {
             if (_kbHook != null) _kbHook.SetDialogueKeyProbe(captureAction);
+        }
+
+        public void SetDialogueKeyboardReleaseSurface(Action<uint> releaseAction)
+        {
+            if (_kbHook != null) _kbHook.SetDialogueKeyReleaseProbe(releaseAction);
         }
 
         public void SetStageHubKeyProbe(Func<uint, Action> captureAction)

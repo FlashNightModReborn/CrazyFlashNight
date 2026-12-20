@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-317 -237 387 295" stroke-linejoin="round" stroke-linecap="round">
+  <title>CF6 / A05b / alpha / 892 · 04</title>
+  <defs>
+    <radialGradient id="dome" cx=".44" cy=".27" r=".74">
+      <stop offset="0" stop-color="#887B93"/>
+      <stop offset=".57" stop-color="#5C526C"/>
+      <stop offset="1" stop-color="#292335"/>
+    </radialGradient>
+    <linearGradient id="plate" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2F2534"/>
+      <stop offset="0.28" stop-color="#59495C"/>
+      <stop offset="0.57" stop-color="#8E7881"/>
+      <stop offset="0.87" stop-color="#5D4C5D"/>
+      <stop offset="1" stop-color="#362C3D"/>
+    </linearGradient>
+    <radialGradient id="joint" cx=".34" cy=".27" r=".72">
+      <stop offset="0" stop-color="#9E929F"/>
+      <stop offset=".57" stop-color="#62556A"/>
+      <stop offset="1" stop-color="#291F2F"/>
+    </radialGradient>
+    <linearGradient id="side" x1="0" y1="0" x2=".13" y2="1">
+      <stop offset="0" stop-color="#635367"/>
+      <stop offset="0.38" stop-color="#46394A"/>
+      <stop offset="1" stop-color="#251D29"/>
+    </linearGradient>
+    <linearGradient id="graphite" x1="0.03" y1="0.34" x2="0.91" y2="0.7">
+      <stop offset="0" stop-color="#17141E"/>
+      <stop offset=".24" stop-color="#302B3B"/>
+      <stop offset=".52" stop-color="#5B5463"/>
+      <stop offset=".7" stop-color="#40384A"/>
+      <stop offset="1" stop-color="#1B1623"/>
+    </linearGradient>
+    <linearGradient id="lower" x1="0" y1="0" x2=".1" y2="1">
+      <stop offset="0.0" stop-color="#4F4756"/>
+      <stop offset=".4" stop-color="#322D3B"/>
+      <stop offset=".64" stop-color="#211C29"/>
+      <stop offset="1.0" stop-color="#130F19"/>
+    </linearGradient>
+    <linearGradient id="roller" x1="0.07" y1="0.12" x2="0.91" y2="0.42">
+      <stop offset="0" stop-color="#15121F"/>
+      <stop offset=".14" stop-color="#696274"/>
+      <stop offset=".39" stop-color="#9D93A5"/>
+      <stop offset=".55" stop-color="#6F6679"/>
+      <stop offset=".85" stop-color="#423B4B"/>
+      <stop offset="1" stop-color="#211C29"/>
+    </linearGradient>
+    <linearGradient id="titanium" x1=".02" y1=".64" x2=".97" y2=".21">
+      <stop offset="0.0" stop-color="#302938"/>
+      <stop offset=".19" stop-color="#51485C"/>
+      <stop offset=".44" stop-color="#706478"/>
+      <stop offset=".7" stop-color="#867A89"/>
+      <stop offset=".92" stop-color="#5D546A"/>
+      <stop offset="1.0" stop-color="#34303C"/>
+    </linearGradient>
+    <linearGradient id="bronze" x1="0.05" y1="0.45" x2="0.92" y2="0.64">
+      <stop offset="0" stop-color="#392E2A"/>
+      <stop offset=".24" stop-color="#816750"/>
+      <stop offset=".47" stop-color="#C5AA80"/>
+      <stop offset=".68" stop-color="#9B835C"/>
+      <stop offset="1" stop-color="#493733"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#side)" d="M-211 -64Q-203 -99 -124 -116Q-30 -118 4 -73Q28 -56 31 -9L-7 14Q-34 10 -69 -3L-187 -28Q-209 -38 -211 -64Z" stroke="#0B090D" stroke-width="2.7"/>
+  <path fill="url(#dome)" d="M-210 -69Q-173 -117 -126 -116Q-48 -121 -4 -86Q11 -74 22 -53Q-1 -49 -41 -37Q-133 -78 -210 -69Z" stroke="#0B090D" stroke-width="2.4"/>
+  <path fill="#30293D" d="M-133 -112Q-68 -120 -28 -98Q-41 -101 -58 -97L-39 -87Q-93 -90 -133 -112Z" opacity=".65"/>
+  <path fill="#4C4057" d="M-201 -78Q-127 -94 -44 -50L2 -64L-42 -39Q-136 -85 -201 -78Z" opacity=".75"/>
+  <path fill="url(#side)" d="M-208 -63Q-205 -82 -153 -78Q-104 -76 -40 -46L-51 -29Q-134 -69 -183 -63Q-200 -61 -203 -52Z" stroke="#0B090D" stroke-width="2.2"/>
+  <path fill="none" d="M-203 -70Q-170 -88 -99 -65M-91 -62L-54 -48" stroke="#958897" stroke-width="1.4"/>
+  <path fill="none" d="M-105 -56L-95 -69L-90 -67L-100 -53M-43 -43L-30 -51L14 -64" stroke="#0B090D" stroke-width="1.8"/>
+  <path fill="#211B29" d="M-118 -98L-90 -105Q-52 -92 -35 -83L-62 -77Z" stroke="#0B090D" stroke-width="1.8"/>
+  <path fill="#37303F" d="M-111 -97L-90 -102L-70 -95L-89 -90Z"/>
+  <path fill="none" d="M-82 -88l17 -4" stroke="#776A78" stroke-width="1.5"/>
+  <path fill="none" d="M-76 -86l17 -4" stroke="#776A78" stroke-width="1.5"/>
+  <path fill="none" d="M-70 -84l17 -4" stroke="#776A78" stroke-width="1.5"/>
+  <path fill="none" d="M-64 -82l17 -4" stroke="#776A78" stroke-width="1.5"/>
+  <path fill="none" d="M-64 -102Q-47 -97 -29 -85M-60 -104Q-43 -98 -29 -89" stroke="#0B090D" stroke-width="1.45"/>
+  <path fill="#B2A6B4" d="M-184 -91Q-161 -111 -127 -111Q-162 -105 -184 -91Z" stroke="none"/>
+  <path fill="#302638" d="M-142 -47Q-121 -42 -104 -34L-117 -27L-145 -34Z"/>
+  <path fill="none" d="M-139 -41L-119 -35M-140 -36L-123 -31" stroke="#795681" stroke-width="1.5"/>
+  <path fill="url(#plate)" d="M-47 -42L22 -54Q28 -42 28 -31Q1 -31 -7 -12Q-19 -27 -47 -42Z" stroke="#0B090D" stroke-width="2.1"/>
+  <path fill="url(#side)" d="M-53 -6L-41 -37L-8 -18L-9 12Q-35 10 -53 -6Z" stroke="#0B090D" stroke-width="2.3"/>
+  <path fill="none" d="M-35 -37Q-15 -44 18 -50" stroke="#A997A6" stroke-width="1.6"/>
+  <path fill="none" d="M-44 -2Q-41 -25 -32 -31M-28 6L-10 -12" stroke="#0B090D" stroke-width="1.5"/>
+  <path fill="url(#plate)" d="M-3 -24L27 -31L39 8L31 10L24 -1L10 3L10 17L2 22L-5 19Z" stroke="#0B090D" stroke-width="2.1"/>
+  <path fill="#0B090D" d="M4 -18L21 -22L26 -4L6 2Z"/>
+  <path fill="none" d="M0 -23L21 -28" stroke="#C7B7B5" stroke-width="1.6"/>
+  <path fill="none" d="M8 -15L20 -18M8 -10L21 -13M9 -5L21 -8" stroke="#633E68" stroke-width="1.6"/>
+  <g transform="translate(-176 -38)">
+    <ellipse fill="url(#joint)" cx="0" cy="0" rx="21.5" ry="21" stroke="#0B090D" stroke-width="2.4"/>
+    <ellipse fill="#0B090D" cx="-5" cy="3" rx="14" ry="14" stroke="#0B090D" stroke-width="1.6"/>
+    <path fill="none" d="M-15 -13Q-5 -23 7 -18" stroke="#C7B7B5" stroke-width="1.3"/>
+  </g>
+  <g transform="translate(-93 -17)">
+    <ellipse fill="url(#joint)" cx="0" cy="0" rx="21.5" ry="21" stroke="#0B090D" stroke-width="2.4"/>
+    <ellipse fill="#0B090D" cx="-5" cy="3" rx="14" ry="14" stroke="#0B090D" stroke-width="1.6"/>
+    <path fill="none" d="M-15 -13Q-5 -23 7 -18" stroke="#C7B7B5" stroke-width="1.3"/>
+  </g>
+  <g id="alpha-rear" transform="matrix(1 0 0.31 1 22.6 0)">
+    <g id="alpha-bed">
+      <path d="M-222 -96L-202 -100L-152 -109L-126 -100L-124 -80L-149 -75L-181 -69L-204 -72L-217 -82Z" fill="url(#lower)" stroke="#101319" stroke-width="2.35"/>
+      <path d="M-219 -91L-193 -87L-128 -98L-125 -82L-154 -76L-184 -70L-204 -74L-216 -82Z" fill="#292334"/>
+      <path d="M-221 -95L-199 -99L-154 -107L-126 -100L-130 -93L-154 -89L-200 -81L-214 -84Z" fill="url(#titanium)" stroke="#101319" stroke-width="1.5"/>
+      <path d="M-217 -92L-197 -96L-154 -104L-131 -99L-155 -91L-201 -84Z" fill="#423B4A"/>
+      <path d="M-215 -90L-198 -89L-192 -85L-208 -85Z" fill="#100E17" stroke="#101319" stroke-width="1.3"/>
+      <path d="M-156 -96L-142 -99L-135 -95L-150 -92Z" fill="#100E17" stroke="#101319" stroke-width="1.3"/>
+      <path d="M-210 -83L-198 -82L-155 -89M-151 -91L-133 -94" fill="none" stroke="#9A8D9F" stroke-width="1.5"/>
+    </g>
+    <g id="alpha-shoe">
+      <path d="M-231 -115L-199 -135L-151 -135L-136 -115L-135 -95L-150 -92L-162 -103L-185 -98L-192 -85L-208 -85L-215 -90Z" fill="url(#graphite)" stroke="#101319" stroke-width="2.3"/>
+      <path d="M-226 -113L-207 -105L-197 -89L-212 -91Z" fill="url(#roller)"/>
+      <path d="M-162 -112L-139 -110L-138 -97L-150 -95Z" fill="url(#roller)"/>
+      <path d="M-214 -111L-190 -118L-159 -118L-162 -108L-187 -102L-195 -93Z" fill="#211C2B"/>
+      <path d="M-215 -90L-198 -89L-192 -85L-208 -85Z" fill="#8D8192"/>
+      <path d="M-156 -96L-142 -99L-135 -95L-150 -92Z" fill="#8D8192"/>
+    </g>
+    <g id="alpha-arc">
+      <g id="alpha-twin-ribs">
+        <path d="M-258.00 -107.00Q-280.00 -146.00 -253.00 -186.00Q-229.00 -219.00 -199.79 -209.99L-171.10 -177.86L-145.32 -159.05L-151.00 -122.00L-184.00 -104.00L-236.00 -97.00Z" fill="url(#lower)" stroke="#100C15" stroke-width="3.8"/>
+        <path d="M-258.00 -112.00Q-271.00 -143.00 -258.00 -171.00Q-234.00 -217.00 -202.81 -208.17L-193.73 -196.96Q-224.00 -196.00 -238.00 -162.00L-245.00 -122.00Z" fill="url(#roller)"/>
+        <path d="M-259.00 -123.00Q-263.00 -146.00 -250.00 -163.00L-229.00 -149.00L-240.00 -122.00Z" fill="#2E2839"/>
+        <path d="M-250.00 -180.00Q-231.00 -211.00 -205.19 -209.17" fill="none" stroke="#B4A9B6" stroke-width="1.7"/>
+        <path d="M-252.00 -196.00L-239.00 -202.00L-219.00 -191.00L-223.00 -182.00L-242.00 -187.00Z" fill="#211B27" stroke="#100C15" stroke-width="2.2"/>
+        <path d="M-244.00 -103.00Q-255.00 -124.00 -247.00 -154.00Q-239.00 -186.00 -211.00 -203.00Q-192.60 -202.16 -171.24 -178.43L-151.21 -169.75L-134.17 -154.77L-122.00 -124.00L-126.00 -91.00L-210.00 -87.00Z" fill="url(#graphite)" stroke="#100C15" stroke-width="3.8"/>
+        <path d="M-243.00 -113.00Q-251.00 -152.00 -221.00 -187.00Q-200.31 -203.56 -180.31 -184.65L-158.06 -169.22Q-193.58 -182.68 -215.00 -159.00Q-232.00 -137.00 -230.00 -110.00Z" fill="url(#roller)"/>
+        <path d="M-234.00 -102.00Q-238.00 -140.00 -212.00 -173.00Q-191.48 -187.77 -163.78 -168.15Q-149.05 -165.47 -140.17 -154.77L-129.00 -115.00L-154.00 -98.00Z" fill="#13121C" stroke="#100C15" stroke-width="2.3"/>
+        <path d="M-221.00 -112.00Q-225.00 -147.00 -199.78 -165.49Q-176.40 -174.58 -155.18 -158.51L-145.43 -144.60L-153.00 -122.00Z" fill="#2D2936"/>
+        <path d="M-218.00 -116.00Q-218.00 -143.00 -194.95 -160.94Q-182.80 -166.97 -168.03 -161.00L-163.82 -157.69Q-189.49 -162.19 -201.05 -144.84L-206.00 -117.00Z" fill="#6C6271"/>
+        <path d="M-208.00 -114.00Q-207.11 -155.64 -168.74 -156.17L-160.00 -139.00L-171.00 -120.00Z" fill="#100E18"/>
+      </g>
+      <g id="alpha-slot-upper">
+        <path d="M-201.00 -121.00Q-199.22 -149.30 -180.23 -153.04Q-164.85 -154.81 -153.72 -145.68L-171.00 -127.00Z" fill="#3D2024" stroke="#100C15" stroke-width="1.8"/>
+        <path d="M-197.00 -125.00Q-193.48 -151.45 -176.09 -150.49L-165.64 -145.95Q-183.46 -147.52 -187.00 -130.00Z" fill="#892B2B"/>
+        <path d="M-191.00 -139.00L-185.35 -146.86L-175.89 -149.13L-169.70 -146.76Q-180.42 -146.63 -186.00 -138.00Z" fill="#B44537"/>
+      </g>
+      <g id="alpha-cheek-old">
+        <path d="M-185.00 -130.00Q-178.45 -146.54 -166.37 -144.80L-157.00 -138.00L-167.00 -128.00Z" fill="#2E2330"/>
+        <path d="M-232.00 -110.00Q-236.00 -139.00 -210.00 -170.00Q-188.96 -186.24 -160.05 -165.47L-155.33 -162.79Q-183.90 -176.42 -204.32 -160.96Q-224.00 -139.00 -224.00 -108.00Z" fill="url(#bronze)" stroke="#100C15" stroke-width="1.65"/>
+        <path d="M-243.00 -136.00L-225.00 -141.00L-220.00 -133.00L-225.00 -124.00L-243.00 -121.00ZM-212.00 -180.00L-202.22 -187.06L-193.04 -174.42L-203.51 -167.34Z" fill="#101018"/>
+        <path d="M-243.00 -134.00L-226.00 -139.00L-224.00 -134.00L-240.00 -130.00ZM-208.21 -179.33L-202.12 -183.39L-198.43 -177.38L-204.56 -174.19Z" fill="#635867"/>
+        <path d="M-237.00 -100.00L-238.00 -105.00L-198.00 -133.00L-174.00 -140.00L-148.74 -153.16L-130.15 -147.28L-117.00 -96.00L-148.00 -85.00L-203.00 -84.00Z" fill="#2B2635" stroke="#100C15" stroke-width="3"/>
+        <path d="M-230.00 -102.00L-196.00 -127.00L-170.00 -135.00L-150.02 -150.49L-137.86 -146.21L-127.00 -121.00L-187.00 -104.00L-210.00 -91.00Z" fill="url(#roller)"/>
+        <path d="M-213.00 -108.00L-193.00 -121.00L-162.00 -128.00L-143.14 -143.53L-135.00 -125.00L-149.00 -112.00L-183.00 -106.00L-204.00 -97.00Z" fill="#17131F" stroke="#100C15" stroke-width="1.7"/>
+      </g>
+      <g id="alpha-slot-lower">
+        <path d="M-206.00 -107.00L-192.00 -116.00L-154.00 -125.00L-145.00 -132.00L-142.00 -126.00L-154.00 -119.00L-193.00 -110.00Z" fill="#79262A"/>
+        <path d="M-196.00 -112.00L-178.00 -117.00M-167.00 -120.00L-154.00 -123.00" fill="none" stroke="#A74039" stroke-width="1.7"/>
+      </g>
+      <g id="alpha-collar">
+        <path d="M-154.58 -145.14L-145.77 -164.40L-136.47 -159.59L-117.00 -107.00L-138.00 -112.00Z" fill="#423949" stroke="#100C15" stroke-width="2.3"/>
+        <path d="M-149.43 -144.60L-145.76 -160.66L-138.60 -156.38L-141.43 -144.60L-129.00 -114.00L-137.00 -117.00Z" fill="#787182"/>
+        <path d="M-240.00 -153.00Q-223.00 -191.00 -199.02 -191.48" fill="none" stroke="#CDC1B1" stroke-width="1.5"/>
+      </g>
+    </g>
+    <g id="alpha-sill">
+      <path d="M-227 -98L-216 -100L-202 -91L-156 -97L-140 -105L-126 -107L-122 -89Q-165 -74 -202 -74L-217 -83Z" fill="url(#lower)" stroke="#101319" stroke-width="2.1"/>
+      <path d="M-225 -97L-218 -98L-202 -88L-163 -92L-140 -103L-128 -105L-125 -94L-162 -83L-203 -79L-215 -86Z" fill="url(#titanium)"/>
+      <path d="M-213 -91L-204 -86L-171 -89L-144 -98L-135 -99L-139 -94L-168 -86L-206 -82Z" fill="#383040"/>
+      <path d="M-221 -95L-216 -94L-203 -88M-161 -93L-141 -102L-130 -103" fill="none" stroke="#9F91A4" stroke-width="1.5"/>
+      <path d="M-199 -83L-184 -84L-187 -80L-199 -79Z" fill="#18151F"/>
+    </g>
+  </g>
+</svg>

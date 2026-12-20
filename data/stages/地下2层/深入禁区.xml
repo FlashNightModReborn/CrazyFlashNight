@@ -126,10 +126,28 @@
             <AcquisitionProbability>50</AcquisitionProbability>
             <QuantityMax>1</QuantityMax>
         </Reward>
+        <Reward id="25">
+            <Name>未知金属</Name>
+            <AcquisitionProbability>3</AcquisitionProbability>
+            <QuantityMax>2</QuantityMax>
+            <MinSubStage>6</MinSubStage>
+        </Reward>
+        <Reward id="26">
+            <Name>电脑芯片</Name>
+            <AcquisitionProbability>3</AcquisitionProbability>
+            <QuantityMax>2</QuantityMax>
+            <MinSubStage>6</MinSubStage>
+        </Reward>
+        <Reward id="27">
+            <Name>高强度合金</Name>
+            <AcquisitionProbability>2</AcquisitionProbability>
+            <QuantityMax>2</QuantityMax>
+            <MinSubStage>6</MinSubStage>
+        </Reward>
     </Rewards>
     <SubStage id="0">
         <BasicInformation>
-            <Background>flashswf/backgrounds/gk24_1_BG.swf</Background>
+            <Background>flashswf/backgrounds/deep-zone/gk24_1_BG.swf</Background>
             <PlayerX>184</PlayerX>
             <PlayerY>372</PlayerY>
             <BGM>
@@ -137,7 +155,57 @@
                 <Title>The Time Is Now</Title>
                 <Loop>true</Loop>
             </BGM>
+            <Environment>
+                <BackgroundURL>gk24_1_BG.swf</BackgroundURL>
+                <DisableSky>true</DisableSky>
+                <Horizon>130</Horizon>
+                <Skybox>
+                    <url>gk24_6_light.swf</url>
+                    <SpeedRate>8</SpeedRate>
+                </Skybox>
+                <Skybox>
+                    <url>gk24_6_oxide.swf</url>
+                    <SpeedRate>4</SpeedRate>
+                </Skybox>
+                <Skybox>
+                    <url>gk24_dz_city.swf</url>
+                    <SpeedRate>3</SpeedRate>
+                </Skybox>
+                <Skybox>
+                    <url>gk24_dz_apron.swf</url>
+                    <SpeedRate>2</SpeedRate>
+                </Skybox>
+            </Environment>
         </BasicInformation>
+        <Instances>
+            <Instance id="0">
+                <x>0</x>
+                <y>-1</y>
+                <url>flashswf/movies/禁区清洗.swf</url>
+                <LightKey>hk-sky</LightKey>
+                <Parameters>
+                    <hkRoom>1</hkRoom>
+                    <hkAirOrder>patrol</hkAirOrder>
+                    <hkTankOrder>none</hkTankOrder>
+                </Parameters>
+            </Instance>
+        </Instances>
+        <Lights>
+            <Light>
+                <Key>hk-search</Key>
+                <Preset>street</Preset>
+                <AttachTo>hk-sky</AttachTo>
+                <Anchor>searchBeam</Anchor>
+                <StatePath>beamWeight</StatePath>
+                <FollowRotation>true</FollowRotation>
+                <FollowScale>true</FollowScale>
+                <RenderMode>realtime</RenderMode>
+                <Angle>0</Angle>
+                <Length>640</Length>
+                <HalfWidth>142</HalfWidth>
+                <Energy>0.64</Energy>
+            </Light>
+        </Lights>
         <Wave>
             <SubWave id="0">
                 <WaveInformation>
@@ -145,87 +213,33 @@
                 </WaveInformation>
                 <EnemyGroup>
                     <Enemy>
-                        <Type>终结者.标准型</Type>
+                        <Type>终结者.T600.纯钢骨</Type>
                         <Interval>100</Interval>
                         <Quantity>1</Quantity>
-                        <Level>26</Level>
+                        <Level>32</Level>
                         <x>1404</x>
                         <y>439</y>
                         <Parameters>
                             <长枪>Sniper</长枪>
-                            <extra>
-                                <muti>
-                                    <防御力>2</防御力>
-                                    <空手攻击力>2</空手攻击力>
-                                </muti>
-                                <add>
-                                    <hp>5000</hp>
-                                    <hp满血值>5000</hp满血值>
-                                </add>
-                            </extra>
                         </Parameters>
                     </Enemy>
                     <Enemy>
-                        <Type>终结者.标准型</Type>
+                        <Type>终结者.T600.橡胶头</Type>
                         <Interval>100</Interval>
                         <Quantity>1</Quantity>
-                        <Level>26</Level>
-                        <x>1281</x>
-                        <y>587</y>
-                        <Parameters>
-                            <长枪>XM8</长枪>
-                            <extra>
-                                <muti>
-                                    <防御力>2</防御力>
-                                    <空手攻击力>2</空手攻击力>
-                                </muti>
-                                <add>
-                                    <hp>5000</hp>
-                                    <hp满血值>5000</hp满血值>
-                                </add>
-                            </extra>
-                        </Parameters>
-                    </Enemy>
-                    <Enemy>
-                        <Type>终结者.标准型</Type>
-                        <Interval>100</Interval>
-                        <Quantity>1</Quantity>
-                        <Level>26</Level>
+                        <Level>32</Level>
                         <x>963</x>
                         <y>334</y>
-                        <Parameters>
-                            <长枪>G36</长枪>
-                            <extra>
-                                <muti>
-                                    <防御力>2</防御力>
-                                    <空手攻击力>2</空手攻击力>
-                                </muti>
-                                <add>
-                                    <hp>5000</hp>
-                                    <hp满血值>5000</hp满血值>
-                                </add>
-                            </extra>
-                        </Parameters>
                     </Enemy>
                     <Enemy>
-                        <Type>终结者.标准型</Type>
+                        <Type>终结者.T600.纯钢骨</Type>
                         <Interval>100</Interval>
                         <Quantity>1</Quantity>
-                        <Level>26</Level>
+                        <Level>32</Level>
                         <x>764</x>
                         <y>529</y>
                         <Parameters>
                             <长枪>M134</长枪>
-                            <extra>
-                                <muti>
-                                    <防御力>2</防御力>
-                                    <空手攻击力>2</空手攻击力>
-                                </muti>
-                                <add>
-                                    <hp>5000</hp>
-                                    <hp满血值>5000</hp满血值>
-                                </add>
-                            </extra>
                         </Parameters>
                     </Enemy>
                 </EnemyGroup>
@@ -234,16 +248,67 @@
     </SubStage>
     <SubStage id="1">
         <BasicInformation>
-            <Background>flashswf/backgrounds/gk24_2_BG.swf</Background>
+            <Background>flashswf/backgrounds/deep-zone/gk24_2_BG.swf</Background>
             <PlayerX>126</PlayerX>
             <PlayerY>468</PlayerY>
+            <Environment>
+                <BackgroundURL>gk24_2_BG.swf</BackgroundURL>
+                <DisableSky>true</DisableSky>
+                <Horizon>130</Horizon>
+                <Skybox>
+                    <url>gk24_6_light.swf</url>
+                    <SpeedRate>8</SpeedRate>
+                </Skybox>
+                <Skybox>
+                    <url>gk24_6_oxide.swf</url>
+                    <SpeedRate>4</SpeedRate>
+                </Skybox>
+                <Skybox>
+                    <url>gk24_dz_city.swf</url>
+                    <SpeedRate>3</SpeedRate>
+                </Skybox>
+                <Skybox>
+                    <url>gk24_dz_refinery.swf</url>
+                    <SpeedRate>2</SpeedRate>
+                </Skybox>
+            </Environment>
         </BasicInformation>
+        <Instances>
+            <Instance id="0">
+                <x>0</x>
+                <y>-1</y>
+                <url>flashswf/movies/禁区清洗.swf</url>
+                <LightKey>hk-sky</LightKey>
+                <Parameters>
+                    <hkRoom>2</hkRoom>
+                    <hkAirOrder>attack</hkAirOrder>
+                    <hkTankOrder>none</hkTankOrder>
+                </Parameters>
+            </Instance>
+        </Instances>
+        <Lights>
+            <Light>
+                <Key>hk-search</Key>
+                <Preset>street</Preset>
+                <AttachTo>hk-sky</AttachTo>
+                <Anchor>searchBeam</Anchor>
+                <StatePath>beamWeight</StatePath>
+                <FollowRotation>true</FollowRotation>
+                <FollowScale>true</FollowScale>
+                <RenderMode>realtime</RenderMode>
+                <Angle>0</Angle>
+                <Length>640</Length>
+                <HalfWidth>142</HalfWidth>
+                <Energy>0.64</Energy>
+            </Light>
+        </Lights>
         <SpawnPoint>
             <Point id="0">
                 <x>1318</x>
                 <y>444</y>
                 <Identifier>出生点-钻头</Identifier>
                 <QuantityMax>2</QuantityMax>
+                <NoCount>true</NoCount>
             </Point>
         </SpawnPoint>
         <Wave>
@@ -254,87 +319,57 @@
                 </WaveInformation>
                 <EnemyGroup>
                     <Enemy>
-                        <Type>终结者.标准型</Type>
+                        <Type>终结者.T600.橡胶头</Type>
                         <Interval>100</Interval>
                         <Quantity>1</Quantity>
-                        <Level>26</Level>
+                        <Level>32</Level>
                         <x>1416</x>
                         <y>574</y>
                         <Parameters>
-                            <长枪>UMP</长枪>
-                            <extra>
-                                <muti>
-                                    <防御力>2</防御力>
-                                    <空手攻击力>2</空手攻击力>
-                                </muti>
-                                <add>
-                                    <hp>5000</hp>
-                                    <hp满血值>5000</hp满血值>
-                                </add>
-                            </extra>
+                            <publishStageEvent>true</publishStageEvent>
                         </Parameters>
                     </Enemy>
                     <Enemy>
-                        <Type>终结者.标准型</Type>
+                        <Type>终结者.T600.纯钢骨</Type>
                         <Interval>100</Interval>
                         <Quantity>1</Quantity>
-                        <Level>26</Level>
+                        <Level>32</Level>
                         <x>951</x>
                         <y>397</y>
                         <Parameters>
+                            <publishStageEvent>true</publishStageEvent>
                             <长枪>M134</长枪>
-                            <extra>
-                                <muti>
-                                    <防御力>2</防御力>
-                                    <空手攻击力>2</空手攻击力>
-                                </muti>
-                                <add>
-                                    <hp>5000</hp>
-                                    <hp满血值>5000</hp满血值>
-                                </add>
-                            </extra>
                         </Parameters>
                     </Enemy>
                     <Enemy>
-                        <Type>终结者.标准型</Type>
+                        <Type>终结者.T600.橡胶头</Type>
                         <Interval>100</Interval>
                         <Quantity>1</Quantity>
-                        <Level>26</Level>
+                        <Level>32</Level>
                         <x>620</x>
                         <y>571</y>
                         <Parameters>
-                            <长枪>G36</长枪>
-                            <extra>
-                                <muti>
-                                    <防御力>2</防御力>
-                                    <空手攻击力>2</空手攻击力>
-                                </muti>
-                                <add>
-                                    <hp>5000</hp>
-                                    <hp满血值>5000</hp满血值>
-                                </add>
-                            </extra>
+                            <publishStageEvent>true</publishStageEvent>
                         </Parameters>
                     </Enemy>
                     <Enemy>
-                        <Type>终结者.标准型</Type>
-                        <Interval>1000</Interval>
-                        <Quantity>2</Quantity>
-                        <Level>26</Level>
-                        <SpawnIndex>0</SpawnIndex>
+                        <Type>终结者.T600.织物伪装</Type>
+                        <Interval>700</Interval>
+                        <Quantity>1</Quantity>
+                        <Level>32</Level>
+                        <x>1318</x>
+                        <y>446</y>
                         <Parameters>
-                            <长枪>M4A1改</长枪>
-                            <extra>
-                                <muti>
-                                    <防御力>2</防御力>
-                                    <空手攻击力>2</空手攻击力>
-                                </muti>
-                                <add>
-                                    <hp>5000</hp>
-                                    <hp满血值>5000</hp满血值>
-                                </add>
-                            </extra>
+                            <publishStageEvent>true</publishStageEvent>
                         </Parameters>
+                    </Enemy>
+                    <Enemy>
+                        <Type>僵尸.兽化.着衣</Type>
+                        <Interval>2400</Interval>
+                        <Delay>400</Delay>
+                        <Quantity>2</Quantity>
+                        <Level>32</Level>
+                        <SpawnIndex>0</SpawnIndex>
                     </Enemy>
                 </EnemyGroup>
             </SubWave>
@@ -342,16 +377,66 @@
     </SubStage>
     <SubStage id="2">
         <BasicInformation>
-            <Background>flashswf/backgrounds/gk24_3_BG.swf</Background>
+            <Background>flashswf/backgrounds/deep-zone/gk24_3_BG.swf</Background>
             <PlayerX>184</PlayerX>
             <PlayerY>372</PlayerY>
+            <Environment>
+                <BackgroundURL>gk24_3_BG.swf</BackgroundURL>
+                <DisableSky>true</DisableSky>
+                <Horizon>130</Horizon>
+                <Skybox>
+                    <url>gk24_6_light.swf</url>
+                    <SpeedRate>8</SpeedRate>
+                </Skybox>
+                <Skybox>
+                    <url>gk24_6_oxide.swf</url>
+                    <SpeedRate>4</SpeedRate>
+                </Skybox>
+                <Skybox>
+                    <url>gk24_dz_city.swf</url>
+                    <SpeedRate>3</SpeedRate>
+                </Skybox>
+                <Skybox>
+                    <url>gk24_dz_grid.swf</url>
+                    <SpeedRate>2</SpeedRate>
+                </Skybox>
+            </Environment>
         </BasicInformation>
+        <Instances>
+            <Instance id="0">
+                <x>0</x>
+                <y>-1</y>
+                <url>flashswf/movies/禁区清洗.swf</url>
+                <LightKey>hk-sky</LightKey>
+                <Parameters>
+                    <hkRoom>3</hkRoom>
+                    <hkAirOrder>attack</hkAirOrder>
+                    <hkTankOrder>watch</hkTankOrder>
+                </Parameters>
+            </Instance>
+        </Instances>
+        <Lights>
+            <Light>
+                <Key>hk-search</Key>
+                <Preset>street</Preset>
+                <AttachTo>hk-sky</AttachTo>
+                <Anchor>searchBeam</Anchor>
+                <StatePath>beamWeight</StatePath>
+                <FollowRotation>true</FollowRotation>
+                <FollowScale>true</FollowScale>
+                <RenderMode>realtime</RenderMode>
+                <Angle>0</Angle>
+                <Length>640</Length>
+                <HalfWidth>142</HalfWidth>
+                <Energy>0.64</Energy>
+            </Light>
+        </Lights>
         <SpawnPoint>
             <Point id="0">
                 <x>1239</x>
                 <y>605</y>
                 <Identifier>出生点-钻头</Identifier>
-                <QuantityMax>2</QuantityMax>
+                <QuantityMax>1</QuantityMax>
             </Point>
             <Point id="1">
                 <x>994</x>
@@ -363,7 +448,7 @@
                 <x>1412</x>
                 <y>394</y>
                 <Identifier>出生点-钻头</Identifier>
-                <QuantityMax>3</QuantityMax>
+                <QuantityMax>2</QuantityMax>
                 <NoCount>true</NoCount>
             </Point>
         </SpawnPoint>
@@ -371,96 +456,57 @@
             <SubWave id="0">
                 <WaveInformation>
                     <Duration>0</Duration>
-                    <FinishRequirement>2</FinishRequirement>
+                    <FinishRequirement>1</FinishRequirement>
                 </WaveInformation>
                 <EnemyGroup>
                     <Enemy>
-                        <Type>终结者.标准型</Type>
+                        <Type>终结者.T600.织物伪装</Type>
                         <Interval>100</Interval>
                         <Quantity>1</Quantity>
-                        <Level>26</Level>
+                        <Level>33</Level>
                         <x>1167</x>
                         <y>370</y>
                         <Parameters>
-                            <长枪>G36</长枪>
-                            <extra>
-                                <muti>
-                                    <防御力>2</防御力>
-                                    <空手攻击力>2</空手攻击力>
-                                </muti>
-                                <add>
-                                    <hp>8000</hp>
-                                    <hp满血值>8000</hp满血值>
-                                </add>
-                            </extra>
+                            <publishStageEvent>true</publishStageEvent>
                         </Parameters>
                     </Enemy>
                     <Enemy>
-                        <Type>终结者.标准型</Type>
-                        <Interval>1000</Interval>
-                        <Quantity>3</Quantity>
-                        <Level>26</Level>
+                        <Type>终结者.T600.织物伪装</Type>
+                        <Interval>750</Interval>
+                        <Quantity>2</Quantity>
+                        <Level>33</Level>
                         <SpawnIndex>0</SpawnIndex>
                         <Parameters>
-                            <长枪>XM8</长枪>
-                            <extra>
-                                <muti>
-                                    <防御力>2</防御力>
-                                    <空手攻击力>2</空手攻击力>
-                                </muti>
-                                <add>
-                                    <hp>8000</hp>
-                                    <hp满血值>8000</hp满血值>
-                                </add>
-                            </extra>
+                            <publishStageEvent>true</publishStageEvent>
                         </Parameters>
                     </Enemy>
                     <Enemy>
-                        <Type>终结者.标准型</Type>
-                        <Interval>1000</Interval>
-                        <Quantity>3</Quantity>
-                        <Level>26</Level>
+                        <Type>终结者.T600.橡胶头</Type>
+                        <Interval>750</Interval>
+                        <Quantity>2</Quantity>
+                        <Level>33</Level>
                         <SpawnIndex>1</SpawnIndex>
                         <Parameters>
-                            <长枪>UMP</长枪>
-                            <extra>
-                                <muti>
-                                    <防御力>2</防御力>
-                                    <空手攻击力>2</空手攻击力>
-                                </muti>
-                                <add>
-                                    <hp>8000</hp>
-                                    <hp满血值>8000</hp满血值>
-                                </add>
-                            </extra>
+                            <publishStageEvent>true</publishStageEvent>
                         </Parameters>
                     </Enemy>
                     <Enemy>
-                        <Type>终结者.标准型</Type>
+                        <Type>终结者.T600.纯钢骨</Type>
                         <Interval>100</Interval>
                         <Quantity>1</Quantity>
-                        <Level>26</Level>
+                        <Level>33</Level>
                         <x>584</x>
                         <y>500</y>
                         <Parameters>
+                            <publishStageEvent>true</publishStageEvent>
                             <长枪>AWP</长枪>
-                            <extra>
-                                <muti>
-                                    <防御力>2</防御力>
-                                    <空手攻击力>2</空手攻击力>
-                                </muti>
-                                <add>
-                                    <hp>8000</hp>
-                                    <hp满血值>8000</hp满血值>
-                                </add>
-                            </extra>
                         </Parameters>
                     </Enemy>
                     <Enemy>
                         <Type>僵尸.兽化.着衣</Type>
                         <Interval>1000</Interval>
-                        <Quantity>5</Quantity>
-                        <Level>26</Level>
+                        <Quantity>3</Quantity>
+                        <Level>32</Level>
                         <SpawnIndex>2</SpawnIndex>
                     </Enemy>
                 </EnemyGroup>
@@ -469,22 +515,72 @@
     </SubStage>
     <SubStage id="3">
         <BasicInformation>
-            <Background>flashswf/backgrounds/gk24_4_BG.swf</Background>
+            <Background>flashswf/backgrounds/deep-zone/gk24_4_BG.swf</Background>
             <PlayerX>542</PlayerX>
             <PlayerY>369</PlayerY>
+            <Environment>
+                <BackgroundURL>gk24_4_BG.swf</BackgroundURL>
+                <DisableSky>true</DisableSky>
+                <Horizon>130</Horizon>
+                <Skybox>
+                    <url>gk24_6_light.swf</url>
+                    <SpeedRate>8</SpeedRate>
+                </Skybox>
+                <Skybox>
+                    <url>gk24_6_oxide.swf</url>
+                    <SpeedRate>4</SpeedRate>
+                </Skybox>
+                <Skybox>
+                    <url>gk24_dz_city.swf</url>
+                    <SpeedRate>3</SpeedRate>
+                </Skybox>
+                <Skybox>
+                    <url>gk24_dz_ramp.swf</url>
+                    <SpeedRate>2</SpeedRate>
+                </Skybox>
+            </Environment>
         </BasicInformation>
+        <Instances>
+            <Instance id="0">
+                <x>0</x>
+                <y>-1</y>
+                <url>flashswf/movies/禁区清洗.swf</url>
+                <LightKey>hk-sky</LightKey>
+                <Parameters>
+                    <hkRoom>4</hkRoom>
+                    <hkAirOrder>attack</hkAirOrder>
+                    <hkTankOrder>attack</hkTankOrder>
+                </Parameters>
+            </Instance>
+        </Instances>
+        <Lights>
+            <Light>
+                <Key>hk-search</Key>
+                <Preset>street</Preset>
+                <AttachTo>hk-sky</AttachTo>
+                <Anchor>searchBeam</Anchor>
+                <StatePath>beamWeight</StatePath>
+                <FollowRotation>true</FollowRotation>
+                <FollowScale>true</FollowScale>
+                <RenderMode>realtime</RenderMode>
+                <Angle>0</Angle>
+                <Length>640</Length>
+                <HalfWidth>142</HalfWidth>
+                <Energy>0.64</Energy>
+            </Light>
+        </Lights>
         <SpawnPoint>
             <Point id="0">
                 <x>1502</x>
                 <y>614</y>
                 <Identifier>出生点-钻头</Identifier>
-                <QuantityMax>2</QuantityMax>
+                <QuantityMax>1</QuantityMax>
             </Point>
             <Point id="1">
                 <x>166</x>
                 <y>574</y>
                 <Identifier>出生点-钻头</Identifier>
-                <QuantityMax>2</QuantityMax>
+                <QuantityMax>1</QuantityMax>
             </Point>
             <Point id="2">
                 <x>1389</x>
@@ -501,126 +597,68 @@
                 </WaveInformation>
                 <EnemyGroup>
                     <Enemy>
-                        <Type>终结者.标准型</Type>
-                        <Interval>1000</Interval>
-                        <Quantity>4</Quantity>
-                        <Level>28</Level>
+                        <Type>终结者.T600.纯钢骨</Type>
+                        <Interval>750</Interval>
+                        <Quantity>1</Quantity>
+                        <Level>34</Level>
                         <SpawnIndex>0</SpawnIndex>
                         <Parameters>
+                            <publishStageEvent>true</publishStageEvent>
                             <长枪>M134</长枪>
-                            <extra>
-                                <muti>
-                                    <防御力>2</防御力>
-                                    <空手攻击力>2</空手攻击力>
-                                </muti>
-                                <add>
-                                    <hp>10000</hp>
-                                    <hp满血值>10000</hp满血值>
-                                </add>
-                            </extra>
                         </Parameters>
                     </Enemy>
                     <Enemy>
-                        <Type>终结者.标准型</Type>
-                        <Interval>1000</Interval>
-                        <Quantity>4</Quantity>
-                        <Level>28</Level>
+                        <Type>终结者.T600.织物伪装</Type>
+                        <Interval>750</Interval>
+                        <Delay>1200</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>34</Level>
+                        <SpawnIndex>0</SpawnIndex>
+                        <Parameters>
+                            <publishStageEvent>true</publishStageEvent>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy>
+                        <Type>终结者.T600.织物伪装</Type>
+                        <Interval>750</Interval>
+                        <Quantity>2</Quantity>
+                        <Level>34</Level>
                         <SpawnIndex>1</SpawnIndex>
                         <Parameters>
-                            <长枪>M134</长枪>
-                            <extra>
-                                <muti>
-                                    <防御力>2</防御力>
-                                    <空手攻击力>2</空手攻击力>
-                                </muti>
-                                <add>
-                                    <hp>10000</hp>
-                                    <hp满血值>10000</hp满血值>
-                                </add>
-                            </extra>
+                            <publishStageEvent>true</publishStageEvent>
                         </Parameters>
                     </Enemy>
                     <Enemy>
-                        <Type>终结者.标准型</Type>
+                        <Type>终结者.T600.纯钢骨</Type>
                         <Interval>100</Interval>
                         <Quantity>1</Quantity>
-                        <Level>28</Level>
-                        <x>1415</x>
-                        <y>459</y>
-                        <Parameters>
-                            <长枪>XM8</长枪>
-                            <extra>
-                                <muti>
-                                    <防御力>2</防御力>
-                                    <空手攻击力>2</空手攻击力>
-                                </muti>
-                                <add>
-                                    <hp>10000</hp>
-                                    <hp满血值>10000</hp满血值>
-                                </add>
-                            </extra>
-                        </Parameters>
-                    </Enemy>
-                    <Enemy>
-                        <Type>终结者.标准型</Type>
-                        <Interval>100</Interval>
-                        <Quantity>1</Quantity>
-                        <Level>28</Level>
+                        <Level>34</Level>
                         <x>1087</x>
                         <y>551</y>
                         <Parameters>
+                            <publishStageEvent>true</publishStageEvent>
                             <长枪>M3 Rocket Launcher</长枪>
-                            <extra>
-                                <muti>
-                                    <防御力>2</防御力>
-                                    <空手攻击力>2</空手攻击力>
-                                </muti>
-                                <add>
-                                    <hp>10000</hp>
-                                    <hp满血值>10000</hp满血值>
-                                </add>
-                            </extra>
                         </Parameters>
                     </Enemy>
                     <Enemy>
-                        <Type>终结者.标准型</Type>
+                        <Type>终结者.T600.织物伪装</Type>
                         <Interval>100</Interval>
                         <Quantity>1</Quantity>
-                        <Level>28</Level>
+                        <Level>34</Level>
                         <x>787</x>
-                        <y>369</y>
+                        <y>500</y>
                         <Parameters>
-                            <长枪>M4A1改</长枪>
-                            <extra>
-                                <muti>
-                                    <防御力>2</防御力>
-                                    <空手攻击力>2</空手攻击力>
-                                </muti>
-                                <add>
-                                    <hp>10000</hp>
-                                    <hp满血值>10000</hp满血值>
-                                </add>
-                            </extra>
+                            <publishStageEvent>true</publishStageEvent>
                         </Parameters>
                     </Enemy>
                     <Enemy>
-                        <Type>终结者.标准型</Type>
-                        <Interval>1000</Interval>
-                        <Quantity>5</Quantity>
-                        <Level>28</Level>
+                        <Type>终结者.T600.橡胶头</Type>
+                        <Interval>750</Interval>
+                        <Quantity>4</Quantity>
+                        <Level>34</Level>
                         <SpawnIndex>2</SpawnIndex>
                         <Parameters>
-                            <长枪>G36</长枪>
-                            <extra>
-                                <muti>
-                                    <防御力>2</防御力>
-                                    <空手攻击力>2</空手攻击力>
-                                </muti>
-                                <add>
-                                    <hp>10000</hp>
-                                    <hp满血值>10000</hp满血值>
-                                </add>
-                            </extra>
+                            <publishStageEvent>true</publishStageEvent>
                         </Parameters>
                     </Enemy>
                 </EnemyGroup>
@@ -629,23 +667,35 @@
     </SubStage>
     <SubStage id="4">
         <BasicInformation>
-            <Background>flashswf/backgrounds/gk24_5_BG.swf</Background>
+            <Background>flashswf/backgrounds/deep-zone/gk24_5_BG.swf</Background>
             <PlayerX>734</PlayerX>
             <PlayerY>299</PlayerY>
+            <EarlyExtraction>
+                <Presentation>FieldRadio</Presentation>
+                <x>858</x>
+                <y>254</y>
+                <distX>108</distX>
+                <distZ>104</distZ>
+                <Label>传回资料并撤离</Label>
+            </EarlyExtraction>
+            <Environment>
+                <BackgroundURL>gk24_5_BG.swf</BackgroundURL>
+                <DisableSky>true</DisableSky>
+            </Environment>
         </BasicInformation>
         <SpawnPoint>
             <Point id="0">
                 <x>179</x>
                 <y>381</y>
                 <Identifier>出生点-钻头</Identifier>
-                <QuantityMax>5</QuantityMax>
+                <QuantityMax>3</QuantityMax>
                 <NoCount>true</NoCount>
             </Point>
             <Point id="1">
                 <x>1119</x>
                 <y>602</y>
                 <Identifier>出生点-钻头</Identifier>
-                <QuantityMax>4</QuantityMax>
+                <QuantityMax>3</QuantityMax>
             </Point>
             <Point id="2">
                 <x>322</x>
@@ -664,73 +714,310 @@
             <SubWave id="0">
                 <WaveInformation>
                     <Duration>0</Duration>
+                    <FinishRequirement>0</FinishRequirement>
                 </WaveInformation>
                 <EnemyGroup>
                     <Enemy>
                         <Type>僵尸.兽化.着衣</Type>
-                        <Interval>1000</Interval>
-                        <Quantity>10</Quantity>
-                        <Level>30</Level>
+                        <Interval>800</Interval>
+                        <Quantity>4</Quantity>
+                        <Level>34</Level>
                         <SpawnIndex>0</SpawnIndex>
                     </Enemy>
                     <Enemy>
-                        <Type>终结者.标准型</Type>
-                        <Interval>1000</Interval>
-                        <Quantity>10</Quantity>
-                        <Level>40</Level>
+                        <Type>天网.禁区T700.步枪</Type>
+                        <Interval>750</Interval>
+                        <Quantity>2</Quantity>
+                        <Level>34</Level>
                         <SpawnIndex>1</SpawnIndex>
                         <Parameters>
                             <长枪>SPAS12</长枪>
-                            <extra>
-                                <muti>
-                                    <防御力>3</防御力>
-                                    <空手攻击力>2</空手攻击力>
-                                </muti>
-                                <add>
-                                    <hp>12000</hp>
-                                    <hp满血值>10000</hp满血值>
-                                </add>
-                            </extra>
                         </Parameters>
                     </Enemy>
                     <Enemy>
-                        <Type>终结者.标准型</Type>
-                        <Interval>1000</Interval>
-                        <Quantity>5</Quantity>
-                        <Level>50</Level>
+                        <Type>天网.禁区T700.双机枪</Type>
+                        <Interval>750</Interval>
+                        <Delay>1200</Delay>
+                        <Quantity>2</Quantity>
+                        <Level>34</Level>
+                        <SpawnIndex>1</SpawnIndex>
+                        <Parameters>
+                            <名字>终结者T700·双持型</名字>
+                            <手枪>P90</手枪>
+                            <手枪2>P90</手枪2>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy>
+                        <Type>天网.禁区T700.喷火</Type>
+                        <Interval>750</Interval>
+                        <Quantity>1</Quantity>
+                        <Level>34</Level>
                         <SpawnIndex>2</SpawnIndex>
                         <Parameters>
                             <长枪>Fire Gun</长枪>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy>
+                        <Type>天网.禁区T700.双机枪</Type>
+                        <Interval>750</Interval>
+                        <Delay>1600</Delay>
+                        <Quantity>2</Quantity>
+                        <Level>34</Level>
+                        <SpawnIndex>2</SpawnIndex>
+                        <Parameters>
+                            <名字>终结者T700·双持型</名字>
+                            <手枪>M134</手枪>
+                            <手枪2>G36</手枪2>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy>
+                        <Type>天网.禁区T700.步枪</Type>
+                        <Interval>750</Interval>
+                        <Quantity>1</Quantity>
+                        <Level>34</Level>
+                        <SpawnIndex>3</SpawnIndex>
+                        <Parameters>
+                            <长枪>Sniper</长枪>
+                        </Parameters>
+                    </Enemy>
+                </EnemyGroup>
+            </SubWave>
+        </Wave>
+    </SubStage>
+    <SubStage id="5">
+        <BasicInformation>
+            <Background>flashswf/backgrounds/deep-zone/gk24_sector24_BG.swf</Background>
+            <PlayerX>120</PlayerX>
+            <PlayerY>482</PlayerY>
+            <Environment>
+                <BackgroundURL>gk24_sector24_BG.swf</BackgroundURL>
+                <Alignment>true</Alignment>
+                <Xmin>60</Xmin>
+                <Xmax>1980</Xmax>
+                <Ymin>320</Ymin>
+                <Ymax>640</Ymax>
+                <Width>2048</Width>
+                <Height>680</Height>
+                <SpaceCondition>室内</SpaceCondition>
+                <DisableSky>true</DisableSky>
+                <Door>
+                    <Index>1</Index>
+                    <Direction>右</Direction>
+                    <x0>1870</x0>
+                    <y0>345</y0>
+                    <x1>1990</x1>
+                    <y1>640</y1>
+                </Door>
+                <Collision>
+                    <Point>641,311</Point>
+                    <Point>785,311</Point>
+                    <Point>786,309</Point>
+                    <Point>1135,309</Point>
+                    <Point>1139,314</Point>
+                    <Point>1322,314</Point>
+                    <Point>1378,348</Point>
+                    <Point>1353,372</Point>
+                    <Point>1112,372</Point>
+                    <Point>1047,344</Point>
+                    <Point>987,344</Point>
+                    <Point>1003,358</Point>
+                    <Point>975,376</Point>
+                    <Point>597,376</Point>
+                    <Point>553,358</Point>
+                    <Point>594,332</Point>
+                </Collision>
+            </Environment>
+        </BasicInformation>
+        <Instances>
+            <Instance id="0">
+                <x>0</x>
+                <y>0</y>
+                <DepthPolicy>Background</DepthPolicy>
+                <url>flashswf/movies/禁区升降梯.swf</url>
+            </Instance>
+        </Instances>
+        <SpawnPoint>
+            <Point id="0">
+                <x>486</x>
+                <y>365</y>
+                <DepthPolicy>Background</DepthPolicy>
+                <QuantityMax>2</QuantityMax>
+            </Point>
+            <Point id="1">
+                <x>550</x>
+                <y>395</y>
+                <DepthPolicy>Background</DepthPolicy>
+                <QuantityMax>2</QuantityMax>
+            </Point>
+        </SpawnPoint>
+        <Wave>
+            <SubWave id="0">
+                <WaveInformation>
+                    <Duration>0</Duration>
+                    <FinishRequirement>1</FinishRequirement>
+                </WaveInformation>
+                <EnemyGroup>
+                    <Enemy>
+                        <Type>天网.猎杀摩托</Type>
+                        <Interval>100</Interval>
+                        <Delay>0</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>35</Level>
+                        <x>1635</x>
+                        <y>449</y>
+                        <Parameters>
+                            <avoidRearWrecks>true</avoidRearWrecks>
+                            <motoIndependent>true</motoIndependent>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy>
+                        <Type>天网.禁区T700.步枪</Type>
+                        <Interval>100</Interval>
+                        <Delay>200</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>35</Level>
+                        <x>1140</x>
+                        <y>408</y>
+                    </Enemy>
+                    <Enemy>
+                        <Type>天网.禁区T700.喷火</Type>
+                        <Interval>100</Interval>
+                        <Delay>400</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>35</Level>
+                        <x>1310</x>
+                        <y>545</y>
+                    </Enemy>
+                </EnemyGroup>
+            </SubWave>
+            <SubWave id="1">
+                <WaveInformation>
+                    <Duration>0</Duration>
+                    <FinishRequirement>0</FinishRequirement>
+                </WaveInformation>
+                <EnemyGroup>
+                    <Enemy>
+                        <Type>天网.禁区T700.步枪</Type>
+                        <Interval>750</Interval>
+                        <Delay>0</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>35</Level>
+                        <SpawnIndex>0</SpawnIndex>
+                    </Enemy>
+                    <Enemy>
+                        <Type>天网.禁区T700.导弹</Type>
+                        <Interval>750</Interval>
+                        <Delay>900</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>35</Level>
+                        <SpawnIndex>1</SpawnIndex>
+                    </Enemy>
+                    <Enemy>
+                        <Type>天网.禁区T700.喷火</Type>
+                        <Interval>750</Interval>
+                        <Delay>1800</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>35</Level>
+                        <SpawnIndex>0</SpawnIndex>
+                    </Enemy>
+                    <Enemy>
+                        <Type>天网.禁区T700.双机枪</Type>
+                        <Interval>750</Interval>
+                        <Delay>3000</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>35</Level>
+                        <SpawnIndex>1</SpawnIndex>
+                        <Parameters>
                             <extra>
-                                <muti>
-                                    <防御力>3</防御力>
-                                    <空手攻击力>2</空手攻击力>
-                                </muti>
                                 <add>
-                                    <hp>12000</hp>
-                                    <hp满血值>10000</hp满血值>
+                                    <hp>4500</hp>
+                                    <hp满血值>4500</hp满血值>
                                 </add>
                             </extra>
                         </Parameters>
                     </Enemy>
+                </EnemyGroup>
+            </SubWave>
+        </Wave>
+    </SubStage>
+    <SubStage id="6">
+        <BasicInformation>
+            <Background>flashswf/backgrounds/gk24_6_BG.swf</Background>
+            <PlayerX>132</PlayerX>
+            <PlayerY>448</PlayerY>
+        </BasicInformation>
+        <Instances>
+            <Instance id="0">
+                <x>0</x>
+                <y>-1</y>
+                <url>flashswf/movies/禁区清洗.swf</url>
+                <LightKey>hk-sky</LightKey>
+                <Parameters>
+                    <hkRoom>6</hkRoom>
+                    <hkAirOrder>attack</hkAirOrder>
+                    <hkTankOrder>attack</hkTankOrder>
+                </Parameters>
+            </Instance>
+        </Instances>
+        <Lights>
+            <Light>
+                <Key>hk-search</Key>
+                <Preset>street</Preset>
+                <AttachTo>hk-sky</AttachTo>
+                <Anchor>searchBeam</Anchor>
+                <StatePath>beamWeight</StatePath>
+                <FollowRotation>true</FollowRotation>
+                <FollowScale>true</FollowScale>
+                <RenderMode>realtime</RenderMode>
+                <Angle>0</Angle>
+                <Length>640</Length>
+                <HalfWidth>142</HalfWidth>
+                <Energy>0.64</Energy>
+            </Light>
+        </Lights>
+        <Wave>
+            <SubWave id="0">
+                <WaveInformation>
+                    <Duration>0</Duration>
+                    <FinishRequirement>0</FinishRequirement>
+                </WaveInformation>
+                <EnemyGroup>
                     <Enemy>
-                        <Type>终结者.标准型</Type>
-                        <Interval>1000</Interval>
-                        <Quantity>2</Quantity>
-                        <Level>50</Level>
-                        <SpawnIndex>3</SpawnIndex>
+                        <Type>天网.猎杀摩托</Type>
+                        <Interval>100</Interval>
+                        <Delay>0</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>35</Level>
+                        <x>1982</x>
+                        <y>478</y>
                         <Parameters>
-                            <长枪>战术版FIM92</长枪>
-                            <extra>
-                                <muti>
-                                    <防御力>3</防御力>
-                                    <空手攻击力>2</空手攻击力>
-                                </muti>
-                                <add>
-                                    <hp>12000</hp>
-                                    <hp满血值>10000</hp满血值>
-                                </add>
-                            </extra>
+                            <avoidRearWrecks>true</avoidRearWrecks>
+                            <motoEscortDelay>84</motoEscortDelay>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy>
+                        <Type>天网.猎杀摩托</Type>
+                        <Interval>100</Interval>
+                        <Delay>700</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>35</Level>
+                        <x>1356</x>
+                        <y>574</y>
+                        <Parameters>
+                            <avoidRearWrecks>true</avoidRearWrecks>
+                            <motoEscortDelay>63</motoEscortDelay>
+                        </Parameters>
+                    </Enemy>
+                    <Enemy>
+                        <Type>天网.T7T蜘蛛机甲</Type>
+                        <Interval>100</Interval>
+                        <Delay>2100</Delay>
+                        <Quantity>1</Quantity>
+                        <Level>35</Level>
+                        <x>2024</x>
+                        <y>505</y>
+                        <Parameters>
+                            <avoidRearWrecks>true</avoidRearWrecks>
                         </Parameters>
                     </Enemy>
                 </EnemyGroup>

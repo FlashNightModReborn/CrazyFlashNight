@@ -1,8 +1,14 @@
 ﻿/**
- * 斗兽标定的技能定义缓存。只在生成/命中时复制标量技能条目，
- * 不让单位可写的冷却和技能等级返回模板；普通游戏缓存不经此入口。
+ * 人形技能定义缓存。只在生成/命中时复制标量技能条目，
+ * 不让单位可写的冷却和技能等级返回模板；仅标定单位记录初始状态。
  */
 class org.flashNight.arki.merc.ArenaSkillCache {
+    // 普通出生和标定共用“技能定义只读、运行时逐人复制”的合同，两个键空间保持隔离。
+    public static function definitionKey(unitName:String, level:Number, group:Number, technique:Number):String {
+        return "unit-skill-v1|" + length(unitName) + ":" + unitName
+            + "|l" + level + "|e" + group + "|t" + technique;
+    }
+
     public static function makeKey(unitName:String, level:Number, equipmentGroup:Number, technique:Number):String {
         return "arena-skill-v1|" + length(unitName) + ":" + unitName
             + "|l" + level + "|e" + equipmentGroup + "|t" + technique;

@@ -1,0 +1,269 @@
+{
+  "archive": "CFN-446-deep-zone-art-A03-compact.zip",
+  "archiveSha256": "91295daa3d947553a3b2e7c2fb90d63450cf64910f823217ba432a03471e7e6c",
+  "placementSha256": "9864915c3a3bbdd069e5b3d1eeac110ab1c4f88013d8766d1c8e8dc616bb94dc",
+  "world": [
+    1730,
+    680
+  ],
+  "parent": [
+    937.7,
+    245.1
+  ],
+  "plate": {
+    "left": -64,
+    "top": 0,
+    "width": 1888,
+    "height": 740
+  },
+  "rooms": [
+    {
+      "room": 1,
+      "baseSwf": "cd9f46b035248150d9db17648b29132102b9dd88dfa024ef4eafe5073235f953",
+      "baseArgb": "5db3f77ac9686e3cf499a84660d765fcf53ebcc9178bb92850878ee0ca70fcff",
+      "yMin": 270,
+      "entry": [
+        184,
+        372
+      ],
+      "layers": [
+        {
+          "file": "01-HK-crash.svg",
+          "sha256": "ad39d8c80ef53cd6630be10d0248decb762117e22fe0e08effc0052a2414b9ac",
+          "position": [
+            62,
+            -189
+          ],
+          "bounds": [
+            103,
+            -127,
+            1609,
+            270
+          ]
+        }
+      ]
+    },
+    {
+      "room": 2,
+      "baseSwf": "25b3e6926821db22e7d26edbbddc622368455a3fb5ad1f3f024744bc53b1edcd",
+      "baseArgb": "bb7b5fb68ea0ae6a416781aab7a05ce2133294cec3a085fa3d60c2d947ca2b86",
+      "yMin": 290,
+      "entry": [
+        126,
+        468
+      ],
+      "layers": [
+        {
+          "file": "02-motorcycle.svg",
+          "sha256": "c9126ab50c82cba64c9e25a85f44de93927c4e7f3386a8bbe97a993feda51168",
+          "position": [
+            841,
+            -54
+          ],
+          "bounds": [
+            877,
+            -1,
+            1615,
+            288
+          ]
+        }
+      ],
+      "collisions": [
+        [
+          [
+            520,
+            280
+          ],
+          [
+            520,
+            330
+          ],
+          [
+            610,
+            365
+          ],
+          [
+            860,
+            280
+          ]
+        ]
+      ]
+    },
+    {
+      "room": 3,
+      "baseSwf": "b364a41639f49f47fc97900e158a0785ebf5e01989e5867fa5b28c75cf50f334",
+      "baseArgb": "79042d6f9ce76cba3a7f6644b591efb6d972f5478346b1718f0a95ea4baf7b28",
+      "yMin": 290,
+      "entry": [
+        184,
+        372
+      ],
+      "layers": [
+        {
+          "file": "03-toe-shadow.svg",
+          "sha256": "3e272c3f675618f364045a23c0f42596043d04a0f704d5d4b5f34a9916e85a37",
+          "position": [
+            373,
+            241
+          ],
+          "bounds": [
+            411,
+            269,
+            888,
+            302
+          ]
+        },
+        {
+          "file": "03-rhino-spider.svg",
+          "sha256": "f46747bd7d9280248fdae041df376cae3bd0722e78cbb4b2a844af8099b34d43",
+          "position": [
+            263,
+            -112
+          ],
+          "bounds": [
+            329,
+            -32,
+            1520,
+            289
+          ]
+        }
+      ]
+    },
+    {
+      "room": 4,
+      "baseSwf": "187dc81e12e43b60ce4832a6e4cd3feced2817ba8392d2f1460ec0736ca7217d",
+      "baseArgb": "37fc6f5e485847f49f1646645ed4ae495b833495b3059dfa4eb78c95c4fb0cff",
+      "yMin": 300,
+      "entry": [
+        542,
+        369
+      ],
+      "layers": [
+        {
+          "file": "04-toe-shadow.svg",
+          "sha256": "ccc53aab08e81c39925a1679dee3c60c1ab38d169300e6ee1ec79b845ccf5225",
+          "position": [
+            450,
+            249
+          ],
+          "bounds": [
+            494,
+            284,
+            828,
+            314
+          ]
+        },
+        {
+          "file": "04-tigr-column.svg",
+          "sha256": "0022e3cf3bdcdf2c5bace7a507734d931e0950f418e4247a135d05849f4855a3",
+          "position": [
+            135,
+            -138
+          ],
+          "bounds": [
+            205,
+            -44,
+            1647,
+            297
+          ]
+        }
+      ]
+    },
+    {
+      "room": 5,
+      "baseSwf": "c71c8d9bf1d2845dc5567c8c745bead23709a53c659d02c96071a790cdea42d4",
+      "baseArgb": "7f75910862ce1896f9eae2370f8bf421f3eeafccee400f548ff6a3c245ae66c2",
+      "world": [
+        1730,
+        900
+      ],
+      "plateHeight": 940,
+      "yMin": 260,
+      "xMax": 1580,
+      "entry": [
+        734,
+        299
+      ],
+      "collisions": [
+        [
+          [
+            1289,
+            250
+          ],
+          [
+            1590,
+            250
+          ],
+          [
+            1590,
+            317
+          ],
+          [
+            1524,
+            329
+          ],
+          [
+            1414,
+            321
+          ],
+          [
+            1350,
+            302
+          ],
+          [
+            1289,
+            283
+          ]
+        ],
+        [
+          [
+            1470,
+            545
+          ],
+          [
+            1590,
+            531
+          ],
+          [
+            1590,
+            685
+          ],
+          [
+            1540,
+            680
+          ],
+          [
+            1450,
+            627
+          ],
+          [
+            1434,
+            589
+          ]
+        ]
+      ],
+      "door": [
+        1320,
+        342,
+        1590,
+        518
+      ],
+      "layers": [
+        {
+          "file": "05-crossing.svg",
+          "sha256": "e8fe978d5e24f609be3d9950cd70194c2c6bebd90dc9fb88e1f8c1ba2fefaf2e",
+          "position": [
+            406,
+            151
+          ],
+          "bounds": [
+            423,
+            168,
+            1730,
+            650
+          ]
+        }
+      ]
+    }
+  ]
+}

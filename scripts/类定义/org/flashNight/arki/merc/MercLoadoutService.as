@@ -253,7 +253,7 @@ class org.flashNight.arki.merc.MercLoadoutService {
                 if (item == null) return fail("item_data_missing");
                 if (!(item.value != undefined && item.value.level > 1)) {
                     item.value.level = DressupInitializer.getEquipmentDefaultLevel(
-                        Number(merc[0]), String(merc[1]));
+                        Number(merc[0]), resolveEffectiveNeck(merc));
                 }
             }
         }
@@ -602,6 +602,16 @@ class org.flashNight.arki.merc.MercLoadoutService {
         return view;
     }
 
+    private static function resolveEffectiveNeck(merc:Array) {
+        if (merc == undefined) return undefined;
+        var record:Object = readSlotRecord(merc, 11);
+        if (record != null && Number(record.version) == 1) {
+            var runtime:BaseItem = createRuntimeItem(11, record.item);
+            if (runtime != null) return runtime;
+        }
+        return merc[11];
+    }
+
     /** 预设槽投影：应用默认强化度，与 MercPanelService.buildMercSummary 同口径。 */
     private static function buildPresetProjection(merc:Array, slot:Number):Object {
         var raw = merc == undefined ? undefined : merc[slot];
@@ -610,7 +620,7 @@ class org.flashNight.arki.merc.MercLoadoutService {
         if (item == null) return null;
         var lvl:Number = (item.value != undefined && item.value.level > 1)
             ? Number(item.value.level)
-            : DressupInitializer.getEquipmentDefaultLevel(Number(merc[0]), String(merc[1]));
+            : DressupInitializer.getEquipmentDefaultLevel(Number(merc[0]), resolveEffectiveNeck(merc));
         item.value.level = lvl;
         var brief:Object = buildItemBrief(item);
         brief.raw = String(raw);

@@ -1,0 +1,705 @@
+{
+  "kind": "production-source-eligibility-versus-command-XML",
+  "checks": 479,
+  "commands": 99,
+  "distinctCommandNames": 55,
+  "commandSources": [
+    {
+      "path": "data/inputCommand/barehand.xml",
+      "sha256": "c39630225aef2b20e2f19f24e96683a4004d9a68d5dae31e4ab434d6f1999d42"
+    },
+    {
+      "path": "data/inputCommand/player_cold_skill.xml",
+      "sha256": "f3a1ddd71c46a84ba2084cae7abd8baf91cab883dd32520616f655b845c15427"
+    },
+    {
+      "path": "data/inputCommand/cold_arms_weapon.xml",
+      "sha256": "7f770cd5ce8a8b3b273438405a2cd667debe405b9f985a82fbde67513402ed35"
+    },
+    {
+      "path": "data/inputCommand/light_weapon.xml",
+      "sha256": "350cb5e633200eeb503404e16d17168e2b8a9cf9c5420fb2cf05aa0d60c267d4"
+    },
+    {
+      "path": "data/inputCommand/heavy_weapon.xml",
+      "sha256": "77f0e86b1d86069a85640fa1333d2f05bf334e1176da81b825c3ffa79da0c1eb"
+    }
+  ],
+  "styles": {
+    "fist": 11,
+    "excluded": 13,
+    "blade": 75
+  },
+  "rows": [
+    {
+      "file": "barehand.xml",
+      "name": "波动拳",
+      "action": "波动拳",
+      "style": "fist"
+    },
+    {
+      "file": "barehand.xml",
+      "name": "诛杀步",
+      "action": "诛杀步",
+      "style": "excluded"
+    },
+    {
+      "file": "barehand.xml",
+      "name": "后撤步",
+      "action": "后撤步",
+      "style": "excluded"
+    },
+    {
+      "file": "barehand.xml",
+      "name": "燃烧指节",
+      "action": "燃烧指节",
+      "style": "fist"
+    },
+    {
+      "file": "barehand.xml",
+      "name": "能量喷泉",
+      "action": "能量喷泉1段",
+      "style": "fist"
+    },
+    {
+      "file": "barehand.xml",
+      "name": "连环踢",
+      "action": "连环踢",
+      "style": "fist"
+    },
+    {
+      "file": "barehand.xml",
+      "name": "回旋踢",
+      "action": "回旋踢",
+      "style": "fist"
+    },
+    {
+      "file": "barehand.xml",
+      "name": "寸拳",
+      "action": "寸拳",
+      "style": "fist"
+    },
+    {
+      "file": "barehand.xml",
+      "name": "震地",
+      "action": "震地",
+      "style": "fist"
+    },
+    {
+      "file": "barehand.xml",
+      "name": "气动波",
+      "action": "气动波",
+      "style": "fist"
+    },
+    {
+      "file": "barehand.xml",
+      "name": "踩人",
+      "action": "踩人",
+      "style": "fist"
+    },
+    {
+      "file": "barehand.xml",
+      "name": "日字冲拳",
+      "action": "日字冲拳",
+      "style": "fist"
+    },
+    {
+      "file": "barehand.xml",
+      "name": "组合拳",
+      "action": "组合拳",
+      "style": "fist"
+    },
+    {
+      "file": "player_cold_skill.xml",
+      "name": "迅斩",
+      "action": "迅斩",
+      "style": "blade"
+    },
+    {
+      "file": "player_cold_skill.xml",
+      "name": "瞬步斩",
+      "action": "瞬步斩",
+      "style": "blade"
+    },
+    {
+      "file": "player_cold_skill.xml",
+      "name": "凶斩",
+      "action": "凶斩",
+      "style": "blade"
+    },
+    {
+      "file": "player_cold_skill.xml",
+      "name": "火舞旋风",
+      "action": "火舞旋风",
+      "style": "blade"
+    },
+    {
+      "file": "player_cold_skill.xml",
+      "name": "拔刀术",
+      "action": "拔刀术",
+      "style": "blade"
+    },
+    {
+      "file": "cold_arms_weapon.xml",
+      "name": "剑气释放",
+      "action": "剑气释放",
+      "style": "blade"
+    },
+    {
+      "file": "cold_arms_weapon.xml",
+      "name": "双剑气",
+      "action": "双剑气",
+      "style": "blade"
+    },
+    {
+      "file": "cold_arms_weapon.xml",
+      "name": "疾影剑气",
+      "action": "疾影剑气",
+      "style": "blade"
+    },
+    {
+      "file": "cold_arms_weapon.xml",
+      "name": "飞沙走石",
+      "action": "飞沙走石",
+      "style": "blade"
+    },
+    {
+      "file": "cold_arms_weapon.xml",
+      "name": "贯穿突刺",
+      "action": "贯穿突刺",
+      "style": "blade"
+    },
+    {
+      "file": "cold_arms_weapon.xml",
+      "name": "疾影突进",
+      "action": "疾影突进",
+      "style": "blade"
+    },
+    {
+      "file": "cold_arms_weapon.xml",
+      "name": "飞跃砸击",
+      "action": "飞跃砸击",
+      "style": "blade"
+    },
+    {
+      "file": "cold_arms_weapon.xml",
+      "name": "蓄力重劈",
+      "action": "蓄力重劈",
+      "style": "blade"
+    },
+    {
+      "file": "cold_arms_weapon.xml",
+      "name": "百万突刺",
+      "action": "百万突刺",
+      "style": "blade"
+    },
+    {
+      "file": "cold_arms_weapon.xml",
+      "name": "百裂刺",
+      "action": "百裂刺",
+      "style": "blade"
+    },
+    {
+      "file": "cold_arms_weapon.xml",
+      "name": "迷踪连刺",
+      "action": "迷踪连刺",
+      "style": "blade"
+    },
+    {
+      "file": "cold_arms_weapon.xml",
+      "name": "回旋刃",
+      "action": "回旋刃",
+      "style": "blade"
+    },
+    {
+      "file": "cold_arms_weapon.xml",
+      "name": "幻影剑舞",
+      "action": "幻影剑舞",
+      "style": "blade"
+    },
+    {
+      "file": "cold_arms_weapon.xml",
+      "name": "疾影剑舞",
+      "action": "疾影剑舞",
+      "style": "blade"
+    },
+    {
+      "file": "cold_arms_weapon.xml",
+      "name": "狂暴切割",
+      "action": "狂暴切割",
+      "style": "blade"
+    },
+    {
+      "file": "cold_arms_weapon.xml",
+      "name": "月光斩",
+      "action": "月光斩",
+      "style": "blade"
+    },
+    {
+      "file": "cold_arms_weapon.xml",
+      "name": "疾影上挑",
+      "action": "疾影上挑",
+      "style": "blade"
+    },
+    {
+      "file": "cold_arms_weapon.xml",
+      "name": "外斩劈裂",
+      "action": "外斩劈裂",
+      "style": "blade"
+    },
+    {
+      "file": "cold_arms_weapon.xml",
+      "name": "全垒打",
+      "action": "全垒打",
+      "style": "blade"
+    },
+    {
+      "file": "cold_arms_weapon.xml",
+      "name": "无双击",
+      "action": "无双击",
+      "style": "blade"
+    },
+    {
+      "file": "cold_arms_weapon.xml",
+      "name": "次元斩",
+      "action": "次元斩",
+      "style": "blade"
+    },
+    {
+      "file": "cold_arms_weapon.xml",
+      "name": "追地祀",
+      "action": "追地祀",
+      "style": "blade"
+    },
+    {
+      "file": "cold_arms_weapon.xml",
+      "name": "粉碎切割",
+      "action": "粉碎切割",
+      "style": "blade"
+    },
+    {
+      "file": "cold_arms_weapon.xml",
+      "name": "狂乱龙卷",
+      "action": "狂乱龙卷",
+      "style": "blade"
+    },
+    {
+      "file": "cold_arms_weapon.xml",
+      "name": "双旋轮切",
+      "action": "双旋轮切",
+      "style": "blade"
+    },
+    {
+      "file": "cold_arms_weapon.xml",
+      "name": "疾空旋风破",
+      "action": "疾空旋风破",
+      "style": "blade"
+    },
+    {
+      "file": "cold_arms_weapon.xml",
+      "name": "猎影十字",
+      "action": "猎影十字",
+      "style": "blade"
+    },
+    {
+      "file": "cold_arms_weapon.xml",
+      "name": "交叉斩",
+      "action": "交叉斩",
+      "style": "blade"
+    },
+    {
+      "file": "cold_arms_weapon.xml",
+      "name": "空坠强袭",
+      "action": "空坠强袭",
+      "style": "blade"
+    },
+    {
+      "file": "cold_arms_weapon.xml",
+      "name": "十六夜月华",
+      "action": "十六夜月华",
+      "style": "blade"
+    },
+    {
+      "file": "cold_arms_weapon.xml",
+      "name": "双龙连斩",
+      "action": "双龙连斩",
+      "style": "blade"
+    },
+    {
+      "file": "cold_arms_weapon.xml",
+      "name": "迅捷连斩",
+      "action": "迅捷连斩",
+      "style": "blade"
+    },
+    {
+      "file": "cold_arms_weapon.xml",
+      "name": "见切",
+      "action": "见切",
+      "style": "excluded"
+    },
+    {
+      "file": "cold_arms_weapon.xml",
+      "name": "疾影后撤",
+      "action": "疾影后撤",
+      "style": "excluded"
+    },
+    {
+      "file": "cold_arms_weapon.xml",
+      "name": "交叠",
+      "action": "交叠",
+      "style": "excluded"
+    },
+    {
+      "file": "cold_arms_weapon.xml",
+      "name": "重架",
+      "action": "重架",
+      "style": "excluded"
+    },
+    {
+      "file": "cold_arms_weapon.xml",
+      "name": "微风拂柳",
+      "action": "微风拂柳",
+      "style": "excluded"
+    },
+    {
+      "file": "light_weapon.xml",
+      "name": "剑气释放",
+      "action": "剑气释放",
+      "style": "blade"
+    },
+    {
+      "file": "light_weapon.xml",
+      "name": "双剑气",
+      "action": "双剑气",
+      "style": "blade"
+    },
+    {
+      "file": "light_weapon.xml",
+      "name": "疾影剑气",
+      "action": "疾影剑气",
+      "style": "blade"
+    },
+    {
+      "file": "light_weapon.xml",
+      "name": "贯穿突刺",
+      "action": "贯穿突刺",
+      "style": "blade"
+    },
+    {
+      "file": "light_weapon.xml",
+      "name": "疾影突进",
+      "action": "疾影突进",
+      "style": "blade"
+    },
+    {
+      "file": "light_weapon.xml",
+      "name": "蓄力重劈",
+      "action": "蓄力重劈",
+      "style": "blade"
+    },
+    {
+      "file": "light_weapon.xml",
+      "name": "百万突刺",
+      "action": "百万突刺",
+      "style": "blade"
+    },
+    {
+      "file": "light_weapon.xml",
+      "name": "百裂刺",
+      "action": "百裂刺",
+      "style": "blade"
+    },
+    {
+      "file": "light_weapon.xml",
+      "name": "幻影剑舞",
+      "action": "幻影剑舞",
+      "style": "blade"
+    },
+    {
+      "file": "light_weapon.xml",
+      "name": "疾影剑舞",
+      "action": "疾影剑舞",
+      "style": "blade"
+    },
+    {
+      "file": "light_weapon.xml",
+      "name": "狂暴切割",
+      "action": "狂暴切割",
+      "style": "blade"
+    },
+    {
+      "file": "light_weapon.xml",
+      "name": "月光斩",
+      "action": "月光斩",
+      "style": "blade"
+    },
+    {
+      "file": "light_weapon.xml",
+      "name": "疾影上挑",
+      "action": "疾影上挑",
+      "style": "blade"
+    },
+    {
+      "file": "light_weapon.xml",
+      "name": "外斩劈裂",
+      "action": "外斩劈裂",
+      "style": "blade"
+    },
+    {
+      "file": "light_weapon.xml",
+      "name": "次元斩",
+      "action": "次元斩",
+      "style": "blade"
+    },
+    {
+      "file": "light_weapon.xml",
+      "name": "粉碎切割",
+      "action": "粉碎切割",
+      "style": "blade"
+    },
+    {
+      "file": "light_weapon.xml",
+      "name": "双旋轮切",
+      "action": "双旋轮切",
+      "style": "blade"
+    },
+    {
+      "file": "light_weapon.xml",
+      "name": "猎影十字",
+      "action": "猎影十字",
+      "style": "blade"
+    },
+    {
+      "file": "light_weapon.xml",
+      "name": "交叉斩",
+      "action": "交叉斩",
+      "style": "blade"
+    },
+    {
+      "file": "light_weapon.xml",
+      "name": "十六夜月华",
+      "action": "十六夜月华",
+      "style": "blade"
+    },
+    {
+      "file": "light_weapon.xml",
+      "name": "双龙连斩",
+      "action": "双龙连斩",
+      "style": "blade"
+    },
+    {
+      "file": "light_weapon.xml",
+      "name": "迅捷连斩",
+      "action": "迅捷连斩",
+      "style": "blade"
+    },
+    {
+      "file": "light_weapon.xml",
+      "name": "见切",
+      "action": "见切",
+      "style": "excluded"
+    },
+    {
+      "file": "light_weapon.xml",
+      "name": "疾影后撤",
+      "action": "疾影后撤",
+      "style": "excluded"
+    },
+    {
+      "file": "light_weapon.xml",
+      "name": "交叠",
+      "action": "交叠",
+      "style": "excluded"
+    },
+    {
+      "file": "heavy_weapon.xml",
+      "name": "飞沙走石",
+      "action": "飞沙走石",
+      "style": "blade"
+    },
+    {
+      "file": "heavy_weapon.xml",
+      "name": "贯穿突刺",
+      "action": "贯穿突刺",
+      "style": "blade"
+    },
+    {
+      "file": "heavy_weapon.xml",
+      "name": "飞跃砸击",
+      "action": "飞跃砸击",
+      "style": "blade"
+    },
+    {
+      "file": "heavy_weapon.xml",
+      "name": "蓄力重劈",
+      "action": "蓄力重劈",
+      "style": "blade"
+    },
+    {
+      "file": "heavy_weapon.xml",
+      "name": "百万突刺",
+      "action": "百万突刺",
+      "style": "blade"
+    },
+    {
+      "file": "heavy_weapon.xml",
+      "name": "迷踪连刺",
+      "action": "迷踪连刺",
+      "style": "blade"
+    },
+    {
+      "file": "heavy_weapon.xml",
+      "name": "回旋刃",
+      "action": "回旋刃",
+      "style": "blade"
+    },
+    {
+      "file": "heavy_weapon.xml",
+      "name": "幻影剑舞",
+      "action": "幻影剑舞",
+      "style": "blade"
+    },
+    {
+      "file": "heavy_weapon.xml",
+      "name": "全垒打",
+      "action": "全垒打",
+      "style": "blade"
+    },
+    {
+      "file": "heavy_weapon.xml",
+      "name": "无双击",
+      "action": "无双击",
+      "style": "blade"
+    },
+    {
+      "file": "heavy_weapon.xml",
+      "name": "追地祀",
+      "action": "追地祀",
+      "style": "blade"
+    },
+    {
+      "file": "heavy_weapon.xml",
+      "name": "粉碎切割",
+      "action": "粉碎切割",
+      "style": "blade"
+    },
+    {
+      "file": "heavy_weapon.xml",
+      "name": "狂乱龙卷",
+      "action": "狂乱龙卷",
+      "style": "blade"
+    },
+    {
+      "file": "heavy_weapon.xml",
+      "name": "疾空旋风破",
+      "action": "疾空旋风破",
+      "style": "blade"
+    },
+    {
+      "file": "heavy_weapon.xml",
+      "name": "空坠强袭",
+      "action": "空坠强袭",
+      "style": "blade"
+    },
+    {
+      "file": "heavy_weapon.xml",
+      "name": "十六夜月华",
+      "action": "十六夜月华",
+      "style": "blade"
+    },
+    {
+      "file": "heavy_weapon.xml",
+      "name": "见切",
+      "action": "见切",
+      "style": "excluded"
+    },
+    {
+      "file": "heavy_weapon.xml",
+      "name": "重架",
+      "action": "重架",
+      "style": "excluded"
+    },
+    {
+      "file": "heavy_weapon.xml",
+      "name": "微风拂柳",
+      "action": "微风拂柳",
+      "style": "excluded"
+    }
+  ],
+  "nativeAVM1": false,
+  "limitations": [
+    "Release MP/CD/input gates are tested separately; this is the stable classification contract."
+  ],
+  "sources": [
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffCalculationType.as",
+      "sha256": "02fc2c11ebbe0d9f5a2cdf76d45bbe2262d6f13d1979f63246762fac98536013",
+      "methods": 0
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/BaseBuff.as",
+      "sha256": "ff053cb9462dc9b3094d2369791c76e378ec4b2b7d8069dcf458163ebbd875a3",
+      "methods": 9
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/StateInfo.as",
+      "sha256": "c4823292b4aa50fec37786789f43af919ee3faae11342840f1f1dadb42bbe1ae",
+      "methods": 3
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffContext.as",
+      "sha256": "23efb2a9d1a2f9a9495eab4e28978737acc154101076aef12af4bc44a2c3b49b",
+      "methods": 1
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffCalculator.as",
+      "sha256": "b5a6a233f7c9d7e547cce3af78560ae5c69371f6259b42f4452abd40342518e8",
+      "methods": 8
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/PodBuff.as",
+      "sha256": "ceb23f517210a345cd617e2d80cd075053ff0a62a31c2e558cdc9e85d9772706",
+      "methods": 8
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/Component/TimeLimitComponent.as",
+      "sha256": "738a8cf5c61dd23a2d027d6d659bdae2cadbd8122ec0d5e4f05956f69cf5d996",
+      "methods": 12
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/gesh/property/PropertyAccessor.as",
+      "sha256": "1a158a1abb6d11f067268f2140ae3e7781ea75d33c8a6daba58b4fc5aa2ddaef",
+      "methods": 8
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/PropertyContainer.as",
+      "sha256": "a692c6716a103b5aa0ca08922648817261e51d4a6f2b97e87c9a65b2f767f811",
+      "methods": 26
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/MetaBuff.as",
+      "sha256": "9d2998e086cb78600aa59096d4c777c07ac7c24abf4d8f6678e16f7ea01d2079",
+      "methods": 21
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffManager.as",
+      "sha256": "01f99661cbc14b3299c9c38b44c7ccd5cd3fc64a45bf234eba7edc84e216ca7b",
+      "methods": 69
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/BladeCombo.as",
+      "sha256": "7a358140a4351c892a73882c501c2f9cb3192a83b05933da43a3f94f654e2c26",
+      "methods": 12
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/FistCombo.as",
+      "sha256": "2b6ad824b262034b9f7d9da504daaee22cfd1bb34a182b049c15caf1bd3b32f4",
+      "methods": 11
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Skill/ComboEligibility.as",
+      "sha256": "bb28ab751c64269737a000aad68eec10779569025e309e62d1932724d78e0ea3",
+      "methods": 5
+    }
+  ]
+}

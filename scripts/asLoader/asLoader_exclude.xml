@@ -31,6 +31,7 @@
   <asset name="org.flashNight.arki.map.MapDomainBridge"/>
   <asset name="org.flashNight.neur.Server.ArchiveShadowWire"/>
   <asset name="org.flashNight.neur.Server.SaveSnapshotSchema"/>
+  <asset name="org.flashNight.neur.Server.WorldAimWire"/>
   <asset name="org.flashNight.neur.Server.ServerManager"/>
   <asset name="FastJSON"/>
   <asset name="org.flashNight.neur.Server.Issue205SourceProbe"/>
@@ -95,6 +96,8 @@
   <asset name="org.flashNight.arki.render.RayStyleRegistry"/>
   <asset name="org.flashNight.arki.render.renderer.TeslaRenderer"/>
   <asset name="org.flashNight.arki.render.RayVfxManager"/>
+  <asset name="org.flashNight.arki.render.Sam4DeathRayVisual"/>
+  <asset name="org.flashNight.arki.render.Sam4ProjectileTrail"/>
   <asset name="org.flashNight.arki.spatial.transform.SceneCoordinateManager"/>
   <asset name="org.flashNight.arki.spatial.move.GroundTargetMotion"/>
   <asset name="org.flashNight.arki.spatial.move.Mover"/>
@@ -144,6 +147,7 @@
   <asset name="org.flashNight.arki.render.BulletVisualProbe"/>
   <asset name="org.flashNight.arki.render.VisualWireService"/>
   <asset name="org.flashNight.arki.merc.ArenaCalibrationService"/>
+  <asset name="org.flashNight.arki.merc.HumanoidTrial"/>
   <asset name="org.flashNight.arki.ui.SceneTransitionService"/>
   <asset name="org.flashNight.dev.PanelTiming"/>
   <asset name="org.flashNight.arki.item.LootContainerService"/>
@@ -208,6 +212,7 @@
   <asset name="org.flashNight.arki.camera.ZoomController"/>
   <asset name="org.flashNight.neur.Controller.SimpleKalmanFilter1D"/>
   <asset name="org.flashNight.arki.camera.ParallaxBackground"/>
+  <asset name="org.flashNight.arki.unit.PlayerGrowthRules"/>
   <asset name="org.flashNight.arki.scene.PlayerSceneLifecycle"/>
   <asset name="org.flashNight.arki.scene.BattleDoorInput"/>
   <asset name="org.flashNight.arki.scene.PlayerResourceTransfer"/>
@@ -235,6 +240,16 @@
   <asset name="org.flashNight.arki.unit.Action.Shoot.ShootCore"/>
   <asset name="org.flashNight.arki.unit.Action.Shoot.FireCadenceState"/>
   <asset name="org.flashNight.arki.unit.Action.Shoot.ReloadManager"/>
+  <asset name="org.flashNight.arki.unit.Action.Shoot.GunPoseMath"/>
+  <asset name="org.flashNight.arki.unit.Action.Shoot.GunPoseTransition"/>
+  <asset name="org.flashNight.arki.unit.Action.Shoot.GunReloadData"/>
+  <asset name="org.flashNight.arki.unit.Action.Shoot.GunReloadDriver"/>
+  <asset name="org.flashNight.arki.unit.Action.Shoot.GunRigPolicy"/>
+  <asset name="org.flashNight.arki.unit.Action.Shoot.GunRecoilState"/>
+  <asset name="org.flashNight.arki.unit.Action.Shoot.PlayerGunPoseProfile"/>
+  <asset name="org.flashNight.arki.unit.Action.Shoot.TacticalAimController"/>
+  <asset name="org.flashNight.arki.unit.Action.Shoot.PersistentGunRig"/>
+  <asset name="org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig"/>
   <asset name="org.flashNight.arki.unit.Action.Shoot.LongGunSubWeaponCore"/>
   <asset name="org.flashNight.arki.unit.Action.Input.UnitActionIntentService"/>
   <asset name="org.flashNight.arki.unit.Action.Shoot.WeaponFireCore"/>
@@ -271,8 +286,11 @@
   <asset name="org.flashNight.gesh.string.Cf6NameRandomizer"/>
   <asset name="org.flashNight.arki.unit.UnitComponent.Initializer.ElementComponent.BoxInteractionArbiter"/>
   <asset name="org.flashNight.arki.unit.UnitComponent.Initializer.ElementComponent.InteractionHandler"/>
+  <asset name="org.flashNight.arki.scene.SpawnPlacementResolver"/>
   <asset name="org.flashNight.arki.scene.WaveSpawner"/>
   <asset name="org.flashNight.arki.scene.WaveSpawnWheel"/>
+  <asset name="org.flashNight.arki.scene.WaveSpawnLedger"/>
+  <asset name="org.flashNight.arki.scene.WaveArrival"/>
   <asset name="org.flashNight.arki.scene.StageInfo"/>
   <asset name="org.flashNight.arki.unit.UnitRegistry"/>
   <asset name="org.flashNight.arki.scene.StageEvent"/>
@@ -306,6 +324,7 @@
   <asset name="org.flashNight.arki.unit.UnitAI.core.AIContext"/>
   <asset name="org.flashNight.arki.unit.UnitAI.combat.DecisionTrace"/>
   <asset name="org.flashNight.arki.unit.UnitAI.combat.ThreatAssessor"/>
+  <asset name="org.flashNight.arki.unit.UnitAI.combat.IncomingFire"/>
   <asset name="org.flashNight.arki.bullet.BulletComponent.Queue.BulletThreatScanProcessor"/>
   <asset name="org.flashNight.arki.unit.UnitAI.combat.PipelineFactory"/>
   <asset name="org.flashNight.arki.unit.UnitAI.combat.scoring.ScoringModifier"/>

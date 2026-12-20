@@ -228,6 +228,11 @@ class org.flashNight.arki.unit.UnitAI.Custom.ArmorBreakZombieController {
         var state:Object = target.__armorBreakState;
         if (state == null || state.active !== true || state.retired === true) return;
         var child:MovieClip = state.child;
+        // 后继已完成真实初始化，先交接同一波次票，再退休 noCount 旧身体。
+        if (!org.flashNight.arki.scene.WaveSpawnLedger.transfer(target, child)) {
+            fail(target, "capacity-handoff-failed");
+            return;
+        }
         state.retired = true;
         state.active = false;
         target._visible = false;

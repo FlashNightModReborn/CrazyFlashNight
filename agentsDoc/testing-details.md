@@ -116,7 +116,7 @@
 <a id="flash-recovery"></a>
 ## focused runner 事务与恢复合同
 
-**tracked 入口与编译 mutex**：活跃 focused TestLoader 必须使用 tracked 入口。入口只持同一把仓库编译 mutex；原 runner 的同卷持久备份先写入 `scripts/.testloader-scratch-recovery/<token>.as` 并验 SHA-256，再在改写 scratch 前落 `scripts/testloader_scratch_inflight.marker`，把单锁与持久事务闸覆盖到「安装 template → 子编译复用 exact-match lease → 消费 fresh evidence → SHA-256 恢复 scratch」的完整事务。
+**tracked 入口与编译 mutex**：活跃 focused TestLoader 必须使用 tracked 入口。入口在整事务内同时持仓库编译 mutex 与机器级 mutex（支持 `-LockWaitSeconds` 有界排队）；原 runner 的同卷持久备份先写入 `scripts/.testloader-scratch-recovery/<token>.as` 并验 SHA-256，再在改写 scratch 前落 `scripts/testloader_scratch_inflight.marker`，把双锁与持久事务闸覆盖到「安装 template → 子编译复用 exact-match `CF7_FLASH_COMPILE_LEASE` 与 `CF7_FLASH_MACHINE_LEASE` → 消费 fresh evidence → SHA-256 恢复 scratch」的完整事务。
 子 `compile_test.ps1` 只接受与 marker 中 repo/owner/lease/runner/backup 完全一致的 lease；普通编译见 marker 一律 fail-closed。lease 仍不是鉴权；持久 marker + recovery sidecar 才覆盖「父进程在子编译成功后、恢复前被硬杀且 named mutex 已消失」的窗口，且 marker 只能在 installed/original SHA-256 均验证后删除。
 
 **JSFL 重开协议门**：目标已打开时，`compile_action.jsfl` 先不保存关闭并以 `compile_reopen.marker` 请求二阶段重开；`compile_test.ps1` 只接受与本轮完全相同的 target/mode 且最多一次，随后重新触发计划任务，由下一次 JSFL 从磁盘打开。禁止在同一 JSFL 栈内 close+open，也禁止枚举文档时调用 `FLfile` 平台路径转换；CS6 可能因未保存/非 ASCII XFL 绕过 `try/catch` 中止宿主。改此协议必跑 `node tools/test-flash-compile-jsfl.js`；
@@ -127,14 +127,14 @@
 - `publish_done.marker` **仅说明 JSFL 触发结束**，不能单独视为成功；`compile_test.ps1` 要求 `compiler_errors.txt` 存在、身份/mtime 属于本轮且内容严格为 `0/0`，缺失、空文件、旧副本或非零诊断都失败。
 - `compile_action.jsfl` 在每个目标前清空独立 Compiler Errors 面板并删除旧导出，并在任何 target/doc early return 前同时消费一次性 target/mode cfg；PowerShell terminal 路径也同时清两者，timeout/nonterminal 才保留给迟到 JSFL。
 - 32K 自动重试使用保守格式：唯一最终汇总可解析、errors>0、warnings=0，汇总前恰有同数量的非空诊断行且每行自身含 `32K`；混合错误、多行上下文、汇总后文本或不可解析格式一律不重试。首轮完整诊断保存在本轮 `compile_output.txt`，最终 `compiler_errors.txt` 属于第二轮；第二轮仍失败则照常失败。testMovie 若重试可能产生两组 trace，但 focused 健康门只接受唯一闭合 runId block 并要求 `32K retry=0`。
-- 所有正常编译同时获取仓库 mutex（`Local\CF7_FlashCompile_<RepoHash>`）与机器级 mutex（`Local\CF7_FlashCompile_MachineGlobal`），防止多 worktree 并发抢占单实例 CS6；非独占租约下编译前自动检查 32 位 `Flash.exe` 的 `VirtualSize`（`asLoader` 与 `asLoaderShared` `> 700 MiB` / 包括单类驻留壳 `asLoaderBootstrap` 在内的其余目标 `> 2400 MiB` 时经 `quit_owned_test_host` 安全轮换干净宿主，遇未保存或外部文档则 fail-closed 拒编，取证见 [VA 耗尽档案](../docs/flash-cs6-va-exhaustion-and-host-profile-2026-11-14.md)）。所有 scratch writer 在写入前持久记录 `testloader_scratch_inflight.marker` 与同卷 recovery sidecar，只有 byte-exact 恢复后才 exact-match 删除。
+- 所有正常编译同时获取仓库 mutex（`Local\CF7_FlashCompile_<RepoHash>`）、机器级 mutex（`Local\CF7_FlashCompile_MachineGlobal`）与计划任务切换锁（`Global\CF7_FlashCompile_ScheduledTasks`），默认有界排队 `-LockWaitSeconds 300`（`CF7_FLASH_LOCK_WAIT_SECONDS`），空闲且旧工作树无未决恢复标记时自动同步 `flash_project_path.cfg`。宿主台账统一落在机器级 `%LOCALAPPDATA%\Adobe\Flash CS6\<语言>\Configuration\Commands\cf7-hosts\<epoch>`；编译前自动检查 32 位 `Flash.exe` 的 `VirtualSize`（`asLoader` 与 `asLoaderShared` `> 700 MiB` / 包括单类驻留壳 `asLoaderBootstrap` 在内的其余目标 `> 2400 MiB` 时经 `quit_owned_test_host` 安全轮换干净自动化宿主——常规自动化 `testMovie()` 登记 `owned-player` 不再误污染为 `shared-player`，而人工打开、未保存或非自动化文档继续 fail-closed 拒编，取证见 [VA 耗尽档案](../docs/flash-cs6-va-exhaustion-and-host-profile-2026-11-14.md)）。所有 scratch writer 在写入前持久记录 `testloader_scratch_inflight.marker` 与同卷 recovery sidecar，只有 byte-exact 恢复后才 exact-match 删除。
 
 **异常与崩溃恢复**：`compile_test.ps1` 在触发计划任务前先写 in-flight `compile_state_uncertain.marker`，故 child host 被硬杀时：已触发则闸仍在，写闸前被杀则尚未触发 Flash；无需由每个父 runner 再把普通编译失败一律升级为人工清闸。父 runner 自身崩溃由 scratch marker 阻断普通编译；
 编译 `[TIMEOUT]`，或 focused / Gobang / 协议在 child exit 0 后仍未观察到唯一 runId 终态时，则由 `compile_state_uncertain.marker` 阻断可能迟到的 JSFL/player。marker 带本轮唯一 token，terminal 只清除内容仍 exact-match 的本轮 in-flight body，不能擦掉其他故障的新 marker。必须先确认 Flash、计划任务和旧 test player 均已静止并核对迟到 marker/SWF/diagnostics。
 若存在 scratch 标记，请先核对 `runner_path/backup_path/original_sha256/had_runner` 和实际字节。未决编译、控制请求和三包 journal 按[编译说明](../scripts/FlashCS6自动化编译.md)核对原事务及写入者。
 
 **已审阅只读夹具的自动停止例外**：`run-focused-testloader.ps1 -AutoStopReadOnlyPlayer` 仅接受源码内封闭的 debt/probe domain、template 与 suite 集合；有真实存档、交易、奖励或 DeliveryUnknown 的测试不在其中。其失败仍失败。父事务持 mutex，保留本轮原始 trace/Compiler/SWF/失败 marker，经同一编译入口的 nonce 控制调用关闭 Test Movie，再由第二次 JSFL 调用确认无播放器；核对迟到产物并 byte-exact 恢复 scratch 后，才可清自己 exact-owned 的行为未知 marker。
-需要防御编辑器无响应时显式选 `-OwnedReadOnlyHost`：要求没有既有 Flash，使用既有不限时生命周期任务启动新编辑器，JSFL 检查并监视仅有可丢弃 TestLoader 文档。其他/未保存文档打开即 taint，拒绝自动结束。只可停止本轮 PID/创建时刻/任务程序/文档 lease 全部一致的宿主，确认进程消失、两任务空闲、产物静止并恢复原件后恢复本轮闸；不重放测试、不扩大到业务未知写。`student-repair` 默认使用该路径，完整图像导出是按需诊断，见 [70例专项](../scripts/test-runners/student-repair/README.md)。具体命令和失败保留以 [CS6 说明](../scripts/FlashCS6自动化编译.md#read-only-player-recovery) 为准。
+需要防御编辑器无响应时显式选 `-OwnedReadOnlyHost`：进入独占冷启动前若检测到 1 个既有 `Flash.exe`，先尝试经 `quit_owned_test_host` 安全轮换干净自动化宿主，遇人工打开、未保存/非自动化文档或多进程时 fail-closed 保留现场；随后使用既有不限时生命周期任务启动新编辑器，JSFL 检查并监视仅有可丢弃 TestLoader 文档。其他/未保存文档打开即 taint，拒绝自动结束。只可停止本轮 PID/创建时刻/任务程序/文档 lease 全部一致的宿主，确认进程消失、两任务空闲、产物静止并恢复原件后恢复本轮闸；不重放测试、不扩大到业务未知写。`student-repair` 默认使用该路径，完整图像导出是按需诊断，见 [70例专项](../scripts/test-runners/student-repair/README.md)。具体命令和失败保留以 [CS6 说明](../scripts/FlashCS6自动化编译.md#read-only-player-recovery) 为准。
 
 **import 规则**：以 [AS2 防幻觉规范](as2-anti-hallucination.md) 为准：`import pkg.*` 已覆盖该包时禁止再叠加具体类 import，同包新增静态服务的短名须按真实 CS6 解析，未解析时使用 FQN 或在无 wildcard 覆盖的 class 文件中显式 import；跨包且没有 wildcard 覆盖时才用具体 import。asLoader 的 `Action.Skill` 是已登记的常驻 CS6 L42 特例：该包 wildcard 被整体排除，只允许组装器白名单中的具体 imports；不得扩成全项目通则。非 class TestLoader template 继续只用包通配或 FQN，禁止具体类 import。
 
@@ -891,7 +891,7 @@ cycle 必须从 AS2 源精确派生并收到 14 个 summary 与各自 raw sample
 
 ### Host/Web 权威与生命周期门
 
-Settings 必跑 `node tools/run-settings-panel-harness.js`、`SettingsTaskTests` 与 `SettingsAuthorityTaskTests`，固定覆盖非 preview 写的 timeout、DeliveryUnknown、malformed success 均进入 reconcile，且 `ambiguous → close/rebind → 写仍拒绝 → exact operation/owner/epoch/attempt 对账才可收束`。authority v2 的普通 snapshot、关窗或换会话均不得解除未知写锁；旧兼容协议的 snapshot 测试不能代签 v2。Prepared/Dispatching 必须先可靠落 journal，普通设置快照不构成 durable receipt；apply 已执行但保存未确认时仅保存同一目标，不重做 apply。锁存前发出的迟到 snapshot 不得解锁，cancel 半恢复保留基线与可见重试，不得自动重放或显示确定未执行；启动冷读缺记录/坏记录/未来 schema 均保守禁写。
+Settings 必跑 `node tools/run-settings-panel-harness.js`、`SettingsTaskTests` 与 `SettingsAuthorityTaskTests`，固定覆盖持久化 apply/save 派发后的 timeout、DeliveryUnknown、malformed success 均进入 reconcile，且 `ambiguous → close/rebind → 写仍拒绝 → exact operation/owner/epoch/attempt 对账才可收束`。snapshot/reconcile 只读失败不得创建持久化 unknown；preview/cancel 只使用既有 audio lease。authority v2 的普通 snapshot、关窗或换会话均不得解除未知写锁；旧兼容协议的 snapshot 测试不能代签 v2。Prepared/Dispatching 必须先可靠落 journal，普通设置快照不构成 durable receipt；apply 已执行但保存未确认时仅保存同一目标，不重做 apply。锁存前发出的迟到 snapshot 不得解锁，cancel 半恢复保留基线与可见重试，不得自动重放或显示确定未执行；启动冷读缺记录/坏记录/未来 schema 均保守禁写。#499 的源级协议/反例入口见 `tools/cfn499/run-cloud.py`、原生整套验收入口见 `tools/cfn499/run-native.ps1`；源级脚本不能代签真实 CS6/FP20、WebView2 或重启落盘。
 Team/Pet/Merc 必跑 `node tools/run-team-harness.js`、`node tools/test-panel-runtime.js`、`PetTaskTests`、`MercTaskTests` 与 `WebOverlayFormPanelCloseTests`；两域请求须携 active Team instance，回包须同时匹配 instance、pending callId 与 cmd，foreign/inactive/stale/错命令均拒绝，replacement 清旧 pending，迟到回包不可写新文档。
 Pet/Merc 的 exact mutation 在 `client_timeout / timeout / delivery_unknown` 后必须锁存同一因果 epoch、跨 close/rebind 拒绝继续写并自动读取 fresh snapshot；未知写之前的 snapshot、旧 instance 回包或失败 snapshot 均不得解锁，`not_sent / panel_instance_expired` 与普通业务失败则不得误锁或自动重放。Team/blackmarket/warlord close 等 Host exact acknowledgment；
 确认丢失 3 秒后只恢复重试，不本地关闭，迟到 A 不关闭 B；旧 `panel:pets|mercs/cmd:close` 必须 fail-closed。blackmarket 另跑 browser harness、`run-minigame-qa --game blackmarket` 与 panel-close tests，exact close 不改变 `shadowOnly`；
@@ -1027,6 +1027,8 @@ AS2 只发送逐段结算事实，C# `HitNumberRuntime` / `HitNumberOverlay` 是
 改 Buff 调度跑 `scripts/run-buff-manager-tests.ps1` 与 `scripts/run-buff-hotpath-tests.ps1`。前者调用现有计算、Bugfix 和 PathBinding suites，后者使用实际 BuffManager/MetaBuff/PodBuff/TimeLimitComponent 与冻结旧更新路径作逐帧对照，保留回调顺序、延迟队列、换装路径、计时、重入、增删和销毁。通过数由本轮 runner 输出，不从历史日志推定。
 
 改 HUD 冷却跑 `scripts/run-player-hud-tests.ps1` 与手动输入 runner；改资源提示另跑 `scripts/run-skill-resource-tests.ps1`。后者使用实际 ArrayInventory/DrugInventory/DictCollection，对照原 contain，并检查隐藏药剂槽、手雷 fallback、异常与非整数数量、同次采样去重、跨次变化和零内容/版本写入。两套独立 TestLoader 避免把 HUD 与库存的类注册图混成一个测试入口。
+
+人形预警专项核对基线为 commit `25f59930dd4bf4d4f9f88de7a7122c66638f04b8` 加本地施工。先跑 `node tools/test-humanoid-ai.cjs` 与 `node tools/arena-calibration/test-humanoid-report.js` 快速检查。修改人形技能定义、预警及标定输入，另跑下列 AI 诊断、`scripts/run-arena-skill-cache-tests.ps1` 与 `scripts/run-arena-worker-protocol-tests.ps1`。这三组验证不同的边界。标定场配对、阈值收紧与权限说明见[人形战斗 AI 的预警和标定](../docs/人形战斗AI-预警和标定.md)。
 
 改 AI 诊断跑 `scripts/run-ai-diagnostics-tests.ps1`：真实 UtilityEvaluator、ScoringPipeline、DecisionTrace 与 WeaponEvaluator，覆盖日志级别/调试开关组合、评分与候选顺序、随机数消耗、8 帧决策准入、30 帧 DPS 缓存时点、切换和失效。受控 estimator 与随机源只用于等价性，不证明战斗效果或 AI 频率收益。
 
@@ -1180,6 +1182,7 @@ layer frame 应包含裁剪元数据 `cropX/cropY/cropWidth/cropHeight/canvasWid
 
 改 `DressupInitializer.updateDressupKeys`、`data/items` 装扮字段、`asset_source_map.xml`、或 `flashswf/UI/对话框界面` / `flashswf/arts/things0/LIBRARY/主角-男.xml` 主角模板/holder XFL 时，
 重跑 `python tools/bake-dressup-offline.py --export-assets --export-missing-assets --prune-orphan-assets` 写 `launcher/web/assets/dressup/manifest.json + report.json + skins/*.png`；
+仅改主角基础人体（holder `basic` 裸肢体/裸体身体等源图）时用 `python tools/bake-dressup-offline.py --export-assets --basic-assets-only --zoom 2` 定向重烘：battle rig 基础肢体取 `flashswf/arts/things0.swf`，dialogue rig 取 `flashswf/UI/对话框界面.swf`（两源同名 linkage 各自导出，不再共用），不重建皮肤目录、不重导装扮皮肤；
 若只需要规范化既有 PNG/manifest 的连续 hold，可先跑 `python tools/normalize-dressup-timelines.py` 补 `timelineFrames[] + durationFrames`，不重新调用 FFDec。
 
 **固定合同**：离线映射必须保持 `auto_opposite_gender=0`：`opposite_gender_only` 保持 uncovered，由当前性别 holder 的 `basic` fallback 承担；人工 alias 仍允许，但每条必须显式登记 reason。battle rig 固定七种状态，并证明男女 `手雷站立` 各有且仅有一个真实 `手雷_装扮` holder。男女必须按各自站姿分别遍历，不得把男 holder 桶 deepcopy 给女：`空手站立` 的女版 holder 取自 `sprite/空手待机` 的 `站立-女` 帧（`holders[*].path` 出现 `sprite/空手待机@<站立-女 index>`，当前为 167），其余六种站姿由无性别标签的 `移动射击动画层/*` 共用，男女数据可相同。

@@ -6,6 +6,7 @@ import org.flashNight.arki.unit.UnitAI.core.AIEnvironment;
 import org.flashNight.arki.unit.Action.Input.UnitActionIntentService;
 import org.flashNight.arki.unit.Action.Skill.SkillReloadCore;
 import org.flashNight.neur.Event.EventBus;
+import org.flashNight.arki.unit.UnitComponent.Routing.RoutingRuntime;
 
 /** 隔离内存夹具：库存成功/失败、真实 MC 换弹门禁及 BaseItem 存档投影。 */
 class org.flashNight.arki.unit.Action.Shoot.WeaponAmmoRuntimeTest {
@@ -1339,12 +1340,31 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponAmmoRuntimeTest {
         check(u.__deferredShots==1,"fresh request succeeds after bounded exhaustion");
         ShootCore.cleanup(u);
 
-        u=deferredUnit();u.__deferredReadyOnGoto=true;
+        // 原生时间轴在 goto 时交付枪口。动态上身随后才 attach，两个交接点分别覆盖。
+        u=deferredUnit();u.__gunRigUnavailable=true;u.__deferredReadyOnGoto=true;
         check(LongGunSubWeaponCore.requestShoot(u),"synchronously ready pose handoff remains accepted");
         check(u.状态=="长枪行走" && u.长枪副武器状态.pendingFire==undefined
             && u.__capturedDeferred==undefined && u.__deferredShots==1,
             "synchronous callback reenters fireInternal once without scheduling a pending action");
         ShootCore.cleanup(u);
+
+        // goto 留下的旧 man 没有枪口。仅在新容器交付时提供一个起始即就绪的测试装扮。
+        u=deferredUnit();
+        RoutingRuntime.setAttachMovieAdapterForTest({attachMovie:function(parent,linkage:String,name:String,depth:Number,init:Object):MovieClip {
+            var man:MovieClip=WeaponAmmoRuntimeTest.deferredReadyMan(parent,true);
+            for (var key:String in init) man[key]=init[key];
+            return man;
+        }});
+        try {
+            check(LongGunSubWeaponCore.requestShoot(u),"synchronously ready persistent pose handoff remains accepted");
+            check(u.状态=="长枪行走" && u.__persistentGunAttachCount==1
+                && u.__persistentGunToken!=null && u.man.__gunPoseToken===u.__persistentGunToken
+                && u.长枪副武器状态.pendingFire==undefined && u.__capturedDeferred==undefined && u.__deferredShots==1,
+                "synchronous persistent handoff fires exactly once on the newly attached man with no pending action");
+        } finally {
+            RoutingRuntime.clearAttachMovieAdapterForTest();
+            ShootCore.cleanup(u);
+        }
 
         u=deferredUnit();LongGunSubWeaponCore.requestShoot(u);
         var lane:Object=ShootCore.getCadence(u,ShootCore.subweaponParams);

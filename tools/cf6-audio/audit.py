@@ -76,8 +76,8 @@ def main():
     legacy=[]
     legacy_config=json.loads((HERE/'legacy-cues.json').read_text('utf8'))
     legacy_assets=json.loads((HERE/'legacy-assets.json').read_text('utf8'))
-    legacy_wav=legacy_assets['files'][0]
-    legacy_decoded=decode({'path':legacy_wav['target'],'sha256':legacy_wav['sha256'],'name':Path(legacy_wav['target']).name})
+    legacy_decoded=[decode({'path':r['target'],'sha256':r['sha256'],'name':Path(r['target']).name})
+                    for r in legacy_assets['files']]
     for rel,links in [('flashswf/arts/new/素材库-诺亚新敌人.swf',['敌人-诺亚克隆兽','敌人-闪6特工']),
         ('flashswf/arts/new/Codex专用素材.swf',['敌人-延寿克隆兽','敌人-完全体克隆兽'])]:
         current=Source(ROOT/rel);bodies=sprite_bodies(current)
@@ -119,7 +119,8 @@ def main():
         'timelineSiteCountingBoundary':'StartSound sites in eleven original roots; shared actor variants counted once; script voices, weapon configuration and extended transformation are separate',
         'nativeTimelineCalls':sum(g['currentTimelineCallSites'] for g in groups),
         'legacyAdditionalNativeCalls':len(legacy_config['cues']),
-        'restoredLegacyWav':legacy_decoded,
+        'restoredLegacyWav':next(r for r in legacy_decoded if r['name']=='soundheadexplode.wav'),
+        'restoredLegacyAssets':legacy_decoded,
         'voiceRouteReplacements':2,'newSfxFiles':len(assets['files']),'newSfxBytes':assets['bytes'],
         'embeddedAudioInNewSwfs':0,'groups':groups,'runtimeCues':config['runtimeCues'],
         'additionalPhaseTimelineCues':[e for e in source.events if e['spriteId']==2008],

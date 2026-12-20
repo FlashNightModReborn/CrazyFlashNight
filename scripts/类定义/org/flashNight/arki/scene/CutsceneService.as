@@ -92,7 +92,8 @@ class org.flashNight.arki.scene.CutsceneService {
             name: clipName, holder: holder, holderName: holder._name, layerDepth: holder.getDepth(),
             target: null, path: path, preparing: true, bookChapter: bookChapter,
             tailFrame: bookChapter ? 1 : _skipTails[name], skipAllowed: false, skipRequested: false,
-            skipKey: NaN, skipWasDown: true, spaceSkips: name.indexOf("movie_avp_") == 0,
+            skipKey: NaN, skipWasDown: true, escWasDown: true, enterWasDown: true, enterHoldFrames: 0,
+            spaceSkips: name.indexOf("movie_avp_") == 0,
             sceneId: NativeInteractionContext.getSceneId(), terminal: false,
             initialized: false, leaseId: PauseManager.leaseLegacyAnimation("animation"),
             loader: new MovieClipLoader(), cleanupPhase: 0
@@ -158,7 +159,12 @@ class org.flashNight.arki.scene.CutsceneService {
 
     public static function cancelPassiveInput():Void {
         _consumedSkipKey = NaN;
-        if (_active != null) _active.skipWasDown = false;
+        if (_active != null) {
+            _active.skipWasDown = false;
+            _active.escWasDown = false;
+            _active.enterWasDown = false;
+            _active.enterHoldFrames = 0;
+        }
     }
 
     private static function onSceneTeardown():Void {
@@ -352,6 +358,9 @@ class org.flashNight.arki.scene.CutsceneService {
         if (!session.skipAllowed || IsolatedInputPolicy.forbidsLegacyDrivers()
                 || NativeDialogueService.hasActiveSession() || !(code > 0 && code < 256)) {
             session.skipWasDown = true;
+            session.escWasDown = true;
+            session.enterWasDown = true;
+            session.enterHoldFrames = 0;
             clearSkipHint(session);
             return;
         }
@@ -365,6 +374,9 @@ class org.flashNight.arki.scene.CutsceneService {
         if (passive) {
             if (!input.isInputCurrent(session.skipEpoch, session.skipCancelSerial, session.skipConfigInc)) {
                 session.skipWasDown = false;
+                session.escWasDown = false;
+                session.enterWasDown = false;
+                session.enterHoldFrames = 0;
                 session.skipEpoch = input.getKeyboardEpoch();
                 session.skipCancelSerial = input.cancelSerial;
                 session.skipConfigInc = input.configInc;
@@ -382,15 +394,35 @@ class org.flashNight.arki.scene.CutsceneService {
         var down:Boolean = _readKey(code);
         var wasDown:Boolean = session.skipWasDown;
         session.skipWasDown = down;
-        if (down && (passive ? input.hasKeyDownEdge(code) : !wasDown)) {
+        var interactionPressed:Boolean = down && (passive ? input.hasKeyDownEdge(code) : !wasDown);
+
+        var escDown:Boolean = _readKey(27);
+        var escWas:Boolean = session.escWasDown === true;
+        session.escWasDown = escDown;
+        var escPressed:Boolean = !session.bookChapter && escDown && (passive ? input.hasKeyDownEdge(27) : !escWas);
+
+        var enterDown:Boolean = _readKey(13);
+        var enterWas:Boolean = session.enterWasDown === true;
+        session.enterWasDown = enterDown;
+        var enterPressed:Boolean = enterDown && (passive ? input.hasKeyDownEdge(13) : !enterWas);
+        if (enterDown) session.enterHoldFrames = (session.enterHoldFrames || 0) + 1;
+        else session.enterHoldFrames = 0;
+        var enterHeldSkip:Boolean = !session.bookChapter && session.enterHoldFrames >= 15;
+
+        var triggerCode:Number = NaN;
+        if (interactionPressed) triggerCode = code;
+        else if (escPressed) triggerCode = 27;
+        else if (enterPressed || enterHeldSkip) triggerCode = 13;
+
+        if (!isNaN(triggerCode)) {
             if (passive) session.skipInputFrame = input.snapshot.systemFrame;
             if (session.bookChapter && typeof target.advanceChapter == "function") {
-                _consumedSkipKey = code;
+                _consumedSkipKey = triggerCode;
                 target.advanceChapter();
                 return;
             }
             session.skipRequested = true;
-            _consumedSkipKey = code;
+            _consumedSkipKey = triggerCode;
             session.skipWaitFrames = 0;
             clearSkipHint(session);
             // 执行原结束脚本（包括教学提示），不能仅卸载素材或结束对白。
@@ -424,7 +456,7 @@ class org.flashNight.arki.scene.CutsceneService {
         if (keyName == "") keyName = String(code);
         var label:String = session.bookChapter ? "继续" : "跳过动画";
         if (_root.获得翻译 != undefined) label = _root.获得翻译(label);
-        hint.label.text = keyName + " " + label;
+        hint.label.text = session.bookChapter ? (keyName + " " + label) : (keyName + " / Esc " + label);
     }
 
     private static function clearSkipHint(session:Object):Void {

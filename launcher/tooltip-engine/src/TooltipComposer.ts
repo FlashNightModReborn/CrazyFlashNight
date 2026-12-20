@@ -50,6 +50,7 @@ namespace TooltipEngine {
                 var featBuffer: any[] = [];
                 append(ctx, featBuffer, TooltipTextBuilder.buildLifecycleInfo(ctx, item.lifecyle));
                 append(ctx, featBuffer, EquipmentLightingInfoBuilder.build(ctx, lightingItem, lightingMods, false));
+                append(ctx, featBuffer, TooltipTextBuilder.buildGreatswordProtocolInfo(ctx, item, baseItem));
                 pushSub(ctx, buffer, subBlocks, docSubs, featBuffer);
                 append(ctx, buffer, TooltipTextBuilder.buildUpgradePath(ctx, item, baseItem));
             }
@@ -135,12 +136,12 @@ namespace TooltipEngine {
             var out: any = { name: String(displayName) };
             if (as2NotEqual(clipData.icon, undefined) && as2NotEqual(clipData.icon, ""))
                 out.icon = String(clipData.icon);
-            var baseBullet: string = data.bulletrename ? data.bulletrename : data.bullet;
+            var baseBullet: string = lookupBulletDisplayName(ctx, data.bullet, data.bulletrename);
             var finalBullet: string = baseBullet;
             if (as2NotEqual(baseItem, null) && as2NotEqual(baseItem.getData, undefined) && (as2Greater(upgradeLevel, 1) || value.mods)) {
                 var bulletData: any = baseItem.getData().data;
                 if (as2NotEqual(bulletData, null) && bulletData.bullet) {
-                    finalBullet = bulletData.bulletrename ? bulletData.bulletrename : bulletData.bullet;
+                    finalBullet = lookupBulletDisplayName(ctx, bulletData.bullet, bulletData.bulletrename);
                 }
             }
             if (as2NotEqual(finalBullet, null) && as2NotEqual(finalBullet, ""))

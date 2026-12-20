@@ -605,6 +605,12 @@
                 <Char>$PC_CHAR#愤怒</Char>
                 <Text>我靠！太危险了！赶快回去吧！……</Text>
             </Dialogue>
+            <FollowingEvent>
+                <EventName>SlumRetreatDialogueFinished</EventName>
+            </FollowingEvent>
+        </Event>
+        <Event>
+            <EventName>SlumRetreatDialogueFinished</EventName>
             <StageProgress>Finish</StageProgress>
         </Event>
         <Event>

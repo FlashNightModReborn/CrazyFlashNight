@@ -1,6 +1,6 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="sprite/空手跑攻" itemID="6919e2a5-00001141" lastModified="1788969193" lastUniqueIdentifier="171">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="sprite/空手跑攻" itemID="6919e2a5-00001141" lastModified="1797436347" lastUniqueIdentifier="171">
   <timeline>
-    <DOMTimeline name="空手跑攻" currentFrame="35">
+    <DOMTimeline name="空手跑攻" currentFrame="179">
       <layers>
         <DOMLayer name="连段标识" color="#AAB49D" locked="true" autoNamed="false">
           <frames>
@@ -537,7 +537,7 @@ _root.播放音效("sao_1.mp3");]]></script>
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="Layer 2" color="#ADA948" outline="true" useOutlineView="true">
+        <DOMLayer name="Layer 2" color="#ADA948" locked="true" outline="true" useOutlineView="true">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <elements/>
@@ -1332,7 +1332,7 @@ if (!抓取 && 蓄力 && 蓄力>=20 && Math.abs(_parent.Z轴坐标 - _root.gamew
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="子弹&amp;变招" color="#C69F88" outline="true" current="true" isSelected="true" useOutlineView="true" autoNamed="false">
+        <DOMLayer name="子弹&amp;变招" color="#C69F88" locked="true" outline="true" useOutlineView="true" autoNamed="false">
           <frames>
             <DOMFrame index="0" duration="10" keyMode="9728">
               <elements>
@@ -34445,9 +34445,9 @@ onClipEvent (enterFrame) {
           <frames>
             <DOMFrame index="0" duration="3" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="100">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="122.4" centerPoint3DY="-163.7">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="114.25" centerPoint3DY="-156">
                   <matrix>
-                    <Matrix a="0.023681640625" b="-0.844818115234375" c="0.844818115234375" d="0.023681640625" tx="92.9" ty="-185.15"/>
+                    <Matrix a="0.023681640625" b="-0.844818115234375" c="0.844818115234375" d="0.023681640625" tx="84.75" ty="-177.45"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -34460,9 +34460,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="3" duration="4" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="169.25" centerPoint3DY="-133.45">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="167.1" centerPoint3DY="-124.75">
                   <matrix>
-                    <Matrix a="0.442916870117188" b="-0.71978759765625" c="0.71978759765625" d="0.442916870117188" tx="139.75" ty="-154.9"/>
+                    <Matrix a="0.442916870117188" b="-0.71978759765625" c="0.71978759765625" d="0.442916870117188" tx="137.6" ty="-146.2"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -34475,9 +34475,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="7" duration="4" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-86">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="223.4" centerPoint3DY="-88.15">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="221.25" centerPoint3DY="-79.45">
                   <matrix>
-                    <Matrix a="0.74346923828125" b="-0.401901245117188" c="0.401901245117188" d="0.74346923828125" tx="193.9" ty="-109.6"/>
+                    <Matrix a="0.74346923828125" b="-0.401901245117188" c="0.401901245117188" d="0.74346923828125" tx="191.75" ty="-100.9"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -34490,9 +34490,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="11" duration="3" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="223.4" centerPoint3DY="-88.15">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="221.25" centerPoint3DY="-79.45">
                   <matrix>
-                    <Matrix a="0.74346923828125" b="-0.401901245117188" c="0.401901245117188" d="0.74346923828125" tx="193.9" ty="-109.6"/>
+                    <Matrix a="0.74346923828125" b="-0.401901245117188" c="0.401901245117188" d="0.74346923828125" tx="191.75" ty="-100.9"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -34505,9 +34505,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="14" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="100">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="261" centerPoint3DY="-47.75">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="258.85" centerPoint3DY="-39.05">
                   <matrix>
-                    <Matrix a="0.469375610351563" b="-0.704574584960938" c="0.704574584960938" d="0.469375610351563" tx="236.8" ty="-74.95"/>
+                    <Matrix a="0.469375610351563" b="-0.704574584960938" c="0.704574584960938" d="0.469375610351563" tx="234.65" ty="-66.25"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -34520,9 +34520,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="16" duration="5" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="166.85" centerPoint3DY="-115.3">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="164.7" centerPoint3DY="-106.6">
                   <matrix>
-                    <Matrix a="0.285140991210938" b="-0.798019409179688" c="0.798019409179688" d="0.285140991210938" tx="137.35" ty="-136.75"/>
+                    <Matrix a="0.285140991210938" b="-0.798019409179688" c="0.798019409179688" d="0.285140991210938" tx="135.2" ty="-128.05"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -34991,9 +34991,9 @@ onClipEvent (enterFrame) {
           <frames>
             <DOMFrame index="0" duration="3" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="100">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="83.25" centerPoint3DY="-55.4">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="81.1" centerPoint3DY="-46.7">
                   <matrix>
-                    <Matrix a="-0.8043212890625" b="-0.25494384765625" c="0.25494384765625" d="-0.8043212890625" tx="65.8" ty="-111.05"/>
+                    <Matrix a="-0.8043212890625" b="-0.25494384765625" c="0.25494384765625" d="-0.8043212890625" tx="63.65" ty="-102.35"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35006,9 +35006,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="3" duration="4" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="107.2" centerPoint3DY="-57.45">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="105.05" centerPoint3DY="-48.75">
                   <matrix>
-                    <Matrix a="-0.569091796875" b="-0.622955322265625" c="0.622955322265625" d="-0.569091796875" tx="89.75" ty="-113.1"/>
+                    <Matrix a="-0.569091796875" b="-0.622955322265625" c="0.622955322265625" d="-0.569091796875" tx="87.6" ty="-104.4"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35021,9 +35021,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="7" duration="4" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-86">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="136.25" centerPoint3DY="-39.05">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="134.1" centerPoint3DY="-30.35">
                   <matrix>
-                    <Matrix a="-0.181365966796875" b="-0.82403564453125" c="0.82403564453125" d="-0.181365966796875" tx="118.8" ty="-94.7"/>
+                    <Matrix a="-0.181365966796875" b="-0.82403564453125" c="0.82403564453125" d="-0.181365966796875" tx="116.65" ty="-86"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35036,9 +35036,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="11" duration="3" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="136.25" centerPoint3DY="-39.05">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="134.1" centerPoint3DY="-30.35">
                   <matrix>
-                    <Matrix a="-0.181365966796875" b="-0.82403564453125" c="0.82403564453125" d="-0.181365966796875" tx="118.8" ty="-94.7"/>
+                    <Matrix a="-0.181365966796875" b="-0.82403564453125" c="0.82403564453125" d="-0.181365966796875" tx="116.65" ty="-86"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35051,9 +35051,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="14" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="100">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="190.55" centerPoint3DY="37.05">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="188.4" centerPoint3DY="45.75">
                   <matrix>
-                    <Matrix a="-0.622116088867188" b="-0.572616577148438" c="0.572616577148438" d="-0.622116088867188" tx="184.65" ty="-21"/>
+                    <Matrix a="-0.622116088867188" b="-0.572616577148438" c="0.572616577148438" d="-0.622116088867188" tx="182.5" ty="-12.3"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35066,9 +35066,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="16" duration="5" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="117.2" centerPoint3DY="-16.05">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="115.05" centerPoint3DY="-7.35">
                   <matrix>
-                    <Matrix a="-0.742935180664063" b="-0.405410766601563" c="0.405410766601563" d="-0.742935180664063" tx="99.75" ty="-71.7"/>
+                    <Matrix a="-0.742935180664063" b="-0.405410766601563" c="0.405410766601563" d="-0.742935180664063" tx="97.6" ty="-63"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35090,9 +35090,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="73" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="131.4" centerPoint3DY="-11.1">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="127.4" centerPoint3DY="-4.25">
                   <matrix>
-                    <Matrix a="0.715713500976563" b="0.45440673828125" c="-0.45440673828125" d="0.715713500976563" tx="103.05" ty="-33.1"/>
+                    <Matrix a="0.715713500976563" b="0.45440673828125" c="-0.45440673828125" d="0.715713500976563" tx="99.05" ty="-26.25"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35102,9 +35102,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="74" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="139.6" centerPoint3DY="-215.1">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="135.6" centerPoint3DY="-208.25">
                   <matrix>
-                    <Matrix a="0.79559326171875" b="-0.290267944335938" c="0.290267944335938" d="0.79559326171875" tx="104.95" ty="-206"/>
+                    <Matrix a="0.79559326171875" b="-0.290267944335938" c="0.290267944335938" d="0.79559326171875" tx="100.95" ty="-199.15"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35114,9 +35114,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="75" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="91.65" centerPoint3DY="-391.85">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="87.65" centerPoint3DY="-385">
                   <matrix>
-                    <Matrix a="0.253677368164063" b="-0.808929443359375" c="0.808929443359375" d="0.253677368164063" tx="78.1" ty="-358.8"/>
+                    <Matrix a="0.253677368164063" b="-0.808929443359375" c="0.808929443359375" d="0.253677368164063" tx="74.1" ty="-351.95"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35126,9 +35126,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="76" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="91.65" centerPoint3DY="-391.85">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="87.65" centerPoint3DY="-385">
                   <matrix>
-                    <Matrix a="0.253677368164063" b="-0.808929443359375" c="0.808929443359375" d="0.253677368164063" tx="78.1" ty="-358.8"/>
+                    <Matrix a="0.253677368164063" b="-0.808929443359375" c="0.808929443359375" d="0.253677368164063" tx="74.1" ty="-351.95"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35141,9 +35141,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="77" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="-63.6" centerPoint3DY="-395">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="-67.6" centerPoint3DY="-388.15">
                   <matrix>
-                    <Matrix a="-0.221893310546875" b="-0.818222045898438" c="-0.818222045898438" d="0.221893310546875" tx="-51.15" ty="-361.3"/>
+                    <Matrix a="-0.221893310546875" b="-0.818222045898438" c="-0.818222045898438" d="0.221893310546875" tx="-55.15" ty="-354.45"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35156,9 +35156,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="78" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="-63.6" centerPoint3DY="-395">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="-67.6" centerPoint3DY="-388.15">
                   <matrix>
-                    <Matrix a="-0.221893310546875" b="-0.818222045898438" c="-0.818222045898438" d="0.221893310546875" tx="-51.15" ty="-361.3"/>
+                    <Matrix a="-0.221893310546875" b="-0.818222045898438" c="-0.818222045898438" d="0.221893310546875" tx="-55.15" ty="-354.45"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35171,9 +35171,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="79" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="-63.6" centerPoint3DY="-395">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="-67.6" centerPoint3DY="-388.15">
                   <matrix>
-                    <Matrix a="-0.221893310546875" b="-0.818222045898438" c="-0.818222045898438" d="0.221893310546875" tx="-51.15" ty="-361.3"/>
+                    <Matrix a="-0.221893310546875" b="-0.818222045898438" c="-0.818222045898438" d="0.221893310546875" tx="-55.15" ty="-354.45"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35186,9 +35186,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="80" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="88.35" centerPoint3DY="-395">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="84.35" centerPoint3DY="-388.15">
                   <matrix>
-                    <Matrix a="0.221893310546875" b="-0.818222045898438" c="0.818222045898438" d="0.221893310546875" tx="75.9" ty="-361.3"/>
+                    <Matrix a="0.221893310546875" b="-0.818222045898438" c="0.818222045898438" d="0.221893310546875" tx="71.9" ty="-354.45"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35201,9 +35201,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="81" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="91.65" centerPoint3DY="-391.85">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="87.65" centerPoint3DY="-385">
                   <matrix>
-                    <Matrix a="0.253677368164063" b="-0.808929443359375" c="0.808929443359375" d="0.253677368164063" tx="78.1" ty="-358.8"/>
+                    <Matrix a="0.253677368164063" b="-0.808929443359375" c="0.808929443359375" d="0.253677368164063" tx="74.1" ty="-351.95"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35216,9 +35216,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="82" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="-63.6" centerPoint3DY="-395">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="-67.6" centerPoint3DY="-388.15">
                   <matrix>
-                    <Matrix a="-0.221893310546875" b="-0.818222045898438" c="-0.818222045898438" d="0.221893310546875" tx="-51.15" ty="-361.3"/>
+                    <Matrix a="-0.221893310546875" b="-0.818222045898438" c="-0.818222045898438" d="0.221893310546875" tx="-55.15" ty="-354.45"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35231,9 +35231,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="83" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="-63.6" centerPoint3DY="-395">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="-67.6" centerPoint3DY="-388.15">
                   <matrix>
-                    <Matrix a="-0.221893310546875" b="-0.818222045898438" c="-0.818222045898438" d="0.221893310546875" tx="-51.15" ty="-361.3"/>
+                    <Matrix a="-0.221893310546875" b="-0.818222045898438" c="-0.818222045898438" d="0.221893310546875" tx="-55.15" ty="-354.45"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35246,9 +35246,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="84" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="-63.6" centerPoint3DY="-395">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="-67.6" centerPoint3DY="-388.15">
                   <matrix>
-                    <Matrix a="-0.221893310546875" b="-0.818222045898438" c="-0.818222045898438" d="0.221893310546875" tx="-51.15" ty="-361.3"/>
+                    <Matrix a="-0.221893310546875" b="-0.818222045898438" c="-0.818222045898438" d="0.221893310546875" tx="-55.15" ty="-354.45"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35261,9 +35261,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="85" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="88.35" centerPoint3DY="-395">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="84.35" centerPoint3DY="-388.15">
                   <matrix>
-                    <Matrix a="0.221893310546875" b="-0.818222045898438" c="0.818222045898438" d="0.221893310546875" tx="75.9" ty="-361.3"/>
+                    <Matrix a="0.221893310546875" b="-0.818222045898438" c="0.818222045898438" d="0.221893310546875" tx="71.9" ty="-354.45"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35276,9 +35276,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="86" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="91.65" centerPoint3DY="-391.85">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="87.65" centerPoint3DY="-385">
                   <matrix>
-                    <Matrix a="0.253677368164063" b="-0.808929443359375" c="0.808929443359375" d="0.253677368164063" tx="78.1" ty="-358.8"/>
+                    <Matrix a="0.253677368164063" b="-0.808929443359375" c="0.808929443359375" d="0.253677368164063" tx="74.1" ty="-351.95"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35291,9 +35291,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="87" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="-63.6" centerPoint3DY="-395">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="-67.6" centerPoint3DY="-388.15">
                   <matrix>
-                    <Matrix a="-0.221893310546875" b="-0.818222045898438" c="-0.818222045898438" d="0.221893310546875" tx="-51.15" ty="-361.3"/>
+                    <Matrix a="-0.221893310546875" b="-0.818222045898438" c="-0.818222045898438" d="0.221893310546875" tx="-55.15" ty="-354.45"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35306,9 +35306,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="88" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="-63.6" centerPoint3DY="-395">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="-67.6" centerPoint3DY="-388.15">
                   <matrix>
-                    <Matrix a="-0.221893310546875" b="-0.818222045898438" c="-0.818222045898438" d="0.221893310546875" tx="-51.15" ty="-361.3"/>
+                    <Matrix a="-0.221893310546875" b="-0.818222045898438" c="-0.818222045898438" d="0.221893310546875" tx="-55.15" ty="-354.45"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35321,9 +35321,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="89" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="-63.6" centerPoint3DY="-395">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="-67.6" centerPoint3DY="-388.15">
                   <matrix>
-                    <Matrix a="-0.221893310546875" b="-0.818222045898438" c="-0.818222045898438" d="0.221893310546875" tx="-51.15" ty="-361.3"/>
+                    <Matrix a="-0.221893310546875" b="-0.818222045898438" c="-0.818222045898438" d="0.221893310546875" tx="-55.15" ty="-354.45"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35336,9 +35336,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="90" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="88.35" centerPoint3DY="-395">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="84.35" centerPoint3DY="-388.15">
                   <matrix>
-                    <Matrix a="0.221893310546875" b="-0.818222045898438" c="0.818222045898438" d="0.221893310546875" tx="75.9" ty="-361.3"/>
+                    <Matrix a="0.221893310546875" b="-0.818222045898438" c="0.818222045898438" d="0.221893310546875" tx="71.9" ty="-354.45"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35351,9 +35351,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="91" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="91.65" centerPoint3DY="-391.85">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="87.65" centerPoint3DY="-385">
                   <matrix>
-                    <Matrix a="0.253677368164063" b="-0.808929443359375" c="0.808929443359375" d="0.253677368164063" tx="78.1" ty="-358.8"/>
+                    <Matrix a="0.253677368164063" b="-0.808929443359375" c="0.808929443359375" d="0.253677368164063" tx="74.1" ty="-351.95"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35366,9 +35366,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="92" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="-63.6" centerPoint3DY="-395">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="-67.6" centerPoint3DY="-388.15">
                   <matrix>
-                    <Matrix a="-0.221893310546875" b="-0.818222045898438" c="-0.818222045898438" d="0.221893310546875" tx="-51.15" ty="-361.3"/>
+                    <Matrix a="-0.221893310546875" b="-0.818222045898438" c="-0.818222045898438" d="0.221893310546875" tx="-55.15" ty="-354.45"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35381,9 +35381,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="93" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="-63.6" centerPoint3DY="-395">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="-67.6" centerPoint3DY="-388.15">
                   <matrix>
-                    <Matrix a="-0.221893310546875" b="-0.818222045898438" c="-0.818222045898438" d="0.221893310546875" tx="-51.15" ty="-361.3"/>
+                    <Matrix a="-0.221893310546875" b="-0.818222045898438" c="-0.818222045898438" d="0.221893310546875" tx="-55.15" ty="-354.45"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35396,9 +35396,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="94" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="88.35" centerPoint3DY="-395">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="84.35" centerPoint3DY="-388.15">
                   <matrix>
-                    <Matrix a="0.221893310546875" b="-0.818222045898438" c="0.818222045898438" d="0.221893310546875" tx="75.9" ty="-361.3"/>
+                    <Matrix a="0.221893310546875" b="-0.818222045898438" c="0.818222045898438" d="0.221893310546875" tx="71.9" ty="-354.45"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35411,9 +35411,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="95" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="91.65" centerPoint3DY="-391.85">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="87.65" centerPoint3DY="-385">
                   <matrix>
-                    <Matrix a="0.253677368164063" b="-0.808929443359375" c="0.808929443359375" d="0.253677368164063" tx="78.1" ty="-358.8"/>
+                    <Matrix a="0.253677368164063" b="-0.808929443359375" c="0.808929443359375" d="0.253677368164063" tx="74.1" ty="-351.95"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35426,9 +35426,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="96" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="129.45" centerPoint3DY="-265.95">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="125.45" centerPoint3DY="-259.1">
                   <matrix>
-                    <Matrix a="0.670684814453125" b="-0.516342163085938" c="0.516342163085938" d="0.670684814453125" tx="99.5" ty="-246.7"/>
+                    <Matrix a="0.670684814453125" b="-0.516342163085938" c="0.516342163085938" d="0.670684814453125" tx="95.5" ty="-239.85"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35441,9 +35441,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="97" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="147.05" centerPoint3DY="-146.85">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="143.05" centerPoint3DY="-140">
                   <matrix>
-                    <Matrix a="0.83599853515625" b="-0.135894775390625" c="0.135894775390625" d="0.83599853515625" tx="111.65" ty="-144.15"/>
+                    <Matrix a="0.83599853515625" b="-0.135894775390625" c="0.135894775390625" d="0.83599853515625" tx="107.65" ty="-137.3"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35456,9 +35456,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="98" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="131.4" centerPoint3DY="-11.1">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="127.4" centerPoint3DY="-4.25">
                   <matrix>
-                    <Matrix a="0.715713500976563" b="0.45440673828125" c="-0.45440673828125" d="0.715713500976563" tx="103.05" ty="-33.1"/>
+                    <Matrix a="0.715713500976563" b="0.45440673828125" c="-0.45440673828125" d="0.715713500976563" tx="99.05" ty="-26.25"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35497,7 +35497,7 @@ onClipEvent (enterFrame) {
                 </CustomEase>
               </tweens>
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/脚" centerPoint3DX="90.85" centerPoint3DY="240.95">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/脚" selected="true" centerPoint3DX="90.85" centerPoint3DY="240.95">
                   <matrix>
                     <Matrix a="0.852691650390625" b="0.050079345703125" c="-0.050079345703125" d="0.852691650390625" tx="52.25" ty="206.55"/>
                   </matrix>
@@ -35520,7 +35520,7 @@ onClipEvent (enterFrame) {
                 </CustomEase>
               </tweens>
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/脚" centerPoint3DX="90.85" centerPoint3DY="240.95">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/脚" selected="true" centerPoint3DX="90.85" centerPoint3DY="240.95">
                   <matrix>
                     <Matrix a="0.852691650390625" b="0.050079345703125" c="-0.050079345703125" d="0.852691650390625" tx="52.25" ty="206.55"/>
                   </matrix>
@@ -35535,7 +35535,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="105" duration="3" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/脚" centerPoint3DX="90.85" centerPoint3DY="240.95">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/脚" selected="true" centerPoint3DX="90.85" centerPoint3DY="240.95">
                   <matrix>
                     <Matrix a="0.852691650390625" b="0.050079345703125" c="-0.050079345703125" d="0.852691650390625" tx="52.25" ty="206.55"/>
                   </matrix>
@@ -35550,7 +35550,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="108" duration="7" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/脚" centerPoint3DX="90.85" centerPoint3DY="240.95">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/脚" selected="true" centerPoint3DX="90.85" centerPoint3DY="240.95">
                   <matrix>
                     <Matrix a="0.852691650390625" b="0.050079345703125" c="-0.050079345703125" d="0.852691650390625" tx="52.25" ty="206.55"/>
                   </matrix>
@@ -35569,9 +35569,9 @@ onClipEvent (enterFrame) {
           <frames>
             <DOMFrame index="0" duration="3" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="100">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="39.9" centerPoint3DY="-113.4">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="37.75" centerPoint3DY="-104.7">
                   <matrix>
-                    <Matrix a="0.707351684570313" b="-0.457962036132813" c="0.457962036132813" d="0.707351684570313" tx="16.25" ty="-180.5"/>
+                    <Matrix a="0.707351684570313" b="-0.457962036132813" c="0.457962036132813" d="0.707351684570313" tx="14.1" ty="-171.8"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35584,9 +35584,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="3" duration="4" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="65.9" centerPoint3DY="-113.4">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="63.75" centerPoint3DY="-104.7">
                   <matrix>
-                    <Matrix a="0.707351684570313" b="-0.457962036132813" c="0.457962036132813" d="0.707351684570313" tx="42.25" ty="-180.5"/>
+                    <Matrix a="0.707351684570313" b="-0.457962036132813" c="0.457962036132813" d="0.707351684570313" tx="40.1" ty="-171.8"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35599,9 +35599,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="7" duration="4" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-86">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="115.9" centerPoint3DY="-107.4">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="113.75" centerPoint3DY="-98.7">
                   <matrix>
-                    <Matrix a="0.801773071289063" b="-0.25927734375" c="0.25927734375" d="0.801773071289063" tx="92.25" ty="-174.5"/>
+                    <Matrix a="0.801773071289063" b="-0.25927734375" c="0.25927734375" d="0.801773071289063" tx="90.1" ty="-165.8"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35614,9 +35614,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="11" duration="3" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="-100">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="115.9" centerPoint3DY="-107.4">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="113.75" centerPoint3DY="-98.7">
                   <matrix>
-                    <Matrix a="0.801773071289063" b="-0.25927734375" c="0.25927734375" d="0.801773071289063" tx="92.25" ty="-174.5"/>
+                    <Matrix a="0.801773071289063" b="-0.25927734375" c="0.25927734375" d="0.801773071289063" tx="90.1" ty="-165.8"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35629,9 +35629,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="14" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017" acceleration="100">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="163.5" centerPoint3DY="-27.7">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="161.35" centerPoint3DY="-19">
                   <matrix>
-                    <Matrix a="0.796905517578125" b="-0.28076171875" c="0.28076171875" d="0.796905517578125" tx="153.7" ty="-97.9"/>
+                    <Matrix a="0.796905517578125" b="-0.28076171875" c="0.28076171875" d="0.796905517578125" tx="151.55" ty="-89.2"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35644,9 +35644,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="16" duration="5" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="74.75" centerPoint3DY="-71.8">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="72.6" centerPoint3DY="-63.1">
                   <matrix>
-                    <Matrix a="0.705963134765625" b="-0.465774536132813" c="0.465774536132813" d="0.705963134765625" tx="51.1" ty="-138.9"/>
+                    <Matrix a="0.705963134765625" b="-0.465774536132813" c="0.465774536132813" d="0.705963134765625" tx="48.95" ty="-130.2"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35668,9 +35668,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="73" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="65.2" centerPoint3DY="-22.8">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="61.2" centerPoint3DY="-15.95">
                   <matrix>
-                    <Matrix a="0.549591064453125" b="-0.644363403320313" c="0.644363403320313" d="0.549591064453125" tx="48.2" ty="-78.7"/>
+                    <Matrix a="0.549591064453125" b="-0.644363403320313" c="0.644363403320313" d="0.549591064453125" tx="44.2" ty="-71.85"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35680,9 +35680,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="75" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="97.55" centerPoint3DY="-325.05">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="93.55" centerPoint3DY="-318.2">
                   <matrix>
-                    <Matrix a="-0.764633178710938" b="-0.36407470703125" c="0.36407470703125" d="-0.764633178710938" tx="48.2" ty="-294"/>
+                    <Matrix a="-0.764633178710938" b="-0.36407470703125" c="0.36407470703125" d="-0.764633178710938" tx="44.2" ty="-287.15"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35692,9 +35692,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="76" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="97.55" centerPoint3DY="-325.05">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="93.55" centerPoint3DY="-318.2">
                   <matrix>
-                    <Matrix a="-0.764633178710938" b="-0.36407470703125" c="0.36407470703125" d="-0.764633178710938" tx="48.2" ty="-294"/>
+                    <Matrix a="-0.764633178710938" b="-0.36407470703125" c="0.36407470703125" d="-0.764633178710938" tx="44.2" ty="-287.15"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35707,9 +35707,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="77" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="-71.9" centerPoint3DY="-328.3">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="-75.9" centerPoint3DY="-321.45">
                   <matrix>
-                    <Matrix a="0.778274536132813" b="-0.333938598632813" c="-0.333938598632813" d="-0.778274536132813" tx="-23.8" ty="-295.4"/>
+                    <Matrix a="0.778274536132813" b="-0.333938598632813" c="-0.333938598632813" d="-0.778274536132813" tx="-27.8" ty="-288.55"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35722,9 +35722,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="78" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="-71.9" centerPoint3DY="-328.3">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="-75.9" centerPoint3DY="-321.45">
                   <matrix>
-                    <Matrix a="0.778274536132813" b="-0.333938598632813" c="-0.333938598632813" d="-0.778274536132813" tx="-23.8" ty="-295.4"/>
+                    <Matrix a="0.778274536132813" b="-0.333938598632813" c="-0.333938598632813" d="-0.778274536132813" tx="-27.8" ty="-288.55"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35737,9 +35737,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="79" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="-71.9" centerPoint3DY="-328.3">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="-75.9" centerPoint3DY="-321.45">
                   <matrix>
-                    <Matrix a="0.778274536132813" b="-0.333938598632813" c="-0.333938598632813" d="-0.778274536132813" tx="-23.8" ty="-295.4"/>
+                    <Matrix a="0.778274536132813" b="-0.333938598632813" c="-0.333938598632813" d="-0.778274536132813" tx="-27.8" ty="-288.55"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35752,9 +35752,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="80" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="96.65" centerPoint3DY="-328.3">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="92.65" centerPoint3DY="-321.45">
                   <matrix>
-                    <Matrix a="-0.778274536132813" b="-0.333938598632813" c="0.333938598632813" d="-0.778274536132813" tx="48.55" ty="-295.4"/>
+                    <Matrix a="-0.778274536132813" b="-0.333938598632813" c="0.333938598632813" d="-0.778274536132813" tx="44.55" ty="-288.55"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35767,9 +35767,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="81" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="97.55" centerPoint3DY="-325.05">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="93.55" centerPoint3DY="-318.2">
                   <matrix>
-                    <Matrix a="-0.764633178710938" b="-0.36407470703125" c="0.36407470703125" d="-0.764633178710938" tx="48.2" ty="-294"/>
+                    <Matrix a="-0.764633178710938" b="-0.36407470703125" c="0.36407470703125" d="-0.764633178710938" tx="44.2" ty="-287.15"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35782,9 +35782,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="82" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="-71.9" centerPoint3DY="-328.3">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="-75.9" centerPoint3DY="-321.45">
                   <matrix>
-                    <Matrix a="0.778274536132813" b="-0.333938598632813" c="-0.333938598632813" d="-0.778274536132813" tx="-23.8" ty="-295.4"/>
+                    <Matrix a="0.778274536132813" b="-0.333938598632813" c="-0.333938598632813" d="-0.778274536132813" tx="-27.8" ty="-288.55"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35797,9 +35797,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="83" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="-71.9" centerPoint3DY="-328.3">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="-75.9" centerPoint3DY="-321.45">
                   <matrix>
-                    <Matrix a="0.778274536132813" b="-0.333938598632813" c="-0.333938598632813" d="-0.778274536132813" tx="-23.8" ty="-295.4"/>
+                    <Matrix a="0.778274536132813" b="-0.333938598632813" c="-0.333938598632813" d="-0.778274536132813" tx="-27.8" ty="-288.55"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35812,9 +35812,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="84" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="-71.9" centerPoint3DY="-328.3">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="-75.9" centerPoint3DY="-321.45">
                   <matrix>
-                    <Matrix a="0.778274536132813" b="-0.333938598632813" c="-0.333938598632813" d="-0.778274536132813" tx="-23.8" ty="-295.4"/>
+                    <Matrix a="0.778274536132813" b="-0.333938598632813" c="-0.333938598632813" d="-0.778274536132813" tx="-27.8" ty="-288.55"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35827,9 +35827,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="85" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="96.65" centerPoint3DY="-328.3">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="92.65" centerPoint3DY="-321.45">
                   <matrix>
-                    <Matrix a="-0.778274536132813" b="-0.333938598632813" c="0.333938598632813" d="-0.778274536132813" tx="48.55" ty="-295.4"/>
+                    <Matrix a="-0.778274536132813" b="-0.333938598632813" c="0.333938598632813" d="-0.778274536132813" tx="44.55" ty="-288.55"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35842,9 +35842,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="86" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="97.55" centerPoint3DY="-325.05">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="93.55" centerPoint3DY="-318.2">
                   <matrix>
-                    <Matrix a="-0.764633178710938" b="-0.36407470703125" c="0.36407470703125" d="-0.764633178710938" tx="48.2" ty="-294"/>
+                    <Matrix a="-0.764633178710938" b="-0.36407470703125" c="0.36407470703125" d="-0.764633178710938" tx="44.2" ty="-287.15"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35857,9 +35857,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="87" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="-71.9" centerPoint3DY="-328.3">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="-75.9" centerPoint3DY="-321.45">
                   <matrix>
-                    <Matrix a="0.778274536132813" b="-0.333938598632813" c="-0.333938598632813" d="-0.778274536132813" tx="-23.8" ty="-295.4"/>
+                    <Matrix a="0.778274536132813" b="-0.333938598632813" c="-0.333938598632813" d="-0.778274536132813" tx="-27.8" ty="-288.55"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35872,9 +35872,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="88" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="-71.9" centerPoint3DY="-328.3">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="-75.9" centerPoint3DY="-321.45">
                   <matrix>
-                    <Matrix a="0.778274536132813" b="-0.333938598632813" c="-0.333938598632813" d="-0.778274536132813" tx="-23.8" ty="-295.4"/>
+                    <Matrix a="0.778274536132813" b="-0.333938598632813" c="-0.333938598632813" d="-0.778274536132813" tx="-27.8" ty="-288.55"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35887,9 +35887,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="89" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="-71.9" centerPoint3DY="-328.3">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="-75.9" centerPoint3DY="-321.45">
                   <matrix>
-                    <Matrix a="0.778274536132813" b="-0.333938598632813" c="-0.333938598632813" d="-0.778274536132813" tx="-23.8" ty="-295.4"/>
+                    <Matrix a="0.778274536132813" b="-0.333938598632813" c="-0.333938598632813" d="-0.778274536132813" tx="-27.8" ty="-288.55"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35902,9 +35902,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="90" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="96.65" centerPoint3DY="-328.3">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="92.65" centerPoint3DY="-321.45">
                   <matrix>
-                    <Matrix a="-0.778274536132813" b="-0.333938598632813" c="0.333938598632813" d="-0.778274536132813" tx="48.55" ty="-295.4"/>
+                    <Matrix a="-0.778274536132813" b="-0.333938598632813" c="0.333938598632813" d="-0.778274536132813" tx="44.55" ty="-288.55"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35917,9 +35917,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="91" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="97.55" centerPoint3DY="-325.05">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="93.55" centerPoint3DY="-318.2">
                   <matrix>
-                    <Matrix a="-0.764633178710938" b="-0.36407470703125" c="0.36407470703125" d="-0.764633178710938" tx="48.2" ty="-294"/>
+                    <Matrix a="-0.764633178710938" b="-0.36407470703125" c="0.36407470703125" d="-0.764633178710938" tx="44.2" ty="-287.15"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35932,9 +35932,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="92" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="-71.9" centerPoint3DY="-328.3">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="-75.9" centerPoint3DY="-321.45">
                   <matrix>
-                    <Matrix a="0.778274536132813" b="-0.333938598632813" c="-0.333938598632813" d="-0.778274536132813" tx="-23.8" ty="-295.4"/>
+                    <Matrix a="0.778274536132813" b="-0.333938598632813" c="-0.333938598632813" d="-0.778274536132813" tx="-27.8" ty="-288.55"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35947,9 +35947,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="93" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="-71.9" centerPoint3DY="-328.3">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="-75.9" centerPoint3DY="-321.45">
                   <matrix>
-                    <Matrix a="0.778274536132813" b="-0.333938598632813" c="-0.333938598632813" d="-0.778274536132813" tx="-23.8" ty="-295.4"/>
+                    <Matrix a="0.778274536132813" b="-0.333938598632813" c="-0.333938598632813" d="-0.778274536132813" tx="-27.8" ty="-288.55"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35962,9 +35962,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="94" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="96.65" centerPoint3DY="-328.3">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="92.65" centerPoint3DY="-321.45">
                   <matrix>
-                    <Matrix a="-0.778274536132813" b="-0.333938598632813" c="0.333938598632813" d="-0.778274536132813" tx="48.55" ty="-295.4"/>
+                    <Matrix a="-0.778274536132813" b="-0.333938598632813" c="0.333938598632813" d="-0.778274536132813" tx="44.55" ty="-288.55"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35977,9 +35977,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="95" duration="3" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="97.55" centerPoint3DY="-325.05">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="93.55" centerPoint3DY="-318.2">
                   <matrix>
-                    <Matrix a="-0.764633178710938" b="-0.36407470703125" c="0.36407470703125" d="-0.764633178710938" tx="48.2" ty="-294"/>
+                    <Matrix a="-0.764633178710938" b="-0.36407470703125" c="0.36407470703125" d="-0.764633178710938" tx="44.2" ty="-287.15"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -35992,9 +35992,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="98" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="65.2" centerPoint3DY="-22.8">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="61.2" centerPoint3DY="-15.95">
                   <matrix>
-                    <Matrix a="0.549591064453125" b="-0.644363403320313" c="0.644363403320313" d="0.549591064453125" tx="48.2" ty="-78.7"/>
+                    <Matrix a="0.549591064453125" b="-0.644363403320313" c="0.644363403320313" d="0.549591064453125" tx="44.2" ty="-71.85"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -36033,7 +36033,7 @@ onClipEvent (enterFrame) {
                 </CustomEase>
               </tweens>
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/屁股" centerPoint3DX="-35.8" centerPoint3DY="73.85">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/屁股" selected="true" centerPoint3DX="-35.8" centerPoint3DY="73.85">
                   <matrix>
                     <Matrix a="0.85400390625" b="-0.03680419921875" c="0.03680419921875" d="0.85400390625" tx="-85.3" ty="42.6"/>
                   </matrix>
@@ -36056,7 +36056,7 @@ onClipEvent (enterFrame) {
                 </CustomEase>
               </tweens>
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/屁股" centerPoint3DX="-28" centerPoint3DY="81.15">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/屁股" selected="true" centerPoint3DX="-28" centerPoint3DY="81.15">
                   <matrix>
                     <Matrix a="0.854736328125" b="-0.00885009765625" c="0.00885009765625" d="0.854736328125" tx="-76.4" ty="48.25"/>
                   </matrix>
@@ -36071,7 +36071,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="105" duration="3" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/屁股" centerPoint3DX="25.55" centerPoint3DY="130.3">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/屁股" selected="true" centerPoint3DX="25.55" centerPoint3DY="130.3">
                   <matrix>
                     <Matrix a="0.834442138671875" b="0.185470581054688" c="-0.185470581054688" d="0.834442138671875" tx="-14.15" ty="87.25"/>
                   </matrix>
@@ -36086,7 +36086,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="108" duration="7" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/屁股" centerPoint3DX="25.55" centerPoint3DY="145.55">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/屁股" selected="true" centerPoint3DX="25.55" centerPoint3DY="145.55">
                   <matrix>
                     <Matrix a="0.834442138671875" b="0.185470581054688" c="-0.185470581054688" d="0.834442138671875" tx="-14.15" ty="102.5"/>
                   </matrix>
@@ -36204,9 +36204,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="73" duration="2" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="112.45" centerPoint3DY="-150.8">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="108.45" centerPoint3DY="-143.95">
                   <matrix>
-                    <Matrix a="0.8441162109375" b="-0.0493011474609375" c="0.0493011474609375" d="0.8441162109375" tx="42.45" ty="-163.8"/>
+                    <Matrix a="0.8441162109375" b="-0.0493011474609375" c="0.0493011474609375" d="0.8441162109375" tx="38.45" ty="-156.95"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -36216,9 +36216,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="75" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="112.45" centerPoint3DY="-366.1">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="108.45" centerPoint3DY="-359.25">
                   <matrix>
-                    <Matrix a="0.8441162109375" b="-0.0493011474609375" c="0.0493011474609375" d="0.8441162109375" tx="42.45" ty="-379.1"/>
+                    <Matrix a="0.8441162109375" b="-0.0493011474609375" c="0.0493011474609375" d="0.8441162109375" tx="38.45" ty="-372.25"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -36228,9 +36228,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="76" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="112.45" centerPoint3DY="-366.1">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="108.45" centerPoint3DY="-359.25">
                   <matrix>
-                    <Matrix a="0.8441162109375" b="-0.0493011474609375" c="0.0493011474609375" d="0.8441162109375" tx="42.45" ty="-379.1"/>
+                    <Matrix a="0.8441162109375" b="-0.0493011474609375" c="0.0493011474609375" d="0.8441162109375" tx="38.45" ty="-372.25"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -36243,9 +36243,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="77" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="-85.3" centerPoint3DY="-369.95">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="-89.3" centerPoint3DY="-363.1">
                   <matrix>
-                    <Matrix a="-0.841552734375" b="-0.0822296142578125" c="-0.0822296142578125" d="0.841552734375" tx="-14.75" ty="-380.15"/>
+                    <Matrix a="-0.841552734375" b="-0.0822296142578125" c="-0.0822296142578125" d="0.841552734375" tx="-18.75" ty="-373.3"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -36258,9 +36258,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="78" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="-85.3" centerPoint3DY="-369.95">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="-89.3" centerPoint3DY="-363.1">
                   <matrix>
-                    <Matrix a="-0.841552734375" b="-0.0822296142578125" c="-0.0822296142578125" d="0.841552734375" tx="-14.75" ty="-380.15"/>
+                    <Matrix a="-0.841552734375" b="-0.0822296142578125" c="-0.0822296142578125" d="0.841552734375" tx="-18.75" ty="-373.3"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -36273,9 +36273,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="79" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="-85.3" centerPoint3DY="-369.95">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="-89.3" centerPoint3DY="-363.1">
                   <matrix>
-                    <Matrix a="-0.841552734375" b="-0.0822296142578125" c="-0.0822296142578125" d="0.841552734375" tx="-14.75" ty="-380.15"/>
+                    <Matrix a="-0.841552734375" b="-0.0822296142578125" c="-0.0822296142578125" d="0.841552734375" tx="-18.75" ty="-373.3"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -36288,9 +36288,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="80" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="110.05" centerPoint3DY="-369.95">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="106.05" centerPoint3DY="-363.1">
                   <matrix>
-                    <Matrix a="0.841552734375" b="-0.0822296142578125" c="0.0822296142578125" d="0.841552734375" tx="39.5" ty="-380.15"/>
+                    <Matrix a="0.841552734375" b="-0.0822296142578125" c="0.0822296142578125" d="0.841552734375" tx="35.5" ty="-373.3"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -36303,9 +36303,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="81" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="112.45" centerPoint3DY="-366.1">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="108.45" centerPoint3DY="-359.25">
                   <matrix>
-                    <Matrix a="0.8441162109375" b="-0.0493011474609375" c="0.0493011474609375" d="0.8441162109375" tx="42.45" ty="-379.1"/>
+                    <Matrix a="0.8441162109375" b="-0.0493011474609375" c="0.0493011474609375" d="0.8441162109375" tx="38.45" ty="-372.25"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -36318,9 +36318,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="82" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="-85.3" centerPoint3DY="-369.95">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="-89.3" centerPoint3DY="-363.1">
                   <matrix>
-                    <Matrix a="-0.841552734375" b="-0.0822296142578125" c="-0.0822296142578125" d="0.841552734375" tx="-14.75" ty="-380.15"/>
+                    <Matrix a="-0.841552734375" b="-0.0822296142578125" c="-0.0822296142578125" d="0.841552734375" tx="-18.75" ty="-373.3"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -36333,9 +36333,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="83" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="-85.3" centerPoint3DY="-369.95">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="-89.3" centerPoint3DY="-363.1">
                   <matrix>
-                    <Matrix a="-0.841552734375" b="-0.0822296142578125" c="-0.0822296142578125" d="0.841552734375" tx="-14.75" ty="-380.15"/>
+                    <Matrix a="-0.841552734375" b="-0.0822296142578125" c="-0.0822296142578125" d="0.841552734375" tx="-18.75" ty="-373.3"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -36348,9 +36348,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="84" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="-85.3" centerPoint3DY="-369.95">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="-89.3" centerPoint3DY="-363.1">
                   <matrix>
-                    <Matrix a="-0.841552734375" b="-0.0822296142578125" c="-0.0822296142578125" d="0.841552734375" tx="-14.75" ty="-380.15"/>
+                    <Matrix a="-0.841552734375" b="-0.0822296142578125" c="-0.0822296142578125" d="0.841552734375" tx="-18.75" ty="-373.3"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -36363,9 +36363,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="85" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="110.05" centerPoint3DY="-369.95">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="106.05" centerPoint3DY="-363.1">
                   <matrix>
-                    <Matrix a="0.841552734375" b="-0.0822296142578125" c="0.0822296142578125" d="0.841552734375" tx="39.5" ty="-380.15"/>
+                    <Matrix a="0.841552734375" b="-0.0822296142578125" c="0.0822296142578125" d="0.841552734375" tx="35.5" ty="-373.3"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -36378,9 +36378,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="86" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="112.45" centerPoint3DY="-366.1">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="108.45" centerPoint3DY="-359.25">
                   <matrix>
-                    <Matrix a="0.8441162109375" b="-0.0493011474609375" c="0.0493011474609375" d="0.8441162109375" tx="42.45" ty="-379.1"/>
+                    <Matrix a="0.8441162109375" b="-0.0493011474609375" c="0.0493011474609375" d="0.8441162109375" tx="38.45" ty="-372.25"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -36393,9 +36393,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="87" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="-85.3" centerPoint3DY="-369.95">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="-89.3" centerPoint3DY="-363.1">
                   <matrix>
-                    <Matrix a="-0.841552734375" b="-0.0822296142578125" c="-0.0822296142578125" d="0.841552734375" tx="-14.75" ty="-380.15"/>
+                    <Matrix a="-0.841552734375" b="-0.0822296142578125" c="-0.0822296142578125" d="0.841552734375" tx="-18.75" ty="-373.3"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -36408,9 +36408,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="88" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="-85.3" centerPoint3DY="-369.95">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="-89.3" centerPoint3DY="-363.1">
                   <matrix>
-                    <Matrix a="-0.841552734375" b="-0.0822296142578125" c="-0.0822296142578125" d="0.841552734375" tx="-14.75" ty="-380.15"/>
+                    <Matrix a="-0.841552734375" b="-0.0822296142578125" c="-0.0822296142578125" d="0.841552734375" tx="-18.75" ty="-373.3"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -36423,9 +36423,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="89" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="-85.3" centerPoint3DY="-369.95">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="-89.3" centerPoint3DY="-363.1">
                   <matrix>
-                    <Matrix a="-0.841552734375" b="-0.0822296142578125" c="-0.0822296142578125" d="0.841552734375" tx="-14.75" ty="-380.15"/>
+                    <Matrix a="-0.841552734375" b="-0.0822296142578125" c="-0.0822296142578125" d="0.841552734375" tx="-18.75" ty="-373.3"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -36438,9 +36438,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="90" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="110.05" centerPoint3DY="-369.95">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="106.05" centerPoint3DY="-363.1">
                   <matrix>
-                    <Matrix a="0.841552734375" b="-0.0822296142578125" c="0.0822296142578125" d="0.841552734375" tx="39.5" ty="-380.15"/>
+                    <Matrix a="0.841552734375" b="-0.0822296142578125" c="0.0822296142578125" d="0.841552734375" tx="35.5" ty="-373.3"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -36453,9 +36453,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="91" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="112.45" centerPoint3DY="-366.1">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="108.45" centerPoint3DY="-359.25">
                   <matrix>
-                    <Matrix a="0.8441162109375" b="-0.0493011474609375" c="0.0493011474609375" d="0.8441162109375" tx="42.45" ty="-379.1"/>
+                    <Matrix a="0.8441162109375" b="-0.0493011474609375" c="0.0493011474609375" d="0.8441162109375" tx="38.45" ty="-372.25"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -36468,9 +36468,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="92" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="-85.3" centerPoint3DY="-369.95">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="-89.3" centerPoint3DY="-363.1">
                   <matrix>
-                    <Matrix a="-0.841552734375" b="-0.0822296142578125" c="-0.0822296142578125" d="0.841552734375" tx="-14.75" ty="-380.15"/>
+                    <Matrix a="-0.841552734375" b="-0.0822296142578125" c="-0.0822296142578125" d="0.841552734375" tx="-18.75" ty="-373.3"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -36483,9 +36483,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="93" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="-85.3" centerPoint3DY="-369.95">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="-89.3" centerPoint3DY="-363.1">
                   <matrix>
-                    <Matrix a="-0.841552734375" b="-0.0822296142578125" c="-0.0822296142578125" d="0.841552734375" tx="-14.75" ty="-380.15"/>
+                    <Matrix a="-0.841552734375" b="-0.0822296142578125" c="-0.0822296142578125" d="0.841552734375" tx="-18.75" ty="-373.3"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -36498,9 +36498,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="94" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="110.05" centerPoint3DY="-369.95">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="106.05" centerPoint3DY="-363.1">
                   <matrix>
-                    <Matrix a="0.841552734375" b="-0.0822296142578125" c="0.0822296142578125" d="0.841552734375" tx="39.5" ty="-380.15"/>
+                    <Matrix a="0.841552734375" b="-0.0822296142578125" c="0.0822296142578125" d="0.841552734375" tx="35.5" ty="-373.3"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -36513,9 +36513,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="95" duration="3" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="112.45" centerPoint3DY="-366.1">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="108.45" centerPoint3DY="-359.25">
                   <matrix>
-                    <Matrix a="0.8441162109375" b="-0.0493011474609375" c="0.0493011474609375" d="0.8441162109375" tx="42.45" ty="-379.1"/>
+                    <Matrix a="0.8441162109375" b="-0.0493011474609375" c="0.0493011474609375" d="0.8441162109375" tx="38.45" ty="-372.25"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -36528,9 +36528,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="98" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="112.45" centerPoint3DY="-150.8">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="108.45" centerPoint3DY="-143.95">
                   <matrix>
-                    <Matrix a="0.8441162109375" b="-0.0493011474609375" c="0.0493011474609375" d="0.8441162109375" tx="42.45" ty="-163.8"/>
+                    <Matrix a="0.8441162109375" b="-0.0493011474609375" c="0.0493011474609375" d="0.8441162109375" tx="38.45" ty="-156.95"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -36569,7 +36569,7 @@ onClipEvent (enterFrame) {
                 </CustomEase>
               </tweens>
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/头" centerPoint3DX="-53.5" centerPoint3DY="-104.55">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/头" selected="true" centerPoint3DX="-53.5" centerPoint3DY="-104.55">
                   <matrix>
                     <Matrix a="0.963043212890625" b="0.0747528076171875" c="-0.0747528076171875" d="0.963043212890625" tx="-94.45" ty="-135.45"/>
                   </matrix>
@@ -36592,7 +36592,7 @@ onClipEvent (enterFrame) {
                 </CustomEase>
               </tweens>
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/头" centerPoint3DX="-33.85" centerPoint3DY="-95.9">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/头" selected="true" centerPoint3DX="-33.85" centerPoint3DY="-95.9">
                   <matrix>
                     <Matrix a="0.962326049804688" b="0.083038330078125" c="-0.083038330078125" d="0.962326049804688" tx="-74.5" ty="-127.15"/>
                   </matrix>
@@ -36607,7 +36607,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="105" duration="3" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/头" centerPoint3DX="104" centerPoint3DY="-35.15">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/头" selected="true" centerPoint3DX="104" centerPoint3DY="-35.15">
                   <matrix>
                     <Matrix a="0.955551147460938" b="0.141036987304688" c="-0.141036987304688" d="0.955551147460938" tx="65.3" ty="-68.8"/>
                   </matrix>
@@ -36622,7 +36622,7 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="108" duration="7" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/头" centerPoint3DX="121.85" centerPoint3DY="-17.5">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/头" selected="true" centerPoint3DX="121.85" centerPoint3DY="-17.5">
                   <matrix>
                     <Matrix a="0.965866088867188" b="-0.0025634765625" c="0.0025634765625" d="0.965866088867188" tx="78.55" ty="-44.95"/>
                   </matrix>
@@ -37262,16 +37262,16 @@ onClipEvent (enterFrame) {
             </DOMFrame>
           </frames>
         </DOMLayer>
-        <DOMLayer name="图层 97" color="#4FFF4F" locked="true">
+        <DOMLayer name="图层 97" color="#4FFF4F" locked="true" current="true" isSelected="true">
           <frames>
             <DOMFrame index="0" duration="101" keyMode="9728">
               <elements/>
             </DOMFrame>
             <DOMFrame index="101" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="114.55" centerPoint3DY="85.15">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="110.9" centerPoint3DY="94">
                   <matrix>
-                    <Matrix a="0.846160888671875" b="-0.032470703125" c="0.032470703125" d="0.846160888671875" tx="123.15" ty="49.5"/>
+                    <Matrix a="0.846160888671875" b="-0.032470703125" c="0.032470703125" d="0.846160888671875" tx="119.5" ty="58.35"/>
                   </matrix>
                   <transformationPoint>
                     <Point x="0.6" y="0.4"/>
@@ -37292,9 +37292,9 @@ onClipEvent (enterFrame) {
                 </CustomEase>
               </tweens>
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="-45.2" centerPoint3DY="-13.4">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="-48.85" centerPoint3DY="-4.55">
                   <matrix>
-                    <Matrix a="0.791015625" b="-0.302215576171875" c="0.302215576171875" d="0.791015625" tx="-48.7" ty="-49.95"/>
+                    <Matrix a="0.791015625" b="-0.302215576171875" c="0.302215576171875" d="0.791015625" tx="-52.35" ty="-41.1"/>
                   </matrix>
                   <transformationPoint>
                     <Point x="0.75" y="0.55"/>
@@ -37315,9 +37315,9 @@ onClipEvent (enterFrame) {
                 </CustomEase>
               </tweens>
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="0.6" centerPoint3DY="-1.45">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="-3.05" centerPoint3DY="7.4">
                   <matrix>
-                    <Matrix a="0.78729248046875" b="-0.3116455078125" c="0.3116455078125" d="0.78729248046875" tx="-3.3" ty="-37.95"/>
+                    <Matrix a="0.78729248046875" b="-0.3116455078125" c="0.3116455078125" d="0.78729248046875" tx="-6.95" ty="-29.1"/>
                   </matrix>
                   <transformationPoint>
                     <Point x="0.7" y="0.45"/>
@@ -37330,9 +37330,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="105" duration="3" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="236.65" centerPoint3DY="-13.65">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="233" centerPoint3DY="-4.8">
                   <matrix>
-                    <Matrix a="0.7615966796875" b="-0.369918823242188" c="0.369918823242188" d="0.7615966796875" tx="229.85" ty="-49.5"/>
+                    <Matrix a="0.7615966796875" b="-0.369918823242188" c="0.369918823242188" d="0.7615966796875" tx="226.2" ty="-40.65"/>
                   </matrix>
                   <transformationPoint>
                     <Point x="1.05" y="0.5"/>
@@ -37345,9 +37345,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="108" duration="7" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="241.55" centerPoint3DY="40.25">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手" centerPoint3DX="237.9" centerPoint3DY="49.1">
                   <matrix>
-                    <Matrix a="0.799545288085938" b="-0.2784423828125" c="0.2784423828125" d="0.799545288085938" tx="239" ty="3.95"/>
+                    <Matrix a="0.799545288085938" b="-0.2784423828125" c="0.2784423828125" d="0.799545288085938" tx="235.35" ty="12.8"/>
                   </matrix>
                   <transformationPoint>
                     <Point x="1.15" y="0.4"/>
@@ -37367,9 +37367,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="101" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="1.85" centerPoint3DY="80.9">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="-1.8" centerPoint3DY="89.75">
                   <matrix>
-                    <Matrix a="0.0995635986328125" b="-0.83978271484375" c="0.83978271484375" d="0.0995635986328125" tx="46.55" ty="43.95"/>
+                    <Matrix a="0.0995635986328125" b="-0.83978271484375" c="0.83978271484375" d="0.0995635986328125" tx="42.9" ty="52.8"/>
                   </matrix>
                   <transformationPoint>
                     <Point x="0.25" y="0.45"/>
@@ -37390,9 +37390,9 @@ onClipEvent (enterFrame) {
                 </CustomEase>
               </tweens>
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="-152.45" centerPoint3DY="13.45">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="-156.1" centerPoint3DY="22.3">
                   <matrix>
-                    <Matrix a="-0.175079345703125" b="-0.827316284179688" c="0.827316284179688" d="-0.175079345703125" tx="-121.95" ty="-35.9"/>
+                    <Matrix a="-0.175079345703125" b="-0.827316284179688" c="0.827316284179688" d="-0.175079345703125" tx="-125.6" ty="-27.05"/>
                   </matrix>
                   <transformationPoint>
                     <Point x="0.1" y="0.4"/>
@@ -37413,9 +37413,9 @@ onClipEvent (enterFrame) {
                 </CustomEase>
               </tweens>
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="-106" centerPoint3DY="27.85">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="-109.65" centerPoint3DY="36.7">
                   <matrix>
-                    <Matrix a="-0.1849365234375" b="-0.82513427734375" c="0.82513427734375" d="-0.1849365234375" tx="-76.05" ty="-21.8"/>
+                    <Matrix a="-0.1849365234375" b="-0.82513427734375" c="0.82513427734375" d="-0.1849365234375" tx="-79.7" ty="-12.95"/>
                   </matrix>
                   <transformationPoint>
                     <Point x="0.15" y="0.35"/>
@@ -37428,9 +37428,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="105" duration="3" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="132.2" centerPoint3DY="22.45">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="128.55" centerPoint3DY="31.3">
                   <matrix>
-                    <Matrix a="-0.246429443359375" b="-0.808837890625" c="0.808837890625" d="-0.246429443359375" tx="158.2" ty="-29.2"/>
+                    <Matrix a="-0.246429443359375" b="-0.808837890625" c="0.808837890625" d="-0.246429443359375" tx="154.55" ty="-20.35"/>
                   </matrix>
                   <transformationPoint>
                     <Point x="0.15" y="0.5"/>
@@ -37443,9 +37443,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="108" duration="7" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="133.6" centerPoint3DY="63.95">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/左手臂" centerPoint3DX="129.95" centerPoint3DY="72.8">
                   <matrix>
-                    <Matrix a="-0.150299072265625" b="-0.83203125" c="0.83203125" d="-0.150299072265625" tx="165.45" ty="15.65"/>
+                    <Matrix a="-0.150299072265625" b="-0.83203125" c="0.83203125" d="-0.150299072265625" tx="161.8" ty="24.5"/>
                   </matrix>
                   <transformationPoint>
                     <Point x="0.15" y="0.5"/>
@@ -37465,9 +37465,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="101" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="29.45" centerPoint3DY="30.6">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="25.8" centerPoint3DY="39.45">
                   <matrix>
-                    <Matrix a="0.837890625" b="0.111618041992188" c="-0.111618041992188" d="0.837890625" tx="55.25" ty="-35.9"/>
+                    <Matrix a="0.837890625" b="0.111618041992188" c="-0.111618041992188" d="0.837890625" tx="51.6" ty="-27.05"/>
                   </matrix>
                   <transformationPoint>
                     <Point x="0.45" y="0.2"/>
@@ -37488,9 +37488,9 @@ onClipEvent (enterFrame) {
                 </CustomEase>
               </tweens>
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="-119.95" centerPoint3DY="-58.25">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="-123.6" centerPoint3DY="-49.4">
                   <matrix>
-                    <Matrix a="0.63427734375" b="0.558746337890625" c="-0.558746337890625" d="0.63427734375" tx="-61.5" ty="-99.2"/>
+                    <Matrix a="0.63427734375" b="0.558746337890625" c="-0.558746337890625" d="0.63427734375" tx="-65.15" ty="-90.35"/>
                   </matrix>
                   <transformationPoint>
                     <Point x="0.55" y="0.2"/>
@@ -37511,9 +37511,9 @@ onClipEvent (enterFrame) {
                 </CustomEase>
               </tweens>
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="-85.2" centerPoint3DY="-30.5">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="-88.85" centerPoint3DY="-21.65">
                   <matrix>
-                    <Matrix a="0.782745361328125" b="0.318954467773438" c="-0.318954467773438" d="0.782745361328125" tx="-43.5" ty="-88.35"/>
+                    <Matrix a="0.782745361328125" b="0.318954467773438" c="-0.318954467773438" d="0.782745361328125" tx="-47.15" ty="-79.5"/>
                   </matrix>
                   <transformationPoint>
                     <Point x="0.5" y="0.15"/>
@@ -37526,9 +37526,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="105" duration="3" tweenType="motion" motionTweenSnap="true" keyMode="22017">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="143" centerPoint3DY="-13.6">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="139.35" centerPoint3DY="-4.75">
                   <matrix>
-                    <Matrix a="-0.126678466796875" b="-0.835678100585938" c="0.835678100585938" d="-0.126678466796875" tx="71.95" ty="-19.65"/>
+                    <Matrix a="-0.126678466796875" b="-0.835678100585938" c="0.835678100585938" d="-0.126678466796875" tx="68.3" ty="-10.8"/>
                   </matrix>
                   <transformationPoint>
                     <Point x="0.75" y="0.05"/>
@@ -37541,9 +37541,9 @@ onClipEvent (enterFrame) {
             </DOMFrame>
             <DOMFrame index="108" duration="7" keyMode="9728">
               <elements>
-                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="147" centerPoint3DY="27.2">
+                <DOMSymbolInstance libraryItemName="主角肢体素材/上臂" centerPoint3DX="143.35" centerPoint3DY="36.05">
                   <matrix>
-                    <Matrix a="0.074737548828125" b="-0.841888427734375" c="0.841888427734375" d="0.074737548828125" tx="79.4" ty="4.55"/>
+                    <Matrix a="0.074737548828125" b="-0.841888427734375" c="0.841888427734375" d="0.074737548828125" tx="75.75" ty="13.4"/>
                   </matrix>
                   <transformationPoint>
                     <Point x="0.85" y="0.1"/>

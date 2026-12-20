@@ -2,6 +2,49 @@
 
 /** Pure encoding of the actual fixed projection. It never rounds, fills, migrates or hashes. */
 class org.flashNight.neur.Server.SettingsCanonical {
+    /** Capability receipt for live writes; independent of historical canonical/receipt bytes. */
+    public static function supportsLiveMetadata(metadata:Object):Boolean {
+        return metadata != null && metadata.protocol === SettingsCanonicalSchema.PROTOCOL
+            && metadata.canonicalSchema === SettingsCanonicalSchema.CANONICAL_SCHEMA
+            && metadata.receiptSchema === SettingsCanonicalSchema.RECEIPT_SCHEMA
+            && metadata.digestSchema === SettingsCanonicalSchema.DIGEST_SCHEMA
+            && metadata.keySchema === SettingsCanonicalSchema.KEY_SCHEMA
+            && metadata.contractFingerprint === SettingsCanonicalSchema.CONTRACT_FINGERPRINT;
+    }
+    public static function isOpaque(value:Object):Boolean {
+        if (typeof value != "string") return false;
+        var s:String = String(value);
+        var len:Number = s.length;
+        if (len < 1 || len > 160) return false;
+        for (var i:Number = 0; i < len; i++) {
+            var c:Number = s.charCodeAt(i);
+            var ok:Boolean = (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122)
+                || c == 46 || c == 95 || c == 126 || c == 45;
+            if (!ok) return false;
+        }
+        return true;
+    }
+    public static function isDigest(value:Object):Boolean {
+        if (typeof value != "string") return false;
+        var s:String = String(value);
+        if (s.length != 64) return false;
+        for (var i:Number = 0; i < 64; i++) {
+            var c:Number = s.charCodeAt(i);
+            if (!((c >= 48 && c <= 57) || (c >= 97 && c <= 102))) return false;
+        }
+        return true;
+    }
+    public static function isValidSlot(value:Object):Boolean {
+        if (typeof value != "string") return false;
+        var s:String = String(value);
+        var len:Number = s.length;
+        if (len < 1 || len > 128) return false;
+        for (var i:Number = 0; i < len; i++) {
+            var c:Number = s.charCodeAt(i);
+            if (c < 32 || c == 47 || c == 92) return false;
+        }
+        return true;
+    }
     public static function encode(settings:Object, keys:Array, savedRows:Boolean):String {
         if (settings == null || typeof settings != "object" || settings instanceof Array
                 || !(keys instanceof Array) || keys.length != 36) return null;
@@ -10,9 +53,10 @@ class org.flashNight.neur.Server.SettingsCanonical {
         for (var name:String in settings) {
             if (settings.hasOwnProperty(name)) ownCount++;
         }
-        if (ownCount != 14) return null;
-        var parts:Array = ["cf7.settings.payload.v1"];
-        for (var i:Number = 0; i < 14; i++) {
+        // Keep the original bytes for legacy cold receipts. Never fill a missing field while hashing.
+        if (ownCount != 14 && ownCount != 15) return null;
+        var parts:Array = [ownCount == 14 ? "cf7.settings.payload.v1" : "cf7.settings.payload.v2"];
+        for (var i:Number = 0; i < ownCount; i++) {
             if (!settings.hasOwnProperty(fields[i])) return null;
             var value:Object = settings[fields[i]];
             var encoded:Number;
@@ -23,11 +67,12 @@ class org.flashNight.neur.Server.SettingsCanonical {
                 if (typeof value != "number" || isNaN(value) || value < 0.5 || value > 3) return null;
                 encoded = Math.round(value * 10);
                 if (value != encoded / 10) return null;
-            } else if (i == 13) {
+            } else if (i == 13 || i == 14) {
                 if (typeof value != "string") return null;
+                var modes:Array = i == 13 ? SettingsCanonicalSchema.PLAY_MODES : SettingsCanonicalSchema.LEVEL_UP_POLICIES;
                 encoded = -1;
-                for (var m:Number = 0; m < SettingsCanonicalSchema.PLAY_MODES.length; m++) {
-                    if (value === SettingsCanonicalSchema.PLAY_MODES[m]) encoded = m;
+                for (var m:Number = 0; m < modes.length; m++) {
+                    if (value === modes[m]) encoded = m;
                 }
                 if (encoded < 0) return null;
             } else {

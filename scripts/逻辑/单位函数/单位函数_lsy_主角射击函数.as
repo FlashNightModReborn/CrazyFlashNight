@@ -21,6 +21,11 @@ _root.主角函数.清理射击任务 = function(target:MovieClip, preserveCoold
     ShootCore.cleanup(target, preserveCooldown);
 };
 
+// 主角牛仔统一长枪动作模板挂载入口（由素材库 长枪动作模板.xml 第 0 帧调用）
+_root.主角函数.挂载长枪动作模板 = org.flashNight.arki.unit.Action.Shoot.CowboyLongGunRig.attach;
+_root.主角函数.挂载牛仔手枪 = org.flashNight.arki.unit.UnitComponent.Routing.PersistentGunMan.initializeCowboy;
+
+// 容器可由计时器在落地时挂入。显式从当前上身取所属角色，避免沿用回调的时间轴作用域。
 // 初始化长枪射击函数
 _root.主角函数.初始化长枪射击函数 = function():Void {
     /*
@@ -35,7 +40,7 @@ _root.主角函数.初始化长枪射击函数 = function():Void {
     // _root.发布消息("初始化长枪射击函数");
 
     */
-    ShootInitCore.initLongGun(this, _parent);
+    ShootInitCore.initLongGun(this, this._parent);
 };
 
 // 初始化手枪射击函数
@@ -51,7 +56,7 @@ _root.主角函数.初始化手枪射击函数 = function():Void {
     instance.removeTask(this.taskLabel.结束射击后摇);
     // _root.发布消息("初始化手枪射击函数");
     */
-    ShootInitCore.initPistol(this, _parent);
+    ShootInitCore.initPistol(this, this._parent);
 };
 
 // 初始化手枪2射击函数
@@ -67,7 +72,7 @@ _root.主角函数.初始化手枪2射击函数 = function():Void {
     instance.removeTask(this.taskLabel.结束射击后摇);
     // _root.发布消息("初始化手枪2射击函数");
     */
-    ShootInitCore.initPistol2(this, _parent);
+    ShootInitCore.initPistol2(this, this._parent);
 };
 
 // 初始化双枪射击函数
@@ -83,7 +88,7 @@ _root.主角函数.初始化双枪射击函数 = function():Void {
     instance.removeTask(this.taskLabel.结束射击后摇);
     // _root.发布消息("初始化双枪射击函数");
     */
-    ShootInitCore.initDualGun(this, _parent);
+    ShootInitCore.initDualGun(this, this._parent);
 };
 
 // 固定骨架的混合武器入口：只初始化标准手枪，不改变单位的长枪攻击模式。

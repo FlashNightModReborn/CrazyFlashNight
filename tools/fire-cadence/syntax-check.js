@@ -91,6 +91,9 @@ function shape(source) {
   const erased = eraseDeclaredTypes(source);
   let text = replaceCode(erased.source, /^[ \t]*import\s+[^;\r\n]+;[ \t]*/gm, m => blank(m[0]));
   text = replaceCode(text, new RegExp('\\bclass\\s+(' + TYPE + ')', 'gu'), m => 'class ' + m[1].split('.').at(-1).trim());
+  // Flash also accepts the legacy infix operator "or". Keep literal text
+  // and comments intact when projecting an expression for the JS parser.
+  text = replaceCode(text, /(?<=\s)or(?=\s)/g, () => '||');
   const mask = maskLiterals(text), fields = [];
   for (const match of mask.matchAll(/\b(?:public|private)\s+(static\s+)?var\s+/g)) {
     const from = match.index + match[0].length, split = topLevelParts(mask, from, true);
@@ -143,6 +146,8 @@ function bridgeSelfTest() {
   new vm.Script(result.source); checks++;
   assert.throws(() => new vm.Script(shape(sample + '\n}').source), SyntaxError); checks++;
   assert.equal(shape('// var a:MissingType;\nvar 文本:String="var b:Number";').types.join(','), 'String'); checks++;
+  assert.equal(shape('a or b or !c; // a or b\n"or or or";').source,
+    'a || b || !c; // a or b\n"or or or";'); checks++;
   return checks;
 }
 function main() {

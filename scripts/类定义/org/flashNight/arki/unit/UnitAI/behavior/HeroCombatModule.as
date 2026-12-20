@@ -1,4 +1,5 @@
-﻿import org.flashNight.neur.StateMachine.FSM_Status;
+﻿import org.flashNight.arki.unit.UnitAI.combat.strategies.ApproachLaneStrategy;
+import org.flashNight.neur.StateMachine.FSM_Status;
 import org.flashNight.neur.StateMachine.FSM_StateMachine;
 import org.flashNight.arki.unit.UnitAI.core.UnitAIData;
 import org.flashNight.arki.unit.UnitAI.combat.MovementResolver;
@@ -23,6 +24,7 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatModule extends FSM_Stat
 
     // 战术走位策略
     private var _movement:EngageMovementStrategy;
+    private var _approach:ApproachLaneStrategy;
 
     // Input Composer 状态
     private var _stutterPhase:Number;  // stutter-step 走打交替: 0=走, 1=打
@@ -148,11 +150,11 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatModule extends FSM_Stat
             }
             var self:MovieClip = _data.self;
             if (self.攻击模式 == "长枪") {
-                var contact:Number = WeaponEvaluator.contactRange(self);
+                var contact:Number = WeaponEvaluator.strictGunLimit(self);
                 if (contact > 0) return WeaponEvaluator.withinContact(_data, self, contact);
             }
-            if (self.操控编号 == -1 && (self.攻击模式 == "空手" || self.攻击模式 == "兵器")) {
-                // Gate 早于当次 chase。换敌或首次索敌后不能沿用上一目标的距离。
+            if (self.操控编号 == -1) {
+                // Gate 早于当次 chase。换敌、跑入射程或被击退时均不能沿用上次的距离。
                 var live:MovieClip = _data.target;
                 if (live == null || !(live.hp > 0) || live._parent !== self._parent) return false;
                 var z:Number = isNaN(live.Z轴坐标) ? live._y : live.Z轴坐标;
@@ -172,14 +174,14 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatModule extends FSM_Stat
             // 防止连招前段推人/自身被击退导致越界切回追击
             var s:MovieClip = _data.self;
             if (s.攻击模式 == "长枪") {
-                var contact:Number = WeaponEvaluator.contactRange(s);
+                var contact:Number = WeaponEvaluator.strictGunLimit(s);
                 if (contact > 0) return !WeaponEvaluator.withinContact(_data, s, contact);
             }
             if (s.状态 == "空手攻击" || s.状态 == "兵器攻击") {
                 exitMult += 0.5;
             }
             // 与进入门使用同一时点的距离。否则高速贴近会在两个状态间反复切换。
-            if (s.操控编号 == -1 && (s.攻击模式 == "空手" || s.攻击模式 == "兵器")) {
+            if (s.操控编号 == -1) {
                 var live:MovieClip = _data.target;
                 if (live == null || !(live.hp > 0) || live._parent !== s._parent) return true;
                 var z:Number = isNaN(live.Z轴坐标) ? live._y : live.Z轴坐标;
@@ -196,6 +198,7 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatModule extends FSM_Stat
         var self:MovieClip = data.self;
         var frame:Number = AIEnvironment.getFrame();
         _movement.reset(); // 脱离交战，重置走位状态
+        if (_approach != null) _approach.reset();
         // 同步外部攻击目标变更
         var extTarget:String = self.攻击目标;
         if (extTarget && extTarget != "无") {
@@ -281,7 +284,7 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatModule extends FSM_Stat
         if ((atkMode == "空手" || atkMode == "兵器")
             && data.absdiff_x <= data.xrange
             && absZDiff <= data.zrange) {
-            if (!self.射击中 && self.状态 != "技能" && self.状态 != "战技") {
+            if (!data.shooting && self.状态 != "技能" && self.状态 != "战技") {
                 self.动作A = true;
             }
         }
@@ -290,7 +293,7 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatModule extends FSM_Stat
         // absZDiff > 20 时保持走路（低速精确对齐），对齐后才允许跑步追击
         var closing:Boolean = self.操控编号 == -1 && !data.standby
             && (atkMode == "空手" || atkMode == "兵器" || closingRange > 0);
-        if (!closing && !self.射击中 && !self.man.换弹标签 && _rng.randomInteger(0, 2) == 0) {
+        if (!closing && !data.shooting && !self.man.换弹标签 && _rng.randomInteger(0, 2) == 0) {
             if (absZDiff <= 20) {
                 self.状态改变(self.攻击模式 + "跑");
             }
@@ -301,7 +304,7 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatModule extends FSM_Stat
         // Z轴意图（5px 死区避免来回抖动）
         var wantZ:Number = 0;
         var fastLine:Boolean = AIEnvironment.isAutonomousMercenary(self) && closing && data.absdiff_x > data.xrange + self.跑X速度 * 5
-            && Math.abs(data.y - data.z) <= 1 && !self.射击中;
+            && Math.abs(data.y - data.z) <= 1 && !data.shooting;
         var runBand:Number = Math.min(16, data.zrange * 0.8);
         if (absZDiff > (fastLine ? Math.max(5, runBand) : 5)) {
             wantZ = (zDiff < 0) ? -1 : 1; // diff_z<0=自身偏下→上行(-1)
@@ -335,18 +338,19 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatModule extends FSM_Stat
         if (self._splitApproach.align === true && self._splitApproach.name == t._name
                 && self.操控编号 == -1 && frame - self._splitApproach.frame <= 28) {
             self._splitApproach.align = false;
-            if (wantZ != 0 && wantX != 0 && absZDiff > 24 && !self.射击中
+            if (wantZ != 0 && wantX != 0 && absZDiff > 24 && !data.shooting
                     && Mover.isDirectionWalkable(self, 0, wantZ, 16)) wantX = 0;
         }
 
         // 近端盲区内优先退出空挥位置，移动仍受墙壁与障碍约束。
-        if (data.absdiff_x < blind && !self.射击中) {
+        if (data.absdiff_x < blind && !data.shooting) {
             wantX = data.diff_x > 0 ? -1 : 1;
         }
         var supportStep:Boolean = false;
+        var preparedStep:Boolean = false;
         // 跟进者从另一侧接近。在有效 Z 范围内错开，进攻、贴边和紧急撤离不受影响。
         if (AIEnvironment.isAutonomousMercenary(self) && data.supportLane != 0 && closing && wantX * data.diff_x > 0
-                && data.absdiff_x > data.xrange + self.跑X速度 * 5 && data.zrange >= 20 && !self.射击中
+                && data.absdiff_x > data.xrange + self.跑X速度 * 5 && data.zrange >= 20 && !data.shooting
                 && absZDiff <= 20 && data.bndUpDist > 75 && data.bndDownDist > 75
                 && Math.abs(data.y - data.z) <= 1) {
             var lane:Number = data.supportLane;
@@ -357,11 +361,12 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatModule extends FSM_Stat
             }
         }
         // 仅在本来就向前追击时短暂错线，绝不为等增益停脚、折返或沿墙硬挤。
-        if (AIEnvironment.isAutonomousMercenary(self) && closing && wantX * data.diff_x > 0
-                && !self.射击中 && !self.浮空 && data.bndUpDist > 68 && data.bndDownDist > 68) {
+        if ((closing || data.absdiff_x > data.xrange + 48) && wantX * data.diff_x > 0
+                && !data.shooting && !self.浮空 && data.bndUpDist > 68 && data.bndDownDist > 68) {
             var coverStep:Number = data.arbiter.getPreparationStep(data, frame);
             if (coverStep != 0 && Mover.isDirectionWalkable(self, wantX, coverStep, 30)) {
                 wantZ = coverStep;
+                preparedStep = true;
                 supportStep = false;
             }
         }
@@ -369,7 +374,7 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatModule extends FSM_Stat
         if (closing && !self.是否为敌人 && AIEnvironment.isAutonomousMercenary(self)
                 && data.target.hp满血值 > self.hp满血值 * 1.7 && data.zrange >= 22
                 && wantX * data.diff_x > 0 && data.absdiff_x < 780 && data.absdiff_x > data.xrange
-                && data.bndUpDist > 72 && data.bndDownDist > 72 && !self.射击中 && !self.浮空) {
+                && data.bndUpDist > 72 && data.bndDownDist > 72 && !data.shooting && !self.浮空) {
             if (absZDiff >= 14 && absZDiff <= data.zrange) wantZ = 0;
             else if (absZDiff < 14 && data.absdiff_x > data.xrange + 80) {
                 var flank:Number = absZDiff > 2 ? (zDiff > 0 ? -1 : 1)
@@ -379,10 +384,25 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatModule extends FSM_Stat
         }
         // 统一处理边界碰撞：沿墙滑行 / 角落突围 / 正常输出
         // 仅追击可以穿过用于避让的软边界，实际障碍仍由 MovementResolver 检查。
+        var policy:String = AIEnvironment.approachPolicy(self);
+        if (policy != null) {
+            if (_approach == null) _approach = new ApproachLaneStrategy();
+            var previousZ:Number = wantZ;
+            var reserved:Boolean = supportStep || preparedStep || data.supportLane != 0 || closeFireGap === true;
+            wantZ = _approach.choose(UnitAIData(data), frame, wantX, wantZ, policy, reserved);
+            if (self._aiTrial != null && AIEnvironment.isFireTrial(self)) {
+                self._aiTrial.recordLane(self, frame, wantX, previousZ, wantZ, _approach);
+            }
+        } else if (self._aiTrial != null && self._aiAudit.motion != null && self._aiAudit.motion.stage != "lane"
+                && AIEnvironment.isFireTrial(self) && !supportStep) {
+            var probe:Object = self._aiTrial.steer(data, wantX, wantZ, 1);
+            wantX = probe.x;
+            wantZ = probe.z;
+        }
         MovementResolver.applyBoundaryAwareMovement(UnitAIData(data), self, wantX, wantZ, undefined, undefined, true, supportStep);
         // 等实际方向确定后起跑。留足一轮更新的刹停余量，避免顶墙或在近身反复切跑。
         if (closing && wantX * data.diff_x > 0 && (absZDiff <= 5 || (fastLine && (wantZ == 0 || absZDiff > 44)))
-                && !self.射击中 && !self.man.换弹标签
+                && !data.shooting && !self.man.换弹标签
                 && !self.动作A && !self.动作B && self.攻击模式 == atkMode
                 && (self.状态 == atkMode + "站立" || self.状态 == atkMode + "行走")
                 && (wantX < 0 ? self.左行 : self.右行)
@@ -428,7 +448,7 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatModule extends FSM_Stat
         // 交战中再次换敌也要核实接触范围。连招、技能和换弹仍归原动作处理。
         if (data.closeCombatUntil > AIEnvironment.getFrame() && self.状态 == "攻击模式切换") return;
         var modeNow:String = self.攻击模式;
-        var currentLimit:Number = modeNow == "长枪" ? WeaponEvaluator.contactRange(self) : 0;
+        var currentLimit:Number = modeNow == "长枪" ? WeaponEvaluator.strictGunLimit(self) : 0;
         if (currentLimit > 0 && !WeaponEvaluator.withinContact(UnitAIData(data), self, currentLimit)
                 && self.状态 != "技能" && self.状态 != "战技" && !self.man.换弹标签) {
             this.chase(false);
@@ -437,7 +457,7 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatModule extends FSM_Stat
         if (self.操控编号 == -1 && (modeNow == "空手" || modeNow == "兵器")
                 && (data.absdiff_x > data.xrange || data.absdiff_z > data.zrange)
                 && (self.状态 == modeNow + "站立" || self.状态 == modeNow + "行走" || self.状态 == modeNow + "跑")
-                && !self.射击中 && !self.man.换弹标签) {
+                && !data.shooting && !self.man.换弹标签) {
             this.chase(false);
             return;
         }
@@ -526,7 +546,7 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatModule extends FSM_Stat
         var moving:Boolean = (self.左行 || self.右行 || self.上行 || self.下行);
 
         if (pureMoveHold && !inSkill) {
-            if (moving && !self.射击中) {
+            if (moving && !data.shooting) {
                 self.状态改变(self.攻击模式 + "跑");
             }
         } else if (inSkill || !moving || self.移动射击 == true
@@ -536,7 +556,7 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatModule extends FSM_Stat
             self.动作B = wantFireB;
         } else if (moveMode == 2) {
             // 硬性闪避：完全抑制开火，保持移动（动作A/B 已清零）
-            if (!self.射击中) {
+            if (!data.shooting) {
                 self.状态改变(self.攻击模式 + "跑");
             }
         } else {
@@ -552,14 +572,14 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatModule extends FSM_Stat
                 self.动作B = wantFireB;
             } else {
                 // 走位帧：保持移动，抑制开火（动作A/B 已清零）
-                if (!self.射击中) {
+                if (!data.shooting) {
                     self.状态改变(self.攻击模式 + "跑");
                 }
             }
         }
 
         if (self.攻击模式 == "长枪" && !inSkill) {
-            var limitAfter:Number = WeaponEvaluator.contactRange(self);
+            var limitAfter:Number = WeaponEvaluator.strictGunLimit(self);
             if (limitAfter > 0 && !WeaponEvaluator.withinContact(UnitAIData(data), self, limitAfter)) {
                 self.动作A = false;
                 self.动作B = false;
@@ -570,7 +590,7 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatModule extends FSM_Stat
         // 连续 N tick 无有效攻击输出 → 强制开火窗口
         // 跳过：技能/换弹中（单位正在做有意义的动作）、硬性闪避（生存优先）
         if (!inSkill && moveMode != 2 && !pureMoveHold) {
-            if (self.动作A || self.射击中 == true) {
+            if (self.动作A || data.shooting == true) {
                 _noFireTicks = 0;
             } else {
                 _noFireTicks++;
@@ -589,7 +609,7 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatModule extends FSM_Stat
 
         // 防呆兜底：管线未产出动作 + 无 commitment → 默认普攻
         // getCurrentBodyType()==null 蕴含 !isBodyCommitted()（无类型 = 无承诺）
-        if (!self.动作A && self.射击中 != true) {
+        if (!self.动作A && data.shooting != true) {
             var st:String = self.状态;
             if (st != "技能" && st != "战技"
                 && data.arbiter.getExecutor().getCurrentBodyType() == null
@@ -623,7 +643,7 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatModule extends FSM_Stat
         // 分路后给有效目标一个短追击窗口，避免首轮周期查询立刻改回同一人。
         if (self._splitApproach != undefined) {
             var split:Object = self._splitApproach;
-            var focus:String = AIEnvironment.getFocusTarget();
+            var focus:String = AIEnvironment.getFocusTarget(self);
             var assigned:MovieClip = data.target;
             if (frame >= split.frame && frame - split.frame <= 28 && self.操控编号 == -1
                     && (!focus || focus == "无") && assigned.hp > 0 && !assigned.无敌
@@ -637,8 +657,8 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatModule extends FSM_Stat
         var pickByReach:Boolean = AIEnvironment.isAutonomousMercenary(self);
         if (pickByReach) {
             // 保护玩家指令和已经起手的动作。射击允许在目标脱离弹道时转火。
-            var focusOrder:String = AIEnvironment.getFocusTarget();
-            if ((!self.是否为敌人 && focusOrder && focusOrder != "无")
+            var focusOrder:String = AIEnvironment.getFocusTarget(self);
+            if ((focusOrder && focusOrder != "无")
                     || self.状态 == "技能" || self.状态 == "战技" || self.man.换弹标签
                     || self.状态 == "空手攻击" || self.状态 == "兵器攻击") return false;
         }
@@ -674,8 +694,8 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatModule extends FSM_Stat
         var samples:Array = [candNearest, candActive, candLowHP];
         if (pickByReach) {
             // 复用空间缓存。只增加少数同线或正在靠近主角的对手，候选有硬上限。
-            var local:Array = TargetCacheManager.getCachedEnemy(self, 1);
-            var count:Number = Math.min(local.length, 12);
+            var local:Array = AIEnvironment.localOpponents(self, 12, 780, 60, 0);
+            var count:Number = local.length;
             var lead:MovieClip = data.player;
             for (var j:Number = 0; j < count && samples.length < 8; j++) {
                 var other:MovieClip = local[j];
@@ -765,7 +785,7 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatModule extends FSM_Stat
         var score:Number = distScore * (1.0 - wHP) + hpScore * wHP;
 
         // 活跃威胁：正在攻击/施技的敌人优先处理（降低入射伤害）
-        var activeThreat:Boolean = (candidate.射击中 == true
+        var activeThreat:Boolean = (AIEnvironment.isShooting(candidate)
             || candidate.状态 == "技能" || candidate.状态 == "战技");
         if (activeThreat) {
             var strat:Number = (p != null && !isNaN(p.谋略)) ? p.谋略 : 0;
@@ -818,7 +838,7 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatModule extends FSM_Stat
      */
     private static function _filterActiveThreat(u:Object):Boolean {
         if (u == null) return false;
-        return (u.射击中 == true || u.状态 == "技能" || u.状态 == "战技");
+        return (AIEnvironment.isShooting(u) || u.状态 == "技能" || u.状态 == "战技");
     }
 
     private function _switchTarget(newTarget):Void {
@@ -846,9 +866,9 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatModule extends FSM_Stat
             _lastProgress = frame;
         }
         var blocked:Boolean = t.hp <= t.hp满血值 * 0.25 && frame - _lastProgress >= 32 && data.absdiff_x >= 230;
-        var list:Array = TargetCacheManager.getCachedEnemy(self, 1);
+        var list:Array = AIEnvironment.localOpponents(self, 16, 425, 50, 0);
         if (list.length < 2) return false;
-        var n:Number = Math.min(16, list.length);
+        var n:Number = list.length;
         var guardCount:Number = 0;
         var closeCount:Number = 0;
         var nearest:MovieClip = null;
@@ -923,7 +943,7 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatModule extends FSM_Stat
     // 只处理已经起手的同线敌人。把逼近、闪出纵深和下一次进攻放在同一次移动里。
     private function _crossLine(self:MovieClip, frame:Number):Boolean {
         if (self.是否为敌人 || !AIEnvironment.isAutonomousMercenary(self)) return false;
-        var focus:String = AIEnvironment.getFocusTarget();
+        var focus:String = AIEnvironment.getFocusTarget(self);
         if (focus && focus != "无") {
             _laneSource = null;
             _laneIdentity = null;
@@ -931,7 +951,7 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatModule extends FSM_Stat
         }
         var mode:String = self.攻击模式;
         if (data.standby || self.浮空
-                || self.刚体 || self.man.刚体标签 || self.man.换弹标签 || self.射击中
+                || self.刚体 || self.man.刚体标签 || self.man.换弹标签 || data.shooting
                 || (self.状态 != mode + "站立" && self.状态 != mode + "行走" && self.状态 != mode + "跑")
                 || self.hp <= 0 || data.target == null || data.target.hp <= 0
                 || data.target._parent !== self._parent || Math.abs(data.y - data.z) > 1) {
@@ -953,8 +973,8 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatModule extends FSM_Stat
             _laneSource = null;
             if (frame < _laneNext || frame < _laneRest) return false;
             _laneNext = frame + 6;
-            var options:Array = TargetCacheManager.getCachedEnemy(self, 1);
-            var n:Number = Math.min(options.length, 12);
+            var options:Array = AIEnvironment.localOpponents(self, 12, 660, 29, 0);
+            var n:Number = options.length;
             var top:Number = 0;
             source = null;
             for (var j:Number = -1; j < n; ++j) {
@@ -1014,9 +1034,9 @@ class org.flashNight.arki.unit.UnitAI.behavior.HeroCombatModule extends FSM_Stat
 
     // 短连段结束才留出反打距离。后路被堵或需要执行集火时直接恢复常规决策。
     private function _burstExit(self:MovieClip, frame:Number):Boolean {
-        if (data.standby || self.浮空 || self.倒地 || self.射击中 || self.man.换弹标签
+        if (data.standby || self.浮空 || self.倒地 || data.shooting || self.man.换弹标签
                 || !(self.hp > 0) || !(data.target.hp > 0) || data.target._parent !== self._parent) return false;
-        var focus:String = AIEnvironment.getFocusTarget();
+        var focus:String = AIEnvironment.getFocusTarget(self);
         if (focus && focus != "无") return false;
         var dir:Number = data.arbiter.burstExitDirection(UnitAIData(data), frame);
         if (!(dir == 1 || dir == -1) || data.diff_x * dir >= 0

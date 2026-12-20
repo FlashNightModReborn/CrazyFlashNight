@@ -175,7 +175,19 @@ class org.flashNight.neur.Server.test.AgentHarnessServiceTest {
                 手枪2:{name:"钛合金P90",value:{shot:-1,ammoState:{chamber:1,ghost:0,reward:0}}}, 手枪2弹匣容量:50,
                 __titaniumType61Status:{state:"ONLINE_FULL",capacity:1250,maximum:1250,
                     ammoSynthesized:2,ammoMpSpent:750,baseMpEarned:6,mpSpent:750,healed:0,charged:0}};
+            fixture.长枪 = {name:"XL2 死亡激光枪", value:{shot:3, xl2DeathRayMode:true}};
+            fixture.长枪弹匣容量 = 100;
+            fixture._parent = {__sam4DeathRayVisual:{__sam4RayState:{pool:[
+                {used:true, len:100, mc:{_visible:true, _alpha:85}},
+                {used:true, len:100, mc:{_visible:false, _alpha:85}},
+                {used:false, len:100, mc:{_visible:true, _alpha:85}}]}}};
             var projection:Object=AgentHarnessService.projectCombatResources(fixture);
+            check(projection.longGun.rayMode && projection.longGun.shot==3 && projection.longGun.capacity==100
+                && projection.visibleBeams==1,"only live visible ray records and observed long-gun state");
+            projection.longGun.shot = 0;
+            check(fixture.长枪.value.shot==3 && fixture.长枪.value.ammoState==undefined,
+                "reading the long gun never migrates or aliases ammo");
+            check(AgentHarnessService.projectCombatResources({}).longGun==null,"no phantom long gun");
             check(projection.weapons.length==2 && projection.weapons[0].shot==2 && projection.weapons[0].capacity==5,"combat snapshot preserves ordinary ammo fields");
             check(projection.weapons[1].shot==-1 && projection.weapons[1].chamber==1,"combat snapshot preserves legal negative shot and chamber");
             check(projection.titanium.ammoSynthesized==2 && projection.titanium.ammoMpSpent==750,"combat snapshot exposes existing authoritative synthesis counters");

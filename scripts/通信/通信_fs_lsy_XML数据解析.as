@@ -24,8 +24,13 @@ _root.解析并设置奖励品配置 = function(奖励品配置:Array)
 		var 奖励:Object = 奖励品配置[i];
 		var 奖励名称:String = 奖励.Name;
 		var 出现概率:Number = 奖励.AcquisitionProbability;
-		var 最大数量:Number = 奖励.QuantityMax;// 将奖励添加到数组中
-		奖励品.push([奖励名称, 出现概率, 最大数量]);
+		var 最大数量:Number = 奖励.QuantityMax;
+		var 最小子图:Number = 奖励.MinSubStage != null ? Number(奖励.MinSubStage) : NaN;
+		if ((最小子图 - 最小子图) == 0 && 最小子图 > 0) {
+			奖励品.push([奖励名称, 出现概率, 最大数量, Math.floor(最小子图)]);
+		} else {
+			奖励品.push([奖励名称, 出现概率, 最大数量]);
+		}
 	}// 检查奖励品数组是否为空，如果不为空，则返回数组
 	if (奖励品.length == 1 and 奖励品[0][0] == undefined)
 	{

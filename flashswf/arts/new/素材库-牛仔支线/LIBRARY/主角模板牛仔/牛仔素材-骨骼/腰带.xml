@@ -1,4 +1,4 @@
-<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="主角模板牛仔/牛仔素材-骨骼/腰带" itemID="6b20660d-00000338" lastModified="1797285389">
+<DOMSymbolItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://ns.adobe.com/xfl/2008/" name="主角模板牛仔/牛仔素材-骨骼/腰带" itemID="6b20660d-00000338" symbolType="graphic" lastModified="1797285389">
   <timeline>
     <DOMTimeline name="腰带">
       <layers>
@@ -44,7 +44,7 @@
                     </StrokeStyle>
                   </strokes>
                   <edges>
-                    <Edge fillStyle0="1" fillStyle1="2" strokeStyle="1" edges="!42 -14[24 -12 21 -28!21 -28|19 -33!19 -33[17 -53 41 -53!41 -53[59 -53 61 -34!61 -34|61 -33!61 -33[63 -15 42 -14"/>
+                    <Edge fillStyle0="1" fillStyle1="2" strokeStyle="1" edges="!19 -33[17 -53 41 -53!41 -53[59 -53 61 -34!61 -34|61 -33!61 -33[63 -15 42 -14!42 -14[24 -12 21 -28!21 -28|19 -33"/>
                     <Edge fillStyle1="1" strokeStyle="1" edges="!9 -86|78 -83"/>
                     <Edge fillStyle1="3" strokeStyle="1" edges="!78 -83[197 -80 292 -88"/>
                     <Edge fillStyle1="1" strokeStyle="1" edges="!292 -88[416 -100 502 -130!502 -130[520 -81 521 -47!521 -47|536 2!536 2|552 36!552 36[571 73 598 105!598 105|629 138!629 138|649 132!649 132[670 125 679 178!679 178|684 374!684 374|644 444!644 444|608 658!608 658|559 703"/>
@@ -117,7 +117,7 @@
                     <Edge fillStyle0="3" strokeStyle="1" edges="!66 14|285 16"/>
                     <Edge fillStyle0="1" fillStyle1="3" edges="!396 83|428 166"/>
                     <Edge fillStyle0="3" fillStyle1="1" edges="!4 9|9 -86"/>
-                    <Edge fillStyle0="1" fillStyle1="2" strokeStyle="1" edges="!-388 -111|-381 -112!-381 -112[-372 -112 -368 -105!-368 -105|-366 -96!-366 -96[-366 -86 -376 -86!-376 -86|-377 -86!-377 -86[-396 -86 -396 -100!-396 -100|-395 -106!-395 -106|-388 -111"/>
+                    <Edge fillStyle0="1" fillStyle1="2" strokeStyle="1" edges="!-368 -105|-366 -96!-366 -96[-366 -86 -376 -86!-376 -86|-377 -86!-377 -86[-396 -86 -396 -100!-396 -100|-395 -106!-395 -106|-388 -111!-388 -111|-381 -112!-381 -112[-372 -112 -368 -105"/>
                     <Edge fillStyle0="3" fillStyle1="1" edges="!-324 -33|-305 -114"/>
                     <Edge fillStyle0="3" strokeStyle="1" edges="!-364 -49|-324 -33"/>
                     <Edge fillStyle0="3" fillStyle1="1" edges="!-341 -123|-364 -49"/>

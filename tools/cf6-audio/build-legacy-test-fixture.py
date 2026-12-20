@@ -15,7 +15,8 @@ def literal(x):
     return str(x)
 batches=[];inputs=set()
 config=json.loads((HERE/'legacy-assets.json').read_text('utf8'))
-for link in config['files'][0]['affectedLinkages']:
+death_sound=next(r for r in config['files'] if Path(r['target']).name=='soundheadexplode.wav')
+for link in death_sound['affectedLinkages']:
     asset=assets[link];swf=ROOT/asset.get('swf');folder=swf.with_suffix('')/'LIBRARY'
     root_path=folder/(asset.get('symbolName')+'.xml');root=E.parse(str(root_path));records=[]
     labels={int(f.get('index')):f.get('name') for f in root.findall('.//x:DOMFrame[@labelType="name"]',NS)}
@@ -48,7 +49,12 @@ for cue in legacy_cues['cues']:
     inputs.update([ROOT/cue['path'],ROOT/'sounds/export/人物'/cue['sound']])
 batches.append({'owner':link,'swf':'../'+asset.get('swf'),'cases':records})
 inputs.update([swf,root_path,HERE/'legacy-cues.json',HERE/'restore-legacy-cues.py'])
-inputs.update([ROOT/config['files'][0]['target'],ROOT/config['files'][0]['source'],HERE/'legacy-assets.json'])
+inputs.add(HERE/'legacy-assets.json')
+for entry in config['files']:
+    inputs.update([ROOT/entry['target'],ROOT/entry['source']])
+    if 'sameAs' in entry:
+        assert (ROOT/entry['target']).read_bytes()==(ROOT/entry['sameAs']).read_bytes()
+        inputs.add(ROOT/entry['sameAs'])
 folder=ROOT/'scripts/test-runners/cf6-audio'
 content='_root.cf6AudioBatches='+literal(batches)+';\n'
 dest=folder/'LegacyAudioFixture.as';expected=b'\xef\xbb\xbf'+content.encode('utf8')

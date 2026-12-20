@@ -75,6 +75,7 @@ _root.兵器攻击路由.主角普攻连招开始 = function(unit:MovieClip):Voi
     if (unit.兵种 !== "主角-男") {
         return;
     }
+    org.flashNight.arki.unit.Action.Skill.ComboExecution.resetChainCommands(unit);
 
     var actionName:String = _root.兵器攻击路由.获取普攻连招首帧标签(unit);
     unit.兵器攻击名 = actionName;
@@ -100,6 +101,7 @@ _root.兵器攻击路由.主角普攻连招开始 = function(unit:MovieClip):Voi
  */
 _root.兵器攻击路由.兵器攻击标签跳转 = function(unit:MovieClip, actionName:String, fromCommand:Boolean):Void {
     if (!org.flashNight.arki.unit.Action.Skill.ComboExecution.canRelease(unit)) return;
+    if (fromCommand === true && !org.flashNight.arki.unit.Action.Skill.ComboExecution.canEnterChainCommand(unit, actionName)) return;
     if (org.flashNight.arki.unit.Action.Huofeng.HuofengRules.profileActive(unit)) {
         if (!org.flashNight.arki.unit.Action.Huofeng.HuofengInput.allowedPassive(actionName)) return;
         unit.__huofeng.cancelAction(false);
@@ -175,6 +177,7 @@ _root.兵器攻击路由.载入后跳转兵器攻击容器 = function(container:
     RoutingIntent.bindContainerEndState(man, unit, RoutingIntent.SMALL_END_WEAPON);
 
     org.flashNight.arki.unit.Action.Skill.ComboExecution.recordPassive(unit, actionName, fromCommand);
+    org.flashNight.arki.unit.Action.Skill.ComboExecution.recordChainCommand(unit, actionName, fromCommand);
     man.gotoAndPlay(actionName);
     return man;
 };

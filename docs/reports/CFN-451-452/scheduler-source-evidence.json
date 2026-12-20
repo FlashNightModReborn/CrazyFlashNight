@@ -1,0 +1,83 @@
+{
+  "schema": "cfn-451-452.wave-wheel-source.v1",
+  "evidenceKind": "production-source-in-node",
+  "nativeCompiled": false,
+  "nativeExecuted": false,
+  "baselineRef": "0f9229fa13f1777dd849354b5f804e9a22e7989d",
+  "cases": [
+    {
+      "name": "baseline production LIFO reproduces deterministic enemy starvation",
+      "passed": true
+    },
+    {
+      "name": "unblocked quick sequence matches baseline production bodies byte for byte at the port",
+      "passed": true
+    },
+    {
+      "name": "all 58 native companion assertions execute against actual wheel source in Node",
+      "passed": true
+    },
+    {
+      "name": "five-hundred permanently full entries remain bounded for ten thousand effective frames",
+      "passed": true
+    },
+    {
+      "name": "all blocked tasks observe a finite FIFO retry bound even under new quick arrivals",
+      "passed": true
+    },
+    {
+      "name": "retry interrupted by a new pause retains ready status instead of restarting backoff",
+      "passed": true
+    },
+    {
+      "name": "slot and long-slot invalidation cannot reinsert stale wrappers after same-stack reinitialization",
+      "passed": true
+    },
+    {
+      "name": "zero-interval task with an authored delay keeps its legacy one-slot repeat cadence",
+      "passed": true
+    },
+    {
+      "name": "no live scene rejects all three scheduling substeps without advancing clocks",
+      "passed": true
+    }
+  ],
+  "baselineCounterexample": {
+    "frames": 60,
+    "spawnAttempts": 300,
+    "enemyAdmissions": 0,
+    "blockedQuantity": 8,
+    "blockedOrdinal": 0,
+    "source": {
+      "path": "scripts/类定义/org/flashNight/arki/scene/WaveSpawnWheel.as",
+      "sha256": "ed871212f7a826d1b5bc257f17be8d8364a22081325ac84358e22ba0332f951a",
+      "methods": 18
+    }
+  },
+  "nativeCompanionSourceAssertions": 58,
+  "sources": [
+    {
+      "path": "scripts/类定义/org/flashNight/arki/scene/WaveSpawnWheel.as",
+      "sha256": "c0322343919be28344b222e32e31e0ad3581b42e135f97f65f945bcb1db2d8cc",
+      "methods": 22
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/scene/WaveSpawnWheelLivenessTest.as",
+      "sha256": "1a3dad86377a20895cb693ad04099b5550127a33a9f5a15362be1e175d982809",
+      "methods": 15
+    }
+  ],
+  "fullCapacityPressure": {
+    "effectiveFrames": 10000,
+    "entries": 500,
+    "totalAttempts": 50000,
+    "maxFrameAttempts": 5,
+    "remainingQuantityPerEntry": 3,
+    "ordinalPerEntry": 0,
+    "retryNodes": 500,
+    "ordinarySlotsUsed": 0,
+    "longSlotsUsed": 0
+  },
+  "nodeCasesPassed": 9,
+  "nodeCasesFailed": 0
+}

@@ -1359,6 +1359,12 @@ class org.flashNight.arki.task.TaskPanelService {
         return (arr == undefined || arr == null) ? [] : arr;
     }
 
+    private static function resolveOptionalText(raw):String {
+        if (raw == undefined || raw == null || raw === "") return "";
+        var text = TaskUtil.getTaskText(String(raw));
+        return (text == undefined || text == null) ? "" : String(text);
+    }
+
     // ── dungeonDetail（只读）：单副本详情 + 运行态门控可视化 ──
     public static function handleDungeonDetail(params:Object):Void {
         var callId = params.callId;
@@ -1370,8 +1376,30 @@ class org.flashNight.arki.task.TaskPanelService {
         var stageName:String = dungeonStageName(taskData);
         var stageInfo:Object = (stageName != "") ? _root.StageInfoDict[stageName] : undefined;
 
-        var hasChallenge:Boolean = (taskData.challenge != undefined && taskData.challenge != null);
-        var challengeLimits:Array = (hasChallenge && (taskData.challenge.limitations instanceof Array)) ? taskData.challenge.limitations : [];
+        var rawTiers:Array = TaskUtil.getChallengeTiers(taskData);
+        var usesArray:Boolean = (taskData.challenges instanceof Array && taskData.challenges.length > 0);
+        var challenges:Array = [];
+        for (var ti:Number = 0; ti < rawTiers.length; ti++) {
+            var tier:Object = rawTiers[ti];
+            if (tier == undefined || tier == null || typeof tier != "object") continue;
+            var tierId:String = (usesArray && typeof tier.id == "string" && tier.id != "")
+                ? String(tier.id) : "challenge";
+            var tierStage:String = TaskUtil.getChallengeTierStage(taskData, tier);
+            var tierStageInfo:Object = (tierStage != "") ? _root.StageInfoDict[tierStage] : undefined;
+            challenges.push({
+                id: tierId,
+                label: resolveOptionalText(tier.label),
+                subtitle: resolveOptionalText(tier.subtitle),
+                stageName: tierStage,
+                stageFound: (tierStageInfo != undefined),
+                difficulty: (tier.difficulty != undefined && tier.difficulty != null) ? String(tier.difficulty) : "",
+                limits: (tier.limitations instanceof Array) ? tier.limitations : [],
+                recommendedLevel: (tier.recommended_level != undefined && tier.recommended_level != null) ? String(tier.recommended_level) : "",
+                description: resolveOptionalText(tier.description)
+            });
+        }
+        var hasChallenge:Boolean = (challenges.length > 0);
+        var challengeLimits:Array = hasChallenge ? challenges[0].limits : [];
 
         var deposit:Number = taskData.deposit > 0 ? Number(taskData.deposit) : 0;
         var kDeposit:Number = taskData.Kdeposit > 0 ? Number(taskData.Kdeposit) : 0;
@@ -1386,6 +1414,8 @@ class org.flashNight.arki.task.TaskPanelService {
                 stageName: stageName,
                 stageDifficulty: dungeonStageDifficulty(taskData),
                 stageFound: (stageInfo != undefined),
+                normalLabel: resolveOptionalText(taskData.normal_label),
+                normalSubtitle: resolveOptionalText(taskData.normal_subtitle),
                 // 展示字段（让 web 副本视图单次 dungeonDetail 自洽，不依赖静态 catalog）
                 title: String(TaskUtil.getTaskText(taskData.title)),
                 description: String(TaskUtil.getTaskText(taskData.description)),
@@ -1393,7 +1423,8 @@ class org.flashNight.arki.task.TaskPanelService {
                 rewards: parseItemStacks(taskData.rewards, undefined),
                 imageurl: (taskData.imageurl != undefined ? String(taskData.imageurl) : ""),
                 hasChallenge: hasChallenge,
-                challengeDifficulty: hasChallenge ? String(taskData.challenge.difficulty) : "",
+                challengeDifficulty: hasChallenge ? String(challenges[0].difficulty) : "",
+                challenges: challenges,
                 normalLimits: (stageInfo != undefined) ? limitationArray(stageInfo.Limitation) : [],
                 challengeLimits: challengeLimits,
                 limitLevel: (stageInfo != undefined && stageInfo.LimitLevel != undefined) ? String(stageInfo.LimitLevel) : "",
@@ -1474,15 +1505,30 @@ class org.flashNight.arki.task.TaskPanelService {
             sendResponse({ task: "task_response", callId: callId, success: false, error: "not_dungeon_task" });
             return;
         }
-        var mode:String = (params.mode == "challenge") ? "challenge" : "normal";
-        var hasChallenge:Boolean = (taskData.challenge != undefined && taskData.challenge != null);
-        if (mode == "challenge" && !hasChallenge) {
-            sendResponse({ task: "task_response", callId: callId, success: false, error: "no_challenge" });
+        var rawMode = params.mode;
+        var mode:String;
+        if (rawMode == undefined || rawMode == null || rawMode === "") {
+            mode = "normal";
+        } else if (typeof rawMode == "string") {
+            mode = String(rawMode);
+        } else {
+            sendResponse({ task: "task_response", callId: callId, success: false, error: "invalid_mode" });
             return;
+        }
+        var tier:Object = null;
+        if (mode != "normal") {
+            var hasAnyChallenge:Boolean = (TaskUtil.getChallengeTiers(taskData).length > 0);
+            tier = TaskUtil.resolveChallengeTier(taskData, mode);
+            if (tier == null) {
+                sendResponse({ task: "task_response", callId: callId, success: false,
+                    error: (mode == "challenge" || !hasAnyChallenge) ? "no_challenge" : "invalid_mode" });
+                return;
+            }
         }
 
         // 关卡存在性（在任何状态写入前校验，避免扣费后进图失败）
-        var stageName:String = dungeonStageName(taskData);
+        var stageName:String = (mode != "normal")
+            ? TaskUtil.getChallengeTierStage(taskData, tier) : dungeonStageName(taskData);
         var stageInfo:Object = stageName != "" ? _root.StageInfoDict[stageName] : undefined;
         var resolvedStageName:String = stageInfo != undefined
             ? String(stageInfo.Name || "") : "";
@@ -1499,8 +1545,8 @@ class org.flashNight.arki.task.TaskPanelService {
         var kDeposit:Number = taskData.Kdeposit > 0 ? Number(taskData.Kdeposit) : 0;
         var restrictedLevel:Number = taskData.restricted_level > 0 ? Number(taskData.restricted_level) : 1;
 
-        var enterDifficulty:String = (mode == "challenge")
-            ? String(taskData.challenge.difficulty) : dungeonStageDifficulty(taskData);
+        var enterDifficulty:String = (mode != "normal")
+            ? String(tier.difficulty || "") : dungeonStageDifficulty(taskData);
         var startToken:String =
             org.flashNight.arki.scene.StageRunSession.reserveStageStart(
                 "dungeon_task", resolvedStageName, enterDifficulty);
@@ -1510,8 +1556,8 @@ class org.flashNight.arki.task.TaskPanelService {
             return;
         }
 
-        var extraLimitations:Array = (mode == "challenge" && (taskData.challenge.limitations instanceof Array))
-            ? taskData.challenge.limitations
+        var extraLimitations:Array = (mode != "normal" && (tier.limitations instanceof Array))
+            ? tier.limitations
             : [];
         var dungeonCommitSnapshot:Object = null;
         // XML + TimePool 成功后再复核任务/资产权威；迟到失败零扣费、
@@ -1532,10 +1578,13 @@ class org.flashNight.arki.task.TaskPanelService {
                 if (!isDungeonTask(currentTask)) {
                     return {success:false, error:"task_state_changed"};
                 }
-                var currentHasChallenge:Boolean = currentTask.challenge != undefined
-                    && currentTask.challenge != null;
-                var currentDifficulty:String = mode == "challenge" && currentHasChallenge
-                    ? String(currentTask.challenge.difficulty)
+                var currentTier:Object = (mode != "normal")
+                    ? TaskUtil.resolveChallengeTier(currentTask, mode) : null;
+                var currentStageName:String = (mode != "normal")
+                    ? (currentTier != null ? TaskUtil.getChallengeTierStage(currentTask, currentTier) : "")
+                    : dungeonStageName(currentTask);
+                var currentDifficulty:String = (mode != "normal")
+                    ? (currentTier != null ? String(currentTier.difficulty || "") : "")
                     : dungeonStageDifficulty(currentTask);
                 var currentDeposit:Number = currentTask.deposit > 0
                     ? Number(currentTask.deposit) : 0;
@@ -1544,8 +1593,8 @@ class org.flashNight.arki.task.TaskPanelService {
                 var currentRestricted:Number = currentTask.restricted_level > 0
                     ? Number(currentTask.restricted_level) : 1;
                 var currentStage:Object = _root.StageInfoDict[stageName];
-                if ((mode == "challenge" && !currentHasChallenge)
-                        || dungeonStageName(currentTask) != stageName
+                if ((mode != "normal" && currentTier == null)
+                        || currentStageName != stageName
                         || currentDifficulty != enterDifficulty
                         || currentDeposit != deposit || currentKDeposit != kDeposit
                         || currentRestricted != restrictedLevel

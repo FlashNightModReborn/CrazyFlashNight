@@ -42,6 +42,8 @@ namespace CF7Launcher.Save
         // Repairable 时携带的 wire 报告: { totalFffd, byLayer:{L0,L1,L2,L3}, items:[{path,broken,layer,kind,spot}] }.
         // 用于 BootstrapPanel 修复卡片初始展示; 卡片打开后会再发 cmd=repair_detect 拉一次完整 plan (含候选).
         public JObject CorruptionReport;
+        // 握手确认兼容前推迟写 JSON shadow 副本；仅在握手通过后由 GameLaunchFlow 提交。
+        internal bool DeferredShadowSeed;
 
         public static SolResolveResult NewSnapshot(JObject snap, string source)
         {
@@ -130,7 +132,7 @@ namespace CF7Launcher.Save
             _shadowWriter = shadowWriter;
         }
 
-        public SolResolveResult Resolve(string slot, string swfPath)
+        public SolResolveResult Resolve(string slot, string swfPath, bool seedShadow = true)
         {
             // 1. Launcher tombstone → deleted (short-circuit)
             if (_archive.IsTombstoned(slot))
@@ -232,7 +234,7 @@ namespace CF7Launcher.Save
                             return NewSnapshotResult(slot, shadow, "json_shadow");
                         }
                     }
-                    return NewSnapshotResult(slot, mydata, "sol");
+                    return NewSnapshotResult(slot, mydata, "sol", seedShadow);
                 }
 
                 // SOL 不可信(dual-write 错位 或 结构非法)→ shadow 新鲜度检查 → NewCorrupt
@@ -255,7 +257,7 @@ namespace CF7Launcher.Save
                 SaveMigrator.Migrate_2_7_to_3_0(mydata, soData);
                 SaveMigrator.MergeTopLevelKeys(mydata, soData);
                 if (SaveMigrator.ValidateResolvedSnapshot(mydata))
-                    return NewSnapshotResult(slot, mydata, "sol");
+                    return NewSnapshotResult(slot, mydata, "sol", seedShadow);
                 LogManager.Log("[SolResolver] v2.7 C# migration failed — DeferToFlash");
                 return SolResolveResult.NewDeferToFlash();
             }
@@ -325,34 +327,60 @@ namespace CF7Launcher.Save
             return SaveMigrator.ValidateResolvedSnapshot(mydata);
         }
 
-        private SolResolveResult NewSnapshotResult(string slot, JObject snapshot, string source)
+        internal void CommitDeferredShadowSeed(string slot, SolResolveResult resolved)
         {
+            if (resolved == null || !resolved.DeferredShadowSeed || resolved.Snapshot == null
+                || !string.Equals(resolved.Source, "sol", StringComparison.Ordinal))
+            {
+                return;
+            }
+            resolved.DeferredShadowSeed = false;
+            SeedSolShadow(slot, resolved.Snapshot);
+        }
+
+        private void SeedSolShadow(string slot, JObject snapshot)
+        {
+            string targetPath = null;
+            string error = null;
+            bool seeded = false;
+
+            if (_shadowWriter != null)
+            {
+                try
+                {
+                    seeded = _shadowWriter.TrySeedShadowSync(slot, snapshot, out targetPath, out error);
+                }
+                catch (Exception ex)
+                {
+                    error = ex.GetType().Name + ": " + ex.Message;
+                }
+            }
+            else
+            {
+                error = "no_shadow_writer";
+            }
+
+            LogManager.Log("[SolResolver] snapshot source=sol slot=" + slot
+                + " seedAuthority=" + seeded
+                + " target=" + (targetPath ?? "n/a")
+                + (error != null ? " error=" + error : string.Empty));
+        }
+
+        private SolResolveResult NewSnapshotResult(string slot, JObject snapshot, string source, bool seedShadow = true)
+        {
+            bool deferredSeed = false;
             if (string.Equals(source, "sol", StringComparison.Ordinal))
             {
-                string targetPath = null;
-                string error = null;
-                bool seeded = false;
-
-                if (_shadowWriter != null)
+                if (seedShadow)
                 {
-                    try
-                    {
-                        seeded = _shadowWriter.TrySeedShadowSync(slot, snapshot, out targetPath, out error);
-                    }
-                    catch (Exception ex)
-                    {
-                        error = ex.GetType().Name + ": " + ex.Message;
-                    }
+                    SeedSolShadow(slot, snapshot);
                 }
                 else
                 {
-                    error = "no_shadow_writer";
+                    deferredSeed = true;
+                    LogManager.Log("[SolResolver] snapshot source=sol slot=" + slot
+                        + " seedAuthority=deferred_until_handshake");
                 }
-
-                LogManager.Log("[SolResolver] snapshot source=sol slot=" + slot
-                    + " seedAuthority=" + seeded
-                    + " target=" + (targetPath ?? "n/a")
-                    + (error != null ? " error=" + error : string.Empty));
             }
             else
             {
@@ -377,7 +405,9 @@ namespace CF7Launcher.Save
                         + " source=" + source
                         + " fffd=" + scan.Total
                         + " byLayer=L0:" + scan.L0 + ",L1:" + scan.L1 + ",L2:" + scan.L2 + ",L3:" + scan.L3);
-                    return SolResolveResult.NewRepairable(snapshot, source, report);
+                    var repairable = SolResolveResult.NewRepairable(snapshot, source, report);
+                    repairable.DeferredShadowSeed = deferredSeed;
+                    return repairable;
                 }
             }
             catch (Exception ex)
@@ -387,7 +417,9 @@ namespace CF7Launcher.Save
                     + " ex=" + ex.GetType().Name + ": " + ex.Message);
             }
 
-            return SolResolveResult.NewSnapshot(snapshot, source);
+            var result = SolResolveResult.NewSnapshot(snapshot, source);
+            result.DeferredShadowSeed = deferredSeed;
+            return result;
         }
 
         /// <summary>

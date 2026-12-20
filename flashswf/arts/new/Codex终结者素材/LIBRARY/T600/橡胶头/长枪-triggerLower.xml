@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DOMSymbolItem xmlns="http://ns.adobe.com/xfl/2008/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" name="T600/橡胶头/长枪-triggerLower" itemID="6cfd0600-2f93c1e7">
+  <timeline>
+    <DOMTimeline name="长枪-triggerLower">
+      <layers>
+        <DOMLayer name="分件" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728">
+              <elements><DOMSymbolInstance libraryItemName="T600/纯钢骨/纯钢骨-s006" symbolType="graphic" loop="loop">
+                  <matrix>
+                    <Matrix a="0.153945922851563" b="0.343185424804688" c="-0.343185424804688" d="0.153945922851563" tx="96" ty="59.8"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+      </layers>
+    </DOMTimeline>
+  </timeline>
+</DOMSymbolItem>

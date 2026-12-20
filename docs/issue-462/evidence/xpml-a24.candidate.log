@@ -1,0 +1,66 @@
+PASS XPML production descriptor + fractional effective-frame cadence + snapshot/muzzle/target
+PASS XPML standard movement pose hook and mid-dispatch pause preserve authority
+PASS XPML inventory/MP/mercenary/capacity contracts
+PASS XPML cancellation matrix and stale callback/scene identity
+PASS XPML scheduler rejection/throw and post-commit fault retirement
+PASS XPML two units, repeated frame and large jump have no global lock/no flood
+PASS Sam4Weapons native TestLoader suite source replay (not native execution)
+PASS A24 real XML -> dressup -> slot projection -> bullet inheritance, plugin merge once
+PASS A24 execute strict threshold, shield power, MISS and chain-hit authority
+PASS A24 native TestLoader suite source replay (not native execution)
+{
+  "suite": "issue462-xpml-a24",
+  "assertions": 116,
+  "observations": [
+    {
+      "test": "XPML production descriptor + fractional effective-frame cadence + snapshot/muzzle/target",
+      "status": "pass"
+    },
+    {
+      "test": "XPML standard movement pose hook and mid-dispatch pause preserve authority",
+      "status": "pass"
+    },
+    {
+      "test": "XPML inventory/MP/mercenary/capacity contracts",
+      "status": "pass"
+    },
+    {
+      "test": "XPML cancellation matrix and stale callback/scene identity",
+      "status": "pass"
+    },
+    {
+      "test": "XPML scheduler rejection/throw and post-commit fault retirement",
+      "status": "pass"
+    },
+    {
+      "test": "XPML two units, repeated frame and large jump have no global lock/no flood",
+      "status": "pass"
+    },
+    {
+      "sourceSuite": "Sam4WeaponsTest",
+      "trace": "--- Sam4WeaponsTest: 115/115 passed, 0 failed ---",
+      "nativeExecuted": false
+    },
+    {
+      "test": "Sam4Weapons native TestLoader suite source replay (not native execution)",
+      "status": "pass"
+    },
+    {
+      "test": "A24 real XML -> dressup -> slot projection -> bullet inheritance, plugin merge once",
+      "status": "pass"
+    },
+    {
+      "test": "A24 execute strict threshold, shield power, MISS and chain-hit authority",
+      "status": "pass"
+    },
+    {
+      "sourceSuite": "Sam4A24Test",
+      "trace": "--- Sam4A24Test: 13/13 passed, 0 failed ---",
+      "nativeExecuted": false
+    },
+    {
+      "test": "A24 native TestLoader suite source replay (not native execution)",
+      "status": "pass"
+    }
+  ]
+}

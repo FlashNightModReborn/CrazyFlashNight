@@ -1,0 +1,38 @@
+{
+  "schema": "cfn488.source-binding.v1",
+  "reason": "Git CLI had no write credential. GitHub connector created commits with different metadata; every uploaded blob and both trees were verified against the tested local Git objects.",
+  "testedLocalCommit": "cf81cec577f402e70c47cddb084e28ff1ffd6a87",
+  "testedTree": "e20b9578af976dc427e8b1041e0c33accec3fdd7",
+  "remoteCodeCommit": "57896142420aa88c9cb3acb580a0eb3c6533acb9",
+  "remoteCodeTree": "e20b9578af976dc427e8b1041e0c33accec3fdd7",
+  "inputFingerprintSha256": "f79c2d93a3931dae1f766714a5ab420a796839374f0f6b359a4bb1eacae2b618",
+  "mappings": [
+    {
+      "localCommit": "290ace33606695784a84af230ab6186d695773f9",
+      "remoteCommit": "0ad1316ea037f10aa01c44f2f3121b90c9bb1aef",
+      "tree": "c9faf1052076b4665f6dba4802c40b6badc9af09"
+    },
+    {
+      "localCommit": "3b72c29aa64d36514262c640d0b682c86ba029ed",
+      "remoteCommit": "a59ef07c48a8f5a16636599ec7d38f96a94fa6f4",
+      "tree": "10db7b5be84bbcb3e673f3fc13eeb5ca38f5c6cb"
+    },
+    {
+      "localCommit": "cf81cec577f402e70c47cddb084e28ff1ffd6a87",
+      "remoteCommit": "57896142420aa88c9cb3acb580a0eb3c6533acb9",
+      "tree": "e20b9578af976dc427e8b1041e0c33accec3fdd7",
+      "reason": "Two missing C# using directives exposed by the first Windows CI compile; complete cloud source runner rerun after the fix."
+    }
+  ],
+  "followingCommitScope": "Evidence and documentation under docs/reports/CFN-488 only; exact inputFiles hashes remain unchanged.",
+  "firstPullRequestHead": "29dade8208e32bb55eaa071a2e9b1315a05fb1b1",
+  "firstCiSummary": {
+    "checks": 12,
+    "success": 10,
+    "failure": 2,
+    "failures": {
+      "windows-host": "SettingsTask missing System.Linq and CF7Launcher.Save; fixed in this tested source tree, next CI must confirm compilation and tests.",
+      "ownership": "Tracked asLoaderShared.swf lacks new PlayerGrowthRules; authorized CS6 three-module rebuild required, not a baseline failure or waived check."
+    }
+  }
+}

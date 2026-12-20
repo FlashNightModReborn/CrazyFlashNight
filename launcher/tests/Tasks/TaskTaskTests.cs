@@ -604,6 +604,28 @@ namespace CF7Launcher.Tests.Tasks
         }
 
         [Fact]
+        public void OwnsStageAdmission_PreservesExactDungeonModeAndRejectsMismatch()
+        {
+            string sent = null;
+            using var task = new TaskTask(() => true, payload => sent = payload);
+
+            task.HandleWebRequest("dungeonEnter", JObject.Parse("{\"callId\":\"m1\",\"taskId\":20051,\"mode\":\"ew_full\"}"));
+            int fid1 = (int)JObject.Parse(sent.TrimEnd('\0'))["callId"];
+            Assert.True(task.OwnsStageAdmission(fid1, "dungeon_task", JObject.Parse("{\"taskId\":\"20051\",\"mode\":\"ew_full\"}")));
+            Assert.False(task.OwnsStageAdmission(fid1, "dungeon_task", JObject.Parse("{\"taskId\":\"20051\",\"mode\":\"normal\"}")));
+            Assert.False(task.OwnsStageAdmission(fid1, "dungeon_task", JObject.Parse("{\"taskId\":\"20051\",\"mode\":\"ew_king\"}")));
+
+            task.HandleWebRequest("dungeonEnter", JObject.Parse("{\"callId\":\"m2\",\"taskId\":20051}"));
+            int fid2 = (int)JObject.Parse(sent.TrimEnd('\0'))["callId"];
+            Assert.True(task.OwnsStageAdmission(fid2, "dungeon_task", JObject.Parse("{\"taskId\":\"20051\",\"mode\":\"normal\"}")));
+
+            task.HandleWebRequest("dungeonEnter", JObject.Parse("{\"callId\":\"m3\",\"taskId\":20051,\"mode\":123}"));
+            int fid3 = (int)JObject.Parse(sent.TrimEnd('\0'))["callId"];
+            Assert.False(task.OwnsStageAdmission(fid3, "dungeon_task", JObject.Parse("{\"taskId\":\"20051\",\"mode\":\"normal\"}")));
+            Assert.False(task.OwnsStageAdmission(fid3, "dungeon_task", JObject.Parse("{\"taskId\":\"20051\"}")));
+        }
+
+        [Fact]
         public void HandleWebRequest_DungeonEnter_WebSuppliedActionTask_CannotOverrideTrustedAction()
         {
             // 安全反向用例（经济写操作）：夹带 action/task 不得覆盖可信 action，防绕过门控触达任意 gameCommand。

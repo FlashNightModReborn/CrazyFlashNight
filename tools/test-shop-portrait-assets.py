@@ -309,6 +309,7 @@ def validate_provenance(active: list[str], entries: dict[str, dict[str, Any]]) -
             "sourceSwf": "flashswf/UI/对话框界面.swf",
             "sourceXfl": "flashswf/UI/对话框界面/LIBRARY/对话框肖像.xml",
             "linkage": "对话框肖像",
+            # 789e355a92 重发对话框界面后，对话框肖像恢复为 DefineSprite 981。
             "characterId": 981,
             "declaredFrameCount": 262,
             "xflFrameIndex": 256,

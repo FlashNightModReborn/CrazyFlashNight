@@ -1536,6 +1536,7 @@ class org.flashNight.arki.item.equipment.EquipmentTestSuite {
         result += testTierSystem_MaterialQuery();
         result += testTierSystem_DefaultEligibility();
         result += testTierSystem_DataApplication();
+        result += testTierSystem_PriceResolution();
 
         return result;
     }
@@ -1591,6 +1592,67 @@ class org.flashNight.arki.item.equipment.EquipmentTestSuite {
         );
 
         return passed ? "✓ 进阶数据应用测试通过\n" : "✗ 进阶数据应用测试失败\n";
+    }
+
+    private static function testTierSystem_PriceResolution():String {
+        var prevCfg:Object = EquipmentConfigManager.getFullConfig();
+        var prevIce:Object = ItemUtil.itemDataDict["墨冰战术涂料"];
+        var prevFree:Object = ItemUtil.itemDataDict["测试零增量材料"];
+        ItemUtil.itemDataDict["墨冰战术涂料"] = {name: "墨冰战术涂料", price: 150000};
+        ItemUtil.itemDataDict["测试零增量材料"] = {name: "测试零增量材料", price: 99999};
+
+        EquipmentConfigManager.loadConfig({
+            tierNameToKeyDict: {二阶: "data_2", 三阶: "data_3", 四阶: "data_4", 墨冰: "data_ice", 零增: "data_zero"},
+            tierToMaterialDict: {data_2: "二阶复合防御组件", data_3: "三阶复合防御组件", data_4: "四阶复合防御组件", data_ice: "墨冰战术涂料", data_zero: "测试零增量材料"},
+            tierPriceDeltaDict: {二阶: 26000, 三阶: 109000, 四阶: 329000, 零增: 0},
+            defaultTierDataDict: prevCfg.defaultTierDataDict,
+            rifleConversionProfiles: prevCfg.rifleConversionProfiles,
+            rifleConversionProjectiles: prevCfg.rifleConversionProjectiles
+        });
+
+        var fails:Array = [];
+        if (TierSystem.resolveTierPriceDelta("二阶", null) != 26000) fails.push("t2");
+        if (TierSystem.resolveTierPriceDelta("三阶", null) != 109000) fails.push("t3");
+        if (TierSystem.resolveTierPriceDelta("四阶", null) != 329000) fails.push("t4");
+        if (TierSystem.resolveTierPriceDelta("零增", null) != 0) fails.push("zero");
+        if (TierSystem.resolveTierPriceDelta("墨冰", null) != 150000) fails.push("ice");
+        if (TierSystem.resolveTierPriceDelta("未知阶", null) != 0) fails.push("unknown");
+        if (TierSystem.resolveTierPriceDelta("二阶", {tierNameToKeyDict: {二阶: "data_2"}}) != 0) fails.push("pure");
+        if (TierSystem.resolveEffectivePrice({price: 900}, "四阶", null) != 329900) fails.push("eff900");
+        if (TierSystem.resolveEffectivePrice({price: 0}, "二阶", null) != 26000) fails.push("eff0");
+        if (!isNaN(TierSystem.resolveEffectivePrice({price: "pirceless"}, "二阶", null))) fails.push("effPriceless");
+        if (!isNaN(TierSystem.resolveEffectivePrice({}, "二阶", null))) fails.push("effMissing");
+
+        var tiered:Object = {
+            price: 900,
+            data: {level: 1, defence: 20},
+            data_2: {level: 12, defence: 70, price: 123, priceDelta: 456}
+        };
+        TierSystem.applyTierData(tiered, "二阶", null);
+        if (tiered.price != 26900) fails.push("applyPrice");
+        if (tiered.data.price !== undefined || tiered.data.priceDelta !== undefined) fails.push("applyLeak");
+
+        var priceless:Object = {price: "pirceless", data: {level: 1}, data_2: {level: 12}};
+        TierSystem.applyTierData(priceless, "二阶", null);
+        if (priceless.price != "pirceless") fails.push("applyPriceless");
+
+        var cfg:Object = EquipmentConfigManager.getFullConfig();
+        var fastItem:Object = {name: "T_FAST", use: "上装装备", price: 900, data: {level: 1, defence: 20}, data_4: {level: 35, defence: 220}};
+        var fastOut:Object = EquipmentCalculator.calculatePure(fastItem, {level: 1, tier: "四阶", mods: []}, cfg, {});
+        if (fastOut == null || fastOut.price != 329900 || fastItem.price != 900) fails.push("fast");
+
+        ModRegistry.loadModData([
+            {name: "价改测试", use: "上装装备", stats: {flat: {defence: 10, price: 999999}, override: {price: 1}}}
+        ]);
+        var modReg:Object = {价改测试: ModRegistry.getModData("价改测试")};
+        var modOut:Object = EquipmentCalculator.calculatePure(fastItem, {level: 2, tier: "四阶", mods: ["价改测试"]}, cfg, modReg);
+        if (modOut == null || modOut.price != 329900 || !(modOut.data.defence > 220)) fails.push("mod");
+
+        if (prevIce === undefined) delete ItemUtil.itemDataDict["墨冰战术涂料"]; else ItemUtil.itemDataDict["墨冰战术涂料"] = prevIce;
+        if (prevFree === undefined) delete ItemUtil.itemDataDict["测试零增量材料"]; else ItemUtil.itemDataDict["测试零增量材料"] = prevFree;
+        EquipmentConfigManager.loadConfig(prevCfg);
+
+        return fails.length == 0 ? "✓ 进阶有效标价与隔离测试通过\n" : "✗ 进阶有效标价与隔离测试失败: " + fails.join(",") + "\n";
     }
 
     // ==================== EquipmentCalculator 测试 ====================

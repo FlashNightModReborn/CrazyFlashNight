@@ -1,0 +1,980 @@
+{
+  "schema": "cfn-464.delivery-cloud-summary.v1",
+  "started_utc": "2026-12-17T15:44:34.269926+00:00",
+  "finished_utc": "2026-12-17T15:45:12.301216+00:00",
+  "baseline": {
+    "commit": "090146ec153209ebb09f4f8e026ba5a710e90b82",
+    "tree": "879e636c748d3802fc55ea0617b6f785e0c62f7f"
+  },
+  "tested_code": {
+    "commit": "b43af14d253aac2d30068f6b345e355c53bd7b3b",
+    "tree": "1be06007fa18c221a21659fc407581b3e40757cd"
+  },
+  "status": "PASS",
+  "checks_count": 18,
+  "checks": [
+    {
+      "name": "asloader-projects",
+      "status": "PASS",
+      "exit_code": 0,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-X",
+        "utf8",
+        "-B",
+        "tools/build-asloader-modules.py",
+        "--check-projects"
+      ],
+      "seconds": 3.432,
+      "log": "logs/asloader-projects.log",
+      "log_sha256": "21929482b5e3d77dbc066712e27753a97d709e1af65381e864e3a79bd4fecdf9"
+    },
+    {
+      "name": "asloader-prepare-cache",
+      "status": "PASS",
+      "exit_code": 0,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-X",
+        "utf8",
+        "-B",
+        "tools/build-asloader-modules.py"
+      ],
+      "seconds": 4.162,
+      "log": "logs/asloader-prepare-cache.log",
+      "log_sha256": "85ed71a418ec4042f9985986d24d2fc6f425e3031e7f7163c08db8bac04db4c4"
+    },
+    {
+      "name": "spawn-audit-negatives",
+      "status": "PASS",
+      "exit_code": 0,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-X",
+        "utf8",
+        "-B",
+        "tools/test-stage-spawn-visibility.py"
+      ],
+      "seconds": 0.668,
+      "log": "logs/spawn-audit-negatives.log",
+      "log_sha256": "400fcc1ad64c10aa9187b7a88288f29434af71b07f2eab406d2def37d93196c4"
+    },
+    {
+      "name": "ally-capacity-data",
+      "status": "PASS",
+      "exit_code": 0,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-X",
+        "utf8",
+        "-B",
+        "tools/validate-stage-ally-capacity.py"
+      ],
+      "seconds": 0.613,
+      "log": "logs/ally-capacity-data.log",
+      "log_sha256": "aca820b46152ca5041f88eca2c5ca1d8723147914436c2695d6477155e85402b"
+    },
+    {
+      "name": "ally-capacity-parser",
+      "status": "PASS",
+      "exit_code": 0,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-X",
+        "utf8",
+        "-B",
+        "tools/test-stage-ally-capacity.py"
+      ],
+      "seconds": 0.178,
+      "log": "logs/ally-capacity-parser.log",
+      "log_sha256": "f0eb7b23326c96e24a389ea3abb6a90603726aba67464790f4a31452916ee1e6"
+    },
+    {
+      "name": "collapsed-frame",
+      "status": "PASS",
+      "exit_code": 0,
+      "command": [
+        "node",
+        "tools/assemble-collapsed-frame.js",
+        "--check"
+      ],
+      "seconds": 0.18,
+      "log": "logs/collapsed-frame.log",
+      "log_sha256": "d8ff549d8f547bd538a93a612ad048189b93c81a518b55d1c2aa99aa66d36080"
+    },
+    {
+      "name": "asloader-all",
+      "status": "PASS",
+      "exit_code": 0,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-X",
+        "utf8",
+        "-B",
+        "tools/build-asloader-modules.py",
+        "--check"
+      ],
+      "seconds": 3.712,
+      "log": "logs/asloader-all.log",
+      "log_sha256": "21929482b5e3d77dbc066712e27753a97d709e1af65381e864e3a79bd4fecdf9"
+    },
+    {
+      "name": "placement-source",
+      "status": "PASS",
+      "exit_code": 0,
+      "command": [
+        "node",
+        "tools/cfn-464/test-placement-source.js",
+        "--json-out",
+        "<OUTPUT>/placement-source.json"
+      ],
+      "seconds": 1.55,
+      "log": "logs/placement-source.log",
+      "log_sha256": "d1750c5d83f94c888f81fd685d11db5a3904fb9ff91437e712a6981abac65aff"
+    },
+    {
+      "name": "placement-depth-source",
+      "status": "PASS",
+      "exit_code": 0,
+      "command": [
+        "node",
+        "tools/cfn-464/test-placement-depth-source.js",
+        "--json-out",
+        "<OUTPUT>/placement-depth-source.json"
+      ],
+      "seconds": 0.758,
+      "log": "logs/placement-depth-source.log",
+      "log_sha256": "5a0b8d08d8cc469baac2f0d789bac08c93bece1b812449db678a41c65fdf76bd"
+    },
+    {
+      "name": "wave-transactions-source",
+      "status": "PASS",
+      "exit_code": 0,
+      "command": [
+        "node",
+        "tools/cfn-451-452/test-wave-transactions.js"
+      ],
+      "seconds": 2.472,
+      "log": "logs/wave-transactions-source.log",
+      "log_sha256": "d0b189fe9c58082fd9d1e5ccfa16300a98e8202ddf2f91a5c0699c19cd6febc0"
+    },
+    {
+      "name": "spawn-audit-candidate",
+      "status": "PASS",
+      "exit_code": 0,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-X",
+        "utf8",
+        "-B",
+        "tools/audit-stage-spawn-visibility.py",
+        "--output",
+        "<OUTPUT>/audit-candidate",
+        "--check"
+      ],
+      "seconds": 10.707,
+      "log": "logs/spawn-audit-candidate.log",
+      "log_sha256": "f2129c8ec8e4426424e98c1fa48a0b22b4719bf9cfc6eba163c7e2ed0385abb9"
+    },
+    {
+      "name": "spawn-audit-baseline",
+      "status": "PASS",
+      "exit_code": 0,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-X",
+        "utf8",
+        "-B",
+        "tools/audit-stage-spawn-visibility.py",
+        "--revision",
+        "090146ec153209ebb09f4f8e026ba5a710e90b82",
+        "--output",
+        "<OUTPUT>/audit-baseline",
+        "--check"
+      ],
+      "seconds": 12.555,
+      "log": "logs/spawn-audit-baseline.log",
+      "log_sha256": "9fd3a896396f1d2fe9e6a00c54a0986d8e26e871f68b5d3f6998742551d157ae"
+    },
+    {
+      "name": "cf6-materialized",
+      "status": "PASS",
+      "exit_code": 0,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-X",
+        "utf8",
+        "-B",
+        "tools/cf6-type61/fixed_roster.py"
+      ],
+      "seconds": 1.983,
+      "log": "logs/cf6-materialized.log",
+      "log_sha256": "3ae68e92028529929e1447d27b0056d3352df797fd80b386971d38b7f2d2f2df"
+    },
+    {
+      "name": "native-sampler-boundaries",
+      "status": "PASS",
+      "exit_code": 0,
+      "command": [
+        "node",
+        "--test",
+        "tools/cfn-464/native-sample.test.js"
+      ],
+      "seconds": 0.354,
+      "log": "logs/native-sampler-boundaries.log",
+      "log_sha256": "767ce8262c300c6aae1b5f9ac72034f23eae8cd733a837499dcf258961782b8a"
+    },
+    {
+      "name": "whitespace",
+      "status": "PASS",
+      "exit_code": 0,
+      "command": [
+        "git",
+        "diff",
+        "--check",
+        "090146ec153209ebb09f4f8e026ba5a710e90b82"
+      ],
+      "seconds": 0.085,
+      "log": "logs/whitespace.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "wave-capacity-source",
+      "status": "PASS",
+      "exit_code": 0,
+      "command": [
+        "node",
+        "tools/cfn-451-452/test-wave-capacity-lifecycle.js"
+      ],
+      "seconds": 3.007,
+      "log": "logs/wave-capacity-source.log",
+      "log_sha256": "ec517a0dc4d5185adb97fcdc64cc2920210716436edccd22ac7eea76ecbb290c"
+    },
+    {
+      "name": "cf6-fixed-roster",
+      "status": "PASS",
+      "exit_code": 0,
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-X",
+        "utf8",
+        "-B",
+        "tools/cf6-type61/test-fixed-roster.py"
+      ],
+      "seconds": 17.708,
+      "log": "logs/cf6-fixed-roster.log",
+      "log_sha256": "03033decd8da1540f68049de2444e7754fc5e23174a9e98b44c39b65f6e972c2"
+    },
+    {
+      "name": "scope-and-bom",
+      "status": "PASS",
+      "evidence": "scope-and-bom.json"
+    }
+  ],
+  "source_regressions": {
+    "placement-source.json": {
+      "assertions": 1252,
+      "cases": [
+        {
+          "name": "read-only camera: dimensions, scale, facing, focus, identity, detach",
+          "assertions": 127,
+          "status": "PASS"
+        },
+        {
+          "name": "edge placement: standing positions, narrow map, sides, detached focus, lines and collision",
+          "assertions": 271,
+          "status": "PASS"
+        },
+        {
+          "name": "bounded fallback and invalid geometry fail before ledger reservation",
+          "assertions": 11,
+          "status": "PASS"
+        },
+        {
+          "name": "front/back consume live player; front faces final side; explicit points stay exact",
+          "assertions": 10,
+          "status": "PASS"
+        },
+        {
+          "name": "malformed authored portals fail before reserve or door side effects",
+          "assertions": 4,
+          "status": "PASS"
+        },
+        {
+          "name": "malformed exit door centre fails before reservation",
+          "assertions": 3,
+          "status": "PASS"
+        },
+        {
+          "name": "portal bias uses finite retries and center; single-axis legacy contract preserved",
+          "assertions": 11,
+          "status": "PASS"
+        },
+        {
+          "name": "Fixed158: original roster preparation and spawn preserve every slot and birth anchor",
+          "assertions": 792,
+          "status": "PASS"
+        },
+        {
+          "name": "mixed fast/normal/long/event births, pause, blocked portal and capacity stay live",
+          "assertions": 8,
+          "status": "PASS"
+        },
+        {
+          "name": "rock dialogue replay: exact fixed cast, quota and honest remaining visibility",
+          "assertions": 15,
+          "status": "PASS"
+        }
+      ],
+      "sources": [
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffCalculationType.as",
+          "sha256": "02fc2c11ebbe0d9f5a2cdf76d45bbe2262d6f13d1979f63246762fac98536013",
+          "methods": 0
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/BaseBuff.as",
+          "sha256": "ff053cb9462dc9b3094d2369791c76e378ec4b2b7d8069dcf458163ebbd875a3",
+          "methods": 9
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/StateInfo.as",
+          "sha256": "c4823292b4aa50fec37786789f43af919ee3faae11342840f1f1dadb42bbe1ae",
+          "methods": 3
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffContext.as",
+          "sha256": "23efb2a9d1a2f9a9495eab4e28978737acc154101076aef12af4bc44a2c3b49b",
+          "methods": 1
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffCalculator.as",
+          "sha256": "b5a6a233f7c9d7e547cce3af78560ae5c69371f6259b42f4452abd40342518e8",
+          "methods": 8
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/PodBuff.as",
+          "sha256": "ceb23f517210a345cd617e2d80cd075053ff0a62a31c2e558cdc9e85d9772706",
+          "methods": 8
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/Component/TimeLimitComponent.as",
+          "sha256": "738a8cf5c61dd23a2d027d6d659bdae2cadbd8122ec0d5e4f05956f69cf5d996",
+          "methods": 12
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/gesh/property/PropertyAccessor.as",
+          "sha256": "1a158a1abb6d11f067268f2140ae3e7781ea75d33c8a6daba58b4fc5aa2ddaef",
+          "methods": 8
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/PropertyContainer.as",
+          "sha256": "a692c6716a103b5aa0ca08922648817261e51d4a6f2b97e87c9a65b2f767f811",
+          "methods": 26
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/MetaBuff.as",
+          "sha256": "9d2998e086cb78600aa59096d4c777c07ac7c24abf4d8f6678e16f7ea01d2079",
+          "methods": 21
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffManager.as",
+          "sha256": "01f99661cbc14b3299c9c38b44c7ccd5cd3fc64a45bf234eba7edc84e216ca7b",
+          "methods": 69
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/naki/DataStructures/Dictionary.as",
+          "sha256": "75c6132556c3ced009bf9403d173f97dca45159071e56255440d8b59f34e17f7",
+          "methods": 14
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/gesh/object/ObjectUtil.as",
+          "sha256": "a3efb11c573f15f2750ed64f7e92ee348051401a57b589abb970a4866d7aabbb",
+          "methods": 19
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/StageReturnFlow.as",
+          "sha256": "207c849411822a334527041b275d6d9765bcec2948a6be6903b8268ec437d0fa",
+          "methods": 20
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/interaction/NativeInteractionContext.as",
+          "sha256": "d6aeb115182a0a19d79062f9c3b06b56cd0740d6767e0a5177276800e6f64ef2",
+          "methods": 8
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/pause/PauseManager.as",
+          "sha256": "8c5a93ef275238e4b8f8a0aa95003d807a9daf3b77b9afb2e7198e7d95a584ac",
+          "methods": 14
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/dialogue/NativeDialogueAppearance.as",
+          "sha256": "0511a507b77f17934d452cdae56e1dbe7e8369b97ca73953bd7d6c537d791bba",
+          "methods": 7
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/dialogue/NativeDialogueService.as",
+          "sha256": "94b066b244b2eec64c1de1386e9e3922fb59a3f5e79e2147ffda786a51d64ce7",
+          "methods": 49
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/StageTimePoolController.as",
+          "sha256": "d25404099941dff6af33707a18d4724d7262eca6f184e67e595f51ca8b2a37ce",
+          "methods": 18
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/WaveSpawnLedger.as",
+          "sha256": "ea2cfbee6def3a2a2e2adb2e663c3d96a67347d53795f8cf1d3bf74fe2772d84",
+          "methods": 19
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/sara/util/Vector.as",
+          "sha256": "250d4371fba81870fc088bd78e1ef6e0f79a1d5190592174591170b2ccec66e1",
+          "methods": 39
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/spatial/move/Mover.as",
+          "sha256": "0150d3ce0fe56cc170da767370eabc21e2c248d268e9d94eecfb5688d46821a4",
+          "methods": 20
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/camera/HorizontalScroller.as",
+          "sha256": "b1bcd5e83bd7caccc9d4fd1278f156980ff5193c0c3cef4efb57ceb75e202fcd",
+          "methods": 39
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/SpawnPlacementResolver.as",
+          "sha256": "8d0758637fab0954174b4cffdbc0ce44be6fae42b807e8d8fa6b63eb99cb2eab",
+          "methods": 6
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/WaveSpawnWheel.as",
+          "sha256": "c0322343919be28344b222e32e31e0ad3581b42e135f97f65f945bcb1db2d8cc",
+          "methods": 22
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/WaveSpawner.as",
+          "sha256": "397b228a7b5387c0462618679251240d0c017b3b1a722d350a2fcac8cc48f535",
+          "methods": 27
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/StageManager.as",
+          "sha256": "5de9fadcdb9e4e71199efde0da96dce4458fdcc99e9a28ac791efa4a5f45515d",
+          "methods": 89
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/StageInfo.as",
+          "sha256": "79a498df2b41d51c26aae055dfe900ea0532f1f1b6d1e0cf3d40011a770e73f8",
+          "methods": 13
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/StageEvent.as",
+          "sha256": "ba90bac9a8c7067245b06d2b2b8141f7c3d6e904717b8ffdd2f3d71a8bbd1d1b",
+          "methods": 7
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/Cf6SoldierRoster.as",
+          "sha256": "a8d4e2a34a6e129fa2fd6492d5dfcefe8ad4578481df6f071dd543bdef8179df",
+          "methods": 3
+        },
+        {
+          "path": "data/stages/books/cf6-type61.json",
+          "sha256": "f3209b61c335f3c17e2f4a3cb87dd34f3b446a753a88cfa568d636110ad60419"
+        }
+      ],
+      "nativeCompiled": false,
+      "nativeExecuted": false
+    },
+    "placement-depth-source.json": {
+      "assertions": 43,
+      "cases": [
+        {
+          "name": "safe offscreen placement preserves sampled depth and left:right preference",
+          "status": "PASS",
+          "assertions": 30
+        },
+        {
+          "name": "visible or blocked fallback can replace depth without additional randomness",
+          "status": "PASS",
+          "assertions": 5
+        },
+        {
+          "name": "WaveSpawner draws depth once before reservation and preserves explicit bypass",
+          "status": "PASS",
+          "assertions": 8
+        }
+      ],
+      "sources": [
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffCalculationType.as",
+          "sha256": "02fc2c11ebbe0d9f5a2cdf76d45bbe2262d6f13d1979f63246762fac98536013",
+          "methods": 0
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/BaseBuff.as",
+          "sha256": "ff053cb9462dc9b3094d2369791c76e378ec4b2b7d8069dcf458163ebbd875a3",
+          "methods": 9
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/StateInfo.as",
+          "sha256": "c4823292b4aa50fec37786789f43af919ee3faae11342840f1f1dadb42bbe1ae",
+          "methods": 3
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffContext.as",
+          "sha256": "23efb2a9d1a2f9a9495eab4e28978737acc154101076aef12af4bc44a2c3b49b",
+          "methods": 1
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffCalculator.as",
+          "sha256": "b5a6a233f7c9d7e547cce3af78560ae5c69371f6259b42f4452abd40342518e8",
+          "methods": 8
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/PodBuff.as",
+          "sha256": "ceb23f517210a345cd617e2d80cd075053ff0a62a31c2e558cdc9e85d9772706",
+          "methods": 8
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/Component/TimeLimitComponent.as",
+          "sha256": "738a8cf5c61dd23a2d027d6d659bdae2cadbd8122ec0d5e4f05956f69cf5d996",
+          "methods": 12
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/gesh/property/PropertyAccessor.as",
+          "sha256": "1a158a1abb6d11f067268f2140ae3e7781ea75d33c8a6daba58b4fc5aa2ddaef",
+          "methods": 8
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/PropertyContainer.as",
+          "sha256": "a692c6716a103b5aa0ca08922648817261e51d4a6f2b97e87c9a65b2f767f811",
+          "methods": 26
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/MetaBuff.as",
+          "sha256": "9d2998e086cb78600aa59096d4c777c07ac7c24abf4d8f6678e16f7ea01d2079",
+          "methods": 21
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/component/Buff/BuffManager.as",
+          "sha256": "01f99661cbc14b3299c9c38b44c7ccd5cd3fc64a45bf234eba7edc84e216ca7b",
+          "methods": 69
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/naki/DataStructures/Dictionary.as",
+          "sha256": "75c6132556c3ced009bf9403d173f97dca45159071e56255440d8b59f34e17f7",
+          "methods": 14
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/gesh/object/ObjectUtil.as",
+          "sha256": "a3efb11c573f15f2750ed64f7e92ee348051401a57b589abb970a4866d7aabbb",
+          "methods": 19
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/StageReturnFlow.as",
+          "sha256": "207c849411822a334527041b275d6d9765bcec2948a6be6903b8268ec437d0fa",
+          "methods": 20
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/interaction/NativeInteractionContext.as",
+          "sha256": "d6aeb115182a0a19d79062f9c3b06b56cd0740d6767e0a5177276800e6f64ef2",
+          "methods": 8
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/pause/PauseManager.as",
+          "sha256": "8c5a93ef275238e4b8f8a0aa95003d807a9daf3b77b9afb2e7198e7d95a584ac",
+          "methods": 14
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/dialogue/NativeDialogueAppearance.as",
+          "sha256": "0511a507b77f17934d452cdae56e1dbe7e8369b97ca73953bd7d6c537d791bba",
+          "methods": 7
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/dialogue/NativeDialogueService.as",
+          "sha256": "94b066b244b2eec64c1de1386e9e3922fb59a3f5e79e2147ffda786a51d64ce7",
+          "methods": 49
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/StageTimePoolController.as",
+          "sha256": "d25404099941dff6af33707a18d4724d7262eca6f184e67e595f51ca8b2a37ce",
+          "methods": 18
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/WaveSpawnLedger.as",
+          "sha256": "ea2cfbee6def3a2a2e2adb2e663c3d96a67347d53795f8cf1d3bf74fe2772d84",
+          "methods": 19
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/sara/util/Vector.as",
+          "sha256": "250d4371fba81870fc088bd78e1ef6e0f79a1d5190592174591170b2ccec66e1",
+          "methods": 39
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/spatial/move/Mover.as",
+          "sha256": "0150d3ce0fe56cc170da767370eabc21e2c248d268e9d94eecfb5688d46821a4",
+          "methods": 20
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/camera/HorizontalScroller.as",
+          "sha256": "b1bcd5e83bd7caccc9d4fd1278f156980ff5193c0c3cef4efb57ceb75e202fcd",
+          "methods": 39
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/SpawnPlacementResolver.as",
+          "sha256": "8d0758637fab0954174b4cffdbc0ce44be6fae42b807e8d8fa6b63eb99cb2eab",
+          "methods": 6
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/WaveSpawnWheel.as",
+          "sha256": "c0322343919be28344b222e32e31e0ad3581b42e135f97f65f945bcb1db2d8cc",
+          "methods": 22
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/WaveSpawner.as",
+          "sha256": "397b228a7b5387c0462618679251240d0c017b3b1a722d350a2fcac8cc48f535",
+          "methods": 27
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/StageManager.as",
+          "sha256": "5de9fadcdb9e4e71199efde0da96dce4458fdcc99e9a28ac791efa4a5f45515d",
+          "methods": 89
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/StageInfo.as",
+          "sha256": "79a498df2b41d51c26aae055dfe900ea0532f1f1b6d1e0cf3d40011a770e73f8",
+          "methods": 13
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/StageEvent.as",
+          "sha256": "ba90bac9a8c7067245b06d2b2b8141f7c3d6e904717b8ffdd2f3d71a8bbd1d1b",
+          "methods": 7
+        },
+        {
+          "path": "scripts/类定义/org/flashNight/arki/scene/Cf6SoldierRoster.as",
+          "sha256": "a8d4e2a34a6e129fa2fd6492d5dfcefe8ad4578481df6f071dd543bdef8179df",
+          "methods": 3
+        }
+      ],
+      "nativeCompiled": false,
+      "nativeExecuted": false
+    },
+    "wave-transactions-source": {
+      "mode": "candidate-source-regression",
+      "passed": 50
+    },
+    "wave-capacity-source": {
+      "mode": "candidate-production-source",
+      "passed": 97,
+      "failed": 0,
+      "scenarios": [
+        {
+          "name": "strict parser, parameter faction precedence and neutral compatibility",
+          "passed": 25
+        },
+        {
+          "name": "global plus local cap, independent enemies, explicit exemption, no clone on reject",
+          "passed": 6
+        },
+        {
+          "name": "all original spawn directions and fixed coordinates use the shared ledger",
+          "passed": 9
+        },
+        {
+          "name": "failed/throwing/synchronously retired births never commit, Noah only retries explicit gate",
+          "passed": 13
+        },
+        {
+          "name": "synchronous reentry reservation and idempotent commit",
+          "passed": 2
+        },
+        {
+          "name": "enemy death, rewards, remainMovie and deinit fallback are separately idempotent",
+          "passed": 4
+        },
+        {
+          "name": "player-template ally and hostile death, prior XP flag and remainMovie",
+          "passed": 5
+        },
+        {
+          "name": "unregistered actors, legacy custom source and old source identity",
+          "passed": 4
+        },
+        {
+          "name": "captured old world unload and scene teardown do not target new counters or events",
+          "passed": 2
+        },
+        {
+          "name": "noCount body handoff transfers one ticket; previous unload cannot settle successor",
+          "passed": 7
+        },
+        {
+          "name": "legacy raw-writing death body cannot corrupt ordinary wave authority",
+          "passed": 3
+        },
+        {
+          "name": "callback replacement guards and legacy finalizer compatibility",
+          "passed": 4
+        },
+        {
+          "name": "production DeathEventComponent still publishes protected actor death before terminal retirement",
+          "passed": 2
+        },
+        {
+          "name": "cross-wave alive and old finite quota remain scheduled",
+          "passed": 5
+        },
+        {
+          "name": "real wheel + pause/dialogue + full ally capacity + production death release",
+          "passed": 6
+        }
+      ],
+      "boundary": "Node source execution with display/native ports; not CS6 compilation, AVM1 timeline or playtest evidence"
+    }
+  },
+  "audit_unit_tests": 13,
+  "ally_parser_unit_tests": 12,
+  "fixed_roster_unit_tests": 17,
+  "native_driver_unit_tests": 26,
+  "source_and_configuration_manifest": [
+    {
+      "path": "data/stages/README.md",
+      "bytes": 54297,
+      "sha256": "d64717b959728c34eacae500d3c7a0b1fc32507d721d931e0c1881dcdff571c0"
+    },
+    {
+      "path": "data/stages/spawn-visibility-exceptions.json",
+      "bytes": 219946,
+      "sha256": "92d53db9903795e70eda6ec9b710c5f3c5ba2ddcccb0fdea034a43a3f6e6f77d"
+    },
+    {
+      "path": "data/stages/基地车库/摇滚公园.xml",
+      "bytes": 29412,
+      "sha256": "d380e222e57cb044d4567abbfff527f79fa8473c223c71ac3b8c3302e4d8f28a"
+    },
+    {
+      "path": "docs/reports/CFN-464/INLINE_SPAWN_EVIDENCE.md",
+      "bytes": 5207,
+      "sha256": "edb80254878ba521b26e48fadfeafb3821cd08e5585b813ee53f6e3594008158"
+    },
+    {
+      "path": "docs/reports/CFN-464/NATIVE_HANDOFF.md",
+      "bytes": 21603,
+      "sha256": "de71465c73f1e63e003a7e93a6ce73b77c1acb40e41fc7bae05b0b00c73f4cdd"
+    },
+    {
+      "path": "docs/reports/CFN-464/inline-spawn-summary.json",
+      "bytes": 11959,
+      "sha256": "66495f2ef766906c0eb0be88a1185c2aa1ea5fd57e05d0782f5773b3db8f0e94"
+    },
+    {
+      "path": "docs/reports/CFN-464/spatial-audit-summary.json",
+      "bytes": 63129,
+      "sha256": "2cf5b01794baecd583c952af7a6bff5ae807dd2d99775c28c7f23a382ccb29c5"
+    },
+    {
+      "path": "docs/reports/CFN-464/spatial-review.html",
+      "bytes": 17319,
+      "sha256": "2bd15d55928a8f1e223728d3cb3010d36c78724f94442068984e357524f0da88"
+    },
+    {
+      "path": "docs/stage-spawn-visibility-candidates.md",
+      "bytes": 31227,
+      "sha256": "9cf5e278f583146a858252026ff89eb8985a6adbc6d19642ea4e5fb1173fa26b"
+    },
+    {
+      "path": "scripts/asLoader/asLoader_exclude.xml",
+      "bytes": 24939,
+      "sha256": "58c4c16b02ebd572e5ebf1a2b9aac473f31aea973c126dd932d4a7271e3cf06d"
+    },
+    {
+      "path": "scripts/asLoaderBootstrap/asLoaderBootstrap_exclude.xml",
+      "bytes": 60328,
+      "sha256": "3d8430f06c9f4edd3ee228290b27a223939f675de319c4dc76348348d0425e40"
+    },
+    {
+      "path": "scripts/asLoaderModuleRoots/shared.as",
+      "bytes": 18325,
+      "sha256": "aa49436d366251bbdbaba3c2398e02d5c101e85ea084bc5438abe22010d43e42"
+    },
+    {
+      "path": "scripts/run-spawn-placement-tests.ps1",
+      "bytes": 1074,
+      "sha256": "9daf584ba54a85524d70ddbcdf83792e9c5e06bb605254c2504cd5cbd352fe7b"
+    },
+    {
+      "path": "scripts/test-runners/spawn-placement/TestLoader.as.template",
+      "bytes": 204,
+      "sha256": "b12ec22b503a685c79ca516c790256ca2047d10d483bdf6ea55b4d634fd99235"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/camera/HorizontalScroller.as",
+      "bytes": 29546,
+      "sha256": "b1bcd5e83bd7caccc9d4fd1278f156980ff5193c0c3cef4efb57ceb75e202fcd"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/scene/SpawnPlacementResolver.as",
+      "bytes": 9694,
+      "sha256": "8d0758637fab0954174b4cffdbc0ce44be6fae42b807e8d8fa6b63eb99cb2eab"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/scene/SpawnPlacementTest.as",
+      "bytes": 13195,
+      "sha256": "55b564d1448ea82a60eaeabc0cdce1bfc5c0b28936d85c6ea7798d57e67287c6"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/scene/WaveSpawner.as",
+      "bytes": 31206,
+      "sha256": "397b228a7b5387c0462618679251240d0c017b3b1a722d350a2fcac8cc48f535"
+    },
+    {
+      "path": "tools/asloader-modules.json",
+      "bytes": 53373,
+      "sha256": "1a6d3c0feb0163927446755d58e0b63a062e026948e0cc9fae9c3833a5827ef1"
+    },
+    {
+      "path": "tools/audit-stage-spawn-visibility.py",
+      "bytes": 48583,
+      "sha256": "e7ae9f058fe99d5612ab38eb8a194cae9d79ebd6fc5038dcece51fb4d6bfdb5d"
+    },
+    {
+      "path": "tools/cfn-451-452/source-fixture.js",
+      "bytes": 7943,
+      "sha256": "9477c10e2737878061d8dcde5209e6a2bc0a507fbcb80a9f293cbde1044efa87"
+    },
+    {
+      "path": "tools/cfn-464/native-cases.json",
+      "bytes": 1524,
+      "sha256": "9edc339944e9e07929196d5aa317f1a6ed93229b4c3c95b892f1e48fb342f10d"
+    },
+    {
+      "path": "tools/cfn-464/native-sample.js",
+      "bytes": 40694,
+      "sha256": "b1d7fd4d26cdb79c8cfc4d9be7df9870b2f6ab70ad832301dda1e733da4e3a23"
+    },
+    {
+      "path": "tools/cfn-464/native-sample.test.js",
+      "bytes": 14583,
+      "sha256": "269b53a16fe3e8e84b0b0fb36615f79afd7166938c46bb3d16c567d3f9384499"
+    },
+    {
+      "path": "tools/cfn-464/native-window-capture.ps1",
+      "bytes": 5094,
+      "sha256": "4e8b83f17ad3804c135b8255df9110721cc452491c34839b13f39e581ac6627f"
+    },
+    {
+      "path": "tools/cfn-464/run-cloud-checks.py",
+      "bytes": 9115,
+      "sha256": "67d2b16d65c64aa06d6ede7661f968a34ddbcc5737a69a00e0945721e800e0da"
+    },
+    {
+      "path": "tools/cfn-464/scan-inline-spawn-calls.py",
+      "bytes": 6366,
+      "sha256": "3f9a4ab187fea8b33ef3a5ca60de8f64f7eec810e6969936904445bf3c5c20fe"
+    },
+    {
+      "path": "tools/cfn-464/source-fixture.js",
+      "bytes": 2468,
+      "sha256": "3576c87110afdbed5e37b28fd05db1e3ef30d5ebd403327ce07a99e251252faf"
+    },
+    {
+      "path": "tools/cfn-464/test-placement-depth-source.js",
+      "bytes": 4120,
+      "sha256": "5ca1bb334d43f29e2c1f13e5cd6e6711ac19814b7d9f8669ee2e1deb8809aefd"
+    },
+    {
+      "path": "tools/cfn-464/test-placement-source.js",
+      "bytes": 16029,
+      "sha256": "9d50018999324d6e9dab6103c217b93d748792d697b248002eb3492ba4aee7e1"
+    },
+    {
+      "path": "tools/test-stage-spawn-visibility.py",
+      "bytes": 10481,
+      "sha256": "03dd55edf0740bb04bc8cbd791bd4f3539025193cb4fe028b001706406daaf7f"
+    },
+    {
+      "path": "tools/validate-stage-ally-capacity.py",
+      "bytes": 38696,
+      "sha256": "d9a601bb0746a5c062df99ef73d1de85a50f2998e0d30fbe5377a26798a1d9f0"
+    }
+  ],
+  "protected_contracts": [
+    {
+      "path": "scripts/类定义/org/flashNight/arki/scene/WaveSpawnLedger.as",
+      "baseline_sha256": "ea2cfbee6def3a2a2e2adb2e663c3d96a67347d53795f8cf1d3bf74fe2772d84",
+      "candidate_sha256": "ea2cfbee6def3a2a2e2adb2e663c3d96a67347d53795f8cf1d3bf74fe2772d84",
+      "identical": true
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/scene/WaveSpawnWheel.as",
+      "baseline_sha256": "c0322343919be28344b222e32e31e0ad3581b42e135f97f65f945bcb1db2d8cc",
+      "candidate_sha256": "c0322343919be28344b222e32e31e0ad3581b42e135f97f65f945bcb1db2d8cc",
+      "identical": true
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/pause/PauseManager.as",
+      "baseline_sha256": "8c5a93ef275238e4b8f8a0aa95003d807a9daf3b77b9afb2e7198e7d95a584ac",
+      "candidate_sha256": "8c5a93ef275238e4b8f8a0aa95003d807a9daf3b77b9afb2e7198e7d95a584ac",
+      "identical": true
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/scene/Cf6SoldierRoster.as",
+      "baseline_sha256": "a8d4e2a34a6e129fa2fd6492d5dfcefe8ad4578481df6f071dd543bdef8179df",
+      "candidate_sha256": "a8d4e2a34a6e129fa2fd6492d5dfcefe8ad4578481df6f071dd543bdef8179df",
+      "identical": true
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/scene/Cf6SoldierActions.as",
+      "baseline_sha256": "c7742d05a28af60ac2ad2b811ca280df5a5e2d68c6b0e678360d30b4b7baab95",
+      "candidate_sha256": "c7742d05a28af60ac2ad2b811ca280df5a5e2d68c6b0e678360d30b4b7baab95",
+      "identical": true
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/scene/Cf6SoldierSignals.as",
+      "baseline_sha256": "7dcd48303189fc8718a505e480c271d0cbf08f719ba94ce481b417a58d0025fc",
+      "candidate_sha256": "7dcd48303189fc8718a505e480c271d0cbf08f719ba94ce481b417a58d0025fc",
+      "identical": true
+    },
+    {
+      "path": "data/stages/books/cf6-type61.json",
+      "baseline_sha256": "f3209b61c335f3c17e2f4a3cb87dd34f3b446a753a88cfa568d636110ad60419",
+      "candidate_sha256": "f3209b61c335f3c17e2f4a3cb87dd34f3b446a753a88cfa568d636110ad60419",
+      "identical": true
+    },
+    {
+      "path": "data/stages/books/cf6-sting.json",
+      "baseline_sha256": "c4fc862f60f82ed3bb32a1de6f8528cc77d8e80b52cea4100e8f97b57cd7eba8",
+      "candidate_sha256": "c4fc862f60f82ed3bb32a1de6f8528cc77d8e80b52cea4100e8f97b57cd7eba8",
+      "identical": true
+    }
+  ],
+  "generated_module_result": {
+    "ok": true,
+    "check": true,
+    "updated": 0,
+    "classes": {
+      "resident": 1,
+      "shared": 363,
+      "boot": 470
+    },
+    "sourceFiles": 2406
+  },
+  "evidence_states": {
+    "compiled": false,
+    "candidate_built": false,
+    "candidate_executed": false,
+    "e2e_verified": false,
+    "promoted": false,
+    "standard_entry_verified": false
+  },
+  "known_open_items": [
+    "Rock SubStage 4 PlayerX-only change reduces proximity but cannot remove all visible births.",
+    "CS6/FP20 TestLoader and isolated AgentHarness screenshots remain local work.",
+    "Source execution ports cannot prove MovieClip event order, native hitTest or final visuals.",
+    "Existing Host refuses Harness native-dialogue advance in bookrun slots; local authorized native UI is required for those samples.",
+    "Native dialogue v2 exposes no Host playback index, and PrintWindow has no Flash render fence.",
+    "Standalone AS sources are fully scanned; asset-inline investigation is bounded and its unknown set is explicit."
+  ],
+  "reproduction": "python -X utf8 -B tools/cfn-464/run-cloud-checks.py --output <OUTPUT> --jobs 3",
+  "log_policy": "Full stdout and source receipts are regenerated in OUTPUT; recorded log hashes identify this execution, not a claim of native trace."
+}

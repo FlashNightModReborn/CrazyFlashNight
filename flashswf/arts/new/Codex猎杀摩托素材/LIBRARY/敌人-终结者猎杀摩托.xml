@@ -148,19 +148,1710 @@
             </DOMFrame>
           </frames>
         </DOMLayer>
+        <DOMLayer name="CF7_0" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728" duration="185">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/CF7/驱动" name="motoDriver">
+                  <matrix>
+                    <Matrix/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                  <Actionscript>
+                    <script><![CDATA[onClipEvent(enterFrame){ _parent.motoTick(); }]]></script>
+                  </Actionscript>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="CF7_1" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728" duration="185">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/CF7/Symbol 32" name="人物文字信息">
+                  <matrix>
+                    <Matrix ty="-118"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="CF7_2" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728" duration="185">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/CF7/Symbol 19" name="area">
+                  <matrix>
+                    <Matrix a="7.68" d="3.36" tx="-96" ty="-88"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="CF7_3" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728" duration="185">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/CF7/Symbol 19" name="motoContact">
+                  <matrix>
+                    <Matrix a="3.6" d="3.16" tx="14" ty="-82"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="CF7_4" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728" duration="185">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/CF7/思考标签">
+                  <matrix>
+                    <Matrix/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
+        <DOMLayer name="CF7_5" color="#4FFF4F">
+          <frames>
+            <DOMFrame index="0" keyMode="9728" duration="185">
+              <elements>
+                <DOMSymbolInstance libraryItemName="MotoTerminator/CF7/招式" name="motoSpecial">
+                  <matrix>
+                    <Matrix a="0.68" d="0.68"/>
+                  </matrix>
+                  <transformationPoint>
+                    <Point/>
+                  </transformationPoint>
+                </DOMSymbolInstance>
+              </elements>
+            </DOMFrame>
+          </frames>
+        </DOMLayer>
         <DOMLayer name="动作" color="#46A1E3">
           <frames>
             <DOMFrame index="0" keyMode="9728">
               <Actionscript>
-                <script><![CDATA[stop();]]></script>
+                <script><![CDATA[motoCue={burst:11,sweep:17,windup:10,rush:12,turn:16,slide:10,down:48,rise:10,death:36,fire:[]};
+motoCue.sfx=[];
+motoCue.sfx[1]="dz_skid.wav";
+motoCue.sfx[14]="dz_leg.wav";
+motoCue.fire[3]="gun_near";
+motoCue.fire[9]="gun_far";
+motoCue.fire[15]="gun_near";
+motoSkills={};
+motoSkills.slam={slot:2,label:"近战",frames:26,open:16,rounds:[],impact:14,rect:[35,-150,210,8],lamp:[[-82.33,-74.43,-64.49,-78.54],[-82.58,-74.68,-64.8,-79.04],[-83.01,-75.14,-65.34,-79.95],[-83.21,-75.38,-65.61,-80.44],[-83.12,-75.39,-65.49,-80.34],[-82.95,-75.41,-65.27,-80.16],[-82.85,-75.42,-65.14,-80.06],[-82.87,-75.43,-65.16,-80.09],[-82.91,-75.45,-65.21,-80.15],[-82.94,-75.47,-65.26,-80.21],[-82.96,-75.48,-65.28,-80.24]]};
+motoSkills.slam.sfx=[];
+motoSkills.slam.sfx[2]="dz_servo.wav";
+motoSkills.slam.sfx[14]="dz_claw.wav";
+motoSkills.tail={slot:3,label:"空手攻击",frames:28,open:15,rounds:[],impact:11,rect:[-175,-195,130,8],lamp:[[-73.08,-100.82,-54.84,-102.44],[-83.12,-72.03,-65.49,-76.97],[-83.55,-69.17,-66.09,-74.68],[-83.46,-69.99,-65.95,-75.37],[-83.28,-71.98,-65.71,-77.13],[-82.93,-75.67,-65.24,-80.39],[-82.72,-77.65,-64.97,-82.15],[-82.81,-76.84,-65.09,-81.44],[-82.97,-75.34,-65.29,-80.11],[-83.05,-74.53,-65.4,-79.4],[-83.04,-74.68,-65.38,-79.53],[-83.01,-75.01,-65.34,-79.82],[-82.97,-75.33,-65.3,-80.11],[-82.96,-75.48,-65.28,-80.24]]};
+motoSkills.tail.sfx=[];
+motoSkills.tail.sfx[11]="dz_claw.wav";
+motoSkills.vault={slot:4,label:"旋轮突袭",frames:28,open:22,rounds:[],impact:19,rect:[-190,-95,190,10],lamp:[[-83.07,-73.58,-65.43,-78.47],[-82.98,-76.5,-65.3,-81.28],[-82.88,-76.19,-65.18,-80.86],[-82.89,-75.31,-65.2,-80.0],[-82.92,-75.3,-65.23,-80.02],[-82.95,-75.41,-65.26,-80.16],[-82.96,-75.48,-65.28,-80.24]]};
+motoSkills.vault.sfx=[];
+motoSkills.vault.sfx[6]="dz_rush.wav";
+motoSkills.vault.sfx[19]="dz_dock.wav";
+motoSkills.flat={slot:5,label:"平射",frames:16,open:12,rounds:[],lamp:[[-85.91,-70.94,-68.31,-75.97],[-84.43,-72.08,-66.79,-76.97],[-83.19,-73.64,-65.5,-78.36],[-82.66,-74.13,-64.96,-78.81],[-82.96,-73.44,-65.28,-78.2]]};
+if(motoSkills.flat.rounds[3]==undefined)motoSkills.flat.rounds[3]=[];
+motoSkills.flat.rounds[3].push([62.439,-63.717,0.0]);
+if(motoSkills.flat.rounds[11]==undefined)motoSkills.flat.rounds[11]=[];
+motoSkills.flat.rounds[11].push([64.939,-69.517,0.0]);
+motoSkills.up={slot:6,label:"仰射",frames:24,open:15,rounds:[],lamp:[[-106.72,-67.92,-92.04,-78.85],[-102.88,-69.7,-87.72,-79.96],[-98.02,-71.15,-82.17,-80.33],[-91.64,-72.54,-74.92,-80.0],[-86.31,-74.43,-68.96,-80.29],[-82.54,-74.85,-64.74,-79.17],[-82.3,-74.71,-64.45,-78.79],[-82.78,-74.31,-65.04,-78.87],[-83.05,-75.39,-65.39,-80.25],[-82.96,-75.48,-65.28,-80.24]]};
+if(motoSkills.up.rounds[8]==undefined)motoSkills.up.rounds[8]=[];
+motoSkills.up.rounds[8].push([32.615,-143.6,-32.0]);
+motoSkills.vent={slot:7,label:"拾取",frames:28,open:1,rounds:[],lamp:[[-82.08,-74.59,-64.18,-78.46],[-82.02,-74.67,-64.11,-78.49],[-82.34,-74.36,-64.49,-78.48],[-82.4,-74.31,-64.57,-78.49],[-82.36,-74.37,-64.53,-78.51],[-82.26,-74.49,-64.41,-78.54],[-82.13,-74.65,-64.24,-78.56],[-81.97,-74.81,-64.05,-78.59],[-81.81,-74.96,-63.87,-78.6],[-82.15,-74.62,-64.27,-78.55],[-82.17,-74.58,-64.3,-78.54],[-82.09,-74.65,-64.19,-78.53],[-81.96,-74.75,-64.05,-78.52],[-82.02,-74.67,-64.11,-78.49],[-82.08,-74.59,-64.18,-78.46],[-82.14,-74.5,-64.26,-78.43],[-82.19,-74.42,-64.32,-78.4],[-82.24,-74.35,-64.38,-78.37],[-82.57,-73.96,-64.78,-78.31],[-82.68,-73.82,-64.92,-78.27],[-82.7,-73.78,-64.95,-78.26],[-82.66,-73.84,-64.89,-78.27],[-82.56,-73.95,-64.77,-78.29],[-82.43,-74.11,-64.61,-78.32],[-82.28,-74.29,-64.43,-78.35],[-82.24,-74.35,-64.38,-78.37],[-82.19,-74.42,-64.32,-78.4],[-82.14,-74.5,-64.26,-78.43]]};
+motoSkills.vent.sfx=[];
+motoSkills.vent.sfx[2]="dz_release.wav";
+motoSkills.enter={slot:8,label:"登场",frames:32,open:33,rounds:[],lift:[182.5, 170.96, 153.38, 129.76, 100.11, 64.42, 22.7, 14.45, 4.85, 0, 0, 0, 1.02, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1.68, 0.61, 0, 0, 0]};
+motoSkills.enter.sfx=[];
+motoSkills.enter.sfx[8]="dz_dock.wav";
+motoSkills.enter.sfx[11]="dz_leg.wav";
+motoSkills.enter.sfx[14]="dz_throttle.wav";
+motoSkills.enter.sfx[31]="dz_optic.wav";
+motoSkills.cross={slot:9,label:"空手跳",frames:28,open:29,rounds:[],lift:[0, 0, 0, 0, 0, 10.11, 35.77, 53.09, 65.85, 75.22, 81.6, 85.0, 85.0, 81.46, 74.45, 64.06, 50.04, 32.38, 0, 0, 0, 0, 3.16, 2.22, 0, 0, 0.29, 0]};
+motoSkills.cross.sfx=[];
+motoSkills.cross.sfx[7]="dz_rush.wav";
+motoSkills.cross.sfx[19]="dz_dock.wav";
+// 弯中横截面。原画局部坐标为纵向 x、向下 y，第三个坐标是离车架中线的横向距离。
+// 视角在同一半圈连续变化，车头/车尾分别绘制，左右弯由单位方向复用。
+motoPanel=function(g:MovieClip,color:Number,p:Array,line:Number):Void {
+    var c:Number=this.motoC,s:Number=this.motoS;
+    var x0:Number=p[0]*c-p[2]*s;
+    var y0:Number=p[1]+p[0]*s*0.096;
+    g.lineStyle(line==undefined?1.7:line,0x090D11,100);
+    g.beginFill(color,100);
+    g.moveTo(x0,y0);
+    for(var i:Number=3;i<p.length;i+=3)g.lineTo(p[i]*c-p[i+2]*s,p[i+1]+p[i]*s*0.096);
+    g.lineTo(x0,y0);g.endFill();
+};
+motoRim=function(g:MovieClip,x:Number,y:Number,r:Number,color:Number):Void {
+    g.lineStyle(1.7,0x07090B,100);
+    g.beginFill(color,100);
+    var w:Number=r*Math.abs(this.motoS);
+    g.moveTo(x+w,y);
+    for(var i:Number=1;i<=12;i++)g.lineTo(x+w*Math.cos(i*0.5235988),y+r*Math.sin(i*0.5235988));
+    g.endFill();
+};
+motoTyre=function(g:MovieClip,centre:Number,wide:Number):Void {
+    var s:Number=this.motoS,c:Number=this.motoC;
+    var x:Number=centre*c,y:Number=-48.5+centre*s*0.096;
+    var w:Number=s*wide, r:Number=c*(s<0?-48.5:48.5);
+    g.lineStyle(1.3,0x080B0F,100);
+    g.beginFill(0x242930,100);g.moveTo(x-w,y-48.5);
+    var i:Number,a:Number;
+    for(i=1;i<=16;i++){
+        a=i*0.19634954;
+        g.lineTo(x-w+r*Math.sin(a),y-48.5*Math.cos(a));
+    }
+    for(i=16;i>=0;i--){
+        a=i*0.19634954;
+        g.lineTo(x+w+r*Math.sin(a),y-48.5*Math.cos(a));
+    }
+    g.lineTo(x-w,y-48.5);g.endFill();
+    // 胎纹相位跟随实走距离，过弯内侧不会因换面重置。
+    for(i=0;i<10;i++){
+        a=i*0.31415927+((s<0?360-this.motoSpin:this.motoSpin)%18)*0.017453293;
+        var dy:Number=y-48.5*Math.cos(a),dx:Number=x+r*Math.sin(a);
+        if(dy<y-46 || dy>y+46)continue;
+        g.lineStyle(3.3,0x0C1014,100);g.moveTo(dx-w*0.94,dy-2);g.lineTo(dx,dy+1);g.lineTo(dx+w*0.94,dy-2);
+        g.lineStyle(1.4,0x525B65,100);g.moveTo(dx-w*0.9,dy);g.lineTo(dx,dy+3);g.lineTo(dx+w*0.75,dy+1);
+    }
+};
+motoDeck=function(g:MovieClip):Void {
+    this.motoPanel(g,0x272F36,[-141,-122,24,-121,-140,22,-71,-153,23,50,-149,20,50,-149,-20,-71,-153,-23,-121,-140,-22,-141,-122,-24]);
+    this.motoPanel(g,0x4A525B,[-119,-140,17,-72,-154,17,-49,-153,16,-49,-153,-16,-72,-154,-17,-119,-140,-17]);
+    this.motoPanel(g,0x747D88,[-71,-154,16,47,-150,16,50,-149,10,-65,-151,11],1);
+    this.motoPanel(g,0x13191D,[-37,-152,12,35,-150,12,35,-150,-12,-37,-152,-12],1);
+    for(var i:Number=-1;i<=1;i+=2){
+        this.motoPanel(g,0x30363D,[-59,-114,26*i,-38,-139,29*i,6,-139,29*i,23,-111,28*i,27,-59,25*i,-60,-59,24*i]);
+        this.motoPanel(g,0x515963,[-55,-109,26*i,-36,-137,29*i,3,-137,29*i,14,-118,28*i,-3,-95,27*i,-55,-92,26*i],1);
+        this.motoPanel(g,0x77818C,[-37,-137,29*i,3,-137,29*i,10,-126,29*i,0,-132,29*i,-33,-132,29*i],0.7);
+        this.motoPanel(g,0x20252A,[-55,-82,26*i,-4,-82,26*i,18,-94,26*i,22,-71,26*i,-54,-71,26*i],0.9);
+    }
+};
+motoNose=function(g:MovieClip):Void {
+    for(var i:Number=-1;i<=1;i+=2){
+        // 前叉外侧、内侧活塞、下端固定座。
+        this.motoPanel(g,0x22292F,[69,-134,18*i,78,-134,29*i,123,-53,25*i,118,-46,18*i]);
+        this.motoPanel(g,0x89929C,[84,-114,21*i,88,-112,24*i,116,-61,22*i,113,-61,19*i],1);
+        this.motoPanel(g,0x495057,[106,-76,18*i,116,-72,26*i,127,-48,24*i,120,-42,17*i]);
+    }
+    this.motoPanel(g,0x343A40,[57,-169,-8,57,-169,8,76,-149,18,76,-149,-18]);
+    this.motoPanel(g,0x171B21,[82,-157,14,82,-157,-14,96,-147,-25,103,-124,-23,95,-111,-13,95,-111,13,103,-124,23,96,-147,25]);
+    this.motoPanel(g,0x757F89,[82,-157,-14,82,-157,14,93,-149,21,96,-144,0,93,-149,-21]);
+    this.motoPanel(g,0x4D555E,[96,-145,-23,96,-145,23,104,-135,16,107,-130,0,104,-135,-16]);
+    this.motoPanel(g,0x292E35,[105,-134,14,107,-130,0,105,-134,-14,99,-115,-10,99,-115,10]);
+    var x:Number=109*this.motoC,y:Number=-132.5+109*this.motoS*0.096;
+    this.motoRim(g,x,y,8.6,0x56606A);
+    this.motoRim(g,x,y,5.9,0xC50C0B);
+    this.motoRim(g,x+this.motoS,y-1,2.3,0xFFF0B1);
+    for(i=-1;i<=1;i+=2)this.motoRim(g,97*this.motoC+i*16*this.motoS,-121+97*this.motoS*0.096,3.1,0xE11D0E);
+};
+motoTail=function(g:MovieClip):Void {
+    this.motoPanel(g,0x0D1217,[-133,-136,-22,-133,-136,22,-146,-121,24,-136,-103,15,-136,-103,-15,-146,-121,-24]);
+    this.motoPanel(g,0x565F68,[-130,-138,24,-130,-138,-24,-149,-126,-15,-149,-126,15]);
+    this.motoPanel(g,0x89939E,[-131,-138,23,-131,-138,-23,-135,-135,-21,-135,-135,21],1);
+    this.motoPanel(g,0x9E190F,[-148,-125,-14,-148,-125,14,-149,-120,11,-149,-120,-11],1);
+    this.motoPanel(g,0xFD5739,[-148,-124,-10,-148,-124,10,-148,-122,8,-148,-122,-8],0.5);
+    for(var i:Number=-1;i<=1;i+=2){
+        this.motoPanel(g,0x343B43,[-118,-137,22*i,-122,-134,32*i,-149,-116,28*i,-146,-112,19*i]);
+        var x:Number=-150*this.motoC-i*23*this.motoS,y:Number=-116-150*this.motoS*0.096;
+        this.motoRim(g,x,y,7.8,0x707A84);
+        this.motoRim(g,x,y,5,0x12161B);
+        this.motoPanel(g,0x555965,[-125,-105,17*i,-121,-114,23*i,-113,-50,25*i,-123,-45,19*i]);
+    }
+};
+motoView=function(v:MovieClip,c:Number):Void {
+    var s:Number=c>=1?0:this.motoArc*Math.sqrt(Math.max(0,1-c*c));
+    var nose:Boolean=s>=0;
+    if(s==0 && !this.motoBent)return;
+    this.motoBent=s!=0;
+    this.motoC=c;this.motoS=s;
+    v.deck.clear();v.endCaps.clear();v.nearTyre.clear();v.farTyre.clear();
+    v.chassis._xscale=100*Math.max(0.10,c);
+    v.chassis._x=-17*s;
+    v.chassis._alpha=v.gun_far._alpha=v.gun_near._alpha=Math.min(100,c*460);
+    v.wheel_front._x=121.1*c-15*s;v.wheel_rear._x=-121.1*c-17*s;
+    v.wheel_front._y=-48.6+11.62*s;v.wheel_rear._y=-48.5-11.62*s;
+    v.wheel_front._xscale=v.wheel_rear._xscale=100*Math.max(0.005,c);
+    v.wheel_front._visible=v.wheel_rear._visible=c>0.03;
+    v.gun_near._x-=36*s;v.gun_far._x+=36*s;
+    v.gun_near._y-=2.3*s;v.gun_far._y-=2.3*s;
+    // 筋板在侧视原画上被车轮遮住。轮缘必须进入车架后方，不能一次交换图层。
+    v.wheel_front._alpha=v.wheel_rear._alpha=100;
+    v.innerFront._visible=v.innerRear._visible=false;
+    if(s==0)return;
+    var outer:MovieClip=nose?v.wheel_rear:v.wheel_front;
+    var inner:MovieClip=nose?v.innerRear:v.innerFront;
+    var under:Number=Math.min(100,Math.max(0,(0.97-c)*420));
+    inner._visible=outer._visible && under>0;
+    inner._x=outer._x;inner._y=outer._y;inner._xscale=outer._xscale;
+    inner.spin._rotation=this.motoSpin;
+    outer._alpha=100-under;
+    inner._alpha=Math.min(100,under*2);
+    this.motoTyre(nose?v.nearTyre:v.farTyre,121.1,15);
+    this.motoTyre(nose?v.farTyre:v.nearTyre,-121.1,17);
+    this.motoDeck(v.deck);
+    // 车架横梁与两端护套从前轮后侧穿过，避免端盖浮在半空。
+    for(var j:Number=-1;j<=1;j+=2){
+        var bar:Number=nose?55:-49;
+        this.motoPanel(v.deck,0x333B43,[bar,-79,10*j,bar,-79,35*j,bar,-57,35*j,bar,-57,10*j]);
+        this.motoPanel(v.deck,0x737E89,[bar,-78,13*j,bar,-78,33*j,bar,-74,33*j,bar,-74,13*j],1);
+        this.motoPanel(v.deck,0x171C20,[bar,-66,14*j,bar,-66,33*j,bar,-61,33*j,bar,-61,14*j],1);
+    }
+    if(nose)this.motoNose(v.endCaps);else this.motoTail(v.endCaps);
+    // 两侧横梁端盖与轴心，朝后时保留封闭的后盖。
+    for(var i:Number=-1;i<=1;i+=2){
+        var x:Number=(nose?59:-50)*c+36*s*i, y:Number=-68+(nose?59:-50)*s*0.096;
+        this.motoRim(v.endCaps,x,y,10.5,0x454F58);
+        this.motoRim(v.endCaps,x,y,7,0x161B20);
+        if(nose)this.motoRim(v.endCaps,x,y,3.2,0x56606A);
+    }
+    var opacity:Number=Math.min(100,Math.max(0,(Math.abs(s)-0.13)*217));
+    v.endCaps._alpha=v.deck._alpha=opacity;
+    v.nearTyre._alpha=v.farTyre._alpha=Math.min(100,Math.abs(s)*405);
+};
+
+// 车把先转过中线，车体质心仍沿原方向滑行。入弯只选一次换道方向，玩家可以守出弯点。
+motoEnterBend=function(dir:Number, dz:Number):Void {
+    this.motoEntry=dir;
+    var fast:Boolean=this.motoSolo && (this.motoClock<this.motoSurge || this.motoClock<this.motoPulse);
+    this.motoSlip=fast?1:0.58;
+    var z:Number=this.Z轴坐标;
+    var side:Number=dz<0?-1:1;
+    // 贴近连击时从近侧甩开，开阔区正常切回目标车道。边界优先于编队分流。
+    if(fast && Math.abs(dz)<48)side=dz==0?(this.motoSlot==0?-1:1):-side;
+    // 车头已经翻面时轮迹仍向前滑，按整个弯道的纵深选择甩尾方向。
+    var rear:Number=this.vehicleRoad!=null?this.vehicleRoadFloor(this._x+dir*110):_root.Ymin;
+    var up:Number=z-rear, down:Number=_root.Ymax-z;
+    var need:Number=fast?120:94;
+    if((side>0?down:up)<need)side=up>down?-1:1;
+    this.motoArc=side;
+    this.motoSet("turn");
+};
+// 世界坐标中记录真实落点。换向中线会翻面，上一帧轨迹不能跟着翻。
+// 轮胎只在打滑或高速换道时留下浓痕，松开后原有烟带继续散开。
+motoTracks=function(g:MovieClip,reach:Number,depth:Number):Void {
+    var side:Number=this.motoFace,scale:Number=this.motoSize*Math.abs(this._xscale)*0.01;
+    if(!(scale>0))return;
+    var turn:Boolean=this.motoMode=="turn";
+    var drive:Boolean=(this.motoMode=="roll" || this.motoMode=="burst") && this.motoSpeed>0;
+    var x:Number=this._x,z:Number=this.Z轴坐标,tilt:Number=this.motoTilt;
+    var amount:Number=turn?0.58+0.42*Math.abs(this.motoS):
+        drive?Math.min(1,Math.abs(this.motoDriftX)/30)*(0.15+0.85*Math.abs(this.motoSteer)):0;
+    var skid:Array=this.motoPrints;
+    if(amount>0.10 && (Math.abs(this.motoDriftX)+Math.abs(this.motoDriftZ)>1)){
+        if(skid==undefined){skid=[];this.motoPrints=skid;}
+        var rear:Number=this.man.wheel_rear._x-depth*tilt;
+        var front:Number=this.man.wheel_front._x+depth*tilt;
+        var last:Array=skid[skid.length-1];
+        var rx:Number=x+side*scale*rear,rz:Number=z-depth*scale;
+        if(last!=undefined && (Math.abs(rx-last[0])>87 || Math.abs(rz-last[1])>48)){
+            skid.length=0;
+        }
+        skid.push([rx,rz,x+side*scale*front,z+depth*scale,this.motoClock,amount,turn]);
+    }
+    if(skid==undefined)return;
+    while(skid.length>0 && this.motoClock-skid[0][4]>=21)skid.shift();
+    if(skid.length==0){this.motoPrints=undefined;return;}
+    var prevX:Number,prevY:Number,ax:Number,ay:Number;
+    for(var i:Number=0;i<skid.length;i++){
+        var p:Array=skid[i];
+        var t:Number=this.motoClock-p[4];
+        var alpha:Number=(1-t/21)*p[5];
+        var py:Number=(p[1]-z)/scale;
+        var px:Number=(p[0]-x)*side/scale-py*tilt;
+        var by:Number=(p[3]-z)/scale;
+        var bx:Number=(p[2]-x)*side/scale-by*tilt;
+        if(i>0 && p[4]==skid[i-1][4]+1 && p[5]>0.24){
+            g.lineStyle(9,0x211D1B,51*alpha);g.moveTo(prevX,prevY);g.lineTo(px,py);
+            g.lineStyle(2.3,0x111012,71*alpha);g.moveTo(prevX,prevY-2);g.lineTo(px,py-2);
+            g.lineStyle(1.6,0x151518,57*alpha);g.moveTo(prevX,prevY+2);g.lineTo(px,py+2);
+            if(p[6]){
+                g.lineStyle(4,0x1A1818,42*alpha);g.moveTo(ax,ay);g.lineTo(bx,by);
+            }
+        }
+        prevX=px;prevY=py;ax=bx;ay=by;
+        if(t>15 || p[5]<0.22 || Math.abs(px)>480)continue;
+        // 漂移时后轮横向甩出密烟，高速换道时则为低而长的尘尾。
+        var k:Number=p[4],s:Number=Math.sin(k*2.31);
+        var dy:Number=(p[6]?3.4:2.13)*t+0.04*t*t+4;
+        var cx:Number=px+dy*tilt+side*t*(s+0.6)-9;
+        var cy:Number=py-dy+Math.cos(k*1.4)*3;
+        var w:Number=(18+3.34*t+6*s)*(p[6]?1.02:1.32);
+        var h:Number=(9+1.34*t)*(p[6]?1.45:1.06);
+        var opacity:Number=alpha*(1-t/22);
+        g.lineStyle();
+        g.beginFill(0x49433E,47*opacity);
+        g.moveTo(cx-w,cy+3);g.lineTo(cx-0.38*w,cy-h*0.55);g.lineTo(cx+w,cy-h*0.18);
+        g.lineTo(cx+w*0.68,cy+h*0.78);g.lineTo(cx-w*0.42,cy+h);g.endFill();
+        g.beginFill(p[6]?0xB4B0A5:0xB49C7E,70*opacity);
+        g.moveTo(cx-w,cy);g.lineTo(cx-w*0.39,cy-h*0.72);g.lineTo(cx+w*0.07,cy-h);
+        g.lineTo(cx+w*0.35,cy-0.6*h);g.lineTo(cx+w,cy-0.28*h);
+        g.lineTo(cx+w*0.43,cy+0.42*h);g.lineTo(cx-w*0.69,cy+h*0.64);g.endFill();
+        // 高速处额外带起薄层浮尘，近侧散粒比厚烟先越过轮缘。
+        g.beginFill(p[6]?0xD6CFC0:0xC6AD8C,43*opacity);
+        g.moveTo(cx-w*0.89,cy-h*0.28);g.lineTo(cx-w*0.56,cy-h*1.05);
+        g.lineTo(cx-w*0.13,cy-h*1.32);g.lineTo(cx+w*0.36,cy-h*0.79);
+        g.lineTo(cx+w*0.4,cy+h*0.3);g.lineTo(cx-w*0.6,cy+h*0.31);g.endFill();
+        g.lineStyle(2.1,0xE4CCAC,62*opacity);g.moveTo(cx-w*0.62,cy-h*0.5);g.lineTo(cx+w*0.11,cy-h);
+        g.lineStyle(2.6,0x2A2928,86*opacity);g.moveTo(cx+s*w,cy-dy*0.63);g.lineTo(cx+s*w-3,cy-dy*0.63-1);
+        if(t<9){
+            g.lineStyle(1.4,0xFFD593,74*opacity);g.moveTo(cx-w*0.53,py-3);g.lineTo(cx+w*0.42,py-5);
+            g.lineStyle(2,0x3C3937,77*opacity);g.moveTo(cx+s*w,py-6);g.lineTo(cx+s*w-6,py-7);
+        }
+    }
+};
+
+// 换道只投影行驶骨架。以实际位移取样，不改根节点、深度、受击盒和发射点。
+motoBankStep=function(v:MovieClip,yaw:Number):Number {
+    var moving:Boolean=yaw==1 && this.motoSpeed>0 && (this.motoMode=="roll" || this.motoMode=="burst");
+    if(!moving){
+        this.motoSteer=this.motoBank=this.motoLoad=0;
+        return 0;
+    }
+    var target:Number=Math.min(1,Math.abs(this.motoDriftX)/18)*Math.max(-1,Math.min(1,this.motoDriftZ/7));
+    this.motoSteer+=(target-this.motoSteer)*0.54;
+    this.motoBank+=(this.motoSteer-this.motoBank)*0.32;
+    var lean:Number=this.motoBank, front:Number=this.motoSteer;
+    // 轮胎先抓地，车架的回弹滞后两三帧。反向时悬挂不会立刻跳回原高。
+    this.motoLoad+=(Math.abs(lean)-this.motoLoad)*0.43;
+    var load:Number=this.motoLoad;
+    if(load<0.012 && Math.abs(front)<0.012)return 0;
+    var dz:Number=front*3.8+lean*1.6;
+    v.wheel_front._xscale=100-6.5*Math.abs(front);
+    v.wheel_rear._xscale=100-2.5*load;
+    v.wheel_front._yscale=100-4*load;
+    v.wheel_rear._yscale=100-3*load;
+    v.wheel_front._y=-48.6*(1-0.04*load)+dz;
+    v.wheel_rear._y=-48.5*(1-0.03*load)-dz;
+    v.chassis._rotation=this.motoPitch+dz*0.44;
+    v.chassis._yscale=100-7.6*load;
+    v.chassis._y+=1.8*load;
+    // 上下换道露出不同的面。前后轮接地点的中点始终留在脚点。
+    var rim:MovieClip=v.deck;
+    rim._alpha=92*load;
+    var y:Number=-142+12*load;
+    if(lean<0){
+        rim.lineStyle(1.6,0x10151C,100);
+        rim.beginFill(0x414B55,100);
+        rim.moveTo(-114,y+13);rim.lineTo(-61,y-7*load);rim.lineTo(46,y-9*load);
+        rim.lineTo(71,y+3);rim.lineTo(-55,y+4);rim.lineTo(-114,y+13);rim.endFill();
+        rim.lineStyle(2.4,0x839098,94);rim.moveTo(-110,y+11);rim.lineTo(-59,y-5*load);rim.lineTo(36,y-7*load);
+        rim.lineStyle(3,0x161A20,100);
+        for(var i:Number=0;i<6;i++){
+            rim.moveTo(-56+i*12,y-5*load);rim.lineTo(-51+i*12,y+2);
+        }
+    }else{
+        rim.lineStyle(1.8,0x070B10,100);
+        rim.beginFill(0x1E252C,100);rim.moveTo(-72,-19);rim.lineTo(62,-29);
+        rim.lineTo(56,-20);rim.lineTo(-39,-5);rim.lineTo(-72,-19);rim.endFill();
+        rim.lineStyle(2,0x596775,100);rim.moveTo(-38,-8);rim.lineTo(29,-18);
+    }
+    this.motoBanked=true;
+    return dz;
+};
+
+// 轮辋高光着在轮毂周围，转速跟随原有轮轴相位，内外圈分别只露短弧。
+motoRimLight=function(g:MovieClip,w:MovieClip,a:Number,light:Number):Void {
+    var x:Number=w._x,y:Number=w._y;
+    // 胎侧保持完整，轮毂的辐条在高速时叠加一圈暗部和分段反光。
+    var rx:Number=26*w._xscale*0.01,ry:Number=26*w._yscale*0.01;
+    g.lineStyle(18,0x182029,37*light);
+    g.moveTo(x+rx,y);
+    for(var j:Number=1;j<=12;j++){
+        g.lineTo(x+rx*Math.cos(j*0.52359878),y+ry*Math.sin(j*0.52359878));
+    }
+    for(j=0;j<4;j++){
+        var p:Number=a+j*2.36, r:Number=j==0?36:j==1?44:j==2?27:21;
+        rx=r*w._xscale*0.01;ry=r*w._yscale*0.01;
+        g.lineStyle(j==1?1.6:2.5,j==1?0x98A9AD:0xD8E4E3,light*(j==0?64:38));
+        g.moveTo(x+rx*Math.cos(p),y+ry*Math.sin(p));
+        for(var i:Number=1;i<=5;i++){
+            p-=j==0?0.21:0.14;
+            g.lineTo(x+rx*Math.cos(p),y+ry*Math.sin(p));
+        }
+    }
+};
+
+// 胎面剪切产生的灰尘与擦火。每一粒按自己的年龄后掠并下落，不用战斗随机数。
+motoGrit=function(g:MovieClip,x:Number,y:Number,travel:Number,load:Number,heat:Number):Void {
+    var clock:Number=this.motoClock;
+    for(var j:Number=0;j<7;j++){
+        var t:Number=(clock+5*j)%9;
+        var fade:Number=(1-t/10)*load;
+        var dx:Number=travel*t*(0.33+0.07*(j%4));
+        var px:Number=x-dx-7*j,py:Number=y-t*(2.6+j%4-0.33*t);
+        var w:Number=travel*(0.25+0.14*(j%3));
+        g.lineStyle(1.4+j%3,0xB3A694,55*fade);
+        g.moveTo(px,py);g.lineTo(px-w,py+1);
+        if(heat>0 && j%2==0){
+            g.lineStyle(2.6,0xF5792B,78*fade*heat);
+            g.moveTo(px,py);g.lineTo(px+w,py+2-t*0.44);
+            g.lineStyle(1.4,0xFFE2A1,97*fade*heat);
+            g.moveTo(px,py);g.lineTo(px+w*0.54,py+1-t*0.22);
+        }
+    }
+};
+
+motoRubber=function(v:MovieClip,reach:Number,depth:Number,brake:Number):Void {
+    var pace:Number=Math.abs(this.motoDriftX);
+    var power:Number=Math.max(0,Math.min(1,(pace-11)/19));
+    var k:Number=this.motoClock;
+    var g:MovieClip=v.cue,road:MovieClip=v.road;
+    if(this.motoMode=="turn"){
+        if(this.motoMayFall || brake>0.5)this.motoGrit(road,-reach,-depth,13,0.95,0.87);
+        return;
+    }
+    if(power<=0 || this.motoSpeed<=0 || (this.motoMode!="roll" && this.motoMode!="rush" && this.motoMode!="burst"))return;
+    var phase:Number=this.motoSpin*0.017453293;
+    this.motoRimLight(g,v.wheel_front,phase,power);
+    this.motoRimLight(g,v.wheel_rear,phase+1.6,power);
+    var hard:Number=Math.max(this.motoLoad,brake);
+    var heat:Number=this.motoMode=="rush"?0.92:Math.max(0,hard-0.48)*1.65;
+    this.motoGrit(road,-reach,-depth,pace,power,heat);
+    for(var i:Number=0;i<3;i++){
+        var x:Number=-reach-5-(k*13+i*41)%69;
+        var h:Number=-depth+i*2-1;
+        road.lineStyle(2.8,0x191C1D,43*power);road.moveTo(x,h);road.lineTo(x-pace*(1.1+i*0.45),h);
+        road.lineStyle(1.2,0xD0B490,59*power);road.moveTo(x-7,h-2);road.lineTo(x-pace*(0.57+i*0.32),h-2);
+    }
+};
+
+motoGlint=function(g:MovieClip,x:Number,y:Number,angle:Number):Void {
+    var phase:Number=3-this.motoFlash;
+    for(var i:Number=0;i<5;i++){
+        var a:Number=angle+(i-2)*0.16, length:Number=(i==2?53:24+5*(i%2))*(1-0.22*phase);
+        g.lineStyle(i==2?4:2, i==2?0xFFF4CD:0xFBA044,96-27*phase);
+        g.moveTo(x+phase*6*Math.cos(a),y+phase*6*Math.sin(a));
+        g.lineTo(x+length*Math.cos(a),y+length*Math.sin(a));
+    }
+};
+
+// 灯面、热流和重启光都画在车架子层。转向、压车和扶正只投影一次。
+motoLights=function(v:MovieClip,yaw:Number):Void {
+    var c:MovieClip=v.chassis;
+    var g:MovieClip=c.driveGlow;
+    if(g==undefined)g=c.createEmptyMovieClip("driveGlow",c.getNextHighestDepth());
+    g.clear();
+    var mode:String=this.motoMode,clock:Number=this.motoClock;
+    if(mode=="down" || mode=="slide" || mode=="rise"){
+        var lift:Number=mode=="rise"?Math.min(1,this.motoAge/this.motoCue.rise):0;
+        var color:Number=lift>0?0xFFB847:0xE34524;
+        var pulse:Number=lift>0?97:61+23*Math.sin(clock*0.44);
+        // 侧板外沿的故障灯在顶盖下方，起身先热机，再由冷色电流汇入后轴。
+        g.lineStyle(9,color,pulse*0.38);g.moveTo(-122,-111);g.lineTo(-96,-118);
+        g.lineStyle(3.8,color,pulse);g.moveTo(-122,-111);g.lineTo(-96,-118);
+        if(lift>0){
+            for(var j:Number=0;j<4;j++){
+                var a:Number=-103+22*j,t:Number=(this.motoAge+j*2)%7;
+                g.lineStyle(4,0x56B7E1,63*(1-t/8));g.moveTo(a,-105);g.lineTo(a+9,-88);
+                g.lineStyle(1.7,0xC8FCFF,100*(1-t/8));g.moveTo(a,-105);g.lineTo(a+9,-88);
+            }
+            this.motoJet(g,0.32+0.58*lift,clock);
+        }
+        return;
+    }
+    if(yaw<0.4)return;
+    var pace:Number=this.motoSpeed>0?Math.abs(this.motoDriftX):0;
+    var surge:Boolean=this.motoSolo && (clock<this.motoSurge || this.motoDischarge);
+    if(mode=="rush" || mode=="wind" || pace>23 || surge){
+        var power:Number=mode=="rush"?1.22:mode=="wind"?Math.min(1,this.motoAge/10):
+            Math.min(1,Math.max(surge?0.61:0,(pace-19)/15));
+        this.motoJet(g,power,clock);
+    }
+    if(this.motoSolo && mode=="roll" && pace>12){
+        g.lineStyle(4,0xFF5424,surge || clock-this.motoSoloAt<25?100:78);
+        g.moveTo(-91,-141);g.lineTo(-58,-148);
+        if(this.motoCoverUntil>clock){
+            g.lineStyle(2.5,0xFFE6AA,94);g.moveTo(-83,-138);g.lineTo(-62,-143);
+        }
+    }
+    if(mode=="wind" || mode=="rush" || this.motoMayFall){
+        var lx:Number=this.motoMayFall?-105:89,ly:Number=this.motoMayFall?-115:-99;
+        var glow:Number=this.motoMayFall?90:Math.min(100,this.motoAge*10+23);
+        g.lineStyle(11,0xED4615,glow*0.36);g.moveTo(lx-14,ly);g.lineTo(lx+5,ly-4);
+        g.lineStyle(3,0xFFB03B,glow);g.moveTo(lx-14,ly);g.lineTo(lx+5,ly-4);
+    }
+};
+motoJet=function(g:MovieClip,power:Number,clock:Number):Void {
+    // 外焰分股拉出，尾部亮点有独立寿命。喷口钉在后整流罩下缘。
+    if(power<0.06)return;
+    var x:Number=-144,y:Number=-116;
+    var l:Number=(28+power*48)*(0.94+0.13*Math.sin(clock*2.4));
+    g.lineStyle();g.beginFill(0xCB581F,54*power);
+    g.moveTo(x,y-6);g.lineTo(x-l*0.57,y-4);g.lineTo(x-l*0.45,y-2);
+    g.lineTo(x-l,y+1);g.lineTo(x-l*0.61,y+1.8);g.lineTo(x-l*0.75,y+5);
+    g.lineTo(x,y+6);g.endFill();
+    g.beginFill(0x56C5ED,81*power);g.moveTo(x,y-5);
+    g.lineTo(x-l*0.52,y);g.lineTo(x,y+4);g.endFill();
+    g.lineStyle(2.3,0xE0F9FD,93*power);g.moveTo(x,y);g.lineTo(x-l*0.35,y);
+    for(var j:Number=0;j<4;j++){
+        var f:Number=(clock+3*j)%7;
+        var tail:Number=x-l*(0.32+f*0.11);
+        var h:Number=y+(j-1.45)*(2.6+f*0.63);
+        g.lineStyle(j==0?2:1.3,j%2?0xF38A31:0xFFDA86,(98-10*f)*power);
+        g.moveTo(tail,h);g.lineTo(tail-11-j*4,h+Math.sin(clock+j));
+    }
+    // 喷口下侧半圈压住焰根，车身侧倾时不会露出空气缝。
+    g.lineStyle(1.7,0x0B1217,100);g.beginFill(0x303842,100);
+    g.moveTo(-141,-123);g.lineTo(-151,-121);g.lineTo(-151,-111);
+    g.lineTo(-141,-109);g.lineTo(-141,-123);g.endFill();
+    g.lineStyle(2,0xC5EDFA,93*power);g.moveTo(-152,-119);g.lineTo(-152,-113);
+};
+
+// 受击与诱导两条入口共用同一段侧滑。动作只写运动和姿势，伤害、击杀沿用单位事件。
+motoStartSlide=function():Void {
+    this.motoSet("slide");this.motoMayFall=false;this.motoFell=false;
+    this.motoFlash=0;this.motoBlock=0;this.motoSpeed=0;
+    this.motoSkidX=Math.max(-11,Math.min(11,this.motoDriftX));
+    this.motoSkidZ=Math.max(-4,Math.min(4,this.motoDriftZ));
+    this.motoSkidYaw=this.motoYaw;
+    this.motoSkidTilt=this.motoTilt;
+    this.motoReady=this.motoClock+68;
+    this.motoNextRush=this.motoClock+150;
+    this.motoRecoveryAt=this.motoClock+this.motoCue.slide+this.motoCue.down;
+};
+// 倒地时，上沿轮辋和接地胎面是两个相隔一段厚度的椭圆，胎纹跟随轮胎相位。
+motoSidewall=function(g:MovieClip,x:Number,y:Number,r:Number,thick:Number):Void {
+    g.lineStyle(1.6,0x090B10,100);
+    g.beginFill(0x242930,100);
+    var i:Number, a:Number;
+    g.moveTo(x-48.5,y);
+    for(i=-8;i<=8;i++){
+        a=i*0.19634954;
+        g.lineTo(x+48.5*Math.sin(a),y+r*Math.cos(a)+thick);
+    }
+    for(i=8;i>=-8;i--){
+        a=i*0.19634954;
+        g.lineTo(x+48.5*Math.sin(a),y+r*Math.cos(a));
+    }
+    g.endFill();
+    for(i=-6;i<=6;i++){
+        a=i*0.22439948+(this.motoSpin%12)*0.017453293;
+        var px:Number=x+48.5*Math.sin(a), py:Number=y+r*Math.cos(a);
+        var w:Number=4*Math.cos(a);
+        g.lineStyle(3.3,0x10141A,100);g.moveTo(px,py);g.lineTo(px-w,py+0.55*thick);g.lineTo(px,py+thick);
+        g.lineStyle(1.1,0x535860,100);g.moveTo(px+1,py+1);g.lineTo(px-w+1,py+0.55*thick);
+    }
+};
+motoFold=function(v:MovieClip,hit:Number,u:Number):Void {
+    // 向远侧倾覆。外露面加宽，轮缘绕地面着点折下，车架与外壳保留厚度。
+    // 胎面厚度先露，轮辋随后倾倒。车架在接地时有一次短促回弹。
+    var roll:Number=u*1.10403;
+    var rim:Number=Math.cos(roll);
+    var depth:Number=23.52*Math.sin(roll);
+    var z:Number=1-0.855*(1-rim);
+    var flex:Number=Math.sin(u*Math.PI);
+    var side:MovieClip=v.farTyre;
+    if(this.motoFoldPose!=u){
+        side.clear();side._alpha=100;
+        if(u>0){
+            this.motoSidewall(side,121.1,-48.6*rim-depth+2.8*flex,48.6*rim,depth);
+            this.motoSidewall(side,-121.1,-48.5*rim-depth-2.8*flex,48.5*rim,depth);
+        }
+        this.motoFoldPose=u;
+    }
+    v.wheel_front._yscale=v.wheel_rear._yscale=100*rim;
+    v.wheel_front._y=-48.6*rim-depth;v.wheel_rear._y=-48.5*rim-depth;
+    v.chassis._yscale=100*z;v.chassis._y=-5*u+2*flex;
+    v.chassis._rotation=2.8*flex;
+    v.wheel_front._y+=2.8*flex;v.wheel_rear._y-=2.8*flex;
+    v.gun_near._yscale=v.gun_far._yscale=100*(1-0.27*u);
+    v.gun_near._y=-68+36*u+4*flex;v.gun_far._y=-68+5*u-3*flex;
+    v.gun_near._rotation=v.gun_far._rotation=7*u;
+    var cap:MovieClip=v.deck;
+    cap.clear();cap._alpha=100*u;
+    if(u>0){
+        var y:Number=-145*z-5*u;
+        cap.lineStyle(1.8,0x090E12,100);cap.beginFill(0x333B45,100);
+        cap.moveTo(-121,y+17);cap.lineTo(-60,y-2);cap.lineTo(53,y);
+        cap.lineTo(102,y+19);cap.lineTo(59,y+29);cap.lineTo(-58,y+27);
+        cap.lineTo(-121,y+17);cap.endFill();
+        cap.beginFill(0x15191D,100);cap.moveTo(-54,y+5);cap.lineTo(37,y+6);
+        cap.lineTo(47,y+21);cap.lineTo(-53,y+19);cap.lineTo(-54,y+5);cap.endFill();
+        cap.lineStyle(2.4,0x717D85,100);
+        for(var i:Number=0;i<6;i++){cap.moveTo(-48+i*14,y+7);cap.lineTo(-44+i*14,y+17);}
+        cap.lineStyle(2.4,0x9AA6AE,95);cap.moveTo(-111,y+17);cap.lineTo(-64,y+4);
+        cap.lineStyle(2,0x0C0F13,90);cap.moveTo(61,y+5);cap.lineTo(42,y+25);cap.lineTo(-69,y+23);cap.lineTo(-85,y+11);
+        cap.lineStyle(2,0x636D75,100);cap.moveTo(74,y+10);cap.lineTo(60,y+24);cap.lineTo(50,y+25);
+        var road:MovieClip=v.road;
+        road.lineStyle(26,0x070D11,29*u);road.moveTo(-118,-9);road.lineTo(111,-9);
+    }
+    // 仅表现改为侧滚投影，判定仍按原倒地和起身曲线。
+    this.area._yscale=336*(1-0.38*hit);this.area._y=-88+33*hit;
+};
+motoSkidTick=function():Void {
+    var k:Number=this.motoAge, spec:Object=this.motoCue, v:MovieClip=this.man;
+    var yaw:Number=1, fold:Number=1, roll:Number=1;
+    this.motoTilt=0;this.motoPitch=0;this.motoAim=0;
+    if(this.motoMode=="slide"){
+        var t:Number=Math.min(1,k/spec.slide);
+        var glide:Number=(1-t)*(1-t);
+        this.motoMove(this.motoSkidX*glide,this.motoSkidZ*glide);
+        yaw=1-(1-this.motoSkidYaw)*Math.max(0,1-2*t);
+        this.motoTilt=this.motoSkidTilt*glide;
+        fold=Math.max(0,2*t-1);
+        roll=t<0.8?Math.pow(t/0.8,1.48):1-0.045*Math.sin((t-0.8)*Math.PI*5);
+        this.motoSpin=(this.motoSpin+12*glide)%360;
+        if(k>=spec.slide){
+            this.motoSet("down");this.刚体=false;this.免疫击退=false;
+        }
+    }else if(this.motoMode=="down"){
+        if(this.motoClock>=this.motoRecoveryAt){
+            this.motoSet("rise");this.刚体=true;this.免疫击退=true;
+        }
+    }else{
+        var lift:Number=Math.min(1,k/spec.rise);
+        fold=1-lift*lift*(3-2*lift);
+        roll=fold;
+        if(k>=spec.rise){
+            this.motoSet("roll");this.motoSpeed=0;this.motoGripAt=this.motoClock+96;this.motoFirstGrip=true;
+        }
+    }
+    this.状态=this.motoMode=="slide"?"击倒":this.motoMode=="down"?"倒地":this.motoMode=="rise"?"起身":"空手站立";
+    this.motoDraw(yaw,0);
+    if(yaw==1)this.motoFold(v,fold,roll);
+    if(this.motoMode=="slide"){
+        this.motoGrit(v.cue,-87,0,19,Math.min(1,k*0.5),1);
+    }else if(this.motoMode=="down" || this.motoMode=="rise"){
+        // 蒸汽从本帧车架的真实排气口逸出，再按世界竖直方向上升。
+        var steam:MovieClip=v.road;
+        var anchor:Object={x:-149,y:-117};
+        v.chassis.localToGlobal(anchor);v.globalToLocal(anchor);
+        for(var j:Number=0;j<3;j++){
+            var age:Number=(this.motoClock+j*6)%18;
+            var x:Number=anchor.x-j*4-age*0.57,y:Number=anchor.y-age*2.1;
+            steam.lineStyle(2+j,0xB0BAB7,(39-2.1*age)*roll);
+            steam.moveTo(x,y);steam.curveTo(x+4*Math.sin(age*0.4+j),y-7,x-6,y-16);
+        }
+    }
+};
+
+// 两库使用同一套动作音。只在真实世界收声，同拍齐射和双车落地不按弹丸/乘员叠音。
+// 屏外弹落在镜头内时，由落点而非发射者决定距离。所有声音都走游戏音效开关。
+vehicleCue=function(id:String,interval:Number,at:Number):Void {
+    var w:MovieClip=this._parent;
+    if(w!==_root.gameworld || _root.暂停 || _root.场景转换中 || w.__stageIntroExecutionHeld===true ||
+       w.__combatAdmitted===false || w.关卡结束===true || typeof _root.播放音效!="function")return;
+    var sx:Number=w._x+(at==undefined?this._x:at)*w._xscale*.01;
+    if(sx< -64 || sx>Stage.width+64)return;
+    var last:Object=w.__dzCues;
+    if(last==undefined){
+        last={};w.__dzCues=last;
+        _global.ASSetPropFlags(w,["__dzCues"],1,false);
+    }
+    var now:Number=_root.帧计时器.当前帧数;
+    var elapsed:Number=now-last[id];
+    if(last[id]!=undefined && elapsed>=0 && elapsed<(interval>0?interval:2))return;
+    last[id]=now;
+    _root.播放音效(id);
+};
+
+// 单位独占一层临时盾。耗尽后由载具时钟管理重启，空窗不保留立场标签。
+vehicleInit=function(boss:Boolean):Void {
+    this.vBoss=boss;
+    this.vLockUntil=0;this.vLockReady=0;this.vStasisCount=0;
+    this.vCycle=0;this.vClock=0;this.vBreaks=0;this.vLost=0;this.vRest=0;
+    this.vQuiet=0;this.vBroken=false;this.vOffline=false;
+    this.vTargets=_global.org.flashNight.arki.unit.UnitComponent.Targetcache.TargetCacheManager;
+};
+vehicleArm=function():Void {
+    var hull:MovieClip=this;
+    var cycle:Number=++this.vCycle;
+    var shieldId:Number=_root.护盾函数.添加临时护盾(this,this.vCapacity,this.vStrength,-1,"载具护盾",{
+        onHit:function(layer:Object,amount:Number):Void {
+            if(hull.vCycle!=cycle || hull.hp<=0)return;
+            hull.vLost+=amount;
+        },
+        onBreak:function(layer:Object):Void {
+            if(hull.vCycle!=cycle || hull.hp<=0 || hull.vOffline)return;
+            hull.vBroken=true;hull.vOffline=true;hull.vBreaks++;
+            hull.vehicleCue("dz_break.wav",6);
+            hull.vRest=hull.vBoss?285:180;hull.vQuiet=0;
+        }
+    });
+    if(!(shieldId>=0))return;
+    this.vId=shieldId;this.vOffline=false;
+    if(cycle>1)this.vehicleCue("dz_optic.wav",8);
+};
+// 全局阵营缓存只在缺目标时查询。不在试演/斗兽里假设有主角。
+vehicleTarget=function():MovieClip {
+    var world:MovieClip=this._parent, t:MovieClip=world[this.攻击目标];
+    if(t.hp>0 && t._parent===world && t.是否为敌人!=this.是否为敌人)return t;
+    t=this.vTargets.findNearestEnemy(this,2);
+    if(t.hp>0 && t._parent===world && t.是否为敌人!=this.是否为敌人){
+        this.攻击目标=t._name;
+        return t;
+    }
+    return undefined;
+};
+vehiclePower=function(seen:Boolean):Void {
+    if(this.vClock==0){
+        if(!(this.hp满血值>0) || this.shield==undefined)return;
+        this.vCapacity=Math.floor(this.hp满血值*(this.vBoss?0.28:0.245));
+        this.vStrength=Math.max(1,Math.floor(this.空手攻击力*(this.vBoss?0.42:0.48)));
+        this.vehicleArm();
+        if(this.vId==undefined)return;
+    }
+    this.vClock++;
+    // 破盾后的普通持续输出也能阻滞回充。驶出画面不会重新获得整面护盾。
+    if(this.vOffline){
+        if(this.hp<this.vLastHp)this.vQuiet=0;
+        else this.vQuiet++;
+        if(this.vRest>0 && (seen || this.vBoss))this.vRest--;
+        if(this.vRest<=0 && this.vQuiet>=36 && seen)this.vehicleArm();
+    }
+    this.vLastHp=this.hp;
+    // 护盾容量只交给头顶血槽的原生盾槽条显示，仍检查外部驱散。
+    if(!this.vOffline && this.shield.getShieldById(this.vId)==null){
+        this.vOffline=true;this.vRest=this.vBoss?285:180;this.vQuiet=0;
+    }
+};
+
+// 只有明确安装载具驱动的单位接受移动锁。破盾已有翻车/散热，禁止再接控制。
+vehicleStasis=function():Void {
+    if(this.hp<=0 || this.vClock<this.vLockReady || !this.vOffline || this.vBroken ||
+       this.shield.getCapacity()>0 || this.motoMode=="slide" || this.motoMode=="down" ||
+       this.motoMode=="rise" || this.t7Mode=="散热破绽" || this.motoTrick=="enter")return;
+    this.vLockUntil=this.vClock+24;this.vLockReady=this.vClock+150;this.vStasisCount++;
+};
+
+// 载具接地压痕。与大地裂纹共用地图第二层，只提交轮廓，不创建伤害对象。
+// 椭圆长短轴保留横版透视，斜裂口随车轮和机足的着力点分开。
+vehiclePrint=function(x:Number,y:Number,rx:Number,ry:Number,seed:Number):Void {
+    if(typeof(_root.add2map)!="function" || this._parent!==_root.gameworld)return;
+    // 长战中会反复踩中同一片路面。只在落点采样透明图层，避免把原有裂口反复涂黑。
+    // 直接取地图已有像素，不挂场景缓存。换图、空白地面和离线动作自然重置。
+    var groundLayer:MovieClip=_root.gameworld.deadbody;
+    var ink:flash.display.BitmapData=groundLayer.layers[2];
+    var covered:Number=0;
+    if(ink!=undefined && ink.transparent){
+        var pt:Object={x:x,y:y};
+        this.localToGlobal(pt);groundLayer.globalToLocal(pt);
+        for(var row:Number=-1;row<=1;row++){
+            for(var col:Number=-1;col<=1;col++){
+                if((ink.getPixel32(pt.x+col*rx*0.62,pt.y+row*ry*0.68)>>>24)>100)covered++;
+            }
+        }
+        if(covered>=5 && (ink.getPixel32(pt.x,pt.y)>>>24)>160)return;
+    }
+    var partial:Boolean=covered>=2;
+    var g:MovieClip=this.createEmptyMovieClip("impactPrint",this.getNextHighestDepth());
+    g._x=x;g._y=y;
+    var n:Number=this.vBoss?13:10;
+    var a:Number,b:Number,r:Number,t:Number,i:Number,j:Number;
+    // 不复用战斗随机数。换一处落点就会改变崩口和碎屑位置。
+    seed+=this._x*0.037+this.Z轴坐标*0.019;
+    for(j=0;j<(partial?2:3);j++){
+        g.lineStyle();
+        g.beginFill(j==0?0x352F2B:j==1?0x877966:0x211F1F,partial?29:j==0?51:j==1?56:74);
+        for(i=0;i<=n;i++){
+            a=i*6.2831853/n;
+            r=(1+0.16*Math.sin(5*a+seed)+0.08*Math.cos(3*a-seed))*(1-0.26*j);
+            var u:Number=rx*r*Math.cos(a),v:Number=ry*r*Math.sin(a);
+            if(i==0)g.moveTo(u,v);else g.lineTo(u,v);
+        }
+        g.endFill();
+    }
+    if(partial)n=5;
+    for(i=0;i<n;i++){
+        a=i*6.2831853/n+0.18*Math.cos(seed+i*5);
+        b=a+0.24*Math.sin(i*13+seed);
+        r=0.75+0.52*Math.cos(seed+i*35);
+        t=partial?1.2:1.35+0.8*Math.abs(Math.sin(i*7+seed));
+        var x0:Number=rx*0.35*Math.cos(a), y0:Number=ry*0.35*Math.sin(a);
+        var x1:Number=rx*r*Math.cos(b),y1:Number=ry*r*Math.sin(b);
+        var x2:Number=rx*t*Math.cos(a),y2:Number=ry*t*Math.sin(a);
+        var x3:Number=x2+rx*0.37*Math.cos(b),y3:Number=y2+ry*0.52*Math.sin(b);
+        g.lineStyle(1.3,0xB4A28B,54);g.moveTo(x1,y1+1.4);g.lineTo(x2,y2+1);
+        g.lineStyle(partial?1.3:2.3,0x171716,partial?48:82);g.moveTo(x0,y0);g.lineTo(x1,y1);
+        g.lineStyle(1.4,0x171716,partial?48:78);g.lineTo(x2,y2);
+        g.lineStyle(0.9,0x141515,65);g.lineTo(x3,y3);
+        if(!partial && i%2==0){
+            g.moveTo(x1,y1);g.lineTo(x1+0.32*rx*Math.sin(a),y1-ry*0.58);
+        }
+        g.lineStyle();g.beginFill(0x191919,68);
+        g.moveTo(x1-4,y1);g.lineTo(x1-2,y1-2.8);g.lineTo(x1+5,y1-1);g.lineTo(x1+1,y1+1);g.endFill();
+    }
+    _root.add2map(g,2);
+    g.removeMovieClip();
+};
+
+// 原画保留独特的大分件。次级碎片由独立的地图容器接管，自带质量、转动和地面碰撞。
+vehicleShardGroup=function(label:String,side:Number,count:Number):MovieClip {
+    var group:MovieClip=this.createEmptyMovieClip(label,this.getNextHighestDepth());
+    for(var j:Number=1;j<=count;j++){
+        var chip:MovieClip=group.createEmptyMovieClip("chip"+j,j);
+        var width:Number=(j%3==1?13:j%3==2?8:5)*(this.vBoss?1.38:1);
+        var h:Number=width*(j%2==0?0.31:0.54);
+        chip._x=side*(7+j*6);chip._y=-(this.vBoss?134:53)-j%3*9;
+        // 断轴、带缺口的轮毂和折断线束不共用一张贴图。轮廓面积也影响碎片质量。
+        var item:Number=(j+(side>0?1:0))%6;
+        if(item==2){
+            var radius:Number=this.vBoss?9:6;
+            chip.lineStyle(3.6,0x151A20,100);
+            chip.moveTo(radius,0);
+            for(var u:Number=1;u<=9;u++){
+                chip.lineTo(radius*Math.cos(u*0.62832),radius*Math.sin(u*0.62832));
+            }
+            chip.lineStyle(1.6,0x929FA3,100);chip.moveTo(radius,0);
+            for(u=1;u<=7;u++){
+                chip.lineTo(radius*Math.cos(u*0.62832),radius*Math.sin(u*0.62832));
+            }
+            chip.lineStyle(2.8,0x535A61,100);
+            chip.moveTo(-radius,0);chip.lineTo(0,0);chip.lineTo(2,radius);
+            continue;
+        }
+        if(item==3){
+            chip.lineStyle(4.4,0x15191E,100);chip.moveTo(-14,-4);chip.curveTo(1,9,9,-2);
+            chip.lineStyle(1.6,0x8E969A,100);chip.moveTo(-14,-5);chip.curveTo(1,8,9,-3);
+            chip.lineStyle(1.6,0xCC7B3C,100);chip.moveTo(9,-2);chip.lineTo(16,-1);
+            chip.moveTo(9,-2);chip.lineTo(14,-7);
+            continue;
+        }
+        if(item==4){
+            chip.lineStyle(5.5,0x13191F,100);chip.moveTo(-13,0);chip.lineTo(11,0);
+            chip.lineStyle(2.4,0x899497,100);chip.moveTo(-12,-1);chip.lineTo(10,-1);
+            chip.lineStyle(7,0x2D353C,100);chip.moveTo(-12,0);chip.lineTo(-5,0);
+            chip.lineStyle(1.5,0x9A9C96,100);chip.moveTo(-11,-3);chip.lineTo(-7,-3);
+            chip.moveTo(6,-4);chip.lineTo(6,4);chip.moveTo(9,-4);chip.lineTo(9,4);
+            continue;
+        }
+        chip.lineStyle(1.2,0x0B1015,100);
+        chip.beginFill(j%3==0?0x323A41:j%2?0x505962:0x414950,100);
+        chip.moveTo(-width,-h*0.6);chip.lineTo(-width*0.48,-h);chip.lineTo(width,-h*0.62);
+        chip.lineTo(width*0.71,h);chip.lineTo(-width*0.8,h*0.53);chip.lineTo(-width,-h*0.6);chip.endFill();
+        chip.lineStyle(1.6,0x98A1A7,90);chip.moveTo(-width,-h*0.6);chip.lineTo(width*0.38,-h*0.68);
+        chip.lineStyle(1.8,0x11181E,97);chip.moveTo(-width*0.48,0);chip.lineTo(width*0.7,h*0.27);
+        if(j%2==0){
+            chip.lineStyle(1.4,0xE09046,94);chip.moveTo(width*0.32,0);chip.lineTo(width*0.86,-h*0.3);
+        }
+    }
+    var cfg:Object={fragmentCount:count,direction:side,gravity:this.vBoss?2.25:1.84,groundY:-4,
+        baseVelocityX:2.8,velocityXRange:this.vBoss?11:8,velocityYMin:3.6,velocityYMax:this.vBoss?15:12,
+        rotationRange:27,bounce:0.37,friction:0.74,massScale:120,collisionProbability:0.24};
+    var lib:Object=_root.地图元件;
+    var id:Number=lib.地图元件破碎动画(group,"chip",cfg);
+    if(!(id>=0) || typeof(group.onEnterFrame)!="function"){
+        group.removeMovieClip();return undefined;
+    }
+    group.flight=id;
+    // 持有自己的句柄。退场或切图只停止本组，不能把驱动回调挂到单位身上。
+    group.onUnload=function():Void {
+        if(this.flight>=0)_root.地图元件.停止地图元件破碎动画(this.flight);
+    };
+    group.advanceFragments=group.onEnterFrame;
+    group.onEnterFrame=function():Void {
+        if(!_root.暂停)this.advanceFragments();
+    };
+    this.fxFlights++;
+    return group;
+};
+vehicleClearShards=function():Void {
+    for(var i:Number=0;i<2;i++){
+        var group:MovieClip=i==0?this.fxShardA:this.fxShardB;
+        if(group==undefined)continue;
+        if(group.flight>=0)_root.地图元件.停止地图元件破碎动画(group.flight);
+        group.flight=-1;
+        group.removeMovieClip();
+    }
+};
+vehicleWreck=function(k:Number):Void {
+    var start:Number=this.vBoss?11:10;
+    if(k==start && this.fxFlights==undefined){
+        this.fxFlights=0;
+        this.vehicleCue("dz_wreck.wav",5);
+        if(typeof(_root.地图元件.地图元件破碎动画)=="function" &&
+            typeof(_root.地图元件.停止地图元件破碎动画)=="function"){
+            var count:Number=this.vBoss?8:6;
+            this.vehicleShardGroup("fxShardA",-1,count);
+            this.vehicleShardGroup("fxShardB",1,count);
+        }
+    }
+    if(k==start+2)this.vehiclePrint(0,0,this.vBoss?82:50,this.vBoss?17:10,2);
+    // 末帧只留下实物分件。下一拍由敌人模板隐藏血条、贴背景并卸载单位。
+    var lastFrame:Number=this.vBoss?this.t7Spec.frames:this.motoCue.death;
+    if(k>lastFrame-6){
+        this.fxShardA._alpha=this.fxShardB._alpha=Math.max(0,100*(lastFrame-k)/6);
+        if(k>=lastFrame){
+            this.vehicleClearShards();
+            // 高速驶出镜头仍应留下残骸，尊重关卡显式指定的开关。
+            if(this.保留屏外尸体==undefined)this.保留屏外尸体=true;
+        }
+    }
+};
+
+// 只用于关卡指定的贴后界残骸。碰撞仍由原地图和移动逻辑裁决。
+// 入场时从已注册的多边形取一次地面投影，行驶中只看将要经过的区间。
+if(this.avoidRearWrecks==true){
+    var roadScene:Object=_global.org.flashNight.arki.scene.SceneCollisionManager.instance;
+    var barriers:Array=roadScene.collisions;
+    this.vehicleRoad=[];
+    for(var roadIndex:Number=0;roadIndex<barriers.length;roadIndex++){
+        var points:Array=barriers[roadIndex].Point;
+        var leftX:Number=_root.Xmax,rightX:Number=_root.Xmin;
+        var rearZ:Number=_root.Ymax,frontZ:Number=_root.Ymin;
+        for(var roadPoint:Number=0;roadPoint<points.length;roadPoint++){
+            var xy:Array=points[roadPoint].split(",");
+            var px:Number=Number(xy[0]),pz:Number=Number(xy[1]);
+            if(px<leftX)leftX=px;
+            if(px>rightX)rightX=px;
+            if(pz<rearZ)rearZ=pz;
+            if(pz>frontZ)frontZ=pz;
+        }
+        if(rearZ<=_root.Ymin && frontZ>_root.Ymin && frontZ+4<_root.Ymax){
+            this.vehicleRoad.push({left:leftX,right:rightX,front:frontZ+4});
+        }
+    }
+    this.vehicleRoadFloor=function(toX:Number):Number{
+        var fromX:Number=this._x;
+        var lo:Number=fromX<toX?fromX:toX,hi:Number=fromX<toX?toX:fromX;
+        var floorZ:Number=_root.Ymin;
+        for(var i:Number=0;i<this.vehicleRoad.length;i++){
+            var shoulder:Object=this.vehicleRoad[i];
+            if(lo<=shoulder.right && hi>=shoulder.left && shoulder.front>floorZ)floorZ=shoulder.front;
+        }
+        return floorZ;
+    };
+}
+
+// 队形按同一世界和阵营的存活单位判断。每个编队至多每三帧取一次缓存。
+motoJoin=function():Void {
+    var world:MovieClip=this._parent, key:String=this.motoKey;
+    var team:Object=world[key];
+    if(team==null || team.members==null)team=world[key]={members:[],next:0,crossAt:0,scan:0,waitUntil:0,escorted:false};
+    this.motoPair=team;
+    this.motoCrossCount=0;this.motoMember=true;this.motoSolo=false;this.motoSoloAt=-1;this.motoStep=0;
+    this.motoGuard=false;
+    var list:Array=team.members, used:Array=[];
+    for(var i:Number=list.length-1;i>=0;i--){
+        var bike:MovieClip=world[list[i]];
+        if(bike===this || bike._parent!==world || bike.motoPair!==team || !(bike.hp>0)){
+            list.splice(i,1);continue;
+        }
+        used[bike.motoIndex]=true;
+    }
+    var seat:Number=0;
+    while(used[seat])seat++;
+    this.motoIndex=seat;this.motoSlot=seat%2;
+    list.push(this._name);team.scan=0;
+};
+motoLeave=function(defeated:Boolean):Void {
+    if(!this.motoMember)return;
+    this.motoMember=false;
+    var world:MovieClip=this._parent, team:Object=this.motoPair;
+    var list:Array=team.members;
+    for(var i:Number=list.length-1;i>=0;i--){
+        var peer:MovieClip=world[list[i]];
+        if(peer===this || peer._parent!==world || peer.motoPair!==team || !(peer.hp>0))list.splice(i,1);
+    }
+    if(list.length==0 && world[this.motoKey]===team)delete world[this.motoKey];
+    team.scan=0;
+};
+motoFormation=function():Void {
+    var team:Object=this.motoPair, world:MovieClip=this._parent;
+    var now:Number=_root.帧计时器.当前帧数;
+    // 在首个有效战斗帧读取关卡初始化参数。新队员可延长等候时间，但不覆盖已在场的队员。
+    if(this.motoClock==1 && this.motoEscortDelay>0 && !team.escorted){
+        team.waitUntil=Math.max(team.waitUntil,now+Math.min(150,Number(this.motoEscortDelay)));
+        team.scan=0;
+    }
+    if(now<team.scan)return;
+    team.scan=now+3;
+    var list:Array=team.members;
+    var i:Number, u:MovieClip;
+    for(i=list.length-1;i>=0;i--){
+        u=world[list[i]];
+        if(u._parent!==world || u.motoPair!==team || !(u.hp>0) || u.状态=="消失")list.splice(i,1);
+    }
+    var allies:Array=this.vTargets.getCachedAlly(this,1);
+    var support:Boolean=false;
+    for(i=0;i<allies.length;i++){
+        u=allies[i];
+        if(u._parent===world && u.是否为敌人==this.是否为敌人 && u.hp>0 && u.状态!="消失" && u.motoPair!==team){
+            support=true;break;
+        }
+    }
+    // 仅独立出击的单车忽略步兵援军。其余车队仍随存活同阵营单位切换护卫态。
+    if(list.length==1 && this.motoIndependent===true)support=false;
+    if(support)team.escorted=true;
+    // 仅关卡明确安排错峰入场时等待。普通斗兽的独行/双车从第一程起就是完整性能。
+    var charge:Boolean=!support && list.length<=2 && (team.escorted || now>=team.waitUntil);
+    var guard:Boolean=support && list.length==1;
+    for(i=0;i<list.length;i++){
+        u=world[list[i]];
+        u.motoBuddy=list.length>1?list[(i+1)%list.length]:undefined;
+        u.motoGuard=guard;
+        if(u.motoSolo==charge)continue;
+        u.motoSolo=charge;u.motoPlan="";u.motoExtraUp=false;
+        if(!charge){
+            u.motoPack=0;u.motoPulse=0;u.motoSurge=0;u.motoDischarge=false;
+            u.motoCoverUntil=0;u.motoMark="";u.motoRescue=false;
+            _root.技能函数.移除霸体减伤(u,"飞轮");
+        }
+        u.motoSoloAt=charge?u.motoClock:-1;
+        u.motoStep=i==0?0:1;
+        // 切换不复活、不补盾、不打断倒地，编队共享的冷却只延长。
+        u.motoReady=Math.max(u.motoReady,u.motoClock+12+10*i);
+        team.next=Math.max(team.next,now+12);
+    }
+};
+// 车轮压地的影子固定在脚点；特技的高度只影响姿态与受击区，不改世界排序。
+motoSkillStart=function(key:String,approach:Number):Void {
+    var spec:Object=this.motoSkills[key];
+    this.motoPrints=undefined;
+    if(key=="cross"){
+        this.motoCrossSpeed=Math.max(18,Math.min(28,this.motoSpeed));
+        this.motoCrossCount++;
+    }
+    this.motoTrick=key;this.motoSpec=spec;
+    this.motoSet("trick");this.motoPass=1;this.motoFlash=0;this.motoSpeed=0;
+    this.motoMayFall=false;this.motoHitSent=false;
+    this.motoSpecial.gotoAndStop(spec.slot);
+    this.motoSpecial._visible=true;this.man._visible=false;
+    this.motoSlideIn=key=="vault"?this.motoFace*Math.max(8,Math.min(14,(approach-94)/(spec.impact-6))):0;
+    this.motoTrickTick();
+};
+motoSkillStop=function():Void {
+    this.motoSpecial.gotoAndStop(1);this.motoSpecial._visible=false;
+    this.man._visible=true;this.motoTrace.clear();
+    this.area._yscale=336;this.area._y=-88;this.area._xscale=768;this.area._x=-96;
+    this.icY=-118;this.新版人物文字信息._y=this.icY;
+    this.motoTrick="";this.motoMayFall=false;this.motoSpec=null;
+    this.motoTilt=0;this.motoPitch=0;this.motoYaw=1;
+    this.motoSet("roll");this.motoSpeed=0;
+    this.motoDraw(1,0);
+    this.aabbCollider.updateFromUnitArea(this);
+};
+motoTrickTick=function():Void {
+    var key:String=this.motoTrick, spec:Object=this.motoSpec;
+    var k:Number=this.motoAge+1;
+    if(k>spec.frames){
+        if(spec.impact!=undefined && !this.motoHitSent){
+            this.motoSkillStart("vent",0);return;
+        }
+        this.motoSkillStop();
+        this.motoReady=this.motoClock+(this.motoSolo?7:16);
+        if(key=="cross"){
+            this.motoSpeed=this.motoCrossSpeed;this.motoPlan="";
+            this.motoReady=this.motoClock+5;
+        }
+        if(key=="enter"){
+            this.motoSpeed=9;
+            this.motoPair.next=Math.max(this.motoPair.next,_root.帧计时器.当前帧数+12);
+        }
+        return;
+    }
+    var pose:MovieClip=this.motoSpecial.pose;
+    // 仰射的第 11 至 14 帧在装配时按各分件的刚性转角衔接。
+    pose.gotoAndStop(k);
+    this.状态=spec.label;
+    if(spec.sfx!=undefined && spec.sfx[k]!=undefined)this.vehicleCue(spec.sfx[k]);
+    var land:Boolean=key=="vault";
+    var cross:Boolean=key=="cross";
+    var airborne:Boolean=cross?(k>=7 && k<19):(land && k>=6 && k<spec.impact);
+    var prev:Number=this._x;
+    if(cross)this.motoMove(this.motoFace*this.motoCrossSpeed,0);
+    else if(airborne)this.motoMove(this.motoSlideIn,0);
+    this.motoDriftX=this._x-prev;this.motoDriftZ=0;
+    var g:MovieClip=this.motoTrace;
+    g.clear();
+    var shadow:Number=airborne?53:87;
+    g.lineStyle();g.beginFill(0x0A0E11,airborne?16:30);g.moveTo(-shadow,0);
+    g.curveTo(0,-12,shadow,0);g.curveTo(0,8,-shadow,0);g.endFill();
+    // 以腾空和落地帧估算离地高度，落地即恢复，特技不提供无敌帧。
+    var height:Number=airborne?Math.sin((k-5)*Math.PI/(spec.impact-5))*103:0;
+    if(cross || key=="enter")height=spec.lift[k-1];
+    this.icY=-118-height;
+    this.新版人物文字信息._y=this.icY;
+    this.area._y=-88-height;this.area._yscale=336;
+    this.aabbCollider.updateFromUnitArea(this);
+    this.motoMayFall=k>=spec.open && this.motoClock>=this.motoGripAt;
+    var u:Object=this.vehicleTarget();
+    var zGap:Number=Math.abs(u.Z轴坐标-this.Z轴坐标);
+    var live:Boolean=u.hp>0 && u._parent===this._parent && u.是否为敌人!=this.是否为敌人;
+    if(k==spec.impact && live && this.motoSeen>0 && !this.motoHitSent){
+        var dx:Number=(u._x-this._x)*this.motoFace;
+        if(zGap<24 && dx>spec.rect[0]*this.motoSize-19 && dx<spec.rect[2]*this.motoSize+19){
+            this.motoHitSent=true;
+            this.motoSend(true,undefined,spec.rect);
+        }
+    }
+    var round:Array=spec.rounds[k];
+    if(live && round!=undefined && (key=="up" || zGap<24)){
+        for(var j:Number=0;j<round.length;j++)this.motoSend(false,undefined,round[j]);
+    }
+    // 收招只在车壳上亮灯。每帧随原画矩阵移动，保留诱导滑倒的时机。
+    if(this.motoMayFall){
+        var lamp:Array=spec.lamp[k-spec.open];
+        if(lamp!=undefined){
+            g.lineStyle(6,0xED5E21,38);g.moveTo(lamp[0],lamp[1]);g.lineTo(lamp[2],lamp[3]);
+            g.lineStyle(2.5,0xFFC15D,96);g.moveTo(lamp[0],lamp[1]);g.lineTo(lamp[2],lamp[3]);
+        }
+    }
+    // 后轮扫击先在空中接触，直到真正砸回地面才留下压痕。
+    if(key=="slam" && k==spec.impact)this.vehiclePrint(121*this.motoSize,0,40,10,1);
+    if(key=="tail" && k==16)this.vehiclePrint(-121*this.motoSize,0,41,9,4);
+    if(land && k==spec.impact){
+        this.vehiclePrint(-121*this.motoSize,0,48,11,6);
+        this.vehiclePrint(121*this.motoSize,0,48,11,8);
+    }
+};
+
+// 猎杀摩托。根时间轴保留素材预览标签，实战在同一个行驶骨架上连续采样。
+stop();
+x轴攻击范围=0;y轴攻击范围=25;x轴保持距离=245;攻击欲望=3;命中率=36;击中效果="火花";
+男_攻击呐喊_库=[];男_中招呐喊_库=[];男_击倒呐喊_库=[];
+女_攻击呐喊_库=[];女_中招呐喊_库=[];女_击倒呐喊_库=[];
+if(typeof(_root.初始化敌人模板)=="function"){
+    初始化敌人模板=_root.初始化敌人模板;
+    初始化敌人模板();
+}
+gotoAndStop("空手站立");
+area._visible=motoContact._visible=false;
+man.innerFront._visible=man.innerRear._visible=false;
+刚体=true;免疫击退=true;
+x轴攻击范围=0;
+if(unitAI.data!=null)unitAI.data.xrange=0;
+motoBaseFace=方向改变;
+motoFace=_xscale<0?-1:1;
+motoKey=是否为敌人?"__motoEnemy":"__motoAlly";
+this.vehicleInit(false);
+motoJoin();
+motoSpecial.gotoAndStop(1);motoSpecial._visible=false;
+motoTrace=createEmptyMovieClip("motoTrace",getNextHighestDepth());
+motoTrick="";
+motoPattern=["vault","slam","rush","up","tail","flat","vault","burst"];
+motoPlan="";motoAirReady=0;
+motoAge=0;motoClock=0;motoSpeed=0;motoSpin=0;motoPitch=0;motoAim=0;motoFlash=0;
+motoTurns=0;motoDead=0;motoBlock=0;
+motoMode="roll";motoReady=4+9*motoSlot;motoPass=0;motoRuns=0;
+motoPivot=motoCue.turn/2-2;
+motoLead=(Math.PI*0.5-motoPivot*Math.PI/motoCue.turn)/Math.sin(motoPivot*Math.PI/motoCue.turn);
+motoNextRush=0;motoMayFall=false;motoTilt=0;motoYaw=1;
+motoSurge=0;motoPulse=0;motoPack=0;motoPackStart=-100;motoSurgeCount=0;motoCoverCount=0;motoCoverAt=0;motoDischarge=false;
+motoCoverUntil=0;motoRescue=false;motoMark="";
+motoFell=false;motoSlip=0;motoDriftX=motoDriftZ=0;motoFallCause="";
+motoSeen=0;motoWide=false;motoOuter=false;motoTriple=false;
+motoRecoveryAt=0;motoGripAt=0;
+motoFacingSet=false;motoSize=0.68;
+motoSteer=0;motoBank=0;motoLoad=0;motoBanked=false;
+
+方向改变=function(dir:String):Void {
+    // 方向只由轮迹换向点接管，禁止仇恨切换直接水平翻转整车。
+};
+状态改变=function(state:String):Void {
+    if(state=="消失"){
+        this.vehicleClearShards();this.motoLeave(this.hp<=0);this.gotoAndStop(this.状态=state);
+    }else if(this.hp<=0 && this.motoDead==0){
+        this.motoLeave(true);this.motoTrace.clear();
+        this.motoSpecial._visible=false;this.motoSpecial.gotoAndStop(1);
+        this.motoDead=1;this.状态="血腥死";this.motoMode="death";
+        this.gotoAndStop("爆裂死");this.man.gotoAndStop(1);
+    }
+};
+motoSet=function(mode:String):Void {
+    this.motoMode=mode;this.motoAge=0;
+    if(mode=="wind")this.vehicleCue("dz_rush.wav",10);
+    else if(mode=="slide")this.vehicleCue("dz_tumble.wav",6);
+    else if(mode=="rise")this.vehicleCue("dz_servo.wav",6);
+};
+// 遭到密集连击时，另一辆仍在场的侵略摩托来解围。只预定下一次接触，保留共用冷却和动作前摇。
+motoPrime=function():Void {
+    this.motoSurge=this.motoClock+150;
+    if(this.motoMode=="roll" && this.motoPass==0)this.motoPlan="";
+};
+// 独立资源只订阅单位自身的 hit。命中结果由 asLoader 判定，几何碰撞和闪避不吃掉反击机会。
+motoOnHit=function(victim:MovieClip,source:MovieClip,projectile:Object,collision:Object,result:Object):Void {
+    if(victim!==this || this._parent!==_root.gameworld || this.hp<=0 || this.motoDead>0
+        || source==null || source===this || _root.暂停)return;
+    if(!_global.org.flashNight.arki.component.Damage.DamageResult.hasActualHit(result))return;
+    // 短时间的实际命中给飞轮蓄能，分身/召唤物不以本体距离过滤。翻车后保留玩家输出窗口。
+    if(!source.hkEmitter && this.motoSolo && this.motoClock>=this.motoPulse){
+        if(this.motoClock-this.motoPackStart>12){
+            this.motoPackStart=this.motoClock;this.motoPack=0;
+        }
+        this.motoPack++;
+        if(this.motoPack>=3){
+            this.motoPack=0;this.motoPulse=this.motoClock+51;
+            this.motoPrime();this.motoSurgeCount++;
+            var other:MovieClip=this._parent[this.motoBuddy];
+            if(other.hp>0 && other.motoSolo && other.motoPair===this.motoPair
+                    && other.motoClock>=other.motoCoverAt && !other.motoDischarge){
+                other.motoCoverAt=other.motoClock+105;
+                other.motoCoverUntil=other.motoClock+120;
+                // 连击可由分身发出。只在产生源仍是同一世界、同一阵营的活对手时追击原主。
+                var owner:MovieClip=this._parent[source.产生源];
+                var marked:MovieClip=owner.hp>0 && owner._parent===this._parent
+                    && owner.是否为敌人==source.是否为敌人?owner:source;
+                other.motoMark=marked._name;
+                other.motoPrime();other.motoCoverCount++;
+            }
+            if(this.motoMode!="slide" && this.motoMode!="down" && this.motoMode!="rise"){
+                _root.技能函数.霸体减伤(this,86,45,"飞轮");
+            }
+        }
+    }
+    if(!this.motoMayFall)return;
+    // 能源尚足时允许顶住迎面的小擦碰。收招和冲锋落空仍可被玩家抓住。
+    if(!this.vOffline && this.motoMode=="turn")return;
+    this.motoFallCause=this.motoMode=="trick"?"recover":"intercept";this.motoMayFall=false;
+    this.motoFell=true;
+};
+dispatcher.subscribe("hit",motoOnHit,this);
+
+motoMove=function(dx:Number,dz:Number):Void {
+    if(this.vClock<this.vLockUntil && this.motoMode!="slide")return;
+    var remain:Number=Math.abs(dx), step:Number;
+    while(remain>0.01){
+        step=Math.min(6,remain);this.移动(dx<0?"左":"右",step);remain-=step;
+    }
+    if(Math.abs(dz)>0.03)this.移动(dz<0?"上":"下",Math.min(8,Math.abs(dz)));
+};
+motoSend=function(contact:Boolean,side:String,pose:Array):Void {
+    var world:MovieClip=this._parent;
+    var sx:Number=world._x+this._x*world._xscale*0.01;
+    if(sx<0 || sx>Stage.width)return;
+    var p:Object={x:0,y:0};
+    if(contact){
+        if(pose==undefined){
+            this.motoContact._x=14;this.motoContact._y=-82;
+            this.motoContact._xscale=360;this.motoContact._yscale=316;
+            p.x=62;p.y=-41;
+        }else{
+            var scale:Number=this.motoSize;
+            this.motoContact._x=pose[0]*scale;this.motoContact._y=pose[1]*scale;
+            this.motoContact._xscale=4*(pose[2]-pose[0])*scale;
+            this.motoContact._yscale=4*(pose[3]-pose[1])*scale;
+            p.x=0.5*(pose[0]+pose[2])*scale;p.y=0.5*(pose[1]+pose[3])*scale;
+        }
+        this.localToGlobal(p);
+    }else if(pose!=undefined){
+        p.x=pose[0];p.y=pose[1];this.motoSpecial.localToGlobal(p);
+    }else{
+        var port:MovieClip=this.man[side];
+        if(port==null)return;
+        p.x=89;
+        port.localToGlobal(p);
+    }
+    world.globalToLocal(p);
+    var b:Object={声音:"",霰弹值:1,子弹散射度:0,发射效果:"",
+        子弹种类:contact?"近战子弹":"加强普通子弹",子弹速度:contact?0:38,
+        子弹威力:this.空手攻击力*(contact?0.85:(this.motoSolo || this.motoGuard?0.26:0.18)),Z轴攻击范围:24,
+        发射者:this._name,产生源:this._name,shootX:p.x,shootY:p.y,shootZ:this.Z轴坐标,
+        命中率:this.命中率,不硬直:!contact,击倒率:contact?10:80,水平击退速度:contact?5:0,垂直击退速度:0,
+        击中后子弹的效果:"火花",击中地图效果:"",伤害类型:"物理"};
+    if(contact){
+        // 锁线后的高速接触有独立冲量。百分比项只取当前生命，随受伤衰减。
+        b.百分比伤害=this.motoMode=="rush"?22:18;
+        b.子弹威力*=this.vOffline?4.1:4.8;
+        b.伤害类型="破击";b.魔法伤害属性="首领";
+        if(this.motoDischarge){
+            // 优先提高反击的固定威力，残血目标仍能被抓住，不增加对高生命玩家的百分比。
+            b.子弹威力*=this.motoRescue?6.3:4.15;
+            b.百分比伤害+=14;
+            this.motoDischarge=false;
+        }
+        b.区域定位area=this.motoContact;
+    }else{
+        if(this.motoSolo){
+            b.子弹威力*=this.motoTrick=="flat"?3.6:2.4;
+            b.百分比伤害=this.motoTrick=="up"?4:3;
+        }
+        // ArmsArchai 原有弹体。每次仰射只有一个事件，余下两次齐射不再结算。
+        if(this.motoTrick=="up"){
+            b.子弹种类="微型导弹";b.子弹速度=40;
+            b.子弹威力=this.空手攻击力*0.34;b.击中后子弹的效果="";
+        }else if(side!=undefined){
+            // 只有行驶中的掠射和扫射传入车载枪口。独立平射、仰射和接触技均不带人类特攻。
+            b.伤害类型="破击";b.魔法伤害属性="人类";
+            if(this.motoSolo)b.子弹威力*=1.3;
+        }
+        this.vehicleCue(this.motoTrick=="up"?"dz_rocket.wav":"dz_bolt.wav");
+        b.角度偏移=(pose==undefined?this.motoAim:pose[2])*this.motoFace;
+        b.fixedRotation=(this.motoFace<0?180:0)+b.角度偏移;
+    }
+    _root.子弹区域shoot传递(b);
+};
+motoDraw=function(yaw:Number,brake:Number):Void {
+    var v:MovieClip=this.man;
+    this.motoYaw=yaw;
+    var narrow:Number=Math.max(0.28,yaw);
+    var pitch:Number=this.motoPitch;
+    var rad:Number=this.motoAim*0.017453293;
+    if(this.motoBanked){
+        v.chassis._yscale=v.wheel_front._yscale=v.wheel_rear._yscale=100;
+        v.wheel_front._y=-48.6;v.wheel_rear._y=-48.5;
+        v.deck.clear();this.motoBanked=false;
+    }
+    v.chassis._rotation=pitch;
+    v.chassis._y=brake*0.7;
+    v.chassis._xscale=100*narrow;
+    v.wheel_front._x=121.1*yaw;v.wheel_rear._x=-121.1*yaw;
+    v.wheel_front._xscale=v.wheel_rear._xscale=100*(0.35+0.65*yaw);
+    v.wheel_front.spin._rotation=v.wheel_rear.spin._rotation=this.motoSpin;
+    var gx:Number=-24*yaw;
+    var gy:Number=-68-0.42*pitch+brake*0.7;
+    v.gun_near._x=gx;v.gun_far._x=gx;
+    v.gun_near._y=gy;v.gun_far._y=gy;
+    v.gun_near._rotation=v.gun_far._rotation=this.motoAim;
+    v.gun_near._xscale=v.gun_far._xscale=100*yaw;
+    this.area._xscale=768*(0.32+0.68*yaw);this.area._x=-96*(0.32+0.68*yaw);
+    this.motoView(v,yaw);
+    if(this.motoTilt!=0 || this.motoBentLast){
+        // 绕着接地点压弯。两轮依旧各自在本地转，透视遮挡由 motoView 管理。
+        var mat:flash.geom.Matrix=v.transform.matrix;
+        mat.c=this.motoSize*this.motoTilt;v.transform.matrix=mat;
+        this.motoBentLast=this.motoTilt!=0;
+    }
+    var shadow:MovieClip=v.road;
+    shadow.clear();
+    var reach:Number=121.1*yaw;
+    var bankDepth:Number=this.motoBankStep(v,yaw);
+    var depth:Number=yaw<1?this.motoS*11.62:bankDepth;
+    this.motoTracks(shadow,reach,depth);
+    shadow.lineStyle(11,0x0B0E14,34);shadow.moveTo(-reach,-depth);shadow.lineTo(reach,depth);
+    for(var k:Number=-1;k<=1;k+=2){
+        shadow.lineStyle(6,0x040709,63);
+        shadow.moveTo(k*reach-14,k*depth);shadow.lineTo(k*reach+14,k*depth);
+    }
+    var cue:MovieClip=v.cue;
+    if(cue==null)cue=v.createEmptyMovieClip("cue",12);
+    cue.clear();
+    this.motoRubber(v,reach,depth,brake);
+    if(this.motoFlash>0 && yaw==1){
+        this.motoGlint(cue,gx+89*Math.cos(rad),gy+89*Math.sin(rad),rad);
+        this.motoFlash--;
+    }
+    this.motoLights(v,yaw);
+};
+
+motoTick=function():Void {
+    if(_root.暂停 || this._parent!==_root.gameworld || (this.motoMember && this.motoPair!==this._parent[this.motoKey]) || isNaN(this.hp))return;
+    if(this.hp<=0){
+        this.motoLeave(true);
+        if(!this._killed)_root.敌人函数.标准击杀(this);
+        if(this.motoDead==0)this.状态改变("血腥死");
+        if(this.motoDead<this.motoCue.death){
+            this.motoDead++;this.man.gotoAndStop(this.motoDead);this.vehicleWreck(this.motoDead);
+        }else if(this.motoDead==this.motoCue.death){
+            this.motoDead++;this.死亡检测();
+        }
+        return;
+    }
+    if(this.状态=="消失" || this.motoDead>0)return;
+    this.motoClock++;this.motoAge++;
+    if(this.motoDischarge && this.motoMode!="trick" && this.motoMode!="wind" && this.motoMode!="rush")this.motoDischarge=false;
+    this.motoFormation();
+    var sx:Number=this._parent._x+this._x*this._parent._xscale*0.01;
+    this.vehiclePower(sx>=0 && sx<=Stage.width);
+    if(this.vBroken){
+        this.vBroken=false;
+        if(this.motoMode!="slide" && this.motoMode!="rise" && this.motoMode!="down" && this.motoTrick!="enter"){
+            this.motoFallCause="shield";this.motoFell=true;
+        }
+    }
+    if(this.motoFell){
+        this.motoPlan="";this.motoPass=0;this.motoDischarge=false;this.motoFirstGrip=false;
+        _root.技能函数.移除霸体减伤(this,"飞轮");
+        if(this.motoMode=="trick")this.motoSkillStop();
+        this.motoStartSlide();
+    }
+
+    if(this.motoMode=="slide" || this.motoMode=="down" || this.motoMode=="rise"){
+        this.motoSkidTick();return;
+    }
+    var charged:Boolean=this.motoSolo && this.motoSurge>this.motoClock;
+    // 只在准备接敌时更新目标。蓄力、冲锋和已起跳的动作继续原来的锁线。
+    var helping:Boolean=charged && this.motoClock<this.motoCoverUntil;
+    if(helping && this.motoMode=="roll"){
+        var marked:MovieClip=this._parent[this.motoMark];
+        if(marked.hp>0 && marked._parent===this._parent && marked.是否为敌人!=this.是否为敌人){
+            this.攻击目标=marked._name;
+            if(this.motoClock>=this.motoReady && (marked._x-this._x)*this.motoFace>144)this.motoPass=0;
+        }
+    }
+    var t:MovieClip=this.vehicleTarget();
+    var live:Boolean=t.hp>0 && t!==this && t._parent===this._parent && t.是否为敌人!=this.是否为敌人;
+    // 连击结束时若目标仍贴在车旁，可以在预警后吃到反向扫击。
+    if(live && charged && this.motoMode=="roll" && this.motoPass>0 && this.motoClock>=this.motoReady
+        && Math.abs(t._x-this._x)<123)this.motoPass=0;
+    // 防止刚起身又吃完整套连段。前轮离地和倒地都不提供无敌。
+    if(charged && this.motoFirstGrip){
+        _root.技能函数.霸体减伤(this,86,57,"飞轮");
+    }
+    this.motoFirstGrip=false;
+    if(live && !this.motoFacingSet){
+        this.motoFace=t._x>=this._x?1:-1;
+        this.motoBaseFace(this.motoFace<0?"左":"右");this.motoFacingSet=true;
+    }
+    var sign:Number=this.motoFace;
+    var dx:Number=live?(t._x-this._x)*sign:0;
+    var dz:Number=live?t.Z轴坐标-this.Z轴坐标:0;
+    var room:Number=sign>0?_root.Xmax-this._x:this._x-_root.Xmin;
+    // 与 HorizontalScroller 共用实际舞台宽度和世界变换。越过画面边缘后继续在地图内跑。
+    var world:MovieClip=this._parent;
+    var scale:Number=world._xscale*0.01;
+    var viewL:Number=-world._x/scale, viewR:Number=viewL+Stage.width/scale;
+    var visible:Boolean=this._x>=viewL && this._x<=viewR;
+    this.motoSeen=visible?this.motoSeen+1:0;
+    if(this.motoClock==1 && this.motoEntrance!==false){
+        this.motoSkillStart("enter",0);return;
+    }
+    if(this.motoMode=="trick"){this.motoTrickTick();return;}
+    if(this.motoSeen==1 && this.motoMode=="roll")this.vehicleCue("dz_throttle.wav",45);
+    var wide:Boolean=_root.Xmax-_root.Xmin>viewR-viewL+240;
+    this.motoWide=wide;
+    // 骚扰轮流走外圈，侵略时多走内弯，增加截停机会。
+    var solo:Boolean=this.motoSolo;
+    var outer:Boolean=wide && (solo?this.motoTurns%3==0:(this.motoTurns+this.motoSlot)%3!=2);
+    this.motoOuter=outer;
+    var before:Number=this._x, ground:Number=this.Z轴坐标;
+    var now:Number=_root.帧计时器.当前帧数;
+    var pair:Object=this.motoPair, cue:Object=this.motoCue;
+    var friend:MovieClip=this._parent[this.motoBuddy];
+    var linked:Boolean=friend.hp>0 && friend.motoPair===pair && friend!==this;
+    var ahead:Number=linked?(friend._x-this._x)*sign:1000;
+    var beside:Boolean=linked && Math.abs(ahead)<255;
+    var stacked:Boolean=beside && friend.motoFace==sign;
+    if(stacked && ahead==0)ahead=this.motoSlot==0?-1:1;
+    var mode:String=this.motoMode;
+    var desired:Number=0, brake:Number=0, yaw:Number=1, aim:Number=0;
+    var fire:String;
+    this.motoTilt=0;this.motoMayFall=false;
+    if(mode=="turn"){
+        if(cue.sfx[this.motoAge]!=undefined)this.vehicleCue(cue.sfx[this.motoAge],8);
+        var a:Number=this.motoAge*Math.PI/cue.turn;
+        // 第 6 帧车头过中线，轮迹约第 10 帧才逆向。先压弯，后轮带着原速度向外滑。
+        var pivot:Number=this.motoPivot;
+        var tangent:Number=(this.motoAge-0.5)*Math.PI/cue.turn;
+        var bend:Number=Math.sin(tangent);
+        yaw=this.motoAge==pivot?0:Math.abs(Math.cos(a+this.motoLead*Math.sin(a)));
+        if(this.motoAge==pivot){
+            this.motoFace=-sign;this.motoBaseFace(this.motoFace<0?"左":"右");
+        }
+        var slip:Number=this.motoSlip;
+        var along:Number=(12.2+1.6*slip)*Math.cos(tangent)+(2.8+1.9*slip)*bend;
+        var across:Number=(5+3.8*slip)*bend+1.25*slip;
+        this.motoMove(along*this.motoEntry,across*this.motoArc);
+        this.motoTilt=(0.31+0.12*slip)*Math.sin(a)*this.motoEntry*this.motoFace;
+        brake=Math.sin(a);
+        this.motoPitch*=0.72;
+        this.motoMayFall=(solo?(this.motoAge>=2 && this.motoAge<=cue.turn-2):
+            (!outer && this.motoAge>=5 && this.motoAge<=10)) && this.motoClock>=this.motoGripAt;
+        if(this.motoAge>=cue.turn){
+            yaw=1;this.motoTilt=0;this.motoSet("roll");this.motoTurns++;
+            this.motoSpeed=12;this.motoBlock=0;this.motoPass=0;this.motoPlan="";
+        }
+    }else{
+        if(!live && mode!="roll"){this.motoSet("roll");mode="roll";}
+        var lane:Number=this.motoSlot==0?-60:60;
+        if(t.Z轴坐标+lane<_root.Ymin+4 || t.Z轴坐标+lane>_root.Ymax-4)lane=-lane;
+        // 同阵营共用一个攻击时钟。错过切入条件就直接掠过，不可停车等冷却或等对线。
+        // 领车不因后车靠近而封住自己。上一轮已出手，先让正在回头或切入的同伴接手。
+        // 同伴在倒地或起身时不预留。外圈多预留 16 帧，防止一辆车一直抢到回场机会。
+        var yieldPass:Boolean=live && linked && (!solo || now<pair.next+8) && pair.last==this._name && (wide
+            ? now<pair.next+32 && (friend.motoMode=="roll" || friend.motoMode=="turn")
+            : now<pair.next+16 && (friend.motoMode=="turn" || (friend.motoMode=="roll" && (t._x-friend._x)*friend.motoFace>=150)));
+        // 仅双车会车且本车已让出攻击机会时表演。避开路障和掉头，绝不读取弹道或替代闪避。
+        var closing:Number=this.motoSpeed+friend.motoSpeed;
+        if(live && linked && pair.members.length==2 && mode=="roll" && this.motoClock>52 &&
+           (yieldPass || this.motoPass>0 || (!solo && Math.abs(dz)>32)) &&
+           this.motoFace!=friend.motoFace && (friend.motoMode=="roll" || friend.motoMode=="burst") &&
+           visible && friend.motoSeen>0 && this.motoSpeed>=18 && friend.motoSpeed>=10 &&
+           now>=pair.crossAt && !(now<world.__hkHoldUntil) && !this.vOffline &&
+           this.vClock>=this.vLockUntil && ahead>closing*9 && ahead<closing*15 &&
+           room>Math.min(this.motoSpeed,28)*28+120 && Math.abs(ground-friend.Z轴坐标)<125 &&
+           (this.vehicleRoad==null || this.vehicleRoadFloor(this._x+sign*28*Math.min(28,this.motoSpeed))<=ground)){
+            pair.crossAt=now+(solo?360:270);
+            this.motoSkillStart("cross",0);return;
+        }
+        var canAct:Boolean=live && !(now<world.__hkHoldUntil) && mode=="roll" && this.motoPass==0 && now>=pair.next
+            && this.motoClock>=this.motoReady && Math.abs(dz)<(solo?27:21) && (!stacked || ahead<0)
+            && !yieldPass && visible && this.motoSeen>=(wide?5:3);
+        var choice:String="";
+        // 侵略时每趟只承诺一招。接敌后只走原有车道，错过距离就继续驶离，禁止转身吸附。
+        if(solo && canAct && this.motoPlan=="" && dx>=-112 && dx<624){
+            var high:Boolean=t.Z轴坐标-t._y>54 && this.motoClock>=this.motoAirReady && !(now<pair.airUntil);
+            var scheduled:String=charged?"vault":this.motoPattern[this.motoStep];
+            // 掉头或起身时已被追上，前轮够到就压车，追到后轮就扫尾。
+            if(!high && dx<172)scheduled=dx<28?"tail":"slam";
+            this.motoExtraUp=high && scheduled!="up";
+            this.motoPlan=high?"up":scheduled=="up" && (this.motoClock<this.motoAirReady || now<pair.airUntil)?"burst":scheduled;
+        }
+        var plan:String=this.motoPlan;
+        if(canAct){
+            if(!solo){
+                if(dx>=(this.motoGuard?182:218) && dx<620)choice="burst";
+            }else if(plan=="rush"){
+                if(dx>=270 && dx<=426 && room>dx+152 && this.motoClock>=this.motoNextRush)choice="wind";
+                else if(dx>182 && dx<270)choice="burst";
+            }else if(plan=="burst" && dx>184)choice="burst";
+            else if(plan=="slam" && dx>=28 && dx<135)choice=plan;
+            else if(plan=="tail" && dx>=-112 && dx<=27)choice=plan;
+            else if(plan=="vault" && dx>=188 && dx<=265 && room>=320)choice=plan;
+            else if(plan=="flat" && dx>=218 && dx<=360)choice=plan;
+            else if(plan=="up" && dx>=200 && dx<355)choice=plan;
+            else if(plan!="" && dx>=38 && dx<137)choice="slam";
+            else if(plan!="" && dx>=-95 && dx<25)choice="tail";
+            if(choice!=""){
+                this.motoDischarge=charged && choice!="burst" && choice!="up" && choice!="flat";
+                this.motoRescue=this.motoDischarge && helping;
+                if(this.motoDischarge){
+                    this.motoSurge=0;this.motoCoverUntil=0;this.motoMark="";
+                }
+                this.motoPlan="";this.motoRuns++;this.motoPass=1;
+                if(solo){
+                    if(choice=="up"){this.motoAirReady=this.motoClock+165;pair.airUntil=now+90;}
+                    if(!this.motoExtraUp)this.motoStep=(this.motoStep+1)%this.motoPattern.length;
+                }
+                pair.last=this._name;pair.next=now+(solo?23:this.motoGuard?31:wide?48:40);
+                // 给同场蜘蛛留出可读的间隔。独行特技和余下的飞行时间也占用这一段。
+                pair.motoUntil=now+(choice=="up"?55:choice=="burst"?17:36);
+                if(choice=="burst"){
+                    this.motoTriple=(solo || this.motoGuard) && dx>383;
+                    this.motoSet("burst");
+                }else if(choice=="wind"){
+                    this.motoSet("wind");this.motoContactSent=false;this.motoAvoided=false;
+                }else{
+                    this.motoSkillStart(choice,dx);return;
+                }
+                mode=this.motoMode;
+            }
+        }
+        if(mode=="burst"){
+            desired=solo?27:24;
+            if(dx>100 && t.area!=null){
+                var box:Object=t.area.getBounds(this._parent);
+                var offset:Number=(box.yMin+box.yMax)*0.5-t.Z轴坐标+46;
+                aim=Math.max(-12,Math.min(8,Math.atan2(offset,dx-44-desired)*57.29578));
+                if(visible && Math.abs(dz)<24)fire=cue.fire[this.motoAge];
+            }
+            if(this.motoAge>=(this.motoTriple?cue.sweep:cue.burst) || dx<100 || !visible)this.motoSet("roll");
+        }else if(mode=="wind"){
+            desired=9;
+            if(this.motoAge>=cue.windup)this.motoSet("rush");
+        }else if(mode=="rush"){
+            desired=42;
+        }else if(live){
+            desired=solo?(dx<0?35:30):this.motoGuard?(dx<0?34:27):(dx<0?30:24);
+            if(stacked && ahead>0)desired=19;
+            // 甩尾后预留回正距离。提前减一点轮速，纵向仍按实际移速回线，不瞬移，不吸附。
+            if(solo && this.motoPass==0 && dx>105 && Math.abs(dz)>30){
+                var align:Number=7*(dx-96)/(Math.abs(dz)-16);
+                desired=Math.min(desired,Math.max(12,align));
+            }
+            if(plan=="slam" || plan=="tail" || plan=="vault" || plan=="flat" || plan=="up"){
+                var at:Number=plan=="slam"?119:plan=="tail"?-81:plan=="vault"?263:plan=="flat"?354:348;
+                if(dx>at-22)desired=Math.min(desired,Math.sqrt(Math.max(0,dx-at)*9.2+49));
+            }
+        }
+        // 提前收油，给半径和车轮留空间。靠墙或第一步已贴边时也能回头。
+        var edge:Number=room-156;
+        if(outer){
+            var border:Number=sign>0?viewR-this._x:this._x-viewL;
+            edge=Math.min(edge,Math.max(dx+555,border+150));
+        }else{
+            edge=Math.min(edge,dx+329);
+        }
+        if(live && mode!="wind" && mode!="rush"){
+            // 新加入的车先绕内圈，避免追着前车的尾迹跑完整圈。
+            if(linked && dx<0 && ((stacked && ahead>0) || (!wide && this.motoRuns==0 && pair.last!=undefined)))edge=Math.min(edge,dx+228);
+            desired=Math.min(desired,Math.sqrt(Math.max(0,edge)*10.5+116));
+            if((edge<=12 && (dx<0 || room<=168)) || this.motoBlock>2){
+                this.motoEnterBend(sign,dz);desired=12;fire=undefined;
+            }
+        }
+        var accel:Number=Math.max(mode=="rush"?-7:-5.8,Math.min(mode=="rush"?9:solo?5.2:4.25,desired-this.motoSpeed));
+        this.motoSpeed+=accel;
+        brake=Math.min(1,Math.max(0,-accel*0.43));
+        this.motoPitch+=(Math.max(-1.65,Math.min(1.85,-accel*0.78))-this.motoPitch)*0.4;
+        var steer:Number=0;
+        if(live && mode!="rush" && mode!="wind"){
+            var advancing:Boolean=solo && this.motoPass==0 && plan!="" && dx>=-115;
+            var avoid:Boolean=(!advancing && dx<(solo && this.motoPass==0?-115:solo?235:251)) || (beside && mode=="roll" && ((stacked && ahead>=0) || dx<204));
+            if(avoid && beside && (friend.motoMode=="wind" || friend.motoMode=="rush"))lane=friend.Z轴坐标>=t.Z轴坐标?-53:53;
+            // 甩尾先错道，等车轴越过目标再回切；扫击时后轮对准目标，车身不压住玩家中心。
+            if(solo && this.motoPass==0 && !stacked && dx>105 && now>=pair.next-5)avoid=false;
+            var gapZ:Number=avoid?lane:0;
+            if(advancing && plan=="tail" && dx<258 && dx>72)gapZ=lane*0.82;
+            var shift:Number=dz+gapZ;
+            if(this.vehicleRoad!=null){
+                // 最深处要横移约 80 像素，提前留足 10 帧。只调整正常行驶，不改已承诺的冲刺。
+                var safeZ:Number=this.vehicleRoadFloor(this._x+sign*12*Math.max(24,this.motoSpeed));
+                shift=Math.max(shift,safeZ-this.Z轴坐标);
+            }
+            steer=Math.max(-8,Math.min(8,shift*0.49));
+        }
+        this.motoMove(sign*this.motoSpeed,steer);
+        this.motoBlock=(Math.abs(this._x-before)<0.1 && this.motoSpeed>2)?this.motoBlock+1:0;
+        if(mode=="rush"){
+            var gap:Number=(t._x-this._x)*sign;
+            // 每次只在穿过目标车道时结算一次。目标已侧移时不回追。
+            if(visible && !this.motoContactSent && gap<=100 && gap>=4 && Math.abs(dz)<24){
+                this.motoContactSent=true;this.motoSend(true);
+            }
+            if(!this.motoContactSent && gap<=0 && Math.abs(dz)>=24)this.motoAvoided=true;
+            if(this.motoAvoided && (gap<=-72 || room<196 || this.motoAge>=cue.rush)){
+                this.motoFallCause="evaded";this.motoFell=true;
+            }
+            if(this.motoAge>=cue.rush || gap<=-110 || room<190 || this.motoBlock>1){
+                this.motoSet("roll");
+                this.motoSpeed=Math.min(32,this.motoSpeed);
+            }
+        }
+    }
+    var travelX:Number=this._x-before, travelZ:Number=this.Z轴坐标-ground;
+    this.motoDriftX=travelX;this.motoDriftZ=travelZ;
+    this.motoSpin=(this.motoSpin+Math.sqrt(travelX*travelX+travelZ*travelZ)*57.29578/(48.55*this.motoSize*this.myxscale/100))%360;
+    this.motoAim+=Math.max(-2.5,Math.min(2.5,aim-this.motoAim));
+    this.状态=this.motoMode=="burst"?"行驶扫射":this.motoMode=="rush"?"氮气冲锋":this.motoSpeed>0?"空手跑":"空手站立";
+    if(fire!=undefined && live){this.motoFlash=3;}
+    this.motoDraw(yaw,brake);
+    if(mode=="turn")this.aabbCollider.updateFromUnitArea(this);
+    if(fire!=undefined && live)this.motoSend(false,fire);
+};
+motoDraw(1,0);
+if(motoEntrance!==false){
+    if(this._parent[_root.控制目标].hp>0){
+        this.motoFace=this._parent[_root.控制目标]._x<this._x?-1:1;
+        this.motoBaseFace(this.motoFace<0?"左":"右");
+    }
+    man._visible=false;
+    motoSpecial.gotoAndStop(motoSkills.enter.slot);motoSpecial._visible=true;
+    motoSpecial.pose.gotoAndStop(1);
+    this.area._y=-88-motoSkills.enter.lift[0];
+    this.icY=-118-motoSkills.enter.lift[0];this.新版人物文字信息._y=this.icY;
+}
+]]></script>
               </Actionscript>
               <elements/>
             </DOMFrame>
             <DOMFrame index="1" keyMode="9728" duration="8">
               <elements>
-                <DOMSymbolInstance libraryItemName="MotoTerminator/Actions/空手站立" name="man">
+                <DOMSymbolInstance libraryItemName="MotoTerminator/CF7/行驶" name="man">
                   <matrix>
-                    <Matrix/>
+                    <Matrix a="0.68" d="0.68"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>
@@ -416,9 +2107,9 @@
             </DOMFrame>
             <DOMFrame index="177" keyMode="9728" duration="8">
               <elements>
-                <DOMSymbolInstance libraryItemName="MotoTerminator/Actions/爆裂死" name="man">
+                <DOMSymbolInstance libraryItemName="MotoTerminator/CF7/爆裂死" name="man">
                   <matrix>
-                    <Matrix/>
+                    <Matrix a="0.68" d="0.68"/>
                   </matrix>
                   <transformationPoint>
                     <Point/>

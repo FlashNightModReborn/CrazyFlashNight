@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-31 -24 58 141" stroke-linejoin="round" stroke-linecap="round">
+  <title>CF6 / A03 / gamma-897</title>
+  <defs>
+    <linearGradient id="soft" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#31213F"/>
+      <stop offset="0.32" stop-color="#5B4272"/>
+      <stop offset="0.49" stop-color="#715385"/>
+      <stop offset="0.78" stop-color="#4A305D"/>
+      <stop offset="1" stop-color="#2B1E3C"/>
+    </linearGradient>
+    <linearGradient id="strip" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2F283B"/>
+      <stop offset="0.29" stop-color="#76667A"/>
+      <stop offset="0.46" stop-color="#9E929E"/>
+      <stop offset="0.66" stop-color="#68576B"/>
+      <stop offset="1" stop-color="#2C2536"/>
+    </linearGradient>
+    <linearGradient id="graphite" x1="0.03" y1="0.34" x2="0.91" y2="0.7">
+      <stop offset="0" stop-color="#17141E"/>
+      <stop offset=".24" stop-color="#302B3B"/>
+      <stop offset=".52" stop-color="#5B5463"/>
+      <stop offset=".7" stop-color="#40384A"/>
+      <stop offset="1" stop-color="#1B1623"/>
+    </linearGradient>
+    <linearGradient id="roller" x1="0.07" y1="0.12" x2="0.91" y2="0.42">
+      <stop offset="0" stop-color="#15121F"/>
+      <stop offset=".14" stop-color="#696274"/>
+      <stop offset=".39" stop-color="#9D93A5"/>
+      <stop offset=".55" stop-color="#6F6679"/>
+      <stop offset=".85" stop-color="#423B4B"/>
+      <stop offset="1" stop-color="#211C29"/>
+    </linearGradient>
+    <linearGradient id="bronze" x1="0.05" y1="0.45" x2="0.92" y2="0.64">
+      <stop offset="0" stop-color="#392E2A"/>
+      <stop offset=".24" stop-color="#816750"/>
+      <stop offset=".47" stop-color="#C5AA80"/>
+      <stop offset=".68" stop-color="#9B835C"/>
+      <stop offset="1" stop-color="#493733"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#soft)" d="M-17 12Q-28 -21 0 -21Q24 -21 17 10L17 99Q-2 107 -17 97Z" stroke="#0B090D" stroke-width="2.4"/>
+  <path fill="#362649" d="M-15 15Q0 22 17 10L16 20Q0 31 -15 21ZM15 32Q3 41 8 85L16 82Z"/>
+  <path fill="none" d="M-14 11Q2 18 16 8" stroke="#0B090D" stroke-width="1.5"/>
+  <path fill="#9376AA" d="M-11 29Q-5 56 -11 82Q-9 61 -11 29Z"/>
+  <path fill="url(#strip)" d="M-21 92Q0 98 20 92L22 107Q1 116 -22 106Z" stroke="#0B090D" stroke-width="2.4"/>
+  <path fill="none" d="M-20 99Q0 108 20 99" stroke="#0B090D" stroke-width="1.7"/>
+  <path fill="none" d="M-14 94Q-5 97 2 96" stroke="#C7B7B5" stroke-width="1.1"/>
+  <g id="gamma-vambrace" transform="matrix(0.76 0 0 0.77 1.6 11.5)">
+    <path d="M-24 31L-14 26L8 30L17 39L15 74L7 86L-12 82L-24 67Z" fill="url(#graphite)" stroke="#100C15" stroke-width="2.1"/>
+    <path d="M-21 32L-13 29L7 33L14 39L10 62L-5 76L-19 66Z" fill="url(#roller)"/>
+    <path d="M-21 39L-1 47L6 51L9 42L14 39L12 72L5 80L-12 78L-21 64Z" fill="#25202C"/>
+    <path d="M-20 44L-1 52L-2 72L-14 67L-20 61Z" fill="#736878"/>
+    <path d="M-19 48L-9 54L-10 66L-18 60Z" fill="#433947"/>
+    <path d="M-21 32L-14 29L5 33L11 40L3 43L-15 37Z" fill="url(#bronze)"/>
+    <path d="M-16 30L4 35" fill="none" stroke="#C8B499" stroke-width="1.35"/>
+    <path d="M13 42L12 68L8 75" fill="none" stroke="#988D9E" stroke-width="1.3"/>
+  </g>
+</svg>

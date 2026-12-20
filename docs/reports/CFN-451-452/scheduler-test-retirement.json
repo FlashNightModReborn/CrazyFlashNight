@@ -1,0 +1,76 @@
+{
+  "schema": "cfn451.scheduler-test-retirement.v1",
+  "baseline": "0f9229fa13f1777dd849354b5f804e9a22e7989d",
+  "retired_suite": "scripts/类定义/org/flashNight/arki/scene/WaveSpawnWheelTest.as",
+  "retired_baseline_sha256": "8a591382ebdc593ff76f87789532f1143e19a072ca57f757dc2787ae3d947e74",
+  "production_wheel_changed_by_followup": false,
+  "production_wheel_sha256": "c0322343919be28344b222e32e31e0ad3581b42e135f97f65f945bcb1db2d8cc",
+  "previous_native_companion_assertions": 37,
+  "current_native_companion_assertions": 58,
+  "additional_cf6_assertions": 21,
+  "node_source_cases": 9,
+  "node_source_failures": 0,
+  "native_compiled": false,
+  "native_executed": false,
+  "preserved_cf6_contracts": [
+    "original attribute object/index/waveIndex at every admission attempt",
+    "capacity-two partial recovery preserves quantity and all fixed source ordinals 0..4",
+    "unblocked LIFO ordering and shared five-attempt budget",
+    "400ms slot cadence 4/9/14 and absence of NaN slots",
+    "timed capacity-one rejection/release retains remaining quantity and ordinals",
+    "two staggered queues keep slots 4/6/9/11 and independent ordinals 0/0/1/1",
+    "long initial delay migrates back to 400ms slots without losing its tail"
+  ],
+  "retired_invalid_expectations": [
+    "five repeated full-capacity attempts every frame",
+    "immediate next-frame capacity retry",
+    "attempt totals derived from the discarded busy loop"
+  ],
+  "runners": [
+    {
+      "runner": "scripts/run-wave-spawn-wheel-tests.ps1",
+      "runner_sha256": "6fdefe2d3a053011f0b1656c2a2e5203cbf8f300cee39d01a0b72a7d0f6cdfd0",
+      "template": "scripts/test-runners/wave-spawn-wheel/TestLoader.as.template",
+      "template_sha256": "a9b97a5a6a9f44acbdfd111ea798e7a6aa60ada73251fb741fbf24bbe1e360ee",
+      "suite": "WaveSpawnWheelLivenessTest",
+      "expected_assertions": 58,
+      "run_id_markers": 2,
+      "single_bom_verified": true
+    },
+    {
+      "runner": "scripts/run-cf6-fixed-roster-tests.ps1",
+      "runner_sha256": "4539449abfbc22596fab73f7796dc91d04067565350ca631854c45b5996bee3e",
+      "template": "scripts/test-runners/cf6-fixed-roster/TestLoader.as.template",
+      "template_sha256": "3f00df09d4eb030f6f887a34c459adfdd39fdf55d443c0e940c32e639ab0b12a",
+      "suite": "WaveSpawnWheelLivenessTest",
+      "expected_assertions": 58,
+      "run_id_markers": 2,
+      "single_bom_verified": true
+    },
+    {
+      "runner": "scripts/run-cf6-field-repair-tests.ps1",
+      "runner_sha256": "a10da7b53b342e81f76359ec14d20566c99b99eaced2070f624ee3109a372b23",
+      "template": "scripts/test-runners/cf6-field-repair/TestLoader.as.template",
+      "template_sha256": "f1dbf736c5d022bdd36765015a708c4198925c39b33fa2196987a06535c07660",
+      "suite": "WaveSpawnWheelLivenessTest",
+      "expected_assertions": 58,
+      "run_id_markers": 2,
+      "single_bom_verified": true
+    }
+  ],
+  "fixed_roster_fixture_check": {
+    "command": "python3 tools/cf6-type61/build-fixed-roster-fixture.py --check",
+    "exit_code": 0,
+    "fixture_bytes": 153140,
+    "materialized": 158,
+    "groups": 101
+  },
+  "field_repair_gate": {
+    "wheel": 58,
+    "turret": 122,
+    "weapon_runtime": 305,
+    "weapon_data": 139,
+    "total": 624,
+    "native_pass_claimed": false
+  }
+}

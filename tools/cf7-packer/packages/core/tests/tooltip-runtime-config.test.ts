@@ -46,11 +46,20 @@ it("prepares snapshots from selected working files or tag blobs, even with stale
     git("init","-q"); git("add",".");
     git("-c","user.name=fixture","-c","user.email=fixture@localhost","commit","-qm","snapshot");
     git("tag","snapshot");
-    fs.copyFileSync(path.join(repo, compiler), path.join(source, compiler));
-    write(material,3);
     config.source.repoRoot = source;
     const selected = filterFiles([...required,recipe],config);
     expect(selected.included.map(entry=>entry.path).sort()).toEqual([...required,recipe].sort());
+    // The strict daily path accepts stale derived snapshots because it never
+    // reads them; it must regenerate from the reviewed source/compiler bytes.
+    const strict = await pack(selected,config,{dryRun:false,outputDir:out,clean:true});
+    expect(strict.errors).toEqual([]);
+    expect(read(out,catalog).recipes[product].materials[0].value).toBe(2);
+    fs.copyFileSync(path.join(repo, compiler), path.join(source, compiler));
+    write(material,3);
+    await expect(pack(selected,config,{dryRun:false,outputDir:out,clean:true})).rejects.toThrow(/冻结 HEAD 不一致/);
+    // Generic worktree packaging still supports explicitly requested uncommitted
+    // development inputs; this is not the daily release configuration.
+    config.source.requireClean = false;
     for (const mode of ["worktree","git-tag"] as const) {
       config.source.mode = mode;
       config.source.tag = "snapshot";

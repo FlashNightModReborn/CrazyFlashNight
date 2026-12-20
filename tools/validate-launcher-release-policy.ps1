@@ -191,6 +191,9 @@ function Get-Cf7ProductionChecks {
     $python = Resolve-Cf7Executable -Names @('python.exe', 'python3.exe', 'python')
     $checks = @()
 
+    $checks += New-Cf7CommandCheck -Name 'settings-schema-current' -IncludeInPreflight -FilePath $node `
+        -Arguments @((Join-Path $ProjectRoot 'tools\generate-settings-authority-schema.js'), '--check') -WorkingDirectory $ProjectRoot
+
     $checks += New-Cf7CommandCheck -Name 'pet-roster-types' -FilePath $powershell `
         -Arguments @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $ProjectRoot 'tools\audit-pet-roster-types.ps1'), '-ProjectRoot', $ProjectRoot) `
         -WorkingDirectory $ProjectRoot
@@ -419,8 +422,10 @@ function Get-Cf7ProductionChecks {
         'generated\font-catalog.json', 'generated\font-catalog.css', 'generated\font-catalog.js',
         'assets\fonts\font-pack-manifest.json',
         'assets\buff-icons\manifest.json',
-        'assets\sleep\manifest.json', 'assets\sleep\day-face.svg', 'assets\sleep\night-face.svg',
-        'assets\sleep\day-card.svg', 'assets\sleep\night-card.svg', 'assets\sleep\palette.js', 'css\sleep\tokens.css'
+        'assets\sleep\manifest.json', 'assets\sleep\sun.svg', 'assets\sleep\moon.svg',
+        'assets\sleep\day-frame.svg', 'assets\sleep\night-frame.svg',
+        'assets\sleep\hourglass-day.svg', 'assets\sleep\hourglass-night.svg',
+        'assets\sleep\palette.js', 'css\sleep\tokens.css'
     )
     $checks += New-Cf7RequiredPathsCheck -Name 'required-web-runtime-assets' `
         -Root (Join-Path $ProjectRoot 'launcher\web') -Paths $requiredWebPaths
@@ -476,6 +481,9 @@ function Get-Cf7ProductionChecks {
             -WorkingDirectory $ProjectRoot
         $checks += New-Cf7CommandCheck -Name 'candidate-managed-optimized' -FilePath $dotnet `
             -Arguments @('run', (Join-Path $ProjectRoot 'tools\assert-optimized.cs'), '--', (Join-Path $resolvedCandidate 'runtime\CRAZYFLASHER7MercenaryEmpire.Core.dll')) `
+            -WorkingDirectory $ProjectRoot
+        $checks += New-Cf7CommandCheck -Name 'candidate-settings-compatibility' -FilePath $dotnet `
+            -Arguments @('run', (Join-Path $ProjectRoot 'tools\assert-settings-compat.cs'), '--', $ProjectRoot, $resolvedCandidate, $ProjectRoot) `
             -WorkingDirectory $ProjectRoot
         $checks += New-Cf7CommandCheck -Name 'candidate-runtime-bundle' -FilePath $powershell `
             -Arguments @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $ProjectRoot 'tools\verify-runtime-bundle-v2.ps1'), '-ProjectRoot', $ProjectRoot, '-DeploymentRoot', $resolvedCandidate) `

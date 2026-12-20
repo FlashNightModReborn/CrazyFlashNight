@@ -262,11 +262,27 @@ class org.flashNight.arki.map.MapDomainBridge {
         ctx.captureRequests = captures;
         return ctx;
     }
-    public static function snapshot(callback:Function, ids:Array):Void {
+    // 只读地图可复用同一会话内、同一场景的已确认投影。每次仍从当前存档重新采样；
+    // 不把命中作为导航准入，也不截走采集回执、带任务关注的读取或待提交的热重载。
+    private static function canPresentMap(connected:Boolean):Boolean {
+        if (!connected || _force || _flight != undefined || _helloFlight || _navigationFlight != undefined
+                || _syncFlight != undefined || _syncBootstrap != undefined || _waiters.length != 0
+                || getTimer() < _navigationBusyUntil || _projection == undefined
+                || _projection.snapshot.version !== 4 || _confirmedSignature == ""
+                || _acceptedRevision != _revision || _interests.length != 0) return false;
+        var current:Object = context([]);
+        return current.ready === true && _projection != undefined && !_force
+            && current.revision == _acceptedRevision && current.signature == _confirmedSignature;
+    }
+    public static function snapshot(callback:Function, ids:Array, displayMap:Boolean):Void {
         observeScene();
         if (_bootstrap == undefined || _sessionToken == "") { callback(false, "map_domain_not_ready"); return; }
         var interests:Array = copyInterests(ids);
         if (interests == undefined) { callback(false, "invalid_task_ids"); return; }
+        if (displayMap === true && ids == undefined && canPresentMap(ServerManager.getInstance().isSocketConnected)) {
+            callback(true, "");
+            return;
+        }
         _waiters.push({callback:callback, ids:interests, sceneEpoch:_sceneEpoch, deadline:getTimer() + 3000});
         _force = true;
         tick();

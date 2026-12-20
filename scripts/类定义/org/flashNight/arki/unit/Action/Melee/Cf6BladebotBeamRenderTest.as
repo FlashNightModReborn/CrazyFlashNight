@@ -14,10 +14,11 @@ class org.flashNight.arki.unit.Action.Melee.Cf6BladebotBeamRenderTest {
     }
     public static function runAllTests():Void {
         tickCount=index=passed=failed=settle=0;loaded=done=false;points=[];activeState="";
-        for(var f:Number=1;f<=31;f++){
+        for(var f:Number=1;f<=34;f++){
             points.push({form:0,state:"激光束",frame:f,key:"beam-"+f,side:0});
+            // 在同一次仍有效的攻击中镜像取样。F34 已清理 owner，不能再倒带寻址。
+            if(f==14)points.push({form:0,state:"激光束",frame:14,key:"beam-left-14",side:1});
         }
-        points.push({form:0,state:"激光束",frame:11,key:"beam-left-11",side:1});
         library=_root.createEmptyMovieClip("__bladeBeamRenderLibrary",_root.getNextHighestDepth());
         driver=_root.createEmptyMovieClip("__bladeBeamRenderDriver",_root.getNextHighestDepth());
         library._visible=false;_root.gameworld=library;
@@ -35,7 +36,7 @@ class org.flashNight.arki.unit.Action.Melee.Cf6BladebotBeamRenderTest {
             this.swapDepths=function():Void {};this.stop();
         };
         listener={onLoadInit:function(mc:MovieClip):Void {
-            mc.stop();mc._visible=false;Cf6BladebotBeamRenderTest.actors=[mc.attachMovie("敌人-CF6大刀机器人","bladebot",mc.getNextHighestDepth())];
+            mc.stop();mc._visible=false;Cf6BladebotBeamRenderTest.actors=[mc.attachMovie("敌人-CF6大刀机器人","bladebot",mc.getNextHighestDepth(),{bladebotPhase:3})];
             Cf6BladebotBeamRenderTest.loaded=true;Cf6BladebotBeamRenderTest.tickCount=0;
         },onLoadError:function(mc:MovieClip,error:String):Void {Cf6BladebotBeamRenderTest.check(false,"load "+error);Cf6BladebotBeamRenderTest.finish();}};
         loader=new MovieClipLoader();loader.addListener(listener);bitmap=new BitmapData(1100,500,true,0);
@@ -64,6 +65,8 @@ class org.flashNight.arki.unit.Action.Melee.Cf6BladebotBeamRenderTest {
         }
         if(settle>0){settle--;return;}
         index++;actor.方向改变(point.side==0?"右":"左");actor.man.gotoAndStop(point.frame);
+        actor.bladebotLight(actor.man);
+        check(actor.man.bladePart898._currentframe==(point.frame<15?6:3),"blue guide "+point.key);
         check(actor.man._currentframe==point.frame,"actual body frame "+point.key);
         var matrix:Matrix=actor.man.transform.matrix,sign:Number=point.side==0?1:-1;
         matrix.a*=1.2*sign;matrix.c*=1.2*sign;matrix.b*=1.2;matrix.d*=1.2;
@@ -77,7 +80,7 @@ class org.flashNight.arki.unit.Action.Melee.Cf6BladebotBeamRenderTest {
         var visible:Number=drawn.width*drawn.height;
         check(visible>0,"nonempty native drawing "+point.key);
         trace("[BLADEBEAM_RENDER_SAMPLE] key="+point.key+" firstMs="+first+" repeatMs="+durations.join(",")+" boundsArea="+visible);
-        if(_root.bladeBeamCapture===true && (point.key=="beam-11" || point.key=="beam-left-11"))captureBeam(point.side==1);
+        if(_root.bladeBeamCapture===true && point.frame==14)captureBeam(point.side==1);
     }
     private static function pixelHex(value:Number):String {
         var digits:String="0123456789abcdef",text:String="";

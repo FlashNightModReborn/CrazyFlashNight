@@ -14,6 +14,7 @@ const {
   buildCases,
   create: createArenaPlan,
   validateAuthorities,
+  validateFireAuthority,
 } = require("./elite-arena-plan");
 const { WORKER_SOURCE_PATHS, createPlan } = require("./elite-worker-plan");
 const {
@@ -117,10 +118,19 @@ function checkPlan() {
   const authorities = validateAuthorities();
   assert.deepStrictEqual(authorities.fireEventCounts, {
     retreat: { primary: 4, secondary: 4 },
-    stand: { primary: 5, secondary: 0 },
+    reload: { primary: 0, secondary: 0 },
     run: { primary: 8, secondary: 0 },
     slide: { primary: 5, secondary: 0 },
   });
+  assert.strictEqual(authorities.eliteStandShots, 4);
+  const tactical = JSON.parse(fs.readFileSync(path.join(ROOT, "tools/cf6-soldier-assets/tactical-profiles.json"), "utf8"));
+  const damaged = JSON.parse(JSON.stringify(authorities.profile));
+  damaged.actions.reload.fireEvents.push({ weapon: "primary" });
+  assert.throws(() => validateFireAuthority(damaged, tactical), /fire-event authority changed for reload/);
+  delete damaged.actions.run;
+  assert.throws(() => validateFireAuthority(damaged, tactical), /motion profile changed/);
+  tactical.roles.elite.eliteStandShots = 5;
+  assert.throws(() => validateFireAuthority(authorities.profile, tactical), /standing burst changed/);
   for (const required of [
     "tools/cf6-soldier-assets/elite.py",
     "tools/cf6-soldier-assets/elite_anatomy.py",

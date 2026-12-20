@@ -66,7 +66,7 @@
           '</div>' +
           '<div class="storage-meter" aria-hidden="true"><div class="storage-meter-fill" id="display-storage-fill"></div></div>' +
           '<div class="storage-preset-row" id="display-storage-row">' + buildStorageButtons() + '</div>' +
-          '<p class="fs-hint" id="display-storage-note">调整当前 Windows 用户的 Flash 本地存储上限（#local）；修改后下次启动/建角立即生效。</p>' +
+          '<p class="fs-hint" id="display-storage-note">调整当前 Windows 用户的 Flash 本地存储上限（#local）；修改后下次启动核对 Flash 实际保存结果，用量为 localhost 存储估算。</p>' +
         '</section>' +
         '<section class="display-section" id="display-options-slot">' +
           '<h3>启动选项</h3>' +
@@ -115,6 +115,7 @@
       var st = snap && snap.status;
       var busy = !!(snap && snap.busy);
       var err = snap && snap.error;
+      var lastSet = snap && snap.lastSetResult;
       var btns = storageRow ? storageRow.querySelectorAll('.storage-preset-btn') : [];
 
       if (!st) {
@@ -137,14 +138,16 @@
           : '存储上限更新失败，请稍后重试。';
       };
 
-      var tone = st.status === 'ok'
+      var known = st.quotaKnown !== false && typeof st.limitKb === 'number';
+      var tone = !known ? 'muted' : st.status === 'ok'
         ? (st.unlimited ? 'ok' : 'ok')
         : ((st.status === 'exceeded' || st.status === 'blocked') ? 'danger' : 'warn');
-      var pillText = st.unlimited
+      var pillText = !known ? '配额未知' : st.unlimited
         ? '无限制 · 充裕'
         : (st.status === 'blocked' ? '已禁用 (0 KB)'
-          : (st.status === 'exceeded' ? '已达上限'
-            : (st.status === 'warning' ? '上限偏低' : '上限 ' + fmtLimit(st))));
+          : (st.status === 'exceeded' ? '估算达到上限'
+            : (st.status === 'low_headroom' ? '余量偏低'
+              : (st.status === 'warning' ? '上限偏低' : '上限 ' + fmtLimit(st)))));
 
       if (storagePill) {
         storagePill.textContent = pillText;
@@ -152,12 +155,14 @@
       }
       if (storageUsage) {
         var filesTxt = st.usedFiles > 0 ? (' · ' + st.usedFiles + ' 个文件') : '';
-        storageUsage.textContent = st.unlimited
-          ? ('当前已使用 ' + fmtSize(st.usedBytes) + filesTxt + ' · 上限：无限制')
-          : ('当前已使用 ' + fmtSize(st.usedBytes) + ' / ' + fmtLimit(st) + filesTxt);
+        storageUsage.textContent = !known
+          ? ('估算用量 ' + fmtSize(st.usedBytes) + filesTxt + ' · 当前配额未知')
+          : st.unlimited
+          ? ('估算用量 ' + fmtSize(st.usedBytes) + filesTxt + ' · 上限：无限制')
+          : ('估算用量 ' + fmtSize(st.usedBytes) + ' / ' + fmtLimit(st) + filesTxt);
       }
       if (storageFill) {
-        var pct = st.unlimited
+        var pct = !known ? 0 : st.unlimited
           ? 100
           : (st.limitBytes && st.limitBytes > 0
             ? Math.min(100, Math.max(2, Math.round((st.usedBytes / st.limitBytes) * 100)))
@@ -169,7 +174,7 @@
       var canModify = st.canModifyNow !== false;
       for (var i = 0; i < btns.length; i++) {
         var v = parseFloat(btns[i].getAttribute('data-limit-kb'));
-        var selected = st.unlimited ? limitEq(v, -2) : limitEq(v, st.limitKb);
+        var selected = known && (st.unlimited ? limitEq(v, -2) : limitEq(v, st.limitKb));
         btns[i].classList.toggle('active', selected);
         btns[i].setAttribute('aria-pressed', String(selected));
         btns[i].disabled = busy || !canModify;
@@ -180,13 +185,20 @@
         if (busy) {
           storageNote.textContent = '正在更新 Flash 本地存储上限并同步空闲预热进程…';
         } else if (err) {
-          storageNote.textContent = fmtErr(err);
+          storageNote.textContent = '当前配额未确认，不能据此判断超限；本次读取不修改文件。'
+            + (lastSet && !lastSet.ok ? '上次调整：' + fmtErr(lastSet.error || 'write_failed') : '');
+          storageNote.classList.add('is-warn');
+        } else if (lastSet && !lastSet.ok) {
+          storageNote.textContent = '当前读取上限 ' + fmtLimit(st) + '。上次调整：' + fmtErr(lastSet.error || 'write_failed');
           storageNote.classList.add('is-error');
+        } else if (st.globalError) {
+          storageNote.textContent = '本地配置上限已读取；全局默认配额读取失败，保留原文件并检查诊断日志。';
+          storageNote.classList.add('is-warn');
         } else if (!canModify) {
           storageNote.textContent = '当前有游戏或建角进程正在运行，请取消返回首页后再调整上限。';
           storageNote.classList.add('is-warn');
         } else {
-          storageNote.textContent = '调整当前 Windows 用户的 Flash 本地存储上限（#local）；修改后下次启动/建角立即生效。';
+          storageNote.textContent = '调整当前 Windows 用户的 Flash 本地存储上限（#local）；修改后下次启动核对 Flash 实际保存结果，用量为 localhost 存储估算。';
         }
       }
     }

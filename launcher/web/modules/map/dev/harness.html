@@ -203,6 +203,7 @@ window.BootstrapAudio = (function() {
             disabledIds: parseIds(query.disabled),
             lockedGroups: parseIds(query.lockedGroups),
             taskNpcHotspots: parseIds(query.taskNpcs),
+            activeTaskStageNames: parseIds(query.taskStages),
             failNavigate: query.failNavigate === '1',
             navigationLocked: query.navigationLocked === '1',
             navigationLockReason: query.navigationLockReason || '',
@@ -234,6 +235,8 @@ window.BootstrapAudio = (function() {
                     this.state.lockedGroups = patch[key].slice();
                 } else if (key === 'taskNpcHotspots' && Array.isArray(patch[key])) {
                     this.state.taskNpcHotspots = patch[key].slice();
+                } else if (key === 'activeTaskStageNames' && Array.isArray(patch[key])) {
+                    this.state.activeTaskStageNames = patch[key].slice();
                 } else if (patch[key] !== undefined) {
                     this.state[key] = patch[key];
                 }
@@ -248,6 +251,7 @@ window.BootstrapAudio = (function() {
                 disabledIds: this.state.disabledIds.slice(),
                 lockedGroups: this.state.lockedGroups.slice(),
                 taskNpcHotspots: (this.state.taskNpcHotspots || []).slice(),
+                activeTaskStageNames: (this.state.activeTaskStageNames || []).slice(),
                 failNavigate: this.state.failNavigate,
                 navigationLocked: this.state.navigationLocked,
                 navigationLockReason: this.state.navigationLockReason,
@@ -368,6 +372,7 @@ window.BootstrapAudio = (function() {
                     roommateGender: this.state.roommateGender
                 },
                 markers: baseMarkers.concat(taskMarkers),
+                activeTaskStageNames: (this.state.activeTaskStageNames || []).slice(),
                 tips: currentHotspotId ? [{
                     id: 'current_scene',
                     pageId: currentPageId,
@@ -407,7 +412,7 @@ window.BootstrapAudio = (function() {
             if (Panels.isOpen()) Panels.close();
             Panels.open('map', {
                 source: 'map_harness',
-                dev: true,
+                dev: this.state.dev !== false,
                 panelInstanceId: 'map.harness.' + Date.now(),
                 page: this.state.defaultPageId
             });

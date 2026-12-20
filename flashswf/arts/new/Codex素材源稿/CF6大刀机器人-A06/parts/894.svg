@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30.9 -23.95 60.599999999999994 227.39999999999998" stroke-linejoin="round" stroke-linecap="round">
+  <title>S13 • 894</title>
+  <defs>
+    <linearGradient id="strip" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#171F26"/>
+      <stop offset="0.29" stop-color="#4A5661"/>
+      <stop offset="0.46" stop-color="#879398"/>
+      <stop offset="0.66" stop-color="#455058"/>
+      <stop offset="1" stop-color="#161D24"/>
+    </linearGradient>
+    <radialGradient id="joint" cx=".34" cy=".27" r=".72">
+      <stop offset="0" stop-color="#9DA39F"/>
+      <stop offset=".57" stop-color="#45515A"/>
+      <stop offset="1" stop-color="#161D22"/>
+    </radialGradient>
+    <linearGradient id="side" x1="0" y1="0" x2=".13" y2="1">
+      <stop offset="0" stop-color="#556066"/>
+      <stop offset="0.38" stop-color="#30383E"/>
+      <stop offset="1" stop-color="#14191F"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#strip)" d="M-20 15L12 19Q-1 115 2.55 203.45Q-22 134 -20 15Z"/>
+  <path fill="#20292D" d="M-21 19Q-22 125 2.55 203.45Q-16 129 -13 26L-6 23Q-3 29 5 27Q-6 121 2.55 203.45Q0 126 11 29L12 18Z"/>
+  <path fill="none" d="M-20 17Q-21 132 2.55 203.45Q-1 111 11 20" stroke="#0A0C0E" stroke-width="1.55"/>
+  <path fill="url(#side)" d="M-19 27Q-9 37 11 30L8 48Q-2 54 -18 48Z" stroke="#0A0C0E" stroke-width="1.8"/>
+  <path fill="none" d="M-17 34Q-9 40 7 37M-17 41Q-7 46 6 42" stroke="#5A6A70" stroke-width="1.2"/>
+  <path fill="#8398A0" d="M-11 56Q-10 103 -3 145Q-13 111 -11 56Z"/>
+  <path fill="url(#joint)" d="M-28 -8Q-18 -28 14 -21Q32 -15 28 9Q24 23 6 25Q-22 28 -28 10Q-31 2 -28 -8Z" stroke="#0A0C0E" stroke-width="2.5"/>
+  <path fill="none" d="M-13 -20Q-29 0 -12 21M6 -22Q-12 -1 6 24" stroke="#0A0C0E" stroke-width="1.7"/>
+  <ellipse fill="url(#strip)" cx="15" cy="1" rx="14" ry="20" stroke="#0A0C0E" stroke-width="2.2"/>
+  <ellipse fill="#0A0C0E" cx="17" cy="1" rx="7" ry="11" stroke="#0A0C0E" stroke-width="1.3"/>
+  <ellipse fill="#2D373B" cx="18" cy="0" rx="4" ry="7"/>
+  <path fill="none" d="M5 -12Q14 -26 24 -12M-19 -12L-13 -17" stroke="#879DA6" stroke-width="1.6"/>
+  <path fill="none" d="M-17 -11Q-12 -19 -3 -19" stroke="#8FA6AE" stroke-width="1.65"/>
+</svg>

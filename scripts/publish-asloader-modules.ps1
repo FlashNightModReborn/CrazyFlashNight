@@ -5,7 +5,8 @@ param([int]$TimeoutSeconds=900,[switch]$QuitFlashAfterPublish,
     [ValidateSet('mirror','overlay')][string]$ExperimentLayout,
     [ValidateSet('resident','shared','boot')][string]$ExperimentModule,
     [ValidateSet('resident','shared','boot')][string]$ForceModule,
-    [ValidateSet('Mirror','Overlay')][string]$ModuleLayout)
+    [ValidateSet('Mirror','Overlay')][string]$ModuleLayout,
+    [ValidateRange(0, 3600)][int]$LockWaitSeconds = 300)
 $ErrorActionPreference='Stop'
 if ($ModuleLayout -and $ExperimentLayout) { throw 'Choose either -ModuleLayout or -ExperimentLayout.' }
 $repo=Split-Path -Parent $PSScriptRoot
@@ -14,9 +15,12 @@ Assert-Cf7FontAdmission $repo
 $normalized=[IO.Path]::GetFullPath($repo).TrimEnd('\').ToUpperInvariant()
 $hasher=[Security.Cryptography.SHA256]::Create()
 try {$repoHash=([BitConverter]::ToString($hasher.ComputeHash([Text.Encoding]::UTF8.GetBytes($normalized)))).Replace('-','').Substring(0,24)} finally {$hasher.Dispose()}
-$mutex=[Threading.Mutex]::new($false,'Local\CF7_FlashCompile_'+$repoHash)
-$held=$false
+$effectiveLockWait = if ($PSBoundParameters.ContainsKey('LockWaitSeconds')) { $LockWaitSeconds } else { Get-Cf7LockWaitSeconds -DefaultSeconds $LockWaitSeconds }
+$mutex = $null
+$machineMutex = $null
+$activeLockMetaPath = $null
 $previousLease=$env:CF7_FLASH_COMPILE_LEASE
+$previousMachineLease=$env:CF7_FLASH_MACHINE_LEASE
 $runRoot=$null
 $receipt=[ordered]@{schema='cf7-asloader-publish.v1';state='failed';startedUtc=[DateTime]::UtcNow.ToString('o');stages=@()}
 $result=1
@@ -42,13 +46,12 @@ Push-Location $repo
     if (-not $script:PythonExe) { throw '未找到可用 python 解释器（PATH 仅有 WindowsApps stub）；asLoader 模块生成需要 python。' }
 try {
     if([string]::IsNullOrWhiteSpace($previousLease)) {
-        try {$held=$mutex.WaitOne(0)} catch [Threading.AbandonedMutexException] {
-            $held=$true
-            [IO.File]::WriteAllText((Join-Path $PSScriptRoot 'compile_state_uncertain.marker'),('module parent mutex abandoned; '+[DateTime]::UtcNow.ToString('o')),[Text.UTF8Encoding]::new($false))
-            throw 'Previous compile owner exited unexpectedly; inspect its evidence before recovery.'
-        }
-        if(-not $held){throw 'Another compile owns this repository.'}
-        $env:CF7_FLASH_COMPILE_LEASE='m1:'+$repoHash+':'+$PID+':'+[Guid]::NewGuid().ToString('N')
+        $mutex = Enter-Cf7HostMutex ('Local\CF7_FlashCompile_' + $repoHash) $repo -WaitSeconds $effectiveLockWait
+        $machineMutex = Enter-Cf7HostMutex 'Local\CF7_FlashCompile_MachineGlobal' $repo -WaitSeconds $effectiveLockWait
+        $activeLockMetaPath = Write-Cf7ActiveLockMetadata -ProjectRoot $repo -Operation 'publish:asLoader'
+        $newLease = 'm1:'+$repoHash+':'+$PID+':'+[Guid]::NewGuid().ToString('N')
+        $env:CF7_FLASH_COMPILE_LEASE = $newLease
+        $env:CF7_FLASH_MACHINE_LEASE = $newLease
     } else {
         throw 'Module publishing cannot run inside another compile or TestLoader scratch transaction.'
     }
@@ -73,6 +76,16 @@ try {
             $trigger.Actions[0].Execute -ine $flash -or -not (Test-Path -LiteralPath $loader -PathType Leaf)) {
             throw 'Cannot identify the bound native Flash compiler and Commands loader for incremental builds.'
         }
+        $loaderDir = Split-Path -Parent $loader
+        if ($loaderDir -like '*\Adobe\Flash CS6\*\Configuration\Commands') {
+            $syncFence = Enter-Cf7HostMutex 'Global\CF7_FlashCompile_ScheduledTasks' $repo -WaitSeconds $effectiveLockWait -CommandsDirectory $loaderDir
+            try {
+                [void](Sync-Cf7CompileBinding -ProjectRoot $repo -CommandsDirectory $loaderDir -LoaderPath $loader)
+            } finally {
+                $syncFence.ReleaseMutex()
+                $syncFence.Dispose()
+            }
+        }
         $incrementalArgs = @('-B','-X','utf8','tools/publish_asloader_incremental.py','--flash',$flash,
             '--loader',$loader,'--timeout',[string]$TimeoutSeconds)
         if ($PlanOnly) { $incrementalArgs += '--plan-only' }
@@ -93,13 +106,13 @@ try {
             'scripts/flash-toolchain/host-binding.ps1','scripts/flash-toolchain/cf7_compile_loader.jsfl','scripts/compile_action.jsfl',
             'scripts/test-runners/testloader-scratch-transaction.ps1','scripts/test-runners/testplayer-control.ps1',
             'tools/publish_asloader_incremental.py','tools/asloader_toolchain.py','tools/asloader_artifact_set.py',
-            'tools/asloader_incremental_inputs.py','tools/build-asloader-modules.py','tools/asloader_module_api.py',
+            'tools/asloader_incremental_inputs.py','tools/asloader_settings_compat.py','tools/build-asloader-modules.py','tools/asloader_module_api.py',
             'tools/asloader_overlay_experiment.py',
             'tools/asloader-git-set.ps1','tools/assert-asloader-consumers-idle.ps1',
             'tools/audit-as2-class-embedding.js','tools/asloader-module-catalog.js','tools/swf-metadata.js',
             'tools/swf-function-sizes.js','tools/check-as2-inheritance-order.js','tools/check-bom.js')
         foreach ($relative in $liveTools) { $toolPaths += Join-Path $repo $relative }
-        $sourceTools = @('tools/assemble-collapsed-frame.js','tools/asloader-definition-frames.js',
+        $sourceTools = @('tools/assemble-collapsed-frame.js','tools/asloader-definition-frames.js','tools/generate-settings-authority-schema.js',
             'tools/build-choice-rewards.py','tools/choice_reward_catalog.py')
         foreach ($relative in $sourceTools) {
             $toolPaths += Join-Path $repo $relative
@@ -181,8 +194,10 @@ try {
     $receipt.endedUtc=[DateTime]::UtcNow.ToString('o')
     if($runRoot){[IO.File]::WriteAllText((Join-Path $runRoot 'receipt.json'),($receipt|ConvertTo-Json -Depth 8),[Text.UTF8Encoding]::new($false));Write-Host ('[INFO] Module receipt: '+(Join-Path $runRoot 'receipt.json'))}
     if($null -eq $previousLease){Remove-Item Env:CF7_FLASH_COMPILE_LEASE -ErrorAction SilentlyContinue}else{$env:CF7_FLASH_COMPILE_LEASE=$previousLease}
-    if($held){$mutex.ReleaseMutex()}
-    $mutex.Dispose()
+    if($null -eq $previousMachineLease){Remove-Item Env:CF7_FLASH_MACHINE_LEASE -ErrorAction SilentlyContinue}else{$env:CF7_FLASH_MACHINE_LEASE=$previousMachineLease}
+    if($activeLockMetaPath){Clear-Cf7ActiveLockMetadata -MetadataPath $activeLockMetaPath}
+    if($machineMutex){$machineMutex.ReleaseMutex();$machineMutex.Dispose()}
+    if($mutex){$mutex.ReleaseMutex();$mutex.Dispose()}
     Pop-Location
 }
 exit $result

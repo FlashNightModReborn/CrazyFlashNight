@@ -1,7 +1,8 @@
 ﻿[CmdletBinding()]
-param([int]$TimeoutSeconds = 240, [switch]$SkipCompile)
+param([switch]$OwnedReadOnlyHost, [int]$TimeoutSeconds = 600, [switch]$SkipCompile)
 $ErrorActionPreference = 'Stop'
 $focusedRun = @{
+    OwnedReadOnlyHost = $OwnedReadOnlyHost
     DomainId = 'native-dialogue'
     TemplateRelativePath = 'scripts/test-runners/native-dialogue/TestLoader.as.template'
     SuiteRelativePaths = @('scripts/类定义/org/flashNight/arki/dialogue/NativeDialogueServiceTest.as')

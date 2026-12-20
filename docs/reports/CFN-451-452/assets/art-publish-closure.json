@@ -1,0 +1,910 @@
+{
+  "schema": "cfn-451-452.art-publish-closure.v1",
+  "baseline": "0b500d2b0d5e935226f138ba0822f6de679de920",
+  "scope": "33 changed editable art authors; asLoader bundle and host prerequisites are specified by the main handoff",
+  "TargetCount": 33,
+  "RequiredRuntimePredecessor": "Rebuild and stage asLoader with _root.敌人函数.释放波次计数 and WaveSpawnLedger before using these art candidates",
+  "MainOrThingsNewRebuildForTheseEdits": false,
+  "RSLImportOrExportTopologyChanged": false,
+  "NativePublished": true,
+  "LocalCS6Evidence": "../verified-outputs.json",
+  "targets": [
+    {
+      "Author": "flashswf/arts/new/3XD做的npc",
+      "Target": "flashswf/arts/new/3XD做的npc/3XD做的npc.xfl",
+      "VerifySwf": "flashswf/arts/new/3XD做的npc.swf",
+      "PublishSettings": "flashswf/arts/new/3XD做的npc/PublishSettings.xml",
+      "flashFileName": "3XD做的npc.swf",
+      "profile_sha256": "c0bbc6e40b1b1d3627f06508eb3b8f8d3155cbb42d5eccc44d8308738e3e3240",
+      "archive_sha256": null,
+      "Reasons": [
+        "legacy_counter_pair_to_idempotent_bridge"
+      ],
+      "ChangedSourceFiles": [
+        {
+          "path": "flashswf/arts/new/3XD做的npc/LIBRARY/兽化变种/蛙型仿生僵尸/动画合集/起身.xml",
+          "sha256": "1428d61b33ef0b9a92661b2c4e4235162ea2b61972fcbef3631772668711a021"
+        },
+        {
+          "path": "flashswf/arts/new/3XD做的npc/LIBRARY/巨臂僵尸/蛙型仿生僵尸/动画合集/起身.xml",
+          "sha256": "d4d72ffe36555ef6f2f3c58d2ef4d26d55a9a0023168659268456f2ea6313c24"
+        },
+        {
+          "path": "flashswf/arts/new/3XD做的npc/LIBRARY/爆胖僵尸/乱八糟七的汇总/Symbol 1329.xml",
+          "sha256": "5d9cb1d18727a7cbb8b738f7092508d63894755146356b72f5b627fa469d37e4"
+        }
+      ],
+      "SourceEntryTracked": true,
+      "NativePublished": true
+    },
+    {
+      "Author": "flashswf/arts/new/Codex光头保安素材",
+      "Target": "flashswf/arts/new/Codex光头保安素材/Codex光头保安素材.xfl",
+      "VerifySwf": "flashswf/arts/new/Codex光头保安素材.swf",
+      "PublishSettings": "flashswf/arts/new/Codex光头保安素材/PublishSettings.xml",
+      "flashFileName": "Codex光头保安素材.swf",
+      "profile_sha256": "c96a1339d43331fe5b79910e606a6599937ff902f4f6052876d4473e0b1fcd7a",
+      "archive_sha256": null,
+      "Reasons": [
+        "noCount_identity_replacement_retirement"
+      ],
+      "ChangedSourceFiles": [
+        {
+          "path": "flashswf/arts/new/Codex光头保安素材/LIBRARY/Codex/光头保安/敌人-CF6光头保安.xml",
+          "sha256": "11789e333434537248a6324137707154bc0afeff41ea74e522c2b3846fae228b"
+        },
+        {
+          "path": "flashswf/arts/new/Codex光头保安素材/LIBRARY/Codex/光头保安/敌人-CF6变身光头保安.xml",
+          "sha256": "d4803421790c005c28886bb6f968c8df72e2162e127bf02d8f1ee260c49293a4"
+        }
+      ],
+      "SourceEntryTracked": true,
+      "NativePublished": true
+    },
+    {
+      "Author": "flashswf/arts/new/Codex老头素材",
+      "Target": "flashswf/arts/new/Codex老头素材/Codex老头素材.xfl",
+      "VerifySwf": "flashswf/arts/new/Codex老头素材.swf",
+      "PublishSettings": "flashswf/arts/new/Codex老头素材/PublishSettings.xml",
+      "flashFileName": "Codex老头素材.swf",
+      "profile_sha256": "09eaf347a875977f2c7b8b22d82028ad9b086c2b944b325ee3f9e9a21957d731",
+      "archive_sha256": null,
+      "Reasons": [
+        "noCount_identity_replacement_retirement"
+      ],
+      "ChangedSourceFiles": [
+        {
+          "path": "flashswf/arts/new/Codex老头素材/LIBRARY/Codex/老头/敌人-CF6老头人形.xml",
+          "sha256": "1fa9841b09ab0cd70f180dbe9c2b157714f014a34015a172429c39ea44602393"
+        }
+      ],
+      "SourceEntryTracked": true,
+      "NativePublished": true
+    },
+    {
+      "Author": "flashswf/arts/new/伊恩的素材.fla",
+      "Target": "flashswf/arts/new/伊恩的素材.fla",
+      "VerifySwf": "flashswf/arts/new/伊恩的素材.swf",
+      "PublishSettings": "flashswf/arts/new/伊恩的素材.fla!PublishSettings.xml",
+      "flashFileName": "伊恩的素材.swf",
+      "profile_sha256": "cf17b5e5cd63b6beac6d34787fe447360e98d15f94967885d928641d0cd95596",
+      "archive_sha256": "0fca77b7fb1de184e6179a42c970a3a86aaa170ac3acb46a4630de0f28a57424",
+      "Reasons": [
+        "legacy_counter_pair_to_idempotent_bridge"
+      ],
+      "ChangedSourceFiles": [
+        {
+          "path": "flashswf/arts/new/伊恩的素材.fla",
+          "sha256": "0fca77b7fb1de184e6179a42c970a3a86aaa170ac3acb46a4630de0f28a57424"
+        }
+      ],
+      "SourceEntryTracked": true,
+      "NativePublished": true
+    },
+    {
+      "Author": "flashswf/arts/new/偷吃屑鱼坟头贡品",
+      "Target": "flashswf/arts/new/偷吃屑鱼坟头贡品/偷吃屑鱼坟头贡品.xfl",
+      "VerifySwf": "flashswf/arts/new/偷吃屑鱼坟头贡品.swf",
+      "PublishSettings": "flashswf/arts/new/偷吃屑鱼坟头贡品/PublishSettings.xml",
+      "flashFileName": "偷吃屑鱼坟头贡品.swf",
+      "profile_sha256": "63320b614cca86e5ea8855e3b1444755e3119ce123a98491c9bda82bfc22d1a2",
+      "archive_sha256": null,
+      "Reasons": [
+        "legacy_counter_pair_to_idempotent_bridge"
+      ],
+      "ChangedSourceFiles": [
+        {
+          "path": "flashswf/arts/new/偷吃屑鱼坟头贡品/LIBRARY/旧型号机器人/死亡.xml",
+          "sha256": "8eb31246953d13e8a1976232ecd3d746a7958eccee575d7336cbf73d6009ef17"
+        },
+        {
+          "path": "flashswf/arts/new/偷吃屑鱼坟头贡品/LIBRARY/旧型号机器人/起身.xml",
+          "sha256": "281423bd93264839f2c21543430c00f0d248c6654809f51d87d6cf58584f693a"
+        },
+        {
+          "path": "flashswf/arts/new/偷吃屑鱼坟头贡品/LIBRARY/重复项目文件夹1/ARMS指挥官/死亡.xml",
+          "sha256": "33bc841aca61e8094953133cb8ab3bfeb90ea7ddc4f8a8f6a146fd53d2578aad"
+        },
+        {
+          "path": "flashswf/arts/new/偷吃屑鱼坟头贡品/LIBRARY/重复项目文件夹1/ARMS指挥官/起身.xml",
+          "sha256": "712e0b62da4babebe501485d2a0636bac5b88f6880e8484fdfd23bd00d51db8e"
+        },
+        {
+          "path": "flashswf/arts/new/偷吃屑鱼坟头贡品/LIBRARY/重复项目文件夹1/死亡.xml",
+          "sha256": "9d4838a2b698c61078c04442c4676f4746f5c2093c22e6def13477792c79dd6d"
+        },
+        {
+          "path": "flashswf/arts/new/偷吃屑鱼坟头贡品/LIBRARY/重复项目文件夹1/起身.xml",
+          "sha256": "f831f19784b8724760ee2d3ba7f236c6509e86ed4795dda068a114a526bc8e96"
+        },
+        {
+          "path": "flashswf/arts/new/偷吃屑鱼坟头贡品/LIBRARY/重复项目文件夹2/死亡.xml",
+          "sha256": "db490ca60d71411706995f9d08543119cbb5e1535ebf5816ed1a4adb74bc1a6d"
+        },
+        {
+          "path": "flashswf/arts/new/偷吃屑鱼坟头贡品/LIBRARY/重复项目文件夹2/起身.xml",
+          "sha256": "89dae05ad3f2233555d6d82e91f2dd19bf9fc9b26dd66597526f75d260fb0722"
+        }
+      ],
+      "SourceEntryTracked": true,
+      "NativePublished": true
+    },
+    {
+      "Author": "flashswf/arts/new/公共素材位0",
+      "Target": "flashswf/arts/new/公共素材位0/公共素材位0.xfl",
+      "VerifySwf": "flashswf/arts/new/公共素材位0.swf",
+      "PublishSettings": "flashswf/arts/new/公共素材位0/PublishSettings.xml",
+      "flashFileName": "公共素材位0.swf",
+      "profile_sha256": "772a7e40f814a93ce205eb2a89aae486eb632f12e70572fa92a5a5de171d634b",
+      "archive_sha256": null,
+      "Reasons": [
+        "legacy_counter_pair_to_idempotent_bridge"
+      ],
+      "ChangedSourceFiles": [
+        {
+          "path": "flashswf/arts/new/公共素材位0/LIBRARY/wing/wings/Graphic/未命名文件夹 2/未命名文件夹 1/Symbol 776.xml",
+          "sha256": "f98a44f6fe899bca6688c80f2486f469a109d67fffe9d500f95aae17af597abe"
+        },
+        {
+          "path": "flashswf/arts/new/公共素材位0/LIBRARY/wing/wings/MovieClip/sprite 865.xml",
+          "sha256": "83ac69df4b69ae283311918bcc30ce4b326c491d0c18eed32b511857875e8e15"
+        },
+        {
+          "path": "flashswf/arts/new/公共素材位0/LIBRARY/假小子机枪手/Symbol 1577.xml",
+          "sha256": "a2bb842f27cf62b4832bdc5adb7a4f99409621e0f23476bd3535597c9f1f5d03"
+        },
+        {
+          "path": "flashswf/arts/new/公共素材位0/LIBRARY/假小子机枪手/Symbol 1628.xml",
+          "sha256": "1f29576b4deb952086ebe3af27fa2d30149495bb8782b901f7730c8c1a1e2f1c"
+        },
+        {
+          "path": "flashswf/arts/new/公共素材位0/LIBRARY/军阀精英敌人/导弹/Symbol 1085.xml",
+          "sha256": "8ef68fee1ff008832a23c66e076546b574c7d9c6b9b3b2b6dc588efb0130f8a0"
+        },
+        {
+          "path": "flashswf/arts/new/公共素材位0/LIBRARY/军阀精英敌人/导弹/Symbol 1133.xml",
+          "sha256": "1e56f318cc2be57e4392913004120a44ad7df099822aa119669dd1e98223d629"
+        },
+        {
+          "path": "flashswf/arts/new/公共素材位0/LIBRARY/军阀精英敌人/狙击/Symbol 1213.xml",
+          "sha256": "7108d123eb4b558c9ab9e850f8f2ad4da8bc8b4263c084fcf839354042808bf1"
+        },
+        {
+          "path": "flashswf/arts/new/公共素材位0/LIBRARY/军阀精英敌人/狙击/动作/Symbol 1159.xml",
+          "sha256": "9957d6d991894b0f30cec76783d1228385f8fb9fedc3a317fbf81cf6aa791df4"
+        },
+        {
+          "path": "flashswf/arts/new/公共素材位0/LIBRARY/军阀精英敌人/突击/Symbol 1246.xml",
+          "sha256": "5517ff7c0b205d41ae4e41f28f8506be64ef357fed71d790f1c2d22db3191c3d"
+        },
+        {
+          "path": "flashswf/arts/new/公共素材位0/LIBRARY/军阀精英敌人/突击/Symbol 1300.xml",
+          "sha256": "33826ee6b6c03fb8981fe96d98668ae332aa02e7cffa9ca7e7441a72aa689fc5"
+        },
+        {
+          "path": "flashswf/arts/new/公共素材位0/LIBRARY/军阀精英敌人/重甲/Symbol 1359.xml",
+          "sha256": "2e9e2b5f4a2b91b9143c29f91cebe3f6c116e8dbdba23e647529ff7bc22fd46f"
+        },
+        {
+          "path": "flashswf/arts/new/公共素材位0/LIBRARY/双喷少女/Symbol 721.xml",
+          "sha256": "0e4cc241fc7aad5ba626bc7add1b686e09dc454716c1742a2910c52e9e4602e3"
+        },
+        {
+          "path": "flashswf/arts/new/公共素材位0/LIBRARY/双喷少女/Symbol 775.xml",
+          "sha256": "d1cd8cb7dbbef5322ee065022e27bab6c0cf6f07a2a0050885faaca4569e04b0"
+        },
+        {
+          "path": "flashswf/arts/new/公共素材位0/LIBRARY/女仆白/Symbol 256.xml",
+          "sha256": "bbc2464c9a64fed0e773e2240f51ff3fb9cca1c4ca5c80ca61c1fee2b97d435b"
+        },
+        {
+          "path": "flashswf/arts/new/公共素材位0/LIBRARY/女仆白/Symbol 271.xml",
+          "sha256": "5c5afd9872d215e5cefc05ac462b2f74d3d70d099b36a1dd59977c1877d23363"
+        },
+        {
+          "path": "flashswf/arts/new/公共素材位0/LIBRARY/女仆黑/Symbol 126.xml",
+          "sha256": "0c1d90c8d17c2cbb2eedfbbb96625e9f730ad293241524fb1fb63879f0640f46"
+        },
+        {
+          "path": "flashswf/arts/new/公共素材位0/LIBRARY/女仆黑/Symbol 197.xml",
+          "sha256": "b66db557a27d2318e3002ec744fbda1c2456365df4096c4f2132996e63263ffe"
+        },
+        {
+          "path": "flashswf/arts/new/公共素材位0/LIBRARY/精英战术少女/Symbol 400.xml",
+          "sha256": "99e5c3f158a575ddebc32d4c5012d895bf2ec62ff331547d821378c4bd08f5bc"
+        },
+        {
+          "path": "flashswf/arts/new/公共素材位0/LIBRARY/精英战术少女/Symbol 456.xml",
+          "sha256": "6472a38cd00ab174edfc1cfda564a80cee6765760ab887f925f573f55eb8c43a"
+        },
+        {
+          "path": "flashswf/arts/new/公共素材位0/LIBRARY/黑铁精英敌人/流星锤/Symbol 1051.xml",
+          "sha256": "752f19b3a55ddd8da303a350de25b889353f69e703a8b421b8ccbf2168691263"
+        },
+        {
+          "path": "flashswf/arts/new/公共素材位0/LIBRARY/黑铁精英敌人/流星锤/Symbol 985.xml",
+          "sha256": "c2a7471e877eecab7cfd310ca05598be2532a11b6587dc9ff331bfb5251262e9"
+        },
+        {
+          "path": "flashswf/arts/new/公共素材位0/LIBRARY/黑铁精英敌人/游侠/Symbol 824.xml",
+          "sha256": "4ed65107c0a5365a0190b76f26ea94314e8aab6c551076a63b6712189eaed80d"
+        },
+        {
+          "path": "flashswf/arts/new/公共素材位0/LIBRARY/黑铁精英敌人/游侠/Symbol 873.xml",
+          "sha256": "3b36b9eb0a83193da63a4f19f3e7b6a8ac878fd63f8fec68bc769178a8272ff4"
+        },
+        {
+          "path": "flashswf/arts/new/公共素材位0/LIBRARY/黑铁精英敌人/重锤/Symbol 1089.xml",
+          "sha256": "f545656bcf34c4e7ea141102981738f67cc375b93897eab5128e983a01be5b57"
+        },
+        {
+          "path": "flashswf/arts/new/公共素材位0/LIBRARY/黑铁精英敌人/重锤/Symbol 1152.xml",
+          "sha256": "bfca59d1bd8507ee3cfa9a2346b5f7fcd5a8c86e583b2003f2a3ed2763cfd83b"
+        },
+        {
+          "path": "flashswf/arts/new/公共素材位0/LIBRARY/黑铁精英敌人/黑铁武士/动作/Symbol 1482.xml",
+          "sha256": "c120f8c8c672a4c62bbe726a99eb7910315945e378d2906468b04f39b44ee65f"
+        },
+        {
+          "path": "flashswf/arts/new/公共素材位0/LIBRARY/黑铁精英敌人/黑铁武士/动作/Symbol 1537.xml",
+          "sha256": "3a4fa8d471c75a016b6d2a8b0f4a438f0f9a8b7b4ec08c3ed70fe6de9c5d774e"
+        }
+      ],
+      "SourceEntryTracked": true,
+      "NativePublished": true
+    },
+    {
+      "Author": "flashswf/arts/new/军阀新人物合集",
+      "Target": "flashswf/arts/new/军阀新人物合集/军阀新人物合集.xfl",
+      "VerifySwf": "flashswf/arts/new/军阀新人物合集.swf",
+      "PublishSettings": "flashswf/arts/new/军阀新人物合集/PublishSettings.xml",
+      "flashFileName": "军阀新人物合集.swf",
+      "profile_sha256": "d9ec481af641ce5db815c4f911e52872120324d8deadc0255ffa8a18313d8000",
+      "archive_sha256": null,
+      "Reasons": [
+        "legacy_counter_pair_to_idempotent_bridge"
+      ],
+      "ChangedSourceFiles": [
+        {
+          "path": "flashswf/arts/new/军阀新人物合集/LIBRARY/闪流步兵动画/闪流步兵-倒地起身.xml",
+          "sha256": "7ec23acd1861222fed372dd336b8f6cab0c6fc13084fa04c39f451e82dd979b7"
+        }
+      ],
+      "SourceEntryTracked": true,
+      "NativePublished": true
+    },
+    {
+      "Author": "flashswf/arts/new/原体融合生物",
+      "Target": "flashswf/arts/new/原体融合生物/原体融合生物.xfl",
+      "VerifySwf": "flashswf/arts/new/原体融合生物.swf",
+      "PublishSettings": "flashswf/arts/new/原体融合生物/PublishSettings.xml",
+      "flashFileName": "原体融合生物.swf",
+      "profile_sha256": "6ed989ab65df348f1218414daed08797350228686560f4c80fcf9a037e31c609",
+      "archive_sha256": null,
+      "Reasons": [
+        "legacy_counter_pair_to_idempotent_bridge"
+      ],
+      "ChangedSourceFiles": [
+        {
+          "path": "flashswf/arts/new/原体融合生物/LIBRARY/cs6用动画/死亡.xml",
+          "sha256": "ad927a61baa52b0faf645ca4c266256f303d8ba48a9a28116ffed28b459493a7"
+        },
+        {
+          "path": "flashswf/arts/new/原体融合生物/LIBRARY/不明士兵/不明士兵动画/死亡.xml",
+          "sha256": "0c31df7d79b347323dcc9f856bca1ab0c32c7b9f8978f0d8198c9c81fd207318"
+        },
+        {
+          "path": "flashswf/arts/new/原体融合生物/LIBRARY/不明士兵/不明士兵动画/起身.xml",
+          "sha256": "d195236e161b724676159efc3add69815a21f9fb1af32b188c51698404d79005"
+        },
+        {
+          "path": "flashswf/arts/new/原体融合生物/LIBRARY/家用机器人/死亡.xml",
+          "sha256": "39c32961b3812551324389a91c5165a325f091c8e6fdcbd935f39acbd164cd48"
+        },
+        {
+          "path": "flashswf/arts/new/原体融合生物/LIBRARY/家用机器人/起身.xml",
+          "sha256": "6ebde108c9b03323bde5966adb26dc246ef5f9dd0eb94900ddf619a218436249"
+        },
+        {
+          "path": "flashswf/arts/new/原体融合生物/LIBRARY/旧型号机器人改/死亡.xml",
+          "sha256": "2dc69e7c67ddf9b93f76fec101b134d1a6b4e0ccc63d3797101b32a814830516"
+        },
+        {
+          "path": "flashswf/arts/new/原体融合生物/LIBRARY/旧型号机器人改/起身.xml",
+          "sha256": "b45f7d73aa2e3e9b2a72dd71a29a4f2c18757599cc1df72c7f1e7a6100bae615"
+        },
+        {
+          "path": "flashswf/arts/new/原体融合生物/LIBRARY/旧型机器人2式/动画合集/起身.xml",
+          "sha256": "766f399cef98f4b68be9d3f098e4b5f52ec49967b3508d2c06a2a29fe7417b98"
+        }
+      ],
+      "SourceEntryTracked": true,
+      "NativePublished": true
+    },
+    {
+      "Author": "flashswf/arts/new/小绿人人物文件.fla",
+      "Target": "flashswf/arts/new/小绿人人物文件.fla",
+      "VerifySwf": "flashswf/arts/new/小绿人人物文件.swf",
+      "PublishSettings": "flashswf/arts/new/小绿人人物文件.fla!PublishSettings.xml",
+      "flashFileName": "小绿人人物文件.swf",
+      "profile_sha256": "30bc2c3ea5b18008a5f5885dfa601bcb1762aa9b29601d578393176adf7f505a",
+      "archive_sha256": "c12a488bd75fec215b3573fa2450c9a26a76eedd455cf21f706b1f07c87c981c",
+      "Reasons": [
+        "legacy_counter_pair_to_idempotent_bridge"
+      ],
+      "ChangedSourceFiles": [
+        {
+          "path": "flashswf/arts/new/小绿人人物文件.fla",
+          "sha256": "c12a488bd75fec215b3573fa2450c9a26a76eedd455cf21f706b1f07c87c981c"
+        }
+      ],
+      "SourceEntryTracked": true,
+      "NativePublished": true
+    },
+    {
+      "Author": "flashswf/arts/new/尾上世莉架.fla",
+      "Target": "flashswf/arts/new/尾上世莉架.fla",
+      "VerifySwf": "flashswf/arts/new/尾上世莉架.swf",
+      "PublishSettings": "flashswf/arts/new/尾上世莉架.fla!PublishSettings.xml",
+      "flashFileName": "尾上世莉架.swf",
+      "profile_sha256": "0d1dd00ada06dc59d9abe9d7247fa5156afa437d9f68fff2b9a258030d08edd9",
+      "archive_sha256": "83e233eb10338366aa994a4508e3f35c10dffc77f8276267f4a1f8062544c1e6",
+      "Reasons": [
+        "legacy_counter_pair_to_idempotent_bridge"
+      ],
+      "ChangedSourceFiles": [
+        {
+          "path": "flashswf/arts/new/尾上世莉架.fla",
+          "sha256": "83e233eb10338366aa994a4508e3f35c10dffc77f8276267f4a1f8062544c1e6"
+        }
+      ],
+      "SourceEntryTracked": true,
+      "NativePublished": true
+    },
+    {
+      "Author": "flashswf/arts/new/彩蛋支线.fla",
+      "Target": "flashswf/arts/new/彩蛋支线.fla",
+      "VerifySwf": "flashswf/arts/new/彩蛋支线.swf",
+      "PublishSettings": "flashswf/arts/new/彩蛋支线.fla!PublishSettings.xml",
+      "flashFileName": "彩蛋支线.swf",
+      "profile_sha256": "ee5c605a336caf80c21ae0f58cafb0d39340753c5a41669b8221df9e0194facd",
+      "archive_sha256": "e4fd523692d76e0efd345c21b4b5b11f197474b2f10254ccc71019a0d460437f",
+      "Reasons": [
+        "legacy_counter_pair_to_idempotent_bridge"
+      ],
+      "ChangedSourceFiles": [
+        {
+          "path": "flashswf/arts/new/彩蛋支线.fla",
+          "sha256": "e4fd523692d76e0efd345c21b4b5b11f197474b2f10254ccc71019a0d460437f"
+        }
+      ],
+      "SourceEntryTracked": true,
+      "NativePublished": true
+    },
+    {
+      "Author": "flashswf/arts/new/拼命之王.fla",
+      "Target": "flashswf/arts/new/拼命之王.fla",
+      "VerifySwf": "flashswf/arts/new/拼命之王.swf",
+      "PublishSettings": "flashswf/arts/new/拼命之王.fla!PublishSettings.xml",
+      "flashFileName": "拼命之王.swf",
+      "profile_sha256": "ff4b8d58aa66597b99829723143857714a9e191ff78191d0aada878551f62e69",
+      "archive_sha256": "f9ac5e8d5bb2040218b6bbd6fd9b1aaf928548096c72fdf258eb70f33cfbd11c",
+      "Reasons": [
+        "legacy_counter_pair_to_idempotent_bridge"
+      ],
+      "ChangedSourceFiles": [
+        {
+          "path": "flashswf/arts/new/拼命之王.fla",
+          "sha256": "f9ac5e8d5bb2040218b6bbd6fd9b1aaf928548096c72fdf258eb70f33cfbd11c"
+        }
+      ],
+      "SourceEntryTracked": true,
+      "NativePublished": true
+    },
+    {
+      "Author": "flashswf/arts/new/柜员女僵尸",
+      "Target": "flashswf/arts/new/柜员女僵尸/柜员女僵尸.xfl",
+      "VerifySwf": "flashswf/arts/new/柜员女僵尸.swf",
+      "PublishSettings": "flashswf/arts/new/柜员女僵尸/PublishSettings.xml",
+      "flashFileName": "柜员女僵尸.swf",
+      "profile_sha256": "66088349e8ef2137f6dda402666010c251ff45ffabd502b9b639897da7d85c6e",
+      "archive_sha256": null,
+      "Reasons": [
+        "legacy_counter_pair_to_idempotent_bridge"
+      ],
+      "ChangedSourceFiles": [
+        {
+          "path": "flashswf/arts/new/柜员女僵尸/LIBRARY/未命名文件夹 1/Symbol 1486.xml",
+          "sha256": "8e89cf3d7c87e356eaca38376f9860cdea9dbbcf1f5cf40b75cc356f16df8356"
+        }
+      ],
+      "SourceEntryTracked": true,
+      "NativePublished": true
+    },
+    {
+      "Author": "flashswf/arts/new/武装JK.fla",
+      "Target": "flashswf/arts/new/武装JK.fla",
+      "VerifySwf": "flashswf/arts/new/武装JK.swf",
+      "PublishSettings": "flashswf/arts/new/武装JK.fla!PublishSettings.xml",
+      "flashFileName": "武装JK.swf",
+      "profile_sha256": "68c3d89f28bb9e29d17ae8aa6c2bde0a9e9e181664e1966c1f6291a958be8d4b",
+      "archive_sha256": "d9e983bd571da536914e2b6070c6386ebb398a3e98ec29a753d9aac66338f818",
+      "Reasons": [
+        "legacy_counter_pair_to_idempotent_bridge"
+      ],
+      "ChangedSourceFiles": [
+        {
+          "path": "flashswf/arts/new/武装JK.fla",
+          "sha256": "d9e983bd571da536914e2b6070c6386ebb398a3e98ec29a753d9aac66338f818"
+        }
+      ],
+      "SourceEntryTracked": true,
+      "NativePublished": true
+    },
+    {
+      "Author": "flashswf/arts/new/漆黑噤默.fla",
+      "Target": "flashswf/arts/new/漆黑噤默.fla",
+      "VerifySwf": "flashswf/arts/new/漆黑噤默.swf",
+      "PublishSettings": "flashswf/arts/new/漆黑噤默.fla!PublishSettings.xml",
+      "flashFileName": "漆黑噤默.swf",
+      "profile_sha256": "e2f7ef21d4874b108e3744fab39e78596672c8bd0cebd81dd4ad0da7d472a13b",
+      "archive_sha256": "174d2ff59c8212e7107ef22533979ee053b6ff026f231af57f9302f98f6cc943",
+      "Reasons": [
+        "legacy_counter_pair_to_idempotent_bridge"
+      ],
+      "ChangedSourceFiles": [
+        {
+          "path": "flashswf/arts/new/漆黑噤默.fla",
+          "sha256": "174d2ff59c8212e7107ef22533979ee053b6ff026f231af57f9302f98f6cc943"
+        }
+      ],
+      "SourceEntryTracked": true,
+      "NativePublished": true
+    },
+    {
+      "Author": "flashswf/arts/new/素材库-下水道怪物.fla",
+      "Target": "flashswf/arts/new/素材库-下水道怪物.fla",
+      "VerifySwf": "flashswf/arts/new/素材库-下水道怪物.swf",
+      "PublishSettings": "flashswf/arts/new/素材库-下水道怪物.fla!PublishSettings.xml",
+      "flashFileName": "素材库-下水道怪物.swf",
+      "profile_sha256": "e417224156b2a5c9294b6cd6134c3fda6093661f95c2650f1d539465a66d43d4",
+      "archive_sha256": "a24a738cef747ea3a0053f02a597c5d63349509b4249a68b5c532bb3ae39a4b5",
+      "Reasons": [
+        "legacy_counter_pair_to_idempotent_bridge"
+      ],
+      "ChangedSourceFiles": [
+        {
+          "path": "flashswf/arts/new/素材库-下水道怪物.fla",
+          "sha256": "a24a738cef747ea3a0053f02a597c5d63349509b4249a68b5c532bb3ae39a4b5"
+        }
+      ],
+      "SourceEntryTracked": true,
+      "NativePublished": true
+    },
+    {
+      "Author": "flashswf/arts/new/素材库-牛仔支线",
+      "Target": "flashswf/arts/new/素材库-牛仔支线/素材库-牛仔支线.xfl",
+      "VerifySwf": "flashswf/arts/new/素材库-牛仔支线.swf",
+      "PublishSettings": "flashswf/arts/new/素材库-牛仔支线/PublishSettings.xml",
+      "flashFileName": "素材库-牛仔支线.swf",
+      "profile_sha256": "a86660e107af391858e07696ec802d2308451ff265b45d3cc47bc0923dd51a07",
+      "archive_sha256": null,
+      "Reasons": [
+        "legacy_counter_pair_to_idempotent_bridge"
+      ],
+      "ChangedSourceFiles": [
+        {
+          "path": "flashswf/arts/new/素材库-牛仔支线/LIBRARY/主角模板牛仔/动作/倒地.xml",
+          "sha256": "71cb1d76f8708ed10046fbab114850de1ce5e14a98a913cae7d9f864edaa246c"
+        },
+        {
+          "path": "flashswf/arts/new/素材库-牛仔支线/LIBRARY/主角模板牛仔/动作/血腥死.xml",
+          "sha256": "e9edb03c61b429d072bfe3ffb3cce6a83f69230b3d3147fe4b6f5fe873ea2e59"
+        }
+      ],
+      "SourceEntryTracked": true,
+      "NativePublished": true
+    },
+    {
+      "Author": "flashswf/arts/new/素材库-诺亚新敌人",
+      "Target": "flashswf/arts/new/素材库-诺亚新敌人/素材库-诺亚新敌人.xfl",
+      "VerifySwf": "flashswf/arts/new/素材库-诺亚新敌人.swf",
+      "PublishSettings": "flashswf/arts/new/素材库-诺亚新敌人/PublishSettings.xml",
+      "flashFileName": "素材库-诺亚新敌人.swf",
+      "profile_sha256": "156dc579af0b6593bd65f8f2f3c399bdbb4790b9f666c51b3d96a4f8fd4f0a9d",
+      "archive_sha256": null,
+      "Reasons": [
+        "legacy_counter_pair_to_idempotent_bridge"
+      ],
+      "ChangedSourceFiles": [
+        {
+          "path": "flashswf/arts/new/素材库-诺亚新敌人/LIBRARY/兵工厂特殊单位/特殊敌人-雕像.xml",
+          "sha256": "a547223c621be812ecadf859aedb8b5a089dc46e31dd78d33fc984cbb36e990b"
+        }
+      ],
+      "SourceEntryTracked": true,
+      "NativePublished": true
+    },
+    {
+      "Author": "flashswf/arts/new/蓝环章鱼烧.fla",
+      "Target": "flashswf/arts/new/蓝环章鱼烧.fla",
+      "VerifySwf": "flashswf/arts/new/蓝环章鱼烧.swf",
+      "PublishSettings": "flashswf/arts/new/蓝环章鱼烧.fla!PublishSettings.xml",
+      "flashFileName": "蓝环章鱼烧.swf",
+      "profile_sha256": "4928c93bbe541fc4e9b2f75597490a140c98e59158706378a8e0c78879fcadae",
+      "archive_sha256": "5eb698f79b000b11ad49ed56ea82d4b57930462d58feb3d570d025eb8db07960",
+      "Reasons": [
+        "legacy_counter_pair_to_idempotent_bridge"
+      ],
+      "ChangedSourceFiles": [
+        {
+          "path": "flashswf/arts/new/蓝环章鱼烧.fla",
+          "sha256": "5eb698f79b000b11ad49ed56ea82d4b57930462d58feb3d570d025eb8db07960"
+        }
+      ],
+      "SourceEntryTracked": true,
+      "NativePublished": true
+    },
+    {
+      "Author": "flashswf/arts/new/蛙型仿生僵尸.fla",
+      "Target": "flashswf/arts/new/蛙型仿生僵尸.fla",
+      "VerifySwf": "flashswf/arts/new/蛙型仿生僵尸.swf",
+      "PublishSettings": "flashswf/arts/new/蛙型仿生僵尸.fla!PublishSettings.xml",
+      "flashFileName": "蛙型仿生僵尸.swf",
+      "profile_sha256": "c5b77e694a2971183efd4876eb464693cc3577cc3eeca5ff5d26047787ff088f",
+      "archive_sha256": "5507d1ea9cbbc19066531a8c4714ee514ba76c3eeb92365935753d4c76cc592f",
+      "Reasons": [
+        "legacy_counter_pair_to_idempotent_bridge"
+      ],
+      "ChangedSourceFiles": [
+        {
+          "path": "flashswf/arts/new/蛙型仿生僵尸.fla",
+          "sha256": "5507d1ea9cbbc19066531a8c4714ee514ba76c3eeb92365935753d4c76cc592f"
+        }
+      ],
+      "SourceEntryTracked": true,
+      "NativePublished": true
+    },
+    {
+      "Author": "flashswf/arts/new/诺亚军阀实验体.fla",
+      "Target": "flashswf/arts/new/诺亚军阀实验体.fla",
+      "VerifySwf": "flashswf/arts/new/诺亚军阀实验体.swf",
+      "PublishSettings": "flashswf/arts/new/诺亚军阀实验体.fla!PublishSettings.xml",
+      "flashFileName": "诺亚军阀实验体.swf",
+      "profile_sha256": "76317430b2faafba174dcf6f79f8b3377bc50597164fc5fcfe8eedcc6c43d36f",
+      "archive_sha256": "7b84b40e692e77c7c9a4fe04df914d103a7ea0ec594656f2276f69b00a6ae271",
+      "Reasons": [
+        "legacy_counter_pair_to_idempotent_bridge"
+      ],
+      "ChangedSourceFiles": [
+        {
+          "path": "flashswf/arts/new/诺亚军阀实验体.fla",
+          "sha256": "7b84b40e692e77c7c9a4fe04df914d103a7ea0ec594656f2276f69b00a6ae271"
+        }
+      ],
+      "SourceEntryTracked": true,
+      "NativePublished": true
+    },
+    {
+      "Author": "flashswf/arts/new/诺艾尔",
+      "Target": "flashswf/arts/new/诺艾尔/诺艾尔.xfl",
+      "VerifySwf": "flashswf/arts/new/诺艾尔.swf",
+      "PublishSettings": "flashswf/arts/new/诺艾尔/PublishSettings.xml",
+      "flashFileName": "诺艾尔.swf",
+      "profile_sha256": "df8fd1afebfdd632c27c83c07db58cb82ddd43be9c47cdd250351aa123c45ada",
+      "archive_sha256": null,
+      "Reasons": [
+        "legacy_counter_pair_to_idempotent_bridge"
+      ],
+      "ChangedSourceFiles": [
+        {
+          "path": "flashswf/arts/new/诺艾尔/LIBRARY/原模板/动画合集/死亡.xml",
+          "sha256": "07586a4d0cf672bf80c535dad681965aa4735c2fec8723ea45fe62fd1efc7457"
+        },
+        {
+          "path": "flashswf/arts/new/诺艾尔/LIBRARY/原模板/动画合集/起身.xml",
+          "sha256": "1ef3cfdf235a86aaf4c91f3c1cb41adec4878be4e3645ae27d906cd33810fdac"
+        }
+      ],
+      "SourceEntryTracked": true,
+      "NativePublished": true
+    },
+    {
+      "Author": "flashswf/arts/new/闪三兄贵.fla",
+      "Target": "flashswf/arts/new/闪三兄贵.fla",
+      "VerifySwf": "flashswf/arts/new/闪三兄贵.swf",
+      "PublishSettings": "flashswf/arts/new/闪三兄贵.fla!PublishSettings.xml",
+      "flashFileName": "闪三兄贵.swf",
+      "profile_sha256": "46c42403aef202b659ddd19dfaea0943c1b3207bda3683a89aa9b2230f1f7061",
+      "archive_sha256": "ba7c00f99f17516fe540e2d90420c9884a9eca59967580556d19cf7a73ed3c23",
+      "Reasons": [
+        "legacy_counter_pair_to_idempotent_bridge"
+      ],
+      "ChangedSourceFiles": [
+        {
+          "path": "flashswf/arts/new/闪三兄贵.fla",
+          "sha256": "ba7c00f99f17516fe540e2d90420c9884a9eca59967580556d19cf7a73ed3c23"
+        }
+      ],
+      "SourceEntryTracked": true,
+      "NativePublished": true
+    },
+    {
+      "Author": "flashswf/arts/new/阿特拉斯素材.fla",
+      "Target": "flashswf/arts/new/阿特拉斯素材.fla",
+      "VerifySwf": "flashswf/arts/new/阿特拉斯素材.swf",
+      "PublishSettings": "flashswf/arts/new/阿特拉斯素材.fla!PublishSettings.xml",
+      "flashFileName": "阿特拉斯素材.swf",
+      "profile_sha256": "03fd404bd20c0f23a0e639b6c3bb68ddb2ef78070c5f3959d8f091ca2e6aad5f",
+      "archive_sha256": "bed197d3df8166ec8be8359e2dea021c3e614ff7b423da60025bd0d6a91eea74",
+      "Reasons": [
+        "legacy_counter_pair_to_idempotent_bridge"
+      ],
+      "ChangedSourceFiles": [
+        {
+          "path": "flashswf/arts/new/阿特拉斯素材.fla",
+          "sha256": "bed197d3df8166ec8be8359e2dea021c3e614ff7b423da60025bd0d6a91eea74"
+        }
+      ],
+      "SourceEntryTracked": true,
+      "NativePublished": true
+    },
+    {
+      "Author": "flashswf/arts/new/魔神菲尼克斯.fla",
+      "Target": "flashswf/arts/new/魔神菲尼克斯.fla",
+      "VerifySwf": "flashswf/arts/new/魔神菲尼克斯.swf",
+      "PublishSettings": "flashswf/arts/new/魔神菲尼克斯.fla!PublishSettings.xml",
+      "flashFileName": "魔神菲尼克斯.swf",
+      "profile_sha256": "7c1ee6ba396cf96facc9eac02940571da1fc6f584bf78dcfa77e7022553201d6",
+      "archive_sha256": "710e9a204df80066285eb1a6cf3d01c232b056229df32d78376525370aab12be",
+      "Reasons": [
+        "legacy_counter_pair_to_idempotent_bridge"
+      ],
+      "ChangedSourceFiles": [
+        {
+          "path": "flashswf/arts/new/魔神菲尼克斯.fla",
+          "sha256": "710e9a204df80066285eb1a6cf3d01c232b056229df32d78376525370aab12be"
+        }
+      ],
+      "SourceEntryTracked": true,
+      "NativePublished": true
+    },
+    {
+      "Author": "flashswf/arts/new/魔神锡蒙利.fla",
+      "Target": "flashswf/arts/new/魔神锡蒙利.fla",
+      "VerifySwf": "flashswf/arts/new/魔神锡蒙利.swf",
+      "PublishSettings": "flashswf/arts/new/魔神锡蒙利.fla!PublishSettings.xml",
+      "flashFileName": "魔神锡蒙利.swf",
+      "profile_sha256": "39e7e73a7b889b9a97fa4c131dca8749228c566c31d615f296a056beea901f3e",
+      "archive_sha256": "787fa92e86cddb82e4e5dbdb2cfaa09db6a1bfa42155ce4ea442473fb17e73e4",
+      "Reasons": [
+        "legacy_counter_pair_to_idempotent_bridge"
+      ],
+      "ChangedSourceFiles": [
+        {
+          "path": "flashswf/arts/new/魔神锡蒙利.fla",
+          "sha256": "787fa92e86cddb82e4e5dbdb2cfaa09db6a1bfa42155ce4ea442473fb17e73e4"
+        }
+      ],
+      "SourceEntryTracked": true,
+      "NativePublished": true
+    },
+    {
+      "Author": "flashswf/arts/new/魔神阿蒙",
+      "Target": "flashswf/arts/new/魔神阿蒙/魔神阿蒙.xfl",
+      "VerifySwf": "flashswf/arts/new/魔神阿蒙.swf",
+      "PublishSettings": "flashswf/arts/new/魔神阿蒙/PublishSettings.xml",
+      "flashFileName": "魔神阿蒙.swf",
+      "profile_sha256": "9958fea773be6fc9f0949b174a1840b4d58f7046dcf96c3191660c0d6f464e7b",
+      "archive_sha256": null,
+      "Reasons": [
+        "legacy_counter_pair_to_idempotent_bridge"
+      ],
+      "ChangedSourceFiles": [
+        {
+          "path": "flashswf/arts/new/魔神阿蒙/LIBRARY/阿蒙/二阶段/Symbol 425.xml",
+          "sha256": "a7a64ca86bbe781b5039840b18f859cddaa0d207c1c7f99c079d301fe9b44ac8"
+        },
+        {
+          "path": "flashswf/arts/new/魔神阿蒙/LIBRARY/眷属单刀/Symbol 1036.xml",
+          "sha256": "c4f6bf772d75b092b20cdea06231ade68ddca998d6116f9198aef65e3a41a9df"
+        },
+        {
+          "path": "flashswf/arts/new/魔神阿蒙/LIBRARY/眷属单刀/Symbol 978.xml",
+          "sha256": "0d4968b05b19b9486f601b31f633117d08bc42077abc164dfaefdfa21391e60a"
+        },
+        {
+          "path": "flashswf/arts/new/魔神阿蒙/LIBRARY/眷属双刀/Symbol 922.xml",
+          "sha256": "5003aa0431942633e8e1fa1d4c9ccafe72d042c1cddb6ac1ab1d5920a755fd58"
+        },
+        {
+          "path": "flashswf/arts/new/魔神阿蒙/LIBRARY/眷属双刀/Symbol 956.xml",
+          "sha256": "d1c823aa08f15232e39865942c6a1f4e9c0066ea03b66701d4e66ced1c2a0b56"
+        }
+      ],
+      "SourceEntryTracked": true,
+      "NativePublished": true
+    },
+    {
+      "Author": "flashswf/arts/new/鳄嘴兽人.fla",
+      "Target": "flashswf/arts/new/鳄嘴兽人.fla",
+      "VerifySwf": "flashswf/arts/new/鳄嘴兽人.swf",
+      "PublishSettings": "flashswf/arts/new/鳄嘴兽人.fla!PublishSettings.xml",
+      "flashFileName": "鳄嘴兽人.swf",
+      "profile_sha256": "19f86158d9c464fee9e540f3ea4543436576efa9718622c036348d28512e902b",
+      "archive_sha256": "5dd69a35e92d8dfb2edd2304f70f9c5384973c99e7b4de9e97e9059ba74122e1",
+      "Reasons": [
+        "legacy_counter_pair_to_idempotent_bridge"
+      ],
+      "ChangedSourceFiles": [
+        {
+          "path": "flashswf/arts/new/鳄嘴兽人.fla",
+          "sha256": "5dd69a35e92d8dfb2edd2304f70f9c5384973c99e7b4de9e97e9059ba74122e1"
+        }
+      ],
+      "SourceEntryTracked": true,
+      "NativePublished": true
+    },
+    {
+      "Author": "flashswf/arts/things3",
+      "Target": "flashswf/arts/things3/things3.xfl",
+      "VerifySwf": "flashswf/arts/things3.swf",
+      "PublishSettings": "flashswf/arts/things3/PublishSettings.xml",
+      "flashFileName": "things3.swf",
+      "profile_sha256": "c779f296fe46a78e3c5201ad2c8a0d5aa0927c7baaf09d95580a3be5a67e5ab5",
+      "archive_sha256": null,
+      "Reasons": [
+        "legacy_counter_pair_to_idempotent_bridge"
+      ],
+      "ChangedSourceFiles": [
+        {
+          "path": "flashswf/arts/things3/LIBRARY/素材/Symbol 824.xml",
+          "sha256": "855fdf80a5d0faa52a08e3cd068254c1e4547deb9d86ee1757ea8a110b882922"
+        },
+        {
+          "path": "flashswf/arts/things3/LIBRARY/素材/Symbol 873.xml",
+          "sha256": "c1df397ddb1a6972fd36d1ff863de1728f5e9f34e50cdd685d39c7dbbe7cc7be"
+        }
+      ],
+      "SourceEntryTracked": true,
+      "NativePublished": true
+    },
+    {
+      "Author": "flashswf/arts/things4",
+      "Target": "flashswf/arts/things4/things4.xfl",
+      "VerifySwf": "flashswf/arts/things4.swf",
+      "PublishSettings": "flashswf/arts/things4/PublishSettings.xml",
+      "flashFileName": "things4.swf",
+      "profile_sha256": "87cb90bfd673b38c2d3254c2e301f2ed1b5d20e240ebeb1f9dc01fd3fadde199",
+      "archive_sha256": null,
+      "Reasons": [
+        "legacy_counter_pair_to_idempotent_bridge",
+        "noCount_identity_replacement_retirement"
+      ],
+      "ChangedSourceFiles": [
+        {
+          "path": "flashswf/arts/things4/LIBRARY/Symbol 174.xml",
+          "sha256": "cabeddf864a5b02fed5798933c1af1d71c52cd7e755b0712bb52d21135cd21cf"
+        },
+        {
+          "path": "flashswf/arts/things4/LIBRARY/Symbol 240.xml",
+          "sha256": "fff08568dcce3cc2156bed81c5c19c9dfe770ea7a2ea24d75e3f0d8064229a04"
+        },
+        {
+          "path": "flashswf/arts/things4/LIBRARY/Symbol 425.xml",
+          "sha256": "9b3cedcd098efe5accf2105082ddf102cf853b5ce989c27234ee7180ccd64091"
+        },
+        {
+          "path": "flashswf/arts/things4/LIBRARY/Symbol 465.xml",
+          "sha256": "df87781d078543a6b6b03b8b055cb6963a4c53c8301b48945de3859990a7d355"
+        },
+        {
+          "path": "flashswf/arts/things4/LIBRARY/Symbol 487.xml",
+          "sha256": "b331533b6c186267d11996648fb7339e1b3e31a26c2682b89c2a75cf703ec4fe"
+        },
+        {
+          "path": "flashswf/arts/things4/LIBRARY/Symbol 622.xml",
+          "sha256": "15d615cd37174b7764a6599f586f736280678e3021d5ca047724167f0b1ec2d0"
+        },
+        {
+          "path": "flashswf/arts/things4/LIBRARY/Symbol 769.xml",
+          "sha256": "664683d2bc133b6e022ab388cfc23c3bdb598d3568088a66c548aac0485ddd81"
+        },
+        {
+          "path": "flashswf/arts/things4/LIBRARY/个人编辑单位/浮士德的一堆相关或是不相关/Symbol 549.xml",
+          "sha256": "0c47c7dc41a8970d2c88de031e62eae515267932e84352b57095c06d53aab2f7"
+        },
+        {
+          "path": "flashswf/arts/things4/LIBRARY/个人编辑单位/浮士德的一堆相关或是不相关/Symbol 597.xml",
+          "sha256": "e186d8fbccac9f8f9f17b5b4a538f6c1f13411802319c15903fd570c683c61d2"
+        }
+      ],
+      "SourceEntryTracked": true,
+      "NativePublished": true
+    },
+    {
+      "Author": "flashswf/arts/things5",
+      "Target": "flashswf/arts/things5/things5.xfl",
+      "VerifySwf": "flashswf/arts/things5.swf",
+      "PublishSettings": "flashswf/arts/things5/PublishSettings.xml",
+      "flashFileName": "things5.swf",
+      "profile_sha256": "990b5fc2f4c9fb391e28f340a7aac775932d6aed7c8341dc69baa3463c259aee",
+      "archive_sha256": null,
+      "Reasons": [
+        "noCount_identity_replacement_retirement"
+      ],
+      "ChangedSourceFiles": [
+        {
+          "path": "flashswf/arts/things5/LIBRARY/Symbol 2151.xml",
+          "sha256": "4fe7b2451a8db9c8fbf0fd1c28e4b1006666ca8ac1434c9ae979a59768ca8a20"
+        },
+        {
+          "path": "flashswf/arts/things5/LIBRARY/Symbol 687.xml",
+          "sha256": "8c4c2159bcfe7a07f132990d78211abf588006e02f066fa9af2c4c3df8a64c9e"
+        }
+      ],
+      "SourceEntryTracked": true,
+      "NativePublished": true
+    },
+    {
+      "Author": "flashswf/arts/things6.fla",
+      "Target": "flashswf/arts/things6.fla",
+      "VerifySwf": "flashswf/arts/things6.swf",
+      "PublishSettings": "flashswf/arts/things6.fla!PublishSettings.xml",
+      "flashFileName": "things6.swf",
+      "profile_sha256": "fe92519b8b789fcc47d467ce32eed0ca7e4d1927a0805f25efd3a9ffed50db56",
+      "archive_sha256": "178f39e8d94ebbde918c09c36c6e7205ed9403a399a43b9c88b8297cdcc0e4c2",
+      "Reasons": [
+        "legacy_counter_pair_to_idempotent_bridge"
+      ],
+      "ChangedSourceFiles": [
+        {
+          "path": "flashswf/arts/things6.fla",
+          "sha256": "178f39e8d94ebbde918c09c36c6e7205ed9403a399a43b9c88b8297cdcc0e4c2"
+        }
+      ],
+      "SourceEntryTracked": true,
+      "NativePublished": true
+    },
+    {
+      "Author": "flashswf/arts/things7.fla",
+      "Target": "flashswf/arts/things7.fla",
+      "VerifySwf": "flashswf/arts/things7.swf",
+      "PublishSettings": "flashswf/arts/things7.fla!PublishSettings.xml",
+      "flashFileName": "things7.swf",
+      "profile_sha256": "14912da591af090ee18866ec7a4f1430fe3af4a16db5af2f7602f001c0fdce5c",
+      "archive_sha256": "eaf7793c6e35a71764b572c968f8dab18523cd4d7042328f035bde2480b39d56",
+      "Reasons": [
+        "legacy_counter_pair_to_idempotent_bridge"
+      ],
+      "ChangedSourceFiles": [
+        {
+          "path": "flashswf/arts/things7.fla",
+          "sha256": "eaf7793c6e35a71764b572c968f8dab18523cd4d7042328f035bde2480b39d56"
+        }
+      ],
+      "SourceEntryTracked": true,
+      "NativePublished": true
+    }
+  ]
+}

@@ -17,6 +17,22 @@ namespace CF7Launcher.Save
         private static readonly Regex Hex=new("\\A[0-9a-f]{64}\\z",RegexOptions.CultureInvariant);
         internal static bool IsOpaque(string value)=>value!=null && Opaque.IsMatch(value);
         internal static bool IsDigest(string value)=>value!=null && Hex.IsMatch(value);
+        // Live writers must agree on the entire current projection. Legacy 14-field cold
+        // receipts continue through TryEncode below, retaining their original bytes.
+        internal static bool SupportsLiveProtocol(JObject payload)
+        {
+            if(payload?["settingsProtocolVersions"] is not JArray versions || versions.Count is <1 or >4
+                || !Integer(payload["settingsCanonicalSchema"],SettingsCanonicalSchema.CanonicalSchema,SettingsCanonicalSchema.CanonicalSchema,false,out _)
+                || !Integer(payload["settingsReceiptSchema"],SettingsCanonicalSchema.ReceiptSchema,SettingsCanonicalSchema.ReceiptSchema,false,out _)
+                || !Integer(payload["settingsDigestSchema"],SettingsCanonicalSchema.DigestSchema,SettingsCanonicalSchema.DigestSchema,false,out _)
+                || !Integer(payload["settingsKeySchema"],SettingsCanonicalSchema.KeySchema,SettingsCanonicalSchema.KeySchema,false,out _)
+                || payload["settingsContractFingerprint"]?.Type!=JTokenType.String
+                || (string)payload["settingsContractFingerprint"]!=SettingsCanonicalSchema.ContractFingerprint)return false;
+            var seen=new HashSet<long>();
+            foreach(var version in versions)
+                if(!Integer(version,1,SettingsCanonicalSchema.Protocol,false,out long parsed) || !seen.Add(parsed))return false;
+            return seen.Contains(SettingsCanonicalSchema.Protocol);
+        }
         internal static string Digest(string canonical)=>Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(canonical))).ToLowerInvariant();
         internal static bool Integer(JToken value,long minimum,long maximum,bool rawAmf,out long number)
         {
@@ -39,9 +55,11 @@ namespace CF7Launcher.Save
         {
             canonical=null;
             try {
-                if(settings==null || settings.Count!=14 || keys==null || keys.Count!=36)return false;
-                var values=new long[14];
-                for(int i=0;i<14;i++) {
+                if(settings==null || (settings.Count!=14 && settings.Count!=15) || keys==null || keys.Count!=36)return false;
+                // Legacy cold receipts retain their exact v1 bytes; only the explicit extension uses v2.
+                int count=settings.Count;
+                var values=new long[count];
+                for(int i=0;i<count;i++) {
                     var value=settings[SettingsCanonicalSchema.Settings[i]];
                     if(SettingsCanonicalSchema.BooleanIndexes.Contains(i)) {
                         if(value?.Type!=JTokenType.Boolean)return false;
@@ -53,14 +71,14 @@ namespace CF7Launcher.Save
                         long tenths=(long)Math.Round(zoom*10);
                         if(zoom!=tenths/10.0)return false;
                         values[i]=tenths;
-                    } else if(i==13) {
+                    } else if(i==13 || i==14) {
                         if(value?.Type!=JTokenType.String)return false;
-                        int mode=Array.IndexOf(SettingsCanonicalSchema.PlayModes,value.Value<string>());
+                        int mode=Array.IndexOf(i==13 ? SettingsCanonicalSchema.PlayModes : SettingsCanonicalSchema.LevelUpPolicies,value.Value<string>());
                         if(mode<0)return false; values[i]=mode;
                     } else if(!Integer(value,i==10 ? 1 : 0,i is 0 or 1 ? 100 : i==10 ? 2 : 1,rawAmf,out values[i]))return false;
                 }
-                var builder=new StringBuilder("cf7.settings.payload.v1");
-                for(int i=0;i<14;i++)builder.Append("|s").Append(i).Append('=').Append(values[i].ToString(CultureInfo.InvariantCulture));
+                var builder=new StringBuilder(count==14 ? "cf7.settings.payload.v1" : "cf7.settings.payload.v2");
+                for(int i=0;i<count;i++)builder.Append("|s").Append(i).Append('=').Append(values[i].ToString(CultureInfo.InvariantCulture));
                 var seen=new HashSet<long>();
                 for(int i=0;i<36;i++) {
                     var row=keys[i] as JObject;

@@ -171,6 +171,7 @@ internal sealed partial class SessionInputAuthority : ITextInputAuthority, IUiPo
             Revoke("disconnect");
             _bind=_cancelControl=_reply=_doorCapability=null; _data.Clear(); _edgeTail=null; _text=null; _lastExit=null;
             ClearWorldPointerCancel();
+            ClearWorldAim();
             _requested=true;
             // Only this socket participant was definitely torn down.
             if(_pending is {} ticket && ticket.Connection==generation)Acknowledge(ticket,InputParticipant.AS2);
@@ -446,6 +447,7 @@ internal sealed partial class SessionInputAuthority : ITextInputAuthority, IUiPo
                 GrantIfReady();return true;
             }
             if(!_bound)return false;
+            if (f[1] == "WorldAimRequest") return ReceiveWorldAimRequest(f);
             if (f[1] == "WorldPointerCancelled") return AcknowledgeWorldPointerCancel(f);
             if(f[1]=="Latch")
             {
@@ -495,6 +497,7 @@ internal sealed partial class SessionInputAuthority : ITextInputAuthority, IUiPo
             if(_cancelControl is {} cancel){_cancelControl=null;item=cancel;return true;}
             if(_worldCancelControl is {} worldCancel){_worldCancelControl=null;item=worldCancel;return true;}
             if(_reply is {} reply){_reply=null;item=reply;return true;}
+            if(_worldAimOutput is {} aim){_worldAimOutput=null;item=aim;return true;}
             if(!controlOnly && _data.TryDequeue(out var data)) {
                 if(ReferenceEquals(_edgeTail,data))_edgeTail=null;
                 item=data.Record;return true;

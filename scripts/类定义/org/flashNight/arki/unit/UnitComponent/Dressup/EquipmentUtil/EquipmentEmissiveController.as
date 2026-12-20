@@ -23,7 +23,7 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.EquipmentEmis
         if (group == "gun" && ref.装备类型 != "长枪" && ref.装备类型 != "手枪" && ref.装备类型 != "手枪2") return false;
         var adapter:String = param.adapter == undefined ? "static" : String(param.adapter);
         if (adapter != "static" && adapter != "blood" && adapter != "vocalist" && adapter != "libra"
-            && adapter != "inductor" && adapter != "lion" && adapter != "capricorn") return false;
+            && adapter != "inductor" && adapter != "lion" && adapter != "capricorn" && adapter != "greatsword") return false;
         if (group != "blade" && adapter != "static") return false;
         var bindParam:Object = param.group == group ? param : {
             group:group,
@@ -80,6 +80,12 @@ class org.flashNight.arki.unit.UnitComponent.Dressup.EquipmentUtil.EquipmentEmis
                 color = state.过载值 >= state.过载阈值 ? 16736336 : 7331583;
             } else if (adapter == "lion") strength = state.draw === true ? 1 : 0;
             else if (adapter == "capricorn") strength = state.draw > 0 ? 1 : 0;
+            else if (adapter == "greatsword") {
+                var gsStrength:Number = Number(state.emissiveStrength);
+                strength = isFinite(gsStrength) && gsStrength > 0 ? (gsStrength > 1 ? 1 : gsStrength) : 0;
+                var gsColor:Number = Number(state.emissiveColor);
+                if (isFinite(gsColor) && gsColor >= 0 && gsColor <= 0xFFFFFF) color = gsColor;
+            }
         }
         if (!(strength > 0) || !isFinite(strength)) { EquipmentLightBridge.hide(ref); releaseWeapon(ref); return; }
         var weapon:MovieClip = ref.自机[ref.装备类型 + "_引用"];

@@ -23,17 +23,41 @@
                 </WaveInformation>
                 <EnemyGroup>
                     <Enemy id="0">
-                        <Type>联合军.Andy.挑战敌</Type>
                         <Interval>300</Interval>
                         <Quantity>1</Quantity>
                         <Level>70</Level>
                         <SpawnIndex>right</SpawnIndex>
                         <DifficultyMax>简单</DifficultyMax>
+                        <spritename>主角-男</spritename>
+                        <Name>Andy</Name>
+                        <IsHostile>true</IsHostile>
+                        <Height>185</Height>
+                        <NPC>false</NPC>
+                        <PrimaryWeapon>M4A1改</PrimaryWeapon>
+                        <SecondaryWeapon>Mp5 pdw</SecondaryWeapon>
+                        <SecondaryWeapon2>Mp5 pdw</SecondaryWeapon2>
+                        <MeleeWeapon>镜之虎彻</MeleeWeapon>
+                        <Grenade />
+                        <FaceType>男变装-基本脸型</FaceType>
+                        <HairStyle />
+                        <HeadEquipment>Andy领子-NPC</HeadEquipment>
+                        <BodyArmor>Andy上装-NPC</BodyArmor>
+                        <LegArmor>Andy下装-NPC</LegArmor>
+                        <HandGear>牛皮手套</HandGear>
+                        <FootGear>黑色板鞋</FootGear>
+                        <NeckGear>东区最强战士项链</NeckGear>
+                        <Gender>男</Gender>
                         <Parameters>
                             <focusHudRole>boss</focusHudRole>
                             <focusHudLabel>Andy Law</focusHudLabel>
                             <掉落物>
-                                <名字>绝地武士佩剑</名字>
+                                <名字>M4A1改</名字>
+                                <概率>100</概率>
+                                <最小数量>1</最小数量>
+                                <最大数量>1</最大数量>
+                            </掉落物>
+                            <掉落物>
+                                <名字>镜之虎彻</名字>
                                 <概率>100</概率>
                                 <最小数量>1</最小数量>
                                 <最大数量>1</最大数量>
@@ -46,7 +70,7 @@
                         <Quantity>1</Quantity>
                         <Level>70</Level>
                         <SpawnIndex>right</SpawnIndex>
-                        <DifficultyMin>修罗</DifficultyMin>
+                        <DifficultyMin>地狱</DifficultyMin>
                         <Parameters>
                             <focusHudRole>boss</focusHudRole>
                             <focusHudLabel>拼命之王</focusHudLabel>

@@ -1,0 +1,1545 @@
+{
+  "schema": "cfn464-spatial-audit-summary.v1",
+  "baseline": {
+    "summary": {
+      "xml_files": 241,
+      "game_stage_xml_files": 221,
+      "authored_xml_enemy_entries": 8278,
+      "resolved_spatial_rows": 11555,
+      "xml_substages": 1013,
+      "substage_scenarios": 1113,
+      "active_book_definitions": 5,
+      "front_entries": 33,
+      "front_xml_files": 11,
+      "book_front_entries": 0,
+      "risk_records": {
+        "dynamic_visible_or_near": 6619,
+        "legacy_front": 33,
+        "unexplained_fixed_or_point": 1146,
+        "boundary_ring": 332,
+        "beyond_ring": 5,
+        "start_fixed_visible": 207,
+        "inside_collision_polygon": 140,
+        "wave_dialogue_fixed_visible": 15
+      },
+      "high_findings": 385,
+      "new_high_findings": 0,
+      "active_bypasses": 23,
+      "bypass_categories": {
+        "cheat": 4,
+        "mercenary": 4,
+        "calibration": 1,
+        "performance": 1,
+        "summon": 3,
+        "combat-enemy": 5,
+        "transform": 3,
+        "protagonist": 2
+      },
+      "cf6": {
+        "cf6-sting": {
+          "maps": 21,
+          "map_ids": [
+            "A01",
+            "A02",
+            "A03",
+            "A04",
+            "A05",
+            "A06",
+            "A07",
+            "A08",
+            "A09",
+            "A10",
+            "A11",
+            "A12",
+            "A13",
+            "A14",
+            "A15",
+            "A16",
+            "A17",
+            "A18",
+            "A19",
+            "A20",
+            "TUTORIAL"
+          ],
+          "records": 428,
+          "fixed_slots": 0,
+          "fixed_slot_identities": 0,
+          "fixed_slot_parent_spawn_indices": {},
+          "geometry_probe_zones": {
+            "inside_walk": 1399,
+            "boundary_ring": 1
+          },
+          "fixed_coordinates_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "cf6-type61": {
+          "maps": 21,
+          "map_ids": [
+            "A01",
+            "A02",
+            "A03",
+            "A04",
+            "A05",
+            "A06",
+            "A07",
+            "A08",
+            "A09",
+            "A10",
+            "A11",
+            "A12",
+            "A13",
+            "A14",
+            "A15",
+            "A16",
+            "A17",
+            "A18",
+            "A19",
+            "A20",
+            "TUTORIAL"
+          ],
+          "records": 569,
+          "fixed_slots": 158,
+          "fixed_slot_identities": 158,
+          "fixed_slot_parent_spawn_indices": {
+            "0": 38,
+            "1": 62,
+            "left": 2,
+            "right": 1,
+            "2": 43,
+            "-1": 5,
+            "3": 7
+          },
+          "geometry_probe_zones": {
+            "inside_walk": 1162,
+            "boundary_ring": 1
+          },
+          "fixed_coordinates_sha256": "94495623e1dcc2dd5436cb9d8e1c68c0edb4535461c81b637980322b0abd7a61"
+        }
+      },
+      "errors": [],
+      "boundary": "Static alternatives and finite coordinate probes; no Flash/CS6 execution; quotas/scenarios never summed as alive peaks."
+    },
+    "context": {
+      "schema": "spawn-visibility-audit.v1",
+      "input_manifest_sha256": "23255501e54a2ef916943738bb4c6d08c2f011c45d62a20d3a45993a48205fcb",
+      "input_root": "/workspace/scratch/3e8b105f2a1b/repo",
+      "input_commit": "090146ec153209ebb09f4f8e026ba5a710e90b82",
+      "input_tree": "879e636c748d3802fc55ea0617b6f785e0c62f7f",
+      "input_mode": "frozen-git-tree",
+      "baseline_reference_commit": "090146ec153209ebb09f4f8e026ba5a710e90b82",
+      "baseline_reference_tree": "879e636c748d3802fc55ea0617b6f785e0c62f7f",
+      "exceptions_sha256": "92d53db9903795e70eda6ec9b710c5f3c5ba2ddcccb0fdea034a43a3f6e6f77d",
+      "exceptions_mode": "working-tree-governance (also when auditing a frozen input revision)",
+      "audit_tool_sha256": "e7ae9f058fe99d5612ab38eb8a194cae9d79ebd6fc5038dcece51fb4d6bfdb5d",
+      "executed_helpers": [
+        {
+          "file": "tools/validate-stage-ally-capacity.py",
+          "sha256": "d9a601bb0746a5c062df99ef73d1de85a50f2998e0d30fbe5377a26798a1d9f0"
+        },
+        {
+          "file": "tools/cf6-roguelike-content/placement-review/source-boundary-check.py",
+          "sha256": "9eebaa8b66103cf983b4fced35c7f69b1dcf17fe931fea3cb067581a702d4b38"
+        },
+        {
+          "file": "tools/unit_registry.py",
+          "sha256": "13a90a0d0dfc9f1792e6aa9bc428dbe25d4c151a1224889fd1f0bef2d7c09b53"
+        }
+      ],
+      "executed_helpers_mode": "current audit checkout code; input_manifest helper entries are historical input bytes when --revision is used",
+      "viewport_model": "HorizontalScroller.composeFrame initial snap; 1024/1366 x576, scales1/.85/1.25, both facings; Stage.height-64",
+      "gate": "new or spatially changed high findings; baseline exceptions do not certify runtime correctness"
+    },
+    "input_manifest": [
+      {
+        "file": "data/arena/meta_teams.json",
+        "sha256": "ef48857fe45115f736d2b34c7a48bd3e014c379de54cde8aebd27acdcef25e7a"
+      },
+      {
+        "file": "data/environment/stage_environment.xml",
+        "sha256": "108378c5fae2e891210a6b6dfa7b872bd05ac2d9241445d67de7e8dd65c86c02"
+      },
+      {
+        "file": "data/stages/books/cf6-sting.json",
+        "sha256": "c4fc862f60f82ed3bb32a1de6f8528cc77d8e80b52cea4100e8f97b57cd7eba8"
+      },
+      {
+        "file": "data/stages/books/cf6-sting.runtime.json",
+        "sha256": "50a726e099c15a4e5b7bede59b79bc0fbf9f990c82a214af472f823139f118bf"
+      },
+      {
+        "file": "data/stages/books/cf6-type61.json",
+        "sha256": "f3209b61c335f3c17e2f4a3cb87dd34f3b446a753a88cfa568d636110ad60419"
+      },
+      {
+        "file": "data/stages/books/cf6-type61.runtime.json",
+        "sha256": "01e66b69d92393a6f57bc7182be800ec06b9754f09c0b77f2f3749a6fbd92280"
+      },
+      {
+        "file": "data/stages/books/lee-trial.json",
+        "sha256": "cc9f0fa3bab099959c42c70c167468e946f3c0f2db352b35c2f16aaa559f30d4"
+      },
+      {
+        "file": "data/stages/books/repair-campus.runtime.json",
+        "sha256": "4d80ac687071c8746ab355c6aefa8813cc5182115bf675faef000f294a28fa07"
+      },
+      {
+        "file": "data/stages/books/wasteland-recruit.json",
+        "sha256": "0ef132d79d50868e8dfc73910529d03282362b0b3ce481d0dd67cebfe35d3300"
+      },
+      {
+        "file": "data/stages/entry-policies.xml",
+        "sha256": "1923f86738b80c995cb6824a6dec7a9245fb3bc740a0245845cd66584dd6e3d8"
+      },
+      {
+        "file": "data/stages/list.xml",
+        "sha256": "903788dffafd079a45c432897cb92b81c2eccc7afeec90342f5f51eec641e4ee"
+      },
+      {
+        "file": "data/stages/loading_data.xml",
+        "sha256": "259f8410ea7eec10b29c1ce4b31d65bd9da4590662c6d01f92c8fbc69ff6597d"
+      },
+      {
+        "file": "data/stages/亡灵沙漠/__list__.xml",
+        "sha256": "0a146d9f8395396fdbec36b204693c555f02d2754bbb1aed0181425cf9d04a5b"
+      },
+      {
+        "file": "data/stages/亡灵沙漠/一级防线.xml",
+        "sha256": "db1b9210be6e1e141c08a25f5ba85ab00f0baf5b7b71c66b76cfac207b633c7b"
+      },
+      {
+        "file": "data/stages/亡灵沙漠/三级防线.xml",
+        "sha256": "9ae2847163da4c0d37146c0674bc4aebe56f2aa50198a1d305f5a81515947b9a"
+      },
+      {
+        "file": "data/stages/亡灵沙漠/二级防线.xml",
+        "sha256": "e0d1de2bf53804b16c99bdc31720b6214b438f25fbbb3462f801880486eb1705"
+      },
+      {
+        "file": "data/stages/亡灵沙漠/军队据点.xml",
+        "sha256": "0d0a020e87a2840179dadf1070532fbbea404966a867190c434bdf1c5cf09241"
+      },
+      {
+        "file": "data/stages/亡灵沙漠/哨兵据点.xml",
+        "sha256": "457387bba640a1d5954aaaeab69cf2a0dc3b73b147b6476590df79a7f57f3495"
+      },
+      {
+        "file": "data/stages/亡灵沙漠/山洞入口.xml",
+        "sha256": "81cefe3eb25e7735e11bea5b7b623bfe05659564f2a3eb7656947fbd3e2e20dc"
+      },
+      {
+        "file": "data/stages/亡灵沙漠/指挥营地.xml",
+        "sha256": "d8b5d89da23505c6d3d748a844d5234b1a19d130c33623d302ce885bb4c0f45a"
+      },
+      {
+        "file": "data/stages/亡灵沙漠/补给仓库.xml",
+        "sha256": "a65ed24ef1c032f120e54610dd64c0909b291e81f514cd9aa67f7e886b50d676"
+      },
+      {
+        "file": "data/stages/副本任务/92式装甲副本.xml",
+        "sha256": "32bde920aee797e724a48cc7533d8349f6bceb06c9e2d7a01e2249c0d18f93d1"
+      },
+      {
+        "file": "data/stages/副本任务/AVP.xml",
+        "sha256": "d2e77eff28a666087bb5a19c1c5acb2317f7e48b4fec272826a811e0186b7cb2"
+      },
+      {
+        "file": "data/stages/副本任务/__list__.xml",
+        "sha256": "daa9e5fa0d620537c6156ca9d5ac56fd1c134f2246feaf29a77152a75e596e70"
+      },
+      {
+        "file": "data/stages/副本任务/与Tomboy切磋.xml",
+        "sha256": "131e4123eed43cf8525bd3bd77055838f735407a2e61b6d76293fed78ef7d3ac"
+      },
+      {
+        "file": "data/stages/副本任务/与体育老师切磋.xml",
+        "sha256": "0f2c137efebfc343370ed26e3f6111f11976930909580fecea2e41999f317c92"
+      },
+      {
+        "file": "data/stages/副本任务/中秋国庆副本.xml",
+        "sha256": "b562c59d1b326f342a5cd1a2970d2903a9fb95025d1042ff61d2c8d82994c538"
+      },
+      {
+        "file": "data/stages/副本任务/二战亡灵.xml",
+        "sha256": "1e5012801e4b67e18af5231cceff8be5d97c7eeabb64fe77567dbfda23d3a00b"
+      },
+      {
+        "file": "data/stages/副本任务/僵尸逆袭.xml",
+        "sha256": "50bf125cfd1b706c102db61fff874a414822e361e4e4e2f03fad343a085e7d08"
+      },
+      {
+        "file": "data/stages/副本任务/军阀四方大战役（Slice 6 验收候选）.xml",
+        "sha256": "b7710d5092f4ef0b1082bef4fe3790c0f158502c2328bddc580bed41ad467212"
+      },
+      {
+        "file": "data/stages/副本任务/军阀战术演习.xml",
+        "sha256": "f6fdb8747896d8d3f6b658433ef26bf959eada6b00bc43cc60125662df6b5bd5"
+      },
+      {
+        "file": "data/stages/副本任务/制霸黑铁会.xml",
+        "sha256": "03e7c480d36baf4fc2ae3eb2f880286aa5c19c405c79215340694e19f766b3d6"
+      },
+      {
+        "file": "data/stages/副本任务/剑圣的叹息.xml",
+        "sha256": "20299ad3bb3b3be6a909dd4895d2eef081df89015955e1c77e1c855fca0594c3"
+      },
+      {
+        "file": "data/stages/副本任务/双魔神超神级.xml",
+        "sha256": "3535c103296bd7f51ee0cb3f9c5d62e539c866141c8e6996f01776c00d9156fc"
+      },
+      {
+        "file": "data/stages/副本任务/双魔神超越神级.xml",
+        "sha256": "3536071a54e203c6abe6e02f348948e8e58a2370cdc2e63d9d971114ab6354d9"
+      },
+      {
+        "file": "data/stages/副本任务/古战场.xml",
+        "sha256": "4ebd0cd97c5608bc49a23b5b45efcbbf516df0ae0cce9d47ce748334b67372ba"
+      },
+      {
+        "file": "data/stages/副本任务/圣诞副本.xml",
+        "sha256": "aa3f7b03cac8338ede565de73662bfcd8a2bfca8636507ecd0d4a3bb602306d6"
+      },
+      {
+        "file": "data/stages/副本任务/堕落城的骚动.xml",
+        "sha256": "d68d52428b91e7223db3d7238b0986f1b7ad2c869e19b27b20baca68f8d96aed"
+      },
+      {
+        "file": "data/stages/副本任务/夺取材料.xml",
+        "sha256": "9c76a84b9e7773bdec3d08d5b2b1ce0df42d034b220adbce3f40cd08646d09c0"
+      },
+      {
+        "file": "data/stages/副本任务/密林中央.xml",
+        "sha256": "f3b0befb85dab39f5b1549a2c713e1e8f246d504690583c7886cd130c6da6ab4"
+      },
+      {
+        "file": "data/stages/副本任务/密林深处.xml",
+        "sha256": "db47756d02d384badd1a3d7b6394fe7485488eb1b924cf039a6a256943704704"
+      },
+      {
+        "file": "data/stages/副本任务/总备处站清理.xml",
+        "sha256": "325eeec66fd3d7fce71dd73af02a56850994f259c8f5a4920bc0e313ec8247d9"
+      },
+      {
+        "file": "data/stages/副本任务/挑战Andylaw.xml",
+        "sha256": "e106a2e07e868ece377117824a558ae58272d21d2a525066e06b7a45fdd334de"
+      },
+      {
+        "file": "data/stages/副本任务/挑战BPK.xml",
+        "sha256": "6a99b8eb5e735bd63a6740e2f260dd639458902c37d19b4053b7710d65917382"
+      },
+      {
+        "file": "data/stages/副本任务/挑战Blue.xml",
+        "sha256": "83682962d422322ad88b4cfcb8a2012c90ce9348dfbdafbdbf01e601337356ca"
+      },
+      {
+        "file": "data/stages/副本任务/挑战Itinerant.xml",
+        "sha256": "88dc3d232c059e00ba43b3f2a1fbbcf2d392081f7a4b6f16e1c64859855bd7bc"
+      },
+      {
+        "file": "data/stages/副本任务/挑战gazer.xml",
+        "sha256": "9f3ef09e55f3266e4c04151f739d42706993483451090ec3d36fa23701312bf3"
+      },
+      {
+        "file": "data/stages/副本任务/挑战surveyor.xml",
+        "sha256": "285bbf9c6c07ccf2ce923dfdd6db822bb64acb14399764b8196cd5e9c4b82e5a"
+      },
+      {
+        "file": "data/stages/副本任务/挑战人修罗.xml",
+        "sha256": "9c288ae0086d41bc198718c406fb1913482c48b7f3697c775e2d4adee8139d99"
+      },
+      {
+        "file": "data/stages/副本任务/挑战战斗天才.xml",
+        "sha256": "3eaabe2f745c487707cba0e55b17d00ab265aeb835de2831857d93996d3bebff"
+      },
+      {
+        "file": "data/stages/副本任务/挑战混沌王.xml",
+        "sha256": "8c28815bda552d569604ceb8b5549664f258a6af47bbb3683ad1df91a4a03f3e"
+      },
+      {
+        "file": "data/stages/副本任务/挑战罪袋练舞室.xml",
+        "sha256": "5ec2cb40e57d15d038fd959b2c22fad74dc6a776502a10e3f6883d13a0059587"
+      },
+      {
+        "file": "data/stages/副本任务/挑战诺艾尔.xml",
+        "sha256": "23e738fa38c94ed152410235ce409d2946ebf48dd90abde58abe88d4022c630a"
+      },
+      {
+        "file": "data/stages/副本任务/挑战黑白女仆（白）.xml",
+        "sha256": "25538c09fd5377a44b715abc4da7353e917af533c12a6e5739f9c1c18d0ec3f9"
+      },
+      {
+        "file": "data/stages/副本任务/挑战黑白女仆（黑）.xml",
+        "sha256": "105d897d540fb0452dc8daa2a80e1d560cb65f721ea63868c1ea221b47d2a08f"
+      },
+      {
+        "file": "data/stages/副本任务/挑战齐天大圣.xml",
+        "sha256": "83f3e25a79f2f238385d2e0e8ba42ca5671e3cab68e0b4fa3dfbadf24b6cf73b"
+      },
+      {
+        "file": "data/stages/副本任务/搜寻诺亚前线战场补给.xml",
+        "sha256": "8c242b832eab6f774124cdf4a48f0821431b5b6f7911e7a6e3a002888cc5fa22"
+      },
+      {
+        "file": "data/stages/副本任务/新人救援.xml",
+        "sha256": "5389c015df36dfafdbbe63cb331d1ba24343e157eed475f6c177033ecbfd8fa3"
+      },
+      {
+        "file": "data/stages/副本任务/机器游荡区.xml",
+        "sha256": "a73960ad72c57901272042c52a3456513512467f294e589f65b28966d3b137a4"
+      },
+      {
+        "file": "data/stages/副本任务/环线东北站.xml",
+        "sha256": "f97d84c95e9919603ca23e49d71368c207eb5cedc1b614749143369349e3c4ac"
+      },
+      {
+        "file": "data/stages/副本任务/生存战 备份.xml",
+        "sha256": "9040a38de3ff8fcf1e8f5f55c8e100b001816b4124c803673fe12e8c41952f1c"
+      },
+      {
+        "file": "data/stages/副本任务/生存战.xml",
+        "sha256": "ea381f1719e0129bdc24abce7c448b62ecfac796dc86bc95325e21ab42ee5559"
+      },
+      {
+        "file": "data/stages/副本任务/菲尼克斯Lv10.xml",
+        "sha256": "7492d039ed785fc0986fe97ff6646a9b1a142f44c34e12dfa3c7856dde651487"
+      },
+      {
+        "file": "data/stages/副本任务/菲尼克斯Lv16.xml",
+        "sha256": "35c5e98284918b82672ba1c62e322c54ea4be7ff42a9ed1473c9cc82e1de9a2a"
+      },
+      {
+        "file": "data/stages/副本任务/调查雪女获强化石.xml",
+        "sha256": "72e60ebda484e882801c5aae875c71edc34ace55809fa5b05cb8d9f0663f0a38"
+      },
+      {
+        "file": "data/stages/副本任务/迷路忍者-获强化石.xml",
+        "sha256": "c639d46f013f9a14d5449bf156940899ac0439160a160a4c677194ac65d0a7fb"
+      },
+      {
+        "file": "data/stages/副本任务/通缉任务之尾上世莉架.xml",
+        "sha256": "442861a3323bdef413292a93956ba6e1d67682ef32a213cd67e549a430d3c77e"
+      },
+      {
+        "file": "data/stages/副本任务/通缉任务之异形.xml",
+        "sha256": "c7a520f9d89241a7442c522abed0a4889287e0bf207a76005addf36b566667aa"
+      },
+      {
+        "file": "data/stages/副本任务/通缉任务之李小龙coser.xml",
+        "sha256": "e511c75cdfe9364870826c6673c41a81b82236039a857551433b5dd4b25cd30f"
+      },
+      {
+        "file": "data/stages/副本任务/通缉任务之武士铁血.xml",
+        "sha256": "0b7aac737fcb1ffe1f0704cb3c038136f5724ec08182830bd4493c52fb3888a0"
+      },
+      {
+        "file": "data/stages/副本任务/通缉任务之浮士德兄弟.xml",
+        "sha256": "2b50c3e319db7adaa5548eb4918236fa2a30f917d733d3dbf8097b295640069e"
+      },
+      {
+        "file": "data/stages/副本任务/通缉任务之牛仔.xml",
+        "sha256": "2d9c6cdf85b5a02d878294f1ece61c901ab10de108b19448f37ef890b9569b82"
+      },
+      {
+        "file": "data/stages/副本任务/通缉任务之硬化僵尸.xml",
+        "sha256": "de146b2c4d48f73b60b61b336740db971d025c062c1155b532b77653fe005642"
+      },
+      {
+        "file": "data/stages/副本任务/通缉任务之魔女.xml",
+        "sha256": "bd8e45ecd5dc4972f17e26ff8cc013318e725ec39f2f3cddf848f2ff17880ea7"
+      },
+      {
+        "file": "data/stages/副本任务/铁血乱舞.xml",
+        "sha256": "33a1d6ee6d528b244bf99f022664f9fdc9f1828cc054388f4eba4c1eabefed05"
+      },
+      {
+        "file": "data/stages/副本任务/锡蒙利Lv10.xml",
+        "sha256": "8ee94d9d001df9b1f13ce75024565eb2bef24123bd7b1cf871dd676f5d8ab272"
+      },
+      {
+        "file": "data/stages/副本任务/锡蒙利Lv16.xml",
+        "sha256": "65c13fead0c9a6c9bfb3bd77d1bb0cc1af60190c2ba9c2f7f6a4003dd0ca1ad5"
+      },
+      {
+        "file": "data/stages/副本任务/阿蒙Lv10.xml",
+        "sha256": "7f392fedcabe722f98d0346ad91a1ead6faa93243311153555ac720a1e539767"
+      },
+      {
+        "file": "data/stages/副本任务/阿蒙Lv16.xml",
+        "sha256": "977850235739b5e3138e8c82c2d9535f11881d967c79719ab5d3e0e04aa7babf"
+      },
+      {
+        "file": "data/stages/地下2层/__list__.xml",
+        "sha256": "3f04410327e54fa25c85567e50630f6f7503f1cd6ead7180fc489294a2afe9e7"
+      },
+      {
+        "file": "data/stages/地下2层/基地禁区边缘地带.xml",
+        "sha256": "0b0d31335b113100455efd204742ff07946daf0c793497a1f7f1c8d7d099037e"
+      },
+      {
+        "file": "data/stages/地下2层/幸存者营地.xml",
+        "sha256": "7559d86dd02227597a45808a66cb4cc028129d8a953f59f53de236841083af73"
+      },
+      {
+        "file": "data/stages/地下2层/核电站.xml",
+        "sha256": "c5ea2130ef5580c6aab27cb159293bd5d1ca6601f670fbb935d39a28c10905cf"
+      },
+      {
+        "file": "data/stages/地下2层/深入禁区.xml",
+        "sha256": "17e9704a4a309e21e0934c26936ee44935f4e10ad861c99fa7bc93c25aa8dbab"
+      },
+      {
+        "file": "data/stages/地下2层/禁区边缘.xml",
+        "sha256": "592ee654e8cb6f72f5c4be822627dad83e989f5af953e1c23dd463ae8a090f02"
+      },
+      {
+        "file": "data/stages/地下2层/节点同盟.xml",
+        "sha256": "7559d86dd02227597a45808a66cb4cc028129d8a953f59f53de236841083af73"
+      },
+      {
+        "file": "data/stages/地下2层/被偷袭的基地.xml",
+        "sha256": "f24a4982a76f2af8b43d99549483e5881c5d67f363912defbbb34a0d5bbdb7ff"
+      },
+      {
+        "file": "data/stages/地下2层/被终结者占领的诺亚前线基地兵工厂.xml",
+        "sha256": "f6a8fb0af241546bb8f0b7d7959e4eabb6c60c3b47be6c7d9868bc663c948497"
+      },
+      {
+        "file": "data/stages/地下2层/诺亚前线基地兵工厂.xml",
+        "sha256": "d5feca4039b2294c729d6544a5c891d0f5bfdc6fd358f57cda0e5e4a85664a1f"
+      },
+      {
+        "file": "data/stages/地下2层/诺亚前线基地哨岗.xml",
+        "sha256": "947a7cedb91736f01dad6902587fde800b56c902d69e1176fbd90bfd443c3681"
+      },
+      {
+        "file": "data/stages/地下2层/诺亚前线基地外围.xml",
+        "sha256": "09baef005ba5f9df3561848cfda784ea9434e19c82bf1677e760ad85c4dd0af6"
+      },
+      {
+        "file": "data/stages/坠毁战舰/__list__.xml",
+        "sha256": "93408ea70cd489ef374f01bcc7899361fe1c54139208184aafd9c2fe310489a0"
+      },
+      {
+        "file": "data/stages/坠毁战舰/坠毁的飞船休息舱.xml",
+        "sha256": "8432d977241f50bb41732d631b0cee69655731e4a8e1fbf8d5520bc2d5fbe679"
+      },
+      {
+        "file": "data/stages/坠毁战舰/坠毁的飞船储备舱.xml",
+        "sha256": "70e86ec2b2d27196a1a85aabb9712b52de3ac9afc257df3ce2d32d7320ea1041"
+      },
+      {
+        "file": "data/stages/坠毁战舰/坠毁的飞船入口.xml",
+        "sha256": "3c58a5100837e6e58433cb74f89722bc9a66e22bb7862f6aa69fcc8774eda79b"
+      },
+      {
+        "file": "data/stages/坠毁战舰/坠毁的飞船外围.xml",
+        "sha256": "19860b70cd6c1049dd47105841ed0c77042ccadd4d36cfe6e8832dd9fef00e54"
+      },
+      {
+        "file": "data/stages/坠毁战舰/坠毁的飞船控制舱.xml",
+        "sha256": "abe961352c2ba12a5129b99e0432f6492dd00a44c887e6465226a77533dbe6a5"
+      },
+      {
+        "file": "data/stages/坠毁战舰/坠毁的飞船推进舱.xml",
+        "sha256": "46057842ba0a29f79926023cd44017e8d61c5688ce338ccb415a46254a513dde"
+      },
+      {
+        "file": "data/stages/坠毁战舰/坠毁的飞船武器舱.xml",
+        "sha256": "bb071bcf2dc2221226284227ed9d85619060edf773bcb0aca7880a2b681cdb3a"
+      },
+      {
+        "file": "data/stages/坠毁战舰/坠毁的飞船燃料舱.xml",
+        "sha256": "d3bec9018c0201bc7654e89fc2c232623a2a44c95ca8e1146070bf57528ed169"
+      },
+      {
+        "file": "data/stages/坠毁战舰/铁血临时营地.xml",
+        "sha256": "c59bfc3632239becae273f3ee913128bd8d1b2a98f629659ad6e177142160f16"
+      },
+      {
+        "file": "data/stages/基地房顶/__list__.xml",
+        "sha256": "bf7aa76117818cba7f73cb7810392213a4b96e0fa2aac2f1e8d6b016be06c447"
+      },
+      {
+        "file": "data/stages/基地房顶/军阀临时补给点.xml",
+        "sha256": "75f0ece5f61285a2ea0f4df38b1166b6388453d5ac51a39a08a501c40f9f5a48"
+      },
+      {
+        "file": "data/stages/基地房顶/军阀前线基地.xml",
+        "sha256": "6c958d5ebbb3094dfaf46e517d077a8b8cd31e387211da29b83197f03e78421c"
+      },
+      {
+        "file": "data/stages/基地房顶/军阀据点.xml",
+        "sha256": "a71afa02740303a10a1d40baa1c9ffe0a2c17478ba73967666f00264d2a10b21"
+      },
+      {
+        "file": "data/stages/基地房顶/军阀秘密基地.xml",
+        "sha256": "14d19ea28dd9505f489b2443bc7d56d4fb26e3f7c5beaedc73244f32e79fe35b"
+      },
+      {
+        "file": "data/stages/基地房顶/基地.xml",
+        "sha256": "0a18bcd8d6790105243c8cf2de5886aee8403790d79c1bb7eb3773d91b84ccf8"
+      },
+      {
+        "file": "data/stages/基地房顶/外交-军阀.xml",
+        "sha256": "7559d86dd02227597a45808a66cb4cc028129d8a953f59f53de236841083af73"
+      },
+      {
+        "file": "data/stages/基地房顶/残垣断壁.xml",
+        "sha256": "3566f4587e6301de658caf8337318400df8bd9f8db624e3a67ec0bccbe18b186"
+      },
+      {
+        "file": "data/stages/基地房顶/虫洞外围.xml",
+        "sha256": "5215c209029ca1d350c73803a86a4404e84a5a035a020bb3fec6a9af09694f7c"
+      },
+      {
+        "file": "data/stages/基地房顶/虫洞洞口.xml",
+        "sha256": "1230df84a0e756fc6633c82dafecc5b0b1be0eaf0dda537bd937d4a68b4cecc7"
+      },
+      {
+        "file": "data/stages/基地房顶/袭杀与圈套.xml",
+        "sha256": "6c65b93829e0b818bf77a6627fe9af28d71c48763f91ebe0b5efaab6266c7610"
+      },
+      {
+        "file": "data/stages/基地房顶/难民营地.xml",
+        "sha256": "743cfa2b3b8126c7ecbc04afbc947f4c6aaf21cd58fe201f5f356aca2e7d3a45"
+      },
+      {
+        "file": "data/stages/基地车库/A兵团试炼场.xml",
+        "sha256": "9cf5acecd1d0b6b6f811e1d5bc2e63fe472d8adc231cc534999c89bc492746c9"
+      },
+      {
+        "file": "data/stages/基地车库/DEATH MATCH入门赛.xml",
+        "sha256": "5b7907fa2492cfbdf0745bc2d5c408bb664ceac610fefc3e8a4633e550511062"
+      },
+      {
+        "file": "data/stages/基地车库/DEATH MATCH角斗场.xml",
+        "sha256": "eeb11e98aa11f6cace39ddff6bf5a25476fee4964e9a14684ac3507b7b552389"
+      },
+      {
+        "file": "data/stages/基地车库/__list__.xml",
+        "sha256": "528c102891445cd5e285dadd81b2baf88c3960e3a94773a9005eec0aa9491e75"
+      },
+      {
+        "file": "data/stages/基地车库/压制摇滚公园.xml",
+        "sha256": "5d1518b08f2a711c721b3c91e52528dce4b320044e3ab87bdc265c6def679b45"
+      },
+      {
+        "file": "data/stages/基地车库/堕落城下水道入口.xml",
+        "sha256": "0335aae3d1e011445dc86210fb8e1548914f0e6d127cd57bd32a4a7b0eed220f"
+      },
+      {
+        "file": "data/stages/基地车库/堕落城保卫战.xml",
+        "sha256": "ef99538fe4f6780d3e9440680387f6bac181bb36b68839ae34a4042d77740278"
+      },
+      {
+        "file": "data/stages/基地车库/堕落城区.xml",
+        "sha256": "70699f4693705a461feca25ba98586f7292139692cde4fce20f2d909756f2978"
+      },
+      {
+        "file": "data/stages/基地车库/堕落城深处.xml",
+        "sha256": "f4abc0f346fd8169076c8f31066e59949fb8ae87f3341fb2418c70b3d16c378e"
+      },
+      {
+        "file": "data/stages/基地车库/外交-堕落城商业街.xml",
+        "sha256": "7559d86dd02227597a45808a66cb4cc028129d8a953f59f53de236841083af73"
+      },
+      {
+        "file": "data/stages/基地车库/外交-堕落城酒吧.xml",
+        "sha256": "7559d86dd02227597a45808a66cb4cc028129d8a953f59f53de236841083af73"
+      },
+      {
+        "file": "data/stages/基地车库/外交-摇滚公园.xml",
+        "sha256": "7559d86dd02227597a45808a66cb4cc028129d8a953f59f53de236841083af73"
+      },
+      {
+        "file": "data/stages/基地车库/外交-联合大学.xml",
+        "sha256": "7559d86dd02227597a45808a66cb4cc028129d8a953f59f53de236841083af73"
+      },
+      {
+        "file": "data/stages/基地车库/大学城周边.xml",
+        "sha256": "666e69fc56826b5ac65ef28e3e0cf7397d71b23f767bbf735d110d4263638bc3"
+      },
+      {
+        "file": "data/stages/基地车库/据点M.xml",
+        "sha256": "5db7eb7546a326f1b51dd42764237108d7eb89e51b1ec8b4c07b3f2d0f80eb6c"
+      },
+      {
+        "file": "data/stages/基地车库/摇滚公园.xml",
+        "sha256": "a2826c584e3d3ae8f5f2e51be36ff929d7e2a51afa8d5a9a35cf701605e63303"
+      },
+      {
+        "file": "data/stages/基地车库/摇滚内战.xml",
+        "sha256": "3e689a0ea91c05c6047d44bc8b6e67ce5c80ab3d33e16a84bd474b57241f0b91"
+      },
+      {
+        "file": "data/stages/基地车库/游寇基地.xml",
+        "sha256": "3f3110d8e7273b19d0423d8bd5a8a61440ff5fa789d7605e27c148fb5edf9fd9"
+      },
+      {
+        "file": "data/stages/基地车库/革命军哨所.xml",
+        "sha256": "88dd1e0d7f3403b053f4677cc935e0e3b4731fc96fc383c78bb1969b8e1c5b0a"
+      },
+      {
+        "file": "data/stages/基地车库/黑铁会.xml",
+        "sha256": "1530badf4755692a17558c22fbf5c9360e2d3e70884e9af5e10c21d1443b011e"
+      },
+      {
+        "file": "data/stages/基地门口/__list__.xml",
+        "sha256": "e0c9f7f421f563a8e3e900eed79b891b14d11b109f64a4eaf3567b816458e8a3"
+      },
+      {
+        "file": "data/stages/基地门口/医院.xml",
+        "sha256": "aff0a5af14604aab0d6abc033cbbf00adbb90e27b771c1172e48b677384b94c9"
+      },
+      {
+        "file": "data/stages/基地门口/商业区.xml",
+        "sha256": "d30d7b407a5e7402afe1569738d1ede475802b74c5957b074af6dab4e7ab5732"
+      },
+      {
+        "file": "data/stages/基地门口/地铁站.xml",
+        "sha256": "7b8c09366fe65943ac022686f046653577235eb3c74942c3acdfa47a5287e888"
+      },
+      {
+        "file": "data/stages/基地门口/地铁站隧道.xml",
+        "sha256": "9650fb48b58d89f25a0fc61edce946381d850ee219ab30351e872480282de4f7"
+      },
+      {
+        "file": "data/stages/基地门口/外交-地下研究所.xml",
+        "sha256": "7559d86dd02227597a45808a66cb4cc028129d8a953f59f53de236841083af73"
+      },
+      {
+        "file": "data/stages/基地门口/外交-第一防线防区.xml",
+        "sha256": "7559d86dd02227597a45808a66cb4cc028129d8a953f59f53de236841083af73"
+      },
+      {
+        "file": "data/stages/基地门口/废城环线.xml",
+        "sha256": "c3a6af91cfb8bb2cb2eb84b0b2691618bff021b558dab1cac128fd216b6a644b"
+      },
+      {
+        "file": "data/stages/基地门口/废墟武器店.xml",
+        "sha256": "11bc622c61c6e5e273f9dc1f8244629e1efb9f19ff2ebae3d828bdf68b12152b"
+      },
+      {
+        "file": "data/stages/基地门口/新手练习场.xml",
+        "sha256": "933a2bc01e27a141e8204a6d03e18b7e4e0ebe615ac75ab7abde89006cedf6ff"
+      },
+      {
+        "file": "data/stages/基地门口/第一防线.xml",
+        "sha256": "5ed35f42a1e4ae66401cf7ce4ee732043e427d49356205ac085825db0582139d"
+      },
+      {
+        "file": "data/stages/基地门口/第三集结点.xml",
+        "sha256": "c7a41d81e43d3ace80f059ef0dfad01a10c8a2a3d09fadb6efaf3d46927c6fd4"
+      },
+      {
+        "file": "data/stages/基地门口/自来水厂.xml",
+        "sha256": "8461a338d736bba1f80ae7bb936cf71f61fb5ec9986345c74c00e8ecefd7190f"
+      },
+      {
+        "file": "data/stages/基地门口/贫民窟.xml",
+        "sha256": "6e57ec60f80a251205ed4de2d8b0557ba4dbcbc68a312493eebf35c8a6418101"
+      },
+      {
+        "file": "data/stages/基地门口/超市废墟.xml",
+        "sha256": "b380226de66b10bfa275b512f772585261863c33b272719fc0d4e2c8fc7e3d16"
+      },
+      {
+        "file": "data/stages/基地门口/郊区.xml",
+        "sha256": "e5fd73f43f33b6d7a6a1c52486fdb0075135e6ce8795b0c1d0cbb81caa2c4dad"
+      },
+      {
+        "file": "data/stages/基地门口/闹市区.xml",
+        "sha256": "fd2917918e1f0cea681591372f5920e92a0dc265753e5e8ec70c5035ad9475b5"
+      },
+      {
+        "file": "data/stages/异界战场/__list__.xml",
+        "sha256": "686374f5a02a5230986154f3c563e2e5e0b0c6532a02ee78ea9237f02fb789c6"
+      },
+      {
+        "file": "data/stages/异界战场/盆地入口.xml",
+        "sha256": "1c2e08d029901b343f64da4a4c0cf30de035930ecf44e064e3c64aa6713b237a"
+      },
+      {
+        "file": "data/stages/异界战场/绿洲外围.xml",
+        "sha256": "8e70aa3a8f4a3014b92f01776bc97501abba910d32de787d27c535684a874e00"
+      },
+      {
+        "file": "data/stages/异界战场/绿洲深处.xml",
+        "sha256": "a9489720808538cae2be9fd79126fea0d4c10c30eb0eeb0d551c2e3462191f0d"
+      },
+      {
+        "file": "data/stages/异界战场/铁血营地.xml",
+        "sha256": "7530dc3ca9a8339da2cdf29baae1b98570b2fdacc173302568a8ac851d7431b7"
+      },
+      {
+        "file": "data/stages/异界战场/飞船休息舱.xml",
+        "sha256": "c57a2db64d01d8793c9d86eefcec218531910551af7b96adf2342571ab2b64dc"
+      },
+      {
+        "file": "data/stages/异界战场/飞船储备舱.xml",
+        "sha256": "4b987995d99c68a39d1287287297dd1e3bd75953f11a30c0757db6a6062695b9"
+      },
+      {
+        "file": "data/stages/异界战场/飞船入口.xml",
+        "sha256": "bcf08f478b64cf2a3283031237aaf3fb5106e3c52d3fb665918f5d16e7826e06"
+      },
+      {
+        "file": "data/stages/异界战场/飞船控制舱.xml",
+        "sha256": "403bfae845762ef0c5cab6724924138b95199a7e09b961d27a34b336b04be618"
+      },
+      {
+        "file": "data/stages/异界战场/飞船推进舱.xml",
+        "sha256": "d00015760d2019feb2a8ae4d96eb45e4814834bb1e5ea34c2aeaad6f2b1ec5b3"
+      },
+      {
+        "file": "data/stages/异界战场/飞船武器舱.xml",
+        "sha256": "9d70171e42d204d930bee0d83536d0b47552e794ea6991ae3a85f3091b9aa54e"
+      },
+      {
+        "file": "data/stages/异界战场/飞船燃料舱.xml",
+        "sha256": "9ecec60d3159d00ce2125c7b13ed71f471cf524de415fe7cbb14939be505eb90"
+      },
+      {
+        "file": "data/stages/异界战场/飞船监视点.xml",
+        "sha256": "ddb1b767686299f553b9ae3b125b6e9f833506afe5ca142fc011107ca68b555c"
+      },
+      {
+        "file": "data/stages/异界战场/飞船繁殖舱.xml",
+        "sha256": "7efbfc306ce93b83ac481a6719d91eabc47b8a9a15d80a9634b0b7bdd006e708"
+      },
+      {
+        "file": "data/stages/沙漠虫洞/__list__.xml",
+        "sha256": "e4a3506515e149df42a50616aac9c705208296e0ab2bdc013bd49e2843e1623c"
+      },
+      {
+        "file": "data/stages/沙漠虫洞/交战热点.xml",
+        "sha256": "dcfdc6f9a3326869cf3e63f87688808d0bb0080dbbdec4ee5e1c8fdd19781b67"
+      },
+      {
+        "file": "data/stages/沙漠虫洞/关口小道.xml",
+        "sha256": "118ade880dd78df4a6713cc32eb1a48bd539f37666f12e13e777c05021e8de54"
+      },
+      {
+        "file": "data/stages/沙漠虫洞/军团驻地.xml",
+        "sha256": "69fc2ab88cc1dd45022194ef7c17ac1611a8f2a0f8f63981d7bc3dcf4b3a93bf"
+      },
+      {
+        "file": "data/stages/沙漠虫洞/温泉关口.xml",
+        "sha256": "ba08790e73443441ccc408d7ece29e80b5fd7f5fa213a081bf08dc14adc3da36"
+      },
+      {
+        "file": "data/stages/沙漠虫洞/虫洞入口.xml",
+        "sha256": "2396eceb6f4e3a0693a388e42353dbb2fb955ffb0cbe2b92f74a02c37dbf274f"
+      },
+      {
+        "file": "data/stages/沙漠虫洞/虫洞内部.xml",
+        "sha256": "211b24a159b6b3c62420de3054452a7196a76f1190b7d4c218a5b39544b0f86e"
+      },
+      {
+        "file": "data/stages/特殊/教学关卡.xml",
+        "sha256": "71097400cca4fac605ab22aedf045d7104f48057bf9af96f2212a72349abc759"
+      },
+      {
+        "file": "data/stages/试炼场深处/__list__.xml",
+        "sha256": "e67dd818b6d41c1733e954a2c19a0d1ac2aac5d0c81687a4e557e11092e9699c"
+      },
+      {
+        "file": "data/stages/试炼场深处/电子战接入设备间.xml",
+        "sha256": "3abec7d2cb80d1f7bb3c9af9f195b4196669ab49168c09d20c4699e15059e9ed"
+      },
+      {
+        "file": "data/stages/试炼场深处/试炼场深处入口.xml",
+        "sha256": "e789de188eb1e25ba293d7a1204f41aff87c0eedc1580b30caf829a414f8363b"
+      },
+      {
+        "file": "data/stages/试炼场深处/锯刺陷阱.xml",
+        "sha256": "8ddf668381986bbe50fcdf97eae21af64c8f7f40290d2ba439e69d0ccd734403"
+      },
+      {
+        "file": "data/stages/诺亚前线基地深处/__list__.xml",
+        "sha256": "155702251342273956569ff0040a20efe63c3426009cd381df270f87ce2bad28"
+      },
+      {
+        "file": "data/stages/诺亚前线基地深处/僵尸卫队.xml",
+        "sha256": "ae74ccae8ab865503ded8bd9fc85f7977fea38854ce02fc69f2faccbe7d59421"
+      },
+      {
+        "file": "data/stages/诺亚前线基地深处/决战之地.xml",
+        "sha256": "16e588a14eaecf93ad5a6983258afd2b780c8b01ee808d3f7543b4fcb8a81049"
+      },
+      {
+        "file": "data/stages/诺亚前线基地深处/初心者.xml",
+        "sha256": "3db6d65621a94d820988bea1e54eb561f4c053928d9d43c17d2fce617c118e8c"
+      },
+      {
+        "file": "data/stages/诺亚前线基地深处/尸母巢穴.xml",
+        "sha256": "2f0f77c094ebdbde108046bee2eb96a8bcd4466e6a40086c76aba92ed58174b5"
+      },
+      {
+        "file": "data/stages/诺亚前线基地深处/指挥部外围.xml",
+        "sha256": "a01a8d654e1c3d7816a8db08eecdc8c77b4c50db218e18552c6d6b96bcb0af84"
+      },
+      {
+        "file": "data/stages/诺亚前线基地深处/指挥部大厅.xml",
+        "sha256": "65e5d3adeeb4989607d8a0a13c00d22ba2a506b22348fe6f8717d1040c44757a"
+      },
+      {
+        "file": "data/stages/诺亚前线基地深处/武器仓库.xml",
+        "sha256": "c50309a4d82409c2220c9ba3919394f3fa336aae02b44a1ca4d62afc403e1eba"
+      },
+      {
+        "file": "data/stages/诺亚前线基地深处/研究院.xml",
+        "sha256": "d1c4f26343232691953a3de8846aa1c521ebbdbd28dcd6fe94fd63f5ac7a665f"
+      },
+      {
+        "file": "data/stages/诺亚前线基地深处/虫洞.xml",
+        "sha256": "e1ac7eaa70359e7c7a03ddd06eed450c1e76acb53798f22dd5f2e5b14a000b8f"
+      },
+      {
+        "file": "data/stages/诺亚前线基地深处/被摧毁的武器仓库.xml",
+        "sha256": "be3504a5884b6876168ae79934fa88f6f782ce08773adfd3e8f09ba16e8cfaba"
+      },
+      {
+        "file": "data/stages/诺亚前线基地深处/被清扫的虫洞.xml",
+        "sha256": "bee43fe542f054cece68fa18590e4533a1dddee984a71b4d8af180c1ec00eefe"
+      },
+      {
+        "file": "data/stages/诺亚前线基地深处/被炸毁的防御地带.xml",
+        "sha256": "801107e779b878ec9150fdc54570a0ff4d0485168156720d04cf2bcefd0b65c1"
+      },
+      {
+        "file": "data/stages/诺亚前线基地深处/解救A兵团士兵.xml",
+        "sha256": "cb731c13e671e8f1dcdfc64923483c6422452da6421fa5915960958eef4b4819"
+      },
+      {
+        "file": "data/stages/诺亚前线基地深处/训练场.xml",
+        "sha256": "a8b1683b4dbc180416298de0db1172dd73b01b878d0a1b14109600d8185c024b"
+      },
+      {
+        "file": "data/stages/诺亚前线基地深处/试验场.xml",
+        "sha256": "8513894c59e2b6b952da7ab3dfaddaaeb6dd02fb60f05dcb16114b434fa7c36e"
+      },
+      {
+        "file": "data/stages/诺亚前线基地深处/防御地带.xml",
+        "sha256": "e7eb54ca939f3a204633c02b7b1fc0bee313ae0b405392f9466c0489d22a4079"
+      },
+      {
+        "file": "data/stages/诺亚前线基地深处第二层/__list__.xml",
+        "sha256": "d7e56c1a027aa9b10280508c963dda4691d39d09019990eb6cbecfb69bcb7f2a"
+      },
+      {
+        "file": "data/stages/诺亚前线基地深处第二层/终结者决战之地.xml",
+        "sha256": "6ba908b32200ece7c56ce13b314104293fc52441ac79fb26910ef4d7f0ad5ec0"
+      },
+      {
+        "file": "data/stages/诺亚前线基地深处第二层/终结者占领的指挥部大厅.xml",
+        "sha256": "94e624a3c7c1f441ab235e99172534241813b5447d571e5af42f1fec1f1ca4be"
+      },
+      {
+        "file": "data/stages/诺亚前线基地深处第二层/终结者占领的武器仓库.xml",
+        "sha256": "fc5404229aee278a9131e3ed3dcaae6c2cf0f39592dcabc5c5103eb6fb96766a"
+      },
+      {
+        "file": "data/stages/诺亚前线基地深处第二层/终结者占领的研究院.xml",
+        "sha256": "a851c79a163e8c159332c53e7cadaca68548652fe03d0a7b973b4eac47cfb644"
+      },
+      {
+        "file": "data/stages/诺亚前线基地深处第二层/终结者占领的被摧毁的武器仓库.xml",
+        "sha256": "4370249db4e1604818c3e8c94340135f84c3aba718aeb6590a3d1dcebdde76be"
+      },
+      {
+        "file": "data/stages/诺亚前线基地深处第二层/终结者占领的防御地带.xml",
+        "sha256": "534712913dbf2468493c45c47f76ffbe015b242d2fd37a41654523b0c70b41dc"
+      },
+      {
+        "file": "data/stages/雪山/__list__.xml",
+        "sha256": "a61b09df4ffe5238527b8bdf02332ca1e2faefdc43e77d05508cb95782e4e0f5"
+      },
+      {
+        "file": "data/stages/雪山/冰雪之心.xml",
+        "sha256": "3181ac98bfc53e01f9a176c172c8d3ece4e877d1747cc9c50de05d9d9dbb0d5f"
+      },
+      {
+        "file": "data/stages/雪山/诺亚精英部队.xml",
+        "sha256": "d2236a1ff24c3c69dca8e5b1f8bbb417bc362440231a59ad72d5fff9aac85743"
+      },
+      {
+        "file": "data/stages/雪山/诺亚雪山.xml",
+        "sha256": "f35d1859364dee82e0485d904efa561613c9b3a7675b60e5bc12ad99dd2bcaf1"
+      },
+      {
+        "file": "data/stages/雪山/诺亚雪山山脊.xml",
+        "sha256": "701e4499d07e3128b8f90810fcf1fd8a81592f06ffbbc62efd545f1e46fc679a"
+      },
+      {
+        "file": "data/stages/雪山/诺亚雪山山脚.xml",
+        "sha256": "e130de8c6d99342f715a3fc1dac716b36caaa80a073c280c511d05c1623f9a39"
+      },
+      {
+        "file": "data/stages/雪山/诺亚雪山山顶.xml",
+        "sha256": "49c38fa10051b0f3e4069c1a6bfd80c63b4435e32bd9ef2fc337101ff092ee66"
+      },
+      {
+        "file": "data/stages/雪山/诺亚雪山部队.xml",
+        "sha256": "7ac3e100fd55a3b2e65f194503111a300f0d47f9180ed5e8fd251d50a633f49c"
+      },
+      {
+        "file": "data/stages/雪山/雪原坡地.xml",
+        "sha256": "5b72f2e5c964f2c10c1ed68d39669c0badb36f58ae95fd8600fbcf7b72fd293b"
+      },
+      {
+        "file": "data/stages/雪山/雪原基地.xml",
+        "sha256": "46d884d24daf3cf00a0dbc14f383c2334d02b263f4be5523eb8ebc9ee26020ad"
+      },
+      {
+        "file": "data/stages/雪山/雪原深处.xml",
+        "sha256": "5b6a49979fad1a706290d90f2d2c2c3aeae965793e10e62c9220ba53b35e5319"
+      },
+      {
+        "file": "data/stages/雪山/雪原防御带.xml",
+        "sha256": "fa3a700189667d5addb854b9ef42afc98f0700648ae93c6e68b31b0f269a3d18"
+      },
+      {
+        "file": "data/stages/雪山/雪地平原.xml",
+        "sha256": "9d44d2b5d830d1c66e04e57e1270af3e30e05424ba49f5c2074bd7f108e77123"
+      },
+      {
+        "file": "data/stages/雪山内部/__list__.xml",
+        "sha256": "c965d7176f6a5c90ed7301050e3d5179d57a62ccbec6e5d9ed3ad1a49205ccd5"
+      },
+      {
+        "file": "data/stages/雪山内部/熔岩基地.xml",
+        "sha256": "6f6b3f56027555aee5408f48ea43940393ed218da2f63fa31d3c34503bb79d5e"
+      },
+      {
+        "file": "data/stages/雪山内部/熔岩基地外围.xml",
+        "sha256": "f5552538d89cee89945ac9e78c276b3f84a73e44f35093e302ad13ed619c9311"
+      },
+      {
+        "file": "data/stages/雪山内部/熔岩广场.xml",
+        "sha256": "3b6e06f136bf846df5c80cbfddb7092352a6ed1123e01d7ea954b44e83aa1067"
+      },
+      {
+        "file": "data/stages/雪山内部/熔岩秘洞.xml",
+        "sha256": "4249d9bce179989e524fff2785ee4052cdc866f6eda61da7db51107757c09757"
+      },
+      {
+        "file": "data/stages/雪山内部/熔岩营地.xml",
+        "sha256": "648051e989676f8bd8c4d0c1003876920102bf40583c2e461cd10f5ea54f4e23"
+      },
+      {
+        "file": "data/stages/雪山内部/熔岩隧道.xml",
+        "sha256": "15869fb1a7b54225890c226ac6d7a9e179f6f44ca02b2b3eb34aac288f0a2662"
+      },
+      {
+        "file": "data/stages/雪山内部/秘密通道.xml",
+        "sha256": "52225391cacce4db163eeac60172dd010d09116748b67ec20150fed4fa45d423"
+      },
+      {
+        "file": "data/stages/雪山内部/隧道入口.xml",
+        "sha256": "d2a9932c28d5bb8b508c888eca895b0e1ba81784ca5b0ed16226d6836b8b4a1a"
+      },
+      {
+        "file": "data/stages/雪山内部/集结点A.xml",
+        "sha256": "7c533b4bb6ec658e701a8c701329ee93f04aae2c85feb9948b43e9fd5bcda997"
+      },
+      {
+        "file": "data/stages/雪山内部/集结点B.xml",
+        "sha256": "5c2bbf1eb2377f18eb75fd2f1520f1a929c0500e9bf72e3808c67b940c8e2816"
+      },
+      {
+        "file": "data/stages/雪山内部/集结点C.xml",
+        "sha256": "54dc2bc8062216fda4adf5735badf95bf5e6fd7e86898682e1275de85f664daa"
+      },
+      {
+        "file": "data/stages/雪山内部/雪山入口.xml",
+        "sha256": "7986829e17e06ae66b9481fcdfce117b081e58db152962cd3b4960f73f635c3c"
+      },
+      {
+        "file": "data/stages/雪山内部第二层/__list__.xml",
+        "sha256": "5457a5cac22067dfc3c5f18612a548874c94ed6ed5d0b34083d3381c927fbf17"
+      },
+      {
+        "file": "data/stages/雪山内部第二层/终结者占领的熔岩基地.xml",
+        "sha256": "4c6f2872326e24a2fde9955fe38cdf2bfc47656c0d18a817957fbd00484980a4"
+      },
+      {
+        "file": "data/stages/雪山内部第二层/终结者占领的熔岩广场.xml",
+        "sha256": "e667c7fd0299bf39b5ed6419702ab7fa4b3bfdc7cf5caf64e02c1644540e4e53"
+      },
+      {
+        "file": "data/stages/雪山内部第二层/终结者占领的熔岩隧道.xml",
+        "sha256": "c7c10c638f0eecdaf91272811414c0112f709ec3d1fdf8a224d4839e4fb266f6"
+      },
+      {
+        "file": "data/stages/雪山内部第二层/终结者占领的秘密通道.xml",
+        "sha256": "944fa8af90825c14e873e2153525a77a98cf43ee6a9d689e5b852e3bf4e181c8"
+      },
+      {
+        "file": "data/stages/雪山内部第二层/终结者占领的雪山入口.xml",
+        "sha256": "d47a1b2b1a059d748a9ed64dac15c4d362ac8245e89963204fa0d201f3f6ac47"
+      },
+      {
+        "file": "data/stages/雪山第二层/__list__.xml",
+        "sha256": "b0998715986f6f9d3b169163d60c51a3cfd0fe7f898bb635c195337904b810cc"
+      },
+      {
+        "file": "data/stages/雪山第二层/终结者占领的诺亚精英部队.xml",
+        "sha256": "69d55bf553dffc28e0f05f5bf9f723cea82d0f9dc77aec39a2af52edbf3d2cc6"
+      },
+      {
+        "file": "data/stages/雪山第二层/终结者占领的诺亚雪山山脚.xml",
+        "sha256": "39e795e06d4d1291c04207f165baee1f01956e0e6b23a24e2178d508404ac35f"
+      },
+      {
+        "file": "data/stages/雪山第二层/终结者占领的诺亚雪山山顶.xml",
+        "sha256": "135e6e2a271f8d4172f3417f266bbe7a2b6142eddf966370ab2e7b82f047282c"
+      },
+      {
+        "file": "data/stages/雪山第二层/终结者占领的雪原防御带.xml",
+        "sha256": "6be55cfed79505547efa7c3db7e79b9d30b63b2f1d92cb4900938979d65d7650"
+      },
+      {
+        "file": "data/stages/雪山第二层/终结者占领的雪地平原.xml",
+        "sha256": "0b173a149ecd7e5b1bc59f55e18e4c13e678b6efd1a5df9b6373bc81b13a0e34"
+      },
+      {
+        "file": "data/stages/黑铁会总部/__list__.xml",
+        "sha256": "1e519a48a928ff6b195506c75322f159a492f784f5ed2710955b977503a5ca40"
+      },
+      {
+        "file": "data/stages/黑铁会总部/外交-黑铁会修炼场.xml",
+        "sha256": "7559d86dd02227597a45808a66cb4cc028129d8a953f59f53de236841083af73"
+      },
+      {
+        "file": "data/stages/黑铁会总部/被攻击的黑铁会.xml",
+        "sha256": "57dfada6f44f0aca179d20ffc0b43cfbd08ead4ecc681cc27f47f1780c2ec925"
+      },
+      {
+        "file": "data/stages/黑铁会总部/黑铁会总堂.xml",
+        "sha256": "eed970afa16469e8e340ad5b34e479532ddcdfab27c2c2f6427a0a98cacf757a"
+      },
+      {
+        "file": "data/stages/黑铁会总部/黑铁会总堂外围.xml",
+        "sha256": "3588a8b42cc64ec9610efad8ca311340fa7d62be0da2195638a72c62b30fc707"
+      },
+      {
+        "file": "data/stages/黑铁会总部/黑铁会总部边缘.xml",
+        "sha256": "9874981cffac41919a9dbb2de878952758a6823b7b309f7c780c97a190064713"
+      },
+      {
+        "file": "data/stages/黑铁会总部/黑铁会火凤堂内部.xml",
+        "sha256": "6c39d353265e4063af0fca4c67513e57971bae20de52cf50439e3b011eada08c"
+      },
+      {
+        "file": "data/stages/黑铁会总部/黑铁会火凤堂外围.xml",
+        "sha256": "510869854761b5afff0b113b01459d2307c18409990a0b187357f467e027b512"
+      },
+      {
+        "file": "data/stages/黑铁会总部/黑铁会翅虎堂内部.xml",
+        "sha256": "48a4f99b564dc35b6552ea3e599d3b58ce3d0d47c3c77a48476f1b1e2a342f0c"
+      },
+      {
+        "file": "data/stages/黑铁会总部/黑铁会翅虎堂外围.xml",
+        "sha256": "06d4ac0c1bfb4cf8e9a1d59c69623f1ada7cef9544abb141368ccf6355da1a10"
+      },
+      {
+        "file": "data/stages/黑铁会总部/黑铁会黑龙堂内部.xml",
+        "sha256": "b9475aaf07992fa0da5dcda27ed46c66dd823a9ccfdab5cd629a6c9b7bcbf847"
+      },
+      {
+        "file": "data/stages/黑铁会总部/黑铁会黑龙堂外围.xml",
+        "sha256": "fc8640d565226bb27ef75b123e7afb6ddd63856a17020bc1236f45edb9a613c0"
+      },
+      {
+        "file": "data/units/units.json",
+        "sha256": "4dd63b9af5a6e31fbfba088591a42e65acc06cd0a95577619e7cb78d29d9237a"
+      },
+      {
+        "file": "scripts/引擎/引擎_aka_作弊码.as",
+        "sha256": "1eaec380c2041a137d2ebea0c80858752642673b593e156bff90d3aca0264f54"
+      },
+      {
+        "file": "scripts/引擎/引擎_lsy_战宠系统.as",
+        "sha256": "f67d2d5e629b1b5e306050fa2bcd3895fc778e6b06040975b9d532752a69dcf5"
+      },
+      {
+        "file": "scripts/类定义/org/flashNight/arki/camera/HorizontalScroller.as",
+        "sha256": "93c1cc30e4074ecd77732dab3320b8424ec0a0fb7046025e005c21f6b639be94"
+      },
+      {
+        "file": "scripts/类定义/org/flashNight/arki/camera/ZoomController.as",
+        "sha256": "6711556caae59792147e066fff3e3e7077db005cc61a611c340cbce542ac112b"
+      },
+      {
+        "file": "scripts/类定义/org/flashNight/arki/collision/CollisionLayerRenderer.as",
+        "sha256": "5eae989a6a83f0ae96a7f441a9d20d1460b1a22e0c44e1184ab7eb4106ea80d4"
+      },
+      {
+        "file": "scripts/类定义/org/flashNight/arki/merc/ArenaCalibrationService.as",
+        "sha256": "98e306d15316271057d6362464b0e9ee5b03dd07bfb63daf29e053590a45b781"
+      },
+      {
+        "file": "scripts/类定义/org/flashNight/arki/merc/ArenaWorkerProtocolTest.as",
+        "sha256": "c6172a32894141d7bf8d18c124c29c8504cde0f7cdea47a38182864b7e062d80"
+      },
+      {
+        "file": "scripts/类定义/org/flashNight/arki/merc/MercSpawner.as",
+        "sha256": "5751183ac1c752e678b73b8b496f731441275f2e0e5d50f3a399c2f76288d83d"
+      },
+      {
+        "file": "scripts/类定义/org/flashNight/arki/scene/BookDefinition.as",
+        "sha256": "cd2a7e441a6b3a39c98fca550a6a94d1b9e80b4e38169a02c7d56b1fe6ac56a9"
+      },
+      {
+        "file": "scripts/类定义/org/flashNight/arki/scene/BookRunRules.as",
+        "sha256": "ae7a68fbd5788d3c8123706b2a196411538c160b82b935346715f47929b8282a"
+      },
+      {
+        "file": "scripts/类定义/org/flashNight/arki/scene/Cf6BossEncounter.as",
+        "sha256": "6f6bb30ce88d06f9ae254047d0548b891fc08d299672147c5dbc4d91ce6c0418"
+      },
+      {
+        "file": "scripts/类定义/org/flashNight/arki/scene/Cf6FieldCombatData.as",
+        "sha256": "663f48af155a220dca0197709ec958e8b544f259d9cd54727fe969ca3866c03c"
+      },
+      {
+        "file": "scripts/类定义/org/flashNight/arki/scene/Cf6SoldierActions.as",
+        "sha256": "c7742d05a28af60ac2ad2b811ca280df5a5e2d68c6b0e678360d30b4b7baab95"
+      },
+      {
+        "file": "scripts/类定义/org/flashNight/arki/scene/Cf6SoldierRoster.as",
+        "sha256": "a8d4e2a34a6e129fa2fd6492d5dfcefe8ad4578481df6f071dd543bdef8179df"
+      },
+      {
+        "file": "scripts/类定义/org/flashNight/arki/scene/Cf6SoldierSignals.as",
+        "sha256": "7dcd48303189fc8718a505e480c271d0cbf08f719ba94ce481b417a58d0025fc"
+      },
+      {
+        "file": "scripts/类定义/org/flashNight/arki/scene/NewcomerRescueController.as",
+        "sha256": "e020afcd8ebcf0550bf849f85457f33f525037b085fdb9c0e3cbe7251b835a01"
+      },
+      {
+        "file": "scripts/类定义/org/flashNight/arki/scene/NoahMotherEncounter.as",
+        "sha256": "14ee81ee29f3d515f9f8118c13ca1a7b2fc87832f9e839fd9ff8bd8220802ab8"
+      },
+      {
+        "file": "scripts/类定义/org/flashNight/arki/scene/NoahMotherEncounterTest.as",
+        "sha256": "fbc1f825fef28365a3e55a4f3c3632905edb444ec741812a4e5c28d5aa1bc705"
+      },
+      {
+        "file": "scripts/类定义/org/flashNight/arki/scene/SceneCollisionManager.as",
+        "sha256": "ff49efa5be1296d27b1280d2b23956f13f45a8209b41f976fbbbb9ec0f01032c"
+      },
+      {
+        "file": "scripts/类定义/org/flashNight/arki/scene/SceneManager.as",
+        "sha256": "a7266ea46298b9d9fa0a1b7fda8e477a13c0ffafbe81e06d605fe17fa7d1a046"
+      },
+      {
+        "file": "scripts/类定义/org/flashNight/arki/scene/StageEvent.as",
+        "sha256": "ba90bac9a8c7067245b06d2b2b8141f7c3d6e904717b8ffdd2f3d71a8bbd1d1b"
+      },
+      {
+        "file": "scripts/类定义/org/flashNight/arki/scene/StageEventHandler.as",
+        "sha256": "18597b3bab17dffc1856937af64841d70fbfc31ae7960b62ad69142a2dc74e34"
+      },
+      {
+        "file": "scripts/类定义/org/flashNight/arki/scene/StageInfo.as",
+        "sha256": "79a498df2b41d51c26aae055dfe900ea0532f1f1b6d1e0cf3d40011a770e73f8"
+      },
+      {
+        "file": "scripts/类定义/org/flashNight/arki/scene/StageManager.as",
+        "sha256": "5de9fadcdb9e4e71199efde0da96dce4458fdcc99e9a28ac791efa4a5f45515d"
+      },
+      {
+        "file": "scripts/类定义/org/flashNight/arki/scene/WarlordActionEncounterService.as",
+        "sha256": "ac4bc86a44e854a453ae787f04f330b6d30c8307a9ef377d75a7a2ae6f56b0ee"
+      },
+      {
+        "file": "scripts/类定义/org/flashNight/arki/scene/WastelandRecruitRules.as",
+        "sha256": "29558ed0e6b4858929d5d03cf829bfb34bf946086805a8610e62a3f2eb84de44"
+      },
+      {
+        "file": "scripts/类定义/org/flashNight/arki/scene/WastelandRecruitService.as",
+        "sha256": "734f4a4a05ff1d1907020e73d4cfcd810ffce563c69e687c56317a80a429bda0"
+      },
+      {
+        "file": "scripts/类定义/org/flashNight/arki/scene/WaveSpawnLedger.as",
+        "sha256": "ea2cfbee6def3a2a2e2adb2e663c3d96a67347d53795f8cf1d3bf74fe2772d84"
+      },
+      {
+        "file": "scripts/类定义/org/flashNight/arki/scene/WaveSpawnWheel.as",
+        "sha256": "c0322343919be28344b222e32e31e0ad3581b42e135f97f65f945bcb1db2d8cc"
+      },
+      {
+        "file": "scripts/类定义/org/flashNight/arki/scene/WaveSpawner.as",
+        "sha256": "ca749d71b15773957c1ff92525cb8fa2ea40270a3459320ee6fa443c7e6a5cdc"
+      },
+      {
+        "file": "scripts/类定义/org/flashNight/arki/spatial/move/Mover.as",
+        "sha256": "0150d3ce0fe56cc170da767370eabc21e2c248d268e9d94eecfb5688d46821a4"
+      },
+      {
+        "file": "scripts/类定义/org/flashNight/arki/ui/ModifierPanelService.as",
+        "sha256": "57b9ebe6cdb3148bf35b2e0de15005090a9792323241b5379ce5350e0f7fde04"
+      },
+      {
+        "file": "scripts/类定义/org/flashNight/arki/unit/Cf6BodyScaleNativeTest.as",
+        "sha256": "5943f36c8b90aa5cc09f4fea004ffb232962d8da329899b402380310f6eab92d"
+      },
+      {
+        "file": "scripts/类定义/org/flashNight/arki/unit/UnitAI/Custom/ArmorBreakZombieController.as",
+        "sha256": "51e0ace748aa93bc04948dfac1efc1c3313741661114e2bd79af4eb3e25d1128"
+      },
+      {
+        "file": "scripts/类定义/org/flashNight/arki/weather/EnvironmentConfig.as",
+        "sha256": "e87305f9adb294546c7233a6cd620711ee723cc0f36f50f4cf04cfbfc18c8391"
+      },
+      {
+        "file": "scripts/逻辑/关卡系统/关卡系统_lsy_关卡回调函数.as",
+        "sha256": "c711ae6a358bbc85076519db24834e489e60c90dd6ebe7ae8b5b0f3a1284015e"
+      },
+      {
+        "file": "scripts/逻辑/关卡系统/关卡系统_lsy_场景转换.as",
+        "sha256": "3c4171830352835b88cc58909e4274fe1396118e62afec4f41140959980eacfa"
+      },
+      {
+        "file": "scripts/逻辑/关卡系统/关卡系统_lsy_非人形佣兵刷新系统.as",
+        "sha256": "e3581c538bfe08b3f3498575b7adbebd93fe72ebb763b6967face415655e7cf7"
+      },
+      {
+        "file": "scripts/逻辑/单位函数/单位函数_lsy_敌人特殊函数.as",
+        "sha256": "dfef9ceefce91cd51baae99337f2e84334988da62813712a94e8dec3e0e1c6c2"
+      },
+      {
+        "file": "scripts/逻辑/装备函数/主唱光剑.as",
+        "sha256": "ca2a4920b9d616739cf88078fcb2bffca82492a57c284d560fcf90335662e62e"
+      },
+      {
+        "file": "tools/asloader-modules.json",
+        "sha256": "d866a23176c75fd21999bb5d6d554b7c9a4828381672ba51a5a5b54d7b3aff78"
+      },
+      {
+        "file": "tools/cf6-elder-assets/ElderTransform.as",
+        "sha256": "cff214559e9604c0de6740b1c973834c3c0a07c984dabb3aa58f08e3433b122e"
+      },
+      {
+        "file": "tools/cf6-guard-assets/GuardTransform.as",
+        "sha256": "925ef9713e8c00190d7e00594310590e280db63642464a49307639ad68747ef9"
+      },
+      {
+        "file": "tools/cf6-guard-assets/evidence/20261016-closeout/source/GuardTransform.as",
+        "sha256": "8719ac286ff66efa3511ef9dda22866d859e535fa95692c0d5fde38d2f7ec7c2"
+      },
+      {
+        "file": "tools/cf6-guard-assets/evidence/20261016-performance/defaults/source/tools/cf6-guard-assets/GuardTransform.as",
+        "sha256": "1baf53bb81ab3cf632ec1df15f15efe21c6616d31aee4a95b25c66008f5175f2"
+      },
+      {
+        "file": "tools/cf6-guard-assets/evidence/20261016-phase/reverse-qualified/source/tools/cf6-guard-assets/GuardTransform.as",
+        "sha256": "9dfccf8fd7be2deb7875d7bf5133a22dc2cdf11f821a0575a24d9258ba866f2d"
+      },
+      {
+        "file": "tools/cf6-guard-assets/evidence/20261016-phase/ten-piercing/source/tools/cf6-guard-assets/GuardTransform.as",
+        "sha256": "45cc3744253079fc72e600d9ef83575360b5b2b7289492d8e6802fc61c123230"
+      },
+      {
+        "file": "tools/cf6-guard-assets/evidence/20261016-phase/three-piercing-observed/source/tools/cf6-guard-assets/GuardTransform.as",
+        "sha256": "9dfccf8fd7be2deb7875d7bf5133a22dc2cdf11f821a0575a24d9258ba866f2d"
+      },
+      {
+        "file": "tools/cf6-roguelike-content/placement-review/source-boundary-check.py",
+        "sha256": "9eebaa8b66103cf983b4fced35c7f69b1dcf17fe931fea3cb067581a702d4b38"
+      },
+      {
+        "file": "tools/unit_registry.py",
+        "sha256": "13a90a0d0dfc9f1792e6aa9bc428dbe25d4c151a1224889fd1f0bef2d7c09b53"
+      },
+      {
+        "file": "tools/validate-stage-ally-capacity.py",
+        "sha256": "bacd7bce33eb316a465609db4729db93a1ff6eda4e992fe8aa07cb00b9e2a7c4"
+      }
+    ]
+  },
+  "candidate": {
+    "summary": {
+      "xml_files": 241,
+      "game_stage_xml_files": 221,
+      "authored_xml_enemy_entries": 8278,
+      "resolved_spatial_rows": 11555,
+      "xml_substages": 1013,
+      "substage_scenarios": 1113,
+      "active_book_definitions": 5,
+      "front_entries": 33,
+      "front_xml_files": 11,
+      "book_front_entries": 0,
+      "risk_records": {
+        "dynamic_visible_or_near": 6619,
+        "legacy_front": 33,
+        "unexplained_fixed_or_point": 1146,
+        "boundary_ring": 332,
+        "beyond_ring": 5,
+        "start_fixed_visible": 205,
+        "inside_collision_polygon": 140,
+        "wave_dialogue_fixed_visible": 15
+      },
+      "high_findings": 383,
+      "new_high_findings": 0,
+      "active_bypasses": 23,
+      "bypass_categories": {
+        "cheat": 4,
+        "mercenary": 4,
+        "calibration": 1,
+        "performance": 1,
+        "summon": 3,
+        "combat-enemy": 5,
+        "transform": 3,
+        "protagonist": 2
+      },
+      "cf6": {
+        "cf6-sting": {
+          "maps": 21,
+          "map_ids": [
+            "A01",
+            "A02",
+            "A03",
+            "A04",
+            "A05",
+            "A06",
+            "A07",
+            "A08",
+            "A09",
+            "A10",
+            "A11",
+            "A12",
+            "A13",
+            "A14",
+            "A15",
+            "A16",
+            "A17",
+            "A18",
+            "A19",
+            "A20",
+            "TUTORIAL"
+          ],
+          "records": 428,
+          "fixed_slots": 0,
+          "fixed_slot_identities": 0,
+          "fixed_slot_parent_spawn_indices": {},
+          "geometry_probe_zones": {
+            "inside_walk": 1399,
+            "boundary_ring": 1
+          },
+          "fixed_coordinates_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "cf6-type61": {
+          "maps": 21,
+          "map_ids": [
+            "A01",
+            "A02",
+            "A03",
+            "A04",
+            "A05",
+            "A06",
+            "A07",
+            "A08",
+            "A09",
+            "A10",
+            "A11",
+            "A12",
+            "A13",
+            "A14",
+            "A15",
+            "A16",
+            "A17",
+            "A18",
+            "A19",
+            "A20",
+            "TUTORIAL"
+          ],
+          "records": 569,
+          "fixed_slots": 158,
+          "fixed_slot_identities": 158,
+          "fixed_slot_parent_spawn_indices": {
+            "0": 38,
+            "1": 62,
+            "left": 2,
+            "right": 1,
+            "2": 43,
+            "-1": 5,
+            "3": 7
+          },
+          "geometry_probe_zones": {
+            "inside_walk": 1162,
+            "boundary_ring": 1
+          },
+          "fixed_coordinates_sha256": "94495623e1dcc2dd5436cb9d8e1c68c0edb4535461c81b637980322b0abd7a61"
+        }
+      },
+      "errors": [],
+      "boundary": "Static alternatives and finite coordinate probes; no Flash/CS6 execution; quotas/scenarios never summed as alive peaks."
+    },
+    "context": {
+      "schema": "spawn-visibility-audit.v1",
+      "input_manifest_sha256": "938f52e8904244dafe62ea6ee930cd5919bb453b24a3b0cc0f25440180d81627",
+      "input_root": "/workspace/scratch/3e8b105f2a1b/repo",
+      "input_commit": null,
+      "input_tree": null,
+      "input_mode": "working-tree",
+      "baseline_reference_commit": "090146ec153209ebb09f4f8e026ba5a710e90b82",
+      "baseline_reference_tree": "879e636c748d3802fc55ea0617b6f785e0c62f7f",
+      "exceptions_sha256": "92d53db9903795e70eda6ec9b710c5f3c5ba2ddcccb0fdea034a43a3f6e6f77d",
+      "exceptions_mode": "working-tree-governance (also when auditing a frozen input revision)",
+      "audit_tool_sha256": "e7ae9f058fe99d5612ab38eb8a194cae9d79ebd6fc5038dcece51fb4d6bfdb5d",
+      "executed_helpers": [
+        {
+          "file": "tools/validate-stage-ally-capacity.py",
+          "sha256": "d9a601bb0746a5c062df99ef73d1de85a50f2998e0d30fbe5377a26798a1d9f0"
+        },
+        {
+          "file": "tools/cf6-roguelike-content/placement-review/source-boundary-check.py",
+          "sha256": "9eebaa8b66103cf983b4fced35c7f69b1dcf17fe931fea3cb067581a702d4b38"
+        },
+        {
+          "file": "tools/unit_registry.py",
+          "sha256": "13a90a0d0dfc9f1792e6aa9bc428dbe25d4c151a1224889fd1f0bef2d7c09b53"
+        }
+      ],
+      "executed_helpers_mode": "current audit checkout code; input_manifest helper entries are historical input bytes when --revision is used",
+      "viewport_model": "HorizontalScroller.composeFrame initial snap; 1024/1366 x576, scales1/.85/1.25, both facings; Stage.height-64",
+      "gate": "new or spatially changed high findings; baseline exceptions do not certify runtime correctness"
+    },
+    "input_manifest_delta_from_baseline": [
+      {
+        "file": "data/stages/基地车库/摇滚公园.xml",
+        "sha256": "d380e222e57cb044d4567abbfff527f79fa8473c223c71ac3b8c3302e4d8f28a"
+      },
+      {
+        "file": "scripts/类定义/org/flashNight/arki/camera/HorizontalScroller.as",
+        "sha256": "b1bcd5e83bd7caccc9d4fd1278f156980ff5193c0c3cef4efb57ceb75e202fcd"
+      },
+      {
+        "file": "scripts/类定义/org/flashNight/arki/scene/WaveSpawner.as",
+        "sha256": "397b228a7b5387c0462618679251240d0c017b3b1a722d350a2fcac8cc48f535"
+      },
+      {
+        "file": "tools/asloader-modules.json",
+        "sha256": "1a6d3c0feb0163927446755d58e0b63a062e026948e0cc9fae9c3833a5827ef1"
+      },
+      {
+        "file": "tools/validate-stage-ally-capacity.py",
+        "sha256": "d9a601bb0746a5c062df99ef73d1de85a50f2998e0d30fbe5377a26798a1d9f0"
+      }
+    ]
+  },
+  "r1": {
+    "analogous_substages": 48,
+    "strict_boss_without_entry_animation_substages": 8,
+    "threshold_triggered": true,
+    "threshold_branch": "A-requires-freeze-feasibility-review",
+    "definition": "indexed/direct-load; blocking Start; first wave; hostile explicit singleton; Delay<=1000; nominal 1024/scale1/right visible; scenarios deduplicated by file/SubStage",
+    "boundary": "Position-only candidates are geometric, not visual/art approval. A->B safety downgrade is documented separately."
+  },
+  "commands": [
+    "python -X utf8 -B tools/audit-stage-spawn-visibility.py --revision 090146ec153209ebb09f4f8e026ba5a710e90b82 --check --output <baseline-output>",
+    "python -X utf8 -B tools/audit-stage-spawn-visibility.py --check --output <candidate-output>"
+  ]
+}
