@@ -463,3 +463,4 @@ org.flashNight.arki.unit.MagamiFixedStats;
 CfxAncientBoot;
 CfxAncientTurretPatch;
 org.flashNight.arki.unit.UnitComponent.Routing.PersistentGunMan;
+CfxAncientBoot.main(this);

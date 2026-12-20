@@ -745,6 +745,16 @@ class org.flashNight.neur.Server.AgentHarnessService {
 
     private static function projectProjectile(clip:MovieClip):Object {
         var shot:Object = {id:clip._name, type:clip.子弹种类, asset:clip.baseAsset};
+        // #506/#508 仅在隔离测试槽请求快照时读取单位弹，保留世界坐标和装备结算后的初值。
+        if (clip.unitBulletConfig != undefined) {
+            shot.shootX = clip.shootX;
+            shot.shootY = clip.shootY;
+            shot.shootZ = clip.shootZ;
+            shot.z = clip.Z轴坐标;
+            shot.velocity = clip.子弹速度;
+            shot.hitPoint = clip.hitPoint;
+            shot.hitPointMax = clip.hitPointMax;
+        }
         if (typeof clip.area == "movieclip" && clip.area._parent === clip) {
             var bounds:Object = clip.area.getBounds(clip);
             shot.areaWidth = bounds.xMax - bounds.xMin;

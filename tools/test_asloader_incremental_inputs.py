@@ -27,6 +27,7 @@ class InputTests(unittest.TestCase):
         catalog = json.loads((self.live / inc.CATALOG).read_bytes())
         catalog['shared']['classes'] = ['app.Shared']
         catalog['boot']['classes'] = ['app.Boot']
+        catalog['boot'].pop('entryClass', None)
         self.put(inc.CATALOG, json.dumps(catalog).encode())
         self.source(inc.CLASSES + 'org/flashNight/neur/Server/SaveManager.as',
                     'class org.flashNight.neur.Server.SaveManager {}')
@@ -64,6 +65,25 @@ class InputTests(unittest.TestCase):
         _, files = inc.collect(self.root, self.snapshot, 'sdk', 'validators',
                                project_report=report, previous_projects=previous)
         return report, files
+
+    def test_boot_calls_its_owned_entry_once_after_class_references(self):
+        original, files = self.project_plan()
+        inc.sync_projects(self.root, original, files)
+        root = 'scripts/asLoaderModuleRoots/boot.as'
+        self.assertNotIn(b'.main(this)', (self.root/root).read_bytes())
+        cat = json.loads((self.root/inc.CATALOG).read_bytes())
+        cat['boot']['entryClass'] = 'app.Boot'
+        self.put(inc.CATALOG, json.dumps(cat).encode())
+        report, files = self.project_plan(original['ownership'])
+        self.assertEqual([row['path'] for row in report['changes']], [root])
+        inc.sync_projects(self.root, report, files)
+        text = (self.root/root).read_text(encoding='utf-8-sig')
+        self.assertTrue(text.endswith('app.Boot;\napp.Boot.main(this);\n'))
+        self.assertEqual(text.count('.main(this);'), 1)
+        cat['boot']['entryClass'] = 'app.Shared'
+        self.put(inc.CATALOG, json.dumps(cat).encode())
+        with self.assertRaisesRegex(ValueError, 'owned by boot'):
+            self.project_plan(report['ownership'])
 
     def test_project_only_catalog_add_remove_and_stale_edit(self):
         initial, files = self.project_plan()

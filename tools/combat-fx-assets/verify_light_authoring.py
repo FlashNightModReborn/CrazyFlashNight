@@ -114,7 +114,10 @@ def decode(text):
             _,label,wire=line.split(" ",2)
             values[label]=[list(map(float,row.split(",")[1:])) for row in wire.split(";") if row]
         elif line.startswith("LightGameplay "):
-            name,data=line.removeprefix("LightGameplay ").split(" 火箭弹|",1)
+            # The launchers share the stock movie clip, but carry different projectile IDs.
+            prefix,data=line.removeprefix("LightGameplay ").split("|",1)
+            name,kind=prefix.rsplit(" ",1)
+            assert kind=={"RPG":"单发火箭弹","M3 Rocket Launcher":"火箭弹"}[name],prefix
             gameplay[name]=data
     return values,gameplay
 

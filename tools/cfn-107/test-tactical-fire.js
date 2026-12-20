@@ -593,6 +593,24 @@ test('same-point, near-tip and reversed manual shots keep keyboard trajectory wi
   }else{eq(p.速度X,30);eq(p.fixedRotation,0);eq(s.projectionCount,1);}
  }
 });
+test('scope auto freezes only ordinary grenade depth and releases the reusable gun template',()=>{
+ for(const dz of [0,40,-40]){
+  const e=setup(),p=e.m.子弹属性;
+  p.子弹种类='榴弹';e.u.Z轴坐标=300;e.target.Z轴坐标=300+dz;e.target._y=300+dz;
+  e.f.start();eq(e.emissions.length,1);
+  const first=e.emissions[0],a=first.__tacticalDepth;
+  ok(a);eq(a.ground,false);eq(a.z,300+dz);eq(a.originalZ,300);
+  close(a.frames*a.step,dz,'progress over dominant axis');
+  eq(p.__tacticalDepth,undefined);eq(p.__tacticalProjection,undefined);eq(p.速度X,undefined);
+  e.target.Z轴坐标+=100;eq(a.z,300+dz,'no target retained');
+  e.u.自瞄中=false;e.f.release();e.tick(10);e.f.start();
+  eq(e.emissions.length,2);eq(e.emissions[1].__tacticalDepth,undefined);
+ }
+ for(const type of ['普通子弹','火箭弹','fm92刺弹炮弹','爆炎手里剑']){
+  const e=setup();e.m.子弹属性.子弹种类=type;e.f.start();
+  eq(e.emissions[0].__tacticalDepth,undefined);ok(Number.isFinite(e.emissions[0].速度X));
+ }
+});
 test('authored fixed barrel bypasses scope and never consumes manual pointer',()=>{
  const e=setup();e.begin();e.c.TacticalAimController.setMouseAim(e.u,true);const p={固定枪口方向:true,速度X:5,速度Y:6,ZY比例:7,Z偏移:8,fixedRotation:123};
  e.c.WeaponFireCore.applyAimingLogic(e.u,'长枪',p);eq(p.fixedRotation,123);eq(p.速度X,undefined);eq(e.samples.owners.length,0);

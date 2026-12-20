@@ -130,6 +130,14 @@ def plan(root=ROOT, *, class_sources=None, template_bytes=None):
             source = sources[fqn.replace('.', '/')+'.as'].decode('utf-8-sig')
             if not re.search(r'\binterface\s+'+re.escape(fqn)+r'\b', source):
                 refs.append(fqn+';')
+        # CS6 embeds an owned class on reference, but does not invoke its main method.
+        # Preserve the boot movie's original timeline scope when rebuilding it from source.
+        entry = catalog[name].get('entryClass')
+        if entry is not None:
+            if (name != 'boot' or not isinstance(entry, str) or owners.get(entry) != 'boot'
+                    or not re.fullmatch(r'[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*', entry)):
+                raise ValueError('entryClass must be a class owned by boot')
+            refs.append(entry+'.main(this);')
         outputs[projects[name]['roots']] = as_bytes('\n'.join(refs)+'\n')
         excluded = [fqn for fqn in owners if owners[fqn] != name]
         outputs[projects[name]['exclude']] = (

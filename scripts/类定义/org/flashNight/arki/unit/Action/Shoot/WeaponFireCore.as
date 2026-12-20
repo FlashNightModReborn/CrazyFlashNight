@@ -276,6 +276,8 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponFireCore {
      * @return Void
      */
     public static function applyAimingLogic(owner, weaponType:String, bulletProps:Object, muzzlePosition:MovieClip):Void {
+        // 另有直接调用本函数的枪械。新一发不得沿用上发深度，shootZ 已由枪口重新采样。
+        if (bulletProps.__tacticalDepth != null) delete bulletProps.__tacticalDepth;
         // 原生演出已固定枪管方向的战技仍走正常弹药/枪口提交，但不追踪自瞄目标。
         if (bulletProps.固定枪口方向 === true) {
             resetAimingProperties(bulletProps);
@@ -325,8 +327,20 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponFireCore {
                 var airCoef:Number = (target.身高 != undefined && isFinite(Number(target.身高)) && Number(target.身高) > 0)
                     ? Number(target.身高) / 175 : 1;
                 if (target.浮空高度) defaultHeight += Number(target.浮空高度) * airCoef;
-                if (!projectAimPoint(bulletProps, target._x, target._y - defaultHeight, Number(target.Z轴坐标)))
+                var aimY:Number = target._y - defaultHeight;
+                var aimZ:Number = Number(target.Z轴坐标);
+                if (!projectAimPoint(bulletProps, target._x, aimY, aimZ)) {
                     resetAimingProperties(bulletProps);
+                } else if (bulletProps.子弹种类 == "榴弹" && bulletProps.子弹速度 > 0
+                        && isFinite(bulletProps.shootZ) && isFinite(aimZ)) {
+                    // #506 普通榴弹的屏幕 Y 包含重力，不能用来推算 Z。
+                    // 按投影主轴时间插值，越过目标后固定纵深，触地仍由自由落体处理。
+                    var ticks:Number = Math.max(Math.abs(target._x - bulletProps.shootX),
+                        Math.abs(aimY - bulletProps.shootY)) / bulletProps.子弹速度;
+                    bulletProps.__tacticalDepth = {frames:ticks, z:aimZ, originalZ:bulletProps.shootZ,
+                        step:(aimZ - bulletProps.shootZ) / ticks, ground:false, automatic:true};
+                    bulletProps.__tacticalProjection = true;
+                }
             } else {
                 // 目标已死亡，重置瞄准属性
                 resetAimingProperties(bulletProps);
@@ -373,7 +387,7 @@ class org.flashNight.arki.unit.Action.Shoot.WeaponFireCore {
 
     private static function clearTacticalProjection(props:Object):Void {
         resetAimingProperties(props);
-        delete props.fixedRotation;
+        if (props.__tacticalDepth == null || !props.__tacticalDepth.automatic) delete props.fixedRotation;
         if (props.__tacticalDepth!=null) {
             props.shootZ=props.__tacticalDepth.originalZ;
             delete props.__tacticalDepth;

@@ -61,7 +61,7 @@ class CfxAncientTurretPatch {
     static var _heroShots:Array = null;
     static var _gateDepth:Number = 0;
     static var _gateLoggedMs:Number = -99999;
-    static var _diagSo:SharedObject = null;
+    // Keep the bounded trace local to this run. A global SOL would cross save slots.
     static var _diagLog:String = "";
     static var _diagSeq:Number = 0;
 
@@ -720,11 +720,6 @@ class CfxAncientTurretPatch {
     static function diagReset():Void {
         CfxAncientTurretPatch._diagLog = "";
         CfxAncientTurretPatch._diagSeq = 0;
-        try {
-            CfxAncientTurretPatch._diagSo = SharedObject.getLocal("cfxAncientDiag");
-            CfxAncientTurretPatch._diagSo.data.log = "";
-            CfxAncientTurretPatch._diagSo.flush();
-        } catch (e0:Error) {}
     }
 
     static function diagLog(msg:String):Void {
@@ -732,13 +727,6 @@ class CfxAncientTurretPatch {
         CfxAncientTurretPatch._diagSeq = Number(CfxAncientTurretPatch._diagSeq) + 1;
         if (CfxAncientTurretPatch._diagSeq > 240) return;
         CfxAncientTurretPatch._diagLog = CfxAncientTurretPatch._diagLog + " | " + msg;
-        try {
-            if (CfxAncientTurretPatch._diagSo == null) {
-                CfxAncientTurretPatch._diagSo = SharedObject.getLocal("cfxAncientDiag");
-            }
-            CfxAncientTurretPatch._diagSo.data.log = CfxAncientTurretPatch._diagLog;
-            CfxAncientTurretPatch._diagSo.flush();
-        } catch (e1:Error) {}
     }
 
     static function heroName():String {

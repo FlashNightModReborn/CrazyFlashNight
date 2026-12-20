@@ -451,7 +451,20 @@
         </movement>
         <attribute>
             <unitBullet>
-                <hitPoint>1</hitPoint>
+                <hitPoint>4</hitPoint>
+                <hitEffect>火花</hitEffect>
+                <zTolerance>25</zTolerance>
+            </unitBullet>
+        </attribute>
+    </bullet>
+    <bullet>
+        <name>单发火箭弹</name>
+        <movement>
+            <func>accelerated</func>
+        </movement>
+        <attribute>
+            <unitBullet>
+                <hitPoint>7</hitPoint>
                 <hitEffect>火花</hitEffect>
                 <zTolerance>25</zTolerance>
             </unitBullet>
@@ -486,7 +499,7 @@
         </movement>
         <attribute>
             <unitBullet>
-                <hitPoint>3</hitPoint>
+                <hitPoint>10</hitPoint>
                 <hitEffect>火花</hitEffect>
                 <zTolerance>25</zTolerance>
             </unitBullet>
@@ -499,7 +512,7 @@
         </movement>
         <attribute>
             <unitBullet>
-                <hitPoint>3</hitPoint>
+                <hitPoint>10</hitPoint>
                 <hitEffect>火花</hitEffect>
                 <zTolerance>25</zTolerance>
             </unitBullet>
@@ -525,7 +538,7 @@
         </movement>
         <attribute>
             <unitBullet>
-                <hitPoint>1</hitPoint>
+                <hitPoint>4</hitPoint>
                 <hitEffect>火花</hitEffect>
                 <zTolerance>25</zTolerance>
             </unitBullet>
@@ -538,7 +551,7 @@
         </movement>
         <attribute>
             <unitBullet>
-                <hitPoint>1</hitPoint>
+                <hitPoint>2</hitPoint>
                 <hitEffect>火花</hitEffect>
                 <zTolerance>25</zTolerance>
             </unitBullet>

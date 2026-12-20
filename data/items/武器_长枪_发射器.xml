@@ -20,7 +20,7 @@
       <interval>800</interval>
       <singleshoot>true</singleshoot>
       <velocity>20</velocity>
-      <bullet>火箭弹</bullet>
+      <bullet>单发火箭弹</bullet>
       <sound>re_GL_m202.wav</sound>
       <muzzle>发射器枪火</muzzle>
       <bullethit>火花</bullethit>
@@ -46,7 +46,7 @@
           <formula>1</formula>
           <status>confirmed</status>
           <displayEligible>true</displayEligible>
-          <inputDigest>fnv1a32:2406b293</inputDigest>
+          <inputDigest>fnv1a32:5d4ad64f</inputDigest>
           <auditRef>weapon:RPG:data</auditRef>
         </data>
       </profiles>
@@ -188,7 +188,7 @@
       <interval>800</interval>
       <singleshoot>true</singleshoot>
       <velocity>20</velocity>
-      <bullet>火箭弹</bullet>
+      <bullet>单发火箭弹</bullet>
       <sound>re_GL_m202.wav</sound>
       <muzzle>发射器枪火</muzzle>
       <bullethit>火花</bullethit>
@@ -214,7 +214,7 @@
           <formula>1</formula>
           <status>confirmed</status>
           <displayEligible>true</displayEligible>
-          <inputDigest>fnv1a32:0787e17a</inputDigest>
+          <inputDigest>fnv1a32:0b729962</inputDigest>
           <auditRef>weapon:RPG7V2:data</auditRef>
         </data>
       </profiles>
@@ -304,7 +304,7 @@
       <diffusion>5</diffusion>
       <interval>500</interval>
       <singleshoot>true</singleshoot>
-      <velocity>17</velocity>
+      <velocity>20</velocity>
       <bullet>榴弹</bullet>
       <sound>re_GL_ChinaLake.wav</sound>
       <muzzle>发射器枪火</muzzle>
@@ -476,7 +476,7 @@
       <diffusion>5</diffusion>
       <interval>500</interval>
       <singleshoot>true</singleshoot>
-      <velocity>15</velocity>
+      <velocity>19</velocity>
       <bullet>榴弹</bullet>
       <sound>re_GL_ChinaLake.wav</sound>
       <muzzle>发射器枪火</muzzle>

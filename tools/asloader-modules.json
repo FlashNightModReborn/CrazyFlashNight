@@ -396,6 +396,7 @@
     "symbol": "asLoader",
     "swf": "scripts/asLoaderLogic.swf",
     "xfl": "scripts/asLoader/asLoader.xfl",
+    "entryClass": "CfxAncientBoot",
     "classes": [
       "org.flashNight.arki.component.Buff.Component.IBuffComponent",
       "org.flashNight.arki.component.Buff.Component.TickComponent",

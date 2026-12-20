@@ -16,6 +16,8 @@ asLoader 是游戏启动代码子系统。主影片仍从 `scripts/asLoader.swf`
 
 常驻壳在创建 `__asLoaderCode` 之前安装根层级分配器，模块静态构造器使用 1024 至 32767 的动态区。S1 沿用同一计数器，回绕时跳过仍在使用的层。可用[运行时回归夹具](../tools/asloader-runtime-regression/)复现主时间轴装入、移除真实注释框的过程，并检查冷却轮、连续射击、刀光回收和延迟存盘回调。
 
+`tools/asloader-modules.json` 的 `boot.entryClass` 指定启动帧需要主动调用的类。仅在 `classes` 中列名会让 CS6 嵌入类定义，仍需由生成器在类引用末尾写入一次 `CfxAncientBoot.main(this)` 才能注册混沌使者和王国毁灭者的炮塔逻辑。入口类必须归属 boot。改动后可在游戏内检查放置炮塔时切换空手、回收后恢复长枪并能继续开火。
+
 只编辑 canonical 类源码、原 boot 输入及上述入口；`tools/build-asloader-modules.py` 从单一类归属表生成 XFL root、roots/exclude 文件和忽略目录 `tmp/asloader-modules` 中的完整编译路径镜像。非本模块的已登记类用 `intrinsic class` API 声明，仅保留签名，不产生替身实现；本模块和其他源码仍用原始字节。接口和实现切换时写入新时间戳，不能用 `copy2` 倒签日期而让 CS6 复用旧 ASO。类所有权表不持有 `BOOT_SOURCES` 或业务阶段表。
 
 标准 `powershell -File scripts/compile_test.ps1 -Target publish -TimeoutSeconds 900` 在已绑定的原生 CS6 上默认使用 Overlay Stubs，逐模块决定是否发布。Overlay 在隔离目录只为外部登记类型生成声明，本模块实现和未登记源码从冻结的类目录读取。需要使用完整镜像时加 `-ModuleLayout Mirror`。每个模块的编译键涵盖自己的实现、外部声明、可见未登记类、类内与帧内的传递 include、XFL 及编译环境。首轮真实全编建立成功记录，后续复用须匹配原模块字节与原编译证据。`-PlanOnly` 显示原因，`-ForceFull` 沿相同流程重编三件。编译父任务持有仓库锁，每次调用 CS6 再取得机器锁。只核对仓库管理的 XFL、roots 和 exclude 时，可用 `python -B tools/build-asloader-modules.py --check-projects`。原来的 `--check` 还会核对独立生成器的完整临时镜像。
