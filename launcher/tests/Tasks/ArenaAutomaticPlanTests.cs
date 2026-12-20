@@ -333,7 +333,7 @@ namespace CF7Launcher.Tests.Tasks
         [Fact]
         public void Host_StandardBatchBindsRankTenReservesToTheVisibleBeastGroup()
         {
-            // Standard UI requests all ten cards in order. A single-card seed consumes different draws.
+            // Standard UI requests ten public and two hidden cards. A single card consumes different draws.
             var sent = new List<JObject>();
             var posted = new List<JObject>();
             const int seed = 110;

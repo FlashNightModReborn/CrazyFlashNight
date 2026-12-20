@@ -41,8 +41,9 @@ namespace CF7Launcher.Tests.AgentRuntime
         [Fact]
         public void HumanArenaSampleRequiresMatchingExplicitIsolatedSlotAndLeavesNormalRandom()
         {
-            const string slot = "cf7_agent_cfn520_fixed_0123456789abcdef";
-            const string normal = "cf7_agent_cfn520_normal_0123456789abcdef";
+            const string slot = "cf7_agent_cfn520_fixed_01234567";
+            const string normal = "cf7_agent_cfn520_normal_01234567";
+            Assert.Null(AgentHarnessPolicy.ArenaAcceptanceSlot(true, normal + "0"));
             Assert.Null(AgentHarnessPolicy.ArenaAcceptanceSlot(false, slot));
             Assert.Null(AgentHarnessPolicy.ArenaAcceptanceSlot(true, null));
             Assert.Null(AgentHarnessPolicy.ArenaAcceptanceSlot(true, "cf7_agent_cfn520_template"));
@@ -53,7 +54,7 @@ namespace CF7Launcher.Tests.AgentRuntime
             Assert.False(AgentHarnessPolicy.UseArenaSample(normal, normal));
             Assert.False(AgentHarnessPolicy.UseArenaSample(slot, normal));
             Assert.False(AgentHarnessPolicy.UseArenaSample(slot, null));
-            Assert.False(AgentHarnessPolicy.UseArenaSample(slot, "cf7_agent_cfn520_fixed_0123456789abcdee"));
+            Assert.False(AgentHarnessPolicy.UseArenaSample(slot, "cf7_agent_cfn520_fixed_01234566"));
             Assert.True(AgentHarnessPolicy.UseArenaSample(slot, slot));
         }
 

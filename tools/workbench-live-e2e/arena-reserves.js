@@ -57,9 +57,66 @@ function tierTen() {
       source:o.sourceGroupName, parameters:o.parameters})) };
 }
 
+// Only normal input, scoped to a single, positively acknowledged standard challenge.
+// Never repeat a submission or act outside the test slot. Stop on death or scene exit.
+async function observeBattle(harness, slot, log, first) {
+  const deadline = Date.now() + 120000;
+  let lastSpawn = first.arena.spawned, lastFrame = -1, lastSwitch = -100, peak = first.arena.alive;
+  let lastHit = -100, lastMedicine = -100;
+  while (Date.now() < deadline) {
+    await sleep(180);
+    const reply = await harness.worldSnapshot({});
+    assert(reply.ok && reply.data && reply.data.slot === slot, 'Lost dedicated slot');
+    const {frame, hero, units, arena, paused, money} = reply.data;
+    if (!arena || !hero || !hero.present || hero.hp <= 0) {
+      log('战斗停止', {frame, arena, hp:hero?.hp, money});
+      break;
+    }
+    if (lastFrame === frame) continue;
+    lastFrame = frame;
+    peak = Math.max(peak, arena.alive);
+    const targets = (units || []).filter(u => u.faction === 'enemy' && u.hp > 0);
+    log('战斗取样', {frame, money, arena, paused, hp:hero.hp, mode:hero.attackMode,
+      x:hero.x, z:hero.z, direction:hero.direction, targets:targets.length, reloading:hero.reloading});
+    assert.equal(arena.total, 24);
+    assert(!arena.blocked && arena.spawned >= lastSpawn && arena.spawned <= 24);
+    assert.equal(arena.pending, 24 - arena.spawned);
+    assert(arena.alive >= 0 && peak <= 12);
+    assert.equal(arena.victoryFrozen, arena.pending > 0);
+    if (arena.spawned > lastSpawn) {
+      log('补刷', {frame, previous:lastSpawn, arena});
+      lastSpawn = arena.spawned;
+    }
+    if (arena.spawned === 24 && !arena.victoryFrozen) {
+      log('替补全部生成并解除判胜冻结', {frame, peak, arena, money});
+      return;
+    }
+    if (paused || !targets.length || hero.reloading) continue;
+    let keys = [], durationFrames = 5;
+    if (hero.hp < hero.maxHp * 0.6 && frame - lastMedicine > 55) {
+      keys = ['drug_1']; lastMedicine = frame;
+    } else if (hero.attackMode !== '长枪' && frame - lastSwitch > 25) {
+      keys = ['switch_weapon']; lastSwitch = frame; durationFrames = 2;
+    } else {
+      const cost = u => Math.abs(u.z - hero.z) * 4 + Math.abs(u.x - hero.x);
+      const target = targets.sort((a,b) => cost(a) - cost(b))[0];
+      const dx = target.x - hero.x, dz = target.z - hero.z;
+      if (Math.abs(dz) > 22) keys.push(dz > 0 ? 'down' : 'up');
+      if (Math.abs(dx) > 450 || (dx > 15 && hero.direction === '左') || (dx < -15 && hero.direction === '右'))
+        keys.push(dx > 0 ? 'right' : 'left');
+      if (Math.abs(dz) < 40 || frame - lastHit > 15) { keys.push('attack'); lastHit = frame; }
+    }
+    if (keys.length) {
+      const result = await harness.worldAct({act:'hold_keys', keys, durationFrames});
+      assert(result.ok, 'Battle input refused: ' + result.error);
+    }
+  }
+  throw Error('Full refill not witnessed. Last spawn count: ' + lastSpawn);
+}
+
 async function run(mode, expectedRoot) {
-  assert(['--open', '--probe', '--normal'].includes(mode), 'Use --open, --probe or --normal');
-  const probe = mode === '--probe', sample = mode !== '--normal';
+  assert(['--open', '--probe', '--battle', '--normal'].includes(mode), 'Use --open, --probe, --battle or --normal');
+  const probe = mode === '--probe' || mode === '--battle', sample = mode !== '--normal';
   const bin = resolveRuntimeExecutable(root, 'isolated_candidate');
   if (expectedRoot) assert.equal(path.resolve(bin.deploymentRoot), path.resolve(expectedRoot), 'Unexpected candidate');
   if (!probe) {
@@ -71,7 +128,8 @@ async function run(mode, expectedRoot) {
     if (guard.status === 3) throw Error('已有游戏启动器在运行。请保存并正常退出旧窗口，然后再双击本入口。');
     assert.equal(guard.status, 0, '无法确认启动器是否空闲');
   }
-  const slot = 'cf7_agent_cfn520_' + (sample ? 'fixed_' : 'normal_') + crypto.randomBytes(8).toString('hex');
+  const slot = 'cf7_agent_cfn520_' + (sample ? 'fixed_' : 'normal_') + crypto.randomBytes(4).toString('hex');
+  assert(slot.length <= 32, 'Slot exceeds Bootstrap limit');
   const dir = path.join(root, 'tmp', 'cfn520', slot);
   fs.mkdirSync(dir, { recursive: true });
   const log = (phase, data) => {
@@ -106,6 +164,7 @@ async function run(mode, expectedRoot) {
       return res.success && res.result;
     };
     const ready = await waitFor(read, 40000, 'Arena previews not ready');
+    await harness.webScreenshot({outputPath:path.join(dir, 'cards.png')});
     log('段位 10', ready);
     assert.equal(ready.source, 'meta-team');
     assert.equal(ready.equivalent, 4);
@@ -129,7 +188,7 @@ async function run(mode, expectedRoot) {
     log('已点击一次签约', {generation:selected.generation});
     const first = await waitFor(async () => {
       const snapshot = await harness.worldSnapshot({});
-      if (!snapshot.ok || !snapshot.data) return false;
+      if (!snapshot.ok || !snapshot.data) { log('快照未就绪',{error:snapshot.error}); return false; }
       const {slot:current, money, arena, frame, scene} = snapshot.data;
       assert.equal(current, slot);
       log('场景', {money,frame,scene,arena});
@@ -142,6 +201,7 @@ async function run(mode, expectedRoot) {
     assert.equal(first.arena.blocked, false);
     assert.equal(first.arena.victoryFrozen, true);
     log('首批和押金检查通过', first);
+    if (mode === '--battle') await observeBattle(harness, slot, log, first);
   } finally {
     if (harness.activeSession) {
       const closed = await harness.shutdownSession({forceOnTimeout:false});

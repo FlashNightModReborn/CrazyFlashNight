@@ -51,7 +51,8 @@ namespace CF7Launcher.AgentHarness
         internal static string ArenaAcceptanceSlot(bool isolatedInteractive, string requested)
         {
             return isolatedInteractive && IsValidAgentSlot(requested)
-                && Regex.IsMatch(requested, @"\Acf7_agent_cfn520_(fixed|normal)_[0-9a-f]{16}\z")
+                && CF7Launcher.Save.SaveSlotKey.IsValid(requested)
+                && Regex.IsMatch(requested, @"\Acf7_agent_cfn520_(fixed|normal)_[0-9a-f]{8}\z")
                 ? requested : null;
         }
 
