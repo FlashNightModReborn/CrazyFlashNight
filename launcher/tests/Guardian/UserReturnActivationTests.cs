@@ -58,6 +58,42 @@ public sealed class UserReturnActivationTests
     });
 
     [Fact]
+    public void OpaqueNoninteractiveHudPassesReturnGestureToTheWorldBelow() => Sta(() =>
+    {
+        using var fixture = new Fixture();
+        var world = Assert.IsType<WorldCompositionSurface>(fixture.Surface);
+        var widget = new SolidWidget(world.Bounds, interactive: false);
+        using var hud = fixture.ShowHud(widget);
+        PlaceAboveDesktop(hud);
+        Assert.Same(fixture.Root, hud.Owner);
+        Assert.True(IsWindowVisible(hud.Handle));
+        Assert.Equal(1, hud.LastPaintedWidgetCount);
+
+        // On this STA, WindowFromPoint must actually probe the opaque HUD pixel
+        // before HTTRANSPARENT passes the hit to the world underneath.
+        widget.LastHitTest = null;
+        Assert.Equal(world.Handle, WindowFromPoint(fixture.Hit));
+        Assert.Equal(fixture.Hit, widget.LastHitTest);
+        fixture.Arm();
+        Assert.False(fixture.Authority.IsGameKeyboardAdmitted);
+        Assert.Equal(new IntPtr(3), SendMessage(hud.Handle, MouseActivate, fixture.Root.Handle, ActivateLeft));
+        Assert.Empty(fixture.Focus.Writes); // Only the world can spend the receipt.
+        Assert.Equal(new IntPtr(4), fixture.MouseActivate());
+        Assert.Equal(fixture.Root.Handle, Assert.Single(fixture.Focus.Writes));
+
+        Point client = world.PointToClient(fixture.Hit);
+        var position = new IntPtr((client.Y << 16) | (client.X & 0xffff));
+        SendMessage(world.Handle, Down, new IntPtr(1), position);
+        fixture.Release();
+        SendMessage(world.Handle, Up, IntPtr.Zero, position);
+        world.Drain();
+        Assert.Single(fixture.Focus.Writes);
+        Assert.Empty(fixture.Sink.Sent);
+        Assert.Empty(widget.Events);
+        Assert.False(fixture.Authority.IsGameKeyboardAdmitted);
+    });
+
+    [Fact]
     public void ReleaseSchedulesTheExistingAdmissionRefreshAfterLeavingTheHook() => Sta(() =>
     {
         using var fixture = new Fixture();
@@ -249,9 +285,10 @@ public sealed class UserReturnActivationTests
     public void ForeignWindowHitAndOwnedDialogForegroundDoNotAuthorizeTheWorldBelow() => Sta(() =>
     {
         using var fixture = new Fixture();
-        using var unrelated = new Form { Owner = fixture.Root, FormBorderStyle = FormBorderStyle.None,
+        using var unrelated = new QuietDialog { Owner = fixture.Root, FormBorderStyle = FormBorderStyle.None,
             StartPosition = FormStartPosition.Manual, Bounds = fixture.Surface.Bounds, ShowInTaskbar = false };
         unrelated.Show();
+        PlaceAboveDesktop(unrelated);
         Assert.Equal(unrelated.Handle, WindowFromPoint(fixture.Hit));
         Assert.Equal(ReturnPointerRoute.Normal, fixture.Observe(Down));
         unrelated.Hide();
@@ -298,8 +335,23 @@ public sealed class UserReturnActivationTests
     }
 
     private static void Sta(Action action) => R1UiAdapterTests.Sta(action);
-    private static void Set(object target, string field, object value) => target.GetType()
+    private static void Set(GuardianForm target, string field, object value) => typeof(GuardianForm)
         .GetField(field, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(target, value);
+
+    private sealed class QuietRoot(bool worker) : GuardianForm(null, false, "", false, true, worker, false)
+    {
+        protected override bool ShowWithoutActivation => true;
+    }
+
+    private sealed class QuietDialog : Form
+    {
+        protected override bool ShowWithoutActivation => true;
+    }
+
+    // Put each HWND in the owner's topmost group after its own presentation path.
+    private static void PlaceAboveDesktop(Form window) =>
+        Assert.True(SetWindowPos(window.Handle, (IntPtr)(-1) /* HWND_TOPMOST */, 0, 0, 0, 0,
+            0x0213 /* SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE | SWP_NOOWNERZORDER */));
 
     private sealed class Fixture : IDisposable
     {
@@ -315,11 +367,12 @@ public sealed class UserReturnActivationTests
 
         internal Fixture(bool hud = false, bool worker = false)
         {
-            Root = new GuardianForm(null, false, "", false, true, worker, false);
+            Root = new QuietRoot(worker);
             Root.StartPosition = FormStartPosition.Manual;
             var working = Screen.PrimaryScreen.WorkingArea;
             Root.Location = new Point(working.Left + 20, working.Top + 20);
             Root.Show();
+            PlaceAboveDesktop(Root);
             var origin = Root.FlashHostPanel.PointToScreen(new Point(24, 24));
             var bounds = new Rectangle(origin, new Size(160, 90));
             Hit = new Point(bounds.Left + 30, bounds.Top + 30);
@@ -329,12 +382,7 @@ public sealed class UserReturnActivationTests
             Manager.UserReturnBoundaryChanged = () => BoundaryChanges++;
             if (hud)
             {
-                var native = new NativeHudOverlay(Root, Root.FlashHostPanel);
-                native.BindPointerAuthority(Authority);
-                native.UserReturnWindowMessage = Manager.HandleUserReturnWindowMessage;
-                native.AddWidget(Widget);
-                native.SetReady();
-                Surface = native;
+                Surface = ShowHud(Widget);
             }
             else
             {
@@ -344,8 +392,19 @@ public sealed class UserReturnActivationTests
                 world.Show();
                 Surface = world;
             }
+            PlaceAboveDesktop(Surface);
             Assert.True(IsWindowVisible(Surface.Handle));
             Assert.Equal(Surface.Handle, WindowFromPoint(Hit));
+        }
+
+        internal NativeHudOverlay ShowHud(SolidWidget widget)
+        {
+            var native = new NativeHudOverlay(Root, Root.FlashHostPanel);
+            native.BindPointerAuthority(Authority);
+            native.UserReturnWindowMessage = Manager.HandleUserReturnWindowMessage;
+            native.AddWidget(widget);
+            native.SetReady();
+            return native;
         }
 
         internal ReturnPointerRoute Observe(int message, uint flags = 0, int age = 0) =>
@@ -405,9 +464,10 @@ public sealed class UserReturnActivationTests
         public long EndpointConsumedSeq => -1;
     }
 
-    private sealed class SolidWidget(Rectangle bounds) : INativeHudWidget
+    private sealed class SolidWidget(Rectangle bounds, bool interactive = true) : INativeHudWidget
     {
         internal readonly List<MouseEventKind> Events = new();
+        internal Point? LastHitTest;
         public Rectangle ScreenBounds => bounds;
         public bool Visible => true;
         public bool WantsAnimationTick => false;
@@ -416,7 +476,11 @@ public sealed class UserReturnActivationTests
         public event EventHandler AnimationStateChanged { add { } remove { } }
         public void Paint(Graphics graphics, float dpr, Point origin) =>
             graphics.FillRectangle(Brushes.Black, bounds.X - origin.X, bounds.Y - origin.Y, bounds.Width, bounds.Height);
-        public bool TryHitTest(Point point) => bounds.Contains(point);
+        public bool TryHitTest(Point point)
+        {
+            LastHitTest = point;
+            return interactive && bounds.Contains(point);
+        }
         public void Tick(int deltaMs) { }
         public void OnMouseEvent(MouseEventArgs args, MouseEventKind kind) => Events.Add(kind);
     }
@@ -429,4 +493,6 @@ public sealed class UserReturnActivationTests
     private static extern bool IsWindowVisible(IntPtr window);
     [DllImport("user32.dll")]
     private static extern bool ShowWindow(IntPtr window, int command);
+    [DllImport("user32.dll")]
+    private static extern bool SetWindowPos(IntPtr window, IntPtr after, int x, int y, int cx, int cy, uint flags);
 }
