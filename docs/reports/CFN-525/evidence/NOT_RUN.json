@@ -1,0 +1,75 @@
+{
+  "scope": "CFN-525 research delivery",
+  "native": "NOT_RUN",
+  "items": [
+    {
+      "item": "PowerShell wrapper execution",
+      "status": "NOT_RUN"
+    },
+    {
+      "item": "CS6 compilation and 0 errors/0 warnings",
+      "status": "NOT_RUN"
+    },
+    {
+      "item": "FP20 fixture behavior",
+      "status": "NOT_RUN"
+    },
+    {
+      "item": "FP20 getRect/twip quantization",
+      "status": "NOT_RUN"
+    },
+    {
+      "item": "real M134 and magnet-stabilized damage chain",
+      "status": "NOT_RUN"
+    },
+    {
+      "item": "real Host mouse/input timing",
+      "status": "NOT_RUN"
+    },
+    {
+      "item": "complete queue half-pierce settlement",
+      "status": "NOT_RUN"
+    },
+    {
+      "item": "random MISS roll",
+      "status": "NOT_RUN"
+    },
+    {
+      "item": "immunity and HP deduction",
+      "status": "NOT_RUN"
+    },
+    {
+      "item": "reflection ownership transfer",
+      "status": "NOT_RUN"
+    },
+    {
+      "item": "AVM1 microbench",
+      "status": "NOT_RUN"
+    },
+    {
+      "item": "game frame P50/P95/P99",
+      "status": "NOT_RUN"
+    },
+    {
+      "item": "native GC",
+      "status": "NOT_RUN"
+    },
+    {
+      "item": "physical scene playtest",
+      "status": "NOT_RUN"
+    },
+    {
+      "item": "same-name MovieClip replacement behavior in AVM1",
+      "status": "NOT_RUN"
+    }
+  ],
+  "known_handoff_limit": "focused ordinary-domain API lacks locked private trace/SWF archive export; diagnostic wrapper cannot grant native PASS",
+  "not_attempted": [
+    "developer machine occupation",
+    "real saves",
+    "production edits",
+    "main merge",
+    "release",
+    "issue closure"
+  ]
+}

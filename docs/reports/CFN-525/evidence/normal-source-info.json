@@ -1,0 +1,288 @@
+{
+  "baseline": {
+    "commit": "7ecf4872aba7fe6f4a1333c6ab707042e0e33e1e",
+    "tree": "e46e486039ffbf140f887ae81b8c65bb781ee932"
+  },
+  "sourceFiles": [
+    {
+      "path": "flashswf/arts/原版素材库-子弹/LIBRARY/子弹-炮弹与爆炸组/普通子弹.xml",
+      "blob": "f9529ace2d957f7c168ca361cc07de2384b5dfeb",
+      "sha256": "017c0efa6d74a093c17b81aaf824d69d93d69f633473b6159bc81d80be0d0386"
+    },
+    {
+      "path": "flashswf/arts/原版素材库-子弹/LIBRARY/无AS链接/Symbol 13.xml",
+      "blob": "858a6257746f84089580635c334eb70030434525",
+      "sha256": "adee0c2a546d9f80e685d620d2b3fc4499ad143d4547fc8b092373386dd373b8"
+    },
+    {
+      "path": "flashswf/arts/原版素材库-子弹/LIBRARY/无AS链接/Symbol 12.xml",
+      "blob": "43c44e94fe40262fa3d8192ebd50b04ed505cba2",
+      "sha256": "6925c069b496069b3b82d331789e9eda7abb0b913cdd214bbd7f7cb1843c00cb"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/Factory/BulletFactory.as",
+      "blob": "2f08a668ecff213c4348a223318b9b1da66c613f",
+      "sha256": "350cfc56f1c11d5bab79bddde0b48a286b0e7d0a72a45b7d917672973cdba530"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Utils/ShootingAngleCalculator.as",
+      "blob": "709982e581344a2fed17210e33dd389ce16703fe",
+      "sha256": "a4f3738abcc82c65906a1d83bb62caac5a8cf94df111fbd323bb0eb933cfb202"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Init/BulletInitializer.as",
+      "blob": "06ae1f79e6f7705c74391e20b9be1e8f228dca35",
+      "sha256": "0ae5fc8a850f9091fc3d120865ebe721b62329e81226ef91fb163506245c1a7a"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootInitCore.as",
+      "blob": "e75ed147a642c2e1807b2bcdca00d42ac4043c86",
+      "sha256": "734fdfb31a648d558214a451df8ea219c3f9f1ebdb17074293452b5de0b8b319"
+    },
+    {
+      "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Collider/AABBCollider.as",
+      "blob": "73088b399108a1ccfc51180540dd6cbd1504e87d",
+      "sha256": "7bed375869b18856c9d9901471670fa4aad7d4437d9e47a958c4eb5b54a0f27f"
+    }
+  ],
+  "evidence": "FROZEN_XFL_NOMINAL_GEOMETRY_AND_SELECTED_AS2_EXPRESSIONS_IN_JAVASCRIPT",
+  "nativeQuantization": "NOT_RUN",
+  "fullFactory": "NOT_RUN",
+  "nominalGeometry": {
+    "units": "world pixels before bullet transform; XFL edge units divided by20",
+    "symbolBounds": {
+      "left": 0,
+      "right": 25,
+      "top": 0,
+      "bottom": 25
+    },
+    "innerMatrix": {
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "tx": 0,
+      "ty": 0
+    },
+    "areaMatrix": {
+      "a": 0.399993896484375,
+      "b": 0,
+      "c": 0,
+      "d": 0.399993896484375,
+      "tx": -5,
+      "ty": -5
+    },
+    "nominalBox": {
+      "left": -5,
+      "right": 4.999847412109375,
+      "top": -5,
+      "bottom": 4.999847412109375
+    },
+    "nominalCorners": [
+      {
+        "x": -5,
+        "y": -5
+      },
+      {
+        "x": 4.999847412109375,
+        "y": -5
+      },
+      {
+        "x": 4.999847412109375,
+        "y": 4.999847412109375
+      },
+      {
+        "x": -5,
+        "y": 4.999847412109375
+      }
+    ],
+    "width": 9.999847412109375,
+    "height": 9.999847412109375,
+    "area": 99.99694826547056,
+    "worldAabbAt0": {
+      "left": -5,
+      "right": 4.999847412109375,
+      "top": -5,
+      "bottom": 4.999847412109375
+    },
+    "worldAabbAt45": {
+      "left": -7.070959915933287,
+      "right": 7.070959915933287,
+      "top": -7.0710678118654755,
+      "bottom": 7.0708520200011
+    }
+  },
+  "rotation": {
+    "sourceExpression": "Obj._rotation = (zyRatio && speedX && speedY)\n            ? (Math.atan2(speedY, speedX) * (180 / Math.PI) + 360) % 360\n            : scatteringAngle;",
+    "scope": "ordinary, nonchain, nonmelee, no cf6DamageGroup; controlled randomOffset result; exact ShootingAngleCalculator and sampleScatterOffset bodies; subsequent full factory NOT_RUN",
+    "cases": [
+      {
+        "id": "diagonal-nonzero",
+        "speedX": 50,
+        "speedY": 20,
+        "zyRatio": 1.2,
+        "offset": 3,
+        "shootingAngle": 0,
+        "scatteringAngle": 3,
+        "factoryRotation": 21.801409486351815,
+        "velocityAngle": 21.801409486351815,
+        "scatterSourceCalls": 1,
+        "nominalWorldAabb": {
+          "left": -6.499280166476912,
+          "right": 6.499195161897058,
+          "top": -6.4993368361968145,
+          "bottom": 6.499138492177155
+        }
+      },
+      {
+        "id": "horizontal-zero-y",
+        "speedX": 50,
+        "speedY": 0,
+        "zyRatio": 0,
+        "offset": 7,
+        "shootingAngle": 0,
+        "scatteringAngle": 7,
+        "factoryRotation": 7,
+        "velocityAngle": 0,
+        "scatterSourceCalls": 1,
+        "nominalWorldAabb": {
+          "left": -5.572058879446305,
+          "right": 5.57192602470872,
+          "top": -5.572077475232348,
+          "bottom": 5.571907428922678
+        }
+      },
+      {
+        "id": "vertical-zero-x",
+        "speedX": 0,
+        "speedY": 50,
+        "zyRatio": 1.2,
+        "offset": 7,
+        "shootingAngle": 0,
+        "scatteringAngle": 7,
+        "factoryRotation": 7,
+        "velocityAngle": 90,
+        "scatterSourceCalls": 1,
+        "nominalWorldAabb": {
+          "left": -5.572058879446305,
+          "right": 5.57192602470872,
+          "top": -5.572077475232348,
+          "bottom": 5.571907428922678
+        }
+      },
+      {
+        "id": "diagonal-zero-ratio",
+        "speedX": 50,
+        "speedY": -10,
+        "zyRatio": 0,
+        "offset": 7,
+        "shootingAngle": 0,
+        "scatteringAngle": 7,
+        "factoryRotation": 7,
+        "velocityAngle": 348.69006752597977,
+        "scatterSourceCalls": 1,
+        "nominalWorldAabb": {
+          "left": -5.572058879446305,
+          "right": 5.57192602470872,
+          "top": -5.572077475232348,
+          "bottom": 5.571907428922678
+        }
+      },
+      {
+        "id": "manual-fixed-vertical",
+        "speedX": 0,
+        "speedY": 50,
+        "zyRatio": 1.2,
+        "offset": -2,
+        "fixedRotation": 90,
+        "shootingAngle": 90,
+        "scatteringAngle": 88,
+        "factoryRotation": 88,
+        "velocityAngle": 90,
+        "scatterSourceCalls": 1,
+        "nominalWorldAabb": {
+          "left": -5.17129912366978,
+          "right": 5.171446293367398,
+          "top": -5.171451618607984,
+          "bottom": 5.171293798429194
+        }
+      }
+    ]
+  },
+  "bulletsize": {
+    "mapping": "ShootInitCore: weaponData.bulletsize -> wd.Z轴攻击范围 -> bulletProps.Z轴攻击范围; BulletInitializer.setDefaults -> zAttackRangeSq",
+    "finding": "In audited standard normal-bullet preparation/factory path, bulletsize changes Z range; it does not multiply the area transform. Extra caller-supplied scale or asset scripts are outside this controlled primitive.",
+    "examples": [
+      {
+        "bulletsize": 5,
+        "Z轴攻击范围": 5,
+        "zAttackRangeSq": 25,
+        "nominalXYBox": {
+          "left": -5,
+          "right": 4.999847412109375,
+          "top": -5,
+          "bottom": 4.999847412109375
+        }
+      },
+      {
+        "bulletsize": 25,
+        "Z轴攻击范围": 25,
+        "zAttackRangeSq": 625,
+        "nominalXYBox": {
+          "left": -5,
+          "right": 4.999847412109375,
+          "top": -5,
+          "bottom": 4.999847412109375
+        }
+      },
+      {
+        "bulletsize": 100,
+        "Z轴攻击范围": 100,
+        "zAttackRangeSq": 10000,
+        "nominalXYBox": {
+          "left": -5,
+          "right": 4.999847412109375,
+          "top": -5,
+          "bottom": 4.999847412109375
+        }
+      }
+    ],
+    "sourceReferences": [
+      {
+        "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootInitCore.as",
+        "line": 590,
+        "text": "Z轴攻击范围:    weaponData.bulletsize,"
+      },
+      {
+        "path": "scripts/类定义/org/flashNight/arki/unit/Action/Shoot/ShootInitCore.as",
+        "line": 632,
+        "text": "bulletProps.Z轴攻击范围    = wd.Z轴攻击范围;"
+      },
+      {
+        "path": "scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Init/BulletInitializer.as",
+        "line": 51,
+        "text": "Obj.zAttackRangeSq = Obj.Z轴攻击范围 * Obj.Z轴攻击范围;"
+      },
+      {
+        "path": "scripts/类定义/org/flashNight/arki/bullet/Factory/BulletFactory.as",
+        "line": 226,
+        "text": "// （渲染组/碰撞器读取 _xscale/_yscale，单元体继承 _alpha/_visible）"
+      },
+      {
+        "path": "scripts/类定义/org/flashNight/arki/bullet/Factory/BulletFactory.as",
+        "line": 228,
+        "text": "bulletInstance._xscale = 100;"
+      },
+      {
+        "path": "scripts/类定义/org/flashNight/arki/bullet/Factory/BulletFactory.as",
+        "line": 229,
+        "text": "bulletInstance._yscale = 100;"
+      }
+    ]
+  },
+  "limitations": [
+    "Flash getRect/twip quantization, actual library linkage/loaded asset, display hierarchy and camera transform NOT_RUN",
+    "Ordinary bullet collision uses rotated display area world AABB, without chain PolygonCollider",
+    "Only the actual primitive and source heading expressions are covered; production contact/settlement and performance remain NOT_RUN"
+  ]
+}

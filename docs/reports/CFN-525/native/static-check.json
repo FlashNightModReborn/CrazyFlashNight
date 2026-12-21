@@ -1,0 +1,171 @@
+{
+  "status": "OFFLINE_STATIC_AND_PARSER_CHECKS_PASSED",
+  "checks": [
+    {
+      "name": "single UTF-8 BOM Aim525Geometry.as",
+      "passed": true
+    },
+    {
+      "name": "AS2 forbidden-syntax scan Aim525Geometry.as",
+      "passed": true
+    },
+    {
+      "name": "single UTF-8 BOM AimNativeFixture.as",
+      "passed": true
+    },
+    {
+      "name": "AS2 forbidden-syntax scan AimNativeFixture.as",
+      "passed": true
+    },
+    {
+      "name": "single UTF-8 BOM TestLoader.as.template",
+      "passed": true
+    },
+    {
+      "name": "AS2 forbidden-syntax scan TestLoader.as.template",
+      "passed": true
+    },
+    {
+      "name": "two focused placeholders",
+      "passed": true
+    },
+    {
+      "name": "single suite call",
+      "passed": true
+    },
+    {
+      "name": "wrapper contains exact terminal expression",
+      "passed": true
+    },
+    {
+      "name": "no owned-host privilege added",
+      "passed": true
+    },
+    {
+      "name": "no extra mutex acquired",
+      "passed": true
+    },
+    {
+      "name": "unverified public copies and acceptance blocked",
+      "passed": true
+    },
+    {
+      "name": "dispatch bound to PID and exact target",
+      "passed": true
+    },
+    {
+      "name": "old broad terminal expression finds eight rows",
+      "passed": true
+    },
+    {
+      "name": "new terminal expression finds exactly one row",
+      "passed": true
+    },
+    {
+      "name": "complete synthetic matrix exit",
+      "passed": true
+    },
+    {
+      "name": "complete synthetic matrix never upgrades native PASS",
+      "passed": true
+    },
+    {
+      "name": "missing terminal exit",
+      "passed": true
+    },
+    {
+      "name": "missing terminal never upgrades native PASS",
+      "passed": true
+    },
+    {
+      "name": "duplicate terminal anchor exit",
+      "passed": true
+    },
+    {
+      "name": "duplicate terminal anchor never upgrades native PASS",
+      "passed": true
+    },
+    {
+      "name": "same-length duplicate repeat exit",
+      "passed": true
+    },
+    {
+      "name": "same-length duplicate repeat never upgrades native PASS",
+      "passed": true
+    },
+    {
+      "name": "mixed runs exit",
+      "passed": true
+    },
+    {
+      "name": "mixed runs never upgrades native PASS",
+      "passed": true
+    },
+    {
+      "name": "nonfinite timing exit",
+      "passed": true
+    },
+    {
+      "name": "nonfinite timing never upgrades native PASS",
+      "passed": true
+    },
+    {
+      "name": "matching dispatch cannot bind public archive exit",
+      "passed": true
+    },
+    {
+      "name": "matching dispatch cannot bind public archive never upgrades native PASS",
+      "passed": true
+    },
+    {
+      "name": "wrong dispatch exit",
+      "passed": true
+    },
+    {
+      "name": "wrong dispatch never upgrades native PASS",
+      "passed": true
+    },
+    {
+      "name": "changed public copy exit",
+      "passed": true
+    },
+    {
+      "name": "changed public copy never upgrades native PASS",
+      "passed": true
+    }
+  ],
+  "check_count": 33,
+  "powershell_execution": "NOT_RUN",
+  "compiler": "NOT_RUN",
+  "FP20": "NOT_RUN",
+  "files": {
+    "Aim525Geometry.as": {
+      "bytes": 2417,
+      "sha256": "a78efd8065b4c7dbba08592bcaf166a93abb4287cd4502a5535cb65c9dc92643"
+    },
+    "AimNativeFixture.as": {
+      "bytes": 13375,
+      "sha256": "5d5b89e50553d76efc236848ac8222de6952a34027f7cca759b38423ac4a36ef"
+    },
+    "README.md": {
+      "bytes": 10057,
+      "sha256": "6430b5ce5e56341426d35e2354c7a2551d30e91ad6fa0d623ac94ae503d08ef1"
+    },
+    "TestLoader.as.template": {
+      "bytes": 308,
+      "sha256": "60f380376dd405eae9c99ae2f7fa55efc656e58e2ddc2f7a0d21e761f0c45547"
+    },
+    "parse-native.py": {
+      "bytes": 5475,
+      "sha256": "968a22648fb1788d0f455274dd6392719d62a75ef69f57032d92694e3169411b"
+    },
+    "run-native.ps1": {
+      "bytes": 8770,
+      "sha256": "2c2951bcb893b58d024432583911a6fa8354f3a47827c9da5bdb87303e0e424e"
+    },
+    "verify-native-static.py": {
+      "bytes": 4735,
+      "sha256": "de274bc675ca0c4c47b369798d2f91cf4132db9f624f2eff4caeb8445ea2b8dc"
+    }
+  }
+}

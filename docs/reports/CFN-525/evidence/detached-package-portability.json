@@ -1,0 +1,53 @@
+{
+  "status": "PASS",
+  "scope": "Detached-package CLI portability; offline methods only",
+  "cwd": "/workspace/scratch/4eb69bd96814/final-package-controls/cwd-away",
+  "explicit_game_repo": "/workspace/scratch/4eb69bd96814/source",
+  "files": [
+    {
+      "file": "adapter-final-audit.js",
+      "sha256": "a269982f57a2c4d66e9a81b2409d19c41af9b87d365920db6ff281fbd6661037",
+      "before_sha256": "f7bff0898528e33255e3c9e74500559388a36c8cc68c566509edb9551474559d",
+      "changed": true
+    },
+    {
+      "file": "path-order-control.js",
+      "sha256": "dadde4c1408ebbaed2a08a3fde1c68dbd446b32e0e7bd0e57521f000c783eb68",
+      "before_sha256": "dadde4c1408ebbaed2a08a3fde1c68dbd446b32e0e7bd0e57521f000c783eb68",
+      "changed": false
+    },
+    {
+      "file": "normal-source-info.js",
+      "sha256": "88e172810461e987c7addecf8d936a2f8f48fcc3be0974afa86d3cd04573409f",
+      "before_sha256": null,
+      "changed": false
+    },
+    {
+      "file": "source_adapter.js",
+      "sha256": "fe12cdc0e3ba4466bf2a9aa552a9a24d651d06c46227ad974533a78b1812c9bb",
+      "before_sha256": "fe12cdc0e3ba4466bf2a9aa552a9a24d651d06c46227ad974533a78b1812c9bb",
+      "changed": false
+    },
+    {
+      "file": "normal_geometry.js",
+      "sha256": "14a99af8e1ba8a8f2d3f60a25ae7751689db78cc51815c9f994a47536d7beba8",
+      "before_sha256": "14a99af8e1ba8a8f2d3f60a25ae7751689db78cc51815c9f994a47536d7beba8",
+      "changed": false
+    }
+  ],
+  "checks": {
+    "adapter_final": 18,
+    "path_order": 6,
+    "normal_source_blobs": 8,
+    "normal_rotation_cases": 5,
+    "adapter_creates_new_output_parent": true
+  },
+  "results": {
+    "adapter": "/workspace/scratch/4eb69bd96814/final-package-controls/fresh-adapter-parent/adapter-review.json",
+    "path": "/workspace/scratch/4eb69bd96814/final-package-controls/outputs/path-order.json",
+    "normal": "/workspace/scratch/4eb69bd96814/final-package-controls/outputs/normal-source.json"
+  },
+  "change": "Only adapter-final-audit.js: validate repo/adapter/output arguments and create output parent. path-order-control.js unchanged. source_adapter.js and normal_geometry.js unchanged.",
+  "dependencies": "Node builtins; explicit GAME_REPO source helpers/assets; explicit adapter path and sibling normal_geometry.js; Git frozen blobs for path-order and normal-source. No scratch helper or old snapshot imports.",
+  "native": "NOT_RUN"
+}

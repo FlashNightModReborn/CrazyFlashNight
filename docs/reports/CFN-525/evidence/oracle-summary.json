@@ -1,0 +1,104 @@
+{
+  "nominal_ray_rows": 19856,
+  "source_contact_and_nominal_obb_no_contact": 1198,
+  "source_no_contact_and_nominal_obb_contact": 1033,
+  "nominal_continuous_but_discrete_gap": 580,
+  "interpretation": "nominal ray opportunities; NOT full-shot accuracy",
+  "self_tests": {
+    "oracle_version": "cfn525-prism-sat-v1",
+    "count": 22,
+    "passed": 22,
+    "failed": [],
+    "tests": [
+      {
+        "name": "hand_interval_5_to_10",
+        "pass": true
+      },
+      {
+        "name": "strict_xy_entry",
+        "pass": true
+      },
+      {
+        "name": "strict_z_boundary_reject",
+        "pass": true
+      },
+      {
+        "name": "z_interior_projected_height",
+        "pass": true
+      },
+      {
+        "name": "wrong_screen_y_reference_detected",
+        "pass": true
+      },
+      {
+        "name": "reversed_ray_miss",
+        "pass": true
+      },
+      {
+        "name": "finite_proxy_expands_contact",
+        "pass": true
+      },
+      {
+        "name": "left_right_mirror",
+        "pass": true
+      },
+      {
+        "name": "common_y_z_translation",
+        "pass": true
+      },
+      {
+        "name": "obb_quarter_turn_swap",
+        "pass": true
+      },
+      {
+        "name": "ground_equal_parallel_survives",
+        "pass": true
+      },
+      {
+        "name": "ground_equal_rising_survives",
+        "pass": true
+      },
+      {
+        "name": "ground_equal_downward_open",
+        "pass": true
+      },
+      {
+        "name": "birth_below_ground",
+        "pass": true
+      },
+      {
+        "name": "diagonal_chebyshev_not_euclidean",
+        "pass": true
+      },
+      {
+        "name": "thin_wall_blocks_continuous",
+        "pass": true
+      },
+      {
+        "name": "behind_wall_does_not_block_first_contact",
+        "pass": true
+      },
+      {
+        "name": "phase_can_skip_contact",
+        "pass": true
+      },
+      {
+        "name": "phase_can_recover_contact",
+        "pass": true
+      },
+      {
+        "name": "depth_stop_piecewise_contact",
+        "pass": true
+      },
+      {
+        "name": "no_candidate_point_shortcut",
+        "pass": true
+      },
+      {
+        "name": "nonfinite_rejected",
+        "pass": true
+      }
+    ],
+    "native": "NOT_RUN"
+  }
+}

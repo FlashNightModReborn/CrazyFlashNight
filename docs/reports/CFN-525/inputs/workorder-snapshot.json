@@ -1,0 +1,148 @@
+{
+  "frozen_commit": "7ecf4872aba7fe6f4a1333c6ab707042e0e33e1e",
+  "frozen_tree": "e46e486039ffbf140f887ae81b8c65bb781ee932",
+  "issue": {
+    "id": 7145748748,
+    "url": "https://github.com/FlashNightModReborn/CrazyFlashNight/issues/525",
+    "title": "[瞄准基建] 战术目镜极端角度脱靶、手动纵深选择与低成本通用瞄点求解",
+    "issue_number": 525,
+    "body": "## 目标\n\n让主动战术目镜在极端俯仰、近身、偏心受击框和跨纵深场景下更可靠，也让手动射击在敌人轮廓附近的落点可预期。普通目标应当能在**不补身高、中心高度等美术标注**的条件下得到可用瞄点。优先节约 Flash / AVM1 帧预算，允许可解释、可测量的近似。用证据决定哪些能力值得让其他自动射击、炮台和追踪技能复用。\n\n承接 #489 的后续观察，归属 #22。相关姿态与输入工作见 #107、#512。联弹本体已按普适场景验收，[主线提交](https://github.com/FlashNightModReborn/CrazyFlashNight/commit/7ecf4872aba7fe6f4a1333c6ab707042e0e33e1e) 和 [本地复测记录](https://github.com/FlashNightModReborn/CrazyFlashNight/blob/7ecf4872aba7fe6f4a1333c6ab707042e0e33e1e/docs/reports/CFN-489/LOCAL_RESULTS.md) 是对照基线。研究 PR #522 可供参考，无需合入即可复核本题。\n\n## 现象和边界\n\n- 维护者实测普通场景已有改善。目镜在部分极端角度仍会打空，手动瞄准效果也有差距。健身房沙袋、黑铁重锤是两个复现入口。截图缺少逐帧世界坐标、指针、选中目标与碰撞拒绝记录，不能据此认定唯一根因。\n- 分开追踪选谁、指哪里、枪口实际在哪里、按什么时钟到达、何时因地面或遮挡退场，以及命中后如何结算。重点区分主动锁定、鼠标悬停与边缘、主动技能期间的鼠标输入、点地、仰射和键盘回退。\n- 不以全局放宽 Z、放大受击框、强制命中、改变武器数值或逐怪补标注解决问题。保留真实遮挡、姿态限制、合法点地和射击事务。联弹离散采样、伤害与平衡独立归因。\n\n## 分阶段完成条件\n\n- [ ] **前置研究与工具施工**　见 [GPT Pro 专项工单 CFN-525-AIM-PRO-R0R5](https://github.com/FlashNightModReborn/CrazyFlashNight/issues/525#issuecomment-7898496099)。交付可执行差分工具、独立反例、性能成本和原生接手材料。允许否决所有候选。本阶段结束后保持本单开放。\n- [ ] **本地裁决与施工**　依据实跑结果选择最小改动，明确适用弹种、复用范围、回退和不适用场景。按 [AS2 验证规范](https://github.com/FlashNightModReborn/CrazyFlashNight/blob/7ecf4872aba7fe6f4a1333c6ab707042e0e33e1e/agentsDoc/testing-guide.md#as2) 核实真实出弹、判定、帧成本及关键兼容项。\n- [ ] **专项人验**　以可识别的候选验证双向极端俯仰、主动与手动切换、目标边缘及有效点地、近身和遮挡。与 #489 已验收的常规场景对照，回填版本、证据、剩余风险和维护者裁决后再决定关单。\n\n本轮授权为独立研究和隔离工具施工。生产修改、正式部署和其他技能全面迁移均留待后续裁决。",
+    "state": "open",
+    "user": {
+      "login": "Crazyfs",
+      "name": "Crazyfs",
+      "email": null,
+      "avatar_url": "https://avatars.githubusercontent.com/u/91271520?v=4",
+      "id": 91271520
+    },
+    "assignees": null,
+    "labels": [
+      {
+        "name": "enhancement",
+        "color": "a2eeef",
+        "description": "New feature or request"
+      },
+      {
+        "name": "perf",
+        "color": "0E8A16",
+        "description": "性能类卡"
+      },
+      {
+        "name": "linux-dev",
+        "color": "346A81",
+        "description": "文档/数值XML/文案/纯Web/离线脚本轻量任务，可派云端/chatbox/macOS；与 flash-required、runtime-release 互斥"
+      }
+    ],
+    "milestone": null,
+    "state_reason": null,
+    "comments": 1,
+    "created_at": "2026-12-21T01:15:12Z",
+    "updated_at": "2026-12-21T01:20:23Z",
+    "closed_at": null,
+    "display_url": "https://github.com/FlashNightModReborn/CrazyFlashNight/issues/525",
+    "display_title": "[瞄准基建] 战术目镜极端角度脱靶、手动纵深选择与低成本通用瞄点求解"
+  },
+  "workorder": {
+    "url": "https://api.github.com/repos/FlashNightModReborn/CrazyFlashNight/issues/comments/7898496099",
+    "html_url": "https://github.com/FlashNightModReborn/CrazyFlashNight/issues/525#issuecomment-7898496099",
+    "issue_url": "https://api.github.com/repos/FlashNightModReborn/CrazyFlashNight/issues/525",
+    "id": 7898496099,
+    "node_id": "IC_kwDOM3XpQ88AAAAB1sl8Yw",
+    "user": {
+      "login": "Crazyfs",
+      "id": 91271520,
+      "node_id": "MDQ6VXNlcjkxMjcxNTIw",
+      "avatar_url": "https://avatars.githubusercontent.com/u/91271520?u=062cc8a697a1ec031e0394ef7b94bcf618daed58&v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/Crazyfs",
+      "html_url": "https://github.com/Crazyfs",
+      "followers_url": "https://api.github.com/users/Crazyfs/followers",
+      "following_url": "https://api.github.com/users/Crazyfs/following{/other_user}",
+      "gists_url": "https://api.github.com/users/Crazyfs/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/Crazyfs/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/Crazyfs/subscriptions",
+      "organizations_url": "https://api.github.com/users/Crazyfs/orgs",
+      "repos_url": "https://api.github.com/users/Crazyfs/repos",
+      "events_url": "https://api.github.com/users/Crazyfs/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/Crazyfs/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "created_at": "2026-12-21T01:19:09Z",
+    "updated_at": "2026-12-21T01:19:09Z",
+    "author_association": "MEMBER",
+    "body": "# CFN-525-AIM-PRO-R0R5｜战术目镜、手动纵深与可复用的瞄点求解\n\n**待 GPT Pro 领取 · Refs #525 · 本轮交付前置研究、可运行的离线工具和隔离原生夹具。交付后主单保持 Open。**\n\n**要做的决策**　哪些失误可以靠一次低成本的目标取点或出射修正消除？哪些来自选择目标、输入意图、姿态、飞行采样、遮挡或结算？哪些能力可以安全交给别的技能使用？请交出能区分这些原因的实验，并推荐下一步最小可验收的施工范围。\n\n**排序原则**　先守住玩家意图和不可越过的碰撞边界，再优先节约 AVM1 每帧预算。允许有界近似。若简单方案已足够，给出证据即可停。可以否定前次诊断、保留现状、分拆处理或得出没有值得共享的抽象。算法、数据结构、语言、场景组织与实验次序由你决定。\n\n## 1　范围与权限\n\n- 主线为主动战术目镜与鼠标手动瞄准。用 M134 原装和磁稳贯穿弹贯通到有效接触，至少以一种普通直射弹作独立对照。覆盖关闭目镜、主动期间按键与鼠标接管、回退。其他枪械与技能只做兼容和复用论证。\n- 可编写独立程序、参考模型、参数扫描器、测试专用 AS2 和必要的展示。生产 AS2、XFL、配置、素材、SWF、运行时、CI 和发布链保持不变。不做全武器平衡、怪物逐个修补、关卡特判或联弹引擎重写。不得占用开发机或真实存档。\n- 领取与交付以本次会话实际权限为准。具备权限可在本单简短登记领取，使用独立候选分支、中文提交说明和 Draft PR，写 `Refs #525`，回填结论与复跑入口。不能写仓时在会话交源码包或补丁和可直接回填的摘要，继续做完可独立完成的研究。不合并、不发布、不关闭 #525，不改 #489、#522。\n\n## 2　设计合同\n\n合同规定要守住的行为。遇到冲突，给出最小反例、代价、替代合同和需要维护者裁决的部分。\n\n| 编号 | 约束与验收观察 |\n|---|---|\n| C1 帧预算 | 常规已选目标尽量复用现成数据，避免每颗弹重新遍历单位、读取显示树、创建临时对象或额外排序。统计瞄准未开火、连续开火和多消费者同帧的增量。新增搜索、缓存或精查要有触发条件、最坏上界和退化办法。诊断默认关闭。 |\n| C2 无标注 | 普通目标缺少身高、中心高度或这些值错误时，应能从可用运行时信息得到合理瞄点。验证偏心、缩放、翻转、受击框切换、倒地与浮空。明确数据不可用时如何降级。刻意设计的弱点、固定枪管与特殊锁定必须可保留。 |\n| C3 意图 | 区分主动锁定与切换、鼠标确实指中、近边缘、真实空地、仰射、键盘优先和无有效指针。主动追求可靠接触，手动保留玩家指定的方向与落点。不能以扩大吸附牺牲点地、打空、选后排或切靶。若建议辅助，单列改变了哪些输入、怎样退出及关闭辅助的对照。 |\n| C4 坐标与时序 | 准星、姿态与最终出弹对同一目标和坐标有可解释的一致性。区分单位原点、受击区域、投影 Y、世界 Z、离地高度、真实枪口与方向。不得重复扣浮空高度。先做姿态准备再核实实际枪口，避免用姿态预览冒充出射结果。 |\n| C5 可达性 | 覆盖极陡俯仰、枪口低于脚底、指针在枪口后、同点、近垂直、同屏幕 Y 跨 Z 和左右镜像。合法不可达要可解释。不得让修正跳过墙体、地面、遮挡、射程、姿态限制或凭空补伤。出生保护不应把发射者、共享枪械模板和后续射击一起搬动。 |\n| C6 目标与缓存 | 证明取样时缓存是否存在、何时刷新、谁拥有。检查失效、死亡、换场、同名换实例、目标交叉、近远重叠及旧框。锁定与手动分开定义。若有历史状态，须验证释放、暂停恢复、切枪、指针撤销与换目标，不黏旧靶。 |\n| C7 射击事务 | 保留开火许可、实际计划、散射、补弹、扣弹、冷却、命中段数、反弹转手与退场语义。普通弹按本发快照飞行，禁止隐性追踪。需要改变的语义单列决策，不能混进几何收益。 |\n| C8 判定归因 | 能区分未锁定、错误对象、姿态拒绝、出射失败、Z 淘汰、XY 失败、路径阻挡、跨帧漏采、预算耗尽、全 MISS、免伤与真实扣血。按整发和每目标报告。准星看似对齐或 HP 没动均不足以归因。 |\n| C9 可推广性 | 说明复用边界、输入有效期、异常回退、调用频率及迁移代价。用至少两个不同需求的调用方做只读验证，至少给一个不应照搬的反例。允许保留各自的提前量、转向、弹道、爆炸与点地策略。 |\n| C10 可证伪 | 当前实现、最便宜的局部修正、主候选和独立参照分开。不能用候选自己的瞄点定义正确答案。几何可达、真实受击与玩家意图分别评价。意图不明时显式标注歧义并给出代价。 |\n\n## 3　R0–R5 研究与工具施工\n\n**R0｜冻结与独立预测。** 记录领取时最新远端 main 的 commit、tree、实际检出、关键文件版本与下方快照差异。先读生产链，写出竞争解释和能推翻各解释的样例，再展开文末先验。无须访问私人聊天、本地磁盘或取得原截图。\n\n**R1｜还原一发。** 追踪准星、目标身份、鼠标采样、候选刷新、姿态准备、实际枪口、速度与纵深快照、补弹、地图和结算的执行先后。标出每个值处于哪个坐标系、属于哪一帧。核查“瞄准时”和“碰撞时”是否能看到同一份有效几何。对真源与转写不一致给出最早分歧。\n\n**R2｜交付可重放的差分工具。** 显式接收游戏仓与输出路径，使用固定种子、可移植输入、逐步记录、机器可读摘要及失败样本重放。至少导出目标与指针来源、原始/投影坐标、候选与拒绝原因、姿态许可、枪口前后状态、XY/Z、首个路径采样、首触/退场、结算和未观测项。构造独立几何参考或可解释上下界，保护随机流，加入正负控及故意注入错误的检出测试。给一条从干净检出到复跑的最短命令。\n\n**R3｜找出最小足够方案。** 固定同一输入分别换选点、出生处理、手动深度或其他可疑因素，再测必要的组合。将准星与弹道的一致性和最终命中分开。重点比较旧命中变空、新命中错靶、真实空地被吸附和输入边缘抖动。允许不用现有缓存、不取几何中心、不保留历史状态或不新建公共类，给出成本和理由。\n\n**R4｜性能和原生接手。** 按下节实跑质量与成本对照。写可接项目 TestLoader 的隔离夹具、必要的调用适配、断言、预期回执与开发机复验步骤。云端没有真实 CS6 / FP20 时逐项写 `NOT_RUN`，照样交付夹具并完成独立可执行的验证。AS2 使用 UTF-8 BOM。原生阶段遵守宿主归属、锁、scratch 恢复、当前编译器 0/0 与本轮行为回执，不绕锁、不手改 SWF。\n\n**R5｜给出裁决。** 用中文逐项对照 C1–C10。列首选、最强反例、淘汰理由、性能代价、不适用对象及什么证据会改变推荐。给出最小生产改动点、顺序、可回退边界、最终人验路线。说明哪些值得共用，哪些应回到单个武器、技能或弹种，哪些需策划裁决。\n\n## 4　怎样验收\n\n| 方面 | 交付标准 |\n|---|---|\n| 真实性 | 下方 E1–E5 每类都应可重放或给出更强反证。至少一个主动、一个手动样本能定位到第一处分歧。测试数据必须区分真实配置、受控输入、源码转写、独立参考和实机。固定枪口样本需另补姿态改变枪口的检查。 |\n| 质量 | 按目标框形状、距离、俯仰、左右、正负跨 Z、输入模式和发射相位分层，给分母、净变化、恢复、新丢、误判、错靶、首触时差及最坏样本。鼠标连续移动另测分支切换、跳变量、误吸附及退出延迟。先定义容差、代表场景和留出规则，再看结果。补独立留出，不把已公开样本当盲测。 |\n| 淘汰 | 确定性用例中新增穿墙穿地、超程、强制折返、无输入接管、失效目标继续生效、非法多次扣弹/结算，均不得推荐直接落地。常规站位出现成片退化，或靠损害点地和主动打空换取命中率，须先定位并裁决。 |\n| 预算 | 同版重复测噪声，预热后交换新旧顺序、同输入成对测试。覆盖闲置、跟瞄未射、典型单枪、多目标重叠、连续射击、多消费者和最坏回退。分列每帧、每次查询和每发调用次数、候选访问、显示树查询、跨端调用、临时分配、缓存命中与失效、峰值积压。可测时记录整帧 P50/P95/P99 与 GC。操作计数、离线耗时、原生微测、整帧实测分栏。 |\n| 选型 | 关键行为通过后，优先常态与尾部成本持平或下降、复杂度最低的解。新增开销单列换回的收益、频率、上界和如何降级。若候选改变实际命中数量，补同工作量对照。单靠理论复杂度、Node/Python 跑分或平均值不能签收 AVM1 预算。 |\n\n**研究阶段完成凭证**\n\n- [ ] 源码、依赖说明、输入身份与清单、种子、运行命令、单测、重放、紧凑结果和失败反例齐全。大批原始结果可按需重建。至少实跑一轮完整对照，报告失败、跳过和未覆盖项。\n- [ ] 有可核对的独立参照、逐项裁决、最坏退化及复用评估。性能未测的层次保留未知，不虚填通过。\n- [ ] 有原生测试专用源码、接入说明、预期断言、真实开发机最小实验和待人验项目。按权限提交研究交付与本单回填，保留生产决策和关单权。\n\n## 5　取证入口\n\n派单时主线 [`7ecf4872aba7`](https://github.com/FlashNightModReborn/CrazyFlashNight/commit/7ecf4872aba7fe6f4a1333c6ab707042e0e33e1e)，tree `e46e486039ffbf140f887ae81b8c65bb781ee932`。下列链接固定到该提交，领取时记录差异即可。工作不依赖本地领单包。\n\n- [仓库约束](https://github.com/FlashNightModReborn/CrazyFlashNight/blob/7ecf4872aba7fe6f4a1333c6ab707042e0e33e1e/AGENTS.md) · [AS2 约束](https://github.com/FlashNightModReborn/CrazyFlashNight/blob/7ecf4872aba7fe6f4a1333c6ab707042e0e33e1e/agentsDoc/as2-anti-hallucination.md) · [热路径](https://github.com/FlashNightModReborn/CrazyFlashNight/blob/7ecf4872aba7fe6f4a1333c6ab707042e0e33e1e/agentsDoc/as2-performance.md) · [测试选择](https://github.com/FlashNightModReborn/CrazyFlashNight/blob/7ecf4872aba7fe6f4a1333c6ab707042e0e33e1e/agentsDoc/testing-guide.md#as2) · [研究工具与证据归属](https://github.com/FlashNightModReborn/CrazyFlashNight/blob/7ecf4872aba7fe6f4a1333c6ab707042e0e33e1e/agentsDoc/documentation-governance.md#optional-research-artifacts)\n- [准星显示](https://github.com/FlashNightModReborn/CrazyFlashNight/blob/7ecf4872aba7fe6f4a1333c6ab707042e0e33e1e/flashswf/arts/new/瓦巴杰克/LIBRARY/特效与子弹/自瞄准星特效/自瞄准星.xml#L113-L122) · [瞄准采样](https://github.com/FlashNightModReborn/CrazyFlashNight/blob/7ecf4872aba7fe6f4a1333c6ab707042e0e33e1e/scripts/类定义/org/flashNight/arki/unit/Action/Shoot/TacticalAimController.as) · [出射](https://github.com/FlashNightModReborn/CrazyFlashNight/blob/7ecf4872aba7fe6f4a1333c6ab707042e0e33e1e/scripts/类定义/org/flashNight/arki/unit/Action/Shoot/WeaponFireCore.as#L278-L385) · [单位中心](https://github.com/FlashNightModReborn/CrazyFlashNight/blob/7ecf4872aba7fe6f4a1333c6ab707042e0e33e1e/scripts/类定义/org/flashNight/arki/unit/UnitUtil.as#L25-L46) · [枪姿](https://github.com/FlashNightModReborn/CrazyFlashNight/blob/7ecf4872aba7fe6f4a1333c6ab707042e0e33e1e/scripts/类定义/org/flashNight/arki/unit/Action/Shoot/GunPoseMath.as)\n- [受击框来源](https://github.com/FlashNightModReborn/CrazyFlashNight/blob/7ecf4872aba7fe6f4a1333c6ab707042e0e33e1e/scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Collider/AABBCollider.as#L457-L468) · [目标缓存](https://github.com/FlashNightModReborn/CrazyFlashNight/blob/7ecf4872aba7fe6f4a1333c6ab707042e0e33e1e/scripts/类定义/org/flashNight/arki/unit/UnitComponent/Targetcache/TargetCacheUpdater.as) · [弹组路径](https://github.com/FlashNightModReborn/CrazyFlashNight/blob/7ecf4872aba7fe6f4a1333c6ab707042e0e33e1e/scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Chain/ChainGroup.as#L115-L189) · [运动](https://github.com/FlashNightModReborn/CrazyFlashNight/blob/7ecf4872aba7fe6f4a1333c6ab707042e0e33e1e/scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Movement/LinearBulletMovement.as#L96-L113) · [碰撞队列](https://github.com/FlashNightModReborn/CrazyFlashNight/blob/7ecf4872aba7fe6f4a1333c6ab707042e0e33e1e/scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Queue/BulletQueueProcessor.as#L3565-L3669)\n- [目镜方法体测试](https://github.com/FlashNightModReborn/CrazyFlashNight/blob/7ecf4872aba7fe6f4a1333c6ab707042e0e33e1e/tools/cfn-107/test-tactical-fire.js) · [姿态联动](https://github.com/FlashNightModReborn/CrazyFlashNight/blob/7ecf4872aba7fe6f4a1333c6ab707042e0e33e1e/tools/cfn-107/test-aim-rig-integration.js) · [原生纵穿入口](https://github.com/FlashNightModReborn/CrazyFlashNight/blob/7ecf4872aba7fe6f4a1333c6ab707042e0e33e1e/scripts/run-vertical-pierce-coverage-tests.ps1) · [联弹既有基线](https://github.com/FlashNightModReborn/CrazyFlashNight/blob/7ecf4872aba7fe6f4a1333c6ab707042e0e33e1e/docs/reports/CFN-489/LOCAL_RESULTS.md) · [G1111](https://github.com/FlashNightModReborn/CrazyFlashNight/blob/7ecf4872aba7fe6f4a1333c6ab707042e0e33e1e/scripts/逻辑/装备函数/G1111.as#L163-L184) · [追踪弹](https://github.com/FlashNightModReborn/CrazyFlashNight/blob/7ecf4872aba7fe6f4a1333c6ab707042e0e33e1e/scripts/类定义/org/flashNight/arki/bullet/BulletComponent/Movement/Util/TrackTargetCallbacks.as#L48-L60)\n\n## 6　首批合成用例\n\n下列坐标均为游戏世界单位，不能从截图反推出这些数。默认使用单位变换、空地图、目标存活且合法、无其他候选，关闭闪避、散射和出生扰动做定位。若无另述，固定五发次穿、主轴速度 50、Z 容差 25、首颗已存在，D 为补齐其余四颗的组更新次数，主例 D9。先做静态几何，再补真实散射、输入序列与地图。矩形记作左、右、上、下。\n\n| 组 | 输入与判别问题 |\n|---|---|\n| E1 逼近地面 | 枪口 XY=(0,200)，射手 Z=194，目标原点 (90,420)、Z=420，无高度标注。[沙袋](https://github.com/FlashNightModReborn/CrazyFlashNight/blob/7ecf4872aba7fe6f4a1333c6ab707042e0e33e1e/flashswf/levels/基地场景合集/LIBRARY/健身房沙袋.xml#L76-L86) 本地框约 [0,55.94,−158.8,1.01]。主动锁定与鼠标指向 (90,345) 对照。分开检查起点、第一处路径检查、父弹第一步、有效判定区段和退场。改枪口离地高度为 −10、−3、0、25，补墙前、墙后及枪口贴墙。 |\n| E2 手动边界 | 枪口 XY=(0,200)，射手 Z=350，[重锤](https://github.com/FlashNightModReborn/CrazyFlashNight/blob/7ecf4872aba7fe6f4a1333c6ab707042e0e33e1e/flashswf/arts/new/公共素材位0/LIBRARY/黑铁精英敌人/重锤/敌人-黑铁重锤.xml#L144-L166) 原点 (250,180)、Z=180，世界框约 [223.55,276.48,53.5,190.56]。鼠标 Y=105，X 从 250 经 208 到 207 再返回，Ymin 分别为 0、115。测姿态许可、深度来源、点地时限和最终接触。加入近邻异 Z 目标、连续拖动、主动切靶和故意点空的负例。 |\n| E3 偏心与离散采样 | 枪口 (0,200,275)，目标原点 X=±225、±250、±275、±325，纵深差 0、±160，原点 Y=目标 Z。比较本地框 [−22,10,−135,−105]、[−6,6,−87,−63] 和居中人形。D4/5/9 固定弹种单独观察相位，另用真实枪械计划。区分目标点、可达路径和两个相邻样本间丢失的接触。 |\n| E4 已验收与反例 | #489 主例枪口 (0,125,200)，靶距 ±300，目标 Z=200、158、242，宽 56、高 150、脚底在 Z。补近水平跨 Z、同点、枪口后方、竖直、点地、遮挡、超程、镜像和无关候选。抽查普通弹、横向齐射、双枪分手、固定角及有意追踪。 |\n| E5 时间与复用 | 构造移动、交叉、倒地起身、浮空、缓存晚一帧、同名替换、死亡、暂停、换枪、失焦后恢复。检查准星与实际出弹是否仍属于同一目标。选其他消费者实算一次复用边界，至少列出一项保持专用的理由。 |\n\n<details>\n<summary>独立预测后再展开 · 上一轮离线线索与易混淆项</summary>\n\n前轮 Node 运行部分 AS2 方法体，简化了单位枚举、世界变换和队列。固定枪口，不代表实际姿态可实现。共 17,760 组配对，包含留出组。当前未取得这批角度的游戏内逐帧实证。\n\n- E1 的一个复现里，最终目标 Z=420 正确，第一处沿程 12 单位检查的 Z−Y 约 −0.30，父弹移动一步却约 +21.93。试用鼠标分支对低枪口的本发保护后，第 4 次更新通过。只改框心仍失败。请独立检查该修正会不会越过地面或实体阻挡。\n- E2 从 208 到 207，终点 Z 可从 180 切至 105，Ymin=115 时也可能保留射手 350。鼠标命中候选时原始 XY 仍有意义。输入意图不等同于落在美术轮廓内。\n- 沙袋近地矩阵用枪口 Y=200，射手 Z 减枪口 Y 取 −10、−6、−3、0、25，距离取 ±60、±90、±120、±150、±180，纵深差取 +160、+220、+280，目标 Y=目标 Z，散射 7，种子 1–32。派单基线 2,946/4,800，单改出生 4,486，单改框心 3,328（新增 414、丢失 32），两者合用 4,800。这里有故意极端的输入，不能解释为玩家命中率。\n- D9 留出组的高位偏心框 154→613/648，仍新丢 21 组。居中窄靶在接入现役平射补判后为 452→452/648。两组距离取 ±225、±238、±250、±262、±275、±288、±300、±312、±325，纵深差 0、±160，种子 129–140。请解释收益和退化，不以复刻这些数字作为通过条件。\n- 可反驳几何中心、出生纵深修正、短时保持或统一求解器。优先找出不应修正、必须保留玩家意图的情况。若原生或源码口径不同，应保留差异和证据。\n\n</details>",
+    "reactions": {
+      "url": "https://api.github.com/repos/FlashNightModReborn/CrazyFlashNight/issues/comments/7898496099/reactions",
+      "total_count": 0,
+      "+1": 0,
+      "-1": 0,
+      "laugh": 0,
+      "hooray": 0,
+      "confused": 0,
+      "heart": 0,
+      "rocket": 0,
+      "eyes": 0
+    },
+    "performed_via_github_app": {
+      "id": 1144995,
+      "slug": "chatgpt-codex-connector",
+      "node_id": "A_kwHOAOQ6Gs4AEXij",
+      "owner": {
+        "login": "openai",
+        "id": 14957082,
+        "node_id": "MDEyOk9yZ2FuaXphdGlvbjE0OTU3MDgy",
+        "avatar_url": "https://avatars.githubusercontent.com/u/14957082?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/openai",
+        "html_url": "https://github.com/openai",
+        "followers_url": "https://api.github.com/users/openai/followers",
+        "following_url": "https://api.github.com/users/openai/following{/other_user}",
+        "gists_url": "https://api.github.com/users/openai/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/openai/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/openai/subscriptions",
+        "organizations_url": "https://api.github.com/users/openai/orgs",
+        "repos_url": "https://api.github.com/users/openai/repos",
+        "events_url": "https://api.github.com/users/openai/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/openai/received_events",
+        "type": "Organization",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "name": "ChatGPT Codex Connector",
+      "description": "Bring ChatGPT and Codex to your GitHub repositories.",
+      "external_url": "https://www.chatgpt.com",
+      "html_url": "https://github.com/apps/chatgpt-codex-connector",
+      "created_at": "2025-02-14T01:37:05Z",
+      "updated_at": "2026-09-23T18:52:59Z",
+      "permissions": {
+        "actions": "write",
+        "checks": "read",
+        "contents": "write",
+        "emails": "read",
+        "issues": "write",
+        "metadata": "read",
+        "pull_requests": "write",
+        "statuses": "read",
+        "workflows": "write"
+      },
+      "events": [
+        "check_run",
+        "check_suite",
+        "commit_comment",
+        "issues",
+        "issue_comment",
+        "pull_request",
+        "pull_request_review",
+        "pull_request_review_comment",
+        "pull_request_review_thread",
+        "repository",
+        "status",
+        "sub_issues"
+      ]
+    },
+    "minimized": null,
+    "pin": null
+  }
+}

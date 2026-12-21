@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "input_files": 29,
+  "results_sha256": "fe62f0fb93d5c691e51d1560f0edd9b98eb51536fa3d06631a6c47eb5dd49edd",
+  "reference_sha256": "fe62f0fb93d5c691e51d1560f0edd9b98eb51536fa3d06631a6c47eb5dd49edd",
+  "byte_identical": true,
+  "original_repo": "/workspace/scratch/4eb69bd96814/source",
+  "replay_repo": "/workspace/scratch/4eb69bd96814/portable-run/production-input-subset",
+  "scope": "same frozen source inputs at different root, no Git or game installation in mirror",
+  "cases": 2490,
+  "command": [
+    "node",
+    "/workspace/scratch/4eb69bd96814/source/docs/reports/CFN-525/lab/source_adapter.js",
+    "--repo",
+    "/workspace/scratch/4eb69bd96814/portable-run/production-input-subset",
+    "--input",
+    "/workspace/scratch/4eb69bd96814/final-run/inputs.json",
+    "--out",
+    "/workspace/scratch/4eb69bd96814/portable-run/results.json"
+  ],
+  "native": "NOT_RUN"
+}

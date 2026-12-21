@@ -1,0 +1,7 @@
+{
+  "command": "node tools/validate-doc-governance.js --doc-only",
+  "exit_code": 1,
+  "status": "NOT_COMPLETED_SPARSE_CHECKOUT",
+  "missing_input": "launcher/README.md",
+  "interpretation": "Global documentation gate was attempted, not passed. Target research package relative links and scoped staging checked separately. No validator or production file changed."
+}

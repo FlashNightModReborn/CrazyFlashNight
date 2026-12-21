@@ -1,0 +1,57 @@
+PASS ordinary controlled actors use gun input without a save allowlist, harness or debug flag
+PASS cowboy notebook equips the active temporary character regardless of origin
+PASS shared auto-aim flag cannot create a scope session or pointer owner
+PASS scope begin is explicit and binds current buff reticle and world
+PASS floating prone target and real transformed local coordinate are sampled
+PASS manual sky above the floor retains shooter Z without writing target or fire intent
+PASS hover locks actual target depth and overlapping ties are deterministic
+PASS invalid pointer falls back to current automatic target, never stale pointer
+PASS pause reload running skill ownership and mode change revoke pointer owner
+PASS expiry death scene replacement reticle replacement and control transfer terminate the scope consumer
+PASS same-name replacement and weapon changes receive fresh input owner identity
+PASS invalidated pose basis revokes still-fresh manual input for both visual and shot sampling
+PASS manual point beyond the posture angle window cannot take ballistic ownership
+PASS behind/near target does not force direction or grant manual ballistic control
+PASS manual depth never moves aim XY, keeps no sticky victim and uses the airborne hit box
+PASS real primary shot lands at the pointed floor across depths, independent of muzzle height
+PASS horizontal lead and near-level airborne shots cross depth without homing or XY correction
+PASS a depressed muzzle that passes below the foot plane can reach a farther floor point
+PASS manual depth is per bullet and never persists on the shared keyboard or scope template
+PASS secondary world press enters real subweapon payment and cadence without writing K
+PASS chord release leaves the other lane firing and inactive hand has no ammo effect
+PASS right release, invalid muzzle, loss of admission and failed cost never commit a phantom round
+PASS walking opposite a live aim strafes only with moving fire and gives way to running
+PASS matching keyboard action keeps its trajectory and never double debits under mixed input
+PASS left hold uses keyboard cadence, paired release, semi lock and no synthetic A
+PASS invalid left never spends ammo and J keeps scope Z even behind the muzzle
+PASS unequip, reload, stale owner and replaced book sessions cannot keep a trigger
+PASS ordinary emission observer does not treat legacy return or ammo debit as creation success
+PASS single primary pistol stays on A for either slot and never spends the other magazine
+PASS dual real A/B dispatch, mixed keyboard input, independent muzzle origins, depth and recoil receipts
+PASS releasing either trigger keeps opposite cadence, switching hands revokes both, no stale shot after skill
+PASS an explicit idle revocation rearms K once, a missing sample never repeats K
+PASS six pistol commands on both single grips use the production table, one press, untouched keyboard serial
+PASS mid-reload six pistol commands on both single grips use the production table, one press, untouched keyboard serial
+PASS mouse B enters the selected single-hand skill container and returns direction ownership on unload
+PASS late weapon, actor and input changes abort the queued mouse skill without consuming keyboard B
+PASS native running pistol man only lends B to the combo, never authorizes firing without a ready gun
+PASS unlearned, special guns, launchers, dual, stale input and skill guards cannot bypass combo rules
+PASS free round and independent same-frame hands use real slot receipts
+PASS old pose generation or item replacement during dispatch cannot animate a replacement
+PASS special prepare/commit receipt keeps actual charge and zero-generation rejection
+PASS special replacement endpoint retains its receipt without generic held-gun recoil
+PASS new rigs reject missing readiness before debit while old templates remain compatible
+PASS retired prepared placement cannot continue after callback fallback or same-path rebinding
+PASS manual projection samples current muzzle and removes temporary aim fields after dispatch
+PASS same-point, near-tip and reversed manual shots keep keyboard trajectory without reacquiring rear target
+PASS scope auto freezes ordinary grenade and vertical machine gun depth and releases the reusable gun template
+PASS authored fixed barrel bypasses scope and never consumes manual pointer
+PASS current projection equals frozen automatic formula for all finite nondegenerate outputs
+PASS zero projected distance rejects 0/0; vertical and shallow-Y depth stay bounded
+PASS real BulletFactory creation loop counts early partial success even when last instance fails
+PASS negative control basis
+PASS negative control endpoint
+PASS negative control receipt
+PASS negative control ready
+PASS negative control prepared-generation
+{"suite":"cfn107-tactical-fire-production-source","cases":51,"passed":51,"failed":0,"assertions":3867,"negativeControls":5,"evidence":"AS2 method bodies with isolated display/transport ports; native CS6/FP20 not executed"}

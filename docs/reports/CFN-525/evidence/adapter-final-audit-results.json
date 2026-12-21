@@ -1,0 +1,318 @@
+{
+  "scope": "SOURCE_METHODS_WITH_CONTROLLED_PORTS",
+  "native": "NOT_RUN",
+  "adapterSha256": "fe12cdc0e3ba4466bf2a9aa552a9a24d651d06c46227ad974533a78b1812c9bb",
+  "normalGeometrySha256": "14a99af8e1ba8a8f2d3f60a25ae7751689db78cc51815c9f994a47536d7beba8",
+  "checks": [
+    "source-template",
+    "first-horizontal-proxy",
+    "halfpierce-birth-gate",
+    "source-chain-rng-prefix",
+    "missing-aabb-no-crash",
+    "missing-aabb-strict-ground",
+    "nominal-normal-area",
+    "normal-one-rng-call",
+    "horizontal-source-heading",
+    "vertical-source-heading",
+    "diagonal-source-heading-still-consumes-rng",
+    "manual-fixed-heading",
+    "normal-explicit-movement",
+    "left-halfpierce-target-order",
+    "left-pierce-target-order",
+    "source-right-tangency",
+    "bounded-path-near-first",
+    "bounded-path-far-first"
+  ],
+  "template": [
+    7,
+    -5,
+    10,
+    10
+  ],
+  "horizontalFirstFrame": {
+    "frame": 1,
+    "count": 1,
+    "parentBefore": {
+      "x": 0,
+      "y": 200,
+      "z": 275
+    },
+    "parentAfter": {
+      "x": 50,
+      "y": 200,
+      "z": 275
+    },
+    "proxy": {
+      "x": 50,
+      "y": 205
+    },
+    "proxyZ": 275,
+    "rejects": [
+      [
+        "far",
+        "XY_REJECT"
+      ]
+    ],
+    "groundGap": 75
+  },
+  "halfPierceLow": {
+    "reason": "HALF_PIERCE_BIRTH_GROUND",
+    "firstContact": null,
+    "exitFrame": 1
+  },
+  "random": {
+    "prefix": [
+      [
+        7,
+        0
+      ],
+      [
+        7,
+        7
+      ],
+      [
+        13,
+        13
+      ],
+      [
+        7,
+        1
+      ],
+      [
+        14,
+        -10
+      ],
+      [
+        7,
+        2
+      ],
+      [
+        15,
+        -4
+      ],
+      [
+        7,
+        -6
+      ],
+      [
+        16,
+        -12
+      ]
+    ],
+    "sourceMatched": true
+  },
+  "boundedPathOrder": {
+    "nearFirst": {
+      "order": [
+        13,
+        50
+      ],
+      "accepted": [
+        true,
+        true
+      ],
+      "samples": [
+        {
+          "distance": 12,
+          "x": 12,
+          "y": 0,
+          "z": 100
+        },
+        {
+          "distance": 13,
+          "x": 13,
+          "y": 0,
+          "z": 100
+        },
+        {
+          "distance": 25,
+          "x": 25,
+          "y": 0,
+          "z": 100
+        },
+        {
+          "distance": 37,
+          "x": 37,
+          "y": 0,
+          "z": 100
+        },
+        {
+          "distance": 49,
+          "x": 49,
+          "y": 0,
+          "z": 100
+        },
+        {
+          "distance": 50,
+          "x": 50,
+          "y": 0,
+          "z": 100
+        }
+      ]
+    },
+    "farFirst": {
+      "order": [
+        50,
+        13
+      ],
+      "accepted": [
+        false,
+        true
+      ],
+      "samples": [
+        {
+          "distance": 12,
+          "x": 12,
+          "y": 0,
+          "z": 100
+        },
+        {
+          "distance": 24,
+          "x": 24,
+          "y": 0,
+          "z": 100
+        },
+        {
+          "distance": 13,
+          "x": 13,
+          "y": 0,
+          "z": 100
+        }
+      ]
+    }
+  },
+  "absentAabb": {
+    "status": "RETURNED",
+    "reason": "NO_CONTACT",
+    "point": {
+      "valid": true,
+      "worldX": 250,
+      "worldY": 105,
+      "worldZ": 180,
+      "source": "mouse-target",
+      "selected": "fallback",
+      "ambiguous": true
+    },
+    "strictPoint": {
+      "valid": true,
+      "worldX": 250,
+      "worldY": 105,
+      "worldZ": 105,
+      "source": "mouse-ground",
+      "selected": null,
+      "ambiguous": true
+    }
+  },
+  "normal": {
+    "nominalBox": {
+      "left": -5,
+      "right": 4.999847412109375,
+      "top": -5,
+      "bottom": 4.999847412109375
+    },
+    "sourceOffset": -7,
+    "cases": [
+      {
+        "id": "final-normal-horizontal",
+        "displayRotation": -7,
+        "velocity": [
+          50,
+          0
+        ],
+        "rngDraws": 1,
+        "randomPrefix": [
+          [
+            7,
+            -7
+          ]
+        ],
+        "firstMovement": {
+          "x": 50,
+          "y": 200,
+          "z": 275
+        }
+      },
+      {
+        "id": "final-normal-vertical",
+        "displayRotation": -7,
+        "velocity": [
+          0,
+          50
+        ],
+        "rngDraws": 1,
+        "randomPrefix": [
+          [
+            7,
+            -7
+          ]
+        ],
+        "firstMovement": {
+          "x": 0,
+          "y": 250,
+          "z": 325
+        }
+      },
+      {
+        "id": "final-normal-diagonal",
+        "displayRotation": 21.801409486351815,
+        "velocity": [
+          50,
+          20
+        ],
+        "rngDraws": 1,
+        "randomPrefix": [
+          [
+            7,
+            -7
+          ]
+        ],
+        "firstMovement": {
+          "x": 50,
+          "y": 220,
+          "z": 295
+        }
+      },
+      {
+        "id": "final-normal-manual-vertical",
+        "displayRotation": 83,
+        "velocity": [
+          0,
+          50
+        ],
+        "rngDraws": 1,
+        "randomPrefix": [
+          [
+            7,
+            -7
+          ]
+        ],
+        "firstMovement": {
+          "x": 0,
+          "y": 250,
+          "z": 325
+        }
+      }
+    ]
+  },
+  "leftOrders": {
+    "m134": [
+      "near",
+      "far-left"
+    ],
+    "pierce": [
+      "near",
+      "far-left"
+    ]
+  },
+  "rightTangency": {
+    "target": "tangent",
+    "frame": 1,
+    "point": {
+      "x": 50,
+      "y": 205
+    },
+    "z": 275,
+    "bridge": false
+  },
+  "boundary": "No settlement, hit budget, FP20 display geometry, Host input or production frame-cost execution."
+}
