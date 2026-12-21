@@ -94,6 +94,7 @@ class org.flashNight.arki.unit.UnitComponent.Routing.RoutingLifecycle {
                 prevOnUnload.apply(this);
             }
             targetUnit.无敌 = false;
+            org.flashNight.arki.unit.Action.Skill.BladeCombo.onContainerEnd(targetUnit);
             var needReset:Boolean = RoutingLifecycleCore.shouldResetOnEndCleanup(targetUnit.状态, excluded);
             if (needReset) {
                 targetUnit.temp_y = 0;

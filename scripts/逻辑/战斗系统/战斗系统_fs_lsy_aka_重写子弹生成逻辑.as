@@ -99,6 +99,10 @@ _root.子弹区域shoot传递 = function(Obj, shotReceipt:Object){
 
     var gameWorld:MovieClip = _root.gameworld;
     var shooter:MovieClip = gameWorld[Obj.发射者];
+    if (typeof org.flashNight.arki.unit.Action.Skill.BladeCombo.beforeShoot == "function") {
+        Obj = org.flashNight.arki.unit.Action.Skill.BladeCombo.beforeShoot(Obj, shooter);
+        if (Obj == null) return;
+    }
     if (shooter.__dogForm == "zombie")
         org.flashNight.arki.unit.UnitAI.Custom.DogBehavior.decorateBullet(shooter,Obj);
     if(shooter.__cf6ExternalRecord != null)

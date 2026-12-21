@@ -270,7 +270,20 @@ class org.flashNight.arki.bullet.BulletComponent.Movement.MissileMovement
         
         // 更新位置和显示
         this.rotationAngle = rotationAngle;
-        target._rotation = rotationAngle;
+        if (target.__verticalQiRotation === true) {
+            // 竖向剑气素材默认朝右且竖向不对称：向左飞行必须用水平镜像（_xscale=-100、相对左向旋转），
+            // 若直接套用 180° 旋转会把素材上下颠倒。
+            if (vx < 0) {
+                target._xscale = -100;
+                target._rotation = rotationAngle - 180;
+            } else {
+                target._xscale = 100;
+                target._rotation = rotationAngle;
+            }
+        } else {
+            target._rotation = rotationAngle;
+            if (target.__faceByRotation === true) target._xscale = 100;
+        }
 
         target.Z轴坐标 = target._y + flightZOffset;
     }

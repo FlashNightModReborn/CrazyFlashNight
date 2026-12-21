@@ -108,6 +108,11 @@ class org.flashNight.arki.bullet.BulletComponent.Movement.MovementSystem {
                 );
                 
                 missileParams.usePreLaunch = usePreLaunch;
+                // 仅显式声明 useConfigPhysics 的配置（如连携追踪剑气）把 XML 的 dragCoefficient 等物理参数传给运动组件；
+                // 既有导弹保持原有默认行为，避免改变既有弹道手感。
+                if (missileCfg && (missileCfg.useConfigPhysics == true || missileCfg.useConfigPhysics == "true")) {
+                    missileParams.config = missileCfg;
+                }
                 return MissileMovement.create(missileParams);
 
             case "LoiteringMissile":

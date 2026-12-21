@@ -78,6 +78,8 @@ class org.flashNight.arki.unit.UnitComponent.Routing.RoutingIntent {
             if (prevOnUnload != undefined) {
                 prevOnUnload.apply(this);
             }
+            // 兵器/空手攻击容器真实卸载时恢复连携减伤等满层 Buff 的结束延时计时。
+            org.flashNight.arki.unit.Action.Skill.BladeCombo.onContainerEnd(targetUnit);
             if (smallEnd === RoutingIntent.SMALL_END_WEAPON) {
                 org.flashNight.arki.unit.Action.Skill.ComboExecution.resetChainCommands(targetUnit);
             }

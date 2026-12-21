@@ -1,5 +1,7 @@
 ﻿import org.flashNight.gesh.depth.DepthManager;
 import org.flashNight.naki.RandomNumberEngine.LinearCongruentialEngine;
+import flash.filters.ColorMatrixFilter;
+import flash.filters.GlowFilter;
 
 /**
  * BulletFactory.as
@@ -26,6 +28,26 @@ class org.flashNight.arki.bullet.Factory.BulletFactory {
     }
 
     private static var count:Number = 0;
+    private static var bladeQiFilterSet:Array = null;
+
+    /** 幻影剑舞派生剑气：按透明度把素材映射为猎影十字同款深蓝→白渐变。 */
+    private static function getBladeQiFilters():Array {
+        if (bladeQiFilterSet == null) {
+            // 输入剑气素材核心为白色、边缘低透明度；用 alpha 驱动深蓝(#001499)→白(#FFFFFF)，
+            // 并提亮透明度与叠加蓝色外发光，贴合猎影十字的深蓝/白配色。
+            var matrix:Array = [
+                0, 0, 0, 3.4, 0,
+                0, 0, 0, 3.128, 20,
+                0, 0, 0, 1.02, 179,
+                0, 0, 0, 2.0, 0
+            ];
+            bladeQiFilterSet = [
+                new ColorMatrixFilter(matrix),
+                new GlowFilter(0x0044CC, 0.8, 10, 10, 2, 2, false, false)
+            ];
+        }
+        return bladeQiFilterSet.slice();
+    }
 
     public static function resetCount():Void
     {
@@ -247,6 +269,20 @@ class org.flashNight.arki.bullet.Factory.BulletFactory {
         }
 
         if (!bulletInstance) return bulletInstance;
+
+        // 幻影剑舞族派生剑气的蓝白滤镜（仅影响表现，不改伤害/碰撞）。
+        if (Obj.剑气滤镜 == "猎影蓝白") {
+            bulletInstance.filters = getBladeQiFilters();
+        }
+        // 连携追踪剑气由导弹运动组件用 _rotation 对准飞行方向；素材自带左向 _xscale 镜像
+        // 会与 180° 旋转双重翻转，导致向左飞行时视觉朝右，这里标记并恢复正向镜像。
+        if (Obj.子弹种类 == "连携追踪剑气") {
+            bulletInstance.__faceByRotation = true;
+            bulletInstance._xscale = 100;
+        } else if (Obj.子弹种类 == "连携追踪剑气竖") {
+            // 竖向剑气左向只能水平镜像，交给运动组件按速度方向同步镜像与旋转，避免上下颠倒。
+            bulletInstance.__verticalQiRotation = true;
+        }
 
         // count = (++count) % 100;
         // 计数器改为在外部重置

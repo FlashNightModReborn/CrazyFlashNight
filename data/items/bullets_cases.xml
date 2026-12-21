@@ -1471,4 +1471,24 @@
     <chainTemplate>
         <prefix>横向拖尾追踪联弹</prefix>
     </chainTemplate>
+    <bullet>
+        <name>连携追踪剑气</name>
+        <movement>
+            <func>DefaultMissile</func>
+            <param>
+                <missileConfig>bladeQiHoming</missileConfig>
+                <usePreLaunch>false</usePreLaunch>
+            </param>
+        </movement>
+    </bullet>
+    <bullet>
+        <name>连携追踪剑气竖</name>
+        <movement>
+            <func>DefaultMissile</func>
+            <param>
+                <missileConfig>bladeQiHoming</missileConfig>
+                <usePreLaunch>false</usePreLaunch>
+            </param>
+        </movement>
+    </bullet>
 </bullets>

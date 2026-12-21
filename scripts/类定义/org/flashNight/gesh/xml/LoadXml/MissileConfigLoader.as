@@ -102,6 +102,7 @@ class org.flashNight.gesh.xml.LoadXml.MissileConfigLoader extends BaseXMLLoader 
         config.angleCorrection = node.angleCorrection;
 
         // 巡飞弹 / 扩展导弹可选字段（缺省由对应 Movement 默认值兜底）
+        if (node.useConfigPhysics != undefined) config.useConfigPhysics = node.useConfigPhysics;
         if (node.mode != undefined) config.mode = node.mode;
         if (node.baseVelocity != undefined) config.baseVelocity = node.baseVelocity;
         if (node.initialSpeedMin != undefined) config.initialSpeedMin = node.initialSpeedMin;

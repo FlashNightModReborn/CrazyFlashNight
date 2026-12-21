@@ -224,6 +224,12 @@ class org.flashNight.arki.bullet.BulletComponent.Type.BulletTypesetterTest {
         
         var baseAsset2:String = BulletTypesetter.getBaseAsset("手枪子弹");
         assertEquals("手枪子弹", baseAsset2, "getBaseAsset对非联弹应返回完整名称");
+
+        var baseAsset3:String = BulletTypesetter.getBaseAsset("连携追踪剑气");
+        assertEquals("剑气波", baseAsset3, "连携追踪剑气应复用剑气波素材");
+
+        var baseAsset4:String = BulletTypesetter.getBaseAsset("连携追踪剑气竖");
+        assertEquals("剑气波竖", baseAsset4, "连携追踪剑气竖应复用剑气波竖素材");
         
         endTest("基础素材名提取");
     }

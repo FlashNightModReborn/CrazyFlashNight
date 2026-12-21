@@ -97,6 +97,9 @@ class org.flashNight.arki.bullet.BulletComponent.Type.BulletTypesetter implement
                 bulletType.split("-")[0] : bulletType;
             // #508 单发弹独立读取运动和耐久，沿用原火箭弹的碰撞区与消失帧。
             if (bulletType == "单发火箭弹") baseAsset = "火箭弹";
+            // 冷兵器连携追踪剑气仅替换运动配置，视觉与碰撞继续复用剑气波素材。
+            if (bulletType == "连携追踪剑气") baseAsset = "剑气波";
+            if (bulletType == "连携追踪剑气竖") baseAsset = "剑气波竖";
 
             // 将结果缓存
             typeCache[bulletType] = { flags: flags, baseAsset: baseAsset };

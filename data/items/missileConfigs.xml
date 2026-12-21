@@ -309,4 +309,39 @@
         <navigationRatio>0</navigationRatio>
         <angleCorrection>0</angleCorrection>
     </config>
+
+    <!-- 冷兵器连携强化：剑气追踪（10/15/20层剑气/幻影剑舞/百万突刺终结剑气共用） -->
+    <config name="bladeQiHoming">
+        <useConfigPhysics>true</useConfigPhysics>
+        <initialSpeedRatio>1</initialSpeedRatio>
+        <rotationSpeed>40</rotationSpeed>
+        <acceleration>0</acceleration>
+        <!-- 剑气保持匀速：0.001 的三次方阻力会把 25-80 速剑气在一两帧内刹停 -->
+        <dragCoefficient>0</dragCoefficient>
+        <preLaunchFrames>
+            <min>0</min>
+            <max>0</max>
+        </preLaunchFrames>
+        <preLaunchPeakHeight>
+            <min>0</min>
+            <max>0</max>
+        </preLaunchPeakHeight>
+        <preLaunchHorizAmp>
+            <min>0</min>
+            <max>0</max>
+        </preLaunchHorizAmp>
+        <preLaunchCycles>
+            <min>0</min>
+            <max>0</max>
+        </preLaunchCycles>
+        <rotationShakeTime>
+            <start>0</start>
+            <end>0</end>
+        </rotationShakeTime>
+        <rotationShakeAmplitude>0</rotationShakeAmplitude>
+        <searchBatchSize>64</searchBatchSize>
+        <searchRange>8</searchRange>
+        <navigationRatio>4</navigationRatio>
+        <angleCorrection>2</angleCorrection>
+    </config>
 </missileConfigs>

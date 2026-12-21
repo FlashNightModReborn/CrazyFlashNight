@@ -156,14 +156,14 @@
             </Requirements>
         </Command>
 
-        <!-- 气动波: Shift + ↓→ + K（俗称气功波），主动技能 id=9
-             注意：生产链路的采样器（launcher/scripts/src/input-sampler.ts）
-             不产出 SHIFT_DOWN_FORWARD，这条 DFA 边只是把「预期指令」写进配置。
-             实际派发以 AS2 方向电平为准（单位函数_雾人_空手搓招指令.as 的 ⓪ 通道，
-             键 "shift下前"）；本条目不要用来推断线上可识别性。 -->
+        <!-- 气动波: Shift + → + K（俗称气功波），主动技能 id=9
+             注意：采样器先发 FORWARD 再发 SHIFT_HOLD/SHIFT_FORWARD，TrieDFA 无「失败回根」，
+             这条 DFA 边只是把「预期指令」写进配置。实际派发以 AS2 方向电平为准
+             （单位函数_雾人_空手搓招指令.as 的 ⓪ 通道，键 "shift前"）；
+             本条目不要用来推断线上可识别性。 -->
         <Command name="气动波" action="气动波" priority="10">
             <Sequence>
-                <Event>SHIFT_DOWN_FORWARD</Event>
+                <Event>SHIFT_FORWARD</Event>
                 <Event>B_PRESS</Event>
             </Sequence>
             <Tags>
@@ -176,10 +176,10 @@
             </Requirements>
         </Command>
 
-        <!-- 踩人: ↓ + K，主动技能 id=10 -->
+        <!-- 踩人: ↓ + → + K，主动技能 id=10 -->
         <Command name="踩人" action="踩人" priority="8">
             <Sequence>
-                <Event>DOWN</Event>
+                <Event>DOWN_FORWARD</Event>
                 <Event>B_PRESS</Event>
             </Sequence>
             <Tags>
@@ -192,11 +192,10 @@
             </Requirements>
         </Command>
 
-        <!-- 日字冲拳: Shift + → + K，主动技能 id=11 -->
-        <!-- Shift 修饰招实际由派发器电平裁决（Shift前+B），此处注册供修饰键纠正 -->
+        <!-- 日字冲拳: ↑ + K，主动技能 id=11 -->
         <Command name="日字冲拳" action="日字冲拳" priority="10">
             <Sequence>
-                <Event>SHIFT_FORWARD</Event>
+                <Event>UP</Event>
                 <Event>B_PRESS</Event>
             </Sequence>
             <Tags>

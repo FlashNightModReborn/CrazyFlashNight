@@ -106,6 +106,7 @@ _root.兵器攻击路由.兵器攻击标签跳转 = function(unit:MovieClip, act
         if (!org.flashNight.arki.unit.Action.Huofeng.HuofengInput.allowedPassive(actionName)) return;
         unit.__huofeng.cancelAction(false);
     }
+    if (!org.flashNight.arki.unit.Action.Skill.BladeCombo.prepareSkillCost(unit, actionName)) return;
     unit.兵器攻击名 = actionName;
     // 同帧跳转保护：搓招已触发新容器后，跳过旧容器本帧剩余的变招/后摇判定。
     RoutingIntent.markWeaponSameFrameJump(unit, _root.帧计时器.当前帧数);
@@ -178,6 +179,7 @@ _root.兵器攻击路由.载入后跳转兵器攻击容器 = function(container:
 
     org.flashNight.arki.unit.Action.Skill.ComboExecution.recordPassive(unit, actionName, fromCommand);
     org.flashNight.arki.unit.Action.Skill.ComboExecution.recordChainCommand(unit, actionName, fromCommand);
+    org.flashNight.arki.unit.Action.Skill.BladeCombo.onWeaponSkillStart(unit, actionName);
     man.gotoAndPlay(actionName);
     return man;
 };

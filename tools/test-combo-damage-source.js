@@ -297,7 +297,9 @@ for (const count of [0, 1, 20]) {
   unit.buffManager.setBaseValue("刀属性.power", 999999);
   unit.buffManager.addBuffImmediate(new hc.PodBuff("刀属性.power", hc.BuffCalculationType.MULTIPLY, 1.5), "fixture.otherBlade");
   for (let i = 0; i < count; i++) hc.BladeCombo.record(unit, i % 2 ? "A" : "B");
-  const base = 270 * 2.04 + 18, normal = 1 + count * .02;
+  const current = hc.BladeCombo.getCurrent(unit);
+  const stacks = current ? current.count : 0;
+  const base = 270 * 2.04 + 18, normal = 1 + stacks * .02;
   hfNear(hc.HuofengRules.liveBladePower(unit), base * normal, "Huofeng virtual power ignores carried blade and unrelated physical modifier");
   const originalBridge = hc._root.技能函数.冷兵器连携倍率;
   let calls = 0;
@@ -317,7 +319,7 @@ for (const count of [0, 1, 20]) {
   hc._root.技能函数.冷兵器连携倍率 = originalBridge;
   if (count > 0) {
     const burst = hc.BladeCombo.beginDetonation(unit);
-    hfNear(hc.HuofengRules.liveBladePower(unit), base * (1 + count * .04), "virtual burst replaces normal contribution");
+    hfNear(hc.HuofengRules.liveBladePower(unit), base * (1 + stacks * .04), "virtual burst replaces normal contribution");
     hfNear(hc.HuofengRules.bladePower(unit), snapshot.power, "existing snapshot is not resampled by later stack state");
     hfEqual(hc.BladeCombo.rollbackDetonation(unit, burst), true, "virtual burst rollback");
     hfNear(hc.HuofengRules.liveBladePower(unit), base * normal, "virtual rollback restores same normal contribution");

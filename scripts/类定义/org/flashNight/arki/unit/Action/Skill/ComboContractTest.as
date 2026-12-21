@@ -307,6 +307,129 @@ class org.flashNight.arki.unit.Action.Skill.ComboContractTest {
             "real weapon end unload resets all restricted families");
     }
 
+    private static function tierRules(blade:Object):Void {
+        var levels:Array = [0, 4, 5, 9, 10, 14, 15, 19, 20];
+        var starts:Array = [1, 1, 2, 2, 3, 3, 4, 4, 5];
+        for (var i:Number = 0; i < levels.length; i++) {
+            var u:Object = createUnit();
+            u.被动技能 = {刀剑攻击:{等级:levels[i]}};
+            blade.record(u, "A");
+            check(blade.getCurrent(u).count == starts[i], "initial combo stacks at blade level " + levels[i]);
+            u.buffManager.destroy();
+        }
+
+        var unit:Object = createUnit();
+        unit.被动技能 = {刀剑攻击:{等级:10}};
+        unit.mp满血值 = 1000;
+        unit.mp = 1000;
+        blade.record(unit, "A");
+        var current:Object = blade.getCurrent(unit);
+        current.count = 10;
+        check(blade.effectiveTier(unit) == 10 && blade.tierBonus(unit) == 1, "10 stacks need blade level 10");
+        check(blade.repeatLimit(unit, 3) == 4, "10 stack repeat +1");
+        current.count = 15;
+        check(blade.effectiveTier(unit) == 10, "level 10 cannot unlock 15-stack tier");
+        current.count = 20;
+        check(blade.effectiveTier(unit) == 10, "level 10 cannot unlock 20-stack tier");
+        unit.被动技能.刀剑攻击.等级 = 15;
+        check(blade.effectiveTier(unit) == 15 && blade.tierBonus(unit) == 2, "15 stacks unlock at blade level 15");
+        check(blade.repeatLimit(unit, 3) == 5, "15 stack repeat +2");
+        unit.被动技能.刀剑攻击.等级 = 20;
+        check(blade.effectiveTier(unit) == 20 && blade.tierBonus(unit) == 3 && blade.isMaxTier(unit),
+            "20 stacks unlock at blade level 20");
+        check(blade.repeatLimit(unit, 3) == 6, "20 stack repeat +3");
+        check(blade.extraTargetDamageMultiplier(10) == 0.2 && blade.extraTargetDamageMultiplier(15) == 0.4
+            && blade.extraTargetDamageMultiplier(20) == 0.6 && blade.extraTargetDamageMultiplier(0) == 1,
+            "extra target damage reduces 80%/60%/40% at 10/15/20 stacks");
+        var armUnit:Object = createUnit();
+        armUnit._y = 500;
+        armUnit.身高 = 175;
+        check(nearValue(blade.swordQiOriginY(armUnit, {shootY:421.5}), 421.5),
+            "sword qi reuses source attack arm height");
+        check(nearValue(blade.swordQiOriginY(armUnit, null), 440),
+            "sword qi fallback stays at player arm height instead of ground");
+
+        check(blade.prepareSkillCost(unit, "粉碎切割") && nearValue(unit.mp, 995),
+            "20-stack max skill costs 0.5% max MP");
+        unit.mp = 1000;
+        check(blade.prepareSkillCost(unit, "次元斩") && nearValue(unit.mp, 1000),
+            "dimension slash base form has no added MP cost");
+        check(blade.prepareSkillCost(unit, "追地祀") && nearValue(unit.mp, 995),
+            "chase ground variant costs 0.5% max MP at 20 stacks");
+        unit.mp = 1000;
+        check(blade.prepareSkillCost(unit, "贯穿突刺") && nearValue(unit.mp, 1000),
+            "pierce has no added MP cost");
+        unit.mp = 1000;
+        check(blade.prepareSkillCost(unit, "幻影剑舞") && nearValue(unit.mp, 985),
+            "phantom dance adds 1.5% max MP at 20 stacks");
+        unit.mp满血值 = 100000;
+        unit.mp = 100000;
+        check(blade.prepareSkillCost(unit, "空坠强袭") && nearValue(unit.mp, 95000),
+            "空坠强袭 20-stack costs 5% max MP without 200 cap");
+        unit.mp = 100000;
+        check(blade.prepareSkillCost(unit, "月光斩") && nearValue(unit.mp, 99800),
+            "20-stack extra MP cost is capped at 200");
+        unit.mp满血值 = 1000;
+        unit.mp = 4;
+        check(!blade.prepareSkillCost(unit, "月光斩") && unit.mp == 4,
+            "insufficient MP aborts 20-stack added cost without charging");
+        unit.mp = 1000;
+
+        var drId:String = "skill.weapon.bladeCombo.damageReduction";
+        unit.damageTakenMultiplier = 1;
+        blade.onWeaponSkillStart(unit, "交叠");
+        var dr:Object = unit.buffManager.getBuffById(drId);
+        check(dr != null && unit.无敌 !== true && unit.buffManager.getBuffById("skill.weapon.bladeCombo.invincible") == null
+            && dr.hudInfo.name == "冷兵器连携·减伤" && dr.hudInfo.icon == "buff_def_superarmor",
+            "max 见切 replaces invincible with separate 90% damage reduction buff");
+        check(nearValue(unit.damageTakenMultiplier, 0.1), "max 见切 buff applies 90% damage reduction");
+        var drTimer:Object = dr != null ? dr.getPrimaryTimer() : null;
+        check(drTimer != null && drTimer.isPaused() && drTimer.getRemaining() == 60,
+            "damage reduction buff stays paused during 见切 container");
+        blade.onContainerEnd(unit);
+        check(drTimer != null && !drTimer.isPaused() && drTimer.getRemaining() == 60,
+            "damage reduction buff counts down 2 seconds after container end");
+        check(nearValue(unit.damageTakenMultiplier, 0.1),
+            "90% damage reduction remains during the 2-second extension");
+        unit.buffManager.update(60);
+        unit.buffManager.update(1);
+        check(unit.buffManager.getBuffById(drId) == null && nearValue(unit.damageTakenMultiplier, 1),
+            "damage reduction buff expires after the 2-second extension");
+
+        blade.onWeaponSkillStart(unit, "贯穿突刺");
+        var dr2:Object = unit.buffManager.getBuffById(drId);
+        check(dr2 != null && dr2 !== dr && unit.无敌 !== true && dr2.hudInfo.name == "冷兵器连携·减伤"
+            && nearValue(unit.damageTakenMultiplier, 0.1),
+            "max 贯穿突刺 applies refreshed 90% damage reduction buff without invincibility");
+        blade.onContainerEnd(unit);
+        unit.buffManager.update(60);
+        unit.buffManager.update(1);
+        check(unit.buffManager.getBuffById(drId) == null && nearValue(unit.damageTakenMultiplier, 1),
+            "贯穿突刺 damage reduction buff expires after the extension");
+
+        // 真实兵器容器卸载入口（bindContainerEndState 的 onUnload）必须恢复减伤计时
+        unit.UpdateBigSmallState = function(big:String, small:String):Void {};
+        blade.onWeaponSkillStart(unit, "贯穿突刺");
+        var dr3:Object = unit.buffManager.getBuffById(drId);
+        var drTimer3:Object = dr3 != null ? dr3.getPrimaryTimer() : null;
+        check(drTimer3 != null && drTimer3.isPaused(), "weapon container start pauses damage reduction countdown");
+        var weaponMan:Object = {};
+        var routingIntent:Object = org.flashNight.arki.unit.UnitComponent.Routing.RoutingIntent;
+        routingIntent.bindContainerEndState(weaponMan, unit, routingIntent.SMALL_END_WEAPON);
+        weaponMan.onUnload();
+        check(drTimer3 != null && !drTimer3.isPaused() && drTimer3.getRemaining() == 60,
+            "weapon container unload resumes the 2-second damage reduction countdown");
+        unit.buffManager.update(60);
+        unit.buffManager.update(1);
+        check(unit.buffManager.getBuffById(drId) == null && nearValue(unit.damageTakenMultiplier, 1),
+            "damage reduction buff expires after real weapon container end");
+        unit.buffManager.destroy();
+    }
+
+    private static function nearValue(actual:Number, expected:Number):Boolean {
+        return Math.abs(actual - expected) < 0.000001;
+    }
+
     public static function runAllTests():Void {
         passedCount = 0;
         failedCount = 0;
@@ -314,6 +437,7 @@ class org.flashNight.arki.unit.Action.Skill.ComboContractTest {
         var fist:Object = org.flashNight.arki.unit.Action.Skill.FistCombo;
         rules(blade);
         rules(fist);
+        tierRules(blade);
         detonation(blade, true);
         detonation(fist, false);
         managerBoundaries();
