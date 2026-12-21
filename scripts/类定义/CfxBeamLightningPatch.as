@@ -226,10 +226,39 @@ class CfxBeamLightningPatch {
         CfxBeamLightningPatch.active = false;
     }
 
+    /** Topmost world layer shared with XL2 pulse / A-24 rounds. */
+    static function topLayer(gw:Object):Object {
+        if (gw == null || gw._parent == undefined) return null;
+        var layer:Object = gw["顶层子弹"];
+        if (layer != null && layer._parent === gw) return layer;
+        var depth:Number = 1048500;
+        while (depth > 1048100 && gw.getInstanceAtDepth(depth) != undefined) depth--;
+        if (gw.getInstanceAtDepth(depth) != undefined) return null;
+        layer = gw.createEmptyMovieClip("顶层子弹", depth);
+        if (layer == null) return null;
+        layer.getNextHighestDepth = function():Number {
+            var cur:Number = Number(this.__topNextDepth);
+            if (!(cur >= 500000)) cur = 500000;
+            this.__topNextDepth = cur + 1;
+            return cur;
+        };
+        return layer;
+    }
+
     /** gameworld layer one free slot below the shooter's container, rebuilt only if needed. */
     static function beamLayerFor(unit:Object):Object {
         var gw:Object = _root["gameworld"];
         if (gw == null) return null;
+        // 2026-12-21: the death ray must read above doors and foreground props. Share the
+        // dedicated topmost bullet layer with the XL2 pulse and A-24 shells.
+        var top:Object = CfxBeamLightningPatch.topLayer(gw);
+        if (top != null) {
+            if (gw["__cfxBeamLayer"] !== top) {
+                gw["__cfxBeamLayer"] = top;
+                CfxBeamLightningPatch.resetPool();
+            }
+            return top;
+        }
         var hd:Number = CfxBeamLightningPatch.hostDepth(unit);
         var layer:Object = gw["__cfxBeamLayer"];
         if (layer != null) {

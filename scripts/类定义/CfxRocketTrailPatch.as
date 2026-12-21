@@ -130,7 +130,31 @@ class CfxRocketTrailPatch {
         _root[CfxRocketTrailPatch.FACTORY_FLAG] = true;
         var orig:Function = F.createBulletInstance;
         F.createBulletInstance = function(Obj:Object, shooter:Object, shootingAngle:Number):Object {
-            var b:Object = orig.call(this, Obj, shooter, shootingAngle);
+            // 2026-12-21: XL2 pulse rounds and A-24 grenades are slow/persistent and must read
+            // above doors and foreground props. Mount only these two species on the topmost
+            // world layer by briefly pointing the factory's attach host at it.
+            var kind:String = (Obj == null) ? "" : String(Obj["子弹种类"]);
+            var gw:MovieClip = _root["gameworld"];
+            var top:MovieClip = null;
+            var zone:MovieClip = null;
+            if (gw != null && (kind == "XL2慢光脉冲弹" || kind == "毁灭者穿刺榴弹")) {
+                top = CfxRocketTrailPatch.topLayer(gw);
+                if (top != null) {
+                    zone = gw["子弹区域"];
+                    if (zone == null || zone === top) top = null;
+                }
+            }
+            var b:Object = null;
+            if (top != null) {
+                gw["子弹区域"] = top;
+                try {
+                    b = orig.call(this, Obj, shooter, shootingAngle);
+                } finally {
+                    gw["子弹区域"] = zone;
+                }
+            } else {
+                b = orig.call(this, Obj, shooter, shootingAngle);
+            }
             if (b != null && Obj != null && CfxRocketTrailPatch.cfgFor(Obj["子弹种类"]) != null) {
                 CfxRocketTrailPatch.arm(b, CfxRocketTrailPatch.cfgFor(Obj["子弹种类"]));
             }
@@ -138,6 +162,25 @@ class CfxRocketTrailPatch {
         };
         CfxRocketTrailPatch.ensureDriver();
         return true;
+    }
+
+    /** Dedicated topmost world layer (above 效果 / corpse stamps) for the three weapons. */
+    static function topLayer(gw:MovieClip):MovieClip {
+        if (gw == null || gw._parent == undefined) return null;
+        var layer:MovieClip = gw["顶层子弹"];
+        if (layer != null && layer._parent === gw) return layer;
+        var depth:Number = 1048500;
+        while (depth > 1048100 && gw.getInstanceAtDepth(depth) != undefined) depth--;
+        if (gw.getInstanceAtDepth(depth) != undefined) return null;
+        layer = gw.createEmptyMovieClip("顶层子弹", depth);
+        if (layer == null) return null;
+        layer.getNextHighestDepth = function():Number {
+            var cur:Number = Number(this.__topNextDepth);
+            if (!(cur >= 500000)) cur = 500000;
+            this.__topNextDepth = cur + 1;
+            return cur;
+        };
+        return layer;
     }
 
     static function cfgFor(kind:Object):Object {
