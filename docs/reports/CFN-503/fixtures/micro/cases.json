@@ -1,0 +1,1133 @@
+{
+  "schema_version": 1,
+  "scope": "isolated AVM1 micro-fixture; never production acceptance",
+  "status_semantics": "case_end PASS means valid stimulus and complete observation window, not an architectural hypothesis proven",
+  "phase_semantics": "instrumentation points; callback phase labels do not pretend to introspect the VM dispatcher",
+  "observation_window_frames": 3,
+  "max_suite_frames": 30,
+  "case_count": 62,
+  "cases": [
+    {
+      "experiment": "E01",
+      "case_id": "E01-live-same_name",
+      "variant": "same_name",
+      "requested_phase": "script",
+      "operation": "coexist",
+      "initial_static": true,
+      "control_role": "experiment",
+      "profile": "smoke",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E01",
+      "case_id": "E01-live-different_name",
+      "variant": "different_name",
+      "requested_phase": "script",
+      "operation": "coexist",
+      "initial_static": true,
+      "control_role": "negative",
+      "profile": "smoke",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E01",
+      "case_id": "E01-live-rename_static",
+      "variant": "rename_static",
+      "requested_phase": "script",
+      "operation": "coexist",
+      "initial_static": true,
+      "control_role": "experiment",
+      "profile": "full",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E01",
+      "case_id": "E01-live-swap_static_depth",
+      "variant": "swap_static_depth",
+      "requested_phase": "script",
+      "operation": "coexist",
+      "initial_static": true,
+      "control_role": "experiment",
+      "profile": "full",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E01",
+      "case_id": "E01-pending-script-same_name",
+      "variant": "same_name",
+      "requested_phase": "script",
+      "operation": "pending_attach",
+      "initial_static": true,
+      "control_role": "experiment",
+      "profile": "full",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E01",
+      "case_id": "E01-pending-script-different_name",
+      "variant": "different_name",
+      "requested_phase": "script",
+      "operation": "pending_attach",
+      "initial_static": true,
+      "control_role": "negative",
+      "profile": "full",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E01",
+      "case_id": "E01-pending-script-rename_static",
+      "variant": "rename_static",
+      "requested_phase": "script",
+      "operation": "pending_attach",
+      "initial_static": true,
+      "control_role": "experiment",
+      "profile": "full",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E01",
+      "case_id": "E01-pending-script-swap_static_depth",
+      "variant": "swap_static_depth",
+      "requested_phase": "script",
+      "operation": "pending_attach",
+      "initial_static": true,
+      "control_role": "experiment",
+      "profile": "full",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E01",
+      "case_id": "E01-pending-enterFrame-same_name",
+      "variant": "same_name",
+      "requested_phase": "enterFrame",
+      "operation": "pending_attach",
+      "initial_static": true,
+      "control_role": "experiment",
+      "profile": "smoke",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E01",
+      "case_id": "E01-pending-enterFrame-different_name",
+      "variant": "different_name",
+      "requested_phase": "enterFrame",
+      "operation": "pending_attach",
+      "initial_static": true,
+      "control_role": "negative",
+      "profile": "smoke",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E01",
+      "case_id": "E01-pending-enterFrame-rename_static",
+      "variant": "rename_static",
+      "requested_phase": "enterFrame",
+      "operation": "pending_attach",
+      "initial_static": true,
+      "control_role": "experiment",
+      "profile": "smoke",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E01",
+      "case_id": "E01-pending-enterFrame-swap_static_depth",
+      "variant": "swap_static_depth",
+      "requested_phase": "enterFrame",
+      "operation": "pending_attach",
+      "initial_static": true,
+      "control_role": "experiment",
+      "profile": "full",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E02",
+      "case_id": "E02-rebuild-same_name",
+      "variant": "same_name",
+      "requested_phase": "enterFrame",
+      "operation": "rebuild",
+      "initial_static": false,
+      "control_role": "experiment",
+      "profile": "smoke",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E02",
+      "case_id": "E02-rebuild-rename_old",
+      "variant": "rename_old",
+      "requested_phase": "enterFrame",
+      "operation": "rebuild",
+      "initial_static": false,
+      "control_role": "experiment",
+      "profile": "smoke",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E02",
+      "case_id": "E02-rebuild-different_name",
+      "variant": "different_name",
+      "requested_phase": "enterFrame",
+      "operation": "rebuild",
+      "initial_static": false,
+      "control_role": "negative",
+      "profile": "full",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E02",
+      "case_id": "E02-rebuild-replacement_depth_one",
+      "variant": "replacement_depth_one",
+      "requested_phase": "enterFrame",
+      "operation": "rebuild",
+      "initial_static": false,
+      "control_role": "experiment",
+      "profile": "full",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E02",
+      "case_id": "E02-rebuild-unguarded_old_ref",
+      "variant": "unguarded_old_ref",
+      "requested_phase": "enterFrame",
+      "operation": "rebuild",
+      "initial_static": false,
+      "control_role": "experiment",
+      "profile": "full",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E02",
+      "case_id": "E02-rebuild-late_unguarded_old_ref",
+      "variant": "late_unguarded_old_ref",
+      "requested_phase": "enterFrame",
+      "operation": "rebuild",
+      "initial_static": false,
+      "control_role": "experiment",
+      "profile": "full",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E02",
+      "case_id": "E02-rebuild-verified_slot",
+      "variant": "verified_slot",
+      "requested_phase": "enterFrame",
+      "operation": "rebuild",
+      "initial_static": false,
+      "control_role": "experiment",
+      "profile": "smoke",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E02",
+      "case_id": "E02-rebuild-foreign_slot",
+      "variant": "foreign_slot",
+      "requested_phase": "enterFrame",
+      "operation": "rebuild",
+      "initial_static": false,
+      "control_role": "negative",
+      "profile": "smoke",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E03",
+      "case_id": "E03-static_to_dynamic-baseline",
+      "variant": "baseline",
+      "requested_phase": "enterFrame",
+      "operation": "static_to_dynamic",
+      "initial_static": true,
+      "control_role": "experiment",
+      "profile": "smoke",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E03",
+      "case_id": "E03-dynamic_to_dynamic-baseline",
+      "variant": "baseline",
+      "requested_phase": "enterFrame",
+      "operation": "dynamic_to_dynamic",
+      "initial_static": false,
+      "control_role": "experiment",
+      "profile": "full",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E03",
+      "case_id": "E03-dynamic_to_static-baseline",
+      "variant": "baseline",
+      "requested_phase": "enterFrame",
+      "operation": "dynamic_to_static",
+      "initial_static": false,
+      "control_role": "experiment",
+      "profile": "smoke",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E03",
+      "case_id": "E03-static_to_static-baseline",
+      "variant": "baseline",
+      "requested_phase": "enterFrame",
+      "operation": "static_to_static",
+      "initial_static": true,
+      "control_role": "experiment",
+      "profile": "full",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E03",
+      "case_id": "E03-pose_reuse-baseline",
+      "variant": "baseline",
+      "requested_phase": "enterFrame",
+      "operation": "pose_reuse",
+      "initial_static": false,
+      "control_role": "positive",
+      "profile": "smoke",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E03",
+      "case_id": "E03-static_to_dynamic-rename",
+      "variant": "rename",
+      "requested_phase": "enterFrame",
+      "operation": "static_to_dynamic",
+      "initial_static": true,
+      "control_role": "experiment",
+      "profile": "smoke",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E03",
+      "case_id": "E03-dynamic_to_dynamic-rename",
+      "variant": "rename",
+      "requested_phase": "enterFrame",
+      "operation": "dynamic_to_dynamic",
+      "initial_static": false,
+      "control_role": "experiment",
+      "profile": "full",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E03",
+      "case_id": "E03-dynamic_to_static-rename",
+      "variant": "rename",
+      "requested_phase": "enterFrame",
+      "operation": "dynamic_to_static",
+      "initial_static": false,
+      "control_role": "experiment",
+      "profile": "smoke",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E03",
+      "case_id": "E03-static_to_static-rename",
+      "variant": "rename",
+      "requested_phase": "enterFrame",
+      "operation": "static_to_static",
+      "initial_static": true,
+      "control_role": "experiment",
+      "profile": "full",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E03",
+      "case_id": "E03-pose_reuse-rename",
+      "variant": "rename",
+      "requested_phase": "enterFrame",
+      "operation": "pose_reuse",
+      "initial_static": false,
+      "control_role": "positive",
+      "profile": "smoke",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E03",
+      "case_id": "E03-static_to_dynamic-stable_host",
+      "variant": "stable_host",
+      "requested_phase": "enterFrame",
+      "operation": "static_to_dynamic",
+      "initial_static": true,
+      "control_role": "experiment",
+      "profile": "full",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E03",
+      "case_id": "E03-dynamic_to_dynamic-stable_host",
+      "variant": "stable_host",
+      "requested_phase": "enterFrame",
+      "operation": "dynamic_to_dynamic",
+      "initial_static": false,
+      "control_role": "experiment",
+      "profile": "full",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E03",
+      "case_id": "E03-dynamic_to_static-stable_host",
+      "variant": "stable_host",
+      "requested_phase": "enterFrame",
+      "operation": "dynamic_to_static",
+      "initial_static": false,
+      "control_role": "experiment",
+      "profile": "full",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E03",
+      "case_id": "E03-static_to_static-stable_host",
+      "variant": "stable_host",
+      "requested_phase": "enterFrame",
+      "operation": "static_to_static",
+      "initial_static": true,
+      "control_role": "experiment",
+      "profile": "full",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E03",
+      "case_id": "E03-pose_reuse-stable_host",
+      "variant": "stable_host",
+      "requested_phase": "enterFrame",
+      "operation": "pose_reuse",
+      "initial_static": false,
+      "control_role": "positive",
+      "profile": "full",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E04",
+      "case_id": "E04-script-remove_explicit",
+      "variant": "native_callback",
+      "requested_phase": "script",
+      "operation": "remove_explicit",
+      "initial_static": false,
+      "control_role": "positive",
+      "profile": "smoke",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E04",
+      "case_id": "E04-script-remove_instance",
+      "variant": "native_callback",
+      "requested_phase": "script",
+      "operation": "remove_instance",
+      "initial_static": false,
+      "control_role": "positive",
+      "profile": "full",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E04",
+      "case_id": "E04-script-goto_implicit",
+      "variant": "native_callback",
+      "requested_phase": "script",
+      "operation": "goto_implicit",
+      "initial_static": true,
+      "control_role": "positive",
+      "profile": "smoke",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E04",
+      "case_id": "E04-script-remove_parent",
+      "variant": "native_callback",
+      "requested_phase": "script",
+      "operation": "remove_parent",
+      "initial_static": true,
+      "control_role": "positive",
+      "profile": "smoke",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E04",
+      "case_id": "E04-script-reentry",
+      "variant": "native_callback",
+      "requested_phase": "script",
+      "operation": "reentry",
+      "initial_static": false,
+      "control_role": "positive",
+      "profile": "full",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E04",
+      "case_id": "E04-load-remove_explicit",
+      "variant": "native_callback",
+      "requested_phase": "load",
+      "operation": "remove_explicit",
+      "initial_static": false,
+      "control_role": "experiment",
+      "profile": "full",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E04",
+      "case_id": "E04-load-remove_instance",
+      "variant": "native_callback",
+      "requested_phase": "load",
+      "operation": "remove_instance",
+      "initial_static": false,
+      "control_role": "experiment",
+      "profile": "full",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E04",
+      "case_id": "E04-load-goto_implicit",
+      "variant": "native_callback",
+      "requested_phase": "load",
+      "operation": "goto_implicit",
+      "initial_static": true,
+      "control_role": "experiment",
+      "profile": "full",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E04",
+      "case_id": "E04-load-remove_parent",
+      "variant": "native_callback",
+      "requested_phase": "load",
+      "operation": "remove_parent",
+      "initial_static": true,
+      "control_role": "experiment",
+      "profile": "full",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E04",
+      "case_id": "E04-load-reentry",
+      "variant": "native_callback",
+      "requested_phase": "load",
+      "operation": "reentry",
+      "initial_static": false,
+      "control_role": "experiment",
+      "profile": "full",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E04",
+      "case_id": "E04-enterFrame-remove_explicit",
+      "variant": "native_callback",
+      "requested_phase": "enterFrame",
+      "operation": "remove_explicit",
+      "initial_static": false,
+      "control_role": "positive",
+      "profile": "smoke",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E04",
+      "case_id": "E04-enterFrame-remove_instance",
+      "variant": "native_callback",
+      "requested_phase": "enterFrame",
+      "operation": "remove_instance",
+      "initial_static": false,
+      "control_role": "positive",
+      "profile": "full",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E04",
+      "case_id": "E04-enterFrame-goto_implicit",
+      "variant": "native_callback",
+      "requested_phase": "enterFrame",
+      "operation": "goto_implicit",
+      "initial_static": true,
+      "control_role": "positive",
+      "profile": "smoke",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E04",
+      "case_id": "E04-enterFrame-remove_parent",
+      "variant": "native_callback",
+      "requested_phase": "enterFrame",
+      "operation": "remove_parent",
+      "initial_static": true,
+      "control_role": "positive",
+      "profile": "smoke",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E04",
+      "case_id": "E04-enterFrame-reentry",
+      "variant": "native_callback",
+      "requested_phase": "enterFrame",
+      "operation": "reentry",
+      "initial_static": false,
+      "control_role": "positive",
+      "profile": "full",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E04",
+      "case_id": "E04-setInterval0-remove_explicit",
+      "variant": "native_callback",
+      "requested_phase": "setInterval0",
+      "operation": "remove_explicit",
+      "initial_static": false,
+      "control_role": "experiment",
+      "profile": "smoke",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E04",
+      "case_id": "E04-setInterval0-remove_instance",
+      "variant": "native_callback",
+      "requested_phase": "setInterval0",
+      "operation": "remove_instance",
+      "initial_static": false,
+      "control_role": "experiment",
+      "profile": "full",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E04",
+      "case_id": "E04-setInterval0-goto_implicit",
+      "variant": "native_callback",
+      "requested_phase": "setInterval0",
+      "operation": "goto_implicit",
+      "initial_static": true,
+      "control_role": "experiment",
+      "profile": "smoke",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E04",
+      "case_id": "E04-setInterval0-remove_parent",
+      "variant": "native_callback",
+      "requested_phase": "setInterval0",
+      "operation": "remove_parent",
+      "initial_static": true,
+      "control_role": "experiment",
+      "profile": "smoke",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E04",
+      "case_id": "E04-setInterval0-reentry",
+      "variant": "native_callback",
+      "requested_phase": "setInterval0",
+      "operation": "reentry",
+      "initial_static": false,
+      "control_role": "experiment",
+      "profile": "full",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E04",
+      "case_id": "E04-setInterval33-remove_explicit",
+      "variant": "native_callback",
+      "requested_phase": "setInterval33",
+      "operation": "remove_explicit",
+      "initial_static": false,
+      "control_role": "experiment",
+      "profile": "full",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E04",
+      "case_id": "E04-setInterval33-remove_instance",
+      "variant": "native_callback",
+      "requested_phase": "setInterval33",
+      "operation": "remove_instance",
+      "initial_static": false,
+      "control_role": "experiment",
+      "profile": "full",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E04",
+      "case_id": "E04-setInterval33-goto_implicit",
+      "variant": "native_callback",
+      "requested_phase": "setInterval33",
+      "operation": "goto_implicit",
+      "initial_static": true,
+      "control_role": "experiment",
+      "profile": "full",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E04",
+      "case_id": "E04-setInterval33-remove_parent",
+      "variant": "native_callback",
+      "requested_phase": "setInterval33",
+      "operation": "remove_parent",
+      "initial_static": true,
+      "control_role": "experiment",
+      "profile": "full",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E04",
+      "case_id": "E04-setInterval33-reentry",
+      "variant": "native_callback",
+      "requested_phase": "setInterval33",
+      "operation": "reentry",
+      "initial_static": false,
+      "control_role": "experiment",
+      "profile": "full",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E04",
+      "case_id": "E04-script-missing_callback",
+      "variant": "callback_disabled",
+      "requested_phase": "script",
+      "operation": "remove_explicit",
+      "initial_static": false,
+      "control_role": "negative",
+      "profile": "full",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    },
+    {
+      "experiment": "E04",
+      "case_id": "E04-enterFrame-missing_callback",
+      "variant": "callback_disabled",
+      "requested_phase": "enterFrame",
+      "operation": "remove_explicit",
+      "initial_static": false,
+      "control_role": "negative",
+      "profile": "full",
+      "required_events": [
+        "case_begin",
+        "before",
+        "stimulus",
+        "after",
+        "settled",
+        "case_end"
+      ]
+    }
+  ],
+  "not_covered": [
+    "Real player XFL/air/dressup/rig contracts are E05-E09, outside micro fixture",
+    "Absence for three observed frames is bounded absence; never a proof that no callback can ever fire",
+    "Stable host result cannot qualify production parent/topology contracts",
+    "No native execution or CS6 compilation occurred in cloud"
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "type": "object",
+  "required": [
+    "baseline_commit",
+    "baseline_tree",
+    "fixture_digest",
+    "claims"
+  ],
+  "properties": {
+    "baseline_commit": {
+      "const": "f568eaab27699bedbab6d2900ec5be61c3264739"
+    },
+    "baseline_tree": {
+      "const": "8ee6707c589da01860282f8843ce1f5a7ff46956"
+    },
+    "fixture_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{64}$"
+    },
+    "claims": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "gate_id",
+          "status",
+          "run_ids",
+          "observations",
+          "artifacts"
+        ],
+        "properties": {
+          "gate_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "INCONCLUSIVE",
+              "SKIPPED"
+            ]
+          },
+          "run_ids": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "observations": {
+            "type": "string",
+            "minLength": 1
+          },
+          "artifacts": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "path",
+                "sha256"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-fA-F]{64}$"
+                }
+              }
+            }
+          },
+          "resource_bindings": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "repository_path",
+                "binary_sha256",
+                "source_commit",
+                "compiler_zero_zero"
+              ],
+              "properties": {
+                "repository_path": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "binary_sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-fA-F]{64}$"
+                },
+                "source_commit": {
+                  "const": "f568eaab27699bedbab6d2900ec5be61c3264739"
+                },
+                "compiler_zero_zero": {
+                  "const": true
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CFN-503 explicit native evidence review; never an authorization"
+}
