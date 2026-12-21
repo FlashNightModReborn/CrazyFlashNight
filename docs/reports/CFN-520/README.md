@@ -1,6 +1,6 @@
 # CFN-520｜竞技场自动阵容权威闭包候选
 
-工单：`CFN-520-ARENA-AUTHORITY-PRO-R0R5`。状态：云端候选，原生验收待执行；不具备合并/发布/关单证明。
+工单 `CFN-520-ARENA-AUTHORITY-PRO-R0R5` 已完成 [Windows 专项与人工验收](NATIVE_HANDOFF.md)。下文保留云端候选基线。正式发布和结案凭据见 [#520](https://github.com/FlashNightModReborn/CrazyFlashNight/issues/520)。
 
 - 工单：[主评论](https://github.com/FlashNightModReborn/CrazyFlashNight/issues/520#issuecomment-7888569190)。
 - 冻结 main commit：`933754b1384eb0bb07e77af3bb841c2828e565fe`。
