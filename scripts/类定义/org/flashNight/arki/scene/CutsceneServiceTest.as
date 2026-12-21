@@ -1,5 +1,6 @@
 ﻿import org.flashNight.arki.scene.CutsceneService;
 import org.flashNight.arki.pause.PauseManager;
+import org.flashNight.arki.audio.AudioBridge;
 import org.flashNight.arki.interaction.NativeInteractionContext;
 
 /**
@@ -276,6 +277,206 @@ class org.flashNight.arki.scene.CutsceneServiceTest {
         setBase(false);
     }
 
+    private static function testMotionCatalog(requests:Array):Void {
+        var cls:Object = CutsceneService;
+        var keys:Object = org.flashNight.arki.key.KeyManager;
+        var policy:Object = org.flashNight.arki.input.IsolatedInputPolicy;
+        var dialogue:Object = org.flashNight.arki.dialogue.NativeDialogueService;
+        var saved:Object = {reader:cls["_readKey"], consumed:cls["_consumedSkipKey"], cache:keys["keySettingsCache"],
+            input:_root.GameInput, present:policy["_present"], dialogue:dialogue["_session"],
+            shadow:_root.是否阴影, tip:_root.最上层发布文字提示};
+        _root.GameInput = {};
+        policy["_present"] = false;
+        dialogue["_session"] = null;
+        keys["keySettingsCache"] = {互动键:69};
+        var presses:Object = {};
+        cls["_readKey"] = function(code:Number):Boolean { return presses[code] === true; };
+        var tickFn:Function = cls["tick"];
+        var tips:Array = [];
+        _root.最上层发布文字提示 = function(value:String):Void { tips.push(value); };
+        _root.是否阴影 = true;
+        check(!CutsceneService.isMotionMovie("FakeStageClear") && !CutsceneService.isMotionMovie("修理大学章节")
+            && !CutsceneService.isMotionMovie("../movie_gk_8_2"), "interactive, chapter and path aliases stay legacy");
+        var names:Array = ["movie_gk_1_1", "movie_gk_8_2", "movie_gk_9_4", "movie_gk_11_4", "movie_gk_15_5",
+            "movie_gk_17_1", "movie_gk_21_4", "movie_gk_21_5", "movie_gk_22_5", "movie_gk_24_1",
+            "movie_avp_1_3", "movie_avp_1_5", "movie_avp_1_7", "movie_avp_1_14", "电子战过场", "故障转场"];
+        for (var i:Number = 0; i < names.length; i++) {
+            requests.length = 0;
+            var name:String = names[i];
+            CutsceneService.play("flashswf/movies/" + name + ".swf", i >= 14);
+            var data:Object = requests[0].payload.initData;
+            check(data.v == 2 && data.movie === name && data.paused && data.shadow === (i == 3)
+                && active().spaceSkips === (i >= 10 && i < 14), "motion policy " + name);
+            if (data == null) { CutsceneService.cancelActive(); continue; }
+            requests[0].cb({success:true, accepted:true, presentationId:data.presentationId, sceneId:data.sceneId});
+            tickFn();
+            tickFn();
+            check(requests.length == 2 && requests[1].payload.cmd == "hint" && requests[1].payload.initData.hint.length > 0,
+                "single native skip hint " + name);
+            if (i == 12) {
+                active().began = getTimer() - 12050;
+                tickFn();
+                check(active().admitted && PauseManager.isPaused(), "AVP startup allowance exceeds fixed 12 seconds");
+                active().began = getTimer() - 19000;
+                tickFn();
+                check(active() == null && requests[2].payload.cmd == "cancel", "AVP total timeout cancels once");
+            } else if (i == 10) {
+                _root.gameCommands.stageMotionClick({presentationId:data.presentationId, sceneId:"stale"});
+                dialogue["_session"] = {active:true};
+                tickFn();
+                _root.gameCommands.stageMotionClick(data);
+                check(active().admitted && requests[2].payload.initData.hint == "", "dialogue masks AVP and clears hint");
+                dialogue["_session"] = null;
+                tickFn();
+                _root.gameCommands.stageMotionClick(data);
+                check(active() == null && requests[4].payload.cmd == "cancel", "fresh AVP click releases only current movie");
+            } else if (i == 11) {
+                presses[32] = true;
+                tickFn();
+                check(active() == null && CutsceneService.blocksWorldInteraction(), "AVP Space consumes press until release");
+                presses[32] = false;
+                tickFn();
+            } else {
+                _root.gameCommands.stageMotionClick(data);
+                if (i < 10) check(active().admitted, "non AVP click ignored " + name);
+            }
+            data.reason = "ended";
+            _root.gameCommands.stageMotionClosed(data);
+            _root.gameCommands.stageMotionClosed(data);
+            check(active() == null && !PauseManager.isPaused() && !CutsceneService.blocksWorldInteraction(),
+                "exactly one motion release " + name);
+        }
+        check(tips.length == 1 && tips[0] == "按Enter或点击对话框进行对话", "tutorial natural tail once");
+        CutsceneService.play("flashswf/movies/movie_gk_1_1.swf", false);
+        CutsceneService.cancelActive();
+        check(tips.length == 1, "tutorial cancellation is silent");
+        requests.length = 0;
+        CutsceneService.play("flashswf/movies/movie_gk_1_1.swf", false);
+        var info:Object = requests[0].payload.initData;
+        requests[0].cb({success:true, accepted:true, presentationId:info.presentationId, sceneId:info.sceneId});
+        tickFn();
+        presses[27] = true;
+        tickFn();
+        presses[27] = false;
+        tickFn();
+        check(tips.length == 2 && active() == null, "tutorial skip tail once");
+        CutsceneService.cancelActive();
+        _root.是否阴影 = saved.shadow;
+        _root.最上层发布文字提示 = saved.tip;
+        _root.GameInput = saved.input;
+        cls["_readKey"] = saved.reader;
+        cls["_consumedSkipKey"] = saved.consumed;
+        policy["_present"] = saved.present;
+        dialogue["_session"] = saved.dialogue;
+        keys["keySettingsCache"] = saved.cache;
+    }
+
+    private static function testFrontlineRecord():Void {
+        var oldServer:Object = _root.server;
+        var oldCommands:Object = _root.gameCommands;
+        var oldSound:Object = _root.soundEffectManager;
+        var audioIds:Array = [];
+        var transport:Object = {isSocketConnected:true};
+        transport.sendTaskToNode = function(task:String, data:Object, extra:Object):Boolean {
+            if (task != "audio") return false;
+            audioIds.push(data.requestId);
+            return true;
+        };
+        AudioBridge._resetForTests();
+        AudioBridge._setTransportForTests(transport);
+        AudioBridge.handleAudioReady({task:"audio_ready",wireRevision:2,
+            audioSessionId:"01234567-89ab-4cde-8f01-23456789abcd",audioReadyGeneration:"42",
+            deviceGeneration:"9",loaded:0,failed:0,overrides:0,
+            capabilityDigest:"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"});
+        _root.gameCommands = {};
+        _root.soundEffectManager = {getGlobalVolume:function():Number { return 32; }};
+        var requests:Array = [];
+        _root.server = {isSocketConnected:true, sendTaskWithCallback:function(task:String, payload:Object,
+                extra:Object, cb:Function, ms:Number):Void {
+            requests.push({payload:payload, cb:cb});
+        }};
+        var cls:Object = CutsceneService;
+        var tickFn:Function = cls["tick"];
+        var pickup:Object = new org.flashNight.arki.scene.StageEvent({EventName:"Pickup", Parameter:"资料",
+            Animation:{Film:"frontline-record"}});
+        pickup.execute();
+        var first:Object = requests[0].payload.initData;
+        check(pickup.isDestroyed && first.film == "frontline-record" && first.volume == 32 && PauseManager.isPaused()
+            && CutsceneService.blocksWorldInteraction(), "film pickup holds pause before admission");
+        CutsceneService.playFrontlineRecord();
+        check(requests.length == 1 && active() == null, "duplicate film cannot open a second panel or SWF");
+        check(audioIds.length == 0, "no BGM pause before film admission");
+        var ack:Object = {success:true, accepted:true, presentationId:first.presentationId, sceneId:first.sceneId};
+        requests[0].cb(ack);
+        requests[0].cb(ack);
+        check(audioIds.length == 1 && audioIds[0].substr(audioIds[0].length-8) == ".acquire", "one film BGM lease per admission");
+        check(cls["_film"].admitted === true, "matching admission accepted");
+        var other:String = PauseManager.lease(true, "dialogue");
+        _root.gameCommands.stageFilmClosed({presentationId:first.presentationId, sceneId:"old"});
+        check(cls["_film"] != null, "wrong scene cannot end film");
+        _root.gameCommands.stageFilmClosed(first);
+        _root.gameCommands.stageFilmClosed(first);
+        check(PauseManager.isPaused() && cls["_film"] == null, "duplicate film end retains other owner");
+        check(audioIds.length == 2 && audioIds[1] == audioIds[0].substr(0, audioIds[0].length-8) + ".release",
+            "natural end releases matching film BGM once");
+        PauseManager.releaseLease(other);
+        check(!PauseManager.isPaused(), "normal film end releases only movie lease");
+        CutsceneService.playFrontlineRecord();
+        _root.gameCommands.stageFilmClosed(first);
+        check(PauseManager.isPaused(), "old film callback cannot end current film");
+        var second:Object = requests[1].payload.initData;
+        requests[1].cb({success:true, accepted:true, presentationId:second.presentationId, sceneId:second.sceneId});
+        CutsceneService.cancelActive();
+        check(audioIds.length == 4 && audioIds[3] == audioIds[2].substr(0, audioIds[2].length-8) + ".release"
+            && audioIds[2] != audioIds[0], "scene cancellation releases only its own BGM");
+        check(!PauseManager.isPaused() && requests[2].payload.cmd == "cancel" &&
+            requests[2].payload.initData.presentationId == requests[1].payload.initData.presentationId,
+            "teardown cancels exact presentation");
+        CutsceneService.playFrontlineRecord();
+        requests[3].cb({success:false});
+        check(!PauseManager.isPaused(), "rejected admission unblocks play");
+        CutsceneService.playFrontlineRecord();
+        cls["_film"].began -= 6100;
+        tickFn();
+        check(!PauseManager.isPaused(), "admission timeout releases movie");
+        CutsceneService.playFrontlineRecord();
+        _root.server.isSocketConnected = false;
+        tickFn();
+        check(!PauseManager.isPaused() && !CutsceneService.blocksWorldInteraction(), "film disconnect releases pause and input");
+        _root.server.isSocketConnected = true;
+        requests.length = 0;
+        CutsceneService.play("flashswf/movies/movie_gk_21_5.swf", true);
+        var motion:Object = requests[0].payload.initData;
+        check(requests[0].payload.panel == "stage-motion" && motion.movie == "movie_gk_21_5"
+            && motion.paused && PauseManager.isPaused() && CutsceneService.blocksWorldInteraction(),
+            "general acquires pause before motion admission");
+        requests[0].cb({success:true, accepted:true, presentationId:motion.presentationId, sceneId:motion.sceneId});
+        _root.gameCommands.stageMotionClosed({presentationId:motion.presentationId, sceneId:"stale"});
+        check(active().admitted && PauseManager.isPaused(), "wrong scene cannot end motion");
+        CutsceneService.play("flashswf/movies/movie_gk_15_5.swf", false);
+        _root.gameCommands.stageMotionClosed(motion);
+        check(requests[1].payload.cmd == "cancel" && requests[2].payload.initData.paused
+            && PauseManager.isPaused(), "late end cannot release implicit park lease");
+        _root.gameCommands.stageMotionClosed(requests[2].payload.initData);
+        check(!PauseManager.isPaused() && !CutsceneService.blocksWorldInteraction(), "motion end releases controls");
+        CutsceneService.play("flashswf/movies/故障转场.swf", false);
+        check(active().motion && !PauseManager.isPaused() && !CutsceneService.blocksWorldInteraction(),
+            "passive glitch does not consume world controls");
+        CutsceneService.cancelActive();
+        CutsceneService.play("flashswf/movies/故障转场.swf", true);
+        check(PauseManager.isPaused(), "authored pause on glitch");
+        _root.server.isSocketConnected = false;
+        tickFn();
+        check(!PauseManager.isPaused() && active() == null, "motion disconnect releases pause");
+        _root.server.isSocketConnected = true;
+        testMotionCatalog(requests);
+        _root.server = oldServer;
+        _root.gameCommands = oldCommands;
+        check(audioIds.length == 4, "rejection, timeout and lost connection before admission leave music alone");
+        AudioBridge._resetForTests();
+        _root.soundEffectManager = oldSound;
+    }
+
     public static function runAllTests():Void {
         PauseManager.install();
         _saved = {};
@@ -293,6 +494,7 @@ class org.flashNight.arki.scene.CutsceneServiceTest {
         testPauseFlows();
         testMousePickupPause();
         testPauseWatchAndCleanupResilience();
+        testFrontlineRecord();
         _cases = [
             {asset:"movie_gk_15_5", mode:"dialogue_first", natural:true},
             {asset:"movie_gk_15_5", mode:"movie_first"},

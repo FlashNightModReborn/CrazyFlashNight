@@ -256,9 +256,19 @@ namespace CF7Launcher.Guardian
 
         private static bool IsAboveTooltipBand(INativeHudWidget widget)
         {
-            return widget is NpcMenuWidget
+            return widget is StageMotionWidget
+                || widget is NpcMenuWidget
                 || widget is CF7Launcher.Guardian.Hud.Guidance.NativeGuidanceWidget
                 || widget is CF7Launcher.Guardian.Hud.Dialogue.NativeDialogueWidget;
+        }
+
+        internal static void KeepMotionOnTop(List<INativeHudWidget> widgets)
+        {
+            int index = widgets.FindIndex(w => w is StageMotionWidget);
+            if (index < 0 || index == widgets.Count - 1) return;
+            var motion = widgets[index];
+            widgets.RemoveAt(index);
+            widgets.Add(motion);
         }
 
         private void RepositionTooltipBandLocked()
@@ -307,6 +317,8 @@ namespace CF7Launcher.Guardian
                     _widgets.Add(widget);
                 }
                 RepositionTooltipBandLocked();
+                // Late widgets use the same game stack. Hit testing runs in reverse paint order.
+                KeepMotionOnTop(_widgets);
                 if (widget is ToastWidget) _toastWidget = (ToastWidget)widget;
                 if (widget is NotchWidget) _notchWidget = (NotchWidget)widget;
                 if (widget is NotchInfoRowsWidget) _notchInfoRowsWidget = (NotchInfoRowsWidget)widget;

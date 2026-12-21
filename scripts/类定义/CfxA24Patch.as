@@ -1,4 +1,4 @@
-// CfxA24Patch -- floor the A-24 Devastator shell's execute threshold at 8%.
+﻿// CfxA24Patch -- floor the A-24 Devastator shell's execute threshold at 8%.
 //
 // The engine already carries a generic execute field (`bullet.斩杀`, percent of the target's
 // max HP): ExecuteDamageHandle runs inside the damage pass, and when the target's remaining

@@ -474,3 +474,11 @@ launcher/app.manifest text eol=lf
 /flashswf/arts/new/cowboy_utils/build_long_gun_author_guides.py text eol=lf
 /flashswf/arts/new/cowboy_utils/build_long_gun_pose_table.ps1 text eol=lf
 /flashswf/arts/new/cowboy_utils/long_gun_author_guides.manifest.json text eol=lf
+
+# Stage motion ships immutable local playback files. Preserve bundled upstream license text.
+/tools/stage-motion/runner.html text eol=lf
+/flashswf/_swf2es/runner.html text eol=lf
+/flashswf/_swf2es/runner.js text eol=lf whitespace=-blank-at-eol
+# The avmplus heading in the upstream license uses exactly seven equals signs.
+/flashswf/_swf2es/LICENSES.txt text eol=lf whitespace=-blank-at-eol conflict-marker-size=8
+/flashswf/_swf2es/codegen.wasm binary

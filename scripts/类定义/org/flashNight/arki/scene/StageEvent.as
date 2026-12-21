@@ -97,7 +97,9 @@ class org.flashNight.arki.scene.StageEvent {
         showLegacyPerformanceMessage();
 
         //动画
-        if (animation.Path){
+        if (animation.Film === "frontline-record" && eventName === "Pickup" && parameters[0] === "资料") {
+            CutsceneService.playFrontlineRecord();
+        } else if (animation.Path){
             _root.最上层加载外部动画(animation.Path, animation.Pause == 1);
         }
 

@@ -67,7 +67,7 @@ var Panels = (function() {
             || id === 'settings' || id === 'surgery'
             || id === 'crafting' || id === 'kshop' || id === 'npcshop'
             || id === 'blackmarket' || id === 'team' || id === 'gym' || id === 'warlord' || id === 'bookshelf' || id === 'book-comic'
-            || id === 'tablet';
+            || id === 'tablet' || id === 'stage-film';
     }
 
     function safeBridgeSend(message, context) {

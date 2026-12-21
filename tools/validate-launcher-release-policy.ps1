@@ -205,6 +205,8 @@ function Get-Cf7ProductionChecks {
         -Arguments @((Join-Path $ProjectRoot 'tools\generate-guidance-catalog.js'), '--check') -WorkingDirectory $ProjectRoot
     $checks += New-Cf7CommandCheck -Name 'scene-transition-catalog-current' -FilePath $node `
         -Arguments @((Join-Path $ProjectRoot 'tools\generate-scene-transition-catalog.js'), '--check') -WorkingDirectory $ProjectRoot
+    $checks += New-Cf7CommandCheck -Name 'stage-motion-assets' -IncludeInPreflight -FilePath $node `
+        -Arguments @((Join-Path $ProjectRoot 'tools\stage-motion\verify.mjs')) -WorkingDirectory $ProjectRoot
     $checks += New-Cf7CommandCheck -Name 'scene-transition-stage-entry' -FilePath $node `
         -Arguments @((Join-Path $ProjectRoot 'tools\test-scene-transition-stage-entry.js')) -WorkingDirectory $ProjectRoot
     $checks += New-Cf7CommandCheck -Name 'guidance-tutorial-journeys' -FilePath $node `
@@ -264,6 +266,7 @@ function Get-Cf7ProductionChecks {
         'bootstrap.html', 'bootstrap-main.js', 'overlay.html', 'config\version.js',
         'composition-help.html', 'modules\composition-help.js',
         'scene-transition.html', 'modules\scene-transition.js',
+        'css\stage-film.css', 'modules\stage-film.js', 'modules\stage-swf.js',
         'css\scene-transition.css', 'generated\scene-transition-catalog.js',
         'css\guidance.css', 'modules\guidance-inventory-demo.js', 'modules\guidance-tutorials.js',
         'generated\guidance-catalog.js', 'generated\tutorial-journeys.js',

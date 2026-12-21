@@ -2185,6 +2185,11 @@ class Program
                     File.ReadAllText(Path.Combine(projectRoot, "launcher", "data", "guidance-catalog.json"))));
             nativeHud.AddWidget(guidanceWidget);
             nativeHud.AddWidget(dialogueWidget);
+            if (webOverlay != null)
+            {
+                webOverlay.MotionLayer = new CF7Launcher.Guardian.Hud.StageMotionWidget(form.FlashHostPanel);
+                nativeHud.AddWidget(webOverlay.MotionLayer);
+            }
             dialogueWidget.BoundsOrVisibilityChanged += delegate { stageHubWidget.NotifyOcclusionChanged(); };
             npcMenuWidget.BoundsOrVisibilityChanged += delegate { stageHubWidget.NotifyOcclusionChanged(); };
             safeExitPanel.BoundsOrVisibilityChanged += delegate { stageHubWidget.NotifyOcclusionChanged(); };

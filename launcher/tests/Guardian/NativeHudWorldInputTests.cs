@@ -128,6 +128,59 @@ public sealed class NativeHudWorldInputTests
     });
 
     [Fact]
+    public void MotionOcclusionUsesTheRealDialogueAndWorldPointerRouter()=>Sta(()=>
+    {
+        using var rig = new Rig();
+        var viewport = rig.Owner.RectangleToScreen(rig.Owner.ClientRectangle);
+        var back = new BackInput();
+        rig.Router.SetInput(new WorldHudInputLayers(rig.Input,back));
+        rig.Drain();
+        using var layer = new StageMotionWidget(()=>viewport);
+        using var dialogue = new NativeDialogueWidget(rig.Owner);
+        rig.Hud.AddWidget(layer);
+        rig.Hud.AddWidget(dialogue);
+        int advances=0, skips=0;
+        dialogue.InputRequested=(_,_)=>advances++;
+        dialogue.ShowFrame(Frame(1));
+        FinishTyping(dialogue);
+        Point next = Center(dialogue.ComputeLayoutForTest(viewport).Next);
+        Point avp = new(viewport.Left+512,viewport.Top+565);
+        Point world = new(viewport.Left+50,viewport.Top+50);
+        var pixels = new byte[StageMotionWidget.Bytes];
+        void PaintFrame(byte alpha)
+        {
+            Array.Fill(pixels,alpha);
+            layer.Present(new System.IO.MemoryStream(pixels));
+        }
+        layer.Begin("A",true,()=>skips++);
+        PaintFrame(255);
+        rig.Click(next);
+        rig.Click(avp);
+        rig.Click(world);
+        rig.Drain();
+        Assert.Equal((0,0,0),(advances,skips,back.Edges));
+        PaintFrame(0);
+        rig.Click(next);
+        rig.Drain();
+        Assert.Equal(1,advances);
+        layer.SetHint("E / Esc 跳过动画");
+        rig.Click(avp);
+        layer.Begin("B",true,()=>skips++);
+        layer.SetHint("E / Esc 跳过动画");
+        PaintFrame(255);
+        rig.Drain();
+        Assert.Equal(0,skips);
+        rig.Click(avp);
+        rig.Drain();
+        Assert.Equal(1,skips);
+        layer.Begin("live",false,null);
+        PaintFrame(255);
+        rig.Click(world);
+        rig.Drain();
+        Assert.Equal((1,1,2),(advances,skips,back.Edges));
+    });
+
+    [Fact]
     public void DialogueWheelScrollsWithoutLeakingIntoAnotherLayer()=>Sta(()=>
     {
         using var rig=new Rig();using var dialogue=new NativeDialogueWidget(rig.Owner);

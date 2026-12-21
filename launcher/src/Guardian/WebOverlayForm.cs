@@ -897,7 +897,7 @@ namespace CF7Launcher.Guardian
         internal static bool IsExactHostOwnedPanel(string panel)
         {
             return IsInventoryOwnerPanel(panel)
-                || panel == "loot" || panel == "skills";
+                || panel == "loot" || panel == "skills" || panel == "stage-film";
         }
 
         internal static bool HasExactInventoryOwnerBinding(JObject parsed,
@@ -3043,6 +3043,14 @@ namespace CF7Launcher.Guardian
                 }
                 catch { }
 
+                if (type == "stageMotion")
+                {
+                    if (CanAcceptPanelDocumentMessages && ReferenceEquals(sender, _webView?.CoreWebView2)
+                        && BookshelfOriginalContent.IsOverlaySource(args.Source)
+                        && string.Equals(args.Source, _webView?.Source?.AbsoluteUri, StringComparison.OrdinalIgnoreCase))
+                        ReceiveMotion(parsed);
+                    return;
+                }
                 if (parsed?.Value<string>("panel") == AssetWorkbenchTask.Panel
                     || parsed?.Value<string>("domain") == AssetWorkbenchTask.Domain)
                 {
@@ -4704,6 +4712,8 @@ namespace CF7Launcher.Guardian
                 RetireActiveEndpointInput("web_overlay_disposed");
                 _webReadinessDeadline?.Dispose();
                 _webReadinessDeadline = null;
+                EndMotion("shutdown");
+                _stageFilm?.Watch.Dispose();
                 _jukeboxPlayback.Dispose();
                 Audio.AudioEngine.BgmNaturalEnded -= OnBgmNaturalEnded;
                 _bookshelfOriginalContent?.Dispose();
@@ -4786,6 +4796,7 @@ namespace CF7Launcher.Guardian
             string panelName,
             string panelInstanceId)
         {
+            ObserveStageFilmPanel(panelName, panelInstanceId);
             _jukeboxPlayback.SetPanel(panelName, panelInstanceId);
             if (!string.IsNullOrEmpty(panelName) && _modifierOverlay != null)
                 _modifierOverlay.OnCompetingPanelOpened();
@@ -6897,6 +6908,11 @@ namespace CF7Launcher.Guardian
                 LogManager.Log(
                     "[Panel] rejected message from a non-ready Web document cmd="
                     + logCmd);
+                return;
+            }
+            if (HasExactStringValue(parsed["panel"], "stage-film"))
+            {
+                HandleStageFilmMessage(parsed);
                 return;
             }
             if (cmd == "stageReturnSnapshot" || cmd == "stageReturnConfirm")

@@ -497,7 +497,7 @@
     text-align: center;
 }
 .arena-blood-heading b { color: rgb(var(--arena-red-rgb)); letter-spacing: 1px; }
-.arena-blood-heading span { color: var(--arena-text-dim); font-size: 9px; white-space: nowrap; }
+.arena-blood-heading span { color: var(--arena-text-dim); font-size: 10px; white-space: nowrap; }
 .arena-blood-wins {
     order: 3;
     color: rgb(var(--arena-warm-text-rgb));
@@ -506,7 +506,7 @@
     line-height: 1.1;
     text-align: center;
 }
-.arena-blood-wins small { color: var(--arena-text-dim); font-size: 9px; font-weight: 500; }
+.arena-blood-wins small { color: var(--arena-text-dim); font-size: 10px; font-weight: 500; }
 .arena-blood-status { display: none; }
 .arena-blood-tier-separator {
     grid-column: 1 / -1;

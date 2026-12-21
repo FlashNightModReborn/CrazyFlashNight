@@ -596,6 +596,26 @@ class org.flashNight.neur.Server.AgentHarnessService {
             });
             return;
         }
+        // Fixed scene previews for the bound agent slot. No user path, scene
+        // progression, rewards, arbitrary commands or special input policy.
+        if (act == "preview_cutscene") {
+            var sample:String = String(params.target);
+            var samplePath:String = null;
+            if (org.flashNight.arki.scene.CutsceneService.isMotionMovie(sample)) {
+                samplePath = "flashswf/movies/" + sample + ".swf";
+            }
+            if (sample == "general") samplePath = "flashswf/movies/movie_gk_21_5.swf";
+            if (sample == "rock") samplePath = "flashswf/movies/movie_gk_15_5.swf";
+            if (sample == "glitch" || sample == "glitch_live") samplePath = "flashswf/movies/故障转场.swf";
+            if (samplePath == null || params.expectedSlot !== _boundSlot || _root.savePath !== _boundSlot
+                    || hero == null || _root._webPanelPauseLease != undefined) {
+                sendResponse(reqId, "world_act", false, "preview_rejected", null);
+                return;
+            }
+            _root.最上层加载外部动画(samplePath, sample != "glitch_live");
+            sendResponse(reqId, "world_act", true, "", { act:act, sample:sample, frame:now });
+            return;
+        }
         if (act == "configure_book_debug") {
             var debugSeed:Number = Number(params.seed);
             var startMap:Number = Number(params.startMap);
