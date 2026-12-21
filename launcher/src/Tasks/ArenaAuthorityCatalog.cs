@@ -29,6 +29,7 @@ namespace CF7Launcher.Tasks
         private readonly Dictionary<string, FactionDefinition> _factions;
         private readonly Dictionary<string, List<UnitDefinition>> _rosters;
         private readonly ArenaAutomaticRosterPlanner _automaticPlanner;
+        private readonly HashSet<string> _noahTypes;
         private readonly List<CalibratedRosterDefinition> _calibratedRosters;
         private readonly List<ProgressionTierDefinition> _progression;
         private readonly int _hiddenUnlockTier;
@@ -41,6 +42,7 @@ namespace CF7Launcher.Tasks
             List<CalibratedRosterDefinition> calibratedRosters,
             List<ProgressionTierDefinition> progression,
             int hiddenUnlockTier,
+            HashSet<string> noahTypes,
             string sourceDigest,
             ArenaAutomaticRosterPlanner automaticPlanner)
         {
@@ -53,6 +55,7 @@ namespace CF7Launcher.Tasks
             _hiddenUnlockTier = hiddenUnlockTier;
             SourceDigest = sourceDigest;
             _automaticPlanner = automaticPlanner;
+            _noahTypes = noahTypes;
         }
 
         internal string SourceDigest { get; }
@@ -79,6 +82,7 @@ namespace CF7Launcher.Tasks
             ParseTeams(teamsBytes, out Dictionary<string, List<UnitDefinition>> rosters);
             Dictionary<string, FactionDefinition> factions = ParseFactions(factionsBytes, rosters);
             HashSet<string> knownUnitIdentities = ParseUnitIdentities(unitsBytes);
+            HashSet<string> noahTypes = ParseNoahTypes(unitsBytes);
             List<CalibratedRosterDefinition> calibratedRosters = ParseCalibratedRosters(
                 calibratedRostersBytes,
                 tiers,
@@ -92,6 +96,7 @@ namespace CF7Launcher.Tasks
                 calibratedRosters,
                 progression,
                 hiddenUnlockTier,
+                noahTypes,
                 digest,
                 new ArenaAutomaticRosterPlanner(ParseObject(teamsBytes, "meta_teams.json"),
                     JArray.Parse(Encoding.UTF8.GetString(unitsBytes).TrimStart('\uFEFF'))));
@@ -169,7 +174,8 @@ namespace CF7Launcher.Tasks
                     ? null
                     : new HashSet<string>(meta.Units, StringComparer.Ordinal);
                 List<UnitDefinition> units = allUnits
-                    .Where(unit => (whitelist == null || whitelist.Contains(unit.Type))
+                    .Where(unit => !_noahTypes.Contains(unit.Type)
+                        && (whitelist == null || whitelist.Contains(unit.Type))
                         && (meta.DefaultUnlocked || unit.IsHumanoidTemplate || known.Contains(unit.SpriteName)))
                     .ToList();
                 if (units.Count == 0) continue;
@@ -227,6 +233,7 @@ namespace CF7Launcher.Tasks
                 known,
                 _automaticPlanner,
                 random,
+                _noahTypes,
                 _progression,
                 _hiddenUnlockTier,
                 bloodWins);
@@ -716,6 +723,20 @@ namespace CF7Launcher.Tasks
             return result;
         }
 
+        private static HashSet<string> ParseNoahTypes(byte[] bytes)
+        {
+            var result = new HashSet<string>(StringComparer.Ordinal);
+            foreach (JToken token in JArray.Parse(Encoding.UTF8.GetString(bytes)))
+            {
+                if (token is not JObject item) continue;
+                string key = item.Value<string>("key") ?? "";
+                if (key.StartsWith("诺亚.", StringComparison.Ordinal)
+                        || key.StartsWith("大学.诺亚", StringComparison.Ordinal))
+                    result.Add("兵种" + NonNegativeInt(item, "id").ToString(CultureInfo.InvariantCulture));
+            }
+            return result;
+        }
+
         internal static string ComputeCatalogHash(JObject root)
         {
             JObject clone = (JObject)root.DeepClone();
@@ -940,6 +961,7 @@ namespace CF7Launcher.Tasks
         private readonly HashSet<string> _knownEnemies;
         private readonly ArenaAutomaticRosterPlanner _automaticPlanner;
         private readonly Func<int, int, int> _random;
+        private readonly HashSet<string> _noahTypes;
         private readonly IReadOnlyList<ArenaAuthorityCatalog.ProgressionTierDefinition> _progression;
         private readonly int _hiddenUnlockTier;
         private readonly int _bloodWins;
@@ -951,6 +973,7 @@ namespace CF7Launcher.Tasks
             HashSet<string> knownEnemies,
             ArenaAutomaticRosterPlanner automaticPlanner,
             Func<int, int, int> random,
+            HashSet<string> noahTypes,
             IReadOnlyList<ArenaAuthorityCatalog.ProgressionTierDefinition> progression,
             int hiddenUnlockTier,
             int bloodWins)
@@ -967,6 +990,7 @@ namespace CF7Launcher.Tasks
             _automaticPlanner = automaticPlanner;
             _random = random;
             _automaticPlanner.AssignRoles(Cards, random);
+            _noahTypes = noahTypes;
             _progression = progression;
             _hiddenUnlockTier = hiddenUnlockTier;
             _bloodWins = bloodWins;
@@ -1081,6 +1105,7 @@ namespace CF7Launcher.Tasks
                 int level = ReadPositiveInt(item["level"]);
                 if (string.IsNullOrWhiteSpace(type) || level > 1000 || level < 1)
                 { error = "invalid_roster"; return false; }
+                if (_noahTypes.Contains(type)) { error = "roster_unit_unavailable"; return false; }
                 JToken parameters = item["Parameters"] ?? item["parameters"] ?? item["参数"];
                 if (parameters?.Type == JTokenType.Null) parameters = null;
                 if (parameters != null && parameters.Type != JTokenType.Object)

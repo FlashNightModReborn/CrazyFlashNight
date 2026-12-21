@@ -297,7 +297,7 @@ namespace CF7Launcher.Tests.Tasks
         }
 
         [Fact]
-        public void Host_RealArena9TwentyFourEntitiesReachCanonicalEnterWithoutTruncation()
+        public void Host_RealArena9NonNoahEntitiesReachCanonicalEnterWithoutTruncation()
         {
             var catalog = ArenaAuthorityCatalog.Load(Root());
             foreach (int seed in new[] { 127 })
@@ -306,12 +306,14 @@ namespace CF7Launcher.Tests.Tasks
                 var card = Snapshot(task, sent, posted, AllKnown()).Single(x => x.Value<string>("id").EndsWith(":arena-9", StringComparison.Ordinal));
                 Assert.Equal("monster", card.Value<string>("standardRole"));
                 JObject preview = Ready(task, sent, posted, card, 1);
-                Assert.Equal(24, ((JArray)preview["opponents"]).Count);
+                var opponents = (JArray)preview["opponents"];
+                Assert.NotEmpty(opponents);
+                Assert.DoesNotContain(opponents.OfType<JObject>(), unit => NoahTypes().Contains(unit.Value<string>("type")));
                 Assert.Equal("meta-team", preview.Value<string>("source"));
                 task.HandleWebRequest("enter", Enter(card, preview)); JObject wire = sent[^1];
-                Assert.Equal("arenaEnter", wire.Value<string>("action")); Assert.Equal(24, ((JArray)wire["roster"]).Count);
+                Assert.Equal("arenaEnter", wire.Value<string>("action")); Assert.Equal(opponents.Count, ((JArray)wire["roster"]).Count);
                 Assert.Equal(4, wire.Value<int>("opponentCount"));
-                for (int i = 0; i < 24; i++)
+                for (int i = 0; i < opponents.Count; i++)
                 {
                     Assert.Equal(preview["opponents"][i].Value<string>("type"), wire["roster"][i].Value<string>("type"));
                     Assert.Equal(preview["opponents"][i].Value<int>("level"), wire["roster"][i].Value<int>("level"));
@@ -327,7 +329,7 @@ namespace CF7Launcher.Tests.Tasks
                 task.HandleFlashResponse(Success(wire), _ => { }); Assert.True(posted[^1].Value<bool>("success"));
                 return;
             }
-            Assert.Fail("Frozen corpus must exercise an actual 24-entity arena-9 automatic plan.");
+            Assert.Fail("Frozen corpus must exercise an actual non-Noah arena-9 automatic plan.");
         }
 
         [Fact]
@@ -352,17 +354,16 @@ namespace CF7Launcher.Tests.Tasks
             Assert.EndsWith(":arena-10", tier.Value<string>("id"));
             Assert.Equal("meta-team", preview.Value<string>("source"));
             var opponents = (JArray)preview["opponents"];
-            Assert.Equal(24, opponents.Count);
-            Assert.Contains(opponents.OfType<JObject>(), x => x.Value<string>("type") == "兵种185"
-                && x.Value<int>("level") == 60 && x.Value<string>("name") == "暴走方舟兽王"
-                && x.Value<string>("sourceGroupName") == "坠毁的飞船入口");
+            Assert.NotEmpty(opponents);
+            Assert.DoesNotContain(opponents.OfType<JObject>(), unit => NoahTypes().Contains(unit.Value<string>("type")));
+            Assert.DoesNotContain(opponents.OfType<JObject>(), unit => unit.Value<string>("type") == "兵种185");
             Assert.Equal(4, opponents.Select(x => x.Value<string>("sourceGroupId")).Distinct().Count());
             task.HandleWebRequest("enter", Enter(tier, preview));
             var wire = sent[^1];
             Assert.Equal("arenaEnter", wire.Value<string>("action"));
             Assert.Equal(150000, wire.Value<int>("deposit"));
             Assert.Equal(300000, wire.Value<int>("reward"));
-            Assert.Equal(24, ((JArray)wire["roster"]).Count);
+            Assert.Equal(opponents.Count, ((JArray)wire["roster"]).Count);
             for (int i = 0; i < opponents.Count; ++i)
             {
                 Assert.Equal(opponents[i].Value<string>("type"), wire["roster"][i].Value<string>("type"));
@@ -394,28 +395,28 @@ namespace CF7Launcher.Tests.Tasks
         [Theory]
         [InlineData(37, "敌人-方舟兽王", false)]
         [InlineData(750, "敌人-EXUSIAI指挥官", true)]
-        public void Host_RealRank10TwentyFourAndCalibratedPriorityUseNaturalUnlockGate(int seed, string secondLocked, bool requireBeast)
+        public void Host_RealRank10NonNoahAndCalibratedPriorityUseNaturalUnlockGate(int seed, string secondLocked, bool requireBeast)
         {
             var catalog = ArenaAuthorityCatalog.Load(Root());
             var sent = new List<JObject>(); var posted = new List<JObject>(); using var task = Task(sent, posted, catalog, seed);
             var card = Snapshot(task, sent, posted, AllKnown().Except(new[] { "敌人-拼命之王", secondLocked }, StringComparer.Ordinal)).Single(x => x.Value<string>("id").EndsWith(":arena-10", StringComparison.Ordinal));
             Assert.Equal("monster", card.Value<string>("standardRole"));
             JObject preview = Ready(task, sent, posted, card, 1);
-            Assert.Equal(24, ((JArray)preview["opponents"]).Count);
+            var opponents = (JArray)preview["opponents"];
+            Assert.NotEmpty(opponents);
+            Assert.DoesNotContain(opponents.OfType<JObject>(), unit => NoahTypes().Contains(unit.Value<string>("type")));
             Assert.Equal("meta-team", preview.Value<string>("source"));
             if (requireBeast)
             {
-                var opponents = ((JArray)preview["opponents"]).OfType<JObject>().ToList();
-                Assert.Contains(opponents, x => x.Value<string>("type") == "兵种185" && x.Value<int>("level") == 60
-                    && x.Value<string>("name") == "暴走方舟兽王" && x.Value<string>("sourceGroupName") == "坠毁的飞船入口");
+                Assert.DoesNotContain(opponents.OfType<JObject>(), unit => unit.Value<string>("type") == "兵种185");
                 Assert.Equal(4, opponents.Select(x => x.Value<string>("sourceGroupId")).Distinct().Count());
             }
             task.HandleWebRequest("enter", Enter(card, preview)); JObject wire = sent[^1];
-            Assert.Equal("arenaEnter", wire.Value<string>("action")); Assert.Equal(24, ((JArray)wire["roster"]).Count);
+            Assert.Equal("arenaEnter", wire.Value<string>("action")); Assert.Equal(opponents.Count, ((JArray)wire["roster"]).Count);
             Assert.Equal(4, wire.Value<int>("opponentCount"));
             Assert.Equal(150000, wire.Value<int>("deposit"));
             Assert.Equal(300000, wire.Value<int>("reward"));
-            for (int i = 0; i < 24; i++)
+            for (int i = 0; i < opponents.Count; i++)
             {
                 Assert.Equal(preview["opponents"][i].Value<string>("type"), wire["roster"][i].Value<string>("type"));
                 Assert.Equal(preview["opponents"][i].Value<int>("level"), wire["roster"][i].Value<int>("level"));
@@ -597,6 +598,50 @@ namespace CF7Launcher.Tests.Tasks
             Directory.CreateDirectory(evidence);
             var plan = new ArenaFrozenPlan("source-isolation:calibrated:" + name, 1, card, selection);
             File.WriteAllText(Path.Combine(evidence, "host-preview-" + name + ".json"), plan.ToPreview().ToString());
+        }
+
+        [Fact]
+        public void NoahUnits_AreExcludedFromAutomaticAndCustomArenaRosters()
+        {
+            var noahTypes = NoahTypes();
+            Assert.NotEmpty(noahTypes);
+            Assert.Contains("兵种72", noahTypes);
+
+            ArenaAuthoritySession session = ArenaAuthorityCatalog.Load(Root()).CreateSession(
+                60, AllKnown(), (minimum, maximum) => maximum, 20);
+            foreach (ArenaAuthorityCard card in session.Cards)
+            {
+                Assert.DoesNotContain(card.Pool?.OfType<JObject>() ?? Enumerable.Empty<JObject>(),
+                    unit => noahTypes.Contains(unit.Value<string>("type")));
+                if (!session.TryCreatePlan(card, 1, out ArenaFrozenPlan plan, out string error))
+                {
+                    Assert.Equal("hidden", card.Mode);
+                    continue;
+                }
+                Assert.DoesNotContain(plan.Selection.Opponents?.OfType<JObject>() ?? Enumerable.Empty<JObject>(),
+                    unit => noahTypes.Contains(unit.Value<string>("type")));
+                Assert.DoesNotContain(plan.Selection.Roster?.OfType<JObject>() ?? Enumerable.Empty<JObject>(),
+                    unit => noahTypes.Contains(unit.Value<string>("type")));
+            }
+
+            Assert.False(session.TrySanitizeRoster(
+                new JArray(new JObject { ["type"] = "兵种72", ["level"] = 9 }),
+                null, true, out _, out string noahError));
+            Assert.Equal("roster_unit_unavailable", noahError);
+            Assert.True(session.TrySanitizeRoster(
+                new JArray(new JObject { ["type"] = "兵种3", ["level"] = 9 }),
+                null, true, out _, out string allowedError));
+            Assert.Null(allowedError);
+        }
+
+        private static HashSet<string> NoahTypes()
+        {
+            return JArray.Parse(File.ReadAllText(Path.Combine(Root(), "data", "units", "units.json")))
+                .OfType<JObject>()
+                .Where(unit => (unit.Value<string>("key") ?? "").StartsWith("诺亚.", StringComparison.Ordinal)
+                    || (unit.Value<string>("key") ?? "").StartsWith("大学.诺亚", StringComparison.Ordinal))
+                .Select(unit => "兵种" + unit.Value<int>("id"))
+                .ToHashSet(StringComparer.Ordinal);
         }
 
         private static ArenaTask Task(List<JObject> sent, List<JObject> posted, ArenaAuthorityCatalog catalog = null, int seed = 520)

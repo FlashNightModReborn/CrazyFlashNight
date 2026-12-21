@@ -18,16 +18,21 @@ namespace CF7Launcher.Tasks
         private readonly Dictionary<string, List<JObject>> _factions;
         private readonly List<JObject> _mercenaries;
         private readonly HashSet<string> _npcTypes;
+        private readonly HashSet<string> _noahTypes;
 
         internal ArenaAutomaticRosterPlanner(JObject source, JArray units)
         {
             var identities = new Dictionary<string, string>(StringComparer.Ordinal);
             _npcTypes = new HashSet<string>(StringComparer.Ordinal);
+            _noahTypes = new HashSet<string>(StringComparer.Ordinal);
             foreach (JObject unit in units.OfType<JObject>())
             {
                 string type = "兵种" + unit.Value<int>("id");
                 identities.Add(type, unit.Value<string>("spritename"));
                 if (unit.Value<bool?>("NPC") == true) _npcTypes.Add(type);
+                string key = unit.Value<string>("key") ?? "";
+                if (key.StartsWith("诺亚.", StringComparison.Ordinal)
+                        || key.StartsWith("大学.诺亚", StringComparison.Ordinal)) _noahTypes.Add(type);
             }
             _teams = (source["teams"] as JArray ?? throw new InvalidDataException("Arena teams are required."))
                 .OfType<JObject>().Select(x => (JObject)x.DeepClone()).ToList();
@@ -227,6 +232,7 @@ namespace CF7Launcher.Tasks
                     : npc.Type == JTokenType.Integer ? npc.Value<long>() != 0
                     : npc.Type == JTokenType.String && new[] { "true", "1" }.Contains(npc.Value<string>()?.ToLowerInvariant()));
             return !parameterNpc && unit.Value<bool?>("npc") != true && !_npcTypes.Contains(unit.Value<string>("type") ?? "")
+                && !_noahTypes.Contains(unit.Value<string>("type") ?? "")
                 && (allowUnknown || Humanoid(unit) || known.Contains(unit.Value<string>("spritename")));
         }
         private static bool Humanoid(JObject x) => x.Value<bool?>("humanoid") == true

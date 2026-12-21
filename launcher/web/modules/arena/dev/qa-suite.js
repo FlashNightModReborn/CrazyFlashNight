@@ -3787,11 +3787,23 @@ var ArenaHarnessQA = (function() {
                 api.assert(!!firstPlate, '首个单位应有对应 data-opp-index 的铭牌');
                 units[0].dispatchEvent(new MouseEvent('mouseenter', { bubbles: false }));
                 api.assert(firstPlate.classList.contains('is-active'), '单位 mouseenter 后对应铭牌应获得 is-active');
-                units[0].dispatchEvent(new MouseEvent('mouseleave', { bubbles: false }));
-                api.assert(!firstPlate.classList.contains('is-active'), '单位 mouseleave 后对应铭牌应移除 is-active');
-                var readyImg = document.querySelector('#arena-formation-stage .arena-stage-figure[data-merc-portrait-source="dressup"] img');
-                api.assert(readyImg && readyImg.naturalHeight >= 350,
-                    '佣兵全身静帧应使用高清超采样尺寸（naturalHeight >= 350，实际 ' + (readyImg && readyImg.naturalHeight) + '）');
+                return api.waitFor(function() {
+                    var tooltip = document.querySelector('#panel-tooltip .arena-stage-tt');
+                    return tooltip && getComputedStyle(document.getElementById('panel-tooltip')).display !== 'none';
+                }, 2000, '标准单位提示已显示').then(function() {
+                    var tooltip = document.getElementById('panel-tooltip');
+                    var outerStyle = getComputedStyle(tooltip);
+                    api.assertEqual(outerStyle.borderTopWidth, '0px', '单位提示外层不得再画第二道边框');
+                    api.assertEqual(outerStyle.backgroundColor, 'rgba(0, 0, 0, 0)', '单位提示外层应透明');
+                    api.assertEqual(outerStyle.paddingTop, '0px', '单位提示外层不得再留内边距');
+                    var descStyle = getComputedStyle(tooltip.querySelector('.arena-stage-tt .kshop-tt-desc'));
+                    api.assert(parseFloat(descStyle.borderTopWidth) > 0, '单位提示只保留内容面板这一道边框');
+                    units[0].dispatchEvent(new MouseEvent('mouseleave', { bubbles: false }));
+                    api.assert(!firstPlate.classList.contains('is-active'), '单位 mouseleave 后对应铭牌应移除 is-active');
+                    var readyImg = document.querySelector('#arena-formation-stage .arena-stage-figure[data-merc-portrait-source="dressup"] img');
+                    api.assert(readyImg && readyImg.naturalHeight >= 350,
+                        '佣兵全身静帧应使用高清超采样尺寸（naturalHeight >= 350，实际 ' + (readyImg && readyImg.naturalHeight) + '）');
+                });
                 // 点击第一个单位跳转详情并高亮对应行
                 var targetIdx = Number(units[0].getAttribute('data-opp-index'));
                 units[0].click();

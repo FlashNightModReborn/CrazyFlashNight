@@ -1006,6 +1006,14 @@
     color: var(--arena-text-dim);
     font-size: 11px;
 }
+html body #panel-tooltip:has(.arena-stage-tt) {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    clip-path: none;
+    padding: 0;
+    max-width: none;
+}
 .arena-stage-tt-line {
     color: var(--tt-text);
     font-size: 11px;

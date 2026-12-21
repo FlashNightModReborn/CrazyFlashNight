@@ -207,6 +207,8 @@ test('unit catalog removes deprecated factions and enforces Noah/bandit/zombie p
     vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'launcher/web/modules/arena-unit-catalog.js'), 'utf8'), catalogSandbox);
     const catalogUnits = Array.from((catalogSandbox.window.ArenaUnitCatalog && catalogSandbox.window.ArenaUnitCatalog.units) || []);
     assert(catalogUnits.length > 0, 'unit catalog must not be empty');
+    const noahEntries = catalogUnits.filter(unit => isNoahUnit(byType.get(unit.type) || unit));
+    assert.deepStrictEqual(noahEntries, [], 'death-match unit catalog must exclude every Noah unit');
     for (const removed of ['忍者', '日本军', '波斯军', '亡灵/僵尸', '不死军团', '凤凰眷属', '魔神']) {
         const leftover = catalogUnits.filter(unit => unit.faction === removed);
         assert.strictEqual(leftover.length, 0, 'catalog must not contain ' + removed + ' faction: ' + JSON.stringify(leftover.map(u => u.type)));
