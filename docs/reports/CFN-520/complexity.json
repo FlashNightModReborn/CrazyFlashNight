@@ -1,0 +1,325 @@
+{
+  "baselineCommit": "933754b1384eb0bb07e77af3bb841c2828e565fe",
+  "method": "UTF-8 raw file bytes and splitlines including comments/blank lines. Production excludes tests, docs, runners and generated projection; all new production files included. Counts are not a runtime performance benchmark.",
+  "files": [
+    {
+      "file": "launcher/src/Tasks/ArenaAuthorityCatalog.cs",
+      "group": "hostProduction",
+      "beforeLines": 1399,
+      "afterLines": 1213,
+      "deltaLines": -186,
+      "beforeBytes": 64382,
+      "afterBytes": 57086,
+      "deltaBytes": -7296,
+      "candidateSha256": "72fd40c55d560a8163aa88019e1481ba1c2a1f86817e79e32fd070aba07e6f62"
+    },
+    {
+      "file": "launcher/src/Tasks/ArenaAutomaticRosterPlanner.cs",
+      "group": "hostProduction",
+      "beforeLines": 0,
+      "afterLines": 391,
+      "deltaLines": 391,
+      "beforeBytes": 0,
+      "afterBytes": 24130,
+      "deltaBytes": 24130,
+      "candidateSha256": "d69e913a0674a5f93d66b84db120f1cc833791835539d94bedacde47f12970a5"
+    },
+    {
+      "file": "launcher/src/Tasks/ArenaTask.cs",
+      "group": "hostProduction",
+      "beforeLines": 743,
+      "afterLines": 904,
+      "deltaLines": 161,
+      "beforeBytes": 28370,
+      "afterBytes": 38720,
+      "deltaBytes": 10350,
+      "candidateSha256": "987997b7ee10d2e9fafa4f84c3eaf43116c113773512698b88eaf776eaed37b7"
+    },
+    {
+      "file": "launcher/web/modules/arena/arena-preview-authority.js",
+      "group": "webProduction",
+      "beforeLines": 982,
+      "afterLines": 285,
+      "deltaLines": -697,
+      "beforeBytes": 47962,
+      "afterBytes": 13833,
+      "deltaBytes": -34129,
+      "candidateSha256": "a6cdaa516506dab99a5f9acaa0ab2c519b783d3b7f820e2158d163f0ef617d0d"
+    },
+    {
+      "file": "launcher/web/modules/arena/arena-challenge-browser.js",
+      "group": "webProduction",
+      "beforeLines": 1806,
+      "afterLines": 1700,
+      "deltaLines": -106,
+      "beforeBytes": 95431,
+      "afterBytes": 90112,
+      "deltaBytes": -5319,
+      "candidateSha256": "10b8e44e530cbbefbb789caa28af6cb44645b331da88707ae7b5e97b6c963e31"
+    },
+    {
+      "file": "launcher/web/modules/arena/arena-core.js",
+      "group": "webProduction",
+      "beforeLines": 231,
+      "afterLines": 246,
+      "deltaLines": 15,
+      "beforeBytes": 14096,
+      "afterBytes": 15435,
+      "deltaBytes": 1339,
+      "candidateSha256": "f869fb6f17ced924aacf00873ac49f27130fffe634b5ab9b94fc41cfb54c5c7a"
+    },
+    {
+      "file": "launcher/web/modules/arena/arena-shell.js",
+      "group": "webProduction",
+      "beforeLines": 548,
+      "afterLines": 542,
+      "deltaLines": -6,
+      "beforeBytes": 29546,
+      "afterBytes": 29446,
+      "deltaBytes": -100,
+      "candidateSha256": "f9bc54c1e8721976e476b3e6a65e3b782d14655f4c81e8968250b67eb24f4bbc"
+    },
+    {
+      "file": "launcher/web/modules/arena/arena-custom-editor.js",
+      "group": "webProduction",
+      "beforeLines": 2954,
+      "afterLines": 2941,
+      "deltaLines": -13,
+      "beforeBytes": 151591,
+      "afterBytes": 151183,
+      "deltaBytes": -408,
+      "candidateSha256": "c40c770f07c4539eb4ee125ca97dd6904771d0f94099056eb32146bd7afd9a7a"
+    },
+    {
+      "file": "launcher/web/modules/arena-panel.js",
+      "group": "webProduction",
+      "beforeLines": 99,
+      "afterLines": 105,
+      "deltaLines": 6,
+      "beforeBytes": 5585,
+      "afterBytes": 5884,
+      "deltaBytes": 299,
+      "candidateSha256": "8d6385a442f1299ad35ffac3c9a40ec6680adb6df060e628529153d42bbcd78b"
+    },
+    {
+      "file": "scripts/类定义/org/flashNight/arki/merc/ArenaPanelService.as",
+      "group": "as2Production",
+      "beforeLines": 864,
+      "afterLines": 1001,
+      "deltaLines": 137,
+      "beforeBytes": 45038,
+      "afterBytes": 52902,
+      "deltaBytes": 7864,
+      "candidateSha256": "d3368118c20d38ac0e0df8e14988eea441ec4f3fb9e21cb66af0fb50298ba03d"
+    },
+    {
+      "file": "scripts/逻辑/关卡系统/关卡系统_lsy_场景转换.as",
+      "group": "as2Production",
+      "beforeLines": 927,
+      "afterLines": 953,
+      "deltaLines": 26,
+      "beforeBytes": 41057,
+      "afterBytes": 42234,
+      "deltaBytes": 1177,
+      "candidateSha256": "705fe9087a23f8c2f8e08eff4dbc6ed129a2f58200aa46aa9aa0dc63acc1ab41"
+    },
+    {
+      "file": "tools/derive-arena-meta-teams.js",
+      "group": "derivationTools",
+      "beforeLines": 574,
+      "afterLines": 538,
+      "deltaLines": -36,
+      "beforeBytes": 26846,
+      "afterBytes": 25848,
+      "deltaBytes": -998,
+      "candidateSha256": "46bafdb01ce72944866724167c3f82bd9f45574aa87b5d64a12ff01c7e54bc6c"
+    },
+    {
+      "file": "tools/derive-arena-unit-catalog.js",
+      "group": "derivationTools",
+      "beforeLines": 197,
+      "afterLines": 201,
+      "deltaLines": 4,
+      "beforeBytes": 6713,
+      "afterBytes": 7041,
+      "deltaBytes": 328,
+      "candidateSha256": "ea1b210574dd9c7ca1ecdb3e2f8d99716ee6a39ebffb15617fb5d6326ba2b360"
+    },
+    {
+      "file": "launcher/web/modules/arena-meta-rosters.js",
+      "group": "generatedProjection",
+      "beforeLines": 6,
+      "afterLines": 6,
+      "deltaLines": 0,
+      "beforeBytes": 1363363,
+      "afterBytes": 75627,
+      "deltaBytes": -1287736,
+      "candidateSha256": "969e5dbfaa67c63e9457867ce524a8dea47ad711056144b63829174dd32ff1b8"
+    }
+  ],
+  "groups": {
+    "hostProduction": {
+      "beforeLines": 2142,
+      "afterLines": 2508,
+      "deltaLines": 366,
+      "beforeBytes": 92752,
+      "afterBytes": 119936,
+      "deltaBytes": 27184
+    },
+    "webProduction": {
+      "beforeLines": 6620,
+      "afterLines": 5819,
+      "deltaLines": -801,
+      "beforeBytes": 344211,
+      "afterBytes": 305893,
+      "deltaBytes": -38318
+    },
+    "as2Production": {
+      "beforeLines": 1791,
+      "afterLines": 1954,
+      "deltaLines": 163,
+      "beforeBytes": 86095,
+      "afterBytes": 95136,
+      "deltaBytes": 9041
+    },
+    "derivationTools": {
+      "beforeLines": 771,
+      "afterLines": 739,
+      "deltaLines": -32,
+      "beforeBytes": 33559,
+      "afterBytes": 32889,
+      "deltaBytes": -670
+    },
+    "generatedProjection": {
+      "beforeLines": 6,
+      "afterLines": 6,
+      "deltaLines": 0,
+      "beforeBytes": 1363363,
+      "afterBytes": 75627,
+      "deltaBytes": -1287736
+    }
+  },
+  "productionTotal": {
+    "beforeLines": 10553,
+    "afterLines": 10281,
+    "deltaLines": -272,
+    "beforeBytes": 523058,
+    "afterBytes": 520965,
+    "deltaBytes": -2093
+  },
+  "productionAndDerivationTotal": {
+    "beforeLines": 11324,
+    "afterLines": 11020,
+    "deltaLines": -304,
+    "beforeBytes": 556617,
+    "afterBytes": 553854,
+    "deltaBytes": -2763
+  },
+  "retiredWebNamedFunctions": [
+    "applyMonsterPreview",
+    "cloneDressupActor",
+    "collectKnownNonHumanTeamCandidates",
+    "decideStandardRosterSquad",
+    "estimateTeamPower",
+    "expandTeamOpponents",
+    "filterKnownUnits",
+    "hiddenTeamWeight",
+    "humanoidTemplatePoolForBand",
+    "isDefaultUnlockedFaction",
+    "isHumanoidRosterUnit",
+    "isHumanoidTemplateUnit",
+    "isKnownEnemyUnit",
+    "isKnownTeam",
+    "mercenaryPoolForBand",
+    "mixedRosterCounts",
+    "monsterTeamWeight",
+    "pickKnownNonHumanTeam",
+    "pickKnownNonHumanTeams",
+    "poolForBand",
+    "projectedMercActor",
+    "rosterKindForUnit",
+    "sampleCalibratedRosterSquad",
+    "sampleFactionSquad",
+    "sampleHiddenMixedSquad",
+    "sampleMercenaryMixedSquad",
+    "sampleMixedMetaTeamSquad",
+    "sampleMixedSquad",
+    "sampleMonsterSquad",
+    "sampleMonsterTeamSquad",
+    "sampleNonHumanTeamOpponents",
+    "sampleSyntheticMixedSquad",
+    "shuffleInPlace",
+    "splitRosterPools",
+    "summarizeMonsterFactions",
+    "teamHasHumanoidAndNonHuman",
+    "teamHasOnlyNonHuman",
+    "teamPickKey",
+    "weightedMercenarySample",
+    "weightedSample",
+    "weightedTeamPick",
+    "assignStandardPublicRoles",
+    "hasMixedTeamForBand",
+    "hasMonsterTeamForBand",
+    "pickRandomIndex"
+  ],
+  "retiredWebNamedFunctionCount": 45,
+  "metaProjectionReductionPercent": 94.45291,
+  "authority": {
+    "automaticBusinessDecisionImplementations": {
+      "before": [
+        "Web sampler",
+        "Host reconstruction whitelist"
+      ],
+      "after": [
+        "Host source-backed generation and session plan resolution"
+      ]
+    },
+    "mutableAutomaticEnterRoster": {
+      "before": true,
+      "after": false
+    },
+    "newBusinessSourceOfTruth": 0,
+    "calibratedRosterSnapshotCatalog": {
+      "before": true,
+      "after": false
+    },
+    "webAutomaticTeamCatalog": {
+      "before": true,
+      "after": false
+    },
+    "nativeMercenaryInventoryAuthority": "AS2 retained"
+  },
+  "protocolCosts": {
+    "standardBatchPreviewRequestsBefore": 7,
+    "standardBatchPreviewRequestsAfter": 12,
+    "scope": "10 public + 2 hidden; previously 5 selected plans were generated locally. Local bridge commands, not extra network services.",
+    "planState": "one latest plan per session card, bound by generation; no history cache",
+    "runtimeTradeoff": "Host bounded source filtering and up to 32 deep-copied members; AS2 pre/post-load exact scans. No new battle per-frame scan."
+  },
+  "remainingDefenses": [
+    {
+      "owner": "Host",
+      "purpose": "client overwrite, stale plan/session/generation, role/quote and formation envelope"
+    },
+    {
+      "owner": "AS2",
+      "purpose": "live save/native epoch, executable unit/merc inventory/reuse, unlock/NPC drift, reservation and atomic commit"
+    },
+    {
+      "owner": "AS2 economy",
+      "purpose": "cheap independent formula check against mismatched runtime package"
+    },
+    {
+      "owner": "native geometry",
+      "purpose": "actual stage space; Web/Host normalized intent does not prove a valid spawn point"
+    }
+  ],
+  "testCost": {
+    "hostPortable": "links real source, no validator copy; existing Windows suite keeps the tests",
+    "webFixtureBytes": 37398,
+    "webTestBytes": 18958,
+    "scopedE2eTestBytes": 3616,
+    "nativeNewSuiteAssertions": 70,
+    "nativeOriginalSuiteAssertions": 25
+  }
+}

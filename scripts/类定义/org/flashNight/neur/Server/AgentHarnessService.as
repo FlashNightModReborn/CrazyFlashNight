@@ -437,6 +437,21 @@ class org.flashNight.neur.Server.AgentHarnessService {
         };
 
         // 只在隔离测试槽被绑定时投影普通数值。禁止把 MC、来源或票据交给序列化器。
+        // 仅响应已绑定的验收槽快照。只读战斗计数，绝不导出机密阵容或逐帧扫描场景。
+        if (_bound && gw != null && isBoundHarnessSlot(snap.slot) && snap.slot.indexOf("cf7_agent_cfn520_") == 0) {
+            var rosterState:Object = _root.角斗场roster状态;
+            if (rosterState != undefined && rosterState.阵容 instanceof Array
+                    && typeof _root.角斗场roster当前活体数 == "function") {
+                snap.arena = {
+                    total:rosterState.阵容.length,
+                    spawned:rosterState.已生成数,
+                    pending:rosterState.阵容.length - rosterState.待刷索引,
+                    alive:_root.角斗场roster当前活体数(),
+                    blocked:rosterState.生成受阻 === true,
+                    victoryFrozen:org.flashNight.arki.scene.WaveSpawner.instance.finishRequirement === _root.角斗场roster判胜冻结值
+                };
+            }
+        }
         var ledger:Object = gw.__waveSpawnLedger;
         if (_bound && ledger != null && ledger.open === true && ledger.observe === true
                 && ledger.identity === gw.__stageReturnWorldIdentity) {

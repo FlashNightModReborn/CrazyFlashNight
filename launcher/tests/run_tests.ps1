@@ -151,6 +151,17 @@ Write-Host "[Window topology] source preflight..." -ForegroundColor Yellow
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 Write-Host ""
 
+Write-Host "[Arena] frozen-plan Web protocol preflight..." -ForegroundColor Yellow
+& $env:CF7_NODE_EXE (Join-Path $projectRoot 'tools/test-arena-plan-projection.js')
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+& $env:CF7_NODE_EXE (Join-Path $projectRoot 'tools/test-arena-roster-source.js')
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+& $env:CF7_NODE_EXE (Join-Path $projectRoot 'tools/workbench-live-e2e/arena-plan-selection.self-test.js')
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+# ArenaAuthorityCatalogTests/ArenaAutomaticPlanTests run below in the ordinary
+# serial Launcher suite; the portable Node entry links those same C# sources.
+Write-Host ""
+
 Write-Host "[Step 2] dotnet test (Release)..." -ForegroundColor Yellow
 # Push-Location $projectRoot 保证 global.json (repo root) 被 dotnet host 找到，SDK exact pin 生效
 Push-Location $projectRoot

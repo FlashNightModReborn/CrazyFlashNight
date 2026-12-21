@@ -9,7 +9,7 @@ const {
   snapshotExchangeForOpen,
   trustedClickEvidence,
   validateAuthoritySnapshot,
-  visibleStandardCards,
+  visibleStandardCards, selectReadyPlan,
 } = require("./arena-live-e2e");
 const { TARGETS } = require("./arena/cdp-input-channel");
 const { isSaveUniverseJsonName } = require("./kshop/generic-opener");
@@ -134,7 +134,23 @@ function run() {
   assert.strictEqual(isSaveUniverseJsonName("cf7_agent_p5_arena_authority.json",
     "cf7_agent_p5_arena_authority"), false);
 
-  console.log("Arena P5 live-E2E self-tests passed: 20/20");
+  const selection = { cards: [
+    { index: 1, mode: "standard" }, { index: 9, mode: "standard" },
+    { index: 10, mode: "standard" }, { index: 11, mode: "hidden" }
+  ], previewPlans: {
+    0: { calibratedRosterId: "a", generation: 1, kind: "merc", source: "native", total: 1 },
+    1: { calibratedRosterId: "b", generation: 2, kind: "monster", source: "meta-team", total: 24 },
+    2: { calibratedRosterId: "c", generation: 3, kind: "monster", source: "calibrated-roster", total: 12 },
+    3: { calibratedRosterId: "d", generation: 4, kind: "mixed", source: "", total: null }
+  } };
+  assert.strictEqual(selectReadyPlan(selection, "merc", 0, 0).cardIndex, 0);
+  assert.strictEqual(selectReadyPlan(selection, "uncalibrated", 9, 24).cardIndex, 1);
+  assert.strictEqual(selectReadyPlan(selection, "calibrated", 10, 12).cardIndex, 2);
+  assert.strictEqual(selectReadyPlan(selection, "hidden", 0, 0).cardIndex, 3);
+  expectFailure(() => selectReadyPlan(selection, "mixed", 0, 0), "arena_requested_branch_unavailable");
+  expectFailure(() => selectReadyPlan(selection, "uncalibrated", 9, 13), "arena_requested_branch_unavailable");
+  assert(FORBIDDEN_WEB_AUTHORITY_FIELDS.includes("roster"));
+  console.log("Arena P5 / frozen-plan live-E2E self-tests passed: 27/27");
 }
 
 run();

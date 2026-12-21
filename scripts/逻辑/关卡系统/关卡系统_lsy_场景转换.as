@@ -367,6 +367,10 @@ _root.角斗场roster停止补刷时钟 = function():Void{
 _root.角斗场roster补刷 = function(强制:Boolean):Void{
 	var st = _root.角斗场roster状态;
 	if(st == undefined) return;
+	if(st.生成受阻 === true){
+		_root.角斗场roster刷新判胜门槛();
+		return;
+	}
 	var 活体:Number = 强制 ? 0 : _root.角斗场roster当前活体数();
 	if(!强制 && 活体 > st.补刷阈值){
 		_root.角斗场roster刷新判胜门槛();
@@ -377,21 +381,41 @@ _root.角斗场roster补刷 = function(强制:Boolean):Void{
 		_root.角斗场roster刷新判胜门槛();
 		return;
 	}
-	var 本次生成:Number = 0;
 	while(预算 > 0 && st.待刷索引 < st.阵容.length){
 		var 阵位索引:Number = st.待刷索引;
 		var 单位 = st.阵容[阵位索引];
-		st.待刷索引++;
 		var 序号:Number = st.生成序号;
-		st.生成序号++;
 		var 阵位:Object = (st.站位映射 != undefined && st.站位映射.byIndex != undefined)
 			? st.站位映射.byIndex[阵位索引] : undefined;
-		if(_root.角斗场生成roster单位(单位, st.地点X, st.地点Y, 序号, 阵位)){
-			st.已生成数++;
-			_root.敌人同伴数 = st.已生成数;
-			预算--;
-			本次生成++;
+		var 生成成功:Boolean = false;
+		var 生成异常:Boolean = false;
+		try {
+			生成成功 = _root.角斗场生成roster单位(单位, st.地点X, st.地点Y, 序号, 阵位) === true;
+		} catch(生成错误) {
+			生成异常 = true;
+			trace("[ArenaRoster] spawn outcome unknown index=" + 阵位索引 + ": " + 生成错误);
 		}
+		if(!生成成功){
+			// false 在现役 10 帧节拍上最多尝试三次；未知异常可能已部分生成，立即暂停。
+			// 失败不消费条目或序号，判胜持续冻结；仅撤退回基地后重新开局恢复。
+			st.连续失败数++;
+			if(生成异常 || st.连续失败数 >= 3){
+				st.生成受阻 = true;
+				_root.角斗场roster停止补刷时钟();
+				trace("[ArenaRoster] refill paused index=" + 阵位索引 + " attempts=" + st.连续失败数);
+				if(typeof _root.最上层发布文字提示 == "function"){
+					try { _root.最上层发布文字提示("对手载入失败，当前对局已暂停补刷。请撤退返回基地后重试。"); }
+					catch(提示错误) { trace("[ArenaRoster] pause notice failed: " + 提示错误); }
+				}
+			}
+			break;
+		}
+		st.连续失败数 = 0;
+		st.待刷索引++;
+		st.生成序号++;
+		st.已生成数++;
+		_root.敌人同伴数 = st.已生成数;
+		预算--;
 	}
 	if(st.待刷索引 >= st.阵容.length){
 		_root.角斗场roster停止补刷时钟();
@@ -401,7 +425,7 @@ _root.角斗场roster补刷 = function(强制:Boolean):Void{
 
 _root.角斗场roster启动补刷时钟 = function():Void{
 	var st = _root.角斗场roster状态;
-	if(st == undefined || st.clock != undefined) return;
+	if(st == undefined || st.clock != undefined || st.生成受阻 === true) return;
 	var clip:MovieClip = _root.gameworld.createEmptyMovieClip("角斗场roster补刷时钟", _root.gameworld.getNextHighestDepth());
 	clip.onEnterFrame = function():Void{
 		var state = _root.角斗场roster状态;
@@ -430,6 +454,8 @@ _root.加载角斗场怪物 = function(地点X, 地点Y, 站位映射){
 		待刷索引: 0,
 		生成序号: 0,
 		已生成数: 0,
+		连续失败数: 0,
+		生成受阻: false,
 		地点X: 地点X,
 		地点Y: 地点Y,
 		站位映射: 站位映射,

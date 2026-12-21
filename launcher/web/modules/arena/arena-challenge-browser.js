@@ -44,10 +44,8 @@
 
     // ════════════════════════════════════════════════════════════════════════════
     // P5：标准/隐藏/势力卡都来自 C# snapshot.arenaAuthority。
-    // Web 只分配展示用 roster 角色并提交 cardId；不再拥有经济公式或 XML 镜像常量。
+    // Web 只消费角色与冻结阵容投影，提交 cardId + calibratedRosterId + generation。
     // ════════════════════════════════════════════════════════════════════════════
-    var STANDARD_OPPONENT_CAP = 4; // Flash 战斗承压上限：标准 / 隐藏警报卡的佣兵等效人数均不超过 4
-    var STANDARD_ROLE_COUNTS = { merc: 7, monster: 2, mixed: 1 }; // 公开 10 卡固定配比，位置每 session 随机
     var CUSTOM_MATCH_CARD = {
         id: 'custom-match-p1',
         index: 0,
@@ -61,7 +59,6 @@
         expr: ''
     };
 
-    var HIDDEN_MIXED_TEAM_MAX_UNITS = 12; // 单个怪物组展开上限；AS2 运行态按 12 活体上限分批补刷。
 
     function simpleView(key, kind, slots, root, renderer) {
         return {
@@ -406,8 +403,7 @@
         S._previewPending = {};
         S._previewGen = {};
         S._previewError = {};
-        S._cardKind = {};
-        S._monsterSquad = {};
+        S._previewPlan = {};
         S._selectedCardIdx = -1;
         S._previewOpponents = null;
         // 选择随卡片集重建失效（P0 裁决 3：全部重抽/模式重建 → 整个决策面失效）
@@ -415,82 +411,7 @@
     }
 
     function buildStandardSessionCards() {
-        var cards = authorityCardsForModes({ standard: true, hidden: true });
-        assignStandardPublicRoles(cards);
-        return cards;
-    }
-
-    function assignStandardPublicRoles(cards) {
-        var publicIdx = [];
-        for (var i = 0; i < cards.length; i++) {
-            if (cards[i].mode !== 'standard') continue;
-            cards[i].standardRole = 'merc';
-            publicIdx.push(i);
-        }
-        if (!publicIdx.length) return;
-
-        var mixedCandidates = [];
-        for (var m = 0; m < publicIdx.length; m++) {
-            var card = cards[publicIdx[m]];
-            if (hasMixedTeamForBand(card.levelMin, card.levelMax)) mixedCandidates.push(publicIdx[m]);
-        }
-        if (!mixedCandidates.length) mixedCandidates = publicIdx.slice(1);
-        if (!mixedCandidates.length) mixedCandidates = publicIdx.slice();
-
-        var used = {};
-        var mixedIdx = pickRandomIndex(mixedCandidates, used);
-        if (mixedIdx >= 0) {
-            cards[mixedIdx].standardRole = 'mixed';
-            used[mixedIdx] = true;
-        }
-
-        var monsterCandidates = [];
-        for (var r = 0; r < publicIdx.length; r++) {
-            var monsterCard = cards[publicIdx[r]];
-            if (hasMonsterTeamForBand(monsterCard.levelMin, monsterCard.levelMax)) monsterCandidates.push(publicIdx[r]);
-        }
-        if (!monsterCandidates.length) monsterCandidates = publicIdx.slice();
-
-        for (var n = 0; n < STANDARD_ROLE_COUNTS.monster; n++) {
-            var monsterIdx = pickRandomIndex(monsterCandidates, used);
-            if (monsterIdx < 0) break;
-            cards[monsterIdx].standardRole = 'monster';
-            used[monsterIdx] = true;
-        }
-    }
-
-    function pickRandomIndex(candidates, used) {
-        var pool = [];
-        for (var i = 0; i < candidates.length; i++) {
-            if (!used[candidates[i]]) pool.push(candidates[i]);
-        }
-        if (!pool.length) return -1;
-        return pool[Math.floor(Math.random() * pool.length)];
-    }
-
-    function hasMixedTeamForBand(levelMin, levelMax) {
-        var teams = (typeof window !== 'undefined' && window.ArenaMetaRosters && window.ArenaMetaRosters.teams)
-            ? window.ArenaMetaRosters.teams : null;
-        if (!teams || !teams.length) return false;
-        for (var i = 0; i < teams.length; i++) {
-            var team = teams[i];
-            if (!team || team.levelMax < levelMin || team.levelMin > levelMax) continue;
-            if (ArenaPreviewAuthority.teamHasHumanoidAndNonHuman(team)) return true;
-        }
-        return false;
-    }
-
-    function hasMonsterTeamForBand(levelMin, levelMax) {
-        var teams = (typeof window !== 'undefined' && window.ArenaMetaRosters && window.ArenaMetaRosters.teams)
-            ? window.ArenaMetaRosters.teams : null;
-        if (!teams || !teams.length) return false;
-        for (var i = 0; i < teams.length; i++) {
-            var team = teams[i];
-            if (!team || team.unitCount < 2 || team.unitCount > HIDDEN_MIXED_TEAM_MAX_UNITS) continue;
-            if (team.levelMax < levelMin || team.levelMin > levelMax) continue;
-            if (ArenaPreviewAuthority.teamHasOnlyNonHuman(team)) return true;
-        }
-        return false;
+        return authorityCardsForModes({ standard: true, hidden: true });
     }
 
     function authorityCardsForModes(modes) {
@@ -501,7 +422,7 @@
         for (var i = 0; i < source.length; i++) {
             var raw = source[i];
             if (!raw || !modes[raw.mode] || typeof raw.id !== 'string') continue;
-            // 角色/选中态会在 Web session 内附着，必须与 Host snapshot 脱离，禁止反向改写权威快照。
+            // 展示态与 Host snapshot 脱离，禁止反向改写权威卡片或角色。
             var card = {};
             for (var key in raw) {
                 if (Object.prototype.hasOwnProperty.call(raw, key)) card[key] = raw[key];
@@ -634,7 +555,7 @@
         S._rerollAllBtn.disabled = hidden || S._busy;
     }
 
-    // 堕落/爬升卡也只投影 Host 权威快照；本地 roster 数据仅用于 WYSIWYG 采样与展示。
+    // 堕落/爬升卡只投影 Host 权威快照；入场仍引用同一冻结计划。
     function buildFallenCards() {
         var cards = authorityCardsForModes({ fallen: true });
         cards.sort(function(a, b) { return (a.levelMin - b.levelMin) || (a.levelMax - b.levelMax); });
@@ -884,7 +805,7 @@
                     : ('段位 ' + card.index + ' · ' + ArenaCore.difficultyOf(card).label);
 
         // 隐藏警报卡：配置保密（现状钉版——不可查看具体对手阵容与数量/等级明细）；
-        // 经济面公开，commit 可用性照旧由本地混编 cache 决定。
+        // 经济面公开，commit 可用性由 Host 冻结计划身份决定。
         if (card.isHiddenChallenge) {
             renderDetailMeta(card, null);
             S._previewOpponents = null;
@@ -963,7 +884,7 @@
             S._rollOneBtn.disabled = S._busy || !card || card.isCustom || !!card.isHiddenChallenge;
         }
         if (S._busy) {
-            S._commitBar.update({ busy: true, status: '合约生效中…', state: 'busy' });
+            S._commitBar.update({ busy: true, status: S._enterUnknown ? '结果待确认，请勿重复签约…' : '合约生效中…', state: 'busy' });
             return;
         }
         if (!card || card.isCustom) {
@@ -971,11 +892,11 @@
             return;
         }
         if (S._previewError[idx]) {
-            S._commitBar.update({ status: '对手抽取失败：' + S._previewError[idx], canCommit: false, state: 'error', busy: false });
+            S._commitBar.update({ status: S._previewError[idx], canCommit: false, state: 'error', busy: false });
             return;
         }
         var opponents = S._previewCache[idx];
-        if (!opponents || opponents.length === 0) {
+        if (!opponents || opponents.length === 0 || !S._previewPlan[idx]) {
             // 含「单卡重抽后新 preview 未到达」档（裁决 3：该期间该卡 commit 禁用）
             S._commitBar.update({ status: '正在抽取对手…', canCommit: false, state: '', busy: false });
             return;
@@ -1051,7 +972,7 @@
         var card = S._activeCards[idx];
         if (!card || card.isCustom) return;
         var opponents = S._previewCache[idx];
-        if (!opponents || opponents.length === 0) return; // preview 未到/失败：右栏已禁用并给原因
+        if (!opponents || opponents.length === 0 || !S._previewPlan[idx]) return; // preview 未到/失败：右栏已禁用并给原因
         enterChallenge(idx, card, opponents);
     }
 
@@ -1065,8 +986,7 @@
         delete S._previewPending[idx];
         delete S._previewCache[idx];
         delete S._previewError[idx];
-        delete S._cardKind[idx];
-        delete S._monsterSquad[idx];
+        delete S._previewPlan[idx];
         S._previewGen[idx] = (S._previewGen[idx] || 0) + 1;
         S._previewOpponents = null;
         if (S._detailFormationEl && window.ArenaFormationStage && S._activeMode === 'standard') {
@@ -1116,99 +1036,50 @@
     // busy UI 反馈统一走 updateCardStates → updateCommitBar（busy 投影 + 目录控件禁用）。
     function enterChallenge(cardIdx, card, opponents) {
         if (S._busy || cardIdx < 0 || !card || !opponents || opponents.length === 0) return;
+        var plan = S._previewPlan[cardIdx];
+        if (!plan) return;
         if (S._snapshot && S._snapshot.money != null && S._snapshot.money < card.deposit) {
             cue('illegal'); // 本地拦截：金钱不足的越界提交（键盘路径可达，右栏 CTA 已禁用）
             ArenaCore.showToast('金钱不足！', 'warning', { silent: true, code: 'insufficient_money' });
             return;
         }
 
-        S._busy = true;
-        updateCardStates(); // _busy → CommitBar busy 投影 + 重抽控件禁用
-        if (S._shell) S._shell.setStatus('签约中', Workbench.WorkbenchState.PENDING);
-
-        var reqId = 'arena_ent_' + (++S._reqSeq) + '_' + S._session;
-        var enterTimer = setTimeout(function() {
-            if (!S._pendingReq[reqId]) return;
-            delete S._pendingReq[reqId];
-            S._busy = false;
-            updateCardStates();
-            if (S._shell) S._shell.setStatus('接单中', Workbench.WorkbenchState.IDLE);
-            cue('rejected');
-            ArenaCore.showToast(ArenaCore.errorMessage('client_timeout', '挑战发起超时', '发起挑战'), 'warning', {
-                silent: true,
-                code: 'client_timeout',
-                verb: '发起挑战'
-            });
-        }, 12000);
-        S._pendingReq[reqId] = function(data) {
-            clearTimeout(enterTimer);
-            S._busy = false;
-            updateCardStates();
-            if (S._shell) S._shell.setStatus('接单中', Workbench.WorkbenchState.IDLE);
-            if (!data.success) {
-                cue('rejected'); // 权威回包明确失败（契约 §2 结果音）
-                var errMsg = ArenaCore.errorMessage(data.error, '挑战发起失败', '发起挑战');
-                ArenaCore.showToast(errMsg, 'error', { silent: true, code: data.error || '' });
-                if (S._commitBar && typeof S._commitBar.update === 'function') {
-                    S._commitBar.update({ status: errMsg, state: 'error' });
-                }
-                return;
-            }
-            cue('success'); // 权威回包接受：挑战发起成功（AS2 接管跳关）
-            // closePanel:true → 必须走 requestClose 而不是裸 Panels.close()，
-            // 因为后者只关 web 端 UI，不通知 C# 收 PanelHost；不收的话 WebOverlay
-            // 还停在 opaque/panelRect 模式遮盖 Flash → AS2 已转场但视觉黑屏。
-            // dismissReturnStack=true：AS2 已跳关到 wuxianguotu_1，必须清整个返回链；
-            // 否则 PanelHostController 会 pop 出 stage-select 重新打开遮挡战场视野。
-            if (data.closePanel) ArenaShell.requestClose({ dismissReturnStack: true });
-        };
-
         var msg = {
-            type: 'panel',
-            panel: 'arena',
-            cmd: 'enter',
-            callId: reqId,
             cardId: card.id,
             cardIndex: cardIdx,
             // 来自 stage-select 重定向时是 "冒险"/"修罗" 等；dev 直开时是 ""。
             // AS2 ArenaPanelService 在非空时设 _root.当前关卡难度，让任务系统能匹配。
             difficulty: S._initDifficulty
         };
-        // 爬升池、波数和经济均由 C# 按 cardId 注入；Web 不下发任何权威参数。
-        if (card.isEscalation) {
-            // 无额外字段。
-        }
-        // roster 卡（堕落/标准混入/隐藏混编）：把本地采样的小队作为 roster 下发 → AS2 走 commitRoster 生成混合阵容。
-        // WYSIWYG：下发的就是 grid/detail 预览里那批怪（兵种 type 或 mercId + level 一一对应）。
-        else if ((S._cardKind[cardIdx] === 'monster' || S._cardKind[cardIdx] === 'mixed')) {
-            var selectedSquad = S._monsterSquad[cardIdx];
-            if (selectedSquad && typeof selectedSquad.calibratedRosterId === 'string') {
-                // 标定目录只提交 session-scoped id；Host 从同一权威快照反查 canonical roster。
-                // 禁止同时发送 Web 重建的 roster，避免参数或顺序漂移扩大信任面。
-                msg.calibratedRosterId = selectedSquad.calibratedRosterId;
-            } else {
-                var roster = [];
-                for (var ri = 0; ri < opponents.length; ri++) {
-                    var rosterEntry = null;
-                    if (opponents[ri].mercId != null) {
-                        rosterEntry = { kind: 'merc', mercId: opponents[ri].mercId, level: opponents[ri].level };
-                    } else if (opponents[ri].type) {
-                        rosterEntry = { type: opponents[ri].type, level: opponents[ri].level };
-                    }
-                    if (!rosterEntry) continue;
-                    if (ArenaCustomEditor.customHasParameters(opponents[ri].parameters)) rosterEntry.parameters = ArenaCustomEditor.cloneCustomParameters(opponents[ri].parameters);
-                    roster.push(rosterEntry);
-                }
-                if (roster.length) msg.roster = roster;
-            }
-        }
+        // 所有自动挑战都只回传冻结身份；经济、目录、顺序和参数由 Host 解引用。
+        msg.calibratedRosterId = plan.calibratedRosterId;
+        msg.generation = plan.generation;
         if (S._activeMode === 'standard' && !card.isHiddenChallenge && !card.isEscalation
                 && window.ArenaFormationStage
                 && typeof window.ArenaFormationStage.buildEnterFormationPayload === 'function') {
             var formation = window.ArenaFormationStage.buildEnterFormationPayload(opponents);
             if (formation && formation.length) msg.formation = formation;
         }
-        Bridge.send(msg);
+        ArenaPreviewAuthority.sendEnterRequest(msg, {
+            onStateChange: updateCardStates,
+            onTerminal: function(data) {
+                if (!data.success) {
+                    cue('rejected');
+                    var errMsg = ArenaCore.errorMessage(data.error, '挑战发起失败', '发起挑战');
+                    ArenaCore.showToast(errMsg, 'error', { silent: true, code: data.error || '' });
+                    // Host 派发时即消费计划。只作废明确失败的这一份，不自动重发或更换对手。
+                    if (S._activeCards[cardIdx] !== card || S._previewPlan[cardIdx] !== plan) return;
+                    delete S._previewPlan[cardIdx];
+                    delete S._previewCache[cardIdx];
+                    S._previewError[cardIdx] = errMsg + (card.isHiddenChallenge ? ' 请点「全部重抽」。' : ' 请点「换一批」。');
+                    renderCardSummary(cardIdx);
+                    if (S._selectedCardIdx === cardIdx) renderDecisionForCard(cardIdx);
+                    updateCardStates();
+                    return;
+                }
+                cue('success');
+            }
+        });
     }
 
     // ════════════════════════════════════════════════════════════════════════════
@@ -1338,6 +1209,12 @@
 
         if (S._previewError[cardIdx]) {
             sumEl.className = 'arena-card-opponents arena-card-opponents-error';
+            if (S._activeCards[cardIdx].isHiddenChallenge) {
+                sumEl.textContent = '⚠ ' + S._previewError[cardIdx];
+                sumEl.onclick = null;
+                sumEl.removeAttribute('data-retry-idx');
+                return;
+            }
             sumEl.textContent = '⚠ ' + S._previewError[cardIdx] + ' ↻';
             sumEl.setAttribute('data-retry-idx', cardIdx);
             sumEl.onclick = onSummaryRetry; // onclick 自动 dedup 重复绑定
@@ -1357,6 +1234,17 @@
         var card = S._activeCards[cardIdx];
         if (card && card.isHiddenChallenge) {
             sumEl.textContent = '配置保密 · 已抽取';
+            return;
+        }
+        if (card && card.isEscalation) {
+            sumEl.textContent = '首波×' + card.opponentCount + ' · 逐波生成';
+            var cardEl = S._cardEls[cardIdx];
+            var portrait = cardEl && cardEl.querySelector('[data-arena-card-portrait]');
+            if (portrait) {
+                clearCardPortraitGroupState(portrait);
+                portrait.classList.remove('arena-card-portrait-loading');
+                portrait.innerHTML = '<span class="arena-card-portrait-seal">↗</span>';
+            }
             return;
         }
         mountCardPortrait(cardIdx, opps);
@@ -1385,11 +1273,12 @@
 
     function onSummaryRetry(e) {
         e.stopPropagation();
+        if (S._busy) return;
         var idx = parseInt(e.currentTarget.getAttribute('data-retry-idx'), 10);
-        if (isNaN(idx)) return;
+        if (isNaN(idx) || !S._activeCards[idx] || S._activeCards[idx].isHiddenChallenge) return;
         delete S._previewPending[idx]; // 强制重发：清 dedup token 让 requestPreviewForCard 重新发
-        delete S._cardKind[idx];       // 重抽可重新决定种类（失败的 merc 卡可翻成稳成功的 monster 卡）
-        delete S._monsterSquad[idx];
+        delete S._previewPlan[idx];
+        delete S._previewCache[idx];
         S._previewGen[idx] = (S._previewGen[idx] || 0) + 1; // 三元组 generation 递增，旧回包隔离
         if (S._selectedCardIdx === idx) {
             if (S._detailFormationEl && window.ArenaFormationStage && S._activeMode === 'standard') {
@@ -1410,9 +1299,8 @@
 
     function rosterStats(opponents, card) {
         var stats = {
-            equivalent: 0,
+            equivalent: card && card.opponentCount,
             actual: opponents ? opponents.length : 0,
-            humanoid: 0,
             nonhuman: 0,
             groups: 0
         };
@@ -1420,8 +1308,6 @@
         opponents = opponents || [];
         for (var i = 0; i < opponents.length; i++) {
             if (opponents[i].rosterKind === 'humanoid') {
-                stats.humanoid++;
-                stats.equivalent++;
                 continue;
             } else if (opponents[i].rosterKind === 'nonhuman') {
                 stats.nonhuman++;
@@ -1430,9 +1316,6 @@
             if (gid && !seenGroups[gid]) {
                 seenGroups[gid] = true;
                 stats.groups++;
-                stats.equivalent++;
-            } else if (!gid) {
-                stats.equivalent++;
             }
         }
         return stats;
@@ -1450,13 +1333,17 @@
         var html = '';
         if (isRosterOpponents(opponents)) {
             var stats = rosterStats(opponents, card);
+            // 等效预算由 Host 决定，标定四人档可以只含同一组六个实体。
+            var idx = S._selectedCardIdx;
+            var plan = S._activeCards[idx] === card && S._previewCache[idx] === opponents && S._previewPlan[idx];
+            if (plan && plan.equivalentCount > 0) stats.equivalent = plan.equivalentCount;
             html += '<span class="arena-meta-chip arena-meta-equivalent">等效 ×' + stats.equivalent + '</span>';
             html += '<span class="arena-meta-chip arena-meta-actual">实体 ×' + stats.actual + '</span>';
             if (stats.groups > 0) {
                 html += '<span class="arena-meta-chip arena-meta-group">怪物组 ×' + stats.groups + '</span>';
             }
         } else {
-            html += '<span class="arena-meta-chip">对手 ×' + card.opponentCount + '</span>';
+            html += '<span class="arena-meta-chip">' + (card.isEscalation ? '首波' : '对手') + ' ×' + card.opponentCount + '</span>';
         }
         // 经济（押金/奖金）唯一归属 CommitBar 状态条：meta 只留阵容/等级/波数规则语义，消灭一处三显
         html += '<span class="arena-meta-chip">等级 ' + card.levelMin + '—' + card.levelMax + '</span>';
@@ -1501,6 +1388,24 @@
 
     function renderOpponents(opponents) {
         var card = (S._selectedCardIdx >= 0) ? S._activeCards[S._selectedCardIdx] : null;
+        if (card && card.isHiddenChallenge) {
+            // 异步回包到达时也保持保密；占位不进入成员渲染或肖像链。
+            renderDecisionForCard(S._selectedCardIdx);
+            return;
+        }
+        if (card && card.isEscalation) {
+            renderDetailMeta(card, null);
+            releaseBrowseTooltips(S._detailOpponentsEl);
+            S._detailOpponentsEl.innerHTML = '<div class="arena-hidden-briefing">'
+                + '<div class="arena-hidden-briefing-title">逐波迎战 · 奖池押注</div>'
+                + '<div class="arena-hidden-briefing-list">'
+                + '<div class="arena-hidden-briefing-row"><span>首波规模</span><b>×' + card.opponentCount + '</b></div>'
+                + '<div class="arena-hidden-briefing-row"><span>敌方成员</span><b>入场后按波次确定</b></div>'
+                + '<div class="arena-hidden-briefing-row"><span>波间抉择</span><b>领取奖池离场，或继续下一波挑战</b></div>'
+                + '</div></div>';
+            renderStageForCurrentMode([]);
+            return;
+        }
         renderDetailMeta(card, opponents);
         // roster 小队：走简版渲染（无装备/技能 hover）
         if (isRosterOpponents(opponents)) {
@@ -1786,8 +1691,6 @@
 
     // 导出：仅被其它 arena 模块 / facade 引用的名字
     window.ArenaChallengeBrowser = {
-        STANDARD_OPPONENT_CAP: STANDARD_OPPONENT_CAP,
-        HIDDEN_MIXED_TEAM_MAX_UNITS: HIDDEN_MIXED_TEAM_MAX_UNITS,
         buildBrowseViews: buildBrowseViews,
         buildCards: buildCards,
         resetCardRuntimeState: resetCardRuntimeState,

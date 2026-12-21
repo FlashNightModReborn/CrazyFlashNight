@@ -1,0 +1,484 @@
+{
+  "seed": 37,
+  "knownContext": "all except 敌人-拼命之王 / 敌人-方舟兽王",
+  "preview": {
+    "success": true,
+    "calibratedRosterId": "2be5cc06a7794820b5333efd4860793e:calibrated:arena-10:1",
+    "generation": 1,
+    "kind": "monster",
+    "opponents": [
+      {
+        "type": "兵种61",
+        "name": "杂兵",
+        "spritename": "敌人-小日本小兵",
+        "gender": "",
+        "level": 60,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "sourceGroupId": "亡灵沙漠/补给仓库.xml#0.1@1",
+        "sourceGroupName": "补给仓库",
+        "sourceGroupMemberIndex": 1,
+        "sourceGroupMemberTotal": 6,
+        "sourceFaction": "unknown"
+      },
+      {
+        "type": "兵种127",
+        "name": "暴走步兵",
+        "spritename": "敌人-小日本小兵",
+        "gender": "",
+        "level": 60,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "sourceGroupId": "亡灵沙漠/补给仓库.xml#0.1@1",
+        "sourceGroupName": "补给仓库",
+        "sourceGroupMemberIndex": 4,
+        "sourceGroupMemberTotal": 6,
+        "sourceFaction": "unknown"
+      },
+      {
+        "type": "兵种62",
+        "name": "特种兵",
+        "spritename": "敌人-日本特战",
+        "gender": "",
+        "level": 60,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "sourceGroupId": "亡灵沙漠/补给仓库.xml#0.1@1",
+        "sourceGroupName": "补给仓库",
+        "sourceGroupMemberIndex": 2,
+        "sourceGroupMemberTotal": 6,
+        "sourceFaction": "unknown"
+      },
+      {
+        "type": "兵种129",
+        "name": "暴走敢死队",
+        "spritename": "敌人-日本特战",
+        "gender": "",
+        "level": 60,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "sourceGroupId": "亡灵沙漠/补给仓库.xml#0.1@1",
+        "sourceGroupName": "补给仓库",
+        "sourceGroupMemberIndex": 6,
+        "sourceGroupMemberTotal": 6,
+        "sourceFaction": "unknown"
+      },
+      {
+        "type": "兵种127",
+        "name": "暴走步兵",
+        "spritename": "敌人-小日本小兵",
+        "gender": "",
+        "level": 60,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "sourceGroupId": "亡灵沙漠/补给仓库.xml#0.1@1",
+        "sourceGroupName": "补给仓库",
+        "sourceGroupMemberIndex": 5,
+        "sourceGroupMemberTotal": 6,
+        "sourceFaction": "unknown"
+      },
+      {
+        "type": "兵种63",
+        "name": "少佐",
+        "spritename": "敌人-日本军官",
+        "gender": "",
+        "level": 60,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "sourceGroupId": "亡灵沙漠/补给仓库.xml#0.1@1",
+        "sourceGroupName": "补给仓库",
+        "sourceGroupMemberIndex": 3,
+        "sourceGroupMemberTotal": 6,
+        "sourceFaction": "unknown"
+      },
+      {
+        "type": "兵种114",
+        "name": "稀有渗透者",
+        "spritename": "敌人-渗透者",
+        "gender": "",
+        "level": 60,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "sourceGroupId": "雪山第二层/终结者占领的诺亚精英部队.xml#5.2@2",
+        "sourceGroupName": "终结者占领的诺亚精英部队",
+        "sourceGroupMemberIndex": 1,
+        "sourceGroupMemberTotal": 8,
+        "sourceFaction": "方舟"
+      },
+      {
+        "type": "兵种114",
+        "name": "稀有渗透者",
+        "spritename": "敌人-渗透者",
+        "gender": "",
+        "level": 60,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "sourceGroupId": "雪山第二层/终结者占领的诺亚精英部队.xml#5.2@2",
+        "sourceGroupName": "终结者占领的诺亚精英部队",
+        "sourceGroupMemberIndex": 4,
+        "sourceGroupMemberTotal": 8,
+        "sourceFaction": "方舟"
+      },
+      {
+        "type": "兵种114",
+        "name": "稀有渗透者",
+        "spritename": "敌人-渗透者",
+        "gender": "",
+        "level": 60,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "sourceGroupId": "雪山第二层/终结者占领的诺亚精英部队.xml#5.2@2",
+        "sourceGroupName": "终结者占领的诺亚精英部队",
+        "sourceGroupMemberIndex": 5,
+        "sourceGroupMemberTotal": 8,
+        "sourceFaction": "方舟"
+      },
+      {
+        "type": "兵种114",
+        "name": "稀有渗透者",
+        "spritename": "敌人-渗透者",
+        "gender": "",
+        "level": 60,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "sourceGroupId": "雪山第二层/终结者占领的诺亚精英部队.xml#5.2@2",
+        "sourceGroupName": "终结者占领的诺亚精英部队",
+        "sourceGroupMemberIndex": 3,
+        "sourceGroupMemberTotal": 8,
+        "sourceFaction": "方舟"
+      },
+      {
+        "type": "兵种114",
+        "name": "稀有渗透者",
+        "spritename": "敌人-渗透者",
+        "gender": "",
+        "level": 60,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "sourceGroupId": "雪山第二层/终结者占领的诺亚精英部队.xml#5.2@2",
+        "sourceGroupName": "终结者占领的诺亚精英部队",
+        "sourceGroupMemberIndex": 6,
+        "sourceGroupMemberTotal": 8,
+        "sourceFaction": "方舟"
+      },
+      {
+        "type": "兵种168",
+        "name": "终结者T600·烈焰枪B100",
+        "spritename": "敌人-终结者T600纯钢骨",
+        "gender": "",
+        "level": 60,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "sourceGroupId": "雪山第二层/终结者占领的诺亚精英部队.xml#5.2@2",
+        "sourceGroupName": "终结者占领的诺亚精英部队",
+        "sourceGroupMemberIndex": 8,
+        "sourceGroupMemberTotal": 8,
+        "sourceFaction": "方舟"
+      },
+      {
+        "type": "兵种109",
+        "name": "渗透者",
+        "spritename": "敌人-渗透者",
+        "gender": "",
+        "level": 60,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "sourceGroupId": "雪山第二层/终结者占领的诺亚精英部队.xml#5.2@2",
+        "sourceGroupName": "终结者占领的诺亚精英部队",
+        "sourceGroupMemberIndex": 7,
+        "sourceGroupMemberTotal": 8,
+        "sourceFaction": "方舟"
+      },
+      {
+        "type": "兵种114",
+        "name": "稀有渗透者",
+        "spritename": "敌人-渗透者",
+        "gender": "",
+        "level": 60,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "sourceGroupId": "雪山第二层/终结者占领的诺亚精英部队.xml#5.2@2",
+        "sourceGroupName": "终结者占领的诺亚精英部队",
+        "sourceGroupMemberIndex": 2,
+        "sourceGroupMemberTotal": 8,
+        "sourceFaction": "方舟"
+      },
+      {
+        "type": "兵种119",
+        "name": "方舟克隆忍者",
+        "spritename": "敌人-忍者兵",
+        "gender": "",
+        "level": 60,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "sourceGroupId": "雪山内部第二层/终结者占领的熔岩基地.xml#9.0@3",
+        "sourceGroupName": "终结者占领的熔岩基地",
+        "sourceGroupMemberIndex": 3,
+        "sourceGroupMemberTotal": 5,
+        "sourceFaction": "方舟"
+      },
+      {
+        "type": "兵种119",
+        "name": "方舟克隆忍者",
+        "spritename": "敌人-忍者兵",
+        "gender": "",
+        "level": 60,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "sourceGroupId": "雪山内部第二层/终结者占领的熔岩基地.xml#9.0@3",
+        "sourceGroupName": "终结者占领的熔岩基地",
+        "sourceGroupMemberIndex": 2,
+        "sourceGroupMemberTotal": 5,
+        "sourceFaction": "方舟"
+      },
+      {
+        "type": "兵种119",
+        "name": "方舟克隆忍者",
+        "spritename": "敌人-忍者兵",
+        "gender": "",
+        "level": 60,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "sourceGroupId": "雪山内部第二层/终结者占领的熔岩基地.xml#9.0@3",
+        "sourceGroupName": "终结者占领的熔岩基地",
+        "sourceGroupMemberIndex": 4,
+        "sourceGroupMemberTotal": 5,
+        "sourceFaction": "方舟"
+      },
+      {
+        "type": "兵种208",
+        "name": "远古方舟妖姬",
+        "spritename": "敌人-方舟妖姬",
+        "gender": "",
+        "level": 60,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "sourceGroupId": "雪山内部第二层/终结者占领的熔岩基地.xml#9.0@3",
+        "sourceGroupName": "终结者占领的熔岩基地",
+        "sourceGroupMemberIndex": 1,
+        "sourceGroupMemberTotal": 5,
+        "sourceFaction": "方舟"
+      },
+      {
+        "type": "兵种119",
+        "name": "方舟克隆忍者",
+        "spritename": "敌人-忍者兵",
+        "gender": "",
+        "level": 60,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "sourceGroupId": "雪山内部第二层/终结者占领的熔岩基地.xml#9.0@3",
+        "sourceGroupName": "终结者占领的熔岩基地",
+        "sourceGroupMemberIndex": 5,
+        "sourceGroupMemberTotal": 5,
+        "sourceFaction": "方舟"
+      },
+      {
+        "type": "兵种58",
+        "name": "牛仔",
+        "spritename": "敌人-牛仔boss",
+        "gender": "",
+        "level": 60,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "sourceGroupId": "基地车库/堕落城保卫战.xml#2.0@4",
+        "sourceGroupName": "堕落城保卫战",
+        "sourceGroupMemberIndex": 1,
+        "sourceGroupMemberTotal": 5,
+        "sourceFaction": "方舟"
+      },
+      {
+        "type": "兵种373",
+        "name": "克隆人",
+        "spritename": "敌人-闪6特工",
+        "gender": "",
+        "level": 45,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "sourceGroupId": "基地车库/堕落城保卫战.xml#2.0@4",
+        "sourceGroupName": "堕落城保卫战",
+        "sourceGroupMemberIndex": 4,
+        "sourceGroupMemberTotal": 5,
+        "sourceFaction": "方舟"
+      },
+      {
+        "type": "兵种347",
+        "name": "诺亚试验体α",
+        "spritename": "敌人-黑铁会改造人",
+        "gender": "",
+        "level": 45,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "sourceGroupId": "基地车库/堕落城保卫战.xml#2.0@4",
+        "sourceGroupName": "堕落城保卫战",
+        "sourceGroupMemberIndex": 5,
+        "sourceGroupMemberTotal": 5,
+        "sourceFaction": "方舟"
+      },
+      {
+        "type": "兵种372",
+        "name": "克隆兽",
+        "spritename": "敌人-诺亚克隆兽",
+        "gender": "",
+        "level": 45,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "sourceGroupId": "基地车库/堕落城保卫战.xml#2.0@4",
+        "sourceGroupName": "堕落城保卫战",
+        "sourceGroupMemberIndex": 3,
+        "sourceGroupMemberTotal": 5,
+        "sourceFaction": "方舟"
+      },
+      {
+        "type": "兵种60",
+        "name": "魔女",
+        "spritename": "敌人-雪女",
+        "gender": "",
+        "level": 60,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "parameters": {
+          "宠物属性": {
+            "晶能者": true
+          }
+        },
+        "sourceGroupId": "基地车库/堕落城保卫战.xml#2.0@4",
+        "sourceGroupName": "堕落城保卫战",
+        "sourceGroupMemberIndex": 2,
+        "sourceGroupMemberTotal": 5,
+        "sourceFaction": "方舟"
+      }
+    ],
+    "faction": "混合怪物组",
+    "source": "meta-team",
+    "equivalentCount": 4,
+    "type": "panel_resp",
+    "panel": "arena",
+    "cmd": "preview",
+    "callId": "preview-1-2be5cc06a7794820b5333efd4860793e:arena-10"
+  },
+  "enter": {
+    "task": "cmd",
+    "action": "arenaEnter",
+    "callId": 2,
+    "cardIndex": 9,
+    "difficulty": "",
+    "authorityId": "arena-10",
+    "authorityMode": "standard",
+    "levelMin": 60,
+    "levelMax": 100,
+    "opponentCount": 4,
+    "economyMultiplier": 1.0,
+    "benchLevel": 0,
+    "expr": "#0@60-100%4",
+    "deposit": 150000,
+    "reward": 300000,
+    "authoritySourceDigest": "6D751DC6F93ED4BDF1109D6A9757CD8FE50371F93F255991EBBD009B6ADC2438",
+    "arenaSessionId": "arena.native.test",
+    "calibratedRosterId": "2be5cc06a7794820b5333efd4860793e:calibrated:arena-10:1",
+    "generation": 1,
+    "roster": [
+      {
+        "type": "兵种61",
+        "level": 60
+      },
+      {
+        "type": "兵种127",
+        "level": 60
+      },
+      {
+        "type": "兵种62",
+        "level": 60
+      },
+      {
+        "type": "兵种129",
+        "level": 60
+      },
+      {
+        "type": "兵种127",
+        "level": 60
+      },
+      {
+        "type": "兵种63",
+        "level": 60
+      },
+      {
+        "type": "兵种114",
+        "level": 60
+      },
+      {
+        "type": "兵种114",
+        "level": 60
+      },
+      {
+        "type": "兵种114",
+        "level": 60
+      },
+      {
+        "type": "兵种114",
+        "level": 60
+      },
+      {
+        "type": "兵种114",
+        "level": 60
+      },
+      {
+        "type": "兵种168",
+        "level": 60
+      },
+      {
+        "type": "兵种109",
+        "level": 60
+      },
+      {
+        "type": "兵种114",
+        "level": 60
+      },
+      {
+        "type": "兵种119",
+        "level": 60
+      },
+      {
+        "type": "兵种119",
+        "level": 60
+      },
+      {
+        "type": "兵种119",
+        "level": 60
+      },
+      {
+        "type": "兵种208",
+        "level": 60
+      },
+      {
+        "type": "兵种119",
+        "level": 60
+      },
+      {
+        "type": "兵种58",
+        "level": 60
+      },
+      {
+        "type": "兵种373",
+        "level": 45
+      },
+      {
+        "type": "兵种347",
+        "level": 45
+      },
+      {
+        "type": "兵种372",
+        "level": 45
+      },
+      {
+        "type": "兵种60",
+        "level": 60,
+        "Parameters": {
+          "宠物属性": {
+            "晶能者": true
+          }
+        }
+      }
+    ]
+  }
+}

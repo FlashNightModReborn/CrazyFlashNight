@@ -1,7 +1,7 @@
 /**
  * Arena Panel QA Suite
  *
- * 测试覆盖（34 项，含 no-merc 纸娃娃回退闭包）：
+ * 测试覆盖（38 项，含 no-merc 纸娃娃投影与冻结计划身份）：
  *   - panel-open: Panel 能正确打开，DualPaneShell（catalog-decision）挂载 + 渲染社群档位卡片 + 死线警报隐藏卡
  *   - snapshot-render: snapshot 到达后金钱显示正确（壳 header metric），卡片状态正确
  *   - enter-success: 选中卡 → 右栏 preview（cache 命中）→ CommitBar 主 CTA 入场（协议带 cardIndex）
@@ -10,13 +10,13 @@
  *   - esc-close: ESC 触发关闭
  *   - force-close: force_close 正确处理
  *   - card-count: 确认 10 张公开标准卡 + 2 张死线警报隐藏卡都存在且数据正确
- *   - hidden-mixed-enter: 死线警报隐藏卡本地混编 cache 后入场携带 roster；右栏保持配置保密
+ *   - hidden-mixed-enter: 隐藏警报只收保密占位，入场回传冻结 ID，右栏保持保密
  *   - standard-mixed-card: 公开标准卡固定 mixed 分支可抽出佣兵模板 + 怪物组（右栏 preview 断言）
  *   - roll-again: 右栏决策头「换一批」重发选中卡 preview 并刷新右栏渲染
  *   - preview-switch-race: 换一批飞行中改选他卡，迟到回包不污染新选中卡 preview（三元组隔离）
  *   - equip-tooltip: hover 装备发送 equip_tooltip，回包后 cache，第二次 hover 不再发请求
- *   - grid-batch-preview: panel open 后佣兵公开卡并发 AS2 preview、roster 卡本地 cache，每张卡目录摘要都脱离 loading
- *   - keyboard-commit: P0 裁决 2——选中卡 Enter/Space 与右栏 CommitBar 走同一 commit handler（payload 全等）
+ *   - grid-batch-preview: panel open 后全部自动卡并发 Host preview，每张卡目录摘要都脱离 loading
+ *   - keyboard-commit: Enter/Space 和 CommitBar 同卡同参数，每次提交均绑定当次预览
  *   - grid-cache-consistency: 「换一批」后目录摘要与新对手数据一致
  *   - grid-money-disable: 金钱不足时选中高押金卡 → CommitBar 禁用 + 原因，卡仍可被选中查看
  *   - grid-single-fail-retry: 单卡 preview 失败 → 摘要显示"加载失败 ↻" → 点击 ↻ 触发重发 → CommitBar 恢复
@@ -26,12 +26,12 @@
  *   - custom-secondary-page: P3 参数页 SecondaryPage（inert/焦点移入/Tab 环）、Esc 逐层
  *     （DOM keydown + 宿主 panel_esc 双通道）、opener 焦点归还、确认条共享 CommitBar
  *     ready/busy 投影、结算页焦点栈层
- *   - fallen-mode-cards: 堕落 tab 渲染、14 张势力卡精确集合/排序/字段派生、FALLEN_MIN_UNITS=3 过滤、特殊单位去重、本地采样零 AS2 preview
- *   - fallen-detail-commit: 堕落卡右栏 preview（标题/meta/怪物行）、换一批本地重抽、commit payload（roster 下发、无 mode 字段）
+ *   - fallen-mode-cards: 堕落 tab 渲染、14 张势力卡精确集合/排序/字段派生、FALLEN_MIN_UNITS=3 过滤、Host 响应展示及特殊单位样本不丢失
+ *   - fallen-detail-commit: 堕落卡右栏 preview（标题/meta/怪物行）、换一批请求新计划、commit payload 只带冻结身份
  *   - fallen-partial-known: 部分已知 fixture（摇滚公园）精确出 摇滚公园 + 默认解锁 僵尸/堕落城 共 3 张卡（零其他势力污染）
- *   - escalation-mode-flow: 爬升 tab、isEscalation 卡派生（maxWaves/押注经济）、右栏 preview、commit payload（mode=escalation+pool）
+ *   - escalation-mode-flow: 爬升 tab、isEscalation 卡派生（maxWaves/押注经济）、右栏 preview、commit payload（冻结ID，不含pool或波数）
  *   - known-empty-standard-only: knownEnemies 全未知 → 标准模式仍全 merc+隐藏警报失败态，堕落/爬升仅出默认解锁 僵尸/堕落城 2 卡
- *   - enter-fail-toast: enter 返回 success:false → toast 展示错误、panel 不关、CommitBar 恢复可用
+ *   - enter-fail-toast: enter 明确失败后保留反馈，重新获取计划才可签约
  *   - keyboard-baseline: 原生 button 语义/focus 可达/无正 tabindex/选中卡键盘提交路径/Web 层不消费 Esc
  *   - overflow-1024: 1024×576 逻辑画布下壳 header/双栏/右栏 preview 零横向溢出
  *   - long-text-clipping: 长中文文案（爬升标题/meta 芯片/势力 rank/摘要）按 ellipsis 裁剪且不失控外溢
@@ -69,10 +69,10 @@ var ArenaHarnessQA = (function() {
         { id: 'no-merc-meta-dressup', title: '无佣兵时元战队主角纸娃娃回退' },
         { id: 'no-merc-synthetic-dressup', title: '无佣兵时合成主角纸娃娃回退' },
         { id: 'roll-again',           title: '换一批重发 preview' },
-        { id: 'reroll-all',           title: '全部重抽重发公开卡 preview' },
+        { id: 'reroll-all',           title: '全部重抽重发自动卡 preview' },
         { id: 'preview-switch-race',  title: '迟到 preview 回包被丢弃' },
         { id: 'equip-tooltip',        title: '装备 hover 发起 tooltip 请求 + cache' },
-        { id: 'grid-batch-preview',   title: 'Panel 打开后公开卡 preview + 隐藏混编 cache' },
+        { id: 'grid-batch-preview',   title: 'Panel 打开后统一 preview + 隐藏保密占位' },
         { id: 'calibrated-roster-authority', title: '标定组合仅提交 session id，Host 保持阵容权威' },
         { id: 'keyboard-commit',      title: '键盘提交 = 右栏同一 commit handler（P0 裁决 2）' },
         { id: 'grid-cache-consistency', title: '换一批后目录摘要同步更新' },
@@ -87,7 +87,7 @@ var ArenaHarnessQA = (function() {
         { id: 'fallen-detail-commit', title: '堕落卡 detail/换一批/commit' },
         { id: 'fallen-partial-known', title: '堕落模式部分已知出卡集合' },
         { id: 'escalation-mode-flow', title: '爬升模式卡片与 commit payload' },
-        { id: 'known-empty-standard-only', title: '全未知时仅标准/定制可用' },
+        { id: 'known-empty-standard-only', title: '全未知时默认解锁卡仍可用' },
         { id: 'enter-fail-toast',     title: 'Enter 失败 toast 反馈' },
         { id: 'keyboard-baseline',    title: '键盘基线（focus/语义/Esc 归属）' },
         { id: 'overflow-1024',        title: '1024×576 零横向溢出' },
@@ -265,7 +265,7 @@ var ArenaHarnessQA = (function() {
         var count = 0;
         cards = cards || [];
         for (var i = 0; i < cards.length; i++) {
-            if (!cards[i].isHiddenChallenge && !cards[i].isCustom && cards[i].standardRole !== 'monster' && cards[i].standardRole !== 'mixed') count++;
+            if (!cards[i].isCustom) count++;
         }
         return count;
     }
@@ -309,13 +309,13 @@ var ArenaHarnessQA = (function() {
         assertMixedRoster(api, squad.opponents, label);
         var counts = countMixedRosterKinds(squad.opponents);
         api.assert(counts.merc > 0, label + ' 的人形侧应携带 mercId');
-        var mercs = window.ArenaMetaRosters && window.ArenaMetaRosters.mercenaries || [];
+        var mercs = window.ArenaHarnessPreviewFixtures.mixedGroups.opponents.filter(function(row) { return row.mercId != null; });
         for (var i = 0; i < squad.opponents.length; i++) {
             var opponent = squad.opponents[i];
             if (opponent.mercId == null) continue;
             var projected = null;
             for (var m = 0; m < mercs.length; m++) {
-                if (String(mercs[m].id) === String(opponent.mercId)) { projected = mercs[m]; break; }
+                if (String(mercs[m].mercId) === String(opponent.mercId)) { projected = mercs[m]; break; }
             }
             api.assert(!!projected, label + ' 的 mercId 必须命中公开佣兵投影');
             api.assert(projected.portrait && projected.portrait.kind === 'dressup', label + ' 的佣兵投影必须携带 dressup actor');
@@ -385,29 +385,18 @@ var ArenaHarnessQA = (function() {
         return counts;
     }
 
-    function assertHiddenMixedRatio(api, squad, card, label, options) {
-        options = options || {};
-        var total = Math.max(2, Math.min(4, Math.round(Number(card.opponentCount) || 2)));
-        var expectedHumanoid = Math.max(1, Math.ceil(total / 2));
-        var expectedNonhuman = Math.max(1, total - expectedHumanoid);
-        var counts = countMixedRosterKinds(squad && squad.opponents);
-        api.assertEqual(counts.merc, expectedHumanoid,
-            label + ' 应让普通佣兵承担主力配比');
-        api.assert(counts.nonhuman >= expectedNonhuman,
-            label + ' 的非人形怪数量不应小于怪物槽位');
-        api.assert(counts.merc + counts.nonhuman <= expectedHumanoid + expectedNonhuman * 12,
-            label + ' 的真实刷怪数应受每组上限保护');
-        if (squad && squad.monsterSource === 'meta-team') {
-            var groupCounts = countMonsterGroups(squad.opponents);
-            api.assert(groupCounts.groups >= expectedNonhuman,
-                label + ' 的怪物槽位应对应多个怪物组');
-        }
-        if (options.requireExpandedMonsterGroup) {
-            api.assert(squad && squad.monsterSource === 'meta-team',
-                label + ' 的怪物侧应优先来自关卡拆解小队');
-            api.assert(counts.nonhuman > expectedNonhuman,
-                label + ' 的怪物槽位应展开为多单位怪物组');
-        }
+    // Hidden composition legality is exercised by the real C# generator/validator.
+    // The Web contract is deliberately stronger: no member or group detail arrives.
+    function assertHiddenProjection(api, state, index, label) {
+        var squad = squadForState(state, index);
+        api.assert(squad && squad.calibratedRosterId, label + ' 应携带冻结计划身份');
+        api.assertEqual(squad.opponents.length, 1, label + ' 应仅保留一个保密占位');
+        api.assertEqual(JSON.stringify(squad.opponents[0]), '{"hidden":true}', label + ' 不得下发成员、数量、等级、参数或肖像');
+        api.assert(!squad.faction && !squad.source, label + ' 不得泄露内部来源或势力');
+    }
+
+    function squadForState(state, index) {
+        return Object.assign({}, state.previewPlans[index] || {}, { opponents: state.previewCache[index] || [] });
     }
 
     function assertMetaTeamSquad(api, squad, label) {
@@ -768,7 +757,7 @@ var ArenaHarnessQA = (function() {
             .then(function() {
                 var cards = window.ArenaPanel.getCards();
                 var previewCount = standardPreviewMessageCount(cards);
-                api.assertEqual(host.previewMessages.length, previewCount, 'batch 应按佣兵公开卡数发出 AS2 preview');
+                api.assertEqual(host.previewMessages.length, previewCount, 'batch 应为全部自动卡发出 Host preview');
                 cardIdx = findPublicCardIndexByRole(cards, 'merc', 1);
                 api.assert(cardIdx >= 0, '应能找到佣兵公开卡');
                 clickCard(cardIdx);
@@ -789,7 +778,7 @@ var ArenaHarnessQA = (function() {
                 var primary = commitPrimary();
                 api.assertEqual(primary.disabled, true, '换一批飞行中 CommitBar 应禁用');
                 var cards = window.ArenaPanel.getCards();
-                api.assert(host.previewMessages.length >= standardPreviewMessageCount(cards) + 1, '换一批后总 preview 数应 >= 佣兵公开卡数 + 1');
+                api.assert(host.previewMessages.length >= standardPreviewMessageCount(cards) + 1, '换一批后总 preview 数应 >= 自动卡数 + 1');
                 return waitCommitEnabled(api);
             })
             .then(function() {
@@ -958,12 +947,10 @@ var ArenaHarnessQA = (function() {
                 api.assertEqual(hidden[1].opponentCount, 4, '死线警报 II 应固定 4 人');
                 api.assertEqual(hidden[1].hiddenLabel, '死线警报 II', '隐藏卡 II 标签应为死线警报');
                 var state = window.ArenaPanel.getState();
-                api.assertEqual(state.cardKind[10], 'mixed', '死线警报 I 应走本地混编 roster');
-                api.assertEqual(state.cardKind[11], 'mixed', '死线警报 II 应走本地混编 roster');
-                assertMercenaryMixedSquad(api, state.monsterSquad[10], '死线警报 I');
-                assertMercenaryMixedSquad(api, state.monsterSquad[11], '死线警报 II');
-                assertHiddenMixedRatio(api, state.monsterSquad[10], cards[10], '死线警报 I');
-                assertHiddenMixedRatio(api, state.monsterSquad[11], cards[11], '死线警报 II');
+                api.assertEqual(state.cardKind[10], 'mixed', '死线警报 I 应绑定 Host 保密混编计划');
+                api.assertEqual(state.cardKind[11], 'mixed', '死线警报 II 应绑定 Host 保密混编计划');
+                assertHiddenProjection(api, state, 10, '死线警报 I');
+                assertHiddenProjection(api, state, 11, '死线警报 II');
                 var totalDeposit = cards.reduce(function(s, c) { return s + c.deposit; }, 0);
                 var totalReward = cards.reduce(function(s, c) { return s + c.reward; }, 0);
                 api.assert(totalDeposit > 0, '押金总和应大于 0');
@@ -995,8 +982,7 @@ var ArenaHarnessQA = (function() {
                 api.assert(card && card.isHiddenChallenge, 'card 11 应为隐藏警报卡');
                 var state = window.ArenaPanel.getState();
                 api.assertEqual(state.cardKind[hiddenIdx], 'mixed', '隐藏卡应为 mixed roster');
-                assertMercenaryMixedSquad(api, state.monsterSquad[hiddenIdx], '隐藏警报卡');
-                assertHiddenMixedRatio(api, state.monsterSquad[hiddenIdx], card, '隐藏警报卡', { requireExpandedMonsterGroup: true });
+                assertHiddenProjection(api, state, hiddenIdx, '隐藏警报卡');
                 // P2：隐藏卡可选中，但右栏保持「配置保密」（不渲染对手行）——
                 // 旧 detail 按钮禁用语义 = 选中可看经济面、不可看阵容
                 clickCard(hiddenIdx);
@@ -1017,14 +1003,10 @@ var ArenaHarnessQA = (function() {
                 var msg = host.enterMessages[host.enterMessages.length - 1];
                 api.assertEqual(msg.cmd, 'enter', '消息应为 enter');
                 api.assertEqual(msg.cardIndex, hiddenIdx, '隐藏卡入场应带 cardIndex');
-                api.assert(msg.roster && msg.roster.length >= cards[hiddenIdx].opponentCount,
-                    '隐藏卡入场应携带不小于佣兵等效人数的真实组合 roster');
-                var hasMercRoster = false;
-                for (var i = 0; i < msg.roster.length; i++) {
-                    if (msg.roster[i].kind === 'merc' && msg.roster[i].mercId != null) hasMercRoster = true;
-                    else api.assert(/^兵种/.test(String(msg.roster[i].type || '')), '非佣兵 roster 条目应携带兵种 type');
-                }
-                api.assert(hasMercRoster, '隐藏卡入场 roster 应携带 mercId 佣兵条目');
+                var plan = window.ArenaPanel.getState().previewPlans[hiddenIdx];
+                api.assertEqual(msg.calibratedRosterId, plan.calibratedRosterId, '隐藏入场应回传同一冻结 ID');
+                api.assertEqual(msg.generation, plan.generation, '隐藏入场应回传同一预览世代');
+                api.assert(msg.roster === undefined, '隐藏入场不得由 Web 重建或携带真实 roster');
                 api.assert(msg.formation === undefined, '机密隐藏卡 enter 不得携带 formation');
             })
             .then(function() { return { pass: true }; })
@@ -1036,9 +1018,7 @@ var ArenaHarnessQA = (function() {
         return Promise.resolve()
             .then(function() {
                 host.setFixture('rich');
-                // 全量已知：monster 角色卡的 meta-team 采样要求整队 spritename 已知（isKnownTeam），
-                // 手写 12 条只覆盖部分等级带 → 怪物角色落到未覆盖带时回退 unit-pool，断言随
-                // Math.random 角色落位漂移（2026-08-07 串行化后暴露，单跑同样红）。断言未动。
+                // 全量已知仅选择 Host 响应 fixture；生成与解锁合法性在真实 C# oracle 覆盖。
                 host.setKnownEnemies(window.ArenaQaKnownFixtures.all());
                 host.resetPreviewState();
                 host.open();
@@ -1062,14 +1042,14 @@ var ArenaHarnessQA = (function() {
                 }
                 for (var m = 0; m < 10; m++) {
                     if (cards[m].standardRole !== 'monster') continue;
-                    api.assertEqual(state.cardKind[m], 'monster', '公开标准怪物组卡应走本地 monster roster');
-                    assertStandardMonsterGroupSquad(api, state.monsterSquad[m], cards[m], '公开标准怪物组卡 ' + m);
+                    api.assertEqual(state.cardKind[m], 'monster', '公开标准怪物组卡应投影 Host monster 计划');
+                    assertStandardMonsterGroupSquad(api, squadForState(state, m), cards[m], '公开标准怪物组卡 ' + m);
                     monsterChecked++;
                 }
                 api.assertEqual(monsterChecked, 2, '应检查 2 张公开标准怪物组卡');
                 api.assert(mixedIdx >= 0, '公开标准卡应至少抽出一张 mixed');
                 api.assertEqual(cards[mixedIdx].standardRole, 'mixed', '运行态 mixed 应来自卡片固定 mixed 角色');
-                var squad = state.monsterSquad[mixedIdx];
+                var squad = squadForState(state, mixedIdx);
                 assertMercenaryMixedSquad(api, squad, '公开标准 mixed 卡');
                 var mixedTotal = Math.max(2, Math.min(4, Math.round(Number(cards[mixedIdx].opponentCount) || 2)));
                 var expectedMixedGroups = Math.max(1, mixedTotal - 1);
@@ -1101,88 +1081,37 @@ var ArenaHarnessQA = (function() {
             });
     }
 
-    function caseNoMercMetaDressup(api, host) {
-        var squad = null;
+    // Fixed Host response fixtures exercise visual hydration only. Eligibility,
+    // fallback selection and legacy missing-gender normalization live in C# tests.
+    function caseNoMercDressup(api, host, source) {
         return Promise.resolve()
             .then(function() {
                 host.setFixture('rich');
                 host.setKnownEnemies(window.ArenaQaKnownFixtures.all());
                 host.resetPreviewState();
+                host._previewScenario = source;
                 host.open();
                 return waitPanelActive(api);
             })
             .then(function() { return waitBatchPreviewReady(api); })
             .then(function() {
-                var mercs = window.ArenaMetaRosters.mercenaries;
-                try {
-                    window.ArenaMetaRosters.mercenaries = [];
-                    squad = ArenaPreviewAuthority.sampleMixedSquadForTests({
-                        levelMin: 1,
-                        levelMax: 100,
-                        opponentCount: 4,
-                        requiresMixedRoster: true
-                    });
-                } finally {
-                    window.ArenaMetaRosters.mercenaries = mercs;
-                }
-                api.assert(squad && squad.source === 'meta-team',
-                    '无可用佣兵时应进入真实元战队回退，而不是丢失 mixed 卡');
-                assertMixedRoster(api, squad.opponents, '无佣兵元战队回退');
-                assertCatalogHydratedHumanoids(api, squad, '无佣兵元战队回退');
+                var cards = window.ArenaPanel.getCards();
+                var index = findPublicCardIndexByRole(cards, 'mixed', 1);
+                var squad = squadForState(window.ArenaPanel.getState(), index);
+                api.assertEqual(squad.source, source, '无佣兵分支应完整消费 Host ' + source + ' 响应');
+                assertMixedRoster(api, squad.opponents, '无佣兵 ' + source + ' 展示');
+                assertCatalogHydratedHumanoids(api, squad, '无佣兵 ' + source + ' 展示');
+                clickCard(index);
                 ArenaChallengeBrowser.renderOpponents(squad.opponents);
                 return api.waitFor(function() {
                     return document.querySelector('.arena-opp-portrait.arena-portrait-merc.merc-dressup-ready[data-merc-portrait-source="dressup"]');
-                }, 7000, 'no-merc meta-team humanoid mounts dressup portrait');
+                }, 7000, source + ' humanoid mounts dressup portrait');
             })
             .then(function() { return { pass: true }; })
             .catch(function(e) { return { pass: false, detail: String(e.message || e) }; });
     }
-
-    function caseNoMercSyntheticDressup(api, host) {
-        var squad = null;
-        return Promise.resolve()
-            .then(function() {
-                host.setFixture('rich');
-                host.setKnownEnemies(window.ArenaQaKnownFixtures.all());
-                host.resetPreviewState();
-                host.open();
-                return waitPanelActive(api);
-            })
-            .then(function() { return waitBatchPreviewReady(api); })
-            .then(function() {
-                squad = ArenaPreviewAuthority.sampleSyntheticMixedSquadForTests({
-                    levelMin: 1,
-                    levelMax: 100,
-                    opponentCount: 4,
-                    isHiddenChallenge: true,
-                    requiresMixedRoster: true
-                });
-                api.assert(squad && squad.source === 'synthetic', '合成回退测试缝应产出 synthetic mixed roster');
-                assertMixedRoster(api, squad.opponents, '无佣兵合成回退');
-                assertCatalogHydratedHumanoids(api, squad, '无佣兵合成回退');
-
-                var missingGender = ArenaPreviewAuthority.weightedMercenarySampleForTests([{
-                    id: '__legacy_missing_gender__',
-                    name: 'legacy missing gender',
-                    level: 1,
-                    face: null,
-                    hair: null,
-                    equipment: {},
-                    weight: 1
-                }], 1)[0];
-                api.assertEqual(missingGender.gender, '女', '缺失 gender 必须对齐 ArenaPanelService legacy 规则回退为女');
-                api.assertEqual(missingGender.spritename, '主角-女', '缺失 gender 的主角模板必须选择女 sprite');
-                api.assertEqual(missingGender.face, '女变装-基本脸型', '缺失 gender/face 必须使用女基本脸型');
-                api.assertEqual(missingGender.portrait.actor.gender, '女', '缺失 gender 的显式 dressup actor 必须为女');
-
-                ArenaChallengeBrowser.renderOpponents(squad.opponents);
-                return api.waitFor(function() {
-                    return document.querySelector('.arena-opp-portrait.arena-portrait-merc.merc-dressup-ready[data-merc-portrait-source="dressup"]');
-                }, 7000, 'no-merc synthetic humanoid mounts dressup portrait');
-            })
-            .then(function() { return { pass: true }; })
-            .catch(function(e) { return { pass: false, detail: String(e.message || e) }; });
-    }
+    function caseNoMercMetaDressup(api, host) { return caseNoMercDressup(api, host, 'meta-team'); }
+    function caseNoMercSyntheticDressup(api, host) { return caseNoMercDressup(api, host, 'synthetic'); }
 
     // ── case: reroll-all ──
     function caseRerollAll(api, host) {
@@ -1221,7 +1150,7 @@ var ArenaHarnessQA = (function() {
                 api.assert(commitStatusText().indexOf('选择左侧合约') >= 0, '全部重抽后决策面应归空态');
                 return api.waitFor(function() {
                     return host.previewMessages.length >= before + expectedPreviewCount;
-                }, 3000, '全部重抽应重发公开卡 AS2 preview');
+                }, 3000, '全部重抽应重发所有自动卡 Host preview');
             })
             .then(function() {
                 return waitBatchPreviewReady(api);
@@ -1235,7 +1164,7 @@ var ArenaHarnessQA = (function() {
     // ════════════════════════════════════════════════════════════════════════════
 
     // ── case: grid-batch-preview ──
-    // panel open + snapshot 回包后，公开卡立即并发 AS2 preview；隐藏混编卡本地抽 roster cache。
+    // panel open + snapshot 回包后，全部自动卡立即并发 Host preview；隐藏卡仅缓存保密占位。
     // 全部 card grid 摘要脱离 loading 态（成功 cache 或失败态均不再 loading）。
     function caseGridBatchPreview(api, host) {
         return Promise.resolve()
@@ -1253,20 +1182,18 @@ var ArenaHarnessQA = (function() {
             .then(function() {
                 var cards = window.ArenaPanel.getCards();
                 var previewCount = standardPreviewMessageCount(cards);
-                api.assertEqual(host.previewMessages.length, previewCount, '应按佣兵公开卡数发出 AS2 preview');
+                api.assertEqual(host.previewMessages.length, previewCount, '全部自动卡应各发一次 Host preview');
                 // 验 cardIndex 全覆盖 — 用 set 断言去重数量
                 var seen = {};
                 for (var i = 0; i < host.previewMessages.length; i++) {
                     var idx = host.previewMessages[i].cardIndex;
                     api.assert(typeof idx === 'number' && idx >= 0 && idx < cards.length, 'preview 应带合法 cardIndex（实际: ' + idx + '）');
-                    api.assert((cards[idx].standardRole || 'merc') === 'merc', '只有佣兵公开卡应发 AS2 preview');
+                    api.assert(!cards[idx].isCustom, '每条 preview 应对应自动挑战卡');
                     seen[idx] = true;
                 }
-                api.assertEqual(Object.keys(seen).length, previewCount, 'cardIndex 应覆盖全部佣兵公开卡各一次');
-                for (var p = 0; p < 10; p++) {
-                    if ((cards[p].standardRole || 'merc') === 'merc') {
-                        api.assert(seen[p] === true, '佣兵公开卡 ' + p + ' 应发出 AS2 preview');
-                    }
+                api.assertEqual(Object.keys(seen).length, previewCount, 'cardIndex 应覆盖全部自动卡各一次');
+                for (var p = 0; p < cards.length; p++) {
+                    api.assert(seen[p] === true, '自动卡 ' + p + ' 应发出 Host preview');
                 }
             })
             .then(function() {
@@ -1327,7 +1254,7 @@ var ArenaHarnessQA = (function() {
     }
 
     // ── case: calibrated-roster-authority ──
-    // 标定组合来自同一 session snapshot；Web 只展示 canonical roster，并在 commit 时回传
+    // 标定组合来自同一 session preview；Web 只展示 canonical roster，并在 commit 时回传
     // session-scoped id。阵容、参数与顺序由 Host 反查，不能再随 enter payload 回送。
     function caseCalibratedRosterAuthority(api, host) {
         var cardIdx = -1;
@@ -1352,7 +1279,7 @@ var ArenaHarnessQA = (function() {
                 cardIdx = findPublicCardIndexByRole(cards, 'monster', 1);
                 api.assert(cardIdx >= 0, '应能找到怪物公开卡');
                 var state = window.ArenaPanel.getState();
-                var squad = state.monsterSquad[cardIdx];
+                var squad = squadForState(state, cardIdx);
                 api.assert(squad && squad.source === 'calibrated-roster', '怪物公开卡应优先采用标定组合');
                 api.assert(typeof squad.calibratedRosterId === 'string' && squad.calibratedRosterId.length > 0,
                     '标定组合应携 session-scoped id');
@@ -1362,7 +1289,7 @@ var ArenaHarnessQA = (function() {
                 api.assertEqual(squad.opponents[1].parameters.fixtureOrder, 2, '标定组合应保留次成员顺序与参数');
                 api.assertEqual(host.previewMessages.some(function(message) {
                     return message.cardIndex === cardIdx;
-                }), false, '标定怪物卡不应请求 AS2 随机 preview');
+                }), true, '标定怪物卡应通过统一 Host preview 获取冻结计划');
                 clickCard(cardIdx);
                 return api.waitFor(function() {
                     return window.ArenaPanel.getState().selectedCardIdx === cardIdx;
@@ -1382,7 +1309,7 @@ var ArenaHarnessQA = (function() {
                 var cards = window.ArenaPanel.getCards();
                 api.assertEqual(message.cardId, cards[cardIdx].id, 'enter 应绑定所选权威 cardId');
                 api.assertEqual(message.cardIndex, cardIdx, 'enter 应绑定所选 cardIndex');
-                api.assertEqual(message.calibratedRosterId, expectedRosterId, 'enter 只回传 snapshot 中的标定 id');
+                api.assertEqual(message.calibratedRosterId, expectedRosterId, 'enter 只回传 preview 中的冻结标定 id');
                 api.assert(!Object.prototype.hasOwnProperty.call(message, 'roster'), '标定 enter 不得携带 Web 重建 roster');
             })
             .then(function() { return { pass: true }; })
@@ -1394,11 +1321,29 @@ var ArenaHarnessQA = (function() {
     // 同一个 commit handler（commitSelectedChallenge）——三条路径发出的 enter payload 必须全等。
     function caseKeyboardCommit(api, host) {
         var cardIdx = 0;
+        var expectedPlans = [];
+        function rememberPlan() {
+            var plan = window.ArenaPanel.getState().previewPlans[cardIdx];
+            api.assert(plan && plan.calibratedRosterId, '提交前必须有有效计划');
+            expectedPlans.push(plan);
+        }
+        function refreshConsumed() {
+            var count = host.enterMessages.length;
+            api.assert(!window.ArenaPanel.getState().previewPlans[cardIdx], '已消费计划应立即失效');
+            api.assert(commitPrimary().disabled, '失败后不得直接再次签约');
+            fireKey(document.querySelector('#arena-grid .arena-card[data-index="' + cardIdx + '"]'), ' ');
+            api.assertEqual(host.enterMessages.length, count, '键盘不能重发失效计划');
+            document.getElementById('arena-roll-one').click();
+            return waitCommitEnabled(api);
+        }
         function lastEnterPayload() {
             var msg = host.enterMessages[host.enterMessages.length - 1];
+            var expected = expectedPlans.pop();
+            api.assertEqual(msg.calibratedRosterId, expected.calibratedRosterId, '必须提交可见的预览身份');
+            api.assertEqual(msg.generation, expected.generation, '必须提交可见的预览世代');
             return msg ? JSON.stringify({
                 cmd: msg.cmd, cardId: msg.cardId, cardIndex: msg.cardIndex, difficulty: msg.difficulty,
-                roster: msg.roster || null, mode: msg.mode || null
+                mode: msg.mode || null
             }) : '';
         }
         function fireKey(el, key) {
@@ -1464,6 +1409,7 @@ var ArenaHarnessQA = (function() {
             .then(function() {
                 // 已选中卡 Enter → commit #1（注入失败让 panel 保持打开，可继续比较后续路径）
                 host.nextEnterError = '模拟键盘提交失败 #1';
+                rememberPlan();
                 var cardEl = document.querySelector('#arena-grid .arena-card[data-index="' + cardIdx + '"]');
                 fireKey(cardEl, 'Enter');
                 return api.waitFor(function() {
@@ -1479,9 +1425,11 @@ var ArenaHarnessQA = (function() {
                         && text && text.textContent.indexOf('#1') >= 0;
                 }, 2000, 'commit #1 失败回包已处理');
             })
+            .then(refreshConsumed)
             .then(function() {
                 // 已选中卡 Space → commit #2（同一 handler 第二快捷键别名）
                 host.nextEnterError = '模拟键盘提交失败 #2';
+                rememberPlan();
                 var cardEl = document.querySelector('#arena-grid .arena-card[data-index="' + cardIdx + '"]');
                 fireKey(cardEl, ' ');
                 return api.waitFor(function() {
@@ -1496,6 +1444,7 @@ var ArenaHarnessQA = (function() {
                         && text && text.textContent.indexOf('#2') >= 0;
                 }, 2000, 'commit #2 失败回包已处理');
             })
+            .then(refreshConsumed)
             .then(function() {
                 // 含押金合约双击不自动入场（需明确提交），防止误触扣费
                 var cardEl = document.querySelector('#arena-grid .arena-card[data-index="' + cardIdx + '"]');
@@ -1503,6 +1452,7 @@ var ArenaHarnessQA = (function() {
                 api.assertEqual(host.enterMessages.length, 2, '含押金合约双击不应绕过提交直接发 enter');
                 // 右栏 CommitBar 主 CTA → commit #3（成功，panel 关闭）
                 return waitCommitEnabled(api).then(function() {
+                    rememberPlan();
                     commitPrimary().click();
                     return api.waitFor(function() {
                         return host.enterMessages.length === 3;
@@ -1510,6 +1460,11 @@ var ArenaHarnessQA = (function() {
                 });
             })
             .then(function() {
+                for (var p = 1; p < 3; p++) {
+                    api.assert(expectedPlans[p].generation > expectedPlans[p-1].generation
+                        && expectedPlans[p].calibratedRosterId !== expectedPlans[p-1].calibratedRosterId,
+                        '失败后应获取新一代计划');
+                }
                 var p0 = lastEnterPayload();
                 host.enterMessages.pop();
                 var p1 = lastEnterPayload();
@@ -1632,7 +1587,7 @@ var ArenaHarnessQA = (function() {
                 host.resetPreviewState();
                 // 自注入单卡 preview 失败（历史：并发时代靠 reroll-all 用例遗留的注入交叉感染，
                 // 串行化后必须自己注入；断言未动）
-                for (var fp = 0; fp < 10; fp++) host.failNextPreviewForCard(fp, 'stock_insufficient');
+                host.failNextPreviewForCard(0, 'stock_insufficient');
                 host.open();
                 return api.waitFor(function() {
                     return Panels.getActive && Panels.getActive() === 'arena';
@@ -1665,7 +1620,7 @@ var ArenaHarnessQA = (function() {
                 return waitCommitDisabled(api, '可用对手不足');
             })
             .then(function() {
-                // 其他本地 roster 卡选中 → CommitBar 正常可用（不受失败卡影响）
+                // 其他已完成计划卡选中 → CommitBar 正常可用（不受失败卡影响）
                 clickCard(okIdx);
                 return waitCommitEnabled(api);
             })
@@ -2874,7 +2829,7 @@ var ArenaHarnessQA = (function() {
 
     // ── case: fallen-mode-cards ──
     // 全量已知 → 堕落 tab 渲染；14 张势力卡的精确集合/排序/字段派生钉死现行公式；
-    // FALLEN_MIN_UNITS=3 滤掉单例势力；通缉犯/大学特殊单位单波唯一；预览全程本地采样（零 AS2 preview）。
+    // FALLEN_MIN_UNITS=3 滤掉单例势力；通缉犯/大学特殊单位单波唯一；预览全部通过 Host 冻结计划预览。
     function caseFallenModeCards(api, host) {
         // buildFallenCards 派生结果（clean rosters + FALLEN_BAND_WINDOW=15）：按 (levelMin,levelMax) 升序
         var EXPECTED = [
@@ -2903,7 +2858,7 @@ var ArenaHarnessQA = (function() {
                 api.assert(!!document.querySelector('.arena-mode-tab[data-mode="standard"]'), '标准 tab 应保留');
                 api.assert(!!document.querySelector('.arena-mode-tab[data-mode="custom"]'), '定制赛 tab 应保留');
                 api.assertEqual(document.querySelectorAll('.arena-mode-tab').length, 4, '全量已知时应渲染 4 个模式 tab');
-                // 标准模式 batch 已发过 AS2 preview；清零后切堕落，验堕落 batch 零 AS2 往返
+                // 标准模式 batch 已完成；清零后验证每张堕落卡的 Host 请求
                 return waitBatchPreviewReady(api);
             })
             .then(function() {
@@ -2950,7 +2905,7 @@ var ArenaHarnessQA = (function() {
                 api.assert(wantedIdx >= 0, '应包含通缉犯卡');
                 api.assertEqual(cards[wantedIdx].opponentCount, 3, '通缉犯对手数应受 3 名特殊单位上限钳制为 3');
                 api.assertEqual(cards[wantedIdx].expr, '#0@45-60%3', '通缉犯合成 expr 应反映上限 3');
-                var wantedOpps = state.monsterSquad[wantedIdx] && state.monsterSquad[wantedIdx].opponents || [];
+                var wantedOpps = squadForState(state, wantedIdx).opponents;
                 api.assertEqual(wantedOpps.length, 3, '通缉犯预览小队应为 3 人');
                 var wantedSprites = {};
                 for (var wi = 0; wi < wantedOpps.length; wi++) {
@@ -2962,7 +2917,7 @@ var ArenaHarnessQA = (function() {
                 api.assert(uniIdx >= 0, '应包含大学卡');
                 api.assertEqual(cards[uniIdx].opponentCount, 4, '大学对手数应为 4');
                 api.assertEqual(cards[uniIdx].expr, '#0@16-30%4', '大学合成 expr');
-                var uniOpps = state.monsterSquad[uniIdx] && state.monsterSquad[uniIdx].opponents || [];
+                var uniOpps = squadForState(state, uniIdx).opponents;
                 api.assertEqual(uniOpps.length, 4, '大学预览小队应为 4 人');
                 var uniSpCounts = {};
                 for (var ui = 0; ui < uniOpps.length; ui++) {
@@ -2982,7 +2937,7 @@ var ArenaHarnessQA = (function() {
                 api.assertEqual(c.reward, 220000, '摇滚公园奖金派生');
                 api.assertEqual(c.expr, '#0@40-55%5', '摇滚公园合成 expr（仅为过 AS2 非空校验）');
                 api.assertEqual(c.unitCount, 18, '摇滚公园已知单位数');
-                api.assertEqual(host.previewMessages.length, 0, '堕落卡预览应为本地采样，全程零 AS2 preview');
+                api.assertEqual(host.previewMessages.length, cards.length, '每张堕落卡应获取一份 Host 冻结计划');
                 // 卡面 DOM：建卡即紫罗兰怪物卡 + 势力名 rank + 麾下阵容 cap + 押金/奖金渲染
                 var el = document.querySelector('.arena-card[data-index="' + rockIdx + '"]');
                 api.assert(el.classList.contains('arena-card-monster'), '堕落卡应建卡即上 arena-card-monster（紫罗兰）');
@@ -2995,7 +2950,7 @@ var ArenaHarnessQA = (function() {
                 api.assert(el.querySelector('.arena-prize-deposit').textContent.indexOf('88,000') >= 0, '卡面应渲染押金 88,000');
                 var sum = document.getElementById('arena-opp-summary-' + rockIdx);
                 api.assert(sum.textContent.indexOf('实体×5') >= 0, 'grid 摘要应为 roster 实体格式（实际: ' + sum.textContent + '）');
-                // P2：本地采样 cache 落盘后，选中该卡 → 右栏 CommitBar 可用
+                // P2：Host 计划 cache 落盘后，选中该卡 → 右栏 CommitBar 可用
                 clickCard(rockIdx);
                 return waitCommitEnabled(api);
             })
@@ -3004,8 +2959,8 @@ var ArenaHarnessQA = (function() {
     }
 
     // ── case: fallen-detail-commit ──
-    // 选中摇滚公园卡 → 右栏 preview：标题/meta/怪物行渲染；换一批 = 本地重抽（零 AS2 preview）；
-    // commit 走 roster 下发（现行实现堕落入场不带 mode 字段，AS2 按 roster 有无分流——钉现状）。
+    // 选中摇滚公园卡 → 右栏 preview：标题/meta/怪物行渲染；换一批 = 获取新 generation 的 Host 计划；
+    // commit 只回传冻结 ID 与 generation，不下发 roster。
     function caseFallenDetailCommit(api, host) {
         var cardIdx = -1;
         return Promise.resolve()
@@ -3071,14 +3026,14 @@ var ArenaHarnessQA = (function() {
                 }
             })
             .then(function() {
-                // 换一批（右栏决策头）：堕落卡本地重抽，不产生 AS2 preview 往返
+                // 换一批（右栏决策头）：堕落卡请求新的冻结计划
                 var beforePreviews = host.previewMessages.length;
                 document.getElementById('arena-roll-one').click();
                 return api.waitFor(function() {
                     var btn = commitPrimary();
                     return btn && !btn.disabled && document.querySelectorAll('.arena-opp-row-monster').length === 5;
                 }, 2000, '换一批后右栏重渲').then(function() {
-                    api.assertEqual(host.previewMessages.length, beforePreviews, '堕落卡换一批应为本地重抽，零 AS2 preview');
+                    api.assertEqual(host.previewMessages.length, beforePreviews + 1, '堕落卡换一批应请求新的 Host 冻结计划');
                     api.assertEqual(window.ArenaPanel.getState().previewOpponents.length, 5, '换一批后 previewOpponents 应为新小队');
                 });
             })
@@ -3096,17 +3051,14 @@ var ArenaHarnessQA = (function() {
                 api.assert(msg.expr === undefined && msg.deposit === undefined && msg.reward === undefined,
                     '堕落 Web enter 不得携带 expr/deposit/reward');
                 api.assertEqual(msg.difficulty, '', 'harness 直开 difficulty 为空串');
-                // 现行实现：堕落入场靠 roster 下发，不设 mode/faction/pool 字段（钉现状，非理想协议设计）
+                // 统一身份协议：堕落入场不注入 mode/faction/pool/roster
                 api.assert(msg.mode === undefined, '堕落 enter 现行不携带 mode 字段');
                 api.assert(msg.faction === undefined, '堕落 enter 现行不携带 faction 字段');
                 api.assert(msg.pool === undefined, '堕落 enter 现行不携带 pool 字段');
-                api.assert(msg.roster && msg.roster.length === 5, '堕落 enter 应携带 5 条采样 roster');
-                for (var i = 0; i < msg.roster.length; i++) {
-                    var entry = msg.roster[i];
-                    api.assert(entry.mercId === undefined && entry.kind === undefined, '堕落 roster 条目应为怪物 type 条目');
-                    api.assert(/^兵种/.test(String(entry.type || '')), 'roster 条目应携带兵种 type（实际: ' + entry.type + '）');
-                    api.assert(entry.level >= 40 && entry.level <= 55, 'roster 条目等级应钳进挑战带 [40,55]（实际: ' + entry.level + '）');
-                }
+                var plan = window.ArenaPanel.getState().previewPlans[cardIdx];
+                api.assertEqual(msg.calibratedRosterId, plan.calibratedRosterId, '堕落 enter 应只携带同一冻结 ID');
+                api.assertEqual(msg.generation, plan.generation, '堕落 enter 应绑定同一预览世代');
+                api.assert(msg.roster === undefined, '堕落 enter 不得携带客户端 roster');
                 api.assert(msg.formation === undefined, '堕落模式 enter 不得携带 formation');
                 // 成功回包 closePanel:true → requestClose({dismissReturnStack:true})
                 return api.waitFor(function() {
@@ -3189,7 +3141,7 @@ var ArenaHarnessQA = (function() {
                 return waitModeTab(api, 'escalation');
             })
             .then(function() {
-                // 标准模式 batch 的 AS2 preview 先清零，切爬升后验零 AS2 往返
+                // 标准模式 batch 先清零，切爬升后验证统一 Host preview
                 return waitBatchPreviewReady(api);
             })
             .then(function() {
@@ -3201,8 +3153,8 @@ var ArenaHarnessQA = (function() {
             })
             .then(function() {
                 return api.waitFor(function() {
-                    return document.querySelector('#arena-grid .arena-card-portrait-item[data-portrait-ref]');
-                }, 3000, '爬升模式卡面头像挂载');
+                    return document.querySelector('#arena-grid .arena-card-portrait') && window.ArenaPanel.getState().previewPendingCount === 0;
+                }, 3000, '爬升规则计划就绪');
             })
             .then(function() {
                 var cards = window.ArenaPanel.getCards();
@@ -3234,23 +3186,18 @@ var ArenaHarnessQA = (function() {
                 api.assertEqual(rock.expr, '#0@40-55%5', '摇滚公园合成 expr');
                 // 波数档：coalition=15（wavesForScale 按手标 scale）
                 api.assertEqual(cards[findCardIndexByFaction(cards, '天网')].maxWaves, 15, '天网（coalition）波数上限应为 15');
-                api.assertEqual(host.previewMessages.length, 0, '爬升卡预览同为本地采样，零 AS2 preview');
-                // 卡片头像逐个异步挂载；等待任意一张就绪不能证明当前断言目标（摇滚公园）已完成。
-                return api.waitFor(function() {
-                    return document.querySelector('.arena-card[data-index="' + cardIdx + '"] .arena-card-portrait-item.entity-portrait-art[data-portrait-source]');
-                }, 3000, '摇滚公园爬升卡接入怪物身份头像并保留 fail-soft 来源');
-            })
-            .then(function() {
+                api.assertEqual(host.previewMessages.length, cards.length, '爬升卡各应申请同一协议的冻结入场计划');
+                var plan = squadForState(window.ArenaPanel.getState(), cardIdx);
+                api.assertEqual(JSON.stringify(plan.opponents), '[{"escalation":true}]', '爬升计划不得伪造未生成的首波成员');
+                api.assert(document.querySelector('.arena-card[data-index="' + cardIdx + '"] .arena-card-portrait').textContent.indexOf('↗') >= 0,
+                    '爬升卡应以逐波标识替代伪造的首波肖像');
                 clickCard(cardIdx);
-                return api.waitFor(function() {
-                    var btn = commitPrimary();
-                    return btn && !btn.disabled && document.querySelectorAll('.arena-opp-row-monster').length === 5;
-                }, 2000, '摇滚公园爬升右栏 preview 渲染完成');
+                return waitCommitEnabled(api);
             })
             .then(function() {
-                return api.waitFor(function() {
-                    return document.querySelector('.arena-opp-row-monster .arena-opp-portrait.entity-portrait-art[data-portrait-source]');
-                }, 3000, '爬升模式右栏怪物头像');
+                api.assertEqual(document.querySelectorAll('.arena-opp-row-monster').length, 0, '爬升预览不应渲染未生成的成员行');
+                api.assert(document.getElementById('arena-opponents').textContent.indexOf('逐波') >= 0,
+                    '爬升右栏应解释逐波生成规则');
             })
             .then(function() {
                 api.assertEqual(document.getElementById('arena-detail-title').textContent, '摇滚公园 · 爬升挑战（最高 10 波）', '爬升卡右栏标题');
@@ -3273,6 +3220,9 @@ var ArenaHarnessQA = (function() {
                     && msg.maxWaves === undefined && msg.deposit === undefined && msg.reward === undefined,
                     '爬升 pool/波数/经济必须全部由 Host 注入，Web payload 不得出现');
                 api.assert(msg.roster === undefined, '爬升 Web enter 不下发 roster 快照');
+                var plan = window.ArenaPanel.getState().previewPlans[cardIdx];
+                api.assertEqual(msg.calibratedRosterId, plan.calibratedRosterId, '爬升入场必须带同一冻结计划 ID');
+                api.assertEqual(msg.generation, plan.generation, '爬升入场必须带同一预览世代');
                 api.assert(msg.formation === undefined, '爬升模式 enter 不得携带 formation');
                 return api.waitFor(function() {
                     return !Panels.getActive || Panels.getActive() !== 'arena';
@@ -3321,20 +3271,20 @@ var ArenaHarnessQA = (function() {
                 var state = window.ArenaPanel.getState();
                 api.assertEqual(cards.length, 12, '标准模式仍应出 10 公开 + 2 隐藏卡');
                 for (var i = 0; i < 10; i++) {
-                    api.assertEqual(state.cardKind[i], 'merc', '全未知时公开卡 ' + i + ' 应回退 merc（decideStandardRosterSquad 恒 null）');
+                    api.assertEqual(state.cardKind[i], 'merc', '全未知时公开卡 ' + i + ' 应显示 Host native fallback');
                 }
-                api.assertEqual(host.previewMessages.length, 10, '全未知时 10 张公开卡全部走 AS2 preview');
-                // 隐藏警报卡：混编采样要求 _knownEnemyCount>0 → 失败态「混编情报不足」
+                api.assertEqual(host.previewMessages.length, 12, '全未知时全部 12 张卡仍通过 Host 申请计划');
+                // 隐藏警报卡：Host 拒绝合法候选为空，Web 显示可操作诊断
                 api.assertEqual(state.previewErrorCount, 2, '两张隐藏卡应进 preview 失败态');
                 for (var h = 10; h < 12; h++) {
                     var sum = document.getElementById('arena-opp-summary-' + h);
-                    api.assert(sum.textContent.indexOf('混编情报不足') >= 0, '隐藏卡 ' + h + ' 摘要应显示混编情报不足');
+                    api.assert(sum.textContent.indexOf('当前没有已解锁的可用阵容') >= 0, '隐藏卡 ' + h + ' 应显示合法候选为空的可操作诊断');
                 }
             })
             .then(function() {
                 // 选中失败隐藏卡 → CommitBar 禁用并给出 error 原因
                 clickCard(10);
-                return waitCommitDisabled(api, '混编情报不足');
+                return waitCommitDisabled(api, '当前没有已解锁的可用阵容');
             })
             .then(function() {
                 // 标准公开卡在富裕状态下选中 → CommitBar 可用
@@ -3355,7 +3305,7 @@ var ArenaHarnessQA = (function() {
                     '僵尸,堕落城',
                     '堕落模式默认解锁应精确为僵尸与堕落城'
                 );
-                api.assertEqual(host.previewMessages.length, 10, '切到堕落模式默认解锁卡不得新增 AS2 preview');
+                api.assertEqual(host.previewMessages.length, 14, '默认解锁的两张堕落卡各应新增一次 Host preview');
                 clickCard(0);
                 return waitCommitEnabled(api);
             })
@@ -3414,7 +3364,10 @@ var ArenaHarnessQA = (function() {
                 api.assert(Panels.getActive && Panels.getActive() === 'arena', 'enter 失败不应关闭 panel');
                 var closes = host.sentMessages.filter(function(m) { return m && m.cmd === 'close'; });
                 api.assertEqual(closes.length, 0, 'enter 失败不应发送 close');
-                // busy 解除 → CommitBar 恢复可用（preview cache 仍在、选中保持）
+                api.assert(commitPrimary().disabled, '已失效计划不可再次提交');
+                api.assert(!window.ArenaPanel.getState().previewPlans[0], '失败不得保留旧计划');
+                api.assertEqual(host.enterMessages.length, 1, '失败不得自动重发');
+                document.getElementById('arena-roll-one').click();
                 return waitCommitEnabled(api);
             })
             .then(function() { return { pass: true }; })
@@ -3604,7 +3557,10 @@ var ArenaHarnessQA = (function() {
                 api.assert(idx >= 0, '应找到军阀势力爬升卡');
                 clickCard(idx);
                 return api.waitFor(function() {
-                    return document.querySelectorAll('.arena-opp-row-monster').length === cards[idx].opponentCount;
+                    var briefing = document.querySelector('#arena-opponents .arena-hidden-briefing');
+                    return briefing && briefing.textContent.indexOf('逐波迎战') >= 0
+                        && briefing.textContent.indexOf('×' + cards[idx].opponentCount) >= 0
+                        && !document.querySelector('#arena-opponents .arena-opp-row-monster');
                 }, 2000, '军阀势力右栏 preview 渲染');
             })
             .then(function() {
@@ -3790,10 +3746,8 @@ var ArenaHarnessQA = (function() {
             .then(function() {
                 var stageText = document.getElementById('arena-formation-stage').textContent || '';
                 api.assert(stageText.indexOf('保密') >= 0, '机密舞台应明示配置保密');
-                var squad = window.ArenaPanel.getState().monsterSquad[window.ArenaPanel.getState().selectedCardIdx];
-                if (squad && squad.opponents && squad.opponents[0] && squad.opponents[0].name) {
-                    api.assert(stageText.indexOf(squad.opponents[0].name) < 0, '机密舞台不得泄露真实对手姓名');
-                }
+                var hiddenState = window.ArenaPanel.getState();
+                assertHiddenProjection(api, hiddenState, hiddenState.selectedCardIdx, '机密舞台');
                 // 切到堕落模式与爬升模式：分页栏与舞台必须隐藏，直接显示详情列表
                 return switchToMode(api, 'fallen');
             })

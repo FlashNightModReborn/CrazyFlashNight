@@ -521,6 +521,10 @@ direct 有现成夹具时顺带目视，存盘/重启回读与数值对账尽量
 - `node tools/test-arena-portrait-coverage.js`
 - `node tools/test-arena-meta-portraits.js`
 - `node tools/test-arena-combat-eligibility.js`（#160：自动池排除 NPC 保护、同素材解锁隔离、原始剧情组合保留、标准整队/混编/人形回退与正常三姐妹）
+- `node tools/test-arena-authority-contract.js`（#520：仓库锁定 .NET SDK，直接链接真实 Catalog/Planner/ArenaTask/PanelBridge；固定种子四组解锁集、真实 preview→enter 构造、12/13/24/32、会话/未知写/经济与覆写负控；`--dotnet <host>` 可指定 SDK host）
+- `node tools/test-arena-plan-projection.js`（真实 Web 生产函数：冻结 ID、24 体保序、世代/旧卡隔离、双提交、未知回包和隐藏保密）
+- `node tools/workbench-live-e2e/arena-reserves.js --open <候选绝对路径>` 仅从本树 `saves/cf7_agent_cfn520_template.json` 的 99 级测试档创建新隔离槽。仅隔离 Agent Harness 接受 `rank10-reserves-v1`，用固定随机序列走全批请求，选中段位 10 后交给人验。加入过的测试槽不能复用为模板。普通窗口、正式运行包和 Web 均不能指定随机种子。详见 [竞技场原生验收](../docs/reports/CFN-520/NATIVE_HANDOFF.md)。
+- `node tools/test-arena-roster-source.js`（直接执行真实补刷函数的声明擦除投影：12/13/24/32、12/6、失败不吞条目、有界暂停；明确不是 AVM1 证据，仍须原生 suite）
 - `node tools/audit-arena-portrait-coverage.js --check`
 - `node tools/derive-arena-meta-teams.js --check`
 - `node tools/derive-arena-factions.js --check`
@@ -536,9 +540,9 @@ direct 有现成夹具时顺带目视，存盘/重启回读与数值对账尽量
 - `node --check` 语法门（精确文件清单，模块目录增删文件时同步本清单）：`node --check launcher/web/modules/arena-panel.js launcher/web/modules/arena/arena-core.js launcher/web/modules/arena/arena-shell.js launcher/web/modules/arena/arena-challenge-browser.js launcher/web/modules/arena/arena-preview-authority.js launcher/web/modules/arena/arena-custom-editor.js launcher/web/modules/arena/arena-result.js launcher/web/modules/arena-custom-parameters.js launcher/web/modules/arena-custom-undo.js launcher/web/modules/arena-custom-polling.js launcher/web/modules/arena-custom-param-editor.js launcher/web/modules/arena-custom-result-view.js launcher/web/modules/arena-custom-match-code.js launcher/web/modules/arena-custom-presets.js launcher/web/modules/arena-unit-catalog.js launcher/web/modules/arena-unit-param-presets.js launcher/web/modules/arena/dev/qa-suite.js tools/derive-arena-meta-teams.js tools/derive-arena-factions.js tools/derive-arena-unit-catalog.js tools/derive-arena-unit-param-presets.js tools/derive-arena-custom-presets.js`
 
 视改动追加：触及标准竞技场卡片行为时追加 `--case panel-open`、`--case grid-batch-preview`、`--case calibrated-roster-authority`、`--case keyboard-commit`、`--case reroll-all`、`--case hidden-mixed-enter`、`--case standard-mixed-card`、`--case no-merc-meta-dressup`、`--case no-merc-synthetic-dressup`；
-改 C# `ArenaTask` / `ArenaAuthorityCatalog` / `ArenaCalibrationTask` 时先跑 authority focused tests，再跑 `launcher/tests/run_tests.ps1`；改 AS2 `arenaSnapshot/arenaEnter` 或经济公式时运行 `scripts/run-arena-authority-tests.ps1 -TimeoutSeconds 240`（机器钉死 13/13）取得 fresh trace/output/compiler/32K 证据，发布时再精确 publish asLoader。
+改 C# `ArenaTask` / `ArenaAuthorityCatalog` / `ArenaAutomaticRosterPlanner` / `ArenaCalibrationTask` 时先跑 authority focused tests，再跑 `launcher/tests/run_tests.ps1`（含 Web 冻结计划前置门）；改 AS2 `arenaSnapshot/arenaEnter` 或经济公式时运行 `scripts/run-arena-authority-tests.ps1 -TimeoutSeconds 240`，机器钉死值以 runner 为准：现役 `ArenaPanelAuthorityTest` 25 项，#520 候选新增 `ArenaRuntimePlanTest` 70 项。取得 fresh trace/output/compiler/32K 证据后，独立精确 publish asLoader 三包；云端未运行过的原生断言不能写为已通过。
 真实验收先跑 `node tools/workbench-live-e2e/arena-live-e2e.self-test.js`，再运行 `node tools/workbench-live-e2e/arena-live-e2e.js --candidate-root <candidate> --allow-read-only-live-seed`：必须从真实 WebView2 以 `isTrusted=true` 的 candidate-page 输入选择/确认，Web payload 无经济字段，Host 注入与 AS2 接受值一致，关闭重开后旧 session cardId 在到达 Flash 前被拒绝；
-标准页 DOM 允许同时呈现 10 张 `mode=standard` 卡与 2 张隐藏挑战卡，实跑器只以 10 张标准卡的顺序/身份对齐标准权威子集，不能把合法隐藏卡误判为超额；该输入不冒充物理鼠标，报告固定 `physicalInputAttestation=false`。Arena P5 权威真机门的完整合同见 [持久写与恢复](#save) 的受控进档段。
+标准页 DOM 允许同时呈现 10 张 `mode=standard` 卡与 2 张隐藏挑战卡，实跑器只以 10 张标准卡的顺序/身份对齐标准权威子集，不能把合法隐藏卡误判为超额；`--scenario merc|monster|mixed|calibrated|uncalibrated|hidden` 按实际成功冻结计划选卡，`--rank` / `--expected-total` 限定目标，不通过反复随机点击碰运气。该输入不冒充物理鼠标，报告固定 `physicalInputAttestation=false`。Arena P5 权威真机门的完整合同见 [持久写与恢复](#save) 的受控进档段。#520 的云端实跑、基线门禁阻塞和唯一原生接手清单见 [CFN-520 原生交接](../docs/reports/CFN-520/NATIVE_HANDOFF.md)。
 
 <a id="suite-warlord"></a>
 ### 军阀（战棋）

@@ -17,7 +17,6 @@ const {
 } = require("./common");
 const { connectExactTarget, evaluateByValue, snapshotOwnedEvaluations } = require("./cdp-client");
 const { attestLoopbackCdpEndpoint } = require("../lib/runtime-guard");
-const ProductionClosure = require("./production-closure");
 
 const OVERLAY_URL = "https://overlay.local/overlay.html";
 const MAX_EVENT_BYTES = 8 * 1024 * 1024;
@@ -592,6 +591,9 @@ async function attachPassiveObserver(options) {
       "KShop visible state");
     },
     async captureProductionClosure(productionClosure, productionBinding, lifecycle) {
+      // Only KShop requests a KShop production capture. Keep every closure
+      // check on that path without loading shop inventory for Arena observers.
+      const ProductionClosure = require("./production-closure");
       if (!detached) {
         fail("loaded_production_not_terminal", "production_closure",
           "production closure may be captured only after the observer detach evaluation");

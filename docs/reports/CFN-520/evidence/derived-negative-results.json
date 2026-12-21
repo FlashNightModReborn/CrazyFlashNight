@@ -1,0 +1,50 @@
+{
+  "generator": "tools/derive-arena-meta-teams.js",
+  "generatorSha256": "46bafdb01ce72944866724167c3f82bd9f45574aa87b5d64a12ff01c7e54bc6c",
+  "cases": [
+    {
+      "case": "derived-clean",
+      "exitCode": 0,
+      "passed": true,
+      "elapsedSeconds": 0.693,
+      "expected": "success"
+    },
+    {
+      "case": "derived-source-drift",
+      "exitCode": 1,
+      "passed": true,
+      "elapsedSeconds": 0.79,
+      "expected": "\u751f\u6210\u7269\u5df2\u8fc7\u671f: data/arena/meta_teams.json"
+    },
+    {
+      "case": "derived-web-delivery-drift",
+      "exitCode": 1,
+      "passed": true,
+      "elapsedSeconds": 0.484,
+      "expected": "\u751f\u6210\u7269\u5df2\u8fc7\u671f: launcher/web/modules/arena-meta-rosters.js"
+    },
+    {
+      "case": "derived-host-delivery-drift",
+      "exitCode": 1,
+      "passed": true,
+      "elapsedSeconds": 0.357,
+      "expected": "\u751f\u6210\u7269\u5df2\u8fc7\u671f: data/arena/meta_teams.json"
+    },
+    {
+      "case": "derived-missing-web-delivery",
+      "exitCode": 1,
+      "passed": true,
+      "elapsedSeconds": 0.548,
+      "expected": "\u7f3a\u5c11\u751f\u6210\u7269: launcher/web/modules/arena-meta-rosters.js"
+    },
+    {
+      "case": "derived-restored",
+      "exitCode": 0,
+      "passed": true,
+      "elapsedSeconds": 0.425,
+      "expected": "success"
+    }
+  ],
+  "passed": true,
+  "boundary": "Actual release-policy derivation gate. No native binary/package publication asserted."
+}

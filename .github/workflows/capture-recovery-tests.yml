@@ -52,6 +52,11 @@ jobs:
             /tools/*.js
             /tools/*.ps1
             /tools/*.py
+            /tools/fire-cadence/syntax-check.js
+            /tools/workbench-live-e2e/arena-plan-selection.self-test.js
+            /tools/workbench-live-e2e/arena/cdp-input-channel.js
+            /tools/workbench-live-e2e/kshop/common.js
+            /tools/workbench-live-e2e/lib/evidence-artifact.js
             /tools/audio-v2/
             /tools/lib/
             /tools/cf7-balance-tool/

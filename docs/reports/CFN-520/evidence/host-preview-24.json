@@ -1,0 +1,503 @@
+{
+  "seed": 127,
+  "preview": {
+    "success": true,
+    "calibratedRosterId": "c3948e85d12d4a3193df8c6f3d506585:calibrated:arena-9:1",
+    "generation": 1,
+    "kind": "monster",
+    "opponents": [
+      {
+        "type": "兵种191",
+        "name": "远古方舟无人机",
+        "spritename": "敌人-方舟无人机",
+        "gender": "",
+        "level": 60,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "sourceGroupId": "坠毁战舰/坠毁的飞船推进舱.xml#0.0@1",
+        "sourceGroupName": "坠毁的飞船推进舱",
+        "sourceGroupMemberIndex": 5,
+        "sourceGroupMemberTotal": 5,
+        "sourceFaction": "天网"
+      },
+      {
+        "type": "兵种192",
+        "name": "远古渗透者",
+        "spritename": "敌人-渗透者",
+        "gender": "",
+        "level": 60,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "sourceGroupId": "坠毁战舰/坠毁的飞船推进舱.xml#0.0@1",
+        "sourceGroupName": "坠毁的飞船推进舱",
+        "sourceGroupMemberIndex": 4,
+        "sourceGroupMemberTotal": 5,
+        "sourceFaction": "天网"
+      },
+      {
+        "type": "兵种177",
+        "name": "终结者T600·战术巴雷特",
+        "spritename": "敌人-终结者T600纯钢骨",
+        "gender": "",
+        "level": 60,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "sourceGroupId": "坠毁战舰/坠毁的飞船推进舱.xml#0.0@1",
+        "sourceGroupName": "坠毁的飞船推进舱",
+        "sourceGroupMemberIndex": 1,
+        "sourceGroupMemberTotal": 5,
+        "sourceFaction": "天网"
+      },
+      {
+        "type": "兵种177",
+        "name": "终结者T600·战术巴雷特",
+        "spritename": "敌人-终结者T600纯钢骨",
+        "gender": "",
+        "level": 60,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "sourceGroupId": "坠毁战舰/坠毁的飞船推进舱.xml#0.0@1",
+        "sourceGroupName": "坠毁的飞船推进舱",
+        "sourceGroupMemberIndex": 3,
+        "sourceGroupMemberTotal": 5,
+        "sourceFaction": "天网"
+      },
+      {
+        "type": "兵种177",
+        "name": "终结者T600·战术巴雷特",
+        "spritename": "敌人-终结者T600纯钢骨",
+        "gender": "",
+        "level": 60,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "sourceGroupId": "坠毁战舰/坠毁的飞船推进舱.xml#0.0@1",
+        "sourceGroupName": "坠毁的飞船推进舱",
+        "sourceGroupMemberIndex": 2,
+        "sourceGroupMemberTotal": 5,
+        "sourceFaction": "天网"
+      },
+      {
+        "type": "兵种173",
+        "name": "终结者T600·极品巨兽",
+        "spritename": "敌人-终结者T600纯钢骨",
+        "gender": "",
+        "level": 60,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "sourceGroupId": "诺亚前线基地深处第二层/终结者占领的指挥部大厅.xml#7.0@2",
+        "sourceGroupName": "终结者占领的指挥部大厅",
+        "sourceGroupMemberIndex": 4,
+        "sourceGroupMemberTotal": 6,
+        "sourceFaction": "天网"
+      },
+      {
+        "type": "兵种75",
+        "name": "尸母",
+        "spritename": "敌人-普通尸母",
+        "gender": "",
+        "level": 60,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "sourceGroupId": "诺亚前线基地深处第二层/终结者占领的指挥部大厅.xml#7.0@2",
+        "sourceGroupName": "终结者占领的指挥部大厅",
+        "sourceGroupMemberIndex": 5,
+        "sourceGroupMemberTotal": 6,
+        "sourceFaction": "天网"
+      },
+      {
+        "type": "兵种70",
+        "name": "重型改造僵尸",
+        "spritename": "敌人-重型改造僵尸",
+        "gender": "",
+        "level": 60,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "sourceGroupId": "诺亚前线基地深处第二层/终结者占领的指挥部大厅.xml#7.0@2",
+        "sourceGroupName": "终结者占领的指挥部大厅",
+        "sourceGroupMemberIndex": 6,
+        "sourceGroupMemberTotal": 6,
+        "sourceFaction": "天网"
+      },
+      {
+        "type": "兵种175",
+        "name": "终结者T600·量子能量枪",
+        "spritename": "敌人-终结者T600纯钢骨",
+        "gender": "",
+        "level": 60,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "sourceGroupId": "诺亚前线基地深处第二层/终结者占领的指挥部大厅.xml#7.0@2",
+        "sourceGroupName": "终结者占领的指挥部大厅",
+        "sourceGroupMemberIndex": 2,
+        "sourceGroupMemberTotal": 6,
+        "sourceFaction": "天网"
+      },
+      {
+        "type": "兵种173",
+        "name": "终结者T600·极品巨兽",
+        "spritename": "敌人-终结者T600纯钢骨",
+        "gender": "",
+        "level": 60,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "sourceGroupId": "诺亚前线基地深处第二层/终结者占领的指挥部大厅.xml#7.0@2",
+        "sourceGroupName": "终结者占领的指挥部大厅",
+        "sourceGroupMemberIndex": 3,
+        "sourceGroupMemberTotal": 6,
+        "sourceFaction": "天网"
+      },
+      {
+        "type": "兵种175",
+        "name": "终结者T600·量子能量枪",
+        "spritename": "敌人-终结者T600纯钢骨",
+        "gender": "",
+        "level": 60,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "sourceGroupId": "诺亚前线基地深处第二层/终结者占领的指挥部大厅.xml#7.0@2",
+        "sourceGroupName": "终结者占领的指挥部大厅",
+        "sourceGroupMemberIndex": 1,
+        "sourceGroupMemberTotal": 6,
+        "sourceFaction": "天网"
+      },
+      {
+        "type": "兵种326",
+        "name": "火炮兵眷属",
+        "spritename": "敌人-凤凰眷属火炮兵",
+        "gender": "",
+        "level": 60,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "parameters": {
+          "待机": 260000
+        },
+        "sourceGroupId": "副本任务/菲尼克斯Lv10.xml#0.0@3",
+        "sourceGroupName": "菲尼克斯Lv10",
+        "sourceGroupMemberIndex": 6,
+        "sourceGroupMemberTotal": 6,
+        "sourceFaction": "unknown"
+      },
+      {
+        "type": "兵种311",
+        "name": "狙击眷属",
+        "spritename": "敌人-凤凰眷属狙击兵",
+        "gender": "",
+        "level": 60,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "parameters": {
+          "待机": 30000
+        },
+        "sourceGroupId": "副本任务/菲尼克斯Lv10.xml#0.0@3",
+        "sourceGroupName": "菲尼克斯Lv10",
+        "sourceGroupMemberIndex": 5,
+        "sourceGroupMemberTotal": 6,
+        "sourceFaction": "unknown"
+      },
+      {
+        "type": "兵种309",
+        "name": "菲尼克斯",
+        "spritename": "敌人-魔神菲尼克斯",
+        "gender": "",
+        "level": 60,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "sourceGroupId": "副本任务/菲尼克斯Lv10.xml#0.0@3",
+        "sourceGroupName": "菲尼克斯Lv10",
+        "sourceGroupMemberIndex": 1,
+        "sourceGroupMemberTotal": 6,
+        "sourceFaction": "unknown"
+      },
+      {
+        "type": "兵种310",
+        "name": "射手眷属",
+        "spritename": "敌人-凤凰眷属连射兵",
+        "gender": "",
+        "level": 60,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "parameters": {
+          "待机": 26000
+        },
+        "sourceGroupId": "副本任务/菲尼克斯Lv10.xml#0.0@3",
+        "sourceGroupName": "菲尼克斯Lv10",
+        "sourceGroupMemberIndex": 2,
+        "sourceGroupMemberTotal": 6,
+        "sourceFaction": "unknown"
+      },
+      {
+        "type": "兵种311",
+        "name": "狙击眷属",
+        "spritename": "敌人-凤凰眷属狙击兵",
+        "gender": "",
+        "level": 60,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "parameters": {
+          "待机": 30000
+        },
+        "sourceGroupId": "副本任务/菲尼克斯Lv10.xml#0.0@3",
+        "sourceGroupName": "菲尼克斯Lv10",
+        "sourceGroupMemberIndex": 4,
+        "sourceGroupMemberTotal": 6,
+        "sourceFaction": "unknown"
+      },
+      {
+        "type": "兵种310",
+        "name": "射手眷属",
+        "spritename": "敌人-凤凰眷属连射兵",
+        "gender": "",
+        "level": 60,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "parameters": {
+          "待机": 26000
+        },
+        "sourceGroupId": "副本任务/菲尼克斯Lv10.xml#0.0@3",
+        "sourceGroupName": "菲尼克斯Lv10",
+        "sourceGroupMemberIndex": 3,
+        "sourceGroupMemberTotal": 6,
+        "sourceFaction": "unknown"
+      },
+      {
+        "type": "兵种191",
+        "name": "远古方舟无人机",
+        "spritename": "敌人-方舟无人机",
+        "gender": "",
+        "level": 60,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "sourceGroupId": "坠毁战舰/坠毁的飞船武器舱.xml#2.2@4",
+        "sourceGroupName": "坠毁的飞船武器舱",
+        "sourceGroupMemberIndex": 5,
+        "sourceGroupMemberTotal": 7,
+        "sourceFaction": "方舟"
+      },
+      {
+        "type": "兵种192",
+        "name": "远古渗透者",
+        "spritename": "敌人-渗透者",
+        "gender": "",
+        "level": 60,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "sourceGroupId": "坠毁战舰/坠毁的飞船武器舱.xml#2.2@4",
+        "sourceGroupName": "坠毁的飞船武器舱",
+        "sourceGroupMemberIndex": 4,
+        "sourceGroupMemberTotal": 7,
+        "sourceFaction": "方舟"
+      },
+      {
+        "type": "兵种194",
+        "name": "暴走方舟巨人",
+        "spritename": "敌人-方舟巨人",
+        "gender": "",
+        "level": 60,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "sourceGroupId": "坠毁战舰/坠毁的飞船武器舱.xml#2.2@4",
+        "sourceGroupName": "坠毁的飞船武器舱",
+        "sourceGroupMemberIndex": 3,
+        "sourceGroupMemberTotal": 7,
+        "sourceFaction": "方舟"
+      },
+      {
+        "type": "兵种177",
+        "name": "终结者T600·战术巴雷特",
+        "spritename": "敌人-终结者T600纯钢骨",
+        "gender": "",
+        "level": 60,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "sourceGroupId": "坠毁战舰/坠毁的飞船武器舱.xml#2.2@4",
+        "sourceGroupName": "坠毁的飞船武器舱",
+        "sourceGroupMemberIndex": 1,
+        "sourceGroupMemberTotal": 7,
+        "sourceFaction": "方舟"
+      },
+      {
+        "type": "兵种196",
+        "name": "亚种方舟巨人",
+        "spritename": "敌人-方舟巨人",
+        "gender": "",
+        "level": 60,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "sourceGroupId": "坠毁战舰/坠毁的飞船武器舱.xml#2.2@4",
+        "sourceGroupName": "坠毁的飞船武器舱",
+        "sourceGroupMemberIndex": 7,
+        "sourceGroupMemberTotal": 7,
+        "sourceFaction": "方舟"
+      },
+      {
+        "type": "兵种196",
+        "name": "亚种方舟巨人",
+        "spritename": "敌人-方舟巨人",
+        "gender": "",
+        "level": 60,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "sourceGroupId": "坠毁战舰/坠毁的飞船武器舱.xml#2.2@4",
+        "sourceGroupName": "坠毁的飞船武器舱",
+        "sourceGroupMemberIndex": 6,
+        "sourceGroupMemberTotal": 7,
+        "sourceFaction": "方舟"
+      },
+      {
+        "type": "兵种177",
+        "name": "终结者T600·战术巴雷特",
+        "spritename": "敌人-终结者T600纯钢骨",
+        "gender": "",
+        "level": 60,
+        "isMonster": true,
+        "rosterKind": "nonhuman",
+        "sourceGroupId": "坠毁战舰/坠毁的飞船武器舱.xml#2.2@4",
+        "sourceGroupName": "坠毁的飞船武器舱",
+        "sourceGroupMemberIndex": 2,
+        "sourceGroupMemberTotal": 7,
+        "sourceFaction": "方舟"
+      }
+    ],
+    "faction": "混合怪物组",
+    "source": "meta-team",
+    "equivalentCount": 4,
+    "type": "panel_resp",
+    "panel": "arena",
+    "cmd": "preview",
+    "callId": "preview-1-c3948e85d12d4a3193df8c6f3d506585:arena-9"
+  },
+  "enter": {
+    "task": "cmd",
+    "action": "arenaEnter",
+    "callId": 2,
+    "cardIndex": 8,
+    "difficulty": "",
+    "authorityId": "arena-9",
+    "authorityMode": "standard",
+    "levelMin": 50,
+    "levelMax": 60,
+    "opponentCount": 4,
+    "economyMultiplier": 1.0,
+    "benchLevel": 0,
+    "expr": "#0@50-60%4",
+    "deposit": 125000,
+    "reward": 250000,
+    "authoritySourceDigest": "6D751DC6F93ED4BDF1109D6A9757CD8FE50371F93F255991EBBD009B6ADC2438",
+    "arenaSessionId": "arena.native.test",
+    "calibratedRosterId": "c3948e85d12d4a3193df8c6f3d506585:calibrated:arena-9:1",
+    "generation": 1,
+    "roster": [
+      {
+        "type": "兵种191",
+        "level": 60
+      },
+      {
+        "type": "兵种192",
+        "level": 60
+      },
+      {
+        "type": "兵种177",
+        "level": 60
+      },
+      {
+        "type": "兵种177",
+        "level": 60
+      },
+      {
+        "type": "兵种177",
+        "level": 60
+      },
+      {
+        "type": "兵种173",
+        "level": 60
+      },
+      {
+        "type": "兵种75",
+        "level": 60
+      },
+      {
+        "type": "兵种70",
+        "level": 60
+      },
+      {
+        "type": "兵种175",
+        "level": 60
+      },
+      {
+        "type": "兵种173",
+        "level": 60
+      },
+      {
+        "type": "兵种175",
+        "level": 60
+      },
+      {
+        "type": "兵种326",
+        "level": 60,
+        "Parameters": {
+          "待机": 260000
+        }
+      },
+      {
+        "type": "兵种311",
+        "level": 60,
+        "Parameters": {
+          "待机": 30000
+        }
+      },
+      {
+        "type": "兵种309",
+        "level": 60
+      },
+      {
+        "type": "兵种310",
+        "level": 60,
+        "Parameters": {
+          "待机": 26000
+        }
+      },
+      {
+        "type": "兵种311",
+        "level": 60,
+        "Parameters": {
+          "待机": 30000
+        }
+      },
+      {
+        "type": "兵种310",
+        "level": 60,
+        "Parameters": {
+          "待机": 26000
+        }
+      },
+      {
+        "type": "兵种191",
+        "level": 60
+      },
+      {
+        "type": "兵种192",
+        "level": 60
+      },
+      {
+        "type": "兵种194",
+        "level": 60
+      },
+      {
+        "type": "兵种177",
+        "level": 60
+      },
+      {
+        "type": "兵种196",
+        "level": 60
+      },
+      {
+        "type": "兵种196",
+        "level": 60
+      },
+      {
+        "type": "兵种177",
+        "level": 60
+      }
+    ]
+  }
+}
